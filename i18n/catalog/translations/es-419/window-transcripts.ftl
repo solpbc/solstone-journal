@@ -928,7 +928,7 @@ journal.window.health.status.warning.services.retrying = advertencia, los servic
 
 journal.window.health.status.weekly.reflection = reflexión semanal
 
-journal.window.health.status.working = trabajando…
+journal.window.health.status.working = procesando…
 
 journal.window.health.storage.privacy.accept = conservarlo en esta unidad
 
@@ -1537,7 +1537,7 @@ journal.window.speakers.attribution.attribution.response.detail.no.data.provided
 
 journal.window.speakers.attribution.attribution.response.detail.no.speaker.labels.found = No se encontraron etiquetas de hablante
 
-journal.window.speakers.attribution.attribution.response.detail.pick.a.different.sentence.with.an = Elige otra oración que tenga una incrustación.
+journal.window.speakers.attribution.attribution.response.detail.pick.a.different.sentence.with.an = Elige otra oración que tenga una representación vectorial.
 
 journal.window.speakers.attribution.attribution.response.detail.pick.a.sentence.without.a.speaker = Elige una oración sin hablante.
 
@@ -1545,7 +1545,7 @@ journal.window.speakers.attribution.attribution.response.detail.regex.input.was.
 
 journal.window.speakers.attribution.attribution.response.detail.request.body.must.be.a.json = el cuerpo de la solicitud debe ser un objeto JSON
 
-journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found = No se encontró la incrustación de la oración
+journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found = No se encontró la representación vectorial de la oración
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = la oración todavía no tiene hablante asignado
 
@@ -1997,7 +1997,7 @@ journal.window.speakers.error.change.repair.required = ese cambio de hablante se
 
 journal.window.speakers.error.configured.owner.identity.is.not.admitted = no se acepta la identidad configurada del propietario
 
-journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Incrustación demasiado parecida a la voz del propietario; no se puede guardar
+journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Representación vectorial demasiado parecida a la voz del propietario; no se puede guardar
 
 journal.window.speakers.error.files.busy = los archivos de hablante están ocupados. vuelve a intentarlo en un momento.
 
@@ -2278,7 +2278,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.availa
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = No se proporcionaron datos
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = No se guardó tu voz
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = No hay ninguna muestra guardada de tu voz
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = no se pudo crear tu perfil de voz
 
@@ -2964,7 +2964,7 @@ journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.t
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = esto mueve los datos propios de cada segmento:
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = salen de tu diario ahora y esperan en la papelera; después se borran. puedes recuperar cada uno hasta entonces.
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = salen de tu diario ahora y se quedan en la papelera. después se borran. puedes recuperar cada uno hasta entonces.
 
 journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = las actividades derivadas pierden ya la referencia a esos segmentos. sus relatos diarios y semanales salen de la búsqueda. tu diario los reescribe con lo que queda y el razonamiento que elegiste.
 
@@ -3002,7 +3002,7 @@ journal.window.transcripts.consent.trash.copy.photo.photo = foto
 
 journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y espera en la papelera. después se borra. puedes recuperarlo hasta entonces.
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera. después se borra. puedes recuperarlo hasta entonces.
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = fotogramas de pantalla
 
@@ -4101,7 +4101,7 @@ journal.window.transcripts.visible.text.show.less.output = mostrar menos resulta
 
 journal.window.transcripts.visible.text.sleep = sueño
 
-journal.window.transcripts.visible.text.still.working = todavía trabajando…
+journal.window.transcripts.visible.text.still.working = todavía en curso…
 
 journal.window.transcripts.visible.text.transcripts = transcripciones
 
