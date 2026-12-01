@@ -98,15 +98,15 @@ country borders to 0.02 degrees) and keyed by name and ISO country code.
 ## downloaded place data (location accuracy)
 
 An owner who chooses "location accuracy" in the map app downloads two files,
-version `overture-2026-09-23.1-r2`, from the update origin into
-`cache/location/accuracy/` in their journal: `venues.slpk` (SHA-256
-`7bac3fd446c7d17c0c2811ccba04579b5210c69afccabaf046075437a901316e`) and
+version `overture-2026-11-18.0-r1`, from the update origin under
+`cache/location/` in their journal: `venues.slpk` (SHA-256
+`05319fe158bfcd3541d12f886d2905b3a303bf79f1d7091e69b89ae12f64e319`) and
 `containment.slpk` (SHA-256
-`0f8f4c7270c5938ebd395e1a879a9b23ce265db10af952a0af1f79682f319063`). The
+`3e9333969fe1fd8ef1b7d5658492f22b071bf67abc5b6cf89c6e4dfea5738f5f`). The
 journal reads them on the owner's own computer to name the places within a
 stop's margin of error and the outlines a position lies inside. Both are built
 by `scripts/build_location_accuracy_packs.py` from Overture Maps release
-`2026-09-23.1`, and each carries its notices in its own header. The two files
+`2026-11-18.0`, and each carries its notices in its own header. The two files
 are separate databases; the journal looks a position up in each on its own.
 
 ### Overture Maps Places
@@ -119,10 +119,10 @@ License notice: per source record, CDLA-Permissive-2.0
 (https://www.apache.org/licenses/LICENSE-2.0) or CC0-1.0
 (https://creativecommons.org/publicdomain/zero/1.0/).
 
-Changes: places are filtered (confidence of at least 0.5, not permanently
-closed, at least one source other than a business registry) and reduced to
-name, category, confidence and position, re-encoded into the file's compact
-form.
+Changes: named places are filtered (confidence of at least 0.5, not permanently
+closed, point geometry, at least one source other than Overture's own and
+BrightQuery) and reduced to name, category, confidence and position, re-encoded
+into the file's compact form.
 
 The full texts of CDLA-Permissive-2.0 and Apache-2.0 are in
 `licenses/CDLA-Permissive-2.0.txt` and `licenses/Apache-2.0.txt`, and travel in
@@ -131,24 +131,24 @@ the file's header.
 Foursquare's notice, in full:
 
 ```text
-© 2025 Foursquare Labs, Inc. All rights reserved. 
+© 2026 Foursquare Labs, Inc. All rights reserved.
 
-The Foursquare OS Places dataset (the “Data”) is licensed under the Apache License, Version 2.0 (the "License"). You may not use, modify, or distribute the Data except in compliance with the License. 
- 
-As set forth more fully in the License, if you use, modify, or distribute the Data, you must:
-* provide recipients with a copy of the License.
-* if applicable, include prominent notices to the extent you’ve changed the Data.
-* preserve attribution to Foursquare, including preserving the full content of this NOTICE.txt file.
- 
+The Foursquare OS Places dataset (the “Data”) is licensed under the Apache License, Version 2.0 (the “License”). You may not use, modify, or distribute the Data except in compliance with the License.
+
+As set forth more fully in the License, if you use, modify, or distribute the Data, you must: 
+– provide recipients with a copy of the License. 
+– if applicable, include prominent notices to the extent you’ve changed the Data. 
+– preserve attribution to Foursquare, including preserving the full content of this NOTICE.txt file.
+
 To ensure appropriate attribution to Foursquare, we recommend the following:
-* if using/distributing the Data in flat file form as-is or after making changes/modifications: include this NOTICE.txt file, which may be modified to include an additional notice of your changes/modifications, if any. 
-* if using/distributing the Data in API form as-is or after making changes/modifications: include a copy of the content from this NOTICE.txt file prominently in your developer documentation for such API, which may be modified to include an additional notice of your changes/modifications, if any. 
- 
-You may obtain a copy of the License at: http://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable law or agreed to in writing, the Data distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+– if using/distributing the Data in flat file form as-is or after making changes/modifications: include this NOTICE.txt file, which may be modified to include an additional notice of your changes/modifications, if any. 
+– if using/distributing the Data in API form as-is or after making changes/modifications: include a copy of the content from this NOTICE.txt file prominently in your developer documentation for such API, which may be modified to include an additional notice of your changes/modifications, if any.
+
+You may obtain a copy of the License at: http://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable law or agreed to in writing, the Data distributed under the License is distributed on an “AS IS” BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 
 See the License for the specific language governing permissions and limitations under the License.
 
-We also encourage you to join our Placemaker community (https://opensource.foursquare.com/placemaker/)—where you can contribute and provide suggestions to improve the accuracy of the Data for future releases for yourself and others.
+We also encourage you to join our Placemaker community (https://opensource.foursquare.com/placemaker/) where you can contribute and provide suggestions to improve the accuracy of the Data for future releases for yourself and others.
 ```
 
 ### Overture Maps outlines (`containment.slpk`)
@@ -173,6 +173,17 @@ Changes: named outlines are selected from Overture Maps divisions, land use,
 airports and buildings, simplified (tolerance per layer in the file's
 `tolerance_m`) and re-encoded into the file's compact form by
 `scripts/build_location_accuracy_packs.py`, which is the build method.
+
+### Filtered Overture Maps inputs (build reproducibility)
+
+Overture keeps a release for about 60 days, so the filtered Parquet inputs used
+to build the location-accuracy packs are mirrored on `updates.solstone.app`
+alongside a companion notice file carrying the attribution, changes notice,
+Foursquare's full NOTICE, and the full texts of CDLA-Permissive-2.0 and
+Apache-2.0:
+
+- `overture-2026-11-18.0-r1` (current, release `2026-11-18.0`): [full notices](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/THIRD_PARTY_NOTICES.txt) · [places.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/places.parquet) · [divisions.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/divisions.parquet) · [land_use.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/land_use.parquet) · [airports.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/airports.parquet) · [buildings.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/buildings.parquet)
+- `overture-2026-09-23.1-r2` (retained for earlier pinned releases, release `2026-09-23.1`): [full notices](https://updates.solstone.app/assets/location-accuracy/overture-2026-09-23.1-r2/inputs/THIRD_PARTY_NOTICES.txt) · [places.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-09-23.1-r2/inputs/places.parquet) · [divisions.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-09-23.1-r2/inputs/divisions.parquet) · [land_use.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-09-23.1-r2/inputs/land_use.parquet) · [airports.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-09-23.1-r2/inputs/airports.parquet) · [buildings.parquet](https://updates.solstone.app/assets/location-accuracy/overture-2026-09-23.1-r2/inputs/buildings.parquet)
 
 ## map renderer (Leaflet)
 
