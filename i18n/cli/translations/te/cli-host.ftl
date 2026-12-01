@@ -407,9 +407,9 @@ journal.cli.doctor.client.delivery.stall.no.senders = { $brand } యాప్ �
 
 journal.cli.doctor.client.delivery.stall.quiet = నిరాకరించబడిన అప్‌లోడ్‌లు నమోదు కాలేదు; చివరి చేరవేత సమయాలకు పరికరాలు చూడండి
 
-journal.cli.doctor.client.ingest.health.healthy = తీసుకోలు విఫలమవుతున్న పరికరాలు లేవు
+journal.cli.doctor.client.ingest.health.healthy = స్వీకరణ విఫలమవుతున్న పరికరాలు లేవు
 
-journal.cli.doctor.client.ingest.health.rejection = పరికరం { $device } తీసుకోలు విఫలమవుతోంది: { $reason }, { $since } నుండి { $attempts }x
+journal.cli.doctor.client.ingest.health.rejection = పరికరం { $device } స్వీకరణ విఫలమవుతోంది: { $reason }, { $since } నుండి { $attempts }x
 
 journal.cli.doctor.client.ingest.health.repair = పరికరాన్ని అప్‌డేట్ చేయండి లేదా రీస్టార్ట్ చేయండి, తర్వాత సరైన అప్‌లోడ్ నిరాకరణను క్లియర్ చేస్తుందో నిర్ధారించండి
 
@@ -598,7 +598,7 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
     }
 }
 
-journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } డయాగ్నస్టిక్స్ నడపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent }{ $help_option }{ $help_gap }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }ప్రతి తనిఖీ ఫలితాన్ని చూపించండి{ $line_break }{ $indent }{ $json_option }{ $json_gap }వచనానికి బదులు JSON చూపించండి{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }వచనానికి బదులు ప్రతి పంక్తిలో ఒక JSON ఈవెంట్ చూపించండి{ $line_break }{ $indent }{ $port_option }{ $port_gap }తనిఖీ చేయాల్సిన పోర్ట్ (డిఫాల్ట్: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }సెటప్‌కు సిద్ధంగా ఉందో తెలుసుకోవడానికి తనిఖీలు నడపండి{ $line_break }{ $line_break }'{ $command }' అందుబాటులో లేకపోతే, ఈ చెక్‌అవుట్ నుండి నేటివ్ doctor బిల్డ్ చేయండి:{ $line_break }{ $build_command }
+journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } డయాగ్నస్టిక్స్ నడపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent }{ $help_option }{ $help_gap }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }ప్రతి తనిఖీ ఫలితాన్ని చూపించండి{ $line_break }{ $indent }{ $json_option }{ $json_gap }వచనానికి బదులు JSON చూపించండి{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }వచనానికి బదులు ప్రతి పంక్తిలో ఒక JSON ఈవెంట్ చూపించండి{ $line_break }{ $indent }{ $port_option }{ $port_gap }తనిఖీ చేయాల్సిన పోర్ట్ (డిఫాల్ట్: { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }సెటప్‌కు సిద్ధంగా ఉందో తెలుసుకోవడానికి తనిఖీలు నడపండి{ $line_break }{ $line_break }'{ $command }' అందుబాటులో లేకపోతే, ఈ సోర్స్ చెక్‌అవుట్ నుండి నేటివ్ doctor బిల్డ్ చేయండి:{ $line_break }{ $build_command }
 
 journal.cli.doctor.holds.partition = నిలిచి ఉన్న పార్టిషన్ { $partition }
 
@@ -761,13 +761,13 @@ journal.cli.doctor.orphan.segment.pdf.repair = PDF అసలు పక్కన 
 
 journal.cli.doctor.package.executable.parent = ఎగ్జిక్యూటబుల్‌కు పేరెంట్ లేదు
 
-journal.cli.doctor.package.layout = ఎగ్జిక్యూటబుల్ డైరెక్టరీ { $directory } నుండి ప్యాకేజీలోని టాలెంట్ రూట్‌లు దొరకలేదు{ $newline }పరిశీలించిన పై డైరెక్టరీ: { $ancestor }{ $newline }సాధ్యమైన site-packages పాత్: { $site }{ $newline }సాధ్యమైన చెక్‌అవుట్ ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }share నిర్మాణాన్ని గుర్తించే ఫైల్‌లు ({ $bundle }, { $layout }, { $template }): { $install }{ $newline }Apple బండిల్ { $journal_payload }లో సాధ్యమైన పాత్: { $embedded }
+journal.cli.doctor.package.layout = ఎగ్జిక్యూటబుల్ డైరెక్టరీ { $directory } నుండి ప్యాకేజీలోని టాలెంట్ రూట్‌లు దొరకలేదు{ $newline }పరిశీలించిన పై డైరెక్టరీ: { $ancestor }{ $newline }సాధ్యమైన site-packages పాత్: { $site }{ $newline }సాధ్యమైన సోర్స్ చెక్‌అవుట్ ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }share నిర్మాణాన్ని గుర్తించే ఫైల్‌లు ({ $bundle }, { $layout }, { $template }): { $install }{ $newline }Apple బండిల్ { $journal_payload }లో సాధ్యమైన పాత్: { $embedded }
 
 journal.cli.doctor.package.missing = ఇన్‌స్టాల్ రూట్ { $root } లో డైరెక్టరీ { $path } లేదు
 
 journal.cli.doctor.package.none = ఏదీ లేదు
 
-journal.cli.doctor.package.target = { $newline }Cargo టార్గెట్ డైరెక్టరీ { $target } ఏ చెక్‌అవుట్‌లోనూ లేదు. అక్కడ బిల్డ్ చేసిన బైనరీకి పేలోడ్ దొరకదు. { $target_env } చెక్‌అవుట్ లోపల ఉండేలా సెట్ చేయండి
+journal.cli.doctor.package.target = { $newline }Cargo టార్గెట్ డైరెక్టరీ { $target } ఏ సోర్స్ చెక్‌అవుట్‌లోనూ లేదు. అక్కడ బిల్డ్ చేసిన బైనరీకి పేలోడ్ దొరకదు. { $target_env } సోర్స్ చెక్‌అవుట్ లోపల ఉండేలా సెట్ చేయండి
 
 journal.cli.doctor.package.unavailable = ఎగ్జిక్యూటబుల్ డైరెక్టరీ { $directory } నుండి ప్యాకేజీ చేసిన టాలెంట్ రూట్‌లు కనుగొనలేకపోయింది
 
@@ -928,7 +928,7 @@ journal.cli.doctor.service.running.unreachable = { $cause ->
    *[transport] స్థితి తీసుకురాలేకపోయింది: కనెక్షన్ తెగిపోయింది
 }
 
-journal.cli.doctor.skill.state.checkout.required = రూటర్ skill స్థితి సోర్స్ కోడ్ చెక్‌అవుట్‌లో మాత్రమే అందుబాటులో ఉంటుంది
+journal.cli.doctor.skill.state.checkout.required = రూటర్ skill స్థితి సోర్స్ చెక్‌అవుట్‌లో మాత్రమే అందుబాటులో ఉంటుంది
 
 journal.cli.doctor.skill.state.directories.missing = రూటర్ skill డైరెక్టరీలు అందుబాటులో లేవు
 
@@ -1267,7 +1267,7 @@ journal.cli.host.config.identity.root.from.current.executable = solstone journal
 
 journal.cli.host.config.journal.path.contains.shell.active.character = solstone journal config: నిరాకరించబడింది: జర్నల్ పాత్‌లో shell-యాక్టివ్ అక్షరం ఉంది: { $path }
 
-journal.cli.host.config.journal.path.source.tree.fallback.path = solstone journal config: నిరాకరించబడింది: { $path } సోర్స్ ట్రీ ఫాల్‌బ్యాక్ పాత్, కానీ ఇది సోర్స్ కోడ్ చెక్‌అవుట్ కాదు
+journal.cli.host.config.journal.path.source.tree.fallback.path = solstone journal config: నిరాకరించబడింది: { $path } సోర్స్ ట్రీ ఫాల్‌బ్యాక్ పాత్, కానీ ఇది సోర్స్ చెక్‌అవుట్ కాదు
 
 journal.cli.host.config.maybe.restart.current.service.could.not.restart.service.at = అసలు జర్నల్ ఫోల్డర్ వద్ద సర్వీస్‌ను రీస్టార్ట్ చేయలేకపోయింది
 
@@ -2937,7 +2937,7 @@ journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observ
 
 journal.cli.host.windows.service.error.invalid.port = లోపం: పోర్ట్ తప్పు '{ $port }'
 
-journal.cli.host.windows.service.installation.identity.census.is.unreadable = ఇన్‌స్టాలేషన్ గుర్తింపుల లెక్కింపు రికార్డును చదవలేకపోయాం
+journal.cli.host.windows.service.installation.identity.census.is.unreadable = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం
 
 journal.cli.host.windows.service.installation.provider.location.is.unavailable = ఇన్‌స్టాల్ ప్రొవైడర్ లొకేషన్ అందుబాటులో లేదు
 
@@ -3202,7 +3202,7 @@ journal.cli.install.fit.disk.unavailable = డిస్క్‌లో ఖాళ
 
 journal.cli.install.fit.disk.unavailable.unknown = డిస్క్‌లో ఖాళీని నిర్ధారించలేకపోయాం. పాత్: { $path }. లోపం: { $error }. డౌన్‌లోడ్ పరిమాణం తెలియనివి: { $unknown }
 
-journal.cli.install.fit.disk.unsupported = ఈ ప్లాట్‌ఫామ్‌లో డిస్క్ ఖాళీని తనిఖీ చేయలేం
+journal.cli.install.fit.disk.unsupported = ఈ ప్లాట్‌ఫామ్‌లో డిస్క్‌లోని ఖాళీ స్థలాన్ని పరిశీలించలేం
 
 journal.cli.install.fit.gpu.cuda.memory.unknown = నిర్ణయించిన backend: { $backend }: { $reason }; GPU మెమరీ తెలియదు
 
@@ -3285,9 +3285,9 @@ journal.cli.install.hardware.no.hardware = హార్డ్‌వేర్ { $
 
 journal.cli.install.hardware.probe.required = Windowsలో { $vulkan } GPU తనిఖీ అవసరం
 
-journal.cli.install.lease.held = { $provider } ఇన్‌స్టాలేషన్ లీజ్ ప్రస్తుతం వాడుకలో ఉంది
+journal.cli.install.lease.held = { $provider } ఇన్‌స్టాలేషన్ లాక్ ప్రస్తుతం వాడుకలో ఉంది
 
-journal.cli.install.lease.regular = ఇన్‌స్టాలేషన్ లీజ్ సాధారణ ఫైల్ కాదు
+journal.cli.install.lease.regular = ఇన్‌స్టాలేషన్ లాక్ సాధారణ ఫైల్ కాదు
 
 journal.cli.install.member.cuda.arch = మద్దతు లేని cuda ఆర్క్ { $arch }
 
