@@ -4217,7 +4217,7 @@ journal.window.map.month.live.showing.choice = { $name }{ $slot1 }ကို ပ�
 
 journal.window.map.month.live.showing.home = { $area } ပတ်ဝန်းကျင်ကို ပြနေသည်
 
-journal.window.map.month.live.zoom.amount = { $zoom }{ $slot1 }ဆင့် ချဲ့ထားသည်
+journal.window.map.month.live.zoom.amount = မြေပုံ ချဲ့/ချုံ့ပြီး{ $slot1 }({ $zoom })
 
 journal.window.map.month.location.gaps = { $quantity ->
     *[other] { $count } ရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ။
