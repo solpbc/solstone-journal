@@ -106,7 +106,7 @@ journal.window.health.action.missing.unit = ไม่มี { $slot1 }
 
 journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = ยังไม่ได้เลือกโมเดล เลือกในหน้าการคิดแล้วลองอีกครั้ง
 
-journal.window.health.action.one.of.those.values.couldn.t.be.used = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.health.action.one.of.those.values.couldn.t.be.used = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.health.action.reprocess.failed.cause = ประมวลผลใหม่ไม่สำเร็จ:{ $slot1 }{ $cause }
 
@@ -148,7 +148,7 @@ journal.window.health.backlog.action.process.now = ให้วันที่�
 
 journal.window.health.backlog.action.redo.scratch = ทำบันทึกใหม่
 
-journal.window.health.backlog.bucket.description = บางวันระบบลองใหม่เอง บางวันต้องให้คุณช่วย แต่ละวันแสดงสถานะปัจจุบัน
+journal.window.health.backlog.bucket.description = บางวันระบบจะลองอีกครั้งเอง บางวันต้องให้คุณช่วย แต่ละวันแสดงสถานะปัจจุบัน
 
 journal.window.health.backlog.bucket.heading = วันที่ต้องให้คุณช่วย
 
@@ -156,7 +156,7 @@ journal.window.health.backlog.catching.up.day = { $day } ยังตามง�
 
 journal.window.health.backlog.confirm.redo.scratch = ทำงานของวันที่เลือกใหม่ทั้งหมดตั้งแต่ต้นไหม? ระบบจะทำส่วนที่เสร็จแล้วอีกครั้ง จึงใช้เวลานานขึ้น
 
-journal.window.health.backlog.day.badge = งานติดขัด
+journal.window.health.backlog.day.badge = ค้างอยู่
 
 journal.window.health.backlog.media.error = ขณะนี้ตรวจสอบสื่อที่รออยู่ไม่ได้
 
@@ -366,7 +366,7 @@ journal.window.health.glance.glance.ok.the.journal.s.live.services.and = บร�
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ติดต่อบริการของ journal ไม่ได้ ตรวจสอบว่า journal ของคุณกำลังทำงานอยู่
 
-journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = ขณะนี้ไม่มีข้อมูลสถานะงานในคิว
+journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = ตอนนี้ไม่มีข้อมูลสถานะงานในคิว
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = งานบางส่วนในคิวถูกพักไว้เพื่อตรวจสอบความปลอดภัย
 
@@ -652,7 +652,7 @@ journal.window.health.integrity.headline.ok.checksums.partial = รายกา�
 
 journal.window.health.integrity.headline.ok.routine = รายการข้อมูลใน journal ของคุณดูสมบูรณ์
 
-journal.window.health.integrity.headline.unavailable = อ่านผลตรวจสอบความสมบูรณ์ครั้งล่าสุดไม่ได้
+journal.window.health.integrity.headline.unavailable = อ่านผลการตรวจสอบความสมบูรณ์ล่าสุดไม่ได้
 
 journal.window.health.integrity.link.open.backup = เปิดสถานะการสำรองข้อมูล
 
@@ -800,7 +800,7 @@ journal.window.health.logs.that.file.couldn.t.be.read = อ่านไฟล์
 
 journal.window.health.logs.that.file.isn.t.available = ไฟล์นั้นใช้งานไม่ได้
 
-journal.window.health.logs.that.path.couldn.t.be.used = ใช้เส้นทางนั้นไม่ได้
+journal.window.health.logs.that.path.couldn.t.be.used = ใช้พาธนั้นไม่ได้
 
 journal.window.health.observe.local.reporting = คอมพิวเตอร์ที่มี journal ของคุณยังไม่ส่งรายงาน กำลังแสดง { $stream }
 
@@ -828,7 +828,7 @@ journal.window.health.schedule.names.brain.processing.check = ตรวจสอ
 
 journal.window.health.schedule.names.cadence.processing.schedule = กำหนดการประมวลผล
 
-journal.window.health.schedule.names.facet.candidates.facet.suggestions = รายการแนะนำสำหรับ facet
+journal.window.health.schedule.names.facet.candidates.facet.suggestions = ข้อเสนอแนะสำหรับ facet
 
 journal.window.health.schedule.names.heartbeat.journal.review = ตรวจทาน journal
 
@@ -996,7 +996,7 @@ journal.window.health.status.default = ค่าเริ่มต้น
 
 journal.window.health.status.delivery.unknown = ไม่ทราบสถานะการส่ง
 
-journal.window.health.status.didn.t.finish = ทำงานไม่เสร็จ
+journal.window.health.status.didn.t.finish = ทำไม่เสร็จ
 
 journal.window.health.status.didn.t.finish.importing = นำเข้าไม่เสร็จ
 
@@ -1064,7 +1064,7 @@ journal.window.health.status.transcribing.audio = กำลังถอดเส
 
 journal.window.health.status.unavailable = ไม่มีข้อมูล
 
-journal.window.health.status.under.a.minute = ไม่ถึงหนึ่งนาที
+journal.window.health.status.under.a.minute = ไม่ถึง 1 นาที
 
 journal.window.health.status.unknown = ไม่ทราบ
 
@@ -1476,7 +1476,7 @@ journal.window.health.work.hold.backfill.consolidation.label = เอนทิ�
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = อ่านสถานะการอัปเดตไม่ได้
 
-journal.window.health.work.hold.open.transcripts = เปิดใน "ข้อความถอดเสียง"
+journal.window.health.work.hold.open.transcripts = เปิดในข้อความถอดเสียง
 
 journal.window.health.work.hold.page = หน้า { $page } จาก { $pages }
 
@@ -1570,7 +1570,7 @@ journal.window.speakers.attribution.attribution.response.detail.invalid.stream.l
 
 journal.window.speakers.attribution.attribution.response.detail.missing.required.fields = ขาดช่องที่จำเป็น
 
-journal.window.speakers.attribution.attribution.response.detail.no.data.provided = ไม่ได้ระบุข้อมูล
+journal.window.speakers.attribution.attribution.response.detail.no.data.provided = ไม่ได้ส่งข้อมูล
 
 journal.window.speakers.attribution.attribution.response.detail.no.speaker.labels.found = ไม่พบป้ายกำกับผู้พูด
 
@@ -1596,7 +1596,7 @@ journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.
 
 journal.window.speakers.attribution.attribution.response.detail.use.one.file.name.without.a = ใช้ชื่อไฟล์ชื่อเดียว โดยไม่ระบุเส้นทาง
 
-journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.speakers.attribution.attribution.response.source.name.is.invalid = ชื่อแหล่งข้อมูลไม่ถูกต้อง
 
@@ -2016,7 +2016,7 @@ journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
        *[other] เสียงที่ยังไม่มีชื่อใน journal ของคุณ ({ $count })
     }
 
-journal.window.speakers.disclosure.label.why.not.yet = ทำไมถึงยังไม่พร้อม?
+journal.window.speakers.disclosure.label.why.not.yet = ทำไมยังไม่พร้อม?
 
 journal.window.speakers.discovery.invalid.embeddings = ข้ามตัวอย่างเสียงบางตัวอย่างเพราะใช้ไม่ได้
 
@@ -2086,7 +2086,7 @@ journal.window.speakers.error.invalid.speaker.parameter = พารามิเ�
 
 journal.window.speakers.error.no.transcript.found = ไม่พบข้อความถอดเสียง
 
-journal.window.speakers.error.one.of.those.values.couldn.t.be.used = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.speakers.error.one.of.those.values.couldn.t.be.used = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.speakers.error.owner.confirm.identity.invalid = ยืนยันเสียงของเจ้าของไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
 
@@ -2164,7 +2164,7 @@ journal.window.speakers.known.show.all.count = { $count_quantity ->
 
 journal.window.speakers.media.error.file.not.found = ไฟล์นั้นใช้งานไม่ได้
 
-journal.window.speakers.media.error.invalid.path = ใช้เส้นทางนั้นไม่ได้
+journal.window.speakers.media.error.invalid.path = ใช้พาธนั้นไม่ได้
 
 journal.window.speakers.notice.couldn.t.load.voice.samples = โหลดตัวอย่างเสียงไม่ได้
 
@@ -2278,7 +2278,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fi
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = ไม่มีตัวเลือก
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = ไม่ได้ระบุข้อมูล
+journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = ไม่ได้ส่งข้อมูล
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = ยังไม่มีเสียงของเจ้าของที่บันทึกไว้
 
@@ -2361,7 +2361,7 @@ journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
     }
 
 journal.window.speakers.segment.review.badge = { $quantity ->
-       *[other] ต้องตรวจทาน { $count } รายการ
+    *[other] รอตรวจทาน { $count } รายการ
     }
 
 journal.window.speakers.segment.speaker.count = { $count_quantity ->
@@ -2758,7 +2758,7 @@ journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ความทรงจำที่เอเจนต์ของคุณบันทึกเกี่ยวกับช่วงเวลานั้น
 
-journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal = สิ่งอื่นใน journal ของคุณ
+journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal = สิ่งอื่น ๆ ใน journal ของคุณ
 
 journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working = สิ่งที่ journal ของคุณยังทำงานอยู่
 
@@ -2830,7 +2830,7 @@ journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.t
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = ระบบจะย้ายสิ่งต่อไปนี้ในแต่ละช่วง:
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและพักอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนทีละรายการได้จนกว่าจะถึงตอนนั้น
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนแต่ละรายการได้ก่อนถึงตอนนั้น
 
 journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
@@ -2866,9 +2866,9 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = เ�
 
 journal.window.transcripts.consent.trash.copy.photo.photo = รูปภาพ
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = ช่วงนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ช่วงนี้จะออกจาก journal ของคุณทันทีและพักอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนได้จนกว่าจะถึงตอนนั้น
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = เฟรมภาพหน้าจอ
 
@@ -3332,13 +3332,13 @@ journal.window.transcripts.photo.copy.pending = ยังไม่มีคำ�
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = อธิบายรูปนี้ไม่ได้ รูปยังอยู่ใน journal ของคุณ
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = รูปไม่มีวันที่ · ใช้เวลานำเข้า
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = รูปภาพไม่มีวันที่ · ใช้เวลานำเข้า
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = ตัวดูรูปภาพ
 
 journal.window.transcripts.raw.json.summary = { $json_label } ดิบ, { $summary }
 
-journal.window.transcripts.response.detail.day.not.found = ไม่พบวัน
+journal.window.transcripts.response.detail.day.not.found = ไม่พบวันที่
 
 journal.window.transcripts.response.detail.day.stream.and.segment.name.one = day, stream และ segment ใช้ระบุช่วงหนึ่งช่วง
 
@@ -3398,7 +3398,7 @@ journal.window.transcripts.response.error.choose.days.or.less = เลือก�
 
 journal.window.transcripts.response.error.nothing.from.that.time.could.go = ย้ายข้อมูลจากเวลานั้นไปถังขยะไม่ได้
 
-journal.window.transcripts.response.error.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.transcripts.response.error.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.transcripts.response.error.only.you.can.say.who.said = คุณเท่านั้นที่ระบุได้ว่าใครพูดข้อความนี้
 
@@ -3416,7 +3416,7 @@ journal.window.transcripts.response.error.that.file.isn.t.available = ไฟล�
 
 journal.window.transcripts.response.error.that.month.couldn.t.be.used = ใช้เดือนนั้นไม่ได้
 
-journal.window.transcripts.response.error.that.path.couldn.t.be.used = ใช้เส้นทางนั้นไม่ได้
+journal.window.transcripts.response.error.that.path.couldn.t.be.used = ใช้พาธนั้นไม่ได้
 
 journal.window.transcripts.response.error.that.request.didn.t.finish = ดำเนินการตามคำขอนั้นไม่เสร็จ
 
@@ -3430,7 +3430,7 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = เวลา
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = บันทึกไม่ได้ว่าใครพูดข้อความนั้น
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = journal ของคุณลบไม่เสร็จ โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = journal ของคุณลบรายการนั้นไม่เสร็จ โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that = journal ของคุณย้ายรายการนั้นไปถังขยะไม่ได้ จึงไม่มีข้อมูลถูกลบ
 
@@ -3520,7 +3520,7 @@ journal.window.transcripts.signals.row.updates = การอัปเดต
 
 journal.window.transcripts.signals.row.video.recording = การบันทึกวิดีโอ
 
-journal.window.transcripts.signals.row.wifi = ไวไฟ
+journal.window.transcripts.signals.row.wifi = Wi-Fi
 
 journal.window.transcripts.signals.section.calendar.snapshot = สแนปช็อตปฏิทิน
 
@@ -3722,7 +3722,7 @@ journal.window.transcripts.status.text.raw.json = { $slot1 } ดิบ
 
 journal.window.transcripts.status.text.screen.image = ภาพบนหน้าจอ
 
-journal.window.transcripts.status.text.untitled.event = เหตุการณ์ที่ไม่มีชื่อ
+journal.window.transcripts.status.text.untitled.event = เหตุการณ์ไม่มีชื่อ
 
 journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่มต้น
 
@@ -3740,7 +3740,7 @@ journal.window.transcripts.stretch.copy.from.from = จาก
 
 journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash = ช่วงนี้อยู่ในถังขยะ
 
-journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = กลับมาอยู่ใน journal ของคุณแล้ว
+journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
 journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = ยังย้ายไปถังขยะอยู่ เมื่องานเสร็จแล้วให้ลองอีกครั้งจากถังขยะ
 
@@ -3820,7 +3820,7 @@ journal.window.transcripts.tooltip.previous.frame.left.arrow = เฟรมก�
 
 journal.window.transcripts.trash.copy.back.back = ย้อนกลับ
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = กำลังย้ายหรือลบรายการนี้อย่างถาวร โหลดใหม่ในอีกหนึ่งนาทีเพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = กำลังย้ายหรือลบรายการนี้ถาวรอยู่แล้ว โหลดใหม่ในอีก 1 นาทีเพื่อตรวจสอบ
 
 journal.window.transcripts.trash.copy.cancel.cancel = ยกเลิก
 
@@ -3834,29 +3834,29 @@ journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = 
 
 journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = รายการนี้ยังไม่ได้ย้าย เพราะกำลังนำเข้า ลองอีกครั้งเมื่อนำเข้าเสร็จ
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload = อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = กลับมาอยู่ใน journal ของคุณแล้ว
+journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = อยู่ในถังขยะแล้ว คุณลองอีกครั้งจากถังขยะได้
+journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
+journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = ยังอยู่ใน journal ของคุณ
+journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal ของคุณ
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = รายการเหล่านี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload = อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload = รายการเหล่านี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = รายการเหล่านี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = กลับมาอยู่ใน journal ของคุณแล้ว
+journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = รายการเหล่านี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
+journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = รายการเหล่านี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
 journal.window.transcripts.trash.copy.opentrash.open.trash = เปิดถังขยะ
 
@@ -3881,11 +3881,11 @@ journal.window.transcripts.trash.copy.title.moved.to.the.trash = ย้ายไ
 journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบกลับ
 
 journal.window.transcripts.trash.receipt.erase.none.help = { $remaining_quantity ->
-       *[other] ค้นหาด้านล่างหรือในถังขยะ
+    *[other] ค้นหารายการด้านล่างหรือในถังขยะ
     }
 
 journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quantity ->
-       *[other] รายการอื่นยังไม่ถูกลบถาวร ค้นหาได้ด้านล่างหรือในถังขยะ
+    *[other] รายการที่เหลือยังไม่ถูกลบถาวร ค้นหาด้านล่างหรือในถังขยะ
     }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
@@ -3915,7 +3915,7 @@ journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantit
     }
 
 journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
-       *[other] รายการอื่นยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+    *[other] รายการที่เหลือยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
     }
 
 journal.window.transcripts.trash.receipt.segment.erase.date = ระบบจะลบถาวรเมื่อถึง { $erase_date } เว้นแต่คุณจะกู้คืน

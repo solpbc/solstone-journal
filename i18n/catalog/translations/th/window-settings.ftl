@@ -208,7 +208,7 @@ journal.window.settings.button.label.copy = คัดลอก
 
 journal.window.settings.button.label.delete.logs = ลบบันทึกการทำงานเก่า
 
-journal.window.settings.button.label.disconnect = ตัดการเชื่อมต่อ
+journal.window.settings.button.label.disconnect = ยกเลิกการเชื่อมต่อ
 
 journal.window.settings.button.label.done = เสร็จสิ้น
 
@@ -238,7 +238,7 @@ journal.window.settings.button.label.preview = ดูตัวอย่าง
 
 journal.window.settings.button.label.profile = โปรไฟล์
 
-journal.window.settings.button.label.show.older = แสดงรายการเก่า
+journal.window.settings.button.label.show.older = แสดงรายการก่อนหน้า
 
 journal.window.settings.button.label.storage = พื้นที่จัดเก็บ
 
@@ -250,7 +250,7 @@ journal.window.settings.button.label.trash = ถังขยะ
 
 journal.window.settings.button.label.try.again = ลองอีกครั้ง
 
-journal.window.settings.button.label.turn.on = เปิดใช้
+journal.window.settings.button.label.turn.on = เปิด
 
 journal.window.settings.button.label.use.a.new.key = ใช้คีย์ใหม่
 
@@ -478,7 +478,7 @@ journal.window.settings.clues.select.done = เสร็จสิ้น
 
 journal.window.settings.clues.select.keep.out = เว้นไว้
 
-journal.window.settings.clues.select.move = ย้ายไปยัง…
+journal.window.settings.clues.select.move = ย้ายไปที่…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
        *[other] เบาะแสของ { $other_facet } (ที่นั่นมีโน้ต { $other_notes } จาก { $total } รายการ · ที่นี่มี { $here } รายการ)
@@ -580,7 +580,7 @@ journal.window.settings.config.detail.unknown.section = ไม่รู้จั
 
 journal.window.settings.consent.facet.delete.copy.back.back = ย้อนกลับ
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = มีอีกงานกำลังเปลี่ยนรายการนี้ ลองอีกครั้งในอีกสักครู่
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = ตอนนี้มีอีกงานกำลังเปลี่ยนรายการนี้ ลองอีกครั้งในอีก 1 นาที
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ลบ facet นี้
 
@@ -590,7 +590,7 @@ journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ลบถ
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = รายการนี้ไม่อยู่ใน journal ของคุณแล้ว
 
-journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อยหนึ่งรายการ
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อย 1 รายการ
 
 journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อยหนึ่งรายการ หากจะลบรายการนี้ ให้เปิดเสียงหรือเพิ่ม facet อื่นก่อน
 
@@ -606,13 +606,13 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = โน้ตที่ facet เก็บเกี่ยวกับเอนทิตีของ facet
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับเข้า journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = รายการนี้กลับเข้า journal ของคุณแล้ว
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
@@ -626,7 +626,7 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = เปิดถังขยะ
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและจะกู้คืนไม่ได้
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
 journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
 
@@ -646,7 +646,7 @@ journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = �
 
 journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = ย้ายไปถังขยะแล้ว
 
-journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบ
+journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบกลับ
 
 journal.window.settings.consent.settings.feedback.close.local.access = ปิดการเข้าถึงภายในเครื่อง
 
@@ -744,7 +744,7 @@ journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these
 
 journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = กู้คืนรายการนี้ไม่ได้ตราบใดที่มีไฟล์อื่นอยู่แทนที่ในช่วงนั้น
 
-journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = สื่อต้นฉบับของรายการเหล่านั้นที่อยู่ในถังขยะจะถูกลบถาวรพร้อมกัน
+journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = สื่อต้นฉบับของรายการเหล่านี้ที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = สื่อต้นฉบับของรายการนี้ที่อยู่ในถังขยะจะถูกลบถาวรพร้อมกัน
 
@@ -936,7 +936,7 @@ journal.window.settings.facet.mute.toast = ปิดเสียง "{ $facet }"
 
 journal.window.settings.facet.mute.toast.unmute = เปิดเสียง
 
-journal.window.settings.facet.receipt.erase.date = จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+journal.window.settings.facet.receipt.erase.date = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
 
 journal.window.settings.facet.receipt.erase.failed = ลบ facet นั้นถาวรไม่ได้
 
@@ -1010,7 +1010,7 @@ journal.window.settings.field.label.keep.audio.with.no.speech = เก็บเ�
 
 journal.window.settings.field.label.keep.originals = เก็บไฟล์ต้นฉบับ
 
-journal.window.settings.field.label.leave.out.other.voices = เว้นเสียงของคนอื่น
+journal.window.settings.field.label.leave.out.other.voices = เว้นเสียงของคนอื่นไว้
 
 journal.window.settings.field.label.log.retention = การเก็บรักษาบันทึกการทำงาน
 
@@ -1280,7 +1280,7 @@ journal.window.settings.granola.guide.paste.key = คัดลอกคีย์
 
 journal.window.settings.granola.guide.settings = คลิกชื่อพื้นที่ทำงานของคุณที่มุมซ้ายล่าง แล้วเลือก { $settings }
 
-journal.window.settings.granola.last.added = เพิ่มล่าสุด
+journal.window.settings.granola.last.added = เพิ่มข้อมูลล่าสุด
 
 journal.window.settings.granola.last.checked = ตรวจสอบล่าสุด
 
@@ -1358,7 +1358,7 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = กำลังใช้งานการกำหนดค่าอยู่
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ตอนนี้บันทึกการตั้งค่าเหล่านั้นไม่ได้เพราะกำลังถูกใช้งาน ลองอีกครั้งในอีกสักครู่
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ตอนนี้บันทึกการตั้งค่าไม่ได้เพราะกำลังใช้งานอยู่ รอสักครู่แล้วลองอีกครั้ง
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบแดชบอร์ดสถานะระบบ
 
@@ -1374,13 +1374,13 @@ journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t 
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = เปิดเสียงหรือเพิ่ม facet อื่นก่อน แล้วลองอีกครั้ง
 
-journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อยหนึ่งรายการ
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = journal ของคุณต้องมี facet ที่ไม่ได้ปิดเสียงอย่างน้อย 1 รายการ
 
 journal.window.settings.http.missing.request.body.no.data.provided = ไม่ได้ส่งข้อมูล
 
 journal.window.settings.http.missing.request.body.that.request.had.no.data.in = คำขอนั้นไม่มีข้อมูล
 
-journal.window.settings.http.missing.required.field.a.required.field.is.missing = ขาดฟิลด์ที่ต้องระบุ
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = เฉพาะเจ้าของ journal เท่านั้นที่เปิดใช้ได้
 
@@ -1492,7 +1492,7 @@ journal.window.settings.maintenance.time.zone = ใช้เขตเวลา�
 
 journal.window.settings.option.label.about = เกี่ยวกับ
 
-journal.window.settings.option.label.all.streams = ทุกสตรีมข้อมูล
+journal.window.settings.option.label.all.streams = สตรีมข้อมูลทั้งหมด
 
 journal.window.settings.option.label.auto.detect.best.available.runtime = อัตโนมัติ - เลือกสภาพแวดล้อมการทำงานที่ดีที่สุดที่ใช้ได้
 
@@ -2574,7 +2574,7 @@ journal.window.settings.removal.kind.workout.workout = การออกกำ�
 
 journal.window.settings.removal.response.action.failure = journal ของคุณทำรายการนั้นไม่เสร็จ โหลดถังขยะใหม่เพื่อตรวจสอบ
 
-journal.window.settings.removal.response.busy = กำลังกู้คืนหรือลบรายการนั้นถาวรอยู่
+journal.window.settings.removal.response.busy = กำลังกู้คืนหรือลบรายการนั้นถาวรอยู่แล้ว
 
 journal.window.settings.removal.response.finishing = รายการนี้อยู่ในถังขยะ ระบบจะย้ายให้เสร็จ
 
@@ -2586,7 +2586,7 @@ journal.window.settings.removal.response.unavailable = เปลี่ยนแ�
 
 journal.window.settings.removal.response.unreadable = อ่านถังขยะของคุณไม่ได้
 
-journal.window.settings.removal.source.audio.archive.audio.archive = ไฟล์เก็บเสียงถาวร
+journal.window.settings.removal.source.audio.archive.audio.archive = คลังไฟล์เสียง
 
 journal.window.settings.removal.source.audio.audio = เสียง
 
@@ -3782,13 +3782,13 @@ journal.window.settings.vision.detail.unknown.category = ไม่รู้จ�
 
 journal.window.sources.copy.empty.no.devices.are.paired.yet = ยังไม่มีอุปกรณ์ที่จับคู่
 
-journal.window.sources.copy.error.this.didn.t.load = โหลดรายการนี้ไม่ได้
+journal.window.sources.copy.error.this.didn.t.load = โหลดข้อมูลนี้ไม่ได้
 
 journal.window.sources.copy.import.import.files.from.other.apps = นำเข้าไฟล์จากแอปอื่น
 
 journal.window.sources.copy.manage.manage.devices = จัดการอุปกรณ์
 
-journal.window.sources.copy.nothing.nothing.added.yet = ยังไม่มีการเพิ่มรายการ
+journal.window.sources.copy.nothing.nothing.added.yet = ยังไม่ได้เพิ่มข้อมูล
 
 journal.window.sources.copy.pair.pair.a.device = จับคู่อุปกรณ์
 
@@ -3818,7 +3818,7 @@ journal.window.sources.email.choose.estimate.zero = ช่วงเก่า 0 �
 
 journal.window.sources.email.choose.folder.cap = Gmail ส่งยอดที่เป็นตัวเลขกลมพอดี ซึ่งอาจเป็นขีดจำกัดของโฟลเดอร์ IMAP หากดูเหมือนว่าอีเมลที่ส่งไปนานแล้วหายไป ให้ตรวจการตั้งค่า Gmail ใน "การส่งต่อและ POP/IMAP"
 
-journal.window.sources.email.choose.heading = เลือกสิ่งที่จะนำเข้า
+journal.window.sources.email.choose.heading = เลือกสิ่งที่จะรับเข้า
 
 journal.window.sources.email.choose.left.out.note = ระบบจะข้ามรายการเหล่านี้โดยอัตโนมัติและจะไม่เก็บเนื้อหาข้อความของรายการเหล่านี้
 
@@ -4410,7 +4410,7 @@ journal.window.sources.email.row.attention.unreachable = ตอนนี้เ�
 
 journal.window.sources.email.row.bringing.in = กำลังนำเข้าข้อความ { $done } จาก { $total } ข้อความ
 
-journal.window.sources.email.row.choose = เลือกสิ่งที่จะนำเข้า
+journal.window.sources.email.row.choose = เลือกสิ่งที่จะรับเข้า
 
 journal.window.sources.email.row.connect = เชื่อมต่ออีเมล
 
@@ -4550,7 +4550,7 @@ journal.window.sources.email.steady.fact.files.thoughts.value = ใช้จร�
 
 journal.window.sources.email.steady.fact.in.journal = อยู่ใน journal ของคุณ
 
-journal.window.sources.email.steady.fact.last.added = เพิ่มล่าสุด
+journal.window.sources.email.steady.fact.last.added = เพิ่มข้อมูลล่าสุด
 
 journal.window.sources.email.steady.fact.last.checked = ตรวจสอบล่าสุด
 
@@ -4716,7 +4716,7 @@ journal.window.sources.photos.choose.confirm = { $quantity ->
        *[other] นำเข้ารูปภาพ { $count } รูป
     }
 
-journal.window.sources.photos.choose.heading = เลือกสิ่งที่จะนำเข้า
+journal.window.sources.photos.choose.heading = เลือกสิ่งที่จะรับเข้า
 
 journal.window.sources.photos.choose.range.count = { $quantity ->
        *[other] รูปภาพ { $count } รูป
@@ -4740,7 +4740,7 @@ journal.window.sources.photos.devices.multi = { $devices } · ข้ามรา
 
 journal.window.sources.photos.error.action = ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
 
-journal.window.sources.photos.error.load = โหลดรายการนี้ไม่ได้
+journal.window.sources.photos.error.load = โหลดข้อมูลนี้ไม่ได้
 
 journal.window.sources.photos.estimate.gloss1 = ระบบอธิบายรูปภาพแต่ละรูปหนึ่งครั้ง เพื่อให้คุณค้นหาได้
 
@@ -4886,7 +4886,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
        *[other] ตรวจสอบแล้ว { $done } จาก { $total } รูป
     }
 
-journal.window.sources.photos.row.choose = เลือกสิ่งที่จะนำเข้า
+journal.window.sources.photos.row.choose = เลือกสิ่งที่จะรับเข้า
 
 journal.window.sources.photos.row.follow.status = ติดตามวันย้อนหลังในหน้าสถานะ
 
@@ -5014,7 +5014,7 @@ journal.window.sources.photos.widen.total = รวม { $count } รูป
 
 journal.window.sources.selective.action.cancel = ยกเลิก
 
-journal.window.sources.selective.action.disconnect = ตัดการเชื่อมต่อ
+journal.window.sources.selective.action.disconnect = ยกเลิกการเชื่อมต่อ
 
 journal.window.sources.selective.action.hide = ซ่อน
 
@@ -5058,9 +5058,9 @@ journal.window.sources.selective.range.all.since = ตั้งแต่ { $mont
 
 journal.window.sources.selective.range.already.brought.in = นำเข้าแล้ว
 
-journal.window.sources.selective.range.heading = ย้อนหลังจากก่อนวันนี้
+journal.window.sources.selective.range.heading = ก่อนวันนี้
 
-journal.window.sources.selective.range.none = ไม่นำเข้ารายการก่อนวันนี้
+journal.window.sources.selective.range.none = ไม่รวมข้อมูลก่อนวันนี้
 
 journal.window.sources.selective.range.one.year = ปีที่ผ่านมา
 
@@ -5190,7 +5190,7 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = รอลองใหม่โดยอัตโนมัติ ตอนนี้คุณยังไม่ต้องทำอะไร
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = ผู้ให้บริการ AI ของคุณปฏิเสธคีย์ ตรวจสอบคีย์ในหน้าการคิด
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = ผู้ให้บริการ AI ปฏิเสธคีย์ของคุณ ตรวจสอบที่หน้าการคิด
 
 journal.window.system.health.backlog.verdict.age.unknown = เมื่อไม่ทราบเวลาที่เชื่อถือได้ของการอัปเดตสถานะล่าสุด journal ของคุณจึงบอกไม่ได้ว่าตามทันแล้วหรือยัง
 

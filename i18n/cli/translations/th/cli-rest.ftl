@@ -486,7 +486,7 @@ journal.cli.depict.admission.wait.incomplete = รอ { $io } สำหรับ
 
 journal.cli.depict.detection.unavailable = การตรวจจับวัตถุไม่พร้อมใช้งาน เรียกใช้ `{ $command }` เพื่อตรวจสอบหรือซ่อมไฟล์ของ { $engine }
 
-journal.cli.depict.detection.unavailable.windows = การตรวจจับวัตถุไม่พร้อมใช้งาน ซ่อมหรือติดตั้ง journal ของคุณใหม่
+journal.cli.depict.detection.unavailable.windows = การตรวจจับวัตถุใช้งานไม่ได้ ซ่อมแซมหรือติดตั้ง journal ของคุณใหม่
 
 journal.cli.depict.help = usage: { $syntax }
 
@@ -606,7 +606,7 @@ journal.cli.describe.pipeline.publish.source.has.no.normal.name = ต้นท�
 
 journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = ข้อมูลระบุตัวตนของต้นทางเปลี่ยนก่อนเผยแพร่
 
-journal.cli.describe.pipeline.publish.source.identity.is.negative = ค่าระบุตัวตนของต้นทางติดลบ
+journal.cli.describe.pipeline.publish.source.identity.is.negative = รหัสระบุต้นทางมีค่าติดลบ
 
 journal.cli.describe.pipeline.publish.source.name.changed.before.publication = ชื่อต้นทางเปลี่ยนก่อนเผยแพร่
 
@@ -1974,7 +1974,7 @@ journal.cli.share.provider.child.status.unknown = ไม่ทราบสถา
 
 journal.cli.share.provider.child.truncated = { $bytes } [ตัดทอน]
 
-journal.cli.share.provider.child.unavailable = ไม่พร้อมใช้งาน
+journal.cli.share.provider.child.unavailable = ใช้งานไม่ได้
 
 journal.cli.share.provider.child.unexpected = พบกระบวนการลูกที่ไม่คาดคิด ({ $status }); { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
@@ -2154,13 +2154,13 @@ journal.cli.speakers.backfill.error.not.found = ไม่พบงานเต�
 
 journal.cli.speakers.backfill.error.scan = สแกนเพื่อเติมข้อมูลย้อนหลังไม่สำเร็จ: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = ข้อมูลระบุตัวตนเจ้าของที่ตั้งค่าไว้ไม่ได้รับอนุญาต
+journal.cli.speakers.owner.voice.error.identity.invalid = ข้อมูลระบุเจ้าของที่ตั้งไว้ไม่ผ่านเกณฑ์
 
 journal.cli.speakers.owner.voice.error.no.candidate = ไม่มีตัวเลือก
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = ยังไม่ได้บันทึกเสียงเจ้าของไว้
+journal.cli.speakers.owner.voice.error.no.saved.voice = ยังไม่มีเสียงของเจ้าของที่บันทึกไว้
 
-journal.cli.speakers.owner.voice.error.stale.candidate = รุ่นของตัวเลือกไม่ตรงกัน หรืออยู่ในรอบข้อมูลที่ล้าสมัย
+journal.cli.speakers.owner.voice.error.stale.candidate = เวอร์ชันของตัวเลือกไม่ตรงกันหรือรุ่นข้อมูลเก่า
 
 journal.cli.speakers.pool.error.centroid.width = จำนวนมิติของจุดศูนย์กลางในชุดตัวเลือกไม่ตรงกัน
 
@@ -2558,7 +2558,7 @@ journal.cli.talent.facet.malformed = รูปแบบข้อมูลใน 
 
 journal.cli.talent.facet.malformed.line = รูปแบบข้อมูลใน { $path } บรรทัดที่ { $line } ไม่ถูกต้อง
 
-journal.cli.talent.facet.object = ข้อมูลที่ประกาศ facet ไม่ใช่ออบเจ็กต์: { $path }
+journal.cli.talent.facet.object = การประกาศ facet ไม่ใช่ออบเจ็กต์: { $path }
 
 journal.cli.talent.floor.invalid.budget = ไม่มี { $budget } หรือมีค่าไม่ถูกต้อง
 
@@ -2980,7 +2980,7 @@ journal.cli.top.task.status.failed = ล้มเหลว
 
 journal.cli.top.task.status.gone = สิ้นสุดแล้ว
 
-journal.cli.top.task.status.ok = สำเร็จ
+journal.cli.top.task.status.ok = ผ่าน
 
 journal.cli.top.think.agents = { $total_quantity ->
    *[other] { $completed }/{ $total } รอบ

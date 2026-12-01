@@ -16,7 +16,7 @@ journal.window.agents.accessible.name.one.request = คำขอหนึ่ง�
 
 journal.window.agents.accessible.name.turn.off.agents.on.your.network = ปิดการเข้าถึงของเอเจนต์บนเครือข่ายของคุณ
 
-journal.window.agents.accessible.name.what.kinds.of.material = เนื้อหาประเภทใด
+journal.window.agents.accessible.name.what.kinds.of.material = ข้อมูลประเภทใด
 
 journal.window.agents.accessible.name.where.is.this.agent = เอเจนต์นี้อยู่ที่ไหน
 
@@ -160,7 +160,7 @@ journal.window.agents.button.label.delete = ลบ
 
 journal.window.agents.button.label.dismiss = ปิด
 
-journal.window.agents.button.label.done = เสร็จแล้ว
+journal.window.agents.button.label.done = เสร็จสิ้น
 
 journal.window.agents.button.label.keep.it.on = เปิดไว้
 
@@ -478,7 +478,7 @@ journal.window.agents.lane.byo = โดเมนของคุณเอง
 
 journal.window.agents.lane.local.addresses.closed = ตอนนี้ที่อยู่ของ journal บนเครือข่ายของคุณยังไม่เปิดให้เชื่อมต่อ
 
-journal.window.agents.lane.local.also.reachable = เอเจนต์บนเครือข่ายของคุณเข้าถึง journal ของคุณได้ด้วย
+journal.window.agents.lane.local.also.reachable = เอเจนต์บนเครือข่ายของคุณเชื่อมต่อกับ journal ของคุณได้ด้วย
 
 journal.window.agents.lane.local.reaches.directly = เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ของคุณโดยตรง
 
@@ -546,7 +546,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
     *[other] เอเจนต์ย้อนดูความทรงจำของตัวเองได้ { $count } รายการ
     }
 
-journal.window.agents.memory.receipt.erase.day = จะลบถาวร { $erase_day } หากคุณไม่กู้คืน
+journal.window.agents.memory.receipt.erase.day = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
 
 journal.window.agents.memory.receipt.erase.failed = ลบความทรงจำนั้นถาวรไม่ได้
 
@@ -562,19 +562,19 @@ journal.window.agents.memory.see.all.count = { $quantity ->
 
 journal.window.agents.message.changing.your.journal.s.address.disconnects = การเปลี่ยนที่อยู่ของ journal จะตัดการเชื่อมต่อเอเจนต์ที่จับคู่กับที่อยู่เดิม ดำเนินการต่อไหม?
 
-journal.window.agents.message.it.may.already.be.back.in = อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.agents.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.agents.message.it.may.already.be.erased.reload = อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.agents.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.agents.message.it.may.already.be.in.the = อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.agents.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.agents.message.it.s.back.in.your.journal = กลับมาอยู่ใน journal ของคุณแล้ว
+journal.window.agents.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.agents.message.it.s.in.the.trash.you = อยู่ในถังขยะแล้ว คุณลองอีกครั้งจากที่นั่นได้
+journal.window.agents.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.agents.message.it.s.still.in.the.trash = ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.agents.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.agents.message.it.s.still.in.your.journal = ยังอยู่ใน journal ของคุณ
+journal.window.agents.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal ของคุณ
 
 journal.window.agents.message.name.this.key = ตั้งชื่อคีย์นี้
 
@@ -610,7 +610,7 @@ journal.window.agents.option.label.any.way = ทุกช่องทาง
 
 journal.window.agents.option.label.only.facets.you.choose = เฉพาะ facet ที่คุณเลือก
 
-journal.window.agents.option.label.your.whole.journal = journal ของคุณทั้งหมด
+journal.window.agents.option.label.your.whole.journal = journal ทั้งหมดของคุณ
 
 journal.window.agents.page.heading.agents = เอเจนต์
 
@@ -828,7 +828,7 @@ journal.window.agents.status.needs.setup = ต้องตั้งค่า
 
 journal.window.agents.status.next.check.at = ตรวจสอบครั้งถัดไป { $check_time }
 
-journal.window.agents.status.not.available = ไม่พร้อมใช้งาน
+journal.window.agents.status.not.available = ใช้งานไม่ได้
 
 journal.window.agents.status.not.on = ยังไม่เปิดใช้
 
@@ -952,7 +952,7 @@ journal.window.agents.title.moved.to.the.trash = ย้ายไปถังข�
 
 journal.window.agents.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบกลับ
 
-journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = สิ่งที่เอเจนต์อ่านไปแล้วยังคงอยู่กับเอเจนต์
+journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = สิ่งที่เอเจนต์อ่านไปแล้วจะยังอยู่กับเอเจนต์นั้น
 
 journal.window.agents.trash.copy.back.back = ย้อนกลับ
 
@@ -966,11 +966,11 @@ journal.window.agents.trash.copy.open.trash.open.trash = เปิดถัง�
 
 journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและรออยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
 
 journal.window.agents.trash.copy.recover.recover = กู้คืน
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = สรุปที่ทำจากรายการนี้ในส่วนอื่นของ journal จะไม่ถูกลบและอาจยังกล่าวถึงรายการนี้
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = สรุปที่สร้างจากรายการนี้ในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงรายการนี้
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = สรุปที่ทำจากรายการนี้ในส่วนอื่นของ journal จะอยู่ที่เดิมและอาจยังกล่าวถึงรายการนี้
 
@@ -1094,11 +1094,11 @@ journal.window.agents.visible.text.only.on.the.device.running.your = เฉพ�
 
 journal.window.agents.visible.text.only.the.first.matching.requests.are = แสดงเฉพาะคำขอ 100 รายการแรกที่ตรงกัน จำนวนเหล่านี้เป็นจำนวนขั้นต่ำ
 
-journal.window.agents.visible.text.paused = หยุดไว้ชั่วคราว
+journal.window.agents.visible.text.paused = พักอยู่
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = เลือกก่อนว่าเอเจนต์อยู่ที่ไหน รหัสจับคู่จะใช้ได้กับตัวเลือกนั้นเท่านั้น
 
-journal.window.agents.visible.text.ready = พร้อมใช้งาน
+journal.window.agents.visible.text.ready = พร้อม
 
 journal.window.agents.visible.text.socket = ซ็อกเก็ต
 
@@ -1192,7 +1192,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = journal �
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = journal ของคุณทำสิ่งนี้เอง คุณออกจากหน้านี้ได้ บนโทรศัพท์ให้เปิดแอปค้างไว้เบื้องหน้า
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = journal ของคุณเป็นส่วนตัวเสมอ และเป็นของคุณคนเดียว
+journal.window.agents.visible.text.your.journal.is.always.private.only = journal ของคุณเป็นส่วนตัวเสมอและเป็นของคุณคนเดียว
 
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = journal กำลังขอที่อยู่ของคุณจาก solstone.me
 
@@ -1238,7 +1238,7 @@ journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant
 
 journal.window.agents.window.explanation.agents.on.this.device.can.t = ตอนนี้เอเจนต์บนอุปกรณ์นี้เข้าถึง journal ของคุณไม่ได้
 
-journal.window.agents.window.explanation.agents.on.your.network.can.reach = เอเจนต์บนเครือข่ายของคุณเข้าถึง journal ของคุณได้
+journal.window.agents.window.explanation.agents.on.your.network.can.reach = เอเจนต์บนเครือข่ายของคุณเชื่อมต่อกับ journal ของคุณได้
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = จากที่ไหนก็ได้ ที่โดเมนของคุณเอง
 
@@ -1416,7 +1416,7 @@ journal.window.briefing.section.empty = ไม่มีรายการให�
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = ใช้บัญชี ChatGPT นี้สำหรับการคิดไม่ได้ เลือกผู้ให้บริการอื่นในหน้าการคิด
 
-journal.window.describe.notification.blocked.chatgpt.sign.in.required = ออกจากระบบ ChatGPT แล้ว ลงชื่อเข้าใช้อีกครั้งที่หน้าการคิด
+journal.window.describe.notification.blocked.chatgpt.sign.in.required = ออกจากระบบ ChatGPT แล้ว ลงชื่อเข้าใช้อีกครั้งในหน้าการคิด
 
 journal.window.describe.notification.blocked.confidential.access.ended = journal นี้ไม่ได้เปิดใช้ confidential processing เปิดหน้าการคิดเพื่อดูสาเหตุ
 
@@ -1534,7 +1534,7 @@ journal.window.mcp.owner.diagnostic.token.write = เขียนที่เก
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = journal ของคุณยังไม่ได้ตั้งค่า
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = ตอนนี้เครื่องหมายของ journal ของคุณไม่พร้อมใช้งาน
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = ตอนนี้ยังแสดงเครื่องหมายของ journal ของคุณไม่ได้
 
 journal.window.network.accessible.name.close = ปิด
 
@@ -1554,7 +1554,7 @@ journal.window.network.app.onoff.sub.byo.closed = เปิดอยู่ แ�
 
 journal.window.network.app.onoff.sub.hosted = เปิดอยู่ เข้าถึงได้จากทุกที่
 
-journal.window.network.brandlock.line = journal ของคุณเป็นส่วนตัวเสมอ และเป็นของคุณคนเดียว
+journal.window.network.brandlock.line = journal ของคุณเป็นส่วนตัวเสมอและเป็นของคุณคนเดียว
 
 journal.window.network.button.label.cancel.edit = ยกเลิกการแก้ไข
 
@@ -1570,7 +1570,7 @@ journal.window.network.button.label.save.name = บันทึกชื่อ
 
 journal.window.network.button.label.unpair = เลิกจับคู่
 
-journal.window.network.ca.fp.label = ลายนิ้วมือ
+journal.window.network.ca.fp.label = ลายนิ้วมือดิจิทัล
 
 journal.window.network.ca.fp.note = อุปกรณ์ของคุณตรวจสอบค่านี้เมื่อเชื่อมต่อ คนที่อยู่ระหว่างทางจึงสวมรอยเป็น journal ของคุณไม่ได้
 
@@ -1580,7 +1580,7 @@ journal.window.network.check.pairing.cta = ตรวจสอบการจั�
 
 journal.window.network.client.last.added.at = เพิ่มข้อมูลล่าสุด { $timestamp }
 
-journal.window.network.computer.linux.note = บน linux คุณยังบันทึกลิงก์เป็น { $filename } แล้วเรียกใช้คำสั่งได้
+journal.window.network.computer.linux.note = บน linux คุณจะบันทึกลิงก์เป็น { $filename } แล้วรันคำสั่งนี้ก็ได้:
 
 journal.window.network.computer.step.one = ส่งลิงก์จับคู่ด้านล่างไปยังเครื่องนั้นแล้วเปิดลิงก์ที่เครื่องนั้น
 
@@ -1596,7 +1596,7 @@ journal.window.network.delivery.adding = กำลังเพิ่มข้อ
 
 journal.window.network.delivery.checkin.never = ไม่เคย
 
-journal.window.network.delivery.connection.unavailable = การเชื่อมต่อไม่พร้อมใช้งาน
+journal.window.network.delivery.connection.unavailable = เชื่อมต่อไม่ได้
 
 journal.window.network.delivery.earlier = เพิ่มก่อนหน้านี้
 
@@ -1746,15 +1746,15 @@ journal.window.network.identity.id.label = ID ของ journal
 
 journal.window.network.local.network.agents.closes.note = journal จะปิดการเข้าถึงของอุปกรณ์เหล่านั้นเมื่อคุณปิดตัวเลือกในหน้าเอเจนต์
 
-journal.window.network.local.network.agents.note = journal ของคุณยังเปิดให้อุปกรณ์บนเครือข่ายเข้าถึงได้ขณะที่เปิด "เอเจนต์บนเครือข่ายของคุณ" อยู่
+journal.window.network.local.network.agents.note = journal ของคุณยังเปิดให้อุปกรณ์ในเครือข่ายเข้าถึงได้ขณะที่เปิด "เอเจนต์บนเครือข่ายของคุณ" อยู่
 
 journal.window.network.local.network.agents.on = journal ของคุณยังเปิดให้อุปกรณ์บนเครือข่ายเข้าถึงได้ขณะที่เปิด "เอเจนต์บนเครือข่ายของคุณ" อยู่ journal จะปิดการเข้าถึงของอุปกรณ์เหล่านั้นเมื่อคุณปิดตัวเลือกในหน้าเอเจนต์
 
-journal.window.network.local.network.close.confirm = ปิดการเข้าถึง journal ของคุณจากอุปกรณ์บนเครือข่ายไหม? อุปกรณ์ที่กำลังเชื่อมต่อผ่านเครือข่ายของคุณจะถูกตัดการเชื่อมต่อ
+journal.window.network.local.network.close.confirm = ปิดการเข้าถึง journal ของคุณจากอุปกรณ์ในเครือข่ายไหม? อุปกรณ์ที่เชื่อมต่อผ่านเครือข่ายของคุณอยู่จะถูกตัดการเชื่อมต่อ
 
-journal.window.network.local.network.close.cta = ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ
+journal.window.network.local.network.close.cta = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
 
-journal.window.network.local.network.failed = เปลี่ยนการตั้งค่าการเข้าถึง journal จากอุปกรณ์บนเครือข่ายไม่ได้ ลองอีกครั้ง
+journal.window.network.local.network.failed = เปลี่ยนการตั้งค่าการเข้าถึง journal ของคุณจากอุปกรณ์ในเครือข่ายไม่ได้ ลองอีกครั้ง
 
 journal.window.network.local.network.firewall.blocked = windows กำลังบล็อกไม่ให้อุปกรณ์บนเครือข่ายของคุณเข้าถึง journal
 
@@ -1764,15 +1764,15 @@ journal.window.network.local.network.firewall.note = หาก windows ไม่
 
 journal.window.network.local.network.not.reachable = ตอนนี้อุปกรณ์เข้าถึง journal ของคุณไม่ได้
 
-journal.window.network.local.network.open = เปิดให้อุปกรณ์บนเครือข่ายของคุณเข้าถึง
+journal.window.network.local.network.open = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงได้
 
-journal.window.network.local.network.open.cta = เปิดให้อุปกรณ์บนเครือข่ายของคุณเข้าถึง
+journal.window.network.local.network.open.cta = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึง
 
-journal.window.network.local.network.open.note = อุปกรณ์บนเครือข่ายเดียวกันจับคู่กับ journal ของคุณได้โดยตรง
+journal.window.network.local.network.open.note = อุปกรณ์ในเครือข่ายเดียวกันจับคู่กับ journal ของคุณได้โดยตรง
 
 journal.window.network.local.network.other.devices.note = อุปกรณ์จับคู่ผ่านเครือข่ายส่วนตัวได้เมื่อเปิดใช้ หากต้องการจับคู่โดยตรง ให้เปิด journal ให้อุปกรณ์บนเครือข่ายของคุณเข้าถึง
 
-journal.window.network.local.network.this.pc = ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ
+journal.window.network.local.network.this.pc = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณแล้ว
 
 journal.window.network.local.network.this.pc.note = แอป solstone บนเครื่องนี้ยังจับคู่ได้จาก "จับคู่อุปกรณ์" อุปกรณ์อื่นก็จับคู่ได้เมื่อเปิดเครือข่ายส่วนตัวแล้ว หากต้องการจับคู่โทรศัพท์หรือเครื่องอื่นผ่านเครือข่ายของคุณเอง ให้เปิด journal ให้อุปกรณ์นั้นเข้าถึง
 
@@ -1986,13 +1986,13 @@ journal.window.network.success.remove.fail = เลิกจับคู่อ�
 
 journal.window.network.success.remove.label = เลิกจับคู่อุปกรณ์นี้
 
-journal.window.network.success.removed = เลิกจับคู่แล้ว อุปกรณ์จะเข้าถึง journal ไม่ได้จนกว่าจะจับคู่ใหม่
+journal.window.network.success.removed = เลิกจับคู่แล้ว อุปกรณ์จะเชื่อมต่อกับ journal ของคุณไม่ได้จนกว่าจะจับคู่อีกครั้ง
 
-journal.window.network.success.verify.note = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกับที่นี่ แล้วตอบบนอุปกรณ์นั้น คุณไม่ได้จับคู่เองใช่ไหม?
+journal.window.network.success.verify.note = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น คุณไม่ได้จับคู่ใช่ไหม?
 
-journal.window.network.success.verify.note.anywhere = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกับที่นี่ แล้วตอบบนอุปกรณ์นั้น อุปกรณ์จะเข้าถึง journal ได้จากทุกที่ คุณไม่ได้จับคู่เองใช่ไหม?
+journal.window.network.success.verify.note.anywhere = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น อุปกรณ์เชื่อมต่อกับ journal ของคุณได้จากทุกที่ คุณไม่ได้จับคู่ใช่ไหม?
 
-journal.window.network.success.verify.note.this.computer = หากแอป solstone ถาม ให้ตรวจสอบว่าแสดงเครื่องหมายเดียวกับที่นี่ แล้วตอบในแอป คุณไม่ได้จับคู่เองใช่ไหม?
+journal.window.network.success.verify.note.this.computer = หากแอป solstone ถาม ให้ตรวจสอบว่าแสดงเครื่องหมายเดียวกัน แล้วตอบในแอป คุณไม่ได้จับคู่ใช่ไหม?
 
 journal.window.network.text.loading.network = กำลังโหลดเครือข่าย…
 
@@ -2038,7 +2038,7 @@ journal.window.network.visible.text.mark = เครื่องหมาย
 
 journal.window.network.visible.text.still.working = ยังคงทำงานอยู่…
 
-journal.window.network.visible.text.unavailable = ไม่พร้อมใช้งาน
+journal.window.network.visible.text.unavailable = ใช้งานไม่ได้
 
 journal.window.network.visible.text.use.this = ใช้รายการนี้
 
@@ -2052,7 +2052,7 @@ journal.window.network.window.explanation.couldn.t.confirm.the.save.check = ย�
 
 journal.window.network.window.explanation.couldn.t.finish.setting.up.your = ตั้งค่าเครือข่ายส่วนตัวของคุณไม่สำเร็จ
 
-journal.window.network.window.explanation.couldn.t.finish.that.request = ทำคำขอนั้นให้เสร็จไม่ได้
+journal.window.network.window.explanation.couldn.t.finish.that.request = ดำเนินคำขอนั้นไม่สำเร็จ
 
 journal.window.network.window.explanation.couldn.t.turn.off.your.private = ปิดเครือข่ายส่วนตัวไม่ได้
 
@@ -2072,7 +2072,7 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = journal อื่น
 
-journal.window.network.window.state.text.app.version = รุ่นของแอป
+journal.window.network.window.state.text.app.version = เวอร์ชันแอป
 
 journal.window.network.window.state.text.device.type = ประเภทอุปกรณ์
 
@@ -2168,19 +2168,19 @@ journal.window.oauth.scope.facets.detail = เฉพาะ facet ที่คุ
 
 journal.window.oauth.scope.heading = ข้อมูลที่ { $client_name } เข้าถึงได้
 
-journal.window.oauth.scope.kinds = เนื้อหาประเภทใด
+journal.window.oauth.scope.kinds = ข้อมูลประเภทใด
 
 journal.window.oauth.scope.required.after.code = เลือก journal ทั้งหมดหรืออย่างน้อยหนึ่ง facet และเลือกเนื้อหาอย่างน้อยหนึ่งประเภท
 
 journal.window.oauth.scope.required.before.code = เลือก journal ทั้งหมดหรือเฉพาะ facet ที่คุณเลือก และเลือกเนื้อหาอย่างน้อยหนึ่งประเภท รหัสยังไม่ถูกใช้ ให้ป้อนอีกครั้งด้านล่าง
 
-journal.window.oauth.scope.whole = journal ของคุณทั้งหมด
+journal.window.oauth.scope.whole = journal ทั้งหมดของคุณ
 
 journal.window.oauth.scope.whole.detail = ทุกอย่างใน journal ของคุณตอนนี้และสิ่งที่จะเพิ่มภายหลัง รวมถึง facet ที่คุณจะสร้างใหม่
 
 journal.window.oauth.wrong.code = รหัสไม่ตรงกัน ป้อนอีกครั้งหรือสร้างรหัสใหม่ในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
-journal.window.sol.link.capability.runtime.unavailable = แอป journal ไม่มีระบบประมวลผลบนเครื่องนี้
+journal.window.sol.link.capability.runtime.unavailable = แอป journal ไม่มีรันไทม์บนเครื่องนี้ให้ใช้
 
 journal.window.sol.link.fit.blocked.gpu.absent = เครื่องนี้ไม่มี GPU ที่รองรับการคิดบนเครื่อง จึงเลือกโมเดลของคุณเองไว้ล่วงหน้า
 
@@ -2220,7 +2220,7 @@ journal.window.stats.backlog.automatic = ประมวลผลต่อโด
 
 journal.window.stats.backlog.catching.up = กำลังทำงานที่ค้างอยู่
 
-journal.window.stats.backlog.caught.up = journal ของคุณทำงานที่ค้างอยู่ครบแล้ว
+journal.window.stats.backlog.caught.up = journal ของคุณตามทันทั้งหมดแล้ว
 
 journal.window.stats.backlog.details = รายละเอียดการประมวลผล
 
@@ -2260,7 +2260,7 @@ journal.window.stats.backlog.stuck.badge = ค้างอยู่
 
 journal.window.stats.backlog.stuck.description = บางวันระบบจะลองอีกครั้งเอง บางวันต้องให้คุณช่วย แต่ละวันแสดงสถานะปัจจุบัน
 
-journal.window.stats.backlog.stuck.heading = วันที่ต้องตรวจสอบ
+journal.window.stats.backlog.stuck.heading = วันที่ต้องให้คุณช่วย
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
     *[other] ประมวลผลกิจกรรม { $count } รายการไม่เสร็จ วันแรกสุด { $oldest_day } →
@@ -2270,7 +2270,7 @@ journal.window.stats.backlog.unfinished.one.day = { $quantity ->
     *[other] ประมวลผลกิจกรรม { $count } รายการของ { $oldest_day } ไม่เสร็จ →
     }
 
-journal.window.stats.backlog.unknown = ยังไม่ทราบว่าตอนนี้ journal ทำงานที่ค้างอยู่ครบหรือไม่
+journal.window.stats.backlog.unknown = ตอนนี้ยังไม่ชัดว่า journal ของคุณตามทันแล้วหรือยัง
 
 journal.window.stats.backlog.work.remaining = งานที่เหลือ
 
@@ -2382,7 +2382,7 @@ journal.window.stats.repair.heading = รายการที่ต้องป
 
 journal.window.stats.repair.thinking = ข้อมูลที่รอการคิด
 
-journal.window.stats.response.invalid.day.detail = รูปแบบวันไม่ถูกต้อง
+journal.window.stats.response.invalid.day.detail = รูปแบบวันที่ไม่ถูกต้อง
 
 journal.window.stats.response.invalid.day.error = ใช้วันนั้นไม่ได้
 
@@ -2572,7 +2572,7 @@ journal.window.thinking.brain.age.m = { $age } นาที
 
 journal.window.thinking.brain.age.s = { $age } วินาที
 
-journal.window.thinking.brain.cant.run.local = เครื่องที่เปิด journal ของคุณใช้การคิดบนเครื่องไม่ได้
+journal.window.thinking.brain.cant.run.local = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการคิดบนเครื่อง
 
 journal.window.thinking.brain.register.mismatch = ค่าที่วัดได้ของบริการ{ $slot1 }{ $register }{ $slot2 }ไม่ตรงกับค่าที่เผยแพร่
 
@@ -2734,7 +2734,7 @@ journal.window.thinking.confidential.off.receipt.pause = ปิด confidential 
 
 journal.window.thinking.confidential.open.portal = เปิดหน้าบริการ
 
-journal.window.thinking.confidential.status.unreachable = เข้าถึงไม่ได้
+journal.window.thinking.confidential.status.unreachable = เชื่อมต่อไม่ได้
 
 journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached = ถึงขีดจำกัดการใช้งาน ChatGPT แล้ว ตรวจสอบการใช้งานและขีดจำกัดของแอปในการตั้งค่า ChatGPT
 
@@ -2934,7 +2934,7 @@ journal.window.thinking.copy.model.id = ID ของโมเดล
 
 journal.window.thinking.copy.needs.attention = ต้องตรวจสอบ
 
-journal.window.thinking.copy.no.content.is.retained.no.human = ไม่เก็บเนื้อหาไว้ · ไม่มีคนตรวจดูเนื้อหา · ไม่นำข้อมูลไปฝึกโมเดล
+journal.window.thinking.copy.no.content.is.retained.no.human = ไม่มีการเก็บเนื้อหา · ไม่มีคนตรวจทาน · ไม่มีการนำไปฝึกโมเดล
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = ไม่ได้ใช้เครื่องที่เปิด journal อยู่ใช่ไหม?
 
@@ -3104,7 +3104,7 @@ journal.window.thinking.copy.turn.on.confidential.processing = เปิดใ�
 
 journal.window.thinking.copy.turning.it.on.didn.t.finish = เปิดใช้งานไม่เสร็จ confidential processing จึงยังไม่เปิดใช้ เปิดอีกครั้งเพื่อเริ่มใหม่
 
-journal.window.thinking.copy.unavailable = ไม่พร้อมใช้งาน
+journal.window.thinking.copy.unavailable = ใช้งานไม่ได้
 
 journal.window.thinking.copy.usage.limit.reached = ถึงขีดจำกัดการใช้งาน
 
@@ -3158,7 +3158,7 @@ journal.window.thinking.copy.your.journal.can.t.read.its = journal อ่าน�
 
 journal.window.thinking.copy.your.journal.is.here.choose.how = journal ของคุณอยู่ที่นี่ เลือกวิธีประมวลผลด้านล่าง
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = journal ต้องยืนยันบริการก่อนส่งข้อมูล หากยืนยันไม่ได้ ก็จะไม่ส่ง
+journal.window.thinking.copy.your.journal.must.verify.the.service = journal ของคุณต้องยืนยันบริการก่อนส่งข้อมูลใด ๆ หากยืนยันไม่ได้ ก็จะไม่ส่ง
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = journal ต้องตรวจสอบบริการอีกครั้งก่อนส่งข้อมูล
 
@@ -3218,7 +3218,7 @@ journal.window.thinking.error.generic = มีบางอย่างผิด�
 
 journal.window.thinking.error.save = บันทึกการตั้งค่าไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบแดชบอร์ดสถานะระบบ
 
-journal.window.thinking.error.status.generic = มีบางอย่างผิดพลาด ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะ journal
+journal.window.thinking.error.status.generic = เกิดข้อผิดพลาด ลองอีกครั้ง หากยังเกิดอยู่ ให้ตรวจสอบสถานะ journal
 
 journal.window.thinking.error.status.save = บันทึกการตั้งค่าไม่ได้ ลองอีกครั้ง หากยังเกิดขึ้น ให้ตรวจสอบสถานะ journal
 
@@ -3318,11 +3318,11 @@ journal.window.thinking.label.thinking.events = เหตุการณ์ก�
 
 journal.window.thinking.label.tool.calls = การเรียกใช้เครื่องมือ
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = journal ต้องยืนยันบริการก่อนส่งข้อมูล หากยืนยันไม่ได้ ก็จะไม่ส่ง
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = journal ของคุณต้องยืนยันบริการก่อนส่งข้อมูลใด ๆ หากยืนยันไม่ได้ ก็จะไม่ส่ง
 
 journal.window.thinking.lane.check.failed.keep.active = ตรวจสอบการตั้งค่าบนเครื่องไม่ได้ คุณยังใช้ { $active_lane } ได้
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = ไม่เก็บเนื้อหาไว้ · ไม่มีคนตรวจดูเนื้อหา · ไม่นำข้อมูลไปฝึกโมเดล
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = ไม่มีการเก็บเนื้อหา · ไม่มีคนตรวจทาน · ไม่มีการนำไปฝึกโมเดล
 
 journal.window.thinking.lane.current.can.continue = คุณยังใช้ { $active_lane } ได้
 
@@ -3422,7 +3422,7 @@ journal.window.thinking.local.standby.idle.reason = โมเดลบนเค�
 
 journal.window.thinking.local.standby.idle.verdict = นำออกจากหน่วยความจำระหว่างว่าง
 
-journal.window.thinking.local.standby.paused.pill = พักไว้
+journal.window.thinking.local.standby.paused.pill = พักอยู่
 
 journal.window.thinking.local.standby.paused.reason = เปิดกฎนอกเวลาที่ใช้เครื่องอย่างน้อยหนึ่งข้อตามด้านล่าง มิฉะนั้นการประมวลผลจะยังพักอยู่
 
@@ -3672,7 +3672,7 @@ journal.window.thinking.section.heading.thoughts.per.hour = ความคิ�
 
 journal.window.thinking.section.heading.where.the.thinking.happens = สถานที่ที่การคิดทำงาน
 
-journal.window.thinking.section.heading.your.journal.s.computer.can.t = เครื่องที่เปิด journal ของคุณใช้การคิดบนเครื่องไม่ได้
+journal.window.thinking.section.heading.your.journal.s.computer.can.t = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการคิดบนเครื่อง
 
 journal.window.thinking.setup.spare.body = คุณเปิด journal บนคอมพิวเตอร์ตั้งโต๊ะสำรองหรือเครื่องที่เปิดตลอด แล้วเชื่อมต่อจากเครื่องนี้ผ่านเครือข่ายของคุณได้ ตั้งค่าที่นี่ให้เสร็จก่อน หรือติดตั้ง solstone บนเครื่องนั้นโดยตรง
 
@@ -3722,7 +3722,7 @@ journal.window.thinking.status.text.manage.endpoint = จัดการเอ�
 
 journal.window.thinking.status.text.no.busy.hour.yet = ยังไม่มีชั่วโมงที่ทำงานมาก
 
-journal.window.thinking.status.text.not.available = ไม่พร้อมใช้งาน
+journal.window.thinking.status.text.not.available = ใช้งานไม่ได้
 
 journal.window.thinking.status.text.not.in.use.while.confidential.processing = ไม่ได้ใช้งานขณะที่เปิด confidential processing
 
@@ -3792,7 +3792,7 @@ journal.window.thinking.sub.your.journal.s.computer.can.run = เครื่อ
 
 journal.window.thinking.sub.your.journal.s.computer.can.t = เครื่องที่เปิด journal ยังใช้โมเดลบนเครื่องไม่ได้
 
-journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = เครื่องที่เปิด journal ของคุณใช้การคิดบนเครื่องไม่ได้
+journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการคิดบนเครื่อง
 
 journal.window.thinking.sub.your.journal.s.computer.needs.more = เครื่องที่เปิด journal ต้องใช้หน่วยความจำเพิ่มสำหรับการคิดบนเครื่อง
 
@@ -3816,7 +3816,7 @@ journal.window.thinking.thinking.brain.headline.thinking.isn.t.set.up.yet = ย�
 
 journal.window.thinking.thinking.brain.headline.thinking.needs.attention = ต้องตรวจสอบการคิด
 
-journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = สถานะการคิดไม่พร้อมใช้งาน
+journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = ไม่มีข้อมูลสถานะการคิด
 
 journal.window.thinking.thinking.brain.reason.a.check.is.already.running = กำลังตรวจสอบอยู่แล้ว
 
@@ -3898,7 +3898,7 @@ journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the =
 
 journal.window.thinking.thinking.component.status.unknown.unknown = ไม่ทราบ
 
-journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing = ขาดฟิลด์ที่จำเป็น
+journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
 journal.window.thinking.thinking.response.error.or.detail.attempt.id.is.required = ต้องระบุ attempt_id
 
@@ -3926,9 +3926,9 @@ journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.s
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model ต้องเป็นสตริงที่ไม่ว่าง
 
-journal.window.thinking.thinking.response.error.or.detail.no.data.provided = ไม่ได้ระบุข้อมูล
+journal.window.thinking.thinking.response.error.or.detail.no.data.provided = ไม่ได้ส่งข้อมูล
 
-journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.thinking.thinking.response.error.or.detail.operation.already.running = มีการดำเนินการอยู่แล้ว
 
@@ -4072,7 +4072,7 @@ journal.window.thinking.window.explanation.couldn.t.check.local.setup = ตร�
 
 journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = ตรวจสอบการตั้งค่าบนเครื่องไม่ได้ รอสักครู่แล้วตรวจสอบอีกครั้ง
 
-journal.window.thinking.window.explanation.couldn.t.finish.that.request = ทำคำขอนั้นให้เสร็จไม่ได้
+journal.window.thinking.window.explanation.couldn.t.finish.that.request = ดำเนินคำขอนั้นไม่สำเร็จ
 
 journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready = เตรียมการคิดบนเครื่องให้พร้อมไม่ได้
 
@@ -4128,7 +4128,7 @@ journal.window.thinking.window.explanation.that.run.isn.t.available = รอบ�
 
 journal.window.thinking.window.explanation.tool.call.did.not.complete = เรียกใช้เครื่องมือไม่สำเร็จ
 
-journal.window.thinking.window.explanation.your.journal.s.computer.can.t = เครื่องที่เปิด journal ของคุณใช้การคิดบนเครื่องไม่ได้
+journal.window.thinking.window.explanation.your.journal.s.computer.can.t = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการคิดบนเครื่อง
 
 journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant2 = เครื่องที่เปิด journal ของคุณใช้การคิดบนเครื่องไม่ได้ เลือกวิธีอื่นเมื่อพร้อม journal จะเก็บทุกอย่างไว้จนกว่าจะเลือก
 
@@ -4162,7 +4162,7 @@ journal.window.thinking.window.state.text.not.ready = ยังไม่พร�
 
 journal.window.thinking.window.state.text.not.yet = ยัง
 
-journal.window.thinking.window.state.text.possible.names = ชื่อที่เป็นไปได้
+journal.window.thinking.window.state.text.possible.names = ชื่อที่อาจตรงกัน
 
 journal.window.thinking.window.state.text.run.log = บันทึกการทำงาน
 

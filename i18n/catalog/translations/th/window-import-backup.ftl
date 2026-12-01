@@ -79,27 +79,27 @@ journal.window.backup.age.check.skipped.week = { $quantity ->
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
-       *[other] { $count } วันที่แล้ว
+    *[other] { $count } วันก่อน
     }
 
 journal.window.backup.age.elapsed.hour = { $quantity ->
-       *[other] { $count } ชั่วโมงที่แล้ว
+    *[other] { $count } ชั่วโมงก่อน
     }
 
 journal.window.backup.age.elapsed.minute = { $quantity ->
-       *[other] { $count } นาทีที่แล้ว
+    *[other] { $count } นาทีก่อน
     }
 
 journal.window.backup.age.elapsed.month = { $quantity ->
-       *[other] { $count } เดือนที่แล้ว
+    *[other] { $count } เดือนก่อน
     }
 
 journal.window.backup.age.elapsed.second = { $quantity ->
-       *[other] { $count } วินาทีที่แล้ว
+    *[other] { $count } วินาทีก่อน
     }
 
 journal.window.backup.age.elapsed.week = { $quantity ->
-       *[other] { $count } สัปดาห์ที่แล้ว
+    *[other] { $count } สัปดาห์ก่อน
     }
 
 journal.window.backup.capacity.gib = { $amount } { $unit }
@@ -130,7 +130,7 @@ journal.window.backup.copy.action.labels.cleanup.blocked = ยืนยันไ
 
 journal.window.backup.copy.action.labels.cleanup.checking = กำลังตรวจสอบความพร้อมของข้อมูลสำรอง
 
-journal.window.backup.copy.action.labels.cleanup.contended = ลองตรวจสอบอีกครั้งในอีกสักครู่
+journal.window.backup.copy.action.labels.cleanup.contended = รอสักครู่แล้วลองตรวจสอบอีกครั้ง
 
 journal.window.backup.copy.action.labels.cleanup.waiting = การดำเนินการสำรองข้อมูลกำลังรอ
 
@@ -158,7 +158,7 @@ journal.window.backup.copy.action.labels.save.destination = บันทึก�
 
 journal.window.backup.copy.action.labels.save.retention = บันทึกระยะเวลาเก็บรักษา
 
-journal.window.backup.copy.action.labels.start = เริ่มต้น
+journal.window.backup.copy.action.labels.start = เริ่มต้นใช้งาน
 
 journal.window.backup.copy.action.labels.teardown = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
 
@@ -450,7 +450,7 @@ journal.window.backup.copy.offload.messages.empty.days = ยังไม่ม�
 
 journal.window.backup.copy.offload.messages.incomplete = ไม่มีข้อมูลยอดรวมของสื่อบางส่วน
 
-journal.window.backup.copy.offload.messages.saved = บันทึกแล้ว
+journal.window.backup.copy.offload.messages.saved = เก็บแล้ว
 
 journal.window.backup.copy.offload.not.ready = เปิดข้อมูลสำรองที่เข้ารหัสและยืนยันคีย์กู้คืนก่อนใช้การย้ายสื่อออกจากเครื่อง
 
@@ -704,7 +704,7 @@ journal.window.backup.copy.status.last.backup.never.run = ไม่มีปร�
 
 journal.window.backup.detail.bin.directory = ไฟล์ปฏิบัติการปัจจุบันไม่ได้อยู่ในไดเรกทอรี { $bin_directory }
 
-journal.window.backup.detail.bin.parent = ไฟล์ปฏิบัติการปัจจุบันไม่มีไดเรกทอรีแม่
+journal.window.backup.detail.bin.parent = ไฟล์ที่เรียกใช้อยู่ไม่มีไดเรกทอรีแม่
 
 journal.window.backup.detail.package.root = ไม่พบไดเรกทอรีรากของแพ็กเกจ
 
@@ -772,7 +772,7 @@ journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = เ
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = ตั้งค่าข้อมูลสำรองที่นั่นไม่ได้ ไม่ได้บันทึกอะไร
 
-journal.window.backup.response.backup.refusal.a.required.field.is.missing = ยังไม่ได้กรอกช่องที่ต้องกรอก
+journal.window.backup.response.backup.refusal.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
 journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = ต้องยืนยันคีย์กู้คืนก่อนเปิดการสำรองข้อมูล
 
@@ -804,17 +804,17 @@ journal.window.backup.response.backup.refusal.detail.unsupported.backend = ไ�
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ใช้ขั้นตอนเตรียมกู้คืนจากระบบที่โฮสต์
 
-journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = เริ่มกู้คืนไม่ได้
 
-journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = ใช้การดำเนินการนั้นในสถานะปัจจุบันไม่ได้
+journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = ทำรายการนั้นไม่ได้ในสถานะปัจจุบัน
 
 journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = ใช้วันนั้นไม่ได้
 
 journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = ข้อมูลที่ป้อนไม่ตรงกับคีย์กู้คืน
 
-journal.window.backup.response.backup.refusal.that.request.didn.t.finish = คำขอนั้นดำเนินการไม่เสร็จ
+journal.window.backup.response.backup.refusal.that.request.didn.t.finish = ดำเนินการตามคำขอนั้นไม่เสร็จ
 
 journal.window.backup.response.backup.refusal.that.s.a.different.repository.confirm = นั่นเป็นที่เก็บอื่น ยืนยันการเปลี่ยนแปลงเพื่อใช้ที่เก็บนั้น
 
@@ -1221,7 +1221,7 @@ journal.window.export.breakdown.rest.title = รายการอื่นท�
 
 journal.window.export.breakdown.status.backup = อยู่ในข้อมูลสำรองเท่านั้น
 
-journal.window.export.breakdown.status.included = รวมแล้ว
+journal.window.export.breakdown.status.included = รวมอยู่แล้ว
 
 journal.window.export.breakdown.status.none = ไม่มี
 
@@ -1549,7 +1549,7 @@ journal.window.export.try.again = ลองอีกครั้ง
 
 journal.window.handoff.sme.already.enabled.detail = เปิด solstone.me อยู่แล้ว
 
-journal.window.handoff.sme.consent.link.prepare.failed.detail = เริ่มเปิด solstone.me ไม่ได้ ลองอีกครั้ง
+journal.window.handoff.sme.consent.link.prepare.failed.detail = เริ่มเปิดใช้ solstone.me ไม่ได้ ลองอีกครั้ง
 
 journal.window.handoff.sme.outcome.guidance.expired = คำขอไม่ได้รับอนุญาตภายในเวลาประมาณ 15 นาที เปิด solstone.me อีกครั้งเมื่อพร้อม
 
@@ -1645,7 +1645,7 @@ journal.window.import.body.facet.shared.heading = facet
 
 journal.window.import.body.facet.shared.no = ไม่
 
-journal.window.import.body.facet.shared.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.import.body.facet.shared.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
 journal.window.import.body.facet.shared.none.hint = กิจกรรมออกกำลังกายใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
@@ -1685,7 +1685,7 @@ journal.window.import.body.label.failed = ไม่ได้นำเข้า
 
 journal.window.import.body.label.partly.saved = บันทึกได้บางส่วน
 
-journal.window.import.body.label.saved = บันทึกแล้ว
+journal.window.import.body.label.saved = เก็บแล้ว
 
 journal.window.import.body.label.stopped = หยุดแล้ว
 
@@ -1761,7 +1761,7 @@ journal.window.import.column.heading.source = แหล่งข้อมูล
 
 journal.window.import.column.heading.status = สถานะ
 
-journal.window.import.consent.import.removal.erasenow.erase.now = ลบถาวรทันที
+journal.window.import.consent.import.removal.erasenow.erase.now = ลบถาวรตอนนี้
 
 journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลยังอยู่ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้านี้
 
@@ -1775,19 +1775,19 @@ journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own =
 
 journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = รายการของการนำเข้านี้ที่จะถูกย้าย:
 
-journal.window.import.consent.import.removal.movetotrash.move.to.trash = ย้ายไปยังถังขยะ
+journal.window.import.consent.import.removal.movetotrash.move.to.trash = ย้ายไปถังขยะ
 
 journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = การดำเนินการนี้จะลบถาวรทั้งช่วงของการนำเข้าแต่ละรายการ ไฟล์ต้นฉบับที่เก็บไว้ และแถวในประวัติการนำเข้าของคุณ
 
 journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = การดำเนินการนี้จะย้ายช่วงของการนำเข้าแต่ละรายการ ไฟล์ต้นฉบับที่เก็บไว้ และแถวในประวัติการนำเข้าของคุณ
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ทันทีและกู้คืนไม่ได้
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนได้จนกว่าจะถึงตอนนั้น
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ทันทีและกู้คืนไม่ได้
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = รายการเหล่านี้จะออกจาก journal ทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนแต่ละรายการได้จนกว่าจะถึงตอนนั้น
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนแต่ละรายการได้ก่อนถึงตอนนั้น
 
 journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = ข้อมูลบางส่วนอาจยังอยู่ เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
 
@@ -1799,15 +1799,15 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal จะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal จะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลนี้
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลนี้
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal จะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลนี้
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal ของคุณจะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลนี้
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลเหล่านี้ในส่วนอื่นของ journal จะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลเหล่านี้
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลเหล่านี้ในส่วนอื่นของ journal จะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลเหล่านี้
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลดังกล่าวทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal จะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.import.consent.import.removal.title.delete.this.import = ลบการนำเข้านี้ไหม?
 
@@ -1847,7 +1847,7 @@ journal.window.import.content.fallback.conversation.numbered = การสน�
 
 journal.window.import.content.fallback.conversation.segment = ช่วงการสนทนา
 
-journal.window.import.content.fallback.event.untitled = กิจกรรมปฏิทินไม่มีชื่อ
+journal.window.import.content.fallback.event.untitled = เหตุการณ์ไม่มีชื่อ
 
 journal.window.import.content.fallback.image = การนำเข้ารูปภาพ
 
@@ -1942,7 +1942,7 @@ journal.window.import.detail.duration.elapsed.short = ไม่ถึง 1 น�
 journal.window.import.detail.heading.timestamp = การนำเข้า: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-       *[other] ข้อมูลร่างกาย { $count } วันถูกซ่อนในไฟล์เก็บถาวร จึงซ่อนใน journal นี้ด้วย
+    *[other] ข้อมูลร่างกาย { $count } วันถูกซ่อนไว้ในไฟล์เก็บถาวร จึงถูกซ่อนใน journal นี้ด้วย
     }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
@@ -2265,11 +2265,11 @@ journal.window.import.history.load.more.count = { $total_quantity ->
 
 journal.window.import.history.stalled.import = ค้าง: ไม่มีความคืบหน้าเป็นเวลา 10 นาที รหัสการนำเข้า: { $import_id }
 
-journal.window.import.import.delete.copy.back.back = กลับ
+journal.window.import.import.delete.copy.back.back = ย้อนกลับ
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = ข้อมูลร่างกายที่นำเข้ามา
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = กำลังย้ายหรือลบรายการนี้อยู่แล้ว โหลดใหม่ในอีก 1 นาทีเพื่อตรวจสอบ
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = กำลังย้ายหรือลบรายการนี้ถาวรอยู่แล้ว โหลดใหม่ในอีก 1 นาทีเพื่อตรวจสอบ
 
 journal.window.import.import.delete.copy.cancel.cancel = ยกเลิก
 
@@ -2277,37 +2277,37 @@ journal.window.import.import.delete.copy.delete.delete = ลบ
 
 journal.window.import.import.delete.copy.done.done = เสร็จแล้ว
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = ไม่ได้ลบถาวรเพราะยังนำเข้าอยู่ ลองอีกครั้งเมื่อนำเข้าเสร็จ
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = รายการนี้ยังไม่ถูกลบถาวร เพราะกำลังนำเข้า ลองอีกครั้งเมื่อนำเข้าเสร็จ
 
-journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ไม่ได้ลบถาวร ลองอีกครั้ง
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = รายการนี้ยังไม่ถูกลบถาวร ลองอีกครั้ง
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนเมื่อนำเข้าหรือซิงก์อีกครั้ง
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ไม่ได้ย้ายเพราะยังนำเข้าอยู่ ลองอีกครั้งเมื่อนำเข้าเสร็จ
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = รายการนี้ยังไม่ได้ย้าย เพราะกำลังนำเข้า ลองอีกครั้งเมื่อนำเข้าเสร็จ
 
-journal.window.import.import.delete.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal แล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.import.import.delete.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.import.import.delete.copy.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal แล้ว
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal
+journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal ของคุณ
 
-journal.window.import.import.delete.copy.message.they.may.already.be.back.in = รายการเหล่านี้อาจกลับมาอยู่ใน journal แล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.import.import.delete.copy.message.they.may.already.be.back.in = รายการเหล่านี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = รายการเหล่านี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
 journal.window.import.import.delete.copy.message.they.may.already.be.in.the = รายการเหล่านี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = รายการเหล่านี้กลับมาอยู่ใน journal แล้ว
+journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = รายการเหล่านี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = รายการเหล่านี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = รายการเหล่านี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
 journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ช่วงของการนำเข้านี้ที่อยู่ในถังขยะแยกกันจะถูกลบถาวรไปด้วย
 
@@ -2315,7 +2315,7 @@ journal.window.import.import.delete.copy.opentrash.open.trash = เปิดถ�
 
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = ไฟล์ต้นฉบับที่เก็บไว้
 
-journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = ไม่ได้ย้าย ลองอีกครั้ง
+journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = รายการนี้ยังไม่ได้ย้าย ลองอีกครั้ง
 
 journal.window.import.import.delete.copy.recover.recover = กู้คืน
 
@@ -2461,7 +2461,7 @@ journal.window.import.ox.detail.discard.confirm = ทิ้ง
 
 journal.window.import.ox.detail.discard.title = ทิ้งสำเนาที่รออยู่นี้ไหม?
 
-journal.window.import.ox.detail.expired.badge = หมดอายุแล้ว
+journal.window.import.ox.detail.expired.badge = หมดอายุ
 
 journal.window.import.ox.detail.expired.body = ระบบนำสำเนาที่รออยู่ออกแล้ว เพราะไม่ได้เริ่มภายใน 1 ชั่วโมง
 
@@ -2517,13 +2517,13 @@ journal.window.import.ox.tray.in.journal.stage = อยู่ใน journal ข�
 
 journal.window.import.ox.tray.review.action = ตรวจทานและยืนยัน
 
-journal.window.import.ox.tray.review.detail = บันทึกใน journal ของคุณแล้ว ดูตัวอย่างและยืนยันเพื่อเริ่ม
+journal.window.import.ox.tray.review.detail = เก็บไว้ใน journal ของคุณแล้ว ดูตัวอย่างและยืนยันเพื่อเริ่ม
 
 journal.window.import.ox.tray.review.heading = รอให้คุณตรวจทาน
 
 journal.window.import.ox.tray.sending.device = กำลังส่งจาก { $device } ของคุณ…
 
-journal.window.import.ox.tray.sending.generic = กำลังส่งไปยัง journal ของคุณ…
+journal.window.import.ox.tray.sending.generic = กำลังส่งเข้า journal ของคุณ…
 
 journal.window.import.ox.tray.view.import = ดูการนำเข้า
 
@@ -2570,7 +2570,7 @@ journal.window.import.preview.apple.nights.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.readings = { $quantity ->
-       *[other] ค่าที่วัดได้ { $count } รายการ
+    *[other] ค่าที่วัดได้ { $count } ค่า
     }
 
 journal.window.import.preview.apple.readings.label = { $quantity ->
@@ -2825,19 +2825,19 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = ต้องใช้พื้นที่ว่างประมาณ{ $slot1 }{ $need }{ $slot2 }ระบบรายงานว่าดิสก์ว่าง{ $slot3 }{ $free }{ $slot4 }เพิ่มพื้นที่ว่างประมาณ{ $slot5 }{ $difference } แล้วเริ่มนำเข้า
 
-journal.window.import.response.error.a.required.field.is.missing = ยังไม่ได้กรอกช่องที่ต้องกรอก
+journal.window.import.response.error.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
 journal.window.import.response.error.could.not.read.progress = อ่านความคืบหน้าการนำเข้าไม่ได้
 
-journal.window.import.response.error.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.import.response.error.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.import.response.error.something.changed.so.choose.the.source = มีบางอย่างเปลี่ยนไป เลือกแหล่งข้อมูลอีกครั้ง
 
-journal.window.import.response.error.that.action.isn.t.available.in = ใช้การดำเนินการนั้นในสถานะปัจจุบันไม่ได้
+journal.window.import.response.error.that.action.isn.t.available.in = ทำรายการนั้นไม่ได้ในสถานะปัจจุบัน
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = แสดงตัวอย่างไฟล์เก็บถาวรนั้นไม่ได้
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = อ่านคำขอลบไม่ได้ จึงไม่ได้ลบอะไร
+journal.window.import.response.error.that.delete.couldn.t.be.read = อ่านคำขอลบนั้นไม่ได้ จึงไม่มีข้อมูลถูกลบ
 
 journal.window.import.response.error.that.file.is.too.large.to = ไฟล์นั้นใหญ่เกินกว่าจะนำเข้า
 
@@ -2879,9 +2879,9 @@ journal.window.import.response.error.this.looks.like.a.strava.download = ดู�
 
 journal.window.import.response.error.your.journal.can.t.open.heic = journal ของคุณเปิดรูปภาพ { $slot1 } หรือ { $slot2 } โดยตรงไม่ได้ เพิ่มผ่านแอป solstone บนโทรศัพท์หรือคอมพิวเตอร์ หรือแปลงเป็น { $slot3 } ก่อน
 
-journal.window.import.response.error.your.journal.couldn.t.finish.that = journal ลบรายการนั้นไม่เสร็จ โหลดใหม่เพื่อตรวจสอบ
+journal.window.import.response.error.your.journal.couldn.t.finish.that = journal ของคุณลบรายการนั้นไม่เสร็จ โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = journal ย้ายรายการนั้นไปถังขยะไม่ได้ จึงไม่ได้ลบอะไร
+journal.window.import.response.error.your.journal.couldn.t.move.that = journal ของคุณย้ายรายการนั้นไปถังขยะไม่ได้ จึงไม่มีข้อมูลถูกลบ
 
 journal.window.import.response.error.your.journal.s.background.service.isn = บริการเบื้องหลังของ journal ไม่ทำงาน เริ่มบริการแล้วลองอีกครั้ง
 
@@ -2957,7 +2957,7 @@ journal.window.import.response.preview.embedded.body = การนำเข้�
 
 journal.window.import.response.preview.force.day = ข้อสังเกต: ไฟล์นี้ลงวันที่{ $slot1 }{ $fileday } ครั้งก่อนใช้วันที่{ $slot2 }{ $previous } การนำเข้าด้วย { $slot3 } จะใช้วันที่{ $slot4 }{ $planned } และจะไม่ย้ายช่วงที่มีอยู่{ $slot5 }
 
-journal.window.import.response.removal.set.failed = journal ของคุณย้ายรายการนี้ไปถังขยะไม่ได้
+journal.window.import.response.removal.set.failed = journal ของคุณย้ายรายการนั้นไปถังขยะไม่ได้
 
 journal.window.import.response.removal.set.held = { $reason }
 
@@ -3237,7 +3237,7 @@ journal.window.import.strings.merge.summary.merge.summary = สรุปกา�
 
 journal.window.import.strings.mime.type.mime.type = ประเภท MIME
 
-journal.window.import.strings.not.started.not.started = ยังไม่ได้เริ่ม
+journal.window.import.strings.not.started.not.started = ยังไม่เริ่ม
 
 journal.window.import.strings.nothing.to.import.nothing.to.import = ไม่มีข้อมูลให้นำเข้า
 
@@ -3265,7 +3265,7 @@ journal.window.import.strings.raw.payload.raw.payload = ส่วนข้อม
 
 journal.window.import.strings.running.running = กำลังทำงาน
 
-journal.window.import.strings.saved.saved = บันทึกแล้ว
+journal.window.import.strings.saved.saved = เก็บแล้ว
 
 journal.window.import.strings.segments.segments = ช่วง
 
@@ -3343,9 +3343,9 @@ journal.window.import.transfer.discard.title = ทิ้งการอัปโ
 
 journal.window.import.transfer.error.expired = การนำเข้าที่ยังไม่เสร็จนี้ปิดไปแล้ว ลองอีกครั้งเพื่อเริ่มใหม่
 
-journal.window.import.transfer.error.integrity = ไฟล์ที่ส่งมาไม่สมบูรณ์ ลองส่งอีกครั้ง
+journal.window.import.transfer.error.integrity = ไฟล์ที่ได้รับไม่สมบูรณ์ ลองส่งอีกครั้ง
 
-journal.window.import.transfer.error.no.space = ตอนนี้พื้นที่ไม่พอสำหรับไฟล์ขนาด { $total } เพิ่มพื้นที่ว่างในตำแหน่งที่เก็บ journal หรือยกเลิกการนำเข้าที่ยังไม่เสร็จ แล้วลองอีกครั้ง
+journal.window.import.transfer.error.no.space = ตอนนี้พื้นที่ไม่พอสำหรับไฟล์ขนาด { $total } เพิ่มพื้นที่ว่างในที่จัดเก็บ journal ของคุณหรือยกเลิกรายการนำเข้าที่ยังไม่เสร็จ แล้วลองอีกครั้ง
 
 journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } จาก { $total } · จะทำต่อจากจุดนี้เมื่อ { $device } ของคุณส่งต่อ
 

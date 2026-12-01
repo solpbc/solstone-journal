@@ -184,7 +184,7 @@ journal.cli.journal.archive.import.stage = เขียนไฟล์เตร�
 
 journal.cli.journal.archive.import.stage.changed = ไดเรกทอรีแม่ของพื้นที่พักไฟล์เก็บถาวรเปลี่ยนไป
 
-journal.cli.journal.archive.import.stopped = หยุดนำเข้าแล้ว
+journal.cli.journal.archive.import.stopped = หยุดการนำเข้าแล้ว
 
 journal.cli.journal.archive.import.symlink = ลิงก์สัญลักษณ์
 
@@ -444,9 +444,9 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness 
 
 journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = รอผลการตรวจการเปลี่ยนแปลงชื่อในเนมสเปซทุกระดับสำหรับ { $member }: { $detail }
 
-journal.cli.journal.archive.space.overflow = ค่าพื้นที่ว่างบนดิสก์เกินช่วงที่เก็บได้
+journal.cli.journal.archive.space.overflow = ค่าพื้นที่ว่างบนดิสก์เกินช่วงที่รองรับ
 
-journal.cli.journal.archive.space.platform = แพลตฟอร์มนี้ไม่รองรับการตรวจพื้นที่ดิสก์
+journal.cli.journal.archive.space.platform = แพลตฟอร์มนี้ไม่รองรับการตรวจสอบพื้นที่ดิสก์
 
 journal.cli.journal.archive.summary = รวมไฟล์เก็บถาวร: บันทึกแล้ว { $committed } ข้าม { $skipped } ไม่สำเร็จ { $failed }
 
@@ -878,7 +878,7 @@ journal.cli.journal.facet.trash.io = เปลี่ยนถังขยะข�
 
 journal.cli.journal.facet.trash.missing = ไม่มี { $item } ดังกล่าวใน journal ของคุณ
 
-journal.cli.journal.facet.trash.unfinished = รายการอยู่ในถังขยะแล้ว ระบบจะจัดเก็บให้เสร็จ
+journal.cli.journal.facet.trash.unfinished = รายการนี้อยู่ในถังขยะ ระบบจะย้ายให้เสร็จ
 
 journal.cli.journal.facet.trash.unknown = รุ่นนี้กู้คืนรายการนั้นไม่ได้
 
@@ -1416,7 +1416,7 @@ journal.cli.journal.notify.sent = ส่งการแจ้งเตือน�
 
 journal.cli.journal.notify.utf8 = journal notify แบบเนทีฟไม่สำเร็จ: อาร์กิวเมนต์ของเจ้าของไม่ใช่ UTF-8 ที่ถูกต้อง
 
-journal.cli.journal.process.admission = รับโปรเซส journal ไม่สำเร็จ: { $detail }
+journal.cli.journal.process.admission = อนุญาตให้กระบวนการ journal ทำงานไม่สำเร็จ: { $detail }
 
 journal.cli.journal.process.body = เริ่มโปรเซส journal แบบเนทีฟไม่สำเร็จ: ไม่มีส่วนทำงานแบบเนทีฟสำหรับ { $token }
 
@@ -3015,7 +3015,7 @@ journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = 
 
 journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = การกระจายการแก้ไข: ไม่มีอย่างอื่นที่จะเปลี่ยน
 
-journal.cli.sol.speakers.correct.unassigned.unassigned = ยังไม่ได้กำหนด
+journal.cli.sol.speakers.correct.unassigned.unassigned = ยังไม่ได้ระบุ
 
 journal.cli.sol.speakers.correct.voiceprint.removal = การนำลายพิมพ์เสียงออก: { $outcome }
 

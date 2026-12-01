@@ -576,7 +576,7 @@ journal.cli.client.network.local.network.windows.asks = windows อาจถา�
 
 journal.cli.client.network.mark.none = ข้อมูลระบุตัว journal ของคุณจะถูกสร้างเมื่อยืนยันเครื่องหมายระหว่างการตั้งค่าครั้งแรก
 
-journal.cli.client.network.mark.unavailable = เครื่องหมายของ journal ของคุณ: ยังแสดงไม่ได้ในขณะนี้
+journal.cli.client.network.mark.unavailable = เครื่องหมายของ journal ของคุณ: ตอนนี้ยังแสดงไม่ได้
 
 journal.cli.client.network.observer.pause = ยังใช้ { $verb } ไม่ได้
 
@@ -806,7 +806,7 @@ journal.cli.importer.body.apple.reads.mindful = เวลาฝึกสติ
 
 journal.cli.importer.body.apple.reads.readings = อัตราการเต้นของหัวใจและค่าอื่นๆ ที่วัดได้
 
-journal.cli.importer.body.apple.reads.sleep = การนอน
+journal.cli.importer.body.apple.reads.sleep = การนอนหลับ
 
 journal.cli.importer.body.apple.reads.workouts = การออกกำลังกาย
 
@@ -822,9 +822,9 @@ journal.cli.importer.body.days.hidden = { $quantity ->
 
 journal.cli.importer.body.facet.ask.existing = จัดเก็บการออกกำลังกาย การนอน และข้อมูลร่างกายอื่นๆ ของคุณไว้ใน facet ที่คุณตั้งชื่อว่า { $facet } หรือไม่?
 
-journal.cli.importer.body.facet.ask.make.body = สร้าง facet ร่างกายสำหรับการออกกำลังกาย การนอน และข้อมูลร่างกายอื่นๆ ของคุณหรือไม่?
+journal.cli.importer.body.facet.ask.make.body = สร้าง facet ร่างกายสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
-journal.cli.importer.body.facet.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดใช้อีกครั้งสำหรับการออกกำลังกาย การนอน และข้อมูลร่างกายอื่นๆ ของคุณหรือไม่?
+journal.cli.importer.body.facet.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] ถ้าตอบใช่ ระบบอาจย้ายข้อมูลที่แสดงในหน้ากิจกรรมอยู่แล้วออกจาก { $from } ได้สูงสุด { $count } รายการ
@@ -834,9 +834,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] ถ้าตอบใช่ ระบบจะย้ายการออกกำลังกาย { $count } ครั้งที่จัดไว้แล้วออกจาก { $from }
 }
 
-journal.cli.importer.body.facet.no.means.body = ถ้าตอบไม่ การออกกำลังกายและการนอนใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงเฉพาะบาง facet จะไม่เห็นรายการเหล่านี้ ยังดูได้ในผลค้นหาและแอปร่างกาย
+journal.cli.importer.body.facet.no.means.body = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
-journal.cli.importer.body.facet.no.means.strava = ถ้าตอบไม่ การออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่เข้าถึงเฉพาะบาง facet จะไม่เห็นรายการเหล่านี้ ยังดูได้ในผลค้นหาและแอปร่างกาย
+journal.cli.importer.body.facet.no.means.strava = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -853,10 +853,10 @@ journal.cli.importer.body.oura.window.conflict = เลือกใช้ --wind
 journal.cli.importer.body.oura.window.zero = --window-days ต้องระบุอย่างน้อย 1 วัน ไม่ได้อ่านข้อมูล
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-   *[other] ข้อมูล { $source } จำนวน { $count } ชั่วโมงอาจแสดงผิดเวลา เพราะบันทึกในเขตเวลาที่ต่างจากเขตเวลาที่ journal นี้เก็บไว้สำหรับ { $source }
-}
+    *[other] ข้อมูลจาก { $source } ช่วง { $count } ชั่วโมงอาจแสดงผิดเวลา เพราะบันทึกในเขตเวลาที่ต่างจากเขตเวลาที่ journal นี้เก็บไว้สำหรับ { $source }
+    }
 
-journal.cli.importer.body.zones.under.hour = ข้อมูล { $source } ไม่ถึงหนึ่งชั่วโมงอาจแสดงผิดเวลา เพราะบันทึกในเขตเวลาที่ต่างจากเขตเวลาที่ journal นี้เก็บไว้สำหรับ { $source }
+journal.cli.importer.body.zones.under.hour = ข้อมูลจาก { $source } ช่วงไม่ถึง 1 ชั่วโมงอาจแสดงผิดเวลา เพราะบันทึกในเขตเวลาที่ต่างจากเขตเวลาที่ journal นี้เก็บไว้สำหรับ { $source }
 
 journal.cli.importer.connect.available = แบ็กเอนด์ที่เชื่อมต่อได้: oura, plaud
 
@@ -1316,7 +1316,7 @@ journal.cli.importer.text.unconfirmed = บันทึกข้อความ�
 
 journal.cli.importer.timestamp.confirm = ตรวจพบวันเวลา { $timestamp } รันอีกครั้งพร้อม --timestamp { $timestamp } หรือ --auto
 
-journal.cli.oauth.callback.failure = ลงชื่อเข้าใช้ไม่เสร็จ กลับไปที่ journal ของคุณแล้วลองอีกครั้ง
+journal.cli.oauth.callback.failure = ลงชื่อเข้าใช้ไม่สำเร็จ กลับไปที่ journal ของคุณแล้วลองอีกครั้ง
 
 journal.cli.oauth.callback.success = ลงชื่อเข้าใช้แล้ว คุณปิดแท็บนี้และกลับไปที่ journal ของคุณได้
 
@@ -1906,7 +1906,7 @@ journal.cli.think.outcome.failed = { $command }: ไม่สำเร็จ { $
 
 journal.cli.think.phase.daily.prerequisites = งานรายวันกำลังรอให้ช่วงทำตามเงื่อนไขก่อนเริ่ม
 
-journal.cli.think.phase.exit = ออกด้วยรหัส { $code }
+journal.cli.think.phase.exit = จบด้วยรหัส { $code }
 
 journal.cli.think.phase.segment.prerequisites = เงื่อนไขก่อนประมวลผลช่วงเปลี่ยนไป
 
@@ -2766,7 +2766,7 @@ journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $c
 
 journal.cli.transcribe.error.writer.encoder.must.be.nonempty = encoder ต้องมีค่า
 
-journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } ต้องเป็นบูลีน
+journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } ต้องเป็นค่าบูลีน
 
 journal.cli.transcribe.error.writer.field.must.be.a.finite.number = { $field } ต้องเป็นจำนวนจำกัด
 
@@ -2950,7 +2950,7 @@ journal.cli.transcribe.feed.pool.lock = ล็อกกลุ่มผู้พ�
 
 journal.cli.transcribe.feed.pool.read = อ่านกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $detail }
 
-journal.cli.transcribe.feed.pool.width = จำนวนมิติของเวกเตอร์จุดศูนย์กลางกลุ่มผู้พูดที่อาจตรงกันไม่ตรงกัน
+journal.cli.transcribe.feed.pool.width = จำนวนมิติของจุดศูนย์กลางในชุดตัวเลือกไม่ตรงกัน
 
 journal.cli.transcribe.feed.pool.write = เขียนกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $detail }
 
@@ -3020,7 +3020,7 @@ journal.cli.transcribe.sound.helper.large = การตอบกลับจา
 
 journal.cli.transcribe.sound.helper.missing = ไม่พบไบนารีของโปรแกรมช่วย ced: { $path }
 
-journal.cli.transcribe.sound.helper.parent = ไฟล์เรียกทำงานปัจจุบันไม่มีไดเรกทอรีระดับบน
+journal.cli.transcribe.sound.helper.parent = ไฟล์ที่เรียกใช้อยู่ไม่มีไดเรกทอรีแม่
 
 journal.cli.transcribe.sound.helper.response = การตอบกลับจากโปรแกรมช่วย ced ไม่ใช่ JSON ที่ถูกต้อง: { $detail }
 

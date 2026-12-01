@@ -264,7 +264,7 @@ journal.setup.refusal.this.journal.isn.t.ready.to.use = journal นี้ยั�
 
 journal.setup.refusal.unknown.action = ไม่รู้จักการดำเนินการนี้
 
-journal.setup.refusal.unknown.thinking.choice = ไม่รู้จักตัวเลือกการคิดนี้
+journal.setup.refusal.unknown.thinking.choice = ไม่รู้จักตัวเลือกการคิด
 
 journal.setup.refusal.whole.journal.restore.is.pending = การกู้คืนทั้ง journal รอดำเนินการ
 
@@ -628,7 +628,7 @@ journal.window.body.error.hidden.unreadable.detail = อ่านรายกา
 
 journal.window.body.error.hidden.unsaved = บันทึกการเปลี่ยนแปลงนั้นไม่ได้
 
-journal.window.body.error.invalid.request = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.body.error.invalid.request = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.body.error.limit.integer = limit ต้องเป็นจำนวนเต็ม
 
@@ -772,19 +772,19 @@ journal.window.body.logged.who.by = คุณบันทึกใน{ $slot1 }{
 
 journal.window.body.logged.who.you = คุณ
 
-journal.window.body.message.it.may.already.be.back.in = ข้อมูลอาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.body.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal ของคุณแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.body.message.it.may.already.be.erased.reload = ข้อมูลอาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.body.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.body.message.it.may.already.be.in.the = ข้อมูลอาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+journal.window.body.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
 
-journal.window.body.message.it.s.back.in.your.journal = ข้อมูลกลับมาอยู่ใน journal ของคุณแล้ว
+journal.window.body.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.body.message.it.s.in.the.trash.you = ข้อมูลอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
+journal.window.body.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.body.message.it.s.still.in.the.trash = ข้อมูลยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
+journal.window.body.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.body.message.it.s.still.in.your.journal = ข้อมูลยังอยู่ใน journal ของคุณ
+journal.window.body.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal ของคุณ
 
 journal.window.body.section.heading.counts = จำนวน
 
@@ -848,7 +848,7 @@ journal.window.body.strava.workout = การออกกำลังกาย
 
 journal.window.body.title.couldn.t.erase.that.workout = ลบการออกกำลังกายนั้นถาวรไม่ได้
 
-journal.window.body.title.couldn.t.move.that.to.the = ย้ายรายการนั้นไปยังถังขยะไม่ได้
+journal.window.body.title.couldn.t.move.that.to.the = ย้ายรายการนั้นไปถังขยะไม่ได้
 
 journal.window.body.title.couldn.t.recover.that.workout = กู้คืนการออกกำลังกายนั้นไม่ได้
 
@@ -856,7 +856,7 @@ journal.window.body.title.delete.this.workout = ลบการออกกำ�
 
 journal.window.body.title.erase.this.workout.now = ลบการออกกำลังกายนี้ถาวรตอนนี้?
 
-journal.window.body.title.moved.to.the.trash = ย้ายไปยังถังขยะแล้ว
+journal.window.body.title.moved.to.the.trash = ย้ายไปถังขยะแล้ว
 
 journal.window.body.title.workout.erased.from.your.journal = ลบการออกกำลังกายออกจาก journal ของคุณถาวรแล้ว
 
@@ -886,17 +886,17 @@ journal.window.body.workout.copy.cancel.cancel = ยกเลิก
 
 journal.window.body.workout.copy.erase.now.erase.now = ลบถาวรตอนนี้
 
-journal.window.body.workout.copy.move.to.trash.move.to.trash = ย้ายไปยังถังขยะ
+journal.window.body.workout.copy.move.to.trash.move.to.trash = ย้ายไปถังขยะ
 
 journal.window.body.workout.copy.open.trash.open.trash = เปิดถังขยะ
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = ข้อมูลจะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ข้อมูลจะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้จนกว่าจะถึงเวลานั้น
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
 
 journal.window.body.workout.copy.recover.recover = กู้คืน
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal ของคุณจะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลนี้
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลนี้
 
 journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal ของคุณจะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลนี้
 
@@ -1765,7 +1765,7 @@ journal.window.home.integrity.issue.zero.byte = { $quantity ->
    *[other] ไฟล์ต้นฉบับ { $count } ไฟล์บนดิสก์ไม่มีเนื้อหา
 }
 
-journal.window.home.integrity.not.checked.yet = ยังไม่ได้ตรวจสอบความสมบูรณ์
+journal.window.home.integrity.not.checked.yet = ยังไม่เคยตรวจสอบความสมบูรณ์
 
 journal.window.home.integrity.unavailable = อ่านผลการตรวจสอบความสมบูรณ์ล่าสุดไม่ได้
 
@@ -1987,7 +1987,7 @@ journal.window.home.originals.copy.card.unavailable = โหลดรายก�
 
 journal.window.home.originals.copy.confirm.cancel = ยกเลิก
 
-journal.window.home.originals.copy.confirm.go.trash = ย้ายไปยังถังขยะ
+journal.window.home.originals.copy.confirm.go.trash = ย้ายไปถังขยะ
 
 journal.window.home.originals.copy.confirm.recover.body = ดำเนินการลบที่หยุดกลางคันให้เสร็จ ไฟล์ต้นฉบับที่ยังไม่ได้ลบจะกลับไปอยู่ในช่วงเดิม ไฟล์ที่ลบไปแล้วยังคงถูกลบ ส่วนไฟล์ที่ทำเครื่องหมายตามการตั้งค่าการเก็บรักษาจะอยู่ในถังขยะ
 
@@ -2021,7 +2021,7 @@ journal.window.home.originals.copy.done.recovered.none = ไม่มีรา�
 
 journal.window.home.originals.copy.done.unknown = การลบหยุดก่อนยืนยันผลได้ ยังไม่ทราบว่ารายการใดถูกลบไปแล้ว
 
-journal.window.home.originals.copy.failed.badge = ยังไม่เสร็จ
+journal.window.home.originals.copy.failed.badge = ทำไม่เสร็จ
 
 journal.window.home.originals.copy.failed.body = การลบที่คุณเริ่มหยุดกลางคัน เมื่อดำเนินการให้เสร็จ ไฟล์ต้นฉบับที่ยังไม่ได้ลบจะกลับมา ส่วนที่ลบไปแล้วยังคงถูกลบ
 
@@ -2157,7 +2157,7 @@ journal.window.home.setup.agent.description = ให้{ $slot1 }{ $agent }{ $sl
 
 journal.window.home.setup.phone.download = ดาวน์โหลด solstone ลงโทรศัพท์จาก{ $slot1 }{ $site } แล้วจับคู่กับ journal ของคุณ
 
-journal.window.home.setup.speech.package.repair = ซ่อมแซมหรือติดตั้งแอป journal ใหม่ แล้วเริ่ม journal ของคุณอีกครั้ง
+journal.window.home.setup.speech.package.repair = ซ่อมแซมหรือติดตั้งแอป journal ใหม่ แล้วเริ่ม journal ของคุณใหม่
 
 journal.window.home.shape.duplicates.count = { $quantity ->
    *[other] { $count } รายการที่อาจซ้ำ
@@ -3067,7 +3067,7 @@ journal.window.search.response.invalid.day = ใช้วันนั้นไ�
 
 journal.window.search.response.invalid.path = ใช้พาธนั้นไม่ได้
 
-journal.window.search.response.invalid.value = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.search.response.invalid.value = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.search.response.read.agent.absent = ไม่พบผลลัพธ์ชนิดนั้นในวันดังกล่าว
 
@@ -3485,7 +3485,7 @@ journal.window.shared.question.visible.text.name = ชื่อ
 
 journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
 
-journal.window.shared.report.error.status.text.your.versions = เวอร์ชันของคุณ
+journal.window.shared.report.error.status.text.your.versions = เวอร์ชันที่คุณใช้
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = จะไม่มีข้อมูลออกจาก journal นี้จนกว่าคุณจะส่งแบบฟอร์มบนเว็บไซต์ช่วยเหลือ
 
@@ -3823,7 +3823,7 @@ journal.window.shell.notifications.quiet.explanation = ข้อผิดพล�
 
 journal.window.shell.notifications.recent = การแจ้งเตือนล่าสุด
 
-journal.window.shell.pin.error.invalid = บันทึกการตั้งค่านั้นไม่ได้ เพราะมีค่าหนึ่งไม่ถูกต้อง
+journal.window.shell.pin.error.invalid = บันทึกการตั้งค่านั้นไม่ได้เพราะมีค่าหนึ่งไม่ถูกต้อง
 
 journal.window.shell.pin.error.save = บันทึกการตั้งค่าของคุณไม่ได้
 
@@ -3993,7 +3993,7 @@ journal.window.view.settings.description = โปรไฟล์ คีย์ �
 
 journal.window.view.settings.label = การตั้งค่า
 
-journal.window.view.sources.description = เวลาที่อุปกรณ์ของคุณเพิ่มข้อมูลใน journal ล่าสุด
+journal.window.view.sources.description = เวลาที่อุปกรณ์ของคุณเพิ่มข้อมูลลงใน journal ของคุณล่าสุด
 
 journal.window.view.sources.label = แหล่งข้อมูล
 

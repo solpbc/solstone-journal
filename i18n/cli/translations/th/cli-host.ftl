@@ -2158,7 +2158,7 @@ journal.cli.host.service.create.service.health.directory = สร้างได
 
 journal.cli.host.service.duplicate.systemd.property = พร็อพเพอร์ตี { $systemd } ซ้ำกัน: { $key }
 
-journal.cli.host.service.entry.is.not.a.regular.file = รายการไม่ใช่ไฟล์ปกติ
+journal.cli.host.service.entry.is.not.a.regular.file = รายการนี้ไม่ใช่ไฟล์ปกติ
 
 journal.cli.host.service.error.details = ข้อผิดพลาด: { $detail }
 
@@ -2968,7 +2968,7 @@ journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differ
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = journal ของคุณไม่ได้รายงานว่าพร้อม จึงยืนยันการเริ่มไม่ได้ รัน `{ $command_solstone_journal_service } logs` เพื่อดูเหตุผล
 
-journal.cli.host.windows.service.your.journal.is.ready = journal ของคุณพร้อมใช้งานแล้ว
+journal.cli.host.windows.service.your.journal.is.ready = journal ของคุณพร้อมแล้ว
 
 journal.cli.install.archive.binary = ไม่พบ { $binary_name } ในไฟล์เก็บถาวร
 
@@ -3314,7 +3314,7 @@ journal.cli.install.rfdetr.windows.executable.parent = ไฟล์ปฏิบ�
 
 journal.cli.install.rfdetr.windows.executable.read = ระบุไฟล์ปฏิบัติการของ journal ที่กำลังทำงานไม่ได้: { $error }
 
-journal.cli.install.rfdetr.windows.package.root = ไดเรกทอรี bin ของแพ็กเกจไม่มีไดเรกทอรีรากของแพ็กเกจ
+journal.cli.install.rfdetr.windows.package.root = หาไดเรกทอรีรากของแพ็กเกจจากไดเรกทอรี bin ไม่ได้
 
 journal.cli.install.rfdetr.windows.result.limit = ผลลัพธ์ RF-DETR เกินขีดจำกัดไบต์
 
@@ -3384,7 +3384,7 @@ journal.cli.install.windows.executable.parent = ไฟล์ปฏิบัต�
 
 journal.cli.install.windows.executable.read = ระบุไฟล์ปฏิบัติการของ journal ที่กำลังทำงานไม่ได้: { $error }
 
-journal.cli.install.windows.package.root = ไดเรกทอรี bin ของแพ็กเกจไม่มีไดเรกทอรีรากของแพ็กเกจ
+journal.cli.install.windows.package.root = หาไดเรกทอรีรากของแพ็กเกจจากไดเรกทอรี bin ไม่ได้
 
 journal.cli.install.windows.package.runtime = การตรวจยืนยันแพ็กเกจการคิดบนเครื่องสำหรับ Windows ต้องใช้รันไทม์ Windows
 

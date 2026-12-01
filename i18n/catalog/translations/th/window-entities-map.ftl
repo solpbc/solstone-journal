@@ -634,7 +634,7 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     } รายการ
 }
 
-journal.window.entities.delete.erases.unless.you.recover.it = จะถูกลบถาวร { $erase_day } หากคุณไม่ได้กู้คืน
+journal.window.entities.delete.erases.unless.you.recover.it = จะลบถาวรเมื่อถึง { $erase_day } ถ้าคุณไม่กู้คืน
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     *[other] ตำแหน่งและโน้ตใน facet { $facets } รายการ
@@ -764,7 +764,7 @@ journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.f
 
 journal.window.entities.entity.delete.copy.back.back = ย้อนกลับ
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = ตอนนี้มีการเปลี่ยนแปลงรายการนี้จากที่อื่น ลองอีกครั้งในอีกสักครู่
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = ตอนนี้มีอีกงานกำลังเปลี่ยนรายการนี้ ลองอีกครั้งในอีก 1 นาที
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = ตอนนี้มีการเปลี่ยนแปลงรายการนี้จากที่อื่น จึงไม่ได้ย้าย ลองอีกครั้งในอีกสักครู่
 
@@ -798,9 +798,9 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ย้�
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = เปิดถังขยะ
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = ไม่ได้ลบรายการนี้ถาวร ลองอีกครั้ง
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = รายการนี้ยังไม่ถูกลบถาวร ลองอีกครั้ง
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = ไม่ได้ย้ายรายการนี้ ลองอีกครั้ง
+journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = รายการนี้ยังไม่ได้ย้าย ลองอีกครั้ง
 
 journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = การดำเนินการนี้จะลบรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี ของแต่ละรายการอย่างถาวร
 
@@ -810,7 +810,7 @@ journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ร
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
@@ -920,7 +920,7 @@ journal.window.entities.field.label.description = คำอธิบาย
 
 journal.window.entities.field.label.name = ชื่อ
 
-journal.window.entities.field.label.type = ชนิด
+journal.window.entities.field.label.type = ประเภท
 
 journal.window.entities.field.placeholder.alias1.alias2.alias3 = ชื่ออื่น 1, ชื่ออื่น 2, ชื่ออื่น 3
 
@@ -1138,9 +1138,9 @@ journal.window.entities.message.it.may.already.be.in.the = รายการน
 
 journal.window.entities.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.entities.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.entities.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
-journal.window.entities.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.entities.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
 journal.window.entities.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal ของคุณ
 
@@ -1152,7 +1152,7 @@ journal.window.entities.message.they.may.already.be.in.the = รายการ�
 
 journal.window.entities.message.they.re.back.in.your.journal = รายการเหล่านี้กลับมาอยู่ใน journal ของคุณแล้ว
 
-journal.window.entities.message.they.re.still.in.the.trash = รายการเหล่านี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+journal.window.entities.message.they.re.still.in.the.trash = รายการเหล่านี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากถังขยะได้
 
 journal.window.entities.notes.count = { $notes_quantity ->
     *[other] โน้ต { $notes } รายการ
@@ -1392,7 +1392,7 @@ journal.window.entities.response.detail.missing.name.key = ไม่มี { $sl
 
 journal.window.entities.response.detail.name.is.required = ต้องระบุ name
 
-journal.window.entities.response.detail.no.data.provided = ไม่ได้ระบุข้อมูล
+journal.window.entities.response.detail.no.data.provided = ไม่ได้ส่งข้อมูล
 
 journal.window.entities.response.detail.observation.content.cannot.be.empty = เนื้อหาของข้อมูลที่พบต้องไม่ว่างเปล่า
 
@@ -1630,7 +1630,7 @@ journal.window.entities.trust.identity.details = { $entity_name } · { $entity_t
 
 journal.window.entities.trust.merge.action.named = รวมเข้าใน "{ $target_name }"
 
-journal.window.entities.trust.merge.cancel = คงไว้แยกกัน
+journal.window.entities.trust.merge.cancel = เก็บแยกไว้
 
 journal.window.entities.trust.merge.confirm = รวม { $source_name } เข้าใน { $target_name }? เมื่อรวมแล้วจะเลิกทำไม่ได้
 
@@ -2122,7 +2122,7 @@ journal.window.facets.activities.response.error.detail.position.timestamp.and.ac
 
 journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = เจ้าของเท่านั้นที่นำการแก้ไขออกได้
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = เจ้าของเท่านั้นที่ระบุได้ว่าใครพูดในบรรทัดนั้น
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = เจ้าของเท่านั้นที่ระบุได้ว่าใครพูดข้อความนี้
 
 journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = เจ้าของเท่านั้นที่แยกกลุ่มได้
 
@@ -2152,7 +2152,7 @@ journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.re
 
 journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ใช้เดือนนั้นไม่ได้
 
-journal.window.facets.activities.response.error.message.that.request.didn.t.finish = คำขอนั้นไม่เสร็จสมบูรณ์
+journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ดำเนินการตามคำขอนั้นไม่เสร็จ
 
 journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = รายการนี้ไม่ได้อยู่ในกลุ่มกับรายการอื่น
 
@@ -2272,7 +2272,7 @@ journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticke
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = ใช่ กำลังเล่นอยู่
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = คุณซ่อนข้อมูลร่างกายของวันนี้
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = คุณซ่อนข้อมูลร่างกายของวันนี้แล้ว
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = คุณระบุว่ามีไฟล์บันทึกหรือวิดีโอกำลังเล่นอยู่
 
@@ -2282,7 +2282,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = เร�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = อ่านคำตอบก่อนหน้าของคุณว่าใครพูดที่นี่ไม่ได้ จึงไม่ได้บันทึกคำตอบนี้
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = journal ของคุณยังไม่ทราบว่าคนไหนคือคุณ จึงระบุไม่ได้ว่าคุณพูดบรรทัดใด
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = journal ของคุณยังไม่รู้ว่าคนไหนคือคุณ จึงยังระบุไม่ได้ว่าข้อความไหนที่คุณพูด
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = journal ของคุณจะคิดทบทวนเรื่องนี้ใหม่ในฐานะสิ่งที่คุณดูหรือฟังโดยไม่มีผู้อื่นร่วมด้วย
 
@@ -2298,15 +2298,15 @@ journal.window.facets.awareness.response.error.detail.no.request.body = ไม�
 
 journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = เนื้อหาคำขอต้องเป็นออบเจ็กต์ { $slot1 }
 
-journal.window.facets.awareness.response.error.message.a.required.field.is.missing = ขาดฟิลด์ที่จำเป็น
+journal.window.facets.awareness.response.error.message.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
-journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = อ่านคำขอ { $slot1 } นั้นไม่ได้
 
 journal.window.facets.awareness.response.error.message.that.part.of.your.journal.couldn = ไม่พบส่วนนั้นใน journal ของคุณ
 
-journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = คำขอนั้นไม่เสร็จสมบูรณ์
+journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = ดำเนินการตามคำขอนั้นไม่เสร็จ
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = คำขอนั้นไม่มีข้อมูล
 
@@ -2366,7 +2366,7 @@ journal.window.facets.curation.pair.confirm.action = รวมเสียง
 
 journal.window.facets.curation.pair.confirm.body = การดำเนินการนี้จะรวมตัวอย่างเสียงทั้งสองเป็นเสียงเดียวอย่างถาวร ตอนนี้ข้อความถอดเสียงและรายการผู้คนของคุณจะไม่เปลี่ยนแปลง
 
-journal.window.facets.curation.pair.confirm.cancel = คงไว้แยกกัน
+journal.window.facets.curation.pair.confirm.cancel = เก็บแยกไว้
 
 journal.window.facets.curation.pair.confirm.title = รวมสองเสียงนี้?
 
@@ -2424,7 +2424,7 @@ journal.window.facets.curation.response.candidate.kept.name.missing = รวม 
 
 journal.window.facets.curation.response.candidate.preview.status = ดูตัวอย่างรายการที่อาจตรงกันไม่ได้เมื่อมีสถานะ{ $slot1 }{ $status }
 
-journal.window.facets.curation.response.copy.action.failed = ดำเนินการไม่สำเร็จ ลองอีกครั้ง
+journal.window.facets.curation.response.copy.action.failed = ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
 
 journal.window.facets.curation.response.copy.ambiguity.body = รายการใดตรงกับ "{ $slot1 }"?
 
@@ -2460,7 +2460,7 @@ journal.window.facets.curation.response.copy.entity.cancel.action = ยกเล
 
 journal.window.facets.curation.response.copy.entity.confirm.action = ยืนยันการรวม
 
-journal.window.facets.curation.response.copy.entity.dismiss.action = คงไว้แยกกัน
+journal.window.facets.curation.response.copy.entity.dismiss.action = เก็บแยกไว้
 
 journal.window.facets.curation.response.copy.entity.done.for.now.action = เสร็จสิ้นสำหรับตอนนี้
 
@@ -2488,7 +2488,7 @@ journal.window.facets.curation.response.copy.facet.create.action = สร้า�
 
 journal.window.facets.curation.response.copy.facet.dismiss.action = ไม่ต้องแนะนำอีก
 
-journal.window.facets.curation.response.copy.heading = คำแนะนำ
+journal.window.facets.curation.response.copy.heading = ข้อเสนอแนะ
 
 journal.window.facets.curation.response.copy.preview.activities = เปลี่ยนบันทึกกิจกรรม
 
@@ -2518,7 +2518,7 @@ journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" แล�
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.body = สองเสียงใน journal ของคุณฟังคล้ายกัน ต้องการรวมไหม?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = คงไว้แยกกัน
+journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = เก็บแยกไว้
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = ช่วงเวลา
 
@@ -2530,7 +2530,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = รายการที่อาจตรงกัน B
 
-journal.window.facets.curation.response.copy.speaker.dismiss.action = คงไว้แยกกัน
+journal.window.facets.curation.response.copy.speaker.dismiss.action = เก็บแยกไว้
 
 journal.window.facets.curation.response.copy.speaker.merge.action = ตรวจทานการรวม
 
@@ -2546,9 +2546,9 @@ journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = คีย์ไม่ตรงกับ { $slot1 }
 
-journal.window.facets.curation.response.error.message.a.required.field.is.missing = ขาดฟิลด์ที่จำเป็น
+journal.window.facets.curation.response.error.message.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
-journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ดำเนินการกับเอนทิตีนั้นไม่สำเร็จ
 
@@ -2590,7 +2590,7 @@ journal.window.facets.curation.suggestion.display.text.couldn.t.apply.that.choic
 
 journal.window.facets.curation.suggestion.display.text.couldn.t.save.that.change.try = บันทึกการเปลี่ยนแปลงนั้นไม่ได้ ลองอีกครั้ง
 
-journal.window.facets.curation.suggestion.display.text.facet.suggestions = คำแนะนำ facet
+journal.window.facets.curation.suggestion.display.text.facet.suggestions = ข้อเสนอแนะสำหรับ facet
 
 journal.window.facets.curation.suggestion.display.text.names.to.clarify = ชื่อที่ต้องระบุให้ชัด
 
@@ -2668,7 +2668,7 @@ journal.window.facets.curation.suggestions.now = journal ของคุณร�
 
 journal.window.facets.curation.suggestions.now.people = journal ของคุณมี
 
-journal.window.facets.curation.suggestions.ok = ตกลง
+journal.window.facets.curation.suggestions.ok = ผ่าน
 
 journal.window.facets.curation.suggestions.open = เปิด
 
@@ -2786,7 +2786,7 @@ journal.window.facets.curation.window.explanation.possible.duplicate.speaker.nam
 
 journal.window.facets.curation.window.explanation.saved.for.some.activities = บันทึกให้กิจกรรมบางรายการแล้ว
 
-journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = ดำเนินการไม่สำเร็จ ลองอีกครั้ง
+journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
 
 journal.window.facets.curation.window.explanation.the.names.have.little.in.common = ชื่อเหล่านี้มีส่วนที่เหมือนกันน้อย
 
@@ -2834,7 +2834,7 @@ journal.window.facets.experiences.action.load.more = โหลดประสบ
 
 journal.window.facets.experiences.action.new = ประสบการณ์ใหม่
 
-journal.window.facets.experiences.action.open.in.activities = เปิดในกิจกรรม
+journal.window.facets.experiences.action.open.in.activities = เปิดในหน้ากิจกรรม
 
 journal.window.facets.experiences.action.open.photo = เปิดรูปภาพ
 
@@ -3214,7 +3214,7 @@ journal.window.facets.experiences.link.shareback.help = journal หรือแ�
 
 journal.window.facets.experiences.link.shared.list = สิ่งที่คุณแชร์ที่นี่
 
-journal.window.facets.experiences.link.shared.none = ยังไม่มี
+journal.window.facets.experiences.link.shared.none = ยังไม่มีรายการ
 
 journal.window.facets.experiences.link.title = เชื่อมโยงกับบุคคล
 
@@ -3410,7 +3410,7 @@ journal.window.facets.experiences.shared.left.out = { $quantity ->
 
 journal.window.facets.experiences.shared.state.ok = เป็นปัจจุบัน
 
-journal.window.facets.experiences.shared.state.review = รอคุณตรวจทาน
+journal.window.facets.experiences.shared.state.review = รอให้คุณตรวจทาน
 
 journal.window.facets.experiences.shared.state.review.body = journal ของคุณเพิ่ม { $parts } ในประสบการณ์นี้ รายการเหล่านี้จะไม่ส่งให้ { $name } จนกว่าคุณจะตรวจทาน
 
@@ -3454,7 +3454,7 @@ journal.window.facets.experiences.sheet.custody = รายการนี้จ
 
 journal.window.facets.experiences.sheet.custody.hosts = พื้นที่ไม่มีการเข้ารหัสแบบต้นทางถึงปลายทาง ผู้ที่ดูแลโฮสต์ของบัญชี Atmosphere ของคุณและโฮสต์ของคนที่คุณแชร์ด้วยอ่านข้อมูลที่เก็บไว้ที่นั่นได้ เช่นเดียวกับที่อ่านโพสต์ของคุณได้
 
-journal.window.facets.experiences.sheet.custody.more = วิธีทำงาน
+journal.window.facets.experiences.sheet.custody.more = วิธีการทำงาน
 
 journal.window.facets.experiences.sheet.custody.signed = journal ของคุณเขียนรายการข้อมูลเองโดยลงชื่อเข้าใช้เป็นคุณ ไม่มีข้อมูลผ่าน sol pbc ระหว่างทาง
 
