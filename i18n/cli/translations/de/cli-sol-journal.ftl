@@ -6,11 +6,11 @@ journal.cli.journal.archive.day.invalid = { $token_day } muss ein echtes { $toke
 
 journal.cli.journal.archive.day.required = { $day_flag } erfordert { $token_yyyymmdd }
 
-journal.cli.journal.archive.encode.finish.body = Inhalt des Archivabschlusses: { $detail }
+journal.cli.journal.archive.encode.finish.body = Archivabschluss in der Datenphase: { $detail }
 
-journal.cli.journal.archive.encode.finish.finalize = endgültiger Archivabschluss: { $detail }
+journal.cli.journal.archive.encode.finish.finalize = Archivabschluss in der Schlussphase: { $detail }
 
-journal.cli.journal.archive.encode.member = Schreiben des Archivs { $member }: { $detail }
+journal.cli.journal.archive.encode.member = Schreiben des Archiveintrags { $member }: { $detail }
 
 journal.cli.journal.archive.encode.metadata = ungültige Archivmetadaten { $field } { $value }: { $reason }
 
@@ -28,7 +28,7 @@ journal.cli.journal.archive.fact.archive.output.contains.a.null.byte = die Archi
 
 journal.cli.journal.archive.fact.archive.output.ends.with.a.separator = die Archivausgabe endet mit einem Trennzeichen
 
-journal.cli.journal.archive.fact.archive.output.has.no.file.name = die Archivausgabe hat keinen Dateinamen
+journal.cli.journal.archive.fact.archive.output.has.no.file.name = im Archiv-Ausgabepfad fehlt der Dateiname
 
 journal.cli.journal.archive.fact.archive.output.has.no.parent = die Archivausgabe hat kein übergeordnetes Verzeichnis
 
@@ -50,7 +50,7 @@ journal.cli.journal.archive.fact.could.not.determine.writer.position = die Posit
 
 journal.cli.journal.archive.fact.could.not.read.writer.flags = die Flags des Archivschreibers konnten nicht gelesen werden
 
-journal.cli.journal.archive.fact.could.not.stat.writer = der Archivschreiber konnte nicht mit stat erfasst werden
+journal.cli.journal.archive.fact.could.not.stat.writer = stat für die Archivausgabe fehlgeschlagen
 
 journal.cli.journal.archive.fact.directory = Verzeichnis
 
@@ -70,7 +70,7 @@ journal.cli.journal.archive.fact.must.be.positioned.at.the.start = muss am Anfan
 
 journal.cli.journal.archive.fact.must.be.valid.utf8 = muss gültiges { $token_utf_8 } sein
 
-journal.cli.journal.archive.fact.must.name.one.normal.file.leaf = muss genau ein normales Dateiblatt benennen
+journal.cli.journal.archive.fact.must.name.one.normal.file.leaf = der Pfad muss mit einem gültigen Dateinamen enden
 
 journal.cli.journal.archive.fact.must.not.be.opened.in.append.mode = darf nicht im Anhängemodus geöffnet sein
 
@@ -105,7 +105,7 @@ journal.cli.journal.archive.import.compressed = { $count ->
    *[other] Archiv { $path } ist { $bytes } Bytes; das Maximum ist { $maximum }
 }
 
-journal.cli.journal.archive.import.coordinate = ungültige geplante Aufnahmekoordinate
+journal.cli.journal.archive.import.coordinate = ungültige Koordinate des geplanten Segments
 
 journal.cli.journal.archive.import.directory.remains = Verzeichnis verbleibt
 
@@ -126,7 +126,7 @@ journal.cli.journal.archive.import.facet = die Facette { $facet } konnte nicht z
 
 journal.cli.journal.archive.import.handling = beim Bearbeiten von { $path }: { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = die ausgeblendeten Tage mit Körperdaten dieses Archivs können nicht gelesen werden, deshalb kann dieses Archiv nicht importiert werden
+journal.cli.journal.archive.import.hidden.archive = die ausgeblendeten Tage mit Körperdaten sind nicht lesbar. Das Archiv lässt sich daher nicht importieren
 
 journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 
@@ -141,15 +141,15 @@ journal.cli.journal.archive.import.invalid = ungültiges Archiv { $path }: { $de
 
 journal.cli.journal.archive.import.kind = Art stimmt nicht überein bei { $relative }
 
-journal.cli.journal.archive.import.legacy = ein { $token_tgz }- oder { $token_tar_gz }-Archiv wird nicht unterstützt. wenn es ein altes Transferarchiv ist, exportiere diesen Tag erneut als { $token_zip } aus dem Journal, aus dem er stammt, und führe das zusammen, oder führe diese Datei in ein neues, leeres Journal auf einem früheren { $token_2_x }-Release zusammen, exportiere dieses Journal als { $token_zip } und führe dieses { $token_zip } in dein Journal zusammen
+journal.cli.journal.archive.import.legacy = { $token_tgz }- und { $token_tar_gz }-Archive werden nicht unterstützt. Wenn es ein altes Transferarchiv ist, exportiere den Tag erneut als { $token_zip } aus dem ursprünglichen Journal und spiele den Export ein. Oder spiele diese Datei in ein neues, leeres Journal einer älteren { $token_2_x }-Version ein, exportiere es als { $token_zip } und spiele dieses { $token_zip } in dein Journal ein
 
 journal.cli.journal.archive.import.lock = die Zusammenführungssperre des Archivs bei { $path } ist fehlgeschlagen: { $detail }
 
 journal.cli.journal.archive.import.log = das Entscheidungsprotokoll bei { $path } konnte nicht geschrieben werden: { $detail }
 
-journal.cli.journal.archive.import.magic = unerkanntes Magic des Archivs
+journal.cli.journal.archive.import.magic = unbekannte Archivsignatur
 
-journal.cli.journal.archive.import.marker = die Aktualisierung der Stream-Markierung ist fehlgeschlagen, nachdem der Archivinhalt eingespielt wurde: { $detail }; eingespielter Inhalt wurde nicht zurückgerollt
+journal.cli.journal.archive.import.marker = der Archivinhalt wurde eingespielt und nicht zurückgesetzt. Die Markierung des Datenstroms ließ sich nicht aktualisieren: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
@@ -159,7 +159,7 @@ journal.cli.journal.archive.import.missing = Archiv nicht gefunden: { $path }
 
 journal.cli.journal.archive.import.name = Pfadname fehlt oder ist nicht { $token_utf_8 }
 
-journal.cli.journal.archive.import.owner = warte auf den Halter oder untersuche oder entferne bei { $path } nur Eigentümer-Metadaten, die als veraltet geprüft sind
+journal.cli.journal.archive.import.owner = warte auf die Sperrfreigabe. Prüfe oder entferne Sperrinhaberdaten bei { $path } nur, wenn sie nachweislich veraltet sind
 
 journal.cli.journal.archive.import.path.encoding = { $path } ist nicht { $token_utf_8 }
 
@@ -201,7 +201,7 @@ journal.cli.journal.archive.import.undo.restore = Wiederherstellen { $relative }
 
 journal.cli.journal.archive.import.undo.rewrite = Identitätszuordnung neu schreiben: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = unlink { $relative }: { $detail }
+journal.cli.journal.archive.import.undo.unlink = Löschen von { $relative }: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: nicht implementiert: { $module }
 
@@ -255,11 +255,11 @@ journal.cli.journal.archive.publish.cleanup = Bereinigen der temporären Archivd
 
 journal.cli.journal.archive.publish.createtemp = Erstellen der temporären Archivdatei: { $detail }
 
-journal.cli.journal.archive.publish.publish = Einspielen des Archivs: { $detail }
+journal.cli.journal.archive.publish.publish = Archiv am Ziel speichern: { $detail }
 
-journal.cli.journal.archive.publish.syncdirectory = Abgleich des Archivverzeichnisses: { $detail }
+journal.cli.journal.archive.publish.syncdirectory = Synchronisieren des Archivverzeichnisses: { $detail }
 
-journal.cli.journal.archive.publish.synctemp = Abgleich der temporären Archivdatei: { $detail }
+journal.cli.journal.archive.publish.synctemp = Synchronisieren der temporären Archivdatei: { $detail }
 
 journal.cli.journal.archive.range = { $from_flag } darf nicht nach { $to_flag } liegen
 
@@ -271,7 +271,7 @@ journal.cli.journal.archive.scratch.name = eine exklusive Scratch-Datei für das
 
 journal.cli.journal.archive.skipped = { $token_solstone_journal_archive_export }: übersprungene Einträge der obersten Ebene: { $skipped }
 
-journal.cli.journal.archive.source.budget = nicht unterstützte Journal-Wurzel { $path }: der Ursprung des Archivs überschreitet sein unterstütztes Inventarbudget
+journal.cli.journal.archive.source.budget = nicht unterstütztes Journal-Stammverzeichnis { $path }: die Quelle überschreitet das Inventarlimit
 
 journal.cli.journal.archive.source.changed = der Ursprung des Journals hat sich bei { $member } geändert
 
@@ -283,7 +283,7 @@ journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $de
 
 journal.cli.journal.archive.source.io.open.journal.directory.for.listing = Öffnen des Journal-Verzeichnisses zum Auflisten: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = Öffnen des Journal-Verzeichnisses zum Auflisten { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = Journal-Verzeichnis { $member } zum Auflisten öffnen: { $detail }
 
 journal.cli.journal.archive.source.io.open.journal.directory.member = Öffnen des Journal-Verzeichnisses { $member }: { $detail }
 
@@ -291,9 +291,9 @@ journal.cli.journal.archive.source.io.open.journal.file = Öffnen der Journal-Da
 
 journal.cli.journal.archive.source.io.open.journal.file.member = Öffnen der Journal-Datei { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root = Öffnen der behaltenen Journal-Wurzel: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root = Journal-Stammverzeichnis über seinen Deskriptor öffnen: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root.member = Öffnen der behaltenen Journal-Wurzel { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root.member = Journal-Stammverzeichnis für { $member } über seinen Deskriptor öffnen: { $detail }
 
 journal.cli.journal.archive.source.io.read.inventoried.file = Lesen der inventarisierten Datei: { $detail }
 
@@ -341,33 +341,33 @@ journal.cli.journal.archive.source.required = { $token_source } ist erforderlich
 
 journal.cli.journal.archive.source.unsafe = unsicherer Journal-Eintrag { $member }: { $kind }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = rekursiver ARM-Namespace-Witness: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = rekursive Überwachung von Datei- und Ordnernamen starten: { $detail }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = rekursiver ARM-Namespace-Witness { $member }: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = rekursive Überwachung von Datei- und Ordnernamen starten ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = Ausleihen der zugelassenen Journal-Wurzel: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = Handle des geprüften Journal-Stammverzeichnisses verwenden: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = Ausleihen der zugelassenen Journal-Wurzel { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = Handle des geprüften Journal-Stammverzeichnisses verwenden ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = Ausleihen der zugelassenen Namespace-Überwachung der Journal-Wurzel: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = Überwachungs-Handle des geprüften Journal-Stammverzeichnisses verwenden: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = Ausleihen der zugelassenen Namespace-Überwachung der Journal-Wurzel { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = Überwachungs-Handle des geprüften Journal-Stammverzeichnisses verwenden ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = Abbrechen des rekursiven Namespace-Witness: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = rekursive Überwachung von Datei- und Ordnernamen abbrechen: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = Abbrechen des rekursiven Namespace-Witness { $member }: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = rekursive Überwachung von Datei- und Ordnernamen abbrechen ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = Prüfen des rekursiven Namespace-Witness: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = rekursive Überwachung von Datei- und Ordnernamen prüfen: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = Prüfen des rekursiven Namespace-Witness { $member }: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = rekursive Überwachung von Datei- und Ordnernamen prüfen ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = Erstellen des Ereignisses für den rekursiven Namespace-Witness: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = Ereignis für die rekursive Namensüberwachung erstellen: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = Erstellen des Ereignisses für den rekursiven Namespace-Witness { $member }: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = Ereignis für die rekursive Namensüberwachung erstellen ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = Leeren des rekursiven Namespace-Witness: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = Abschluss der rekursiven Namensüberwachung abfragen: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = Leeren des rekursiven Namespace-Witness { $member }: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = Abschluss der rekursiven Namensüberwachung abfragen ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.list.retained.directory = Auflisten des behaltenen Verzeichnisses: { $detail }
 
@@ -405,35 +405,35 @@ journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.
 
 journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = erneutes Überprüfen der Identität des behaltenen relativen Verzeichnisses { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer = Größenbestimmung des Puffers für geprüftes Lesen: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer = Puffergröße für den geprüften Lesevorgang ermitteln: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = Größenbestimmung des Puffers für geprüftes Lesen { $member }: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = Puffergröße für den geprüften Lesevorgang bei { $member } ermitteln: { $detail }
 
 journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = Nachverfolgen des Öffnens der behaltenen relativen Verzeichnisauflistung: { $detail }
 
 journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = Nachverfolgen des Öffnens der behaltenen relativen Verzeichnisauflistung { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = nicht unterstützte Journal-Wurzel { $path }: rekursiver ARM-Namespace-Witness
+journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = nicht unterstütztes Journal-Stammverzeichnis { $path }: rekursive Überwachung von Datei- und Ordnernamen starten
 
-journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = nicht unterstützte Journal-Wurzel { $path }: Abbrechen des rekursiven Namespace-Witness
+journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = nicht unterstütztes Journal-Stammverzeichnis { $path }: rekursive Überwachung von Datei- und Ordnernamen abbrechen
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = nicht unterstützte Journal-Wurzel { $path }: Prüfen des rekursiven Namespace-Witness
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = nicht unterstütztes Journal-Stammverzeichnis { $path }: rekursive Überwachung von Datei- und Ordnernamen prüfen
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = nicht unterstützte Journal-Wurzel { $path }: Leeren des rekursiven Namespace-Witness
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = nicht unterstütztes Journal-Stammverzeichnis { $path }: Abschluss der rekursiven Namensüberwachung abfragen
 
-journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = nicht unterstützte Journal-Wurzel { $path }: Warten auf den rekursiven Namespace-Witness
+journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = nicht unterstütztes Journal-Stammverzeichnis { $path }: auf Ergebnis der rekursiven Namensüberwachung warten
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = Warten auf den rekursiven Namespace-Witness: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = auf Ergebnis der rekursiven Namensüberwachung warten: { $detail }
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = Warten auf den rekursiven Namespace-Witness { $member }: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = auf Ergebnis der rekursiven Namensüberwachung warten ({ $member }): { $detail }
 
-journal.cli.journal.archive.space.overflow = Überlauf des verfügbaren Speicherplatzes
+journal.cli.journal.archive.space.overflow = Überlauf bei der Berechnung des freien Speicherplatzes
 
 journal.cli.journal.archive.space.platform = die Speicherplatzprüfung wird auf dieser Plattform nicht unterstützt
 
 journal.cli.journal.archive.summary = Archivzusammenführung: { $committed } übernommen, { $skipped } übersprungen, { $failed } fehlgeschlagen.
 
-journal.cli.journal.archive.target.changed = der Weg der Archivausgabe hat sich während des Exports geändert: { $path }
+journal.cli.journal.archive.target.changed = der Archiv-Ausgabepfad hat sich beim Export geändert: { $path }
 
 journal.cli.journal.archive.target.collision = die Archivausgabe ist bereits vorhanden: { $path }
 
@@ -443,9 +443,9 @@ journal.cli.journal.archive.target.io = { $operation } für { $path } fehlgeschl
 
 journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = Öffnen der Dateisystemwurzel der Archivausgabe für { $path } fehlgeschlagen: { $detail }
 
-journal.cli.journal.archive.target.io.open.archive.output.parent = Öffnen des übergeordneten Verzeichnisses der Archivausgabe für { $path } fehlgeschlagen: { $detail }
+journal.cli.journal.archive.target.io.open.archive.output.parent = übergeordnetes Verzeichnis des Ausgabepfads { $path } nicht geöffnet: { $detail }
 
-journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = Behalten des zugelassenen übergeordneten Verzeichnisses der Archivausgabe für { $path } fehlgeschlagen: { $detail }
+journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = Handle des geprüften Zielverzeichnisses für { $path } konnte nicht gehalten werden: { $detail }
 
 journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = erneutes Validieren des zugelassenen übergeordneten Verzeichnisses der Archivausgabe für { $path } fehlgeschlagen: { $detail }
 
@@ -498,7 +498,7 @@ journal.cli.journal.facet.doctor.collision.heading = Kollisionen regulärer Date
 
 journal.cli.journal.facet.doctor.empty = Nichts zu berichten.
 
-journal.cli.journal.facet.doctor.failed.heading = Fehlgeschlagene verwaiste Facetten
+journal.cli.journal.facet.doctor.failed.heading = Nicht übernommene verwaiste Facetten
 
 journal.cli.journal.facet.doctor.fix.ios = { $fix_flag } ist auf { $platform } nicht verfügbar
 
@@ -514,19 +514,19 @@ journal.cli.journal.facet.doctor.history.failed = Scan des Aktionsprotokolls feh
 
 journal.cli.journal.facet.doctor.history.merged = { $name } wurde in { $destination } zusammengeführt
 
-journal.cli.journal.facet.doctor.history.recorded = Aus den Aktionsprotokollen aufgezeichnete stillgelegte Facettennamen:
+journal.cli.journal.facet.doctor.history.recorded = Stillgelegte Facettennamen aus den Aktionsprotokollen erfasst:
 
 journal.cli.journal.facet.doctor.history.renamed = { $name } wurde in { $destination } umbenannt
 
-journal.cli.journal.facet.doctor.history.reused = Diese Facetten wurden früher umbenannt oder durch Zusammenführung entfernt, und ihre Namen wurden später einer neuen Facette gegeben, daher lässt sich älteres Material, das sie nennt, nicht auseinanderhalten. Es wurde nichts geändert: { $names }
+journal.cli.journal.facet.doctor.history.reused = Diese Facetten wurden umbenannt oder zusammengeführt; ihre Namen wurden später neu vergeben. Ältere Verweise sind mehrdeutig. Nichts wurde geändert: { $names }
 
-journal.cli.journal.facet.doctor.history.unknown = Die Aktionsprotokolle erwähnen diese Namen, aber nicht, wohin sie gegangen sind: { $names }. Wenn Material noch einen nennt, zeichne ihn mit { $retire_arguments } oder { $deleted_flag } auf.
+journal.cli.journal.facet.doctor.history.unknown = Die Aktionsprotokolle nennen diese Namen, aber kein Ziel: { $names }. Wenn Material noch einen davon nennt, erfasse ihn mit { $retire_arguments } oder { $deleted_flag }.
 
-journal.cli.journal.facet.doctor.history.unrecorded = Facettennamen, die laut den Aktionsprotokollen stillgelegt wurden, aber nicht aufgezeichnet sind (führe es mit { $fix_flag } aus, um sie aufzuzeichnen):
+journal.cli.journal.facet.doctor.history.unrecorded = Laut Aktionsprotokoll stillgelegte, aber nicht erfasste Facettennamen (mit { $fix_flag } erfassen):
 
 journal.cli.journal.facet.doctor.leftovers.failed = Zusammenführungsreste konnten nicht gelesen werden: { $error }
 
-journal.cli.journal.facet.doctor.leftovers.kept = Restordner einer Facettenzusammenführung, die die einzige Kopie einiger Dateien halten können. Lösche sie nicht; führe es mit { $fix_flag } aus, um sie in den Papierkorb zu verschieben: { $folders }
+journal.cli.journal.facet.doctor.leftovers.kept = Restordner einer Facettenzusammenführung können die einzige Kopie mancher Dateien enthalten. Lösche sie nicht. Verschiebe sie mit { $fix_flag } in den Papierkorb: { $folders }
 
 journal.cli.journal.facet.doctor.leftovers.moved = Restordner einer Facettenzusammenführung so, wie sie waren, in den Papierkorb verschoben: { $folders }
 
@@ -556,21 +556,21 @@ journal.cli.journal.facet.doctor.link.unreadable.check = { $facet }: Ordner { $f
 
 journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: Ordner { $folders } hat eine Verknüpfung, die nicht gelesen oder verwendet werden kann ({ $fix_flag } kann nicht erkennen, welche Entität sie verknüpft, und lässt sie daher)
 
-journal.cli.journal.facet.doctor.links.check = Entitätsverknüpfungen zum Reparieren (führe es mit { $fix_flag } aus, um die zu reparieren, die sich reparieren lassen):
+journal.cli.journal.facet.doctor.links.check = Entitätsverknüpfungen zur Reparatur (mit { $fix_flag } reparieren, soweit möglich):
 
 journal.cli.journal.facet.doctor.links.check.failed = Prüfung der Entitätsverknüpfungen fehlgeschlagen: { $error }
 
-journal.cli.journal.facet.doctor.links.left = So gelassene Entitätsverknüpfungen:
+journal.cli.journal.facet.doctor.links.left = Unveränderte Entitätsverknüpfungen:
 
 journal.cli.journal.facet.doctor.links.repair.failed = Reparatur der Entitätsverknüpfungen fehlgeschlagen: { $error }
 
 journal.cli.journal.facet.doctor.links.repaired = Reparierte Entitätsverknüpfungen:
 
-journal.cli.journal.facet.doctor.links.rescan = Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
+journal.cli.journal.facet.doctor.links.rescan = Index aktualisieren: '{ $rescan_command }'.
 
-journal.cli.journal.facet.doctor.lock.failed = die Facettensperre wurde nicht erlangt: { $error }
+journal.cli.journal.facet.doctor.lock.failed = die Facettensperre konnte nicht gesetzt werden: { $error }
 
-journal.cli.journal.facet.doctor.maintenance.heading = Festgeschriebene Wartungsfehler bei Zusammenführungen
+journal.cli.journal.facet.doctor.maintenance.heading = Wartungsfehler nach festgeschriebenen Zusammenführungen
 
 journal.cli.journal.facet.doctor.merge.collision = { $source } -> { $destination }: { $path } ({ $retained } behalten)
 
@@ -582,7 +582,7 @@ journal.cli.journal.facet.doctor.merged.heading = Zusammengeführte verwaiste Fa
 
 journal.cli.journal.facet.doctor.merged.none = Keine verwaiste Facette wurde registriert oder zusammengeführt.
 
-journal.cli.journal.facet.doctor.merges.incomplete = eine oder mehrere Zusammenführungen verwaister Facetten wurden mit Wartungsfehlern festgeschrieben
+journal.cli.journal.facet.doctor.merges.incomplete = mindestens eine Zusammenführung verwaister Facetten wurde festgeschrieben. Die Wartung schlug fehl
 
 journal.cli.journal.facet.doctor.orphans.count = { $count ->
     [one] { $count } verwaiste Facette gefunden. Führe es mit { $adopt_flag } aus, um sie zu registrieren.
@@ -591,17 +591,17 @@ journal.cli.journal.facet.doctor.orphans.count = { $count ->
 
 journal.cli.journal.facet.doctor.orphans.heading = Verwaiste Facetten:
 
-journal.cli.journal.facet.doctor.orphans.held = Die Aktionsprotokolle zeigen, dass diese Facettennamen stillgelegt wurden, daher sind ihre Ordner nicht registriert; führe es mit { $fix_flag } aus, um sie aufzuzeichnen: { $folders }
+journal.cli.journal.facet.doctor.orphans.held = Laut Aktionsprotokoll wurden diese Facettennamen stillgelegt. Ihre Ordner bleiben unregistriert. Erfasse die Namen mit { $fix_flag }: { $folders }
 
 journal.cli.journal.facet.doctor.orphans.none = Keine verwaisten Facetten gefunden.
 
 journal.cli.journal.facet.doctor.orphans.retired = Diese Ordner haben Inhalt unter Facettennamen, die in eine andere Facette zusammengeführt oder umbenannt wurden, daher sind sie nicht als Facetten registriert; ihre Dateien bleiben an Ort und Stelle: { $folders }
 
-journal.cli.journal.facet.doctor.queue.failed = die Reparatur ist fertig, aber ihre Suchaktualisierung konnte nicht in die Warteschlange gestellt werden: { $error }
+journal.cli.journal.facet.doctor.queue.failed = Reparatur abgeschlossen. Die Suchaktualisierung ließ sich nicht einreihen: { $error }
 
 journal.cli.journal.facet.doctor.reference = - { $name }: { $count } ({ $first } bis { $last })
 
-journal.cli.journal.facet.doctor.references.command = Um eine wieder erreichbar zu machen, führe aus: { $retire_command }
+journal.cli.journal.facet.doctor.references.command = Für erneuten Zugriff: { $retire_command }
 
 journal.cli.journal.facet.doctor.references.failed = Referenzscan fehlgeschlagen: { $error }
 
@@ -624,37 +624,37 @@ journal.cli.journal.facet.doctor.repairs.failed = eine oder mehrere Reparaturen 
 
 journal.cli.journal.facet.doctor.repairs.failed.count = { $repaired ->
     [one] { $failed_orphans ->
-        [one] { $repaired } verwaiste Facette repariert; { $failed_orphans } verwaiste Facette fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
-       *[other] { $repaired } verwaiste Facette repariert; { $failed_orphans } verwaiste Facetten fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
+        [one] { $repaired } verwaiste Facette repariert; Reparatur für { $failed_orphans } verwaiste Facette fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
+        *[other] { $repaired } verwaiste Facette repariert; Reparatur für { $failed_orphans } verwaiste Facetten fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
         }
-   *[other] { $failed_orphans ->
-        [one] { $repaired } verwaiste Facetten repariert; { $failed_orphans } verwaiste Facette fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
-       *[other] { $repaired } verwaiste Facetten repariert; { $failed_orphans } verwaiste Facetten fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
+    *[other] { $failed_orphans ->
+        [one] { $repaired } verwaiste Facetten repariert; Reparatur für { $failed_orphans } verwaiste Facette fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
+        *[other] { $repaired } verwaiste Facetten repariert; Reparatur für { $failed_orphans } verwaiste Facetten fehlgeschlagen. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
         }
     }
 
 journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
     [one] { $merges ->
-        [one] { $repaired } verwaiste Facette repariert; { $merges } Zusammenführung wurde festgeschrieben, hat aber nach dem Festschreiben einen Wartungsfehler gemeldet. Siehe 'Festgeschriebene Wartungsfehler bei Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
-       *[other] { $repaired } verwaiste Facette repariert; { $merges } Zusammenführungen wurden festgeschrieben, haben aber nach dem Festschreiben einen Wartungsfehler gemeldet. Siehe 'Festgeschriebene Wartungsfehler bei Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
+        [one] { $repaired } verwaiste Facette repariert; { $merges } Zusammenführung festgeschrieben, danach Wartungsfehler. Siehe 'Wartungsfehler nach festgeschriebenen Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
+        *[other] { $repaired } verwaiste Facette repariert; { $merges } Zusammenführungen festgeschrieben, danach Wartungsfehler. Siehe 'Wartungsfehler nach festgeschriebenen Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
         }
-   *[other] { $merges ->
-        [one] { $repaired } verwaiste Facetten repariert; { $merges } Zusammenführung wurde festgeschrieben, hat aber nach dem Festschreiben einen Wartungsfehler gemeldet. Siehe 'Festgeschriebene Wartungsfehler bei Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
-       *[other] { $repaired } verwaiste Facetten repariert; { $merges } Zusammenführungen wurden festgeschrieben, haben aber nach dem Festschreiben einen Wartungsfehler gemeldet. Siehe 'Festgeschriebene Wartungsfehler bei Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index aufzufrischen.
+    *[other] { $merges ->
+        [one] { $repaired } verwaiste Facetten repariert; { $merges } Zusammenführung festgeschrieben, danach Wartungsfehler. Siehe 'Wartungsfehler nach festgeschriebenen Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
+        *[other] { $repaired } verwaiste Facetten repariert; { $merges } Zusammenführungen festgeschrieben, danach Wartungsfehler. Siehe 'Wartungsfehler nach festgeschriebenen Zusammenführungen' weiter oben. Führe '{ $rescan_command }' aus, um den Index zu aktualisieren.
         }
     }
 
-journal.cli.journal.facet.doctor.retired.malformed = { $retired_path } lässt sich nicht parsen ({ $detail }). Führe es mit { $fix_flag } aus, um den Pfad neu aufzubauen; kein Name, den der Pfad reserviert, wird freigegeben.
+journal.cli.journal.facet.doctor.retired.malformed = { $retired_path } lässt sich nicht parsen ({ $detail }). Baue die Datei mit { $fix_flag } neu auf. Alle reservierten Namen bleiben reserviert.
 
 journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path } ließ sich nicht parsen ({ $detail }); nach { $path } verschoben und neu aufgebaut.
 
 journal.cli.journal.facet.doctor.retired.reserved = Diese Namen konnten nicht nachverfolgt werden und sind als gelöscht aufgezeichnet: { $names }.
 
-journal.cli.journal.facet.doctor.retired.unreadable = { $retired_path } konnte nicht gelesen werden ({ $detail }). Prüfe die Berechtigungen; der Pfad wurde so gelassen.
+journal.cli.journal.facet.doctor.retired.unreadable = { $retired_path } konnte nicht gelesen werden ({ $detail }). Prüfe die Berechtigungen. Die Datei blieb unverändert.
 
 journal.cli.journal.facet.doctor.search.failed = Suchaktualisierung konnte nicht in die Warteschlange gestellt werden: { $error }
 
-journal.cli.journal.facet.doctor.search.queued = die Suche holt die Facettenänderungen auf.
+journal.cli.journal.facet.doctor.search.queued = die Suche holt bei den Facettenänderungen auf.
 
 journal.cli.journal.facet.doctor.search.skipped = Die Suche wurde nicht aktualisiert, weil { $retired_path } noch nicht verwendet werden kann.
 
@@ -662,9 +662,9 @@ journal.cli.journal.facet.doctor.twins.heading = Ordner, die wie eine Facette he
 
 journal.cli.journal.facet.doctor.twins.merge = Diese werden nie neben ihr registriert. Führe es mit { $adopt_flag } { $merge_flag } aus, um sie in diese Facette zusammenzuführen; eine Zusammenführung ist endgültig, und bei einer Datei, die beide haben, wird die Kopie der Facette behalten.
 
-journal.cli.journal.facet.doctor.twins.preview = Um zuerst zu sehen, was einer einbringen würde: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
+journal.cli.journal.facet.doctor.twins.preview = Um vorher zu sehen, was der Ordner beisteuern würde: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
-journal.cli.journal.facet.doctor.unclear.heading = So gelassene Ordner
+journal.cli.journal.facet.doctor.unclear.heading = Unveränderte Ordner
 
 journal.cli.journal.facet.doctor.variants.heading = Gruppen von Namensvarianten:
 
@@ -700,27 +700,27 @@ journal.cli.journal.facet.link.ids.exhausted = Notizen haben keine ID-Nummern me
 
 journal.cli.journal.facet.link.invalid.name = '{ $name }' kann nicht als Entitäts-ID verwendet werden
 
-journal.cli.journal.facet.link.not.file = { $path } ist ein Ordner oder ein Symlink, keine Datei, daher wurde nichts kombiniert
+journal.cli.journal.facet.link.not.file = { $path } ist ein Ordner oder Symlink statt einer Datei. Es wurde nichts kombiniert
 
 journal.cli.journal.facet.link.observation.corrupt = korrupte Beobachtung in { $source }: { $detail }
 
 journal.cli.journal.facet.link.observation.malformed = fehlerhafte Beobachtung in { $source }, Zeile { $line }: { $reason }
 
-journal.cli.journal.facet.link.occupied = Ordner '{ $id }' hält eine andere Entität oder kann nicht gelesen werden
+journal.cli.journal.facet.link.occupied = Ordner '{ $id }' enthält eine andere Entität oder ist nicht lesbar
 
-journal.cli.journal.facet.link.repair.destination = der Ordner für '{ $id }' in der Facette, in die zusammengeführt wird, hält eine andere Entität oder kann nicht gelesen werden, daher wurde nichts geändert; führe '{ $doctor_command }' aus, um zu sehen, was repariert werden muss
+journal.cli.journal.facet.link.repair.destination = der Ordner für '{ $id }' in der Zielfacette enthält eine andere Entität oder ist nicht lesbar. Nichts wurde geändert. Führe '{ $doctor_command }' aus, um zu sehen, was zu reparieren ist
 
-journal.cli.journal.facet.link.repair.named = der Ordner für '{ $id }' in der Facette '{ $facet }' hält eine andere Entität oder kann nicht gelesen werden, daher wurde nichts geändert; führe '{ $doctor_command }' aus, um zu sehen, was repariert werden muss
+journal.cli.journal.facet.link.repair.named = der Ordner für '{ $id }' in der Facette '{ $facet }' enthält eine andere Entität oder ist nicht lesbar. Nichts wurde geändert. Führe '{ $doctor_command }' aus, um zu sehen, was zu reparieren ist
 
-journal.cli.journal.facet.link.successor.missing = die Entität, der beigetreten wurde, kann nicht gefunden werden
+journal.cli.journal.facet.link.successor.missing = die Zielentität der Zusammenführung ist nicht auffindbar
 
-journal.cli.journal.facet.log.action.queue = Suchaktualisierung des Aktionsprotokolls konnte nicht in die Warteschlange gestellt werden: { $error }
+journal.cli.journal.facet.log.action.queue = Suchaktualisierung für das Aktionsprotokoll nicht eingereiht: { $error }
 
 journal.cli.journal.facet.log.detections.queue = Facettenerkennungen nicht für die Suche in die Warteschlange gestellt facet={ $facet } cause={ $error }
 
-journal.cli.journal.facet.log.trash.unfinished = Papierkorbelement { $id }: verschoben, wird später fertig: { $error }
+journal.cli.journal.facet.log.trash.unfinished = Papierkorbelement { $id }: verschoben, Abschluss folgt später: { $error }
 
-journal.cli.journal.facet.merge.argument.confirm = eine Zusammenführung ist endgültig und lässt sich nicht rückgängig machen; prüfe sie mit { $dry_run_flag } und führe sie dann erneut mit { $yes_flag } aus
+journal.cli.journal.facet.merge.argument.confirm = eine Zusammenführung ist endgültig und nicht rückgängig zu machen. Prüfe sie mit { $dry_run_flag } und führe sie erneut mit { $yes_flag } aus
 
 journal.cli.journal.facet.merge.argument.dest = { $into_flag } erfordert { $destination_argument }
 
@@ -732,7 +732,7 @@ journal.cli.journal.facet.merge.argument.source = { $source_argument } ist erfor
 
 journal.cli.journal.facet.merge.cleanup.failed = die Zusammenführung ist fertig, aber ihre Restordner konnten nicht entfernt werden: { $error }; führe '{ $repair_command }' aus, um sie aufzuräumen
 
-journal.cli.journal.facet.merge.collisions.kept = Beide Facetten hatten diese Dateien. '{ $destination }' hat die eigene Kopie behalten; die Kopie in '{ $source }' wurde behalten, und '{ $repair_command }' verschiebt sie in den Papierkorb:
+journal.cli.journal.facet.merge.collisions.kept = Beide Facetten hatten diese Dateien. '{ $destination }' behielt seine Kopie. Die Kopie in '{ $source }' blieb erhalten. '{ $repair_command }' legt sie in den Papierkorb:
 
 journal.cli.journal.facet.merge.collisions.trashed = Beide Facetten hatten diese Dateien. '{ $destination }' hat die eigene Kopie behalten; die Kopie in '{ $source }' ist im Papierkorb:
 
@@ -759,9 +759,9 @@ journal.cli.journal.facet.merge.preview.entities = { $count ->
 
 journal.cli.journal.facet.merge.preview.fields = Entitätsfelder, bei denen '{ $destination }' den eigenen, abweichenden Wert behalten würde:
 
-journal.cli.journal.facet.merge.preview.files = Dateien, die beide Facetten haben und die sich nicht kombinieren lassen. '{ $destination }' würde die eigene Kopie behalten, und die Kopie in '{ $source }' würde in den Papierkorb kommen:
+journal.cli.journal.facet.merge.preview.files = Dateien in beiden Facetten, die sich nicht kombinieren lassen. '{ $destination }' würde seine Kopie behalten. Die Kopie in '{ $source }' käme in den Papierkorb:
 
-journal.cli.journal.facet.merge.preview.heading = Probelauf, es wurde nichts geändert. Das Zusammenführen von '{ $source }' in '{ $destination }' würde verlieren:
+journal.cli.journal.facet.merge.preview.heading = Probelauf: Nichts wurde geändert. Bei der Zusammenführung von '{ $source }' mit '{ $destination }' ginge Folgendes verloren:
 
 journal.cli.journal.facet.merge.preview.notes = { $count ->
     [one] { $count } Notiz würde eine neue Nummer bekommen, nach den Notizen, die schon da sind.
@@ -772,7 +772,7 @@ journal.cli.journal.facet.merge.preview.records = Datensätze, die verworfen wü
 
 journal.cli.journal.facet.merge.preview.settings = Die Einstellungen in { $declaration } von '{ $source }', die nicht übernommen würden.
 
-journal.cli.journal.facet.merge.queue.failed = die Reparatur ist fertig, aber ihre Suchaktualisierung konnte nicht in die Warteschlange gestellt werden: { $error }
+journal.cli.journal.facet.merge.queue.failed = Reparatur abgeschlossen. Die Suchaktualisierung ließ sich nicht einreihen: { $error }
 
 journal.cli.journal.facet.merge.scratch.failed = die Arbeitskopie { $path } des Probelaufs konnte nicht entfernt werden: { $error }; sonst wurde nichts geändert, und dieser Ordner kann gelöscht werden
 
@@ -780,7 +780,7 @@ journal.cli.journal.facet.merge.source.absent = '{ $source }' ist keine Facette
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' ist eine deklarierte Facette, kein verwaister Ordner
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' ist die einzige Facette, die nicht stummgeschaltet ist, und ein Journal behält mindestens eine; hebe zuerst die Stummschaltung von '{ $destination }' auf
+journal.cli.journal.facet.merge.source.only = '{ $source }' ist die einzige nicht stummgeschaltete Facette. Ein Journal behält mindestens eine. Hebe zuerst die Stummschaltung für '{ $destination }' auf
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' ist ein stillgelegter Facettenname
 
@@ -790,7 +790,7 @@ journal.cli.journal.facet.name.encoding = Facettenname ist nicht { $encoding }
 
 journal.cli.journal.facet.name.unsafe = unsichere Facettendeklaration für { $slug }
 
-journal.cli.journal.facet.notify.queue = die Suchaktualisierung konnte nicht in die Warteschlange gestellt werden: { $error }
+journal.cli.journal.facet.notify.queue = die Suchaktualisierung konnte nicht eingereiht werden: { $error }
 
 journal.cli.journal.facet.notify.search = die Suche wurde nicht aktualisiert: { $reason }
 
@@ -808,11 +808,11 @@ journal.cli.journal.facet.record.declaration.missing = Facettendeklaration fehlt
 
 journal.cli.journal.facet.record.declaration.unreadable = Facettendeklaration konnte nicht gelesen werden: { $detail }
 
-journal.cli.journal.facet.record.id.duplicate = doppelter wohlgeformter Facettenbezeichner bereits auf dem Datenträger: { $id }
+journal.cli.journal.facet.record.id.duplicate = korrekt formatierter Facettenbezeichner bereits auf dem Datenträger vorhanden: { $id }
 
 journal.cli.journal.facet.record.id.entropy = Zufallsbytes für den Bezeichner konnten nicht beschafft werden: { $error }
 
-journal.cli.journal.facet.record.id.exhausted = erschöpfte Versuche, einen eindeutigen Facettenbezeichner zu erzeugen
+journal.cli.journal.facet.record.id.exhausted = alle Versuche für einen eindeutigen Facettenbezeichner sind ausgeschöpft
 
 journal.cli.journal.facet.record.link.invalid = Entitätsverknüpfung der Facette ist kein Objekt: { $path }
 
@@ -852,7 +852,7 @@ journal.cli.journal.facet.record.source.snapshot = erfasstes Abbild
 
 journal.cli.journal.facet.retire.argument = { $retire_flag } braucht { $name_argument } und danach { $into_facet } oder { $deleted_flag }
 
-journal.cli.journal.facet.retire.deleted = '{ $name }' wurde als gelöscht aufgezeichnet. die Suche holt auf.
+journal.cli.journal.facet.retire.deleted = '{ $name }' wurde als gelöscht erfasst. die Suche holt auf.
 
 journal.cli.journal.facet.retire.encoding = Namen müssen { $encoding } sein
 
@@ -1362,7 +1362,7 @@ journal.cli.journal.indexer.status.check.overdue = letzte Suchprüfung: überfä
 
 journal.cli.journal.indexer.status.failure = Fehlschlag: { $reason }
 
-journal.cli.journal.indexer.status.health = Zustand: { $state } ({ $description })
+journal.cli.journal.indexer.status.health = Status: { $state } ({ $description })
 
 journal.cli.journal.indexer.status.queued = in der Warteschlange: { $queued }
 
@@ -2104,11 +2104,11 @@ journal.cli.sol.help.command.awareness.log.read = Lies Einträge aus dem täglic
 
 journal.cli.sol.help.command.awareness.status = Zeige den aktuellen Zustand der Wahrnehmung.
 
-journal.cli.sol.help.command.body.day = Zeige einen Tag importierter Gesundheitsdaten.
+journal.cli.sol.help.command.body.day = Zeige importierte Körperdaten für einen Tag.
 
-journal.cli.sol.help.command.body.status = Zeige den Status der importierten Gesundheitsdaten.
+journal.cli.sol.help.command.body.status = Zeige den Status der importierten Körperdaten.
 
-journal.cli.sol.help.command.body.window = Zeige den importierten Gesundheitskontext für ein Zeitfenster.
+journal.cli.sol.help.command.body.window = Zeige den importierten Körperkontext für ein Zeitfenster.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = Zeige die Vorschau eines aufgezeichneten Kandidaten für eine Entitätszusammenführung oder nimm ihn an.
 
@@ -2386,7 +2386,7 @@ journal.cli.sol.help.command.transcripts.read = Lies den Transkriptinhalt für e
 
 journal.cli.sol.help.command.transcripts.scan = Liste die Abdeckungsbereiche des Transkripts für einen Tag auf.
 
-journal.cli.sol.help.command.transcripts.segments = Liste die Aufnahmesegmente für einen Tag auf.
+journal.cli.sol.help.command.transcripts.segments = Liste die Segmente für einen Tag auf.
 
 journal.cli.sol.help.command.transcripts.speakers = Liste die Korrekturzeilen der Sprecher für ein Transkriptsegment auf.
 
