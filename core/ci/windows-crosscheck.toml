@@ -66,8 +66,14 @@ target = "x86_64-pc-windows-msvc"
 # Re-derived on 2026-11-29 with the same metadata join: removing dormant
 # migration helpers drops solstone-core-convey-config and solstone-core-talents,
 # two members and two libraries (151/144 -> 149/142).
-workspace_packages = 149
-library_packages = 142
+# Re-derived on 2026-11-30 with the same metadata join:
+# solstone-core-sign-in-custody adds one member and one library
+# (149/142 -> 150/143). Its platform module is cfg-gated per OS, with a
+# cfg(windows) TPM and DPAPI path over windows-sys; because it depends on ring,
+# the Linux cross-check leaves it to native Windows CI with ring's other
+# dependents.
+workspace_packages = 150
+library_packages = 143
 
 [[exclusions]]
 package = "ring"

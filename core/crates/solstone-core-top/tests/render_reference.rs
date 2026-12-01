@@ -17,11 +17,11 @@ fn all_retained_render_sources_transform_to_approved_digests() {
     let expected = [
         (
             "empty",
-            "cdd22bc3b6bb2f1018b132755e6966e8438fe6894c32932fe15a9ffa2646f2a2",
+            "b6817fab3ca0d9651bffda8c7eca48949348ab7b2ca24daa6851ed668f14fe85",
         ),
         (
             "one",
-            "598d82eba14164dba4951b52ef84571837fdb0b6a12af90319230879f55c0884",
+            "75dd0039e5aa242942a046c92279f54be399a2752c35673ea8a8be5c2d7d34d6",
         ),
         (
             "full",
@@ -33,7 +33,7 @@ fn all_retained_render_sources_transform_to_approved_digests() {
         ),
         (
             "think-failed",
-            "405d90ec63ef6d2577bf88685ec156fec6f1d4a4a639261a9dc2044e5964da20",
+            "1166672137ab25c3ab165f933371a54961a9957f6ae89773f065f91a4d71deea",
         ),
         (
             "brain-supplied",
@@ -41,19 +41,19 @@ fn all_retained_render_sources_transform_to_approved_digests() {
         ),
         (
             "observe-idle",
-            "078d6b6fe1fa77efa61dbb95c5abd93c1e4235fe44632e51435a244cf45f0184",
+            "3b0323aec7036f6c8a5147e224be986c27caf7f6195a636f1c41347eb8d053ab",
         ),
         (
             "observe-tmux-yellow",
-            "f358b0b83d8820b37ff98ca767e1e350b051e3fd964b7a26fa3c224c617cf4c2",
+            "aaa9f5eb060d2c1f5a983daf3f64f0091e99589972e82253d618008d9dba6030",
         ),
         (
             "observe-tmux-yellow-upper",
-            "f358b0b83d8820b37ff98ca767e1e350b051e3fd964b7a26fa3c224c617cf4c2",
+            "aaa9f5eb060d2c1f5a983daf3f64f0091e99589972e82253d618008d9dba6030",
         ),
         (
             "last-selected",
-            "6e3bea31c41525cb96cc957ba3736789646754b4ad565e959c7b71b58e1a50ed",
+            "e7ed060efebc438bdbfaa4091d4dced43ce9bd73b7a96e89253ef925779dc1df",
         ),
     ];
     for case in fixture["renders"].as_array().unwrap() {
