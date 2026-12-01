@@ -6,13 +6,13 @@ journal.mac.app.journal = journal
 
 journal.mac.backup.setup.hint = బ్యాకప్ మీ జర్నల్‌ను కాపాడుతుంది. దాన్ని మీ జర్నల్ నుండి సెటప్ చేయండి.
 
-journal.mac.connection.invalid.response = జర్నల్ యాప్ మీ జర్నల్ నుండి వచ్చింది చదవలేకపోయింది.
+journal.mac.connection.invalid.response = మీ జర్నల్ పంపిన సమాధానాన్ని జర్నల్ యాప్ చదవలేకపోయింది.
 
 journal.mac.connection.link.failed = జర్నల్ యాప్ మీ జర్నల్‌ను మీ బ్రౌజర్‌లో తెరవలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.mac.connection.refused = జర్నల్ యాప్ ఈ mac లోని మీ జర్నల్‌కు కనెక్ట్ కాలేదు.
 
-journal.mac.connection.timed.out = జర్నల్ యాప్ మీ జర్నల్ కోసం ఎక్కువసేపు వేచి ఉంది. మళ్ళీ ప్రయత్నించండి.
+journal.mac.connection.timed.out = మీ జర్నల్ సమాధానం కోసం జర్నల్ యాప్ చాలా సేపు వేచి చూసింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.mac.connection.unavailable = మీ జర్నల్ జర్నల్ యాప్‌కు ఇంకా సిద్ధంగా లేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -36,7 +36,7 @@ journal.mac.devices.empty.body = ఒక పరికరాన్ని పెయ
 
 journal.mac.devices.empty.title = ఇంకా పరికరాలు లేవు
 
-journal.mac.devices.expires.in = { $minutes }:{ $seconds } లో గడువు అవుతుంది
+journal.mac.devices.expires.in = { $minutes }:{ $seconds } లో గడువు ముగుస్తుంది
 
 journal.mac.devices.link.expired.body = ఒక పరికరాన్ని పెయిరింగ్ చేయడానికి కొత్త లింక్ తెరవండి.
 
@@ -48,7 +48,7 @@ journal.mac.devices.model.last.seen = చివరిసారి కనిప�
 
 journal.mac.devices.model.last.seen.just.now = చివరిసారి ఇప్పుడే కనిపించింది
 
-journal.mac.devices.model.last.seen.unknown = చివరిసారి తెలియదు
+journal.mac.devices.model.last.seen.unknown = చివరిసారి ఎప్పుడు కనిపించిందో తెలియదు
 
 journal.mac.devices.model.never.connected = ఎప్పుడూ కనెక్ట్ కాలేదు
 
@@ -66,17 +66,17 @@ journal.mac.devices.open.fresh.link = కొత్త లింక్ తెర�
 
 journal.mac.devices.paired.done = పూర్తి
 
-journal.mac.devices.paired.heading = "{ $label }" ఇప్పుడు మీ జర్నల్‌కు చేరగలదు
+journal.mac.devices.paired.heading = "{ $label }" ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు
 
-journal.mac.devices.paired.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌కు చేరగలదు
+journal.mac.devices.paired.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు
 
 journal.mac.devices.paired.note = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
-journal.mac.devices.paired.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. అది ఎక్కడి నుండైనా మీ జర్నల్‌కు చేరగలదు. మీరు పెయిరింగ్ చేయలేదా?
+journal.mac.devices.paired.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనిపిస్తోందో సరిచూడండి. తర్వాత అక్కడ సమాధానం ఇవ్వండి. ఆ పరికరం ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు. మీరు పెయిరింగ్ చేయలేదా?
 
 journal.mac.devices.paired.remove.failed = ఈ పరికరం పెయిరింగ్ తీసివేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా పరికరాలు కింద దాన్ని తీసివేయండి.
 
-journal.mac.devices.paired.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు పరికరం మీ జర్నల్‌కు చేరలేదు.
+journal.mac.devices.paired.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు ఆ పరికరం మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాదు.
 
 journal.mac.devices.paired.unpair = ఈ పరికరం పెయిరింగ్ తీసివేయండి
 
@@ -123,8 +123,8 @@ journal.mac.events.doctor.started = doctor స్టార్ట్ అయిం
 journal.mac.events.doctor.status = doctor: { $status }
 
 journal.mac.events.doctor.summary = { $total ->
-    [one] doctor: { $total } సరిచూపు ({ $failed } విఫలం, { $warnings } హెచ్చరికలు, { $skipped } దాటవేయబడ్డాయి)
-   *[other] doctor: { $total } సరిచూపులు ({ $failed } విఫలం, { $warnings } హెచ్చరికలు, { $skipped } దాటవేయబడ్డాయి)
+    [one] doctor: { $total } తనిఖీ ({ $failed } విఫలం, { $warnings } హెచ్చరికలు, { $skipped } దాటవేసినవి)
+   *[other] doctor: { $total } తనిఖీలు ({ $failed } విఫలం, { $warnings } హెచ్చరికలు, { $skipped } దాటవేసినవి)
 }
 
 journal.mac.events.done = దశ { $step } పూర్తి ({ $outcome })
@@ -139,9 +139,9 @@ journal.mac.events.failed.step = సెటప్ { $failed_step } వద్ద �
 
 journal.mac.events.malformed = [ఆకృతి తప్పు ఈవెంట్] { $raw }
 
-journal.mac.events.ok = సరే
+journal.mac.events.ok = ok
 
-journal.mac.events.skip = దాటవేయండి
+journal.mac.events.skip = దాటవేయబడింది
 
 journal.mac.events.skipped = దశ { $step } దాటవేయబడింది
 
@@ -429,7 +429,7 @@ journal.mac.window.model.blocked = అడ్డుపడింది
 
 journal.mac.window.model.devices = పరికరాలు
 
-journal.mac.window.model.healthy = సరిగా ఉంది
+journal.mac.window.model.healthy = నడుస్తోంది
 
 journal.mac.window.model.home = హోమ్
 
