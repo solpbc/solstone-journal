@@ -1389,19 +1389,19 @@ journal.window.entities.response.detail.merge.commit.failed = జతను వ�
 
 journal.window.entities.response.detail.merge.preview.failed = జత ప్రివ్యూ విఫలమైంది
 
-journal.window.entities.response.detail.missing.name.key = లేదు { $slot1 }
+journal.window.entities.response.detail.missing.name.key = { $slot1 } లేదు
 
 journal.window.entities.response.detail.name.is.required = పేరు అవసరం
 
 journal.window.entities.response.detail.no.data.provided = డేటా ఇవ్వలేదు
 
-journal.window.entities.response.detail.observation.content.cannot.be.empty = పరిశీలన కంటెంట్ ఖాళీగా ఉండకూడదు
+journal.window.entities.response.detail.observation.content.cannot.be.empty = పరిశీలనలోని విషయం ఖాళీగా ఉండకూడదు
 
-journal.window.entities.response.detail.observation.entity.lookup.failed = పరిశీలన ఎంటిటీ లుకప్ విఫలమైంది
+journal.window.entities.response.detail.observation.entity.lookup.failed = పరిశీలనకు సంబంధించిన ఎంటిటీ దొరకలేదు
 
-journal.window.entities.response.detail.offset.must.be.a.non.negative.integer = ఆఫ్‌సెట్ ఋణం కాని పూర్ణాంకం అయి ఉండాలి
+journal.window.entities.response.detail.offset.must.be.a.non.negative.integer = ఆఫ్‌సెట్ సున్నా లేదా ధన పూర్ణాంకం కావాలి
 
-journal.window.entities.response.detail.offset.must.not.be.negative = ఆఫ్‌సెట్ ఋణం అయి ఉండకూడదు
+journal.window.entities.response.detail.offset.must.not.be.negative = ఆఫ్‌సెట్ సున్నా కంటే తక్కువ ఉండకూడదు
 
 journal.window.entities.response.detail.old.name.and.new.name.are.required = { $slot1 } మరియు { $slot2 } అవసరం
 
@@ -1409,13 +1409,13 @@ journal.window.entities.response.detail.operation.is.required = ఆపరేష�
 
 journal.window.entities.response.detail.operation.must.be.a.string = ఆపరేషన్ స్ట్రింగ్ అయి ఉండాలి
 
-journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = నమోదు అయిన ఎంటిటీ ఎంపిక ఈ ఫాసెట్‌లో లేదు
+journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = ఎంచుకున్న ఎంటిటీ ఈ ఫాసెట్‌లో లేదు
 
-journal.window.entities.response.detail.recorded.entity.choice.is.hidden = నమోదు అయిన ఎంటిటీ ఎంపిక దాచబడింది
+journal.window.entities.response.detail.recorded.entity.choice.is.hidden = ఎంచుకున్న ఎంటిటీ దాచబడింది
 
-journal.window.entities.response.detail.request.body.could.not.be.read = అభ్యర్థన వచనం చదవలేకపోయింది
+journal.window.entities.response.detail.request.body.could.not.be.read = అభ్యర్థనలోని డేటాను చదవడం సాధ్యం కాలేదు
 
-journal.window.entities.response.detail.resolution.task.failed = పరిష్కార పని విఫలమైంది
+journal.window.entities.response.detail.resolution.task.failed = పరిష్కారం విఫలమైంది
 
 journal.window.entities.response.detail.restore.is.not.available = రీస్టోర్ అందుబాటులో లేదు
 
@@ -1425,15 +1425,15 @@ journal.window.entities.response.detail.review.read.failed = సమీక్ష 
 
 journal.window.entities.response.detail.review.restore.failed = సమీక్ష రీస్టోర్ విఫలమైంది
 
-journal.window.entities.response.detail.review.sweep.failed = సమీక్ష స్వీప్ విఫలమైంది
+journal.window.entities.response.detail.review.sweep.failed = స్వయంచాలక సమీక్ష విఫలమైంది
 
-journal.window.entities.response.detail.revision.is.required = రివిజన్ అవసరం
+journal.window.entities.response.detail.revision.is.required = రివిజన్ (revision) అవసరం
 
-journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since ఒక { $slot1 } రోజు అయి ఉండాలి
+journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since విలువ { $slot1 } ఫార్మాట్‌లో తేదీ అయి ఉండాలి
 
 journal.window.entities.response.detail.sort.must.be.activity.or.name = { $slot1 } { $slot2 } లేదా { $slot3 } అయి ఉండాలి
 
-journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = మూలం, టార్గెట్ ఒకే ఎంటిటీకి రిజల్వ్ అవుతాయి.
+journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = మూలం, గమ్యం రెండూ ఒకే ఎంటిటీని సూచిస్తున్నాయి.
 
 journal.window.entities.response.detail.source.is.required = మూలం అవసరం
 
@@ -1441,15 +1441,15 @@ journal.window.entities.response.detail.source.slug.is.required = { $slot1 } అ
 
 journal.window.entities.response.detail.status.must.be.open.or.resolved = { $slot1 } { $slot2 } లేదా { $slot3 } అయి ఉండాలి
 
-journal.window.entities.response.detail.suggestions.are.busy.try.again = సూచనలు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.entities.response.detail.suggestions.are.busy.try.again = సూచనలను ప్రాసెస్ చేస్తున్నారు. మళ్ళీ ప్రయత్నించండి
 
-journal.window.entities.response.detail.target.is.required = టార్గెట్ అవసరం
+journal.window.entities.response.detail.target.is.required = గమ్యం అవసరం
 
 journal.window.entities.response.detail.target.slug.is.required = { $slot1 } అవసరం
 
 journal.window.entities.response.detail.the.name.couldn.t.be.changed.so.nothing.changed = పేరు మార్చలేకపోయింది, అందుకే ఏమీ మారలేదు
 
-journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = ఈ ఫాసెట్‌లో దాచబడిన పేర్లు చదవలేకపోయాయి, అందుకే ఏమీ మారలేదు
+journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = ఈ ఫాసెట్‌లో దాచిన పేర్లు చదవలేకపోయాం. ఏమీ మారలేదు
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = ఈ ఎంటిటీ దాచబడింది, అందుకే దాన్ని మళ్ళీ చూపే వరకు పేర్లు మారవు
 
@@ -1461,13 +1461,13 @@ journal.window.entities.response.detail.type.and.name.are.required = రకం, 
 
 journal.window.entities.response.detail.type.is.required = రకం అవసరం
 
-journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.other = రకం క్యానానికల్ ఎంటిటీ రకం లేదా ఇతరం అయి ఉండాలి
+journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.other = రకం ప్రామాణిక ఎంటిటీ రకం లేదా "other" అయి ఉండాలి
 
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } అవసరం
 
 journal.window.entities.response.entity.exists = ఎంటిటీ '{ $entity_name }' ఇప్పటికే ఉంది
 
-journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' '{ $survivor_id }' లోకి జత అయింది. జతలను అన్‌డూ చేయలేం, అందుకే ఆ పేరును కొత్త ఎంటిటీగా చేర్చలేం; బదులుగా '{ $survivor_id }' వాడండి.
+journal.window.entities.response.entity.merged.permanent = పేరు '{ $merged_id }' మరొక ఎంటిటీలో జత అయింది: '{ $survivor_id }'. ఈ జతను అన్‌డూ చేయలేరు. కాబట్టి ఆ పేరును కొత్త ఎంటిటీగా చేర్చలేరు. బదులుగా '{ $survivor_id }' వాడండి.
 
 journal.window.entities.response.entity.missing = ఎంటిటీ '{ $entity_id }' దొరకలేదు
 
@@ -1479,15 +1479,15 @@ journal.window.entities.response.entity.type.invalid.write = చెల్లన�
 
 journal.window.entities.response.facet.entity.missing = '{ $entity_name }' ఈ ఫాసెట్‌లో లేదు. ముందు దాన్ని ఇక్కడ చేర్చండి, ఆపై దాని గురించి నోట్‌లు చేర్చండి.
 
-journal.window.entities.response.ids.count.invalid = చెల్లని ids సంఖ్య: { $id_count }
+journal.window.entities.response.ids.count.invalid = IDల సంఖ్య చెల్లదు: { $id_count }
 
-journal.window.entities.response.merge.refusal.both.principal = వీటిని జత చేయలేం: రెండూ మీరుగా గుర్తు ఉన్నాయి.
+journal.window.entities.response.merge.refusal.both.principal = రెండూ మిమ్మల్ని సూచిస్తున్నాయి. వాటిని జత చేయలేరు.
 
-journal.window.entities.response.merge.refusal.person.type = వ్యక్తి కాని దానిలోకి వ్యక్తిని జత చేయలేం.
+journal.window.entities.response.merge.refusal.person.type = ఒక వ్యక్తిని మరో వ్యక్తితో మాత్రమే జత చేయగలరు.
 
-journal.window.entities.response.merge.refusal.principal.type = వ్యక్తి కాని దానిలోకి మిమ్మల్ని జత చేయలేం.
+journal.window.entities.response.merge.refusal.principal.type = మీ ఎంటిటీని ఒక వ్యక్తితో మాత్రమే జత చేయగలరు.
 
-journal.window.entities.response.merge.refusal.same.entity = మూలం, టార్గెట్ వేరు వేరు ఎంటిటీలు అయి ఉండాలి.
+journal.window.entities.response.merge.refusal.same.entity = మూలం, గమ్యం వేర్వేరు ఎంటిటీలు అయి ఉండాలి.
 
 journal.window.entities.response.merge.refusal.source.hidden = దాచబడిన దాన్ని జత చేయలేం. ముందు దాన్ని మళ్ళీ చూపండి.
 
@@ -1495,33 +1495,33 @@ journal.window.entities.response.merge.refusal.source.missing = మూల ఎం
 
 journal.window.entities.response.merge.refusal.target.hidden = దాచబడిన దానిలోకి జత చేయలేం. ముందు దాన్ని మళ్ళీ చూపండి.
 
-journal.window.entities.response.merge.refusal.target.missing = టార్గెట్ ఎంటిటీ దొరకలేదు:{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.target.missing = గమ్య ఎంటిటీ దొరకలేదు:{ $slot1 }{ $id }
 
 journal.window.entities.response.merge.repair = ఈ జతను బాగుచేయడానికి ఆపరేటర్‌ను సంప్రదించండి.
 
 journal.window.entities.response.operation.already.undone = ఆపరేషన్ { $operation_id } ఇప్పటికే అన్‌డూ అయింది
 
-journal.window.entities.response.operation.id.invalid = చెల్లని ఆపరేషన్ id: { $operation_id }
+journal.window.entities.response.operation.id.invalid = చెల్లని ఆపరేషన్ ID: { $operation_id }
 
 journal.window.entities.response.operation.limit.invalid = చెల్లని పరిమితి: { $limit }
 
-journal.window.entities.response.photo.entity.not.found = ఆ వ్యక్తి కనుగొనలేకపోయింది.
+journal.window.entities.response.photo.entity.not.found = ఆ వ్యక్తి దొరకలేదు.
 
 journal.window.entities.response.photo.face.action.changed = పేజీ లోడ్ అయిన తర్వాత ఇది మారింది. పేజీని రిఫ్రెష్ చేయండి.
 
 journal.window.entities.response.photo.face.not.found = ఆ ఫోటో ఇక అందుబాటులో లేదు.
 
-journal.window.entities.response.photo.faces.busy = ముఖ డేటా బిజీగా ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.response.photo.faces.busy = ముఖ డేటా వాడుకలో ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.entities.response.photo.faces.disabled = ప్రొఫైల్ చిత్రం మార్చే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆన్ చేయండి.
 
-journal.window.entities.response.photo.faces.enabled = ముఖ డేటా తుడిచివేసే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆఫ్ చేయండి.
+journal.window.entities.response.photo.faces.enabled = ముఖ డేటాను తుడిచివేసే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆఫ్ చేయండి.
 
-journal.window.entities.response.photo.faces.read.failed = ఆ ఫోటోలు చదవలేకపోయాయి. మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.response.photo.faces.read.failed = ఆ ఫోటోలు చదవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.entities.response.photo.request.invalid = ఆ ఫోటో అభ్యర్థన చదవలేకపోయింది.
+journal.window.entities.response.photo.request.invalid = ఆ ఫోటో అభ్యర్థనను చదవడం సాధ్యం కాలేదు.
 
-journal.window.entities.response.principal.protected = ప్రధాన ఎంటిటీ ఈ ఆపరేషన్ నుండి రక్షించబడింది: { $entity_id }
+journal.window.entities.response.principal.protected = మిమ్మల్ని సూచించే ఎంటిటీపై ఈ ఆపరేషన్ చేయలేరు: { $entity_id }
 
 journal.window.entities.response.query.integer.bounded = { $parameter_name } 0 నుండి { $maximum } మధ్య ఉండాలి
 
@@ -1535,13 +1535,13 @@ journal.window.entities.scope.showing.facet = { $facet_name } చూపిస్
 
 journal.window.entities.scope.showing.journal = మీ జర్నల్ మొత్తం చూపిస్తోంది ⌄
 
-journal.window.entities.search.finding.names = "{ $query }" కు సరిపోయే ఎంటిటీలను వెతుకుతోంది…
+journal.window.entities.search.finding.names = "{ $query }" అనే శోధనకు సరిపోయే ఎంటిటీల కోసం వెతుకుతోంది…
 
 journal.window.entities.search.finding.type = { $entity_type } ఎంటిటీలను వెతుకుతోంది…
 
-journal.window.entities.search.finding.type.and.names = "{ $query }" కు సరిపోయే { $entity_type } ఎంటిటీలను వెతుకుతోంది…
+journal.window.entities.search.finding.type.and.names = "{ $query }" అనే శోధనకు సరిపోయే { $entity_type } ఎంటిటీల కోసం వెతుకుతోంది…
 
-journal.window.entities.search.none.match = "{ $query }" కు ఏ ఎంటిటీలూ సరిపోలేదు.
+journal.window.entities.search.none.match = "{ $query }" అనే శోధనకు సరిపోయే ఎంటిటీలు లేవు.
 
 journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
         [one] { $total } ఎంటిటీని వెతకండి
@@ -1558,20 +1558,20 @@ journal.window.entities.state.edit.unavailable = అందుబాటులో 
 
 journal.window.entities.text.couldn.t.hide.them = వాటిని దాచలేకపోయింది.
 
-journal.window.entities.text.hiding.stopped.partway.undo.puts.back = దాచడం మధ్యలో ఆగింది. అన్‌డూ దాచినవన్నీ తిరిగి పెడుతుంది.
+journal.window.entities.text.hiding.stopped.partway.undo.puts.back = దాచడం మధ్యలో ఆగింది. అన్‌డూ చేస్తే దాచినవన్నీ మళ్ళీ కనిపిస్తాయి.
 
 journal.window.entities.text.loading = లోడ్ అవుతోంది…
 
 journal.window.entities.text.loading.entities = ఎంటిటీలు లోడ్ అవుతున్నాయి…
 
-journal.window.entities.text.undo.stopped.before.putting.any.back = ఏదీ తిరిగి పెట్టకముందే అన్‌డూ ఆగింది. అవి ఇంకా దాచబడిన వాటి కింద ఉన్నాయి.
+journal.window.entities.text.undo.stopped.before.putting.any.back = అన్‌డూ ఆగిపోయింది. ఎంటిటీలన్నీ ఇంకా దాచినవాటి జాబితాలోనే ఉన్నాయి.
 
 journal.window.entities.tidy.duplicate.count = { $pairs_quantity ->
-        [one] { $pairs } సాధ్యమైన నకలు
-       *[other] { $pairs } సాధ్యమైన నకలులు
+        [one] { $pairs } నకలు కావచ్చు
+       *[other] { $pairs } నకళ్లు కావచ్చు
     }
 
-journal.window.entities.tidy.group.load.error = ఈ సమూహాన్ని లోడ్ చేయలేకపోయింది.
+journal.window.entities.tidy.group.load.error = ఈ సమూహం లోడ్ కాలేదు.
 
 journal.window.entities.tidy.id.count = { $entities_quantity ->
         [one] { $entities } ID లాగా ఉంది
@@ -1606,13 +1606,13 @@ journal.window.entities.tooltip.facet.name = ఫాసెట్: { $facet_name }
 
 journal.window.entities.tooltip.has.voiceprint = వాయిస్‌ప్రింట్ ఉంది
 
-journal.window.entities.tooltip.last.mentioned.full.day = చివరిసారి ప్రస్తావన: { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = చివరి ప్రస్తావన: { $day }
 
-journal.window.entities.tooltip.last.mentioned.short.day = చివరిసారి ప్రస్తావన { $day }
+journal.window.entities.tooltip.last.mentioned.short.day = చివరి ప్రస్తావన: { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-        [one] { $mentions } ప్రస్తావన: గత 30 రోజుల్లో గుర్తించిన రోజులు
-       *[other] { $mentions } ప్రస్తావనలు: గత 30 రోజుల్లో గుర్తించిన రోజులు
+        [one] { $mentions } రోజు ప్రస్తావన ఉంది (గత 30 రోజుల్లో)
+       *[other] { $mentions } రోజుల్లో ప్రస్తావనలు ఉన్నాయి (గత 30 రోజుల్లో)
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = ఈ ఎంటిటీ దాచబడింది
@@ -1629,47 +1629,47 @@ journal.window.entities.trust.history.change = { $previous_identity } → { $upd
 
 journal.window.entities.trust.history.event = { $event_kind } · { $event_time } · { $entity_name }
 
-journal.window.entities.trust.history.suggested.by = { $agent_name } నుండి సూచన
+journal.window.entities.trust.history.suggested.by = { $agent_name } సూచించారు
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · ఇలా కూడా: { $aliases }
 
-journal.window.entities.trust.merge.confirm = { $target_name } లోకి { $source_name } జత చేయాలా? జతను అన్‌డూ చేయలేం.
+journal.window.entities.trust.merge.confirm = { $source_name } ఎంటిటీని { $target_name } ఎంటిటీలో జత చేయాలా? జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
         [one] చేర్చిన గొంతు నమూనాలు: { $voice_samples } · జత తర్వాత నమూనాలు: { $voice_total_quantity ->
         [one] { $voice_total }
        *[other] { $voice_total }
-    } · జత అవుతున్న పేరు కింద నోట్‌లు: { $notes_quantity ->
+    } · జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $notes_quantity ->
         [one] { $notes }
        *[other] { $notes }
     } · మాట్లాడిన వారి లేబుల్‌లు మారాయి: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · కార్యకలాప నమోదులు మారాయి: { $activities_quantity ->
+    } · మారిన కార్యకలాపాల నమోదులు: { $activities_quantity ->
         [one] { $activities }
        *[other] { $activities }
     }
        *[other] చేర్చిన గొంతు నమూనాలు: { $voice_samples } · జత తర్వాత నమూనాలు: { $voice_total_quantity ->
         [one] { $voice_total }
        *[other] { $voice_total }
-    } · జత అవుతున్న పేరు కింద నోట్‌లు: { $notes_quantity ->
+    } · జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $notes_quantity ->
         [one] { $notes }
        *[other] { $notes }
     } · మాట్లాడిన వారి లేబుల్‌లు మారాయి: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · కార్యకలాప నమోదులు మారాయి: { $activities_quantity ->
+    } · మారిన కార్యకలాపాల నమోదులు: { $activities_quantity ->
         [one] { $activities }
        *[other] { $activities }
     }
     }
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
-        [one] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్‌లు: { $emails_quantity ->
+        [one] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్ చిరునామాలు: { $emails_quantity ->
         [one] { $emails }
        *[other] { $emails }
     }
-       *[other] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్‌లు: { $emails_quantity ->
+       *[other] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్ చిరునామాలు: { $emails_quantity ->
         [one] { $emails }
        *[other] { $emails }
     }
@@ -1687,11 +1687,11 @@ journal.window.entities.visible.text.cancel = రద్దు చేయండి
 
 journal.window.entities.visible.text.clear.selection = ఎంపికను క్లియర్ చేయండి
 
-journal.window.entities.visible.text.comma.separated.list.of.alternative.names = ఆడియో ట్రాన్స్క్రిప్ట్ కోసం కామాతో వేరు చేసిన ప్రత్యామ్నాయ పేర్ల జాబితా
+journal.window.entities.visible.text.comma.separated.list.of.alternative.names = ఆడియో ట్రాన్స్క్రిప్ట్ కోసం ప్రత్యామ్నాయ పేర్లు కామాలతో వేరు చేయండి
 
 journal.window.entities.visible.text.connections = కనెక్షన్‌లు
 
-journal.window.entities.visible.text.couldn.t.load.that.page.of = ఎంటిటీల ఆ పేజీని లోడ్ చేయలేకపోయింది.
+journal.window.entities.visible.text.couldn.t.load.that.page.of = ఎంటిటీల ఆ పేజీ లోడ్ కాలేదు.
 
 journal.window.entities.visible.text.description = వివరణ
 
@@ -1701,9 +1701,9 @@ journal.window.entities.visible.text.detached = విడిపోయింద�
 
 journal.window.entities.visible.text.detected.entities = గుర్తించిన ఎంటిటీలు
 
-journal.window.entities.visible.text.dots.are.the.facets.a.name = చుక్కలు ఒక పేరు కనిపించే ఫాసెట్‌లు.
+journal.window.entities.visible.text.dots.are.the.facets.a.name = పేరు ఏ ఫాసెట్‌లలో ఉందో చుక్కలు చూపుతాయి.
 
-journal.window.entities.visible.text.each.pair.below.becomes.one.entity = కింద ఉన్న ప్రతి జంట ఒక ఎంటిటీ అవుతుంది. జతను అన్‌డూ చేయలేం.
+journal.window.entities.visible.text.each.pair.below.becomes.one.entity = కింద ప్రతి జంట ఒక ఎంటిటీగా మారుతుంది. జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.visible.text.edit.entity = ఎంటిటీని సవరించండి
 
@@ -1711,7 +1711,7 @@ journal.window.entities.visible.text.entities = ఎంటిటీలు
 
 journal.window.entities.visible.text.facets = ఫాసెట్‌లు
 
-journal.window.entities.visible.text.failed.to.save.changes = మార్పులు సేవ్ చేయలేకపోయింది
+journal.window.entities.visible.text.failed.to.save.changes = మార్పులను సేవ్ చేయడం సాధ్యం కాలేదు
 
 journal.window.entities.visible.text.found.by.ai.in.the.last = గత 30 రోజుల్లో AI కనుగొన్నవి. మీ జర్నల్‌కు చేర్చడానికి స్టార్ చేయండి
 
@@ -1723,7 +1723,7 @@ journal.window.entities.visible.text.hide = దాచండి
 
 journal.window.entities.visible.text.hiding = దాస్తోంది…
 
-journal.window.entities.visible.text.how.does.this.entity.relate.to = (ఈ ఎంటిటీ ఈ ఫాసెట్‌తో ఎలా సంబంధం కలిగి ఉంది?)
+journal.window.entities.visible.text.how.does.this.entity.relate.to = (ఈ ఎంటిటీకి ఈ ఫాసెట్‌తో సంబంధం ఏమిటి?)
 
 journal.window.entities.visible.text.loading = లోడ్ అవుతోంది…
 
@@ -1731,7 +1731,7 @@ journal.window.entities.visible.text.loading.entities = ఎంటిటీలు
 
 journal.window.entities.visible.text.loading.this.entity = ఈ ఎంటిటీ లోడ్ అవుతోంది…
 
-journal.window.entities.visible.text.more.about.hidden = దాచబడింది గురించి మరింత
+journal.window.entities.visible.text.more.about.hidden = దాచిన ఎంటిటీల గురించి మరింత
 
 journal.window.entities.visible.text.name.is.required = పేరు అవసరం
 
@@ -1739,7 +1739,7 @@ journal.window.entities.visible.text.names.shaped.like.codes.file.names = కో
 
 journal.window.entities.visible.text.no.description.click.to.add = వివరణ లేదు. చేర్చడానికి క్లిక్ చేయండి…
 
-journal.window.entities.visible.text.no.entities.match.your.search = మీరు వెతికిన దానికి ఏ ఎంటిటీలూ సరిపోలేదు.
+journal.window.entities.visible.text.no.entities.match.your.search = మీ శోధనకు సరిపోయే ఎంటిటీలు లేవు.
 
 journal.window.entities.visible.text.no.entity.matches.that.name = ఆ పేరుకు ఏ ఎంటిటీ సరిపోలేదు.
 
@@ -1753,7 +1753,7 @@ journal.window.entities.visible.text.nothing.here = ఇక్కడ ఏమీ �
 
 journal.window.entities.visible.text.only.in.facets.you.muted = మీరు మ్యూట్ చేసిన ఫాసెట్‌లలో మాత్రమే.
 
-journal.window.entities.visible.text.pairs.that.might.be.the.same = ఒకే వ్యక్తి లేదా వస్తువు కావచ్చు అనే జంటలు. జతను అన్‌డూ చేయలేం.
+journal.window.entities.visible.text.pairs.that.might.be.the.same = ఒకే వ్యక్తి లేదా వస్తువును సూచించే జంటలు కావచ్చు. జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = మీరు చూసుకుంటున్న వ్యక్తులు, ప్రదేశాలు, వస్తువులు
 
@@ -1769,11 +1769,11 @@ journal.window.entities.visible.text.saved = సేవ్ అయింది!
 
 journal.window.entities.visible.text.saving = సేవ్ అవుతోంది…
 
-journal.window.entities.visible.text.select.a.facet.to.add.entities = మీ జర్నల్‌కు ఎంటిటీలు చేర్చడానికి ఒక ఫాసెట్‌ను ఎంచుకోండి.
+journal.window.entities.visible.text.select.a.facet.to.add.entities = మీ జర్నల్‌కు ఎంటిటీలను చేర్చడానికి ఒక ఫాసెట్‌ను ఎంచుకోండి.
 
 journal.window.entities.visible.text.still.working = ఇంకా పని చేస్తోంది…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = అవి దాచబడిన వాటిలోకి తరలుతాయి, అక్కడ మీరు వాటిని మళ్ళీ చూపవచ్చు. కనెక్ట్ అయి ఉన్న ఏజెంట్‌లు వాటిని చేరలేవు. మీ సొంత ఎంటిటీ ఈ సమూహంలో ఎప్పుడూ ఉండదు.
+journal.window.entities.visible.text.they.move.to.hidden.where.you = అవి దాచినవాటి జాబితాలోకి వెళ్తాయి. అక్కడ మళ్ళీ చూపవచ్చు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు. మీ ఎంటిటీ ఈ సమూహంలో ఎప్పుడూ ఉండదు.
 
 journal.window.entities.visible.text.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -1806,9 +1806,9 @@ journal.window.entities.window.explanation.couldn.t.merge.it.it.s = దాన్
 
 journal.window.entities.window.explanation.couldn.t.merge.them.they.re = వాటిని జత చేయలేకపోయింది. అవి ఇంకా జాబితాలో ఉన్నాయి.
 
-journal.window.entities.window.explanation.couldn.t.search.for.a.merge = జత టార్గెట్ కోసం వెతకలేకపోయింది.
+journal.window.entities.window.explanation.couldn.t.search.for.a.merge = జత చేసేందుకు గమ్య ఎంటిటీ కోసం వెతకడం సాధ్యం కాలేదు.
 
-journal.window.entities.window.explanation.failed.to.load.observations = పరిశీలనలు లోడ్ చేయలేకపోయింది
+journal.window.entities.window.explanation.failed.to.load.observations = పరిశీలనలు లోడ్ కాలేదు
 
 journal.window.entities.window.explanation.look.like.an.id = ID లాగా ఉన్నాయి
 
@@ -1846,7 +1846,7 @@ journal.window.entities.window.state.text.not.set = సెట్ కాలేద
 
 journal.window.entities.window.state.text.previous.page = మునుపటి పేజీ
 
-journal.window.entities.window.state.text.suggested.match = సూచన సరిపోవడం
+journal.window.entities.window.state.text.suggested.match = సరిపోలిక సూచన
 
 journal.window.entities.window.state.text.try.again = మళ్ళీ ప్రయత్నించండి.
 
@@ -1864,7 +1864,7 @@ journal.window.facets.activities.copy.action.separate.yes = దాన్ని �
 
 journal.window.facets.activities.copy.action.unhide = మళ్ళీ చూపండి
 
-journal.window.facets.activities.copy.back = వెనుకకు
+journal.window.facets.activities.copy.back = వెనక్కి
 
 journal.window.facets.activities.copy.cancel = రద్దు చేయండి
 
@@ -1910,13 +1910,13 @@ journal.window.facets.activities.copy.label.description = వివరణ
 
 journal.window.facets.activities.copy.label.title = శీర్షిక
 
-journal.window.facets.activities.copy.lines.loading = మాట్లాడిన పంక్తులను వెతుకుతోంది…
+journal.window.facets.activities.copy.lines.loading = మాట్లాడిన లైన్‌ల కోసం వెతుకుతోంది…
 
-journal.window.facets.activities.copy.lines.only = ఈ పంక్తులు మాత్రమే
+journal.window.facets.activities.copy.lines.only = ఈ లైన్‌లు మాత్రమే
 
-journal.window.facets.activities.copy.lines.others = ఇతర మాట్లాడిన పంక్తులు
+journal.window.facets.activities.copy.lines.others = మాట్లాడిన ఇతర లైన్‌లు
 
-journal.window.facets.activities.copy.load.error = కార్యకలాపాలు లోడ్ చేయలేకపోయింది
+journal.window.facets.activities.copy.load.error = కార్యకలాపాలు లోడ్ కాలేదు
 
 journal.window.facets.activities.copy.loading = కార్యకలాపాలు లోడ్ అవుతున్నాయి…
 
@@ -1954,11 +1954,11 @@ journal.window.facets.activities.copy.stop.showing.hidden = దాచబడి�
 
 journal.window.facets.activities.copy.unhide = మళ్ళీ చూపండి
 
-journal.window.facets.activities.copy.untimed.heading = సమయం లేకుండా
+journal.window.facets.activities.copy.untimed.heading = సమయం లేనివి
 
 journal.window.facets.activities.copy.updating = అప్‌డేట్ అవుతోంది…
 
-journal.window.facets.activities.empty.facet.day = ఈ రోజు { $facet_name } అనే ఫాసెట్‌లో ఏమీ లేదు
+journal.window.facets.activities.empty.facet.day = ఆ రోజు { $facet_name } ఫాసెట్‌లో ఏమీ లేదు
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
     [one] { $count } ని
@@ -1981,18 +1981,18 @@ journal.window.facets.activities.evidence.segments.unknown = { $quantity ->
 }
 
 journal.window.facets.activities.evidence.show.all.count = { $quantity ->
-    [one] { $count } సెగ్మెంట్ చూపండి
-   *[other] { $count } సెగ్మెంట్‌లు అన్నీ చూపండి
+    [one] { $count } సెగ్మెంట్‌ను చూపండి
+   *[other] { $count } సెగ్మెంట్‌లన్నీ చూపండి
 }
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
-    [one] ఈ రోజు { $count } దాచబడింది
-   *[other] ఈ రోజు { $count } దాచబడ్డాయి
+    [one] ఆ రోజు { $count } కార్యకలాపం దాచబడింది
+   *[other] ఆ రోజు { $count } కార్యకలాపాలు దాచబడ్డాయి
 }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
-    [one] { $count } దాచబడింది చూపిస్తోంది
-   *[other] { $count } దాచబడ్డాయి చూపిస్తోంది
+    [one] దాచిన { $count } కార్యకలాపాన్ని చూపిస్తోంది
+   *[other] దాచిన { $count } కార్యకలాపాలను చూపిస్తోంది
 }
 
 journal.window.facets.activities.history.changed.fields = { $field_group ->
@@ -2008,28 +2008,28 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
 journal.window.facets.activities.history.changed.unclassified = మీరు మార్చారు{ $slot1 }
 
 journal.window.facets.activities.history.corrected.lines = { $quantity ->
-    [one] 1 పంక్తిని ఎవరు అన్నారో మీరు సరిచేశారు
-   *[other] { $count } పంక్తులను ఎవరు అన్నారో మీరు సరిచేశారు
+    [one] 1 లైన్‌ను ఎవరు అన్నారో మీరు సరిచేశారు
+   *[other] { $count } లైన్‌లను ఎవరు అన్నారో మీరు సరిచేశారు
 }
 
 journal.window.facets.activities.history.found.stream = { $stream_name } నుండి వచ్చిన సెగ్మెంట్‌లలో దొరికింది
 
 journal.window.facets.activities.history.remove.description = తీసివేయండి: { $recorded_change }
 
-journal.window.facets.activities.history.suggested.agent = { $agent } సూచించింది
+journal.window.facets.activities.history.suggested.agent = { $agent } సూచించారు
 
-journal.window.facets.activities.line.correction.help = మీ సమాధానం మీరు టిక్ చేసిన పంక్తులకే, గొంతులకు కాదు. ఒక గొంతును మీ జర్నల్‌కు నేర్పడానికి, లేదా మీ జర్నల్‌కు తెలిసిన గొంతులను చక్కబెట్టడానికి, { $speakers_start }మాట్లాడిన వారు{ $speakers_end } వద్దకు వెళ్ళండి.
+journal.window.facets.activities.line.correction.help = మీరు ఎంచుకున్న లైన్‌లకే మీ సమాధానం వర్తిస్తుంది. వాటి గొంతులకు కాదు. మీ జర్నల్‌కు ఒక గొంతు నేర్పడానికి లేదా తెలిసిన గొంతులను చక్కబెట్టడానికి { $speakers_start }మాట్లాడిన వారు{ $speakers_end } పేజీకి వెళ్ళండి.
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
-    [one] 1 పంక్తి
-   *[other] { $count } పంక్తులు
+    [one] 1 లైన్
+   *[other] { $count } లైన్‌లు
 }
 
-journal.window.facets.activities.line.play.time = { $time } వద్ద పంక్తిని ప్లే చేయండి
+journal.window.facets.activities.line.play.time = { $time } వద్ద లైన్‌ను ప్లే చేయండి
 
 journal.window.facets.activities.line.question.selected = { $quantity ->
-    [one] మీరు టిక్ చేసిన పంక్తిని ఎవరు అన్నారు?
-   *[other] మీరు టిక్ చేసిన { $count } పంక్తులను ఎవరు అన్నారు?
+    [one] మీరు ఎంచుకున్న లైన్‌ను ఎవరు అన్నారు?
+   *[other] మీరు ఎంచుకున్న { $count } లైన్‌లను ఎవరు అన్నారు?
 }
 
 journal.window.facets.activities.months.short.apr = ఏప్రి
@@ -2042,7 +2042,7 @@ journal.window.facets.activities.months.short.feb = ఫిబ్ర
 
 journal.window.facets.activities.months.short.jan = జన
 
-journal.window.facets.activities.months.short.jul = జూలై
+journal.window.facets.activities.months.short.jul = జులై
 
 journal.window.facets.activities.months.short.jun = జూన్
 
@@ -2054,7 +2054,7 @@ journal.window.facets.activities.months.short.nov = నవం
 
 journal.window.facets.activities.months.short.oct = అక్టో
 
-journal.window.facets.activities.months.short.sep = సెప్టె
+journal.window.facets.activities.months.short.sep = సెప్టెం
 
 journal.window.facets.activities.people.recorded.more = { $quantity ->
     [one] { $first_person }, { $second_person } మరియు మరో 1 వ్యక్తితో
@@ -2065,43 +2065,43 @@ journal.window.facets.activities.people.recorded.one = { $person } తో
 
 journal.window.facets.activities.people.recorded.two = { $first_person } మరియు { $second_person } తో
 
-journal.window.facets.activities.place.recorded.then = { $device_name } అప్పుడు { $place } వద్ద ఉంది
+journal.window.facets.activities.place.recorded.then = అప్పటి { $device_name } స్థానం: { $place }
 
-journal.window.facets.activities.response.detail.disallowed.fields = ప్యాచ్‌లో అనుమతి లేని ఫీల్డ్‌లు ఉన్నాయి: { $field_list }
+journal.window.facets.activities.response.detail.disallowed.fields = ప్యాచ్ ("patch")లో అనుమతి లేని ఫీల్డ్‌లు ఉన్నాయి: { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = ఈ సవరణ భర్తీ చేసిన సమాధానం చదవలేం: { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = ఈ సవరణకు ముందు ఉన్న సమాధానం చదవడం సాధ్యం కాలేదు: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } ఈ కార్యకలాపానికి చెందిన సెగ్మెంట్ కాదు
 
-journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = కార్యకలాపాలను ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అవి బిజీగా ఉన్నాయి. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = కార్యకలాపాలు వాడుకలో ఉన్నాయి. ఇప్పుడు అప్‌డేట్ చేయలేం. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = రోజు ఈ రోజు కంటే తర్వాత ఉండకూడదు
 
 journal.window.facets.activities.response.error.detail.day.not.found = రోజు దొరకలేదు
 
-journal.window.facets.activities.response.error.detail.each.line.names.its.stream.segment = ప్రతి పంక్తి వీటిని పేర్కొంటుంది: ప్రవాహం, సెగ్మెంట్, మూలం, sentence_id
+journal.window.facets.activities.response.error.detail.each.line.names.its.stream.segment = ప్రతి లైన్‌లో ప్రవాహం, సెగ్మెంట్, మూలం, sentence_id ఉండాలి
 
 journal.window.facets.activities.response.error.detail.facet.must.not.be.empty = ఫాసెట్ ఖాళీగా ఉండకూడదు
 
 journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = చెల్లని నెల ఆకృతి, { $slot1 } అయి ఉండాలి
 
-journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = పంక్తులు పంక్తుల జాబితా అయి ఉండాలి
+journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = lines ఫీల్డ్‌లో లైన్‌ల జాబితా ఉండాలి
 
-journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = రెండు లేదా అంతకంటే ఎక్కువ ఉన్న సమూహంలోని నమోదును మాత్రమే వేరు చేయవచ్చు
+journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = కనీసం రెండు నమోదులు ఉన్న సమూహం నుంచే ఒక నమోదును వేరు చేయవచ్చు
 
-journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = ప్యాచ్ ఖాళీ కాని ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = ప్యాచ్ ("patch") ఖాళీ కాని ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = ప్యాచ్ ఖాళీగా ఉండకూడదు
+journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = ప్యాచ్ ("patch") ఖాళీగా ఉండకూడదు
 
-journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = ప్లేబ్యాక్ true లేదా false అయి ఉండాలి
+journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = playback విలువ true లేదా false అయి ఉండాలి
 
-journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = స్థానం, టైమ్‌స్టాంప్, యాక్టర్ తీసివేయాల్సిన సవరణను పేర్కొంటాయి
+journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = తీసివేయాల్సిన సవరణను position, timestamp, actor గుర్తిస్తాయి
 
-journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = ఒక సవరణను తీసివేయడానికి మీరు కావాలి
+journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = సవరణను మీరే తీసివేయగలరు
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = ఒక పంక్తిని ఎవరు అన్నారో చెప్పడానికి మీరు కావాలి
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = లైన్‌ను ఎవరు అన్నారో మీరే చెప్పగలరు
 
-journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = ఒక సమూహాన్ని వేరు చేయడానికి మీరు కావాలి
+journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = సమూహాన్ని మీరే వేరు చేయగలరు
 
 journal.window.facets.activities.response.error.detail.source.must.be.user = మూలం { $slot1 } అయి ఉండాలి
 
@@ -2109,33 +2109,33 @@ journal.window.facets.activities.response.error.detail.speaker.is.kind.owner.kin
 
 journal.window.facets.activities.response.error.detail.title.must.not.be.empty = శీర్షిక ఖాళీగా ఉండకూడదు
 
-journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = కార్యకలాపాలను ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అవి బిజీగా ఉన్నాయి. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = కార్యకలాపాలు వాడుకలో ఉన్నాయి. ఇప్పుడు అప్‌డేట్ చేయలేం. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = ఒక దిద్దుబాటును మీరు మాత్రమే తీసివేయగలరు.
 
-journal.window.facets.activities.response.error.message.only.you.can.say.who.said = ఈ పంక్తులను ఎవరు అన్నారో మీరు మాత్రమే చెప్పగలరు.
+journal.window.facets.activities.response.error.message.only.you.can.say.who.said = ఈ లైన్‌లను ఎవరు అన్నారో మీరు మాత్రమే చెప్పగలరు.
 
 journal.window.facets.activities.response.error.message.only.you.can.separate.a.group = ఒక సమూహాన్ని మీరు మాత్రమే వేరు చేయగలరు.
 
-journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ఆ కార్యకలాపాన్ని సృష్టించలేకపోయింది, ఎందుకంటే అది ఇప్పటికే ఉంది.
+journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ఆ కార్యకలాపం ఇప్పటికే ఉంది. అందుకే సృష్టించలేకపోయాం.
 
 journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ఆ కార్యకలాపం ఆ ఫాసెట్‌లో లేదు.
 
-journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ఆ కార్యకలాపం సెట్టింగ్‌ను వాడలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ఆ కార్యకలాపం సెట్టింగ్‌ను ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = ఆ సవరణను తీసివేయలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = ఆ సవరణను తీసివేయడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used =ఆ నెలను ఉపయోగించలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ఆ నెలను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
 journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ఇది ఏ సమూహంలోనూ లేదు.
 
-journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = ఈ నమోదు తరలుతోంది. అది పూర్తయ్యాక మీరు దాన్ని సవరించవచ్చు.
+journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = ఈ నమోదును తరలిస్తున్నారు. అది పూర్తయ్యాక సవరించవచ్చు.
 
-journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = ఆ పంక్తులను ఎవరు అన్నారో సేవ్ చేయలేకపోయింది.
+journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = ఆ లైన్‌లను ఎవరు అన్నారో సేవ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.facets.activities.scope.selected.facet = { $facet_name } చూపిస్తోంది
 
@@ -2147,9 +2147,9 @@ journal.window.facets.activities.timeline.item.visible = { $time_range }, { $fac
 
 journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
 
-journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = ఒక పంక్తి తప్పు వ్యక్తిని చూపిస్తోంది
+journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = ఒక లైన్‌ను తప్పు వ్యక్తికి ఆపాదించారు
 
-journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = కార్యకలాపాలు అయిపోయిన కాసేపటి తర్వాత ఇక్కడ కనిపిస్తాయి, మరింత వచ్చేకొద్దీ ఇంకా పెరగవచ్చు.
+journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = కార్యకలాపాలు ముగిసిన కాసేపటికి ఇక్కడ కనిపిస్తాయి. మరింత సమాచారం వచ్చేకొద్దీ అవి విస్తరించవచ్చు.
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = solstone కమాండ్‌తో చేర్చబడింది
 
@@ -2159,19 +2159,19 @@ journal.window.facets.activities.window.explanation.can.t.be.read.right.now = �
 
 journal.window.facets.activities.window.explanation.changed.with.the.solstone.command = solstone కమాండ్‌తో మార్చబడింది
 
-journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = మీ జర్నల్‌లోని వ్యక్తులను లోడ్ చేయలేకపోయింది.
+journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = మీ జర్నల్‌లోని వ్యక్తుల జాబితా లోడ్ కాలేదు.
 
 journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = దాన్ని తీసివేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = దాన్ని సేవ్ చేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = సేవ్ చేయలేకపోయింది. మీ మార్పులు ఇక్కడే ఉన్నాయి, కాబట్టి మళ్ళీ ప్రయత్నించవచ్చు.
+journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = సేవ్ కాలేదు. మీ మార్పులు ఇక్కడే ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.window.explanation.found.in.segments.from.an.unknown = తెలియని మూలం నుండి వచ్చిన సెగ్మెంట్‌లలో దొరికింది
 
 journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = ఒకటి కంటే ఎక్కువ మూలాల నుండి వచ్చిన సెగ్మెంట్‌లలో దొరికింది
 
-journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = దానిలో మరింత వచ్చేకొద్దీ పెరిగింది
+journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = మరింత సమాచారం రావడంతో విస్తరించింది
 
 journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = దాచబడింది. అది ఇంకా మీ జర్నల్‌లో ఉంది.
 
@@ -2179,29 +2179,29 @@ journal.window.facets.activities.window.explanation.hidden.with.the.solstone.com
 
 journal.window.facets.activities.window.explanation.it.won.t.join.this.group = ఇది ఈ సమూహంలో మళ్ళీ చేరదు. ఏమీ తొలగించబడదు.
 
-journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = మీ జర్నల్ మీవిగా పరిగణించే పంక్తులు
+journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = మీ జర్నల్ మీకు ఆపాదించే లైన్‌లు
 
 journal.window.facets.activities.window.explanation.more.than.one.source = ఒకటి కంటే ఎక్కువ మూలాలు
 
-journal.window.facets.activities.window.explanation.no.activities.on.this.day = ఈ రోజు కార్యకలాపాలు లేవు
+journal.window.facets.activities.window.explanation.no.activities.on.this.day = ఆ రోజు కార్యకలాపాలు లేవు
 
 journal.window.facets.activities.window.explanation.no.longer.in.your.journal = మీ జర్నల్‌లో ఇక లేదు
 
-journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = మీ జర్నల్‌లో ఎవరూ దానికి సరిపోలేదు.
+journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = మీ శోధనకు సరిపోయే వ్యక్తి మీ జర్నల్‌లో లేరు.
 
 journal.window.facets.activities.window.explanation.on.your.calendar.then = అప్పుడు మీ క్యాలెండర్‌లో
 
-journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = ఈ రోజు ఇతర ఫాసెట్‌లలో కార్యకలాపాలు ఉన్నాయి.
+journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = ఆ రోజు ఇతర ఫాసెట్‌లలో కార్యకలాపాలు ఉన్నాయి.
 
 journal.window.facets.activities.window.explanation.part.of.it.removed = దానిలో కొంత తీసివేయబడింది
 
 journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = దేనిపై ఆధారపడి ఉందో చూడటానికి ఒక కార్యకలాపాన్ని ఎంచుకోండి.
 
-journal.window.facets.activities.window.explanation.say.it.the.way.you.d = దగ్గరి వ్యక్తికి చెప్పినట్టు చెప్పండి: ఎవరు ఏమి చేశారు, ఏమి నిర్ణయం అయింది, ఏమి ఇంకా తెరిచి ఉంది.
+journal.window.facets.activities.window.explanation.say.it.the.way.you.d = స్నేహితుడికి చెప్పినట్లు చెప్పండి: ఎవరు ఏం చేశారు, ఏం నిర్ణయించారు, ఇంకా ఏం తేలలేదు.
 
 journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = రద్దు అయినట్టు లేదా నిరాకరించినట్టు కనిపించింది
 
-journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = ఆ పంక్తుల్లో కొన్ని ఈ కార్యకలాపంలో భాగం కావు.
+journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = ఆ లైన్‌లలో కొన్ని ఈ కార్యకలాపానికి చెందినవి కావు.
 
 journal.window.facets.activities.window.explanation.someone.i.don.t.know =నాకు తెలియని వ్యక్తి
 
@@ -2211,27 +2211,27 @@ journal.window.facets.activities.window.explanation.that.changed.since.it.was.sh
 
 journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = ఆ వ్యక్తిని ఎంచుకోలేం. వేరొకరిని ఎంచుకోండి, లేదా మీకు తెలియని వ్యక్తిని ఎంచుకోండి.
 
-journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = మీరు పంచుకున్నదానిపై పని చేస్తూ జర్నల్ కార్యకలాపాలను చేరుస్తుంది.
+journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = మీరు పంచుకున్న సమాచారాన్ని పరిశీలిస్తూ జర్నల్ కార్యకలాపాలను చేర్చుతుంది.
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = ఈ పంక్తులు, వాటిని ఎవరు అన్నారనే సమాధానం తీసుకోలేవు. బదులుగా ఏమి జరిగిందో మీ జర్నల్‌కు చెప్పవచ్చు.
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = ఈ లైన్‌లను ఎవరు అన్నారో నమోదు చేయలేరు. బదులుగా ఏమి జరిగిందో మీ జర్నల్‌కు చెప్పవచ్చు.
 
-journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = చూపించిన తర్వాత ఈ పంక్తులు మారాయి. వెనక్కి వెళ్లి వాటిని మళ్ళీ తెరవండి.
+journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = చూపించిన తర్వాత ఈ లైన్‌లు మారాయి. వెనక్కి వెళ్లి వాటిని మళ్ళీ తెరవండి.
 
 journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో
 
-journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = ముందు సరిచేయాలనుకున్న పంక్తులను టిక్ చేయండి.
+journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = ముందు సరిచేయాలనుకున్న లైన్‌లను ఎంచుకోండి.
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = solstone కమాండ్‌తో మళ్ళీ చూపబడింది
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = శరీరం పేజీలో ఈ రోజును మళ్ళీ చూపండి
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = శరీరం పేజీలో ఆ రోజును మళ్ళీ చూపండి
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = దేనిపై ఆధారపడి ఉంది
 
-journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = మీరు టిక్ చేసిన పంక్తులను ఎవరు అన్నారు?
+journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = మీరు ఎంచుకున్న లైన్‌లను ఎవరు అన్నారు?
 
-journal.window.facets.activities.window.explanation.yes.it.was.playing = అవును, అది ప్లే అవుతూ ఉంది
+journal.window.facets.activities.window.explanation.yes.it.was.playing = అవును, అది ప్లే అవుతోంది
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = మీరు ఈ రోజు శరీర డేటాను దాచారు
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = మీరు ఆ రోజు శరీర డేటాను దాచారు
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో అని మీరు చెప్పారు
 
@@ -2239,29 +2239,29 @@ journal.window.facets.activities.window.explanation.you.told.your.journal.what.h
 
 journal.window.facets.activities.window.explanation.your.account.of.it = దాని గురించి మీ వృత్తాంతం
 
-journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ఇక్కడ ఎవరు మాట్లాడారో మీ ముందు సమాధానాలు చదవలేకపోయింది, అందుకే ఇది సేవ్ కాలేదు.
+journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = గత సమాధానాలు చదవడం సాధ్యం కాలేదు. ఈ సమాధానం సేవ్ కాలేదు.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = మీ జర్నల్‌కు మీరు ఏ వ్యక్తో ఇంకా తెలియదు, అందుకే పంక్తులను మీవిగా గుర్తు పెట్టలేదు.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = మీరు ఏ వ్యక్తో మీ జర్నల్‌కు ఇంకా తెలియదు. అందుకే లైన్‌లను మీవిగా గుర్తించలేం.
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 } లో ఒకటే ఇవ్వండి; వచ్చింది { $answer_list }
+journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 }లో ఒక్కటే ఇవ్వండి. అందినవి: { $answer_list }
 
-journal.window.facets.awareness.response.detail.unknown.section = '{ $section_name }' అనే అవేర్‌నెస్ విభాగం లేదు
+journal.window.facets.awareness.response.detail.unknown.section = awarenessలో '{ $section_name }' విభాగం లేదు
 
 journal.window.facets.awareness.response.detail.unreadable.settings = { $settings_path } వద్ద ఉన్న మీ సెట్టింగ్‌ల ఫైల్ చదవలేకపోయింది. మీ సెట్టింగ్‌లు మారలేదు. ఫైల్‌ను బాగుచేయండి, లేదా బ్యాకప్ నుండి { $slot3 } రీస్టోర్ చేయండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.awareness.response.error.detail.kind.is.required = రకం అవసరం
+journal.window.facets.awareness.response.error.detail.kind.is.required = kind ఫీల్డ్ తప్పనిసరి
 
-journal.window.facets.awareness.response.error.detail.no.request.body = అభ్యర్థన బాడీ లేదు
+journal.window.facets.awareness.response.error.detail.no.request.body = అభ్యర్థనలో డేటా లేదు
 
-journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = అభ్యర్థన బాడీ { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = అభ్యర్థనలోని డేటా { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.facets.awareness.response.error.message.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
+journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ఆ { $slot1 } అభ్యర్థన చదవలేకపోయింది.
+journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ఆ { $slot1 } అభ్యర్థన చదవడం సాధ్యం కాలేదు.
 
 journal.window.facets.awareness.response.error.message.that.part.of.your.journal.couldn = మీ జర్నల్‌లో ఆ భాగం దొరకలేదు.
 
@@ -2269,15 +2269,15 @@ journal.window.facets.awareness.response.error.message.that.request.didn.t.finis
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = ఆ అభ్యర్థనలో డేటా లేదు.
 
-journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = అవేర్‌నెస్ ఆపరేషన్ బిజీగా ఉంది.
+journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = awareness ఆపరేషన్ జరుగుతోంది.
 
-journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
+journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
-journal.window.facets.awareness.response.imports.busy.detail = ఇంపోర్ట్‌లు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.facets.awareness.response.imports.busy.detail = ఇంపోర్ట్ జరుగుతోంది. మళ్ళీ ప్రయత్నించండి
 
-journal.window.facets.awareness.response.one.import.answer = { $slot1 } లో ఒకటే ఇవ్వండి
+journal.window.facets.awareness.response.one.import.answer = { $slot1 }లో ఒక్కటే ఇవ్వండి
 
-journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } ఎంచుకోండి
+journal.window.facets.curation.ambiguity.choose.name = "{ $candidate_name }" పేరును ఎంచుకోండి
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
     [one] { $count } సంఘటన
@@ -2289,7 +2289,7 @@ journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
    *[other] { $count } సంఘటనలు
 }
 
-journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" తో ఏ ఎంట్రీ సరిపోతుంది?
+journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
 
 journal.window.facets.curation.button.label.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -2315,28 +2315,28 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
 }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    [one] 1 ముక్క
-   *[other] { $count } ముక్కలు
+    [one] 1 ఆధారం
+   *[other] { $count } ఆధారాలు
 }
 
 journal.window.facets.curation.facet.additional.names = ఇలా కూడా కనిపించింది: { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = జర్నల్ కార్యకలాపం మీ ఫాసెట్‌లకు సరిగా ఇమడడం లేదు. "{ $facet_name }" ఫాసెట్ సృష్టించాలా?
+journal.window.facets.curation.facet.create.question = ఈ కార్యకలాపానికి మీ ఫాసెట్‌లు సరిగా సరిపోవడం లేదు. "{ $facet_name }" ఫాసెట్‌ను సృష్టించాలా?
 
 journal.window.facets.curation.list.items = { $preceding_items } మరియు { $last_item }
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ఇది మాట్లాడిన వారి లేబుల్, పేరు కాదు
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
-    [one] కార్యకలాప నమోదులు మార్చబడ్డాయి: { $count }
-   *[other] కార్యకలాప నమోదులు మార్చబడ్డాయి: { $count }
+    [one] మారిన కార్యకలాపాల నమోదులు: { $count }
+   *[other] మారిన కార్యకలాపాల నమోదులు: { $count }
 }
 
 journal.window.facets.curation.preview.aliases = అలియాస్‌లు చేర్చబడ్డాయి: { $aliases }
 
 journal.window.facets.curation.preview.emails.count = { $quantity ->
-    [one] ఈమెయిల్‌లు చేర్చబడ్డాయి: { $count }
-   *[other] ఈమెయిల్‌లు చేర్చబడ్డాయి: { $count }
+    [one] చేర్చిన ఈమెయిల్ చిరునామాలు: { $count }
+   *[other] చేర్చిన ఈమెయిల్ చిరునామాలు: { $count }
 }
 
 journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
@@ -2351,8 +2351,8 @@ journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
 }
 
 journal.window.facets.curation.preview.notes.count = { $quantity ->
-    [one] జత అవుతున్న పేరు కింద నోట్‌లు: { $count }
-   *[other] జత అవుతున్న పేరు కింద నోట్‌లు: { $count }
+    [one] జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $count }
+   *[other] జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $count }
 }
 
 journal.window.facets.curation.preview.observations.count = { $quantity ->
@@ -2395,15 +2395,15 @@ journal.window.facets.curation.response.candidate.accept.status = స్థి�
 
 journal.window.facets.curation.response.candidate.dismiss.status = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని వదిలివేయలేం
 
-journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" ఇప్పటికే "{ $kept }" లోకి జత అయింది, దాని పేరు ఉంచకుండా. ఎంటిటీల పేజీలో "{ $kept }" ప్రత్యామ్నాయ పేర్లలో "{ $name }" చేర్చండి, తర్వాత మళ్ళీ అంగీకరించండి.
+journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" ఎంటిటీని "{ $kept }"లో జత చేశారు. ఆ పేరు ఉంచలేదు. ఎంటిటీల పేజీలో "{ $kept }" ఎంటిటీకి "{ $name }" పేరును ప్రత్యామ్నాయంగా చేర్చండి. మళ్ళీ అంగీకరించండి.
 
-journal.window.facets.curation.response.candidate.preview.status = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని ప్రివ్యూ చూడలేం
+journal.window.facets.curation.response.candidate.preview.status = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థి ప్రివ్యూ చూడలేరు
 
-journal.window.facets.curation.response.copy.action.failed = అది జరగలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.curation.response.copy.action.failed = ఆ చర్య పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" తో ఏ ఎంట్రీ సరిపోతుంది?
+journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
 
-journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 } ఎంచుకోండి
+journal.window.facets.curation.response.copy.ambiguity.choose.action = "{ $slot1 }" పేరును ఎంచుకోండి
 
 journal.window.facets.curation.response.copy.ambiguity.dismiss.action = వీటిలో ఏదీ కాదు
 
@@ -2419,15 +2419,15 @@ journal.window.facets.curation.response.copy.entity.batch.dismiss.action = ఎ�
 
 journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = ఈ జతలు వేరుగా ఉంచబడతాయి:
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot2 } లో { $slot1 } వేరుగా ఉంచబడ్డాయి.
+journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot2 }లో { $slot1 } వేరుగా ఉంచారు.
 
-journal.window.facets.curation.response.copy.entity.batch.failed.note = { $slot1 } కింద ఇంకా శ్రద్ధ కావాలి.
+journal.window.facets.curation.response.copy.entity.batch.failed.note = కింద ఇంకా { $slot1 } చూడాల్సి ఉన్నాయి.
 
 journal.window.facets.curation.response.copy.entity.batch.merge.action = ఎంచుకున్నవాటిని జత చేయండి
 
-journal.window.facets.curation.response.copy.entity.batch.merge.lead = ఈ జతలు జత అవుతాయి. జతలను అన్‌డూ చేయలేం:
+journal.window.facets.curation.response.copy.entity.batch.merge.lead = ఈ జంటలను జత చేస్తారు. జతలను అన్‌డూ చేయలేం:
 
-journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot2 } లో { $slot1 } జత అయ్యాయి.
+journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot2 }లో { $slot1 } జత అయ్యాయి.
 
 journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }" మరియు "{ $slot2 }" ఒకే ఎంటిటీలా కనిపిస్తున్నాయి. వాటిని జత చేయాలా?
 
@@ -2441,41 +2441,41 @@ journal.window.facets.curation.response.copy.entity.done.for.now.action = ఇప
 
 journal.window.facets.curation.response.copy.entity.facets.label = ({ $slot1 } లో)
 
-journal.window.facets.curation.response.copy.entity.group.lede = ఈ { $slot1 } జతలు ఒకేలా కనిపిస్తున్నాయి. వాటిని జత చేయడం మీ పేర్లను సరిగా ఉంచుతుంది.
+journal.window.facets.curation.response.copy.entity.group.lede = ఈ { $slot1 } జంటలు ఒకేలా ఉన్నాయి. వాటిని జత చేస్తే పేర్ల విషయంలో స్పష్టత వస్తుంది.
 
 journal.window.facets.curation.response.copy.entity.merge.action = జత చేయండి
 
-journal.window.facets.curation.response.copy.entity.preview.empty = ఈ జతకు జర్నల్ మార్పులు అవసరం లేదు.
+journal.window.facets.curation.response.copy.entity.preview.empty = ఈ జత కోసం జర్నల్‌లో మార్పులు అవసరం లేదు.
 
 journal.window.facets.curation.response.copy.entity.preview.errors = కొన్ని సెగ్మెంట్ అప్‌డేట్‌లకు శ్రద్ధ కావచ్చు.
 
-journal.window.facets.curation.response.copy.entity.preview.lead = జత చేయడానికి ముందు, ఏమి మారుతుందో ఇది. జతను అన్‌డూ చేయలేం.
+journal.window.facets.curation.response.copy.entity.preview.lead = జత చేస్తే జరిగే మార్పులు ఇవి. జతను అన్‌డూ చేయలేం.
 
-journal.window.facets.curation.response.copy.entity.progress.label = { $slot1 } సమీక్ష అయింది · { $slot2 } మిగిలి ఉంది
+journal.window.facets.curation.response.copy.entity.progress.label = సమీక్షించినవి: { $slot1 } · మిగిలినవి: { $slot2 }
 
 journal.window.facets.curation.response.copy.entity.select.all.action = అన్నీ ఎంచుకోండి
 
 journal.window.facets.curation.response.copy.entity.show.rest.action = మిగిలినవి చూపండి ({ $slot1 })
 
-journal.window.facets.curation.response.copy.facet.body = జర్నల్ కార్యకలాపం మీ ఫాసెట్‌లకు సరిగా ఇమడడం లేదు. "{ $slot1 }" ఫాసెట్ సృష్టించాలా?
+journal.window.facets.curation.response.copy.facet.body = ఈ కార్యకలాపానికి మీ ఫాసెట్‌లు సరిగా సరిపోవడం లేదు. "{ $slot1 }" ఫాసెట్‌ను సృష్టించాలా?
 
-journal.window.facets.curation.response.copy.facet.create.action = ఫాసెట్ సృష్టించండి
+journal.window.facets.curation.response.copy.facet.create.action = ఫాసెట్‌ను సృష్టించండి
 
 journal.window.facets.curation.response.copy.facet.dismiss.action = మళ్ళీ సూచించవద్దు
 
 journal.window.facets.curation.response.copy.heading = సూచనలు
 
-journal.window.facets.curation.response.copy.preview.activities = కార్యకలాప నమోదులు మార్చబడ్డాయి
+journal.window.facets.curation.response.copy.preview.activities = మారిన కార్యకలాపాల నమోదులు
 
 journal.window.facets.curation.response.copy.preview.akas.label = అలియాస్‌లు చేర్చబడ్డాయి
 
-journal.window.facets.curation.response.copy.preview.emails.label = ఈమెయిల్‌లు చేర్చబడ్డాయి
+journal.window.facets.curation.response.copy.preview.emails.label = చేర్చిన ఈమెయిల్ చిరునామాలు
 
 journal.window.facets.curation.response.copy.preview.facets.label = ఫాసెట్ లింక్‌లు
 
 journal.window.facets.curation.response.copy.preview.labels = మాట్లాడిన వారి లేబుల్‌లు మార్చబడ్డాయి
 
-journal.window.facets.curation.response.copy.preview.notes.source = జత అవుతున్న పేరు కింద నోట్‌లు
+journal.window.facets.curation.response.copy.preview.notes.source = జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు
 
 journal.window.facets.curation.response.copy.preview.observations.label = నోట్‌లు తరలించబడ్డాయి
 
@@ -2489,7 +2489,7 @@ journal.window.facets.curation.response.copy.repair.required = { $slot1 } { $slo
 
 journal.window.facets.curation.response.copy.review.restore.action = సమీక్షకు రీస్టోర్ చేయండి
 
-journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" మరియు "{ $slot2 }" ఒకే మాట్లాడిన వారు కావచ్చు. వాటిని జత చేయాలా?
+journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }", "{ $slot2 }" ఒకరే మాట్లాడి ఉండవచ్చు. జత చేయాలా?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.body = మీ జర్నల్‌లో రెండు గొంతులు ఒకేలా వినిపిస్తున్నాయి. వాటిని జత చేయాలా?
 
@@ -2499,7 +2499,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.la
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = గొంతులను జత చేయండి
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = కొసైన్
+journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = కొసైన్ సారూప్యత
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = అభ్యర్థి A
 
@@ -2515,31 +2515,31 @@ journal.window.facets.curation.response.detail.unknown.group = తెలియ�
 
 journal.window.facets.curation.response.detail.unreadable.settings = { $settings_path } వద్ద ఉన్న మీ సెట్టింగ్‌ల ఫైల్ చదవలేకపోయింది. మీ సెట్టింగ్‌లు మారలేదు. ఫైల్‌ను బాగుచేయండి, లేదా బ్యాకప్ నుండి { $slot3 } రీస్టోర్ చేయండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.curation.response.entity.busy.detail = ఎంటిటీ జత అభ్యర్థులు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.facets.curation.response.entity.busy.detail = ఎంటిటీ జత అభ్యర్థులను ప్రాసెస్ చేస్తున్నారు. మళ్ళీ ప్రయత్నించండి
 
-journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = కీ { $slot1 } తో సరిపోలేదు
+journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = కీ, { $slot1 } విలువతో సరిపోలడం లేదు
 
-journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = కీ { $slot1 } తో సరిపోలేదు
+journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = కీ, { $slot1 } విలువతో సరిపోలడం లేదు
 
 journal.window.facets.curation.response.error.message.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
+journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ఆ ఎంటిటీ ఆపరేషన్ పూర్తి చేయలేకపోయింది.
+journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ఆ ఎంటిటీ ఆపరేషన్ పూర్తి కాలేదు.
 
-journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = ఆ జాబితా క్యూరేషన్ తిప్పే జాబితా కాదు.
+journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = క్యూరేషన్‌లో ఈ జాబితాను పేజీలుగా చూడలేరు.
 
-journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = ఎంటిటీ ఆపరేషన్ బిజీగా ఉంది.
+journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = ఎంటిటీ ఆపరేషన్ జరుగుతోంది.
 
-journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
+journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
 journal.window.facets.curation.response.pair.already.confirmed = నిర్ధారించిన రెండు అభ్యర్థులను జత చేయలేం
 
-journal.window.facets.curation.response.pair.already.merged = అభ్యర్థుల జత ఇప్పటికే జత అయింది
+journal.window.facets.curation.response.pair.already.merged = ఈ ఇద్దరు అభ్యర్థులను ఇప్పటికే జత చేశారు
 
 journal.window.facets.curation.response.pair.anchor.absent = అభ్యర్థి యాంకర్ దొరకలేదు
 
-journal.window.facets.curation.response.pair.below.threshold = అభ్యర్థుల జత సమీక్ష పరిమితి కంటే తక్కువ
+journal.window.facets.curation.response.pair.below.threshold = అభ్యర్థుల జంట సమీక్ష పరిమితి కంటే దిగువన ఉంది
 
 journal.window.facets.curation.response.pair.rejected = నిరాకరించిన అభ్యర్థిని జత చేయలేం
 
