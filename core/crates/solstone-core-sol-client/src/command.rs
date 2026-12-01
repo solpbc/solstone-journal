@@ -59,9 +59,7 @@ impl CommandContext<'_> {
         takes_value: impl Fn(&str) -> bool,
         stop_at_separator: bool,
     ) -> &'static str {
-        let locale = solstone_core_cli_copy::packaged_locale(
-            self.env.get("SOLSTONE_LOCALE").map(String::as_str),
-        );
+        let locale = solstone_core_cli_copy::cli_locale_from_env(|key| self.env.get(key));
         if locale == solstone_core_cli_copy::ENGLISH {
             return locale;
         }

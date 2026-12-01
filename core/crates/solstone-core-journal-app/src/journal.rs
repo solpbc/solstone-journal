@@ -47,9 +47,8 @@ fn command(args: &[&str]) -> Command {
         .args(args)
         .stdin(Stdio::null())
         .creation_flags(CREATE_NO_WINDOW);
-    if let Some(locale) = child_locale(args, crate::i18n::locale()) {
-        command.env("SOLSTONE_LOCALE", locale);
-    }
+    let locale = child_locale(args, crate::i18n::locale()).unwrap_or(crate::i18n::ENGLISH);
+    command.env("SOLSTONE_LOCALE", locale);
     command
 }
 

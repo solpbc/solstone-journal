@@ -93,7 +93,7 @@ public struct JournalSetupRunner: Sendable {
         }
 
         var setupEnvironment = runtime.environment
-        setupEnvironment["SOLSTONE_LOCALE"] = JournalCopy.requestedLanguage
+        setupEnvironment["SOLSTONE_LOCALE"] = JournalCopy.language
         if usesNativeRuntimeMaterializer {
             // Setup validates command resolution against this exact bundled installation.
             // An ambient CLI installation must not shadow the app's native commands.

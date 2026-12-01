@@ -14,4 +14,6 @@ workspace = true
 
 [dependencies]
 fluent-bundle.workspace = true
+icu_locale_core = "=2.3.0"
+icu_locale_fallback = "=2.3.0"
 serde_json.workspace = true

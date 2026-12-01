@@ -16,18 +16,15 @@ pub use solstone_core_window_catalog::ENGLISH;
 
 pub fn packaged_locale(requested: Option<&str>) -> &'static str {
     const LOCALES: &[&str] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));
-    requested
-        .and_then(|tag| {
-            LOCALES
-                .iter()
-                .copied()
-                .find(|locale| locale.eq_ignore_ascii_case(tag))
-        })
-        .unwrap_or(ENGLISH)
+    solstone_core_window_catalog::negotiate_locale(requested, LOCALES)
 }
 
 pub fn cli_locale() -> &'static str {
-    packaged_locale(std::env::var("SOLSTONE_LOCALE").ok().as_deref())
+    cli_locale_from_env(|key| std::env::var(key).ok())
+}
+
+pub fn cli_locale_from_env<S: AsRef<str>>(get: impl Fn(&str) -> Option<S>) -> &'static str {
+    solstone_core_window_catalog::message_locale_from_env(get, packaged_locale)
 }
 
 pub fn terminal_locale() -> Option<&'static str> {
