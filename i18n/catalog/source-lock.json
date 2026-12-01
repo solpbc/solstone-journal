@@ -235182,6 +235182,13 @@
       ]
     },
     {
+      "id": "journal.window.import.source.apple.notes.name",
+      "source": "422c735f5b1cf0255c6c965c70d24ddcfc439fd1c02ae4c3c0520a37f43cdc34",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "c3df9beaf613f88a9c57f68d933d9330704296ae8c35df1058a5446e45d1ba6c",
+      "locales": []
+    },
+    {
       "id": "journal.window.import.source.audio.archive.description",
       "source": "69e5d73510294ec3b4f8d110ff276b7a3e8e748db189c8b364f1fa2d73b36b66",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

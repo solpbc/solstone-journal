@@ -21,6 +21,7 @@ use crate::{
 /// Import streams whose segments never carry raw audio/video originals.
 const NON_MEDIA_IMPORT_STREAMS: &[&str] = &[
     "import.apple_health",
+    "import.apple_notes",
     "import.calendar",
     "import.chatgpt",
     "import.claude",

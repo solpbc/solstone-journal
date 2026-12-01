@@ -275,6 +275,7 @@ fn reclaims_removed_keys(source: RegistrySource) -> bool {
             | RegistrySource::Gemini
             | RegistrySource::Ics
             | RegistrySource::Evernote
+            | RegistrySource::AppleNotes
             | RegistrySource::Strava
     )
 }

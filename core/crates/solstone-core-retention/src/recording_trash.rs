@@ -93,7 +93,9 @@ impl Kind for Recordings<'_> {
     }
 
     fn present(&self, journal: &Path, path: &str) -> bool {
-        if path.starts_with("config/evernote-imports/") {
+        if path.starts_with("config/evernote-imports/")
+            || path.starts_with("config/apple-notes-imports/")
+        {
             return journal.join(path).is_file();
         }
         // A live segment: there, and not only the tombstone a removal left or
@@ -113,7 +115,10 @@ impl Kind for Recordings<'_> {
     }
 
     fn companions(&self, journal: &Path, item: &Item) -> Result<Vec<String>, String> {
-        evernote_companions(journal, &item.paths)
+        let mut companions = evernote_companions(journal, &item.paths)?;
+        companions.extend(apple_notes_companions(journal, &item.paths)?);
+        companions.sort();
+        Ok(companions)
     }
 
     fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {
@@ -231,6 +236,52 @@ pub fn evernote_companions(journal: &Path, paths: &[String]) -> Result<Vec<Strin
                     "config/evernote-imports/{notebook_name}/notes/{note_name}"
                 ));
             }
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Apple Notes deduplication records for whole note segments moving to trash.
+/// Record paths come from the private store, never from fields inside JSON.
+pub fn apple_notes_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
+    use std::collections::BTreeSet;
+    use std::fs;
+
+    let segments: BTreeSet<_> = paths
+        .iter()
+        .filter_map(|path| crate::layout::parse_segment_rel(path))
+        .filter(|(_, stream, _)| stream == "import.apple_notes")
+        .map(|(day, _, segment)| (day, segment))
+        .collect();
+    if segments.is_empty() {
+        return Ok(Vec::new());
+    }
+    let notes_dir = journal.join("config/apple-notes-imports/notes");
+    let entries = match fs::read_dir(&notes_dir) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(format!("{}: {error}", notes_dir.display())),
+    };
+    let mut found = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|error| error.to_string())?;
+        let path = entry.path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        let bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        let note: serde_json::Value = serde_json::from_slice(&bytes)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let day = note.get("day").and_then(serde_json::Value::as_str);
+        let segment = note.get("segment").and_then(serde_json::Value::as_str);
+        let (Some(day), Some(segment)) = (day, segment) else {
+            return Err(format!("{}: missing note placement", path.display()));
+        };
+        if segments.contains(&(day.to_owned(), segment.to_owned())) {
+            let note_name = entry.file_name();
+            let note_name = note_name.to_str().ok_or("invalid note filename")?;
+            found.push(format!("config/apple-notes-imports/notes/{note_name}"));
         }
     }
     found.sort();

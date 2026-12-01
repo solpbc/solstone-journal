@@ -20092,6 +20092,8 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = upload export.zip from the Health app on your iphone
 
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = bring in { $slot1 } recordings with their original recording times
 
 journal.window.import.source.audio.archive.name = audio archive
