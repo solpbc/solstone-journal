@@ -426,64 +426,74 @@ impl Context<'_, '_> {
     ) -> Result<(Link, Option<AuthorityCheckpoints>), Error> {
         let authority = space_authority(space)?;
         let writer = snap.writers.get(authority).ok_or(POLICY_ERROR)?;
-        let Some(policy) = policy(writer).filter(|p| p["$type"] == ATGRP_POLICY_TYPE) else {
-            let mut link = metadata(self.net, space, self.session.did, id, snap)?;
-            link.moderation = moderation(writer, None, space);
-            return Ok((link, None));
-        };
-        let rules = grants(policy, false)?;
-        let roster = match roster {
-            Some(v) => v,
-            None => AuthoritySpace::read(
-                self.root,
-                self.net,
-                self.session,
-                authority,
-                ATGRP_MEMBERS_SPACE_TYPE,
-            )?,
-        };
-        let mut audience = audience(&roster.writer, &rules)?;
-        let Some((true, can_write)) = audience.remove(self.session.did) else {
-            return Err(Error(
-                403,
-                "journal.window.facets.experiences.error.account.member.space",
-            ));
-        };
-        audience.remove(authority);
-        let meta = AuthoritySpace::read(
-            self.root,
-            self.net,
-            self.session,
-            authority,
-            ATGRP_META_SPACE_TYPE,
-        )?;
-        let name = name(writer, ABOUT_COLLECTION, "name")
-            .or_else(|| name(&meta.writer, ATGRP_ABOUT_COLLECTION, "displayName"))
-            .map(String::from)
-            .or_else(|| crate::cli::verified_handle(self.net, authority))
-            .unwrap_or_else(|| authority.into());
-        let (members, member_lookup_after) = resolve_audience(audience, old, |did| {
-            crate::cli::verified_handle(self.net, did)
-        });
-        let moderation = moderation(writer, Some(&roster.writer), space);
-        let link = Link {
-            id: id.into(),
-            account: self.session.did.into(),
-            space: space.into(),
-            kind: "group".into(),
-            name,
-            handle: None,
-            role: if can_write { "writer" } else { "reader" }.into(),
-            members,
-            invited_at: None,
-            pending: false,
-            policy_kind: ATGRP_POLICY_TYPE.into(),
-            audience_unverified: false,
-            member_lookup_after,
-            access_lost: false,
-            suspended_writers: snap.suspended.clone(),
-            moderation,
-        };
+        let (link, checkpoints) =
+            if let Some(policy) = policy(writer).filter(|p| p["$type"] == ATGRP_POLICY_TYPE) {
+                let rules = grants(policy, false)?;
+                let roster = match roster {
+                    Some(v) => v,
+                    None => AuthoritySpace::read(
+                        self.root,
+                        self.net,
+                        self.session,
+                        authority,
+                        ATGRP_MEMBERS_SPACE_TYPE,
+                    )?,
+                };
+                let mut audience = audience(&roster.writer, &rules)?;
+                let Some((true, can_write)) = audience.remove(self.session.did) else {
+                    return Err(Error(
+                        403,
+                        "journal.window.facets.experiences.error.account.member.space",
+                    ));
+                };
+                audience.remove(authority);
+                let meta = AuthoritySpace::read(
+                    self.root,
+                    self.net,
+                    self.session,
+                    authority,
+                    ATGRP_META_SPACE_TYPE,
+                )?;
+                let name = name(writer, ABOUT_COLLECTION, "name")
+                    .or_else(|| name(&meta.writer, ATGRP_ABOUT_COLLECTION, "displayName"))
+                    .map(String::from)
+                    .or_else(|| crate::cli::verified_handle(self.net, authority))
+                    .unwrap_or_else(|| authority.into());
+                let (members, member_lookup_after) = resolve_audience(audience, old, |did| {
+                    crate::cli::verified_handle(self.net, did)
+                });
+                let moderation = moderation(writer, Some(&roster.writer), space);
+                let link = Link {
+                    id: id.into(),
+                    account: self.session.did.into(),
+                    space: space.into(),
+                    kind: "group".into(),
+                    name,
+                    handle: None,
+                    role: if can_write { "writer" } else { "reader" }.into(),
+                    members,
+                    invited_at: None,
+                    pending: false,
+                    policy_kind: ATGRP_POLICY_TYPE.into(),
+                    audience_unverified: false,
+                    member_lookup_after,
+                    access_lost: false,
+                    suspended_writers: snap.suspended.clone(),
+                    moderation,
+                };
+                (
+                    link,
+                    Some(AuthorityCheckpoints {
+                        authority: authority.into(),
+                        roster,
+                        meta,
+                    }),
+                )
+            } else {
+                let mut link = metadata(self.net, space, self.session.did, id, snap)?;
+                link.moderation = moderation(writer, None, space);
+                (link, None)
+            };
         if serde_json::to_vec(&link)
             .map(|b| b.len())
             .unwrap_or(usize::MAX)
@@ -491,14 +501,7 @@ impl Context<'_, '_> {
         {
             return Err(ROSTER_ERROR);
         }
-        Ok((
-            link,
-            Some(AuthorityCheckpoints {
-                authority: authority.into(),
-                roster,
-                meta,
-            }),
-        ))
+        Ok((link, checkpoints))
     }
 }
 
@@ -825,5 +828,107 @@ mod tests {
         assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, second_cid));
         authority.entries.clear();
         assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, first_cid));
+    }
+
+    #[test]
+    fn memberspace_link_respects_max_link_bytes() {
+        use crate::space::tests::Routes;
+        use solstone_core_oauth::atproto::DpopKeyPair;
+
+        let root = tempfile::tempdir().unwrap();
+        let authority = "did:plc:peer";
+        let owner = "did:plc:owner";
+        let space = format!("at:space/{authority}/{EXPERIENCE_SPACE_TYPE}/3n2wamhgx6k2n");
+        let plc_doc = (
+            "https://plc.test/did:plc:peer",
+            200,
+            json!({"id":authority,"service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://peer.test"}]}),
+        );
+        let http = std::sync::Arc::new(Routes::new(vec![plc_doc.clone(), plc_doc]));
+        let net = Net::for_test(http.clone());
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: http.as_ref(),
+            did: owner,
+            pds: "https://owner.test",
+            access_token: "test",
+            dpop_key: &key,
+            now_unix: 1,
+            nonce: Default::default(),
+        };
+        let ctx = Context {
+            root: root.path(),
+            net: &net,
+            session: &session,
+        };
+
+        let mut writer = Writer::default();
+        put(
+            &mut writer,
+            "com.atproto.space.policy/self",
+            json!({
+                "$type": "com.atproto.space.policy",
+                "policy": {
+                    "$type": "com.atproto.memberspace.policy",
+                    "publishMembers": true,
+                    "publishPolicy": true
+                }
+            }),
+        );
+        put(
+            &mut writer,
+            &format!("com.atproto.memberspace.member/{owner}"),
+            json!({
+                "$type": "com.atproto.memberspace.member",
+                "read": true,
+                "write": true
+            }),
+        );
+
+        let small_snap = Snapshot {
+            writers: BTreeMap::from([(authority.to_owned(), writer.clone())]),
+            ..Default::default()
+        };
+        let (ok_link, checkpoints) = ctx
+            .link(&space, "link-small", &small_snap, None, None)
+            .expect("normal memberspace link fits");
+        assert!(checkpoints.is_none());
+        assert_eq!(ok_link.role, "writer");
+
+        let cids: Vec<String> = (0u8..16).map(|n| photo::raw_cid(&[n])).collect();
+        let pad = "a".repeat(480);
+        for rec in 0..1400usize {
+            let uri = format!(
+                "{space}/did:web:p{rec:04}.{pad}.example/{EXPERIENCE_COLLECTION}/3n2wamhgx6k2n"
+            );
+            for (ci, cid) in cids.iter().enumerate() {
+                put(
+                    &mut writer,
+                    &format!("com.atproto.label.record/l{rec:04}-{ci:02}"),
+                    json!({
+                        "$type": crate::LABEL_COLLECTION,
+                        "val": "!takedown",
+                        "cts": "2026-01-01T00:00:00Z",
+                        "uri": uri,
+                        "cid": cid
+                    }),
+                );
+            }
+        }
+        assert!(
+            serde_json::to_vec(&moderation(&writer, None, &space))
+                .unwrap()
+                .len()
+                > links::MAX_LINK_BYTES
+        );
+        let big_snap = Snapshot {
+            writers: BTreeMap::from([(authority.to_owned(), writer)]),
+            ..Default::default()
+        };
+        let err = ctx
+            .link(&space, "link-big", &big_snap, None, None)
+            .err()
+            .expect("oversized memberspace link must be rejected");
+        assert!(matches!(err, Error(502, message) if message == ROSTER_ERROR.1));
     }
 }
