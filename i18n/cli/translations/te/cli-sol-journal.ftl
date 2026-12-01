@@ -858,7 +858,7 @@ journal.cli.journal.facet.retire.encoding = పేర్లు { $encoding } అ
 
 journal.cli.journal.facet.retire.folder = '{ $name }' ఈ జర్నల్‌లో ఫోల్డర్; ఇక లేని పేరును మాత్రమే రిటైర్ చేయవచ్చు
 
-journal.cli.journal.facet.retire.merged = '{ $name }' '{ $target }' లోకి జత అయినట్లు నమోదు అయింది. సెర్చ్ తాజా అవుతోంది.
+journal.cli.journal.facet.retire.merged = '{ $name }' పేరును '{ $target }' ఫాసెట్‌లో జత చేసినట్లు నమోదైంది. సెర్చ్ ఇంకా అప్‌డేట్ అవుతోంది.
 
 journal.cli.journal.facet.retire.name = '{ $name }' ఫాసెట్ పేరు కాదు
 
@@ -866,23 +866,23 @@ journal.cli.journal.facet.retire.target = '{ $target }' స్థిరమైన
 
 journal.cli.journal.facet.transaction.exists = ట్రాన్సాక్షన్ పాత్ ఇప్పటికే ఉంది: { $path }
 
-journal.cli.journal.facet.transaction.rollback = ట్రాన్సాక్షన్ సాధ్యం కాలేదు, రోల్‌బ్యాక్ అయింది: { $primary }
+journal.cli.journal.facet.transaction.rollback = ట్రాన్సాక్షన్ విఫలమైంది, రోల్‌బ్యాక్ పూర్తయింది: { $primary }
 
-journal.cli.journal.facet.transaction.rollback.failed = ట్రాన్సాక్షన్ సాధ్యం కాలేదు ({ $primary }); రోల్‌బ్యాక్ కూడా సాధ్యం కాలేదు ({ $rollback_error })
+journal.cli.journal.facet.transaction.rollback.failed = ట్రాన్సాక్షన్ విఫలమైంది ({ $primary }). రోల్‌బ్యాక్ కూడా విఫలమైంది ({ $rollback_error })
 
 journal.cli.journal.facet.trash.absent = అది ఇక ట్రాష్‌లో లేదు
 
 journal.cli.journal.facet.trash.busy = అది ఇప్పటికే రీస్టోర్ అవుతోంది లేదా తుడిచివేయబడుతోంది
 
-journal.cli.journal.facet.trash.io = మీ ట్రాష్‌ను మార్చలేకపోయింది: { $error }
+journal.cli.journal.facet.trash.io = మీ ట్రాష్‌ను మార్చడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.facet.trash.missing = మీ జర్నల్‌లో అలాంటి { $item } లేదు
 
-journal.cli.journal.facet.trash.unfinished = అది ట్రాష్‌లో ఉంది, ట్రాష్ దాన్ని పక్కన పెట్టడం పూర్తి చేస్తుంది
+journal.cli.journal.facet.trash.unfinished = అది ట్రాష్‌లో ఉంది. అక్కడికి తరలించే పని పూర్తవుతుంది
 
-journal.cli.journal.facet.trash.unknown = ఈ బిల్డ్ దాన్ని రీస్టోర్ చేయలేం
+journal.cli.journal.facet.trash.unknown = ఈ బిల్డ్‌తో దాన్ని రీస్టోర్ చేయడం సాధ్యం కాదు
 
-journal.cli.journal.help.overview = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } '{ $invocation }' కి తరలింది; లోకల్ జర్నల్ ఆపరేషన్‌లకు ఆ కమాండ్‌ను వాడండి.{ $line_break }{ $line_break }లోకల్ కమాండ్‌లు:{ $line_break }{ $commands }{ $line_break }{ $line_break }ప్రాసెస్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }జర్నల్-లోకల్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } '{ $invocation }' కి తరలింది; లోకల్ జర్నల్ ఆపరేషన్‌లకు ఆ కమాండ్‌ను వాడండి.{ $line_break }{ $line_break }లోకల్ కమాండ్‌లు:{ $line_break }{ $commands }{ $line_break }{ $line_break }ప్రాసెస్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }జర్నల్‌లోని లోకల్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }రిజల్వ్ అయిన జర్నల్ పాత్‌ను ముద్రించండి.
 
@@ -890,7 +890,7 @@ journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.journal.help.setup.copy = usage: { $syntax }
 
-journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }జర్నల్ ఉందో లేదో, దానికి ఎన్ని రోజులు ఉన్నాయో ముద్రించండి.
+journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }జర్నల్ ఉందో లేదో, అందులో ఎన్ని రోజులు ఉన్నాయో చూపండి.
 
 journal.cli.journal.help.usage = Usage: { $syntax }
 
@@ -898,23 +898,23 @@ journal.cli.journal.helper.inspect = { $code }: స్థానిక జర్�
 
 journal.cli.journal.helper.missing.mac = { $code }: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.journal.helper.missing.other = { $code }: { $path }. { $package } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.journal.helper.missing.other = { $code }: { $path }. { $package } మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.journal.helper.mode.mac = { $code }: { $path }. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.journal.helper.mode.other = { $code }: { $path }. { $package } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.journal.helper.mode.other = { $code }: { $path }. { $package } మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.journal.host.path.utf8 = స్థానిక జర్నల్ పాత్ రిజల్వ్ సాధ్యం కాలేదు: రిజల్వ్ అయిన జర్నల్ పాత్ చెల్లుబాటు అయ్యే UTF-8 కాదు
 
 journal.cli.journal.host.status.absent = జర్నల్: { $path }{ $line_break }మూలం: { $source }{ $line_break }ఉనికి: లేదు{ $line_break }రోజులు: { $days }
 
-journal.cli.journal.host.status.directory = స్థానిక జర్నల్ స్థితి సాధ్యం కాలేదు: జర్నల్ రూట్ డైరెక్టరీ కాదు: { $path }
+journal.cli.journal.host.status.directory = స్థానిక జర్నల్ స్థితిని చూడడం సాధ్యం కాలేదు: జర్నల్ రూట్ డైరెక్టరీ కాదు: { $path }
 
 journal.cli.journal.host.status.exists = జర్నల్: { $path }{ $line_break }మూలం: { $source }{ $line_break }ఉనికి: ఉంది{ $line_break }రోజులు: { $days }
 
-journal.cli.journal.host.status.inspect = స్థానిక జర్నల్ స్థితి సాధ్యం కాలేదు: { $path } ను పరిశీలించలేకపోయింది: { $error }
+journal.cli.journal.host.status.inspect = స్థానిక జర్నల్ స్థితిని చూడడం సాధ్యం కాలేదు: { $path } పాత్‌ను పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.journal.host.status.utf8 = స్థానిక జర్నల్ స్థితి సాధ్యం కాలేదు: రిజల్వ్ అయిన జర్నల్ పాత్ చెల్లుబాటు అయ్యే UTF-8 కాదు
+journal.cli.journal.host.status.utf8 = స్థానిక జర్నల్ స్థితిని చూడడం సాధ్యం కాలేదు: రిజల్వ్ అయిన జర్నల్ పాత్ చెల్లుబాటు అయ్యే UTF-8 కాదు
 
 journal.cli.journal.indexer.argument.argument = ఊహించని ఆర్గ్యుమెంట్
 
@@ -922,7 +922,7 @@ journal.cli.journal.indexer.argument.budget = { $budget_seconds_flag } కు �
 
 journal.cli.journal.indexer.argument.drain = { $drain_flag } కు { $apply_flag } కావాలి
 
-journal.cli.journal.indexer.argument.duplicate = ఊహించని లేదా నకలు ఆర్గ్యుమెంట్
+journal.cli.journal.indexer.argument.duplicate = ఊహించని లేదా ఒకటి కంటే ఎక్కువసార్లు ఇచ్చిన ఆర్గ్యుమెంట్
 
 journal.cli.journal.indexer.argument.file = { $rescan_file_flag } కు { $path } కావాలి
 
@@ -938,23 +938,23 @@ journal.cli.journal.indexer.argument.missing.day.to = { $day_to_flag } కు { 
 
 journal.cli.journal.indexer.argument.missing.facet = { $facet_flag } కు { $facet } కావాలి
 
-journal.cli.journal.indexer.argument.missing.limit = { $limit_flag } కు రుణాత్మకం కాని పూర్ణాంకం కావాలి
+journal.cli.journal.indexer.argument.missing.limit = { $limit_flag } కు 0 లేదా అంతకంటే పెద్ద పూర్ణాంకం కావాలి
 
-journal.cli.journal.indexer.argument.missing.offset = { $offset_flag } కు రుణాత్మకం కాని పూర్ణాంకం కావాలి
+journal.cli.journal.indexer.argument.missing.offset = { $offset_flag } కు 0 లేదా అంతకంటే పెద్ద పూర్ణాంకం కావాలి
 
 journal.cli.journal.indexer.argument.missing.stream = { $stream_flag } కు { $stream } కావాలి
 
-journal.cli.journal.indexer.argument.missing.top = { $top_flag } కు రుణాత్మకం కాని పూర్ణాంకం కావాలి
+journal.cli.journal.indexer.argument.missing.top = { $top_flag } కు 0 లేదా అంతకంటే పెద్ద పూర్ణాంకం కావాలి
 
 journal.cli.journal.indexer.argument.rescan.conflict = { $rescan_file_flag } ను { $rescan_flag } లేదా { $rescan_full_flag } తో కలపలేరు
 
 journal.cli.journal.indexer.argument.unsupported = మద్దతు లేని ఫైల్
 
-journal.cli.journal.indexer.build.building = బిల్డ్: బిల్డ్ అవుతోంది
+journal.cli.journal.indexer.build.building = ఇండెక్స్ బిల్డ్: జరుగుతోంది
 
-journal.cli.journal.indexer.build.complete = బిల్డ్: పూర్తయింది
+journal.cli.journal.indexer.build.complete = ఇండెక్స్ బిల్డ్: పూర్తయింది
 
-journal.cli.journal.indexer.build.unknown = బిల్డ్: తెలియదు
+journal.cli.journal.indexer.build.unknown = ఇండెక్స్ బిల్డ్: స్థితి తెలియదు
 
 journal.cli.journal.indexer.calendar.at = పంక్తి { $line }: { $reason }
 
@@ -976,15 +976,15 @@ journal.cli.journal.indexer.calendar.validation.account.must.be.a.string.or.null
 
 journal.cli.journal.indexer.calendar.validation.all.day.must.be.true.or.false = { $all_day_field } { $true_key } లేదా { $false_key } అయి ఉండాలి
 
-journal.cli.journal.indexer.calendar.validation.attendee.status.must.be.a.string.or.null = హాజరైన వారు { $status_field } స్ట్రింగ్ లేదా { $null_key } అయి ఉండాలి
+journal.cli.journal.indexer.calendar.validation.attendee.status.must.be.a.string.or.null = హాజరైన వారి { $status_field } ఫీల్డ్ స్ట్రింగ్ లేదా { $null_key } అయి ఉండాలి
 
-journal.cli.journal.indexer.calendar.validation.attendee.you.must.be.true.or.false = హాజరైన వారు { $you_field } { $true_key } లేదా { $false_key } అయి ఉండాలి
+journal.cli.journal.indexer.calendar.validation.attendee.you.must.be.true.or.false = హాజరైన వారి { $you_field } ఫీల్డ్ { $true_key } లేదా { $false_key } అయి ఉండాలి
 
 journal.cli.journal.indexer.calendar.validation.attendees.must.be.an.array = { $attendees_field } అర్రే అయి ఉండాలి
 
 journal.cli.journal.indexer.calendar.validation.change.must.be.added.changed.or.removed = { $change_field } { $added_changed_or_removed_key } అయి ఉండాలి
 
-journal.cli.journal.indexer.calendar.validation.changed.at.falls.outside.the.segment.window = { $changed_at_field } సెగ్మెంట్ విండో బయట పడుతుంది
+journal.cli.journal.indexer.calendar.validation.changed.at.falls.outside.the.segment.window = { $changed_at_field } సెగ్మెంట్ విండో పరిధిలో లేదు
 
 journal.cli.journal.indexer.calendar.validation.changed.at.must.be.a.time.with.an.offset = { $changed_at_field } ఆఫ్‌సెట్ ఉన్న సమయం అయి ఉండాలి
 
@@ -996,7 +996,7 @@ journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_fie
 
 journal.cli.journal.indexer.calendar.validation.end.must.be.a.string.or.null = { $end_field } స్ట్రింగ్ లేదా { $null_key } అయి ఉండాలి
 
-journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } మరియు సంఘటన ముందరి పంక్తిని మళ్ళీ పేర్కొంటాయి
+journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field }, సంఘటన కలయిక ఇప్పటికే ముందు పంక్తిలో ఉంది
 
 journal.cli.journal.indexer.calendar.validation.event.must.be.a.non.empty.string = { $event_field } ఖాళీ కాని స్ట్రింగ్ అయి ఉండాలి
 
@@ -1006,13 +1006,13 @@ journal.cli.journal.indexer.calendar.validation.field.missing = { $key } లే�
 
 journal.cli.journal.indexer.calendar.validation.field.type = { $key } స్ట్రింగ్ లేదా { $null_input } అయి ఉండాలి
 
-journal.cli.journal.indexer.calendar.validation.file.encoding = ఫైల్ { $encoding } కాదు
+journal.cli.journal.indexer.calendar.validation.file.encoding = ఫైల్ ఎన్‌కోడింగ్ { $encoding } కాదు
 
 journal.cli.journal.indexer.calendar.validation.file.holds.no.notes = ఫైల్‌లో నోట్‌లు లేవు
 
 journal.cli.journal.indexer.calendar.validation.file.lines = ఫైల్‌లో 5,000 కంటే ఎక్కువ నోట్‌లు ఉన్నాయి
 
-journal.cli.journal.indexer.calendar.validation.file.size = ఫైల్‌లో 8 { $unit } కంటే ఎక్కువ ఉంది
+journal.cli.journal.indexer.calendar.validation.file.size = ఫైల్ పరిమాణం 8 { $unit } కంటే ఎక్కువ
 
 journal.cli.journal.indexer.calendar.validation.filename = ఫైల్ పేరు { $prefix } తర్వాత 64 చిన్న అక్షరాల హెక్స్ అంకెలు మరియు { $suffix } అయి ఉండాలి
 
@@ -1036,7 +1036,7 @@ journal.cli.journal.indexer.calendar.validation.segment.grid = సెగ్మ�
 
 journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = సెగ్మెంట్ తన రోజులో ఒక వ్యవధిని పేర్కొనాలి
 
-journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $all_day_field } { $true_key } అయినప్పుడు మాత్రమే { $start_field } మరియు { $end_field } తేదీలు అయి ఉండాలి
+journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $all_day_field } విలువ { $true_key } అయితే { $start_field }, { $end_field } తేదీలు కావాలి. లేకపోతే తేదీలు కాకూడదు
 
 journal.cli.journal.indexer.calendar.validation.start.and.end.must.both.carry.an.offset.or.both.have.none = { $start_field } మరియు { $end_field } రెండూ ఆఫ్‌సెట్ కలిగి ఉండాలి, లేదా రెండూ ఆఫ్‌సెట్ లేకుండా ఉండాలి
 
@@ -1078,7 +1078,7 @@ journal.cli.journal.indexer.classification.unready = వర్గీకరణల
 
 journal.cli.journal.indexer.database.absent = ఇండెక్స్: లేదు
 
-journal.cli.journal.indexer.database.files = ఫైల్‌లు: { $discovered } డిస్క్‌లో, { $indexed } ఇండెక్స్ అయినవి, { $current } ప్రస్తుతమైనవి, { $stale } పాతబడినవి, { $missing } లేనివి, { $failed } విఫలమైనవి, { $orphaned } అనాథ, { $retained } పూర్తి మళ్ళీ స్కాన్ వరకు ఉంచినవి, { $ineligible_rows } ఇక ఇండెక్స్ చేయలేనివి కానీ ఇంకా సెర్చ్‌లో ఉన్నవి, { $unreadable } చదవలేనివి, { $ineligible } ఇండెక్స్ చేయలేనివి
+journal.cli.journal.indexer.database.files = ఫైల్‌లు: { $discovered } డిస్క్‌లో, { $indexed } ఇండెక్స్ అయినవి, { $current } తాజావి, { $stale } పాతబడినవి, { $missing } లేనివి, { $failed } విఫలమైనవి, { $orphaned } అనాథ ఫైల్‌లు, { $retained } పూర్తి రీస్కాన్ వరకు ఉంచినవి, { $ineligible_rows } ఇక ఇండెక్స్ చేయలేనివి, ఇంకా సెర్చ్‌లో ఉన్నవి, { $unreadable } చదవలేనివి, { $ineligible } ఇండెక్స్ చేయలేనివి
 
 journal.cli.journal.indexer.database.present = ఇండెక్స్: ఉంది
 
@@ -1086,7 +1086,7 @@ journal.cli.journal.indexer.database.sqlite = { $sqlite } డేటాబేస�
 
 journal.cli.journal.indexer.database.unreadable = ఇండెక్స్: చదవలేనిది ({ $reason })
 
-journal.cli.journal.indexer.discovery.listing = గ్లోబ్ ట్రావర్సల్ సాధ్యం కాలేదు: `{ $path }` చదవడం ప్రయత్నంలో లోపం వచ్చింది: { $error }
+journal.cli.journal.indexer.discovery.listing = గ్లోబ్ ట్రావర్సల్ సాధ్యం కాలేదు: `{ $path }` చదివేటప్పుడు లోపం వచ్చింది: { $error }
 
 journal.cli.journal.indexer.discovery.pattern = చెల్లని గ్లోబ్ ప్యాటర్న్: { $error }
 
@@ -1097,14 +1097,14 @@ journal.cli.journal.indexer.discovery.relative = కనుగొన్న పా
 journal.cli.journal.indexer.discovery.root = గ్లోబ్ రూట్ చెల్లుబాటు అయ్యే { $encoding } కాదు: { $path }
 
 journal.cli.journal.indexer.drain.result = { $processed ->
-    [one] { $processed } సెర్చ్ అప్‌డేట్ అమలు అయింది; { $failed } విఫలమైనవి; { $remaining } { $remaining ->
+    [one] { $processed } సెర్చ్ అప్‌డేట్ అమలు అయింది; { $failed } విఫలమైనవి; { $remaining } వరుసలో { $remaining ->
         [one] మిగిలి ఉంది
        *[other] మిగిలి ఉన్నాయి
-    } వరుసలో.
-   *[other] { $processed } సెర్చ్ అప్‌డేట్‌లు అమలు అయ్యాయి; { $failed } విఫలమైనవి; { $remaining } { $remaining ->
+    }.
+   *[other] { $processed } సెర్చ్ అప్‌డేట్‌లు అమలు అయ్యాయి; { $failed } విఫలమైనవి; { $remaining } వరుసలో { $remaining ->
         [one] మిగిలి ఉంది
        *[other] మిగిలి ఉన్నాయి
-    } వరుసలో.
+    }.
     }
 
 journal.cli.journal.indexer.edge.blob = ఎడ్జ్ వరుసలో మద్దతు లేని బ్లాబ్ విలువ ఉంది
@@ -1125,7 +1125,7 @@ journal.cli.journal.indexer.edge.path = చెల్లని పరిశీల
 
 journal.cli.journal.indexer.edge.payload = { $source } పేలోడ్ { $json } ఆబ్జెక్ట్ అయి ఉండాలి, వచ్చింది { $value_type }
 
-journal.cli.journal.indexer.edge.refresh = { $rel } కోసం ఎడ్జ్ రిఫ్రెష్ దాటవేస్తోంది: { $error }
+journal.cli.journal.indexer.edge.refresh = { $rel } కోసం ఎడ్జ్ రిఫ్రెష్ దాటవేయబడింది: { $error }
 
 journal.cli.journal.indexer.edge.relation = పరిశీలన సంబంధంలో { $kind_field } లేదు
 
@@ -1139,7 +1139,7 @@ journal.cli.journal.indexer.edge.src = ఎడ్జ్ వరుసకు ఖా
 
 journal.cli.journal.indexer.edge.string = { $field } యొక్క { $value_type } రకం విలువకు { $python } ను పునరుత్పత్తి చేయలేం
 
-journal.cli.journal.indexer.edge.target = పరిశీలన సంబంధం { $target_field } ఖాళీ కాని స్ట్రింగ్ అయి ఉండాలి
+journal.cli.journal.indexer.edge.target = పరిశీలన సంబంధంలోని { $target_field } ఫీల్డ్ ఖాళీ కాని స్ట్రింగ్ అయి ఉండాలి
 
 journal.cli.journal.indexer.edge.type = { $source } కు ఎడ్జ్ రకం స్ట్రింగ్ అయి ఉండాలి, వచ్చింది { $value_type }
 
@@ -1169,7 +1169,7 @@ journal.cli.journal.indexer.files.chunk.source.mapping = { $rel } కోసం �
 
 journal.cli.journal.indexer.files.classification.insert = { $rel } కోసం వర్గీకరణ ఇన్‌సర్ట్ సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.files.content.read = { $rel } కోసం కంటెంట్ చదవడం సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.files.content.read = { $rel } లోని కంటెంట్‌ను చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.indexer.files.facet = { $rel } కోసం ఫాసెట్ డిక్లరేషన్ స్కాన్ సాధ్యం కాలేదు: { $error }
 
@@ -1189,11 +1189,11 @@ journal.cli.journal.indexer.files.partial = { $rel } ప్రస్తుతా
 
 journal.cli.journal.indexer.files.screen.text.source.insert = { $rel } కోసం స్క్రీన్ వచన మూలం ఇన్‌సర్ట్ సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.generation.locked = జనరేషన్: { $generation } (ఈ వెర్షన్ { $known } వరకు చదువుతుంది; వ్రాయగలది: కాదు)
+journal.cli.journal.indexer.generation.locked = జనరేషన్: { $generation } (ఈ వెర్షన్ { $known } వరకు చదువుతుంది; రాయవచ్చా: కాదు)
 
-journal.cli.journal.indexer.generation.writable = జనరేషన్: { $generation } (ఈ వెర్షన్ { $known } వరకు చదువుతుంది; వ్రాయగలది: అవును)
+journal.cli.journal.indexer.generation.writable = జనరేషన్: { $generation } (ఈ వెర్షన్ { $known } వరకు చదువుతుంది; రాయవచ్చా: అవును)
 
-journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }వరుసలో ఉన్న సెర్చ్ అప్‌డేట్‌లను అమలు చేస్తుంది. { $force_flag } ఆలస్యమైన మళ్ళీ ప్రయత్నాలను చేర్చుతుంది.{ $line_break }{ $budget_seconds_flag } N సెకన్ల తర్వాత ఖాళీ చేయడం ఆపుతుంది. 300 సెకన్ల కంటే తక్కువ మిగిలి ఉంటే మొత్తం జర్నల్ అప్‌డేట్ ప్రారంభం కాదు, అది వరుసలోనే ఉంటుంది.
+journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }వరుసలో ఉన్న సెర్చ్ అప్‌డేట్‌లను అమలు చేస్తుంది. { $force_flag } ఆలస్యమైన మళ్ళీ ప్రయత్నాలను చేర్చుతుంది.{ $line_break }{ $budget_seconds_flag } N సెకన్ల తర్వాత వరుసను ఖాళీ చేయడం ఆపుతుంది. 300 సెకన్ల కంటే తక్కువ మిగిలి ఉంటే మొత్తం జర్నల్ అప్‌డేట్ ప్రారంభం కాదు, అది వరుసలోనే ఉంటుంది.
 
 journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
@@ -1213,13 +1213,13 @@ journal.cli.journal.indexer.hidden.week = ఈ వారం పేజీలో �
 
 journal.cli.journal.indexer.hidden.weeks = వారం పేజీలలో ఏమి మినహాయించబడిందో చెప్పలేకపోయింది: { $path } చదవలేకపోయింది
 
-journal.cli.journal.indexer.merge.commit = ఇండెక్స్ సరైనదే, కుదించబడలేదు మాత్రమే: { $fts } జతను కమిట్ చేయలేకపోయింది: { $error }
+journal.cli.journal.indexer.merge.commit = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } జతను కమిట్ చేయడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.merge.failed = ఇండెక్స్ సరైనదే, కుదించబడలేదు మాత్రమే: { $fts } జత సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.merge.failed = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } జత సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.merge.start = ఇండెక్స్ సరైనదే, కుదించబడలేదు మాత్రమే: { $fts } జత ట్రాన్సాక్షన్ ప్రారంభించలేకపోయింది: { $error }
+journal.cli.journal.indexer.merge.start = ఇండెక్స్ సరైనదే. కాంపాక్ట్ చేయడం మాత్రమే మిగిలింది: { $fts } జత ట్రాన్సాక్షన్ ప్రారంభించడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.migration.child = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: చైల్డ్ ఫైల్ ప్రస్తుతది కాదు: { $rel }
+journal.cli.journal.indexer.migration.child = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: చైల్డ్ ఫైల్ తాజాది కాదు: { $rel }
 
 journal.cli.journal.indexer.migration.discovery = సెగ్మెంట్ సమూహీకరణ మైగ్రేషన్ { $rel_segment } ను ఉంచింది: టాలెంట్ కనుగోలు సాధ్యం కాలేదు: { $error }
 
@@ -1283,7 +1283,7 @@ journal.cli.journal.indexer.query.none = ఫలితాలు ఏవీ దొ�
 
 journal.cli.journal.indexer.query.output = stdout రాయడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.query.owner = కనెక్షన్ క్వెరీకి మీరు అవసరం
+journal.cli.journal.indexer.query.owner = మీ జర్నల్ కనెక్షన్‌లను మీరే క్వెరీ చేయగలరు
 
 journal.cli.journal.indexer.query.prompt = వెతకండి>
 
@@ -1298,13 +1298,13 @@ journal.cli.journal.indexer.receipt.absent = చివరి స్కాన్:
 
 journal.cli.journal.indexer.receipt.full.finished = చివరి స్కాన్: { $time } ms వద్ద పూర్తి, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = చివరి స్కాన్: { $time } ms వద్ద పూర్తి ఆగింది: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = చివరి స్కాన్: పూర్తి స్కాన్ ఆగింది ({ $time } ms): { $error }
 
 journal.cli.journal.indexer.receipt.light.finished = చివరి స్కాన్: { $time } ms వద్ద తేలిక, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = చివరి స్కాన్: { $time } ms వద్ద తేలిక ఆగింది: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = చివరి స్కాన్: తేలికపాటి స్కాన్ ఆగింది ({ $time } ms): { $error }
 
-journal.cli.journal.indexer.rel.absolute = { $rel } journal-{ $rel }ative అయి ఉండాలి
+journal.cli.journal.indexer.rel.absolute = చెల్లని { $rel } పాత్: { $rel } జర్నల్‌కు సాపేక్ష పాత్ అయి ఉండాలి
 
 journal.cli.journal.indexer.rel.backslash = { $rel } { $posix } విభాజకాలు వాడాలి
 
@@ -1316,13 +1316,13 @@ journal.cli.journal.indexer.rel.trash = { $rel } ట్రాష్ పేరు
 
 journal.cli.journal.indexer.scan.calendar.invites = క్యాలెండర్ ఆహ్వానాలు ఇంకా లింక్ కాలేదు: { $error }
 
-journal.cli.journal.indexer.scan.connections = ఈ మళ్ళీ స్కాన్‌లో కొత్త కనెక్షన్‌లు ఏవీ చేర్చబడలేదు. ఇంకా వేచి ఉన్నవాటిని ఇప్పుడు తాజాగా తీసుకురావడానికి { $rebuild_command } నడపండి.
+journal.cli.journal.indexer.scan.connections = ఈ రీస్కాన్‌లో కొత్త కనెక్షన్‌లు చేరలేదు. వేచి ఉన్నవాటిని ఇప్పుడే అప్‌డేట్ చేయడానికి { $rebuild_command } నడపండి.
 
-journal.cli.journal.indexer.scan.connections.failed = కనెక్షన్‌లు ఎంటిటీ మార్పులతో సరిచూడబడలేదు: { $error }
+journal.cli.journal.indexer.scan.connections.failed = ఎంటిటీ మార్పుల ఆధారంగా కనెక్షన్‌లను సరిచూడలేదు: { $error }
 
-journal.cli.journal.indexer.scan.deferred = పూర్తి సెర్చ్ పాస్ ఇప్పటికే ఈ మార్పులపై పని చేస్తోంది, కాబట్టి ఈ సరిచూపు వాటిని దానికే వదిలింది. వివరాల కోసం { $status_command } నడపండి.
+journal.cli.journal.indexer.scan.deferred = పూర్తి సెర్చ్ పాస్ ఇప్పటికే ఈ మార్పులను ప్రాసెస్ చేస్తోంది. అందుకే ఈ సరిచూపు వాటిని దాటవేసింది. వివరాల కోసం { $status_command } నడపండి.
 
-journal.cli.journal.indexer.scan.edge.skip = { $rel } కోసం ఎడ్జ్ వెలికితీత దాటవేస్తోంది: { $error }
+journal.cli.journal.indexer.scan.edge.skip = { $rel } కోసం ఎడ్జ్ వెలికితీత దాటవేయబడింది: { $error }
 
 journal.cli.journal.indexer.scan.failed = { $indexed ->
     [one] { $indexed } ఫైల్ ఇండెక్స్ అయింది, తీసివేసినవి { $removed }, దాటవేసినవి { $skipped }, విఫలమైనవి { $failed }
@@ -1334,13 +1334,13 @@ journal.cli.journal.indexer.scan.failure = { $failed ->
    *[other] { $command }: { $failed } అప్‌డేట్‌లను ఇండెక్స్ చేయలేకపోయింది; పై హెచ్చరికలు చూడండి
     }
 
-journal.cli.journal.indexer.scan.invalid.segment = { $rel } కోసం ఎడ్జ్ వెలికితీత దాటవేస్తోంది: చెల్లని సెగ్మెంట్ కీ { $segment }
+journal.cli.journal.indexer.scan.invalid.segment = { $rel } కోసం ఎడ్జ్ వెలికితీత దాటవేయబడింది: చెల్లని సెగ్మెంట్ కీ { $segment }
 
 journal.cli.journal.indexer.scan.mtime = { $rel } కోసం mtime చదవడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.indexer.scan.retained = { $count ->
-    [one] తేలికపాటి స్కాన్ { $day } రోజుకు { $count } పాతబడిన వరుసను ఉంచింది: ఆ రోజుకు కనుగోలులో ఫైల్‌లు రాలేదు; దాన్ని తీసివేయడానికి { $full_flag } తో మళ్ళీ నడపండి
-   *[other] తేలికపాటి స్కాన్ { $day } రోజుకు { $count } పాతబడిన వరుసలను ఉంచింది: ఆ రోజుకు కనుగోలులో ఫైల్‌లు రాలేదు; వాటిని తీసివేయడానికి { $full_flag } తో మళ్ళీ నడపండి
+    [one] తేలికపాటి స్కాన్ { $day } రోజుకు { $count } పాతబడిన వరుసను ఉంచింది: ఆ రోజుకు ఫైల్‌లు ఏవీ దొరకలేదు; దాన్ని తీసివేయడానికి { $full_flag } తో మళ్ళీ నడపండి
+   *[other] తేలికపాటి స్కాన్ { $day } రోజుకు { $count } పాతబడిన వరుసలను ఉంచింది: ఆ రోజుకు ఫైల్‌లు ఏవీ దొరకలేదు; వాటిని తీసివేయడానికి { $full_flag } తో మళ్ళీ నడపండి
     }
 
 journal.cli.journal.indexer.scan.summary = { $indexed ->
@@ -1348,7 +1348,7 @@ journal.cli.journal.indexer.scan.summary = { $indexed ->
    *[other] { $indexed } ఫైల్‌లు ఇండెక్స్ అయ్యాయి, తీసివేసినవి { $removed }, దాటవేసినవి { $skipped }
     }
 
-journal.cli.journal.indexer.speaker.duplicate = { $composite_id } కోసం మాట్లాడిన వారు ఎడ్జ్ ట్రాన్స్క్రిప్ట్ నకలు { $field } { $sentence }
+journal.cli.journal.indexer.speaker.duplicate = { $composite_id } కోసం మాట్లాడిన వారి ఎడ్జ్ ట్రాన్స్క్రిప్ట్‌లో { $field } { $sentence } మళ్ళీ ఉంది
 
 journal.cli.journal.indexer.speaker.missing = { $composite_id } కోసం మాట్లాడిన వారు ఎడ్జ్ ట్రాన్స్క్రిప్ట్ లేదు
 
@@ -1358,7 +1358,7 @@ journal.cli.journal.indexer.status.check = చివరి సెర్చ్ �
 
 journal.cli.journal.indexer.status.check.absent = చివరి సెర్చ్ సరిచూపు: నమోదు కాలేదు
 
-journal.cli.journal.indexer.status.check.overdue = చివరి సెర్చ్ సరిచూపు: గడువు దాటింది, అప్పటి నుండి పూర్తి కాకుండా నడుస్తోంది
+journal.cli.journal.indexer.status.check.overdue = చివరి సెర్చ్ సరిచూపు: గడువు దాటింది. అప్పటి నుంచి నడిచినా పూర్తి కాలేదు
 
 journal.cli.journal.indexer.status.failure = విఫలం: { $reason }
 
@@ -1382,7 +1382,7 @@ journal.cli.journal.indexer.store.busy = { $operation } కోసం ఇండ�
 
 journal.cli.journal.indexer.store.encoding = పాత్ చెల్లుబాటు అయ్యే { $encoding } కాదు: { $path }
 
-journal.cli.journal.indexer.store.generation = సెర్చ్ ఇండెక్స్‌ను { $brand } యొక్క కొత్త వెర్షన్ రాసింది (ఇండెక్స్ జనరేషన్ { $found }; ఈ వెర్షన్ { $known } వరకు చదువుతుంది), కాబట్టి ఈ వెర్షన్ దాన్ని మార్చదు
+journal.cli.journal.indexer.store.generation = సెర్చ్ ఇండెక్స్‌ను { $brand } మరింత కొత్త వెర్షన్ రాసింది (ఇండెక్స్ జనరేషన్ { $found }; ఈ వెర్షన్ { $known } వరకు చదువుతుంది), కాబట్టి ఈ వెర్షన్ దాన్ని మార్చదు
 
 journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
@@ -1392,7 +1392,7 @@ journal.cli.journal.indexer.store.original = { $path } వద్ద జ్ఞా
 
 journal.cli.journal.indexer.store.outside = ఫైల్ జర్నల్ డైరెక్టరీ బయట ఉంది: { $path }
 
-journal.cli.journal.indexer.stream.json = { $path } కోసం ప్రవాహ గుర్తు { $syntax } సాధ్యం కాలేదు: { $error }
+journal.cli.journal.indexer.stream.json = { $path } లోని ప్రవాహ గుర్తు { $syntax }ను పార్స్ చేయడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.indexer.stream.path = { $rel_segment } కోసం ప్రవాహ గుర్తు పాత్ సాధ్యం కాలేదు: { $error }
 
@@ -1406,7 +1406,7 @@ journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
 
 journal.cli.journal.local.resolution.config = జర్నల్ రిజల్వ్ సాధ్యం కాలేదు: కాన్ఫిగ్ డీకోడ్ సాధ్యం కాలేదు
 
-journal.cli.journal.local.resolution.home = జర్నల్ రిజల్వ్ సాధ్యం కాలేదు: హోమ్ అందుబాటులో లేదు
+journal.cli.journal.local.resolution.home = జర్నల్ రిజల్వ్ సాధ్యం కాలేదు: హోమ్ డైరెక్టరీ అందుబాటులో లేదు
 
 journal.cli.journal.local.unknown = తెలియని లోకల్ ఆపరేషన్
 
@@ -1418,9 +1418,9 @@ journal.cli.journal.notify.error.message = { $invocation }: లోపం: ఈ �
 
 journal.cli.journal.notify.error.unknown = { $invocation }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $token }
 
-journal.cli.journal.notify.error.value = { $invocation }: లోపం: ఆర్గ్యుమెంట్ { $option }: ఒక ఆర్గ్యుమెంట్ ఆశించబడింది
+journal.cli.journal.notify.error.value = { $invocation }: లోపం: { $option } కు ఒక ఆర్గ్యుమెంట్ ఇవ్వాలి
 
-journal.cli.journal.notify.failed = నోటిఫికేషన్ పంపలేకపోయింది ({ $channel } నడుస్తోందా?)
+journal.cli.journal.notify.failed = నోటిఫికేషన్ పంపడం సాధ్యం కాలేదు ({ $channel } నడుస్తోందా?)
 
 journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel } ద్వారా నోటిఫికేషన్ పంపండి{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $positional }నోటిఫికేషన్ సందేశ వచనం{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }నోటిఫికేషన్ శీర్షిక{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } ఐకాన్ పేరు (డిఫాల్ట్: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }ఈవెంట్ పేరు (డిఫాల్ట్: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }క్లిక్ చేస్తే తెరవాల్సిన URL పాత్{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }మూల యాప్ పేరు{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }బ్యాడ్జ్ వచనం లేదా సంఖ్య{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        N మిల్లీసెకన్ల తర్వాత స్వయంగా వదిలివేయడం{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }నోటిఫికేషన్‌ను వదిలివేయలేనిదిగా చేయండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
@@ -1430,13 +1430,13 @@ journal.cli.journal.notify.utf8 = స్థానిక journal notify సాధ
 
 journal.cli.journal.process.admission = జర్నల్ ప్రాసెస్ అంగీకారం విఫలమైంది: { $detail }
 
-journal.cli.journal.process.body = స్థానిక జర్నల్ ప్రాసెస్ లాంచ్ సాధ్యం కాలేదు: { $token } కు స్థానిక బాడీ లేదు
+journal.cli.journal.process.body = స్థానిక జర్నల్ ప్రాసెస్ ప్రారంభం కాలేదు: { $token } కోసం స్థానిక ఇంప్లిమెంటేషన్ లేదు
 
 journal.cli.journal.process.launch = స్థానిక జర్నల్ ప్రాసెస్ లాంచ్ సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.resolution.config = స్థానిక జర్నల్ రిజల్వ్ సాధ్యం కాలేదు: కాన్ఫిగ్ డీకోడ్ సాధ్యం కాలేదు
 
-journal.cli.journal.resolution.home = స్థానిక జర్నల్ రిజల్వ్ సాధ్యం కాలేదు: హోమ్ అందుబాటులో లేదు
+journal.cli.journal.resolution.home = స్థానిక జర్నల్ రిజల్వ్ సాధ్యం కాలేదు: హోమ్ డైరెక్టరీ అందుబాటులో లేదు
 
 journal.cli.journal.root.inspect = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
@@ -1476,11 +1476,11 @@ journal.cli.sol.call.activities.patch.disallowed = లోపం: అనుమత
 
 journal.cli.sol.call.activities.patch.empty = లోపం: అప్‌డేట్ పేలోడ్‌లో కనీసం ఒక మార్చగల ఫీల్డ్ ఉండాలి.
 
-journal.cli.sol.call.activities.range.options = లోపం: { $literal_1 } { $literal_2 }/{ $literal_3 } తో కలవదు.
+journal.cli.sol.call.activities.range.options = లోపం: { $literal_1 } ను { $literal_2 }/{ $literal_3 } తో కలిపి వాడకూడదు.
 
 journal.cli.sol.call.activities.range.reversed = లోపం: { $literal_1 } ({ $end_day }) { $literal_2 } ({ $start_day }) కంటే ముందు ఉండకూడదు
 
-journal.cli.sol.call.activities.segment.invalid = లోపం: చెల్లని { $literal_1 } '{ $segment }' ({ $literal_2 } ఆశించబడింది)
+journal.cli.sol.call.activities.segment.invalid = లోపం: { $literal_1 } కు ఇచ్చిన '{ $segment }' చెల్లదు ({ $literal_2 } కావాలి)
 
 journal.cli.sol.call.activities.source.create = లోపం: { $literal_1 } '{ $literal_2 }' అయి ఉండాలి.
 
@@ -1492,7 +1492,7 @@ journal.cli.sol.call.activities.span.missing = లోపం: ఆర్గ్య�
 
 journal.cli.sol.call.activities.stdin.json = లోపం: stdin లో చెల్లని { $literal_1 }: { $error }
 
-journal.cli.sol.call.activities.stdin.object = లోపం: stdin లో { $literal_1 } ఆబ్జెక్ట్ ఆశించబడింది.
+journal.cli.sol.call.activities.stdin.object = లోపం: stdin లో { $literal_1 } ఆబ్జెక్ట్ కావాలి.
 
 journal.cli.sol.call.activities.title.option = లోపం: { $literal_1 } అవసరం.
 
@@ -1508,11 +1508,11 @@ journal.cli.sol.call.body.entries = ఎంట్రీలు: { $count }
 
 journal.cli.sol.call.body.imports = ఇంపోర్ట్‌లు: { $imported }
 
-journal.cli.sol.call.body.range = విండో: { $start } నుండి { $end } వరకు
+journal.cli.sol.call.body.range = సమయ పరిధి: { $start } నుండి { $end } వరకు
 
 journal.cli.sol.call.body.sources = మూలాలు: { $sources }
 
-journal.cli.sol.call.body.unreadable = శరీరం యాప్ నుండి వచ్చిన స్పందన చదవలేకపోయింది.
+journal.cli.sol.call.body.unreadable = శరీరం యాప్ స్పందనను చదవడం సాధ్యం కాలేదు.
 
 journal.cli.sol.call.facets.accepted = ఫాసెట్ అభ్యర్థి '{ $name_key }' '{ $facet }' గా అంగీకరించబడింది.
 
@@ -1542,7 +1542,7 @@ journal.cli.sol.call.thinking.enabled = { $field_key }: { $value }
 
 journal.cli.sol.call.thinking.ended = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఎనేబుల్ చేయకుండా ఆపరేషన్ ముగిసింది; { $literal_1 } సరిచూడండి.
 
-journal.cli.sol.call.thinking.lane = నడుస్తున్న లేన్: { $lane }
+journal.cli.sol.call.thinking.lane = యాక్టివ్ లేన్: { $lane }
 
 journal.cli.sol.call.thinking.next = తర్వాత: { $literal_1 }
 
@@ -1558,11 +1558,11 @@ journal.cli.sol.call.thinking.ready = సిద్ధంగా ఉంది
 
 journal.cli.sol.call.thinking.subscribe = { $field_key }: { $url }
 
-journal.cli.sol.call.transcripts.actionable = { $marker } చర్య చేయదగినది: { $literal_1 }
+journal.cli.sol.call.transcripts.actionable = { $marker } సరిదిద్దవచ్చు: { $literal_1 }
 
 journal.cli.sol.call.transcripts.day.totals = { $day }  ట్రాన్స్క్రిప్ట్‌లు:{ $n_transcripts } పర్సెప్ట్‌లు:{ $n_percepts }
 
-journal.cli.sol.call.transcripts.full.raw = లోపం: { $literal_1 } ను మరియు { $literal_2 } ను కలిపి ఉపయోగించలేరు.
+journal.cli.sol.call.transcripts.full.raw = లోపం: { $literal_1 }, { $literal_2 } రెండూ కలిపి వాడలేరు.
 
 journal.cli.sol.call.transcripts.heading.percepts = పర్సెప్ట్‌లు:
 
@@ -1581,7 +1581,7 @@ journal.cli.sol.call.transcripts.pending = { $count ->
    *[other] { $indent }{ $start } - { $end } ({ $display_count } సెగ్మెంట్‌లు { $starts } వద్ద వేచి ఉన్నాయి)
     }
 
-journal.cli.sol.call.transcripts.range.flags = లోపం: { $literal_1 }, { $literal_2 }, మరియు { $literal_3 }/{ $literal_4 } ను కలపలేరు.
+journal.cli.sol.call.transcripts.range.flags = లోపం: { $literal_1 }, { $literal_2 }, { $literal_3 }/{ $literal_4 } కలిపి వాడలేరు.
 
 journal.cli.sol.call.transcripts.segments.empty = సెగ్మెంట్‌లు లేవు.
 
@@ -1589,9 +1589,9 @@ journal.cli.sol.call.transcripts.source.flags = లోపం: { $literal_1 }/{ $
 
 journal.cli.sol.call.transcripts.speakers.heading = { $day }/{ $stream }/{ $segment } కోసం మాట్లాడిన వారు:
 
-journal.cli.sol.call.transcripts.start.invalid = లోపం: ప్రారంభ సమయం { $literal_1 } అయి ఉండాలి.
+journal.cli.sol.call.transcripts.start.invalid = లోపం: ప్రారంభ సమయం { $literal_1 } ఆకృతిలో ఉండాలి.
 
-journal.cli.sol.call.transcripts.tag.owner = { $marker } చర్య తీసుకోదగినది కాదు: { $literal_1 }
+journal.cli.sol.call.transcripts.tag.owner = { $marker } సరిదిద్దలేరు: { $literal_1 }
 
 journal.cli.sol.call.transcripts.total.days = { $count ->
     [one] మొత్తం: డేటా ఉన్న { $display_count } రోజు
@@ -1608,7 +1608,7 @@ journal.cli.sol.call.typer.missing.argument = ఆర్గ్యుమెంట�
 
 journal.cli.sol.call.typer.missing.option = ఆప్షన్ '{ $option }' లేదు.
 
-journal.cli.sol.call.typer.try = సహాయం కోసం '{ $command } { $literal_1 }' ప్రయత్నించండి.
+journal.cli.sol.call.typer.try = సహాయం కోసం '{ $command } { $literal_1 }' నడపండి.
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = { $source_slug } -> { $target_slug } కోసం అంగీకార ఫలితం: { $status }
 
@@ -1638,15 +1638,15 @@ journal.cli.sol.entities.attach.entity.already.attached = ఎంటిటీ '{ 
 
 journal.cli.sol.entities.attach.entity.attached = ఎంటిటీ '{ $entity }' జోడించబడింది.
 
-journal.cli.sol.entities.busy = ఆ ఎంటిటీని ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అది బిజీగా ఉంది. క్షణంలో మళ్ళీ ప్రయత్నించండి.
+journal.cli.sol.entities.busy = ఆ ఎంటిటీ బిజీగా ఉండటంతో ఇప్పుడు అప్‌డేట్ చేయడం సాధ్యం కాలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.sol.entities.delete.approval = తొలగించడం ఎంటిటీని మరియు దాని ఫాసెట్ లింక్‌లను ట్రాష్‌కు తరలిస్తుంది; { $option_erase } దాన్ని శాశ్వతంగా తుడిచివేస్తుంది. మీరు ఆమోదించాక { $option_yes } తో మళ్ళీ రన్ చేయండి.
+journal.cli.sol.entities.delete.approval = తొలగిస్తే ఎంటిటీ, దాని ఫాసెట్ లింక్‌లు ట్రాష్‌కు వెళ్తాయి. { $option_erase } ఎంటిటీని శాశ్వతంగా తుడిచివేస్తుంది. జర్నల్ యజమాని ఆమోదించాక { $option_yes } తో కమాండ్‌ను మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }' తుడిచివేయబడింది.
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = లోపం: '{ $entity_id }' తొలగించబడలేదు: { $reason }.
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = లోపం: '{ $entity_id }' తొలగించబడలేదు: అది తొలగించబడలేదు.
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = లోపం: '{ $entity_id }' తొలగించబడలేదు.
 
 journal.cli.sol.entities.detect.entity.detected.for = ఎంటిటీ '{ $entity_name }' { $day } కోసం గుర్తించబడింది.
 
@@ -1660,9 +1660,9 @@ journal.cli.sol.entities.edge.resolution.error.error.entity.not.found = లో�
 
 journal.cli.sol.entities.edge.resolution.error.error.entity.not.found.did = లోపం: ఎంటిటీ '{ $query }' దొరకలేదు. మీ ఉద్దేశం ఇదా: { $labels }
 
-journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = లోపం: ఎంటిటీ 'entity' దొరకలేదు.
+journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = లోపం: ఎంటిటీ దొరకలేదు.
 
-journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = లోపం: ఎంటిటీ 'entity' దొరకలేదు. మీ ఉద్దేశం ఇదా: { $labels }
+journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = లోపం: ఎంటిటీ దొరకలేదు. మీ ఉద్దేశం ఇదా: { $labels }
 
 journal.cli.sol.entities.edges.unavailable = కనెక్షన్‌లు ఇప్పుడు అందుబాటులో లేవు.
 
@@ -1676,11 +1676,11 @@ journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id
 
 journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity } కోసం గుర్తింపు చరిత్ర లేదు.
 
-journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = entity కోసం గుర్తింపు చరిత్ర లేదు.
+journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = ఎంటిటీ గుర్తింపు చరిత్ర లేదు.
 
-journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = లోపం: ఎంటిటీ 'entity' దాచబడింది.
+journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = లోపం: ఎంటిటీ దాచబడింది.
 
-journal.cli.sol.entities.evidence.default.day.unknown.day = తెలియని-రోజు
+journal.cli.sol.entities.evidence.default.day.unknown.day = తేదీ తెలియదు
 
 journal.cli.sol.entities.evidence.kind.missing.unknown = తెలియదు
 
