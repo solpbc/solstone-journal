@@ -9035,6 +9035,43 @@ async fn tidy_up_duplicates_say_why_each_pair_was_suggested() {
 }
 
 #[tokio::test]
+async fn tidy_up_asks_about_a_pair_once_whichever_way_its_suggestions_point() {
+    let j = Journal::new();
+    write(j.path(), "facets/work/facet.json", json!({"title": "Work"}));
+    write(j.path(), "facets/home/facet.json", json!({"title": "Home"}));
+    seed_entity(j.path(), "python", "Python");
+    seed_entity(j.path(), "python3", "python3");
+    let candidates = [
+        r#"{"facet":"work","source":"Python","source_slug":"python","target":"python3","target_slug":"python3","status":"open","evidence":{"detection_count":1}}"#,
+        r#"{"facet":"home","source":"python3","source_slug":"python3","target":"Python","target_slug":"python","status":"open","evidence":{"detection_count":4}}"#,
+    ]
+    .join("\n")
+        + "\n";
+    write_raw(
+        j.path(),
+        "entities/review-candidates.jsonl",
+        candidates.as_bytes(),
+    );
+    let (status, full) = call(j.path(), "/app/entities/api/journal/tidy-up").await;
+    assert_eq!(status, 200);
+    assert_eq!(full["duplicates"]["count"], 1);
+    let item = &full["duplicates"]["items"][0];
+    // Shown the way its strongest suggestion points, which is the row a merge
+    // accepts; keeping them separate answers both rows.
+    assert_eq!(item["pair"], json!(["python3", "python"]));
+    assert_eq!(item["names"], json!(["python3", "Python"]));
+    assert_eq!(item["facets"], json!(["home", "work"]));
+    assert_eq!(
+        item["rows"],
+        json!([
+            {"facet":"home","source_slug":"python3","target_slug":"python"},
+            {"facet":"work","source_slug":"python","target_slug":"python3"},
+        ])
+    );
+    assert_eq!(crate::count_possible_duplicates(j.path()).unwrap(), 1);
+}
+
+#[tokio::test]
 async fn tidy_up_leaves_out_pairs_whose_entity_is_gone() {
     let j = Journal::new();
     write(j.path(), "facets/work/facet.json", json!({"title": "Work"}));
@@ -9200,27 +9237,26 @@ async fn tidy_up_pages_both_groups() {
     assert_eq!(status, 200);
 
     // Duplicates assertions
-    assert_eq!(full["duplicates"]["count"], 4);
+    // alpha and bravo are suggested both ways, in two facets: one question,
+    // shown the way the strongest suggestion points.
+    assert_eq!(full["duplicates"]["count"], 3);
     let dup_members = full["duplicates"]["members"].as_array().unwrap();
-    assert_eq!(dup_members.len(), 4);
+    assert_eq!(dup_members.len(), 3);
     assert_eq!(dup_members[0]["pair"], json!(["carol", "dora"]));
     assert_eq!(dup_members[1]["pair"], json!(["bravo", "alpha"]));
-    assert_eq!(dup_members[2]["pair"], json!(["alpha", "bravo"]));
-    assert_eq!(dup_members[3]["pair"], json!(["alpha", "carol"]));
+    assert_eq!(dup_members[2]["pair"], json!(["alpha", "carol"]));
 
     let dup_items = full["duplicates"]["items"].as_array().unwrap();
-    assert_eq!(dup_items.len(), 4);
+    assert_eq!(dup_items.len(), 3);
     assert_eq!(dup_items[0]["facets"], json!(["personal"]));
     assert_eq!(dup_items[0]["keys"], json!(["personal|carol|dora"]));
-    assert_eq!(dup_items[1]["facets"], json!(["work"]));
-    assert_eq!(dup_items[1]["keys"], json!(["work|bravo|alpha"]));
-    assert_eq!(dup_items[2]["facets"], json!(["home", "work"]));
+    assert_eq!(dup_items[1]["facets"], json!(["work", "home"]));
     assert_eq!(
-        dup_items[2]["keys"],
-        json!(["home|alpha|bravo", "work|alpha|bravo"])
+        dup_items[1]["keys"],
+        json!(["work|bravo|alpha", "home|alpha|bravo", "work|alpha|bravo"])
     );
-    assert_eq!(dup_items[3]["facets"], json!(["work"]));
-    assert_eq!(dup_items[3]["keys"], json!(["work|alpha|carol"]));
+    assert_eq!(dup_items[2]["facets"], json!(["work"]));
+    assert_eq!(dup_items[2]["keys"], json!(["work|alpha|carol"]));
 
     // Pagination for duplicates: offset 1, limit 2
     let (status, paged_dups) = call(
@@ -9229,11 +9265,11 @@ async fn tidy_up_pages_both_groups() {
     )
     .await;
     assert_eq!(status, 200);
-    assert_eq!(paged_dups["duplicates"]["count"], 4);
+    assert_eq!(paged_dups["duplicates"]["count"], 3);
     let paged_dup_items = paged_dups["duplicates"]["items"].as_array().unwrap();
     assert_eq!(paged_dup_items.len(), 2);
     assert_eq!(paged_dup_items[0]["pair"], json!(["bravo", "alpha"]));
-    assert_eq!(paged_dup_items[1]["pair"], json!(["alpha", "bravo"]));
+    assert_eq!(paged_dup_items[1]["pair"], json!(["alpha", "carol"]));
 
     // Two successive limit-2 pages concatenate to members
     let (_, p0) = call(

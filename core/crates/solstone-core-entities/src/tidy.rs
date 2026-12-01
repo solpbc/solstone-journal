@@ -50,9 +50,10 @@ pub struct DuplicateItem {
 
 /// One suggested merge pair and the review keys that formed it.
 ///
-/// The member list can contain both directions (A→B and B→A) and several
-/// targets from one source (A→B and A→C), and merging every pair depends
-/// on order.
+/// A pair is one member whichever way its rows point; `pair` and `names`
+/// follow its strongest row, which is the one a merge accepts. The member
+/// list can still hold several targets from one source (A→B and A→C), and
+/// merging every pair depends on order.
 #[derive(Debug, Serialize)]
 pub struct DuplicateMember {
     pub pair: [String; 2],
@@ -413,10 +414,21 @@ fn open_duplicate_pairs(
         )
     });
 
+    // A→B and B→A ask one question: the pair is keyed by its two entities in
+    // either order, and shown the way its strongest row points.
     let mut pair_order = Vec::new();
     let mut pair_data: HashMap<(String, String), PairData> = HashMap::new();
+    let mut shown_as: HashMap<(String, String), (String, String)> = HashMap::new();
     for row in open_rows {
-        let pair = (row.source_slug.clone(), row.target_slug.clone());
+        let unordered = if row.source_slug <= row.target_slug {
+            (row.source_slug.clone(), row.target_slug.clone())
+        } else {
+            (row.target_slug.clone(), row.source_slug.clone())
+        };
+        let pair = shown_as
+            .entry(unordered)
+            .or_insert_with(|| (row.source_slug.clone(), row.target_slug.clone()))
+            .clone();
         let entry = pair_data.entry(pair.clone()).or_insert_with(|| {
             pair_order.push(pair);
             PairData {

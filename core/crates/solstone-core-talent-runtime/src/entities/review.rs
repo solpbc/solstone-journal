@@ -90,7 +90,8 @@ fn pair_key(left: &str, right: &str) -> BTreeSet<String> {
     ])
 }
 
-fn row_pair_key(row: &Value) -> BTreeSet<String> {
+/// A suggestion row's source and target ids, from its names when it has none.
+fn row_slugs(row: &Value) -> (String, String) {
     let side = |slug: &str, name: &str| {
         row[slug]
             .as_str()
@@ -100,7 +101,12 @@ fn row_pair_key(row: &Value) -> BTreeSet<String> {
                 solstone_core_entity_matching::entity_slug(row[name].as_str().unwrap_or_default())
             })
     };
-    BTreeSet::from([side("source_slug", "source"), side("target_slug", "target")])
+    (side("source_slug", "source"), side("target_slug", "target"))
+}
+
+fn row_pair_key(row: &Value) -> BTreeSet<String> {
+    let (source, target) = row_slugs(row);
+    BTreeSet::from([source, target])
 }
 
 /// A candidate seen on more days comes first.
@@ -632,11 +638,88 @@ fn format_review_packet(inputs: &ReviewInputs) -> String {
     lines.join("\n").trim().to_owned() + "\n"
 }
 
+/// Every name and alias a live entity the owner hasn't hidden answers to, with
+/// the id that holds it. Duplicate discovery compares the whole journal, so an
+/// alias the review gives one entity that another already answers to, in any
+/// facet, would become evidence that the two are one; the review leaves such
+/// an alias out.
+fn journal_name_claims(journal: &Path) -> Result<BTreeMap<String, String>, String> {
+    let mut claims = BTreeMap::new();
+    for entity in
+        solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?
+    {
+        if entity.is_blocked() {
+            continue;
+        }
+        let names = entity
+            .value
+            .get("name")
+            .and_then(Value::as_str)
+            .into_iter()
+            .chain(
+                entity
+                    .value
+                    .get("aka")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str),
+            );
+        for name in names {
+            let query = solstone_core_entity_matching::normalize_resolution_query(name.trim());
+            if !query.is_empty() {
+                claims.entry(query).or_insert_with(|| entity.id.clone());
+            }
+        }
+    }
+    Ok(claims)
+}
+
+/// The suggestion keys each pair of entities already holds, in any facet and
+/// either direction. One pair is one question for the whole journal, as in
+/// duplicate discovery, so the review files no second row for a pair that
+/// already has one under another facet or the other way round.
+fn filed_pairs(journal: &Path) -> Result<BTreeMap<BTreeSet<String>, BTreeSet<String>>, String> {
+    let mut keys: BTreeMap<BTreeSet<String>, BTreeSet<String>> = BTreeMap::new();
+    for row in solstone_core_entity::load_merge_candidates(journal, None, None)
+        .map_err(|e| e.to_string())?
+    {
+        let (source, target) = row_slugs(&row);
+        let key = solstone_core_entity::entity_merge_row_key(
+            row["facet"].as_str().unwrap_or_default(),
+            &source,
+            &target,
+        );
+        let pair = BTreeSet::from([source, target]);
+        keys.entry(pair).or_default().insert(key);
+    }
+    Ok(keys)
+}
+
+/// Whether filing this suggestion would add a second row for its pair: the
+/// pair has a row, and none of them is this one. Refreshing this one's row
+/// asks nothing new.
+fn filed_elsewhere(
+    filed: &BTreeMap<BTreeSet<String>, BTreeSet<String>>,
+    facet: &str,
+    source_slug: &str,
+    target_slug: &str,
+) -> bool {
+    let own = solstone_core_entity::entity_merge_row_key(facet, source_slug, target_slug);
+    filed
+        .get(&BTreeSet::from([
+            source_slug.to_owned(),
+            target_slug.to_owned(),
+        ]))
+        .is_some_and(|keys| !keys.contains(&own))
+}
+
 /// A merge names its pair by number and the name to keep; it becomes a
-/// proposal from the other name to that one. A pair already proposed in the
-/// other direction keeps that direction: the review refreshes a proposal and
-/// never files its reverse. Older outputs that name `source` and `canonical`
-/// pass through the same direction rule.
+/// proposal from the other name to that one. A merge whose `same` is false is
+/// the model saying the names differ, so it is no proposal. A pair already
+/// proposed in the other direction keeps that direction: the review refreshes a
+/// proposal and never files its reverse. Older outputs that name `source` and
+/// `canonical`, or carry no `same`, pass through the same rules.
 fn resolve_merges(output: &str, inputs: Option<&Value>) -> String {
     let Ok(mut data) = serde_json::from_str::<Value>(output) else {
         return output.to_owned();
@@ -663,6 +746,9 @@ fn resolve_merges(output: &str, inputs: Option<&Value>) -> String {
     };
     let mut resolved = Vec::new();
     for row in merges {
+        if row.get("same").and_then(Value::as_bool) == Some(false) {
+            continue;
+        }
         let evidence = row["evidence"].clone();
         let (source, canonical) = if let Some(number) = row.get("pair") {
             let Some((left, right)) = number
@@ -940,8 +1026,10 @@ pub fn prepare_publication(
     let mut seen = BTreeSet::new();
     let mut batch_principal_taken = false;
     // Every promotion is prepared before any publishes, so the journal cannot
-    // show what earlier promotions in this batch will claim.
-    let mut batch_claims = BTreeMap::new();
+    // show what earlier promotions in this batch will claim. It starts from
+    // what every entity already answers to, so no alias is given to one entity
+    // that another holds, whichever facets they are in.
+    let mut batch_claims = journal_name_claims(journal)?;
     for row in promotions {
         let name = row
             .get("name")
@@ -1069,6 +1157,11 @@ pub fn prepare_publication(
         })
         .collect::<Vec<_>>();
     let mut proposals = Vec::new();
+    let filed = if merges.is_empty() {
+        BTreeMap::new()
+    } else {
+        filed_pairs(journal)?
+    };
     for row in merges {
         let source = row
             .get("source")
@@ -1092,6 +1185,7 @@ pub fn prepare_publication(
             || a == b
             || summary.is_empty()
             || !hints.contains(&BTreeSet::from([a.clone(), b.clone()]))
+            || filed_elsewhere(&filed, facet, &a, &b)
         {
             skipped += 1;
             continue;
@@ -1210,6 +1304,7 @@ pub(crate) fn apply_result_cancellable(
             .iter()
             .filter_map(|row| row["slug"].as_str().map(|slug| (slug.to_owned(), row)))
             .collect::<BTreeMap<_, _>>();
+        let mut claims: Option<BTreeMap<String, String>> = None;
         for row in promotions {
             let Some(row) = row.as_object() else {
                 *counts.get_mut("skipped").unwrap() += 1;
@@ -1271,6 +1366,9 @@ pub(crate) fn apply_result_cancellable(
                 }
             };
             let Some(entity_id) = entity_id else { continue };
+            if claims.is_none() && !aliases.is_empty() {
+                claims = Some(journal_name_claims(journal)?);
+            }
             for alias in aliases {
                 let Some(alias) = alias
                     .as_str()
@@ -1280,7 +1378,16 @@ pub(crate) fn apply_result_cancellable(
                     *counts.get_mut("skipped").unwrap() += 1;
                     continue;
                 };
-                if solstone_core_entity_matching::entity_slug(alias) == canonical_slug {
+                let held_by_other = claims.as_ref().is_some_and(|claims| {
+                    claims
+                        .get(&solstone_core_entity_matching::normalize_resolution_query(
+                            alias,
+                        ))
+                        .is_some_and(|holder| *holder != entity_id)
+                });
+                if solstone_core_entity_matching::entity_slug(alias) == canonical_slug
+                    || held_by_other
+                {
                     *counts.get_mut("skipped").unwrap() += 1;
                     continue;
                 }
@@ -1321,6 +1428,7 @@ pub(crate) fn apply_result_cancellable(
                 ])
             })
             .collect::<Vec<_>>();
+        let mut filed = None;
         for row in merges {
             let Some(row) = row.as_object() else {
                 *counts.get_mut("skipped").unwrap() += 1;
@@ -1345,7 +1453,13 @@ pub(crate) fn apply_result_cancellable(
             };
             let source_slug = solstone_core_entity_matching::entity_slug(source);
             let target_slug = solstone_core_entity_matching::entity_slug(canonical);
+            if filed.is_none() {
+                filed = Some(filed_pairs(journal)?);
+            }
             if source_slug == target_slug
+                || filed
+                    .as_ref()
+                    .is_some_and(|filed| filed_elsewhere(filed, facet, &source_slug, &target_slug))
                 || !hints
                     .iter()
                     .any(|hint| hint == &BTreeSet::from([source_slug.clone(), target_slug.clone()]))
@@ -2326,6 +2440,127 @@ mod tests {
         let named = r#"{"promotions":[],"merges":[{"source":"Ada","canonical":"Ada Lovelace","evidence":"same person"}]}"#;
         let resolved: Value = serde_json::from_str(&resolve_merges(named, Some(&inputs))).unwrap();
         assert_eq!(resolved["merges"][0]["canonical"], "Ada Lovelace");
+    }
+
+    #[test]
+    fn a_merge_whose_own_verdict_says_different_is_no_proposal() {
+        let inputs = serde_json::json!({
+            "hints": [["Python", "python3"], ["Ada", "Ada Lovelace"], ["Bob", "Bobby"]],
+            "prior": [],
+        });
+        let output = r#"{"promotions":[],"merges":[{"pair":1,"keep":"Python","evidence":"versioning implies different tools","same":false},{"pair":2,"keep":"Ada Lovelace","evidence":"same person","same":true},{"pair":3,"keep":"Bobby","evidence":"same person"}]}"#;
+        let resolved: Value = serde_json::from_str(&resolve_merges(output, Some(&inputs))).unwrap();
+        assert_eq!(
+            resolved["merges"],
+            serde_json::json!([
+                {"source":"Ada","canonical":"Ada Lovelace","evidence":"same person"},
+                {"source":"Bob","canonical":"Bobby","evidence":"same person"},
+            ])
+        );
+    }
+
+    fn frozen_review(root: &Path) -> crate::PreparedTalent {
+        use crate::{ExecutionContext, PreparedTalent};
+        let prepared = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            serde_json::json!({
+                "day": "20260108",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let context = ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+        crate::daily_prepare::thaw(&packet).unwrap().0
+    }
+
+    #[test]
+    fn the_review_gives_no_alias_that_an_entity_in_another_facet_answers_to() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        for day in ["20260101", "20260102"] {
+            detect(root.path(), day, "Ada Lovelace");
+        }
+        // Attached to no facet the review reads, and still a live entity.
+        solstone_core_entity::save_entity_identity(
+            root.path(),
+            "grace_hopper",
+            &serde_json::json!({"id":"grace_hopper","name":"Grace Hopper","type":"Person","aka":["Amazing Grace"]}),
+            None,
+        )
+        .unwrap();
+        let prepared = frozen_review(root.path());
+        let output = r#"{"promotions":[{"name":"Ada Lovelace","description":"Writes analytical notes.","promote":true,"aliases":["Amazing Grace","Grace Hopper","Countess Ada"]}],"merges":[]}"#;
+        let aliases = prepare_publication(root.path(), output, "work", "20260108", &prepared)
+            .unwrap()
+            .into_iter()
+            .find_map(|action| match action {
+                crate::writers::PreparedDailyAction::Aliases { change, .. } => {
+                    Some(change.after["aka"].clone())
+                }
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(aliases, serde_json::json!(["Countess Ada"]));
+    }
+
+    #[test]
+    fn the_review_files_no_second_suggestion_for_a_pair_another_facet_holds() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        detect(root.path(), "20260101", "Marcus Feldhaus");
+        detect(root.path(), "20260102", "Marcus Feldhans");
+        save(root.path(), "Marcus Feldhaus", "Person");
+        save(root.path(), "Marcus Feldhans", "Person");
+        let output = r#"{"promotions":[],"merges":[{"source":"Marcus Feldhans","canonical":"Marcus Feldhaus","evidence":"same recurring person"}]}"#;
+        let proposes = |root: &Path| {
+            let prepared = frozen_review(root);
+            prepare_publication(root, output, "work", "20260108", &prepared)
+                .unwrap()
+                .into_iter()
+                .any(|action| {
+                    matches!(
+                        action,
+                        crate::writers::PreparedDailyAction::MergeProposals { .. }
+                    )
+                })
+        };
+        assert!(proposes(root.path()));
+        // The same pair, suggested the other way in another facet and set aside.
+        solstone_core_entity::record_merge_candidate(
+            root.path(),
+            "home",
+            "20260105",
+            "Marcus Feldhaus",
+            "marcus_feldhaus",
+            "Marcus Feldhans",
+            "marcus_feldhans",
+            "same person",
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::dismiss_merge_candidate(
+            root.path(),
+            "home",
+            "marcus_feldhaus",
+            "marcus_feldhans",
+        )
+        .unwrap();
+        assert!(!proposes(root.path()));
+        apply_result(root.path(), output, "work", "20260108").unwrap();
+        assert!(
+            solstone_core_entity::load_merge_candidates(root.path(), Some("work"), None)
+                .unwrap()
+                .is_empty()
+        );
     }
 
     /// Replays recorded review inputs against packets built by the evaluation

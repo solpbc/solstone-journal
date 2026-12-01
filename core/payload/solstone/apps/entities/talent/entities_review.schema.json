@@ -33,7 +33,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["pair", "keep", "evidence"],
+        "required": ["pair", "keep", "evidence", "same"],
         "properties": {
           "pair": {
             "type": "integer"
@@ -43,6 +43,9 @@
           },
           "evidence": {
             "type": "string"
+          },
+          "same": {
+            "type": "boolean"
           }
         }
       }

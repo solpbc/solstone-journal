@@ -34,7 +34,7 @@ An alias is another way of writing the same name: a nickname, initials, an acron
 
 Each numbered line under "Possible name variants" holds two names in quotes, each followed by the kind of thing it was most often noted as when that is known. Most pairs are different things that share a word. Record a merge only when both names refer to exactly the same person or thing, so either could replace the other in every sentence. When one name adds a word that narrows it (a product of a company, a part of a project, a version of a tool, a city of an event) they are different things: record nothing for that pair. Names noted as different kinds (a company and a tool, a project and a person) are usually different things too.
 
-For a merge, `pair` is the pair's number and `keep` is the one of its two names to keep, copied exactly without its quotes: for a person, the fuller proper name; for an organization, the everyday name without suffixes like Inc, LLC or Corp; otherwise the more common form. `evidence` is a short phrase saying why they are the same.
+For a merge, `pair` is the pair's number and `keep` is the one of its two names to keep, copied exactly without its quotes: for a person, the fuller proper name; for an organization, the everyday name without suffixes like Inc, LLC or Corp; otherwise the more common form. `evidence` is a short phrase saying why they are the same. `same` is true when that evidence shows the two names are one thing, and false when it shows they are different or that nothing shows they are the same; a merge with `same` false is not recorded.
 
 ## What To Return
 

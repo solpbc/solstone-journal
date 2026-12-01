@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the entities page, possible duplicates now asks about two names once, even when they were suggested both ways, and keeping them separate answers both. your journal no longer suggests the same pair again in another facet, makes far fewer suggestions whose own reason says the two are different, and no longer gives a person or thing an alternative name that something else in your journal already goes by, which had made the two look like duplicates.
 - on the transcripts page, the color key now sits on its own background, so it stays readable against the sky behind it.
 - on the activities page, the button bar under an activity's details no longer lets text show through or beneath it.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
