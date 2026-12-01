@@ -4,7 +4,7 @@ journal.window.automatic.update.notice.paused.title = las actualizaciones autom�
 
 journal.window.host.disk.back.title = el disco de tu diario tiene espacio de nuevo
 
-journal.window.host.disk.low.message = libera un poco de espacio en él.
+journal.window.host.disk.low.message = libera un poco de espacio en el disco.
 
 journal.window.host.disk.low.title = el disco de tu diario se está quedando sin espacio
 
@@ -18,11 +18,11 @@ journal.window.local.access.instruction.windows = si este diario es tuyo, ábrel
 
 journal.window.local.access.invalid.open = indica si el acceso local está abierto: { $slot1 } o { $slot2 }.
 
-journal.window.local.access.link.expired = este enlace ya se usó o expiró.
+journal.window.local.access.link.expired = este enlace ya se usó o está vencido.
 
 journal.window.local.access.save.failed = no se pudo guardar tu elección. vuelve a intentarlo, por favor.
 
-journal.window.local.access.unavailable = esta opción necesita la conexión privada de tu diario en esta computadora, que no se está ejecutando ahora. el acceso local sigue abierto hasta que lo esté.
+journal.window.local.access.unavailable = esta opción requiere que la conexión privada de tu diario esté activa en esta computadora. el acceso local sigue abierto hasta que se active.
 
 journal.window.mcp.owner.diagnostic.activity.path = no se pudo leer el registro de actividad: { $error }
 
@@ -34,33 +34,33 @@ journal.window.mcp.owner.diagnostic.facet.unknown = faceta desconocida { $name }
 
 journal.window.mcp.owner.diagnostic.facets.list = no se pudo listar las facetas declaradas: { $error }
 
-journal.window.mcp.owner.diagnostic.label.ascii.control = { $literal_ascii } bytes de control no se permiten
+journal.window.mcp.owner.diagnostic.label.ascii.control = no se permiten bytes de control { $literal_ascii }
 
 journal.window.mcp.owner.diagnostic.label.boundary = la etiqueta debe empezar y terminar con un carácter alfanumérico
 
-journal.window.mcp.owner.diagnostic.label.disallowed.byte = solo { $literal_ascii } letras, dígitos, espacios, '.', '_' y '-' se permiten
+journal.window.mcp.owner.diagnostic.label.disallowed.byte = solo se permiten letras, dígitos y espacios { $literal_ascii }, y los caracteres '.', '_' y '-'
 
 journal.window.mcp.owner.diagnostic.label.empty = la etiqueta no debe estar vacía
 
 journal.window.mcp.owner.diagnostic.label.too.long = la etiqueta debe tener como máximo 64 bytes
 
-journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = { $literal_oauth } solicitud no coincide con la transacción asociada
+journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = la solicitud { $literal_oauth } no coincide con la transacción asociada
 
-journal.window.mcp.owner.diagnostic.oauth.client.not.found = { $literal_oauth } cliente no se encontró
+journal.window.mcp.owner.diagnostic.oauth.client.not.found = no se encontró el cliente { $literal_oauth }
 
-journal.window.mcp.owner.diagnostic.oauth.code.expired = { $literal_oauth } código de autorización expiró
+journal.window.mcp.owner.diagnostic.oauth.code.expired = el código de autorización { $literal_oauth } está vencido
 
-journal.window.mcp.owner.diagnostic.oauth.directory = no se pudo preparar { $literal_mcp } { $literal_oauth } directorio
+journal.window.mcp.owner.diagnostic.oauth.directory = no se pudo preparar el directorio de { $literal_mcp } { $literal_oauth }
 
-journal.window.mcp.owner.diagnostic.oauth.entry.too.large = { $literal_oauth } entrada de almacén supera su límite de tamaño
+journal.window.mcp.owner.diagnostic.oauth.entry.too.large = la entrada del almacén { $literal_oauth } supera su límite de tamaño
 
-journal.window.mcp.owner.diagnostic.oauth.invalid.grant = { $literal_oauth } concesión no es válida
+journal.window.mcp.owner.diagnostic.oauth.invalid.grant = la concesión { $literal_oauth } no es válida
 
-journal.window.mcp.owner.diagnostic.oauth.invalid.token = { $literal_oauth } token no es válido
+journal.window.mcp.owner.diagnostic.oauth.invalid.token = el token { $literal_oauth } no es válido
 
-journal.window.mcp.owner.diagnostic.oauth.lock = no se pudo bloquear { $literal_mcp } { $literal_oauth } almacén
+journal.window.mcp.owner.diagnostic.oauth.lock = no se pudo bloquear el almacén de { $literal_mcp } { $literal_oauth }
 
-journal.window.mcp.owner.diagnostic.oauth.malformed = { $literal_mcp } { $literal_oauth } almacén está mal formado
+journal.window.mcp.owner.diagnostic.oauth.malformed = el almacén de { $literal_mcp } { $literal_oauth } tiene un formato no válido
 
 journal.window.mcp.owner.diagnostic.oauth.no.active.pairing = no hay un código de vinculación activo
 
@@ -70,25 +70,25 @@ journal.window.mcp.owner.diagnostic.oauth.pairing.mismatch = el código de vincu
 
 journal.window.mcp.owner.diagnostic.oauth.permission = no se pudo almacenar el permiso elegido
 
-journal.window.mcp.owner.diagnostic.oauth.quota = { $literal_oauth } cuota de almacén alcanzada
+journal.window.mcp.owner.diagnostic.oauth.quota = se alcanzó la cuota del almacén { $literal_oauth }
 
 journal.window.mcp.owner.diagnostic.oauth.randomness = no se pudo obtener la aleatoriedad { $literal_oauth } completa
 
-journal.window.mcp.owner.diagnostic.oauth.read = no se pudo leer { $literal_mcp } { $literal_oauth } almacén
+journal.window.mcp.owner.diagnostic.oauth.read = no se pudo leer el almacén de { $literal_mcp } { $literal_oauth }
 
-journal.window.mcp.owner.diagnostic.oauth.refresh.reused = { $literal_oauth } token de actualización se reutilizó
+journal.window.mcp.owner.diagnostic.oauth.refresh.reused = se reutilizó el token de actualización { $literal_oauth }
 
-journal.window.mcp.owner.diagnostic.oauth.state.too.large = { $literal_oauth } almacén supera su límite de tamaño
+journal.window.mcp.owner.diagnostic.oauth.state.too.large = el almacén { $literal_oauth } supera su límite de tamaño
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = { $literal_oauth } transacción de autorización está agotada
+journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = la transacción de autorización { $literal_oauth } está agotada
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth } transacción de autorización expiró
+journal.window.mcp.owner.diagnostic.oauth.transaction.expired = la transacción de autorización { $literal_oauth } está vencida
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = { $literal_oauth } transacción de autorización no se encontró
+journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = no se encontró la transacción de autorización { $literal_oauth }
 
-journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth } almacén tiene un esquema no compatible
+journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = el almacén de { $literal_mcp } { $literal_oauth } tiene un esquema no compatible
 
-journal.window.mcp.owner.diagnostic.oauth.write = no se pudo escribir { $literal_mcp } { $literal_oauth } almacén
+journal.window.mcp.owner.diagnostic.oauth.write = no se pudo escribir en el almacén de { $literal_mcp } { $literal_oauth }
 
 journal.window.mcp.owner.diagnostic.permission.agent.state.fault = no se pudo determinar el estado de pausa del agente
 
@@ -118,7 +118,7 @@ journal.window.mcp.owner.diagnostic.token.invalid.token = el token bearer no es 
 
 journal.window.mcp.owner.diagnostic.token.lock = no se pudo bloquear { $literal_mcp } almacén de tokens: { $error }
 
-journal.window.mcp.owner.diagnostic.token.malformed = { $literal_mcp } almacén de tokens está mal formado: { $path }
+journal.window.mcp.owner.diagnostic.token.malformed = el almacén de tokens de { $literal_mcp } tiene un formato no válido: { $path }
 
 journal.window.mcp.owner.diagnostic.token.not.found = no existe un token bearer para la etiqueta { $label }
 
@@ -126,9 +126,9 @@ journal.window.mcp.owner.diagnostic.token.randomness = no se pudo obtener la ale
 
 journal.window.mcp.owner.diagnostic.token.read = no se pudo leer { $path }: { $error }
 
-journal.window.mcp.owner.diagnostic.token.unsupported.schema = { $literal_mcp } almacén de tokens tiene un esquema no compatible { $schema }: { $path }
+journal.window.mcp.owner.diagnostic.token.unsupported.schema = el almacén de tokens de { $literal_mcp } tiene un esquema no compatible { $schema }: { $path }
 
-journal.window.mcp.owner.diagnostic.token.write = no se pudo escribir { $literal_mcp } almacén de tokens: { $error }
+journal.window.mcp.owner.diagnostic.token.write = no se pudo escribir en el almacén de tokens de { $literal_mcp }: { $error }
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = tu diario, todavía sin configurar
 
@@ -138,15 +138,15 @@ journal.window.network.accessible.name.close = cerrar
 
 journal.window.network.accessible.name.devices = dispositivos
 
-journal.window.network.accessible.name.how.your.devices.reach.your.journal = cómo llegan tus dispositivos a tu diario
+journal.window.network.accessible.name.how.your.devices.reach.your.journal = cómo se conectan tus dispositivos con tu diario
 
 journal.window.network.address.home.address.hostname.unsupported = esto necesita una dirección ip — para conectar con tu diario por nombre desde cualquier lugar, activa tu red privada
 
-journal.window.network.address.home.invalid.port = usa la dirección en la que se puede alcanzar tu diario, con el puerto { $port }: una en tu propia red, como 192.168.1.44:{ $port }, o una dirección pública que hayas exportado.
+journal.window.network.address.home.invalid.port = usa la dirección en la que tu diario es accesible, con el puerto { $port }: una de tu propia red, como 192.168.1.44:{ $port }, o una dirección pública que hayas exportado.
 
 journal.window.network.app.onoff.label = red
 
-journal.window.network.app.onoff.sub.byo = activada, se puede alcanzar en tu propia red
+journal.window.network.app.onoff.sub.byo = activada, accesible por tu propia red
 
 journal.window.network.app.onoff.sub.byo.closed = activada, cerrada a los dispositivos de tu red
 
@@ -156,7 +156,7 @@ journal.window.network.brandlock.line = tu diario es siempre privado, solo tuyo.
 
 journal.window.network.button.label.cancel.edit = cancelar edición
 
-journal.window.network.button.label.clear.your.name = limpiar tu nombre
+journal.window.network.button.label.clear.your.name = borrar tu nombre
 
 journal.window.network.button.label.forget = olvidar
 
@@ -170,13 +170,13 @@ journal.window.network.button.label.unpair = desvincular
 
 journal.window.network.ca.fp.label = huella
 
-journal.window.network.ca.fp.note = tu dispositivo revisa esto cuando se conecta, así que nadie en el medio puede fingir ser tu diario.
+journal.window.network.ca.fp.note = tu dispositivo revisa esta huella al conectarse para que nadie pueda hacerse pasar por tu diario.
 
 journal.window.network.check.again.label = revisar de nuevo
 
 journal.window.network.check.pairing.cta = revisar vinculación
 
-journal.window.network.client.last.added.at = último agregado { $timestamp }
+journal.window.network.client.last.added.at = se agregó por última vez { $timestamp }
 
 journal.window.network.computer.linux.note = en linux, también puedes guardar el enlace como { $filename } y ejecutar:
 
@@ -188,7 +188,7 @@ journal.window.network.connection.line.labels.connected.connected.now = conectad
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = no está conectado ahora
 
-journal.window.network.connection.line.labels.stale.connection.not.reporting = la conexión no informa
+journal.window.network.connection.line.labels.stale.connection.not.reporting = sin novedades de la conexión
 
 journal.window.network.delivery.adding = agregando ahora
 
@@ -236,7 +236,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
 
 journal.window.network.delivery.failing = problema de entrega
 
-journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = agregando a tu diario ahora
+journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = agregando ahora a tu diario
 
 journal.window.network.delivery.group.labels.failing.not.adding.right.now = no está agregando ahora
 
@@ -266,9 +266,9 @@ journal.window.network.device.pair.cta = vincular un dispositivo
 
 journal.window.network.device.refusal.that.device.couldn.t.be.forgotten = no se pudo olvidar ese dispositivo.
 
-journal.window.network.device.refusal.that.device.couldn.t.be.forgotten.variant2 = no se pudo olvidar ese dispositivo. puede que tu diario no se pueda alcanzar.
+journal.window.network.device.refusal.that.device.couldn.t.be.forgotten.variant2 = no se pudo olvidar ese dispositivo. es posible que no se pueda conectar con tu diario.
 
-journal.window.network.device.refusal.that.device.couldn.t.be.removed = no se pudo quitar ese dispositivo. puede que tu diario no se pueda alcanzar.
+journal.window.network.device.refusal.that.device.couldn.t.be.removed = no se pudo quitar ese dispositivo. es posible que no se pueda conectar con tu diario.
 
 journal.window.network.disclosure.label.device.details = detalles del dispositivo
 
@@ -296,9 +296,9 @@ journal.window.network.error.invalid.operation.for.state.device.label.matches.mo
 
 journal.window.network.error.linked.device.access.required = se necesita acceso del dispositivo vinculado
 
-journal.window.network.error.linked.device.revoked.or.unlisted = dispositivo vinculado revocado o no listado
+journal.window.network.error.linked.device.revoked.or.unlisted = acceso revocado o dispositivo vinculado fuera de la lista
 
-journal.window.network.error.local.network.closed.your.journal.is.closed.to = tu diario está cerrado a los dispositivos de tu red. ábrelo para vincular otro dispositivo directamente, o activa tu red privada para vincular a través del servidor de retransmisión.
+journal.window.network.error.local.network.closed.your.journal.is.closed.to = tu diario está cerrado a tu red. ábrelo para vincular otro dispositivo directamente o activa tu red privada para hacerlo por el servidor de retransmisión.
 
 journal.window.network.error.missing.required.field.fingerprint.or.device.label.is = se necesita la huella o device_label
 
@@ -306,7 +306,7 @@ journal.window.network.error.missing.required.field.nonce.is.required = se neces
 
 journal.window.network.error.missing.required.field.that.device.couldn.t.be = no se pudo identificar ese dispositivo.
 
-journal.window.network.error.pair.window.manager.unavailable = el administrador de la ventana de vinculación no está disponible
+journal.window.network.error.pair.window.manager.unavailable = gestor de la ventana de vinculación no disponible
 
 journal.window.network.error.paired.device.not.found.paired.device.not.found = no se encontró el dispositivo vinculado
 
@@ -322,9 +322,9 @@ journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.
 
 journal.window.network.error.relay.access.is.unavailable = el acceso al servidor de retransmisión no está disponible
 
-journal.window.network.error.relay.service.configuration.changed = cambió la configuración del servicio del servidor de retransmisión
+journal.window.network.error.relay.service.configuration.changed = cambió la configuración del servidor de retransmisión
 
-journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = la vinculación en la misma computadora no está disponible donde vive tu diario
+journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = no puedes vincular dispositivos en la computadora donde está tu diario
 
 journal.window.network.error.service.operation.failed.couldn.t.save.your.journal = no se pudo guardar la dirección de tu diario
 
@@ -332,11 +332,11 @@ journal.window.network.error.the.choice.couldn.t.be.saved.nothing.changed = no s
 
 journal.window.network.error.the.journal.is.stopping = el diario se está deteniendo.
 
-journal.window.network.expired.button = este código expiró. muestra uno nuevo
+journal.window.network.expired.button = este código está vencido. muestra uno nuevo
 
 journal.window.network.field.label.your.name.for.this.device = tu nombre para este dispositivo
 
-journal.window.network.heading.can.t.reach.pairing.service = No se puede alcanzar el servicio de vinculación
+journal.window.network.heading.can.t.reach.pairing.service = No se puede conectar con el servicio de vinculación
 
 journal.window.network.heading.couldn.t.load.network = No se pudo cargar la red
 
@@ -366,7 +366,7 @@ journal.window.network.local.network.close.cta = cerrar a los dispositivos en tu
 
 journal.window.network.local.network.failed = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
 
-journal.window.network.local.network.firewall.blocked = windows está impidiendo que los dispositivos de tu red lleguen a tu diario.
+journal.window.network.local.network.firewall.blocked = windows está impidiendo que los dispositivos de tu red se conecten con tu diario.
 
 journal.window.network.local.network.firewall.blocked.note = windows tiene una regla de bloqueo de entrada para journal, que puede permanecer después de elegir Cancelar. un administrador tiene que abrir { $windowsRules } y quitar las reglas de bloqueo de este diario para { $executable }, luego permitir journal en el firewall. después, vuelve a cargar esta página.
 
@@ -374,7 +374,7 @@ journal.window.network.local.network.firewall.note = si windows no preguntó y u
 
 journal.window.network.local.network.not.reachable = los dispositivos no pueden conectar con tu diario en este momento.
 
-journal.window.network.local.network.open = abrir para los dispositivos de tu red
+journal.window.network.local.network.open = abierto a los dispositivos de tu red
 
 journal.window.network.local.network.open.cta = abrir para los dispositivos de tu red
 
@@ -384,23 +384,23 @@ journal.window.network.local.network.other.devices.note = los dispositivos puede
 
 journal.window.network.local.network.this.pc = cerrado a los dispositivos en tu red
 
-journal.window.network.local.network.this.pc.note = la app de solstone en esta computadora todavía puede vincularse desde "vincular un dispositivo", y otro dispositivo también puede, una vez que tu red privada esté activada. para vincular un teléfono u otra computadora por tu propia red, abre tu diario a ella.
+journal.window.network.local.network.this.pc.note = la app de solstone de esta computadora todavía puede vincularse desde "vincular un dispositivo". los demás dispositivos también pueden hacerlo cuando actives tu red privada. para vincular un teléfono u otra computadora por tu propia red, abre tu diario a los dispositivos de esa red.
 
 journal.window.network.local.network.windows.asks.note = windows puede entonces preguntar si journal puede usar la red, y en una cuenta estándar un administrador tiene que permitirlo.
 
 journal.window.network.modal.title = vincular un dispositivo
 
-journal.window.network.mode.byo.body.note = tus dispositivos se conectan directamente a tu diario. nada se enruta por { $company }.
+journal.window.network.mode.byo.body.note = tus dispositivos se conectan directamente con tu diario. nada pasa por { $company }.
 
-journal.window.network.mode.byo.desc = tus dispositivos llegan a tu diario por tu propia red: el mismo wifi, o tu propia VPN. lo predeterminado.
+journal.window.network.mode.byo.desc = tus dispositivos se conectan con tu diario por tu propia red: la misma red wifi o tu propia VPN. es la opción predeterminada.
 
-journal.window.network.mode.byo.desc.closed = tus dispositivos llegan a tu diario por tu propia red, el mismo wifi o tu propia VPN, una vez que lo abres a ellos.
+journal.window.network.mode.byo.desc.closed = cuando abras tu diario a tus dispositivos, podrán conectarse por tu propia red, ya sea la misma red wifi o tu propia VPN.
 
 journal.window.network.mode.byo.disclosure = { $company } nunca está en la ruta.
 
-journal.window.network.mode.byo.name = la tuya
+journal.window.network.mode.byo.name = tu propia red
 
-journal.window.network.mode.hosted.desc = llegas a tu diario desde cualquier lugar, a través de un servidor de retransmisión que { $company } opera para ti.
+journal.window.network.mode.hosted.desc = conéctate con tu diario desde cualquier lugar por un servidor de retransmisión que { $company } opera para ti.
 
 journal.window.network.mode.hosted.disclosure = a cargo de { $company }
 
@@ -408,7 +408,7 @@ journal.window.network.mode.hosted.name = red privada
 
 journal.window.network.mode.hosted.setup.cta = configurar el servidor de retransmisión →
 
-journal.window.network.mode.hosted.setup.note = el servidor de retransmisión solo deja pasar tráfico cifrado que no puede leer.
+journal.window.network.mode.hosted.setup.note = el servidor de retransmisión solo reenvía tráfico cifrado que no puede leer.
 
 journal.window.network.notice.pair.body = si no lo vinculaste, desvincúlalo en la app de red.
 
@@ -416,7 +416,7 @@ journal.window.network.offered.busy = La operación del servicio ya está en cur
 
 journal.window.network.operation.busy = la operación ya está en curso
 
-journal.window.network.pair.error.body = no se puede empezar a vincular. tu diario todavía no se puede alcanzar en una dirección de red.
+journal.window.network.pair.error.body = no se puede iniciar la vinculación. todavía no se puede conectar con tu diario por ninguna dirección de red.
 
 journal.window.network.pair.link.addresses.line = este enlace dirige tus dispositivos a:
 
@@ -432,11 +432,11 @@ journal.window.network.pair.local.network.closed.body = tu diario está cerrado 
 
 journal.window.network.pair.local.network.closed.without.local.body = tu diario está cerrado a los dispositivos de tu red. ábrelo para vincular dispositivos en el mismo wifi o VPN, o configura el servidor de retransmisión que { $company } opera para vincular desde cualquier lugar.
 
-journal.window.network.pair.network.expiry = este dispositivo tiene que estar en tu red (o en tu VPN) para vincularse. expira en { $remaining_time }.
+journal.window.network.pair.network.expiry = este dispositivo debe estar en tu red o tu VPN para vincularse. vence en { $remaining_time }.
 
-journal.window.network.pair.public.address.expiry = este enlace de vinculación usa tu dirección pública. expira en { $remaining_time }.
+journal.window.network.pair.public.address.expiry = este enlace de vinculación usa tu dirección pública. vence en { $remaining_time }.
 
-journal.window.network.pair.relay.expiry = este enlace vincula por tu red privada, así que el dispositivo puede estar en cualquier lugar. expira en { $remaining_time }.
+journal.window.network.pair.relay.expiry = este enlace permite vincular por tu red privada, así que el dispositivo puede estar en cualquier lugar. vence en { $remaining_time }.
 
 journal.window.network.pair.start.fail.body = no se pudo empezar a vincular. vuelve a intentarlo.
 
@@ -446,13 +446,13 @@ journal.window.network.pair.success.named.device = "{ $device_name }" ahora pued
 
 journal.window.network.pair.this.computer.cta = vincular la app de solstone en esta computadora
 
-journal.window.network.pair.this.computer.expiry = este enlace solo funciona para la app de solstone en esta computadora. expira en { $remaining_time }.
+journal.window.network.pair.this.computer.expiry = este enlace solo funciona para la app de solstone en esta computadora. vence en { $remaining_time }.
 
 journal.window.network.pair.type.computer = otra computadora
 
 journal.window.network.pair.type.phone = un teléfono
 
-journal.window.network.pair.type.prompt = ¿qué se está uniendo?
+journal.window.network.pair.type.prompt = ¿qué dispositivo quieres vincular?
 
 journal.window.network.paired.day = vinculado{ $slot1 }{ $date }
 
@@ -462,35 +462,35 @@ journal.window.network.pairing.refusal.nonce.encoding = la codificación del non
 
 journal.window.network.pairing.refusal.randomness.unavailable = aleatoriedad del sistema no disponible
 
-journal.window.network.pairing.refusal.relay.off.machine = la vinculación por servidor de retransmisión requiere una solicitud fuera de la máquina
+journal.window.network.pairing.refusal.relay.off.machine = servidor de retransmisión: vincula desde otro dispositivo
 
 journal.window.network.pairing.refusal.role.invalid = el rol no es válido
 
 journal.window.network.pairing.refusal.same.machine.boolean = { $field_name } tiene que ser un booleano
 
-journal.window.network.pairing.refusal.same.machine.loopback = la vinculación en la misma máquina requiere una solicitud de loopback reforzada
+journal.window.network.pairing.refusal.same.machine.loopback = mismo equipo: vincular exige una solicitud loopback segura
 
 journal.window.network.phone.step.one = abre la app de solstone en tu teléfono y escanea este código
 
 journal.window.network.phone.step.two = o apunta la cámara de tu teléfono hacia él y toca el enlace
 
-journal.window.network.private.link.disable.confirm = ¿desactivar tu red privada? tus dispositivos solo van a conectar con tu diario por tu propia red, en el mismo wifi o tu propia VPN, hasta que la vuelvas a activar.
+journal.window.network.private.link.disable.confirm = ¿desactivar tu red privada? hasta que la vuelvas a activar, tus dispositivos solo podrán conectarse con tu diario por tu propia red wifi o VPN. los dispositivos siguen vinculados. desactivarla aquí no cambia nada en el portal de servicios.
 
-journal.window.network.private.link.disable.confirm.closed = ¿desactivar tu red privada? tu diario está cerrado a los dispositivos de tu red, así que tus otros dispositivos no pueden conectar con él hasta que lo abras a tu red o vuelvas a activar la red privada.
+journal.window.network.private.link.disable.confirm.closed = ¿desactivar tu red privada? mientras el acceso por la red local esté desactivado, tus otros dispositivos no podrán conectarse con tu diario. los dispositivos siguen vinculados y desactivar la red privada aquí no cambia nada en el portal de servicios.
 
-journal.window.network.private.link.disable.cta = desactivar tu red privada
+journal.window.network.private.link.disable.cta = desactivar red privada
 
 journal.window.network.private.link.disable.failed = no se pudo desactivar tu red privada. sigue activada. vuelve a intentarlo.
 
-journal.window.network.private.link.disable.success = tu red privada está desactivada. los dispositivos vuelven a conectar directamente.
+journal.window.network.private.link.disable.success = la red privada está desactivada. tus dispositivos aún pueden conectarse por tu red wifi o VPN.
 
-journal.window.network.private.link.disable.success.closed = tu red privada está desactivada. tu diario está cerrado a los dispositivos de tu red, así que tus otros dispositivos no pueden conectar con él.
+journal.window.network.private.link.disable.success.closed = la red privada está desactivada. permite el acceso por la red local o vuelve a activar la red privada para que otros dispositivos puedan conectarse con tu diario.
 
 journal.window.network.private.link.needs.repair = tu red privada necesita configurarse de nuevo.
 
 journal.window.network.private.link.needs.subscription.cta = abrir el portal de servicios
 
-journal.window.network.private.link.needs.subscription.detail = tu consentimiento está guardado. termina de activarla en el portal de servicios dentro de la hora, y tu diario lo toma por su cuenta.
+journal.window.network.private.link.needs.subscription.detail = tu consentimiento está guardado. termina de activarla en el portal de servicios en el plazo de una hora y tu diario detectará el cambio por sí solo.
 
 journal.window.network.private.link.needs.subscription.headline = la red privada todavía no está activada
 
@@ -532,15 +532,15 @@ journal.window.network.reach.host.address.note = puede ser una dirección de tu 
 
 journal.window.network.reach.selector.hint = tu elección, cambia cuando quieras. de cualquier forma, lo que se sincroniza está cifrado de extremo a extremo y solo tus dispositivos pueden leerlo.
 
-journal.window.network.reach.selector.title = cómo llegan tus dispositivos a tu diario
+journal.window.network.reach.selector.title = cómo se conectan tus dispositivos con tu diario
 
-journal.window.network.reach.spl.active.body = tus dispositivos llegan a tu diario por internet, estés donde estés.
+journal.window.network.reach.spl.active.body = tus dispositivos se conectan con tu diario por internet, estés donde estés.
 
 journal.window.network.reach.spl.connecting.note = tu diario se está conectando. esto suele ser rápido.
 
 journal.window.network.reach.spl.manage.label = administrar tu red privada en el portal de servicios →
 
-journal.window.network.reach.spl.trust.line = la conexión está cifrada de extremo a extremo. { $company } y Cloudflare pueden ver cuándo se encontraron tu dispositivo y tu diario y cuánto pasó, y nada de adentro.
+journal.window.network.reach.spl.trust.line = la conexión está cifrada de extremo a extremo. { $company } y Cloudflare pueden ver cuándo se conectaron tu dispositivo y tu diario y cuántos datos pasaron, pero no su contenido.
 
 journal.window.network.reach.vpn.candidate.label = dirección VPN
 
@@ -554,9 +554,9 @@ journal.window.network.status.checking = revisando tu diario…
 
 journal.window.network.status.direct.closed = tu diario está cerrado a los dispositivos de tu red.
 
-journal.window.network.status.direct.online = tu diario se puede alcanzar en tu red.
+journal.window.network.status.direct.online = tu diario es accesible en tu red.
 
-journal.window.network.status.direct.online.vpn = tu diario se puede alcanzar en tu red y por tu VPN.
+journal.window.network.status.direct.online.vpn = tu diario es accesible en tu red y por tu VPN.
 
 journal.window.network.status.lan.unreachable = tu diario está funcionando, pero los dispositivos todavía no pueden conectar con él para vincularse.
 
@@ -568,9 +568,9 @@ journal.window.network.status.spl.finishing.setup = terminando la configuración
 
 journal.window.network.status.spl.not.enrolled = tu red privada todavía no está configurada. los dispositivos no pueden conectar desde otro lugar.
 
-journal.window.network.status.spl.offline = tu diario no está llegando a la red ahora. los dispositivos no pueden conectar desde otro lugar. en el mismo wifi que tu diario, siguen funcionando.
+journal.window.network.status.spl.offline = tu diario no puede conectarse a la red ahora. los dispositivos no pueden conectarse desde fuera de tu red. en la misma red wifi que tu diario, siguen funcionando.
 
-journal.window.network.status.spl.online = tu diario se puede alcanzar desde cualquier lugar.
+journal.window.network.status.spl.online = se puede conectar con tu diario desde cualquier lugar.
 
 journal.window.network.status.text.checking.your.journal = revisando tu diario…
 
@@ -602,7 +602,7 @@ journal.window.network.success.verify.note.anywhere = en ese dispositivo, revisa
 
 journal.window.network.success.verify.note.this.computer = si la app de solstone pregunta, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
-journal.window.network.text.loading.network = cargando red…
+journal.window.network.text.loading.network = cargando la red…
 
 journal.window.network.this.computer.app.finds = si la app de solstone en esta computadora todavía no está vinculada, puede encontrar tu diario por sí misma: ábrela y elige "conectar con tu diario". para usar un enlace en su lugar:
 
@@ -610,9 +610,9 @@ journal.window.network.this.computer.step.one = copia el enlace de vinculación 
 
 journal.window.network.title.pair.qr = QR para vincular
 
-journal.window.network.unpair.action = desvincular
+journal.window.network.unpair.action = desvincular dispositivo
 
-journal.window.network.unpair.body = este dispositivo pierde el acceso a tu diario de inmediato y no puede volver a conectar hasta que lo vincules de nuevo. lo que está guardado en el dispositivo se queda en el dispositivo, y lo que todavía está en espera de enviarse va al diario con el que lo vincules después.
+journal.window.network.unpair.body = este dispositivo pierde el acceso de inmediato. la sincronización de la biblioteca de fotos y las notificaciones de este dispositivo se detienen hasta que lo vuelvas a vincular. lo que todavía no llegó a tu diario se queda solo en el dispositivo. los recuerdos que ya están en tu diario siguen a salvo.
 
 journal.window.network.unpair.named.device = ¿desvincular '{ $device_name }'?
 
@@ -628,19 +628,19 @@ journal.window.network.visible.text.device.id = id del dispositivo
 
 journal.window.network.visible.text.journal = diario
 
-journal.window.network.visible.text.last.added = último agregado
+journal.window.network.visible.text.last.added = última incorporación
 
 journal.window.network.visible.text.last.check.in = último contacto
 
 journal.window.network.visible.text.last.journal.segment = último segmento del diario
 
-journal.window.network.visible.text.leave.blank.to.use.the.device = déjalo en blanco para usar el nombre informado del dispositivo cuando esté disponible.
+journal.window.network.visible.text.leave.blank.to.use.the.device = déjalo en blanco para usar el nombre que indicó el dispositivo, si está disponible.
 
 journal.window.network.visible.text.loading.devices = cargando dispositivos…
 
 journal.window.network.visible.text.mark = marca
 
-journal.window.network.visible.text.still.working = todavía trabajando…
+journal.window.network.visible.text.still.working = todavía en curso…
 
 journal.window.network.visible.text.unavailable = no disponible
 
@@ -690,7 +690,7 @@ journal.window.network.window.state.text.setting.up.your.private.network = confi
 
 journal.window.network.window.state.text.this.device = este dispositivo
 
-journal.window.not.found.detail = La URL solicitada no se encontró en el servidor. Si escribiste la URL a mano, revisa la ortografía y vuelve a intentarlo, por favor.
+journal.window.not.found.detail = No se encontró la URL solicitada en el servidor. Si escribiste la URL a mano, revisa cómo la escribiste y vuelve a intentarlo, por favor.
 
 journal.window.not.found.heading = No encontrado
 
@@ -708,9 +708,9 @@ journal.window.security.notice.restart.title = reiniciar para terminar una actua
 
 journal.window.settings.accessible.name.close = cerrar
 
-journal.window.settings.accessible.name.close.add.custom.activity = cerrar agregar actividad personalizada
+journal.window.settings.accessible.name.close.add.custom.activity = cerrar el cuadro para agregar una actividad personalizada
 
-journal.window.settings.accessible.name.close.add.facet = cerrar agregar faceta
+journal.window.settings.accessible.name.close.add.facet = cerrar el cuadro para agregar una faceta
 
 journal.window.settings.accessible.name.facet.settings = configuración de la faceta
 
@@ -722,7 +722,7 @@ journal.window.settings.accessible.name.settings.sections = secciones de configu
 
 journal.window.settings.activities.detail.either.id.or.name.is.required = Se requiere el id o el nombre
 
-journal.window.settings.activities.detail.icon.must.be.a.lucide.name = el ícono debe ser un nombre { $slot1 }; envía emoji en emoji
+journal.window.settings.activities.detail.icon.must.be.a.lucide.name = el ícono debe tener un nombre de { $slot1 }; envía el emoji en el campo emoji
 
 journal.window.settings.activities.detail.invalid.priority = prioridad no válida
 
@@ -730,9 +730,9 @@ journal.window.settings.activities.detail.name.is.required.for.custom.activities
 
 journal.window.settings.activity.default.add = haz clic para agregar
 
-journal.window.settings.activity.default.ai.conversation.description = Conversaciones con asistentes de AI como ChatGPT, Claude y Gemini
+journal.window.settings.activity.default.ai.conversation.description = Conversaciones con asistentes de IA como ChatGPT, Claude y Gemini
 
-journal.window.settings.activity.default.ai.conversation.name = Conversación de AI
+journal.window.settings.activity.default.ai.conversation.name = Conversación con IA
 
 journal.window.settings.activity.default.appointment.description = una cita en tu calendario
 
@@ -798,7 +798,7 @@ journal.window.settings.activity.default.music.description = Escucha de música 
 
 journal.window.settings.activity.default.music.name = Música
 
-journal.window.settings.activity.default.planning.description = Organización de horarios, gestión del calendario, preparación de reuniones y armado de la agenda
+journal.window.settings.activity.default.planning.description = Organización de horarios, gestión del calendario, preparación de reuniones y definición de la agenda
 
 journal.window.settings.activity.default.planning.name = Planificación
 
@@ -826,11 +826,11 @@ journal.window.settings.activity.default.travel.description = viajes que tienes 
 
 journal.window.settings.activity.default.travel.name = viaje
 
-journal.window.settings.activity.default.video.description = Ver videos y contenido en transmisión en pantalla
+journal.window.settings.activity.default.video.description = Ver en pantalla videos y contenido por streaming
 
 journal.window.settings.activity.default.video.name = Video
 
-journal.window.settings.activity.default.writing.description = Documentos, notas y escritura de formato largo
+journal.window.settings.activity.default.writing.description = Documentos, notas y redacción de textos largos
 
 journal.window.settings.activity.default.writing.name = Escritura
 
@@ -858,7 +858,7 @@ journal.window.settings.button.label.apply.color = aplicar color
 
 journal.window.settings.button.label.apply.icon = aplicar ícono
 
-journal.window.settings.button.label.build.the.list = armar la lista
+journal.window.settings.button.label.build.the.list = listar originales para revisar
 
 journal.window.settings.button.label.cancel = cancelar
 
@@ -866,13 +866,13 @@ journal.window.settings.button.label.change = cambiar
 
 journal.window.settings.button.label.check.now = revisar ahora
 
-journal.window.settings.button.label.clean.up.logs = limpiar registros
+journal.window.settings.button.label.clean.up.logs = borrar registros antiguos
 
 journal.window.settings.button.label.connect = conectar
 
 journal.window.settings.button.label.copy = copiar
 
-journal.window.settings.button.label.delete.logs = eliminar registros
+journal.window.settings.button.label.delete.logs = borrar registros antiguos
 
 journal.window.settings.button.label.disconnect = desconectar
 
@@ -890,11 +890,11 @@ journal.window.settings.button.label.guide = guía
 
 journal.window.settings.button.label.icons = íconos
 
-journal.window.settings.button.label.load.older = cargar anteriores
+journal.window.settings.button.label.load.older = cargar registros anteriores
 
 journal.window.settings.button.label.local.access = acceso local
 
-journal.window.settings.button.label.mute = silenciar
+journal.window.settings.button.label.mute = silenciar faceta
 
 journal.window.settings.button.label.no.icon = sin ícono
 
@@ -924,11 +924,11 @@ journal.window.settings.button.label.use.emoji.instead = usar emoji en su lugar
 
 journal.window.settings.button.label.vision = visión
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = quitar también lo borrado de las copias de seguridad está activado o desactivado
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = quitar lo borrado también de las copias de seguridad: activado o desactivado
 
 journal.window.settings.config.detail.backend = Backend no válido:{ $slot1 }{ $backend }. Debe ser uno de:{ $slot2 }{ $allowed }
 
-journal.window.settings.config.detail.erase.window.days = los días antes de que la papelera borre deben ser un número entero de{ $slot1 }{ $min }{ $slot2 }a{ $slot3 }{ $max }
+journal.window.settings.config.detail.erase.window.days = días hasta que la papelera borre: entero de{ $slot1 }{ $min }{ $slot2 }a{ $slot3 }{ $max }
 
 journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled debe ser un booleano
 
@@ -938,7 +938,7 @@ journal.window.settings.config.detail.macos.backend = Backend no válido: { $slo
 
 journal.window.settings.config.detail.no.section.specified = No se especificó una sección
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = el nombre del propietario no debe ser una ruta
+journal.window.settings.config.detail.owner.name.must.not.be.a = tu nombre no debe ser una ruta
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = las sugerencias de foto de perfil solo funcionan en un diario en una computadora
 
@@ -948,11 +948,11 @@ journal.window.settings.config.detail.processing.condition.not.object = { $name 
 
 journal.window.settings.config.detail.processing.gate.not.object = el gate de procesamiento debe ser un objeto
 
-journal.window.settings.config.detail.processing.history.confirmed.boolean = el history_confirmed del procesamiento debe ser un booleano
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing.history_confirmed debe ser un booleano
 
 journal.window.settings.config.detail.processing.mode.invalid = el modo de procesamiento debe ser realtime o deferred
 
-journal.window.settings.config.detail.processing.not.object = procesamiento debe ser un objeto
+journal.window.settings.config.detail.processing.not.object = processing debe ser un objeto
 
 journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } debe ser HH:MM
 
@@ -982,7 +982,7 @@ journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = 
 
 journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = tu diario necesita al menos una faceta que no esté silenciada.
 
-journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = tu diario necesita al menos una faceta que no esté silenciada. para eliminar esta, primero quita el silencio o agrega otra faceta.
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = tu diario necesita al menos una faceta sin silenciar. para eliminar esta, primero activa otra faceta silenciada o agrega una nueva.
 
 journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = esto borra todo lo que hay en la faceta:
 
@@ -996,7 +996,7 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = las notas que conserva sobre sus entidades
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = puede que ya haya vuelto a tu diario. recarga para revisar.
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = puede que ya haya vuelto a tu diario. recarga la página para revisar.
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = puede que ya se haya borrado. recarga para revisar.
 
@@ -1016,9 +1016,9 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = abrir la papelera
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = se quita de tu diario ahora y no podrás recuperarla.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y espera en la papelera, después se borra. puedes recuperarla hasta entonces.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sale ahora de tu diario y queda en la papelera hasta que se borre. puedes recuperarla hasta entonces.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = recuperar
 
@@ -1424,7 +1424,7 @@ journal.window.settings.field.label.speech.processing = procesamiento del habla
 
 journal.window.settings.field.label.stream.filter.optional = filtro de flujo (opcional)
 
-journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = sugerir fotos de perfil de tus reuniones
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = fotos de perfil de tus reuniones
 
 journal.window.settings.field.label.timeout.seconds = tiempo límite (segundos)
 
@@ -2912,7 +2912,7 @@ journal.window.settings.section.heading.add.custom.activity = agregar actividad 
 
 journal.window.settings.section.heading.appearance = apariencia
 
-journal.window.settings.section.heading.build.the.list = armar la lista
+journal.window.settings.section.heading.build.the.list = listar originales para revisar
 
 journal.window.settings.section.heading.choose.an.icon = elegir un ícono
 
@@ -2920,7 +2920,7 @@ journal.window.settings.section.heading.choose.lucide.icon = elegir ícono de lu
 
 journal.window.settings.section.heading.choose.theme.color = elegir el color del tema
 
-journal.window.settings.section.heading.clean.up.logs = limpiar registros
+journal.window.settings.section.heading.clean.up.logs = borrar registros antiguos
 
 journal.window.settings.section.heading.devices = dispositivos
 
@@ -3158,9 +3158,9 @@ journal.window.settings.storage.storage.config = no se pudo leer la configuraci�
 
 journal.window.settings.storage.storage.measure = no se pudo medir el uso de almacenamiento. tu configuración de retención sigue disponible.
 
-journal.window.settings.storage.warning.disk = el disco está{ $slot1 }{ $current }% lleno (umbral:{ $slot2 }{ $threshold }%). puedes ajustar tu configuración de retención, o armar la lista para ver qué contenido multimedia original está listo para quitarse.
+journal.window.settings.storage.warning.disk = el disco está{ $slot1 }{ $current }% lleno (umbral:{ $slot2 }{ $threshold }%). puedes ajustar tu configuración de retención o elegir "listar originales para revisar" para ver qué contenido multimedia original está listo para quitarse.
 
-journal.window.settings.storage.warning.media = el contenido multimedia sin procesar es{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (umbral:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). puedes ajustar tu configuración de retención, o armar la lista para ver qué contenido multimedia original está listo para quitarse.
+journal.window.settings.storage.warning.media = el contenido multimedia sin procesar ocupa{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (umbral:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). puedes ajustar tu configuración de retención o elegir "listar originales para revisar" para ver qué contenido multimedia original está listo para quitarse.
 
 journal.window.settings.storage.warning.no.automatic.removal = tu diario está configurado para conservar siempre el contenido multimedia original, así que no se agrega nada a la lista automáticamente.
 
@@ -3708,9 +3708,9 @@ journal.window.settings.visible.text.backup = copia de seguridad
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = descripción breve tuya que se usa en las plantillas de AI
 
-journal.window.settings.visible.text.build.the.list.of.original.media = arma la lista de contenido multimedia original listo para quitar, según tu configuración de retención. armar la lista no elimina nada.
+journal.window.settings.visible.text.build.the.list.of.original.media = muestra el contenido multimedia original listo para quitar, según tu configuración de retención. no se quita nada hasta que lo apruebes en la página de originales.
 
-journal.window.settings.visible.text.building.the.list = armando la lista…
+journal.window.settings.visible.text.building.the.list = listando originales para revisar…
 
 journal.window.settings.visible.text.by.class = por clase
 
@@ -3726,7 +3726,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = elig
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = limpia los registros operativos más antiguos que el número de días indicado. esto no afecta tu contenido multimedia original ni tu diario.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = limpia los registros operativos. esto no afecta tu contenido multimedia original ni tu diario.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = borra de forma definitiva los registros operativos antiguos y el historial, sin pasar por la papelera. tus grabaciones, transcripciones, actividades, resúmenes e historial de elementos quitados no cambian.
 
 journal.window.settings.visible.text.click.to.change.emoji = haz clic para cambiar el emoji
 
@@ -3880,7 +3880,7 @@ journal.window.settings.visible.text.manage.original.media.retention.and.view = 
 
 journal.window.settings.visible.text.manage.what.ai.models.your.journal = administrar qué modelos de AI usa tu diario
 
-journal.window.settings.visible.text.manually.clean.up.operational.logs.older = limpiar manualmente los registros operativos más antiguos que un número de días indicado.
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = previsualiza y borra los registros operativos con más días de antigüedad de los que elijas.
 
 journal.window.settings.visible.text.measuring.storage.use.you.can.edit = midiendo el uso de almacenamiento… puedes editar la configuración de retención mientras esto corre.
 
@@ -4004,7 +4004,7 @@ journal.window.settings.visible.text.this.runs.after.audio.arrives.in = esto cor
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = no se pudo leer esta configuración. vuelve a intentarlo en un momento.
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = para borrar los datos faciales que encontró tu diario, desactiva esto primero.
+journal.window.settings.visible.text.to.erase.the.face.data.your = para borrar los datos faciales de forma definitiva, desactiva esto primero y luego elige "borrar datos faciales".
 
 journal.window.settings.visible.text.try.again = reintentar
 
