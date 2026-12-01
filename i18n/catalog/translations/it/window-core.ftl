@@ -182,7 +182,7 @@ journal.setup.login.label = avvia il tuo diario quando accedi
 
 journal.setup.mark.error = non è stato possibile caricare la marca del tuo diario. riprova.
 
-journal.setup.mark.help = una marca unica per il tuo diario. un telefono o un altro computer che accoppi la mostra anche, così puoi controllarla.
+journal.setup.mark.help = una marca unica per il tuo diario. un telefono o un altro computer che abbini la mostra anche, così puoi controllarla.
 
 journal.setup.mark.permanence = se continui, questa sarà per sempre la marca del tuo diario.
 

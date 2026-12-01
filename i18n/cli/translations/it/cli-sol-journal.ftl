@@ -2771,7 +2771,7 @@ journal.cli.sol.link.bundle.endpoints.list = { $peer_json } { $local_endpoints }
 
 journal.cli.sol.link.bundle.endpoints.objects = gli elementi di { $peer_json } { $local_endpoints } devono essere oggetti
 
-journal.cli.sol.link.bundle.exists = Il percorso delle credenziali esiste già: { $path }. Rimuovilo ed esegui di nuovo se accoppi di nuovo.
+journal.cli.sol.link.bundle.exists = Il percorso delle credenziali esiste già: { $path }. Rimuovilo ed esegui di nuovo se ripeti l'abbinamento.
 
 journal.cli.sol.link.bundle.exists.spent = Il percorso delle credenziali esiste già: { $path }. Il codice di abbinamento è già stato usato. Rimuovi il percorso, genera un nuovo codice e ripeti il comando.
 

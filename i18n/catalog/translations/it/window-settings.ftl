@@ -612,7 +612,7 @@ journal.window.network.title.pair.qr = QR di abbinamento
 
 journal.window.network.unpair.action = dissocia dispositivo
 
-journal.window.network.unpair.body = questo dispositivo perde subito l'accesso. la sincronizzazione della fototeca e le notifiche per questo dispositivo si interrompono finché non lo accoppi di nuovo. ciò che non è ancora arrivato al tuo diario resta solo sul dispositivo. i ricordi già presenti nel tuo diario restano al sicuro.
+journal.window.network.unpair.body = questo dispositivo perde subito l'accesso. la sincronizzazione della fototeca e le notifiche per questo dispositivo si interrompono finché non lo abbini di nuovo. ciò che non è ancora arrivato al tuo diario resta solo sul dispositivo. i ricordi già presenti nel tuo diario restano al sicuro.
 
 journal.window.network.unpair.named.device = dissociare '{ $device_name }'?
 
