@@ -3923,7 +3923,7 @@ journal.window.map.months.label.june = Giugno
 
 journal.window.map.months.label.march = Marzo
 
-journal.window.map.months.label.may = maggio
+journal.window.map.months.label.may = Maggio
 
 journal.window.map.months.label.november = Novembre
 

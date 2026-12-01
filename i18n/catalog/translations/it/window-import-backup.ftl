@@ -3476,8 +3476,8 @@ journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
     [one] 1 voce si è unita a un allenamento che avevi nascosto, quindi anche la voce risulta nascosta.
-    [many] { $count } di voci si sono unite a un allenamento che avevi nascosto, quindi anche questi voci risultano nascoste.
-   *[other] { $count } voci si sono unite a un allenamento che avevi nascosto, quindi anche questi voci risultano nascoste.
+    [many] { $count } di voci si sono unite a un allenamento che avevi nascosto, quindi anche queste voci risultano nascoste.
+   *[other] { $count } voci si sono unite a un allenamento che avevi nascosto, quindi anche queste voci risultano nascoste.
 }
 
 journal.window.stored.body.summary.kept.facet = { $quantity ->
@@ -3601,9 +3601,9 @@ journal.window.stored.body.summary.overlapping.nights = { $count } notti di Oura
 journal.window.stored.body.summary.placed.zone = Giorni e orari assegnati in base a { $zone }.
 
 journal.window.stored.body.summary.refiled = { $quantity ->
-    [one] 1 parte del tuo diario conteneva già delle voci, e ora sono archiviate sotto questa faccetta invece di quella che avevano.
-    [many] { $count } di parti del tuo diario contenevano già delle voci, e ora sono archiviate sotto questa faccetta invece di quella che avevano.
-   *[other] { $count } parti del tuo diario contenevano già delle voci, e ora sono archiviate sotto questa faccetta invece di quella che avevano.
+    [one] 1 parte del tuo diario conteneva già delle voci, e queste voci ora sono archiviate sotto questa faccetta invece di quella che avevano.
+    [many] { $count } di parti del tuo diario contenevano già delle voci, e queste voci ora sono archiviate sotto questa faccetta invece di quella che avevano.
+   *[other] { $count } parti del tuo diario contenevano già delle voci, e queste voci ora sono archiviate sotto questa faccetta invece di quella che avevano.
 }
 
 journal.window.stored.body.summary.replaced = Questa importazione è stata sostituita da una successiva prima che finisse.

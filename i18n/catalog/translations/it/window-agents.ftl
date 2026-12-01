@@ -2172,7 +2172,7 @@ journal.window.thinking.copy.model.id = id del modello
 
 journal.window.thinking.copy.needs.attention = richiede attenzione
 
-journal.window.thinking.copy.no.content.is.retained.no.human = nessun contenuto viene conservato · nessuno lo esamina · nulla viene usato per l'addestramento
+journal.window.thinking.copy.no.content.is.retained.no.human = nessun contenuto conservato · nessuna persona lo esamina · nulla usato per l'addestramento
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = non sei sul computer del tuo diario?
 
@@ -2548,7 +2548,7 @@ journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 
 
 journal.window.thinking.lane.check.failed.keep.active = non è stato possibile controllare la configurazione locale. puoi ancora usare { $active_lane }.
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = nessun contenuto viene conservato · nessuno lo esamina · nulla viene usato per l'addestramento
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = nessun contenuto conservato · nessuna persona lo esamina · nulla usato per l'addestramento
 
 journal.window.thinking.lane.current.can.continue = puoi ancora usare { $active_lane }.
 
