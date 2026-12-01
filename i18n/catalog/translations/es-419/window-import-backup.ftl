@@ -4568,7 +4568,7 @@ journal.window.export.space.switch.light = cambiar a sin contenido multimedia pr
 
 journal.window.export.space.cli.summary = exportar directamente a una unidad externa
 
-journal.window.export.space.cli.macos = en el menú journal de la app del diario en la mac donde funciona tu diario, elige abrir terminal de administración y ejecuta lo siguiente (se escribe directamente en la unidad externa sin preparar una segunda copia en la computadora de tu diario):
+journal.window.export.space.cli.macos = en el menú journal de la app del diario en la mac donde funciona tu diario, elige abrir la terminal de administración y ejecuta lo siguiente (se escribe directamente en la unidad externa sin preparar una segunda copia en la computadora de tu diario):
 
 journal.window.export.space.cli.other = en una terminal de la computadora donde funciona tu diario, ejecuta lo siguiente (se escribe directamente en la unidad externa sin preparar una segunda copia en la computadora de tu diario):
 
