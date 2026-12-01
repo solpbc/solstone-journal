@@ -12,7 +12,7 @@ journal.windows.brand = solstone
 
 journal.windows.browser.failed = tu navegador no se abrió.
 
-journal.windows.browser.line = esta ventana continúa cuando terminas.
+journal.windows.browser.line = al terminar, esta ventana pasa al siguiente paso.
 
 journal.windows.browser.title = termina de configurar en tu navegador
 
@@ -44,7 +44,7 @@ journal.windows.devices.empty.body = vincula un dispositivo y se une a tu diario
 
 journal.windows.devices.empty.title = todavía no hay dispositivos
 
-journal.windows.devices.load.failed = no se pudo cargar tus dispositivos
+journal.windows.devices.load.failed = no se pudieron cargar tus dispositivos
 
 journal.windows.devices.loading = cargando dispositivos…
 
@@ -56,7 +56,7 @@ journal.windows.devices.peer = otro diario
 
 journal.windows.devices.title = dispositivos
 
-journal.windows.disk.used = disco usado
+journal.windows.disk.used = espacio en disco utilizado
 
 journal.windows.display.not.running = no está en ejecución
 
@@ -90,7 +90,7 @@ journal.windows.error.folder.required = elige dónde vive tu diario
 
 journal.windows.error.handoff.failed = no se pudo continuar en la app de solstone. vuelve a intentarlo.
 
-journal.windows.error.icon.bytes = una imagen de icono no es bytes
+journal.windows.error.icon.bytes = la imagen del icono no está en bytes
 
 journal.windows.error.icon.count = demasiadas imágenes de icono
 
@@ -112,7 +112,7 @@ journal.windows.error.journal.response = tu diario respondió { $status }
 
 journal.windows.error.mark.changed = esa marca no es la que está en pantalla
 
-journal.windows.error.page.unsupported = esa página no es una que la app abra
+journal.windows.error.page.unsupported = la app no abre esa página
 
 journal.windows.error.pairing.link = ese no es un enlace de vinculación
 
@@ -142,9 +142,9 @@ journal.windows.error.setup.wait = la configuración inicial no terminó: { $err
 
 journal.windows.error.shell.open = windows no pudo abrir { $target }
 
-journal.windows.error.signin.open = no se pudo abrir la lista de inicio de sesión (error de windows { $opened })
+journal.windows.error.signin.open = no se pudo abrir la lista de apps de inicio (error de windows { $opened })
 
-journal.windows.error.signin.write = no se pudo cambiar la lista de inicio de sesión (error de windows { $result })
+journal.windows.error.signin.write = no se pudo cambiar la lista de apps de inicio (error de windows { $result })
 
 journal.windows.error.status.missing = el diario no reportó ningún estado
 
@@ -162,7 +162,7 @@ journal.windows.error.window.open = la app del diario no pudo abrir su ventana.{
 
 journal.windows.health = estado
 
-journal.windows.healthy = en buen estado
+journal.windows.healthy = en ejecución
 
 journal.windows.home.line = esta app mantiene tu diario en ejecución en esta PC. tu diario en sí se abre en tu navegador.
 
@@ -170,17 +170,17 @@ journal.windows.home.title = tu diario, de un vistazo
 
 journal.windows.journal.found = diario encontrado
 
-journal.windows.last.seen = visto por última vez { $relative }
+journal.windows.last.seen = última conexión: { $relative }
 
-journal.windows.last.seen.just.now = visto por última vez justo ahora
+journal.windows.last.seen.just.now = última conexión: justo ahora
 
-journal.windows.last.seen.just.now.paired = visto por última vez justo ahora · vinculado el { $date }
+journal.windows.last.seen.just.now.paired = última conexión: justo ahora · vinculación: { $date }
 
-journal.windows.last.seen.paired = visto por última vez { $relative } · vinculado el { $date }
+journal.windows.last.seen.paired = última conexión: { $relative } · vinculación: { $date }
 
-journal.windows.last.seen.unknown = visto por última vez desconocido
+journal.windows.last.seen.unknown = última conexión desconocida
 
-journal.windows.last.seen.unknown.paired = visto por última vez desconocido · vinculado el { $date }
+journal.windows.last.seen.unknown.paired = última conexión desconocida · vinculación: { $date }
 
 journal.windows.link.expired.body = abre un enlace de vinculación nuevo para vincular un dispositivo.
 
@@ -194,7 +194,7 @@ journal.windows.mark.empty.name = tu diario, todavía sin configurar
 
 journal.windows.mark.name = { $first }, { $second } · { $words }
 
-journal.windows.mark.placeholder.words = your·journal
+journal.windows.mark.placeholder.words = tu·diario
 
 journal.windows.mark.unavailable.name = la marca de tu diario, no disponible ahora
 
@@ -216,23 +216,23 @@ journal.windows.network.closed.help.windows = la app de solstone en esta PC toda
 
 journal.windows.network.failed = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
 
-journal.windows.network.not.reachable = los dispositivos no pueden conectar con tu diario en este momento.
+journal.windows.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
 
 journal.windows.network.open = abierto a los dispositivos en tu red
 
 journal.windows.network.open.agents = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado.
 
-journal.windows.network.open.agents.windows = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado. si windows no preguntó y un dispositivo todavía no puede conectar con tu diario, una decisión anterior en windows puede estar bloqueando journal. un administrador puede permitirlo en Windows Security, en Firewall & network protection › Allow an app through firewall.
+journal.windows.network.open.agents.windows = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado. si windows no preguntó y un dispositivo todavía no puede conectarse con tu diario, una opción que elegiste antes en windows puede estar bloqueando journal. un administrador puede permitir el acceso en Seguridad de Windows › Firewall y protección de red › Permitir a una aplicación atravesar el firewall.
 
 journal.windows.network.open.cta = abrir a los dispositivos en tu red
 
 journal.windows.network.open.direct = los dispositivos en la misma red pueden vincularse directamente con tu diario.
 
-journal.windows.network.open.direct.windows = los dispositivos en la misma red pueden vincularse directamente con tu diario. si windows no preguntó y un dispositivo todavía no puede conectar con tu diario, una decisión anterior en windows puede estar bloqueando journal. un administrador puede permitirlo en Windows Security, en Firewall & network protection › Allow an app through firewall.
+journal.windows.network.open.direct.windows = los dispositivos en la misma red pueden vincularse directamente con tu diario. si windows no preguntó y un dispositivo todavía no puede conectarse con tu diario, una opción que elegiste antes en windows puede estar bloqueando journal. un administrador puede permitir el acceso en Seguridad de Windows › Firewall y protección de red › Permitir a una aplicación atravesar el firewall.
 
-journal.windows.network.open.until = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado. se cierra a ellos cuando lo desactivas en agentes, en tu diario.
+journal.windows.network.open.until = tu diario sigue abierto a los dispositivos de tu red mientras "agentes en tu red" esté activado. se cierra para esos dispositivos cuando desactivas la opción en agentes, en tu diario.
 
-journal.windows.network.open.until.windows = tu diario se queda abierto a los dispositivos en tu red mientras "agentes en tu red" está activado. se cierra a ellos cuando lo desactivas en agentes, en tu diario. si windows no preguntó y un dispositivo todavía no puede conectar con tu diario, una decisión anterior en windows puede estar bloqueando journal. un administrador puede permitirlo en Windows Security, en Firewall & network protection › Allow an app through firewall.
+journal.windows.network.open.until.windows = tu diario sigue abierto a los dispositivos de tu red mientras "agentes en tu red" esté activado. se cierra para esos dispositivos cuando desactivas la opción en agentes, en tu diario. si windows no preguntó y un dispositivo todavía no puede conectarse con tu diario, una opción que elegiste antes en windows puede estar bloqueando journal. un administrador puede permitir el acceso en Seguridad de Windows › Firewall y protección de red › Permitir a una aplicación atravesar el firewall.
 
 journal.windows.never.connected = nunca se conectó
 
@@ -246,7 +246,7 @@ journal.windows.open.fresh.link = abrir un enlace de vinculación nuevo
 
 journal.windows.open.journal = abrir tu diario
 
-journal.windows.other.account.body = un diario se ejecuta en una computadora a la vez, y otra cuenta aquí tiene el suyo en ejecución. el tuyo puede iniciar cuando esa cuenta detenga su diario o cierre sesión.
+journal.windows.other.account.body = solo puede funcionar un diario a la vez en una computadora. aquí, otra cuenta ya está ejecutando el suyo. el tuyo podrá iniciarse cuando la persona que usa esa cuenta detenga su diario o cierre sesión.
 
 journal.windows.other.account.title = el diario de otra cuenta se está ejecutando en esta computadora
 
@@ -254,9 +254,9 @@ journal.windows.pair.this.pc = vincular la app de solstone en esta PC
 
 journal.windows.paired.done = listo
 
-journal.windows.paired.heading = "{ $label }" ya puede conectar con tu diario
+journal.windows.paired.heading = "{ $label }" ya puede conectarse con tu diario
 
-journal.windows.paired.heading.unnamed = un dispositivo nuevo ahora puede conectar con tu diario
+journal.windows.paired.heading.unnamed = un dispositivo nuevo ya puede conectarse con tu diario
 
 journal.windows.paired.note = en ese dispositivo, revisa que muestre esta misma marca y responde ahí. ¿no lo vinculaste?
 
@@ -266,7 +266,7 @@ journal.windows.paired.note.this.pc = si la app de solstone pregunta, revisa que
 
 journal.windows.paired.remove.failed = no se pudo desvincular este dispositivo. vuelve a intentarlo, o quítalo en dispositivos.
 
-journal.windows.paired.removed = desvinculado. el dispositivo no puede conectar con tu diario hasta que se vuelva a vincular.
+journal.windows.paired.removed = desvinculado. el dispositivo no puede conectarse con tu diario hasta que se vuelva a vincular.
 
 journal.windows.paired.unpair = desvincular este dispositivo
 
@@ -336,7 +336,7 @@ journal.windows.setup.journal.term = tu diario
 
 journal.windows.setup.journal.text = vive en esta PC y guarda todo lo que entra en él.
 
-journal.windows.setup.local.desc = las solicitudes del modelo se quedan en esta PC. continuar inicia la descarga.
+journal.windows.setup.local.desc = las solicitudes al modelo se quedan en esta PC. "continuar" inicia la descarga.
 
 journal.windows.setup.on.this.pc = en esta PC
 
@@ -350,7 +350,7 @@ journal.windows.setup.stopped = la configuración inicial se detuvo antes de ter
 
 journal.windows.setup.subtitle = esto puede tardar un minuto.
 
-journal.windows.setup.thinking.lead = tu diario se queda en esta PC elijas lo que elijas. esto solo decide dónde ocurre el razonamiento.
+journal.windows.setup.thinking.lead = elijas lo que elijas, tu diario se queda en esta PC. esta elección solo determina dónde ocurre el razonamiento.
 
 journal.windows.setup.thinking.term = razonamiento
 
@@ -360,9 +360,9 @@ journal.windows.setup.thinking.title = ¿dónde ocurre el razonamiento?
 
 journal.windows.setup.title = configurando tu diario
 
-journal.windows.show.in.explorer = mostrar en File Explorer
+journal.windows.show.in.explorer = mostrar en Explorador de archivos
 
-journal.windows.signin.failed = no se pudo iniciar al iniciar sesión
+journal.windows.signin.failed = falló el arranque al iniciar sesión
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } byte
@@ -432,7 +432,7 @@ journal.windows.updates.deferral.restricted = esta conexión no permite una desc
 
 journal.windows.updates.deferral.roaming = esta conexión está en itinerancia, así que la descarga está en espera.
 
-journal.windows.updates.deferral.unknown = no se sabe que la conexión permita una descarga en segundo plano, así que la descarga está en espera.
+journal.windows.updates.deferral.unknown = no se sabe si la conexión permite descargas en segundo plano. por eso la descarga está en espera.
 
 journal.windows.updates.download = descargar
 

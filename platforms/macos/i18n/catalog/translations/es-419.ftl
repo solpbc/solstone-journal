@@ -172,7 +172,7 @@ journal.mac.events.warning.fix = { $space0 }aviso: { $text } (solución: { $fix_
 
 journal.mac.first.run.model.setup.did.not.finish = la configuración inicial no terminó
 
-journal.mac.first.run.model.setup.reported.completion.twice = la configuración inicial informó la finalización dos veces
+journal.mac.first.run.model.setup.reported.completion.twice = la configuración inicial indicó dos veces que había terminado
 
 journal.mac.first.run.model.setup.timed.out = se agotó el tiempo de espera de la configuración inicial
 
@@ -186,9 +186,9 @@ journal.mac.health.check.screen.recording = grabación de pantalla
 
 journal.mac.health.check.unknown.checking.permissions = desconocido, revisando permisos
 
-journal.mac.health.microphone.permission.help = abre Configuración del Sistema › Privacidad y seguridad y permite Micrófono para { $product }
+journal.mac.health.microphone.permission.help = abre Configuración del Sistema › Privacidad y seguridad y habilita el acceso al Micrófono para { $product }
 
-journal.mac.health.screen.permission.help = abre Configuración del Sistema › Privacidad y seguridad y permite Grabación de pantalla y audio del sistema para { $product }
+journal.mac.health.screen.permission.help = abre Configuración del Sistema › Privacidad y seguridad y habilita "Grabación de pantalla y audio del sistema" para { $product }
 
 journal.mac.home.browser.explanation = esta app mantiene tu diario en ejecución en esta mac. tu diario en sí se abre en tu navegador.
 
@@ -210,7 +210,7 @@ journal.mac.location.new.journal.hosted.share = si restauras ahí la copia de se
 
 journal.mac.location.other.journals = otros diarios en esta mac
 
-journal.mac.location.same.mark.template = ambos tienen la misma marca, así que tus dispositivos conectan con el que esté en ejecución.
+journal.mac.location.same.mark.template = ambos tienen la misma marca, así que tus dispositivos se conectan con el que esté en ejecución.
 
 journal.mac.location.shared.hosted.template = el que está en { $path } comparte esta copia de seguridad cifrada operada por { $company }, y solo uno puede usarla. si este diario deja de hacer la copia de seguridad, vuelve a activarla en el panel de copia de seguridad.
 
@@ -232,7 +232,7 @@ journal.mac.location.switch.to.journal = cambiar a este diario
 
 journal.mac.restart.journal.path.unreadable = el reinicio falló: no se pudo leer la ruta del diario
 
-journal.mac.restart.restart.failed.journal.did.not.come.back = el reinicio falló: el diario no volvió
+journal.mac.restart.restart.failed.journal.did.not.come.back = el reinicio falló: el diario no volvió a estar disponible
 
 journal.mac.restart.restart.failed.journal.did.not.restart = el reinicio falló: el diario no se reinició
 
@@ -254,7 +254,7 @@ journal.mac.runtime.journal.child.breaker.tripped = tu diario se detuvo de forma
 
 journal.mac.runtime.journal.child.containment.unresolved = tu diario se detuvo, y no se pudo confirmar que todos sus procesos estuvieran cerrados
 
-journal.mac.runtime.journal.drive.cannot.run = tu diario no puede correr en esta unidad porque la unidad no puede guardar archivos como tu diario lo necesita. usa una unidad formateada para mac para tu diario.
+journal.mac.runtime.journal.drive.cannot.run = tu diario no puede funcionar en esta unidad porque no guarda los archivos como el diario necesita. usa una unidad formateada para mac.
 
 journal.mac.runtime.journal.materialize.failed = no se pudo preparar el entorno de ejecución del diario
 
@@ -272,9 +272,9 @@ journal.mac.runtime.journal.spawn.port.held.elsewhere = tu diario no puede inici
 
 journal.mac.runtime.journal.spawn.service.check.failed = no se pudo saber si otra cosa está ejecutando tu diario
 
-journal.mac.runtime.release.identity.missing = a journal.app le falta una identidad de publicación válida
+journal.mac.runtime.release.identity.missing = a journal.app le faltan datos válidos de versión o compilación
 
-journal.mac.runtime.required.models.failed = { $command } falló (salida { $exit_code }, terminación { $reason })
+journal.mac.runtime.required.models.failed = { $command } falló (código de salida { $exit_code }, motivo de terminación { $reason })
 
 journal.mac.settings.backup = copia de seguridad
 
@@ -284,11 +284,11 @@ journal.mac.settings.copy = copiar
 
 journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = no se pudo copiar. selecciona el texto y cópialo.
 
-journal.mac.settings.disk.used = disco usado
+journal.mac.settings.disk.used = espacio en disco utilizado
 
 journal.mac.settings.health = estado
 
-journal.mac.settings.launch.the.journal.when.you.log.in = inicia el diario cuando inicias sesión
+journal.mac.settings.launch.the.journal.when.you.log.in = iniciar el diario al iniciar sesión
 
 journal.mac.settings.location = ubicación
 
@@ -312,7 +312,7 @@ journal.mac.settings.the.journal.app.is.available = la app del diario { $version
 
 journal.mac.settings.the.journal.update.check.failed = falló la búsqueda de actualizaciones del diario.
 
-journal.mac.settings.update.failed.with.version = falló la búsqueda de actualizaciones. la app del diario { $version } se encontró antes.
+journal.mac.settings.update.failed.with.version = falló la búsqueda de actualizaciones. en la revisión anterior se encontró la versión { $version } de la app del diario.
 
 journal.mac.settings.update.needs.attention = la actualización necesita atención
 
@@ -342,7 +342,7 @@ journal.mac.setup.continue.in.the.solstone.app = continuar en la app de { $produ
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
-journal.mac.setup.finish.in.browser.line = esta ventana continúa cuando terminas.
+journal.mac.setup.finish.in.browser.line = al terminar, esta ventana pasa al siguiente paso.
 
 journal.mac.setup.finish.in.browser.title = termina de configurar en tu navegador
 
@@ -370,7 +370,7 @@ journal.mac.setup.name.location.title = vamos a crear tu diario en esta mac
 
 journal.mac.setup.on.this.mac = en esta mac
 
-journal.mac.setup.on.this.mac.description = las solicitudes del modelo se quedan en esta mac. continuar inicia la descarga.
+journal.mac.setup.on.this.mac.description = las solicitudes al modelo se quedan en esta mac. "continuar" inicia la descarga.
 
 journal.mac.setup.open.your.journal = abrir tu diario
 
@@ -412,7 +412,7 @@ journal.mac.setup.what.this.sets.up.journal = vive en esta mac y guarda todo lo 
 
 journal.mac.setup.where.does.thinking.happen = ¿dónde ocurre el razonamiento?
 
-journal.mac.setup.where.does.thinking.happen.description = tu diario se queda en esta mac elijas lo que elijas. esto solo decide dónde ocurre el razonamiento.
+journal.mac.setup.where.does.thinking.happen.description = elijas lo que elijas, tu diario se queda en esta mac. esta elección solo determina dónde ocurre el razonamiento.
 
 journal.mac.setup.where.your.journal.lives = dónde vive tu diario
 
