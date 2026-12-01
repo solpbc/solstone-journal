@@ -419,10 +419,16 @@ pub(crate) fn source_icon(name: &str) -> Option<String> {
     source(name).and_then(|item| ICONS.get(item.icon).cloned())
 }
 /// Sources with no upload tile that the Import page still names in its own words.
-const UNTILED_SOURCE_NAMES: &[(&str, &str)] = &[(
-    "text",
-    "journal.window.import.import.source.names.text.text",
-)];
+const UNTILED_SOURCE_NAMES: &[(&str, &str)] = &[
+    (
+        "text",
+        "journal.window.import.import.source.names.text.text",
+    ),
+    (
+        "apple_notes",
+        "journal.window.import.source.apple.notes.name",
+    ),
+];
 
 pub(crate) fn source_display_localized(locale: &str, name: &str) -> Option<String> {
     source(name)
@@ -1848,6 +1854,14 @@ mod tests {
         assert!(
             payload_file.exists(),
             "read-only count never sweeps staged files"
+        );
+    }
+
+    #[test]
+    fn apple_notes_is_excluded_from_journal_web_import_sources() {
+        assert!(
+            SOURCES.iter().all(|source| source.name != "apple_notes"),
+            "Apple Notes is only usable locally in the macOS app and must stay absent from the journal's web import sources"
         );
     }
 }

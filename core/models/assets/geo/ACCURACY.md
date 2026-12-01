@@ -4,7 +4,7 @@ The optional "location accuracy" download is two files an owner fetches from
 the update origin when they choose it in the map app. They are not bundled with
 the journal and are not in this directory; only their pins are in the source
 (`solstone-core-assets` catalog unit `location-accuracy`, version
-`overture-2026-09-23.1-r2`, both files).
+`overture-2026-11-18.0-r1`, both files).
 
 - `venues.slpk`: named places from Overture Maps Places, with name, category,
   confidence and position. Kept: confidence of at least 0.5, not permanently
@@ -25,10 +25,13 @@ build_location_accuracy_packs.py build --release <overture-release> --inputs DIR
 
 `extract` reads Overture's public release and writes the filtered inputs as
 Parquet; `build` turns them into the two packs and a receipt with the input
-and output digests. Overture keeps a release for about 60 days, so the inputs a
-published version was built from are kept alongside it. The journal reads the
-packs with `solstone-core-location::pack` and names stops with
-`solstone-core-location::accuracy`.
+and output digests. Overture keeps a release for about 60 days, so the five
+filtered inputs (`places.parquet`, `divisions.parquet`, `land_use.parquet`,
+`airports.parquet`, and `buildings.parquet`) are mirrored under
+`https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/`,
+alongside their companion [third-party notices](https://updates.solstone.app/assets/location-accuracy/overture-2026-11-18.0-r1/inputs/THIRD_PARTY_NOTICES.txt).
+The journal reads the packs with `solstone-core-location::pack` and names stops
+with `solstone-core-location::accuracy`.
 
 Test fixtures in `core/crates/solstone-core-location/fixtures/accuracy/` are
 built by the same script's `fixture` mode from invented features.

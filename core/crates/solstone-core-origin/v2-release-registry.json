@@ -445,6 +445,11 @@
       "version": "2.0.96",
       "logical_target": "software/journal/2.0.96/release-record.json",
       "record_sha256": "4ecdbd53cbba0b0ed1e498573349862b7d8d1236cdd784c1dd9b0356889ba60f"
+    },
+    {
+      "version": "2.0.97",
+      "logical_target": "software/journal/2.0.97/release-record.json",
+      "record_sha256": "90a58dd1f57fbd6d03e270d6920ec50510bf4b85aec343fe2c008b1eceb98190"
     }
   ]
 }

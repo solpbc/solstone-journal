@@ -196,7 +196,7 @@ pub fn reimport_brings_back(journal: &Path, manifest: &Path) -> bool {
     let source = source_of(journal, id);
     if !matches!(
         source.as_str(),
-        "ics" | "chatgpt" | "claude" | "gemini" | "evernote"
+        "ics" | "chatgpt" | "claude" | "gemini" | "evernote" | "apple_notes"
     ) {
         return false;
     }
@@ -818,7 +818,13 @@ impl Kind for Imports<'_> {
                 fetched.record(journal, &day, ids.iter().map(String::as_str))?;
             }
         }
-        solstone_core_retention::recording_trash::evernote_companions(journal, &item.paths)
+        let mut companions =
+            solstone_core_retention::recording_trash::evernote_companions(journal, &item.paths)?;
+        companions.extend(
+            solstone_core_retention::recording_trash::apple_notes_companions(journal, &item.paths)?,
+        );
+        companions.sort();
+        Ok(companions)
     }
 
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {

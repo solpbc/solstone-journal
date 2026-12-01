@@ -9,6 +9,7 @@ use std::path::PathBuf;
 pub mod apple_export;
 pub mod apple_health;
 pub mod apple_health_run;
+pub mod apple_notes;
 pub mod archive;
 pub mod attachment;
 pub mod body_placement;

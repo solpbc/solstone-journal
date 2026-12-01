@@ -1,0 +1,5277 @@
+journal.window.automatic.update.notice.paused.body = ဂျာနယ်က အပ်ဒိတ်တစ်ခုကို နှစ်ကြိမ်ဆက်တိုက် မထည့်သွင်းနိုင်သဖြင့် ဆက်မစမ်းတော့ပါ။ လက်ရှိဗားရှင်းက ဆက်လည်ပတ်နေသည်။
+
+journal.window.automatic.update.notice.paused.title = အလိုအလျောက် အပ်ဒိတ်လုပ်မှု ရပ်သွားသည်
+
+journal.window.host.disk.back.title = ဂျာနယ်သိမ်းထားသည့် ဒစ်ခ်တွင် နေရာလွတ် ပြန်ရှိလာပြီ
+
+journal.window.host.disk.low.message = ဒစ်ခ်တွင် နေရာလွတ်အောင် လုပ်ပါ။
+
+journal.window.host.disk.low.title = ဂျာနယ်သိမ်းထားသည့် ဒစ်ခ်တွင် နေရာလွတ် နည်းလာပြီ
+
+journal.window.local.access.consent.needed = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ဖွင့်လျှင် ဒီကွန်ပျူတာရှိ မည်သည့်အကောင့်မဆို၊ ဒီမှာ လည်ပတ်နေသည့် မည်သည့်ပရိုဂရမ်မဆို ခွင့်တောင်းစရာမလိုဘဲ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ ဖွင့်ရန် အတည်ပြုပါ။
+
+journal.window.local.access.heading = ဂျာနယ် ဖွင့်ပါ
+
+journal.window.local.access.instruction.other = mac တွင် ဂျာနယ်အက်ပ်မှ ဂျာနယ်ကို ဖွင့်ပါ၊ သို့မဟုတ် တာမီနယ်တွင် { $open_command } ကို လုပ်ဆောင်ပါ။
+
+journal.window.local.access.instruction.windows = ဒီဂျာနယ်ကို ပိုင်ဆိုင်ပါက ဂျာနယ်အက်ပ်မှ ဖွင့်ပါ၊ သို့မဟုတ် တာမီနယ်တွင် { $open_command } ကို လုပ်ဆောင်ပါ။
+
+journal.window.local.access.invalid.open = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဖွင့်မဖွင့် ဖော်ပြပါ။ { $slot1 } သို့မဟုတ် { $slot2 }။
+
+journal.window.local.access.link.expired = ဒီလင့်ခ်ကို သုံးပြီးဖြစ်သည် သို့မဟုတ် သက်တမ်းကုန်သွားပြီ။
+
+journal.window.local.access.save.failed = ရွေးချယ်မှုကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.local.access.unavailable = ဒီရွေးချယ်မှုအတွက် လိုအပ်သည့် ဒီကွန်ပျူတာရှိ ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု လောလောဆယ် မလည်ပတ်ပါ။ ၎င်း ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
+
+journal.window.not.found.detail = တောင်းဆိုသည့် URL ကို ဆာဗာတွင် ရှာမတွေ့ပါ။ URL ကို ကိုယ်တိုင်ရိုက်ထည့်ခဲ့လျှင် စာလုံးပေါင်းကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.not.found.heading = ရှာမတွေ့ပါ
+
+journal.window.not.found.title = 404 ရှာမတွေ့ပါ
+
+journal.window.security.notice.device.body = ထိုစက်ရှိ solstone အက်ပ်တွင် လုံခြုံရေးပြင်ဆင်ချက်တစ်ခု လိုနေသည်။ { $version } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.security.notice.device.named.title = "{ $device_name }" ရှိ solstone အက်ပ်အတွက် လုံခြုံရေးအပ်ဒိတ် ရနိုင်ပြီ
+
+journal.window.security.notice.device.unnamed.title = စက်တစ်လုံးရှိ solstone အက်ပ်အတွက် လုံခြုံရေးအပ်ဒိတ် ရနိုင်ပြီ
+
+journal.window.security.notice.journal.title = ဂျာနယ်အတွက် လုံခြုံရေးအပ်ဒိတ် ရနိုင်ပြီ
+
+journal.window.security.notice.restart.title = လုံခြုံရေးအပ်ဒိတ် ပြီးစီးရန် ပြန်စပါ
+
+journal.window.settings.accessible.name.close = ပိတ်
+
+journal.window.settings.accessible.name.close.add.custom.activity = ကိုယ်တိုင်သတ်မှတ်သည့် လုပ်ဆောင်ချက်ထည့်ရန် အကန့်ကို ပိတ်
+
+journal.window.settings.accessible.name.close.add.facet = ကဏ္ဍထည့်ရန် အကန့်ကို ပိတ်
+
+journal.window.settings.accessible.name.facet.settings = ကဏ္ဍ ဆက်တင်များ
+
+journal.window.settings.accessible.name.icon.picker.tabs = အိုင်ကွန် အမျိုးအစား
+
+journal.window.settings.accessible.name.settings.section = ဆက်တင် အပိုင်း
+
+journal.window.settings.accessible.name.settings.sections = ဆက်တင် အပိုင်းများ
+
+journal.window.settings.activities.detail.either.id.or.name.is.required = id သို့မဟုတ် name လိုအပ်သည်။
+
+journal.window.settings.activities.detail.icon.must.be.a.lucide.name = အိုင်ကွန်သည် { $slot1 } အမည် ဖြစ်ရမည်။ အီမိုဂျီကို emoji အကွက်တွင် ပို့ပါ။
+
+journal.window.settings.activities.detail.invalid.priority = ဦးစားပေးအဆင့် မမှန်ပါ
+
+journal.window.settings.activities.detail.name.is.required.for.custom.activities = ကိုယ်တိုင်သတ်မှတ်သည့် လုပ်ဆောင်ချက်များအတွက် အမည် လိုအပ်သည်။
+
+journal.window.settings.activity.default.add = ထည့်ရန် နှိပ်ပါ
+
+journal.window.settings.activity.default.ai.conversation.description = ChatGPT၊ Claude၊ Gemini စသည့် AI လက်ထောက်များနှင့် စကားပြောခြင်း
+
+journal.window.settings.activity.default.ai.conversation.name = AI နှင့် စကားပြောခြင်း
+
+journal.window.settings.activity.default.appointment.description = ပြက္ခဒိန်တွင် ထည့်ထားသည့် ချိန်းဆိုမှု
+
+journal.window.settings.activity.default.appointment.name = ချိန်းဆိုမှု
+
+journal.window.settings.activity.default.browsing.description = ဝဘ်ကြည့်ခြင်း၊ ရှာဖွေလေ့လာခြင်းနှင့် အွန်လိုင်းမှာ စာဖတ်ခြင်း
+
+journal.window.settings.activity.default.browsing.name = ဝဘ်ကြည့်ခြင်း
+
+journal.window.settings.activity.default.call.description = စီစဉ်ထားသည့် ဖုန်းခေါ်ဆိုမှု
+
+journal.window.settings.activity.default.call.name = ဖုန်းခေါ်ဆိုမှု
+
+journal.window.settings.activity.default.celebration.description = ပြက္ခဒိန်တွင် ထည့်ထားသည့် အခမ်းအနား
+
+journal.window.settings.activity.default.celebration.name = အခမ်းအနား
+
+journal.window.settings.activity.default.coding.description = ပရိုဂရမ်ရေးခြင်း၊ ကုဒ်ပြန်စစ်ခြင်းနှင့် အမှားရှာပြင်ခြင်း
+
+journal.window.settings.activity.default.coding.name = ကုဒ်ရေးခြင်း
+
+journal.window.settings.activity.default.deadline.description = အလုပ်ပြီးအောင် လုပ်ရမည့် နောက်ဆုံးရက်
+
+journal.window.settings.activity.default.deadline.name = နောက်ဆုံးရက်
+
+journal.window.settings.activity.default.design.description = ဒီဇိုင်းကိရိယာများနှင့် ပုံတည်းဖြတ်ခြင်း
+
+journal.window.settings.activity.default.design.name = ဒီဇိုင်း
+
+journal.window.settings.activity.default.doctor.appointment.description = ပြက္ခဒိန်တွင် ထည့်ထားသည့် ဆေးကုသမှုဆိုင်ရာ ချိန်းဆိုမှု
+
+journal.window.settings.activity.default.doctor.appointment.name = ဆရာဝန်နှင့် ချိန်းဆိုမှု
+
+journal.window.settings.activity.default.email.description = အီးမေးလ် ဖတ်ခြင်းနှင့် ရေးခြင်း
+
+journal.window.settings.activity.default.email.name = အီးမေးလ်
+
+journal.window.settings.activity.default.errand.description = လုပ်ရန် စီစဉ်ထားသည့် ကိစ္စ
+
+journal.window.settings.activity.default.errand.name = သွားလုပ်ရမည့် ကိစ္စ
+
+journal.window.settings.activity.default.event.description = တက်ရောက်ရန် စီစဉ်ထားသည့် အစီအစဉ်
+
+journal.window.settings.activity.default.event.name = အစီအစဉ်
+
+journal.window.settings.activity.default.gaming.description = ဂိမ်းများနှင့် ဖျော်ဖြေရေး
+
+journal.window.settings.activity.default.gaming.name = ဂိမ်းကစားခြင်း
+
+journal.window.settings.activity.default.media.description = အစီအစဉ်များ၊ ပေါ့ဒ်ကတ်စ်များနှင့် အသံဖိုင်များကို ကြည့်ခြင်း သို့မဟုတ် နားထောင်ခြင်း
+
+journal.window.settings.activity.default.media.name = မီဒီယာ
+
+journal.window.settings.activity.default.meeting.description = ဗီဒီယိုခေါ်ဆိုမှုများ၊ လူကိုယ်တိုင် တွေ့ဆုံမှုများနှင့် ညီလာခံများ
+
+journal.window.settings.activity.default.meeting.name = တွေ့ဆုံဆွေးနွေးမှုများ
+
+journal.window.settings.activity.default.messaging.description = စကားပြောခန်း၊ Slack၊ Discord နှင့် စာတိုပေးပို့ခြင်း
+
+journal.window.settings.activity.default.messaging.name = စာပို့ခြင်း
+
+journal.window.settings.activity.default.music.description = တေးဂီတနားထောင်ခြင်းနှင့် အသံ
+
+journal.window.settings.activity.default.music.name = တေးဂီတ
+
+journal.window.settings.activity.default.planning.description = အချိန်သတ်မှတ်ခြင်း၊ ပြက္ခဒိန်စီမံခြင်း၊ အစည်းအဝေးအတွက် ပြင်ဆင်ခြင်းနှင့် ဆွေးနွေးမည့် အစီအစဉ် သတ်မှတ်ခြင်း
+
+journal.window.settings.activity.default.planning.name = စီစဉ်ခြင်း
+
+journal.window.settings.activity.default.productivity.description = စာရင်းဇယားများ၊ ဆလိုက်များနှင့် လုပ်စရာများ စီမံခြင်း
+
+journal.window.settings.activity.default.productivity.name = အလုပ်စီမံခြင်း
+
+journal.window.settings.activity.default.reading.description = စာအုပ်များ၊ PDF များ၊ ဆောင်းပါးများ၊ အမှတ်အသားပြုထားသည့် စာပိုဒ်များနှင့် လမ်းညွှန်စာတမ်းများ
+
+journal.window.settings.activity.default.reading.name = စာဖတ်ခြင်း
+
+journal.window.settings.activity.default.reminder.description = မကြာမီ လုပ်ရမည့်ကိစ္စအတွက် သတိပေးချက်
+
+journal.window.settings.activity.default.reminder.name = သတိပေးချက်
+
+journal.window.settings.activity.default.social.description = လူမှုမီဒီယာ ကြည့်ရှုခြင်းနှင့် တုံ့ပြန်ဆက်သွယ်ခြင်း
+
+journal.window.settings.activity.default.social.name = လူမှုမီဒီယာ
+
+journal.window.settings.activity.default.terminal.description = ကွန်မန်းလိုင်းနှင့် shell အသုံးပြုချိန်များ
+
+journal.window.settings.activity.default.terminal.name = တာမီနယ်
+
+journal.window.settings.activity.default.travel.description = စီစဉ်ထားသည့် ခရီး
+
+journal.window.settings.activity.default.travel.name = ခရီးသွားခြင်း
+
+journal.window.settings.activity.default.video.description = မျက်နှာပြင်ပေါ်တွင် ဗီဒီယိုများနှင့် တိုက်ရိုက်ထုတ်လွှင့်သည့် အကြောင်းအရာများ ကြည့်ခြင်း
+
+journal.window.settings.activity.default.video.name = ဗီဒီယို
+
+journal.window.settings.activity.default.writing.description = စာတမ်းများ၊ မှတ်စုများနှင့် စာရှည်ရေးခြင်း
+
+journal.window.settings.activity.default.writing.name = စာရေးခြင်း
+
+journal.window.settings.activity.icon.placeholder = ဥပမာ၊ 🔬
+
+journal.window.settings.button.label.about = အကြောင်း
+
+journal.window.settings.button.label.activities = လုပ်ဆောင်ချက်များ
+
+journal.window.settings.button.label.activity.log = လုပ်ဆောင်ချက် မှတ်တမ်း
+
+journal.window.settings.button.label.add = + ထည့်
+
+journal.window.settings.button.label.add.activity = လုပ်ဆောင်ချက် ထည့်
+
+journal.window.settings.button.label.add.custom.activity = + ကိုယ်တိုင်သတ်မှတ်သည့် လုပ်ဆောင်ချက် ထည့်
+
+journal.window.settings.button.label.add.variant2 = ထည့်
+
+journal.window.settings.button.label.appearance = အပြင်အဆင်
+
+journal.window.settings.button.label.apply = သတ်မှတ်ချက် အသုံးပြု
+
+journal.window.settings.button.label.apply.color = အရောင် သတ်မှတ်
+
+journal.window.settings.button.label.apply.icon = အိုင်ကွန် သတ်မှတ်
+
+journal.window.settings.button.label.build.the.list = ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်
+
+journal.window.settings.button.label.cancel = ပယ်ဖျက်
+
+journal.window.settings.button.label.change = ပြောင်း
+
+journal.window.settings.button.label.check.now = အခု စစ်ဆေး
+
+journal.window.settings.button.label.clean.up.logs = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများ အပြီးဖျက်
+
+journal.window.settings.button.label.connect = ချိတ်ဆက်
+
+journal.window.settings.button.label.copy = ကူးယူ
+
+journal.window.settings.button.label.delete.logs = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများ အပြီးဖျက်
+
+journal.window.settings.button.label.disconnect = ချိတ်ဆက်မှု ဖြတ်
+
+journal.window.settings.button.label.done = ပြီးပြီ
+
+journal.window.settings.button.label.emoji = အီမိုဂျီ
+
+journal.window.settings.button.label.erase.face.data = မျက်နှာဆိုင်ရာ အချက်အလက် အပြီးဖျက်…
+
+journal.window.settings.button.label.erase.face.data.variant2 = မျက်နှာဆိုင်ရာ အချက်အလက် အပြီးဖျက်
+
+journal.window.settings.button.label.facets = ကဏ္ဍများ
+
+journal.window.settings.button.label.guide = လမ်းညွှန်
+
+journal.window.settings.button.label.icons = အိုင်ကွန်များ
+
+journal.window.settings.button.label.load.older = အဟောင်းများ ထပ်ဖွင့်
+
+journal.window.settings.button.label.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်
+
+journal.window.settings.button.label.mute = ကဏ္ဍကို အသံပိတ်
+
+journal.window.settings.button.label.no.icon = အိုင်ကွန် မထား
+
+journal.window.settings.button.label.no.icon.dot.only = အိုင်ကွန် မထား (အစက်သာပြ)
+
+journal.window.settings.button.label.preview = အစမ်းကြည့်
+
+journal.window.settings.button.label.profile = ပရိုဖိုင်
+
+journal.window.settings.button.label.show.older = အဟောင်းများ ပြ
+
+journal.window.settings.button.label.storage = သိုလှောင်မှု
+
+journal.window.settings.button.label.sync = ထပ်တူညှိ
+
+journal.window.settings.button.label.transcription = အသံကို စာသားပြောင်းခြင်း
+
+journal.window.settings.button.label.trash = အမှိုက်ပုံး
+
+journal.window.settings.button.label.try.again = ထပ်စမ်းပါ
+
+journal.window.settings.button.label.turn.on = ဖွင့်
+
+journal.window.settings.button.label.use.a.new.key = ကီးအသစ် သုံး
+
+journal.window.settings.button.label.use.emoji.instead = အီမိုဂျီ အစားထိုးသုံး
+
+journal.window.settings.button.label.vision = ပုံဖော်သိရှိမှု
+
+journal.window.settings.clues.add.add.back = ပြန်ထည့်
+
+journal.window.settings.clues.add.already.here = { $facet_name } တွင် ရှိပြီးသား
+
+journal.window.settings.clues.add.also.add = { $facet_name } သို့လည်း ထည့်
+
+journal.window.settings.clues.add.button = + အမည်ထည့်
+
+journal.window.settings.clues.add.create = "{ $name }" ကို { $facet_name } သို့ ထည့်
+
+journal.window.settings.clues.add.hint = { $facet_name } တစ်ခုတည်းနှင့် သက်ဆိုင်သည့် အမည်ကို မှတ်စုမရှိသေးသော်လည်း သဲလွန်စအဖြစ် ချက်ချင်း သုံးနိုင်သည်။
+
+journal.window.settings.clues.add.in.other.notes = { $quantity ->
+       *[other] { $name } သည် လောလောဆယ် { $other_facet } တွင် ရှိသည် (မှတ်စု { $count } ခု)။
+    }
+
+journal.window.settings.clues.add.in.other.plain = { $name } သည် လောလောဆယ် { $other_facet } တွင် ရှိသည်။
+
+journal.window.settings.clues.add.kept.out.here = { $facet_name } မှ ချန်ထားသည်
+
+journal.window.settings.clues.add.move.here = ဒီနေရာသို့ ရွှေ့
+
+journal.window.settings.clues.add.placeholder = ရှိပြီးသား အမည်များကို ရှာပါ သို့မဟုတ် အမည်အသစ် ရိုက်ထည့်ပါ
+
+journal.window.settings.clues.add.type.label = အမျိုးအစား
+
+journal.window.settings.clues.appearance.bridge.add = သဲလွန်စများ ထည့်
+
+journal.window.settings.clues.appearance.bridge.empty = ဒီကဏ္ဍနှင့် ဆက်စပ်ထားသည့် အမည် မရှိသေးပါ။
+
+journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
+       *[other] ဂျာနယ်က အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဒီဖော်ပြချက်နှင့် ဒီကဏ္ဍရှိ အမည် { $count } ခုကို သဲလွန်စအဖြစ် ဖတ်သည်။
+    }
+
+journal.window.settings.clues.appearance.bridge.review = သဲလွန်စများ ပြန်စစ်
+
+journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
+       *[other] ဒီကဏ္ဍ၏ အမည်များကို သဲလွန်စအဖြစ် မသုံးသေးပါ။ အသုံးပြုနေသည့် ကဏ္ဍအားလုံးတွင် ရှိသော မျှဝေထားသည့် အမည်များ၏ မှတ်စုများထဲမှ ထက်ဝက်ကျော် ဒီကဏ္ဍတွင် မရှိသောကြောင့် ဖြစ်သည်။
+    }
+
+journal.window.settings.clues.appearance.bridge.why = အကြောင်းရင်း ကြည့်
+
+journal.window.settings.clues.banner.added = { $entity_name } ကို { $facet_name } သို့ ထည့်ပြီး။
+
+journal.window.settings.clues.banner.dismiss = ပိတ်
+
+journal.window.settings.clues.banner.kept.out.many = အမည် { $count } ခုကို { $facet_name } မှ ချန်ထားသည်။
+
+journal.window.settings.clues.banner.kept.out.one = { $entity_name } ကို { $facet_name } မှ ချန်ထားသည်။
+
+journal.window.settings.clues.banner.moved.many = အမည် { $count } ခုကို { $to_facet } သို့ ရွှေ့ပြီး { $from_facet } မှ ချန်ထားသည်။
+
+journal.window.settings.clues.banner.moved.one = { $entity_name } ကို { $to_facet } သို့ ရွှေ့ပြီး { $from_facet } မှ ချန်ထားသည်။
+
+journal.window.settings.clues.banner.moved.up = { $quantity ->
+       *[other] ထိပ်ဆုံး { $cap } ခုစာရင်းထဲသို့ { $count } ခု တက်လာသည်။
+    }
+
+journal.window.settings.clues.banner.neighbor = { $quantity ->
+       *[other] { $other_facet } ၏ သဲလွန်စများထဲတွင် အမည် { $count } ခု ယခု ပေါ်လာသည်။
+    }
+
+journal.window.settings.clues.banner.partial = { $facet_name } တွင် { $total } ခုအနက် { $done } ခုကို အပ်ဒိတ်လုပ်ပြီး။ မပြောင်းနိုင်ခဲ့သည့် { $failed } ခုကို ထပ်စမ်းနိုင်ရန် ရွေးထားဆဲဖြစ်သည်။
+
+journal.window.settings.clues.banner.review = { $facet_name } ကို ပြန်စစ်
+
+journal.window.settings.clues.card.add.desc = ဖော်ပြချက် ထည့်
+
+journal.window.settings.clues.card.edit.desc = ဖော်ပြချက် တည်းဖြတ်
+
+journal.window.settings.clues.card.manage = သဲလွန်စများ ပြန်စစ်
+
+journal.window.settings.clues.card.meta.empty = အမည် မရှိသေးပါ
+
+journal.window.settings.clues.card.meta.listed = { $quantity ->
+       *[other] သဲလွန်စ { $cap } ခုအနက် { $listed } ခု
+    }
+
+journal.window.settings.clues.card.meta.listed.waiting = သဲလွန်စ { $cap } ခုအနက် { $listed } ခု · { $waiting } ခု စောင့်နေ
+
+journal.window.settings.clues.card.meta.none.shared = သဲလွန်စ { $cap } ခုအနက် 0 ခု · { $shared } ခု မျှဝေ
+
+journal.window.settings.clues.card.shift.added = ယခု +{ $count } ခု စာရင်းဝင်
+
+journal.window.settings.clues.detail.desc.edit = တည်းဖြတ်
+
+journal.window.settings.clues.detail.desc.empty = ဖော်ပြချက် မသတ်မှတ်ရသေးပါ။ ဂျာနယ်က "{ $facet_name }" ကို အခြားကဏ္ဍများနှင့် ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
+
+journal.window.settings.clues.detail.desc.label = ဒီသဲလွန်စများနှင့် တွဲဖတ်သည့် ဖော်ပြချက်
+
+journal.window.settings.clues.detail.heading = သဲလွန်စများ
+
+journal.window.settings.clues.detail.intro = ဂျာနယ်က အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဒီကဏ္ဍ၏ ဖော်ပြချက်နှင့် အောက်ပါအမည်များထဲမှ 20 အထိ ဖတ်သည်။ { $facet_name } နှင့် သက်ဆိုင်သည့် အမည်များ ထည့်ပါ၊ နေရာမှားနေသည့် အမည်များကို သက်ဆိုင်ရာကဏ္ဍသို့ ရွှေ့ပါ၊ သို့မဟုတ် ဒီကဏ္ဍနှင့် မသက်ဆိုင်သည်များကို ချန်ထားပါ။
+
+journal.window.settings.clues.filter.placeholder = { $facet_name } ရှိ အမည်များ စစ်ထုတ်
+
+journal.window.settings.clues.keepout.body.many.none = ထိုအမည်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ နောက်မှ အမည်တစ်ခုခုကို သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ ပြန်ထည့်နိုင်သည်။
+
+journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
+       *[other] ထိုအမည်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ထိုအမည်များ၏ { $facet_name } မှတ်စု { $notes } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်များ ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
+    }
+
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } ကို ဂျာနယ်ထဲမှာ ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ အချိန်မရွေး ပြန်ထည့်နိုင်သည်။
+
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+       *[other] { $entity_name } ကို ဂျာနယ်ထဲမှာ ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ၎င်း၏ { $facet_name } မှတ်စု { $count } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်ကို ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
+    }
+
+journal.window.settings.clues.keepout.heading.many = အမည် { $count } ခုကို { $facet_name } မှ ချန်ထားမည်လား။
+
+journal.window.settings.clues.keepout.heading.one = { $entity_name } ကို { $facet_name } မှ ချန်ထားမည်လား။
+
+journal.window.settings.clues.keepout.rescue.button = မှတ်စုများကို အခြားကဏ္ဍသို့ ရွှေ့
+
+journal.window.settings.clues.keepout.rescue.prompt = ထိုမှတ်စုများကို အခြားကဏ္ဍတွင် သိမ်းထားမည်လား။
+
+journal.window.settings.clues.keepout.submit = { $facet_name } မှ ချန်ထား
+
+journal.window.settings.clues.list.count = { $cap } ခုအနက် { $listed } ခု
+
+journal.window.settings.clues.list.heading = သဲလွန်စအဖြစ် သုံးသည့် အမည်များ
+
+journal.window.settings.clues.list.sub = တစ်နေ့တာအတွင်း ဒီအမည်များ ပါလာလျှင် အခိုက်အတန့်များကို { $facet_name } ထဲ ခွဲထည့်ရာတွင် အထောက်အကူဖြစ်သည်။
+
+journal.window.settings.clues.move.dest.label = { $from_facet } မှ ရွှေ့မည့်နေရာ
+
+journal.window.settings.clues.move.effect.many.none = အမည် { $entities } ခုကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
+
+journal.window.settings.clues.move.effect.many.notes = { $quantity ->
+       *[other] အမည် { $entities } ခုနှင့် ၎င်းတို့၏ { $from_facet } မှတ်စု { $notes } ခုကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
+    }
+
+journal.window.settings.clues.move.effect.one.none = { $entity_name } ကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
+
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+       *[other] { $entity_name } နှင့် ၎င်း၏ { $from_facet } မှတ်စု { $count } ခုကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
+    }
+
+journal.window.settings.clues.move.heading.many = အမည် { $count } ခုကို အခြားကဏ္ဍသို့ ရွှေ့
+
+journal.window.settings.clues.move.heading.one = { $entity_name } ကို အခြားကဏ္ဍသို့ ရွှေ့
+
+journal.window.settings.clues.move.submit = { $to_facet } သို့ ရွှေ့
+
+journal.window.settings.clues.overview.heading = ဂျာနယ်က ကဏ္ဍများကို ခွဲခြားသိပုံ
+
+journal.window.settings.clues.overview.intro = အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဂျာနယ်က အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် ထိုကဏ္ဍနှင့် အဓိက သက်ဆိုင်သည့် အမည် 20 အထိ ဖတ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်ပြီး အဓိကကဏ္ဍ မရှင်းသည့် အမည်များကို ချန်ထားသည်။ ထို့ကြောင့် ကဏ္ဍများတွင် တူညီစွာ ပါဝင်သည့် ကိရိယာများနှင့် လူများကြောင့် အခိုက်အတန့်များကို ကဏ္ဍမှား မထည့်မိပါ။
+
+journal.window.settings.clues.owner.footnote = ကိုယ့်အမည်က ကဏ္ဍတစ်ခုနှင့် တစ်ခုကို ခွဲခြားရာတွင် အထောက်အကူ မပြုသဖြင့် ဒီစာရင်းမှာ ဘယ်တော့မှ မပါဝင်ပါ။
+
+journal.window.settings.clues.ripple.enters.many = { $other_facet } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းဝင်မည့် အမည်များ၊ { $names }
+
+journal.window.settings.clues.ripple.enters.one = { $other_facet } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းဝင်မည့် အမည်၊ { $name } ({ $reason })
+
+journal.window.settings.clues.ripple.heading = သဲလွန်စများ ပြောင်းလဲပုံ
+
+journal.window.settings.clues.ripple.hint.many = ဒီအမည်များထဲမှ { $other_facet } နှင့် မသက်ဆိုင်သည်များ ရှိလျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
+
+journal.window.settings.clues.ripple.hint.one = ဒီအမည်က { $other_facet } နှင့် မသက်ဆိုင်လျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
+
+journal.window.settings.clues.ripple.leaves = { $facet_name } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းမှ ထွက်မည့် အမည်များ၊ { $names }
+
+journal.window.settings.clues.ripple.moves.up = { $facet_name } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းသို့ တက်မည့် အမည်များ၊ { $names }
+
+journal.window.settings.clues.ripple.none = မည်သည့်ကဏ္ဍ၏ ထိပ်ဆုံး သဲလွန်စ { $cap } ခုမျှ မပြောင်းပါ။
+
+journal.window.settings.clues.ripple.reason.majority = ကျန် အသုံးပြုနေသည့် ကဏ္ဍများတွင် ရှိသည့် ၎င်း၏ မှတ်စု { $remaining_total } ခုအနက် { $other_notes } ခုကို { $other_facet } တွင် သိမ်းထားမည်
+
+journal.window.settings.clues.ripple.reason.only.facet = ၎င်းအတွက် အသုံးပြုနေဆဲ တစ်ခုတည်းသော ကဏ္ဍမှာ { $other_facet } ဖြစ်မည်
+
+journal.window.settings.clues.ripple.reason.only.note = ကျန် အသုံးပြုနေသည့် ကဏ္ဍများထဲတွင် ၎င်း၏ တစ်ခုတည်းသော မှတ်စုကို { $other_facet } တွင် သိမ်းထားမည်
+
+journal.window.settings.clues.ripple.waiting = { $other_facet } ၏ စောင့်ဆိုင်းစာရင်း (နံပါတ် { $cap } နောက်) သို့ ဝင်မည့် အမည်များ၊ { $names }
+
+journal.window.settings.clues.row.hide.split = ကဏ္ဍအလိုက် ခွဲပြထားမှု ဖျောက်
+
+journal.window.settings.clues.row.keep.out = ချန်ထား
+
+journal.window.settings.clues.row.majority.notes = { $quantity ->
+       *[other] မှတ်စု { $total } ခုအနက် { $here } ခု ဒီမှာရှိ
+    }
+
+journal.window.settings.clues.row.move = ရွှေ့
+
+journal.window.settings.clues.row.only.here.none = ဒီမှာပဲရှိ · မှတ်စု မရှိသေး
+
+journal.window.settings.clues.row.only.here.notes = { $quantity ->
+       *[other] ဒီမှာပဲရှိ · မှတ်စု { $count } ခု
+    }
+
+journal.window.settings.clues.row.see.split = ကဏ္ဍအလိုက် ခွဲပြထားမှု ကြည့်
+
+journal.window.settings.clues.rules.actions = အမည် ရွှေ့ခြင်း သို့မဟုတ် ချန်ထားခြင်း။ အမည်တစ်ခုကို ရွှေ့လျှင် ၎င်း၏ မှတ်စုများကို ဒီကဏ္ဍမှ ရွေးထားသည့်ကဏ္ဍသို့ ရွှေ့ပြီး ဒီကဏ္ဍတွင် ချန်ထားမည်။ အမည်တစ်ခုကို ချန်ထားလျှင် ၎င်း၏ ယခင်မှတ်တမ်းကို မဖျက်ဘဲ ဒီကဏ္ဍနှင့် ၎င်း၏ သဲလွန်စများမှ ဖယ်ရှားမည်။ ဂျာနယ်ကလည်း ဒီကဏ္ဍသို့ အလိုအလျောက် ပြန်မထည့်တော့ပါ။
+
+journal.window.settings.clues.rules.excluded = စာရင်းတွင် မပါဝင်သည်များမှာ ကိုယ့်အမည်၊ ဖျောက်ထားသည့် အမည်များ၊ ကဏ္ဍတစ်ခုမှ ချန်ထားသည့် အမည်များနှင့် အသံပိတ်ထားသည့် ကဏ္ဍများ ဖြစ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်သည့် မှတ်စုစုစုပေါင်းကို တွက်ရာတွင် အသံပိတ်ထားသည့် ကဏ္ဍများကိုလည်း မထည့်တွက်ပါ။
+
+journal.window.settings.clues.rules.multi = အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုထက်ပို၍ ပါဝင်သောအမည်ကို အသုံးပြုနေသည့် ကဏ္ဍအားလုံးရှိ ထိုအမည်၏ သိမ်းထားသော မှတ်စုများထဲမှ ထက်ဝက်ကျော် ရှိသည့် ကဏ္ဍအောက်တွင်သာ ဖော်ပြသည်။ အရေအတွက်တူနေသော အမည်များနှင့် မှတ်စုမရှိသေးသော မျှဝေထားသည့် အမည်များကို မည်သည့်ကဏ္ဍတွင်မျှ သဲလွန်စအဖြစ် မသုံးပါ။
+
+journal.window.settings.clues.rules.mute = ကဏ္ဍတစ်ခုကို နောက်ရက်များအတွက် ဆက်မသုံးတော့ဘူးလား။ အသံပိတ်ထားလျှင် ယခင်မှတ်တမ်း မပျက်ပါ။ ထိုကဏ္ဍထဲသို့ အခိုက်အတန့်အသစ်များ မထည့်တော့ဘဲ ၎င်း၏ မှတ်စုများကြောင့် အသုံးပြုနေဆဲ အခြားကဏ္ဍများနှင့် ဆက်စပ်သည့် အမည်များ စာရင်းဝင်ရန်လည်း အတားအဆီး မဖြစ်တော့ပါ။
+
+journal.window.settings.clues.rules.order = ထိုကဏ္ဍတွင် သိမ်းထားသည့် မှတ်စုအများဆုံးကို အရင်၊ ထို့နောက် နောက်ဆုံးမှတ်စု ရက်စွဲ၊ ထို့နောက် အမည်အလိုက် စီသည်။ ပထမ 20 ခုကိုသာ ဖော်ပြပြီး ကျန်သည်များကို ရေတွက်ရုံသာ ရေတွက်သည်။
+
+journal.window.settings.clues.rules.single = အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုတည်းတွင်သာ ရှိပါက မှတ်စုမရှိသေးလျှင်ပင် သဲလွန်စအဖြစ် သုံးနိုင်သည်။
+
+journal.window.settings.clues.rules.trigger = ဒီသဲလွန်စ 20 ကို ဂျာနယ် ရွေးပုံ
+
+journal.window.settings.clues.section.desc = ကဏ္ဍများက ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။ ဂျာနယ်က ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် သဲလွန်စအဖြစ် သုံးသည့် အမည် 20 အထိကို သုံးပြီး နေ့စဉ် အခိုက်အတန့်များကို အသုံးပြုနေသည့် ကဏ္ဍများထဲ ခွဲထည့်သည်။
+
+journal.window.settings.clues.select.all = ပြထားသမျှ ရွေး
+
+journal.window.settings.clues.select.button = ရွေး
+
+journal.window.settings.clues.select.count = { $quantity ->
+       *[other] { $count } ခု ရွေးထားသည်
+    }
+
+journal.window.settings.clues.select.done = ပြီးပြီ
+
+journal.window.settings.clues.select.keep.out = ချန်ထား
+
+journal.window.settings.clues.select.move = ရွှေ့မည့်နေရာ ရွေး…
+
+journal.window.settings.clues.shared.listed.in = { $quantity ->
+       *[other] { $other_facet } အတွက် သဲလွန်စ (ဟိုမှာ မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဒီမှာ { $here } ခု)
+    }
+
+journal.window.settings.clues.shared.none = { $facets } နှင့် မျှဝေထားသည် · မှတ်စု မရှိသေး
+
+journal.window.settings.clues.shared.open = { $other_facet } ဖွင့်
+
+journal.window.settings.clues.shared.summary = { $quantity ->
+       *[other] { $facet_name } တွင် အမည် { $count } ခု၊ ဒီမှာ သဲလွန်စအဖြစ် မသုံးပါ
+    }
+
+journal.window.settings.clues.shared.tied = { $facets } တွင် မျှဝေထားသည် · ဘယ်နေရာမှာမှ သဲလွန်စအဖြစ် မသုံးပါ
+
+journal.window.settings.clues.shared.waiting.in = { $quantity ->
+       *[other] { $other_facet } တွင် နံပါတ် { $cap } နောက်၌ စောင့်နေသည် (ဟိုမှာ မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဒီမှာ { $here } ခု)
+    }
+
+journal.window.settings.clues.state.empty = { $facet_name } တွင် အမည် မရှိသေးပါ။ ဒီကဏ္ဍအတွက် အရေးပါသည့် လူ၊ ပရောဂျက် သို့မဟုတ် ကိရိယာများကို အပေါ်မှာ ထည့်ပါ။ သို့မဟုတ် တစ်နေ့တာအတွင်း ၎င်းတို့ ပါလာသည့်အခါ ဂျာနယ်က ထည့်ပေးမည်။
+
+journal.window.settings.clues.state.error.body = ဂျာနယ်မှ သဲလွန်စစာရင်းကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.clues.state.error.heading = သဲလွန်စများ ဖွင့်မရပါ
+
+journal.window.settings.clues.state.loading = ဂျာနယ်က သဲလွန်စအဖြစ် သုံးသည့် အမည်များကို ဖတ်နေသည်…
+
+journal.window.settings.clues.state.muted = { $facet_name } ကို အသံပိတ်ထားသည်။ ဂျာနယ်က အသံပိတ်ထားသည့် ကဏ္ဍများထဲ အခိုက်အတန့်အသစ်များ မထည့်ပါ။ အခြားကဏ္ဍများအတွက် သဲလွန်စရွေးရာတွင်လည်း ၎င်းတို့၏ မှတ်စုများကို မရေတွက်ပါ။ ပြန်အသုံးပြုရန် အပေါ်မှာ အသံပြန်ဖွင့်ပါ။
+
+journal.window.settings.clues.state.no.match = "{ $query }" နှင့် ကိုက်ညီသည့် အမည် မရှိပါ။
+
+journal.window.settings.clues.state.retry = ထပ်စမ်းပါ
+
+journal.window.settings.clues.state.shared.only = ဒီမှာ သဲလွန်စအဖြစ် သုံးသည့် အမည် မရှိသေးပါ။ အသုံးပြုနေသည့် ကဏ္ဍများရှိ { $facet_name } နှင့် မျှဝေထားသော အမည်များ၏ မှတ်စုများထဲမှ ထက်ဝက်ကျော် ဒီမှာ မရှိပါ။ { $facet_name } တစ်ခုတည်းနှင့် သက်ဆိုင်သည့် အမည် ထည့်ပါ၊ သို့မဟုတ် နေရာမှားနေသည့် အမည်များကို အခြားကဏ္ဍများမှ ဒီနေရာသို့ ရွှေ့ပါ။
+
+journal.window.settings.clues.state.single.facet = လောလောဆယ် အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုသာ ရှိသည်။ နောက်ကဏ္ဍတစ်ခု ထည့်လျှင် ဂျာနယ်က ၎င်းတို့ကို ခွဲခြားရန် ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် သဲလွန်စအမည် 20 အထိ ဖတ်မည်။
+
+journal.window.settings.clues.tab.clues = သဲလွန်စများ
+
+journal.window.settings.clues.tab.telling.apart = ကဏ္ဍများ ခွဲခြားခြင်း
+
+journal.window.settings.clues.tab.your.facets = ကိုယ့်ကဏ္ဍများ
+
+journal.window.settings.clues.waiting.next = အပေါ်မှာ နေရာလွတ်လာလျှင် နောက်ဝင်မည့် အမည်များ၊ { $names }
+
+journal.window.settings.clues.waiting.note = ဂျာနယ်က ပထမဆုံး အမည် { $cap } ခုကိုသာ သဲလွန်စအဖြစ် ဖတ်သည်။ ဒီမှာ နေရာမှားနေသည့် အမည်များကို ရွှေ့ထားလျှင် သို့မဟုတ် ချန်ထားလျှင် ထိပ်ဆုံး { $cap } ခုကို ရှင်းလင်းချိန်တွင် မလိုသည့်အမည်များ စာရင်းထဲ တက်မလာပါ။
+
+journal.window.settings.clues.waiting.summary = { $quantity ->
+       *[other] နံပါတ် { $cap } နောက်တွင် နောက်ထပ် { $count } ခု စောင့်နေသည်
+    }
+
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = အပြီးဖျက်ထားသည်များကို အရန်မိတ္တူများမှပါ ဖယ်ရှားရန် ဖွင့် သို့မဟုတ် ပိတ်ထားသည်။
+
+journal.window.settings.config.detail.backend = နောက်ခံလုပ်ဆောင်စနစ် မမှန်ပါ။{ $slot1 }{ $backend }။ အောက်ပါတို့ထဲမှ တစ်ခု ဖြစ်ရမည်။{ $slot2 }{ $allowed }
+
+journal.window.settings.config.detail.erase.window.days = အမှိုက်ပုံးမှ အပြီးမဖျက်မီ ရက်အရေအတွက်သည်{ $slot1 }{ $min }{ $slot2 }မှ{ $slot3 }{ $max } အထိ ကိန်းပြည့် ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.home.timezone.must.be.a.name = အိမ်စံတော်ချိန်ဇုန်သည် { $slot1 } ကဲ့သို့ အမည်တစ်ခု ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.macos.backend = နောက်ခံလုပ်ဆောင်စနစ် မမှန်ပါ။ { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ { $slot2 } ကို သုံးပါ။
+
+journal.window.settings.config.detail.no.section.specified = အပိုင်း မသတ်မှတ်ထားပါ
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = ပိုင်ရှင်အမည်သည် လမ်းကြောင်း မဖြစ်ရပါ။
+
+journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ပရိုဖိုင်ပုံ အကြံပြုချက်များသည် ကွန်ပျူတာပေါ်ရှိ ဂျာနယ်တွင်သာ လည်ပတ်သည်။
+
+journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.condition.not.object = { $name } သည် object ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.gate.not.object = processing gate သည် object ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.mode.invalid = processing mode သည် realtime သို့မဟုတ် deferred ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.not.object = processing သည် object ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } ကို HH:MM ပုံစံဖြင့် ရေးရမည်။
+
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.providers.byo.thinking.budget.must.be = providers.byo_thinking_budget သည် 0, 8192, 16384, 32768 ထဲမှ တစ်ခု ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.request.must.be.an.object = တောင်းဆိုချက်သည် object ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.section.must.be.an.object = အပိုင်းသည် object ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.transcribe.parakeet.cpp.device.must.be = transcribe.parakeet-cpp.device သည် auto, cpu ထဲမှ တစ်ခု ဖြစ်ရမည်။
+
+journal.window.settings.config.detail.unknown.section = မသိသော အပိုင်း၊{ $slot1 }{ $section }
+
+journal.window.settings.consent.facet.delete.copy.back.back = နောက်သို့
+
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ငန်းတစ်ခုက ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ဒီကဏ္ဍကို ဖျက်
+
+journal.window.settings.consent.facet.delete.copy.cancel.cancel = ပယ်ဖျက်
+
+journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = အခု အပြီးဖျက်
+
+journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲမှာ မရှိတော့ပါ။
+
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
+
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။ ဒီကဏ္ဍကို ဖျက်ရန် အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ။
+
+journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = ဒီကဏ္ဍထဲရှိ အရာအားလုံးကို အပြီးဖျက်မည်။
+
+journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.the.facet = ဒီကဏ္ဍထဲရှိ အရာအားလုံးကို ရွှေ့မည်။
+
+journal.window.settings.consent.facet.delete.copy.list.its.activity.log = ၎င်း၏ လုပ်ဆောင်ချက် မှတ်တမ်း
+
+journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = ၎င်း၏ ဆက်တင်များနှင့် ၎င်းရှာဖွေသည့် လုပ်ဆောင်ချက်များ
+
+journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = ၎င်းတွေ့ရှိသည့် လုပ်ဆောင်ချက်များနှင့် ၎င်းတို့အကြောင်း ရေးထားသည့်စာ
+
+journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = ၎င်းနှင့်ဆက်စပ်သည့် မှတ်သားထားသည့် အရာများအကြောင်း သိမ်းထားသော မှတ်စုများ
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်ပြီး ဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်ပြီး ဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။
+
+journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
+
+journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = ဒီအမည်ပေးထားသည့် ကဏ္ဍအသစ်တွင် ထိုအပိုင်းများကို သိမ်းထားမည်။
+
+journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = အမှိုက်ပုံး ဖွင့်
+
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+
+journal.window.settings.consent.facet.delete.copy.recover.recover = ပြန်ယူ
+
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = ပြန်ယူလျှင် အမှိုက်ပုံးထဲတွင် ရှိနေစဉ်က ဂျာနယ်ထဲ ဝင်လာသည်များကို ဒီကဏ္ဍထဲ ခွဲမထည့်ပါ။ အခြားကဏ္ဍနှင့် မျှဝေထားသည့် အပိုင်းတစ်ခုလည်း ဒီကဏ္ဍထဲ ပြန်မရောက်နိုင်ပါ။
+
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ဒီကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်ထားသည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်၏ အခြားနေရာများရှိ အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ဒီကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
+
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ဒီကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်ထားသည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်၏ အခြားနေရာများရှိ အနှစ်ချုပ်များလည်း မူလနေရာမှာ ဆက်ရှိပြီး ဒီကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
+
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ ရွှေ့မရပါ
+
+journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = ဒီကဏ္ဍကို ဖျက်မည်လား။
+
+journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = ဒီကဏ္ဍကို အခု အပြီးဖျက်မည်လား။
+
+journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+
+journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
+
+journal.window.settings.consent.settings.feedback.close.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ပိတ်
+
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ဒီကွန်ပျူတာမှ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ပိတ်မည်လား။
+
+journal.window.settings.consent.settings.feedback.keep.it.closed = ဆက်ပိတ်ထား
+
+journal.window.settings.consent.settings.feedback.keep.it.open = ဆက်ဖွင့်ထား
+
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ဒီကွန်ပျူတာပေါ်ရှိ လူတိုင်းကို ဂျာနယ် ဖွင့်သုံးခွင့်ပေးမည်လား။
+
+journal.window.settings.consent.settings.feedback.yes.open.it = ဟုတ်ကဲ့၊ ဖွင့်
+
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ အေးဂျင့်များထံမှာ ဆက်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ ထိုအေးဂျင့်ထံမှာ ဆက်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = ပြန်ယူနေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က ပြန်ထည့်ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။
+
+journal.window.settings.consent.trash.copy.audio.audio = အသံ
+
+journal.window.settings.consent.trash.copy.backuplink.backup = အရန်မိတ္တူ →
+
+journal.window.settings.consent.trash.copy.body.body.data = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်
+
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = ဒီနောက် ထိုအရာများကို ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = ဒီနောက် ဒီအရာကို ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = အခြားလုပ်ငန်းတစ်ခုက ဒီအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.cancel.cancel = ပယ်ဖျက်
+
+journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = အမှိုက်ပုံးကို ရှင်းမည်လား။
+
+journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = အမှိုက်ပုံးသို့ ရွှေ့နေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က ရွှေ့ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။
+
+journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it = ဂျာနယ်က အခြားဖိုင်တွဲတွင် ရှိစဉ် ပြုလုပ်ခဲ့သည့် အရန်မိတ္တူများသည် မူလအတိုင်း ကျန်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.emptyfailed.couldn.t.empty.the.trash.what = အမှိုက်ပုံး ရှင်းမရပါ။ ဒီစာရင်းရှိ အရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.emptytrash.empty.trash = အမှိုက်ပုံး ရှင်း
+
+journal.window.settings.consent.trash.copy.entityhidden.hidden = ဖျောက်ထားသည်
+
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = ပြန်ယူသည့်အခါ ဖျောက်ထားလျက် ပြန်ရောက်မည်။
+
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = ဒီအမည်နှင့် အခြားမှတ်သားထားသည့် အရာတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် ဒီအရာကို ၎င်းနှင့်အတူ သီးခြား ပြန်ထည့်မည်။
+
+journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = အပြီးဖျက်မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = အပြီးဖျက်မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.erasenow.erase.now = အခု အပြီးဖျက်
+
+journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = မကြာမီ အပြီးဖျက်မည်
+
+journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = အမှိုက်ပုံးကို ဖွင့်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။
+
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = ဒီအမည်နှင့် အခြားကဏ္ဍတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ဒီကဏ္ဍကို ပြန်ထည့်မည်။
+
+journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = ထိုအရာများ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+
+journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = နောက်ထပ် 1 ခု အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+
+journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = ထိုအရာ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+
+journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = ဂျာနယ်က B2 အတွက် သုံးသည့် ကီးသည် ဖိုင်များကို မဖျက်နိုင်သဖြင့် B2 က မိတ္တူများကို ဖျောက်ထားသည်။ bucket ထဲမှာ ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဖျောက်ထားသည့်ဖိုင်များကို lifecycle စည်းမျဉ်းက ဖယ်ရှားသည်အထိ ၎င်းတို့ ဆက်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.imported.things.you.imported = ထည့်သွင်းခဲ့သည့် အရာများ
+
+journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှု ဂျာနယ်ထဲမှာ မရှိတော့သဖြင့် ဒီအရာကို ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှု အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = ဖိုင်တစ်ဖိုင်စီ၏ တည်နေရာကို ဂျာနယ် မမှတ်သားမီ သိမ်းဆည်းခဲ့သည့် မီဒီယာကို မော်ကွန်းမှ ဘေးကင်းစွာ ထုတ်မရပါ။ ထို့ကြောင့် မော်ကွန်းထဲမှာ ဆက်သိမ်းထားသည်။
+
+journal.window.settings.consent.trash.copy.location.location = တည်နေရာ
+
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = bucket က ဖိုင်များကို မဖျက်နိုင်အောင် သော့ခတ်ထားနိုင်သည်။ သော့ခတ်မှုများ ကုန်ဆုံးပြီး ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှုပေးသူ၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ မိတ္တူများ ဆက်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = ထိုအရာများမှ ဂျာနယ်၏ အခြားနေရာတွင် ဖန်တီးထားသည်များထဲမှ အချို့တွင် ထိုအရာများအကြောင်း ပါနေနိုင်သည်။
+
+journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = ထိုအရာမှ ဂျာနယ်၏ အခြားနေရာတွင် ဖန်တီးထားသည်များထဲမှ အချို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
+
+journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = ထိုအရာများအကြောင်း ပါသည့် ဂျာနယ်၏ အခြားနေရာရှိ အချက်အလက်များကို အပြီးမဖျက်ပါ။
+
+journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = ထိုအရာအကြောင်း ပါသည့် ဂျာနယ်၏ အခြားနေရာရှိ အချက်အလက်များကို အပြီးမဖျက်ပါ။
+
+journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = ထိုအရာများ ပေါင်းစည်းထားခဲ့သည့် ကဏ္ဍ ဂျာနယ်ထဲမှာ မရှိတော့သဖြင့် ထိုအရာများကို ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = ပြန်ယူလျှင် ပေါင်းစည်းပြီးနောက် ကျန်ခဲ့သည့် နေရာ၊ မည်သည့်ကဏ္ဍထဲမှာမှ မဟုတ်သည့်နေရာသို့ ပြန်ထည့်မည်။
+
+journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = အပိုင်းထဲတွင် ဒီဖိုင်၏ နေရာ၌ အခြားဖိုင်တစ်ခု ရှိနေသရွေ့ ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်းတို့၏ မူရင်းမီဒီယာများကိုလည်း အတူ အပြီးဖျက်မည်။
+
+journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်း၏ မူရင်းမီဒီယာကိုလည်း အတူ အပြီးဖျက်မည်။
+
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = ပြန်ယူလျှင် မူလအပိုင်းထဲ ပြန်ထည့်မည်။ သိမ်းထားမှု ဆက်တင်များအရ အမှတ်အသားပြုထားဆဲဆိုလျှင် ပင်မစာမျက်နှာ၏ စာရင်းကို နောက်တစ်ကြိမ် ပြန်လုပ်သည့်အခါ စာရင်းထဲ ပြန်ပါမည်။
+
+journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = ၎င်း၏ အပိုင်း ဂျာနယ်ထဲမှာ မရှိတော့သဖြင့် ဒီအရာကို ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = ၎င်း၏ အပိုင်း အမှိုက်ပုံးထဲမှာ ရှိသည်။ အပိုင်းကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = ၎င်းတို့၏ အပိုင်းများနှင့် ၎င်းတို့မှ ဖန်တီးထားသမျှကို အတူ အပြီးမဖျက်ပါ။
+
+journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = ၎င်း၏ အပိုင်းနှင့် ၎င်းမှ ဖန်တီးထားသမျှကို အတူ အပြီးမဖျက်ပါ။
+
+journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = ဂျာနယ်ထဲရှိ အခြားအရာများ
+
+journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 1 မှ 30 အထိ ကိန်းတစ်ခု ရွေးပါ။
+
+journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = ၎င်း၏ အပိုင်းကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.consent.trash.copy.recover.recover = ပြန်ယူ
+
+journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = ပြန်ယူ၍ မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။
+
+journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = ပြန်ယူ၍ မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။
+
+journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = ဒီကဏ္ဍအမည်က ယခု အခြားကဏ္ဍတစ်ခုကို ညွှန်းနေသဖြင့် ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = ပြန်ယူပြီး အစားထိုး
+
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = ဒီအမည်နှင့် အခြားကဏ္ဍတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ဒီကဏ္ဍကို ပြန်ထည့်မည်။
+
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = ရွေးထားသည့် ကဏ္ဍ 1 ခုနှင့် အမည်တူသည့် ကဏ္ဍတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် အမည်တူကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ရွေးထားသည့်ကဏ္ဍကို ပြန်ထည့်မည်။
+
+journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = ပြန်ယူပြီး အစားထိုးမည်လား။
+
+journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = တူညီသည့် အပိုင်း ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ။ ပြန်ယူလျှင် ထိုမိတ္တူကို အစားထိုးမည်။
+
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = ထည့်သွင်းပေးခဲ့သည်များထဲမှ အချို့ ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ။ ပြန်ယူလျှင် ထိုမိတ္တူများကို အစားထိုးမည်။
+
+journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = တူညီသည့် ကိုယ်လက်လေ့ကျင့်ခန်း ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ။ ပြန်ယူလျှင် ထိုမိတ္တူကို အစားထိုးမည်။
+
+journal.window.settings.consent.trash.copy.screen.screen = မျက်နှာပြင်
+
+journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.things.from.your = အပြီးဖျက်ထားသည်များကို အရန်မိတ္တူများမှပါ ဖယ်ရှား
+
+journal.window.settings.consent.trash.copy.settingmore.how.this.works = အလုပ်လုပ်ပုံ
+
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ၎င်းပါဝင်သည့် အရန်မိတ္တူတစ်ခုစီကို ၎င်းမပါဘဲ ပြန်ရေးသည်။ ထို့နောက် သိုလှောင်ရာက ခွင့်ပြုသည့်နေရာတွင် ၎င်းယူထားသည့် နေရာကို ရှင်းသည်။ အရန်မိတ္တူတစ်ခုမျှ မပျောက်ပါ။ မည်သည့်အရန်မိတ္တူမှမဆို ဂျာနယ်ကို ပြန်ယူနိုင်ဆဲ ဖြစ်သည်။
+
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = ဂျာနယ်ထဲတွင် အပြီးဖျက်ခြင်းကို သတ်မှတ်ချိန်အတိုင်း အမြဲလုပ်သည်။ အရန်သိမ်းခြင်း ခဏရပ်ထားလျှင် သို့မဟုတ် သိုလှောင်ရာကို ချိတ်ဆက်မရလျှင် အရန်မိတ္တူများမှ တတ်နိုင်ချိန်တွင် ဆက်ဖယ်ရှားမည်။
+
+journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = ဆက်သိမ်းထားသည့် အရာတစ်ခုက အပြီးဖျက်ခဲ့သည့် အရာနှင့် တူညီလျှင်၊ ဥပမာ ဖိုင်တစ်ဖိုင်တည်း၏ မိတ္တူဖြစ်လျှင် ထိုအစိတ်အပိုင်းက ဆက်သိမ်းထားသည့်အရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။
+
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = ယခင် အရန်သိမ်းရာနေရာ၊ ဂျာနယ်က အခြားဖိုင်တွဲတွင် ရှိစဉ် ပြုလုပ်ခဲ့သည့် အရန်မိတ္တူများ၊ ဖိုင်တစ်ခုစီ၏ တည်နေရာကို ဂျာနယ် မမှတ်သားမီ သိမ်းခဲ့သည့် မီဒီယာ၊ အခြားစက်များ ပြုလုပ်ခဲ့သည့် မိတ္တူများနှင့် ဂျာနယ်က ဒီလုပ်ဆောင်ချက်ကို မလုပ်နိုင်မီ အပြီးဖျက်ခဲ့သည့် အရာများ အကျုံးမဝင်ပါ။
+
+journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = ဆက်သိမ်းထားသည့် အချက်အလက်များ၊ ဥပမာ လူတစ်ဦး၏ အသေးစိတ်အချက်အလက်များထဲတွင် ဂျာနယ်က ၎င်းအကြောင်း ရေးခဲ့သည့် စာကြောင်းများသည် အပြီးမဖျက်မီက အရန်မိတ္တူများတွင် ကျန်နေနိုင်သည်။
+
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = လက်ရှိ အရန်သိမ်းရာနေရာရှိ အရန်မိတ္တူများ၊ ဒီဂျာနယ်ကို ပြန်မယူမီက သိမ်းထားသော အရန်မိတ္တူများ အပါအဝင်နှင့် မီဒီယာမော်ကွန်းများ အကျုံးဝင်သည်။ မီဒီယာမော်ကွန်းတွင် ရှိနေဆဲ မီဒီယာကို သိမ်းထားသည်။
+
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "အခု အပြီးဖျက်" တွင် ဒီရွေးစရာကို တစ်ကြိမ်စီ အမှန်ခြစ်မထားဘဲ ပြသည်။ သတ်မှတ်ရက်တွင် အမှိုက်ပုံးက အပြီးဖျက်သည့်အရာများ အရန်မိတ္တူများမှာ ဆက်ရှိသည်။
+
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "အခု အပြီးဖျက်" တွင် အစကတည်းက အမှန်ခြစ်ထားသည်။ သတ်မှတ်ရက်တွင် အမှိုက်ပုံးက အပြီးဖျက်သည့်အရာများကို အရန်မိတ္တူများမှလည်း ဖယ်ရှားမည်။
+
+journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = ထိုကဏ္ဍများထဲ ခွဲထည့်ထားသည့် အပိုင်းများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = ထိုကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = ရှင်းလင်းချိန်တွင် အမှိုက်ပုံးထဲ ရှိခဲ့သည့် လူများနှင့် အပိုင်းများအတွက် ပြောသူအချက်အလက်များ ကျန်နေသည်။
+
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = ပြန်ယူလျှင် ရှင်းလင်းခဲ့သည်များကို ပြန်ထည့်မည်။ တူညီသော အပိုင်းများနှင့် လူများအတွက် နောက်ပိုင်း ပြန်လုပ်ထားသည်များကို အမည်ပေးထားသည့် ပြောသူများ အပါအဝင် အစားထိုးမည်။
+
+journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = ထိုအရာများမှ ဂျာနယ်၏ အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာများအကြောင်း ပါနေနိုင်သည်။
+
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ထိုအရာမှ ဂျာနယ်၏ အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
+
+journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = အပြီးဖျက်ခဲ့သည်များကို အရန်မိတ္တူများမှ ဖယ်ရှားနေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ပြန်ဆက်လုပ်သည်။
+
+journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှုမှ လာသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = ၎င်းထဲရှိ ထည့်သွင်းမှုနှင့် သိမ်းထားသည့်ဖိုင်ကိုလည်း အတူ အပြီးဖျက်မည်။
+
+journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = ၎င်းထဲရှိ ထည့်သွင်းမှုကိုလည်း အတူ အပြီးဖျက်မည်။
+
+journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = ဒီအရာကို အမှိုက်ပုံးသို့ ရွှေ့နေဆဲဖြစ်သည်။ ပြီးလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = အမှိုက်ပုံးသို့ ရွှေ့နေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က ရွှေ့ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။ ပြီးလျှင် ပြန်ယူနိုင်သည် သို့မဟုတ် အပြီးဖျက်နိုင်သည်။
+
+journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = ၎င်းထဲတွင် ထည့်သွင်းမှုတစ်ခုလည်း ပါသည်။
+
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = ၎င်း၏ တစ်စိတ်တစ်ပိုင်း လာရာ ထည့်သွင်းမှုကို အရင် ပြန်ယူပါ။ ထိုထည့်သွင်းမှု အမှိုက်ပုံးထဲမှာ ရှိသည်။
+
+journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = ဂျာနယ်ထဲတွင် အခြားမှတ်သားထားသည့် အရာတစ်ခုက ၎င်း၏နေရာ၌ ရှိနေ၍ ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = မိတ္တူများ မရှိတော့ကြောင်း သေချာစေရန် bucket ၏ ဗားရှင်းသိမ်းမှု၊ lifecycle နှင့် သော့ခတ်မှု ဆက်တင်များကို စစ်ဆေးပါ။
+
+journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များ၏ ယခင်ဗားရှင်းများကို သိမ်းထားသည်။ ထိုဗားရှင်းများကို ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှုပေးသူ၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ မိတ္တူများ bucket ထဲတွင် ရှိနေမည်။
+
+journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = ယခု လုပ်နေသည့် အရန်သိမ်းမှု ပြီးလျှင် ဒီလုပ်ဆောင်ချက် စမည်။
+
+journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits = ထိုအရာများမှ ဖြစ်လာပြီး အမှိုက်ပုံးထဲ သီးခြားရှိနေသည့် အပိုင်းကိုလည်း အတူ အပြီးဖျက်မည်။
+
+journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = ထိုအရာမှ ဖြစ်လာပြီး အမှိုက်ပုံးထဲ သီးခြားရှိနေသည့် အပိုင်းကိုလည်း အတူ အပြီးဖျက်မည်။
+
+journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = ယခု ဂျာနယ်က အရန်မိတ္တူ သိုလှောင်ရာကို ချိတ်ဆက်မရပါ။ ဆက်ကြိုးစားနေသည်။
+
+journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = အရန်သိမ်းမှု ခဏရပ်ထားသဖြင့် ၎င်းကို ဆက်လုပ်ချိန်တွင် ဒီလုပ်ဆောင်ချက် ဆောင်ရွက်မည်။
+
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် အပိုင်းများနှင့် ထည့်သွင်းမှုများကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲမှာ ရှိသည်။
+
+journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = အကြောင်းရင်းနှင့် လုပ်နိုင်သည်များ
+
+journal.window.settings.consent.trash.copy.whyonly.why = အကြောင်းရင်း
+
+journal.window.settings.credentials.environment.unconfigured = { $environment_variable }{ $slot1 }မသတ်မှတ်ထားပါ။
+
+journal.window.settings.disclosure.label.how.this.works = အလုပ်လုပ်ပုံ
+
+journal.window.settings.disclosure.label.how.to.find.it = ရှာဖွေနည်း
+
+journal.window.settings.disclosure.label.how.to.get.your.key = ကီး ရယူနည်း
+
+journal.window.settings.disclosure.label.installation.and.licenses = ထည့်သွင်းခြင်းနှင့် လိုင်စင်များ
+
+journal.window.settings.faces.state.off.note = ပရိုဖိုင်ပုံများကို ဖျောက်ထားပြီး မျက်နှာအသစ်များကို မရှာပါ။ မည်သည့်အရာကိုမျှ အပြီးမဖျက်ခဲ့ပါ။ ပုံများ ပြန်ပြရန် အချိန်မရွေး ပြန်ဖွင့်နိုင်သည်။
+
+journal.window.settings.faces.state.on.note = ဒါကို ပိတ်လျှင် ရွေးထားသော ပရိုဖိုင်ပုံများကို ဂျာနယ်တစ်လျှောက် ဖျောက်ထားပြီး မျက်နှာအသစ်များကို ဆက်မရှာတော့ပါ။ မည်သည့်အရာကိုမျှ အပြီးမဖျက်ပါ။
+
+journal.window.settings.facet.action.labels.activity.add.added.an.activity = လုပ်ဆောင်ချက်တစ်ခု ထည့်ပြီး
+
+journal.window.settings.facet.action.labels.activity.create.created.an.activity = လုပ်ဆောင်ချက်တစ်ခု ဖန်တီးပြီး
+
+journal.window.settings.facet.action.labels.activity.remove.removed.an.activity = လုပ်ဆောင်ချက်တစ်ခု ဖယ်ရှားပြီး
+
+journal.window.settings.facet.action.labels.activity.update.updated.an.activity = လုပ်ဆောင်ချက်တစ်ခု အပ်ဒိတ်လုပ်ပြီး
+
+journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = နောက်ထပ် အမည်တစ်ခု ထည့်ပြီး
+
+journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = မှတ်သားထားသည့် အရာတစ်ခုကို ဆက်စပ်ပြီး
+
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = မှတ်သားထားသည့် အရာတစ်ခု၏ ဆက်စပ်မှုကို ဖြုတ်ပြီး
+
+journal.window.settings.facet.action.labels.entity.update.updated.an.entity = မှတ်သားထားသည့် အရာတစ်ခုကို အပ်ဒိတ်လုပ်ပြီး
+
+journal.window.settings.facet.action.labels.facet.create.created.this.facet = ဒီကဏ္ဍကို ဖန်တီးပြီး
+
+journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ဒီကဏ္ဍကို အသံပိတ်ပြီး
+
+journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = ဒီကဏ္ဍအမည် ပြောင်းပြီး
+
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ဒီကဏ္ဍကို အသံပြန်ဖွင့်ပြီး
+
+journal.window.settings.facet.action.labels.facet.update.updated.this.facet = ဒီကဏ္ဍကို အပ်ဒိတ်လုပ်ပြီး
+
+journal.window.settings.facet.color.bronze = ကြေးညိုရောင်
+
+journal.window.settings.facet.color.burnt.orange = လိမ္မော်ညိုရောင်
+
+journal.window.settings.facet.color.dark = အရောင်ရင့်
+
+journal.window.settings.facet.color.forest = တောစိမ်းရောင်
+
+journal.window.settings.facet.color.gold.swatch = ရွှေရောင် နမူနာ
+
+journal.window.settings.facet.color.gold.warning = ရွှေရောင် သတိပေးချက်
+
+journal.window.settings.facet.color.olive.swatch = သံလွင်စိမ်းရောင် နမူနာ
+
+journal.window.settings.facet.color.orange.gold = လိမ္မော်ရွှေရောင်
+
+journal.window.settings.facet.color.orange.green = လိမ္မော်စိမ်းရောင်
+
+journal.window.settings.facet.color.orange.swatch = လိမ္မော်ရောင် နမူနာ
+
+journal.window.settings.facet.color.success = အောင်မြင်မှု
+
+journal.window.settings.facet.color.warning = သတိပေးချက်
+
+journal.window.settings.facet.mute = အသံပိတ်
+
+journal.window.settings.facet.mute.name = { $title }{ $slot1 }ကို အသံပိတ်
+
+journal.window.settings.facet.mute.scope.note = ယခင်မှတ်တမ်းနှင့် မှတ်စုများ မပျက်ပါ။ ဒီကဏ္ဍထဲ အခိုက်အတန့်အသစ်များ ဆက်မထည့်တော့ဘဲ ပုံမှန်မြင်ကွင်းများနှင့် သဲလွန်စများမှ ဖျောက်ထားမည်။
+
+journal.window.settings.facet.mute.toast = "{ $facet }" ကို အသံပိတ်ပြီး။ ယခင်မှတ်တမ်းနှင့် မှတ်စုများ ကျန်ရှိမည်။ ဒီနေရာမှာ အခိုက်အတန့်အသစ်များ မထည့်တော့ပါ။
+
+journal.window.settings.facet.mute.toast.unmute = အသံပြန်ဖွင့်
+
+journal.window.settings.facet.receipt.erase.date = ပြန်မယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
+
+journal.window.settings.facet.receipt.erase.failed = ထိုကဏ္ဍကို အပြီးဖျက်မရပါ
+
+journal.window.settings.facet.receipt.erased = ကဏ္ဍကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
+
+journal.window.settings.facet.receipt.recover.failed = ထိုကဏ္ဍကို ပြန်ယူ၍ မရပါ
+
+journal.window.settings.facet.receipt.recovered = ကဏ္ဍကို ပြန်ယူပြီး
+
+journal.window.settings.facet.unmute = အသံပြန်ဖွင့်
+
+journal.window.settings.facet.unmute.name = { $title }{ $slot1 }ကို အသံပြန်ဖွင့်
+
+journal.window.settings.facets.detail.backups.must.be.true.or.false = backups သည် true သို့မဟုတ် false ဖြစ်ရမည်။
+
+journal.window.settings.facets.detail.consent.is.required = သဘောတူခွင့်ပြုချက် လိုအပ်သည်။
+
+journal.window.settings.facets.detail.consent.must.be.boolean = consent သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.facets.detail.consent.must.be.true = consent သည် true ဖြစ်ရမည်။
+
+journal.window.settings.facets.detail.erase.must.be.true.or.false = erase သည် true သို့မဟုတ် false ဖြစ်ရမည်။
+
+journal.window.settings.facets.detail.invalid.or.existing.facet.title = ကဏ္ဍခေါင်းစဉ် မမှန်ပါ သို့မဟုတ် ရှိပြီးသား ဖြစ်သည်။
+
+journal.window.settings.facets.detail.new.name.is.required = new_name လိုအပ်သည်။
+
+journal.window.settings.facets.detail.title.is.required = ခေါင်းစဉ် လိုအပ်သည်။
+
+journal.window.settings.facets.detail.title.must.start.with.a.letter = ခေါင်းစဉ်ကို အက္ခရာတစ်လုံးဖြင့် စရမည်။
+
+journal.window.settings.facets.detail.unknown.lucide.icon = မသိသော { $slot1 } အိုင်ကွန်
+
+journal.window.settings.facets.response.delete.busy = ယခု ထိုကဏ္ဍကို အမှိုက်ပုံးသို့ ရွှေ့မရသဖြင့် မည်သည့်အရာကိုမျှ မဖျက်ခဲ့ပါ။
+
+journal.window.settings.field.label.aliases = အခြားခေါ်အမည်များ
+
+journal.window.settings.field.label.audio.with.no.speech = စကားသံမပါသည့် အသံ
+
+journal.window.settings.field.label.backend = နောက်ခံလုပ်ဆောင်စနစ်
+
+journal.window.settings.field.label.bio = ကိုယ်ရေးအကျဉ်း
+
+journal.window.settings.field.label.color = အရောင်
+
+journal.window.settings.field.label.custom.color = ကိုယ်တိုင်ရွေးသည့် အရောင်
+
+journal.window.settings.field.label.description = ဖော်ပြချက်
+
+journal.window.settings.field.label.device = စက်
+
+journal.window.settings.field.label.email.addresses = အီးမေးလ်လိပ်စာများ
+
+journal.window.settings.field.label.erase.after = အပြီးဖျက်မည့် အချိန်အကန့်အသတ်
+
+journal.window.settings.field.label.frames.read.in.detail = အသေးစိတ် ဖတ်သည့် မျက်နှာပြင်ပုံကွက်များ
+
+journal.window.settings.field.label.full.name = အမည်အပြည့်အစုံ
+
+journal.window.settings.field.label.home.timezone = အိမ်စံတော်ချိန်ဇုန်
+
+journal.window.settings.field.label.hourly.sync = နာရီတိုင်း ထပ်တူညှိ
+
+journal.window.settings.field.label.icon = အိုင်ကွန်
+
+journal.window.settings.field.label.icon.emoji = အိုင်ကွန် (အီမိုဂျီ)
+
+journal.window.settings.field.label.instructions = ညွှန်ကြားချက်များ
+
+journal.window.settings.field.label.keep.audio.with.no.speech = စကားသံမပါသည့် အသံကို သိမ်းထား
+
+journal.window.settings.field.label.keep.originals = မူရင်းများ သိမ်းထား
+
+journal.window.settings.field.label.leave.out.other.voices = အခြားသူများ၏ အသံများကို ချန်ထား
+
+journal.window.settings.field.label.log.retention = လုပ်ဆောင်မှုမှတ်တမ်း သိမ်းထားမှု
+
+journal.window.settings.field.label.lucide.icon = lucide အိုင်ကွန်
+
+journal.window.settings.field.label.model.version = မော်ဒယ် ဗားရှင်း
+
+journal.window.settings.field.label.name = အမည်
+
+journal.window.settings.field.label.older.than = ဒီထက် ပိုဟောင်းသော
+
+journal.window.settings.field.label.open.to.this.computer = ဒီကွန်ပျူတာအတွက် ဖွင့်ထားသည်
+
+journal.window.settings.field.label.operational.logs = လည်ပတ်မှုမှတ်တမ်းများ
+
+journal.window.settings.field.label.or.paste.any.emoji = သို့မဟုတ် ကြိုက်ရာ အီမိုဂျီကို ကူးထည့်ပါ
+
+journal.window.settings.field.label.original.media = မူရင်း မီဒီယာ
+
+journal.window.settings.field.label.personal.api.key = ကိုယ်ပိုင် API ကီး
+
+journal.window.settings.field.label.preferred.name = သုံးစေလိုသည့် အမည်
+
+journal.window.settings.field.label.pronouns = နာမ်စားများ
+
+journal.window.settings.field.label.search.emoji = အီမိုဂျီ ရှာဖွေ
+
+journal.window.settings.field.label.search.icons = အိုင်ကွန်များ ရှာဖွေ
+
+journal.window.settings.field.label.speech.processing = စကားသံ စီမံလုပ်ဆောင်မှု
+
+journal.window.settings.field.label.stream.filter.optional = စီးကြောင်း စစ်ထုတ်စရာ (မထည့်လည်းရ)
+
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = အစည်းအဝေးများနှင့် ဓာတ်ပုံများမှ ပရိုဖိုင်ပုံများ
+
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = တက်ခဲ့သည့် အစည်းအဝေးများမှ ပရိုဖိုင်ပုံများ
+
+journal.window.settings.field.label.timeout.seconds = စောင့်ချိန်အကန့်အသတ် (စက္ကန့်)
+
+journal.window.settings.field.or.control.label.days = ရက်
+
+journal.window.settings.field.or.control.label.detection.hints.and.level.guidance = ရှာဖွေဖော်ထုတ်ရန် သဲလွန်စနှင့် အဆင့် လမ်းညွှန်ချက်
+
+journal.window.settings.field.or.control.label.key.available.from.system.environment = စနစ်ပတ်ဝန်းကျင်မှ ကီး ရနိုင်သည်
+
+journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = ကီး သတ်မှတ်ထားသည် (အစားထိုးရန် တန်ဖိုးအသစ် ထည့်ပါ)
+
+journal.window.settings.field.placeholder.add.a.redaction.rule = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်း ထည့်…
+
+journal.window.settings.field.placeholder.brief.description.of.this.activity = ဒီလုပ်ဆောင်ချက်၏ ဖော်ပြချက် အကျဉ်း
+
+journal.window.settings.field.placeholder.custom = ကိုယ်တိုင်သတ်မှတ်
+
+journal.window.settings.field.placeholder.detection.hints.and.level.guidance.for = မော်ဒယ်အတွက် ရှာဖွေဖော်ထုတ်ရန် သဲလွန်စနှင့် အဆင့် လမ်းညွှန်ချက်
+
+journal.window.settings.field.placeholder.e.g.a.software.engineer.interested = ဥပမာ၊ AI ကို စိတ်ဝင်စားသည့် ဆော့ဖ်ဝဲအင်ဂျင်နီယာ
+
+journal.window.settings.field.placeholder.e.g.america.new.york = ဥပမာ၊ { $slot1 }
+
+journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = ဥပမာ၊ nickname1၊ nickname2
+
+journal.window.settings.field.placeholder.e.g.research = ဥပမာ၊ သုတေသန
+
+journal.window.settings.field.placeholder.e.g.work.company.com.personal = ဥပမာ၊ { $slot1 }၊ { $slot2 }
+
+journal.window.settings.field.placeholder.enter.access.token = ဝင်ရောက်အသုံးပြုခွင့် တိုကင် ထည့်ပါ
+
+journal.window.settings.field.placeholder.facet.description.example = ဥပမာ၊ acme အတွက် ဖောက်သည်အလုပ်များ၊ အစည်းအဝေးများ၊ ကုဒ်ပြန်စစ်ခြင်း၊ ငွေတောင်းခံလွှာများ။ ကိုယ်ရေးကိုယ်တာ အီးမေးလ် မပါပါ။
+
+journal.window.settings.field.placeholder.paste.emoji = အီမိုဂျီ ကူးထည့်
+
+journal.window.settings.field.placeholder.search.by.name.or.tag = အမည် သို့မဟုတ် တဂ်ဖြင့် ရှာဖွေ
+
+journal.window.settings.field.placeholder.search.emoji.by.keyword = သော့ချက်စကားလုံးဖြင့် အီမိုဂျီ ရှာဖွေ...
+
+journal.window.settings.field.placeholder.search.icons.by.name.or.topic = အမည် သို့မဟုတ် အကြောင်းအရာဖြင့် အိုင်ကွန်များ ရှာဖွေ...
+
+journal.window.settings.field.placeholder.your.full.name = အမည်အပြည့်အစုံ
+
+journal.window.settings.field.placeholder.your.preferred.name = သုံးစေလိုသည့် အမည်
+
+journal.window.settings.garmin.attention.kept.days = { $quantity ->
+       *[other] { $garmin } အချက်အလက် { $days } ရက်စာ ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။
+    }
+
+journal.window.settings.garmin.attention.kept.none = ဂျာနယ်ထဲရှိ အရာတစ်ခုမျှ မပြောင်းလဲခဲ့ပါ။
+
+journal.window.settings.garmin.attention.key.hint = { $garmin } ကီးများသည် ရက် 30၊ 90 သို့မဟုတ် 180 ပြည့်လျှင်၊ သို့မဟုတ် 1 နှစ်ပြည့်လျှင် သက်တမ်းကုန်သည်။ အခြားနေရာတွင် ကီးအသစ် ဖန်တီးလျှင်လည်း အလုပ်မလုပ်တော့ပါ။ { $garmin } က အကောင့်တစ်ခုလျှင် သုံးနိုင်သည့် ကီးတစ်ခုသာ ခွင့်ပြုသောကြောင့် ဖြစ်သည်။
+
+journal.window.settings.garmin.description = ကိုယ်ပိုင် API ကီးဖြင့် { $garmin_connect } ရှိ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ HRV၊ နှလုံးခုန်နှုန်း၊ { $body_battery }၊ စိတ်ဖိစီးမှု၊ SpO2၊ ကိုယ်အလေးချိန်၊ ခြေလှမ်း၊ ရေဓာတ်၊ ရာသီစက်ဝန်းနှင့် အာဟာရ မှတ်တမ်းများကို ဂျာနယ်ထဲ အလိုအလျောက် ထည့်သွင်းသည်။
+
+journal.window.settings.garmin.disconnect.failed = { $garmin } နှင့် ချိတ်ဆက်မှု ဖြတ်၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.garmin.disconnect.note = ချိတ်ဆက်မှု ဖြတ်လျှင် { $garmin } အချက်အလက်အသစ်များ ထပ်မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာအားလုံး ဆက်ရှိမည်။
+
+journal.window.settings.garmin.disconnected.days = { $quantity ->
+       *[other] ချိတ်ဆက်မှု ဖြတ်ထားသည်။ { $garmin } အချက်အလက် { $days } ရက်စာ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်ချိတ်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
+    }
+
+journal.window.settings.garmin.expires.label = သက်တမ်းကုန်မည့်ရက်
+
+journal.window.settings.garmin.expires.note = { $garmin_connect } တွင် ရွေးထားသည့် ရက်စွဲကို ထည့်လျှင် ဂျာနယ်က ဒီနေရာနှင့် ရင်းမြစ်များတွင် တစ်ပတ်ကြို အသိပေးချက် ပြသည်။ မထည့်လျှင်လည်း နောက်ဆုံး 24 နာရီအတွင်း အသိပေးချက် ပြမည်။
+
+journal.window.settings.garmin.expiring.on = { $garmin } ကိုယ်ပိုင် API ကီးသည် { $date } တွင် သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မရပ်မီ { $link } တွင် ကီးအသစ် ဖန်တီးပြီး အောက်ရှိ "ကီးအသစ် သုံး" ကို ရွေးပါ။
+
+journal.window.settings.garmin.expiring.soon = { $garmin } ကိုယ်ပိုင် API ကီး မကြာမီ သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မရပ်မီ { $link } တွင် ကီးအသစ် ဖန်တီးပြီး အောက်ရှိ "ကီးအသစ် သုံး" ကို ရွေးပါ။
+
+journal.window.settings.garmin.facet.one.time.note = တစ်ကြိမ်သာ ရွေးနိုင်သည်။ အနာဂတ် Garmin ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်နှင့် အခြားခန္ဓာကိုယ်ဆိုင်ရာ ထည့်သွင်းမှုများအတွက် မူလကဏ္ဍ သတ်မှတ်ပေးသည်။ နောက်မှ ဆက်တင်များတွင် ပြောင်း၍ မရပါ။ ကဏ္ဍ မရွေးပါက ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်အသစ်များကို ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင်သာ တွေ့နိုင်မည်။ လုပ်ဆောင်ချက်များနှင့် သတ်မှတ်ထားသော ကဏ္ဍများကိုသာ ကြည့်နိုင်သည့် အေးဂျင့်များထံ မပေါ်ပါ။
+
+journal.window.settings.garmin.facet.use.named = "{ $facet }" ကဏ္ဍကို သုံး
+
+journal.window.settings.garmin.facet.use.none = ကဏ္ဍ မသုံး
+
+journal.window.settings.garmin.facts.data.label = ဂျာနယ်ထဲမှာ ရှိသည်
+
+journal.window.settings.garmin.facts.data.none = ဘာမှမရှိသေးပါ
+
+journal.window.settings.garmin.facts.days = { $quantity ->
+       *[other] { $days } ရက်
+    }
+
+journal.window.settings.garmin.facts.days.and.workouts = { $days_text }၊ { $workouts_text }
+
+journal.window.settings.garmin.facts.expires.label = ကီး သက်တမ်းကုန်ရက်
+
+journal.window.settings.garmin.facts.workouts = { $quantity ->
+       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $workouts } ကြိမ်
+    }
+
+journal.window.settings.garmin.guide.intro = { $garmin } က အကောင့်တစ်ခုလျှင် သုံးနိုင်သည့် ကိုယ်ပိုင် API ကီးတစ်ခု ဖန်တီးခွင့်ပေးသည်။ အခြားနေရာတွင် ကီးအသစ် ဖန်တီးလျှင် ဒီမှာရှိသည့် ကီး အလုပ်မလုပ်တော့ပါ။ { $garmin } က ကီးကို တစ်ကြိမ်သာ ပြသည်။ ကီးများသည် ရက် 30၊ 90 သို့မဟုတ် 180 ပြည့်လျှင်၊ သို့မဟုတ် 1 နှစ်ပြည့်လျှင် သက်တမ်းကုန်သည်။
+
+journal.window.settings.garmin.guide.link.label = { $garmin_connect } Personal API ဆက်တင်များ
+
+journal.window.settings.garmin.guide.scope.note = { $garmin } ၏ ကိုယ်ပိုင် API တွင် Training Readiness၊ Training Status နှင့် အရေပြားအပူချိန် မပါဝင်ပါ။ ဂျာနယ်က မူရင်း FIT ဖိုင်များကို ဒေါင်းလုဒ် မလုပ်ပါ။ ထို့ကြောင့် ၎င်းတို့ ဂျာနယ်ထဲ မဝင်ပါ။
+
+journal.window.settings.garmin.guide.step.create = { $garmin } ၏ ကိုယ်ပိုင် API စည်းကမ်းချက်များကို လက်ခံပါ။ သက်တမ်းကုန်မည့်ရက်ကို ရွေးပြီး (1 နှစ်အထိ) ကီး ဖန်တီးပါ။
+
+journal.window.settings.garmin.guide.step.open = { $link } ကို ဖွင့်ပြီး { $garmin_connect } အကောင့်ထဲ လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.settings.garmin.guide.step.paste = { $key_prefix } ဖြင့် စသည့် ကီးကို ချက်ချင်း ကူးယူပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.settings.garmin.key.empty = { $garmin_connect } မှ ကိုယ်ပိုင် API ကီးကို အရင် ကူးထည့်ပါ။
+
+journal.window.settings.garmin.key.note = ဂျာနယ်က ကီးကို သိမ်းထားပြီး { $garmin_connect } နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။
+
+journal.window.settings.garmin.key.save.failed = ကီးကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.garmin.load.failed = { $garmin } ကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ထပ်တူညှိမှုကို ပြန်ဖွင့်ပါ။
+
+journal.window.settings.garmin.paste.access = { $slot1 } က ထိုကီးကို ငြင်းပယ်သည်။ { $slot2 } တွင် ကိုယ်ပိုင် API ကီးကို စစ်ဆေးပါ သို့မဟုတ် ကီးအသစ် ဖန်တီးပါ။
+
+journal.window.settings.garmin.paste.key = { $slot1 } က ထိုကီးကို လက်မခံပါ။ { $slot2 } မှ ပြန်ကူးယူပါ သို့မဟုတ် ကီးအသစ် ဖန်တီးပါ။
+
+journal.window.settings.garmin.progress.days = { $quantity ->
+       *[other] { $garmin } အချက်အလက်များ ထည့်သွင်းနေသည်။ ဂျာနယ်ထဲမှာ ယခုအထိ { $days } ရက်စာ ရှိသည်။
+    }
+
+journal.window.settings.garmin.progress.earlier = ယခင် { $garmin } မှတ်တမ်းများ ထည့်သွင်းနေသည်။
+
+journal.window.settings.garmin.progress.queued = ဂျာနယ်က { $garmin } အချက်အလက်များကို မကြာမီ စတင်ထည့်သွင်းမည်။
+
+journal.window.settings.garmin.progress.reached = ယခင် { $garmin } မှတ်တမ်းများကို { $day } အထိ နောက်ပြန် ထည့်သွင်းနေသည်။
+
+journal.window.settings.garmin.progress.starting = { $garmin } အချက်အလက်များကို နောက်ဆုံး ရက်သတ္တပတ်များမှ စ၍ ထည့်သွင်းနေသည်။
+
+journal.window.settings.garmin.replace.note = ကီးပြောင်းနေစဉ် { $garmin } အချက်အလက်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+
+journal.window.settings.garmin.response.access = { $slot1 } က ဒီကီးကို ငြင်းပယ်သည်။ { $slot2 } တွင် ကီးကို စစ်ဆေးပါ သို့မဟုတ် ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
+
+journal.window.settings.garmin.response.busy = ဂျာနယ်က { $slot1 } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.garmin.response.invalidexpiry = သက်တမ်းကုန်ရက်ကို { $slot1 } ပုံစံဖြင့် ထည့်ပါ သို့မဟုတ် ကွက်လပ်ထားပါ။
+
+journal.window.settings.garmin.response.invalidkey = ထို { $slot1 } ကိုယ်ပိုင် API ကီး မပြည့်စုံပါ။ ကီးသည် { $slot2 } ဖြင့် စသည်။
+
+journal.window.settings.garmin.response.invalidrange = ဒီနေ့တွင် သို့မဟုတ် ဒီနေ့မတိုင်မီ အဆုံးသတ်သည့် မှန်ကန်သော ရက်အပိုင်းအခြားကို ထည့်ပါ။
+
+journal.window.settings.garmin.response.key = { $slot1 } က ဒီကီးကို လက်မခံတော့ပါ။ သက်တမ်းကုန်၊ ရုပ်သိမ်း သို့မဟုတ် ကီးအသစ်ဖြင့် အစားထိုးထားခြင်း ဖြစ်နိုင်သည်။ ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
+
+journal.window.settings.garmin.response.keyexpiring = { $slot1 } ကီး မကြာမီ သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မပြတ်စေရန် { $slot2 } တွင် ကီးအသစ် ဖန်တီးပြီး ဒီမှာ ထည့်ပါ။
+
+journal.window.settings.garmin.response.limited = { $slot1 } က ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.garmin.response.mobileunavailable = { $slot1 } ထပ်တူညှိမှုသည် ဖုန်းတွင် မလည်ပတ်ပါ။ ကွန်ပျူတာတွင် လည်ပတ်သည်။
+
+journal.window.settings.garmin.response.notconnected = { $slot1 } နှင့် မချိတ်ဆက်ထားပါ။
+
+journal.window.settings.garmin.response.response = { $slot1 } က ဂျာနယ် ဖတ်မရသည့် အချက်အလက် ပို့လိုက်သည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.garmin.response.stopped = စစ်ဆေးမှု မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ဆက်လုပ်မည်။
+
+journal.window.settings.garmin.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဒီကွန်ပျူတာမှာ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.settings.garmin.response.unavailable = { $slot1 } နှင့် ချိတ်ဆက်မရပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.garmin.run.deletefailed = ထိုထပ်တူညှိမှုကို ဂျာနယ်က အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။
+
+journal.window.settings.garmin.run.deleteheld = ယခု ထိုထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။ စစ်ဆေးမှု သို့မဟုတ် ဖယ်ရှားမှု ပြီးလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.garmin.run.invalidrequest = ထိုထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။ ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.settings.garmin.run.notfound = ထို { $slot1 } ထပ်တူညှိမှု ဂျာနယ်ထဲမှာ မရှိပါ။
+
+journal.window.settings.garmin.runs.modal.recovery = အပြီးမဖျက်မီ ဆက်တင်များရှိ အမှိုက်ပုံးမှ ပြန်ယူနိုင်သည်။ ပုံမှန် နာရီတိုင်း စစ်ဆေးမှုများက ဖယ်ရှားထားသည့် အရာများကို အလိုအလျောက် ပြန်မထည့်ပါ။
+
+journal.window.settings.garmin.runs.modal.scope = ဒီထပ်တူညှိမှု တစ်ခုတည်းက ထည့်သွင်းခဲ့သည့် အရာများကိုသာ အမှိုက်ပုံးသို့ ရွှေ့သည်။ အခြားထပ်တူညှိမှု သို့မဟုတ် အခြားရင်းမြစ်မှ ထည့်သွင်းခဲ့သည်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+
+journal.window.settings.garmin.runs.modal.shared = { $quantity ->
+       *[other] ဒီရက်အပိုင်းအခြားထဲမှ { $count } ရက်စာတွင် အခြား { $garmin } ထပ်တူညှိမှုမှ အချက်အလက်များလည်း ရှိသည်။ ထိုအချက်အလက်များ ဆက်ရှိမည်။
+    }
+
+journal.window.settings.garmin.runs.modal.title = ဒီထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
+
+journal.window.settings.garmin.runs.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
+
+journal.window.settings.garmin.runs.note = စာကြောင်းတစ်ကြောင်းစီသည် { $garmin } အချက်အလက် ထည့်သွင်းခဲ့သော သို့မဟုတ် အပ်ဒိတ်လုပ်ခဲ့သော ထပ်တူညှိမှု တစ်ကြိမ်ကို ပြသည်။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် ထိုတစ်ကြိမ်တည်းက ထည့်သွင်းခဲ့သည်များကိုသာ ဖယ်ရှားသည်။
+
+journal.window.settings.garmin.runs.open.trash = အမှိုက်ပုံး ဖွင့်
+
+journal.window.settings.garmin.runs.receipt.failed = ထိုထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.garmin.runs.receipt.moved = ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။
+
+journal.window.settings.garmin.runs.receipt.moved.erases = ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ပြန်မယူလျှင် { $date } တွင် အပြီးဖျက်မည်။
+
+journal.window.settings.garmin.runs.receipt.recover.failed = ဒီနေရာမှ ထိုထပ်တူညှိမှုကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
+
+journal.window.settings.garmin.runs.receipt.recovered = ထို { $garmin } ထပ်တူညှိမှုကို ပြန်ယူပြီး။
+
+journal.window.settings.garmin.runs.rows = { $quantity ->
+       *[other] သိမ်းထားသည့် အချက်အလက် { $count } ခု
+    }
+
+journal.window.settings.garmin.runs.summary = { $quantity ->
+       *[other] ထပ်တူညှိမှုများ ({ $count })
+    }
+
+journal.window.settings.garmin.runs.synced.on = { $day } တွင် ထပ်တူညှိပြီး
+
+journal.window.settings.granola.attention.meeting.count = { $quantity ->
+       *[other] ဂျာနယ်ထဲမှာ ရှိပြီးသား အစည်းအဝေး { $meetings } ခု ဆက်ရှိမည်။
+    }
+
+journal.window.settings.granola.checking.now = ယခု စစ်ဆေးနေသည်…
+
+journal.window.settings.granola.clock.hours.ago = { $quantity ->
+       *[other] လွန်ခဲ့သည့် { $hours } နာရီ
+    }
+
+journal.window.settings.granola.clock.minutes.ago = { $quantity ->
+       *[other] လွန်ခဲ့သည့် { $minutes } မိနစ်
+    }
+
+journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
+       *[other] { $provider } မှ အစည်းအဝေး { $meetings } ခု ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+    }
+
+journal.window.settings.granola.disconnected.reconnect = အပ်ဒိတ်များ ဆက်ရရန် ပြန်ချိတ်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
+
+journal.window.settings.granola.disconnected.status = ချိတ်ဆက်မှု ဖြတ်ထားသည်။
+
+journal.window.settings.granola.guide.connectors = { $connectors } ကို ရွေးပြီး API အောက်ရှိ { $personal_keys } ကို ရွေးပါ။
+
+journal.window.settings.granola.guide.create.key = { $create_key } ကို နှိပ်ပါ။ { $personal_notes } ကို အမှန်ခြစ်ပြီး { $generate_key } ကို နှိပ်ပါ။
+
+journal.window.settings.granola.guide.paste.key = { $key_prefix } ဖြင့် စသည့် ကီးကို ကူးယူပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.settings.granola.guide.settings = ဘယ်ဘက်အောက်ခြေရှိ အလုပ်နေရာအမည်ကို နှိပ်ပြီး { $settings } ကို နှိပ်ပါ။
+
+journal.window.settings.granola.last.added = နောက်ဆုံး ထည့်ခဲ့ချိန်
+
+journal.window.settings.granola.last.checked = နောက်ဆုံး စစ်ဆေးချိန်
+
+journal.window.settings.granola.meetings = အစည်းအဝေးများ
+
+journal.window.settings.granola.meetings.in.journal = ဂျာနယ်ထဲမှာ { $count }{ $slot1 }ခု ရှိသည်
+
+journal.window.settings.granola.meetings.none = ဘာမှမရှိသေးပါ
+
+journal.window.settings.granola.paste.access = { $slot1 } က ထိုကီးကို ငြင်းပယ်သည်။ API သုံးရန် { $slot2 } သို့မဟုတ် Enterprise လိုသည်။ Enterprise တွင် စီမံသူက ခွင့်ပြုပေးရန် လိုနိုင်သည်။
+
+journal.window.settings.granola.paste.key = { $slot1 } က ထိုကီးကို လက်မခံပါ။ { $slot2 } မှ ပြန်ကူးယူပါ သို့မဟုတ် ကီးအသစ် ဖန်တီးပါ။
+
+journal.window.settings.granola.progress.intro = { $source } မှ အစည်းအဝေးများ ထည့်သွင်းနေသည်။
+
+journal.window.settings.granola.progress.meeting.count = { $quantity ->
+       *[other] ယခုအထိ အစည်းအဝေး { $meetings } ခု။
+    }
+
+journal.window.settings.granola.response.access = { $slot1 } က ဒီကီးကို ငြင်းပယ်သည်။ API သုံးရန် { $slot2 } သို့မဟုတ် Enterprise လိုသည်။ Enterprise တွင် စီမံသူက API သုံးခွင့် ပိတ်နိုင်သည်။
+
+journal.window.settings.granola.response.busy = ဂျာနယ်က { $slot1 } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.granola.response.invalidkey = ထို { $slot1 } ကိုယ်ပိုင် API ကီး မပြည့်စုံပါ။ ကီးသည် { $slot2 } ဖြင့် စသည်။
+
+journal.window.settings.granola.response.key = { $slot1 } က ဒီကီးကို လက်မခံတော့ပါ။ ရုပ်သိမ်းထားခြင်း သို့မဟုတ် သက်တမ်းကုန်ခြင်း ဖြစ်နိုင်သည်။ ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
+
+journal.window.settings.granola.response.limited = { $slot1 } က ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.granola.response.response = { $slot1 } က ဂျာနယ် ဖတ်မရသည့် အချက်အလက် ပို့လိုက်သည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.granola.response.stopped = စစ်ဆေးမှု မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ဆက်လုပ်မည်။
+
+journal.window.settings.granola.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဒီကွန်ပျူတာမှာ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.settings.granola.response.transcript = { $slot1 } က အစည်းအဝေးတစ်ခု၏ အသံမှ ကူးထားသည့်စာကို မထည့်ပေးခဲ့ပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.granola.response.unavailable = { $slot1 } နှင့် ချိတ်ဆက်မရပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.granola.state.words.attention.needs.attention = စစ်ဆေးရန်လိုသည်
+
+journal.window.settings.granola.state.words.off.off = ပိတ်
+
+journal.window.settings.granola.state.words.on.on = ဖွင့်
+
+journal.window.settings.granola.state.words.ready.ready.to.set.up = စီစဉ်သတ်မှတ်ရန် အသင့်ဖြစ်ပြီ
+
+journal.window.settings.granola.state.words.setting.up.setting.up = စီစဉ်သတ်မှတ်နေသည်
+
+journal.window.settings.group.label.ai = AI
+
+journal.window.settings.group.label.data = အချက်အလက်
+
+journal.window.settings.group.label.devices = စက်များ
+
+journal.window.settings.group.label.help = အကူအညီ
+
+journal.window.settings.group.label.identity = အထောက်အထား
+
+journal.window.settings.group.label.overview = အကျဉ်းမြင်ကွင်း
+
+journal.window.settings.group.label.this.computer = ဒီကွန်ပျူတာ
+
+journal.window.settings.http.activity.not.found.activity.not.found.in.facet = ကဏ္ဍထဲတွင် လုပ်ဆောင်ချက် ရှာမတွေ့ပါ
+
+journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက် ကဏ္ဍထဲမှာ မရှိပါ။
+
+journal.window.settings.http.activity.protected.cannot.remove.always.on.activity = အမြဲဖွင့်ထားသည့် လုပ်ဆောင်ချက်ကို ဖယ်ရှားမရပါ
+
+journal.window.settings.http.activity.protected.that.activity.couldn.t.be.removed = ထိုလုပ်ဆောင်ချက်ကို ဖယ်ရှားမရပါ။
+
+journal.window.settings.http.activity.settings.unavailable.the.saved.settings.were.left.unchanged = သိမ်းထားသော ဆက်တင်များကို မပြောင်းလဲခဲ့ပါ
+
+journal.window.settings.http.activity.settings.unavailable.those.activity.settings.couldn.t.be = ထိုလုပ်ဆောင်ချက် ဆက်တင်များကို ဖတ်မရပါ။
+
+journal.window.settings.http.config.busy.settings.configuration.is.busy = ဆက်တင်သတ်မှတ်မှုကို အသုံးပြုနေသည်
+
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ထိုဆက်တင်များကို အသုံးပြုနေသောကြောင့် ယခု မသိမ်းနိုင်ပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.http.detail.something.went.wrong.try.again.and = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ဆေးပါ။
+
+journal.window.settings.http.detail.status = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ်အခြေအနေကို စစ်ဆေးပါ။
+
+journal.window.settings.http.facet.not.found.facet.not.found = ကဏ္ဍ ရှာမတွေ့ပါ
+
+journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = ထိုကဏ္ဍ ဂျာနယ်ထဲမှာ မရှိပါ။
+
+journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်သောကြောင့် ထိုဆက်တင်ကို မသိမ်းနိုင်ပါ။
+
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍ မရပါ။
+
+journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ၊ ပြီးလျှင် ထပ်စမ်းပါ
+
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
+
+journal.window.settings.http.missing.request.body.no.data.provided = အချက်အလက် မပေးထားပါ
+
+journal.window.settings.http.missing.request.body.that.request.had.no.data.in = ထိုတောင်းဆိုချက်တွင် အချက်အလက် မပါပါ။
+
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု ပျောက်နေသည်။
+
+journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = ဂျာနယ်ပိုင်ရှင်သာ ဒါကို ဖွင့်နိုင်သည်။
+
+journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = ဆက်တင်များရှိ အသံကို စာသားပြောင်းခြင်း အပိုင်းတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ပါ။ အတည်ပြုရန် တောင်းမည်။
+
+journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = ဂျာနယ်ရှိသည့် ကွန်ပျူတာမှာ `{ $slot1 }` ကို လုပ်ဆောင်ပြီး ထပ်စမ်းပါ
+
+journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = ယခင်ကဏ္ဍအမည်များကို ဂျာနယ် သိမ်းထားသည့် မှတ်တမ်းကို ဖတ်မရသဖြင့် ကဏ္ဍ မထည့်ခဲ့ပါ။
+
+journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = ထိုဆက်တင်များကို မသိမ်းနိုင်ပါ။
+
+journal.window.settings.importance.labels.high.high.priority = ဦးစားပေးအဆင့် မြင့်
+
+journal.window.settings.importance.labels.ignore.ignored = လျစ်လျူရှုထားသည်
+
+journal.window.settings.importance.labels.low.low.priority = ဦးစားပေးအဆင့် နိမ့်
+
+journal.window.settings.importance.labels.normal.normal = ပုံမှန်
+
+journal.window.settings.link.label.confidential.setup = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ရန်
+
+journal.window.settings.link.label.facets = ကဏ္ဍများ
+
+journal.window.settings.link.label.open.export = ထုတ်ယူမှု ဖွင့်
+
+journal.window.settings.link.label.set.up.your.voice.first = ကိုယ့်အသံကို အရင် စီစဉ်သတ်မှတ်ပါ
+
+journal.window.settings.link.label.settings = ဆက်တင်များ
+
+journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 }သို့ ညွှန်းထားသည့် မှတ်သားလင့်ခ်က ဂျာနယ်အက်ပ်မှ သို့မဟုတ် solstone journal open ဖြင့် ဂျာနယ်ကို ဖွင့်ခိုင်းသည့် စာမျက်နှာ ပြသည်။ ဂျာနယ် ပြန်မစမချင်း ဒီဘရောက်ဇာက ဆက်ဖွင့်နိုင်သည်။ အခြားဘရောက်ဇာတိုင်းအတွက် တစ်ကြိမ်သုံး လင့်ခ်အသစ် လိုသည်။
+
+journal.window.settings.local.access.open.address = ဖွင့်ထားသည်။ ဒီကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဒီမှာ လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက{ $slot1 }{ $journal_address } တွင် ဂျာနယ်ကို ဖွင့်နိုင်သည်။
+
+journal.window.settings.logs.class.awareness = နောက်ကွယ် လုပ်ဆောင်မှုမှတ်တမ်းများ
+
+journal.window.settings.logs.class.chronicle.health = ဂျာနယ် အခြေအနေမှတ်တမ်းများ
+
+journal.window.settings.logs.class.chronicle.task.log = နေ့စဉ် အလုပ်မှတ်တမ်းများ
+
+journal.window.settings.logs.class.cogitate.history = စဉ်းစားမှု ကက်ရှ်
+
+journal.window.settings.logs.class.config.actions = ဆက်တင် ပြောင်းလဲမှုမှတ်တမ်းများ
+
+journal.window.settings.logs.class.facet = ကဏ္ဍ လုပ်ဆောင်ချက် မှတ်တမ်းများ
+
+journal.window.settings.logs.class.health.diagnostic = ပြဿနာရှာဖွေမှု မှတ်တမ်းများ
+
+journal.window.settings.logs.class.local.inference = စက်တွင်း မော်ဒယ် မှတ်တမ်းများ
+
+journal.window.settings.logs.class.oplog.retention = ပြီးစီးသော လည်ပတ်မှုမှတ်တမ်းများ
+
+journal.window.settings.logs.class.pruning.runs = ရှင်းလင်းမှု မှတ်တမ်းအဟောင်းများ
+
+journal.window.settings.logs.class.root.task.log = ဂျာနယ် အလုပ်မှတ်တမ်းများ
+
+journal.window.settings.logs.class.supervisor = နောက်ကွယ် ဝန်ဆောင်မှု မှတ်တမ်းများ
+
+journal.window.settings.logs.class.talent.day.index = နေ့စဉ် စဉ်းစားမှုမှတ်တမ်းများ
+
+journal.window.settings.logs.class.talent.run = စဉ်းစားမှု တစ်ကြိမ်စီ၏ မှတ်တမ်းများ
+
+journal.window.settings.logs.class.tokens = တိုကင် အသုံးပြုမှုမှတ်တမ်းများ
+
+journal.window.settings.logs.directory.count = { $quantity ->
+       *[other] ကက်ရှ် ဖိုင်လမ်းညွှန် { $count } ခု
+    }
+
+journal.window.settings.logs.file.count = { $quantity ->
+       *[other] ဖိုင် { $count } ခု
+    }
+
+journal.window.settings.logs.fold.body = ပြဿနာရှာဖွေမှုနှင့် ဝန်ဆောင်မှု မှတ်တမ်းများ၊ အလုပ်မှတ်တမ်းများ၊ ကဏ္ဍ လုပ်ဆောင်ချက် မှတ်တမ်းများ၊ ဆက်တင်များ၏ ယခင်မှတ်တမ်း၊ တိုကင် အသုံးပြုမှုမှတ်တမ်းများ၊ စဉ်းစားမှု မှတ်တမ်းများနှင့် ကက်ရှ်၊ အခြား လည်ပတ်မှုမှတ်တမ်းများ။
+
+journal.window.settings.logs.fold.summary = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများနှင့်အတူ အပြီးဖျက်မည့် အရာများ
+
+journal.window.settings.logs.no.deletions = ဖျက်ထားသည် မရှိပါ
+
+journal.window.settings.logs.preview = အစမ်းကြည့်
+
+journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
+       *[other] လည်ပတ်မှုမှတ်တမ်းဖိုင် { $files } ခုနှင့် { $directory_quantity ->
+           *[other] ကက်ရှ် ဖိုင်လမ်းညွှန် { $directories } ခု
+        } ({ $bytes } B) ကို ဖျက်မည်။
+    }
+
+journal.window.settings.logs.preview.retention.compacted.count = { $quantity ->
+       *[other] သိမ်းထားမှုမှတ်တမ်း စာကြောင်း { $lines } ကြောင်း ({ $bytes } B) ကို ကျစ်လျစ်အောင် ပြုလုပ်မည်။
+    }
+
+journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
+       *[other] လည်ပတ်မှုမှတ်တမ်းဖိုင် { $files } ခုနှင့် { $directory_quantity ->
+           *[other] ကက်ရှ် ဖိုင်လမ်းညွှန် { $directories } ခု
+        } ({ $bytes } B) ကို ဖျက်ပြီး။
+    }
+
+journal.window.settings.logs.result.retention.compacted.count = { $quantity ->
+       *[other] သိမ်းထားမှုမှတ်တမ်း စာကြောင်း { $lines } ကြောင်း ({ $bytes } B) ကို ကျစ်လျစ်အောင် ပြုလုပ်ပြီး။
+    }
+
+journal.window.settings.logs.skipped.count = { $quantity ->
+       *[other] { $count } ခု ကျော်ခဲ့သည်
+    }
+
+journal.window.settings.maintenance.time.invalid = နာရီနှင့် မိနစ်ကို ရွေးပါ။
+
+journal.window.settings.maintenance.time.label = နေ့စဉ် ထိန်းသိမ်းချိန်
+
+journal.window.settings.maintenance.time.zone = ဂျာနယ်၏ စံတော်ချိန်ဇုန်ကို သုံးသည်။
+
+journal.window.settings.option.label.about = အကြောင်း
+
+journal.window.settings.option.label.all.streams = စီးကြောင်း အားလုံး
+
+journal.window.settings.option.label.auto.detect.best.available.runtime = အလိုအလျောက် — ရနိုင်သည့် အကောင်းဆုံး လည်ပတ်ပတ်ဝန်းကျင် ရှာဖွေ
+
+journal.window.settings.option.label.auto.use.gpu.if.available.else = အလိုအလျောက် — ရနိုင်လျှင် { $slot1 } သုံး၊ မရလျှင် { $slot2 } သုံး
+
+journal.window.settings.option.label.confidential.processing = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု
+
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } — ပရိုဆက်ဆာ လည်ပတ်ပတ်ဝန်းကျင်ကို သတ်မှတ်သုံး
+
+journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } — { $slot2 } လည်ပတ်ပတ်ဝန်းကျင်ကို သတ်မှတ်သုံး
+
+journal.window.settings.option.label.facets = ကဏ္ဍများ
+
+journal.window.settings.option.label.guide = လမ်းညွှန်
+
+journal.window.settings.option.label.high = မြင့်
+
+journal.window.settings.option.label.journal.default = ဂျာနယ်၏ မူလသတ်မှတ်ချက်
+
+journal.window.settings.option.label.keep.everything = အားလုံး သိမ်းထား
+
+journal.window.settings.option.label.list.originals.for.removal.after.n = N ရက်ကြာလျှင် ဖယ်ရှားရန် မူရင်းများ စာရင်းလုပ်
+
+journal.window.settings.option.label.list.originals.for.removal.after.processing = စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် မူရင်းများ စာရင်းလုပ်
+
+journal.window.settings.option.label.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်
+
+journal.window.settings.option.label.local.model = စက်တွင်း မော်ဒယ်
+
+journal.window.settings.option.label.low = နိမ့်
+
+journal.window.settings.option.label.normal = ပုံမှန်
+
+journal.window.settings.option.label.profile = ပရိုဖိုင်
+
+journal.window.settings.option.label.select.pronouns = နာမ်စားများ ရွေး…
+
+journal.window.settings.option.label.storage = သိုလှောင်မှု
+
+journal.window.settings.option.label.support = ပံ့ပိုးကူညီမှု
+
+journal.window.settings.option.label.sync = ထပ်တူညှိ
+
+journal.window.settings.option.label.transcription = အသံကို စာသားပြောင်းခြင်း
+
+journal.window.settings.option.label.trash = အမှိုက်ပုံး
+
+journal.window.settings.option.label.use.global.default = အများသုံး မူလသတ်မှတ်ချက်ကို သုံး
+
+journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
+
+journal.window.settings.option.label.vision = ပုံဖော်သိရှိမှု
+
+journal.window.settings.plaud.action.finish = လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်
+
+journal.window.settings.plaud.action.open.again = { $provider } လက်မှတ်ထိုးဝင်ရန် ပြန်ဖွင့်
+
+journal.window.settings.plaud.action.paste.link = လက်မှတ်ထိုးဝင်ရန် လိပ်စာ အစားထိုး ကူးထည့်
+
+journal.window.settings.plaud.action.sign.in = { $provider } ဖြင့် လက်မှတ်ထိုးဝင်
+
+journal.window.settings.plaud.action.sign.in.again = ပြန်လည် လက်မှတ်ထိုးဝင်
+
+journal.window.settings.plaud.attention.recordings = { $quantity ->
+       *[other] ဂျာနယ်ထဲမှာ ရှိပြီးသား အသံဖိုင် { $count } ခု ဆက်ရှိမည်။
+    }
+
+journal.window.settings.plaud.check.failed = { $provider } ကို စတင်စစ်ဆေး၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.check.started = အသံဖိုင်အသစ်များအတွက် { $provider } ကို စစ်ဆေးနေသည်...
+
+journal.window.settings.plaud.description = { $provider } အသံဖိုင်များသည် အသံအဖြစ် ၎င်းတို့ ဖြစ်ပျက်ခဲ့သည့် အချိန်အတိုင်း ဂျာနယ်ထဲ ဝင်သည်။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် အသံဖိုင်အသစ်များ တစ်နာရီအတွင်း ဝင်လာမည်။
+
+journal.window.settings.plaud.disconnect.failed = { $provider } နှင့် ချိတ်ဆက်မှု ဖြတ်၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.disconnect.note = ချိတ်ဆက်မှု ဖြတ်လျှင် နောက်ပိုင်း စစ်ဆေးမှုများ ရပ်သွားပြီး ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဒီဂျာနယ်မှ ရှင်းလင်းမည်။ ထည့်သွင်းထားပြီးသည့် အသံဖိုင်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+
+journal.window.settings.plaud.disconnected.reconnect = အသံဖိုင်အသစ်များ ထည့်သွင်းရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
+
+journal.window.settings.plaud.disconnected.recordings = { $quantity ->
+       *[other] { $provider } မှ အသံဖိုင် { $count } ခု ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+    }
+
+journal.window.settings.plaud.fact.account = အကောင့်
+
+journal.window.settings.plaud.fact.recordings = အသံဖိုင်များ
+
+journal.window.settings.plaud.load.failed = { $provider } ကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ထပ်တူညှိမှု ဆက်တင်များကို ပြန်ဖွင့်ပါ။
+
+journal.window.settings.plaud.recordings.in.journal = ဂျာနယ်ထဲမှာ { $count } ခု ရှိသည်
+
+journal.window.settings.plaud.recordings.none = ဘာမှမရှိသေးပါ
+
+journal.window.settings.plaud.response.attempt.expired = ထိုလက်မှတ်ထိုးဝင်မှု စောင့်ချိန်ကုန်သွားသည်။ အစမှ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.settings.plaud.response.audio.not.ready = { $provider } ရှိ အသံဖိုင်တစ်ခု ဒေါင်းလုဒ်လုပ်ရန် အဆင်သင့်မဖြစ်သေးပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
+
+journal.window.settings.plaud.response.auth = { $provider } က ဒီဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လက်မခံတော့ပါ။ ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.settings.plaud.response.busy = ဂျာနယ်က { $provider } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.response.callback.invalid = ထိုလိပ်စာသည် { $provider } မှ လက်မှတ်ထိုးဝင်ရန် လိပ်စာ မဟုတ်ပါ။ ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.response.download = { $provider } မှ အသံဖိုင်တစ်ခု ဒေါင်းလုဒ်လုပ်၍ မရပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
+
+journal.window.settings.plaud.response.not.connected = အသံဖိုင်များကို မစစ်ဆေးမီ { $provider } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.settings.plaud.response.signin.denied = { $provider } က လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.response.signin.unavailable = လောလောဆယ် { $provider } ဖြင့် စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.response.storage = { $provider } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဒီကွန်ပျူတာမှာ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.settings.plaud.response.unavailable = { $provider } နှင့် ချိတ်ဆက်မရပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
+
+journal.window.settings.plaud.signin.cancelled = လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ပြီး။
+
+journal.window.settings.plaud.signin.failed = { $provider } ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.signin.paste.empty = ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာကို အရင် ကူးထည့်ပါ။
+
+journal.window.settings.plaud.signin.paste.help = { $provider } တွင် ခွင့်ပြုပြီးလျှင် ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာအပြည့်အစုံကို ကူးယူ၍ ဒီမှာ ကူးထည့်ပါ။
+
+journal.window.settings.plaud.signin.paste.placeholder = ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာကို ကူးထည့်ပါ
+
+journal.window.settings.plaud.signin.waiting = ဘရောက်ဇာတွင် { $provider } ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်ပါ။
+
+journal.window.settings.plaud.state.connected = ချိတ်ဆက်ထားသည်
+
+journal.window.settings.plaud.state.signing.in = လက်မှတ်ထိုးဝင်နေသည်
+
+journal.window.settings.redaction.many = စည်းမျဉ်း { $count }{ $slot1 }ခု
+
+journal.window.settings.redaction.one = စည်းမျဉ်း { $count }{ $slot1 }ခု
+
+journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာ
+
+journal.window.settings.removal.backup.own.your.own.storage = ကိုယ့်သိုလှောင်ရာ
+
+journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = ဂျာနယ်က ဒီမှတ်တမ်းကို စတင်သိမ်းထားချိန်မှစ၍ ဘာမှ မဖယ်ရှားခဲ့ပါ။ အရင်က ဖယ်ရှားခဲ့သည်များကို မဖော်ပြပါ။
+
+journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = ဖယ်ရှားမှု မှတ်တမ်းကို ဖွင့်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။
+
+journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = ဂျာနယ်က ဒီမှတ်တမ်းကို စတင်မသိမ်းမီ ဖယ်ရှားခဲ့သည်များကို မဖော်ပြပါ။
+
+journal.window.settings.removal.copy.namenotkept.its.name.isn.t.kept = ၎င်း၏ အမည်ကို မသိမ်းထားပါ
+
+journal.window.settings.removal.detail.the.selection.couldn.t.be.read = ရွေးထားသည်ကို ဖတ်မရပါ
+
+journal.window.settings.removal.history.action.backup.erase = { $presentation ->
+       *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
+       *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
+       *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
+       *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.backup.off = { $presentation ->
+       *[none-plain] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [none-except] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [import-except] ထည့်သွင်းမှုတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [settings-except] ဆက်တင်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [home-except] ပင်မတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [backup-except] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [agents-except] အေးဂျင့်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [speakers-except] ပြောသူများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
+        [cli-except] ကွန်မန်းလိုင်းမှ အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.facet.merge = { $presentation ->
+       *[none-plain] အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [none-except] အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [import-except] ထည့်သွင်းမှုတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [settings-except] ဆက်တင်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [home-except] ပင်မတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [backup-except] အရန်မိတ္တူတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [agents-except] အေးဂျင့်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [speakers-except] ပြောသူများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
+       *[none-plain] ဖျက်ပြီးစီးပြီ
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [none-except] ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီးစီးပြီ
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် ဖျက်ပြီးစီးပြီ
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [body-except] ခန္ဓာကိုယ်တွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် ဖျက်ပြီးစီးပြီ
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [import-except] ထည့်သွင်းမှုတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီးစီးပြီ
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် ဖျက်ပြီးစီးပြီ
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [settings-except] ဆက်တင်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် ဖျက်ပြီးစီးပြီ
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [home-except] ပင်မတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် ဖျက်ပြီးစီးပြီ
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [backup-except] အရန်မိတ္တူတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် ဖျက်ပြီးစီးပြီ
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [agents-except] အေးဂျင့်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီးစီးပြီ
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် ဖျက်ပြီးစီးပြီ
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [speakers-except] ပြောသူများတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ ဖျက်ပြီးစီးပြီ
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
+        [cli-except] ကွန်မန်းလိုင်းမှ ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
+       *[other] အီးမေးလ်စာတိုက်ပုံးတွင် ဖျက်ထားသဖြင့် ဖယ်ရှားခဲ့သည်
+    }
+
+journal.window.settings.removal.history.action.originals.release = { $presentation ->
+       *[none-plain] ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [none-except] ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [body-except] ခန္ဓာကိုယ်တွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [import-except] ထည့်သွင်းမှုတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [settings-except] ဆက်တင်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [home-except] ပင်မတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [backup-except] အရန်မိတ္တူတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [agents-except] အေးဂျင့်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [speakers-except] ပြောသူများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
+        [cli-except] ကွန်မန်းလိုင်းမှ ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.other = { $presentation ->
+       *[none-plain] ဖယ်ရှားပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [none-except] ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ဖယ်ရှားပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် ဖယ်ရှားပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် ဖယ်ရှားပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [import-except] ထည့်သွင်းမှုတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် ဖယ်ရှားပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် ဖယ်ရှားပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [settings-except] ဆက်တင်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် ဖယ်ရှားပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [home-except] ပင်မတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် ဖယ်ရှားပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [backup-except] အရန်မိတ္တူတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် ဖယ်ရှားပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [agents-except] အေးဂျင့်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် ဖယ်ရှားပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် ဖယ်ရှားပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [speakers-except] ပြောသူများတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ ဖယ်ရှားပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.segment.delete = { $presentation ->
+       *[none-plain] ဖျက်ပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [none-except] ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် ဖျက်ပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် ဖျက်ပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [import-except] ထည့်သွင်းမှုတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် ဖျက်ပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [settings-except] ဆက်တင်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် ဖျက်ပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [home-except] ပင်မတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် ဖျက်ပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [backup-except] အရန်မိတ္တူတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် ဖျက်ပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [agents-except] အေးဂျင့်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် ဖျက်ပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [speakers-except] ပြောသူများတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ ဖျက်ပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
+       *[none-plain] ရှင်းလင်းပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [none-except] ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ရှင်းလင်းပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် ရှင်းလင်းပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် ရှင်းလင်းပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [import-except] ထည့်သွင်းမှုတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် ရှင်းလင်းပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် ရှင်းလင်းပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [settings-except] ဆက်တင်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် ရှင်းလင်းပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [home-except] ပင်မတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် ရှင်းလင်းပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [backup-except] အရန်မိတ္တူတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် ရှင်းလင်းပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [agents-except] အေးဂျင့်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် ရှင်းလင်းပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် ရှင်းလင်းပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [speakers-except] ပြောသူများတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ ရှင်းလင်းပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
+       *[none-plain] "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [none-except] "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [body-except] ခန္ဓာကိုယ်တွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [import-except] ထည့်သွင်းမှုတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [settings-except] ဆက်တင်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [home-except] ပင်မတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [backup-except] အရန်မိတ္တူတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [agents-except] အေးဂျင့်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [speakers-except] ပြောသူများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
+        [cli-except] ကွန်မန်းလိုင်းမှ "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.event.erased = { $presentation ->
+       *[none-plain] အပြီးဖျက်ပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [none-except] အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [import-except] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အပြီးဖျက်ပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [settings-except] ဆက်တင်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အပြီးဖျက်ပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [home-except] ပင်မတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [backup-except] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [agents-except] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အပြီးဖျက်ပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [speakers-except] ပြောသူများတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
+       *[none-plain] သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [none-except] သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [body-except] ခန္ဓာကိုယ်တွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [import-except] ထည့်သွင်းမှုတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [settings-except] ဆက်တင်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [home-except] ပင်မတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [backup-except] အရန်မိတ္တူတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [agents-except] အေးဂျင့်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [speakers-except] ပြောသူများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
+        [cli-except] ကွန်မန်းလိုင်းမှ သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.event.recovered = { $presentation ->
+       *[none-plain] ပြန်ယူပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [none-except] ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ပြန်ယူပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် ပြန်ယူပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် ပြန်ယူပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [import-except] ထည့်သွင်းမှုတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် ပြန်ယူပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် ပြန်ယူပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [settings-except] ဆက်တင်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် ပြန်ယူပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [home-except] ပင်မတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် ပြန်ယူပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [backup-except] အရန်မိတ္တူတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် ပြန်ယူပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [agents-except] အေးဂျင့်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် ပြန်ယူပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် ပြန်ယူပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [speakers-except] ပြောသူများတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ ပြန်ယူပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.event.trashed = { $presentation ->
+       *[none-plain] အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [none-except] အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-plain] ခန္ဓာကိုယ်တွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [body-except] ခန္ဓာကိုယ်တွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-plain] ထည့်သွင်းမှုတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [import-except] ထည့်သွင်းမှုတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-plain] မှတ်သားထားသည့် အရာများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-plain] ဆက်တင်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [settings-except] ဆက်တင်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-plain] ပင်မတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [home-except] ပင်မတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-plain] အရန်မိတ္တူတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [backup-except] အရန်မိတ္တူတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-plain] အေးဂျင့်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [agents-except] အေးဂျင့်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-plain] လုပ်ဆောင်ချက်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-plain] ပြောသူများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [speakers-except] ပြောသူများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှ အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+        [cli-except] ကွန်မန်းလိုင်းမှ အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+    }
+
+journal.window.settings.removal.history.group.backup.count = { $quantity ->
+       *[other] အရန်မိတ္တူ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.detected.entities.count = { $quantity ->
+       *[other] ရှာတွေ့သည့် မှတ်သားထားသည့် အရာ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.email.attachment.count = { $quantity ->
+       *[other] ပူးတွဲဖိုင် { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.email.count = { $quantity ->
+       *[other] အီးမေးလ် { $count } စောင်
+    }
+
+journal.window.settings.removal.history.group.email.with.attachments.count = { $quantity ->
+       *[other] { $files_quantity ->
+           *[other] အီးမေးလ် { $count } စောင်နှင့် ပူးတွဲဖိုင် { $files } ခု
+        }
+    }
+
+journal.window.settings.removal.history.group.entity.count = { $quantity ->
+       *[other] မှတ်သားထားသည့် အရာ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.facet.count = { $quantity ->
+       *[other] ကဏ္ဍ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.facet.file.count = { $quantity ->
+       *[other] ကဏ္ဍပေါင်းစည်းမှုမှ ဖိုင် { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.import.count = { $quantity ->
+       *[other] ထည့်သွင်းမှု { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.memory.count = { $quantity ->
+       *[other] အေးဂျင့်များ သိမ်းခဲ့သည့် အမှတ်တရ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.mixed.count = { $quantity ->
+       *[other] အရာ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.original.count = { $quantity ->
+       *[other] မူရင်း { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.originals.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခုမှ မူရင်းမီဒီယာ
+    }
+
+journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
+       *[other] သီးခြားထားသည့် ဝင်လာသော ဖိုင် { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.segment.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.speakers.count = { $quantity ->
+       *[other] အသံများအကြောင်း ဂျာနယ် သိမ်းထားသည့် အချက်အလက် { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.unknown.count = { $quantity ->
+       *[other] အခြားအရာ { $count } ခု
+    }
+
+journal.window.settings.removal.history.group.workout.count = { $quantity ->
+       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်
+    }
+
+journal.window.settings.removal.history.imported.day = { $imported_day } တွင် ထည့်သွင်းခဲ့သည်
+
+journal.window.settings.removal.history.visible.count = စုစုပေါင်း { $total } ခုထဲမှ နောက်ဆုံး { $shown } ခုကို ပြထားသည်။
+
+journal.window.settings.removal.kind.backup.backup.copies = အရန်မိတ္တူများ
+
+journal.window.settings.removal.kind.detected.entities.detected.entity = ရှာတွေ့သည့် မှတ်သားထားသည့် အရာ
+
+journal.window.settings.removal.kind.email = အီးမေးလ်
+
+journal.window.settings.removal.kind.email.attachment = ပူးတွဲဖိုင်
+
+journal.window.settings.removal.kind.entity.entity = မှတ်သားထားသည့် အရာ
+
+journal.window.settings.removal.kind.facet.facet = ကဏ္ဍ
+
+journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = ကဏ္ဍပေါင်းစည်းမှုမှ ဖိုင်များ
+
+journal.window.settings.removal.kind.fallback.label.something.else = အခြားအရာ
+
+journal.window.settings.removal.kind.import.import = ထည့်သွင်းမှု
+
+journal.window.settings.removal.kind.memory.memory.an.agent.saved = အေးဂျင့်တစ်ခု သိမ်းခဲ့သည့် အမှတ်တရ
+
+journal.window.settings.removal.kind.original.original.media = မူရင်း မီဒီယာ
+
+journal.window.settings.removal.kind.originals.original.media = မူရင်း မီဒီယာ
+
+journal.window.settings.removal.kind.quarantined.ingest = သီးခြားထားသည့် ဝင်လာသော ဖိုင်
+
+journal.window.settings.removal.kind.segment.segment = အပိုင်း
+
+journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = အသံများအကြောင်း ဂျာနယ် သိမ်းထားသည့် အချက်အလက်
+
+journal.window.settings.removal.kind.workout.workout = ကိုယ်လက်လေ့ကျင့်ခန်း
+
+journal.window.settings.removal.response.action.failure = ဂျာနယ်က အပြီးမလုပ်နိုင်ပါ။ အမှိုက်ပုံးကို ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+
+journal.window.settings.removal.response.busy = ထိုအရာကို ပြန်ယူနေသည် သို့မဟုတ် အပြီးဖျက်နေသည်
+
+journal.window.settings.removal.response.finishing = အမှိုက်ပုံးထဲ ရောက်နေပြီ။ အမှိုက်ပုံးသို့ ရွှေ့ခြင်း အပြီးသတ်မည်။
+
+journal.window.settings.removal.response.gone = ထိုအရာ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ
+
+journal.window.settings.removal.response.missing = ထိုကဲ့သို့သော{ $slot1 }{ $kind }{ $slot2 }ဂျာနယ်ထဲမှာ မရှိပါ
+
+journal.window.settings.removal.response.unavailable = အမှိုက်ပုံးကို ပြောင်းလဲ၍ မရပါ
+
+journal.window.settings.removal.response.unreadable = အမှိုက်ပုံးကို ဖတ်မရပါ။
+
+journal.window.settings.removal.source.audio.archive.audio.archive = အသံမှတ်တမ်းစု
+
+journal.window.settings.removal.source.audio.audio = အသံ
+
+journal.window.settings.removal.source.document.document = စာရွက်စာတမ်း
+
+journal.window.settings.removal.source.ics.calendar = ပြက္ခဒိန်
+
+journal.window.settings.removal.source.image.image = ပုံ
+
+journal.window.settings.removal.source.journal.archive.journal = ဂျာနယ်
+
+journal.window.settings.removal.source.quick.quick.import = အမြန် ထည့်သွင်းမှု
+
+journal.window.settings.removal.source.recording.meeting.audio = အစည်းအဝေး အသံ
+
+journal.window.settings.removal.source.text.text = စာသား
+
+journal.window.settings.retention.detail.days.must.be.a.positive.integer = days သည် သုညထက်ကြီးသည့် ကိန်းပြည့် ဖြစ်ရမည်။
+
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.retention.detail.invalid.days = { $name }{ $slot1 }အတွက် ရက်အရေအတွက် မမှန်ပါ
+
+journal.window.settings.retention.detail.invalid.mode = မုဒ် မမှန်ပါ။{ $slot1 }{ $mode }
+
+journal.window.settings.retention.detail.invalid.stream.mode = { $name }{ $slot1 }အတွက် မုဒ် မမှန်ပါ။{ $slot2 }{ $mode }
+
+journal.window.settings.retention.detail.journal.logs.must.be.an.object = journal_logs သည် object ဖြစ်ရမည်။
+
+journal.window.settings.retention.detail.mark.failure = စာရင်းလုပ်၍ မရပါ။{ $slot1 }{ $detail }
+
+journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stream သည် object ဖြစ်ရမည်။
+
+journal.window.settings.retention.detail.request.body.must.be.an.object = တောင်းဆိုချက်၏ အဓိကစာသားသည် object ဖြစ်ရမည်။
+
+journal.window.settings.retention.executor.could.not.run = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။{ $slot1 }{ $detail }။
+
+journal.window.settings.retention.executor.excess.output = သိမ်းထားမှု စီမံကိရိယာက ရလဒ် အလွန်များစွာ ထုတ်ပေးခဲ့သည်။
+
+journal.window.settings.retention.executor.join.failed = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ အလုပ်ပြီးသည်အထိ စောင့်ရာတွင် မအောင်မြင်ပါ။
+
+journal.window.settings.retention.executor.no.stderr = { $slot1 }{ $slot2 } မရှိပါ{ $slot3 }
+
+journal.window.settings.retention.executor.override = { $variable }{ $slot1 }က လုပ်ဆောင်နိုင်သည့်ဖိုင် မဟုတ်သော{ $slot2 }{ $path } ကို ညွှန်းနေသည်
+
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }သည် { $slot2 } တွင် မရှိပါ။ ပိုင်ရှင်၏ မီဒီယာဖယ်ရှားမှုတိုင်း ၎င်းမှတစ်ဆင့် လုပ်ဆောင်သဖြင့် ၎င်းမရှိဘဲ ဘာမှ မဖျက်ပါ။ ပင်မပရိုဂရမ်ဖိုင်များကို ထည့်သွင်းပါ သို့မဟုတ်{ $slot3 }{ $variable }{ $slot4 }ကို လမ်းကြောင်းအပြည့်အစုံ သတ်မှတ်ပါ။
+
+journal.window.settings.retention.executor.receipt.not.object = သိမ်းထားမှု စီမံကိရိယာ၏ လက်ခံမှတ်တမ်းသည် object မဟုတ်ပါ။
+
+journal.window.settings.retention.executor.receipt.rejected = သိမ်းထားမှု စီမံကိရိယာကို ငြင်းပယ်ခဲ့သည် (exit{ $slot1 }{ $code })။{ $slot2 }{ $receipt }
+
+journal.window.settings.retention.executor.receipt.unreadable = သိမ်းထားမှု စီမံကိရိယာက ဖတ်နိုင်သည့် လက်ခံမှတ်တမ်း မထုတ်ပေးခဲ့ပါ (exit{ $slot1 }{ $code })။{ $slot2 }{ $detail }။
+
+journal.window.settings.retention.executor.refused.without.entry = သိမ်းထားမှု စီမံကိရိယာက ထည့်သွင်းချက်ကို မဖော်ပြဘဲ ငြင်းပယ်ခဲ့သည်။
+
+journal.window.settings.retention.executor.stderr.failed = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ { $slot1 } ဖတ်စက် မအောင်မြင်ပါ။
+
+journal.window.settings.retention.executor.stderr.unavailable = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ { $slot1 } မရနိုင်ပါ။
+
+journal.window.settings.retention.executor.stdout.failed = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ { $slot1 } ဖတ်စက် မအောင်မြင်ပါ။
+
+journal.window.settings.retention.executor.stdout.unavailable = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ { $slot1 } မရနိုင်ပါ။
+
+journal.window.settings.retention.executor.timeout = သိမ်းထားမှု စီမံကိရိယာက စက္ကန့် 60 အတွင်း မပြီးခဲ့ပါ။
+
+journal.window.settings.retention.logs.keep.days = { $quantity ->
+       *[other] လက်ရှိတွင် လည်ပတ်မှုမှတ်တမ်းများကို { $days } ရက် သိမ်းထားသည်
+    }
+
+journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
+       *[other] လက်ရှိတွင် မူရင်းများကို { $days } ရက်ကြာလျှင် ဖယ်ရှားရန် စာရင်းလုပ်သည်။ စကားသံမပါသည့် အသံ မပါဝင်ပါ။
+    }
+
+journal.window.settings.retention.originals.after.days.include.silent.audio = { $quantity ->
+       *[other] လက်ရှိတွင် မူရင်းများကို { $days } ရက်ကြာလျှင်၊ စကားသံမပါသည့် အသံကို စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်သည်။
+    }
+
+journal.window.settings.retention.unknown.error = အကြောင်းရင်း မသိရသည့် အမှား
+
+journal.window.settings.save.failed = သိမ်းခြင်း မအောင်မြင်ပါ
+
+journal.window.settings.save.not.saved = မသိမ်းရသေးပါ
+
+journal.window.settings.section.heading.about = အကြောင်း
+
+journal.window.settings.section.heading.activities = လုပ်ဆောင်ချက်များ
+
+journal.window.settings.section.heading.activity.log = လုပ်ဆောင်ချက် မှတ်တမ်း
+
+journal.window.settings.section.heading.add.a.facet = ကဏ္ဍ ထည့်
+
+journal.window.settings.section.heading.add.custom.activity = ကိုယ်တိုင်သတ်မှတ်သည့် လုပ်ဆောင်ချက် ထည့်
+
+journal.window.settings.section.heading.appearance = အပြင်အဆင်
+
+journal.window.settings.section.heading.build.the.list = ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်
+
+journal.window.settings.section.heading.choose.an.icon = အိုင်ကွန် ရွေး
+
+journal.window.settings.section.heading.choose.lucide.icon = lucide အိုင်ကွန် ရွေး
+
+journal.window.settings.section.heading.choose.theme.color = အပြင်အဆင် အရောင် ရွေး
+
+journal.window.settings.section.heading.clean.up.logs = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများ အပြီးဖျက်
+
+journal.window.settings.section.heading.devices = စက်များ
+
+journal.window.settings.section.heading.erase.all.face.data = မျက်နှာဆိုင်ရာ အချက်အလက်အားလုံးကို အပြီးဖျက်မည်လား။
+
+journal.window.settings.section.heading.facets = ကဏ္ဍများ
+
+journal.window.settings.section.heading.guide = လမ်းညွှန်
+
+journal.window.settings.section.heading.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်
+
+journal.window.settings.section.heading.profile = ပရိုဖိုင်
+
+journal.window.settings.section.heading.removal.history = ဖယ်ရှားမှု မှတ်တမ်း
+
+journal.window.settings.section.heading.sync = ထပ်တူညှိ
+
+journal.window.settings.section.heading.transcription = အသံကို စာသားပြောင်းခြင်း
+
+journal.window.settings.section.heading.trash = အမှိုက်ပုံး
+
+journal.window.settings.section.heading.turn.on.leave.out.other.voices = "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်မည်လား။
+
+journal.window.settings.section.heading.vision = ပုံဖော်သိရှိမှု
+
+journal.window.settings.section.heading.your.original.media.audio.video.screen = မူရင်း မီဒီယာ (အသံ၊ ဗီဒီယို၊ မျက်နှာပြင်ပုံကွက်များ)
+
+journal.window.settings.settings.action.failure.failed.to.add.facet = ကဏ္ဍ ထည့်၍ မရပါ
+
+journal.window.settings.settings.action.failure.failed.to.load.facets = ကဏ္ဍများ ဖွင့်မရပါ
+
+journal.window.settings.settings.action.failure.speech.processing.was.not.confirmed = စကားသံ စီမံလုပ်ဆောင်မှုကို အတည်မပြုခဲ့ပါ
+
+journal.window.settings.settings.content.cleanup.complete = ရှင်းလင်းမှု ပြီးပြီ
+
+journal.window.settings.settings.content.no.description = ဖော်ပြချက် မရှိပါ
+
+journal.window.settings.settings.content.no.description.set = ဖော်ပြချက် မသတ်မှတ်ထားပါ
+
+journal.window.settings.settings.content.no.instructions = ညွှန်ကြားချက် မရှိပါ
+
+journal.window.settings.settings.content.save.failed = သိမ်းခြင်း မအောင်မြင်ပါ
+
+journal.window.settings.settings.content.unknown.error = အကြောင်းရင်း မသိရသည့် အမှား
+
+journal.window.settings.settings.copy.heading.couldn.t.load.settings = ဆက်တင်များ ဖွင့်မရပါ
+
+journal.window.settings.settings.copy.heading.couldn.t.load.storage.settings = သိုလှောင်မှု ဆက်တင်များ ဖွင့်မရပါ
+
+journal.window.settings.settings.copy.heading.couldn.t.load.sync.settings = ထပ်တူညှိမှု ဆက်တင်များ ဖွင့်မရပါ
+
+journal.window.settings.settings.copy.heading.couldn.t.load.transcription.settings = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များ ဖွင့်မရပါ
+
+journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = ပုံဖော်သိရှိမှု ဆက်တင်များ ဖွင့်မရပါ
+
+journal.window.settings.settings.copy.message.click.to.update.facet.bar = ကဏ္ဍဘား အပ်ဒိတ်လုပ်ရန် နှိပ်ပါ
+
+journal.window.settings.settings.copy.statustext.currently.keep.everything = လက်ရှိတွင် အားလုံး သိမ်းထားသည်။
+
+journal.window.settings.settings.copy.statustext.currently.keep.everything.except.audio.with = လက်ရှိတွင် စကားသံမပါသည့် အသံမှလွဲ၍ အားလုံး သိမ်းထားသည်။
+
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after = လက်ရှိတွင် စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် မူရင်းများကို စာရင်းလုပ်သည်။
+
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = လက်ရှိတွင် စကားသံမပါသည့် အသံမှလွဲ၍ စီမံလုပ်ဆောင်ပြီးသော မူရင်းများကို ဖယ်ရှားရန် စာရင်းလုပ်သည်။
+
+journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = မျက်နှာဆိုင်ရာ အချက်အလက်ကို အပြီးဖျက်၍ မရပါ။
+
+journal.window.settings.settings.copy.text.loading.settings = ဆက်တင်များ ဖွင့်နေသည်…
+
+journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားသဖြင့် ဘာမှ အပြီးမဖျက်ခဲ့ပါ။ အရင် ပိတ်ပါ။
+
+journal.window.settings.settings.copy.text.your.journal.is.using.face.data = ယခု ဂျာနယ်က မျက်နှာဆိုင်ရာ အချက်အလက်ကို သုံးနေသဖြင့် ဘာမှ အပြီးမဖျက်ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.settings.copy.title.reload.to.apply = သတ်မှတ်ချက် အသုံးပြုရန် ပြန်ဖွင့်
+
+journal.window.settings.settings.description.face.data.erased = မျက်နှာဆိုင်ရာ အချက်အလက် အပြီးဖျက်ပြီး။
+
+journal.window.settings.settings.description.just.now = ခုနက
+
+journal.window.settings.settings.description.there.was.no.face.data.to = အပြီးဖျက်စရာ မျက်နှာဆိုင်ရာ အချက်အလက် မရှိခဲ့ပါ။
+
+journal.window.settings.settings.feedback.add.a.facet = ကဏ္ဍ ထည့်
+
+journal.window.settings.settings.feedback.add.a.facet.variant2 = + ကဏ္ဍ ထည့်
+
+journal.window.settings.settings.feedback.add.failed = ထည့်၍ မရပါ
+
+journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = { $slot1 } မှ အစည်းအဝေးများ ထည့်သွင်းနေသည်…
+
+journal.window.settings.settings.feedback.check.now = အခု စစ်ဆေး
+
+journal.window.settings.settings.feedback.checking = စစ်ဆေးနေသည်…
+
+journal.window.settings.settings.feedback.checking.the.key = ကီးကို စစ်ဆေးနေသည်…
+
+journal.window.settings.settings.feedback.cleanup.failed = ရှင်းလင်း၍ မရပါ
+
+journal.window.settings.settings.feedback.connect = ချိတ်ဆက်
+
+journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = ပြောင်းလဲမှုကို အတည်မပြုနိုင်ပါ။ သိမ်းထားသည့် ရွေးချယ်မှုကို ပြထားသည်။
+
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = သိမ်းထားသည့် ရွေးချယ်မှုကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ဆက်တင်များကို ပြန်ဖွင့်ပါ။
+
+journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = သိုလှောင်မှု ဆက်တင်များကို ပြန်မဖတ်နိုင်ပါ။ နောက်ဆုံး သိထားသည့် အခြေအနေကို ပြထားသည်။
+
+journal.window.settings.settings.feedback.couldn.t.save.the.key.try = ကီးကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.settings.feedback.creation.failed = ဖန်တီး၍ မရပါ
+
+journal.window.settings.settings.feedback.emoji.search.failed = အီမိုဂျီများ ဖွင့်မရပါ
+
+journal.window.settings.settings.feedback.enter.a.positive.number.of.days = သုညထက်ကြီးသည့် ရက်အရေအတွက်ကို ထည့်ပါ။
+
+journal.window.settings.settings.feedback.error.loading.configuration = သတ်မှတ်ချက်များ ဖွင့်ရာတွင် အမှား ဖြစ်သည်
+
+journal.window.settings.settings.feedback.icon.search.failed = အိုင်ကွန် ရှာဖွေ၍ မရပါ
+
+journal.window.settings.settings.feedback.invalid.input = ထည့်သွင်းချက် မမှန်ပါ
+
+journal.window.settings.settings.feedback.load.failed = ဖွင့်၍ မရပါ
+
+journal.window.settings.settings.feedback.loading.emoji = အီမိုဂျီများ ဖွင့်နေသည်...
+
+journal.window.settings.settings.feedback.loading.icons = အိုင်ကွန်များ ဖွင့်နေသည်…
+
+journal.window.settings.settings.feedback.maximum.of.rules.allowed = စည်းမျဉ်း အများဆုံး 50 ခု ခွင့်ပြုသည်
+
+journal.window.settings.settings.feedback.name.is.required = အမည် လိုအပ်သည်
+
+journal.window.settings.settings.feedback.new.personal.api.key = ကိုယ်ပိုင် API ကီးအသစ်
+
+journal.window.settings.settings.feedback.no.emoji.available = ရနိုင်သည့် အီမိုဂျီ မရှိပါ
+
+journal.window.settings.settings.feedback.no.emoji.match = ကိုက်ညီသည့် အီမိုဂျီ မရှိပါ
+
+journal.window.settings.settings.feedback.no.icons.available = ရနိုင်သည့် အိုင်ကွန် မရှိပါ
+
+journal.window.settings.settings.feedback.no.icons.match = ကိုက်ညီသည့် အိုင်ကွန် မရှိပါ
+
+journal.window.settings.settings.feedback.not.one.emoji = အီမိုဂျီ တစ်ခုတည်း မဟုတ်သဖြင့် မသိမ်းခဲ့ပါ
+
+journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = ဂျာနယ်ထဲရှိ အရာတစ်ခုမျှ မပြောင်းလဲခဲ့ပါ။
+
+journal.window.settings.settings.feedback.paste.your.personal.api.key.from = { $slot1 } မှ ကိုယ်ပိုင် API ကီးကို အရင် ကူးထည့်ပါ။
+
+journal.window.settings.settings.feedback.personal.api.key = ကိုယ်ပိုင် API ကီး
+
+journal.window.settings.settings.feedback.remove.failed = ဖယ်ရှား၍ မရပါ
+
+journal.window.settings.settings.feedback.rule.must.be.characters.or.less = စည်းမျဉ်းသည် စာလုံး 200 သို့မဟုတ် ထိုထက်နည်းရမည်
+
+journal.window.settings.settings.feedback.save.failed = သိမ်းခြင်း မအောင်မြင်ပါ
+
+journal.window.settings.settings.feedback.update.failed = အပ်ဒိတ်လုပ်၍ မရပါ
+
+journal.window.settings.settings.feedback.use.this.key = ဒီကီးကို သုံး
+
+journal.window.settings.settings.feedback.validation.error = မှန်ကန်မှု စစ်ဆေးရာတွင် အမှား ဖြစ်သည်
+
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = ဂျာနယ်က { $slot1 } မှ အစည်းအဝေးများကို တစ်နာရီအတွင်း ထည့်သွင်းမည်။
+
+journal.window.settings.speech.left.out.recording.count = { $quantity ->
+       *[other] ဒီနေ့ အသံဖိုင် { $recordings } ခုမှ ချန်ထားသည့် စကားသံ { $duration }
+    }
+
+journal.window.settings.state.local.endpoint.disclosure = သတ်မှတ်ထားသည့် ချိတ်ဆက်ရာလိပ်စာတွင် မော်ဒယ်က တွက်ချက်သည်။ ပုံဖော်သိရှိမှုအတွက် မျက်နှာပြင် အကြောင်းအရာအပါအဝင် တောင်းဆိုချက်များကို ထိုနေရာသို့ ပို့သည်။
+
+journal.window.settings.state.stt.detected.memory.template = ဒီစက်တွင် မမ်မိုရီ (RAM) { $slot1 } { $slot2 } လွတ်နေသည်ကို တွေ့သည်။
+
+journal.window.settings.state.stt.detected.memory.unknown = ဒီစက်တွင် လွတ်နေသည့် မမ်မိုရီ (RAM) ပမာဏကို မသိနိုင်ပါ။
+
+journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီ (RAM) သည် { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံကို စာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် ဒီစက် နှေးနိုင်သည် သို့မဟုတ် မတည်ငြိမ်နိုင်ပါ။
+
+journal.window.settings.state.stt.local.requirements.template = စက်တွင်း အသံကို စာသားပြောင်းရန် ဒီစက်ပေါ်ရှိ မော်ဒယ်အတွက် မမ်မိုရီ (RAM) { $slot1 } { $slot2 } ခန့် လွတ်ရန် လိုသည် (အသံကို စာသားပြောင်းခြင်း၊ ပြောသူ အညွှန်းများနှင့် စကားသံထပ်နေမှု ရှာဖွေခြင်း)။
+
+journal.window.settings.state.stt.local.unsupported = ဒီပလက်ဖောင်းတွင် စက်တွင်း အသံကို စာသားပြောင်း၍ မရပါ။
+
+journal.window.settings.state.stt.no.local.stt.recovery = စက်တွင်း အသံကို စာသားပြောင်းရန် ဒီစက်တွင် မမ်မိုရီ (RAM) လွတ်အောင် လုပ်ပါ သို့မဟုတ် ပံ့ပိုးသည့် ပလက်ဖောင်းကို သုံးပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု ဖွင့်ထားလျှင် အသံကို စာသားပြောင်းခြင်းကို ဝန်ဆောင်မှုတွင် လုပ်ဆောင်သည်။
+
+journal.window.settings.storage.day = ရက်
+
+journal.window.settings.storage.days = ရက်
+
+journal.window.settings.storage.history.read = ဖယ်ရှားမှု မှတ်တမ်းကို ဖတ်မရပါ။
+
+journal.window.settings.storage.mark.blocked.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခု တားထားသည်။
+    }
+
+journal.window.settings.storage.mark.days = နေ့စဉ်မှတ်တမ်းတွင် ဖတ်မရသည့် ရက်များ၊{ $slot1 }{ $days }။
+
+journal.window.settings.storage.mark.failure = အမှား၊{ $slot1 }{ $detail }
+
+journal.window.settings.storage.mark.new = အရာအသစ်များ၊{ $slot1 }{ $count }။
+
+journal.window.settings.storage.mark.no.media.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခုတွင် မူရင်းမီဒီယာ မရှိပါ။
+    }
+
+journal.window.settings.storage.mark.not.ready.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခု အသင့်မဖြစ်သေးပါ။
+    }
+
+journal.window.settings.storage.mark.review.link = { $count_quantity ->
+       *[other] မူရင်း { $count } ခု ပြန်စစ်
+    }
+
+journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+       *[other] အရာ { $added } ခု ထည့်ပြီး။ { $total_quantity ->
+           *[other] မူရင်း { $total } ခုကို မူရင်းများ စာမျက်နှာတွင် ပြန်စစ်နိုင်ပြီ။
+        }
+    }
+
+journal.window.settings.storage.mark.total = ဖယ်ရှားရန် စာရင်းထဲတွင်၊{ $slot1 }{ $count }။
+
+journal.window.settings.storage.mark.unchanged.total = စာရင်းထဲ ထည့်စရာ အသစ် မရှိပါ။ ဖယ်ရှားရန် စာရင်းထဲတွင် { $listed_originals }။
+
+journal.window.settings.storage.media.summary = { $quantity ->
+       *[other] မူရင်း မီဒီယာပါသည့် အပိုင်း { $raw_segments } ခု · { $purged_quantity ->
+           *[other] မူရင်းမီဒီယာကို အပြီးဖယ်ရှားထားသည့် အပိုင်း { $purged_segments } ခု
+        }
+    }
+
+journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
+       *[other] ဖျက်ထားသည့် မှတ်တမ်းမရှိဘဲ ပျောက်နေသည်မှာ { $missing } ခု
+    }
+
+journal.window.settings.storage.originals.summary = { $quantity ->
+       *[other] မူရင်းရှိသည်မှာ { $raw } ခု · { $purged_quantity ->
+           *[other] မူရင်း ဖယ်ရှားထားသည်မှာ { $purged } ခု
+        }
+    }
+
+journal.window.settings.storage.originals.zero.byte.link = အခြေအနေ ဖွင့်
+
+journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
+       *[other] အပိုင်း { $count } ခု၏ မူရင်းများက ဒစ်ခ်ပေါ်တွင် 0 ဘိုက် ဖြစ်နေသည်။
+    }
+
+journal.window.settings.storage.retention.keep.all = အားလုံး သိမ်းထား
+
+journal.window.settings.storage.retention.safe.note = အသံမှ ကူးထားသည့်စာများ၊ မျက်နှာပြင် ဖော်ပြချက်များ၊ လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် အမှတ်တရများ မပျက်ပါ။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း ဒီကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။
+
+journal.window.settings.storage.storage.config = သိုလှောင်မှု ဆက်တင်များကို ဖတ်မရပါ။
+
+journal.window.settings.storage.storage.measure = သိုလှောင်မှု အသုံးပြုထားသည့် ပမာဏကို တိုင်းမရပါ။ သိမ်းထားမှု ဆက်တင်များကို သုံးနိုင်ဆဲ ဖြစ်သည်။
+
+journal.window.settings.storage.warning.disk = ဒစ်ခ်၏{ $slot1 }{ $current }% ပြည့်နေသည် (သတ်မှတ်ချက်၊{ $slot2 }{ $threshold }%)။ သိမ်းထားမှု ဆက်တင်ကို ပြောင်းနိုင်သည်။ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို ကြည့်ရန် "ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်" ကိုလည်း ရွေးနိုင်သည်။
+
+journal.window.settings.storage.warning.media = မူရင်းမီဒီယာ ပမာဏမှာ{ $slot1 }{ $current }{ $slot2 }{ $slot3 } ဖြစ်သည် (သတ်မှတ်ချက်၊{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 })။ သိမ်းထားမှု ဆက်တင်ကို ပြောင်းနိုင်သည်။ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို ကြည့်ရန် "ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်" ကိုလည်း ရွေးနိုင်သည်။
+
+journal.window.settings.storage.warning.no.automatic.removal = ဂျာနယ်တွင် မူရင်းမီဒီယာကို အမြဲ သိမ်းထားရန် သတ်မှတ်ထားသဖြင့် စာရင်းထဲ ဘာမှ အလိုအလျောက် မထည့်ပါ။
+
+journal.window.settings.stream.override.description = စီးကြောင်းတစ်ခုစီအတွက် အများသုံး သိမ်းထားမှုမုဒ်ကို သီးခြား သတ်မှတ်ပါ။
+
+journal.window.settings.stream.override.label = စီးကြောင်းအလိုက် သီးခြားသတ်မှတ်ချက်များ
+
+journal.window.settings.stream.override.many = သီးခြားသတ်မှတ်ချက် { $count }{ $slot1 }ခု
+
+journal.window.settings.stream.override.one = သီးခြားသတ်မှတ်ချက် { $count }{ $slot1 }ခု
+
+journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+
+journal.window.settings.sync.detail.plaud.must.be.an.object = plaud သည် object ဖြစ်ရမည်။
+
+journal.window.settings.sync.email.description = ရင်းမြစ်များတွင် အီးမေးလ်ကို ချိတ်ဆက်ပြီး စီမံပါ။
+
+journal.window.settings.sync.email.open = ရင်းမြစ်များတွင် ဖွင့်
+
+journal.window.settings.sync.email.title = အီးမေးလ်
+
+journal.window.settings.timezone.save.action = စံတော်ချိန်ဇုန် သိမ်း
+
+journal.window.settings.timezone.saved.receipt = အိမ်စံတော်ချိန်ဇုန်ကို { $tz } ဟု သတ်မှတ်ပြီး။ ပြက္ခဒိန်ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို နောက်ကွယ်တွင် အပ်ဒိတ်လုပ်နေသည်။
+
+journal.window.settings.timezone.scope.generic = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို ရွေးထားသည့် စံတော်ချိန်ဇုန်အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ ဘာမှ မဖယ်ရှားပါ။
+
+journal.window.settings.timezone.scope.named = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို { $tz } အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ ဘာမှ မဖယ်ရှားပါ။
+
+journal.window.settings.tooltip.double.click.to.edit = တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ
+
+journal.window.settings.tooltip.double.click.to.edit.instructions = ညွှန်ကြားချက်များကို တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ
+
+journal.window.settings.tooltip.remove = ဖယ်ရှား
+
+journal.window.settings.tooltip.show.token = တိုကင် ပြ
+
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } ဖြင့် ဒီစက်ပေါ်မှာ စကားသံကို မှတ်မိသိရှိသည်။ mac တွင် { $slot2 } အကူပရိုဂရမ်၊ linux နှင့် windows တွင် { $slot3 } ဆာဗာ သုံးသည်။
+
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux နှင့် windows တွင် { $slot1 } ဆာဗာ (mudler/{ $slot2 }) ဖြင့် ဒီစက်ပေါ်မှာ စကားသံကို မှတ်မိသိရှိသည်။ linux တွင် `{ $slot3 }` က ဆာဗာနှင့် စကားသံမော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်သည်။ windows တွင် ဂျာနယ်နှင့်အတူ ပါလာသည်။
+
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } သည် အက်ပ်တွင် ပါလာသည့် စကားသံမော်ဒယ်ဖြင့် ဒီစက်မှာ လည်ပတ်သည်။
+
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
+
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု (linux နှင့် windows)
+
+journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
+
+journal.window.settings.transcribe.memory.detected = ဒီစက်တွင် မမ်မိုရီ (RAM) { $available }{ $slot1 }{ $slot2 } လွတ်နေသည်ကို တွေ့သည်။
+
+journal.window.settings.transcribe.memory.requirement = စက်တွင်း အသံကို စာသားပြောင်းရန် မမ်မိုရီ (RAM){ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ခန့် လွတ်ရန် လိုသည်။
+
+journal.window.settings.transcribe.memory.unknown = ဒီစက်တွင် လွတ်နေသည့် မမ်မိုရီ (RAM) ပမာဏကို မသိနိုင်ပါ။
+
+journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.transcribe.runtime.macos.coreml.helper = { $slot1 } { $slot2 } အကူပရိုဂရမ်
+
+journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = ဒီစက်ပေါ်ရှိ { $slot1 }
+
+journal.window.settings.transcribe.runtime.unsupported = မပံ့ပိုးပါ
+
+journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.trash.backup.failed.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $erased } ခုကို ဒီတစ်ကြိမ် အရန်မိတ္တူများမှ ဖယ်ရှားမရပါ။
+    }
+
+journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $erased } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းတို့ကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။
+    }
+
+journal.window.settings.trash.backup.refused.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ သို့သော် သိုလှောင်ရာက ၎င်းတို့၏ မိတ္တူများကို မဖျက်ခဲ့ပါ။
+    }
+
+journal.window.settings.trash.backup.retry.clock = ဂျာနယ်က { $time } တွင် ထပ်စမ်းမည်။
+
+journal.window.settings.trash.backup.retry.later = ဂျာနယ်က နောက်မှ ထပ်စမ်းမည်။
+
+journal.window.settings.trash.backup.running.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $erased } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားနေသည်…
+    }
+
+journal.window.settings.trash.backup.stays.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ သို့သော် ၎င်းတို့၏ မိတ္တူများ bucket ထဲမှာ ဆက်ရှိသည်။
+    }
+
+journal.window.settings.trash.backup.storage.refused = သိုလှောင်ရာက ငြင်းပယ်ခဲ့သည် သို့မဟုတ် လက်ခံခဲ့သော်လည်း ၎င်းတို့ကို ဆက်သိမ်းထားသည်။ ဂျာနယ်သုံးသည့် ကီးက ဖိုင်များ မဖျက်နိုင်လျှင် ထိုခွင့်ပြုချက်ကို ပေးပါ။
+
+journal.window.settings.trash.backup.unknown.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ ၎င်းတို့၏ မိတ္တူများ bucket ထဲမှာ မရှိတော့ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+    }
+
+journal.window.settings.trash.backup.waiting.count = { $quantity ->
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $waiting } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားရန် စောင့်နေသည်။
+    }
+
+journal.window.settings.trash.body.span = { $first_day } မှ { $last_day } အထိ
+
+journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
+       *[other] ဒီနောက် မှတ်သားထားသည့် အရာ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
+       *[other] ဒီနောက် ကဏ္ဍ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
+       *[other] ဒီနောက် အရာ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
+       *[other] ဒီနောက် ထည့်သွင်းမှု { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
+       *[other] ဒီနောက် အမှတ်တရ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
+       *[other] ဒီနောက် အပိုင်း { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
+       *[other] ဒီနောက် အချိန်တစ်ပိုင်း { $count } ခုကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
+       *[other] ဒီနောက် ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို ပြန်ယူ၍ မရပါ။
+    }
+
+journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
+       *[other] မှတ်သားထားသည့် အရာ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.facet.count = { $quantity ->
+       *[other] ကဏ္ဍ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.generic.count = { $quantity ->
+       *[other] အရာ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.import.count = { $quantity ->
+       *[other] ထည့်သွင်းမှု { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.memory.count = { $quantity ->
+       *[other] အမှတ်တရ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.segment.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
+       *[other] အချိန်တစ်ပိုင်း { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
+       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို အခု အပြီးဖျက်မည်လား။
+    }
+
+journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
+       *[other] ရွေးထားသည့် ကဏ္ဍ { $facets } ခု တစ်ခုစီအတွက် အမည်တူ ကဏ္ဍတစ်ခုစီ ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် အမည်တူကဏ္ဍများနှင့် ၎င်းတို့ထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ရွေးထားသည်များကို ပြန်ထည့်မည်။
+    }
+
+journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
+       *[other] ၎င်းထဲရှိ ထည့်သွင်းမှု { $imports } ခုနှင့် ၎င်းတို့ သိမ်းထားသည့် ဖိုင်များကိုလည်း အတူ အပြီးဖျက်မည်။
+    }
+
+journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
+       *[other] ၎င်းထဲရှိ ထည့်သွင်းမှု { $imports } ခုကိုလည်း အတူ အပြီးဖျက်မည်။
+    }
+
+journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
+       *[other] ထိုအရာများမှ ဖြစ်လာပြီး အမှိုက်ပုံးထဲ သီးခြားရှိနေသည့် အပိုင်း { $segments } ခုကိုလည်း အတူ အပြီးဖျက်မည်။
+    }
+
+journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
+       *[other] ထိုအရာမှ ဖြစ်လာပြီး အမှိုက်ပုံးထဲ သီးခြားရှိနေသည့် အပိုင်း { $segments } ခုကိုလည်း အတူ အပြီးဖျက်မည်။
+    }
+
+journal.window.settings.trash.copy.empty.the.trash.is.empty = အမှိုက်ပုံးထဲ ဘာမှမရှိပါ။
+
+journal.window.settings.trash.copy.loading.loading = ဖွင့်နေသည်…
+
+journal.window.settings.trash.copy.selectall.select.all = အားလုံး ရွေး
+
+journal.window.settings.trash.erase.day = { $erase_day } တွင် အပြီးဖျက်မည်
+
+journal.window.settings.trash.erase.entity.count = { $quantity ->
+       *[other] မှတ်သားထားသည့် အရာ { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.facet.count = { $quantity ->
+       *[other] ကဏ္ဍ { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.generic.count = { $quantity ->
+       *[other] အရာ { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.import.count = { $quantity ->
+       *[other] ထည့်သွင်းမှု { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.memory.count = { $quantity ->
+       *[other] အမှတ်တရ { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.segment.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.stretch.count = { $quantity ->
+       *[other] အချိန်တစ်ပိုင်း { $count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.erase.workout.count = { $quantity ->
+       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို ဂျာနယ်မှ အပြီးဖျက်ပြီး။
+    }
+
+journal.window.settings.trash.kind.label.entity.entity = မှတ်သားထားသည့် အရာ
+
+journal.window.settings.trash.kind.label.facet.facet = ကဏ္ဍ
+
+journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out = ကဏ္ဍ ပေါင်းစည်းစဉ် ချန်ထားခဲ့သည့် ဖိုင်များ
+
+journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = မပြီးဆုံးသည့် ကဏ္ဍပေါင်းစည်းမှုမှ ဖိုင်များ
+
+journal.window.settings.trash.kind.label.import.import = ထည့်သွင်းမှု
+
+journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = အေးဂျင့်တစ်ခု သိမ်းခဲ့သည့် အမှတ်တရ
+
+journal.window.settings.trash.kind.label.originals.audio.original.audio = မူရင်း အသံ
+
+journal.window.settings.trash.kind.label.originals.original.media = မူရင်း မီဒီယာ
+
+journal.window.settings.trash.kind.label.originals.screen.original.screen.media = မူရင်း မျက်နှာပြင်မီဒီယာ
+
+journal.window.settings.trash.kind.label.quarantined.ingest = သီးခြားထားသည့် ဝင်လာသော ဖိုင်
+
+journal.window.settings.trash.kind.label.segment.segment = အပိုင်း
+
+journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = အသံများအကြောင်း ဂျာနယ် သိမ်းထားသည့် အချက်အလက်
+
+journal.window.settings.trash.kind.label.stretch.stretch.of.time = အချိန်တစ်ပိုင်း
+
+journal.window.settings.trash.kind.label.workout.workout = ကိုယ်လက်လေ့ကျင့်ခန်း
+
+journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
+       *[other] { $selected_quantity ->
+           *[other] ရွေးထားသည့် { $selected } ခုအနက်
+        } { $erased } ခုကို အပြီးဖျက်ပြီး။ ကျန်သည်များကို အပြီးဖျက်၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+    }
+
+journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
+       *[other] { $selected_quantity ->
+           *[other] ရွေးထားသည့် { $selected } ခုအနက်
+        } { $erased } ခုကို အပြီးဖျက်ပြီး။ ကျန်တစ်ခုကို အပြီးဖျက်၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+    }
+
+journal.window.settings.trash.receipt.gone.additional = { $quantity ->
+       *[other] နောက်ထပ် { $gone } ခု အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+    }
+
+journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
+       *[other] { $selected_quantity ->
+           *[other] ရွေးထားသည့် { $selected } ခုအနက်
+        } { $recovered } ခုကို ပြန်ယူပြီး။ ကျန်သည်များကို ပြန်ယူ၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+    }
+
+journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
+       *[other] { $selected_quantity ->
+           *[other] ရွေးထားသည့် { $selected } ခုအနက်
+        } { $recovered } ခုကို ပြန်ယူပြီး။ ကျန်တစ်ခုကို ပြန်ယူ၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+    }
+
+journal.window.settings.trash.recover.entity.count = { $quantity ->
+       *[other] မှတ်သားထားသည့် အရာ { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.facet.count = { $quantity ->
+       *[other] ကဏ္ဍ { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.generic.count = { $quantity ->
+       *[other] အရာ { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.import.count = { $quantity ->
+       *[other] ထည့်သွင်းမှု { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.memory.count = { $quantity ->
+       *[other] အမှတ်တရ { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.segment.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.stretch.count = { $quantity ->
+       *[other] အချိန်တစ်ပိုင်း { $count } ခု ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.recover.workout.count = { $quantity ->
+       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာ ပြန်ယူပြီး။
+    }
+
+journal.window.settings.trash.refusal.facets.named = { $facet_name } ကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
+       *[other] { $facet_name } နှင့် အခြားကဏ္ဍ { $other_facets } ခုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+    }
+
+journal.window.settings.trash.refusal.facets.named.one.other = { $facet_name } နှင့် အခြားကဏ္ဍ 1 ခုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.refusal.imports.count = { $quantity ->
+       *[other] အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် ထည့်သွင်းမှု { $imports } ခုကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲမှာ ရှိသည်။
+    }
+
+journal.window.settings.trash.refusal.people.named = { $person_name } ကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
+       *[other] { $person_name } နှင့် အခြားလူ { $other_people } ဦးကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+    }
+
+journal.window.settings.trash.refusal.people.named.one.other = { $person_name } နှင့် အခြားလူ 1 ဦးကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.refusal.segments.count = { $quantity ->
+       *[other] အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် အပိုင်း { $segments } ခုကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲမှာ ရှိသည်။
+    }
+
+journal.window.settings.trash.replace.item.body.dated = ဂျာနယ်ထဲ ယခုရှိနေသည့် မိတ္တူကို အပြီးဖျက်ပြီး { $day } တွင် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည့် မိတ္တူကို အစားထိုး ပြန်ထည့်မည်။ ထိုအချိန်နောက်ပိုင်း ပြောင်းလဲခဲ့သည်များ ဆုံးရှုံးမည်။
+
+journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
+       *[other] ပြန်ယူလျှင် ဂျာနယ်ထဲ ရှိပြီးသား မိတ္တူ { $count } ခုကို အပြီး အစားထိုးမည်။ ထိုအချိန်နောက်ပိုင်း ပြောင်းလဲခဲ့သည်များ ဆုံးရှုံးမည်။
+    }
+
+journal.window.settings.trash.replace.item.body.undated = ဂျာနယ်ထဲ ယခုရှိနေသည့် မိတ္တူကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည့် မိတ္တူကို အစားထိုး ပြန်ထည့်မည်။ ထိုအချိန်နောက်ပိုင်း ပြောင်းလဲခဲ့သည်များ ဆုံးရှုံးမည်။
+
+journal.window.settings.trash.replace.item.title.many = ဂျာနယ်ထဲရှိ မိတ္တူများကို အစားထိုးမည်လား။
+
+journal.window.settings.trash.replace.item.title.one = ဂျာနယ်ထဲရှိ မိတ္တူကို အစားထိုးမည်လား။
+
+journal.window.settings.trash.replace.keep.newer = ဂျာနယ်ထဲ ရှိနေသည်ကို ဆက်သိမ်း
+
+journal.window.settings.trash.row.cleared.day = { $cleared_day } တွင် ရှင်းလင်းခဲ့သည်
+
+journal.window.settings.trash.row.facets.count = { $quantity ->
+       *[other] ကဏ္ဍ { $facets } ခုတွင် ရှိသည်
+    }
+
+journal.window.settings.trash.row.import.source.trashed = ၎င်း၏ ထည့်သွင်းမှု { $import_label } သည် အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.row.merge.destination = { $destination } ထဲသို့ ပေါင်းစည်းပြီး
+
+journal.window.settings.trash.row.merge.destination.live = ကဏ္ဍနှစ်ခုစလုံးတွင် အမည်တူဖိုင် ရှိခဲ့ပါက ပေါင်းစည်းမှုက { $destination } ၏ ဖိုင်ကို ချန်ထားခဲ့သည်။ ပြန်ယူလျှင် { $destination } ၏ ဖိုင်ကို အပြီးဖျက်ပြီး အခြားကဏ္ဍ၏ ဖိုင်ဖြင့် အစားထိုးမည်။
+
+journal.window.settings.trash.row.merge.destination.trashed = ထိုအရာများကို ပေါင်းစည်းခဲ့သည့် ကဏ္ဍ { $destination } က အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုကဏ္ဍကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.row.segment.count = { $quantity ->
+       *[other] အပိုင်း { $segments } ခု
+    }
+
+journal.window.settings.trash.row.stretch.blocked.by.import = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှု { $import_label } မှ လာသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+
+journal.window.settings.trash.row.stretch.held.import.label = { $import_label } နှင့် ၎င်းသိမ်းထားသည့် ဖိုင်လည်း ပါဝင်သည်။
+
+journal.window.settings.trash.row.stretch.held.imports = { $quantity ->
+       *[other] ထည့်သွင်းမှု { $imports } ခုနှင့် ၎င်းတို့ သိမ်းထားသည့် ဖိုင်များလည်း ပါဝင်သည်။
+    }
+
+journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity ->
+       *[other] ထည့်သွင်းမှု { $imports } ခုလည်း ပါဝင်သည်။
+    }
+
+journal.window.settings.trash.selection.count = { $quantity ->
+       *[other] { $selected } ခု ရွေးထားသည်
+    }
+
+journal.window.settings.validation.invalid = မမှန်ပါ
+
+journal.window.settings.visible.text.a.line.when.you.remove.something = အရာတစ်ခုကို ဖယ်ရှားချိန်တွင် စာကြောင်းတစ်ကြောင်း ထည့်သည်။ အမှိုက်ပုံးမှ ပြန်ယူလျှင် သို့မဟုတ် အပြီးဖျက်လျှင်လည်း ထပ်ထည့်သည်။ ဘာအရာ၊ ဘယ်ချိန်၊ ဘယ်နေရာက ဖြစ်သည်ကို ဖော်ပြပြီး ၎င်း၏ အကြောင်းအရာကို ဒီမှတ်တမ်းတွင် ဘယ်တော့မှ မသိမ်းပါ။
+
+journal.window.settings.visible.text.abort.parakeet.model.work.if.it = သတ်မှတ် စောင့်ချိန် ကျော်လျှင် { $slot1 } မော်ဒယ် အလုပ်ကို ရပ်ပါ
+
+journal.window.settings.visible.text.about.this.many.for.each.screen = 5 မိနစ်စာ မှတ်တမ်းတစ်ခုစီတွင် မျက်နှာပြင်တစ်ခုစီအတွက် ဒီအရေအတွက်ခန့်။ မျက်နှာပြင်ပုံကွက် ပိုများလျှင် အသေးစိတ်နှင့် တိုကင် ပိုများမည်။
+
+journal.window.settings.visible.text.action.log = လုပ်ဆောင်မှုမှတ်တမ်း
+
+journal.window.settings.visible.text.add.activity = လုပ်ဆောင်ချက် ထည့်
+
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = ဂျာနယ်နှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက လူတစ်ဦး၏ ပရိုဖိုင်ပုံကို လက်ခံနိုင်သည်။ အကြံပြုထားသည့်ပုံဆိုလျှင် အကြံပြုပုံအဖြစ် အမှတ်အသား ပါလာသည်။ အေးဂျင့်တစ်ခုစီအတွက် ပရိုဖိုင်ပုံများကို ပိတ်နိုင်သည်။ ကဏ္ဍအချို့ကိုသာ ကြည့်နိုင်သည့် ချိတ်ဆက်ထားသော အေးဂျင့်သည် ထိုကဏ္ဍတစ်ခုရှိ အစည်းအဝေးမှ ရလာသည့်ပုံကိုသာ လက်ခံရရှိသည်။
+
+journal.window.settings.visible.text.ai = AI
+
+journal.window.settings.visible.text.all.default.activities.attached = မူလ လုပ်ဆောင်ချက်အားလုံးကို ဆက်စပ်ထားပြီး
+
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = ဒီကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဒီမှာ လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်၊ ဖတ်၊ ပြောင်းနိုင်မည်။
+
+journal.window.settings.visible.text.api.access.comes.with.granola.business = API သုံးခွင့်ကို { $slot1 } နှင့် Enterprise တွင် ရနိုင်သည်။ { $slot2 } တွင် မပါဝင်ပါ။
+
+journal.window.settings.visible.text.apps.that.have.their.own.settings = ကိုယ်ပိုင် ဆက်တင်များရှိသော အက်ပ်များ။ စီစဉ်သတ်မှတ်ရန် သို့မဟုတ် အလုပ်လုပ်ပုံ ပြောင်းရန် အက်ပ်တစ်ခု ဖွင့်ပါ။
+
+journal.window.settings.visible.text.attached.activities = ဆက်စပ်ထားသည့် လုပ်ဆောင်ချက်များ
+
+journal.window.settings.visible.text.audio.is.waiting.set.up.your = အသံ စောင့်နေသည်။ စီမံလုပ်ဆောင်ရန် ကိုယ့်အသံကို ပြန်စီစဉ်သတ်မှတ်ပါ သို့မဟုတ် ဒီမုဒ်ကို ပိတ်ပါ။
+
+journal.window.settings.visible.text.automatically.sync.and.import.material.from = { $slot1 } မှ အသံဖိုင်များကို နာရီတိုင်း အလိုအလျောက် ထပ်တူညှိသည်။
+
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = အသိပေးချက်အဖြစ် မပြခဲ့သည့် နောက်ကွယ်က အမှားများ။
+
+journal.window.settings.visible.text.backup = အရန်မိတ္တူ
+
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI ပုံစံများတွင် သုံးသည့် ကိုယ်ရေးဖော်ပြချက် အကျဉ်း
+
+journal.window.settings.visible.text.build.the.list.of.original.media = သိမ်းထားမှု ဆက်တင်များအရ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို စာရင်းလုပ်သည်။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း ဘာမှ မဖယ်ရှားပါ။
+
+journal.window.settings.visible.text.building.the.list = ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်နေသည်…
+
+journal.window.settings.visible.text.by.class = အမျိုးအစားအလိုက်
+
+journal.window.settings.visible.text.by.day = ရက်အလိုက်
+
+journal.window.settings.visible.text.categories = အမျိုးအစားများ
+
+journal.window.settings.visible.text.checking = စစ်ဆေးနေသည်…
+
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = အစားထိုးမည့် { $slot1 } အိုင်ကွန် ရွေးပါ သို့မဟုတ် အီမိုဂျီကို ဆက်သုံးပါ
+
+journal.window.settings.visible.text.choose.whether.to.keep.your.original = မူရင်း အသံ၊ ဗီဒီယိုနှင့် မျက်နှာပြင်ပုံကွက်များကို သိမ်းထားမည်၊ သို့မဟုတ် စီမံလုပ်ဆောင်ပြီးမှ ဖယ်ရှားရန် စာရင်းလုပ်မည်ကို ရွေးပါ။
+
+journal.window.settings.visible.text.clean.up.operational.logs.older.than = သတ်မှတ်ရက် အရေအတွက်ထက် ပိုဟောင်းသည့် လည်ပတ်မှုမှတ်တမ်းများကို ရှင်းလင်းပါ။ မူရင်းမီဒီယာနှင့် ဂျာနယ်ကို မထိခိုက်ပါ။
+
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = လည်ပတ်မှုမှတ်တမ်းအဟောင်းများနှင့် ယခင်မှတ်တမ်းကို အမှိုက်ပုံးမသုံးဘဲ အပြီးဖျက်သည်။ အသံဖိုင်၊ အသံမှ ကူးထားသည့်စာ၊ လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် ဖယ်ရှားမှု မှတ်တမ်းများကို မထိပါ။
+
+journal.window.settings.visible.text.click.to.change.emoji = အီမိုဂျီပြောင်းရန် နှိပ်ပါ
+
+journal.window.settings.visible.text.click.to.choose.a.color = အရောင်ရွေးရန် နှိပ်ပါ
+
+journal.window.settings.visible.text.closed.only.your.account.on.this = ပိတ်ထားသည်။ ဒီကွန်ပျူတာပေါ်မှာ ပိုင်ရှင်အကောင့်ဖြင့်သာ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ အခြားအကောင့်များက ဂျာနယ်ထဲမှ ဘာမှမပြသည့် စာမျက်နှာကို မြင်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တွဲချိတ်ထားသည့် စက်များ၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိမည်။ ဒီကွန်ပျူတာ၏ စီမံသူက ဂျာနယ်ဖိုင်တွဲကို ဖွင့်နိုင်ဆဲ ဖြစ်သည်။
+
+journal.window.settings.visible.text.closed.to.open.your.journal.in = ပိတ်ထားသည်။ ဘရောက်ဇာတွင် ဂျာနယ်ဖွင့်ရန် mac ပေါ်ရှိ ဂျာနယ်အက်ပ် သို့မဟုတ် solstone journal open မှ တစ်ကြိမ်သုံး လင့်ခ်ကို သုံးပါ။ ဒီကွန်ပျူတာ၏ အခြားအကောင့်များက ဂျာနယ်ထဲမှ ဘာမှမပြသည့် စာမျက်နှာကို မြင်မည်။
+
+journal.window.settings.visible.text.color = အရောင်
+
+journal.window.settings.visible.text.comma.separated.alternative.names.that.may = အသံမှ ကူးထားသည့်စာတွင် ပါလာနိုင်သည့် အခြားအမည်များကို ကော်မာဖြင့် ခွဲပါ
+
+journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = ပါဝင်သူကို ရှာဖွေရန် အီးမေးလ်လိပ်စာများကို ကော်မာဖြင့် ခွဲပါ
+
+journal.window.settings.visible.text.confidential.processing.needs = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုအတွက် လိုအပ်ချက်များ
+
+journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = ပြင်ပစက်များမှ အချက်အလက်ကို အလိုအလျောက် ထပ်တူညှိရန် စီစဉ်သတ်မှတ်ပါ။
+
+journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ထည့်သွင်းမှုများအတွက် ဝန်ဆောင်မှု တိုကင်များ သတ်မှတ်ပါ။ တိုကင်များကို ဂျာနယ်၏ သတ်မှတ်ချက်များထဲတွင် သိမ်းထားသည်။
+
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = ဒီကဏ္ဍအတွက် ရှာဖွေမည့် လုပ်ဆောင်ချက်များကို သတ်မှတ်ပါ။
+
+journal.window.settings.visible.text.copied = ကူးယူပြီး
+
+journal.window.settings.visible.text.copy = ကူးယူ
+
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = မည်သည့် ရွေးချယ်မှုကို သိမ်းထားကြောင်း အတည်မပြုနိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+
+journal.window.settings.visible.text.couldn.t.copy.select.the.text = ကူးယူ၍ မရပါ။ စာသားကို ရွေးပြီး ကူးယူပါ။
+
+journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $slot1 } နှင့် ချိတ်ဆက်မှု ဖြတ်၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.visible.text.couldn.t.load.devices.try.again = စက်များကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = { $slot1 } ကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ထပ်တူညှိမှု ဆက်တင်များကို ပြန်ဖွင့်ပါ။
+
+journal.window.settings.visible.text.couldn.t.load.your.versions.try = ဗားရှင်းများကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.visible.text.currently.keep.audio.with.no.speech = လက်ရှိတွင် စကားသံမပါသည့် အသံကို သိမ်းထားသည်။
+
+journal.window.settings.visible.text.currently.keep.everything = လက်ရှိတွင် အားလုံး သိမ်းထားသည်။
+
+journal.window.settings.visible.text.currently.keep.operational.logs.days = လက်ရှိတွင် လည်ပတ်မှုမှတ်တမ်းများကို ရက် 30 သိမ်းထားသည်
+
+journal.window.settings.visible.text.currently.keep.operational.logs.indefinitely = လက်ရှိတွင် လည်ပတ်မှုမှတ်တမ်းများကို အချိန်အကန့်အသတ်မရှိ သိမ်းထားသည်။
+
+journal.window.settings.visible.text.currently.list.audio.with.no.speech = လက်ရှိတွင် စကားသံမပါသည့် အသံကို စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်သည်။
+
+journal.window.settings.visible.text.currently.list.audio.with.no.speech.variant2 = လက်ရှိတွင် စကားသံမပါသည့် အသံကို စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်သည်။
+
+journal.window.settings.visible.text.customize.how.this.facet.appears.in = အင်တာဖေ့စ်တွင် ဒီကဏ္ဍ ပေါ်ပုံကို စိတ်ကြိုက်သတ်မှတ်ပါ။
+
+journal.window.settings.visible.text.data = အချက်အလက်
+
+journal.window.settings.visible.text.days = ရက်
+
+journal.window.settings.visible.text.deleting = ဖျက်နေသည်…
+
+journal.window.settings.visible.text.derived.content = ဆင့်ပွား အကြောင်းအရာ
+
+journal.window.settings.visible.text.devices = စက်များ
+
+journal.window.settings.visible.text.devices.already.paired.and.agents.already = တွဲချိတ်ထားပြီးသည့် စက်များနှင့် ချိတ်ဆက်ထားပြီးသည့် အေးဂျင့်များ၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိမည်။ အခြားအကောင့်က ထည့်ထားသည်များ ရှိနိုင်သဖြင့် စက်များနှင့် အေးဂျင့်များကို ပြန်စစ်ပါ။
+
+journal.window.settings.visible.text.disabled.for.ignored.categories = လျစ်လျူရှုထားသည့် အမျိုးအစားများအတွက် ပိတ်ထားသည်
+
+journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = ချိတ်ဆက်မှု ဖြတ်လျှင် အစည်းအဝေးအသစ်များ ထပ်မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အစည်းအဝေးများ ဆက်ရှိမည်။
+
+journal.window.settings.visible.text.double.click.or.press.enter.to = တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ သို့မဟုတ် Enter ကို နှိပ်ပါ
+
+journal.window.settings.visible.text.emoji = အီမိုဂျီ
+
+journal.window.settings.visible.text.error = အမှား
+
+journal.window.settings.visible.text.error.loading.activities = လုပ်ဆောင်ချက်များ ဖွင့်ရာတွင် အမှား ဖြစ်သည်
+
+journal.window.settings.visible.text.error.loading.categories = အမျိုးအစားများ ဖွင့်ရာတွင် အမှား ဖြစ်သည်
+
+journal.window.settings.visible.text.error.loading.logs = လုပ်ဆောင်မှုမှတ်တမ်းများ ဖွင့်ရာတွင် အမှား ဖြစ်သည်
+
+journal.window.settings.visible.text.error.variant2 = အမှား
+
+journal.window.settings.visible.text.errors = အမှားများ
+
+journal.window.settings.visible.text.export = ထုတ်ယူ
+
+journal.window.settings.visible.text.faces.photos.clear.body = အစည်းအဝေး မှတ်တမ်းဖိုင်များနှင့် ဓာတ်ပုံများထဲမှ ဂျာနယ် ရှာတွေ့သည့် မျက်နှာဆိုင်ရာ အချက်အလက်အားလုံး၊ လူများအတွက် ရွေးထားသည့် ပရိုဖိုင်ပုံများ၊ မျက်နှာများအကြောင်း ဖြေထားသည်များနှင့် မျက်နှာများမှ ရရှိသည့် ပေါင်းစည်းရန် အကြံပြုချက်များကို အပြီးဖျက်မည်။ အမှိုက်ပုံးထဲရှိ မိတ္တူများလည်း ပါဝင်သည်။ ပြန်ပြင်၍ မရပါ။
+
+journal.window.settings.visible.text.faces.photos.clear.stays = လူများ၊ ၎င်းတို့၏ အမည်များ၊ မှတ်တမ်းဖိုင်များနှင့် ဓာတ်ပုံများ ကျန်ရှိမည်။ ယခုမတိုင်မီ ပြုလုပ်ထားသည့် အရန်မိတ္တူတွင် မျက်နှာဆိုင်ရာ အချက်အလက် ရှိနေနိုင်သည်။
+
+journal.window.settings.visible.text.faces.photos.description = ဂျာနယ်က အစည်းအဝေး မှတ်တမ်းဖိုင်များနှင့် ဓာတ်ပုံများထဲရှိ မျက်နှာများကို ရှာသည်။ အစည်းအဝေးများမှ မှတ်မိသည့် လူများကို ထိုဓာတ်ပုံများနှင့် ဆက်စပ်ပြီး ပရိုဖိုင်ပုံများ အကြံပြုသည်။ ပုံတစ်ပုံကို ရွေးနိုင်သည် သို့မဟုတ် မရွေးဘဲ ထားနိုင်သည်။
+
+journal.window.settings.visible.text.faces.photos.how.agents = ဂျာနယ်နှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက လူတစ်ဦး၏ ပရိုဖိုင်ပုံကို လက်ခံနိုင်သည်။ အကြံပြုထားသည့်ပုံဆိုလျှင် အကြံပြုပုံအဖြစ် အမှတ်အသား ပါလာသည်။ အေးဂျင့်တစ်ခုစီအတွက် ပရိုဖိုင်ပုံများကို ပိတ်နိုင်သည်။ ကဏ္ဍအချို့ကိုသာ ကြည့်နိုင်သည့် ချိတ်ဆက်ထားသော အေးဂျင့်သည် ထိုကဏ္ဍတစ်ခုရှိ အစည်းအဝေး သို့မဟုတ် ဓာတ်ပုံမှ ရလာသည့်ပုံကိုသာ လက်ခံရရှိသည်။
+
+journal.window.settings.visible.text.faces.photos.how.matching = အစည်းအဝေးများတွင် လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးမှာ ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ဓာတ်ပုံများတွင် ဂျာနယ်က အစည်းအဝေးများမှ သိပြီးသား လူများနှင့်သာ တိုက်ဆိုင်စစ်ဆေးသည်။ ဓာတ်ပုံများ ဖွင့်ထားလျှင် ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး သိမ်းထားသော သို့မဟုတ် မျှဝေထားသော ဓာတ်ပုံများကိုလည်း ထည့်သွင်းသင့်မသင့် စစ်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
+
+journal.window.settings.visible.text.faces.photos.how.pace = ယခင် အစည်းအဝေး မှတ်တမ်းဖိုင်များ ဂျာနယ်ထဲမှာ ရှိနေစဉ် နောက်ကွယ်တွင် တစ်ကြိမ်လျှင် အနည်းငယ်စီ ဖတ်သည်။ ဓာတ်ပုံများကို ဝင်လာသည်နှင့် စစ်ဆေးသည်။
+
+journal.window.settings.visible.text.faces.photos.how.runs = ဂျာနယ်ရှိသည့် နေရာမှာ လုပ်ဆောင်သည်။ အစည်းအဝေး မှတ်တမ်းဖိုင်များ၏ ပုံကွက်များနှင့် ဂျာနယ် စစ်ဆေးသည့် သို့မဟုတ် သိမ်းထားသည့် ဓာတ်ပုံများကို သုံးသည်။
+
+journal.window.settings.visible.text.facet = ကဏ္ဍ
+
+journal.window.settings.visible.text.facet.description.appearance.hint = ဒီနေရာနှင့် မည်သည့်အရာ သက်ဆိုင်သည်၊ မည်သည့်အရာ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသည်။ ထို့ကြောင့် တစ်နေ့တာကို ကဏ္ဍများအလိုက် ခွဲထည့်နိုင်သည်။ တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ သို့မဟုတ် enter ကို နှိပ်ပါ။
+
+journal.window.settings.visible.text.facet.description.hint = ဒီနေရာနှင့် မည်သည့်အရာ သက်ဆိုင်သည်၊ မည်သည့်အရာ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသည်။ ထို့ကြောင့် တစ်နေ့တာကို ကဏ္ဍများအလိုက် ခွဲထည့်နိုင်သည်။
+
+journal.window.settings.visible.text.facet.icon.hint = ဆက်တင်များ၊ လုပ်ဆောင်ချက်များ၊ ပင်မ၊ မှတ်သားထားသည့် အရာများနှင့် အေးဂျင့်များတွင် ပြသည်။
+
+journal.window.settings.visible.text.facet.no.description.detail.note = ဂျာနယ်က "{ $facet_name }" ကို အခြားကဏ္ဍများနှင့် ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
+
+journal.window.settings.visible.text.facet.no.description.list.hint = ဖော်ပြချက် မရှိသေးပါ။ ဂျာနယ်က ဒီကဏ္ဍကို ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
+
+journal.window.settings.visible.text.facets.keep.parts.of.your.life = ကဏ္ဍများက ဂျာနယ်တစ်ခုထဲမှာ ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။
+
+journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = ကဏ္ဍများက ဂျာနယ်နှစ်ခု မလိုဘဲ ဂျာနယ်တစ်ခုထဲမှာ အလုပ်နှင့် အိမ်ကဲ့သို့ ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။
+
+journal.window.settings.visible.text.failed.to.load.facets = ကဏ္ဍများ ဖွင့်မရပါ။
+
+journal.window.settings.visible.text.from.now.on.after.each.recording = ယခုမှစ၍ မှတ်တမ်းဖိုင်တစ်ခုစီကို စီမံလုပ်ဆောင်ပြီးနောက် ၎င်း၏ မူရင်းအသံကို ဂျာနယ်က အပြီးဖျက်သည်။ ပြောခဲ့သည့် စကား၊ ပြောခဲ့သည့်အချိန်နှင့် ပြောသူ မည်သူဖြစ်ကြောင်းကို သိမ်းထားသည်။ စကားအချို့ လွတ်ကျန်နိုင်ပြီး ထိုစကားများကို ပြန်ယူ၍ မရပါ။
+
+journal.window.settings.visible.text.how.long.things.wait.in.the = အပြီးမဖျက်မီ အရာများကို အမှိုက်ပုံးထဲမှာ ထားမည့် ကြာချိန်။ အမှိုက်ပုံးထဲ ရှိပြီးသား အရာများ၏ ရက်စွဲ မပြောင်းပါ။
+
+journal.window.settings.visible.text.how.much.each.kind.of.screen = မျက်နှာပြင်အမျိုးအစားတစ်ခုစီ မည်မျှအရေးပါသည်နှင့် မျက်နှာပြင်တစ်ခု ဖတ်ရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ တည်းဖြတ်ရန် ညွှန်ကြားချက်ကို နှစ်ချက်နှိပ်ပါ။
+
+journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } စံတော်ချိန်ဇုန် သတ်မှတ်အမည်
+
+journal.window.settings.visible.text.identity = အထောက်အထား
+
+journal.window.settings.visible.text.installed.parakeet.model.version.for.local = စက်တွင်း အသံကို စာသားပြောင်းရန် ထည့်သွင်းထားသည့် { $slot1 } မော်ဒယ် ဗားရှင်း
+
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = မျက်နှာပြင်များအကြောင်း ဖော်ပြရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ ဒီစည်းမျဉ်းများသည် မျက်နှာပြင်ပေါ်က စာသားနှင့် မသက်ဆိုင်ပါ။ မျက်နှာပြင်ပေါ်က စာသားတွင် စကားဝှက်အချို့နှင့် အခြားလျှို့ဝှက်ချက်များကို ဖုံးထားသော်လည်း လွတ်ကျန်နိုင်သည်။ စည်းမျဉ်းကို တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ။
+
+journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးမှာ ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
+
+journal.window.settings.visible.text.it.runs.on.this.computer.on = ဒီကွန်ပျူတာမှာ အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ပုံကွက်များကို သုံးပြီး လုပ်ဆောင်သည်။
+
+journal.window.settings.visible.text.keeps.your.words.in.your.journal = ကိုယ်ပြောသည့် စကားများ ဂျာနယ်ထဲမှာ သိမ်းထားပြီး အခြားသူများသာ ပြောသည့် အချိန်ပိုင်းများကို ချန်ထားသည်။ အခြားသူများ၏ အသံများ ကျန်နိုင်ပြီး ကိုယ်ပြောသည့် စကားအချို့ လွတ်ကျန်နိုင်သည်။
+
+journal.window.settings.visible.text.leave.out.other.voices.is.on = "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသဖြင့် ယခုမှစ၍ မှတ်တမ်းဖိုင်တစ်ခုစီ စီမံလုပ်ဆောင်ပြီးလျှင် ဂျာနယ်က မူရင်းအသံကို ဖျက်သည်။ ဒီဆက်တင်များက ထိုအပြုအမူကို မပြောင်းလဲပါ။
+
+journal.window.settings.visible.text.list.originals.for.removal.after.processing = စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် မူရင်းများ စာရင်းလုပ်
+
+journal.window.settings.visible.text.lists.original.media.ready.for.removal = သိမ်းထားမှု ဆက်တင်များအရ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို စာရင်းလုပ်သည်။
+
+journal.window.settings.visible.text.loading = ဖွင့်နေသည်…
+
+journal.window.settings.visible.text.loading.settings = ဆက်တင်များ ဖွင့်နေသည်…
+
+journal.window.settings.visible.text.loading.storage.settings = သိုလှောင်မှု ဆက်တင်များ ဖွင့်နေသည်…
+
+journal.window.settings.visible.text.loading.your.facets = ကဏ္ဍများ ဖွင့်နေသည်…
+
+journal.window.settings.visible.text.loading.your.versions = ဗားရှင်းများ ဖွင့်နေသည်...
+
+journal.window.settings.visible.text.local.access.is.closed = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသည်။
+
+journal.window.settings.visible.text.local.access.is.open = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဖွင့်ထားသည်။
+
+journal.window.settings.visible.text.local.speech.uses.parakeet = စက်တွင်း စကားသံအတွက် { $slot1 } ကို သုံးသည်။
+
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = လုပ်ဆောင်မှုမှတ်တမ်း သိမ်းထားမှု ပိတ်ထားသည်။ လည်ပတ်မှုမှတ်တမ်းများကို အချိန်အကန့်အသတ်မရှိ သိမ်းထားသည်။
+
+journal.window.settings.visible.text.make.an.encrypted.copy.only.you = ပိုင်ရှင်သာ ဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသော မိတ္တူ ပြုလုပ်ပါ
+
+journal.window.settings.visible.text.manage.original.media.retention.and.view = မူရင်းမီဒီယာ သိမ်းထားမှုကို စီမံပြီး သိုလှောင်မှု အသုံးပြုပမာဏကို ကြည့်ပါ။
+
+journal.window.settings.visible.text.manage.what.ai.models.your.journal = ဂျာနယ် သုံးမည့် AI မော်ဒယ်များကို စီမံပါ
+
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = ရွေးထားသည့် ရက်အရေအတွက်ထက် ပိုဟောင်းသည့် လည်ပတ်မှုမှတ်တမ်းများကို အစမ်းကြည့်ပြီး အပြီးဖျက်ပါ။
+
+journal.window.settings.visible.text.measuring.storage.use.you.can.edit = သိုလှောင်မှု အသုံးပြုပမာဏ တိုင်းနေသည်… တိုင်းနေစဉ် သိမ်းထားမှု ဆက်တင်များကို တည်းဖြတ်နိုင်သည်။
+
+journal.window.settings.visible.text.muted = အသံပိတ်ထားသည်
+
+journal.window.settings.visible.text.network = ကွန်ရက်
+
+journal.window.settings.visible.text.newest.first = အသစ်ဆုံး အရင်ပြ
+
+journal.window.settings.visible.text.no.actions.logged = မှတ်တမ်းတင်ထားသည့် လုပ်ဆောင်မှု မရှိပါ
+
+journal.window.settings.visible.text.no.activities.attached.yet = လုပ်ဆောင်ချက်များ မဆက်စပ်ရသေးပါ
+
+journal.window.settings.visible.text.no.activities.attached.yet.add.activities = လုပ်ဆောင်ချက်များ မဆက်စပ်ရသေးပါ။ အောက်တွင် လုပ်ဆောင်ချက်များ ထည့်ပါ။
+
+journal.window.settings.visible.text.no.categories = အမျိုးအစားများ မရှိပါ
+
+journal.window.settings.visible.text.no.description = ဖော်ပြချက် မရှိပါ
+
+journal.window.settings.visible.text.no.description.set = ဖော်ပြချက် မသတ်မှတ်ထားပါ
+
+journal.window.settings.visible.text.no.description.set.variant2 = ဖော်ပြချက် မသတ်မှတ်ထားပါ
+
+journal.window.settings.visible.text.no.extraction.guidance = အချက်အလက် ထုတ်ယူရန် လမ်းညွှန်ချက် မရှိပါ
+
+journal.window.settings.visible.text.no.facets.yet = ကဏ္ဍများ မရှိသေးပါ။
+
+journal.window.settings.visible.text.no.icon = အိုင်ကွန် မထား
+
+journal.window.settings.visible.text.no.instructions = ညွှန်ကြားချက် မရှိပါ
+
+journal.window.settings.visible.text.no.operational.logs.to.clean.up = ရှင်းလင်းရန် လည်ပတ်မှုမှတ်တမ်း မရှိပါ။
+
+journal.window.settings.visible.text.no.paired.devices = တွဲချိတ်ထားသည့် စက် မရှိပါ။
+
+journal.window.settings.visible.text.no.redaction.rules.configured = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်း မသတ်မှတ်ထားပါ
+
+journal.window.settings.visible.text.no.speech.left.out.today = ဒီနေ့ ချန်ထားသည့် စကားသံ မရှိပါ
+
+journal.window.settings.visible.text.nothing.new.to.add.to.the = စာရင်းထဲ ထည့်စရာ အသစ် မရှိပါ။
+
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဒီကွန်ပျူတာမှ ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို ရောက်ရှိခဲ့သည် မရှိပါ။
+
+journal.window.settings.visible.text.notifications = အသိပေးချက်များ
+
+journal.window.settings.visible.text.open = ဖွင့် ›
+
+journal.window.settings.visible.text.open.the.granola.app.on.your = ကွန်ပျူတာပေါ်တွင် { $slot1 } အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.settings.visible.text.optional = (မထည့်လည်းရ)
+
+journal.window.settings.visible.text.overview = အကျဉ်းမြင်ကွင်း
+
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } နှင့် ၎င်း၏ စကားသံမော်ဒယ်သည် ဂျာနယ်နှင့်အတူ ပါလာပြီး{ $slot2 }{ $slot3 }ကွန်ပျူတာ၏ ပရိုဆက်ဆာပေါ်တွင် လည်ပတ်သည်။ ထည့်သွင်းစရာ မလိုပါ။ { $slot4 } ကို ကြည့်ပါ။
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ ဒီ mac မှာ{ $slot3 }{ $slot4 }အသံကို စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ကို ရွေးပါ။
+
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } သည် မလည်ပတ်မီ{ $slot2 }{ $slot3 }ဒီဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ်ထဲသို့ { $slot4 } မှ ဖိုင်နှစ်ခု ရယူသည်။ { $slot5 } ဆာဗာ ပရိုဂရမ်ဖိုင် ({ $slot6 }){ $slot7 }{ $slot8 }နှင့် စကားသံမော်ဒယ် ({ $slot9 }) ဖြစ်သည်။ { $slot10 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် သုံးရမည့် ကွန်မန်း
+
+journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } သည် ဒီစက်မှာ လည်ပတ်သည်။ ၎င်း၏ စကားသံမော်ဒယ်က အက်ပ်နှင့်အတူ ပါလာသည်။
+
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" တွင် ကိုယ်ပိုင်မှတ်စုများနှင့် ကိုယ့်ထံ မျှဝေထားသည်များ အကျုံးဝင်သည်။ { $slot1 } တွင် စီမံသူက API သုံးခွင့် အရင် ပေးရန် လိုနိုင်သည်။
+
+journal.window.settings.visible.text.platform.default = ပလက်ဖောင်း၏ မူလသတ်မှတ်ချက်
+
+journal.window.settings.visible.text.preferred.name.or.nickname.to.be = ခေါ်ဆိုရာတွင် သုံးစေလိုသည့် အမည် သို့မဟုတ် အမည်ပြောင်
+
+journal.window.settings.visible.text.preview = အစမ်းကြည့်
+
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = ပုံစံများတွင် သုံးရန် နာမ်စားများ (ကတ္တား/ကံ/ပိုင်ဆိုင်မှု/ကိုယ်တိုင်)
+
+journal.window.settings.visible.text.raw.media = မူရင်း မီဒီယာ
+
+journal.window.settings.visible.text.reach.your.journal.from.your.other = အခြားစက်များမှ ဂျာနယ်ကို ဖွင့်သုံးပါ
+
+journal.window.settings.visible.text.recent.actions.and.changes.to.this = ဒီကဏ္ဍအတွက် မကြာမီက လုပ်ဆောင်ခဲ့သည်များနှင့် ပြောင်းလဲမှုများ။
+
+journal.window.settings.visible.text.redaction.rules = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ
+
+journal.window.settings.visible.text.results = ရလဒ်များ
+
+journal.window.settings.visible.text.retry = ထပ်စမ်းပါ
+
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ဒီစက်ပေါ်ရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
+
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ဒီစက်ပေါ်ရှိ { $slot1 } ဆာဗာအတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
+
+journal.window.settings.visible.text.saved = သိမ်းပြီး
+
+journal.window.settings.visible.text.see.in.health = စနစ်ကျန်းမာရေးတွင် ကြည့် ›
+
+journal.window.settings.visible.text.see.in.status = အခြေအနေတွင် ကြည့် ›
+
+journal.window.settings.visible.text.segments = အပိုင်းများ
+
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = အသံကို စာသားပြောင်းသည့် နောက်ခံလုပ်ဆောင်စနစ်နှင့် စီမံလုပ်ဆောင်မှု ဆက်တင်များ။
+
+journal.window.settings.visible.text.speech.to.text.engine.to.use = အသံကို စာသားပြောင်းရန် သုံးမည့် စနစ်
+
+journal.window.settings.visible.text.storage.use.couldn.t.be.measured = သိုလှောင်မှု အသုံးပြုထားသည့် ပမာဏကို တိုင်းမရပါ။ သိမ်းထားမှု ဆက်တင်များကို သုံးနိုင်ဆဲ ဖြစ်သည်။{ $slot1 }
+
+journal.window.settings.visible.text.sync.and.import.plaud.material.every = { $slot1 } အသံဖိုင်များကို နာရီတိုင်း ထပ်တူညှိ
+
+journal.window.settings.visible.text.system = { $slot1 }(စနစ်)
+
+journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = သယ်ယူနိုင်သည့် ဂျာနယ်မိတ္တူ ရယူပါ သို့မဟုတ် ဂျာနယ်ကို အခြားကွန်ပျူတာသို့ ရွှေ့ပါ
+
+journal.window.settings.visible.text.the.face.details.it.uses.to = လူများကို ခွဲခြားသိရန် သုံးသည့် မျက်နှာ အသေးစိတ်အချက်အလက်များ ဂျာနယ်ထဲမှာ ဆက်ရှိသည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များထံ ဘယ်တော့မှ မပို့ပါ။ ပရိုဖိုင်ပုံကိုသာ ပို့သည်။
+
+journal.window.settings.visible.text.the.words.are.saved.but.the = စကားများကို သိမ်းပြီးသော်လည်း မူရင်းအသံကို မဖျက်ရသေးပါ။ ဂျာနယ်က ထပ်စမ်းမည်။
+
+journal.window.settings.visible.text.these.programs.reached.your.journal.without = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို ရောက်ခဲ့သည့် အောက်ပါပရိုဂရမ်များသည် အပ်ဒိတ်လုပ်သည်အထိ အလုပ်မလုပ်တော့ပါ။
+
+journal.window.settings.visible.text.things.you.delete.wait.here.until = ဖျက်သည့် အရာများသည် ဘေးတွင် ဖော်ပြထားသည့်ရက်အထိ ဒီမှာ ရှိနေမည်။ ထိုရက်တွင် အပြီးဖျက်မည်။ ပြန်ယူလျှင် ဂျာနယ်ထဲ ပြန်ထည့်မည်။
+
+journal.window.settings.visible.text.thinking = စဉ်းစားမှု
+
+journal.window.settings.visible.text.this.computer = ဒီကွန်ပျူတာ
+
+journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ဒီစက်က ဗားရှင်းများကို မပေးပို့ရသေးပါ။
+
+journal.window.settings.visible.text.this.erases.every.face.your.journal = အစည်းအဝေး မှတ်တမ်းဖိုင်များထဲမှ ဂျာနယ် ရှာတွေ့သည့် မျက်နှာတိုင်း၊ လူများအတွက် ရွေးထားသည့် ပရိုဖိုင်ပုံများ၊ မျက်နှာများအကြောင်း ဖြေထားသည်များနှင့် မျက်နှာများမှ ရရှိသည့် ပေါင်းစည်းရန် အကြံပြုချက်များကို အပြီးဖျက်မည်။ အမှိုက်ပုံးထဲရှိ မိတ္တူများလည်း ပါဝင်သည်။ ပြန်ပြင်၍ မရပါ။
+
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = အသံ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဒီလုပ်ဆောင်ချက် လည်ပတ်သည်။ မှတ်တမ်းဖိုင်တစ်ခု စီမံလုပ်ဆောင်ပြီးလျှင် ကိုယ့်အသံပါသည့် အပိုင်းများ အပါအဝင် ၎င်း၏ မူရင်းအသံကို ဂျာနယ်က ဖျက်သည်။ ဒါကို မဖွင့်မီ စီမံလုပ်ဆောင်ပြီးသား အသံနှင့် ရှိပြီးသား အရန်မိတ္တူများ မပြောင်းပါ။ စီမံမလုပ်ဆောင်မီ ပြုလုပ်သည့် အရန်မိတ္တူတွင် မူရင်းအသံ ကျန်နေနိုင်သည်။
+
+journal.window.settings.visible.text.this.setting.could.not.be.read = ဒီဆက်တင်ကို ဖတ်မရပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
+
+journal.window.settings.visible.text.to.erase.the.face.data.your = မျက်နှာဆိုင်ရာ အချက်အလက်ကို အပြီးဖျက်ရန် အရင် ပိတ်ပြီး "မျက်နှာဆိုင်ရာ အချက်အလက် အပြီးဖျက်" ကို ရွေးပါ။
+
+journal.window.settings.visible.text.try.again = ထပ်စမ်းပါ
+
+journal.window.settings.visible.text.turn.this.on.if.you.want = ဂျာနယ်ထဲမှာ မူရင်းများ၏ စက်တွင်းမိတ္တူကို သိမ်းထားလိုလျှင် ဒါကို ဖွင့်ပါ။
+
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = ပိတ်လျှင် နောက်ထပ် ဖတ်ရှုမှုများ ရပ်သွားမည်။
+
+journal.window.settings.visible.text.unavailable = မရနိုင်ပါ
+
+journal.window.settings.visible.text.unsupported = မပံ့ပိုးပါ
+
+journal.window.settings.visible.text.use.emoji = အီမိုဂျီ သုံး
+
+journal.window.settings.visible.text.valid = { $slot1 }✓ မှန်ကန်သည်
+
+journal.window.settings.visible.text.want.a.copy.before.trimming.original.media = မူရင်းမီဒီယာ မလျှော့မီ မိတ္တူတစ်ခု လိုပါသလား။
+
+journal.window.settings.visible.text.what.happens.to.the.audio = အသံကို ဘယ်လို ကိုင်တွယ်သည်
+
+journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone အက်ပ်က မျက်နှာပြင်မှ ဘာဖတ်သည်၊ မည်မျှ အသေးစိတ် ဖတ်သည်နှင့် ဂျာနယ်ထဲ ဘာရောက်သည်။
+
+journal.window.settings.visible.text.when.no.speech.is.found.in = အသံတစ်ခုတွင် စကားသံ မတွေ့လျှင် ဒီဆက်တင်က ၎င်းကို သိမ်းမည် သို့မဟုတ် စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်မည်ကို ဆုံးဖြတ်သည်။ မူရင်းမီဒီယာအတွက် ရွေးထားသည်များနှင့် စီးကြောင်းအလိုက် သီးခြားသတ်မှတ်ချက်များ မည်သို့ပင် ရှိစေကာမူ ဒီအတိုင်း လုပ်ဆောင်သည်။ ခွင့်မပြုမချင်း ဘာမှ မဖျက်ပါ။
+
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ဒီကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
+
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ဒီကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
+
+journal.window.settings.visible.text.you.can.change.all.of.these.later = ဒါတွေအားလုံးကို နောက်မှ ပြောင်းနိုင်သည်။
+
+journal.window.settings.visible.text.you.can.change.both.later = နှစ်ခုလုံးကို နောက်မှ ပြောင်းနိုင်သည်။
+
+journal.window.settings.visible.text.your.browser.your.programs.and.the = ကိုယ်သုံးသည့် ဘရောက်ဇာ၊ ပရိုဂရမ်များနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များ အလုပ်ဆက်လုပ်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်မရပါ။
+
+journal.window.settings.visible.text.your.choice.could.not.be.saved = ရွေးချယ်မှုကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.settings.visible.text.your.full.legal.or.formal.name = တရားဝင် အမည်အပြည့်အစုံ
+
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = { $slot1 } အစည်းအဝေးများသည် အသံမှ ကူးထားသည့်စာနှင့် မှတ်စုများနှင့်အတူ ကျင်းပခဲ့သည့် အချိန်အတိုင်း ဂျာနယ်ထဲ ဝင်သည်။ အသစ်နှင့် တည်းဖြတ်ထားသော အစည်းအဝေးများ တစ်နာရီအတွင်း ဝင်လာမည်။
+
+journal.window.settings.visible.text.your.identity.information.used.in.ai = AI ပုံစံများနှင့် အသံကို စာသားပြောင်းခြင်းတွင် သုံးသည့် ကိုယ်ရေးအချက်အလက်။
+
+journal.window.settings.visible.text.your.journal.keeps.the.key.and = ဂျာနယ်က ကီးကို သိမ်းထားပြီး { $slot1 } မှ မှတ်စုများကို ဖတ်ရန်သာ သုံးသည်။
+
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = ဂျာနယ်က အစည်းအဝေး မှတ်တမ်းဖိုင်များထဲမှ မျက်နှာများကို ရှာပြီး ထိုလူများအတွက် ပရိုဖိုင်ပုံ အကြံပြုသည်။ ပုံတစ်ပုံကို ရွေးနိုင်သည် သို့မဟုတ် မရွေးဘဲ ထားနိုင်သည်။
+
+journal.window.settings.visible.text.your.meetings.stay.in.your.journal = အစည်းအဝေးများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
+
+journal.window.settings.visible.text.your.past.meeting.recordings.are.read = ယခင် အစည်းအဝေး မှတ်တမ်းဖိုင်များကို ဂျာနယ်ထဲမှာ ရှိနေစဉ် နောက်ကွယ်တွင် တစ်ကြိမ်လျှင် အနည်းငယ်စီ ဖတ်သည်။
+
+journal.window.settings.visible.text.your.people.their.names.and.your = လူများ၊ ၎င်းတို့၏ အမည်များနှင့် မှတ်တမ်းဖိုင်များ ကျန်ရှိမည်။ ယခုမတိုင်မီ ပြုလုပ်ထားသော အရန်မိတ္တူတွင် မျက်နှာဆိုင်ရာ အချက်အလက် ရှိနေနိုင်သည်။
+
+journal.window.settings.vision.category.label.browsing = ဝဘ်ကြည့်ခြင်း
+
+journal.window.settings.vision.category.label.calendar = ပြက္ခဒိန်
+
+journal.window.settings.vision.category.label.code = ကုဒ်
+
+journal.window.settings.vision.category.label.gaming = ဂိမ်းကစားခြင်း
+
+journal.window.settings.vision.category.label.media = မီဒီယာ
+
+journal.window.settings.vision.category.label.meeting = အစည်းအဝေး
+
+journal.window.settings.vision.category.label.messaging = စာပို့ခြင်း
+
+journal.window.settings.vision.category.label.productivity = အလုပ်စီမံခြင်း
+
+journal.window.settings.vision.category.label.reading = စာဖတ်ခြင်း
+
+journal.window.settings.vision.category.label.social = လူမှုမီဒီယာ
+
+journal.window.settings.vision.category.label.terminal = တာမီနယ်
+
+journal.window.settings.vision.category.lower = { $label }{ $slot1 }အဆင့် လျှော့
+
+journal.window.settings.vision.category.many = အမျိုးအစား { $count }{ $slot1 }ခု
+
+journal.window.settings.vision.category.one = အမျိုးအစား { $count }{ $slot1 }ခု
+
+journal.window.settings.vision.category.raise = { $label }{ $slot1 }အဆင့် မြှင့်
+
+journal.window.settings.vision.category.reset = { $label }{ $slot1 }ကို{ $slot2 }မူလအတိုင်း ပြန်ထား
+
+journal.window.settings.vision.detail.categories.must.be.an.object = categories သည် object ဖြစ်ရမည်။
+
+journal.window.settings.vision.detail.category.config.must.be.an.object = အမျိုးအစား သတ်မှတ်ချက်သည် object ဖြစ်ရမည်။
+
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းတစ်ခုစီသည် စာလုံး 200 သို့မဟုတ် ထိုထက်နည်းရမည်။
+
+journal.window.settings.vision.detail.extraction = { $name }{ $slot1 }အတွက် extraction သည်{ $slot2 }စာသား ဖြစ်ရမည်။
+
+journal.window.settings.vision.detail.importance = { $name }{ $slot1 }အတွက် အရေးပါမှု မမှန်ပါ။{ $slot2 }{ $importance }။ { $slot3 } ထဲမှ တစ်ခု ဖြစ်ရမည်။
+
+journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions သည် 5 မှ 100 ကြား ကိန်းပြည့် ဖြစ်ရမည်။
+
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact တွင် စည်းမျဉ်း အများဆုံး 50 ခု ပါနိုင်သည်။
+
+journal.window.settings.vision.detail.redact.must.be.a.list.of = redact သည် စာသားတန်ဖိုးများ စာရင်း ဖြစ်ရမည်။
+
+journal.window.settings.vision.detail.unknown.category = မသိသော အမျိုးအစား၊{ $slot1 }{ $name }
+
+journal.window.sources.copy.empty.no.devices.are.paired.yet = စက်များ မတွဲချိတ်ရသေးပါ။
+
+journal.window.sources.copy.error.this.didn.t.load = ဒါကို ဖွင့်၍ မရပါ။
+
+journal.window.sources.copy.import.import.files.from.other.apps = အခြားအက်ပ်များမှ ဖိုင်များ ထည့်သွင်း
+
+journal.window.sources.copy.manage.manage.devices = စက်များ စီမံ
+
+journal.window.sources.copy.nothing.nothing.added.yet = ဘာမှ မထည့်ရသေးပါ
+
+journal.window.sources.copy.pair.pair.a.device = စက် တွဲချိတ်
+
+journal.window.sources.copy.retry.try.again = ထပ်စမ်းပါ
+
+journal.window.sources.copy.title.sources = ရင်းမြစ်များ
+
+journal.window.sources.email.attention.password.alert = Gmail က ဒီအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်များကို အလိုအလျောက် ရုပ်သိမ်းသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် Google တွင် အက်ပ်သုံး စကားဝှက်အသစ် ဖန်တီးပြီး ဒီမှာ သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.attention.password.field = အက်ပ်သုံး စကားဝှက်အသစ်
+
+journal.window.sources.email.attention.password.save = စကားဝှက်အသစ် သိမ်း
+
+journal.window.sources.email.attention.password.saved = အက်ပ်သုံး စကားဝှက်အသစ် သိမ်းပြီး။
+
+journal.window.sources.email.choose.confirm = { $quantity ->
+       *[other] စာ { $count } စောင် ထည့်သွင်း
+    }
+
+journal.window.sources.email.choose.estimate.gloss1 = အချိန်နီးနီးတွင် ပို့ခဲ့သည့် စာများကို အပိုင်းတစ်ခုတည်းတွင် ထားသည်။
+
+journal.window.sources.email.choose.estimate.gloss2.before = အီးမေးလ်အဟောင်းများကို ဒီနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
+
+journal.window.sources.email.choose.estimate.gloss2.link = အခြေအနေ
+
+journal.window.sources.email.choose.estimate.zero = အပိုင်းအဟောင်း 0 ခု · ယခင်ရက် 0 ရက် · အမီလိုက် စဉ်းစားမှု 0 ခု
+
+journal.window.sources.email.choose.folder.cap = Gmail က အဝိုင်းကိန်း အတိအကျ ပြန်ပေးခဲ့သည်။ IMAP ဖိုင်တွဲ ကန့်သတ်ချက်ကြောင့် ဖြစ်နိုင်သည်။ ပို့ခဲ့သည့် စာအဟောင်းများ ပျောက်နေသလို ထင်ရလျှင် Gmail ဆက်တင်များရှိ Forwarding and POP/IMAP ကို စစ်ဆေးပါ။
+
+journal.window.sources.email.choose.heading = ထည့်သွင်းမည့်အရာ ရွေး
+
+journal.window.sources.email.choose.left.out.note = ဒါတွေကို အလိုအလျောက် ကျော်ပြီး စာ၏ အကြောင်းအရာကို မသိမ်းပါ။
+
+journal.window.sources.email.choose.left.out.summary = { $count } ခု အလိုအလျောက် ချန်ထားသည်
+
+journal.window.sources.email.choose.range.count = { $quantity ->
+       *[other] စာ { $count } စောင်
+    }
+
+journal.window.sources.email.choose.range.delta = { $quantity ->
+       *[other] နောက်ထပ် +{ $count } စောင်
+    }
+
+journal.window.sources.email.choose.range.helper = စတင်ပြီးနောက် ရွေးထားသည့် အမျိုးအစားများမှ အသစ်ပို့သည့် စာများ အလိုအလျောက် ဝင်လာသည်။ နောက်မှ ပြောင်းနိုင်သည်။
+
+journal.window.sources.email.choose.range.none.count = အဟောင်း 0 စောင်
+
+journal.window.sources.email.choose.summary = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ { $earliest } မှ ဒီနေ့အထိ ပို့ခဲ့သည့် စာ { $eligible } စောင် ထည့်သွင်းနိုင်ပြီး နောက်ထပ် { $left_out } စောင် ချန်ထားသည်။
+
+journal.window.sources.email.choose.summary.no.leftout = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ { $earliest } မှ ဒီနေ့အထိ ပို့ခဲ့သည့် စာ { $eligible } စောင် ထည့်သွင်းနိုင်သည်။
+
+journal.window.sources.email.choose.summary.no.sent = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ ထည့်သွင်းရန် အသင့်ဖြစ်သည့် ပို့ပြီးစာ မရှိပါ။
+
+journal.window.sources.email.choose.types.heading = စာအမျိုးအစားများ
+
+journal.window.sources.email.choose.types.validation = စာအမျိုးအစား အနည်းဆုံး တစ်ခု ရွေးပါ။
+
+journal.window.sources.email.connect.field.email = Gmail လိပ်စာ
+
+journal.window.sources.email.connect.field.password = အက်ပ်သုံး စကားဝှက်
+
+journal.window.sources.email.connect.guide.heading = Google အက်ပ်သုံး စကားဝှက် ဖန်တီး
+
+journal.window.sources.email.connect.guide.step1.after = ပြီးလျှင် Google အကောင့်ထဲ လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.connect.guide.step1.link = Google App passwords ကို ဖွင့်
+
+journal.window.sources.email.connect.guide.step2 = "solstone" ကဲ့သို့ အမည်တစ်ခု ထည့်ပြီး "create" ကို ရွေးပါ။
+
+journal.window.sources.email.connect.guide.step3 = စာလုံး 16 လုံးပါ စကားဝှက်ကို ကူးယူပြီး အောက်တွင် ကူးထည့်ပါ။ နေရာလွတ်များ ပါလည်း ရသည်။
+
+journal.window.sources.email.connect.help.body = အက်ပ်သုံး စကားဝှက် မဖန်တီးမီ Google က 2-Step Verification ဖွင့်ထားရန် လိုသည်။ လုံခြုံရေးကီးများဖြင့်သာ ဝင်သည့် အကောင့်များ၊ Advanced Protection သုံးသည့် အကောင့်များနှင့် Google Workspace စီမံသည့် အလုပ် သို့မဟုတ် ကျောင်းအကောင့်အချို့အတွက် Google က အက်ပ်သုံး စကားဝှက်များကို ပိတ်ထားသည်။ Gmail ကို IMAP မှတစ်ဆင့် ချိတ်ဆက်ရန် အက်ပ်သုံး စကားဝှက် လိုသည်။
+
+journal.window.sources.email.connect.help.body.offer = အက်ပ်သုံး စကားဝှက် မဖန်တီးမီ Google က 2-Step Verification ဖွင့်ထားရန် လိုသည်။ လုံခြုံရေးကီးများဖြင့်သာ ဝင်သည့် အကောင့်များ၊ Advanced Protection သုံးသည့် အကောင့်များနှင့် Google Workspace စီမံသည့် အလုပ် သို့မဟုတ် ကျောင်းအကောင့်အချို့အတွက် Google က အက်ပ်သုံး စကားဝှက်များကို ပိတ်ထားသည်။ IMAP ဖြင့် ချိတ်ဆက်ရန် အက်ပ်သုံး စကားဝှက် လိုသည်။ အစားထိုးအဖြစ် အပေါ်တွင် Google ဖြင့် လက်မှတ်ထိုးဝင်ကြည့်ပါ (Advanced Protection နှင့် Google Workspace အကောင့်အချို့က ပြင်ပအက်ပ်များကို ဆက်တားနိုင်သည်)။
+
+journal.window.sources.email.connect.help.summary = Google တွင် App passwords မတွေ့ဘူးလား။
+
+journal.window.sources.email.connect.imap.advanced.summary = ဆာဗာ ဆက်တင်များ (မသတ်မှတ်လည်းရ)
+
+journal.window.sources.email.connect.imap.cert.fingerprint = လက်မှတ်၏ SHA-256 လက်ဗွေ၊ { $fingerprint }
+
+journal.window.sources.email.connect.imap.cert.notice = ဒီစက်တွင်း IMAP ဆာဗာက မူလအတိုင်း ယုံကြည်မထားသည့် လက်မှတ်တစ်ခု ပေးခဲ့သည်။ လက်မှတ်ကို မယုံကြည်မီ အောက်ရှိ SHA-256 လက်ဗွေကို စက်တွင်း ကြားခံ သို့မဟုတ် အီးမေးလ်ဆာဗာရှိ လက်ဗွေနှင့် တိုက်စစ်ပါ။
+
+journal.window.sources.email.connect.imap.cert.trust = ဒီစက်တွင်း လက်မှတ်ကို ယုံကြည်ပြီး ချိတ်ဆက်
+
+journal.window.sources.email.connect.imap.field.aliases = စာပို့ရန် သုံးသည့် အခြားလိပ်စာများ
+
+journal.window.sources.email.connect.imap.field.email = အီးမေးလ်လိပ်စာ
+
+journal.window.sources.email.connect.imap.field.host = IMAP ဆာဗာ
+
+journal.window.sources.email.connect.imap.field.password = စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်
+
+journal.window.sources.email.connect.imap.field.port = ပေါ့တ်
+
+journal.window.sources.email.connect.imap.field.sent = ပို့ပြီးစာ ဖိုင်တွဲအမည် (ရှာမတွေ့လျှင်)
+
+journal.window.sources.email.connect.imap.field.tls = ချိတ်ဆက်မှု လုံခြုံရေး
+
+journal.window.sources.email.connect.imap.field.username = IMAP ဝင်ရောက်အသုံးပြုမည့် အမည် (အီးမေးလ်နှင့် မတူလျှင်)
+
+journal.window.sources.email.connect.imap.placeholder.aliases = ကော်မာဖြင့် ခွဲထားသော အီးမေးလ်လိပ်စာများ
+
+journal.window.sources.email.connect.imap.placeholder.email = you@example.com
+
+journal.window.sources.email.connect.imap.placeholder.host = imap.example.com
+
+journal.window.sources.email.connect.imap.placeholder.password = IMAP စကားဝှက် ထည့်ပါ
+
+journal.window.sources.email.connect.imap.placeholder.sent = အလိုအလျောက် ရှာဖွေရန် ကွက်လပ်ထားပါ
+
+journal.window.sources.email.connect.imap.placeholder.username = အီးမေးလ်လိပ်စာကို သုံးရန် ကွက်လပ်ထားပါ
+
+journal.window.sources.email.connect.imap.tls.implicit = TLS (ပေါ့တ် 993)
+
+journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (ပေါ့တ် 143)
+
+journal.window.sources.email.connect.imap.trust.bullet1 = ဂျာနယ်က ဖတ်ရုံသာရသည့် IMAP ကွန်မန်းများဖြင့် အီးမေးလ်ဖိုင်တွဲများရှိ စာခေါင်းစီးများကို အရင် စကင်ဖတ်သည်။ ထို့နောက် ရွေးထားသည့် စာများကိုသာ ဖတ်သည်။
+
+journal.window.sources.email.connect.imap.trust.bullet2 = မူကြမ်း၊ အမှိုက်ပုံးနှင့် မလိုလားအပ်သော စာများ၏ ဖိုင်တွဲများကို အလိုအလျောက် ကျော်သည်။ ကိုယ်ရေးခဲ့သည့် စကား၊ ပြန်စာက ဖြေထားသည့် မူရင်းစာ၊ ဆင့်ပို့ခဲ့သည့် စာ၏ စာသား (တစ်ခုစီ သတ်မှတ်ပမာဏအထိ) နှင့် ပူးတွဲဖိုင်အမည်များကို သိမ်းထားသည်။ ထည့်သွင်းရန် ရွေးထားသည့် ပူးတွဲဖိုင်များမှ ဖတ်ရသည့် အကြောင်းအရာကိုလည်း သိမ်းထားသည်။ ဖွင့်ထားမှသာ မူရင်းဖိုင်များကို သိမ်းသည်။
+
+journal.window.sources.email.connect.imap.trust.bullet3 = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.connect.imap.trust.bullet4 = အီးမေးလ်ဝန်ဆောင်မှုပေးသူက အက်ပ်သုံး စကားဝှက်များကို ပံ့ပိုးလျှင် ဂျာနယ်အတွက် သီးသန့်တစ်ခု ဖန်တီးပါ။ ထိုသို့လုပ်လျှင် ဝန်ဆောင်မှုပေးသူ၏ အကောင့်ဆက်တင်များတွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။
+
+journal.window.sources.email.connect.imap.trust.surface = IMAP စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်က ပုံမှန်အားဖြင့် စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် အီးမေးလ်စာတိုက်ပုံးကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို ဘယ်တော့မှ မလုပ်ပါ။ ဂျာနယ်က အီးမေးလ်ဆာဗာနှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
+
+journal.window.sources.email.connect.lede = ကိုယ်ရေးခဲ့သည့် အီးမေးလ်နှင့် ပြန်စာတစ်စောင်စီက ဖြေထားသည့် မူရင်းစာကို ထည့်သွင်းပါ။ ဂျာနယ်က အီးမေးလ်စာတိုက်ပုံးကို အရင် စကင်ဖတ်သည်။ ဘာမှ ထပ်တူမညှိမီ ဘာထည့်သွင်းမည်ကို ရွေးနိုင်သည်။
+
+journal.window.sources.email.connect.placeholder.email = you@gmail.com
+
+journal.window.sources.email.connect.placeholder.password = xxxx xxxx xxxx xxxx
+
+journal.window.sources.email.connect.provider.label = အီးမေးလ် ဝန်ဆောင်မှုပေးသူ
+
+journal.window.sources.email.connect.provider.note = လမ်းညွှန်ဖြင့် Google စီစဉ်သတ်မှတ်ရန် Gmail ကို ရွေးပါ။ စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ဖြင့် IMAP သုံးနိုင်သည့် ဝန်ဆောင်မှုအတွက် IMAP ကို ရွေးပါ။
+
+journal.window.sources.email.connect.reassurance = စကင်ဖတ်နေစဉ် ဘာမှ ထပ်တူမညှိပါ။ မည်သည့်စာမျှ မဝင်မီ တွေ့ရှိသည်များကို ပြန်စစ်နိုင်မည်။
+
+journal.window.sources.email.connect.submit = ချိတ်ဆက်ပြီး စာခေါင်းစီးများ စကင်ဖတ်
+
+journal.window.sources.email.connect.submitting = ချိတ်ဆက်နေသည်…
+
+journal.window.sources.email.connect.trust.bullet1 = ဂျာနယ်က ဖတ်ရုံသာရသည့် IMAP ကွန်မန်းများဖြင့် စာခေါင်းစီးများကို အရင် စကင်ဖတ်သည်။ ထို့နောက် ရွေးထားသည့် စာများကိုသာ ဖတ်သည်။
+
+journal.window.sources.email.connect.trust.bullet2 = ကိုယ်ရေးခဲ့သည့် စကား၊ ပြန်စာက ဖြေထားသည့် မူရင်းစာ၊ ဆင့်ပို့ခဲ့သည့် စာ၏ စာသား (တစ်ခုစီ သတ်မှတ်ပမာဏအထိ) နှင့် ပူးတွဲဖိုင်အမည်များကို သိမ်းထားသည်။ ထည့်သွင်းရန် ရွေးထားသည့် ပူးတွဲဖိုင်များမှ ဖတ်ရသည့် အကြောင်းအရာကိုလည်း သိမ်းထားသည်။ ဖွင့်ထားမှသာ မူရင်းဖိုင်များကို သိမ်းသည်။ မူရင်းစာများ၊ စာခေါင်းစီးအပြည့်အစုံနှင့် HTML ကို မသိမ်းပါ။
+
+journal.window.sources.email.connect.trust.bullet3 = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.connect.trust.bullet4 = ဒီအက်ပ်သုံး စကားဝှက်ကို Google အကောင့်တွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်အားလုံးကို အလိုအလျောက် ရုပ်သိမ်းသည်။
+
+journal.window.sources.email.connect.trust.summary = အလုပ်လုပ်ပုံနှင့် ခွင့်ပြုချက် ရုပ်သိမ်းနည်း
+
+journal.window.sources.email.connect.trust.surface = Google အက်ပ်သုံး စကားဝှက်က စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် Google အကောင့်ကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ အညွှန်းတပ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို ဘယ်တော့မှ မလုပ်ပါ။ ဂျာနယ်က Google နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
+
+journal.window.sources.email.disconnect.modal.body = ဒါက အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.disconnect.modal.title = Gmail နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
+
+journal.window.sources.email.disconnected.note = { $quantity ->
+       *[other] Gmail နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာ { $count } စောင် ဆက်ရှိမည်။
+    }
+
+journal.window.sources.email.disconnected.note.none = Gmail နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။
+
+journal.window.sources.email.disconnected.reconnect = Gmail နှင့် ပြန်ချိတ်ဆက်
+
+journal.window.sources.email.discover.action = ဆက်တင်များ ရှာ
+
+journal.window.sources.email.discover.checking = စစ်ဆေးနေသည်...
+
+journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
+
+journal.window.sources.email.discover.error = ယခု ထိုလိပ်စာအတွက် ဆက်တင်များ ရှာမရပါ။ IMAP ဆာဗာ အသေးစိတ်ကို အောက်တွင် ထည့်နိုင်သည်။
+
+journal.window.sources.email.discover.forwarder = { $provider } က အခြားစာတိုက်ပုံးသို့ စာဆင့်ပို့ပြီး IMAP ဖြင့် စာများ မသိမ်းပါ။ စာများ အမှန်တကယ် ရောက်သည့် အီးမေးလ်လိပ်စာကို ထည့်ပါ။
+
+journal.window.sources.email.discover.gmail.notice = { $provider } သည် Gmail အတွက် လမ်းညွှန်ပါ စီစဉ်သတ်မှတ်မှုကို သုံးသည်။
+
+journal.window.sources.email.discover.gmail.switch = Gmail စီစဉ်သတ်မှတ်မှု သုံး
+
+journal.window.sources.email.discover.help.bridge = Proton Mail Bridge စာမျက်နှာ ဖွင့်
+
+journal.window.sources.email.discover.help.generic = ဝန်ဆောင်မှုပေးသူ၏ စီစဉ်သတ်မှတ်မှု အကူအညီ ဖွင့်
+
+journal.window.sources.email.discover.help.link = { $provider } စီစဉ်သတ်မှတ်မှု အကူအညီ ဖွင့်
+
+journal.window.sources.email.discover.hint.aol.app.password = AOL Account Security တွင် အက်ပ်သုံး စကားဝှက် ဖန်တီးပါ။ AOL က အက်ပ်သုံး စကားဝှက်များ မရနိုင်ဟု ပြပါက AOL အတွက် ပုံမှန်သုံးသည့် ဘရောက်ဇာတွင် လက်မှတ်ထိုးဝင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail အတွက် ပုံမှန် စကားဝှက်အစား Secure Mail Key လိုသည်။ AT&T ပရိုဖိုင် ဆက်တင်များတွင် ဖန်တီးပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.sources.email.discover.hint.comcast.split = comcast.net စာတိုက်ပုံးအချို့ Xfinity Mail တွင် ဆက်ရှိပြီး အချို့ Yahoo Mail သို့ ရွှေ့ထားသည်။ လက်မှတ်ထိုးဝင်သည့် ဝန်ဆောင်မှုကို ရွေးပါ။
+
+journal.window.sources.email.discover.hint.comcast.xfinity = Xfinity Email ဆက်တင်များတွင် ပြင်ပအက်ပ် သုံးခွင့်ကို ဖွင့်ပါ။ ပြီးလျှင် comcast.net လိပ်စာအပြည့်အစုံနှင့် Xfinity စကားဝှက်ဖြင့် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.email.discover.hint.fastmail.custom = အောက်တွင် Fastmail ဖြင့် တိုက်ရိုက် လက်မှတ်ထိုးဝင်ပါ။ အစားထိုးအဖြစ် အက်ပ်သုံး စကားဝှက်ကို သုံးလျှင် ဆာဗာ ဆက်တင်များရှိ IMAP ဝင်ရောက်အသုံးပြုမည့် အမည်အကွက်တွင် အဓိက Fastmail အကောင့် အီးမေးလ်ကို ထည့်ပါ။
+
+journal.window.sources.email.discover.hint.fastmail.plan = အောက်တွင် Fastmail ဖြင့် တိုက်ရိုက် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် Fastmail အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။ Fastmail Basic တွင် ပြင်ပ IMAP မပါဝင်ပါ။
+
+journal.window.sources.email.discover.hint.forwardemail.paid = ForwardEmail အခြားအမည် ဆက်တင်များမှ ဖန်တီးပေးသည့် IMAP စကားဝှက်ကို သုံးပါ။
+
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail တွင် အခမဲ့ အီးမေးလ် ဆင့်ပို့ခြင်းနှင့် အခပေး IMAP စာတိုက်ပုံး နှစ်မျိုးလုံး ရသည်။ အသုံးပြုသည့် အမျိုးအစားကို ရွေးပါ။
+
+journal.window.sources.email.discover.hint.generic.app.pw = အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ လုံခြုံရေး ဆက်တင်များတွင် IMAP အတွက် အက်ပ်သုံး စကားဝှက် ဖန်တီးပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.sources.email.discover.hint.gmx.webde = ဝန်ဆောင်မှုပေးသူ၏ အီးမေးလ် ဆက်တင်များတွင် POP3 နှင့် IMAP သုံးခွင့်ကို အရင် ဖွင့်ပါ။ 2FA သုံးလျှင် အက်ပ်သီးသန့် စကားဝှက် သုံးပါ။
+
+journal.window.sources.email.discover.hint.icloud.app.password = Apple Account ဆက်တင်များရှိ Sign-In and Security အောက်တွင် အက်ပ်သီးသန့် စကားဝှက် ဖန်တီးပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+ ကိုယ်ပိုင်ဒိုမိန်းများသည် အဓိက @icloud.com လိပ်စာနှင့် Apple အက်ပ်သီးသန့် စကားဝှက်ဖြင့် IMAP ထဲ လက်မှတ်ထိုးဝင်သည်။ အောက်ရှိ IMAP ဝင်ရောက်အသုံးပြုမည့် အမည်အကွက်တွင် အဓိက @icloud.com လိပ်စာကို ထည့်ပါ။
+
+journal.window.sources.email.discover.hint.imap.toggle.app.pw = ဝဘ်အီးမေးလ် ဆက်တင်များတွင် IMAP ဖွင့်ပါ။ ပုံမှန် စကားဝှက်အစား အက်ပ်သုံး စကားဝှက် သို့မဟုတ် ခွင့်ပြုချက်ကုဒ်ကို သုံးပါ။
+
+journal.window.sources.email.discover.hint.infomaniak = Infomaniak လုံခြုံရေး ဆက်တင်များတွင် အက်ပ်သုံး စကားဝှက် ဖန်တီးပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.sources.email.discover.hint.mail.com = mail.com တွင် IMAP သုံးရန် အခပေး mail.com ဝင်ရောက်အသုံးပြုခွင့် လိုပြီး ဆက်တင်များတွင် POP3 နှင့် IMAP ကို ဖွင့်ထားရမည်။
+
+journal.window.sources.email.discover.hint.open.oauth = အောက်တွင် တိုက်ရိုက် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် IMAP စကားဝှက်ကို ကိုယ်တိုင် ထည့်ပါ။
+
+journal.window.sources.email.discover.hint.optional.twofa = အီးမေးလ် စကားဝှက်ကို သုံးပါ။ 2FA ဖွင့်ထားလျှင် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် အက်ပ်သုံး စကားဝှက် ဖန်တီးပါ။
+
+journal.window.sources.email.discover.hint.paid.imap = ဒီဝန်ဆောင်မှုတွင် IMAP သုံးရန် အခပေး စာတိုက်ပုံး လိုသည်။
+
+journal.window.sources.email.discover.hint.per.device = ဝန်ဆောင်မှုပေးသူ၏ လုံခြုံရေး ဆက်တင်များတွင် စက်တစ်လုံးအတွက် သီးသန့် IMAP စကားဝှက် ဖန်တီးပြီး အောက်တွင် ကူးထည့်ပါ။
+
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail သည် ဒီကွန်ပျူတာပေါ်ရှိ Proton Mail Bridge မှတစ်ဆင့် စက်တွင်း ချိတ်ဆက်သည် (127.0.0.1:1143၊ STARTTLS ဖြင့်)။ အခပေး Proton Mail လိုသည်။ Bridge IMAP စကားဝှက်ကို အောက်တွင် ကူးထည့်ပြီး ၎င်း၏ စက်တွင်းလက်မှတ်ကို ယုံကြည်ပါ။ အခမဲ့ Proton အကောင့်များသည် Proton Mail Export Tool ဖြင့် စာများ ထုတ်ယူနိုင်သည်။
+
+journal.window.sources.email.discover.hint.titan = လက်မှတ်ထိုးဝင်မှု ငြင်းပယ်ခံရပါက Titan ဝဘ်အီးမေးလ် ဆက်တင်များတွင် ပြင်ပအီးမေးလ်အက်ပ်များကို ဖွင့်ပါ။
+
+journal.window.sources.email.discover.hint.yahoo.app.password = Yahoo Account Security တွင် အက်ပ်သုံး စကားဝှက် ဖန်တီးပါ။ Yahoo က အက်ပ်သုံး စကားဝှက်များ မရနိုင်ဟု ပြပါက Yahoo အတွက် ပုံမှန်သုံးသည့် ဘရောက်ဇာတွင် လက်မှတ်ထိုးဝင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.discover.hint.yandex = Yandex Mail ဆက်တင်များတွင် IMAP ရွေးစရာ နှစ်ခုလုံးကို ဖွင့်ပြီး အက်ပ်သုံး စကားဝှက် ဖန်တီးပါ။ စကားဝှက်အသစ် သုံးနိုင်ရန် Yandex တွင် 2 နာရီမှ 3 နာရီအထိ ကြာနိုင်သည်။
+
+journal.window.sources.email.discover.hint.zoho = Zoho Mail IMAP အတွက် Mail Lite သို့မဟုတ် အခြား အခပေး Zoho စာတိုက်ပုံး လိုပြီး Zoho ဆက်တင်များတွင် IMAP ဖွင့်ထားရမည်။ မော်ကွန်းတင်ထားသော စာအဟောင်းများ လိုလျှင် "Include Archived emails" ကို ဖွင့်ပါ။ 2FA ဖွင့်ထားလျှင် Zoho အက်ပ်သုံး စကားဝှက် သုံးပါ။
+
+journal.window.sources.email.discover.manual = { $domain } အတွက် IMAP ဆက်တင်များကို အလိုအလျောက် ရှာမတွေ့ပါ။ အီးမေးလ်ဆာဗာ၏ အသေးစိတ်အချက်အလက်ကို အောက်တွင် ထည့်ပါ။
+
+journal.window.sources.email.discover.primary.username.note = အောက်ရှိ IMAP ဝင်ရောက်အသုံးပြုမည့် အမည်အကွက်တွင် ကိုယ်ပိုင်ဒိုမိန်း လိပ်စာအစား အဓိက @icloud.com လိပ်စာကို ထည့်ပါ။
+
+journal.window.sources.email.discover.unsupported.hey = HEY က IMAP သုံးခွင့် မပေးသဖြင့် ဒီစာတိုက်ပုံးကို တိုက်ရိုက် ချိတ်ဆက်မရပါ။
+
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft က Outlook၊ Hotmail၊ Live နှင့် Microsoft 365 စာတိုက်ပုံးများအတွက် IMAP စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သည်။ ဒီမှာ Microsoft ဖြင့် လက်မှတ်ထိုးဝင်မှု မရသေးပါ။
+
+journal.window.sources.email.discover.unsupported.rediffmail = အခမဲ့ Rediffmail စာတိုက်ပုံးများတွင် IMAP သုံးခွင့် မပါဝင်ပါ။ Rediffmail Pro ရှိလျှင် ဆာဗာ ဆက်တင်များကို အောက်တွင် ထည့်ပါ။
+
+journal.window.sources.email.discover.unsupported.rogers = Rogers က ပြင်ပ IMAP အက်ပ်များအတွက် အက်ပ်သုံး စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သဖြင့် ဒီစာတိုက်ပုံးကို IMAP ဖြင့် ချိတ်ဆက်မရပါ။
+
+journal.window.sources.email.discover.unsupported.spectrum = Spectrum IMAP ဆာဗာက ဂျာနယ်သည် လုံခြုံရေးအရ လက်မခံသော TLS အဟောင်း စီစဉ်သတ်မှတ်မှုကို သုံးသည်။ ထို့ကြောင့် ဒီစာတိုက်ပုံးကို တိုက်ရိုက် ချိတ်ဆက်မရပါ။
+
+journal.window.sources.email.discover.unsupported.tuta = Tuta က IMAP သုံးခွင့် မပေးပါ။ Tuta ဒက်စတော့အက်ပ်မှ စာများ ထုတ်ယူနိုင်သည်။
+
+journal.window.sources.email.error.action = လောလောဆယ် ဒါကို အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.app.password.required = ဒီဝန်ဆောင်မှုပေးသူက IMAP အတွက် ပုံမှန် အကောင့်စကားဝှက်အစား အက်ပ်သီးသန့် စကားဝှက် တောင်းသည်။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် ဖန်တီးပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.auth = Gmail က ဒီအီးမေးလ်နှင့် အက်ပ်သုံး စကားဝှက်ကို လက်မခံပါ။ ပုံမှန် Google စကားဝှက်အစား စာလုံး 16 လုံးပါ အက်ပ်သုံး စကားဝှက် သုံးထားကြောင်း စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.busy = အီးမေးလ် စကင်ဖတ်မှု သို့မဟုတ် ထပ်တူညှိမှု လုပ်ဆောင်နေပြီးသား ဖြစ်သည်။ ခဏစောင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.imap = IMAP ဖြင့် All Mail ကို ဖတ်မရပါ။ Gmail ဆက်တင်များရှိ Labels အောက်တွင် All Mail အတွက် "Show in IMAP" ကို ဖွင့်ပါ။ IMAP ပိတ်ထားလျှင် Google Workspace စီမံသူနှင့် တိုင်ပင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.imap.auth = အီးမေးလ်ဆာဗာက ဒီဝင်ရောက်မှုကို လက်မခံပါ။ လိပ်စာ၊ ဝင်ရောက်အသုံးပြုမည့် အမည်နှင့် စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.imap.disabled = ဒီစာတိုက်ပုံးအတွက် IMAP သုံးခွင့် ပိတ်ထားပုံရသည်။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် IMAP ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.imap.missing.email = အီးမေးလ်လိပ်စာ ထည့်ပါ။
+
+journal.window.sources.email.error.imap.missing.host = IMAP ဆာဗာလိပ်စာ ထည့်ပါ။
+
+journal.window.sources.email.error.imap.missing.password = IMAP စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက် ထည့်ပါ။
+
+journal.window.sources.email.error.imap.unreachable = လောလောဆယ် အီးမေးလ်ဆာဗာနှင့် ချိတ်ဆက်မရပါ။ ဆာဗာလိပ်စာ၊ ပေါ့တ်နှင့် အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.invalid.input = ထည့်ထားသည်များကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.load = အီးမေးလ် အခြေအနေကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.missing.email = Gmail လိပ်စာ ထည့်ပါ။
+
+journal.window.sources.email.error.missing.password = စာလုံး 16 လုံးပါ Google အက်ပ်သုံး စကားဝှက် ထည့်ပါ။
+
+journal.window.sources.email.error.oauth.required = ဒီအီးမေးလ်ဆာဗာက OAuth ဖြင့် လက်မှတ်ထိုးဝင်မှုကိုသာ လက်ခံပြီး IMAP စကားဝှက်များကို ခွင့်မပြုပါ။
+
+journal.window.sources.email.error.password.expired = အီးမေးလ် စကားဝှက် သက်တမ်းကုန်သွားပြီ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ အပ်ဒိတ်လုပ်ပြီး စကားဝှက်အသစ်ကို ဒီမှာ ထည့်ပါ။
+
+journal.window.sources.email.error.preview = စာအရေအတွက်များကို အပ်ဒိတ်လုပ်၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.rate.limited = အီးမေးလ်ဆာဗာက ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ မိနစ်အနည်းငယ် စောင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.sync.incomplete = နောက်ဆုံး အီးမေးလ် ထပ်တူညှိမှုများ မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ထပ်စမ်းမည်။ အခုလည်း ထပ်စမ်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.error.tls.failed = ဒီအီးမေးလ်ဆာဗာနှင့် လုံခြုံသော TLS ချိတ်ဆက်မှု မဖွင့်နိုင်ပါ။ ဆာဗာလိပ်စာ၊ ပေါ့တ်နှင့် ချိတ်ဆက်မှု လုံခြုံရေးကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.tls.untrusted = စက်တွင်း အီးမေးလ်ဆာဗာက ယုံကြည်ထားသည့် လက်မှတ်နှင့် မတူသော လက်မှတ်တစ်ခု ပေးခဲ့သည်။ လက်ဗွေအသစ်ကို ပြန်စစ်ပြီး ယုံကြည်ရန် ချိတ်ဆက်မှု ဖြတ်၍ ပြန်ချိတ်ပါ။
+
+journal.window.sources.email.error.unreachable = လောလောဆယ် Gmail ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်၏ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.error.web.login.required = အီးမေးလ် ဝန်ဆောင်မှုပေးသူက IMAP သုံးခွင့် မပေးမီ ဝဘ်ပေါ်တွင် လက်မှတ်ထိုးဝင်ရန် တောင်းသည်။ ထိုနေရာတွင် လက်မှတ်ထိုးဝင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.fetch.explanation = ဂျာနယ်က ရွေးထားသည့် စာများကို အသစ်ဆုံးမှ စ၍ ရယူသည်။ ထို့နောက် ဒီနေ့ လုပ်ဆောင်ချက်ပြီးမှ ယခင်ရက်များကို စီမံလုပ်ဆောင်သည်။
+
+journal.window.sources.email.fetch.heading = ရွေးထားသည့် စာများ ထည့်သွင်းနေသည်
+
+journal.window.sources.email.fetch.progress = စာ { $total } စောင်အနက် { $done } စောင် ဂျာနယ်ထဲမှာ ရှိသည်
+
+journal.window.sources.email.fetch.status.link = အစောပိုင်းမှတ်တမ်း တိုးတက်မှုကို အခြေအနေတွင် ကြည့်ပြီး ခဏရပ်နိုင်သည်
+
+journal.window.sources.email.file.action.bring.in = ထည့်သွင်း
+
+journal.window.sources.email.file.action.download = မူရင်း ဒေါင်းလုဒ်လုပ်
+
+journal.window.sources.email.file.state.ambiguous = စာကိုယ်ထဲမှာ ပါသည်၊ အမည်သာ သိမ်းထားသည်
+
+journal.window.sources.email.file.state.decorative = လက်မှတ် သို့မဟုတ် အစောပိုင်းစာ၏ အစိတ်အပိုင်း၊ အမည်သာ သိမ်းထားသည်
+
+journal.window.sources.email.file.state.encrypted = ကုဒ်ဝှက်ထားသဖြင့် ဖတ်မရပါ
+
+journal.window.sources.email.file.state.failed = ဒီဖိုင်ကို ဂျာနယ် ဖတ်မရပါ
+
+journal.window.sources.email.file.state.names.only = အမည်သာ
+
+journal.window.sources.email.file.state.over.limit = ဂျာနယ် ဖတ်ရန် အရွယ်အစား အလွန်ကြီးသည်
+
+journal.window.sources.email.file.state.partial = ဒီဖိုင်၏ အစိတ်အပိုင်းတစ်ခုသာ ဖတ်နိုင်ခဲ့သည်
+
+journal.window.sources.email.file.state.pending = ဖတ်ရန် စောင့်နေသည်
+
+journal.window.sources.email.file.state.reader.unavailable = ဂျာနယ်က PDF များ ဖတ်နိုင်သည်အထိ အမည်သာ သိမ်းထားသည်
+
+journal.window.sources.email.file.state.removed = ဂျာနယ်မှ ဖယ်ရှားပြီး
+
+journal.window.sources.email.file.state.too.large = အလိုအလျောက် ထည့်သွင်းရန် အရွယ်အစား အလွန်ကြီးသည်
+
+journal.window.sources.email.file.state.unavailable = အီးမေးလ်စာတိုက်ပုံးထဲတွင် မရှိတော့ပါ
+
+journal.window.sources.email.file.state.unsupported = ဂျာနယ် မဖတ်သည့် ဖိုင်အမျိုးအစား
+
+journal.window.sources.email.files.already.synced = ဒီဖိုင်များအားလုံးထဲမှ ဂျာနယ်ထဲရှိပြီးသား စာများတွင် ပါသည့်ဖိုင်များ
+
+journal.window.sources.email.files.confirm = ဖိုင်များ ထည့်သွင်း
+
+journal.window.sources.email.files.estimate.files = { $quantity ->
+       *[other] ဖိုင် { $count } ခုခန့်
+    }
+
+journal.window.sources.email.files.estimate.gloss = ပုံတစ်ပုံစီအတွက် စဉ်းစားမှု တစ်ခု လိုနိုင်သည်။ မျက်နှာပြင်ပုံများနှင့် စကင်ဖတ်ထားသည့် PDF စာမျက်နှာများကို စဉ်းစားမှုမသုံးဘဲ ဂျာနယ်ကိုယ်တိုင် ဖတ်သည်။ ထည့်သွင်းပြီးလျှင် အမှန်တကယ် ဘယ်လောက်သုံးခဲ့သည်ကို ဒီစာမျက်နှာတွင် ပြသည်။
+
+journal.window.sources.email.files.estimate.heading = ဖိုင်များ ထည့်လျှင် တိုးလာမည့် အလုပ်
+
+journal.window.sources.email.files.estimate.thoughts = { $quantity ->
+       *[other] စဉ်းစားမှု { $count } ခုအထိ
+    }
+
+journal.window.sources.email.files.estimate.zero = ဖတ်ရန် ဖိုင်အသစ် မရှိပါ
+
+journal.window.sources.email.files.found = { $quantity ->
+       *[other] ပူးတွဲဖိုင် { $count } ခု၊ { $size } အထိ
+    }
+
+journal.window.sources.email.files.found.note = စာကိုယ်ထဲရှိ ဖိုင် သို့မဟုတ် အလိုအလျောက် ထည့်သွင်းရန် အရွယ်ကြီးသည့်ဖိုင်ကို သက်ဆိုင်ရာ စာမှ ထည့်နိုင်သည်။ ဂျာနယ် ဖတ်ရန် အရွယ်ကြီးလွန်းသည့် ဖိုင်ကို အမည်သာ သိမ်းထားသည်။ ဘာမှ မဖတ်မီ စာခေါင်းစီးများမှ ရေတွက်ထားသဖြင့် အမှန်တကယ် ဝင်လာသည်များ ကွဲနိုင်သည်။
+
+journal.window.sources.email.files.heading = ပူးတွဲဖိုင်များ
+
+journal.window.sources.email.files.names.too.large = အမည်သာ၊ အလိုအလျောက် ထည့်သွင်းရန် အရွယ်ကြီးလွန်းသည်
+
+journal.window.sources.email.files.names.uncertain = စာကိုယ်ထဲရှိ ဖိုင်များ၊ အချို့မှာ အလှဆင်ရန် ဖြစ်နိုင်သည်
+
+journal.window.sources.email.files.names.unsupported = အမည်သာ၊ ဂျာနယ် မဖတ်သည့် ဖိုင်အမျိုးအစားများ
+
+journal.window.sources.email.files.narrow.note = ဂျာနယ်ထဲ ရှိပြီးသား ဖိုင်များ ဆက်ရှိမည်။ မဖတ်ရသေးသည့် ဖိုင်များအတွက် ရွေးချယ်မှုအသစ် သက်ရောက်မည်။
+
+journal.window.sources.email.files.option.both = နှစ်ဘက်လုံးမှ ဖိုင်များ
+
+journal.window.sources.email.files.option.both.desc = ပြန်စာပို့ခဲ့သည့် မူရင်းစာတစ်စောင်စီရှိ ဖိုင်များလည်း ပါသည်။
+
+journal.window.sources.email.files.option.count = { $quantity ->
+       *[other] ဖိုင် { $count } ခု
+    }
+
+journal.window.sources.email.files.option.names = အမည်များသာ
+
+journal.window.sources.email.files.option.names.desc = ဖိုင်တစ်ခုစီ၏ အမည်ကို သက်ဆိုင်ရာ စာတွင် သိမ်းထားသည်။ ဖိုင်ထဲက ဘာမှ မဖတ်ပါ။
+
+journal.window.sources.email.files.option.sent = ကိုယ်ပို့ခဲ့သည့် စာများရှိ ဖိုင်များ
+
+journal.window.sources.email.files.option.sent.desc = ပူးတွဲပို့ခဲ့သည့် PDF များ၊ စာသားဖိုင်များနှင့် ပုံများ။
+
+journal.window.sources.email.files.originals.desc = ဂျာနယ်က ဖိုင်တစ်ခုစီမှ ဖတ်ခဲ့သည့် အကြောင်းအရာကို အမြဲ သိမ်းထားသည်။ ဒါကို ရွေးလျှင် ဖိုင်ကိုယ်တိုင်လည်း သိမ်းထားမည်။
+
+journal.window.sources.email.files.originals.label = မူရင်းဖိုင်များကိုလည်း သိမ်းထား
+
+journal.window.sources.email.files.originals.later = ဂျာနယ်ထဲ ရှိပြီးသား ဖိုင်များအတွက် ဖိုင်မှ ဖတ်ခဲ့သည်ကိုသာ သိမ်းထားသည်။
+
+journal.window.sources.email.files.pdfs.deferred = အမည်သာ၊ ဂျာနယ်က PDF များကို ဖတ်နိုင်သည်အထိ
+
+journal.window.sources.email.gmail.disconnect.modal.body = ဒါက သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.error.denied = Google တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ ထပ်စမ်းပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
+
+journal.window.sources.email.gmail.error.exchange = Google ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
+
+journal.window.sources.email.gmail.error.expired = ထို Google လက်မှတ်ထိုးဝင်မှု သက်တမ်းကုန်သွားပြီ။ ပြန်လည် လက်မှတ်ထိုးဝင်ကြည့်ပါ။
+
+journal.window.sources.email.gmail.error.network = လောလောဆယ် Google ကို ချိတ်ဆက်မရပါ။ ဂျာနယ်၏ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.gmail.error.scope = Google က အီးမေးလ်ကြည့်ရုံသာ ခွင့်ပြုချက်နှင့် မတူသည့် ခွင့်ပြုချက် ပေးသဖြင့် ဂျာနယ်က ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းခဲ့ပါ။ ထပ်စမ်းပြီး အီးမေးလ်ကြည့်ရုံသာ ခွင့်ပြုပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
+
+journal.window.sources.email.gmail.error.unavailable = ဒီဂျာနယ်က Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းထားပါ။ အစားထိုးအဖြစ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.fold.index = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ Gmail တွင် စာတစ်စောင် ဖျက်လျှင် စာတိုက်ပုံးကို ထပ်တူညှိချိန်တွင် ဂျာနယ်မှလည်း ဖယ်ရှားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သို့မဟုတ် လက်မှတ်ထိုးဝင်မှု ရပ်လျှင် ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.fold.provider = ဂျာနယ်အတွက် ပြင်ပ မော်ဒယ် ဝန်ဆောင်မှုပေးသူကို ရွေးထားလျှင် ဂျာနယ်က ထိုဝန်ဆောင်မှုပေးသူထံ ပို့သည့် အချက်အလက်အပေါ် ၎င်း၏ စည်းကမ်းချက်များ သက်ရောက်သည်။
+
+journal.window.sources.email.gmail.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Google အကောင့်၏ ပြင်ပအက်ပ် သုံးခွင့် ဆက်တင်များတွင် solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင်လည်း ဒီလက်မှတ်ထိုးဝင်မှု ရပ်မည်။
+
+journal.window.sources.email.gmail.fold.scan = ဂျာနယ်က Google ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာတိုက်ပုံးကို စစ်ပြီး စာခေါင်းစီးများကို အရင် အညွှန်းလုပ်သည်။ ရွေးထားသည့်စာများကိုသာ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ ဘာမှ မရောက်ပါ။
+
+journal.window.sources.email.gmail.fold.storage.hardware = Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ပါပြီးသား ကီးဖြင့် အလုံပိတ်ထားသဖြင့် ထိုနေရာမှာပဲ ဖွင့်နိုင်သည်။ အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ မဆုံးရှုံးပါ။
+
+journal.window.sources.email.gmail.fold.storage.memory = ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားပြီး ဒစ်ခ်သို့ ဘယ်တော့မှ မရေးပါ။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.fold.storage.osstore = Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို အကောင့်အတွက် လည်ပတ်စနစ်၏ ကာကွယ်မှုဖြင့် သိမ်းထားပြီး အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.needed.alert = ဒီဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.needed.alert.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.needed.memory.alert = ဒီဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.needed.memory.alert.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားခဲ့ပြီး ဂျာနယ် ပြန်စချိန်တွင် ဝင်ရောက်မှု ပြီးဆုံးခဲ့သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.needed.memory.password.intro = အက်ပ်သုံး စကားဝှက်ကို ဂျာနယ် ဆက်တင်များတွင် သိမ်းထားသဖြင့် ပြန်စပြီးနောက် အလုပ်ဆက်လုပ်သည်။ စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေမည်။
+
+journal.window.sources.email.gmail.needed.memory.row = ဂျာနယ် ပြန်စတိုင်း Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
+
+journal.window.sources.email.gmail.needed.memory.row.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.needed.row = ဒီဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
+
+journal.window.sources.email.gmail.needed.row.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.password.fold.index = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ Gmail တွင် စာတစ်စောင် ဖျက်လျှင် စာတိုက်ပုံးကို ထပ်တူညှိချိန်တွင် ဂျာနယ်မှလည်း ဖယ်ရှားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သို့မဟုတ် အက်ပ်သုံး စကားဝှက် အလုပ်မလုပ်တော့လျှင် ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.password.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဒီအက်ပ်သုံး စကားဝှက်ကို Google အကောင့်တွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်အားလုံးကို အလိုအလျောက် ရုပ်သိမ်းသည်။
+
+journal.window.sources.email.gmail.password.fold.scan = ဂျာနယ်က ဖတ်ရုံသာရသည့် IMAP ကွန်မန်းများဖြင့် စာခေါင်းစီးများကို အရင် စကင်ဖတ်သည်။ ထို့နောက် ရွေးထားသည့် စာများကိုသာ ဖတ်သည်။
+
+journal.window.sources.email.gmail.password.fold.summary = အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ပုံနှင့် ရုပ်သိမ်းနည်း
+
+journal.window.sources.email.gmail.password.route = Google အက်ပ်သုံး စကားဝှက် အစားထိုးသုံး
+
+journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
+
+journal.window.sources.email.gmail.reassure = ဘရောက်ဇာတွင် Google ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ဘာထည့်သွင်းမည်ကို မရွေးမချင်း ဘာမှ ထပ်တူမညှိပါ။
+
+journal.window.sources.email.gmail.reassure.memory = ဘရောက်ဇာတွင် Google ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ဘာထည့်သွင်းမည်ကို မရွေးမချင်း ဘာမှ ထပ်တူမညှိပါ။ ဂျာနယ် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။
+
+journal.window.sources.email.gmail.reconnect.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ ဒီစာတိုက်ပုံးကို ဆက်သုံးရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် အရင် ချိတ်ဆက်မှု ဖြတ်ပါ။
+
+journal.window.sources.email.gmail.recover.heading = သို့မဟုတ် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်
+
+journal.window.sources.email.gmail.recover.heading.nooffer = Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်
+
+journal.window.sources.email.gmail.recover.intro = Google က လက်မှတ်ထိုးဝင်ခွင့် မပေးလျှင် အက်ပ်သုံး စကားဝှက်ဖြင့် ထပ်တူညှိမှု ဆက်လုပ်နိုင်သည်။ စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေမည်။
+
+journal.window.sources.email.gmail.recover.intro.nooffer = စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေမည်။
+
+journal.window.sources.email.gmail.recover.saved = အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပြီး။
+
+journal.window.sources.email.gmail.recover.scope = Google အက်ပ်သုံး စကားဝှက်က စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် Google အကောင့်ကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။
+
+journal.window.sources.email.gmail.recover.submit = အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်
+
+journal.window.sources.email.gmail.sign.in = Google ဖြင့် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.gmail.signin.starting = Google လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
+
+journal.window.sources.email.gmail.stopped.alert = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ Google စကားဝှက် ပြောင်းလျှင်၊ Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားလျှင် သို့မဟုတ် Google က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.gmail.stopped.alert.nooffer = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.stopped.hint = Google စကားဝှက် ပြောင်းခဲ့လျှင် သို့မဟုတ် Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားခဲ့လျှင် ဒါကို အရင် စမ်းပါ။
+
+journal.window.sources.email.gmail.stopped.row = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
+
+journal.window.sources.email.gmail.stopped.row.nooffer = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.gmail.stopped.signin = Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.gmail.switch.action = Google ဖြင့် လက်မှတ်ထိုးဝင်မှုသို့ ပြောင်း
+
+journal.window.sources.email.gmail.switch.body = { $account } ကို အက်ပ်သုံး စကားဝှက်မှ ကြည့်ရုံသာ ခွင့်ပြုသည့် Google လက်မှတ်ထိုးဝင်မှုသို့ ပြောင်းပါ။ ဂျာနယ်က သိမ်းထားသည့် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများနှင့် လက်ရှိ ရွေးချယ်မှု မူလအတိုင်း ရှိမည်။ ဂျာနယ်က ရွေးထားသည့် မော်ဒယ်ဖြင့် ထည့်သွင်းသည့် အီးမေးလ်များကို အနှစ်ချုပ်သည်။
+
+journal.window.sources.email.gmail.switch.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ဆဲ ဖြစ်သည်။ ဒီစာတိုက်ပုံးကို ပြောင်းရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် အရင် ချိတ်ဆက်မှု ဖြတ်ပါ။
+
+journal.window.sources.email.gmail.switch.error.denied = Google တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ဆဲ ဖြစ်သည်။
+
+journal.window.sources.email.gmail.switch.error.failed = Google လက်မှတ်ထိုးဝင်မှုသို့ အပြီး မပြောင်းနိုင်ပါ။ အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ဆဲ ဖြစ်သည်။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.gmail.switch.error.scope = Google က အီးမေးလ်ကြည့်ရုံသာ ခွင့်ပြုချက်နှင့် မတူသော ခွင့်ပြုချက် ပေးသဖြင့် ဂျာနယ်က အက်ပ်သုံး စကားဝှက်ကို ဆက်သိမ်းထားသည်။ ထပ်စမ်းပြီး အီးမေးလ်ကြည့်ရုံသာ ခွင့်ပြုပါ။
+
+journal.window.sources.email.gmail.switch.heading = Google ဖြင့် လက်မှတ်ထိုးဝင်မှုသို့ ပြောင်း
+
+journal.window.sources.email.gmail.switch.receipt = Google ဖြင့် လက်မှတ်ထိုးဝင်မှုသို့ ပြောင်းပြီး။ ဂျာနယ်မှ အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားခဲ့ပြီး စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေသည်။ အက်ပ်သုံး စကားဝှက်အဟောင်း မလိုတော့လျှင် Google တွင် ဖျက်နိုင်သည်။
+
+journal.window.sources.email.gmail.trust.surface = ဂျာနယ်က အီးမေးလ်စာများနှင့် ဆက်တင်များကို ကြည့်ရုံသာ Google ထံ ခွင့်တောင်းသည်။ Gmail တွင် ဘာကိုမျှ ပို့ခြင်း၊ ပြောင်းခြင်း သို့မဟုတ် ဖျက်ခြင်း မလုပ်ပါ။ ဂျာနယ်က Google နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။ ဂျာနယ်က ရွေးထားသည့် မော်ဒယ်ဖြင့် ထည့်သွင်းသည့် အီးမေးလ်များကို အနှစ်ချုပ်သည်။
+
+journal.window.sources.email.imap.attention.password.alert = အီးမေးလ်ဆာဗာက ဒီစကားဝှက်ကို လက်မခံတော့ပါ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် စကားဝှက်ကို အပ်ဒိတ်လုပ်ပါ သို့မဟုတ် အသစ် ဖန်တီးပါ။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ဒီမှာ သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.imap.attention.password.field = စကားဝှက်အသစ်
+
+journal.window.sources.email.imap.attention.password.saved = စကားဝှက်အသစ် သိမ်းပြီး။
+
+journal.window.sources.email.imap.disconnect.modal.body = ဒါက သိမ်းထားသည့် စကားဝှက်ကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.imap.disconnect.modal.title = အီးမေးလ်နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
+
+journal.window.sources.email.imap.disconnected.note = { $quantity ->
+       *[other] အီးမေးလ်နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာ { $count } စောင် ဆက်ရှိမည်။
+    }
+
+journal.window.sources.email.imap.disconnected.note.none = အီးမေးလ်နှင့် ချိတ်ဆက်မှု ဖြတ်ထားသည်။
+
+journal.window.sources.email.imap.disconnected.reconnect = အီးမေးလ်နှင့် ပြန်ချိတ်ဆက်
+
+journal.window.sources.email.imap.row.attention.general = အီးမေးလ် ထပ်တူညှိမှု မဆက်မီ စစ်ဆေးရန်လိုသည်။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.row.attention.imap = လောလောဆယ် အီးမေးလ်ဆာဗာက IMAP သုံးခွင့် မပေးပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.row.attention.needed = ဒီဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.row.attention.needed.memory = ဂျာနယ် ပြန်စတိုင်း အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.row.attention.oauth = အီးမေးလ် ဝင်ရောက်မှုကို သက်တမ်းတိုးရန် လိုသည်။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.row.attention.password = အီးမေးလ်ဆာဗာက ဒီစကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.row.attention.unreachable = လောလောဆယ် အီးမေးလ်ဆာဗာကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.imap.runs.modal.body = { $quantity ->
+       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ အီးမေးလ်ဆာဗာပေါ်မှာ ဘာမှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲမှာ ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+    }
+
+journal.window.sources.email.imap.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို အီးမေးလ်ဆာဗာတွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် ဆာဗာတွင် စာရှိနေစဉ် ထိုနေရာမှာ ပြန်ယူပါ။
+
+journal.window.sources.email.imap.steady.check.started = စာအသစ်များ ရှိမရှိ အီးမေးလ်စာတိုက်ပုံးကို စစ်ဆေးနေသည်။
+
+journal.window.sources.email.oauth.attention.alert = အီးမေးလ် ဝင်ရောက်မှုကို သက်တမ်းတိုးရန် လိုသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.oauth.attention.signin = ပြန်လည် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.oauth.cancel = လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်
+
+journal.window.sources.email.oauth.disconnect.modal.body = ဒါက သိမ်းထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.oauth.error.callback = ထိုလိပ်စာက ဒီလက်မှတ်ထိုးဝင်မှုနှင့် မကိုက်ညီပါ။ ဘရောက်ဇာမှ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.oauth.error.denied = အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။
+
+journal.window.sources.email.oauth.error.exchange = အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ လက်မှတ်ထိုးဝင်မှု အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.oauth.error.expired = ထိုလက်မှတ်ထိုးဝင်မှု သက်တမ်းကုန်သွားပြီ။ ပြန်လည် လက်မှတ်ထိုးဝင်ကြည့်ပါ။
+
+journal.window.sources.email.oauth.error.imap = လက်မှတ်ထိုးဝင်မှု အောင်မြင်သော်လည်း ဂျာနယ်က IMAP ဖြင့် ချိတ်ဆက်မရပါ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ IMAP ဖွင့်ထားကြောင်း စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.email.oauth.error.unavailable = လောလောဆယ် ဒီအီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.email.oauth.needed.alert = ဒီဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.oauth.needed.memory.alert = ဒီဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် အီးမေးလ် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်းအပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.email.oauth.open.again = လက်မှတ်ထိုးဝင်ရန် စာမျက်နှာ ပြန်ဖွင့်
+
+journal.window.sources.email.oauth.or.password = သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သို့မဟုတ် စကားဝှက်ဖြင့် အောက်တွင် ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.oauth.paste.label = ဘရောက်ဇာမှ လက်မှတ်ထိုးဝင်ရန် လိပ်စာ
+
+journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... သို့မဟုတ် app.solstone:/callback?...
+
+journal.window.sources.email.oauth.paste.submit = လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်
+
+journal.window.sources.email.oauth.paste.summary = ဒီနေရာကို ပြန်မရောက်ဘူးလား။ လက်မှတ်ထိုးဝင်ရန် လိပ်စာ ကူးထည့်ပါ
+
+journal.window.sources.email.oauth.scope.disclosure = { $provider } ဝင်ရောက်ခွင့်တွင် စာဖတ်ခြင်း၊ ပို့ခြင်းနှင့် စီမံခြင်း ပါဝင်သည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို ဘယ်တော့မှ မလုပ်ပါ။ ဂျာနယ်က { $provider } နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ အီးမေးလ် သို့မဟုတ် ဝင်ရောက်ရန် တိုကင်များ sol pbc မှတစ်ဆင့် မဖြတ်သန်းပါ။
+
+journal.window.sources.email.oauth.signin = { $provider } ဖြင့် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.oauth.signin.starting = လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
+
+journal.window.sources.email.oauth.waiting = ဘရောက်ဇာတွင် { $provider } ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်ပြီး ဒီကို ပြန်လာပါ။
+
+journal.window.sources.email.provider.auth.kind = အက်ပ်သုံး စကားဝှက်
+
+journal.window.sources.email.provider.auth.kind.offer = Google လက်မှတ်ထိုးဝင်မှု သို့မဟုတ် အက်ပ်သုံး စကားဝှက်
+
+journal.window.sources.email.provider.gmail = Gmail
+
+journal.window.sources.email.provider.imap = IMAP
+
+journal.window.sources.email.provider.imap.kind = မည်သည့် IMAP ဆာဗာမဆို
+
+journal.window.sources.email.reason.auto = အလိုအလျောက် ပြန်စာများ
+
+journal.window.sources.email.reason.bounces = စာပို့ရောက်မှု အစီရင်ခံစာများ
+
+journal.window.sources.email.reason.calendar = ပြက္ခဒိန် ဖိတ်ကြားမှု တုံ့ပြန်ချက်များ
+
+journal.window.sources.email.reason.drafts = မူကြမ်းများ
+
+journal.window.sources.email.row.attention.general = Gmail ထပ်တူညှိမှု မဆက်မီ စစ်ဆေးရန်လိုသည်။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.row.attention.imap = Gmail က ဂျာနယ်အား IMAP ဖြင့် All Mail ဖတ်ခွင့် မပေးပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.row.attention.incomplete = နောက်ဆုံး အီးမေးလ် ထပ်တူညှိမှုများ မပြီးခဲ့ပါ။ ဂျာနယ်က ဆက်ကြိုးစားနေသည်။
+
+journal.window.sources.email.row.attention.password = Gmail က ဒီအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.row.attention.unreachable = လောလောဆယ် Gmail ကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
+
+journal.window.sources.email.row.bringing.in = စာ { $total } စောင်အနက် { $done } စောင် ထည့်သွင်းနေသည်
+
+journal.window.sources.email.row.choose = ထည့်သွင်းမည့်အရာ ရွေး
+
+journal.window.sources.email.row.connect = အီးမေးလ် ချိတ်ဆက်
+
+journal.window.sources.email.row.disconnected = { $quantity ->
+       *[other] ချိတ်ဆက်မှု ဖြတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာ { $count } စောင် ဆက်ရှိမည်။
+    }
+
+journal.window.sources.email.row.disconnected.none = ချိတ်ဆက်မှု ဖြတ်ထားသည်။
+
+journal.window.sources.email.row.fix = အီးမေးလ်တွင် ပြင်ဆင်
+
+journal.window.sources.email.row.follow.status = ယခင်စာများ၏ အခြေအနေကို ကြည့်
+
+journal.window.sources.email.row.in.journal = ဂျာနယ်ထဲမှာ { $count } ခု ရှိသည်
+
+journal.window.sources.email.row.left.out.note = ချန်ထားသည့် အီးမေးလ်များ၏ အကြောင်းအရာကို မသိမ်းပါ။
+
+journal.window.sources.email.row.left.out.summary = { $count } ခု ချန်ထားသည်
+
+journal.window.sources.email.row.manage = အီးမေးလ် စီမံ
+
+journal.window.sources.email.row.open = အီးမေးလ် ဖွင့်
+
+journal.window.sources.email.row.ready = ပို့ခဲ့သည့် စာများ ထည့်သွင်းရန် အီးမေးလ်စာတိုက်ပုံးကို ချိတ်ဆက်ပါ။
+
+journal.window.sources.email.row.reconnect = အီးမေးလ်နှင့် ပြန်ချိတ်ဆက်
+
+journal.window.sources.email.row.scan.done = { $quantity ->
+       *[other] စကင်ဖတ်ပြီး။ ရွေးနိုင်သည့် ပို့ပြီးစာ { $count } စောင် ရှိသည်။
+    }
+
+journal.window.sources.email.row.scanning = စာခေါင်းစီးများ စကင်ဖတ်နေသည်။ စာ { $total } စောင်အနက် { $checked } စောင် စစ်ပြီး။ စာကိုယ်များကို မဖတ်ရသေးပါ။
+
+journal.window.sources.email.row.scanning.empty = စာခေါင်းစီးများ စကင်ဖတ်နေသည်။ စာကိုယ်များကို မဖတ်ရသေးပါ။
+
+journal.window.sources.email.runs.modal.body = { $quantity ->
+       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Gmail တွင် ဘာမှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲမှာ ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+    }
+
+journal.window.sources.email.runs.modal.confirm = { $quantity ->
+       *[other] စာ { $count } စောင်ကို အမှိုက်ပုံးသို့ ရွှေ့
+    }
+
+journal.window.sources.email.runs.modal.title = ဒီထပ်တူညှိမှုမှ စာများကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
+
+journal.window.sources.email.runs.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
+
+journal.window.sources.email.runs.receipt.moved = { $quantity ->
+       *[other] စာ { $count } စောင်ကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။
+    }
+
+journal.window.sources.email.runs.receipt.open.trash = အမှိုက်ပုံး ဖွင့်
+
+journal.window.sources.email.runs.receipt.recover = ပြန်ယူ
+
+journal.window.sources.email.runs.receipt.recover.failed = ဒီနေရာမှ ထိုစာများကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
+
+journal.window.sources.email.runs.receipt.recovered = အမှိုက်ပုံးမှ စာများကို ပြန်ယူပြီး။
+
+journal.window.sources.email.runs.summary = ယခင် ထပ်တူညှိမှုများ
+
+journal.window.sources.email.scan.cancel = စကင်ဖတ်မှု ပယ်ဖျက်
+
+journal.window.sources.email.scan.heading = အီးမေးလ်စာတိုက်ပုံးရှိ စာခေါင်းစီးများ စကင်ဖတ်နေသည်
+
+journal.window.sources.email.scan.paused.notice = စာ { $total } စောင်အနက် { $checked } စောင်တွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ စကင်ဖတ်ခဲ့သည်များကို သိမ်းထားသည်။
+
+journal.window.sources.email.scan.progress = စာ { $total } စောင်အနက် { $checked } စောင် စစ်ပြီး
+
+journal.window.sources.email.scan.reassurance = စကင်ဖတ်နေစဉ် ဒီစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း ဘာမှ ထပ်တူမညှိပါ။
+
+journal.window.sources.email.scan.resume = စကင်ဖတ်မှု ဆက်လုပ်
+
+journal.window.sources.email.scan.stat.bodies = ဖတ်ပြီးသည့် စာကိုယ်များ
+
+journal.window.sources.email.scan.stat.earliest = ယခုအထိ တွေ့ထားသည့် အစောဆုံး ပို့ပြီးစာ
+
+journal.window.sources.email.scan.stat.sent = ယခုအထိ တွေ့ထားသည့် ပို့ပြီးစာများ
+
+journal.window.sources.email.steady.action.change = ထည့်သွင်းမည့်အရာ ပြောင်း
+
+journal.window.sources.email.steady.action.check = အခု စစ်ဆေး
+
+journal.window.sources.email.steady.action.password = စကားဝှက်အသစ် သုံး
+
+journal.window.sources.email.steady.boundary.fold.body = စာတိုက်ပုံးထဲတွင် ကိုယ်ပြန်စာပို့ခဲ့သည့် စာကို ဖျက်လျှင် ဖျက်ထားသည့် စာ မပါဘဲ ကိုယ့်ပြန်စာ ဆက်ရှိမည်။ ဖျက်သည့် စာတစ်စောင်တည်းနှင့် သက်ဆိုင်သည့် ပူးတွဲဖိုင်များ အတူ ဖယ်ရှားမည်။
+
+journal.window.sources.email.steady.boundary.fold.summary = ပြန်စာများနှင့် ပူးတွဲဖိုင်များကို ဘယ်လို ကိုင်တွယ်သည်
+
+journal.window.sources.email.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို Gmail တွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် Gmail တွင် စာရှိနေစဉ် ထိုနေရာမှာ ပြန်ယူပါ။
+
+journal.window.sources.email.steady.boundary2 = ဂျာနယ်ထဲတွင် ဖျက်သည့် စာများ ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရောက်ပြီး နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+
+journal.window.sources.email.steady.boundary3 = အီးမေးလ်တစ်စောင်ကို အမှိုက်ပုံးသို့ ရွှေ့ရန် အသံမှ ကူးထားသည့်စာများထဲမှ ဖွင့်ပြီး ဖျက်ပါ။
+
+journal.window.sources.email.steady.check.started = စာအသစ်များ ရှိမရှိ Gmail ကို စစ်ဆေးနေသည်။
+
+journal.window.sources.email.steady.fact.choice = ရွေးချယ်မှု
+
+journal.window.sources.email.steady.fact.connected = ချိတ်ဆက်ထားသည့် နည်းလမ်း
+
+journal.window.sources.email.steady.fact.connected.google = Google ဖြင့် လက်မှတ်ထိုးဝင်
+
+journal.window.sources.email.steady.fact.connected.google.sub = အီးမေးလ် ကြည့်ရုံသာ ခွင့်ပြုချက်
+
+journal.window.sources.email.steady.fact.connected.password = အက်ပ်သုံး စကားဝှက်
+
+journal.window.sources.email.steady.fact.connected.password.sub = Google အကောင့်ကို အပြည့်အဝ သုံးခွင့် (ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်)
+
+journal.window.sources.email.steady.fact.deleted = ကိုယ်ဖျက်ခဲ့သည့် စာများ
+
+journal.window.sources.email.steady.fact.files = ပူးတွဲဖိုင်များ
+
+journal.window.sources.email.steady.fact.files.history = အီးမေးလ်အဟောင်းများရှိ ဖိုင်များ
+
+journal.window.sources.email.steady.fact.files.history.sub = ဒီနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင်
+
+journal.window.sources.email.steady.fact.files.history.value = စာ { $total } စောင်အနက် { $done } စောင် စစ်ပြီး
+
+journal.window.sources.email.steady.fact.files.originals.kept = မူရင်းဖိုင်များ သိမ်းထားသည်
+
+journal.window.sources.email.steady.fact.files.originals.not.kept = မူရင်းဖိုင်များ မသိမ်းထားပါ
+
+journal.window.sources.email.steady.fact.files.thoughts = ဖိုင်များအတွက် စဉ်းစားမှု
+
+journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
+       *[other] ခန့်မှန်းထားသည်ထက် { $count } ခု ပိုနည်း
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
+       *[other] ခန့်မှန်းထားသည်ထက် { $count } ခု ပိုများ
+    }
+
+journal.window.sources.email.steady.fact.files.thoughts.same = ခန့်မှန်းထားသည့်အတိုင်း
+
+journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } ခု သုံးပြီး · { $estimated } ခု ခန့်မှန်းထား
+
+journal.window.sources.email.steady.fact.in.journal = ဂျာနယ်ထဲမှာ ရှိသည်
+
+journal.window.sources.email.steady.fact.last.added = နောက်ဆုံး ထည့်ခဲ့ချိန်
+
+journal.window.sources.email.steady.fact.last.checked = နောက်ဆုံး စစ်ဆေးချိန်
+
+journal.window.sources.email.steady.fact.left.out = ချန်ထားသည်
+
+journal.window.sources.email.steady.fact.outside = ရွေးချယ်မှုအပြင်ဘက်
+
+journal.window.sources.email.steady.fact.outside.none = မစတင်မီက
+
+journal.window.sources.email.steady.fact.outside.one.year = လွန်ခဲ့သည့် တစ်နှစ်ထက် ပိုဟောင်းသော
+
+journal.window.sources.email.steady.fact.outside.six.months = လွန်ခဲ့သည့် 6 လထက် ပိုဟောင်းသော
+
+journal.window.sources.email.steady.fact.outside.thirty.days = လွန်ခဲ့သည့် ရက် 30 ထက် ပိုဟောင်းသော
+
+journal.window.sources.email.steady.fact.sent = တွေ့ရှိသည့် ပို့ပြီးစာများ
+
+journal.window.sources.email.steady.fact.sent.span = { $earliest } မှ ဒီနေ့အထိ
+
+journal.window.sources.email.title = အီးမေးလ်
+
+journal.window.sources.email.type.forwards = ဆင့်ပို့စာများ
+
+journal.window.sources.email.type.forwards.desc = ဆင့်ပို့ခဲ့သည့် စာများ၊ ကိုယ်ရေးသည့် မှတ်ချက်နှင့် ဆင့်ပို့စာသား အပါအဝင်။
+
+journal.window.sources.email.type.new = စာအသစ်များ
+
+journal.window.sources.email.type.new.desc = ကိုယ်စရေးခဲ့သည့် စာများ၊ အကြောင်းအရာ ခေါင်းစဉ် အပါအဝင်။
+
+journal.window.sources.email.type.replies = ပြန်စာများ
+
+journal.window.sources.email.type.replies.desc = တစ်စုံတစ်ဦးအား ဖြေကြားရန် ပို့ခဲ့သည့် စာများ၊ ကိုယ့်စာဘေးတွင် ကိုယ်ဖြေခဲ့သည့် မူရင်းစာနှင့်အတူ။
+
+journal.window.sources.email.widen.confirm = { $quantity ->
+       *[other] နောက်ထပ် စာ { $count } စောင် ထည့်သွင်း
+    }
+
+journal.window.sources.email.widen.heading = ထည့်သွင်းမည့်အရာ ပြောင်း
+
+journal.window.sources.email.widen.intro = ဒီထက် ပိုစောသည့် ရက်များအထိ ရွေးနိုင်သည် သို့မဟုတ် ထည့်သွင်းမည့် စာအမျိုးအစားများကို ပြောင်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများကို ထပ်မထည့်ပါ။
+
+journal.window.sources.email.widen.untick.note = အမျိုးအစားတစ်ခုကို အမှန်ခြစ် ဖြုတ်လျှင် နောက်ထပ် ထိုအမျိုးအစား စာများ မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.attention = ဒီဖိုင်တွဲကို ပြင်ဆင်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.backfill.link = ယခင်ဖိုင်များ ထည့်သွင်းနေသည် · အခြေအနေတွင် ကြည့်
+
+journal.window.sources.folders.heading = ဖိုင်တွဲများ
+
+journal.window.sources.folders.items = { $quantity ->
+       *[other] အရာ { $count } ခု
+    }
+
+journal.window.sources.folders.kind.documents = စာရွက်စာတမ်းများ
+
+journal.window.sources.folders.kind.notes = မှတ်စုများ
+
+journal.window.sources.folders.kind.other = အခြားဖိုင်များ
+
+journal.window.sources.folders.kind.photos = ဓာတ်ပုံများ
+
+journal.window.sources.folders.kind.screenshots = မျက်နှာပြင်ပုံများ
+
+journal.window.sources.folders.kind.transcripts = အသံမှ ကူးထားသည့်စာများ
+
+journal.window.sources.folders.lede = ဖိုင်တွဲတစ်ခုစီကို ၎င်းရှိသည့် စက်ပေါ်မှ solstone အက်ပ်တွင် စီစဉ်သတ်မှတ်သည်။
+
+journal.window.sources.folders.segments = { $quantity ->
+       *[other] အပိုင်း { $count } ခု
+    }
+
+journal.window.sources.lede.when.your.devices.last.added.something = စက်များမှ ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့ချိန်။
+
+journal.window.sources.months.label.april = ဧပြီ
+
+journal.window.sources.months.label.august = ဩဂုတ်
+
+journal.window.sources.months.label.december = ဒီဇင်ဘာ
+
+journal.window.sources.months.label.february = ဖေဖော်ဝါရီ
+
+journal.window.sources.months.label.january = ဇန်နဝါရီ
+
+journal.window.sources.months.label.july = ဇူလိုင်
+
+journal.window.sources.months.label.june = ဇွန်
+
+journal.window.sources.months.label.march = မတ်
+
+journal.window.sources.months.label.may = မေ
+
+journal.window.sources.months.label.november = နိုဝင်ဘာ
+
+journal.window.sources.months.label.october = အောက်တိုဘာ
+
+journal.window.sources.months.label.september = စက်တင်ဘာ
+
+journal.window.sources.photos.action.pause = ခဏရပ်
+
+journal.window.sources.photos.action.resume = ဆက်လုပ်
+
+journal.window.sources.photos.action.turn.off = ဓာတ်ပုံများ ပိတ်
+
+journal.window.sources.photos.action.widen = ရက်အပိုင်းအခြား ချဲ့
+
+journal.window.sources.photos.attention.access = { $device } တွင် ဓာတ်ပုံ သုံးခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ { $device } ရှိ Settings တွင် အပြည့်အဝ သုံးခွင့်ပေးပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.attention.access.nodevice = iphone သို့မဟုတ် ipad တွင် ဓာတ်ပုံ သုံးခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ iphone သို့မဟုတ် ipad ရှိ Settings တွင် အပြည့်အဝ သုံးခွင့်ပေးပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.attention.album = { $device } တွင် ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.sources.photos.attention.album.nodevice = ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.sources.photos.attention.restricted = { $device } ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.attention.restricted.nodevice = iphone သို့မဟုတ် ipad ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.boundary.stays = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို Photos မှ ဖျက်လျှင် ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+
+journal.window.sources.photos.bringing.heading = ရွေးထားသည့် ဓာတ်ပုံများ ထည့်သွင်းနေသည်
+
+journal.window.sources.photos.bringing.honesty = solstone အက်ပ် ဖွင့်ထားစဉ် ဓာတ်ပုံများ ဂျာနယ်ထဲ ရောက်သည်။ ပုံအများကြီးရှိသည့် အစုများက အက်ပ်ဖွင့်သည့်အခါတိုင်း တဖြည်းဖြည်း ရောက်မည်။
+
+journal.window.sources.photos.bringing.icloud = { $quantity ->
+       *[other] { $device } တွင် ဓာတ်ပုံ { $count } ပုံက iCloud မှ ဒေါင်းလုဒ်လုပ်ရန် စောင့်နေသည်။
+    }
+
+journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံက iCloud မှ ဒေါင်းလုဒ်လုပ်ရန် စောင့်နေသည်။
+    }
+
+journal.window.sources.photos.bringing.offline = { $quantity ->
+       *[other] { $device } ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်မှာ ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
+       *[other] စက် ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်မှာ ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.sources.photos.bringing.pause.caption = ခဏရပ်လျှင် ပြန်မဆက်မချင်း { $device } ထံမှ ဓာတ်ပုံများ မတောင်းတော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.bringing.pause.caption.nodevice = ခဏရပ်လျှင် ပြန်မဆက်မချင်း iphone သို့မဟုတ် ipad ထံမှ ဓာတ်ပုံများ မတောင်းတော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.bringing.progress = { $quantity ->
+       *[other] { $device } မှ ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး။
+    }
+
+journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
+       *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး။
+    }
+
+journal.window.sources.photos.bringing.status.active = မကြာမီက ရက်များပြီးမှ ယခင်ရက်များကို စီမံလုပ်ဆောင်သည်။
+
+journal.window.sources.photos.bringing.status.active.link = ယခင်မှတ်တမ်း တိုးတက်မှုကို အခြေအနေတွင် ကြည့်ပါ သို့မဟုတ် ခဏရပ်ပါ
+
+journal.window.sources.photos.bringing.status.paused = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေတွင် ခဏရပ်ထားသည်။ { $device } မှ ဓာတ်ပုံများ ရောက်လာလျှင် ဆက်ဖော်ပြပေးမည်။ ယခင်ရက်များက စီမံလုပ်ဆောင်ရန် စောင့်နေသည်။
+
+journal.window.sources.photos.bringing.status.paused.link = အခြေအနေ ဖွင့်
+
+journal.window.sources.photos.bringing.status.paused.nodevice = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေတွင် ခဏရပ်ထားသည်။ ဓာတ်ပုံများ ရောက်လာလျှင် ဆက်ဖော်ပြပေးမည်။ ယခင်ရက်များက စီမံလုပ်ဆောင်ရန် စောင့်နေသည်။
+
+journal.window.sources.photos.choose.confirm = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
+    }
+
+journal.window.sources.photos.choose.heading = ထည့်သွင်းမည့်အရာ ရွေး
+
+journal.window.sources.photos.choose.range.count = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.photos.choose.range.helper = စတင်ပြီးနောက် solstone အက်ပ်ကို ဖွင့်လျှင် ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဒီရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
+
+journal.window.sources.photos.choose.range.none.count = ဓာတ်ပုံအဟောင်း 0 ပုံ
+
+journal.window.sources.photos.choose.rules = ဂျာနယ်က ကိုယ်ရိုက်ခဲ့သည့် ပုံများ၊ ကိုယ်အမှတ်အသားပြုသည့် ပုံများ (အကြိုက်ဆုံး၊ တည်းဖြတ်ထားသည့် ပုံများ သို့မဟုတ် ကိုယ်ပိုင်အယ်လ်ဘမ်များကဲ့သို့) နှင့် ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားလျှင် ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါသော ပုံများကို ရွေးသည်။ မူရင်းများ ဓာတ်ပုံစုထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်က ရွေးသည့် ရက်အပိုင်းအခြားမှ မိတ္တူအသေးများကိုသာ တောင်းသည်။
+
+journal.window.sources.photos.choose.summary = { $device } တွင် { $earliest } အထိ နောက်ပြန် အရာ { $total } ခု စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.choose.summary.bare = စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.choose.summary.nodevice = { $earliest } အထိ နောက်ပြန် အရာ { $total } ခု စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.choose.summary.noearliest = { $device } တွင် အရာ { $total } ခု စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.devices.multi = { $devices } · ထပ်နေသည်များကို အလိုအလျောက် ကျော်သည်
+
+journal.window.sources.photos.error.action = ထိုလုပ်ဆောင်ချက် မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.photos.error.load = ဒါကို ဖွင့်၍ မရပါ။
+
+journal.window.sources.photos.estimate.gloss1 = ရှာဖွေနိုင်ရန် ဓာတ်ပုံတစ်ပုံစီကို တစ်ကြိမ် ဖော်ပြသည်။
+
+journal.window.sources.photos.estimate.gloss2.after = ။
+
+journal.window.sources.photos.estimate.gloss2.before = ယခင်ရက်များကို မကြာမီက ရက်များပြီးမှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
+
+journal.window.sources.photos.estimate.gloss2.link = အခြေအနေ
+
+journal.window.sources.photos.estimate.more.photos = { $quantity ->
+       *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.photos.estimate.no.thinking = စဉ်းစားမှု မစီစဉ်ရသေးပါ။ ဓာတ်ပုံများ ယခု ဝင်နိုင်ပြီး ဖော်ပြရန် စောင့်နေမည်။
+
+journal.window.sources.photos.estimate.photos = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.photos.estimate.zero.days = ယခင်ရက် 0 ရက်
+
+journal.window.sources.photos.estimate.zero.photos = ဓာတ်ပုံအဟောင်း 0 ပုံ
+
+journal.window.sources.photos.estimate.zero.thoughts = အမီလိုက် စဉ်းစားမှု 0 ခု
+
+journal.window.sources.photos.fact.device = စက်
+
+journal.window.sources.photos.fact.devices = စက်များ
+
+journal.window.sources.photos.fact.in.journal = ဂျာနယ်ထဲမှာ ရှိသည်
+
+journal.window.sources.photos.fact.in.journal.value = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.photos.fact.last.added = နောက်ဆုံး ဓာတ်ပုံ ထည့်ခဲ့ချိန်
+
+journal.window.sources.photos.fact.last.scan = ဓာတ်ပုံစုကို နောက်ဆုံး စကင်ဖတ်ချိန်
+
+journal.window.sources.photos.fact.range = ရက်အပိုင်းအခြား
+
+journal.window.sources.photos.fact.range.since = { $start } မှ ဒီနေ့အထိ
+
+journal.window.sources.photos.fact.range.today = စတင်ချိန်မှစ၍
+
+journal.window.sources.photos.fact.trashed = ကိုယ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်များ
+
+journal.window.sources.photos.leftout.choose.summary = { $quantity ->
+       *[other] { $range } တွင် အရာ { $count } ခု ချန်ထားသည်
+    }
+
+journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
+       *[other] ဓာတ်ပုံစု တစ်ခုလုံးတွင် အရာ { $count } ခု ချန်ထားသည်
+    }
+
+journal.window.sources.photos.leftout.none.body.faces = ဗီဒီယိုများ၊ မျက်နှာပြင်ပုံများ၊ ဆင်တူလွန်းသည့် ပုံများနှင့် အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများကို အလိုအလျောက် ချန်ထားသည်။ ကိုယ် အမှတ်အသားမပြုထားဘဲ ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများ မပါသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများကိုလည်း ချန်ထားသည်။
+
+journal.window.sources.photos.leftout.none.body.nofaces = ဗီဒီယိုများ၊ မျက်နှာပြင်ပုံများ၊ ဆင်တူလွန်းသည့် ပုံများ၊ အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများနှင့် ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများကို အလိုအလျောက် ချန်ထားသည်။
+
+journal.window.sources.photos.leftout.none.footer = ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+
+journal.window.sources.photos.leftout.none.summary = အလိုအလျောက် ချန်ထားမည့် အရာများ
+
+journal.window.sources.photos.leftout.note.choose.faces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ (စတင်ပြီးလျှင် ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်က ပုံများကို စစ်ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါမှသာ သိမ်းထားသည်)။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+
+journal.window.sources.photos.leftout.note.choose.nofaces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+
+journal.window.sources.photos.leftout.note.steady.faces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသားမပြုထားဘဲ ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများ မပါသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ မလိုအပ်သဖြင့် ချန်ထားသည်များ။ ဖော်ပြချိန်တွင် ချန်ထားသည့် မရှင်းသော၊ မတော်တဆရိုက်မိသော သို့မဟုတ် ဘာမှမပါသော ပုံများ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။
+
+journal.window.sources.photos.leftout.note.steady.nofaces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ မလိုအပ်သဖြင့် ချန်ထားသည်များ။ ဖော်ပြချိန်တွင် ချန်ထားသည့် မရှင်းသော၊ မတော်တဆရိုက်မိသော သို့မဟုတ် ဘာမှမပါသော ပုံများ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။
+
+journal.window.sources.photos.leftout.steady.summary = { $quantity ->
+       *[other] အရာ { $count } ခု ချန်ထားသည်
+    }
+
+journal.window.sources.photos.off.note.none = ဓာတ်ပုံများကို ပိတ်ထားပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ်ကို ဖယ်ရှားပြီး။
+
+journal.window.sources.photos.off.note.stay = { $quantity ->
+       *[other] ဓာတ်ပုံများကို ပိတ်ထားပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ်ကို ဖယ်ရှားပြီး။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံ { $count } ပုံ ဆက်ရှိမည်။
+    }
+
+journal.window.sources.photos.off.reentry = ပြန်ဖွင့်ရန် { $device } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
+
+journal.window.sources.photos.off.reentry.nodevice = ပြန်ဖွင့်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
+
+journal.window.sources.photos.paused.backfill = { $quantity ->
+       *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး ခဏရပ်ထားသည်။ ပြန်မဆက်မချင်း ဓာတ်ပုံ ထပ်မဝင်ပါ။
+    }
+
+journal.window.sources.photos.paused.heading = ဓာတ်ပုံ ထပ်တူညှိမှု ခဏရပ်ထားသည်
+
+journal.window.sources.photos.paused.steady = ခဏရပ်ထားစဉ် ဓာတ်ပုံ မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.photos.picker.bar.clear = ရှင်း
+
+journal.window.sources.photos.picker.bar.empty = အမှိုက်ပုံးသို့ ရွှေ့မည့် ဓာတ်ပုံများကို ရွေးပါ။
+
+journal.window.sources.photos.picker.bar.move = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံကို အမှိုက်ပုံးသို့ ရွှေ့
+    }
+
+journal.window.sources.photos.picker.bar.selected = { $count } ခု ရွေးထားသည်
+
+journal.window.sources.photos.picker.empty = ဒီလအတွက် ဓာတ်ပုံ မရှိပါ။
+
+journal.window.sources.photos.picker.heading = ဂျာနယ်ထဲရှိ ဓာတ်ပုံများ
+
+journal.window.sources.photos.picker.intro = ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့ရန် ဓာတ်ပုံတစ်ပုံ သို့မဟုတ် အများအပြားကို ရွေးပါ။ အသံမှ ကူးထားသည့်စာများထဲရှိ သက်ဆိုင်ရာရက်မှလည်း မည်သည့်ဓာတ်ပုံကိုမဆို ဖျက်နိုင်သည်။
+
+journal.window.sources.photos.picker.load.more = ထပ်ဖွင့်
+
+journal.window.sources.photos.picker.month.all = လအားလုံး
+
+journal.window.sources.photos.picker.month.label = လ
+
+journal.window.sources.photos.picker.open.day = ရက်ကို ဖွင့်
+
+journal.window.sources.photos.picker.select.aria = { $when } ရက်မှ ဓာတ်ပုံ ရွေး
+
+journal.window.sources.photos.ready.lede = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။ ဒီကို ပြန်လာပြီး ဘယ်လောက် နောက်ပြန်ယူမည်ကို မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.ready.note = မူရင်းများ ဓာတ်ပုံစုထဲမှာ ဆက်ရှိပြီး ဖျောက်ထားသည့် ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။
+
+journal.window.sources.photos.reason.busy.moments = အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများ
+
+journal.window.sources.photos.reason.near.duplicates = ဆင်တူလွန်းသည့် ပုံများ
+
+journal.window.sources.photos.reason.noise = မလိုအပ်သဖြင့် ချန်ထားသည်များ
+
+journal.window.sources.photos.reason.saved.shared = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ
+
+journal.window.sources.photos.reason.screenshots = မျက်နှာပြင်ပုံများ
+
+journal.window.sources.photos.reason.videos = ဗီဒီယိုများ
+
+journal.window.sources.photos.row.attention.access = { $device } တွင် ဓာတ်ပုံ သုံးခွင့်ကို ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ဓာတ်ပုံအသစ် မဝင်ပါ။
+
+journal.window.sources.photos.row.attention.access.nodevice = iphone သို့မဟုတ် ipad တွင် ဓာတ်ပုံ သုံးခွင့်ကို ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ဓာတ်ပုံအသစ် မဝင်ပါ။
+
+journal.window.sources.photos.row.attention.album = ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်သဖြင့် ဓာတ်ပုံ ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.sources.photos.row.bringing.in = { $quantity ->
+       *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး
+    }
+
+journal.window.sources.photos.row.choose = ထည့်သွင်းမည့်အရာ ရွေး
+
+journal.window.sources.photos.row.follow.status = ယခင်ရက်များကို အခြေအနေတွင် ကြည့်
+
+journal.window.sources.photos.row.in.journal = { $quantity ->
+       *[other] ဂျာနယ်ထဲမှာ ဓာတ်ပုံ { $count } ပုံ ရှိသည်
+    }
+
+journal.window.sources.photos.row.last.scan = နောက်ဆုံး စကင်ဖတ်ချိန် { $when }
+
+journal.window.sources.photos.row.left.out.note = ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+
+journal.window.sources.photos.row.left.out.summary = { $count } ခု ချန်ထားသည်
+
+journal.window.sources.photos.row.manage = ဓာတ်ပုံများ စီမံ
+
+journal.window.sources.photos.row.off.none = ပိတ်ထားသည်။
+
+journal.window.sources.photos.row.off.stay = { $quantity ->
+       *[other] ပိတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံ { $count } ပုံ ဆက်ရှိမည်။
+    }
+
+journal.window.sources.photos.row.open = ဓာတ်ပုံများ ဖွင့်
+
+journal.window.sources.photos.row.paused.backfill = { $quantity ->
+       *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး ခဏရပ်ထားသည်။ ဓာတ်ပုံ ထပ်မဝင်ပါ။
+    }
+
+journal.window.sources.photos.row.paused.steady = ခဏရပ်ထားသည်။ ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.row.ready = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
+
+journal.window.sources.photos.row.ready.device = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် { $device_kind } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
+
+journal.window.sources.photos.row.scan.done = { $quantity ->
+       *[other] စကင်ဖတ်ပြီး။ လွန်ခဲ့သည့် တစ်နှစ်အတွင်းမှ ဓာတ်ပုံ { $count } ပုံ အသင့်ဖြစ်ပြီ။ ထည့်သွင်းမည့်အရာကို ရွေးပါ။
+    }
+
+journal.window.sources.photos.row.scan.done.generic = စကင်ဖတ်ပြီး။ ထည့်သွင်းမည့်အရာကို ရွေးပါ။
+
+journal.window.sources.photos.row.scan.paused = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.photos.row.scan.paused.nodevice = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.photos.row.scanning = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး။ ဓာတ်ပုံ မထည့်သွင်းရသေးပါ။
+
+journal.window.sources.photos.row.scanning.empty = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ ဓာတ်ပုံ မထည့်သွင်းရသေးပါ။
+
+journal.window.sources.photos.row.scanning.rescan = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး။
+
+journal.window.sources.photos.row.scanning.rescan.empty = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။
+
+journal.window.sources.photos.scan.heading = ဓာတ်ပုံစု စကင်ဖတ်နေသည်
+
+journal.window.sources.photos.scan.note = ဖျောက်ထားသည့် ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဒီစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.scan.note.rescan = ဖျောက်ထားသည့် ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဒီစာမျက်နှာမှ ထွက်သွားနိုင်သည်။
+
+journal.window.sources.photos.scan.paused = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.photos.scan.paused.empty = စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.photos.scan.paused.empty.nodevice = စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.photos.scan.paused.nodevice = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.photos.scan.progress = { $device } ရှိ အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး
+
+journal.window.sources.photos.scan.progress.empty = { $device } ရှိ ဓာတ်ပုံစု စကင်ဖတ်နေသည်
+
+journal.window.sources.photos.scan.progress.empty.nodevice = ဓာတ်ပုံစု စကင်ဖတ်နေသည်
+
+journal.window.sources.photos.scan.progress.nodevice = အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး
+
+journal.window.sources.photos.scan.stat.brought = ယခုအထိ ထည့်သွင်းထားသည့် ဓာတ်ပုံများ
+
+journal.window.sources.photos.scan.stat.brought.zero = 0 (အသေးစိတ် အချက်အလက်သာ)
+
+journal.window.sources.photos.scan.stat.checked = စစ်ပြီးသည့် အရာများ
+
+journal.window.sources.photos.scan.stat.earliest = ယခုအထိ စစ်ပြီးသည့် အစောဆုံး အရာ
+
+journal.window.sources.photos.title = ဓာတ်ပုံများ
+
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+       *[other] ဒီဓာတ်ပုံများကို ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။ ပုံတစ်ပုံစီ၊ ၎င်း၏ သုံးသပ်ချက်နှင့် တည်နေရာရှိလျှင် ၎င်းကိုပါ ရွှေ့မည်။ ပုံများမှ ဖြစ်လာသည့် လုပ်ဆောင်ချက်များတွင် ယခု ထိုပုံများ မပါဝင်တော့ပါ။ သက်ဆိုင်ရာ နေ့နှင့် အပတ်အကြောင်း ရေးထားသည့်စာများလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ဂျာနယ်က ကျန်ရှိသည်များမှ ရွေးထားသည့် စဉ်းစားမှုကို သုံးပြီး ထိုစာများကို ပြန်ရေးမည်။ ထိန်းသိမ်းနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည့်စာတွင် ထိုပုံများအကြောင်း ပါနေနိုင်သည်။ ဓာတ်ပုံစုထဲတွင် ဘာမှ မပြောင်းပါ။ ဖျက်ထားသည့် ပုံများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+    }
+
+journal.window.sources.photos.trash.modal.confirm = အမှိုက်ပုံးသို့ ရွှေ့
+
+journal.window.sources.photos.trash.modal.title = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
+    }
+
+journal.window.sources.photos.trash.receipt = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။
+    }
+
+journal.window.sources.photos.trash.receipt.open = အမှိုက်ပုံး ဖွင့်
+
+journal.window.sources.photos.turnoff.modal.body = { $device } မှ ထပ်တူညှိမှုကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ် (ပုံရိုက်ချိန်၊ နေရာနှင့် ချန်ထားသည့် အရေအတွက်) ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဓာတ်ပုံစုထဲမှာ ဘာမှ မပြောင်းပါ။
+
+journal.window.sources.photos.turnoff.modal.body.nodevice = ဓာတ်ပုံ ထပ်တူညှိမှုကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ် (ပုံရိုက်ချိန်၊ နေရာနှင့် ချန်ထားသည့် အရေအတွက်) ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဓာတ်ပုံစုထဲမှာ ဘာမှ မပြောင်းပါ။
+
+journal.window.sources.photos.turnoff.modal.title = ဓာတ်ပုံများ ပိတ်မည်လား။
+
+journal.window.sources.photos.unavailable.lede = ဒီဂျာနယ်မှာ ဓာတ်ပုံများ မဖွင့်ထားပါ။
+
+journal.window.sources.photos.widen.confirm = { $quantity ->
+       *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
+    }
+
+journal.window.sources.photos.widen.delta = { $quantity ->
+       *[other] နောက်ထပ် ဓာတ်ပုံ +{ $count } ပုံ
+    }
+
+journal.window.sources.photos.widen.estimate.gloss = ရှာဖွေနိုင်ရန် ဓာတ်ပုံတစ်ပုံစီကို တစ်ကြိမ် ဖော်ပြသည်။ ယခင်ရက်များကို မကြာမီက ရက်များပြီးမှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။
+
+journal.window.sources.photos.widen.estimate.heading = ထပ်တိုးသည့် ရက်အပိုင်းအခြားမှ စီမံလုပ်ဆောင်မည့် အရာများ
+
+journal.window.sources.photos.widen.heading = ပိုစောသည့် ရက်များအထိ ချဲ့
+
+journal.window.sources.photos.widen.intro = ဓာတ်ပုံစုထဲမှ ပိုစောသည့် ရက်များအထိ ထည့်သွင်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများကို ထပ်မထည့်ပါ။
+
+journal.window.sources.photos.widen.total = စုစုပေါင်း { $count } ခု
+
+journal.window.sources.selective.action.cancel = ပယ်ဖျက်
+
+journal.window.sources.selective.action.disconnect = ချိတ်ဆက်မှု ဖြတ်
+
+journal.window.sources.selective.action.hide = ဖျောက်
+
+journal.window.sources.selective.action.save.choice = ရွေးချယ်မှု သိမ်း
+
+journal.window.sources.selective.action.show = ပြ
+
+journal.window.sources.selective.action.start.from.today = ဒီနေ့ကနေ စတင်
+
+journal.window.sources.selective.action.try.again = ထပ်စမ်းပါ
+
+journal.window.sources.selective.back.sources = ရင်းမြစ်များ
+
+journal.window.sources.selective.estimate.days = { $quantity ->
+       *[other] { $count } ရက်
+    }
+
+journal.window.sources.selective.estimate.delta.heading = တိုးထားသည့် ရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
+
+journal.window.sources.selective.estimate.heading = ဒီရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
+
+journal.window.sources.selective.estimate.more.days = { $quantity ->
+       *[other] နောက်ထပ် { $count } ရက်
+    }
+
+journal.window.sources.selective.estimate.new.segments = { $quantity ->
+       *[other] အပိုင်းအသစ် { $count } ခုခန့်
+    }
+
+journal.window.sources.selective.estimate.segments = { $quantity ->
+       *[other] အပိုင်း { $count } ခုခန့်
+    }
+
+journal.window.sources.selective.estimate.thoughts = { $quantity ->
+       *[other] စဉ်းစားမှု { $count } ခုခန့်
+    }
+
+journal.window.sources.selective.range.all = အားလုံး
+
+journal.window.sources.selective.range.all.since = { $month } မှစ၍
+
+journal.window.sources.selective.range.already.brought.in = ထည့်သွင်းပြီးသား
+
+journal.window.sources.selective.range.heading = ဒီနေ့မတိုင်မီက
+
+journal.window.sources.selective.range.none = ဒီနေ့မတိုင်မီက ဘာမှ မထည့်သွင်းပါ
+
+journal.window.sources.selective.range.one.year = လွန်ခဲ့သည့် တစ်နှစ်
+
+journal.window.sources.selective.range.six.months = လွန်ခဲ့သည့် 6 လ
+
+journal.window.sources.selective.range.thirty.days = လွန်ခဲ့သည့် ရက် 30
+
+journal.window.sources.selective.state.needs.attention = စစ်ဆေးရန်လိုသည်
+
+journal.window.sources.selective.state.off = ပိတ်
+
+journal.window.sources.selective.state.on = ဖွင့်
+
+journal.window.sources.selective.state.paused = ခဏရပ်ထားသည်
+
+journal.window.sources.selective.state.ready = စီစဉ်သတ်မှတ်ရန် အသင့်ဖြစ်ပြီ
+
+journal.window.sources.selective.state.setting.up = စီစဉ်သတ်မှတ်နေသည်
+
+journal.window.sources.selective.state.unavailable = မရနိုင်ပါ
+
+journal.window.sources.source.or.date.unit.label.audio = အသံ
+
+journal.window.sources.source.or.date.unit.label.browsers = ဘရောက်ဇာများ
+
+journal.window.sources.source.or.date.unit.label.calendar = ပြက္ခဒိန်
+
+journal.window.sources.source.or.date.unit.label.camera = ကင်မရာ
+
+journal.window.sources.source.or.date.unit.label.folders = ဖိုင်တွဲများ
+
+journal.window.sources.source.or.date.unit.label.location = တည်နေရာ
+
+journal.window.sources.source.or.date.unit.label.obsidian = Obsidian
+
+journal.window.sources.source.or.date.unit.label.photos = ဓာတ်ပုံများ
+
+journal.window.sources.source.or.date.unit.label.screen = မျက်နှာပြင်
+
+journal.window.sources.source.or.date.unit.label.screenshots = မျက်နှာပြင်ပုံများ
+
+journal.window.sources.source.or.date.unit.label.terminal = တာမီနယ်
+
+journal.window.sources.source.or.date.unit.label.watch = လက်ပတ်နာရီ
+
+journal.window.sources.switcher.aria.label = ရင်းမြစ်များနှင့် ထည့်သွင်းမှုများ
+
+journal.window.sources.switcher.lede = စက်များနှင့် ထပ်တူညှိမှုများမှ ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့ချိန်။
+
+journal.window.sources.switcher.tab.imports = ထည့်သွင်းမှုများ
+
+journal.window.sources.syncs.empty.hint = ဆက်တင်များတွင် ချိတ်ဆက်ပြီးလျှင် { $plaud } နှင့် { $granola } ကို ဒီမှာ ပြမည်။
+
+journal.window.sources.syncs.empty.hint.with.garmin = ဆက်တင်များတွင် ချိတ်ဆက်ပြီးလျှင် { $plaud }၊ { $granola } နှင့် { $garmin } ကို ဒီမှာ ပြမည်။
+
+journal.window.sources.syncs.garmin.expiring = ကီး မကြာမီ သက်တမ်းကုန်မည်
+
+journal.window.sources.syncs.heading = ထပ်တူညှိမှုများ
+
+journal.window.sources.syncs.last.added = နောက်ဆုံး ထည့်ခဲ့ချိန် { $when }
+
+journal.window.sources.syncs.last.checked = နောက်ဆုံး စစ်ဆေးချိန် { $when }
+
+journal.window.sources.syncs.manage = ဆက်တင်များတွင် ထပ်တူညှိမှုများ စီမံ
+
+journal.window.sources.syncs.provider.garmin = { $provider }
+
+journal.window.sources.syncs.provider.granola = { $provider }
+
+journal.window.sources.syncs.provider.plaud = { $provider }
+
+journal.window.sources.syncs.state.paused = နာရီတိုင်း ထပ်တူညှိမှု ပိတ်ထားသည်
+
+journal.window.sources.syncs.state.syncing = ထပ်တူညှိနေသည်
+
+journal.window.sources.syncs.unavailable = အခြေအနေကို ဖွင့်မရပါ
+
+journal.window.support.report.automatic.disclosure = ဂျာနယ်က အလိုအလျောက် အစီရင်ခံစာ မပို့ပါ၊ ပံ့ပိုးကူညီမှုအတွက်လည်း မှတ်ပုံမတင်ပေးပါ။
+
+journal.window.support.report.open = အစီရင်ခံစာ ပြုလုပ်
+
+journal.window.support.report.review.disclosure = ဒီမှာ အစီရင်ခံစာ ပြုလုပ်ပါ သို့မဟုတ် အမှားတစ်ခု၏ ဘေးရှိ "ဒီအမှားကို တင်ပြ" ကို သုံးပါ။ ဂျာနယ်က ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ကို မဖွင့်မီ အားလုံးကို ပြန်စစ်ရမည်။
+
+journal.window.support.requests.link = တောင်းဆိုချက်များ၏ အခြေအနေ ကြည့်
+
+journal.window.system.health.backlog.age.day = { $quantity ->
+       *[other] { $count } ရက်
+    }
+
+journal.window.system.health.backlog.age.hour = { $quantity ->
+       *[other] { $count } နာရီ
+    }
+
+journal.window.system.health.backlog.age.minute = { $quantity ->
+       *[other] { $count } မိနစ်
+    }
+
+journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT အသုံးပြုမှု အကန့်အသတ် ပြည့်သွားသည်။ ChatGPT ဆက်တင်များတွင် အသုံးပြုမှုနှင့် အက်ပ် ကန့်သတ်ချက်များကို စစ်ဆေးပါ
+
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = စီမံလုပ်ဆောင်မှု အဆင့်တစ်ခု ဆက်၍ မအောင်မြင်ပါ။ ထပ်စမ်းပါ
+
+journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ဆက်တင်တစ်ခု မရှိပါ။ ဂျာနယ်၏ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးပါ
+
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ဒီဂျာနယ်အတွက် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ထားပါ။ အကြောင်းရင်း သိရန် စဉ်းစားမှုအက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = မူရင်းမီဒီယာ မရှိပါ သို့မဟုတ် ပျက်စီးနေသည်။ ပြန်ထည့်သွင်းပါ
+
+journal.window.system.health.backlog.day.repair.has.stalled.try.again = ပြင်ဆင်မှု ဆက်မလုပ်နိုင်ဘဲ ရပ်နေသည်။ ထပ်စမ်းပါ
+
+journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = ပြင်ဆင်မှု အမီမလိုက်နိုင်ပါ။ အကူအညီ လိုနိုင်သည်
+
+journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = ယခု ပြင်ဆင်မှု အခြေအနေ မရှင်းလင်းသေးပါ
+
+journal.window.system.health.backlog.day.repairing.itself.check.back.soon = အလိုအလျောက် ပြင်ဆင်နေသည်။ ခဏနေလျှင် ပြန်စစ်ပါ
+
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာတွင် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ
+
+journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI မော်ဒယ်က ပြန်စာတစ်ခုလုံးကို စဉ်းစားရန် သုံးခဲ့သည်။ စဉ်းစားမှုစာမျက်နှာတွင် အခြားမော်ဒယ် စမ်းပါ
+
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = AI ဝန်ဆောင်မှုပေးသူက တောင်းဆိုချက်တစ်ခုကို ငြင်းပယ်ခဲ့သည်။ ထပ်စမ်းလည်း မထူးပါ။ ဒီချို့ယွင်းချက်ကို တင်ပြပါ။
+
+journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = AI ဝန်ဆောင်မှုပေးသူနှင့် ချိတ်ဆက်မရပါ။ ထပ်စမ်းပါ
+
+journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ဒီ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာတွင် အခြားဝန်ဆောင်မှုပေးသူကို ရွေးပါ
+
+journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = ဒီရက်၏ ကျန်အကြောင်းအရာကို လျှော့ပြီးသော်လည်း ဒီစက်ပေါ်ရှိ မော်ဒယ်တွင် မဆံ့သေးပါ။ ဆက်ကြိုးစားမည်
+
+journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = အလိုအလျောက် ထပ်စမ်းရန် စောင့်နေသည်။ လောလောဆယ် လုပ်စရာ မလိုသေးပါ
+
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = AI ဝန်ဆောင်မှုပေးသူက ကီးကို ငြင်းပယ်ခဲ့သည်။ စဉ်းစားမှုစာမျက်နှာတွင် ကီးကို စစ်ဆေးပါ
+
+journal.window.system.health.backlog.verdict.age.unknown = နောက်ဆုံး အခြေအနေ အပ်ဒိတ်လုပ်ချိန်ကို အတည်မပြုနိုင်သဖြင့် ဂျာနယ်က ကျန်အလုပ်များ ပြီးမပြီး မသိနိုင်ပါ။
+
+journal.window.system.health.backlog.verdict.all.caught.up = ဂျာနယ်မှာ ကျန်အလုပ် အားလုံး ပြီးပြီ။
+
+journal.window.system.health.backlog.verdict.caught.up = ဂျာနယ်မှာ ကျန်အလုပ် ပြီးပြီ။
+
+journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
+       *[other] { $stuck_days } ရက်အတွက် အကူအညီ လိုသည်။ { $pending_quantity ->
+           *[other] နောက်ထပ် { $pending_days } ရက်အတွက် ကျန်အလုပ် လုပ်နေဆဲဖြစ်သည်။
+        }
+    }
+
+journal.window.system.health.backlog.verdict.pending = { $quantity ->
+       *[other] { $count } ရက်အတွက် ကျန်အလုပ် လုပ်နေဆဲဖြစ်သည်။
+    }
+
+journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
+       *[other] ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။ နောက်ဆုံး အပ်ဒိတ်က လွန်ခဲ့သည့် { $count } ရက်က ဖြစ်သည်။
+    }
+
+journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
+       *[other] ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။ နောက်ဆုံး အပ်ဒိတ်က လွန်ခဲ့သည့် { $count } နာရီက ဖြစ်သည်။
+    }
+
+journal.window.system.health.backlog.verdict.stale.unknown = နောက်ဆုံး အခြေအနေ အပ်ဒိတ်လုပ်ချိန်ကို အတည်မပြုနိုင်သဖြင့် ဂျာနယ်က ကျန်အလုပ်များ ပြီးမပြီး မသိနိုင်ပါ။
+
+journal.window.system.health.backlog.verdict.stuck = { $quantity ->
+       *[other] အကူအညီ လိုသည့် { $count } ရက်မှလွဲ၍ ကျန်အလုပ် ပြီးပြီ။
+    }
+
+journal.window.system.health.backlog.verdict.unclear.now = ယခု ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။
+
+journal.window.system.health.index.behind.count = { $quantity ->
+       *[other] ရှာဖွေစနစ်က ဂျာနယ်၏ ပြောင်းလဲမှု { $count } ခုကို ထည့်နေသည်။
+    }
+
+journal.window.system.health.index.building = ရှာဖွေစနစ်ကို တည်ဆောက်နေဆဲ ဖြစ်သည်။
+
+journal.window.system.health.index.catching.up = ရှာဖွေစနစ်က ဂျာနယ်၏ ကျန်ပြောင်းလဲမှုများကို ထည့်နေသည်။
+
+journal.window.system.health.index.check.overdue = ရှာဖွေစနစ်၏ နေ့စဉ်စစ်ဆေးမှု မပြီးသည်မှာ နှစ်ရက်ကျော်ပြီ။ ပြောင်းလဲမှု အချို့ကို ရှာဖွေမှုတွင် မတွေ့နိုင်ပါ။
+
+journal.window.system.health.index.classification.stalled = ရှာဖွေစနစ်က ထည့်သွင်းချက်အဟောင်း အချို့ကို ကဏ္ဍများအလိုက် ခွဲထည့်ခြင်း ရပ်သွားသည်။ ပြင်ဆင်ရန် လိုသည်။
+
+journal.window.system.health.index.damage.check = ရှာဖွေစနစ်က ၎င်း၏ ရှာဖွေမှုအညွှန်းတွင် ပြဿနာတစ်ခု တွေ့ပြီး စစ်ဆေးနေသည်။
+
+journal.window.system.health.index.failed.deletions = ဖယ်ရှားထားသည့် ထည့်သွင်းချက်အချို့ကို ရှာဖွေမှုမှ ဖယ်ရှား၍ မရခဲ့ပါ။
+
+journal.window.system.health.index.failed.files = ဂျာနယ် အပ်ဒိတ်အချို့ကို ရှာဖွေမှုထဲ ထည့်၍ မရခဲ့ပါ။
+
+journal.window.system.health.index.newer.generation = ရှာဖွေစနစ်ကို နောက်ဆုံး အပ်ဒိတ်လုပ်ခဲ့သည်မှာ solstone ၏ ပိုသစ်သည့် ဗားရှင်းဖြစ်သည်။ ဒီဗားရှင်းက ပြောင်းလဲမှုအသစ်များ ထပ်မထည့်ပါ။
+
+journal.window.system.health.index.ok = ရှာဖွေစနစ်က ဂျာနယ်၏ နောက်ဆုံးအခြေအနေနှင့် ကိုက်ညီသည်။
+
+journal.window.system.health.index.queued.unavailable = ယခု ရှာဖွေစနစ်က စောင့်ဆိုင်းစာရင်းရှိ အပ်ဒိတ်များကို မစစ်နိုင်ပါ။
+
+journal.window.system.health.index.repair = ရှာဖွေစနစ် အပ်ဒိတ်လုပ်ခြင်း ရပ်သွားသည်။ ပြင်ဆင်ရန် လိုသည်။
+
+journal.window.system.health.index.repeated.rebuild = ဒီတစ်ပတ်တွင် ရှာဖွေစနစ်ကို တစ်ကြိမ်ထက်ပို၍ ပြန်တည်ဆောက်ခဲ့ရသည်။ ဒစ်ခ် ပျက်စီးနေခြင်း ဖြစ်နိုင်သည်။
+
+journal.window.system.health.index.retained.count = { $quantity ->
+       *[other] ဂျာနယ်ထဲ မရှိတော့သည့် ထည့်သွင်းချက် { $count } ခု ရှာဖွေမှုတွင် ဆက်ပေါ်နေသည်။
+    }
+
+journal.window.system.health.index.unreadable = လောလောဆယ် ရှာဖွေစနစ်က ၎င်း၏ ရှာဖွေမှုအညွှန်းကို ဖတ်မရပါ။
+
+journal.window.system.health.not.yet.engine = စဉ်းစားမှု လုပ်မည့်နေရာ ရွေးပြီးလျှင် ဂျာနယ်က ကျန်အလုပ်များ စလုပ်မည်။
+
+journal.window.system.health.not.yet.engine.byo = ကိုယ်ပိုင် မော်ဒယ်ကို စီစဉ်သတ်မှတ်ပြီးလျှင် ဂျာနယ်က ကျန်အလုပ်များ စလုပ်မည်။
+
+journal.window.system.health.not.yet.engine.local = စက်တွင်း စဉ်းစားမှုကို စီစဉ်သတ်မှတ်ပြီးလျှင် ဂျာနယ်က ကျန်အလုပ်များ စလုပ်မည်။
+
+journal.window.system.health.not.yet.engine.spp = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို စီစဉ်သတ်မှတ်ပြီးလျှင် ဂျာနယ်က ကျန်အလုပ်များ စလုပ်မည်။
+
+journal.window.system.health.not.yet.first.night = ပထမညပြီးလျှင် ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး သိနိုင်မည်။
+
+journal.window.system.health.not.yet.search = ရှာဖွေစနစ်က ညတွင်းချင်း ကျန်အလုပ်များ လုပ်ပြီးမည်။
+
+journal.window.system.health.unfinished.template.many.days = လုပ်ဆောင်ချက် { $slot1 } ခုကို စီမံလုပ်ဆောင်၍ မပြီးပါ။ အဟောင်းဆုံးမှာ { $slot2 }
+
+journal.window.system.health.unfinished.template.many.one.day = { $slot2 } မှ လုပ်ဆောင်ချက် { $slot1 } ခုကို စီမံလုပ်ဆောင်၍ မပြီးပါ
+
+journal.window.system.health.unfinished.template.one = { $slot1 } မှ လုပ်ဆောင်ချက်တစ်ခုကို စီမံလုပ်ဆောင်၍ မပြီးပါ

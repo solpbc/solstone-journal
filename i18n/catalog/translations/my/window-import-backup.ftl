@@ -1,0 +1,4080 @@
+journal.window.backup.age.backup.failed.clock = အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ · { $recorded_at }
+
+journal.window.backup.age.backup.failed.day = { $quantity ->
+    *[other] { $count } ရက်က အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.backup.failed.hour = { $quantity ->
+    *[other] { $count } နာရီက အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.backup.failed.minute = { $quantity ->
+    *[other] { $count } မိနစ်က အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.backup.failed.month = { $quantity ->
+    *[other] { $count } လက အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.backup.failed.second = { $quantity ->
+    *[other] { $count } စက္ကန့်က အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.backup.failed.week = { $quantity ->
+    *[other] { $count } ပတ်က အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.failed.clock = နမူနာရွေးစစ်မှု မအောင်မြင်ပါ · { $recorded_at }
+
+journal.window.backup.age.check.failed.day = { $quantity ->
+    *[other] { $count } ရက်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.failed.hour = { $quantity ->
+    *[other] { $count } နာရီက နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.failed.minute = { $quantity ->
+    *[other] { $count } မိနစ်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.failed.month = { $quantity ->
+    *[other] { $count } လက နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.failed.second = { $quantity ->
+    *[other] { $count } စက္ကန့်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.failed.week = { $quantity ->
+    *[other] { $count } ပတ်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
+}
+
+journal.window.backup.age.check.skipped.clock = နမူနာရွေးမစစ်နိုင်ခဲ့ပါ · { $recorded_at }
+
+journal.window.backup.age.check.skipped.day = { $quantity ->
+    *[other] { $count } ရက်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
+}
+
+journal.window.backup.age.check.skipped.hour = { $quantity ->
+    *[other] { $count } နာရီက နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
+}
+
+journal.window.backup.age.check.skipped.minute = { $quantity ->
+    *[other] { $count } မိနစ်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
+}
+
+journal.window.backup.age.check.skipped.month = { $quantity ->
+    *[other] { $count } လက နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
+}
+
+journal.window.backup.age.check.skipped.second = { $quantity ->
+    *[other] { $count } စက္ကန့်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
+}
+
+journal.window.backup.age.check.skipped.week = { $quantity ->
+    *[other] { $count } ပတ်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
+}
+
+journal.window.backup.age.elapsed.clock = { $recorded_at }
+
+journal.window.backup.age.elapsed.day = { $quantity ->
+    *[other] { $count } ရက်က
+}
+
+journal.window.backup.age.elapsed.hour = { $quantity ->
+    *[other] { $count } နာရီက
+}
+
+journal.window.backup.age.elapsed.minute = { $quantity ->
+    *[other] { $count } မိနစ်က
+}
+
+journal.window.backup.age.elapsed.month = { $quantity ->
+    *[other] { $count } လက
+}
+
+journal.window.backup.age.elapsed.second = { $quantity ->
+    *[other] { $count } စက္ကန့်က
+}
+
+journal.window.backup.age.elapsed.week = { $quantity ->
+    *[other] { $count } ပတ်က
+}
+
+journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mib = { $amount } { $unit }
+
+journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
+    *[other] ဂျာနယ်ထဲက { $days } ရက်စာ ({ $backup_size }) ကို အဲဒီအရန်မိတ္တူမှာပဲ သိမ်းထားသည်။
+}
+
+journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
+    *[other] အရန်မိတ္တူကို အပြီးဖျက်မည်။ အဲဒီမှာပဲ သိမ်းထားသည့် { $days } ရက်စာ မူရင်းအဟောင်းများ ({ $backup_size }) လည်း ပါသည်။ ဆက်သိမ်းထားလိုပါက အရင်ပြန်ယူပါ။
+}
+
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+    *[other] အရန်မိတ္တူကို အပြီးဖျက်မည်။ အဲဒီမှာပဲ သိမ်းထားသည့် { $days } ရက်စာ မူရင်းအဟောင်းများ ({ $backup_size }) လည်း ပါသည်။ ဆက်သိမ်းထားလိုပါက အရင်ပြန်ယူပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+}
+
+journal.window.backup.copy.action.labels.backup.now = ယခု အရန်သိမ်း
+
+journal.window.backup.copy.action.labels.cancel = ပယ်ဖျက်
+
+journal.window.backup.copy.action.labels.change.destination = သိုလှောင်ရာ ပြောင်း
+
+journal.window.backup.copy.action.labels.check.cleanup = ထပ်စစ်
+
+journal.window.backup.copy.action.labels.cleanup.blocked = ဂျာနယ်လုပ်ငန်းတစ်ခု ရပ်သွားကြောင်း အတည်မပြုနိုင်ပါ။ ထိုလုပ်ငန်း ရပ်ပြီးမှ အရန်သိမ်းခြင်းကို ဆက်လုပ်နိုင်မည်။
+
+journal.window.backup.copy.action.labels.cleanup.checking = အရန်သိမ်းနိုင်မနိုင် စစ်နေသည်
+
+journal.window.backup.copy.action.labels.cleanup.contended = ခဏနေ ထပ်စစ်ပါ။
+
+journal.window.backup.copy.action.labels.cleanup.waiting = အရန်သိမ်းခြင်း ဆက်လုပ်ရန် စောင့်နေသည်
+
+journal.window.backup.copy.action.labels.confirm.rotated.key = ကီးအသစ် အတည်ပြု
+
+journal.window.backup.copy.action.labels.enable = အရန်သိမ်းခြင်း ဖွင့်
+
+journal.window.backup.copy.action.labels.finish.cleanup = အရန်သိမ်းခြင်းကို အပြီးရပ်
+
+journal.window.backup.copy.action.labels.finish.task = လုပ်ငန်းကို အပြီးရပ်
+
+journal.window.backup.copy.action.labels.finishing.cleanup = အရန်သိမ်းခြင်းကို ရပ်နေသည်…
+
+journal.window.backup.copy.action.labels.finishing.task = လုပ်ငန်းကို ရပ်နေသည်…
+
+journal.window.backup.copy.action.labels.pause = အရန်သိမ်းခြင်း ခေတ္တရပ်
+
+journal.window.backup.copy.action.labels.restore = ပြန်ယူ
+
+journal.window.backup.copy.action.labels.resume = အရန်သိမ်းခြင်း ပြန်စ
+
+journal.window.backup.copy.action.labels.rotate.key = ပြန်ရယူကီး အစားထိုး
+
+journal.window.backup.copy.action.labels.save.destination = သိုလှောင်ရာ သိမ်း
+
+journal.window.backup.copy.action.labels.save.retention = သိမ်းထားမည့် အရေအတွက် သတ်မှတ်ချက် သိမ်း
+
+journal.window.backup.copy.action.labels.start = စတင်
+
+journal.window.backup.copy.action.labels.teardown = အရန်သိမ်းခြင်း ပိတ်ပြီး အရန်မိတ္တူ အပြီးဖျက်
+
+journal.window.backup.copy.action.labels.try.again = ထပ်စမ်း
+
+journal.window.backup.copy.action.labels.understand = နားလည်ပါသည်
+
+journal.window.backup.copy.action.labels.view.key = ပြန်ရယူကီး ကြည့်
+
+journal.window.backup.copy.brand.lock = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင်ပါတယ်။
+
+journal.window.backup.copy.confirm.escape = ကီး ပြန်ကြည့်
+
+journal.window.backup.copy.confirm.prompt = ခုနက မှတ်ထားသည့် ပြန်ရယူကီးကို ထည့်ပါ။
+
+journal.window.backup.copy.destination.edit.checking = သိုလှောင်ရာကို စစ်နေသည်…
+
+journal.window.backup.copy.destination.edit.confirm.action = သိုလှောင်ရာအသစ် သုံး
+
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = ဂျာနယ်၏ ရက်ဘယ်လောက်စာကို ထိုအရန်မိတ္တူမှာပဲ သိမ်းထားသည်ကို ယခု မစစ်နိုင်ပါ။
+
+journal.window.backup.copy.destination.edit.confirm.lead = ရှိပြီးသား အရန်မိတ္တူကို မပြောင်းဘဲ နေရာတွင်ပင် ထားမည်။ ပြောင်းပြီးလျှင် ဂျာနယ်က ထိုနေရာတွင် အရန်သိမ်းခြင်း၊ ပြန်ယူခြင်း မလုပ်တော့ပါ။
+
+journal.window.backup.copy.destination.edit.confirm.title = နေရာအသစ်မှာ အရန်သိမ်းမည်လား။
+
+journal.window.backup.copy.destination.edit.keep.hint = လက်ရှိ အထောက်အထားများကို ဆက်သုံးရန် အကွက်နှစ်ခုလုံး ချန်ထားပါ။
+
+journal.window.backup.copy.destination.edit.lead = သိုလှောင်ရာ၊ အထောက်အထားများ သို့မဟုတ် နှစ်ခုလုံးကို ပြောင်းပါ။ ပြန်ရယူကီး မပြောင်းပါ။
+
+journal.window.backup.copy.destination.edit.no.change = ဒါက လက်ရှိ သိုလှောင်ရာပါ။
+
+journal.window.backup.copy.destination.edit.partial.credentials = နှစ်ခုလုံး ထည့်ပါ။ လက်ရှိ အထောက်အထားများ ဆက်သုံးရန် နှစ်ခုလုံး ချန်ထားပါ။
+
+journal.window.backup.copy.destination.edit.refusals.auth.failed = သိုလှောင်ရာက အထောက်အထားများကို လက်မခံ၍ ဘာမှ မသိမ်းခဲ့ပါ။ အထောက်အထားများကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.edit.refusals.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို မဖွင့်နိုင်၍ ဘာမှ မသိမ်းခဲ့ပါ။ သိုလှောင်ရာရှိ ဘတ်ကတ်အမည်ကို စစ်ပါ။
+
+journal.window.backup.copy.destination.edit.refusals.destination.unchanged = ဒါက လက်ရှိ သိုလှောင်ရာပါ။
+
+journal.window.backup.copy.destination.edit.refusals.locked = ထိုနေရာရှိ အရန်မိတ္တူကို သုံးနေ၍ ဘာမှ မသိမ်းခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.edit.refusals.repository.key.refused = ထိုနေရာတွင် ပြန်ရယူကီးဖြင့် ဖွင့်မရသည့် အရန်မိတ္တူ ရှိပြီးဖြစ်၍ ဘာမှ မသိမ်းခဲ့ပါ။ အခြား သိုလှောင်ရာ ရွေးပါ။
+
+journal.window.backup.copy.destination.edit.refusals.timeout = သိုလှောင်ရာက အချိန်မီ မတုံ့ပြန်၍ ဘာမှ မသိမ်းခဲ့ပါ။ သိုလှောင်ရာနှင့် အထောက်အထားများကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.edit.refusals.unreachable = သိုလှောင်ရာကို ဖွင့်မရ၍ ဘာမှ မသိမ်းခဲ့ပါ။ သိုလှောင်ရာနှင့် အထောက်အထားများကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.edit.saved.credentials = သိမ်းပြီး။ အထောက်အထားအသစ်ဖြင့် အရန်မိတ္တူ ဖွင့်နိုင်သည်။
+
+journal.window.backup.copy.destination.edit.saved.existing = သိမ်းပြီး။ ဂျာနယ်က ထိုနေရာရှိ ဖွင့်နိုင်သည့် အရန်မိတ္တူကို ဆက်သုံးမည်။
+
+journal.window.backup.copy.destination.edit.saved.new = သိမ်းပြီး။ ထိုနေရာတွင် အရန်မိတ္တူ မရှိသေး၍ ဂျာနယ်က အသစ်တစ်ခု ဖန်တီးခဲ့သည်။
+
+journal.window.backup.copy.destination.field.labels.access.key.id = ဝင်သုံးခွင့်ကီး ID
+
+journal.window.backup.copy.destination.field.labels.b2.application.key = အက်ပ်ကီး
+
+journal.window.backup.copy.destination.field.labels.b2.key.id = ကီး ID
+
+journal.window.backup.copy.destination.field.labels.backend = အရန်သိမ်းရာ အမျိုးအစား
+
+journal.window.backup.copy.destination.field.labels.repository = သိုလှောင်ရာ
+
+journal.window.backup.copy.destination.field.labels.secret.access.key = လျှို့ဝှက် ဝင်သုံးခွင့်ကီး
+
+journal.window.backup.copy.destination.modes.byo.desc = ကိုယ်ပိုင် ဘတ်ကတ်နှင့် အထောက်အထားများ။ မူလရွေးချယ်မှု။
+
+journal.window.backup.copy.destination.modes.byo.note = { $slot1 } က ဤလမ်းကြောင်းတွင် လုံးဝ မပါဝင်ပါ။
+
+journal.window.backup.copy.destination.modes.byo.title = ကိုယ်ပိုင်
+
+journal.window.backup.copy.destination.modes.hosted.cta = အရန်သိမ်းရန် ပြင်ဆင် →
+
+journal.window.backup.copy.destination.modes.hosted.desc = စက်ပြင်ပ အပိုင်းကို { $slot1 } က လည်ပတ်ပေးသည်။
+
+journal.window.backup.copy.destination.modes.hosted.note = စက်မှ မထွက်ခင် စက်ပေါ်မှာ ကုဒ်ဝှက်ထားသည့် မိတ္တူကိုသာ { $slot1 } က သိမ်းထားသည်။
+
+journal.window.backup.copy.destination.modes.hosted.title = { $slot1 } လည်ပတ်ပေးသော
+
+journal.window.backup.copy.destination.object.lock.summary = ဘတ်ကတ် ပြင်ဆင်ရန် မှတ်ချက်များ
+
+journal.window.backup.copy.destination.object.lock.warning = ဘတ်ကတ်တွင် Compliance မုဒ်ဖြင့် Object Lock မဖွင့်ပါနှင့်။ အရန်မိတ္တူဟောင်းနှင့် လော့ခ်များ ရှင်းလင်းမှုကို ဟန့်တားသည်။ ပြင်ဆင်မရစေရန် လိုလျှင် Governance မုဒ် သုံးပါ။
+
+journal.window.backup.copy.destination.reason.labels.auth.failed = သိုလှောင်ရာက ကီး သို့မဟုတ် အထောက်အထားများကို လက်မခံပါ။ ပြန်ရယူကီးနှင့် သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
+
+journal.window.backup.copy.destination.reason.labels.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို မဖွင့်နိုင်ပါ။ သိုလှောင်ရာတွင် သိုလှောင်မှုကီးအမည်အစား ဘတ်ကတ်အမည် သုံးထားကြောင်း စစ်ပါ။ ဘတ်ကတ်မရှိသေးလျှင် သိုလှောင်မှုဝန်ဆောင်မှုတွင် အရင် ဖန်တီးပါ။
+
+journal.window.backup.copy.destination.reason.labels.locked = သိုလှောင်ရာကို သုံးနေသည်။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.reason.labels.repo.exists = သိုလှောင်ရာကို ချိတ်ဆက်နိုင်ပြီး ပြင်ဆင်ပြီးဖြစ်သည်။
+
+journal.window.backup.copy.destination.reason.labels.repo.missing = သိုလှောင်ရာကို ချိတ်ဆက်နိုင်ပြီး ပြင်ဆင်ရန် လိုသည်။
+
+journal.window.backup.copy.destination.reason.labels.timeout = သိုလှောင်ရာက အချိန်မီ မတုံ့ပြန်ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.reason.labels.unreachable = သိုလှောင်ရာကို ချိတ်ဆက်မရပါ။ အရန်သိမ်းရာ နေရာကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.destination.repository.hint = ဘတ်ကတ်အတွက် restic သိုလှောင်ရာ၊ ဥပမာ { $slot1 }
+
+journal.window.backup.copy.educate.stakes = ပြန်ယူရန် ပြန်ရယူကီး လိုသည်။ ထို့အပြင် သိုလှောင်ရာ အသေးစိတ် သို့မဟုတ် ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်ရန် လိုသည်။ ကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ အရန်မိတ္တူကို ပြန်ယူမပေးနိုင်ပါ။
+
+journal.window.backup.copy.error.intro = ပြန်ရယူကီးကို အရင်စစ်ပါ။ မရသေးလျှင် သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
+
+journal.window.backup.copy.hosted.location.detail.summary = သိုလှောင်ရာ လိပ်စာအတိအကျ
+
+journal.window.backup.copy.hosted.location.label = { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာ
+
+journal.window.backup.copy.hosted.manage.label = ဝန်ဆောင်မှုစာမျက်နှာမှာ အရန်မိတ္တူ စီမံ →
+
+journal.window.backup.copy.hosted.open.portal = ဝန်ဆောင်မှုစာမျက်နှာ ဖွင့်
+
+journal.window.backup.copy.hosted.setup.hint = { $slot1 } လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ပြင်ဆင်မည်။ ပွင့်လာသည့် ဝန်ဆောင်မှုစာမျက်နှာမှာ ဖွင့်ပြီးမှ ပြန်လာပါ။ ဂျာနယ်က စက်မှာပဲ ရှိမည်။ { $slot2 } လည်ပတ်သည့် သိုလှောင်ရာသို့ ကုဒ်ဝှက်မိတ္တူသာ ရောက်ပြီး { $slot3 } က လုံးဝ ဖတ်မရပါ။
+
+journal.window.backup.copy.intro.bullets.item1 = စက်မှ မထွက်ခင် စက်ပေါ်မှာ ကုဒ်ဝှက်ထားသည်
+
+journal.window.backup.copy.intro.bullets.item2 = အချိန်မရွေး ရွေးချယ်နိုင်
+
+journal.window.backup.copy.intro.bullets.item3 = အချိန်မရွေး ဖျက်နိုင်
+
+journal.window.backup.copy.intro.optional = ဂျာနယ်က စက်မှာပဲ ရှိသည်။ အရန်သိမ်းရန် စိတ်ကြိုက် ရွေးချယ်နိုင်သည်။
+
+journal.window.backup.copy.intro.steps = ပြန်ရယူကီးကို သိမ်းပြီး ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ထားမည့်နေရာ ရွေးပါ။ ပြန်ယူရန် ထိုကီးအပြင် သိုလှောင်ရာ အသေးစိတ် လိုသည်။ { $slot1 } လည်ပတ်သည့် သိုလှောင်ရာဆိုလျှင် အသေးစိတ်အစား ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်နိုင်သည်။
+
+journal.window.backup.copy.intro.subtitle = ဂျာနယ်၏ မိတ္တူတစ်ခုကို လုံခြုံရာတွင် ကုဒ်ဝှက်သိမ်းပါ။ သင်တစ်ဦးတည်း ဖတ်နိုင်သည်။
+
+journal.window.backup.copy.intro.title = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ
+
+journal.window.backup.copy.key.clipboard.caveat = ကူးယူလျှင် ပြန်ရယူကီးကို ကလစ်ဘုတ်တွင် ထားမည်။ ကီးသိမ်းပြီးလျှင် ကလစ်ဘုတ်ကို ရှင်းပါ။
+
+journal.window.backup.copy.key.continue = ဆက်လုပ်
+
+journal.window.backup.copy.key.copy.failed = ပြန်ရယူကီးကို မကူးနိုင်ခဲ့ပါ။ ဆက်မလုပ်မီ ဖိုင်အဖြစ် သိမ်းပါ သို့မဟုတ် ချရေးပါ။
+
+journal.window.backup.copy.key.copy.label = ကူးယူ
+
+journal.window.backup.copy.key.pm.caution = ယုံကြည်သည့် စကားဝှက် စီမံကိရိယာထဲမှာသာ ပြန်ရယူကီးကို သိမ်းပါ။ { $slot1 } က မည်သည့်ကိရိယာကိုမျှ အထူးအကြံမပြုပါ။
+
+journal.window.backup.copy.key.save.failed = ပြန်ရယူကီးကို မသိမ်းနိုင်ခဲ့ပါ။ ဆက်မလုပ်မီ ကူးယူပါ သို့မဟုတ် ချရေးပါ။
+
+journal.window.backup.copy.key.save.key = ပြန်ရယူကီး သိမ်း
+
+journal.window.backup.copy.key.theft.honesty = ပြန်ရယူကီးရထားသူတိုင်း အရန်မိတ္တူတစ်ခုလုံးကို ဖတ်နိုင်သည်။ ပင်မစကားဝှက်ကဲ့သို့ သိမ်းပါ။
+
+journal.window.backup.copy.management.destructive.action = အရန်သိမ်းခြင်း ပိတ်ပြီး အရန်မိတ္တူ အပြီးဖျက်
+
+journal.window.backup.copy.management.destructive.caption = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။
+
+journal.window.backup.copy.management.pause.caption = ပြန်စသည်အထိ အရန်သိမ်းခြင်း၊ နမူနာရွေးစစ်ခြင်း၊ ရှင်းလင်းခြင်းနှင့် မီဒီယာ ရွှေ့သိမ်းခြင်း ရပ်မည်။ အရန်မိတ္တူ၊ ကီးများနှင့် မှတ်တမ်း မပြောင်းပါ။
+
+journal.window.backup.copy.management.pause.title = အရန်သိမ်းခြင်း ခေတ္တရပ်
+
+journal.window.backup.copy.management.paused.body = ပြန်စသည်အထိ အရန်မသိမ်းပါ။ အရန်မိတ္တူ ယခင်အတိုင်း ရှိပြီး ပြန်ယူနိုင်ဆဲဖြစ်သည်။
+
+journal.window.backup.copy.management.paused.hosted.note = ခေတ္တရပ်ခြင်းဖြင့် ဝန်ဆောင်မှုစာမျက်နှာရှိ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မပိတ်ပါ။
+
+journal.window.backup.copy.management.paused.title = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်
+
+journal.window.backup.copy.management.retention.hint = အချိန်ကာလအလိုက် သိမ်းထားမည့် နောက်ဆုံးမိတ္တူ အရေအတွက်။
+
+journal.window.backup.copy.management.retention.labels.daily = နေ့စဉ်
+
+journal.window.backup.copy.management.retention.labels.hourly = နာရီတိုင်း
+
+journal.window.backup.copy.management.retention.labels.monthly = လစဉ်
+
+journal.window.backup.copy.management.retention.labels.weekly = အပတ်စဉ်
+
+journal.window.backup.copy.management.rotate.confirm.action = ကီး အစားထိုး
+
+journal.window.backup.copy.management.rotate.confirm.body = ကီးအဟောင်းကို ချက်ချင်း သုံးမရတော့ပါ။ ဤနေရာတွင် ကီးအသစ်ဖန်တီးရန် ကီးအဟောင်း မလိုပါ။ ရှိပြီးသား အရန်မိတ္တူများ မပျက်ဘဲ ကီးအသစ်ဖြင့် ဖွင့်နိုင်သည်။ အစမှ ပြန်အရန်သိမ်းရန် မလိုပါ။ မထွက်မီ နောက်မျက်နှာတွင် ကီးအသစ်ကို သိမ်းပြီး အတည်ပြုပါ။
+
+journal.window.backup.copy.management.rotate.confirm.cancel = လက်ရှိကီး ဆက်သုံး
+
+journal.window.backup.copy.management.rotate.confirm.title = ပြန်ရယူကီးကို အစားထိုးမည်လား။
+
+journal.window.backup.copy.management.rotate.key.caption = ကီးအဟောင်းကို ချက်ချင်း သုံးမရတော့ပါ။ ဤနေရာတွင် ကီးအသစ် ဖန်တီးရန် ကီးအဟောင်း မလိုပါ။ ရှိပြီးသား အရန်မိတ္တူများ မပျက်ဘဲ ကီးအသစ်ဖြင့် ဖွင့်နိုင်သည်။ အစမှ ပြန်အရန်သိမ်းရန် မလိုပါ။
+
+journal.window.backup.copy.management.rotate.key.summary = ပြန်ရယူကီး အစားထိုး
+
+journal.window.backup.copy.management.status.labels.backup.attempt.unknown = နောက်ဆုံး အရန်သိမ်းရန် ကြိုးစားမှုကို မသိရသေးပါ။
+
+journal.window.backup.copy.management.status.labels.backup.history.note = ဒါက အရင်ရလဒ်ပါ။ လက်ရှိ သိုလှောင်ရာမှာ ဘာသိမ်းထားသည်၊ စစ်ဆေးပြီး မပြီးဆိုသည်ကို အတည်မပြုနိုင်ပါ။
+
+journal.window.backup.copy.management.status.labels.backup.history.unknown = နောက်ဆုံး အောင်မြင်ခဲ့သည့် အရန်သိမ်းမှုကို မသိရသေးပါ။
+
+journal.window.backup.copy.management.status.labels.destination = အရန်မိတ္တူ သိမ်းထားရာ
+
+journal.window.backup.copy.management.status.labels.disabled = ပိတ်ထားသည်
+
+journal.window.backup.copy.management.status.labels.enabled = ဖွင့်ထားသည်
+
+journal.window.backup.copy.management.status.labels.last.backup = နောက်ဆုံး အရန်သိမ်းရန် ကြိုးစားမှု
+
+journal.window.backup.copy.management.status.labels.last.prune = နောက်ဆုံး ရှင်းလင်းမှု
+
+journal.window.backup.copy.management.status.labels.last.successful.backup = နောက်ဆုံး အောင်မြင်ခဲ့သည့် အရန်သိမ်းမှု
+
+journal.window.backup.copy.management.status.labels.last.verification = နောက်ဆုံး စစ်ဆေးမှု
+
+journal.window.backup.copy.management.status.labels.not.available = မရနိုင်သေးပါ
+
+journal.window.backup.copy.management.status.labels.not.yet = မရှိသေးပါ
+
+journal.window.backup.copy.management.status.labels.retention = သိမ်းထားမည့် အရေအတွက်
+
+journal.window.backup.copy.management.status.labels.setup = ပြန်ရယူကီး ပြင်ဆင်
+
+journal.window.backup.copy.management.teardown.cancel.action = အရန်မိတ္တူ ဆက်သိမ်းထား
+
+journal.window.backup.copy.management.teardown.confirm.action = အရန်မိတ္တူ အပြီးဖျက်
+
+journal.window.backup.copy.management.teardown.confirm.action.anyway = အရန်မိတ္တူကို ဆက်၍ အပြီးဖျက်
+
+journal.window.backup.copy.management.teardown.confirm.prompt = အတည်ပြုရန် erase ဟု ရိုက်ပါ။
+
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူမှာသာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူမှာသာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။
+
+journal.window.backup.copy.management.teardown.gate.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
+
+journal.window.backup.copy.management.teardown.hosted.done = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို အပြီးဖျက်ထားသည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဝန်ဆောင်မှုစာမျက်နှာတွင် စီမံပါ။
+
+journal.window.backup.copy.management.teardown.restore.first.action = မူရင်းအဟောင်းများ အရင်ပြန်ယူ
+
+journal.window.backup.copy.offload.action.error = မီဒီယာ ရွှေ့သိမ်းမှု မပြီးနိုင်ခဲ့ပါ။ အရန်သိမ်း ဆက်တင်များကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.offload.actions.check.preparation = ပြင်ဆင်မှု စစ်
+
+journal.window.backup.copy.offload.actions.disable = မီဒီယာ ရွှေ့သိမ်းခြင်း ပိတ်
+
+journal.window.backup.copy.offload.actions.enable = မီဒီယာ ရွှေ့သိမ်းခြင်း ဖွင့်
+
+journal.window.backup.copy.offload.actions.prepare = မိတ္တူများ ပြင်ဆင်
+
+journal.window.backup.copy.offload.actions.restore.day = ဤရက်စာ ပြန်ယူ
+
+journal.window.backup.copy.offload.actions.review.originals = မူရင်းများ စစ်ဆေး
+
+journal.window.backup.copy.offload.actions.save = ကန့်သတ်ချက်များ သိမ်း
+
+journal.window.backup.copy.offload.backup.only.label = အရန်မိတ္တူမှာသာ သိမ်းထားသည်
+
+journal.window.backup.copy.offload.disable.note = ဖယ်ရှားနိုင်သည့် မူရင်းအဟောင်းများကို စာရင်းမပြတော့ပါ။ အရန်မိတ္တူမှာသာ ရှိပြီးသား မူရင်းအဟောင်းများသည် ကုဒ်ဝှက်ထားလျက် ထိုနေရာမှာ ဆက်ရှိပြီး အချိန်မရွေး ပြန်ယူနိုင်သည်။
+
+journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူကို စစ်ပြီးလျှင် ဤကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့နိုင်မည်ကို ရွေးပါ။
+
+journal.window.backup.copy.offload.invalid.limits = ကန့်သတ်ချက်တိုင်းတွင် သုညထက်ကြီးသည့် ကိန်းထည့်ပြီး ပြန်သိမ်းပါ။
+
+journal.window.backup.copy.offload.labels.budget.gb = မူရင်းမီဒီယာအတွက် နေရာကန့်သတ်ချက်
+
+journal.window.backup.copy.offload.labels.budget.short = နေရာကန့်သတ်ချက်
+
+journal.window.backup.copy.offload.labels.days = ရွှေ့သိမ်းပြီး ရက်များ
+
+journal.window.backup.copy.offload.labels.device.free = နေရာလွတ်
+
+journal.window.backup.copy.offload.labels.device.total = စုစုပေါင်း နေရာ
+
+journal.window.backup.copy.offload.labels.eligible = ဤကွန်ပျူတာမှ ရွှေ့နိုင်ပြီ
+
+journal.window.backup.copy.offload.labels.floor.gb = အနည်းဆုံး ချန်မည့်နေရာလွတ်
+
+journal.window.backup.copy.offload.labels.floor.short = အနည်းဆုံးပမာဏ
+
+journal.window.backup.copy.offload.labels.known = ယခုအထိ ရေတွက်ပြီး
+
+journal.window.backup.copy.offload.labels.last.completed = နောက်ဆုံး ပြီးစီးမှု
+
+journal.window.backup.copy.offload.labels.last.offload = နောက်ဆုံး ရွှေ့သိမ်းမှု
+
+journal.window.backup.copy.offload.labels.last.restore = နောက်ဆုံး ပြန်ယူမှု
+
+journal.window.backup.copy.offload.labels.last.verify = နောက်ဆုံး စစ်ဆေးမှု
+
+journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် ဤကွန်ပျူတာမှာ ကျန်မည့်ပမာဏ
+
+journal.window.backup.copy.offload.labels.proposed = ဤကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
+
+journal.window.backup.copy.offload.labels.raw.media = ဤကွန်ပျူတာမှာ
+
+journal.window.backup.copy.offload.labels.under.one.mib = 1 { $slot1 } အောက်
+
+journal.window.backup.copy.offload.messages.degraded = အရန်မိတ္တူထဲရှိ အချက်အလက်စာရင်းကို အပြည့်အစုံ မဖတ်နိုင်ပါ။ ဤရက်များတွင် ပြထားသည်ထက် ပိုများနိုင်သည်။
+
+journal.window.backup.copy.offload.messages.empty.days = မီဒီယာ ရွှေ့မသိမ်းရသေးပါ။
+
+journal.window.backup.copy.offload.messages.incomplete = မီဒီယာ စုစုပေါင်းပမာဏအချို့ မရနိုင်ပါ။
+
+journal.window.backup.copy.offload.messages.saved = သိမ်းပြီး
+
+journal.window.backup.copy.offload.not.ready = မီဒီယာ မရွှေ့သိမ်းမီ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်ပြီး ပြန်ရယူကီး အတည်ပြုပါ။
+
+journal.window.backup.copy.offload.paused.enable.note = မီဒီယာ ရွှေ့သိမ်းခြင်း ဖွင့်ရန် အရန်သိမ်းခြင်း ပြန်စပါ။
+
+journal.window.backup.copy.offload.paused.note = အရန်သိမ်းခြင်းနှင့်အတူ မီဒီယာ ရွှေ့သိမ်းခြင်းပါ ခေတ္တရပ်ထားသည်။ ပြန်စသည်အထိ ဤကွန်ပျူတာမှ မီဒီယာ မရွှေ့ပါ။
+
+journal.window.backup.copy.offload.preparation.checking = ပြင်ဆင်မှုကို စစ်နေသည်…
+
+journal.window.backup.copy.offload.preparation.failed = ပြင်ဆင်မှုကို စစ်ဆေးရန်လိုသည်။ နောက်ဆုံး ရွှေ့သိမ်းမှုရလဒ်ကို ကြည့်ပါ။
+
+journal.window.backup.copy.offload.preparation.finished = နောက်ဆုံး ရွှေ့သိမ်းမှုရလဒ်နှင့် အကြံပြုထားသည့် မူရင်းများကို ကြည့်ပါ။
+
+journal.window.backup.copy.offload.preparation.pending = နောက်ဆုံးရလဒ် မရနိုင်သေးပါ။ ထပ်စစ်ပါ။
+
+journal.window.backup.copy.offload.preparation.unavailable = ပြင်ဆင်မှုကို ယခု အတည်မပြုနိုင်ပါ။ နောက်တစ်ခု မစမီ ထပ်စစ်ပါ။
+
+journal.window.backup.copy.offload.prepare.hint = စစ်ဆေးရန် ကုဒ်ဝှက် မိတ္တူများကို ပြင်ဆင်ပါ။ ဖယ်ရှားမည့် မူရင်းများကို မူရင်းများစာမျက်နှာမှာ ရွေးပါ။
+
+journal.window.backup.copy.offload.reason.unavailable = အကြောင်းရင်းကို ဤနေရာတွင် မကြည့်နိုင်ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = ဤဖိုင်များ ပြန်ယူရန် လိုသည့် စုစည်းဖိုင်ကို အရန်မိတ္တူမှတ်တမ်းက မဖော်ပြပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = ပြန်ရယူကီး သို့မဟုတ် အထောက်အထားများကို ကုဒ်ဝှက် အရန်သိမ်းစနစ်က လက်မခံပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = ကုဒ်ဝှက် အရန်သိမ်းစနစ်မှ မီဒီယာ ပြန်ယူ၍ မရသေးပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.failed = မီဒီယာ ပြန်ယူမှု မပြီးနိုင်ခဲ့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = မီဒီယာ ပြန်ယူရန် ဤကွန်ပျူတာမှာ နေရာလွတ် ပိုလိုသည်။
+
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = အရန်မိတ္တူထဲရှိ အချက်အလက်စာရင်းကို အပြည့်အစုံ မဖတ်နိုင်ပါ။ အကုန် ပြန်ယူနိုင်ကြောင်း အာမမခံနိုင်ပါ။ နောက်တစ်ကြိမ် အရန်သိမ်းပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = ဂျာနယ်ဗားရှင်းအဟောင်းက ရွှေ့သိမ်းခဲ့သည့် မီဒီယာ၏ အရန်မိတ္တူကို မဖတ်နိုင်၍ ပြန်မယူခဲ့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = ဂျာနယ်ဗားရှင်းအဟောင်းက ရွှေ့သိမ်းခဲ့သည့် မီဒီယာကို အရန်မိတ္တူနှင့် မတိုက်စစ်နိုင်၍ ပြန်မယူခဲ့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = ဂျာနယ်ဗားရှင်းအဟောင်းက ရွှေ့သိမ်းခဲ့သည့် မီဒီယာ၏ အရန်မိတ္တူက ၎င်း၏မှတ်တမ်းနှင့် မကိုက်၍ ပြန်မယူခဲ့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.locked = မီဒီယာ ပြန်ယူမှုက အရန်မိတ္တူ ထိန်းသိမ်းမှု ပြီးရန် စောင့်နေသည်။
+
+journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = မီဒီယာ ပြန်ယူမှု ပြီးသော်လည်း ဖိုင်တစ်ဖိုင် လိုနေသေးသည်။
+
+journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = ထိုရက်အတွက် ပြန်ယူရန် ဘာမှမရှိပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = ကုဒ်ဝှက် အရန်သိမ်းစနစ်က သိုလှောင်ရာကို မတွေ့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = ဤမီဒီယာအချို့ ထားရမည့်နေရာတွင် အခြားဖိုင်ရှိနေသည်။ ရှိပြီးသားဖိုင်ကို ဆက်သိမ်းထားပြီး အရန်မိတ္တူမှ ပြန်မယူခဲ့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = ရွှေ့သိမ်းထားသည့် ဖိုင်များကို ယာယီ ပြန်ယူမရပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = မီဒီယာအချို့ကို ဂျာနယ်ထဲ ပြန်မထည့်နိုင်ခဲ့ပါ။ ၎င်းတို့နေရာတွင် ဘာမှ မထည့်ထားပါ။ နောက်မှ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = ထိုရက်စာကို စက်ထဲတွင် မရနိုင်တော့ပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.timeout = မီဒီယာ ပြန်ယူမှု အချိန်ကြာလွန်းသည်။ နောက်မှ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.offload.restore.reason.labels.verification.failed = ပြန်ယူသည့် မီဒီယာသည် အရန်မိတ္တူ၏ စစ်ဆေးတန်ဖိုးနှင့် မကိုက်ပါ။
+
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = ဤကွန်ပျူတာမှာ ရှိပြီးသား
+
+journal.window.backup.copy.offload.restore.report.dispositions.conflict = ရှိပြီးသား ဖိုင်ကို ဆက်သိမ်းထားသည်
+
+journal.window.backup.copy.offload.restore.report.dispositions.published = ပြန်ယူပြီး
+
+journal.window.backup.copy.offload.restore.report.dispositions.unattempted = မကြိုးစားခဲ့ပါ
+
+journal.window.backup.copy.offload.restore.report.dispositions.unverified = ရလဒ် အတည်မပြုရသေးပါ
+
+journal.window.backup.copy.offload.restore.report.files = ဖိုင်အလိုက် ရလဒ်
+
+journal.window.backup.copy.offload.restore.report.held = စစ်ဆေးရန် လိုနေသေးသည်
+
+journal.window.backup.copy.offload.result.labels.error = မအောင်မြင်ပါ
+
+journal.window.backup.copy.offload.result.labels.ok = ပြီးပြီ
+
+journal.window.backup.copy.offload.result.labels.partial = တစ်စိတ်တစ်ပိုင်း ပြီးပြီ
+
+journal.window.backup.copy.offload.result.labels.skipped = မလုပ်ဆောင်ခဲ့ပါ
+
+journal.window.backup.copy.offload.result.labels.stalled = မပြီးနိုင်ခဲ့ပါ
+
+journal.window.backup.copy.offload.result.labels.unknown = ရလဒ် မရနိုင်ပါ
+
+journal.window.backup.copy.offload.stakes = ထို့နောက် ရက်ဟောင်းများ၏ မိတ္တူကို အရန်မိတ္တူမှာသာ သိမ်းထားမည်။ ပြန်ရယူကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ ပြန်မယူပေးနိုင်ပါ။
+
+journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းရာတွင် အရန်မိတ္တူကို စစ်ပြီး မူရင်းအဟောင်းများကို မူရင်းများစာမျက်နှာတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ ဤကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှာသာ ကျန်ပြီး ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
+
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = မီဒီယာအဟောင်းများကို ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူထဲ မထည့်နိုင်ခဲ့ပါ။
+
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = မီဒီယာ မရွှေ့သိမ်းမီ မကြာသေးခင်က အောင်မြင်စွာ ကုဒ်ဝှက် အရန်သိမ်းထားရန် လိုသည်။
+
+journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = မီဒီယာ မရွှေ့သိမ်းမီ ကုဒ်ဝှက် အရန်သိမ်းခြင်းကို အပြီးပြင်ဆင်ရန် လိုသည်။
+
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = ရွှေ့သိမ်းရာတွင် အရန်သိမ်းထားသည့် မီဒီယာကို မစစ်ဆေးနိုင်ခဲ့ပါ။
+
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = မီဒီယာ ရွှေ့သိမ်းရာတွင် စစ်ဆေးကိရိယာကို မလည်ပတ်နိုင်ခဲ့ပါ။
+
+journal.window.backup.copy.offload.stall.reason.labels.locked = မီဒီယာ ရွှေ့သိမ်းမှုက အရန်မိတ္တူ ထိန်းသိမ်းမှု ပြီးရန် စောင့်နေသည်။
+
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = မီဒီယာ ရွှေ့သိမ်းခြင်း ရုတ်တရက် ရပ်သွားသည်။ အရန်မိတ္တူ ထိန်းသိမ်းပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = အရန်မိတ္တူ စစ်ဆေးမှု မအောင်မြင်ပါ။ စစ်ဆေးမှု အောင်မြင်မှ မီဒီယာ ရွှေ့သိမ်းမည်။
+
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = မီဒီယာ မရွှေ့သိမ်းမီ အရန်မိတ္တူကို စစ်ရန် လိုသည်။
+
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = အရန်မိတ္တူ စစ်ဆေးရမည့်အချိန် ကျော်သွားသည်။ ထပ်စစ်ပြီးမှ မီဒီယာ ရွှေ့သိမ်းမည်။
+
+journal.window.backup.copy.offload.stalled.lead = ရွှေ့သိမ်းမှု မပြီးနိုင်ခဲ့ပါ။
+
+journal.window.backup.copy.offload.title = မီဒီယာ ရွှေ့သိမ်းမှု
+
+journal.window.backup.copy.offload.unavailable.lead = ရွှေ့သိမ်းမှု အခြေအနေကို ယခု မဖတ်နိုင်ပါ။
+
+journal.window.backup.copy.offload.unsupported = ဤစက်တွင် မီဒီယာ ရွှေ့သိမ်း၍ မရပါ။
+
+journal.window.backup.copy.offload.verification.integrity.failed = အရန်မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက် မအောင်မြင်ပါ။ မိတ္တူ ပျက်စီးနေနိုင်သည်။
+
+journal.window.backup.copy.operation.reason.labels.auth.failed = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ ကီးကို အရင်စစ်ပြီးမှ သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.busy = အခြား အရန်သိမ်းလုပ်ငန်း လုပ်နေပြီးဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = အရန်သိမ်းခြင်း မဖွင့်မီ ပြန်ရယူကီးကို အတည်ပြုပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.only.held = မီဒီယာအချို့ကို အရန်မိတ္တူမှာသာ သိမ်းထား၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ အကုန်ပြန်ယူပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = အရန်မိတ္တူမှာသာ ရှိသည့် မီဒီယာအဟောင်းအချို့ကို ဤကွန်ပျူတာရှိ မှတ်တမ်းနှင့် မတွဲနိုင်၍ ပြန်ယူမရပါ။ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ ဂျာနယ်ကို ရွှေ့ခဲ့လျှင် သို့မဟုတ် မိတ္တူကူးခဲ့လျှင် လိုနေသည့်ရက်များကို ပြန်ထည့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = အရန်သိမ်းလုပ်ဆောင်ချက် မပြီးနိုင်ခဲ့ပါ။ ပြန်ရယူကီးနှင့် သိုလှောင်ရာကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.paused = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ပြန်စပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = အရန်သိမ်းဝန်ဆောင်မှုကို ချိတ်ဆက်မရပါ။ စတင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = ဂျာနယ်ကို ပြန်ယူပြီးသော်လည်း ခန္ဓာကိုယ်ဆိုင်ရာ မှတ်တမ်းကို ထိုဂျာနယ်မှ ပြန်မတည်ဆောက်နိုင်ပါ။ ပြန်ယူမှုကို အပြီးမသတ်ခဲ့ပါ။
+
+journal.window.backup.copy.operation.reason.labels.broker.error = ကုဒ်ဝှက် အရန်သိမ်းစနစ်က သုံးနိုင်သည့် ဆက်တင်များ မပြန်ပေးပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.broker.unreachable = ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ချိတ်ဆက်မရပါ။ ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.cleanup.pending = အရန်သိမ်းလုပ်ငန်း ရပ်သွားကြောင်း အတည်မပြုနိုင်ပါ။ အခြား အရန်သိမ်းလုပ်ဆောင်ချက်များ စောင့်နေသည်။
+
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = အရန်မိတ္တူ ဆက်တင်များ မပြည့်စုံ၍ ဂျာနယ်က အရန်မိတ္တူကို မချိတ်ဆက်နိုင်ပါ။ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။
+
+journal.window.backup.copy.operation.reason.labels.expired = အတည်ပြုမှု အချိန်ကြာလွန်းသည်။ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.failed = အရန်သိမ်းလုပ်ဆောင်ချက် မပြီးနိုင်ခဲ့ပါ။ ပြန်ရယူကီးနှင့် သိုလှောင်ရာကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.incomplete = အရန်သိမ်းလုပ်ဆောင်ချက် မပြီးခဲ့ပါ။ ထပ်စမ်းနိုင်သည်။
+
+journal.window.backup.copy.operation.reason.labels.integrity.failed = ဤကွန်ပျူတာသို့ ဂျာနယ် ပြန်ယူပြီးပါပြီ။ အရန်မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက် မအောင်မြင်၍ မိတ္တူ ပျက်စီးနေနိုင်သည်။
+
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = ဤကွန်ပျူတာသို့ ဂျာနယ် ပြန်ယူပြီးပါပြီ။ အရန်မိတ္တူကို သုံးနေ၍ သို့မဟုတ် အချိန်ကုန်၍ စစ်မရခဲ့ပါ။ မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှုကို အတည်မပြုရသေးပါ။
+
+journal.window.backup.copy.operation.reason.labels.invalid.config.value = သုည သို့မဟုတ် အပေါင်းကိန်းပြည့်များ ထည့်ပြီး ပြန်သိမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.invalid.key = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ သိမ်းထားသည့် မိတ္တူထဲက ကီးကို ပြန်ထည့်ပါ။
+
+journal.window.backup.copy.operation.reason.labels.invalid.operation.for.state = အရန်သိမ်းစနစ် ပြင်ဆင်နေသည့် အဆင့်ကို ပြီးအောင်လုပ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.invalid.request.value = သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.locked = သိုလှောင်ရာကို သုံးနေသည်။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.malformed = တုံ့ပြန်ချက်ကို ဖတ်မရပါ။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.missing.required.field = လိုအပ်သည့် အကွက်များကို ဖြည့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.network.error = ဝန်ဆောင်မှုစာမျက်နှာကို ချိတ်ဆက်မရပါ။ ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = အရန်မိတ္တူသို့ ရွှေ့သိမ်းခဲ့သည့် မီဒီယာမှတ်တမ်းကို မတွေ့ပါ သို့မဟုတ် ဖတ်မရပါ။ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ ဂျာနယ်ကို ရွှေ့ခဲ့လျှင် သို့မဟုတ် မိတ္တူကူးခဲ့လျှင် ၎င်း၏ health ဖိုင်တွဲကို ပြန်ထည့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = ပြန်ရယူကီးနှင့် မကိုက်ပါ။ သိမ်းထားသည့် မိတ္တူထဲက ကီးကို ပြန်ထည့်ပါ။
+
+journal.window.backup.copy.operation.reason.labels.repo.missing = ထိုနေရာတွင် အရန်မိတ္တူ သိုလှောင်ရာကို မတွေ့ပါ။
+
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = သိုလှောင်ရာသည် ရွေးထားသည့် အရန်သိမ်းရာ အမျိုးအစားအလိုက် { $slot1 } သို့မဟုတ် { $slot2 } ဖြင့် စရမည် (ဥပမာ { $slot3 } သို့မဟုတ် { $slot4 })။
+
+journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = အတည်ပြုမှု အချိန်ကြာလွန်းသည်။ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.storage.unreached = အရန်သိမ်းခြင်း ပိတ်ပြီး ဖျက်နေစဉ် ဘာမှ မဖျက်ရခင် ရပ်သွားသည်။ စိတ်ချစွာ ထပ်စမ်းနိုင်သည်။
+
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ဂျာနယ်နှင့်ပါသည့် အရန်သိမ်းပရိုဂရမ် မရှိ၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။
+
+journal.window.backup.copy.operation.reason.labels.timeout = သိုလှောင်ရာက အချိန်မီ မတုံ့ပြန်ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.phase.labels.cleanup.pending = အရန်သိမ်းမှု စစ်ဆေးရန်လိုသည်
+
+journal.window.backup.copy.phase.labels.degraded = ပြန်ယူပြီး၊ စစ်ဆေးအတည်မပြုရသေးပါ
+
+journal.window.backup.copy.phase.labels.done = ပြီးပြီ
+
+journal.window.backup.copy.phase.labels.empty = မပြင်ဆင်ရသေးပါ
+
+journal.window.backup.copy.phase.labels.error = မပြီးနိုင်ခဲ့ပါ
+
+journal.window.backup.copy.phase.labels.loading = ဖွင့်နေသည်…
+
+journal.window.backup.copy.phase.labels.refused = ပြန်ယူ၍ မရခဲ့ပါ
+
+journal.window.backup.copy.phase.labels.restoring = ဂျာနယ် ပြန်ယူနေသည်…
+
+journal.window.backup.copy.phase.labels.rotating = ပြန်ရယူကီးအသစ် ဖန်တီးနေသည်…
+
+journal.window.backup.copy.phase.labels.setting.up = အရန်သိမ်းရန် ပြင်ဆင်နေသည်…
+
+journal.window.backup.copy.phase.labels.tearing.down = ပိတ်နေသည်…
+
+journal.window.backup.copy.restore.expectation = ပမာဏများလျှင် ပြန်ယူရန် အချိန်ကြာနိုင်သည်။ ပြန်ယူနေစဉ် ဤစာမျက်နှာကို ဖွင့်ထားနိုင်သည်။
+
+journal.window.backup.copy.restore.hosted.byo.desc = ကိုယ်ပိုင်သိုလှောင်ရာကို ပေးထားသည့် အထောက်အထားများဖြင့် ချိတ်ဆက်သည်။
+
+journal.window.backup.copy.restore.hosted.choose.lane = ပြန်ယူမည့် ကုဒ်ဝှက်ထားသည့် မိတ္တူက ဘယ်မှာလဲ။
+
+journal.window.backup.copy.restore.hosted.errors.auth.failed = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ ကီးကို စစ်ပြီး ထပ်ဝင်ပါ။
+
+journal.window.backup.copy.restore.hosted.errors.cancelled = ပြန်ယူခြင်းကို ပယ်ဖျက်ခဲ့သည်။ ထပ်စမ်းနိုင်သည်။
+
+journal.window.backup.copy.restore.hosted.key.label = ပြန်ရယူကီး
+
+journal.window.backup.copy.restore.hosted.key.reassurance = ဤဂျာနယ်က ကီးကို သုံးပြီး { $slot1 } သို့ ဘယ်တော့မှ မပို့ပါ။
+
+journal.window.backup.copy.restore.hosted.key.required = ဆက်မလုပ်မီ ပြန်ရယူကီးကို ထည့်ပါ။
+
+journal.window.backup.copy.restore.hosted.lane.intro = ပြန်ရယူကီး ထည့်ပါ။ ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်ပြီး ပြန်ယူရန် အတည်ပြုပါ။
+
+journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } မှ ပြန်ယူ
+
+journal.window.backup.copy.restore.hosted.operated.desc = ဝန်ဆောင်မှုစာမျက်နှာမှတစ်ဆင့် { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာသို့ ချိတ်ဆက်သည်။
+
+journal.window.backup.copy.restore.hosted.popup.preflight.failed = ဝင်ရောက်ရန် ဝင်းဒိုး မပွင့်ပါ။ ဘရောက်ဇာက ပိတ်ဆို့ထားသလား စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.copy.restore.hosted.primary = ပြန်ယူရန် ဝင် →
+
+journal.window.backup.copy.restore.hosted.reopen = ဝင်ရောက်ရန် ဝင်းဒိုး ပြန်ဖွင့်
+
+journal.window.backup.copy.restore.hosted.state.b = ဝန်ဆောင်မှုစာမျက်နှာတွင် ပြန်ယူရန် အတည်ပြုမည့်အချိန်ကို စောင့်နေသည်…
+
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = ကုဒ်ဝှက် အရန်သိမ်းခြင်း ရပ်ပြီး ရက် 30 ပြည့်ချိန်တွင် ထိုမိတ္တူကို { $slot1 } က ဖျက်ခဲ့သည်။
+
+journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = ဝင်ထားသည့် အကောင့်အတွက် ကုဒ်ဝှက်မိတ္တူကို { $slot1 } က သိမ်းမထားပါ။
+
+journal.window.backup.copy.restore.hosted.status.retryable = အမှားတစ်ခု ဖြစ်ခဲ့သည်။ ထပ်စမ်းနိုင်သည်။
+
+journal.window.backup.copy.service.name = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ
+
+journal.window.backup.copy.status.last.backup.never.run = ဤကွန်ပျူတာတွင် အရန်သိမ်းပြီးကြောင်း မှတ်တမ်းမရှိပါ
+
+journal.window.backup.detail.bin.directory = လက်ရှိ ပရိုဂရမ်ဖိုင်သည် { $bin_directory } ဖိုင်လမ်းညွှန်ထဲမှာ မရှိပါ
+
+journal.window.backup.detail.bin.parent = လက်ရှိ ပရိုဂရမ်ဖိုင်တွင် အပေါ်ဆင့် ဖိုင်လမ်းညွှန် မရှိပါ
+
+journal.window.backup.detail.package.root = ပက်ကေ့ချ်၏ အမြစ်ဖိုင်လမ်းညွှန်ကို မတွေ့ပါ
+
+journal.window.backup.detail.path.line.break = ဂျာနယ် လမ်းကြောင်းထဲတွင် စာကြောင်းခွဲသင်္ကေတ ပါနေသည်
+
+journal.window.backup.erasure.paused.count = { $things_quantity ->
+    *[other] အပြီးဖျက်ပြီးသည့် အရာ { $things } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားရန် ပြန်စသည်အထိ စောင့်နေသည်။
+}
+
+journal.window.backup.erasure.running.count = { $things_quantity ->
+    *[other] အပြီးဖျက်ပြီးသည့် အရာ { $things } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားနေသည်…
+}
+
+journal.window.backup.link.label.backup.details.in.health = စနစ်ကျန်းမာရေးတွင် အရန်သိမ်းမှု အသေးစိတ် →
+
+journal.window.backup.link.label.backup.details.in.status = အခြေအနေတွင် အရန်သိမ်းမှု အသေးစိတ် →
+
+journal.window.backup.link.label.open.export = ထုတ်ယူရာ စာမျက်နှာ ဖွင့်
+
+journal.window.backup.notice.failure.auth.failed = ဂျာနယ်၏ ကီးဖြင့် သိုလှောင်ရာရှိ အရန်မိတ္တူကို ဖွင့်မရပါ။ စစ်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.binding.invalid = ဂျာနယ်မှ ကုဒ်ဝှက် အရန်သိမ်းစနစ်သို့ ချိတ်ဆက်မှုကို လက်မခံပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.broker.unreachable = ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ချိတ်ဆက်မရပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.hosted.entitlement.inactive = ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.locked = အရန်သိမ်းရာမှာ ထိန်းသိမ်းမှု လုပ်နေသည်။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.rclone.unavailable = ဂျာနယ်ရှိရာတွင် ကုဒ်ဝှက် အရန်သိမ်းစနစ်အတွက် လိုသည့် အစိတ်အပိုင်းတစ်ခု မရှိပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.repo.missing = သိုလှောင်ရာမှာ အရန်မိတ္တူ မတွေ့ပါ။ စစ်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.repository.unsupported = အရန်သိမ်း ဆက်တင်များရှိ သိုလှောင်ရာက သိုလှောင်မှုနှင့် မကိုက်ပါ။ ပြောင်းရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.restic.unavailable = ဂျာနယ်ရှိရာတွင် ကုဒ်ဝှက် အရန်သိမ်းစနစ် မလည်ပတ်နိုင်ပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.timeout = နောက်ဆုံး ကြိုးစားမှု အချိန်ကုန်သွားသည်။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.failure.unknown = နောက်ဆုံး ကြိုးစားမှု အမှားတစ်ခုကြောင့် ရပ်သွားသည်။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.recovery.complete = နောက်ဆုံး အရန်သိမ်းမှု ပြီးပြီ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.recovery.incomplete = နောက်ဆုံး အရန်သိမ်းမှု ပြီးသော်လည်း ဂျာနယ်၏ အစိတ်အပိုင်းအချို့ကို ဖတ်မရခဲ့ပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+
+journal.window.backup.notice.title.cleared = အရန်သိမ်းခြင်း ပြန်အလုပ်လုပ်နေပြီ
+
+journal.window.backup.notice.title.raised = အရန်သိမ်းခြင်း ဆက်တိုက် မအောင်မြင်ပါ
+
+journal.window.backup.offload.capacity.suggested = အကြံပြု ပမာဏ { $suggested_size }
+
+journal.window.backup.offload.days.show.all = { $days_quantity ->
+    *[other] { $days } ရက်လုံး ပြ
+}
+
+journal.window.backup.offload.restore.capacity.expectation = အရန်မိတ္တူမှ { $restore_size } ပြန်ယူနေသည်။ ပမာဏများလျှင် အချိန်ကြာနိုင်သည်။
+
+journal.window.backup.offload.restore.day.accessible.name = { $day } ရက်စာ ပြန်ယူ
+
+journal.window.backup.offload.restore.effects = { $files_quantity ->
+    *[other] ပြန်ယူသည့်ဖိုင် { $files } ဖိုင် · ဤကွန်ပျူတာမှာ တိုးလာသည့်ပမာဏ { $size }
+}
+
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = ဂျာနယ်၏ နောက်ကွယ်ဝန်ဆောင်မှု မလည်ပတ်၍ အရန်သိမ်းခြင်း မစနိုင်ပါ။ ဝန်ဆောင်မှုကို စတင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = ထိုနေရာတွင် အရန်သိမ်းရန် မပြင်ဆင်နိုင်ခဲ့ပါ။ ဘာမှ မသိမ်းခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မဖြည့်ရသေးပါ။
+
+journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = ပြန်ရယူကီး အတည်မပြုမချင်း အရန်သိမ်းခြင်း ဖွင့်မရပါ။
+
+journal.window.backup.response.backup.refusal.detail.backup.is.disabled = အရန်သိမ်းခြင်း ပိတ်ထားသည်
+
+journal.window.backup.response.backup.refusal.detail.backup.is.off = အရန်သိမ်းခြင်း ပိတ်နေသည်
+
+journal.window.backup.response.backup.refusal.detail.backup.is.paused = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်
+
+journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = အရန်သိမ်းကီးများ မရှိပါ
+
+journal.window.backup.response.backup.refusal.detail.configure.a.destination.first = သိုလှောင်ရာကို အရင် ပြင်ဆင်ပါ
+
+journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destination.to = ဝန်ဆောင်မှုပေါ်မှာ အရန်သိမ်းရာတွင် ပြောင်းနိုင်သည့် သိုလှောင်ရာ မရှိပါ
+
+journal.window.backup.response.backup.refusal.detail.invalid.region = ဒေသ မမှန်ပါ
+
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = ဤစက်တွင် မီဒီယာ ရွှေ့သိမ်း၍ မရပါ
+
+journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = ပြန်ရယူကီး မရှိသေးပါ
+
+journal.window.backup.response.backup.refusal.detail.nothing.was.saved = ဘာမှ မသိမ်းခဲ့ပါ
+
+journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = ကိုယ်ပိုင် သိုလှောင်ရာတွင် အရန်သိမ်းခြင်း မဖွင့်ရသေးပါ
+
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = သိုလှောင်ရာသည် အရန်သိမ်းရာ အမျိုးအစားအမည်ဖြင့် စရမည်
+
+journal.window.backup.response.backup.refusal.detail.unsupported.backend = ဤအရန်သိမ်းရာ အမျိုးအစားကို မသုံးနိုင်ပါ
+
+journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် ပြင်ဆင်မှုကို သုံးပါ
+
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံးမရပါ။
+
+journal.window.backup.response.backup.refusal.restore.couldn.t.start = ပြန်ယူခြင်း မစနိုင်ခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = လက်ရှိ အခြေအနေတွင် ထိုလုပ်ဆောင်ချက်ကို မသုံးနိုင်ပါ။
+
+journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = ထိုရက်ကို အသုံးမပြုနိုင်ခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = ပြန်ရယူကီးနှင့် မကိုက်ပါ။
+
+journal.window.backup.response.backup.refusal.that.request.didn.t.finish = ထိုတောင်းဆိုမှု မပြီးခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.that.s.a.different.repository.confirm = အခြား သိုလှောင်ရာ ဖြစ်သည်။ ၎င်းကို သုံးရန် ပြောင်းလဲမှုကို အတည်ပြုပါ။
+
+journal.window.backup.response.backup.refusal.that.s.already.your.destination = ဒါက လက်ရှိ သိုလှောင်ရာပါ။
+
+journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်၍ ထိုဆက်တင်ကို မသိမ်းနိုင်ခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.couldn = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ ပြန်ယူရန် မပြင်ဆင်နိုင်ခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ ပြန်ယူခြင်း မပြီးခဲ့ပါ။
+
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ဤဂျာနယ်ကို ဝန်ဆောင်မှုပေါ်ရှိ အရန်မိတ္တူနှင့် ချိတ်ထားပြီးဖြစ်သည်။
+
+journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ဤဂျာနယ်က ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို အရင် စရမည်။
+
+journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = ထိုနေရာရှိ အရန်မိတ္တူကို ဤဂျာနယ်၏ ကီးဖြင့် ဖွင့်မရပါ
+
+journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = အရန်သိမ်းရာကို ချိတ်ဆက်နိုင်ပြီး ပြင်ဆင်ရန် လိုသည်
+
+journal.window.backup.response.destination.result.message.backup.repository.is.reachable = အရန်မိတ္တူ သိုလှောင်ရာကို ချိတ်ဆက်နိုင်သည်
+
+journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = အရန်သိမ်းရာကို ချိတ်ဆက်မရပါ
+
+journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly = သိုလှောင်ရာကို သော့ခတ်ထားသည်။ ခဏနေ ထပ်စမ်းပါ
+
+journal.window.backup.response.destination.result.message.repository.password.was.rejected = သိုလှောင်ရာ စကားဝှက်ကို လက်မခံပါ
+
+journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials = သိုလှောင်ရာက အထောက်အထားများကို လက်မခံပါ
+
+journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို ဖွင့်မရပါ
+
+journal.window.backup.response.detail.missing.field = လိုနေသည်{ $slot1 }{ $name }
+
+journal.window.backup.response.detail.missing.request.body = တောင်းဆိုချက်၏ အဓိကစာသား မပါပါ
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို ပြင်ဆင်နေပြီးဖြစ်သည်။
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးခွင့် သက်တမ်းကုန်သွားသည်။
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.is = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးခွင့် မမှန်ပါ။
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.is.not = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုသည် ဤအဆင့်အတွက် အဆင်သင့် မဖြစ်သေးပါ။
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.restore.handoff.is.no = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို သုံးမရတော့ပါ။
+
+journal.window.backup.response.offload.change.partial = မီဒီယာ ရွှေ့သိမ်းမှု အပြောင်းအလဲ မပြီးနိုင်ခဲ့ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.backup.response.pause.message = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ အရင်ပြန်စပါ။
+
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = B2 ဘတ်ကတ်က ဘတ်ကတ်တစ်ခုလုံးအတွက် ဖိုင်သက်တမ်းစည်းမျဉ်းဖြင့် မဖယ်ရှားလျှင် ဖျက်ထားသည့် ဖိုင်များကို ဖျောက်ထားရုံသာ ဖြစ်သည်။ စည်းမျဉ်းထည့်သည်အထိ သို့မဟုတ် ကိုယ်တိုင်ဖျက်သည်အထိ အရန်မိတ္တူများ ထိုမှာ ကျန်မည်။
+
+journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = ဘတ်ကတ်က ဖိုင်များကို ဖျက်မရအောင် သော့ခတ်နိုင်သည်။ သော့ခတ်မှု ကုန်ဆုံးပြီး ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှု၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ အရန်မိတ္တူများ ကျန်မည်။
+
+journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များကို ဆက်သိမ်းထားသလား ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ အရန်မိတ္တူ မကျန်ကြောင်း သေချာစေရန် ဘတ်ကတ်၏ ဗားရှင်းသိမ်းမှု၊ ဖိုင်သက်တမ်းနှင့် သော့ခတ်မှု ဆက်တင်များကို စစ်ပါ။
+
+journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များ၏ ဗားရှင်းအဟောင်းများကို သိမ်းထားသည်။ ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှု၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ အရန်မိတ္တူများ ဘတ်ကတ်ထဲမှာ ကျန်မည်။
+
+journal.window.backup.response.tool.manifest.invalid = ထည့်သွင်းထားသည့် ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခု ပျက်စီးနေသည်။ ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.response.tool.manifest.missing = ထည့်သွင်းထားသည့် ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခု မရှိပါ။ ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.response.tool.member.unreadable = တပ်ဆင်ထားသည့် ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခုကို ဖတ်မရပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.response.tool.package.mismatch = တပ်ဆင်ထားသည့် ဂျာနယ် အစိတ်အပိုင်းများ မကိုက်ပါ။ ခုနက အပ်ဒိတ်လုပ်ခဲ့လျှင် ဂျာနယ်ကို ပြန်စပါ။ မဟုတ်လျှင် ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.response.tool.restart.update = အပ်ဒိတ် အပြီးသတ်ရန် ဂျာနယ်ကို ပြန်စပါ။
+
+journal.window.backup.response.tool.screen.ocr.unavailable = ဤစက်အမျိုးအစားတွင် မျက်နှာပြင် OCR သုံးမရပါ။
+
+journal.window.backup.response.tool.unsafe.path = တပ်ဆင်ထားသည့် ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခု ပုံစံမမှန်ပါ။ ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.response.tool.unsupported.location = ဤဂျာနယ်မိတ္တူကို တပ်ဆင်ထားသည့် ပက်ကေ့ချ်မှ မလည်ပတ်သောကြောင့် ၎င်း၏ဖိုင်များကို မစစ်နိုင်ပါ။
+
+journal.window.backup.response.tool.wrong.product = ဤနေရာတွင် တပ်ဆင်ထားသည်မှာ ဂျာနယ် မဟုတ်ပါ။ ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.response.tool.wrong.target = ဂျာနယ်ကို အခြား ကွန်ပျူတာအမျိုးအစားအတွက် တည်ဆောက်ထားသည်။ ဤစက်အတွက် ဗားရှင်းကို ပြန်တပ်ဆင်ပါ။
+
+journal.window.backup.status.activity.active.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · လုပ်ဆောင်နေသည်
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · လုပ်ဆောင်နေသည်
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · လုပ်ဆောင်နေသည်
+    [restore] ပြန်ယူမှု · လုပ်ဆောင်နေသည်
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · လုပ်ဆောင်နေသည်
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · လုပ်ဆောင်နေသည်
+}
+
+journal.window.backup.status.activity.active.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · လုပ်ဆောင်နေသည်။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · လုပ်ဆောင်နေသည်။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · လုပ်ဆောင်နေသည်။
+    [restore] ပြန်ယူမှု · လုပ်ဆောင်နေသည်။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · လုပ်ဆောင်နေသည်။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · လုပ်ဆောင်နေသည်။
+}
+
+journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပယ်ဖျက်ပြီး
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပယ်ဖျက်ပြီး
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပယ်ဖျက်ပြီး
+    [restore] ပြန်ယူမှု · ပယ်ဖျက်ပြီး
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပယ်ဖျက်ပြီး
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပယ်ဖျက်ပြီး
+}
+
+journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပယ်ဖျက်ပြီး။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပယ်ဖျက်ပြီး။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပယ်ဖျက်ပြီး။
+    [restore] ပြန်ယူမှု · ပယ်ဖျက်ပြီး။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပယ်ဖျက်ပြီး။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပယ်ဖျက်ပြီး။
+}
+
+journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပယ်ဖျက်နေသည်
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပယ်ဖျက်နေသည်
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပယ်ဖျက်နေသည်
+    [restore] ပြန်ယူမှု · ပယ်ဖျက်နေသည်
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပယ်ဖျက်နေသည်
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပယ်ဖျက်နေသည်
+}
+
+journal.window.backup.status.activity.cancelling.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပယ်ဖျက်နေသည်။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပယ်ဖျက်နေသည်။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပယ်ဖျက်နေသည်။
+    [restore] ပြန်ယူမှု · ပယ်ဖျက်နေသည်။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပယ်ဖျက်နေသည်။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပယ်ဖျက်နေသည်။
+}
+
+journal.window.backup.status.activity.cleanup.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်
+    [restore] ပြန်ယူမှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်
+}
+
+journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်။
+    [restore] ပြန်ယူမှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ရှင်းလင်းပြီးစီးရန် စောင့်နေသည်။
+}
+
+journal.window.backup.status.activity.completed.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပြီးပြီ
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပြီးပြီ
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပြီးပြီ
+    [restore] ပြန်ယူမှု · ပြီးပြီ
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပြီးပြီ
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပြီးပြီ
+}
+
+journal.window.backup.status.activity.degraded.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပြီးပြီ၊ ပြဿနာများရှိသည်
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပြီးပြီ၊ ပြဿနာများရှိသည်
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပြီးပြီ၊ ပြဿနာများရှိသည်
+    [restore] ပြန်ယူမှု · ပြီးပြီ၊ ပြဿနာများရှိသည်
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပြီးပြီ၊ ပြဿနာများရှိသည်
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပြီးပြီ၊ ပြဿနာများရှိသည်
+}
+
+journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ပြီးပြီ၊ ပြဿနာများရှိသည်။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ပြီးပြီ၊ ပြဿနာများရှိသည်။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ပြီးပြီ၊ ပြဿနာများရှိသည်။
+    [restore] ပြန်ယူမှု · ပြီးပြီ၊ ပြဿနာများရှိသည်။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ပြီးပြီ၊ ပြဿနာများရှိသည်။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ပြီးပြီ၊ ပြဿနာများရှိသည်။
+}
+
+journal.window.backup.status.activity.failed.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · မပြီးနိုင်ခဲ့ပါ
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · မပြီးနိုင်ခဲ့ပါ
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · မပြီးနိုင်ခဲ့ပါ
+    [restore] ပြန်ယူမှု · မပြီးနိုင်ခဲ့ပါ
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · မပြီးနိုင်ခဲ့ပါ
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · မပြီးနိုင်ခဲ့ပါ
+}
+
+journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · မပြီးနိုင်ခဲ့ပါ။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · မပြီးနိုင်ခဲ့ပါ။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · မပြီးနိုင်ခဲ့ပါ။
+    [restore] ပြန်ယူမှု · မပြီးနိုင်ခဲ့ပါ။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · မပြီးနိုင်ခဲ့ပါ။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · မပြီးနိုင်ခဲ့ပါ။
+}
+
+journal.window.backup.status.activity.refused.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · မစနိုင်ခဲ့ပါ
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · မစနိုင်ခဲ့ပါ
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · မစနိုင်ခဲ့ပါ
+    [restore] ပြန်ယူမှု · မစနိုင်ခဲ့ပါ
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · မစနိုင်ခဲ့ပါ
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · မစနိုင်ခဲ့ပါ
+}
+
+journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · မစနိုင်ခဲ့ပါ။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · မစနိုင်ခဲ့ပါ။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · မစနိုင်ခဲ့ပါ။
+    [restore] ပြန်ယူမှု · မစနိုင်ခဲ့ပါ။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · မစနိုင်ခဲ့ပါ။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · မစနိုင်ခဲ့ပါ။
+}
+
+journal.window.backup.status.activity.subscription.label = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+    [restore] ပြန်ယူမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+}
+
+journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+    [restore] ပြန်ယူမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+}
+
+journal.window.backup.status.attempt.earlier.setup = မှတ်ထားသည့် နောက်ဆုံး အရန်သိမ်းမှုက အခြား သိုလှောင်ရာ သို့မဟုတ် အထောက်အထားများ သုံးခဲ့သည်။
+
+journal.window.backup.status.backup.off = အရန်သိမ်းခြင်း ပိတ်နေသည်။
+
+journal.window.backup.status.backup.off.superseded = အရန်သိမ်းခြင်း ပိတ်ထားသည်။ ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်။
+
+journal.window.backup.status.check.result.date.known.label = { $outcome ->
+    [completed] ပြီးပြီ၊ { $recorded_at }
+    [failed] မအောင်မြင်ပါ၊ { $recorded_at }
+    [never-recorded] ပြီးစီးခဲ့သည့် မှတ်တမ်းမရှိပါ၊ { $recorded_at }
+    *[could-not-run] မလုပ်ဆောင်နိုင်ခဲ့ပါ၊ { $recorded_at }
+}
+
+journal.window.backup.status.check.result.date.known.sentence = { $outcome ->
+    [completed] ပြီးပြီ၊ { $recorded_at }။
+    [failed] မအောင်မြင်ပါ၊ { $recorded_at }။
+    [never-recorded] ပြီးစီးခဲ့သည့် မှတ်တမ်းမရှိပါ၊ { $recorded_at }။
+    *[could-not-run] မလုပ်ဆောင်နိုင်ခဲ့ပါ၊ { $recorded_at }။
+}
+
+journal.window.backup.status.check.result.date.unknown.label = { $outcome ->
+    [completed] ပြီးပြီ၊ ရက်စွဲ မသိရသေးပါ
+    [failed] မအောင်မြင်ပါ၊ ရက်စွဲ မသိရသေးပါ
+    [never-recorded] ပြီးစီးခဲ့သည့် မှတ်တမ်းမရှိပါ၊ ရက်စွဲ မသိရသေးပါ
+    *[could-not-run] မလုပ်ဆောင်နိုင်ခဲ့ပါ၊ ရက်စွဲ မသိရသေးပါ
+}
+
+journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
+    [completed] ပြီးပြီ၊ ရက်စွဲ မသိရသေးပါ။
+    [failed] မအောင်မြင်ပါ၊ ရက်စွဲ မသိရသေးပါ။
+    [never-recorded] ပြီးစီးခဲ့သည့် မှတ်တမ်းမရှိပါ၊ ရက်စွဲ မသိရသေးပါ။
+    *[could-not-run] မလုပ်ဆောင်နိုင်ခဲ့ပါ၊ ရက်စွဲ မသိရသေးပါ။
+}
+
+journal.window.backup.status.copy.setup = { $state ->
+    [current] ဤမိတ္တူကို လက်ရှိ သိုလှောင်ရာနှင့် အထောက်အထားများ သုံးပြီး အရန်သိမ်းခဲ့သည်။
+    [earlier] ဤမိတ္တူကို အခြား သိုလှောင်ရာ သို့မဟုတ် အထောက်အထားများ သုံးပြီး အရန်သိမ်းခဲ့သည်။
+    *[unknown] ဤမိတ္တူကို လက်ရှိ သိုလှောင်ရာနှင့် အထောက်အထားများ သုံးခဲ့သလား ဂျာနယ်က မသိနိုင်ပါ။
+}
+
+journal.window.backup.status.fact.last.check = နောက်ဆုံး နမူနာရွေးစစ်မှု
+
+journal.window.backup.status.fact.last.success = နောက်ဆုံး အောင်မြင်သည့် မိတ္တူ
+
+journal.window.backup.status.fact.latest.attempt = နောက်ဆုံး ကြိုးစားမှု
+
+journal.window.backup.status.fact.name = အရန်မိတ္တူ
+
+journal.window.backup.status.fact.none.reported = ဖော်ပြထားသည် မရှိပါ
+
+journal.window.backup.status.fact.off = ပိတ်ထားသည်
+
+journal.window.backup.status.fact.on = ဖွင့်ထားသည်
+
+journal.window.backup.status.fact.operation = လုပ်ဆောင်ချက်
+
+journal.window.backup.status.last.attempt.completed.date = နောက်ဆုံး အရန်သိမ်းရန် ကြိုးစားမှု ပြီးစီးချိန် { $completed_at }။
+
+journal.window.backup.status.outcome.unknown = မသိရသေးပါ
+
+journal.window.backup.status.paused.label.date = ကိုယ်တိုင် ခေတ္တရပ်ထားသည်၊ { $paused_at }
+
+journal.window.backup.status.paused.on.date = { $paused_at } တွင် အရန်သိမ်းခြင်းကို ကိုယ်တိုင် ခေတ္တရပ်ထားသည်။
+
+journal.window.backup.status.schedule.configuration = { $state ->
+    [scheduled] အလိုအလျောက် အရန်သိမ်းချိန် သတ်မှတ်ထားသည်။
+    [off] အလိုအလျောက် အရန်သိမ်းချိန် မသတ်မှတ်ထားပါ။
+    *[unknown] အလိုအလျောက် အရန်သိမ်းမည့် အချိန်ဇယားကို မသိရသေးပါ။
+}
+
+journal.window.backup.status.visible.text.technical.details = နည်းပညာဆိုင်ရာ အသေးစိတ်
+
+journal.window.backup.status.window.explanation.another.copy.of.your.journal.took = ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်။
+
+journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = အရန်သိမ်းခြင်း ဖွင့်ထားသည်။ နောက်ဆုံး ကြိုးစားမှုကို မသိရသေးပါ။
+
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = အရန်သိမ်းမှု အခြေအနေကို ယခု မကြည့်နိုင်ပါ။
+
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = ကုဒ်ဝှက် အရန်သိမ်းစနစ်က ဤကွန်ပျူတာမှ သိုလှောင်ရာကို မချိတ်ဆက်နိုင်ပါ။
+
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ဤကွန်ပျူတာတွင် မလည်ပတ်နိုင်ပါ။
+
+journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ချိတ်ဆက်မရပါ။
+
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ကုဒ်ဝှက် အရန်သိမ်းစနစ်က သုံးနိုင်သည့် ဆက်တင်များ မပြန်ပေးပါ။
+
+journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။
+
+journal.window.backup.status.window.explanation.it.ran.out.of.time = အချိန်ကုန်သွားသည်။
+
+journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = ကိုယ်တိုင် ခေတ္တရပ်ထားသည်၊ ရက်စွဲ မသိရသေးပါ
+
+journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = ဂျာနယ်၏ အစိတ်အပိုင်းအချို့ကို မဖတ်နိုင်၍ သိမ်းထားသည့် မိတ္တူ မပြည့်စုံပါ။
+
+journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = အရန်သိမ်းကီးဖြင့် သိုလှောင်ရာကို ဖွင့်မရပါ။
+
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = အရန်မိတ္တူကို သော့ခတ်ထားပြီးဖြစ်သည်။
+
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = အရန်သိမ်းကိရိယာ ရပ်သွားသည်။ အကြောင်းရင်း မဖော်ပြပါ။
+
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = အမှားတစ်ခုကြောင့် အရန်သိမ်းကိရိယာ ရပ်သွားသည်။
+
+journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = မှတ်တမ်းရှိ နောက်ဆုံး နမူနာရွေးစစ်မှု မအောင်မြင်ပါ။
+
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = မှတ်တမ်းရှိ နောက်ဆုံး အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ။
+
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = မှတ်တမ်းရှိ နောက်ဆုံး အရန်မိတ္တူ မပြည့်စုံပါ။
+
+journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = အကြောင်းရင်းကို မှတ်မထားခဲ့ပါ။
+
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = သိုလှောင်ရာသည် ၎င်း၏အမျိုးအစားအလိုက် { $slot1 } သို့မဟုတ် { $slot2 } ဖြင့် မစ၍ အရန်သိမ်းခြင်း ရပ်သွားသည်။ သိုလှောင်ရာကို { $slot3 } သို့မဟုတ် { $slot4 } ဖြင့် စသော နေရာသို့ ပြောင်းပါ
+
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ဤရလဒ်များက မှတ်ထားခဲ့သည့် ရလဒ်များပါ။ လက်ရှိ သိုလှောင်ရာမှာ ဘာရှိသည်၊ စစ်ပြီး မပြီးဆိုသည်ကို အတည်မပြုနိုင်ပါ။
+
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ဤကွန်ပျူတာတွင် ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ပြင်ဆင်ခြင်း၊ ပြန်ယူခြင်း မလုပ်နိုင်ပါ။
+
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = ဤကွန်ပျူတာမှ ကုဒ်ဝှက် အရန်သိမ်းစနစ်သို့ ချိတ်ဆက်မှုကို လက်မခံပါ။
+
+journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = အရန်သိမ်းခြင်းကို ကိုယ်တိုင် ခေတ္တရပ်ထားသည်။ ရက်စွဲ မသိရသေးပါ။
+
+journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be = အရန်သိမ်းရာကို ရှာမတွေ့ပါ။
+
+journal.window.backup.storage.user.backend = ကိုယ်ပိုင် သိုလှောင်ရာ · { $storage_backend }
+
+journal.window.backup.verification.parts.checked = { $parts_quantity ->
+    *[other] အရန်မိတ္တူ အပိုင်း { $parts } ပိုင်းထဲမှ 1 ပိုင်း စစ်ပြီးပါပြီ။
+}
+
+journal.window.backup.verification.parts.checked.all = ယခုအပတ်တွင် အရန်မိတ္တူ တစ်ခုလုံးကို စစ်ပြီးပါပြီ။
+
+journal.window.backup.visible.text.checking.backup.status = အရန်သိမ်းမှု အခြေအနေကို စစ်နေသည်…
+
+journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = အရန်သိမ်း ဆက်တင်များကို ဖွင့်မရပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.backup.visible.text.loading.backup.settings = အရန်သိမ်း ဆက်တင်များ ဖွင့်နေသည်…
+
+journal.window.backup.visible.text.need.a.one.time.portable.zip = ဆက်တိုက် အရန်သိမ်းမည့်အစား တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင် လိုပါသလား။
+
+journal.window.backup.visible.text.older.files.moved.off.this.computer = ဖိုင်အဟောင်းများကို ဤကွန်ပျူတာမှ ရွှေ့ထားသည်။ ဤမှာ ရှိနေသေးသည့် ဖိုင်များလည်း အရန်မိတ္တူအပြည့်တွင် ပါသည်။
+
+journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = ဒါပြီးသည်အထိ အရန်သိမ်းခြင်းကို ဆိုင်းထားသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
+
+journal.window.export.action.prepare.full = မိတ္တူအပြည့် ပြင်ဆင်
+
+journal.window.export.action.prepare.light = စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ပြင်ဆင်
+
+journal.window.export.breakdown.always.excluded = စီမံလုပ်ဆောင်မှုမှတ်တမ်း၊ ပြန်တည်ဆောက်နိုင်သည့် ရှာဖွေမှုအညွှန်းများ၊ ကက်ရှ်များ၊ လော့ခ်ဖိုင်များနှင့် ယာယီဖိုင်များ မပါပါ။
+
+journal.window.export.breakdown.col.category = အမျိုးအစား
+
+journal.window.export.breakdown.col.size = ပမာဏ
+
+journal.window.export.breakdown.col.status = ဤမိတ္တူထဲမှာ
+
+journal.window.export.breakdown.counting = ရေတွက်နေသည်…
+
+journal.window.export.breakdown.external.note = မူရင်းများ မသိမ်းရန် ရွေးထားသည့် ရင်းမြစ်များတွင် ဂျာနယ်က ထုတ်ယူထားသည့် အချက်အလက်နှင့် ကိုးကားချက်များ ပါသည်။
+
+journal.window.export.breakdown.intro = ဤစာရင်းတွင် မီဒီယာ ရွှေ့သိမ်းမှုနှင့် တူညီသည့် စစ်ဆေးချက်များကို သုံးသည်။ စီမံနေဆဲ၊ မအောင်မြင်ခဲ့သည့် သို့မဟုတ် စီမံရလဒ် အတည်မပြုရသေးသည့် ဖိုင်များကို မချန်ပါ။ ရလဒ်မှာ အသံမှ ကူးထားသည့်စာ၊ ဖော်ပြချက် သို့မဟုတ် အလွတ်ဖြစ်ကြောင်း အတည်ပြုထားသည့် အသံသွင်းမှု ဖြစ်နိုင်သည်။
+
+journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
+
+journal.window.export.breakdown.offloaded.note = ဤဂျာနယ်မှာ မသိမ်းထားပါ။ ရွှေ့သိမ်းမှုမှတ်တမ်းနှင့် အရန်သိမ်း ဆက်တင်များကို ZIP ဖိုင်ထဲမှာ ထည့်ထားမည်။
+
+journal.window.export.breakdown.offloaded.title = အရန်မိတ္တူမှာသာ ရှိပြီးသား
+
+journal.window.export.breakdown.processed.note = { $files } · အသံမှ ကူးထားသည့်စာနှင့် ဖော်ပြချက်များ အမြဲ ပါသည်
+
+journal.window.export.breakdown.processed.title = စီမံလုပ်ဆောင်ပြီးသည့် အသံနှင့် ဗီဒီယို (ထည့်သွင်းထားသည့် အသံအပါအဝင်)
+
+journal.window.export.breakdown.rest.note = { $files } · လုံးဝ မချန်ပါ
+
+journal.window.export.breakdown.rest.title = အခြားအရာအားလုံး — အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များ၊ ဓာတ်ပုံများ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်းများ၊ ဆက်တင်များနှင့် အထောက်အထားများ
+
+journal.window.export.breakdown.status.backup = အရန်မိတ္တူမှာသာ ရှိသည်
+
+journal.window.export.breakdown.status.included = ပါဝင်သည်
+
+journal.window.export.breakdown.status.none = မရှိပါ
+
+journal.window.export.breakdown.status.omitted = ချန်ထားသည်
+
+journal.window.export.breakdown.status.unreadable = မှတ်တမ်းကို ဖတ်မရပါ
+
+journal.window.export.breakdown.summary = ပါဝင်သည့်အရာနှင့် ချန်ထားသည့်အရာ
+
+journal.window.export.breakdown.unknown = မသိရသေးပါ
+
+journal.window.export.breakdown.unprocessed.note = { $files } · စီမံနေဆဲ၊ မအောင်မြင်ခဲ့ သို့မဟုတ် ဂျာနယ်၏ စစ်ဆေးချက်များအရ သိမ်းထားသည်
+
+journal.window.export.breakdown.unprocessed.title = မစီမံရသေးသည့်၊ မအောင်မြင်သည့် သို့မဟုတ် ဆိုင်းထားသည့် မီဒီယာ
+
+journal.window.export.browser.hint = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် { $size } ခန့် လွတ်ရန် လိုသည်။
+
+journal.window.export.browser.hint.measuring = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် မိတ္တူပမာဏခန့် နေရာလွတ်ရန် လိုသည်။
+
+journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာမှာ ပြန်စပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
+
+journal.window.export.browser.started.title = ဒေါင်းလုဒ် စတင်ပြီး
+
+journal.window.export.busy.other = အခြားစက်တစ်လုံးက ဂျာနယ်မိတ္တူကို ပြင်ဆင်နေသည် သို့မဟုတ် ဒေါင်းလုဒ်လုပ်နေသည်။ ပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.export.cancelled.body = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှားပြီး { $drive } မှာ နေရာလွတ်သွားသည်။
+
+journal.window.export.cancelled.title = ပြင်ဆင်မှု ပယ်ဖျက်ပြီး
+
+journal.window.export.check.again = ထပ်စစ်
+
+journal.window.export.days.count = { $count ->
+    *[other] { $count } ရက်
+}
+
+journal.window.export.disambig.backup = အရန်သိမ်းခြင်း — သတ်မှတ်ချိန်အတိုင်း ကုဒ်ဝှက်ထားသည့် မိတ္တူများ ဆက်သိမ်းသည်။ အရန်မိတ္တူ စာမျက်နှာတွင် ပြင်ဆင်ပါ သို့မဟုတ် ပြန်ယူပါ။
+
+journal.window.export.disambig.export = ထုတ်ယူခြင်း — ဤဂျာနယ်၏ တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင်။ ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။
+
+journal.window.export.disambig.merge = ပေါင်းစည်းခြင်း — အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်ထဲ ပေါင်းထည့်ပါ။ ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများ မပြောင်းပါ။ ထည့်သွင်းမှုစာမျက်နှာမှာ စတင်ပါ။
+
+journal.window.export.disambig.summary = ထုတ်ယူမလား၊ အရန်သိမ်းမလား၊ ပေါင်းစည်းမလား။
+
+journal.window.export.drive.journal = ဂျာနယ်ရှိရာ ဒရိုက်ဗ်
+
+journal.window.export.drive.label.journal = ဂျာနယ် ဒရိုက်ဗ်
+
+journal.window.export.drive.label.temp = ဂျာနယ်၏ ယာယီဒရိုက်ဗ်
+
+journal.window.export.drive.temp = ဂျာနယ်၏ ယာယီဒရိုက်ဗ်
+
+journal.window.export.err.checksum.action = ထပ်သိမ်းကြည့်
+
+journal.window.export.err.checksum.body = ဒေါင်းလုဒ်ဖိုင်ကို စစ်ဆေးအတည်ပြု၍ မရသဖြင့် ထိုနေရာရှိ ဖိုင်များကို ယခင်အတိုင်း ထားခဲ့သည်။ ထပ်သိမ်းကြည့်ပါ။
+
+journal.window.export.err.checksum.title = သိမ်းထားသည့်ဖိုင်က ဂျာနယ်နှင့် မကိုက်ပါ
+
+journal.window.export.err.copy.unconfirmed.action = လက်ရှိမိတ္တူ စစ်
+
+journal.window.export.err.copy.unconfirmed.body = ပြင်ဆင်ထားသည့် မိတ္တူတူပဲ ဖြစ်ကြောင်း အတည်မပြုနိုင်၍ မပြီးသေးသည့် သိမ်းဆည်းမှုကို ရှင်းလိုက်သည်။ ထိုနေရာ ရှိပြီးသား ဖိုင်များကို ယခင်အတိုင်း ထားခဲ့သည်။ ထပ်မသိမ်းမီ လက်ရှိမိတ္တူကို စစ်ပါ။
+
+journal.window.export.err.copy.unconfirmed.title = ပြင်ဆင်ထားသည့် ဤမိတ္တူကို အတည်မပြုနိုင်ခဲ့ပါ
+
+journal.window.export.err.dest.write.body = ဒရိုက်ဗ်နှင့် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည် သို့မဟုတ် ရေးရန် လက်မခံပါ။ လုပ်ပြီးသမျှကို ထိုနေရာမှာ မသိမ်းနိုင်ခဲ့ပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ပါ သို့မဟုတ် အခြားနေရာ ရွေးပါ။
+
+journal.window.export.err.dest.write.title = ရွေးထားသည့် ဒရိုက်ဗ်သို့ အပြီး မရေးနိုင်ခဲ့ပါ
+
+journal.window.export.err.erased.body = အမှိုက်ပုံးထဲက အရာများကို အပြီးဖျက်ခဲ့၍ အရင် ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်။ အဆင်သင့်ဖြစ်လျှင် မိတ္တူအသစ် ပြင်ဆင်ပါ။
+
+journal.window.export.err.erased.title = အမှိုက်ပုံးမှ အပြီးဖျက်ပြီးနောက် ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်
+
+journal.window.export.err.expired.action = မိတ္တူအသစ် ပြင်ဆင်
+
+journal.window.export.err.expired.body = 24 နာရီကြာ မသုံး၍ နေရာလွတ်ရန် ဤမိတ္တူကို ဖယ်ရှားခဲ့သည်။ အဆင်သင့်ဖြစ်လျှင် မိတ္တူအသစ် ပြင်ဆင်ပါ။
+
+journal.window.export.err.expired.title = ပြင်ဆင်ထားသည့် မိတ္တူ သက်တမ်းကုန်ပြီ
+
+journal.window.export.err.generic.body = ပြင်ဆင်မှု ပြတ်တောက်သွား၍ မပြီးသေးသည့် ZIP ဖိုင်ကို မသိမ်းခဲ့ပါ။ ထပ်ပြင်ဆင်ကြည့်ပါ။
+
+journal.window.export.err.generic.title = ဤမိတ္တူကို မပြင်ဆင်နိုင်ခဲ့ပါ
+
+journal.window.export.err.no.space.action = စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ရွေး
+
+journal.window.export.err.no.space.macos = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူကို စမ်းပါ၊ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+
+journal.window.export.err.no.space.macos.light = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+
+journal.window.export.err.no.space.other = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူကို စမ်းပါ၊ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+
+journal.window.export.err.no.space.other.light = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+
+journal.window.export.err.no.space.title = { $drive } မှာ နေရာကုန်သွားသည်
+
+journal.window.export.err.revoked.body = ဂျာနယ်က ဤစက်ကို လက်မခံတော့၍ လွှဲပြောင်းမှု ရပ်သွားပြီး ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်။ ဤစက်ကို ပြန်တွဲချိတ်ပြီး မိတ္တူအသစ် ပြင်ဆင်ပါ။
+
+journal.window.export.err.revoked.title = ဤစက်က ဂျာနယ်ကို ချိတ်ဆက်မရပါ
+
+journal.window.export.err.source.changed.action = ထပ်ပြင်ဆင်
+
+journal.window.export.err.source.changed.body = ချုံ့၍ မပြီးခင် ဂျာနယ်ထဲမှာ အပြောင်းအလဲ ဖြစ်ခဲ့၍ မပြီးသေးသည့် ZIP ဖိုင်ကို မသိမ်းခဲ့ပါ။ ထပ်ပြင်ဆင်ကြည့်ပါ။
+
+journal.window.export.err.source.changed.title = ချုံ့နေစဉ် ဂျာနယ် ပြောင်းသွားသည်
+
+journal.window.export.files.count = { $count ->
+    *[other] ဖိုင် { $count } ဖိုင်
+}
+
+journal.window.export.measure.failed = ဂျာနယ်၏ ပမာဏကို အပြီး မတိုင်းနိုင်ခဲ့ပါ။ မိတ္တူ မပြင်ဆင်မီ ထပ်စစ်ပါ။
+
+journal.window.export.measuring.initial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်…
+
+journal.window.export.measuring.partial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်။ { $days } အတွက် ယခုထိ { $size } ရှိသည်…
+
+journal.window.export.mode.full.label = မိတ္တူအပြည့်
+
+journal.window.export.mode.full.restore = ဤမိတ္တူမှ ပြန်ယူလျှင် ဂျာနယ်ကို ယခုအတိုင်း ပြန်ရမည်။ ဤဂျာနယ်ထဲက အသံဖိုင်များကို ဖွင့်ခြင်းနှင့် ပြန်စီမံလုပ်ဆောင်ခြင်းလည်း ပါသည်။
+
+journal.window.export.mode.full.summary = ဤဂျာနယ်မှာ လက်ရှိရှိသမျှ — ရက်များ၊ အနှစ်ချုပ်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများ၊ အသံမှ ကူးထားသည့်စာများ၊ မူရင်း အသံနှင့် ဗီဒီယို၊ ဓာတ်ပုံများ၊ ထည့်သွင်းမှုများ၊ ဆက်တင်များနှင့် အထောက်အထားများ။
+
+journal.window.export.mode.group.label = မိတ္တူ အမျိုးအစား
+
+journal.window.export.mode.light.label = စီမံပြီး မီဒီယာ မပါ
+
+journal.window.export.mode.light.restore = ချန်ထားသည့် အသံနှင့် ဗီဒီယိုများကို အရန်မိတ္တူမှာပါ သိမ်းထားမှ ဖွင့်နိုင်မည် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
+
+journal.window.export.mode.light.summary = အသံမှ ကူးထားသည့်စာ၊ အနှစ်ချုပ်၊ မှတ်သားထားသည့် အရာ၊ ကဏ္ဍ၊ ဓာတ်ပုံ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်း၊ မီဒီယာမဟုတ်သည့် ထည့်သွင်းမှု၊ မစီမံရသေးသည့် သို့မဟုတ် မအောင်မြင်သည့် အသံဖိုင်၊ ဆက်တင်နှင့် အထောက်အထား အားလုံး ပါသည်။
+
+journal.window.export.mode.measuring = ပမာဏ တိုင်းနေသည်…
+
+journal.window.export.mode.measuring.plus = { $size } ခန့်
+
+journal.window.export.mode.needs.space = နေရာ ပိုလိုသည်
+
+journal.window.export.mode.savings = စီမံလုပ်ဆောင်ပြီးသည့် အသံနှင့် ဗီဒီယို { $size } ကို ချန်ထားမည်
+
+journal.window.export.move.step1 = ဤမိတ္တူကို သိမ်းပါ သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ပါ။ ပြီးကြောင်း အတည်ပြုပါ။ အပ်ဒိတ်လုပ်ထားသည့် solstone အက်ပ်များမှာ "မိတ္တူ သိမ်း…" ကို သုံးလျှင် အက်ပ်က စစ်ပေးသည်။ အခြားနည်းဖြင့် သိမ်းထားလျှင် SHA-256 စစ်ဆေးတန်ဖိုးကို စစ်ပါ။
+
+journal.window.export.move.step2 = ဂျာနယ်အသစ် မစမီ ဂျာနယ်အဟောင်းကို ရပ်ပါ။ နှစ်ခုလုံးကို တစ်ချိန်တည်း မလည်ပတ်ပါနှင့်။
+
+journal.window.export.move.step3 = ကွန်ပျူတာအသစ်မှာ ZIP ဖိုင်ကို ဖြည်ပါ။ ဂျာနယ် ပြင်ဆင်ချိန်တွင် ထိုဖိုင်တွဲကို ရွေးပါ။ မကြာသေးသည့် ရက်အချို့နှင့် ကွန်ရက်၊ အရန်သိမ်းမှု အခြေအနေကို စစ်ပါ။
+
+journal.window.export.move.step4 = ဂျာနယ်အသစ် ပုံမှန်လည်ပတ်လာလျှင် ယာယီ ZIP ဖိုင်ကို ဖျက်ပြီး မိတ္တူအဟောင်းကို အသုံးရပ်ပါ။
+
+journal.window.export.move.summary = ဂျာနယ်ကို ကွန်ပျူတာအသစ်သို့ ရွှေ့မည်လား။
+
+journal.window.export.offload.degraded.body = အသံဖိုင်အဟောင်းအချို့က အရန်မိတ္တူမှာသာ ရှိနိုင်ပြီး ဤ ZIP ဖိုင်မှာ မပါနိုင်ပါ။ ဤဂျာနယ်ကို မရွှေ့မီ သို့မဟုတ် အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
+
+journal.window.export.offload.degraded.title = ရွှေ့သိမ်းမှုမှတ်တမ်း အပြည့်အစုံကို ဖတ်မရပါ
+
+journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲမှာ မရှိသလို ဤ ZIP ဖိုင်မှာလည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
+
+journal.window.export.offload.healthy.link = အရန်မိတ္တူမှ ရက်များကို အရင်ပြန်ယူ
+
+journal.window.export.offload.healthy.title = အသံဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူမှာသာ ရှိသည်
+
+journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲမှာ မရှိသလို ဤ ZIP ဖိုင်မှာလည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
+
+journal.window.export.offload.paused.title = အသံဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူမှာသာ ရှိသည်
+
+journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲမှာ မရှိသလို ဤ ZIP ဖိုင်မှာလည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
+
+journal.window.export.offload.unreachable.title = အသံဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူမှာသာ ရှိသည်
+
+journal.window.export.open.backup = အရန်မိတ္တူ ဖွင့်
+
+journal.window.export.preparing.background = ဂျာနယ်က ဤမိတ္တူကို နောက်ကွယ်မှာ ပြင်ဆင်နေသည်။ ဤဝင်းဒိုးကို ပိတ်နိုင်သည်၊ သို့မဟုတ် ဤစာမျက်နှာမှ ထွက်ပြီး အသင့်ဖြစ်ချိန် ပြန်လာနိုင်သည်။
+
+journal.window.export.preparing.cancel = ပြင်ဆင်မှု ပယ်ဖျက်
+
+journal.window.export.preparing.cancelling = ပယ်ဖျက်ပြီး နေရာလွတ်အောင် လုပ်နေသည်…
+
+journal.window.export.preparing.full = မိတ္တူအပြည့် ပြင်ဆင်နေသည်
+
+journal.window.export.preparing.light = စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ပြင်ဆင်နေသည်
+
+journal.window.export.preparing.progress = { $total } အနက် { $done } ချုံ့ပြီး · { $files_total } အနက် { $files_done }
+
+journal.window.export.preparing.scanning = မချုံ့မီ ဂျာနယ်ကို စစ်နေသည်…
+
+journal.window.export.preparing.verifying = ပြင်ဆင်ထားသည့် မိတ္တူကို စစ်နေသည်…
+
+journal.window.export.ready.changed.body = ဤမိတ္တူကို ဒေါင်းလုဒ်လုပ်နိုင်ဆဲ ဖြစ်သည်။ သို့မဟုတ် အသစ်ပြင်ဆင်ရန် ဤမိတ္တူကို စွန့်ပစ်နိုင်သည်။
+
+journal.window.export.ready.changed.title = ဤမိတ္တူကို ပြင်ဆင်ပြီးနောက် ဂျာနယ် ပြောင်းသွားသည်
+
+journal.window.export.ready.checksum.copied = ကူးယူပြီး
+
+journal.window.export.ready.checksum.copy = စစ်ဆေးတန်ဖိုး ကူးယူ
+
+journal.window.export.ready.contents.full = ပါဝင်သည့်အရာများ — { $days }၊ { $files }၊ ဤဂျာနယ်၏ မူရင်း အသံနှင့် ဗီဒီယို၊ ဓာတ်ပုံများ၊ သိမ်းထားသည့် ထည့်သွင်းမှုများ၊ ဆက်တင်များနှင့် အထောက်အထားများ။
+
+journal.window.export.ready.contents.light = ပါဝင်သည့်အရာများ — { $days }၊ { $files }၊ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များ၊ ဓာတ်ပုံများ၊ သိမ်းထားသည့် ထည့်သွင်းမှုများ၊ မစီမံရသေးသည့် မီဒီယာ၊ ဆက်တင်များနှင့် အထောက်အထားများ။ ချန်ထားသည်မှာ စီမံပြီး အသံနှင့် ဗီဒီယို { $omitted_size } ({ $omitted_files }) ဖြစ်သည်။
+
+journal.window.export.ready.contents.summary = ဤမိတ္တူတွင် ပါသည်များကို စစ်
+
+journal.window.export.ready.credentials = ဤမိတ္တူတွင် ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။ သိမ်းထားသည့်ဖိုင်ကို သီးသန့်ကီးကဲ့သို့ ထိန်းသိမ်းပြီး သိမ်းပြီးသည်နှင့် ပြင်ဆင်ထားသည့် မိတ္တူကို စွန့်ပစ်ပါ။ 24 နာရီကြာ အသုံးမပြုသည့် မိတ္တူကို အလိုအလျောက် ဖယ်ရှားမည်။
+
+journal.window.export.ready.discard = မိတ္တူ စွန့်ပစ်
+
+journal.window.export.ready.discard.active = ဒေါင်းလုဒ်လုပ်နေဆဲ ဖြစ်သည်။ မစွန့်ပစ်မီ လွှဲပြောင်းမှုကို အရင်ရပ်ပါ သို့မဟုတ် ပြီးသည်အထိ စောင့်ပါ။
+
+journal.window.export.ready.discard.keep = ဆက်သိမ်းထား
+
+journal.window.export.ready.discard.prompt = ပြင်ဆင်ထားသည့် ဤမိတ္တူကို စွန့်ပစ်ပြီး { $drive } မှာ { $size } လွတ်အောင် လုပ်မည်လား။
+
+journal.window.export.ready.discarded.body = { $drive } တွင် { $size } လွတ်သွားသည်။
+
+journal.window.export.ready.discarded.title = ပြင်ဆင်ထားသည့် မိတ္တူကို စွန့်ပစ်ပြီး
+
+journal.window.export.ready.download = မိတ္တူ ဒေါင်းလုဒ်လုပ်
+
+journal.window.export.ready.meta = { $mode } · { $size } · { $when } တွင် ပြင်ဆင်ခဲ့သည်
+
+journal.window.export.ready.save = မိတ္တူ သိမ်း…
+
+journal.window.export.ready.title = မိတ္တူ အသင့်ဖြစ်ပြီ
+
+journal.window.export.sized.ago = { $minutes } မိနစ်က တိုင်းထားသည် · { $days } · { $files }
+
+journal.window.export.sized.just.now = ခုလေးတင် တိုင်းထားသည် · { $days } · { $files }
+
+journal.window.export.space.both.macos = { $drive } မှာ { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+
+journal.window.export.space.both.other = { $drive } မှာ { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+
+journal.window.export.space.both.title = { $drive } တွင် နေရာလွတ် မလောက်ပါ
+
+journal.window.export.space.choose.another = အခြားနေရာ ရွေး
+
+journal.window.export.space.cli.macos = ဂျာနယ် လည်ပတ်နေသည့် mac ပေါ်က ဂျာနယ်အက်ပ်၏ ဂျာနယ်မီနူးတွင် "စီမံခန့်ခွဲရေး တာမီနယ် ဖွင့်" ကို ရွေးပြီး ဤအမိန့်ကို သုံးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာမှာ ဒုတိယမိတ္တူ မပြင်ဆင်ဘဲ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးပေးမည်။
+
+journal.window.export.space.cli.other = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်တွင် ဤအမိန့်ကို သုံးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာမှာ ဒုတိယမိတ္တူ မပြင်ဆင်ဘဲ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးပေးမည်။
+
+journal.window.export.space.cli.summary = ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူ
+
+journal.window.export.space.device.desktop.body = ဤမိတ္တူမှာ { $needed } ရှိပြီး ထိုဒရိုက်ဗ်မှာ { $free } လွတ်နေသည်။ အခြားဒရိုက်ဗ် ရွေးပါ၊ သို့မဟုတ် စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်ပါ။
+
+journal.window.export.space.device.desktop.body.light = ဤမိတ္တူမှာ { $needed } ရှိပြီး ထိုဒရိုက်ဗ်မှာ { $free } လွတ်နေသည်။ နေရာပိုလွတ်သည့် အခြားဒရိုက်ဗ်ကို ရွေးပါ။
+
+journal.window.export.space.device.desktop.title = ရွေးထားသည့် ဒရိုက်ဗ်မှာ နေရာလွတ် မလောက်ပါ
+
+journal.window.export.space.device.mobile.body = ဤမိတ္တူမှာ { $needed } ရှိပြီး ဤစက်မှာ { $free } လွတ်နေသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ရွေးပါ၊ ပြင်ပဒရိုက်ဗ်သို့ သိမ်းပါ သို့မဟုတ် ကွန်ပျူတာမှ ဒေါင်းလုဒ်လုပ်ပါ။
+
+journal.window.export.space.device.mobile.body.light = ဤမိတ္တူမှာ { $needed } ရှိပြီး ဤစက်မှာ { $free } လွတ်နေသည်။ နေရာလွတ်အောင်လုပ်ပါ၊ ပြင်ပဒရိုက်ဗ်သို့ သိမ်းပါ သို့မဟုတ် ကွန်ပျူတာမှ ဒေါင်းလုဒ်လုပ်ပါ။
+
+journal.window.export.space.device.mobile.title = ဤစက်မှာ နေရာလွတ် မလောက်ပါ
+
+journal.window.export.space.ok = { $drive } တွင် { $free } လွတ်သည် · မိတ္တူပြင်ဆင်ရန် { $needed } ခန့် လိုသည်
+
+journal.window.export.space.switch.light = စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ရွေး
+
+journal.window.export.space.tight.macos = မိတ္တူအပြည့် ပြင်ဆင်ရန် { $drive } တွင် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်။ ဤနေရာမှာ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်နိုင်သည်။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ မိတ္တူအပြည့်ကို ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးနိုင်သည်။
+
+journal.window.export.space.tight.other = မိတ္တူအပြည့် ပြင်ဆင်ရန် { $drive } တွင် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်။ ဤနေရာမှာ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်နိုင်သည်။ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ မိတ္တူအပြည့်ကို ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးနိုင်သည်။
+
+journal.window.export.space.tight.title = မိတ္တူအပြည့်အတွက် { $drive } တွင် နေရာလွတ် မလောက်ပါ
+
+journal.window.export.subtitle = ဆက်သိမ်းထားရန် သို့မဟုတ် အခြားကွန်ပျူတာသို့ ရွှေ့ရန် ဂျာနယ်၏ သယ်ယူနိုင်သည့် ZIP ဖိုင်ကို ပြင်ဆင်ပါ။
+
+journal.window.export.title = ထုတ်ယူ
+
+journal.window.export.transfer.awake = သိမ်းနေစဉ် ဤကွန်ပျူတာ အိပ်စက်မုဒ်သို့ မဝင်အောင် ထားနေသည်။
+
+journal.window.export.transfer.cancel = သိမ်းခြင်း ပယ်ဖျက်
+
+journal.window.export.transfer.cleanup.body = သိမ်းထားသည့် မိတ္တူကို စစ်ဆေးအတည်ပြုပြီးပါပြီ။ ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားလျှင် ဒစ်နေရာ လွတ်သွားပြီး အထောက်အထားမိတ္တူ အပိုကိုပါ ဖယ်ရှားမည်။
+
+journal.window.export.transfer.cleanup.discard = ပြင်ဆင်ထားသည့် မိတ္တူ စွန့်ပစ်
+
+journal.window.export.transfer.cleanup.keep = 24 နာရီ သိမ်းထား
+
+journal.window.export.transfer.cleanup.title = { $drive } တွင် { $size } ကို ယခု လွတ်အောင် လုပ်မည်လား။
+
+journal.window.export.transfer.destination = သိမ်းမည့်နေရာ — { $dest }
+
+journal.window.export.transfer.handed.body = သိမ်းပြီးကြောင်း Files အက်ပ်တွင် စစ်ပါ။ နေရာလွတ်ရန် ပြင်ဆင်ထားသည့် မိတ္တူကို ဤနေရာမှာ စွန့်ပစ်ပါ။
+
+journal.window.export.transfer.handed.provider.body = သိမ်းပြီးကြောင်း ထိုနေရာမှာ စစ်ပါ။ နေရာလွတ်ရန် ပြင်ဆင်ထားသည့် မိတ္တူကို ဤနေရာမှာ စွန့်ပစ်ပါ။
+
+journal.window.export.transfer.handed.provider.title = မိတ္တူကို ရွေးထားသည့်နေရာသို့ လွှဲပေးပြီး
+
+journal.window.export.transfer.handed.title = မိတ္တူကို Files သို့ လွှဲပေးပြီး
+
+journal.window.export.transfer.mobile.keep.open = ပမာဏများစွာ လွှဲပြောင်းနေစဉ် solstone အက်ပ်ကို ဖွင့်ထားပါ၊ သို့မဟုတ် ခေတ္တရပ်ပြီး နောက်မှ ဆက်လုပ်ပါ။
+
+journal.window.export.transfer.pause = ခေတ္တရပ်
+
+journal.window.export.transfer.paused.body = { $total } အနက် { $done } ကို ယခုထိ သိမ်းပြီးပါပြီ။ ဤစက်မှာ လုပ်ပြီးသမျှကို သိမ်းထားပြီး ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်မည်။
+
+journal.window.export.transfer.paused.disconnected = ဂျာနယ်နှင့် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်သည်နှင့် ဆက်လုပ်မည်။
+
+journal.window.export.transfer.paused.relay = ရီလေးသို့ ပြောင်းသွားသည်။ စက်တွင်းကွန်ရက်ပြင်ပတွင် ပမာဏများစွာ လွှဲပြောင်းရန် ပိုကြာသည်။
+
+journal.window.export.transfer.paused.title = လွှဲပြောင်းမှု ခေတ္တရပ်ထားသည်
+
+journal.window.export.transfer.progress.lan = { $total } အနက် { $done } · { $rate } · စက်တွင်းကွန်ရက်မှတစ်ဆင့်
+
+journal.window.export.transfer.progress.plain = { $total } အနက် { $done }
+
+journal.window.export.transfer.progress.relay = { $total } အနက် { $done } · { $rate } · ရီလေးမှတစ်ဆင့်
+
+journal.window.export.transfer.resume = လွှဲပြောင်းမှု ပြန်စ
+
+journal.window.export.transfer.reveal.explorer = File Explorer တွင် ပြ
+
+journal.window.export.transfer.reveal.files = Files တွင် ပြ
+
+journal.window.export.transfer.reveal.finder = Finder တွင် ပြ
+
+journal.window.export.transfer.rolling = လွှဲပြောင်းနေစဉ် ဤမိတ္တူက အသင့် ဆက်ရှိနေမည်။
+
+journal.window.export.transfer.saved.body = { $size } ကို သိမ်းပြီး ဂျာနယ်၏ စစ်ဆေးတန်ဖိုးနှင့် တိုက်စစ် အတည်ပြုထားသည်။
+
+journal.window.export.transfer.saved.title = မိတ္တူကို သိမ်းပြီး စစ်ဆေးအတည်ပြုပြီး
+
+journal.window.export.transfer.saving.computer = ဤကွန်ပျူတာသို့ သိမ်းနေသည်
+
+journal.window.export.transfer.saving.device = ဤစက်သို့ သိမ်းနေသည်
+
+journal.window.export.transfer.saving.mac = ဤ mac သို့ သိမ်းနေသည်
+
+journal.window.export.transfer.verifying = သိမ်းထားသည့် ဖိုင်ကို စစ်နေသည်…
+
+journal.window.export.try.again = ထပ်စမ်း
+
+journal.window.handoff.sme.already.enabled.detail = solstone.me ဖွင့်ထားပြီးဖြစ်သည်
+
+journal.window.handoff.sme.consent.link.prepare.failed.detail = solstone.me ဖွင့်ခြင်း မစနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.handoff.sme.outcome.guidance.expired = 15 မိနစ်ခန့်အတွင်း တောင်းဆိုမှုကို ခွင့်မပြုခဲ့ပါ။ အဆင်သင့်ဖြစ်လျှင် solstone.me ကို ထပ်ဖွင့်ပါ။
+
+journal.window.handoff.sme.outcome.guidance.local.error = ဤကွန်ပျူတာတွင် solstone.me ဖွင့်ခြင်း အပြီးမသတ်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.handoff.sme.outcome.guidance.malformed = services.solstone.app မှ တုံ့ပြန်ချက်ကို ဤကွန်ပျူတာက နားမလည်ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.handoff.sme.outcome.guidance.needs.subscription = ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးဖွင့်ပြီးမှ ဤနေရာသို့ ပြန်လာကာ solstone.me ကို ထပ်ဖွင့်ပါ။
+
+journal.window.handoff.sme.outcome.guidance.network.error = services.solstone.app ကို ချိတ်ဆက်၍ မရပါ။ ဤကွန်ပျူတာ၏ ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.handoff.sme.outcome.guidance.revoked = အဆင်သင့်ဖြစ်လျှင် ထပ်စမ်းပါ။
+
+journal.window.handoff.spl.outcome.guidance.expired = ဤဖွင့်သုံးရန်လင့်ခ် အလုပ်မလုပ်တော့ပါ။ ဖွင့်သုံးခြင်းကို အစမှ ပြန်စပါ။
+
+journal.window.handoff.spl.outcome.guidance.local.error = စက်တွင်း ဝန်ဆောင်မှု အခြေအနေကို ရေးမရပါ။ ဂျာနယ်၏ ခွင့်ပြုချက်များကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.handoff.spl.outcome.guidance.malformed = ဝန်ဆောင်မှု တုံ့ပြန်ချက်ကို နားမလည်ပါ။ solstone ကို အပ်ဒိတ်လုပ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.handoff.spl.outcome.guidance.network.error = ဝန်ဆောင်မှုကို ချိတ်ဆက်၍ မရပါ။ ကွန်ရက် ချိတ်ဆက်နိုင်မနိုင် စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.handoff.spl.outcome.guidance.pending = တောင်းဆိုမှု ပြီးသည်အထိ အတည်ပြုစာမျက်နှာကို ဖွင့်ထားပါ။
+
+journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = ဤဂျာနယ်ကို အခြားအထောက်အထားဖြင့် ပြင်ဆင်ထားပြီး ဖြစ်သည်။ ပြန်သတ်မှတ်ရန် အကူအညီဌာနကို ဆက်သွယ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = ဤဂျာနယ်၏ လုံခြုံရေးကီး ပြောင်းသွားပြီး အလိုအလျောက် ပြန်မှတ်ပုံတင်၍ မရသေးပါ။ အကူအညီဌာနကို ဆက်သွယ်ပါ။
+
+journal.window.handoff.spl.outcome.guidance.relay.unavailable = သီးသန့်ကွန်ရက် ဝန်ဆောင်မှုကို ယခု မသုံးနိုင်ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.handoff.spl.outcome.guidance.revoked = သဘောတူခွင့်ပြုချက် မရပါ။ အဆင်သင့်ဖြစ်လျှင် ဖွင့်သုံးခြင်းကို အစမှ ပြန်စပါ။
+
+journal.window.handoff.spl.private.link.already.enabled.detail = သီးသန့်ကွန်ရက်ကို ဖွင့်ထားပြီး ဖြစ်သည်
+
+journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = သဘောတူခွင့်ပြုရန် လင့်ခ်ကို မပြင်ဆင်နိုင်ခဲ့ပါ
+
+journal.window.handoff.spl.relay.rejected.with.status = ရီလေးက သီးသန့်ကွန်ရက်ကို အပြီးသတ် မပြင်ဆင်နိုင်ခဲ့ပါ (အမှား { $http_status })။
+
+journal.window.handoff.spp.expired = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဘရောက်ဇာမှာ အပြီးမလုပ်မီ ဖွင့်ရန်လင့်ခ် သက်တမ်းကုန်သွားသည်။ အစမှစရန် ထပ်ဖွင့်ပါ။
+
+journal.window.handoff.spp.local.error = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဂျာနယ်က ဆက်တင်ကို မသိမ်းနိုင်ခဲ့ပါ။ ထပ်ဖွင့်ပါ။
+
+journal.window.handoff.spp.malformed = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဝန်ဆောင်မှုစာမျက်နှာမှ တုံ့ပြန်ချက်ကို ဂျာနယ်က ဖတ်မရပါ။ ထပ်ဖွင့်ပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.handoff.spp.network.error = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဂျာနယ်က ဝန်ဆောင်မှုစာမျက်နှာကို ချိတ်ဆက်မရပါ။ ဂျာနယ်ရှိသည့် ကွန်ပျူတာ၏ ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်ဖွင့်ပါ။
+
+journal.window.handoff.spp.not.verified = ဟာ့ဒ်ဝဲ မှန်ကန်ကြောင်း သက်သေပြချက်ကို မစစ်ဆေးရသေးပါ။ စစ်ဆေးပြီးမှ စဉ်းစားမှု လုပ်ဆောင်နိုင်မည်။
+
+journal.window.handoff.spp.pending = ဘရောက်ဇာမှာ ဖွင့်ခြင်းကို အပြီးသတ်ပါ။
+
+journal.window.handoff.spp.revoked = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ အဆင်သင့်ဖြစ်လျှင် ထပ်ဖွင့်ပါ။
+
+journal.window.import.accessible.label.notebook = မှတ်စုစာအုပ်
+
+journal.window.import.accessible.name.choose.file.to.upload = အပ်လုဒ်တင်မည့် ဖိုင်ရွေး
+
+journal.window.import.accessible.name.close = ပိတ်
+
+journal.window.import.accessible.name.filter.by.month = လအလိုက် စစ်ထုတ်
+
+journal.window.import.answer.yes = ဟုတ်ကဲ့
+
+journal.window.import.apple.export.too.large = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဤအမိန့်ကို သုံးပါ။ { $slot2 }
+
+journal.window.import.apple.words.cancel.cancel = ပယ်ဖျက်
+
+journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close = ဤစာမျက်နှာကို ပိတ်လျှင်လည်း ဆက်လုပ်နေမည်။ မှတ်တမ်းရှည်လျှင် တစ်နာရီနှင့်အထက် ကြာနိုင်သည်။
+
+journal.window.import.apple.words.reading.reading.your.export = ထုတ်ယူထားသည့်ဖိုင်ကို ဖတ်နေသည်…
+
+journal.window.import.body.facet.apple.ask.make.body = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် ခန္ဓာကိုယ်ကဏ္ဍ ဖန်တီးမည်လား။
+
+journal.window.import.body.facet.apple.ask.named = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များကို { $facet_name } ဟု အမည်ပေးထားသည့် ကဏ္ဍတွင် သိမ်းမည်လား။
+
+journal.window.import.body.facet.apple.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍ အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် အသံပြန်ဖွင့်မည်လား။
+
+journal.window.import.body.facet.apple.files.named = ဤထုတ်ယူထားသည့်ဖိုင်ထဲက အားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသား အချက်အလက်များလည်း ပါသည်။ ထိုအထဲမှ အများဆုံး မည်မျှ ရွှေ့နိုင်သည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
+
+journal.window.import.body.facet.apple.no.means = ငြင်းလျှင် ကိုယ်လက်လေ့ကျင့်ခန်းနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်များတွင် မပြပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+
+journal.window.import.body.facet.apple.none.hint = ဤထည့်သွင်းမှုမှ ကိုယ်လက်လေ့ကျင့်ခန်းနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်များတွင် မပြပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+
+journal.window.import.body.facet.shared.answer.failed = အဖြေကို မသိမ်းနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.body.facet.shared.ask.make.body = ကိုယ်လက်လေ့ကျင့်ခန်းများအတွက် ခန္ဓာကိုယ်ကဏ္ဍ ဖန်တီးမည်လား။
+
+journal.window.import.body.facet.shared.ask.named = ကိုယ်လက်လေ့ကျင့်ခန်းများကို { $facet_name } ဟု အမည်ပေးထားသည့် ကဏ္ဍတွင် သိမ်းမည်လား။
+
+journal.window.import.body.facet.shared.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍကို အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်းများအတွက် အသံပြန်ဖွင့်မည်လား။
+
+journal.window.import.body.facet.shared.files.named = ဤဒေါင်းလုဒ်ထဲက ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသားများလည်း ပါသည်။ ထိုအထဲမှ မည်မျှ ရွှေ့မည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
+
+journal.window.import.body.facet.shared.heading = ကဏ္ဍ
+
+journal.window.import.body.facet.shared.no = မလုပ်ပါ
+
+journal.window.import.body.facet.shared.no.means = ငြင်းလျှင် ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို လုပ်ဆောင်ချက်များတွင် မပြပါ။ ၎င်းတို့မှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+
+journal.window.import.body.facet.shared.none.hint = ဤထည့်သွင်းမှုမှ ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို လုပ်ဆောင်ချက်များတွင် မပြပါ။ ၎င်းတို့မှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+
+journal.window.import.body.facet.shared.none.option = ကဏ္ဍ မထားပါ
+
+journal.window.import.body.facet.shared.offer.changed = ကြည့်ပြီးနောက် ကဏ္ဍမေးခွန်း ပြောင်းသွား၍ အဖြေကို မသိမ်းခဲ့ပါ။ ကတ်တွင် လက်ရှိအခြေအနေကို ပြထားသည်။
+
+journal.window.import.body.facet.shared.this.import = ဤထည့်သွင်းမှုအတွက် ကဏ္ဍ
+
+journal.window.import.body.facet.shared.unanswered = ကဏ္ဍမေးခွန်းကို အရင်ဖြေပြီး အစမ်းပြန်ကြည့်ပါ။
+
+journal.window.import.body.facet.shared.yes = ဟုတ်ကဲ့
+
+journal.window.import.body.history.busy = { $reason }{ $slot1 }ပြီးလျှင် ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.body.history.carried = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက ဆက်လုပ်ခဲ့သည်။
+
+journal.window.import.body.history.carried.running = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက ဆက်လုပ်နေသည်။
+
+journal.window.import.body.history.followed.done = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက{ $slot2 }နောက်မှ လုပ်ဆောင်ခဲ့သည်။
+
+journal.window.import.body.history.followed.running = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက{ $slot2 }ယခု လုပ်ဆောင်နေသည်။
+
+journal.window.import.body.history.partly.saved.many = ဂျာနယ်၏ အပိုင်း { $count }{ $slot1 }ခုကို အပြီးမသိမ်းနိုင်ခဲ့ပါ။ { $slot2 } မှ ထုတ်ယူထားသည့် ဖိုင်တစ်ခုခုကို ထပ်ထည့်သွင်းလျှင် ၎င်းတို့ကို ထပ်စမ်းမည်။
+
+journal.window.import.body.history.partly.saved.one = ဂျာနယ် အပိုင်း 1 ခု အပြီးမသိမ်းနိုင်ခဲ့ပါ။ { $slot1 } ထုတ်ယူဖိုင်တစ်ခုခု ထပ်ထည့်သွင်းလျှင် ထိုအပိုင်းကို ထပ်စမ်းမည်။
+
+journal.window.import.body.history.partly.saved.unknown = ဂျာနယ် အပိုင်းအချို့ အပြီးမသိမ်းနိုင်ခဲ့ပါ။ { $slot1 } မှ ထုတ်ယူထားသည့် ဖိုင်တစ်ခုခု ထပ်ထည့်သွင်းလျှင် ၎င်းတို့ကို ထပ်စမ်းမည်။
+
+journal.window.import.body.history.stopped.default = မပြီးမီ ရပ်သွားသည်။ အပြီးသတ်ရန် ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day }၊{ $slot2 }{ $clock }
+
+journal.window.import.body.label.didnt.start = မစခဲ့ပါ
+
+journal.window.import.body.label.failed = မထည့်သွင်းခဲ့ပါ
+
+journal.window.import.body.label.partly.saved = တစ်စိတ်တစ်ပိုင်း သိမ်းပြီး
+
+journal.window.import.body.label.saved = သိမ်းပြီး
+
+journal.window.import.body.label.stopped = ရပ်သွားသည်
+
+journal.window.import.body.phase.words.place.sorting.what.it.read = ဖတ်ခဲ့သည့် အချက်အလက်ကို စီနေသည်
+
+journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = အရင်ထည့်သွင်းမှုမှ ကျန်ခဲ့သည့် အချက်အလက်ကို စစ်နေသည်
+
+journal.window.import.body.phase.words.retry.trying.again.what.didn.t.save = မသိမ်းနိုင်ခဲ့သည့် အချက်အလက်ကို ထပ်သိမ်းနေသည်
+
+journal.window.import.body.phase.words.scan.reading.your.export = ထုတ်ယူထားသည့်ဖိုင်ကို ဖတ်နေသည်
+
+journal.window.import.body.phase.words.write.saving = သိမ်းနေသည်
+
+journal.window.import.body.status.reason.busy = အခြား { $slot1 } ထည့်သွင်းမှု လုပ်ဆောင်နေ၍ ယခုထည့်သွင်းမှု မစခဲ့ပါ။
+
+journal.window.import.body.status.reason.disk.full = မပြီးမီ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ ဒစ် ပြည့်သွားသည်။
+
+journal.window.import.body.status.reason.export.incomplete = ထုတ်ယူထားသည့်ဖိုင် မပြည့်စုံပုံရ၍ ဘာမှ မသိမ်းခဲ့ပါ။ { $slot1 } မှ ထပ်ထုတ်ယူပြီး မိတ္တူအသစ်ကို ထည့်သွင်းပါ။
+
+journal.window.import.body.status.reason.export.too.large = ဖြည်လိုက်လျှင် ဤဖိုင်က တစ်ကြိမ်လျှင် ဖတ်နိုင်သည့် အများဆုံး 68.7 { $slot1 } ထက် ကြီးသည်။
+
+journal.window.import.body.status.reason.export.unreadable = ထုတ်ယူထားသည့်ဖိုင်ကို မဖတ်နိုင်ခဲ့ပါ။ { $slot1 } မှ ထပ်ထုတ်ယူပြီး မိတ္တူအသစ်ကို ထည့်သွင်းပါ။
+
+journal.window.import.body.status.reason.facet = ရွေးထားသည့် ကဏ္ဍကို အသံပိတ်ထား၍ သို့မဟုတ် မရှိတော့၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
+
+journal.window.import.body.status.reason.go.ahead = သဘောတူခွင့်ပြုချက် မရ၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
+
+journal.window.import.body.status.reason.no.room = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာမှာ စရန် နေရာမလောက်၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။ နေရာလွတ်အောင်လုပ်ပြီး ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.body.status.reason.not.started = မစခဲ့၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
+
+journal.window.import.body.status.reason.not.this.import = ယခုထည့်သွင်းမှုတွင် ထိုဖိုင်မပါ၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
+
+journal.window.import.body.status.reason.other = မပြီးမီ ရပ်သွားသည်။
+
+journal.window.import.body.status.reason.permission = ထုတ်ယူထားသည့်ဖိုင်ကို ဂျာနယ်က ဖွင့်ခွင့် မရခဲ့ပါ။
+
+journal.window.import.body.status.reason.preview.again = အစမ်းကြည့်ပြီးနောက် ကဏ္ဍ၊ စံတော်ချိန်ဇုန် သို့မဟုတ် ထုတ်ယူထားသည့်ဖိုင် ပြောင်းသွား၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။ { $slot1 } ကတ်မှ ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.body.status.reason.whole.export = { $slot1 } ထည့်သွင်းမှုက ထုတ်ယူထားသည့်ဖိုင် တစ်ခုလုံးကို အမြဲဖတ်သည်။ ဘာမှ မထည့်သွင်းခဲ့ပါ။
+
+journal.window.import.body.status.reason.windows.not.saving = ဂျာနယ်၏ အပိုင်းများကို ဆက်တိုက် မသိမ်းနိုင်တာ များလွန်း၍ ရပ်သွားသည်။
+
+journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }နေရာလွတ်အောင်လုပ်ပြီး ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }အပြီးသတ်ရန် ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.body.status.upload.limit.mac = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဂျာနယ်အက်ပ်၏ ဂျာနယ်မီနူးတွင် "စီမံခန့်ခွဲရေး တာမီနယ် ဖွင့်" ကို ရွေးပြီး ဤအမိန့်ကို သုံးပါ။ { $slot2 }
+
+journal.window.import.body.status.upload.limit.other = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်မှာ ဤအမိန့်ကို သုံးပါ။ { $slot2 }
+
+journal.window.import.button.label.check.status = အခြေအနေ စစ်
+
+journal.window.import.button.label.choose.folder = ဖိုင်တွဲ ရွေး
+
+journal.window.import.button.label.next = ရှေ့သို့
+
+journal.window.import.button.label.prev = နောက်သို့
+
+journal.window.import.button.label.preview.import = ထည့်သွင်းမှု အစမ်းကြည့်
+
+journal.window.import.button.label.validate = မှန်ကန်မှု စစ်
+
+journal.window.import.column.heading.entries = ထည့်သွင်းချက်များ
+
+journal.window.import.column.heading.file = ဖိုင်
+
+journal.window.import.column.heading.imported.at = ထည့်သွင်းချိန်
+
+journal.window.import.column.heading.imported.to = ထည့်သွင်းရာ
+
+journal.window.import.column.heading.source = ရင်းမြစ်
+
+journal.window.import.column.heading.status = အခြေအနေ
+
+journal.window.import.consent.import.removal.erasenow.erase.now = ယခု အပြီးဖျက်
+
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုများကို ဖယ်မည်။ ၎င်းတို့၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုများကို ဖယ်မည်။ ၎င်းတို့၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = ဤထည့်သွင်းမှု၏ ကိုယ်ပိုင်အရာများကို အပြီးဖျက်မည်။
+
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = ယခုထည့်သွင်းမှုနှင့်သာ သက်ဆိုင်သည့် အောက်ပါတို့ကို ရွှေ့မည်။
+
+journal.window.import.consent.import.removal.movetotrash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
+
+journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = ထည့်သွင်းမှုတစ်ခုစီ၏ ကိုယ်ပိုင် အပိုင်းများ၊ သိမ်းထားသည့် မူရင်းဖိုင်နှင့် ထည့်သွင်းမှုမှတ်တမ်းရှိ ၎င်း၏အတန်းကို အပြီးဖျက်မည်။
+
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = ထည့်သွင်းမှုတစ်ခုစီ၏ ကိုယ်ပိုင် အပိုင်းများ၊ သိမ်းထားသည့် မူရင်းဖိုင်နှင့် ထည့်သွင်းမှုမှတ်တမ်းရှိ ၎င်း၏အတန်းကို ရွှေ့မည်။
+
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
+
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = ဂျာနယ်မှ ယခု ဖယ်ပြီး အမှိုက်ပုံးမှာ ခဏထားမည်။ အပြီးမဖျက်မချင်း ပြန်လည်ရယူနိုင်သည်။
+
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
+
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = ဂျာနယ်မှ ယခု ဖယ်ပြီး အမှိုက်ပုံးမှာ ခဏထားမည်။ အပြီးမဖျက်မချင်း တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
+
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = ယခုထည့်သွင်းမှုများမှ အချက်အလက်အချို့ ကျန်နိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = ယခုထည့်သွင်းမှုများမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ ကျန်နိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ဆက်စပ်လုပ်ဆောင်ချက်များမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ ရက်နှင့် ပတ်အလိုက် ရေးထားသည့်စာများကို ရှာဖွေမှုမှာ မပြတော့ပါ။ ဂျာနယ်က ကျန်သည့်အချက်အလက်ကို ရွေးထားသည့် စဉ်းစားမှုဖြင့် သုံးပြီး ပြန်ရေးမည်။
+
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = ဤထည့်သွင်းမှုမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများကို ဂျာနယ်၏ အခြားနေရာများမှ အပြီးမဖျက်ပါ။ ၎င်းကို ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲက မူလနေရာမှာ ဆက်ရှိမည်။ ၎င်းကို ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများကို ဂျာနယ်၏ အခြားနေရာများမှ အပြီးမဖျက်ပါ။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲက မူလနေရာမှာ ဆက်ရှိမည်။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
+
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ဆက်စပ်လုပ်ဆောင်ချက်များမှ ထည့်သွင်းမှုများကို ဖယ်မည်။ ၎င်းတို့၏ ရက်နှင့် ပတ်အလိုက် ရေးထားသည့်စာများကို ရှာဖွေမှုမှာ မပြတော့ပါ။ ဂျာနယ်က ကျန်သည့်အချက်အလက်ကို ရွေးထားသည့် စဉ်းစားမှုဖြင့် သုံးပြီး ပြန်ရေးမည်။
+
+journal.window.import.consent.import.removal.title.delete.this.import = ဤထည့်သွင်းမှုကို ဖျက်မည်လား။
+
+journal.window.import.consent.import.removal.title.erase.this.import.now = ဤထည့်သွင်းမှုကို ယခု အပြီးဖျက်မည်လား။
+
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = ယခုထည့်သွင်းခဲ့သမျှကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားမည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = ယခုထည့်သွင်းခဲ့သမျှ ဆက်ကျန်မည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+
+journal.window.import.consent.removal.again.apple.health.erase = Apple Health မှ ထုတ်ယူထားသည့် ဖိုင်တိုင်းတွင် မှတ်တမ်းအပြည့်အစုံ ပါသည်။ တစ်ဖိုင် ထပ်ထည့်သွင်းလျှင် ယခု အပြီးဖျက်လိုက်သည့် အချက်အလက်များ ပြန်ပါလာမည်။
+
+journal.window.import.consent.removal.again.apple.health.move = Apple Health မှ ထုတ်ယူထားသည့် ဖိုင်တိုင်းတွင် မှတ်တမ်းအပြည့်အစုံ ပါသည်။ တစ်ဖိုင် ထပ်ထည့်သွင်းလျှင် ယခု ဖျက်လိုက်သည့် အချက်အလက်များ ပြန်ပါလာမည်။
+
+journal.window.import.consent.removal.again.oura.erase = Oura နှင့် ထပ်တူညှိလျှင် ယခု အပြီးဖျက်လိုက်သည့် အချက်အလက်များ မပါပါ။ ထိုအချက်အလက်များ၏ ရက်အပိုင်းအခြားကို သတ်မှတ်ပြီး ထပ်တူညှိခိုင်းလျှင် ပြန်ပါလာမည်။
+
+journal.window.import.consent.removal.again.oura.move = Oura နှင့် ထပ်တူညှိလျှင် ယခု ဖျက်လိုက်သည့် အချက်အလက်များ မပါပါ။ ထိုအချက်အလက်များ၏ ရက်အပိုင်းအခြားကို သတ်မှတ်ပြီး ထပ်တူညှိခိုင်းလျှင် ပြန်ပါလာမည်။
+
+journal.window.import.consent.removal.again.strava.erase = Strava ဒေါင်းလုဒ်တစ်ခု ထပ်ထည့်သွင်းလျှင် ယခု အပြီးဖျက်လိုက်သည့် ကိုယ်လက်လေ့ကျင့်ခန်းများ ပြန်ပါလာမည်။
+
+journal.window.import.consent.removal.again.strava.move = Strava ဒေါင်းလုဒ်တစ်ခု ထပ်ထည့်သွင်းလျှင် ယခု ဖျက်လိုက်သည့် ကိုယ်လက်လေ့ကျင့်ခန်းများ ပြန်ပါလာမည်။
+
+journal.window.import.consent.removal.multiple.erase = { $quantity ->
+    *[other] ထည့်သွင်းမှု { $import_count } ခုကို ယခု အပြီးဖျက်မည်လား။
+}
+
+journal.window.import.consent.removal.multiple.move = { $quantity ->
+    *[other] ထည့်သွင်းမှု { $import_count } ခုကို ဖျက်မည်လား။
+}
+
+journal.window.import.consent.removal.storage.total = စုစုပေါင်း ပမာဏ { $storage }
+
+journal.window.import.content.fallback.activity.numbered = လုပ်ဆောင်ချက် { $number }
+
+journal.window.import.content.fallback.audio = အသံ ထည့်သွင်းမှု
+
+journal.window.import.content.fallback.conversation.numbered = စကားပြောဆိုမှု { $number }
+
+journal.window.import.content.fallback.conversation.segment = စကားပြောဆိုမှု အပိုင်း
+
+journal.window.import.content.fallback.event.untitled = အမည်မရှိသည့် အစီအစဉ်
+
+journal.window.import.content.fallback.image = ပုံ ထည့်သွင်းမှု
+
+journal.window.import.content.fallback.note = မှတ်စု
+
+journal.window.import.content.month.heading.count = { $quantity ->
+    *[other] { $month } { $year }၊ { $count } ခု
+}
+
+journal.window.import.content.speaker.assistant = လက်ထောက်
+
+journal.window.import.content.speaker.human = လူ
+
+journal.window.import.content.speaker.unknown = မသိရသေးပါ
+
+journal.window.import.content.speaker.you = သင်
+
+journal.window.import.content.type.audio = အသံ
+
+journal.window.import.content.type.conversation = စကားပြောဆိုမှု
+
+journal.window.import.content.type.document = စာရွက်စာတမ်း
+
+journal.window.import.content.type.event = အစီအစဉ်
+
+journal.window.import.content.type.highlight.group = အထူးမှတ်ချက်များ
+
+journal.window.import.content.type.image = ပုံ
+
+journal.window.import.content.type.note = မှတ်စု
+
+journal.window.import.content.type.pdf = pdf
+
+journal.window.import.detail.content.attendees = { $quantity ->
+    *[other] တက်ရောက်သူ { $count } ယောက်
+}
+
+journal.window.import.detail.content.duration.minutes = { $minutes } မိနစ်
+
+journal.window.import.detail.content.highlights = { $quantity ->
+    *[other] အထူးမှတ်ချက် { $count } ခု
+}
+
+journal.window.import.detail.content.messages = { $quantity ->
+    *[other] စာ { $count } စောင်
+}
+
+journal.window.import.detail.content.summary.count = { $quantity ->
+    *[other] { $source_name }၊ { $count } ခု
+}
+
+journal.window.import.detail.count.entities = { $quantity ->
+    *[other] မှတ်သားထားသည့် အရာ { $count } ခု
+}
+
+journal.window.import.detail.count.entries = { $quantity ->
+    *[other] ထည့်သွင်းချက် { $count } ခု
+}
+
+journal.window.import.detail.count.files = { $quantity ->
+    *[other] ဖိုင် { $count } ဖိုင်
+}
+
+journal.window.import.detail.duration.completed.day = { $quantity ->
+    *[other] { $count } ရက်အတွင်း ပြီးစီးခဲ့သည်
+}
+
+journal.window.import.detail.duration.completed.hour = { $quantity ->
+    *[other] { $count } နာရီအတွင်း ပြီးစီးခဲ့သည်
+}
+
+journal.window.import.detail.duration.completed.minute = { $quantity ->
+    *[other] { $count } မိနစ်အတွင်း ပြီးစီးခဲ့သည်
+}
+
+journal.window.import.detail.duration.completed.short = တစ်မိနစ်မပြည့်မီ ပြီးစီးခဲ့သည်
+
+journal.window.import.detail.duration.elapsed.day = { $quantity ->
+    *[other] { $count } ရက်
+}
+
+journal.window.import.detail.duration.elapsed.hour = { $quantity ->
+    *[other] { $count } နာရီ
+}
+
+journal.window.import.detail.duration.elapsed.minute = { $quantity ->
+    *[other] { $count } မိနစ်
+}
+
+journal.window.import.detail.duration.elapsed.short = တစ်မိနစ်မပြည့်
+
+journal.window.import.detail.heading.timestamp = ထည့်သွင်းမှု · { $date } · { $clock_time }
+
+journal.window.import.detail.merge.body.days.hidden = { $quantity ->
+    *[other] ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် { $count } ရက်စာကို စုစည်းဖိုင်တွင် ဖျောက်ထားခဲ့၍ ဤဂျာနယ်ထဲမှာလည်း ဖျောက်ထားသည်။
+}
+
+journal.window.import.detail.merge.clock.hours = { $quantity ->
+    *[other] { $source } မှ { $count } နာရီစာကို ပြသချိန် မှားနိုင်သည်။ သိမ်းထားခဲ့သည့် စံတော်ချိန်ဇုန်က { $source } အတွက် ဤဂျာနယ်တွင် သိမ်းထားသည့် ဇုန်နှင့် ကွာခြားသည်။
+}
+
+journal.window.import.detail.merge.clock.under.hour = { $source } မှ တစ်နာရီမပြည့်သည့် အချက်အလက်ကို ပြသချိန် မှားနိုင်သည်။ သိမ်းထားခဲ့သည့် စံတော်ချိန်ဇုန်က { $source } အတွက် ဤဂျာနယ်တွင် သိမ်းထားသည့် ဇုန်နှင့် ကွာခြားသည်။
+
+journal.window.import.detail.merge.copied = { $quantity ->
+    *[other] { $count } ခု မိတ္တူကူးပြီး
+}
+
+journal.window.import.detail.merge.created = { $quantity ->
+    *[other] { $count } ခု ဖန်တီးပြီး
+}
+
+journal.window.import.detail.merge.errored = { $quantity ->
+    *[other] { $count } ခုတွင် အမှားဖြစ်
+}
+
+journal.window.import.detail.merge.links.left.out = { $quantity ->
+    *[other] မှတ်သားထားသည့် အရာများ၏ ဆက်စပ်မှု { $count } ခု ချန်ထားခဲ့သည်
+}
+
+journal.window.import.detail.merge.merged = { $quantity ->
+    *[other] { $count } ခု ပေါင်းစည်းပြီး
+}
+
+journal.window.import.detail.merge.owner.collision = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူကို သာမန် မှတ်သားထားသည့် အရာအဖြစ် ထည့်ထားသည်။
+
+journal.window.import.detail.merge.owner.collision.staged = ဤဂျာနယ်ကို { $journal_owner } ပိုင်သည်။ ထည့်သွင်းလိုက်သည့် ဂျာနယ်တွင် ပိုင်ရှင်အဖြစ် { $archive_owner } ကို ဖော်ပြထားသည်။ ဤဂျာနယ်၏ ပိုင်ရှင် မပြောင်းပါ။ အခြားသူကို ပေါင်းစည်းရန် ရွေးထားပြီး ယခု မထည့်ခဲ့ပါ။
+
+journal.window.import.detail.merge.skipped = { $quantity ->
+    *[other] { $count } ခု ကျော်သွားသည်
+}
+
+journal.window.import.detail.merge.staged = { $quantity ->
+    *[other] { $count } ခု ပြင်ဆင်ထားသည်
+}
+
+journal.window.import.detail.merge.staged.omitted = { $quantity ->
+    *[other] နောက်ထပ် { $count } ခု ပြင်ဆင်ထားသည်
+}
+
+journal.window.import.detail.preview.other.units = { $count } { $unit }
+
+journal.window.import.detail.preview.pages.unavailable = { $quantity ->
+    *[other] စာမျက်နှာ { $count } မျက်နှာကို မထုတ်ယူနိုင်ခဲ့ပါ
+}
+
+journal.window.import.detail.preview.recordings = { $recording_quantity ->
+    *[other] { $day_quantity ->
+        *[other] { $days } ရက်အတွင်း အပိုင်း { $recordings } ခု
+    }
+}
+
+journal.window.import.detail.provenance.importer = { $source_type } ထည့်သွင်းကိရိယာ
+
+journal.window.import.detail.provenance.processed = { $finished_at } တွင် စီမံလုပ်ဆောင်ပြီး
+
+journal.window.import.field.label.context = နောက်ခံအကြောင်းအရာ
+
+journal.window.import.field.label.date = ရက်စွဲ
+
+journal.window.import.field.label.keep.originals = မူရင်းများ သိမ်းထား
+
+journal.window.import.field.label.manifest.filename = ဖိုင်စာရင်းအမည်
+
+journal.window.import.field.label.source = ရင်းမြစ်
+
+journal.window.import.field.label.time.zone.in.recording.filenames = အသံဖိုင်အမည်များ၏ စံတော်ချိန်ဇုန်
+
+journal.window.import.field.placeholder.e.g.paste.from.notes.app = ဥပမာ မှတ်စုအက်ပ်မှ ကူးထည့်ပါ
+
+journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ဥပမာ rae က joe နဲ့ နေ့လယ်စာစား
+
+journal.window.import.field.placeholder.e.g.weekly.planning = ဥပမာ အပတ်စဉ် အစီအစဉ်
+
+journal.window.import.field.placeholder.paste.text.here = ဤနေရာမှာ စာသား ကူးထည့်ပါ…
+
+journal.window.import.field.placeholder.search.items = အရာများ ရှာပါ…
+
+journal.window.import.guide.apple.health.line1 = { $slot1 } မှ ဖိုင်ထုတ်ယူပါ
+
+journal.window.import.guide.apple.health.line11 = မထည့်သွင်းမီ
+
+journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိပဋ္ဌာန် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်ထားပြီး အမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဂျာနယ်ဖိုင်တွဲမှာ သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူမှာလည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
+
+journal.window.import.guide.apple.health.line15 = ယခင်ဖိုင်ကို ထပ်ထည့်သွင်းလျှင် ဖျက်ထားသည်များသာ ပြန်ပါမည်။ ဖိုင်အသစ်ထည့်လျှင် အသစ်များပါ ထပ်ဝင်မည်။ ခန္ဓာကိုယ်စာမျက်နှာမှာ ဖျောက်ထားသည့် ရက်များ ဆက်ဖျောက်ထားမည်။
+
+journal.window.import.guide.apple.health.line3 = iphone မှာ { $slot1 } အက်ပ်ကို ဖွင့်ပါ
+
+journal.window.import.guide.apple.health.line4 = { $slot1 } ကို နှိပ်ပြီး ညာဘက်အပေါ်က ပုံ သို့မဟုတ် အမည်အတိုကို နှိပ်ပါ
+
+journal.window.import.guide.apple.health.line5 = { $slot1 } ကို နှိပ်ပြီး { $slot2 } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
+
+journal.window.import.guide.apple.health.line6 = { $slot1 } ကို ဤကွန်ပျူတာသို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files မှာ သိမ်းပြီး ကူးယူနိုင်သည်
+
+journal.window.import.guide.apple.health.line7 = ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.apple.health.line9 = ချက်ချင်းနီးပါး ပြီးသွားပြီး ဖိုင် အလွန်သေးလျှင် ထုတ်ယူမှု မအောင်မြင်ပါ။ ထပ်ထုတ်ယူပါ။
+
+journal.window.import.guide.chatgpt.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
+
+journal.window.import.guide.chatgpt.line10 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) ကို ဖွင့်ပါ
+
+journal.window.import.guide.chatgpt.line4 = ဘယ်ဘက်အောက်ထောင့်က ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
+
+journal.window.import.guide.chatgpt.line5 = { $slot1 } ကို ရွေးပါ
+
+journal.window.import.guide.chatgpt.line6 = { $slot1 } သို့ သွားပါ
+
+journal.window.import.guide.chatgpt.line7 = { $slot1 } ကို နှိပ်ပါ
+
+journal.window.import.guide.chatgpt.line8 = ဒေါင်းလုဒ်လင့်ခ်ပါသည့် အီးမေးလ် ရောက်လာမည်။ မိနစ်အနည်းငယ် ကြာနိုင်သည်
+
+journal.window.import.guide.chatgpt.line9 = အီးမေးလ်ထဲက { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+
+journal.window.import.guide.claude.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
+
+journal.window.import.guide.claude.line10 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) ကို ဖွင့်ပါ
+
+journal.window.import.guide.claude.line4 = ဘယ်ဘက်အောက်ထောင့်က ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
+
+journal.window.import.guide.claude.line5 = { $slot1 } ကို ရွေးပါ
+
+journal.window.import.guide.claude.line6 = ဘေးဘက်စာရင်းတွင် { $slot1 } ကို ရွေးပြီး { $slot2 } အပိုင်းအထိ ရွှေ့ပါ
+
+journal.window.import.guide.claude.line7 = { $slot1 } ကို နှိပ်ပါ
+
+journal.window.import.guide.claude.line8 = ဒေါင်းလုဒ်လင့်ခ်ပါသည့် အီးမေးလ် ရောက်လာမည်
+
+journal.window.import.guide.claude.line9 = အီးမေးလ်ထဲက { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+
+journal.window.import.guide.gemini.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
+
+journal.window.import.guide.gemini.line10 = ရပြီဆိုလျှင် { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+
+journal.window.import.guide.gemini.line11 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 }) သို့ သွားပါ
+
+journal.window.import.guide.gemini.line4 = { $slot1 } ကို နှိပ်ပါ
+
+journal.window.import.guide.gemini.line5 = အောက်သို့ ရွှေ့ပြီး { $slot1 } ကိုသာ ရွေးပါ
+
+journal.window.import.guide.gemini.line6 = { $slot1 } ကို နှိပ်ပြီး { $slot2 } မှလွဲ၍ အခြားရွေးထားသည်များကို ဖြုတ်ပါ
+
+journal.window.import.guide.gemini.line7 = { $slot1 } ကို နှိပ်ပါ။ အောက်သို့ ရွှေ့ပြီး { $slot2 } ကို နှိပ်ပါ
+
+journal.window.import.guide.gemini.line8 = { $slot1 }၊ ဖိုင်အမျိုးအစား { $slot2 } နှင့် လိုချင်သည့် ဖိုင်အရွယ်အစားကို ရွေးပါ
+
+journal.window.import.guide.gemini.line9 = { $slot1 } ကို နှိပ်ပါ။ မှတ်တမ်းပမာဏပေါ် မူတည်၍ မိနစ်ပိုင်းမှ နာရီပိုင်းအထိ ကြာနိုင်သည်
+
+journal.window.import.guide.ics.line1 = { $slot1 }
+
+journal.window.import.guide.ics.line10 = ထုတ်ယူလိုသည့် ပြက္ခဒိန်ကို ဘေးဘက်စာရင်းမှာ ရွေးပါ
+
+journal.window.import.guide.ics.line11 = { $slot1 } သို့ သွားပါ
+
+journal.window.import.guide.ics.line12 = { $slot1 } ဖိုင်ကို သိမ်းပါ
+
+journal.window.import.guide.ics.line13 = ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.ics.line15 = { $slot1 }
+
+journal.window.import.guide.ics.line17 = [{ $slot1 } ပြက္ခဒိန်]({ $slot2 }) ကို ဖွင့်ပါ
+
+journal.window.import.guide.ics.line18 = { $slot1 } သို့ သွားပါ
+
+journal.window.import.guide.ics.line19 = { $slot1 } ကို ရွေးပါ
+
+journal.window.import.guide.ics.line20 = { $slot1 } အောက်မှာ ပြက္ခဒိန်ကို ရွေးပြီး { $slot2 } ကို ရွေးပါ
+
+journal.window.import.guide.ics.line21 = ဒေါင်းလုဒ်လုပ်ရန် { $slot1 } လင့်ခ်ကို နှိပ်ပါ
+
+journal.window.import.guide.ics.line22 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.ics.line3 = [{ $slot1 } ဆက်တင်များ]({ $slot2 }) ကို ဖွင့်ပါ
+
+journal.window.import.guide.ics.line4 = { $slot1 } ကို နှိပ်ပါ။ ပြက္ခဒိန်တစ်ခုစီအတွက် { $slot3 } ဖိုင်များပါသည့် { $slot2 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်မည်
+
+journal.window.import.guide.ics.line5 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.guide.ics.line7 = { $slot1 }
+
+journal.window.import.guide.ics.line9 = Mac မှာ { $slot1 } အက်ပ်ကို ဖွင့်ပါ
+
+journal.window.import.guide.journal.archive.line1 = ဂျာနယ် ရွှေ့ခြင်း
+
+journal.window.import.guide.journal.archive.line3 = ရွှေ့လိုသည့် ဂျာနယ်၏ ထည့်သွင်းမှုစာမျက်နှာကို ဖွင့်ပါ။
+
+journal.window.import.guide.journal.archive.line4 = { $slot1 } ကို ရွေးပြီး { $slot2 } ကို ရွေးပါ။
+
+journal.window.import.guide.journal.archive.line5 = ဒေါင်းလုဒ်လုပ်ထားသည့် { $slot1 } ကို ဤဂျာနယ်သို့ ယူလာပါ။
+
+journal.window.import.guide.journal.archive.line6 = { $slot1 } ကို ဤနေရာမှာ တင်ပါ။ ပါဝင်သည့်ရက်များကို စစ်ရန် { $slot2 } ကို ရွေးပြီး ပေါင်းစည်းရန် { $slot3 } ကို ရွေးပါ။
+
+journal.window.import.guide.journal.archive.line8 = အခြားဂျာနယ်က အခြားကွန်ပျူတာမှာ ရှိလျှင် ထိုဂျာနယ်၏ ထည့်သွင်းမှုစာမျက်နှာမှ { $slot1 } ကို အရင် ဒေါင်းလုဒ်လုပ်ပြီး ဤနေရာမှာ တင်ပါ။
+
+journal.window.import.guide.journal.archive.v2.heading = အခြားဂျာနယ်မှ ထုတ်ယူထားသည့်ဖိုင်ကို ပေါင်းစည်း
+
+journal.window.import.guide.journal.archive.v2.intro = ပေါင်းစည်းလျှင် ဤဂျာနယ်ထဲသို့ ထပ်ထည့်မည်။ ရှိပြီးသားကို အရင်အခြေအနေသို့ ပြန်မပြောင်းနိုင်ပါ။
+
+journal.window.import.guide.journal.archive.v2.note = .zip ဖိုင်သည် ဖတ်နိုင်သည့် ဂျာနယ်မိတ္တူ ဖြစ်သည်။ ပေါင်းစည်းပြီးလျှင် ဒေါင်းလုဒ်များထဲမှ ဖယ်ရှားပါ။
+
+journal.window.import.guide.journal.archive.v2.step1 = အခြားဂျာနယ်တွင် .zip မိတ္တူအပြည့် ပြင်ဆင်ရန် ထုတ်ယူရာ စာမျက်နှာကို ဖွင့်ပါ။
+
+journal.window.import.guide.journal.archive.v2.step2 = အဲဒီ .zip ဖိုင်ကို ဤကွန်ပျူတာသို့ ယူလာပြီး အောက်တွင် အပ်လုဒ်တင်ပါ။
+
+journal.window.import.guide.journal.archive.v2.step3 = ဖိုင်ထဲတွင် ပါသည့်အရာများကို စစ်ရန် အစမ်းကြည့်ကို ရွေးပါ။ ဤဂျာနယ်ထဲသို့ ပေါင်းစည်းရန် အတည်ပြုပါ။
+
+journal.window.import.guide.step.number = အဆင့် { $step_number }
+
+journal.window.import.guide.strava.line1 = { $slot1 } မှ ဖိုင်ဒေါင်းလုဒ်လုပ်ပါ
+
+journal.window.import.guide.strava.line10 = ဓာတ်ပုံနှင့် အခြားအရာများ ပါ၍ ဒေါင်းလုဒ်ဖိုင် ကြီးနိုင်သည်။ ဤထည့်သွင်းမှုက အထဲရှိ ကိုယ်လက်လေ့ကျင့်ခန်းစာရင်း { $slot1 } ကိုသာ ဖွင့်သည်။ အခြားအရာများကို မတင်လိုလျှင် ဖိုင်ကို ဖြည်ပြီး ထိုဖိုင်ကိုသာ တင်ပါ။
+
+journal.window.import.guide.strava.line12 = မထည့်သွင်းမီ
+
+journal.window.import.guide.strava.line14 = ကိုယ်လက်လေ့ကျင့်ခန်းများကို ဂျာနယ်ဖိုင်တွဲမှာ သိမ်းသည်။ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ၎င်းတို့ပါပြီး ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူထဲမှာလည်း ပါသည်။ ထည့်သွင်းပြီးနောက် { $slot1 } ဒေါင်းလုဒ်ဖိုင်ကို မသိမ်းထားပါ။
+
+journal.window.import.guide.strava.line3 = ကွန်ပျူတာမှာ strava.com သို့ ဝင်ပါ။ { $slot1 } က ဝက်ဘ်ဆိုက်မှာသာ ဒေါင်းလုဒ်ပေးသည်။ အက်ပ်မှာ မရပါ
+
+journal.window.import.guide.strava.line4 = ညာဘက်အပေါ်ရှိ အမည်ပေါ်သို့ ညွှန်တံတင်ပြီး { $slot1 } ကို ရွေးပါ
+
+journal.window.import.guide.strava.line5 = { $slot1 } ကို ရွေးပြီး { $slot3 } အောက်မှာ { $slot2 } ကို ရွေးပါ
+
+journal.window.import.guide.strava.line6 = { $slot1 } ကို ရွေးပါ
+
+journal.window.import.guide.strava.line7 = { $slot1 } က လင့်ခ်ကို အီးမေးလ်ဖြင့် ပို့မည်။ နာရီအနည်းငယ် ကြာနိုင်သည်။ { $slot2 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+
+journal.window.import.guide.strava.line8 = ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+
+journal.window.import.handoff.busy = အက်ပ်က ဖိုင်များ ထည့်နေဆဲဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.import.handoff.cancelled = ဖိုင် မရွေးထားပါ
+
+journal.window.import.handoff.date = ရက်စွဲ ရွေးပါ။ ဂျာနယ်ကို ရွေးစေလိုလျှင် အကွက်ကို ချန်ထားပါ။
+
+journal.window.import.handoff.delivered = { $name } ဂျာနယ်ထဲ ရောက်ပါပြီ
+
+journal.window.import.handoff.device = { $device } မှ
+
+journal.window.import.handoff.health.expiry = ဆိုင်းထားသည့် မိတ္တူကို ဂျာနယ်က မဖယ်ရှားမီ ဤထုတ်ယူထားသည့်ဖိုင်ကို တစ်နာရီအတွင်း စစ်ဆေးပါ။
+
+journal.window.import.handoff.health.review = Apple Health ထည့်သွင်းမှု စစ်ဆေး
+
+journal.window.import.handoff.health.unavailable = ထုတ်ယူထားသည့် ဤဖိုင်ကို ဖွင့်မရပါ။ စစ်ဆေးရန် ထပ်ရွေးပါ။
+
+journal.window.import.handoff.notebook = မှတ်စုစာအုပ် အမည် (မဖြည့်လည်းရသည်)
+
+journal.window.import.handoff.origin.android = android အတွက် solstone အက်ပ်မှ
+
+journal.window.import.handoff.origin.browser = ဘရောက်ဇာမှ
+
+journal.window.import.handoff.origin.cli = အမိန့်ပေးလိုင်းမှ
+
+journal.window.import.handoff.origin.desktop = ကွန်ပျူတာမှ
+
+journal.window.import.handoff.origin.ios = iphone နှင့် ipad အတွက် solstone အက်ပ်မှ
+
+journal.window.import.handoff.origin.linux = linux အတွက် solstone အက်ပ်မှ
+
+journal.window.import.handoff.origin.macos = mac အတွက် solstone အက်ပ်မှ
+
+journal.window.import.handoff.origin.mobile = မိုဘိုင်းစက်မှ
+
+journal.window.import.handoff.origin.windows = windows အတွက် solstone အက်ပ်မှ
+
+journal.window.import.handoff.refused = အက်ပ်က ဤဖိုင်ကို မထည့်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.handoff.sending = { $name } ကို ပို့နေသည်
+
+journal.window.import.handoff.waiting = { $name } ကို ပို့ရန် စောင့်နေသည်
+
+journal.window.import.history.archive.left.out = { $quantity ->
+    *[other] စုစည်းဖိုင်ထဲက { $count } ခု ချန်ထားခဲ့သည်
+}
+
+journal.window.import.history.archive.processing = { $quantity ->
+    *[other] { $count } ခု စီမံလုပ်ဆောင်ရန် စောင့်နေသည်
+}
+
+journal.window.import.history.archive.rejected = { $quantity ->
+    *[other] အပိုင်း { $count } ခု လက်မခံပါ
+}
+
+journal.window.import.history.archive.remaining = { $quantity ->
+    *[other] { $count } ခု သိမ်းရန် ကျန်သည်
+}
+
+journal.window.import.history.archive.saved = { $quantity ->
+    *[other] အပိုင်း { $count } ခု သိမ်းပြီး
+}
+
+journal.window.import.history.archive.unavailable = { $quantity ->
+    *[other] { $count } ခု မရနိုင်ပါ
+}
+
+journal.window.import.history.count.entries.unknown = { $import_quantity ->
+    *[other] ထည့်သွင်းမှု { $imports } ခု၊ —။
+}
+
+journal.window.import.history.count.summary = { $import_quantity ->
+    *[other] { $entry_quantity ->
+        *[other] ထည့်သွင်းမှု { $imports } ခု၊ ထည့်သွင်းချက် { $entries } ခု။
+    }
+}
+
+journal.window.import.history.load.more.count = { $total_quantity ->
+    *[other] { $shown_quantity ->
+        *[other] နောက်ထပ်ပြ ({ $total_count } ခုအနက် { $shown_count } ခု ပြထားသည်)
+    }
+}
+
+journal.window.import.history.stalled.import = ဆက်မလုပ်နိုင်ဘဲ ရပ်နေသည်။ 10 မိနစ်အတွင်း အခြေအနေ မပြောင်းပါ။ ထည့်သွင်းမှု ID { $import_id }။
+
+journal.window.import.import.delete.copy.back.back = နောက်သို့
+
+journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = ထည့်သွင်းခဲ့သည့် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်
+
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ရွှေ့နေပြီ သို့မဟုတ် အပြီးဖျက်နေပြီ။ တစ်မိနစ်နေမှ စာမျက်နှာပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.cancel.cancel = ပယ်ဖျက်
+
+journal.window.import.import.delete.copy.delete.delete = ဖျက်
+
+journal.window.import.import.delete.copy.done.done = ပြီးပြီ
+
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = ထည့်သွင်းနေဆဲဖြစ်၍ အပြီးမဖျက်ခဲ့ပါ။ ထည့်သွင်းပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = အပြီးမဖျက်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = ခန္ဓာကိုယ်စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်သည် ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူညှိလျှင်လည်း ဆက်ဖျောက်ထားမည်။
+
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ထည့်သွင်းနေဆဲဖြစ်၍ မရွှေ့ခဲ့ပါ။ ထည့်သွင်းပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.import.import.delete.copy.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပါပြီ။
+
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+
+journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+
+journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။
+
+journal.window.import.import.delete.copy.message.they.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.message.they.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပါပြီ။
+
+journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = အမှိုက်ပုံးထဲမှာ သီးသန့် ရှိနေသည့် ၎င်း၏ အပိုင်းများကိုပါ တစ်ပါတည်း အပြီးဖျက်မည်။
+
+journal.window.import.import.delete.copy.opentrash.open.trash = အမှိုက်ပုံး ဖွင့်
+
+journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = သိမ်းထားသည့် မူရင်းဖိုင်
+
+journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = မရွှေ့ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.import.delete.copy.recover.recover = ပြန်လည်ရယူ
+
+journal.window.import.import.delete.copy.row.its.row.in.your.import.history = ထည့်သွင်းမှုမှတ်တမ်းရှိ ၎င်း၏အတန်း
+
+journal.window.import.import.delete.copy.segmentsunknown.the.segments.it.brought.in = ထည့်သွင်းခဲ့သည့် အပိုင်းများ
+
+journal.window.import.import.delete.copy.select.select = ရွေး
+
+journal.window.import.import.delete.copy.selectall.select.all = အားလုံး ရွေး
+
+journal.window.import.import.delete.copy.title.couldn.t.erase.those = အပြီးမဖျက်နိုင်ခဲ့ပါ
+
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
+
+journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
+
+journal.window.import.import.delete.copy.title.couldn.t.recover.those = ပြန်လည်မရယူနိုင်ခဲ့ပါ
+
+journal.window.import.import.delete.copy.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+
+journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
+
+journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = ထည့်သွင်းခဲ့သည့် ကိုယ်လက်လေ့ကျင့်ခန်းများ
+
+journal.window.import.import.source.names.audio.archive.audio.archive = အသံမှတ်တမ်းစု
+
+journal.window.import.import.source.names.audio.audio.folder = အသံဖိုင်တွဲ
+
+journal.window.import.import.source.names.document.document = စာရွက်စာတမ်း
+
+journal.window.import.import.source.names.ics.calendar = ပြက္ခဒိန်
+
+journal.window.import.import.source.names.image.image = ပုံ
+
+journal.window.import.import.source.names.journal.archive.journal = ဂျာနယ်
+
+journal.window.import.import.source.names.quick.quick.import = အမြန်ထည့်သွင်းမှု
+
+journal.window.import.import.source.names.recording.meeting.audio = အစည်းအဝေးအသံ
+
+journal.window.import.import.source.names.text.text = စာသား
+
+journal.window.import.import.view.choose.the.time.zone.in.the = အသံဖိုင်အမည်များ၏ စံတော်ချိန်ဇုန်ကို ရွေးပါ သို့မဟုတ် ဖိုင်စာရင်းအမည် ထည့်ပါ။
+
+journal.window.import.import.view.could.not.read.the.archive.size = စုစည်းဖိုင်၏ ပမာဏကို ဖတ်မရပါ
+
+journal.window.import.import.view.could.not.read.the.import.size = ထည့်သွင်းမည့် ပမာဏကို ဖတ်မရပါ
+
+journal.window.import.import.view.import.failed = ထည့်သွင်းမှု မအောင်မြင်ပါ
+
+journal.window.import.import.view.import.status.unavailable = ထည့်သွင်းမှု အခြေအနေ မရနိုင်ပါ
+
+journal.window.import.import.view.import.unconfirmed = ထည့်သွင်းမှုကို အတည်မပြုရသေးပါ
+
+journal.window.import.import.view.nothing.new = အသစ် မရှိပါ
+
+journal.window.import.import.view.path.not.found = ဖိုင်လမ်းကြောင်း မတွေ့ပါ
+
+journal.window.import.import.view.please.enter.the.path.to.your = ဖိုင်တွဲ၏ လမ်းကြောင်းကို ထည့်ပါ။
+
+journal.window.import.import.view.please.select.a.file.to.import = ထည့်သွင်းမည့် ဖိုင်ကို ရွေးပါ။
+
+journal.window.import.import.view.recordings.saved = ထည့်သွင်းမှု သိမ်းပြီး
+
+journal.window.import.import.view.recordings.saved.processing.continues = အသံဖိုင်များ သိမ်းပြီး၊ ဆက်စီမံနေသည်
+
+journal.window.import.import.view.validation.failed = မှန်ကန်မှု စစ်ဆေးချက် မအောင်မြင်ပါ
+
+journal.window.import.journal.archive.confirm.action = ဂျာနယ်ထဲသို့ ပေါင်းစည်း
+
+journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
+    *[other] ဤဂျာနယ်ထဲသို့ { $days } ရက်စာ၊ လူများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများ ဝင်လာမည်။ ပေါင်းစည်းပြီးလျှင် မူလအတိုင်း ပြန်ထား၍ မရသလို ထည့်သွင်းမှုတစ်ခုအဖြစ်လည်း ဖယ်ရှား၍ မရပါ။ ဤဂျာနယ်၏ ဆက်တင်များ၊ ချိတ်ဆက်မှုများနှင့် အရန်မိတ္တူတို့ ယခင်အတိုင်း ရှိမည်။
+}
+
+journal.window.import.journal.archive.confirm.body.generic = ဤဂျာနယ်ထဲသို့ ရက်အလိုက် မှတ်တမ်းများ၊ လူများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများ ဝင်လာမည်။ ပေါင်းစည်းပြီးလျှင် မူလအတိုင်း ပြန်ထား၍ မရသလို ထည့်သွင်းမှုတစ်ခုအဖြစ်လည်း ဖယ်ရှား၍ မရပါ။ ဤဂျာနယ်၏ ဆက်တင်များ၊ ချိတ်ဆက်မှုများနှင့် အရန်မိတ္တူတို့ ယခင်အတိုင်း ရှိမည်။
+
+journal.window.import.journal.archive.confirm.cancel = သီးသန့် ဆက်ထား
+
+journal.window.import.journal.archive.confirm.title = ထုတ်ယူထားသည့် ဤဖိုင်ကို ဂျာနယ်ထဲသို့ ပေါင်းစည်းမည်လား။
+
+journal.window.import.journal.archive.start.merge = ပေါင်းစည်းမှု စတင်
+
+journal.window.import.label.source.obsidian = { $slot1 }
+
+journal.window.import.label.source.oura = { $slot1 }
+
+journal.window.import.label.source.plaud = { $slot1 }
+
+journal.window.import.link.label.back.to.imports = ← ထည့်သွင်းမှုများသို့
+
+journal.window.import.link.label.back.to.sources = ← ရင်းမြစ်များသို့
+
+journal.window.import.link.label.browse.what.was.imported = ထည့်သွင်းထားသည်များ လှန်ကြည့် →
+
+journal.window.import.link.label.choose.a.source = ရင်းမြစ် ရွေး →
+
+journal.window.import.link.label.download.this.journal = ဤဂျာနယ်ကို ဒေါင်းလုဒ်လုပ်
+
+journal.window.import.link.label.import.another.source = နောက်ထပ် ရင်းမြစ် ထည့်သွင်း
+
+journal.window.import.link.label.open.export = ထုတ်ယူရာ စာမျက်နှာ ဖွင့်
+
+journal.window.import.link.label.see.it.in.the.body.app = ခန္ဓာကိုယ်အက်ပ်မှာ ကြည့် →
+
+journal.window.import.link.label.see.when.your.devices.last.added.something = စက်များမှ နောက်ဆုံး ထည့်ခဲ့သည့်အချိန် ကြည့် →
+
+journal.window.import.link.label.view.imported.content = ထည့်သွင်းထားသည်များ ကြည့်
+
+journal.window.import.option.label.all.months = လအားလုံး
+
+journal.window.import.option.label.all.sources = ရင်းမြစ်အားလုံး
+
+journal.window.import.option.label.choose.a.time.zone = စံတော်ချိန်ဇုန် ရွေး
+
+journal.window.import.owner.desc.import.from.any.source.above = အထက်ပါ ရင်းမြစ်တစ်ခုခုမှ ထည့်သွင်းပါ။
+
+journal.window.import.owner.heading.couldn.t.load.your.import.history = ထည့်သွင်းမှုမှတ်တမ်းကို ဖွင့်မရပါ
+
+journal.window.import.owner.heading.no.imports.match.this.filter = စစ်ထုတ်မှုနှင့် ကိုက်သည့် ထည့်သွင်းမှု မရှိပါ
+
+journal.window.import.owner.heading.no.imports.yet = ထည့်သွင်းမှု မရှိသေးပါ
+
+journal.window.import.owner.message.check.your.import.history.before.trying = ထပ်မစမ်းမီ ထည့်သွင်းမှုမှတ်တမ်းကို စစ်ပါ။
+
+journal.window.import.owner.title.upload.interrupted = အပ်လုဒ် ပြတ်တောက်သွားသည်
+
+journal.window.import.ox.detail.back.to.imports = ထည့်သွင်းမှုများသို့ ပြန်သွား
+
+journal.window.import.ox.detail.checking = { $name } တွင် ပါသည့်အရာကို စစ်နေသည်…
+
+journal.window.import.ox.detail.context.hint = နောက်မှ ပိုရှာရလွယ်စေရန် ဤအရာအကြောင်း မှတ်စုတို
+
+journal.window.import.ox.detail.context.label = နောက်ခံအကြောင်းအရာ (မဖြည့်လည်းရသည်)
+
+journal.window.import.ox.detail.discard.body = မစရသေးသည့် ဖိုင်ကို ဂျာနယ်မှ ဖယ်ရှားမည်။ ဘာမှ မထည့်သွင်းရသေးပါ။
+
+journal.window.import.ox.detail.discard.button = ဆိုင်းထားသည့် မိတ္တူ စွန့်ပစ်
+
+journal.window.import.ox.detail.discard.cancel = ပယ်ဖျက်
+
+journal.window.import.ox.detail.discard.confirm = စွန့်ပစ်
+
+journal.window.import.ox.detail.discard.title = ဆိုင်းထားသည့် ဤမိတ္တူကို စွန့်ပစ်မည်လား။
+
+journal.window.import.ox.detail.expired.badge = သက်တမ်းကုန်ပြီ
+
+journal.window.import.ox.detail.expired.body = တစ်နာရီကြာအောင် မစခဲ့၍ ဆိုင်းထားသည့် ဤမိတ္တူကို ဖယ်ရှားခဲ့သည်။
+
+journal.window.import.ox.detail.expired.recovery = solstone အက်ပ်မှ ထည့်ခဲ့လျှင် ထပ်ပို့ရန် ထိုအက်ပ်မှာ ထည့်သွင်းမှုကို ဖွင့်ပါ။ သို့မဟုတ် ထည့်သွင်းမှုများသို့ ပြန်သွားပြီး ဖိုင်ပြန်ရွေးပါ။
+
+journal.window.import.ox.detail.expiry.note = မစဘဲ ထွက်သွားလျှင် ဂျာနယ်က ဆိုင်းထားသည့် မိတ္တူကို တစ်နာရီအကြာတွင် ဖယ်ရှားမည်။
+
+journal.window.import.ox.detail.facet.label = ဘယ်ကဏ္ဍမှာ ထည့်မလဲ။
+
+journal.window.import.ox.detail.found.heading = ဂျာနယ်က တွေ့သည့်အရာများ
+
+journal.window.import.ox.detail.keep.originals.hint = ဤထည့်သွင်းမှုနှင့် နောက်ပိုင်း ဤအမျိုးအစား ထည့်သွင်းမှုများအတွက် အကျုံးဝင်သည်။ ပိတ်ထားလျှင် အပ်လုဒ်တင်ထားသည့် မိတ္တူများကို ဖတ်ပြီးနောက် ဂျာနယ်မှ ဖယ်ရှားမည်။ အရင် ထည့်သွင်းမှုများ ယခင်အတိုင်း ရှိမည်။
+
+journal.window.import.ox.detail.no.facet = ကဏ္ဍ မထားပါ
+
+journal.window.import.ox.detail.nothing.new = ဤဖိုင်မှ ထည့်သွင်းရန် အသစ်မရှိပါ။
+
+journal.window.import.ox.detail.space.available = { $need } ခန့် လိုသည် · ဂျာနယ်ရှိရာတွင် { $free } လွတ်နေသည်
+
+journal.window.import.ox.detail.space.insufficient = ဤဖိုင်ကို ထည့်သွင်းရန် ဂျာနယ်ရှိရာတွင် နေရာလွတ် မလောက်ပါ။ ထိုနေရာမှာ လွတ်အောင်လုပ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.ox.detail.try.preview.again = အစမ်းပြန်ကြည့်
+
+journal.window.import.ox.discard.already.started = ထည့်သွင်းမှု စတင်ပြီး သို့မဟုတ် စီမံလုပ်ဆောင်ပြီး ဖြစ်သည်
+
+journal.window.import.ox.discard.import.active = ထည့်သွင်းမှု လုပ်ဆောင်နေသည်
+
+journal.window.import.ox.discard.import.locked = ထည့်သွင်းမှုကို သော့ခတ်ထားသည်
+
+journal.window.import.ox.discard.journal.busy = ဂျာနယ် အလုပ်များနေသည်
+
+journal.window.import.ox.discard.metadata.unverified = ထည့်သွင်းမှု၏ မက်တာဒေတာကို အတည်မပြုနိုင်ပါ
+
+journal.window.import.ox.discard.not.waiting = ထည့်သွင်းမှုသည် စတင်ရန် စောင့်မနေတော့ပါ
+
+journal.window.import.ox.history.review.link = စစ်ဆေးပြီး အတည်ပြု
+
+journal.window.import.ox.status.ready.to.review = ပြန်စစ်လို့ရပြီ
+
+journal.window.import.ox.tray.attention.badge = စစ်ဆေးရန်လိုသည်
+
+journal.window.import.ox.tray.attention.remove = ဖယ်ရှားရန် solstone အက်ပ်တွင် ထည့်သွင်းမှုကို ဖွင့်ပါ။
+
+journal.window.import.ox.tray.attention.retryable = ထပ်စမ်းရန် သို့မဟုတ် ဖယ်ရှားရန် solstone အက်ပ်တွင် ထည့်သွင်းမှုကို ဖွင့်ပါ။
+
+journal.window.import.ox.tray.completed.summary = ပြီးပြီ · { $summary }
+
+journal.window.import.ox.tray.heading = ဤစက်မှ
+
+journal.window.import.ox.tray.in.journal = သင့်ဂျာနယ်ထဲမှာ ရှိသည်
+
+journal.window.import.ox.tray.in.journal.stage = သင့်ဂျာနယ်ထဲမှာ ရှိသည် · { $stage }
+
+journal.window.import.ox.tray.review.action = စစ်ဆေးပြီး အတည်ပြု
+
+journal.window.import.ox.tray.review.detail = ဂျာနယ်ထဲ သိမ်းပြီးပါပြီ။ စတင်ရန် အစမ်းကြည့်ပြီး အတည်ပြုပါ။
+
+journal.window.import.ox.tray.review.heading = စစ်ဆေးရန် စောင့်နေသည်
+
+journal.window.import.ox.tray.sending.device = { $device } မှ ပို့နေသည်…
+
+journal.window.import.ox.tray.sending.generic = ဂျာနယ်သို့ ပို့နေသည်…
+
+journal.window.import.ox.tray.view.import = ထည့်သွင်းမှု ကြည့်
+
+journal.window.import.ox.tray.waiting = solstone အက်ပ်ထဲမှာ စောင့်နေသည်
+
+journal.window.import.preview.apple.daily.totals = { $quantity ->
+    *[other] နေ့စဉ် စုစုပေါင်းစာရင်း { $count } ခု
+}
+
+journal.window.import.preview.apple.daily.totals.label = { $quantity ->
+    *[other] နေ့စဉ် စုစုပေါင်းစာရင်းများ
+}
+
+journal.window.import.preview.apple.left.out = { $quantity ->
+    *[other] ချန်ထားသည့် အခြားအမျိုးအစား { $count } မျိုးကို အနှစ်ချုပ်တွင် ပြထားသည်
+}
+
+journal.window.import.preview.apple.logged = { $quantity ->
+    *[other] မှတ်တမ်းတင်ထားသည့် ထည့်သွင်းချက် { $count } ခု
+}
+
+journal.window.import.preview.apple.logged.label = { $quantity ->
+    *[other] မှတ်တမ်းတင်ထားသည့် ထည့်သွင်းချက်များ
+}
+
+journal.window.import.preview.apple.mindful = { $quantity ->
+    *[other] သတိပဋ္ဌာန် လေ့ကျင့်မှု { $count } ကြိမ်
+}
+
+journal.window.import.preview.apple.mindful.label = { $quantity ->
+    *[other] သတိပဋ္ဌာန် လေ့ကျင့်မှုများ
+}
+
+journal.window.import.preview.apple.move.listed = { $quantity ->
+    *[other] သဘောတူလျှင် လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသား အချက်အလက် { $count } ခုအထိ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့နိုင်သည်
+}
+
+journal.window.import.preview.apple.nights = { $quantity ->
+    *[other] အိပ်စက်မှု အဆင့်များမှ စုစည်းထားသည့် ည { $count } ည
+}
+
+journal.window.import.preview.apple.nights.label = { $quantity ->
+    *[other] အိပ်စက်မှု အဆင့်များမှ စုစည်းထားသည့် ညများ
+}
+
+journal.window.import.preview.apple.readings = { $quantity ->
+    *[other] တိုင်းတာချက် { $count } ခု
+}
+
+journal.window.import.preview.apple.readings.label = { $quantity ->
+    *[other] တိုင်းတာချက်များ
+}
+
+journal.window.import.preview.apple.workouts = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်
+}
+
+journal.window.import.preview.apple.workouts.label = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်းများ
+}
+
+journal.window.import.preview.archive.days = { $quantity ->
+    *[other] { $count } ရက်
+}
+
+journal.window.import.preview.archive.left.out = { $quantity ->
+    *[other] { $count } ခု ချန်ထားခဲ့သည်
+}
+
+journal.window.import.preview.archive.recording.bytes = { $quantity ->
+    *[other] အသံဖိုင် { $count } ဘိုက်
+}
+
+journal.window.import.preview.archive.saved = { $quantity ->
+    *[other] သိမ်းပြီးသား အသံအပိုင်း { $count } ခု
+}
+
+journal.window.import.preview.archive.source.files = { $quantity ->
+    *[other] မူရင်းဖိုင် { $count } ဖိုင်
+}
+
+journal.window.import.preview.date.range = { $first_date } မှ { $last_date } အထိ
+
+journal.window.import.preview.skipped = { $quantity ->
+    *[other] { $count } ခု ကျော်သွားသည်
+}
+
+journal.window.import.preview.storage.available = နေရာလွတ် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်
+
+journal.window.import.preview.workouts.move.listed = { $quantity ->
+    *[other] လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို { $sources } မှ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့မည်
+}
+
+journal.window.import.progress.archive.left.out = { $quantity ->
+    *[other] { $count } ခု ချန်ထားခဲ့သည်
+}
+
+journal.window.import.progress.archive.processed = { $quantity ->
+    *[other] { $count } ခု စီမံလုပ်ဆောင်ပြီး
+}
+
+journal.window.import.progress.archive.processing = { $quantity ->
+    *[other] { $count } ခု စီမံလုပ်ဆောင်ရန် စောင့်နေသည်
+}
+
+journal.window.import.progress.archive.remaining = { $quantity ->
+    *[other] { $count } ခု သိမ်းရန် ကျန်သည်
+}
+
+journal.window.import.progress.archive.saved = { $quantity ->
+    *[other] အသံအပိုင်း { $count } ခု သိမ်းပြီး
+}
+
+journal.window.import.progress.body.days = { $days_total } ရက်အနက် { $days_done } ရက်မြောက်
+
+journal.window.import.progress.completed.pages = { $quantity ->
+    *[other] တစ်စိတ်တစ်ပိုင်း ထုတ်ယူပြီး (စာမျက်နှာ { $count } မျက်နှာ မရနိုင်ပါ)
+}
+
+journal.window.import.progress.completed.time = { $elapsed_time } ကြာခဲ့သည်
+
+journal.window.import.progress.count.entities = { $quantity ->
+    *[other] မှတ်သားထားသည့် အရာ { $count } ခု
+}
+
+journal.window.import.progress.count.entities.found = { $quantity ->
+    *[other] မှတ်သားထားသည့် အရာ { $count } ခု တွေ့သည်
+}
+
+journal.window.import.progress.count.entries = { $quantity ->
+    *[other] ထည့်သွင်းချက် { $count } ခု
+}
+
+journal.window.import.progress.date.end = { $last_date } အထိ
+
+journal.window.import.progress.date.start = { $first_date } မှ
+
+journal.window.import.progress.items.ratio = { $total_quantity ->
+    *[other] { $processed }/{ $total } ခု
+}
+
+journal.window.import.progress.reading.source = { $source } ကို ဖတ်နေသည်…
+
+journal.window.import.progress.repeat.document = နောက်ထပ် စာရွက်စာတမ်း ထည့်သွင်း
+
+journal.window.import.progress.repeat.image = နောက်ထပ် ပုံ ထည့်သွင်း
+
+journal.window.import.progress.stage.saving = သိမ်းနေသည်…
+
+journal.window.import.progress.thinking.held = { $quantity ->
+    *[other] { $count } ခု ဆိုင်းထားသည် — { $health_link_start }စနစ်ကျန်းမာရေးတွင် စစ်ဆေး{ $health_link_end }
+}
+
+journal.window.import.progress.thinking.held.status = { $quantity ->
+    *[other] { $count } ခု ဆိုင်းထားသည် · { $health_link_start }အခြေအနေတွင် စစ်ဆေး{ $health_link_end }
+}
+
+journal.window.import.progress.thinking.ready = { $total_quantity ->
+    *[other] အပိုင်း { $total } ခုအနက် { $ready } ခု ရှာနိုင်ပြီ
+}
+
+journal.window.import.progress.thinking.unreadable = { $quantity ->
+    *[other] { $count } ခု မစစ်ဆေးနိုင်ခဲ့ပါ
+}
+
+journal.window.import.progress.thinking.waiting = { $quantity ->
+    *[other] { $count } ခု စောင့်နေသည်
+}
+
+journal.window.import.progress.time.elapsed = { $elapsed_time } ကြာပြီ
+
+journal.window.import.progress.time.hours.minutes = { $hours } နာရီ { $minutes } မိနစ်
+
+journal.window.import.progress.time.minutes.seconds = { $minutes } မိနစ် { $seconds } စက္ကန့်
+
+journal.window.import.progress.time.seconds = { $seconds } စက္ကန့်
+
+journal.window.import.progress.time.stage.total = { $stage_time } (စုစုပေါင်း { $total_time })
+
+journal.window.import.removal.date.imported = { $day } တွင် ထည့်သွင်းခဲ့သည်
+
+journal.window.import.removal.items.body.day = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်
+
+journal.window.import.removal.items.body.span = { $first_day } မှ { $last_day } အထိ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်
+
+journal.window.import.removal.items.originals = { $quantity ->
+    *[other] သိမ်းထားခဲ့သည့် မူရင်းဖိုင် { $original_count } ဖိုင်
+}
+
+journal.window.import.removal.items.segment.day = { $quantity ->
+    *[other] { $day } မှ အပိုင်း { $segment_count } ခု
+}
+
+journal.window.import.removal.items.segment.span = { $quantity ->
+    *[other] { $first_day } မှ { $last_day } အထိ အပိုင်း { $segment_count } ခု
+}
+
+journal.window.import.removal.items.workout.day = { $quantity ->
+    *[other] { $day } မှ ကိုယ်လက်လေ့ကျင့်ခန်း { $workout_count } ကြိမ်
+}
+
+journal.window.import.removal.items.workout.span = { $quantity ->
+    *[other] { $first_day } မှ { $last_day } အထိ ကိုယ်လက်လေ့ကျင့်ခန်း { $workout_count } ကြိမ်
+}
+
+journal.window.import.removal.receipt.erase.date.many = ပြန်လည်မရယူပါက { $scheduled_erase_day } တွင် အပြီးဖျက်မည်။
+
+journal.window.import.removal.receipt.erase.date.one = ပြန်လည်မရယူပါက { $scheduled_erase_day } တွင် အပြီးဖျက်မည်။
+
+journal.window.import.removal.receipt.erased.import = ထည့်သွင်းမှုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
+
+journal.window.import.removal.receipt.erased.imports = { $quantity ->
+    *[other] ထည့်သွင်းမှု { $import_count } ခုကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
+}
+
+journal.window.import.removal.receipt.gone.more = { $quantity ->
+    *[other] နောက်ထပ် { $no_longer_listed } ခု စာရင်းထဲမှာ မရှိတော့ပါ။
+}
+
+journal.window.import.removal.receipt.import.erase.failed = ထည့်သွင်းမှုကို အပြီးမဖျက်နိုင်ခဲ့ပါ
+
+journal.window.import.removal.receipt.import.recover.failed = ထည့်သွင်းမှုကို ပြန်လည်မရယူနိုင်ခဲ့ပါ
+
+journal.window.import.removal.receipt.marked = { $quantity ->
+    *[other] { $marked_count } ခု မရွှေ့နိုင်၍ အောက်တွင် အမှတ်အသား ပြထားသည်။
+}
+
+journal.window.import.removal.receipt.moved.imports = { $quantity ->
+    *[other] ထည့်သွင်းမှု { $import_count } ခုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+}
+
+journal.window.import.removal.receipt.none.erased.note = { $quantity ->
+    *[other] အောက်မှာ သို့မဟုတ် အမှိုက်ပုံးထဲမှာ ရှာပါ။
+}
+
+journal.window.import.removal.receipt.none.gone = { $quantity ->
+    *[other] ဤစာရင်းထဲမှာ မရှိတော့ပါ။
+}
+
+journal.window.import.removal.receipt.none.still = { $quantity ->
+    *[other] { $still_listed } ခု ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်ပြီး အောက်တွင် အမှတ်အသား ပြထားသည်။
+}
+
+journal.window.import.removal.receipt.others.gone = { $quantity ->
+    *[other] ကျန်သည်များ ဤစာရင်းထဲမှာ မရှိတော့ပါ။
+}
+
+journal.window.import.removal.receipt.part.erased.note = { $quantity ->
+    *[other] ကျန်သည်များကို အပြီးမဖျက်ခဲ့ပါ။ အောက်မှာ သို့မဟုတ် အမှိုက်ပုံးထဲမှာ ရှာပါ။
+}
+
+journal.window.import.removal.receipt.part.recovered.note = { $quantity ->
+    *[other] ကျန်သည်များ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+}
+
+journal.window.import.removal.receipt.partial.erase = { $quantity ->
+    *[other] { $completed_quantity ->
+        *[other] { $import_count } ခုအနက် { $completed_count } ခု အပြီးဖျက်ပြီး
+    }
+}
+
+journal.window.import.removal.receipt.partial.move = { $quantity ->
+    *[other] { $completed_quantity ->
+        *[other] { $import_count } ခုအနက် { $completed_count } ခုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး
+    }
+}
+
+journal.window.import.removal.receipt.partial.recover = { $quantity ->
+    *[other] { $completed_quantity ->
+        *[other] { $import_count } ခုအနက် { $completed_count } ခု ပြန်လည်ရယူပြီး
+    }
+}
+
+journal.window.import.removal.receipt.recovered.import = ထည့်သွင်းမှု ပြန်လည်ရယူပြီး
+
+journal.window.import.removal.receipt.recovered.imports = { $quantity ->
+    *[other] ထည့်သွင်းမှု { $import_count } ခု ပြန်လည်ရယူပြီး
+}
+
+journal.window.import.removal.receipt.still = { $quantity ->
+    *[other] { $still_listed } ခုကို မရွှေ့နိုင်ခဲ့၍ ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။ အောက်တွင် အမှတ်အသား ပြထားသည်။
+}
+
+journal.window.import.removal.shared.erase = { $quantity ->
+    *[other] { $shared_days } ရက်စာထဲမှ ထည့်သွင်းခဲ့သည့် အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားမည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့သောကြောင့် ထိုထည့်သွင်းမှုနှင့်အတူ ရှိနေမည်။
+}
+
+journal.window.import.removal.shared.move = { $quantity ->
+    *[other] { $shared_days } ရက်စာထဲမှ ထည့်သွင်းခဲ့သည့် အချက်အလက်အချို့ ဆက်ကျန်မည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့သောကြောင့် ထိုထည့်သွင်းမှုနှင့်အတူ ရှိနေမည်။
+}
+
+journal.window.import.removal.waiting.many.imports = { $quantity ->
+    *[other] ထိုထည့်သွင်းမှုများမှ အမှိုက်ပုံးထဲတွင် သီးသန့်ရှိနေသည့် အပိုင်း { $waiting_segments } ခုကိုပါ တစ်ပါတည်း အပြီးဖျက်မည်။
+}
+
+journal.window.import.removal.waiting.one.import = { $quantity ->
+    *[other] ထိုထည့်သွင်းမှုမှ အမှိုက်ပုံးထဲတွင် သီးသန့်ရှိနေသည့် အပိုင်း { $waiting_segments } ခုကိုပါ တစ်ပါတည်း အပြီးဖျက်မည်။
+}
+
+journal.window.import.response.apple.insufficient.space = စနစ်အရ ဤထည့်သွင်းမှုအတွက်{ $slot1 }{ $need }{ $slot2 }ခန့် လွတ်ရန်လိုပြီး ဒစ်တွင်{ $slot3 }{ $free }{ $slot4 }လွတ်နေသည်။{ $slot5 }{ $difference } ခန့် လွတ်အောင်လုပ်ပြီးမှ စတင်ပါ။
+
+journal.window.import.response.error.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မဖြည့်ရသေးပါ။
+
+journal.window.import.response.error.could.not.read.progress = ထည့်သွင်းမှု ပြီးစီးမှုအခြေအနေကို ဖတ်မရပါ
+
+journal.window.import.response.error.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံးမရပါ။
+
+journal.window.import.response.error.something.changed.so.choose.the.source = တစ်စုံတစ်ရာ ပြောင်းသွား၍ ရင်းမြစ်ကို ပြန်ရွေးပါ။
+
+journal.window.import.response.error.that.action.isn.t.available.in = လက်ရှိ အခြေအနေတွင် ထိုလုပ်ဆောင်ချက်ကို မသုံးနိုင်ပါ။
+
+journal.window.import.response.error.that.archive.couldn.t.be.previewed = ထိုစုစည်းဖိုင်ကို အစမ်းကြည့်မရခဲ့ပါ။
+
+journal.window.import.response.error.that.delete.couldn.t.be.read = ဖျက်ရန် တောင်းဆိုမှုကို ဖတ်မရ၍ ဘာမှ မဖျက်ခဲ့ပါ။
+
+journal.window.import.response.error.that.file.is.too.large.to = ထိုဖိုင်က ထည့်သွင်းရန် ကြီးလွန်းသည်။
+
+journal.window.import.response.error.that.file.isn.t.available = ထိုဖိုင် မရနိုင်ပါ။
+
+journal.window.import.response.error.that.import.couldn.t.be.moved = ထိုထည့်သွင်းမှုကို မရွှေ့နိုင်၍ ဘာမှ မဖျက်ခဲ့ပါ။
+
+journal.window.import.response.error.that.import.couldn.t.be.started = ထိုထည့်သွင်းမှု ရှိပြီးဖြစ်၍ မစနိုင်ခဲ့ပါ။
+
+journal.window.import.response.error.that.import.isn.t.in.your = ထိုထည့်သွင်းမှုကို ဂျာနယ်ထဲမှာ မတွေ့ပါ။
+
+journal.window.import.response.error.that.import.metadata.couldn.t.be = ထိုထည့်သွင်းမှု၏ မက်တာဒေတာကို အပ်ဒိတ်လုပ်၍ မရခဲ့ပါ။
+
+journal.window.import.response.error.that.import.metadata.couldn.t.be.variant2 = ထိုထည့်သွင်းမှု၏ မက်တာဒေတာကို ဖတ်မရခဲ့ပါ။
+
+journal.window.import.response.error.that.imported.content.couldn.t.be = ထည့်သွင်းထားသည့် အကြောင်းအရာကို ဖတ်မရခဲ့ပါ။
+
+journal.window.import.response.error.the.import.could.not.be.prepared = ထည့်သွင်းရန် မပြင်ဆင်နိုင်ခဲ့ပါ။
+
+journal.window.import.response.error.there.are.no.files.to.bring = ထည့်သွင်းရန် ဖိုင်မရှိပါ။
+
+journal.window.import.response.error.there.is.nothing.new.in.this = ဤရင်းမြစ်တွင် ထပ်ထည့်ရန် အသစ် မရှိပါ။
+
+journal.window.import.response.error.there.s.nothing.to.browse.for = ဤထည့်သွင်းမှုတွင် လှန်ကြည့်ရန် ဘာမှမရှိပါ။
+
+journal.window.import.response.error.this.export.is.over.gb.in = ထုတ်ယူထားသည့်ဖိုင်က 2 { $slot1 } ကျော်သည်။ { $slot2 } တွင် အပိုင်းငယ်များခွဲပြီး ထပ်ထုတ်ယူပါ။
+
+journal.window.import.response.error.this.import.can.t.be.deleted = ဤထည့်သွင်းမှုကို ဤနေရာမှာ ဖျက်မရပါ။
+
+journal.window.import.response.error.this.import.has.already.started = ဤထည့်သွင်းမှု စတင်ပြီးဖြစ်သည်။
+
+journal.window.import.response.error.this.import.or.its.source.wasn = ဤထည့်သွင်းမှု သို့မဟုတ် ၎င်း၏ ရင်းမြစ်ကို မတွေ့၍ ရင်းမြစ် ပြန်ရွေးပါ။
+
+journal.window.import.response.error.this.import.s.source.or.date = ဤထည့်သွင်းမှု၏ ရင်းမြစ် သို့မဟုတ် ရက်စွဲ မမှန်ပါ။
+
+journal.window.import.response.error.this.journal.couldn.t.be.exported = ဤဂျာနယ်ကို ထုတ်ယူ၍ မရခဲ့ပါ။
+
+journal.window.import.response.error.this.looks.like.a.strava.download = { $slot1 } ဒေါင်းလုဒ်ဖိုင်နှင့် တူ၍ ဂျာနယ်က မသိမ်းခဲ့ပါ။ ကိုယ်လက်လေ့ကျင့်ခန်းများကိုသာ ဖတ်ရန် { $slot2 } ကတ်ကို သုံးပါ။
+
+journal.window.import.response.error.your.journal.can.t.open.heic = ဂျာနယ်က { $slot1 } သို့မဟုတ် { $slot2 } ဓာတ်ပုံများကို တိုက်ရိုက် ဖွင့်မရပါ။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာရှိ solstone အက်ပ်မှ ထည့်ပါ၊ သို့မဟုတ် { $slot3 } သို့ အရင်ပြောင်းပါ။
+
+journal.window.import.response.error.your.journal.couldn.t.finish.that = ဂျာနယ်က ဖျက်ခြင်းကို အပြီးမလုပ်နိုင်ခဲ့ပါ။ စာမျက်နှာ ပြန်ဖွင့်ပြီး စစ်ပါ။
+
+journal.window.import.response.error.your.journal.couldn.t.move.that = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်၍ ဘာမှ မဖျက်ခဲ့ပါ။
+
+journal.window.import.response.error.your.journal.s.background.service.isn = ဂျာနယ်၏ နောက်ကွယ်ဝန်ဆောင်မှု မလည်ပတ်ပါ။ စတင်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.response.evernote.count.attachment = { $quantity ->
+    *[other] ပူးတွဲဖိုင် { $count } ဖိုင်
+}
+
+journal.window.import.response.evernote.count.note = { $quantity ->
+    *[other] မှတ်စု { $count } ခု
+}
+
+journal.window.import.response.evernote.empty = ထုတ်ယူထားသည့်ဖိုင်တွင် မှတ်စုမရှိပါ။
+
+journal.window.import.response.evernote.ended.empty = ဖိုင်က မပြီးမီ အဆုံးသတ်သွားသည်။ မှတ်စု 0 ခု ဝင်လာသည်။
+
+journal.window.import.response.evernote.finish.already.in.journal = ဒီမှတ်စုတွေ ဂျာနယ်ထဲမှာ ရှိပြီးသားပါ။
+
+journal.window.import.response.evernote.finish.attachments = { $quantity ->
+    *[other] ထိုမှတ်စုများနှင့်အတူ ပူးတွဲဖိုင် { $count } ဖိုင် ပါလာသည်။
+}
+
+journal.window.import.response.evernote.finish.attachments.single.note = { $quantity ->
+    *[other] ထိုမှတ်စုနှင့်အတူ ပူးတွဲဖိုင် { $count } ဖိုင် ပါလာသည်။
+}
+
+journal.window.import.response.evernote.finish.brought.in = { $quantity ->
+    *[other] မှတ်စု { $count } ခု ထည့်သွင်းပြီးပါပြီ။
+}
+
+journal.window.import.response.evernote.finish.brought.in.both = { $new_part } { $changed_part }
+
+journal.window.import.response.evernote.finish.brought.in.changed = { $quantity ->
+    *[other] ရှိပြီးသား မှတ်စု { $count } ခု၏ အပြောင်းအလဲများကို ထည့်သွင်းခဲ့သည်။
+}
+
+journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
+    *[other] ယနေ့ထက် နောက်ကျသည့် ရက်စွဲပါ မှတ်စု { $count } ခု ချန်ထားခဲ့သည်။
+}
+
+journal.window.import.response.evernote.finish.ended.early = { $quantity ->
+    *[other] ဖိုင်က မပြီးမီ အဆုံးသတ်သွားသည်။ မှတ်စု { $count } ခု ဝင်လာသည်။
+}
+
+journal.window.import.response.evernote.finish.no.date = { $quantity ->
+    *[other] ရက်စွဲမပါသည့် မှတ်စု { $count } ခု ချန်ထားခဲ့သည်။
+}
+
+journal.window.import.response.evernote.notebook = အမည်တူ မှတ်စုများကို အတူထားမည်။
+
+journal.window.import.response.evernote.preview.dated = { $first } မှ { $last } အထိ၊ { $notes }။ { $attachments }။
+
+journal.window.import.response.evernote.preview.encrypted = { $quantity ->
+    *[other] မှတ်စု { $count } ခုတွင် ကုဒ်ဝှက်ထားသည့် အပိုင်းပါ၍ ထိုအပိုင်းများကို ချန်ထားမည်။
+}
+
+journal.window.import.response.evernote.preview.undated = { $notes }။ { $attachments }။
+
+journal.window.import.response.evernote.type = ဤဖိုင်သည် { $slot1 } မှ ထုတ်ယူထားသည့် ဖိုင်မဟုတ်ပါ။
+
+journal.window.import.response.originals.read = ဤရွေးချယ်မှုကို ဖွင့်မရပါ။
+
+journal.window.import.response.originals.unknown.source = မသိသည့် ထည့်သွင်းမှုရင်းမြစ်
+
+journal.window.import.response.originals.write = ဤရွေးချယ်မှုကို မသိမ်းနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.response.preview.apple.go.ahead = { $slot1 } မှ ထုတ်ယူထားသည့်ဖိုင်ကို သိမ်းရန် ခွင့်ပြုချက် လို၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။{ $slot2 }{ $where }: { $slot3 }{ $slot4 }
+
+journal.window.import.response.preview.apple.other.records = { $slot1 } မှတ်တမ်းများ
+
+journal.window.import.response.preview.archive.other.files = စုစည်းဖိုင်ထဲက အခြားဖိုင်များ
+
+journal.window.import.response.preview.embedded.body = { $slot1 } မှ ဖိုင်များနှင့် { $slot2 } ဒေတာကို ကွန်ပျူတာပေါ်ရှိ ဂျာနယ်က ထည့်သွင်းပေးရ၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
+
+journal.window.import.response.preview.force.day = သတိပေးချက်။ ဤဖိုင်၏ ရက်စွဲမှာ{ $slot1 }{ $fileday } ဖြစ်ပြီး အရင် ထည့်သွင်းမှုမှာ{ $slot2 }{ $previous } ကို သုံးခဲ့သည်။ ယခု { $slot3 } ထည့်သွင်းမှုမှာ{ $slot4 }{ $planned } ကို သုံးမည်။ ရှိပြီးသား အပိုင်းများကို မရွှေ့ပါ။{ $slot5 }
+
+journal.window.import.response.removal.set.failed = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ။
+
+journal.window.import.response.removal.set.held = { $reason }။
+
+journal.window.import.response.removal.set.not.allowed = ဤထည့်သွင်းမှုကို ဤနေရာမှာ ဖျက်မရပါ။
+
+journal.window.import.response.removal.set.unreadable = ဤထည့်သွင်းမှု၏ အစိတ်အပိုင်းတစ်ခုကို ဖတ်မရ၍ ဘာမှ မဖျက်ခဲ့ပါ
+
+journal.window.import.section.heading.confirm.import.details = ထည့်သွင်းမှု အသေးစိတ် အတည်ပြု
+
+journal.window.import.section.heading.import.history = ထည့်သွင်းမှုမှတ်တမ်း
+
+journal.window.import.section.heading.quick.import = အမြန်ထည့်သွင်းမှု
+
+journal.window.import.section.heading.sync.sources = ထပ်တူညှိသည့် ရင်းမြစ်များ
+
+journal.window.import.selection.additional = { $quantity ->
+    *[other] နှင့် နောက်ထပ် { $additional_count } ခု
+}
+
+journal.window.import.selection.count = { $quantity ->
+    *[other] { $selected_count } ခု ရွေးထားသည်
+}
+
+journal.window.import.selection.file.name = { $file_name } ကို ရွေး
+
+journal.window.import.source.apple.health.description = { $slot1 } ထုတ်ယူဖိုင်မှ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် တိုင်းတာချက်များ ထည့်သွင်းပါ
+
+journal.window.import.source.apple.health.name = { $slot1 }
+
+journal.window.import.source.apple.health.upload.prompt = iphone ရှိ Health အက်ပ်မှ export.zip ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.audio.archive.description = { $slot1 } အသံဖိုင်များကို မူရင်းအသံသွင်းချိန်နှင့်အတူ ထည့်သွင်းပါ
+
+journal.window.import.source.audio.archive.name = အသံမှတ်တမ်းစု
+
+journal.window.import.source.audio.archive.upload.prompt = အသံဖိုင်တွဲ၏ လမ်းကြောင်းအပြည့်အစုံကို ကူးထည့်ပါ
+
+journal.window.import.source.chatgpt.description = { $slot1 } မှ စကားပြောဆိုမှု မှတ်တမ်းကို ထည့်သွင်းပါ
+
+journal.window.import.source.chatgpt.name = { $slot1 }
+
+journal.window.import.source.chatgpt.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့် { $slot2 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.claude.description = { $slot1 } မှ စကားပြောဆိုမှု မှတ်တမ်းကို ထည့်သွင်းပါ
+
+journal.window.import.source.claude.name = { $slot1 }
+
+journal.window.import.source.claude.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့် { $slot2 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.document.description = { $slot1 } စာရွက်စာတမ်း ထည့်သွင်းပါ
+
+journal.window.import.source.document.name = စာရွက်စာတမ်း
+
+journal.window.import.source.document.upload.prompt = { $slot1 } ဖိုင် အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.evernote.description = { $slot1 } မှ ထုတ်ယူထားသည့် မှတ်စုများကို ထည့်သွင်းပါ
+
+journal.window.import.source.evernote.name = { $slot1 }
+
+journal.window.import.source.evernote.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့်ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.gemini.description = Google { $slot1 } မှ လုပ်ဆောင်ချက်မှတ်တမ်းကို ထည့်သွင်းပါ
+
+journal.window.import.source.gemini.name = { $slot1 }
+
+journal.window.import.source.gemini.upload.prompt = { $slot1 } မှ { $slot2 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.ics.description = { $slot1 }၊ { $slot2 } သို့မဟုတ် { $slot3 } မှ အစီအစဉ်များကို ထည့်သွင်းပါ
+
+journal.window.import.source.ics.name = ပြက္ခဒိန်
+
+journal.window.import.source.ics.upload.prompt = { $slot1 } ဖိုင် သို့မဟုတ် ထုတ်ယူထားသည့် { $slot2 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.image.description = ဓာတ်ပုံ သို့မဟုတ် မျက်နှာပြင်ပုံ ထည့်ပါ။ အထဲတွင် ပါသည့်အရာကို မော်ဒယ်က ဖော်ပြပေးမည်။
+
+journal.window.import.source.image.name = ပုံ
+
+journal.window.import.source.image.upload.prompt = ပုံတစ်ပုံ အပ်လုဒ်တင်ပါ ({ $slot1 }၊ { $slot2 }၊ { $slot3 }၊ { $slot4 })
+
+journal.window.import.source.journal.archive.description = အခြားဂျာနယ်မှ ထုတ်ယူထားသည့် ဂျာနယ်ဖိုင်အပြည့်ကို ထည့်သွင်းပါ
+
+journal.window.import.source.journal.archive.name = ဂျာနယ်
+
+journal.window.import.source.journal.archive.upload.prompt = ဂျာနယ်မှ ထုတ်ယူထားသည့် { $slot1 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.quick.description = အမြန်ထည့်သွင်းရန် စာသားကူးထည့်ပါ၊ သို့မဟုတ် ဖိုင်တစ်ခုခု ဆွဲချပါ
+
+journal.window.import.source.quick.name = အမြန်ထည့်သွင်းမှု
+
+journal.window.import.source.quick.upload.prompt = စာသား ကူးထည့်ပါ၊ သို့မဟုတ် ဖိုင်တစ်ခု ဆွဲချပါ
+
+journal.window.import.source.recording.description = အစည်းအဝေး သို့မဟုတ် စကားပြောဆိုမှုမှ အသံကို ထည့်သွင်းပါ
+
+journal.window.import.source.recording.name = အစည်းအဝေးအသံ
+
+journal.window.import.source.recording.upload.prompt = အသံ၊ ဗီဒီယို သို့မဟုတ် ပုံဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.strava.description = { $slot1 } ဒေါင်းလုဒ်ဖိုင်မှ ကိုယ်လက်လေ့ကျင့်ခန်းများကို ထည့်သွင်းပါ
+
+journal.window.import.source.strava.name = { $slot1 }
+
+journal.window.import.source.strava.upload.prompt = { $slot1 } ဒေါင်းလုဒ် { $slot2 } ဖိုင်ကို အပ်လုဒ်တင်ပါ၊ သို့မဟုတ် အထဲမှ { $slot3 } ကိုသာ တင်ပါ
+
+journal.window.import.stage.names.audio.segmenting.splitting.audio = အသံကို အပိုင်းခွဲနေသည်…
+
+journal.window.import.stage.names.cleanup.finishing.up = အပြီးသတ်နေသည်…
+
+journal.window.import.stage.names.detection.detecting.content.type = အကြောင်းအရာ အမျိုးအစား ရှာနေသည်…
+
+journal.window.import.stage.names.entities.merging.entities = မှတ်သားထားသည့် အရာများ ပေါင်းစည်းနေသည်…
+
+journal.window.import.stage.names.execution.reading.the.import = ထည့်သွင်းသည့် အချက်အလက်ကို ဖတ်နေသည်…
+
+journal.window.import.stage.names.facets.merging.facets = ကဏ္ဍများ ပေါင်းစည်းနေသည်…
+
+journal.window.import.stage.names.importing.reading.the.import = ထည့်သွင်းသည့် အချက်အလက်ကို ဖတ်နေသည်…
+
+journal.window.import.stage.names.imports.copying.prior.imports = ယခင် ထည့်သွင်းမှုများကို မိတ္တူကူးနေသည်…
+
+journal.window.import.stage.names.indexing.building.search.index = ရှာဖွေမှု အညွှန်း တည်ဆောက်နေသည်…
+
+journal.window.import.stage.names.initialization.preparing = ပြင်ဆင်နေသည်…
+
+journal.window.import.stage.names.processing.processing.entries = ထည့်သွင်းချက်များကို စီမံလုပ်ဆောင်နေသည်…
+
+journal.window.import.stage.names.segmenting.preparing.segments = အပိုင်းများ ပြင်ဆင်နေသည်…
+
+journal.window.import.stage.names.segments.merging.segments = အပိုင်းများ ပေါင်းစည်းနေသည်…
+
+journal.window.import.stage.names.transcribing.transcribing.audio = အသံကို စာသားပြောင်းနေသည်…
+
+journal.window.import.stage.names.transcription.transcribing.audio = အသံကို စာသားပြောင်းနေသည်…
+
+journal.window.import.stage.names.writing.writing.to.journal = ဂျာနယ်ထဲ ရေးနေသည်…
+
+journal.window.import.status.completed = ပြီးပြီ
+
+journal.window.import.status.conflict.already.imported = ဒီဖိုင်ကို ထည့်သွင်းထားပြီးဖြစ်သည်။ အစိတ်အပိုင်းတစ်ခု ဖျက်ထားလျှင် အမှိုက်ပုံးမှ ပြန်လည်ရယူပါ။ သို့မဟုတ် ထည့်သွင်းမှုတစ်ခုလုံး ဖျက်ပြီး ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+
+journal.window.import.status.conflict.already.started = ဤထည့်သွင်းမှု စတင်ပြီးဖြစ်သည်။ ထည့်သွင်းမှုများတွင် ပြီးစီးမှုအခြေအနေကို စစ်ပါ။
+
+journal.window.import.status.conflict.changed = ဤထည့်သွင်းမှု ပြောင်းသွားသည်။ စာမျက်နှာ ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.status.error.failed = ထည့်သွင်းမှု မအောင်မြင်ပါ
+
+journal.window.import.status.error.never.completed = ထည့်သွင်းမှု မပြီးစီးခဲ့ပါ
+
+journal.window.import.status.error.unavailable = ထည့်သွင်းမှု အခြေအနေ မရနိုင်ပါ
+
+journal.window.import.status.error.unconfirmed = ထည့်သွင်းမှု ပြီးစီးကြောင်း အတည်မပြုနိုင်ခဲ့ပါ။
+
+journal.window.import.status.error.with.stage = { $error } ({ $stage })
+
+journal.window.import.status.failed = မအောင်မြင်ပါ
+
+journal.window.import.status.pending = စောင့်နေသည်
+
+journal.window.import.status.running = လည်ပတ်နေသည်
+
+journal.window.import.status.stage.execution = လုပ်ဆောင်မှု
+
+journal.window.import.status.stage.finalization = အပြီးသတ်မှု
+
+journal.window.import.status.stage.interrupted = ပြတ်တောက်မှု
+
+journal.window.import.status.stage.publication = ထုတ်ပြမှု
+
+journal.window.import.status.stage.storage = သိုလှောင်မှု
+
+journal.window.import.status.stage.timeout = အချိန်ကုန်မှု
+
+journal.window.import.status.status.unavailable = အခြေအနေ မရနိုင်ပါ
+
+journal.window.import.status.stopped = ရပ်သွားသည်
+
+journal.window.import.status.text.any.supported.file = လက်ခံသည့် ဖိုင်တစ်ခုခု
+
+journal.window.import.status.text.failed = မအောင်မြင်ပါ
+
+journal.window.import.status.text.paste.the.full.path.to.your = ဖိုင်တွဲ၏ လမ်းကြောင်းအပြည့်အစုံကို ကူးထည့်ပါ
+
+journal.window.import.status.text.please.provide.a.file.or.paste = ဖိုင်တစ်ခု ပေးပါ သို့မဟုတ် စာသား ကူးထည့်ပါ
+
+journal.window.import.status.text.select.a.file.to.import = ထည့်သွင်းမည့် ဖိုင်ရွေး
+
+journal.window.import.status.text.the.date.is.required.before.starting = မစမီ ရက်စွဲ ထည့်ရန်လိုသည်။
+
+journal.window.import.status.text.unknown.error = မသိရသေးသည့် အမှား
+
+journal.window.import.status.text.validation.failed = မှန်ကန်မှု စစ်ဆေးချက် မအောင်မြင်ပါ
+
+journal.window.import.status.unconfirmed = အတည်မပြုရသေးပါ
+
+journal.window.import.strings.activities.activities = လုပ်ဆောင်ချက်များ
+
+journal.window.import.strings.artifact.paths.artifact.paths = ထွက်လာသည့် ဖိုင်လမ်းကြောင်းများ
+
+journal.window.import.strings.body.didnt.start.didn.t.start = မစခဲ့ပါ
+
+journal.window.import.strings.body.failed.not.brought.in = မထည့်သွင်းခဲ့ပါ
+
+journal.window.import.strings.body.partly.saved.partly.saved = တစ်စိတ်တစ်ပိုင်း သိမ်းပြီး
+
+journal.window.import.strings.body.stopped.stopped = ရပ်သွားသည်
+
+journal.window.import.strings.check.status.check.status = အခြေအနေ စစ်
+
+journal.window.import.strings.checking.status.checking.status = အခြေအနေကို စစ်နေသည်…
+
+journal.window.import.strings.collision.title.owner.identity.differs.between.journals = ဂျာနယ်နှစ်ခု၏ ပိုင်ရှင် အထောက်အထား မတူပါ
+
+journal.window.import.strings.completed.at.completed.at = ပြီးစီးချိန်
+
+journal.window.import.strings.completed.completed = ပြီးပြီ
+
+journal.window.import.strings.created.files.created.files = ဖန်တီးထားသည့် ဖိုင်များ
+
+journal.window.import.strings.date.range.date.range = ရက်အပိုင်းအခြား
+
+journal.window.import.strings.date.source.date.source = ရက်စွဲ ရင်းမြစ်
+
+journal.window.import.strings.date.source.fallback.import.time.no.date.in.photo = ထည့်သွင်းချိန် (ဓာတ်ပုံတွင် ရက်စွဲမရှိပါ)
+
+journal.window.import.strings.date.source.owner.chosen.by.you = ကိုယ်တိုင် ရွေးထားသည်
+
+journal.window.import.strings.date.source.photo.from.photo = ဓာတ်ပုံမှ
+
+journal.window.import.strings.decisions.decisions = ဆုံးဖြတ်ချက်များ
+
+journal.window.import.strings.delete.import.delete.this.import = ဤထည့်သွင်းမှုကို ဖျက်
+
+journal.window.import.strings.detected.time.detected.time = တွေ့ရှိသည့်အချိန်
+
+journal.window.import.strings.drawer.label.bookkeeping = ထည့်သွင်းမှု စာရင်းမှတ်တမ်း
+
+journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = ဘေးအကွက်ကို ပြသသည့် အစိတ်အပိုင်း မရနိုင်ပါ
+
+journal.window.import.strings.entities.entities = မှတ်သားထားသည့် အရာများ
+
+journal.window.import.strings.entries.entries = ထည့်သွင်းချက်များ
+
+journal.window.import.strings.error.error = အမှား
+
+journal.window.import.strings.facets.facets = ကဏ္ဍများ
+
+journal.window.import.strings.failed.at.failed.at = မအောင်မြင်ခဲ့သည့်အချိန်
+
+journal.window.import.strings.failed.failed = မအောင်မြင်ပါ
+
+journal.window.import.strings.failed.line.failed.while.processing = စီမံလုပ်ဆောင်စဉ် မအောင်မြင်ပါ
+
+journal.window.import.strings.failed.stage.failed.stage = မအောင်မြင်ခဲ့သည့် အဆင့်
+
+journal.window.import.strings.file.file = ဖိုင်
+
+journal.window.import.strings.file.size.file.size = ဖိုင်ပမာဏ
+
+journal.window.import.strings.files.created.files.created = ဖန်တီးထားသည့် ဖိုင်များ
+
+journal.window.import.strings.files.files = ဖိုင်များ
+
+journal.window.import.strings.has.gaps.contains.gaps = လိုနေသည့် အပိုင်းများရှိသည်
+
+journal.window.import.strings.identity.differs.identity.differs = အထောက်အထား ကွာခြားသည်
+
+journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = ပုံကို သိမ်းပြီး၊ ပုံအကြောင်း ဖော်ပြချက်မပါပါ
+
+journal.window.import.strings.import.time.import.time = ထည့်သွင်းချိန်
+
+journal.window.import.strings.imports.imports = ထည့်သွင်းမှုများ
+
+journal.window.import.strings.leads.title.where.this.landed = ထည့်သွင်းခဲ့သည့် နေရာ
+
+journal.window.import.strings.merge.highlights.merge.highlights = ပေါင်းစည်းမှု အထူးမှတ်ချက်များ
+
+journal.window.import.strings.merge.summary.merge.summary = ပေါင်းစည်းမှု အနှစ်ချုပ်
+
+journal.window.import.strings.mime.type.mime.type = mime အမျိုးအစား
+
+journal.window.import.strings.not.started.not.started = မစရသေးပါ
+
+journal.window.import.strings.nothing.to.import.nothing.to.import = ထည့်သွင်းရန် ဘာမှမရှိပါ
+
+journal.window.import.strings.original.file.original.file = မူရင်းဖိုင်
+
+journal.window.import.strings.owner.identity.differs.owner.identity.differs = ပိုင်ရှင် အထောက်အထား ကွာခြားသည်
+
+journal.window.import.strings.pending.pending = စောင့်နေသည်
+
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = ဓာတ်ပုံမှာ ရက်စွဲမရှိပါ · ထည့်သွင်းချိန်တွင် ထားသည်
+
+journal.window.import.strings.preparing.preview.preparing.preview = အစမ်းကြည့်ရန် ပြင်ဆင်နေသည်…
+
+journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = အစမ်းကြည့်ရန် မပြင်ဆင်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.strings.preview.import.preview.import = ထည့်သွင်းမှု အစမ်းကြည့်
+
+journal.window.import.strings.processing.facts.processing.facts = စီမံလုပ်ဆောင်မှု အသေးစိတ်
+
+journal.window.import.strings.processing.processing = စီမံလုပ်ဆောင်နေသည်…
+
+journal.window.import.strings.profile.link.review.profile.settings = ပရိုဖိုင် ဆက်တင်များ စစ်ဆေး
+
+journal.window.import.strings.raw.payload.raw.payload = မပြင်ဆင်ရသေးသည့် မူရင်းဒေတာ
+
+journal.window.import.strings.running.running = လည်ပတ်နေသည်
+
+journal.window.import.strings.saved.saved = သိမ်းပြီး
+
+journal.window.import.strings.segments.segments = အပိုင်းများ
+
+journal.window.import.strings.setting.setting = ဆက်တင်
+
+journal.window.import.strings.source.source = ရင်းမြစ်
+
+journal.window.import.strings.staged.entities.staged.entities = ပေါင်းစည်းရန် ရွေးထားသည့် အရာများ
+
+journal.window.import.strings.staging.staging = ပြင်ဆင်နေသည်
+
+journal.window.import.strings.start.import.start.import = ထည့်သွင်းခြင်း စတင်
+
+journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import = ထည့်သွင်းမှု စ မစကို အတည်မပြုနိုင်ပါ။ တခြားဘာမှ မလုပ်မီ အခြေအနေကို စစ်ပါ။
+
+journal.window.import.strings.start.unknown.detail.this.file.is.saved.but.its = ဖိုင်ကို သိမ်းထားသည်။ ထည့်သွင်းမှု စ မစကို မှတ်တမ်းက အတည်မပြုပါ။
+
+journal.window.import.strings.start.unknown.start.status.unknown = စတင်မှု အခြေအနေကို မသိရသေးပါ
+
+journal.window.import.strings.starting.starting = စတင်နေသည်…
+
+journal.window.import.strings.status.failed.couldn.t.load.the.import.s = ထည့်သွင်းမှု အခြေအနေကို ဖွင့်မရပါ။ ထပ်စစ်ပါ။
+
+journal.window.import.strings.status.status = အခြေအနေ
+
+journal.window.import.strings.status.unavailable.import.status.unavailable = ထည့်သွင်းမှု အခြေအနေ မရနိုင်ပါ
+
+journal.window.import.strings.summary.errors.summary.errors = အနှစ်ချုပ် အမှားများ
+
+journal.window.import.strings.target.day.target.day = သတ်မှတ်ရက်
+
+journal.window.import.strings.unavailable.description.unavailable.description = ဖော်ပြချက် မရနိုင်ပါ
+
+journal.window.import.strings.unavailable.pages.unavailable.pages = မရနိုင်သည့် စာမျက်နှာများ
+
+journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.confirmed = ထည့်သွင်းမှု ပြီးစီးကြောင်း အတည်မပြုနိုင်ခဲ့ပါ။
+
+journal.window.import.strings.unconfirmed.import.unconfirmed = ထည့်သွင်းမှုကို အတည်မပြုရသေးပါ
+
+journal.window.import.strings.untimed.ask.ask.us.to.add.it = ထည့်ပေးရန် တောင်းဆိုပါ
+
+journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ဤဖိုင်ထဲတွင် ပြောဆိုချိန်များကို မတွေ့ပါ။ စာကြောင်းများကို ရေးထားသည့်အတိုင်း ထည့်သွင်းမှု စတင်ချိန်တွင် အပိုင်းတစ်ခုအဖြစ် သိမ်းထားသည်။ အသံမှ ကူးထားသည့်စာတွင် ဂျာနယ် မဖတ်တတ်သေးသည့်ပုံစံဖြင့် အချိန် မှတ်ထားလျှင်၊
+
+journal.window.import.strings.upload.facts.upload.facts = အပ်လုဒ် အသေးစိတ်
+
+journal.window.import.strings.uploaded.at.uploaded.at = အပ်လုဒ်တင်ချိန်
+
+journal.window.import.strings.view.day.view.that.day = ထိုရက်ကို ကြည့်
+
+journal.window.import.switcher.lede = ထည့်သွင်းရန် ရွေးထားသည့် ဖိုင်များနှင့် ထုတ်ယူထားသည့် ဖိုင်များ။
+
+journal.window.import.switcher.review.sr = ({ $count } ခု စစ်ဆေးနိုင်ပြီ)
+
+journal.window.import.transfer.action.cancel = ပယ်ဖျက်
+
+journal.window.import.transfer.browser.note = ပြီးသည်အထိ ဤစာမျက်နှာကို ဖွင့်ထားပါ။ ရပ်သွားပါက ဤဘရောက်ဇာတွင် ဖိုင်တူကို ပြန်ရွေးလျှင် ရပ်ခဲ့ရာမှ ဆက်ပို့မည်။
+
+journal.window.import.transfer.checking = { $filename } · ဖိုင်တစ်ခုလုံးကို စစ်နေသည်
+
+journal.window.import.transfer.detail.progress = { $filename } · { $total } အနက် { $sent } ({ $percent }%)
+
+journal.window.import.transfer.discard.action = အပ်လုဒ်ကို စွန့်ပစ်
+
+journal.window.import.transfer.discard.body.device = ဂျာနယ်သို့ တင်ထားပြီးသည့် { $sent } ကို စွန့်ပစ်မည်။ အပ်လုဒ်ကို အစမှ ပြန်တင်ရမည်။ { $device } ပေါ်တွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.import.transfer.discard.body.empty = ဤအပ်လုဒ်ကို ရပ်မည်။ အစမှ ပြန်တင်ရမည်။ စက်ပေါ်တွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.import.transfer.discard.body.generic = ဂျာနယ်သို့ တင်ထားပြီးသည့် { $sent } ကို စွန့်ပစ်မည်။ အပ်လုဒ်ကို အစမှ ပြန်တင်ရမည်။ စက်ပေါ်တွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.import.transfer.discard.keep.paused = အပ်လုဒ်ကို ခေတ္တရပ်ထား
+
+journal.window.import.transfer.discard.keep.uploading = အပ်လုဒ် ဆက်တင်
+
+journal.window.import.transfer.discard.title = ဤအပ်လုဒ်ကို စွန့်ပစ်မည်လား။
+
+journal.window.import.transfer.error.expired = မပြီးသေးသည့် ဤထည့်သွင်းမှုကို ဆက်လုပ်မရတော့ပါ။ အစမှ ပြန်စမ်းပါ။
+
+journal.window.import.transfer.error.integrity = ဖိုင် အပြည့်အစုံ မရောက်ခဲ့ပါ။ ပြန်ပို့ကြည့်ပါ။
+
+journal.window.import.transfer.error.no.space = { $total } ရှိသည့် ဖိုင်အတွက် ယခု နေရာမလောက်ပါ။ ဂျာနယ်ရှိရာမှာ နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် မပြီးသေးသည့် ထည့်သွင်းမှုများ ပယ်ဖျက်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.transfer.paused.device.detail = { $filename } · { $total } အနက် { $sent } · { $device } မှ ပြန်ပို့လျှင် ဤနေရာမှ ဆက်မည်
+
+journal.window.import.transfer.paused.device.heading = ခေတ္တရပ်ထားသည် · { $device } မှ
+
+journal.window.import.transfer.paused.generic.detail = { $filename } · { $total } အနက် { $sent } · ပြန်ပို့လျှင် ဤနေရာမှ ဆက်မည်
+
+journal.window.import.transfer.paused.generic.heading = ခေတ္တရပ်ထားသည် · တွဲချိတ်ထားသည့် စက်မှ
+
+journal.window.import.transfer.paused.other.browser.detail = { $filename } · { $total } အနက် { $sent } · ဤနေရာမှ ဆက်ရန် ထိုဘရောက်ဇာတွင် ဖိုင်တူကို ပြန်ရွေးပါ
+
+journal.window.import.transfer.paused.other.browser.heading = ခေတ္တရပ်ထားသည် · ဘရောက်ဇာတစ်ခုမှ
+
+journal.window.import.transfer.paused.retrying.detail = { $filename } · { $total } အနက် { $sent } · ဤစာမျက်နှာ ဖွင့်ထားသရွေ့ ဆက်ကြိုးစားမည်
+
+journal.window.import.transfer.paused.this.browser.detail = { $filename } · { $total } အနက် { $sent } · ဤနေရာမှ ဆက်ရန် ဤဘရောက်ဇာတွင် ဖိုင်တူကို ပြန်ရွေးပါ
+
+journal.window.import.transfer.paused.this.browser.heading = ခေတ္တရပ်ထားသည် · ဤဘရောက်ဇာမှ
+
+journal.window.import.transfer.receiving.browser = ဘရောက်ဇာတစ်ခုမှ လက်ခံနေသည်
+
+journal.window.import.transfer.receiving.device = { $device } မှ လက်ခံနေသည်
+
+journal.window.import.transfer.receiving.generic = တွဲချိတ်ထားသည့် စက်မှ လက်ခံနေသည်
+
+journal.window.import.transfer.sending.this.browser = ဤဘရောက်ဇာမှ ပို့နေသည်
+
+journal.window.import.unit.record = သိမ်းထားသည့် အချက်အလက်
+
+journal.window.import.unit.records = သိမ်းထားသည့် အချက်အလက်များ
+
+journal.window.import.upload.accepted.formats = { $formats } ကို လက်ခံသည်
+
+journal.window.import.upload.duplicate.running = ဤထည့်သွင်းမှုကို လုပ်ဆောင်နေပြီးဖြစ်သည်။
+
+journal.window.import.upload.duplicate.running.named = ဤထည့်သွင်းမှုကို { $import_id } အဖြစ် လုပ်ဆောင်နေပြီးဖြစ်သည်။
+
+journal.window.import.upload.duplicate.saved = ဤဖိုင်ကို ပြင်ဆင်ထားပြီးဖြစ်သည်။
+
+journal.window.import.upload.duplicate.saved.named = ဤဖိုင်ကို { $import_id } အဖြစ် ပြင်ဆင်ထားပြီးဖြစ်သည်။
+
+journal.window.import.upload.saved.named = { $name } · သိမ်းပြီး
+
+journal.window.import.upload.saved.setup.unconfirmed = { $name } ကို သိမ်းပြီးသော်လည်း ထည့်သွင်းရန် ပြင်ဆင်မှုကို အတည်မပြုနိုင်ခဲ့ပါ။ ထပ်မရွေးမီ ထည့်သွင်းမှုများကို စစ်ပါ။
+
+journal.window.import.visible.text.a.short.note.about.what.this = နောက်မှ ပိုရှာရလွယ်စေရန် ဤအရာအကြောင်း မှတ်စုတို
+
+journal.window.import.visible.text.checking.import = ထည့်သွင်းမှုကို စစ်နေသည်…
+
+journal.window.import.visible.text.completed = ပြီးပြီ
+
+journal.window.import.visible.text.configure.and.start = ပြင်ဆင်ပြီး စတင်
+
+journal.window.import.visible.text.contains.gaps = လိုနေသည့် အပိုင်းများရှိသည်
+
+journal.window.import.visible.text.content = အကြောင်းအရာ
+
+journal.window.import.visible.text.couldn.t.check.status.reload.to = အခြေအနေကို မစစ်နိုင်ပါ။ စာမျက်နှာ ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.visible.text.couldn.t.load.import.details = ထည့်သွင်းမှု အသေးစိတ်ကို ဖွင့်မရပါ။
+
+journal.window.import.visible.text.couldn.t.load.more.imports = နောက်ထပ် ထည့်သွင်းမှုများကို ဖွင့်မရပါ။
+
+journal.window.import.visible.text.couldn.t.load.this.choice.reopen = ဤရွေးချယ်မှုကို ဖွင့်မရပါ။ ထည့်သွင်းမှု ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.visible.text.couldn.t.save.this.choice.try = ဤရွေးချယ်မှုကို မသိမ်းနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.visible.text.date.range = ရက်အပိုင်းအခြား —
+
+journal.window.import.visible.text.drop.a.file.here.or.choose = ဖိုင်တစ်ခု ဤနေရာသို့ ဆွဲချပါ၊ သို့မဟုတ် ရွေးပါ
+
+journal.window.import.visible.text.duration = ကြာချိန် —
+
+journal.window.import.visible.text.entities.seeded = အစပြု ဖန်တီးထားသည့် အရာများ —
+
+journal.window.import.visible.text.entries.written = ရေးထားသည့် ထည့်သွင်းချက်များ —
+
+journal.window.import.visible.text.error = အမှား —
+
+journal.window.import.visible.text.error.loading.content = အကြောင်းအရာ ဖွင့်ရာတွင် အမှားဖြစ်
+
+journal.window.import.visible.text.error.loading.content.variant2 = အကြောင်းအရာ ဖွင့်ရာတွင် အမှားဖြစ်
+
+journal.window.import.visible.text.folder.saved.but.import.setup.could = ဖိုင်တွဲကို သိမ်းပြီးသော်လည်း ထည့်သွင်းရန် ပြင်ဆင်မှုကို အတည်မပြုနိုင်ခဲ့ပါ။ ထပ်မရွေးမီ ထည့်သွင်းမှုများကို စစ်ပါ။
+
+journal.window.import.visible.text.import.id = ထည့်သွင်းမှု ID —
+
+journal.window.import.visible.text.leave.this.empty.to.use.recording = အသံဖိုင်အမည်များကို သုံးရန် ဤအကွက်ကို ချန်ထားပါ။ ဖိုင်စာရင်းနှင့် အသံဖိုင်များ ရွေးထားသည့် ဖိုင်တွဲထဲမှာ အတူရှိရမည်။ ဖိုင်စာရင်းတွင် သီးသန့်အချိန် သတ်မှတ်နိုင်သည်။
+
+journal.window.import.visible.text.loading = ဖွင့်နေသည်…
+
+journal.window.import.visible.text.loading.content = အကြောင်းအရာ ဖွင့်နေသည်…
+
+journal.window.import.visible.text.loading.imports = ထည့်သွင်းမှုများ ဖွင့်နေသည်…
+
+journal.window.import.visible.text.no.content.available = အကြောင်းအရာ မရနိုင်ပါ
+
+journal.window.import.visible.text.no.creation.date.was.found.in = ဤဖိုင်တွင် ဖန်တီးသည့်ရက်စွဲ မတွေ့ပါ။ ရက်စွဲ ရွေးပါ သို့မဟုတ် အပ်လုဒ်တင်သည့်ရက်ကို သုံးပါ။
+
+journal.window.import.visible.text.no.items.found = ဘာမှ မတွေ့ပါ
+
+journal.window.import.visible.text.optional = (မဖြည့်လည်းရသည်)
+
+journal.window.import.visible.text.original.saved.description.unavailable = မူရင်း သိမ်းပြီး (ဖော်ပြချက် မရနိုင်ပါ)
+
+journal.window.import.visible.text.overview = ခြုံငုံကြည့်ရန်
+
+journal.window.import.visible.text.overview.unavailable = ခြုံငုံကြည့်ရန် အကြောင်းအရာ မရနိုင်ပါ
+
+journal.window.import.visible.text.paste.text.or.drop.a.file = စာသား ကူးထည့်ပါ၊ သို့မဟုတ် ဖိုင်တစ်ခု ဆွဲချပါ။ မထည့်သွင်းမီ ရက်စွဲကို အတည်ပြုရမည်။
+
+journal.window.import.visible.text.preparing.preview = အစမ်းကြည့်ရန် ပြင်ဆင်နေသည်…
+
+journal.window.import.visible.text.preview.import = ထည့်သွင်းမှု အစမ်းကြည့်
+
+journal.window.import.visible.text.preview.then.merge.your.archive = စုစည်းဖိုင်ကို အစမ်းကြည့်ပြီး ပေါင်းစည်းပါ
+
+journal.window.import.visible.text.preview.your.recordings = အသံဖိုင်များ အစမ်းကြည့်
+
+journal.window.import.visible.text.progress = လုပ်ဆောင်ပြီးစီးမှု
+
+journal.window.import.visible.text.ready.to.sync.recordings.into.your = အသံဖိုင်များကို ဂျာနယ်နှင့် ထပ်တူညှိရန် အသင့်ဖြစ်ပြီ။
+
+journal.window.import.visible.text.saving.folder.this.can.take.a = ဖိုင်တွဲကို သိမ်းနေသည်… ဖိုင်တွဲကြီးလျှင် အချိန်ကြာနိုင်သည်။
+
+journal.window.import.visible.text.select.this.tab.to.browse.imported = ထည့်သွင်းထားသည့် အကြောင်းအရာကို လှန်ကြည့်ရန် ဤတဘ်ကို ရွေးပါ
+
+journal.window.import.visible.text.stalled = ဆက်မလုပ်နိုင်ဘဲ ရပ်နေသည်
+
+journal.window.import.visible.text.stalled.no.updates.in.minutes = ဆက်မလုပ်နိုင်ဘဲ ရပ်နေသည်။ 10 မိနစ်အတွင်း အခြေအနေ မပြောင်းပါ။
+
+journal.window.import.visible.text.start.import = ထည့်သွင်းခြင်း စတင်
+
+journal.window.import.visible.text.starting = စတင်နေသည်
+
+journal.window.import.visible.text.status.unavailable = အခြေအနေ မရနိုင်ပါ
+
+journal.window.import.visible.text.still.working = ဆက်လုပ်နေသည်…
+
+journal.window.import.visible.text.the.zip.includes.your.settings.and = ZIP ဖိုင်တွင် ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။ စီမံလုပ်ဆောင်မှုမှတ်တမ်း၊ ပြန်တည်ဆောက်နိုင်သည့် အညွှန်းနှင့် ကက်ရှ်၊ လော့ခ်နှင့် ယာယီဖိုင်များ မပါပါ။ ပေါင်းစည်းမှုတွင် လက်ခံဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများ ဆက်ရှိမည်။
+
+journal.window.import.visible.text.this.import.could.not.be.confirmed = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ခဲ့ပါ။ ထပ်မရွေးမီ ထည့်သွင်းမှုများကို စစ်ပါ။
+
+journal.window.import.visible.text.this.import.couldn.t.be.confirmed = ထည့်သွင်းမှု ပြီးစီးကြောင်း အတည်မပြုနိုင်ခဲ့ပါ။
+
+journal.window.import.visible.text.this.pdf.uses.its.own.dates = ဤ { $slot1 } ဖိုင်က ၎င်း၏ ရက်စွဲများကို သုံးသည်။ ဖိုင်အတွက် ရက်စွဲတစ်ခု ရွေးနိုင်သည်။
+
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = ဤဂျာနယ်မှ မိတ္တူထုတ်ယူရန် ထုတ်ယူရာ စာမျက်နှာတွင် ပြင်ဆင်ပါ။
+
+journal.window.import.visible.text.turn.this.on.if.you.want = ဤထည့်သွင်းမှုနှင့် နောက်ပိုင်း ဤအမျိုးအစား ထည့်သွင်းမှုများအတွက် အကျုံးဝင်သည်။ ပိတ်ထားလျှင် အပ်လုဒ်တင်ထားသည့် မိတ္တူများကို ဖတ်ပြီးနောက် ဂျာနယ်မှ ဖယ်ရှားမည်။ အရင် ထည့်သွင်းမှုများ ယခင်အတိုင်း ရှိမည်။
+
+journal.window.import.visible.text.unconfirmed = အတည်မပြုရသေးပါ
+
+journal.window.import.visible.text.unknown.import.source = မသိသည့် ထည့်သွင်းမှုရင်းမြစ်
+
+journal.window.import.visible.text.upload.your.file = ဖိုင် အပ်လုဒ်တင်
+
+journal.window.import.visible.text.uploading.your.file.keep.this.page = ဖိုင် အပ်လုဒ်တင်နေသည်… ပြီးသည်အထိ စာမျက်နှာကို ဖွင့်ထားပါ။
+
+journal.window.import.visible.text.validate = မှန်ကန်မှု စစ်
+
+journal.window.import.visible.text.validating = မှန်ကန်မှု စစ်နေသည်
+
+journal.window.import.window.explanation.could.not.preview.this.import = ဤထည့်သွင်းမှုကို အစမ်းကြည့်မရပါ
+
+journal.window.import.window.explanation.failed.to.save.import = ထည့်သွင်းမှုကို မသိမ်းနိုင်ခဲ့ပါ
+
+journal.window.import.window.explanation.failed.to.save.import.settings = ထည့်သွင်းမှု ဆက်တင်များကို မသိမ်းနိုင်ခဲ့ပါ
+
+journal.window.import.window.explanation.failed.to.start.import = ထည့်သွင်းမှုကို မစနိုင်ခဲ့ပါ
+
+journal.window.import.window.explanation.malformed.import.history.response = ထည့်သွင်းမှုမှတ်တမ်း တုံ့ပြန်ချက် ပုံစံမမှန်ပါ
+
+journal.window.import.window.explanation.stalled.no.updates.in.minutes = ဆက်မလုပ်နိုင်ဘဲ ရပ်နေသည်၊ 10 မိနစ်အတွင်း အခြေအနေ မပြောင်းပါ
+
+journal.window.import.window.explanation.thinking.progress.is.unavailable = စဉ်းစားမှု ပြီးစီးမှုအခြေအနေ မရနိုင်ပါ
+
+journal.window.ingest.notice.app.newer = ထိုစက်ရှိ solstone အက်ပ်က ဂျာနယ်ထက် ပိုသစ်သည်။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.ingest.notice.app.older = ထိုစက်ရှိ solstone အက်ပ်က ဂျာနယ်အတွက် ဟောင်းလွန်းသည်။ ထိုစက်မှာ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.ingest.notice.cleared.named = ဂျာနယ်က { $device_name } မှ အပ်လုဒ်များကို ပြန်လက်ခံနေသည်
+
+journal.window.ingest.notice.cleared.unnamed = ဂျာနယ်က စက်တစ်လုံးမှ အပ်လုဒ်များကို ပြန်လက်ခံနေသည်
+
+journal.window.ingest.notice.raised.named = ဂျာနယ်က { $device_name } မှ အပ်လုဒ်များကို လက်မခံပါ
+
+journal.window.ingest.notice.raised.unnamed = ဂျာနယ်က စက်တစ်လုံးမှ အပ်လုဒ်များကို လက်မခံပါ
+
+journal.window.ingest.notice.tmux.newer = ထိုစက်ရှိ tmux အတွက် solstone က ဂျာနယ်ထက် ပိုသစ်သည်။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.ingest.notice.tmux.older = ထိုစက်ရှိ tmux အတွက် solstone က ဂျာနယ်အတွက် ဟောင်းလွန်းသည်။ tmux အတွက် solstone ကို အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.link.absent = ဂျာနယ်ထဲမှာ မရှိပါ။
+
+journal.window.link.back = ← နောက်သို့
+
+journal.window.link.heading = ဤရင်းမြစ်ကို ဖွင့်မရပါ
+
+journal.window.link.invalid = ဂျာနယ်က ဤလင့်ခ်ကို မဖွင့်ပါ။
+
+journal.window.link.open.journal = ဂျာနယ် ဖွင့်
+
+journal.window.link.read.error = ဤရင်းမြစ်ကို ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။
+
+journal.window.link.try.again = ထပ်စမ်း
+
+journal.window.link.unsupported = ဤရင်းမြစ် အမျိုးအစားကို ဂျာနယ်က မပြနိုင်ပါ။
+
+journal.window.link.wrong.journal.detail = အခြားဂျာနယ်အတွက် ဖြစ်နိုင်သည်၊ သို့မဟုတ် လင့်ခ် ပြောင်းသွားနိုင်သည်။
+
+journal.window.link.wrong.journal.heading = ဤလင့်ခ်ကို ဒီမှာ ဖွင့်မရပါ။
+
+journal.window.stored.body.summary.activities.no.facet = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ မပြပါ။ သက်ဆိုင်ရာ ဂျာနယ် အပိုင်းများတွင် ကဏ္ဍမရှိပါ။
+}
+
+journal.window.stored.body.summary.activities.refreshed = { $quantity ->
+    *[other] ဤထည့်သွင်းမှုတွင် ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခု၏ အချိန် သို့မဟုတ် အမျိုးအစား ပြောင်းခဲ့သည်။ ယခု ပြောင်းထားသည့်အတိုင်း ပြသည်။
+}
+
+journal.window.stored.body.summary.activities.refused = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ည သို့မဟုတ် သတိပဋ္ဌာန် လေ့ကျင့်မှုအချို့ကို { $facets } အောက်တွင် မပြနိုင်ခဲ့ပါ။ နောက်ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်။
+
+journal.window.stored.body.summary.activities.shown = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို သက်ဆိုင်ရာရက်များမှာ ယခု ပြသည်။
+}
+
+journal.window.stored.body.summary.counts.base = { $written } ရေးပြီး၊ { $unchanged } မပြောင်းပါ၊ { $unreadable } ကို ဖတ်မရ၍ မပြောင်းခဲ့ပါ။
+
+journal.window.stored.body.summary.counts.stayed = { $written } ရေးပြီး၊ { $unchanged } မပြောင်းပါ၊ { $stayed_deleted } က ဖျက်ထားဆဲ၊ { $unreadable } ကို ဖတ်မရ၍ မပြောင်းခဲ့ပါ။
+
+journal.window.stored.body.summary.deferred = { $quantity ->
+    *[other] { $source } က ထည့်သွင်းချက် { $count } ခုကို သန်းခေါင်ချိန် တစ်ဖက်သို့ ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် အချိန်ကို ဆက်သုံးသည်။
+}
+
+journal.window.stored.body.summary.earlier.waiting = { $quantity ->
+    *[other] ယခင် Strava ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို အပ်ဒိတ်မလုပ်နိုင်သေးပါ။ အပ်ဒိတ်မလုပ်မချင်း ဤထည့်သွင်းမှုမှ အချက်အလက်များအနီးတွင် နှစ်ခါ ပေါ်နိုင်သည်။
+}
+
+journal.window.stored.body.summary.entries.stayed.deleted = { $quantity ->
+    *[other] ထည့်သွင်းချက် { $count } ခု ထည့်ရမည့် ဂျာနယ် အပိုင်းကို ဖျက်ထား၍ မထည့်ခဲ့ပါ။
+}
+
+journal.window.stored.body.summary.facet.chosen = ထည့်သွင်းချက်အသစ်များကို { $facet } ကဏ္ဍတွင် သိမ်းထားသည်။
+
+journal.window.stored.body.summary.facet.none = ဤထည့်သွင်းမှုအတွက် ကဏ္ဍ မရွေးထားပါ။ ကဏ္ဍမရှိသည့် ထည့်သွင်းချက်များကို ဂျာနယ်တစ်ခုလုံး ဖတ်ခွင့်ရှိသည့် အေးဂျင့်က ဖတ်နိုင်သည်။ ရွေးထားသည့် ကဏ္ဍများသာ ဖတ်ခွင့်ရှိသည့် အေးဂျင့်က ဖတ်မရပါ။
+
+journal.window.stored.body.summary.facets.another = အခြားကဏ္ဍ
+
+journal.window.stored.body.summary.facets.earlier.only = အရင်က သိမ်းထားသည့်နေရာ
+
+journal.window.stored.body.summary.facets.many = { $rest } နှင့် { $last } ကဏ္ဍများ
+
+journal.window.stored.body.summary.facets.one = { $facet } ကဏ္ဍ
+
+journal.window.stored.body.summary.facets.with.earlier = { $named } နှင့် အရင်က သိမ်းထားသည့်နေရာ
+
+journal.window.stored.body.summary.heading = # { $source } ထည့်သွင်းမှု
+
+journal.window.stored.body.summary.held.back.reading = { $quantity ->
+    *[other] တိုင်းတာချက် { $count } ခု ထည့်ရမည့် ဂျာနယ် အပိုင်းကို ဖတ်မရ၍ မထည့်ခဲ့ပါ။
+}
+
+journal.window.stored.body.summary.hole.converging = - { $endpoint }၊ { $place }: Oura မှာ ပြောင်းထား၍ ဂျာနယ်က အချိန်အသစ်သို့ အပြီးမရွှေ့ရသေးပါ။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် အပြီးရွှေ့မည်
+
+journal.window.stored.body.summary.hole.deferred = - { $endpoint }၊ { $place }: Oura က သန်းခေါင်ချိန် တစ်ဖက်သို့ ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် အချိန်ကို ဆက်သုံးသည်
+
+journal.window.stored.body.summary.hole.held.back = - { $endpoint }၊ { $place }: မထည့်ရသေးပါ။ ဖတ်မရခဲ့သည့် ဂျာနယ် အပိုင်းတွင် ရှိပြီးသား ဖြစ်နိုင်သည်။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
+
+journal.window.stored.body.summary.hole.moved.far = - { $endpoint }၊ { $place }: Oura က တစ်ရက်ထက်ပို ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် နေရာမှာပဲ ဆက်ထားသည်
+
+journal.window.stored.body.summary.hole.record.refused = - { $endpoint }၊ { $place }: သက်ဆိုင်သည့်ရက်တွင် မပြနိုင်ခဲ့ပါ။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
+
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }၊ { $place }: ထည့်ရမည့် ဂျာနယ် အပိုင်းကို ဖတ်မရပါ။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
+
+journal.window.stored.body.summary.joined.hidden = { $quantity ->
+    *[other] ဖျောက်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းနှင့် အချက်အလက် { $count } ခု ပေါင်းသွား၍ ၎င်းတို့ကိုပါ ဖျောက်ထားသည်။
+}
+
+journal.window.stored.body.summary.kept.facet = { $quantity ->
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုတွင် ယခင်ထည့်သွင်းမှုမှ ကဏ္ဍရှိပြီးသားဖြစ်၍ ဤထည့်သွင်းမှုမှ အချက်အလက်ကို ထိုကဏ္ဍအောက်မှာလည်း ဖတ်နိုင်သည်။
+}
+
+journal.window.stored.body.summary.kept.unfiled = ယခင်ထည့်သွင်းချက်အချို့မှာ ကဏ္ဍ မရှိသေးပါ။ ဂျာနယ်တစ်ခုလုံး ဖတ်ခွင့်ရှိသည့် အေးဂျင့်ကသာ ၎င်းတို့ကို ဖတ်နိုင်သည်။
+
+journal.window.stored.body.summary.listed.moved = { $quantity ->
+    *[other] လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက် { $count } ခုကို { $facets } မှ ဤထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
+    *[other] စာရင်းထဲက ဘာမှ မရွှေ့ခဲ့ပါ။ အချက်အလက် { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က တစ်ခုမျှ ပြမထားပါ။
+}
+
+journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
+    *[other] စာရင်းထဲက ဘာမှ မရွှေ့ခဲ့ပါ။ အချက်အလက် { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က { $shown } ဟု ပြခဲ့သည်။
+}
+
+journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
+    *[other] စာရင်းထဲက ကျန်အချက်အလက်များက ယခင်နေရာမှာပဲ ရှိသည်။ စုစုပေါင်း { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က တစ်ခုမျှ ပြမထားပါ။
+}
+
+journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
+    *[other] စာရင်းထဲက ကျန်အချက်အလက်များက ယခင်နေရာမှာပဲ ရှိသည်။ စုစုပေါင်း { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က { $shown } ဟု ပြခဲ့သည်။
+}
+
+journal.window.stored.body.summary.metric.daily.activity = နေ့စဉ် လှုပ်ရှားမှု
+
+journal.window.stored.body.summary.metric.daily.cardiovascular.age = နှလုံးသွေးကြော အသက်
+
+journal.window.stored.body.summary.metric.daily.readiness = အဆင်သင့်ဖြစ်မှု
+
+journal.window.stored.body.summary.metric.daily.resilience = ပြန်လည်နာလန်ထူနိုင်စွမ်း
+
+journal.window.stored.body.summary.metric.daily.sleep = အိပ်စက်မှု ရမှတ်များ
+
+journal.window.stored.body.summary.metric.daily.spo2 = သွေးတွင်း အောက်ဆီဂျင်
+
+journal.window.stored.body.summary.metric.daily.stress = စိတ်ဖိစီးမှု
+
+journal.window.stored.body.summary.metric.heartrate = နှလုံးခုန်နှုန်း
+
+journal.window.stored.body.summary.metric.rest.mode.period = အနားယူသည့် ကာလများ
+
+journal.window.stored.body.summary.metric.ring.configuration = လက်စွပ် အသေးစိတ်
+
+journal.window.stored.body.summary.metric.session = လုပ်ဆောင်ခဲ့သည့် အကြိမ်များ
+
+journal.window.stored.body.summary.metric.sleep.time = အကြံပြု အိပ်ရာဝင်ချိန်များ
+
+journal.window.stored.body.summary.metric.tags = အမှတ်တပ်စာများ
+
+journal.window.stored.body.summary.metric.vo2.max = VO2 max
+
+journal.window.stored.body.summary.metric.workout = ကိုယ်လက်လေ့ကျင့်ခန်းများ
+
+journal.window.stored.body.summary.moved = { $quantity ->
+    *[other] { $source } က ထည့်သွင်းချက် { $count } ခု၏ အချိန်များကို ပြောင်းထားသည်။ ဂျာနယ်က ၎င်းတို့ကို အချိန်အသစ်အတိုင်း ပြသည်။
+}
+
+journal.window.stored.body.summary.moved.far = { $quantity ->
+    *[other] { $source } က ထည့်သွင်းချက် { $count } ခုကို တစ်ရက်ထက်ပို ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် နေရာမှာပဲ ဆက်ထားသည်။
+}
+
+journal.window.stored.body.summary.oura.days.heartrate = { $from } မှ { $to } အထိ
+
+journal.window.stored.body.summary.oura.days.other = { $from } မှ { $to } အထိ Oura ရက်များ
+
+journal.window.stored.body.summary.oura.empty = - { $endpoint }: အလွတ်၊ { $days } အတွက် ဘာမှမရှိပါ
+
+journal.window.stored.body.summary.oura.failed = - { $endpoint }: မအောင်မြင်ပါ — { $error }
+
+journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }: လမ်းတစ်ဝက်တွင် မအောင်မြင်ပါ။ { $through } အထိ အပြည့် ဖတ်ပြီးနောက် { $error }
+
+journal.window.stored.body.summary.oura.read.entries = { $quantity ->
+    *[other] - { $endpoint }: { $days } အတွက် ထည့်သွင်းချက် { $count } ခု ဖတ်ပြီး
+}
+
+journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
+    *[other] - { $endpoint }: { $days } အတွက် တိုင်းတာချက် { $count } ခု ဖတ်ပြီး
+}
+
+journal.window.stored.body.summary.oura.refusal.documented = "{ $scope }" ခွင့်ပြုချက် လိုသည်။ ထည့်သွင်းရန် Oura ကို ပြန်ချိတ်ပြီး ခွင့်ပြုပါ
+
+journal.window.stored.body.summary.oura.refusal.named = { $scopes } ခွင့်ပြုချက် လိုကြောင်း Oura က ပြောသည်။ ထည့်သွင်းရန် Oura ကို ပြန်ချိတ်ပြီး ခွင့်ပြုပါ
+
+journal.window.stored.body.summary.oura.refusal.not.named = မည်သည့် ခွင့်ပြုချက် လိုသည်ကို Oura က မပြောပါ
+
+journal.window.stored.body.summary.oura.refusal.said = Oura ၏ တုံ့ပြန်ချက်: { $detail }
+
+journal.window.stored.body.summary.oura.refused = - { $endpoint }: လက်မခံပါ — { $why }
+
+journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: လမ်းတစ်ဝက်တွင် လက်မခံတော့ပါ။ { $through } အထိ အပြည့် ဖတ်ပြီးနောက် { $why }
+
+journal.window.stored.body.summary.oura.through.day = Oura ရက် { $day }
+
+journal.window.stored.body.summary.overlapping.nights = ဤထည့်သွင်းမှုထဲက Oura ၏ ညမှတ်တမ်း { $count } ခုသည် အခြားညနှင့် အချိန်ထပ်နေသည်။ တစ်ခုစီကို Oura ပေးသည့်အတိုင်း သိမ်းထားသည်။ ပြောင်းသွားသည့်ညကို Oura က အသစ်တစ်ခုအဖြစ် မှတ်ထားလျှင် နှစ်ညလုံး ပေါ်မည်။
+
+journal.window.stored.body.summary.placed.zone = { $zone } ဖြင့် ရက်နှင့် အချိန်များကို သတ်မှတ်ထားသည်။
+
+journal.window.stored.body.summary.refiled = { $quantity ->
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုမှာ အချက်အလက် ရှိပြီးသားဖြစ်သည်။ ယခု ထိုအချက်အလက်ကို ယခင်ကဏ္ဍအစား ဤကဏ္ဍမှာ သိမ်းထားသည်။
+}
+
+journal.window.stored.body.summary.replaced = ဤထည့်သွင်းမှု မပြီးမီ နောက်ထည့်သွင်းမှုတစ်ခုက အစားထိုးခဲ့သည်။
+
+journal.window.stored.body.summary.retained.revisions = { $quantity ->
+    *[other] အပ်ဒိတ်လုပ်ထားသည့် ထည့်သွင်းချက် { $count } ခုကို ယခင်အတိုင်း { $facets } အောက်မှာ ဆက်သိမ်းထားသည်။
+}
+
+journal.window.stored.body.summary.section.couldnt.be.read = ## ဖတ်မရခဲ့ပါ
+
+journal.window.stored.body.summary.section.from.oura = ## Oura မှ
+
+journal.window.stored.body.summary.section.held.back = ## ဆိုင်းထားသည်
+
+journal.window.stored.body.summary.section.held.back.intro = မထည့်ရသေးပါ။ တစ်ခုစီက ဖတ်မရခဲ့သည့် ဂျာနယ် အပိုင်းတစ်ခုတွင် ရှိပြီးသား ဖြစ်နိုင်သည်။ နောက်ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်။
+
+journal.window.stored.body.summary.section.not.read = ## မဖတ်ခဲ့ပါ
+
+journal.window.stored.body.summary.section.not.saved.yet = ## မသိမ်းရသေးပါ
+
+journal.window.stored.body.summary.section.not.written.in.full = ## အပြည့်အစုံ မရေးနိုင်ခဲ့ပါ
+
+journal.window.stored.body.summary.section.not.written.in.full.intro = Oura က ဤအရာများအတွက် တုံ့ပြန်ခဲ့သော်လည်း ဂျာနယ်က အားလုံး မရေးနိုင်ခဲ့ပါ။
+
+journal.window.stored.body.summary.section.read = ## ဖတ်ပြီး
+
+journal.window.stored.body.summary.split.rows = { $quantity ->
+    *[other] ထည့်သွင်းချက်အသစ် { $count } ခုကို အချိန်ပိုင်းတူ ယခင်ထည့်သွင်းချက်များနှင့် သီးသန့် သိမ်းထားသည်။ တစ်ခုစီ၏ ကဏ္ဍ ဆက်ရှိမည်။
+}
+
+journal.window.stored.body.summary.stage.end.before.start = မစမီ အဆုံးသတ်ထားသည်
+
+journal.window.stored.body.summary.stage.row.too.large = သိမ်းရန် ကြီးလွန်းသည်
+
+journal.window.stored.body.summary.stage.span.too.long = အချိန်အပိုင်းအခြား ရှည်လွန်းသည်
+
+journal.window.stored.body.summary.stage.time = ဂျာနယ် ဖတ်နိုင်သည့် အချိန် မပါပါ
+
+journal.window.stored.body.summary.stage.type = ဂျာနယ် ဖတ်နိုင်သည့် အမျိုးအစား မပါပါ
+
+journal.window.stored.body.summary.strava.added.and.updated = { $quantity ->
+    *[other] { $added }၊ နောက်ဆုံး ထည့်သွင်းမှုနောက်ပိုင်း ပြောင်းသည့် ကိုယ်လက်လေ့ကျင့်ခန်း { $updated } ကြိမ်ကို အပ်ဒိတ်လုပ်ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.added.count = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ် ထည့်ပြီး
+}
+
+journal.window.stored.body.summary.strava.added.none = ကိုယ်လက်လေ့ကျင့်ခန်းအသစ် မရှိပါ။
+
+journal.window.stored.body.summary.strava.added.only = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ် ထည့်ပြီး။
+}
+
+journal.window.stored.body.summary.strava.conversion.moves.open = { $quantity ->
+    *[other] အချက်အလက် { $count } ခုကို အပြီး မရွှေ့နိုင်သေးပါ။ ဂျာနယ် နောက်တစ်ကြိမ်စချိန်တွင် ထပ်စမ်းမည်။ ထို့နောက် ပြင်ဆင်နိုင်သည်။
+}
+
+journal.window.stored.body.summary.strava.conversion.no.workout = { $quantity ->
+    *[other] ယခင် အချက်အလက် { $count } ခုကို ယခင်အတိုင်း ထားခဲ့သည်။ မည်သည့် ကိုယ်လက်လေ့ကျင့်ခန်းနှင့် သက်ဆိုင်သည်ကို ဂျာနယ်က အတည်မပြုနိုင်ခဲ့ပါ။
+}
+
+journal.window.stored.body.summary.strava.conversion.waiting = ယခင် ကိုယ်လက်လေ့ကျင့်ခန်းအချို့ကို အပ်ဒိတ်မလုပ်နိုင်သေးပါ။ ဂျာနယ် နောက်တစ်ကြိမ်စချိန်တွင် ထပ်စမ်းမည်။
+
+journal.window.stored.body.summary.strava.facet.chosen = ဤထည့်သွင်းမှုအတွက် { $facet } ကဏ္ဍကို ရွေးထားသည်။
+
+journal.window.stored.body.summary.strava.facet.chosen.none = ဤထည့်သွင်းမှုအတွက် ကဏ္ဍ မရွေးခဲ့ပါ။ ကဏ္ဍမရှိသော ကိုယ်လက်လေ့ကျင့်ခန်းကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ ၎င်းမှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+
+journal.window.stored.body.summary.strava.facet.default = ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များကို Strava ထည့်သွင်းမှုများအတွက် ရွေးထားသည့် { $facet } ကဏ္ဍတွင် သိမ်းထားသည်။
+
+journal.window.stored.body.summary.strava.facet.unset = ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များတွင် ကဏ္ဍမရှိပါ။ ဤထည့်သွင်းမှုနှင့် Strava ထည့်သွင်းမှုများအတွက် ကဏ္ဍ မရွေးထား၍ ဖြစ်နိုင်သည်။ သတ်မှတ်ထားသည့် ကဏ္ဍကို အသံပိတ်ထား၍ သို့မဟုတ် မရှိတော့၍လည်း ဖြစ်နိုင်သည်။ ကဏ္ဍမရှိသည့် ကိုယ်လက်လေ့ကျင့်ခန်းကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ ၎င်းမှ လူများ၊ အရာများကို မထုတ်ယူပါ။ ကဏ္ဍအချို့သာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များ မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်ပြမည်။
+
+journal.window.stored.body.summary.strava.filed = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခု { $facet } တွင် သိမ်းထားသည်။
+}
+
+journal.window.stored.body.summary.strava.filed.one.moved = ကိုယ်လက်လေ့ကျင့်ခန်း 1 ကြိမ်ကို ယခု { $facet } တွင် သိမ်းထားသည်။ အခြားကဏ္ဍမှ ရွှေ့ခဲ့သည်။
+
+journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခု { $facet } တွင် သိမ်းထားသည်။ ထိုအထဲမှ { $moved } ကြိမ်ကို အခြားကဏ္ဍမှ ရွှေ့ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်အတိုင်း { $facet } တွင် ဆက်သိမ်းထားသည်။
+}
+
+journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားပြီးဖြစ်၍ ယခင်နေရာမှာပဲ ဆက်ထားသည်။
+}
+
+journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်နေရာမှာပဲ ဆက်ထားသည်။ သက်ဆိုင်ရာ နေ့၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားသည်များကို ဂျာနယ်က မဖတ်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+}
+
+journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို { $facets } မှ ဤထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
+    *[other] သိမ်းထားပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်းများကို မရွှေ့ခဲ့ပါ။ { $count } ကြိမ် ရွှေ့မည်ဖြစ်သော်လည်း အရင်က တစ်ခုမျှ ပြမထားပါ။
+}
+
+journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
+    *[other] သိမ်းထားပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်းများကို မရွှေ့ခဲ့ပါ။ { $count } ကြိမ် ရွှေ့မည်ဖြစ်ပြီး အရင်က { $shown } ဟု ပြခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.names.cached = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ယခင် ထည့်သွင်းမှုတစ်ခုတွင် ဖတ်ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.names.created = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်းများမှ လူနှင့် အရာ { $count } ခုကို ထည့်ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.names.elsewhere = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို မဖတ်ခဲ့ပါ။ အခြားထည့်သွင်းမှုတစ်ခုက ကိုယ်လက်လေ့ကျင့်ခန်း စာသားများကို ဖတ်နေသည်။ ထပ်ထည့်သွင်းချိန်တွင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.names.failed = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို မဖတ်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+}
+
+journal.window.stored.body.summary.strava.names.none.created = ဤတစ်ကြိမ် လူများ၊ အရာများကို မထည့်ခဲ့ပါ။
+
+journal.window.stored.body.summary.strava.names.promotion.unavailable = ဂျာနယ်က ကဏ္ဍများကို မဖတ်နိုင်၍ ဤတစ်ကြိမ် လူများ၊ အရာများကို မထည့်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+
+journal.window.stored.body.summary.strava.names.read = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားတွင် ပါသည့် လူများ၊ ကိရိယာများကို ရှာရန် မူရင်းစာသားကို ဖတ်ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို မဖတ်ခဲ့ပါ။ အသံပိတ်ထားသည့် သို့မဟုတ် မရှိတော့သည့် ကဏ္ဍမှာ သိမ်းထားသည်။ ထိုကဏ္ဍ ပြန်ဖွင့်လျှင် သို့မဟုတ် အခြားကဏ္ဍသို့ ထည့်သွင်းလျှင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.names.store.unavailable = ကိုယ်လက်လေ့ကျင့်ခန်းများမှ မှတ်သားခဲ့သည်များကို ဂျာနယ်က ဖွင့်ခြင်း သို့မဟုတ် သိမ်းခြင်း မလုပ်နိုင်ခဲ့ပါ။ ထိုထဲက လူများ၊ ကိရိယာများ အားလုံးကို ဤတစ်ကြိမ်တွင် မဖတ်နိုင်ခဲ့ပါ သို့မဟုတ် မထည့်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+
+journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ ထိုစာသားကို ဖတ်ခွင့်ရှိသည့် စဉ်းစားမှုကို မပြင်ဆင်ရသေးပါ။ ပြင်ဆင်ပြီး ထပ်ထည့်သွင်းလျှင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.names.waiting.no.condition = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ ဂျာနယ်က စီမံလုပ်ဆောင်ချိန်ကို စောင့်ပြီး ထိုအချိန်ကို မသတ်မှတ်ရသေးပါ။ သတ်မှတ်ပြီး ထပ်ထည့်သွင်းလျှင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.names.waiting.settings = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ ဂျာနယ်၏ ဆက်တင်များကို ဖတ်မရ၍ ထပ်ထည့်သွင်းချိန်တွင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.names.waiting.stopped = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ ထပ်ထည့်သွင်းချိန်တွင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ စီမံလုပ်ဆောင်ချိန်အတွင်း ထည့်သွင်းလျှင် ဖတ်မည်။
+}
+
+journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်တွင် ကဏ္ဍမရှိ၍ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ မပြပါ။
+}
+
+journal.window.stored.body.summary.strava.records.refused = ဒီတစ်ကြိမ်တွင် ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ မပြနိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+
+journal.window.stored.body.summary.strava.records.written = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို သက်ဆိုင်ရာရက်၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် အသစ် ပြထားသည်။
+}
+
+journal.window.stored.body.summary.strava.replaced = { $quantity ->
+    *[other] ဂျာနယ်ဗားရှင်းအဟောင်းက အချိန်မှားထားခဲ့သည့် ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို အချိန်မှန်တွင် ပြန်ထားသည်။
+}
+
+journal.window.stored.body.summary.strava.section.activities = ## လုပ်ဆောင်ချက်များ
+
+journal.window.stored.body.summary.strava.section.facet = ## ကဏ္ဍ
+
+journal.window.stored.body.summary.strava.section.people.and.gear = ## လူများနှင့် ကိရိယာများ
+
+journal.window.stored.body.summary.strava.updated.only = { $quantity ->
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်းအသစ် မရှိပါ။ နောက်ဆုံး ထည့်သွင်းမှုနောက်ပိုင်း ပြောင်းသည့် ကိုယ်လက်လေ့ကျင့်ခန်း { $updated } ကြိမ်ကို အပ်ဒိတ်လုပ်ခဲ့သည်။
+}
+
+journal.window.stored.body.summary.took.facet = { $quantity ->
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုက Oura ရွှေ့ထည့်လိုက်သည့် ထည့်သွင်းချက်၏ ကဏ္ဍကို အသီးသီး ရရှိခဲ့သည်။ ထိုအပိုင်းများထဲက အချက်အလက်ကို ထိုကဏ္ဍအောက်တွင် ဖတ်နိုင်သည်။
+}
+
+journal.window.stored.body.summary.unsure.bullet = { $quantity ->
+    *[other] - { $endpoint }: { $count } ခု မထည့်ခဲ့ပါ။ { $days } မှ ဖျက်ထားသည့် အချက်အလက်တွင် ပါခဲ့သလားကို ဂျာနယ်က မသိနိုင်ပါ
+}
+
+journal.window.stored.body.summary.windows.count = { $quantity ->
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခု
+}
+
+journal.window.stored.document.calls.count = { $quantity ->
+    *[other] မော်ဒယ် ခေါ်သုံးမှု { $count } ကြိမ်
+}
+
+journal.window.stored.document.date = **ရက်စွဲ:** { $date } ({ $source })
+
+journal.window.stored.document.engine.unknown = မသိရသေးပါ
+
+journal.window.stored.document.extraction = **ထုတ်ယူမှု:** { $engine } — စာသားအလွှာ { $text_layer }၊ မော်ဒယ်ဖြင့် ထုတ်ယူ { $model_extracted }၊ { $pages } အနက် မရနိုင် { $unavailable }၊ ပုံဖော်ပြချက်ပါ { $image_described }၊ { $model_calls }
+
+journal.window.stored.document.extraction.recognized = **ထုတ်ယူမှု:** { $engine } — စာသားအလွှာ { $text_layer }၊ စာသားဖတ်ယူ { $recognized }၊ မော်ဒယ်ဖြင့် ထုတ်ယူ { $model_extracted }၊ { $pages } အနက် မရနိုင် { $unavailable }၊ ပုံဖော်ပြချက်ပါ { $image_described }၊ { $model_calls }
+
+journal.window.stored.document.marker.image.description = > [ပုံဖော်ပြချက် — မော်ဒယ်ဖြင့် ဖန်တီးထားသည်]
+
+journal.window.stored.document.marker.image.description.raster = > [ပုံဖော်ပြချက် — မော်ဒယ်ဖြင့် ဖန်တီးထားသည်၊ မူရင်း: { $path }]
+
+journal.window.stored.document.marker.image.description.unavailable.no.raster = > [ပုံဖော်ပြချက် မရနိုင်ပါ — { $reason }၊ စာမျက်နှာပုံ ဖန်တီး၍ မရခဲ့ပါ]
+
+journal.window.stored.document.marker.image.description.unavailable.raster = > [ပုံဖော်ပြချက် မရနိုင်ပါ — { $reason }၊ စာမျက်နှာပုံကို { $path } တွင် သိမ်းထားသည်]
+
+journal.window.stored.document.marker.image.description.unavailable.stripped = > [ပုံဖော်ပြချက် မရနိုင်ပါ — { $reason }]
+
+journal.window.stored.document.marker.model.extracted = > [မော်ဒယ်ဖြင့် စာမျက်နှာပုံမှ ထုတ်ယူထားသည် — အမှားပါနိုင်သည်]
+
+journal.window.stored.document.marker.model.extracted.raster = > [မော်ဒယ်ဖြင့် စာမျက်နှာပုံမှ ထုတ်ယူထားသည် — အမှားပါနိုင်သည်၊ မူရင်း: { $path }]
+
+journal.window.stored.document.marker.page.text.unavailable.no.raster = > [စာမျက်နှာစာသား မရနိုင်ပါ — { $reason }၊ စာမျက်နှာပုံ ဖန်တီး၍ မရခဲ့ပါ]
+
+journal.window.stored.document.marker.page.text.unavailable.raster = > [စာမျက်နှာစာသား မရနိုင်ပါ — { $reason }၊ စာမျက်နှာပုံကို { $path } တွင် သိမ်းထားသည်]
+
+journal.window.stored.document.marker.page.text.unavailable.stripped = > [စာမျက်နှာစာသား မရနိုင်ပါ — { $reason }]
+
+journal.window.stored.document.page.heading = ## စာမျက်နှာ { $page }
+
+journal.window.stored.document.pages = **စာမျက်နှာ:** { $count }
+
+journal.window.stored.document.pages.count = { $quantity ->
+    *[other] စာမျက်နှာ { $count } မျက်နှာ
+}
+
+journal.window.stored.document.type = **အမျိုးအစား:** စာရွက်စာတမ်း
+
+journal.window.stored.document.worker.warnings = **ထုတ်ယူကိရိယာ သတိပေးချက်များ:**
+
+journal.window.stored.event.all.day.multi = { $quantity ->
+    *[other] **{ $date }** ({ $days } ရက်)
+}
+
+journal.window.stored.event.all.day.single = **{ $date }** (တစ်နေ့လုံး)
+
+journal.window.stored.event.preview.all.day = တစ်နေ့လုံး
+
+journal.window.stored.event.preview.days = { $quantity ->
+    *[other] { $days } ရက်
+}
+
+journal.window.stored.event.repeats = ထပ်ဖြစ်မည့် အစီအစဉ်: { $rule }
+
+journal.window.stored.event.rrule.count = { $quantity ->
+    *[other] { $base }၊ { $count } ကြိမ်
+}
+
+journal.window.stored.event.rrule.daily = နေ့စဉ်
+
+journal.window.stored.event.rrule.every.days = { $interval } ရက်တစ်ကြိမ်
+
+journal.window.stored.event.rrule.every.months = { $interval } လတစ်ကြိမ်
+
+journal.window.stored.event.rrule.every.weeks = { $interval } ပတ်တစ်ကြိမ်
+
+journal.window.stored.event.rrule.every.years = { $interval } နှစ်တစ်ကြိမ်
+
+journal.window.stored.event.rrule.in.months = { $base }၊ { $months } တွင်
+
+journal.window.stored.event.rrule.month.apr = ဧပြီ
+
+journal.window.stored.event.rrule.month.aug = ဩဂုတ်
+
+journal.window.stored.event.rrule.month.dec = ဒီဇင်ဘာ
+
+journal.window.stored.event.rrule.month.feb = ဖေဖော်ဝါရီ
+
+journal.window.stored.event.rrule.month.jan = ဇန်နဝါရီ
+
+journal.window.stored.event.rrule.month.jul = ဇူလိုင်
+
+journal.window.stored.event.rrule.month.jun = ဇွန်
+
+journal.window.stored.event.rrule.month.mar = မတ်
+
+journal.window.stored.event.rrule.month.may = မေ
+
+journal.window.stored.event.rrule.month.nov = နိုဝင်ဘာ
+
+journal.window.stored.event.rrule.month.oct = အောက်တိုဘာ
+
+journal.window.stored.event.rrule.month.sep = စက်တင်ဘာ
+
+journal.window.stored.event.rrule.monthly = လစဉ်
+
+journal.window.stored.event.rrule.on.days = { $base }၊ { $days } တွင်
+
+journal.window.stored.event.rrule.on.monthday = { $base }၊ ရက် { $days } တွင်
+
+journal.window.stored.event.rrule.until = { $base }၊ { $until } အထိ
+
+journal.window.stored.event.rrule.weekday.fri = သောကြာ
+
+journal.window.stored.event.rrule.weekday.mon = တနင်္လာ
+
+journal.window.stored.event.rrule.weekday.sat = စနေ
+
+journal.window.stored.event.rrule.weekday.sun = တနင်္ဂနွေ
+
+journal.window.stored.event.rrule.weekday.thu = ကြာသပတေး
+
+journal.window.stored.event.rrule.weekday.tue = အင်္ဂါ
+
+journal.window.stored.event.rrule.weekday.wed = ဗုဒ္ဓဟူး
+
+journal.window.stored.event.rrule.weekly = အပတ်စဉ်
+
+journal.window.stored.event.rrule.yearly = နှစ်စဉ်
+
+journal.window.stored.event.timed.duration = **{ $when }** ({ $minutes } မိနစ်)
+
+journal.window.stored.event.where = နေရာ: { $location }
+
+journal.window.stored.event.with = ပါဝင်သူ: { $names }
+
+journal.window.stored.evernote.attachment.missing = ဤထုတ်ယူထားသည့်ဖိုင်တွင် ပူးတွဲဖိုင်တစ်ခု လိုနေသည်။
+
+journal.window.stored.evernote.attachment.oversized = ပူးတွဲဖိုင်တစ်ခုက 25 MB ကျော်၍ ချန်ထားခဲ့သည်။
+
+journal.window.stored.evernote.attachment.unmatched = ပူးတွဲဖိုင်တစ်ခုသည် ဤမှတ်စုနှင့် မကိုက်၍ ချန်ထားခဲ့သည်။
+
+journal.window.stored.evernote.author = ရေးသူ: { $author }
+
+journal.window.stored.evernote.encrypted = ဤမှတ်စု၏ အပိုင်းတစ်ခုကို Evernote မှာ ကုဒ်ဝှက်ထားသည်။ ထိုအပိုင်းကို မထည့်ခဲ့ပါ။
+
+journal.window.stored.evernote.tags = အမှတ်တပ်စာများ: { $tags }
+
+journal.window.stored.evernote.task.due = { $title }၊ နောက်ဆုံးရက် { $due }
+
+journal.window.stored.evernote.url = url: { $url }
+
+journal.window.stored.image.caption = **ပုံစာ:**
+
+journal.window.stored.image.date = **ရက်စွဲ:** { $date }
+
+journal.window.stored.image.description.header = > [ပုံဖော်ပြချက် — မော်ဒယ်ဖြင့် ရယူထားသည်]
+
+journal.window.stored.image.description.unavailable = > မရနိုင်ပါ — { $reason }
+
+journal.window.stored.image.dimensions = **အတိုင်းအတာ:** { $width }×{ $height }
+
+journal.window.stored.image.format = **ဖိုင်ပုံစံ:** { $format }
+
+journal.window.stored.image.type = **အမျိုးအစား:** ပုံ

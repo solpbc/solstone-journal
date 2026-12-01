@@ -536,6 +536,7 @@ fn stream_content_description(
             "import.ics" => return "an imported calendar event".to_owned(),
             "import.obsidian" => return "an imported note from Obsidian".to_owned(),
             "import.evernote" => return "an imported note from Evernote".to_owned(),
+            "import.apple_notes" => return "an imported note from Apple Notes".to_owned(),
             "import.document" => return "an imported document".to_owned(),
             "import.kindle" => return "imported Kindle reading highlights".to_owned(),
             _ => {
@@ -558,6 +559,7 @@ const UNSPOKEN_IMPORTS: &[&str] = &[
     "ics",
     "obsidian",
     "evernote",
+    "apple_notes",
     "document",
     "kindle",
     "image",
@@ -626,7 +628,7 @@ fn stream_import_guidance(
                 )
                 .to_owned();
             }
-            "import.obsidian" | "import.evernote" => {
+            "import.obsidian" | "import.evernote" | "import.apple_notes" => {
                 return concat!(
                     "## Content Guidance\n\n",
                     "This is a note. Summarize the key ideas, references, and connections. What was the ",

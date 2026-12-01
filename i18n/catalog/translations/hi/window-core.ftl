@@ -337,12 +337,12 @@ journal.window.body.button.label.delete = मिटाएँ
 journal.window.body.count.day = { $quantity ->
     [one] { $count } दिन
    *[other] { $count } दिन
-}
+    }
 
 journal.window.body.count.entry = { $quantity ->
     [one] { $count } प्रविष्टि
    *[other] { $count } प्रविष्टियाँ
-}
+    }
 
 journal.window.body.count.interval = { $quantity ->
     [one] { $count } समयावधि
@@ -352,7 +352,7 @@ journal.window.body.count.interval = { $quantity ->
 journal.window.body.count.reading = { $quantity ->
     [one] { $count } रीडिंग
    *[other] { $count } रीडिंग
-}
+    }
 
 journal.window.body.date.clock.afternoon = { $hour }:{ $minute } अपराह्न
 
@@ -682,9 +682,9 @@ journal.window.body.error.hidden.unreadable.detail = शरीर के डे�
 
 journal.window.body.error.hidden.unsaved = वह बदलाव सहेजा नहीं जा सका।
 
-journal.window.body.error.invalid.request = उनमें से एक मान का इस्तेमाल नहीं हो सका।
+journal.window.body.error.invalid.request = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
-journal.window.body.error.limit.integer = limit का पूर्णांक होना ज़रूरी है
+journal.window.body.error.limit.integer = limit पूर्णांक होना चाहिए
 
 journal.window.body.error.limit.minimum = limit कम से कम 1 होना चाहिए
 
@@ -749,7 +749,7 @@ journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = �
 
 journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = हो सकता है यह पहले से दिख रहा हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = आपके जर्नल से जवाब नहीं मिला
+journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = दोबारा इंपोर्ट या सिंक करने पर भी यह छिपा रहेगा।
 
@@ -841,19 +841,19 @@ journal.window.body.logged.who.by = आपने, {$source}{ $slot1 }में
 
 journal.window.body.logged.who.you = आप
 
-journal.window.body.message.it.may.already.be.back.in = हो सकता है यह आपके जर्नल में पहले ही वापस आ गया हो। जाँचने के लिए फिर लोड करें।
+journal.window.body.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.body.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट चुका हो। जाँचने के लिए फिर लोड करें।
+journal.window.body.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.body.message.it.may.already.be.in.the = हो सकता है यह पहले से ट्रैश में हो। जाँचने के लिए फिर लोड करें।
+journal.window.body.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.body.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
 
 journal.window.body.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
-journal.window.body.message.it.s.still.in.the.trash = यह अभी भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
+journal.window.body.message.it.s.still.in.the.trash = यह अब भी ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
-journal.window.body.message.it.s.still.in.your.journal = यह अभी भी आपके जर्नल में है।
+journal.window.body.message.it.s.still.in.your.journal = यह अब भी आपके जर्नल में है।
 
 journal.window.body.section.heading.counts = गिनती
 
@@ -917,7 +917,7 @@ journal.window.body.strava.workout = कसरत
 
 journal.window.body.title.couldn.t.erase.that.workout = वह कसरत पूरी तरह मिटाई नहीं जा सकी
 
-journal.window.body.title.couldn.t.move.that.to.the = उसे ट्रैश में नहीं भेज सके
+journal.window.body.title.couldn.t.move.that.to.the = इसे ट्रैश में नहीं भेजा जा सका
 
 journal.window.body.title.couldn.t.recover.that.workout = वह कसरत वापस नहीं लाई जा सकी
 
@@ -925,13 +925,13 @@ journal.window.body.title.delete.this.workout = यह कसरत मिटा
 
 journal.window.body.title.erase.this.workout.now = यह कसरत अभी पूरी तरह मिटाएँ?
 
-journal.window.body.title.moved.to.the.trash = ट्रैश में भेज दिया गया
+journal.window.body.title.moved.to.the.trash = ट्रैश में भेजा गया
 
 journal.window.body.title.workout.erased.from.your.journal = कसरत आपके जर्नल से पूरी तरह मिटा दी गई
 
 journal.window.body.title.workout.recovered = कसरत वापस आ गई
 
-journal.window.body.title.your.journal.didn.t.answer = आपके जर्नल से जवाब नहीं मिला
+journal.window.body.title.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
 journal.window.body.visible.text.nothing.for.this.day = इस दिन के लिए कुछ नहीं है।
 
@@ -1526,7 +1526,7 @@ journal.window.home.action.see.status = स्थिति देखें →
 
 journal.window.home.action.see.the.run = रन देखें →
 
-journal.window.home.action.undo = पहले जैसा करें
+journal.window.home.action.undo = बदलाव वापस लें
 
 journal.window.home.action.what.it.fixes = इससे क्या ठीक होता है ↗
 
@@ -1538,11 +1538,11 @@ journal.window.home.activity.source.computer = आपके कंप्यू�
 
 journal.window.home.activity.source.computer.named = आपके कंप्यूटर ({ $device }) से
 
-journal.window.home.activity.source.ipad = आपके iPad से
+journal.window.home.activity.source.ipad = आपके ipad से
 
 journal.window.home.activity.source.ipad.named = आपके iPad ({ $device }) से
 
-journal.window.home.activity.source.iphone = आपके iPhone से
+journal.window.home.activity.source.iphone = आपके iphone से
 
 journal.window.home.activity.source.iphone.named = आपके iPhone ({ $device }) से
 
@@ -1662,8 +1662,8 @@ journal.window.home.connections.mentions.count = { $quantity ->
 
 journal.window.home.connections.moments.count = { $quantity ->
     [one] 1 पल
-   *[other] { $count } पल
-}
+    *[other] { $count } पल
+    }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
     [one] 1 पल · हाल में { $day }
@@ -1743,10 +1743,11 @@ journal.window.home.health.no.eligible.headline = आपके किसी भ�
 
 journal.window.home.health.not.yet.active.headline = solstone ऐप आपके जर्नल में डेटा जोड़ रहा है।
 
-journal.window.home.health.quiet.devices = { $quantity ->
-    [one] हाल में आपके जर्नल में कुछ न जोड़ने वाले डिवाइस ({ $count }): { $devices }।
-   *[other] हाल में आपके जर्नल में कुछ न जोड़ने वाले डिवाइस ({ $count }): { $devices }।
-}
+journal.window.home.health.quiet.devices =
+    { $quantity ->
+        [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
+       *[other] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
+    }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
     [one] { $count } दिन से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
@@ -1875,9 +1876,9 @@ journal.window.home.link.label.all.connections = सभी जुड़ाव �
 
 journal.window.home.link.label.cancel.on.the.thinking.page = विश्लेषण पेज पर रद्द करें →
 
-journal.window.home.link.label.check.journal.status = जर्नल की स्थिति जाँचें →
+journal.window.home.link.label.check.journal.status = जर्नल की स्थिति देखें →
 
-journal.window.home.link.label.check.system.health = सिस्टम की स्थिति जाँचें →
+journal.window.home.link.label.check.system.health = सिस्टम की स्थिति देखें →
 
 journal.window.home.link.label.health = सिस्टम की स्थिति →
 
@@ -2105,7 +2106,7 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
     } बाद पूरी तरह मिटा देगा। तभी उनकी जगह खाली होगी।
 }
 
-journal.window.home.originals.copy.bulk.clear = चुने गए आइटम का चयन हटाएँ
+journal.window.home.originals.copy.bulk.clear = चयन हटाएँ
 
 journal.window.home.originals.copy.bulk.delete = चुने गए आइटम मिटाएँ
 
@@ -2289,7 +2290,7 @@ journal.window.home.response.pulse.invalid = पल्स के जवाब �
 
 journal.window.home.response.yesterday.failed = बीते कल का डेटा लोड नहीं हो सका।
 
-journal.window.home.section.heading.connections = जुड़ाव
+journal.window.home.section.heading.connections = संबंध
 
 journal.window.home.section.heading.getting.started = शुरुआत करें
 
@@ -2334,7 +2335,7 @@ journal.window.home.shape.suggestions.count = { $quantity ->
 
 journal.window.home.shape.voice.candidate = जाँचें कि क्या यह आपकी आवाज़ है
 
-journal.window.home.shape.voice.teach = जर्नल को अपनी आवाज़ सिखाएँ
+journal.window.home.shape.voice.teach = अपनी आवाज़ पहचानना सिखाएँ
 
 journal.window.home.status.backup.attention = एन्क्रिप्टेड बैकअप पर ध्यान देने की ज़रूरत है।
 
@@ -2358,7 +2359,7 @@ journal.window.home.status.headline.ready.empty = आपका जर्नल �
 
 journal.window.home.status.headline.uncertain = अभी हर चीज़ की पुष्टि नहीं हो सकी
 
-journal.window.home.status.import.action = समीक्षा करके पुष्टि करें
+journal.window.home.status.import.action = समीक्षा करें और पुष्टि करें
 
 journal.window.home.status.import.more.count = { $quantity ->
     [one] 1 और
@@ -2394,32 +2395,32 @@ journal.window.home.text.the.backup.key.couldn.t.open = बैकअप कु�
 journal.window.home.time.ago.day = { $quantity ->
     [one] { $count } दिन पहले
    *[other] { $count } दिन पहले
-}
+    }
 
 journal.window.home.time.ago.hour = { $quantity ->
     [one] { $count } घंटे पहले
    *[other] { $count } घंटे पहले
-}
+    }
 
 journal.window.home.time.ago.minute = { $quantity ->
     [one] { $count } मिनट पहले
    *[other] { $count } मिनट पहले
-}
+    }
 
 journal.window.home.time.ago.month = { $quantity ->
     [one] { $count } महीने पहले
    *[other] { $count } महीने पहले
-}
+    }
 
 journal.window.home.time.ago.second = { $quantity ->
     [one] { $count } सेकंड पहले
    *[other] { $count } सेकंड पहले
-}
+    }
 
 journal.window.home.time.ago.week = { $quantity ->
     [one] { $count } हफ़्ते पहले
    *[other] { $count } हफ़्ते पहले
-}
+    }
 
 journal.window.home.today.activity.count = { $quantity ->
     [one] 1 गतिविधि
@@ -2465,7 +2466,7 @@ journal.window.home.visible.text.and.authenticate = और अपनी पह�
 
 journal.window.home.visible.text.choose.another.way.when.you.re = तैयार होने पर दूसरा तरीका चुनें। तब तक आपका जर्नल सब कुछ रखता है।
 
-journal.window.home.visible.text.connect.an.agent = एजेंट से कनेक्ट करें
+journal.window.home.visible.text.connect.an.agent = एजेंट कनेक्ट करें
 
 journal.window.home.visible.text.connections.are.unavailable.right.now = जुड़ाव अभी उपलब्ध नहीं हैं।
 
@@ -2959,10 +2960,11 @@ journal.window.more.pin.status.action.unpin = { $view ->
    *[other] { $view_name } को साइडबार से अनपिन करें
 }
 
-journal.window.more.review.count = { $quantity ->
-    [one] समीक्षा के लिए { $count }
-   *[other] समीक्षा के लिए { $count }
-}
+journal.window.more.review.count =
+    { $quantity ->
+        [one] समीक्षा के लिए { $count }
+       *[other] समीक्षा के लिए { $count }
+    }
 
 journal.window.more.suggestions.pending = समीक्षा के लिए{ $slot1 }{ $count }
 
@@ -2970,15 +2972,15 @@ journal.window.more.text.no.devices.yet = अभी कोई डिवाइस
 
 journal.window.more.text.none.yet = अभी कोई नहीं
 
-journal.window.more.text.not.set.up.yet = अभी सेट अप नहीं है
+journal.window.more.text.not.set.up.yet = अभी सेटअप नहीं हुआ
 
 journal.window.more.text.nothing.to.review = समीक्षा के लिए कुछ नहीं है
 
-journal.window.more.text.nothing.yet = अभी तक कुछ नहीं
+journal.window.more.text.nothing.yet = अभी कुछ नहीं
 
 journal.window.more.tooltip.always.in.the.side.rail = हमेशा साइडबार में
 
-journal.window.more.visible.text.couldn.t.save.that.try.again = यह सहेजा नहीं जा सका। फिर कोशिश करें।
+journal.window.more.visible.text.couldn.t.save.that.try.again = सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.more.visible.text.every.view.your.journal.has.what = आपके जर्नल के सभी व्यू: हर व्यू में क्या दिखता है और उसकी सामग्री कहाँ से आती है।
 
@@ -3026,7 +3028,7 @@ journal.window.pin.offer.speakers.named.text = अब आपके जर्न�
 
 journal.window.pin.offer.speakers.text = अब आपके जर्नल के "वक्ता" व्यू में नाम देने के लिए आवाज़ें हैं।
 
-journal.window.pin.offer.undo = पहले जैसा करें
+journal.window.pin.offer.undo = बदलाव वापस लें
 
 journal.window.search.agent.action = कार्रवाई
 
@@ -3124,7 +3126,7 @@ journal.window.search.banner.build.action = खोज इंडेक्स ब�
 
 journal.window.search.banner.failing = खोज इंडेक्स में समस्या है। नतीजे अधूरे या अनुपलब्ध हो सकते हैं।
 
-journal.window.search.banner.open.status = "स्थिति" खोलें
+journal.window.search.banner.open.status = स्थिति खोलें
 
 journal.window.search.banner.rebuilding = खोज इंडेक्स बन रहा है…
 
@@ -3263,7 +3265,7 @@ journal.window.search.response.invalid.day = उस दिन का इस्�
 
 journal.window.search.response.invalid.path = उस पाथ का इस्तेमाल नहीं हो सका।
 
-journal.window.search.response.invalid.value = उनमें से एक मान का इस्तेमाल नहीं हो सका।
+journal.window.search.response.invalid.value = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.search.response.read.agent.absent = उस दिन उस प्रकार का कोई आउटपुट नहीं मिला
 
@@ -3433,10 +3435,11 @@ journal.window.shared.date.format.duration.minute.and.second.count = { $quantity
     }
 }
 
-journal.window.shared.date.format.duration.minute.count = { $quantity ->
-    [one] { $minutes } मिनट
-   *[other] { $minutes } मिनट
-}
+journal.window.shared.date.format.duration.minute.count =
+    { $quantity ->
+        [one] { $minutes } मिनट
+       *[other] { $minutes } मिनट
+    }
 
 journal.window.shared.date.format.duration.second.count = { $quantity ->
     [one] { $seconds } सेकंड
@@ -3453,7 +3456,7 @@ journal.window.shared.date.format.import.ics = कैलेंडर
 
 journal.window.shared.date.format.import.image = तस्वीरें
 
-journal.window.shared.date.format.import.journal.archive = एक और जर्नल
+journal.window.shared.date.format.import.journal.archive = दूसरा जर्नल
 
 journal.window.shared.date.format.import.obsidian = नोट
 
@@ -3477,7 +3480,7 @@ journal.window.shared.date.format.months.since.feb = फ़र॰
 
 journal.window.shared.date.format.months.since.jan = जन॰
 
-journal.window.shared.date.format.months.since.jul = जुलाई
+journal.window.shared.date.format.months.since.jul = जुल॰
 
 journal.window.shared.date.format.months.since.jun = जून
 
@@ -3710,7 +3713,7 @@ journal.window.shared.report.error.status.text.your.versions = आपके व�
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = सहायता वेबसाइट पर फ़ॉर्म भेजने तक इस जर्नल से कुछ भी बाहर नहीं जाता।
 
-journal.window.shared.shell.boot.accessible.name.about = परिचय
+journal.window.shared.shell.boot.accessible.name.about = जानकारी
 
 journal.window.shared.shell.boot.accessible.name.connecting = कनेक्शन बन रहा है
 
@@ -3737,32 +3740,32 @@ journal.window.shared.status.pane.accessible.label.notifications.blocked.update.
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
     [one] { $count } दिन पहले
    *[other] { $count } दिन पहले
-}
+    }
 
 journal.window.shared.status.pane.age.elapsed.hour = { $quantity ->
     [one] { $count } घंटे पहले
    *[other] { $count } घंटे पहले
-}
+    }
 
 journal.window.shared.status.pane.age.elapsed.minute = { $quantity ->
     [one] { $count } मिनट पहले
    *[other] { $count } मिनट पहले
-}
+    }
 
 journal.window.shared.status.pane.age.elapsed.month = { $quantity ->
     [one] { $count } महीने पहले
    *[other] { $count } महीने पहले
-}
+    }
 
 journal.window.shared.status.pane.age.elapsed.second = { $quantity ->
     [one] { $count } सेकंड पहले
    *[other] { $count } सेकंड पहले
-}
+    }
 
 journal.window.shared.status.pane.age.elapsed.week = { $quantity ->
     [one] { $count } हफ़्ते पहले
    *[other] { $count } हफ़्ते पहले
-}
+    }
 
 journal.window.shared.status.pane.automatic.decline = नहीं, धन्यवाद
 
@@ -4070,7 +4073,7 @@ journal.window.shell.notifications.quiet.explanation = बैकग्राउ�
 
 journal.window.shell.notifications.recent = हाल की सूचनाएँ
 
-journal.window.shell.pin.error.invalid = वह सेटिंग सहेजी नहीं जा सकी क्योंकि एक मान अमान्य था।
+journal.window.shell.pin.error.invalid = एक मान अमान्य था, इसलिए वह सेटिंग सहेजी नहीं जा सकी।
 
 journal.window.shell.pin.error.save = आपकी सेटिंग्स सहेजी नहीं जा सकीं।
 
@@ -4118,8 +4121,8 @@ journal.window.status.report.unavailable = स्थिति की रिप�
 
 journal.window.view.activities.date.count = { $quantity ->
     [one] 1 गतिविधि
-   *[other] { $count } गतिविधियाँ
-}
+    *[other] { $count } गतिविधियाँ
+    }
 
 journal.window.view.activities.date.none = कोई गतिविधि नहीं
 
@@ -4244,7 +4247,7 @@ journal.window.view.settings.description = आपकी प्रोफ़ाइ
 
 journal.window.view.settings.label = सेटिंग्स
 
-journal.window.view.sources.description = आपके डिवाइस ने आखिरी बार जर्नल में कब कुछ जोड़ा।
+journal.window.view.sources.description = आपके डिवाइसों ने आपके जर्नल में आख़िरी बार कब कुछ जोड़ा।
 
 journal.window.view.sources.label = डेटा स्रोत
 
@@ -4252,8 +4255,8 @@ journal.window.view.sources.source = आपके डिवाइस जिन�
 
 journal.window.view.speakers.date.count = { $quantity ->
     [one] 1 खंड
-   *[other] { $count } खंड
-}
+    *[other] { $count } खंड
+    }
 
 journal.window.view.speakers.date.none = कोई खंड नहीं
 
@@ -4287,8 +4290,8 @@ journal.window.view.thinking.source = आपके जर्नल के कं
 
 journal.window.view.transcripts.date.count = { $quantity ->
     [one] 1 खंड
-   *[other] { $count } खंड
-}
+    *[other] { $count } खंड
+    }
 
 journal.window.view.transcripts.date.none = कोई खंड नहीं
 
