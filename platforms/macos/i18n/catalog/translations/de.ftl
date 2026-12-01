@@ -187,7 +187,7 @@ journal.mac.health.check.unknown.checking.permissions = unbekannt, Berechtigunge
 
 journal.mac.health.microphone.permission.help = öffne die Systemeinstellungen › Datenschutz & Sicherheit und erlaube das Mikrofon für { $product }
 
-journal.mac.health.screen.permission.help = öffne die Systemeinstellungen › Datenschutz & Sicherheit und erlaube Bildschirm- und Systemaudioaufnahme für { $product }
+journal.mac.health.screen.permission.help = öffne die Systemeinstellungen › Datenschutz & Sicherheit und erlaube { $product } die "Aufnahme von Bildschirm & Systemaudio"
 
 journal.mac.home.browser.explanation = diese App hält dein Journal auf diesem Mac am Laufen. dein Journal selbst öffnet sich in deinem Browser.
 
@@ -209,11 +209,11 @@ journal.mac.location.new.journal.hosted.share = wenn du die Sicherung dieses Jou
 
 journal.mac.location.other.journals = andere Journale auf diesem Mac
 
-journal.mac.location.same.mark.template = beide haben dieselbe mark, deshalb erreichen deine Geräte das Journal, das gerade läuft.
+journal.mac.location.same.mark.template = beide haben dieselbe mark. deine Geräte erreichen also das Journal, das gerade läuft.
 
 journal.mac.location.shared.hosted.template = das Journal in { $path } teilt sich diese von { $company } betriebene verschlüsselte Sicherung, und nur eines kann sie nutzen. wenn dieses Journal nicht mehr sichert, schalte sie unter Sicherung wieder ein.
 
-journal.mac.location.start.new.journal = ein neues Journal starten
+journal.mac.location.start.new.journal = neues Journal starten
 
 journal.mac.location.start.new.journal.confirm.template = dein Journal in { $path } stoppt und bleibt dort, unverändert. als Nächstes beginnt die Ersteinrichtung, in der du aus einer Sicherung wiederherstellen kannst.
 
@@ -231,7 +231,7 @@ journal.mac.location.switch.to.journal = zu diesem Journal wechseln
 
 journal.mac.restart.journal.path.unreadable = Neustart fehlgeschlagen: der Pfad des Journals konnte nicht gelesen werden
 
-journal.mac.restart.restart.failed.journal.did.not.come.back = Neustart fehlgeschlagen: das Journal kam nicht zurück
+journal.mac.restart.restart.failed.journal.did.not.come.back = Neustart fehlgeschlagen: das Journal war danach nicht wieder verfügbar
 
 journal.mac.restart.restart.failed.journal.did.not.restart = Neustart fehlgeschlagen: das Journal wurde nicht neu gestartet
 
@@ -243,15 +243,15 @@ journal.mac.runtime.child.containment.pending = die Eindämmung des Journal-Kind
 
 journal.mac.runtime.child.unconfigured = der Journal-Kindprozess ist nicht konfiguriert
 
-journal.mac.runtime.couldn.t.get.ready.continuing = { $library } konnte nicht bereit gemacht werden; es geht weiter
+journal.mac.runtime.couldn.t.get.ready.continuing = { $library } konnte nicht vorbereitet werden. der Vorgang wird fortgesetzt
 
 journal.mac.runtime.executable.missing = die mitgelieferte native Programmdatei von { $product } fehlt unter { $path }
 
-journal.mac.runtime.installer.readiness.gate.failed = das Journal konnte für diesen Mac nicht bereit gemacht werden
+journal.mac.runtime.installer.readiness.gate.failed = das Journal konnte für diesen Mac nicht vorbereitet werden
 
-journal.mac.runtime.journal.child.breaker.tripped = dein Journal hat unerwartet mehrmals innerhalb einer Minute gestoppt
+journal.mac.runtime.journal.child.breaker.tripped = dein Journal ist innerhalb einer Minute mehrmals unerwartet stehen geblieben
 
-journal.mac.runtime.journal.child.containment.unresolved = dein Journal hat gestoppt, und nicht alle seine Prozesse konnten als geschlossen bestätigt werden
+journal.mac.runtime.journal.child.containment.unresolved = dein Journal ist stehen geblieben. ob alle zugehörigen Prozesse beendet wurden, ließ sich nicht bestätigen
 
 journal.mac.runtime.journal.drive.cannot.run = dein Journal kann auf diesem Laufwerk nicht laufen, weil das Laufwerk Dateien nicht so speichern kann, wie dein Journal es braucht. verwende ein Mac-formatiertes Laufwerk für dein Journal.
 
@@ -271,7 +271,7 @@ journal.mac.runtime.journal.spawn.port.held.elsewhere = dein Journal kann nicht 
 
 journal.mac.runtime.journal.spawn.service.check.failed = es ließ sich nicht feststellen, ob etwas anderes dein Journal ausführt
 
-journal.mac.runtime.release.identity.missing = journal.app fehlt eine gültige Release-Identität
+journal.mac.runtime.release.identity.missing = journal.app fehlen gültige Versions- oder Buildangaben
 
 journal.mac.runtime.required.models.failed = { $command } fehlgeschlagen (Exit { $exit_code }, Beendigung { $reason })
 
@@ -287,7 +287,7 @@ journal.mac.settings.disk.used = belegter Speicherplatz
 
 journal.mac.settings.health = Status
 
-journal.mac.settings.launch.the.journal.when.you.log.in = das Journal starten, wenn du dich anmeldest
+journal.mac.settings.launch.the.journal.when.you.log.in = Journal bei der Anmeldung starten
 
 journal.mac.settings.location = Ort
 
@@ -341,7 +341,7 @@ journal.mac.setup.continue.in.the.solstone.app = in der { $product }-App fortfah
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
-journal.mac.setup.finish.in.browser.line = dieses Fenster geht weiter, wenn du fertig bist.
+journal.mac.setup.finish.in.browser.line = sobald du fertig bist, zeigt dieses Fenster den nächsten Schritt.
 
 journal.mac.setup.finish.in.browser.title = Ersteinrichtung in deinem Browser abschließen
 
@@ -363,13 +363,13 @@ journal.mac.setup.location.field = Ort
 
 journal.mac.setup.login.item.change.failed = der Start bei der Anmeldung konnte nicht geändert werden.
 
-journal.mac.setup.login.item.unavailable = der Start bei der Anmeldung ist von diesem Ort der App aus nicht verfügbar.
+journal.mac.setup.login.item.unavailable = an diesem Speicherort der App ist der Start bei der Anmeldung nicht verfügbar.
 
 journal.mac.setup.name.location.title = lass uns dein Journal auf diesem Mac erstellen
 
 journal.mac.setup.on.this.mac = auf diesem Mac
 
-journal.mac.setup.on.this.mac.description = Anfragen an das Modell bleiben auf diesem Mac. fortfahren startet das Herunterladen.
+journal.mac.setup.on.this.mac.description = Anfragen an das Modell bleiben auf diesem Mac. "fortfahren" startet den Download.
 
 journal.mac.setup.open.your.journal = dein Journal öffnen
 

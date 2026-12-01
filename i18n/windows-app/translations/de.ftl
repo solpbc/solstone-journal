@@ -1,10 +1,10 @@
 journal.windows.add.device = Gerät koppeln
 
-journal.windows.admin.terminal = ein Terminal öffnen
+journal.windows.admin.terminal = Terminal öffnen
 
 journal.windows.adopt.landing.line = nichts wurde verschoben. dein Journal war immer hier.
 
-journal.windows.backup.line = eine Sicherung hält dein Journal sicher. richte sie von deinem Journal aus ein.
+journal.windows.backup.line = eine Sicherung schützt dein Journal. richte sie direkt in deinem Journal ein.
 
 journal.windows.backup.title = Sicherung
 
@@ -12,7 +12,7 @@ journal.windows.brand = solstone
 
 journal.windows.browser.failed = dein Browser hat sich nicht geöffnet.
 
-journal.windows.browser.line = dieses Fenster geht weiter, wenn du fertig bist.
+journal.windows.browser.line = sobald du fertig bist, zeigt dieses Fenster den nächsten Schritt.
 
 journal.windows.browser.title = Ersteinrichtung in deinem Browser abschließen
 
@@ -70,13 +70,13 @@ journal.windows.display.stopped = gestoppt
 
 journal.windows.display.stopping = wird gestoppt…
 
-journal.windows.download.solstone = die solstone-App für Windows herunterladen
+journal.windows.download.solstone = solstone-App für Windows herunterladen
 
 journal.windows.downloads.progress = { $done } von { $total }
 
-journal.windows.error.boot.parameter = task_installed muss ein boolean sein
+journal.windows.error.boot.parameter = task_installed muss ein boolescher Wert sein
 
-journal.windows.error.cli.no.reason = journal hat nicht gesagt, warum
+journal.windows.error.cli.no.reason = das Journal hat nicht gesagt, warum
 
 journal.windows.error.cli.run = { $command } ließ sich nicht ausführen: { $error }
 
@@ -112,7 +112,7 @@ journal.windows.error.journal.response = dein Journal hat mit { $status } geantw
 
 journal.windows.error.mark.changed = diese mark ist nicht die auf dem Bildschirm
 
-journal.windows.error.page.unsupported = diese Seite ist keine, die die App öffnet
+journal.windows.error.page.unsupported = die App öffnet diese Seite nicht
 
 journal.windows.error.pairing.link = das ist kein Kopplungslink
 
@@ -136,15 +136,15 @@ journal.windows.error.setup.start = Ersteinrichtung konnte nicht gestartet werde
 
 journal.windows.error.setup.state = der Ersteinrichtungszustand des Journals ließ sich nicht lesen
 
-journal.windows.error.setup.unfinished = Ersteinrichtung wurde nicht fertig
+journal.windows.error.setup.unfinished = Ersteinrichtung nicht abgeschlossen
 
-journal.windows.error.setup.wait = Ersteinrichtung wurde nicht fertig: { $error }
+journal.windows.error.setup.wait = Ersteinrichtung nicht abgeschlossen: { $error }
 
 journal.windows.error.shell.open = Windows konnte { $target } nicht öffnen
 
-journal.windows.error.signin.open = die Anmeldeliste ließ sich nicht öffnen (Windows-Fehler { $opened })
+journal.windows.error.signin.open = die Liste der Autostart-Apps ließ sich nicht öffnen (Windows-Fehler { $opened })
 
-journal.windows.error.signin.write = die Anmeldeliste ließ sich nicht ändern (Windows-Fehler { $result })
+journal.windows.error.signin.write = die Liste der Autostart-Apps ließ sich nicht ändern (Windows-Fehler { $result })
 
 journal.windows.error.status.missing = das Journal hat keinen Status gemeldet
 
@@ -160,9 +160,9 @@ journal.windows.error.thinking.unavailable = lokales Denken ist auf diesem Gerä
 
 journal.windows.error.window.open = die Journal-App konnte ihr Fenster nicht öffnen.{ $linebreak }{ $reason }
 
-journal.windows.health = Zustand
+journal.windows.health = Status
 
-journal.windows.healthy = in Ordnung
+journal.windows.healthy = läuft
 
 journal.windows.home.line = diese App hält dein Journal auf diesem PC am Laufen. dein Journal selbst öffnet sich in deinem Browser.
 
@@ -170,17 +170,17 @@ journal.windows.home.title = dein Journal, auf einen Blick
 
 journal.windows.journal.found = Journal gefunden
 
-journal.windows.last.seen = zuletzt gesehen { $relative }
+journal.windows.last.seen = zuletzt verbunden: { $relative }
 
-journal.windows.last.seen.just.now = zuletzt gesehen gerade eben
+journal.windows.last.seen.just.now = zuletzt verbunden: gerade eben
 
-journal.windows.last.seen.just.now.paired = zuletzt gesehen gerade eben · gekoppelt { $date }
+journal.windows.last.seen.just.now.paired = zuletzt verbunden: gerade eben · gekoppelt: { $date }
 
-journal.windows.last.seen.paired = zuletzt gesehen { $relative } · gekoppelt { $date }
+journal.windows.last.seen.paired = zuletzt verbunden: { $relative } · gekoppelt: { $date }
 
-journal.windows.last.seen.unknown = zuletzt gesehen unbekannt
+journal.windows.last.seen.unknown = letzte Verbindung unbekannt
 
-journal.windows.last.seen.unknown.paired = zuletzt gesehen unbekannt · gekoppelt { $date }
+journal.windows.last.seen.unknown.paired = letzte Verbindung unbekannt · gekoppelt: { $date }
 
 journal.windows.link.expired.body = öffne einen neuen Kopplungslink, um ein Gerät zu koppeln.
 
@@ -194,7 +194,7 @@ journal.windows.mark.empty.name = dein Journal, noch nicht eingerichtet
 
 journal.windows.mark.name = { $first }, { $second } · { $words }
 
-journal.windows.mark.placeholder.words = dein·journal
+journal.windows.mark.placeholder.words = dein·Journal
 
 journal.windows.mark.unavailable.name = die mark deines Journals, gerade nicht verfügbar
 
@@ -202,7 +202,7 @@ journal.windows.mark.unavailable.words = mark·nicht verfügbar
 
 journal.windows.models.downloading = wird heruntergeladen…
 
-journal.windows.models.missing = repariere die journal-App oder installiere sie neu, dann starte dein Journal neu.
+journal.windows.models.missing = repariere die Journal-App oder installiere sie neu, dann starte dein Journal neu.
 
 journal.windows.network.close.confirm = dein Journal für Geräte in deinem Netzwerk schließen? jedes Gerät, das gerade über dein Netzwerk verbunden ist, wird getrennt.
 
@@ -212,7 +212,7 @@ journal.windows.network.closed = für Geräte in deinem Netzwerk geschlossen
 
 journal.windows.network.closed.help = die solstone-App auf diesem PC kann von hier aus weiterhin koppeln, und ein anderes Gerät auch, sobald dein privates Netzwerk an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
 
-journal.windows.network.closed.help.windows = die solstone-App auf diesem PC kann von hier aus weiterhin koppeln, und ein anderes Gerät auch, sobald dein privates Netzwerk an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür. Windows fragt dann vielleicht, ob journal das Netzwerk nutzen darf, und bei einem Standardkonto muss ein Administrator das erlauben.
+journal.windows.network.closed.help.windows = die solstone-App auf diesem PC kann sich weiterhin von hier aus koppeln. sobald dein privates Netzwerk aktiv ist, kann das auch ein anderes Gerät. öffne dein Journal für dein eigenes Netzwerk, wenn du darüber ein Telefon oder einen anderen Computer koppeln willst. Windows fragt dann möglicherweise, ob journal das Netzwerk nutzen darf. bei einem Standardkonto muss das ein Administrator erlauben.
 
 journal.windows.network.failed = es ließ sich nicht ändern, ob dein Journal für Geräte in deinem Netzwerk offen ist. versuch es noch einmal.
 
@@ -222,17 +222,17 @@ journal.windows.network.open = für Geräte in deinem Netzwerk offen
 
 journal.windows.network.open.agents = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" an ist.
 
-journal.windows.network.open.agents.windows = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" an ist. wenn Windows nicht gefragt hat und ein Gerät dein Journal weiterhin nicht erreichen kann, blockiert eine frühere Auswahl in Windows möglicherweise journal. ein Administrator kann das in der Windows-Sicherheit erlauben, unter Firewall- & Netzwerkschutz › Eine App durch die Firewall zulassen.
+journal.windows.network.open.agents.windows = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" an ist. wenn Windows nicht gefragt hat und ein Gerät dein Journal noch immer nicht erreichen kann, blockiert möglicherweise eine frühere Einstellung in Windows die App journal. ein Administrator kann den Zugriff unter Windows-Sicherheit › Firewall & Netzwerkschutz › Zugriff von App durch Firewall zulassen erlauben.
 
 journal.windows.network.open.cta = für Geräte in deinem Netzwerk öffnen
 
 journal.windows.network.open.direct = Geräte im selben Netzwerk können sich direkt mit deinem Journal koppeln.
 
-journal.windows.network.open.direct.windows = Geräte im selben Netzwerk können sich direkt mit deinem Journal koppeln. wenn Windows nicht gefragt hat und ein Gerät dein Journal weiterhin nicht erreichen kann, blockiert eine frühere Auswahl in Windows möglicherweise journal. ein Administrator kann das in der Windows-Sicherheit erlauben, unter Firewall- & Netzwerkschutz › Eine App durch die Firewall zulassen.
+journal.windows.network.open.direct.windows = Geräte im selben Netzwerk können sich direkt mit deinem Journal koppeln. wenn Windows nicht gefragt hat und ein Gerät dein Journal noch immer nicht erreichen kann, blockiert möglicherweise eine frühere Einstellung in Windows die App journal. ein Administrator kann den Zugriff unter Windows-Sicherheit › Firewall & Netzwerkschutz › Zugriff von App durch Firewall zulassen erlauben.
 
-journal.windows.network.open.until = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" an ist. es schließt sich für sie, wenn du das in den Agenten, in deinem Journal, ausschaltest.
+journal.windows.network.open.until = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" aktiv ist. wenn du die Option im Bereich Agenten deines Journals ausschaltest, schließt sich der Zugang für diese Geräte.
 
-journal.windows.network.open.until.windows = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" an ist. es schließt sich für sie, wenn du das in den Agenten, in deinem Journal, ausschaltest. wenn Windows nicht gefragt hat und ein Gerät dein Journal weiterhin nicht erreichen kann, blockiert eine frühere Auswahl in Windows möglicherweise journal. ein Administrator kann das in der Windows-Sicherheit erlauben, unter Firewall- & Netzwerkschutz › Eine App durch die Firewall zulassen.
+journal.windows.network.open.until.windows = dein Journal bleibt für Geräte in deinem Netzwerk offen, solange "Agenten in deinem Netzwerk" aktiv ist. wenn du die Option im Bereich Agenten deines Journals ausschaltest, schließt sich der Zugang für diese Geräte. wenn Windows nicht gefragt hat und ein Gerät dein Journal noch immer nicht erreichen kann, blockiert möglicherweise eine frühere Einstellung in Windows die App journal. ein Administrator kann den Zugriff unter Windows-Sicherheit › Firewall & Netzwerkschutz › Zugriff von App durch Firewall zulassen erlauben.
 
 journal.windows.never.connected = nie verbunden
 
@@ -242,7 +242,7 @@ journal.windows.open.backup = Sicherung öffnen
 
 journal.windows.open.browser = Ersteinrichtungsseite öffnen
 
-journal.windows.open.fresh.link = einen neuen Kopplungslink öffnen
+journal.windows.open.fresh.link = neuen Kopplungslink öffnen
 
 journal.windows.open.journal = dein Journal öffnen
 
@@ -336,7 +336,7 @@ journal.windows.setup.journal.term = dein Journal
 
 journal.windows.setup.journal.text = liegt auf diesem PC und behält alles, was hineingeht.
 
-journal.windows.setup.local.desc = Anfragen an das Modell bleiben auf diesem PC. fortfahren startet den Download.
+journal.windows.setup.local.desc = Anfragen an das Modell bleiben auf diesem PC. "fortfahren" startet den Download.
 
 journal.windows.setup.on.this.pc = auf diesem PC
 
@@ -362,7 +362,7 @@ journal.windows.setup.title = dein Journal wird eingerichtet
 
 journal.windows.show.in.explorer = im Datei-Explorer anzeigen
 
-journal.windows.signin.failed = der Anmeldestart ist nicht gelungen
+journal.windows.signin.failed = Start bei der Anmeldung fehlgeschlagen
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } Byte
@@ -379,7 +379,7 @@ journal.windows.size.tb = { $value } TB
 
 journal.windows.start = starten
 
-journal.windows.start.at.sign.in = das Journal starten, wenn du dich anmeldest
+journal.windows.start.at.sign.in = Journal bei der Anmeldung starten
 
 journal.windows.startup.title = Autostart
 
@@ -427,11 +427,11 @@ journal.windows.updates.day = jeden Tag
 
 journal.windows.updates.deferral.metered = diese Verbindung ist getaktet, deshalb wartet der Download.
 
-journal.windows.updates.deferral.restricted = diese Verbindung erlaubt keinen Hintergrunddownload, deshalb wartet er.
+journal.windows.updates.deferral.restricted = diese Verbindung erlaubt keinen Hintergrunddownload. der Download wartet deshalb.
 
 journal.windows.updates.deferral.roaming = diese Verbindung ist im Roaming, deshalb wartet der Download.
 
-journal.windows.updates.deferral.unknown = von der Verbindung ist nicht bekannt, dass sie einen Hintergrunddownload erlaubt, deshalb wartet er.
+journal.windows.updates.deferral.unknown = es ist unklar, ob diese Verbindung Hintergrunddownloads erlaubt. deshalb wartet der Download.
 
 journal.windows.updates.download = herunterladen
 
@@ -455,13 +455,13 @@ journal.windows.updates.failure.install.body = die heruntergeladene Aktualisieru
 
 journal.windows.updates.failure.install.missing = die heruntergeladene Aktualisierung ist nicht mehr verfügbar. such erneut nach einer Aktualisierung.
 
-journal.windows.updates.failure.install.title = die Aktualisierung wurde nicht fertig
+journal.windows.updates.failure.install.title = die Aktualisierung wurde nicht abgeschlossen
 
 journal.windows.updates.failure.stop.body = die Aktualisierung konnte nicht starten. die heruntergeladene Aktualisierung ist noch hier.
 
 journal.windows.updates.failure.stop.title = die Aktualisierung ist nicht gestartet
 
-journal.windows.updates.header = Journal { $version }
+journal.windows.updates.header = journal { $version }
 
 journal.windows.updates.how.often = wie oft
 
