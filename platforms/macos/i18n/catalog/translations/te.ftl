@@ -171,7 +171,7 @@ journal.mac.events.warning.fix = { $space0 }హెచ్చరిక: { $text } 
 
 journal.mac.first.run.model.setup.did.not.finish = సెటప్ పూర్తి కాలేదు
 
-journal.mac.first.run.model.setup.reported.completion.twice = సెటప్ పూర్తి అయిందని రెండుసార్లు చెప్పింది
+journal.mac.first.run.model.setup.reported.completion.twice = సెటప్ పూర్తయినట్లు రెండుసార్లు తెలిపింది
 
 journal.mac.first.run.model.setup.timed.out = సెటప్ టైమ్‌అవుట్ అయింది
 
@@ -191,7 +191,7 @@ journal.mac.health.screen.permission.help = సిస్టమ్ సెట్�
 
 journal.mac.home.browser.explanation = ఈ యాప్ మీ జర్నల్‌ను ఈ mac లో నడుస్తూ ఉంచుతుంది. మీ జర్నల్ మీ బ్రౌజర్‌లో తెరుచుకుంటుంది.
 
-journal.mac.home.unconfigured = ఇక్కడ ఇంకా ఏమీ లేదు. తర్వాత మీ జర్నల్‌ను సృష్టించడం.
+journal.mac.home.unconfigured = ఇక్కడ ఇంకా ఏమీ లేదు. మీ జర్నల్‌ను సృష్టించడం తర్వాతి దశ.
 
 journal.mac.info.cfbundle.display.name = journal
 
@@ -205,11 +205,11 @@ journal.mac.location.cancel = రద్దు చేయండి
 
 journal.mac.location.leave.setup.confirm = సెటప్ ఆగుతుంది.
 
-journal.mac.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ దాన్ని చేపడుతుంది, మీరు మళ్ళీ ఆన్ చేసే వరకు ఇది బ్యాకప్ ఆగుతుంది.
+journal.mac.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ ఆ బ్యాకప్‌ను చూసుకుంటుంది. మీరు బ్యాకప్‌ను మళ్ళీ ఆన్ చేసే వరకు ఈ జర్నల్ బ్యాకప్ చేయడం ఆపుతుంది.
 
 journal.mac.location.other.journals = ఈ mac లోని ఇతర జర్నల్‌లు
 
-journal.mac.location.same.mark.template = రెండిటికీ ఒకే మార్క్, కాబట్టి మీ పరికరాలు ఏది నడుస్తుంటే దానికి చేరతాయి.
+journal.mac.location.same.mark.template = రెండింటికీ ఒకే మార్క్ ఉంది. కాబట్టి ఏ జర్నల్ నడుస్తుంటే మీ పరికరాలు దానికే కనెక్ట్ అవుతాయి.
 
 journal.mac.location.shared.hosted.template = { $path } లోనిది { $company } నడిపే ఈ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను పంచుకుంటుంది, ఒకటే దాన్ని వాడగలదు. ఈ జర్నల్ బ్యాకప్ ఆగితే, బ్యాకప్ పేన్‌లో మళ్ళీ ఆన్ చేయండి.
 
@@ -237,11 +237,11 @@ journal.mac.restart.restart.failed.journal.did.not.restart = రీస్టా�
 
 journal.mac.runtime.bundle.missing = { $path } వద్ద బండిల్ చేసిన స్థానిక జర్నల్ రన్‌టైమ్ లేదు
 
-journal.mac.runtime.child.admission.failed = జర్నల్ చైల్డ్ అంగీకారం ధృవీకరించలేకపోయింది
+journal.mac.runtime.child.admission.failed = జర్నల్ చైల్డ్ ప్రాసెస్‌ను వేరుగా ఉంచినట్లు ధృవీకరించలేకపోయింది
 
-journal.mac.runtime.child.containment.pending = జర్నల్ చైల్డ్ కంటైన్‌మెంట్ జరుగుతోంది
+journal.mac.runtime.child.containment.pending = జర్నల్ చైల్డ్ ప్రాసెస్‌ను వేరుగా ఉంచే పని జరుగుతోంది
 
-journal.mac.runtime.child.unconfigured = జర్నల్ చైల్డ్ కాన్ఫిగ్ కాలేదు
+journal.mac.runtime.child.unconfigured = జర్నల్ చైల్డ్ ప్రాసెస్ కాన్ఫిగర్ కాలేదు
 
 journal.mac.runtime.couldn.t.get.ready.continuing = { $library } సిద్ధం కాలేదు; కొనసాగుతోంది
 
@@ -249,7 +249,7 @@ journal.mac.runtime.executable.missing = బండిల్ చేసిన స�
 
 journal.mac.runtime.installer.readiness.gate.failed = ఈ mac కోసం జర్నల్‌ను సిద్ధం చేయలేకపోయింది
 
-journal.mac.runtime.journal.child.breaker.tripped = మీ జర్నల్ ఒక నిమిషంలో ఊహించకుండా చాలాసార్లు ఆగిపోయింది
+journal.mac.runtime.journal.child.breaker.tripped = మీ జర్నల్ ఒక నిమిషంలో పలుమార్లు అనుకోకుండా ఆగిపోయింది
 
 journal.mac.runtime.journal.child.containment.unresolved = మీ జర్నల్ ఆగిపోయింది, దాని ప్రాసెస్‌లన్నీ మూసుకుపోయాయని నిర్ధారించలేకపోయింది
 
@@ -271,7 +271,7 @@ journal.mac.runtime.journal.spawn.port.held.elsewhere = ఈ mac లో దాన
 
 journal.mac.runtime.journal.spawn.service.check.failed = మరేదో మీ జర్నల్‌ను నడుపుతోందో చెప్పలేకపోయింది
 
-journal.mac.runtime.release.identity.missing = journal.app కు చెల్లే రిలీజ్ గుర్తింపు లేదు
+journal.mac.runtime.release.identity.missing = journal.app లో చెల్లుబాటు అయ్యే వెర్షన్ లేదా బిల్డ్ వివరాలు లేవు
 
 journal.mac.runtime.required.models.failed = { $command } విఫలమైంది (ఎగ్జిట్ { $exit_code }, ముగింపు { $reason })
 
@@ -283,11 +283,11 @@ journal.mac.settings.copy = కాపీ చేయండి
 
 journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = కాపీ చేయలేకపోయింది. వచనాన్ని ఎంచుకుని కాపీ చేయండి.
 
-journal.mac.settings.disk.used = వాడిన డిస్క్
+journal.mac.settings.disk.used = డిస్క్‌లో వాడిన స్థలం
 
 journal.mac.settings.health = స్థితి
 
-journal.mac.settings.launch.the.journal.when.you.log.in = మీరు లాగిన్ అయినప్పుడు జర్నల్‌ను లాంచ్ చేయండి
+journal.mac.settings.launch.the.journal.when.you.log.in = మీరు లాగిన్ అయినప్పుడు జర్నల్‌ను స్టార్ట్ చేయండి
 
 journal.mac.settings.location = లొకేషన్
 
@@ -309,15 +309,15 @@ journal.mac.settings.stop = ఆపండి
 
 journal.mac.settings.the.journal.app.is.available = జర్నల్ యాప్ { $version } అందుబాటులో ఉంది.
 
-journal.mac.settings.the.journal.update.check.failed = జర్నల్ అప్‌డేట్ సరిచూపు విఫలమైంది.
+journal.mac.settings.the.journal.update.check.failed = జర్నల్ అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాలేదు.
 
-journal.mac.settings.update.failed.with.version = అప్‌డేట్ సరిచూపు విఫలమైంది. జర్నల్ యాప్ { $version } ముందు దొరికింది.
+journal.mac.settings.update.failed.with.version = అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాలేదు. జర్నల్ యాప్ { $version } ఇంతకుముందు కనిపించింది.
 
 journal.mac.settings.update.needs.attention = అప్‌డేట్‌కు శ్రద్ధ కావాలి
 
 journal.mac.settings.view.journal.updates = జర్నల్ అప్‌డేట్‌లు చూడండి
 
-journal.mac.settings.your.journal.at.a.glance = మీ జర్నల్, ఒక చూపులో
+journal.mac.settings.your.journal.at.a.glance = మీ జర్నల్ ఒక్క చూపులో
 
 journal.mac.settings.your.journal.mark.not.read.yet = మీ జర్నల్, మార్క్ ఇంకా చదవలేదు
 
@@ -341,11 +341,11 @@ journal.mac.setup.continue.in.the.solstone.app = { $product } యాప్‌ల
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
-journal.mac.setup.finish.in.browser.line = మీరు ముగించినప్పుడు ఈ విండో ముందుకు వెళ్తుంది.
+journal.mac.setup.finish.in.browser.line = మీరు పూర్తి చేసిన తర్వాత ఈ విండో తదుపరి దశకు వెళ్తుంది.
 
 journal.mac.setup.finish.in.browser.title = మీ బ్రౌజర్‌లో సెటప్ ముగించండి
 
-journal.mac.setup.folder.holds.another.journal = ఈ ఫోల్డర్ ఈ mac లోని మరో జర్నల్‌తో కలుస్తోంది. వేరే ఫోల్డర్ ఎంచుకోండి.
+journal.mac.setup.folder.holds.another.journal = ఈ ఫోల్డర్ ఈ mac లోని మరో జర్నల్ ఉన్న చోటుతో అతివ్యాప్తి చెందుతోంది. వేరే ఫోల్డర్‌ను ఎంచుకోండి.
 
 journal.mac.setup.go.back.to.the.journal.in = { $path } లోని జర్నల్‌కు వెనక్కి వెళ్ళండి
 
@@ -361,7 +361,7 @@ journal.mac.setup.journal.folder = జర్నల్ ఫోల్డర్
 
 journal.mac.setup.location.field = లొకేషన్
 
-journal.mac.setup.login.item.change.failed = లాగిన్ వద్ద స్టార్ట్ మార్చలేకపోయింది.
+journal.mac.setup.login.item.change.failed = లాగిన్ అయినప్పుడు స్టార్ట్ అయ్యే సెట్టింగ్‌ను మార్చడం సాధ్యం కాలేదు.
 
 journal.mac.setup.login.item.unavailable = ఈ యాప్ లొకేషన్ నుండి లాగిన్ వద్ద స్టార్ట్ అందుబాటులో లేదు.
 
@@ -369,7 +369,7 @@ journal.mac.setup.name.location.title = ఈ mac లో మీ జర్నల్
 
 journal.mac.setup.on.this.mac = ఈ mac లో
 
-journal.mac.setup.on.this.mac.description = మోడల్ అభ్యర్థనలు ఈ mac లోనే ఉంటాయి. కొనసాగించండి డౌన్‌లోడ్‌ను స్టార్ట్ చేస్తుంది.
+journal.mac.setup.on.this.mac.description = మోడల్‌కు పంపే అభ్యర్థనలు ఈ mac లోనే ఉంటాయి. "కొనసాగించండి" నొక్కితే డౌన్‌లోడ్ మొదలవుతుంది.
 
 journal.mac.setup.open.your.journal = మీ జర్నల్‌ను తెరవండి
 
@@ -387,7 +387,7 @@ journal.mac.setup.setup.subtitle = దీనికి ఒక నిమిషం 
 
 journal.mac.setup.setup.title = మీ జర్నల్‌ను సెటప్ చేస్తోంది
 
-journal.mac.setup.start.automatically.help = ఈ mac లో మీరు సైన్ ఇన్ చేసిన తర్వాత స్వయంచాలకంగా స్టార్ట్ అవుతుంది.
+journal.mac.setup.start.automatically.help = ఈ mac లో మీరు లాగిన్ అయిన తర్వాత ఆటోమేటిక్‌గా స్టార్ట్ అవుతుంది.
 
 journal.mac.setup.start.setup = సెటప్ స్టార్ట్ చేయండి
 
@@ -399,7 +399,7 @@ journal.mac.setup.the.solstone.app.description = ఈ mac లో నడుస్�
 
 journal.mac.setup.thinking = ఆలోచన
 
-journal.mac.setup.thinking.description = అది ఉంచుకున్నదానికి అర్థం చేసుకోవడంలో మీ జర్నల్‌కు సహాయం చేస్తుంది. ఎక్కడనేది సెటప్‌లో, లేదా తర్వాత, మీరు ఎంచుకుంటారు.
+journal.mac.setup.thinking.description = మీ జర్నల్ తాను ఉంచుకున్నది అర్థం చేసుకోవడానికి ఇది సహాయపడుతుంది. ఆలోచన ఎక్కడ జరగాలో సెటప్‌లో లేదా తర్వాత ఎంచుకోవచ్చు.
 
 journal.mac.setup.thinking.failed = ఈ దశను ముగించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
