@@ -34,7 +34,7 @@ journal.cli.backup.config.invalid.retention.value = బ్యాకప్ ని
 
 journal.cli.backup.config.invalid.verification.status = బ్యాకప్ ధృవీకరణ స్థితి { $ok_value }, { $skipped_value }, లేదా { $error_value } అయి ఉండాలి
 
-journal.cli.backup.config.lock.timeout = { $path } కోసం { $seconds } సెకన్లలో లాక్ పొందడం సాధ్యం కాలేదు
+journal.cli.backup.config.lock.timeout = { $path } కోసం { $seconds } సె లోపు లాక్ తీసుకోలేకపోయింది
 
 journal.cli.backup.config.missing.credential = బ్యాకప్ క్రెడెన్షియల్ లేదు: { $key }
 
@@ -834,9 +834,9 @@ journal.cli.importer.body.days.hidden = { $quantity ->
 
 journal.cli.importer.body.facet.ask.existing = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటాను మీరు { $facet } అని పేరు పెట్టిన ఫాసెట్ కింద ఫైల్ చేయాలా?
 
-journal.cli.importer.body.facet.ask.make.body = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం ఒక శరీరం ఫాసెట్ తయారు చేయాలా?
+journal.cli.importer.body.facet.ask.make.body = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం శరీర ఫాసెట్ తయారు చేయాలా?
 
-journal.cli.importer.body.facet.ask.unmute = మీ శరీరం ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+journal.cli.importer.body.facet.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
     [one] అవును అంటే కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు, { $from } నుండి.
@@ -1220,7 +1220,7 @@ journal.cli.importer.plaud.failure.token.refused = సైన్-ఇన్ గడ
 
 journal.cli.importer.plaud.preview.complete = Plaud సింక్ ప్రివ్యూ పూర్తయింది: files={ $files }
 
-journal.cli.importer.plaud.sync.busy = మీ జర్నల్ ఇప్పటికే { $provider }ని సరిచూస్తోంది. అది పూర్తయ్యాక మళ్లీ ప్రయత్నించండి.
+journal.cli.importer.plaud.sync.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.importer.plaud.sync.missing.credential = Plaud క్రెడెన్షియల్స్ కాన్ఫిగర్ చేయలేదు
 
@@ -1437,9 +1437,9 @@ journal.cli.setup.clean.outcome.service.unavailable = సర్వీస్ స�
 
 journal.cli.setup.clean.outcome.stopped.failed = విఫలమైన అడుగు తర్వాత క్లీన్ అన్‌ఇన్‌స్టాల్ ఆగింది
 
-journal.cli.setup.clean.preflight.census.error = ఇన్‌స్టాల్ గుర్తింపు లెక్కింపు చదవలేనిది: { $error }
+journal.cli.setup.clean.preflight.census.error = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = ఇన్‌స్టాల్ గుర్తింపు లెక్కింపు చదవలేం
+journal.cli.setup.clean.preflight.census.unreadable = ఇన్‌స్టాలేషన్ గుర్తింపు జాబితాను చదవలేకపోయాం
 
 journal.cli.setup.clean.preflight.config.mismatch = కాన్ఫిగ్‌లోని journal ఇన్‌స్టాల్ గుర్తింపుతో సరిపోలేదు
 
@@ -1775,7 +1775,7 @@ journal.cli.think.argument.integer = ఆర్గ్యుమెంట్ { $opt
 
 journal.cli.think.argument.unknown = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $argument }
 
-journal.cli.think.argument.value = ఆర్గ్యుమెంట్ { $option }: ఒక ఆర్గ్యుమెంట్ కావాలి
+journal.cli.think.argument.value = { $option } ఆప్షన్‌కు ఒక విలువ ఇవ్వండి
 
 journal.cli.think.cancelled = ఆలోచన రద్దు అయింది
 
@@ -1840,7 +1840,7 @@ journal.cli.think.health.read = జర్నల్ I/O లోపం: { $detail }
 
 journal.cli.think.health.source = స్థితి-లాగ్ మూలం లోపం: { $detail }
 
-journal.cli.think.help = వాడుక: { $syntax }
+journal.cli.think.help = usage: { $syntax }
 
 journal.cli.think.host.sense.missing = హోస్ట్ చేసిన Sense ఎగ్జిక్యూటర్ అందుబాటులో లేదు
 
@@ -1967,7 +1967,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } విఫలమై�
 
 journal.cli.think.phase.daily.prerequisites = రోజువారీ పని తన సెగ్మెంట్ ముందస్తు షరతుల కోసం వేచి ఉంది
 
-journal.cli.think.phase.exit = ఎగ్జిట్ { $code }
+journal.cli.think.phase.exit = ఎగ్జిట్ కోడ్ { $code }
 
 journal.cli.think.phase.segment.prerequisites = సెగ్మెంట్ ముందస్తు షరతులు మారాయి
 
