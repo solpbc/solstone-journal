@@ -2,7 +2,7 @@ journal.setup.cancel.admission = ఇన్‌స్టాలర్ అంగీ�
 
 journal.setup.cancel.attempt = ఇన్‌స్టాలర్ ప్రయత్నం అందుబాటులో లేదు
 
-journal.setup.cancel.busy = ఇన్‌స్టాలర్ ఇంకా తన లీజ్‌ను ఉంచుకుంది
+journal.setup.cancel.busy = ఇన్‌స్టాలేషన్ లాక్ ఇంకా ఇన్‌స్టాలర్ వద్ద ఉంది
 
 journal.setup.cancel.changed = ఇన్‌స్టాల్ ప్రయత్నం మారింది
 
@@ -150,7 +150,7 @@ journal.setup.installer.job.authority = ఇన్‌స్టాలర్ Job �
 
 journal.setup.installer.job.cleanup = ఇన్‌స్టాలర్ Job ఆబ్జెక్ట్ క్లీనప్ సాధ్యం కాలేదు: { $error }
 
-journal.setup.installer.lease.busy = ఇన్‌స్టాలర్ లీజ్ బిజీగా ఉంది
+journal.setup.installer.lease.busy = ఇన్‌స్టాలేషన్ లాక్ వాడుకలో ఉంది
 
 journal.setup.installer.process.identity.invalid = ఇన్‌స్టాలర్ ప్రాసెస్ గుర్తింపు చెల్లదు
 
@@ -347,8 +347,8 @@ journal.window.body.count.entry =
     }
 
 journal.window.body.count.interval = { $quantity ->
-    [one] { $count } విరామం
-   *[other] { $count } విరామాలు
+    [one] { $count } కాలవ్యవధి
+   *[other] { $count } కాలవ్యవధులు
 }
 
 journal.window.body.count.reading = { $quantity ->
@@ -372,7 +372,7 @@ journal.window.body.date.time.before = {$date},{ $slot1 }{$time}
 
 journal.window.body.date.with.clock = {$day}{ $slot1 }{$month},{ $slot2 }{$year},{ $slot3 }{$time}
 
-journal.window.body.day.invalid = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.body.day.invalid = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.body.day.invalid.detail = చెల్లని రోజు
 
@@ -419,33 +419,33 @@ journal.window.body.document.heading = { $day } { $month }, { $year }, { $weekda
 journal.window.body.document.heading.raw = { $day } నాటి శరీరం
 
 journal.window.body.document.tally.count.plain.at = { $quantity ->
-    [one] { $name }: { $count } విరామం, { $start }
-   *[other] { $name }: { $count } విరామాలు, { $start }
+    [one] { $name }: { $count } కాలవ్యవధి, { $start }
+   *[other] { $name }: { $count } కాలవ్యవధులు, { $start }
 }
 
 journal.window.body.document.tally.count.plain.count = { $quantity ->
-    [one] { $name }: { $count } విరామం
-   *[other] { $name }: { $count } విరామాలు
+    [one] { $name }: { $count } కాలవ్యవధి
+   *[other] { $name }: { $count } కాలవ్యవధులు
 }
 
 journal.window.body.document.tally.count.plain.range = { $quantity ->
-    [one] { $name }: { $count } విరామం, { $start } నుండి { $end } వరకు
-   *[other] { $name }: { $count } విరామాలు, { $start } నుండి { $end } వరకు
+    [one] { $name }: { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు
+   *[other] { $name }: { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు
 }
 
 journal.window.body.document.tally.count.recorder.at = { $quantity ->
-    [one] { $name }: { $count } విరామం, { $start } ({ $recorder })
-   *[other] { $name }: { $count } విరామాలు, { $start } ({ $recorder })
+    [one] { $name }: { $count } కాలవ్యవధి, { $start } ({ $recorder })
+   *[other] { $name }: { $count } కాలవ్యవధులు, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.count.recorder.count = { $quantity ->
-    [one] { $name }: { $count } విరామం ({ $recorder })
-   *[other] { $name }: { $count } విరామాలు ({ $recorder })
+    [one] { $name }: { $count } కాలవ్యవధి ({ $recorder })
+   *[other] { $name }: { $count } కాలవ్యవధులు ({ $recorder })
 }
 
 journal.window.body.document.tally.count.recorder.range = { $quantity ->
-    [one] { $name }: { $count } విరామం, { $start } నుండి { $end } వరకు ({ $recorder })
-   *[other] { $name }: { $count } విరామాలు, { $start } నుండి { $end } వరకు ({ $recorder })
+    [one] { $name }: { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
+   *[other] { $name }: { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
@@ -539,33 +539,33 @@ journal.window.body.document.tally.reading.recorder.range = { $quantity ->
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
-    [one] నిద్ర దశ { $name }: { $count } విరామం, { $start }
-   *[other] నిద్ర దశ { $name }: { $count } విరామాలు, { $start }
+    [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి, { $start }
+   *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు, { $start }
 }
 
 journal.window.body.document.tally.stage.plain.count = { $quantity ->
-    [one] నిద్ర దశ { $name }: { $count } విరామం
-   *[other] నిద్ర దశ { $name }: { $count } విరామాలు
+    [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి
+   *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు
 }
 
 journal.window.body.document.tally.stage.plain.range = { $quantity ->
-    [one] నిద్ర దశ { $name }: { $count } విరామం, { $start } నుండి { $end } వరకు
-   *[other] నిద్ర దశ { $name }: { $count } విరామాలు, { $start } నుండి { $end } వరకు
+    [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు
+   *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు
 }
 
 journal.window.body.document.tally.stage.recorder.at = { $quantity ->
-    [one] నిద్ర దశ { $name }: { $count } విరామం, { $start } ({ $recorder })
-   *[other] నిద్ర దశ { $name }: { $count } విరామాలు, { $start } ({ $recorder })
+    [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి, { $start } ({ $recorder })
+   *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.recorder.count = { $quantity ->
-    [one] నిద్ర దశ { $name }: { $count } విరామం ({ $recorder })
-   *[other] నిద్ర దశ { $name }: { $count } విరామాలు ({ $recorder })
+    [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి ({ $recorder })
+   *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.recorder.range = { $quantity ->
-    [one] నిద్ర దశ { $name }: { $count } విరామం, { $start } నుండి { $end } వరకు ({ $recorder })
-   *[other] నిద్ర దశ { $name }: { $count } విరామాలు, { $start } నుండి { $end } వరకు ({ $recorder })
+    [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
+   *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
 }
 
 journal.window.body.document.words.owner = మీ మాటల్లో: { $words }
@@ -578,7 +578,7 @@ journal.window.body.empty.workouts.import.resources = మీ జర్నల్ 
 
 journal.window.body.error.day.detail = చెల్లని రోజు
 
-journal.window.body.error.day.invalid = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.body.error.day.invalid = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.body.error.hidden.body = అభ్యర్థన బాడీ JSON ఆబ్జెక్ట్ అయి ఉండాలి
 
@@ -647,7 +647,7 @@ journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ఈ �
 
 journal.window.body.hide.copy.hide.hide.this.day = ఈ రోజు దాచండి
 
-journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = మీరు ఈ రోజు శరీర డేటాను దాచారు
+journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = మీరు ఎంచుకున్న రోజు శరీర డేటాను దాచారు
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ఇది ఇంకా మీ జర్నల్‌లో ఉంది, మళ్ళీ ఇంపోర్ట్ చేసినా సింక్ చేసినా దాచబడి ఉంటుంది.
 
@@ -869,9 +869,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = ట్రాష�
 
 journal.window.body.workout.copy.open.trash.open.trash = ట్రాష్ తెరవండి
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = ఇది ఇప్పుడు మీ జర్నల్‌ నుంచి తీసివేయబడుతుంది. రీస్టోర్ చేయడం సాధ్యం కాదు.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ఇది ఇప్పుడు మీ జర్నల్‌ నుంచి ట్రాష్‌కు వెళ్తుంది. తర్వాత తుడిచివేస్తారు. అప్పటివరకు మీరు దీన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
 journal.window.body.workout.copy.recover.recover = రీస్టోర్ చేయండి
 
@@ -888,7 +888,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava సంఖ్యలు: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = మీరు రీస్టోర్ చేయకపోతే ఇది తుడిచివేయబడుతుంది. తేదీ: { $erase_day }.
+journal.window.body.workout.trash.recovers.until.day = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
 
 journal.window.calendar.note.added = క్యాలెండర్ ఈవెంట్ చేర్చబడింది
 
@@ -1218,7 +1218,7 @@ journal.window.content.document.section.provisions = ముఖ్య నిబ�
 
 journal.window.content.document.section.summary = సారాంశం
 
-journal.window.content.entity.aka = **ఇలా కూడా:** { $items }
+journal.window.content.entity.aka = **ఇతర పేర్లు:** { $items }
 
 journal.window.content.entity.description.none = *(వివరణ అందుబాటులో లేదు)*
 
@@ -1302,13 +1302,13 @@ journal.window.content.observation.observed = - { $content } (కనబడిం
 
 journal.window.content.possible.name = సాధ్యమైన పేరు: { $name }
 
-journal.window.content.protected.video.body = తీసుకోలు (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, ఒక { $service } విండో దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
+journal.window.content.protected.video.body = స్వీకరణ (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, ఒక { $service } విండో దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
 
-journal.window.content.protected.video.body.app = తీసుకోలు (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, { $app } లో ఒక { $service } విండో దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
+journal.window.content.protected.video.body.app = స్వీకరణ (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, { $app } లో ఒక { $service } విండో దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
 
-journal.window.content.protected.video.body.app.title = తీసుకోలు (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, { $app } లో ఒక { $service } విండో, శీర్షిక "{ $title }", దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
+journal.window.content.protected.video.body.app.title = స్వీకరణ (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, { $app } లో ఒక { $service } విండో, శీర్షిక "{ $title }", దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
 
-journal.window.content.protected.video.body.title = తీసుకోలు (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, ఒక { $service } విండో, శీర్షిక "{ $title }", దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
+journal.window.content.protected.video.body.title = స్వీకరణ (స్క్రీన్, ఆడియో) పాజ్ అయి ఉన్నప్పుడు, ఒక { $service } విండో, శీర్షిక "{ $title }", దాదాపు { $duration } స్క్రీన్‌పై ఉంది.
 
 journal.window.content.protected.video.heading = ## రక్షిత వీడియో: { $service }
 
@@ -2068,12 +2068,12 @@ journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
 journal.window.home.originals.review.unfinished = అసలు ప్రతులను సమీక్షించండి · కొన్ని తొలగింపులు ఇంకా పూర్తి కాలేదు. వాటిని సమీక్షించండి.
 
 journal.window.home.originals.row.contents.count = { $quantity ->
-    [one] 1 అసలు · { $size }
+    [one] 1 అసలు ప్రతి · { $size }
     *[other] { $original_count } అసలు ప్రతులు · { $size }
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-    [one] మీ బ్యాకప్ మీ పరికరం నుంచి 1 అసలును కాపీ చేసింది.
+    [one] మీ బ్యాకప్ మీ పరికరం నుంచి 1 అసలు ప్రతిని కాపీ చేసింది.
    *[other] మీ బ్యాకప్ మీ పరికరం నుంచి { $original_count } అసలు ప్రతులను కాపీ చేసింది.
 }
 
@@ -2085,7 +2085,7 @@ journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
 journal.window.home.originals.row.identity.stream = { $date_and_time } · { $stream_name }
 
 journal.window.home.originals.row.marked.by.retention = { $quantity ->
-    [one] మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం 1 అసలుకు గుర్తు పెట్టారు.
+    [one] మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం 1 అసలు ప్రతికి గుర్తు పెట్టారు.
    *[other] మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం { $original_count } అసలు ప్రతులకు గుర్తు పెట్టారు.
 }
 
@@ -2130,7 +2130,7 @@ journal.window.home.setup.agent.description = మీ జర్నల్‌ను
 
 journal.window.home.setup.phone.download = మీ ఫోన్‌లో solstoneను{ $slot1 }{ $site } నుంచి పొందండి, తర్వాత మీ జర్నల్‌తో పెయిరింగ్ చేయండి.
 
-journal.window.home.setup.speech.package.repair = జర్నల్ యాప్‌ను బాగుచేయండి లేదా మళ్లీ ఇన్‌స్టాల్ చేయండి. ఆపై జర్నల్‌ను రీస్టార్ట్ చేయండి.
+journal.window.home.setup.speech.package.repair = జర్నల్ యాప్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి, తర్వాత మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
 journal.window.home.text.backup.status.is.unavailable = బ్యాకప్ స్థితి అందుబాటులో లేదు.
 
@@ -2138,7 +2138,7 @@ journal.window.home.text.no.time.measured = కొలిచిన సమయం �
 
 journal.window.home.text.originals.the.list.couldn.t.be = అసలు ప్రతులు · జాబితాను లోడ్ చేయలేకపోయాం.
 
-journal.window.home.text.queued.work.status.is.unavailable = క్యూలో ఉన్న పనుల స్థితి అందుబాటులో లేదు.
+journal.window.home.text.queued.work.status.is.unavailable = వరుసలో ఉన్న పనుల స్థితి అందుబాటులో లేదు.
 
 journal.window.home.text.service.status.is.unavailable = సేవ స్థితి అందుబాటులో లేదు.
 
@@ -2292,7 +2292,7 @@ journal.window.home.visible.text.waiting.for.the.next.segment.this = తర్�
 
 journal.window.home.visible.text.was.written.out = మాటలను లిపిలోకి మార్చాం.
 
-journal.window.home.visible.text.what.this.summary.covers.wasn.t = ఈ సారాంశం దేనికి వర్తిస్తుందో దానితో పాటు సేవ్ కాలేదు.
+journal.window.home.visible.text.what.this.summary.covers.wasn.t = ఈ సారాంశం ఏ అంశాలను వివరిస్తుందో దానితో పాటు సేవ్ కాలేదు.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = నిన్నటి సారాంశం తయారవుతోంది…
 
@@ -2498,9 +2498,9 @@ journal.window.home.window.explanation.finish.setting.up.your.own.model = మీ
 
 journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ఇంకా కథనం లేదు. కొంత ఆడియో మీ జర్నల్‌కు చేరాక ఒకటి కనిపిస్తుంది.
 
-journal.window.home.window.explanation.queued.work.status.is.unavailable.right = క్యూలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.
+journal.window.home.window.explanation.queued.work.status.is.unavailable.right = వరుసలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.
 
-journal.window.home.window.explanation.reload.to.try.again = మరోసారి లోడ్ చేసి చూడండి.
+journal.window.home.window.explanation.reload.to.try.again = పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = సేవ స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
@@ -2520,7 +2520,7 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = మీ జర్నల్ మొదటి రాత్రి తర్వాత, మీ తొలి రోజు వివరాలు ఉదయం 10 గంటలలోగా ఇక్కడ కనిపిస్తాయి.
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = మీ జర్నల్ కంప్యూటర్ లోకల్ ఆలోచనను నడపలేదు
+journal.window.home.window.explanation.your.journal.s.computer.can.t = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన పనిచేయదు
 
 journal.window.loading.activities = కార్యకలాపాలు లోడ్ అవుతున్నాయి…
 
@@ -2664,7 +2664,7 @@ journal.window.more.text.nothing.yet = ఇంకా ఏమీ లేదు
 
 journal.window.more.tooltip.always.in.the.side.rail = ఎప్పుడూ సైడ్ రైల్‌లో ఉంటుంది
 
-journal.window.more.visible.text.couldn.t.save.that.try.again = దాన్ని సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.more.visible.text.couldn.t.save.that.try.again = సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.more.visible.text.every.view.your.journal.has.what = మీ జర్నల్‌లోని వీక్షణలన్నీ: ఒక్కొక్కటి ఏం చూపిస్తుంది, అది ఎక్కడి నుంచి వస్తుంది.
 
@@ -2868,7 +2868,7 @@ journal.window.search.response.filter.facet = { $name }{ $slot1 }అనే ఫ�
 
 journal.window.search.response.index.read.detail = సెర్చ్ ఇండెక్స్ చదవలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.search.response.invalid.day = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.search.response.invalid.day = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.search.response.invalid.path = ఆ పాత్ ఉపయోగించలేకపోయింది.
 
@@ -2946,7 +2946,7 @@ journal.window.shared.api.request.failed = అభ్యర్థన విఫల
 
 journal.window.shared.api.request.failed.http = అభ్యర్థన విఫలమైంది (HTTP{ $slot1 }{ $http_status })
 
-journal.window.shared.api.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
+journal.window.shared.api.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
 journal.window.shared.app.disclosure.label.show.details = వివరాలు చూడండి
 
@@ -2954,7 +2954,7 @@ journal.window.shared.app.label.try.now = ఇప్పుడు ప్రయత�
 
 journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 } బ్యాక్‌గ్రౌండ్ పని
 
-journal.window.shared.app.notification.segments = { $count }{ $slot1 } సెగ్మెంట్‌లు
+journal.window.shared.app.notification.segments = { $count }{ $slot1 }సెగ్మెంట్‌లు
 
 journal.window.shared.app.notification.title = నోటిఫికేషన్
 
@@ -2984,7 +2984,7 @@ journal.window.shared.app.window.explanation.couldn.t.load.this.section = ఈ �
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = మీ జర్నల్‌తో కనెక్ట్ కాలేకపోయాం. కొన్ని బ్యాక్‌గ్రౌండ్ అప్‌డేట్‌లు పాజ్‌లో ఉన్నాయి.
 
-journal.window.shared.app.window.explanation.reload.to.try.again = మరోసారి లోడ్ చేసి చూడండి.
+journal.window.shared.app.window.explanation.reload.to.try.again = పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = తర్వాత దీన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తాం.
 
@@ -3303,7 +3303,7 @@ journal.window.shared.mount.workspace.button.label.try.again = మళ్ళీ �
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ఈ విభాగాన్ని లోడ్ చేయలేకపోయింది
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.
+journal.window.shared.mount.workspace.visible.text.reload.to.try.again = పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.shared.question.visible.text.cancel = రద్దు చేయండి
 
@@ -3327,7 +3327,7 @@ journal.window.shared.shell.boot.tooltip.connecting = కనెక్ట్ అ�
 
 journal.window.shared.shell.boot.visible.text.more = మరిన్ని
 
-journal.window.shared.shell.boot.visible.text.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.
+journal.window.shared.shell.boot.visible.text.reload.to.try.again = పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = ఈ సెషన్‌లో సిస్టమ్ సందేశాలు లేవు.
 
@@ -3623,7 +3623,7 @@ journal.window.shell.error.unknown.view = తెలియని వీక్ష�
 
 journal.window.shell.error.view.must.be.a.string = view స్ట్రింగ్ అయి ఉండాలి
 
-journal.window.shell.error.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
+journal.window.shell.error.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
 journal.window.shell.guard.authorization.revoked = ఆ పెయిర్ అయిన పరికరం యాక్సెస్ రివోక్ కావడంతో దాన్ని ఉపయోగించలేకపోయింది.
 
@@ -3675,7 +3675,7 @@ journal.window.shell.redirect.instruction = గమ్య URLకు ఆటోమ�
 
 journal.window.shell.redirect.title = రీడైరెక్ట్ అవుతోంది...
 
-journal.window.shell.settings.read.failed = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
+journal.window.shell.settings.read.failed = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
 journal.window.shell.skip.to.workspace = వర్క్‌స్పేస్‌కు దాటండి
 
@@ -3812,7 +3812,7 @@ journal.window.view.settings.description = మీ ప్రొఫైల్, క�
 
 journal.window.view.settings.label = సెట్టింగ్‌లు
 
-journal.window.view.sources.description = మీ పరికరాలు మీ జర్నల్‌కు చివరిసారి ఎప్పుడు ఏదైనా చేర్చాయో.
+journal.window.view.sources.description = మీ పరికరాలు చివరిసారిగా మీ జర్నల్‌కు ఏదైనా చేర్చిన సమయం.
 
 journal.window.view.sources.label = మూలాలు
 
@@ -3928,7 +3928,7 @@ journal.window.year.months.label.feb = ఫిబ్ర
 
 journal.window.year.months.label.jan = జన
 
-journal.window.year.months.label.jul = జులై
+journal.window.year.months.label.jul = జూలై
 
 journal.window.year.months.label.jun = జూన్
 
