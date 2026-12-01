@@ -72,11 +72,11 @@ journal.mac.devices.paired.heading.unnamed = อุปกรณ์ใหม่�
 
 journal.mac.devices.paired.note = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น คุณไม่ได้จับคู่ใช่ไหม?
 
-journal.mac.devices.paired.note.anywhere = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น อุปกรณ์เข้าถึง journal ของคุณได้จากทุกที่ คุณไม่ได้จับคู่ใช่ไหม?
+journal.mac.devices.paired.note.anywhere = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น อุปกรณ์เชื่อมต่อกับ journal ของคุณได้จากทุกที่ คุณไม่ได้จับคู่ใช่ไหม?
 
 journal.mac.devices.paired.remove.failed = เลิกจับคู่อุปกรณ์นี้ไม่ได้ ลองอีกครั้ง หรือนำออกจาก "อุปกรณ์"
 
-journal.mac.devices.paired.removed = เลิกจับคู่แล้ว อุปกรณ์จะเข้าถึง journal ของคุณไม่ได้จนกว่าจะจับคู่อีกครั้ง
+journal.mac.devices.paired.removed = เลิกจับคู่แล้ว อุปกรณ์จะเชื่อมต่อกับ journal ของคุณไม่ได้จนกว่าจะจับคู่อีกครั้ง
 
 journal.mac.devices.paired.unpair = เลิกจับคู่อุปกรณ์นี้
 
@@ -252,7 +252,7 @@ journal.mac.runtime.journal.child.breaker.tripped = journal ของคุณ�
 
 journal.mac.runtime.journal.child.containment.unresolved = journal ของคุณหยุดแล้ว แต่ยืนยันไม่ได้ว่าโปรเซสทั้งหมดปิดแล้ว
 
-journal.mac.runtime.journal.drive.cannot.run = journal ของคุณทำงานบนไดรฟ์นี้ไม่ได้ เพราะไดรฟ์บันทึกไฟล์ในรูปแบบที่ journal ต้องใช้ไม่ได้ ให้ใช้ไดรฟ์ที่ฟอร์แมตสำหรับ mac
+journal.mac.runtime.journal.drive.cannot.run = journal ของคุณทำงานบนไดรฟ์นี้ไม่ได้ เพราะไดรฟ์บันทึกไฟล์ในแบบที่ journal ต้องการไม่ได้ ใช้ไดรฟ์ที่ฟอร์แมตสำหรับ mac
 
 journal.mac.runtime.journal.materialize.failed = เตรียมรันไทม์ของ journal ไม่ได้
 
@@ -280,7 +280,7 @@ journal.mac.settings.copied = คัดลอกแล้ว
 
 journal.mac.settings.copy = คัดลอก
 
-journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = คัดลอกไม่ได้ ให้เลือกข้อความแล้วคัดลอก
+journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอก
 
 journal.mac.settings.disk.used = พื้นที่ดิสก์ที่ใช้
 

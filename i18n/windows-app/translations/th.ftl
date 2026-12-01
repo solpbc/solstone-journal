@@ -34,7 +34,7 @@ journal.windows.copied.about = คัดลอกแล้ว
 
 journal.windows.copy.about = คัดลอก
 
-journal.windows.copy.about.failed = คัดลอกไม่ได้ ให้เลือกข้อความแล้วคัดลอก
+journal.windows.copy.about.failed = คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอก
 
 journal.windows.copy.link = คัดลอกลิงก์จับคู่
 
@@ -58,9 +58,9 @@ journal.windows.devices.title = อุปกรณ์
 
 journal.windows.disk.used = พื้นที่ดิสก์ที่ใช้
 
-journal.windows.display.not.running = ยังไม่ทำงาน
+journal.windows.display.not.running = ไม่ได้ทำงาน
 
-journal.windows.display.other.account = ยังไม่ทำงาน
+journal.windows.display.other.account = ไม่ได้ทำงาน
 
 journal.windows.display.running = กำลังทำงาน
 
@@ -130,7 +130,7 @@ journal.windows.error.setup.actions = บิลด์นี้ใช้คำส
 
 journal.windows.error.setup.copy = JSON ข้อความตั้งค่าไม่ถูกต้อง: { $error }
 
-journal.windows.error.setup.sequence = บิลด์นี้ไม่มีลำดับขั้นตอนการตั้งค่า
+journal.windows.error.setup.sequence = บิลด์นี้ใช้ขั้นตอนการตั้งค่าครั้งแรกไม่ได้
 
 journal.windows.error.setup.start = เริ่มการตั้งค่าไม่ได้: { $error }
 
@@ -196,7 +196,7 @@ journal.windows.mark.name = { $first }, { $second } · { $words }
 
 journal.windows.mark.placeholder.words = journal·ของคุณ
 
-journal.windows.mark.unavailable.name = ยังไม่สามารถแสดงเครื่องหมายของ journal ของคุณได้
+journal.windows.mark.unavailable.name = ตอนนี้ยังแสดงเครื่องหมายของ journal ของคุณไม่ได้
 
 journal.windows.mark.unavailable.words = เครื่องหมาย·ใช้งานไม่ได้
 
@@ -208,23 +208,23 @@ journal.windows.network.close.confirm = ปิดการเข้าถึง 
 
 journal.windows.network.close.cta = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
 
-journal.windows.network.closed = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
+journal.windows.network.closed = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณแล้ว
 
 journal.windows.network.closed.help = แอป solstone บนพีซีเครื่องนี้ยังจับคู่จากที่นี่ได้ อุปกรณ์อื่นจะจับคู่ได้เมื่อเปิดเครือข่ายส่วนตัวของคุณ หากต้องการจับคู่โทรศัพท์หรือคอมพิวเตอร์เครื่องอื่นผ่านเครือข่ายของคุณเอง ให้เปิดการเข้าถึง journal จากเครือข่าย
 
 journal.windows.network.closed.help.windows = แอป solstone บนพีซีเครื่องนี้ยังจับคู่จากที่นี่ได้ อุปกรณ์อื่นจะจับคู่ได้เมื่อเปิดเครือข่ายส่วนตัวของคุณ หากต้องการจับคู่โทรศัพท์หรือคอมพิวเตอร์เครื่องอื่นผ่านเครือข่ายของคุณเอง ให้เปิดการเข้าถึง journal จากเครือข่าย จากนั้น windows อาจถามว่าจะอนุญาตให้ journal ใช้เครือข่ายไหม หากใช้บัญชีมาตรฐาน ผู้ดูแลระบบต้องอนุญาต
 
-journal.windows.network.failed = เปลี่ยนการเข้าถึง journal ของคุณจากอุปกรณ์ในเครือข่ายไม่ได้ ลองอีกครั้ง
+journal.windows.network.failed = เปลี่ยนการตั้งค่าการเข้าถึง journal ของคุณจากอุปกรณ์ในเครือข่ายไม่ได้ ลองอีกครั้ง
 
 journal.windows.network.not.reachable = ตอนนี้อุปกรณ์เข้าถึง journal ของคุณไม่ได้
 
-journal.windows.network.open = เปิดให้เข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
+journal.windows.network.open = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงได้
 
-journal.windows.network.open.agents = journal ของคุณยังเปิดให้อุปกรณ์ในเครือข่ายเข้าถึงได้ตราบที่เปิด "เอเจนต์ในเครือข่ายของคุณ"
+journal.windows.network.open.agents = journal ของคุณยังเปิดให้อุปกรณ์ในเครือข่ายเข้าถึงได้ขณะที่เปิด "เอเจนต์บนเครือข่ายของคุณ" อยู่
 
 journal.windows.network.open.agents.windows = journal ของคุณยังเปิดให้อุปกรณ์ในเครือข่ายเข้าถึงได้ตราบที่เปิด "เอเจนต์ในเครือข่ายของคุณ" หาก windows ไม่ได้ถามและอุปกรณ์ยังเข้า journal ไม่ได้ การตั้งค่าก่อนหน้านี้ใน windows อาจบล็อก journal อยู่ ผู้ดูแลระบบอนุญาตได้ใน "ความปลอดภัยของ Windows" ที่ "ไฟร์วอลล์และการป้องกันเครือข่าย" › "อนุญาตแอปผ่านไฟร์วอลล์"
 
-journal.windows.network.open.cta = เปิดให้เข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
+journal.windows.network.open.cta = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึง
 
 journal.windows.network.open.direct = อุปกรณ์ในเครือข่ายเดียวกันจับคู่กับ journal ของคุณได้โดยตรง
 
@@ -260,13 +260,13 @@ journal.windows.paired.heading.unnamed = อุปกรณ์ใหม่เข
 
 journal.windows.paired.note = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น คุณไม่ได้จับคู่ใช่ไหม?
 
-journal.windows.paired.note.anywhere = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น อุปกรณ์เข้าถึง journal ของคุณได้จากทุกที่ คุณไม่ได้จับคู่ใช่ไหม?
+journal.windows.paired.note.anywhere = ตรวจสอบว่าอุปกรณ์นั้นแสดงเครื่องหมายเดียวกัน แล้วตอบบนอุปกรณ์นั้น อุปกรณ์เชื่อมต่อกับ journal ของคุณได้จากทุกที่ คุณไม่ได้จับคู่ใช่ไหม?
 
 journal.windows.paired.note.this.pc = หากแอป solstone ถาม ให้ตรวจสอบว่าแสดงเครื่องหมายเดียวกัน แล้วตอบในแอป คุณไม่ได้จับคู่ใช่ไหม?
 
 journal.windows.paired.remove.failed = เลิกจับคู่อุปกรณ์นี้ไม่ได้ ลองอีกครั้ง หรือนำออกจาก "อุปกรณ์"
 
-journal.windows.paired.removed = เลิกจับคู่แล้ว อุปกรณ์จะเข้าถึง journal ของคุณไม่ได้จนกว่าจะจับคู่อีกครั้ง
+journal.windows.paired.removed = เลิกจับคู่แล้ว อุปกรณ์จะเชื่อมต่อกับ journal ของคุณไม่ได้จนกว่าจะจับคู่อีกครั้ง
 
 journal.windows.paired.unpair = เลิกจับคู่อุปกรณ์นี้
 
@@ -404,7 +404,7 @@ journal.windows.unknown = ไม่ทราบ
 
 journal.windows.unnamed.device = อุปกรณ์ที่ไม่มีชื่อ
 
-journal.windows.updates.auto.check = ตรวจสอบการอัปเดตโดยอัตโนมัติ
+journal.windows.updates.auto.check = ตรวจสอบการอัปเดตอัตโนมัติ
 
 journal.windows.updates.auto.download = ดาวน์โหลดการอัปเดตในเบื้องหลัง
 
