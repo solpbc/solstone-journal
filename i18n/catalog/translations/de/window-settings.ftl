@@ -8,13 +8,13 @@ journal.window.host.disk.low.message = gib darauf etwas Speicherplatz frei.
 
 journal.window.host.disk.low.title = der Speicherplatz auf der Festplatte deines Journals wird knapp
 
-journal.window.local.access.consent.needed = das Öffnen des lokalen Zugriffs lässt jedes Konto auf diesem Computer und jedes hier laufende Programm dein Journal ohne zu fragen öffnen. bestätige, um ihn einzuschalten.
+journal.window.local.access.consent.needed = mit lokalem Zugriff können jedes Konto auf diesem Computer und jedes Programm, das hier läuft, dein Journal ohne Rückfrage öffnen. bestätige, um ihn einzuschalten.
 
 journal.window.local.access.heading = dein Journal öffnen
 
-journal.window.local.access.instruction.other = öffne dein Journal über die journal-App auf einem Mac oder führe { $open_command } in einem Terminal aus.
+journal.window.local.access.instruction.other = öffne dein Journal über die Journal-App auf einem Mac oder führe { $open_command } in einem Terminal aus.
 
-journal.window.local.access.instruction.windows = wenn dieses Journal deins ist, öffne es über die journal-App oder führe { $open_command } in einem Terminal aus.
+journal.window.local.access.instruction.windows = wenn dieses Journal deins ist, öffne es über die Journal-App oder führe { $open_command } in einem Terminal aus.
 
 journal.window.local.access.invalid.open = gib an, ob der lokale Zugriff offen ist: { $slot1 } oder { $slot2 }.
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = dieser Link wurde schon verwendet ode
 
 journal.window.local.access.save.failed = deine Auswahl konnte nicht gespeichert werden. bitte versuch es noch einmal.
 
-journal.window.local.access.unavailable = diese Auswahl braucht die private Verbindung deines Journals auf diesem Computer, die gerade nicht läuft. der lokale Zugriff bleibt offen, bis sie läuft.
+journal.window.local.access.unavailable = dafür braucht dein Journal seine private Verbindung auf diesem Computer. sie ist gerade inaktiv. der lokale Zugriff bleibt offen, bis sie aktiv ist.
 
 journal.window.mcp.owner.diagnostic.activity.path = das Aktivitätsprotokoll konnte nicht gelesen werden: { $error }
 
@@ -90,7 +90,7 @@ journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = der Speicher für
 
 journal.window.mcp.owner.diagnostic.oauth.write = der Speicher für { $literal_mcp } { $literal_oauth } konnte nicht geschrieben werden
 
-journal.window.mcp.owner.diagnostic.permission.agent.state.fault = der Pausestatus des Agentenzustands konnte nicht bestimmt werden
+journal.window.mcp.owner.diagnostic.permission.agent.state.fault = es konnte nicht festgestellt werden, ob der Agent pausiert ist
 
 journal.window.mcp.owner.diagnostic.permission.connection.not.found = Verbindung nicht gefunden: { $key }
 
@@ -156,7 +156,7 @@ journal.window.network.brandlock.line = dein Journal ist immer privat, nur deins
 
 journal.window.network.button.label.cancel.edit = Bearbeitung abbrechen
 
-journal.window.network.button.label.clear.your.name = deinen Namen leeren
+journal.window.network.button.label.clear.your.name = deinen Namen löschen
 
 journal.window.network.button.label.forget = vergessen
 
@@ -230,7 +230,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
 
 journal.window.network.delivery.failing = Zustellungsproblem
 
-journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = wird jetzt zu deinem Journal hinzugefügt
+journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = wird gerade in dein Journal übernommen
 
 journal.window.network.delivery.group.labels.failing.not.adding.right.now = wird gerade nicht hinzugefügt
 
@@ -244,7 +244,7 @@ journal.window.network.delivery.group.labels.unknown.delivery.unavailable = Zust
 
 journal.window.network.delivery.never = noch nichts hinzugefügt
 
-journal.window.network.delivery.pair.image = QR koppeln
+journal.window.network.delivery.pair.image = QR-Code zum Koppeln
 
 journal.window.network.delivery.unknown = Zustellung nicht verfügbar
 
@@ -280,7 +280,7 @@ journal.window.network.error.device.activity.unavailable.the.delivery.record.for
 
 journal.window.network.error.device.has.delivered.this.device.has.added.material = dieses Gerät hat deinem Journal Material hinzugefügt, deshalb kann es von hier nicht vergessen werden. entkopple es stattdessen über seine Gerätedetails.
 
-journal.window.network.error.device.is.this.host.this.is.the.computer.your = das ist der Computer, auf dem dein Journal liegt. er kann von hier nicht vergessen werden.
+journal.window.network.error.device.is.this.host.this.is.the.computer.your = auf diesem Computer liegt dein Journal. der Computer kann hier nicht vergessen werden.
 
 journal.window.network.error.internal.error.couldn.t.read.journal.config = die Journal-Konfiguration konnte nicht gelesen werden
 
@@ -290,7 +290,7 @@ journal.window.network.error.invalid.operation.for.state.device.label.matches.mo
 
 journal.window.network.error.linked.device.access.required = Zugriff eines verknüpften Geräts erforderlich
 
-journal.window.network.error.linked.device.revoked.or.unlisted = verknüpftes Gerät widerrufen oder nicht aufgeführt
+journal.window.network.error.linked.device.revoked.or.unlisted = Gerätezugriff widerrufen oder verknüpftes Gerät nicht gelistet
 
 journal.window.network.error.local.network.closed.your.journal.is.closed.to = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne es, um ein anderes Gerät direkt zu koppeln, oder schalte dein privates Netzwerk ein, um über das Relay zu koppeln.
 
@@ -300,25 +300,25 @@ journal.window.network.error.missing.required.field.nonce.is.required = Nonce is
 
 journal.window.network.error.missing.required.field.that.device.couldn.t.be = dieses Gerät konnte nicht erkannt werden.
 
-journal.window.network.error.pair.window.manager.unavailable = Fensterverwaltung der Kopplung nicht verfügbar
+journal.window.network.error.pair.window.manager.unavailable = Verwaltung der Kopplungsfenster nicht verfügbar
 
 journal.window.network.error.paired.device.not.found.paired.device.not.found = gekoppeltes Gerät nicht gefunden
 
 journal.window.network.error.pairing.request.invalid.owner.access.is.required = dein Zugriff ist erforderlich
 
-journal.window.network.error.pairing.request.invalid.pairing.nonce.does.not.match = die Kopplungs-Nonce passt nicht zum Kopplungsträger
+journal.window.network.error.pairing.request.invalid.pairing.nonce.does.not.match = die Kopplungs-Nonce passt nicht zum Kopplungskanal
 
 journal.window.network.error.pairing.request.invalid.pairing.request.could.not.be = die Kopplungsanfrage konnte nicht abgeschlossen werden
 
 journal.window.network.error.pairing.request.invalid.pairing.request.must.be.an = die Kopplungsanfrage muss ein Objekt sein
 
-journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.carrier = die Kopplung braucht einen Kopplungsträger
+journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.carrier = die Kopplung braucht einen Kopplungskanal
 
 journal.window.network.error.relay.access.is.unavailable = der Relay-Zugriff ist nicht verfügbar
 
 journal.window.network.error.relay.service.configuration.changed = die Relay-Dienstkonfiguration hat sich geändert
 
-journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = die Kopplung auf demselben Computer ist nicht verfügbar, wo dein Journal liegt
+journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = auf dem Computer, auf dem dein Journal liegt, ist keine Kopplung möglich
 
 journal.window.network.error.service.operation.failed.couldn.t.save.your.journal = die Adresse deines Journals konnte nicht gespeichert werden
 
@@ -362,7 +362,7 @@ journal.window.network.local.network.failed = es ließ sich nicht ändern, ob de
 
 journal.window.network.local.network.firewall.blocked = Windows hindert Geräte in deinem Netzwerk daran, dein Journal zu erreichen.
 
-journal.window.network.local.network.firewall.blocked.note = Windows hat für journal eine eingehende Block-Regel, die nach der Wahl von Abbrechen bestehen bleiben kann. jemand mit Administratorrechten muss { $windowsRules } öffnen, die Block-Regeln für { $executable } dieses Journals entfernen und dann journal durch die Firewall erlauben. lade danach diese Seite neu.
+journal.window.network.local.network.firewall.blocked.note = Windows hat eine eingehende Sperrregel für journal, die nach "Abbrechen" bestehen bleiben kann. jemand mit Administratorrechten muss { $windowsRules } öffnen, die Sperrregeln für { $executable } dieses Journals entfernen und journal dann in der Firewall zulassen. lade danach die Seite neu.
 
 journal.window.network.local.network.firewall.note = wenn Windows nicht gefragt hat und ein Gerät dein Journal immer noch nicht erreichen kann, blockiert eine frühere Auswahl in Windows vielleicht journal. jemand mit Administratorrechten kann journal in { $windowsSecurity } unter { $windowsPath } erlauben.
 
@@ -390,9 +390,9 @@ journal.window.network.mode.byo.desc = deine Geräte erreichen dein Journal übe
 
 journal.window.network.mode.byo.desc.closed = deine Geräte erreichen dein Journal über dein eigenes Netzwerk, dasselbe WLAN oder dein eigenes VPN, sobald du es für sie öffnest.
 
-journal.window.network.mode.byo.disclosure = { $company } ist nie auf dem Weg
+journal.window.network.mode.byo.disclosure = nichts läuft jemals über { $company }
 
-journal.window.network.mode.byo.name = dein eigenes
+journal.window.network.mode.byo.name = dein eigenes Netzwerk
 
 journal.window.network.mode.hosted.desc = dein Journal von überall erreichen, über ein Relay, das { $company } für dich betreibt.
 
@@ -404,7 +404,7 @@ journal.window.network.mode.hosted.setup.cta = das Relay einrichten →
 
 journal.window.network.mode.hosted.setup.note = das Relay leitet nur verschlüsselten Datenverkehr weiter, den es nicht lesen kann.
 
-journal.window.network.notice.pair.body = wenn du es nicht gekoppelt hast, entkopple es in der Netzwerk-App.
+journal.window.network.notice.pair.body = wenn du es nicht gekoppelt hast, entkopple es in der App "Netzwerk".
 
 journal.window.network.offered.busy = Der Dienstvorgang läuft schon. Versuch es in einem Moment noch einmal.
 
@@ -412,7 +412,7 @@ journal.window.network.operation.busy = Vorgang läuft schon
 
 journal.window.network.pair.error.body = die Kopplung kann nicht gestartet werden. dein Journal ist noch unter keiner Netzwerkadresse erreichbar.
 
-journal.window.network.pair.link.addresses.line = dieser Link verweist deine Geräte auf:
+journal.window.network.pair.link.addresses.line = dieser Link zeigt deinen Geräten diese Adressen:
 
 journal.window.network.pair.link.copy.fail.toast = der Kopplungslink konnte nicht kopiert werden
 
@@ -446,7 +446,7 @@ journal.window.network.pair.type.computer = ein anderer Computer
 
 journal.window.network.pair.type.phone = ein Telefon
 
-journal.window.network.pair.type.prompt = was kommt dazu?
+journal.window.network.pair.type.prompt = welches Gerät möchtest du koppeln?
 
 journal.window.network.paired.day = gekoppelt{ $slot1 }{ $date }
 
@@ -456,35 +456,35 @@ journal.window.network.pairing.refusal.nonce.encoding = die Nonce-Kodierung ist 
 
 journal.window.network.pairing.refusal.randomness.unavailable = Systemzufall nicht verfügbar
 
-journal.window.network.pairing.refusal.relay.off.machine = Relay-Kopplung: Anfrage von einem anderen Rechner nötig
+journal.window.network.pairing.refusal.relay.off.machine = Relay-Kopplung erfordert Anfrage von einem anderen Rechner
 
 journal.window.network.pairing.refusal.role.invalid = Rolle ist ungültig
 
 journal.window.network.pairing.refusal.same.machine.boolean = { $field_name } muss ein boolescher Wert sein
 
-journal.window.network.pairing.refusal.same.machine.loopback = selber-Rechner-Kopplung braucht gehärtete Loopback-Anfrage
+journal.window.network.pairing.refusal.same.machine.loopback = Kopplung am selben Gerät: geschützte Loopback-Anfrage nötig
 
 journal.window.network.phone.step.one = öffne die solstone-App auf deinem Telefon und scanne diesen Code
 
 journal.window.network.phone.step.two = oder richte die Kamera deines Telefons darauf und tippe auf den Link
 
-journal.window.network.private.link.disable.confirm = dein privates Netzwerk ausschalten? deine Geräte erreichen dein Journal dann nur über dein eigenes Netzwerk, im selben WLAN oder über dein eigenes VPN, bis du es wieder einschaltest.
+journal.window.network.private.link.disable.confirm = dein privates Netzwerk ausschalten? bis du es wieder einschaltest, erreichen deine Geräte dein Journal nur über dein eigenes WLAN oder VPN. deine Geräte bleiben gekoppelt. das Ausschalten hier ändert nichts im Diensteportal.
 
-journal.window.network.private.link.disable.confirm.closed = dein privates Netzwerk ausschalten? dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb können deine anderen Geräte es nicht erreichen, bis du es für dein Netzwerk öffnest oder das private Netzwerk wieder einschaltest.
+journal.window.network.private.link.disable.confirm.closed = dein privates Netzwerk ausschalten? solange der Zugriff über das lokale Netzwerk ausgeschaltet ist, erreichen deine anderen Geräte dein Journal überhaupt nicht. sie bleiben gekoppelt, und das Ausschalten hier ändert nichts im Diensteportal.
 
-journal.window.network.private.link.disable.cta = dein privates Netzwerk ausschalten
+journal.window.network.private.link.disable.cta = privates Netzwerk ausschalten
 
 journal.window.network.private.link.disable.failed = dein privates Netzwerk konnte nicht ausgeschaltet werden. es ist noch an. versuch es noch einmal.
 
-journal.window.network.private.link.disable.success = dein privates Netzwerk ist aus. Geräte verbinden sich wieder direkt.
+journal.window.network.private.link.disable.success = das private Netzwerk ist aus. Geräte können sich weiter über dein WLAN oder VPN verbinden.
 
-journal.window.network.private.link.disable.success.closed = dein privates Netzwerk ist aus. dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb können deine anderen Geräte es nicht erreichen.
+journal.window.network.private.link.disable.success.closed = das private Netzwerk ist aus. öffne den Zugriff über das lokale Netzwerk oder schalte das private Netzwerk wieder ein, damit andere Geräte dein Journal erreichen.
 
 journal.window.network.private.link.needs.repair = dein privates Netzwerk muss erneut eingerichtet werden.
 
 journal.window.network.private.link.needs.subscription.cta = Diensteportal öffnen
 
-journal.window.network.private.link.needs.subscription.detail = deine Einwilligung ist gespeichert. schließe das Einschalten im Diensteportal innerhalb einer Stunde ab, und dein Journal holt es sich von selbst.
+journal.window.network.private.link.needs.subscription.detail = deine Einwilligung ist gespeichert. beende die Einrichtung im Diensteportal innerhalb einer Stunde. dein Journal übernimmt die Änderung automatisch.
 
 journal.window.network.private.link.needs.subscription.headline = privates Netzwerk ist noch nicht an
 
@@ -494,7 +494,7 @@ journal.window.network.private.link.retry.cta = erneut versuchen
 
 journal.window.network.private.link.setting.up = dein privates Netzwerk wird eingerichtet…
 
-journal.window.network.private.link.setup.failed = das Abschließen der Einrichtung deines privaten Netzwerks ist nicht gelungen.
+journal.window.network.private.link.setup.failed = dein privates Netzwerk konnte nicht vollständig eingerichtet werden.
 
 journal.window.network.private.link.setup.success = dein privates Netzwerk ist an. deine Geräte können dein Journal von überall erreichen.
 
@@ -512,7 +512,7 @@ journal.window.network.reach.home.address.unusable = diese gespeicherte Adresse 
 
 journal.window.network.reach.home.candidates.label = Adresse für dein Journal wählen
 
-journal.window.network.reach.home.candidates.refresh.fail = gespeichert, aber das Aktualisieren ist nicht gelungen. die zuletzt bestätigte Adresse wird angezeigt.
+journal.window.network.reach.home.candidates.refresh.fail = gespeichert, aber die Anzeige konnte nicht aktualisiert werden. du siehst die zuletzt bestätigte Adresse.
 
 journal.window.network.reach.home.candidates.unavailable = das Prüfen der Adressen deines Journals ist nicht gelungen. du kannst unten trotzdem eine eingeben.
 
@@ -524,7 +524,7 @@ journal.window.network.reach.host.address.disclosure = eine andere Adresse verwe
 
 journal.window.network.reach.host.address.note = das kann eine Adresse in deinem eigenen Netzwerk, in deinem VPN oder eine von dir selbst exportierte öffentliche Adresse sein, zum Beispiel, indem du einen Port an deinem Router weiterleitest.
 
-journal.window.network.reach.selector.hint = deine Wahl, jederzeit wechseln. so oder so ist das, was abgeglichen wird, Ende-zu-Ende-verschlüsselt, und nur deine Geräte können es lesen.
+journal.window.network.reach.selector.hint = du entscheidest und kannst jederzeit wechseln. in beiden Fällen ist das, was abgeglichen wird, Ende-zu-Ende-verschlüsselt. nur deine Geräte können es lesen.
 
 journal.window.network.reach.selector.title = wie deine Geräte dein Journal erreichen
 
@@ -534,7 +534,7 @@ journal.window.network.reach.spl.connecting.note = dein Journal verbindet sich. 
 
 journal.window.network.reach.spl.manage.label = dein privates Netzwerk im Diensteportal verwalten →
 
-journal.window.network.reach.spl.trust.line = die Verbindung ist Ende-zu-Ende-verschlüsselt. { $company } und Cloudflare können sehen, wann sich dein Gerät und dein Journal begegnet sind und wie viel durchging, und nichts darin.
+journal.window.network.reach.spl.trust.line = die Verbindung ist Ende-zu-Ende-verschlüsselt. { $company } und Cloudflare können sehen, wann sich dein Gerät und dein Journal verbunden haben und wie viele Daten übertragen wurden. den Inhalt können sie nicht sehen.
 
 journal.window.network.reach.vpn.candidate.label = VPN-Adresse
 
@@ -558,11 +558,11 @@ journal.window.network.status.offline = dein Journal ist gerade nicht erreichbar
 
 journal.window.network.status.reconnecting = wird wieder mit deinem Journal verbunden…
 
-journal.window.network.status.spl.finishing.setup = Ersteinrichtung mit deinem privaten Netzwerk wird abgeschlossen…
+journal.window.network.status.spl.finishing.setup = die Einrichtung deines privaten Netzwerks wird abgeschlossen…
 
-journal.window.network.status.spl.not.enrolled = dein privates Netzwerk ist noch nicht eingerichtet. Geräte können sich von unterwegs nicht verbinden.
+journal.window.network.status.spl.not.enrolled = dein privates Netzwerk ist noch nicht eingerichtet. Geräte können sich von außerhalb deines Netzwerks noch nicht verbinden.
 
-journal.window.network.status.spl.offline = dein Journal erreicht das Netzwerk gerade nicht. Geräte können sich von unterwegs nicht verbinden. im selben WLAN wie dein Journal funktionieren sie weiter.
+journal.window.network.status.spl.offline = dein Journal erreicht das Netzwerk gerade nicht. Geräte können sich von außerhalb deines Netzwerks nicht verbinden. im selben WLAN wie dein Journal funktionieren sie weiter.
 
 journal.window.network.status.spl.online = dein Journal ist von überall erreichbar.
 
@@ -602,11 +602,11 @@ journal.window.network.this.computer.app.finds = wenn die solstone-App auf diese
 
 journal.window.network.this.computer.step.one = kopiere den Kopplungslink unten und öffne ihn in deinem Browser auf diesem Computer
 
-journal.window.network.title.pair.qr = QR koppeln
+journal.window.network.title.pair.qr = QR-Code zum Koppeln
 
-journal.window.network.unpair.action = entkoppeln
+journal.window.network.unpair.action = Gerät entkoppeln
 
-journal.window.network.unpair.body = dieses Gerät verliert sofort den Zugriff auf dein Journal und kann sich nicht wieder verbinden, bis du es erneut koppelst. alles, was auf dem Gerät gespeichert ist, bleibt auf dem Gerät, und alles, was noch auf das Senden wartet, geht an das Journal, mit dem du es als Nächstes koppelst.
+journal.window.network.unpair.body = dieses Gerät verliert sofort den Zugriff. der Abgleich der Fotomediathek und Mitteilungen für dieses Gerät setzen aus, bis du es wieder koppelst. was noch nicht in deinem Journal angekommen ist, bleibt nur auf dem Gerät. Erinnerungen, die schon in deinem Journal sind, bleiben sicher.
 
 journal.window.network.unpair.named.device = '{ $device_name }' entkoppeln?
 
@@ -614,7 +614,7 @@ journal.window.network.unpair.unnamed.device = 'dieses Gerät' entkoppeln?
 
 journal.window.network.visible.text.connection = Verbindung
 
-journal.window.network.visible.text.delivery.detail = Zustellungsdetail
+journal.window.network.visible.text.delivery.detail = Details zur Zustellung
 
 journal.window.network.visible.text.device.details.haven.t.been.shared = Gerätedetails wurden noch nicht geteilt.
 
@@ -624,11 +624,11 @@ journal.window.network.visible.text.journal = Journal
 
 journal.window.network.visible.text.last.added = zuletzt hinzugefügt
 
-journal.window.network.visible.text.last.check.in = letzter Check-in
+journal.window.network.visible.text.last.check.in = letzte Meldung
 
 journal.window.network.visible.text.last.journal.segment = letztes Journal-Segment
 
-journal.window.network.visible.text.leave.blank.to.use.the.device = lass es leer, um den gemeldeten Namen des Geräts zu verwenden, wenn er verfügbar ist.
+journal.window.network.visible.text.leave.blank.to.use.the.device = lass das Feld leer, wenn du den vom Gerät gemeldeten Namen verwenden möchtest.
 
 journal.window.network.visible.text.loading.devices = Geräte werden geladen…
 
@@ -640,15 +640,15 @@ journal.window.network.visible.text.unavailable = nicht verfügbar
 
 journal.window.network.visible.text.use.this = diese verwenden
 
-journal.window.network.visible.text.your = deins
+journal.window.network.visible.text.your = dein
 
 journal.window.network.window.closed.button = Kopplungsfenster geschlossen. ein neues öffnen
 
-journal.window.network.window.explanation.a.device.can.add.material.without = ein Gerät kann Material hinzufügen, ohne erneut einzuchecken, daher können diese beiden sich unterscheiden.
+journal.window.network.window.explanation.a.device.can.add.material.without = ein Gerät kann Material hinzufügen, ohne sich erneut zu melden. die beiden Zeitangaben können abweichen.
 
-journal.window.network.window.explanation.couldn.t.confirm.the.save.check = das Bestätigen des Speicherns ist nicht gelungen. prüfe den aktuellen Namen, bevor du es noch einmal versuchst.
+journal.window.network.window.explanation.couldn.t.confirm.the.save.check = Speichern nicht bestätigt. prüfe den aktuellen Namen und versuch es erneut.
 
-journal.window.network.window.explanation.couldn.t.finish.setting.up.your = das Abschließen der Einrichtung deines privaten Netzwerks ist nicht gelungen.
+journal.window.network.window.explanation.couldn.t.finish.setting.up.your = Einrichtung deines privaten Netzwerks nicht abgeschlossen.
 
 journal.window.network.window.explanation.couldn.t.finish.that.request = diese Anfrage konnte nicht abgeschlossen werden.
 
@@ -690,7 +690,7 @@ journal.window.not.found.heading = Nicht gefunden
 
 journal.window.not.found.title = 404 Nicht gefunden
 
-journal.window.security.notice.device.body = der solstone-App dort fehlt eine Sicherheitsbehebung. aktualisiere sie auf { $version } oder neuer.
+journal.window.security.notice.device.body = der solstone-App auf diesem Gerät fehlt eine Sicherheitskorrektur. aktualisiere sie auf { $version } oder neuer.
 
 journal.window.security.notice.device.named.title = eine Sicherheitsaktualisierung ist für die solstone-App auf "{ $device_name }" bereit
 
@@ -702,9 +702,9 @@ journal.window.security.notice.restart.title = neu starten, um eine Sicherheitsa
 
 journal.window.settings.accessible.name.close = schließen
 
-journal.window.settings.accessible.name.close.add.custom.activity = angepasste Aktivität hinzufügen schließen
+journal.window.settings.accessible.name.close.add.custom.activity = Dialog für neue angepasste Aktivität schließen
 
-journal.window.settings.accessible.name.close.add.facet = Facette hinzufügen schließen
+journal.window.settings.accessible.name.close.add.facet = Dialog für neue Facette schließen
 
 journal.window.settings.accessible.name.facet.settings = Einstellungen der Facette
 
@@ -748,7 +748,7 @@ journal.window.settings.activity.default.coding.description = Programmieren, Cod
 
 journal.window.settings.activity.default.coding.name = Programmieren
 
-journal.window.settings.activity.default.deadline.description = eine Frist, auf die du hinarbeitest
+journal.window.settings.activity.default.deadline.description = eine Frist, die du einhalten willst
 
 journal.window.settings.activity.default.deadline.name = Frist
 
@@ -788,7 +788,7 @@ journal.window.settings.activity.default.messaging.description = Chat, Slack, Di
 
 journal.window.settings.activity.default.messaging.name = Nachrichten
 
-journal.window.settings.activity.default.music.description = Musik hören und Audio
+journal.window.settings.activity.default.music.description = Musik und Audio hören
 
 journal.window.settings.activity.default.music.name = Musik
 
@@ -820,11 +820,11 @@ journal.window.settings.activity.default.travel.description = eine Reise, die du
 
 journal.window.settings.activity.default.travel.name = Reise
 
-journal.window.settings.activity.default.video.description = Videos und gestreamte Inhalte auf dem Bildschirm ansehen
+journal.window.settings.activity.default.video.description = Videos und Streaming-Inhalte auf dem Bildschirm ansehen
 
 journal.window.settings.activity.default.video.name = Video
 
-journal.window.settings.activity.default.writing.description = Dokumente, Notizen und ausführliches Schreiben
+journal.window.settings.activity.default.writing.description = Dokumente, Notizen und längere Texte schreiben
 
 journal.window.settings.activity.default.writing.name = Schreiben
 
@@ -852,7 +852,7 @@ journal.window.settings.button.label.apply.color = Farbe anwenden
 
 journal.window.settings.button.label.apply.icon = Symbol anwenden
 
-journal.window.settings.button.label.build.the.list = die Liste aufbauen
+journal.window.settings.button.label.build.the.list = Originale zur Prüfung auflisten
 
 journal.window.settings.button.label.cancel = abbrechen
 
@@ -860,13 +860,13 @@ journal.window.settings.button.label.change = ändern
 
 journal.window.settings.button.label.check.now = jetzt prüfen
 
-journal.window.settings.button.label.clean.up.logs = Protokolle aufräumen
+journal.window.settings.button.label.clean.up.logs = ältere Protokolle endgültig löschen
 
 journal.window.settings.button.label.connect = verbinden
 
 journal.window.settings.button.label.copy = kopieren
 
-journal.window.settings.button.label.delete.logs = Protokolle löschen
+journal.window.settings.button.label.delete.logs = ältere Protokolle endgültig löschen
 
 journal.window.settings.button.label.disconnect = trennen
 
@@ -884,15 +884,15 @@ journal.window.settings.button.label.guide = Anleitung
 
 journal.window.settings.button.label.icons = Symbole
 
-journal.window.settings.button.label.load.older = ältere laden
+journal.window.settings.button.label.load.older = ältere Protokolle laden
 
 journal.window.settings.button.label.local.access = lokaler Zugriff
 
-journal.window.settings.button.label.mute = stummschalten
+journal.window.settings.button.label.mute = Facette stummschalten
 
 journal.window.settings.button.label.no.icon = kein Symbol
 
-journal.window.settings.button.label.no.icon.dot.only = kein Symbol (nur Punkt)
+journal.window.settings.button.label.no.icon.dot.only = kein Symbol (nur der Punkt)
 
 journal.window.settings.button.label.preview = Vorschau
 
@@ -918,17 +918,17 @@ journal.window.settings.button.label.use.emoji.instead = stattdessen Emoji verwe
 
 journal.window.settings.button.label.vision = Sehen
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = auch das Entfernen endgültig gelöschter Dinge aus Sicherungen ist an oder aus
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = endgültig Gelöschtes auch aus Backups entfernen: an oder aus
 
-journal.window.settings.config.detail.backend = Ungültiges backend:{ $slot1 }{ $backend }. Muss eines davon sein:{ $slot2 }{ $allowed }
+journal.window.settings.config.detail.backend = Ungültiges Backend:{ $slot1 }{ $backend }. Erlaubt:{ $slot2 }{ $allowed }
 
 journal.window.settings.config.detail.erase.window.days = Tage, bis der Papierkorb endgültig löscht: ganze Zahl von{ $slot1 }{ $min }{ $slot2 }bis{ $slot3 }{ $max }
 
 journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled muss ein boolescher Wert sein
 
-journal.window.settings.config.detail.home.timezone.must.be.a.name = Zeitzone für Zuhause muss ein Name wie { $slot1 } sein
+journal.window.settings.config.detail.home.timezone.must.be.a.name = Zeitzone fürs Zuhause: verwende einen Namen wie { $slot1 }
 
-journal.window.settings.config.detail.macos.backend = Ungültiges backend: { $slot1 } kann auf einem Mac nicht laufen. Verwende { $slot2 }.
+journal.window.settings.config.detail.macos.backend = Ungültiges Backend: { $slot1 } läuft nicht auf einem Mac. verwende { $slot2 }.
 
 journal.window.settings.config.detail.no.section.specified = Kein Abschnitt angegeben
 
@@ -940,11 +940,11 @@ journal.window.settings.config.detail.processing.condition.enabled.boolean = { $
 
 journal.window.settings.config.detail.processing.condition.not.object = { $name } muss ein Objekt sein
 
-journal.window.settings.config.detail.processing.gate.not.object = processing Gate muss ein Objekt sein
+journal.window.settings.config.detail.processing.gate.not.object = processing.gate muss ein Objekt sein
 
-journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed muss ein boolescher Wert sein
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing.history_confirmed muss ein boolescher Wert sein
 
-journal.window.settings.config.detail.processing.mode.invalid = processing Modus muss realtime oder deferred sein
+journal.window.settings.config.detail.processing.mode.invalid = processing.mode muss realtime oder deferred sein
 
 journal.window.settings.config.detail.processing.not.object = processing muss ein Objekt sein
 
@@ -976,7 +976,7 @@ journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = 
 
 journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = dein Journal braucht mindestens eine Facette, die nicht stummgeschaltet ist.
 
-journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = dein Journal braucht mindestens eine Facette, die nicht stummgeschaltet ist. um diese zu löschen, hebe zuerst die Stummschaltung auf oder füge eine andere Facette hinzu.
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = dein Journal braucht eine Facette ohne Stummschaltung. hebe vor dem Löschen die Stummschaltung einer anderen auf oder füge eine neue hinzu.
 
 journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = das löscht endgültig alles in der Facette:
 
@@ -992,7 +992,7 @@ journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = sie kann schon wieder in deinem Journal sein. lade neu, um zu prüfen.
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = sie kann schon endgültig gelöscht sein. lade neu, um zu prüfen.
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = vielleicht wurde sie schon endgültig gelöscht. lade die Seite neu.
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = sie kann schon im Papierkorb sein. lade neu, um zu prüfen.
 
@@ -1006,21 +1006,21 @@ journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.jou
 
 journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = in den Papierkorb verschieben
 
-journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = eine neue Facette, der du diesen Namen gibst, wird jene Segmente halten.
+journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = eine neue Facette mit diesem Namen enthält diese Segmente.
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = Papierkorb öffnen
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = sie verlässt dein Journal jetzt und kann nicht wiederhergestellt werden.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = sie wird sofort aus deinem Journal entfernt. sie ist nicht wiederherstellbar.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = es verlässt dein Journal jetzt und wartet im Papierkorb, danach wird es endgültig gelöscht. bis dahin kannst du es wiederherstellen.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sie kommt jetzt aus deinem Journal in den Papierkorb und wird dann endgültig gelöscht. bis dahin kannst du sie wiederherstellen.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = wiederherstellen
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = wenn du es wiederherstellst, wird nicht darein einsortiert, was in dein Journal kam, während es im Papierkorb war, und ein Segment, das es mit einer anderen Facette geteilt hat, kommt vielleicht nicht dazu zurück.
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = nach der Wiederherstellung fehlen der Facette neue Inhalte aus der Zeit im Papierkorb. ein mit einer anderen Facette geteiltes Segment kommt möglicherweise nicht zurück.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = Segmente, die darein einsortiert sind, und die Entitäten, die daran angehängt sind, bleiben in deinem Journal. Zusammenfassungen anderswo in deinem Journal werden nicht endgültig gelöscht und können es noch erwähnen.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ihr zugeordnete Segmente und verknüpfte Entitäten bleiben in deinem Journal. andere Zusammenfassungen dort bleiben erhalten und können die Facette weiter erwähnen.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = Segmente, die darein einsortiert sind, und die Entitäten, die daran angehängt sind, bleiben in deinem Journal. Zusammenfassungen anderswo in deinem Journal bleiben, wo sie sind, und können es noch erwähnen.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ihr zugeordnete Segmente und verknüpfte Entitäten bleiben in deinem Journal. andere Zusammenfassungen bleiben, wo sie sind, und können die Facette weiter erwähnen.
 
 journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = das konnte nicht in den Papierkorb verschoben werden
 
@@ -1370,7 +1370,7 @@ journal.window.settings.field.label.frames.read.in.detail = im Detail gelesene B
 
 journal.window.settings.field.label.full.name = vollständiger Name
 
-journal.window.settings.field.label.home.timezone = Zeitzone für Zuhause
+journal.window.settings.field.label.home.timezone = Zeitzone fürs Zuhause
 
 journal.window.settings.field.label.hourly.sync = stündlicher Abgleich
 
@@ -1418,7 +1418,7 @@ journal.window.settings.field.label.speech.processing = Verarbeitung von Gesproc
 
 journal.window.settings.field.label.stream.filter.optional = Datenstromfilter (optional)
 
-journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = Profilbilder aus deinen Besprechungen vorschlagen
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = Profilbilder aus deinen Besprechungen
 
 journal.window.settings.field.label.timeout.seconds = Zeitüberschreitung (Sekunden)
 
@@ -2863,7 +2863,7 @@ journal.window.settings.section.heading.add.custom.activity = angepasste Aktivit
 
 journal.window.settings.section.heading.appearance = Darstellung
 
-journal.window.settings.section.heading.build.the.list = die Liste aufbauen
+journal.window.settings.section.heading.build.the.list = Originale zur Prüfung auflisten
 
 journal.window.settings.section.heading.choose.an.icon = Symbol auswählen
 
@@ -2871,7 +2871,7 @@ journal.window.settings.section.heading.choose.lucide.icon = Lucide-Symbol ausw�
 
 journal.window.settings.section.heading.choose.theme.color = Themenfarbe auswählen
 
-journal.window.settings.section.heading.clean.up.logs = Protokolle aufräumen
+journal.window.settings.section.heading.clean.up.logs = ältere Protokolle endgültig löschen
 
 journal.window.settings.section.heading.devices = Geräte
 
@@ -3098,9 +3098,9 @@ journal.window.settings.storage.storage.config = Speichereinstellungen konnten n
 
 journal.window.settings.storage.storage.measure = die Speichernutzung konnte nicht gemessen werden. deine Aufbewahrungseinstellungen sind weiterhin verfügbar.
 
-journal.window.settings.storage.warning.disk = die Festplatte ist{ $slot1 }{ $current }% voll (Schwellenwert:{ $slot2 }{ $threshold }%). du kannst deine Aufbewahrungseinstellungen anpassen oder die Liste erstellen, um zu sehen, welche Originalmedien zur Entfernung bereit sind.
+journal.window.settings.storage.warning.disk = die Festplatte ist{ $slot1 }{ $current }% voll (Schwellenwert:{ $slot2 }{ $threshold }%). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
 
-journal.window.settings.storage.warning.media = unverarbeitete Medien sind{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (Schwellenwert:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). du kannst deine Aufbewahrungseinstellungen anpassen oder die Liste erstellen, um zu sehen, welche Originalmedien zur Entfernung bereit sind.
+journal.window.settings.storage.warning.media = unverarbeitete Medien belegen{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (Schwellenwert:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
 
 journal.window.settings.storage.warning.no.automatic.removal = dein Journal ist so eingestellt, dass Originalmedien immer aufbewahrt werden, daher wird der Liste automatisch nichts hinzugefügt.
 
@@ -3566,9 +3566,9 @@ journal.window.settings.visible.text.backup = Sicherung
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = kurze Beschreibung von dir, verwendet in KI-Vorlagen
 
-journal.window.settings.visible.text.build.the.list.of.original.media = die Liste der Originalmedien erstellen, die zur Entfernung bereit sind, anhand deiner Aufbewahrungseinstellungen. das Erstellen der Liste löscht nichts.
+journal.window.settings.visible.text.build.the.list.of.original.media = listet Originalmedien auf, die nach deinen Aufbewahrungseinstellungen zum Entfernen bereit sind. entfernt wird erst etwas, wenn du es auf der Seite für Originale freigibst.
 
-journal.window.settings.visible.text.building.the.list = Liste wird erstellt…
+journal.window.settings.visible.text.building.the.list = Originale zur Prüfung werden aufgelistet…
 
 journal.window.settings.visible.text.by.class = nach Klasse
 
@@ -3584,7 +3584,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = wäh
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = Betriebsprotokolle aufräumen, die älter als die angegebene Anzahl von Tagen sind. das betrifft weder deine Originalmedien noch dein Journal.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = räumt Betriebsprotokolle auf. das betrifft weder deine Originalmedien noch dein Journal.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = löscht ältere Betriebsprotokolle und den Verlauf endgültig, ohne sie in den Papierkorb zu verschieben. deine Aufnahmen, Transkripte, Aktivitäten und Zusammenfassungen sowie der Entfernungsverlauf bleiben unangetastet.
 
 journal.window.settings.visible.text.click.to.change.emoji = zum Ändern des Emojis klicken
 
@@ -3738,7 +3738,7 @@ journal.window.settings.visible.text.manage.original.media.retention.and.view = 
 
 journal.window.settings.visible.text.manage.what.ai.models.your.journal = verwalten, welche KI-Modelle dein Journal verwendet
 
-journal.window.settings.visible.text.manually.clean.up.operational.logs.older = Betriebsprotokolle, die älter sind als eine angegebene Anzahl von Tagen, manuell aufräumen.
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = zeige eine Vorschau der Betriebsprotokolle an und lösche die Protokolle endgültig, die älter sind als die von dir gewählte Anzahl von Tagen.
 
 journal.window.settings.visible.text.measuring.storage.use.you.can.edit = Speichernutzung wird gemessen… du kannst Aufbewahrungseinstellungen bearbeiten, während das läuft.
 
@@ -3862,7 +3862,7 @@ journal.window.settings.visible.text.this.runs.after.audio.arrives.in = das läu
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = diese Einstellung konnte nicht gelesen werden. versuch es in Kürze noch einmal.
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = um Gesichtsdaten, die dein Journal gefunden hat, endgültig zu löschen, schalte das zuerst aus.
+journal.window.settings.visible.text.to.erase.the.face.data.your = um Gesichtsdaten endgültig zu löschen, schalte das zuerst aus und wähle dann "Gesichtsdaten endgültig löschen".
 
 journal.window.settings.visible.text.try.again = erneut versuchen
 
