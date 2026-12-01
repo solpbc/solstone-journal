@@ -32,7 +32,7 @@ journal.window.agents.activity.entry.used.with.key = { $agent_name }{ $agent_key
 
 journal.window.agents.activity.reason.audit.unavailable = der Audit-Datensatz konnte nicht geschrieben werden
 
-journal.window.agents.activity.reason.cursor.unavailable = die Initialisierung des Gedächtnis-Cursors ist nicht verfügbar
+journal.window.agents.activity.reason.cursor.unavailable = der Erinnerungs-Cursor kann nicht initialisiert werden
 
 journal.window.agents.activity.reason.different.bytes = die Vorgangskennung ist an andere Bytes gebunden
 
@@ -48,13 +48,13 @@ journal.window.agents.activity.reason.index.unreadable = der Suchindex konnte ni
 
 journal.window.agents.activity.reason.invalid.arguments = die Argumente der Anfrage waren für dieses Werkzeug nicht gültig
 
-journal.window.agents.activity.reason.missing.activity.source = diese Verbindung hat die Kategorie Transkripte oder Nachrichten oder Körper nicht
+journal.window.agents.activity.reason.missing.activity.source = diese Verbindung hat keine der Kategorien Transkripte, Nachrichten, Bildschirmtext, Körper, Notizen, Dokumente oder Fotos
 
 journal.window.agents.activity.reason.missing.entities = diese Verbindung hat die Kategorie Entitäten nicht
 
 journal.window.agents.activity.reason.missing.facets = diese Verbindung hat die Kategorie Facetten nicht
 
-journal.window.agents.activity.reason.missing.search = diese Verbindung hat die Kategorie Transkripte oder Nachrichten oder screen_text oder Körper oder Facetten oder Notizen oder Dokumente oder Kalender oder Orte oder Fotos nicht
+journal.window.agents.activity.reason.missing.search = diese Verbindung hat keine der Kategorien Transkripte, Nachrichten, Bildschirmtext, Körper, Facetten, Notizen, Dokumente, Kalender, Orte oder Fotos
 
 journal.window.agents.activity.reason.missing.segment = diese Verbindung hat die Kategorie Bildschirmfotos oder Transkripte oder Nachrichten oder Körper oder Notizen oder Dokumente oder Kalender oder Fotos nicht
 
@@ -70,9 +70,9 @@ journal.window.agents.activity.reason.not.indexed = das angeforderte Material is
 
 journal.window.agents.activity.reason.operation.conflict = ein Vorgang mit dieser id wurde schon mit anderen Argumenten verarbeitet
 
-journal.window.agents.activity.reason.original.encoding = das Original der Erinnerung ist kein gültiges UTF-8
+journal.window.agents.activity.reason.original.encoding = das Original der Erinnerung ist nicht gültig UTF-8-kodiert
 
-journal.window.agents.activity.reason.original.unconfirmed = die Originale der Erinnerungen konnten vor der Freigabe nicht erneut bestätigt werden
+journal.window.agents.activity.reason.original.unconfirmed = die Originale der Erinnerungen konnten vor der Ausgabe nicht erneut bestätigt werden
 
 journal.window.agents.activity.reason.outside.permission = die Anfrage lag außerhalb der Berechtigung dieser Verbindung
 
@@ -110,15 +110,15 @@ journal.window.agents.activity.reason.read.screenshots = diese Verbindung brauch
 
 journal.window.agents.activity.reason.read.transcripts = diese Verbindung hat keine Berechtigung, Transkripte zu lesen
 
-journal.window.agents.activity.reason.receipt.unconfirmed = die Vorbereitung des Erinnerungsbelegs konnte nicht bestätigt werden; versuch denselben Vorgang erneut
+journal.window.agents.activity.reason.receipt.unconfirmed = es ließ sich nicht bestätigen, ob der Erinnerungsbeleg vorbereitet wurde. versuch denselben Vorgang erneut
 
 journal.window.agents.activity.reason.record.read = der Erinnerungsdatensatz konnte nicht gelesen werden
 
 journal.window.agents.activity.reason.record.validation = die Validierung des Erinnerungsdatensatzes ist nicht gelungen
 
-journal.window.agents.activity.reason.reference.missing = die Referenz hat sich zu nichts aufgelöst, das diese Verbindung lesen darf
+journal.window.agents.activity.reason.reference.missing = die Referenz verweist auf nichts, was diese Verbindung lesen darf
 
-journal.window.agents.activity.reason.reservation.publication = die Erinnerungsreservierung konnte nicht veröffentlicht werden
+journal.window.agents.activity.reason.reservation.publication = die Reservierung für die Erinnerung konnte nicht veröffentlicht werden
 
 journal.window.agents.activity.reason.response.preparation = die Erinnerungsantwort konnte nicht vorbereitet werden
 
@@ -137,7 +137,7 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
 
 journal.window.agents.button.label.apply = anwenden
 
-journal.window.agents.button.label.bring.my.address.back = meine Adresse zurückbringen
+journal.window.agents.button.label.bring.my.address.back = meine Adresse wiederherstellen
 
 journal.window.agents.button.label.change.what.it.may.see = ändern, was es sehen darf
 
@@ -179,7 +179,7 @@ journal.window.agents.button.label.see.all = alle ansehen
 
 journal.window.agents.button.label.see.all.its.activity = seine ganze Aktivität ansehen
 
-journal.window.agents.button.label.see.recent.requests = neuere Anfragen ansehen
+journal.window.agents.button.label.see.recent.requests = letzte Anfragen ansehen
 
 journal.window.agents.button.label.set.it.up = es einrichten
 
@@ -199,27 +199,27 @@ journal.window.agents.button.label.turn.off = ausschalten
 
 journal.window.agents.button.label.turn.off.solstone.me = solstone.me ausschalten
 
-journal.window.agents.byo.dns.address.mismatch.detail = dieser Name zeigt auf{ $slot1 }{ $resolved_addresses }. er sollte einen A-Datensatz haben, für deinen Server unter{ $slot2 }{ $relay_address }, und keine anderen A- oder AAAA-Datensätze. wenn dein DNS-Host für diesen Namen einen Proxy oder ein CDN anbietet, schalte das aus.
+journal.window.agents.byo.dns.address.mismatch.detail = dieser Name verweist auf{ $slot1 }{ $resolved_addresses }. er braucht genau einen A-Eintrag für deinen Server unter{ $slot2 }{ $relay_address } und keine weiteren A- oder AAAA-Einträge. wenn dein DNS-Host für diesen Namen einen Proxy oder ein CDN anbietet, schalte diese Funktion aus.
 
-journal.window.agents.byo.dns.address.nonpublic.also = dieser Name zeigt auch auf { $addresses }, was nicht im Internet ist. entferne diesen Datensatz. Claude verbindet sich nicht mit einem Namen, der einen hat.
+journal.window.agents.byo.dns.address.nonpublic.also = dieser Name verweist auch auf { $addresses }. diese Adresse ist im Internet nicht erreichbar. entferne den Eintrag. Claude verbindet sich nicht mit Namen, die auf solche Adressen verweisen.
 
-journal.window.agents.byo.dns.address.nonpublic.also.unknown = dieser Name zeigt auch auf eine Adresse, die nicht im Internet ist. entferne diesen Datensatz. Claude verbindet sich nicht mit einem Namen, der einen hat.
+journal.window.agents.byo.dns.address.nonpublic.also.unknown = dieser Name verweist auch auf eine Adresse, die im Internet nicht erreichbar ist. entferne den Eintrag. Claude verbindet sich nicht mit Namen, die auf solche Adressen verweisen.
 
-journal.window.agents.byo.dns.address.nonpublic.only = dieser Name zeigt auf { $addresses }, was nicht im Internet ist. entferne diesen Datensatz. Claude verbindet sich nicht mit einem Namen, der einen hat.
+journal.window.agents.byo.dns.address.nonpublic.only = dieser Name verweist auf { $addresses }. diese Adresse ist im Internet nicht erreichbar. entferne den Eintrag. Claude verbindet sich nicht mit Namen, die auf solche Adressen verweisen.
 
-journal.window.agents.byo.dns.address.nonpublic.only.unknown = dieser Name zeigt auf eine Adresse, die nicht im Internet ist. entferne diesen Datensatz. Claude verbindet sich nicht mit einem Namen, der einen hat.
+journal.window.agents.byo.dns.address.nonpublic.only.unknown = dieser Name verweist auf eine Adresse, die im Internet nicht erreichbar ist. entferne den Eintrag. Claude verbindet sich nicht mit Namen, die auf solche Adressen verweisen.
 
-journal.window.agents.byo.dns.caa.applies.to.domain = der CAA-Datensatz, der für{ $slot1 }{ $domain }{ $slot2 }gilt, stimmt nicht mit dem hier gezeigten überein. füge den hier gezeigten Datensatz bei{ $slot3 }{ $domain }{ $slot4 }selbst hinzu, nicht bei der Domain darüber, und entferne jeden anderen CAA-Datensatz bei{ $slot5 }{ $domain }. wenn er schon da ist, kopiere ihn noch einmal.
+journal.window.agents.byo.dns.caa.applies.to.domain = der wirksame CAA-Eintrag für{ $slot1 }{ $domain }{ $slot2 }stimmt nicht mit dem hier angezeigten überein. füge den angezeigten Eintrag direkt bei{ $slot3 }{ $domain }{ $slot4 }hinzu, nicht bei der übergeordneten Domain. entferne alle anderen CAA-Einträge bei{ $slot5 }{ $domain }. ist der Eintrag schon da, kopiere ihn erneut.
 
-journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = CAA-Datensatz noch nicht gefunden. DNS-Änderungen können ein paar Minuten dauern.
+journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = CAA-Eintrag noch nicht gefunden. DNS-Änderungen können ein paar Minuten dauern.
 
-journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = dieser Name ist ein CNAME. ersetze ihn durch einen A-Datensatz für deinen Server.
+journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = dieser Name ist ein CNAME. ersetze den CNAME-Eintrag durch einen A-Eintrag für deinen Server.
 
 journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = dein Journal konnte DNS gerade nicht prüfen. es versucht es erneut.
 
-journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = die DNS-Prüfung hat zu lange gedauert. sie versucht es erneut.
+journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = die DNS-Prüfung hat zu lange gedauert. dein Journal versucht es erneut.
 
-journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = noch kein A-Datensatz gefunden. DNS-Änderungen können ein paar Minuten dauern.
+journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = noch kein A-Eintrag gefunden. DNS-Änderungen können ein paar Minuten dauern.
 
 journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = noch nicht geprüft
 
@@ -233,11 +233,11 @@ journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.ha
 
 journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = deine Adresse erreicht dein Journal über deinen Server. diese Prüfung läuft von diesem Gerät. kann ein Agent sich immer noch nicht verbinden, prüfe die Firewall deines Servers.
 
-journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = deine Adresse erreicht dein Journal noch nicht. prüfe, dass Port 443 auf deinem Server und in der Firewall deines Anbieters offen ist.
+journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = deine Adresse erreicht dein Journal noch nicht. prüfe, ob Port 443 auf deinem Server und in der Firewall deines Anbieters offen ist.
 
-journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = etwas anderes hat an deiner Adresse geantwortet, nicht dein Journal. prüfe, dass der A-Datensatz auf deinen Server zeigt und dass kein Proxy oder CDN davor liegt.
+journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = etwas anderes hat an deiner Adresse geantwortet, nicht dein Journal. prüfe, ob der A-Eintrag auf deinen Server verweist und kein Proxy oder CDN davor liegt.
 
-journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = dein Server hat die Anmeldung deines Journals nicht akzeptiert. füge den Befehl noch einmal darauf ein.
+journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accept.your = dein Server hat die Anmeldung deines Journals abgelehnt. füge den Befehl auf deinem Server erneut ein.
 
 journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server = wird mit deinem Server verbunden…
 
@@ -337,27 +337,27 @@ journal.window.agents.connection.former.heading = { $agent_name } wurde getrennt
 
 journal.window.agents.connection.label.unnamed = verbundener Agent
 
-journal.window.agents.connection.memory.again.instructions = verbinde { $agent_name } von hier erneut, dann kann er sich an diese Erinnerungen erinnern. wähle beim Verbinden, was er sehen darf.
+journal.window.agents.connection.memory.again.instructions = verbinde { $agent_name } hier erneut, damit er diese Erinnerungen wieder abrufen kann. wähle beim Verbinden, was er sehen darf.
 
 journal.window.agents.connection.network = dein Netzwerk
 
 journal.window.agents.connection.pause.attempts.detail = { $quantity ->
         [one] es hat seitdem einmal versucht, zuletzt { $attempted_at }.
-       *[other] es hat seitdem { $count } Male versucht, zuletzt { $attempted_at }.
+       *[other] es hat seitdem { $count }-mal versucht, zuletzt { $attempted_at }.
     }
 
 journal.window.agents.connection.pause.attempts.summary = { $quantity ->
         [one] seitdem einmal versucht, zuletzt { $attempted_at }
-       *[other] seitdem { $count } Male versucht, zuletzt { $attempted_at }
+       *[other] seitdem { $count }-mal versucht, zuletzt { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } bleibt verbunden, mit seinen Erinnerungen und dem, was er sehen darf, aber er kann dein Journal nicht lesen und seine Erinnerungen nicht nutzen, bis du ihn fortsetzt.
+journal.window.agents.connection.pause.description = { $agent_name } bleibt verbunden und behält seine Erinnerungen und Berechtigungen. bis du den Zugriff wieder freigibst, kann er weder dein Journal lesen noch seine Erinnerungen nutzen.
 
 journal.window.agents.connection.pause.named = { $agent_name } pausieren
 
-journal.window.agents.connection.paused.disconnect.instead = wenn du { $agent_name } nicht verwendet hast, trenne ihn, statt ihn fortzusetzen.
+journal.window.agents.connection.paused.disconnect.instead = wenn du { $agent_name } nicht mehr nutzt, trenne den Agenten, statt ihn wieder zu aktivieren.
 
-journal.window.agents.connection.permissions.change = { $agent_name } sieht die Änderung, wenn er das nächste Mal nach etwas fragt; Anfragen, die schon unterwegs sind, werden unter der alten Auswahl fertig.
+journal.window.agents.connection.permissions.change = die Änderung gilt für { $agent_name } ab seiner nächsten Anfrage. bereits laufende Anfragen werden mit den bisherigen Berechtigungen abgeschlossen.
 
 journal.window.agents.connection.permissions.heading = was { $agent_name } sehen darf
 
@@ -374,19 +374,19 @@ journal.window.agents.connection.request.tool = hat { $tool_name } verwendet
 
 journal.window.agents.connection.request.waiting = noch nichts. frag { $agent_name } etwas, das er in deinem Journal finden kann, und jede Anfrage erscheint hier, sobald sie ankommt.
 
-journal.window.agents.connection.resume.named = { $agent_name } fortsetzen
+journal.window.agents.connection.resume.named = { $agent_name } wieder aktivieren
 
-journal.window.agents.connection.revoke.key.confirmation = diesen Schlüssel widerrufen? was er schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
+journal.window.agents.connection.revoke.key.confirmation = diesen Schlüssel widerrufen? was der Agent schon gelesen hat, bleibt bei ihm. seine Aktivität und seine Erinnerungen bleiben in deinem Journal.
 
 journal.window.agents.connection.route = { $route ->
         [local] es verbindet sich auf dem Gerät, auf dem dein Journal läuft.
         [lan] es verbindet sich in deinem Netzwerk.
         [relay] es verbindet sich über solstone.me.
         [byo] es verbindet sich über deine eigene Domain.
-       *[other] es verbindet sich .
+       *[other] es verbindet sich.
     }
 
-journal.window.agents.connection.solstone.me.address.returned = deine solstone.me-Adresse { $address } ist am { $returned_at } zu diesem Journal zurückgekommen. wenn das nicht du warst, sag dem Support im Diensteportal Bescheid. wenn ein Agent dein Journal nicht erreichen kann, verbinde ihn erneut mit einem neuen Kopplungscode.
+journal.window.agents.connection.solstone.me.address.returned = deine solstone.me-Adresse { $address } gehört wieder zu diesem Journal ({ $returned_at }). wenn du das nicht veranlasst hast, melde es dem Support im Diensteportal. wenn ein Agent dein Journal nicht erreicht, verbinde ihn erneut mit einem neuen Kopplungscode.
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } ist verbunden
 
@@ -396,7 +396,7 @@ journal.window.agents.connection.status.again.heading.with.key = { $agent_name }
 
 journal.window.agents.connection.status.heading = { $agent_name } ist verbunden.
 
-journal.window.agents.connection.the.ones.you.connected.this.way = die, die du so verbunden hast, werden behalten, mit dem, was jeder sehen darf, für wenn du das wieder einschaltest.
+journal.window.agents.connection.the.ones.you.connected.this.way = beim erneuten Einschalten sind die so verbundenen Agenten mit ihren bisherigen Berechtigungen wieder da.
 
 journal.window.agents.connection.this.device = dieses Gerät
 
@@ -408,7 +408,7 @@ journal.window.agents.disclosure.label.about.these.addresses = über diese Adres
 
 journal.window.agents.disclosure.label.about.this.address = über diese Adresse
 
-journal.window.agents.disclosure.label.certificate.fingerprint = Zertifikatfingerabdruck
+journal.window.agents.disclosure.label.certificate.fingerprint = Zertifikatsfingerabdruck
 
 journal.window.agents.disclosure.label.forward.port.yourself.instead = Port 443 stattdessen selbst weiterleiten
 
@@ -416,7 +416,7 @@ journal.window.agents.disclosure.label.how.this.is.protected = wie das geschütz
 
 journal.window.agents.disclosure.label.let.an.agent.on.your.network = Agenten in deinem Netzwerk diese Adressen überprüfen lassen
 
-journal.window.agents.disclosure.label.your.server.and.dns.records = dein Server und DNS-Datensätze
+journal.window.agents.disclosure.label.your.server.and.dns.records = dein Server und DNS-Einträge
 
 journal.window.agents.disclosure.label.your.server.uses.another.ssh.port = dein Server nutzt einen anderen SSH-Port
 
@@ -448,7 +448,7 @@ journal.window.agents.lane.local.reaches.directly = Agenten auf diesem Gerät er
 
 journal.window.agents.lane.local.reaches.directly.default = der Standard.
 
-journal.window.agents.lane.own = dein eigenes
+journal.window.agents.lane.own = direkter Zugang
 
 journal.window.agents.link.label.agents = ← Agenten
 
@@ -466,9 +466,9 @@ journal.window.agents.link.label.see.what.it.tried = sehen, was es versucht hat
 
 journal.window.agents.link.label.tell.support = Support informieren ↗
 
-journal.window.agents.local.address.taken = an, aber etwas anderes hat die Adresse
+journal.window.agents.local.address.taken = an, aber die Adresse ist anderweitig belegt
 
-journal.window.agents.local.addresses.one.taken = an, aber etwas anderes hat eine der Adressen deines Journals
+journal.window.agents.local.addresses.one.taken = an, aber eine Adresse deines Journals ist anderweitig belegt
 
 journal.window.agents.local.taken.address.warning = etwas anderes auf diesem Gerät nutzt { $address }. ein Agent, der diese Adresse nutzt, erreicht das, was dort ist, nicht dein Journal. das kann ein Journal unter einer anderen Anmeldung auf diesem Gerät sein oder ein Programm, das vorgibt, dein Journal zu sein. bis das geklärt ist, gib keinen Kopplungscode auf einer Seite ein, die über { $address } geöffnet ist, und schließe jede, die offen ist.
 
@@ -487,7 +487,7 @@ journal.window.agents.memory.agent.disconnected.lead = { $agent_name } ist nicht
 
 journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } ist nicht mehr verbunden. seine Erinnerungen bleiben in deinem Journal, bis du sie löschst. dein Journal prüft sie nicht.
 
-journal.window.agents.memory.agent.saved.lead = was { $agent_name } gespeichert hat, in seinen eigenen Worten. dein Journal behält diese, wie sie geschrieben sind, und prüft sie nicht.
+journal.window.agents.memory.agent.saved.lead = was { $agent_name } in eigenen Worten gespeichert hat. dein Journal behält diese Erinnerungen so, wie sie geschrieben wurden, und prüft sie nicht.
 
 journal.window.agents.memory.disconnected.count = { $quantity ->
         [one] nicht mehr verbunden · { $count } Erinnerung
@@ -505,8 +505,8 @@ journal.window.agents.memory.label.count = { $quantity ->
     }
 
 journal.window.agents.memory.recall.count = { $quantity ->
-        [one] es kann sich an seine 1 Erinnerung erinnern.
-       *[other] es kann sich an seine { $count } Erinnerungen erinnern.
+        [one] es kann seine 1 Erinnerung abrufen.
+       *[other] es kann seine { $count } Erinnerungen abrufen.
     }
 
 journal.window.agents.memory.receipt.erase.day = wird { $erase_day } endgültig gelöscht, außer du stellst es wieder her.
@@ -544,11 +544,11 @@ journal.window.agents.message.name.this.key = diesen Schlüssel benennen
 
 journal.window.agents.message.remove.your.journal.s.address.agents = Adresse deines Journals entfernen? darüber gekoppelte Agenten verlieren den Zugriff, auch wenn du dieselbe Adresse wieder hinzufügst.
 
-journal.window.agents.message.replace.this.journal.s.certificate.registration = Zertifikatsregistrierung dieses Journals ersetzen? die öffentliche Route geht aus. du musst einen neuen CAA-Datensatz veröffentlichen, bevor du sie wieder einschaltest.
+journal.window.agents.message.replace.this.journal.s.certificate.registration = Zertifikatsregistrierung dieses Journals ersetzen? der öffentliche Zugang wird ausgeschaltet. veröffentliche einen neuen CAA-Eintrag, bevor du den Zugang wieder einschaltest.
 
 journal.window.agents.move.byo.connect.named = { $agent_name } an deiner Domain verbinden
 
-journal.window.agents.move.byo.detail = verbinde jeden an deiner Domain und entferne seinen alten Connector, dann schalte solstone.me aus. solange es an ist, könnten { $slot1 } und Cloudflare, die den Namen solstone.me heute kontrollieren, im Prinzip dort für dein Journal einspringen. { $slot2 } tut das nicht.
+journal.window.agents.move.byo.detail = verbinde alle über deine Domain und entferne ihre alten Connectoren. schalte dann solstone.me aus. solange es an ist, könnten sich { $slot1 } und Cloudflare, die solstone.me heute kontrollieren, dort grundsätzlich als dein Journal ausgeben. { $slot2 } tut das nicht.
 
 journal.window.agents.move.byo.relay.agents.count = { $quantity ->
         [one] du hast solstone.me auch an. { $agents } Agent verbindet sich darüber: { $agent_names }.
@@ -571,7 +571,7 @@ journal.window.agents.option.label.all.agents = alle Agenten
 
 journal.window.agents.option.label.any.tool = beliebiges Werkzeug
 
-journal.window.agents.option.label.any.way = auf jede Weise
+journal.window.agents.option.label.any.way = alle Ergebnisse
 
 journal.window.agents.option.label.only.facets.you.choose = nur Facetten, die du wählst
 
@@ -579,9 +579,9 @@ journal.window.agents.option.label.your.whole.journal = dein ganzes Journal
 
 journal.window.agents.page.heading.agents = Agenten
 
-journal.window.agents.pair.again.check.agent = gib den Code auf dieser Seite ein, prüfe, dass er { $agent_name } nennt, und verbinde.
+journal.window.agents.pair.again.check.agent = gib den Code auf der Seite ein, prüfe, ob dort { $agent_name } steht, und verbinde den Agenten.
 
-journal.window.agents.pair.again.check.agent.mark = gib den Code auf dieser Seite ein, prüfe, dass er { $agent_name }{ $agent_key } nennt, und verbinde.
+journal.window.agents.pair.again.check.agent.mark = gib den Code auf der Seite ein, prüfe, ob dort { $agent_name }{ $agent_key } steht, und verbinde den Agenten.
 
 journal.window.agents.pair.again.heading = { $agent_name } erneut verbinden
 
@@ -593,9 +593,9 @@ journal.window.agents.pair.again.replaces.current = es behält seine Erinnerunge
 
 journal.window.agents.pair.chatgpt.add.server = auf chatgpt.com, öffne { $plugins_start }Plugins{ $plugins_end }, wähl { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, füge die Adresse ein, wähl { $authorization_start }OAuth{ $authorization_end }, dann { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = danach funktioniert es in deinen Chats und in einem Dot, wenn du einen nutzt. ein MCP-Server, der in den Einstellungen der Desktop-App von ChatGPT hinzugefügt wurde, funktioniert nur in Codex.
+journal.window.agents.pair.chatgpt.availability = der Connector funktioniert dann in deinen Chats und auch in deinem Dot, falls du einen nutzt. ein MCP-Server, den du in den Einstellungen der ChatGPT-Desktop-App hinzufügst, funktioniert nur in Codex.
 
-journal.window.agents.pair.claude.code.configure = führ { $command } { $copy_button } aus, tippe dann in Claude Code { $menu_command }, wähl { $server } und authentifiziere.
+journal.window.agents.pair.claude.code.configure = führ { $command } { $copy_button } aus, tippe dann in Claude Code { $menu_command }, wähl { $server } und authentifiziere dich.
 
 journal.window.agents.pair.code.expiry.clock = gilt einmal. läuft um { $expiry_time } ab.
 
@@ -647,11 +647,11 @@ journal.window.agents.permission.kind.entities.description = Personen, Orte und 
 
 journal.window.agents.permission.kind.entities.label = Entitäten
 
-journal.window.agents.permission.kind.facets.description = Facettenbeschreibungen, Aktivitäten, Facettenereignisse und Zusammenfassungen aus anderen Arten in deinem Journal. die ursprünglichen Details zu lesen braucht eigene Berechtigungen.
+journal.window.agents.permission.kind.facets.description = Facettenbeschreibungen, Aktivitäten, Facettenereignisse und Zusammenfassungen aus anderen Kategorien deines Journals. für Originaldetails brauchst du die Rechte dieser Kategorien.
 
 journal.window.agents.permission.kind.facets.label = Zusammenfassungen
 
-journal.window.agents.permission.kind.messages.description = geschriebene, gesendete Wörter importierter Chats und KI-Chats, Details daraus. Agent braucht beides, Transkripte und Nachrichten, um ein Gespräch zu lesen, wenn dein Journal Sprechen und Schreiben nicht unterscheidet.
+journal.window.agents.permission.kind.messages.description = geschriebener und gesendeter Text aus importierten Chats und KI-Chats sowie aus E-Mails, die du behalten wolltest, und daraus abgeleitete Details. von E-Mail-Anhängen werden hier nur die Namen angezeigt. ihre Inhalte sind ausgenommen. kann dein Journal nicht erkennen, ob ein Gespräch gesprochen oder geschrieben wurde, braucht ein Agent zum Lesen Zugriff auf Transkripte und Nachrichten.
 
 journal.window.agents.permission.kind.messages.label = Nachrichten
 
@@ -691,7 +691,7 @@ journal.window.agents.permission.places.precision.full.description = Ortsnamen, 
 
 journal.window.agents.permission.places.precision.full.label = genaue Orte
 
-journal.window.agents.permission.places.precision.heading = Ortsdetail, wenn Orte an ist
+journal.window.agents.permission.places.precision.heading = Ortsdetails bei aktivierter Option "Orte"
 
 journal.window.agents.permission.places.precision.names.description = Ortsnamen, Bereichsnamen und Zeiten, ohne Koordinaten oder Rasterzellen.
 
@@ -733,7 +733,7 @@ journal.window.agents.section.heading.what = was
 
 journal.window.agents.section.heading.what.happened = was passiert ist
 
-journal.window.agents.section.heading.what.it.asked = was es gefragt hat
+journal.window.agents.section.heading.what.it.asked = was er angefragt hat
 
 journal.window.agents.section.heading.what.it.has.asked.for = was es angefordert hat
 
@@ -741,13 +741,13 @@ journal.window.agents.section.heading.what.was.released = was freigegeben wurde
 
 journal.window.agents.section.heading.your.agents = deine Agenten
 
-journal.window.agents.service.account.changed = { $slot1 } verknüpft deine Adresse mit einer anderen Kopie dieses Journals, deshalb bleibt die Adresse hier aus. das passiert, wenn ein Journal wiederhergestellt oder erneut eingerichtet wird. hol es hierher zurück, dann hört die andere Kopie auf, sie zu nutzen.
+journal.window.agents.service.account.changed = { $slot1 } verknüpft deine Adresse mit einer anderen Kopie dieses Journals. deshalb bleibt die Adresse hier ausgeschaltet. das kann passieren, wenn ein Journal wiederhergestellt oder neu eingerichtet wird. hol die Adresse hierher zurück. die andere Kopie nutzt sie dann nicht mehr.
 
 journal.window.agents.service.address.not.ready = deine { $slot1 }-Adresse ist noch nicht bereit. dein Journal versucht es von selbst weiter.
 
 journal.window.agents.service.address.refused = die Anfrage dieses Journals konnte von { $slot1 } nicht verstanden werden. dein Journal zu aktualisieren kann helfen. dein Journal versucht es von selbst weiter.
 
-journal.window.agents.service.bootstrap.failed = aus dem, was es auf diesem Computer behält, konnte die { $slot1 }-Adresse deines Journals nicht eingerichtet werden. das braucht meist eine Behebung, nicht mehr Zeit. das Protokoll deines Journals nennt den Schritt, der fehlgeschlagen ist: führ { $slot2 } aus.
+journal.window.agents.service.bootstrap.failed = dein Journal konnte seine { $slot1 }-Adresse mit den auf diesem Computer gespeicherten Daten nicht einrichten. meist ist eine Korrektur nötig. im Protokoll deines Journals siehst du, welcher Schritt fehlgeschlagen ist: führ { $slot2 } aus.
 
 journal.window.agents.service.certificate.wait = das aktuelle Kontingent der Zertifizierungsstelle ist aufgebraucht. dein Journal ist in der Warteschlange und versucht es von selbst erneut. nichts zu tun; du siehst es hier, wenn es bereit ist.
 
@@ -757,7 +757,7 @@ journal.window.agents.service.not.accepted.address.kept = { $slot1 } hat die Anf
 
 journal.window.agents.service.offline = dein Journal ist gerade offline. deine Agenten kommen durch, wenn es wieder da ist
 
-journal.window.agents.service.retrying = das Journal versucht es von selbst weiter
+journal.window.agents.service.retrying = das Journal versucht es automatisch weiter
 
 journal.window.agents.service.services.unavailable = dieser Computer konnte { $slot1 } nicht erreichen; er versucht es erneut, wenn der Dienst neu startet
 
@@ -817,7 +817,7 @@ journal.window.agents.status.text.couldn.t.start.turning.on.solstone = Einschalt
 
 journal.window.agents.status.text.enter.your.journal.s.address.first = gib zuerst die Adresse deines Journals ein
 
-journal.window.agents.status.text.nothing.was.released.the.request.was = nichts wurde freigegeben. die Anfrage wurde erlaubt, und nichts im Umfang passte zu ihr.
+journal.window.agents.status.text.nothing.was.released.the.request.was = nichts wurde freigegeben. die Anfrage war erlaubt, fand aber nichts Passendes im Berechtigungsumfang.
 
 journal.window.agents.status.text.off = aus
 
@@ -829,7 +829,7 @@ journal.window.agents.status.text.on.but.it.isn.t.working = an, aber es funktion
 
 journal.window.agents.status.text.on.but.solstone.me.didn.t = an, aber solstone.me hat dieses Journal nicht angenommen
 
-journal.window.agents.status.text.on.but.something.else.has.the = an, aber etwas anderes hat die Adresse
+journal.window.agents.status.text.on.but.something.else.has.the = an, aber die Adresse ist anderweitig belegt
 
 journal.window.agents.status.text.on.but.this.device.isn.t = an, aber dieses Gerät ist nicht in einem Netzwerk, das dein Journal nutzen kann
 
@@ -871,13 +871,13 @@ journal.window.agents.status.text.the.journal.did.not.return.its = das Journal h
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = die Anfrage wurde protokolliert, aber ihr Ergebnis wurde nicht bestätigt.
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = die Anfrage wurde protokolliert, ihr Ergebnis aber nicht bestätigt. ein Speichern der Erinnerung liegt vielleicht schon vor.
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = die Anfrage wurde protokolliert, ihr Ergebnis aber nicht bestätigt. die Erinnerung wurde möglicherweise schon gespeichert.
 
 journal.window.agents.status.text.the.result.details.are.below = die Ergebnisdetails sind unten.
 
 journal.window.agents.status.text.turning.on = wird eingeschaltet
 
-journal.window.agents.status.text.what.your.agents.asked.and.how = was deine Agenten gefragt haben und wie jede Anfrage geendet hat. in deinem Journal protokolliert. der freigegebene Inhalt wird hier nicht kopiert; jeder Eintrag zeigt darauf.
+journal.window.agents.status.text.what.your.agents.asked.and.how = was deine Agenten angefragt haben und wie es ausging. das steht im Protokoll deines Journals. jeder Eintrag verweist auf die freigegebenen Inhalte, ohne sie zu kopieren.
 
 journal.window.agents.status.text.your.journal.can.t.read.its = dein Journal kann seine Einstellungen nicht lesen
 
@@ -916,7 +916,7 @@ journal.window.agents.trash.copy.open.trash.open.trash = Papierkorb öffnen
 
 journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = es verlässt dein Journal jetzt und kann nicht wiederhergestellt werden.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = es verlässt dein Journal jetzt und wartet im Papierkorb, danach wird es endgültig gelöscht. bis dahin kannst du es wiederherstellen.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = es kommt jetzt aus deinem Journal in den Papierkorb und wird später endgültig gelöscht. bis dahin kannst du es wiederherstellen.
 
 journal.window.agents.trash.copy.recover.recover = wiederherstellen
 
@@ -926,19 +926,19 @@ journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.varia
 
 journal.window.agents.visible.text.a.code.is.already.open.but = ein Code ist schon offen, aber Codes werden einmal gezeigt. erstelle einen neuen, dann verbinde erneut von deinem Agenten aus.
 
-journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = eine Domain oder Subdomain, deren DNS dir einen A- und einen CAA-Datensatz hinzufügen lässt
+journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = eine Domain oder Subdomain, für die du im DNS einen A- und einen CAA-Eintrag hinzufügen kannst
 
 journal.window.agents.visible.text.a.key.you.created.doesn.t = ein Schlüssel, den du erstellt hast, funktioniert an diesen Adressen nicht, gib also keinem Agenten in deinem Netzwerk einen.
 
 journal.window.agents.visible.text.a.linux.server.on.the.internet = ein Linux-Server im Internet mit einer öffentlichen IPv4-Adresse, einer SSH-Anmeldung mit Admin-Rechten und offenem Port 443. jeder Anbieter funktioniert.
 
-journal.window.agents.visible.text.a.record.points.at.your.server = A-Datensatz zeigt auf deinen Server
+journal.window.agents.visible.text.a.record.points.at.your.server = A-Eintrag verweist auf deinen Server
 
 journal.window.agents.visible.text.a.tunnel.that.ends.https.can = ein Tunnel, der HTTPS beendet, kann den Verkehr deines Agenten lesen und mit seinen Zugangsdaten erneut dein Journal erreichen.
 
 journal.window.agents.visible.text.add = Hinzufügen
 
-journal.window.agents.visible.text.add.these.two.records.for = diese zwei Datensätze hinzufügen für
+journal.window.agents.visible.text.add.these.two.records.for = erstelle diese beiden Einträge für
 
 journal.window.agents.visible.text.address = Adresse
 
@@ -950,7 +950,7 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = Agenten auf
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = Agenten auf demselben Gerät wie dein Journal
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = Agenten auf diesem Gerät erreichen dein Journal nicht. die, die du verbunden hast, werden behalten, mit dem, was jeder sehen darf, für wenn du es wieder einschaltest.
+journal.window.agents.visible.text.agents.on.this.device.can.t = Agenten auf diesem Gerät erreichen dein Journal nicht. beim erneuten Einschalten sind die verbundenen Agenten mit ihren Berechtigungen wieder da.
 
 journal.window.agents.visible.text.agents.on.this.device.stop.reaching = Agenten auf diesem Gerät erreichen dein Journal innerhalb weniger Sekunden nicht mehr.
 
@@ -958,9 +958,9 @@ journal.window.agents.visible.text.agents.on.your.network = Agenten in deinem Ne
 
 journal.window.agents.visible.text.agents.you.connected.on.your.network = Agenten, die du in deinem Netzwerk verbunden hast, erreichen dein Journal innerhalb weniger Sekunden nicht mehr.
 
-journal.window.agents.visible.text.an.agent.anywhere.test.this.route = ein Agent irgendwo · prüfe diesen Weg vom Netzwerk des Agenten aus
+journal.window.agents.visible.text.an.agent.anywhere.test.this.route = ein Agent an einem beliebigen Ort · prüfe diesen Weg vom Netzwerk des Agenten aus
 
-journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = ein Agent irgendwo, über solstone.me
+journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = ein Agent an einem beliebigen Ort, über solstone.me
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = ein Agent auf einem anderen Gerät in deinem WLAN oder VPN · nimm die Adresse im selben Netzwerk wie dieses Gerät
 
@@ -970,21 +970,21 @@ journal.window.agents.visible.text.and = und
 
 journal.window.agents.visible.text.any.device.on.a.network.this = jedes Gerät in einem Netzwerk, in dem dieses Gerät ist, kann sie erreichen, auch andere Personen im WLAN eines Cafés oder Hotels oder andere Kunden eines VPN-Dienstes, aber nicht das weitere Internet.
 
-journal.window.agents.visible.text.both.records.found = beide Datensätze gefunden
+journal.window.agents.visible.text.both.records.found = beide Einträge gefunden
 
 journal.window.agents.visible.text.can.suggest.corrections = kann Korrekturen vorschlagen
 
-journal.window.agents.visible.text.certificates.are.rationed.each.week.and = Zertifikate werden jede Woche rationiert, und die dieser Woche sind aufgebraucht. dein Journal versucht es von selbst erneut.
+journal.window.agents.visible.text.certificates.are.rationed.each.week.and = das wöchentliche Kontingent an Zertifikaten ist aufgebraucht. dein Journal versucht es von selbst erneut.
 
 journal.window.agents.visible.text.check.the.address.starts.with = prüfe, ob die Adresse beginnt mit
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = verbinde einen, damit er dein Journal durchsuchen und lesen kann, innerhalb von dem, was du wählst.
+journal.window.agents.visible.text.connect.one.to.let.it.search = verbinde einen Agenten, damit er dein Journal im von dir erlaubten Umfang durchsuchen und lesen kann.
 
 journal.window.agents.visible.text.copied = kopiert
 
 journal.window.agents.visible.text.didn.t.expect.that.page.close = diese Seite nicht erwartet? schließ sie. nichts verbindet sich, bis du den Code eingibst.
 
-journal.window.agents.visible.text.download.your.journal.s.public.lan = lade hier das öffentliche LAN-CA-Zertifikat deines Journals herunter, verschiebe die Datei auf den Computer, auf dem dein Agent läuft. bevor du ihm dort vertraust, prüfe seinen SHA-256-Fingerabdruck gegen diesen:
+journal.window.agents.visible.text.download.your.journal.s.public.lan = lade das öffentliche LAN-CA-Zertifikat deines Journals hier herunter. kopiere die Datei auf den Computer deines Agenten. bevor du dem Zertifikat dort vertraust, vergleiche seinen SHA-256-Fingerabdruck mit diesem:
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = acht zufällige Zeichen ohne etwas von dir. weil die Adresse ein echtes Zertifikat bekommt, wird sie in öffentliche Zertifikatsprotokolle geschrieben. dieser Datensatz bleibt dauerhaft, auch wenn du solstone.me ausschaltest, und zeigt, dass eine Adresse existiert hat, nicht wessen.
 
@@ -992,7 +992,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = jeder ve
 
 journal.window.agents.visible.text.facets = Facetten
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = schließ das Einschalten im Diensteportal ab, und dein Journal holt es sich von selbst. es prüft ungefähr alle fünf Minuten.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = schließ die Aktivierung im Diensteportal ab. dein Journal erkennt sie von selbst. es prüft etwa alle fünf Minuten.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = vom Gerät, auf dem dein Journal läuft
 
@@ -1016,7 +1016,7 @@ journal.window.agents.visible.text.it.may.see = es darf sehen
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = es gibt "ready" aus, wenn es fertig ist.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = es bleibt verbunden, mit seinen Erinnerungen und was es sehen darf, kann dein Journal aber nicht lesen und seine Erinnerungen nicht nutzen, bis du es fortsetzt.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = der Agent bleibt samt Erinnerungen und Berechtigungen verbunden. bis du ihn wieder aktivierst, kann er weder dein Journal lesen noch seine Erinnerungen nutzen.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = er gilt einmal und läuft nach 10 Minuten ab.
 
@@ -1026,7 +1026,7 @@ journal.window.agents.visible.text.local.address = lokale Adresse
 
 journal.window.agents.visible.text.local.socket = lokaler Socket
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = erstelle zuerst einen Kopplungscode. dein Journal lässt einen Agenten nur mit Verbinden anfangen, solange ein Code offen ist.
+journal.window.agents.visible.text.make.a.pairing.code.first.your = erstelle zuerst einen Kopplungscode. ein Agent kann die Verbindung zu deinem Journal nur starten, solange ein Code offen ist.
 
 journal.window.agents.visible.text.narrow.or.widen.at.any.time = jederzeit enger oder weiter.
 
@@ -1034,7 +1034,7 @@ journal.window.agents.visible.text.none.of.the.ways.an.agent = keiner der Wege, 
 
 journal.window.agents.visible.text.on.a.public.server.you.control = auf einem öffentlichen Server, den du kontrollierst, leite TCP-Port 443 per OpenSSH an diesen Socket auf dem Gerät deines Journals weiter, verschlüsselte Bytes unverändert. der SSH-Prozess muss unter derselben Anmeldung laufen wie dein Journal.
 
-journal.window.agents.visible.text.on.your.server.paste.this.as = füge das auf deinem Server als Admin ein, um die Einrichtung rückgängig zu machen:
+journal.window.agents.visible.text.on.your.server.paste.this.as = füg das auf deinem Server als Admin ein, um die Einrichtung rückgängig zu machen:
 
 journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = füge das auf deinem Server als Admin ein. es fügt eine Anmeldung hinzu, die nur die Verbindungen deines Journals durchleiten kann, und lässt Programme auf dem Server Port 443 und höher ohne Admin-Rechte nutzen.
 
@@ -1042,7 +1042,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = nur ein Agent a
 
 journal.window.agents.visible.text.only.on.the.device.running.your = nur auf dem Gerät, auf dem dein Journal läuft
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = nur die ersten 100 passenden Anfragen werden gezeigt. diese Anzahlen sind Mindestwerte.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = nur die ersten 100 passenden Anfragen werden angezeigt. die tatsächlichen Zahlen können höher sein.
 
 journal.window.agents.visible.text.paused = pausiert
 
@@ -1056,7 +1056,7 @@ journal.window.agents.visible.text.something.else.is.using.this.address = etwas 
 
 journal.window.agents.visible.text.that.memory.isn.t.in.your = diese Erinnerung ist nicht mehr in deinem Journal.
 
-journal.window.agents.visible.text.the.address.and.your.agents.are = die Adresse und deine Agenten werden behalten: beim Wiedereinschalten gilt dieselbe Adresse, ohne neues Zertifikat, solange das vorhandene noch gilt. sein öffentlicher Zertifikatsdatensatz bleibt so oder so.
+journal.window.agents.visible.text.the.address.and.your.agents.are = deine Adresse und deine Agenten bleiben erhalten. beim Wiedereinschalten nutzt du dieselbe Adresse und, solange es gültig ist, dasselbe Zertifikat. der öffentliche Zertifikatseintrag bleibt in jedem Fall bestehen.
 
 journal.window.agents.visible.text.the.address.is.eight.random.characters = die Adresse ist acht zufällige Zeichen, nichts von dir darin. weil sie ein echtes Zertifikat bekommt, wird sie in öffentliche Zertifikatsprotokolle geschrieben. der Datensatz ist dauerhaft und zeigt, dass eine Adresse existiert hat, nicht wessen.
 
@@ -1072,13 +1072,13 @@ journal.window.agents.visible.text.the.ones.you.connected.are.kept = die, die du
 
 journal.window.agents.visible.text.the.open.code.no.longer.works = der offene Code gilt nicht mehr. erstelle einen neuen für diesen Agenten.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that = der Teil deines Journals, der Agenten bedient, läuft nicht, deshalb sind diese Adressen geschlossen.
+journal.window.agents.visible.text.the.part.of.your.journal.that = der Teil deines Journals, der Anfragen von Agenten bearbeitet, läuft nicht. deshalb sind diese Adressen geschlossen.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = der Teil deines Journals, der Agenten bedient, läuft nicht, deshalb erreichen Agenten auf diesem Gerät ihn nicht.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = der Dienst für Agentenanfragen in deinem Journal läuft nicht. Agenten auf diesem Gerät erreichen dein Journal deshalb nicht.
 
-journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = das Relay, das { $slot1 } ausführt, sieht die Netzwerkadressen an jedem Ende, bei Verbindung und wie viel durchgeht. eine veröffentlichte Regel für deine Adresse lässt nur dein Journal ihr Zertifikat holen, nicht das Relay. wer den Namen solstone.me kontrolliert (heute { $slot2 } und Cloudflare), könnte die Regel ändern, ein eigenes holen und lesen, was deine Agenten lesen. { $slot3 } tut das nicht. ein neues Zertifikat stünde sonst in öffentlichen Zertifikatsprotokollen, doch bis 30. November 2026 hält Cloudflare auch ältere für jede solstone.me-Adresse, und Nutzung erschiene nicht. so gesehene Zugangsdaten ließen jemanden dein Journal erreichen, bis du den Agenten trennst; ein Schlüssel von dir, bis du ihn widerrufst.
+journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = das Relay von { $slot1 } sieht die Netzwerkadressen beider Enden, wann sie sich verbinden und wie viele Daten fließen. laut einer veröffentlichten Regel erhält nur dein Journal das Zertifikat für deine Adresse, nicht das Relay. wer solstone.me kontrolliert (heute { $slot2 } und Cloudflare), könnte die Regel ändern, ein eigenes Zertifikat ausstellen lassen und lesen, was deine Agenten lesen. { $slot3 } tut das nicht. ein neues Zertifikat stünde meist in öffentlichen Zertifikatsprotokollen. bis 30. November 2026 hat Cloudflare auch ältere Zertifikate für jede Adresse auf solstone.me. deren Nutzung wäre dort unsichtbar. so erlangte Zugangsdaten gelten bis zur Trennung des Agenten, ein eigener Schlüssel bis zum Widerruf.
 
-journal.window.agents.visible.text.the.server.s.openssh.must.let = das OpenSSH des Servers muss diese Weiterleitung öffentlich auf Port 443 lauschen lassen: setz GatewayPorts auf yes und verwend ein Login, das dort lauschen darf.
+journal.window.agents.visible.text.the.server.s.openssh.must.let = OpenSSH muss die Weiterleitung auf Port 443 öffentlich zulassen. setz GatewayPorts auf yes und nutze eine Anmeldung, die auf diesem Port Verbindungen annehmen darf.
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = diese Adressen können sich ändern, wenn dieses Gerät wieder einem Netzwerk beitritt. ändert sich eine, gib sie deinem Agenten. vielleicht verbindest du ihn erneut mit einem neuen Kopplungscode.
 
@@ -1208,7 +1208,7 @@ journal.window.agents.window.explanation.connecting.to.the.relay = wird mit dem 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = lösch zuerst den A-Datensatz bei deinem DNS-Host, dann den CAA-Datensatz, oder beide zusammen. lass den A-Datensatz nicht auf einen Server zeigen, den du nicht mehr hast.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = holt ein Zertifikat dafür. sein Schlüssel verlässt dieses Gerät nie.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = für die Adresse wird ein Zertifikat angefordert (weniger als eine Minute). sein Schlüssel verlässt dieses Gerät nie.
 
 journal.window.agents.window.explanation.getting.the.certificate.its.key.never = holt das Zertifikat. sein Schlüssel verlässt dieses Gerät nie.
 
@@ -1519,7 +1519,7 @@ journal.window.stats.backlog.reason.sensed = entgegengenommen, noch nicht durchd
 
 journal.window.stats.backlog.reason.unattempted = noch nicht angesehen
 
-journal.window.stats.backlog.redo.confirm = diesen ganzen Tag von Grund auf neu? das wiederholt die abgeschlossene Verarbeitung, deshalb dauert es länger.
+journal.window.stats.backlog.redo.confirm = die Texte für diesen Tag neu erstellen? deine Aufnahmen, Transkripte, Sprecherbezeichnungen und gespeicherten Änderungen bleiben erhalten. Aktivitäten, Erlebnisse, Zusammenfassungen und die Tagesübersicht werden mit dem gewählten Modell neu geschrieben.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } Schritt übrig
@@ -2540,7 +2540,7 @@ journal.window.thinking.lane.sub.on.your.journal.s.computer = auf dem Computer d
 
 journal.window.thinking.lane.sub.operated.by.sol.pbc = von { $slot1 } betrieben
 
-journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = dein Schlüssel oder dein eigener endpoint
+journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = ChatGPT-Tarif, Anbieterschlüssel oder endpoint
 
 journal.window.thinking.lane.switch.byo = die Verarbeitung wird dein eigenes Modell nutzen. { $saved_setup } ist noch hier.
 
@@ -2776,7 +2776,7 @@ journal.window.thinking.status.off = aus
 
 journal.window.thinking.status.text.about.older.days = über ältere Tage
 
-journal.window.thinking.status.text.add.a.key.or.endpoint = Schlüssel oder endpoint hinzufügen →
+journal.window.thinking.status.text.add.a.key.or.endpoint = oder Schlüssel oder endpoint verwenden →
 
 journal.window.thinking.status.text.continue.in.browser = im Browser fortfahren →
 
@@ -2806,7 +2806,7 @@ journal.window.thinking.status.text.pick.a.different.provider = ‹ anderen Anbi
 
 journal.window.thinking.status.text.pick.one.of.these.or.choose = wähle eines davon, oder entscheide später.
 
-journal.window.thinking.status.text.pick.one.use.local.when.it = wähle eines: verwend lokal, wenn es bereit ist, oder bring dein eigenes mit.
+journal.window.thinking.status.text.pick.one.use.local.when.it = wähl eine Option: auf dem Computer deines Journals lokal ausführen, vertrauliche Verarbeitung nutzen oder dein eigenes Modell verbinden.
 
 journal.window.thinking.status.text.recent.days = neuere Tage
 
@@ -2846,7 +2846,7 @@ journal.window.thinking.sub.couldn.t.check.local.setup = die lokale Einrichtung 
 
 journal.window.thinking.sub.couldn.t.get.local.thinking.ready = lokales Denken konnte nicht vorbereitet werden
 
-journal.window.thinking.sub.local.setup.is.not.finished.yet = die lokale Einrichtung ist noch nicht fertig
+journal.window.thinking.sub.local.setup.is.not.finished.yet = die lokale Einrichtung ist nicht abgeschlossen
 
 journal.window.thinking.sub.local.thinking.isn.t.ready.yet = lokales Denken ist noch nicht bereit
 
