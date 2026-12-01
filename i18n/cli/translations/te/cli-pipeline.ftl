@@ -2168,7 +2168,7 @@ journal.cli.think.retry.raw.receipt.missing = స్థానిక ప్రా
 
 journal.cli.think.retry.raw.receipt.unpublished = స్థానిక రైటర్ ఈ మళ్ళీ ప్రయత్నం తుది స్థితి ఆధారాన్ని ప్రచురించలేదు
 
-journal.cli.think.retry.raw.receipt.unreadable = స్థానిక టర్మినల్ ఆధారం చదవలేనిది
+journal.cli.think.retry.raw.receipt.unreadable = స్థానిక ప్రాసెసింగ్ తుది ఆధారం చదవలేకపోయింది
 
 journal.cli.think.retry.raw.record.malformed = స్థానిక ప్రాసెస్ నమోదు ఆకృతి తప్పు
 
@@ -2178,30 +2178,30 @@ journal.cli.think.retry.raw.schema.unknown = స్థానిక ప్రా�
 
 journal.cli.think.retry.raw.source.invalid = స్థానిక వైఫల్యానికి సురక్షిత మూలం ఫైల్ పేరు లేదు
 
-journal.cli.think.retry.raw.source.mismatch = స్థానిక వైఫల్యం మూలం దాని అవుట్‌పుట్‌తో సరిపోలేదు
+journal.cli.think.retry.raw.source.mismatch = స్థానిక వైఫల్యం మూలం దాని అవుట్‌పుట్‌తో సరిపోలడం లేదు
 
-journal.cli.think.retry.segment.changed = సెగ్మెంట్ మళ్ళీ ప్రయత్నం అనుమతి మారింది
+journal.cli.think.retry.segment.changed = సెగ్మెంట్‌ను మళ్ళీ ప్రయత్నించడానికి అనుమతి మారింది
 
 journal.cli.think.retry.talent.disabled = నిలిచి ఉన్న టాలెంట్ ఇక ఎనేబుల్ అయి లేదు
 
-journal.cli.think.retry.talent.dispatch = నిలిచి ఉన్న టాలెంట్ డిస్పాచ్ చేయలేకపోయింది
+journal.cli.think.retry.talent.dispatch = నిలిచి ఉన్న టాలెంట్‌ను డిస్పాచ్ చేయలేకపోయింది
 
 journal.cli.think.retry.talent.segment.missing = సెగ్మెంట్ ఇక లేదు
 
-journal.cli.think.retry.talent.skipped = నిలిచి ఉన్న టాలెంట్ మళ్ళీ ప్రయత్నించలేకపోయింది
+journal.cli.think.retry.talent.skipped = నిలిచి ఉన్న టాలెంట్‌ను మళ్ళీ ప్రయత్నించలేకపోయింది
 
-journal.cli.think.routing.log.malformed = ఆకృతి తప్పు స్థితి లాగ్‌ల నుండి రూటింగ్ రీస్టోర్ చదవలేకపోయింది
+journal.cli.think.routing.log.malformed = స్థితి లాగ్‌ల ఆకృతి తప్పు: రూటింగ్ రికవరీని చదవలేకపోయింది
 
 journal.cli.think.routing.source.invalid = ఉంచిన రూటింగ్ మూలం చెల్లదు
 
 journal.cli.think.segment.ambiguous = { $count ->
-    [one] అయోమయ సెగ్మెంట్ { $day }/{ $segment }: { $count } ప్రవాహం ఈ పేరును పంచుకుంటుంది
-   *[other] అయోమయ సెగ్మెంట్ { $day }/{ $segment }: { $count } ప్రవాహాలు ఈ పేరును పంచుకుంటాయి
+    [one] { $day }/{ $segment } సెగ్మెంట్ ఏదో స్పష్టం కాదు: { $count } ప్రవాహానికి ఈ పేరు ఉంది
+   *[other] { $day }/{ $segment } సెగ్మెంట్ ఏదో స్పష్టం కాదు: { $count } ప్రవాహాలకు ఈ పేరు ఉంది
 }
 
 journal.cli.think.sense.complete = బ్యాచ్ ప్రాసెస్ పూర్తయింది
 
-journal.cli.think.sense.config.concurrency = sense: చెల్లని { $handler }.{ $setting }; డిఫాల్ట్‌గా 1
+journal.cli.think.sense.config.concurrency = sense: { $handler }.{ $setting } చెల్లదు; డిఫాల్ట్‌గా 1 వాడుతుంది
 
 journal.cli.think.sense.config.read = sense: జర్నల్ కాన్ఫిగ్ అందుబాటులో లేదు: { $error }
 
@@ -2214,24 +2214,24 @@ journal.cli.think.sense.day = { $sense_batch_flag } కోసం { $day_flag } �
 journal.cli.think.sense.day.missing = రోజు డైరెక్టరీ దొరకలేదు: { $path }
 
 journal.cli.think.sense.deferred = { $quantity ->
-    [one] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $deferred }, { $ran } లో హ్యాండ్లర్ వేచి ఉంది; పూర్తి కాని ఫైల్‌లు మళ్ళీ ప్రయత్నిస్తాయి
-   *[other] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $deferred }, { $ran } లో హ్యాండ్లర్‌లు వేచి ఉన్నాయి; పూర్తి కాని ఫైల్‌లు మళ్ళీ ప్రయత్నిస్తాయి
+    [one] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $ran } లో { $deferred } హ్యాండ్లర్ వేచి ఉంది; మిగిలిన ఫైల్‌లను మళ్ళీ ప్రాసెస్ చేస్తుంది
+   *[other] బ్యాచ్ ప్రాసెస్ వాయిదాలో ఉంది: { $ran } లో { $deferred } హ్యాండ్లర్‌లు వేచి ఉన్నాయి; మిగిలిన ఫైల్‌లను మళ్ళీ ప్రాసెస్ చేస్తుంది
 }
 
 journal.cli.think.sense.dry.empty = ప్రాసెస్ కాని ఫైల్‌లు ఏవీ దొరకలేదు
 
 journal.cli.think.sense.dry.would.process = { $quantity ->
-    [one] { $count } ఫైల్‌ను ప్రాసెస్ చేసేది ({ $breakdown }):
-   *[other] { $count } ఫైల్‌లను ప్రాసెస్ చేసేది ({ $breakdown }):
+    [one] ప్రాసెస్ చేయాల్సిన ఫైల్: { $count } ({ $breakdown }):
+   *[other] ప్రాసెస్ చేయాల్సిన ఫైల్‌లు: { $count } ({ $breakdown }):
 }
 
 journal.cli.think.sense.error.delete = { $path } తొలగించలేకపోయింది: { $error }
 
-journal.cli.think.sense.error.deleted.dirty = మళ్ళీ ప్రాసెస్ { $path } తీసివేసింది, కానీ రోజు { $day } ను నిలిచేలా డర్టీగా గుర్తు పెట్టలేకపోయింది: { $detail }
+journal.cli.think.sense.error.deleted.dirty = { $path } తీసివేసింది; { $day } రోజును మళ్ళీ ప్రాసెస్ చేయాలనే గుర్తు సేవ్ కాలేదు: { $detail }
 
-journal.cli.think.sense.error.failed = { $failed } విఫలమైంది, { $ran } రన్ అయినవాటిలో
+journal.cli.think.sense.error.failed = నడిపినవి { $ran }, విఫలమైనవి { $failed }
 
-journal.cli.think.sense.error.held = రోజు { $day } కోసం sense బ్యాచ్ లీజ్‌ను మరో ప్రాసెస్ పట్టుకుని ఉంది
+journal.cli.think.sense.error.held = { $day } రోజు sense బ్యాచ్ లీజ్ మరో ప్రాసెస్ వద్ద ఉంది
 
 journal.cli.think.sense.error.join = Sense వర్కర్ సరిగా ఆగలేదు
 
@@ -2244,13 +2244,13 @@ journal.cli.think.sense.error.scan = { $path } స్కాన్ చేయల�
 journal.cli.think.sense.error.timeout = sense బ్యాచ్ { $duration } తర్వాత టైమ్‌అవుట్ అయింది
 
 journal.cli.think.sense.files = { $quantity ->
-    [one] ప్రాసెస్ చేయడానికి { $count } ప్రాసెస్ కాని ఫైల్ దొరికింది ({ $extensions })
-   *[other] ప్రాసెస్ చేయడానికి { $count } ప్రాసెస్ కాని ఫైల్‌లు దొరికాయి ({ $extensions })
+    [one] ఇంకా ప్రాసెస్ చేయని ఫైల్ దొరికింది: { $count } ({ $extensions })
+   *[other] ఇంకా ప్రాసెస్ చేయని ఫైల్‌లు దొరికాయి: { $count } ({ $extensions })
 }
 
 journal.cli.think.sense.interrupted.write = { $event } ఈవెంట్‌ను { $path } కు నమోదు చేయలేకపోయింది: { $error }
 
-journal.cli.think.sense.lease.skip = రోజు { $day } కోసం Sense బ్యాచ్ లీజ్ పట్టుకుని ఉంది; బ్యాచ్ వాక్ దాటవేస్తోంది
+journal.cli.think.sense.lease.skip = { $day } రోజు Sense బ్యాచ్ లీజ్ వాడుకలో ఉంది; బ్యాచ్ స్కాన్ దాటవేస్తోంది
 
 journal.cli.think.sense.nothing = { $path } పాత్‌లో ప్రాసెస్ కాని ఫైల్‌లు ఏవీ దొరకలేదు
 
@@ -2278,8 +2278,8 @@ journal.cli.think.sense.reprocess.deleted.file = తొలగించబడి�
 journal.cli.think.sense.reprocess.dry.empty = తొలగించడానికి ఫైల్‌లు లేవు
 
 journal.cli.think.sense.reprocess.dry.would.delete = { $quantity ->
-    [one] { $count } అవుట్‌పుట్ ఫైల్‌ను తొలగించేది:
-   *[other] { $count } అవుట్‌పుట్ ఫైల్‌లను తొలగించేది:
+    [one] తొలగించే అవుట్‌పుట్ ఫైల్: { $count }:
+   *[other] తొలగించే అవుట్‌పుట్ ఫైల్‌లు: { $count }:
 }
 
 journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
@@ -2294,13 +2294,13 @@ journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
 
 journal.cli.think.sense.retry.changed = స్థానిక మళ్ళీ ప్రయత్నం ఇన్‌పుట్‌లు మారాయి
 
-journal.cli.think.sense.retry.handler = తెలియని స్థానిక మళ్ళీ ప్రయత్నం హ్యాండ్లర్
+journal.cli.think.sense.retry.handler = స్థానిక మళ్ళీ ప్రయత్నానికి హ్యాండ్లర్ తెలియదు
 
 journal.cli.think.sense.retry.kind = మళ్ళీ ప్రయత్నం స్థానిక విశ్లేషణ కాదు
 
 journal.cli.think.sense.retry.mismatch = స్థానిక వైఫల్యం హ్యాండ్లర్ దాని మూలంతో సరిపోలేదు
 
-journal.cli.think.sense.worker.authority = { $handler } లాంచ్ అథారిటీ నిర్వహించబడలేదు
+journal.cli.think.sense.worker.authority = { $handler }ను ప్రారంభించే అధికారం నిర్వహణలో లేదు
 
 journal.cli.think.sense.worker.deferred = వాయిదాలో ఉంది (ఎగ్జిట్ { $code })
 
@@ -2310,7 +2310,7 @@ journal.cli.think.sense.worker.exit = { $handler } ఎగ్జిట్ { $code
 
 journal.cli.think.sense.worker.failed = విఫలమైంది (ఎగ్జిట్ { $code })
 
-journal.cli.think.sense.worker.launch = { $handler } స్పాన్ విఫలమైంది
+journal.cli.think.sense.worker.launch = { $handler }ను ప్రారంభించలేకపోయింది
 
 journal.cli.think.sense.worker.launch.failed = sense: { $handler } లాంచ్ విఫలమైంది: { $error }
 
@@ -2320,7 +2320,7 @@ journal.cli.think.sense.worker.log.unreadable = sense: హ్యాండ్ల�
 
 journal.cli.think.sense.worker.output.incomplete = { $handler } పూర్తి కాని అవుట్‌పుట్‌తో ఎగ్జిట్ 0 అయింది (విశ్లేషణ అవుట్‌పుట్ అసంపూర్ణం): { $path }
 
-journal.cli.think.sense.worker.output.nonregular = { $handler } సాధారణ అవుట్‌పుట్ లేకుండా ఎగ్జిట్ 0 అయింది: { $path }
+journal.cli.think.sense.worker.output.nonregular = { $handler } కోడ్ 0తో ముగిసింది; అవుట్‌పుట్ సాధారణ ఫైల్ కాదు: { $path }
 
 journal.cli.think.sense.worker.output.unfinished = { $handler } పూర్తి కాని అవుట్‌పుట్‌తో ఎగ్జిట్ 0 అయింది ({ $reason }): { $path }
 
@@ -2340,13 +2340,13 @@ journal.cli.think.sense.worker.status = sense: handler={ $handler } file={ $file
 
 journal.cli.think.sense.worker.survivors = sense: process-tree-not-reaped handler={ $handler } reason={ $reason } survivors={ $count }
 
-journal.cli.think.sense.worker.termination = sense: నిర్వహించబడిన టర్మినేషన్ విఫలమైంది handler={ $handler }: { $error }
+journal.cli.think.sense.worker.termination = sense: ప్రాసెస్‌ను ఆపలేకపోయింది handler={ $handler }: { $error }
 
 journal.cli.think.sense.worker.timeout = { $handler } watchdog_timeout { $seconds } సె తర్వాత
 
-journal.cli.think.sense.worker.watchdog = వాచ్‌డాగ్ లేదా ప్రాసెస్ వెయిట్ విఫలమైంది
+journal.cli.think.sense.worker.watchdog = వాచ్‌డాగ్ లేదా ప్రాసెస్ కోసం వేచి ఉండటం విఫలమైంది
 
-journal.cli.think.settle.save = కార్యకలాపం సెటిల్ స్థితి సేవ్ కాలేదు: { $error }
+journal.cli.think.settle.save = కార్యకలాపాల సెటిల్ స్థితి సేవ్ కాలేదు: { $error }
 
 journal.cli.think.updated.capability = ఈ ప్లాట్‌ఫారమ్‌లో క్యాచప్ సామర్థ్యం అందుబాటులో లేదు
 
@@ -2378,7 +2378,7 @@ journal.cli.think.validation.flush.incompatible = { $flush_flag } వీటి�
 
 journal.cli.think.validation.flush.requires.segment = { $flush_flag } కోసం { $segment_flag } అవసరం
 
-journal.cli.think.validation.multi.worker.unlimited.jobs = { $jobs_flag } 0 బహు-వర్కర్ { $segments_flag } తో అనుకూలం కాదు; { $jobs_flag } ను ధనాత్మక బౌండ్‌కు పెట్టండి లేదా { $segment_workers_flag } 1
+journal.cli.think.validation.multi.worker.unlimited.jobs = { $jobs_flag } 0ని { $segments_flag }తో బహుళ వర్కర్లకు వాడలేరు; { $jobs_flag }కి ధనాత్మక విలువ లేదా { $segment_workers_flag } 1 ఇవ్వండి
 
 journal.cli.think.validation.no.activity.prompts.with.activity = { $no_activity_prompts_flag } { $activity_flag } తో కలపలేం
 
@@ -2400,28 +2400,28 @@ journal.cli.think.validation.weekly.incompatible = { $weekly_flag } వీటి
 
 journal.cli.think.validation.work.intent = { $work_intent_flag } కోసం మొదటి నుండి రోజువారీ అభ్యర్థన అవసరం
 
-journal.cli.think.wait.cortex = cortex వెయిట్ విఫలమైంది: { $error }
+journal.cli.think.wait.cortex = cortex కోసం వేచి ఉండటం విఫలమైంది: { $error }
 
-journal.cli.think.wait.failed = వెయిట్ విఫలమైంది: { $error }
+journal.cli.think.wait.failed = వేచి ఉండటం విఫలమైంది: { $error }
 
-journal.cli.transcribe.audio.directory = ఆడియో ఫైల్ సెగ్మెంట్ డైరెక్టరీలో ఉండాలి ({ $pattern }), కానీ పేరెంట్: { $parent }
+journal.cli.transcribe.audio.directory = ఆడియో ఫైల్ సెగ్మెంట్ డైరెక్టరీలో ({ $pattern }) ఉండాలి; పై డైరెక్టరీ: { $parent }
 
 journal.cli.transcribe.audio.format = మద్దతు లేని ఆడియో ఫార్మాట్: { $extension }. మద్దతు ఉన్న ఫార్మాట్‌లు: { $formats }
 
-journal.cli.transcribe.audio.missing = ఆడియో ఫైల్ దొరకలేదు.{ $line_break }  సంపూర్ణ ప్రయత్నం: { $absolute }{ $line_break }  జర్నల్-రిలేటివ్ ప్రయత్నం: { $relative }
+journal.cli.transcribe.audio.missing = ఆడియో ఫైల్ దొరకలేదు.{ $line_break }  చూసిన పూర్తి పాత్: { $absolute }{ $line_break }  జర్నల్‌కు సాపేక్షంగా చూసిన పాత్: { $relative }
 
 journal.cli.transcribe.backend.choice = ఆర్గ్యుమెంట్ { $backend_flag }: చెల్లని ఎంపిక: '{ $backend }' ({ $choices } నుండి ఎంచుకోండి)
 
 journal.cli.transcribe.backend.duplicate = ఆర్గ్యుమెంట్ { $backend_flag }: ఒకసారి మాత్రమే పేర్కొనవచ్చు
 
 journal.cli.transcribe.batch.day = { $count ->
-    [one] { $verb }: { $count } రోజు చదవలేకపోయింది
-   *[other] { $verb }: { $count } రోజు(లు) చదవలేకపోయాయి
+    [one] { $verb }: { $count } రోజును చదవలేకపోయింది
+   *[other] { $verb }: { $count } రోజులను చదవలేకపోయింది
 }
 
-journal.cli.transcribe.batch.day.record = { $verb }: { $count } రోజు(లు) చదవలేకపోయాయి
+journal.cli.transcribe.batch.day.record = { $verb }: చదవలేకపోయిన రోజుల సంఖ్య: { $count }
 
-journal.cli.transcribe.batch.failed = ట్రాన్స్క్రిప్ట్: { $failed } విఫలమైంది
+journal.cli.transcribe.batch.failed = ట్రాన్స్క్రిప్ట్: విఫలమైనవి { $failed }
 
 journal.cli.transcribe.claim.input.cancelled = ప్రాసెస్ ఇన్‌పుట్ ధృవీకరణ రద్దు అయింది
 
@@ -2433,31 +2433,31 @@ journal.cli.transcribe.claim.input.changed.read = ప్రాసెస్ ఇ�
 
 journal.cli.transcribe.claim.input.no.attempt = ఇన్‌పుట్‌కు అవుట్‌పుట్ ప్రయత్నం లేదు
 
-journal.cli.transcribe.claim.input.not.file = ప్రాసెస్ ఇన్‌పుట్ సాదా ఫైల్ కాదు
+journal.cli.transcribe.claim.input.not.file = ప్రాసెస్ ఇన్‌పుట్ సాధారణ ఫైల్ కాదు
 
 journal.cli.transcribe.claim.lock.entry.unsafe = నిలిచి ఉండే లాక్ ఎంట్రీ సురక్షితం కాని { $kind }: { $path }
 
 journal.cli.transcribe.claim.lock.invalid = చెల్లని నిలిచి ఉండే లాక్ ఎంట్రీ { $name }
 
-journal.cli.transcribe.claim.lock.missing = నిలిచి ఉండే లాక్ పేరెంట్ లేదు: { $path }
+journal.cli.transcribe.claim.lock.missing = నిలిచి ఉండే లాక్ పై డైరెక్టరీ లేదు: { $path }
 
 journal.cli.transcribe.claim.lock.mode = నిలిచి ఉండే లాక్ ఎంట్రీ మోడ్ { $mode }, 600 ఉండాలి: { $path }
 
-journal.cli.transcribe.claim.lock.namespace = అక్విజిషన్ సమయంలో నిలిచి ఉండే లాక్ ఎంట్రీ మారింది: { $path }
+journal.cli.transcribe.claim.lock.namespace = లాక్ తీసుకునే సమయంలో నిలిచి ఉండే లాక్ ఎంట్రీ మారింది: { $path }
 
-journal.cli.transcribe.claim.lock.parent.changed = అక్విజిషన్ సమయంలో నిలిచి ఉండే లాక్ పేరెంట్ మారింది: { $path }
+journal.cli.transcribe.claim.lock.parent.changed = నిలిచి ఉండే లాక్ తీసుకుంటుండగా దాని పై డైరెక్టరీ మారింది: { $path }
 
-journal.cli.transcribe.claim.lock.parent.unsafe = నిలిచి ఉండే లాక్ పేరెంట్ సురక్షితం కాని { $kind }: { $path }
+journal.cli.transcribe.claim.lock.parent.unsafe = నిలిచి ఉండే లాక్ పై డైరెక్టరీ సురక్షితం కాదు ({ $kind }): { $path }
 
-journal.cli.transcribe.claim.parent.missing = పేరెంట్ డైరెక్టరీ లేదు
+journal.cli.transcribe.claim.parent.missing = పై డైరెక్టరీ లేదు
 
 journal.cli.transcribe.claim.root.absent = జర్నల్ రూట్ లేదు
 
-journal.cli.transcribe.claim.root.absolute = జర్నల్ రూట్ సంపూర్ణంగా ఉండాలి
+journal.cli.transcribe.claim.root.absolute = జర్నల్ రూట్ పాత్ తప్పనిసరిగా అబ్సల్యూట్ పాత్ అయి ఉండాలి
 
-journal.cli.transcribe.claim.root.ancestor = క్యానానికల్ జర్నల్ రూట్‌కు UTF-8 కాని పూర్వీకం ఉంది
+journal.cli.transcribe.claim.root.ancestor = క్యానానికల్ జర్నల్ రూట్ పై డైరెక్టరీలలో ఒకటి UTF-8లో లేదు
 
-journal.cli.transcribe.claim.root.canonical.absolute = క్యానానికల్ జర్నల్ రూట్ సంపూర్ణం కాదు
+journal.cli.transcribe.claim.root.canonical.absolute = క్యానానికల్ జర్నల్ రూట్ అబ్సల్యూట్ పాత్ కాదు
 
 journal.cli.transcribe.claim.root.changed = అక్విజిషన్ సమయంలో జర్నల్ మూలం మారింది
 
@@ -2477,15 +2477,15 @@ journal.cli.transcribe.claim.target.name = లాక్ టార్గెట్
 
 journal.cli.transcribe.config.backend = జర్నల్ కాన్ఫిగ్‌లో చెల్లని { $key }; వీటిలో ఒకటి ఎంచుకోండి: { $backends }
 
-journal.cli.transcribe.error.asset.absent = ఖాళీ కాని మోడల్ అసెట్ { $asset } కనుగొనలేకపోయింది; { $paths } వెతికింది
+journal.cli.transcribe.error.asset.absent = { $asset } మోడల్ అసెట్ ఖాళీ కానిది దొరకలేదు; వెతికిన చోటులు: { $paths }
 
-journal.cli.transcribe.error.asset.digest = మోడల్ అసెట్ { $asset }, పాత్ { $path } వద్ద, { $code_sha256 } { $actual } కలిగి ఉంది, ఊహించినది { $expected }
+journal.cli.transcribe.error.asset.digest = { $path }లోని మోడల్ అసెట్ { $asset }: { $code_sha256 } { $actual }; ఉండాల్సింది { $expected }
 
 journal.cli.transcribe.error.asset.executable = ప్రస్తుత ఎగ్జిక్యూటబుల్ నిర్ణయించలేకపోయింది: { $error }
 
 journal.cli.transcribe.error.asset.override = { $code_solstone_transcribe_model_assets_dir }={ $directory } ఖాళీ కాని మోడల్ అసెట్ { $asset } అందించదు
 
-journal.cli.transcribe.error.audio.budget = డీకోడ్ అయిన నమూనా బడ్జెట్ { $limit } { $path } కోసం దాటింది
+journal.cli.transcribe.error.audio.budget = { $path }లో డీకోడ్ చేసిన నమూనాలు { $limit } పరిమితిని దాటాయి
 
 journal.cli.transcribe.error.audio.corrupt = పాడైన ఆడియో ఇన్‌పుట్ { $path }: { $detail }
 
@@ -2495,12 +2495,12 @@ journal.cli.transcribe.error.audio.ffmpeg = { $code_ffmpeg } లోపం, { $pa
 
 journal.cli.transcribe.error.audio.flush = { $iterations ->
     [one] { $flushed ->
-        [one] { $path } కోసం { $iterations } ఇటరేషన్ తర్వాత రీశాంప్లర్ ఫ్లష్ కలవలేదు ({ $flushed } నమూనా ఫ్లష్ అయింది; { $remaining } ఇంకా ఆలస్యం)
-       *[other] { $path } కోసం { $iterations } ఇటరేషన్ తర్వాత రీశాంప్లర్ ఫ్లష్ కలవలేదు ({ $flushed } నమూనాలు ఫ్లష్ అయ్యాయి; { $remaining } ఇంకా ఆలస్యం)
+        [one] { $path }: { $iterations } ఇటరేషన్ తర్వాత కూడా రీశాంప్లర్ బఫర్ ఖాళీ కాలేదు ({ $flushed } నమూనా వచ్చింది; { $remaining } ఇంకా బఫర్‌లో)
+        *[other] { $path }: { $iterations } ఇటరేషన్ తర్వాత కూడా రీశాంప్లర్ బఫర్ ఖాళీ కాలేదు ({ $flushed } నమూనాలు వచ్చాయి; { $remaining } ఇంకా బఫర్‌లో)
     }
-   *[other] { $flushed ->
-        [one] { $path } కోసం { $iterations } ఇటరేషన్‌లు తర్వాత రీశాంప్లర్ ఫ్లష్ కలవలేదు ({ $flushed } నమూనా ఫ్లష్ అయింది; { $remaining } ఇంకా ఆలస్యం)
-       *[other] { $path } కోసం { $iterations } ఇటరేషన్‌లు తర్వాత రీశాంప్లర్ ఫ్లష్ కలవలేదు ({ $flushed } నమూనాలు ఫ్లష్ అయ్యాయి; { $remaining } ఇంకా ఆలస్యం)
+    *[other] { $flushed ->
+        [one] { $path }: { $iterations } ఇటరేషన్ల తర్వాత కూడా రీశాంప్లర్ బఫర్ ఖాళీ కాలేదు ({ $flushed } నమూనా వచ్చింది; { $remaining } ఇంకా బఫర్‌లో)
+        *[other] { $path }: { $iterations } ఇటరేషన్ల తర్వాత కూడా రీశాంప్లర్ బఫర్ ఖాళీ కాలేదు ({ $flushed } నమూనాలు వచ్చాయి; { $remaining } ఇంకా బఫర్‌లో)
     }
 }
 
@@ -2512,7 +2512,7 @@ journal.cli.transcribe.error.audio.samples = { $path } నుండి ఆడి
 
 journal.cli.transcribe.error.audio.sidecar.create = { $code_f32le } sidecar { $path } సృష్టించలేకపోయింది: { $error }
 
-journal.cli.transcribe.error.audio.sidecar.sync = { $code_f32le } sidecar { $path } సింక్ చేయలేకపోయింది: { $error }
+journal.cli.transcribe.error.audio.sidecar.sync = { $code_f32le } sidecar { $path }ను డిస్కుకు సింక్ చేయలేకపోయింది: { $error }
 
 journal.cli.transcribe.error.audio.sidecar.write = { $code_f32le } sidecar { $path } రాయలేకపోయింది: { $error }
 
@@ -2529,7 +2529,7 @@ journal.cli.transcribe.error.backend.platform = ఈ హోస్ట్ ప్ల
 
 journal.cli.transcribe.error.cancelled = ఎంబెడ్ చేసిన ట్రాన్స్క్రిప్ట్ ప్రచురణకు ముందు రద్దు అయింది
 
-journal.cli.transcribe.error.claim = { $path } కోసం ట్రాన్స్క్రిప్ట్ యాజమాన్యం పొందలేకపోయింది: { $detail }
+journal.cli.transcribe.error.claim = { $path }ను ట్రాన్స్క్రిప్ట్ చేయడానికి ప్రత్యేక హక్కు పొందలేకపోయింది: { $detail }
 
 journal.cli.transcribe.error.confidential.confidential.audio.handling.is.disabled = కాన్ఫిడెన్షియల్ ఆడియో నిర్వహణ డిసేబుల్ అయి ఉంది
 
@@ -2541,11 +2541,11 @@ journal.cli.transcribe.error.confidential.hosted.stt.returned.http.status = హ�
 
 journal.cli.transcribe.error.confidential.hosted.stt.returned.http.unauthorized = హోస్ట్ చేసిన { $code_stt } { $code_http } 401 ఇచ్చింది
 
-journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = ఆ కాన్ఫిడెన్షియల్ అంగీకారం ప్రోబ్ విఫలమైంది
+journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ప్రవేశ తనిఖీ విఫలమైంది
 
 journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.is.not.ready = ఆ కాన్ఫిడెన్షియల్ అటెస్టేషన్ ఛానెల్ సిద్ధంగా లేదు
 
-journal.cli.transcribe.error.confidential.the.confidential.endpoint.has.no.credential = ఆ కాన్ఫిడెన్షియల్ endpoint కు క్రెడెన్షియల్ లేదు
+journal.cli.transcribe.error.confidential.the.confidential.endpoint.has.no.credential = కాన్ఫిడెన్షియల్ endpointకు క్రెడెన్షియల్స్ లేవు
 
 journal.cli.transcribe.error.confidential.the.confidential.lane.has.no.confidential.byo.endpoint = ఆ కాన్ఫిడెన్షియల్ లేన్‌కు కాన్ఫిడెన్షియల్ { $code_byo } endpoint లేదు
 
@@ -2563,21 +2563,21 @@ journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.word = �
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.not.an.object = ఒక పదం ఎంట్రీ ఆబ్జెక్ట్ కాదు
 
-journal.cli.transcribe.error.confidential.word.contract = హోస్ట్ చేసిన { $code_stt } రెస్పాన్స్ వివరంగా ఉన్న { $code_json } ఒప్పందాన్ని ఉల్లంఘించింది: { $detail }
+journal.cli.transcribe.error.confidential.word.contract = హోస్ట్ చేసిన { $code_stt } జవాబు వివరమైన { $code_json } ఆకృతికి సరిపోలలేదు: { $detail }
 
 journal.cli.transcribe.error.confidential.word.response.had.no.words.array = రెస్పాన్స్‌లో పదాల అర్రే లేదు
 
-journal.cli.transcribe.error.confidential.word.response.had.text.but.no.word.timings = రెస్పాన్స్‌లో వచనం ఉండింది కానీ పదం టైమింగ్‌లు లేవు
+journal.cli.transcribe.error.confidential.word.response.had.text.but.no.word.timings = జవాబులో వచనం ఉంది, కానీ ఒక్కో పదానికి టైమింగ్‌లు లేవు
 
 journal.cli.transcribe.error.confidential.word.response.was.not.an.object = రెస్పాన్స్ ఆబ్జెక్ట్ కాదు
 
 journal.cli.transcribe.error.confidential.word.response.was.not.json = రెస్పాన్స్ { $code_json } కాదు
 
-journal.cli.transcribe.error.confidential.word.word.key.was.not.a.finite.number.found = పదం `{ $key }` ఫైనైట్ సంఖ్య కాదు ({ $found } దొరికింది)
+journal.cli.transcribe.error.confidential.word.word.key.was.not.a.finite.number.found = పదంలోని `{ $key }` ఫైనైట్ సంఖ్య కాదు (దొరికింది: { $found })
 
 journal.cli.transcribe.error.coreml.failure = { $code_parakeet } { $code_coreml } { $reason }: { $detail }
 
-journal.cli.transcribe.error.coreml.helper.json.was.not.an.object = సహాయకం { $code_json } ఆబ్జెక్ట్ కాదు
+journal.cli.transcribe.error.coreml.helper.json.was.not.an.object = సహాయకం ఇచ్చిన { $code_json } ఆబ్జెక్ట్ కాదు
 
 journal.cli.transcribe.error.coreml.helper.response.has.invalid.key = సహాయకం రెస్పాన్స్‌లో చెల్లని { $key } ఉంది
 
@@ -2587,7 +2587,7 @@ journal.cli.transcribe.error.coreml.helper.response.missing.token.timings = స�
 
 journal.cli.transcribe.error.coreml.helper.returned.transcript.text.without.token.timings = సహాయకం టోకెన్ టైమింగ్‌లు లేకుండా ట్రాన్స్క్రిప్ట్ వచనం ఇచ్చింది
 
-journal.cli.transcribe.error.coreml.helper.token.timings.collapsed.to.no.words = సహాయకం టోకెన్ టైమింగ్‌లు పదాలు లేకుండా కుదించబడ్డాయి
+journal.cli.transcribe.error.coreml.helper.token.timings.collapsed.to.no.words = సహాయకం ఇచ్చిన టోకెన్ టైమింగ్‌ల నుంచి పదాలేవీ రాలేదు
 
 journal.cli.transcribe.error.coreml.helper.version.json.was.not.an.object = సహాయకం వెర్షన్ { $code_json } ఆబ్జెక్ట్ కాదు
 
@@ -2629,7 +2629,7 @@ journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } సర్వర్ ఇంకా సిద్ధంగా లేదు.
 
-journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = రెస్పాన్స్‌లో వచనం ఉంది కానీ పదం టైమింగ్‌లు లేవు
+journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = జవాబులో వచనం ఉంది, కానీ ఒక్కో పదానికి టైమింగ్‌లు లేవు
 
 journal.cli.transcribe.error.cpp.response.json.was.invalid.error = రెస్పాన్స్ { $code_json } చెల్లదు: { $error }
 
@@ -2653,47 +2653,47 @@ journal.cli.transcribe.error.input.inspect = ఇన్‌పుట్ { $path } 
 
 journal.cli.transcribe.error.orphan = అనాథ { $code_npz } { $path } తీసివేయలేకపోయింది: { $detail }
 
-journal.cli.transcribe.error.payload.parent = ట్రాన్స్క్రిప్ట్ గమ్యానికి పేరెంట్ లేదు
+journal.cli.transcribe.error.payload.parent = ట్రాన్స్క్రిప్ట్ గమ్యానికి పై డైరెక్టరీ లేదు
 
 journal.cli.transcribe.error.process.admission = హోస్ట్ చేసిన లాంచ్ అంగీకారం విఫలమైంది: { $reason }
 
 journal.cli.transcribe.error.process.capability = హోస్ట్ సామర్థ్యం అందుబాటులో లేదు: { $needed }
 
-journal.cli.transcribe.error.process.command = ఖాళీ కమాండ్ స్పాన్ చేయలేకపోయింది
+journal.cli.transcribe.error.process.command = ఖాళీ కమాండ్‌ను ప్రారంభించలేరు
 
 journal.cli.transcribe.error.process.confirm = pid { $pid } కోసం స్పాన్ తర్వాత నిర్ధారణ విఫలమైంది: { $error }
 
-journal.cli.transcribe.error.process.explicit = ఈ అథారిటీ స్పష్టంగా యాజమాన్యం లేనిది కాదు
+journal.cli.transcribe.error.process.explicit = ఈ ప్రారంభ అధికారాన్ని నిర్వహణ లేనిదిగా స్పష్టంగా ప్రకటించలేదు
 
-journal.cli.transcribe.error.process.identity = స్పాన్ అయిన pid { $pid } కోసం పుట్టుకకు కట్టిన గుర్తింపు క్యాప్చర్ చేయలేకపోయింది
+journal.cli.transcribe.error.process.identity = ప్రారంభించిన pid { $pid }కు స్టార్ట్ సమయంతో ముడిపడిన గుర్తింపును పొందలేకపోయింది
 
 journal.cli.transcribe.error.process.log = ఆపరేషన్ లాగ్ సిద్ధం చేయలేకపోయింది: { $error }
 
-journal.cli.transcribe.error.process.output = చైల్డ్ అవుట్‌పుట్ అందుబాటులో లేదు
+journal.cli.transcribe.error.process.output = చైల్డ్ ప్రాసెస్ అవుట్‌పుట్ అందుబాటులో లేదు
 
-journal.cli.transcribe.error.process.spawn = చైల్డ్ స్పాన్ చేయలేకపోయింది: { $error }
+journal.cli.transcribe.error.process.spawn = చైల్డ్ ప్రాసెస్‌ను ప్రారంభించలేకపోయింది: { $error }
 
-journal.cli.transcribe.error.process.terminate = చైల్డ్ టర్మినేట్ చేయలేకపోయింది: { $error }
+journal.cli.transcribe.error.process.terminate = చైల్డ్ ప్రాసెస్‌ను ఆపలేకపోయింది: { $error }
 
 journal.cli.transcribe.error.process.unowned.reason = { $code_explicitlyunowned } కారణం ఖాళీ కాకూడదు
 
 journal.cli.transcribe.error.publish.output = { $code_output_jsonl_path } అవసరం
 
-journal.cli.transcribe.error.publish.parent = అవుట్‌పుట్‌కు పేరెంట్ లేదు
+journal.cli.transcribe.error.publish.parent = అవుట్‌పుట్‌కు పై డైరెక్టరీ లేదు
 
 journal.cli.transcribe.error.publish.raw = { $code_header_raw } అవసరం
 
-journal.cli.transcribe.error.publish.sibling = ప్రాసెస్ ముడి సిబ్లింగ్ ఫైల్ పేరు అయి ఉండాలి
+journal.cli.transcribe.error.publish.sibling = raw అదే డైరెక్టరీలోని ఫైల్ పేరు అయి ఉండాలి
 
-journal.cli.transcribe.error.speaker.analysis = మాట్లాడిన వారు విశ్లేషణ విఫలమైంది: { $stage }/{ $reason }
+journal.cli.transcribe.error.speaker.analysis = మాట్లాడిన వారిని విశ్లేషించడం విఫలమైంది: { $stage }/{ $reason }
 
 journal.cli.transcribe.error.statement.field = పూర్తి ట్రాన్స్క్రిప్ట్ మాటకు చెల్లిన { $field } లేదు
 
-journal.cli.transcribe.error.terminal.payload = టర్మినల్ పేలోడ్ సిద్ధం చేయలేకపోయింది: { $detail }
+journal.cli.transcribe.error.terminal.payload = తుది పేలోడ్ సిద్ధం చేయలేకపోయింది: { $detail }
 
-journal.cli.transcribe.error.terminal.payload.path = టర్మినల్ పేలోడ్ { $path } సిద్ధం చేయలేకపోయింది లేదా తీసివేయలేకపోయింది: { $detail }
+journal.cli.transcribe.error.terminal.payload.path = తుది పేలోడ్ { $path } సిద్ధం చేయడం లేదా తీసివేయడం సాధ్యం కాలేదు: { $detail }
 
-journal.cli.transcribe.error.terminal.request = టర్మినల్ రైటర్ అభ్యర్థన సీరియలైజ్ చేయలేకపోయింది: { $detail }
+journal.cli.transcribe.error.terminal.request = తుది ఫలితాన్ని రాయాలనే అభ్యర్థనను సీరియలైజ్ చేయలేకపోయింది: { $detail }
 
 journal.cli.transcribe.error.transcript.payload = ట్రాన్స్క్రిప్ట్ పేలోడ్ సిద్ధం చేయలేకపోయింది: { $detail }
 
@@ -2755,7 +2755,7 @@ journal.cli.transcribe.error.vad.vad.response.has.no.non.empty.field = { $code_v
 
 journal.cli.transcribe.error.vad.vad.response.has.no.non.negative.finite.field = { $code_vad } రెస్పాన్స్‌లో ఋణాత్మకం కాని ఫైనైట్ { $field } లేదు
 
-journal.cli.transcribe.error.vad.vad.response.has.no.speech.array = { $code_vad } రెస్పాన్స్‌లో మాట అర్రే లేదు
+journal.cli.transcribe.error.vad.vad.response.has.no.speech.array = { $code_vad } జవాబులో మాటల సెగ్మెంట్‌ల అర్రే లేదు
 
 journal.cli.transcribe.error.vad.vad.response.must.be.an.object = { $code_vad } రెస్పాన్స్ ఆబ్జెక్ట్ అయి ఉండాలి
 
@@ -2771,27 +2771,27 @@ journal.cli.transcribe.error.vad.wait.failed = { $code_vad } సహాయకం 
 
 journal.cli.transcribe.error.vad.write = { $code_vad } ఇన్‌పుట్ రాయలేకపోయింది: { $detail }
 
-journal.cli.transcribe.error.voice.wait = కేవలం గొంతు ట్రాన్స్క్రిప్ట్ వేచి ఉంది: { $detail }
+journal.cli.transcribe.error.voice.wait = మీ గొంతును మాత్రమే ట్రాన్స్క్రిప్ట్ చేసే పని వేచి ఉంది: { $detail }
 
-journal.cli.transcribe.error.windows.admission.deadline.exceeded = పరిమిత సహాయకం అంగీకారం గడువుకు ముందు పూర్తి కాలేదు
+journal.cli.transcribe.error.windows.admission.deadline.exceeded = గడువు లోపు పరిమితులతో నడిచే సహాయకాన్ని అనుమతించలేకపోయింది
 
 journal.cli.transcribe.error.windows.blocked = { $detail }; మునుపటి సహాయకం క్లీనప్ అంగీకారాన్ని అడ్డుకుంటుంది: { $blockers }
 
-journal.cli.transcribe.error.windows.cancelled = పరిమిత సహాయకం రద్దు అయింది
+journal.cli.transcribe.error.windows.cancelled = పరిమితులతో నడిచే సహాయకం రద్దు అయింది
 
-journal.cli.transcribe.error.windows.cleanup = { $detail }; తిరిగి వచ్చేటప్పుడు క్లీనప్ అసంపూర్ణంగా ఉంది: { $cleanup }
+journal.cli.transcribe.error.windows.cleanup = { $detail }; ఫలితం ఇచ్చే సమయానికి క్లీనప్ పూర్తి కాలేదు: { $cleanup }
 
-journal.cli.transcribe.error.windows.cleanup.blocked = { $detail }; తిరిగి వచ్చేటప్పుడు క్లీనప్ అసంపూర్ణంగా ఉంది: { $cleanup }; మునుపటి సహాయకం క్లీనప్ అంగీకారాన్ని అడ్డుకుంటుంది: { $blockers }
+journal.cli.transcribe.error.windows.cleanup.blocked = { $detail }; ఫలితం ఇచ్చే సమయానికి క్లీనప్ పూర్తి కాలేదు: { $cleanup }; ముందు సహాయకం క్లీనప్ వల్ల అనుమతి లేదు: { $blockers }
 
-journal.cli.transcribe.error.windows.cleanup.contended = పరిమిత సహాయకం క్లీనప్ అంగీకారం కాంటెండ్ అయి ఉంది
+journal.cli.transcribe.error.windows.cleanup.contended = పరిమితులతో నడిచే సహాయకం క్లీనప్‌కు లాక్ బిజీగా ఉంది
 
-journal.cli.transcribe.error.windows.cleanup.pending = ముందటి పరిమిత సహాయకం క్లీనప్ అంగీకారాన్ని అడ్డుకుంటుంది
+journal.cli.transcribe.error.windows.cleanup.pending = ముందు పరిమితులతో నడిచిన సహాయకం క్లీనప్ వల్ల అనుమతి లేదు
 
 journal.cli.transcribe.error.windows.current.directory.not.directory = పరిమిత సహాయకం ప్రస్తుత డైరెక్టరీ డైరెక్టరీ కాదు
 
 journal.cli.transcribe.error.windows.current.directory.outside.package = పరిమిత సహాయకం ప్రస్తుత డైరెక్టరీ దాని ప్యాకేజీ రూట్ బయట ఉంది
 
-journal.cli.transcribe.error.windows.current.directory.unavailable = పరిమిత సహాయకం ప్రస్తుత డైరెక్టరీని క్యానానికల్ చేయలేకపోయింది
+journal.cli.transcribe.error.windows.current.directory.unavailable = పరిమిత సహాయకం ప్రస్తుత డైరెక్టరీ క్యానానికల్ పాత్ పొందలేకపోయింది
 
 journal.cli.transcribe.error.windows.deadline.exceeded = పరిమిత సహాయకం గడువుకు ముందు పూర్తి కాలేదు
 
@@ -2799,31 +2799,31 @@ journal.cli.transcribe.error.windows.executable.not.file = పరిమిత �
 
 journal.cli.transcribe.error.windows.executable.outside.package = పరిమిత సహాయకం ఎగ్జిక్యూటబుల్ దాని ప్యాకేజీ రూట్ బయట ఉంది
 
-journal.cli.transcribe.error.windows.executable.unavailable = పరిమిత సహాయకం ఎగ్జిక్యూటబుల్‌ను క్యానానికల్ చేయలేకపోయింది
+journal.cli.transcribe.error.windows.executable.unavailable = పరిమిత సహాయకం ఎగ్జిక్యూటబుల్ క్యానానికల్ పాత్ పొందలేకపోయింది
 
-journal.cli.transcribe.error.windows.input.limit.exceeded = పరిమిత సహాయకం ఇన్‌పుట్ దాని డిక్లేర్ చేసిన బైట్ పరిమితిని మించింది
+journal.cli.transcribe.error.windows.input.limit.exceeded = పరిమిత సహాయకం ఇన్‌పుట్ ప్రకటించిన బైట్ పరిమితిని మించింది
 
-journal.cli.transcribe.error.windows.input.write.failed = పరిమిత సహాయకం ఇన్‌పుట్ రైటర్ విఫలమైంది
+journal.cli.transcribe.error.windows.input.write.failed = పరిమిత సహాయకం ఇన్‌పుట్ రాయలేకపోయింది
 
 journal.cli.transcribe.error.windows.io.worker.start.failed = పరిమిత సహాయకం { $stream } { $code_i_o } వర్కర్ స్టార్ట్ కాలేకపోయింది
 
-journal.cli.transcribe.error.windows.job.not.quiescent = పరిమిత సహాయకం పూర్తి Job క్వయసెన్స్‌ను నెలకొల్పలేదు
+journal.cli.transcribe.error.windows.job.not.quiescent = పరిమిత సహాయకం ముగిసింది; Jobలో ప్రాసెస్‌లన్నీ ఆగాయో నిర్ధారణ కాలేదు
 
-journal.cli.transcribe.error.windows.launch.failed = పరిమిత సహాయకం సొంత చైల్డ్ గుర్తింపు అందుబాటులోకి రాకముందే విఫలమైంది
+journal.cli.transcribe.error.windows.launch.failed = పరిమిత సహాయకం విఫలమైంది; నిర్వహించే చైల్డ్ ప్రాసెస్ గుర్తింపు ఇంకా రాలేదు
 
 journal.cli.transcribe.error.windows.launch.finalization.failed = స్థానిక లాంచ్ ముగింపు విఫలమైంది: { $detail }
 
 journal.cli.transcribe.error.windows.missing.system.root = పరిమిత సహాయకం ఎన్విరాన్మెంట్‌లో ఖాళీ కాని { $code_systemroot } ఉండాలి
 
-journal.cli.transcribe.error.windows.output.limit.exceeded = పరిమిత సహాయకం { $stream } అవుట్‌పుట్ దాని డిక్లేర్ చేసిన బైట్ పరిమితిని మించింది
+journal.cli.transcribe.error.windows.output.limit.exceeded = పరిమిత సహాయకం { $stream } అవుట్‌పుట్ ప్రకటించిన బైట్ పరిమితిని మించింది
 
-journal.cli.transcribe.error.windows.output.read.failed = పరిమిత సహాయకం { $stream } అవుట్‌పుట్ రీడర్ విఫలమైంది
+journal.cli.transcribe.error.windows.output.read.failed = పరిమిత సహాయకం { $stream } అవుట్‌పుట్ చదవలేకపోయింది
 
-journal.cli.transcribe.error.windows.package.root.unavailable = పరిమిత సహాయకం ప్యాకేజీ రూట్‌ను క్యానానికల్ చేయలేకపోయింది
+journal.cli.transcribe.error.windows.package.root.unavailable = పరిమిత సహాయకం ప్యాకేజీ రూట్ క్యానానికల్ పాత్ పొందలేకపోయింది
 
 journal.cli.transcribe.error.windows.path.environment.refused = పరిమిత సహాయకం ఎన్విరాన్మెంట్‌లో { $code_path } ఉండకూడదు
 
-journal.cli.transcribe.error.windows.path.not.representable = నిర్వహించబడే Windows కమాండ్ బౌండరీ పరిమిత సహాయకం పాత్‌ను సూచించలేం
+journal.cli.transcribe.error.windows.path.not.representable = పరిమిత సహాయకం పాత్‌ను నిర్వహించే Windows కమాండ్‌లో చూపలేం
 
 journal.cli.transcribe.error.windows.process.observation.failed = పరిమిత సహాయకం ప్రాసెస్ పరిశీలన విఫలమైంది
 
@@ -2831,7 +2831,7 @@ journal.cli.transcribe.error.windows.zero.limit = పరిమిత సహా�
 
 journal.cli.transcribe.error.windows.zero.timeout = పరిమిత సహాయకం టైమ్‌అవుట్ సున్నా కాకూడదు
 
-journal.cli.transcribe.error.writer.base.time.us.of.day.is.outside.a.day = { $code_base_time_us_of_day } ఒక రోజు బయట ఉంది
+journal.cli.transcribe.error.writer.base.time.us.of.day.is.outside.a.day = { $code_base_time_us_of_day } ఒక రోజు సమయ పరిధిలో లేదు
 
 journal.cli.transcribe.error.writer.byte.count.does.not.match.shape = { $code_byte_count } షేప్‌తో సరిపోలేదు
 
@@ -2843,7 +2843,7 @@ journal.cli.transcribe.error.writer.destination = గమ్యం ఇప్ప�
 
 journal.cli.transcribe.error.writer.dtype.must.be.float32.le = { $code_dtype } { $code_float32_le } అయి ఉండాలి
 
-journal.cli.transcribe.error.writer.duration.and.noisy.must.be.provided.together = వ్యవధి, నాయిసీ కలిసి ఇవ్వాలి
+journal.cli.transcribe.error.writer.duration.and.noisy.must.be.provided.together = duration, noisy రెండింటినీ కలిపి ఇవ్వాలి
 
 journal.cli.transcribe.error.writer.durations.s.count.does.not.match.shape = { $code_durations_s } సంఖ్య షేప్‌తో సరిపోలేదు
 
@@ -2869,7 +2869,7 @@ journal.cli.transcribe.error.writer.id.range = id { $code_1_i32_max } లో ఉ
 
 journal.cli.transcribe.error.writer.invalid.f32.payload.chunk = చెల్లని { $code_f32 } పేలోడ్ చంక్
 
-journal.cli.transcribe.error.writer.jsonl.path.and.npz.path.must.be.sibling.files = { $code_jsonl_path }, { $code_npz_path } ఒకే స్టెమ్ పంచుకునే సిబ్లింగ్ ఫైల్‌లు అయి ఉండాలి
+journal.cli.transcribe.error.writer.jsonl.path.and.npz.path.must.be.sibling.files = { $code_jsonl_path }, { $code_npz_path } ఒకే డైరెక్టరీలో ఉండాలి; బేస్ పేరు ఒకటే అయి ఉండాలి
 
 journal.cli.transcribe.error.writer.missing.required.field.key = తప్పనిసరి ఫీల్డ్ { $key } లేదు
 
@@ -2883,15 +2883,15 @@ journal.cli.transcribe.error.writer.npz.members = { $code_npz } అంశాల�
 
 journal.cli.transcribe.error.writer.npz.missing = { $code_npz } అంశం { $name } లేదు
 
-journal.cli.transcribe.error.writer.npz.parent = npz గమ్యానికి పేరెంట్ లేదు
+journal.cli.transcribe.error.writer.npz.parent = npz గమ్యానికి పై డైరెక్టరీ లేదు
 
-journal.cli.transcribe.error.writer.npz.readback = { $code_npz } అంశం { $name } రౌండ్-ట్రిప్ కాలేదు
+journal.cli.transcribe.error.writer.npz.readback = { $code_npz }లోని { $name } రాసిన విలువతో మళ్ళీ చదివిన విలువ సరిపోలలేదు
 
-journal.cli.transcribe.error.writer.output.path.has.no.parent = అవుట్‌పుట్ పాత్‌కు పేరెంట్ లేదు
+journal.cli.transcribe.error.writer.output.path.has.no.parent = అవుట్‌పుట్ పాత్‌కు పై డైరెక్టరీ లేదు
 
 journal.cli.transcribe.error.writer.output.paths.must.be.nonempty = అవుట్‌పుట్ పాత్‌లు ఖాళీ కాకూడదు
 
-journal.cli.transcribe.error.writer.payload.finite = ఎంబెడ్డింగ్ పేలోడ్ వరుస { $row }, కాలమ్ { $column } వద్ద ఫైనైట్ కాదు
+journal.cli.transcribe.error.writer.payload.finite = ఎంబెడ్డింగ్ పేలోడ్‌లో వరుస { $row }, కాలమ్ { $column } వద్ద ఫైనైట్ కాని విలువ ఉంది
 
 journal.cli.transcribe.error.writer.payload.format.must.be.raw.f32le.row.major.v1 = { $code_payload_format } { $code_raw_f32le_row_major_v1 } అయి ఉండాలి
 
@@ -2901,7 +2901,7 @@ journal.cli.transcribe.error.writer.prior.jsonl.snapshot.is.missing = మున�
 
 journal.cli.transcribe.error.writer.prior.npz.snapshot.is.missing = మునుపటి npz స్నాప్‌షాట్ లేదు
 
-journal.cli.transcribe.error.writer.prior.restore.refused = మునుపటి రీస్టోర్ నిరాకరించబడింది
+journal.cli.transcribe.error.writer.prior.restore.refused = మునుపటి స్థితిని రీస్టోర్ చేయడం నిరాకరించబడింది
 
 journal.cli.transcribe.error.writer.private.stage.is.missing = ప్రైవేట్ స్టేజ్ లేదు
 
@@ -2909,7 +2909,7 @@ journal.cli.transcribe.error.writer.private.transcript.copy.did.not.match.the.st
 
 journal.cli.transcribe.error.writer.private.transcript.jsonl.is.missing = ప్రైవేట్ ట్రాన్స్క్రిప్ట్ jsonl లేదు
 
-journal.cli.transcribe.error.writer.rounded.header.number.is.not.json.representable = రౌండ్ చేసిన హెడర్ సంఖ్య { $code_json } రూపంలో సూచించదగినది కాదు
+journal.cli.transcribe.error.writer.rounded.header.number.is.not.json.representable = రౌండ్ చేసిన హెడర్ సంఖ్యను { $code_json }లో చూపలేం
 
 journal.cli.transcribe.error.writer.schema = తెలియని స్కీమా: { $schema }
 
@@ -2921,11 +2921,11 @@ journal.cli.transcribe.error.writer.shape.must.be.row.count.width = షేప్
 
 journal.cli.transcribe.error.writer.shape.row.count.is.too.large = షేప్ వరుస సంఖ్య చాలా పెద్దది
 
-journal.cli.transcribe.error.writer.speaker.evidence.multi.fraction.is.required.with.speaker.evidence = { $code_speaker_evidence_multi_fraction }, { $code_speaker_evidence } కలిసి తప్పనిసరి
+journal.cli.transcribe.error.writer.speaker.evidence.multi.fraction.is.required.with.speaker.evidence = { $code_speaker_evidence } ఉంటే { $code_speaker_evidence_multi_fraction } తప్పనిసరి
 
-journal.cli.transcribe.error.writer.speaker.evidence.version.is.required.with.speaker.evidence = { $code_speaker_evidence_version }, { $code_speaker_evidence } కలిసి తప్పనిసరి
+journal.cli.transcribe.error.writer.speaker.evidence.version.is.required.with.speaker.evidence = { $code_speaker_evidence } ఉంటే { $code_speaker_evidence_version } తప్పనిసరి
 
-journal.cli.transcribe.error.writer.speaker.must.be.a.string.integer.null.or.absent = మాట్లాడిన వారు స్ట్రింగ్, పూర్ణాంకం, null, లేదా లేకుండా ఉండాలి
+journal.cli.transcribe.error.writer.speaker.must.be.a.string.integer.null.or.absent = speaker స్ట్రింగ్, పూర్ణాంకం లేదా null అయి ఉండాలి; ఇవ్వకపోయినా సరే
 
 journal.cli.transcribe.error.writer.speech.loud.windows.is.required.when.loud.windows.is = { $code_speech_loud_windows } తప్పనిసరి, { $code_loud_windows } ధనాత్మకం అయినప్పుడు
 
@@ -2943,7 +2943,7 @@ journal.cli.transcribe.error.writer.statement.duplicate = మాట { $index } i
 
 journal.cli.transcribe.error.writer.statement.id.is.not.a.transcript.statement.id = మాట ID ట్రాన్స్క్రిప్ట్ మాట ID కాదు
 
-journal.cli.transcribe.error.writer.statement.id.is.outside.i32 = మాట ID { $code_i32 } బయట ఉంది
+journal.cli.transcribe.error.writer.statement.id.is.outside.i32 = మాట ID { $code_i32 } పరిధిలో లేదు
 
 journal.cli.transcribe.error.writer.statement.id.missing = మాట { $index } లో id లేదు
 
@@ -2991,13 +2991,13 @@ journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.objec
 
 journal.cli.transcribe.error.writer.turn.version.must.be.a.string = వెర్షన్ స్ట్రింగ్ అయి ఉండాలి
 
-journal.cli.transcribe.error.writer.zip.central.extra.at.extra.at.error = సెంట్రల్ ఎక్స్‌ట్రా { $extra_at } వద్ద: { $error }
+journal.cli.transcribe.error.writer.zip.central.extra.at.extra.at.error = సెంట్రల్ డైరెక్టరీ అదనపు ఫీల్డ్ { $extra_at } వద్ద: { $error }
 
 journal.cli.transcribe.error.writer.zip.central.header.at.central.header.start.error = సెంట్రల్ హెడర్ { $central_header_start } వద్ద: { $error }
 
 journal.cli.transcribe.error.writer.zip.central.name.at.name.at.error = సెంట్రల్ పేరు { $name_at } వద్ద: { $error }
 
-journal.cli.transcribe.error.writer.zip.central.record.extends.beyond.archive = సెంట్రల్ నమోదు ఆర్కైవ్‌ను దాటి విస్తరించింది
+journal.cli.transcribe.error.writer.zip.central.record.extends.beyond.archive = సెంట్రల్ డైరెక్టరీ నమోదు ఆర్కైవ్ ముగింపును దాటింది
 
 journal.cli.transcribe.error.writer.zip.central.signature.at.central.header.start = సెంట్రల్ సిగ్నేచర్ { $central_header_start } వద్ద
 
@@ -3009,11 +3009,11 @@ journal.cli.transcribe.error.writer.zip.local.header.at.header.start.error = ల
 
 journal.cli.transcribe.error.writer.zip.local.signature.at.header.start = లోకల్ సిగ్నేచర్ { $header_start } వద్ద
 
-journal.cli.transcribe.error.writer.zip.raw.and.exposed.central.populations.disagree = ముడి, ఎక్స్‌పోజ్డ్ సెంట్రల్ సముదాయాలు ఏకీభవించవు
+journal.cli.transcribe.error.writer.zip.raw.and.exposed.central.populations.disagree = సెంట్రల్ డైరెక్టరీ నమోదులు ZIP రీడర్ ఇండెక్స్‌తో సరిపోలలేదు
 
-journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip = ముడి సెంట్రల్ అంశం ZIP ఇండెక్స్ నుండి పోయింది
+journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip = సెంట్రల్ డైరెక్టరీలోని ఒక అంశం ZIP ఇండెక్స్‌లో లేదు
 
-journal.cli.transcribe.error.writer.zip.repeated.exposed.central.coordinate = ఎక్స్‌పోజ్డ్ సెంట్రల్ నిర్దేశాంకం మళ్ళీ వచ్చింది
+journal.cli.transcribe.error.writer.zip.repeated.exposed.central.coordinate = ZIP ఇండెక్స్‌లో సెంట్రల్ డైరెక్టరీ స్థానం పునరావృతమైంది
 
 journal.cli.transcribe.error.writer.zip.unicode.path.extra.crc.mismatch = unicode పాత్ ఎక్స్‌ట్రా crc సరిపోలేదు
 
@@ -3025,7 +3025,7 @@ journal.cli.transcribe.error.writer.zip.unproved = zip అంశం { $index } �
 
 journal.cli.transcribe.error.writer.zip.unreadable = zip ఆర్కైవ్ చదవలేనిది: { $detail }
 
-journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = zip అంశం పేరు ఢీ: { $name }
+journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = zipలో ఒకే పేరుతో రెండు అంశాలు ఉన్నాయి: { $name }
 
 journal.cli.transcribe.feed.failure = మాట్లాడిన వారి అభ్యర్థి పూల్ ఫీడ్ { $path } కోసం విఫలమైంది: { $detail }
 
@@ -3035,7 +3035,7 @@ journal.cli.transcribe.feed.pool.lock = అభ్యర్థి పూల్ �
 
 journal.cli.transcribe.feed.pool.read = అభ్యర్థి పూల్ చదవడం విఫలమైంది: { $detail }
 
-journal.cli.transcribe.feed.pool.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ వెడల్పు సరిపోలేదు
+journal.cli.transcribe.feed.pool.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ డైమెన్షన్ సరిపోలేదు
 
 journal.cli.transcribe.feed.pool.write = అభ్యర్థి పూల్ రాయడం విఫలమైంది: { $detail }
 
@@ -3045,7 +3045,7 @@ journal.cli.transcribe.feed.unreadable = పూర్తయిన ట్రా�
 
 journal.cli.transcribe.file.failed = { $file }: ట్రాన్స్క్రిప్ట్ విఫలమైంది ({ $reason }); వివరాలు: { $output }
 
-journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }ప్లగ్ చేయదగిన { $stt } మరియు స్థానిక మాట్లాడిన వారి విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్ డైరెక్టరీలోని ఆడియో ఫైల్ పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశాన్ని చూపి ఎగ్జిట్ చేయండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో ఇంకా ప్రాసెస్ కాని ఆడియో సెగ్మెంట్‌లన్నింటినీ{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }ఫైల్‌ను మళ్ళీ ప్రాసెస్ చేయండి, ఉన్న అవుట్‌పుట్‌లను ఓవర్‌రైట్ చేస్తూ{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend వాడండి (కాన్ఫిగ్‌ను, వనరు-{ $line_break }                        అవగాహన ఆటో డిఫాల్ట్‌ను ఓవర్‌రైడ్ చేస్తుంది){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
+journal.cli.transcribe.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }మార్చుకోగల { $stt }, స్థానిక గొంతు విశ్లేషణతో ఆడియో ఫైల్‌లను ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }  { $input }            జర్నల్ సెగ్మెంట్‌లోని ఆడియో పాత్, ఉదా.{ $line_break }                        { $sample }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }సహాయం చూపి బయటకు రండి{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }జర్నల్‌లో మిగిలిన ఆడియో సెగ్మెంట్‌లను{ $line_break }                        బ్యాచ్‌గా ట్రాన్స్క్రిప్ట్ చేయండి{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }మళ్ళీ ప్రాసెస్ చేసి పాత అవుట్‌పుట్‌లపై రాయండి{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        { $stt } backend (కాన్ఫిగ్‌ బదులు;{ $line_break }                        వనరుల బట్టి ఆటో ఎంపికకు బదులు){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
 journal.cli.transcribe.installation.capability.mismatch = జనరేషన్ సామర్థ్యం ప్రస్తుత ఇన్‌స్టాలేషన్‌తో సరిపోలేదు
 
@@ -3057,7 +3057,7 @@ journal.cli.transcribe.installation.grant.kind = ఊహించని జనర
 
 journal.cli.transcribe.installation.grant.required = అథెంటికేట్ చేసిన జనరేషన్ అనుమతి లేదు, లేదా నకలు అయింది
 
-journal.cli.transcribe.installation.helper.parent = { $helper }: ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
+journal.cli.transcribe.installation.helper.parent = { $helper }: ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై డైరెక్టరీ లేదు
 
 journal.cli.transcribe.installation.id.encoding = { $unicode } కాని జనరేషన్ ID
 
@@ -3105,7 +3105,7 @@ journal.cli.transcribe.sound.helper.large = ced రెస్పాన్స్ 6
 
 journal.cli.transcribe.sound.helper.missing = ced సహాయకం బైనరీ లేదు: { $path }
 
-journal.cli.transcribe.sound.helper.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
+journal.cli.transcribe.sound.helper.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై డైరెక్టరీ లేదు
 
 journal.cli.transcribe.sound.helper.response = ced సహాయకం రెస్పాన్స్ చెల్లుబాటు అయ్యే JSON కాదు: { $detail }
 
@@ -3113,7 +3113,7 @@ journal.cli.transcribe.sound.helper.spawn = ced సహాయకం స్టా�
 
 journal.cli.transcribe.sound.helper.timeout = ced సహాయకం { $timeout } లోపల ఎగ్జిట్ కాలేదు
 
-journal.cli.transcribe.sound.helper.unresolved = ced సహాయకం పరిష్కారం కాలేదు: { $detail }
+journal.cli.transcribe.sound.helper.unresolved = ced సహాయకాన్ని రిజల్వ్ చేయలేకపోయింది: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED కోసం Windows హోస్ట్ కాలర్ కావాలి
 
@@ -3155,36 +3155,36 @@ journal.cli.transcribe.sound.windows.root = { $variable } సెట్ కాల
 
 journal.cli.transcribe.sound.windows.signed = Windows CED కోసం సంతకం చేసిన ప్యాకేజీ సహాయకం, అది డిక్లేర్ చేసిన కమాండ్ కావాలి
 
-journal.cli.transcribe.stage.confidential.cap = ఆడియో { $seconds } సె, పంపేది { $bytes } బైట్‌లు; కాన్ఫిడెన్షియల్ STT గరిష్ఠంగా { $limit } బైట్‌లు అంగీకరిస్తుంది
+journal.cli.transcribe.stage.confidential.cap = ఆడియో నిడివి { $seconds } సె; పంపాల్సినవి { $bytes } బైట్‌లు. కాన్ఫిడెన్షియల్ STT గరిష్ఠంగా { $limit } బైట్‌లు తీసుకుంటుంది.
 
 journal.cli.transcribe.stage.confidential.verification.clear = కాన్ఫిడెన్షియల్ ట్రాన్స్క్రిప్ట్ సరిచూపు { $path } కోసం క్లియర్ కాలేదు: { $error }
 
 journal.cli.transcribe.stage.confidential.verification.record = కాన్ఫిడెన్షియల్ ట్రాన్స్క్రిప్ట్ సరిచూపు { $path } కోసం నమోదు కాలేదు: { $error }
 
-journal.cli.transcribe.stage.embedded.missing.draft = రికగ్నైజ్ వాక్‌కు డ్రాఫ్ట్ స్పూల్ లేదు
+journal.cli.transcribe.stage.embedded.missing.draft = గుర్తింపు దశకు డ్రాఫ్ట్ స్పూల్ లేదు
 
 journal.cli.transcribe.stage.embedded.range.missing = జత అయిన వంతు పరిధి లేదు
 
-journal.cli.transcribe.stage.embedded.scratch = ఎంబెడ్ చేసిన స్క్రాచ్ తయారు చేయలేకపోయింది: { $error }
+journal.cli.transcribe.stage.embedded.scratch = అంతర్నిర్మిత ట్రాన్స్క్రిప్ట్‌కు తాత్కాలిక చోటు దొరకలేదు: { $error }
 
-journal.cli.transcribe.stage.output.parent = ట్రాన్స్క్రిప్ట్ పాత్‌కు పేరెంట్ లేదు
+journal.cli.transcribe.stage.output.parent = ట్రాన్స్క్రిప్ట్ పాత్‌కు పై డైరెక్టరీ లేదు
 
-journal.cli.transcribe.stage.owner.deleted.unrecorded = కేవలం గొంతు అసలు తొలగించబడింది, కానీ తొలగింపు ఈవెంట్ నమోదు కాలేదు
+journal.cli.transcribe.stage.owner.deleted.unrecorded = గొంతు ఫిల్టర్ తర్వాత అసలు రికార్డింగ్ తొలగించింది; తొలగింపు ఈవెంట్ నమోదు కాలేదు
 
 journal.cli.transcribe.stage.owner.helper.outdated = మాట్లాడిన వారి విశ్లేషణ సహాయకం ఓవర్‌ల్యాప్ పరిధులు లేదా మాట్లాడిన వారి వంతుల కంటే ముందుది
 
-journal.cli.transcribe.stage.owner.not.deleted = కేవలం గొంతు అసలు ఇప్పుడు తొలగించబడలేదు: { $outcome }
+journal.cli.transcribe.stage.owner.not.deleted = గొంతు ఫిల్టర్ చేసిన రికార్డింగ్ అసలు ఇప్పుడు తొలగించబడలేదు: { $outcome }
 
-journal.cli.transcribe.stage.owner.save.or.disable = Speakers లో గొంతును సేవ్ చేయండి, లేదా { $setting } ఆఫ్ చేయండి
+journal.cli.transcribe.stage.owner.save.or.disable = "మాట్లాడిన వారు"లో గొంతును సేవ్ చేయండి, లేదా { $setting } ఆఫ్ చేయండి
 
-journal.cli.transcribe.stage.owner.save.to.finish = ఈ ఫిల్టర్ చేసిన రికార్డింగ్ పూర్తి చేయడానికి Speakers లో గొంతును సేవ్ చేయండి
+journal.cli.transcribe.stage.owner.save.to.finish = ఈ ఫిల్టర్ చేసిన రికార్డింగ్ పూర్తి చేయడానికి "మాట్లాడిన వారు"లో గొంతును సేవ్ చేయండి
 
-journal.cli.transcribe.summary = { $processed } ప్రాసెస్ అయింది, { $skipped } దాటవేయబడింది (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయింది)
+journal.cli.transcribe.summary = ప్రాసెస్ చేసినవి: { $processed }, దాటవేసినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి)
 
-journal.cli.transcribe.summary.deferred = { $processed } ప్రాసెస్ అయింది, { $skipped } దాటవేయబడింది (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయింది), { $deferred } వాయిదాలో ఉంది (ప్రొవైడర్ సిద్ధంగా లేదు, మళ్ళీ ప్రయత్నిస్తుంది)
+journal.cli.transcribe.summary.deferred = ప్రాసెస్: { $processed }, దాటినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), వాయిదా: { $deferred } (ప్రొవైడర్ సిద్ధం కాలేదు, మళ్ళీ ప్రయత్నిస్తుంది)
 
-journal.cli.transcribe.summary.deferred.failed = { $processed } ప్రాసెస్ అయింది, { $skipped } దాటవేయబడింది (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయింది), { $deferred } వాయిదాలో ఉంది (ప్రొవైడర్ సిద్ధంగా లేదు, మళ్ళీ ప్రయత్నిస్తుంది), { $failed } విఫలమైంది
+journal.cli.transcribe.summary.deferred.failed = ప్రాసెస్: { $processed }, దాటినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), వాయిదా: { $deferred } (ప్రొవైడర్ సిద్ధంగా లేదు, మళ్ళీ ప్రయత్నిస్తుంది), విఫలం: { $failed }
 
-journal.cli.transcribe.summary.failed = { $processed } ప్రాసెస్ అయింది, { $skipped } దాటవేయబడింది (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయింది), { $failed } విఫలమైంది
+journal.cli.transcribe.summary.failed = ప్రాసెస్ చేసినవి: { $processed }, దాటవేసినవి: { $skipped } (ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయ్యాయి), విఫలమైనవి: { $failed }
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: లోపం: { $message }
