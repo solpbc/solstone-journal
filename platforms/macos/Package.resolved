@@ -1,12 +1,12 @@
 {
-  "originHash" : "553d6125be7282df6d8b888b244813861196da6ed786d1f6eb8635380ac0b4f5",
+  "originHash" : "7c4e9d9fc055332666dd947735af981d90e995ee82c22dd7d1e32b867bd003f6",
   "pins" : [
     {
       "identity" : "solstone-macos",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/solpbc/solstone-macos.git",
       "state" : {
-        "revision" : "b3faa5c3a2f9f17aead29d14ee0630bc443c0791"
+        "revision" : "26c38aab593fe08ea15dff9212cc2279628dd5f7"
       }
     }
   ],
