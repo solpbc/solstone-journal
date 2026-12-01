@@ -49,6 +49,15 @@ pub struct ReceivedExperience {
     pub record: Value,
 }
 
+// Cap social/links.json reads well above normal use while keeping Visibility::load bounded.
+pub(crate) const MAX_LINKS_FILE_BYTES: usize = 16 * 1024 * 1024;
+#[cfg(feature = "dev-command")]
+const MAX_MODERATION_ACCOUNTS: usize = 2048;
+#[cfg(feature = "dev-command")]
+const MAX_MODERATION_RECORDS: usize = 4096;
+#[cfg(feature = "dev-command")]
+const MAX_MODERATION_CIDS_PER_RECORD: usize = 16;
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Moderation {
     accounts: BTreeSet<String>,
@@ -59,12 +68,17 @@ impl Moderation {
     #[cfg(feature = "dev-command")]
     pub(crate) fn add(&mut self, uri: &str, cid: Option<&str>) {
         if is_atproto_did(uri) {
-            self.accounts.insert(uri.into());
-        } else {
-            self.records
-                .entry(uri.into())
-                .or_default()
-                .insert(cid.map(str::to_owned));
+            if uri.len() <= 512 && self.accounts.len() < MAX_MODERATION_ACCOUNTS {
+                self.accounts.insert(uri.into());
+            }
+        } else if self.records.contains_key(uri) || self.records.len() < MAX_MODERATION_RECORDS {
+            let entry = self.records.entry(uri.into()).or_default();
+            if cid.is_none() {
+                entry.clear();
+                entry.insert(None);
+            } else if !entry.contains(&None) && entry.len() < MAX_MODERATION_CIDS_PER_RECORD {
+                entry.insert(cid.map(str::to_owned));
+            }
         }
     }
 
@@ -99,7 +113,7 @@ impl Visibility {
         let observation = solstone_core_journal_io::read_relative_file_bounded(
             &root,
             Path::new("social/links.json"),
-            4 * 1024 * 1024,
+            MAX_LINKS_FILE_BYTES,
         )
         .map_err(io::Error::other)?;
         let mut by_id = BTreeMap::new();

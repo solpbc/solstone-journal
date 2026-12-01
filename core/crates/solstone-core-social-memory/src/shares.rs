@@ -452,6 +452,16 @@ fn put_with(
     let _guard = links::lock(root)?;
     let links = links::list(root)?;
     let link = links::find(&links, id)?;
+    if link.audience_unverified
+        && !link.access_lost
+        && link.role != "reader"
+        && !crate::cli::groups_grant(root, &link.account)
+    {
+        return Err(Error(
+            401,
+            "journal.window.facets.experiences.error.group.sign.in",
+        ));
+    }
     if link.role == "reader" || link.access_lost || link.audience_unverified {
         return Err(Error(
             403,

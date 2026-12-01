@@ -789,10 +789,12 @@
     const submit = sheet.error
       ? t('sheet.action.retry')
       : (who ? t(sheet.editing ? 'sheet.submit.update' : 'sheet.submit', [['name', who]]) : t('sheet.submit.none'));
+    const selected = sheet.link ? linkById(sheet.link) : null;
+    const submitDisabled = sheet.sending || (selected && selected.role === 'reader');
     const foot = `<footer class="exp-share-sheet-foot">`
       + (who ? scopeLineHtml(sheet, masked, who) : '')
       + (sheet.error ? `<p class="exp-error" role="alert">${app.esc(sheet.error)}</p>` : '')
-      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-btn--primary" data-share-send data-share-focus="send"${sheet.sending ? ' disabled' : ''}>${app.esc(submit)}</button>`
+      + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-btn--primary" data-share-send data-share-focus="send"${submitDisabled ? ' disabled' : ''}>${app.esc(submit)}</button>`
       + `<button type="button" class="exp-btn" data-share-close>${te('action.cancel')}</button></div></footer>`;
     return frame(body, foot);
   }

@@ -495,6 +495,19 @@ fn load_checkpoint(root: &Path, space: &str) -> Snapshot {
         .unwrap_or_default()
 }
 
+fn moderation_record_uri(space: &str, uri: &str) -> bool {
+    let Some(tail) = uri.strip_prefix(space).and_then(|s| s.strip_prefix('/')) else {
+        return false;
+    };
+    let mut parts = tail.split('/');
+    match (parts.next(), parts.next(), parts.next(), parts.next()) {
+        (Some(did), Some(EXPERIENCE_COLLECTION), Some(rkey), None) => {
+            is_atproto_did(did) && did.len() <= 512 && tid(rkey)
+        }
+        _ => false,
+    }
+}
+
 fn moderation(writer: &Writer, roster: Option<&Writer>, space: &str) -> received::Moderation {
     let now = Timestamp::now();
     let mut result = received::Moderation::default();
@@ -518,18 +531,19 @@ fn moderation(writer: &Writer, roster: Option<&Writer>, space: &str) -> received
             let Some(uri) = label["uri"].as_str() else {
                 continue;
             };
-            if !is_atproto_did(uri)
-                && (accounts_only
-                    || !uri
-                        .strip_prefix(space)
-                        .is_some_and(|tail| tail.starts_with('/')))
-            {
+            let is_account = is_atproto_did(uri) && uri.len() <= 512;
+            if !is_account && (accounts_only || !moderation_record_uri(space, uri)) {
                 continue;
             }
             let cid = match label.get("cid") {
                 None => None,
                 Some(v) => {
-                    let Some(s) = v.as_str() else { continue };
+                    let Some(s) = v
+                        .as_str()
+                        .filter(|s| s.len() <= 128 && s.parse::<cid::Cid>().is_ok())
+                    else {
+                        continue;
+                    };
                     Some(s)
                 }
             };
@@ -781,14 +795,17 @@ fn materialize(
         })?
         .into_iter()
         .filter(|i| {
+            let path = format!("{EXPERIENCE_COLLECTION}/{}", i.rkey);
             i.space == link.space
                 && (link.suspended_writers.contains(&i.author.did)
-                    || link.moderation.hides(
-                        &link.space,
-                        &i.author.did,
-                        &format!("{EXPERIENCE_COLLECTION}/{}", i.rkey),
-                        &i.cid,
-                    ))
+                    || (i.hidden
+                        && link
+                            .moderation
+                            .hides(&link.space, &i.author.did, &path, &i.cid)
+                        && snap
+                            .writers
+                            .get(&i.author.did)
+                            .is_some_and(|w| w.entries.contains_key(&path))))
         })
         .map(|i| i.id())
         .collect::<BTreeSet<_>>();
@@ -895,7 +912,15 @@ fn materialize(
             )
         })?
         .into_iter()
-        .filter(|i| i.space == link.space)
+        .filter(|i| {
+            i.space == link.space
+                && !link.moderation.hides(
+                    &link.space,
+                    &i.author.did,
+                    &format!("{EXPERIENCE_COLLECTION}/{}", i.rkey),
+                    &i.cid,
+                )
+        })
         .flat_map(|i| {
             images(&i.record)
                 .filter_map(|img| img["blob"]["ref"]["$link"].as_str().map(ToOwned::to_owned))
@@ -913,6 +938,10 @@ fn materialize(
 
 pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
     let links = links::list(root)?;
+    clear_link_with(root, link, &links)
+}
+
+pub(crate) fn clear_link_with(root: &Path, link: &Link, links: &[Link]) -> Result<(), Error> {
     let shared_elsewhere = links
         .iter()
         .any(|l| l.id != link.id && l.space == link.space && !l.access_lost);
@@ -978,6 +1007,7 @@ pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
 
 pub fn join(root: &Path, space: &str) -> Result<Link, Error> {
     let input = space.trim();
+    groups::validate_input(input)?;
     links::network(root, |net, session| {
         let _guard = links::lock(root)?;
         let (target, roster) = groups::target(root, net, session, input)?;
@@ -1035,7 +1065,7 @@ pub fn join(root: &Path, space: &str) -> Result<Link, Error> {
             }
             other => other.into(),
         })?;
-        let link = groups::Context { root, net, session }.link(
+        let (link, group_checkpoints) = groups::Context { root, net, session }.link(
             space,
             &link_id,
             &snap,
@@ -1044,6 +1074,9 @@ pub fn join(root: &Path, space: &str) -> Result<Link, Error> {
         )?;
         materialize(root, net, &link, &snap, &access)?;
         store::write_compact(&checkpoint(root, space), &snap)?;
+        if let Some(checkpoints) = group_checkpoints {
+            checkpoints.save(root)?;
+        }
         all.retain(|l| l.account != session.did || l.space != space);
         all.push(link.clone());
         links::save(root, &all)?;
@@ -1051,10 +1084,15 @@ pub fn join(root: &Path, space: &str) -> Result<Link, Error> {
     })
 }
 
-fn authority_error(root: &Path, link: &mut Link, error: SpaceError) -> Result<(), Error> {
+fn authority_error(
+    root: &Path,
+    link: &mut Link,
+    all: &[Link],
+    error: SpaceError,
+) -> Result<(), Error> {
     match error {
         SpaceError::Rejected { error: Some(e), .. } if e == "SpaceDeleted" => {
-            clear_link(root, link)?;
+            clear_link_with(root, link, all)?;
             link.access_lost = true;
             Ok(())
         }
@@ -1087,42 +1125,48 @@ pub fn sync(root: &Path) -> Result<(), Error> {
         let _guard = links::lock(root)?;
         let mut all = links::list(root)?;
         let mut first_error = None;
-        for link in &mut all {
-            if link.pending || link.account != session.did || link.access_lost {
+        for idx in 0..all.len() {
+            if all[idx].pending || all[idx].account != session.did || all[idx].access_lost {
                 continue;
             }
-            let path = checkpoint(root, &link.space);
-            let mut snap = load_checkpoint(root, &link.space);
-            let result = match refresh(net, session, &link.space, &mut snap) {
+            let path = checkpoint(root, &all[idx].space);
+            let mut snap = load_checkpoint(root, &all[idx].space);
+            let result = match refresh(net, session, &all[idx].space, &mut snap) {
                 Ok(access) => (|| {
-                    let mut verified = groups::Context { root, net, session }.link(
-                        &link.space,
-                        &link.id,
-                        &snap,
-                        Some(link),
-                        None,
-                    )?;
-                    verified.invited_at = link.invited_at.clone();
+                    let (mut verified, group_checkpoints) = groups::Context { root, net, session }
+                        .link(&all[idx].space, &all[idx].id, &snap, Some(&all[idx]), None)?;
+                    verified.invited_at = all[idx].invited_at.clone();
                     materialize(root, net, &verified, &snap, &access)?;
                     if snap
                         .writers
                         .iter()
-                        .any(|(did, w)| did != &link.account && !w.entries.is_empty())
+                        .any(|(did, w)| did != &all[idx].account && !w.entries.is_empty())
                     {
                         verified.invited_at = None;
                     }
                     store::write_compact(&path, &snap)?;
-                    *link = verified;
+                    if let Some(checkpoints) = group_checkpoints {
+                        checkpoints.save(root)?;
+                    }
+                    all[idx] = verified;
                     Ok(())
                 })(),
-                Err(e) => authority_error(root, link, e),
+                Err(e) => {
+                    let others: Vec<Link> = all
+                        .iter()
+                        .enumerate()
+                        .filter(|(i, _)| *i != idx)
+                        .map(|(_, l)| l.clone())
+                        .collect();
+                    authority_error(root, &mut all[idx], &others, e)
+                }
             };
             if let Err(e) = result {
-                if link.policy_kind == crate::ATGRP_POLICY_TYPE {
-                    link.audience_unverified = true;
+                if all[idx].policy_kind == crate::ATGRP_POLICY_TYPE {
+                    all[idx].audience_unverified = true;
                 }
-                if e.0 == 403 {
-                    link.access_lost = true;
+                if matches!(e.0, 403 | 404) {
+                    all[idx].access_lost = true;
                 }
                 first_error.get_or_insert(e);
             }
@@ -1154,14 +1198,14 @@ mod tests {
             error: Some(code.to_owned()),
         };
         assert_eq!(
-            authority_error(dir.path(), &mut link, err(502, "UpstreamFailure"))
+            authority_error(dir.path(), &mut link, &[], err(502, "UpstreamFailure"))
                 .unwrap_err()
                 .0,
             502
         );
         assert!(!link.access_lost);
         for code in ["RepoTakendown", "RepoDeactivated", "RepoSuspended"] {
-            authority_error(dir.path(), &mut link, err(403, code)).unwrap();
+            authority_error(dir.path(), &mut link, &[], err(403, code)).unwrap();
             assert!(!link.access_lost);
             assert!(link.suspended_writers.contains("did:plc:authority"));
         }
@@ -1171,11 +1215,11 @@ mod tests {
             (404, "SpaceNotFound"),
         ] {
             link.access_lost = false;
-            authority_error(dir.path(), &mut link, err(status, code)).unwrap();
+            authority_error(dir.path(), &mut link, &[], err(status, code)).unwrap();
             assert!(link.access_lost);
             assert!(received::load(dir.path(), &record.id()).unwrap().is_some());
         }
-        authority_error(dir.path(), &mut link, err(410, "SpaceDeleted")).unwrap();
+        authority_error(dir.path(), &mut link, &[], err(410, "SpaceDeleted")).unwrap();
         assert!(received::load(dir.path(), &record.id()).unwrap().is_none());
     }
 
@@ -1311,8 +1355,20 @@ mod tests {
         links::save(root, &[a.clone(), b.clone()]).unwrap();
         clear_link(root, &a).unwrap();
         assert!(shared.iter().all(|p| p.exists()));
-        links::save(root, std::slice::from_ref(&b)).unwrap();
-        clear_link(root, &b).unwrap();
+        // Simulate two links both hitting SpaceDeleted in a single sync() pass:
+        // passing the live in-memory sibling slice removes the shared checkpoints.
+        let mut a_deleted = a.clone();
+        let mut b_deleted = b.clone();
+        let deleted = SpaceError::Rejected {
+            status: 410,
+            error: Some("SpaceDeleted".into()),
+        };
+        authority_error(root, &mut a_deleted, std::slice::from_ref(&b_deleted), deleted.clone())
+            .unwrap();
+        assert!(a_deleted.access_lost);
+        assert!(shared.iter().all(|p| p.exists()));
+        authority_error(root, &mut b_deleted, std::slice::from_ref(&a_deleted), deleted).unwrap();
+        assert!(b_deleted.access_lost);
         assert!(shared.iter().all(|p| !p.exists()));
     }
 

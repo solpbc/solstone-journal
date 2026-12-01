@@ -74,6 +74,20 @@ pub(super) struct AuthoritySpace {
     writer: Writer,
 }
 
+pub(super) struct AuthorityCheckpoints {
+    authority: String,
+    roster: AuthoritySpace,
+    meta: AuthoritySpace,
+}
+
+impl AuthorityCheckpoints {
+    pub(super) fn save(self, root: &Path) -> Result<(), Error> {
+        self.roster.save(root, &self.authority)?;
+        self.meta.save(root, &self.authority)?;
+        Ok(())
+    }
+}
+
 impl AuthoritySpace {
     pub(super) fn read(
         root: &Path,
@@ -84,13 +98,49 @@ impl AuthoritySpace {
     ) -> Result<Self, Error> {
         let space = reference(authority, kind);
         let access = authorize(session, &space, &net.plc).map_err(|e| match e {
+            SpaceError::DelegationRejected { status: 401, .. } => SIGN_IN,
             SpaceError::DelegationRejected {
-                status: 400..=403, ..
-            } if !crate::cli::groups_grant(root, session.did) => SIGN_IN,
+                status: 400..=403,
+                error,
+            } if error.as_deref().is_some_and(|code| {
+                matches!(
+                    code,
+                    "InsufficientScope"
+                        | "ScopeMissing"
+                        | "ScopeMissingError"
+                        | "InvalidScope"
+                        | "ExpiredToken"
+                )
+            }) || !crate::cli::groups_grant(root, session.did) =>
+            {
+                SIGN_IN
+            }
             SpaceError::Rejected { status: 403, .. } => Error(
                 403,
                 "journal.window.facets.experiences.error.account.member.space",
             ),
+            SpaceError::Rejected {
+                error: Some(ref code),
+                ..
+            } if matches!(
+                code.as_str(),
+                "AccountNotAuthorized" | "NotAuthorized" | "AppNotAuthorized"
+            ) =>
+            {
+                Error(
+                    403,
+                    "journal.window.facets.experiences.error.account.member.space",
+                )
+            }
+            SpaceError::Rejected {
+                status: 404 | 410, ..
+            } => Error(404, "journal.window.facets.experiences.error.find.link"),
+            SpaceError::Rejected {
+                error: Some(ref code),
+                ..
+            } if matches!(code.as_str(), "SpaceNotFound" | "SpaceDeleted") => {
+                Error(404, "journal.window.facets.experiences.error.find.link")
+            }
             other => other.into(),
         })?;
         let mut snap = load_checkpoint(root, &space);
@@ -172,6 +222,33 @@ pub(super) fn experience_ref(space: &str) -> bool {
     parts.next().is_some_and(tid) && parts.next() == Some(EXPERIENCE_SPACE_TYPE)
 }
 
+pub(super) fn validate_input(input: &str) -> Result<(), Error> {
+    let invalid = Error(
+        400,
+        "journal.window.facets.experiences.error.invite.valid.space.address",
+    );
+    if input.starts_with("at:") {
+        let did = space_authority(input).map_err(|_| invalid)?;
+        if experience_ref(input)
+            || [ATGRP_META_SPACE_TYPE, ATGRP_MEMBERS_SPACE_TYPE]
+                .iter()
+                .any(|k| reference(did, k) == input)
+        {
+            return Ok(());
+        }
+        return Err(Error(
+            400,
+            "journal.window.facets.experiences.error.invite.name.shared.memory.space",
+        ));
+    }
+    if is_atproto_did(input)
+        || solstone_core_oauth::atproto_client::normalize_handle(input).is_some()
+    {
+        return Ok(());
+    }
+    Err(invalid)
+}
+
 pub(super) fn target(
     root: &Path,
     net: &Net,
@@ -202,7 +279,15 @@ pub(super) fn target(
     } else {
         let handle = solstone_core_oauth::atproto_client::normalize_handle(input).ok_or(invalid)?;
         resolve_identity(net.http.as_ref(), net.dns.as_ref(), &handle, &net.plc)
-            .map_err(|_| Error(404, "journal.window.facets.experiences.error.find.link"))?
+            .map_err(|err| match err {
+                AtprotoClientError::HandleNotResolved | AtprotoClientError::InvalidIdentifier => {
+                    Error(404, "journal.window.facets.experiences.error.find.link")
+                }
+                _ => Error(
+                    502,
+                    "journal.window.facets.experiences.error.verify.account",
+                ),
+            })?
             .did
     };
     let members = AuthoritySpace::read(root, net, session, &authority, ATGRP_MEMBERS_SPACE_TYPE)?;
@@ -257,26 +342,56 @@ fn resolve_audience(
         .filter(|m| m.handle != m.did)
         .map(|m| (m.did.clone(), m.handle.clone()))
         .collect();
-    let unresolved: Vec<_> = audience
-        .iter()
-        .filter(|(did, (read, _))| *read && !handles.contains_key(*did))
-        .map(|(did, _)| did)
-        .collect();
-    let start = old
-        .and_then(|l| l.member_lookup_after.as_ref())
-        .map_or(0, |last| unresolved.partition_point(|did| *did <= last));
-    let mut last = None;
-    // A peer that stays offline must not spend every later pass's lookup budget.
-    for did in unresolved[start..]
-        .iter()
-        .chain(&unresolved[..start])
-        .take(HANDLE_BUDGET)
-        .copied()
-    {
-        if let Some(handle) = lookup(did) {
-            handles.insert(did.clone(), handle);
+    let mut unresolved: Vec<&String> = Vec::new();
+    let mut cached: Vec<&String> = Vec::new();
+    for (did, (read, _)) in &audience {
+        if !*read {
+            continue;
         }
-        last = Some(did.clone());
+        if handles.contains_key(did) {
+            cached.push(did);
+        } else {
+            unresolved.push(did);
+        }
+    }
+    let cursor = old.and_then(|l| l.member_lookup_after.as_ref());
+    let mut remaining = HANDLE_BUDGET;
+    let mut last = None;
+    // Prioritize unresolved DIDs first (rotating so offline peers cannot starve others),
+    // then spend any spare budget refreshing cached handles so handle changes converge.
+    if !unresolved.is_empty() {
+        let start = cursor.map_or(0, |after| unresolved.partition_point(|did| *did <= after));
+        for did in unresolved[start..]
+            .iter()
+            .chain(&unresolved[..start])
+            .take(remaining)
+            .copied()
+        {
+            if let Some(handle) = lookup(did) {
+                handles.insert(did.clone(), handle);
+            }
+            last = Some(did.clone());
+            remaining -= 1;
+        }
+    }
+    if remaining > 0 && !cached.is_empty() {
+        let start = cursor.map_or(0, |after| cached.partition_point(|did| *did <= after));
+        for did in cached[start..]
+            .iter()
+            .chain(&cached[..start])
+            .take(remaining)
+            .copied()
+        {
+            match lookup(did) {
+                Some(handle) => {
+                    handles.insert(did.clone(), handle);
+                }
+                None => {
+                    handles.remove(did);
+                }
+            }
+            last = Some(did.clone());
+        }
     }
     let members = audience
         .into_iter()
@@ -308,13 +423,13 @@ impl Context<'_, '_> {
         snap: &Snapshot,
         old: Option<&Link>,
         roster: Option<AuthoritySpace>,
-    ) -> Result<Link, Error> {
+    ) -> Result<(Link, Option<AuthorityCheckpoints>), Error> {
         let authority = space_authority(space)?;
         let writer = snap.writers.get(authority).ok_or(POLICY_ERROR)?;
         let Some(policy) = policy(writer).filter(|p| p["$type"] == ATGRP_POLICY_TYPE) else {
             let mut link = metadata(self.net, space, self.session.did, id, snap)?;
             link.moderation = moderation(writer, None, space);
-            return Ok(link);
+            return Ok((link, None));
         };
         let rules = grants(policy, false)?;
         let roster = match roster {
@@ -351,9 +466,7 @@ impl Context<'_, '_> {
             crate::cli::verified_handle(self.net, did)
         });
         let moderation = moderation(writer, Some(&roster.writer), space);
-        roster.save(self.root, authority)?;
-        meta.save(self.root, authority)?;
-        Ok(Link {
+        let link = Link {
             id: id.into(),
             account: self.session.did.into(),
             space: space.into(),
@@ -370,7 +483,22 @@ impl Context<'_, '_> {
             access_lost: false,
             suspended_writers: snap.suspended.clone(),
             moderation,
-        })
+        };
+        if serde_json::to_vec(&link)
+            .map(|b| b.len())
+            .unwrap_or(usize::MAX)
+            > links::MAX_LINK_BYTES
+        {
+            return Err(ROSTER_ERROR);
+        }
+        Ok((
+            link,
+            Some(AuthorityCheckpoints {
+                authority: authority.into(),
+                roster,
+                meta,
+            }),
+        ))
     }
 }
 
@@ -468,6 +596,18 @@ mod tests {
             members.iter().filter(|m| m.handle != m.did).count(),
             HANDLE_BUDGET
         );
+        // Once every member has a cached handle, spare budget refreshes stale handles.
+        let small: BTreeMap<_, _> = [("did:plc:alice".into(), (true, true))]
+            .into_iter()
+            .collect();
+        let cached_link: Link = serde_json::from_value(json!({
+            "id":"group", "account":"did:plc:owner", "space":"at:space/did:plc:group/app.solstone.memory.shared/3n2wamhgx6k2n",
+            "name":"Readers", "kind":"group","role":"writer","pending":false,
+            "members":[{"did":"did:plc:alice","name":"old.test","handle":"old.test","can_share":true}]
+        })).unwrap();
+        let (refreshed, _) =
+            resolve_audience(small, Some(&cached_link), |_| Some("new.test".into()));
+        assert_eq!(refreshed[0].handle, "new.test");
     }
 
     #[test]
@@ -606,28 +746,84 @@ mod tests {
     }
 
     #[test]
+    fn group_host_space_not_found_maps_to_404_not_502() {
+        use crate::space::tests::Routes;
+        use solstone_core_oauth::atproto::DpopKeyPair;
+
+        let root = tempfile::tempdir().unwrap();
+        let http = std::sync::Arc::new(Routes::new(vec![
+            (
+                "https://pds.test/xrpc/com.atproto.space.getDelegationToken",
+                200,
+                json!({"token":"deleg"}),
+            ),
+            (
+                "https://plc.test/did:plc:group",
+                200,
+                json!({"id":"did:plc:group","service":[{"id":"#atproto_pds","type":"AtprotoPersonalDataServer","serviceEndpoint":"https://group.test"}]}),
+            ),
+            (
+                "https://group.test/xrpc/com.atproto.space.authorizeSpaceSync",
+                400,
+                json!({"error":"SpaceNotFound"}),
+            ),
+        ]));
+        let net = Net::for_test(http);
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: net.http.as_ref(),
+            did: "did:plc:owner",
+            pds: "https://pds.test",
+            access_token: "test",
+            dpop_key: &key,
+            now_unix: 1,
+            nonce: Default::default(),
+        };
+        let err = AuthoritySpace::read(
+            root.path(),
+            &net,
+            &session,
+            "did:plc:group",
+            ATGRP_MEMBERS_SPACE_TYPE,
+        )
+        .err()
+        .expect("SpaceNotFound fails");
+        assert_eq!(err.0, 404);
+    }
+
+    #[test]
     fn moderation_respects_scope_writer_cid_and_expiration() {
         let space = "at:space/did:plc:group/app.solstone.memory.shared/3n2wamhgx6k2n";
         let did = "did:plc:peer";
         let path = "app.solstone.memory.experience/3n2wamhgx6k2o";
         let uri = format!("{space}/{did}/{path}");
+        let first_cid = "bafyreigzgrhazmmij5kv2t4g5mbs3z2dpuufjvbf3ix7e4liphntcntog4";
+        let second_cid = "bafyreie6ernxk35yc7c6ayhbn3ftfeeblx4nacuz2dieqdlis4zjvkpedu";
         let mut authority = Writer::default();
         let mut members = Writer::default();
         let label = |uri: &str| json!({"$type":crate::LABEL_COLLECTION,"val":"!takedown","cts":"2026-01-01T00:00:00Z","uri":uri});
         let mut pinned = label(&uri);
-        pinned["cid"] = "first".into();
+        pinned["cid"] = first_cid.into();
         put(&mut authority, "com.atproto.label.record/one", pinned);
+        let mut bogus_cid = label(&uri);
+        bogus_cid["cid"] = "not-a-valid-cid".into();
+        put(&mut authority, "com.atproto.label.record/bogus", bogus_cid);
+        put(
+            &mut authority,
+            "com.atproto.label.record/wrongcol",
+            label(&format!("{space}/{did}/app.solstone.memory.about/self")),
+        );
         put(&mut members, "com.atproto.label.record/two", label(&uri));
         let m = moderation(&authority, Some(&members), space);
-        assert!(m.hides(space, did, path, "first"));
-        assert!(!m.hides(space, did, path, "second"));
+        assert!(m.hides(space, did, path, first_cid));
+        assert!(!m.hides(space, did, path, second_cid));
         put(&mut members, "com.atproto.label.record/three", label(did));
-        assert!(moderation(&authority, Some(&members), space).hides(space, did, path, "second"));
+        assert!(moderation(&authority, Some(&members), space).hides(space, did, path, second_cid));
         let mut expired = label(did);
         expired["exp"] = "2000-01-01T00:00:00Z".into();
         put(&mut members, "com.atproto.label.record/three", expired);
-        assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, "second"));
+        assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, second_cid));
         authority.entries.clear();
-        assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, "first"));
+        assert!(!moderation(&authority, Some(&members), space).hides(space, did, path, first_cid));
     }
 }

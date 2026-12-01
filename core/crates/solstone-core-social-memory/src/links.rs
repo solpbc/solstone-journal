@@ -94,11 +94,26 @@ pub(crate) fn lock(root: &Path) -> Result<FileLock, Error> {
     })
 }
 
+pub(crate) const MAX_LINK_BYTES: usize = 2 * 1024 * 1024;
+const MAX_LINKS_SAVE_BYTES: usize = 12 * 1024 * 1024;
+
 pub fn list(root: &Path) -> Result<Vec<Link>, Error> {
     Ok(store::read(&root.join("social/links.json"))?.unwrap_or_default())
 }
 pub(crate) fn save(root: &Path, links: &[Link]) -> Result<(), Error> {
-    Ok(store::write(&root.join("social/links.json"), &links)?)
+    let encoded = serde_json::to_vec(&links).map_err(|_| {
+        Error(
+            500,
+            "journal.window.facets.experiences.error.read.or.save.sharing.settings",
+        )
+    })?;
+    if encoded.len() > MAX_LINKS_SAVE_BYTES {
+        return Err(Error(
+            413,
+            "journal.window.facets.experiences.error.read.or.save.sharing.settings",
+        ));
+    }
+    Ok(store::write_compact(&root.join("social/links.json"), &links)?)
 }
 
 pub(crate) fn network<T>(
@@ -585,8 +600,15 @@ fn close_signed(root: &Path, session: &Session<'_>, id: &str, leave: bool) -> Re
                 }) if matches!(
                     code.as_str(),
                     "SpaceDeleted" | "SpaceNotFound" | "RepoNotFound"
-                ) || (link.access_lost
-                    && matches!(code.as_str(), "AccountNotAuthorized" | "NotAuthorized")) => {}
+                ) || ((link.access_lost || (link.role == "reader" && !has_local_shares))
+                    && matches!(
+                        code.as_str(),
+                        "AccountNotAuthorized"
+                            | "NotAuthorized"
+                            | "ScopeMissingError"
+                            | "ScopeMissing"
+                            | "InsufficientScope"
+                    )) => {}
                 _ => {
                     return Err(Error(
                         502,
@@ -596,7 +618,7 @@ fn close_signed(root: &Path, session: &Session<'_>, id: &str, leave: bool) -> Re
             }
         }
     }
-    crate::sync::clear_link(root, link)?;
+    crate::sync::clear_link_with(root, link, &links)?;
     links.retain(|l| l.id != id);
     save(root, &links)?;
     Ok(())
@@ -783,12 +805,26 @@ mod tests {
             policy_kind: crate::ATGRP_POLICY_TYPE.into(),
             ..reader_link.clone()
         };
-        save(journal.path(), &[writer_link, reader_link, group_reader]).unwrap();
+        let group_reader_scope_missing = Link {
+            id: "group-reader-scope".into(),
+            ..group_reader.clone()
+        };
+        save(
+            journal.path(),
+            &[
+                writer_link,
+                reader_link,
+                group_reader,
+                group_reader_scope_missing,
+            ],
+        )
+        .unwrap();
 
         let clear = "https://bob.test/xrpc/com.atproto.space.clearRecords";
         let http = Routes::new(vec![
             (clear, 400, json!({"error":"RepoNotFound"})),
             (clear, 200, json!({})),
+            (clear, 403, json!({"error":"ScopeMissingError"})),
         ]);
         let key = DpopKeyPair::generate().unwrap();
         let session = Session {
@@ -803,9 +839,10 @@ mod tests {
         close_signed(journal.path(), &session, "joined-writer", false).unwrap();
         close_signed(journal.path(), &session, "joined-reader", false).unwrap();
         close_signed(journal.path(), &session, "group-reader", true).unwrap();
+        close_signed(journal.path(), &session, "group-reader-scope", true).unwrap();
         assert!(list(journal.path()).unwrap().is_empty());
         let requests = http.requests.lock().unwrap();
-        assert_eq!(requests.len(), 2);
+        assert_eq!(requests.len(), 3);
         for request in requests.iter() {
             assert_eq!(request.url, clear);
             let body: Value = serde_json::from_slice(request.body.as_ref().unwrap()).unwrap();

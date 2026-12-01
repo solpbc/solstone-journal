@@ -363,13 +363,16 @@ impl From<StartError> for Failure {
 
 fn par_scopes(scope: &str) -> Vec<String> {
     let group = format!("include:{}", crate::AUTH_GROUPS_PERMISSION_SET);
+    let group_suffix = format!(" {group}");
     let mut candidates = vec![scope.to_owned()];
     if let Some(no_blob) = scope.strip_suffix(" blob:image/*") {
         candidates.push(no_blob.into());
-        if let Some(base) = no_blob.strip_suffix(&format!(" {group}")) {
+        if let Some(base) = no_blob.strip_suffix(&group_suffix) {
             candidates.push(format!("{base} blob:image/*"));
             candidates.push(base.into());
         }
+    } else if let Some(base) = scope.strip_suffix(&group_suffix) {
+        candidates.push(base.into());
     }
     candidates
 }
@@ -710,11 +713,16 @@ fn group_read_scopes(scopes: &[String]) -> bool {
                 return false;
             }
             let mut any_authority = false;
+            let mut saw_action = false;
             let mut read = false;
             for field in query.split('&') {
                 match field {
                     "authority=*" => any_authority = true,
-                    "action=read" => read = true,
+                    "action=read" => {
+                        saw_action = true;
+                        read = true;
+                    }
+                    key if key.starts_with("action=") => saw_action = true,
                     key if key.starts_with("authority=") => return false,
                     key if key.starts_with("skey=") && key != "skey=*" && key != "skey=self" => {
                         return false;
@@ -722,7 +730,9 @@ fn group_read_scopes(scopes: &[String]) -> bool {
                     _ => {}
                 }
             }
-            any_authority && read
+            // @atproto/oauth-scopes omits `action=` when all default actions
+            // (read, create, update, delete) are granted, including org.atgrp.members.
+            any_authority && (!saw_action || read)
         })
     })
 }
@@ -1572,8 +1582,23 @@ mod tests {
     fn recognizes_only_group_read_grants_for_both_metadata_spaces() {
         let meta = "space:org.atgrp.meta?authority=*&action=read&skey=self";
         let members = "space:org.atgrp.members?skey=self&authority=*&collection=org.atgrp.confirmation&action=read&action=create";
+        // Real @atproto/oauth-scopes expansion omits `action=` when all default actions apply.
+        let members_default_actions =
+            "space:org.atgrp.members?authority=*&collection=org.atgrp.confirmation&skey=self";
         assert!(group_read_scopes(&[meta.into(), members.into()]));
+        assert!(group_read_scopes(&[
+            meta.into(),
+            members_default_actions.into()
+        ]));
         assert!(!group_read_scopes(&[meta.into()]));
+        assert!(!group_read_scopes(&[
+            meta.into(),
+            "space:org.atgrp.members?authority=*&skey=self&action=create".into()
+        ]));
+        assert!(!group_read_scopes(&[
+            meta.into(),
+            "space:org.atgrp.members?authority=*&skey=self&action=read_self".into()
+        ]));
         assert!(!group_read_scopes(&[
             meta.into(),
             members.replace("authority=*", "authority=did:plc:other")
@@ -1585,6 +1610,7 @@ mod tests {
         assert!(group_read_scopes(&[
             "space:*?authority=*&action=read".into()
         ]));
+        assert!(group_read_scopes(&["space:*?authority=*".into()]));
     }
 
     fn hosted_flow(rejected: usize) {
