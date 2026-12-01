@@ -366,11 +366,11 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
    *[other] ha provato { $count } volte da allora, più recente { $attempted_at }
 }
 
-journal.window.agents.connection.pause.description = { $agent_name } resta connesso e conserva i suoi ricordi e ciò che può vedere, ma non può leggere il tuo diario né usare i suoi ricordi finché non riattivi l'agente.
+journal.window.agents.connection.pause.description = { $agent_name } resta connesso e conserva i suoi ricordi e ciò che può vedere, ma non può leggere il tuo diario né usare i suoi ricordi finché non riprendi l'accesso.
 
 journal.window.agents.connection.pause.named = metti in pausa { $agent_name }
 
-journal.window.agents.connection.paused.disconnect.instead = se non usi più { $agent_name }, disconnettilo invece di riattivarlo.
+journal.window.agents.connection.paused.disconnect.instead = se non usi più { $agent_name }, disconnettilo invece di riprenderlo.
 
 journal.window.agents.connection.permissions.change = { $agent_name } vede la modifica la prossima volta che chiede qualcosa; le richieste già in corso finiscono secondo la scelta precedente.
 
@@ -390,7 +390,7 @@ journal.window.agents.connection.request.tool = ha usato { $tool_name }
 
 journal.window.agents.connection.request.waiting = ancora niente. chiedi a { $agent_name } qualcosa che può trovare nel tuo diario, e ogni richiesta compare qui quando arriva.
 
-journal.window.agents.connection.resume.named = riattiva { $agent_name }
+journal.window.agents.connection.resume.named = riprendi { $agent_name }
 
 journal.window.agents.connection.revoke.key.confirmation = vuoi revocare questa chiave? ciò che l'agente ha già letto resta con lui. la sua attività e i suoi ricordi restano nel tuo diario.
 
@@ -778,7 +778,7 @@ journal.window.agents.service.not.accepted = { $slot1 } non ha accettato la rich
 
 journal.window.agents.service.not.accepted.address.kept = { $slot1 } non ha accettato la richiesta di questo diario. se non hai ancora consentito { $slot1 } per questo diario, disattiva { $slot1 } e riattivalo per farlo. il tuo indirizzo è conservato, e il tuo diario continua a provare da solo.
 
-journal.window.agents.service.offline = il tuo diario ora è offline. i tuoi agenti potranno connettersi quando tornerà online
+journal.window.agents.service.offline = il tuo diario ora non è in linea. i tuoi agenti potranno connettersi quando tornerà in linea
 
 journal.window.agents.service.retrying = il diario continua a provare da solo
 
@@ -1040,7 +1040,7 @@ journal.window.agents.visible.text.it.may.see = può vedere
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = stampa "ready" quando ha finito.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = l'agente resta connesso e conserva i suoi ricordi e ciò che può vedere, ma non può leggere il tuo diario né usare i suoi ricordi finché non lo riattivi.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = l'agente resta connesso e conserva i suoi ricordi e ciò che può vedere, ma non può leggere il tuo diario né usare i suoi ricordi finché non riprendi l'accesso.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = funziona una volta e scade dopo 10 minuti.
 
