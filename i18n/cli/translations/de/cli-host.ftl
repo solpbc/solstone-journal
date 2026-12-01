@@ -2395,115 +2395,115 @@ journal.cli.host.service.ready.timeout = Dienst wurde nicht innerhalb von 120 Se
 journal.cli.host.service.recheck.stale.launchd.unit = veraltete { $launchd }-Unit erneut prüfen: { $error }
 
 journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: eine andere Unit antwortet auf diesen Namen. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: unter diesem Namen ist eine andere Unit registriert. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: der Launch Agent ist nicht der, den journal verwaltet. journal überschreibt ihn nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: der Launch Agent wird nicht vom Journal verwaltet. das Journal überschreibt ihn nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: das Programm des Launch Agents ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: das Programm des Launch Agents ist kein Journal-Launcher. das Journal überschreibt das Programm nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: die Unit trägt ein Drop-in, das journal nicht geschrieben hat. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: die Unit enthält ein Drop-in, das das Journal nicht geschrieben hat. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: die Unit-Datei ist nicht die, die journal verwaltet. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: das Journal verwaltet eine andere Unit-Datei. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: die Unit ist in einem unerwarteten Zustand. journal überschreibt sie nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: die Unit ist in einem unerwarteten Zustand. das Journal überschreibt sie nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Bereinigen des veralteten launchd-Dienstes selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [install] Installation des Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe die Installation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [operate] Betrieb des Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe den Betrieb selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe den Start nach dem Ändern des Journal-Ordners selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [status] Status des Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe den Status selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [stop] Stoppen des Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Stoppen selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [uninstall] Deinstallation des Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe die Deinstallation selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [up] up des Dienstes abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das up selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-    [verify-service-stop] Überprüfen des Dienststopps abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Dienststopps selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
-   *[verify-unload] Überprüfen des Entladens abgelehnt: das ExecStart der Unit ist kein journal-Launcher. journal überschreibt es nicht. Wenn das beabsichtigt ist, schließe das Überprüfen des Entladens selbst ab -- unter Linux: `{ $restart_command }` -- und bestätige dann den laufenden Build mit `{ $inspect_command }`
+    [change-journal-folder] Journal-Ordner ändern abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [install] Dienst installieren abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [operate] Dienst betreiben abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [status] Dienststatus abfragen abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [stop] Dienst stoppen abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [uninstall] Dienst deinstallieren abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [up] up ausführen abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde abgelehnt: ExecStart der Unit verweist auf keinen Journal-Launcher. das Journal überschreibt die Unit nicht. Falls das beabsichtigt ist, führe den Vorgang selbst zu Ende. Führe unter Linux `{ $restart_command }` aus und prüfe mit `{ $inspect_command }`, welcher Build läuft
     }
 
 journal.cli.host.service.registration.unknown = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [install] Installation des Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [operate] Betrieb des Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [status] Status des Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [stop] Stoppen des Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [uninstall] Deinstallation des Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [up] up des Dienstes: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-    [verify-service-stop] Überprüfen des Dienststopps: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
-   *[verify-unload] Überprüfen des Entladens: die Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [change-journal-folder] Journal-Ordner ändern: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [install] Dienst installieren: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [operate] Dienst betreiben: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [status] Dienststatus abfragen: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [stop] Dienst stoppen: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [uninstall] Dienst deinstallieren: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [up] up ausführen: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist: Dienstregistrierung konnte nicht geprüft werden: { $cause }
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde: Dienstregistrierung konnte nicht geprüft werden: { $cause }
     }
 
 journal.cli.host.service.remove.service.unit = Dienst-Unit entfernen: { $error }
@@ -2516,17 +2516,17 @@ journal.cli.host.service.removed.stale.launchd.plist = veraltete { $launchd }-pl
 
 journal.cli.host.service.removed.stale.service.registration = veraltete Dienstregistrierung entfernt
 
-journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = Launcher für die Routenreparatur des Dienstes ist keine ausführbare reguläre Datei
+journal.cli.host.service.route.repair.service.launcher.is.not.an.executable.regular = Reparatur des Startpfads: Der Dienst-Launcher ist keine ausführbare reguläre Datei
 
-journal.cli.host.service.route.repair.service.launcher.is.unavailable = Launcher für die Routenreparatur des Dienstes ist nicht verfügbar: { $error }
+journal.cli.host.service.route.repair.service.launcher.is.unavailable = Reparatur des Startpfads: Der Dienst-Launcher ist nicht verfügbar: { $error }
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = Dienst-Unit für die Routenreparatur hat ein ungültiges Befehlsende
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.command.tail = Reparatur des Startpfads: Die Dienst-Unit enthält ungültige Befehlsargumente nach dem Launcher
 
-journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = Dienst-Unit für die Routenreparatur hat ein ungültiges { $exec_start }
+journal.cli.host.service.route.repair.service.unit.has.an.invalid.execstart = Reparatur des Startpfads: Die Dienst-Unit enthält ein ungültiges { $exec_start }
 
-journal.cli.host.service.route.repair.service.unit.has.no.execstart = Dienst-Unit für die Routenreparatur hat kein { $exec_start }
+journal.cli.host.service.route.repair.service.unit.has.no.execstart = Reparatur des Startpfads: In der Dienst-Unit fehlt { $exec_start }
 
-journal.cli.host.service.route.repair.service.unit.is.not.utf = Dienst-Unit für die Routenreparatur ist nicht UTF-8
+journal.cli.host.service.route.repair.service.unit.is.not.utf = Reparatur des Startpfads: Die Dienst-Unit ist nicht in UTF-8 codiert
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = führe '{ $setup }' oder '{ $install }' aus, um ihn zu installieren.
 
@@ -2548,7 +2548,7 @@ journal.cli.host.service.service.command.wait.failed = Warten auf den Dienstbefe
 
 journal.cli.host.service.service.directory.contains.unsafe.component = Dienstverzeichnis enthält eine unsichere Komponente
 
-journal.cli.host.service.service.directory.escaped.home = Dienstverzeichnis hat das Home-Verzeichnis verlassen
+journal.cli.host.service.service.directory.escaped.home = Dienstverzeichnis liegt außerhalb des Home-Verzeichnisses
 
 journal.cli.host.service.service.enabled = Dienst aktiviert
 
@@ -2556,7 +2556,7 @@ journal.cli.host.service.service.health.path.is.not.a.real.directory = Zustandsp
 
 journal.cli.host.service.service.home = Dienst-Home: { $error }
 
-journal.cli.host.service.service.install.could.not.resolve.journal = Dienstinstallation: journal konnte nicht aufgelöst werden
+journal.cli.host.service.service.install.could.not.resolve.journal = Dienstinstallation: Journal konnte nicht ermittelt werden
 
 journal.cli.host.service.service.install.current.executable.has.no.directory = Dienstinstallation: aktuelle Programmdatei hat kein Verzeichnis
 
@@ -2582,7 +2582,7 @@ journal.cli.host.service.service.not.installed = Dienst: nicht installiert
 
 journal.cli.host.service.service.not.installed.run.solstone.journal.service.install.first = Dienst nicht installiert. führe zuerst '{ $install }' aus.
 
-journal.cli.host.service.service.path.is.not.utf = Dienstpfad ist nicht UTF-8
+journal.cli.host.service.service.path.is.not.utf = Dienstpfad ist nicht in UTF-8 codiert
 
 journal.cli.host.service.service.registration.has.no.matching.managed.file = Dienstregistrierung hat keine passende verwaltete Datei
 
@@ -2591,17 +2591,17 @@ journal.cli.host.service.service.registration.has.no.valid.port = Dienstregistri
 journal.cli.host.service.service.restarted = Dienst neu gestartet
 
 journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
-    [change-journal-folder] Ändern des Journal-Ordners für den Dienst: Zustand der Laufzeitumgebung war unerwartet
-    [clean-stale-launchd-service] Bereinigen des veralteten launchd-Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [install] Installation des Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [operate] Betrieb des Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [start-after-changing-journal-folder] Start nach dem Ändern des Journal-Ordners: Zustand der Laufzeitumgebung war unerwartet
-    [status] Status des Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [stop] Stoppen des Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [uninstall] Deinstallation des Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [up] up des Dienstes: Zustand der Laufzeitumgebung war unerwartet
-    [verify-service-stop] Überprüfen des Dienststopps: Zustand der Laufzeitumgebung war unerwartet
-   *[verify-unload] Überprüfen des Entladens: Zustand der Laufzeitumgebung war unerwartet
+    [change-journal-folder] Journal-Ordner ändern: unerwarteter Betriebszustand des Dienstes
+    [clean-stale-launchd-service] veralteten launchd-Dienst bereinigen: unerwarteter Betriebszustand des Dienstes
+    [install] Dienst installieren: unerwarteter Betriebszustand des Dienstes
+    [operate] Dienst betreiben: unerwarteter Betriebszustand des Dienstes
+    [start-after-changing-journal-folder] Dienst nach Änderung des Journal-Ordners starten: unerwarteter Betriebszustand des Dienstes
+    [status] Dienststatus abfragen: unerwarteter Betriebszustand des Dienstes
+    [stop] Dienst stoppen: unerwarteter Betriebszustand des Dienstes
+    [uninstall] Dienst deinstallieren: unerwarteter Betriebszustand des Dienstes
+    [up] up ausführen: unerwarteter Betriebszustand des Dienstes
+    [verify-service-stop] prüfen, ob der Dienst gestoppt ist: unerwarteter Betriebszustand des Dienstes
+   *[verify-unload] prüfen, ob der Dienst aus launchd entladen wurde: unerwarteter Betriebszustand des Dienstes
     }
 
 journal.cli.host.service.service.started = Dienst gestartet
@@ -2616,37 +2616,37 @@ journal.cli.host.service.service.stdout.unavailable = stdout des Dienstes nicht 
 
 journal.cli.host.service.service.stopped = Dienst gestoppt
 
-journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = Dienst gestoppt, aber sein Bereitschaftszustand konnte nicht entfernt werden: { $error }
+journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = Dienst gestoppt, aber die Bereitschaftsmeldung konnte nicht gelöscht werden: { $error }
 
 journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = Dienst-Unit vor der Veröffentlichung geändert; nichts wurde geschrieben
 
-journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = Dienst-Unit während des Vorgangs geändert; Ersatz bewahrt
+journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = Dienst-Unit hat sich während des Vorgangs geändert. Die neue Datei blieb erhalten
 
 journal.cli.host.service.service.unit.has.no.parent = Dienst-Unit hat kein übergeordnetes Verzeichnis
 
-journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = Dienst-Unit hat keinen vertrauenswürdigen Home-Vorfahren
+journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = kein vertrauenswürdiges Home-Verzeichnis im Pfad der Dienst-Unit gefunden
 
 journal.cli.host.service.service.unit.publication.failed = Veröffentlichung der Dienst-Unit fehlgeschlagen: { $error }
 
-journal.cli.host.service.service.unit.published.with.uncertain.durability = Dienst-Unit mit unsicherer Dauerhaftigkeit veröffentlicht: { $other }
+journal.cli.host.service.service.unit.published.with.uncertain.durability = Dienst-Unit geschrieben. Ob die Änderung dauerhaft gespeichert ist, ließ sich nicht bestätigen: { $other }
 
 journal.cli.host.service.service.was.not.installed = Dienst war nicht installiert
 
 journal.cli.host.service.sign.in.invalid = Fehler: { $flag } erwartet { $literal } oder { $literal_3 }
 
-journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = veraltete { $launchd }-plist während der Bereinigung geändert; { $path } bewahrt
+journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = veraltete { $launchd }-Plist hat sich bei der Bereinigung geändert. { $path } blieb erhalten
 
-journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = veraltete { $launchd }-Unit hat eine fremde Beschriftung
+journal.cli.host.service.stale.launchd.unit.has.a.foreign.label = veraltete { $launchd }-Unit hat ein fremdes Label
 
 journal.cli.host.service.stale.launchd.unit.has.conflicting.program.fields = veraltete { $launchd }-Unit hat widersprüchliche Programmfelder
 
-journal.cli.host.service.stale.launchd.unit.has.no.label = veraltete { $launchd }-Unit hat keine Beschriftung
+journal.cli.host.service.stale.launchd.unit.has.no.label = veraltete { $launchd }-Unit hat kein Label
 
 journal.cli.host.service.stale.launchd.unit.has.no.launcher = veraltete { $launchd }-Unit hat keinen Launcher
 
 journal.cli.host.service.stale.launchd.unit.is.foreign.or.unrecognized = veraltete { $launchd }-Unit ist fremd oder unerkannt
 
-journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = veraltete { $launchd }-Unit ist kein Dictionary
+journal.cli.host.service.stale.launchd.unit.is.not.a.dictionary = veraltete { $launchd }-Unit enthält kein Dictionary
 
 journal.cli.host.service.state.running = Zustand: läuft ({ $manager })
 
@@ -2654,15 +2654,15 @@ journal.cli.host.service.state.stopped = Zustand: gestoppt
 
 journal.cli.host.service.subcommand.unknown = unbekannter Unterbefehl: { $value }; verfügbar: { $literal }
 
-journal.cli.host.service.systemd.observation.was.not.utf = { $systemd }-Beobachtung war nicht UTF-8
+journal.cli.host.service.systemd.observation.was.not.utf = Statusdaten von { $systemd } waren nicht in UTF-8 codiert
 
 journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = der vorherige Dienst wurde vor dem Ersatz nicht gestoppt
 
-journal.cli.host.service.the.solstone.executable.has.no.containing.directory = die { $solstone }-Programmdatei hat kein übergeordnetes Verzeichnis
+journal.cli.host.service.the.solstone.executable.has.no.containing.directory = Verzeichnis der { $solstone }-Programmdatei fehlt
 
 journal.cli.host.service.unit.exceeds.mib = Unit überschreitet 1 MiB
 
-journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = Unit-Pfad hat keinen vertrauenswürdigen Home-Vorfahren
+journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = kein vertrauenswürdiges Home-Verzeichnis im Unit-Pfad gefunden
 
 journal.cli.host.service.unrecognized.systemd.active.substate.pair = unerkanntes active/substate-Paar von { $systemd }
 
@@ -2674,11 +2674,11 @@ journal.cli.host.service.windows.only = dieser Dienstbefehl ist nur unter Window
 
 journal.cli.host.service.wrote = { $path } geschrieben
 
-journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }Bindung:{ $space_14 }{ $address }
+journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }Bind-Adresse:{ $space_14 }{ $address }
 
 journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: Fehler: Argument { $literal }: ungültige Auswahl: '{ $value }' (wähle aus { $literal_3 })
 
-journal.cli.host.settings.convey.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }Status der convey-Bindung und der Dashboard-{ $term } anzeigen{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
+journal.cli.host.settings.convey.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }Bind-Adresse von convey und Status der Dashboard-{ $term } anzeigen{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
 journal.cli.host.settings.convey.usage = Verwendung: { $syntax }{ $line_break }
 
@@ -2708,7 +2708,7 @@ journal.cli.host.spl.service.spl.service.failed = spl-Dienst fehlgeschlagen: { $
 
 journal.cli.host.spl.usage = Verwendung: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = Verwendung: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Zustand des Journal-Systems überwachen{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }-Port (0 = verfügbaren Port automatisch wählen){ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Täglichen Verarbeitungslauf um Mitternacht deaktivieren{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Den { $term_17 }-Server nicht starten (manuell ausführen zum{ $line_break }{ $spaces_21 }Debuggen){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }Das Relay des privaten Netzwerks nicht starten{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }Die Webanwendung von { $term } nicht starten{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }Die Zeitplan-Engine nicht initialisieren oder ausführen{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Den direkten Elternprozess am Leben halten{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Diesen Pfad als Journal-Wurzel verwenden statt der normalen{ $line_break }{ $spaces_21 }Auflösung des Journals.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Tür-Port des gekoppelten Geräts (Standard: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Debug-Protokollierung aktivieren{ $line_break }
+journal.cli.host.start.help = Verwendung: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }Zustand des Journal-Systems überwachen{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }-Port (0 = verfügbaren Port automatisch wählen){ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Täglichen Verarbeitungslauf um Mitternacht deaktivieren{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Den { $term_17 }-Server nicht starten (manuell ausführen zum{ $line_break }{ $spaces_21 }Debuggen){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }Das Relay des privaten Netzwerks nicht starten{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }Die Webanwendung von { $term } nicht starten{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }Die Zeitplan-Engine nicht initialisieren oder ausführen{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }Erfordert, dass der direkte Elternprozess weiterläuft{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }Diesen Pfad als Journal-Wurzel verwenden statt der normalen{ $line_break }{ $spaces_21 }Auflösung des Journals.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Verbindungsport für gekoppelte Geräte (Standard: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }Debug-Protokollierung aktivieren{ $line_break }
 
 journal.cli.host.start.usage = Verwendung: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
@@ -2728,21 +2728,21 @@ journal.cli.host.supervisor.binding.journal.token = Journal-Token: { $error }
 
 journal.cli.host.supervisor.binding.owner.storage = dein Speicher: { $error }
 
-journal.cli.host.supervisor.binding.root.token = Wurzel-Token: { $error }
+journal.cli.host.supervisor.binding.root.token = Token des Stammverzeichnisses: { $error }
 
 journal.cli.host.supervisor.binding.saved.binding = gespeicherte Bindung: { $error }
 
 journal.cli.host.supervisor.binding.unreadable = die gespeicherte Installationsbindung konnte nicht geladen werden
 
-journal.cli.host.supervisor.help = Verwendung: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Zustand des Journal-Systems überwachen{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }-Port (0 = verfügbaren Port automatisch wählen){ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Täglichen Verarbeitungslauf um Mitternacht deaktivieren{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Den { $term_17 }-Server nicht starten (manuell ausführen zum{ $line_break }{ $spaces_21 }Debuggen){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Das Relay des privaten Netzwerks nicht starten{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Die Webanwendung von { $term } nicht starten{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Die Zeitplan-Engine nicht initialisieren oder ausführen{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Diesen Pfad als Journal-Wurzel verwenden statt der normalen{ $line_break }{ $spaces_21 }Auflösung des Journals.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Tür-Port des gekoppelten Geräts (Standard: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Debug-Protokollierung aktivieren{ $line_break }
+journal.cli.host.supervisor.help = Verwendung: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Zustand des Journal-Systems überwachen{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }-Port (0 = verfügbaren Port automatisch wählen){ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Täglichen Verarbeitungslauf um Mitternacht deaktivieren{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Den { $term_17 }-Server nicht starten (manuell ausführen zum{ $line_break }{ $spaces_21 }Debuggen){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Das Relay des privaten Netzwerks nicht starten{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Die Webanwendung von { $term } nicht starten{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Die Zeitplan-Engine nicht initialisieren oder ausführen{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Diesen Pfad als Journal-Wurzel verwenden statt der normalen{ $line_break }{ $spaces_21 }Auflösung des Journals.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Verbindungsport für gekoppelte Geräte (Standard: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Debug-Protokollierung aktivieren{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = Neuinstallieren oder Deinstallieren entfernt diesen Programmordner. Wähle einen Ort für das Journal außerhalb davon. Wenn dein Journal schon dort liegt, beende die Journal-App. Wenn die Ersteinrichtung abgeschlossen ist, führe `{ $stop }` aus, danach `{ $uninstall }`, und warte, bis es gelingt. Verschiebe den ganzen Journal-Ordner vor dem Neuinstallieren oder Deinstallieren aus dem Programmordner und wähle dann seinen neuen Ort mit `{ $setup }`, wobei du { $path } durch seinen neuen Ort ersetzt.
+journal.cli.host.supervisor.journal.program.folder = Bei einer Neuinstallation oder Deinstallation wird dieser Programmordner gelöscht. Wähle einen Ort für das Journal außerhalb davon. Wenn dein Journal schon dort liegt, beende die Journal-App. Wenn die Ersteinrichtung abgeschlossen ist, führe `{ $stop }` aus, danach `{ $uninstall }`, und warte, bis es gelingt. Verschiebe den ganzen Journal-Ordner vor dem Neuinstallieren oder Deinstallieren aus dem Programmordner und wähle dann seinen neuen Ort mit `{ $setup }`, wobei du { $path } durch seinen neuen Ort ersetzt.
 
 journal.cli.host.supervisor.journal.token.mismatch = diese Installation konnte nicht überprüft werden.{ $line_break }führe `{ $setup }` aus, um sie zu prüfen. wenn die Ersteinrichtung erfolgreich endet, versuch es noch einmal.{ $line_break }Details: die gespeicherte Installationsbindung gehört zu einem anderen Journal
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } ist der Befehl zum Starten des Servers (nimmt einen Port). Für den Lebenszyklus verwende: { $service_verb }. Meintest du: { $requested }?
 
-journal.cli.host.supervisor.recovery.closing = dieser Start konnte nicht fortgesetzt werden.{ $line_break }{ $line_break }der letzte Lauf fährt noch herunter. warte einen Moment, dann versuch es noch einmal.{ $line_break }{ $line_break }deine Erinnerungen sind unberührt.{ $line_break }
+journal.cli.host.supervisor.recovery.closing = dieser Start konnte nicht fortgesetzt werden.{ $line_break }{ $line_break }der letzte Lauf fährt noch herunter. warte einen Moment, dann versuch es noch einmal.{ $line_break }{ $line_break }deine Erinnerungen sind unverändert.{ $line_break }
 
 journal.cli.host.supervisor.recovery.coordinator.retirement.unverified = Details: ein Helferprozess konnte nicht als gestoppt bestätigt werden
 
@@ -2754,11 +2754,11 @@ journal.cli.host.supervisor.recovery.initial.admission.handshake = Details: ein 
 
 journal.cli.host.supervisor.recovery.launch = Details: ein Helferprozess konnte nicht gestartet werden
 
-journal.cli.host.supervisor.recovery.retry = dieser Start konnte nicht fortgesetzt werden.{ $line_break }{ $line_break }warte einen Moment, dann versuch es noch einmal.{ $line_break }{ $line_break }deine Erinnerungen sind unberührt.{ $line_break }
+journal.cli.host.supervisor.recovery.retry = dieser Start konnte nicht fortgesetzt werden.{ $line_break }{ $line_break }warte einen Moment, dann versuch es noch einmal.{ $line_break }{ $line_break }deine Erinnerungen sind unverändert.{ $line_break }
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = Laufzeitumgebung von supervisor nicht verfügbar: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = Erfassung des supervisor-Dienstes nicht verfügbar: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = Ausgabe des Supervisor-Dienstes kann nicht erfasst werden: { $error }
 
 journal.cli.host.supervisor.usage = Verwendung: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
@@ -2808,7 +2808,7 @@ journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = dieses { $literal_1 }-Konto ist nicht berechtigt
 
-journal.cli.host.thinking.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Spur fürs Denken des Journals wählen oder die Authentifizierung von { $term } verwalten.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }Spur fürs Denken setzen ({ $literal }, { $literal_10 } oder { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }Anmeldung und Token von { $term } verwalten{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }
+journal.cli.host.thinking.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Modus fürs Denken des Journals wählen oder die Authentifizierung von { $term } verwalten.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }Modus fürs Denken setzen ({ $literal }, { $literal_10 } oder { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }Anmeldung und Token von { $term } verwalten{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
 journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = Konto stimmt nicht überein: führe '{ $literal_1 }' aus
 
@@ -2822,13 +2822,13 @@ journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = bei { $liter
 
 journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = bei { $literal_1 } abgemeldet.{ $line_break }Um die Abmeldung abzuschließen, trenne solstone in den Einstellungen deines { $literal_1 }-Kontos.
 
-journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = Tarifnutzung: abgelehnt
+journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = Nutzung des Tarifs: abgelehnt
 
 journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = Status: nicht angemeldet
 
 journal.cli.host.thinking.run.chatgpt.status.status.signed.in = Status: angemeldet
 
-journal.cli.host.thinking.set.lane.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Spur fürs Denken setzen, die { $literal } verwendet.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }Zu aktivierende Spur fürs Denken.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }{ $argument }-Anbieter: { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } oder { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Name des Cloud-{ $argument }-Modells{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }Journal-Wurzel{ $line_break }
+journal.cli.host.thinking.set.lane.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Modus fürs Denken setzen, die { $literal } verwendet.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }Zu aktivierende Modus fürs Denken.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }{ $argument }-Anbieter: { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } oder { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Name des Cloud-{ $argument }-Modells{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }Journal-Wurzel{ $line_break }
 
 journal.cli.host.thinking.set.lane.usage = Verwendung: { $syntax }{ $line_break }
 
@@ -2836,7 +2836,7 @@ journal.cli.host.thinking.usage = Verwendung: { $syntax }{ $line_break }
 
 journal.cli.host.top.failure = { $command_solstone_journal } top: { $error }
 
-journal.cli.host.top.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Interaktive Aktivität von Dienst, Beobachtung, Aufgabe und brain anzeigen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Debug-Ausgabe aktivieren{ $line_break }
+journal.cli.host.top.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Aktivität von Diensten, Beobachtung, Aufgaben und Denken interaktiv anzeigen.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }ausführliche Ausgabe aktivieren{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Debug-Ausgabe aktivieren{ $line_break }
 
 journal.cli.host.top.usage = Verwendung: { $syntax }{ $line_break }
 
@@ -2844,9 +2844,9 @@ journal.cli.host.up.help = Verwendung: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.host.usage.commands = Verwendung:{ $line_break }{ $commands }
 
-journal.cli.host.warm.development = Ein GAP ist ein Geschwisterelement im Entwicklungs-Layout, das nicht gebaut und daher nicht ausgeführt wurde; es wird namentlich gemeldet, lässt warm aber nicht fehlschlagen.
+journal.cli.host.warm.development = Ein GAP kennzeichnet eine Komponente neben der Entwicklungs-Binärdatei, die nicht gebaut und deshalb nicht ausgeführt wurde. warm nennt die Komponente und wertet das nicht als Fehler.
 
-journal.cli.host.warm.inventory = warm prüft die { $count } nativen Binärdateien, die die Paketierungsblätter von maturin { $bindings } des Hosts deklarieren.
+journal.cli.host.warm.inventory = Warm prüft die { $count } nativen Binärdateien, die in den maturin-{ $bindings }-Paketen des Host-Werkzeugs deklariert sind.
 
 journal.cli.host.warm.linux.dynamic = Unter Linux laden { $solstone_core_speakers_analyze } und { $solstone_core_vad_analyze } das mitgelieferte { $onnx } dynamisch, und { $solstone_core_vulkan_probe } lädt den { $vulkan }-Loader des Hosts dynamisch. warm weist ihre Loader-Auflösung ebenso wie ihren Start nach. { $solstone_core_describe } wird hier weder als statisch noch als dynamisch behauptet; die Wheel-Prüfung verbietet nur, dass { $ffmpeg } dynamisch gelinkt ist.
 
@@ -2883,8 +2883,8 @@ journal.cli.host.warm.row.signal = CANNOT LOAD { $binary }: durch Signal { $sign
 journal.cli.host.warm.row.spawn = CANNOT LOAD { $binary }: Start von { $path } fehlgeschlagen: { $error }
 
 journal.cli.host.warm.summary = { $quantity ->
-    [one] Zusammenfassung: { $ran } gelaufen, { $missing } fehlend, { $cannot_load } nicht ladbar, { $gaps } Lücke, { $not_applicable } nicht anwendbar.
-   *[other] Zusammenfassung: { $ran } gelaufen, { $missing } fehlend, { $cannot_load } nicht ladbar, { $gaps } Lücken, { $not_applicable } nicht anwendbar.
+    [one] Zusammenfassung: { $ran } ausgeführt, { $missing } fehlend, { $cannot_load } nicht ladbar, { $gaps } Lücke, { $not_applicable } nicht anwendbar.
+   *[other] Zusammenfassung: { $ran } ausgeführt, { $missing } fehlend, { $cannot_load } nicht ladbar, { $gaps } Lücken, { $not_applicable } nicht anwendbar.
     }
 
 journal.cli.host.warm.unresolved = { $space_2 }ungelöste Bibliothek: { $library }
@@ -2901,49 +2901,49 @@ journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = Frist vor der Deinstallation liegt außerhalb des Bereichs
 
-journal.cli.host.windows.service.cannot.identify.one.running.service.task = kann nicht genau eine laufende Dienstaufgabe erkennen
+journal.cli.host.windows.service.cannot.identify.one.running.service.task = es konnte keine einzelne laufende Dienstaufgabe ermittelt werden
 
-journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = Verzeichnis der Aufgabenartefakte kann nicht aufgelöst werden
+journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = Verzeichnis für die Dateien der Aufgabe konnte nicht ermittelt werden
 
-journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = saubere Deinstallation erfordert eine übernommene Installationsidentität
+journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = für die vollständige Deinstallation ist eine übernommene Installationsidentität erforderlich
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = vorherige Aktualisierungsabsicht konnte nicht entfernt werden: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = Wiederaufnahme bei der { $literal_windows }-Anmeldung konnte nicht entfernt werden: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = Fortsetzung des Dienstes bei der { $literal_windows }-Anmeldung konnte nicht entfernt werden: { $error }
 
-journal.cli.host.windows.service.could.not.consume.update.intent = Aktualisierungsabsicht konnte nicht verbraucht werden: { $error }
+journal.cli.host.windows.service.could.not.consume.update.intent = vorgemerkte Aktualisierung konnte nicht übernommen werden: { $error }
 
 journal.cli.host.windows.service.could.not.inspect.current.executable = aktuelle Programmdatei konnte nicht untersucht werden: { $error }
 
 journal.cli.host.windows.service.could.not.load.installation.binding = Installationsbindung konnte nicht geladen werden: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = Basis von dir konnte nicht gefunden werden: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = Basisverzeichnis des Benutzers konnte nicht ermittelt werden: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = Wiederaufnahme bei der { $literal_windows }-Anmeldung konnte nicht vorbereitet werden: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = Fortsetzung des Dienstes bei der { $literal_windows }-Anmeldung konnte nicht eingerichtet werden: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = Datensatz der Aktualisierungsabsicht konnte nicht gelesen werden: { $error }
 
 journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = Identitätswurzel konnte nicht aus dem Verzeichnis der Programmdatei aufgelöst werden
 
-journal.cli.host.windows.service.could.not.resolve.root.token = Wurzel-Token konnte nicht aufgelöst werden: { $error }
+journal.cli.host.windows.service.could.not.resolve.root.token = Token des Stammverzeichnisses konnte nicht ermittelt werden: { $error }
 
 journal.cli.host.windows.service.could.not.resolve.uninstall.root = Deinstallationswurzel konnte nicht aufgelöst werden
 
-journal.cli.host.windows.service.could.not.retrieve.user.sid = User { $literal_sid } konnte nicht abgerufen werden: { $error }
+journal.cli.host.windows.service.could.not.retrieve.user.sid = die { $literal_sid } des Benutzers konnte nicht abgerufen werden: { $error }
 
 journal.cli.host.windows.service.could.not.write.update.intent.record = Datensatz der Aktualisierungsabsicht konnte nicht geschrieben werden: { $error }
 
-journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = Stoppanfrage von direct-worker: { $termination }; Beobachtung von direct-worker: { $observed }
+journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = Anfrage zum Stoppen des direkten Worker-Prozesses: { $termination }; beobachteter Zustand: { $observed }
 
 journal.cli.host.windows.service.error.invalid.port = Fehler: ungültiger Port '{ $port }'
 
-journal.cli.host.windows.service.installation.identity.census.is.unreadable = Zensus der Installationsidentität ist unlesbar
+journal.cli.host.windows.service.installation.identity.census.is.unreadable = Verzeichnis der Installationsidentitäten kann nicht gelesen werden
 
 journal.cli.host.windows.service.installation.provider.location.is.unavailable = Ort des Installationsanbieters ist nicht verfügbar
 
 journal.cli.host.windows.service.installed.command.contains.invalid.text = installierter Befehl enthält ungültigen Text
 
-journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback = Aktion der installierten Aufgabe stimmte nicht mit ihrer Rücklesung überein
+journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback = ausgelesene Aktion der installierten Aufgabe weicht von der konfigurierten Aktion ab
 
 journal.cli.host.windows.service.is.registered.expected = { $registered } ist registriert, erwartet { $expected }
 
@@ -2951,15 +2951,15 @@ journal.cli.host.windows.service.it.belongs.to.a.different.installation.of.the.j
 
 journal.cli.host.windows.service.it.is.registered.to.another.account = es ist für ein anderes Konto registriert
 
-journal.cli.host.windows.service.it.runs.the.journal.at.expected = es führt das Journal unter { $registered } aus, erwartet { $journal }
+journal.cli.host.windows.service.it.runs.the.journal.at.expected = es startet das Journal unter { $registered }; erwartet wurde { $journal }
 
-journal.cli.host.windows.service.journal = journal: { $error }
+journal.cli.host.windows.service.journal = Journal: { $error }
 
 journal.cli.host.windows.service.journal.path.contains.invalid.text = der Journalpfad enthält ungültigen Text
 
-journal.cli.host.windows.service.native.process.birth.changed = die native Prozessgeburt hat sich geändert
+journal.cli.host.windows.service.native.process.birth.changed = Erstellungszeitpunkt des nativen Prozesses hat sich geändert
 
-journal.cli.host.windows.service.native.process.birth.is.missing = die native Prozessgeburt fehlt
+journal.cli.host.windows.service.native.process.birth.is.missing = Erstellungszeitpunkt des nativen Prozesses fehlt
 
 journal.cli.host.windows.service.native.process.pid.is.invalid = die PID des nativen Prozesses ist ungültig
 
@@ -2969,7 +2969,7 @@ journal.cli.host.windows.service.no.reason = Windows hat keinen Grund genannt.
 
 journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = die Aufgabenplanung hat keine Laufinstanz der Aufgabe zurückgegeben
 
-journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; die RPC der Aufgabenplanung hat den Zustand möglicherweise geändert; erneute Prüfung erforderlich
+journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; der RPC-Aufruf der Aufgabenplanung hat den Zustand möglicherweise geändert. Erneute Prüfung erforderlich
 
 journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = das ausgewählte Journal weicht von der gespeicherten Installationsbindung ab
 
@@ -2977,13 +2977,13 @@ journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unver
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = die Zulassung des Dienstweiterleiters ist ungültig
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = der Installationswächter des Dienstes weicht von der gespeicherten Bindung ab
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = Schutzdaten für die Dienstinstallation stimmen nicht mit der gespeicherten Bindung überein
 
-journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = die Dienstbereitschaft hat keine exakte native Identität
+journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = in der Bereitschaftsmeldung des Dienstes fehlt die genaue native Prozessidentität
 
-journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = die Dienstbereitschaft hat keine installierte Zulassung des Weiterleiters
+journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = in der Bereitschaftsmeldung des Dienstes fehlt die Zulassung des installierten Weiterleiters
 
-journal.cli.host.windows.service.service.readiness.identity.changed = die Identität der Dienstbereitschaft hat sich geändert
+journal.cli.host.windows.service.service.readiness.identity.changed = Prozessidentität in der Bereitschaftsmeldung des Dienstes hat sich geändert
 
 journal.cli.host.windows.service.service.run.exited.during.admission = der Dienstlauf wurde während der Zulassung beendet
 
@@ -2997,7 +2997,7 @@ journal.cli.host.windows.service.service.task.changed.during.start = die Diensta
 
 journal.cli.host.windows.service.service.task.changed.during.stop = die Dienstaufgabe hat sich beim Stopp geändert
 
-journal.cli.host.windows.service.service.task.changed.while.recording.its.state = die Dienstaufgabe hat sich geändert, während ihr Zustand festgehalten wurde
+journal.cli.host.windows.service.service.task.changed.while.recording.its.state = Dienstaufgabe hat sich beim Speichern ihres Zustands geändert
 
 journal.cli.host.windows.service.service.task.deletion.was.not.observed = das Löschen der Dienstaufgabe wurde nicht beobachtet
 
@@ -3005,9 +3005,9 @@ journal.cli.host.windows.service.service.task.differs.from.the.current.installat
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = die Instanz der Dienstaufgabe hat sich beim Stopp geändert
 
-journal.cli.host.windows.service.service.task.instance.changed.while.retaining.native.handles = die Instanz der Dienstaufgabe hat sich geändert, während native Handles gehalten wurden
+journal.cli.host.windows.service.service.task.instance.changed.while.retaining.native.handles = Instanz der Dienstaufgabe hat sich beim Halten der nativen Handles geändert
 
-journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = die Dienstaufgabe ist abwesend, und die Bereinigung ihres Weiterleiters kann nicht geprüft werden
+journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be = Dienstaufgabe fehlt. Ob ihr Weiterleiter bereinigt wurde, lässt sich nicht prüfen
 
 journal.cli.host.windows.service.service.task.is.not.installed = die Dienstaufgabe ist nicht installiert
 
@@ -3047,7 +3047,7 @@ journal.cli.host.windows.service.task.operation.returned.invalid.json = die Aufg
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = die Aufgabenanfrage ist kein { $literal_json }-Objekt
 
-journal.cli.host.windows.service.task.xml.readback.missing = die XML-Rücklesung der Aufgabe fehlt
+journal.cli.host.windows.service.task.xml.readback.missing = ausgelesenes Aufgaben-XML fehlt
 
 journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = die installierte solstone.exe-Fassade ist nicht verfügbar
 
@@ -3063,11 +3063,11 @@ journal.cli.host.windows.service.windows.service.action.differs.from.the.complet
 
 journal.cli.host.windows.service.windows.service.binding.unavailable = die Bindung des Windows-Dienstes ist nicht verfügbar
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = der Befehl zur { $literal_windows }-Anmeldungsfortsetzung überschreitet die Grenze des Run-Schlüssels oder hat einen ungültigen Pfad
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = Befehl zum Fortsetzen des Dienstes bei der { $literal_windows }-Anmeldung überschreitet das Limit des Run-Schlüssels oder enthält einen ungültigen Pfad
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows }-Anmeldungsfortsetzung { $action } fehlgeschlagen ({ $literal_windows }-Fehler { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = Fortsetzen des Dienstes bei der { $literal_windows }-Anmeldung, Vorgang { $action } fehlgeschlagen ({ $literal_windows }-Fehler { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = die Registrierungs-Rücklesung der { $literal_windows }-Anmeldungsfortsetzung wich ab
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = ausgelesener Registrierungseintrag zum Fortsetzen des Dienstes bei der { $literal_windows }-Anmeldung weicht vom erwarteten Eintrag ab
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = dein Journal hat sich nicht als bereit gemeldet, daher lässt sich der Start nicht bestätigen. führe `{ $command_solstone_journal_service } logs` aus, um den Grund zu sehen
 
@@ -3079,13 +3079,13 @@ journal.cli.install.archive.digest = { $algorithm }-Abweichung: erwartet { $expe
 
 journal.cli.install.archive.download = Download fehlgeschlagen: { $message }
 
-journal.cli.install.archive.host = Downloadhost abgelehnt: { $host }
+journal.cli.install.archive.host = Download von diesem Host abgelehnt: { $host }
 
 journal.cli.install.archive.origin = Downloadursprung nicht verfügbar unter { $host }: { $message }
 
-journal.cli.install.archive.path = Archivbestandteil verlässt das Ziel: { $path }
+journal.cli.install.archive.path = Pfad eines Archiveintrags liegt außerhalb des Zielverzeichnisses: { $path }
 
-journal.cli.install.archive.redirect = Sprunggrenze der Downloadweiterleitung überschritten: { $limit }
+journal.cli.install.archive.redirect = Höchstzahl der Download-Weiterleitungen überschritten: { $limit }
 
 journal.cli.install.archive.scheme = Downloadschema für { $host } abgelehnt: { $scheme }
 
@@ -3094,7 +3094,7 @@ journal.cli.install.archive.size = { $quantity ->
    *[other] Abweichung der Downloadgröße: erwartet { $expected } Bytes, erhalten { $actual }
 }
 
-journal.cli.install.archive.userinfo = die Authority der Download-URL darf userinfo nicht enthalten: { $authority }
+journal.cli.install.archive.userinfo = der Authority-Teil der Download-URL darf keine Benutzerinformationen (userinfo) enthalten: { $authority }
 
 journal.cli.install.backend.metal = backend muss "metal" sein, wenn es angegeben ist
 
@@ -3204,31 +3204,31 @@ journal.cli.install.fit.disk.unavailable.unknown = der verfügbare Speicherplatz
 
 journal.cli.install.fit.disk.unsupported = die Speicherplatzprüfung wird auf dieser Plattform nicht unterstützt
 
-journal.cli.install.fit.gpu.cuda.memory.unknown = backend ist { $backend } (ermittelt): { $reason }; der GPU-Arbeitsspeicher ist unbekannt
+journal.cli.install.fit.gpu.cuda.memory.unknown = ermitteltes backend: { $backend }: { $reason }; der GPU-Arbeitsspeicher ist unbekannt
 
 journal.cli.install.fit.gpu.cuda.ok = CUDA-backend ausgewählt: { $reason }
 
 journal.cli.install.fit.gpu.cuda.ok.cpu = CUDA-backend ausgewählt: { $reason }; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
 
-journal.cli.install.fit.gpu.cuda.ok.unified = CUDA-backend ausgewählt: { $reason }; der Arbeitsspeicher der GPU-Stufung nutzt das MemAvailable des Systems
+journal.cli.install.fit.gpu.cuda.ok.unified = CUDA-backend ausgewählt: { $reason }; für die Einstufung der GPU zählt der Systemspeicher laut MemAvailable
 
-journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA-backend ausgewählt: { $reason }; der Arbeitsspeicher der GPU-Stufung nutzt das MemAvailable des Systems; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
+journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA-backend ausgewählt: { $reason }; für die Einstufung der GPU zählt der Systemspeicher laut MemAvailable; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
 
-journal.cli.install.fit.gpu.cuda.probe.unavailable = Nvidia-GPU-Sonde nicht verfügbar; backend ist { $backend } (ermittelt): { $reason }
+journal.cli.install.fit.gpu.cuda.probe.unavailable = NVIDIA-GPU-Erkennung nicht verfügbar; ermitteltes backend: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } hat { $available } GB; die mitgelieferten lokalen Modelle brauchen mindestens 6 GB; backend ist { $backend } (ermittelt): { $reason }
+journal.cli.install.fit.gpu.vulkan.below.bar = GPU { $name } hat { $available } GB; die mitgelieferten lokalen Modelle brauchen mindestens 6 GB; ermitteltes backend: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name } hat { $available } GB; die mitgelieferten lokalen Modelle brauchen mindestens 6 GB; backend ist { $backend } (ermittelt): { $reason }; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
+journal.cli.install.fit.gpu.vulkan.below.bar.cpu = GPU { $name } hat { $available } GB; die mitgelieferten lokalen Modelle brauchen mindestens 6 GB; ermitteltes backend: { $backend }: { $reason }; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
 
-journal.cli.install.fit.gpu.vulkan.eligible = Vulkan-GPU ausgewählt: { $name }; backend ist { $backend } (ermittelt): { $reason }
+journal.cli.install.fit.gpu.vulkan.eligible = Vulkan-GPU ausgewählt: { $name }; ermitteltes backend: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.eligible.cpu = Vulkan-GPU ausgewählt: { $name }; backend ist { $backend } (ermittelt): { $reason }; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
+journal.cli.install.fit.gpu.vulkan.eligible.cpu = Vulkan-GPU ausgewählt: { $name }; ermitteltes backend: { $backend }: { $reason }; ein Modell läuft auf deiner GPU; die Transkription läuft auf deiner CPU auf diesem Rechner
 
-journal.cli.install.fit.gpu.vulkan.memory.unknown = der GPU-Arbeitsspeicher konnte nicht gelesen werden; backend ist { $backend } (ermittelt): { $reason }
+journal.cli.install.fit.gpu.vulkan.memory.unknown = der GPU-Arbeitsspeicher konnte nicht gelesen werden; ermitteltes backend: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.no.hardware = keine Hardware-Vulkan-GPU ausgewählt; backend ist { $backend } (ermittelt): { $reason }
+journal.cli.install.fit.gpu.vulkan.no.hardware = keine Hardware-Vulkan-GPU ausgewählt; ermitteltes backend: { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.probe.incomplete = die Vulkan-GPU-Sonde wurde nicht abgeschlossen; backend ist { $backend } (ermittelt): { $reason }
+journal.cli.install.fit.gpu.vulkan.probe.incomplete = die Vulkan-GPU-Erkennung wurde nicht abgeschlossen; ermitteltes backend: { $backend }: { $reason }
 
 journal.cli.install.fit.header = Eignungsprüfung für { $artifact }: { $overall }
 
@@ -3285,9 +3285,9 @@ journal.cli.install.hardware.no.hardware = keine Hardware-{ $vulkan }-GPU gefund
 
 journal.cli.install.hardware.probe.required = { $vulkan }-GPU-Beobachtung auf Windows erforderlich
 
-journal.cli.install.lease.held = die Installationslease von { $provider } wird gehalten
+journal.cli.install.lease.held = Installationssperre für { $provider } ist belegt
 
-journal.cli.install.lease.regular = die Installationslease ist keine reguläre Datei
+journal.cli.install.lease.regular = die Installationssperre ist keine reguläre Datei
 
 journal.cli.install.member.cuda.arch = CUDA-Arch { $arch } wird nicht unterstützt
 
@@ -3321,7 +3321,7 @@ journal.cli.install.metal.platform = lokale { $metal }-Inferenz wird auf { $key 
 
 journal.cli.install.mlx.digest.read = { $function } für { $file } fehlgeschlagen: { $error }
 
-journal.cli.install.mlx.directory.explicit = explizites { $mlx }-Modellverzeichnis existiert nicht: { $path }
+journal.cli.install.mlx.directory.explicit = angegebenes Modellverzeichnis für { $mlx } existiert nicht: { $path }
 
 journal.cli.install.mlx.directory.invalid = das Modellverzeichnis ist kein Verzeichnis: { $path }
 
@@ -3341,7 +3341,7 @@ journal.cli.install.mlx.file.regular = keine reguläre Datei: { $file }
 
 journal.cli.install.mlx.file.size = Größenabweichung für { $file }: erwartet { $expected } erhalten { $actual }
 
-journal.cli.install.mlx.helper.explicit = der explizite { $mlx }-Helfer ist nicht gültig oder { $library } fehlt: { $path }
+journal.cli.install.mlx.helper.explicit = angegebenes Hilfsprogramm für { $mlx } ist ungültig oder { $library } fehlt: { $path }
 
 journal.cli.install.mlx.helper.invalid = die Helferprogrammdatei ist ungültig: { $path }
 
@@ -3353,7 +3353,7 @@ journal.cli.install.mlx.input.extra = zusätzliche ungeprüfte Modelleingabe: { 
 
 journal.cli.install.mlx.metadata.read = die Metadaten für { $file } können nicht gelesen werden: { $error }
 
-journal.cli.install.mlx.override.failed = die Prüfung der { $mlx }-Überschreibung ist fehlgeschlagen
+journal.cli.install.mlx.override.failed = benutzerdefinierte Konfiguration für { $mlx } konnte nicht geprüft werden
 
 journal.cli.install.mlx.pins.empty = leere Pin-Liste
 
@@ -3361,7 +3361,7 @@ journal.cli.install.mlx.pins.missing = keine Pins angegeben
 
 journal.cli.install.mlx.platform = { $mlx } braucht { $os }
 
-journal.cli.install.mlx.type.read = Dateityp fehlgeschlagen: { $error }
+journal.cli.install.mlx.type.read = Dateityp konnte nicht ermittelt werden: { $error }
 
 journal.cli.install.pdfium.windows.executable.location = die laufende Programmdatei des Journals liegt nicht im bin-Verzeichnis des Pakets: { $path }
 
@@ -3391,9 +3391,9 @@ journal.cli.install.rfdetr.binary.missing = Entpacktes Archiv enthielt { $binary
 
 journal.cli.install.rfdetr.bundled.missing = mitgeliefertes rf-detr-Asset fehlt: { $filename }; installiere das Journal-Paket neu
 
-journal.cli.install.rfdetr.contract.missing = kompilierter rf-detr-Zustellungsvertrag fehlt
+journal.cli.install.rfdetr.contract.missing = einkompilierte Auslieferungsspezifikation für rf-detr fehlt
 
-journal.cli.install.rfdetr.contract.slot = der Slot { $actual } des kompilierten rf-detr-Zustellungsvertrags stimmt nicht mit { $expected } überein
+journal.cli.install.rfdetr.contract.slot = Slot { $actual } der einkompilierten Auslieferungsspezifikation für rf-detr stimmt nicht mit { $expected } überein
 
 journal.cli.install.rfdetr.member.mismatch = der rf-detr-Programmdatei-Bestandteil { $actual } stimmt nicht mit { $expected } überein
 
@@ -3473,7 +3473,7 @@ journal.cli.install.status.malformed.initial.install.attempt.state.must.be.in = 
 
 journal.cli.install.status.malformed.invalid.provider = fehlerhafter Installationsstatus: ungültiger Status für { $provider }
 
-journal.cli.install.status.malformed.owner.must.be.an.object.or.null = fehlerhafter Installationsstatus: owner muss ein Objekt oder null sein
+journal.cli.install.status.malformed.owner.must.be.an.object.or.null = fehlerhafter Installationsstatus: Das Feld owner muss ein Objekt oder null sein
 
 journal.cli.install.status.malformed.providers = fehlerhafter Installationsstatus: der Installationsstatus des Anbieters muss einer der folgenden sein: [{ $listed }]
 
@@ -3511,7 +3511,7 @@ journal.cli.install.windows.payload.missing.member = fehlender Bestandteil{ $lin
 
 journal.cli.install.windows.payload.not.regular = keine reguläre Datei{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.reparse.or.symlink = Reparsepunkt oder symbolischer Link{ $line_break }  { $detail }
+journal.cli.install.windows.payload.reparse.or.symlink = Analysepunkt oder symbolischer Link{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.schema = Schema{ $line_break }  { $detail }
 
@@ -3537,4 +3537,4 @@ journal.cli.path.create = das Journal-Verzeichnis konnte nicht erstellt werden (
 
 journal.cli.path.home = journal-path fehlgeschlagen: das Home-Verzeichnis konnte nicht bestimmt werden
 
-journal.cli.path.utf8 = journal-path fehlgeschlagen: die Konfiguration ist kein gültiges { $encoding }
+journal.cli.path.utf8 = journal-path fehlgeschlagen: ungültige { $encoding }-Kodierung der Konfiguration
