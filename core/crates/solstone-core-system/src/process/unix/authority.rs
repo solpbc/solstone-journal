@@ -1762,15 +1762,23 @@ mod tests {
         let bed = JournalBed::new("reap-discharges");
         let (ledger, generation, _) = admitting_generation(&bed.root);
 
+        // The child stays alive on its stdin until the entry is checked: a
+        // child that exits before admission is reaped and discharged there.
+        let mut raw_stdin = None;
         let mut raw = launch_generation_child(
             Disposition::InheritedParentScope,
             &bed.root,
             "raw-child".to_owned(),
-            || Command::new("/usr/bin/true").spawn(),
+            || {
+                let mut child = Command::new("/bin/cat").stdin(Stdio::piped()).spawn()?;
+                raw_stdin = child.stdin.take();
+                Ok(child)
+            },
             Box::new(kill_child),
         )
         .expect("raw generation child");
         assert_eq!(outstanding(&ledger, generation), ["raw-child"]);
+        drop(raw_stdin.take().expect("raw child stdin"));
         assert_eq!(raw.wait().expect("wait"), 0);
         assert_eq!(outstanding(&ledger, generation), Vec::<String>::new());
 
