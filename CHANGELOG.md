@@ -20,6 +20,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Cloudflare's older certificates for every solstone.me address expired by November 30, 2026, so any certificate for a solstone.me address now would be a new one, which would normally show in public certificate logs. the agents page no longer mentions them.
 - first-run setup now accounts for how comfortably your computer fits a local model: computers with tight memory or without a supported GPU preselect your own model (including ChatGPT plan), explain the measured memory or GPU facts plainly, and keep all available options visible instead of hiding them behind a "change" button.
 - the thinking page now shows what each option uses on your journal's computer and where thinking runs, puts Continue with ChatGPT directly on the your own model card, and adds a note above the ChatGPT model picker about choosing a smaller, faster model.
 - when a connected agent reads just your daily body data (without memories and quotes) across a date range, it can now receive up to a full year in one response when the data fits within the response size limit, instead of reading 100 days at a time.
