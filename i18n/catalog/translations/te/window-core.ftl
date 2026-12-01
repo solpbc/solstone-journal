@@ -2056,16 +2056,16 @@ journal.window.home.originals.receipt.refused.named = { $original_name }: { $rea
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-    [one] అది { $erase_day } నాడు తుడిచివేయబడుతుంది, అప్పుడు దాని చోటు తిరిగి వస్తుంది. ట్రాష్ నుండి మీరు ముందే తుడిచివేయవచ్చు.
-    *[other] అవి { $erase_day } నాడు తుడిచివేయబడతాయి, అప్పుడు వాటి చోటు తిరిగి వస్తుంది. ట్రాష్ నుండి మీరు ముందే తుడిచివేయవచ్చు.
+    [one] { $erase_day } నాడు దాన్ని తుడిచివేస్తారు. అప్పుడే అది ఆక్రమించిన స్థలం ఖాళీ అవుతుంది. ట్రాష్ నుంచే దాన్ని ముందుగా తుడిచివేయవచ్చు.
+   *[other] { $erase_day } నాడు వాటిని తుడిచివేస్తారు. అప్పుడే అవి ఆక్రమించిన స్థలం ఖాళీ అవుతుంది. ట్రాష్ నుంచే వాటిని ముందుగా తుడిచివేయవచ్చు.
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
-    [one] ట్రాష్ నుండి తుడిచివేయబడినప్పుడు దాని చోటు తిరిగి వస్తుంది.
-    *[other] ట్రాష్ నుండి తుడిచివేయబడినప్పుడు వాటి చోటు తిరిగి వస్తుంది.
+    [one] ట్రాష్ నుంచి దాన్ని తుడిచివేసినప్పుడు అది ఆక్రమించిన స్థలం ఖాళీ అవుతుంది.
+   *[other] ట్రాష్ నుంచి వాటిని తుడిచివేసినప్పుడు అవి ఆక్రమించిన స్థలం ఖాళీ అవుతుంది.
 }
 
-journal.window.home.originals.review.unfinished = అసలు ప్రతుల సమీక్ష · పూర్తి కాని తొలగింపులకు సమీక్ష కావాలి
+journal.window.home.originals.review.unfinished = అసలు ప్రతులను సమీక్షించండి · కొన్ని తొలగింపులు ఇంకా పూర్తి కాలేదు. వాటిని సమీక్షించండి.
 
 journal.window.home.originals.row.contents.count = { $quantity ->
     [one] 1 అసలు · { $size }
@@ -2073,8 +2073,8 @@ journal.window.home.originals.row.contents.count = { $quantity ->
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-    [one] మీ బ్యాకప్ మీ పరికరం నుండి 1 అసలు కాపీ చేసింది.
-    *[other] మీ బ్యాకప్ మీ పరికరం నుండి { $original_count } అసలు ప్రతులు కాపీ చేసింది.
+    [one] మీ బ్యాకప్ మీ పరికరం నుంచి 1 అసలును కాపీ చేసింది.
+   *[other] మీ బ్యాకప్ మీ పరికరం నుంచి { $original_count } అసలు ప్రతులను కాపీ చేసింది.
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
@@ -2085,30 +2085,30 @@ journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
 journal.window.home.originals.row.identity.stream = { $date_and_time } · { $stream_name }
 
 journal.window.home.originals.row.marked.by.retention = { $quantity ->
-    [one] మీ నిలుపుదల సెట్టింగ్‌లు 1 అసలు గుర్తు పెట్టాయి.
-    *[other] మీ నిలుపుదల సెట్టింగ్‌లు { $original_count } అసలు ప్రతులు గుర్తు పెట్టాయి.
+    [one] మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం 1 అసలుకు గుర్తు పెట్టారు.
+   *[other] మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం { $original_count } అసలు ప్రతులకు గుర్తు పెట్టారు.
 }
 
-journal.window.home.originals.row.marked.by.retention.detail = జాబితాలో ఈ భాగం ప్రతి రోజూ మళ్ళీ బిల్డ్ అవుతుంది.
+journal.window.home.originals.row.marked.by.retention.detail = జాబితాలోని ఈ భాగం రోజూ కొత్తగా తయారవుతుంది.
 
 journal.window.home.originals.row.nothing.else.goes = { $quantity ->
-    [one] దీనితో పాటు మరేమీ ఉండదు.
-   *[other] వాటితో పాటు మరేమీ ఉండదు.
+    [one] దాన్ని తొలగిస్తే మరేదీ తొలగదు.
+   *[other] వాటిని తొలగిస్తే మరేదీ తొలగదు.
 }
 
 journal.window.home.originals.selection.label = { $checkbox } ఈ అంశాన్ని ఎంచుకోండి
 
-journal.window.home.response.briefing.invalid = ఆకృతి తప్పు ఉన్న బ్రీఫింగ్ స్పందన
+journal.window.home.response.briefing.invalid = బ్రీఫింగ్ నుంచి వచ్చిన స్పందన ఆకృతి తప్పుగా ఉంది
 
 journal.window.home.response.pulse.failed = పల్స్‌ను లోడ్ చేయలేకపోయింది
 
-journal.window.home.response.pulse.invalid = ఆకృతి తప్పు ఉన్న పల్స్ స్పందన
+journal.window.home.response.pulse.invalid = పల్స్ నుంచి వచ్చిన స్పందన ఆకృతి తప్పుగా ఉంది
 
-journal.window.home.response.yesterday.failed = నిన్నను లోడ్ చేయలేకపోయింది.
+journal.window.home.response.yesterday.failed = నిన్నటి వివరాలను లోడ్ చేయలేకపోయింది.
 
 journal.window.home.section.heading.connections = కనెక్షన్‌లు
 
-journal.window.home.section.heading.getting.started = మొదలుపెట్టడం
+journal.window.home.section.heading.getting.started = తొలి అడుగులు
 
 journal.window.home.section.heading.next = తర్వాత
 
@@ -2128,21 +2128,21 @@ journal.window.home.setup.agent.choose.connector = { $agent }{ $slot1 } లో, 
 
 journal.window.home.setup.agent.description = మీ జర్నల్‌ను{ $slot1 }{ $agent }{ $slot2 } లేదా మరో ఏజెంట్ చదవనివ్వండి.
 
-journal.window.home.setup.phone.download = మీ ఫోన్‌కు solstone ను{ $slot1 }{ $site } వద్ద తీసుకోండి, తర్వాత మీ జర్నల్‌తో పెయిరింగ్ చేయండి.
+journal.window.home.setup.phone.download = మీ ఫోన్‌లో solstoneను{ $slot1 }{ $site } నుంచి పొందండి, తర్వాత మీ జర్నల్‌తో పెయిరింగ్ చేయండి.
 
-journal.window.home.setup.speech.package.repair = జర్నల్ యాప్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి, తర్వాత మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
+journal.window.home.setup.speech.package.repair = జర్నల్ యాప్‌ను బాగుచేయండి లేదా మళ్లీ ఇన్‌స్టాల్ చేయండి. ఆపై జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
 journal.window.home.text.backup.status.is.unavailable = బ్యాకప్ స్థితి అందుబాటులో లేదు.
 
 journal.window.home.text.no.time.measured = కొలిచిన సమయం లేదు
 
-journal.window.home.text.originals.the.list.couldn.t.be = అసలు ప్రతులు · జాబితా లోడ్ చేయలేకపోయింది.
+journal.window.home.text.originals.the.list.couldn.t.be = అసలు ప్రతులు · జాబితాను లోడ్ చేయలేకపోయాం.
 
-journal.window.home.text.queued.work.status.is.unavailable = వరుసలో పని స్థితి అందుబాటులో లేదు.
+journal.window.home.text.queued.work.status.is.unavailable = క్యూలో ఉన్న పనుల స్థితి అందుబాటులో లేదు.
 
 journal.window.home.text.service.status.is.unavailable = సేవ స్థితి అందుబాటులో లేదు.
 
-journal.window.home.text.the.backup.key.couldn.t.open = బ్యాకప్ కీ మీ బ్యాకప్ గమ్యం తెరవలేకపోయింది. స్థితిలో బ్యాకప్ సరిచూడండి.
+journal.window.home.text.the.backup.key.couldn.t.open = బ్యాకప్ కీతో బ్యాకప్ గమ్యాన్ని తెరవలేకపోయాం. స్థితిలో బ్యాకప్ సరిచూడండి.
 
 journal.window.home.time.ago.day = { $quantity ->
     [one] { $count } రోజు క్రితం
@@ -2206,13 +2206,13 @@ journal.window.home.today.duration.minute.count = { $quantity ->
 }
 
 journal.window.home.today.facets.measured.count = { $quantity ->
-    [one] ప్రతి ఫాసెట్‌లో సమయం · { $measured_count } / 1 కార్యకలాపం
-    *[other] ప్రతి ఫాసెట్‌లో సమయం · { $measured_count } / { $activity_count } కార్యకలాపాలు
+    [one] ప్రతి ఫాసెట్‌లో సమయం · 1 కార్యకలాపంలో { $measured_count }కి సమయం కొలిచాం
+   *[other] ప్రతి ఫాసెట్‌లో సమయం · { $activity_count } కార్యకలాపాల్లో { $measured_count }కి సమయం కొలిచాం
 }
 
 journal.window.home.visible.text.add.your.phone = మీ ఫోన్‌ను చేర్చండి
 
-journal.window.home.visible.text.and.authenticate = మరియు ధృవీకరించండి.
+journal.window.home.visible.text.and.authenticate = ఆపై మీ గుర్తింపును ధృవీకరించండి.
 
 journal.window.home.visible.text.choose.another.way.when.you.re = మీరు సిద్ధంగా ఉన్నప్పుడు మరో విధం ఎంచుకోండి. అప్పటి వరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
@@ -2222,23 +2222,23 @@ journal.window.home.visible.text.connections.are.unavailable.right.now = కన�
 
 journal.window.home.visible.text.connections.found.in.your.journal = మీ జర్నల్‌లో దొరికిన కనెక్షన్‌లు
 
-journal.window.home.visible.text.couldn.t.be.written.out = రాయలేకపోయింది.
+journal.window.home.visible.text.couldn.t.be.written.out = లిపిలోకి మార్చలేకపోయాం.
 
 journal.window.home.visible.text.downloading.the.local.model = లోకల్ మోడల్ డౌన్‌లోడ్ అవుతోంది
 
 journal.window.home.visible.text.downloading.the.speech.model = మాట మోడల్ డౌన్‌లోడ్ అవుతోంది
 
-journal.window.home.visible.text.from = నుండి
+journal.window.home.visible.text.from = సమయం
 
 journal.window.home.visible.text.from.your.devices.and.apps = మీ పరికరాలు, యాప్‌ల నుండి
 
-journal.window.home.visible.text.hasn.t.been.written.out.yet = ఇంకా రాయబడలేదు.
+journal.window.home.visible.text.hasn.t.been.written.out.yet = ఇంకా లిపిలోకి మార్చలేదు.
 
 journal.window.home.visible.text.it.appears.here.as.text = అది ఇక్కడ వచనంగా కనిపిస్తుంది.
 
 journal.window.home.visible.text.leave.out.of.this.week = ఈ వారం నుండి మినహాయించండి
 
-journal.window.home.visible.text.left.out.of.this.week = ఈ వారం నుండి మినహాయించబడింది ·
+journal.window.home.visible.text.left.out.of.this.week = ఈ వారం నుంచి మినహాయించబడింది ·
 
 journal.window.home.visible.text.loading.your.week = మీ వారం లోడ్ అవుతోంది…
 
@@ -2248,9 +2248,9 @@ journal.window.home.visible.text.no.direct.connections.yet = నేరుగా 
 
 journal.window.home.visible.text.no.named.connections.yet = పేరున్న కనెక్షన్‌లు ఇంకా లేవు.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = ఈ రోజు ఇంకా ఇటీవలి కార్యకలాపం లేదు.
+journal.window.home.visible.text.no.recent.activity.yet.today = ఈ రోజు ఇటీవలి కార్యకలాపాలేవీ లేవు.
 
-journal.window.home.visible.text.no.speech.was.found.in.the = సెగ్మెంట్‌లో మాట దొరకలేదు, నుండి
+journal.window.home.visible.text.no.speech.was.found.in.the = మాటలు గుర్తించని సెగ్మెంట్ సమయం:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = నిన్న నుండి రాయడానికి ఏమీ లేదు.
 
@@ -2258,7 +2258,7 @@ journal.window.home.visible.text.nothing.from.yesterday.was.written.up = ని�
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = శబ్దం ఉన్నది ఏదీ ఇంకా మీ జర్నల్‌కు చేరలేదు. దీన్ని ప్రయత్నించడానికి solstone యాప్‌లో మైక్రోఫోన్‌ను ఆన్ చేయండి.
 
-journal.window.home.visible.text.often.around.events.only = తరచుగా చుట్టూ, ఈవెంట్‌లు మాత్రమే
+journal.window.home.visible.text.often.around.events.only = తరచూ మీతో పాటు ఉంటారు · ఈవెంట్‌లలో మాత్రమే
 
 journal.window.home.visible.text.on.your.calendar.only = మీ క్యాలెండర్‌లో మాత్రమే
 
@@ -2266,19 +2266,19 @@ journal.window.home.visible.text.on.your.journal.s.computer.run = మీ జర�
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = ఈ వారం మాత్రమే మారుతుంది. జ్ఞాపకం మీ జర్నల్‌లో ఉంటుంది.
 
-journal.window.home.visible.text.opens.where.it.came.from.so = అది వచ్చిన చోటు తెరుస్తుంది, మీరు సరిచూడగలిగేలా.
+journal.window.home.visible.text.opens.where.it.came.from.so = మూలంలోనే తెరుచుకుంటుంది, అక్కడే మీరు సరిచూడవచ్చు.
 
-journal.window.home.visible.text.previous = మునుపటి
+journal.window.home.visible.text.previous = వెనక్కి
 
 journal.window.home.visible.text.say.a.sentence.out.loud = ఒక వాక్యం బిగ్గరగా చెప్పండి
 
 journal.window.home.visible.text.some.source.material.was.unavailable = కొంత మూల సమాచారం అందుబాటులో లేదు:
 
-journal.window.home.visible.text.speech.from = మాట నుండి
+journal.window.home.visible.text.speech.from = మాటలు వినిపించిన సమయం:
 
 journal.window.home.visible.text.the.local.model.didn.t.finish = లోకల్ మోడల్ డౌన్‌లోడ్ పూర్తి కాలేదు.
 
-journal.window.home.visible.text.the.segment.from = సెగ్మెంట్ నుండి
+journal.window.home.visible.text.the.segment.from = సెగ్మెంట్ సమయం:
 
 journal.window.home.visible.text.the.speech.model.didn.t.finish = మాట మోడల్ డౌన్‌లోడ్ పూర్తి కాలేదు.
 
@@ -2290,15 +2290,15 @@ journal.window.home.visible.text.try.again = మళ్ళీ ప్రయత్�
 
 journal.window.home.visible.text.waiting.for.the.next.segment.this = తర్వాతి సెగ్మెంట్ కోసం వేచి ఉంది. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు.
 
-journal.window.home.visible.text.was.written.out = రాయబడింది.
+journal.window.home.visible.text.was.written.out = మాటలను లిపిలోకి మార్చాం.
 
-journal.window.home.visible.text.what.this.summary.covers.wasn.t = ఈ సారాంశం వర్తించేది దీనితో సేవ్ కాలేదు.
+journal.window.home.visible.text.what.this.summary.covers.wasn.t = ఈ సారాంశం దేనికి వర్తిస్తుందో దానితో పాటు సేవ్ కాలేదు.
 
-journal.window.home.visible.text.yesterday.is.being.written.up = నిన్న రాయబడుతోంది…
+journal.window.home.visible.text.yesterday.is.being.written.up = నిన్నటి సారాంశం తయారవుతోంది…
 
 journal.window.home.visible.text.your.journal.keeps.everything.until.you = మీరు చేసేవరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
-journal.window.home.vitals.last.check.timestamp = చివరి సరిచూపు: { $checked_at }.
+journal.window.home.vitals.last.check.timestamp = చివరిసారి సరిచూసింది: { $checked_at }.
 
 journal.window.home.vitals.last.known = చివరిగా తెలిసింది:{ $slot1 }{ $issue }
 
@@ -2306,41 +2306,41 @@ journal.window.home.vitals.last.reached.timestamp = మీ జర్నల్‌
 
 journal.window.home.week.card.empty = ఈ వారం నుండి ఏదీ కనిపించడం లేదు.
 
-journal.window.home.week.card.first.choose = ఆలోచన ఎక్కడ జరుగుతుందో మీరు ఎంచుకున్నాక మీ మొదటి వారం వస్తుంది.
+journal.window.home.week.card.first.choose = ఆలోచన ఎక్కడ జరుగుతుందో ఎంచుకున్నాక మీ తొలి వారపు సారాంశం వస్తుంది.
 
-journal.window.home.week.card.first.due.friday = మీ మొదటి వారం శుక్రవారం వస్తుంది.
+journal.window.home.week.card.first.due.friday = మీ మొదటి వారపు సారాంశం శుక్రవారం వస్తుంది.
 
-journal.window.home.week.card.first.due.monday = మీ మొదటి వారం సోమవారం వస్తుంది.
+journal.window.home.week.card.first.due.monday = మీ మొదటి వారపు సారాంశం సోమవారం వస్తుంది.
 
-journal.window.home.week.card.first.due.saturday = మీ మొదటి వారం శనివారం వస్తుంది.
+journal.window.home.week.card.first.due.saturday = మీ మొదటి వారపు సారాంశం శనివారం వస్తుంది.
 
-journal.window.home.week.card.first.due.sunday = మీ మొదటి వారం ఆదివారం వస్తుంది.
+journal.window.home.week.card.first.due.sunday = మీ మొదటి వారపు సారాంశం ఆదివారం వస్తుంది.
 
-journal.window.home.week.card.first.due.thursday = మీ మొదటి వారం గురువారం వస్తుంది.
+journal.window.home.week.card.first.due.thursday = మీ మొదటి వారపు సారాంశం గురువారం వస్తుంది.
 
-journal.window.home.week.card.first.due.tuesday = మీ మొదటి వారం మంగళవారం వస్తుంది.
+journal.window.home.week.card.first.due.tuesday = మీ మొదటి వారపు సారాంశం మంగళవారం వస్తుంది.
 
-journal.window.home.week.card.first.due.wednesday = మీ మొదటి వారం బుధవారం వస్తుంది.
+journal.window.home.week.card.first.due.wednesday = మీ మొదటి వారపు సారాంశం బుధవారం వస్తుంది.
 
-journal.window.home.week.card.next.choose = ఆలోచన ఎక్కడ జరుగుతుందో మీరు ఎంచుకున్నాక మీ తర్వాతి వారం వస్తుంది.
+journal.window.home.week.card.next.choose = ఆలోచన ఎక్కడ జరుగుతుందో ఎంచుకున్నాక మీ తర్వాతి వారపు సారాంశం వస్తుంది.
 
-journal.window.home.week.card.next.due.friday = మీ తర్వాతి వారం శుక్రవారం వస్తుంది.
+journal.window.home.week.card.next.due.friday = మీ తర్వాతి వారపు సారాంశం శుక్రవారం వస్తుంది.
 
-journal.window.home.week.card.next.due.monday = మీ తర్వాతి వారం సోమవారం వస్తుంది.
+journal.window.home.week.card.next.due.monday = మీ తర్వాతి వారపు సారాంశం సోమవారం వస్తుంది.
 
-journal.window.home.week.card.next.due.saturday = మీ తర్వాతి వారం శనివారం వస్తుంది.
+journal.window.home.week.card.next.due.saturday = మీ తర్వాతి వారపు సారాంశం శనివారం వస్తుంది.
 
-journal.window.home.week.card.next.due.sunday = మీ తర్వాతి వారం ఆదివారం వస్తుంది.
+journal.window.home.week.card.next.due.sunday = మీ తర్వాతి వారపు సారాంశం ఆదివారం వస్తుంది.
 
-journal.window.home.week.card.next.due.thursday = మీ తర్వాతి వారం గురువారం వస్తుంది.
+journal.window.home.week.card.next.due.thursday = మీ తర్వాతి వారపు సారాంశం గురువారం వస్తుంది.
 
-journal.window.home.week.card.next.due.tuesday = మీ తర్వాతి వారం మంగళవారం వస్తుంది.
+journal.window.home.week.card.next.due.tuesday = మీ తర్వాతి వారపు సారాంశం మంగళవారం వస్తుంది.
 
-journal.window.home.week.card.next.due.wednesday = మీ తర్వాతి వారం బుధవారం వస్తుంది.
+journal.window.home.week.card.next.due.wednesday = మీ తర్వాతి వారపు సారాంశం బుధవారం వస్తుంది.
 
 journal.window.home.week.card.unchecked = మీ వారాన్ని సరిచూడలేకపోయింది.
 
-journal.window.home.week.cell.accessible.left.out = { $weekday } { $day }, మీ జర్నల్‌లో, ఈ పేజీలో జ్ఞాపకం లేదు
+journal.window.home.week.cell.accessible.left.out = { $weekday } { $day }, జ్ఞాపకం మీ జర్నల్‌లో ఉంది, ఈ పేజీలో లేదు
 
 journal.window.home.week.cell.accessible.memory = { $weekday } { $day }, ఈ తేదీ నుండి ఒక జ్ఞాపకం
 
@@ -2352,7 +2352,7 @@ journal.window.home.week.cell.accessible.unknown = { $weekday } { $day },{ $lega
 
 journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day }, చదవలేకపోయింది
 
-journal.window.home.week.cell.left.out = మీ జర్నల్‌లో, ఈ పేజీలో జ్ఞాపకం లేదు
+journal.window.home.week.cell.left.out = జ్ఞాపకం మీ జర్నల్‌లో ఉంది, ఈ పేజీలో లేదు
 
 journal.window.home.week.cell.memory = ఈ తేదీ నుండి ఒక జ్ఞాపకం
 
@@ -2396,7 +2396,7 @@ journal.window.home.week.days.conjunction = { $leading }{ $slot1 }మరియ�
 
 journal.window.home.week.days.from = { $days }{ $slot1 } నుండి.
 
-journal.window.home.week.days.unreadable = ఏదో{ $slot1 }{ $days }{ $slot2 } నుండి చదవలేకపోయింది.
+journal.window.home.week.days.unreadable = { $days }{ $slot1 }{ $slot2 }నాటి కొంత సమాచారాన్ని చదవలేకపోయాం.
 
 journal.window.home.week.days.unready = { $quantity ->
     [one] { $days } సమయానికి సిద్ధంగా లేదు.
@@ -2412,15 +2412,15 @@ journal.window.home.week.intro.memories = { $quantity ->
     *[other] మీ వారం, { $count } రోజుల్లో ప్రతి రోజు నుండి ఒక జ్ఞాపకం.
 }
 
-journal.window.home.week.leave.out.apply.failed = దీన్ని వదిలివేయలేకపోయింది. ఏమీ మారలేదు.
+journal.window.home.week.leave.out.apply.failed = దీన్ని మినహాయించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
-journal.window.home.week.leave.out.undo.failed = దీన్ని తిరిగి తేవడం సాధ్యం కాలేదు. ఏమీ మారలేదు.
+journal.window.home.week.leave.out.undo.failed = దీన్ని మళ్లీ చూపించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
-journal.window.home.week.left.out.unreadable = మినహాయించబడిన జ్ఞాపకాలను సరిచూడలేకపోయింది, అందుకే అంతా కనిపిస్తోంది.
+journal.window.home.week.left.out.unreadable = మీరు మినహాయించిన జ్ఞాపకాలను సరిచూడలేకపోయాం. అందుకే అన్నీ కనిపిస్తున్నాయి.
 
-journal.window.home.week.load.failed = ఈ వారాన్ని లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.home.week.load.failed = ఈ వారాన్ని లోడ్ చేయలేకపోయాం. మరోసారి లోడ్ చేసి చూడండి.
 
-journal.window.home.week.menu.accessible.name = { $day }{ $slot1 } కోసం మరిన్ని
+journal.window.home.week.menu.accessible.name = { $day }{ $slot1 } కోసం మరిన్ని ఎంపికలు
 
 journal.window.home.week.month.april = ఏప్రిల్
 
@@ -2466,15 +2466,15 @@ journal.window.home.week.said.unreadable = "మీరు చెప్పిం�
 
 journal.window.home.week.source.link = మూలం
 
-journal.window.home.week.title.current = వారం{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.home.week.title.current = { $day }{ $slot1 }{ $month }{ $slot2 }వారం
 
-journal.window.home.week.title.with.year = వారం{ $slot1 }{ $month }{ $slot2 }{ $day },{ $slot3 }{ $year }
+journal.window.home.week.title.with.year = { $day }{ $slot1 }{ $month }{ $slot2 }{ $year }{ $slot3 }వారం
 
-journal.window.home.week.unreadable.current = వారం{ $slot1 }{ $month }{ $slot2 }{ $day }{ $slot3 } చదవలేకపోయింది.
+journal.window.home.week.unreadable.current = { $day }{ $slot1 }{ $month }{ $slot2 }వారం వివరాలను{ $slot3 }చదవలేకపోయాం.
 
-journal.window.home.week.unreadable.with.year = వారం{ $slot1 }{ $month }{ $slot2 }{ $day },{ $slot3 }{ $year }, చదవలేకపోయింది.
+journal.window.home.week.unreadable.with.year = { $day }{ $slot1 }{ $month }{ $slot2 }{ $year }{ $slot3 }వారం వివరాలను చదవలేకపోయాం.
 
-journal.window.home.welcome.first.week.framing = మీ జర్నల్ ఉంచుకున్నదానిలో ఎక్కువ భాగం దాదాపు ఒక వారం తర్వాత ఉపయోగపడుతుంది, మీ రోజులు చాలా ఉన్నాక నమూనాలు చూపడానికి. ఇప్పటికి, ఇప్పటికే జరుగుతున్నది ఇది:
+journal.window.home.welcome.first.week.framing = మీ జర్నల్‌లో ఉన్న వాటిలో చాలా వరకు దాదాపు వారం తర్వాత ఉపయోగపడతాయి. అప్పటికి మీ రోజుల్లో ఏది మళ్లీ మళ్లీ జరుగుతుందో చూపించడానికి సరిపడా సమాచారం ఉంటుంది. ప్రస్తుతానికి జరుగుతున్నవి ఇవి:
 
 journal.window.home.window.explanation.analysis.will.be.available.after.the = తర్వాతి ప్రాసెసింగ్ చక్రం తర్వాత విశ్లేషణ అందుబాటులో ఉంటుంది.
 
@@ -2482,13 +2482,13 @@ journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = ఆలోచన ఎక్కడ జరుగుతుందో ఎంచుకోండి
 
-journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = దీన్ని తిరిగి తేవడం సాధ్యం కాలేదు. ఏమీ మారలేదు.
+journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = దీన్ని మళ్లీ చూపించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
-journal.window.home.window.explanation.couldn.t.leave.this.out.nothing = దీన్ని వదిలివేయలేకపోయింది. ఏమీ మారలేదు.
+journal.window.home.window.explanation.couldn.t.leave.this.out.nothing = దీన్ని మినహాయించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
-journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last = కథనం రిఫ్రెష్ చేయలేకపోయింది. చివరిగా తెలిసిన స్థితి చూపిస్తోంది.
+journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last = కథనాన్ని రిఫ్రెష్ చేయలేకపోయాం. చివరిగా తెలిసిన స్థితి కనిపిస్తోంది.
 
-journal.window.home.window.explanation.couldn.t.refresh.service.status.showing = సేవ స్థితి రిఫ్రెష్ చేయలేకపోయింది. చివరిగా తెలిసిన స్థితి చూపిస్తోంది.
+journal.window.home.window.explanation.couldn.t.refresh.service.status.showing = సేవ స్థితిని రిఫ్రెష్ చేయలేకపోయాం. చివరిగా తెలిసిన స్థితి కనిపిస్తోంది.
 
 journal.window.home.window.explanation.finish.setting.up.confidential.processing = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ పూర్తి చేయండి
 
@@ -2498,27 +2498,27 @@ journal.window.home.window.explanation.finish.setting.up.your.own.model = మీ
 
 journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ఇంకా కథనం లేదు. కొంత ఆడియో మీ జర్నల్‌కు చేరాక ఒకటి కనిపిస్తుంది.
 
-journal.window.home.window.explanation.queued.work.status.is.unavailable.right = వరుసలో పని స్థితి ఇప్పుడు అందుబాటులో లేదు.
+journal.window.home.window.explanation.queued.work.status.is.unavailable.right = క్యూలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.
 
-journal.window.home.window.explanation.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.home.window.explanation.reload.to.try.again = మరోసారి లోడ్ చేసి చూడండి.
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = సేవ స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
-journal.window.home.window.explanation.this.is.where.your.day.comes = మీ రోజు ఇక్కడ కలుస్తుంది: ఏమి జరిగింది, రాయబడింది, దానిలోని వ్యక్తులు, వస్తువులు. మీరు solstone యాప్‌తో పంచుకున్నది మీ జర్నల్‌కు చేరే కొద్దీ విభాగాలు ఇక్కడ కనిపిస్తాయి.
+journal.window.home.window.explanation.this.is.where.your.day.comes = మీ రోజు వివరాలు ఇక్కడ కనిపిస్తాయి: ఏం జరిగిందో తెలిపే కథనం, అందులోని వ్యక్తులు, విషయాలు. మీరు solstone యాప్‌తో పంచుకున్నది మీ జర్నల్‌కు చేరే కొద్దీ ఇక్కడ కొత్త విభాగాలు కనిపిస్తాయి.
 
 journal.window.home.window.explanation.time.in.each.facet = ప్రతి ఫాసెట్‌లో సమయం
 
-journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ అయాక నిన్న ఇక్కడ కనిపిస్తుంది.
+journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ అయ్యాక నిన్నటి వివరాలు ఇక్కడ కనిపిస్తాయి.
 
-journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = లోకల్ ఆలోచన సెటప్ అయాక నిన్న ఇక్కడ కనిపిస్తుంది.
+journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = లోకల్ ఆలోచన సెటప్ అయ్యాక నిన్నటి వివరాలు ఇక్కడ కనిపిస్తాయి.
 
-journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = ఆలోచన ఎక్కడ జరుగుతుందో మీరు ఎంచుకున్నాక నిన్న ఇక్కడ కనిపిస్తుంది.
+journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = ఆలోచన ఎక్కడ జరుగుతుందో ఎంచుకున్నాక నిన్నటి వివరాలు ఇక్కడ కనిపిస్తాయి.
 
-journal.window.home.window.explanation.yesterday.shows.here.once.your.own = మీ సొంత మోడల్ సెటప్ అయాక నిన్న ఇక్కడ కనిపిస్తుంది.
+journal.window.home.window.explanation.yesterday.shows.here.once.your.own = మీ సొంత మోడల్ సెటప్ అయ్యాక నిన్నటి వివరాలు ఇక్కడ కనిపిస్తాయి.
 
-journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ఏదైనా మీ జర్నల్‌కు చేరిన మరుసటి ఉదయం నిన్న ఇక్కడ కనిపిస్తుంది.
+journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = మీ జర్నల్‌కు ఏదైనా చేరిన మరుసటి ఉదయం నిన్నటి వివరాలు ఇక్కడ కనిపిస్తాయి.
 
-journal.window.home.window.explanation.your.first.day.shows.here.by = మీ జర్నల్ మొదటి రాత్రి తర్వాత, ఉదయం 10 లోగా మీ మొదటి రోజు ఇక్కడ కనిపిస్తుంది.
+journal.window.home.window.explanation.your.first.day.shows.here.by = మీ జర్నల్ మొదటి రాత్రి తర్వాత, మీ తొలి రోజు వివరాలు ఉదయం 10 గంటలలోగా ఇక్కడ కనిపిస్తాయి.
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = మీ జర్నల్ కంప్యూటర్ లోకల్ ఆలోచనను నడపలేదు
 
@@ -2534,7 +2534,7 @@ journal.window.loading.entities = ఎంటిటీలు లోడ్ అవ�
 
 journal.window.loading.facets = ఫాసెట్‌లు లోడ్ అవుతున్నాయి…
 
-journal.window.loading.health = ఆరోగ్యం లోడ్ అవుతోంది…
+journal.window.loading.health = స్థితి లోడ్ అవుతోంది…
 
 journal.window.loading.home = మీ రోజు లోడ్ అవుతోంది…
 
@@ -2556,7 +2556,7 @@ journal.window.loading.settings = సెట్టింగ్‌లు లోడ
 
 journal.window.loading.sources = మూలాలు లోడ్ అవుతున్నాయి…
 
-journal.window.loading.speakers = మాట్లాడిన వారు లోడ్ అవుతున్నాయి…
+journal.window.loading.speakers = మాట్లాడిన వారి వివరాలు లోడ్ అవుతున్నాయి…
 
 journal.window.loading.stats = గణాంకాలు లోడ్ అవుతున్నాయి…
 
@@ -2573,20 +2573,20 @@ journal.window.more.agents.count = { $quantity ->
     *[other] { $count } కనెక్ట్ అయి ఉన్నాయి
 }
 
-journal.window.more.coverage.since = నుండి{ $slot1 }{ $date }
+journal.window.more.coverage.since = { $date }{ $slot1 }నుంచి
 
 journal.window.more.entities.count = { $quantity ->
-    [one] { $count } ఉంచుకుంది
-    *[other] { $count } ఉంచుకున్నాయి
+    [one] { $count } ఎంటిటీని ఉంచింది
+   *[other] { $count } ఎంటిటీలను ఉంచింది
 }
 
-journal.window.more.field.label.filter.views = వీక్షణల ఫిల్టర్
+journal.window.more.field.label.filter.views = వీక్షణలను ఫిల్టర్ చేయండి
 
 journal.window.more.field.placeholder.type.to.filter.views = వీక్షణలను ఫిల్టర్ చేయడానికి టైప్ చేయండి
 
 journal.window.more.group.runs = అది ఎలా నడుస్తుంది
 
-journal.window.more.group.shape = మీరు రూపొందించేది
+journal.window.more.group.shape = మీరు చక్కబెట్టేవి
 
 journal.window.more.imports.count = { $quantity ->
     [one] 1 ఇంపోర్ట్
@@ -2602,7 +2602,7 @@ journal.window.more.pin.action.pin = { $view ->
     [body] శరీరాన్ని సైడ్ రైల్‌కు పిన్ చేయండి
     [curation] సూచనలను సైడ్ రైల్‌కు పిన్ చేయండి
     [entities] ఎంటిటీలను సైడ్ రైల్‌కు పిన్ చేయండి
-    [health] ఆరోగ్యాన్ని సైడ్ రైల్‌కు పిన్ చేయండి
+    [health] స్థితిని సైడ్ రైల్‌కు పిన్ చేయండి
     [home] హోమ్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
     [import] ఇంపోర్ట్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
     [map] మ్యాప్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
@@ -2627,7 +2627,7 @@ journal.window.more.pin.action.unpin = { $view ->
     [body] శరీరాన్ని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
     [curation] సూచనలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
     [entities] ఎంటిటీలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [health] ఆరోగ్యాన్ని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
+    [health] స్థితిని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
     [home] హోమ్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
     [import] ఇంపోర్ట్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
     [map] మ్యాప్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
@@ -2666,7 +2666,7 @@ journal.window.more.tooltip.always.in.the.side.rail = ఎప్పుడూ స�
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = దాన్ని సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.more.visible.text.every.view.your.journal.has.what = మీ జర్నల్ వీక్షణలన్నీ: ఒక్కొక్కటి ఏమి చూపిస్తుంది, కంటెంట్ ఎక్కడి నుండి వస్తుంది.
+journal.window.more.visible.text.every.view.your.journal.has.what = మీ జర్నల్‌లోని వీక్షణలన్నీ: ఒక్కొక్కటి ఏం చూపిస్తుంది, అది ఎక్కడి నుంచి వస్తుంది.
 
 journal.window.more.visible.text.no.views.match.that = సరిపోయే వీక్షణలు లేవు.
 
@@ -2704,9 +2704,9 @@ journal.window.search.agent.document.transcript = డాక్యుమెంట
 
 journal.window.search.agent.documents = డాక్యుమెంట్‌లు
 
-journal.window.search.agent.entity.attached = ఎంటిటీ:జోడించబడింది
+journal.window.search.agent.entity.attached = జోడించిన ఎంటిటీ
 
-journal.window.search.agent.entity.detected = ఎంటిటీ:గుర్తించబడింది
+journal.window.search.agent.entity.detected = గుర్తించిన ఎంటిటీ
 
 journal.window.search.agent.event = ఈవెంట్
 
@@ -2769,12 +2769,12 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
     [one] { $shown_quantity ->
-        [one] పై { $shown_count }, { $match_count } సరిపోలికలో, ఈ రోజుకు చూపిస్తోంది.
-       *[other] పై { $shown_count }, { $match_count } సరిపోలికలో, ఈ రోజుకు చూపిస్తోంది.
+        [one] ఈ రోజుకు { $match_count } సరిపోలికలో తొలి { $shown_count } చూపిస్తున్నాం.
+       *[other] ఈ రోజుకు { $match_count } సరిపోలికలో తొలి { $shown_count } చూపిస్తున్నాం.
     }
    *[other] { $shown_quantity ->
-        [one] పై { $shown_count }, { $match_count } సరిపోలికల్లో, ఈ రోజుకు చూపిస్తోంది.
-       *[other] పై { $shown_count }, { $match_count } సరిపోలికల్లో, ఈ రోజుకు చూపిస్తోంది.
+        [one] ఈ రోజుకు { $match_count } సరిపోలికల్లో తొలి { $shown_count } చూపిస్తున్నాం.
+       *[other] ఈ రోజుకు { $match_count } సరిపోలికల్లో తొలి { $shown_count } చూపిస్తున్నాం.
     }
 }
 
@@ -2788,31 +2788,31 @@ journal.window.search.date.through = వరకు
 
 journal.window.search.entry.as.indexed = చివరిగా ఇండెక్స్ అయినట్లు
 
-journal.window.search.entry.close = ఎంట్రీ మూసివేయండి
+journal.window.search.entry.close = ఎంట్రీని మూసివేయండి
 
 journal.window.search.entry.loading = ఎంట్రీ లోడ్ అవుతోంది…
 
-journal.window.search.entry.open = సరిపోయిన ఎంట్రీ చదవండి
+journal.window.search.entry.open = దొరికిన ఎంట్రీని చదవండి
 
 journal.window.search.entry.reindexed = మీ వెతకడం తర్వాత ఈ ఫైల్ మళ్ళీ ఇండెక్స్ అయింది, కాబట్టి ఇది ఫలితంతో సరిపోకపోవచ్చు
 
 journal.window.search.entry.stored.record = నిల్వ చేసిన నమోదు
 
-journal.window.search.heading = మీ జర్నల్‌ను వెతకండి
+journal.window.search.heading = మీ జర్నల్‌లో వెతకండి
 
 journal.window.search.hit.names = పేర్లు
 
-journal.window.search.intro = మీ జర్నల్‌లో పదాలు, పదబంధాలు వెతకండి, తర్వాత సరిపోయిన ఎంట్రీని చదవండి.
+journal.window.search.intro = మీ జర్నల్‌లో పదాలు, పదబంధాలు వెతకండి. తర్వాత దొరికిన ఎంట్రీని చదవండి.
 
 journal.window.search.link.agents = ఏజెంట్‌లలో తెరవండి
 
 journal.window.search.link.day = ఆ రోజు తెరవండి →
 
-journal.window.search.link.entity = ఎంటిటీ తెరవండి
+journal.window.search.link.entity = ఎంటిటీని తెరవండి
 
 journal.window.search.link.map = మ్యాప్‌లో తెరవండి
 
-journal.window.search.link.transcript = ట్రాన్స్క్రిప్ట్ తెరవండి
+journal.window.search.link.transcript = ట్రాన్స్క్రిప్ట్‌ను తెరవండి
 
 journal.window.search.link.week = ఆ వారం తెరవండి →
 
@@ -2820,21 +2820,21 @@ journal.window.search.message.assistant = అసిస్టెంట్
 
 journal.window.search.message.everyone = అందరూ
 
-journal.window.search.message.meta = { $sender } నుండి { $recipients } కు
+journal.window.search.message.meta = పంపినవారు: { $sender } · అందుకున్నవారు: { $recipients }
 
 journal.window.search.message.unknown = తెలియదు
 
 journal.window.search.message.you = మీరు
 
-journal.window.search.paging.accessible.name = వెతకడం ఫలితాల పేజీలు
+journal.window.search.paging.accessible.name = శోధన ఫలితాల పేజీలు
 
 journal.window.search.paging.day = ఈ రోజు నుండి మరిన్ని
 
 journal.window.search.paging.first = మొదటి ఫలితాలకు వెనుకకు
 
-journal.window.search.paging.newer = కొత్తగా సరిపోయే రోజులు
+journal.window.search.paging.newer = ఫలితాలున్న ఇటీవలి రోజులు
 
-journal.window.search.paging.older = పాతగా సరిపోయే రోజులు
+journal.window.search.paging.older = ఫలితాలున్న పాత రోజులు
 
 journal.window.search.query.label = పదాలు లేదా పదబంధం
 
@@ -2842,29 +2842,29 @@ journal.window.search.query.placeholder = మీరు ఏమి వెతకా
 
 journal.window.search.query.submit = వెతకండి
 
-journal.window.search.response.agent.name = ఏజెంట్ కేవలం టాలెంట్ పేరు అయి ఉండాలి
+journal.window.search.response.agent.name = ఏజెంట్‌కి టాలెంట్ పేరు మాత్రమే ఇవ్వండి
 
 journal.window.search.response.date.format = { $field }{ $slot1 }{ $slot2 } అయి ఉండాలి
 
-journal.window.search.response.date.real = { $field } నిజమైన రోజు అయి ఉండాలి{ $slot1 }
+journal.window.search.response.date.real = { $field }{ $slot1 }చెల్లే తేదీ అయి ఉండాలి
 
 journal.window.search.response.date.reverse = { $slot1 } <= { $slot2 } అయి ఉండాలి
 
 journal.window.search.response.day.format = { $slot1 } { $slot2 } అయి ఉండాలి
 
-journal.window.search.response.entry.absent = ఈ ఎంట్రీ ఇక ఇండెక్స్‌లో లేదు. ఫలితాలు రిఫ్రెష్ చేయడానికి మళ్ళీ వెతకండి.
+journal.window.search.response.entry.absent = ఈ ఎంట్రీ ఇక ఇండెక్స్‌లో లేదు. ఫలితాలను రిఫ్రెష్ చేయడానికి మళ్లీ వెతకండి.
 
 journal.window.search.response.entry.invalid = చెల్లని ఎంట్రీ సూచన
 
-journal.window.search.response.entry.large = ఈ ఎంట్రీ ఇక్కడ చూపడానికి మరీ పొడవు.
+journal.window.search.response.entry.large = ఈ ఎంట్రీ ఇక్కడ చూపించడానికి చాలా పొడవుగా ఉంది.
 
 journal.window.search.response.file.not.found = ఆ ఫైల్ అందుబాటులో లేదు.
 
 journal.window.search.response.file.read.failed = ఆ ఫైల్‌ను చదవలేకపోయింది.
 
-journal.window.search.response.filter.agent = పేరు{ $slot1 }{ $name } అనే ఏజెంట్ లేదు. ఏజెంట్‌లు:{ $slot2 }{ $available }
+journal.window.search.response.filter.agent = { $name }{ $slot1 }అనే ఏజెంట్ లేదు. ఏజెంట్‌లు:{ $slot2 }{ $available }
 
-journal.window.search.response.filter.facet = పేరు{ $slot1 }{ $name } అనే ఫాసెట్ లేదు. ఫాసెట్‌లు:{ $slot2 }{ $available }
+journal.window.search.response.filter.facet = { $name }{ $slot1 }అనే ఫాసెట్ లేదు. ఫాసెట్‌లు:{ $slot2 }{ $available }
 
 journal.window.search.response.index.read.detail = సెర్చ్ ఇండెక్స్ చదవలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -2878,69 +2878,69 @@ journal.window.search.response.read.agent.absent = ఆ రోజుకు ఆ �
 
 journal.window.search.response.read.bound = { $slot3 } చదవడానికి { $slot1 } { $slot2 } అయి ఉండాలి
 
-journal.window.search.response.read.entity = ఎంటిటీ ఫలితాలకు చదివే ఫైల్ లేదు
+journal.window.search.response.read.entity = ఎంటిటీ ఫలితాలకు చదవడానికి ఫైల్ లేదు
 
-journal.window.search.response.read.entry.fields = ఇండెక్స్ ఎంట్రీకి అదే వెతకడం ఫలితం నుండి { $slot1 }, { $slot2 }, మరియు { $slot3 } కావాలి
+journal.window.search.response.read.entry.fields = ఇండెక్స్‌లోని ఎంట్రీకి { $slot1 }, { $slot2 }, { $slot3 } కావాలి. మూడూ ఒకే శోధన ఫలితం నుంచి రావాలి
 
 journal.window.search.response.read.failed = జర్నల్ ఫైల్ చదవలేకపోయింది
 
 journal.window.search.response.read.file.absent = జర్నల్ ఫైల్ దొరకలేదు
 
-journal.window.search.response.read.mixed.entry = ఇండెక్స్ ఎంట్రీని { $slot1 }, { $slot2 }, లేదా { $slot3 } తో కలపలేకపోతుంది
+journal.window.search.response.read.mixed.entry = ఇండెక్స్‌లోని ఎంట్రీతో పాటు { $slot1 }, { $slot2 } లేదా { $slot3 } ఇవ్వకూడదు
 
 journal.window.search.response.read.mixed.file = { $slot1 } ను { $slot2 }, { $slot3 }, లేదా { $slot4 } తో కలపలేకపోతుంది
 
 journal.window.search.response.read.required = { $slot1 } లేదా { $slot2 } కావాలి
 
-journal.window.search.response.read.suffix = పాత్ చదవడానికి ముందు సెర్చ్-ఫలిత { $slot1 } సఫిక్స్ తీసివేయండి
+journal.window.search.response.read.suffix = పాత్‌ను చదివే ముందు శోధన ఫలితంలోని { $slot1 } సఫిక్స్‌ను తీసివేయండి
 
-journal.window.search.response.search.failed = ఇప్పుడు మీ జర్నల్‌ను వెతకలేకపోయింది.
+journal.window.search.response.search.failed = ప్రస్తుతం మీ జర్నల్‌లో వెతకలేకపోయాం.
 
 journal.window.search.response.segment.invalid = చెల్లని సెగ్మెంట్ కీ
 
 journal.window.search.status.details = వివరాలు
 
-journal.window.search.status.entry.failed = ఈ ఎంట్రీని తెరవలేకపోయింది.{ $slot1 }{ $detail }
+journal.window.search.status.entry.failed = ఈ ఎంట్రీని తెరవలేకపోయాం.{ $slot1 }{ $detail }
 
-journal.window.search.status.entry.failure.details = ఈ ఎంట్రీని తెరవలేకపోయింది. { $detail } { $diagnostic }
+journal.window.search.status.entry.failure.details = ఈ ఎంట్రీని తెరవలేకపోయాం. { $detail } { $diagnostic }
 
-journal.window.search.status.entry.failure.retry = ఈ ఎంట్రీని తెరవలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.search.status.entry.failure.retry = ఈ ఎంట్రీని తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.
 
-journal.window.search.status.entry.failure.retry.diagnostic = ఈ ఎంట్రీని తెరవలేకపోయింది. మళ్ళీ ప్రయత్నించండి. { $diagnostic }
+journal.window.search.status.entry.failure.retry.diagnostic = ఈ ఎంట్రీని తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి. { $diagnostic }
 
-journal.window.search.status.failure.index.absent = మీ జర్నల్‌ను వెతకలేకపోయింది: మీ జర్నల్‌కు ఇంకా సెర్చ్ ఇండెక్స్ లేదు.
+journal.window.search.status.failure.index.absent = మీ జర్నల్‌లో వెతకలేకపోయాం: మీ జర్నల్‌కు ఇంకా సెర్చ్ ఇండెక్స్ లేదు.
 
-journal.window.search.status.failure.index.empty = మీ జర్నల్‌ను వెతకలేకపోయింది: ఇంకా ఏదీ ఇండెక్స్ కాలేదు.
+journal.window.search.status.failure.index.empty = మీ జర్నల్‌లో వెతకలేకపోయాం: ఇంకా ఏదీ ఇండెక్స్ కాలేదు.
 
-journal.window.search.status.failure.index.locked = మీ జర్నల్‌ను వెతకలేకపోయింది: సెర్చ్ ఇండెక్స్ ఇప్పుడు బిజీగా ఉంది.
+journal.window.search.status.failure.index.locked = మీ జర్నల్‌లో వెతకలేకపోయాం: సెర్చ్ ఇండెక్స్ ఇప్పుడు బిజీగా ఉంది.
 
-journal.window.search.status.failure.index.unreadable = మీ జర్నల్‌ను వెతకలేకపోయింది: సెర్చ్ ఇండెక్స్ చదవలేకపోయింది.
+journal.window.search.status.failure.index.unreadable = మీ జర్నల్‌లో వెతకలేకపోయాం: సెర్చ్ ఇండెక్స్‌ను చదవలేకపోయాం.
 
-journal.window.search.status.failure.retry = మీ జర్నల్‌ను వెతకలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.search.status.failure.retry = మీ జర్నల్‌లో వెతకలేకపోయాం. మళ్లీ ప్రయత్నించండి.
 
-journal.window.search.status.index.rebuilding = వెతకడం మళ్ళీ బిల్డ్ అవుతోంది, కాబట్టి పాత రోజులు ప్రస్తుతం లేకపోవచ్చు.
+journal.window.search.status.index.rebuilding = సెర్చ్ ఇండెక్స్ మళ్లీ తయారవుతోంది. ప్రస్తుతానికి పాత రోజుల ఫలితాలు కనిపించకపోవచ్చు.
 
-journal.window.search.status.initial = మీ జర్నల్ అంతా వెతకండి. "ఖచ్చితమైన పదబంధాన్ని" కోట్ చేయండి, లేదా వేగవంతమైన ఫలితాలకు పైన రోజు పరిధిని ఇరుకు చేయండి.
+journal.window.search.status.initial = మీ జర్నల్ అంతటా వెతకండి. "కచ్చితమైన పదబంధం" కోసం కొటేషన్ మార్కులు వాడండి. త్వరగా వెతకాలంటే పైన తేదీలు తగ్గించండి.
 
-journal.window.search.status.loading = మీ జర్నల్‌ను వెతుకుతోంది…
+journal.window.search.status.loading = మీ జర్నల్‌లో వెతుకుతోంది…
 
-journal.window.search.status.narrow = ఈ సరిపోలికలను ఇరుకు చేయడానికి పదాలు చేర్చండి.
+journal.window.search.status.narrow = సరిపోలికలను తగ్గించడానికి మరికొన్ని పదాలు చేర్చండి.
 
-journal.window.search.status.none = సరిపోలికలు లేవు. తక్కువ పదాలు, లేదా విశాల తేదీ పరిధి ప్రయత్నించండి.
+journal.window.search.status.none = సరిపోలికలు లేవు. తక్కువ పదాలతో లేదా ఎక్కువ తేదీల్లో వెతికి చూడండి.
 
 journal.window.search.status.progress = ఇంకా వెతుకుతోంది…{ $slot1 }{ $seconds } సె.{ $slot2 }
 
 journal.window.search.status.progress.all.days = ఇంకా వెతుకుతోంది…{ $slot1 }{ $seconds } సె. ఒక రోజు సాధారణంగా చాలా వేగంగా ఉంటుంది.{ $slot2 }
 
-journal.window.search.status.relaxed = మీ ఖచ్చితమైన వెతకడంతో ఏదీ సరిపోలేదు, కాబట్టి ఇవి విశాల సరిపోలికలు.
+journal.window.search.status.relaxed = మీ శోధనకు కచ్చితంగా సరిపోయేవి దొరకలేదు. ఇవి విస్తృత శోధన ఫలితాలు.
 
 journal.window.search.status.retry = మళ్ళీ ప్రయత్నించండి
 
-journal.window.search.status.search.failed.other = మీ జర్నల్‌ను వెతకలేకపోయింది.{ $slot1 }{ $detail }
+journal.window.search.status.search.failed.other = మీ జర్నల్‌లో వెతకలేకపోయాం.{ $slot1 }{ $detail }
 
 journal.window.shared.api.authentication.required = ప్రామాణీకరణ కావాలి
 
-journal.window.shared.api.malformed.response = సర్వర్ స్పందన ఆకృతి తప్పు
+journal.window.shared.api.malformed.response = సర్వర్ స్పందన ఆకృతి తప్పుగా ఉంది
 
 journal.window.shared.api.request.failed = అభ్యర్థన విఫలమైంది
 
@@ -2960,7 +2960,7 @@ journal.window.shared.app.notification.title = నోటిఫికేషన్
 
 journal.window.shared.app.request.failed = అభ్యర్థన విఫలమైంది
 
-journal.window.shared.app.visible.text.click.to.copy = (కాపీకి క్లిక్ చేయండి)
+journal.window.shared.app.visible.text.click.to.copy = (కాపీ చేయడానికి క్లిక్ చేయండి)
 
 journal.window.shared.app.visible.text.copied = (కాపీ అయింది)
 
@@ -2982,23 +2982,23 @@ journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = 
 
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = ఈ విభాగాన్ని లోడ్ చేయలేకపోయింది
 
-journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = మీ జర్నల్‌తో కనెక్ట్ కాలేదు. కొన్ని బ్యాక్‌గ్రౌండ్ అప్‌డేట్‌లు పాజ్ అయి ఉన్నాయి.
+journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = మీ జర్నల్‌తో కనెక్ట్ కాలేకపోయాం. కొన్ని బ్యాక్‌గ్రౌండ్ అప్‌డేట్‌లు పాజ్‌లో ఉన్నాయి.
 
-journal.window.shared.app.window.explanation.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.shared.app.window.explanation.reload.to.try.again = మరోసారి లోడ్ చేసి చూడండి.
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = మీ బ్యాకప్‌ల నుండి దీన్ని తర్వాత తీస్తోంది.
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = తర్వాత దీన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తాం.
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = మీరు బ్యాకప్‌ను కొనసాగించాక మీ బ్యాకప్‌ల నుండి దీన్ని తీస్తోంది.
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = మీరు బ్యాకప్‌ను కొనసాగించాక దీన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తాం.
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = మీ బ్యాకప్‌ల నుండి వాటిని తర్వాత తీస్తోంది.
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = తర్వాత వీటిని మీ బ్యాకప్‌ల నుంచి తీసివేస్తాం.
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = మీరు బ్యాకప్‌ను కొనసాగించాక మీ బ్యాకప్‌ల నుండి వాటిని తీస్తోంది.
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = మీరు బ్యాకప్‌ను కొనసాగించాక వీటిని మీ బ్యాకప్‌ల నుంచి తీసివేస్తాం.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = అప్పుడు బ్యాకప్ నుండి మీ జర్నల్‌ను రీస్టోర్ చేసినా దీన్ని తిరిగి తేవడం సాధ్యం కాదు. మీ బ్యాకప్‌లు ఉంటాయి, వాటిలోని మిగతావన్నీ కూడా.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = అప్పుడు బ్యాకప్ నుండి మీ జర్నల్‌ను రీస్టోర్ చేసినా వాటిని తిరిగి తేవడం సాధ్యం కాదు. మీ బ్యాకప్‌లు ఉంటాయి, వాటిలోని మిగతావన్నీ కూడా.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను సరిచూడలేకపోయింది, కాబట్టి ఇది వాటిని ఉన్నట్టే ఉంచుతుంది.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను సరిచూడలేకపోయింది. అందుకే వాటిలో ఏ మార్పూ ఉండదు.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     [one] సిస్టమ్ సందేశాలు ({ $count })
