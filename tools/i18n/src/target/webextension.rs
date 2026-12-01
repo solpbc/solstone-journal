@@ -31,6 +31,7 @@ pub fn generate_webextension_target(
     for loc in &bundle.locales {
         let folder = match &loc.webextension_folder {
             Some(f) => f.clone(),
+            None if loc.uses_webextension_fallback() => continue,
             None => return Err(vec![Fault::new("webextension-folder", &loc.tag, "*")]),
         };
 
@@ -51,7 +52,6 @@ pub fn generate_webextension_target(
 
     let bundle_dir = dest_dir.join("webextension").join(&bundle.id);
     let locales_dir = bundle_dir.join("_locales");
-    fs::create_dir_all(&locales_dir).map_err(|_| vec![Fault::catalog("io-error")])?;
 
     for (loc, folder) in locale_folders {
         let folder_dir = locales_dir.join(&folder);
