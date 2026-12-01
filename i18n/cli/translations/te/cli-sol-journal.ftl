@@ -2730,25 +2730,25 @@ journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $l
 
 journal.cli.sol.link.serve.mark.unnamed = ఈ లింక్ బండిల్‌కు జర్నల్ ఐడి లేదు, కాబట్టి దానికి పేరు పెట్టలేం. { $solstone_link_join } మళ్ళీ రన్ చేయండి.{ $line_break }
 
-journal.cli.sol.link.serve.policy.conflict = ఆర్గ్యుమెంట్ { $direct }: ఆర్గ్యుమెంట్ { $relay_only } తో అనుమతి లేదు
+journal.cli.sol.link.serve.policy.conflict = ఆర్గ్యుమెంట్ { $direct }: ఆర్గ్యుమెంట్ { $relay_only }తో కలిపి వాడకండి
 
-journal.cli.sol.link.serve.port.invalid = ఆర్గ్యుమెంట్ { $port }: చెల్లని పూర్ణాంకం విలువ: '{ $value }'
+journal.cli.sol.link.serve.port.invalid = ఆర్గ్యుమెంట్ { $port }: చెల్లని పూర్ణాంక విలువ: '{ $value }'
 
 journal.cli.sol.link.serve.port.range = { $port } 1 నుండి 65535 మధ్య ఉండాలి
 
-journal.cli.sol.link.serve.runtime.unavailable = స్థానిక లింక్ రన్‌టైమ్ అందుబాటులో లేదు. { $solstone_core } మళ్ళీ ఇన్‌స్టాల్ చేసి మళ్ళీ ప్రయత్నించండి.
+journal.cli.sol.link.serve.runtime.unavailable = స్థానిక లింక్ రన్‌టైమ్ అందుబాటులో లేదు. { $solstone_core } మళ్ళీ ఇన్‌స్టాల్ చేసి ప్రయత్నించండి.
 
-journal.cli.sol.link.serve.unavailable = లింక్ సర్వ్ అతుకు అందుబాటులో లేదు.{ $line_break }
+journal.cli.sol.link.serve.unavailable = లింక్ ద్వారా ఫార్వార్డ్ చేసే సదుపాయం అందుబాటులో లేదు.{ $line_break }
 
 journal.cli.sol.link.serve.usage.error = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: లోపం: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = హెచ్చరిక: నమ్మిన సిస్టమ్‌లపై డెవలప్‌మెంట్ వాడకం మాత్రమే.{ $line_break }ఈ బ్రిడ్జ్ లోకల్ పిలిచే వారికి పెయిర్ అయిన మీ పూర్తి జర్నల్ { $api } అధికారం ఇస్తుంది.{ $line_break }ఈ సిస్టమ్‌పై నడుస్తున్న సాఫ్ట్‌వేర్ అంతా మీరు నమ్మే చోట మాత్రమే దీన్ని రన్ చేయండి.
+journal.cli.sol.link.serve.warning = హెచ్చరిక: నమ్మిన సిస్టమ్‌లపై డెవలప్‌మెంట్ వాడకం మాత్రమే.{ $line_break }ఈ బ్రిడ్జ్‌ను స్థానికంగా పిలిచే ప్రోగ్రామ్‌లకు, పెయిర్ చేసిన మీ జర్నల్‌పై మీకున్న అన్ని { $api } అనుమతులూ లభిస్తాయి.{ $line_break }ఈ సిస్టమ్‌పై నడుస్తున్న సాఫ్ట్‌వేర్ అంతా మీరు నమ్మే చోట మాత్రమే దీన్ని రన్ చేయండి.
 
-journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ఇది నేరుగా కనెక్షన్ కంటే తక్కువ ఖచ్చితం.
+journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }నేరుగా కనెక్ట్ అయినంత నిర్ధారణ దీనితో లభించదు.
 
-journal.cli.sol.link.sighting.claim.unshown = ఏది సమాధానం ఇచ్చింది:{ $space_2 }క్లెయిమ్ చేసిన గుర్తింపు చూపలేకపోయింది (క్లెయిమ్, ధృవీకరించలేదు)
+journal.cli.sol.link.sighting.claim.unshown = ఏది సమాధానం ఇచ్చింది:{ $space_2 }చెప్పిన గుర్తింపును చూపలేకపోయింది (చెప్పినదే, ధృవీకరించలేదు)
 
-journal.cli.sol.link.sighting.claimed = ఏది సమాధానం ఇచ్చింది:{ $space_2 }{ $spoken } (క్లెయిమ్, ధృవీకరించలేదు)
+journal.cli.sol.link.sighting.claimed = ఏది సమాధానం ఇచ్చింది:{ $space_2 }{ $spoken } (చెప్పిన గుర్తింపు, ధృవీకరించలేదు)
 
 journal.cli.sol.link.sighting.direct = తెలియని జర్నల్ { $addr } వద్ద కనబడింది:
 
@@ -2762,7 +2762,7 @@ journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }మీరు
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: లోపం: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }లింక్ స్థితి, కనబడిన రిమోట్ జర్నల్ వెర్షన్ చూపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_2 }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ $line_break }
+journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }లింక్ స్థితి, గుర్తించిన రిమోట్ జర్నల్ వెర్షన్ చూపండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_5 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_2 }లింక్ బండిల్ లేబుల్ (ఒక్క పెయిర్ అయిన లింక్‌కు డిఫాల్ట్){ $line_break }
 
 journal.cli.sol.link.status.label = లేబుల్: { $label }{ $line_break }
 
@@ -2776,11 +2776,11 @@ journal.cli.sol.link.status.usage.error = usage: { $solstone_link_status_h_label
 
 journal.cli.sol.link.status.version.fresh = జర్నల్ వెర్షన్: { $version }{ $line_break }
 
-journal.cli.sol.link.status.version.last = జర్నల్ వెర్షన్: { $version } (చివరి తెలిసినది){ $line_break }
+journal.cli.sol.link.status.version.last = జర్నల్ వెర్షన్: { $version } (చివరిగా తెలిసినది){ $line_break }
 
 journal.cli.sol.link.status.version.unknown = జర్నల్ వెర్షన్: తెలియదు{ $line_break }
 
-journal.cli.sol.link.transport.credential = లింక్ క్రెడెన్షియల్ మెటీరియల్ చెల్లదు. ఈ పరికరం కోసం { $solstone_link_join } మళ్ళీ రన్ చేయండి.
+journal.cli.sol.link.transport.credential = లింక్ క్రెడెన్షియల్స్ చెల్లవు. ఈ పరికరం కోసం { $solstone_link_join } మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.link.transport.enroll.rejected = రిలే చేరిక { $http } { $status } తో నిరాకరించబడింది. బండిల్ అటెస్టేషన్ పాతబడి ఉంటే { $solstone_link_join } మళ్ళీ రన్ చేయండి.
 
@@ -2790,7 +2790,7 @@ journal.cli.sol.link.transport.framing = సర్వ్ చేస్తుం�
 
 journal.cli.sol.link.transport.http = లింక్ మీద జర్నల్ సమాధానం పార్స్ చేయలేకపోయింది. రెండు పీర్‌లను అప్‌డేట్ చేయండి లేదా మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.sol.link.transport.io = సర్వ్ చేస్తుండగా లింక్ ట్రాన్స్‌పోర్ట్ I/O విఫలమైంది. జర్నల్ { $lan_vpn } లేదా రిలే పై కనెక్ట్ అవ్వగలదో సరిచూసి, మళ్ళీ ప్రయత్నించండి.
+journal.cli.sol.link.transport.io = సర్వ్ చేస్తుండగా లింక్ ట్రాన్స్‌పోర్ట్ I/O విఫలమైంది. { $lan_vpn } లేదా రిలే ద్వారా జర్నల్‌కు కనెక్ట్ కావచ్చో సరిచూసి, మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.sol.link.transport.json = రిలే లేదా బ్రిడ్జ్ { $json } పార్స్ చేయలేకపోయింది. రిలే { $url } సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
@@ -2798,7 +2798,7 @@ journal.cli.sol.link.transport.no.endpoint = జర్నల్ endpoint అం�
 
 journal.cli.sol.link.transport.not.paired = లింక్ క్రెడెన్షియల్స్ లేవు. { $solstone_link_serve } కు ముందు { $solstone_link_join } రన్ చేయండి.
 
-journal.cli.sol.link.transport.offset = లోకల్ ఆఫ్‌సెట్ లుకప్ సాధ్యం కాలేదు. సిస్టమ్ గడియారాన్ని సరిచూడండి, మళ్ళీ ప్రయత్నించండి.
+journal.cli.sol.link.transport.offset = స్థానిక సమయ ఆఫ్‌సెట్‌ను కనుగొనలేకపోయింది. సిస్టమ్ గడియారాన్ని సరిచూడండి, మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.sol.link.transport.pair.data = నిల్వ ఉన్న పెయిరింగ్ డేటా చెల్లదు. ఈ పరికరం కోసం { $solstone_link_join } మళ్ళీ రన్ చేయండి.
 
@@ -2808,7 +2808,7 @@ journal.cli.sol.link.transport.rejected = పెయిర్ అయిన జర
 
 journal.cli.sol.link.transport.tls = సురక్షిత లింక్ హ్యాండ్‌షేక్ సాధ్యం కాలేదు. జర్నల్ సర్టిఫికేట్ లేదా పెయిరింగ్ మారితే { $solstone_link_join } మళ్ళీ రన్ చేయండి.
 
-journal.cli.sol.link.unpaired.instructions = ఈ పరికరం సేవ్ చేసిన పెయిరింగ్‌తో మీ జర్నల్‌తో కనెక్ట్ కాలేదు. మళ్ళీ పెయిరింగ్ చేయడానికి '{ $solstone_link_serve }' ఆపండి, ఫోల్డర్ { $path } ను తీసివేయండి, '{ $solstone_link_join_code_new_pa }' రన్ చేయండి, తర్వాత '{ $solstone_link_serve }' మళ్ళీ స్టార్ట్ చేయండి.{ $line_break }
+journal.cli.sol.link.unpaired.instructions = సేవ్ చేసిన పెయిరింగ్‌తో ఈ పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేదు. మళ్ళీ పెయిరింగ్ చేయడానికి '{ $solstone_link_serve }' ఆపండి, ఫోల్డర్ { $path } ను తీసివేయండి, '{ $solstone_link_join_code_new_pa }' రన్ చేయండి, తర్వాత '{ $solstone_link_serve }' మళ్ళీ స్టార్ట్ చేయండి.{ $line_break }
 
 journal.cli.sol.moved = '{ $command }' '{ $journal_command } { $command }' కు తరలింది; బదులుగా దాన్ని రన్ చేయండి.{ $line_break }(ఈ కంప్యూటర్‌లో జర్నల్‌ను రన్ చేసే కమాండ్‌లు '{ $journal_command }' కింద ఉన్నాయి; '{ $journal_help }' చూడండి.)
 
@@ -2848,13 +2848,13 @@ journal.cli.sol.profile.type = రకం: { $value }
 
 journal.cli.sol.resident.platform = ఈ ప్లాట్‌ఫామ్‌లో షట్‌డౌన్ సిగ్నల్‌లు అందుబాటులో లేవు
 
-journal.cli.sol.resident.signal = స్థానిక { $solstone_name } రెసిడెంట్ సిగ్నల్ సెటప్ సాధ్యం కాలేదు: { $error }
+journal.cli.sol.resident.signal = స్థానిక { $solstone_name } ప్రాసెస్‌కు షట్‌డౌన్ సిగ్నల్ సెటప్ కాలేదు: { $error }
 
-journal.cli.sol.resident.startup = స్థానిక { $solstone_name } రెసిడెంట్ స్టార్టప్ ఫ్లష్ సాధ్యం కాలేదు: { $error }
+journal.cli.sol.resident.startup = స్థానిక { $solstone_name } ప్రాసెస్ స్టార్ట్ సందేశాన్ని పూర్తిగా చూపలేకపోయింది: { $error }
 
 journal.cli.sol.root.inspect = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
-journal.cli.sol.root.package = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ అయిన { $solstone_name } ప్యాకేజీని కనుగొనలేకపోయింది
+journal.cli.sol.root.package = స్థానిక { $solstone_name } ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ కోడ్ పని కాపీ లేదా ఇన్‌స్టాల్ అయిన { $solstone_name } ప్యాకేజీని కనుగొనలేకపోయింది
 
 journal.cli.sol.skills.agent.invalid = { $skill_command }: లోపం: { $agent_flag } { $agent } కు మద్దతు లేదు
 
@@ -2864,21 +2864,21 @@ journal.cli.sol.skills.argument.invalid = { $skill_command }: లోపం: గ�
 
 journal.cli.sol.skills.bundle.linked = బండిల్ skill‌లో లింక్ చేసిన లేదా ప్రత్యేక ఎంట్రీలు ఉన్నాయి
 
-journal.cli.sol.skills.cleanup.failed = యూజర్ skill‌లు రిఫ్రెష్: { $path } ఇన్‌స్టాల్ అయింది; { $backup } వద్ద పాత skill క్లీనప్ సాధ్యం కాలేదు: { $error }
+journal.cli.sol.skills.cleanup.failed = మీ skill‌ల అప్‌డేట్: { $path } ఇన్‌స్టాల్ అయింది; { $backup } వద్ద పాత skill క్లీనప్ సాధ్యం కాలేదు: { $error }
 
-journal.cli.sol.skills.config.decode = కాన్ఫిగ్ జర్నల్ డీకోడ్ లోపం: { $kind }
+journal.cli.sol.skills.config.decode = జర్నల్ కాన్ఫిగరేషన్‌ను డీకోడ్ చేయడంలో లోపం: { $kind }
 
 journal.cli.sol.skills.config.not.directory = { $path } డైరెక్టరీ కాదు
 
-journal.cli.sol.skills.copy.special = యూజర్ skill ట్రీలలో ప్రత్యేక ఫైల్‌లు అనుమతించబడవు
+journal.cli.sol.skills.copy.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఫైల్‌లు అనుమతించబడవు
 
-journal.cli.sol.skills.copy.symlink = యూజర్ skill ట్రీలలో సింలింక్‌లు అనుమతించబడవు
+journal.cli.sol.skills.copy.symlink = మీ skill డైరెక్టరీ ట్రీలలో సింలింక్‌లు అనుమతించబడవు
 
-journal.cli.sol.skills.cwd.failed = { $solstone }: స్థానిక skill‌లు cwd అందుబాటులో లేదు: { $error }. ఈ కమాండ్‌ను అందుబాటులో ఉన్న డైరెక్టరీ నుండి రన్ చేయండి.
+journal.cli.sol.skills.cwd.failed = { $solstone }: స్థానిక skill‌ల ప్రస్తుత పని డైరెక్టరీ అందుబాటులో లేదు: { $error }. ఈ కమాండ్‌ను అందుబాటులో ఉన్న డైరెక్టరీ నుండి రన్ చేయండి.
 
 journal.cli.sol.skills.exe.current = ప్రస్తుత exe‌ను కనుగొనలేం: { $error }
 
-journal.cli.sol.skills.exe.parent = ప్రస్తుత exe‌కు పేరెంట్ డైరెక్టరీ లేదు
+journal.cli.sol.skills.exe.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.sol.skills.file.utf = { $skill_file } చెల్లుబాటు అయ్యే { $encoding } కాదు: { $error }
 
@@ -2886,11 +2886,11 @@ journal.cli.sol.skills.home.absolute = హోమ్ సంపూర్ణ పా
 
 journal.cli.sol.skills.home.missing = { $solstone }: స్థానిక skill‌లు హోమ్ అందుబాటులో లేదు. { $home } ను మీ హోమ్ డైరెక్టరీకి పెట్టండి.
 
-journal.cli.sol.skills.identity.census = లెక్కింపు చదవడం సాధ్యం కాలేదు: { $detail }
+journal.cli.sol.skills.identity.census = జర్నల్‌ల జాబితాను చదవలేకపోయింది: { $detail }
 
-journal.cli.sol.skills.identity.home.must.be.absolute = హోమ్ సంపూర్ణంగా ఉండాలి
+journal.cli.sol.skills.identity.home.must.be.absolute = హోమ్ డైరెక్టరీ పాత్ సంపూర్ణంగా ఉండాలి
 
-journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = ఇన్‌స్టాలేషన్ గుర్తింపు Android కు మద్దతు లేదు
+journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = Androidలో ఇన్‌స్టాలేషన్ గుర్తింపుకు మద్దతు లేదు
 
 journal.cli.sol.skills.identity.io.clone.namespace.directory = నేమ్‌స్పేస్ డైరెక్టరీ క్లోన్: { $error }
 
@@ -2930,27 +2930,27 @@ journal.cli.sol.skills.identity.storage.file.is.not.owned.by.the.current.user = 
 
 journal.cli.sol.skills.install.done = ఇన్‌స్టాల్ అయింది { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.journal.absolute = ఎంచుకున్న జర్నల్ సంపూర్ణ పాత్ అయి ఉండాలి
+journal.cli.sol.skills.journal.absolute = ఎంచుకున్న జర్నల్ పాత్ సంపూర్ణంగా ఉండాలి
 
 journal.cli.sol.skills.journal.resolved = రిజల్వ్ చేసిన జర్నల్ పాత్ సంపూర్ణం కాదు
 
 journal.cli.sol.skills.operation.error = లోపం: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = { $path } వద్ద మీ బేస్‌ను ఏర్పాటు చేయలేం: { $detail }
+journal.cli.sol.skills.owner.base = { $path } వద్ద మీ బేస్ డైరెక్టరీని ఏర్పాటు చేయలేకపోయింది: { $detail }
 
 journal.cli.sol.skills.path.absolute = పాత్ సంపూర్ణంగా ఉండాలి
 
-journal.cli.sol.skills.path.ancestor.absent = { $path } కు ఉన్న పూర్వీకం దొరకలేదు
+journal.cli.sol.skills.path.ancestor.absent = { $path } కు ఉన్న పైస్థాయి డైరెక్టరీ దొరకలేదు
 
-journal.cli.sol.skills.path.canonical = పూర్వీకం { $path } ను క్యానానికల్ చేయడం సాధ్యం కాలేదు: { $error }
+journal.cli.sol.skills.path.canonical = పైస్థాయి డైరెక్టరీ { $path } క్యానానికల్ పాత్‌ను రిజల్వ్ చేయలేకపోయింది: { $error }
 
-journal.cli.sol.skills.path.inspect = పూర్వీకం { $path } ను పరిశీలించడం సాధ్యం కాలేదు: { $error }
+journal.cli.sol.skills.path.inspect = పైస్థాయి డైరెక్టరీ { $path }ను పరిశీలించడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.sol.skills.path.overlap = పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
 
-journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పూర్వీక పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
+journal.cli.sol.skills.path.resolved.overlap = రిజల్వ్ చేసిన పైస్థాయి డైరెక్టరీ పాత్ { $path } రక్షిత జర్నల్‌తో అతివ్యాప్తి చెందుతుంది
 
-journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌లు పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone } ను మరియు { $core } ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.skills.payload.failed = { $solstone }: స్థానిక skill‌లు పేలోడ్ రూట్ అందుబాటులో లేదు: { $detail }. { $solstone }, { $core } రెండింటినీ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.sol.skills.payload.project = లోపం: { $path } వద్ద ప్రాజెక్ట్ skill ఉండాలి
 
@@ -2966,11 +2966,11 @@ journal.cli.sol.skills.registry.unknown = ఇన్‌స్టాలేషన�
 
 journal.cli.sol.skills.remove.directory = డైరెక్టరీ కానిదాన్ని తీసివేయడం నిరాకరించబడింది
 
-journal.cli.sol.skills.remove.done = తీసివేయబడింది { $agent } { $skill } -> { $path }
+journal.cli.sol.skills.remove.done = తీసివేసింది { $agent } { $skill } -> { $path }
 
-journal.cli.sol.skills.remove.retired = తీసివేయబడింది { $agent } { $skill } (రిటైర్ అయిన ఉత్పత్తి skill) -> { $path }
+journal.cli.sol.skills.remove.retired = తీసివేసింది { $agent } { $skill } (రిటైర్ అయిన ఉత్పత్తి skill) -> { $path }
 
-journal.cli.sol.skills.remove.stale = తీసివేయబడింది { $agent } { $skill } (పాతబడింది) -> { $path }
+journal.cli.sol.skills.remove.stale = తీసివేసింది { $agent } { $skill } (పాతబడింది) -> { $path }
 
 journal.cli.sol.skills.remove.symlink = సింలింక్ కానిదాన్ని తీసివేయడం నిరాకరించబడింది
 
@@ -3002,17 +3002,17 @@ journal.cli.sol.skills.target.preserved = టార్గెట్ పాత్ 
 
 journal.cli.sol.skills.tree.directory = skill ట్రీకి సాధారణ డైరెక్టరీ కావాలి
 
-journal.cli.sol.skills.tree.linked = యూజర్ skill ట్రీలలో లింక్ చేసిన ఎంట్రీలు అనుమతించబడవు
+journal.cli.sol.skills.tree.linked = మీ skill డైరెక్టరీ ట్రీలలో లింక్ చేసిన ఎంట్రీలు అనుమతించబడవు
 
 journal.cli.sol.skills.tree.reference = బండిల్ skill రిఫరెన్స్‌కు సాధారణ { $skill_file } ఉన్న డైరెక్టరీ కావాలి
 
-journal.cli.sol.skills.tree.special = యూజర్ skill ట్రీలలో ప్రత్యేక ఎంట్రీలు అనుమతించబడవు
+journal.cli.sol.skills.tree.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఎంట్రీలు అనుమతించబడవు
 
 journal.cli.sol.skills.usage = Usage: { $syntax }
 
 journal.cli.sol.skills.warning.existing = హెచ్చరిక { $agent } { $skill } -> { $path } (టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
 
-journal.cli.sol.skills.warning.retired = హెచ్చరిక { $agent } { $skill } -> { $path } (రిటైర్ అయిన { $retired_skill } skill తో సరిపోలేదు; { $path } వద్ద ఉన్న కంటెంట్ కాపాడబడింది)
+journal.cli.sol.skills.warning.retired = హెచ్చరిక { $agent } { $skill } -> { $path } (రిటైర్ అయిన { $retired_skill } skill‌తో సరిపోలేదు; { $path } వద్ద ఉన్న కంటెంట్ కాపాడబడింది)
 
 journal.cli.sol.skills.warning.stale = హెచ్చరిక { $agent } { $skill } -> { $path } (పాతబడిన టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
 
@@ -3027,11 +3027,11 @@ journal.cli.sol.speakers.attribute.segment.embeddings = { $quantity ->
    *[other] { $spacing_2 }{ $entity_id }: { $embeddings } ఎంబెడ్డింగ్‌లు
     }
 
-journal.cli.sol.speakers.attribute.segment.resolved = పరిష్కరించబడింది:{ $spacing_2 }{ $resolved }
+journal.cli.sol.speakers.attribute.segment.resolved = మాట్లాడినవారిని గుర్తించిన వాక్యాలు:{ $spacing_2 }{ $resolved }
 
 journal.cli.sol.speakers.attribute.segment.sentences = వాక్యాలు: { $count }
 
-journal.cli.sol.speakers.attribute.segment.unmatched = సరిపోనివి: { $count }
+journal.cli.sol.speakers.attribute.segment.unmatched = సరిపోలని వాక్యాలు: { $count }
 
 journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }రాసింది: { $path }
 
@@ -3043,9 +3043,9 @@ journal.cli.sol.speakers.backfill.error.count = లోపాల సంఖ్య:
 
 journal.cli.sol.speakers.backfill.errors.and.more = { $spacing_2 }... మరియు మరో { $count }
 
-journal.cli.sol.speakers.backfill.failure.detail = విఫలం వివరం:{ $spacing_12 }{ $detail }
+journal.cli.sol.speakers.backfill.failure.detail = వైఫల్య వివరాలు:{ $spacing_12 }{ $detail }
 
-journal.cli.sol.speakers.backfill.failure.stage = విఫలం దశ:{ $spacing_13 }{ $stage }
+journal.cli.sol.speakers.backfill.failure.stage = విఫలమైన దశ:{ $spacing_13 }{ $stage }
 
 journal.cli.sol.speakers.backfill.last.seen.entities.seen = కనిపించిన ఎంటిటీలు:{ $spacing_12 }{ $count }
 
@@ -3059,13 +3059,13 @@ journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = చది
 
 journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = స్కాన్ చేసిన వాయిస్‌ప్రింట్ వరుసలు:{ $spacing_2 }{ $count }
 
-journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = గమనిక: బ్యాక్‌ఫిల్ ఆపరేషన్ { $id } కు మార్చలేని ఫ్లాగ్‌లు ఉన్నాయి.{ $line_break }సరిపోయే సెట్టింగ్‌లుతో కొనసాగించడానికి ప్రయత్నించండి:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
+journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = గమనిక: బ్యాక్‌ఫిల్ ఆపరేషన్ { $id } కు మార్చలేని ఫ్లాగ్‌లు ఉన్నాయి.{ $line_break }సరిపోయే సెట్టింగ్‌లతో కొనసాగించడానికి ప్రయత్నించండి:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
 
 journal.cli.sol.speakers.backfill.operation.id = ఆపరేషన్ ఐడి:{ $spacing_14 }{ $op_id }
 
 journal.cli.sol.speakers.backfill.pending.count = వేచి ఉన్న సంఖ్య:{ $spacing_13 }{ $count }
 
-journal.cli.sol.speakers.backfill.protected.skipped = రక్షిత (దాటవేయబడింది):{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.protected.skipped = రక్షణ ఉన్నవి (దాటవేసినవి):{ $spacing_7 }{ $count }
 
 journal.cli.sol.speakers.backfill.selected.for.backfill = బ్యాక్‌ఫిల్ కోసం ఎంచుకున్నవి:{ $spacing_5 }{ $count }
 
@@ -3073,11 +3073,11 @@ journal.cli.sol.speakers.backfill.starting.speaker.attribution.backfill = మా
 
 journal.cli.sol.speakers.backfill.status = స్థితి:{ $spacing_20 }{ $status }
 
-journal.cli.sol.speakers.backfill.total.planned.count = మొత్తం ప్రణాళిక సంఖ్య:{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.total.planned.count = ప్లాన్ చేసిన మొత్తం సంఖ్య:{ $spacing_7 }{ $count }
 
-journal.cli.sol.speakers.backfill.total.segments.scanned = స్కాన్ చేసిన సెగ్మెంట్‌లు మొత్తం:{ $spacing_4 }{ $count }
+journal.cli.sol.speakers.backfill.total.segments.scanned = స్కాన్ చేసిన మొత్తం సెగ్మెంట్‌లు:{ $spacing_4 }{ $count }
 
-journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = ఒకే మాట్లాడిన వారి సెగ్మెంట్‌లు నుండి వాయిస్‌ప్రింట్‌లు బూట్‌స్ట్రాప్ జరుగుతోంది...
+journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి తొలి వాయిస్‌ప్రింట్‌లు తయారవుతున్నాయి...
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = సేవ్ అయిన ఎంబెడ్డింగ్‌లు: { $count }
 
@@ -3089,19 +3089,19 @@ journal.cli.sol.speakers.bootstrap.stats.entities.created = చేర్చి�
 
 journal.cli.sol.speakers.bootstrap.stats.segments.scanned = స్కాన్ చేసిన సెగ్మెంట్‌లు: { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.single.speaker.segments = ఒకే మాట్లాడిన వారి సెగ్మెంట్‌లు: { $count }
+journal.cli.sol.speakers.bootstrap.stats.single.speaker.segments = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌లు: { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = ఎంబెడ్డింగ్ సంఖ్య ప్రకారం ముందు మాట్లాడిన వారు:
+journal.cli.sol.speakers.bootstrap.stats.top.speakers.by.embedding.count = ఎంబెడ్డింగ్‌ల సంఖ్యలో ముందున్న మాట్లాడినవారు:
 
 journal.cli.sol.speakers.bootstrap.stats.unique.speakers = విడి మాట్లాడిన వారు: { $count }
 
-journal.cli.sol.speakers.build.from.tags.can.build.from.tags = ట్యాగ్‌లు నుండి బిల్డ్ చేయవచ్చు: { $available }
+journal.cli.sol.speakers.build.from.tags.can.build.from.tags = ట్యాగ్‌ల నుంచి తయారు చేయవచ్చు: { $available }
 
 journal.cli.sol.speakers.build.from.tags.guidance = గైడ్: { $guidance }
 
 journal.cli.sol.speakers.build.from.tags.manual.tags = మాన్యువల్ ట్యాగ్‌లు: { $tags }
 
-journal.cli.sol.speakers.build.from.tags.next.step = తర్వాతి అడుగు: { $step }
+journal.cli.sol.speakers.build.from.tags.next.step = తదుపరి దశ: { $step }
 
 journal.cli.sol.speakers.build.from.tags.observed = కనబడింది: { $observed }
 
@@ -3115,7 +3115,7 @@ journal.cli.sol.speakers.build.from.tags.reason = కారణం: { $reason }
 
 journal.cli.sol.speakers.build.from.tags.threshold = థ్రెషోల్డ్: { $threshold }
 
-journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = లోపం: మీ గొంతు అభ్యర్థులను బ్రౌజర్‌లో నిర్ధారించాలి.{ $line_break }{ $review_entry } వద్ద సమీక్షించి నిర్ధారించండి.
+journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = లోపం: మీ గొంతుకు సరిపోవచ్చని గుర్తించిన నమూనాలను బ్రౌజర్‌లో నిర్ధారించాలి.{ $line_break }{ $review_entry } వద్ద సమీక్షించి నిర్ధారించండి.
 
 journal.cli.sol.speakers.correct.already.correct = ఇప్పటికే సరైనది: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
@@ -3161,7 +3161,7 @@ journal.cli.sol.speakers.discover.found.unknown.speaker.cluster.s = { $quantity 
    *[other] తెలియని మాట్లాడిన వారి { $clusters } క్లస్టర్‌లు దొరికాయి:{ $line_break }
     }
 
-journal.cli.sol.speakers.discover.no.recurring.unknown.speakers.found = తిరిగి వచ్చే తెలియని మాట్లాడిన వారు దొరకలేదు.
+journal.cli.sol.speakers.discover.no.recurring.unknown.speakers.found = పలుమార్లు మాట్లాడిన గుర్తుతెలియని వ్యక్తులు దొరకలేదు.
 
 journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id }: { $text }
 
@@ -3224,7 +3224,7 @@ journal.cli.sol.speakers.presence.cluster.statements.segments.conversations = { 
 
 journal.cli.sol.speakers.presence.cluster.was.not.found.run = క్లస్టర్ { $cluster_id } దొరకలేదు.{ $line_break }చెల్లుబాటు అయ్యే క్లస్టర్ ఐడిల కోసం '{ $command }' రన్ చేయండి.{ $line_break }
 
-journal.cli.sol.speakers.presence.co.presence = { $line_break }కలిసి ఉనికి:
+journal.cli.sol.speakers.presence.co.presence = { $line_break }కలిసి ఉన్నవారు:
 
 journal.cli.sol.speakers.presence.evidence.complete = ఆధారం: పూర్తి
 
@@ -3269,9 +3269,9 @@ journal.cli.sol.speakers.rebuild.owner.guidance = గైడ్: { $step }
 
 journal.cli.sol.speakers.rebuild.owner.next.step = తర్వాతి అడుగు: { $next_step }
 
-journal.cli.sol.speakers.rebuild.owner.override.applied.true = ఓవర్‌రైడ్ అమలు అయింది: నిజం
+journal.cli.sol.speakers.rebuild.owner.override.applied.true = ఓవర్‌రైడ్ అమలైంది
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = మీ సెంట్రాయిడ్ మళ్ళీ బిల్డ్ రాయలేదు.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = మళ్ళీ తయారు చేసినప్పుడు మీ సెంట్రాయిడ్‌ను సేవ్ చేయలేదు.
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = మీ సెంట్రాయిడ్ మళ్ళీ బిల్డ్ అయింది (ప్రధానం: { $principal }, cluster_size: { $cluster_size })
 
@@ -3298,11 +3298,11 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }బ�
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }బాగుచేయడం ఇంకా జర్నల్‌లో నడుస్తోంది కావచ్చు. మరొకటి స్టార్ట్ చేయకండి.{ $line_break }స్థితి సరిచూడటానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = మాట్లాడిన వారి కాంటామినేషన్ బాగుచేయడం స్టార్ట్ అవుతోంది...
+journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = తప్పు గొంతు కేటాయింపులను సరిచేయడం మొదలవుతోంది...
 
-journal.cli.sol.speakers.repair.status.clean = శుభ్రం:{ $spacing_5 }{ $clean }
+journal.cli.sol.speakers.repair.status.clean = సమస్యలు కనిపించలేదు:{ $spacing_5 }{ $clean }
 
-journal.cli.sol.speakers.repair.status.last.failure = చివరి విఫలం: { $stage } ({ $code })
+journal.cli.sol.speakers.repair.status.last.failure = చివరి వైఫల్యం: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.segments.repaired = బాగుచేసిన సెగ్మెంట్‌లు: { $count }
 
@@ -3310,7 +3310,7 @@ journal.cli.sol.speakers.repair.status.status = స్థితి:{ $spacing_4 
 
 journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers = { $line_break }కొనసాగించడానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.report.only = నివేదిక మాత్రమే — నిలపడానికి { $option_commit } ఇవ్వండి.{ $line_break }
+journal.cli.sol.speakers.report.only = నివేదిక మాత్రమే — మార్పులను సేవ్ చేయడానికి { $option_commit } ఇవ్వండి.{ $line_break }
 
 journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }అయోమయం ({ $count }):
 
@@ -3326,7 +3326,7 @@ journal.cli.sol.speakers.resolve.names.pairs.compared = పోల్చిన �
 
 journal.cli.sol.speakers.resolve.names.resolving.speaker.name.variants = మాట్లాడిన వారి పేరు వేరియంట్‌లు పరిష్కారం అవుతున్నాయి...
 
-journal.cli.sol.speakers.seed.from.imports.seeding.voiceprints.from.import.segments = ఇంపోర్ట్ సెగ్మెంట్‌లు నుండి వాయిస్‌ప్రింట్‌లు సీడ్ జరుగుతోంది...
+journal.cli.sol.speakers.seed.from.imports.seeding.voiceprints.from.import.segments = ఇంపోర్ట్ చేసిన సెగ్మెంట్‌ల నుంచి తొలి వాయిస్‌ప్రింట్‌లు తయారవుతున్నాయి...
 
 journal.cli.sol.speakers.seed.from.imports.segments.with.speakers = మాట్లాడిన వారున్న సెగ్మెంట్‌లు: { $count }
 
@@ -3353,7 +3353,7 @@ journal.cli.sol.speakers.wipe.files.b = { $quantity ->
 
 journal.cli.sol.speakers.wipe.in.the.trash = ట్రాష్‌లో
 
-journal.cli.sol.speakers.wipe.in.the.trash.erases = ట్రాష్‌లో; { $day } ను తుడిచివేస్తుంది
+journal.cli.sol.speakers.wipe.in.the.trash.erases = ట్రాష్‌లో; { $day }న తుడిచివేస్తుంది
 
 journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
     [one] మొత్తం{ $spacing_14 }: { $files } ఫైల్ ({ $bytes } B)
@@ -3366,9 +3366,9 @@ journal.cli.sol.update.automatic.choice = మీ ఎంపికను సేవ
 
 journal.cli.sol.update.automatic.home = మీ డేటా డైరెక్టరీని కనుగొనలేకపోయింది.
 
-journal.cli.sol.update.automatic.ineligible = ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు. { $install_url } నుండి చేసిన ఇన్‌స్టాల్‌పై స్వయంచాలక అప్‌డేట్‌లు పని చేస్తాయి.
+journal.cli.sol.update.automatic.ineligible = ఇది దానంతట అదే అప్‌డేట్ కాలేదు. స్వయంచాలక అప్‌డేట్‌ల కోసం { $install_url } నుంచి ఇన్‌స్టాల్ చేయండి.
 
-journal.cli.sol.update.automatic.ineligible.generic = ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు.
+journal.cli.sol.update.automatic.ineligible.generic = ఇలా ఇన్‌స్టాల్ చేస్తే స్వయంచాలకంగా అప్‌డేట్ చేసుకోలేదు.
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } linux లో పని చేస్తుంది.
 
@@ -3537,7 +3537,7 @@ journal.cli.sol.update.catalogue.key = ఈ బిల్డ్‌లోని ర
 
 journal.cli.sol.update.catalogue.lane = తెలియని రిలీజ్ లేన్: { $lane }
 
-journal.cli.sol.update.catalogue.latest = తాజా రిలీజ్ గుర్తు ఆకృతి తప్పుగా ఉంది.
+journal.cli.sol.update.catalogue.latest = తాజా రిలీజ్ గుర్తుకు చెల్లని ఫార్మాట్ ఉంది.
 
 journal.cli.sol.update.catalogue.pin = రిలీజ్ కేటలాగ్ వేరే రిలీజ్ కీని పేర్కొంటోంది.
 
@@ -3569,7 +3569,7 @@ journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలా�
 
 journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
 
-journal.cli.sol.update.receipt.claimed.twice = కాంపోనెంట్ { $component } ను tree మరియు package రసీదులు రెండూ క్లెయిమ్ చేశాయి
+journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
 
 journal.cli.sol.update.receipt.duplicate.roles = journal మరియు cli కాంపోనెంట్‌లు రెండూ నమోదు అయ్యాయి
 
@@ -3587,7 +3587,7 @@ journal.cli.sol.update.receipt.native.file = స్థానిక { $receipt_fi
 
 journal.cli.sol.update.receipt.native.malformed = ఆకృతి తప్పు స్థానిక { $receipt_file }: { $detail }
 
-journal.cli.sol.update.receipt.native.route = స్థానిక రసీదు మార్గం tree అయి ఉండాలి
+journal.cli.sol.update.receipt.native.route = స్థానిక రసీదులో route విలువ tree అయి ఉండాలి
 
 journal.cli.sol.update.receipt.native.schema = స్థానిక రసీదు { $schema_field } 1 అయి ఉండాలి
 
@@ -3605,7 +3605,7 @@ journal.cli.sol.update.receipt.section.unclosed = మూసుకోని స�
 
 journal.cli.sol.update.receipt.section.unknown = { $config_file } లో గుర్తించని సెక్షన్: { $section }
 
-journal.cli.sol.update.receipt.unrecorded = ఈ జర్నల్ { $brand } ఇన్‌స్టాలర్ లేకుండా ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది, కాబట్టి { $update_command } దీన్ని ఇంకా అప్‌డేట్ చేయలేదు. { $install_command } ను ఒకసారి రన్ చేయండి. అది ఇన్‌స్టాల్ అయిన ఫైల్‌లను సంతకం చేసిన రిలీజ్‌తో సరిచూసి తర్వాత { $update_command } దీన్ని అప్‌డేట్ చేస్తుంది.
+journal.cli.sol.update.receipt.unrecorded = జర్నల్ { $brand } ఇన్‌స్టాలర్ లేకుండా ప్యాకేజీతో ఇన్‌స్టాల్ అయింది. { $update_command } ఇంకా అప్‌డేట్ చేయలేదు. { $install_command } ఒకసారి నడపండి. ఇన్‌స్టాల్ అయిన ఫైల్‌లను సంతకం చేసిన రిలీజ్‌తో సరిచూస్తుంది. ఆపై { $update_command } అప్‌డేట్ చేస్తుంది.
 
 journal.cli.sol.update.receipt.user.file = యూజర్ { $config_file } సాధారణ ఫైల్ కాదు
 
@@ -3613,13 +3613,13 @@ journal.cli.sol.update.receipt.user.malformed = ఆకృతి తప్పు 
 
 journal.cli.sol.update.report.available = అప్‌డేట్ అందుబాటులో ఉంది.
 
-journal.cli.sol.update.report.available.package.add = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు పొందడానికి { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
+journal.cli.sol.update.report.available.package.add = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు కోసం { $brand } రిపోజిటరీని చేర్చండి: { $package_url }
 
 journal.cli.sol.update.report.available.package.configured = అప్‌డేట్ అందుబాటులో ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
 
 journal.cli.sol.update.report.catalogue.invalid = ఎంచుకున్న రిలీజ్ మెటాడేటా చెల్లదు.
 
-journal.cli.sol.update.report.checkout = ఈ కాపీ సోర్స్ చెక్‌అవుట్. దాన్ని అప్‌డేట్ చేయడానికి రిలీజ్ అయిన జర్నల్‌ను ఇన్‌స్టాల్ చేయండి.
+journal.cli.sol.update.report.checkout = ఇది సోర్స్ కోడ్ పని కాపీ. దాన్ని అప్‌డేట్ చేయడానికి రిలీజ్ అయిన జర్నల్‌ను ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.sol.update.report.current = మీ జర్నల్ తాజాగా ఉంది.
 
@@ -3627,7 +3627,7 @@ journal.cli.sol.update.report.current.package.add = మీ జర్నల్ �
 
 journal.cli.sol.update.report.current.package.configured = మీ జర్నల్ తాజాగా ఉంది. ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
 
-journal.cli.sol.update.report.held = అప్‌డేట్‌లు నిలిచి ఉన్నాయి. వాటిని విడుదల చేయడానికి { $unhold_command } ను రన్ చేయండి.
+journal.cli.sol.update.report.held = అప్‌డేట్‌లు నిలిచి ఉన్నాయి. విడుదల చేయడానికి { $unhold_command } ను రన్ చేయండి.
 
 journal.cli.sol.update.report.hold.changed = అప్‌డేట్ నిలుపును చదవలేం. ఏమీ మార్చబడలేదు.
 
@@ -3661,7 +3661,7 @@ journal.cli.sol.update.report.owner.unknown = { $brand } యొక్క ఈ క
 
 journal.cli.sol.update.report.platform.older = ఈ పాత బిల్డ్‌ను ప్లాట్‌ఫామ్ రిలీజ్‌తో సరిపోల్చలేకపోయింది. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి.
 
-journal.cli.sol.update.report.rollback.package = ఈ ప్యాకేజీ మార్గం పాత జర్నల్‌ను ఇన్‌స్టాల్ చేయలేదు. ఏమీ మార్చబడలేదు.
+journal.cli.sol.update.report.rollback.package = ఈ ప్యాకేజీ మార్గంలో పాత జర్నల్ వెర్షన్‌ను ఇన్‌స్టాల్ చేయలేం. ఏమీ మార్చబడలేదు.
 
 journal.cli.sol.update.report.unknown = అప్‌డేట్ స్థితి తెలియదు.
 
@@ -3675,9 +3675,9 @@ journal.cli.sol.update.rollback.no.older = అర్హమైన పాత బ�
 
 journal.cli.sol.update.rollback.policy = ప్రస్తుత రిలీజ్‌కు మద్దతు ఉన్న నిలుపుదల విధానం లేదు
 
-journal.cli.sol.update.rollback.range.absent = ఇన్‌స్టాల్ అయిన రిలీజ్‌కు ప్రకటించిన రీడర్ పరిధి లేదు. ఏమీ మార్చబడలేదు.
+journal.cli.sol.update.rollback.range.absent = ఇన్‌స్టాల్ అయిన రిలీజ్‌కు జర్నల్‌ను ఏ వెర్షన్‌లు చదవగలవో పేర్కొనలేదు. ఏమీ మార్చబడలేదు.
 
-journal.cli.sol.update.rollback.range.outside = ఎంచుకున్న వెర్షన్ ప్రకటించిన రీడర్ పరిధి బయట ఉంది. ఏమీ మార్చబడలేదు.
+journal.cli.sol.update.rollback.range.outside = ఎంచుకున్న వెర్షన్ జర్నల్‌ను చదవగలవని పేర్కొన్న వెర్షన్‌లలో లేదు. ఏమీ మార్చబడలేదు.
 
 journal.cli.sol.update.rollback.retained = ఆ బిల్డ్ ఉంచబడలేదు; ప్రస్తుత వెర్షన్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
 
