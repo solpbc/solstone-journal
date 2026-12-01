@@ -338,3 +338,41 @@ fn convey_missing_config_redirects_root_to_init() {
     assert_eq!(response.location.as_deref(), Some("/init"));
     child.terminate();
 }
+
+#[test]
+fn pending_first_restore_offers_recovery_before_and_after_a_process_restart() {
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreSource, publish_whole_journal_restore,
+    };
+
+    let journal = TempJournal::missing_config("pending-restore");
+    let port = free_port();
+    let mut child = spawn_convey(port, &journal);
+    wait_until_status(port, &mut child, "/", 302);
+
+    let snapshot = "b".repeat(64);
+    publish_whole_journal_restore(
+        &journal.0,
+        &WholeJournalRestoreSource::Byo {
+            repository: "fixture".into(),
+            backend: "local".into(),
+        },
+        &snapshot,
+        "/journal",
+    )
+    .unwrap();
+
+    let check = |child: &mut ChildGuard| {
+        let path = "/init/api/recovery";
+        wait_until_status(port, child, path, 200);
+        let response = request(SocketAddr::from(([127, 0, 0, 1], port)), path).unwrap();
+        let state: Value = serde_json::from_slice(&response.body).unwrap();
+        assert_eq!(state["recovery"], "pending");
+        assert_eq!(state["in_progress"], false);
+        assert_eq!(state["snapshot_id"], snapshot);
+    };
+    check(&mut child);
+    child.terminate();
+    let mut restarted = spawn_convey(port, &journal);
+    check(&mut restarted);
+}

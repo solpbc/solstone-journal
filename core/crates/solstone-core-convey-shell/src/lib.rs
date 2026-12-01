@@ -275,6 +275,7 @@ pub(crate) struct DiscoveryGenerationContext(pub solstone_core_system::process::
 #[cfg(feature = "host")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DoorWithheldReason {
+    JournalUnavailable,
     Unestablished,
     Corrupt,
     CommittedIdentityUnavailable,
@@ -1104,7 +1105,10 @@ pub async fn bind_with_authorization(
     let local_network_task = tokio::spawn(local_network::watch(door.clone()));
     system::start_update_check(options.journal_root.clone());
     security_advisory::start(options.journal_root.clone());
-    let door_outcome = door.clone_outcome().expect("door start records an outcome");
+    // A pending restore withholds ordinary journal access before a door is started.
+    let door_outcome = door.clone_outcome().unwrap_or(DoorOutcome::Withheld(
+        DoorWithheldReason::JournalUnavailable,
+    ));
     Ok(ConveyServeHandle {
         loopback_ipv4,
         loopback_ipv6,
@@ -1291,8 +1295,11 @@ fn run_convey_bound(
     let (authorization_sender, authorization_receiver) = watch::channel(
         DeviceDoorAuthorization::from(AuthorizedClientsRead::Missing),
     );
-    let loopback_router =
-        router_with_hosted_parent(journal_root.clone(), hosted_parent.clone(), agents_routes);
+    let loopback_router = {
+        // Setup retains this executor to join native restore work on status, retry and stop.
+        let _entered = runtime.enter();
+        router_with_hosted_parent(journal_root.clone(), hosted_parent.clone(), agents_routes)
+    };
     // Location search documents follow the segments they come from; see
     // `solstone-core-location::projection`.
     solstone_core_map_web::start_maintenance(journal_root.clone());
@@ -1345,6 +1352,7 @@ fn run_convey_bound(
         }
         DoorOutcome::Withheld(reason) => {
             let detail = match reason {
+                DoorWithheldReason::JournalUnavailable => "use this computer for setup or recovery",
                 DoorWithheldReason::Unestablished => "solstone journal setup is not complete",
                 DoorWithheldReason::Corrupt => "journal config is corrupt",
                 DoorWithheldReason::CommittedIdentityUnavailable => {
