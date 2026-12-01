@@ -11,6 +11,8 @@
       font-family: var(--font-body);
       background: var(--cream);
       border-radius: 14px;
+      /* Keep ground showing on both sides once the rail leaves less than 1200px plus margins. */
+      max-width: min(1200px, calc(100% - 48px));
     }
 
     .thinking-workspace [hidden] {

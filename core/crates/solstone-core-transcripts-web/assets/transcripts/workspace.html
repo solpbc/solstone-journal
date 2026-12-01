@@ -53,13 +53,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 12px;
+  width: fit-content;
+  max-width: 100%;
   min-height: 18px;
   margin: 0 0 8px;
-  padding: 0 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  /* It sits above the panel, on the sun-arc ground: its own panel fill keeps the small text readable at night. */
+  background: var(--panel);
   font-size: 12px;
   line-height: 18px;
   color: var(--ink-faint);
 }
+.tr-legend:not(:has(> .tr-legend-item:not([hidden]))) { background: none; }
 
 .tr-legend-item[hidden] { display: none; }
 
