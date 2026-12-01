@@ -16,7 +16,7 @@ journal.mac.connection.timed.out = l'app del diario ha atteso troppo a lungo una
 
 journal.mac.connection.unavailable = il tuo diario non è ancora pronto per l'app del diario. riprova tra poco.
 
-journal.mac.devices.add.device = accoppia un dispositivo
+journal.mac.devices.add.device = abbina un dispositivo
 
 journal.mac.devices.cancel = annulla
 
@@ -28,17 +28,17 @@ journal.mac.devices.copy.link = copia il link
 
 journal.mac.devices.detail.network = { $network } · { $activity }
 
-journal.mac.devices.detail.network.paired = { $network } · { $activity } · accoppiato { $date }
+journal.mac.devices.detail.network.paired = { $network } · { $activity } · abbinato { $date }
 
-journal.mac.devices.detail.paired = { $activity } · accoppiato { $date }
+journal.mac.devices.detail.paired = { $activity } · abbinato { $date }
 
-journal.mac.devices.empty.body = accoppia un dispositivo per collegarlo al tuo diario.
+journal.mac.devices.empty.body = abbina un dispositivo per collegarlo al tuo diario.
 
 journal.mac.devices.empty.title = ancora nessun dispositivo
 
 journal.mac.devices.expires.in = scade tra { $minutes }:{ $seconds }
 
-journal.mac.devices.link.expired.body = apri un nuovo link per accoppiare un dispositivo.
+journal.mac.devices.link.expired.body = apri un nuovo link per abbinare un dispositivo.
 
 journal.mac.devices.link.expired.title = link scaduto
 
@@ -70,27 +70,27 @@ journal.mac.devices.paired.heading = "{ $label }" ora può connettersi al tuo di
 
 journal.mac.devices.paired.heading.unnamed = un nuovo dispositivo ora può connettersi al tuo diario
 
-journal.mac.devices.paired.note = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. non l'hai accoppiato?
+journal.mac.devices.paired.note = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. non l'hai abbinato?
 
-journal.mac.devices.paired.note.anywhere = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. può connettersi al tuo diario da qualsiasi luogo. non l'hai accoppiato?
+journal.mac.devices.paired.note.anywhere = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. può connettersi al tuo diario da qualsiasi luogo. non l'hai abbinato?
 
-journal.mac.devices.paired.remove.failed = non è stato possibile disaccoppiare questo dispositivo. riprova, oppure rimuovilo da dispositivi.
+journal.mac.devices.paired.remove.failed = non è stato possibile dissociare questo dispositivo. riprova, oppure rimuovilo da dispositivi.
 
-journal.mac.devices.paired.removed = disaccoppiato. il dispositivo non può connettersi al tuo diario finché non viene accoppiato di nuovo.
+journal.mac.devices.paired.removed = dissociato. il dispositivo non può connettersi al tuo diario finché non viene abbinato di nuovo.
 
-journal.mac.devices.paired.unpair = disaccoppia questo dispositivo
+journal.mac.devices.paired.unpair = dissocia questo dispositivo
 
-journal.mac.devices.pairing.code = codice di accoppiamento
+journal.mac.devices.pairing.code = codice di abbinamento
 
-journal.mac.devices.pairing.failed.title = non è stato possibile aprire la schermata di accoppiamento
+journal.mac.devices.pairing.failed.title = non è stato possibile aprire la schermata di abbinamento
 
-journal.mac.devices.pairing.instructions = scansiona questo codice oppure apri il link sul dispositivo che vuoi accoppiare.
+journal.mac.devices.pairing.instructions = scansiona questo codice oppure apri il link sul dispositivo che vuoi abbinare.
 
-journal.mac.devices.pairing.link.label = link di accoppiamento
+journal.mac.devices.pairing.link.label = link di abbinamento
 
-journal.mac.devices.pairing.opening = apertura dell'accoppiamento...
+journal.mac.devices.pairing.opening = apertura dell'abbinamento...
 
-journal.mac.devices.pairing.title = accoppia un dispositivo
+journal.mac.devices.pairing.title = abbina un dispositivo
 
 journal.mac.devices.pane.title = dispositivi
 
@@ -98,7 +98,7 @@ journal.mac.devices.peer.journals.header = diari collegati
 
 journal.mac.devices.remove = rimuovi
 
-journal.mac.devices.revoke.body = { $name } perde l'accesso al tuo diario. puoi accoppiarlo di nuovo più tardi.{ $space1 }{ $detail }
+journal.mac.devices.revoke.body = { $name } perde l'accesso al tuo diario. puoi abbinarlo di nuovo più tardi.{ $space1 }{ $detail }
 
 journal.mac.devices.revoke.failed = non è stato possibile rimuovere questo dispositivo
 
@@ -254,7 +254,7 @@ journal.mac.runtime.journal.child.breaker.tripped = il tuo diario si è fermato 
 
 journal.mac.runtime.journal.child.containment.unresolved = il tuo diario si è fermato, e non è stato possibile confermare la chiusura di tutti i suoi processi
 
-journal.mac.runtime.journal.drive.cannot.run = il tuo diario non può funzionare su questo disco perché il disco non salva i file come serve al diario. per il tuo diario, usa un disco formattato per mac.
+journal.mac.runtime.journal.drive.cannot.run = il tuo diario non può funzionare su questo disco perché il disco non può salvare i file come serve al tuo diario. usa un disco formattato per mac per il tuo diario.
 
 journal.mac.runtime.journal.materialize.failed = non è stato possibile preparare l'ambiente di esecuzione del diario
 

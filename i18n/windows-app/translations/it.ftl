@@ -1,4 +1,4 @@
-journal.windows.add.device = accoppia un dispositivo
+journal.windows.add.device = abbina un dispositivo
 
 journal.windows.admin.terminal = apri un terminale
 
@@ -36,11 +36,11 @@ journal.windows.copy.about = copia
 
 journal.windows.copy.about.failed = non è stato possibile copiare. seleziona il testo e copialo.
 
-journal.windows.copy.link = copia il link di accoppiamento
+journal.windows.copy.link = copia il link di abbinamento
 
 journal.windows.countdown = scade tra { $time }
 
-journal.windows.devices.empty.body = accoppia un dispositivo e entra nel tuo diario.
+journal.windows.devices.empty.body = abbina un dispositivo e entra nel tuo diario.
 
 journal.windows.devices.empty.title = ancora nessun dispositivo
 
@@ -114,7 +114,7 @@ journal.windows.error.mark.changed = quella marca non è quella sullo schermo
 
 journal.windows.error.page.unsupported = l'app non apre quella pagina
 
-journal.windows.error.pairing.link = quello non è un link di accoppiamento
+journal.windows.error.pairing.link = quello non è un link di abbinamento
 
 journal.windows.error.parameter.missing = manca il parametro "on"
 
@@ -174,17 +174,17 @@ journal.windows.last.seen = ultima connessione: { $relative }
 
 journal.windows.last.seen.just.now = ultima connessione: proprio ora
 
-journal.windows.last.seen.just.now.paired = ultima connessione: proprio ora · accoppiato: { $date }
+journal.windows.last.seen.just.now.paired = ultima connessione: proprio ora · abbinato: { $date }
 
-journal.windows.last.seen.paired = ultima connessione: { $relative } · accoppiato: { $date }
+journal.windows.last.seen.paired = ultima connessione: { $relative } · abbinato: { $date }
 
 journal.windows.last.seen.unknown = ultima connessione sconosciuta
 
-journal.windows.last.seen.unknown.paired = ultima connessione sconosciuta · accoppiato: { $date }
+journal.windows.last.seen.unknown.paired = ultima connessione sconosciuta · abbinato: { $date }
 
-journal.windows.link.expired.body = apri un nuovo link di accoppiamento per accoppiare un dispositivo.
+journal.windows.link.expired.body = apri un nuovo link di abbinamento per abbinare un dispositivo.
 
-journal.windows.link.expired.title = link di accoppiamento scaduto
+journal.windows.link.expired.title = link di abbinamento scaduto
 
 journal.windows.location = posizione
 
@@ -210,11 +210,11 @@ journal.windows.network.close.cta = chiudi ai dispositivi sulla tua rete
 
 journal.windows.network.closed = chiuso ai dispositivi sulla tua rete
 
-journal.windows.network.closed.help = l'app di solstone su questo PC può ancora accoppiarsi da qui. anche un altro dispositivo può farlo quando la tua rete privata è attiva. per accoppiare un telefono o un altro computer tramite la tua rete, apri il diario ai dispositivi su quella rete.
+journal.windows.network.closed.help = l'app di solstone su questo PC può ancora abbinarsi da qui. anche un altro dispositivo può farlo quando la tua rete privata è attiva. per abbinare un telefono o un altro computer tramite la tua rete, apri il diario ai dispositivi su quella rete.
 
-journal.windows.network.closed.help.windows = l'app di solstone su questo PC può ancora accoppiarsi da qui. anche un altro dispositivo può farlo quando la tua rete privata è attiva. per accoppiare un telefono o un altro computer tramite la tua rete, apri il diario ai dispositivi su quella rete. windows potrebbe chiederti se journal può usare la rete. con un account standard, deve autorizzarlo un amministratore.
+journal.windows.network.closed.help.windows = l'app di solstone su questo PC può ancora abbinarsi da qui. anche un altro dispositivo può farlo quando la tua rete privata è attiva. per abbinare un telefono o un altro computer tramite la tua rete, apri il diario ai dispositivi su quella rete. windows potrebbe chiederti se journal può usare la rete. con un account standard, deve autorizzarlo un amministratore.
 
-journal.windows.network.failed = non è stato possibile modificare l'accesso al diario per i dispositivi sulla tua rete. riprova.
+journal.windows.network.failed = non è stato possibile modificare l'accesso al tuo diario per i dispositivi sulla tua rete. riprova.
 
 journal.windows.network.not.reachable = i dispositivi non possono connettersi al tuo diario in questo momento.
 
@@ -226,9 +226,9 @@ journal.windows.network.open.agents.windows = il tuo diario resta aperto ai disp
 
 journal.windows.network.open.cta = apri ai dispositivi sulla tua rete
 
-journal.windows.network.open.direct = i dispositivi sulla stessa rete possono accoppiarsi direttamente con il tuo diario.
+journal.windows.network.open.direct = i dispositivi sulla stessa rete possono abbinarsi direttamente con il tuo diario.
 
-journal.windows.network.open.direct.windows = i dispositivi sulla stessa rete possono accoppiarsi direttamente con il tuo diario. se windows non ti ha chiesto il permesso e un dispositivo continua a non riuscire a connettersi al tuo diario, è possibile che una scelta precedente in windows blocchi journal. un amministratore può consentire l'accesso in Sicurezza di Windows › Firewall & protezione rete › Consenti app tramite firewall.
+journal.windows.network.open.direct.windows = i dispositivi sulla stessa rete possono abbinarsi direttamente con il tuo diario. se windows non ti ha chiesto il permesso e un dispositivo continua a non riuscire a connettersi al tuo diario, è possibile che una scelta precedente in windows blocchi journal. un amministratore può consentire l'accesso in Sicurezza di Windows › Firewall & protezione rete › Consenti app tramite firewall.
 
 journal.windows.network.open.until = il tuo diario resta aperto ai dispositivi sulla tua rete finché "agenti sulla tua rete" è attivo. l'accesso si chiude quando disattivi l'opzione nella sezione agenti del diario.
 
@@ -236,13 +236,13 @@ journal.windows.network.open.until.windows = il tuo diario resta aperto ai dispo
 
 journal.windows.never.connected = mai connesso
 
-journal.windows.never.connected.paired = mai connesso · accoppiato { $date }
+journal.windows.never.connected.paired = mai connesso · abbinato { $date }
 
 journal.windows.open.backup = apri il backup
 
 journal.windows.open.browser = apri la pagina di configurazione iniziale
 
-journal.windows.open.fresh.link = apri un nuovo link di accoppiamento
+journal.windows.open.fresh.link = apri un nuovo link di abbinamento
 
 journal.windows.open.journal = apri il tuo diario
 
@@ -250,7 +250,7 @@ journal.windows.other.account.body = su un computer può funzionare un solo diar
 
 journal.windows.other.account.title = il diario di un altro account è in esecuzione su questo computer
 
-journal.windows.pair.this.pc = accoppia l'app di solstone su questo PC
+journal.windows.pair.this.pc = abbina l'app di solstone su questo PC
 
 journal.windows.paired.done = fatto
 
@@ -258,31 +258,31 @@ journal.windows.paired.heading = "{ $label }" ora può connettersi al tuo diario
 
 journal.windows.paired.heading.unnamed = un nuovo dispositivo ora può connettersi al tuo diario
 
-journal.windows.paired.note = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. non l'hai accoppiato?
+journal.windows.paired.note = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. non l'hai abbinato?
 
-journal.windows.paired.note.anywhere = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. può connettersi al tuo diario da qualsiasi luogo. non l'hai accoppiato?
+journal.windows.paired.note.anywhere = su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. può connettersi al tuo diario da qualsiasi luogo. non l'hai abbinato?
 
-journal.windows.paired.note.this.pc = se l'app di solstone chiede, controlla che mostri la stessa marca, poi rispondi lì. non l'hai accoppiato?
+journal.windows.paired.note.this.pc = se l'app di solstone chiede, controlla che mostri la stessa marca, poi rispondi lì. non l'hai abbinato?
 
-journal.windows.paired.remove.failed = non è stato possibile disaccoppiare questo dispositivo. riprova, oppure rimuovilo da dispositivi.
+journal.windows.paired.remove.failed = non è stato possibile dissociare questo dispositivo. riprova, oppure rimuovilo da dispositivi.
 
-journal.windows.paired.removed = disaccoppiato. il dispositivo non può connettersi al tuo diario finché non viene accoppiato di nuovo.
+journal.windows.paired.removed = dissociato. il dispositivo non può connettersi al tuo diario finché non viene abbinato di nuovo.
 
-journal.windows.paired.unpair = disaccoppia questo dispositivo
+journal.windows.paired.unpair = dissocia questo dispositivo
 
-journal.windows.pairing.closed = il tuo diario è chiuso ai dispositivi sulla tua rete, quindi un altro dispositivo non può ancora connettersi direttamente a esso. apri il tuo diario ai dispositivi sulla tua rete, oppure attiva la tua rete privata per accoppiare da qualsiasi luogo. l'app di solstone su questo PC può ancora accoppiarsi.
+journal.windows.pairing.closed = il tuo diario è chiuso ai dispositivi sulla tua rete, quindi un altro dispositivo non può ancora connettersi direttamente a esso. apri il tuo diario ai dispositivi sulla tua rete, oppure attiva la tua rete privata per abbinare da qualsiasi luogo. l'app di solstone su questo PC può ancora abbinarsi.
 
-journal.windows.pairing.code = codice di accoppiamento
+journal.windows.pairing.code = codice di abbinamento
 
-journal.windows.pairing.failed.title = impossibile aprire l'accoppiamento
+journal.windows.pairing.failed.title = impossibile aprire l'abbinamento
 
-journal.windows.pairing.instructions = scansiona questo codice o apri il link di accoppiamento sul dispositivo che vuoi aggiungere.
+journal.windows.pairing.instructions = scansiona questo codice o apri il link di abbinamento sul dispositivo che vuoi aggiungere.
 
-journal.windows.pairing.opening = apertura dell'accoppiamento in corso…
+journal.windows.pairing.opening = apertura dell'abbinamento in corso…
 
-journal.windows.pairing.this.pc = questo link di accoppiamento funziona solo per l'app di solstone su questo PC. è copiato, quindi incollalo nell'app di solstone per accoppiare.
+journal.windows.pairing.this.pc = questo link di abbinamento funziona solo per l'app di solstone su questo PC. è copiato, quindi incollalo nell'app di solstone per abbinare.
 
-journal.windows.pairing.this.pc.copy = questo link di accoppiamento funziona solo per l'app di solstone su questo PC. copialo, poi incollalo nell'app di solstone per accoppiare.
+journal.windows.pairing.this.pc.copy = questo link di abbinamento funziona solo per l'app di solstone su questo PC. copialo, poi incollalo nell'app di solstone per abbinare.
 
 journal.windows.panes.backup = backup
 
@@ -308,7 +308,7 @@ journal.windows.relay.setup = attiva la tua rete privata nel tuo diario →
 
 journal.windows.remove = rimuovi
 
-journal.windows.remove.body = { $name } perde l'accesso al tuo diario. puoi accoppiarlo di nuovo più tardi.
+journal.windows.remove.body = { $name } perde l'accesso al tuo diario. puoi abbinarlo di nuovo più tardi.
 
 journal.windows.remove.failed = non è stato possibile rimuovere questo dispositivo
 
