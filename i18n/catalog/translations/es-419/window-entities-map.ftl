@@ -391,7 +391,7 @@ journal.window.entities.copy.detected.still.hidden = { $slot1 } todavía coincid
 
 journal.window.entities.copy.detected.still.hidden.open = abrir { $slot1 }
 
-journal.window.entities.copy.detected.unhide = dejar de ocultar
+journal.window.entities.copy.detected.unhide = volver a mostrar
 
 journal.window.entities.copy.detected.unhide.failed = no se pudo dejar de ocultar { $slot1 }. no cambió nada.
 
@@ -876,11 +876,11 @@ journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = est
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora, espera en la papelera y después se borra. puedes recuperarla hasta entonces.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera. después se borra. puedes recuperarla hasta entonces.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = salen de tu diario ahora y no se pueden recuperar.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = salen de tu diario ahora, esperan en la papelera y después se borran. puedes recuperar cada una hasta entonces.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = salen de tu diario ahora y se quedan en la papelera. después se borran. puedes recuperar cada una hasta entonces.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = no se pudo actualizar el registro de entidades de tu diario. no se movió nada.
 
@@ -2111,7 +2111,7 @@ journal.window.entities.visible.text.saving = guardando…
 
 journal.window.entities.visible.text.select.a.facet.to.add.entities = Selecciona una faceta para agregar entidades a tu diario.
 
-journal.window.entities.visible.text.still.working = el proceso sigue en curso…
+journal.window.entities.visible.text.still.working = todavía en curso…
 
 journal.window.entities.visible.text.they.move.to.hidden.where.you = pasan a "ocultas", donde puedes volver a mostrarlas. los agentes conectados no pueden acceder a ellas. tu entidad nunca está en este grupo.
 
@@ -2464,7 +2464,7 @@ journal.window.facets.activities.response.error.detail.position.timestamp.and.ac
 
 journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = solo el propietario puede quitar una edición
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = solo el propietario puede indicar quién dijo la línea
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = solo quien posee el diario puede indicar quién dijo una línea
 
 journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = solo el propietario puede separar un grupo
 
