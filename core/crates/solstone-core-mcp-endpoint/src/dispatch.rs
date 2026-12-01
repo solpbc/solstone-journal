@@ -68,8 +68,8 @@ pub(crate) const MAX_ROSTER_PHOTOS_BYTES: usize = 88 * 1024;
 const MAX_INDEXED_ENTRY_BYTES: u64 = 64 * 1024;
 const MAX_SNIPPET_CHARS: usize = 800;
 const MAX_IMPORT_PREVIEW_ENTRIES: usize = 8;
-/// What `get_entity` returns of an entity's notes in the requested facet.
-const MAX_ENTITY_NOTES: usize = 50;
+/// What `get_entity` returns of an entity's notes per page.
+const MAX_ENTITY_NOTES: usize = 100;
 const MAX_ENTITY_NOTE_BYTES: u64 = 4 * 1024;
 const MAX_ENTITY_DESCRIPTION_CHARS: usize = 2_000;
 const MAX_ENTITY_SUMMARY_DESCRIPTION_CHARS: usize = 400;
@@ -787,7 +787,7 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
                 if entity_options.all_facets {
                     arguments.insert("all_facets".to_owned(), Value::Bool(true));
                 }
-                if entity_options.notes_order != EntityNotesOrder::Oldest {
+                if entity_options.notes_order != EntityNotesOrder::default() {
                     arguments.insert(
                         "notes_order".to_owned(),
                         entity_options.notes_order.as_str().into(),
@@ -906,7 +906,7 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             if request.all_facets {
                 arguments.insert("all_facets".to_owned(), Value::Bool(true));
             }
-            if request.notes_order != EntityNotesOrder::Oldest {
+            if request.notes_order != EntityNotesOrder::default() {
                 arguments.insert(
                     "notes_order".to_owned(),
                     request.notes_order.as_str().into(),
@@ -6374,7 +6374,7 @@ impl Default for EntityReadOptions<'_> {
             day_to: None,
             include_photo: true,
             all_facets: false,
-            notes_order: EntityNotesOrder::Oldest,
+            notes_order: EntityNotesOrder::default(),
             cursor: None,
         }
     }

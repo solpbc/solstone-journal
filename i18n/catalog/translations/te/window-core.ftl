@@ -12,9 +12,9 @@ journal.setup.cancel.identity = ఇన్‌స్టాలర్ గుర్�
 
 journal.setup.cancel.owner = ఇన్‌స్టాలర్ ఓనర్ అందుబాటులో లేదు
 
-journal.setup.cleanup.legacy.log = పాత లాగ్ ఆలియాస్ క్లీనప్ సాధ్యం కాలేదు: { $error }
+journal.setup.cleanup.legacy.log = పాత లాగ్ ఆలియాస్‌ల క్లీనప్ సాధ్యం కాలేదు: { $error }
 
-journal.setup.cleanup.retired.support = రిటైర్ అయిన సపోర్ట్ పోర్టల్ స్థితిని క్లీనప్ సాధ్యం కాలేదు: { $error }
+journal.setup.cleanup.retired.support = మూసివేసిన సపోర్ట్ పోర్టల్ స్థితి క్లీనప్ సాధ్యం కాలేదు: { $error }
 
 journal.setup.doctor.blocked = doctor బ్లాకర్ విఫలమైంది
 
@@ -56,7 +56,7 @@ journal.setup.fits.journal.computer = మీ జర్నల్ ఉన్న క
 
 journal.setup.fits.journal.phone = ఈ ఫోన్‌లో ఉంటుంది, దానిలోకి వచ్చేది అంతా ఉంచుకుంటుంది.
 
-journal.setup.fits.thinking = మీ జర్నల్ ఉంచుకున్నదానికి అర్థం చేసుకోవడంలో సహాయపడుతుంది. ఎక్కడ జరగాలో కింద ఎంచుకోండి, లేదా తర్వాత.
+journal.setup.fits.thinking = మీ జర్నల్ ఉంచుకున్నదాన్ని అర్థం చేసుకోవడానికి సహాయపడుతుంది. అది ఎక్కడ జరగాలో కింద ఎంచుకోండి, లేదా తర్వాత ఎంచుకోండి.
 
 journal.setup.fits.thinking.term = ఆలోచన
 
@@ -100,7 +100,7 @@ journal.setup.identity.no.candidate = స్టేజ్ చేయబడిన �
 
 journal.setup.identity.program.folder = ఈ ప్రోగ్రామ్ ఫోల్డర్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయడం లేదా అన్‌ఇన్‌స్టాల్ చేయడం తీసివేస్తుంది. దాని బయట జర్నల్ స్థానం ఎంచుకోండి. మీ జర్నల్ ఇప్పటికే అక్కడ ఉంటే, జర్నల్ యాప్‌ను మూసివేయండి. సెటప్ పూర్తైతే, `solstone journal service stop` నడపండి, తర్వాత `solstone journal service uninstall` నడపండి, అది విజయవంతమయ్యే వరకు వేచి ఉండండి. మళ్ళీ ఇన్‌స్టాల్ చేయడానికి లేదా అన్‌ఇన్‌స్టాల్ చేయడానికి ముందు జర్నల్ ఫోల్డర్ మొత్తాన్ని ప్రోగ్రామ్ ఫోల్డర్ బయటకు తరలించండి, తర్వాత `solstone journal setup --accept-existing-journal --journal "D:\journal"`తో కొత్త స్థానాన్ని ఎంచుకోండి, D:\journal స్థానంలో కొత్త స్థానాన్ని పెట్టండి.
 
-journal.setup.identity.recover = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }రీస్టోర్ చేయడానికి, సేవను ఆపండి, ఈ ఇన్‌స్టాలేషన్ సెటప్ ఆర్టిఫ్యాక్ట్‌లను తీసివేయండి, మళ్ళీ `{ $setup }` నడపండి:{ $stop_service }{ $steps }{ $paragraph }మీ జర్నల్‌ను ఏదీ ముట్టుకోలేదు. వీటిలో దేనిలోనూ మీ జ్ఞాపకాలు లేవు.
+journal.setup.identity.recover = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }రీస్టోర్ చేయడానికి, సేవను ఆపండి, ఈ ఇన్‌స్టాలేషన్ సెటప్ ఆర్టిఫ్యాక్ట్‌లను తీసివేయండి, మళ్ళీ `{ $setup }` నడపండి:{ $stop_service }{ $steps }{ $paragraph }మీ జర్నల్‌కు ఏ మార్పూ జరగదు. వీటిలో దేనిలోనూ మీ జ్ఞాపకాలు లేవు.
 
 journal.setup.identity.spki.invalid = చెల్లని జర్నల్ SPKI: { $detail }
 
@@ -130,9 +130,9 @@ journal.setup.identity.state.state.json.locked.at.is.missing = చెల్ల�
 
 journal.setup.identity.state.state.json.must.be.an.object = చెల్లని లోకల్ లింక్ స్థితి: { $state_file } ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.setup.identity.uncertain = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }కమాండ్ లైన్ టూల్స్ లేదా బ్యాక్‌గ్రౌండ్ సపోర్ట్ ఏ ఇన్‌స్టాలేషన్‌దో సెటప్ చెప్పలేకపోయింది. వాటిని అలాగే ఉంచండి, ఈ వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి.
+journal.setup.identity.uncertain = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }కమాండ్ లైన్ టూల్స్ లేదా బ్యాక్‌గ్రౌండ్ సపోర్ట్ ఏ ఇన్‌స్టాలేషన్‌కు చెందినవో సెటప్ గుర్తించలేకపోయింది. వాటిని అలాగే ఉంచండి, ఈ వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి.
 
-journal.setup.identity.windows = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }రీస్టోర్ చేయడానికి, ముందు `{ $uninstall }` నడపండి. అది విఫలమైతే ఇక్కడ ఆపండి, ఈ వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి. అది విజయవంతమైతే ఈ కమాండ్‌లను { $shell }లో నడపండి, తర్వాత `{ $setup }` మళ్ళీ నడపండి:{ $commands }{ $paragraph }మీ జర్నల్‌ను ఏదీ ముట్టుకోలేదు. వీటిలో దేనిలోనూ మీ జ్ఞాపకాలు లేవు.
+journal.setup.identity.windows = ఈ ఇన్‌స్టాలేషన్‌ను ధృవీకరించలేకపోయింది.{ $paragraph }వివరాలు: { $error }{ $paragraph }రీస్టోర్ చేయడానికి, ముందు `{ $uninstall }` నడపండి. అది విఫలమైతే ఇక్కడ ఆపండి, ఈ వివరాలను సపోర్ట్ అభ్యర్థనలో చేర్చండి. అది విజయవంతమైతే ఈ కమాండ్‌లను { $shell }లో నడపండి, తర్వాత `{ $setup }` మళ్ళీ నడపండి:{ $commands }{ $paragraph }మీ జర్నల్‌కు ఏ మార్పూ జరగదు. వీటిలో దేనిలోనూ మీ జ్ఞాపకాలు లేవు.
 
 journal.setup.installer.cleanup.failed = ఇన్‌స్టాలర్ అంగీకారం క్లీనప్ సాధ్యం కాలేదు: { $error }
 
@@ -146,9 +146,9 @@ journal.setup.installer.exited = అంగీకారానికి ముం�
 
 journal.setup.installer.identity.unavailable = ఇన్‌స్టాలర్ గుర్తింపు అందుబాటులో లేదు
 
-journal.setup.installer.job.authority = ఇన్‌స్టాలర్ Job అథారిటీ అందుబాటులో లేదు
+journal.setup.installer.job.authority = ఇన్‌స్టాలర్ Job ఆబ్జెక్ట్‌ను నియంత్రించడం సాధ్యం కాలేదు
 
-journal.setup.installer.job.cleanup = ఇన్‌స్టాలర్ Job క్లీనప్ సాధ్యం కాలేదు: { $error }
+journal.setup.installer.job.cleanup = ఇన్‌స్టాలర్ Job ఆబ్జెక్ట్ క్లీనప్ సాధ్యం కాలేదు: { $error }
 
 journal.setup.installer.lease.busy = ఇన్‌స్టాలర్ లీజ్ బిజీగా ఉంది
 
@@ -156,7 +156,7 @@ journal.setup.installer.process.identity.invalid = ఇన్‌స్టాల�
 
 journal.setup.installer.process.identity.unavailable = ఇన్‌స్టాలర్ ప్రాసెస్ గుర్తింపు అందుబాటులో లేదు
 
-journal.setup.installer.process.observation.unavailable = ఇన్‌స్టాలర్ ప్రాసెస్ పరిశీలన అందుబాటులో లేదు
+journal.setup.installer.process.observation.unavailable = ఇన్‌స్టాలర్ ప్రాసెస్‌ను పరిశీలించడం సాధ్యం కాలేదు
 
 journal.setup.installer.registry.unavailable = ఇన్‌స్టాలర్ రిజిస్ట్రీ అందుబాటులో లేదు
 
@@ -166,13 +166,13 @@ journal.setup.installer.stopped = ఇన్‌స్టాలర్ ఆగిం
 
 journal.setup.installer.timed.out = ఇన్‌స్టాలర్ అంగీకారం టైమ్‌అవుట్ అయింది
 
-journal.setup.installer.tree.not.reaped = ప్రాసెస్ ట్రీ రీప్ కాలేదు: { $reason }; survivors={ $survivors }
+journal.setup.installer.tree.not.reaped = ప్రాసెస్ ట్రీ క్లీనప్ పూర్తి కాలేదు: { $reason }; survivors={ $survivors }
 
 journal.setup.journal.aborted = మీరు సెటప్‌ను ఆపివేశారు
 
-journal.setup.journal.existing = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మార్గం:{ $indent }{ $verb }{ $paragraph }పూర్తి దశల జాబితా కోసం { $explain } నడపండి.
+journal.setup.journal.existing = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
-journal.setup.journal.existing.installer = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మార్గం:{ $indent }{ $verb }{ $paragraph }వీటిలో దేని తర్వాతైనా, ఇన్‌స్టాల్ పూర్తి చేయడానికి అదే { $installer } కమాండ్‌ను మళ్ళీ నడపండి.{ $paragraph }పూర్తి దశల జాబితా కోసం { $explain } నడపండి.
+journal.setup.journal.existing.installer = { $setup }: అంతర్‌చర్య లేని మోడ్‌లో కొనసాగలేం - { $path }లో ఇప్పటికే జర్నల్ డేటా ఉంది.{ $line }సెటప్ ఉన్న జర్నల్‌ను స్వయంగా స్వీకరించదు.{ $paragraph }వీటిలో ఒకదానితో మళ్ళీ ప్రయత్నించండి:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }అంతర్‌చర్య మోడ్‌లో కొనసాగించడానికి:{ $indent }{ $verb }{ $paragraph }వీటిలో దేని తర్వాతైనా, ఇన్‌స్టాల్ పూర్తి చేయడానికి అదే { $installer } కమాండ్‌ను మళ్ళీ నడపండి.{ $paragraph }దశల పూర్తి జాబితా కోసం { $explain } నడపండి.
 
 journal.setup.journal.path.file = { $path } వద్ద డైరెక్టరీ ఉంటుందని అనుకున్నాం; సాధారణ ఫైల్ వచ్చింది. { $option }తో మళ్ళీ నడపండి.
 
@@ -184,7 +184,7 @@ journal.setup.mark.error = మీ జర్నల్ మార్క్ లో�
 
 journal.setup.mark.help = మీ జర్నల్‌కు ఒక ప్రత్యేక మార్క్. మీరు పెయిరింగ్ చేసిన ఫోన్ లేదా వేరే కంప్యూటర్ కూడా దాన్ని చూపిస్తుంది, కాబట్టి మీరు సరిచూడవచ్చు.
 
-journal.setup.mark.permanence = కొనసాగిస్తే ఇది మీ జర్నల్ మార్క్ శాశ్వతంగా అవుతుంది.
+journal.setup.mark.permanence = కొనసాగిస్తే ఇదే శాశ్వతంగా మీ జర్నల్ మార్క్ అవుతుంది.
 
 journal.setup.mark.title = మీ జర్నల్ మార్క్
 
@@ -198,7 +198,7 @@ journal.setup.refusal.bad.request = చెల్లని అభ్యర్థ�
 
 journal.setup.refusal.choice.is.required = ఎంపిక అవసరం
 
-journal.setup.refusal.choose.local.thinking.before.starting.its.download = డౌన్‌లోడ్ స్టార్ట్ చేసే ముందు లోకల్ ఆలోచన ఎంచుకోండి
+journal.setup.refusal.choose.local.thinking.before.starting.its.download = డౌన్‌లోడ్ మొదలుపెట్టే ముందు లోకల్ ఆలోచనను ఎంచుకోండి
 
 journal.setup.refusal.choose.thinking.before.finishing.setup = సెటప్ పూర్తి చేసే ముందు ఆలోచన ఎంచుకోండి
 
@@ -218,13 +218,13 @@ journal.setup.refusal.journal.id.already.locked = జర్నల్ id ఇప�
 
 journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = సెటప్ పూర్తి కాకముందు జర్నల్ id లాక్ అయి ఉండాలి
 
-journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = లేన్ ఇవి ఒకటి అయి ఉండాలి: { $byo_value }, confidential, local
+journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = లేన్ వీటిలో ఒకటి అయి ఉండాలి: { $byo_value }, confidential, local
 
 journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన అందుబాటులో లేదు
 
-journal.setup.refusal.malformed.json.request = ఆకృతి తప్పు ఉన్న json అభ్యర్థన
+journal.setup.refusal.malformed.json.request = తప్పు ఆకృతిలో ఉన్న json అభ్యర్థన
 
-journal.setup.refusal.malformed.lock.request = ఆకృతి తప్పు ఉన్న లాక్ అభ్యర్థన
+journal.setup.refusal.malformed.lock.request = తప్పు ఆకృతిలో ఉన్న లాక్ అభ్యర్థన
 
 journal.setup.refusal.not.found = దొరకలేదు
 
@@ -246,9 +246,9 @@ journal.setup.refusal.settings.write.failed = సెట్టింగ్‌ల�
 
 journal.setup.refusal.setup.routes.require.a.localhost.connection = సెటప్ మార్గాలకు localhost కనెక్షన్ అవసరం
 
-journal.setup.refusal.setup.target.use.was.refused = సెటప్ టార్గెట్ వాడకం నిరాకరించబడింది
+journal.setup.refusal.setup.target.use.was.refused = సెటప్ గమ్యాన్ని ఉపయోగించడానికి అనుమతి లేదు
 
-journal.setup.refusal.speech.recognition.needs.repair = మాట గుర్తింపుకు బాగుచేయడం అవసరం
+journal.setup.refusal.speech.recognition.needs.repair = మాట గుర్తింపును బాగుచేయాలి
 
 journal.setup.refusal.the.restore.didn.t.complete = రీస్టోర్ పూర్తి కాలేదు
 
@@ -266,7 +266,7 @@ journal.setup.refusal.unknown.action = తెలియని చర్య
 
 journal.setup.refusal.unknown.thinking.choice = తెలియని ఆలోచన ఎంపిక
 
-journal.setup.refusal.whole.journal.restore.is.pending = జర్నల్ మొత్తం రీస్టోర్ వేచి ఉంది
+journal.setup.refusal.whole.journal.restore.is.pending = జర్నల్ మొత్తాన్ని రీస్టోర్ చేయడం ఇంకా పెండింగ్‌లో ఉంది
 
 journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = మీ జర్నల్ గుర్తింపు సెటప్ కాలేదు.
 
@@ -278,17 +278,17 @@ journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.wha
 
 journal.setup.service.failed = సేవ నడవడం సాధ్యం కాలేదు (నిష్క్రమణ { $status })
 
-journal.setup.speech.cannot.start = మాట ఇన్‌స్టాల్ స్టార్ట్ కాలేదు
+journal.setup.speech.cannot.start = మాట గుర్తింపు ఇన్‌స్టాల్ మొదలుపెట్టడం సాధ్యం కాలేదు
 
-journal.setup.speech.check.progress = కాసేపట్లో మాట ప్రోగ్రెస్ సరిచూడండి.
+journal.setup.speech.check.progress = కాసేపట్లో మాట గుర్తింపు ప్రోగ్రెస్‌ను చూడండి.
 
-journal.setup.speech.retry.unavailable = మాట మళ్ళీ ప్రయత్నం అందుబాటులో లేదు.
+journal.setup.speech.retry.unavailable = మాట గుర్తింపును మళ్ళీ ప్రయత్నించడానికి వీలు లేదు.
 
-journal.setup.speech.starting = మాట ఇన్‌స్టాల్ స్టార్ట్ అవుతోంది
+journal.setup.speech.starting = మాట గుర్తింపు ఇన్‌స్టాల్ మొదలవుతోంది
 
 journal.setup.speech.unavailable = మళ్ళీ ప్రయత్నం అందుబాటులో లేదు
 
-journal.setup.step.exit = { $step } దశ నిష్క్రమణ కోడ్ { $status }తో ఆగింది
+journal.setup.step.exit = { $step } దశ ఎగ్జిట్ కోడ్ { $status }తో ముగిసింది
 
 journal.setup.step.failed = దశ విఫలమైంది
 
@@ -314,9 +314,9 @@ journal.setup.welcome.title = స్వాగతం: { $platform_name }.
 
 journal.setup.wrapper.legacy = సేవ ఇంకా { $path } ద్వారా స్టార్ట్ అవుతుంది
 
-journal.setup.wrapper.legacy.retry = సేవ { $path } ద్వారా స్టార్ట్ అయిన తర్వాత సెటప్ ఆ ర్యాపర్‌ను తీసివేస్తుంది.
+journal.setup.wrapper.legacy.retry = సేవ { $path } ద్వారా మొదలైన తర్వాత సెటప్ ఆ ర్యాపర్‌ను తీసివేస్తుంది.
 
-journal.setup.wrapper.provision = { $path } వద్ద { $command } ర్యాపర్‌ను ఏర్పాటు చేయలేకపోయింది ({ $kind }: { $error })
+journal.setup.wrapper.provision = { $path } వద్ద { $command } ర్యాపర్‌ను ఏర్పాటు చేయడం సాధ్యం కాలేదు ({ $kind }: { $error })
 
 journal.setup.wrapper.provision.remedy = ~/.local/bin అనుమతులు సరిచేసి `solstone journal setup` మళ్ళీ నడపండి, లేదా రన్‌టైమ్ నుండి solstone‌ను నేరుగా పిలవండి
 
@@ -324,11 +324,11 @@ journal.setup.wrapper.retire.failed = పాత వెర్షన్ కమా�
 
 journal.setup.wrapper.retry = సెటప్ తర్వాతిసారి నడిచినప్పుడు మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.body.accessible.name.body.views = శరీరం వీక్షణలు
+journal.window.body.accessible.name.body.views = శరీర వీక్షణలు
 
 journal.window.body.accessible.name.close = మూసివేయండి
 
-journal.window.body.accessible.name.days.your.journal.holds.body.data = మీ జర్నల్ శరీర డేటా ఉంచుకున్న రోజులు
+journal.window.body.accessible.name.days.your.journal.holds.body.data = మీ జర్నల్‌లో శరీర డేటా ఉన్న రోజులు
 
 journal.window.body.accessible.name.empty.day = ఖాళీ రోజు
 
@@ -362,15 +362,15 @@ journal.window.body.date.clock.morning = { $hour }:{ $minute } AM
 
 journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
-journal.window.body.date.full = {$month}{ $slot1 }{$day},{ $slot2 }{$year}
+journal.window.body.date.full = {$day}{ $slot1 }{$month},{ $slot2 }{$year}
 
 journal.window.body.date.month.year = {$month}{ $slot1 }{$year}
 
-journal.window.body.date.short = {$month}{ $slot1 }{$day}
+journal.window.body.date.short = {$day}{ $slot1 }{$month}
 
 journal.window.body.date.time.before = {$date},{ $slot1 }{$time}
 
-journal.window.body.date.with.clock = {$month}{ $slot1 }{$day},{ $slot2 }{$year},{ $slot3 }{$time}
+journal.window.body.date.with.clock = {$day}{ $slot1 }{$month},{ $slot2 }{$year},{ $slot3 }{$time}
 
 journal.window.body.day.invalid = ఆ రోజు ఉపయోగించలేకపోయింది.
 
@@ -381,13 +381,13 @@ journal.window.body.day.nearby.with.data = డేటా ఉన్న దగ్�
 journal.window.body.document.dated = ఈ తేదీకి: { $name } { $value }
 
 journal.window.body.document.dated.list = { $quantity ->
-    [one] ఈ తేదీకి { $source } రోజువారీ డాక్యుమెంట్: { $leading } మరియు { $last }
-   *[other] ఈ తేదీకి { $source } రోజువారీ డాక్యుమెంట్‌లు: { $leading } మరియు { $last }
+    [one] ఈ తేదీకి { $source } నుంచి వచ్చిన రోజువారీ డాక్యుమెంట్: { $leading } మరియు { $last }
+   *[other] ఈ తేదీకి { $source } నుంచి వచ్చిన రోజువారీ డాక్యుమెంట్‌లు: { $leading } మరియు { $last }
 }
 
 journal.window.body.document.dated.one = { $quantity ->
-    [one] ఈ తేదీకి { $source } రోజువారీ డాక్యుమెంట్: { $last }
-   *[other] ఈ తేదీకి { $source } రోజువారీ డాక్యుమెంట్‌లు: { $last }
+    [one] ఈ తేదీకి { $source } నుంచి వచ్చిన రోజువారీ డాక్యుమెంట్: { $last }
+   *[other] ఈ తేదీకి { $source } నుంచి వచ్చిన రోజువారీ డాక్యుమెంట్‌లు: { $last }
 }
 
 journal.window.body.document.experience.continuing.generic = అనుభవం కొనసాగుతోంది: { $name }, { $start } నుండి { $end } వరకు
@@ -414,7 +414,7 @@ journal.window.body.document.experience.named.recorder.words = { $kind }: { $nam
 
 journal.window.body.document.experience.named.words = { $kind }: { $name }, { $start } నుండి { $end } వరకు: { $words }
 
-journal.window.body.document.heading = { $weekday }, { $month } { $day }, { $year } నాటి శరీరం
+journal.window.body.document.heading = { $day } { $month }, { $year }, { $weekday } నాటి శరీరం
 
 journal.window.body.document.heading.raw = { $day } నాటి శరీరం
 
@@ -449,33 +449,33 @@ journal.window.body.document.tally.count.recorder.range = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
-    [one] { $name }: { $count } ఎంట్రీ, { $start } (మీరు నమోదు చేసింది)
-   *[other] { $name }: { $count } ఎంట్రీలు, { $start } (మీరు నమోదు చేసింది)
+    [one] { $name }: { $count } ఎంట్రీ, { $start } (మీరు నమోదు చేసినది)
+   *[other] { $name }: { $count } ఎంట్రీలు, { $start } (మీరు నమోదు చేసినవి)
 }
 
 journal.window.body.document.tally.logged.owner.count = { $quantity ->
-    [one] { $name }: { $count } ఎంట్రీ (మీరు నమోదు చేసింది)
-   *[other] { $name }: { $count } ఎంట్రీలు (మీరు నమోదు చేసింది)
+    [one] { $name }: { $count } ఎంట్రీ (మీరు నమోదు చేసినది)
+   *[other] { $name }: { $count } ఎంట్రీలు (మీరు నమోదు చేసినవి)
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
-    [one] { $name }: { $count } ఎంట్రీ, { $start } నుండి { $end } వరకు (మీరు నమోదు చేసింది)
-   *[other] { $name }: { $count } ఎంట్రీలు, { $start } నుండి { $end } వరకు (మీరు నమోదు చేసింది)
+    [one] { $name }: { $count } ఎంట్రీ, { $start } నుండి { $end } వరకు (మీరు నమోదు చేసినది)
+   *[other] { $name }: { $count } ఎంట్రీలు, { $start } నుండి { $end } వరకు (మీరు నమోదు చేసినవి)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
-    [one] { $name }: { $count } ఎంట్రీ, { $start } ({ $recorder } లో మీరు నమోదు చేసింది)
-   *[other] { $name }: { $count } ఎంట్రీలు, { $start } ({ $recorder } లో మీరు నమోదు చేసింది)
+    [one] { $name }: { $count } ఎంట్రీ, { $start } ({ $recorder } లో మీరు నమోదు చేసినది)
+   *[other] { $name }: { $count } ఎంట్రీలు, { $start } ({ $recorder } లో మీరు నమోదు చేసినవి)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
-    [one] { $name }: { $count } ఎంట్రీ ({ $recorder } లో మీరు నమోదు చేసింది)
-   *[other] { $name }: { $count } ఎంట్రీలు ({ $recorder } లో మీరు నమోదు చేసింది)
+    [one] { $name }: { $count } ఎంట్రీ ({ $recorder } లో మీరు నమోదు చేసినది)
+   *[other] { $name }: { $count } ఎంట్రీలు ({ $recorder } లో మీరు నమోదు చేసినవి)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-    [one] { $name }: { $count } ఎంట్రీ, { $start } నుండి { $end } వరకు ({ $recorder } లో మీరు నమోదు చేసింది)
-   *[other] { $name }: { $count } ఎంట్రీలు, { $start } నుండి { $end } వరకు ({ $recorder } లో మీరు నమోదు చేసింది)
+    [one] { $name }: { $count } ఎంట్రీ, { $start } నుండి { $end } వరకు ({ $recorder } లో మీరు నమోదు చేసినది)
+   *[other] { $name }: { $count } ఎంట్రీలు, { $start } నుండి { $end } వరకు ({ $recorder } లో మీరు నమోదు చేసినవి)
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
@@ -580,15 +580,15 @@ journal.window.body.error.day.detail = చెల్లని రోజు
 
 journal.window.body.error.day.invalid = ఆ రోజు ఉపయోగించలేకపోయింది.
 
-journal.window.body.error.hidden.body = Body ఒక JSON ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.body.error.hidden.body = అభ్యర్థన బాడీ JSON ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.body.error.hidden.days.empty = కనీసం ఒక రోజు ఉండాలి
+journal.window.body.error.hidden.days.empty = daysలో కనీసం ఒక రోజు ఉండాలి
 
-journal.window.body.error.hidden.days.list = రోజుల జాబితా అయి ఉండాలి
+journal.window.body.error.hidden.days.list = days రోజుల జాబితా అయి ఉండాలి
 
 journal.window.body.error.hidden.hidden = hidden true లేదా false అయి ఉండాలి
 
-journal.window.body.error.hidden.unreadable = మీరు దాచిన రోజులు మీ జర్నల్ చదవలేదు.
+journal.window.body.error.hidden.unreadable = మీరు ఏ రోజులను దాచారో మీ జర్నల్ చదవలేకపోతోంది.
 
 journal.window.body.error.hidden.unreadable.detail = దాచిన శరీర రోజులు చదవలేకపోయింది
 
@@ -596,7 +596,7 @@ journal.window.body.error.hidden.unsaved = ఆ మార్పు సేవ్ �
 
 journal.window.body.error.invalid.request = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
-journal.window.body.error.limit.integer = పరిమితి పూర్ణాంకం అయి ఉండాలి
+journal.window.body.error.limit.integer = limit పూర్ణాంకం అయి ఉండాలి
 
 journal.window.body.error.limit.minimum = limit కనీసం 1 అయి ఉండాలి
 
@@ -604,9 +604,9 @@ journal.window.body.error.month.invalid = చెల్లని నెల
 
 journal.window.body.error.unreadable = శరీరం యాప్ మీ జర్నల్‌ను చదవలేకపోయింది.
 
-journal.window.body.error.window.bounds = Window కు చెల్లే from, to ISO టైమ్‌స్టాంప్‌లు కావాలి.
+journal.window.body.error.window.bounds = సమయ పరిధికి చెల్లే from, to ISO టైమ్‌స్టాంప్‌లు కావాలి.
 
-journal.window.body.error.window.order = Window ముగింపు Window ప్రారంభం తర్వాత అయి ఉండాలి.
+journal.window.body.error.window.order = సమయ పరిధి ముగింపు దాని ప్రారంభం తర్వాత ఉండాలి.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] విండో వ్యవధి { $maximum_days } రోజు లేదా అంతకంటే తక్కువ అయి ఉండాలి.
@@ -641,7 +641,7 @@ journal.window.body.grid.source.oura.strava = { $date } · { $slot1 } మరి�
 
 journal.window.body.grid.source.strava = { $date } · { $slot1 }
 
-journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = గీతల రోజులు మీరు దాచినవి.
+journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = గీతలున్న రోజులు మీరు దాచినవి.
 
 journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ఈ రోజు దాచలేకపోయింది. ఏమీ మారలేదు.
 
@@ -671,7 +671,7 @@ journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = �
 
 journal.window.body.hide.copy.unhide.unhide = మళ్ళీ చూపండి
 
-journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = మీరు దాచిన రోజులు మీ జర్నల్ చదవలేదు, కాబట్టి ఇక్కడ ప్రతి రోజూ కనిపిస్తుంది, ఒక రోజును దాచలేరు, మళ్ళీ చూపలేరు. అది చదవగలిగే వరకు శోధన, కనెక్ట్ అయిన ఏజెంట్‌లు మీ శరీర డేటా అంతటినీ వదిలివేస్తాయి.
+journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = మీరు ఏ రోజులను దాచారో మీ జర్నల్ చదవలేకపోతోంది. అందుకే ఇక్కడ అన్ని రోజులూ కనిపిస్తాయి. ఏ రోజునూ దాచలేరు లేదా మళ్ళీ చూపలేరు. అప్పటివరకు శోధన, కనెక్ట్ అయిన ఏజెంట్‌లు మీ శరీర డేటాను పూర్తిగా మినహాయిస్తాయి.
 
 journal.window.body.hide.data.from.day = { $day } నుండి శరీర డేటాను దాచండి
 
@@ -685,7 +685,7 @@ journal.window.body.import.again.dexcom = Dexcom Clarity కు ఇప్పు�
 
 journal.window.body.import.again.oura = తీసుకురావడానికి మీ Oura అకౌంట్ నుండి మళ్ళీ ఇంపోర్ట్ చేయండి.
 
-journal.window.body.import.old.day = ముందటి{ $slot1 }{$source}{ $slot2 }ఇంపోర్ట్ ఈ రోజు శరీర డేటాను ఉంచుకుంది, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు.{ $slot3 }{$action}
+journal.window.body.import.old.day = ఈ రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }ఇంపోర్ట్‌లో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }నుండి{ $slot2 }{$span}, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు.{ $slot3 }{$action}
 
@@ -741,11 +741,11 @@ journal.window.body.import.span.month = {$month}{ $slot1 }(నెలవారీ
 
 journal.window.body.import.span.unknown = తెలియని వ్యవధి
 
-journal.window.body.link.label.body.overview = శరీరం అవలోకనం →
+journal.window.body.link.label.body.overview = శరీర అవలోకనం →
 
-journal.window.body.link.label.body.overview.variant2 = ← శరీరం అవలోకనం
+journal.window.body.link.label.body.overview.variant2 = ← శరీర అవలోకనం
 
-journal.window.body.link.label.body.overview.variant3 = శరీరం అవలోకనం
+journal.window.body.link.label.body.overview.variant3 = శరీర అవలోకనం
 
 journal.window.body.logged.who.by = మీరు,{ $slot1 }{$source} లో
 
@@ -785,11 +785,11 @@ journal.window.body.section.heading.strava = Strava
 
 journal.window.body.sleep.stage = నిద్ర దశ{ $slot1 }{$stage}
 
-journal.window.body.status.text.couldn.t.load.body.day = శరీర రోజు లోడ్ చేయలేకపోయింది
+journal.window.body.status.text.couldn.t.load.body.day = ఆ రోజు శరీర డేటాను లోడ్ చేయడం సాధ్యం కాలేదు
 
 journal.window.body.status.text.couldn.t.load.your.body.data = మీ శరీర డేటా లోడ్ చేయలేకపోయింది
 
-journal.window.body.strava.commute = ప్రయాణం
+journal.window.body.strava.commute = పనికి రాకపోకలు
 
 journal.window.body.strava.distance = {$distance}{ $slot1 }km
 
@@ -851,11 +851,11 @@ journal.window.body.visible.text.strava = · Strava
 
 journal.window.body.visible.text.strava.variant2 = Strava
 
-journal.window.body.window.explanation.your.body.brought.into.your.journal = మీ శరీరం, మీ జర్నల్‌లోకి తీసుకురబడింది.
+journal.window.body.window.explanation.your.body.brought.into.your.journal = మీ శరీరం, మీ జర్నల్‌లోకి వచ్చింది.
 
 journal.window.body.window.state.text.loading.body.data = శరీర డేటా లోడ్ అవుతోంది…
 
-journal.window.body.window.state.text.loading.body.day = శరీర రోజు లోడ్ అవుతోంది…
+journal.window.body.window.state.text.loading.body.day = ఆ రోజు శరీర డేటా లోడ్ అవుతోంది…
 
 journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = Strava డౌన్‌లోడ్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే ఈ వ్యాయామం తిరిగి వస్తుంది. మీరు దాచిన రోజు మళ్ళీ ఇంపోర్ట్ చేసినా దాచబడి ఉంటుంది.
 
@@ -869,9 +869,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = ట్రాష�
 
 journal.window.body.workout.copy.open.trash.open.trash = ట్రాష్ తెరవండి
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = ఇది ఇప్పుడు మీ జర్నల్‌ నుంచి తీసివేయబడుతుంది. రీస్టోర్ చేయడం సాధ్యం కాదు.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ఇది ఇప్పుడు మీ జర్నల్‌ నుంచి ట్రాష్‌కు వెళ్తుంది. తర్వాత తుడిచివేస్తారు. అప్పటివరకు మీరు దీన్ని రీస్టోర్ చేయవచ్చు.
 
 journal.window.body.workout.copy.recover.recover = రీస్టోర్ చేయండి
 
@@ -888,7 +888,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava సంఖ్యలు: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = మీరు దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేస్తుంది.
+journal.window.body.workout.trash.recovers.until.day = మీరు రీస్టోర్ చేయకపోతే ఇది తుడిచివేయబడుతుంది. తేదీ: { $erase_day }.
 
 journal.window.calendar.note.added = క్యాలెండర్ ఈవెంట్ చేర్చబడింది
 
@@ -908,7 +908,7 @@ journal.window.calendar.note.changed = క్యాలెండర్ ఈవె�
 
 journal.window.calendar.note.changed.titled = క్యాలెండర్ ఈవెంట్ మారింది: { $title }
 
-journal.window.calendar.note.date = { $weekday }, { $day } { $month }, { $year }
+journal.window.calendar.note.date = { $day } { $month }, { $year }, { $weekday }
 
 journal.window.calendar.note.invited = ఆహ్వానితులు: { $attendees }
 

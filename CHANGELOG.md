@@ -30,6 +30,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
 - the import page on android and iphone development journals no longer has a Plaud row.
 - your journal now says segments where it said recordings for things that aren't audio or video, and status where it said health, in the dashboard, the command line and the journal apps on mac and windows.
+- when a connected agent reads notes about a person or project, it now receives up to 100 notes per page, newest first by default, and can ask for oldest first or page through more notes.
 
 ### Fixed
 

@@ -2,7 +2,7 @@ journal.setup.cancel.admission = ammissione del programma di installazione non d
 
 journal.setup.cancel.attempt = tentativo del programma di installazione non disponibile
 
-journal.setup.cancel.busy = il programma di installazione tiene ancora il suo lease
+journal.setup.cancel.busy = il programma di installazione detiene ancora il lease
 
 journal.setup.cancel.changed = tentativo di installazione cambiato
 
@@ -24,7 +24,7 @@ journal.setup.doctor.incomplete = il flusso JSONL di doctor è terminato senza {
 
 journal.setup.doctor.silent = doctor non ha segnalato progressi per { $seconds }s
 
-journal.setup.doctor.timeout = doctor è scaduto dopo { $seconds }s
+journal.setup.doctor.timeout = doctor ha superato il limite di { $seconds }s
 
 journal.setup.doctor.unreadable = analisi JSON di doctor non riuscita
 
@@ -52,7 +52,7 @@ journal.setup.fits.app = funziona su ogni dispositivo che scegli e prende ciò c
 
 journal.setup.fits.app.term = l'app di { $platform_name }
 
-journal.setup.fits.journal.computer = vive sul computer del tuo diario e tiene tutto ciò che entra nel tuo diario.
+journal.setup.fits.journal.computer = vive sul computer del tuo diario e conserva tutto quello che entra nel diario.
 
 journal.setup.fits.journal.phone = vive su questo telefono e tiene tutto ciò che entra nel tuo diario.
 
@@ -66,13 +66,13 @@ journal.setup.folder.change = cambia cartella
 
 journal.setup.folder.continue = continua
 
-journal.setup.folder.help = dove il tuo diario è tenuto sul computer del tuo diario.
+journal.setup.folder.help = dove viene conservato il diario sul suo computer.
 
 journal.setup.folder.title = cartella del diario
 
-journal.setup.footer.computer = il tuo diario è tenuto sul computer del tuo diario. il ragionamento usa l'opzione che scegli.
+journal.setup.footer.computer = il tuo diario è conservato sul suo computer. il ragionamento usa l'opzione che scegli.
 
-journal.setup.footer.phone = il tuo diario è tenuto su questo telefono. il ragionamento usa l'opzione che scegli.
+journal.setup.footer.phone = il tuo diario è conservato su questo telefono. il ragionamento usa l'opzione che scegli.
 
 journal.setup.heading = il tuo diario
 
@@ -124,9 +124,9 @@ journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key 
 
 journal.setup.identity.state.state.json = stato del link locale non valido: { $state_file }: { $error }
 
-journal.setup.identity.state.state.json.instance.id.is.missing = stato del link locale non valido: { $state_file } { $identity_key } manca
+journal.setup.identity.state.state.json.instance.id.is.missing = stato del link locale non valido: manca { $identity_key } in { $state_file }
 
-journal.setup.identity.state.state.json.locked.at.is.missing = stato del link locale non valido: { $state_file } { $locked_key } manca
+journal.setup.identity.state.state.json.locked.at.is.missing = stato del link locale non valido: manca { $locked_key } in { $state_file }
 
 journal.setup.identity.state.state.json.must.be.an.object = stato del link locale non valido: { $state_file } deve essere un oggetto
 
@@ -146,11 +146,11 @@ journal.setup.installer.exited = il programma di installazione è uscito prima d
 
 journal.setup.installer.identity.unavailable = identità del programma di installazione non disponibile
 
-journal.setup.installer.job.authority = autorità Job del programma di installazione non disponibile
+journal.setup.installer.job.authority = controllo dell'oggetto Job del programma di installazione non disponibile
 
-journal.setup.installer.job.cleanup = pulizia del Job del programma di installazione non riuscita: { $error }
+journal.setup.installer.job.cleanup = pulizia dell'oggetto Job del programma di installazione non riuscita: { $error }
 
-journal.setup.installer.lease.busy = il lease del programma di installazione è occupato
+journal.setup.installer.lease.busy = il lease del programma di installazione è ancora in uso
 
 journal.setup.installer.process.identity.invalid = identità del processo del programma di installazione non valida
 
@@ -166,13 +166,13 @@ journal.setup.installer.stopped = il programma di installazione è stato fermato
 
 journal.setup.installer.timed.out = ammissione del programma di installazione scaduta
 
-journal.setup.installer.tree.not.reaped = albero dei processi non raccolto: { $reason }; superstiti={ $survivors }
+journal.setup.installer.tree.not.reaped = pulizia dell'albero dei processi non completata: { $reason }; processi rimasti={ $survivors }
 
 journal.setup.journal.aborted = configurazione iniziale interrotta da te
 
-journal.setup.journal.existing = { $setup }: impossibile procedere in modalità non interattiva - { $path } contiene già dati del diario.{ $line }La configurazione iniziale non rivendica automaticamente un diario esistente.{ $paragraph }Riprova con uno di questi:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Uscita interattiva:{ $indent }{ $verb }{ $paragraph }Esegui { $explain } per l'elenco completo dei passaggi.
+journal.setup.journal.existing = { $setup }: impossibile procedere in modalità non interattiva - { $path } contiene già dati del diario.{ $line }La configurazione iniziale non acquisisce automaticamente un diario esistente.{ $paragraph }Riprova con uno di questi comandi:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Per usare la modalità interattiva:{ $indent }{ $verb }{ $paragraph }Esegui { $explain } per l'elenco completo dei passaggi.
 
-journal.setup.journal.existing.installer = { $setup }: impossibile procedere in modalità non interattiva - { $path } contiene già dati del diario.{ $line }La configurazione iniziale non rivendica automaticamente un diario esistente.{ $paragraph }Riprova con uno di questi:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Uscita interattiva:{ $indent }{ $verb }{ $paragraph }Dopo uno qualsiasi di questi, esegui di nuovo lo stesso comando { $installer } per completare l'installazione.{ $paragraph }Esegui { $explain } per l'elenco completo dei passaggi.
+journal.setup.journal.existing.installer = { $setup }: impossibile procedere in modalità non interattiva - { $path } contiene già dati del diario.{ $line }La configurazione iniziale non acquisisce automaticamente un diario esistente.{ $paragraph }Riprova con uno di questi comandi:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Per usare la modalità interattiva:{ $indent }{ $verb }{ $paragraph }Poi esegui di nuovo lo stesso comando { $installer } per completare l'installazione.{ $paragraph }Esegui { $explain } per l'elenco completo dei passaggi.
 
 journal.setup.journal.path.file = attesa una directory in { $path }; ottenuto un file regolare. Esegui di nuovo con { $option }.
 
@@ -184,7 +184,7 @@ journal.setup.mark.error = non è stato possibile caricare la marca del tuo diar
 
 journal.setup.mark.help = una marca unica per il tuo diario. un telefono o un altro computer che accoppi la mostra anche, così puoi controllarla.
 
-journal.setup.mark.permanence = continua rende questa la marca del tuo diario per sempre.
+journal.setup.mark.permanence = se continui, questa sarà per sempre la marca del tuo diario.
 
 journal.setup.mark.title = la marca del tuo diario
 
@@ -198,7 +198,7 @@ journal.setup.refusal.bad.request = Richiesta non valida
 
 journal.setup.refusal.choice.is.required = la scelta è richiesta
 
-journal.setup.refusal.choose.local.thinking.before.starting.its.download = scegli il ragionamento in locale prima di avviare il suo scaricamento
+journal.setup.refusal.choose.local.thinking.before.starting.its.download = scegli il ragionamento in locale prima di scaricarlo
 
 journal.setup.refusal.choose.thinking.before.finishing.setup = scegli il ragionamento prima di finire la configurazione iniziale
 
@@ -216,7 +216,7 @@ journal.setup.refusal.invalid.timezone = fuso orario non valido
 
 journal.setup.refusal.journal.id.already.locked = id del diario già bloccato
 
-journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = l'id del diario deve essere bloccato prima che la configurazione iniziale possa finire
+journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = blocca l'id del diario prima di finire la configurazione iniziale
 
 journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = lane deve essere uno di: { $byo_value }, confidential, local
 
@@ -228,7 +228,7 @@ journal.setup.refusal.malformed.lock.request = richiesta di blocco malformata
 
 journal.setup.refusal.not.found = non trovato
 
-journal.setup.refusal.owner.identity.failed = non è stato possibile salvare il tuo profilo del diario
+journal.setup.refusal.owner.identity.failed = impossibile salvare il tuo profilo nel diario
 
 journal.setup.refusal.proposal.id.is.required = { $proposal_id_value } è richiesto
 
@@ -240,11 +240,11 @@ journal.setup.refusal.service.unavailable = Servizio non disponibile
 
 journal.setup.refusal.settings.lock.unavailable = blocco delle impostazioni non disponibile
 
-journal.setup.refusal.settings.read.failed = non è stato possibile leggere le impostazioni
+journal.setup.refusal.settings.read.failed = impossibile leggere le impostazioni
 
-journal.setup.refusal.settings.write.failed = non è stato possibile scrivere le impostazioni
+journal.setup.refusal.settings.write.failed = impossibile scrivere le impostazioni
 
-journal.setup.refusal.setup.routes.require.a.localhost.connection = i percorsi della configurazione iniziale richiedono una connessione localhost
+journal.setup.refusal.setup.routes.require.a.localhost.connection = i percorsi di configurazione iniziale richiedono localhost
 
 journal.setup.refusal.setup.target.use.was.refused = l'uso della destinazione della configurazione iniziale è stato rifiutato
 
@@ -252,9 +252,9 @@ journal.setup.refusal.speech.recognition.needs.repair = il riconoscimento vocale
 
 journal.setup.refusal.the.restore.didn.t.complete = il ripristino non si è completato
 
-journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = la scelta del ragionamento è richiesta prima che la configurazione iniziale possa finire
+journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = scegli il ragionamento prima di finire la configurazione iniziale
 
-journal.setup.refusal.thinking.download.could.not.start = non è stato possibile avviare lo scaricamento del ragionamento
+journal.setup.refusal.thinking.download.could.not.start = impossibile avviare il download del ragionamento
 
 journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.finish.setup = questo diario è ancora in ripristino e non è pronto a finire la configurazione iniziale.
 
@@ -270,37 +270,37 @@ journal.setup.refusal.whole.journal.restore.is.pending = il ripristino dell'inte
 
 journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = non è stato possibile configurare l'identità del tuo diario.
 
-journal.setup.refusal.your.journal.settings.could.not.be.read = non è stato possibile leggere le impostazioni del tuo diario
+journal.setup.refusal.your.journal.settings.could.not.be.read = impossibile leggere le impostazioni del tuo diario
 
 journal.setup.refusal.your.thinking.choice.changed.review.it.before.trying.again = la tua scelta di ragionamento è cambiata; rivedila prima di riprovare
 
-journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = le tue impostazioni di ragionamento sono cambiate; apri il ragionamento per scegliere cosa usare
+journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = le impostazioni del ragionamento sono cambiate. aprilo per scegliere cosa usare
 
 journal.setup.service.failed = avvio del servizio non riuscito (uscita { $status })
 
-journal.setup.speech.cannot.start = non è stato possibile avviare l'installazione del parlato
+journal.setup.speech.cannot.start = installazione del riconoscimento vocale non avviata
 
-journal.setup.speech.check.progress = controlla tra un momento l'avanzamento del parlato.
+journal.setup.speech.check.progress = tra poco controlla l'avanzamento del riconoscimento vocale.
 
-journal.setup.speech.retry.unavailable = il nuovo tentativo del parlato non è disponibile.
+journal.setup.speech.retry.unavailable = non puoi riprovare il riconoscimento vocale.
 
-journal.setup.speech.starting = l'installazione del parlato si sta avviando
+journal.setup.speech.starting = installazione del riconoscimento vocale in avvio
 
 journal.setup.speech.unavailable = nuovo tentativo non disponibile
 
-journal.setup.step.exit = passaggio { $step } uscito con codice { $status }
+journal.setup.step.exit = il passaggio { $step } è terminato con codice { $status }
 
 journal.setup.step.failed = passaggio non riuscito
 
-journal.setup.step.timeout = passaggio { $step } scaduto dopo { $seconds }s
+journal.setup.step.timeout = il passaggio { $step } ha superato il limite di { $seconds }s
 
 journal.setup.step.warning = avviso del passaggio
 
 journal.setup.thinking.change = cambia
 
-journal.setup.thinking.check.unknown = non è stato possibile controllare la configurazione locale.
+journal.setup.thinking.check.unknown = impossibile verificare la configurazione locale.
 
-journal.setup.thinking.choose.later = scegli il ragionamento quando vuoi. il tuo diario tiene tutto fino ad allora.
+journal.setup.thinking.choose.later = scegli il ragionamento quando te la senti. il tuo diario conserva tutto fino ad allora.
 
 journal.setup.thinking.default.line = sul computer del tuo diario · { $size }
 
@@ -314,7 +314,7 @@ journal.setup.welcome.title = ti diamo il benvenuto in { $platform_name }.
 
 journal.setup.wrapper.legacy = il servizio si avvia ancora tramite { $path }
 
-journal.setup.wrapper.legacy.retry = la configurazione iniziale rimuove quell'involucro dopo che il servizio si avvia tramite { $path }.
+journal.setup.wrapper.legacy.retry = dopo l'avvio del servizio tramite { $path }, la configurazione iniziale rimuove l'involucro.
 
 journal.setup.wrapper.provision = non è stato possibile predisporre l'involucro di { $command } in { $path } ({ $kind }: { $error })
 
@@ -606,21 +606,21 @@ journal.window.body.document.words.owner = nelle tue parole: { $words }
 
 journal.window.body.document.words.source = nelle parole della fonte: { $words }
 
-journal.window.body.empty.workouts.import = qui non c'è ancora niente. porta i tuoi allenamenti da un download di Strava nella { $import_link_start }pagina di importazione{ $import_link_end }.
+journal.window.body.empty.workouts.import = qui non c'è ancora niente. importa gli allenamenti scaricati da Strava dalla { $import_link_start }pagina di importazione{ $import_link_end }.
 
-journal.window.body.empty.workouts.import.resources = se il tuo diario funziona su un computer, puoi anche portare un'esportazione di Apple Health nella pagina di importazione o i dati di Oura dalla riga di comando di quel computer. { $docs_link_start }leggi sulle importazioni del corpo{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = se il tuo diario funziona su un computer, puoi anche importare un'esportazione di Apple Health dalla pagina di importazione o dati Oura dalla riga di comando di quel computer. { $docs_link_start }leggi come importare i dati del corpo{ $docs_link_end }.
 
 journal.window.body.error.day.detail = Giorno non valido
 
 journal.window.body.error.day.invalid = non è stato possibile usare quel giorno.
 
-journal.window.body.error.hidden.body = Il corpo deve essere un oggetto JSON
+journal.window.body.error.hidden.body = Il corpo della richiesta deve essere un oggetto JSON
 
-journal.window.body.error.hidden.days.empty = i giorni devono indicare almeno un giorno
+journal.window.body.error.hidden.days.empty = days deve contenere almeno un giorno
 
-journal.window.body.error.hidden.days.list = i giorni devono essere un elenco di giorni
+journal.window.body.error.hidden.days.list = days deve essere un elenco di giorni
 
-journal.window.body.error.hidden.hidden = nascosto deve essere vero o falso
+journal.window.body.error.hidden.hidden = hidden deve essere true o false
 
 journal.window.body.error.hidden.unreadable = il tuo diario non può leggere quali giorni hai nascosto.
 
@@ -630,17 +630,17 @@ journal.window.body.error.hidden.unsaved = non è stato possibile salvare la mod
 
 journal.window.body.error.invalid.request = non è stato possibile usare uno di quei valori.
 
-journal.window.body.error.limit.integer = il limite deve essere un intero
+journal.window.body.error.limit.integer = limit deve essere un intero
 
-journal.window.body.error.limit.minimum = il limite deve essere almeno 1
+journal.window.body.error.limit.minimum = limit deve essere almeno 1
 
 journal.window.body.error.month.invalid = Mese non valido
 
 journal.window.body.error.unreadable = non è stato possibile leggere il tuo diario dall'app del corpo.
 
-journal.window.body.error.window.bounds = La finestra richiede timestamp ISO validi per l'inizio e la fine.
+journal.window.body.error.window.bounds = La finestra richiede timestamp ISO validi per from e to.
 
-journal.window.body.error.window.order = La fine della finestra deve essere dopo l'inizio della finestra.
+journal.window.body.error.window.order = La fine della finestra deve essere dopo l'inizio.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] L'intervallo della finestra deve essere di { $maximum_days } giorno o meno.
@@ -656,9 +656,9 @@ journal.window.body.experience.fallback = esperienza
 
 journal.window.body.grid.empty = {$date}{ $slot1 }· qui non c'è niente
 
-journal.window.body.grid.held = {$date}{ $slot1 }· trattenuto in un'importazione precedente
+journal.window.body.grid.held = {$date}{ $slot1 }· conservato in un'importazione precedente
 
-journal.window.body.grid.held.month = {$date}{ $slot1 }· in un mese che un'importazione precedente tiene
+journal.window.body.grid.held.month = {$date}{ $slot1 }· in un mese coperto da un'importazione precedente
 
 journal.window.body.grid.hidden = {$date}{ $slot1 }· hai nascosto questo giorno
 
@@ -686,7 +686,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = hai nascosto i
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = è ancora nel tuo diario, e resta nascosto quando lo importi o lo sincronizzi di nuovo.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la ricerca e la pagina delle attività lo escludono, e gli agenti connessi non possono connettersi a questi dati. una notte che inizia in questo giorno è nascosta con esso, anche dopo mezzanotte.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la ricerca e la pagina delle attività lo escludono. gli agenti connessi non possono accedervi. resta nascosta anche la notte che inizia quel giorno, oltre la mezzanotte.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = mostra di nuovo questo giorno
 
@@ -706,7 +706,7 @@ journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = n
 
 journal.window.body.hide.copy.unhide.unhide = mostra di nuovo
 
-journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = il tuo diario non può leggere quali giorni hai nascosto, quindi qui compare ogni giorno e non puoi nasconderne uno né mostrarlo di nuovo. finché non può, la ricerca e gli agenti connessi escludono tutti i tuoi dati del corpo.
+journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = il tuo diario non legge quali giorni hai nascosto. qui li vedi tutti e non puoi nasconderli né mostrarli di nuovo. nel frattempo, la ricerca e gli agenti connessi escludono tutti i tuoi dati del corpo.
 
 journal.window.body.hide.data.from.day = nascondi i dati del corpo da { $day }
 
@@ -714,13 +714,13 @@ journal.window.body.hide.data.receipt = i dati del corpo da { $day } sono nascos
 
 journal.window.body.hide.previous.day.carryover = il resto di una notte o di un allenamento da { $hidden_day_link }, un giorno che hai nascosto, è nascosto anche qui.
 
-journal.window.body.import.again.apple.health = importa di nuovo da una nuova esportazione di Apple Health per portarlo dentro.
+journal.window.body.import.again.apple.health = per includerlo, importa di nuovo da una nuova esportazione di Apple Health.
 
 journal.window.body.import.again.dexcom = non c'è un importatore per Dexcom Clarity ora, quindi resta com'è.
 
-journal.window.body.import.again.oura = importa di nuovo dal tuo account Oura per portarlo dentro.
+journal.window.body.import.again.oura = per includerlo, importa di nuovo dal tuo account Oura.
 
-journal.window.body.import.old.day = un'importazione{ $slot1 }{$source}{ $slot2 }precedente tiene i dati del corpo di questo giorno, conservati ma non letti qui.{ $slot3 }{$action}
+journal.window.body.import.old.day = i dati del corpo di quel giorno sono in un'importazione{ $slot1 }{$source}{ $slot2 }precedente. qui non vengono letti.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }da{ $slot2 }{$span}, conservata ma non letta qui.{ $slot3 }{$action}
 
@@ -728,19 +728,19 @@ journal.window.body.import.old.month = un'importazione{ $slot1 }{$source}{ $slot
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
-        [one] ancora in esecuzione: { $done_days } di { $total_days } giorno fatto.
-        [many] ancora in esecuzione: { $done_days } di { $total_days } giorno fatto.
-       *[other] ancora in esecuzione: { $done_days } di { $total_days } giorno fatto.
+        [one] ancora in esecuzione: { $done_days } di { $total_days } giorno completato.
+        [many] ancora in esecuzione: { $done_days } di { $total_days } giorno completato.
+       *[other] ancora in esecuzione: { $done_days } di { $total_days } giorno completato.
     }
     [many] { $done_quantity ->
-        [one] ancora in esecuzione: { $done_days } di { $total_days } di giorni fatti.
-        [many] ancora in esecuzione: { $done_days } di { $total_days } di giorni fatti.
-       *[other] ancora in esecuzione: { $done_days } di { $total_days } di giorni fatti.
+        [one] ancora in esecuzione: { $done_days } di { $total_days } di giorni completati.
+        [many] ancora in esecuzione: { $done_days } di { $total_days } di giorni completati.
+       *[other] ancora in esecuzione: { $done_days } di { $total_days } di giorni completati.
     }
    *[other] { $done_quantity ->
-        [one] ancora in esecuzione: { $done_days } di { $total_days } giorni fatti.
-        [many] ancora in esecuzione: { $done_days } di { $total_days } giorni fatti.
-       *[other] ancora in esecuzione: { $done_days } di { $total_days } giorni fatti.
+        [one] ancora in esecuzione: { $done_days } di { $total_days } giorni completati.
+        [many] ancora in esecuzione: { $done_days } di { $total_days } giorni completati.
+       *[other] ancora in esecuzione: { $done_days } di { $total_days } giorni completati.
     }
 }
 
@@ -754,28 +754,28 @@ journal.window.body.import.progress.running.entries = { $quantity ->
 
 journal.window.body.import.progress.stopped.days = { $total_quantity ->
     [one] { $done_quantity ->
-        [one] fermata a metà: { $done_days } di { $total_days } giorno fatto.
-        [many] fermata a metà: { $done_days } di { $total_days } giorno fatto.
-       *[other] fermata a metà: { $done_days } di { $total_days } giorno fatto.
+        [one] interrotta prima della fine: { $done_days } di { $total_days } giorno completato.
+        [many] interrotta prima della fine: { $done_days } di { $total_days } giorno completato.
+       *[other] interrotta prima della fine: { $done_days } di { $total_days } giorno completato.
     }
     [many] { $done_quantity ->
-        [one] fermata a metà: { $done_days } di { $total_days } di giorni fatti.
-        [many] fermata a metà: { $done_days } di { $total_days } di giorni fatti.
-       *[other] fermata a metà: { $done_days } di { $total_days } di giorni fatti.
+        [one] interrotta prima della fine: { $done_days } di { $total_days } di giorni completati.
+        [many] interrotta prima della fine: { $done_days } di { $total_days } di giorni completati.
+       *[other] interrotta prima della fine: { $done_days } di { $total_days } di giorni completati.
     }
    *[other] { $done_quantity ->
-        [one] fermata a metà: { $done_days } di { $total_days } giorni fatti.
-        [many] fermata a metà: { $done_days } di { $total_days } giorni fatti.
-       *[other] fermata a metà: { $done_days } di { $total_days } giorni fatti.
+        [one] interrotta prima della fine: { $done_days } di { $total_days } giorni completati.
+        [many] interrotta prima della fine: { $done_days } di { $total_days } giorni completati.
+       *[other] interrotta prima della fine: { $done_days } di { $total_days } giorni completati.
     }
 }
 
-journal.window.body.import.progress.stopped.empty = fermata a metà, e non c'è ancora niente di salvato.
+journal.window.body.import.progress.stopped.empty = interrotta prima della fine, e non c'è ancora niente di salvato.
 
 journal.window.body.import.progress.stopped.entries = { $quantity ->
-    [one] fermata a metà: { $entry_count } elemento letto finora.
-    [many] fermata a metà: { $entry_count } di elementi letti finora.
-   *[other] fermata a metà: { $entry_count } elementi letti finora.
+    [one] interrotta prima della fine: { $entry_count } elemento letto finora.
+    [many] interrotta prima della fine: { $entry_count } di elementi letti finora.
+   *[other] interrotta prima della fine: { $entry_count } elementi letti finora.
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
@@ -822,7 +822,7 @@ journal.window.body.section.heading.counts = conteggi
 
 journal.window.body.section.heading.earlier.imports.kept.but.not.read = importazioni precedenti, conservate ma non lette qui
 
-journal.window.body.section.heading.every.day.held = ogni giorno trattenuto
+journal.window.body.section.heading.every.day.held = tutti i giorni conservati
 
 journal.window.body.section.heading.for.this.date = per questa data
 
@@ -832,13 +832,13 @@ journal.window.body.section.heading.logged = annotati
 
 journal.window.body.section.heading.readings = letture
 
-journal.window.body.section.heading.sources.held = fonti trattenute
+journal.window.body.section.heading.sources.held = fonti conservate
 
 journal.window.body.section.heading.strava = Strava
 
 journal.window.body.sleep.stage = fase del sonno{ $slot1 }{$stage}
 
-journal.window.body.status.text.couldn.t.load.body.day = non è stato possibile caricare il giorno del corpo
+journal.window.body.status.text.couldn.t.load.body.day = impossibile caricare i dati del corpo di quel giorno
 
 journal.window.body.status.text.couldn.t.load.your.body.data = non è stato possibile caricare i tuoi dati del corpo
 
@@ -908,7 +908,7 @@ journal.window.body.window.explanation.your.body.brought.into.your.journal = il 
 
 journal.window.body.window.state.text.loading.body.data = caricamento dei dati del corpo…
 
-journal.window.body.window.state.text.loading.body.day = caricamento del giorno del corpo…
+journal.window.body.window.state.text.loading.body.day = caricamento dei dati del corpo del giorno…
 
 journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = importare di nuovo un download di Strava riporta questo allenamento. un giorno che nascondi resta nascosto quando lo importi di nuovo.
 
@@ -922,22 +922,22 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = sposta nel cestin
 
 journal.window.body.workout.copy.open.trash.open.trash = apri il cestino
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = esce ora dal tuo diario e non si può recuperare.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = viene rimosso dal diario ora e non si può recuperare.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = esce ora dal tuo diario e attende nel cestino, poi viene cancellato. puoi ripristinarlo fino ad allora.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = viene rimosso dal diario ora e resta nel cestino fino alla cancellazione. fino ad allora puoi ripristinarlo.
 
 journal.window.body.workout.copy.recover.recover = ripristina
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = attività, riepiloghi ed entità ricavati da essa altrove nel tuo diario non vengono cancellati e possono ancora menzionarla.
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = le attività, i riepiloghi e le entità che ne derivano altrove nel tuo diario non vengono cancellati e possono ancora citarlo.
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = attività, riepiloghi ed entità ricavati da essa altrove nel tuo diario restano dove sono e possono ancora menzionarla.
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = le attività, i riepiloghi e le entità che ne derivano altrove nel tuo diario restano dove sono e possono ancora citarlo.
 
 journal.window.body.workout.delete.name = elimina { $workout_name }
 
 journal.window.body.workout.strava.additional.count = { $quantity ->
     [one] altro da Strava · { $count }
-    [many] altro da Strava · { $count }
-   *[other] altro da Strava · { $count }
+    [many] altri da Strava · { $count }
+   *[other] altri da Strava · { $count }
 }
 
 journal.window.body.workout.strava.figures = le cifre di Strava: { $figures }
@@ -967,9 +967,9 @@ journal.window.calendar.note.date = { $weekday }, { $day } { $month } { $year }
 journal.window.calendar.note.invited = Invitati: { $attendees }
 
 journal.window.calendar.note.invited.more = { $remaining ->
-    [one] Invitati: { $attendees }; e { $remaining } altro
-    [many] Invitati: { $attendees }; e { $remaining } di altri
-   *[other] Invitati: { $attendees }; e { $remaining } altri
+    [one] Invitati: { $attendees }; e { $remaining } altro invitato
+    [many] Invitati: { $attendees }; e { $remaining } di altri invitati
+   *[other] Invitati: { $attendees }; e { $remaining } altri invitati
 }
 
 journal.window.calendar.note.notes = Note: { $notes }

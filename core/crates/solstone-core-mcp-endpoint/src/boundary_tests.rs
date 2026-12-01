@@ -24959,10 +24959,10 @@ fn get_entity_day_to_filters_notes_before_cap_guards_last_seen_and_preserves_def
             }
         };
 
-    // 55 post-cutoff notes (including one >4 KB note) precede 2 pre-cutoff dated notes + 1 undated note.
+    // 105 post-cutoff notes (including one >4 KB note) precede 2 pre-cutoff dated notes + 1 undated note.
     let mut buried_obs = Vec::new();
     buried_obs.push(json!({"content": "z".repeat(5_000), "source_day": "20250720"}));
-    for idx in 0..54 {
+    for idx in 0..104 {
         buried_obs.push(json!({
             "content": format!("Later event {idx}"),
             "source_day": "20250712"
@@ -25051,7 +25051,7 @@ fn get_entity_day_to_filters_notes_before_cap_guards_last_seen_and_preserves_def
     assert_eq!(default_post["last_seen"], "20250718");
     assert_eq!(default_post["notes"].as_array().unwrap().len(), 1);
 
-    // 2. Single get_entity(day_to) filters dated notes before the 50-note cap,
+    // 2. Single get_entity(day_to) filters dated notes before the 100-note cap,
     // keeps undated notes and description, and clamps/recomputes last_seen.
     let cut_buried = probe(
         &journal,
@@ -26346,17 +26346,17 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
     )
     .unwrap();
 
-    // 63 notes in alpha (55 dated on/before 2025-06-15, 1 shared, 2 undated, 5 dated after
+    // 113 notes in alpha (105 dated on/before 2025-06-15, 1 shared, 2 undated, 5 dated after
     // 2025-06-15) plus 1 duplicate shared with beta, 2 beta-only notes, and 1 gamma-only secret.
     let mut alpha_obs = String::new();
-    for i in 1..=55 {
-        let month = if i <= 28 { 1 } else { 2 };
-        let day = if i <= 28 { i } else { i - 28 };
+    for i in 1..=105 {
+        let month = ((i - 1) / 28) + 1;
+        let day = ((i - 1) % 28) + 1;
         alpha_obs.push_str(&format!(
-            "{{\"content\":\"Alpha note #{i:02}\",\"source_day\":\"2025{month:02}{day:02}\"}}\n"
+            "{{\"content\":\"Alpha note #{i:03}\",\"source_day\":\"2025{month:02}{day:02}\"}}\n"
         ));
     }
-    alpha_obs.push_str("{\"content\":\"Shared cross-facet note\",\"source_day\":\"20250305\"}\n");
+    alpha_obs.push_str("{\"content\":\"Shared cross-facet note\",\"source_day\":\"20250505\"}\n");
     alpha_obs.push_str("{\"content\":\"Alpha undated note one\"}\n");
     alpha_obs.push_str("{\"content\":\"Alpha undated note two\"}\n");
     for i in 1..=5 {
@@ -26371,8 +26371,8 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
     .unwrap();
 
     let beta_obs = concat!(
-        "{\"content\":\"Shared cross-facet note\",\"source_day\":\"20250305\"}\n",
-        "{\"content\":\"Beta unique note one\",\"source_day\":\"20250412\"}\n",
+        "{\"content\":\"Shared cross-facet note\",\"source_day\":\"20250505\"}\n",
+        "{\"content\":\"Beta unique note one\",\"source_day\":\"20250512\"}\n",
         "{\"content\":\"Beta unique note two\",\"source_day\":\"20250614\"}\n",
     );
     fs::write(
@@ -26550,8 +26550,8 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
     let clara = rows.iter().find(|r| r["name"] == "Clara Barton").unwrap();
     assert_eq!(clara["facet"], FACET_B); // photo-bearing facet preferred
     assert_eq!(clara["description"], "Beta collaborator");
-    // 63 unique notes in alpha (55 + 1 shared + 2 undated + 5 post-cutoff) + 2 unique in beta = 65.
-    assert_eq!(clara["notes_count"], 65);
+    // 113 unique notes in alpha (105 + 1 shared + 2 undated + 5 post-cutoff) + 2 unique in beta = 115.
+    assert_eq!(clara["notes_count"], 115);
     assert_eq!(clara["last_seen"], "20250705");
     assert_eq!(clara["activity_days"], 1);
     assert_eq!(clara["activities"], 1);
@@ -26586,8 +26586,8 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
         clara_alpha["description"].as_str().unwrap().chars().count(),
         400
     );
-    // Under day_to 20250615, the 5 July notes are excluded: 55 + 1 shared + 2 undated = 58.
-    assert_eq!(clara_alpha["notes_count"], 58);
+    // Under day_to 20250615, the 5 July notes are excluded: 105 + 1 shared + 2 undated = 108.
+    assert_eq!(clara_alpha["notes_count"], 108);
     assert_eq!(clara_alpha["last_seen"], "20250610");
     assert_eq!(clara_alpha["activity_days"], 1);
     assert!(clara_alpha.get("corresponded_days").is_none());
@@ -26669,18 +26669,42 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
         expected_uri
     );
 
-    // 3. Note pagination (>50 notes), notes_order (oldest vs newest), and day_to interaction.
-    let oldest_p1 = probe(
+    // 3. Note pagination (>100 notes), default newest-first vs explicit oldest-first notes_order,
+    //    batched default behavior, and day_to interaction.
+    let newest_p1 = probe(
         &journal,
         "get_entity",
         json!({"reference": &clara_alpha_ref, "day_to": "20250615", "include_photo": false}),
     )
     .unwrap();
-    assert_eq!(oldest_p1["notes_total"], 58);
-    assert_eq!(oldest_p1["notes"].as_array().unwrap().len(), 50);
-    assert_eq!(oldest_p1["notes_truncated"], true);
-    assert_eq!(oldest_p1["notes"][0], "Alpha note #01 (observed: 20250101)");
-    let notes_cursor = oldest_p1["next_cursor"].as_str().unwrap().to_owned();
+    assert_eq!(newest_p1["notes_total"], 108);
+    assert_eq!(newest_p1["notes"].as_array().unwrap().len(), 100);
+    assert_eq!(newest_p1["notes_truncated"], true);
+    assert_eq!(
+        newest_p1["notes"][0],
+        "Shared cross-facet note (observed: 20250505)"
+    );
+    assert_eq!(
+        newest_p1["notes"][1],
+        "Alpha note #105 (observed: 20250421)"
+    );
+    let newest_cursor = newest_p1["next_cursor"].as_str().unwrap().to_owned();
+
+    // Batched get_entity inherits the same newest-first default and 100-note page cap.
+    let batched_default = probe(
+        &journal,
+        "get_entity",
+        json!({"references": [&clara_alpha_ref], "day_to": "20250615", "include_photo": false}),
+    )
+    .unwrap();
+    let batched_item = &batched_default["items"][0]["result"];
+    assert_eq!(batched_item["notes_total"], 108);
+    assert_eq!(batched_item["notes"].as_array().unwrap().len(), 100);
+    assert_eq!(batched_item["notes_truncated"], true);
+    assert_eq!(
+        batched_item["notes"][0],
+        "Shared cross-facet note (observed: 20250505)"
+    );
 
     // Cursor bound to notes_order / day_to / all_facets rejects mismatches.
     assert_eq!(
@@ -26690,8 +26714,8 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
             json!({
                 "reference": &clara_alpha_ref,
                 "day_to": "20250615",
-                "notes_order": "newest",
-                "cursor": &notes_cursor,
+                "notes_order": "oldest",
+                "cursor": &newest_cursor,
             })
         ),
         Err(McpProbeError::Unavailable)
@@ -26702,54 +26726,18 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
             "get_entity",
             json!({
                 "references": [&clara_alpha_ref],
-                "cursor": &notes_cursor,
+                "cursor": &newest_cursor,
             })
         ),
         Err(McpProbeError::InvalidInput)
     );
 
-    let oldest_p2 = probe(
-        &journal,
-        "get_entity",
-        json!({
-            "reference": &clara_alpha_ref,
-            "day_to": "20250615",
-            "include_photo": false,
-            "cursor": &notes_cursor,
-        }),
-    )
-    .unwrap();
-    assert_eq!(oldest_p2["notes_total"], 58);
-    assert_eq!(oldest_p2["notes"].as_array().unwrap().len(), 8);
-    assert!(oldest_p2.get("notes_truncated").is_none());
-    assert!(oldest_p2.get("next_cursor").is_none());
-    assert_eq!(oldest_p2["notes"][7], "Alpha undated note two");
-
-    let newest_p1 = probe(
-        &journal,
-        "get_entity",
-        json!({
-            "reference": &clara_alpha_ref,
-            "day_to": "20250615",
-            "notes_order": "newest",
-            "include_photo": false,
-        }),
-    )
-    .unwrap();
-    assert_eq!(newest_p1["notes_total"], 58);
-    assert_eq!(
-        newest_p1["notes"][0],
-        "Shared cross-facet note (observed: 20250305)"
-    );
-    assert_eq!(newest_p1["notes"][1], "Alpha note #55 (observed: 20250227)");
-    let newest_cursor = newest_p1["next_cursor"].as_str().unwrap().to_owned();
     let newest_p2 = probe(
         &journal,
         "get_entity",
         json!({
             "reference": &clara_alpha_ref,
             "day_to": "20250615",
-            "notes_order": "newest",
             "include_photo": false,
             "cursor": &newest_cursor,
         }),
@@ -26757,19 +26745,59 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
     .unwrap();
     // Undated notes sort after all dated notes in newest-first order.
     let newest_p2_notes = newest_p2["notes"].as_array().unwrap();
+    assert_eq!(newest_p2["notes_total"], 108);
     assert_eq!(newest_p2_notes.len(), 8);
+    assert!(newest_p2.get("notes_truncated").is_none());
+    assert!(newest_p2.get("next_cursor").is_none());
     assert_eq!(newest_p2_notes[6], "Alpha undated note two");
     assert_eq!(newest_p2_notes[7], "Alpha undated note one");
 
-    // 4. all_facets=true merges deduplicated notes and facet_descriptions across allowed facets
-    //    only, finds beta's portrait from alpha's reference, and never leaks gamma or global fields.
+    let oldest_p1 = probe(
+        &journal,
+        "get_entity",
+        json!({
+            "reference": &clara_alpha_ref,
+            "day_to": "20250615",
+            "notes_order": "oldest",
+            "include_photo": false,
+        }),
+    )
+    .unwrap();
+    assert_eq!(oldest_p1["notes_total"], 108);
+    assert_eq!(oldest_p1["notes"].as_array().unwrap().len(), 100);
+    assert_eq!(oldest_p1["notes_truncated"], true);
+    assert_eq!(
+        oldest_p1["notes"][0],
+        "Alpha note #001 (observed: 20250101)"
+    );
+    let oldest_cursor = oldest_p1["next_cursor"].as_str().unwrap().to_owned();
+    let oldest_p2 = probe(
+        &journal,
+        "get_entity",
+        json!({
+            "reference": &clara_alpha_ref,
+            "day_to": "20250615",
+            "notes_order": "oldest",
+            "include_photo": false,
+            "cursor": &oldest_cursor,
+        }),
+    )
+    .unwrap();
+    assert_eq!(oldest_p2["notes_total"], 108);
+    assert_eq!(oldest_p2["notes"].as_array().unwrap().len(), 8);
+    assert!(oldest_p2.get("notes_truncated").is_none());
+    assert!(oldest_p2.get("next_cursor").is_none());
+    assert_eq!(oldest_p2["notes"][7], "Alpha undated note two");
+
+    // 4. all_facets=true merges deduplicated notes (newest-first by default) and facet_descriptions
+    //    across allowed facets only, finds beta's portrait from alpha's reference, and never leaks
+    //    gamma or global fields.
     let merged = dispatch_output(
         &journal,
         "get_entity",
         json!({
             "reference": &clara_alpha_ref,
             "all_facets": true,
-            "notes_order": "newest",
             "day_to": "20250615",
             "include_photo": false,
         }),
@@ -26790,19 +26818,22 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
             .unwrap()
             .starts_with("Alpha lead")
     );
-    // 58 alpha notes + 2 unique beta notes (shared cross-facet note deduplicated) = 60.
-    assert_eq!(merged.value["notes_total"], 60);
+    // 108 alpha notes + 2 unique beta notes (shared cross-facet note deduplicated) = 110.
+    assert_eq!(merged.value["notes_total"], 110);
+    assert_eq!(merged.value["notes"].as_array().unwrap().len(), 100);
+    assert_eq!(merged.value["notes_truncated"], true);
+    assert!(merged.value["next_cursor"].is_string());
     assert_eq!(
         merged.value["notes"][0],
         "Beta unique note two (observed: 20250614)"
     );
     assert_eq!(
         merged.value["notes"][1],
-        "Beta unique note one (observed: 20250412)"
+        "Beta unique note one (observed: 20250512)"
     );
     assert_eq!(
         merged.value["notes"][2],
-        "Shared cross-facet note (observed: 20250305)"
+        "Shared cross-facet note (observed: 20250505)"
     );
     assert_eq!(merged.value["last_seen"], "20250614");
     // Portrait discovered from allowed facet beta with text-only metadata and zero image bytes.
@@ -26820,7 +26851,7 @@ fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal()
         .iter()
         .find(|r| r["name"] == "Clara Barton")
         .unwrap();
-    assert_eq!(clara_eo["notes_count"], 65);
+    assert_eq!(clara_eo["notes_count"], 115);
     assert_eq!(
         clara_eo["description"],
         "Alpha lead ".to_owned() + &"a".repeat(389)

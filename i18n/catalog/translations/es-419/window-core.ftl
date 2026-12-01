@@ -46,15 +46,15 @@ journal.setup.downloads.speech = reconocimiento de voz
 
 journal.setup.downloads.thinking = razonamiento local
 
-journal.setup.drive.unsupported = tu diario no puede correr en esta unidad porque la unidad no puede guardar archivos como tu diario lo necesita. usa una unidad formateada para mac para tu diario.
+journal.setup.drive.unsupported = tu diario no puede funcionar en esta unidad porque no guarda los archivos como el diario necesita. usa una unidad con formato para mac.
 
-journal.setup.fits.app = corre en cada dispositivo que eliges y recibe lo que compartes con él. todo ello entra en tu diario.
+journal.setup.fits.app = funciona en cada dispositivo que eliges y recibe lo que compartes con la app. todo va a tu diario.
 
 journal.setup.fits.app.term = la app de { $platform_name }
 
-journal.setup.fits.journal.computer = vive en la computadora de tu diario y guarda todo lo que entra en ella.
+journal.setup.fits.journal.computer = vive en la computadora de tu diario y guarda todo lo que llega al diario.
 
-journal.setup.fits.journal.phone = vive en este teléfono y guarda todo lo que entra en él.
+journal.setup.fits.journal.phone = vive en este teléfono y guarda todo lo que llega al diario.
 
 journal.setup.fits.thinking = ayuda a tu diario a dar sentido a lo que guarda. elige abajo dónde ocurre, o más tarde.
 
@@ -76,7 +76,7 @@ journal.setup.footer.phone = tu diario se guarda en este teléfono. el razonamie
 
 journal.setup.heading = tu diario
 
-journal.setup.help.text = ¿te atascaste, o tienes una pregunta?
+journal.setup.help.text = ¿no puedes continuar o tienes alguna pregunta?
 
 journal.setup.identity.ca.invalid = CA local no válida: { $detail }
 
@@ -100,7 +100,7 @@ journal.setup.identity.no.candidate = no hay un candidato de identidad de vincul
 
 journal.setup.identity.program.folder = Reinstalar o desinstalar elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `solstone journal service stop`, luego `solstone journal service uninstall` y espera a que tenga éxito. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `solstone journal setup --accept-existing-journal --journal "D:\journal"`, reemplazando D:\journal por su nueva ubicación.
 
-journal.setup.identity.recover = no se pudo verificar esta instalación.{ $paragraph }detalles: { $error }{ $paragraph }para recuperar, detén el servicio, quita los artefactos de configuración inicial de esta instalación y ejecuta `{ $setup }` de nuevo:{ $stop_service }{ $steps }{ $paragraph }tu diario en sí queda intacto. ninguno de estos guarda tus recuerdos.
+journal.setup.identity.recover = no se pudo verificar esta instalación.{ $paragraph }detalles: { $error }{ $paragraph }para recuperar la instalación, detén el servicio, quita los artefactos de configuración inicial de esta instalación y ejecuta `{ $setup }` de nuevo:{ $stop_service }{ $steps }{ $paragraph }tu diario en sí queda intacto. ninguno de estos guarda tus recuerdos.
 
 journal.setup.identity.spki.invalid = SPKI del diario no válido: { $detail }
 
@@ -124,15 +124,15 @@ journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key 
 
 journal.setup.identity.state.state.json = estado de vinculación local no válido: { $state_file }: { $error }
 
-journal.setup.identity.state.state.json.instance.id.is.missing = estado de vinculación local no válido: { $state_file } { $identity_key } falta
+journal.setup.identity.state.state.json.instance.id.is.missing = estado de vinculación local no válido: falta { $identity_key } en { $state_file }
 
-journal.setup.identity.state.state.json.locked.at.is.missing = estado de vinculación local no válido: { $state_file } { $locked_key } falta
+journal.setup.identity.state.state.json.locked.at.is.missing = estado de vinculación local no válido: falta { $locked_key } en { $state_file }
 
 journal.setup.identity.state.state.json.must.be.an.object = estado de vinculación local no válido: { $state_file } debe ser un objeto
 
 journal.setup.identity.uncertain = no se pudo verificar esta instalación.{ $paragraph }detalles: { $error }{ $paragraph }la configuración inicial no pudo determinar a qué instalación pertenecen las herramientas de línea de comandos o el soporte en segundo plano. déjalos en su lugar e incluye estos detalles en una solicitud de soporte.
 
-journal.setup.identity.windows = no se pudo verificar esta instalación.{ $paragraph }detalles: { $error }{ $paragraph }para recuperar, primero ejecuta `{ $uninstall }`. si falla, detente aquí e incluye estos detalles en una solicitud de soporte. si sale bien, ejecuta estos comandos en { $shell } y luego ejecuta `{ $setup }` de nuevo:{ $commands }{ $paragraph }tu diario en sí queda intacto. ninguno de estos guarda tus recuerdos.
+journal.setup.identity.windows = no se pudo verificar esta instalación.{ $paragraph }detalles: { $error }{ $paragraph }para recuperar la instalación, primero ejecuta `{ $uninstall }`. si falla, detente aquí e incluye estos detalles en una solicitud de soporte. si sale bien, ejecuta estos comandos en { $shell } y luego ejecuta `{ $setup }` de nuevo:{ $commands }{ $paragraph }tu diario en sí queda intacto. ninguno de estos guarda tus recuerdos.
 
 journal.setup.installer.cleanup.failed = no se pudo limpiar la admisión del instalador: { $error }
 
@@ -146,9 +146,9 @@ journal.setup.installer.exited = el instalador salió antes de la admisión ({ $
 
 journal.setup.installer.identity.unavailable = la identidad del instalador no está disponible
 
-journal.setup.installer.job.authority = la autoridad de Job del instalador no está disponible
+journal.setup.installer.job.authority = no se puede controlar el objeto Job del instalador
 
-journal.setup.installer.job.cleanup = no se pudo limpiar el Job del instalador: { $error }
+journal.setup.installer.job.cleanup = no se pudo limpiar el objeto Job del instalador: { $error }
 
 journal.setup.installer.lease.busy = la reserva del instalador está ocupada
 
@@ -166,13 +166,13 @@ journal.setup.installer.stopped = el instalador se detuvo
 
 journal.setup.installer.timed.out = se agotó el tiempo de admisión del instalador
 
-journal.setup.installer.tree.not.reaped = no se recogió el árbol de procesos: { $reason }; sobrevivientes={ $survivors }
+journal.setup.installer.tree.not.reaped = no se pudo limpiar el árbol de procesos: { $reason }; procesos restantes={ $survivors }
 
-journal.setup.journal.aborted = quien la usa abortó la configuración inicial
+journal.setup.journal.aborted = cancelaste la configuración inicial
 
-journal.setup.journal.existing = { $setup }: no se puede continuar en modo no interactivo - { $path } ya contiene datos del diario.{ $line }La configuración inicial no reclamará automáticamente un diario existente.{ $paragraph }Reintenta con una de estas:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Escape interactivo:{ $indent }{ $verb }{ $paragraph }Ejecuta { $explain } para la lista completa de pasos.
+journal.setup.journal.existing = { $setup }: no se puede continuar en modo no interactivo - { $path } ya contiene datos del diario.{ $line }La configuración inicial no adoptará un diario existente por su cuenta.{ $paragraph }Reintenta con uno de estos comandos:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Para usar el modo interactivo:{ $indent }{ $verb }{ $paragraph }Ejecuta { $explain } para la lista completa de pasos.
 
-journal.setup.journal.existing.installer = { $setup }: no se puede continuar en modo no interactivo - { $path } ya contiene datos del diario.{ $line }La configuración inicial no reclamará automáticamente un diario existente.{ $paragraph }Reintenta con una de estas:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Escape interactivo:{ $indent }{ $verb }{ $paragraph }Después de cualquiera de estas, ejecuta otra vez el mismo comando { $installer } para terminar la instalación.{ $paragraph }Ejecuta { $explain } para la lista completa de pasos.
+journal.setup.journal.existing.installer = { $setup }: no se puede continuar en modo no interactivo - { $path } ya contiene datos del diario.{ $line }La configuración inicial no adoptará un diario existente por su cuenta.{ $paragraph }Reintenta con uno de estos comandos:{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }Para usar el modo interactivo:{ $indent }{ $verb }{ $paragraph }Luego vuelve a ejecutar el comando { $installer } para terminar la instalación.{ $paragraph }Ejecuta { $explain } para la lista completa de pasos.
 
 journal.setup.journal.path.file = se esperaba un directorio en { $path }; hay un archivo regular. Ejecútalo de nuevo con { $option }.
 
@@ -184,7 +184,7 @@ journal.setup.mark.error = no se pudo cargar la marca de tu diario. vuelve a int
 
 journal.setup.mark.help = una marca única de tu diario. un teléfono u otra computadora que vincules también la muestra, para que puedas revisarla.
 
-journal.setup.mark.permanence = continuar fija esta como la marca de tu diario de forma definitiva.
+journal.setup.mark.permanence = si continúas, esta será la marca definitiva de tu diario.
 
 journal.setup.mark.title = la marca de tu diario
 
@@ -202,7 +202,7 @@ journal.setup.refusal.choose.local.thinking.before.starting.its.download = elige
 
 journal.setup.refusal.choose.thinking.before.finishing.setup = elige el razonamiento antes de terminar la configuración inicial
 
-journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = borra tu propio endpoint primero para ejecutar el modelo local incluido.
+journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = primero borra tu propio endpoint para ejecutar el modelo local incluido.
 
 journal.setup.refusal.conflict = Conflicto
 
@@ -216,7 +216,7 @@ journal.setup.refusal.invalid.timezone = zona horaria no válida
 
 journal.setup.refusal.journal.id.already.locked = el id del diario ya está bloqueado
 
-journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = el id del diario debe estar bloqueado antes de que termine la configuración inicial
+journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = bloquea el id del diario antes de terminar la configuración inicial
 
 journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = lane debe ser uno de: { $byo_value }, confidential, local
 
@@ -228,13 +228,13 @@ journal.setup.refusal.malformed.lock.request = solicitud de bloqueo mal formada
 
 journal.setup.refusal.not.found = no se encontró
 
-journal.setup.refusal.owner.identity.failed = no se pudo guardar el perfil de dueño de tu diario
+journal.setup.refusal.owner.identity.failed = no se pudo guardar tu perfil en el diario
 
 journal.setup.refusal.proposal.id.is.required = { $proposal_id_value } es obligatorio
 
 journal.setup.refusal.retention.days.must.be.a.positive.integer = retention_days debe ser un entero positivo
 
-journal.setup.refusal.retry.continues.the.same.backup.restore = reintento sigue la misma restauración de copia de seguridad.
+journal.setup.refusal.retry.continues.the.same.backup.restore = si reintentas, sigue la misma restauración de copia de seguridad.
 
 journal.setup.refusal.service.unavailable = Servicio no disponible
 
@@ -244,7 +244,7 @@ journal.setup.refusal.settings.read.failed = no se pudo leer la configuración
 
 journal.setup.refusal.settings.write.failed = no se pudo escribir la configuración
 
-journal.setup.refusal.setup.routes.require.a.localhost.connection = las rutas de la configuración inicial requieren una conexión a localhost
+journal.setup.refusal.setup.routes.require.a.localhost.connection = las rutas de configuración inicial requieren usar localhost
 
 journal.setup.refusal.setup.target.use.was.refused = se rechazó el uso del destino de la configuración inicial
 
@@ -252,11 +252,11 @@ journal.setup.refusal.speech.recognition.needs.repair = el reconocimiento de voz
 
 journal.setup.refusal.the.restore.didn.t.complete = la restauración no se completó
 
-journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = se requiere la elección de razonamiento antes de que termine la configuración inicial
+journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = elige el razonamiento antes de terminar la configuración inicial
 
 journal.setup.refusal.thinking.download.could.not.start = no se pudo iniciar la descarga del razonamiento
 
-journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.finish.setup = este diario todavía se está restaurando y no está listo para terminar la configuración inicial.
+journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.finish.setup = la restauración del diario sigue. todavía no puedes terminar la configuración inicial.
 
 journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.use = este diario todavía se está restaurando y no está listo para usarse.
 
@@ -278,17 +278,17 @@ journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.wha
 
 journal.setup.service.failed = no se pudo iniciar el servicio (salida { $status })
 
-journal.setup.speech.cannot.start = no se pudo iniciar la instalación del habla
+journal.setup.speech.cannot.start = no se pudo iniciar la instalación del reconocimiento de voz
 
-journal.setup.speech.check.progress = revisa el progreso del habla en un momento.
+journal.setup.speech.check.progress = revisa en un momento el progreso del reconocimiento de voz.
 
-journal.setup.speech.retry.unavailable = el reintento del habla no está disponible.
+journal.setup.speech.retry.unavailable = no puedes reintentar el reconocimiento de voz.
 
-journal.setup.speech.starting = la instalación del habla está empezando
+journal.setup.speech.starting = iniciando la instalación del reconocimiento de voz
 
 journal.setup.speech.unavailable = reintento no disponible
 
-journal.setup.step.exit = el paso { $step } salió con código { $status }
+journal.setup.step.exit = el paso { $step } terminó con el código { $status }
 
 journal.setup.step.failed = falló el paso
 
@@ -308,13 +308,13 @@ journal.setup.thinking.later = decidir después
 
 journal.setup.thinking.size.unknown = el tamaño de la descarga no está disponible
 
-journal.setup.welcome.body = la app de { $platform_name } recibe lo que compartes con ella, y todo ello entra en tu diario.
+journal.setup.welcome.body = la app de { $platform_name } recibe lo que compartes con ella y todo va a tu diario.
 
 journal.setup.welcome.title = te damos la bienvenida a { $platform_name }.
 
 journal.setup.wrapper.legacy = el servicio todavía arranca mediante { $path }
 
-journal.setup.wrapper.legacy.retry = la configuración inicial quita ese envoltorio al arrancar el servicio por { $path }.
+journal.setup.wrapper.legacy.retry = la configuración inicial quita ese envoltorio después de que el servicio arranca por { $path }.
 
 journal.setup.wrapper.provision = no se pudo aprovisionar el envoltorio de { $command } en { $path } ({ $kind }: { $error })
 
@@ -322,7 +322,7 @@ journal.setup.wrapper.provision.remedy = corrige los permisos de ~/.local/bin y 
 
 journal.setup.wrapper.retire.failed = no se pudieron quitar las herramientas de línea de comandos de la versión anterior: { $error }
 
-journal.setup.wrapper.retry = la configuración inicial vuelve a intentarlo la próxima vez que se ejecuta.
+journal.setup.wrapper.retry = la configuración inicial lo reintenta la próxima vez.
 
 journal.window.body.accessible.name.body.views = vistas del cuerpo
 
@@ -364,15 +364,15 @@ journal.window.body.date.clock.morning = { $hour }:{ $minute } a. m.
 
 journal.window.body.date.clock.range = { $first_clock } – { $last_clock }
 
-journal.window.body.date.full = {$month}{ $slot1 }{$day} de{ $slot2 }{$year}
+journal.window.body.date.full = {$day}{ $slot1 }de {$month}{ $slot2 }de {$year}
 
 journal.window.body.date.month.year = {$month} de{ $slot1 }{$year}
 
-journal.window.body.date.short = {$month}{ $slot1 }{$day}
+journal.window.body.date.short = {$day}{ $slot1 }de {$month}
 
 journal.window.body.date.time.before = {$date},{ $slot1 }a las {$time}
 
-journal.window.body.date.with.clock = {$month}{ $slot1 }{$day} de{ $slot2 }{$year},{ $slot3 }{$time}
+journal.window.body.date.with.clock = {$day}{ $slot1 }de {$month}{ $slot2 }de {$year},{ $slot3 }a las {$time}
 
 journal.window.body.day.invalid = no se pudo usar ese día.
 
@@ -418,209 +418,209 @@ journal.window.body.document.experience.named.recorder.words = { $kind }: { $nam
 
 journal.window.body.document.experience.named.words = { $kind }: { $name }, { $start } a { $end }: { $words }
 
-journal.window.body.document.heading = cuerpo el { $weekday }, { $month } { $day }, { $year }
+journal.window.body.document.heading = cuerpo el { $weekday } { $day } de { $month } de { $year }
 
 journal.window.body.document.heading.raw = cuerpo el { $day }
 
 journal.window.body.document.tally.count.plain.at = { $quantity ->
     [one] { $name }: { $count } intervalo, { $start }
     [many] { $name }: { $count } de intervalos, { $start }
-   *[other] { $name }: intervalos { $count }, { $start }
+   *[other] { $name }: { $count } intervalos, { $start }
 }
 
 journal.window.body.document.tally.count.plain.count = { $quantity ->
     [one] { $name }: { $count } intervalo
     [many] { $name }: { $count } de intervalos
-   *[other] { $name }: intervalos { $count }
+   *[other] { $name }: { $count } intervalos
 }
 
 journal.window.body.document.tally.count.plain.range = { $quantity ->
     [one] { $name }: { $count } intervalo, { $start } a { $end }
     [many] { $name }: { $count } de intervalos, { $start } a { $end }
-   *[other] { $name }: intervalos { $count }, { $start } a { $end }
+   *[other] { $name }: { $count } intervalos, { $start } a { $end }
 }
 
 journal.window.body.document.tally.count.recorder.at = { $quantity ->
     [one] { $name }: { $count } intervalo, { $start } ({ $recorder })
     [many] { $name }: { $count } de intervalos, { $start } ({ $recorder })
-   *[other] { $name }: intervalos { $count }, { $start } ({ $recorder })
+   *[other] { $name }: { $count } intervalos, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.count.recorder.count = { $quantity ->
     [one] { $name }: { $count } intervalo ({ $recorder })
     [many] { $name }: { $count } de intervalos ({ $recorder })
-   *[other] { $name }: intervalos { $count } ({ $recorder })
+   *[other] { $name }: { $count } intervalos ({ $recorder })
 }
 
 journal.window.body.document.tally.count.recorder.range = { $quantity ->
     [one] { $name }: { $count } intervalo, { $start } a { $end } ({ $recorder })
     [many] { $name }: { $count } de intervalos, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: intervalos { $count }, { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $count } intervalos, { $start } a { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
-    [one] { $name }: { $count } entrada, { $start } (ingresada por el dueño)
-    [many] { $name }: { $count } de entradas, { $start } (ingresadas por el dueño)
-   *[other] { $name }: entradas { $count }, { $start } (ingresadas por el dueño)
+    [one] { $name }: { $count } entrada, { $start } (que ingresaste)
+    [many] { $name }: { $count } de entradas, { $start } (que ingresaste)
+   *[other] { $name }: { $count } entradas, { $start } (que ingresaste)
 }
 
 journal.window.body.document.tally.logged.owner.count = { $quantity ->
-    [one] { $name }: { $count } entrada (ingresada por el dueño)
-    [many] { $name }: { $count } de entradas (ingresadas por el dueño)
-   *[other] { $name }: entradas { $count } (ingresadas por el dueño)
+    [one] { $name }: { $count } entrada (que ingresaste)
+    [many] { $name }: { $count } de entradas (que ingresaste)
+   *[other] { $name }: { $count } entradas (que ingresaste)
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
-    [one] { $name }: { $count } entrada, { $start } a { $end } (ingresada por el dueño)
-    [many] { $name }: { $count } de entradas, { $start } a { $end } (ingresadas por el dueño)
-   *[other] { $name }: entradas { $count }, { $start } a { $end } (ingresadas por el dueño)
+    [one] { $name }: { $count } entrada, { $start } a { $end } (que ingresaste)
+    [many] { $name }: { $count } de entradas, { $start } a { $end } (que ingresaste)
+   *[other] { $name }: { $count } entradas, { $start } a { $end } (que ingresaste)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
-    [one] { $name }: { $count } entrada, { $start } (ingresada por el dueño en { $recorder })
-    [many] { $name }: { $count } de entradas, { $start } (ingresadas por el dueño en { $recorder })
-   *[other] { $name }: entradas { $count }, { $start } (ingresadas por el dueño en { $recorder })
+    [one] { $name }: { $count } entrada, { $start } (que ingresaste en { $recorder })
+    [many] { $name }: { $count } de entradas, { $start } (que ingresaste en { $recorder })
+   *[other] { $name }: { $count } entradas, { $start } (que ingresaste en { $recorder })
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
-    [one] { $name }: { $count } entrada (ingresada por el dueño en { $recorder })
-    [many] { $name }: { $count } de entradas (ingresadas por el dueño en { $recorder })
-   *[other] { $name }: entradas { $count } (ingresadas por el dueño en { $recorder })
+    [one] { $name }: { $count } entrada (que ingresaste en { $recorder })
+    [many] { $name }: { $count } de entradas (que ingresaste en { $recorder })
+   *[other] { $name }: { $count } entradas (que ingresaste en { $recorder })
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-    [one] { $name }: { $count } entrada, { $start } a { $end } (ingresada por el dueño en { $recorder })
-    [many] { $name }: { $count } de entradas, { $start } a { $end } (ingresadas por el dueño en { $recorder })
-   *[other] { $name }: entradas { $count }, { $start } a { $end } (ingresadas por el dueño en { $recorder })
+    [one] { $name }: { $count } entrada, { $start } a { $end } (que ingresaste en { $recorder })
+    [many] { $name }: { $count } de entradas, { $start } a { $end } (que ingresaste en { $recorder })
+   *[other] { $name }: { $count } entradas, { $start } a { $end } (que ingresaste en { $recorder })
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
     [one] { $name }: { $count } entrada, { $start }
     [many] { $name }: { $count } de entradas, { $start }
-   *[other] { $name }: entradas { $count }, { $start }
+   *[other] { $name }: { $count } entradas, { $start }
 }
 
 journal.window.body.document.tally.logged.plain.count = { $quantity ->
     [one] { $name }: { $count } entrada
     [many] { $name }: { $count } de entradas
-   *[other] { $name }: entradas { $count }
+   *[other] { $name }: { $count } entradas
 }
 
 journal.window.body.document.tally.logged.plain.range = { $quantity ->
     [one] { $name }: { $count } entrada, { $start } a { $end }
     [many] { $name }: { $count } de entradas, { $start } a { $end }
-   *[other] { $name }: entradas { $count }, { $start } a { $end }
+   *[other] { $name }: { $count } entradas, { $start } a { $end }
 }
 
 journal.window.body.document.tally.logged.recorder.at = { $quantity ->
     [one] { $name }: { $count } entrada, { $start } (registrada por { $recorder })
     [many] { $name }: { $count } de entradas, { $start } (registradas por { $recorder })
-   *[other] { $name }: entradas { $count }, { $start } (registradas por { $recorder })
+   *[other] { $name }: { $count } entradas, { $start } (registradas por { $recorder })
 }
 
 journal.window.body.document.tally.logged.recorder.count = { $quantity ->
     [one] { $name }: { $count } entrada (registrada por { $recorder })
     [many] { $name }: { $count } de entradas (registradas por { $recorder })
-   *[other] { $name }: entradas { $count } (registradas por { $recorder })
+   *[other] { $name }: { $count } entradas (registradas por { $recorder })
 }
 
 journal.window.body.document.tally.logged.recorder.range = { $quantity ->
     [one] { $name }: { $count } entrada, { $start } a { $end } (registrada por { $recorder })
     [many] { $name }: { $count } de entradas, { $start } a { $end } (registradas por { $recorder })
-   *[other] { $name }: entradas { $count }, { $start } a { $end } (registradas por { $recorder })
+   *[other] { $name }: { $count } entradas, { $start } a { $end } (registradas por { $recorder })
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
     [one] { $name }: { $count } lectura, { $start }
     [many] { $name }: { $count } de lecturas, { $start }
-   *[other] { $name }: lecturas { $count }, { $start }
+   *[other] { $name }: { $count } lecturas, { $start }
 }
 
 journal.window.body.document.tally.reading.plain.count = { $quantity ->
     [one] { $name }: { $count } lectura
     [many] { $name }: { $count } de lecturas
-   *[other] { $name }: lecturas { $count }
+   *[other] { $name }: { $count } lecturas
 }
 
 journal.window.body.document.tally.reading.plain.range = { $quantity ->
     [one] { $name }: { $count } lectura, { $start } a { $end }
     [many] { $name }: { $count } de lecturas, { $start } a { $end }
-   *[other] { $name }: lecturas { $count }, { $start } a { $end }
+   *[other] { $name }: { $count } lecturas, { $start } a { $end }
 }
 
 journal.window.body.document.tally.reading.recorder.at = { $quantity ->
     [one] { $name }: { $count } lectura, { $start } ({ $recorder })
     [many] { $name }: { $count } de lecturas, { $start } ({ $recorder })
-   *[other] { $name }: lecturas { $count }, { $start } ({ $recorder })
+   *[other] { $name }: { $count } lecturas, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.recorder.count = { $quantity ->
     [one] { $name }: { $count } lectura ({ $recorder })
     [many] { $name }: { $count } de lecturas ({ $recorder })
-   *[other] { $name }: lecturas { $count } ({ $recorder })
+   *[other] { $name }: { $count } lecturas ({ $recorder })
 }
 
 journal.window.body.document.tally.reading.recorder.range = { $quantity ->
     [one] { $name }: { $count } lectura, { $start } a { $end } ({ $recorder })
     [many] { $name }: { $count } de lecturas, { $start } a { $end } ({ $recorder })
-   *[other] { $name }: lecturas { $count }, { $start } a { $end } ({ $recorder })
+   *[other] { $name }: { $count } lecturas, { $start } a { $end } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
     [one] etapa de sueño { $name }: { $count } intervalo, { $start }
     [many] etapa de sueño { $name }: { $count } de intervalos, { $start }
-   *[other] etapa de sueño { $name }: intervalos { $count }, { $start }
+   *[other] etapa de sueño { $name }: { $count } intervalos, { $start }
 }
 
 journal.window.body.document.tally.stage.plain.count = { $quantity ->
     [one] etapa de sueño { $name }: { $count } intervalo
     [many] etapa de sueño { $name }: { $count } de intervalos
-   *[other] etapa de sueño { $name }: intervalos { $count }
+   *[other] etapa de sueño { $name }: { $count } intervalos
 }
 
 journal.window.body.document.tally.stage.plain.range = { $quantity ->
     [one] etapa de sueño { $name }: { $count } intervalo, { $start } a { $end }
     [many] etapa de sueño { $name }: { $count } de intervalos, { $start } a { $end }
-   *[other] etapa de sueño { $name }: intervalos { $count }, { $start } a { $end }
+   *[other] etapa de sueño { $name }: { $count } intervalos, { $start } a { $end }
 }
 
 journal.window.body.document.tally.stage.recorder.at = { $quantity ->
     [one] etapa de sueño { $name }: { $count } intervalo, { $start } ({ $recorder })
     [many] etapa de sueño { $name }: { $count } de intervalos, { $start } ({ $recorder })
-   *[other] etapa de sueño { $name }: intervalos { $count }, { $start } ({ $recorder })
+   *[other] etapa de sueño { $name }: { $count } intervalos, { $start } ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.recorder.count = { $quantity ->
     [one] etapa de sueño { $name }: { $count } intervalo ({ $recorder })
     [many] etapa de sueño { $name }: { $count } de intervalos ({ $recorder })
-   *[other] etapa de sueño { $name }: intervalos { $count } ({ $recorder })
+   *[other] etapa de sueño { $name }: { $count } intervalos ({ $recorder })
 }
 
 journal.window.body.document.tally.stage.recorder.range = { $quantity ->
     [one] etapa de sueño { $name }: { $count } intervalo, { $start } a { $end } ({ $recorder })
     [many] etapa de sueño { $name }: { $count } de intervalos, { $start } a { $end } ({ $recorder })
-   *[other] etapa de sueño { $name }: intervalos { $count }, { $start } a { $end } ({ $recorder })
+   *[other] etapa de sueño { $name }: { $count } intervalos, { $start } a { $end } ({ $recorder })
 }
 
-journal.window.body.document.words.owner = en palabras del dueño: { $words }
+journal.window.body.document.words.owner = en tus propias palabras: { $words }
 
 journal.window.body.document.words.source = en palabras de la fuente: { $words }
 
-journal.window.body.empty.workouts.import = todavía no hay nada aquí. trae tus entrenamientos desde una descarga de Strava en la { $import_link_start }página de importación{ $import_link_end }.
+journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }página de importación{ $import_link_end }.
 
-journal.window.body.empty.workouts.import.resources = si tu diario corre en una computadora, también puedes traer una exportación de Apple Health en la página de importación o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre las importaciones del cuerpo{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la página de importación o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre la importación de datos del cuerpo{ $docs_link_end }.
 
 journal.window.body.error.day.detail = Día no válido
 
 journal.window.body.error.day.invalid = no se pudo usar ese día.
 
-journal.window.body.error.hidden.body = El cuerpo debe ser un objeto JSON
+journal.window.body.error.hidden.body = El cuerpo de la solicitud debe ser un objeto JSON
 
-journal.window.body.error.hidden.days.empty = los días deben nombrar al menos un día
+journal.window.body.error.hidden.days.empty = days debe incluir al menos un día
 
-journal.window.body.error.hidden.days.list = los días deben ser una lista de días
+journal.window.body.error.hidden.days.list = days debe ser una lista de días
 
-journal.window.body.error.hidden.hidden = oculto debe ser verdadero o falso
+journal.window.body.error.hidden.hidden = hidden debe ser true o false
 
 journal.window.body.error.hidden.unreadable = tu diario no puede leer qué días ocultaste.
 
@@ -630,21 +630,21 @@ journal.window.body.error.hidden.unsaved = no se pudo guardar ese cambio.
 
 journal.window.body.error.invalid.request = no se pudo usar uno de esos valores.
 
-journal.window.body.error.limit.integer = el límite debe ser un entero
+journal.window.body.error.limit.integer = limit debe ser un entero
 
-journal.window.body.error.limit.minimum = el límite debe ser al menos 1
+journal.window.body.error.limit.minimum = limit debe ser al menos 1
 
 journal.window.body.error.month.invalid = Mes no válido
 
 journal.window.body.error.unreadable = la app del cuerpo no pudo leer tu diario.
 
-journal.window.body.error.window.bounds = La ventana requiere marcas de tiempo ISO de inicio y de fin válidas.
+journal.window.body.error.window.bounds = El intervalo requiere marcas de tiempo ISO válidas en from y to.
 
 journal.window.body.error.window.order = El fin de la ventana debe ser posterior al inicio.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] El intervalo de la ventana debe ser de { $maximum_days } día o menos.
-    [many] El intervalo de la ventana debe ser de { $maximum_days } días o menos.
+    [many] El intervalo de la ventana debe ser de { $maximum_days } de días o menos.
    *[other] El intervalo de la ventana debe ser de { $maximum_days } días o menos.
 }
 
@@ -658,7 +658,7 @@ journal.window.body.grid.empty = {$date}{ $slot1 }· nada aquí
 
 journal.window.body.grid.held = {$date}{ $slot1 }· guardado en una importación anterior
 
-journal.window.body.grid.held.month = {$date}{ $slot1 }· en un mes que una importación anterior guarda
+journal.window.body.grid.held.month = {$date}{ $slot1 }· en un mes incluido en una importación anterior
 
 journal.window.body.grid.hidden = {$date}{ $slot1 }· ocultaste este día
 
@@ -686,7 +686,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ocultaste los 
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = sigue en tu diario y permanece oculto cuando lo importas o lo sincronizas de nuevo.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la búsqueda y la página de actividades lo dejan fuera, y los agentes conectados no pueden alcanzarlo. una noche que empieza este día se oculta con él, también tras la medianoche.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = la búsqueda y la página de actividades lo omiten. los agentes conectados no tienen acceso. también se oculta la noche que empieza ese día, incluso después de medianoche.
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = desocultar este día
 
@@ -706,7 +706,7 @@ journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = n
 
 journal.window.body.hide.copy.unhide.unhide = desocultar
 
-journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = tu diario no puede leer qué días ocultaste, así que aquí se muestra cada día y no puedes ocultar ni desocultar uno. hasta que pueda, la búsqueda y los agentes conectados omiten todos tus datos del cuerpo.
+journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = tu diario no puede leer qué días ocultaste. aquí aparecen todos y no puedes ocultarlos ni volver a mostrarlos. mientras tanto, la búsqueda y los agentes conectados omiten todos tus datos del cuerpo.
 
 journal.window.body.hide.data.from.day = ocultar los datos del cuerpo de { $day }
 
@@ -720,7 +720,7 @@ journal.window.body.import.again.dexcom = ahora no hay un importador para Dexcom
 
 journal.window.body.import.again.oura = vuelve a importar desde tu cuenta de Oura para traerlo.
 
-journal.window.body.import.old.day = una importación{ $slot1 }{$source}{ $slot2 }anterior guarda los datos del cuerpo de este día, conservados pero no leídos aquí.{ $slot3 }{$action}
+journal.window.body.import.old.day = una importación{ $slot1 }{$source}{ $slot2 }anterior guarda los datos del cuerpo de ese día. aquí no se leen.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }de{ $slot2 }{$span}, conservado pero no leído aquí.{ $slot3 }{$action}
 
@@ -728,19 +728,19 @@ journal.window.body.import.old.month = una importación{ $slot1 }{$source}{ $slo
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
-        [one] todavía en curso: { $done_days } de { $total_days } día listo.
-        [many] todavía en curso: { $done_days } de { $total_days } día listo.
-       *[other] todavía en curso: { $done_days } de { $total_days } día listo.
+        [one] todavía en curso: { $done_days } de { $total_days } día completado.
+        [many] todavía en curso: { $done_days } de { $total_days } día completado.
+       *[other] todavía en curso: { $done_days } de { $total_days } día completado.
     }
     [many] { $done_quantity ->
-        [one] todavía en curso: { $done_days } de { $total_days } días listos.
-        [many] todavía en curso: { $done_days } de { $total_days } días listos.
-       *[other] todavía en curso: { $done_days } de { $total_days } días listos.
+        [one] todavía en curso: { $done_days } de { $total_days } de días completados.
+        [many] todavía en curso: { $done_days } de { $total_days } de días completados.
+       *[other] todavía en curso: { $done_days } de { $total_days } de días completados.
     }
    *[other] { $done_quantity ->
-        [one] todavía en curso: { $done_days } de { $total_days } días listos.
-        [many] todavía en curso: { $done_days } de { $total_days } días listos.
-       *[other] todavía en curso: { $done_days } de { $total_days } días listos.
+        [one] todavía en curso: { $done_days } de { $total_days } días completados.
+        [many] todavía en curso: { $done_days } de { $total_days } días completados.
+       *[other] todavía en curso: { $done_days } de { $total_days } días completados.
     }
 }
 
@@ -748,45 +748,45 @@ journal.window.body.import.progress.running.empty = sigue en curso, y todavía n
 
 journal.window.body.import.progress.running.entries = { $quantity ->
     [one] sigue en curso: { $entry_count } entrada leída hasta ahora.
-    [many] sigue en curso: { $entry_count } entradas leídas hasta ahora.
+    [many] sigue en curso: { $entry_count } de entradas leídas hasta ahora.
    *[other] sigue en curso: { $entry_count } entradas leídas hasta ahora.
 }
 
 journal.window.body.import.progress.stopped.days = { $total_quantity ->
     [one] { $done_quantity ->
-        [one] se detuvo a medias: { $done_days } de { $total_days } día listo.
-        [many] se detuvo a medias: { $done_days } de { $total_days } día listo.
-       *[other] se detuvo a medias: { $done_days } de { $total_days } día listo.
+        [one] se detuvo antes de terminar: { $done_days } de { $total_days } día completado.
+        [many] se detuvo antes de terminar: { $done_days } de { $total_days } día completado.
+       *[other] se detuvo antes de terminar: { $done_days } de { $total_days } día completado.
     }
     [many] { $done_quantity ->
-        [one] se detuvo a medias: { $done_days } de { $total_days } días listos.
-        [many] se detuvo a medias: { $done_days } de { $total_days } días listos.
-       *[other] se detuvo a medias: { $done_days } de { $total_days } días listos.
+        [one] se detuvo antes de terminar: { $done_days } de { $total_days } de días completados.
+        [many] se detuvo antes de terminar: { $done_days } de { $total_days } de días completados.
+       *[other] se detuvo antes de terminar: { $done_days } de { $total_days } de días completados.
     }
    *[other] { $done_quantity ->
-        [one] se detuvo a medias: { $done_days } de { $total_days } días listos.
-        [many] se detuvo a medias: { $done_days } de { $total_days } días listos.
-       *[other] se detuvo a medias: { $done_days } de { $total_days } días listos.
+        [one] se detuvo antes de terminar: { $done_days } de { $total_days } días completados.
+        [many] se detuvo antes de terminar: { $done_days } de { $total_days } días completados.
+       *[other] se detuvo antes de terminar: { $done_days } de { $total_days } días completados.
     }
 }
 
-journal.window.body.import.progress.stopped.empty = se detuvo a medias, y todavía no se guardó nada.
+journal.window.body.import.progress.stopped.empty = se detuvo antes de terminar, y todavía no se guardó nada.
 
 journal.window.body.import.progress.stopped.entries = { $quantity ->
-    [one] se detuvo a medias: { $entry_count } entrada leída hasta ahora.
-    [many] se detuvo a medias: { $entry_count } entradas leídas hasta ahora.
-   *[other] se detuvo a medias: { $entry_count } entradas leídas hasta ahora.
+    [one] se detuvo antes de terminar: { $entry_count } entrada leída hasta ahora.
+    [many] se detuvo antes de terminar: { $entry_count } de entradas leídas hasta ahora.
+   *[other] se detuvo antes de terminar: { $entry_count } entradas leídas hasta ahora.
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
     [one] { $first } a { $last }, { $count } día
-    [many] { $first } a { $last }, { $count } días
+    [many] { $first } a { $last }, { $count } de días
    *[other] { $first } a { $last }, { $count } días
 }
 
 journal.window.body.import.span.counted.months = { $quantity ->
     [one] { $first } a { $last } ({ $count } mes)
-    [many] { $first } a { $last } ({ $count } meses)
+    [many] { $first } a { $last } ({ $count } de meses)
    *[other] { $first } a { $last } ({ $count } meses)
 }
 
@@ -838,7 +838,7 @@ journal.window.body.section.heading.strava = Strava
 
 journal.window.body.sleep.stage = fase de sueño{ $slot1 }{$stage}
 
-journal.window.body.status.text.couldn.t.load.body.day = no se pudo cargar el día del cuerpo
+journal.window.body.status.text.couldn.t.load.body.day = no se pudieron cargar los datos del cuerpo de ese día
 
 journal.window.body.status.text.couldn.t.load.your.body.data = no se pudo cargar los datos de tu cuerpo
 
@@ -850,7 +850,7 @@ journal.window.body.strava.duration.hours = {$hours}{ $slot1 }h
 
 journal.window.body.strava.duration.minutes = {$minutes}{ $slot1 }min
 
-journal.window.body.strava.duration.time = {$hours}{ $slot1 }h{ $slot2 }{$minutes}{ $slot3 }minutos
+journal.window.body.strava.duration.time = {$hours}{ $slot1 }h{ $slot2 }{$minutes}{ $slot3 }min
 
 journal.window.body.strava.elevation = desnivel positivo{ $slot1 }{$metres}{ $slot2 }m
 
@@ -908,7 +908,7 @@ journal.window.body.window.explanation.your.body.brought.into.your.journal = tu 
 
 journal.window.body.window.state.text.loading.body.data = cargando datos del cuerpo…
 
-journal.window.body.window.state.text.loading.body.day = cargando el día del cuerpo…
+journal.window.body.window.state.text.loading.body.day = cargando datos del cuerpo de ese día…
 
 journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = volver a importar una descarga de Strava trae de vuelta este entrenamiento. un día que ocultas permanece oculto cuando lo importas de nuevo.
 
@@ -922,9 +922,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = mover a la papele
 
 journal.window.body.workout.copy.open.trash.open.trash = abrir la papelera
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = se quita de tu diario ahora y no se puede recuperar.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y espera en la papelera, y después se borra. puedes recuperarlo hasta entonces.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = se quita de tu diario ahora y queda en la papelera hasta que se borre. puedes recuperarlo hasta entonces.
 
 journal.window.body.workout.copy.recover.recover = recuperar
 
@@ -950,7 +950,7 @@ journal.window.calendar.note.added.titled = Se agregó un evento de calendario: 
 
 journal.window.calendar.note.attendee.owner = { $name }, tú
 
-journal.window.calendar.note.attendee.pair = { $attendees } y { $attendee }
+journal.window.calendar.note.attendee.pair = { $attendees }; { $attendee }
 
 journal.window.calendar.note.attendee.status = { $name } ({ $status })
 
@@ -962,7 +962,7 @@ journal.window.calendar.note.changed = Cambió un evento de calendario
 
 journal.window.calendar.note.changed.titled = Cambió un evento de calendario: { $title }
 
-journal.window.calendar.note.date = { $weekday }, { $month } { $day } de { $year }
+journal.window.calendar.note.date = { $weekday } { $day } de { $month } de { $year }
 
 journal.window.calendar.note.invited = Invitados: { $attendees }
 
@@ -1020,7 +1020,7 @@ journal.window.chrome.console.detail.location.label = ubicación
 
 journal.window.chrome.console.detail.message.label = mensaje
 
-journal.window.chrome.console.detail.stack.label = pila
+journal.window.chrome.console.detail.stack.label = pila de llamadas
 
 journal.window.chrome.console.empty = no hay mensajes del sistema en esta sesión.
 

@@ -1,10 +1,10 @@
-journal.window.automatic.update.notice.paused.body = మీ జర్నల్ వరుసగా 2 సార్లు ఒక అప్‌డేట్‌ను ఇన్‌స్టాల్ చేయడం సాధ్యం కాలేదు, కాబట్టి అది ప్రయత్నించడం ఆపింది. మీ దగ్గర ఉన్న వెర్షన్ నడుస్తూనే ఉంటుంది.
+journal.window.automatic.update.notice.paused.body = వరుసగా రెండు సార్లు అప్‌డేట్ ఇన్‌స్టాల్ కాకపోవడంతో మీ జర్నల్ ప్రయత్నించడం ఆపింది. మీ దగ్గర ఉన్న వెర్షన్ నడుస్తూనే ఉంటుంది.
 
 journal.window.automatic.update.notice.paused.title = ఆటోమేటిక్ అప్‌డేట్‌లు ఆగాయి
 
 journal.window.host.disk.back.title = మీ జర్నల్ డిస్క్‌లో మళ్ళీ స్థలం ఉంది
 
-journal.window.host.disk.low.message = దానిపై కొంత స్థలాన్ని ఖాళీ చేయండి.
+journal.window.host.disk.low.message = డిస్క్‌లో కొంత స్థలాన్ని ఖాళీ చేయండి.
 
 journal.window.host.disk.low.title = మీ జర్నల్ డిస్క్‌లో స్థలం తక్కువవుతోంది
 
@@ -12,9 +12,9 @@ journal.window.local.access.consent.needed = లోకల్ యాక్సె�
 
 journal.window.local.access.heading = మీ జర్నల్‌ను తెరవండి
 
-journal.window.local.access.instruction.other = mac లో journal యాప్ నుండి మీ జర్నల్‌ను తెరవండి, లేదా టర్మినల్‌లో { $open_command } నడపండి.
+journal.window.local.access.instruction.other = mac‌లో జర్నల్ యాప్ నుంచి మీ జర్నల్‌ను తెరవండి లేదా టర్మినల్‌లో { $open_command } నడపండి.
 
-journal.window.local.access.instruction.windows = ఈ జర్నల్ మీది అయితే, దాన్ని journal యాప్ నుండి తెరవండి, లేదా టర్మినల్‌లో { $open_command } నడపండి.
+journal.window.local.access.instruction.windows = ఈ జర్నల్ మీది అయితే, దాన్ని జర్నల్ యాప్ నుంచి తెరవండి లేదా టర్మినల్‌లో { $open_command } నడపండి.
 
 journal.window.local.access.invalid.open = లోకల్ యాక్సెస్ తెరిచి ఉందో లేదో చెప్పండి: { $slot1 } లేదా { $slot2 }.
 
@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = ఈ లింక్ ఇప్పట�
 
 journal.window.local.access.save.failed = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.local.access.unavailable = ఈ ఎంపికకు ఈ కంప్యూటర్‌లో మీ జర్నల్ ప్రైవేట్ కనెక్షన్ కావాలి, అది ఇప్పుడు నడవడం లేదు. అది నడిచే వరకు లోకల్ యాక్సెస్ తెరిచి ఉంటుంది.
+journal.window.local.access.unavailable = ఈ ఎంపికకు ఈ కంప్యూటర్‌లో మీ జర్నల్ ప్రైవేట్ కనెక్షన్ అవసరం. అది ఇప్పుడు యాక్టివ్‌గా లేదు. అది యాక్టివ్ అయ్యే వరకు లోకల్ యాక్సెస్ తెరిచి ఉంటుంది.
 
 journal.window.mcp.owner.diagnostic.activity.path = కార్యకలాపం లాగ్‌ను చదవడం సాధ్యం కాలేదు: { $error }
 
@@ -90,7 +90,7 @@ journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } 
 
 journal.window.mcp.owner.diagnostic.oauth.write = { $literal_mcp } { $literal_oauth } డేటా నిల్వను రాయడం సాధ్యం కాలేదు
 
-journal.window.mcp.owner.diagnostic.permission.agent.state.fault = ఏజెంట్ స్టేట్ పాజ్ స్థితిని తెలుసుకోవడం సాధ్యం కాలేదు
+journal.window.mcp.owner.diagnostic.permission.agent.state.fault = ఏజెంట్ పాజ్ అయి ఉందో లేదో తెలుసుకోలేకపోయింది
 
 journal.window.mcp.owner.diagnostic.permission.connection.not.found = కనెక్షన్ దొరకలేదు: { $key }
 
@@ -100,7 +100,7 @@ journal.window.mcp.owner.diagnostic.permission.invalid.connection.key = కన�
 
 journal.window.mcp.owner.diagnostic.permission.lock = అనుమతుల డేటా నిల్వను లాక్ చేయడం సాధ్యం కాలేదు: { $error }
 
-journal.window.mcp.owner.diagnostic.permission.malformed = { $path } వద్ద అనుమతులు ఆకృతి తప్పు: { $reason }
+journal.window.mcp.owner.diagnostic.permission.malformed = { $path } వద్ద అనుమతుల ఆకృతి తప్పు: { $reason }
 
 journal.window.mcp.owner.diagnostic.permission.read = { $path } వద్ద అనుమతులను చదవడం సాధ్యం కాలేదు: { $error }
 
@@ -132,25 +132,25 @@ journal.window.mcp.owner.diagnostic.token.write = { $literal_mcp } టోకె�
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = మీ జర్నల్, ఇంకా సెటప్ కాలేదు
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = మీ జర్నల్ మార్క్, ఇప్పుడు అందుబాటులో లేదు
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = మీ జర్నల్ మార్క్, ప్రస్తుతం అందుబాటులో లేదు
 
 journal.window.network.accessible.name.close = మూసివేయండి
 
 journal.window.network.accessible.name.devices = పరికరాలు
 
-journal.window.network.accessible.name.how.your.devices.reach.your.journal = మీ పరికరాలు మీ జర్నల్‌ను ఎలా చేరుతాయి
+journal.window.network.accessible.name.how.your.devices.reach.your.journal = మీ పరికరాలు మీ జర్నల్‌కు ఎలా కనెక్ట్ అవుతాయి
 
 journal.window.network.address.home.address.hostname.unsupported = దీనికి ఒక ip చిరునామా కావాలి — పేరుతో ఎక్కడి నుండైనా మీ జర్నల్‌ను చేరేందుకు, మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి
 
-journal.window.network.address.home.invalid.port = మీ జర్నల్ చేరగలిగే చిరునామాను పోర్ట్ { $port } తో వాడండి: మీ సొంత నెట్‌వర్క్‌లో ఉన్న ఒకటి, 192.168.1.44:{ $port } లాగా, లేదా మీరు ఎగుమతి చేసిన ఒక పబ్లిక్ చిరునామా.
+journal.window.network.address.home.invalid.port = మీ జర్నల్‌కు కనెక్ట్ అయ్యే చిరునామాను పోర్ట్ { $port }తో వాడండి. అది 192.168.1.44:{ $port } లాంటి మీ సొంత నెట్‌వర్క్ చిరునామా లేదా మీరు ఎక్స్‌పోర్ట్ చేసిన పబ్లిక్ చిరునామా కావచ్చు.
 
 journal.window.network.app.onoff.label = నెట్‌వర్క్
 
-journal.window.network.app.onoff.sub.byo = ఆన్, మీ సొంత నెట్‌వర్క్ ద్వారా చేరగలిగేది
+journal.window.network.app.onoff.sub.byo = ఆన్, మీ సొంత నెట్‌వర్క్ ద్వారా కనెక్ట్ కావచ్చు
 
 journal.window.network.app.onoff.sub.byo.closed = ఆన్, మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది
 
-journal.window.network.app.onoff.sub.hosted = ఆన్, ఎక్కడి నుండైనా కనెక్ట్ అవ్వగలదు
+journal.window.network.app.onoff.sub.hosted = ఆన్, ఎక్కడి నుంచైనా కనెక్ట్ కావచ్చు
 
 journal.window.network.brandlock.line = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్, మీదే.
 
@@ -158,9 +158,9 @@ journal.window.network.button.label.cancel.edit = సవరణను రద్�
 
 journal.window.network.button.label.clear.your.name = మీ పేరును క్లియర్ చేయండి
 
-journal.window.network.button.label.forget = మర్చిపోండి
+journal.window.network.button.label.forget = తీసివేయండి
 
-journal.window.network.button.label.forget.this.device = ఈ పరికరాన్ని మర్చిపోండి
+journal.window.network.button.label.forget.this.device = ఈ పరికరాన్ని తీసివేయండి
 
 journal.window.network.button.label.keep.it = దీన్ని ఉంచండి
 
@@ -182,17 +182,17 @@ journal.window.network.computer.linux.note = linux‌లో, లింక్‌�
 
 journal.window.network.computer.step.one = కింద ఉన్న పెయిరింగ్ లింక్‌ను ఆ కంప్యూటర్‌కు పంపండి, అక్కడ దాన్ని తెరవండి
 
-journal.window.network.computer.step.two = "solstone యాప్‌లో తెరవండి", లేదా లింక్ అడిగే చోట solstone యాప్‌లో లింక్‌ను పేస్ట్ చేయండి
+journal.window.network.computer.step.two = "solstone యాప్‌లో తెరవండి" ఎంచుకోండి. లేదా solstone యాప్ లింక్ అడిగిన చోట దాన్ని పేస్ట్ చేయండి
 
 journal.window.network.connection.line.labels.connected.connected.now = ఇప్పుడు కనెక్ట్ అయి ఉంది
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = ఇప్పుడు కనెక్ట్ అయి లేదు
 
-journal.window.network.connection.line.labels.stale.connection.not.reporting = కనెక్షన్ నివేదించడం లేదు
+journal.window.network.connection.line.labels.stale.connection.not.reporting = కనెక్షన్ స్థితి తెలియజేయడం లేదు
 
 journal.window.network.delivery.adding = ఇప్పుడు చేర్చుతోంది
 
-journal.window.network.delivery.checkin.never = ఎప్పుడూ కాదు
+journal.window.network.delivery.checkin.never = ఎప్పుడూ లేదు
 
 journal.window.network.delivery.connection.unavailable = కనెక్షన్ అందుబాటులో లేదు
 
@@ -236,7 +236,7 @@ journal.window.network.delivery.group.labels.failing.not.adding.right.now = ఇ�
 
 journal.window.network.delivery.group.labels.never.nothing.added.yet = ఇంకా ఏమీ చేర్చబడలేదు
 
-journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = కొంతసేపు నిశ్శబ్దంగా ఉంది
+journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = కొంతసేపటిగా ఏమీ చేరలేదు
 
 journal.window.network.delivery.group.labels.recent.added.recently = ఇటీవల చేర్చబడింది
 
@@ -244,31 +244,31 @@ journal.window.network.delivery.group.labels.unknown.delivery.unavailable = చ�
 
 journal.window.network.delivery.never = ఇంకా ఏమీ చేర్చబడలేదు
 
-journal.window.network.delivery.pair.image = పెయిరింగ్ QR
+journal.window.network.delivery.pair.image = పెయిరింగ్ QR కోడ్
 
 journal.window.network.delivery.unknown = చేరవేత అందుబాటులో లేదు
 
 journal.window.network.details.disclosure = సాంకేతిక వివరాలు
 
-journal.window.network.device.empty.body = ప్రయాణంలో మీ జర్నల్‌ను చదివేందుకు ఒక పరికరాన్ని పెయిరింగ్ చేయండి.
+journal.window.network.device.empty.body = బయట ఉన్నప్పుడు మీ జర్నల్‌ను చదవడానికి ఒక పరికరాన్ని పెయిరింగ్ చేయండి.
 
 journal.window.network.device.empty.title = ఇంకా పరికరాలు ఏవీ కనెక్ట్ అయి లేవు
 
-journal.window.network.device.forget.confirm = { $device_name } మర్చిపోవాలా? ఏదైనా చేర్చేందుకు అది మళ్ళీ పెయిరింగ్ చేయాలి.
+journal.window.network.device.forget.confirm = ఈ పరికరాన్ని తీసివేయాలా ({ $device_name })? ఏదైనా చేర్చాలంటే మళ్ళీ పెయిరింగ్ చేయాలి.
 
 journal.window.network.device.pair.cta = ఒక పరికరాన్ని పెయిరింగ్ చేయండి
 
-journal.window.network.device.refusal.that.device.couldn.t.be.forgotten = ఆ పరికరాన్ని మర్చిపోవడం సాధ్యం కాలేదు.
+journal.window.network.device.refusal.that.device.couldn.t.be.forgotten = ఆ పరికరాన్ని తీసివేయడం సాధ్యం కాలేదు.
 
-journal.window.network.device.refusal.that.device.couldn.t.be.forgotten.variant2 = ఆ పరికరాన్ని మర్చిపోవడం సాధ్యం కాలేదు. మీ జర్నల్‌ను చేరలేకపోవచ్చు.
+journal.window.network.device.refusal.that.device.couldn.t.be.forgotten.variant2 = ఆ పరికరాన్ని తీసివేయడం సాధ్యం కాలేదు. మీ జర్నల్‌కు కనెక్ట్ కావడం సాధ్యం కాకపోవచ్చు.
 
-journal.window.network.device.refusal.that.device.couldn.t.be.removed = ఆ పరికరాన్ని తీసివేయడం సాధ్యం కాలేదు. మీ జర్నల్‌ను చేరలేకపోవచ్చు.
+journal.window.network.device.refusal.that.device.couldn.t.be.removed = ఆ పరికరాన్ని తీసివేయడం సాధ్యం కాలేదు. మీ జర్నల్‌కు కనెక్ట్ కావడం సాధ్యం కాకపోవచ్చు.
 
 journal.window.network.disclosure.label.device.details = పరికరం వివరాలు
 
 journal.window.network.error.access.basis.required = యాక్సెస్ ఆధారం అవసరం
 
-journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = అధీకృత క్లయింట్ లెడ్జర్‌లో నకలు క్లయింట్ ఐడెంటిఫయర్ ఉంది
+journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = అధీకృత క్లయింట్ లెడ్జర్‌లో ఒకే క్లయింట్ ID రెండుసార్లు ఉంది
 
 journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = అధీకృత క్లయింట్ లెడ్జర్ చెల్లదు
 
@@ -276,23 +276,23 @@ journal.window.network.error.authorization.ledger.unreadable.authorized.client.l
 
 journal.window.network.error.client.description.unreadable.client.description.store.could.not = క్లయింట్ వివరణ డేటా నిల్వను చదవడం సాధ్యం కాలేదు
 
-journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = ఈ పరికరం చేరవేత నమోదును చదవడం సాధ్యం కాలేదు, కాబట్టి దీన్ని ఇప్పుడు మర్చిపోవడం సాధ్యం కాదు.
+journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = ఈ పరికరం చేరవేత నమోదును చదవలేకపోయింది. కాబట్టి ఇప్పుడు పరికరాన్ని తీసివేయలేరు.
 
-journal.window.network.error.device.has.delivered.this.device.has.added.material = ఈ పరికరం మీ జర్నల్‌కు విషయం చేర్చింది, కాబట్టి దీన్ని ఇక్కడి నుంచి మర్చిపోవడం సాధ్యం కాదు. బదులుగా దీని పరికర వివరాల నుంచి పెయిరింగ్ తీసివేయండి.
+journal.window.network.error.device.has.delivered.this.device.has.added.material = ఈ పరికరం మీ జర్నల్‌కు కంటెంట్ చేర్చింది. అందువల్ల ఇక్కడ దీన్ని తీసివేయలేరు. పరికర వివరాల్లో పెయిరింగ్ తీసివేయండి.
 
-journal.window.network.error.device.is.this.host.this.is.the.computer.your = మీ జర్నల్ ఉండే కంప్యూటర్ ఇది. దీన్ని ఇక్కడి నుంచి మర్చిపోవడం సాధ్యం కాదు.
+journal.window.network.error.device.is.this.host.this.is.the.computer.your = మీ జర్నల్ ఈ కంప్యూటర్‌లో ఉంది. దీన్ని ఇక్కడి నుంచి తీసివేయలేరు.
 
 journal.window.network.error.internal.error.couldn.t.read.journal.config = జర్నల్ కాన్ఫిగ్ చదవడం సాధ్యం కాలేదు
 
 journal.window.network.error.internal.error.couldn.t.unpair.this.device = ఈ పరికరం పెయిరింగ్ తీసివేయడం సాధ్యం కాలేదు
 
-journal.window.network.error.invalid.operation.for.state.device.label.matches.more.than = పరికరం లేబుల్ ఒకటి కంటే ఎక్కువ పెయిరింగ్ అయిన పరికరాలతో సరిపోతోంది
+journal.window.network.error.invalid.operation.for.state.device.label.matches.more.than = పరికరం లేబుల్ ఒకటి కంటే ఎక్కువ పెయిర్ అయిన పరికరాలకు సరిపోతోంది
 
 journal.window.network.error.linked.device.access.required = లింక్ అయిన పరికరం యాక్సెస్ అవసరం
 
-journal.window.network.error.linked.device.revoked.or.unlisted = లింక్ అయిన పరికరం రివోక్ అయింది లేదా జాబితాలో లేదు
+journal.window.network.error.linked.device.revoked.or.unlisted = లింక్ అయిన పరికరం యాక్సెస్ రద్దయింది లేదా పరికరం జాబితాలో లేదు
 
-journal.window.network.error.local.network.closed.your.journal.is.closed.to = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. మరో పరికరాన్ని నేరుగా పెయిరింగ్ చేయడానికి దీన్ని తెరవండి, లేదా రిలే ద్వారా పెయిరింగ్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
+journal.window.network.error.local.network.closed.your.journal.is.closed.to = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. నేరుగా పెయిరింగ్ చేయడానికి దాన్ని తెరవండి. లేదా రిలే ద్వారా పెయిరింగ్ చేయడానికి మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
 
 journal.window.network.error.missing.required.field.fingerprint.or.device.label.is = ఫింగర్‌ప్రింట్ లేదా device_label అవసరం
 
@@ -306,19 +306,19 @@ journal.window.network.error.paired.device.not.found.paired.device.not.found = �
 
 journal.window.network.error.pairing.request.invalid.owner.access.is.required = మీ యాక్సెస్ అవసరం
 
-journal.window.network.error.pairing.request.invalid.pairing.nonce.does.not.match = పెయిరింగ్ nonce పెయిరింగ్ క్యారియర్‌తో సరిపోలడం లేదు
+journal.window.network.error.pairing.request.invalid.pairing.nonce.does.not.match = పెయిరింగ్ nonce పెయిరింగ్ ఛానల్‌తో సరిపోలడం లేదు
 
 journal.window.network.error.pairing.request.invalid.pairing.request.could.not.be = పెయిరింగ్ అభ్యర్థన పూర్తి చేయడం సాధ్యం కాలేదు
 
-journal.window.network.error.pairing.request.invalid.pairing.request.must.be.an = పెయిరింగ్ అభ్యర్థన object అయి ఉండాలి
+journal.window.network.error.pairing.request.invalid.pairing.request.must.be.an = పెయిరింగ్ అభ్యర్థన ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.carrier = పెయిరింగ్‌కు పెయిరింగ్ క్యారియర్ అవసరం
+journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.carrier = పెయిరింగ్‌కు ఒక పెయిరింగ్ ఛానల్ అవసరం
 
 journal.window.network.error.relay.access.is.unavailable = రిలే యాక్సెస్ అందుబాటులో లేదు
 
-journal.window.network.error.relay.service.configuration.changed = రిలే సేవ కాన్ఫిగ్ మారింది
+journal.window.network.error.relay.service.configuration.changed = రిలే సేవ సెట్టింగ్‌లు మారాయి
 
-journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = మీ జర్నల్ ఉండే చోట అదే కంప్యూటర్ పెయిరింగ్ అందుబాటులో లేదు
+journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = మీ జర్నల్ ఉన్న అదే కంప్యూటర్‌లో పెయిరింగ్ అందుబాటులో లేదు
 
 journal.window.network.error.service.operation.failed.couldn.t.save.your.journal = మీ జర్నల్ చిరునామాను సేవ్ చేయడం సాధ్యం కాలేదు
 
@@ -330,7 +330,7 @@ journal.window.network.expired.button = ఈ కోడ్ గడువు అయ�
 
 journal.window.network.field.label.your.name.for.this.device = ఈ పరికరానికి మీ పేరు
 
-journal.window.network.heading.can.t.reach.pairing.service = పెయిరింగ్ సేవను చేరుకోవడం సాధ్యం కాదు
+journal.window.network.heading.can.t.reach.pairing.service = పెయిరింగ్ సేవకు కనెక్ట్ కావడం లేదు
 
 journal.window.network.heading.couldn.t.load.network = నెట్‌వర్క్‌ను లోడ్ చేయడం సాధ్యం కాలేదు
 
@@ -352,23 +352,23 @@ journal.window.network.local.network.agents.closes.note = మీరు ఏజె
 
 journal.window.network.local.network.agents.note = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది.
 
-journal.window.network.local.network.agents.on = "మీ నెట్‌వర్క్‌లోని ఏజెంట్లు" ఆన్‌లో ఉన్నంత వరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. మీరు ఏజెంట్లలో దాన్ని ఆఫ్ చేసినప్పుడు అది వాటికి మూసుకుంటుంది.
+journal.window.network.local.network.agents.on = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. ఏజెంట్‌లలో దాన్ని ఆఫ్ చేస్తే ఆ పరికరాలకు యాక్సెస్ మూసుకుపోతుంది.
 
 journal.window.network.local.network.close.confirm = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను మూసివేయాలా? ఇప్పుడు మీ నెట్‌వర్క్ ద్వారా కనెక్ట్ అయి ఉన్న ప్రతి పరికరం డిస్‌కనెక్ట్ అవుతుంది.
 
 journal.window.network.local.network.close.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసివేయండి
 
-journal.window.network.local.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.network.local.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాల యాక్సెస్ సెట్టింగ్ మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.network.local.network.firewall.blocked = windows మీ నెట్‌వర్క్‌లోని పరికరాలు మీ జర్నల్‌ను చేరుకోకుండా అడ్డుకుంటోంది.
+journal.window.network.local.network.firewall.blocked = windows మీ నెట్‌వర్క్‌లోని పరికరాలను మీ జర్నల్‌కు కనెక్ట్ కానివ్వడం లేదు.
 
-journal.window.network.local.network.firewall.blocked.note = windows లో journal కోసం ఇన్‌బౌండ్ Block రూల్ ఉంది, అది రద్దు చేయండి ఎంచుకున్న తర్వాత కూడా ఉండిపోవచ్చు. అడ్మినిస్ట్రేటర్ { $windowsRules } తెరిచి, ఈ journal { $executable } కోసం Block రూల్‌లు తీసివేసి, ఆపై ఫైర్‌వాల్ ద్వారా journal ను అనుమతించాలి. ఆ తర్వాత ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
+journal.window.network.local.network.firewall.blocked.note = windows‌లో journal కోసం ఇన్‌బౌండ్ Block రూల్ ఉంది. "రద్దు చేయండి" ఎంచుకున్న తర్వాత కూడా అది ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $windowsRules } తెరిచి, ఈ జర్నల్‌కు చెందిన { $executable } కోసం ఉన్న Block రూల్‌లను తీసివేసి, ఫైర్‌వాల్‌లో journal‌ను అనుమతించాలి. తర్వాత ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
 
 journal.window.network.local.network.firewall.note = windows అడగకపోతే, మరియు ఒక పరికరం ఇంకా మీ జర్నల్‌ను చేరుకోలేకపోతే, windows లో ముందటి ఎంపిక journal ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ { $windowsSecurity } లో, { $windowsPath } కింద దాన్ని అనుమతించవచ్చు.
 
-journal.window.network.local.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌కు చేరలేకపోతున్నాయి.
+journal.window.network.local.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి.
 
-journal.window.network.local.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
+journal.window.network.local.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంది
 
 journal.window.network.local.network.open.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
 
@@ -378,7 +378,7 @@ journal.window.network.local.network.other.devices.note = మీ ప్రైవ
 
 journal.window.network.local.network.this.pc = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది
 
-journal.window.network.local.network.this.pc.note = ఈ కంప్యూటర్‌లోని solstone యాప్ ఇంకా "పరికరాన్ని పెయిరింగ్ చేయండి" నుంచి పెయిరింగ్ చేయగలదు, మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్‌లో ఉన్న తర్వాత మరో పరికరం కూడా పెయిరింగ్ చేయగలదు. మీ స్వంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి మీ జర్నల్‌ను దానికి తెరవండి.
+journal.window.network.local.network.this.pc.note = ఈ కంప్యూటర్‌లోని solstone యాప్ ఇప్పటికీ "ఒక పరికరాన్ని పెయిరింగ్ చేయండి" ద్వారా పెయిరింగ్ అవుతుంది. మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్ అయ్యాక మరో పరికరం కూడా పెయిరింగ్ అవుతుంది. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయాలంటే ఆ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను తెరవండి.
 
 journal.window.network.local.network.windows.asks.note = windows ఆ తర్వాత journal నెట్‌వర్క్‌ను ఉపయోగించవచ్చా అని అడగవచ్చు, సాధారణ ఖాతాలో అడ్మినిస్ట్రేటర్ దాన్ని అనుమతించాలి.
 
@@ -386,17 +386,17 @@ journal.window.network.modal.title = ఒక పరికరాన్ని ప�
 
 journal.window.network.mode.byo.body.note = మీ పరికరాలు మీ జర్నల్‌కు నేరుగా కనెక్ట్ అవుతాయి. { $company } ద్వారా ఏదీ వెళ్లదు.
 
-journal.window.network.mode.byo.desc = మీ పరికరాలు మీ స్వంత నెట్‌వర్క్ ద్వారా మీ జర్నల్‌ను చేరుకుంటాయి: అదే wifi, లేదా మీ స్వంత VPN. డిఫాల్ట్.
+journal.window.network.mode.byo.desc = మీ పరికరాలు మీ సొంత నెట్‌వర్క్ ద్వారా, అదే wifi లేదా మీ సొంత VPN ద్వారా, మీ జర్నల్‌కు కనెక్ట్ అవుతాయి. ఇదే డిఫాల్ట్.
 
-journal.window.network.mode.byo.desc.closed = మీరు వాటికి తెరిచిన తర్వాత, మీ పరికరాలు మీ స్వంత నెట్‌వర్క్ ద్వారా, అదే wifi లేదా మీ స్వంత VPN ద్వారా, మీ జర్నల్‌ను చేరుకుంటాయి.
+journal.window.network.mode.byo.desc.closed = మీ జర్నల్‌ను మీ పరికరాలకు తెరిచిన తర్వాత, అవి మీ సొంత నెట్‌వర్క్ ద్వారా, అదే wifi లేదా మీ సొంత VPN ద్వారా, కనెక్ట్ అవుతాయి.
 
-journal.window.network.mode.byo.disclosure = { $company } ఎప్పుడూ మార్గంలో ఉండదు
+journal.window.network.mode.byo.disclosure = { $company } ద్వారా ఎప్పుడూ ఏదీ వెళ్లదు
 
-journal.window.network.mode.byo.name = మీ స్వంతం
+journal.window.network.mode.byo.name = మీ సొంత నెట్‌వర్క్
 
-journal.window.network.mode.hosted.desc = మీ కోసం { $company } నడిపే రిలే ద్వారా ఎక్కడి నుంచైనా మీ జర్నల్‌ను చేరుకోవచ్చు.
+journal.window.network.mode.hosted.desc = మీ కోసం { $company } నడిపే రిలే ద్వారా ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
-journal.window.network.mode.hosted.disclosure = { $company } చేత నిర్వహించబడుతుంది
+journal.window.network.mode.hosted.disclosure = { $company } నిర్వహిస్తుంది
 
 journal.window.network.mode.hosted.name = ప్రైవేట్ నెట్‌వర్క్
 
@@ -410,7 +410,7 @@ journal.window.network.offered.busy = సేవ ఆపరేషన్ ఇప్�
 
 journal.window.network.operation.busy = ఆపరేషన్ ఇప్పటికే నడుస్తోంది
 
-journal.window.network.pair.error.body = పెయిరింగ్ స్టార్ట్ చేయడం సాధ్యం కాదు. మీ జర్నల్ ఇంకా నెట్‌వర్క్ చిరునామాపై చేరుకోదగినది కాదు.
+journal.window.network.pair.error.body = పెయిరింగ్ మొదలుపెట్టలేకపోయింది. మీ జర్నల్‌కు ఇప్పటికీ ఏ నెట్‌వర్క్ చిరునామా ద్వారానూ కనెక్ట్ కావడం లేదు.
 
 journal.window.network.pair.link.addresses.line = ఈ లింక్ మీ పరికరాలను ఇక్కడికి సూచిస్తుంది:
 
@@ -422,7 +422,7 @@ journal.window.network.pair.link.copy.success.toast = పెయిరింగ�
 
 journal.window.network.pair.link.field.label = పెయిరింగ్ లింక్
 
-journal.window.network.pair.local.network.closed.body = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది, కాబట్టి ఫోన్ లేదా మరో కంప్యూటర్ పెయిరింగ్ చేయడానికి దీన్ని ఇంకా చేరుకోలేదు. దీన్ని తెరవడం వల్ల అదే wifi లోని లేదా VPN లోని పరికరాలు మీ జర్నల్‌తో నేరుగా పెయిరింగ్ చేయగలవు. మీరు ఈ కంప్యూటర్‌లోని solstone యాప్‌ను కూడా పెయిరింగ్ చేయవచ్చు, లేదా ఎక్కడి నుంచైనా పెయిరింగ్ చేయడానికి { $company } నడిపే రిలేను సెటప్ చేయవచ్చు.
+journal.window.network.pair.local.network.closed.body = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. అందువల్ల ఫోన్ లేదా మరో కంప్యూటర్ పెయిరింగ్ కోసం ఇప్పటికీ మీ జర్నల్‌కు కనెక్ట్ కాలేదు. తెరిస్తే అదే wifi లేదా VPN లోని పరికరాలు మీ జర్నల్‌తో నేరుగా పెయిరింగ్ చేయగలవు. ఈ కంప్యూటర్‌లోని solstone యాప్‌ను కూడా పెయిరింగ్ చేయవచ్చు. ఎక్కడి నుంచైనా పెయిరింగ్ చేయాలంటే { $company } నడిపే రిలేను సెటప్ చేయవచ్చు.
 
 journal.window.network.pair.local.network.closed.without.local.body = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. అదే wifi లోని లేదా VPN లోని పరికరాలను పెయిరింగ్ చేయడానికి దీన్ని తెరవండి, లేదా ఎక్కడి నుంచైనా పెయిరింగ్ చేయడానికి { $company } నడిపే రిలేను సెటప్ చేయండి.
 
@@ -432,11 +432,11 @@ journal.window.network.pair.public.address.expiry = ఈ పెయిరింగ
 
 journal.window.network.pair.relay.expiry = ఈ లింక్ మీ ప్రైవేట్ నెట్‌వర్క్ ద్వారా పెయిరింగ్ చేస్తుంది, కాబట్టి పరికరం ఎక్కడైనా ఉండవచ్చు. { $remaining_time } లో గడువు ముగుస్తుంది.
 
-journal.window.network.pair.start.fail.body = పెయిరింగ్ స్టార్ట్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.network.pair.start.fail.body = పెయిరింగ్ మొదలుపెట్టలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.network.pair.start.paired.device.body = పెయిరింగ్ స్టార్ట్ కాలేదు. ముందు ఈ పరికరం పెయిరింగ్ పూర్తి చేయండి.
+journal.window.network.pair.start.paired.device.body = పెయిరింగ్ మొదలుకాలేదు. ముందు ఈ పరికరం పెయిరింగ్ పూర్తి చేయండి.
 
-journal.window.network.pair.success.named.device = "{ $device_name }" ఇప్పుడు మీ జర్నల్‌ను చేరుకోగలదు
+journal.window.network.pair.success.named.device = "{ $device_name }" ఇప్పుడు మీ జర్నల్‌కు కనెక్ట్ కాగలదు
 
 journal.window.network.pair.this.computer.cta = ఈ కంప్యూటర్‌లోని solstone యాప్‌ను పెయిరింగ్ చేయండి
 
@@ -446,45 +446,45 @@ journal.window.network.pair.type.computer = మరో కంప్యూటర�
 
 journal.window.network.pair.type.phone = ఒక ఫోన్
 
-journal.window.network.pair.type.prompt = ఏది చేరుతోంది?
+journal.window.network.pair.type.prompt = మీరు ఏ పరికరాన్ని పెయిరింగ్ చేయాలనుకుంటున్నారు?
 
 journal.window.network.paired.day = పెయిరింగ్ అయింది{ $slot1 }{ $date }
 
-journal.window.network.pairing.refusal.address.unavailable = పెయిరింగ్ కోసం ఉపయోగించదగిన లోకల్ చిరునామా ఏదీ అందుబాటులో లేదు
+journal.window.network.pairing.refusal.address.unavailable = పెయిరింగ్‌కు పనికొచ్చే లోకల్ చిరునామా లేదు
 
 journal.window.network.pairing.refusal.nonce.encoding = nonce ఎన్‌కోడింగ్ చెల్లదు
 
 journal.window.network.pairing.refusal.randomness.unavailable = సిస్టమ్ యాదృచ్ఛికత అందుబాటులో లేదు
 
-journal.window.network.pairing.refusal.relay.off.machine = రిలే పెయిరింగ్‌కు మెషీన్ బయటి అభ్యర్థన అవసరం
+journal.window.network.pairing.refusal.relay.off.machine = రిలే పెయిరింగ్‌కు వేరే కంప్యూటర్ నుంచి అభ్యర్థన రావాలి
 
 journal.window.network.pairing.refusal.role.invalid = పాత్ర చెల్లదు
 
 journal.window.network.pairing.refusal.same.machine.boolean = { $field_name } బూలియన్ అయి ఉండాలి
 
-journal.window.network.pairing.refusal.same.machine.loopback = అదే మెషీన్ పెయిరింగ్‌కు హార్డెన్డ్ లూప్‌బ్యాక్ అభ్యర్థన అవసరం
+journal.window.network.pairing.refusal.same.machine.loopback = అదే PCలో పెయిరింగ్‌కు సురక్షిత లూప్‌బ్యాక్ అభ్యర్థన కావాలి
 
 journal.window.network.phone.step.one = మీ ఫోన్‌లో solstone యాప్ తెరిచి ఈ కోడ్‌ను స్కాన్ చేయండి
 
 journal.window.network.phone.step.two = లేదా మీ ఫోన్ కెమెరాను దాని వైపు ఉంచి లింక్‌ను నొక్కండి
 
-journal.window.network.private.link.disable.confirm = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయాలా? మీరు దీన్ని మళ్ళీ ఆన్ చేసే వరకు, మీ పరికరాలు అదే wifi లో లేదా మీ స్వంత VPN లో, మీ స్వంత నెట్‌వర్క్ ద్వారా మాత్రమే మీ జర్నల్‌ను చేరుకుంటాయి.
+journal.window.network.private.link.disable.confirm = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయాలా? మళ్ళీ ఆన్ చేసే వరకు మీ పరికరాలు మీ సొంత wifi లేదా VPN ద్వారానే మీ జర్నల్‌కు కనెక్ట్ అవుతాయి. పరికరాల పెయిరింగ్ అలాగే ఉంటుంది. ఇక్కడ ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-journal.window.network.private.link.disable.confirm.closed = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయాలా? మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది, కాబట్టి మీరు దీన్ని మీ నెట్‌వర్క్‌కు తెరిచే వరకు లేదా ప్రైవేట్ నెట్‌వర్క్‌ను మళ్ళీ ఆన్ చేసే వరకు మీ ఇతర పరికరాలు దీన్ని చేరుకోలేవు.
+journal.window.network.private.link.disable.confirm.closed = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయాలా? లోకల్ నెట్‌వర్క్ యాక్సెస్ ఆఫ్‌లో ఉన్నంతవరకు మీ ఇతర పరికరాలు మీ జర్నల్‌కు అసలు కనెక్ట్ కాలేవు. పరికరాల పెయిరింగ్ అలాగే ఉంటుంది. ఇక్కడ ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-journal.window.network.private.link.disable.cta = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయండి
+journal.window.network.private.link.disable.cta = ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయండి
 
 journal.window.network.private.link.disable.failed = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయడం సాధ్యం కాలేదు. అది ఇంకా ఆన్‌లో ఉంది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.network.private.link.disable.success = మీ ప్రైవేట్ నెట్‌వర్క్ ఆఫ్‌లో ఉంది. పరికరాలు మళ్ళీ నేరుగా కనెక్ట్ అవుతాయి.
+journal.window.network.private.link.disable.success = ప్రైవేట్ నెట్‌వర్క్ ఆఫ్‌లో ఉంది. పరికరాలు ఇంకా మీ wifi లేదా VPN ద్వారా కనెక్ట్ అవుతాయి.
 
-journal.window.network.private.link.disable.success.closed = మీ ప్రైవేట్ నెట్‌వర్క్ ఆఫ్‌లో ఉంది. మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది, కాబట్టి మీ ఇతర పరికరాలు దీన్ని చేరుకోలేవు.
+journal.window.network.private.link.disable.success.closed = ప్రైవేట్ నెట్‌వర్క్ ఆఫ్‌లో ఉంది. ఇతర పరికరాలు మీ జర్నల్‌కు కనెక్ట్ కావాలంటే లోకల్ నెట్‌వర్క్ యాక్సెస్ తెరవండి లేదా ప్రైవేట్ నెట్‌వర్క్‌ను మళ్ళీ ఆన్ చేయండి.
 
 journal.window.network.private.link.needs.repair = మీ ప్రైవేట్ నెట్‌వర్క్‌కు మళ్ళీ సెటప్ అవసరం.
 
 journal.window.network.private.link.needs.subscription.cta = సేవల పోర్టల్ తెరవండి
 
-journal.window.network.private.link.needs.subscription.detail = మీ సమ్మతి సేవ్ అయి ఉంది. ఒక గంటలోపు సేవల పోర్టల్‌లో దీన్ని ఆన్ చేయడం పూర్తి చేయండి, మరియు మీ జర్నల్ దాన్ని దానంతట అదే తీసుకుంటుంది.
+journal.window.network.private.link.needs.subscription.detail = మీ సమ్మతి సేవ్ అయింది. గంటలోపు సేవల పోర్టల్‌లో ఆన్ చేయడం పూర్తి చేయండి. మీ జర్నల్ ఆ మార్పును దానంతట అదే గుర్తిస్తుంది.
 
 journal.window.network.private.link.needs.subscription.headline = ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు
 
@@ -496,7 +496,7 @@ journal.window.network.private.link.setting.up = మీ ప్రైవేట్
 
 journal.window.network.private.link.setup.failed = మీ ప్రైవేట్ నెట్‌వర్క్ సెటప్‌ను పూర్తి చేయడం సాధ్యం కాలేదు.
 
-journal.window.network.private.link.setup.success = మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్‌లో ఉంది. మీ పరికరాలు ఎక్కడి నుంచైనా మీ జర్నల్‌ను చేరుకోగలవు.
+journal.window.network.private.link.setup.success = మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్‌లో ఉంది. మీ పరికరాలు ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కాగలవు.
 
 journal.window.network.private.link.timeout.body = మీ ప్రైవేట్ నెట్‌వర్క్ సమయానికి జవాబు ఇవ్వలేదు. మళ్ళీ ప్రయత్నించండి.
 
@@ -508,11 +508,11 @@ journal.window.network.reach.device.addresses.label = మీ పరికరా�
 
 journal.window.network.reach.home.address.label = మీ జర్నల్ చిరునామా
 
-journal.window.network.reach.home.address.unusable = ఈ సేవ్ అయిన చిరునామాను పెయిరింగ్ కోసం ఉపయోగించడం సాధ్యం కాదు.
+journal.window.network.reach.home.address.unusable = సేవ్ చేసిన ఈ చిరునామాను పెయిరింగ్‌కు ఉపయోగించలేరు.
 
 journal.window.network.reach.home.candidates.label = మీ జర్నల్ కోసం ఒక చిరునామా ఎంచుకోండి
 
-journal.window.network.reach.home.candidates.refresh.fail = సేవ్ అయింది, కానీ రిఫ్రెష్ చేయడం సాధ్యం కాలేదు. చివరి నిర్ధారించిన చిరునామా చూపిస్తోంది.
+journal.window.network.reach.home.candidates.refresh.fail = సేవ్ అయింది, కానీ రిఫ్రెష్ కాలేదు. చివరిగా నిర్ధారించిన చిరునామా కనిపిస్తోంది.
 
 journal.window.network.reach.home.candidates.unavailable = మీ జర్నల్ చిరునామాలను సరిచూడటం సాధ్యం కాలేదు. మీరు కింద ఒకటి ఇంకా టైప్ చేయవచ్చు.
 
@@ -526,15 +526,15 @@ journal.window.network.reach.host.address.note = ఇది మీ స్వం�
 
 journal.window.network.reach.selector.hint = మీ ఎంపిక, ఎప్పుడైనా మార్చండి. ఏ విధంగా అయినా, సింక్ అయ్యేది ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంటుంది మరియు దాన్ని మీ పరికరాలు మాత్రమే చదవగలవు.
 
-journal.window.network.reach.selector.title = మీ పరికరాలు మీ జర్నల్‌ను ఎలా చేరుతాయి
+journal.window.network.reach.selector.title = మీ పరికరాలు మీ జర్నల్‌కు ఎలా కనెక్ట్ అవుతాయి
 
-journal.window.network.reach.spl.active.body = మీరు ఎక్కడ ఉన్నా, మీ పరికరాలు ఇంటర్నెట్ ద్వారా మీ జర్నల్‌ను చేరుతాయి.
+journal.window.network.reach.spl.active.body = మీరు ఎక్కడ ఉన్నా, మీ పరికరాలు ఇంటర్నెట్ ద్వారా మీ జర్నల్‌కు కనెక్ట్ అవుతాయి.
 
 journal.window.network.reach.spl.connecting.note = మీ జర్నల్ కనెక్ట్ అవుతోంది. ఇది సాధారణంగా త్వరగా అవుతుంది.
 
 journal.window.network.reach.spl.manage.label = సేవల పోర్టల్‌లో మీ ప్రైవేట్ నెట్‌వర్క్‌ను నిర్వహించండి →
 
-journal.window.network.reach.spl.trust.line = కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంది. మీ పరికరం మరియు మీ జర్నల్ ఎప్పుడు కలిశాయో మరియు ఎంత వెళ్ళిందో { $company } మరియు Cloudflare చూడగలరు, మరియు లోపల ఏమీ కాదు.
+journal.window.network.reach.spl.trust.line = కనెక్షన్ ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంది. మీ పరికరం మీ జర్నల్‌కు ఎప్పుడు కనెక్ట్ అయిందో, ఎంత డేటా వెళ్లిందో { $company }, Cloudflare చూడగలవు. డేటాలో ఏముందో చూడలేవు.
 
 journal.window.network.reach.vpn.candidate.label = VPN చిరునామా
 
@@ -548,23 +548,23 @@ journal.window.network.status.checking = మీ జర్నల్‌ను స�
 
 journal.window.network.status.direct.closed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ మూసి ఉంది.
 
-journal.window.network.status.direct.online = మీ జర్నల్ మీ నెట్‌వర్క్‌లో కనెక్ట్ అవ్వగలదు.
+journal.window.network.status.direct.online = మీ నెట్‌వర్క్‌లో మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
-journal.window.network.status.direct.online.vpn = మీ జర్నల్ మీ నెట్‌వర్క్‌లో మరియు మీ VPN ద్వారా చేరదగినదిగా ఉంది.
+journal.window.network.status.direct.online.vpn = మీ నెట్‌వర్క్‌లోనూ మీ VPN ద్వారానూ మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
-journal.window.network.status.lan.unreachable = మీ జర్నల్ నడుస్తోంది, కానీ పరికరాలు ఇంకా పెయిరింగ్ చేయడానికి దాన్ని చేరలేవు.
+journal.window.network.status.lan.unreachable = మీ జర్నల్ నడుస్తోంది, కానీ పెయిరింగ్ కోసం పరికరాలు ఇంకా దానికి కనెక్ట్ కాలేవు.
 
-journal.window.network.status.offline = ఇప్పుడు మీ జర్నల్‌ను చేరడం సాధ్యం కాలేదు.
+journal.window.network.status.offline = ప్రస్తుతం మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయింది.
 
 journal.window.network.status.reconnecting = మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అవుతోంది…
 
 journal.window.network.status.spl.finishing.setup = మీ ప్రైవేట్ నెట్‌వర్క్‌తో సెటప్ పూర్తి చేస్తోంది…
 
-journal.window.network.status.spl.not.enrolled = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా సెటప్ కాలేదు. పరికరాలు దూరం నుంచి కనెక్ట్ కాలేవు.
+journal.window.network.status.spl.not.enrolled = మీ ప్రైవేట్ నెట్‌వర్క్ ఇంకా సెటప్ కాలేదు. బయటి నుంచి పరికరాలు కనెక్ట్ కాలేవు.
 
-journal.window.network.status.spl.offline = మీ జర్నల్ ఇప్పుడు నెట్‌వర్క్‌ను చేరడం లేదు. పరికరాలు దూరం నుంచి కనెక్ట్ కాలేవు. మీ జర్నల్ ఉన్న అదే wifiలో అవి ఇంకా పని చేస్తాయి.
+journal.window.network.status.spl.offline = ప్రస్తుతం మీ జర్నల్ నెట్‌వర్క్‌కు కనెక్ట్ కావడం లేదు. పరికరాలు బయటి నుంచి కనెక్ట్ కాలేవు. మీ జర్నల్ ఉన్న అదే wifiలో అవి ఇంకా పని చేస్తాయి.
 
-journal.window.network.status.spl.online = మీ జర్నల్ ఎక్కడి నుంచైనా చేరదగినదిగా ఉంది.
+journal.window.network.status.spl.online = ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
 journal.window.network.status.text.checking.your.journal = మీ జర్నల్‌ను సరిచూస్తోంది…
 
@@ -582,17 +582,17 @@ journal.window.network.status.text.try.again = మళ్ళీ ప్రయత�
 
 journal.window.network.success.done = పూర్తి
 
-journal.window.network.success.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌కు చేరగలదు
+journal.window.network.success.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌కు కనెక్ట్ కాగలదు
 
 journal.window.network.success.remove.fail = ఈ పరికరం పెయిరింగ్ తీసివేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి, లేదా పరికరాల కింద దాని పెయిరింగ్ తీసివేయండి.
 
 journal.window.network.success.remove.label = ఈ పరికరం పెయిరింగ్ తీసివేయండి
 
-journal.window.network.success.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు పరికరం మీ జర్నల్‌కు చేరలేదు.
+journal.window.network.success.removed = పెయిరింగ్ తీసివేశాం. మళ్ళీ పెయిర్ అయ్యే వరకు పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేదు.
 
 journal.window.network.success.verify.note = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
-journal.window.network.success.verify.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. అది ఎక్కడి నుండైనా మీ జర్నల్‌కు చేరగలదు. మీరు పెయిరింగ్ చేయలేదా?
+journal.window.network.success.verify.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనిపిస్తుందో సరిచూడండి. తర్వాత అక్కడే సమాధానం ఇవ్వండి. అది ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కాగలదు. మీరు పెయిరింగ్ చేయలేదా?
 
 journal.window.network.success.verify.note.this.computer = solstone యాప్ అడిగితే, ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
@@ -602,11 +602,11 @@ journal.window.network.this.computer.app.finds = ఈ కంప్యూటర్
 
 journal.window.network.this.computer.step.one = కింద ఉన్న పెయిరింగ్ లింక్‌ను కాపీ చేయండి మరియు ఈ కంప్యూటర్‌లోని మీ బ్రౌజర్‌లో దాన్ని తెరవండి
 
-journal.window.network.title.pair.qr = పెయిరింగ్ QR
+journal.window.network.title.pair.qr = పెయిరింగ్ QR కోడ్
 
-journal.window.network.unpair.action = పెయిరింగ్ తీసివేయండి
+journal.window.network.unpair.action = పరికరం పెయిరింగ్ తీసివేయండి
 
-journal.window.network.unpair.body = ఈ పరికరం వెంటనే మీ జర్నల్‌కు యాక్సెస్‌ను కోల్పోతుంది మరియు మీరు దాన్ని మళ్ళీ పెయిరింగ్ చేసే వరకు అది మళ్ళీ కనెక్ట్ కాలేదు. పరికరంలో నిల్వ అయి ఉన్నదంతా పరికరంలోనే ఉంటుంది, మరియు పంపడానికి ఇంకా వేచి ఉన్నదంతా మీరు దాన్ని తర్వాత పెయిరింగ్ చేసే జర్నల్‌కు వెళ్తుంది.
+journal.window.network.unpair.body = ఈ పరికరానికి యాక్సెస్ వెంటనే పోతుంది. మీరు దీన్ని మళ్ళీ పెయిర్ చేసే వరకు దీని ఫోటో లైబ్రరీ సింక్, నోటిఫికేషన్‌లు ఆగుతాయి. మీ జర్నల్‌కు ఇంకా చేరనివి ఈ పరికరంలోనే ఉంటాయి. మీ జర్నల్‌లో ఇప్పటికే ఉన్న జ్ఞాపకాలు సురక్షితంగా ఉంటాయి.
 
 journal.window.network.unpair.named.device = '{ $device_name }' పెయిరింగ్ తీసివేయాలా?
 
@@ -628,7 +628,7 @@ journal.window.network.visible.text.last.check.in = చివరి చెక్
 
 journal.window.network.visible.text.last.journal.segment = చివరి జర్నల్ సెగ్మెంట్
 
-journal.window.network.visible.text.leave.blank.to.use.the.device = అందుబాటులో ఉన్నప్పుడు పరికరం నివేదించిన పేరును వాడటానికి ఖాళీగా ఉంచండి.
+journal.window.network.visible.text.leave.blank.to.use.the.device = పరికరం తెలిపిన పేరు అందుబాటులో ఉంటే వాడడానికి ఈ ఫీల్డ్‌ను ఖాళీగా వదలండి.
 
 journal.window.network.visible.text.loading.devices = పరికరాలు లోడ్ అవుతున్నాయి…
 
@@ -654,7 +654,7 @@ journal.window.network.window.explanation.couldn.t.finish.that.request = ఆ అ
 
 journal.window.network.window.explanation.couldn.t.turn.off.your.private = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయడం సాధ్యం కాలేదు.
 
-journal.window.network.window.explanation.link.pairing.link.clipboard.write.failed = లింక్: పెయిరింగ్-లింక్ క్లిప్‌బోర్డ్ రాయడం విఫలమైంది
+journal.window.network.window.explanation.link.pairing.link.clipboard.write.failed = లింక్: పెయిరింగ్ లింక్‌ను క్లిప్‌బోర్డ్‌కు కాపీ చేయలేకపోయింది
 
 journal.window.network.window.explanation.private.network.isn.t.on.yet = ప్రైవేట్ నెట్‌వర్క్ ఇంకా ఆన్ కాలేదు
 
@@ -684,13 +684,13 @@ journal.window.network.window.state.text.setting.up.your.private.network = మ�
 
 journal.window.network.window.state.text.this.device = ఈ పరికరం
 
-journal.window.not.found.detail = అభ్యర్థించిన URL సర్వర్‌లో కనబడలేదు. మీరు URLను మాన్యువల్‌గా నమోదు చేసి ఉంటే, దయచేసి మీ స్పెల్లింగ్‌ను సరిచూడండి మరియు మళ్ళీ ప్రయత్నించండి.
+journal.window.not.found.detail = అడిగిన URL సర్వర్‌లో కనిపించలేదు. URL‌ను మీరే టైప్ చేసి ఉంటే, దయచేసి సరిగ్గా టైప్ చేశారో సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.not.found.heading = కనబడలేదు
 
 journal.window.not.found.title = 404 కనబడలేదు
 
-journal.window.security.notice.device.body = అక్కడి solstone యాప్‌కు సెక్యూరిటీ ఫిక్స్ లేదు. దాన్ని { $version } లేదా తర్వాతి దానికి అప్‌డేట్ చేయండి.
+journal.window.security.notice.device.body = ఆ పరికరంలోని solstone యాప్‌కు సెక్యూరిటీ ఫిక్స్ లేదు. యాప్‌ను { $version } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
 journal.window.security.notice.device.named.title = "{ $device_name }" పై ఉన్న solstone యాప్‌కు సెక్యూరిటీ అప్‌డేట్ సిద్ధంగా ఉంది
 
@@ -702,9 +702,9 @@ journal.window.security.notice.restart.title = సెక్యూరిటీ �
 
 journal.window.settings.accessible.name.close = మూసివేయండి
 
-journal.window.settings.accessible.name.close.add.custom.activity = కస్టమ్ కార్యకలాపం చేర్చడాన్ని మూసివేయండి
+journal.window.settings.accessible.name.close.add.custom.activity = కస్టమ్ కార్యకలాపాన్ని చేర్చే విండోను మూసివేయండి
 
-journal.window.settings.accessible.name.close.add.facet = ఫాసెట్ చేర్చడాన్ని మూసివేయండి
+journal.window.settings.accessible.name.close.add.facet = ఫాసెట్‌ను చేర్చే విండోను మూసివేయండి
 
 journal.window.settings.accessible.name.facet.settings = ఫాసెట్ సెట్టింగ్‌లు
 
@@ -716,7 +716,7 @@ journal.window.settings.accessible.name.settings.sections = సెట్టి�
 
 journal.window.settings.activities.detail.either.id.or.name.is.required = ఐడి లేదా పేరు అవసరం
 
-journal.window.settings.activities.detail.icon.must.be.a.lucide.name = ఐకాన్ ఒక { $slot1 } పేరు అయి ఉండాలి; emojiను emojiలో పంపండి
+journal.window.settings.activities.detail.icon.must.be.a.lucide.name = ఐకాన్‌కు { $slot1 } పేరు ఉండాలి; ఎమోజీని emoji ఫీల్డ్‌లో పంపండి
 
 journal.window.settings.activities.detail.invalid.priority = చెల్లని ప్రాధాన్యత
 
@@ -748,27 +748,27 @@ journal.window.settings.activity.default.coding.description = ప్రోగ్
 
 journal.window.settings.activity.default.coding.name = కోడింగ్
 
-journal.window.settings.activity.default.deadline.description = మీరు చేరుకోవడానికి పని చేస్తున్న ఒక గడువు
+journal.window.settings.activity.default.deadline.description = మీరు పాటించడానికి ప్రయత్నిస్తున్న గడువు
 
 journal.window.settings.activity.default.deadline.name = గడువు
 
-journal.window.settings.activity.default.design.description = డిజైన్ టూల్స్ మరియు చిత్రం ఎడిటింగ్
+journal.window.settings.activity.default.design.description = డిజైన్ టూల్స్, చిత్రాల ఎడిటింగ్
 
-journal.window.settings.activity.default.design.name = Design
+journal.window.settings.activity.default.design.name = డిజైన్
 
 journal.window.settings.activity.default.doctor.appointment.description = మీ క్యాలెండర్‌లో ఒక వైద్య అపాయింట్‌మెంట్
 
 journal.window.settings.activity.default.doctor.appointment.name = డాక్టర్ అపాయింట్‌మెంట్
 
-journal.window.settings.activity.default.email.description = ఇమెయిల్ చదవడం మరియు రాయడం
+journal.window.settings.activity.default.email.description = ఈమెయిల్ చదవడం, రాయడం
 
-journal.window.settings.activity.default.email.name = ఇమెయిల్
+journal.window.settings.activity.default.email.name = ఈమెయిల్
 
-journal.window.settings.activity.default.errand.description = మీరు చేయాలని ప్రణాళిక చేసిన పని
+journal.window.settings.activity.default.errand.description = మీరు బయటికి వెళ్లి చేయాలనుకున్న పని
 
-journal.window.settings.activity.default.errand.name = పని
+journal.window.settings.activity.default.errand.name = బయటికి వెళ్లి చేసే పని
 
-journal.window.settings.activity.default.event.description = మీరు హాజరు కావాలని ప్రణాళిక చేసిన ఈవెంట్
+journal.window.settings.activity.default.event.description = మీరు హాజరు కావాలనుకున్న ఈవెంట్
 
 journal.window.settings.activity.default.event.name = ఈవెంట్
 
@@ -784,11 +784,11 @@ journal.window.settings.activity.default.meeting.description = వీడియ�
 
 journal.window.settings.activity.default.meeting.name = సమావేశాలు
 
-journal.window.settings.activity.default.messaging.description = చాట్, Slack, Discord, మరియు వచన సందేశాలు
+journal.window.settings.activity.default.messaging.description = చాట్, Slack, Discord, టెక్స్ట్ మెసేజ్‌లు
 
 journal.window.settings.activity.default.messaging.name = సందేశాలు
 
-journal.window.settings.activity.default.music.description = సంగీతం వినడం మరియు ఆడియో
+journal.window.settings.activity.default.music.description = సంగీతం, ఆడియో వినడం
 
 journal.window.settings.activity.default.music.name = సంగీతం
 
@@ -814,7 +814,7 @@ journal.window.settings.activity.default.social.name = సోషల్ మీడ
 
 journal.window.settings.activity.default.terminal.description = కమాండ్ లైన్ మరియు షెల్ సెషన్‌లు
 
-journal.window.settings.activity.default.terminal.name = Terminal
+journal.window.settings.activity.default.terminal.name = టర్మినల్
 
 journal.window.settings.activity.default.travel.description = మీరు ప్రణాళిక చేసిన ప్రయాణం
 
@@ -824,7 +824,7 @@ journal.window.settings.activity.default.video.description = స్క్రీ�
 
 journal.window.settings.activity.default.video.name = వీడియో
 
-journal.window.settings.activity.default.writing.description = డాక్యుమెంట్‌లు, నోట్‌లు, మరియు పొడవైన రచన
+journal.window.settings.activity.default.writing.description = డాక్యుమెంట్‌లు, నోట్‌లు, దీర్ఘ రచనలు
 
 journal.window.settings.activity.default.writing.name = రచన
 
@@ -852,7 +852,7 @@ journal.window.settings.button.label.apply.color = రంగు అమలు చ
 
 journal.window.settings.button.label.apply.icon = ఐకాన్ అమలు చేయండి
 
-journal.window.settings.button.label.build.the.list = జాబితాను బిల్డ్ చేయండి
+journal.window.settings.button.label.build.the.list = సమీక్షించాల్సిన అసలైన వాటిని జాబితా చేయండి
 
 journal.window.settings.button.label.cancel = రద్దు చేయండి
 
@@ -860,13 +860,13 @@ journal.window.settings.button.label.change = మార్చండి
 
 journal.window.settings.button.label.check.now = ఇప్పుడు సరిచూడండి
 
-journal.window.settings.button.label.clean.up.logs = లాగ్‌లను క్లీనప్ చేయండి
+journal.window.settings.button.label.clean.up.logs = పాత లాగ్‌లను తుడిచివేయండి
 
 journal.window.settings.button.label.connect = కనెక్ట్ చేయండి
 
 journal.window.settings.button.label.copy = కాపీ చేయండి
 
-journal.window.settings.button.label.delete.logs = లాగ్‌లు తొలగించండి
+journal.window.settings.button.label.delete.logs = పాత లాగ్‌లను తుడిచివేయండి
 
 journal.window.settings.button.label.disconnect = డిస్‌కనెక్ట్ చేయండి
 
@@ -884,17 +884,17 @@ journal.window.settings.button.label.guide = గైడ్
 
 journal.window.settings.button.label.icons = ఐకాన్‌లు
 
-journal.window.settings.button.label.load.older = పాతవి లోడ్ చేయండి
+journal.window.settings.button.label.load.older = పాత లాగ్‌లను లోడ్ చేయండి
 
 journal.window.settings.button.label.local.access = లోకల్ యాక్సెస్
 
-journal.window.settings.button.label.mute = మ్యూట్ చేయండి
+journal.window.settings.button.label.mute = ఫాసెట్‌ను మ్యూట్ చేయండి
 
 journal.window.settings.button.label.no.icon = ఐకాన్ లేదు
 
 journal.window.settings.button.label.no.icon.dot.only = ఐకాన్ లేదు (చుక్క మాత్రమే)
 
-journal.window.settings.button.label.preview = ప్రివ్యూ చేయండి
+journal.window.settings.button.label.preview = ప్రివ్యూ చూడండి
 
 journal.window.settings.button.label.profile = ప్రొఫైల్
 
@@ -918,23 +918,23 @@ journal.window.settings.button.label.use.emoji.instead = బదులుగా �
 
 journal.window.settings.button.label.vision = విజన్
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = తుడిచివేసినవాటిని బ్యాకప్‌ల నుండి కూడా తీసివేయడం ఆన్ లేదా ఆఫ్‌లో ఉంది
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = తుడిచివేసిన వాటిని బ్యాకప్‌ల నుంచి కూడా తీసివేసే సెట్టింగ్ ఆన్ లేదా ఆఫ్‌లో ఉండాలి
 
 journal.window.settings.config.detail.backend = చెల్లని బ్యాకెండ్:{ $slot1 }{ $backend }. వీటిలో ఒకటి అయి ఉండాలి:{ $slot2 }{ $allowed }
 
-journal.window.settings.config.detail.erase.window.days = ట్రాష్ తుడిచివేసే ముందు రోజులు నుండి{ $slot1 }{ $min }{ $slot2 }వరకు{ $slot3 }{ $max } పూర్ణాంకం అయి ఉండాలి
+journal.window.settings.config.detail.erase.window.days = ట్రాష్ తుడిచేలోపు రోజులు{ $slot1 }{ $min }{ $slot2 }నుంచి{ $slot3 }{ $max } మధ్య పూర్ణాంకం కావాలి
 
 journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled బూలియన్ అయి ఉండాలి
 
 journal.window.settings.config.detail.home.timezone.must.be.a.name = ఇంటి టైమ్‌జోన్ { $slot1 } లాంటి పేరు అయి ఉండాలి
 
-journal.window.settings.config.detail.macos.backend = చెల్లని బ్యాకెండ్: { $slot1 } macలో నడవడం సాధ్యం కాదు. { $slot2 } ఉపయోగించండి.
+journal.window.settings.config.detail.macos.backend = చెల్లని బ్యాకెండ్: { $slot1 } mac‌లో నడవదు. { $slot2 } ఉపయోగించండి.
 
 journal.window.settings.config.detail.no.section.specified = ఏ సెక్షన్ పేర్కొనబడలేదు
 
 journal.window.settings.config.detail.owner.name.must.not.be.a = మీ పేరు పాత్ అయి ఉండకూడదు
 
-journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ప్రొఫైల్ చిత్రం సూచనలు కంప్యూటర్‌లోని జర్నల్‌లో మాత్రమే నడుస్తాయి
+journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ప్రొఫైల్ ఫోటో సూచనలు కంప్యూటర్‌లో ఉన్న జర్నల్‌లో మాత్రమే పనిచేస్తాయి
 
 journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled బూలియన్ అయి ఉండాలి
 
@@ -942,11 +942,11 @@ journal.window.settings.config.detail.processing.condition.not.object = { $name 
 
 journal.window.settings.config.detail.processing.gate.not.object = ప్రాసెసింగ్ గేట్ ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.settings.config.detail.processing.history.confirmed.boolean = ప్రాసెసింగ్ history_confirmed బూలియన్ అయి ఉండాలి
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing.history_confirmed బూలియన్ అయి ఉండాలి
 
 journal.window.settings.config.detail.processing.mode.invalid = ప్రాసెసింగ్ మోడ్ realtime లేదా deferred అయి ఉండాలి
 
-journal.window.settings.config.detail.processing.not.object = ప్రాసెసింగ్ ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.settings.config.detail.processing.not.object = processing ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } HH:MM అయి ఉండాలి
 
@@ -974,9 +974,9 @@ journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ఇప్
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ఇది ఇక మీ జర్నల్‌లో లేదు.
 
-journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ అయి లేని కనీసం ఒక ఫాసెట్ కావాలి.
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ చేయని ఫాసెట్ కనీసం ఒకటి కావాలి.
 
-journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ అయి లేని కనీసం ఒక ఫాసెట్ కావాలి. దీన్ని తొలగించడానికి, ముందు మ్యూట్ తీసివేయండి లేదా మరో ఫాసెట్ చేర్చండి.
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ చేయని ఫాసెట్ కనీసం ఒకటి కావాలి. దీన్ని తొలగించే ముందు మరో ఫాసెట్ మ్యూట్ తీసివేయండి లేదా కొత్త ఫాసెట్ చేర్చండి.
 
 journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = ఇది ఫాసెట్‌లోని ప్రతిదీ తుడిచివేస్తుంది:
 
@@ -996,7 +996,7 @@ journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.eras
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = అది మళ్ళీ మీ జర్నల్‌లో ఉంది.
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -1010,17 +1010,17 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = ట్రాష్ తెరవండి
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడే మీ జర్నల్ నుంచి తీసివేయబడుతుంది. రీస్టోర్ చేయలేరు.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడే మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తుంది. తర్వాత తుడిచివేస్తారు. అప్పటి వరకు రీస్టోర్ చేయవచ్చు.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = రీస్టోర్ చేయండి
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = మీరు దాన్ని రీస్టోర్ చేస్తే, అది ట్రాష్‌లో ఉన్నప్పుడు మీ జర్నల్‌లోకి వచ్చినది దానిలోకి క్రమబద్ధం కాదు, మరియు అది మరో ఫాసెట్‌తో పంచుకున్న సెగ్మెంట్ దానికి తిరిగి రాకపోవచ్చు.
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = దాన్ని రీస్టోర్ చేసినా, అది ట్రాష్‌లో ఉన్నప్పుడు మీ జర్నల్‌కు చేరినవి ఆ ఫాసెట్‌లో చేరవు. మరో ఫాసెట్‌తో పంచుకున్న సెగ్మెంట్ కూడా దానికి తిరిగి రాకపోవచ్చు.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = దానిలోకి క్రమబద్ధం చేసిన సెగ్మెంట్‌లు, మరియు దానికి జోడించిన ఎంటిటీలు, మీ జర్నల్‌లో ఉంటాయి. మీ జర్నల్‌లో వేరే చోట సారాంశాలు తుడిచివేయబడవు, మరియు ఇంకా దాన్ని ప్రస్తావించవచ్చు.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ఆ ఫాసెట్‌కు కేటాయించిన సెగ్మెంట్‌లు, జోడించిన ఎంటిటీలు మీ జర్నల్‌లోనే ఉంటాయి. వేరే చోట ఉన్న సారాంశాలు తుడిచివేయబడవు. వాటిలో ఆ ఫాసెట్ ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = దానిలోకి క్రమబద్ధం చేసిన సెగ్మెంట్‌లు, మరియు దానికి జోడించిన ఎంటిటీలు, మీ జర్నల్‌లో ఉంటాయి. మీ జర్నల్‌లో వేరే చోట సారాంశాలు అవి ఉన్న చోటే ఉంటాయి, మరియు ఇంకా దాన్ని ప్రస్తావించవచ్చు.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ఆ ఫాసెట్‌కు కేటాయించిన సెగ్మెంట్‌లు, జోడించిన ఎంటిటీలు మీ జర్నల్‌లోనే ఉంటాయి. వేరే చోట ఉన్న సారాంశాలు అక్కడే ఉంటాయి. వాటిలో ఆ ఫాసెట్ ప్రస్తావన ఇంకా ఉండవచ్చు.
 
 journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = దాన్ని ట్రాష్‌కు తరలించలేకపోయింది
 
@@ -1418,7 +1418,7 @@ journal.window.settings.field.label.speech.processing = మాట ప్రా�
 
 journal.window.settings.field.label.stream.filter.optional = ప్రవాహం ఫిల్టర్ (ఐచ్ఛికం)
 
-journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = మీ సమావేశాలు నుండి ప్రొఫైల్ ఫోటోలను సూచించండి
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = మీ సమావేశాల నుంచి ప్రొఫైల్ ఫోటోలు
 
 journal.window.settings.field.label.timeout.seconds = టైమ్‌అవుట్ (సెకన్లు)
 
@@ -2863,7 +2863,7 @@ journal.window.settings.section.heading.add.custom.activity = కస్టమ్
 
 journal.window.settings.section.heading.appearance = రూపం
 
-journal.window.settings.section.heading.build.the.list = జాబితాను బిల్డ్ చేయండి
+journal.window.settings.section.heading.build.the.list = సమీక్షించాల్సిన అసలైన వాటిని జాబితా చేయండి
 
 journal.window.settings.section.heading.choose.an.icon = ఐకాన్ ఎంచుకోండి
 
@@ -2871,7 +2871,7 @@ journal.window.settings.section.heading.choose.lucide.icon = lucide ఐకాన
 
 journal.window.settings.section.heading.choose.theme.color = థీమ్ రంగు ఎంచుకోండి
 
-journal.window.settings.section.heading.clean.up.logs = లాగ్‌లను క్లీనప్ చేయండి
+journal.window.settings.section.heading.clean.up.logs = పాత లాగ్‌లను తుడిచివేయండి
 
 journal.window.settings.section.heading.devices = పరికరాలు
 
@@ -3098,9 +3098,9 @@ journal.window.settings.storage.storage.config = నిల్వ సెట్ట
 
 journal.window.settings.storage.storage.measure = నిల్వ వినియోగాన్ని కొలవలేకపోయింది. మీ నిలుపుదల సెట్టింగ్‌లు ఇంకా అందుబాటులో ఉన్నాయి.
 
-journal.window.settings.storage.warning.disk = డిస్క్{ $slot1 }{ $current }% నిండి ఉంది (థ్రెషోల్డ్:{ $slot2 }{ $threshold }%). మీ నిలుపుదల సెట్టింగ్‌లు సర్దుబాటు చేయవచ్చు, లేక తొలగింపుకు సిద్ధమైన అసలు మీడియా జాబితా తయారు చేసి చూడవచ్చు.
+journal.window.settings.storage.warning.disk = డిస్క్{ $slot1 }{ $current }% నిండి ఉంది (పరిమితి:{ $slot2 }{ $threshold }%). నిలుపుదల సెట్టింగ్‌లను మార్చవచ్చు. లేదా ఏ అసలు మీడియాను తీసివేయవచ్చో చూడటానికి "సమీక్షించాల్సిన అసలైన వాటిని జాబితా చేయండి" ఎంచుకోండి.
 
-journal.window.settings.storage.warning.media = రా మీడియా{ $slot1 }{ $current }{ $slot2 }{ $slot3 } ఉంది (థ్రెషోల్డ్:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). మీ నిలుపుదల సెట్టింగ్‌లు సర్దుబాటు చేయవచ్చు, లేక తొలగింపుకు సిద్ధమైన అసలు మీడియా జాబితా తయారు చేసి చూడవచ్చు.
+journal.window.settings.storage.warning.media = ప్రాసెస్ చేయని మీడియా{ $slot1 }{ $current }{ $slot2 }{ $slot3 } ఉంది (పరిమితి:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). నిలుపుదల సెట్టింగ్‌లను మార్చవచ్చు. లేదా ఏ అసలు మీడియాను తీసివేయవచ్చో చూడటానికి "సమీక్షించాల్సిన అసలైన వాటిని జాబితా చేయండి" ఎంచుకోండి.
 
 journal.window.settings.storage.warning.no.automatic.removal = మీ జర్నల్ అసలు మీడియాను ఎప్పుడూ ఉంచేలా ఉంది, అందుకే జాబితాకు స్వయంచాలకంగా ఏమీ చేరదు.
 
@@ -3566,9 +3566,9 @@ journal.window.settings.visible.text.backup = బ్యాకప్
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI టెంప్లేట్‌లలో వాడే మీ గురించి చిన్న వివరణ
 
-journal.window.settings.visible.text.build.the.list.of.original.media = మీ నిలుపుదల సెట్టింగ్‌ల ఆధారంగా, తొలగింపుకు సిద్ధంగా ఉన్న అసలు మీడియా జాబితాను తయారు చేయండి. జాబితా తయారు చేయడం ఏదీ తొలగించదు.
+journal.window.settings.visible.text.build.the.list.of.original.media = మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం తీసివేయడానికి సిద్ధంగా ఉన్న అసలు మీడియాను చూపిస్తుంది. అసలు మీడియా పేజీలో మీరు ఆమోదించే వరకు ఏదీ తీసివేయదు.
 
-journal.window.settings.visible.text.building.the.list = జాబితా తయారవుతోంది…
+journal.window.settings.visible.text.building.the.list = సమీక్షించాల్సిన అసలైన వాటి జాబితా సిద్ధమవుతోంది…
 
 journal.window.settings.visible.text.by.class = క్లాస్ ప్రకారం
 
@@ -3584,7 +3584,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = మ�
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = పేర్కొన్న రోజుల సంఖ్య కంటే పాత ఆపరేషన్ లాగ్‌లను క్లీనప్ చేయండి. ఇది మీ అసలు మీడియాపై లేదా మీ జర్నల్‌పై ప్రభావం చూపదు.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = ఆపరేషన్ లాగ్‌లను క్లీనప్ చేస్తుంది. ఇది మీ అసలు మీడియాపై లేదా మీ జర్నల్‌పై ప్రభావం చూపదు.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = పాత ఆపరేషన్ లాగ్‌లను, చరిత్రను ట్రాష్‌కు పంపకుండా శాశ్వతంగా తుడిచివేస్తుంది. మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, కార్యకలాపాలు, సారాంశాలు, తీసివేతల చరిత్ర అలాగే ఉంటాయి.
 
 journal.window.settings.visible.text.click.to.change.emoji = ఎమోజి మార్చడానికి క్లిక్ చేయండి
 
@@ -3738,7 +3738,7 @@ journal.window.settings.visible.text.manage.original.media.retention.and.view = 
 
 journal.window.settings.visible.text.manage.what.ai.models.your.journal = మీ జర్నల్ వాడే AI మోడల్‌లను నిర్వహించండి
 
-journal.window.settings.visible.text.manually.clean.up.operational.logs.older = పేర్కొన్న రోజుల సంఖ్య కంటే పాత ఆపరేషన్ లాగ్‌లను మాన్యువల్‌గా క్లీనప్ చేయండి.
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = మీరు ఎంచుకున్న రోజుల కంటే పాత ఆపరేషన్ లాగ్‌ల ప్రివ్యూ చూసి, వాటిని తుడిచివేయండి.
 
 journal.window.settings.visible.text.measuring.storage.use.you.can.edit = నిల్వ వినియోగం కొలుస్తోంది… ఇది నడుస్తున్నప్పుడు మీరు నిలుపుదల సెట్టింగ్‌లను సవరించవచ్చు.
 
@@ -3862,7 +3862,7 @@ journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ఆడ�
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = ఈ సెట్టింగ్‌ను చదవలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = మీ జర్నల్ కనుగొన్న ముఖ డేటాను తుడిచివేయడానికి, ముందు దీన్ని ఆఫ్ చేయండి.
+journal.window.settings.visible.text.to.erase.the.face.data.your = ముఖ డేటాను శాశ్వతంగా తుడిచివేయాలంటే ముందుగా దీన్ని ఆఫ్ చేయండి. తర్వాత "ముఖ డేటా తుడిచివేయండి" ఎంచుకోండి.
 
 journal.window.settings.visible.text.try.again = మళ్ళీ ప్రయత్నించండి
 
