@@ -132,7 +132,7 @@ journal.window.mcp.owner.diagnostic.token.write = { $literal_mcp } టోకె�
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = మీ జర్నల్, ఇంకా సెటప్ కాలేదు
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = మీ జర్నల్ మార్క్, ప్రస్తుతం అందుబాటులో లేదు
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = మీ జర్నల్ మార్క్, ఇప్పుడు అందుబాటులో లేదు
 
 journal.window.network.accessible.name.close = మూసివేయండి
 
@@ -358,7 +358,7 @@ journal.window.network.local.network.close.confirm = మీ నెట్‌వ�
 
 journal.window.network.local.network.close.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసివేయండి
 
-journal.window.network.local.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాల యాక్సెస్ సెట్టింగ్ మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.network.local.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.network.local.network.firewall.blocked = windows మీ నెట్‌వర్క్‌లోని పరికరాలను మీ జర్నల్‌కు కనెక్ట్ కానివ్వడం లేదు.
 
@@ -392,7 +392,7 @@ journal.window.network.mode.byo.desc.closed = మీ జర్నల్‌ను
 
 journal.window.network.mode.byo.disclosure = { $company } ద్వారా ఎప్పుడూ ఏదీ వెళ్లదు
 
-journal.window.network.mode.byo.name = మీ సొంత నెట్‌వర్క్
+journal.window.network.mode.byo.name = మీ స్వంతం
 
 journal.window.network.mode.hosted.desc = మీ కోసం { $company } నడిపే రిలే ద్వారా ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
@@ -588,7 +588,7 @@ journal.window.network.success.remove.fail = ఈ పరికరం పెయి
 
 journal.window.network.success.remove.label = ఈ పరికరం పెయిరింగ్ తీసివేయండి
 
-journal.window.network.success.removed = పెయిరింగ్ తీసివేశాం. మళ్ళీ పెయిర్ అయ్యే వరకు పరికరం మీ జర్నల్‌కు కనెక్ట్ కాలేదు.
+journal.window.network.success.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు ఆ పరికరం మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాదు.
 
 journal.window.network.success.verify.note = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
@@ -650,7 +650,7 @@ journal.window.network.window.explanation.couldn.t.confirm.the.save.check = స�
 
 journal.window.network.window.explanation.couldn.t.finish.setting.up.your = మీ ప్రైవేట్ నెట్‌వర్క్ సెటప్‌ను పూర్తి చేయడం సాధ్యం కాలేదు.
 
-journal.window.network.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
+journal.window.network.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
 journal.window.network.window.explanation.couldn.t.turn.off.your.private = మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆఫ్ చేయడం సాధ్యం కాలేదు.
 
@@ -974,7 +974,7 @@ journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ఇప్
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ఇది ఇక మీ జర్నల్‌లో లేదు.
 
-journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ చేయని ఫాసెట్ కనీసం ఒకటి కావాలి.
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ కాని ఫాసెట్ కనీసం ఒకటి కావాలి.
 
 journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ చేయని ఫాసెట్ కనీసం ఒకటి కావాలి. దీన్ని తొలగించే ముందు మరో ఫాసెట్ మ్యూట్ తీసివేయండి లేదా కొత్త ఫాసెట్ చేర్చండి.
 
@@ -996,7 +996,7 @@ journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.eras
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = అది మళ్ళీ మీ జర్నల్‌లో ఉంది.
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -1010,9 +1010,9 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = ట్రాష్ తెరవండి
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడే మీ జర్నల్ నుంచి తీసివేయబడుతుంది. రీస్టోర్ చేయలేరు.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడే మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తుంది. తర్వాత తుడిచివేస్తారు. అప్పటి వరకు రీస్టోర్ చేయవచ్చు.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = రీస్టోర్ చేయండి
 
@@ -1142,7 +1142,7 @@ journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and
 
 journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = దాని సెగ్మెంట్, మరియు దాని నుండి తయారైనదంతా, దానితో కలిసి తుడిచివేయబడవు.
 
-journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = మీ జర్నల్‌లోని ఇతరవి
+journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = మీ జర్నల్‌లోని ఇతర అంశాలు
 
 journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 1 నుండి 30 వరకు ఒక సంఖ్య ఎంచుకోండి.
 
@@ -1310,7 +1310,7 @@ journal.window.settings.facet.mute = మ్యూట్ చేయండి
 
 journal.window.settings.facet.mute.name = మ్యూట్ చేయండి{ $slot1 }{ $title }
 
-journal.window.settings.facet.receipt.erase.date = మీరు దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేస్తుంది.
+journal.window.settings.facet.receipt.erase.date = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
 
 journal.window.settings.facet.receipt.erase.failed = ఆ ఫాసెట్‌ను తుడిచివేయలేకపోయింది
 
@@ -1350,7 +1350,7 @@ journal.window.settings.field.label.aliases = అలియాస్‌లు
 
 journal.window.settings.field.label.audio.with.no.speech = మాట లేని ఆడియో
 
-journal.window.settings.field.label.backend = బ్యాకెండ్
+journal.window.settings.field.label.backend = backend
 
 journal.window.settings.field.label.bio = బయో
 
@@ -1784,7 +1784,7 @@ journal.window.settings.plaud.response.audio.not.ready = { $provider } లో �
 
 journal.window.settings.plaud.response.auth = { $provider } ఈ సైన్-ఇన్‌ను ఇక అంగీకరించదు. కొనసాగడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 
-journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } కోసం తనిఖీ చేస్తోంది. పూర్తయ్యాక మళ్లీ ప్రయత్నించండి.
+journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.plaud.response.callback.invalid = అది { $provider } నుండి వచ్చిన సైన్-ఇన్ చిరునామా కాదు. మీ బ్రౌజర్ బార్ నుండి పూర్తి చిరునామాను కాపీ చేసి మళ్ళీ ప్రయత్నించండి.
 
@@ -3972,7 +3972,7 @@ journal.window.sources.copy.manage.manage.devices = పరికరాలను 
 
 journal.window.sources.copy.nothing.nothing.added.yet = ఇంకా ఏమీ చేర్చబడలేదు
 
-journal.window.sources.copy.pair.pair.a.device = ఒక పరికరాన్ని పెయిర్ చేయండి
+journal.window.sources.copy.pair.pair.a.device = ఒక పరికరాన్ని పెయిరింగ్ చేయండి
 
 journal.window.sources.copy.retry.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -4049,7 +4049,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT వినియోగ పరిమితికి చేరారు. వినియోగం, యాప్ పరిమితులను ChatGPT సెట్టింగ్‌లలో సరిచూడండి
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ప్రాసెసింగ్‌లో ఒక దశ పదే పదే విఫలమవుతోంది. మళ్లీ ప్రయత్నించండి
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ప్రాసెసింగ్‌లో ఒక దశ పదే పదే విఫలమవుతోంది. మళ్ళీ ప్రయత్నించండి
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ఒక సెట్టింగ్ లేదు. మీ జర్నల్ సెటప్‌ను సరిచూడండి
 
