@@ -1630,9 +1630,9 @@ journal.window.entities.response.detail.operation.is.required = l'operazione è 
 
 journal.window.entities.response.detail.operation.must.be.a.string = l'operazione deve essere una stringa
 
-journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = la scelta di entità conservata è assente da questa facetta
+journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = l'entità scelta non è in questa facetta
 
-journal.window.entities.response.detail.recorded.entity.choice.is.hidden = la scelta di entità conservata è nascosta
+journal.window.entities.response.detail.recorded.entity.choice.is.hidden = l'entità scelta è nascosta
 
 journal.window.entities.response.detail.request.body.could.not.be.read = non è stato possibile leggere il corpo della richiesta
 
@@ -1646,23 +1646,23 @@ journal.window.entities.response.detail.review.read.failed = lettura della revis
 
 journal.window.entities.response.detail.review.restore.failed = ripristino della revisione non riuscito
 
-journal.window.entities.response.detail.review.sweep.failed = scansione della revisione non riuscita
+journal.window.entities.response.detail.review.sweep.failed = scansione di revisione non riuscita
 
-journal.window.entities.response.detail.revision.is.required = la revisione è obbligatoria
+journal.window.entities.response.detail.revision.is.required = il campo "revision" è obbligatorio
 
-journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since deve essere un giorno { $slot1 }
+journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since deve essere una data in formato { $slot1 }
 
 journal.window.entities.response.detail.sort.must.be.activity.or.name = { $slot1 } deve essere { $slot2 } o { $slot3 }
 
-journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = fonte e destinazione si risolvono nella stessa entità.
+journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = origine e destinazione indicano la stessa entità.
 
-journal.window.entities.response.detail.source.is.required = la fonte è obbligatoria
+journal.window.entities.response.detail.source.is.required = l'origine è obbligatoria
 
 journal.window.entities.response.detail.source.slug.is.required = { $slot1 } è obbligatorio
 
 journal.window.entities.response.detail.status.must.be.open.or.resolved = { $slot1 } deve essere { $slot2 } o { $slot3 }
 
-journal.window.entities.response.detail.suggestions.are.busy.try.again = i suggerimenti sono occupati; riprova
+journal.window.entities.response.detail.suggestions.are.busy.try.again = elaborazione dei suggerimenti in corso. riprova
 
 journal.window.entities.response.detail.target.is.required = la destinazione è obbligatoria
 
@@ -1672,9 +1672,9 @@ journal.window.entities.response.detail.the.name.couldn.t.be.changed.so.nothing.
 
 journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = i nomi nascosti in questa facetta non si possono leggere, quindi non è cambiato niente
 
-journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = questa entità è nascosta, quindi i suoi nomi non possono cambiare finché non viene mostrata di nuovo
+journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = questa entità è nascosta. mostrala di nuovo per poterne cambiare i nomi
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Questa entità è nascosta. Mostrala di nuovo nell'app delle entità prima.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Questa entità è nascosta. Prima mostrala di nuovo nell'app delle entità.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } è obbligatorio
 
@@ -1682,13 +1682,13 @@ journal.window.entities.response.detail.type.and.name.are.required = Tipo e nome
 
 journal.window.entities.response.detail.type.is.required = il tipo è obbligatorio
 
-journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.other = il tipo deve essere un tipo di entità canonico o altro
+journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.other = il tipo deve essere un tipo di entità canonico o "other"
 
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } è obbligatorio
 
 journal.window.entities.response.entity.exists = L'entità '{ $entity_name }' esiste già
 
-journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' è stata unita a '{ $survivor_id }'. Le unioni non si possono annullare, quindi quel nome non si può aggiungere come nuova entità; usa '{ $survivor_id }' al suo posto.
+journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' è confluita in '{ $survivor_id }'. L'unione non si può annullare, quindi non puoi aggiungere quel nome come nuova entità. Usa '{ $survivor_id }'.
 
 journal.window.entities.response.entity.missing = Entità '{ $entity_id }' non trovata
 
@@ -1698,25 +1698,25 @@ journal.window.entities.response.entity.type.invalid.query = Tipo di entità non
 
 journal.window.entities.response.entity.type.invalid.write = Tipo di entità non valido '{ $entity_type }'
 
-journal.window.entities.response.facet.entity.missing = '{ $entity_name }' non è in questa facetta. aggiungila qui prima, poi aggiungi note su di essa.
+journal.window.entities.response.facet.entity.missing = '{ $entity_name }' non è in questa facetta. aggiungi prima l'entità alla facetta, poi aggiungi le note.
 
-journal.window.entities.response.ids.count.invalid = conteggio degli id non valido: { $id_count }
+journal.window.entities.response.ids.count.invalid = numero di ID non valido: { $id_count }
 
-journal.window.entities.response.merge.refusal.both.principal = impossibile unire queste: sono entrambe segnate come te.
+journal.window.entities.response.merge.refusal.both.principal = non puoi unirle: entrambe sono contrassegnate come "tu".
 
 journal.window.entities.response.merge.refusal.person.type = impossibile unire una persona a qualcosa che non è una persona.
 
-journal.window.entities.response.merge.refusal.principal.type = impossibile unire te a qualcosa che non è una persona.
+journal.window.entities.response.merge.refusal.principal.type = puoi unire l'entità che ti rappresenta solo a una persona.
 
 journal.window.entities.response.merge.refusal.same.entity = Fonte e destinazione devono essere entità diverse.
 
 journal.window.entities.response.merge.refusal.source.hidden = impossibile unire qualcosa che è nascosto. mostralo di nuovo prima.
 
-journal.window.entities.response.merge.refusal.source.missing = Entità fonte non trovata:{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.source.missing = Entità di origine non trovata:{ $slot1 }{ $id }
 
-journal.window.entities.response.merge.refusal.target.hidden = impossibile unire a qualcosa che è nascosto. mostralo di nuovo prima.
+journal.window.entities.response.merge.refusal.target.hidden = mostra di nuovo l'entità di destinazione prima di unirle.
 
-journal.window.entities.response.merge.refusal.target.missing = Entità destinazione non trovata:{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.target.missing = Entità di destinazione non trovata:{ $slot1 }{ $id }
 
 journal.window.entities.response.merge.repair = Contatta un operatore per riparare questa unione.
 
@@ -1732,17 +1732,17 @@ journal.window.entities.response.photo.face.action.changed = questo è cambiato 
 
 journal.window.entities.response.photo.face.not.found = quella foto non è più disponibile.
 
-journal.window.entities.response.photo.faces.busy = i dati del volto sono occupati. riprova tra poco.
+journal.window.entities.response.photo.faces.busy = i dati del volto sono in uso. riprova tra poco.
 
-journal.window.entities.response.photo.faces.disabled = attiva i suggerimenti per la foto del profilo prima di cambiare una foto del profilo.
+journal.window.entities.response.photo.faces.disabled = attiva i suggerimenti per le foto del profilo prima di cambiarne una.
 
-journal.window.entities.response.photo.faces.enabled = disattiva i suggerimenti per la foto del profilo prima di cancellare i dati del volto.
+journal.window.entities.response.photo.faces.enabled = disattiva i suggerimenti di foto del profilo prima di cancellare i dati del volto.
 
 journal.window.entities.response.photo.faces.read.failed = non è stato possibile leggere quelle foto. riprova.
 
 journal.window.entities.response.photo.request.invalid = non è stato possibile leggere quella richiesta di foto.
 
-journal.window.entities.response.principal.protected = l'entità principale è protetta da questa operazione: { $entity_id }
+journal.window.entities.response.principal.protected = questa operazione è bloccata per l'entità che ti rappresenta: { $entity_id }
 
 journal.window.entities.response.query.integer.bounded = { $parameter_name } deve stare tra 0 e { $maximum }
 
@@ -1752,15 +1752,15 @@ journal.window.entities.response.refused = Richiesta di entità rifiutata
 
 journal.window.entities.response.summary.limit.bounded = il limite deve stare tra 0 e { $maximum }
 
-journal.window.entities.scope.showing.facet = mostrando { $facet_name } ⌄
+journal.window.entities.scope.showing.facet = stai vedendo { $facet_name } ⌄
 
-journal.window.entities.scope.showing.journal = mostrando tutto il tuo diario ⌄
+journal.window.entities.scope.showing.journal = stai vedendo tutto il tuo diario ⌄
 
 journal.window.entities.search.finding.names = ricerca delle entità corrispondenti a "{ $query }"…
 
-journal.window.entities.search.finding.type = ricerca delle entità { $entity_type }…
+journal.window.entities.search.finding.type = ricerca delle entità di tipo { $entity_type }…
 
-journal.window.entities.search.finding.type.and.names = ricerca delle entità { $entity_type } corrispondenti a "{ $query }"…
+journal.window.entities.search.finding.type.and.names = ricerca delle entità di tipo { $entity_type } che corrispondono a "{ $query }"…
 
 journal.window.entities.search.none.match = nessuna entità corrisponde a "{ $query }".
 
@@ -1780,13 +1780,13 @@ journal.window.entities.state.edit.unavailable = non disponibile
 
 journal.window.entities.text.couldn.t.hide.them = non è stato possibile nasconderle.
 
-journal.window.entities.text.hiding.stopped.partway.undo.puts.back = il nascondere si è fermato a metà. annulla rimette tutto ciò che ha nascosto.
+journal.window.entities.text.hiding.stopped.partway.undo.puts.back = operazione interrotta. con "annulla" mostri di nuovo le entità nascoste.
 
 journal.window.entities.text.loading = caricamento…
 
 journal.window.entities.text.loading.entities = caricamento delle entità…
 
-journal.window.entities.text.undo.stopped.before.putting.any.back = l'annullamento si è fermato prima di rimetterne qualcuna. sono ancora sotto nascosto.
+journal.window.entities.text.undo.stopped.before.putting.any.back = nessuna entità ripristinata. sono ancora tra le entità nascoste.
 
 journal.window.entities.tidy.duplicate.count = { $pairs_quantity ->
     [one] { $pairs } possibile duplicato
@@ -1810,9 +1810,9 @@ journal.window.entities.title.couldn.t.move.those.to.the = non è stato possibil
 
 journal.window.entities.title.couldn.t.recover.those = non è stato possibile recuperarle
 
-journal.window.entities.title.delete.this.entity = elimina questa entità?
+journal.window.entities.title.delete.this.entity = vuoi eliminare questa entità?
 
-journal.window.entities.title.erase.this.entity.now = cancella questa entità ora?
+journal.window.entities.title.erase.this.entity.now = vuoi cancellare definitivamente questa entità?
 
 journal.window.entities.title.moved.to.the.trash = spostata nel cestino
 
@@ -1835,9 +1835,9 @@ journal.window.entities.tooltip.last.mentioned.full.day = Ultima menzione: { $da
 journal.window.entities.tooltip.last.mentioned.short.day = ultima menzione { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    [one] { $mentions } menzione: giorni rilevati negli ultimi 30 giorni
-    [many] { $mentions } di menzioni: giorni rilevati negli ultimi 30 giorni
-   *[other] { $mentions } menzioni: giorni rilevati negli ultimi 30 giorni
+    [one] { $mentions } giorno con menzioni negli ultimi 30 giorni
+    [many] { $mentions } di giorni con menzioni negli ultimi 30 giorni
+   *[other] { $mentions } giorni con menzioni negli ultimi 30 giorni
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = questa entità è nascosta
@@ -1858,56 +1858,56 @@ journal.window.entities.trust.history.suggested.by = suggerito da { $agent_name 
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · alias: { $aliases }
 
-journal.window.entities.trust.merge.confirm = unisci { $source_name } a { $target_name }? un'unione non si può annullare.
+journal.window.entities.trust.merge.confirm = vuoi unire { $source_name } a { $target_name }? l'unione non si può annullare.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
-    [one] campioni di voce aggiunti: { $voice_samples } · campioni dopo l'unione: { $voice_total_quantity ->
+    [one] campioni vocali aggiunti: { $voice_samples } · campioni dopo l'unione: { $voice_total_quantity ->
         [one] { $voice_total }
         [many] { $voice_total }
        *[other] { $voice_total }
-    } · note sotto il nome che si unisce: { $notes_quantity ->
+    } · note associate al nome che confluisce: { $notes_quantity ->
         [one] { $notes }
         [many] { $notes }
        *[other] { $notes }
-    } · etichette del parlante cambiate: { $speaker_labels_quantity ->
+    } · etichette dei parlanti modificate: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
         [many] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · registri delle attività cambiati: { $activities_quantity ->
+    } · registri delle attività modificati: { $activities_quantity ->
         [one] { $activities }
         [many] { $activities }
        *[other] { $activities }
     }
-    [many] campioni di voce aggiunti: { $voice_samples } · campioni dopo l'unione: { $voice_total_quantity ->
+    [many] campioni vocali aggiunti: { $voice_samples } · campioni dopo l'unione: { $voice_total_quantity ->
         [one] { $voice_total }
         [many] { $voice_total }
        *[other] { $voice_total }
-    } · note sotto il nome che si unisce: { $notes_quantity ->
+    } · note associate al nome che confluisce: { $notes_quantity ->
         [one] { $notes }
         [many] { $notes }
        *[other] { $notes }
-    } · etichette del parlante cambiate: { $speaker_labels_quantity ->
+    } · etichette dei parlanti modificate: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
         [many] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · registri delle attività cambiati: { $activities_quantity ->
+    } · registri delle attività modificati: { $activities_quantity ->
         [one] { $activities }
         [many] { $activities }
        *[other] { $activities }
     }
-   *[other] campioni di voce aggiunti: { $voice_samples } · campioni dopo l'unione: { $voice_total_quantity ->
+   *[other] campioni vocali aggiunti: { $voice_samples } · campioni dopo l'unione: { $voice_total_quantity ->
         [one] { $voice_total }
         [many] { $voice_total }
        *[other] { $voice_total }
-    } · note sotto il nome che si unisce: { $notes_quantity ->
+    } · note associate al nome che confluisce: { $notes_quantity ->
         [one] { $notes }
         [many] { $notes }
        *[other] { $notes }
-    } · etichette del parlante cambiate: { $speaker_labels_quantity ->
+    } · etichette dei parlanti modificate: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
         [many] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · registri delle attività cambiati: { $activities_quantity ->
+    } · registri delle attività modificati: { $activities_quantity ->
         [one] { $activities }
         [many] { $activities }
        *[other] { $activities }
@@ -1915,17 +1915,17 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
-    [one] alias aggiunti: { $aliases } · email aggiunte: { $emails_quantity ->
+    [one] alias aggiunti: { $aliases } · indirizzi email aggiunti: { $emails_quantity ->
         [one] { $emails }
         [many] { $emails }
        *[other] { $emails }
     }
-    [many] alias aggiunti: { $aliases } · email aggiunte: { $emails_quantity ->
+    [many] alias aggiunti: { $aliases } · indirizzi email aggiunti: { $emails_quantity ->
         [one] { $emails }
         [many] { $emails }
        *[other] { $emails }
     }
-   *[other] alias aggiunti: { $aliases } · email aggiunte: { $emails_quantity ->
+   *[other] alias aggiunti: { $aliases } · indirizzi email aggiunti: { $emails_quantity ->
         [one] { $emails }
         [many] { $emails }
        *[other] { $emails }
@@ -1938,7 +1938,7 @@ journal.window.entities.visible.text.attach.to = allega a
 
 journal.window.entities.visible.text.attach.to.facet = allega alla facetta
 
-journal.window.entities.visible.text.attaching = allegamento in corso…
+journal.window.entities.visible.text.attaching = allego…
 
 journal.window.entities.visible.text.cancel = annulla
 
@@ -1958,7 +1958,7 @@ journal.window.entities.visible.text.detached = separata
 
 journal.window.entities.visible.text.detected.entities = entità rilevate
 
-journal.window.entities.visible.text.dots.are.the.facets.a.name = i pallini sono le facette in cui compare un nome.
+journal.window.entities.visible.text.dots.are.the.facets.a.name = i pallini indicano in quali facette compare un nome.
 
 journal.window.entities.visible.text.each.pair.below.becomes.one.entity = ogni coppia qui sotto diventa un'entità. un'unione non si può annullare.
 
@@ -1970,17 +1970,17 @@ journal.window.entities.visible.text.facets = facette
 
 journal.window.entities.visible.text.failed.to.save.changes = non è stato possibile salvare le modifiche
 
-journal.window.entities.visible.text.found.by.ai.in.the.last = trovate dall'IA negli ultimi 30 giorni. segna con una stella per aggiungere al tuo diario
+journal.window.entities.visible.text.found.by.ai.in.the.last = rilevate dall'IA negli ultimi 30 giorni. usa la stella per aggiungerle al tuo diario
 
 journal.window.entities.visible.text.has.voiceprint = Ha un'impronta vocale
 
-journal.window.entities.visible.text.hidden = nascosto
+journal.window.entities.visible.text.hidden = nascosta
 
 journal.window.entities.visible.text.hide = nascondi
 
-journal.window.entities.visible.text.hiding = nascondimento in corso…
+journal.window.entities.visible.text.hiding = sto nascondendo…
 
-journal.window.entities.visible.text.how.does.this.entity.relate.to = (come si rapporta questa entità a questa facetta?)
+journal.window.entities.visible.text.how.does.this.entity.relate.to = (che relazione ha questa entità con la facetta?)
 
 journal.window.entities.visible.text.loading = caricamento…
 
@@ -1988,7 +1988,7 @@ journal.window.entities.visible.text.loading.entities = caricamento delle entit�
 
 journal.window.entities.visible.text.loading.this.entity = caricamento di questa entità…
 
-journal.window.entities.visible.text.more.about.hidden = altro su nascosto
+journal.window.entities.visible.text.more.about.hidden = sulle entità nascoste
 
 journal.window.entities.visible.text.name.is.required = il nome è obbligatorio
 
@@ -2030,7 +2030,7 @@ journal.window.entities.visible.text.select.a.facet.to.add.entities = Seleziona 
 
 journal.window.entities.visible.text.still.working = ancora in corso…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = vanno in nascosto, dove puoi mostrarle di nuovo. gli agenti connessi non possono raggiungerle. la tua stessa entità non è mai in questo gruppo.
+journal.window.entities.visible.text.they.move.to.hidden.where.you = passano a "nascoste" e puoi mostrarle di nuovo. gli agenti connessi non possono accedervi. la tua entità non è mai in questo gruppo.
 
 journal.window.entities.visible.text.try.again = riprova
 
@@ -2038,21 +2038,21 @@ journal.window.entities.visible.text.undo = annulla
 
 journal.window.entities.visible.text.unhide = mostra di nuovo
 
-journal.window.entities.visible.text.unhiding = mostra di nuovo in corso…
+journal.window.entities.visible.text.unhiding = ripristino della visibilità…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = quelli non spuntati restano come sono.
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = le entità senza spunta restano come sono.
 
-journal.window.entities.visible.text.worth.a.look = vale uno sguardo
+journal.window.entities.visible.text.worth.a.look = da vedere
 
 journal.window.entities.visible.text.you = tu
 
 journal.window.entities.voice.heading.count = { $samples_quantity ->
-    [one] campioni di voce ({ $samples })
-    [many] campioni di voce ({ $samples })
-   *[other] campioni di voce ({ $samples })
+    [one] campioni vocali ({ $samples })
+    [many] campioni vocali ({ $samples })
+   *[other] campioni vocali ({ $samples })
     }
 
-journal.window.entities.voice.invalid.key = chiave del campione di voce non valida
+journal.window.entities.voice.invalid.key = chiave del campione vocale non valida
 
 journal.window.entities.voice.sample.sentence = frase { $sentence_id }
 
@@ -2108,7 +2108,7 @@ journal.window.entities.window.state.text.suggested.match = corrispondenza sugge
 
 journal.window.entities.window.state.text.try.again = riprova.
 
-journal.window.facets.activities.calendar.scheduled.title = sul tuo calendario allora: { $meeting_title }
+journal.window.facets.activities.calendar.scheduled.title = in quel momento nel tuo calendario: { $meeting_title }
 
 journal.window.facets.activities.copy.action.correct = non è corretto
 
@@ -2144,7 +2144,7 @@ journal.window.facets.activities.copy.evidence.open = apri nelle trascrizioni �
 
 journal.window.facets.activities.copy.evidence.open.narrow = apri ›
 
-journal.window.facets.activities.copy.heading.accounts = che cosa l'ha conservata
+journal.window.facets.activities.copy.heading.accounts = fonte dell'attività
 
 journal.window.facets.activities.copy.heading.description = descrizione
 
@@ -2152,11 +2152,11 @@ journal.window.facets.activities.copy.heading.history = cronologia
 
 journal.window.facets.activities.copy.heading.summary = riepilogo
 
-journal.window.facets.activities.copy.hidden.outline = nascosto
+journal.window.facets.activities.copy.hidden.outline = nascosta
 
 journal.window.facets.activities.copy.history.remove = annulla la modifica
 
-journal.window.facets.activities.copy.history.removed = rimosso
+journal.window.facets.activities.copy.history.removed = rimossa
 
 journal.window.facets.activities.copy.history.you.hid = l'hai nascosta
 
@@ -2184,19 +2184,19 @@ journal.window.facets.activities.copy.people.loading = caricamento delle persone
 
 journal.window.facets.activities.copy.person.search = trova una persona
 
-journal.window.facets.activities.copy.reason.other = nascosto
+journal.window.facets.activities.copy.reason.other = nascosta
 
-journal.window.facets.activities.copy.reason.owner = l'hai nascosto
+journal.window.facets.activities.copy.reason.owner = l'hai nascosta
 
 journal.window.facets.activities.copy.save = salva
 
-journal.window.facets.activities.copy.scope.all = mostra tutte le facette
+journal.window.facets.activities.copy.scope.all = stai vedendo tutte le facette
 
 journal.window.facets.activities.copy.scope.all.option = tutte le facette
 
 journal.window.facets.activities.copy.sheet.close = chiudi
 
-journal.window.facets.activities.copy.show.hidden = mostra i nascosti
+journal.window.facets.activities.copy.show.hidden = mostra le attività nascoste
 
 journal.window.facets.activities.copy.source.unknown = fonte sconosciuta
 
@@ -2204,11 +2204,11 @@ journal.window.facets.activities.copy.speaker.me = io
 
 journal.window.facets.activities.copy.speaker.person = una persona
 
-journal.window.facets.activities.copy.state.removed = rimosso
+journal.window.facets.activities.copy.state.removed = rimossa
 
-journal.window.facets.activities.copy.state.removed.by.you = rimosso da te
+journal.window.facets.activities.copy.state.removed.by.you = rimossa da te
 
-journal.window.facets.activities.copy.stop.showing.hidden = smetti di mostrare i nascosti
+journal.window.facets.activities.copy.stop.showing.hidden = smetti di mostrare le attività nascoste
 
 journal.window.facets.activities.copy.unhide = mostra di nuovo
 
@@ -2216,7 +2216,7 @@ journal.window.facets.activities.copy.untimed.heading = senza un orario
 
 journal.window.facets.activities.copy.updating = aggiornamento in corso…
 
-journal.window.facets.activities.empty.facet.day = niente in { $facet_name } in questo giorno
+journal.window.facets.activities.empty.facet.day = nessuna attività in { $facet_name } quel giorno
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
     [one] { $count } min
@@ -2244,20 +2244,20 @@ journal.window.facets.activities.evidence.segments.unknown = { $quantity ->
 
 journal.window.facets.activities.evidence.show.all.count = { $quantity ->
     [one] mostra { $count } segmento
-    [many] mostra tutti i { $count } di segmenti
+    [many] mostra tutti i segmenti ({ $count })
    *[other] mostra tutti i { $count } segmenti
     }
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
-    [one] { $count } nascosto in questo giorno
-    [many] { $count } nascosto in questo giorno
-   *[other] { $count } nascosto in questo giorno
+    [one] { $count } attività nascosta quel giorno
+    [many] { $count } attività nascosta quel giorno
+   *[other] { $count } attività nascosta quel giorno
     }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
-    [one] mostra { $count } nascosto
-    [many] mostra { $count } nascosto
-   *[other] mostra { $count } nascosto
+    [one] attività nascoste visibili: { $count }
+    [many] attività nascoste visibili: { $count }
+   *[other] attività nascoste visibili: { $count }
     }
 
 journal.window.facets.activities.history.changed.fields = { $field_group ->
@@ -2273,9 +2273,9 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
 journal.window.facets.activities.history.changed.unclassified = hai cambiato{ $slot1 }
 
 journal.window.facets.activities.history.corrected.lines = { $quantity ->
-    [one] hai corretto chi ha detto 1 riga
-    [many] hai corretto chi ha detto { $count } di righe
-   *[other] hai corretto chi ha detto { $count } righe
+    [one] hai corretto l'attribuzione di 1 riga
+    [many] hai corretto l'attribuzione di { $count } di righe
+   *[other] hai corretto l'attribuzione di { $count } righe
     }
 
 journal.window.facets.activities.history.found.stream = trovata nei segmenti da { $stream_name }
@@ -2284,7 +2284,7 @@ journal.window.facets.activities.history.remove.description = rimuovi: { $record
 
 journal.window.facets.activities.history.suggested.agent = suggerita da { $agent }
 
-journal.window.facets.activities.line.correction.help = la tua risposta è per le righe che spunti, non per le loro voci. per insegnare una voce al tuo diario, o per riordinare le voci che conosce, vai a { $speakers_start }parlanti{ $speakers_end }.
+journal.window.facets.activities.line.correction.help = la tua risposta vale per le righe che selezioni e lascia intatte le voci. per insegnare una voce al tuo diario o riordinare quelle che conosce, vai a { $speakers_start }parlanti{ $speakers_end }.
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
     [one] 1 riga
@@ -2296,7 +2296,7 @@ journal.window.facets.activities.line.play.time = riproduci la riga alle { $time
 
 journal.window.facets.activities.line.question.selected = { $quantity ->
     [one] chi ha detto la riga che hai spuntato?
-    [many] chi ha detto le { $count } di righe che hai spuntato?
+    [many] chi ha detto le righe che hai selezionato ({ $count })?
    *[other] chi ha detto le { $count } righe che hai spuntato?
     }
 
@@ -2326,7 +2326,7 @@ journal.window.facets.activities.months.short.sep = Set
 
 journal.window.facets.activities.people.recorded.more = { $quantity ->
     [one] con { $first_person }, { $second_person } e 1 persona in più
-    [many] con { $first_person }, { $second_person } e { $others } di persone in più
+    [many] con { $first_person }, { $second_person } più altre persone ({ $others })
    *[other] con { $first_person }, { $second_person } e { $others } persone in più
     }
 
@@ -2334,15 +2334,15 @@ journal.window.facets.activities.people.recorded.one = con { $person }
 
 journal.window.facets.activities.people.recorded.two = con { $first_person } e { $second_person }
 
-journal.window.facets.activities.place.recorded.then = { $device_name } era { $place } allora
+journal.window.facets.activities.place.recorded.then = posizione di { $device_name } in quel momento: { $place }
 
-journal.window.facets.activities.response.detail.disallowed.fields = la patch contiene campi non consentiti: { $field_list }
+journal.window.facets.activities.response.detail.disallowed.fields = il campo "patch" contiene campi non consentiti: { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = la risposta che questa modifica ha sostituito non si può leggere: { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = impossibile leggere la risposta precedente a questa modifica: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } non è un segmento di questa attività
 
-journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = non è stato possibile aggiornare le attività ora perché erano occupate. riprova tra un momento.
+journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = le attività sono in uso e non è stato possibile aggiornarle. riprova tra poco.
 
 journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = il giorno non deve essere dopo oggi
 
@@ -2354,23 +2354,23 @@ journal.window.facets.activities.response.error.detail.facet.must.not.be.empty =
 
 journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = Formato del mese non valido, atteso { $slot1 }
 
-journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = le righe devono essere un elenco di righe
+journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = il campo "lines" deve contenere un elenco di righe
 
 journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = solo un registro in un gruppo di due o più può essere separato
 
-journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = la patch deve essere un oggetto non vuoto
+journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = "patch" deve essere un oggetto non vuoto
 
-journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = la patch non deve essere vuota
+journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = "patch" non può essere vuoto
 
-journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = la riproduzione deve essere vero o falso
+journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = "playback" deve essere true o false
 
-journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = posizione, timestamp e attore nominano la modifica da rimuovere
+journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = position, timestamp e actor identificano la modifica da rimuovere
 
-journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = rimuovere una modifica richiede il titolare
+journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = solo il titolare può rimuovere una modifica
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = dire chi ha detto una riga richiede il titolare
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = solo il titolare può indicare chi ha detto una riga
 
-journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = separare un gruppo richiede il titolare
+journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = solo il titolare può separare un gruppo
 
 journal.window.facets.activities.response.error.detail.source.must.be.user = la fonte deve essere { $slot1 }
 
@@ -2378,7 +2378,7 @@ journal.window.facets.activities.response.error.detail.speaker.is.kind.owner.kin
 
 journal.window.facets.activities.response.error.detail.title.must.not.be.empty = il titolo non deve essere vuoto
 
-journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = non è stato possibile aggiornare le attività ora perché erano occupate. riprova tra un momento.
+journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = le attività sono in uso e non è stato possibile aggiornarle. riprova tra poco.
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = solo tu puoi rimuovere una correzione.
 
@@ -2400,29 +2400,29 @@ journal.window.facets.activities.response.error.message.that.month.couldn.t.be.u
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = quella richiesta non è terminata.
 
-journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = questo non è in un gruppo con niente.
+journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = questo registro non fa parte di alcun gruppo.
 
-journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = questo registro si sta spostando. puoi modificarlo quando lo spostamento è finito.
+journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = spostamento del registro in corso. potrai modificarlo appena termina.
 
 journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = non è stato possibile salvare chi ha detto quelle righe.
 
-journal.window.facets.activities.scope.selected.facet = mostra { $facet_name }
+journal.window.facets.activities.scope.selected.facet = stai vedendo { $facet_name }
 
-journal.window.facets.activities.timeline.item.hidden = { $time_range }, { $facet_name }, nascosto: { $activity_title }
+journal.window.facets.activities.timeline.item.hidden = { $time_range }, { $facet_name }, attività nascosta: { $activity_title }
 
-journal.window.facets.activities.timeline.item.hidden.source = { $time_range }, { $facet_name }, { $stream_name }, nascosto: { $activity_title }
+journal.window.facets.activities.timeline.item.hidden.source = { $time_range }, { $facet_name }, { $stream_name }, attività nascosta: { $activity_title }
 
 journal.window.facets.activities.timeline.item.visible = { $time_range }, { $facet_name }: { $activity_title }
 
 journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
 
-journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = una riga mostra la persona sbagliata
+journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = una riga è attribuita alla persona sbagliata
 
-journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = le attività compaiono qui poco dopo che finiscono, e possono ancora crescere man mano che ne arriva altro.
+journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = le attività compaiono qui poco dopo la fine e possono ampliarsi man mano che arrivano nuovi elementi.
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = aggiunta con il comando di solstone
 
-journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = con il passare del giorno, le attività da ciò che condividi compaiono qui.
+journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = nel corso della giornata qui compaiono le attività basate su ciò che condividi.
 
 journal.window.facets.activities.window.explanation.can.t.be.read.right.now = non si può leggere ora
 
@@ -2430,45 +2430,45 @@ journal.window.facets.activities.window.explanation.changed.with.the.solstone.co
 
 journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = non è stato possibile caricare le persone nel tuo diario.
 
-journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = non è stato possibile rimuovere quello. riprova tra un momento.
+journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = impossibile rimuoverlo. riprova tra poco.
 
-journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = non è stato possibile salvare quello. riprova tra un momento.
+journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = impossibile salvarlo. riprova tra poco.
 
 journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = non è stato possibile salvare. le tue modifiche sono ancora qui, quindi puoi riprovare.
 
-journal.window.facets.activities.window.explanation.found.in.segments.from.an.unknown = trovata nei segmenti da una fonte sconosciuta
+journal.window.facets.activities.window.explanation.found.in.segments.from.an.unknown = trovata in segmenti provenienti da una fonte sconosciuta
 
-journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = trovata nei segmenti da più di una fonte
+journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = trovata in segmenti provenienti da più di una fonte
 
-journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = è cresciuta man mano che ne arrivava altro
+journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = si è ampliata con l'arrivo di nuovi elementi
 
 journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = nascosta. è ancora nel tuo diario.
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = nascosta con il comando di solstone
 
-journal.window.facets.activities.window.explanation.it.won.t.join.this.group = non si unirà più a questo gruppo. niente viene eliminato.
+journal.window.facets.activities.window.explanation.it.won.t.join.this.group = resterà separata da questo gruppo. non verrà eliminato nulla.
 
 journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = righe che il tuo diario attribuisce a te
 
 journal.window.facets.activities.window.explanation.more.than.one.source = più di una fonte
 
-journal.window.facets.activities.window.explanation.no.activities.on.this.day = nessuna attività in questo giorno
+journal.window.facets.activities.window.explanation.no.activities.on.this.day = nessuna attività quel giorno
 
 journal.window.facets.activities.window.explanation.no.longer.in.your.journal = non più nel tuo diario
 
-journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = nessuna persona nel tuo diario corrisponde a quello.
+journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = nessuna persona nel tuo diario corrisponde alla ricerca.
 
 journal.window.facets.activities.window.explanation.on.your.calendar.then = sul tuo calendario in quel momento
 
-journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = altre facette hanno attività in questo giorno.
+journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = quel giorno ci sono attività in altre facette.
 
 journal.window.facets.activities.window.explanation.part.of.it.removed = parte di essa rimossa
 
-journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = scegli un'attività per vedere su cosa si basa.
+journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = scegli un'attività per vedere su quali elementi si basa.
 
 journal.window.facets.activities.window.explanation.say.it.the.way.you.d = dillo come lo diresti a un amico: chi ha fatto cosa, cos'è stato deciso, cos'è ancora aperto.
 
-journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = vista come annullata o rifiutata
+journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = risulta annullata o rifiutata
 
 journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = alcune di quelle righe non fanno parte di questa attività.
 
@@ -2476,13 +2476,13 @@ journal.window.facets.activities.window.explanation.someone.i.don.t.know = qualc
 
 journal.window.facets.activities.window.explanation.tell.your.journal.in.your.own = di' al tuo diario con le tue parole
 
-journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = è cambiata da quando è stata mostrata. ecco come sta ora.
+journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = la situazione è cambiata da quando l'hai vista. ecco com'è adesso.
 
 journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = quella persona non può essere scelta. scegli qualcun altro, o qualcuno che non conosci.
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = il diario aggiunge attività mentre elabora ciò che hai condiviso.
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = queste righe non possono ricevere una risposta su chi le ha dette. puoi invece dire al tuo diario cos'è successo.
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = per queste righe non puoi indicare chi ha parlato. puoi raccontare al tuo diario cos'è successo.
 
 journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = queste righe sono cambiate da quando sono state mostrate. torna indietro e aprile di nuovo.
 
@@ -2494,7 +2494,7 @@ journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.c
 
 journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = mostra di nuovo il giorno nella pagina del corpo
 
-journal.window.facets.activities.window.explanation.what.it.s.based.on = su cosa si basa
+journal.window.facets.activities.window.explanation.what.it.s.based.on = su quali elementi si basa
 
 journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = chi ha detto le righe che hai spuntato?
 
@@ -2520,7 +2520,7 @@ journal.window.facets.awareness.response.detail.unknown.section = nessuna sezion
 
 journal.window.facets.awareness.response.detail.unreadable.settings = non è stato possibile leggere il tuo file delle impostazioni in { $settings_path }. le tue impostazioni non sono state cambiate. ripara il file o ripristina { $slot3 } da un backup, poi riprova.
 
-journal.window.facets.awareness.response.error.detail.kind.is.required = il tipo è obbligatorio
+journal.window.facets.awareness.response.error.detail.kind.is.required = il campo "kind" è obbligatorio
 
 journal.window.facets.awareness.response.error.detail.no.request.body = nessun corpo della richiesta
 
@@ -2538,13 +2538,13 @@ journal.window.facets.awareness.response.error.message.that.request.didn.t.finis
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = quella richiesta non conteneva dati.
 
-journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = L'operazione awareness è occupata.
+journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = L'operazione awareness è in corso.
 
-journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = non è stato possibile leggere le impostazioni.
+journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = non è stato possibile leggere le tue impostazioni.
 
-journal.window.facets.awareness.response.imports.busy.detail = le importazioni sono occupate; riprova
+journal.window.facets.awareness.response.imports.busy.detail = importazioni in corso. riprova
 
-journal.window.facets.awareness.response.one.import.answer = fornisci esattamente uno di { $slot1 }
+journal.window.facets.awareness.response.one.import.answer = scegli una sola opzione tra { $slot1 }
 
 journal.window.facets.curation.ambiguity.choose.name = scegli { $candidate_name }
 
@@ -2564,7 +2564,7 @@ journal.window.facets.curation.ambiguity.question = quale elemento corrisponde a
 
 journal.window.facets.curation.button.label.try.again = riprova
 
-journal.window.facets.curation.disclosure.label.individual.questions.and.sources = domande e fonti individuali
+journal.window.facets.curation.disclosure.label.individual.questions.and.sources = singole domande e relative fonti
 
 journal.window.facets.curation.disclosure.label.source.evidence = prova della fonte
 
@@ -2575,17 +2575,17 @@ journal.window.facets.curation.disclosure.label.technical.details = dettagli tec
 journal.window.facets.curation.evidence.drawer.title = prova
 
 journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
-    [one] mostra { $shown } di { $total_quantity ->
+    [one] elementi visibili: { $shown } su { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }
-    [many] mostra { $shown } di { $total_quantity ->
+    [many] elementi visibili: { $shown } su { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }
-   *[other] mostra { $shown } di { $total_quantity ->
+   *[other] elementi visibili: { $shown } su { $total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
@@ -2600,24 +2600,24 @@ journal.window.facets.curation.evidence.total.pieces = { $quantity ->
 
 journal.window.facets.curation.facet.additional.names = compare anche come { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = l'attività del diario non si adatta bene alle tue facette. crea la facetta "{ $facet_name }"?
+journal.window.facets.curation.facet.create.question = l'attività del diario non si adatta bene alle tue facette. vuoi creare la facetta "{ $facet_name }"?
 
 journal.window.facets.curation.list.items = { $preceding_items } e { $last_item }
 
-journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = questa è un'etichetta del parlante, non un nome
+journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = questa è un'etichetta per il parlante, non un nome
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
-    [one] registri delle attività cambiati: { $count }
-    [many] registri delle attività cambiati: { $count }
-   *[other] registri delle attività cambiati: { $count }
+    [one] registri delle attività modificati: { $count }
+    [many] registri delle attività modificati: { $count }
+   *[other] registri delle attività modificati: { $count }
     }
 
 journal.window.facets.curation.preview.aliases = alias aggiunti: { $aliases }
 
 journal.window.facets.curation.preview.emails.count = { $quantity ->
-    [one] email aggiunte: { $count }
-    [many] email aggiunte: { $count }
-   *[other] email aggiunte: { $count }
+    [one] indirizzi email aggiunti: { $count }
+    [many] indirizzi email aggiunti: { $count }
+   *[other] indirizzi email aggiunti: { $count }
     }
 
 journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
@@ -2639,9 +2639,9 @@ journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
     }
 
 journal.window.facets.curation.preview.notes.count = { $quantity ->
-    [one] note sotto il nome che si unisce: { $count }
-    [many] note sotto il nome che si unisce: { $count }
-   *[other] note sotto il nome che si unisce: { $count }
+    [one] note associate al nome che confluisce: { $count }
+    [many] note associate al nome che confluisce: { $count }
+   *[other] note associate al nome che confluisce: { $count }
     }
 
 journal.window.facets.curation.preview.observations.count = { $quantity ->
@@ -2651,23 +2651,23 @@ journal.window.facets.curation.preview.observations.count = { $quantity ->
     }
 
 journal.window.facets.curation.preview.speaker.labels.count = { $quantity ->
-    [one] etichette del parlante cambiate: { $count }
-    [many] etichette del parlante cambiate: { $count }
-   *[other] etichette del parlante cambiate: { $count }
+    [one] etichette dei parlanti modificate: { $count }
+    [many] etichette dei parlanti modificate: { $count }
+   *[other] etichette dei parlanti modificate: { $count }
     }
 
 journal.window.facets.curation.preview.speaker.segments = { $labels_quantity ->
-    [one] etichette del parlante aggiornate: { $labels } etichetta, { $corrections_quantity ->
+    [one] etichette dei parlanti aggiornate: { $labels } etichetta, { $corrections_quantity ->
         [one] { $corrections } correzione
         [many] { $corrections } di correzioni
        *[other] { $corrections } correzioni
     }
-    [many] etichette del parlante aggiornate: { $labels } di etichette, { $corrections_quantity ->
+    [many] etichette dei parlanti aggiornate: { $labels } di etichette, { $corrections_quantity ->
         [one] { $corrections } correzione
         [many] { $corrections } di correzioni
        *[other] { $corrections } correzioni
     }
-   *[other] etichette del parlante aggiornate: { $labels } etichette, { $corrections_quantity ->
+   *[other] etichette dei parlanti aggiornate: { $labels } etichette, { $corrections_quantity ->
         [one] { $corrections } correzione
         [many] { $corrections } di correzioni
        *[other] { $corrections } correzioni
@@ -2675,20 +2675,20 @@ journal.window.facets.curation.preview.speaker.segments = { $labels_quantity ->
     }
 
 journal.window.facets.curation.preview.voice.samples = { $added_quantity ->
-    [one] campioni di voce spostati: { $added } aggiunti, { $total_quantity ->
-        [one] { $total } totale
-        [many] { $total } totale
-       *[other] { $total } totale
+    [one] campioni vocali spostati: { $added } aggiunti, { $total_quantity ->
+        [one] { $total } in totale
+        [many] { $total } in totale
+       *[other] { $total } in totale
     }
-    [many] campioni di voce spostati: { $added } aggiunti, { $total_quantity ->
-        [one] { $total } totale
-        [many] { $total } totale
-       *[other] { $total } totale
+    [many] campioni vocali spostati: { $added } aggiunti, { $total_quantity ->
+        [one] { $total } in totale
+        [many] { $total } in totale
+       *[other] { $total } in totale
     }
-   *[other] campioni di voce spostati: { $added } aggiunti, { $total_quantity ->
-        [one] { $total } totale
-        [many] { $total } totale
-       *[other] { $total } totale
+   *[other] campioni vocali spostati: { $added } aggiunti, { $total_quantity ->
+        [one] { $total } in totale
+        [many] { $total } in totale
+       *[other] { $total } in totale
     }
     }
 
@@ -2710,7 +2710,7 @@ journal.window.facets.curation.response.copy.ambiguity.body = quale elemento cor
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = scegli { $slot1 }
 
-journal.window.facets.curation.response.copy.ambiguity.dismiss.action = nessuno di questi
+journal.window.facets.curation.response.copy.ambiguity.dismiss.action = nessuna di queste
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = notato in
 
@@ -2720,21 +2720,21 @@ journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.merge.action = unisci tutti
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.action = tieni i selezionati separati
+journal.window.facets.curation.response.copy.entity.batch.dismiss.action = tieni separate le coppie selezionate
 
 journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = queste coppie saranno tenute separate:
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot1 } di { $slot2 } tenuti separati.
+journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = coppie tenute separate: { $slot1 } su { $slot2 }.
 
 journal.window.facets.curation.response.copy.entity.batch.failed.note = { $slot1 } richiedono ancora attenzione qui sotto.
 
-journal.window.facets.curation.response.copy.entity.batch.merge.action = unisci i selezionati
+journal.window.facets.curation.response.copy.entity.batch.merge.action = unisci le coppie selezionate
 
 journal.window.facets.curation.response.copy.entity.batch.merge.lead = queste coppie saranno unite. le unioni non si possono annullare:
 
-journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot1 } di { $slot2 } uniti.
+journal.window.facets.curation.response.copy.entity.batch.merge.summary = coppie unite: { $slot1 } su { $slot2 }.
 
-journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }" e "{ $slot2 }" sembrano la stessa entità. uniscile?
+journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }" e "{ $slot2 }" sembrano la stessa entità. vuoi unirle?
 
 journal.window.facets.curation.response.copy.entity.cancel.action = annulla
 
@@ -2742,11 +2742,11 @@ journal.window.facets.curation.response.copy.entity.confirm.action = conferma l'
 
 journal.window.facets.curation.response.copy.entity.dismiss.action = tieni separati
 
-journal.window.facets.curation.response.copy.entity.done.for.now.action = fatto per ora
+journal.window.facets.curation.response.copy.entity.done.for.now.action = per ora ho finito
 
 journal.window.facets.curation.response.copy.entity.facets.label = (in { $slot1 })
 
-journal.window.facets.curation.response.copy.entity.group.lede = queste { $slot1 } coppie si somigliano. unirle tiene i tuoi nomi a posto.
+journal.window.facets.curation.response.copy.entity.group.lede = queste { $slot1 } coppie si somigliano. uniscile per tenere in ordine i nomi.
 
 journal.window.facets.curation.response.copy.entity.merge.action = unisci
 
@@ -2756,13 +2756,13 @@ journal.window.facets.curation.response.copy.entity.preview.errors = alcuni aggi
 
 journal.window.facets.curation.response.copy.entity.preview.lead = prima di unire, ecco cosa cambierà. un'unione non si può annullare.
 
-journal.window.facets.curation.response.copy.entity.progress.label = { $slot1 } rivisti · { $slot2 } rimasti
+journal.window.facets.curation.response.copy.entity.progress.label = riviste: { $slot1 } · da rivedere: { $slot2 }
 
 journal.window.facets.curation.response.copy.entity.select.all.action = seleziona tutto
 
 journal.window.facets.curation.response.copy.entity.show.rest.action = mostra il resto ({ $slot1 })
 
-journal.window.facets.curation.response.copy.facet.body = l'attività del diario non si adatta bene alle tue facette. crea la facetta "{ $slot1 }"?
+journal.window.facets.curation.response.copy.facet.body = l'attività del diario non si adatta alle tue facette. vuoi creare la facetta "{ $slot1 }"?
 
 journal.window.facets.curation.response.copy.facet.create.action = crea la facetta
 
@@ -2770,35 +2770,35 @@ journal.window.facets.curation.response.copy.facet.dismiss.action = non suggerir
 
 journal.window.facets.curation.response.copy.heading = suggerimenti
 
-journal.window.facets.curation.response.copy.preview.activities = registri delle attività cambiati
+journal.window.facets.curation.response.copy.preview.activities = registri delle attività modificati
 
 journal.window.facets.curation.response.copy.preview.akas.label = alias aggiunti
 
-journal.window.facets.curation.response.copy.preview.emails.label = email aggiunte
+journal.window.facets.curation.response.copy.preview.emails.label = indirizzi email aggiunti
 
 journal.window.facets.curation.response.copy.preview.facets.label = collegamenti delle facette
 
-journal.window.facets.curation.response.copy.preview.labels = etichette del parlante cambiate
+journal.window.facets.curation.response.copy.preview.labels = etichette dei parlanti modificate
 
-journal.window.facets.curation.response.copy.preview.notes.source = note sotto il nome che si unisce
+journal.window.facets.curation.response.copy.preview.notes.source = note associate al nome che confluisce
 
 journal.window.facets.curation.response.copy.preview.observations.label = note spostate
 
-journal.window.facets.curation.response.copy.preview.partial = l'unione unisce anche i collegamenti delle facette e le foto.
+journal.window.facets.curation.response.copy.preview.partial = l'unione comprende anche i collegamenti delle facette e le foto.
 
-journal.window.facets.curation.response.copy.preview.segments.label = etichette del parlante aggiornate
+journal.window.facets.curation.response.copy.preview.segments.label = etichette dei parlanti aggiornate
 
-journal.window.facets.curation.response.copy.preview.voiceprints.label = campioni di voce spostati
+journal.window.facets.curation.response.copy.preview.voiceprints.label = campioni vocali spostati
 
 journal.window.facets.curation.response.copy.repair.required = { $slot1 } { $slot2 }
 
-journal.window.facets.curation.response.copy.review.restore.action = riporta in revisione
+journal.window.facets.curation.response.copy.review.restore.action = rimetti tra i suggerimenti da rivedere
 
-journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" e "{ $slot2 }" possono essere lo stesso parlante. uniscili?
+journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" e "{ $slot2 }" potrebbero essere lo stesso parlante. vuoi unirli?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = due voci nel tuo diario suonano simili. uniscile?
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = due voci nel tuo diario si somigliano. vuoi unirle?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = tieni separati
+journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = tieni separate le voci
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = intervalli
 
@@ -2810,7 +2810,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = candidata B
 
-journal.window.facets.curation.response.copy.speaker.dismiss.action = tieni separati
+journal.window.facets.curation.response.copy.speaker.dismiss.action = tieni separate le voci
 
 journal.window.facets.curation.response.copy.speaker.merge.action = rivedi l'unione
 
@@ -2820,7 +2820,7 @@ journal.window.facets.curation.response.detail.unknown.group = gruppo di curatio
 
 journal.window.facets.curation.response.detail.unreadable.settings = non è stato possibile leggere il tuo file delle impostazioni in { $settings_path }. le tue impostazioni non sono state cambiate. ripara il file o ripristina { $slot3 } da un backup, poi riprova.
 
-journal.window.facets.curation.response.entity.busy.detail = le candidate all'unione delle entità sono occupate; riprova
+journal.window.facets.curation.response.entity.busy.detail = unioni suggerite in elaborazione. riprova
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = la chiave non corrisponde a { $slot1 }
 
@@ -2832,17 +2832,17 @@ journal.window.facets.curation.response.error.message.one.of.those.values.couldn
 
 journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = non è stato possibile completare quell'operazione sull'entità.
 
-journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = quell'elenco non è uno che la curatela sfoglia.
+journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = questa lista non è consultabile per pagine in curation.
 
-journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = L'operazione sull'entità è occupata.
+journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = L'operazione sull'entità è in corso.
 
-journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = non è stato possibile leggere le impostazioni.
+journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = non è stato possibile leggere le tue impostazioni.
 
 journal.window.facets.curation.response.pair.already.confirmed = impossibile unire due candidate confermate
 
 journal.window.facets.curation.response.pair.already.merged = la coppia di candidate è già unita
 
-journal.window.facets.curation.response.pair.anchor.absent = ancora della candidata non trovata
+journal.window.facets.curation.response.pair.anchor.absent = riferimento della candidata non trovato
 
 journal.window.facets.curation.response.pair.below.threshold = la coppia di candidate è sotto la soglia di revisione
 
