@@ -882,7 +882,7 @@ journal.cli.journal.facet.retire.encoding = los nombres deben ser { $encoding }
 
 journal.cli.journal.facet.retire.folder = '{ $name }' es una carpeta de este diario; solo se puede retirar un nombre que ya no existe
 
-journal.cli.journal.facet.retire.merged = Se registró '{ $name }' como fusionado en '{ $target }'. la búsqueda se está poniendo al día.
+journal.cli.journal.facet.retire.merged = Se registró la fusión de '{ $name }' en '{ $target }'. la búsqueda se está actualizando.
 
 journal.cli.journal.facet.retire.name = '{ $name }' no es un nombre de faceta
 
@@ -900,9 +900,9 @@ journal.cli.journal.facet.trash.busy = eso ya se está recuperando o borrando
 
 journal.cli.journal.facet.trash.io = no se pudo cambiar tu papelera: { $error }
 
-journal.cli.journal.facet.trash.missing = no hay tal { $item } en tu diario
+journal.cli.journal.facet.trash.missing = no se encontró { $item } en tu diario
 
-journal.cli.journal.facet.trash.unfinished = está en la papelera, que terminará de apartarlo
+journal.cli.journal.facet.trash.unfinished = ya está en la papelera y el traslado terminará ahí
 
 journal.cli.journal.facet.trash.unknown = esta compilación no puede recuperar eso
 
@@ -928,17 +928,17 @@ journal.cli.journal.helper.mode.mac = { $code }: { $path }. Vuelve a instalar la
 
 journal.cli.journal.helper.mode.other = { $code }: { $path }. Vuelve a instalar { $package }.
 
-journal.cli.journal.host.path.utf8 = falló la resolución de la ruta nativa del diario: la ruta resuelta del diario no es UTF-8 válido
+journal.cli.journal.host.path.utf8 = no se pudo resolver la ruta nativa del diario: la ruta no está codificada en UTF-8 válido
 
 journal.cli.journal.host.status.absent = Diario: { $path }{ $line_break }Fuente: { $source }{ $line_break }Existe: no{ $line_break }Días: { $days }
 
-journal.cli.journal.host.status.directory = falló el estado nativo del diario: la raíz del diario no es un directorio: { $path }
+journal.cli.journal.host.status.directory = no se pudo consultar el estado nativo del diario: la raíz del diario no es un directorio: { $path }
 
 journal.cli.journal.host.status.exists = Diario: { $path }{ $line_break }Fuente: { $source }{ $line_break }Existe: sí{ $line_break }Días: { $days }
 
-journal.cli.journal.host.status.inspect = falló el estado nativo del diario: no se pudo inspeccionar { $path }: { $error }
+journal.cli.journal.host.status.inspect = no se pudo consultar el estado nativo del diario: no se pudo inspeccionar { $path }: { $error }
 
-journal.cli.journal.host.status.utf8 = falló el estado nativo del diario: la ruta resuelta del diario no es UTF-8 válido
+journal.cli.journal.host.status.utf8 = no se pudo consultar el estado nativo del diario: la ruta resuelta no está en UTF-8 válido
 
 journal.cli.journal.indexer.argument.argument = argumento inesperado
 
@@ -974,11 +974,11 @@ journal.cli.journal.indexer.argument.rescan.conflict = { $rescan_file_flag } no 
 
 journal.cli.journal.indexer.argument.unsupported = archivo no compatible
 
-journal.cli.journal.indexer.build.building = compilación: compilando
+journal.cli.journal.indexer.build.building = creación del índice: en curso
 
-journal.cli.journal.indexer.build.complete = compilación: completa
+journal.cli.journal.indexer.build.complete = creación del índice: completa
 
-journal.cli.journal.indexer.build.unknown = compilación: desconocida
+journal.cli.journal.indexer.build.unknown = creación del índice: estado desconocido
 
 journal.cli.journal.indexer.calendar.at = línea { $line }: { $reason }
 
@@ -990,19 +990,19 @@ journal.cli.journal.indexer.calendar.line.skip = línea { $line } de la nota de 
 
 journal.cli.journal.indexer.calendar.segment = notas de calendario omitidas: { $rel } no está en un segmento
 
-journal.cli.journal.indexer.calendar.settings = el evento de calendario en { $path } se lista cuando se pueda leer el archivo de configuración: { $error }
+journal.cli.journal.indexer.calendar.settings = el evento de { $path } aparecerá en la lista cuando se pueda leer el archivo de configuración: { $error }
 
-journal.cli.journal.indexer.calendar.source = las notas de calendario solo se leen de flujos de calendario y de importaciones de calendario: { $rel }
+journal.cli.journal.indexer.calendar.source = las notas solo se leen de flujos e importaciones de calendario: { $rel }
 
-journal.cli.journal.indexer.calendar.unlisted = nota de calendario en { $path } no listada: { $reason }
+journal.cli.journal.indexer.calendar.unlisted = la nota de calendario de { $path } no aparece en la lista: { $reason }
 
 journal.cli.journal.indexer.calendar.validation.account.must.be.a.string.or.null = { $account_field } debe ser una cadena o { $null_key }
 
 journal.cli.journal.indexer.calendar.validation.all.day.must.be.true.or.false = { $all_day_field } debe ser { $true_key } o { $false_key }
 
-journal.cli.journal.indexer.calendar.validation.attendee.status.must.be.a.string.or.null = asistente { $status_field } debe ser una cadena o { $null_key }
+journal.cli.journal.indexer.calendar.validation.attendee.status.must.be.a.string.or.null = el campo { $status_field } del asistente debe ser una cadena o { $null_key }
 
-journal.cli.journal.indexer.calendar.validation.attendee.you.must.be.true.or.false = asistente { $you_field } debe ser { $true_key } o { $false_key }
+journal.cli.journal.indexer.calendar.validation.attendee.you.must.be.true.or.false = el campo { $you_field } del asistente debe ser { $true_key } o { $false_key }
 
 journal.cli.journal.indexer.calendar.validation.attendees.must.be.an.array = { $attendees_field } debe ser un arreglo
 
@@ -1020,7 +1020,7 @@ journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_fie
 
 journal.cli.journal.indexer.calendar.validation.end.must.be.a.string.or.null = { $end_field } debe ser una cadena o { $null_key }
 
-journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } y la ocurrencia repiten una línea anterior
+journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = la combinación de { $event_field } y la ocurrencia ya aparece en una línea anterior
 
 journal.cli.journal.indexer.calendar.validation.event.must.be.a.non.empty.string = { $event_field } debe ser una cadena no vacía
 
@@ -1030,7 +1030,7 @@ journal.cli.journal.indexer.calendar.validation.field.missing = falta { $key }
 
 journal.cli.journal.indexer.calendar.validation.field.type = { $key } debe ser una cadena o { $null_input }
 
-journal.cli.journal.indexer.calendar.validation.file.encoding = el archivo no es { $encoding }
+journal.cli.journal.indexer.calendar.validation.file.encoding = el archivo no está codificado en { $encoding }
 
 journal.cli.journal.indexer.calendar.validation.file.holds.no.notes = el archivo no tiene notas
 
@@ -1056,11 +1056,11 @@ journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.n
 
 journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key } debe ser una cadena o { $null_input }
 
-journal.cli.journal.indexer.calendar.validation.segment.grid = el segmento debe nombrar una ventana de 300 segundos en la cuadrícula del diario
+journal.cli.journal.indexer.calendar.validation.segment.grid = el segmento debe indicar un intervalo de 300 segundos en la cuadrícula del diario
 
-journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = el segmento debe nombrar un tramo en su día
+journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = el segmento debe indicar un intervalo en el día al que pertenece
 
-journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $start_field } y { $end_field } deben ser fechas exactamente cuando { $all_day_field } es { $true_key }
+journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $start_field } y { $end_field } deben ser fechas si y solo si { $all_day_field } es { $true_key }
 
 journal.cli.journal.indexer.calendar.validation.start.and.end.must.both.carry.an.offset.or.both.have.none = { $start_field } y { $end_field } deben tener desfase los dos, o ninguno
 
@@ -1075,9 +1075,9 @@ journal.cli.journal.indexer.chunker.activity = versión de actividad de escritor
 journal.cli.journal.indexer.chunker.calendar = nota de calendario omitida: { $reason }
 
 journal.cli.journal.indexer.chunker.lines = { $collapsed ->
-    [one] Se contrajo el espacio en blanco en { $collapsed } línea Markdown demasiado larga durante la indexación
-    [many] Se contrajo el espacio en blanco en { $collapsed } líneas Markdown demasiado largas durante la indexación
-   *[other] Se contrajo el espacio en blanco en { $collapsed } líneas Markdown demasiado largas durante la indexación
+    [one] Se redujeron los espacios en blanco en { $collapsed } línea Markdown demasiado larga durante la indexación
+    [many] Se redujeron los espacios en blanco en { $collapsed } líneas Markdown demasiado largas durante la indexación
+   *[other] Se redujeron los espacios en blanco en { $collapsed } líneas Markdown demasiado largas durante la indexación
     }
 
 journal.cli.journal.indexer.classification.absent = clasificaciones: base de datos ausente
@@ -1089,22 +1089,22 @@ journal.cli.journal.indexer.classification.incomplete = clasificaciones: sidecar
 journal.cli.journal.indexer.classification.mismatch = clasificaciones: desajuste de cobertura en el cursor '{ $cursor }' (procesadas { $processed }, restantes { $remaining }, faltantes { $missing }, sin clasificar { $unclassified })
 
 journal.cli.journal.indexer.classification.missing = { $missing ->
-    [one] desajuste de cobertura de la clasificación de fragmentos: falta { $missing } fila
-    [many] desajuste de cobertura de la clasificación de fragmentos: faltan { $missing } filas
-   *[other] desajuste de cobertura de la clasificación de fragmentos: faltan { $missing } filas
+    [one] cobertura incompleta en la clasificación de fragmentos: falta { $missing } fila
+    [many] cobertura incompleta en la clasificación de fragmentos: faltan { $missing } filas
+   *[other] cobertura incompleta en la clasificación de fragmentos: faltan { $missing } filas
     }
 
 journal.cli.journal.indexer.classification.progress = clasificaciones: en curso en el cursor '{ $cursor }' (procesadas { $processed }, restantes { $remaining }, faltantes { $missing }, sin clasificar { $unclassified })
 
-journal.cli.journal.indexer.classification.stall = se estancó el relleno de la clasificación de fragmentos: { $err }
+journal.cli.journal.indexer.classification.stall = se detuvo la clasificación de los fragmentos pendientes: { $err }
 
 journal.cli.journal.indexer.classification.stalled = clasificaciones: estancadas en '{ $path }' (procesadas { $processed }, restantes { $remaining }, faltantes { $missing }, sin clasificar { $unclassified })
 
-journal.cli.journal.indexer.classification.unready = clasificaciones: no listas en el cursor '{ $cursor }' (ejecuta '{ $repair_command }')
+journal.cli.journal.indexer.classification.unready = clasificaciones: pendientes en el cursor '{ $cursor }' (ejecuta '{ $repair_command }')
 
 journal.cli.journal.indexer.database.absent = índice: ausente
 
-journal.cli.journal.indexer.database.files = archivos: { $discovered } en disco, { $indexed } indexados, { $current } actuales, { $stale } desactualizados, { $missing } faltantes, { $failed } fallidos, { $orphaned } huérfanos, { $retained } conservados hasta un reescaneo completo, { $ineligible_rows } ya no indexables pero todavía en la búsqueda, { $unreadable } ilegibles, { $ineligible } no indexables
+journal.cli.journal.indexer.database.files = archivos: { $discovered } en disco, { $indexed } indexados, { $current } al día, { $stale } desactualizados, { $missing } faltantes, { $failed } con errores, { $orphaned } huérfanos, { $retained } quedan hasta un reescaneo completo, { $ineligible_rows } ya no indexables pero todavía en búsqueda, { $unreadable } ilegibles, { $ineligible } no indexables
 
 journal.cli.journal.indexer.database.present = índice: presente
 
@@ -1112,28 +1112,28 @@ journal.cli.journal.indexer.database.sqlite = no es una base de datos { $sqlite 
 
 journal.cli.journal.indexer.database.unreadable = índice: no se puede leer ({ $reason })
 
-journal.cli.journal.indexer.discovery.listing = falló el recorrido glob: al intentar leer `{ $path }` hubo un error: { $error }
+journal.cli.journal.indexer.discovery.listing = falló el recorrido glob: no se pudo leer `{ $path }`: { $error }
 
 journal.cli.journal.indexer.discovery.pattern = patrón glob no válido: { $error }
 
 journal.cli.journal.indexer.discovery.prefix = la ruta descubierta { $path } no está bajo la raíz { $root }
 
-journal.cli.journal.indexer.discovery.relative = la ruta descubierta no es { $encoding } válido: { $path }
+journal.cli.journal.indexer.discovery.relative = la ruta encontrada no está en { $encoding } válido: { $path }
 
-journal.cli.journal.indexer.discovery.root = la raíz glob no es { $encoding } válido: { $path }
+journal.cli.journal.indexer.discovery.root = la raíz del glob no está en { $encoding } válido: { $path }
 
 journal.cli.journal.indexer.drain.result = { $processed ->
-    [one] se aplicó { $processed } actualización de búsqueda; { $failed } fallida; { $remaining } { $remaining ->
+    [one] se aplicó { $processed } actualización de búsqueda; errores: { $failed }; { $remaining } { $remaining ->
         [one] queda
         [many] quedan
        *[other] quedan
     } en cola.
-    [many] se aplicaron { $processed } actualizaciones de búsqueda; { $failed } fallidas; { $remaining } { $remaining ->
+    [many] se aplicaron { $processed } actualizaciones de búsqueda; errores: { $failed }; { $remaining } { $remaining ->
         [one] queda
         [many] quedan
        *[other] quedan
     } en cola.
-   *[other] se aplicaron { $processed } actualizaciones de búsqueda; { $failed } fallidas; { $remaining } { $remaining ->
+   *[other] se aplicaron { $processed } actualizaciones de búsqueda; errores: { $failed }; { $remaining } { $remaining ->
         [one] queda
         [many] quedan
        *[other] quedan
@@ -1150,7 +1150,7 @@ journal.cli.journal.indexer.edge.event = la marca de tiempo del evento está fue
 
 journal.cli.journal.indexer.edge.integer = el campo entero de arista { $field } está fuera del rango { $integer }
 
-journal.cli.journal.indexer.edge.json = falló el análisis de la fuente de arista { $json } para { $path }: { $error }
+journal.cli.journal.indexer.edge.json = no se pudo analizar el { $json } de origen de las aristas para { $path }: { $error }
 
 journal.cli.journal.indexer.edge.kind = Tipo de arista desconocido: { $kind }
 
@@ -1172,7 +1172,7 @@ journal.cli.journal.indexer.edge.src = la fila de arista requiere una cadena no 
 
 journal.cli.journal.indexer.edge.string = no se puede reproducir { $python } para el valor de { $field } de tipo { $value_type }
 
-journal.cli.journal.indexer.edge.target = la relación de observación { $target_field } debe ser una cadena no vacía
+journal.cli.journal.indexer.edge.target = el campo { $target_field } de la relación de observación debe ser una cadena no vacía
 
 journal.cli.journal.indexer.edge.type = el tipo de arista de { $source } debe ser una cadena; se recibió { $value_type }
 
@@ -1182,11 +1182,11 @@ journal.cli.journal.indexer.error.file = falló rescan-file: { $detail }
 
 journal.cli.journal.indexer.error.rebuild = falló la reconstrucción de aristas: { $detail }
 
-journal.cli.journal.indexer.error.reset = falló el reinicio: { $detail }
+journal.cli.journal.indexer.error.reset = no se pudo restablecer el índice: { $detail }
 
 journal.cli.journal.indexer.error.scan = falló el escaneo: { $detail }
 
-journal.cli.journal.indexer.files.activity.membership.insert = falló la inserción de la pertenencia de la actividad para { $rel }: { $error }
+journal.cli.journal.indexer.files.activity.membership.insert = no se pudo insertar la pertenencia a la actividad para { $rel }: { $error }
 
 journal.cli.journal.indexer.files.activity.provenance.insert = falló la inserción de la procedencia de la actividad para { $rel }: { $error }
 
@@ -1210,23 +1210,23 @@ journal.cli.journal.indexer.files.hidden = { $rel } queda fuera de la búsqueda 
 
 journal.cli.journal.indexer.files.memory.chain.serialization = falló la serialización de la cadena del recuerdo para { $rel }: { $error }
 
-journal.cli.journal.indexer.files.memory.missing = falta el original del recuerdo ya validado para { $rel }
+journal.cli.journal.indexer.files.memory.missing = falta el original validado del recuerdo para { $rel }
 
 journal.cli.journal.indexer.files.memory.origin.serialization = falló la serialización del origen del recuerdo para { $rel }: { $error }
 
 journal.cli.journal.indexer.files.memory.original.insert = falló la inserción del original del recuerdo para { $rel }: { $error }
 
-journal.cli.journal.indexer.files.memory.utf = el original del recuerdo no es { $utf } para { $rel }: { $error }
+journal.cli.journal.indexer.files.memory.utf = el original del recuerdo para { $rel } no está codificado en { $utf }: { $error }
 
 journal.cli.journal.indexer.files.partial = { $rel } queda en parte fuera de la búsqueda por ahora: { $cause }
 
 journal.cli.journal.indexer.files.screen.text.source.insert = falló la inserción de la fuente de texto de pantalla para { $rel }: { $error }
 
-journal.cli.journal.indexer.generation.locked = generación: { $generation } (esta versión lee hasta { $known }; escribible: no)
+journal.cli.journal.indexer.generation.locked = generación: { $generation } (esta versión lee hasta { $known }; admite escritura: no)
 
-journal.cli.journal.indexer.generation.writable = generación: { $generation } (esta versión lee hasta { $known }; escribible: sí)
+journal.cli.journal.indexer.generation.writable = generación: { $generation } (esta versión lee hasta { $known }; admite escritura: sí)
 
-journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }aplicar las actualizaciones de búsqueda en cola. { $force_flag } incluye los reintentos demorados.{ $line_break }{ $budget_seconds_flag } detiene el vaciado después de N segundos. una actualización de todo el diario no empieza cuando quedan menos de 300 segundos y sigue en cola.
+journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }aplica las actualizaciones de búsqueda en cola. { $force_flag } incluye reintentos aplazados.{ $line_break }{ $budget_seconds_flag } para el proceso tras N segundos. con menos de 300 segundos, una actualización de todo el diario sigue en cola sin comenzar.
 
 journal.cli.journal.indexer.help.main = Uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
@@ -1246,11 +1246,11 @@ journal.cli.journal.indexer.hidden.week = no se puede saber qué queda fuera de 
 
 journal.cli.journal.indexer.hidden.weeks = no se puede saber qué queda fuera de las páginas de la semana: { $path } no se puede leer
 
-journal.cli.journal.indexer.merge.commit = el índice está correcto y solo está sin compactar: no se pudo aplicar la fusión de { $fts }: { $error }
+journal.cli.journal.indexer.merge.commit = el índice es correcto, solo falta compactarlo: no se pudo aplicar la fusión de { $fts }: { $error }
 
-journal.cli.journal.indexer.merge.failed = el índice está correcto y solo está sin compactar: falló la fusión de { $fts }: { $error }
+journal.cli.journal.indexer.merge.failed = el índice es correcto, solo falta compactarlo: falló la fusión de { $fts }: { $error }
 
-journal.cli.journal.indexer.merge.start = el índice está correcto y solo está sin compactar: no se pudo iniciar la transacción de fusión de { $fts }: { $error }
+journal.cli.journal.indexer.merge.start = el índice es correcto, solo falta compactarlo: no se pudo iniciar la transacción de fusión de { $fts }: { $error }
 
 journal.cli.journal.indexer.migration.child = la migración del agregado del segmento conservó { $rel_segment }: el archivo hijo no está al día: { $rel }
 
@@ -1280,11 +1280,11 @@ journal.cli.journal.indexer.original.state.staged = preparado
 
 journal.cli.journal.indexer.original.state.unavailable = no disponible ({ $detail })
 
-journal.cli.journal.indexer.original.state.unready = no listo
+journal.cli.journal.indexer.original.state.unready = todavía no está listo
 
-journal.cli.journal.indexer.path.ready = búsqueda de ruta: lista
+journal.cli.journal.indexer.path.ready = búsqueda de rutas: lista
 
-journal.cli.journal.indexer.path.unready = búsqueda de ruta: no lista
+journal.cli.journal.indexer.path.unready = búsqueda de rutas: todavía no está lista
 
 journal.cli.journal.indexer.progress.absent = clasificación: ausente
 
@@ -1316,29 +1316,29 @@ journal.cli.journal.indexer.query.none = No se encontraron resultados
 
 journal.cli.journal.indexer.query.output = falló la escritura de stdout: { $error }
 
-journal.cli.journal.indexer.query.owner = la consulta de conexión necesita al propietario
+journal.cli.journal.indexer.query.owner = solo quien es dueño del diario puede consultar las conexiones
 
 journal.cli.journal.indexer.query.prompt = buscar>
 
 journal.cli.journal.indexer.query.showing = { $total ->
-    [one] Mostrando { $first }-{ $last } de { $total } resultado
-    [many] Mostrando { $first }-{ $last } de { $total } resultados
-   *[other] Mostrando { $first }-{ $last } de { $total } resultados
+    [one] Resultados visibles: { $first }-{ $last } de { $total } resultado
+    [many] Resultados visibles: { $first }-{ $last } de { $total } resultados
+   *[other] Resultados visibles: { $first }-{ $last } de { $total } resultados
     }
 
 journal.cli.journal.indexer.query.unreadable = el índice del diario no se puede leer ({ $path }): { $detail }
 
 journal.cli.journal.indexer.receipt.absent = último escaneo: no registrado
 
-journal.cli.journal.indexer.receipt.full.finished = último escaneo: completo a los { $time } ms, indexados { $indexed }, quitados { $removed }, fallidos { $failed }
+journal.cli.journal.indexer.receipt.full.finished = último escaneo: completo ({ $time } ms). indexados: { $indexed }, quitados: { $removed }, con errores: { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = último escaneo: completo a los { $time } ms, se detuvo: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = último escaneo: el escaneo completo se detuvo ({ $time } ms): { $error }
 
 journal.cli.journal.indexer.receipt.light.finished = último escaneo: ligero a los { $time } ms, indexados { $indexed }, quitados { $removed }, fallidos { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = último escaneo: ligero a los { $time } ms, se detuvo: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = último escaneo: el escaneo ligero se detuvo ({ $time } ms): { $error }
 
-journal.cli.journal.indexer.rel.absolute = { $rel } debe ser journal-{ $rel }ative
+journal.cli.journal.indexer.rel.absolute = ruta { $rel } no válida: usa una ruta relativa al diario para { $rel }
 
 journal.cli.journal.indexer.rel.backslash = { $rel } debe usar separadores { $posix }
 
@@ -1350,11 +1350,11 @@ journal.cli.journal.indexer.rel.trash = { $rel } no debe nombrar la papelera
 
 journal.cli.journal.indexer.scan.calendar.invites = las invitaciones de calendario todavía no están enlazadas: { $error }
 
-journal.cli.journal.indexer.scan.connections = No se agregaron conexiones nuevas en este reescaneo. Ejecuta { $rebuild_command } para poner al día ahora las que todavía esperan.
+journal.cli.journal.indexer.scan.connections = Este reescaneo no agregó conexiones nuevas. Ejecuta { $rebuild_command } para actualizar ahora las que siguen pendientes.
 
-journal.cli.journal.indexer.scan.connections.failed = no se revisaron las conexiones contra los cambios de entidades: { $error }
+journal.cli.journal.indexer.scan.connections.failed = no se revisaron las conexiones a partir de los cambios en las entidades: { $error }
 
-journal.cli.journal.indexer.scan.deferred = un recorrido completo de búsqueda ya está trabajando estos cambios, así que esta revisión se los dejó. ejecuta { $status_command } para ver los detalles.
+journal.cli.journal.indexer.scan.deferred = un recorrido completo de búsqueda ya procesa estos cambios, así que esta revisión los omitió. ejecuta { $status_command } para ver los detalles.
 
 journal.cli.journal.indexer.scan.edge.skip = Se omite la extracción de aristas para { $rel }: { $error }
 
@@ -1375,9 +1375,9 @@ journal.cli.journal.indexer.scan.invalid.segment = Se omite la extracción de ar
 journal.cli.journal.indexer.scan.mtime = falló la lectura de mtime para { $rel }: { $error }
 
 journal.cli.journal.indexer.scan.retained = { $count ->
-    [one] el escaneo ligero conservó { $count } fila desactualizada del día { $day }: el descubrimiento no produjo archivos para ese día; vuelve a ejecutarlo con { $full_flag } para quitarla
-    [many] el escaneo ligero conservó { $count } filas desactualizadas del día { $day }: el descubrimiento no produjo archivos para ese día; vuelve a ejecutarlo con { $full_flag } para quitarlas
-   *[other] el escaneo ligero conservó { $count } filas desactualizadas del día { $day }: el descubrimiento no produjo archivos para ese día; vuelve a ejecutarlo con { $full_flag } para quitarlas
+    [one] el escaneo ligero conservó { $count } fila desactualizada del día { $day }: no se encontraron archivos de ese día; vuelve a ejecutarlo con { $full_flag } para quitarla
+    [many] el escaneo ligero conservó { $count } filas desactualizadas del día { $day }: no se encontraron archivos de ese día; vuelve a ejecutarlo con { $full_flag } para quitarlas
+   *[other] el escaneo ligero conservó { $count } filas desactualizadas del día { $day }: no se encontraron archivos de ese día; vuelve a ejecutarlo con { $full_flag } para quitarlas
     }
 
 journal.cli.journal.indexer.scan.summary = { $indexed ->
@@ -1386,7 +1386,7 @@ journal.cli.journal.indexer.scan.summary = { $indexed ->
    *[other] Se indexaron { $indexed } archivos, se quitaron { $removed }, se omitieron { $skipped }
     }
 
-journal.cli.journal.indexer.speaker.duplicate = transcripción de arista de hablante duplicada { $field } { $sentence } para { $composite_id }
+journal.cli.journal.indexer.speaker.duplicate = { $field } { $sentence } repetido en la transcripción de arista de hablante para { $composite_id }
 
 journal.cli.journal.indexer.speaker.missing = falta la transcripción de arista de hablante para { $composite_id }
 
@@ -1404,47 +1404,47 @@ journal.cli.journal.indexer.status.health = estado del indexador: { $state } ({ 
 
 journal.cli.journal.indexer.status.queued = en cola: { $queued }
 
-journal.cli.journal.indexer.status.removals = elementos por quitar que todavía esperan: { $removals }
+journal.cli.journal.indexer.status.removals = elementos todavía pendientes de quitar: { $removals }
 
-journal.cli.journal.indexer.status.wait.days = la más antigua en cola: espera { $days } d { $hours } h
+journal.cli.journal.indexer.status.wait.days = actualización más antigua en cola: lleva { $days } d { $hours } h
 
-journal.cli.journal.indexer.status.wait.hours = la más antigua en cola: espera { $hours } h { $minutes } min
+journal.cli.journal.indexer.status.wait.hours = actualización más antigua en cola: lleva { $hours } h { $minutes } min
 
-journal.cli.journal.indexer.status.wait.minutes = la más antigua en cola: espera { $minutes } min
+journal.cli.journal.indexer.status.wait.minutes = actualización más antigua en cola: lleva { $minutes } min
 
-journal.cli.journal.indexer.status.wait.seconds = la más antigua en cola: espera { $seconds } s
+journal.cli.journal.indexer.status.wait.seconds = actualización más antigua en cola: lleva { $seconds } s
 
-journal.cli.journal.indexer.store.admission = falló la admisión del escritor del índice para { $operation }: { $cause }
+journal.cli.journal.indexer.store.admission = no se obtuvo acceso de escritura al índice para { $operation }: { $cause }
 
-journal.cli.journal.indexer.store.busy = el escritor del índice está ocupado para { $operation }: { $cause }
+journal.cli.journal.indexer.store.busy = el proceso de escritura del índice está ocupado para { $operation }: { $cause }
 
-journal.cli.journal.indexer.store.encoding = la ruta no es { $encoding } válido: { $path }
+journal.cli.journal.indexer.store.encoding = la ruta no está en { $encoding } válido: { $path }
 
-journal.cli.journal.indexer.store.generation = el índice de búsqueda lo escribió una versión más nueva de { $brand } (generación del índice { $found }; esta versión lee hasta { $known }), así que esta versión lo deja sin cambios
+journal.cli.journal.indexer.store.generation = una versión más reciente de { $brand } escribió el índice de búsqueda (generación { $found }). esta versión lee hasta { $known } y lo deja intacto
 
 journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
 journal.cli.journal.indexer.store.missing = no se encontró el archivo: { $path }
 
-journal.cli.journal.indexer.store.original = no se pudo revisar el original del recuerdo en { $path }; se conservó el índice en caché; vuelve a intentarlo cuando la fuente se pueda leer: { $detail }
+journal.cli.journal.indexer.store.original = no se pudo revisar el original del recuerdo en { $path }. se conservó el índice en caché. reintenta cuando puedas leer la fuente: { $detail }
 
 journal.cli.journal.indexer.store.outside = el archivo está fuera del directorio del diario: { $path }
 
-journal.cli.journal.indexer.stream.json = falló el marcador de flujo { $syntax } para { $path }: { $error }
+journal.cli.journal.indexer.stream.json = no se pudo analizar el { $syntax } del marcador de flujo en { $path }: { $error }
 
-journal.cli.journal.indexer.stream.path = falló la ruta del marcador de flujo para { $rel_segment }: { $error }
+journal.cli.journal.indexer.stream.path = no se pudo determinar la ruta del marcador de flujo para { $rel_segment }: { $error }
 
 journal.cli.journal.indexer.stream.read = falló la lectura del marcador de flujo para { $path }: { $error }
 
 journal.cli.journal.indexer.warning = advertencia: { $warning }
 
-journal.cli.journal.local.directory = no es un directorio real: { $path }
+journal.cli.journal.local.directory = no corresponde a un directorio real: { $path }
 
 journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
 
-journal.cli.journal.local.resolution.config = falló la resolución del diario: falló la decodificación de la configuración
+journal.cli.journal.local.resolution.config = no se pudo ubicar el diario: no se pudo decodificar la configuración
 
-journal.cli.journal.local.resolution.home = falló la resolución del diario: el directorio de inicio no está disponible
+journal.cli.journal.local.resolution.home = no se pudo ubicar el diario: el directorio de inicio no está disponible
 
 journal.cli.journal.local.unknown = operación local desconocida
 
@@ -1464,21 +1464,21 @@ journal.cli.journal.notify.help = uso: { $syntax }{ $line_break }{ $syntax_conti
 
 journal.cli.journal.notify.sent = Notificación enviada
 
-journal.cli.journal.notify.utf8 = falló la notificación nativa del diario: los argumentos del propietario no son UTF-8 válido
+journal.cli.journal.notify.utf8 = falló la notificación nativa del diario: tus argumentos no están en UTF-8 válido
 
 journal.cli.journal.process.admission = no se pudo admitir el proceso del diario: { $detail }
 
-journal.cli.journal.process.body = falló el inicio del proceso nativo del diario: no hay cuerpo nativo para { $token }
+journal.cli.journal.process.body = falló el inicio del proceso nativo del diario: no hay implementación nativa para { $token }
 
 journal.cli.journal.process.launch = falló el inicio del proceso nativo del diario: { $error }
 
-journal.cli.journal.resolution.config = falló la resolución nativa del diario: falló la decodificación de la configuración
+journal.cli.journal.resolution.config = no se pudo ubicar el diario nativo: no se pudo decodificar la configuración
 
 journal.cli.journal.resolution.home = falló la resolución nativa del diario: el directorio de inicio no está disponible
 
 journal.cli.journal.root.inspect = falló la resolución nativa de la raíz del proyecto del diario: no se pudo inspeccionar el ejecutable actual: { $error }
 
-journal.cli.journal.root.package = falló la resolución nativa de la raíz del proyecto del diario: no se pudo encontrar la copia de trabajo de origen ni el paquete { $product } instalado desde { $path }
+journal.cli.journal.root.package = no se pudo localizar la raíz del proyecto del diario nativo: desde { $path } no se encontró la copia del código fuente ni el paquete { $product } instalado
 
 journal.cli.sol.call.activities.day.invalid = Error: día no válido '{ $value }'
 
@@ -1492,7 +1492,7 @@ journal.cli.sol.call.activities.facet.missing = Error: la faceta es obligatoria 
 
 journal.cli.sol.call.activities.facet.unknown = Error: actividad desconocida para la faceta '{ $facet }': { $activity_type }
 
-journal.cli.sol.call.activities.kind.option = Error: { $literal_1 } es obligatorio.
+journal.cli.sol.call.activities.kind.option = Error: falta la opción { $literal_1 }.
 
 journal.cli.sol.call.activities.kind.required = Error: la actividad es obligatoria.
 
@@ -1508,7 +1508,7 @@ journal.cli.sol.call.activities.participation.object = Error: { $literal_1 }[{ $
 
 journal.cli.sol.call.activities.participation.role = Error: { $literal_1 }[{ $index }] tiene un rol no válido '{ $role }' (debe ser uno de ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }'])
 
-journal.cli.sol.call.activities.participation.source = Error: { $literal_1 }[{ $index }] tiene una fuente no válida '{ $source }' (debe ser uno de ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }', '{ $literal_6 }'])
+journal.cli.sol.call.activities.participation.source = Error: { $literal_1 }[{ $index }] tiene una fuente no válida '{ $source }' (valores admitidos: ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }', '{ $literal_6 }'])
 
 journal.cli.sol.call.activities.patch.disallowed = Error: campos de actualización no permitidos: { $fields }
 
@@ -1532,7 +1532,7 @@ journal.cli.sol.call.activities.stdin.json = Error: { $literal_1 } no válido en
 
 journal.cli.sol.call.activities.stdin.object = Error: se esperaba un objeto { $literal_1 } en stdin.
 
-journal.cli.sol.call.activities.title.option = Error: { $literal_1 } es obligatorio.
+journal.cli.sol.call.activities.title.option = Error: falta la opción { $literal_1 }.
 
 journal.cli.sol.call.activities.title.required = Error: el título es obligatorio.
 
@@ -1546,11 +1546,11 @@ journal.cli.sol.call.body.entries = entradas: { $count }
 
 journal.cli.sol.call.body.imports = importaciones: { $imported }
 
-journal.cli.sol.call.body.range = ventana: { $start } a { $end }
+journal.cli.sol.call.body.range = intervalo: de { $start } a { $end }
 
 journal.cli.sol.call.body.sources = fuentes: { $sources }
 
-journal.cli.sol.call.body.unreadable = no se pudo leer la respuesta de la app de cuerpo.
+journal.cli.sol.call.body.unreadable = no se pudo leer la respuesta de la app del cuerpo.
 
 journal.cli.sol.call.facets.accepted = Se aceptó el candidato de faceta '{ $name_key }' como '{ $facet }'.
 
@@ -1596,7 +1596,7 @@ journal.cli.sol.call.thinking.ready = listo
 
 journal.cli.sol.call.thinking.subscribe = { $field_key }: { $url }
 
-journal.cli.sol.call.transcripts.actionable = { $marker } accionable: { $literal_1 }
+journal.cli.sol.call.transcripts.actionable = { $marker } se puede corregir: { $literal_1 }
 
 journal.cli.sol.call.transcripts.day.totals = { $day }  transcripciones:{ $n_transcripts } perceptos:{ $n_percepts }
 
@@ -1628,9 +1628,9 @@ journal.cli.sol.call.transcripts.source.flags = Error: No se puede mezclar { $li
 
 journal.cli.sol.call.transcripts.speakers.heading = Hablantes de { $day }/{ $stream }/{ $segment }:
 
-journal.cli.sol.call.transcripts.start.invalid = Error: la hora de inicio debe ser { $literal_1 }.
+journal.cli.sol.call.transcripts.start.invalid = Error: la hora de inicio debe tener el formato { $literal_1 }.
 
-journal.cli.sol.call.transcripts.tag.owner = { $marker } no accionable: { $literal_1 }
+journal.cli.sol.call.transcripts.tag.owner = { $marker } no se puede corregir: { $literal_1 }
 
 journal.cli.sol.call.transcripts.total.days = { $count ->
     [one] Total: { $display_count } día con datos
@@ -1680,13 +1680,13 @@ journal.cli.sol.entities.attach.entity.attached = Entidad '{ $entity }' asociada
 
 journal.cli.sol.entities.busy = esa entidad no se pudo actualizar ahora porque estaba ocupada. vuelve a intentarlo dentro de un momento.
 
-journal.cli.sol.entities.delete.approval = Eliminar mueve la entidad y sus enlaces de faceta a la papelera; { $option_erase } la borra para siempre. Cuando el propietario lo apruebe, vuelve a ejecutarlo con { $option_yes }.
+journal.cli.sol.entities.delete.approval = Al eliminar la entidad, esta y sus vínculos con facetas pasan a la papelera. { $option_erase } la borra para siempre. Cuando la persona propietaria del diario lo apruebe, vuelve a ejecutar el comando con { $option_yes }.
 
 journal.cli.sol.entities.delete.entity.erased = Se borró '{ $entity_id }'.
 
 journal.cli.sol.entities.delete.entity.error.wasn.t.deleted = Error: no se eliminó '{ $entity_id }': { $reason }.
 
-journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Error: no se eliminó '{ $entity_id }': no se eliminó.
+journal.cli.sol.entities.delete.failed.without.reason.error.wasn.t.deleted.it = Error: no se eliminó '{ $entity_id }'.
 
 journal.cli.sol.entities.detect.entity.detected.for = Entidad '{ $entity_name }' detectada para { $day }.
 
@@ -1700,9 +1700,9 @@ journal.cli.sol.entities.edge.resolution.error.error.entity.not.found = Error: n
 
 journal.cli.sol.entities.edge.resolution.error.error.entity.not.found.did = Error: no se encontró la entidad '{ $query }'. ¿Quisiste decir: { $labels }?
 
-journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = Error: no se encontró la entidad 'entity'.
+journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = Error: no se encontró la entidad.
 
-journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = Error: no se encontró la entidad 'entity'. ¿Quisiste decir: { $labels }?
+journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = Error: no se encontró la entidad. ¿Te referías a { $labels }?
 
 journal.cli.sol.entities.edges.unavailable = Las conexiones no están disponibles en este momento.
 
@@ -1716,13 +1716,13 @@ journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id
 
 journal.cli.sol.entities.entity.versions.no.identity.history.for = No hay historial de identidad para { $entity }.
 
-journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = No hay historial de identidad para entity.
+journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = No hay historial de identidad para la entidad.
 
-journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = Error: la entidad 'entity' está oculta.
+journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = Error: la entidad está oculta.
 
-journal.cli.sol.entities.evidence.default.day.unknown.day = unknown-day
+journal.cli.sol.entities.evidence.default.day.unknown.day = día desconocido
 
-journal.cli.sol.entities.evidence.kind.missing.unknown = unknown
+journal.cli.sol.entities.evidence.kind.missing.unknown = tipo desconocido
 
 journal.cli.sol.entities.history.all.evidence.rows.for = { $quantity ->
     [one] { $total } fila de evidencia para { $entity_id } <-> { $peer }:
@@ -1752,8 +1752,8 @@ journal.cli.sol.entities.list.attached.attached.entities = { $quantity ->
 
 journal.cli.sol.entities.list.detected.detected.for.entities = { $quantity ->
     [one] { $count } entidad detectada para { $day }:
-    [many] { $count } detectadas para { $day } entidades:
-   *[other] { $count } detectadas para { $day } entidades:
+    [many] { $count } entidades detectadas para { $day }:
+   *[other] { $count } entidades detectadas para { $day }:
     }
 
 journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } oculta ({ $entity_type }): { $description }
