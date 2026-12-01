@@ -530,7 +530,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
    *[other] puede recordar sus { $count } recuerdos.
     }
 
-journal.window.agents.memory.receipt.erase.day = se borra el { $erase_day } a menos que lo recuperes.
+journal.window.agents.memory.receipt.erase.day = si no lo recuperas, se borra en la fecha indicada: { $erase_day }.
 
 journal.window.agents.memory.receipt.erase.failed = no se pudo borrar ese recuerdo
 
