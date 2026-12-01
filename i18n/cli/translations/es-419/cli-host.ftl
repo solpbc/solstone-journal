@@ -3328,7 +3328,7 @@ journal.cli.install.fit.disk.ok = { $available } GB libres para { $required } GB
 
 journal.cli.install.fit.disk.ok.unknown = { $available } GB libres; para { $requirement } se necesitan { $required } GB; tamaño de descarga desconocido para { $unknown }
 
-journal.cli.install.fit.disk.overflow = desbordamiento del espacio en disco disponible
+journal.cli.install.fit.disk.overflow = desbordamiento al calcular el espacio disponible en disco
 
 journal.cli.install.fit.disk.requirement.bundled = instalación de recursos incluidos
 
@@ -3338,7 +3338,7 @@ journal.cli.install.fit.disk.unavailable = no se pudo verificar el espacio en di
 
 journal.cli.install.fit.disk.unavailable.unknown = no se pudo verificar el espacio en disco disponible en { $path }: { $error }; tamaño de descarga desconocido para { $unknown }
 
-journal.cli.install.fit.disk.unsupported = la inspección del espacio en disco no es compatible con esta plataforma
+journal.cli.install.fit.disk.unsupported = esta plataforma no admite revisar el espacio en disco
 
 journal.cli.install.fit.gpu.cuda.memory.unknown = se determinó el backend { $backend }: { $reason }; la memoria de la GPU es desconocida
 
