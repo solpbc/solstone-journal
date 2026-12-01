@@ -1,0 +1,4080 @@
+journal.window.backup.age.backup.failed.clock = พยายามสำรองข้อมูลไม่สำเร็จ · { $recorded_at }
+
+journal.window.backup.age.backup.failed.day = { $quantity ->
+       *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } วันที่แล้ว
+    }
+
+journal.window.backup.age.backup.failed.hour = { $quantity ->
+       *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } ชั่วโมงที่แล้ว
+    }
+
+journal.window.backup.age.backup.failed.minute = { $quantity ->
+       *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } นาทีที่แล้ว
+    }
+
+journal.window.backup.age.backup.failed.month = { $quantity ->
+       *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } เดือนที่แล้ว
+    }
+
+journal.window.backup.age.backup.failed.second = { $quantity ->
+       *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } วินาทีที่แล้ว
+    }
+
+journal.window.backup.age.backup.failed.week = { $quantity ->
+       *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } สัปดาห์ที่แล้ว
+    }
+
+journal.window.backup.age.check.failed.clock = สุ่มตรวจไม่สำเร็จ · { $recorded_at }
+
+journal.window.backup.age.check.failed.day = { $quantity ->
+       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } วันที่แล้ว
+    }
+
+journal.window.backup.age.check.failed.hour = { $quantity ->
+       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } ชั่วโมงที่แล้ว
+    }
+
+journal.window.backup.age.check.failed.minute = { $quantity ->
+       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } นาทีที่แล้ว
+    }
+
+journal.window.backup.age.check.failed.month = { $quantity ->
+       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } เดือนที่แล้ว
+    }
+
+journal.window.backup.age.check.failed.second = { $quantity ->
+       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } วินาทีที่แล้ว
+    }
+
+journal.window.backup.age.check.failed.week = { $quantity ->
+       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } สัปดาห์ที่แล้ว
+    }
+
+journal.window.backup.age.check.skipped.clock = สุ่มตรวจไม่ได้ · { $recorded_at }
+
+journal.window.backup.age.check.skipped.day = { $quantity ->
+       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } วันที่แล้ว
+    }
+
+journal.window.backup.age.check.skipped.hour = { $quantity ->
+       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } ชั่วโมงที่แล้ว
+    }
+
+journal.window.backup.age.check.skipped.minute = { $quantity ->
+       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } นาทีที่แล้ว
+    }
+
+journal.window.backup.age.check.skipped.month = { $quantity ->
+       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } เดือนที่แล้ว
+    }
+
+journal.window.backup.age.check.skipped.second = { $quantity ->
+       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } วินาทีที่แล้ว
+    }
+
+journal.window.backup.age.check.skipped.week = { $quantity ->
+       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } สัปดาห์ที่แล้ว
+    }
+
+journal.window.backup.age.elapsed.clock = { $recorded_at }
+
+journal.window.backup.age.elapsed.day = { $quantity ->
+       *[other] { $count } วันที่แล้ว
+    }
+
+journal.window.backup.age.elapsed.hour = { $quantity ->
+       *[other] { $count } ชั่วโมงที่แล้ว
+    }
+
+journal.window.backup.age.elapsed.minute = { $quantity ->
+       *[other] { $count } นาทีที่แล้ว
+    }
+
+journal.window.backup.age.elapsed.month = { $quantity ->
+       *[other] { $count } เดือนที่แล้ว
+    }
+
+journal.window.backup.age.elapsed.second = { $quantity ->
+       *[other] { $count } วินาทีที่แล้ว
+    }
+
+journal.window.backup.age.elapsed.week = { $quantity ->
+       *[other] { $count } สัปดาห์ที่แล้ว
+    }
+
+journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mib = { $amount } { $unit }
+
+journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
+       *[other] journal ของคุณ { $days } วัน ({ $backup_size }) มีอยู่ในข้อมูลสำรองชุดนั้นเท่านั้น
+    }
+
+journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
+       *[other] การดำเนินการนี้จะลบข้อมูลสำรองของคุณอย่างถาวร รวมถึงไฟล์ต้นฉบับเก่า { $days } วัน ({ $backup_size }) ที่เก็บไว้ในนั้นเท่านั้น หากต้องการเก็บไว้ ให้กู้คืนก่อน
+    }
+
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+       *[other] การดำเนินการนี้จะลบข้อมูลสำรองของคุณอย่างถาวร รวมถึงไฟล์ต้นฉบับเก่า { $days } วัน ({ $backup_size }) ที่เก็บไว้ในนั้นเท่านั้น หากต้องการเก็บไว้ ให้กู้คืนก่อน การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
+    }
+
+journal.window.backup.copy.action.labels.backup.now = สำรองข้อมูลตอนนี้
+
+journal.window.backup.copy.action.labels.cancel = ยกเลิก
+
+journal.window.backup.copy.action.labels.change.destination = เปลี่ยนปลายทาง
+
+journal.window.backup.copy.action.labels.check.cleanup = ตรวจสอบอีกครั้ง
+
+journal.window.backup.copy.action.labels.cleanup.blocked = ยืนยันไม่ได้ว่างานใน journal หยุดแล้ว งานนี้ต้องหยุดก่อนจึงจะดำเนินการกับข้อมูลสำรองต่อได้
+
+journal.window.backup.copy.action.labels.cleanup.checking = กำลังตรวจสอบความพร้อมของข้อมูลสำรอง
+
+journal.window.backup.copy.action.labels.cleanup.contended = ลองตรวจสอบอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.action.labels.cleanup.waiting = การดำเนินการสำรองข้อมูลกำลังรอ
+
+journal.window.backup.copy.action.labels.confirm.rotated.key = ยืนยันคีย์ใหม่
+
+journal.window.backup.copy.action.labels.enable = เปิดการสำรองข้อมูล
+
+journal.window.backup.copy.action.labels.finish.cleanup = หยุดการสำรองข้อมูลให้เสร็จ
+
+journal.window.backup.copy.action.labels.finish.task = หยุดงานให้เสร็จ
+
+journal.window.backup.copy.action.labels.finishing.cleanup = กำลังหยุดการสำรองข้อมูล…
+
+journal.window.backup.copy.action.labels.finishing.task = กำลังหยุดงาน…
+
+journal.window.backup.copy.action.labels.pause = พักการสำรองข้อมูล
+
+journal.window.backup.copy.action.labels.restore = กู้คืน
+
+journal.window.backup.copy.action.labels.resume = สำรองข้อมูลต่อ
+
+journal.window.backup.copy.action.labels.rotate.key = เปลี่ยนคีย์กู้คืน
+
+journal.window.backup.copy.action.labels.save.destination = บันทึกปลายทาง
+
+journal.window.backup.copy.action.labels.save.retention = บันทึกระยะเวลาเก็บรักษา
+
+journal.window.backup.copy.action.labels.start = เริ่มต้น
+
+journal.window.backup.copy.action.labels.teardown = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
+
+journal.window.backup.copy.action.labels.try.again = ลองอีกครั้ง
+
+journal.window.backup.copy.action.labels.understand = เข้าใจแล้ว
+
+journal.window.backup.copy.action.labels.view.key = ดูคีย์กู้คืน
+
+journal.window.backup.copy.brand.lock = journal ของคุณเป็นส่วนตัวเสมอและเป็นของคุณคนเดียว
+
+journal.window.backup.copy.confirm.escape = ดูคีย์อีกครั้ง
+
+journal.window.backup.copy.confirm.prompt = ป้อนคีย์กู้คืนที่คุณเพิ่งจดไว้
+
+journal.window.backup.copy.destination.edit.checking = กำลังตรวจสอบปลายทาง…
+
+journal.window.backup.copy.destination.edit.confirm.action = ใช้ปลายทางใหม่
+
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = ตอนนี้ตรวจสอบไม่ได้ว่า journal ของคุณกี่วันมีอยู่ในข้อมูลสำรองชุดนั้นเท่านั้น
+
+journal.window.backup.copy.destination.edit.confirm.lead = ข้อมูลสำรองเดิมจะอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง หลังเปลี่ยนแล้ว journal ของคุณจะไม่สำรองข้อมูลไปที่นั่นหรือกู้คืนจากที่นั่น
+
+journal.window.backup.copy.destination.edit.confirm.title = สำรองข้อมูลไปที่ใหม่ไหม?
+
+journal.window.backup.copy.destination.edit.keep.hint = เว้นทั้งสองช่องว่างไว้เพื่อใช้ข้อมูลยืนยันตัวตนเดิม
+
+journal.window.backup.copy.destination.edit.lead = เปลี่ยนที่เก็บ ข้อมูลยืนยันตัวตน หรือทั้งสองอย่าง คีย์กู้คืนของคุณจะยังเหมือนเดิม
+
+journal.window.backup.copy.destination.edit.no.change = คุณใช้ปลายทางนี้อยู่แล้ว
+
+journal.window.backup.copy.destination.edit.partial.credentials = กรอกทั้งสองช่อง หรือเว้นทั้งสองช่องว่างไว้เพื่อใช้ข้อมูลยืนยันตัวตนเดิม
+
+journal.window.backup.copy.destination.edit.refusals.auth.failed = ปลายทางปฏิเสธข้อมูลยืนยันตัวตน จึงไม่ได้บันทึกอะไร ตรวจสอบข้อมูลแล้วลองอีกครั้ง
+
+journal.window.backup.copy.destination.edit.refusals.bucket.not.found = ข้อมูลยืนยันตัวตนนี้เปิดบักเก็ตชื่อนั้นไม่ได้ จึงไม่ได้บันทึกอะไร ตรวจสอบชื่อบักเก็ตในที่เก็บ
+
+journal.window.backup.copy.destination.edit.refusals.destination.unchanged = คุณใช้ปลายทางนี้อยู่แล้ว
+
+journal.window.backup.copy.destination.edit.refusals.locked = ข้อมูลสำรองที่นั่นกำลังใช้งานอยู่ จึงไม่ได้บันทึกอะไร ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.destination.edit.refusals.repository.key.refused = มีข้อมูลสำรองอยู่ที่นั่นแล้ว แต่คีย์กู้คืนของคุณเปิดไม่ได้ จึงไม่ได้บันทึกอะไร เลือกปลายทางอื่น
+
+journal.window.backup.copy.destination.edit.refusals.timeout = ปลายทางไม่ตอบกลับทันเวลา จึงไม่ได้บันทึกอะไร ตรวจสอบที่เก็บและข้อมูลยืนยันตัวตน แล้วลองอีกครั้ง
+
+journal.window.backup.copy.destination.edit.refusals.unreachable = เปิดปลายทางไม่ได้ จึงไม่ได้บันทึกอะไร ตรวจสอบที่เก็บและข้อมูลยืนยันตัวตน แล้วลองอีกครั้ง
+
+journal.window.backup.copy.destination.edit.saved.credentials = บันทึกแล้ว ข้อมูลยืนยันตัวตนใหม่เปิดข้อมูลสำรองของคุณได้
+
+journal.window.backup.copy.destination.edit.saved.existing = บันทึกแล้ว มีข้อมูลสำรองที่ journal ของคุณเปิดได้อยู่ที่นั่นแล้ว จึงใช้ชุดนั้น
+
+journal.window.backup.copy.destination.edit.saved.new = บันทึกแล้ว ที่นั่นยังไม่มีข้อมูลสำรอง journal ของคุณจึงตั้งค่าชุดใหม่
+
+journal.window.backup.copy.destination.field.labels.access.key.id = รหัสคีย์การเข้าถึง
+
+journal.window.backup.copy.destination.field.labels.b2.application.key = คีย์แอปพลิเคชัน
+
+journal.window.backup.copy.destination.field.labels.b2.key.id = รหัสคีย์
+
+journal.window.backup.copy.destination.field.labels.backend = ประเภทพื้นที่จัดเก็บ
+
+journal.window.backup.copy.destination.field.labels.repository = ที่เก็บ
+
+journal.window.backup.copy.destination.field.labels.secret.access.key = คีย์ลับสำหรับเข้าถึง
+
+journal.window.backup.copy.destination.modes.byo.desc = ใช้บักเก็ตและข้อมูลยืนยันตัวตนของคุณเอง เป็นค่าเริ่มต้น
+
+journal.window.backup.copy.destination.modes.byo.note = ข้อมูลจะไม่ผ่าน { $slot1 } ในทุกกรณี
+
+journal.window.backup.copy.destination.modes.byo.title = ของคุณเอง
+
+journal.window.backup.copy.destination.modes.hosted.cta = ตั้งค่าการสำรองข้อมูล →
+
+journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } ดูแลส่วนที่อยู่นอกอุปกรณ์ให้คุณ
+
+journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } เก็บเฉพาะสำเนาที่เข้ารหัสบนอุปกรณ์ของคุณก่อนส่งออก
+
+journal.window.backup.copy.destination.modes.hosted.title = ดำเนินการโดย { $slot1 }
+
+journal.window.backup.copy.destination.object.lock.summary = ข้อควรทราบในการตั้งค่าบักเก็ต
+
+journal.window.backup.copy.destination.object.lock.warning = อย่าเปิด Object Lock โหมด Compliance ในบักเก็ต เพราะจะขัดกับการตัดข้อมูลสำรองส่วนเกินและการล้างล็อก หากต้องการป้องกันการแก้ไข ให้ใช้โหมด Governance
+
+journal.window.backup.copy.destination.reason.labels.auth.failed = ปลายทางปฏิเสธคีย์หรือข้อมูลยืนยันตัวตน ตรวจสอบคีย์กู้คืนและรายละเอียดปลายทาง
+
+journal.window.backup.copy.destination.reason.labels.bucket.not.found = ข้อมูลยืนยันตัวตนนี้เปิดบักเก็ตชื่อนั้นไม่ได้ ตรวจสอบว่าที่เก็บใช้ชื่อบักเก็ต ไม่ใช่ชื่อคีย์ของพื้นที่จัดเก็บ หากยังไม่มีบักเก็ต ให้สร้างกับผู้ให้บริการพื้นที่จัดเก็บก่อน
+
+journal.window.backup.copy.destination.reason.labels.locked = ปลายทางกำลังใช้งานอยู่ ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.destination.reason.labels.repo.exists = เข้าถึงปลายทางได้และตั้งค่าไว้แล้ว
+
+journal.window.backup.copy.destination.reason.labels.repo.missing = เข้าถึงปลายทางได้ แต่ต้องตั้งค่า
+
+journal.window.backup.copy.destination.reason.labels.timeout = ปลายทางตอบกลับช้าเกินไป ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.destination.reason.labels.unreachable = เข้าถึงปลายทางไม่ได้ ตรวจสอบตำแหน่งที่จัดเก็บข้อมูลสำรองแล้วลองอีกครั้ง
+
+journal.window.backup.copy.destination.repository.hint = ที่เก็บ restic สำหรับบักเก็ตของคุณ เช่น { $slot1 }
+
+journal.window.backup.copy.educate.stakes = การกู้คืนต้องใช้คีย์กู้คืน และรายละเอียดพื้นที่จัดเก็บหรือการลงชื่อเข้าใช้หน้าบริการ หากทำคีย์กู้คืนหาย จะไม่มีใครกู้คืนข้อมูลสำรองได้ แม้แต่ { $slot1 }
+
+journal.window.backup.copy.error.intro = ตรวจสอบคีย์กู้คืนก่อน หากยังไม่สำเร็จ ให้ตรวจสอบรายละเอียดปลายทาง
+
+journal.window.backup.copy.hosted.location.detail.summary = ตำแหน่งที่จัดเก็บที่แน่นอน
+
+journal.window.backup.copy.hosted.location.label = พื้นที่จัดเก็บที่ { $slot1 } ดำเนินการ
+
+journal.window.backup.copy.hosted.manage.label = จัดการข้อมูลสำรองของคุณในหน้าบริการ →
+
+journal.window.backup.copy.hosted.open.portal = เปิดหน้าบริการ
+
+journal.window.backup.copy.hosted.setup.hint = ตั้งค่าข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย { $slot1 } เปิดใช้ให้เสร็จในหน้าบริการที่จะเปิดขึ้น แล้วกลับมาที่นี่ journal ของคุณอยู่บนอุปกรณ์ของคุณ เฉพาะสำเนาที่เข้ารหัสจะไปยังพื้นที่จัดเก็บที่ { $slot2 } ดำเนินการ และ { $slot3 } อ่านสำเนานั้นไม่ได้เลย
+
+journal.window.backup.copy.intro.bullets.item1 = เข้ารหัสบนอุปกรณ์ของคุณก่อนส่งออก
+
+journal.window.backup.copy.intro.bullets.item2 = เลือกได้เสมอ
+
+journal.window.backup.copy.intro.bullets.item3 = ลบได้ทุกเมื่อ
+
+journal.window.backup.copy.intro.optional = journal ของคุณอยู่บนอุปกรณ์ของคุณ คุณเลือกได้ว่าจะสำรองข้อมูลหรือไม่
+
+journal.window.backup.copy.intro.steps = บันทึกคีย์กู้คืนแล้วเลือกที่เก็บข้อมูลสำรองที่เข้ารหัส การกู้คืนต้องใช้คีย์นั้นและอีกอย่างหนึ่ง คือรายละเอียดพื้นที่จัดเก็บ หรือการลงชื่อเข้าใช้หน้าบริการหาก { $slot1 } ดูแลพื้นที่จัดเก็บของคุณ
+
+journal.window.backup.copy.intro.subtitle = สร้างสำเนา journal ที่เข้ารหัสไว้ในที่ปลอดภัย มีเพียงคุณที่อ่านได้
+
+journal.window.backup.copy.intro.title = ข้อมูลสำรองที่เข้ารหัส
+
+journal.window.backup.copy.key.clipboard.caveat = การคัดลอกจะนำคีย์กู้คืนไปไว้ในคลิปบอร์ด ล้างคลิปบอร์ดหลังบันทึกคีย์
+
+journal.window.backup.copy.key.continue = ดำเนินการต่อ
+
+journal.window.backup.copy.key.copy.failed = คัดลอกคีย์กู้คืนไม่ได้ บันทึกเป็นไฟล์หรือจดไว้ก่อนดำเนินการต่อ
+
+journal.window.backup.copy.key.copy.label = คัดลอก
+
+journal.window.backup.copy.key.pm.caution = เก็บคีย์กู้คืนในตัวจัดการรหัสผ่านที่คุณไว้ใจเท่านั้น { $slot1 } ไม่ได้แนะนำตัวใดเป็นพิเศษ
+
+journal.window.backup.copy.key.save.failed = บันทึกคีย์กู้คืนไม่ได้ คัดลอกหรือจดไว้ก่อนดำเนินการต่อ
+
+journal.window.backup.copy.key.save.key = บันทึกคีย์กู้คืน
+
+journal.window.backup.copy.key.theft.honesty = ทุกคนที่มีคีย์กู้คืนของคุณอ่านข้อมูลทั้งหมดในข้อมูลสำรองได้ เก็บคีย์เหมือนรหัสผ่านหลัก
+
+journal.window.backup.copy.management.destructive.action = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
+
+journal.window.backup.copy.management.destructive.caption = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ
+
+journal.window.backup.copy.management.pause.caption = หยุดสำรองข้อมูล สุ่มตรวจ ล้างข้อมูล และย้ายสื่อออกชั่วคราวจนกว่าจะทำต่อ ข้อมูลสำรอง คีย์ และประวัติจะยังอยู่เหมือนเดิม
+
+journal.window.backup.copy.management.pause.title = พักการสำรองข้อมูล
+
+journal.window.backup.copy.management.paused.body = จะไม่มีการสำรองข้อมูลจนกว่าคุณจะทำต่อ ข้อมูลสำรองยังอยู่เหมือนเดิมและกู้คืนได้
+
+journal.window.backup.copy.management.paused.hosted.note = การพักไม่ปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+
+journal.window.backup.copy.management.paused.title = พักการสำรองข้อมูลแล้ว
+
+journal.window.backup.copy.management.retention.hint = จำนวนสำเนาล่าสุดที่จะเก็บไว้ในแต่ละช่วง
+
+journal.window.backup.copy.management.retention.labels.daily = รายวัน
+
+journal.window.backup.copy.management.retention.labels.hourly = รายชั่วโมง
+
+journal.window.backup.copy.management.retention.labels.monthly = รายเดือน
+
+journal.window.backup.copy.management.retention.labels.weekly = รายสัปดาห์
+
+journal.window.backup.copy.management.rotate.confirm.action = เปลี่ยนคีย์
+
+journal.window.backup.copy.management.rotate.confirm.body = คีย์เดิมจะใช้ไม่ได้ทันที คุณสร้างคีย์ใหม่ที่นี่ได้โดยไม่ต้องใช้คีย์เดิม ข้อมูลสำรองที่มีอยู่จะยังครบและเปิดได้ด้วยคีย์ใหม่โดยไม่ต้องสำรองข้อมูลทั้งหมดอีกครั้ง บันทึกและยืนยันคีย์ใหม่ในหน้าถัดไปก่อนออก
+
+journal.window.backup.copy.management.rotate.confirm.cancel = ใช้คีย์เดิม
+
+journal.window.backup.copy.management.rotate.confirm.title = เปลี่ยนคีย์กู้คืนของคุณไหม?
+
+journal.window.backup.copy.management.rotate.key.caption = คีย์เดิมจะใช้ไม่ได้ทันที คุณสร้างคีย์ใหม่ที่นี่ได้โดยไม่ต้องใช้คีย์เดิม ข้อมูลสำรองที่มีอยู่จะยังครบและเปิดได้ด้วยคีย์ใหม่โดยไม่ต้องสำรองข้อมูลทั้งหมดอีกครั้ง
+
+journal.window.backup.copy.management.rotate.key.summary = เปลี่ยนคีย์กู้คืนของคุณ
+
+journal.window.backup.copy.management.status.labels.backup.attempt.unknown = ไม่ทราบผลการสำรองข้อมูลครั้งล่าสุด
+
+journal.window.backup.copy.management.status.labels.backup.history.note = นี่เป็นผลจากครั้งก่อน จึงยืนยันไม่ได้ว่าปลายทางปัจจุบันเก็บอะไรไว้หรือตรวจสอบแล้วหรือยัง
+
+journal.window.backup.copy.management.status.labels.backup.history.unknown = ไม่ทราบว่าสำรองข้อมูลสำเร็จครั้งล่าสุดเมื่อใด
+
+journal.window.backup.copy.management.status.labels.destination = ที่เก็บข้อมูลสำรองของคุณ
+
+journal.window.backup.copy.management.status.labels.disabled = ปิด
+
+journal.window.backup.copy.management.status.labels.enabled = เปิด
+
+journal.window.backup.copy.management.status.labels.last.backup = การสำรองข้อมูลครั้งล่าสุด
+
+journal.window.backup.copy.management.status.labels.last.prune = การล้างข้อมูลครั้งล่าสุด
+
+journal.window.backup.copy.management.status.labels.last.successful.backup = การสำรองข้อมูลที่สำเร็จครั้งล่าสุด
+
+journal.window.backup.copy.management.status.labels.last.verification = การตรวจสอบครั้งล่าสุด
+
+journal.window.backup.copy.management.status.labels.not.available = ยังไม่มีข้อมูล
+
+journal.window.backup.copy.management.status.labels.not.yet = ยังไม่มี
+
+journal.window.backup.copy.management.status.labels.retention = การเก็บรักษา
+
+journal.window.backup.copy.management.status.labels.setup = ตั้งค่าคีย์กู้คืนของคุณ
+
+journal.window.backup.copy.management.teardown.cancel.action = เก็บข้อมูลสำรองไว้
+
+journal.window.backup.copy.management.teardown.confirm.action = ลบข้อมูลสำรอง
+
+journal.window.backup.copy.management.teardown.confirm.action.anyway = ลบข้อมูลสำรองต่อไป
+
+journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ erase เพื่อยืนยัน
+
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
+
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
+
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร
+
+journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
+
+journal.window.backup.copy.management.teardown.hosted.done = ปิดการสำรองข้อมูลและลบข้อมูลสำรองแล้ว จัดการข้อมูลสำรองที่เข้ารหัสได้ในหน้าบริการ
+
+journal.window.backup.copy.management.teardown.restore.first.action = กู้คืนไฟล์ต้นฉบับเก่าก่อน
+
+journal.window.backup.copy.offload.action.error = ย้ายสื่อออกไม่สำเร็จ ตรวจสอบการตั้งค่าข้อมูลสำรอง แล้วลองอีกครั้ง
+
+journal.window.backup.copy.offload.actions.check.preparation = ตรวจสอบการเตรียมข้อมูล
+
+journal.window.backup.copy.offload.actions.disable = ปิดการย้ายสื่อออกจากเครื่อง
+
+journal.window.backup.copy.offload.actions.enable = เปิดการย้ายสื่อออกจากเครื่อง
+
+journal.window.backup.copy.offload.actions.prepare = เตรียมสำเนา
+
+journal.window.backup.copy.offload.actions.restore.day = กู้คืนวันนี้
+
+journal.window.backup.copy.offload.actions.review.originals = ตรวจทานไฟล์ต้นฉบับ
+
+journal.window.backup.copy.offload.actions.save = บันทึกขีดจำกัด
+
+journal.window.backup.copy.offload.backup.only.label = เก็บไว้ในข้อมูลสำรองเท่านั้น
+
+journal.window.backup.copy.offload.disable.note = หยุดแสดงไฟล์ต้นฉบับเก่าให้เลือกนำออก ไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองเท่านั้นจะยังเก็บแบบเข้ารหัสอยู่ที่นั่นและกู้คืนได้ทุกเมื่อ
+
+journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่จะย้ายออกจากเครื่องนี้ได้หลังตรวจสอบข้อมูลสำรองแล้ว
+
+journal.window.backup.copy.offload.invalid.limits = ป้อนตัวเลขที่มากกว่า 0 ในแต่ละช่อง แล้วบันทึกอีกครั้ง
+
+journal.window.backup.copy.offload.labels.budget.gb = ขีดจำกัดพื้นที่สำหรับสื่อต้นฉบับ
+
+journal.window.backup.copy.offload.labels.budget.short = ขีดจำกัดพื้นที่จัดเก็บบนเครื่อง
+
+journal.window.backup.copy.offload.labels.days = วันที่ย้ายสื่อออกแล้ว
+
+journal.window.backup.copy.offload.labels.device.free = พื้นที่ว่าง
+
+journal.window.backup.copy.offload.labels.device.total = พื้นที่ทั้งหมด
+
+journal.window.backup.copy.offload.labels.eligible = พร้อมย้ายออกจากเครื่องนี้
+
+journal.window.backup.copy.offload.labels.floor.gb = พื้นที่ว่างขั้นต่ำ
+
+journal.window.backup.copy.offload.labels.floor.short = ขั้นต่ำ
+
+journal.window.backup.copy.offload.labels.known = นับแล้วถึงตอนนี้
+
+journal.window.backup.copy.offload.labels.last.completed = เสร็จล่าสุด
+
+journal.window.backup.copy.offload.labels.last.offload = ย้ายออกครั้งล่าสุด
+
+journal.window.backup.copy.offload.labels.last.restore = กู้คืนครั้งล่าสุด
+
+journal.window.backup.copy.offload.labels.last.verify = การตรวจสอบครั้งล่าสุด
+
+journal.window.backup.copy.offload.labels.projected = บนเครื่องนี้หลังนำออก
+
+journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากเครื่องนี้
+
+journal.window.backup.copy.offload.labels.raw.media = บนเครื่องนี้
+
+journal.window.backup.copy.offload.labels.under.one.mib = ต่ำกว่า 1 { $slot1 }
+
+journal.window.backup.copy.offload.messages.degraded = อ่านบันทึกบางส่วนเกี่ยวกับสิ่งที่อยู่ในข้อมูลสำรองไม่ได้ วันเหล่านี้อาจมีข้อมูลมากกว่าที่แสดง
+
+journal.window.backup.copy.offload.messages.empty.days = ยังไม่มีสื่อที่ย้ายออก
+
+journal.window.backup.copy.offload.messages.incomplete = ไม่มีข้อมูลยอดรวมของสื่อบางส่วน
+
+journal.window.backup.copy.offload.messages.saved = บันทึกแล้ว
+
+journal.window.backup.copy.offload.not.ready = เปิดข้อมูลสำรองที่เข้ารหัสและยืนยันคีย์กู้คืนก่อนใช้การย้ายสื่อออกจากเครื่อง
+
+journal.window.backup.copy.offload.paused.enable.note = สำรองข้อมูลต่อเพื่อเปิดการย้ายสื่อออกจากเครื่อง
+
+journal.window.backup.copy.offload.paused.note = พักการย้ายสื่อออกจากเครื่องพร้อมการสำรองข้อมูล สื่อจะยังอยู่บนเครื่องนี้จนกว่าคุณจะทำต่อ
+
+journal.window.backup.copy.offload.preparation.checking = กำลังตรวจสอบการเตรียมข้อมูล…
+
+journal.window.backup.copy.offload.preparation.failed = ต้องตรวจสอบการเตรียมข้อมูล ดูผลการย้ายออกล่าสุด
+
+journal.window.backup.copy.offload.preparation.finished = ดูผลการย้ายออกล่าสุดและไฟล์ต้นฉบับที่เสนอให้นำออก
+
+journal.window.backup.copy.offload.preparation.pending = ยังไม่มีผลสุดท้าย ตรวจสอบอีกครั้ง
+
+journal.window.backup.copy.offload.preparation.unavailable = ตอนนี้ยืนยันการเตรียมข้อมูลไม่ได้ ตรวจสอบอีกครั้งก่อนเริ่มงานใหม่
+
+journal.window.backup.copy.offload.prepare.hint = เตรียมสำเนาที่เข้ารหัสเพื่อตรวจทาน เลือกไฟล์ต้นฉบับที่จะนำออกในหน้าไฟล์ต้นฉบับ
+
+journal.window.backup.copy.offload.reason.unavailable = ไม่มีข้อมูลสาเหตุที่นี่
+
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = บันทึกข้อมูลสำรองไม่ได้ระบุไฟล์เก็บถาวรที่ต้องใช้กู้คืนไฟล์เหล่านี้
+
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = ข้อมูลสำรองที่เข้ารหัสปฏิเสธคีย์กู้คืนหรือข้อมูลยืนยันตัวตน
+
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = ข้อมูลสำรองที่เข้ารหัสยังไม่พร้อมกู้คืนสื่อ
+
+journal.window.backup.copy.offload.restore.reason.labels.failed = กู้คืนสื่อไม่สำเร็จ
+
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = เพิ่มพื้นที่ว่างบนเครื่องนี้ก่อนกู้คืนสื่อ
+
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = อ่านบันทึกบางส่วนเกี่ยวกับสิ่งที่อยู่ในข้อมูลสำรองไม่ได้ จึงยืนยันไม่ได้ว่าจะกู้คืนครบ ลองอีกครั้งหลังสำรองข้อมูลรอบถัดไป
+
+journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = อ่านสำเนาสื่อที่ journal รุ่นก่อนย้ายออกจากเครื่องไม่ได้ จึงไม่ได้กู้คืน
+
+journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = ตรวจสอบสื่อที่ journal รุ่นก่อนย้ายออกกับข้อมูลสำรองไม่ได้ จึงไม่ได้กู้คืน
+
+journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = สำเนาสื่อที่ journal รุ่นก่อนย้ายออกไม่ตรงกับบันทึก จึงไม่ได้กู้คืน
+
+journal.window.backup.copy.offload.restore.reason.labels.locked = การกู้คืนสื่อกำลังรอให้การดูแลข้อมูลสำรองเสร็จ
+
+journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = กู้คืนสื่อเสร็จแล้ว แต่ยังขาดไฟล์หนึ่ง
+
+journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = ไม่มีข้อมูลให้กู้คืนสำหรับวันนั้น
+
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = ข้อมูลสำรองที่เข้ารหัสหาที่เก็บไม่พบ
+
+journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = มีไฟล์อื่นอยู่ในตำแหน่งของสื่อบางส่วน จึงเก็บไฟล์เดิมไว้และไม่ได้กู้คืนสำเนาจากข้อมูลสำรอง
+
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = ยังไม่สามารถกู้คืนไฟล์ที่ย้ายออกได้ในขณะนี้
+
+journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = ครั้งนี้นำสื่อบางส่วนกลับเข้า journal ไม่ได้และไม่ได้ใส่อะไรแทน ลองอีกครั้งภายหลัง
+
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = วันนั้นไม่มีอยู่บนเครื่องแล้ว
+
+journal.window.backup.copy.offload.restore.reason.labels.timeout = กู้คืนสื่อใช้เวลานานเกินไป ลองอีกครั้งภายหลัง
+
+journal.window.backup.copy.offload.restore.reason.labels.verification.failed = สื่อที่กู้คืนไม่ตรงกับค่าตรวจสอบของข้อมูลสำรอง
+
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = อยู่บนเครื่องนี้แล้ว
+
+journal.window.backup.copy.offload.restore.report.dispositions.conflict = เก็บไฟล์เดิมไว้
+
+journal.window.backup.copy.offload.restore.report.dispositions.published = กู้คืนแล้ว
+
+journal.window.backup.copy.offload.restore.report.dispositions.unattempted = ยังไม่ได้ลอง
+
+journal.window.backup.copy.offload.restore.report.dispositions.unverified = ยังไม่ยืนยันผล
+
+journal.window.backup.copy.offload.restore.report.files = ผลการกู้คืนไฟล์
+
+journal.window.backup.copy.offload.restore.report.held = ยังต้องตรวจสอบ
+
+journal.window.backup.copy.offload.result.labels.error = ไม่สำเร็จ
+
+journal.window.backup.copy.offload.result.labels.ok = เสร็จแล้ว
+
+journal.window.backup.copy.offload.result.labels.partial = เสร็จบางส่วน
+
+journal.window.backup.copy.offload.result.labels.skipped = ไม่ได้ทำงาน
+
+journal.window.backup.copy.offload.result.labels.stalled = ทำไม่เสร็จ
+
+journal.window.backup.copy.offload.result.labels.unknown = ไม่มีข้อมูลผลลัพธ์
+
+journal.window.backup.copy.offload.stakes = หลังจากนี้ ข้อมูลสำรองจะเก็บสำเนาของวันเก่าไว้เพียงชุดเดียว หากทำคีย์กู้คืนหาย จะไม่มีใครกู้คืนได้ แม้แต่ { $slot1 }
+
+journal.window.backup.copy.offload.stakes.v2 = การย้ายสื่อออกจากเครื่องจะตรวจสอบข้อมูลสำรอง แล้วแสดงไฟล์ต้นฉบับเก่าในหน้าไฟล์ต้นฉบับ เครื่องนี้จะยังเก็บทุกอย่างไว้จนกว่าคุณจะอนุมัติในหน้านั้น หลังจากนั้นสำเนาเดียวจะอยู่ในข้อมูลสำรองที่เข้ารหัสและเปิดได้ด้วยคีย์กู้คืนของคุณเท่านั้น
+
+journal.window.backup.copy.offload.stall.reason.labels.archive.failed = เพิ่มสื่อเก่าลงในข้อมูลสำรองที่เข้ารหัสไม่ได้
+
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = ต้องสำรองข้อมูลแบบเข้ารหัสสำเร็จเมื่อไม่นานมานี้ก่อนจึงจะย้ายสื่อออกได้
+
+journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = ต้องตั้งค่าข้อมูลสำรองที่เข้ารหัสให้เสร็จก่อนย้ายสื่อออก
+
+journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = ตรวจสอบสื่อที่สำรองไว้ไม่ได้
+
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = เรียกเครื่องมือตรวจสอบสำหรับการย้ายสื่อออกจากเครื่องไม่ได้
+
+journal.window.backup.copy.offload.stall.reason.labels.locked = การย้ายสื่อออกจากเครื่องกำลังรอให้การดูแลข้อมูลสำรองเสร็จ
+
+journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = การย้ายสื่อออกจากเครื่องหยุดกะทันหัน ลองอีกครั้งหลังการดูแลข้อมูลสำรอง
+
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = ตรวจสอบข้อมูลสำรองไม่สำเร็จ การย้ายสื่อออกจากเครื่องจะรอจนกว่าการตรวจสอบจะผ่าน
+
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = ต้องตรวจสอบข้อมูลสำรองก่อนเริ่มย้ายสื่อออก
+
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = เลยกำหนดตรวจสอบข้อมูลสำรองแล้ว การย้ายสื่อออกจากเครื่องจะรอผลตรวจครั้งใหม่
+
+journal.window.backup.copy.offload.stalled.lead = ย้ายออกไม่สำเร็จ
+
+journal.window.backup.copy.offload.title = การย้ายสื่อออกจากเครื่อง
+
+journal.window.backup.copy.offload.unavailable.lead = ตอนนี้อ่านสถานะการย้ายสื่อออกจากเครื่องไม่ได้
+
+journal.window.backup.copy.offload.unsupported = การย้ายสื่อออกจากเครื่องใช้งานไม่ได้บนอุปกรณ์นี้
+
+journal.window.backup.copy.offload.verification.integrity.failed = สำเนาข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย
+
+journal.window.backup.copy.operation.reason.labels.auth.failed = คีย์กู้คืนนี้เปิดข้อมูลสำรองไม่ได้ ตรวจสอบคีย์ก่อน แล้วตรวจสอบรายละเอียดปลายทาง
+
+journal.window.backup.copy.operation.reason.labels.backup.busy = มีงานสำรองข้อมูลอื่นกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = ยืนยันคีย์กู้คืนก่อนเปิดการสำรองข้อมูล
+
+journal.window.backup.copy.operation.reason.labels.backup.only.held = สื่อบางส่วนมีสำเนาอยู่ในข้อมูลสำรองเท่านั้น จึงไม่ได้เปลี่ยนแปลงข้อมูลสำรอง กู้คืนทั้งหมดก่อน แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = สื่อเก่าบางส่วนมีสำเนาอยู่ในข้อมูลสำรองเท่านั้น และจับคู่กับไฟล์ที่บันทึกไว้บนเครื่องนี้ไม่ได้ จึงกู้คืนไม่ได้และไม่มีการเปลี่ยนแปลงข้อมูลสำรอง หากย้ายหรือคัดลอก journal ให้นำวันที่ขาดหายกลับมาก่อน แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = ดำเนินการกับข้อมูลสำรองไม่สำเร็จ ตรวจสอบคีย์กู้คืนและปลายทาง แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.backup.paused = พักการสำรองข้อมูลแล้ว ให้สำรองข้อมูลต่อ แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = ติดต่อบริการสำรองข้อมูลไม่ได้ เริ่มบริการแล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = กู้คืน journal ของคุณแล้ว แต่สร้างประวัติข้อมูลร่างกายจาก journal ไม่ได้ การกู้คืนจึงยังไม่เสร็จ
+
+journal.window.backup.copy.operation.reason.labels.broker.error = ข้อมูลสำรองที่เข้ารหัสไม่ได้ส่งการตั้งค่าที่ใช้ได้กลับมา ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.operation.reason.labels.broker.unreachable = ติดต่อข้อมูลสำรองที่เข้ารหัสไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.cleanup.pending = ยืนยันไม่ได้ว่างานสำรองข้อมูลหยุดแล้ว การดำเนินการอื่นกับข้อมูลสำรองกำลังรอ
+
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = การตั้งค่าข้อมูลสำรองไม่ครบ journal จึงเข้าถึงไม่ได้และไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
+
+journal.window.backup.copy.operation.reason.labels.expired = การอนุมัติใช้เวลานานเกินไป ลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.failed = ดำเนินการกับข้อมูลสำรองไม่สำเร็จ ตรวจสอบคีย์กู้คืนและปลายทาง แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.incomplete = ดำเนินการกับข้อมูลสำรองไม่เสร็จ คุณลองอีกครั้งได้
+
+journal.window.backup.copy.operation.reason.labels.integrity.failed = กู้คืน journal ของคุณลงในเครื่องนี้แล้ว แต่สำเนาข้อมูลสำรองไม่ผ่านการตรวจความสมบูรณ์และอาจเสียหาย
+
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = กู้คืน journal ของคุณลงในเครื่องนี้แล้ว แต่ตรวจความสมบูรณ์ไม่ได้ (ข้อมูลสำรองกำลังใช้งานหรือหมดเวลารอ) จึงยังไม่ได้ยืนยันสำเนาข้อมูลสำรอง
+
+journal.window.backup.copy.operation.reason.labels.invalid.config.value = ใช้จำนวนเต็มตั้งแต่ 0 ขึ้นไป แล้วบันทึกอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.invalid.key = คีย์กู้คืนนี้เปิดข้อมูลสำรองไม่ได้ ป้อนคีย์จากสำเนาที่บันทึกไว้อีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.invalid.operation.for.state = ทำขั้นตอนการตั้งค่าข้อมูลสำรองปัจจุบันให้เสร็จ แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.invalid.request.value = ตรวจสอบรายละเอียดปลายทางแล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.locked = ปลายทางกำลังใช้งานอยู่ ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.operation.reason.labels.malformed = อ่านการตอบกลับไม่ได้ อัปเดต journal ของคุณ แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.missing.required.field = กรอกช่องที่ต้องกรอก แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.network.error = ติดต่อหน้าบริการไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = บันทึกว่าย้ายสื่อใดไปเก็บในข้อมูลสำรองหายไปหรืออ่านไม่ได้ จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง หากย้ายหรือคัดลอก journal ให้นำโฟลเดอร์ health กลับมาก่อน แล้วลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = ข้อมูลที่ป้อนไม่ตรงกับคีย์กู้คืน ป้อนคีย์จากสำเนาที่บันทึกไว้อีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.repo.missing = ไม่พบที่เก็บข้อมูลสำรองที่ปลายทางนั้น
+
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = ที่เก็บต้องขึ้นต้นด้วย { $slot1 } หรือ { $slot2 } ให้ตรงกับประเภทพื้นที่จัดเก็บที่เลือก (เช่น { $slot3 } หรือ { $slot4 })
+
+journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = การอนุมัติใช้เวลานานเกินไป ลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.storage.unreached = การปิดและลบข้อมูลสำรองหยุดก่อนที่จะลบอะไร คุณจึงลองอีกครั้งได้อย่างปลอดภัย
+
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ไม่พบโปรแกรมสำรองข้อมูลที่มากับ journal จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
+
+journal.window.backup.copy.operation.reason.labels.timeout = ปลายทางตอบกลับช้าเกินไป ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.copy.phase.labels.cleanup.pending = ต้องตรวจสอบข้อมูลสำรอง
+
+journal.window.backup.copy.phase.labels.degraded = กู้คืนแล้ว แต่ยังไม่ได้ตรวจสอบ
+
+journal.window.backup.copy.phase.labels.done = เสร็จแล้ว
+
+journal.window.backup.copy.phase.labels.empty = ยังไม่ได้ตั้งค่า
+
+journal.window.backup.copy.phase.labels.error = ทำไม่เสร็จ
+
+journal.window.backup.copy.phase.labels.loading = กำลังโหลด…
+
+journal.window.backup.copy.phase.labels.refused = ไม่สามารถกู้คืนได้
+
+journal.window.backup.copy.phase.labels.restoring = กำลังกู้คืน journal ของคุณ…
+
+journal.window.backup.copy.phase.labels.rotating = กำลังสร้างคีย์กู้คืนใหม่…
+
+journal.window.backup.copy.phase.labels.setting.up = กำลังตั้งค่าข้อมูลสำรองของคุณ…
+
+journal.window.backup.copy.phase.labels.tearing.down = กำลังปิด…
+
+journal.window.backup.copy.restore.expectation = การกู้คืนข้อมูลจำนวนมากอาจใช้เวลาสักพัก คุณเปิดหน้านี้ทิ้งไว้ได้ขณะกู้คืน
+
+journal.window.backup.copy.restore.hosted.byo.desc = พื้นที่จัดเก็บของคุณเอง ใช้ข้อมูลยืนยันตัวตนที่คุณให้เพื่อเข้าถึง
+
+journal.window.backup.copy.restore.hosted.choose.lane = สำเนาที่เข้ารหัสที่คุณจะกู้คืนอยู่ที่ไหน?
+
+journal.window.backup.copy.restore.hosted.errors.auth.failed = คีย์กู้คืนนี้เปิดข้อมูลสำรองไม่ได้ ตรวจสอบคีย์ แล้วลองลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.backup.copy.restore.hosted.errors.cancelled = ยกเลิกการกู้คืนแล้ว คุณลองอีกครั้งได้
+
+journal.window.backup.copy.restore.hosted.key.label = คีย์กู้คืนของคุณ
+
+journal.window.backup.copy.restore.hosted.key.reassurance = journal นี้ใช้คีย์ของคุณและจะไม่ส่งไปยัง { $slot1 }
+
+journal.window.backup.copy.restore.hosted.key.required = ป้อนคีย์กู้คืนก่อนดำเนินการต่อ
+
+journal.window.backup.copy.restore.hosted.lane.intro = ป้อนคีย์กู้คืน แล้วลงชื่อเข้าใช้หน้าบริการและยืนยันการกู้คืน
+
+journal.window.backup.copy.restore.hosted.lane.title = กู้คืนจาก { $slot1 }
+
+journal.window.backup.copy.restore.hosted.operated.desc = พื้นที่จัดเก็บที่ { $slot1 } ดูแล เข้าถึงผ่านหน้าบริการ
+
+journal.window.backup.copy.restore.hosted.popup.preflight.failed = หน้าต่างลงชื่อเข้าใช้ไม่เปิดขึ้น ลองอีกครั้งและตรวจสอบว่าเบราว์เซอร์บล็อกหน้าต่างหรือไม่
+
+journal.window.backup.copy.restore.hosted.primary = ลงชื่อเข้าใช้เพื่อกู้คืน →
+
+journal.window.backup.copy.restore.hosted.reopen = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.backup.copy.restore.hosted.state.b = กำลังรอให้คุณอนุมัติการกู้คืนในหน้าบริการ…
+
+journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ลบสำเนานั้นเมื่อครบ 30 วันหลังหยุดใช้ข้อมูลสำรองที่เข้ารหัส
+
+journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } ไม่มีสำเนาที่เข้ารหัสสำหรับข้อมูลการลงชื่อเข้าใช้ที่คุณใช้
+
+journal.window.backup.copy.restore.hosted.status.retryable = เกิดข้อผิดพลาด คุณลองอีกครั้งได้
+
+journal.window.backup.copy.service.name = ข้อมูลสำรองที่เข้ารหัส
+
+journal.window.backup.copy.status.last.backup.never.run = ไม่มีประวัติการสำรองข้อมูลที่เสร็จแล้วบนเครื่องนี้
+
+journal.window.backup.detail.bin.directory = ไฟล์ปฏิบัติการปัจจุบันไม่ได้อยู่ในไดเรกทอรี { $bin_directory }
+
+journal.window.backup.detail.bin.parent = ไฟล์ปฏิบัติการปัจจุบันไม่มีไดเรกทอรีแม่
+
+journal.window.backup.detail.package.root = ไม่พบไดเรกทอรีรากของแพ็กเกจ
+
+journal.window.backup.detail.path.line.break = พาธ journal มีการขึ้นบรรทัดใหม่
+
+journal.window.backup.erasure.paused.count = { $things_quantity ->
+       *[other] รายการที่ลบแล้ว { $things } รายการกำลังรอให้นำออกจากข้อมูลสำรองเมื่อคุณสำรองข้อมูลต่อ
+    }
+
+journal.window.backup.erasure.running.count = { $things_quantity ->
+       *[other] กำลังนำรายการที่ลบแล้ว { $things } รายการออกจากข้อมูลสำรอง…
+    }
+
+journal.window.backup.link.label.backup.details.in.health = รายละเอียดการสำรองข้อมูลในสถานะระบบ →
+
+journal.window.backup.link.label.backup.details.in.status = รายละเอียดการสำรองข้อมูลในสถานะ →
+
+journal.window.backup.link.label.open.export = เปิดหน้าส่งออก
+
+journal.window.backup.notice.failure.auth.failed = คีย์ของ journal เปิดข้อมูลสำรองที่ปลายทางไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อตรวจสอบ
+
+journal.window.backup.notice.failure.binding.invalid = การเชื่อมโยง journal กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.broker.unreachable = ติดต่อข้อมูลสำรองที่เข้ารหัสไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.hosted.entitlement.inactive = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.locked = ปลายทางกำลังดูแลข้อมูลสำรองอยู่ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.rclone.unavailable = ส่วนที่จำเป็นต่อการสำรองข้อมูลที่เข้ารหัสหายไปจากที่ที่ journal ทำงาน เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.repo.missing = ไม่พบข้อมูลสำรองที่ปลายทาง เปิดหน้าสำรองข้อมูลเพื่อตรวจสอบ
+
+journal.window.backup.notice.failure.repository.unsupported = ที่เก็บในการตั้งค่าข้อมูลสำรองไม่ตรงกับพื้นที่จัดเก็บ เปิดหน้าสำรองข้อมูลเพื่อเปลี่ยน
+
+journal.window.backup.notice.failure.restic.unavailable = สำรองข้อมูลแบบเข้ารหัสในที่ที่ journal ทำงานไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.timeout = หมดเวลารอการดำเนินการครั้งล่าสุด เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.failure.unknown = การดำเนินการครั้งล่าสุดหยุดเพราะข้อผิดพลาด เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.recovery.complete = การสำรองข้อมูลครั้งล่าสุดเสร็จแล้ว เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.recovery.incomplete = การสำรองข้อมูลครั้งล่าสุดเสร็จแล้ว แต่อ่าน journal บางส่วนไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+
+journal.window.backup.notice.title.cleared = การสำรองข้อมูลทำงานแล้ว
+
+journal.window.backup.notice.title.raised = การสำรองข้อมูลไม่สำเร็จหลายครั้ง
+
+journal.window.backup.offload.capacity.suggested = แนะนำ: { $suggested_size }
+
+journal.window.backup.offload.days.show.all = { $days_quantity ->
+       *[other] แสดงทั้งหมด { $days } วัน
+    }
+
+journal.window.backup.offload.restore.capacity.expectation = กำลังกู้คืน { $restore_size } จากข้อมูลสำรอง การกู้คืนข้อมูลจำนวนมากอาจใช้เวลาสักพัก
+
+journal.window.backup.offload.restore.day.accessible.name = กู้คืนวันนี้: { $day }
+
+journal.window.backup.offload.restore.effects = { $files_quantity ->
+       *[other] ไฟล์ที่กู้คืนแล้ว: { $files } · เพิ่มลงในเครื่องนี้: { $size }
+    }
+
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = เริ่มสำรองข้อมูลไม่ได้เพราะบริการเบื้องหลังของ journal ไม่ทำงาน เริ่มบริการแล้วลองอีกครั้ง
+
+journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = ตั้งค่าข้อมูลสำรองที่นั่นไม่ได้ ไม่ได้บันทึกอะไร
+
+journal.window.backup.response.backup.refusal.a.required.field.is.missing = ยังไม่ได้กรอกช่องที่ต้องกรอก
+
+journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = ต้องยืนยันคีย์กู้คืนก่อนเปิดการสำรองข้อมูล
+
+journal.window.backup.response.backup.refusal.detail.backup.is.disabled = ปิดใช้งานการสำรองข้อมูลแล้ว
+
+journal.window.backup.response.backup.refusal.detail.backup.is.off = ปิดการสำรองข้อมูลอยู่
+
+journal.window.backup.response.backup.refusal.detail.backup.is.paused = พักการสำรองข้อมูลแล้ว
+
+journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = ไม่พบคีย์สำรองข้อมูล
+
+journal.window.backup.response.backup.refusal.detail.configure.a.destination.first = ตั้งค่าปลายทางก่อน
+
+journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destination.to = การสำรองข้อมูลบนระบบที่โฮสต์ไม่มีปลายทางให้เปลี่ยน
+
+journal.window.backup.response.backup.refusal.detail.invalid.region = ภูมิภาคไม่ถูกต้อง
+
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = การย้ายสื่อออกจากเครื่องใช้งานไม่ได้บนอุปกรณ์นี้
+
+journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = ยังไม่มีคีย์กู้คืน
+
+journal.window.backup.response.backup.refusal.detail.nothing.was.saved = ไม่ได้บันทึกอะไร
+
+journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = ยังไม่ได้เปิดการสำรองข้อมูลไปยังพื้นที่จัดเก็บของคุณเอง
+
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = ที่เก็บต้องขึ้นต้นด้วยชื่อประเภทพื้นที่จัดเก็บ
+
+journal.window.backup.response.backup.refusal.detail.unsupported.backend = ไม่รองรับพื้นที่จัดเก็บประเภทนี้
+
+journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ใช้ขั้นตอนเตรียมกู้คืนจากระบบที่โฮสต์
+
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+
+journal.window.backup.response.backup.refusal.restore.couldn.t.start = เริ่มกู้คืนไม่ได้
+
+journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = ใช้การดำเนินการนั้นในสถานะปัจจุบันไม่ได้
+
+journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = ใช้วันนั้นไม่ได้
+
+journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = ข้อมูลที่ป้อนไม่ตรงกับคีย์กู้คืน
+
+journal.window.backup.response.backup.refusal.that.request.didn.t.finish = คำขอนั้นดำเนินการไม่เสร็จ
+
+journal.window.backup.response.backup.refusal.that.s.a.different.repository.confirm = นั่นเป็นที่เก็บอื่น ยืนยันการเปลี่ยนแปลงเพื่อใช้ที่เก็บนั้น
+
+journal.window.backup.response.backup.refusal.that.s.already.your.destination = คุณใช้ปลายทางนี้อยู่แล้ว
+
+journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = บันทึกการตั้งค่านั้นไม่ได้เพราะมีค่าหนึ่งไม่ถูกต้อง
+
+journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.couldn = เตรียมกู้คืนจากข้อมูลสำรองที่เข้ารหัสไม่ได้
+
+journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = กู้คืนจากข้อมูลสำรองที่เข้ารหัสไม่เสร็จ
+
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = journal นี้เชื่อมโยงกับการสำรองข้อมูลบนระบบที่โฮสต์แล้ว
+
+journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = journal นี้ต้องเริ่มขั้นตอนส่งต่อการกู้คืนจากระบบที่โฮสต์ก่อน
+
+journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = คีย์ของ journal นี้เปิดข้อมูลสำรองที่นั่นไม่ได้
+
+journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = เข้าถึงปลายทางข้อมูลสำรองได้ แต่ต้องตั้งค่า
+
+journal.window.backup.response.destination.result.message.backup.repository.is.reachable = เข้าถึงที่เก็บข้อมูลสำรองได้
+
+journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = ติดต่อปลายทางข้อมูลสำรองไม่ได้
+
+journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly = ที่เก็บถูกล็อก ลองอีกครั้งในอีกสักครู่
+
+journal.window.backup.response.destination.result.message.repository.password.was.rejected = รหัสผ่านของที่เก็บถูกปฏิเสธ
+
+journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials = ปลายทางปฏิเสธข้อมูลยืนยันตัวตน
+
+journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a = ข้อมูลยืนยันตัวตนนี้เปิดบักเก็ตชื่อนั้นไม่ได้
+
+journal.window.backup.response.detail.missing.field = ขาด{ $slot1 }{ $name }
+
+journal.window.backup.response.detail.missing.request.body = ไม่มีเนื้อหาคำขอ
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = กำลังเตรียมส่งต่อการกู้คืนจากระบบที่โฮสต์อยู่แล้ว
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = สิทธิ์ส่งต่อการกู้คืนจากระบบที่โฮสต์หมดอายุแล้ว
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.is = สิทธิ์ส่งต่อการกู้คืนจากระบบที่โฮสต์ไม่ถูกต้อง
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.is.not = การส่งต่อการกู้คืนจากระบบที่โฮสต์ยังไม่พร้อมสำหรับขั้นตอนนี้
+
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.restore.handoff.is.no = การส่งต่อการกู้คืนจากระบบที่โฮสต์รายการนี้ไม่ใช่รายการปัจจุบันแล้ว
+
+journal.window.backup.response.offload.change.partial = เปลี่ยนการตั้งค่าการย้ายสื่อออกจากเครื่องไม่เสร็จ โหลดใหม่ก่อนลองอีกครั้ง
+
+journal.window.backup.response.pause.message = พักการสำรองข้อมูลแล้ว ให้สำรองข้อมูลต่อก่อน
+
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = บักเก็ต B2 ของคุณเพียงซ่อนไฟล์ที่ลบ เว้นแต่มีกฎวงจรชีวิตสำหรับทั้งบักเก็ตที่นำไฟล์ออก สำเนาข้อมูลสำรองจึงยังอยู่จนกว่าคุณจะเพิ่มกฎหรือลบสำเนาเอง
+
+journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = บักเก็ตล็อกไฟล์เพื่อป้องกันการลบได้ สำเนาข้อมูลสำรองจึงยังอยู่จนกว่าล็อกจะสิ้นสุดและคุณลบไฟล์รุ่นเหล่านั้น หรือกฎของผู้ให้บริการนำออก
+
+journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = journal ของคุณตรวจสอบไม่ได้ว่าพื้นที่จัดเก็บเก็บไฟล์ที่ลบไว้หรือไม่ ตรวจสอบการเก็บรุ่นไฟล์ กฎวงจรชีวิต และการล็อกของบักเก็ตเพื่อให้แน่ใจว่าข้อมูลสำรองถูกลบแล้ว
+
+journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = พื้นที่จัดเก็บเก็บรุ่นก่อนหน้าของไฟล์ที่ลบ สำเนาข้อมูลสำรองจึงยังอยู่ในบักเก็ตจนกว่าคุณจะลบรุ่นเหล่านั้นหรือกฎของผู้ให้บริการนำออก
+
+journal.window.backup.response.tool.manifest.invalid = การติดตั้ง journal เสียหายบางส่วน ติดตั้ง journal ใหม่
+
+journal.window.backup.response.tool.manifest.missing = การติดตั้ง journal ขาดหายบางส่วน ติดตั้ง journal ใหม่
+
+journal.window.backup.response.tool.member.unreadable = อ่านบางส่วนของการติดตั้ง journal ไม่ได้ หากยังเกิดขึ้นอีก ให้ติดตั้ง journal ใหม่
+
+journal.window.backup.response.tool.package.mismatch = การติดตั้ง journal ไม่ตรงกัน หากเพิ่งอัปเดต ให้เริ่ม journal ใหม่ หากไม่ได้เพิ่งอัปเดต ให้ติดตั้งใหม่
+
+journal.window.backup.response.tool.restart.update = เริ่ม journal ใหม่เพื่อให้อัปเดตเสร็จสมบูรณ์
+
+journal.window.backup.response.tool.screen.ocr.unavailable = การอ่านอักขระบนหน้าจอด้วย OCR ใช้ไม่ได้บนแพลตฟอร์มนี้
+
+journal.window.backup.response.tool.unsafe.path = การติดตั้ง journal บางส่วนผิดปกติ ติดตั้ง journal ใหม่
+
+journal.window.backup.response.tool.unsupported.location = journal ชุดนี้ไม่ได้ทำงานจากแพ็กเกจที่ติดตั้ง จึงตรวจไฟล์ไม่ได้
+
+journal.window.backup.response.tool.wrong.product = สิ่งที่ติดตั้งที่นี่ไม่ใช่ journal ติดตั้ง journal ใหม่
+
+journal.window.backup.response.tool.wrong.target = journal ของคุณสร้างมาสำหรับคอมพิวเตอร์ชนิดอื่น ติดตั้งรุ่นสำหรับเครื่องนี้
+
+journal.window.backup.status.activity.active.label = { $operation_kind ->
+    [setup] กำลังตั้งค่าการสำรองข้อมูล
+    [rotate] กำลังเปลี่ยนคีย์กู้คืน
+    [stop] กำลังปิดการสำรองข้อมูล
+    [restore] กำลังกู้คืน
+    [prepare] กำลังเตรียมสำเนา
+   *[approve] กำลังอนุมัติไฟล์เก็บถาวร
+    }
+
+journal.window.backup.status.activity.active.sentence = { $operation_kind ->
+    [setup] กำลังตั้งค่าการสำรองข้อมูล
+    [rotate] กำลังเปลี่ยนคีย์กู้คืน
+    [stop] กำลังปิดการสำรองข้อมูล
+    [restore] กำลังกู้คืน
+    [prepare] กำลังเตรียมสำเนา
+   *[approve] กำลังอนุมัติไฟล์เก็บถาวร
+    }
+
+journal.window.backup.status.activity.cancelled.label = { $operation_kind ->
+    [setup] ยกเลิกการตั้งค่าการสำรองข้อมูลแล้ว
+    [rotate] ยกเลิกการเปลี่ยนคีย์กู้คืนแล้ว
+    [stop] ยกเลิกการปิดการสำรองข้อมูลแล้ว
+    [restore] ยกเลิกการกู้คืนแล้ว
+    [prepare] ยกเลิกการเตรียมสำเนาแล้ว
+   *[approve] ยกเลิกการอนุมัติไฟล์เก็บถาวรแล้ว
+    }
+
+journal.window.backup.status.activity.cancelled.sentence = { $operation_kind ->
+    [setup] ยกเลิกการตั้งค่าการสำรองข้อมูลแล้ว
+    [rotate] ยกเลิกการเปลี่ยนคีย์กู้คืนแล้ว
+    [stop] ยกเลิกการปิดการสำรองข้อมูลแล้ว
+    [restore] ยกเลิกการกู้คืนแล้ว
+    [prepare] ยกเลิกการเตรียมสำเนาแล้ว
+   *[approve] ยกเลิกการอนุมัติไฟล์เก็บถาวรแล้ว
+    }
+
+journal.window.backup.status.activity.cancelling.label = { $operation_kind ->
+    [setup] กำลังยกเลิกการตั้งค่าการสำรองข้อมูล
+    [rotate] กำลังยกเลิกการเปลี่ยนคีย์กู้คืน
+    [stop] กำลังยกเลิกการปิดการสำรองข้อมูล
+    [restore] กำลังยกเลิกการกู้คืน
+    [prepare] กำลังยกเลิกการเตรียมสำเนา
+   *[approve] กำลังยกเลิกการอนุมัติไฟล์เก็บถาวร
+    }
+
+journal.window.backup.status.activity.cancelling.sentence = { $operation_kind ->
+    [setup] กำลังยกเลิกการตั้งค่าการสำรองข้อมูล
+    [rotate] กำลังยกเลิกการเปลี่ยนคีย์กู้คืน
+    [stop] กำลังยกเลิกการปิดการสำรองข้อมูล
+    [restore] กำลังยกเลิกการกู้คืน
+    [prepare] กำลังยกเลิกการเตรียมสำเนา
+   *[approve] กำลังยกเลิกการอนุมัติไฟล์เก็บถาวร
+    }
+
+journal.window.backup.status.activity.cleanup.label = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูล: รอการล้างข้อมูล
+    [rotate] เปลี่ยนคีย์กู้คืน: รอการล้างข้อมูล
+    [stop] ปิดการสำรองข้อมูล: รอการล้างข้อมูล
+    [restore] กู้คืน: รอการล้างข้อมูล
+    [prepare] เตรียมสำเนา: รอการล้างข้อมูล
+   *[approve] อนุมัติไฟล์เก็บถาวร: รอการล้างข้อมูล
+    }
+
+journal.window.backup.status.activity.cleanup.sentence = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูล: รอการล้างข้อมูล
+    [rotate] เปลี่ยนคีย์กู้คืน: รอการล้างข้อมูล
+    [stop] ปิดการสำรองข้อมูล: รอการล้างข้อมูล
+    [restore] กู้คืน: รอการล้างข้อมูล
+    [prepare] เตรียมสำเนา: รอการล้างข้อมูล
+   *[approve] อนุมัติไฟล์เก็บถาวร: รอการล้างข้อมูล
+    }
+
+journal.window.backup.status.activity.completed.label = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูลเสร็จแล้ว
+    [rotate] เปลี่ยนคีย์กู้คืนเสร็จแล้ว
+    [stop] ปิดการสำรองข้อมูลเสร็จแล้ว
+    [restore] กู้คืนเสร็จแล้ว
+    [prepare] เตรียมสำเนาเสร็จแล้ว
+   *[approve] อนุมัติไฟล์เก็บถาวรเสร็จแล้ว
+    }
+
+journal.window.backup.status.activity.degraded.label = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูลเสร็จแล้ว แต่พบปัญหา
+    [rotate] เปลี่ยนคีย์กู้คืนเสร็จแล้ว แต่พบปัญหา
+    [stop] ปิดการสำรองข้อมูลเสร็จแล้ว แต่พบปัญหา
+    [restore] กู้คืนเสร็จแล้ว แต่พบปัญหา
+    [prepare] เตรียมสำเนาเสร็จแล้ว แต่พบปัญหา
+   *[approve] อนุมัติไฟล์เก็บถาวรเสร็จแล้ว แต่พบปัญหา
+    }
+
+journal.window.backup.status.activity.degraded.sentence = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูลเสร็จแล้ว แต่พบปัญหา
+    [rotate] เปลี่ยนคีย์กู้คืนเสร็จแล้ว แต่พบปัญหา
+    [stop] ปิดการสำรองข้อมูลเสร็จแล้ว แต่พบปัญหา
+    [restore] กู้คืนเสร็จแล้ว แต่พบปัญหา
+    [prepare] เตรียมสำเนาเสร็จแล้ว แต่พบปัญหา
+   *[approve] อนุมัติไฟล์เก็บถาวรเสร็จแล้ว แต่พบปัญหา
+    }
+
+journal.window.backup.status.activity.failed.label = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูลไม่เสร็จ
+    [rotate] เปลี่ยนคีย์กู้คืนไม่เสร็จ
+    [stop] ปิดการสำรองข้อมูลไม่เสร็จ
+    [restore] กู้คืนไม่เสร็จ
+    [prepare] เตรียมสำเนาไม่เสร็จ
+   *[approve] อนุมัติไฟล์เก็บถาวรไม่เสร็จ
+    }
+
+journal.window.backup.status.activity.failed.sentence = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูลไม่เสร็จ
+    [rotate] เปลี่ยนคีย์กู้คืนไม่เสร็จ
+    [stop] ปิดการสำรองข้อมูลไม่เสร็จ
+    [restore] กู้คืนไม่เสร็จ
+    [prepare] เตรียมสำเนาไม่เสร็จ
+   *[approve] อนุมัติไฟล์เก็บถาวรไม่เสร็จ
+    }
+
+journal.window.backup.status.activity.refused.label = { $operation_kind ->
+    [setup] เริ่มตั้งค่าการสำรองข้อมูลไม่ได้
+    [rotate] เริ่มเปลี่ยนคีย์กู้คืนไม่ได้
+    [stop] เริ่มปิดการสำรองข้อมูลไม่ได้
+    [restore] เริ่มกู้คืนไม่ได้
+    [prepare] เริ่มเตรียมสำเนาไม่ได้
+   *[approve] เริ่มอนุมัติไฟล์เก็บถาวรไม่ได้
+    }
+
+journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
+    [setup] เริ่มตั้งค่าการสำรองข้อมูลไม่ได้
+    [rotate] เริ่มเปลี่ยนคีย์กู้คืนไม่ได้
+    [stop] เริ่มปิดการสำรองข้อมูลไม่ได้
+    [restore] เริ่มกู้คืนไม่ได้
+    [prepare] เริ่มเตรียมสำเนาไม่ได้
+   *[approve] เริ่มอนุมัติไฟล์เก็บถาวรไม่ได้
+    }
+
+journal.window.backup.status.activity.subscription.label = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูล: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [rotate] เปลี่ยนคีย์กู้คืน: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [stop] ปิดการสำรองข้อมูล: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [restore] กู้คืน: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [prepare] เตรียมสำเนา: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+   *[approve] อนุมัติไฟล์เก็บถาวร: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    }
+
+journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
+    [setup] ตั้งค่าการสำรองข้อมูล: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [rotate] เปลี่ยนคีย์กู้คืน: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [stop] ปิดการสำรองข้อมูล: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [restore] กู้คืน: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    [prepare] เตรียมสำเนา: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+   *[approve] อนุมัติไฟล์เก็บถาวร: รอให้ดำเนินการต่อจนเสร็จในหน้าบริการ
+    }
+
+journal.window.backup.status.attempt.earlier.setup = การสำรองข้อมูลครั้งล่าสุดที่บันทึกไว้ใช้ปลายทางหรือข้อมูลยืนยันตัวตนชุดอื่น
+
+journal.window.backup.status.backup.off = ปิดการสำรองข้อมูลอยู่
+
+journal.window.backup.status.backup.off.superseded = ปิดการสำรองข้อมูลอยู่ journal ของคุณอีกชุดรับหน้าที่สำรองข้อมูลแบบเข้ารหัสแล้ว
+
+journal.window.backup.status.check.result.date.known.label = { $outcome ->
+    [completed] เสร็จแล้ว · { $recorded_at }
+    [failed] ไม่สำเร็จ · { $recorded_at }
+    [never-recorded] ไม่มีประวัติการทำงานจนเสร็จ · { $recorded_at }
+   *[could-not-run] เริ่มไม่ได้ · { $recorded_at }
+    }
+
+journal.window.backup.status.check.result.date.known.sentence = { $outcome ->
+    [completed] เสร็จแล้ว · { $recorded_at }
+    [failed] ไม่สำเร็จ · { $recorded_at }
+    [never-recorded] ไม่มีประวัติการทำงานจนเสร็จ · { $recorded_at }
+   *[could-not-run] เริ่มไม่ได้ · { $recorded_at }
+    }
+
+journal.window.backup.status.check.result.date.unknown.label = { $outcome ->
+    [completed] เสร็จแล้ว ไม่ทราบวันที่
+    [failed] ไม่สำเร็จ ไม่ทราบวันที่
+    [never-recorded] ไม่มีประวัติการทำงานจนเสร็จ ไม่ทราบวันที่
+   *[could-not-run] เริ่มไม่ได้ ไม่ทราบวันที่
+    }
+
+journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
+    [completed] เสร็จแล้ว ไม่ทราบวันที่
+    [failed] ไม่สำเร็จ ไม่ทราบวันที่
+    [never-recorded] ไม่มีประวัติการทำงานจนเสร็จ ไม่ทราบวันที่
+   *[could-not-run] เริ่มไม่ได้ ไม่ทราบวันที่
+    }
+
+journal.window.backup.status.copy.setup = { $state ->
+    [current] สำเนานี้ใช้ปลายทางและข้อมูลยืนยันตัวตนสำหรับสำรองข้อมูลชุดปัจจุบัน
+    [earlier] สำเนานี้ใช้ปลายทางหรือข้อมูลยืนยันตัวตนสำหรับสำรองข้อมูลชุดอื่น
+   *[unknown] journal ระบุไม่ได้ว่าสำเนานี้ใช้ปลายทางและข้อมูลยืนยันตัวตนชุดปัจจุบันหรือไม่
+    }
+
+journal.window.backup.status.fact.last.check = การสุ่มตรวจครั้งล่าสุด
+
+journal.window.backup.status.fact.last.success = สำเนาล่าสุดที่สำรองสำเร็จ
+
+journal.window.backup.status.fact.latest.attempt = การดำเนินการครั้งล่าสุด
+
+journal.window.backup.status.fact.name = การสำรองข้อมูล
+
+journal.window.backup.status.fact.none.reported = ไม่มีรายงาน
+
+journal.window.backup.status.fact.off = ปิด
+
+journal.window.backup.status.fact.on = เปิด
+
+journal.window.backup.status.fact.operation = การดำเนินการ
+
+journal.window.backup.status.last.attempt.completed.date = การสำรองข้อมูลครั้งล่าสุดเสร็จแล้วเมื่อ { $completed_at }
+
+journal.window.backup.status.outcome.unknown = ไม่ทราบ
+
+journal.window.backup.status.paused.label.date = คุณพักไว้เมื่อ { $paused_at }
+
+journal.window.backup.status.paused.on.date = คุณพักการสำรองข้อมูลเมื่อ { $paused_at }
+
+journal.window.backup.status.schedule.configuration = { $state ->
+    [scheduled] ตั้งเวลาสำรองข้อมูลอัตโนมัติไว้แล้ว
+    [off] ไม่ได้ตั้งเวลาสำรองข้อมูลอัตโนมัติ
+   *[unknown] ไม่ทราบกำหนดการสำรองข้อมูลอัตโนมัติ
+    }
+
+journal.window.backup.status.visible.text.technical.details = รายละเอียดทางเทคนิค
+
+journal.window.backup.status.window.explanation.another.copy.of.your.journal.took = journal ของคุณอีกชุดรับหน้าที่สำรองข้อมูลแบบเข้ารหัสแล้ว
+
+journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = เปิดการสำรองข้อมูลอยู่ ไม่ทราบผลการสำรองข้อมูลครั้งล่าสุด
+
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = ตอนนี้ไม่มีข้อมูลสถานะการสำรองข้อมูล
+
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = การสำรองข้อมูลที่เข้ารหัสเข้าถึงพื้นที่จัดเก็บจากเครื่องนี้ไม่ได้
+
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = สำรองข้อมูลแบบเข้ารหัสบนเครื่องนี้ไม่ได้
+
+journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ติดต่อข้อมูลสำรองที่เข้ารหัสไม่ได้
+
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ข้อมูลสำรองที่เข้ารหัสไม่ได้ส่งการตั้งค่าที่ใช้ได้กลับมา
+
+journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+
+journal.window.backup.status.window.explanation.it.ran.out.of.time = หมดเวลารอ
+
+journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = คุณพักไว้ ไม่ทราบวันที่
+
+journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = อ่าน journal ของคุณบางส่วนไม่ได้ สำเนาที่เก็บไว้จึงไม่ครบ
+
+journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
+
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = ล็อกการสำรองข้อมูลถูกใช้งานอยู่แล้ว
+
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = เครื่องมือสำรองข้อมูลหยุดโดยไม่ระบุสาเหตุ
+
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = เครื่องมือสำรองข้อมูลหยุดเพราะข้อผิดพลาด
+
+journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = การสุ่มตรวจข้อมูลสำรองครั้งล่าสุดที่บันทึกไว้ไม่สำเร็จ
+
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = การสำรองข้อมูลครั้งล่าสุดที่บันทึกไว้ไม่สำเร็จ
+
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = สำเนาข้อมูลสำรองล่าสุดที่บันทึกไว้ไม่ครบ
+
+journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = ไม่ได้บันทึกสาเหตุ
+
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = ที่เก็บในการตั้งค่าสำรองข้อมูลของคุณไม่ได้ขึ้นต้นด้วย { $slot1 } หรือ { $slot2 } ให้ตรงกับประเภทพื้นที่จัดเก็บ การสำรองข้อมูลจึงหยุด เปลี่ยนปลายทางเป็นที่เก็บที่ขึ้นต้นด้วย { $slot3 } หรือ { $slot4 }
+
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = นี่เป็นผลที่บันทึกไว้ จึงยืนยันไม่ได้ว่าปลายทางปัจจุบันมีอะไรอยู่หรือตรวจสอบแล้วหรือยัง
+
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = เครื่องนี้ตั้งค่าหรือกู้คืนข้อมูลสำรองที่เข้ารหัสไม่ได้
+
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = การเชื่อมโยงเครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
+
+journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = คุณพักการสำรองข้อมูลไว้ ไม่ทราบวันที่
+
+journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be = ไม่พบปลายทางข้อมูลสำรองของคุณ
+
+journal.window.backup.storage.user.backend = พื้นที่จัดเก็บของคุณเอง · { $storage_backend }
+
+journal.window.backup.verification.parts.checked = { $parts_quantity ->
+       *[other] ตรวจสอบข้อมูลสำรองแล้ว 1 จาก { $parts } ส่วน
+    }
+
+journal.window.backup.verification.parts.checked.all = ตรวจสอบข้อมูลสำรองทั้งหมดแล้วในสัปดาห์นี้
+
+journal.window.backup.visible.text.checking.backup.status = กำลังตรวจสอบสถานะการสำรองข้อมูล…
+
+journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = โหลดการตั้งค่าข้อมูลสำรองไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง
+
+journal.window.backup.visible.text.loading.backup.settings = กำลังโหลดการตั้งค่าข้อมูลสำรอง…
+
+journal.window.backup.visible.text.need.a.one.time.portable.zip = ต้องการไฟล์ ZIP แบบพกพาครั้งเดียวแทนการสำรองข้อมูลต่อเนื่องไหม?
+
+journal.window.backup.visible.text.older.files.moved.off.this.computer = ไฟล์เก่าถูกย้ายออกจากเครื่องนี้แล้ว ข้อมูลสำรองแบบเต็มรวมไฟล์ที่ยังอยู่ที่นี่ด้วย
+
+journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = การสำรองข้อมูลจะรอจนกว่างานนี้เสร็จ คุณออกจากหน้านี้ได้
+
+journal.window.export.action.prepare.full = เตรียมสำเนาแบบเต็ม
+
+journal.window.export.action.prepare.light = เตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว
+
+journal.window.export.breakdown.always.excluded = ไม่รวมบันทึกการประมวลผล ดัชนีการค้นหาที่สร้างใหม่ได้ แคช ไฟล์ล็อก และไฟล์ชั่วคราว
+
+journal.window.export.breakdown.col.category = หมวดหมู่
+
+journal.window.export.breakdown.col.size = ขนาด
+
+journal.window.export.breakdown.col.status = ในสำเนานี้
+
+journal.window.export.breakdown.counting = กำลังนับ…
+
+journal.window.export.breakdown.external.note = แหล่งข้อมูลที่คุณเลือกไม่เก็บไฟล์ต้นฉบับจะมีสิ่งที่ journal ดึงออกมาพร้อมรายการอ้างอิง
+
+journal.window.export.breakdown.intro = การแจกแจงนี้ใช้การตรวจสอบผลการประมวลผลแบบเดียวกับการย้ายสื่อออกจากเครื่อง สำเนาจะรวมทุกอย่างที่ยังประมวลผลอยู่ ประมวลผลไม่สำเร็จ หรือยังไม่มีผลที่ยืนยันแล้ว (ข้อความถอดเสียง คำอธิบาย หรือการยืนยันว่าไฟล์ที่บันทึกไว้ว่างเปล่า)
+
+journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
+
+journal.window.export.breakdown.offloaded.note = ไม่ได้เก็บใน journal นี้ บันทึกการย้ายสื่อออกจากเครื่องและการตั้งค่าข้อมูลสำรองยังอยู่ในไฟล์ ZIP
+
+journal.window.export.breakdown.offloaded.title = อยู่ในข้อมูลสำรองเท่านั้นแล้ว
+
+journal.window.export.breakdown.processed.note = { $files } · เก็บข้อความถอดเสียงและคำอธิบายไว้เสมอ
+
+journal.window.export.breakdown.processed.title = เสียงและวิดีโอที่ประมวลผลแล้ว (รวมเสียงที่นำเข้า)
+
+journal.window.export.breakdown.rest.note = { $files } · รวมไว้เสมอ
+
+journal.window.export.breakdown.rest.title = รายการอื่นทั้งหมด: ข้อความถอดเสียง สรุป รูปภาพ ไฟล์ต้นฉบับที่เก็บจากการนำเข้า การตั้งค่า และข้อมูลยืนยันตัวตน
+
+journal.window.export.breakdown.status.backup = อยู่ในข้อมูลสำรองเท่านั้น
+
+journal.window.export.breakdown.status.included = รวมแล้ว
+
+journal.window.export.breakdown.status.none = ไม่มี
+
+journal.window.export.breakdown.status.omitted = เว้นไว้แล้ว
+
+journal.window.export.breakdown.status.unreadable = อ่านบันทึกไม่ได้
+
+journal.window.export.breakdown.summary = สิ่งที่รวมและเว้นไว้
+
+journal.window.export.breakdown.unknown = ไม่ทราบ
+
+journal.window.export.breakdown.unprocessed.note = { $files } · ยังประมวลผลอยู่ ประมวลผลไม่สำเร็จ หรือ journal ตรวจสอบแล้วให้เก็บไว้
+
+journal.window.export.breakdown.unprocessed.title = สื่อที่ยังไม่ประมวลผล ประมวลผลไม่สำเร็จ หรือพักไว้
+
+journal.window.export.browser.hint = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณ { $size }
+
+journal.window.export.browser.hint.measuring = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณเท่าขนาดสำเนา
+
+journal.window.export.browser.started.body = เบราว์เซอร์หรือแอปของคุณจัดการตำแหน่งบันทึกและการดาวน์โหลดจนเสร็จ หากหยุด ให้ทำต่อที่นั่นหรือเลือก "ดาวน์โหลดสำเนา" อีกครั้งขณะที่สำเนานี้ยังพร้อม
+
+journal.window.export.browser.started.title = เริ่มดาวน์โหลดแล้ว
+
+journal.window.export.busy.other = อุปกรณ์อีกเครื่องกำลังเตรียมหรือดาวน์โหลดสำเนา journal ของคุณ ลองอีกครั้งเมื่อเครื่องนั้นทำเสร็จ
+
+journal.window.export.cancelled.body = นำสำเนาที่ไม่สมบูรณ์ออกแล้วและคืนพื้นที่บน { $drive }
+
+journal.window.export.cancelled.title = ยกเลิกการเตรียมแล้ว
+
+journal.window.export.check.again = ตรวจสอบอีกครั้ง
+
+journal.window.export.days.count = { $count ->
+       *[other] { $count } วัน
+    }
+
+journal.window.export.disambig.backup = การสำรองข้อมูล: ทำสำเนาที่เข้ารหัสต่อเนื่องตามกำหนด ตั้งค่าหรือกู้คืนในหน้าสำรองข้อมูล
+
+journal.window.export.disambig.export = การส่งออก: ไฟล์ ZIP แบบพกพาที่สร้างครั้งเดียวจาก journal นี้ รวมการตั้งค่าและข้อมูลยืนยันตัวตน
+
+journal.window.export.disambig.merge = การรวม: รวมวัน เอนทิตี facet และรายการนำเข้าจาก journal อื่นเข้ากับ journal นี้ โดยไม่เปลี่ยนการตั้งค่าและการเชื่อมต่อของ journal นี้ เริ่มที่หน้านำเข้า
+
+journal.window.export.disambig.summary = ส่งออก สำรองข้อมูล หรือรวม?
+
+journal.window.export.drive.journal = ไดรฟ์ของ journal ของคุณ
+
+journal.window.export.drive.label.journal = ไดรฟ์ของ journal
+
+journal.window.export.drive.label.temp = ไดรฟ์ชั่วคราวของ journal
+
+journal.window.export.drive.temp = ไดรฟ์ชั่วคราวของ journal ของคุณ
+
+journal.window.export.err.checksum.action = ลองบันทึกอีกครั้ง
+
+journal.window.export.err.checksum.body = ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ จึงไม่ได้เปลี่ยนแปลงไฟล์เดิมที่ตำแหน่งนั้น ลองบันทึกอีกครั้ง
+
+journal.window.export.err.checksum.title = ไฟล์ที่บันทึกไม่ตรงกับ journal ของคุณ
+
+journal.window.export.err.copy.unconfirmed.action = ตรวจสอบสำเนาปัจจุบัน
+
+journal.window.export.err.copy.unconfirmed.body = ยืนยันไม่ได้ว่ายังเป็นสำเนาที่เตรียมไว้ชุดเดิม จึงล้างการบันทึกที่ไม่เสร็จและไม่ได้เปลี่ยนแปลงไฟล์เดิมที่ตำแหน่งนั้น ตรวจสอบสำเนาปัจจุบันก่อนบันทึกอีกครั้ง
+
+journal.window.export.err.copy.unconfirmed.title = ยืนยันสำเนาที่เตรียมไว้นี้ไม่ได้
+
+journal.window.export.err.dest.write.body = ไดรฟ์หลุดการเชื่อมต่อหรือปฏิเสธการเขียน จึงบันทึกความคืบหน้าที่นั่นไม่ได้ เชื่อมต่อไดรฟ์อีกครั้งหรือเลือกตำแหน่งอื่น
+
+journal.window.export.err.dest.write.title = เขียนลงไดรฟ์ที่เลือกไม่เสร็จ
+
+journal.window.export.err.erased.body = มีการลบรายการจากถังขยะอย่างถาวร จึงนำสำเนาที่เตรียมไว้ก่อนหน้าออก เตรียมสำเนาใหม่ได้เมื่อพร้อม
+
+journal.window.export.err.erased.title = นำสำเนาที่เตรียมไว้ออกหลังลบรายการจากถังขยะ
+
+journal.window.export.err.expired.action = เตรียมสำเนาใหม่
+
+journal.window.export.err.expired.body = สำเนานี้ไม่ได้ใช้งานเป็นเวลา 24 ชั่วโมง จึงถูกนำออกเพื่อคืนพื้นที่ เตรียมสำเนาใหม่ได้เมื่อพร้อม
+
+journal.window.export.err.expired.title = สำเนาที่เตรียมไว้หมดอายุแล้ว
+
+journal.window.export.err.generic.body = มีบางอย่างขัดจังหวะการเตรียม จึงไม่ได้เก็บไฟล์ ZIP ที่ไม่สมบูรณ์ ลองเตรียมอีกครั้ง
+
+journal.window.export.err.generic.title = เตรียมสำเนานี้ไม่ได้
+
+journal.window.export.err.no.space.action = เลือกแบบไม่รวมสื่อที่ประมวลผลแล้ว
+
+journal.window.export.err.no.space.macos = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac
+
+journal.window.export.err.no.space.macos.light = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว เพิ่มพื้นที่ว่างใน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac
+
+journal.window.export.err.no.space.other = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
+
+journal.window.export.err.no.space.other.light = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว เพิ่มพื้นที่ว่างใน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
+
+journal.window.export.err.no.space.title = พื้นที่ใน { $drive } ไม่พอ
+
+journal.window.export.err.revoked.body = journal หยุดยอมรับอุปกรณ์นี้ การถ่ายโอนจึงหยุดและนำสำเนาที่เตรียมไว้ออกแล้ว จับคู่อุปกรณ์นี้ใหม่ แล้วเตรียมสำเนาใหม่
+
+journal.window.export.err.revoked.title = อุปกรณ์นี้เข้าถึง journal ของคุณไม่ได้
+
+journal.window.export.err.source.changed.action = เตรียมอีกครั้ง
+
+journal.window.export.err.source.changed.body = มีบางอย่างใน journal เปลี่ยนก่อนจัดไฟล์เสร็จ จึงไม่ได้เก็บไฟล์ ZIP ที่ไม่สมบูรณ์ ลองเตรียมอีกครั้ง
+
+journal.window.export.err.source.changed.title = journal ของคุณเปลี่ยนระหว่างจัดไฟล์
+
+journal.window.export.files.count = { $count ->
+       *[other] ไฟล์ { $count } ไฟล์
+    }
+
+journal.window.export.measure.failed = วัดขนาด journal ไม่เสร็จ ลองตรวจสอบอีกครั้งก่อนเตรียมสำเนา
+
+journal.window.export.measuring.initial = กำลังวัดขนาด journal ของคุณ…
+
+journal.window.export.measuring.partial = กำลังวัดขนาด journal ของคุณ: นับได้ { $size } จาก { $days }…
+
+journal.window.export.mode.full.label = สำเนาแบบเต็ม
+
+journal.window.export.mode.full.restore = การกู้คืนสำเนานี้จะนำ journal กลับมาในสภาพปัจจุบัน รวมถึงการเล่นและประมวลผลไฟล์ที่บันทึกไว้ใน journal นี้อีกครั้ง
+
+journal.window.export.mode.full.summary = ทุกอย่างที่อยู่ใน journal ตอนนี้: วัน สรุป เอนทิตี facet ข้อความถอดเสียง เสียงและวิดีโอต้นฉบับ รูปภาพ รายการนำเข้า การตั้งค่า และข้อมูลยืนยันตัวตน
+
+journal.window.export.mode.group.label = รูปแบบสำเนา
+
+journal.window.export.mode.light.label = ไม่รวมสื่อที่ประมวลผลแล้ว
+
+journal.window.export.mode.light.restore = คุณจะเล่นหรือประมวลผลเสียงและวิดีโอที่เว้นไว้อีกครั้งไม่ได้ เว้นแต่จะมีไฟล์เหล่านั้นในข้อมูลสำรองด้วย
+
+journal.window.export.mode.light.summary = เก็บข้อความถอดเสียง สรุป เอนทิตี facet รูปภาพ ไฟล์ต้นฉบับที่เก็บจากการนำเข้า รายการนำเข้าที่ไม่ใช่สื่อ ไฟล์ที่ยังไม่ประมวลผลหรือประมวลผลไม่สำเร็จ รวมถึงการตั้งค่าและข้อมูลยืนยันตัวตนของคุณทั้งหมด
+
+journal.window.export.mode.measuring = กำลังวัดขนาด…
+
+journal.window.export.mode.measuring.plus = ประมาณ { $size }
+
+journal.window.export.mode.needs.space = ต้องการพื้นที่เพิ่ม
+
+journal.window.export.mode.savings = ไม่รวมเสียงและวิดีโอที่ประมวลผลแล้วขนาด { $size }
+
+journal.window.export.move.step1 = บันทึกหรือดาวน์โหลดสำเนานี้และตรวจว่าเสร็จแล้ว (แอป solstone รุ่นล่าสุดตรวจสอบให้เมื่อใช้ "บันทึกสำเนา" หากไม่ได้ใช้ ให้ตรวจค่าตรวจสอบ SHA-256)
+
+journal.window.export.move.step2 = หยุด journal เดิมก่อนเริ่ม journal ใหม่ อย่าเปิดทั้งสองชุดพร้อมกัน
+
+journal.window.export.move.step3 = แตกไฟล์ ZIP บนเครื่องใหม่ เลือกโฟลเดอร์นั้นเมื่อตั้งค่า journal แล้วตรวจดูข้อมูลล่าสุดสักสองสามวัน พร้อมตรวจสถานะเครือข่ายและการสำรองข้อมูล
+
+journal.window.export.move.step4 = เมื่อ journal ใหม่ทำงานได้ปกติแล้ว ให้ลบไฟล์ ZIP ชั่วคราวและเลิกใช้สำเนาเดิม
+
+journal.window.export.move.summary = กำลังย้าย journal ไปเครื่องใหม่ไหม?
+
+journal.window.export.offload.degraded.body = ไฟล์ที่บันทึกไว้บางรายการอาจอยู่ในข้อมูลสำรองเท่านั้นและอาจไม่อยู่ในไฟล์ ZIP นี้ ตรวจสอบข้อมูลสำรองก่อนย้ายหรือเลิกใช้ journal นี้
+
+journal.window.export.offload.degraded.title = อ่านบันทึกการย้ายสื่อออกจากเครื่องได้ไม่ครบ
+
+journal.window.export.offload.healthy.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ สำเนารวมการตั้งค่าข้อมูลสำรองและบันทึกการย้ายสื่อออกจากเครื่องไว้แล้ว journal ที่กู้คืนจึงยังดึงวันเหล่านั้นกลับมาได้หากคุณมีข้อมูลสำรองและคีย์กู้คืน
+
+journal.window.export.offload.healthy.link = กู้คืนวันต่าง ๆ จากข้อมูลสำรองก่อน
+
+journal.window.export.offload.healthy.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองเท่านั้น
+
+journal.window.export.offload.paused.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ ขณะนี้พักการสำรองข้อมูลอยู่ ให้สำรองข้อมูลต่อหรือตรวจสอบข้อมูลสำรองก่อนเลิกใช้ journal นี้
+
+journal.window.export.offload.paused.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่พักไว้เท่านั้น
+
+journal.window.export.offload.unreachable.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ ขณะนี้เข้าถึงข้อมูลสำรองไม่ได้ ให้ตรวจสอบข้อมูลสำรองก่อนเลิกใช้ journal นี้
+
+journal.window.export.offload.unreachable.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่เข้าถึงไม่ได้เท่านั้น
+
+journal.window.export.open.backup = เปิดหน้าสำรองข้อมูล
+
+journal.window.export.preparing.background = journal ของคุณเตรียมสำเนาในเบื้องหลัง คุณปิดหน้าต่างนี้หรือออกจากหน้านี้แล้วกลับมาเมื่อพร้อมได้
+
+journal.window.export.preparing.cancel = ยกเลิกการเตรียม
+
+journal.window.export.preparing.cancelling = กำลังยกเลิกและคืนพื้นที่…
+
+journal.window.export.preparing.full = กำลังเตรียมสำเนาแบบเต็ม
+
+journal.window.export.preparing.light = กำลังเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว
+
+journal.window.export.preparing.progress = จัดไฟล์แล้ว { $done } จาก { $total } · { $files_done } จาก { $files_total }
+
+journal.window.export.preparing.scanning = กำลังตรวจสอบ journal ก่อนจัดไฟล์…
+
+journal.window.export.preparing.verifying = กำลังตรวจสอบสำเนาที่เตรียมไว้…
+
+journal.window.export.ready.changed.body = คุณยังดาวน์โหลดสำเนานี้ได้ หรือทิ้งสำเนานี้เพื่อเตรียมสำเนาใหม่
+
+journal.window.export.ready.changed.title = journal ของคุณเปลี่ยนไปหลังจากเตรียมสำเนานี้
+
+journal.window.export.ready.checksum.copied = คัดลอกแล้ว
+
+journal.window.export.ready.checksum.copy = คัดลอกค่าตรวจสอบ
+
+journal.window.export.ready.contents.full = รวม: { $days }, { $files }, เสียงและวิดีโอต้นฉบับใน journal นี้ รูปภาพ รายการนำเข้าที่เก็บไว้ การตั้งค่า และข้อมูลยืนยันตัวตน
+
+journal.window.export.ready.contents.light = รวม: { $days }, { $files }, ข้อความถอดเสียง สรุป รูปภาพ รายการนำเข้าที่เก็บไว้ สื่อที่ยังไม่ประมวลผล การตั้งค่า และข้อมูลยืนยันตัวตน เว้นไว้: เสียงและวิดีโอที่ประมวลผลแล้วขนาด { $omitted_size } ({ $omitted_files })
+
+journal.window.export.ready.contents.summary = ดูสิ่งที่อยู่ในสำเนานี้
+
+journal.window.export.ready.credentials = สำเนานี้มีการตั้งค่าและข้อมูลยืนยันตัวตนของคุณ ดูแลไฟล์ที่บันทึกเหมือนคีย์ส่วนตัว และทิ้งสำเนาที่เตรียมไว้หลังบันทึกแล้ว หากไม่มีการใช้งานเป็นเวลา 24 ชั่วโมง ระบบจะนำสำเนานั้นออกโดยอัตโนมัติ
+
+journal.window.export.ready.discard = ทิ้งสำเนา
+
+journal.window.export.ready.discard.active = กำลังดาวน์โหลดอยู่ หยุดการถ่ายโอนก่อนหรือรอให้เสร็จแล้วจึงทิ้งสำเนา
+
+journal.window.export.ready.discard.keep = เก็บไว้
+
+journal.window.export.ready.discard.prompt = ทิ้งสำเนาที่เตรียมไว้นี้และคืนพื้นที่ { $size } บน { $drive } ไหม?
+
+journal.window.export.ready.discarded.body = คืนพื้นที่ { $size } บน { $drive } แล้ว
+
+journal.window.export.ready.discarded.title = ทิ้งสำเนาที่เตรียมไว้แล้ว
+
+journal.window.export.ready.download = ดาวน์โหลดสำเนา
+
+journal.window.export.ready.meta = { $mode } · { $size } · เตรียมเมื่อ { $when }
+
+journal.window.export.ready.save = บันทึกสำเนา…
+
+journal.window.export.ready.title = สำเนาพร้อมแล้ว
+
+journal.window.export.sized.ago = วัดขนาดเมื่อ { $minutes } นาทีที่แล้ว · { $days } · { $files }
+
+journal.window.export.sized.just.now = เพิ่งวัดขนาด · { $days } · { $files }
+
+journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac
+
+journal.window.export.space.both.other = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
+
+journal.window.export.space.both.title = พื้นที่ว่างบน { $drive } ไม่พอ
+
+journal.window.export.space.choose.another = เลือกตำแหน่งอื่น
+
+journal.window.export.space.cli.macos = ในเมนู journal ของแอป journal บนเครื่อง mac ที่ใช้ journal ให้เลือก "เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ" แล้วเรียกใช้คำสั่งนี้ (ระบบจะเขียนตรงไปยังไดรฟ์ภายนอกโดยไม่เตรียมสำเนาอีกชุดบนเครื่องที่ใช้ journal):
+
+journal.window.export.space.cli.other = เรียกใช้คำสั่งนี้จากเทอร์มินัลบนเครื่องที่ใช้ journal (ระบบจะเขียนตรงไปยังไดรฟ์ภายนอกโดยไม่เตรียมสำเนาอีกชุดบนเครื่องที่ใช้ journal):
+
+journal.window.export.space.cli.summary = ส่งออกตรงไปยังไดรฟ์ภายนอก
+
+journal.window.export.space.device.desktop.body = สำเนานี้มีขนาด { $needed } ไดรฟ์นั้นมีพื้นที่ว่าง { $free } เลือกไดรฟ์อื่นหรือเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light })
+
+journal.window.export.space.device.desktop.body.light = สำเนานี้มีขนาด { $needed } ไดรฟ์นั้นมีพื้นที่ว่าง { $free } เลือกไดรฟ์อื่นที่มีพื้นที่ว่างมากกว่า
+
+journal.window.export.space.device.desktop.title = พื้นที่ว่างบนไดรฟ์ที่เลือกไม่พอ
+
+journal.window.export.space.device.mobile.body = สำเนานี้มีขนาด { $needed } อุปกรณ์นี้มีพื้นที่ว่าง { $free } เลือกสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) บันทึกลงไดรฟ์ภายนอก หรือดาวน์โหลดจากคอมพิวเตอร์
+
+journal.window.export.space.device.mobile.body.light = สำเนานี้มีขนาด { $needed } อุปกรณ์นี้มีพื้นที่ว่าง { $free } เพิ่มพื้นที่ว่าง บันทึกลงไดรฟ์ภายนอก หรือดาวน์โหลดจากคอมพิวเตอร์
+
+journal.window.export.space.device.mobile.title = พื้นที่ว่างบนอุปกรณ์นี้ไม่พอ
+
+journal.window.export.space.ok = { $drive }: พื้นที่ว่าง { $free } · ต้องใช้ประมาณ { $needed } เพื่อเตรียมสำเนานี้
+
+journal.window.export.space.switch.light = เปลี่ยนเป็นแบบไม่รวมสื่อที่ประมวลผลแล้ว
+
+journal.window.export.space.tight.macos = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac ได้
+
+journal.window.export.space.tight.other = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal ได้
+
+journal.window.export.space.tight.title = พื้นที่ว่างบน { $drive } ไม่พอสำหรับสำเนาแบบเต็ม
+
+journal.window.export.subtitle = เตรียม journal เป็นไฟล์ ZIP แบบพกพาเพื่อเก็บไว้หรือย้ายไปยังเครื่องอื่น
+
+journal.window.export.title = ส่งออก
+
+journal.window.export.transfer.awake = กำลังป้องกันไม่ให้เครื่องนี้พักระหว่างบันทึก
+
+journal.window.export.transfer.cancel = ยกเลิกการบันทึก
+
+journal.window.export.transfer.cleanup.body = ตรวจสอบสำเนาที่บันทึกแล้ว การนำสำเนาที่เตรียมไว้ออกจะคืนพื้นที่ในดิสก์และนำสำเนาข้อมูลยืนยันตัวตนส่วนเกินออก
+
+journal.window.export.transfer.cleanup.discard = ทิ้งสำเนาที่เตรียมไว้
+
+journal.window.export.transfer.cleanup.keep = เก็บไว้ 24 ชั่วโมง
+
+journal.window.export.transfer.cleanup.title = คืนพื้นที่ { $size } บน { $drive } ตอนนี้ไหม?
+
+journal.window.export.transfer.destination = ปลายทาง: { $dest }
+
+journal.window.export.transfer.handed.body = ตรวจสอบในแอปไฟล์ว่าบันทึกเสร็จแล้ว จากนั้นทิ้งสำเนาที่เตรียมไว้ที่นี่เพื่อคืนพื้นที่
+
+journal.window.export.transfer.handed.provider.body = ตรวจสอบที่ตำแหน่งนั้นว่าบันทึกเสร็จแล้ว จากนั้นทิ้งสำเนาที่เตรียมไว้ที่นี่เพื่อคืนพื้นที่
+
+journal.window.export.transfer.handed.provider.title = ส่งสำเนาไปยังตำแหน่งที่คุณเลือกแล้ว
+
+journal.window.export.transfer.handed.title = ส่งสำเนาให้แอปไฟล์แล้ว
+
+journal.window.export.transfer.mobile.keep.open = เปิดแอป solstone ไว้ระหว่างการถ่ายโอนขนาดใหญ่ หรือพักแล้วทำต่อภายหลัง
+
+journal.window.export.transfer.pause = พัก
+
+journal.window.export.transfer.paused.body = บันทึกแล้ว { $done } จาก { $total } อุปกรณ์นี้เก็บความคืบหน้าไว้และจะทำต่อจากจุดที่หยุด
+
+journal.window.export.transfer.paused.disconnected = การเชื่อมต่อกับ journal ขาดหาย จะทำต่อทันทีที่เชื่อมต่ออีกครั้ง
+
+journal.window.export.transfer.paused.relay = เปลี่ยนไปใช้รีเลย์แล้ว การถ่ายโอนขนาดใหญ่ใช้เวลานานขึ้นเมื่ออยู่นอกเครือข่ายภายใน
+
+journal.window.export.transfer.paused.title = พักการถ่ายโอนแล้ว
+
+journal.window.export.transfer.progress.lan = { $done } จาก { $total } · { $rate } · ผ่านเครือข่ายภายใน
+
+journal.window.export.transfer.progress.plain = { $done } จาก { $total }
+
+journal.window.export.transfer.progress.relay = { $done } จาก { $total } · { $rate } · ผ่านรีเลย์
+
+journal.window.export.transfer.resume = ถ่ายโอนต่อ
+
+journal.window.export.transfer.reveal.explorer = แสดงใน File Explorer
+
+journal.window.export.transfer.reveal.files = แสดงใน Files
+
+journal.window.export.transfer.reveal.finder = แสดงใน Finder
+
+journal.window.export.transfer.rolling = สำเนานี้จะยังพร้อมใช้งานขณะถ่ายโอน
+
+journal.window.export.transfer.saved.body = บันทึก { $size } แล้วและตรวจเทียบกับค่าตรวจสอบของ journal แล้ว
+
+journal.window.export.transfer.saved.title = บันทึกและตรวจสอบสำเนาแล้ว
+
+journal.window.export.transfer.saving.computer = กำลังบันทึกลงเครื่องนี้
+
+journal.window.export.transfer.saving.device = กำลังบันทึกลงอุปกรณ์นี้
+
+journal.window.export.transfer.saving.mac = กำลังบันทึกลง mac เครื่องนี้
+
+journal.window.export.transfer.verifying = กำลังตรวจสอบไฟล์ที่บันทึก…
+
+journal.window.export.try.again = ลองอีกครั้ง
+
+journal.window.handoff.sme.already.enabled.detail = เปิด solstone.me อยู่แล้ว
+
+journal.window.handoff.sme.consent.link.prepare.failed.detail = เริ่มเปิด solstone.me ไม่ได้ ลองอีกครั้ง
+
+journal.window.handoff.sme.outcome.guidance.expired = คำขอไม่ได้รับอนุญาตภายในเวลาประมาณ 15 นาที เปิด solstone.me อีกครั้งเมื่อพร้อม
+
+journal.window.handoff.sme.outcome.guidance.local.error = เครื่องนี้เปิด solstone.me ไม่เสร็จ ลองอีกครั้ง
+
+journal.window.handoff.sme.outcome.guidance.malformed = services.solstone.app ตอบกลับในรูปแบบที่เครื่องนี้ไม่คาดไว้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.handoff.sme.outcome.guidance.needs.subscription = เปิดใช้ให้เสร็จในหน้าบริการ จากนั้นกลับมาเปิด solstone.me อีกครั้ง
+
+journal.window.handoff.sme.outcome.guidance.network.error = ติดต่อ services.solstone.app ไม่ได้ ตรวจสอบการเชื่อมต่อของเครื่องนี้แล้วลองอีกครั้ง
+
+journal.window.handoff.sme.outcome.guidance.revoked = ลองอีกครั้งเมื่อพร้อม
+
+journal.window.handoff.spl.outcome.guidance.expired = ลิงก์เปิดใช้งานนี้ใช้ไม่ได้แล้ว เริ่มขั้นตอนเปิดใช้งานใหม่
+
+journal.window.handoff.spl.outcome.guidance.local.error = บันทึกสถานะบริการบนเครื่องไม่ได้ ตรวจสอบสิทธิ์ของ journal แล้วลองอีกครั้ง
+
+journal.window.handoff.spl.outcome.guidance.malformed = อ่านการตอบกลับของบริการไม่ได้ อัปเดต solstone แล้วลองอีกครั้ง
+
+journal.window.handoff.spl.outcome.guidance.network.error = ติดต่อบริการไม่ได้ ตรวจสอบการเข้าถึงเครือข่ายแล้วลองอีกครั้ง
+
+journal.window.handoff.spl.outcome.guidance.pending = เปิดหน้าอนุมัติไว้จนกว่าคำขอจะเสร็จ
+
+journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = journal นี้ตั้งค่าภายใต้ข้อมูลระบุตัวตนอื่นแล้ว ติดต่อฝ่ายสนับสนุนเพื่อรีเซ็ต แล้วลองอีกครั้ง
+
+journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = คีย์ความปลอดภัยของ journal เปลี่ยนไปและยังลงทะเบียนใหม่โดยอัตโนมัติไม่ได้ ติดต่อฝ่ายสนับสนุน
+
+journal.window.handoff.spl.outcome.guidance.relay.unavailable = บริการเครือข่ายส่วนตัวใช้งานไม่ได้ในขณะนี้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.handoff.spl.outcome.guidance.revoked = ยังไม่ได้รับความยินยอม เริ่มขั้นตอนเปิดใช้งานใหม่เมื่อพร้อม
+
+journal.window.handoff.spl.private.link.already.enabled.detail = เปิดเครือข่ายส่วนตัวของคุณอยู่แล้ว
+
+journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = เตรียมลิงก์ให้ความยินยอมไม่ได้
+
+journal.window.handoff.spl.relay.rejected.with.status = รีเลย์ตั้งค่าเครือข่ายส่วนตัวของคุณไม่เสร็จ (ข้อผิดพลาด { $http_status })
+
+journal.window.handoff.spp.expired = ยังไม่ได้เปิด confidential processing ลิงก์เปิดใช้งานหมดอายุก่อนที่คุณจะทำเสร็จในเบราว์เซอร์ เปิดอีกครั้งเพื่อเริ่มใหม่
+
+journal.window.handoff.spp.local.error = ยังไม่ได้เปิด confidential processing journal ของคุณบันทึกการตั้งค่าไม่ได้ เปิดอีกครั้ง
+
+journal.window.handoff.spp.malformed = ยังไม่ได้เปิด confidential processing หน้าบริการส่งคำตอบที่ journal ของคุณอ่านไม่ได้ เปิดอีกครั้ง หากยังเกิดขึ้นอีก ให้อัปเดต journal
+
+journal.window.handoff.spp.network.error = ยังไม่ได้เปิด confidential processing journal ของคุณติดต่อหน้าบริการไม่ได้ ตรวจสอบการเชื่อมต่อบนเครื่องที่ใช้ journal แล้วเปิดอีกครั้ง
+
+journal.window.handoff.spp.not.verified = ยังไม่ได้ตรวจสอบการรับรองโดยฮาร์ดแวร์ การคิดจะยังเริ่มไม่ได้จนกว่าจะตรวจสอบเสร็จ
+
+journal.window.handoff.spp.pending = เปิดใช้งานให้เสร็จในเบราว์เซอร์
+
+journal.window.handoff.spp.revoked = ยังไม่ได้เปิด confidential processing เปิดอีกครั้งเมื่อพร้อม
+
+journal.window.import.accessible.label.notebook = สมุดบันทึก
+
+journal.window.import.accessible.name.choose.file.to.upload = เลือกไฟล์ที่จะอัปโหลด
+
+journal.window.import.accessible.name.close = ปิด
+
+journal.window.import.accessible.name.filter.by.month = กรองตามเดือน
+
+journal.window.import.answer.yes = ใช่
+
+journal.window.import.apple.export.too.large = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เรียกใช้คำสั่งนี้แทน: { $slot2 }
+
+journal.window.import.apple.words.cancel.cancel = ยกเลิก
+
+journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close = งานนี้จะทำต่อแม้ปิดหน้านี้ ประวัติที่ยาวอาจใช้เวลา 1 ชั่วโมงขึ้นไป
+
+journal.window.import.apple.words.reading.reading.your.export = กำลังอ่านไฟล์ส่งออกของคุณ…
+
+journal.window.import.body.facet.apple.ask.make.body = สร้าง facet ร่างกายสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
+
+journal.window.import.body.facet.apple.ask.named = จัดข้อมูลการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไว้ใน facet ที่คุณตั้งชื่อว่า { $facet_name } ไหม?
+
+journal.window.import.body.facet.apple.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
+
+journal.window.import.body.facet.apple.files.named = ระบบจะจัดทุกอย่างในไฟล์ส่งออกนี้ไว้ใน { $facet_name } รวมถึงรายการที่แสดงอยู่ในหน้ากิจกรรมแล้ว ตัวอย่างจะแสดงจำนวนรายการเหล่านั้นที่อาจย้ายได้มากที่สุด
+
+journal.window.import.body.facet.apple.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+
+journal.window.import.body.facet.apple.none.hint = กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+
+journal.window.import.body.facet.shared.answer.failed = บันทึกคำตอบไม่ได้ ลองอีกครั้ง
+
+journal.window.import.body.facet.shared.ask.make.body = สร้าง facet ร่างกายสำหรับการออกกำลังกายไหม?
+
+journal.window.import.body.facet.shared.ask.named = จัดข้อมูลการออกกำลังกายไว้ใน facet ที่คุณตั้งชื่อว่า { $facet_name } ไหม?
+
+journal.window.import.body.facet.shared.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกายไหม?
+
+journal.window.import.body.facet.shared.files.named = ระบบจะจัดข้อมูลการออกกำลังกายทั้งหมดในไฟล์ที่ดาวน์โหลดนี้ไว้ใน { $facet_name } รวมถึงรายการที่แสดงในหน้ากิจกรรมแล้ว ตัวอย่างจะแสดงว่ารายการเหล่านั้นจะย้ายกี่รายการ
+
+journal.window.import.body.facet.shared.heading = facet
+
+journal.window.import.body.facet.shared.no = ไม่
+
+journal.window.import.body.facet.shared.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+
+journal.window.import.body.facet.shared.none.hint = กิจกรรมออกกำลังกายใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+
+journal.window.import.body.facet.shared.none.option = ไม่มี facet
+
+journal.window.import.body.facet.shared.offer.changed = คำถามเกี่ยวกับ facet เปลี่ยนไปหลังจากที่คุณเห็น จึงไม่ได้บันทึกคำตอบ การ์ดแสดงสถานะปัจจุบันแล้ว
+
+journal.window.import.body.facet.shared.this.import = facet สำหรับการนำเข้านี้
+
+journal.window.import.body.facet.shared.unanswered = ตอบคำถามเกี่ยวกับ facet ก่อน แล้วดูตัวอย่างอีกครั้ง
+
+journal.window.import.body.facet.shared.yes = ใช่
+
+journal.window.import.body.history.busy = { $reason }{ $slot1 }เมื่อเสร็จแล้ว ให้นำเข้าไฟล์ส่งออกอีกครั้ง
+
+journal.window.import.body.history.carried = หยุดก่อนเสร็จ การนำเข้าเมื่อ{ $slot1 }{ $time }ทำต่อจากจุดที่หยุด
+
+journal.window.import.body.history.carried.running = หยุดก่อนเสร็จ การนำเข้าเมื่อ{ $slot1 }{ $time }กำลังทำต่อ
+
+journal.window.import.body.history.followed.done = หยุดก่อนเสร็จ หลังจากนั้นการนำเข้าเมื่อ{ $slot1 }{ $time }{ $slot2 }ได้ทำงาน
+
+journal.window.import.body.history.followed.running = หยุดก่อนเสร็จ การนำเข้าเมื่อ{ $slot1 }{ $time }{ $slot2 }กำลังทำงาน
+
+journal.window.import.body.history.partly.saved.many = บันทึกข้อมูลใน journal ไม่เสร็จ { $count }{ $slot1 }ส่วน การนำเข้าไฟล์ส่งออกจาก { $slot2 } อีกครั้งจะลองบันทึกส่วนเหล่านั้น
+
+journal.window.import.body.history.partly.saved.one = บันทึกข้อมูลใน journal ไม่เสร็จ 1 ส่วน การนำเข้าไฟล์ส่งออกจาก { $slot1 } อีกครั้งจะลองบันทึกส่วนนั้น
+
+journal.window.import.body.history.partly.saved.unknown = บันทึกข้อมูลใน journal บางส่วนไม่เสร็จ การนำเข้าไฟล์ส่งออกจาก { $slot1 } อีกครั้งจะลองบันทึกส่วนเหล่านั้น
+
+journal.window.import.body.history.stopped.default = งานหยุดก่อนเสร็จ นำเข้าไฟล์ส่งออกอีกครั้งเพื่อทำให้เสร็จ
+
+journal.window.import.body.history.time.label = { $day }{ $slot1 }{ $month }{ $slot2 }{ $clock }
+
+journal.window.import.body.label.didnt.start = ไม่ได้เริ่ม
+
+journal.window.import.body.label.failed = ไม่ได้นำเข้า
+
+journal.window.import.body.label.partly.saved = บันทึกได้บางส่วน
+
+journal.window.import.body.label.saved = บันทึกแล้ว
+
+journal.window.import.body.label.stopped = หยุดแล้ว
+
+journal.window.import.body.phase.words.place.sorting.what.it.read = กำลังจัดเรียงข้อมูลที่อ่านได้
+
+journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = กำลังตรวจสอบข้อมูลที่เหลือจากการนำเข้าครั้งก่อน
+
+journal.window.import.body.phase.words.retry.trying.again.what.didn.t.save = กำลังลองบันทึกส่วนที่ยังไม่ได้บันทึกอีกครั้ง
+
+journal.window.import.body.phase.words.scan.reading.your.export = กำลังอ่านไฟล์ส่งออกของคุณ
+
+journal.window.import.body.phase.words.write.saving = กำลังบันทึก
+
+journal.window.import.body.status.reason.busy = มีการนำเข้าจาก { $slot1 } อีกรายการกำลังทำงาน รายการนี้จึงไม่ได้เริ่ม
+
+journal.window.import.body.status.reason.disk.full = ดิสก์บนเครื่องที่ใช้ journal เต็มก่อนทำงานเสร็จ
+
+journal.window.import.body.status.reason.export.incomplete = ดูเหมือนไฟล์ส่งออกนี้ไม่ครบ จึงไม่ได้บันทึกอะไร ส่งออกจาก { $slot1 } อีกครั้งแล้วนำเข้าสำเนาใหม่
+
+journal.window.import.body.status.reason.export.too.large = เมื่อแตกไฟล์ส่งออกนี้แล้วจะมีขนาดเกิน 68.7 { $slot1 } ซึ่งเป็นขีดจำกัดต่อการนำเข้าหนึ่งครั้ง
+
+journal.window.import.body.status.reason.export.unreadable = อ่านไฟล์ส่งออกนี้ไม่ได้ ส่งออกจาก { $slot1 } อีกครั้งแล้วนำเข้าสำเนาใหม่
+
+journal.window.import.body.status.reason.facet = facet ที่เลือกไว้ปิดเสียงอยู่หรือไม่มีแล้ว จึงไม่ได้นำเข้าอะไร
+
+journal.window.import.body.status.reason.go.ahead = ยังไม่ได้รับอนุญาตจากคุณ จึงไม่ได้นำเข้าอะไร
+
+journal.window.import.body.status.reason.no.room = พื้นที่บนเครื่องที่ใช้ journal ไม่พอให้เริ่มงาน จึงไม่ได้นำเข้าอะไร เพิ่มพื้นที่ว่าง แล้วนำเข้าไฟล์ส่งออกอีกครั้ง
+
+journal.window.import.body.status.reason.not.started = ไม่ได้เริ่มงาน จึงไม่ได้นำเข้าอะไร
+
+journal.window.import.body.status.reason.not.this.import = การนำเข้านี้ไม่มีไฟล์ส่งออกดังกล่าว จึงไม่ได้นำเข้าอะไร
+
+journal.window.import.body.status.reason.other = งานหยุดก่อนเสร็จ
+
+journal.window.import.body.status.reason.permission = journal ไม่ได้รับอนุญาตให้เปิดไฟล์ส่งออก
+
+journal.window.import.body.status.reason.preview.again = facet เขตเวลา หรือไฟล์ส่งออกเปลี่ยนไปหลังดูตัวอย่าง จึงไม่ได้นำเข้าอะไร นำเข้าไฟล์ส่งออกอีกครั้งจากการ์ด { $slot1 }
+
+journal.window.import.body.status.reason.whole.export = การนำเข้าจาก { $slot1 } จะอ่านไฟล์ส่งออกทั้งหมดเสมอ จึงไม่ได้นำเข้าอะไร
+
+journal.window.import.body.status.reason.windows.not.saving = บันทึกข้อมูลใน journal ไม่ได้หลายส่วนติดต่อกัน งานจึงหยุด
+
+journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }เพิ่มพื้นที่ว่าง แล้วนำเข้าไฟล์ส่งออกอีกครั้ง
+
+journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }นำเข้าไฟล์ส่งออกอีกครั้งเพื่อทำให้เสร็จ
+
+journal.window.import.body.status.upload.limit.mac = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เปิดเมนู journal ในแอป journal เลือก "เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ" แล้วเรียกใช้คำสั่งนี้แทน: { $slot2 }
+
+journal.window.import.body.status.upload.limit.other = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เรียกใช้คำสั่งนี้จากเทอร์มินัลบนเครื่องที่ใช้ journal แทน: { $slot2 }
+
+journal.window.import.button.label.check.status = ตรวจสอบสถานะ
+
+journal.window.import.button.label.choose.folder = เลือกโฟลเดอร์
+
+journal.window.import.button.label.next = ถัดไป
+
+journal.window.import.button.label.prev = ก่อนหน้า
+
+journal.window.import.button.label.preview.import = ดูตัวอย่างการนำเข้า
+
+journal.window.import.button.label.validate = ตรวจสอบความถูกต้อง
+
+journal.window.import.column.heading.entries = รายการ
+
+journal.window.import.column.heading.file = ไฟล์
+
+journal.window.import.column.heading.imported.at = เวลาที่นำเข้า
+
+journal.window.import.column.heading.imported.to = นำเข้าไปยัง
+
+journal.window.import.column.heading.source = แหล่งข้อมูล
+
+journal.window.import.column.heading.status = สถานะ
+
+journal.window.import.consent.import.removal.erasenow.erase.now = ลบถาวรทันที
+
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลยังอยู่ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้านี้
+
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลจะไม่ถูกลบ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้านี้
+
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้าเหล่านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลยังอยู่ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้าเหล่านี้
+
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้าเหล่านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลจะไม่ถูกลบ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้าเหล่านี้
+
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = รายการของการนำเข้านี้ที่จะถูกลบถาวร:
+
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = รายการของการนำเข้านี้ที่จะถูกย้าย:
+
+journal.window.import.consent.import.removal.movetotrash.move.to.trash = ย้ายไปยังถังขยะ
+
+journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = การดำเนินการนี้จะลบถาวรทั้งช่วงของการนำเข้าแต่ละรายการ ไฟล์ต้นฉบับที่เก็บไว้ และแถวในประวัติการนำเข้าของคุณ
+
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = การดำเนินการนี้จะย้ายช่วงของการนำเข้าแต่ละรายการ ไฟล์ต้นฉบับที่เก็บไว้ และแถวในประวัติการนำเข้าของคุณ
+
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ทันทีและกู้คืนไม่ได้
+
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนได้จนกว่าจะถึงตอนนั้น
+
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ทันทีและกู้คืนไม่ได้
+
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = รายการเหล่านี้จะออกจาก journal ทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนแต่ละรายการได้จนกว่าจะถึงตอนนั้น
+
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = ข้อมูลบางส่วนอาจยังอยู่ เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = ข้อมูลบางส่วนอาจยังอยู่และไม่ถูกลบถาวร เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = ข้อมูลบางส่วนอาจยังอยู่ เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = ข้อมูลบางส่วนอาจยังอยู่และไม่ถูกลบถาวร เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal จะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก
+
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal จะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลนี้
+
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนี้ในส่วนอื่นของ journal จะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลนี้
+
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลเหล่านี้ในส่วนอื่นของ journal จะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลเหล่านี้
+
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลเหล่านี้ในส่วนอื่นของ journal จะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลเหล่านี้
+
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลดังกล่าวทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal จะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก
+
+journal.window.import.consent.import.removal.title.delete.this.import = ลบการนำเข้านี้ไหม?
+
+journal.window.import.consent.import.removal.title.erase.this.import.now = ลบการนำเข้านี้ถาวรตอนนี้ไหม?
+
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = ข้อมูลที่นำเข้ามาทั้งหมดจะยังอยู่และไม่ถูกลบถาวร เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = ข้อมูลที่นำเข้ามาทั้งหมดจะยังอยู่ เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+
+journal.window.import.consent.removal.again.apple.health.erase = ไฟล์ส่งออกจาก Apple Health แต่ละไฟล์มีประวัติทั้งหมดของคุณ การนำเข้าอีกครั้งจึงนำข้อมูลที่ลบถาวรกลับมา
+
+journal.window.import.consent.removal.again.apple.health.move = ไฟล์ส่งออกจาก Apple Health แต่ละไฟล์มีประวัติทั้งหมดของคุณ การนำเข้าอีกครั้งจึงนำข้อมูลที่ลบกลับมา
+
+journal.window.import.consent.removal.again.oura.erase = การซิงก์ Oura จะเว้นข้อมูลที่ลบถาวร หากขอซิงก์วันที่การซิงก์นี้ครอบคลุม ข้อมูลนั้นจะกลับมา
+
+journal.window.import.consent.removal.again.oura.move = การซิงก์ Oura จะเว้นข้อมูลที่ลบ หากขอซิงก์วันที่การซิงก์นี้ครอบคลุม ข้อมูลนั้นจะกลับมา
+
+journal.window.import.consent.removal.again.strava.erase = การนำเข้าไฟล์ดาวน์โหลดจาก Strava อีกครั้งจะนำการออกกำลังกายที่ลบถาวรกลับมา
+
+journal.window.import.consent.removal.again.strava.move = การนำเข้าไฟล์ดาวน์โหลดจาก Strava อีกครั้งจะนำการออกกำลังกายที่ลบกลับมา
+
+journal.window.import.consent.removal.multiple.erase = { $quantity ->
+       *[other] ลบการนำเข้า { $import_count } รายการถาวรตอนนี้ไหม?
+    }
+
+journal.window.import.consent.removal.multiple.move = { $quantity ->
+       *[other] ลบการนำเข้า { $import_count } รายการไหม?
+    }
+
+journal.window.import.consent.removal.storage.total = ขนาดรวม: { $storage }
+
+journal.window.import.content.fallback.activity.numbered = กิจกรรม { $number }
+
+journal.window.import.content.fallback.audio = การนำเข้าเสียง
+
+journal.window.import.content.fallback.conversation.numbered = การสนทนา { $number }
+
+journal.window.import.content.fallback.conversation.segment = ช่วงการสนทนา
+
+journal.window.import.content.fallback.event.untitled = กิจกรรมปฏิทินไม่มีชื่อ
+
+journal.window.import.content.fallback.image = การนำเข้ารูปภาพ
+
+journal.window.import.content.fallback.note = โน้ต
+
+journal.window.import.content.month.heading.count = { $quantity ->
+       *[other] { $month } { $year } · { $count } รายการ
+    }
+
+journal.window.import.content.speaker.assistant = ผู้ช่วย
+
+journal.window.import.content.speaker.human = มนุษย์
+
+journal.window.import.content.speaker.unknown = ไม่ทราบ
+
+journal.window.import.content.speaker.you = คุณ
+
+journal.window.import.content.type.audio = เสียง
+
+journal.window.import.content.type.conversation = แชต
+
+journal.window.import.content.type.document = เอกสาร
+
+journal.window.import.content.type.event = กิจกรรม
+
+journal.window.import.content.type.highlight.group = ไฮไลต์
+
+journal.window.import.content.type.image = รูปภาพ
+
+journal.window.import.content.type.note = โน้ต
+
+journal.window.import.content.type.pdf = pdf
+
+journal.window.import.detail.content.attendees = { $quantity ->
+       *[other] ผู้เข้าร่วม { $count } คน
+    }
+
+journal.window.import.detail.content.duration.minutes = { $minutes } นาที
+
+journal.window.import.detail.content.highlights = { $quantity ->
+       *[other] ไฮไลต์ { $count } รายการ
+    }
+
+journal.window.import.detail.content.messages = { $quantity ->
+       *[other] ข้อความ { $count } ข้อความ
+    }
+
+journal.window.import.detail.content.summary.count = { $quantity ->
+       *[other] { $source_name } · { $count } รายการ
+    }
+
+journal.window.import.detail.count.entities = { $quantity ->
+       *[other] เอนทิตี { $count } รายการ
+    }
+
+journal.window.import.detail.count.entries = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
+journal.window.import.detail.count.files = { $quantity ->
+       *[other] ไฟล์ { $count } ไฟล์
+    }
+
+journal.window.import.detail.duration.completed.day = { $quantity ->
+       *[other] เสร็จใน { $count } วัน
+    }
+
+journal.window.import.detail.duration.completed.hour = { $quantity ->
+       *[other] เสร็จใน { $count } ชั่วโมง
+    }
+
+journal.window.import.detail.duration.completed.minute = { $quantity ->
+       *[other] เสร็จใน { $count } นาที
+    }
+
+journal.window.import.detail.duration.completed.short = เสร็จภายในเวลาไม่ถึง 1 นาที
+
+journal.window.import.detail.duration.elapsed.day = { $quantity ->
+       *[other] { $count } วัน
+    }
+
+journal.window.import.detail.duration.elapsed.hour = { $quantity ->
+       *[other] { $count } ชั่วโมง
+    }
+
+journal.window.import.detail.duration.elapsed.minute = { $quantity ->
+       *[other] { $count } นาที
+    }
+
+journal.window.import.detail.duration.elapsed.short = ไม่ถึง 1 นาที
+
+journal.window.import.detail.heading.timestamp = การนำเข้า: { $date } · { $clock_time }
+
+journal.window.import.detail.merge.body.days.hidden = { $quantity ->
+       *[other] ข้อมูลร่างกาย { $count } วันถูกซ่อนในไฟล์เก็บถาวร จึงซ่อนใน journal นี้ด้วย
+    }
+
+journal.window.import.detail.merge.clock.hours = { $quantity ->
+       *[other] ข้อมูลจาก { $source } ช่วง { $count } ชั่วโมงอาจแสดงผิดเวลา เพราะบันทึกในเขตเวลาที่ต่างจากเขตเวลาที่ journal นี้เก็บไว้สำหรับ { $source }
+    }
+
+journal.window.import.detail.merge.clock.under.hour = ข้อมูลจาก { $source } ช่วงไม่ถึง 1 ชั่วโมงอาจแสดงผิดเวลา เพราะบันทึกในเขตเวลาที่ต่างจากเขตเวลาที่ journal นี้เก็บไว้สำหรับ { $source }
+
+journal.window.import.detail.merge.copied = { $quantity ->
+       *[other] คัดลอกแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.created = { $quantity ->
+       *[other] สร้างแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.errored = { $quantity ->
+       *[other] เกิดข้อผิดพลาด { $count } รายการ
+    }
+
+journal.window.import.detail.merge.links.left.out = { $quantity ->
+       *[other] เว้นลิงก์เอนทิตีไว้ { $count } รายการ
+    }
+
+journal.window.import.detail.merge.merged = { $quantity ->
+       *[other] รวมแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.owner.collision = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ส่วนอีกคนเข้ามาเป็นเอนทิตีทั่วไป
+
+journal.window.import.detail.merge.owner.collision.staged = journal นี้เป็นของ { $journal_owner } ส่วน journal ที่นำเข้าระบุว่า { $archive_owner } เป็นเจ้าของ เจ้าของ journal นี้ยังเป็นคนเดิม ส่วนอีกคนเตรียมไว้แล้วและยังไม่ได้เพิ่ม
+
+journal.window.import.detail.merge.skipped = { $quantity ->
+       *[other] ข้ามแล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.staged = { $quantity ->
+       *[other] เตรียมไว้แล้ว { $count } รายการ
+    }
+
+journal.window.import.detail.merge.staged.omitted = { $quantity ->
+       *[other] เตรียมไว้อีก { $count } รายการ
+    }
+
+journal.window.import.detail.preview.other.units = { $count } { $unit }
+
+journal.window.import.detail.preview.pages.unavailable = { $quantity ->
+       *[other] ดึงข้อมูลไม่ได้ { $count } หน้า
+    }
+
+journal.window.import.detail.preview.recordings = { $recording_quantity ->
+   *[other] { $day_quantity ->
+       *[other] { $recordings } ช่วงใน { $days } วัน
+    }
+    }
+
+journal.window.import.detail.provenance.importer = ตัวนำเข้า { $source_type }
+
+journal.window.import.detail.provenance.processed = ประมวลผลแล้วเมื่อ { $finished_at }
+
+journal.window.import.field.label.context = บริบท
+
+journal.window.import.field.label.date = วันที่
+
+journal.window.import.field.label.keep.originals = เก็บไฟล์ต้นฉบับ
+
+journal.window.import.field.label.manifest.filename = ชื่อไฟล์แมนิเฟสต์
+
+journal.window.import.field.label.source = แหล่งข้อมูล
+
+journal.window.import.field.label.time.zone.in.recording.filenames = เขตเวลาในชื่อไฟล์ที่บันทึกไว้
+
+journal.window.import.field.placeholder.e.g.paste.from.notes.app = เช่น วางจากแอปโน้ต
+
+journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = เช่น Rae กินมื้อกลางวันกับ Joe
+
+journal.window.import.field.placeholder.e.g.weekly.planning = เช่น วางแผนรายสัปดาห์
+
+journal.window.import.field.placeholder.paste.text.here = วางข้อความที่นี่…
+
+journal.window.import.field.placeholder.search.items = ค้นหารายการ…
+
+journal.window.import.guide.apple.health.line1 = รับไฟล์ส่งออกจาก { $slot1 }
+
+journal.window.import.guide.apple.health.line11 = ก่อนนำเข้า
+
+journal.window.import.guide.apple.health.line13 = การนำเข้านี้อ่านการออกกำลังกาย การนอนหลับ เวลาฝึกสติ อัตราการเต้นของหัวใจและค่าที่วัดอื่น ๆ ยอดรวมรายวัน เช่น จำนวนก้าวและระยะทาง รวมถึงรายการที่บันทึก เช่น อาหารและอาการ ข้อมูลอื่นในไฟล์ส่งออกจะถูกเว้นไว้ สรุปจะระบุประเภทข้อมูลอื่นที่ข้าม ข้อมูลที่นำเข้าจะเก็บในโฟลเดอร์ journal จึงไปกับทุกสำเนาของโฟลเดอร์ และรวมอยู่ในข้อมูลสำรองที่เข้ารหัสหากคุณใช้ ระบบจะไม่เก็บไฟล์ส่งออกหลังนำเข้า
+
+journal.window.import.guide.apple.health.line15 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะนำกลับมาเฉพาะสิ่งที่คุณลบ ไฟล์ส่งออกรุ่นใหม่จะเพิ่มข้อมูลใหม่ด้วย วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนอยู่
+
+journal.window.import.guide.apple.health.line3 = เปิดแอป { $slot1 } บน iphone ของคุณ
+
+journal.window.import.guide.apple.health.line4 = แตะ { $slot1 } แล้วแตะรูปของคุณหรืออักษรย่อที่มุมขวาบน
+
+journal.window.import.guide.apple.health.line5 = แตะ { $slot1 } แล้วแตะ { $slot2 } ประวัติที่ยาวอาจใช้เวลาสักพัก เปิดแอปไว้จนกว่าจะเสร็จ
+
+journal.window.import.guide.apple.health.line6 = ส่ง { $slot1 } มายังเครื่องนี้ ใช้ { $slot2 } ส่งไปยัง mac หรือบันทึกลงแอปไฟล์แล้วคัดลอกมายังเครื่องนี้ก็ได้
+
+journal.window.import.guide.apple.health.line7 = อัปโหลดที่นี่
+
+journal.window.import.guide.apple.health.line9 = หากส่งออกเสร็จแทบจะทันทีและไฟล์เล็กมาก การส่งออกไม่สำเร็จ ให้ส่งออกอีกครั้ง
+
+journal.window.import.guide.chatgpt.line1 = ส่งออกประวัติจาก { $slot1 }
+
+journal.window.import.guide.chatgpt.line10 = อัปโหลดไฟล์ { $slot1 } ที่นี่
+
+journal.window.import.guide.chatgpt.line3 = เปิด [{ $slot1 }]({ $slot2 })
+
+journal.window.import.guide.chatgpt.line4 = คลิกไอคอนโปรไฟล์ที่มุมซ้ายล่าง
+
+journal.window.import.guide.chatgpt.line5 = เลือก { $slot1 }
+
+journal.window.import.guide.chatgpt.line6 = ไปที่ { $slot1 }
+
+journal.window.import.guide.chatgpt.line7 = คลิก { $slot1 }
+
+journal.window.import.guide.chatgpt.line8 = คุณจะได้รับอีเมลพร้อมลิงก์ดาวน์โหลด ซึ่งอาจใช้เวลาสองสามนาที
+
+journal.window.import.guide.chatgpt.line9 = ดาวน์โหลดไฟล์ { $slot1 } จากอีเมล
+
+journal.window.import.guide.claude.line1 = ส่งออกประวัติจาก { $slot1 }
+
+journal.window.import.guide.claude.line10 = อัปโหลดไฟล์ { $slot1 } ที่นี่
+
+journal.window.import.guide.claude.line3 = เปิด [{ $slot1 }]({ $slot2 })
+
+journal.window.import.guide.claude.line4 = คลิกไอคอนโปรไฟล์ที่มุมซ้ายล่าง
+
+journal.window.import.guide.claude.line5 = เลือก { $slot1 }
+
+journal.window.import.guide.claude.line6 = เลือก { $slot1 } ในแถบด้านข้าง แล้วเลื่อนไปที่ส่วน { $slot2 }
+
+journal.window.import.guide.claude.line7 = คลิก { $slot1 }
+
+journal.window.import.guide.claude.line8 = คุณจะได้รับอีเมลพร้อมลิงก์ดาวน์โหลด
+
+journal.window.import.guide.claude.line9 = ดาวน์โหลดไฟล์ { $slot1 } จากอีเมล
+
+journal.window.import.guide.gemini.line1 = ส่งออกประวัติจาก { $slot1 }
+
+journal.window.import.guide.gemini.line10 = ดาวน์โหลดไฟล์ { $slot1 } เมื่อพร้อม
+
+journal.window.import.guide.gemini.line11 = อัปโหลดไฟล์ { $slot1 } ที่นี่
+
+journal.window.import.guide.gemini.line3 = ไปที่ [{ $slot1 }]({ $slot2 })
+
+journal.window.import.guide.gemini.line4 = คลิก { $slot1 }
+
+journal.window.import.guide.gemini.line5 = เลื่อนลงแล้วเลือกเฉพาะ { $slot1 }
+
+journal.window.import.guide.gemini.line6 = คลิก { $slot1 } แล้วเลิกเลือกทุกอย่างยกเว้น { $slot2 }
+
+journal.window.import.guide.gemini.line7 = คลิก { $slot1 } จากนั้นเลื่อนลงแล้วคลิก { $slot2 }
+
+journal.window.import.guide.gemini.line8 = เลือก { $slot1 } ประเภทไฟล์ { $slot2 } และขนาดที่ต้องการ
+
+journal.window.import.guide.gemini.line9 = คลิก { $slot1 } อาจใช้เวลาตั้งแต่ไม่กี่นาทีถึงหลายชั่วโมงตามความยาวของประวัติ
+
+journal.window.import.guide.ics.line1 = { $slot1 }
+
+journal.window.import.guide.ics.line10 = เลือกปฏิทินที่ต้องการส่งออกในแถบด้านข้าง
+
+journal.window.import.guide.ics.line11 = ไปที่ { $slot1 }
+
+journal.window.import.guide.ics.line12 = บันทึกไฟล์ { $slot1 }
+
+journal.window.import.guide.ics.line13 = อัปโหลดที่นี่
+
+journal.window.import.guide.ics.line15 = { $slot1 }
+
+journal.window.import.guide.ics.line17 = เปิดปฏิทิน [{ $slot1 }]({ $slot2 })
+
+journal.window.import.guide.ics.line18 = ไปที่ { $slot1 }
+
+journal.window.import.guide.ics.line19 = เลือก { $slot1 }
+
+journal.window.import.guide.ics.line20 = ใน { $slot1 } ให้เลือกปฏิทินแล้วเลือก { $slot2 }
+
+journal.window.import.guide.ics.line21 = คลิกลิงก์ { $slot1 } เพื่อดาวน์โหลด
+
+journal.window.import.guide.ics.line22 = อัปโหลดไฟล์ { $slot1 } ที่นี่
+
+journal.window.import.guide.ics.line3 = เปิด [การตั้งค่า { $slot1 }]({ $slot2 })
+
+journal.window.import.guide.ics.line4 = คลิก { $slot1 } เพื่อดาวน์โหลดไฟล์ { $slot2 } ที่มีไฟล์ { $slot3 } ของแต่ละปฏิทิน
+
+journal.window.import.guide.ics.line5 = อัปโหลดไฟล์ { $slot1 } ที่นี่
+
+journal.window.import.guide.ics.line7 = { $slot1 }
+
+journal.window.import.guide.ics.line9 = เปิดแอป { $slot1 } บน Mac ของคุณ
+
+journal.window.import.guide.journal.archive.line1 = การย้าย journal
+
+journal.window.import.guide.journal.archive.line3 = เปิดหน้านำเข้าใน journal ที่ต้องการย้าย
+
+journal.window.import.guide.journal.archive.line4 = เลือก { $slot1 } แล้วเลือก { $slot2 }
+
+journal.window.import.guide.journal.archive.line5 = นำ { $slot1 } ที่ดาวน์โหลดมาไว้ใน journal นี้
+
+journal.window.import.guide.journal.archive.line6 = อัปโหลด { $slot1 } ที่นี่ เลือก { $slot2 } เพื่อตรวจดูวันที่อยู่ในไฟล์ แล้วเลือก { $slot3 } เพื่อรวม
+
+journal.window.import.guide.journal.archive.line8 = หาก journal อื่นอยู่บนเครื่องอื่น ให้ดาวน์โหลด { $slot1 } จากหน้านำเข้าของ journal นั้นก่อน แล้วอัปโหลดที่นี่
+
+journal.window.import.guide.journal.archive.v2.heading = รวมไฟล์ส่งออกของ journal อื่น
+
+journal.window.import.guide.journal.archive.v2.intro = การรวมจะเพิ่มข้อมูลลงใน journal นี้และย้อนกลับไม่ได้
+
+journal.window.import.guide.journal.archive.v2.note = ไฟล์ .zip เป็นสำเนา journal ที่อ่านได้ นำออกจากรายการดาวน์โหลดเมื่อรวมเสร็จ
+
+journal.window.import.guide.journal.archive.v2.step1 = เปิดหน้าส่งออกใน journal อีกชุดเพื่อเตรียมสำเนา .zip แบบเต็ม
+
+journal.window.import.guide.journal.archive.v2.step2 = นำไฟล์ .zip นั้นมายังเครื่องนี้และอัปโหลดด้านล่าง
+
+journal.window.import.guide.journal.archive.v2.step3 = เลือก "ดูตัวอย่าง" เพื่อตรวจดูข้อมูล แล้วจึงยืนยันเพื่อรวมเข้ากับ journal นี้
+
+journal.window.import.guide.step.number = ขั้นตอนที่ { $step_number }
+
+journal.window.import.guide.strava.line1 = รับไฟล์ดาวน์โหลดจาก { $slot1 }
+
+journal.window.import.guide.strava.line10 = ไฟล์ดาวน์โหลดอาจมีขนาดใหญ่เพราะมีรูปภาพและข้อมูลอื่น ๆ การนำเข้านี้เปิดเฉพาะรายการการออกกำลังกายในไฟล์ { $slot1 } หากไม่ต้องการอัปโหลดส่วนที่เหลือ ให้แตกไฟล์แล้วอัปโหลดเฉพาะไฟล์นั้น
+
+journal.window.import.guide.strava.line12 = ก่อนนำเข้า
+
+journal.window.import.guide.strava.line14 = ข้อมูลการออกกำลังกายนี้จะเก็บในโฟลเดอร์ journal จึงไปกับทุกสำเนาของโฟลเดอร์ และรวมอยู่ในข้อมูลสำรองที่เข้ารหัสหากคุณใช้ ระบบจะไม่เก็บไฟล์ดาวน์โหลดจาก { $slot1 } หลังนำเข้า
+
+journal.window.import.guide.strava.line3 = ลงชื่อเข้าใช้ที่ strava.com บนคอมพิวเตอร์ { $slot1 } ให้ดาวน์โหลดผ่านเว็บไซต์เท่านั้น แอปไม่มีตัวเลือกนี้
+
+journal.window.import.guide.strava.line4 = วางตัวชี้บนชื่อคุณที่มุมขวาบนแล้วเลือก { $slot1 }
+
+journal.window.import.guide.strava.line5 = เลือก { $slot1 } แล้วเลือก { $slot2 } ใต้ { $slot3 }
+
+journal.window.import.guide.strava.line6 = เลือก { $slot1 }
+
+journal.window.import.guide.strava.line7 = { $slot1 } จะส่งลิงก์ทางอีเมล ซึ่งอาจใช้เวลาหลายชั่วโมง ดาวน์โหลดไฟล์ { $slot2 }
+
+journal.window.import.guide.strava.line8 = อัปโหลดที่นี่
+
+journal.window.import.handoff.busy = แอปยังเพิ่มไฟล์อยู่ ลองอีกครั้งในอีกสักครู่
+
+journal.window.import.handoff.cancelled = ไม่ได้เลือกไฟล์
+
+journal.window.import.handoff.date = เลือกวันที่หรือเว้นว่างไว้ให้ journal เลือก
+
+journal.window.import.handoff.delivered = { $name } ส่งถึง journal ของคุณแล้ว
+
+journal.window.import.handoff.device = จาก { $device }
+
+journal.window.import.handoff.health.expiry = ตรวจทานไฟล์ส่งออกนี้ภายใน 1 ชั่วโมง ก่อนที่ journal จะนำสำเนาที่รออยู่ออก
+
+journal.window.import.handoff.health.review = ตรวจทานการนำเข้าจาก Apple Health
+
+journal.window.import.handoff.health.unavailable = เปิดไฟล์ส่งออกนี้ไม่ได้ เลือกอีกครั้งเพื่อตรวจทาน
+
+journal.window.import.handoff.notebook = ชื่อสมุดบันทึก (ไม่บังคับ)
+
+journal.window.import.handoff.origin.android = จากแอป solstone สำหรับ android
+
+journal.window.import.handoff.origin.browser = จากเบราว์เซอร์ของคุณ
+
+journal.window.import.handoff.origin.cli = จากบรรทัดคำสั่ง
+
+journal.window.import.handoff.origin.desktop = จากคอมพิวเตอร์
+
+journal.window.import.handoff.origin.ios = จากแอป solstone สำหรับ iphone และ ipad
+
+journal.window.import.handoff.origin.linux = จากแอป solstone สำหรับ linux
+
+journal.window.import.handoff.origin.macos = จากแอป solstone สำหรับ mac
+
+journal.window.import.handoff.origin.mobile = จากอุปกรณ์เคลื่อนที่
+
+journal.window.import.handoff.origin.windows = จากแอป solstone สำหรับ windows
+
+journal.window.import.handoff.refused = แอปเพิ่มไฟล์นี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.import.handoff.sending = กำลังส่ง { $name }
+
+journal.window.import.handoff.waiting = รอส่ง { $name }
+
+journal.window.import.history.archive.left.out = { $quantity ->
+       *[other] เว้นไฟล์ในคลังไว้ { $count } ไฟล์
+    }
+
+journal.window.import.history.archive.processing = { $quantity ->
+       *[other] รอประมวลผล { $count } รายการ
+    }
+
+journal.window.import.history.archive.rejected = { $quantity ->
+       *[other] ถูกปฏิเสธ { $count } ส่วน
+    }
+
+journal.window.import.history.archive.remaining = { $quantity ->
+       *[other] เหลือให้บันทึก { $count } รายการ
+    }
+
+journal.window.import.history.archive.saved = { $quantity ->
+       *[other] บันทึกแล้ว { $count } ส่วน
+    }
+
+journal.window.import.history.archive.unavailable = { $quantity ->
+       *[other] ใช้งานไม่ได้ { $count } รายการ
+    }
+
+journal.window.import.history.count.entries.unknown = { $import_quantity ->
+       *[other] การนำเข้า { $imports } รายการ · —
+    }
+
+journal.window.import.history.count.summary = { $import_quantity ->
+   *[other] { $entry_quantity ->
+       *[other] การนำเข้า { $imports } รายการ · ข้อมูล { $entries } รายการ
+    }
+    }
+
+journal.window.import.history.load.more.count = { $total_quantity ->
+   *[other] { $shown_quantity ->
+       *[other] โหลดเพิ่ม (แสดง { $shown_count } จาก { $total_count })
+    }
+    }
+
+journal.window.import.history.stalled.import = ค้าง: ไม่มีความคืบหน้าเป็นเวลา 10 นาที รหัสการนำเข้า: { $import_id }
+
+journal.window.import.import.delete.copy.back.back = กลับ
+
+journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = ข้อมูลร่างกายที่นำเข้ามา
+
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = กำลังย้ายหรือลบรายการนี้อยู่แล้ว โหลดใหม่ในอีก 1 นาทีเพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.cancel.cancel = ยกเลิก
+
+journal.window.import.import.delete.copy.delete.delete = ลบ
+
+journal.window.import.import.delete.copy.done.done = เสร็จแล้ว
+
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = ไม่ได้ลบถาวรเพราะยังนำเข้าอยู่ ลองอีกครั้งเมื่อนำเข้าเสร็จ
+
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ไม่ได้ลบถาวร ลองอีกครั้ง
+
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = วันที่คุณซ่อนในหน้าร่างกายจะยังซ่อนเมื่อนำเข้าหรือซิงก์อีกครั้ง
+
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ไม่ได้ย้ายเพราะยังนำเข้าอยู่ ลองอีกครั้งเมื่อนำเข้าเสร็จ
+
+journal.window.import.import.delete.copy.message.it.may.already.be.back.in = รายการนี้อาจกลับมาอยู่ใน journal แล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = รายการนี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.message.it.may.already.be.in.the = รายการนี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = รายการนี้กลับมาอยู่ใน journal แล้ว
+
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = รายการนี้อยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+
+journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = รายการนี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+
+journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = รายการนี้ยังอยู่ใน journal
+
+journal.window.import.import.delete.copy.message.they.may.already.be.back.in = รายการเหล่านี้อาจกลับมาอยู่ใน journal แล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = รายการเหล่านี้อาจถูกลบถาวรแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.message.they.may.already.be.in.the = รายการเหล่านี้อาจอยู่ในถังขยะแล้ว โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = รายการเหล่านี้กลับมาอยู่ใน journal แล้ว
+
+journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = รายการเหล่านี้ยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ช่วงของการนำเข้านี้ที่อยู่ในถังขยะแยกกันจะถูกลบถาวรไปด้วย
+
+journal.window.import.import.delete.copy.opentrash.open.trash = เปิดถังขยะ
+
+journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = ไฟล์ต้นฉบับที่เก็บไว้
+
+journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = ไม่ได้ย้าย ลองอีกครั้ง
+
+journal.window.import.import.delete.copy.recover.recover = กู้คืน
+
+journal.window.import.import.delete.copy.row.its.row.in.your.import.history = แถวของรายการนี้ในประวัติการนำเข้าของคุณ
+
+journal.window.import.import.delete.copy.segmentsunknown.the.segments.it.brought.in = ช่วงที่นำเข้ามา
+
+journal.window.import.import.delete.copy.select.select = เลือก
+
+journal.window.import.import.delete.copy.selectall.select.all = เลือกทั้งหมด
+
+journal.window.import.import.delete.copy.title.couldn.t.erase.those = ลบรายการเหล่านั้นถาวรไม่ได้
+
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = ย้ายรายการนั้นไปถังขยะไม่ได้
+
+journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = ย้ายรายการเหล่านั้นไปถังขยะไม่ได้
+
+journal.window.import.import.delete.copy.title.couldn.t.recover.those = กู้คืนรายการเหล่านั้นไม่ได้
+
+journal.window.import.import.delete.copy.title.moved.to.the.trash = ย้ายไปถังขยะแล้ว
+
+journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบกลับ
+
+journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = การออกกำลังกายที่นำเข้ามา
+
+journal.window.import.import.source.names.audio.archive.audio.archive = คลังไฟล์เสียง
+
+journal.window.import.import.source.names.audio.audio.folder = โฟลเดอร์เสียง
+
+journal.window.import.import.source.names.document.document = เอกสาร
+
+journal.window.import.import.source.names.ics.calendar = ปฏิทิน
+
+journal.window.import.import.source.names.image.image = รูปภาพ
+
+journal.window.import.import.source.names.journal.archive.journal = journal
+
+journal.window.import.import.source.names.quick.quick.import = นำเข้าด่วน
+
+journal.window.import.import.source.names.recording.meeting.audio = เสียงการประชุม
+
+journal.window.import.import.source.names.text.text = ข้อความ
+
+journal.window.import.import.view.choose.the.time.zone.in.the = เลือกเขตเวลาที่ใช้ในชื่อไฟล์ที่บันทึกไว้ หรือป้อนชื่อไฟล์แมนิเฟสต์
+
+journal.window.import.import.view.could.not.read.the.archive.size = อ่านขนาดไฟล์เก็บถาวรไม่ได้
+
+journal.window.import.import.view.could.not.read.the.import.size = อ่านขนาดการนำเข้าไม่ได้
+
+journal.window.import.import.view.import.failed = นำเข้าไม่สำเร็จ
+
+journal.window.import.import.view.import.status.unavailable = ไม่มีข้อมูลสถานะการนำเข้า
+
+journal.window.import.import.view.import.unconfirmed = ยังไม่ได้ยืนยันการนำเข้า
+
+journal.window.import.import.view.nothing.new = ไม่มีข้อมูลใหม่
+
+journal.window.import.import.view.path.not.found = ไม่พบพาธ
+
+journal.window.import.import.view.please.enter.the.path.to.your = ป้อนพาธไปยังโฟลเดอร์ของคุณ
+
+journal.window.import.import.view.please.select.a.file.to.import = เลือกไฟล์ที่จะนำเข้า
+
+journal.window.import.import.view.recordings.saved = บันทึกการนำเข้าแล้ว
+
+journal.window.import.import.view.recordings.saved.processing.continues = บันทึกไฟล์แล้ว กำลังประมวลผลต่อ
+
+journal.window.import.import.view.validation.failed = ตรวจสอบความถูกต้องไม่สำเร็จ
+
+journal.window.import.journal.archive.confirm.action = รวมเข้า journal
+
+journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
+       *[other] การรวมจะเพิ่มข้อมูล { $days } วัน ผู้คน facet และรายการนำเข้าใน journal นี้ การรวมนี้ย้อนกลับหรือนำออกเป็นการนำเข้ารายการเดียวไม่ได้ การตั้งค่า การเชื่อมต่อ และข้อมูลสำรองของ journal นี้จะยังเหมือนเดิม
+    }
+
+journal.window.import.journal.archive.confirm.body.generic = การรวมจะเพิ่มข้อมูลรายวัน ผู้คน facet และรายการนำเข้าใน journal นี้ การรวมนี้ย้อนกลับหรือนำออกเป็นการนำเข้ารายการเดียวไม่ได้ การตั้งค่า การเชื่อมต่อ และข้อมูลสำรองของ journal นี้จะยังเหมือนเดิม
+
+journal.window.import.journal.archive.confirm.cancel = เก็บแยกไว้
+
+journal.window.import.journal.archive.confirm.title = รวมไฟล์ส่งออกนี้เข้ากับ journal ของคุณไหม?
+
+journal.window.import.journal.archive.start.merge = เริ่มการรวม
+
+journal.window.import.label.source.obsidian = { $slot1 }
+
+journal.window.import.label.source.oura = { $slot1 }
+
+journal.window.import.label.source.plaud = { $slot1 }
+
+journal.window.import.link.label.back.to.imports = ← กลับไปยังการนำเข้า
+
+journal.window.import.link.label.back.to.sources = ← กลับไปยังแหล่งข้อมูล
+
+journal.window.import.link.label.browse.what.was.imported = เรียกดูข้อมูลที่นำเข้าแล้ว →
+
+journal.window.import.link.label.choose.a.source = เลือกแหล่งข้อมูล →
+
+journal.window.import.link.label.download.this.journal = ดาวน์โหลด journal นี้
+
+journal.window.import.link.label.import.another.source = นำเข้าจากแหล่งข้อมูลอื่น
+
+journal.window.import.link.label.open.export = เปิดหน้าส่งออก
+
+journal.window.import.link.label.see.it.in.the.body.app = ดูในแอปร่างกาย →
+
+journal.window.import.link.label.see.when.your.devices.last.added.something = ดูว่าอุปกรณ์เพิ่มข้อมูลครั้งล่าสุดเมื่อใด →
+
+journal.window.import.link.label.view.imported.content = ดูเนื้อหาที่นำเข้า
+
+journal.window.import.option.label.all.months = ทุกเดือน
+
+journal.window.import.option.label.all.sources = ทุกแหล่งข้อมูล
+
+journal.window.import.option.label.choose.a.time.zone = เลือกเขตเวลา
+
+journal.window.import.owner.desc.import.from.any.source.above = นำเข้าจากแหล่งข้อมูลใดก็ได้ด้านบน
+
+journal.window.import.owner.heading.couldn.t.load.your.import.history = โหลดประวัติการนำเข้าของคุณไม่ได้
+
+journal.window.import.owner.heading.no.imports.match.this.filter = ไม่มีการนำเข้าที่ตรงกับตัวกรองนี้
+
+journal.window.import.owner.heading.no.imports.yet = ยังไม่มีการนำเข้า
+
+journal.window.import.owner.message.check.your.import.history.before.trying = ตรวจสอบประวัติการนำเข้าก่อนลองอีกครั้ง
+
+journal.window.import.owner.title.upload.interrupted = การอัปโหลดถูกขัดจังหวะ
+
+journal.window.import.ox.detail.back.to.imports = กลับไปยังการนำเข้า
+
+journal.window.import.ox.detail.checking = กำลังตรวจสอบข้อมูลใน { $name }…
+
+journal.window.import.ox.detail.context.hint = โน้ตสั้น ๆ ว่าสิ่งนี้คืออะไร เพื่อให้ค้นหาได้ง่ายขึ้นภายหลัง
+
+journal.window.import.ox.detail.context.label = บริบท (ไม่บังคับ)
+
+journal.window.import.ox.detail.discard.body = การดำเนินการนี้จะนำไฟล์ที่ยังไม่ได้เริ่มออกจาก journal ของคุณ ยังไม่มีข้อมูลที่นำเข้า
+
+journal.window.import.ox.detail.discard.button = ทิ้งสำเนาที่รออยู่
+
+journal.window.import.ox.detail.discard.cancel = ยกเลิก
+
+journal.window.import.ox.detail.discard.confirm = ทิ้ง
+
+journal.window.import.ox.detail.discard.title = ทิ้งสำเนาที่รออยู่นี้ไหม?
+
+journal.window.import.ox.detail.expired.badge = หมดอายุแล้ว
+
+journal.window.import.ox.detail.expired.body = ระบบนำสำเนาที่รออยู่ออกแล้ว เพราะไม่ได้เริ่มภายใน 1 ชั่วโมง
+
+journal.window.import.ox.detail.expired.recovery = หากเพิ่มจากแอป solstone ให้เปิดหน้านำเข้าในแอปเพื่อส่งอีกครั้ง หรือกลับไปยังหน้านำเข้าเพื่อเลือกไฟล์อีกครั้ง
+
+journal.window.import.ox.detail.expiry.note = หากออกโดยไม่เริ่มนำเข้า journal จะนำสำเนาที่รออยู่ออกหลังผ่านไป 1 ชั่วโมง
+
+journal.window.import.ox.detail.facet.label = จัดรายการเหล่านี้ไว้ใน facet ใด?
+
+journal.window.import.ox.detail.found.heading = สิ่งที่ journal ของคุณพบ
+
+journal.window.import.ox.detail.keep.originals.hint = ใช้กับการนำเข้าครั้งนี้และครั้งต่อ ๆ ไปที่เป็นประเภทเดียวกัน เมื่อปิด ระบบจะนำสำเนาที่อัปโหลดออกจาก journal หลังอ่านเสร็จ การนำเข้าก่อนหน้านี้จะยังเหมือนเดิม
+
+journal.window.import.ox.detail.no.facet = ไม่มี facet
+
+journal.window.import.ox.detail.nothing.new = ไม่มีข้อมูลใหม่ที่จะนำเข้าจากไฟล์นี้
+
+journal.window.import.ox.detail.space.available = ต้องใช้ประมาณ { $need } · ตำแหน่งที่เก็บ journal มีพื้นที่ว่าง { $free }
+
+journal.window.import.ox.detail.space.insufficient = ตำแหน่งที่เก็บ journal มีพื้นที่ไม่พอสำหรับนำเข้ารายการนี้ เพิ่มพื้นที่ว่างที่นั่นแล้วลองอีกครั้ง
+
+journal.window.import.ox.detail.try.preview.again = ลองดูตัวอย่างอีกครั้ง
+
+journal.window.import.ox.discard.already.started = เริ่มนำเข้าหรือประมวลผลแล้ว
+
+journal.window.import.ox.discard.import.active = กำลังนำเข้าอยู่
+
+journal.window.import.ox.discard.import.locked = การนำเข้าถูกล็อก
+
+journal.window.import.ox.discard.journal.busy = journal กำลังทำงานอยู่
+
+journal.window.import.ox.discard.metadata.unverified = ตรวจสอบข้อมูลกำกับการนำเข้าไม่ได้
+
+journal.window.import.ox.discard.not.waiting = การนำเข้าไม่ได้อยู่ในสถานะรอเริ่มแล้ว
+
+journal.window.import.ox.history.review.link = ตรวจทานและยืนยัน
+
+journal.window.import.ox.status.ready.to.review = พร้อมให้ตรวจทาน
+
+journal.window.import.ox.tray.attention.badge = ต้องตรวจสอบ
+
+journal.window.import.ox.tray.attention.remove = เปิดหน้านำเข้าในแอป solstone เพื่อนำรายการออก
+
+journal.window.import.ox.tray.attention.retryable = เปิดหน้านำเข้าในแอป solstone เพื่อลองอีกครั้งหรือนำรายการออก
+
+journal.window.import.ox.tray.completed.summary = เสร็จแล้ว · { $summary }
+
+journal.window.import.ox.tray.heading = จากอุปกรณ์นี้
+
+journal.window.import.ox.tray.in.journal = อยู่ใน journal ของคุณ
+
+journal.window.import.ox.tray.in.journal.stage = อยู่ใน journal ของคุณ · { $stage }
+
+journal.window.import.ox.tray.review.action = ตรวจทานและยืนยัน
+
+journal.window.import.ox.tray.review.detail = บันทึกใน journal ของคุณแล้ว ดูตัวอย่างและยืนยันเพื่อเริ่ม
+
+journal.window.import.ox.tray.review.heading = รอให้คุณตรวจทาน
+
+journal.window.import.ox.tray.sending.device = กำลังส่งจาก { $device } ของคุณ…
+
+journal.window.import.ox.tray.sending.generic = กำลังส่งไปยัง journal ของคุณ…
+
+journal.window.import.ox.tray.view.import = ดูการนำเข้า
+
+journal.window.import.ox.tray.waiting = กำลังรอในแอป solstone
+
+journal.window.import.preview.apple.daily.totals = { $quantity ->
+       *[other] ยอดรวมรายวัน { $count } รายการ
+    }
+
+journal.window.import.preview.apple.daily.totals.label = { $quantity ->
+       *[other] ยอดรวมรายวัน
+    }
+
+journal.window.import.preview.apple.left.out = { $quantity ->
+       *[other] เว้นข้อมูลประเภทอื่นไว้ { $count } ประเภท ระบุไว้ในสรุป
+    }
+
+journal.window.import.preview.apple.logged = { $quantity ->
+       *[other] บันทึก { $count } รายการ
+    }
+
+journal.window.import.preview.apple.logged.label = { $quantity ->
+       *[other] บันทึก
+    }
+
+journal.window.import.preview.apple.mindful = { $quantity ->
+       *[other] การฝึกสติ { $count } ครั้ง
+    }
+
+journal.window.import.preview.apple.mindful.label = { $quantity ->
+       *[other] การฝึกสติ
+    }
+
+journal.window.import.preview.apple.move.listed = { $quantity ->
+       *[other] การเลือก "ใช่" อาจย้ายข้อมูลที่แสดงในหน้ากิจกรรมแล้วได้สูงสุด { $count } รายการไปยัง facet ของการนำเข้านี้
+    }
+
+journal.window.import.preview.apple.nights = { $quantity ->
+       *[other] รวมข้อมูลจากระยะการนอนหลับได้ { $count } คืน
+    }
+
+journal.window.import.preview.apple.nights.label = { $quantity ->
+       *[other] คืนที่รวมจากระยะการนอนหลับ
+    }
+
+journal.window.import.preview.apple.readings = { $quantity ->
+       *[other] ค่าที่วัดได้ { $count } รายการ
+    }
+
+journal.window.import.preview.apple.readings.label = { $quantity ->
+       *[other] ค่าที่วัดได้
+    }
+
+journal.window.import.preview.apple.workouts = { $quantity ->
+       *[other] การออกกำลังกาย { $count } ครั้ง
+    }
+
+journal.window.import.preview.apple.workouts.label = { $quantity ->
+       *[other] การออกกำลังกาย
+    }
+
+journal.window.import.preview.archive.days = { $quantity ->
+       *[other] { $count } วัน
+    }
+
+journal.window.import.preview.archive.left.out = { $quantity ->
+       *[other] เว้นไว้ { $count } รายการ
+    }
+
+journal.window.import.preview.archive.recording.bytes = { $quantity ->
+       *[other] ข้อมูลที่บันทึกไว้ { $count } ไบต์
+    }
+
+journal.window.import.preview.archive.saved = { $quantity ->
+       *[other] บันทึกเสียงแล้ว { $count } ส่วน
+    }
+
+journal.window.import.preview.archive.source.files = { $quantity ->
+       *[other] ไฟล์ต้นทาง { $count } ไฟล์
+    }
+
+journal.window.import.preview.date.range = { $first_date } ถึง { $last_date }
+
+journal.window.import.preview.skipped = { $quantity ->
+       *[other] ข้ามแล้ว { $count } รายการ
+    }
+
+journal.window.import.preview.storage.available = ต้องการพื้นที่ว่างประมาณ { $needed } ขณะนี้มีพื้นที่ว่าง { $free }
+
+journal.window.import.preview.workouts.move.listed = { $quantity ->
+       *[other] การออกกำลังกายที่แสดงในหน้ากิจกรรมแล้ว { $count } รายการจะย้ายจาก { $sources } ไปยัง facet ของการนำเข้านี้
+    }
+
+journal.window.import.progress.archive.left.out = { $quantity ->
+       *[other] เว้นไว้ { $count } รายการ
+    }
+
+journal.window.import.progress.archive.processed = { $quantity ->
+       *[other] ประมวลผลแล้ว { $count } รายการ
+    }
+
+journal.window.import.progress.archive.processing = { $quantity ->
+       *[other] รอประมวลผล { $count } รายการ
+    }
+
+journal.window.import.progress.archive.remaining = { $quantity ->
+       *[other] เหลือให้บันทึกอีก { $count } รายการ
+    }
+
+journal.window.import.progress.archive.saved = { $quantity ->
+       *[other] บันทึกเสียงแล้ว { $count } ส่วน
+    }
+
+journal.window.import.progress.body.days = วันที่ { $days_done } จาก { $days_total } วัน
+
+journal.window.import.progress.completed.pages = { $quantity ->
+       *[other] ดึงข้อมูลได้บางส่วน (เข้าถึงไม่ได้ { $count } หน้า)
+    }
+
+journal.window.import.progress.completed.time = ใช้เวลา { $elapsed_time }
+
+journal.window.import.progress.count.entities = { $quantity ->
+       *[other] เอนทิตี { $count } รายการ
+    }
+
+journal.window.import.progress.count.entities.found = { $quantity ->
+       *[other] พบเอนทิตี { $count } รายการ
+    }
+
+journal.window.import.progress.count.entries = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
+journal.window.import.progress.date.end = ถึง { $last_date }
+
+journal.window.import.progress.date.start = จาก { $first_date }
+
+journal.window.import.progress.items.ratio = { $total_quantity ->
+       *[other] { $processed }/{ $total } รายการ
+    }
+
+journal.window.import.progress.reading.source = กำลังอ่าน { $source }…
+
+journal.window.import.progress.repeat.document = นำเข้าเอกสารอื่น
+
+journal.window.import.progress.repeat.image = นำเข้ารูปภาพอื่น
+
+journal.window.import.progress.stage.saving = กำลังบันทึก…
+
+journal.window.import.progress.thinking.held = { $quantity ->
+       *[other] พักไว้ { $count } รายการ — { $health_link_start }ตรวจทานในสถานะระบบ{ $health_link_end }
+    }
+
+journal.window.import.progress.thinking.held.status = { $quantity ->
+       *[other] พักไว้ { $count } รายการ · { $health_link_start }ตรวจทานในสถานะ{ $health_link_end }
+    }
+
+journal.window.import.progress.thinking.ready = { $total_quantity ->
+       *[other] ค้นหาได้แล้ว { $ready } จาก { $total } ช่วง
+    }
+
+journal.window.import.progress.thinking.unreadable = { $quantity ->
+       *[other] ตรวจสอบไม่ได้ { $count } รายการ
+    }
+
+journal.window.import.progress.thinking.waiting = { $quantity ->
+       *[other] รออยู่ { $count } รายการ
+    }
+
+journal.window.import.progress.time.elapsed = ผ่านไป { $elapsed_time }
+
+journal.window.import.progress.time.hours.minutes = { $hours } ชม. { $minutes } นาที
+
+journal.window.import.progress.time.minutes.seconds = { $minutes } นาที { $seconds } วินาที
+
+journal.window.import.progress.time.seconds = { $seconds } วินาที
+
+journal.window.import.progress.time.stage.total = { $stage_time } (รวม { $total_time })
+
+journal.window.import.removal.date.imported = นำเข้าเมื่อ { $day }
+
+journal.window.import.removal.items.body.day = ข้อมูลร่างกายจาก { $day }
+
+journal.window.import.removal.items.body.span = ข้อมูลร่างกายจาก { $first_day } ถึง { $last_day }
+
+journal.window.import.removal.items.originals = { $quantity ->
+       *[other] ไฟล์ต้นฉบับที่เก็บไว้ { $original_count } ไฟล์
+    }
+
+journal.window.import.removal.items.segment.day = { $quantity ->
+       *[other] { $segment_count } ช่วงจาก { $day }
+    }
+
+journal.window.import.removal.items.segment.span = { $quantity ->
+       *[other] { $segment_count } ช่วงจาก { $first_day } ถึง { $last_day }
+    }
+
+journal.window.import.removal.items.workout.day = { $quantity ->
+       *[other] การออกกำลังกาย { $workout_count } ครั้งจาก { $day }
+    }
+
+journal.window.import.removal.items.workout.span = { $quantity ->
+       *[other] การออกกำลังกาย { $workout_count } ครั้งจาก { $first_day } ถึง { $last_day }
+    }
+
+journal.window.import.removal.receipt.erase.date.many = รายการเหล่านี้จะถูกลบถาวร { $scheduled_erase_day } หากคุณไม่กู้คืน
+
+journal.window.import.removal.receipt.erase.date.one = รายการนี้จะถูกลบถาวร { $scheduled_erase_day } หากคุณไม่กู้คืน
+
+journal.window.import.removal.receipt.erased.import = ลบการนำเข้าออกจาก journal ของคุณถาวรแล้ว
+
+journal.window.import.removal.receipt.erased.imports = { $quantity ->
+       *[other] ลบการนำเข้า { $import_count } รายการออกจาก journal ของคุณถาวรแล้ว
+    }
+
+journal.window.import.removal.receipt.gone.more = { $quantity ->
+       *[other] ไม่แสดงอีก { $no_longer_listed } รายการแล้ว
+    }
+
+journal.window.import.removal.receipt.import.erase.failed = ลบการนำเข้านั้นถาวรไม่ได้
+
+journal.window.import.removal.receipt.import.recover.failed = กู้คืนการนำเข้านั้นไม่ได้
+
+journal.window.import.removal.receipt.marked = { $quantity ->
+       *[other] ย้ายไม่ได้ { $marked_count } รายการ ทำเครื่องหมายไว้ด้านล่างแล้ว
+    }
+
+journal.window.import.removal.receipt.moved.imports = { $quantity ->
+       *[other] ย้ายการนำเข้า { $import_count } รายการไปถังขยะแล้ว
+    }
+
+journal.window.import.removal.receipt.none.erased.note = { $quantity ->
+       *[other] ดูรายการด้านล่างหรือในถังขยะ
+    }
+
+journal.window.import.removal.receipt.none.gone = { $quantity ->
+       *[other] รายการไม่แสดงที่นี่แล้ว
+    }
+
+journal.window.import.removal.receipt.none.still = { $quantity ->
+       *[other] ยังอยู่ใน journal ของคุณ { $still_listed } รายการ ทำเครื่องหมายไว้ด้านล่างแล้ว
+    }
+
+journal.window.import.removal.receipt.others.gone = { $quantity ->
+       *[other] รายการที่เหลือไม่แสดงที่นี่แล้ว
+    }
+
+journal.window.import.removal.receipt.part.erased.note = { $quantity ->
+       *[other] รายการที่เหลือยังไม่ได้ลบถาวร ดูด้านล่างหรือในถังขยะ
+    }
+
+journal.window.import.removal.receipt.part.recovered.note = { $quantity ->
+       *[other] รายการที่เหลือยังอยู่ในถังขยะ คุณลองอีกครั้งจากที่นั่นได้
+    }
+
+journal.window.import.removal.receipt.partial.erase = { $quantity ->
+   *[other] { $completed_quantity ->
+       *[other] ลบถาวรแล้ว { $completed_count } จาก { $import_count } รายการ
+    }
+    }
+
+journal.window.import.removal.receipt.partial.move = { $quantity ->
+   *[other] { $completed_quantity ->
+       *[other] ย้ายไปถังขยะแล้ว { $completed_count } จาก { $import_count } รายการ
+    }
+    }
+
+journal.window.import.removal.receipt.partial.recover = { $quantity ->
+   *[other] { $completed_quantity ->
+       *[other] กู้คืนแล้ว { $completed_count } จาก { $import_count } รายการ
+    }
+    }
+
+journal.window.import.removal.receipt.recovered.import = กู้คืนการนำเข้าแล้ว
+
+journal.window.import.removal.receipt.recovered.imports = { $quantity ->
+       *[other] กู้คืนการนำเข้าแล้ว { $import_count } รายการ
+    }
+
+journal.window.import.removal.receipt.still = { $quantity ->
+       *[other] ย้ายไม่ได้ { $still_listed } รายการ ยังคงอยู่ใน journal ของคุณและทำเครื่องหมายไว้ด้านล่างแล้ว
+    }
+
+journal.window.import.removal.shared.erase = { $quantity ->
+       *[other] ข้อมูลบางส่วนของ { $shared_days } วันจะยังอยู่และไม่ถูกลบถาวร เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+    }
+
+journal.window.import.removal.shared.move = { $quantity ->
+       *[other] ข้อมูลบางส่วนของ { $shared_days } วันจะยังอยู่ เพราะมีการนำเข้าใน journal ก่อนหน้านี้ที่นำข้อมูลนั้นเข้ามาก่อน ข้อมูลนั้นเป็นของการนำเข้าครั้งก่อน
+    }
+
+journal.window.import.removal.waiting.many.imports = { $quantity ->
+       *[other] ช่วงของการนำเข้าเหล่านั้นที่อยู่ในถังขยะแยกกัน { $waiting_segments } ช่วงจะถูกลบถาวรไปด้วย
+    }
+
+journal.window.import.removal.waiting.one.import = { $quantity ->
+       *[other] ช่วงของการนำเข้านี้ที่อยู่ในถังขยะแยกกัน { $waiting_segments } ช่วงจะถูกลบถาวรไปด้วย
+    }
+
+journal.window.import.response.apple.insufficient.space = ต้องใช้พื้นที่ว่างประมาณ{ $slot1 }{ $need }{ $slot2 }ระบบรายงานว่าดิสก์ว่าง{ $slot3 }{ $free }{ $slot4 }เพิ่มพื้นที่ว่างประมาณ{ $slot5 }{ $difference } แล้วเริ่มนำเข้า
+
+journal.window.import.response.error.a.required.field.is.missing = ยังไม่ได้กรอกช่องที่ต้องกรอก
+
+journal.window.import.response.error.could.not.read.progress = อ่านความคืบหน้าการนำเข้าไม่ได้
+
+journal.window.import.response.error.one.of.those.values.couldn.t = ใช้ค่าหนึ่งในนั้นไม่ได้
+
+journal.window.import.response.error.something.changed.so.choose.the.source = มีบางอย่างเปลี่ยนไป เลือกแหล่งข้อมูลอีกครั้ง
+
+journal.window.import.response.error.that.action.isn.t.available.in = ใช้การดำเนินการนั้นในสถานะปัจจุบันไม่ได้
+
+journal.window.import.response.error.that.archive.couldn.t.be.previewed = แสดงตัวอย่างไฟล์เก็บถาวรนั้นไม่ได้
+
+journal.window.import.response.error.that.delete.couldn.t.be.read = อ่านคำขอลบไม่ได้ จึงไม่ได้ลบอะไร
+
+journal.window.import.response.error.that.file.is.too.large.to = ไฟล์นั้นใหญ่เกินกว่าจะนำเข้า
+
+journal.window.import.response.error.that.file.isn.t.available = ไฟล์นั้นใช้งานไม่ได้
+
+journal.window.import.response.error.that.import.couldn.t.be.moved = ย้ายการนำเข้านั้นไม่ได้ จึงไม่ได้ลบอะไร
+
+journal.window.import.response.error.that.import.couldn.t.be.started = เริ่มการนำเข้านั้นไม่ได้เพราะมีอยู่แล้ว
+
+journal.window.import.response.error.that.import.isn.t.in.your = การนำเข้านั้นไม่ได้อยู่ใน journal ของคุณ
+
+journal.window.import.response.error.that.import.metadata.couldn.t.be = อัปเดตข้อมูลกำกับของการนำเข้านั้นไม่ได้
+
+journal.window.import.response.error.that.import.metadata.couldn.t.be.variant2 = อ่านข้อมูลกำกับของการนำเข้านั้นไม่ได้
+
+journal.window.import.response.error.that.imported.content.couldn.t.be = อ่านเนื้อหาที่นำเข้านั้นไม่ได้
+
+journal.window.import.response.error.the.import.could.not.be.prepared = เตรียมการนำเข้าไม่ได้
+
+journal.window.import.response.error.there.are.no.files.to.bring = ไม่มีไฟล์ให้นำเข้า
+
+journal.window.import.response.error.there.is.nothing.new.in.this = ไม่มีข้อมูลใหม่ในแหล่งนี้ให้นำเข้า
+
+journal.window.import.response.error.there.s.nothing.to.browse.for = ไม่มีข้อมูลให้เรียกดูสำหรับการนำเข้านี้
+
+journal.window.import.response.error.this.export.is.over.gb.in = ไฟล์ส่งออกนี้ใหญ่กว่า 2 { $slot1 } ให้ส่งออกอีกครั้งใน { $slot2 } โดยแบ่งเป็นไฟล์เล็กลง
+
+journal.window.import.response.error.this.import.can.t.be.deleted = ลบการนำเข้านี้จากที่นี่ไม่ได้
+
+journal.window.import.response.error.this.import.has.already.started = เริ่มการนำเข้านี้ไปแล้ว
+
+journal.window.import.response.error.this.import.or.its.source.wasn = ไม่พบการนำเข้านี้หรือแหล่งข้อมูลของรายการนี้ เลือกแหล่งข้อมูลอีกครั้ง
+
+journal.window.import.response.error.this.import.s.source.or.date = แหล่งข้อมูลหรือวันที่ของการนำเข้านี้ไม่ถูกต้อง
+
+journal.window.import.response.error.this.journal.couldn.t.be.exported = ส่งออก journal นี้ไม่ได้
+
+journal.window.import.response.error.this.looks.like.a.strava.download = ดูเหมือนเป็นไฟล์ดาวน์โหลดจาก { $slot1 } journal จึงไม่ได้เก็บไว้ ใช้การ์ด { $slot2 } เพื่อให้อ่านเฉพาะการออกกำลังกาย
+
+journal.window.import.response.error.your.journal.can.t.open.heic = journal ของคุณเปิดรูปภาพ { $slot1 } หรือ { $slot2 } โดยตรงไม่ได้ เพิ่มผ่านแอป solstone บนโทรศัพท์หรือคอมพิวเตอร์ หรือแปลงเป็น { $slot3 } ก่อน
+
+journal.window.import.response.error.your.journal.couldn.t.finish.that = journal ลบรายการนั้นไม่เสร็จ โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.import.response.error.your.journal.couldn.t.move.that = journal ย้ายรายการนั้นไปถังขยะไม่ได้ จึงไม่ได้ลบอะไร
+
+journal.window.import.response.error.your.journal.s.background.service.isn = บริการเบื้องหลังของ journal ไม่ทำงาน เริ่มบริการแล้วลองอีกครั้ง
+
+journal.window.import.response.evernote.count.attachment = { $quantity ->
+       *[other] ไฟล์แนบ { $count } ไฟล์
+    }
+
+journal.window.import.response.evernote.count.note = { $quantity ->
+       *[other] โน้ต { $count } รายการ
+    }
+
+journal.window.import.response.evernote.empty = ไฟล์ส่งออกนี้ไม่มีโน้ต
+
+journal.window.import.response.evernote.ended.empty = ไฟล์ส่งออกนี้จบก่อนกำหนด นำเข้าโน้ต 0 รายการ
+
+journal.window.import.response.evernote.finish.already.in.journal = โน้ตเหล่านี้อยู่ใน journal ของคุณแล้ว
+
+journal.window.import.response.evernote.finish.attachments = { $quantity ->
+       *[other] นำเข้าไฟล์แนบ { $count } ไฟล์ด้วย
+    }
+
+journal.window.import.response.evernote.finish.attachments.single.note = { $quantity ->
+       *[other] นำเข้าไฟล์แนบ { $count } ไฟล์ด้วย
+    }
+
+journal.window.import.response.evernote.finish.brought.in = { $quantity ->
+       *[other] นำเข้าโน้ตแล้ว { $count } รายการ
+    }
+
+journal.window.import.response.evernote.finish.brought.in.both = { $new_part } { $changed_part }
+
+journal.window.import.response.evernote.finish.brought.in.changed = { $quantity ->
+       *[other] นำเข้าการเปลี่ยนแปลงของโน้ตที่มีอยู่แล้ว { $count } รายการ
+    }
+
+journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
+       *[other] มีโน้ตลงวันที่หลังวันนี้ { $count } รายการและถูกเว้นไว้
+    }
+
+journal.window.import.response.evernote.finish.ended.early = { $quantity ->
+       *[other] ไฟล์ส่งออกนี้จบก่อนกำหนด นำเข้าโน้ต { $count } รายการ
+    }
+
+journal.window.import.response.evernote.finish.no.date = { $quantity ->
+       *[other] เว้นโน้ตที่ไม่มีวันที่ไว้ { $count } รายการ
+    }
+
+journal.window.import.response.evernote.notebook = โน้ตที่ใช้ชื่อเดียวกันจะอยู่ด้วยกัน
+
+journal.window.import.response.evernote.preview.dated = { $notes } ตั้งแต่ { $first } ถึง { $last } · { $attachments }
+
+journal.window.import.response.evernote.preview.encrypted = { $quantity ->
+       *[other] โน้ต { $count } รายการมีส่วนที่เข้ารหัสซึ่งจะถูกเว้นไว้
+    }
+
+journal.window.import.response.evernote.preview.undated = { $notes } · { $attachments }
+
+journal.window.import.response.evernote.type = ไฟล์นี้ไม่ใช่ไฟล์ส่งออกจาก { $slot1 }
+
+journal.window.import.response.originals.read = โหลดตัวเลือกนี้ไม่ได้
+
+journal.window.import.response.originals.unknown.source = ไม่ทราบแหล่งข้อมูลที่นำเข้า
+
+journal.window.import.response.originals.write = บันทึกตัวเลือกนี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.import.response.preview.apple.go.ahead = ต้องได้รับอนุญาตจากคุณก่อนบันทึกไฟล์ส่งออกจาก { $slot1 } จึงยังไม่ได้นำเข้าอะไร{ $slot2 }{ $where }: { $slot3 }{ $slot4 }
+
+journal.window.import.response.preview.apple.other.records = รายการข้อมูลจาก { $slot1 }
+
+journal.window.import.response.preview.archive.other.files = ไฟล์อื่นในไฟล์เก็บถาวร
+
+journal.window.import.response.preview.embedded.body = การนำเข้าไฟล์ส่งออกจาก { $slot1 } และข้อมูล { $slot2 } ต้องใช้ journal บนคอมพิวเตอร์ จึงไม่ได้นำเข้าอะไร
+
+journal.window.import.response.preview.force.day = ข้อสังเกต: ไฟล์นี้ลงวันที่{ $slot1 }{ $fileday } ครั้งก่อนใช้วันที่{ $slot2 }{ $previous } การนำเข้าด้วย { $slot3 } จะใช้วันที่{ $slot4 }{ $planned } และจะไม่ย้ายช่วงที่มีอยู่{ $slot5 }
+
+journal.window.import.response.removal.set.failed = journal ของคุณย้ายรายการนี้ไปถังขยะไม่ได้
+
+journal.window.import.response.removal.set.held = { $reason }
+
+journal.window.import.response.removal.set.not.allowed = ลบการนำเข้านี้จากที่นี่ไม่ได้
+
+journal.window.import.response.removal.set.unreadable = อ่านข้อมูลบางส่วนของการนำเข้านี้ไม่ได้ จึงไม่ได้ลบอะไรจากรายการนี้
+
+journal.window.import.section.heading.confirm.import.details = ยืนยันรายละเอียดการนำเข้า
+
+journal.window.import.section.heading.import.history = ประวัติการนำเข้า
+
+journal.window.import.section.heading.quick.import = นำเข้าด่วน
+
+journal.window.import.section.heading.sync.sources = แหล่งข้อมูลที่ซิงก์
+
+journal.window.import.selection.additional = { $quantity ->
+       *[other] และอีก { $additional_count } รายการ
+    }
+
+journal.window.import.selection.count = { $quantity ->
+       *[other] เลือกแล้ว { $selected_count } รายการ
+    }
+
+journal.window.import.selection.file.name = เลือก { $file_name }
+
+journal.window.import.source.apple.health.description = นำเข้าการออกกำลังกาย การนอนหลับ และค่าที่วัดได้จากไฟล์ส่งออกของ { $slot1 }
+
+journal.window.import.source.apple.health.name = { $slot1 }
+
+journal.window.import.source.apple.health.upload.prompt = อัปโหลด export.zip จากแอปสุขภาพบน iphone
+
+journal.window.import.source.audio.archive.description = นำเข้าไฟล์ { $slot1 } พร้อมเวลาที่บันทึกไว้เดิม
+
+journal.window.import.source.audio.archive.name = คลังไฟล์เสียง
+
+journal.window.import.source.audio.archive.upload.prompt = วางพาธแบบเต็มของโฟลเดอร์ไฟล์ที่บันทึกไว้
+
+journal.window.import.source.chatgpt.description = นำเข้าประวัติการสนทนาจาก { $slot1 }
+
+journal.window.import.source.chatgpt.name = { $slot1 }
+
+journal.window.import.source.chatgpt.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot2 } จาก { $slot1 }
+
+journal.window.import.source.claude.description = นำเข้าประวัติการสนทนาจาก { $slot1 }
+
+journal.window.import.source.claude.name = { $slot1 }
+
+journal.window.import.source.claude.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot2 } จาก { $slot1 }
+
+journal.window.import.source.document.description = นำเข้าเอกสาร { $slot1 }
+
+journal.window.import.source.document.name = เอกสาร
+
+journal.window.import.source.document.upload.prompt = อัปโหลดไฟล์ { $slot1 }
+
+journal.window.import.source.evernote.description = นำเข้าโน้ตจากไฟล์ส่งออกของ { $slot1 }
+
+journal.window.import.source.evernote.name = { $slot1 }
+
+journal.window.import.source.evernote.upload.prompt = อัปโหลดไฟล์ส่งออกจาก { $slot1 }
+
+journal.window.import.source.gemini.description = นำเข้าประวัติกิจกรรมจาก Google { $slot1 }
+
+journal.window.import.source.gemini.name = { $slot1 }
+
+journal.window.import.source.gemini.upload.prompt = อัปโหลดไฟล์ { $slot2 } จาก { $slot1 }
+
+journal.window.import.source.ics.description = นำเข้ากิจกรรมจาก { $slot1 }, { $slot2 } หรือ { $slot3 }
+
+journal.window.import.source.ics.name = ปฏิทิน
+
+journal.window.import.source.ics.upload.prompt = อัปโหลดไฟล์ { $slot1 } หรือไฟล์ส่งออก { $slot2 }
+
+journal.window.import.source.image.description = เพิ่มภาพถ่ายหรือภาพหน้าจอ แล้วให้โมเดลอธิบายสิ่งที่อยู่ในภาพ
+
+journal.window.import.source.image.name = รูปภาพ
+
+journal.window.import.source.image.upload.prompt = อัปโหลดรูปภาพ ({ $slot1 }, { $slot2 }, { $slot3 }, { $slot4 })
+
+journal.window.import.source.journal.archive.description = นำเข้าไฟล์ส่งออกแบบเต็มจาก journal อื่น
+
+journal.window.import.source.journal.archive.name = journal
+
+journal.window.import.source.journal.archive.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot1 } ของ journal
+
+journal.window.import.source.quick.description = วางข้อความหรือวางไฟล์ใดก็ได้เพื่อนำเข้าด่วน
+
+journal.window.import.source.quick.name = นำเข้าด่วน
+
+journal.window.import.source.quick.upload.prompt = วางข้อความ หรือลากไฟล์มาวาง
+
+journal.window.import.source.recording.description = นำเข้าเสียงจากการประชุมหรือการสนทนา
+
+journal.window.import.source.recording.name = เสียงการประชุม
+
+journal.window.import.source.recording.upload.prompt = อัปโหลดไฟล์เสียง วิดีโอ หรือรูปภาพ
+
+journal.window.import.source.strava.description = นำเข้าการออกกำลังกายจากไฟล์ดาวน์โหลดของ { $slot1 }
+
+journal.window.import.source.strava.name = { $slot1 }
+
+journal.window.import.source.strava.upload.prompt = อัปโหลดไฟล์ดาวน์โหลด { $slot2 } จาก { $slot1 } หรือเฉพาะ { $slot3 } ที่อยู่ในนั้น
+
+journal.window.import.stage.names.audio.segmenting.splitting.audio = กำลังแยกเสียงเป็นช่วง…
+
+journal.window.import.stage.names.cleanup.finishing.up = กำลังดำเนินการขั้นสุดท้าย…
+
+journal.window.import.stage.names.detection.detecting.content.type = กำลังตรวจหาประเภทเนื้อหา…
+
+journal.window.import.stage.names.entities.merging.entities = กำลังรวมเอนทิตี…
+
+journal.window.import.stage.names.execution.reading.the.import = กำลังอ่านข้อมูลนำเข้า…
+
+journal.window.import.stage.names.facets.merging.facets = กำลังรวม facet…
+
+journal.window.import.stage.names.importing.reading.the.import = กำลังอ่านข้อมูลนำเข้า…
+
+journal.window.import.stage.names.imports.copying.prior.imports = กำลังคัดลอกรายการนำเข้าก่อนหน้า…
+
+journal.window.import.stage.names.indexing.building.search.index = กำลังสร้างดัชนีการค้นหา…
+
+journal.window.import.stage.names.initialization.preparing = กำลังเตรียม…
+
+journal.window.import.stage.names.processing.processing.entries = กำลังประมวลผลรายการ…
+
+journal.window.import.stage.names.segmenting.preparing.segments = กำลังเตรียมช่วง…
+
+journal.window.import.stage.names.segments.merging.segments = กำลังรวมช่วง…
+
+journal.window.import.stage.names.transcribing.transcribing.audio = กำลังถอดเสียง…
+
+journal.window.import.stage.names.transcription.transcribing.audio = กำลังถอดเสียง…
+
+journal.window.import.stage.names.writing.writing.to.journal = กำลังเขียนลง journal…
+
+journal.window.import.status.completed = เสร็จแล้ว
+
+journal.window.import.status.conflict.already.imported = คุณนำเข้าไฟล์นี้แล้ว หากลบบางส่วน ให้กู้คืนส่วนนั้นจากถังขยะ หรือลบการนำเข้าทั้งรายการแล้วนำเข้าไฟล์อีกครั้ง
+
+journal.window.import.status.conflict.already.started = เริ่มการนำเข้านี้แล้ว ตรวจสอบความคืบหน้าในรายการนำเข้าของคุณ
+
+journal.window.import.status.conflict.changed = การนำเข้านี้เปลี่ยนไป โหลดหน้าใหม่แล้วลองอีกครั้ง
+
+journal.window.import.status.error.failed = นำเข้าไม่สำเร็จ
+
+journal.window.import.status.error.never.completed = การนำเข้าไม่เคยเสร็จ
+
+journal.window.import.status.error.unavailable = ไม่มีข้อมูลสถานะการนำเข้า
+
+journal.window.import.status.error.unconfirmed = ยืนยันไม่ได้ว่าการนำเข้านี้เสร็จแล้ว
+
+journal.window.import.status.error.with.stage = { $error } ({ $stage })
+
+journal.window.import.status.failed = ไม่สำเร็จ
+
+journal.window.import.status.pending = รอดำเนินการ
+
+journal.window.import.status.running = กำลังทำงาน
+
+journal.window.import.status.stage.execution = การดำเนินงาน
+
+journal.window.import.status.stage.finalization = ขั้นตอนสุดท้าย
+
+journal.window.import.status.stage.interrupted = ถูกขัดจังหวะ
+
+journal.window.import.status.stage.publication = การเผยแพร่
+
+journal.window.import.status.stage.storage = การจัดเก็บ
+
+journal.window.import.status.stage.timeout = หมดเวลารอ
+
+journal.window.import.status.status.unavailable = ไม่มีข้อมูลสถานะ
+
+journal.window.import.status.stopped = หยุดแล้ว
+
+journal.window.import.status.text.any.supported.file = ไฟล์ใดก็ได้ที่รองรับ
+
+journal.window.import.status.text.failed = ไม่สำเร็จ
+
+journal.window.import.status.text.paste.the.full.path.to.your = วางพาธแบบเต็มของโฟลเดอร์
+
+journal.window.import.status.text.please.provide.a.file.or.paste = เลือกไฟล์หรือวางข้อความ
+
+journal.window.import.status.text.select.a.file.to.import = เลือกไฟล์ที่จะนำเข้า
+
+journal.window.import.status.text.the.date.is.required.before.starting = ต้องระบุวันที่ก่อนเริ่มนำเข้า
+
+journal.window.import.status.text.unknown.error = ข้อผิดพลาดที่ไม่ทราบสาเหตุ
+
+journal.window.import.status.text.validation.failed = ตรวจสอบความถูกต้องไม่สำเร็จ
+
+journal.window.import.status.unconfirmed = ยังไม่ได้ยืนยัน
+
+journal.window.import.strings.activities.activities = กิจกรรม
+
+journal.window.import.strings.artifact.paths.artifact.paths = พาธของไฟล์ผลลัพธ์
+
+journal.window.import.strings.body.didnt.start.didn.t.start = ไม่ได้เริ่ม
+
+journal.window.import.strings.body.failed.not.brought.in = ไม่ได้นำเข้า
+
+journal.window.import.strings.body.partly.saved.partly.saved = บันทึกได้บางส่วน
+
+journal.window.import.strings.body.stopped.stopped = หยุดแล้ว
+
+journal.window.import.strings.check.status.check.status = ตรวจสอบสถานะ
+
+journal.window.import.strings.checking.status.checking.status = กำลังตรวจสอบสถานะ…
+
+journal.window.import.strings.collision.title.owner.identity.differs.between.journals = ข้อมูลระบุตัวเจ้าของของ journal แต่ละชุดต่างกัน
+
+journal.window.import.strings.completed.at.completed.at = เสร็จเมื่อ
+
+journal.window.import.strings.completed.completed = เสร็จแล้ว
+
+journal.window.import.strings.created.files.created.files = ไฟล์ที่สร้าง
+
+journal.window.import.strings.date.range.date.range = ช่วงวันที่
+
+journal.window.import.strings.date.source.date.source = ที่มาของวันที่
+
+journal.window.import.strings.date.source.fallback.import.time.no.date.in.photo = เวลานำเข้า (รูปภาพไม่มีวันที่)
+
+journal.window.import.strings.date.source.owner.chosen.by.you = คุณเป็นผู้เลือก
+
+journal.window.import.strings.date.source.photo.from.photo = จากรูปภาพ
+
+journal.window.import.strings.decisions.decisions = การตัดสินใจ
+
+journal.window.import.strings.delete.import.delete.this.import = ลบการนำเข้านี้
+
+journal.window.import.strings.detected.time.detected.time = เวลาที่ตรวจพบ
+
+journal.window.import.strings.drawer.label.bookkeeping = บันทึกการนำเข้า
+
+journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = ส่วนแสดงแผงรายละเอียดใช้งานไม่ได้
+
+journal.window.import.strings.entities.entities = เอนทิตี
+
+journal.window.import.strings.entries.entries = รายการ
+
+journal.window.import.strings.error.error = ข้อผิดพลาด
+
+journal.window.import.strings.facets.facets = facet
+
+journal.window.import.strings.failed.at.failed.at = ไม่สำเร็จเมื่อ
+
+journal.window.import.strings.failed.failed = ไม่สำเร็จ
+
+journal.window.import.strings.failed.line.failed.while.processing = ไม่สำเร็จระหว่างประมวลผล
+
+journal.window.import.strings.failed.stage.failed.stage = ขั้นตอนที่ไม่สำเร็จ
+
+journal.window.import.strings.file.file = ไฟล์
+
+journal.window.import.strings.file.size.file.size = ขนาดไฟล์
+
+journal.window.import.strings.files.created.files.created = ไฟล์ที่สร้าง
+
+journal.window.import.strings.files.files = ไฟล์
+
+journal.window.import.strings.has.gaps.contains.gaps = มีช่วงที่ขาดหาย
+
+journal.window.import.strings.identity.differs.identity.differs = ข้อมูลระบุตัวตนต่างกัน
+
+journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = บันทึกรูปภาพโดยไม่มีคำอธิบายภาพ
+
+journal.window.import.strings.import.time.import.time = เวลานำเข้า
+
+journal.window.import.strings.imports.imports = การนำเข้า
+
+journal.window.import.strings.leads.title.where.this.landed = ตำแหน่งที่บันทึกข้อมูลนี้
+
+journal.window.import.strings.merge.highlights.merge.highlights = ไฮไลต์การรวม
+
+journal.window.import.strings.merge.summary.merge.summary = สรุปการรวม
+
+journal.window.import.strings.mime.type.mime.type = ประเภท MIME
+
+journal.window.import.strings.not.started.not.started = ยังไม่ได้เริ่ม
+
+journal.window.import.strings.nothing.to.import.nothing.to.import = ไม่มีข้อมูลให้นำเข้า
+
+journal.window.import.strings.original.file.original.file = ไฟล์ต้นฉบับ
+
+journal.window.import.strings.owner.identity.differs.owner.identity.differs = ข้อมูลระบุตัวเจ้าของต่างกัน
+
+journal.window.import.strings.pending.pending = รอดำเนินการ
+
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = รูปภาพไม่มีวันที่ · ใช้เวลานำเข้า
+
+journal.window.import.strings.preparing.preview.preparing.preview = กำลังเตรียมตัวอย่าง…
+
+journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = เตรียมตัวอย่างไม่ได้ ลองอีกครั้ง
+
+journal.window.import.strings.preview.import.preview.import = ดูตัวอย่างการนำเข้า
+
+journal.window.import.strings.processing.facts.processing.facts = ข้อมูลการประมวลผล
+
+journal.window.import.strings.processing.processing = กำลังประมวลผล…
+
+journal.window.import.strings.profile.link.review.profile.settings = ตรวจทานการตั้งค่าโปรไฟล์
+
+journal.window.import.strings.raw.payload.raw.payload = ส่วนข้อมูลดิบที่ส่ง
+
+journal.window.import.strings.running.running = กำลังทำงาน
+
+journal.window.import.strings.saved.saved = บันทึกแล้ว
+
+journal.window.import.strings.segments.segments = ช่วง
+
+journal.window.import.strings.setting.setting = บริบท
+
+journal.window.import.strings.source.source = แหล่งข้อมูล
+
+journal.window.import.strings.staged.entities.staged.entities = เอนทิตีที่เตรียมไว้
+
+journal.window.import.strings.staging.staging = กำลังเตรียมไว้
+
+journal.window.import.strings.start.import.start.import = เริ่มนำเข้า
+
+journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import = ยืนยันไม่ได้ว่าการนำเข้าเริ่มแล้วหรือไม่ ตรวจสอบสถานะก่อนดำเนินการอื่น
+
+journal.window.import.strings.start.unknown.detail.this.file.is.saved.but.its = บันทึกไฟล์นี้แล้ว แต่ประวัติไม่ยืนยันว่าเริ่มนำเข้าหรือยัง
+
+journal.window.import.strings.start.unknown.start.status.unknown = ไม่ทราบว่าเริ่มแล้วหรือยัง
+
+journal.window.import.strings.starting.starting = กำลังเริ่ม…
+
+journal.window.import.strings.status.failed.couldn.t.load.the.import.s = โหลดสถานะการนำเข้าไม่ได้ ตรวจสอบอีกครั้ง
+
+journal.window.import.strings.status.status = สถานะ
+
+journal.window.import.strings.status.unavailable.import.status.unavailable = ไม่มีข้อมูลสถานะการนำเข้า
+
+journal.window.import.strings.summary.errors.summary.errors = ข้อผิดพลาดในสรุป
+
+journal.window.import.strings.target.day.target.day = วันที่เป้าหมาย
+
+journal.window.import.strings.unavailable.description.unavailable.description = ไม่มีคำอธิบาย
+
+journal.window.import.strings.unavailable.pages.unavailable.pages = หน้าที่เข้าถึงไม่ได้
+
+journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.confirmed = ยืนยันไม่ได้ว่าการนำเข้านี้เสร็จแล้ว
+
+journal.window.import.strings.unconfirmed.import.unconfirmed = ยังไม่ได้ยืนยันการนำเข้า
+
+journal.window.import.strings.untimed.ask.ask.us.to.add.it = ขอให้เราเพิ่มรูปแบบนั้น
+
+journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ไม่พบเวลาของแต่ละช่วงที่พูดในไฟล์นี้ จึงนำเข้าเป็นช่วงเดียวตามเวลาเริ่มนำเข้า โดยเก็บทุกบรรทัดตามที่เขียนไว้ หากข้อความถอดเสียงระบุเวลาด้วยรูปแบบที่ journal ยังอ่านไม่ได้
+
+journal.window.import.strings.upload.facts.upload.facts = ข้อมูลการอัปโหลด
+
+journal.window.import.strings.uploaded.at.uploaded.at = อัปโหลดเมื่อ
+
+journal.window.import.strings.view.day.view.that.day = ดูวันนั้น
+
+journal.window.import.switcher.lede = ไฟล์และข้อมูลส่งออกที่คุณเลือกนำเข้า
+
+journal.window.import.switcher.review.sr = (พร้อมให้ตรวจทาน { $count } รายการ)
+
+journal.window.import.transfer.action.cancel = ยกเลิก
+
+journal.window.import.transfer.browser.note = เปิดหน้านี้ไว้จนกว่าจะเสร็จ หากหยุด ให้เลือกไฟล์เดิมอีกครั้งในเบราว์เซอร์นี้เพื่อทำต่อจากจุดที่หยุด
+
+journal.window.import.transfer.checking = { $filename } · กำลังตรวจสอบไฟล์ทั้งไฟล์
+
+journal.window.import.transfer.detail.progress = { $filename } · { $sent } จาก { $total } ({ $percent }%)
+
+journal.window.import.transfer.discard.action = ทิ้งการอัปโหลด
+
+journal.window.import.transfer.discard.body.device = การดำเนินการนี้จะทิ้งข้อมูล { $sent } ที่อัปโหลดไปยัง journal แล้ว คุณจึงต้องเริ่มอัปโหลดใหม่ ข้อมูลใน { $device } ของคุณจะไม่เปลี่ยนแปลง
+
+journal.window.import.transfer.discard.body.empty = การดำเนินการนี้จะหยุดการอัปโหลด คุณจึงต้องเริ่มอัปโหลดใหม่ ข้อมูลในอุปกรณ์ของคุณจะไม่เปลี่ยนแปลง
+
+journal.window.import.transfer.discard.body.generic = การดำเนินการนี้จะทิ้งข้อมูล { $sent } ที่อัปโหลดไปยัง journal แล้ว คุณจึงต้องเริ่มอัปโหลดใหม่ ข้อมูลในอุปกรณ์ของคุณจะไม่เปลี่ยนแปลง
+
+journal.window.import.transfer.discard.keep.paused = เก็บการอัปโหลดที่พักไว้
+
+journal.window.import.transfer.discard.keep.uploading = อัปโหลดต่อ
+
+journal.window.import.transfer.discard.title = ทิ้งการอัปโหลดนี้ไหม?
+
+journal.window.import.transfer.error.expired = การนำเข้าที่ยังไม่เสร็จนี้ปิดไปแล้ว ลองอีกครั้งเพื่อเริ่มใหม่
+
+journal.window.import.transfer.error.integrity = ไฟล์ที่ส่งมาไม่สมบูรณ์ ลองส่งอีกครั้ง
+
+journal.window.import.transfer.error.no.space = ตอนนี้พื้นที่ไม่พอสำหรับไฟล์ขนาด { $total } เพิ่มพื้นที่ว่างในตำแหน่งที่เก็บ journal หรือยกเลิกการนำเข้าที่ยังไม่เสร็จ แล้วลองอีกครั้ง
+
+journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } จาก { $total } · จะทำต่อจากจุดนี้เมื่อ { $device } ของคุณส่งต่อ
+
+journal.window.import.transfer.paused.device.heading = พักไว้ · จาก { $device } ของคุณ
+
+journal.window.import.transfer.paused.generic.detail = { $filename } · { $sent } จาก { $total } · จะทำต่อจากจุดนี้เมื่อเริ่มส่งต่อ
+
+journal.window.import.transfer.paused.generic.heading = พักไว้ · จากอุปกรณ์ที่จับคู่แล้ว
+
+journal.window.import.transfer.paused.other.browser.detail = { $filename } · { $sent } จาก { $total } · เลือกไฟล์เดิมอีกครั้งในเบราว์เซอร์นั้นเพื่อทำต่อจากจุดนี้
+
+journal.window.import.transfer.paused.other.browser.heading = พักไว้ · จากเบราว์เซอร์
+
+journal.window.import.transfer.paused.retrying.detail = { $filename } · { $sent } จาก { $total } · จะลองต่อไปตราบใดที่หน้านี้ยังเปิดอยู่
+
+journal.window.import.transfer.paused.this.browser.detail = { $filename } · { $sent } จาก { $total } · เลือกไฟล์เดิมอีกครั้งในเบราว์เซอร์นี้เพื่อทำต่อจากจุดนี้
+
+journal.window.import.transfer.paused.this.browser.heading = พักไว้ · จากเบราว์เซอร์นี้
+
+journal.window.import.transfer.receiving.browser = กำลังรับจากเบราว์เซอร์
+
+journal.window.import.transfer.receiving.device = กำลังรับจาก { $device } ของคุณ
+
+journal.window.import.transfer.receiving.generic = กำลังรับจากอุปกรณ์ที่จับคู่แล้ว
+
+journal.window.import.transfer.sending.this.browser = กำลังส่งจากเบราว์เซอร์นี้
+
+journal.window.import.unit.record = รายการ
+
+journal.window.import.unit.records = รายการ
+
+journal.window.import.upload.accepted.formats = รองรับ { $formats }
+
+journal.window.import.upload.duplicate.running = การนำเข้านี้กำลังดำเนินการอยู่แล้ว
+
+journal.window.import.upload.duplicate.running.named = การนำเข้านี้กำลังดำเนินการอยู่แล้วในรายการ { $import_id }
+
+journal.window.import.upload.duplicate.saved = เตรียมไฟล์นี้ไว้แล้ว
+
+journal.window.import.upload.duplicate.saved.named = เตรียมไฟล์นี้ไว้แล้วในรายการ { $import_id }
+
+journal.window.import.upload.saved.named = { $name }: บันทึกแล้ว
+
+journal.window.import.upload.saved.setup.unconfirmed = { $name }: บันทึกแล้ว แต่ยืนยันการตั้งค่าการนำเข้าไม่ได้ ตรวจสอบรายการนำเข้าก่อนเลือกอีกครั้ง
+
+journal.window.import.visible.text.a.short.note.about.what.this = โน้ตสั้น ๆ ว่าสิ่งนี้คืออะไร เพื่อให้ค้นหาได้ง่ายขึ้นภายหลัง
+
+journal.window.import.visible.text.checking.import = กำลังตรวจสอบการนำเข้า…
+
+journal.window.import.visible.text.completed = เสร็จแล้ว
+
+journal.window.import.visible.text.configure.and.start = ตั้งค่าและเริ่ม
+
+journal.window.import.visible.text.contains.gaps = มีช่วงที่ขาดหาย
+
+journal.window.import.visible.text.content = เนื้อหา
+
+journal.window.import.visible.text.couldn.t.check.status.reload.to = ตรวจสอบสถานะไม่ได้ โหลดใหม่เพื่อลองอีกครั้ง
+
+journal.window.import.visible.text.couldn.t.load.import.details = โหลดรายละเอียดการนำเข้าไม่ได้
+
+journal.window.import.visible.text.couldn.t.load.more.imports = โหลดรายการนำเข้าเพิ่มเติมไม่ได้
+
+journal.window.import.visible.text.couldn.t.load.this.choice.reopen = โหลดตัวเลือกนี้ไม่ได้ เปิดการนำเข้าอีกครั้งเพื่อลองใหม่
+
+journal.window.import.visible.text.couldn.t.save.this.choice.try = บันทึกตัวเลือกนี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.import.visible.text.date.range = ช่วงวันที่:
+
+journal.window.import.visible.text.drop.a.file.here.or.choose = ลากไฟล์มาวางที่นี่หรือเลือกไฟล์
+
+journal.window.import.visible.text.duration = ระยะเวลา:
+
+journal.window.import.visible.text.entities.seeded = เอนทิตีที่สร้างขึ้น:
+
+journal.window.import.visible.text.entries.written = รายการที่เขียนแล้ว:
+
+journal.window.import.visible.text.error = ข้อผิดพลาด:
+
+journal.window.import.visible.text.error.loading.content = โหลดเนื้อหาไม่สำเร็จ
+
+journal.window.import.visible.text.error.loading.content.variant2 = โหลดเนื้อหาไม่สำเร็จ
+
+journal.window.import.visible.text.folder.saved.but.import.setup.could = บันทึกโฟลเดอร์แล้ว แต่ยืนยันการตั้งค่าการนำเข้าไม่ได้ ตรวจสอบรายการนำเข้าก่อนเลือกอีกครั้ง
+
+journal.window.import.visible.text.import.id = รหัสการนำเข้า:
+
+journal.window.import.visible.text.leave.this.empty.to.use.recording = เว้นว่างเพื่อใช้ชื่อไฟล์ที่บันทึกไว้ แมนิเฟสต์และไฟล์ที่บันทึกไว้ต้องอยู่ด้วยกันในโฟลเดอร์ที่เลือก แมนิเฟสต์ระบุเวลาเองได้
+
+journal.window.import.visible.text.loading = กำลังโหลด…
+
+journal.window.import.visible.text.loading.content = กำลังโหลดเนื้อหา…
+
+journal.window.import.visible.text.loading.imports = กำลังโหลดรายการนำเข้า…
+
+journal.window.import.visible.text.no.content.available = ไม่มีเนื้อหา
+
+journal.window.import.visible.text.no.creation.date.was.found.in = ไม่พบวันที่สร้างในไฟล์นี้ เลือกวันที่ของไฟล์หรือใช้วันที่อัปโหลด
+
+journal.window.import.visible.text.no.items.found = ไม่พบรายการ
+
+journal.window.import.visible.text.optional = (ไม่บังคับ)
+
+journal.window.import.visible.text.original.saved.description.unavailable = บันทึกไฟล์ต้นฉบับแล้ว (ไม่มีคำอธิบาย)
+
+journal.window.import.visible.text.overview = ภาพรวม
+
+journal.window.import.visible.text.overview.unavailable = ไม่มีข้อมูลภาพรวม
+
+journal.window.import.visible.text.paste.text.or.drop.a.file = วางข้อความหรือวางไฟล์ คุณจะได้ยืนยันวันที่ก่อนนำเข้า
+
+journal.window.import.visible.text.preparing.preview = กำลังเตรียมตัวอย่าง…
+
+journal.window.import.visible.text.preview.import = ดูตัวอย่างการนำเข้า
+
+journal.window.import.visible.text.preview.then.merge.your.archive = ดูตัวอย่าง แล้วรวมไฟล์เก็บถาวร
+
+journal.window.import.visible.text.preview.your.recordings = ดูตัวอย่างไฟล์ที่บันทึกไว้
+
+journal.window.import.visible.text.progress = ความคืบหน้า
+
+journal.window.import.visible.text.ready.to.sync.recordings.into.your = พร้อมซิงก์ไฟล์ที่บันทึกไว้เข้า journal ของคุณ
+
+journal.window.import.visible.text.saving.folder.this.can.take.a = กำลังบันทึกโฟลเดอร์… โฟลเดอร์ขนาดใหญ่อาจใช้เวลาสักพัก
+
+journal.window.import.visible.text.select.this.tab.to.browse.imported = เลือกแท็บนี้เพื่อเรียกดูเนื้อหาที่นำเข้า
+
+journal.window.import.visible.text.stalled = ค้าง
+
+journal.window.import.visible.text.stalled.no.updates.in.minutes = ค้าง: ไม่มีความคืบหน้าเป็นเวลา 10 นาที
+
+journal.window.import.visible.text.start.import = เริ่มนำเข้า
+
+journal.window.import.visible.text.starting = กำลังเริ่ม
+
+journal.window.import.visible.text.status.unavailable = ไม่มีข้อมูลสถานะ
+
+journal.window.import.visible.text.still.working = ยังคงทำงานอยู่…
+
+journal.window.import.visible.text.the.zip.includes.your.settings.and = ไฟล์ ZIP รวมการตั้งค่าและข้อมูลยืนยันตัวตนของคุณ ไม่รวมบันทึกการประมวลผล ดัชนีและแคชที่สร้างใหม่ได้ ไฟล์ล็อก และไฟล์ชั่วคราว การรวมจะคงการตั้งค่าและการเชื่อมต่อของ journal ที่รับข้อมูลไว้
+
+journal.window.import.visible.text.this.import.could.not.be.confirmed = ยืนยันการนำเข้านี้ไม่ได้ ตรวจสอบรายการนำเข้าก่อนเลือกอีกครั้ง
+
+journal.window.import.visible.text.this.import.couldn.t.be.confirmed = ยืนยันไม่ได้ว่าการนำเข้านี้เสร็จแล้ว
+
+journal.window.import.visible.text.this.pdf.uses.its.own.dates = { $slot1 } นี้มีวันที่ของตัวเอง คุณเลือกวันที่สำหรับไฟล์นี้ได้
+
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = หากต้องการนำสำเนาออกจาก journal นี้ ให้เตรียมสำเนาในหน้าส่งออก
+
+journal.window.import.visible.text.turn.this.on.if.you.want = ใช้กับการนำเข้าครั้งนี้และครั้งต่อ ๆ ไปที่เป็นประเภทเดียวกัน เมื่อปิด ระบบจะนำสำเนาที่อัปโหลดออกจาก journal หลังอ่านเสร็จ การนำเข้าก่อนหน้านี้จะยังเหมือนเดิม
+
+journal.window.import.visible.text.unconfirmed = ยังไม่ได้ยืนยัน
+
+journal.window.import.visible.text.unknown.import.source = ไม่ทราบแหล่งข้อมูลที่นำเข้า
+
+journal.window.import.visible.text.upload.your.file = อัปโหลดไฟล์ของคุณ
+
+journal.window.import.visible.text.uploading.your.file.keep.this.page = กำลังอัปโหลดไฟล์… เปิดหน้านี้ไว้จนกว่าจะเสร็จ
+
+journal.window.import.visible.text.validate = ตรวจสอบความถูกต้อง
+
+journal.window.import.visible.text.validating = กำลังตรวจสอบความถูกต้อง
+
+journal.window.import.window.explanation.could.not.preview.this.import = แสดงตัวอย่างการนำเข้านี้ไม่ได้
+
+journal.window.import.window.explanation.failed.to.save.import = บันทึกการนำเข้าไม่สำเร็จ
+
+journal.window.import.window.explanation.failed.to.save.import.settings = บันทึกการตั้งค่าการนำเข้าไม่สำเร็จ
+
+journal.window.import.window.explanation.failed.to.start.import = เริ่มนำเข้าไม่สำเร็จ
+
+journal.window.import.window.explanation.malformed.import.history.response = การตอบกลับประวัติการนำเข้ามีรูปแบบไม่ถูกต้อง
+
+journal.window.import.window.explanation.stalled.no.updates.in.minutes = ค้าง: ไม่มีความคืบหน้าเป็นเวลา 10 นาที
+
+journal.window.import.window.explanation.thinking.progress.is.unavailable = ไม่มีข้อมูลความคืบหน้าของการคิด
+
+journal.window.ingest.notice.app.newer = แอป solstone บนอุปกรณ์นั้นใหม่กว่า journal ของคุณ อัปเดต journal
+
+journal.window.ingest.notice.app.older = แอป solstone บนอุปกรณ์นั้นเก่าเกินไปสำหรับ journal ของคุณ อัปเดตแอป solstone บนอุปกรณ์นั้น
+
+journal.window.ingest.notice.cleared.named = journal ของคุณกลับมารับไฟล์อัปโหลดจาก { $device_name } แล้ว
+
+journal.window.ingest.notice.cleared.unnamed = journal ของคุณกลับมารับไฟล์อัปโหลดจากอุปกรณ์ของคุณเครื่องหนึ่งแล้ว
+
+journal.window.ingest.notice.raised.named = journal ของคุณกำลังปฏิเสธไฟล์อัปโหลดจาก { $device_name }
+
+journal.window.ingest.notice.raised.unnamed = journal ของคุณกำลังปฏิเสธไฟล์อัปโหลดจากอุปกรณ์ของคุณเครื่องหนึ่ง
+
+journal.window.ingest.notice.tmux.newer = solstone สำหรับ tmux บนอุปกรณ์นั้นใหม่กว่า journal ของคุณ อัปเดต journal
+
+journal.window.ingest.notice.tmux.older = solstone สำหรับ tmux บนอุปกรณ์นั้นเก่าเกินไปสำหรับ journal ของคุณ อัปเดต solstone สำหรับ tmux
+
+journal.window.link.absent = รายการนี้ไม่ได้อยู่ใน journal ของคุณ
+
+journal.window.link.back = ← กลับ
+
+journal.window.link.heading = เปิดแหล่งข้อมูลนี้ไม่ได้
+
+journal.window.link.invalid = journal ของคุณจะไม่เปิดลิงก์นี้
+
+journal.window.link.open.journal = เปิด journal ของคุณ
+
+journal.window.link.read.error = journal ของคุณตรวจสอบแหล่งข้อมูลนี้ไม่ได้
+
+journal.window.link.try.again = ลองอีกครั้ง
+
+journal.window.link.unsupported = journal ของคุณแสดงแหล่งข้อมูลประเภทนี้ไม่ได้
+
+journal.window.link.wrong.journal.detail = ลิงก์นี้อาจเป็นของ journal อื่น หรืออาจเปลี่ยนไปแล้ว
+
+journal.window.link.wrong.journal.heading = เปิดลิงก์นี้จากที่นี่ไม่ได้
+
+journal.window.stored.body.summary.activities.no.facet = { $quantity ->
+       *[other] การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติรวม { $count } รายการไม่แสดงในหน้ากิจกรรม เพราะข้อมูลส่วนนั้นของ journal ไม่มี facet
+    }
+
+journal.window.stored.body.summary.activities.refreshed = { $quantity ->
+       *[other] การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติรวม { $count } รายการเปลี่ยนเวลาหรือประเภทในการนำเข้าครั้งนี้และแสดงค่าที่เปลี่ยนแล้ว
+    }
+
+journal.window.stored.body.summary.activities.refused = การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติบางรายการแสดงใต้ { $facets } ไม่ได้ การนำเข้าครั้งถัดไปจะลองอีกครั้ง
+
+journal.window.stored.body.summary.activities.shown = { $quantity ->
+       *[other] การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติรวม { $count } รายการแสดงในวันที่เกี่ยวข้องแล้ว
+    }
+
+journal.window.stored.body.summary.counts.base = เขียนแล้ว { $written } รายการ ไม่เปลี่ยนแปลง { $unchanged } รายการ และอ่านไม่ได้จึงเว้นไว้ { $unreadable } รายการ
+
+journal.window.stored.body.summary.counts.stayed = เขียนแล้ว { $written } รายการ ไม่เปลี่ยนแปลง { $unchanged } รายการ ยังคงถูกลบไว้ { $stayed_deleted } รายการ และอ่านไม่ได้จึงเว้นไว้ { $unreadable } รายการ
+
+journal.window.stored.body.summary.deferred = { $quantity ->
+       *[other] { $source } ย้าย { $count } รายการข้ามเที่ยงคืน journal ของคุณเก็บเวลาที่บันทึกไว้ครั้งแรก
+    }
+
+journal.window.stored.body.summary.earlier.waiting = { $quantity ->
+       *[other] ยังอัปเดตการออกกำลังกายจาก Strava ก่อนหน้านี้ { $count } รายการไม่ได้ จึงอาจแสดงซ้ำคู่กับข้อมูลที่เพิ่มจากการนำเข้านี้จนกว่าจะอัปเดตได้
+    }
+
+journal.window.stored.body.summary.entries.stayed.deleted = { $quantity ->
+       *[other] ไม่ได้เพิ่ม { $count } รายการ เพราะคุณลบส่วนของ journal ที่รายการเหล่านั้นอยู่
+    }
+
+journal.window.stored.body.summary.facet.chosen = รายการใหม่จัดไว้ใน facet { $facet }
+
+journal.window.stored.body.summary.facet.none = ไม่ได้เลือก facet สำหรับการนำเข้านี้ เอเจนต์ที่อ่าน journal ของคุณได้ทั้งหมดจะอ่านรายการที่ไม่มี facet ได้ ส่วนเอเจนต์ที่อ่านได้เฉพาะ facet ที่เลือกจะอ่านไม่ได้
+
+journal.window.stored.body.summary.facets.another = facet อื่น
+
+journal.window.stored.body.summary.facets.earlier.only = การจัดไว้ก่อนหน้านี้
+
+journal.window.stored.body.summary.facets.many = facet { $rest } และ { $last } ของคุณ
+
+journal.window.stored.body.summary.facets.one = facet { $facet } ของคุณ
+
+journal.window.stored.body.summary.facets.with.earlier = { $named } และการจัดไว้ก่อนหน้านี้
+
+journal.window.stored.body.summary.heading = # การนำเข้าจาก { $source }
+
+journal.window.stored.body.summary.held.back.reading = { $quantity ->
+       *[other] ไม่ได้เพิ่มค่าที่วัดได้ { $count } รายการ เพราะอ่านส่วนของ journal ที่รายการเหล่านั้นอยู่ไม่ได้
+    }
+
+journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: มีการเปลี่ยนแปลงใน Oura และ journal ยังย้ายไปเวลาใหม่ไม่เสร็จ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะย้ายให้เสร็จ
+
+journal.window.stored.body.summary.hole.deferred = - { $endpoint }, { $place }: Oura ย้ายรายการนี้ข้ามเที่ยงคืน journal ของคุณเก็บเวลาที่บันทึกไว้ครั้งแรก
+
+journal.window.stored.body.summary.hole.held.back = - { $endpoint }, { $place }: ยังไม่ได้เพิ่ม เพราะอาจอยู่ในส่วนของ journal ที่อ่านไม่ได้ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะลองใหม่
+
+journal.window.stored.body.summary.hole.moved.far = - { $endpoint }, { $place }: Oura ย้ายรายการนี้ไปมากกว่า 1 วัน journal ของคุณเก็บไว้ที่เดิมตามที่บันทึกครั้งแรก
+
+journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: แสดงในวันของรายการไม่ได้ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะลองใหม่
+
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: อ่านส่วนของ journal ที่รายการนี้ควรอยู่ไม่ได้ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะลองใหม่
+
+journal.window.stored.body.summary.joined.hidden = { $quantity ->
+       *[other] รายการข้อมูล { $count } รายการถูกรวมกับการออกกำลังกายที่คุณซ่อนไว้ จึงถูกซ่อนด้วย
+    }
+
+journal.window.stored.body.summary.kept.facet = { $quantity ->
+       *[other] ข้อมูลใน journal ของคุณ { $count } ส่วนมี facet จากการนำเข้าก่อนหน้านี้อยู่แล้ว ข้อมูลที่เพิ่มจากการนำเข้านี้จึงอ่านได้ใน facet นั้นด้วย
+    }
+
+journal.window.stored.body.summary.kept.unfiled = รายการก่อนหน้านี้บางส่วนยังไม่มี facet มีเพียงเอเจนต์ที่อ่าน journal ของคุณได้ทั้งหมดเท่านั้นที่อ่านรายการเหล่านี้ได้
+
+journal.window.stored.body.summary.listed.moved = { $quantity ->
+       *[other] ข้อมูล { $count } รายการที่แสดงในหน้ากิจกรรมอยู่แล้วถูกย้ายจาก { $facets } ไปยัง facet ของการนำเข้านี้
+    }
+
+journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
+       *[other] ไม่มีการย้ายข้อมูลที่แสดงอยู่แล้ว เดิมจะย้าย { $count } รายการ แต่ไม่ได้แสดงรายการใดให้คุณเห็น
+    }
+
+journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
+       *[other] ไม่มีการย้ายข้อมูลที่แสดงอยู่แล้ว เดิมจะย้าย { $count } รายการ แต่แจ้งคุณไว้ { $shown } รายการ
+    }
+
+journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
+       *[other] ข้อมูลที่แสดงอยู่แล้วส่วนที่เหลือยังอยู่ที่เดิม เดิมจะย้ายทั้งหมด { $count } รายการ แต่ไม่ได้แสดงรายการใดให้คุณเห็น
+    }
+
+journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
+       *[other] ข้อมูลที่แสดงอยู่แล้วส่วนที่เหลือยังอยู่ที่เดิม เดิมจะย้ายทั้งหมด { $count } รายการ แต่แจ้งคุณไว้ { $shown } รายการ
+    }
+
+journal.window.stored.body.summary.metric.daily.activity = กิจกรรมรายวัน
+
+journal.window.stored.body.summary.metric.daily.cardiovascular.age = อายุหัวใจและหลอดเลือด
+
+journal.window.stored.body.summary.metric.daily.readiness = ความพร้อม
+
+journal.window.stored.body.summary.metric.daily.resilience = ความสามารถในการฟื้นตัว
+
+journal.window.stored.body.summary.metric.daily.sleep = คะแนนการนอนหลับ
+
+journal.window.stored.body.summary.metric.daily.spo2 = ออกซิเจนในเลือด
+
+journal.window.stored.body.summary.metric.daily.stress = ความเครียด
+
+journal.window.stored.body.summary.metric.heartrate = อัตราการเต้นของหัวใจ
+
+journal.window.stored.body.summary.metric.rest.mode.period = ช่วงพัก
+
+journal.window.stored.body.summary.metric.ring.configuration = รายละเอียดแหวน
+
+journal.window.stored.body.summary.metric.session = เซสชัน
+
+journal.window.stored.body.summary.metric.sleep.time = เวลาเข้านอนที่แนะนำ
+
+journal.window.stored.body.summary.metric.tags = แท็ก
+
+journal.window.stored.body.summary.metric.vo2.max = VO2 max
+
+journal.window.stored.body.summary.metric.workout = การออกกำลังกาย
+
+journal.window.stored.body.summary.moved = { $quantity ->
+       *[other] หลังจากนั้น { $source } เปลี่ยนเวลาของ { $count } รายการ ตอนนี้ journal แสดงตามเวลาใหม่
+    }
+
+journal.window.stored.body.summary.moved.far = { $quantity ->
+       *[other] { $source } ย้าย { $count } รายการไปมากกว่า 1 วัน journal ของคุณเก็บไว้ที่เดิมตามที่บันทึกครั้งแรก
+    }
+
+journal.window.stored.body.summary.oura.days.heartrate = { $from } ถึง { $to }
+
+journal.window.stored.body.summary.oura.days.other = วันที่ของ Oura ตั้งแต่ { $from } ถึง { $to }
+
+journal.window.stored.body.summary.oura.empty = - { $endpoint }: ว่าง ไม่มีข้อมูลสำหรับ { $days }
+
+journal.window.stored.body.summary.oura.failed = - { $endpoint }: ไม่สำเร็จ: { $error }
+
+journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }: ไม่สำเร็จระหว่างอ่าน อ่านครบถึง { $through } จากนั้นพบ { $error }
+
+journal.window.stored.body.summary.oura.read.entries = { $quantity ->
+       *[other] - { $endpoint }: อ่านได้ { $count } รายการสำหรับ { $days }
+    }
+
+journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
+       *[other] - { $endpoint }: อ่านค่าที่วัดได้ { $count } รายการสำหรับ { $days }
+    }
+
+journal.window.stored.body.summary.oura.refusal.documented = ต้องใช้สิทธิ์ "{ $scope }" หากต้องการนำเข้า ให้เชื่อมต่อ Oura อีกครั้งและอนุญาต
+
+journal.window.stored.body.summary.oura.refusal.named = Oura ระบุว่าต้องใช้สิทธิ์ { $scopes } หากต้องการนำเข้า ให้เชื่อมต่อ Oura อีกครั้งและอนุญาต
+
+journal.window.stored.body.summary.oura.refusal.not.named = Oura ไม่ได้ระบุว่าต้องใช้สิทธิ์ใด
+
+journal.window.stored.body.summary.oura.refusal.said = Oura แจ้งว่า: { $detail }
+
+journal.window.stored.body.summary.oura.refused = - { $endpoint }: ถูกปฏิเสธ: { $why }
+
+journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: ถูกปฏิเสธระหว่างอ่าน อ่านครบถึง { $through } จากนั้นพบ { $why }
+
+journal.window.stored.body.summary.oura.through.day = วันที่ { $day } ของ Oura
+
+journal.window.stored.body.summary.overlapping.nights = ข้อมูลการนอนจาก Oura ในการนำเข้านี้ { $count } คืนซ้อนกับคืนอื่น journal เก็บแต่ละคืนตามที่ Oura ส่งมา หาก Oura บันทึกคืนที่แก้ไขเป็นคืนใหม่ ข้อมูลจะแสดงทั้งสองคืน
+
+journal.window.stored.body.summary.placed.zone = จัดวันและเวลาตามเขตเวลา { $zone }
+
+journal.window.stored.body.summary.refiled = { $quantity ->
+       *[other] ข้อมูลใน journal ของคุณ { $count } ส่วนมีรายการอยู่แล้ว ตอนนี้รายการเหล่านั้นจัดไว้ใน facet นี้แทน facet เดิม
+    }
+
+journal.window.stored.body.summary.replaced = การนำเข้านี้ถูกแทนที่ด้วยการนำเข้าภายหลังก่อนที่จะเสร็จ
+
+journal.window.stored.body.summary.retained.revisions = { $quantity ->
+       *[other] รายการที่อัปเดตแล้ว { $count } รายการยังอยู่ใน { $facets } ตามที่จัดไว้เดิม
+    }
+
+journal.window.stored.body.summary.section.couldnt.be.read = ## อ่านไม่ได้
+
+journal.window.stored.body.summary.section.from.oura = ## จาก Oura
+
+journal.window.stored.body.summary.section.held.back = ## พักไว้
+
+journal.window.stored.body.summary.section.held.back.intro = ยังไม่ได้เพิ่ม เพราะแต่ละรายการอาจอยู่ในส่วนของ journal ที่อ่านไม่ได้ การนำเข้าครั้งถัดไปจะลองอีกครั้ง
+
+journal.window.stored.body.summary.section.not.read = ## ยังไม่ได้อ่าน
+
+journal.window.stored.body.summary.section.not.saved.yet = ## ยังไม่ได้บันทึก
+
+journal.window.stored.body.summary.section.not.written.in.full = ## เขียนไม่ครบ
+
+journal.window.stored.body.summary.section.not.written.in.full.intro = Oura ส่งข้อมูลสำหรับรายการเหล่านี้กลับมา แต่ journal เขียนได้ไม่ครบ
+
+journal.window.stored.body.summary.section.read = ## อ่านแล้ว
+
+journal.window.stored.body.summary.split.rows = { $quantity ->
+       *[other] บันทึกรายการใหม่ { $count } รายการแยกจากรายการก่อนหน้าในช่วงเวลาเดียวกัน เพื่อให้แต่ละรายการเก็บ facet ของตัวเองไว้
+    }
+
+journal.window.stored.body.summary.stage.end.before.start = จบก่อนเวลาเริ่ม
+
+journal.window.stored.body.summary.stage.row.too.large = ใหญ่เกินกว่าจะเก็บไว้
+
+journal.window.stored.body.summary.stage.span.too.long = ครอบคลุมช่วงเวลาที่ยาวเกินไป
+
+journal.window.stored.body.summary.stage.time = ไม่มีเวลาที่ journal อ่านได้
+
+journal.window.stored.body.summary.stage.type = ไม่มีประเภทที่ journal อ่านได้
+
+journal.window.stored.body.summary.strava.added.and.updated = { $quantity ->
+       *[other] { $added } และอัปเดตการออกกำลังกาย { $updated } รายการที่เปลี่ยนไปตั้งแต่การนำเข้าครั้งก่อน
+    }
+
+journal.window.stored.body.summary.strava.added.count = { $quantity ->
+       *[other] เพิ่มการออกกำลังกาย { $count } รายการ
+    }
+
+journal.window.stored.body.summary.strava.added.none = ไม่มีการออกกำลังกายใหม่
+
+journal.window.stored.body.summary.strava.added.only = { $quantity ->
+       *[other] เพิ่มการออกกำลังกาย { $count } รายการ
+    }
+
+journal.window.stored.body.summary.strava.conversion.moves.open = { $quantity ->
+       *[other] ยังย้ายไม่เสร็จ { $count } รายการ journal จะลองอีกครั้งเมื่อเริ่มทำงานครั้งถัดไป จากนั้นคุณจึงแก้ไขได้
+    }
+
+journal.window.stored.body.summary.strava.conversion.no.workout = { $quantity ->
+       *[other] ข้อมูลก่อนหน้า { $count } รายการยังเหมือนเดิม เพราะ journal ยืนยันไม่ได้ว่าเป็นของการออกกำลังกายรายการใด
+    }
+
+journal.window.stored.body.summary.strava.conversion.waiting = ยังอัปเดตการออกกำลังกายบางรายการก่อนหน้านี้ไม่ได้ journal จะลองอีกครั้งเมื่อเริ่มทำงานครั้งถัดไป
+
+journal.window.stored.body.summary.strava.facet.chosen = คุณเลือก facet { $facet } สำหรับการนำเข้านี้
+
+journal.window.stored.body.summary.strava.facet.chosen.none = คุณเลือกไม่ใช้ facet สำหรับการนำเข้านี้ การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+
+journal.window.stored.body.summary.strava.facet.default = การออกกำลังกายใหม่จัดไว้ใน facet { $facet } ที่คุณเลือกสำหรับการนำเข้าจาก Strava
+
+journal.window.stored.body.summary.strava.facet.unset = การออกกำลังกายใหม่ไม่มี facet เพราะไม่ได้เลือกสำหรับการนำเข้านี้ และไม่ได้ตั้งค่าไว้สำหรับ Strava หรือ facet ที่ตั้งไว้ปิดเสียงอยู่หรือไม่มีแล้ว การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+
+journal.window.stored.body.summary.strava.filed = { $quantity ->
+       *[other] จัดข้อมูลการออกกำลังกาย { $count } รายการไว้ใน facet { $facet } แล้ว
+    }
+
+journal.window.stored.body.summary.strava.filed.one.moved = จัดข้อมูลการออกกำลังกาย 1 รายการไว้ใน facet { $facet } แล้ว โดยย้ายมาจาก facet อื่น
+
+journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
+       *[other] จัดข้อมูลการออกกำลังกาย { $count } รายการไว้ใน facet { $facet } แล้ว ในจำนวนนี้ { $moved } รายการย้ายมาจาก facet อื่น
+    }
+
+journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
+       *[other] การออกกำลังกาย { $count } รายการยังอยู่ใน facet { $facet } ตามที่จัดไว้เดิม
+    }
+
+journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
+       *[other] การออกกำลังกาย { $count } รายการยังอยู่ที่เดิม เพราะแสดงในหน้ากิจกรรมอยู่แล้ว
+    }
+
+journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
+       *[other] การออกกำลังกาย { $count } รายการยังอยู่ที่เดิม เพราะ journal อ่านข้อมูลที่แสดงในหน้ากิจกรรมของวันนั้นไม่ได้ การนำเข้าอีกครั้งจะลองใหม่
+    }
+
+journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
+       *[other] ย้ายการออกกำลังกาย { $count } รายการจาก { $facets } ไปยัง facet ของการนำเข้านี้แล้ว
+    }
+
+journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
+       *[other] ไม่มีการย้ายการออกกำลังกายที่จัดไว้แล้ว เดิมจะย้าย { $count } รายการ แต่ไม่ได้แสดงรายการใดให้คุณเห็น
+    }
+
+journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
+       *[other] ไม่มีการย้ายการออกกำลังกายที่จัดไว้แล้ว เดิมจะย้าย { $count } รายการ แต่แจ้งคุณไว้ { $shown } รายการ
+    }
+
+journal.window.stored.body.summary.strava.names.cached = { $quantity ->
+       *[other] อ่านข้อความของการออกกำลังกาย { $count } รายการในการนำเข้าครั้งก่อนแล้ว
+    }
+
+journal.window.stored.body.summary.strava.names.created = { $quantity ->
+       *[other] เพิ่มบุคคลและสิ่งของ { $count } รายการจากการออกกำลังกายของคุณ
+    }
+
+journal.window.stored.body.summary.strava.names.elsewhere = { $quantity ->
+       *[other] ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ เพราะการนำเข้าอื่นกำลังอ่านข้อความของการออกกำลังกายอยู่ ระบบจะอ่านเมื่อนำเข้าอีกครั้ง
+    }
+
+journal.window.stored.body.summary.strava.names.failed = { $quantity ->
+       *[other] อ่านการออกกำลังกาย { $count } รายการไม่ได้ การนำเข้าอีกครั้งจะลองใหม่
+    }
+
+journal.window.stored.body.summary.strava.names.none.created = ครั้งนี้ไม่ได้เพิ่มบุคคลหรือสิ่งของ
+
+journal.window.stored.body.summary.strava.names.promotion.unavailable = ครั้งนี้เพิ่มบุคคลหรือสิ่งของไม่ได้ เพราะ journal อ่าน facet ของคุณไม่ได้ การนำเข้าอีกครั้งจะลองใหม่
+
+journal.window.stored.body.summary.strava.names.read = { $quantity ->
+       *[other] อ่านข้อความของการออกกำลังกาย { $count } รายการเพื่อหาบุคคลและอุปกรณ์ที่ระบุไว้
+    }
+
+journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
+       *[other] ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ เพราะอยู่ใน facet ที่ปิดเสียงหรือไม่มีแล้ว ระบบจะอ่านเมื่อเปิด facet นั้นอีกครั้งหรือเมื่อการนำเข้าจัดรายการไว้ใน facet อื่น
+    }
+
+journal.window.stored.body.summary.strava.names.store.unavailable = journal เปิดหรือบันทึกสิ่งที่จดไว้จากการออกกำลังกายไม่ได้ จึงยังอ่านหรือเพิ่มบุคคลหรืออุปกรณ์ในข้อมูลนั้นได้ไม่ครบ การนำเข้าอีกครั้งจะลองใหม่
+
+journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
+       *[other] ครั้งนี้ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ เพราะยังไม่ได้ตั้งค่าการคิดที่อนุญาตให้อ่าน ระบบจะอ่านเมื่อตั้งค่าแล้วและคุณนำเข้าอีกครั้ง
+    }
+
+journal.window.stored.body.summary.strava.names.waiting.no.condition = { $quantity ->
+       *[other] ครั้งนี้ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ เพราะ journal รอช่วงเวลาประมวลผลที่ยังไม่ได้ตั้งค่า ระบบจะอ่านเมื่อตั้งค่าแล้วและคุณนำเข้าอีกครั้ง
+    }
+
+journal.window.stored.body.summary.strava.names.waiting.settings = { $quantity ->
+       *[other] ครั้งนี้ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ เพราะอ่านการตั้งค่าของ journal ไม่ได้ ระบบจะอ่านเมื่อนำเข้าอีกครั้ง
+    }
+
+journal.window.stored.body.summary.strava.names.waiting.stopped = { $quantity ->
+       *[other] ครั้งนี้ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ ระบบจะอ่านเมื่อนำเข้าอีกครั้ง
+    }
+
+journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
+       *[other] ครั้งนี้ยังไม่ได้อ่านข้อความของการออกกำลังกาย { $count } รายการ ระบบจะอ่านเมื่อคุณนำเข้าระหว่างช่วงเวลาประมวลผล
+    }
+
+journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
+       *[other] การออกกำลังกาย { $count } รายการไม่มี facet จึงไม่แสดงในหน้ากิจกรรม
+    }
+
+journal.window.stored.body.summary.strava.records.refused = ครั้งนี้แสดงการออกกำลังกายในหน้ากิจกรรมได้ไม่ครบ การนำเข้าอีกครั้งจะลองใหม่
+
+journal.window.stored.body.summary.strava.records.written = { $quantity ->
+       *[other] การออกกำลังกาย { $count } รายการเพิ่งแสดงในหน้ากิจกรรมของวันที่เกี่ยวข้อง
+    }
+
+journal.window.stored.body.summary.strava.replaced = { $quantity ->
+       *[other] จัดข้อมูลการออกกำลังกาย { $count } รายการใหม่ให้ตรงเวลาแล้ว เพราะ journal รุ่นก่อนจัดไว้ผิดเวลา
+    }
+
+journal.window.stored.body.summary.strava.section.activities = ## กิจกรรม
+
+journal.window.stored.body.summary.strava.section.facet = ## facet
+
+journal.window.stored.body.summary.strava.section.people.and.gear = ## บุคคลและอุปกรณ์
+
+journal.window.stored.body.summary.strava.updated.only = { $quantity ->
+       *[other] ไม่มีการออกกำลังกายใหม่ และอัปเดตการออกกำลังกาย { $updated } รายการที่เปลี่ยนไปตั้งแต่การนำเข้าครั้งก่อน
+    }
+
+journal.window.stored.body.summary.took.facet = { $quantity ->
+       *[other] ข้อมูลใน journal ของคุณ { $count } ส่วนรับ facet ของรายการที่ Oura ย้ายเข้ามา ข้อมูลภายในส่วนนั้นจึงอ่านได้ใน facet ดังกล่าว
+    }
+
+journal.window.stored.body.summary.unsure.bullet = { $quantity ->
+       *[other] - { $endpoint }: ไม่ได้เพิ่ม { $count } รายการ journal ระบุไม่ได้ว่ารายการเหล่านี้อยู่ในข้อมูลที่คุณลบจาก { $days } หรือไม่
+    }
+
+journal.window.stored.body.summary.windows.count = { $quantity ->
+       *[other] ข้อมูลใน journal ของคุณ { $count } ส่วน
+    }
+
+journal.window.stored.document.calls.count = { $quantity ->
+       *[other] เรียกใช้โมเดล { $count } ครั้ง
+    }
+
+journal.window.stored.document.date = **วันที่:** { $date } ({ $source })
+
+journal.window.stored.document.engine.unknown = ไม่ทราบ
+
+journal.window.stored.document.extraction = **การดึงข้อมูล:** { $engine } — จากชั้นข้อความ { $text_layer } หน้า โมเดลดึงได้ { $model_extracted } หน้า เข้าถึงไม่ได้ { $unavailable } จาก { $pages } มีคำอธิบายภาพ { $image_described } หน้า · { $model_calls }
+
+journal.window.stored.document.extraction.recognized = **การดึงข้อมูล:** { $engine } — จากชั้นข้อความ { $text_layer } หน้า อ่านข้อความจากภาพได้ { $recognized } หน้า โมเดลดึงได้ { $model_extracted } หน้า เข้าถึงไม่ได้ { $unavailable } จาก { $pages } มีคำอธิบายภาพ { $image_described } หน้า · { $model_calls }
+
+journal.window.stored.document.marker.image.description = > [คำอธิบายภาพ — สร้างโดยโมเดล]
+
+journal.window.stored.document.marker.image.description.raster = > [คำอธิบายภาพ — สร้างโดยโมเดล; ต้นฉบับ: { $path }]
+
+journal.window.stored.document.marker.image.description.unavailable.no.raster = > [ไม่มีคำอธิบายภาพ — { $reason }; สร้างภาพของหน้าไม่ได้]
+
+journal.window.stored.document.marker.image.description.unavailable.raster = > [ไม่มีคำอธิบายภาพ — { $reason }; เก็บภาพของหน้าไว้ที่ { $path }]
+
+journal.window.stored.document.marker.image.description.unavailable.stripped = > [ไม่มีคำอธิบายภาพ — { $reason }]
+
+journal.window.stored.document.marker.model.extracted = > [โมเดลดึงข้อความจากภาพของหน้า — อาจมีข้อผิดพลาด]
+
+journal.window.stored.document.marker.model.extracted.raster = > [โมเดลดึงข้อความจากภาพของหน้า — อาจมีข้อผิดพลาด; ต้นฉบับ: { $path }]
+
+journal.window.stored.document.marker.page.text.unavailable.no.raster = > [ไม่มีข้อความของหน้า — { $reason }; สร้างภาพของหน้าไม่ได้]
+
+journal.window.stored.document.marker.page.text.unavailable.raster = > [ไม่มีข้อความของหน้า — { $reason }; เก็บภาพของหน้าไว้ที่ { $path }]
+
+journal.window.stored.document.marker.page.text.unavailable.stripped = > [ไม่มีข้อความของหน้า — { $reason }]
+
+journal.window.stored.document.page.heading = ## หน้า { $page }
+
+journal.window.stored.document.pages = **จำนวนหน้า:** { $count }
+
+journal.window.stored.document.pages.count = { $quantity ->
+       *[other] { $count } หน้า
+    }
+
+journal.window.stored.document.type = **ประเภท:** เอกสาร
+
+journal.window.stored.document.worker.warnings = **คำเตือนจากตัวประมวลผล:**
+
+journal.window.stored.event.all.day.multi = { $quantity ->
+       *[other] **{ $date }** ({ $days } วัน)
+    }
+
+journal.window.stored.event.all.day.single = **{ $date }** (ตลอดวัน)
+
+journal.window.stored.event.preview.all.day = ตลอดวัน
+
+journal.window.stored.event.preview.days = { $quantity ->
+       *[other] { $days } วัน
+    }
+
+journal.window.stored.event.repeats = ทำซ้ำ: { $rule }
+
+journal.window.stored.event.rrule.count = { $quantity ->
+       *[other] { $base } · { $count } ครั้ง
+    }
+
+journal.window.stored.event.rrule.daily = รายวัน
+
+journal.window.stored.event.rrule.every.days = ทุก { $interval } วัน
+
+journal.window.stored.event.rrule.every.months = ทุก { $interval } เดือน
+
+journal.window.stored.event.rrule.every.weeks = ทุก { $interval } สัปดาห์
+
+journal.window.stored.event.rrule.every.years = ทุก { $interval } ปี
+
+journal.window.stored.event.rrule.in.months = { $base } ในเดือน { $months }
+
+journal.window.stored.event.rrule.month.apr = เม.ย.
+
+journal.window.stored.event.rrule.month.aug = ส.ค.
+
+journal.window.stored.event.rrule.month.dec = ธ.ค.
+
+journal.window.stored.event.rrule.month.feb = ก.พ.
+
+journal.window.stored.event.rrule.month.jan = ม.ค.
+
+journal.window.stored.event.rrule.month.jul = ก.ค.
+
+journal.window.stored.event.rrule.month.jun = มิ.ย.
+
+journal.window.stored.event.rrule.month.mar = มี.ค.
+
+journal.window.stored.event.rrule.month.may = พ.ค.
+
+journal.window.stored.event.rrule.month.nov = พ.ย.
+
+journal.window.stored.event.rrule.month.oct = ต.ค.
+
+journal.window.stored.event.rrule.month.sep = ก.ย.
+
+journal.window.stored.event.rrule.monthly = รายเดือน
+
+journal.window.stored.event.rrule.on.days = { $base } ในวัน { $days }
+
+journal.window.stored.event.rrule.on.monthday = { $base } ในวันที่ { $days }
+
+journal.window.stored.event.rrule.until = { $base } จนถึง { $until }
+
+journal.window.stored.event.rrule.weekday.fri = ศ.
+
+journal.window.stored.event.rrule.weekday.mon = จ.
+
+journal.window.stored.event.rrule.weekday.sat = ส.
+
+journal.window.stored.event.rrule.weekday.sun = อา.
+
+journal.window.stored.event.rrule.weekday.thu = พฤ.
+
+journal.window.stored.event.rrule.weekday.tue = อ.
+
+journal.window.stored.event.rrule.weekday.wed = พ.
+
+journal.window.stored.event.rrule.weekly = รายสัปดาห์
+
+journal.window.stored.event.rrule.yearly = รายปี
+
+journal.window.stored.event.timed.duration = **{ $when }** ({ $minutes } นาที)
+
+journal.window.stored.event.where = สถานที่: { $location }
+
+journal.window.stored.event.with = ผู้เข้าร่วม: { $names }
+
+journal.window.stored.evernote.attachment.missing = มีไฟล์แนบหายไปจากไฟล์ส่งออกนี้
+
+journal.window.stored.evernote.attachment.oversized = ไฟล์แนบมีขนาดเกิน 25 MB จึงถูกเว้นไว้
+
+journal.window.stored.evernote.attachment.unmatched = มีไฟล์แนบที่ไม่ตรงกับโน้ตนี้ จึงถูกเว้นไว้
+
+journal.window.stored.evernote.author = ผู้เขียน: { $author }
+
+journal.window.stored.evernote.encrypted = โน้ตนี้บางส่วนเข้ารหัสใน Evernote จึงไม่ได้นำเข้าส่วนนั้น
+
+journal.window.stored.evernote.tags = แท็ก: { $tags }
+
+journal.window.stored.evernote.task.due = { $title } ครบกำหนด { $due }
+
+journal.window.stored.evernote.url = URL: { $url }
+
+journal.window.stored.image.caption = **คำบรรยาย:**
+
+journal.window.stored.image.date = **วันที่:** { $date }
+
+journal.window.stored.image.description.header = > [คำอธิบายภาพ — มาจากโมเดล]
+
+journal.window.stored.image.description.unavailable = > ไม่มีข้อมูล — { $reason }
+
+journal.window.stored.image.dimensions = **ขนาด:** { $width }×{ $height }
+
+journal.window.stored.image.format = **รูปแบบ:** { $format }
+
+journal.window.stored.image.type = **ประเภท:** รูปภาพ
