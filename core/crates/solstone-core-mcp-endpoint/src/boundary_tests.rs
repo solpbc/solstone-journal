@@ -1971,7 +1971,7 @@ fn ac7_ac21_ac22_entities_are_scoped_stable_and_omit_forbidden_fields() {
     // Photos of people are on by default, so the entity says it has no photo.
     assert_eq!(
         entity,
-        json!({"name": "Same Name", "notes": [], "photo": {"state": "none"}})
+        json!({"name": "Same Name", "notes": [], "notes_total": 0, "photo": {"state": "none"}})
     );
     let serialized = entity.to_string();
     for forbidden in ["aka", "out-of-scope", "detached", "aggregate", "decision"] {
@@ -3367,6 +3367,16 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
         fs::write(seg.join(file), text).unwrap();
     };
     let list = || dispatch_output(&journal, "list_transcripts", json!({"day": "20261010"}));
+    let summary = || {
+        dispatch_output(
+            &journal,
+            "list_transcripts",
+            json!({"day": "20261010", "summary": true}),
+        )
+    };
+    use crate::tools::transcripts::{
+        NO_SUMMARY_NOTE, NO_SUMMARY_NOTE_KINDS_WITHHELD, SUMMARY_KINDS_WITHHELD,
+    };
 
     // A note outside this connection's facets is not its to be told of.
     grant(&["transcripts"]);
@@ -3377,6 +3387,9 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
         out.empty_note.as_deref(),
         Some(crate::dispatch::LIST_TRANSCRIPTS_EMPTY)
     );
+    let out = summary();
+    assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    assert_eq!(out.empty_note.as_deref(), Some(NO_SUMMARY_NOTE));
 
     // The same note in its facet, without the notes permission: said, not an empty day.
     write("import.text", "090000_300", "alpha", "note_transcript.md");
@@ -3396,11 +3409,33 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
         out.empty_note.as_deref(),
         Some(crate::dispatch::LIST_TRANSCRIPTS_EMPTY_KINDS_WITHHELD)
     );
+    // The summary of that day says the same, rather than counting it empty.
+    let out = summary();
+    assert_eq!(out.value["total_days"], json!(0), "{}", out.value);
+    assert_eq!(
+        out.value["withheld_kinds"],
+        json!(["notes"]),
+        "{}",
+        out.value
+    );
+    assert_eq!(out.value["kinds_note"], SUMMARY_KINDS_WITHHELD);
+    assert_eq!(
+        out.empty_note.as_deref(),
+        Some(NO_SUMMARY_NOTE_KINDS_WITHHELD)
+    );
 
     // A list that shows something still says what it left out.
     write("alpha", "100000_300", "alpha", "audio.jsonl");
     let out = list();
     assert_eq!(out.value["transcripts"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        out.value["withheld_kinds"],
+        json!(["notes"]),
+        "{}",
+        out.value
+    );
+    let out = summary();
+    assert_eq!(out.value["total_days"], json!(1), "{}", out.value);
     assert_eq!(
         out.value["withheld_kinds"],
         json!(["notes"]),
@@ -3419,6 +3454,17 @@ fn a_day_list_says_which_kinds_it_left_out_instead_of_reading_as_an_empty_day() 
             .any(|row| row["content_kinds"] == json!(["notes"]))
     );
     assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    let out = summary();
+    assert!(out.value.get("withheld_kinds").is_none(), "{}", out.value);
+    assert!(
+        out.value["by_kind"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["kind"] == "notes"),
+        "{}",
+        out.value
+    );
 }
 
 #[test]
@@ -26219,4 +26265,948 @@ fn get_week_year_photo_roster_compact_search_and_transcript_summary_audit_log() 
         }),
         "compact search audit record must record compact: true: {interactions:?}"
     );
+}
+
+#[test]
+fn entity_text_only_summary_pagination_all_facets_and_classification_self_heal() {
+    use solstone_core_entity::faceprints as fp;
+
+    const DAY: &str = "20250615";
+    const STREAM: &str = "desk";
+    const FACET_C: &str = "33333333-3333-4333-8333-333333333333";
+
+    let journal = tempfile::Builder::new()
+        .prefix("solstone-mcp-entity-gaps-")
+        .tempdir_in(crate::test_scratch())
+        .unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    // Third facet ("gamma") stays ungranted in ChosenFacets tests to prove strict isolation.
+    fs::create_dir_all(root.join("facets/gamma")).unwrap();
+    fs::write(
+        root.join("facets/gamma/facet.json"),
+        json!({"id": FACET_C, "title": "Gamma", "description": "Restricted facet"}).to_string(),
+    )
+    .unwrap();
+
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"faces":{"enabled":true},"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+
+    // Global identity intentionally carries `aka` and journal-level `description` that must
+    // NEVER leak into list_entities(include_summary=true) or get_entity(all_facets=true).
+    fs::create_dir_all(root.join("entities/shared_person")).unwrap();
+    fs::write(
+        root.join("entities/shared_person/entity.json"),
+        json!({
+            "id": "shared_person",
+            "name": "Clara Barton",
+            "type": "Person",
+            "aka": ["FORBIDDEN_GLOBAL_ALIAS"],
+            "description": "FORBIDDEN_JOURNAL_LEVEL_DESCRIPTION"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let long_alpha_desc = format!("Alpha lead {}", "a".repeat(450));
+    fs::create_dir_all(root.join("facets/alpha/entities/shared_person")).unwrap();
+    fs::write(
+        root.join("facets/alpha/entities/shared_person/entity.json"),
+        json!({
+            "entity_id": "shared_person",
+            "description": long_alpha_desc,
+            "last_seen": "2025-06-10"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("facets/beta/entities/shared_person")).unwrap();
+    fs::write(
+        root.join("facets/beta/entities/shared_person/entity.json"),
+        json!({
+            "entity_id": "shared_person",
+            "description": "Beta collaborator",
+            "last_seen": "2025-06-14"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("facets/gamma/entities/shared_person")).unwrap();
+    fs::write(
+        root.join("facets/gamma/entities/shared_person/entity.json"),
+        json!({
+            "entity_id": "shared_person",
+            "description": "FORBIDDEN_GAMMA_DESCRIPTION",
+            "last_seen": "2025-06-20"
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    // 63 notes in alpha (55 dated on/before 2025-06-15, 1 shared, 2 undated, 5 dated after
+    // 2025-06-15) plus 1 duplicate shared with beta, 2 beta-only notes, and 1 gamma-only secret.
+    let mut alpha_obs = String::new();
+    for i in 1..=55 {
+        let month = if i <= 28 { 1 } else { 2 };
+        let day = if i <= 28 { i } else { i - 28 };
+        alpha_obs.push_str(&format!(
+            "{{\"content\":\"Alpha note #{i:02}\",\"source_day\":\"2025{month:02}{day:02}\"}}\n"
+        ));
+    }
+    alpha_obs.push_str("{\"content\":\"Shared cross-facet note\",\"source_day\":\"20250305\"}\n");
+    alpha_obs.push_str("{\"content\":\"Alpha undated note one\"}\n");
+    alpha_obs.push_str("{\"content\":\"Alpha undated note two\"}\n");
+    for i in 1..=5 {
+        alpha_obs.push_str(&format!(
+            "{{\"content\":\"Post-cutoff note #{i}\",\"source_day\":\"202507{i:02}\"}}\n"
+        ));
+    }
+    fs::write(
+        root.join("facets/alpha/entities/shared_person/observations.jsonl"),
+        &alpha_obs,
+    )
+    .unwrap();
+
+    let beta_obs = concat!(
+        "{\"content\":\"Shared cross-facet note\",\"source_day\":\"20250305\"}\n",
+        "{\"content\":\"Beta unique note one\",\"source_day\":\"20250412\"}\n",
+        "{\"content\":\"Beta unique note two\",\"source_day\":\"20250614\"}\n",
+    );
+    fs::write(
+        root.join("facets/beta/entities/shared_person/observations.jsonl"),
+        beta_obs,
+    )
+    .unwrap();
+
+    fs::write(
+        root.join("facets/gamma/entities/shared_person/observations.jsonl"),
+        "{\"content\":\"FORBIDDEN_GAMMA_NOTE\",\"source_day\":\"20250501\"}\n",
+    )
+    .unwrap();
+
+    // A non-Person project entity in alpha to verify active_entities activity summaries.
+    write_entity_fixture(
+        root,
+        "alpha",
+        "proj_bridge",
+        "proj_bridge",
+        "North Bridge",
+        Some("Project"),
+        Some("Bridge rebuild"),
+        None,
+    );
+
+    // Anchor a confirmed portrait strictly inside beta.
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+        .encode_image(&image::RgbImage::from_pixel(
+            200,
+            200,
+            image::Rgb([20, 80, 120]),
+        ))
+        .unwrap();
+    let encoder = fp::Encoder {
+        id: "synthetic".into(),
+        sha256: "0".repeat(64),
+        width: 128,
+    };
+    let faces: Vec<_> = (0..5)
+        .map(|i| {
+            let mut embedding = vec![0.; 128];
+            embedding[0] = 0.8;
+            embedding[i + 1] = 0.6;
+            let key = fp::FaceKey {
+                day: DAY.into(),
+                stream: STREAM.into(),
+                stream_layout: "named".into(),
+                segment_key: format!("{i:06}_300"),
+                source_name: "screen.webm".into(),
+                frame_id: i as u64,
+                face_idx: 0,
+            };
+            let crop = format!(
+                "{}-crops/{i}-0-test.jpg",
+                fp::accumulation::source_prefix("screen.webm")
+            );
+            let path = fp::crop_path(root, &key, &crop).unwrap();
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, &jpeg).unwrap();
+            fp::Face {
+                embedding,
+                metadata: fp::Metadata {
+                    schema_version: 1,
+                    key,
+                    activities: BTreeSet::new(),
+                    source: fp::Source::Anchored,
+                    label_text: None,
+                    quality: i as f32 / 10.,
+                    det_score: 1.,
+                    face_w: 100.,
+                    category: "meeting".into(),
+                    crop: Some(crop),
+                    added_at: "now".into(),
+                    rejected: false,
+                },
+            }
+        })
+        .collect();
+    let coordinate = json!(["beta", DAY, "beta-photo"]).to_string();
+    fp::reconcile(
+        root,
+        &coordinate,
+        &encoder,
+        &std::collections::BTreeMap::from([("shared_person".into(), faces.clone())]),
+    )
+    .unwrap();
+    fp::choose(root, "shared_person", &faces[4].metadata.key).unwrap();
+
+    // Activities across alpha and beta (plus gamma which must stay invisible under ChosenFacets).
+    fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+    fs::write(
+        root.join("facets/alpha/activities/20250610.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "a1",
+                "title": "Bridge review",
+                "created_at": 100,
+                "active_entities": ["proj_bridge"],
+                "participation": [
+                    {"entity_id": "shared_person", "name": "Clara Barton", "role": "attendee"}
+                ]
+            })
+        ),
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("facets/beta/activities")).unwrap();
+    fs::write(
+        root.join("facets/beta/activities/20250614.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "b1",
+                "title": "Email thread",
+                "created_at": 200,
+                "participation": [
+                    {"entity_id": "shared_person", "name": "Clara Barton", "role": "corresponded"}
+                ]
+            })
+        ),
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("facets/gamma/activities")).unwrap();
+    fs::write(
+        root.join("facets/gamma/activities/20250620.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "g1",
+                "title": "Secret gamma meeting",
+                "created_at": 300,
+                "participation": [
+                    {"entity_id": "shared_person", "name": "Clara Barton", "role": "attendee"}
+                ]
+            })
+        ),
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let grant = |cats: &[&str], scope: ReadScope| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: cats.iter().map(|c| (*c).to_owned()).collect(),
+                    scope,
+                },
+            )
+            .unwrap();
+    };
+
+    // Grant ONLY alpha and beta (gamma is strictly excluded).
+    let scope_ab = ReadScope::Facets {
+        ids: vec![FACET_A.to_owned(), FACET_B.to_owned()],
+    };
+    grant(
+        &["entities", "profile_pics", "facets", "transcripts"],
+        scope_ab.clone(),
+    );
+
+    // 1. list_entities(include_summary=true): compact summary across allowed facets only.
+    let summary_list = probe(&journal, "list_entities", json!({"include_summary": true})).unwrap();
+    let list_json = summary_list.to_string();
+    assert!(!list_json.contains("FORBIDDEN_GLOBAL_ALIAS"));
+    assert!(!list_json.contains("FORBIDDEN_JOURNAL_LEVEL_DESCRIPTION"));
+    assert!(!list_json.contains("FORBIDDEN_GAMMA"));
+    assert!(!list_json.contains(FACET_C));
+
+    let rows = summary_list["entities"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    let clara = rows.iter().find(|r| r["name"] == "Clara Barton").unwrap();
+    assert_eq!(clara["facet"], FACET_B); // photo-bearing facet preferred
+    assert_eq!(clara["description"], "Beta collaborator");
+    // 63 unique notes in alpha (55 + 1 shared + 2 undated + 5 post-cutoff) + 2 unique in beta = 65.
+    assert_eq!(clara["notes_count"], 65);
+    assert_eq!(clara["last_seen"], "20250705");
+    assert_eq!(clara["activity_days"], 1);
+    assert_eq!(clara["activities"], 1);
+    assert_eq!(clara["corresponded_days"], 1);
+    assert_eq!(clara["corresponded_activities"], 1);
+    assert_eq!(clara["first_day"], "20250610");
+    assert_eq!(clara["last_day"], "20250614");
+
+    let bridge = rows.iter().find(|r| r["name"] == "North Bridge").unwrap();
+    assert_eq!(bridge["description"], "Bridge rebuild");
+    assert_eq!(bridge["notes_count"], 0);
+    assert_eq!(bridge["activity_days"], 1);
+    assert_eq!(bridge["activities"], 1);
+    assert_eq!(bridge["first_day"], "20250610");
+    assert_eq!(bridge["last_day"], "20250610");
+
+    // Single-facet include_summary bounds long facet description at 400 chars.
+    let alpha_list = probe(
+        &journal,
+        "list_entities",
+        json!({"facet": FACET_A, "include_summary": true, "day_to": "20250615"}),
+    )
+    .unwrap();
+    let clara_alpha = alpha_list["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["name"] == "Clara Barton")
+        .unwrap();
+    assert_eq!(clara_alpha["description_truncated"], true);
+    assert_eq!(
+        clara_alpha["description"].as_str().unwrap().chars().count(),
+        400
+    );
+    // Under day_to 20250615, the 5 July notes are excluded: 55 + 1 shared + 2 undated = 58.
+    assert_eq!(clara_alpha["notes_count"], 58);
+    assert_eq!(clara_alpha["last_seen"], "20250610");
+    assert_eq!(clara_alpha["activity_days"], 1);
+    assert!(clara_alpha.get("corresponded_days").is_none());
+
+    // Cursor minted with include_summary=true is refused with include_summary=false.
+    let page1 = probe(
+        &journal,
+        "list_entities",
+        json!({"include_summary": true, "limit": 1}),
+    )
+    .unwrap();
+    let list_cursor = page1["next_cursor"].as_str().unwrap();
+    assert_eq!(
+        probe(
+            &journal,
+            "list_entities",
+            json!({"include_summary": false, "limit": 1, "cursor": list_cursor})
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+    let page2 = probe(
+        &journal,
+        "list_entities",
+        json!({"include_summary": true, "limit": 1, "cursor": list_cursor}),
+    )
+    .unwrap();
+    assert_eq!(page2["entities"].as_array().unwrap().len(), 1);
+    assert!(page2.get("next_cursor").is_none());
+
+    let clara_beta_ref = clara["reference"].as_str().unwrap().to_owned();
+    let clara_alpha_ref = clara["facet_references"][FACET_A]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    // 2. include_photo=false suppresses image bytes on single and batched get_entity while keeping
+    //    photo.state and photo.resource_uri.
+    let with_photo = dispatch_output(
+        &journal,
+        "get_entity",
+        json!({"reference": &clara_beta_ref}),
+    );
+    assert_eq!(with_photo.images.len(), 1);
+    assert_eq!(with_photo.resource_links.len(), 1);
+    assert_eq!(with_photo.value["photo"]["state"], "confirmed");
+    let expected_uri = with_photo.value["photo"]["resource_uri"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let text_only = dispatch_output(
+        &journal,
+        "get_entity",
+        json!({"reference": &clara_beta_ref, "include_photo": false}),
+    );
+    assert!(text_only.images.is_empty());
+    assert!(text_only.resource_links.is_empty());
+    assert_eq!(text_only.value["photo"]["state"], "confirmed");
+    assert_eq!(text_only.value["photo"]["resource_uri"], expected_uri);
+
+    let text_only_batch = dispatch_output(
+        &journal,
+        "get_entity",
+        json!({"references": [&clara_beta_ref, &clara_alpha_ref], "include_photo": false}),
+    );
+    assert!(text_only_batch.images.is_empty());
+    assert!(text_only_batch.resource_links.is_empty());
+    assert!(
+        text_only_batch.value["items"][0]
+            .get("image_content_index")
+            .is_none()
+    );
+    assert_eq!(
+        text_only_batch.value["items"][0]["result"]["photo"]["state"],
+        "confirmed"
+    );
+    assert_eq!(
+        text_only_batch.value["items"][0]["result"]["photo"]["resource_uri"],
+        expected_uri
+    );
+
+    // 3. Note pagination (>50 notes), notes_order (oldest vs newest), and day_to interaction.
+    let oldest_p1 = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": &clara_alpha_ref, "day_to": "20250615", "include_photo": false}),
+    )
+    .unwrap();
+    assert_eq!(oldest_p1["notes_total"], 58);
+    assert_eq!(oldest_p1["notes"].as_array().unwrap().len(), 50);
+    assert_eq!(oldest_p1["notes_truncated"], true);
+    assert_eq!(oldest_p1["notes"][0], "Alpha note #01 (observed: 20250101)");
+    let notes_cursor = oldest_p1["next_cursor"].as_str().unwrap().to_owned();
+
+    // Cursor bound to notes_order / day_to / all_facets rejects mismatches.
+    assert_eq!(
+        probe(
+            &journal,
+            "get_entity",
+            json!({
+                "reference": &clara_alpha_ref,
+                "day_to": "20250615",
+                "notes_order": "newest",
+                "cursor": &notes_cursor,
+            })
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+    assert_eq!(
+        probe(
+            &journal,
+            "get_entity",
+            json!({
+                "references": [&clara_alpha_ref],
+                "cursor": &notes_cursor,
+            })
+        ),
+        Err(McpProbeError::InvalidInput)
+    );
+
+    let oldest_p2 = probe(
+        &journal,
+        "get_entity",
+        json!({
+            "reference": &clara_alpha_ref,
+            "day_to": "20250615",
+            "include_photo": false,
+            "cursor": &notes_cursor,
+        }),
+    )
+    .unwrap();
+    assert_eq!(oldest_p2["notes_total"], 58);
+    assert_eq!(oldest_p2["notes"].as_array().unwrap().len(), 8);
+    assert!(oldest_p2.get("notes_truncated").is_none());
+    assert!(oldest_p2.get("next_cursor").is_none());
+    assert_eq!(oldest_p2["notes"][7], "Alpha undated note two");
+
+    let newest_p1 = probe(
+        &journal,
+        "get_entity",
+        json!({
+            "reference": &clara_alpha_ref,
+            "day_to": "20250615",
+            "notes_order": "newest",
+            "include_photo": false,
+        }),
+    )
+    .unwrap();
+    assert_eq!(newest_p1["notes_total"], 58);
+    assert_eq!(
+        newest_p1["notes"][0],
+        "Shared cross-facet note (observed: 20250305)"
+    );
+    assert_eq!(newest_p1["notes"][1], "Alpha note #55 (observed: 20250227)");
+    let newest_cursor = newest_p1["next_cursor"].as_str().unwrap().to_owned();
+    let newest_p2 = probe(
+        &journal,
+        "get_entity",
+        json!({
+            "reference": &clara_alpha_ref,
+            "day_to": "20250615",
+            "notes_order": "newest",
+            "include_photo": false,
+            "cursor": &newest_cursor,
+        }),
+    )
+    .unwrap();
+    // Undated notes sort after all dated notes in newest-first order.
+    let newest_p2_notes = newest_p2["notes"].as_array().unwrap();
+    assert_eq!(newest_p2_notes.len(), 8);
+    assert_eq!(newest_p2_notes[6], "Alpha undated note two");
+    assert_eq!(newest_p2_notes[7], "Alpha undated note one");
+
+    // 4. all_facets=true merges deduplicated notes and facet_descriptions across allowed facets
+    //    only, finds beta's portrait from alpha's reference, and never leaks gamma or global fields.
+    let merged = dispatch_output(
+        &journal,
+        "get_entity",
+        json!({
+            "reference": &clara_alpha_ref,
+            "all_facets": true,
+            "notes_order": "newest",
+            "day_to": "20250615",
+            "include_photo": false,
+        }),
+    );
+    let merged_str = merged.value.to_string();
+    assert!(!merged_str.contains("FORBIDDEN_GLOBAL_ALIAS"));
+    assert!(!merged_str.contains("FORBIDDEN_JOURNAL_LEVEL_DESCRIPTION"));
+    assert!(!merged_str.contains("FORBIDDEN_GAMMA"));
+    assert!(!merged_str.contains(FACET_C));
+    assert_eq!(merged.value["facets"], json!([FACET_A, FACET_B]));
+    assert_eq!(
+        merged.value["facet_descriptions"][FACET_B],
+        "Beta collaborator"
+    );
+    assert!(
+        merged.value["facet_descriptions"][FACET_A]
+            .as_str()
+            .unwrap()
+            .starts_with("Alpha lead")
+    );
+    // 58 alpha notes + 2 unique beta notes (shared cross-facet note deduplicated) = 60.
+    assert_eq!(merged.value["notes_total"], 60);
+    assert_eq!(
+        merged.value["notes"][0],
+        "Beta unique note two (observed: 20250614)"
+    );
+    assert_eq!(
+        merged.value["notes"][1],
+        "Beta unique note one (observed: 20250412)"
+    );
+    assert_eq!(
+        merged.value["notes"][2],
+        "Shared cross-facet note (observed: 20250305)"
+    );
+    assert_eq!(merged.value["last_seen"], "20250614");
+    // Portrait discovered from allowed facet beta with text-only metadata and zero image bytes.
+    assert!(merged.images.is_empty());
+    assert_eq!(merged.value["photo"]["state"], "confirmed");
+    assert!(merged.value["photo"]["resource_uri"].is_string());
+
+    // 5. Entities-only connection without profile_pics or facets omits photo and activity fields.
+    grant(&["entities", "no_profile_pics"], scope_ab.clone());
+    let entities_only_list =
+        probe(&journal, "list_entities", json!({"include_summary": true})).unwrap();
+    let clara_eo = entities_only_list["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["name"] == "Clara Barton")
+        .unwrap();
+    assert_eq!(clara_eo["notes_count"], 65);
+    assert_eq!(
+        clara_eo["description"],
+        "Alpha lead ".to_owned() + &"a".repeat(389)
+    );
+    assert!(clara_eo.get("activity_days").is_none());
+    assert!(clara_eo.get("activities").is_none());
+    assert!(clara_eo.get("first_day").is_none());
+    assert!(clara_eo.get("last_day").is_none());
+
+    let clara_eo_ref = clara_eo["reference"].as_str().unwrap().to_owned();
+    let no_pic = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": &clara_eo_ref, "include_photo": false}),
+    )
+    .unwrap();
+    assert!(no_pic.get("photo").is_none());
+
+    // 6. Self-healing missing chunk_classification_facets rows restores MCP get_entity notes.
+    let beta_obs_path = "facets/beta/entities/shared_person/observations.jsonl";
+    {
+        let conn = solstone_core_indexer_store::db::open_index(root).unwrap();
+        conn.execute(
+            "DELETE FROM chunk_classification_facets WHERE path=?",
+            [beta_obs_path],
+        )
+        .unwrap();
+    }
+    let broken = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": clara_eo["facet_references"][FACET_B].as_str().unwrap()}),
+    )
+    .unwrap();
+    assert_eq!(broken["notes"], json!([]));
+    assert_eq!(broken["notes_total"], 0);
+
+    assert!(solstone_core_indexer_store::todo::queue_upgrade_if_needed(root).unwrap());
+    let drain_report = solstone_core_indexer_store::todo::drain_now(root).unwrap();
+    assert_eq!(drain_report.failed, 0);
+
+    let healed = probe(
+        &journal,
+        "get_entity",
+        json!({"reference": clara_eo["facet_references"][FACET_B].as_str().unwrap()}),
+    )
+    .unwrap();
+    assert_eq!(healed["notes_total"], 3);
+}
+
+#[test]
+fn compact_places_range_visits_by_day_precision_hidden_and_pagination() {
+    use solstone_core_location::places::{Alias, Place, PlaceStore};
+
+    let journal = body_record_journal(true);
+    let root = journal.path();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+
+    let day1 = "20260308";
+    let day2 = "20260309";
+    let day3 = "20260310";
+    let header = r#"{"accuracy":"full","fix_count":1,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"balanced"}"#;
+    let write_loc = |day: &str, seg: &str, lines: &[&str]| {
+        let dir = root
+            .join("chronicle")
+            .join(day)
+            .join("phone_mobile-segment")
+            .join(seg);
+        fs::create_dir_all(&dir).unwrap();
+        let mut body = String::from(header);
+        body.push('\n');
+        for line in lines {
+            body.push_str(line);
+            body.push('\n');
+        }
+        fs::write(dir.join("location.jsonl"), body).unwrap();
+    };
+
+    // Day 1: two visits at Home (1h30 + 2h00 = 12600s), one visit at Bell (1h = 3600s),
+    // one hidden visit at Secret Cottage, and one reading run partly in reach of Secret Cottage.
+    write_loc(
+        day1,
+        "070000_300",
+        &[
+            r#"{"arrival":"2026-03-08T07:00:00Z","departure":"2026-03-08T08:30:00Z","h_acc":12,"lat":51.515,"lon":-0.0815,"schema":"solstone.location.visit/1"}"#,
+        ],
+    );
+    write_loc(
+        day1,
+        "120000_300",
+        &[
+            r#"{"arrival":"2026-03-08T12:00:00Z","departure":"2026-03-08T13:00:00Z","h_acc":12,"lat":51.5131,"lon":-0.1000,"schema":"solstone.location.visit/1"}"#,
+        ],
+    );
+    write_loc(
+        day1,
+        "160000_300",
+        &[
+            r#"{"arrival":"2026-03-08T16:00:00Z","departure":"2026-03-08T16:45:00Z","h_acc":12,"lat":52.1939,"lon":-1.7080,"schema":"solstone.location.visit/1"}"#,
+        ],
+    );
+    write_loc(
+        day1,
+        "170000_300",
+        &[
+            r#"{"alt":null,"course":null,"h_acc":10.0,"lat":52.1939,"lon":-1.7080,"schema":"solstone.location.fix/1","speed":1.0,"stationary":false,"t":"2026-03-08T17:00:00Z","v_acc":null}"#,
+            r#"{"alt":null,"course":null,"h_acc":10.0,"lat":52.1980,"lon":-1.7000,"schema":"solstone.location.fix/1","speed":1.0,"stationary":false,"t":"2026-03-08T17:05:00Z","v_acc":null}"#,
+        ],
+    );
+    write_loc(
+        day1,
+        "190000_300",
+        &[
+            r#"{"arrival":"2026-03-08T19:00:00Z","departure":"2026-03-08T21:00:00Z","h_acc":12,"lat":51.515,"lon":-0.0815,"schema":"solstone.location.visit/1"}"#,
+        ],
+    );
+
+    // Day 2: hidden-only day; must be omitted completely from compact days[].
+    write_loc(
+        day2,
+        "100000_300",
+        &[
+            r#"{"arrival":"2026-03-09T10:00:00Z","departure":"2026-03-09T11:00:00Z","h_acc":12,"lat":52.1939,"lon":-1.7080,"schema":"solstone.location.visit/1"}"#,
+        ],
+    );
+
+    // Day 3: one visit at Home (1h = 3600s) and one transit reading in Slough.
+    write_loc(
+        day3,
+        "080000_300",
+        &[
+            r#"{"arrival":"2026-03-10T08:00:00Z","departure":"2026-03-10T09:00:00Z","h_acc":12,"lat":51.515,"lon":-0.0815,"schema":"solstone.location.visit/1"}"#,
+        ],
+    );
+    write_loc(
+        day3,
+        "140000_300",
+        &[
+            r#"{"alt":null,"course":null,"h_acc":12.0,"lat":51.592475,"lon":-0.61325,"schema":"solstone.location.fix/1","speed":1.3,"stationary":false,"t":"2026-03-10T14:05:00Z","v_acc":null}"#,
+        ],
+    );
+
+    let store = PlaceStore {
+        version: 1,
+        places: vec![
+            Place {
+                id: "place-home".to_owned(),
+                latitude: 51.515,
+                longitude: -0.0815,
+                name: Some("Home Base".to_owned()),
+                alias: Some(Alias::Home),
+                hidden: false,
+                days: vec![day1.to_owned(), day3.to_owned()],
+                dormant: false,
+            },
+            Place {
+                id: "place-bell".to_owned(),
+                latitude: 51.5131,
+                longitude: -0.1000,
+                name: Some("Carter Cafe".to_owned()),
+                alias: None,
+                hidden: false,
+                days: vec![day1.to_owned()],
+                dormant: false,
+            },
+            Place {
+                id: "place-hidden".to_owned(),
+                latitude: 52.1939,
+                longitude: -1.7080,
+                name: Some("Secret Cottage".to_owned()),
+                alias: None,
+                hidden: true,
+                days: vec![day1.to_owned(), day2.to_owned()],
+                dormant: false,
+            },
+            Place {
+                id: "place-dormant".to_owned(),
+                latitude: 51.5000,
+                longitude: -0.1200,
+                name: Some("Dormant Spot".to_owned()),
+                alias: None,
+                hidden: false,
+                days: vec![day1.to_owned()],
+                dormant: true,
+            },
+        ],
+    };
+    store.write(root).unwrap();
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let grant = |cats: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: cats.iter().map(|c| (*c).to_owned()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+
+    // 1. Full precision: places[] carries lat/lon + visits_by_day; days[] omits hidden day2 and coords.
+    grant(&["transcripts", "facets", "places", "places_full"]);
+    let full = probe(
+        &journal,
+        "get_week",
+        json!({
+            "day_from": "20260308",
+            "day_to": "20260310",
+            "include": ["places"],
+            "compact": true,
+        }),
+    )
+    .unwrap();
+    assert_eq!(full["places_precision"], "full");
+    let full_str = full.to_string();
+    assert!(!full_str.contains("Secret Cottage"));
+    assert!(!full_str.contains("Stratford"));
+    assert!(!full_str.contains("Dormant Spot"));
+
+    let places = full["places"].as_array().unwrap();
+    assert_eq!(places.len(), 2);
+    let home = places.iter().find(|p| p["id"] == "place-home").unwrap();
+    assert!(home.get("lat").is_some() && home.get("lon").is_some());
+    assert!(home.get("h3").is_none());
+    assert_eq!(home["days_count"], 2);
+    assert_eq!(home["visits"], 3);
+    assert_eq!(home["duration_sec"], 16200);
+    assert_eq!(
+        home["visits_by_day"],
+        json!([
+            {"day": "20260308", "visits": 2, "duration_sec": 12600},
+            {"day": "20260310", "visits": 1, "duration_sec": 3600},
+        ])
+    );
+
+    let days = full["days"].as_array().unwrap();
+    assert_eq!(days.len(), 2);
+    assert_eq!(days[0]["day"], "20260308");
+    assert_eq!(days[0]["places"], json!(["Home Base", "Carter Cafe"]));
+    assert!(days[0].get("summary").is_none());
+    assert!(days[0].get("lat").is_none());
+    assert_eq!(days[1]["day"], "20260310");
+    assert_eq!(days[1]["places"], json!(["Home Base"]));
+
+    // 2. Approx precision: h3/cell_lat/cell_lon on places[], zero lat/lon.
+    grant(&["transcripts", "facets", "places", "places_approx"]);
+    let approx = probe(
+        &journal,
+        "get_week",
+        json!({
+            "day_from": "20260308",
+            "day_to": "20260310",
+            "include": ["places"],
+            "compact": true,
+        }),
+    )
+    .unwrap();
+    assert_eq!(approx["places_precision"], "approx");
+    let home_approx = approx["places"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["id"] == "place-home")
+        .unwrap();
+    assert!(home_approx.get("h3").is_some());
+    assert!(home_approx.get("lat").is_none() && home_approx.get("lon").is_none());
+    assert_eq!(home_approx["visits_by_day"].as_array().unwrap().len(), 2);
+
+    // 3. Names-only precision: omits lat/lon/h3/cell_lat/cell_lon while keeping visits_by_day.
+    grant(&["transcripts", "facets", "places", "places_names"]);
+    let names = probe(
+        &journal,
+        "get_week",
+        json!({
+            "day_from": "20260308",
+            "day_to": "20260310",
+            "include": ["places"],
+            "compact": true,
+        }),
+    )
+    .unwrap();
+    assert_eq!(names["places_precision"], "names");
+    let home_names = names["places"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["id"] == "place-home")
+        .unwrap();
+    for key in ["lat", "lon", "h3", "cell_lat", "cell_lon"] {
+        assert!(
+            home_names.get(key).is_none(),
+            "unexpected {key} in names mode"
+        );
+    }
+    assert_eq!(home_names["visits_by_day"].as_array().unwrap().len(), 2);
+
+    // 4. Pagination via project_range with max_days=1 preserves places on page 1 only and binds cursor.
+    let snapshot = match crate::permissions::evaluate_connection_read(root, CONNECTION) {
+        crate::permissions::PermissionDecision::Snapshot(s) => s,
+        other => panic!("expected snapshot, got {other:?}"),
+    };
+    let principal = crate::dispatch::DispatchPrincipal {
+        connection: CONNECTION,
+        agent_identity: CONNECTION,
+    };
+    let include = std::collections::BTreeSet::from([AdmittedCategory::Places]);
+    let p1 = crate::tools::week::project_range(
+        root,
+        "20260308",
+        "20260310",
+        None,
+        principal,
+        &snapshot,
+        &include,
+        crate::tools::week::RangePage {
+            max_days: 1,
+            max_bytes: crate::tools::week::MAX_SPAN_PAGE_BYTES,
+            compact: true,
+        },
+    )
+    .unwrap();
+    assert!(p1.value["places"].is_array());
+    assert_eq!(p1.value["days"].as_array().unwrap().len(), 1);
+    let cursor = p1.value["next_cursor"].as_str().unwrap().to_owned();
+    // Non-compact call refuses compact places cursor.
+    assert_eq!(
+        probe(
+            &journal,
+            "get_week",
+            json!({
+                "day_from": "20260308",
+                "day_to": "20260310",
+                "include": ["places"],
+                "cursor": &cursor,
+            })
+        ),
+        Err(McpProbeError::Unavailable)
+    );
+    let p2 = crate::tools::week::project_range(
+        root,
+        "20260308",
+        "20260310",
+        Some(&cursor),
+        principal,
+        &snapshot,
+        &include,
+        crate::tools::week::RangePage {
+            max_days: 5,
+            max_bytes: crate::tools::week::MAX_SPAN_PAGE_BYTES,
+            compact: true,
+        },
+    )
+    .unwrap();
+    assert!(p2.value.get("places").is_none());
+    assert_eq!(p2.value["days"].as_array().unwrap().len(), 1);
+    assert_eq!(p2.value["days"][0]["day"], "20260310");
+    assert!(p2.value["next_cursor"].is_null());
+
+    // 5. Missing places permission returns empty days, omits places/places_precision, emits places_note.
+    grant(&["transcripts", "facets"]);
+    let denied = probe(
+        &journal,
+        "get_week",
+        json!({
+            "day_from": "20260308",
+            "day_to": "20260310",
+            "include": ["places"],
+            "compact": true,
+        }),
+    )
+    .unwrap();
+    assert_eq!(denied["days"], json!([]));
+    assert!(denied.get("places").is_none());
+    assert!(denied.get("places_precision").is_none());
+    assert!(denied["places_note"].is_string());
+    assert!(denied["next_cursor"].is_null());
 }

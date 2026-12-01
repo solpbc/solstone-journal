@@ -9,7 +9,7 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_journal_io::zip2_name::{Zip2NameFailure, prove_zip2_directory};
-use solstone_core_npy::parse_npy;
+use solstone_core_npy::{parse_npy, read_npy_header};
 use zip::ZipArchive;
 
 pub(crate) struct Voiceprints {
@@ -39,8 +39,16 @@ pub(crate) fn load_segment_embeddings(
     let Some(_) = f32_matrix(&embeddings, 256) else {
         return Ok(None);
     };
-    let Some(statement_bytes) = member(&mut archive, &names, "statement_ids.npy")? else {
-        return Ok(None);
+    let statement_bytes = match member(&mut archive, &names, "statement_ids.npy")? {
+        Some(bytes) => bytes,
+        None => match member(
+            &mut archive,
+            &names,
+            solstone_core_speaker_id::embeddings::LEGACY_STATEMENT_IDS,
+        )? {
+            Some(bytes) => bytes,
+            None => return Ok(None),
+        },
     };
     let Some(statement_ids) = i32_vector(&statement_bytes) else {
         return Ok(None);
@@ -159,15 +167,31 @@ pub(crate) struct OwnerCentroidSummary {
     pub(crate) evidence_intra_cosine_p25: Option<f32>,
 }
 
+/// Rows in one member, read from its header alone, so counting every
+/// recording's rows for the owner voice status never inflates a payload.
 pub(crate) fn npz_row_count(path: &Path, name: &str) -> Result<Option<usize>, Zip2NameFailure> {
     let Some((mut archive, names)) = open_archive(path)? else {
         return Ok(None);
     };
-    let Some(member) = member(&mut archive, &names, &format!("{name}.npy"))? else {
+    let member_name = format!("{name}.npy");
+    let Some(index) = names.iter().position(|proved| *proved == member_name) else {
         return Ok(None);
     };
-    let blob = parse_npy(&member).ok();
-    Ok(blob.and_then(|blob| (!blob.shape.is_empty()).then_some(blob.shape[0])))
+    let mut member = archive
+        .by_index(index)
+        .map_err(|error| Zip2NameFailure::Unreadable {
+            detail: error.to_string().into(),
+        })?;
+    let size = member.size();
+    let Ok(header) = read_npy_header(&mut member) else {
+        return Ok(None);
+    };
+    let whole = header
+        .header_end
+        .checked_add(header.payload_len)
+        .and_then(|len| u64::try_from(len).ok())
+        == Some(size);
+    Ok((whole && !header.shape.is_empty()).then(|| header.shape[0]))
 }
 
 type ProvedArchive = (ZipArchive<File>, Vec<String>);

@@ -25,8 +25,11 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 use solstone_core_indexer::stream::extract_stream;
 
 use crate::StoreError;
-use crate::classification::{FacetDeclarationSet, classify_source};
-use crate::db::{ChunkClassification, open_index_admitted, replace_chunk_classification};
+use crate::chunk_sources::CHUNK_SOURCES_LOOKUP_STREAM;
+use crate::classification::{FacetDeclarationSet, classify_source, facet_owned_resolves_to_id};
+use crate::db::{
+    ChunkClassification, open_index_admitted, replace_chunk_classification, sqlite_table_exists,
+};
 use crate::writer_admission::IndexAdmission;
 
 const BATCH: usize = 500;
@@ -181,6 +184,98 @@ fn static_basis(value: &str) -> Option<&'static str> {
     ["facet_owned", "segment_assigned", "journal_wide"]
         .into_iter()
         .find(|name| *name == value)
+}
+
+fn lookup_stream(conn: &Connection, journal: &Path, path: &str) -> Option<String> {
+    if sqlite_table_exists(conn, "chunk_sources").unwrap_or(false)
+        && let Ok(Some(stream)) = conn
+            .query_row(CHUNK_SOURCES_LOOKUP_STREAM, [path], |row| {
+                row.get::<_, Option<String>>(0)
+            })
+            .optional()
+    {
+        return stream;
+    }
+    extract_stream(journal, path).stream
+}
+
+fn missing_facet_owned_paths(conn: &Connection) -> Result<Vec<String>, StoreError> {
+    if !sqlite_table_exists(conn, "chunk_classification")?
+        || !sqlite_table_exists(conn, "chunk_classification_facets")?
+    {
+        return Ok(Vec::new());
+    }
+    let mut stmt = conn.prepare(
+        "SELECT c.path FROM chunk_classification c \
+         WHERE c.basis = 'facet_owned' AND c.eligible = 1 \
+         AND NOT EXISTS (SELECT 1 FROM chunk_classification_facets f WHERE f.path = c.path) \
+         ORDER BY c.path",
+    )?;
+    let paths = stmt
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(paths)
+}
+
+/// Whether the index holds any `facet_owned` classification missing facet
+/// memberships whose owning facet now resolves to a live facet id.
+///
+/// Healthy indexes return `Ok(false)` after one SQL check without touching
+/// facet declarations on disk, and genuinely id-less facet folders also return
+/// `Ok(false)` so startup checks never loop on unhealable rows.
+pub(crate) fn has_healable_missing_facet_owned_memberships(
+    conn: &Connection,
+    journal: &Path,
+) -> Result<bool, StoreError> {
+    let paths = missing_facet_owned_paths(conn)?;
+    if paths.is_empty() {
+        return Ok(false);
+    }
+    let Ok(declarations) = FacetDeclarationSet::from_journal(journal) else {
+        return Ok(false);
+    };
+    Ok(paths.iter().any(|path| {
+        if !facet_owned_resolves_to_id(path, &declarations) {
+            return false;
+        }
+        let stream = lookup_stream(conn, journal, path);
+        let classification = classify_source(journal, path, stream.as_deref(), &declarations);
+        !classification.facet_ids.is_empty()
+    }))
+}
+
+/// Reclassify any `facet_owned` rows missing `chunk_classification_facets`
+/// memberships whose owning facet now has a live facet id, inside an active
+/// writer transaction.
+pub(crate) fn heal_missing_facet_owned_memberships_in_tx(
+    tx: &Connection,
+    journal: &Path,
+) -> Result<usize, StoreError> {
+    let paths = missing_facet_owned_paths(tx)?;
+    if paths.is_empty() {
+        return Ok(0);
+    }
+    let declarations = FacetDeclarationSet::from_journal(journal)?;
+    let mut healed = 0;
+    for path in &paths {
+        if !facet_owned_resolves_to_id(path, &declarations) {
+            continue;
+        }
+        let stream = lookup_stream(tx, journal, path);
+        let classification = classify_source(journal, path, stream.as_deref(), &declarations);
+        if classification.facet_ids.is_empty() {
+            continue;
+        }
+        replace_chunk_classification(tx, &classification)?;
+        healed += 1;
+    }
+    if healed > 0 {
+        log::info!(
+            target: "solstone::indexer",
+            "healed {healed} facet-owned classification row(s) missing facet memberships"
+        );
+    }
+    Ok(healed)
 }
 
 #[cfg(test)]

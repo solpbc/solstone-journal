@@ -11,6 +11,7 @@
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
 
@@ -662,10 +663,12 @@ pub fn mean(rows: &[Vec<f32>]) -> Option<Vec<f32>> {
 
 /// The fraction of a transcript the transcriber marked as overlapping speech.
 pub fn segment_overlap_fraction(path: &Path) -> f64 {
-    fs::read_to_string(path)
+    // The header is the first line; the rest of the transcript is not read.
+    let mut line = String::new();
+    fs::File::open(path)
         .ok()
-        .and_then(|contents| contents.lines().next().map(str::to_owned))
-        .and_then(|line| serde_json::from_str::<Value>(&line).ok())
+        .and_then(|file| BufReader::new(file).read_line(&mut line).ok())
+        .and_then(|_| serde_json::from_str::<Value>(line.trim_end()).ok())
         .and_then(|header| header.get("overlap_fraction").and_then(Value::as_f64))
         .unwrap_or(0.0)
 }

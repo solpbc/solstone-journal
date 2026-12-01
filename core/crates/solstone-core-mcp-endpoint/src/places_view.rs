@@ -24,6 +24,10 @@ use crate::dispatch::fold_literal;
 
 pub(crate) const MAX_WEEK_DAY_PLACES: usize = 50;
 pub(crate) const MAX_ROSTER_PLACES: usize = 200;
+/// Soft serialized byte ceiling for the page-1 compact `places` roster (with
+/// per-day `visits_by_day` rollups), leaving headroom for compact day rows
+/// inside `MAX_SPAN_PAGE_BYTES`.
+pub(crate) const MAX_COMPACT_PLACES_ROSTER_BYTES: usize = 72 * 1024;
 const MAX_WEEK_RUN_CELLS: usize = 12;
 const MAX_FETCH_FIXES_PER_DAY: usize = 500;
 const READINGS_END_POINT_THRESHOLD_M: f64 = 50.0;
@@ -31,6 +35,7 @@ const READINGS_END_POINT_THRESHOLD_M: f64 = 50.0;
 pub(crate) struct PlacesRoster {
     pub(crate) items: Vec<Value>,
     pub(crate) truncated: bool,
+    pub(crate) days_read: Vec<String>,
 }
 
 fn round6(value: f64) -> f64 {
@@ -375,6 +380,93 @@ pub(crate) fn build_week_day_places(
     Some(Value::Object(obj))
 }
 
+/// Build the compact per-day place/area label object for
+/// `get_week(day_from, day_to, include=["places"], compact=true)`.
+///
+/// Enforces hidden-place suppression (`Reach::Whole` dropped; `Reach::Part`
+/// emits no area) and omits all coordinates, cells, and raw fixes. Returns
+/// `None` when no visible place or area survives on the day.
+pub(crate) fn build_compact_week_day_places(
+    store: &PlaceStore,
+    day: &DayLocation,
+) -> Option<Value> {
+    let mut seen_places = BTreeSet::new();
+    let mut places = Vec::new();
+    let mut seen_areas = BTreeSet::new();
+    let mut areas = Vec::new();
+    let mut more = false;
+    for entry in &day.entries {
+        let reach = hidden_reach(store, entry);
+        if reach == Reach::Whole {
+            continue;
+        }
+        match entry {
+            Entry::Unreadable { .. } => {}
+            Entry::Visit {
+                area, place, point, ..
+            }
+            | Entry::Stay {
+                area, place, point, ..
+            } => {
+                let known = solstone_core_location::accuracy::margin_m(point.accuracy_m)
+                    .and_then(|margin| store.place_for(point.latitude, point.longitude, margin))
+                    .filter(|p| !p.hidden);
+                let place_label = place_name_for_stop(known, place.as_ref());
+                let area_label = area.label();
+                if place_label.is_none() && area_label.is_none() {
+                    continue;
+                }
+                if let Some(label) = place_label
+                    && seen_places.insert(label.clone())
+                {
+                    if places.len() < MAX_WEEK_DAY_PLACES {
+                        places.push(label);
+                    } else {
+                        more = true;
+                    }
+                }
+                if let Some(label) = area_label
+                    && seen_areas.insert(label.clone())
+                {
+                    if areas.len() < MAX_WEEK_DAY_PLACES {
+                        areas.push(label);
+                    } else {
+                        more = true;
+                    }
+                }
+            }
+            Entry::Readings { area, .. } => {
+                if reach == Reach::Part {
+                    continue;
+                }
+                if let Some(label) = area.label()
+                    && seen_areas.insert(label.clone())
+                {
+                    if areas.len() < MAX_WEEK_DAY_PLACES {
+                        areas.push(label);
+                    } else {
+                        more = true;
+                    }
+                }
+            }
+        }
+    }
+    if places.is_empty() && areas.is_empty() {
+        return None;
+    }
+    let mut obj = Map::new();
+    if !places.is_empty() {
+        obj.insert("places".to_owned(), json!(places));
+    }
+    if !areas.is_empty() {
+        obj.insert("areas".to_owned(), json!(areas));
+    }
+    if more {
+        obj.insert("more".to_owned(), Value::Bool(true));
+    }
+    Some(Value::Object(obj))
+}
+
 /// Build structured items for `fetch` on a day's location.
 /// Returns `(items, fixes_truncated)`, or `None` when no visible items survive.
 pub(crate) fn build_fetch_day_places(
@@ -521,6 +613,58 @@ pub(crate) fn build_places_roster(
     filter_query: Option<&str>,
     filter_place: Option<&str>,
 ) -> Option<PlacesRoster> {
+    build_places_roster_inner(
+        journal,
+        from,
+        to,
+        today,
+        precision,
+        filter_query,
+        filter_place,
+        false,
+        None,
+    )
+}
+
+/// Build the compact places roster with per-day `visits_by_day` rollups for
+/// `get_week(day_from, day_to, include=["places"], compact=true)`, honoring
+/// hidden-place suppression, `precision`, `MAX_ROSTER_PLACES`, and `max_bytes`.
+///
+/// Fails closed (`None`) if `places.json` is unreadable, corrupt, or escapes
+/// containment.
+pub(crate) fn build_places_roster_with_days(
+    journal: &Path,
+    from: Option<&str>,
+    to: Option<&str>,
+    today: &str,
+    precision: PlacesPrecision,
+    max_bytes: usize,
+) -> Option<PlacesRoster> {
+    build_places_roster_inner(
+        journal,
+        from,
+        to,
+        today,
+        precision,
+        None,
+        None,
+        true,
+        Some(max_bytes),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_places_roster_inner(
+    journal: &Path,
+    from: Option<&str>,
+    to: Option<&str>,
+    today: &str,
+    precision: PlacesPrecision,
+    filter_query: Option<&str>,
+    filter_place: Option<&str>,
+    include_by_day: bool,
+    max_bytes: Option<usize>,
+) -> Option<PlacesRoster> {
     if solstone_core_location::places::store_path(journal).exists()
         && crate::activity_admit::read_contained_source(journal, "solstone/apps/map/places.json")
             .is_none()
@@ -538,6 +682,7 @@ pub(crate) fn build_places_roster(
         return Some(PlacesRoster {
             items: Vec::new(),
             truncated: false,
+            days_read: Vec::new(),
         });
     }
 
@@ -546,6 +691,7 @@ pub(crate) fn build_places_roster(
         days: BTreeSet<String>,
         visits: usize,
         duration_sec: u64,
+        by_day: BTreeMap<String, (usize, u64)>,
     }
 
     let stays = solstone_core_location::projection::stays_between(journal, eff_from, eff_to);
@@ -570,13 +716,26 @@ pub(crate) fn build_places_roster(
             let tally = tallies_by_place.entry(place.id.as_str()).or_default();
             tally.days.insert(stay.day.clone());
             tally.visits += 1;
-            if let (Some(start), Some(end)) = (stay.start, stay.end)
-                && let Some(elapsed) = end.checked_sub(start).and_then(|s| u64::try_from(s).ok())
-            {
-                tally.duration_sec = tally.duration_sec.saturating_add(elapsed);
+            let elapsed = match (stay.start, stay.end) {
+                (Some(start), Some(end)) => end
+                    .checked_sub(start)
+                    .and_then(|s| u64::try_from(s).ok())
+                    .unwrap_or(0),
+                _ => 0,
+            };
+            tally.duration_sec = tally.duration_sec.saturating_add(elapsed);
+            if include_by_day {
+                let day_entry = tally.by_day.entry(stay.day.clone()).or_insert((0, 0));
+                day_entry.0 += 1;
+                day_entry.1 = day_entry.1.saturating_add(elapsed);
             }
         }
     }
+
+    let days_read: Vec<String> = live_days
+        .into_iter()
+        .filter_map(|(day, live)| live.then_some(day))
+        .collect();
 
     let mut rows: Vec<(&Place, Option<String>, PlaceTally)> = store
         .places
@@ -616,37 +775,64 @@ pub(crate) fn build_places_roster(
             .then_with(|| a_place.id.cmp(&b_place.id))
     });
 
-    let truncated = rows.len() > MAX_ROSTER_PLACES;
-    let items = rows
-        .into_iter()
-        .take(MAX_ROSTER_PLACES)
-        .map(|(place, area, tally)| {
-            let mut obj = Map::new();
-            obj.insert("id".to_owned(), json!(place.id));
-            if let Some(name) = &place.name {
-                obj.insert("name".to_owned(), json!(name));
+    let mut truncated = rows.len() > MAX_ROSTER_PLACES;
+    let mut items = Vec::with_capacity(rows.len().min(MAX_ROSTER_PLACES));
+    let mut used_bytes = 2usize; // "[]"
+    for (place, area, tally) in rows.into_iter().take(MAX_ROSTER_PLACES) {
+        let mut obj = Map::new();
+        obj.insert("id".to_owned(), json!(place.id));
+        if let Some(name) = &place.name {
+            obj.insert("name".to_owned(), json!(name));
+        }
+        if let Some(alias) = place.alias {
+            obj.insert("alias".to_owned(), json!(alias.as_str()));
+        }
+        if let Some(area) = area {
+            obj.insert("area".to_owned(), json!(area));
+        }
+        obj.insert("days_count".to_owned(), json!(tally.days.len()));
+        obj.insert("visits".to_owned(), json!(tally.visits));
+        obj.insert("duration_sec".to_owned(), json!(tally.duration_sec));
+        if let Some(first) = tally.days.first() {
+            obj.insert("first_day".to_owned(), json!(first));
+        }
+        if let Some(last) = tally.days.last() {
+            obj.insert("last_day".to_owned(), json!(last));
+        }
+        attach_point_precision(&mut obj, precision, place.latitude, place.longitude);
+        if include_by_day {
+            let by_day_items: Vec<Value> = tally
+                .by_day
+                .into_iter()
+                .map(|(day, (visits, duration_sec))| {
+                    let mut day_obj = Map::new();
+                    day_obj.insert("day".to_owned(), json!(day));
+                    day_obj.insert("visits".to_owned(), json!(visits));
+                    if duration_sec > 0 {
+                        day_obj.insert("duration_sec".to_owned(), json!(duration_sec));
+                    }
+                    Value::Object(day_obj)
+                })
+                .collect();
+            obj.insert("visits_by_day".to_owned(), Value::Array(by_day_items));
+        }
+        let item = Value::Object(obj);
+        if let Some(budget) = max_bytes {
+            let item_bytes = serde_json::to_string(&item).map_or(0, |s| s.len()) + 1;
+            if !items.is_empty() && used_bytes.saturating_add(item_bytes) > budget {
+                truncated = true;
+                break;
             }
-            if let Some(alias) = place.alias {
-                obj.insert("alias".to_owned(), json!(alias.as_str()));
-            }
-            if let Some(area) = area {
-                obj.insert("area".to_owned(), json!(area));
-            }
-            obj.insert("days_count".to_owned(), json!(tally.days.len()));
-            obj.insert("visits".to_owned(), json!(tally.visits));
-            obj.insert("duration_sec".to_owned(), json!(tally.duration_sec));
-            if let Some(first) = tally.days.first() {
-                obj.insert("first_day".to_owned(), json!(first));
-            }
-            if let Some(last) = tally.days.last() {
-                obj.insert("last_day".to_owned(), json!(last));
-            }
-            attach_point_precision(&mut obj, precision, place.latitude, place.longitude);
-            Value::Object(obj)
-        })
-        .collect();
+            used_bytes = used_bytes.saturating_add(item_bytes);
+        }
+        items.push(item);
+    }
 
-    Some(PlacesRoster { items, truncated })
+    Some(PlacesRoster {
+        items,
+        truncated,
+        days_read,
+    })
 }
 
 #[cfg(all(test, not(feature = "full-tests")))]

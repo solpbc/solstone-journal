@@ -25,6 +25,10 @@ mod week;
 
 pub use clock::Clock;
 
+/// Router-owned search check shared with the navigation badge.
+pub type SearchProblemReader =
+    std::sync::Arc<dyn Fn(jiff::Timestamp, &'static str) -> Option<String> + Send + Sync>;
+
 pub fn routes_with_backup_deps(
     deps: solstone_core_backup_web::BackupWebDeps,
     clock: Clock,
@@ -103,12 +107,14 @@ pub fn routes(journal_root: PathBuf, clock: Clock, is_moment: fn(&str) -> bool) 
             get(
                 move |RawQuery(query): RawQuery,
                       locale: Option<Extension<ResponseLocale>>,
+                      search: Option<Extension<SearchProblemReader>>,
                       deps: Option<Extension<solstone_core_backup_web::BackupWebDeps>>| {
                     pulse(
                         pulse_root.clone(),
                         pulse_clock.clone(),
                         query,
                         deps.map(|Extension(deps)| deps),
+                        search.map(|Extension(reader)| reader),
                         response_locale(locale),
                     )
                 },
@@ -171,6 +177,7 @@ async fn pulse(
     clock: Clock,
     query: Option<String>,
     backup: Option<solstone_core_backup_web::BackupWebDeps>,
+    search: Option<SearchProblemReader>,
     locale: &'static str,
 ) -> Response {
     let now = clock.now();
@@ -179,7 +186,14 @@ async fn pulse(
         let facets = home_facet_marks(&journal_root);
         let context = HomeContext::new(journal_root, now).with_locale(locale);
         let account_time = requested_account_time(&context, query.as_deref());
-        let mut payload = solstone_core_home::pulse::pulse_payload_at(&context, account_time);
+        let mut payload = match search {
+            Some(reader) => {
+                let issue =
+                    reader(now, locale).map(solstone_core_home::health_glance::search_issue);
+                solstone_core_home::pulse::pulse_payload_with_search(&context, account_time, issue)
+            }
+            None => solstone_core_home::pulse::pulse_payload_at(&context, account_time),
+        };
         payload["originals_total"] = originals_total;
         payload["facets"] = facets;
         if let Some(deps) = backup {
@@ -743,6 +757,39 @@ mod tests {
             .as_array()
             .expect("clients array");
         assert!(!clients.is_empty(), "{body}");
+    }
+
+    #[tokio::test]
+    async fn pulse_projects_the_completed_search_check_and_briefing_skips_it() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let observed = Arc::clone(&calls);
+        let reader: super::SearchProblemReader = Arc::new(move |_, _| {
+            observed.fetch_add(1, Ordering::Relaxed);
+            Some("search check result".to_owned())
+        });
+        let root = established_root();
+        let router = super::routes(root.path().to_path_buf(), super::Clock::system(), |_| false)
+            .layer(axum::Extension(reader));
+        let pulse = get(router.clone(), "/app/home/api/pulse").await;
+        assert_eq!(pulse.0, StatusCode::OK);
+        let body: Value = serde_json::from_slice(&pulse.3).unwrap();
+        assert!(
+            body["health_glance"]["issues"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|issue| issue["text"] == "search check result")
+        );
+        assert_eq!(
+            get(router, "/app/home/api/briefing").await.0,
+            StatusCode::OK
+        );
+        assert_eq!(calls.load(Ordering::Relaxed), 1);
     }
 
     #[tokio::test]

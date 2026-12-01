@@ -15,16 +15,25 @@ use crate::hold_facet_trust_lock;
 /// Adopt the existing facet identity schema at daily write admission only.
 /// Existing valid identities and all other declaration fields are preserved.
 pub fn ensure_daily_facet_id(root: &Path, facet: &str) -> Result<String, String> {
-    let _guard = hold_facet_trust_lock(root).map_err(|e| e.to_string())?;
-    let declaration = read_facet_declaration(root, facet)
-        .map_err(|e| e.to_string())?
-        .ok_or("conflict: owning facet no longer exists")?;
-    if declaration.value().get("id").is_some() {
-        return facet_write_identity(root, facet).map_err(|e| e.to_string());
+    let id = {
+        let _guard = hold_facet_trust_lock(root).map_err(|e| e.to_string())?;
+        let declaration = read_facet_declaration(root, facet)
+            .map_err(|e| e.to_string())?
+            .ok_or("conflict: owning facet no longer exists")?;
+        if declaration.value().get("id").is_some() {
+            return facet_write_identity(root, facet).map_err(|e| e.to_string());
+        }
+        let mut value = declaration.into_value();
+        let id = assign_new_facet_id_locked(&mut value, root).map_err(|e| e.to_string())?;
+        save_facet_declaration(root, facet, &value).map_err(|e| e.to_string())?;
+        id
+    };
+    if let Err(error) = solstone_core_indexer_store::todo::enqueue_token(
+        root,
+        solstone_core_indexer_store::todo::Token::Reclassify,
+    ) {
+        log::warn!("ensure_daily_facet_id {facet}: reclassification was not queued: {error}");
     }
-    let mut value = declaration.into_value();
-    let id = assign_new_facet_id_locked(&mut value, root).map_err(|e| e.to_string())?;
-    save_facet_declaration(root, facet, &value).map_err(|e| e.to_string())?;
     Ok(id)
 }
 
@@ -265,6 +274,17 @@ pub fn backfill_facet_ids(
             save_facet_declaration(journal_root, &name, &value)
                 .map_err(|e| FacetIdError::Write(Box::new(e)))?;
         }
+    }
+
+    drop(_guard);
+    if commit
+        && backfilled_count > 0
+        && let Err(error) = solstone_core_indexer_store::todo::enqueue_token(
+            journal_root,
+            solstone_core_indexer_store::todo::Token::Reclassify,
+        )
+    {
+        log::warn!("backfill_facet_ids: reclassification was not queued: {error}");
     }
 
     Ok(BackfillReport {

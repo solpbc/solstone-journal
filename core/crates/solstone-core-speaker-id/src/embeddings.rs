@@ -39,6 +39,9 @@ impl fmt::Display for EmbeddingsError {
 
 impl Error for EmbeddingsError {}
 
+/// The statement-ids member's name in embeddings files written before 2026-01-16.
+pub const LEGACY_STATEMENT_IDS: &str = "segment_ids.npy";
+
 /// Load one embeddings sidecar, treating an absent file or required member as absent data.
 pub fn load_embeddings_file(path: &Path) -> Result<Option<EmbeddingsFile>, EmbeddingsError> {
     if !path.exists() {
@@ -55,9 +58,13 @@ pub fn load_embeddings_file(path: &Path) -> Result<Option<EmbeddingsFile>, Embed
     let Some(embedding_bytes) = optional_member(&mut archive, &names, "embeddings.npy")? else {
         return Ok(None);
     };
-    let Some(statement_id_bytes) = optional_member(&mut archive, &names, "statement_ids.npy")?
-    else {
-        return Ok(None);
+    // Files written before 2026-01-16 name the same ids `segment_ids`.
+    let statement_id_bytes = match optional_member(&mut archive, &names, "statement_ids.npy")? {
+        Some(bytes) => bytes,
+        None => match optional_member(&mut archive, &names, LEGACY_STATEMENT_IDS)? {
+            Some(bytes) => bytes,
+            None => return Ok(None),
+        },
     };
     let embeddings =
         parse_npy(&embedding_bytes).map_err(|error| EmbeddingsError::Invalid(error.to_string()))?;
@@ -272,6 +279,53 @@ mod tests {
             .expect("loaded");
         assert_eq!(file.statements.len(), 2);
         assert_eq!(file.durations_s, vec![0.0, 0.0]);
+    }
+
+    #[test]
+    fn a_file_from_before_2026_01_16_reads_its_segment_ids_as_statement_ids() {
+        let dir = TempTestDir::new();
+        let rows = (0..2 * 256).map(|v| v as f32).collect::<Vec<_>>();
+        let legacy_path = dir.path().join("legacy.npz");
+        let mut zip_writer = ZipWriter::new(File::create(&legacy_path).unwrap());
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        for (name, data) in [
+            (
+                "embeddings.npy",
+                solstone_core_npy::write_npy(
+                    "<f4",
+                    "(2, 256)",
+                    &rows
+                        .iter()
+                        .flat_map(|v| v.to_le_bytes())
+                        .collect::<Vec<_>>(),
+                ),
+            ),
+            (
+                LEGACY_STATEMENT_IDS,
+                solstone_core_npy::write_npy(
+                    "<i4",
+                    "(2,)",
+                    &[3_i32, 4]
+                        .iter()
+                        .flat_map(|v| v.to_le_bytes())
+                        .collect::<Vec<_>>(),
+                ),
+            ),
+        ] {
+            zip_writer.start_file(name, options).unwrap();
+            zip_writer.write_all(&data).unwrap();
+        }
+        zip_writer.finish().unwrap();
+
+        let file = load_embeddings_file(&legacy_path).unwrap().expect("loaded");
+        assert_eq!(
+            file.statements
+                .iter()
+                .map(|(id, _)| *id)
+                .collect::<Vec<_>>(),
+            vec![3, 4]
+        );
+        assert_eq!(file.statements[1].1[0], 256.0);
     }
 
     #[test]

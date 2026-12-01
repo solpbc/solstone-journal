@@ -1567,3 +1567,106 @@ fn pre_upgrade_index_automatically_queues_full_scan_once_and_marks_upgraded() {
     assert!(!queue_upgrade_if_needed(journal.path()).unwrap());
     assert!(listed(journal.path()).is_empty());
 }
+
+#[test]
+fn missing_facet_owned_memberships_self_heal_via_upgrade_queue_and_scan_without_looping() {
+    const WORK_ID: &str = "11111111-1111-4111-8111-111111111111";
+
+    let journal = Journal::new();
+    let root = journal.path();
+    let work_dir = root.join("facets/work");
+    fs::create_dir_all(work_dir.join("entities/alice")).unwrap();
+    fs::create_dir_all(work_dir.join("activities")).unwrap();
+    // Initial declaration lacks a UUID id, simulating files indexed before id assignment.
+    fs::write(work_dir.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
+    fs::write(
+        work_dir.join("entities/alice/observations.jsonl"),
+        "{\"content\":\"Met Alice about the studio build\",\"source_day\":\"20260401\"}\n",
+    )
+    .unwrap();
+    fs::write(
+        work_dir.join("activities/20260401.jsonl"),
+        "{\"id\":\"a1\",\"title\":\"Studio review\",\"summary\":\"Checked plans with Alice\"}\n",
+    )
+    .unwrap();
+
+    scan_journal(root, true).unwrap();
+
+    let obs_rel = "facets/work/entities/alice/observations.jsonl";
+    let act_rel = "facets/work/activities/20260401.jsonl";
+    let facet_ids_for = |path: &str| -> Vec<String> {
+        let conn = open_index(root).unwrap();
+        let mut stmt = conn
+            .prepare(
+                "SELECT facet_id FROM chunk_classification_facets WHERE path=? ORDER BY facet_id",
+            )
+            .unwrap();
+        stmt.query_map([path], |r| r.get::<_, String>(0))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+    };
+
+    // Indexed while id-less: classified as eligible facet_owned with zero memberships.
+    {
+        let conn = open_index(root).unwrap();
+        let completed: i64 = conn
+            .query_row(
+                "SELECT completed FROM chunk_classification_backfill WHERE id=1",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(completed, 1);
+        for rel in [obs_rel, act_rel] {
+            let (basis, eligible): (String, i64) = conn
+                .query_row(
+                    "SELECT basis, eligible FROM chunk_classification WHERE path=?",
+                    [rel],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .unwrap();
+            assert_eq!((basis.as_str(), eligible), ("facet_owned", 1), "{rel}");
+            assert!(facet_ids_for(rel).is_empty(), "{rel}");
+        }
+    }
+
+    // Negative control: while facet.json still has no id, queue_upgrade_if_needed must not loop.
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(listed(root).is_empty());
+
+    // Now assign a live UUID id to facet.json without touching file mtimes.
+    fs::write(
+        work_dir.join("facet.json"),
+        format!(r#"{{"id":"{WORK_ID}","title":"Work"}}"#),
+    )
+    .unwrap();
+
+    // Startup/tick upgrade check detects the healable gap and queues Reclassify once.
+    assert!(queue_upgrade_if_needed(root).unwrap());
+    assert_eq!(inspect(root).unwrap().keys, [Token::Reclassify.key()]);
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+
+    let report = drain_now(root).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+    assert_eq!(facet_ids_for(obs_rel), vec![WORK_ID.to_owned()]);
+    assert_eq!(facet_ids_for(act_rel), vec![WORK_ID.to_owned()]);
+
+    // Steady state after healing: queue_upgrade_if_needed is a clean no-op.
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(listed(root).is_empty());
+
+    // Ordinary incremental scan_journal(root, false) also self-heals missing facet_owned
+    // memberships even when file stamps match and backfill.completed == 1.
+    {
+        let conn = open_index(root).unwrap();
+        conn.execute("DELETE FROM chunk_classification_facets", [])
+            .unwrap();
+    }
+    assert!(facet_ids_for(obs_rel).is_empty());
+    assert!(facet_ids_for(act_rel).is_empty());
+
+    scan_journal(root, false).unwrap();
+    assert_eq!(facet_ids_for(obs_rel), vec![WORK_ID.to_owned()]);
+    assert_eq!(facet_ids_for(act_rel), vec![WORK_ID.to_owned()]);
+}

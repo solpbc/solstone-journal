@@ -861,20 +861,24 @@ pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
     Ok(true)
 }
 
-/// Queue a full scan when an existing search index predates speech transcript indexing.
+/// Queue an upgrade pass when an existing search index predates speech
+/// transcript indexing or holds facet-owned classifications missing facet
+/// memberships that can now be resolved.
 ///
-/// Opens the index read-only and takes no writer lease. Steady-state upgraded
-/// indexes return `Ok(false)` after one primary-key lookup in `index_meta`.
+/// Opens the index read-only and takes no writer lease. Steady-state healthy
+/// indexes return `Ok(false)` without touching facet declarations on disk.
 ///
 /// # Errors
 ///
-/// Checking or queueing the full-scan token failed on disk.
+/// Checking or queueing the upgrade token failed on disk.
 pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
     let path = crate::db::db_path(journal);
     if !crate::generation::has_sqlite_header(&path) {
         return Ok(false);
     }
-    if listed_attempts(journal, Token::ScanFull)?.is_some() {
+    let scan_full_listed = listed_attempts(journal, Token::ScanFull)?.is_some();
+    let reclassify_listed = listed_attempts(journal, Token::Reclassify)?.is_some();
+    if scan_full_listed && reclassify_listed {
         return Ok(false);
     }
     let Ok(conn) =
@@ -894,17 +898,33 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
     if !stamp.writable() {
         return Ok(false);
     }
-    match crate::generation::speech_transcripts_indexed(&conn) {
-        Ok(true) | Err(_) => return Ok(false),
-        Ok(false) => {}
-    }
+    let need_scan_full = !scan_full_listed
+        && matches!(
+            crate::generation::speech_transcripts_indexed(&conn),
+            Ok(false)
+        );
+    let need_reclassify = !reclassify_listed
+        && crate::reconcile::has_healable_missing_facet_owned_memberships(&conn, journal)
+            .unwrap_or(false);
     drop(conn);
-    enqueue_token(journal, Token::ScanFull)?;
-    log::info!(
-        target: "solstone::indexer",
-        "search index predates speech transcript indexing; queued a full pass to upgrade it"
-    );
-    Ok(true)
+    let mut queued = false;
+    if need_scan_full {
+        enqueue_token(journal, Token::ScanFull)?;
+        log::info!(
+            target: "solstone::indexer",
+            "search index predates speech transcript indexing; queued a full pass to upgrade it"
+        );
+        queued = true;
+    }
+    if need_reclassify {
+        enqueue_token(journal, Token::Reclassify)?;
+        log::info!(
+            target: "solstone::indexer",
+            "search index has facet-owned classifications missing facet memberships; queued reclassification to heal them"
+        );
+        queued = true;
+    }
+    Ok(queued)
 }
 
 /// How long an owner's trash change waits for the index writer before it

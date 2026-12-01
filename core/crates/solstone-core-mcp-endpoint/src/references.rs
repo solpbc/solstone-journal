@@ -35,6 +35,7 @@ pub(crate) enum ReferenceKind {
     LocationDay,
     Experience,
     TranscriptRange,
+    EntityNotes,
     #[cfg(feature = "social-memory-dev")]
     SharedExperience,
     #[cfg(feature = "social-memory-dev")]
@@ -64,6 +65,7 @@ impl ReferenceKind {
             Self::SharedExperience => 17,
             #[cfg(feature = "social-memory-dev")]
             Self::SharedSearch => 18,
+            Self::EntityNotes => 19,
         }
     }
 
@@ -89,6 +91,7 @@ impl ReferenceKind {
             17 => Some(Self::SharedExperience),
             #[cfg(feature = "social-memory-dev")]
             18 => Some(Self::SharedSearch),
+            19 => Some(Self::EntityNotes),
             _ => None,
         }
     }
@@ -282,8 +285,22 @@ pub(crate) struct EntityListCursor {
     pub facet: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub day_to: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub include_summary: bool,
     pub last_facet_id: String,
     pub last_entity_id: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub(crate) struct EntityNotesCursor {
+    pub facet_id: String,
+    pub entity_id: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub all_facets: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub day_to: Option<String>,
+    pub notes_order: String,
+    pub offset: usize,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -468,6 +485,7 @@ pub(crate) enum ReferenceTarget {
         id: String,
     },
     TranscriptRange(TranscriptRangeCursor),
+    EntityNotes(EntityNotesCursor),
 }
 
 impl ReferenceTarget {
@@ -493,6 +511,7 @@ impl ReferenceTarget {
             #[cfg(feature = "social-memory-dev")]
             Self::SharedSearch { .. } => ReferenceKind::SharedSearch,
             Self::TranscriptRange(_) => ReferenceKind::TranscriptRange,
+            Self::EntityNotes(_) => ReferenceKind::EntityNotes,
         }
     }
 }
@@ -912,14 +931,15 @@ mod tests {
             (ReferenceKind::SharedExperience, 17),
             #[cfg(feature = "social-memory-dev")]
             (ReferenceKind::SharedSearch, 18),
+            (ReferenceKind::EntityNotes, 19),
         ] {
             assert_eq!(kind.tag(), expected_tag);
             assert_eq!(ReferenceKind::from_tag(expected_tag), Some(kind));
         }
         #[cfg(feature = "social-memory-dev")]
-        let unknowns = [0, 19, 255];
+        let unknowns = [0, 20, 255];
         #[cfg(not(feature = "social-memory-dev"))]
-        let unknowns = [0, 17, 255];
+        let unknowns = [0, 17, 18, 20, 255];
         for unknown in unknowns {
             assert_eq!(ReferenceKind::from_tag(unknown), None);
         }
@@ -948,6 +968,7 @@ mod tests {
                 ReferenceTarget::EntityList(super::EntityListCursor {
                     facet: None,
                     day_to: None,
+                    include_summary: false,
                     last_facet_id: "facet-1".to_owned(),
                     last_entity_id: "ent-1".to_owned(),
                 }),
@@ -966,6 +987,7 @@ mod tests {
                 .expect("legacy entity list cursor");
         assert_eq!(cursor.facet, None);
         assert_eq!(cursor.day_to, None);
+        assert!(!cursor.include_summary);
         assert_eq!(cursor.last_facet_id, "facet-1");
         assert_eq!(cursor.last_entity_id, "ent-1");
     }

@@ -19,11 +19,12 @@ use solstone_core_format::content::topics::{
 };
 use solstone_core_indexer_query::{
     AdmittedCategory, ConnectionBoundary, ConnectionScope, ConnectionSearchRequest,
-    ConnectionStartAfter, EntryLocation, IndexedObservationStats, OwnMemoryOpenError,
-    QueryBoundary, SpeechLineAdmission, indexed_observation_stats_by_path,
-    indexed_path_has_later_chunk, locate_indexed_entry, memory_row_matches_original,
-    open_own_memory_index, read_indexed_entry, read_indexed_observation_entries,
-    read_indexed_path_entries, read_own_memory_row, search_connection_with_admissions,
+    ConnectionStartAfter, EntryLocation, IndexedObservationStats, IndexedObservationSummary,
+    OwnMemoryOpenError, QueryBoundary, SpeechLineAdmission, indexed_observation_stats_by_path,
+    indexed_observation_summaries_by_path, indexed_path_has_later_chunk, locate_indexed_entry,
+    memory_row_matches_original, open_own_memory_index, read_indexed_entry,
+    read_indexed_path_entries, read_own_memory_row, scan_indexed_observation_entries,
+    search_connection_with_admissions,
 };
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
 use solstone_core_journal_io::paths::{
@@ -42,17 +43,17 @@ use crate::audit;
 use crate::permissions::{ConnectionReadSnapshot, PermissionDecision, evaluate_connection_read};
 use crate::possible_names::ConnectionPossibleNames;
 use crate::references::{
-    ActivityReference, CursorReference, EntityListCursor, EntityReference, EntryReference,
-    ExperienceReference, FacetListCursor, ReferenceCodec, ReferenceKind, ReferenceTarget,
-    SegmentReference, TranscriptListCursor,
+    ActivityReference, CursorReference, EntityListCursor, EntityNotesCursor, EntityReference,
+    EntryReference, ExperienceReference, FacetListCursor, ReferenceCodec, ReferenceKind,
+    ReferenceTarget, SegmentReference, TranscriptListCursor,
 };
 use crate::registry::{ToolEntry, category_token, find_tool, requirement_refusal};
 use crate::segment_links::{LinkSubject, LiveTranscriptPages, issue_segment_links};
 use crate::tools::{
-    SearchDedup, ToolError, TranscriptReferenceRequest, ValidatedFetch,
-    ValidatedGetActivitySources, ValidatedGetEntity, ValidatedGetTranscript, ValidatedGetWeek,
-    ValidatedListEntities, ValidatedListFacets, ValidatedListTranscripts, ValidatedSearch,
-    ValidatedTool, execute_after_audit,
+    EntityBatchOptions, EntityNotesOrder, SearchDedup, ToolError, TranscriptReferenceRequest,
+    ValidatedFetch, ValidatedGetActivitySources, ValidatedGetEntity, ValidatedGetTranscript,
+    ValidatedGetWeek, ValidatedListEntities, ValidatedListFacets, ValidatedListTranscripts,
+    ValidatedSearch, ValidatedTool, execute_after_audit,
 };
 
 /// Upper bound on indexed rows examined to fill one search page after live drops.
@@ -71,6 +72,7 @@ const MAX_IMPORT_PREVIEW_ENTRIES: usize = 8;
 const MAX_ENTITY_NOTES: usize = 50;
 const MAX_ENTITY_NOTE_BYTES: u64 = 4 * 1024;
 const MAX_ENTITY_DESCRIPTION_CHARS: usize = 2_000;
+const MAX_ENTITY_SUMMARY_DESCRIPTION_CHARS: usize = 400;
 const MAX_CARD_DESCRIPTION_CHARS: usize = 400;
 const MAX_CARD_OBSERVATIONS_CHARS: usize = 400;
 const MAX_CARD_NOTES: usize = 8;
@@ -759,10 +761,11 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             }
         }
         ValidatedTool::ReadBatch {
+            tool,
             references,
             size,
             day_to,
-            ..
+            entity_options,
         } => {
             arguments.insert(
                 "references".to_owned(),
@@ -777,6 +780,20 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
                 arguments.insert("size".to_owned(), size.as_str().into());
             }
             insert_present(&mut arguments, "day_to", day_to.as_deref());
+            if *tool == crate::jsonrpc::ToolName::GetEntity {
+                if !entity_options.include_photo {
+                    arguments.insert("include_photo".to_owned(), Value::Bool(false));
+                }
+                if entity_options.all_facets {
+                    arguments.insert("all_facets".to_owned(), Value::Bool(true));
+                }
+                if entity_options.notes_order != EntityNotesOrder::Oldest {
+                    arguments.insert(
+                        "notes_order".to_owned(),
+                        entity_options.notes_order.as_str().into(),
+                    );
+                }
+            }
         }
         ValidatedTool::Fetch(request) => {
             arguments.insert(
@@ -870,6 +887,9 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             arguments.insert("limit".to_owned(), request.limit.into());
             insert_present(&mut arguments, "facet", request.facet_id.as_deref());
             insert_present(&mut arguments, "day_to", request.day_to.as_deref());
+            if request.include_summary {
+                arguments.insert("include_summary".to_owned(), Value::Bool(true));
+            }
             if let Some(cursor) = request.cursor.as_deref() {
                 arguments.insert("cursor".to_owned(), reference_fingerprint(cursor).into());
             }
@@ -880,6 +900,21 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
                 reference_fingerprint(&request.reference).into(),
             );
             insert_present(&mut arguments, "day_to", request.day_to.as_deref());
+            if !request.include_photo {
+                arguments.insert("include_photo".to_owned(), Value::Bool(false));
+            }
+            if request.all_facets {
+                arguments.insert("all_facets".to_owned(), Value::Bool(true));
+            }
+            if request.notes_order != EntityNotesOrder::Oldest {
+                arguments.insert(
+                    "notes_order".to_owned(),
+                    request.notes_order.as_str().into(),
+                );
+            }
+            if let Some(cursor) = request.cursor.as_deref() {
+                arguments.insert("cursor".to_owned(), reference_fingerprint(cursor).into());
+            }
         }
         ValidatedTool::GetWeek(request) => {
             match &request.query {
@@ -1023,9 +1058,12 @@ fn validate(
             crate::jsonrpc::ToolName::Fetch => object
                 .keys()
                 .all(|key| matches!(key.as_str(), "references" | "size")),
-            crate::jsonrpc::ToolName::GetEntity => object
-                .keys()
-                .all(|key| matches!(key.as_str(), "references" | "day_to")),
+            crate::jsonrpc::ToolName::GetEntity => object.keys().all(|key| {
+                matches!(
+                    key.as_str(),
+                    "references" | "day_to" | "include_photo" | "all_facets" | "notes_order"
+                )
+            }),
             _ => object.len() == 1,
         };
         if !allowed_keys || !(1..=crate::tools::MAX_BATCH_REFERENCES).contains(&references.len()) {
@@ -1037,11 +1075,28 @@ fn validate(
         } else {
             None
         };
-        let day_to = if entry.tool_name == crate::jsonrpc::ToolName::GetEntity {
-            crate::tools::entities::parse_optional_day_to(object.get("day_to"))
-                .map_err(|_| DispatchError::InvalidInput)?
+        let (day_to, entity_options) = if entry.tool_name == crate::jsonrpc::ToolName::GetEntity {
+            let day_to = crate::tools::entities::parse_optional_day_to(object.get("day_to"))
+                .map_err(|_| DispatchError::InvalidInput)?;
+            let include_photo =
+                crate::tools::entities::parse_optional_bool(object.get("include_photo"), true)
+                    .map_err(|_| DispatchError::InvalidInput)?;
+            let all_facets =
+                crate::tools::entities::parse_optional_bool(object.get("all_facets"), false)
+                    .map_err(|_| DispatchError::InvalidInput)?;
+            let notes_order =
+                crate::tools::entities::parse_optional_notes_order(object.get("notes_order"))
+                    .map_err(|_| DispatchError::InvalidInput)?;
+            (
+                day_to,
+                EntityBatchOptions {
+                    include_photo,
+                    all_facets,
+                    notes_order,
+                },
+            )
         } else {
-            None
+            (None, EntityBatchOptions::default())
         };
         let references = references
             .iter()
@@ -1060,6 +1115,7 @@ fn validate(
             references,
             size,
             day_to,
+            entity_options,
         });
     }
     use crate::jsonrpc::ToolName;
@@ -1695,6 +1751,7 @@ fn execute_validated(
             references,
             size,
             day_to,
+            entity_options,
         } => Ok(read_batch(
             journal_root,
             principal,
@@ -1703,6 +1760,7 @@ fn execute_validated(
             references,
             size,
             day_to,
+            entity_options,
         )),
         ValidatedTool::ListTranscripts(request) => {
             list_transcripts(journal_root, principal, snapshot, request)
@@ -1727,6 +1785,7 @@ fn execute_validated(
 
 /// Batch one page per reference through the existing readers. The outer
 /// dispatch still admits and releases the entire response under one grant.
+#[allow(clippy::too_many_arguments)]
 fn read_batch(
     journal_root: &Path,
     principal: DispatchPrincipal<'_>,
@@ -1735,6 +1794,7 @@ fn read_batch(
     references: Vec<String>,
     size: Option<crate::photo_picture::PictureSize>,
     day_to: Option<String>,
+    entity_options: EntityBatchOptions,
 ) -> Prepared {
     use crate::jsonrpc::ToolName;
 
@@ -1767,6 +1827,10 @@ fn read_batch(
             ToolName::GetEntity => ValidatedTool::GetEntity(ValidatedGetEntity {
                 reference,
                 day_to: day_to.clone(),
+                include_photo: entity_options.include_photo,
+                all_facets: entity_options.all_facets,
+                notes_order: entity_options.notes_order,
+                cursor: None,
             }),
             _ => unreachable!("only reference readers are batchable"),
         };
@@ -5449,6 +5513,334 @@ fn latest_activity_day_for_unresolved_entities(
     Ok(found)
 }
 
+enum ObservationLookup {
+    None,
+    Stats(BTreeMap<String, IndexedObservationStats>),
+    Summaries(BTreeMap<String, IndexedObservationSummary>),
+}
+
+impl ObservationLookup {
+    fn note_count(&self, path: &str) -> usize {
+        match self {
+            Self::None => 0,
+            Self::Stats(map) => map.get(path).map_or(0, |s| s.note_count),
+            Self::Summaries(map) => map.get(path).map_or(0, |s| s.note_count),
+        }
+    }
+
+    fn dated_note_count(&self, path: &str) -> usize {
+        match self {
+            Self::None => 0,
+            Self::Stats(map) => map.get(path).map_or(0, |s| s.dated_note_count),
+            Self::Summaries(map) => map.get(path).map_or(0, |s| s.dated_note_count),
+        }
+    }
+
+    fn latest_day(&self, path: &str) -> Option<&str> {
+        match self {
+            Self::None => None,
+            Self::Stats(map) => map.get(path).and_then(|s| s.latest_day.as_deref()),
+            Self::Summaries(map) => map.get(path).and_then(|s| s.latest_day.as_deref()),
+        }
+    }
+
+    fn summary(&self, path: &str) -> Option<&IndexedObservationSummary> {
+        match self {
+            Self::Summaries(map) => map.get(path),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Default)]
+struct EntityActivitySummary {
+    present_days: BTreeSet<String>,
+    activities: usize,
+    corresponded_days: BTreeSet<String>,
+    corresponded_activities: usize,
+    in_photo_days: BTreeSet<String>,
+    in_photo_activities: usize,
+}
+
+impl EntityActivitySummary {
+    fn first_day(&self) -> Option<&str> {
+        self.present_days
+            .first()
+            .into_iter()
+            .chain(self.corresponded_days.first())
+            .chain(self.in_photo_days.first())
+            .map(String::as_str)
+            .min()
+    }
+
+    fn last_day(&self) -> Option<&str> {
+        self.present_days
+            .last()
+            .into_iter()
+            .chain(self.corresponded_days.last())
+            .chain(self.in_photo_days.last())
+            .map(String::as_str)
+            .max()
+    }
+}
+
+fn summarize_entity_activities(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    facets_in_scope: &[(String, String)],
+    all_entities: &[(String, String, solstone_core_facets::ScopedFacetEntity)],
+    page_entity_ids: &BTreeSet<String>,
+    cutoff_day: &str,
+) -> Result<(BTreeMap<String, EntityActivitySummary>, Vec<String>), DispatchError> {
+    if !snapshot.categories.contains(&AdmittedCategory::Facets)
+        || facets_in_scope.is_empty()
+        || page_entity_ids.is_empty()
+    {
+        return Ok((BTreeMap::new(), Vec::new()));
+    }
+
+    let mut is_person_by_id: BTreeMap<String, bool> = BTreeMap::new();
+    let mut name_lookup: BTreeMap<String, Option<String>> = BTreeMap::new();
+    for (_, _, item) in all_entities {
+        let kind = item
+            .identity
+            .get("type")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let is_person = kind.is_none_or(|k| k.eq_ignore_ascii_case("person"));
+        is_person_by_id
+            .entry(item.entity_id.clone())
+            .or_insert(is_person);
+        let folded = fold_literal(&entity_name(&item.identity));
+        if !folded.is_empty() {
+            match name_lookup.get(&folded) {
+                None => {
+                    name_lookup.insert(folded, Some(item.entity_id.clone()));
+                }
+                Some(Some(existing)) if existing != &item.entity_id => {
+                    name_lookup.insert(folded, None);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    struct ScannedActivity {
+        day: String,
+        sort_key: (String, String, i64, String),
+        record: Map<String, Value>,
+    }
+
+    let mut by_day: BTreeMap<String, Vec<ScannedActivity>> = BTreeMap::new();
+    let mut read_targets = Vec::new();
+    for (facet_id, facet_dir) in facets_in_scope {
+        let stems = solstone_core_facets::list_activity_day_stems(journal_root, facet_dir)
+            .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+        let mut read_any_in_facet = false;
+        for day in stems {
+            if day.as_str() > cutoff_day {
+                continue;
+            }
+            let rel_path = format!("facets/{facet_dir}/activities/{day}.jsonl");
+            let day_file_bytes =
+                crate::activity_admit::read_contained_source(journal_root, &rel_path)
+                    .unwrap_or_default();
+            if day_file_bytes.is_empty() {
+                let rows = solstone_core_facets::read_activity_records_strict(
+                    journal_root,
+                    facet_dir,
+                    &day,
+                )
+                .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+                if !rows.is_empty() {
+                    return Err(DispatchError::Tool(ToolError::FileUnreadable));
+                }
+                continue;
+            }
+            let rows =
+                solstone_core_facets::read_activity_records_strict(journal_root, facet_dir, &day)
+                    .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+            read_any_in_facet = true;
+            let judged =
+                crate::may_see::ActivityDay::new(journal_root, snapshot, facet_dir, &day, &rows);
+            for row in rows {
+                if judged.shows(&row) != crate::may_see::Shown::Yes
+                    || solstone_core_facets::is_body_record(&row)
+                {
+                    continue;
+                }
+                let sort_key = crate::tools::activities::sort_activity_key(&day, facet_id, &row);
+                by_day
+                    .entry(day.clone())
+                    .or_default()
+                    .push(ScannedActivity {
+                        day: day.clone(),
+                        sort_key,
+                        record: row,
+                    });
+            }
+        }
+        if read_any_in_facet {
+            read_targets.push(format!("facet:{facet_id}/activities"));
+        }
+    }
+
+    let mut photo_cache = BTreeMap::new();
+    let mut summaries: BTreeMap<String, EntityActivitySummary> = BTreeMap::new();
+    for (day, mut day_items) in by_day {
+        day_items.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
+        let merged = solstone_core_facets::merge_moment_copies(
+            day_items,
+            |item| item.day.as_str(),
+            |item| &item.record,
+        );
+        for moment in merged {
+            let mut best_rank: BTreeMap<String, u8> = BTreeMap::new();
+            for copy in std::iter::once(&moment.primary).chain(moment.copies.iter()) {
+                let photo_rec = crate::tools::activities::is_real_photo_record(
+                    journal_root,
+                    &day,
+                    &copy.record,
+                    &mut photo_cache,
+                );
+                if let Some(entries) = copy.record.get("participation").and_then(Value::as_array) {
+                    for entry in entries.iter().filter_map(Value::as_object) {
+                        let explicit_id = entry
+                            .get("entity_id")
+                            .and_then(Value::as_str)
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty());
+                        let resolved_id = if let Some(eid) = explicit_id {
+                            page_entity_ids.contains(eid).then(|| eid.to_owned())
+                        } else if let Some(name) = entry
+                            .get("name")
+                            .and_then(Value::as_str)
+                            .map(str::trim)
+                            .filter(|s| {
+                                !s.is_empty() && !crate::tools::activities::is_unnamed_voice(s)
+                            })
+                        {
+                            name_lookup
+                                .get(&fold_literal(name))
+                                .and_then(Option::as_ref)
+                                .filter(|eid| page_entity_ids.contains(eid.as_str()))
+                                .cloned()
+                        } else {
+                            None
+                        };
+                        let Some(eid) = resolved_id else {
+                            continue;
+                        };
+                        let role = entry
+                            .get("role")
+                            .and_then(Value::as_str)
+                            .unwrap_or_default();
+                        let rank = match role {
+                            "attendee" => 5,
+                            "heard" => 4,
+                            "corresponded" => 3,
+                            "visible" if photo_rec => 2,
+                            "visible" => 0,
+                            _ => 1,
+                        };
+                        best_rank
+                            .entry(eid)
+                            .and_modify(|r| *r = (*r).max(rank))
+                            .or_insert(rank);
+                    }
+                }
+                for token in crate::tools::activities::activity_entities(&copy.record) {
+                    let resolved_id = if page_entity_ids.contains(token.as_str()) {
+                        Some(token)
+                    } else {
+                        name_lookup
+                            .get(&fold_literal(&token))
+                            .and_then(Option::as_ref)
+                            .filter(|eid| page_entity_ids.contains(eid.as_str()))
+                            .cloned()
+                    };
+                    let Some(eid) = resolved_id else {
+                        continue;
+                    };
+                    if is_person_by_id.get(&eid).copied().unwrap_or(true) {
+                        continue;
+                    }
+                    best_rank
+                        .entry(eid)
+                        .and_modify(|r| *r = (*r).max(5))
+                        .or_insert(5);
+                }
+            }
+            for (eid, rank) in best_rank {
+                if rank < 2 {
+                    continue;
+                }
+                let entry = summaries.entry(eid).or_default();
+                if rank >= 4 {
+                    entry.present_days.insert(day.clone());
+                    entry.activities += 1;
+                } else if rank == 3 {
+                    entry.corresponded_days.insert(day.clone());
+                    entry.corresponded_activities += 1;
+                } else {
+                    entry.in_photo_days.insert(day.clone());
+                    entry.in_photo_activities += 1;
+                }
+            }
+        }
+    }
+
+    Ok((summaries, read_targets))
+}
+
+fn attach_entity_summary_fields(
+    row: &mut Value,
+    description: Option<&str>,
+    notes_count: usize,
+    last_seen: Option<&str>,
+    facets_permitted: bool,
+    activity: Option<&EntityActivitySummary>,
+) {
+    if let Some(description) = description {
+        if description.chars().count() > MAX_ENTITY_SUMMARY_DESCRIPTION_CHARS {
+            row["description_truncated"] = json!(true);
+        }
+        row["description"] = json!(
+            description
+                .chars()
+                .take(MAX_ENTITY_SUMMARY_DESCRIPTION_CHARS)
+                .collect::<String>()
+        );
+    }
+    row["notes_count"] = json!(notes_count);
+    if let Some(last_seen) = last_seen {
+        row["last_seen"] = json!(last_seen);
+    }
+    if facets_permitted {
+        let activity_days = activity.map_or(0, |a| a.present_days.len());
+        let activities = activity.map_or(0, |a| a.activities);
+        row["activity_days"] = json!(activity_days);
+        row["activities"] = json!(activities);
+        if let Some(act) = activity {
+            if act.corresponded_activities > 0 {
+                row["corresponded_days"] = json!(act.corresponded_days.len());
+                row["corresponded_activities"] = json!(act.corresponded_activities);
+            }
+            if act.in_photo_activities > 0 {
+                row["in_photo_days"] = json!(act.in_photo_days.len());
+                row["in_photo_activities"] = json!(act.in_photo_activities);
+            }
+            if let Some(first_day) = act.first_day() {
+                row["first_day"] = json!(first_day);
+            }
+            if let Some(last_day) = act.last_day() {
+                row["last_day"] = json!(last_day);
+            }
+        }
+    }
+}
+
 fn list_entities(
     journal_root: &Path,
     principal: DispatchPrincipal<'_>,
@@ -5470,7 +5862,10 @@ fn list_entities(
             else {
                 return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
             };
-            if cursor.facet != request.facet_id || cursor.day_to != request.day_to {
+            if cursor.facet != request.facet_id
+                || cursor.day_to != request.day_to
+                || cursor.include_summary != request.include_summary
+            {
                 return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
             }
             Ok(cursor)
@@ -5493,6 +5888,7 @@ fn list_entities(
     let mut identities = None;
     // Every facet in the effective filter must be read before paging so a malformed relationship fails closed.
     let mut all_entities = Vec::new();
+    let mut facets_in_scope = Vec::new();
     // Each facet's folder, which an entity's name is written with.
     let folders: BTreeMap<String, String> = facets
         .iter()
@@ -5502,6 +5898,7 @@ fn list_entities(
         if request.facet_id.as_deref().is_some_and(|id| id != facet_id) {
             continue;
         }
+        facets_in_scope.push((facet_id.clone(), facet_dir.clone()));
         if identities.is_none() {
             identities = Some(
                 solstone_core_facets::read_identity_map(journal_root)
@@ -5515,8 +5912,23 @@ fn list_entities(
         }
     }
 
-    let obs_stats: BTreeMap<String, IndexedObservationStats> =
-        if !all_entities.is_empty() && (request.facet_id.is_none() || effective_day_to.is_some()) {
+    let obs_lookup = if !all_entities.is_empty() && request.include_summary {
+        ObservationLookup::Summaries(
+            indexed_observation_summaries_by_path(
+                journal_root,
+                &boundary(
+                    snapshot,
+                    Some(AdmittedCategory::Entities),
+                    request.facet_id.as_deref(),
+                ),
+                effective_day_to.as_deref(),
+                MAX_ENTITY_NOTE_BYTES,
+            )
+            .map_err(index_error)?,
+        )
+    } else if !all_entities.is_empty() && (request.facet_id.is_none() || effective_day_to.is_some())
+    {
+        ObservationLookup::Stats(
             indexed_observation_stats_by_path(
                 journal_root,
                 &boundary(
@@ -5526,10 +5938,11 @@ fn list_entities(
                 ),
                 effective_day_to.as_deref(),
             )
-            .map_err(index_error)?
-        } else {
-            BTreeMap::new()
-        };
+            .map_err(index_error)?,
+        )
+    } else {
+        ObservationLookup::None
+    };
 
     let mut activity_latest_day: BTreeMap<(String, String), String> = BTreeMap::new();
     if let Some(cutoff) = effective_day_to.as_deref()
@@ -5540,9 +5953,7 @@ fn list_entities(
             let obs_rel =
                 solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet_dir)
                     .observations_rel(&item.relationship_dir);
-            let has_dated_obs = obs_stats
-                .get(&obs_rel)
-                .is_some_and(|stats| stats.dated_note_count > 0);
+            let has_dated_obs = obs_lookup.dated_note_count(&obs_rel) > 0;
             let has_last_seen = parse_relationship_last_seen_day(&item.relationship)
                 .is_some_and(|day| day.as_str() <= cutoff);
             if !has_dated_obs && !has_last_seen {
@@ -5566,9 +5977,7 @@ fn list_entities(
             let obs_rel =
                 solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet_dir)
                     .observations_rel(&item.relationship_dir);
-            obs_stats
-                .get(&obs_rel)
-                .is_some_and(|stats| stats.dated_note_count > 0)
+            obs_lookup.dated_note_count(&obs_rel) > 0
                 || parse_relationship_last_seen_day(&item.relationship)
                     .is_some_and(|day| day.as_str() <= cutoff)
                 || activity_latest_day.contains_key(&(facet_id.clone(), item.entity_id.clone()))
@@ -5579,9 +5988,23 @@ fn list_entities(
         && snapshot.categories.contains(&AdmittedCategory::ProfilePics)
         && solstone_core_entities::photos::enabled(journal_root)
             .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+    let facets_permitted = snapshot.categories.contains(&AdmittedCategory::Facets);
+    let summary_cutoff = request.include_summary.then(|| {
+        effective_day_to
+            .clone()
+            .unwrap_or_else(|| owner_today_day_key(journal_root))
+    });
     let entity_type = |identity: &Value| {
         identity
             .get("type")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+            .map(str::to_owned)
+    };
+    let relationship_description = |relationship: &Value| {
+        relationship
+            .get("description")
             .and_then(Value::as_str)
             .map(str::trim)
             .filter(|text| !text.is_empty())
@@ -5596,31 +6019,51 @@ fn list_entities(
                 .then_with(|| item_a.entity_id.cmp(&item_b.entity_id))
         });
 
-        if let Some(cursor) = cursor.as_ref() {
-            all_entities.retain(|(facet_id, _, item)| {
-                (facet_id.as_str(), item.entity_id.as_str())
-                    > (
-                        cursor.last_facet_id.as_str(),
-                        cursor.last_entity_id.as_str(),
-                    )
-            });
-        }
+        let mut page_indices: Vec<usize> = all_entities
+            .iter()
+            .enumerate()
+            .filter(|(_, (facet_id, _, item))| {
+                cursor.as_ref().is_none_or(|c| {
+                    (facet_id.as_str(), item.entity_id.as_str())
+                        > (c.last_facet_id.as_str(), c.last_entity_id.as_str())
+                })
+            })
+            .map(|(idx, _)| idx)
+            .collect();
 
-        let has_more = all_entities.len() > request.limit;
-        let page = all_entities
-            .into_iter()
-            .take(request.limit)
-            .collect::<Vec<_>>();
+        let has_more = page_indices.len() > request.limit;
+        page_indices.truncate(request.limit);
 
-        let last_anchor = page
-            .last()
-            .map(|(facet_id, _, item)| (facet_id.clone(), item.entity_id.clone()));
+        let last_anchor = page_indices.last().map(|&idx| {
+            let (facet_id, _, item) = &all_entities[idx];
+            (facet_id.clone(), item.entity_id.clone())
+        });
 
-        for (facet_id, facet_dir, item) in page {
+        let activity_summaries = if let Some(cutoff) = summary_cutoff.as_deref() {
+            let page_ids: BTreeSet<String> = page_indices
+                .iter()
+                .map(|&idx| all_entities[idx].2.entity_id.clone())
+                .collect();
+            let (summaries, act_targets) = summarize_entity_activities(
+                journal_root,
+                snapshot,
+                &facets_in_scope,
+                &all_entities,
+                &page_ids,
+                cutoff,
+            )?;
+            targets.extend(act_targets);
+            summaries
+        } else {
+            BTreeMap::new()
+        };
+
+        for idx in page_indices {
+            let (facet_id, facet_dir, item) = &all_entities[idx];
             let reference = entity_reference(
                 principal,
                 snapshot,
-                folders.get(&facet_id).map(String::as_str),
+                folders.get(facet_id).map(String::as_str),
                 EntityReference {
                     facet_id: facet_id.clone(),
                     entity_id: item.entity_id.clone(),
@@ -5635,12 +6078,52 @@ fn list_entities(
                     && solstone_core_entities::photos::has_photo_in_facet(
                         journal_root,
                         &item.entity_dir,
-                        &facet_dir,
+                        facet_dir,
                     )
                     .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?,
             });
             if let Some(kind) = entity_type(&item.identity) {
                 row["type"] = json!(kind);
+            }
+            if request.include_summary {
+                let obs_rel =
+                    solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet_dir)
+                        .observations_rel(&item.relationship_dir);
+                let obs_summary = obs_lookup.summary(&obs_rel);
+                let notes_count = obs_summary.map_or(0, |s| {
+                    s.cleaned_notes.len().saturating_add(s.oversized_count)
+                });
+                if notes_count > 0 {
+                    targets.push(obs_rel.clone());
+                }
+                let obs_day = obs_summary.and_then(|s| s.latest_day.as_deref());
+                let rel_day = parse_relationship_last_seen_day(&item.relationship).filter(|day| {
+                    effective_day_to
+                        .as_deref()
+                        .is_none_or(|cutoff| day.as_str() <= cutoff)
+                });
+                let act_summary = activity_summaries.get(&item.entity_id);
+                let act_day = act_summary
+                    .and_then(EntityActivitySummary::last_day)
+                    .or_else(|| {
+                        activity_latest_day
+                            .get(&(facet_id.clone(), item.entity_id.clone()))
+                            .map(String::as_str)
+                    });
+                let last_seen = obs_day
+                    .into_iter()
+                    .chain(rel_day.as_deref())
+                    .chain(act_day)
+                    .max();
+                let desc = relationship_description(&item.relationship);
+                attach_entity_summary_fields(
+                    &mut row,
+                    desc.as_deref(),
+                    notes_count,
+                    last_seen,
+                    facets_permitted,
+                    act_summary,
+                );
             }
             crate::journal_links::attach(
                 journal_root,
@@ -5658,17 +6141,13 @@ fn list_entities(
         // choosing the primary reference deterministically by photo availability,
         // admitted note count, latest dated evidence, description presence, and
         // facet id ascending as the final tie-breaker.
-        type FacetScopedEntry = (String, String, solstone_core_facets::ScopedFacetEntity);
         type FacetPrimaryRank = (bool, usize, Option<String>, bool, std::cmp::Reverse<String>);
-        let mut grouped: BTreeMap<String, Vec<FacetScopedEntry>> = BTreeMap::new();
-        for (facet_id, facet_dir, item) in all_entities {
-            grouped
-                .entry(item.entity_id.clone())
-                .or_default()
-                .push((facet_id, facet_dir, item));
+        let mut grouped: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (idx, (_, _, item)) in all_entities.iter().enumerate() {
+            grouped.entry(item.entity_id.clone()).or_default().push(idx);
         }
 
-        let mut deduped: Vec<(String, Vec<FacetScopedEntry>)> = grouped
+        let mut deduped: Vec<(String, Vec<usize>)> = grouped
             .into_iter()
             .filter(|(entity_id, _)| {
                 cursor
@@ -5684,13 +6163,38 @@ fn list_entities(
             .last()
             .map(|(entity_id, _)| (String::new(), entity_id.clone()));
 
-        for (entity_id, mut entries) in deduped {
-            entries.sort_by(|(f_a, _, _), (f_b, _, _)| f_a.cmp(f_b));
-            let mut per_facet = Vec::with_capacity(entries.len());
-            let mut primary_idx = 0usize;
+        let activity_summaries = if let Some(cutoff) = summary_cutoff.as_deref() {
+            let page_ids: BTreeSet<String> = deduped
+                .iter()
+                .map(|(entity_id, _)| entity_id.clone())
+                .collect();
+            let (summaries, act_targets) = summarize_entity_activities(
+                journal_root,
+                snapshot,
+                &facets_in_scope,
+                &all_entities,
+                &page_ids,
+                cutoff,
+            )?;
+            targets.extend(act_targets);
+            summaries
+        } else {
+            BTreeMap::new()
+        };
+
+        for (entity_id, mut entry_indices) in deduped {
+            entry_indices.sort_by(|&a, &b| all_entities[a].0.cmp(&all_entities[b].0));
+            let mut per_facet = Vec::with_capacity(entry_indices.len());
+            let mut ranks: Vec<(usize, FacetPrimaryRank)> = Vec::with_capacity(entry_indices.len());
+            let mut primary_pos = 0usize;
             let mut best_rank: Option<FacetPrimaryRank> = None;
             let mut found_photo = false;
-            for (idx, (facet_id, facet_dir, item)) in entries.iter().enumerate() {
+            let mut merged_notes: BTreeSet<&str> = BTreeSet::new();
+            let mut merged_oversized: usize = 0;
+            let mut merged_last_seen: Option<String> = None;
+
+            for (pos, &entry_idx) in entry_indices.iter().enumerate() {
+                let (facet_id, facet_dir, item) = &all_entities[entry_idx];
                 let has_facet_photo = photos_allowed
                     && solstone_core_entities::photos::has_photo_in_facet(
                         journal_root,
@@ -5702,9 +6206,19 @@ fn list_entities(
                 let obs_rel =
                     solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, facet_dir)
                         .observations_rel(&item.relationship_dir);
-                let stats = obs_stats.get(&obs_rel);
-                let note_count = stats.map_or(0, |s| s.note_count);
-                let obs_day = stats.and_then(|s| s.latest_day.as_deref());
+                let note_count = obs_lookup.note_count(&obs_rel);
+                let obs_day = obs_lookup.latest_day(&obs_rel);
+                if request.include_summary
+                    && let Some(summary) = obs_lookup.summary(&obs_rel)
+                {
+                    if !summary.cleaned_notes.is_empty() || summary.oversized_count > 0 {
+                        targets.push(obs_rel.clone());
+                    }
+                    for note in &summary.cleaned_notes {
+                        merged_notes.insert(note.as_str());
+                    }
+                    merged_oversized = merged_oversized.saturating_add(summary.oversized_count);
+                }
                 let rel_day = parse_relationship_last_seen_day(&item.relationship).filter(|day| {
                     effective_day_to
                         .as_deref()
@@ -5719,6 +6233,13 @@ fn list_entities(
                     .chain(act_day)
                     .max()
                     .map(str::to_owned);
+                if let Some(ref day) = latest_day
+                    && merged_last_seen
+                        .as_deref()
+                        .is_none_or(|current| day.as_str() > current)
+                {
+                    merged_last_seen = Some(day.clone());
+                }
                 let rank: FacetPrimaryRank = (
                     has_facet_photo,
                     note_count,
@@ -5727,9 +6248,10 @@ fn list_entities(
                     std::cmp::Reverse(facet_id.clone()),
                 );
                 if best_rank.as_ref().is_none_or(|best| rank > *best) {
-                    best_rank = Some(rank);
-                    primary_idx = idx;
+                    best_rank = Some(rank.clone());
+                    primary_pos = pos;
                 }
+                ranks.push((entry_idx, rank));
                 let reference = entity_reference(
                     principal,
                     snapshot,
@@ -5743,8 +6265,8 @@ fn list_entities(
                 per_facet.push((facet_id.clone(), reference));
             }
 
-            let primary_item = &entries[primary_idx].2;
-            let (primary_facet, primary_ref) = &per_facet[primary_idx];
+            let primary_item = &all_entities[entry_indices[primary_pos]].2;
+            let (primary_facet, primary_ref) = &per_facet[primary_pos];
             let facet_ids: Vec<String> = per_facet.iter().map(|(fid, _)| fid.clone()).collect();
             let mut row = json!({
                 "name": entity_name(&primary_item.identity),
@@ -5762,6 +6284,38 @@ fn list_entities(
                     ref_map.insert(fid, json!(reference));
                 }
                 row["facet_references"] = Value::Object(ref_map);
+            }
+            if request.include_summary {
+                // Choose facet-owned description: primary facet first, falling
+                // back to the highest-ranked qualifying allowed facet that carries
+                // a description. Never read journal-level identity.description or aka.
+                let desc = relationship_description(&primary_item.relationship).or_else(|| {
+                    ranks
+                        .iter()
+                        .filter_map(|(entry_idx, rank)| {
+                            relationship_description(&all_entities[*entry_idx].2.relationship)
+                                .map(|text| (rank, text))
+                        })
+                        .max_by(|(rank_a, _), (rank_b, _)| rank_a.cmp(rank_b))
+                        .map(|(_, text)| text)
+                });
+                let act_summary = activity_summaries.get(&entity_id);
+                if let Some(act_day) = act_summary.and_then(EntityActivitySummary::last_day)
+                    && merged_last_seen
+                        .as_deref()
+                        .is_none_or(|current| act_day > current)
+                {
+                    merged_last_seen = Some(act_day.to_owned());
+                }
+                let notes_count = merged_notes.len().saturating_add(merged_oversized);
+                attach_entity_summary_fields(
+                    &mut row,
+                    desc.as_deref(),
+                    notes_count,
+                    merged_last_seen.as_deref(),
+                    facets_permitted,
+                    act_summary,
+                );
             }
             crate::journal_links::attach(
                 journal_root,
@@ -5783,6 +6337,7 @@ fn list_entities(
                         ReferenceTarget::EntityList(EntityListCursor {
                             facet: request.facet_id.clone(),
                             day_to: request.day_to.clone(),
+                            include_summary: request.include_summary,
                             last_facet_id,
                             last_entity_id,
                         }),
@@ -5804,22 +6359,51 @@ fn list_entities(
     Ok(Prepared::new(response_val, count, targets).when_empty(LIST_ENTITIES_EMPTY))
 }
 
+#[derive(Clone, Copy)]
+struct EntityReadOptions<'a> {
+    day_to: Option<&'a str>,
+    include_photo: bool,
+    all_facets: bool,
+    notes_order: EntityNotesOrder,
+    cursor: Option<&'a str>,
+}
+
+impl Default for EntityReadOptions<'_> {
+    fn default() -> Self {
+        Self {
+            day_to: None,
+            include_photo: true,
+            all_facets: false,
+            notes_order: EntityNotesOrder::Oldest,
+            cursor: None,
+        }
+    }
+}
+
 fn get_entity(
     journal_root: &Path,
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
     request: ValidatedGetEntity,
 ) -> Result<Prepared, DispatchError> {
+    let options = EntityReadOptions {
+        day_to: request.day_to.as_deref(),
+        include_photo: request.include_photo,
+        all_facets: request.all_facets,
+        notes_order: request.notes_order,
+        cursor: request.cursor.as_deref(),
+    };
     if crate::names::is_name(&request.reference) {
         let (entity_id, facet) = crate::names::parse_entity(&request.reference)
             .ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
         return read_entity_with_reference(
             journal_root,
+            Some(principal),
             snapshot,
             &facet,
             &entity_id,
             Some(&request.reference),
-            request.day_to.as_deref(),
+            options,
         );
     }
     let ReferenceTarget::Entity(reference) = codec()
@@ -5835,11 +6419,12 @@ fn get_entity(
     };
     read_entity_with_reference(
         journal_root,
+        Some(principal),
         snapshot,
         &reference.facet_id,
         &reference.entity_id,
         Some(&request.reference),
-        request.day_to.as_deref(),
+        options,
     )
 }
 
@@ -5852,16 +6437,25 @@ pub(crate) fn read_entity(
     facet: &str,
     entity_id: &str,
 ) -> Result<Prepared, DispatchError> {
-    read_entity_with_reference(journal_root, snapshot, facet, entity_id, None, None)
+    read_entity_with_reference(
+        journal_root,
+        None,
+        snapshot,
+        facet,
+        entity_id,
+        None,
+        EntityReadOptions::default(),
+    )
 }
 
 fn read_entity_with_reference(
     journal_root: &Path,
+    principal: Option<DispatchPrincipal<'_>>,
     snapshot: &ConnectionReadSnapshot,
     facet: &str,
     entity_id: &str,
     wire_reference: Option<&str>,
-    day_to: Option<&str>,
+    options: EntityReadOptions<'_>,
 ) -> Result<Prepared, DispatchError> {
     if !snapshot.categories.contains(&AdmittedCategory::Entities) {
         return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
@@ -5870,15 +6464,72 @@ fn read_entity_with_reference(
     else {
         return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
     };
-    let item = read_scoped_entities(journal_root, &facet_dir)?
+
+    let offset = if let Some(token) = options.cursor {
+        let principal = principal.ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
+        let ReferenceTarget::EntityNotes(note_cursor) = codec()
+            .resolve(
+                token,
+                ReferenceKind::EntityNotes,
+                principal.connection,
+                snapshot.generation,
+            )
+            .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?
+        else {
+            return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
+        };
+        if note_cursor.facet_id != facet_id
+            || note_cursor.entity_id != entity_id
+            || note_cursor.all_facets != options.all_facets
+            || note_cursor.day_to.as_deref() != options.day_to
+            || note_cursor.notes_order != options.notes_order.as_str()
+        {
+            return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
+        }
+        note_cursor.offset
+    } else {
+        0
+    };
+
+    let primary_item = read_scoped_entities(journal_root, &facet_dir)?
         .into_iter()
         .find(|item| item.entity_id == entity_id)
         .ok_or(DispatchError::Tool(ToolError::ReferenceNotFound))?;
-    let mut targets = vec![format!("facet:{facet_id}/entity:{entity_id}")];
-    // 🔑 Only what this facet holds about the entity: its relationship here and
-    // its notes here. ⛔ Never the journal-level aliases or description, nor
-    // anything from another facet, even when the entity is shared.
-    let mut value = json!({"name": entity_name(&item.identity)});
+
+    let scoped_facets: Vec<(String, String, solstone_core_facets::ScopedFacetEntity)> = if options
+        .all_facets
+    {
+        let allowed = available_facets(journal_root, snapshot)?;
+        let identities = solstone_core_facets::read_identity_map(journal_root)
+            .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+        let mut collected = Vec::new();
+        for (fid, fdir, _) in allowed {
+            if fid == facet_id {
+                collected.push((fid, fdir, primary_item.clone()));
+                continue;
+            }
+            if let Some(found) = read_scoped_entities_resolved(journal_root, &fdir, &identities)?
+                .into_iter()
+                .find(|item| item.entity_id == entity_id)
+            {
+                collected.push((fid, fdir, found));
+            }
+        }
+        collected.sort_by(|a, b| a.0.cmp(&b.0));
+        collected
+    } else {
+        vec![(facet_id.clone(), facet_dir.clone(), primary_item.clone())]
+    };
+
+    let mut targets: Vec<String> = scoped_facets
+        .iter()
+        .map(|(fid, _, _)| format!("facet:{fid}/entity:{entity_id}"))
+        .collect();
+
+    // 🔑 Only what the granted facet(s) hold about the entity: relationship(s)
+    // and notes inside allowed facets. ⛔ Never journal-level aliases (`aka`),
+    // journal-level description, or anything from an ungranted facet.
+    let mut value = json!({"name": entity_name(&primary_item.identity)});
     let text = |object: &Value, key: &str| {
         object
             .get(key)
@@ -5887,10 +6538,44 @@ fn read_entity_with_reference(
             .filter(|text| !text.is_empty())
             .map(str::to_owned)
     };
-    if let Some(kind) = text(&item.identity, "type") {
+    if let Some(kind) = text(&primary_item.identity, "type") {
         value["type"] = json!(kind);
     }
-    if let Some(description) = text(&item.relationship, "description") {
+
+    if options.all_facets {
+        let attached_ids: Vec<&str> = scoped_facets
+            .iter()
+            .map(|(fid, _, _)| fid.as_str())
+            .collect();
+        value["facets"] = json!(attached_ids);
+        let mut description_truncated = false;
+        let mut facet_descriptions = Map::new();
+        let mut primary_description = None;
+        for (fid, _, item) in &scoped_facets {
+            if let Some(description) = text(&item.relationship, "description") {
+                if description.chars().count() > MAX_ENTITY_DESCRIPTION_CHARS {
+                    description_truncated = true;
+                }
+                let bounded: String = description
+                    .chars()
+                    .take(MAX_ENTITY_DESCRIPTION_CHARS)
+                    .collect();
+                if fid == &facet_id || primary_description.is_none() {
+                    primary_description = Some(bounded.clone());
+                }
+                facet_descriptions.insert(fid.clone(), json!(bounded));
+            }
+        }
+        if description_truncated {
+            value["description_truncated"] = json!(true);
+        }
+        if let Some(description) = primary_description {
+            value["description"] = json!(description);
+        }
+        if !facet_descriptions.is_empty() {
+            value["facet_descriptions"] = Value::Object(facet_descriptions);
+        }
+    } else if let Some(description) = text(&primary_item.relationship, "description") {
         if description.chars().count() > MAX_ENTITY_DESCRIPTION_CHARS {
             value["description_truncated"] = json!(true);
         }
@@ -5901,59 +6586,169 @@ fn read_entity_with_reference(
                 .collect::<String>()
         );
     }
+
     // Notes are read from the index, as `fetch` reads, never from the live file.
-    let notes_path =
-        solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, &facet_dir)
-            .observations_rel(&item.relationship_dir);
-    let notes_boundary = boundary(snapshot, Some(AdmittedCategory::Entities), Some(&facet_id));
-    let (note_entries, notes_truncated) = if let Some(req_day_to) = day_to {
+    let effective_day_to = options.day_to.map(|req| {
         let today = owner_today_day_key(journal_root);
-        let effective_day_to = req_day_to.min(today.as_str());
-        let notes = read_indexed_observation_entries(
+        if req <= today.as_str() {
+            req.to_owned()
+        } else {
+            today
+        }
+    });
+
+    struct CollectedNote {
+        text: String,
+        observed_day: Option<String>,
+        facet_id: String,
+        idx: i64,
+        notes_path: String,
+    }
+
+    let mut collected_notes: Vec<CollectedNote> = Vec::new();
+    let mut oversized_skipped = false;
+    let mut latest_obs_day: Option<String> = None;
+
+    for (fid, fdir, item) in &scoped_facets {
+        let notes_path = solstone_core_facets::facet_links::LinkDirs::for_facet(journal_root, fdir)
+            .observations_rel(&item.relationship_dir);
+        let notes_boundary = boundary(snapshot, Some(AdmittedCategory::Entities), Some(fid));
+        let scan = scan_indexed_observation_entries(
             journal_root,
             &notes_boundary,
             &notes_path,
-            Some(effective_day_to),
-            MAX_ENTITY_NOTES,
+            effective_day_to.as_deref(),
             MAX_ENTITY_NOTE_BYTES,
         )
         .map_err(index_error)?;
-        let rel_last_seen = parse_relationship_last_seen_day(&item.relationship)
-            .filter(|day| day.as_str() <= effective_day_to);
+        oversized_skipped |= scan.oversized_skipped;
+        if let Some(day) = scan.latest_day
+            && latest_obs_day
+                .as_deref()
+                .is_none_or(|current| day.as_str() > current)
+        {
+            latest_obs_day = Some(day);
+        }
+        for row in scan.rows {
+            if let Some(cleaned) = clean_note_entry(&row.content) {
+                collected_notes.push(CollectedNote {
+                    text: cleaned,
+                    observed_day: row.observed_day,
+                    facet_id: fid.clone(),
+                    idx: row.idx,
+                    notes_path: notes_path.clone(),
+                });
+            }
+        }
+    }
+
+    if let Some(cutoff) = effective_day_to.as_deref() {
+        let rel_last_seen = scoped_facets
+            .iter()
+            .filter_map(|(_, _, item)| parse_relationship_last_seen_day(&item.relationship))
+            .filter(|day| day.as_str() <= cutoff)
+            .max();
         if let Some(last_seen) = rel_last_seen
             .as_deref()
             .into_iter()
-            .chain(notes.latest_day.as_deref())
+            .chain(latest_obs_day.as_deref())
             .max()
         {
             value["last_seen"] = json!(last_seen);
         }
-        (notes.entries, notes.truncated)
-    } else {
-        if let Some(last_seen) = text(&item.relationship, "last_seen") {
+    } else if options.all_facets {
+        let rel_last_seen = scoped_facets
+            .iter()
+            .filter_map(|(_, _, item)| parse_relationship_last_seen_day(&item.relationship))
+            .max();
+        if let Some(last_seen) = rel_last_seen
+            .as_deref()
+            .into_iter()
+            .chain(latest_obs_day.as_deref())
+            .max()
+        {
             value["last_seen"] = json!(last_seen);
+        } else if let Some(raw) = text(&primary_item.relationship, "last_seen") {
+            value["last_seen"] = json!(raw);
         }
-        let notes = read_indexed_path_entries(
-            journal_root,
-            &notes_boundary,
-            &notes_path,
-            MAX_ENTITY_NOTES,
-            MAX_ENTITY_NOTE_BYTES,
-        )
-        .map_err(index_error)?;
-        (notes.entries, notes.truncated)
-    };
-    let notes_list = note_entries
-        .iter()
-        .filter_map(|note| clean_note_entry(note))
-        .collect::<Vec<_>>();
-    if !notes_list.is_empty() {
-        targets.push(notes_path);
+    } else if let Some(last_seen) = text(&primary_item.relationship, "last_seen") {
+        value["last_seen"] = json!(last_seen);
     }
+
+    if options.all_facets {
+        match options.notes_order {
+            EntityNotesOrder::Oldest => {
+                collected_notes.sort_by(|a, b| {
+                    a.observed_day
+                        .is_none()
+                        .cmp(&b.observed_day.is_none())
+                        .then_with(|| a.observed_day.cmp(&b.observed_day))
+                        .then_with(|| a.facet_id.cmp(&b.facet_id))
+                        .then_with(|| a.idx.cmp(&b.idx))
+                });
+            }
+            EntityNotesOrder::Newest => {
+                collected_notes.sort_by(|a, b| {
+                    a.observed_day
+                        .is_none()
+                        .cmp(&b.observed_day.is_none())
+                        .then_with(|| b.observed_day.cmp(&a.observed_day))
+                        .then_with(|| b.idx.cmp(&a.idx))
+                        .then_with(|| a.facet_id.cmp(&b.facet_id))
+                });
+            }
+        }
+        let mut seen_notes = BTreeSet::new();
+        collected_notes.retain(|note| seen_notes.insert(note.text.clone()));
+    } else if options.notes_order == EntityNotesOrder::Newest {
+        collected_notes.sort_by(|a, b| {
+            a.observed_day
+                .is_none()
+                .cmp(&b.observed_day.is_none())
+                .then_with(|| b.observed_day.cmp(&a.observed_day))
+                .then_with(|| b.idx.cmp(&a.idx))
+        });
+    }
+
+    let notes_total = collected_notes.len();
+    let page_notes: Vec<CollectedNote> = collected_notes
+        .into_iter()
+        .skip(offset)
+        .take(MAX_ENTITY_NOTES)
+        .collect();
+    let has_more = offset.saturating_add(page_notes.len()) < notes_total;
+
+    let mut note_targets = BTreeSet::new();
+    let mut notes_list = Vec::with_capacity(page_notes.len());
+    for note in page_notes {
+        note_targets.insert(note.notes_path);
+        notes_list.push(note.text);
+    }
+    targets.extend(note_targets);
+
     value["notes"] = json!(notes_list);
-    if notes_truncated {
+    value["notes_total"] = json!(notes_total);
+    if has_more || oversized_skipped {
         value["notes_truncated"] = json!(true);
     }
+    if has_more && let Some(principal) = principal {
+        let next_cursor = codec()
+            .mint(
+                principal.connection,
+                snapshot.generation,
+                ReferenceTarget::EntityNotes(EntityNotesCursor {
+                    facet_id: facet_id.clone(),
+                    entity_id: entity_id.to_owned(),
+                    all_facets: options.all_facets,
+                    day_to: options.day_to.map(str::to_owned),
+                    notes_order: options.notes_order.as_str().to_owned(),
+                    offset: offset.saturating_add(notes_list.len()),
+                }),
+            )
+            .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?;
+        value["next_cursor"] = json!(next_cursor);
+    }
+
     let mut image = None;
     let mut resource_link = None;
     // The connection's profile pics option, then the owner's switch, read the
@@ -5962,19 +6757,54 @@ fn read_entity_with_reference(
         && solstone_core_entities::photos::enabled(journal_root)
             .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?
     {
-        let photo =
+        let mut photo =
             solstone_core_entities::photos::photo(journal_root, entity_id, Some(&facet_dir))
                 .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+        let mut photo_wire_ref = wire_reference.map(str::to_owned);
+        if photo.jpeg.is_none() && options.all_facets {
+            for (fid, fdir, _) in &scoped_facets {
+                if fid == &facet_id {
+                    continue;
+                }
+                let candidate =
+                    solstone_core_entities::photos::photo(journal_root, entity_id, Some(fdir))
+                        .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+                if candidate.jpeg.is_some() {
+                    photo = candidate;
+                    photo_wire_ref = if let Some(principal) = principal {
+                        Some(entity_reference(
+                            principal,
+                            snapshot,
+                            Some(fdir.as_str()),
+                            EntityReference {
+                                facet_id: fid.clone(),
+                                entity_id: entity_id.to_owned(),
+                            },
+                        )?)
+                    } else {
+                        None
+                    };
+                    break;
+                }
+            }
+        }
         let mut photo_val = json!({"state": photo.state});
-        image = photo.jpeg.map(|bytes| bounded_photo(&bytes)).transpose()?;
-        if let (Some(wire_ref), Some(jpeg)) = (wire_reference, image.as_ref()) {
-            let link = crate::resources::entity_profile_pic_link(wire_ref, entity_id, jpeg);
-            photo_val["resource_uri"] = json!(link.uri);
-            resource_link = Some(link);
+        if options.include_photo {
+            image = photo.jpeg.map(|bytes| bounded_photo(&bytes)).transpose()?;
+            if let (Some(wire_ref), Some(jpeg)) = (photo_wire_ref.as_deref(), image.as_ref()) {
+                let link = crate::resources::entity_profile_pic_link(wire_ref, entity_id, jpeg);
+                photo_val["resource_uri"] = json!(link.uri);
+                resource_link = Some(link);
+            }
+        } else if photo.jpeg.is_some()
+            && let Some(wire_ref) = photo_wire_ref.as_deref()
+        {
+            photo_val["resource_uri"] = json!(crate::resources::entity_profile_pic_uri(wire_ref));
         }
         value["photo"] = photo_val;
     }
-    let mut prepared = Prepared::new(value, 1, targets).served_as_is(&["resource_uri"]);
+    let mut prepared =
+        Prepared::new(value, 1, targets).served_as_is(&["resource_uri", "next_cursor"]);
     prepared.images.extend(image);
     prepared.resource_links.extend(resource_link);
     Ok(prepared)

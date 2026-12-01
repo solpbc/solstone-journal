@@ -286,7 +286,11 @@ fn read_statement_ids(path: &Path) -> Result<Option<Vec<i64>>, Zip2NameFailure> 
         detail: error.to_string().into(),
     })?;
     let (mut archive, names) = prove_open_zip(archive)?;
-    let Some(index) = names.iter().position(|name| name == "statement_ids.npy") else {
+    // Files written before 2026-01-16 name the same ids `segment_ids`.
+    let Some(index) = ["statement_ids.npy", "segment_ids.npy"]
+        .iter()
+        .find_map(|wanted| names.iter().position(|name| name == wanted))
+    else {
         return Ok(None);
     };
     let mut member = archive
@@ -471,6 +475,43 @@ mod tests {
         assert_eq!(join.warnings[0].kind, "speaker_labels");
         let _ = fs::remove_dir_all(root);
         let _ = fs::remove_dir_all(outside);
+    }
+
+    #[test]
+    fn a_file_from_before_2026_01_16_offers_its_lines_for_correction() {
+        use std::io::Write;
+        use zip::ZipWriter;
+        use zip::write::SimpleFileOptions;
+
+        let dir = tempfile::tempdir().unwrap();
+        let mut zip = ZipWriter::new(fs::File::create(dir.path().join("audio.npz")).unwrap());
+        zip.start_file("embeddings.npy", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(&solstone_core_npy::write_npy(
+            "<f4",
+            "(2, 256)",
+            &[0; 2 * 256 * 4],
+        ))
+        .unwrap();
+        zip.start_file("segment_ids.npy", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(&solstone_core_npy::write_npy(
+            "<i4",
+            "(2,)",
+            &[3_i32, 4]
+                .iter()
+                .flat_map(|v| v.to_le_bytes())
+                .collect::<Vec<_>>(),
+        ))
+        .unwrap();
+        zip.finish().unwrap();
+        assert_eq!(
+            super::embedding_ids(dir.path(), "audio")
+                .unwrap()
+                .into_iter()
+                .collect::<Vec<_>>(),
+            vec![3, 4]
+        );
     }
 
     #[test]

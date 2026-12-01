@@ -15,7 +15,7 @@ use solstone_core_journal_io::paths::{
     PathOrDay, day_dirs, iter_segments_skipping_unreadable_streams,
 };
 use solstone_core_transcripts::{
-    SummaryFileKind, permitted_segment_files_for_summary, segment_clock,
+    SummaryFileKind, permitted_segment_files_for_summary, segment_clock, segment_withheld_kinds,
 };
 
 use super::{
@@ -435,7 +435,15 @@ fn validate_limit(limit: usize) -> Result<(), ToolError> {
     Ok(())
 }
 
-const NO_SUMMARY_NOTE: &str = "no readable entries matched this summary.";
+pub(crate) const NO_SUMMARY_NOTE: &str = "no readable entries matched this summary.";
+// A summary that left out a kind says so, as the list does, so a zero is never
+// taken for an empty range.
+pub(crate) const SUMMARY_KINDS_WITHHELD: &str = "this connection doesn't have the permission for each kind \
+in withheld_kinds, so these counts leave them out. the owner can grant them in the journal's \
+agents app.";
+pub(crate) const NO_SUMMARY_NOTE_KINDS_WITHHELD: &str = "no entries this connection may read matched this \
+summary. the range holds entries of the kinds in withheld_kinds, which this connection doesn't \
+have the permission for. the owner can grant them in the journal's agents app.";
 
 #[derive(Deserialize)]
 struct JsonlTextLine {
@@ -567,6 +575,8 @@ pub(crate) fn execute_summary(
     let mut targets: Vec<String> = Vec::new();
     let mut unreadable = 0_usize;
     let mut seen_workouts: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut withheld_kinds: BTreeSet<AdmittedCategory> = BTreeSet::new();
+    let mut body_withheld = false;
 
     for day in &days {
         let day_segments =
@@ -585,9 +595,6 @@ pub(crate) fn execute_summary(
             }
 
             if solstone_core_segment::is_body_only_segment(&segment) {
-                if !holds_body {
-                    continue;
-                }
                 let Some(ref decls) = declarations else {
                     continue;
                 };
@@ -618,7 +625,11 @@ pub(crate) fn execute_summary(
                         && !crate::body_source::holds_only_moved(segment.path())
                         && crate::body_source::grid_clock(name).is_some()
                 };
-                if counted {
+                // Without the body permission, say the range holds body data
+                // instead of counting it.
+                if counted && !holds_body {
+                    body_withheld = true;
+                } else if counted {
                     let src_label = source_label(&sources, stream);
                     by_kind
                         .entry(SummaryFileKind::Kind(AdmittedCategory::Body))
@@ -659,6 +670,13 @@ pub(crate) fn execute_summary(
             ) {
                 continue;
             }
+            // What this segment holds of a kind the connection lacks is said,
+            // not silently left out. Body says so in its own words.
+            withheld_kinds.extend(
+                segment_withheld_kinds(&segment, &snapshot.categories)
+                    .into_iter()
+                    .filter(|kind| *kind != AdmittedCategory::Body),
+            );
             let (permitted_files, has_screen) =
                 match permitted_segment_files_for_summary(&segment, &snapshot.categories) {
                     Ok(found) => found,
@@ -920,8 +938,27 @@ pub(crate) fn execute_summary(
     if unreadable > 0 {
         response["unreadable"] = json!(unreadable);
     }
+    if body_withheld {
+        response["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
+    }
+    if !withheld_kinds.is_empty() {
+        response["withheld_kinds"] = json!(
+            withheld_kinds
+                .iter()
+                .map(|kind| kind.as_str())
+                .collect::<Vec<_>>()
+        );
+        response["kinds_note"] = json!(SUMMARY_KINDS_WITHHELD);
+    }
+    let empty_note = if !withheld_kinds.is_empty() {
+        NO_SUMMARY_NOTE_KINDS_WITHHELD
+    } else if body_withheld {
+        crate::body_source::BODY_NOT_GRANTED
+    } else {
+        NO_SUMMARY_NOTE
+    };
 
-    Ok(Prepared::new(response, total_items, targets).when_empty(NO_SUMMARY_NOTE))
+    Ok(Prepared::new(response, total_items, targets).when_empty(empty_note))
 }
 
 #[cfg(test)]
@@ -1294,6 +1331,21 @@ mod tests {
             .collect();
         assert_eq!(narrow_kinds, BTreeSet::from(["transcripts", "notes"]));
         assert_eq!(narrow["total_days"], json!(1));
+        // What it left out is named, never counted.
+        let withheld: BTreeSet<&str> = narrow["withheld_kinds"]
+            .as_array()
+            .expect("withheld_kinds")
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert!(withheld.contains("documents") && withheld.contains("photos"));
+        assert!(!withheld.contains("body"), "body has its own note");
+        assert_eq!(
+            narrow["body_note"],
+            json!(crate::body_source::BODY_NOT_GRANTED)
+        );
+        assert!(full.get("withheld_kinds").is_none(), "{full}");
+        assert!(full.get("body_note").is_none(), "{full}");
 
         // 4. Facet-scoped connection (FACET_A only): excludes beta segments AND excludes calendar.
         grant(

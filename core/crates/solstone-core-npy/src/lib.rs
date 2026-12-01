@@ -8,5 +8,5 @@
 pub mod reader;
 pub mod writer;
 
-pub use reader::{NpyBlob, NpyReadError, parse_npy};
+pub use reader::{NpyBlob, NpyHeader, NpyReadError, parse_npy, read_npy_header};
 pub use writer::{npy_header, write_npy};

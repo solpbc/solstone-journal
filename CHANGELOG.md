@@ -23,6 +23,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - first-run setup now accounts for how comfortably your computer fits a local model: computers with tight memory or without a supported GPU preselect your own model (including ChatGPT plan), explain the measured memory or GPU facts plainly, and keep all available options visible instead of hiding them behind a "change" button.
 - the thinking page now shows what each option uses on your journal's computer and where thinking runs, puts Continue with ChatGPT directly on the your own model card, and adds a note above the ChatGPT model picker about choosing a smaller, faster model.
 - when a connected agent reads just your daily body data (without memories and quotes) across a date range, it can now receive up to a full year in one response when the data fits within the response size limit, instead of reading 100 days at a time.
+- connected agents reading people and projects can now ask for brief summaries across the list, skip profile pics when reading text only, page past 50 notes in oldest-first or newest-first order, and combine notes across the facets they already have permission for.
+- when a connected agent can read your weekly view and places, it can now read a compact per-place visit breakdown across up to a full year in one response when it fits within the response size limit, leaving out memories, quotes and per-day coordinates.
 - `solstone journal importer`'s help now says what `--force` does to a recording you already imported: the earlier segments stay, so the recording is kept twice.
 - the sign-ins your journal keeps for mail, Plaud, ChatGPT, Oura and other services are now sealed with a key held by your computer's own key store, and backups still leave them out. a journal moved or restored to another computer asks you to sign in again; mail and everything else already in your journal stays. on a computer with no key store your journal can use, a mail sign-in is kept only while your journal is running, so you sign in again after a restart; an app password keeps working, and other sign-ins stay as files, as before.
 - before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
@@ -31,6 +33,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on a journal with many recordings, the speakers page now loads your voice status faster.
+- recordings added before mid-January 2026 now count when your journal matches voices and updates past conversations after you save or remove your voice. before, they were listed as recordings that couldn't be updated and kept their old labels.
+- on recordings added before mid-January 2026, transcript lines no longer all say "voice sample unavailable".
+- `solstone journal archive export` no longer stops partway with "journal source changed" while your journal is running. like the export page, it now makes its copy while your journal keeps working.
+- when an agent asks for counts across a day or a date range and that range holds a kind it doesn't have permission for, such as notes or body data, the counts now name what they left out and say you can turn those kinds on in the agents app, so a range the agent can't read no longer looks empty to it. thanks @dvanduzer for the report (#412).
+- activities and notes about people and projects from older facets could stay hidden from connected agents; your journal now repairs this in its search index automatically in the background.
 - when your journal regroups a day, it no longer removes an experience whose words you edited, or one you shared, when it overlaps a larger one. an edited or shared experience now grows only when the new grouping holds everything already in it; anything less leaves it as it is.
 - when a direct pairing link lists several addresses, `solstone link join` now starts trying the next address much sooner if an earlier one doesn't answer, and gives up much sooner if none of them answer.
 - on linux and windows, when there isn't enough free memory to transcribe part of a recording you import, the importer now says that part is still processing instead of saying it failed. your journal transcribes it once memory frees up.

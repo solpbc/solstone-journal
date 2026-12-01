@@ -448,6 +448,19 @@ pub(crate) fn basis_name(basis: ScopeBasis) -> &'static str {
     }
 }
 
+/// Whether a `facet_owned` source path currently resolves to a live facet id.
+pub(crate) fn facet_owned_resolves_to_id(path: &str, declarations: &FacetDeclarationSet) -> bool {
+    let Some(name) = facet_owned_name(path) else {
+        return false;
+    };
+    let resolution = if path.starts_with("facets/") {
+        declarations.lookup(name)
+    } else {
+        declarations.lookup_reference(name)
+    };
+    matches!(resolution, FacetResolution::Id(_))
+}
+
 fn facet_owned_name(path: &str) -> Option<&str> {
     let parts = path.split('/').collect::<Vec<_>>();
     if parts.first() == Some(&"facets") {

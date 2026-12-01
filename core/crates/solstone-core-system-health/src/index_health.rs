@@ -232,26 +232,32 @@ fn measure(journal: &Path) -> Result<Arc<IndexStatus>, String> {
 /// on a still-outstanding path can add an issue beyond the measured status
 /// and work list. Healthy journals need no publication history for this check.
 pub fn search_index_failing(journal: &Path, now: Timestamp) -> bool {
+    dashboard_search_problem(journal, now, ENGLISH).is_some()
+}
+
+/// The last search problem to show on the dashboard, in its requested locale.
+pub fn dashboard_search_problem(journal: &Path, now: Timestamp, locale: &str) -> Option<String> {
     let status = match inspect_index(journal) {
         Ok(status) => status,
         Err(error) => {
             log::warn!("search index status unavailable: {error}");
-            return true;
+            return Some(with_work_list(journal, unmeasured(locale), locale).text);
         }
     };
     let health = with_work_list(
         journal,
-        index_health_from_outcomes(&status, &[], ENGLISH),
-        ENGLISH,
+        index_health_from_outcomes(&status, &[], locale),
+        locale,
     );
     if health.state == IndexHealthState::Failing {
-        return true;
+        return Some(health.text);
     }
     if status.missing.is_empty() && status.stale.is_empty() {
-        return false;
+        return None;
     }
     let observations = read_indexing_observations(journal, now);
-    index_health_from(&status, &observations, ENGLISH).state == IndexHealthState::Failing
+    let health = evaluate_index_health_of_in(journal, &status, &observations, locale);
+    (health.state == IndexHealthState::Failing).then_some(health.text)
 }
 
 /// As [`evaluate_index_health_with`] for a page that is read often. A journal

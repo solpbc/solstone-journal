@@ -1924,11 +1924,13 @@ fn router_with_roots_and_options(
         Some(ts) => solstone_core_home_web::Clock::fixed(ts),
         None => solstone_core_home_web::Clock::system(),
     };
+    let search = badges::search_problem_reader(backup_deps.clone());
     let home_routes = solstone_core_home_web::routes_with_backup_deps(
         backup_deps.clone(),
         home_clock,
         source_link::reference_is_moment,
-    );
+    )
+    .layer(Extension(Arc::clone(&search)));
     let home_routes = match home_setup_reader {
         Some(reader) => home_routes.layer(Extension(reader)),
         None => home_routes,
@@ -1939,7 +1941,11 @@ fn router_with_roots_and_options(
         .route("/static/{*path}", get(static_asset))
         .route("/api/shell", get(shell_api))
         .route("/api/streams/labels", get(streams_labels_api))
-        .merge(badges::routes(backup_deps.clone(), import_route.clone()));
+        .merge(badges::routes(
+            backup_deps.clone(),
+            import_route.clone(),
+            search,
+        ));
     #[cfg(feature = "host")]
     {
         routes = routes
