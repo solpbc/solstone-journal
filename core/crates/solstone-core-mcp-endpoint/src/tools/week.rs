@@ -47,7 +47,7 @@ pub(crate) enum WeekQuery {
 pub(crate) struct ValidatedGetWeek {
     pub(crate) query: WeekQuery,
     pub(crate) include: BTreeSet<AdmittedCategory>,
-    /// A date range's daily body series alone: `include` is exactly `body`.
+    /// A compact date-range series: `include` is exactly `body` or `places`.
     pub(crate) compact: bool,
 }
 
@@ -140,12 +140,10 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedGetWeek, ToolE
                 .ok_or(ToolError::InvalidInput)
         })
         .collect::<Result<_, _>>()?;
-    if params.compact
-        && (include.len() != 1
-            || !include.contains(&AdmittedCategory::Body)
-            || day_from.is_none()
-            || day_to.is_none())
-    {
+    let compact_kind_ok = include.len() == 1
+        && (include.contains(&AdmittedCategory::Body)
+            || include.contains(&AdmittedCategory::Places));
+    if params.compact && (!compact_kind_ok || day_from.is_none() || day_to.is_none()) {
         return Err(ToolError::InvalidInput);
     }
 
@@ -1692,6 +1690,7 @@ pub(crate) fn project_range(
             }
         }
     }
+    let compact_places_mode = compact && include.contains(&AdmittedCategory::Places);
     let mut places = BTreeMap::new();
     let mut places_note = None;
     let places_precision = if include.contains(&AdmittedCategory::Places) {
@@ -1702,7 +1701,12 @@ pub(crate) fn project_range(
     if !candidate_day_keys.is_empty()
         && let Some(precision) = places_precision
     {
-        match week_places_summaries(journal, principal, snapshot, &candidate_day_keys, precision) {
+        let loaded = if compact_places_mode {
+            week_compact_places_summaries(journal, &candidate_day_keys)
+        } else {
+            week_places_summaries(journal, principal, snapshot, &candidate_day_keys, precision)
+        };
+        match loaded {
             Some(summaries) => places = summaries,
             None => places_note = Some(ToolError::FileUnreadable.agent_message()),
         }
@@ -1711,15 +1715,32 @@ pub(crate) fn project_range(
         && let Some(precision) = places_precision
     {
         let today_key = solstone_core_time::day_key(today);
-        crate::places_view::build_places_roster(
-            journal,
-            Some(day_from),
-            Some(&effective_end_day),
-            &today_key,
-            precision,
-            None,
-            None,
-        )
+        let built = if compact_places_mode {
+            let roster_budget = crate::places_view::MAX_COMPACT_PLACES_ROSTER_BYTES
+                .min(max_bytes.saturating_mul(3) / 4);
+            crate::places_view::build_places_roster_with_days(
+                journal,
+                Some(day_from),
+                Some(&effective_end_day),
+                &today_key,
+                precision,
+                roster_budget,
+            )
+        } else {
+            crate::places_view::build_places_roster(
+                journal,
+                Some(day_from),
+                Some(&effective_end_day),
+                &today_key,
+                precision,
+                None,
+                None,
+            )
+        };
+        if compact_places_mode && built.is_none() && places_note.is_none() {
+            places_note = Some(ToolError::FileUnreadable.agent_message());
+        }
+        built
     } else {
         None
     };
@@ -1815,6 +1836,35 @@ pub(crate) fn project_range(
     for &date in &candidate_dates {
         let day_str = solstone_core_time::day_key(date);
         if compact {
+            if compact_places_mode {
+                let Some(Value::Object(day_places)) = places.remove(&day_str) else {
+                    last_served_day = Some(day_str);
+                    continue;
+                };
+                let mut cell = json!({"day": day_str});
+                crate::journal_links::attach(
+                    journal,
+                    &mut cell,
+                    solstone_core_journal_link::Place::Day {
+                        day: day_str.clone(),
+                    },
+                );
+                if let Some(cell_map) = cell.as_object_mut() {
+                    for (key, val) in day_places {
+                        cell_map.insert(key, val);
+                    }
+                }
+                let row_bytes = serde_json::to_string(&cell).map_or(0, |s| s.len()) + 1;
+                if !days.is_empty() && page_bytes.saturating_add(row_bytes) > max_bytes {
+                    resume_date = Some(date);
+                    break;
+                }
+                page_bytes = page_bytes.saturating_add(row_bytes);
+                extra_targets.push(format!("location:{day_str}"));
+                last_served_day = Some(day_str);
+                days.push(cell);
+                continue;
+            }
             let Some(body) = body_days
                 .remove(&day_str)
                 .filter(|body| body.as_object().is_some_and(|body| !body.is_empty()))
@@ -1953,6 +2003,17 @@ pub(crate) fn project_range(
     if let Some(ref summary) = people_summary {
         people_targets.extend(summary.targets.iter().cloned());
     }
+    if let Some(ref roster) = places_roster
+        && compact_places_mode
+    {
+        let existing: BTreeSet<String> = extra_targets.iter().cloned().collect();
+        for day in &roster.days_read {
+            let target = format!("location:{day}");
+            if !existing.contains(&target) {
+                extra_targets.push(target);
+            }
+        }
+    }
     if let Some(ref roster) = photos_roster {
         let existing: BTreeSet<String> = extra_targets.iter().cloned().collect();
         for target in &roster.targets {
@@ -2008,7 +2069,14 @@ pub(crate) fn project_range(
     }
     // Compact rows carry no per-day note, so say once why the series is empty.
     if compact {
-        if !snapshot.categories.contains(&AdmittedCategory::Body) {
+        if compact_places_mode {
+            if places_precision.is_none() {
+                value["places_note"] =
+                    json!(crate::dispatch::kind_refusal(AdmittedCategory::Places));
+            } else if let Some(note) = places_note {
+                value["places_note"] = json!(note);
+            }
+        } else if !snapshot.categories.contains(&AdmittedCategory::Body) {
             value["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
         } else if let Some(note) = body_summary_note {
             value["body_note"] = json!(note);
@@ -2058,6 +2126,21 @@ fn week_places_summaries(
         if let Some(summary) =
             crate::places_view::build_week_day_places(&store, &day, precision, reference)
         {
+            out.insert(day_key, summary);
+        }
+    }
+    Some(out)
+}
+
+fn week_compact_places_summaries(
+    journal: &Path,
+    days: &[String],
+) -> Option<BTreeMap<String, Value>> {
+    let (store, views) = admitted_locations(journal, days)?;
+    let mut out = BTreeMap::new();
+    for day in views {
+        let day_key = day.day.clone();
+        if let Some(summary) = crate::places_view::build_compact_week_day_places(&store, &day) {
             out.insert(day_key, summary);
         }
     }

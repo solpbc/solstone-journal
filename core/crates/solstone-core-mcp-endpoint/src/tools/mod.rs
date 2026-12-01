@@ -12,7 +12,9 @@ pub(crate) mod transcripts;
 pub(crate) mod week;
 
 pub(crate) use activities::{ValidatedGetActivitySources, ValidatedListActivities};
-pub(crate) use entities::{ValidatedGetEntity, ValidatedListEntities};
+pub(crate) use entities::{
+    EntityBatchOptions, EntityNotesOrder, ValidatedGetEntity, ValidatedListEntities,
+};
 pub(crate) use facets::ValidatedListFacets;
 pub(crate) use fetch::ValidatedFetch;
 pub(crate) use search::{SearchDedup, ValidatedSearch};
@@ -71,6 +73,7 @@ pub(crate) enum ValidatedTool {
         references: Vec<String>,
         size: Option<crate::photo_picture::PictureSize>,
         day_to: Option<String>,
+        entity_options: EntityBatchOptions,
     },
     ListTranscripts(ValidatedListTranscripts),
     GetTranscript(ValidatedGetTranscript),

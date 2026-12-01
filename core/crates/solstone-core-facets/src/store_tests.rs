@@ -983,3 +983,74 @@ fn facet_id_resolution_and_backfill() {
         Err(crate::FacetIdResolveError::Missing)
     );
 }
+
+#[test]
+fn facet_id_assignment_enqueues_reclassification_only_when_committed() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+
+    let legacy_a = root.join("facets/legacy_a");
+    fs::create_dir_all(&legacy_a).unwrap();
+    fs::write(
+        legacy_a.join("facet.json"),
+        json!({"title": "Legacy A", "description": "", "color": "#667eea", "emoji": "📦"})
+            .to_string(),
+    )
+    .unwrap();
+
+    // Dry-run backfill must not enqueue reclassification.
+    let dry = crate::backfill_facet_ids(root, false).unwrap();
+    assert_eq!(dry.backfilled_count, 1);
+    assert!(
+        solstone_core_indexer_store::todo::inspect(root)
+            .unwrap()
+            .keys
+            .is_empty()
+    );
+
+    // Committed backfill enqueues Token::Reclassify.
+    let committed = crate::backfill_facet_ids(root, true).unwrap();
+    assert_eq!(committed.backfilled_count, 1);
+    assert!(
+        solstone_core_indexer_store::todo::inspect(root)
+            .unwrap()
+            .keys
+            .iter()
+            .any(|key| key == solstone_core_indexer_store::todo::Token::Reclassify.key())
+    );
+
+    // Drain/clear queue by creating a fresh journal to test ensure_daily_facet_id.
+    let temporary2 = TempDir::new();
+    let root2 = temporary2.path();
+    let legacy_b = root2.join("facets/legacy_b");
+    fs::create_dir_all(&legacy_b).unwrap();
+    fs::write(
+        legacy_b.join("facet.json"),
+        json!({"title": "Legacy B", "description": "", "color": "#667eea", "emoji": "📦"})
+            .to_string(),
+    )
+    .unwrap();
+
+    let minted = crate::ensure_daily_facet_id(root2, "legacy_b").unwrap();
+    assert!(crate::is_well_formed_facet_id(&minted));
+    assert!(
+        solstone_core_indexer_store::todo::inspect(root2)
+            .unwrap()
+            .keys
+            .iter()
+            .any(|key| key == solstone_core_indexer_store::todo::Token::Reclassify.key())
+    );
+
+    // When a facet already carries a valid id, ensure_daily_facet_id does not re-queue.
+    let temporary3 = TempDir::new();
+    let root3 = temporary3.path();
+    create_facet(root3, "ready", "Ready", "", "#667eea", "📦", None).unwrap();
+    let existing = crate::ensure_daily_facet_id(root3, "ready").unwrap();
+    assert!(crate::is_well_formed_facet_id(&existing));
+    assert!(
+        solstone_core_indexer_store::todo::inspect(root3)
+            .unwrap()
+            .keys
+            .is_empty()
+    );
+}

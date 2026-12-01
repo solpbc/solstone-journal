@@ -9,9 +9,51 @@ use super::{
     optional_string_within_limit, search::MAX_LIMIT,
 };
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(crate) enum EntityNotesOrder {
+    #[default]
+    Oldest,
+    Newest,
+}
+
+impl EntityNotesOrder {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Oldest => "oldest",
+            Self::Newest => "newest",
+        }
+    }
+
+    pub(crate) fn parse(raw: &str) -> Result<Self, ToolError> {
+        match raw {
+            "oldest" => Ok(Self::Oldest),
+            "newest" => Ok(Self::Newest),
+            _ => Err(ToolError::InvalidInput),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct EntityBatchOptions {
+    pub(crate) include_photo: bool,
+    pub(crate) all_facets: bool,
+    pub(crate) notes_order: EntityNotesOrder,
+}
+
+impl Default for EntityBatchOptions {
+    fn default() -> Self {
+        Self {
+            include_photo: true,
+            all_facets: false,
+            notes_order: EntityNotesOrder::Oldest,
+        }
+    }
+}
+
 pub(crate) struct ValidatedListEntities {
     pub(crate) facet_id: Option<String>,
     pub(crate) day_to: Option<String>,
+    pub(crate) include_summary: bool,
     pub(crate) limit: usize,
     pub(crate) cursor: Option<String>,
 }
@@ -19,6 +61,10 @@ pub(crate) struct ValidatedListEntities {
 pub(crate) struct ValidatedGetEntity {
     pub(crate) reference: String,
     pub(crate) day_to: Option<String>,
+    pub(crate) include_photo: bool,
+    pub(crate) all_facets: bool,
+    pub(crate) notes_order: EntityNotesOrder,
+    pub(crate) cursor: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -28,6 +74,8 @@ struct ListParams {
     facet: Option<String>,
     #[serde(default)]
     day_to: Option<String>,
+    #[serde(default)]
+    include_summary: bool,
     #[serde(default = "default_limit")]
     limit: usize,
     #[serde(default)]
@@ -40,10 +88,22 @@ struct GetParams {
     reference: String,
     #[serde(default)]
     day_to: Option<String>,
+    #[serde(default = "default_true")]
+    include_photo: bool,
+    #[serde(default)]
+    all_facets: bool,
+    #[serde(default)]
+    notes_order: Option<String>,
+    #[serde(default)]
+    cursor: Option<String>,
 }
 
 const fn default_limit() -> usize {
     100
+}
+
+const fn default_true() -> bool {
+    true
 }
 
 pub(crate) fn parse_optional_day_to(value: Option<&Value>) -> Result<Option<String>, ToolError> {
@@ -55,6 +115,29 @@ pub(crate) fn parse_optional_day_to(value: Option<&Value>) -> Result<Option<Stri
     }
     let day = value.as_str().ok_or(ToolError::InvalidInput)?.to_owned();
     normalize_day(Some(day))
+}
+
+pub(crate) fn parse_optional_bool(value: Option<&Value>, default: bool) -> Result<bool, ToolError> {
+    let Some(value) = value else {
+        return Ok(default);
+    };
+    if value.is_null() {
+        return Ok(default);
+    }
+    value.as_bool().ok_or(ToolError::InvalidInput)
+}
+
+pub(crate) fn parse_optional_notes_order(
+    value: Option<&Value>,
+) -> Result<EntityNotesOrder, ToolError> {
+    let Some(value) = value else {
+        return Ok(EntityNotesOrder::Oldest);
+    };
+    if value.is_null() {
+        return Ok(EntityNotesOrder::Oldest);
+    }
+    let raw = value.as_str().ok_or(ToolError::InvalidInput)?;
+    EntityNotesOrder::parse(raw)
 }
 
 pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListEntities, ToolError> {
@@ -78,6 +161,7 @@ pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListEntit
     Ok(ValidatedListEntities {
         facet_id: params.facet,
         day_to,
+        include_summary: params.include_summary,
         limit: params.limit,
         cursor: params.cursor,
     })
@@ -91,9 +175,24 @@ pub(crate) fn validate_get(params: Option<&Value>) -> Result<ValidatedGetEntity,
         return Err(ToolError::InvalidInput);
     }
     let day_to = normalize_day(params.day_to)?;
+    let notes_order = match params.notes_order.as_deref() {
+        Some(raw) => EntityNotesOrder::parse(raw)?,
+        None => EntityNotesOrder::Oldest,
+    };
+    if params
+        .cursor
+        .as_ref()
+        .is_some_and(|value| value.is_empty() || value.len() > MAX_OPAQUE_REFERENCE_BYTES)
+    {
+        return Err(ToolError::InvalidInput);
+    }
     Ok(ValidatedGetEntity {
         reference: params.reference,
         day_to,
+        include_photo: params.include_photo,
+        all_facets: params.all_facets,
+        notes_order,
+        cursor: params.cursor,
     })
 }
 
@@ -165,5 +264,68 @@ mod tests {
         for bad_val in [json!(""), json!("2025-02-30"), json!(20250706), json!(true)] {
             assert!(parse_optional_day_to(Some(&bad_val)).is_err(), "{bad_val}");
         }
+    }
+
+    #[test]
+    fn entities_validators_parse_summary_photo_all_facets_order_and_cursor() {
+        let default_list = validate_list(None).unwrap();
+        assert!(!default_list.include_summary);
+        let summary_list = validate_list(Some(&json!({"include_summary": true}))).unwrap();
+        assert!(summary_list.include_summary);
+        assert!(validate_list(Some(&json!({"include_summary": "yes"}))).is_err());
+
+        let default_get = validate_get(Some(&json!({"reference": "ref-1"}))).unwrap();
+        assert!(default_get.include_photo);
+        assert!(!default_get.all_facets);
+        assert_eq!(default_get.notes_order, EntityNotesOrder::Oldest);
+        assert_eq!(default_get.cursor, None);
+
+        let custom_get = validate_get(Some(&json!({
+            "reference": "ref-1",
+            "include_photo": false,
+            "all_facets": true,
+            "notes_order": "newest",
+            "cursor": "cur-1",
+        })))
+        .unwrap();
+        assert!(!custom_get.include_photo);
+        assert!(custom_get.all_facets);
+        assert_eq!(custom_get.notes_order, EntityNotesOrder::Newest);
+        assert_eq!(custom_get.cursor.as_deref(), Some("cur-1"));
+
+        assert_eq!(
+            validate_get(Some(&json!({"reference": "ref-1", "notes_order": null})))
+                .unwrap()
+                .notes_order,
+            EntityNotesOrder::Oldest
+        );
+        for bad in [
+            json!({"reference": "ref-1", "include_photo": "false"}),
+            json!({"reference": "ref-1", "all_facets": 1}),
+            json!({"reference": "ref-1", "notes_order": "recent"}),
+            json!({"reference": "ref-1", "notes_order": ""}),
+            json!({"reference": "ref-1", "cursor": ""}),
+        ] {
+            assert!(validate_get(Some(&bad)).is_err(), "{bad}");
+        }
+
+        assert_eq!(parse_optional_bool(None, true), Ok(true));
+        assert_eq!(parse_optional_bool(Some(&Value::Null), false), Ok(false));
+        assert_eq!(parse_optional_bool(Some(&json!(false)), true), Ok(false));
+        assert!(parse_optional_bool(Some(&json!("true")), false).is_err());
+
+        assert_eq!(
+            parse_optional_notes_order(None),
+            Ok(EntityNotesOrder::Oldest)
+        );
+        assert_eq!(
+            parse_optional_notes_order(Some(&Value::Null)),
+            Ok(EntityNotesOrder::Oldest)
+        );
+        assert_eq!(
+            parse_optional_notes_order(Some(&json!("newest"))),
+            Ok(EntityNotesOrder::Newest)
+        );
+        assert!(parse_optional_notes_order(Some(&json!("desc"))).is_err());
     }
 }

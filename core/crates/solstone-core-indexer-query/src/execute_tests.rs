@@ -6060,3 +6060,113 @@ fn excluded_days_leave_out_only_those_days_and_the_rank_test_matches_paging() {
 
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn scan_and_summarize_indexed_observations_respect_boundary_and_day_to() {
+    const FACET_A: &str = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
+    const FACET_B: &str = "b1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
+    let (root, conn) = seeded_root("obs-scan-summary");
+
+    let path_a = "facets/work/entities/alice/observations.jsonl";
+    let path_b = "facets/home/entities/alice/observations.jsonl";
+    let huge = format!("- {} (observed: 2025-05-03)", "x".repeat(500));
+
+    for (idx, text) in [
+        "- Early project note (observed: 2025-05-01)",
+        "- Shared dinner note (observed: 2025-05-02)",
+        huge.as_str(),
+        "- Undated reminder",
+        "- Future note (observed: 2025-06-10)",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        insert(&conn, text, path_a, "", "", "entities", "", idx as i64);
+    }
+    seed_classification(&conn, path_a, "entities", "facet_owned", &[FACET_A]);
+
+    insert(
+        &conn,
+        "- Shared dinner note (observed: 2025-05-02)",
+        path_b,
+        "",
+        "",
+        "entities",
+        "",
+        0,
+    );
+    insert(
+        &conn,
+        "- Home-only secret (observed: 2025-05-04)",
+        path_b,
+        "",
+        "",
+        "entities",
+        "",
+        1,
+    );
+    seed_classification(&conn, path_b, "entities", "facet_owned", &[FACET_B]);
+    finish_classification(&conn);
+    drop(conn);
+
+    let only_a = connection_boundary(
+        &["Entities"],
+        ConnectionScope::ChosenFacets {
+            ids: [FACET_A.to_owned()].into_iter().collect(),
+        },
+    );
+    let both = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
+
+    let scan =
+        crate::scan_indexed_observation_entries(&root, &only_a, path_a, Some("20250531"), 200)
+            .unwrap();
+    assert!(scan.oversized_skipped);
+    assert_eq!(scan.latest_day.as_deref(), Some("20250503"));
+    assert_eq!(scan.rows.len(), 3);
+    assert_eq!(scan.rows[0].idx, 0);
+    assert_eq!(scan.rows[0].observed_day.as_deref(), Some("20250501"));
+    assert_eq!(scan.rows[1].idx, 1);
+    assert_eq!(scan.rows[1].observed_day.as_deref(), Some("20250502"));
+    assert_eq!(scan.rows[2].idx, 3);
+    assert_eq!(scan.rows[2].observed_day, None);
+
+    // Ungranted facet path returns empty under only_a.
+    let denied_scan =
+        crate::scan_indexed_observation_entries(&root, &only_a, path_b, None, 200).unwrap();
+    assert!(denied_scan.rows.is_empty());
+    assert!(!denied_scan.oversized_skipped);
+
+    let summaries_a =
+        crate::indexed_observation_summaries_by_path(&root, &only_a, Some("20250531"), 200)
+            .unwrap();
+    assert!(summaries_a.contains_key(path_a));
+    assert!(!summaries_a.contains_key(path_b));
+    let sum_a = &summaries_a[path_a];
+    assert_eq!(sum_a.note_count, 4);
+    assert_eq!(sum_a.dated_note_count, 3);
+    assert_eq!(sum_a.latest_day.as_deref(), Some("20250503"));
+    assert_eq!(sum_a.oversized_count, 1);
+    assert!(
+        sum_a
+            .cleaned_notes
+            .contains("Shared dinner note (observed: 2025-05-02)")
+    );
+    assert!(sum_a.cleaned_notes.contains("Undated reminder"));
+    assert!(
+        !sum_a
+            .cleaned_notes
+            .contains("Future note (observed: 2025-06-10)")
+    );
+
+    let summaries_both =
+        crate::indexed_observation_summaries_by_path(&root, &both, Some("20250531"), 200).unwrap();
+    assert!(summaries_both.contains_key(path_a));
+    assert!(summaries_both.contains_key(path_b));
+    assert!(
+        summaries_both[path_b]
+            .cleaned_notes
+            .contains("Shared dinner note (observed: 2025-05-02)")
+    );
+
+    fs::remove_dir_all(root).unwrap();
+}

@@ -573,11 +573,12 @@ pub(crate) fn classify_one_batch_checked(
     }
 
     if state.completed {
+        let healed = crate::reconcile::heal_missing_facet_owned_memberships_in_tx(&tx, journal)?;
         let remaining = count_remaining(&tx, &state.cursor)?;
         let missing = count_missing_internal(&tx, true)?;
         let unclassified = count_unclassified(&tx)?;
         let coverage_mismatch = missing > 0;
-        let committed = if schema_needed {
+        let committed = if schema_needed || healed > 0 {
             commit_classification(tx, checkpoint)?;
             true
         } else {
@@ -590,7 +591,7 @@ pub(crate) fn classify_one_batch_checked(
             completed: true,
             stalled: state.stalled,
             stalled_path: state.stalled_path,
-            processed: 0,
+            processed: healed,
             remaining,
             missing,
             unclassified,

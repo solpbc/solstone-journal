@@ -277,13 +277,18 @@ pub(crate) fn entry_picture_link(
     }
 }
 
+/// Build the `solstone://media/entity/{reference}` resource URI for an entity portrait.
+pub(crate) fn entity_profile_pic_uri(reference: &str) -> String {
+    format!("{URI_PREFIX}entity/{reference}")
+}
+
 /// Build the `resource_link` for a confirmed entity profile pic returned by `get_entity`.
 pub(crate) fn entity_profile_pic_link(
     reference: &str,
     entity_id: &str,
     jpeg: &[u8],
 ) -> ResourceLink {
-    let uri = format!("{URI_PREFIX}entity/{reference}");
+    let uri = entity_profile_pic_uri(reference);
     let safe_id = sanitize_filename_component(entity_id, "entity", 40);
     let hash8 = short_blob_hash(jpeg);
     ResourceLink {
