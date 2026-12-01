@@ -1058,5 +1058,55 @@ class LandDraftsTests(unittest.TestCase):
             self.assertEqual(st["stale"], [])
 
 
+    def test_zh_hans_no_spaces_fixed_terms_and_placeholders(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("land_drafts", LAND_DRAFTS)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        terms = list(mod.DEFAULT_FIXED_TERMS)
+
+        self.assertEqual(
+            mod.check_fixed_terms(
+                {
+                    "a": "a = open solstone on your phone",
+                    "b": "b = made by sol pbc for you",
+                    "c": "c = visit solstone.me for details",
+                    "d": "d = share with vit today",
+                    "e": "e = open solstone { $version } now",
+                    "f": "f = in writing: [1]solstone[/1] is lowercase.",
+                },
+                {
+                    "a": "a = 打开solstone在手机上。",
+                    "b": "b = 由sol pbc为你制作",
+                    "c": "c = 访问solstone.me查看详情、",
+                    "d": "d = 今天和vit分享",
+                    "e": "e = 打开solstone{ $version }现在",
+                    "f": "f = 书面：[1]solstone[/1]始终小写。",
+                },
+                terms,
+            ),
+            [],
+        )
+
+        bad = mod.check_fixed_terms(
+            {
+                "a": "a = open solstone on your phone",
+                "b": "b = made by sol pbc for you",
+                "c": "c = open solstone on your phone",
+            },
+            {
+                "a": "a = 打开Solstone在手机上",
+                "b": "b = 由Sol pbc为你制作",
+                "c": "c = 打开solstone.app在手机上",
+            },
+            terms,
+        )
+        self.assertEqual(len(bad), 3, bad)
+        self.assertIn("changed casing", bad[0])
+        self.assertIn("changed casing", bad[1])
+        self.assertIn("missing in draft", bad[2])
+
+
 if __name__ == "__main__":
     unittest.main()

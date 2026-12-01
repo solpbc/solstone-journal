@@ -203,6 +203,17 @@
       "android_qualifier": "hi",
       "webextension_folder": "hi",
       "description": "Hindi draft translation; excluded from production."
+    },
+    {
+      "tag": "zh-Hans",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "other",
+      "android_qualifier": "b+zh+Hans",
+      "webextension_folder": "zh_CN",
+      "description": "Simplified Chinese draft translation; excluded from production."
     }
   ],
   "namespaces": [
@@ -282,7 +293,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -336,7 +348,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -349,7 +362,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -362,7 +376,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -375,7 +390,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -388,7 +404,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -401,7 +418,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -414,7 +432,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -427,7 +446,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -440,7 +460,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -453,7 +474,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -466,7 +488,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -479,7 +502,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -492,7 +516,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -505,7 +530,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -518,7 +544,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -531,7 +558,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     },
     {
@@ -544,7 +572,8 @@
         "te",
         "th",
         "my",
-        "hi"
+        "hi",
+        "zh-Hans"
       ]
     }
   ]

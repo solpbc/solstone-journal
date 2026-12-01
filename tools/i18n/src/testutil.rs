@@ -2445,6 +2445,19 @@ fn test_draft_registry_and_formatting_locales() {
     }
     assert!(!crate::locale::is_standard_formatting_locale("en-x-synth"));
 
+    let zh = reg
+        .locales
+        .iter()
+        .find(|l| l.tag == "zh-Hans")
+        .expect("zh-Hans registered");
+    assert_eq!(zh.tier, crate::vocab::LocaleTier::Draft);
+    assert_eq!(zh.development, crate::vocab::ReleaseState::Released);
+    assert_eq!(zh.production, crate::vocab::ReleaseState::Withheld);
+    assert_eq!(zh.cardinal.as_deref(), Some("other"));
+    assert_eq!(zh.android_qualifier.as_deref(), Some("b+zh+Hans"));
+    assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
+    assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
+
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2473,12 +2486,28 @@ fn test_draft_registry_and_formatting_locales() {
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
-        for tag in ["es-419", "de", "it", "te", "th", "my", "hi"] {
+        for tag in ["es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans"] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
+    }
+    for bundle_id in [
+        "synth-app",
+        "target-a",
+        "target-b",
+        "target-plural",
+        "target-operator",
+        "target-chrome",
+    ] {
+        let dev = reg
+            .get_eligible_locales(Channel::Development, &[bundle_id.to_string()], None)
+            .unwrap();
+        assert!(
+            !dev.iter().any(|l| l == "zh-Hans"),
+            "test bundle {bundle_id} must not admit zh-Hans: {dev:?}"
+        );
     }
 }
 
@@ -2754,6 +2783,190 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
     let _ = fs::remove_dir_all(&prod_before);
     let _ = fs::remove_dir_all(&prod_after);
     let _ = fs::remove_dir_all(&dev_out);
+}
+
+#[test]
+fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
+    let cat = build_draft_test_catalog("zh_hans_other_plural");
+    let meta = cat.join("meta/link.test.hello.json");
+    let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
+    sidecar["webextension"] = true.into();
+    fs::write(&meta, serde_json::to_vec(&sidecar).unwrap()).unwrap();
+
+    let prod_before = unique_temp_dir("zh_hans_prod_before");
+    let prod_after = unique_temp_dir("zh_hans_prod_after");
+    let dev_full = unique_temp_dir("zh_hans_dev_full");
+    let dev_filtered = unique_temp_dir("zh_hans_dev_filtered");
+    let han = "打开solstone在手机上。";
+
+    let run_targets = |channel: &str, locale: Option<&str>, out: &Path| {
+        let mut args = vec![
+            "i18n-catalog".to_string(),
+            "targets".to_string(),
+            cat.to_str().unwrap().to_string(),
+            "--channel".to_string(),
+            channel.to_string(),
+            "--target".to_string(),
+            "esm".to_string(),
+            "--target".to_string(),
+            "classic".to_string(),
+            "--target".to_string(),
+            "android".to_string(),
+            "--target".to_string(),
+            "apple".to_string(),
+            "--target".to_string(),
+            "gettext".to_string(),
+            "--target".to_string(),
+            "webextension".to_string(),
+            "--out".to_string(),
+            out.to_str().unwrap().to_string(),
+        ];
+        if let Some(locale) = locale {
+            args.push("--locale".to_string());
+            args.push(locale.to_string());
+        }
+        assert_eq!(
+            crate::cli::run(args.into_iter().map(std::ffi::OsString::from)),
+            0,
+            "targets {channel} {locale:?}"
+        );
+    };
+
+    run_targets("production", None, &prod_before);
+
+    fs::write(
+        cat.join("translations/zh-Hans.ftl"),
+        "link.test.count = { $count ->\n    [one] 打开了{ $count }台\n   *[other] 打开了{ $count }台\n}\n",
+    )
+    .unwrap();
+    let one_bad =
+        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("zh-Hans")).unwrap_err();
+    assert!(
+        one_bad.iter().any(|f| f.locale == "zh-Hans"
+            && f.message_id == "link.test.count"
+            && f.rule == "cardinal-branch-unreachable"),
+        "expected zh-Hans to reject [one], got {one_bad:?}"
+    );
+
+    fs::write(
+        cat.join("translations/zh-Hans.ftl"),
+        "link.test.count = 打开了{ $count }台\n",
+    )
+    .unwrap();
+    let bare_bad =
+        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("zh-Hans")).unwrap_err();
+    assert!(
+        bare_bad.iter().any(|f| f.locale == "zh-Hans"
+            && f.message_id == "link.test.count"
+            && f.rule == "selector-shape"),
+        "expected zh-Hans bare cardinal to fail selector-shape, got {bare_bad:?}"
+    );
+
+    fs::write(
+        cat.join("translations/zh-Hans.ftl"),
+        format!(
+            "link.test.hello = {han}\nlink.test.count = {{ $count ->\n   *[other] 打开了{{ $count }}台\n}}\n"
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        crate::cli::run(
+            [
+                "i18n-catalog",
+                "lock",
+                cat.to_str().unwrap(),
+                "--acknowledge",
+                "zh-Hans",
+            ]
+            .into_iter()
+            .map(std::ffi::OsString::from)
+        ),
+        0
+    );
+
+    let assert_development = |out: &Path| {
+        let locale_line = "\"zh-Hans\": { bundleLocale: \"zh\", cardinal: \"other\" }";
+        let esm_api = fs::read_to_string(out.join("esm/link-host/api.mjs")).unwrap();
+        assert!(
+            esm_api.contains(locale_line),
+            "esm api missing zh-Hans bundleLocale"
+        );
+        assert!(!esm_api.contains("bundleLocale: \"zh-Hans\""));
+        assert!(!esm_api.contains("bundleLocale: \"other\""));
+        let esm_ftl = fs::read_to_string(out.join("esm/link-host/zh-Hans.ftl")).unwrap();
+        assert!(esm_ftl.contains(han));
+        let classic = fs::read_to_string(out.join("classic/link-host/api.js")).unwrap();
+        assert!(
+            classic.contains(locale_line),
+            "classic api missing zh-Hans bundleLocale"
+        );
+        let android =
+            fs::read_to_string(out.join("android/link-host/values-b+zh+Hans/strings.xml")).unwrap();
+        assert!(android.contains(han), "android resource missing Han value");
+        let apple: serde_json::Value =
+            serde_json::from_slice(&fs::read(out.join("apple/link-host.xcstrings")).unwrap())
+                .unwrap();
+        let hello_key = crate::history::compute_resource_key("link.test.hello");
+        let localization = &apple["strings"][&hello_key]["localizations"]["zh-Hans"];
+        assert!(
+            localization.to_string().contains(han),
+            "apple value missing Han: {localization}"
+        );
+        let native =
+            fs::read_to_string(out.join("webextension/link-host/_locales/zh_CN/messages.json"))
+                .unwrap();
+        assert!(native.contains(han), "zh_CN messages missing Han");
+        let po = fs::read_to_string(out.join("gettext/link-host/zh-Hans.po")).unwrap();
+        assert!(po.contains("nplurals=1; plural=(0);"));
+        assert!(po.contains(han));
+    };
+
+    run_targets("development", None, &dev_full);
+    assert_development(&dev_full);
+    run_targets("development", Some("zh-Hans"), &dev_filtered);
+    assert_development(&dev_filtered);
+
+    run_targets("production", None, &prod_after);
+    fn collect(dir: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+        let mut out = std::collections::BTreeMap::new();
+        let mut stack = vec![dir.to_path_buf()];
+        while let Some(cur) = stack.pop() {
+            for entry in fs::read_dir(&cur).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else {
+                    let rel = path
+                        .strip_prefix(dir)
+                        .unwrap()
+                        .to_string_lossy()
+                        .replace('\\', "/");
+                    out.insert(rel, fs::read(&path).unwrap());
+                }
+            }
+        }
+        out
+    }
+    let before = collect(&prod_before);
+    let after = collect(&prod_after);
+    assert_eq!(
+        before.keys().collect::<Vec<_>>(),
+        after.keys().collect::<Vec<_>>()
+    );
+    for (rel, bytes) in &before {
+        assert_eq!(
+            after.get(rel),
+            Some(bytes),
+            "production byte drift in {rel}"
+        );
+        assert!(!rel.contains("zh-Hans"), "{rel}");
+        assert!(!rel.contains("zh_CN"), "{rel}");
+        assert!(!rel.contains("b+zh"), "{rel}");
+    }
+
+    for dir in [cat, prod_before, prod_after, dev_full, dev_filtered] {
+        let _ = fs::remove_dir_all(dir);
+    }
 }
 
 #[test]
