@@ -936,6 +936,7 @@ fn materialize(
     Ok(())
 }
 
+#[cfg(test)]
 pub(crate) fn clear_link(root: &Path, link: &Link) -> Result<(), Error> {
     let links = links::list(root)?;
     clear_link_with(root, link, &links)
