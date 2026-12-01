@@ -1088,11 +1088,11 @@ journal.window.agents.visible.text.this.address.goes.into.public.certificate = �
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = ఈ కోడ్ ఇక తెరిచి లేదు. మీరు దాన్ని ఎంటర్ చేసి ఉంటే, మీ బ్రౌజర్‌లోని మీ జర్నల్ పేజీలో పూర్తి చేయండి.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = ఈ పరికరానికి మీ జర్నల్ ఇప్పుడు వాడగల లోకల్ నెట్‌వర్క్ చిరునామా లేదా VPN చిరునామా లేదు. మీ జర్నల్ లోకల్ నెట్‌వర్క్ చిరునామాలను, VPN చిరునామాలను మాత్రమే వాడుతుంది, పబ్లిక్ వాటిని కాదు, రెండు పరికరాల మధ్య నేరుగా కలిపిన కేబుల్‌ను కాదు. ఈ పరికరం వాడగల నెట్‌వర్క్‌లో చేరినప్పుడు అది తన చిరునామాలను తనంతట తానే తెరుస్తుంది.
+journal.window.agents.visible.text.this.device.has.no.local.network = మీ జర్నల్ వాడగల లోకల్ నెట్‌వర్క్ లేదా VPN చిరునామా ఈ పరికరానికి ఇప్పుడు లేదు. మీ జర్నల్ లోకల్ నెట్‌వర్క్, VPN చిరునామాలనే వాడుతుంది. పబ్లిక్ చిరునామాలను గానీ, రెండు పరికరాలను నేరుగా కలిపే కేబుల్‌ను గానీ వాడదు. ఈ పరికరం అనుకూలమైన నెట్‌వర్క్‌లో చేరగానే తన చిరునామాలను తానే తెరుస్తుంది.
 
 journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = ఈ పరికరం ఇప్పుడు solstone.me వద్దకు చేరడం లేదు, కాబట్టి ఏజెంట్‌లు దాని ద్వారా మీ జర్నల్‌కు చేరలేవు. మీ జర్నల్ తనంతట తానే ప్రయత్నిస్తూనే ఉంటుంది.
 
-journal.window.agents.visible.text.this.isn.t.available.in.this = ఇది మీ జర్నల్ యొక్క ఈ వెర్షన్‌లో ఇంకా అందుబాటులో లేదు.
+journal.window.agents.visible.text.this.isn.t.available.in.this = మీ జర్నల్ ఈ వెర్షన్‌లో ఇది ఇంకా అందుబాటులో లేదు.
 
 journal.window.agents.visible.text.this.isn.t.available.on.windows = ఇది windows‌లో ఇంకా అందుబాటులో లేదు.
 
@@ -1102,9 +1102,9 @@ journal.window.agents.visible.text.turn.this.on.for.agents.on = మీ వై-�
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = మీ DNS హోస్ట్ వద్ద రెండు రికార్డ్‌లు
 
-journal.window.agents.visible.text.until.it.can.these.addresses.stay = అది చేయగలిగే వరకు, ఈ చిరునామాలు మూసి ఉంటాయి. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అది మారవు.
+journal.window.agents.visible.text.until.it.can.these.addresses.stay = అది చేయగలిగే వరకు ఈ చిరునామాలు మూసే ఉంటాయి. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటిలో ఒక్కోటి చూడగల సమాచారం మారవు.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = అది చేయగలిగే వరకు ఇది ఉన్నట్లే ఉంటుంది, ఇప్పుడు ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు చేరలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, ఒక్కొక్కటి ఏమి చూడవచ్చో అది మారవు.
+journal.window.agents.visible.text.until.it.can.this.stays.as = అది చేయగలిగే వరకు ఇది ఇలాగే ఉంటుంది. ప్రస్తుతం ఈ పరికరంలోని ఏజెంట్‌లు మీ జర్నల్‌కు కనెక్ట్ కాలేవు. మీరు కనెక్ట్ చేసిన ఏజెంట్‌లు, వాటిలో ఒక్కోటి చూడగల సమాచారం మారవు.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = ఇది తొలగిపోయే వరకు, ఈ చిరునామా ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయవద్దు, తెరిచి ఉన్నవాటిని మూసివేయండి.
 
@@ -1172,7 +1172,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = కొత్
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = మీ ఏజెంట్ MCP సర్వర్ అడిగే చోట చిరునామా చేర్చండి, తర్వాత కనెక్ట్ అవ్వమని అడగండి. దాని వద్ద చిరునామా ఇప్పటికే ఉంటే, మళ్ళీ కనెక్ట్ అవ్వమని అడగండి.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = వెబ్‌లోని Claude లాగా, ఎక్కడున్న ఏజెంట్‌లైనా మీ జర్నల్ తన సొంత చిరునామా వద్ద చేరతాయి, { $slot1 } మీ కోసం నడిపే రిలే ద్వారా.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = వెబ్‌లోని Claude వంటి ఏజెంట్‌లు ఎక్కడి నుంచైనా మీ జర్నల్ సొంత చిరునామాకు కనెక్ట్ అవుతాయి. { $slot1 } మీ కోసం నడిపే రిలే ద్వారా ఇది జరుగుతుంది.
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = మీ డొమైన్‌లోని చిరునామా వద్ద ఎక్కడున్న ఏజెంట్‌లైనా మీ జర్నల్‌కు చేరతాయి.
 
@@ -1238,7 +1238,7 @@ journal.window.agents.window.explanation.paired.in.your.browser.it.can = మీ 
 
 journal.window.agents.window.explanation.paused.after.days.unused = 30 రోజులు వాడకపోవడంతో పాజ్ అయి ఉంది
 
-journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } మార్గంలో ఎప్పుడూ ఉండదు
+journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } ఎప్పుడూ డేటా వెళ్లే మార్గంలో ఉండదు
 
 journal.window.agents.window.explanation.something.else.is.using.it = మరేదో దీన్ని వాడుతోంది
 
@@ -1248,17 +1248,17 @@ journal.window.agents.window.explanation.something.else.on.this.device.is.varian
 
 journal.window.agents.window.explanation.the.device.running.your.journal = మీ జర్నల్ నడుస్తున్న పరికరం
 
-journal.window.agents.window.explanation.the.local.address.is.in.use = లోకల్ చిరునామా వాడుకలో ఉంది, లేదా రిజర్వ్ అయి ఉంది. మళ్ళీ ప్రయత్నించే ముందు దాన్ని ఖాళీ చేయండి.
+journal.window.agents.window.explanation.the.local.address.is.in.use = లోకల్ చిరునామా వాడుకలో ఉంది లేదా రిజర్వ్ అయి ఉంది. దాన్ని ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.agents.window.explanation.this.code.expired.before.an.agent = ఏజెంట్ దీన్ని వాడే లోపు ఈ కోడ్ గడువు అయింది. కొత్తది తయారు చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
 
 journal.window.agents.window.explanation.this.code.was.entered.wrong.too = ఈ కోడ్ చాలాసార్లు తప్పుగా ఎంటర్ అయింది, కాబట్టి ఇక పని చేయదు. కొత్తది తయారు చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
 
-journal.window.agents.window.explanation.this.isn.t.available.in.this = ఇది మీ జర్నల్ యొక్క ఈ వెర్షన్‌లో ఇంకా అందుబాటులో లేదు.
+journal.window.agents.window.explanation.this.isn.t.available.in.this = మీ జర్నల్ ఈ వెర్షన్‌లో ఇది ఇంకా అందుబాటులో లేదు.
 
 journal.window.agents.window.explanation.this.isn.t.available.on.windows = ఇది windows‌లో ఇంకా అందుబాటులో లేదు.
 
-journal.window.agents.window.explanation.this.memory.couldn.t.be.read = ఈ జ్ఞాపకం చదవలేకపోయింది.
+journal.window.agents.window.explanation.this.memory.couldn.t.be.read = ఈ జ్ఞాపకాన్ని చదవలేకపోయింది.
 
 journal.window.agents.window.explanation.turn.off.agents.on.this.device = ఈ పరికరంలోని ఏజెంట్‌లను ఆఫ్ చేయండి
 
@@ -1268,7 +1268,7 @@ journal.window.agents.window.explanation.your.journal.couldn.t.read.all = మీ
 
 journal.window.agents.window.explanation.your.journal.couldn.t.read.these = మీ జర్నల్ ఈ జ్ఞాపకాలు చదవలేకపోయింది.
 
-journal.window.agents.window.explanation.your.journal.holds.its.own.private = మీ జర్నల్ తన సొంత ప్రైవేట్ కీని ఉంచుకుంటుంది. రిలే చదవలేని ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను అలాగే పంపుతుంది. { $slot1 } ఎన్‌క్రిప్ట్ చేసిన కనెక్షన్ ఉందని చూస్తుంది.
+journal.window.agents.window.explanation.your.journal.holds.its.own.private = మీ జర్నల్ తన ప్రైవేట్ కీని తన వద్దే ఉంచుకుంటుంది. రిలే ఎన్‌క్రిప్ట్ చేసిన బైట్‌లను పంపుతుంది. వాటిని చదవలేదు. ఎన్‌క్రిప్ట్ చేసిన కనెక్షన్ ఏర్పడిందని { $slot1 } చూడగలదు.
 
 journal.window.agents.window.explanation.your.journal.s.addresses.on.your = మీ నెట్‌వర్క్‌లో మీ జర్నల్ చిరునామాలు ఇప్పుడు తెరిచి లేవు.
 
@@ -1284,7 +1284,7 @@ journal.window.agents.window.state.text.another.agent = మరో ఏజెం�
 
 journal.window.agents.window.state.text.anywhere.through.solstone.me = solstone.me ద్వారా ఎక్కడైనా
 
-journal.window.agents.window.state.text.both.records.found = రెండు రికార్డ్‌లూ దొరికాయి
+journal.window.agents.window.state.text.both.records.found = రెండు DNS రికార్డ్‌లూ దొరికాయి
 
 journal.window.agents.window.state.text.change.address = చిరునామా మార్చండి
 
@@ -1294,7 +1294,7 @@ journal.window.agents.window.state.text.couldn.t.complete = పూర్తి �
 
 journal.window.agents.window.state.text.disconnect.agent = ఏజెంట్‌ను డిస్‌కనెక్ట్ చేయండి
 
-journal.window.agents.window.state.text.listening.here = ఇక్కడ లిజన్ చేస్తోంది
+journal.window.agents.window.state.text.listening.here = ఇక్కడ కనెక్షన్‌ల కోసం వేచి ఉంది
 
 journal.window.agents.window.state.text.no.address.yet = ఇంకా చిరునామా లేదు
 
@@ -1304,7 +1304,7 @@ journal.window.agents.window.state.text.not.ready.yet = ఇంకా సిద�
 
 journal.window.agents.window.state.text.nothing.matched = ఏదీ సరిపోలేదు
 
-journal.window.agents.window.state.text.original.deleted = అసలు తొలగించబడింది
+journal.window.agents.window.state.text.original.deleted = అసలు కాపీ తొలగించబడింది
 
 journal.window.agents.window.state.text.paused.by.you = మీరు పాజ్ చేశారు
 
@@ -1334,7 +1334,7 @@ journal.window.briefing.coverage.location = { $count ->
 
 journal.window.briefing.coverage.note = ఈ బ్రీఫింగ్‌లో లేదు: { $items }.
 
-journal.window.briefing.coverage.pulse = ఇటీవలి కొనసాగుతున్న సారాంశం
+journal.window.briefing.coverage.pulse = చివరిగా అప్‌డేట్ చేసిన సారాంశం
 
 journal.window.briefing.coverage.stories = { $count ->
     [one] ఒక కార్యకలాపం కథ
@@ -1348,7 +1348,7 @@ journal.window.briefing.gap.activities = { $count ->
 
 journal.window.briefing.gap.facets = యాక్టివ్ ఫాసెట్‌లు
 
-journal.window.briefing.gap.file = { $facet } నుండి కార్యకలాపాలు, అవి చదవలేకపోయాయి
+journal.window.briefing.gap.file = { $facet } నుంచి చదవలేకపోయిన కార్యకలాపాలు
 
 journal.window.briefing.gap.id = { $facet } నుండి కార్యకలాపాల్లో కార్యకలాప ఐడి లేని నమోదు ఒకటి ఉంది
 
@@ -1366,7 +1366,7 @@ journal.window.briefing.gap.stories = { $count ->
    *[other] కార్యకలాప కథలు మినహాయించబడ్డాయి: { $count }.
 }
 
-journal.window.briefing.section.attention = శ్రద్ధ కావాలి
+journal.window.briefing.section.attention = దృష్టి పెట్టాల్సినవి
 
 journal.window.briefing.section.empty = నివేదించడానికి ఏమీ లేదు.
 
@@ -1408,7 +1408,7 @@ journal.window.oauth.connect.heading = { $client_name } మీ జర్నల�
 
 journal.window.oauth.connect.return = మీరు పూర్తి చేసిన తర్వాత, అది { $return_host } వద్దకు తిరిగి వెళ్తుంది.
 
-journal.window.oauth.connect.return.and.scope = మీరు పూర్తి చేసిన తర్వాత, అది { $return_host } వద్దకు తిరిగి వెళ్తుంది. అది తన సొంత ఏజెంట్ జ్ఞాపకాలను సేవ్ చేసి గుర్తు తెచ్చుకోగలదు. జర్నల్‌లోని ఇతర చదవడాలు మీరు ఎంచుకున్న దాని లోపలే ఉంటాయి.
+journal.window.oauth.connect.return.and.scope = మీరు పూర్తి చేసిన తర్వాత మళ్ళీ { $return_host } తెరుచుకుంటుంది. ఏజెంట్ తన సొంత జ్ఞాపకాలను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లో మిగతా సమాచారంలో మీరు అనుమతించినదే చదవగలదు.
 
 journal.window.oauth.error.agent.code = ఈ కోడ్ తయారు చేసిన ఏజెంట్‌కు ఇక పని చేయదు. ఏజెంట్‌ల యాప్‌లో కొత్తది తయారు చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
 
@@ -1416,7 +1416,7 @@ journal.window.oauth.error.attempts = ఈ అభ్యర్థనకు తప�
 
 journal.window.oauth.error.code = ఈ పెయిరింగ్ కోడ్ ఇక పని చేయదు. ఏజెంట్‌ల యాప్‌లో కొత్తది తయారు చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
 
-journal.window.oauth.error.expired = ఈ అభ్యర్థన గడువు అయింది, లేదా ఇక చెల్లదు. మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి. మీది ఇక తెరిచి లేకపోతే ఏజెంట్‌ల యాప్ నుండి కొత్త కోడ్‌తో.
+journal.window.oauth.error.expired = ఈ అభ్యర్థన గడువు ముగిసింది లేదా ఇక చెల్లదు. మీ ఏజెంట్ నుంచి మళ్ళీ కనెక్ట్ చేయండి. మీ కోడ్ ఇక తెరిచి లేకపోతే, ఏజెంట్‌ల యాప్‌లో కొత్తది తీసుకోండి.
 
 journal.window.oauth.error.facets = ఎంచుకున్న ఫాసెట్‌లు ధృవీకరించబడలేదు; మీ జర్నల్‌కు తిరిగి వెళ్ళి మళ్ళీ ప్రయత్నించండి
 
@@ -1437,8 +1437,8 @@ journal.window.oauth.reconnect.body = మీ కోడ్ సరిపోయి�
 journal.window.oauth.reconnect.body.live = మీ కోడ్ సరిపోయింది. ఈ ఏజెంట్ కోసం మీరు దీన్ని మీ జర్నల్‌లో తయారు చేశారు, కాబట్టి అది మళ్ళీ { $agent_name } పేరుతో కనెక్ట్ అవుతుంది. ఇప్పుడు కనెక్ట్ అయి ఉన్నది పని చేయడం ఆగుతుంది.
 
 journal.window.oauth.reconnect.body.live.memories = { $quantity ->
-    [one] మీ కోడ్ సరిపోయింది. ఈ ఏజెంట్ కోసం మీరు దీన్ని మీ జర్నల్‌లో తయారు చేశారు, కాబట్టి అది మళ్ళీ { $agent_name } పేరుతో కనెక్ట్ అవుతుంది. తన { $memory_count } జ్ఞాపకం గుర్తు తెచ్చుకోగలదు. ఇప్పుడు కనెక్ట్ అయి ఉన్నది పని చేయడం ఆగుతుంది.
-   *[other] మీ కోడ్ సరిపోయింది. ఈ ఏజెంట్ కోసం మీరు దీన్ని మీ జర్నల్‌లో తయారు చేశారు, కాబట్టి అది మళ్ళీ { $agent_name } పేరుతో కనెక్ట్ అవుతుంది. తన { $memory_count } జ్ఞాపకాలు గుర్తు తెచ్చుకోగలదు. ఇప్పుడు కనెక్ట్ అయి ఉన్నది పని చేయడం ఆగుతుంది.
+    [one] మీ కోడ్ సరిపోయింది. ఈ ఏజెంట్ కోసం మీరు దీన్ని మీ జర్నల్‌లో తయారు చేశారు, కాబట్టి అది మళ్ళీ { $agent_name } పేరుతో కనెక్ట్ అవుతుంది. తన { $memory_count } జ్ఞాపకం గుర్తు తెచ్చుకోగలదు. ప్రస్తుత కనెక్షన్ ఇక పని చేయదు.
+   *[other] మీ కోడ్ సరిపోయింది. ఈ ఏజెంట్ కోసం మీరు దీన్ని మీ జర్నల్‌లో తయారు చేశారు, కాబట్టి అది మళ్ళీ { $agent_name } పేరుతో కనెక్ట్ అవుతుంది. తన { $memory_count } జ్ఞాపకాలు గుర్తు తెచ్చుకోగలదు. ప్రస్తుత కనెక్షన్ ఇక పని చేయదు.
 }
 
 journal.window.oauth.reconnect.body.memories = { $quantity ->
@@ -1454,7 +1454,7 @@ journal.window.oauth.reconnect.scope = { $agent_name } ఏమి చూడవచ
 
 journal.window.oauth.reconnect.scope.live = { $agent_name } ఇప్పుడు ఏమి చూడవచ్చో ఇదిగో. అది ఏమి చూడవచ్చో ఇక్కడ మార్చండి, లేదా తర్వాత ఏజెంట్‌ల యాప్‌లో.
 
-journal.window.oauth.scope.choose.detail = మీ కోడ్ సరిపోయింది. { $client_name } తన సొంత ఏజెంట్ జ్ఞాపకాలను సేవ్ చేసి గుర్తు తెచ్చుకోగలదు. జర్నల్‌లోని ఇతర చదవడాలు మీరు ఎంచుకున్న దాని లోపలే ఉంటాయి.
+journal.window.oauth.scope.choose.detail = మీ కోడ్ సరిపోయింది. { $client_name } తన సొంత జ్ఞాపకాలను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లో మిగతా సమాచారంలో మీరు అనుమతించినదే చదవగలదు.
 
 journal.window.oauth.scope.choose.heading = { $client_name } ఏమి చూడవచ్చో ఎంచుకోండి.
 
@@ -1480,9 +1480,9 @@ journal.window.oauth.wrong.code = ఆ కోడ్ సరిపోలేదు. 
 
 journal.window.sol.link.capability.runtime.unavailable = జర్నల్ యాప్ ఈ లోకల్ రన్‌టైమ్ ఇవ్వదు
 
-journal.window.stats.accessible.name.day.token.activity.rollup = 30 రోజుల టోకెన్ కార్యకలాప రోలప్
+journal.window.stats.accessible.name.day.token.activity.rollup = 30 రోజుల టోకెన్ కార్యకలాపాల సారాంశం
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = generate మరియు cogitate పోలిక
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = జనరేషన్, ఆలోచన పోలిక
 
 journal.window.stats.accessible.name.model.token.activity.table = మోడల్ టోకెన్ కార్యకలాప పట్టిక
 
@@ -1490,13 +1490,13 @@ journal.window.stats.accessible.name.provider.token.activity.table = ప్ర�
 
 journal.window.stats.accessible.name.selected.token.day = ఎంచుకున్న టోకెన్ రోజు
 
-journal.window.stats.activities.accessible = గత 30 రోజుల కార్యకలాప సంఖ్యలు చూపే కార్యకలాపాల బార్ చార్ట్
+journal.window.stats.activities.accessible = గత 30 రోజుల కార్యకలాపాల సంఖ్యను చూపే బార్ చార్ట్
 
 journal.window.stats.activities.empty = ఇంకా కార్యకలాప డేటా లేదు
 
 journal.window.stats.backlog.automatic = ప్రాసెస్ స్వయంచాలకంగా కొనసాగుతుంది, ముందు అతి తాజా రోజు.
 
-journal.window.stats.backlog.catching.up = తాజా అవుతోంది
+journal.window.stats.backlog.catching.up = పెండింగ్ పని పూర్తి చేస్తోంది
 
 journal.window.stats.backlog.caught.up = మీ జర్నల్ అంతా తాజాగా ఉంది.
 
@@ -1532,7 +1532,7 @@ journal.window.stats.backlog.scope = గత 30 రోజులు
 
 journal.window.stats.backlog.stuck.badge = ఇరుక్కుంది
 
-journal.window.stats.backlog.stuck.description = కొన్ని రోజులు స్వయంచాలకంగా మళ్ళీ ప్రయత్నిస్తాయి; మరికొన్నికి మీ సహాయం కావాలి. ప్రతి రోజు తన ప్రస్తుత స్థితిని చూపుతుంది.
+journal.window.stats.backlog.stuck.description = కొన్ని రోజుల పని తానే మళ్ళీ మొదలవుతుంది. మిగతా రోజులకు మీ సహాయం కావాలి. ప్రతి రోజు కింద ప్రస్తుత స్థితి కనిపిస్తుంది.
 
 journal.window.stats.backlog.stuck.heading = సహాయం కావలసిన రోజులు
 
@@ -1596,7 +1596,7 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = రోజు
 
-journal.window.stats.empty.processing.link = { $heading_start } ఇంకా గణాంకాలు లేవు. { $heading_end } ప్రాసెస్ స్థితిని { $health_start } స్థితి{ $health_end } లో సరిచూడండి.
+journal.window.stats.empty.processing.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }ప్రాసెసింగ్ స్థితి కోసం { $health_start }స్థితి{ $health_end } చూడండి.
 
 journal.window.stats.facets.accessible = గత 30 రోజుల ఫాసెట్ పంపిణీ చూపే ఫాసెట్‌ల బార్ చార్ట్
 
@@ -1606,7 +1606,7 @@ journal.window.stats.facets.unassigned = కేటాయించబడలేద
 
 journal.window.stats.freshness = అప్‌డేట్ అయింది{ $slot1 }{ $age }{ $slot2 }క్రితం
 
-journal.window.stats.heatmap.accessible = వారంలోని రోజు, గంట ప్రకారం కార్యకలాపం చూపే కార్యకలాప హీట్‌మ్యాప్
+journal.window.stats.heatmap.accessible = వారంలోని రోజు, గంట వారీగా కార్యకలాపాల హీట్‌మ్యాప్
 
 journal.window.stats.heatmap.cell = { $day }{ $slot1 }{ $hour }{ $slot2 }·{ $slot3 }{ $activity }
 
@@ -1616,7 +1616,7 @@ journal.window.stats.heatmap.hour.am = { $hour }{ $slot1 }am
 
 journal.window.stats.heatmap.hour.pm = { $hour }{ $slot1 }pm
 
-journal.window.stats.heatmap.midnight = 12 am
+journal.window.stats.heatmap.midnight = అర్ధరాత్రి 12
 
 journal.window.stats.heatmap.narrow.empty = చార్ట్ చేయడానికి ఇంకా కార్యకలాపం లేదు.
 
@@ -1648,15 +1648,15 @@ journal.window.stats.progress.count.processed = { $quantity ->
        *[other] { $count } ప్రాసెస్ అయ్యాయి
     }
 
-journal.window.stats.read.failure.retry = గణాంకాలు లోడ్ చేయలేకపోయింది. ఈ వ్యూ రిఫ్రెష్ చేయడానికి మళ్ళీ ప్రయత్నించండి. { $retry_start } మళ్ళీ ప్రయత్నించండి{ $retry_end }
+journal.window.stats.read.failure.retry = గణాంకాలను లోడ్ చేయలేకపోయింది. ఈ వ్యూను రిఫ్రెష్ చేయడానికి మళ్ళీ ప్రయత్నించండి. { $retry_start }మళ్ళీ ప్రయత్నించండి{ $retry_end }
 
 journal.window.stats.refresh = రిఫ్రెష్ చేయండి
 
-journal.window.stats.repair.detail = ఇది ప్రాసెసింగ్‌లోని ప్రతి అడుగును లెక్కిస్తుంది, పైన ఉన్న ఆడియో బ్యాక్‌లాగ్ మాత్రమే కాదు.
+journal.window.stats.repair.detail = ఇది ఆడియో బ్యాక్‌లాగ్‌తో పాటు ప్రాసెసింగ్‌లోని ప్రతి దశనూ లెక్కిస్తుంది.
 
 journal.window.stats.repair.heading = ప్రాసెసింగ్ కావలసిన అంశాలు
 
-journal.window.stats.repair.thinking = ఆలోచన పాస్ కోసం వేచి ఉన్న సమాచారం
+journal.window.stats.repair.thinking = ఆలోచన దశ కోసం వేచి ఉన్న సమాచారం
 
 journal.window.stats.response.invalid.day.detail = చెల్లని రోజు ఆకృతి
 
@@ -1701,9 +1701,9 @@ journal.window.stats.tokens.exact.ids = ఖచ్చితమైన మోడల
 
 journal.window.stats.tokens.index.error = 30 రోజుల చరిత్ర అందుబాటులో లేదు. ఎంచుకున్న రోజు ఇంకా అందుబాటులో ఉంది.
 
-journal.window.stats.tokens.kind.cogitate = కాగిటేట్
+journal.window.stats.tokens.kind.cogitate = ఆలోచన
 
-journal.window.stats.tokens.kind.generate = జనరేట్
+journal.window.stats.tokens.kind.generate = జనరేషన్
 
 journal.window.stats.tokens.model.single = ఈ రోజు ఒక మోడల్:{ $slot1 }{ $model }.
 
@@ -1782,11 +1782,11 @@ journal.window.talent.pulse.gap.activity.id = పూర్తయిన కార
 
 journal.window.talent.pulse.gap.activity.missing = కార్యకలాప నమోదు దొరకలేదు: { $facet }/{ $activity }
 
-journal.window.talent.pulse.gap.awareness.current = ప్రస్తుత అవగాహన చదవలేకపోయింది: { $error }
+journal.window.talent.pulse.gap.awareness.current = ప్రస్తుత అవగాహన సమాచారాన్ని చదవలేకపోయింది: { $error }
 
-journal.window.talent.pulse.gap.awareness.import = ఇంపోర్ట్ అవగాహన చదవలేకపోయింది: { $error }
+journal.window.talent.pulse.gap.awareness.import = ఇంపోర్ట్ అవగాహన సమాచారాన్ని చదవలేకపోయింది: { $error }
 
-journal.window.talent.pulse.gap.day = పూర్తయిన యూనిట్‌లో మూలం రోజు లేదు
+journal.window.talent.pulse.gap.day = పూర్తయిన యూనిట్‌లో మూల తేదీ లేదు
 
 journal.window.talent.pulse.gap.recent = ఇటీవలి ఎంటిటీలు చదవలేకపోయింది: { $error }
 
@@ -1834,11 +1834,11 @@ journal.window.thinking.accessible.name.provider = ప్రొవైడర్
 
 journal.window.thinking.accessible.name.provider.choices = ప్రొవైడర్ ఎంపికలు
 
-journal.window.thinking.accessible.name.show.the.last = చివరిది చూపండి
+journal.window.thinking.accessible.name.show.the.last = సమయ పరిధి
 
 journal.window.thinking.accessible.name.thinking.options = ఆలోచన ఆప్షన్‌లు
 
-journal.window.thinking.accessible.name.thoughts.per.hour.chart.use.the = గంటకు ఆలోచనల చార్ట్. ప్రతి బార్‌ను చదవడానికి బాణపు కీలు వాడండి.
+journal.window.thinking.accessible.name.thoughts.per.hour.chart.use.the = గంటకు ఆలోచనల చార్ట్. ఒక్కో బార్ చదవడానికి బాణం కీలు వాడండి.
 
 journal.window.thinking.brain.action.local.setup = లోకల్ సెటప్ తెరవండి
 
@@ -1860,7 +1860,7 @@ journal.window.thinking.brain.unsupported = windows‌లో కాన్ఫి�
 
 journal.window.thinking.budget.choice.tokens = { $token_budget } టోకెన్‌లు
 
-journal.window.thinking.budget.endpoint.current = ఆలోచన చోటు { $token_budget }
+journal.window.thinking.budget.endpoint.current = ఆలోచనకు కేటాయించిన టోకెన్‌లు { $token_budget }
 
 journal.window.thinking.budget.key.current = ఆలోచన బడ్జెట్ { $token_budget }
 
@@ -1912,7 +1912,7 @@ journal.window.thinking.button.label.thoughts.per.hour = గంటకు ఆల�
 
 journal.window.thinking.button.label.try.again = మళ్ళీ ప్రయత్నించండి
 
-journal.window.thinking.button.label.try.starting.local.again = లోకల్‌ను మళ్ళీ స్టార్ట్ చేయడం ప్రయత్నించండి
+journal.window.thinking.button.label.try.starting.local.again = లోకల్ ఆలోచనను మళ్ళీ ప్రారంభించి చూడండి
 
 journal.window.thinking.button.label.turn.on.local = లోకల్ ఆన్ చేయండి
 
@@ -1926,11 +1926,11 @@ journal.window.thinking.column.heading.recent.days = ఇటీవలి రో�
 
 journal.window.thinking.column.heading.thoughts = ఆలోచనలు
 
-journal.window.thinking.confidential.attestation.checked = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సిద్ధంగా ఉంది · కనెక్ట్ అవ్వగలదు { $checked_at }
+journal.window.thinking.confidential.attestation.checked = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సిద్ధంగా ఉంది · కనెక్ట్ కావచ్చు { $checked_at }
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
-journal.window.thinking.confidential.status.unreachable = కనెక్ట్ కాలేదు
+journal.window.thinking.confidential.status.unreachable = కనెక్ట్ కావడం లేదు
 
 journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached = ChatGPT వినియోగ పరిమితి చేరింది. ChatGPT సెట్టింగ్‌లలో వినియోగం మరియు యాప్ పరిమితులు సరిచూడండి.
 
@@ -1950,7 +1950,7 @@ journal.window.thinking.copy.any.openai.compatible.url.your.server = ఏదై�
 
 journal.window.thinking.copy.available = అందుబాటులో ఉంది
 
-journal.window.thinking.copy.bring.your.own.model.sol.pbc = మీ సొంత మోడల్‌ను తీసుకురండి. { $slot1 } మార్గంలో ఎప్పుడూ ఉండదు. మీ కీ లేదా సైన్-ఇన్ మీ జర్నల్‌లో ఉంటుంది.
+journal.window.thinking.copy.bring.your.own.model.sol.pbc = మీ సొంత మోడల్‌ను వాడండి. { $slot1 } ఎప్పుడూ డేటా వెళ్లే మార్గంలో ఉండదు. మీ కీ లేదా సైన్-ఇన్ మీ జర్నల్‌లోనే ఉంటుంది.
 
 journal.window.thinking.copy.can.t.reach.confidential.processing.right = ఇప్పుడు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌తో కనెక్ట్ కాలేదు. ఏమీ పంపడం లేదు.
 
@@ -1990,7 +1990,7 @@ journal.window.thinking.copy.confidential.processing = కాన్ఫిడె�
 
 journal.window.thinking.copy.confidential.processing.is.available = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ అందుబాటులో ఉంది.
 
-journal.window.thinking.copy.confidential.processing.isn.t.active.for = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మీ సైన్-ఇన్‌కు ఇక యాక్టివ్‌గా లేదు, కాబట్టి మీ జర్నల్ మీ ఆలోచనను దానికి పంపడం లేదు. సేవల పోర్టల్ దాన్ని తిరిగి ఎలా పొందాలో చూపిస్తుంది, మీ జర్నల్ దానంతట అదే మళ్ళీ చేపడుతుంది.
+journal.window.thinking.copy.confidential.processing.isn.t.active.for = మీ సైన్-ఇన్‌కు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇక యాక్టివ్‌గా లేదు. అందుకే మీ జర్నల్ ఆలోచన కోసం దానికి డేటా పంపడం లేదు. దాన్ని తిరిగి ఎలా పొందాలో సేవల పోర్టల్ చూపిస్తుంది. మీ జర్నల్ దాన్ని మళ్ళీ తానే వాడుతుంది.
 
 journal.window.thinking.copy.confidential.processing.isn.t.on.yet = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా ఆన్ కాలేదు. సేవల పోర్టల్‌లో ఆన్ చేయడం పూర్తి చేయండి, ఇంకా వేచి ఉండగా మీ జర్నల్ దానంతట అదే దాన్ని పూర్తి చేస్తుంది.
 
@@ -2032,7 +2032,7 @@ journal.window.thinking.copy.couldn.t.sign.out.of.chatgpt = ChatGPT నుండ
 
 journal.window.thinking.copy.couldn.t.start.signing.in.try = సైన్ ఇన్ స్టార్ట్ చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.thinking.copy.couldn.t.tell.why.local.setup = లోకల్ సెటప్ ఎందుకు ఆగిందో చెప్పలేకపోయింది. వివరాల కోసం డయాగ్నస్టిక్ కన్సోల్‌ను సరిచూడండి.
+journal.window.thinking.copy.couldn.t.tell.why.local.setup = లోకల్ సెటప్ ఎందుకు ఆగిందో తెలియలేదు. వివరాల కోసం డయాగ్నస్టిక్ కన్సోల్ చూడండి.
 
 journal.window.thinking.copy.couldn.t.verify.the.service.nothing = సేవను ధృవీకరించలేకపోయింది. ఏమీ పంపడం లేదు.
 
@@ -2104,7 +2104,7 @@ journal.window.thinking.copy.local.thinking.couldn.t.start = లోకల్ ఆ
 
 journal.window.thinking.copy.local.thinking.is.ready = లోకల్ ఆలోచన సిద్ధంగా ఉంది
 
-journal.window.thinking.copy.local.thinking.is.recovering = లోకల్ ఆలోచన రీస్టోర్ అవుతోంది
+journal.window.thinking.copy.local.thinking.is.recovering = లోకల్ ఆలోచన మళ్ళీ పని చేయడానికి ప్రయత్నిస్తోంది
 
 journal.window.thinking.copy.local.thinking.is.still.running = లోకల్ ఆలోచన ఇంకా నడుస్తోంది
 
@@ -2130,7 +2130,7 @@ journal.window.thinking.copy.model.id = మోడల్ ఐడి
 
 journal.window.thinking.copy.needs.attention = శ్రద్ధ కావాలి
 
-journal.window.thinking.copy.no.content.is.retained.no.human = ఏ కంటెంట్‌నూ ఉంచబడదు · ఏ మనిషీ దాన్ని సమీక్షించదు · శిక్షణకు ఏదీ వాడబడదు
+journal.window.thinking.copy.no.content.is.retained.no.human = కంటెంట్ నిల్వ ఉండదు · ఎవరూ దాన్ని సమీక్షించరు · శిక్షణకు ఏదీ వాడరు
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = మీ జర్నల్ కంప్యూటర్‌లో కాదా?
 
