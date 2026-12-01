@@ -1084,7 +1084,7 @@ journal.window.agents.visible.text.these.addresses.can.change.when.this = diese 
 
 journal.window.agents.visible.text.these.links.open.the.corresponding.journal = diese Links öffnen den zugehörigen Datensatz im Journal. der Aktivitätseintrag speichert Koordinaten und einen Fingerabdruck, nicht eine zweite Kopie des Inhalts.
 
-journal.window.agents.visible.text.this.address.goes.into.public.certificate = diese Adresse geht endgültig in öffentliche Zertifikatsprotokolle.
+journal.window.agents.visible.text.this.address.goes.into.public.certificate = diese Adresse bleibt dauerhaft in öffentlichen Zertifikatsprotokollen.
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = dieser Code ist nicht mehr offen. wenn du ihn eingegeben hast, beende es auf der Seite deines Journals in deinem Browser.
 
@@ -1100,7 +1100,7 @@ journal.window.agents.visible.text.turn.it.on = einschalten
 
 journal.window.agents.visible.text.turn.this.on.for.agents.on = schalte das für Agenten auf anderen Geräten in deinem WLAN oder VPN ein, wie Tailscale. solange es an ist, erreicht jedes Gerät im selben Netzwerk seine Adressen, auch im WLAN eines Cafés oder Hotels. ein Agent liest nichts, bis du ihn mit einem Kopplungscode verbindest und wählst, was er sehen darf.
 
-journal.window.agents.visible.text.two.records.at.your.dns.host = zwei Datensätze bei deinem DNS-Host
+journal.window.agents.visible.text.two.records.at.your.dns.host = zwei DNS-Einträge bei deinem DNS-Host
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = bis es das kann, bleiben diese Adressen geschlossen. deine verbundenen Agenten und was jeder sehen darf ändern sich nicht.
 
@@ -1136,9 +1136,9 @@ journal.window.agents.visible.text.your.journal.can.t.read.this = dein Journal k
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = die Adressen deines Journals in deinem Netzwerk konnten nicht geöffnet werden. es versucht es weiter von selbst.
 
-journal.window.agents.visible.text.your.journal.couldn.t.read.its = seine Erinnerungen konnten nicht gelesen werden.
+journal.window.agents.visible.text.your.journal.couldn.t.read.its = dein Journal konnte seine Erinnerungen nicht lesen.
 
-journal.window.agents.visible.text.your.journal.couldn.t.read.these = diese Erinnerungen konnten nicht gelesen werden.
+journal.window.agents.visible.text.your.journal.couldn.t.read.these = dein Journal konnte diese Erinnerungen nicht lesen.
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = dein Journal macht das selbst. du kannst diese Seite verlassen; auf einem Telefon lass die App offen und im Vordergrund.
 
@@ -1148,7 +1148,7 @@ journal.window.agents.visible.text.your.journal.is.asking.solstone.me = dein Jou
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = dein Journal öffnet seine Adressen in deinem Netzwerk wieder.
 
-journal.window.agents.visible.text.your.journal.lost.its.certificate.registration = dein Journal hat seine Zertifikatsregistrierung verloren. ersetze sie, dann aktualisiere den CAA-Datensatz auf die neue Zeile unten.
+journal.window.agents.visible.text.your.journal.lost.its.certificate.registration = dein Journal hat seine Zertifikatsregistrierung verloren. ersetze sie und aktualisiere dann den CAA-Eintrag mit der neuen Zeile unten.
 
 journal.window.agents.visible.text.your.journal.records.each.request.you = dein Journal hält jede Anfrage fest. du kannst jederzeit ändern, was er sehen darf, oder ihn trennen.
 
@@ -1156,9 +1156,9 @@ journal.window.agents.visible.text.your.journal.s.address = Adresse deines Journ
 
 journal.window.agents.visible.text.your.journal.s.certificate.for.these = das Zertifikat deines Journals für diese Adressen hat diesen SHA-256-Fingerabdruck:
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has = die Einstellungsdatei deines Journals hat dafür einen Wert, den sie nicht versteht, deshalb bleibt das aus. einschalten ersetzt diesen Wert.
+journal.window.agents.visible.text.your.journal.s.settings.file.has = in der Einstellungsdatei steht ein Wert, den dein Journal nicht erkennt. deshalb bleibt die Funktion aus. wenn du sie einschaltest, ersetzt du den Wert.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = die Einstellungsdatei deines Journals hat dafür einen Wert, den sie nicht versteht, deshalb bleiben Agenten auf diesem Gerät draußen. einschalten ersetzt diesen Wert.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = in der Einstellungsdatei deines Journals steht dafür ein Wert, den das Journal nicht erkennt. deshalb lässt es Agenten auf diesem Gerät nicht zu. einschalten ersetzt diesen Wert.
 
 journal.window.agents.visible.text.your.server = dein Server
 
@@ -1170,7 +1170,7 @@ journal.window.agents.window.explanation.a.key.you.created.anyone.holding = ein 
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = ein neuerer Code wurde erstellt, dieser gilt nicht mehr. erstell hier einen neuen, dann verbind erneut von deinem Agenten aus.
 
-journal.window.agents.window.explanation.add.the.address.where.your.agent = füg die Adresse hinzu, unter der dein Agent nach einem MCP-Server fragt, und bitt ihn, sich zu verbinden. hat er sie schon, bitt ihn, sich erneut zu verbinden.
+journal.window.agents.window.explanation.add.the.address.where.your.agent = trag die Adresse dort ein, wo dein Agent nach einem MCP-Server fragt, und bitte ihn, sich zu verbinden. kennt er die Adresse schon, bitte ihn erneut darum.
 
 journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = Agenten überall, wie Claude im Web, erreichen dein Journal unter seiner eigenen Adresse, über ein Relay, das { $slot1 } für dich betreibt.
 
@@ -1178,7 +1178,7 @@ journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at =
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = Agenten können dein Journal über solstone.me erreichen.
 
-journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = Agenten auf diesem Gerät, und überall über solstone.me, können dein Journal erreichen.
+journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = Agenten auf diesem Gerät und überall über solstone.me können dein Journal erreichen.
 
 journal.window.agents.window.explanation.agents.on.this.device.can.reach = Agenten auf diesem Gerät können dein Journal erreichen.
 
@@ -1206,7 +1206,7 @@ journal.window.agents.window.explanation.connected.to.your.server = mit deinem S
 
 journal.window.agents.window.explanation.connecting.to.the.relay = wird mit dem Relay verbunden
 
-journal.window.agents.window.explanation.delete.the.a.record.at.your = lösch zuerst den A-Datensatz bei deinem DNS-Host, dann den CAA-Datensatz, oder beide zusammen. lass den A-Datensatz nicht auf einen Server zeigen, den du nicht mehr hast.
+journal.window.agents.window.explanation.delete.the.a.record.at.your = lösch beim DNS-Host zuerst den A-Eintrag, dann den CAA-Eintrag, oder lösch beide zusammen. lass den A-Eintrag nicht auf einen Server zeigen, den du nicht mehr hast.
 
 journal.window.agents.window.explanation.getting.a.certificate.for.it.its = für die Adresse wird ein Zertifikat angefordert (weniger als eine Minute). sein Schlüssel verlässt dieses Gerät nie.
 
@@ -1234,7 +1234,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = an, wartet auf dic
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = von { $slot1 } betrieben
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = im Browser gekoppelt. er kann lesen, was er sehen darf, bis du ihn pausierst oder trennst. wenn er 30 Tage lang dein Journal nicht nutzt, pausiert er, bis du ihn fortsetzt.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = im Browser gekoppelt. der Agent darf lesen, was du freigibst, bis du ihn pausierst oder trennst. nutzt er dein Journal 30 Tage nicht, pausiert der Zugriff, bis du ihn fortsetzt.
 
 journal.window.agents.window.explanation.paused.after.days.unused = pausiert nach 30 Tagen ohne Nutzung
 
@@ -1264,11 +1264,11 @@ journal.window.agents.window.explanation.turn.off.agents.on.this.device = Agente
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = verwend diese Adresse nur für einen Agenten auf dem Gerät deines Journals. für einen auf einem anderen Gerät schalte Agenten in deinem Netzwerk ein und nimm eine Netzwerkadresse.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.all = nicht alle davon konnten gelesen werden. die anderen stehen unten.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.all = dein Journal konnte nicht alle lesen. die übrigen stehen unten.
 
-journal.window.agents.window.explanation.your.journal.couldn.t.read.these = diese Erinnerungen konnten nicht gelesen werden.
+journal.window.agents.window.explanation.your.journal.couldn.t.read.these = dein Journal konnte diese Erinnerungen nicht lesen.
 
-journal.window.agents.window.explanation.your.journal.holds.its.own.private = dein Journal hält seinen eigenen privaten Schlüssel. das Relay gibt verschlüsselte Bytes weiter, für es unlesbar. { $slot1 } sieht, dass es eine verschlüsselte Verbindung gab.
+journal.window.agents.window.explanation.your.journal.holds.its.own.private = dein Journal hält seinen eigenen privaten Schlüssel. das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { $slot1 } sieht, dass eine verschlüsselte Verbindung bestand.
 
 journal.window.agents.window.explanation.your.journal.s.addresses.on.your = die Adressen deines Journals in deinem Netzwerk sind gerade nicht offen.
 
@@ -1284,13 +1284,13 @@ journal.window.agents.window.state.text.another.agent = ein anderer Agent
 
 journal.window.agents.window.state.text.anywhere.through.solstone.me = überall über solstone.me
 
-journal.window.agents.window.state.text.both.records.found = beide Datensätze gefunden
+journal.window.agents.window.state.text.both.records.found = beide DNS-Einträge gefunden
 
 journal.window.agents.window.state.text.change.address = Adresse ändern
 
 journal.window.agents.window.state.text.closed.here = hier geschlossen
 
-journal.window.agents.window.state.text.couldn.t.complete = das Abschließen ist nicht gelungen
+journal.window.agents.window.state.text.couldn.t.complete = konnte nicht abgeschlossen werden
 
 journal.window.agents.window.state.text.disconnect.agent = Agenten trennen
 
@@ -1334,7 +1334,7 @@ journal.window.briefing.coverage.location = { $count ->
 
 journal.window.briefing.coverage.note = Nicht in diesem Briefing: { $items }.
 
-journal.window.briefing.coverage.pulse = die letzte laufende Zusammenfassung
+journal.window.briefing.coverage.pulse = die zuletzt aktualisierte Zusammenfassung
 
 journal.window.briefing.coverage.stories = { $count ->
         [one] die Geschichte einer Aktivität
@@ -1359,7 +1359,7 @@ journal.window.briefing.gap.location = { $count ->
        *[other] ausgelassene Ortseinträge: { $count }.
     }
 
-journal.window.briefing.gap.pulse = der letzte Puls
+journal.window.briefing.gap.pulse = der neueste Puls
 
 journal.window.briefing.gap.stories = { $count ->
         [one] ausgelassene Aktivitätsgeschichte: { $count }.
@@ -1382,7 +1382,7 @@ journal.window.describe.notification.blocked.provider.key.missing = dein KI-Anbi
 
 journal.window.describe.notification.blocked.title = Bildschirmbeschreibungen warten
 
-journal.window.oauth.callback.failure = die Anmeldung ist nicht fertig. geh zurück zu deinem Journal und versuch es noch einmal
+journal.window.oauth.callback.failure = die Anmeldung wurde nicht abgeschlossen. geh zurück zu deinem Journal und versuch es erneut
 
 journal.window.oauth.callback.success = angemeldet. du kannst diesen Tab schließen und zu deinem Journal zurückgehen
 
@@ -1434,11 +1434,11 @@ journal.window.oauth.facets.empty = dein Journal hat noch keine Facetten.
 
 journal.window.oauth.reconnect.body = dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name }.
 
-journal.window.oauth.reconnect.body.live = dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name }. der jetzt verbundene hört auf zu funktionieren.
+journal.window.oauth.reconnect.body.live = dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name }. die bisherige Verbindung funktioniert dann nicht mehr.
 
 journal.window.oauth.reconnect.body.live.memories = { $quantity ->
-        [one] dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name } und kann seine { $memory_count } Erinnerung abrufen. der jetzt verbundene hört auf zu funktionieren.
-       *[other] dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name } und kann seine { $memory_count } Erinnerungen abrufen. der jetzt verbundene hört auf zu funktionieren.
+        [one] dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name } und kann seine { $memory_count } Erinnerung abrufen. die bisherige Verbindung funktioniert dann nicht mehr.
+       *[other] dein Code stimmt überein. du hast ihn in deinem Journal für diesen Agenten erstellt, also verbindet er sich wieder als { $agent_name } und kann seine { $memory_count } Erinnerungen abrufen. die bisherige Verbindung funktioniert dann nicht mehr.
     }
 
 journal.window.oauth.reconnect.body.memories = { $quantity ->
@@ -1482,13 +1482,13 @@ journal.window.sol.link.capability.runtime.unavailable = die Journal-App stellt 
 
 journal.window.stats.accessible.name.day.token.activity.rollup = 30-Tage-Überblick der Token-Aktivität
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = Vergleich von generate und cogitate
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = Vergleich: Generieren und Nachdenken
 
 journal.window.stats.accessible.name.model.token.activity.table = Tabelle der Token-Aktivität je Modell
 
 journal.window.stats.accessible.name.provider.token.activity.table = Tabelle der Token-Aktivität je Anbieter
 
-journal.window.stats.accessible.name.selected.token.day = gewählter Token-Tag
+journal.window.stats.accessible.name.selected.token.day = gewählter Tag für die Token-Aktivität
 
 journal.window.stats.activities.accessible = Balkendiagramm der Aktivitätszahlen über die letzten 30 Tage
 
@@ -1566,7 +1566,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categor
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }
+journal.window.stats.chart.day = { $day }.{ $slot1 }{ $month }
 
 journal.window.stats.chart.empty = Keine Daten verfügbar
 
@@ -1616,7 +1616,7 @@ journal.window.stats.heatmap.hour.am = { $hour }{ $slot1 }vorm.
 
 journal.window.stats.heatmap.hour.pm = { $hour }{ $slot1 }nachm.
 
-journal.window.stats.heatmap.midnight = 12 vorm.
+journal.window.stats.heatmap.midnight = Mitternacht
 
 journal.window.stats.heatmap.narrow.empty = noch keine Aktivität für ein Diagramm.
 
@@ -1626,7 +1626,7 @@ journal.window.stats.heatmap.narrow.peak.weekday = deine geschäftigste Stunde i
 
 journal.window.stats.heatmap.narrow.peak.weekend = deine geschäftigste Stunde ist ungefähr um { $weekend_hour } an Wochenenden. das Stundenraster braucht einen breiteren Bildschirm.
 
-journal.window.stats.heatmap.noon = 12 nachm.
+journal.window.stats.heatmap.noon = Mittag
 
 journal.window.stats.heatmap.six.am = 6 vorm.
 
@@ -1701,9 +1701,9 @@ journal.window.stats.tokens.exact.ids = exakte Modell-IDs
 
 journal.window.stats.tokens.index.error = der 30-Tage-Verlauf ist nicht verfügbar. der gewählte Tag ist weiterhin verfügbar.
 
-journal.window.stats.tokens.kind.cogitate = cogitate
+journal.window.stats.tokens.kind.cogitate = Nachdenken
 
-journal.window.stats.tokens.kind.generate = generate
+journal.window.stats.tokens.kind.generate = Generieren
 
 journal.window.stats.tokens.model.single = ein Modell an diesem Tag:{ $slot1 }{ $model }.
 
@@ -1782,11 +1782,11 @@ journal.window.talent.pulse.gap.activity.id = abgeschlossene Aktivität ohne Fac
 
 journal.window.talent.pulse.gap.activity.missing = Aktivitätsdatensatz nicht gefunden: { $facet }/{ $activity }
 
-journal.window.talent.pulse.gap.awareness.current = aktuelles Bewusstsein konnte nicht gelesen werden: { $error }
+journal.window.talent.pulse.gap.awareness.current = der aktuelle Awareness-Stand konnte nicht gelesen werden: { $error }
 
-journal.window.talent.pulse.gap.awareness.import = Import-Bewusstsein konnte nicht gelesen werden: { $error }
+journal.window.talent.pulse.gap.awareness.import = der Awareness-Stand des Imports konnte nicht gelesen werden: { $error }
 
-journal.window.talent.pulse.gap.day = abgeschlossene Einheit ohne Quelltag
+journal.window.talent.pulse.gap.day = abgeschlossene Einheit ohne ursprüngliches Datum
 
 journal.window.talent.pulse.gap.recent = jüngste Entitäten konnten nicht gelesen werden: { $error }
 
@@ -1796,11 +1796,11 @@ journal.window.talent.pulse.gap.segment.missing = abgeschlossenes Segment { $seg
 
 journal.window.talent.pulse.gap.segment.summary = keine Aktivitätszusammenfassung für das Segment { $segment }
 
-journal.window.talent.pulse.gap.sense.invalid = ungültiger Wahrnehmungsnachweis für das Segment { $segment }
+journal.window.talent.pulse.gap.sense.invalid = ungültige sense-Daten für das Segment { $segment }
 
-journal.window.talent.pulse.gap.sense.limit = der Wahrnehmungsnachweis für das Segment { $segment } konnte nicht gelesen werden: die Wahrnehmungseinschätzung überschreitet das Kontextlimit
+journal.window.talent.pulse.gap.sense.limit = sense-Daten für das Segment { $segment } konnten nicht gelesen werden: die Auswertung überschreitet das Kontextlimit
 
-journal.window.talent.pulse.gap.sense.read = der Wahrnehmungsnachweis für das Segment { $segment } konnte nicht gelesen werden: { $error }
+journal.window.talent.pulse.gap.sense.read = sense-Daten für das Segment { $segment } konnten nicht gelesen werden: { $error }
 
 journal.window.talent.pulse.title.unavailable = Zusammenfassung nicht verfügbar
 
@@ -1834,7 +1834,7 @@ journal.window.thinking.accessible.name.provider = Anbieter
 
 journal.window.thinking.accessible.name.provider.choices = Anbieterauswahl
 
-journal.window.thinking.accessible.name.show.the.last = letzte anzeigen
+journal.window.thinking.accessible.name.show.the.last = Zeitraum
 
 journal.window.thinking.accessible.name.thinking.options = Denkoptionen
 
@@ -1854,15 +1854,15 @@ journal.window.thinking.brain.age.s = { $age } s
 
 journal.window.thinking.brain.cant.run.local = der Computer deines Journals kann lokales Denken nicht ausführen
 
-journal.window.thinking.brain.register.mismatch = Messung des Dienstes{ $slot1 }{ $register }{ $slot2 }stimmt nicht mit dem veröffentlichten Wert überein
+journal.window.thinking.brain.register.mismatch = der Messwert des Dienstes{ $slot1 }{ $register }{ $slot2 }weicht vom veröffentlichten Wert ab
 
 journal.window.thinking.brain.unsupported = vertrauliche Verarbeitung gibt es unter Windows noch nicht
 
 journal.window.thinking.budget.choice.tokens = { $token_budget } Tokens
 
-journal.window.thinking.budget.endpoint.current = Denkraum { $token_budget }
+journal.window.thinking.budget.endpoint.current = Spielraum fürs Denken { $token_budget }
 
-journal.window.thinking.budget.key.current = Denkbudget { $token_budget }
+journal.window.thinking.budget.key.current = Token-Budget fürs Denken { $token_budget }
 
 journal.window.thinking.button.label.cancel = abbrechen
 
@@ -1878,9 +1878,9 @@ journal.window.thinking.button.label.choose.gemini = Gemini wählen
 
 journal.window.thinking.button.label.choose.gpt = GPT wählen
 
-journal.window.thinking.button.label.clear.endpoint = endpoint leeren
+journal.window.thinking.button.label.clear.endpoint = Adresse löschen
 
-journal.window.thinking.button.label.clear.key = Schlüssel leeren
+journal.window.thinking.button.label.clear.key = Schlüssel löschen
 
 journal.window.thinking.button.label.close = schließen
 
@@ -1902,7 +1902,7 @@ journal.window.thinking.button.label.run.log = Laufprotokoll
 
 journal.window.thinking.button.label.runs = Läufe
 
-journal.window.thinking.button.label.save.endpoint = endpoint speichern
+journal.window.thinking.button.label.save.endpoint = Adresse speichern
 
 journal.window.thinking.button.label.setup = einrichten
 
@@ -1950,7 +1950,7 @@ journal.window.thinking.copy.any.openai.compatible.url.your.server = jede OpenAI
 
 journal.window.thinking.copy.available = verfügbar
 
-journal.window.thinking.copy.bring.your.own.model.sol.pbc = nimm dein eigenes Modell mit. { $slot1 } ist nie im Pfad. dein Schlüssel oder deine Anmeldung bleibt in deinem Journal.
+journal.window.thinking.copy.bring.your.own.model.sol.pbc = nutze dein eigenes Modell. { $slot1 } ist nie an der Verbindung beteiligt. Schlüssel oder Anmeldung bleibt in deinem Journal.
 
 journal.window.thinking.copy.can.t.reach.confidential.processing.right = vertrauliche Verarbeitung ist gerade nicht erreichbar. es wird nichts gesendet.
 
@@ -1984,13 +1984,13 @@ journal.window.thinking.copy.checking.the.selected.model.and.your = das gewählt
 
 journal.window.thinking.copy.claude.key = Claude-Schlüssel
 
-journal.window.thinking.copy.clear.key = Schlüssel leeren
+journal.window.thinking.copy.clear.key = Schlüssel löschen
 
 journal.window.thinking.copy.confidential.processing = vertrauliche Verarbeitung
 
 journal.window.thinking.copy.confidential.processing.is.available = vertrauliche Verarbeitung ist verfügbar.
 
-journal.window.thinking.copy.confidential.processing.isn.t.active.for = vertrauliche Verarbeitung ist für deine Anmeldung nicht mehr aktiv, deshalb sendet dein Journal dein Denken nicht an sie. das Diensteportal zeigt, wie du sie zurückbekommst, und dein Journal holt sie von selbst wieder.
+journal.window.thinking.copy.confidential.processing.isn.t.active.for = vertrauliche Verarbeitung ist für deine Anmeldung nicht mehr aktiv. dein Journal sendet dafür nichts mehr an den Dienst. im Diensteportal steht, wie du sie wieder aktivierst. dein Journal nutzt sie dann von selbst wieder.
 
 journal.window.thinking.copy.confidential.processing.isn.t.on.yet = vertrauliche Verarbeitung ist noch nicht an. schalte es im Diensteportal fertig ein, und dein Journal macht es von selbst fertig, solange es noch wartet.
 
@@ -2018,11 +2018,11 @@ journal.window.thinking.copy.couldn.t.finish.the.download.for = Herunterladen f�
 
 journal.window.thinking.copy.couldn.t.load.your.chatgpt.models = deine ChatGPT-Modelle konnten nicht geladen werden. lade diese Seite neu und versuch es erneut.
 
-journal.window.thinking.copy.couldn.t.reach.the.endpoint = der endpoint war nicht erreichbar
+journal.window.thinking.copy.couldn.t.reach.the.endpoint = die Adresse war nicht erreichbar
 
 journal.window.thinking.copy.couldn.t.reach.your.journal.just = dein Journal war gerade eben nicht erreichbar. wird noch geprüft…
 
-journal.window.thinking.copy.couldn.t.read.gpu.memory.on = GPU-Arbeitsspeicher am Computer deines Journals konnte nicht gelesen werden. versuch in einem Moment noch einmal zu prüfen.
+journal.window.thinking.copy.couldn.t.read.gpu.memory.on = GPU-Arbeitsspeicher deines Journal-Computers war nicht lesbar. prüf gleich noch einmal.
 
 journal.window.thinking.copy.couldn.t.refresh.the.local.status = die lokale Statusprüfung konnte nicht aktualisiert werden. es startet keinen Ersatz, bevor die Prüfung zurück ist.
 
@@ -2088,7 +2088,7 @@ journal.window.thinking.copy.loading = wird geladen...
 
 journal.window.thinking.copy.local = lokal
 
-journal.window.thinking.copy.local.couldn.t.finish.changing.state = lokal konnte die Zustandsänderung nicht abschließen
+journal.window.thinking.copy.local.couldn.t.finish.changing.state = Statuswechsel für lokales Denken nicht abgeschlossen
 
 journal.window.thinking.copy.local.setup.didn.t.finish = die lokale Einrichtung wurde nicht abgeschlossen
 
