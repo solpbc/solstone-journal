@@ -1184,7 +1184,7 @@ journal.window.backup.status.window.explanation.another.copy.of.your.journal.too
 
 journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = la copia de seguridad está activada. no se conoce el último intento.
 
-journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = el estado de la copia de seguridad no está disponible por ahora.
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = el estado de la copia de seguridad no está disponible ahora mismo.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = desde esta computadora, la copia de seguridad cifrada no se conecta al almacenamiento.
 
@@ -1253,7 +1253,7 @@ journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = un
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me ya está en funcionamiento
 
-journal.window.handoff.sme.consent.link.prepare.failed.detail = no se pudo iniciar la activación de solstone.me. vuelve a intentarlo.
+journal.window.handoff.sme.consent.link.prepare.failed.detail = no se pudo empezar a activar solstone.me. vuelve a intentarlo.
 
 journal.window.handoff.sme.outcome.guidance.expired = la solicitud no se permitió dentro de unos quince minutos. vuelve a activar solstone.me cuando quieras.
 
@@ -1331,7 +1331,7 @@ journal.window.import.body.facet.apple.ask.unmute = tu faceta del cuerpo está s
 
 journal.window.import.body.facet.apple.files.named = esta exportación se archiva en { $facet_name }, incluidas las actividades que ya aparecen en la página de actividades. la vista previa indica cuántas podrían cambiar de faceta como máximo.
 
-journal.window.import.body.facet.apple.no.means = si dices que no, los entrenamientos nuevos y los datos de sueño no aparecen en actividades ni llegan a agentes limitados a ciertas facetas. sí aparecen en la búsqueda y la app del cuerpo.
+journal.window.import.body.facet.apple.no.means = si dices que no, los nuevos entrenamientos y datos de sueño no aparecen en actividades. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
 
 journal.window.import.body.facet.apple.none.hint = los entrenamientos y el sueño nuevos de esta importación no aparecen en la página de actividades, y los agentes limitados a algunas facetas no los ven. la búsqueda y la app del cuerpo sí los muestran.
 
@@ -1349,7 +1349,7 @@ journal.window.import.body.facet.shared.heading = faceta
 
 journal.window.import.body.facet.shared.no = no
 
-journal.window.import.body.facet.shared.no.means = si dices que no, los nuevos entrenamientos no aparecen en actividades ni generan personas o cosas. los agentes con acceso a ciertas facetas no los ven. sí aparecen en la búsqueda y la app del cuerpo.
+journal.window.import.body.facet.shared.no.means = si dices que no, los nuevos entrenamientos no aparecen en actividades ni se extraen personas o cosas de ellos. los agentes limitados a ciertas facetas no los verán. la búsqueda y la app del cuerpo sí los muestran.
 
 journal.window.import.body.facet.shared.none.hint = los nuevos entrenamientos de esta importación no aparecen en actividades ni generan personas o cosas. los agentes con acceso a ciertas facetas no los ven. sí aparecen en la búsqueda y la app del cuerpo.
 
@@ -1487,11 +1487,11 @@ journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.ow
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y espera en la papelera. después se borra. puedes recuperarla hasta entonces.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera. después se borra. puedes recuperarla hasta entonces.
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = salen de tu diario ahora y no se pueden recuperar.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = salen de tu diario ahora y esperan en la papelera; después se borran. puedes recuperar cada una hasta entonces.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = salen de tu diario ahora y se quedan en la papelera. después se borran. puedes recuperar cada una hasta entonces.
 
 journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = parte de lo que trajeron puede quedarse, porque una importación anterior de tu diario lo trajo primero. queda con esa importación.
 
@@ -2164,7 +2164,7 @@ journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = tu d
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = los entrenamientos que trajo
 
-journal.window.import.import.source.names.audio.archive.audio.archive = archivo comprimido de audio
+journal.window.import.import.source.names.audio.archive.audio.archive = paquete de audio
 
 journal.window.import.import.source.names.audio.audio.folder = carpeta de audio
 
@@ -3287,7 +3287,7 @@ journal.window.import.strings.owner.identity.differs.owner.identity.differs = la
 
 journal.window.import.strings.pending.pending = pendiente
 
-journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = sin fecha en la foto · se usó la hora de importación
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = sin fecha en la foto · colocada a la hora de la importación
 
 journal.window.import.strings.preparing.preview.preparing.preview = preparando la vista previa…
 
@@ -3465,7 +3465,7 @@ journal.window.import.visible.text.starting = iniciando
 
 journal.window.import.visible.text.status.unavailable = estado no disponible
 
-journal.window.import.visible.text.still.working = todavía trabajando…
+journal.window.import.visible.text.still.working = todavía en curso…
 
 journal.window.import.visible.text.the.zip.includes.your.settings.and = el ZIP incluye tu configuración y tus credenciales. omite registros de procesamiento, índices y cachés reconstruibles, bloqueos y archivos temporales. la fusión conserva los ajustes y conexiones del diario de destino.
 
