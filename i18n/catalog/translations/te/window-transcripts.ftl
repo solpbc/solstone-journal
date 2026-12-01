@@ -2487,9 +2487,9 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = మీరు ఇంపోర్ట్ చేసినవి
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = అప్పటి నుండి ఇప్పటికే ట్రాష్‌లో ఉన్నది అంతా, ట్రాష్ తన తేదీని ఉంచుకుంటుంది
+journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = ఆ కాలానికి చెందినవి ఇప్పటికే ట్రాష్‌లో ఉంటే, వాటి తేదీ అలాగే ఉంటుంది
 
-journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = వాటిని తరలించడానికి, అవి పూర్తయ్యాక ఈ కాలాన్ని మళ్ళీ తొలగించండి.
+journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = వాటిని తరలించాలంటే, అవి సిద్ధమైన తర్వాత ఈ కాలాన్ని మళ్ళీ తొలగించండి.
 
 journal.window.transcripts.consent.stretch.copy.location.location = లొకేషన్
 
@@ -2501,17 +2501,17 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = దాని నుండి చేసిన కార్యకలాపాలు, సారాంశాలు మరియు ఎంటిటీలు, అవి తుడిచివేయబడవు, ఇంకా ప్రస్తావించవచ్చు
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = దాని నుండి చేసిన కార్యకలాపాలు దాన్ని ఇప్పుడు డ్రాప్ చేస్తాయి, దాని రోజుల, వారాల రాతలు సెర్చ్ నుండి వెళ్తాయి. మీ జర్నల్ మిగిలిన దాని నుండి వాటిని మళ్ళీ రాస్తుంది, మీరు ఎంచుకున్న ఆలోచనతో. గుర్తించిన ఎంటిటీలు కూడా దాన్ని డ్రాప్ చేస్తాయి, దాని గొంతు నమూనాలు ఏవైనా మీ తెలిసిన గొంతుల నుండి వెళ్తాయి.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ఆ కాలం ఆధారంగా చేసిన కార్యకలాపాలు ఇప్పుడే ఆ సూచనను డ్రాప్ చేస్తాయి. ఆ రోజుల, వారాల నివేదికలు సెర్చ్‌లో కనిపించవు. మిగిలిన దానితో, మీరు ఎంచుకున్న ఆలోచనతో, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. గుర్తించిన ఎంటిటీలు కూడా ఆ సూచనను డ్రాప్ చేస్తాయి. తెలిసిన గొంతుల నుంచి ఆ కాలపు నమూనాలు పోతాయి.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ఆ సమయం గురించి మీ ఏజెంట్‌లు సేవ్ చేసిన జ్ఞాపకాలు
 
-journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal = మీ జర్నల్‌లోని ఇతరవి
+journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal = మీ జర్నల్‌లోని ఇతర అంశాలు
 
-journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working = మీ జర్నల్ ఇంకా చేస్తున్న పని ఏదైనా
+journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working = మీ జర్నల్ ఇంకా ప్రాసెస్ చేస్తున్నవి
 
-journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now = అదంతా ఇప్పుడు మీ జర్నల్ నుండి వెళ్తుంది, మరియు రీస్టోర్ చేయలేరు.
+journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now = అవన్నీ ఇప్పుడే మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
-journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now.variant2 = అదంతా ఇప్పుడు మీ జర్నల్ నుండి వెళ్తుంది, ట్రాష్‌లో ఒక అంశంగా వేచి ఉంటుంది, తర్వాత అది తుడిచివేయబడుతుంది. అప్పటి వరకు రీస్టోర్ చేయవచ్చు.
+journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now.variant2 = అవన్నీ ఇప్పుడే మీ జర్నల్ నుంచి ట్రాష్‌కు ఒకే అంశంగా వెళ్తాయి. తర్వాత తుడిచివేయబడతాయి. అప్పటివరకు రీస్టోర్ చేయవచ్చు.
 
 journal.window.transcripts.consent.stretch.copy.screen.screen = స్క్రీన్
 
@@ -2539,23 +2539,23 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = వీటిలో ఒక ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్‌లు ఉంటే, ఇంపోర్ట్, అది ఉంచిన ఏ ఫైల్ అయినా, ట్రాష్‌లో ఉన్న దాని సెగ్మెంట్‌లు ఏవైనా వాటితో కలిసి తుడిచివేయబడతాయి.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు వాటిని కూడా వదులుతాయి, వాటి నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు కూడా ఆ సెగ్మెంట్‌ల సూచనలను డ్రాప్ చేస్తాయి. తెలిసిన గొంతుల నుంచి ఆ సెగ్మెంట్‌ల నమూనాలు పోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు. వాటిపై మీ జర్నల్ రాసినదానిలో ఆ సెగ్మెంట్‌ల ప్రస్తావన ఉండొచ్చు.
 
-journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = ఇది ప్రతి సెగ్మెంట్ సొంతదాన్ని తుడిచివేస్తుంది:
+journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = ఇది ప్రతి సెగ్మెంట్‌కు చెందిన డేటాను తుడిచివేస్తుంది:
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = ఇప్పుడు తుడిచివేయండి
 
-journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి, రీస్టోర్ చేయలేరు.
+journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = అవి ఇప్పుడే మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = వాటి నుండి తయారైన కార్యకలాపాలు ఇప్పుడు వాటిని డ్రాప్ చేస్తాయి, మరియు వాటి రోజులు మరియు వారాల రాతలు సెర్చ్ నుండి వెళ్తాయి. మీ జర్నల్ తర్వాత మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ఆ సెగ్మెంట్‌ల ఆధారంగా చేసిన కార్యకలాపాలు ఇప్పుడే వాటి సూచనలను డ్రాప్ చేస్తాయి. ఆ రోజుల, వారాల నివేదికలు సెర్చ్‌లో కనిపించవు. మిగిలిన దానితో, మీరు ఎంచుకున్న ఆలోచనతో, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = గుర్తించిన ఎంటిటీలు దీన్ని కూడా వదులుతాయి, దాని నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = గుర్తించిన ఎంటిటీలు కూడా ఆ సెగ్మెంట్ సూచనను డ్రాప్ చేస్తాయి. తెలిసిన గొంతుల నుంచి ఆ సెగ్మెంట్ నమూనాలు పోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి. వాటిపై మీ జర్నల్ రాసినదానిలో ఆ సెగ్మెంట్ ప్రస్తావన ఉండొచ్చు.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = గుర్తించిన ఎంటిటీలు దీన్ని కూడా వదులుతాయి, దాని నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = గుర్తించిన ఎంటిటీలు కూడా ఆ సెగ్మెంట్ సూచనను డ్రాప్ చేస్తాయి. తెలిసిన గొంతుల నుంచి ఆ సెగ్మెంట్ నమూనాలు పోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు. వాటిపై మీ జర్నల్ రాసినదానిలో ఆ సెగ్మెంట్ ప్రస్తావన ఉండొచ్చు.
 
-journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = ఇది సెగ్మెంట్ సొంతదాన్ని తుడిచివేస్తుంది:
+journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = ఇది సెగ్మెంట్‌కు చెందిన డేటాను తుడిచివేస్తుంది:
 
-journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = ఇది సెగ్మెంట్ సొంతదాన్ని తరలిస్తుంది:
+journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = ఇది సెగ్మెంట్‌కు చెందిన డేటాను తరలిస్తుంది:
 
 journal.window.transcripts.consent.trash.copy.location.location = లొకేషన్
 
@@ -2571,13 +2571,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = వీటిలో ఒక ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్‌లు ఉంటే, ఇంపోర్ట్ మరియు అది ఉంచిన ఏ ఫైల్ అయినా వాటితో కలిసి ట్రాష్‌కు వెళ్తాయి.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు వాటిని కూడా వదులుతాయి, వాటి నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు కూడా ఆ సెగ్మెంట్‌ల సూచనలను డ్రాప్ చేస్తాయి. తెలిసిన గొంతుల నుంచి ఆ సెగ్మెంట్‌ల నమూనాలు పోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి. వాటిపై మీ జర్నల్ రాసినదానిలో ఆ సెగ్మెంట్‌ల ప్రస్తావన ఉండొచ్చు.
 
-journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = ఇది ప్రతి సెగ్మెంట్ సొంతదాన్ని తరలిస్తుంది:
+journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = ఇది ప్రతి సెగ్మెంట్‌కు చెందిన డేటాను తరలిస్తుంది:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అప్పటి వరకు ప్రతిదాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = వాటి నుండి తయారైన కార్యకలాపాలు ఇప్పుడు వాటిని డ్రాప్ చేస్తాయి, మరియు వాటి రోజులు మరియు వారాల రాతలు సెర్చ్ నుండి వెళ్తాయి. మీ జర్నల్ తర్వాత మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ఆ సెగ్మెంట్‌ల ఆధారంగా చేసిన కార్యకలాపాలు ఇప్పుడే వాటి సూచనలను డ్రాప్ చేస్తాయి. ఆ రోజుల, వారాల నివేదికలు సెర్చ్‌లో కనిపించవు. మిగిలిన దానితో, మీరు ఎంచుకున్న ఆలోచనతో, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = ట్రాష్‌కు తరలించండి
 
@@ -2611,7 +2611,7 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = ఇ�
 
 journal.window.transcripts.consent.trash.copy.photo.photo = ఫోటో
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = ఇది ఇప్పుడే మీ జర్నల్ నుంచి తొలగిపోతుంది. దీన్ని రీస్టోర్ చేయలేరు.
 
 journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
@@ -2619,7 +2619,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = స్క�
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = స్క్రీన్‌షాట్
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = దాని నుండి తయారైన కార్యకలాపాలు ఇప్పుడు దాన్ని డ్రాప్ చేస్తాయి, మరియు దాని రోజు మరియు వారం రాతలు సెర్చ్ నుండి వెళ్తాయి. మీ జర్నల్ తర్వాత మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ఆ సెగ్మెంట్ ఆధారంగా చేసిన కార్యకలాపాలు ఇప్పుడే దాని సూచనను డ్రాప్ చేస్తాయి. ఆ రోజు, వారం నివేదికలు సెర్చ్‌లో కనిపించవు. మిగిలిన దానితో, మీరు ఎంచుకున్న ఆలోచనతో, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = సెగ్మెంట్‌ను తొలగించాలా?
 
@@ -2789,11 +2789,11 @@ journal.window.transcripts.granola.copy.attendees.attendees = హాజరైన
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = క్యాలెండర్ ఈవెంట్
 
-journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = { $slot1 } నోట్‌లు ఈ సమావేశం గురించి
+journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = ఈ సమావేశం గురించి { $slot1 } రాసిన నోట్‌లు
 
-journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } ఈ సమావేశానికి ట్రాన్స్క్రిప్ట్ లేదు.
+journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } వద్ద ఈ సమావేశం ట్రాన్స్క్రిప్ట్ లేదు.
 
-journal.window.transcripts.granola.copy.open.open.in.granola = { $slot1 } లో తెరవండి
+journal.window.transcripts.granola.copy.open.open.in.granola = { $slot1 }లో తెరవండి
 
 journal.window.transcripts.granola.copy.privatenotes.your.notes = మీ నోట్‌లు
 
@@ -2813,7 +2813,7 @@ journal.window.transcripts.kind.pages = పేజీలు
 
 journal.window.transcripts.kind.photos = ఫోటోలు
 
-journal.window.transcripts.link.label.open.full.body.day = పూర్తి శరీర రోజు తెరవండి
+journal.window.transcripts.link.label.open.full.body.day = ఆ రోజుకు సంబంధించిన శరీర డేటా అంతా చూడండి
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
         [one] ఈ సెగ్మెంట్ లొకేషన్ మాత్రమే ఉంచుతుంది: 1 కొలత.
@@ -2864,15 +2864,15 @@ journal.window.transcripts.media.pending.duration = నిడివి{ $slot1 }
 
 journal.window.transcripts.media.pending.raw.media = ముడి మీడియా{ $slot1 }{ $value }
 
-journal.window.transcripts.media.removal.import = మీరు దాన్ని ఇంపోర్ట్ చేసినప్పుడు రికార్డింగ్ ఉంచబడలేదు.
+journal.window.transcripts.media.removal.import = ఇంపోర్ట్ చేసినప్పుడు రికార్డింగ్‌ను ఉంచలేదు
 
-journal.window.transcripts.media.removal.offload = మీరు తొలగించారు{ $slot1 }{ $what }{ $slot2 }మీ బ్యాకప్ దాన్ని కాపీ చేసిన తర్వాత
+journal.window.transcripts.media.removal.offload = మీ బ్యాకప్{ $slot1 }{ $what }{ $slot2 }కాపీ చేసిన తర్వాత మీరు దాన్ని తొలగించారు
 
 journal.window.transcripts.media.removal.owner = మీరు తొలగించారు{ $slot1 }{ $what }
 
-journal.window.transcripts.media.removal.owner.voice = మీ జర్నల్ తొలగించింది{ $slot1 }{ $what }{ $slot2 }మీ పదాలు సేవ్ చేసిన తర్వాత
+journal.window.transcripts.media.removal.owner.voice = మీ మాటలను సేవ్ చేసిన తర్వాత మీ జర్నల్{ $slot1 }{ $what }{ $slot2 }తొలగించింది
 
-journal.window.transcripts.media.removal.policy = మీరు తొలగించారు{ $slot1 }{ $what }{ $slot2 }మీ నిలుపుదల సెట్టింగ్‌లు దాన్ని గుర్తు పెట్టిన తర్వాత
+journal.window.transcripts.media.removal.policy = మీ నిలుపుదల సెట్టింగ్‌లు{ $slot1 }{ $what }{ $slot2 }గుర్తు పెట్టిన తర్వాత మీరు దాన్ని తొలగించారు
 
 journal.window.transcripts.media.removal.unavailable = { $what }{ $slot1 }మీ జర్నల్‌లో ఇక లేదు
 
@@ -2902,7 +2902,7 @@ journal.window.transcripts.message.to.everyone = అందరికీ
 
 journal.window.transcripts.message.to.only = { $recipient } కు మాత్రమే
 
-journal.window.transcripts.message.truncated = ఈ సందేశం మిగతా భాగం ఉంచబడలేదు.
+journal.window.transcripts.message.truncated = ఈ సందేశంలో మిగిలిన భాగాన్ని ఉంచలేదు.
 
 journal.window.transcripts.message.unknown = తెలియదు
 
@@ -2951,7 +2951,7 @@ journal.window.transcripts.owner.heading.couldn.t.load.body.context = శరీ�
 
 journal.window.transcripts.owner.heading.couldn.t.load.screen.entries = స్క్రీన్ ఎంట్రీలు లోడ్ చేయలేకపోయాయి
 
-journal.window.transcripts.owner.heading.couldn.t.load.this.segment = ఈ సెగ్మెంట్ లోడ్ చేయలేకపోయింది
+journal.window.transcripts.owner.heading.couldn.t.load.this.segment = ఈ సెగ్మెంట్‌ను లోడ్ చేయలేకపోయాం
 
 journal.window.transcripts.owner.heading.no.audio.entries = ఆడియో ఎంట్రీలు లేవు
 
@@ -2995,7 +2995,7 @@ journal.window.transcripts.raw.json.summary = ముడి { $json_label }, { $s
 
 journal.window.transcripts.response.detail.day.not.found = రోజు దొరకలేదు
 
-journal.window.transcripts.response.detail.day.stream.and.segment.name.one = రోజు, ప్రవాహం మరియు సెగ్మెంట్ ఒక సెగ్మెంట్‌కు పేరు పెడతాయి
+journal.window.transcripts.response.detail.day.stream.and.segment.name.one = రోజు, ప్రవాహం, సెగ్మెంట్ కీ కలిసి ఒక సెగ్మెంట్‌ను గుర్తిస్తాయి
 
 journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = విశ్లేషణ గుర్తు సృష్టించలేకపోయింది:{ $slot1 }{ $detail }
 
@@ -3005,7 +3005,7 @@ journal.window.transcripts.response.detail.file.not.found = ఫైల్ దొ�
 
 journal.window.transcripts.response.detail.invalid.day.format = చెల్లని రోజు ఆకృతి
 
-journal.window.transcripts.response.detail.invalid.delete.body = చెల్లని తొలగింపు బాడీ
+journal.window.transcripts.response.detail.invalid.delete.body = తొలగింపు అభ్యర్థనలోని డేటా చెల్లదు
 
 journal.window.transcripts.response.detail.invalid.month.format = చెల్లని నెల ఫార్మాట్
 
@@ -3017,13 +3017,13 @@ journal.window.transcripts.response.detail.invalid.segment.path = చెల్�
 
 journal.window.transcripts.response.detail.invalid.stream.format = చెల్లని ప్రవాహ ఫార్మాట్
 
-journal.window.transcripts.response.detail.invalid.stretch.body = చెల్లని కాలం బాడీ
+journal.window.transcripts.response.detail.invalid.stretch.body = కాలానికి సంబంధించిన అభ్యర్థనలోని డేటా చెల్లదు
 
 journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = మోడాలిటీ { $slot1 } అయి ఉండాలి
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = ముడి మీడియా ఇక అందుబాటులో లేదు
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = ఒక పంక్తిని ఎవరు అన్నారో చెప్పడానికి మీరు కావాలి
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = ఈ లైన్ ఎవరు చెప్పారో మీరు మాత్రమే చెప్పగలరు
 
 journal.window.transcripts.response.detail.segment.directory.not.found = సెగ్మెంట్ డైరెక్టరీ దొరకలేదు
 
@@ -3031,7 +3031,7 @@ journal.window.transcripts.response.detail.segment.modality.is.already.analyzed 
 
 journal.window.transcripts.response.detail.segment.not.found = సెగ్మెంట్ దొరకలేదు
 
-journal.window.transcripts.response.detail.source.and.sentence.id.name.the = మూలం మరియు { $slot1 } లైన్‌కు పేరు పెడతాయి
+journal.window.transcripts.response.detail.source.and.sentence.id.name.the = మూలం, { $slot1 } కలిసి లైన్‌ను గుర్తిస్తాయి
 
 journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = మాట్లాడిన వారు { $slot1 }, { $slot2 } లేదా { $slot3 }
 
@@ -3039,7 +3039,7 @@ journal.window.transcripts.response.detail.the.delete.task.stopped = తొల�
 
 journal.window.transcripts.response.detail.the.preview.task.stopped = ప్రివ్యూ పని ఆగింది
 
-journal.window.transcripts.response.detail.the.stretch.holds.no.segment = ఈ కాలం ఏ సెగ్మెంట్‌ను ఉంచదు
+journal.window.transcripts.response.detail.the.stretch.holds.no.segment = ఈ కాలంలో సెగ్మెంట్‌లు లేవు
 
 journal.window.transcripts.response.detail.the.stretch.task.stopped = కాలం పని ఆగింది
 
@@ -3063,7 +3063,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = ఆ �
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = ఆ రోజు ఉపయోగించలేకపోయింది.
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = ఆ తొలగింపు చదవలేకపోయింది, కాబట్టి ఏమీ తొలగలేదు.
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = తొలగింపు అభ్యర్థనను చదవలేకపోయాం. ఏదీ తొలగించలేదు.
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = ఆ ఫైల్‌ను చదవలేకపోయింది.
 
@@ -3077,7 +3077,7 @@ journal.window.transcripts.response.error.that.request.didn.t.finish = ఆ అ�
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహం ఉపయోగించలేకపోయింది.
 
-journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = ఆ కాలం చదవలేకపోయింది, అందుకే ఏదీ తొలగించబడలేదు.
+journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = అభ్యర్థనలో ఇచ్చిన కాలాన్ని చదవలేకపోయాం. ఏదీ తొలగించలేదు.
 
 journal.window.transcripts.response.error.that.workout.isn.t.in.your = ఆ వ్యాయామం మీ జర్నల్‌లో లేదు.
 
@@ -3091,7 +3091,7 @@ journal.window.transcripts.response.error.your.journal.couldn.t.move.that = మ�
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = మీ జర్నల్ దాన్ని ట్రాష్‌కు తరలించలేకపోయింది.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.read.what = ఆ తొలగింపు ఏమి తీసుకుంటుందో మీ జర్నల్ చదవలేకపోయింది.
+journal.window.transcripts.response.error.your.journal.couldn.t.read.what = ఏవి తొలగిపోతాయో మీ జర్నల్ గుర్తించలేకపోయింది.
 
 journal.window.transcripts.response.set.member.failed = మీ జర్నల్ దాన్ని ట్రాష్‌కు తరలించలేకపోయింది.
 
@@ -3163,7 +3163,7 @@ journal.window.transcripts.signals.row.latest = చివరిది
 
 journal.window.transcripts.signals.row.latitude = అక్షాంశం
 
-journal.window.transcripts.signals.row.level = స్థాయి
+journal.window.transcripts.signals.row.level = ఛార్జ్ స్థాయి
 
 journal.window.transcripts.signals.row.longitude = రేఖాంశం
 
@@ -3171,7 +3171,7 @@ journal.window.transcripts.signals.row.microphone = మైక్రోఫోన�
 
 journal.window.transcripts.signals.row.raw.rows = ముడి వరుసలు
 
-journal.window.transcripts.signals.row.speaker = మాట్లాడిన వారు
+journal.window.transcripts.signals.row.speaker = స్పీకర్
 
 journal.window.transcripts.signals.row.unique.events = విభిన్న ఈవెంట్‌లు
 
@@ -3195,15 +3195,15 @@ journal.window.transcripts.speaker.chip.maybe.name = బహుశా { $speaker_
 
 journal.window.transcripts.speaker.chip.maybe.owner = బహుశా మీరా?
 
-journal.window.transcripts.speaker.chip.probable.name = చాలావరకు { $speaker_name }
+journal.window.transcripts.speaker.chip.probable.name = { $speaker_name } అయి ఉండే అవకాశం ఎక్కువ
 
-journal.window.transcripts.speaker.chip.probable.owner = చాలావరకు మీరే
+journal.window.transcripts.speaker.chip.probable.owner = మీరు అయి ఉండే అవకాశం ఎక్కువ
 
 journal.window.transcripts.speaker.chip.voice.number = గొంతు { $voice_number }
 
-journal.window.transcripts.speaker.copy.action.unavailable = మాట్లాడిన వారి మార్పు అందుబాటులో లేదు
+journal.window.transcripts.speaker.copy.action.unavailable = మాట్లాడిన వారిని మార్చడం సాధ్యం కాదు
 
-journal.window.transcripts.speaker.copy.already.correct = ఇప్పటికే పెట్టబడింది
+journal.window.transcripts.speaker.copy.already.correct = ఇప్పటికే కేటాయించారు
 
 journal.window.transcripts.speaker.copy.assign.label = మాట్లాడిన వారిని చేర్చండి
 
@@ -3213,13 +3213,13 @@ journal.window.transcripts.speaker.copy.confidence.high = ఎక్కువ న
 
 journal.window.transcripts.speaker.copy.confidence.unknown = నమ్మకం అందుబాటులో లేదు
 
-journal.window.transcripts.speaker.copy.correct.busy = మాట్లాడిన వారి ఫైల్‌లు బిజీగా ఉన్నాయి
+journal.window.transcripts.speaker.copy.correct.busy = మాట్లాడిన వారి ఫైళ్లు ప్రస్తుతం వాడుకలో ఉన్నాయి
 
-journal.window.transcripts.speaker.copy.correct.retry = మాట్లాడిన వారి మార్పు మళ్ళీ ప్రయత్నించండి
+journal.window.transcripts.speaker.copy.correct.retry = మాట్లాడిన వారిని మార్చడానికి మళ్ళీ ప్రయత్నించండి
 
 journal.window.transcripts.speaker.copy.hedge.maybe = బహుశా { $slot1 }?
 
-journal.window.transcripts.speaker.copy.hedge.probable = చాలావరకు { $slot1 }
+journal.window.transcripts.speaker.copy.hedge.probable = { $slot1 } అయి ఉండే అవకాశం ఎక్కువ
 
 journal.window.transcripts.speaker.copy.line.changed = ఈ లైన్ చూపించిన తర్వాత మారింది. ఇప్పుడు ఉన్నట్లు చూడటానికి మళ్ళీ లోడ్ చేయండి.
 
@@ -3229,7 +3229,7 @@ journal.window.transcripts.speaker.copy.line.only.body = మీ సమాధా�
 
 journal.window.transcripts.speaker.copy.line.only.link = మాట్లాడిన వారు
 
-journal.window.transcripts.speaker.copy.line.owner = మీ జర్నల్‌కు మీరు ఏ వ్యక్తో ఇంకా తెలియదు, అందుకే పంక్తులను మీవిగా గుర్తు పెట్టలేదు.
+journal.window.transcripts.speaker.copy.line.owner = మీరు ఎవరనేది మీ జర్నల్‌కు ఇంకా తెలియదు. అందుకే ఈ లైన్‌లను మీవిగా గుర్తించలేకపోతుంది.
 
 journal.window.transcripts.speaker.copy.line.person = ఆ వ్యక్తిని ఎంచుకోలేం. వేరొకరిని ఎంచుకోండి, లేదా మీకు తెలియని వ్యక్తిని ఎంచుకోండి.
 
@@ -3239,9 +3239,9 @@ journal.window.transcripts.speaker.copy.line.source = ఈ లైన్ ఎవర
 
 journal.window.transcripts.speaker.copy.line.unreadable = ఇక్కడ ఎవరు మాట్లాడారో అనే మీ మునుపటి సమాధానాలు చదవలేకపోయాయి, కాబట్టి ఇది సేవ్ కాలేదు
 
-journal.window.transcripts.speaker.copy.margin.acoustic = దగ్గరి గొంతు సరిపోవడం
+journal.window.transcripts.speaker.copy.margin.acoustic = చాలా పోలిక ఉన్న గొంతు
 
-journal.window.transcripts.speaker.copy.margin.owner = మీ గొంతుకు దగ్గరి సరిపోవడం
+journal.window.transcripts.speaker.copy.margin.owner = మీ గొంతుతో చాలా పోలిక
 
 journal.window.transcripts.speaker.copy.no.embedding = గొంతు నమూనా అందుబాటులో లేదు
 
@@ -3251,13 +3251,13 @@ journal.window.transcripts.speaker.copy.owner.name = మీరు
 
 journal.window.transcripts.speaker.copy.owner.set = మీ సమాధానం
 
-journal.window.transcripts.speaker.copy.owner.too.close = ఆ గొంతు అక్కడ సేవ్ చేయడానికి మీ గొంతుకు చాలా దగ్గరగా ఉంది
+journal.window.transcripts.speaker.copy.owner.too.close = ఆ గొంతు మీ గొంతులా మరీ దగ్గరగా ఉంది. అందుకే అక్కడ సేవ్ చేయలేం
 
 journal.window.transcripts.speaker.copy.owner.unknown.chip = మీకు తెలియని వారు
 
 journal.window.transcripts.speaker.copy.picker.empty = మీ జర్నల్‌లో ఇంకా వ్యక్తులు లేరు
 
-journal.window.transcripts.speaker.copy.picker.guess = మీ జర్నల్ ఊహకు వెనుకకు
+journal.window.transcripts.speaker.copy.picker.guess = మీ జర్నల్ అంచనాకు తిరిగి వెళ్ళండి
 
 journal.window.transcripts.speaker.copy.picker.no.results = సరిపోయే వ్యక్తులు లేరు
 
@@ -3287,7 +3287,7 @@ journal.window.transcripts.speaker.copy.voice.named.one = 1 వాక్యం �
 
 journal.window.transcripts.speaker.copy.voice.scope = ఈ గొంతు కనిపించే చోటంతా
 
-journal.window.transcripts.speaker.copy.voice.scope.note = అన్‌డూ లేదు
+journal.window.transcripts.speaker.copy.voice.scope.note = అన్‌డూ చేయలేరు
 
 journal.window.transcripts.speaker.line.only.help = మీ సమాధానం ఈ లైన్‌కే, దాని గొంతుకు కాదు. మీ జర్నల్‌కు ఒక గొంతు నేర్పడానికి, లేదా అది తెలిసిన గొంతులను చక్కదిద్దడానికి, { $link_start }మాట్లాడిన వారు{ $link_end } వద్దకు వెళ్ళండి.
 
@@ -3350,7 +3350,7 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31 రో�
 
 journal.window.transcripts.stretch.delete.start.label = { $day } నుండి ఒక కాలాన్ని తొలగించండి
 
-journal.window.transcripts.stretch.receipt.erase.date = మీరు దాన్ని రీస్టోర్ చేయకపోతే అది { $erase_date } రోజున తుడిచివేస్తుంది.
+journal.window.transcripts.stretch.receipt.erase.date = మీరు రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.stretch.receipt.erase.range = { $date_range } మీ జర్నల్ నుండి తుడిచివేయబడింది
 
@@ -3358,9 +3358,9 @@ journal.window.transcripts.stretch.receipt.move.range = { $date_range } ట్�
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } రీస్టోర్ అయింది
 
-journal.window.transcripts.stretch.removed.erase.date = మీరు దాన్ని రీస్టోర్ చేయకపోతే అది { $erase_date } రోజున తుడిచివేస్తుంది.
+journal.window.transcripts.stretch.removed.erase.date = మీరు రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.stretch.removed.range.and.date = అది { $date_range } నుండి అన్నిటితో కలిసి వెళ్ళింది, అంతటితో కలిసి తప్ప తిరిగి రాదు. మీరు దాన్ని రీస్టోర్ చేయకపోతే అది { $erase_date } రోజున తుడిచివేస్తుంది.
+journal.window.transcripts.stretch.removed.range.and.date = ఇది { $date_range }లోని మిగతా వాటితో కలిసి తరలింది. వాటన్నిటినీ కలిపే రీస్టోర్ చేయగలరు. రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.tab.names = పేర్లు
 
@@ -3407,7 +3407,7 @@ journal.window.transcripts.tooltip.previous.frame.left.arrow = మునుప�
 
 journal.window.transcripts.trash.copy.back.back = వెనుకకు
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = ఇది ఇప్పటికే తరలించబడుతోంది, లేదా తుడిచివేయబడుతోంది. సరిచూడటానికి ఒక నిమిషం తర్వాత మళ్ళీ లోడ్ చేయండి.
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = ఇది ఇప్పటికే తరలుతోంది లేదా తుడిచివేయబడుతోంది. ఒక నిమిషం తర్వాత మళ్ళీ లోడ్ చేసి చూడండి.
 
 journal.window.transcripts.trash.copy.cancel.cancel = రద్దు చేయండి
 
@@ -3488,36 +3488,36 @@ journal.window.transcripts.trash.receipt.marked.remaining = { $remaining_quantit
 }
 
 journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity ->
-        [one] { $processed } తుడిచివేయబడింది, { $segments_quantity ->
+        [one] { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } నుండి
-       *[other] { $processed } తుడిచివేయబడ్డాయి, { $segments_quantity ->
+    }లో { $processed } తుడిచివేయబడింది
+       *[other] { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } నుండి
+    }లో { $processed } తుడిచివేయబడ్డాయి
     }
 
 journal.window.transcripts.trash.receipt.partial.move = { $processed_quantity ->
-        [one] { $processed } తరలించబడింది, { $segments_quantity ->
+        [one] { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } నుండి ట్రాష్‌కు
-       *[other] { $processed } తరలించబడ్డాయి, { $segments_quantity ->
+    }లో { $processed } ట్రాష్‌కు తరలించబడింది
+       *[other] { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } నుండి ట్రాష్‌కు
+    }లో { $processed } ట్రాష్‌కు తరలించబడ్డాయి
     }
 
 journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantity ->
-        [one] { $processed } రీస్టోర్ అయింది, { $segments_quantity ->
+        [one] { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } నుండి
-       *[other] { $processed } రీస్టోర్ అయ్యాయి, { $segments_quantity ->
+    }లో { $processed } రీస్టోర్ అయింది
+       *[other] { $segments_quantity ->
         [one] { $segments }
        *[other] { $segments }
-    } నుండి
+    }లో { $processed } రీస్టోర్ అయ్యాయి
     }
 
 journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
@@ -3525,7 +3525,7 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
    *[other] మిగతావి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మీరు మళ్ళీ ప్రయత్నించవచ్చు.
 }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = మీరు దాన్ని రీస్టోర్ చేయకపోతే { $erase_date } రోజున తుడిచివేస్తుంది.
+journal.window.transcripts.trash.receipt.segment.erase.date = మీరు రీస్టోర్ చేయకపోతే { $erase_date }న తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.trash.receipt.segment.erase.failed = ఆ సెగ్మెంట్‌ను తుడిచివేయలేకపోయింది
 
@@ -3535,7 +3535,7 @@ journal.window.transcripts.trash.receipt.segment.recovered = సెగ్మె�
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = ఆ సెగ్మెంట్‌ను రీస్టోర్ చేయలేకపోయింది
 
-journal.window.transcripts.trash.receipt.segments.erase.date = మీరు వాటిని రీస్టోర్ చేయకపోతే అవి { $erase_date } రోజున తుడిచివేస్తాయి.
+journal.window.transcripts.trash.receipt.segments.erase.date = మీరు రీస్టోర్ చేయకపోతే అవి { $erase_date }న తుడిచివేయబడతాయి.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] { $segments } సెగ్మెంట్ మీ జర్నల్ నుండి తుడిచివేయబడింది
@@ -3561,7 +3561,7 @@ journal.window.transcripts.trash.selection.range = { $start_time } నుండ�
 
 journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = మునుపటి ఆడియో కాపీ ప్రయత్నంలో సమస్య వచ్చింది.
 
-journal.window.transcripts.visible.text.analysis.errored.for.this.segment = ఈ సెగ్మెంట్‌కు విశ్లేషణ లోపం వచ్చింది
+journal.window.transcripts.visible.text.analysis.errored.for.this.segment = ఈ సెగ్మెంట్‌ను విశ్లేషించలేకపోయాం
 
 journal.window.transcripts.visible.text.analysis.request.failed = విశ్లేషణ అభ్యర్థన విఫలమైంది
 
@@ -3642,9 +3642,9 @@ journal.window.transcripts.window.explanation.body.context.unavailable.for.this.
 
 journal.window.transcripts.window.explanation.body.data.present.for.this.day = ఈ రోజుకు శరీర డేటా ఉంది.
 
-journal.window.transcripts.window.explanation.body.during.this.hour = ఈ గంటలో శరీరం
+journal.window.transcripts.window.explanation.body.during.this.hour = ఈ గంటలో శరీర డేటా
 
-journal.window.transcripts.window.explanation.body.during.this.segment = ఈ సెగ్మెంట్‌లో శరీరం
+journal.window.transcripts.window.explanation.body.during.this.segment = ఈ సెగ్మెంట్‌లో శరీర డేటా
 
 journal.window.transcripts.window.explanation.failed.to.fetch.ranges = పరిధులు తేవలేకపోయింది
 
