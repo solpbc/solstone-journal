@@ -8,9 +8,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- local setup on the thinking page now lets you schedule processing for off-hours (a daily time window, or on mac and linux when the display sleeps), unload the local model to free its memory while idle or outside off-hours, and pause processing while on battery.
-- the thinking page now shows a banner when several recent local thinking runs didn't finish, or when local speech transcription is waiting for free memory, with direct paths to off-hours scheduling, off-machine options, or running your journal on a spare computer.
-- the thinking page now includes a step-by-step guide for moving your journal to a spare computer.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
@@ -21,35 +18,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Cloudflare's older certificates for every solstone.me address expired by November 30, 2026, so any certificate for a solstone.me address now would be a new one, which would normally show in public certificate logs. the agents page no longer mentions them.
-- first-run setup now accounts for how comfortably your computer fits a local model: computers with tight memory or without a supported GPU preselect your own model (including ChatGPT plan), explain the measured memory or GPU facts plainly, and keep all available options visible instead of hiding them behind a "change" button.
-- the thinking page now shows what each option uses on your journal's computer and where thinking runs, puts Continue with ChatGPT directly on the your own model card, and adds a note above the ChatGPT model picker about choosing a smaller, faster model.
-- when a connected agent reads just your daily body data (without memories and quotes) across a date range, it can now receive up to a full year in one response when the data fits within the response size limit, instead of reading 100 days at a time.
-- connected agents reading people and projects can now ask for brief summaries across the list, skip profile pics when reading text only, page past 50 notes in oldest-first or newest-first order, and combine notes across the facets they already have permission for.
-- when a connected agent can read your weekly view and places, it can now read a compact per-place visit breakdown across up to a full year in one response when it fits within the response size limit, leaving out memories, quotes and per-day coordinates.
-- `solstone journal importer`'s help now says what `--force` does to a recording you already imported: the earlier segments stay, so the recording is kept twice.
-- the sign-ins your journal keeps for mail, Plaud, ChatGPT, Oura and other services are now sealed with a key held by your computer's own key store, and backups still leave them out. a journal moved or restored to another computer asks you to sign in again; mail and everything else already in your journal stays. on a computer with no key store your journal can use, a mail sign-in is kept only while your journal is running, so you sign in again after a restart; an app password keeps working, and other sign-ins stay as files, as before.
-- before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
 - the import page on android and iphone development journals no longer has a Plaud row.
-- your journal now says segments where it said recordings for things that aren't audio or video, and status where it said health, in the dashboard, the command line and the journal apps on mac and windows.
 - when a connected agent reads notes about a person or project, it now receives up to 100 notes per page, newest first by default, and can ask for oldest first or page through more notes.
 
 ### Fixed
 
 - on the transcripts page, the color key now sits on its own background, so it stays readable against the sky behind it.
 - on the activities page, the button bar under an activity's details no longer lets text show through or beneath it.
-- on a journal with many recordings, the speakers page now loads your voice status faster.
-- recordings added before mid-January 2026 now count when your journal matches voices and updates past conversations after you save or remove your voice. before, they were listed as recordings that couldn't be updated and kept their old labels.
-- on recordings added before mid-January 2026, transcript lines no longer all say "voice sample unavailable".
-- `solstone journal archive export` no longer stops partway with "journal source changed" while your journal is running. like the export page, it now makes its copy while your journal keeps working.
-- when an agent asks for counts across a day or a date range and that range holds a kind it doesn't have permission for, such as notes or body data, the counts now name what they left out and say you can turn those kinds on in the agents app, so a range the agent can't read no longer looks empty to it. thanks @dvanduzer for the report (#412).
-- activities and notes about people and projects from older facets could stay hidden from connected agents; your journal now repairs this in its search index automatically in the background.
-- when your journal regroups a day, it no longer removes an experience whose words you edited, or one you shared, when it overlaps a larger one. an edited or shared experience now grows only when the new grouping holds everything already in it; anything less leaves it as it is.
-- when a direct pairing link lists several addresses, `solstone link join` now starts trying the next address much sooner if an earlier one doesn't answer, and gives up much sooner if none of them answer.
-- on linux and windows, when there isn't enough free memory to transcribe part of a recording you import, the importer now says that part is still processing instead of saying it failed. your journal transcribes it once memory frees up.
-- a recording you import with `--facet` now keeps that facet on segments your journal transcribes later, such as after waiting for memory.
-- replacing your recovery key on encrypted backup operated by sol pbc now returns to backup management instead of asking to set up a destination again.
-- choosing "let your journal rewrite" on a saved field in experiences now keeps unsaved edits in other fields.
-- a conversation story that was mostly a show you didn't speak in is now more often told as you watching or listening to it.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
@@ -84,13 +59,49 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on an iphone, choosing from a menu now leaves focus on that menu in more places: in settings, the pronouns, transcription backend and parakeet.cpp device menus; the level menu in health's service logs; the source menu in import; the "call it" menu on a map place; and the type menu when you edit an entity. before, focus was dropped as the menu closed.
 - on an iphone, when a priority change on the settings page can't be saved, its menu no longer opens again by itself.
 - when you choose a large photo library range, including "all of it", the dashboard stays responsive and no longer stalls while bringing photos in.
-- when two email syncs in a row stop before finishing, sources and the email page now say so, and your journal keeps trying on its own. the next sync that finishes clears the notice.
-- every finished import now says "import saved". before, it said "recordings saved", even for documents and images.
 - turning on solstone.me recovers much faster if the first certificate check fails right after your address is set up. once the certificate is ready, the agents page updates within a few seconds, and the certificate step now notes it takes less than a minute.
 
 ### Removed
 
 - the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
+
+## [2.0.97] - 2026-12-01
+
+### Added
+
+- local setup on the thinking page now lets you schedule processing for off-hours (a daily time window, or on mac and linux when the display sleeps), unload the local model to free its memory while idle or outside off-hours, and pause processing while on battery.
+- the thinking page now shows a banner when several recent local thinking runs didn't finish, with direct paths to off-hours scheduling, off-machine options, or running your journal on a spare computer.
+- the thinking page now includes a step-by-step guide for moving your journal to a spare computer.
+
+### Changed
+
+- the sign-ins your journal keeps for mail, Plaud, ChatGPT and Oura are now sealed with a key held by your computer's own key store. backups leave them out, now including Oura's, which used to sit in your journal's settings. a journal moved or restored to another computer asks you to sign in again; mail and everything else already in your journal stays. on a computer with no key store your journal can use, a mail sign-in is kept only while your journal is running, so you sign in again after a restart; an app password keeps working, and Plaud, ChatGPT and Oura sign-ins are kept as plain files.
+- first-run setup now accounts for how comfortably your computer fits a local model: on computers with tight memory or without a supported GPU, setup preselects your own model (including ChatGPT plan), explains the measured memory or GPU facts plainly, and keeps every available option in view.
+- the thinking page now shows what each option uses on your journal's computer and where thinking runs, puts the "Continue with ChatGPT" button on the "your own model" card, and adds a note above the ChatGPT model picker about choosing a smaller, faster model.
+- when a connected agent reads just your daily body data (without memories and quotes) across a date range, it can now receive up to a full year in one response when the data fits within the response size limit, instead of reading 100 days at a time.
+- connected agents reading people and projects can now ask for brief summaries across the list, skip profile pics when reading text only, page past 50 notes in oldest-first or newest-first order, and combine notes across the facets they already have permission for.
+- when a connected agent may see your whole journal, including transcripts, summaries and places, it can now read a compact per-place visit breakdown across up to a full year in one response when it fits within the response size limit, leaving out memories, quotes and per-day coordinates.
+- `solstone journal importer`'s help now says what `--force` does to a recording you already imported: the earlier segments stay, so the recording is kept twice.
+- before actions that erase, disconnect, merge, or rewrite across the journal dashboard, pages now explain what stays safe, what changes, and whether the action can be undone.
+- your journal now says segments where it said recordings for things that aren't audio or video, in the dashboard and the command line. the command line and the journal apps on mac and windows now say status where they said health.
+
+### Fixed
+
+- when your journal regroups a day, it no longer removes an experience whose words you edited when it overlaps a larger one. an edited experience now grows only when the new grouping holds everything already in it; anything less leaves it as it is.
+- on a journal with many recordings, the speakers page now loads your voice status faster.
+- recordings added before mid-January 2026 now count when your journal matches voices and updates past conversations after you save or remove your voice. before, they were listed as recordings that couldn't be updated and kept their old labels.
+- on recordings added before mid-January 2026, transcript lines no longer all say "voice sample unavailable".
+- `solstone journal archive export` no longer stops partway with "journal source changed" while your journal is running. like the export page, it now makes its copy while your journal keeps working.
+- when an agent asks for counts across a day or a date range and that range holds a kind it doesn't have permission for, such as notes or body data, the counts now name what they left out and say you can turn those kinds on in the agents app, so a range the agent can't read no longer looks empty to it. thanks @dvanduzer for the report (#412).
+- activities and notes about people and projects from older facets could stay hidden from connected agents; your journal now repairs this automatically in the background.
+- when a direct pairing link lists several addresses, `solstone link join` now starts trying the next address much sooner if an earlier one doesn't answer, and gives up much sooner if none of them answer.
+- on linux and windows, when there isn't enough free memory to transcribe part of a recording you import, the importer now says that part is still processing instead of saying it failed. your journal transcribes it once memory frees up.
+- a recording you import with `--facet` now keeps that facet on segments your journal transcribes later, such as after waiting for memory.
+- replacing your recovery key on encrypted backup operated by sol pbc now returns to backup management instead of asking to set up a destination again.
+- choosing "let your journal rewrite" on a saved field in experiences now keeps unsaved edits in other fields.
+- a conversation story that was mostly a show you didn't speak in is now more often told as you watching or listening to it.
+- when two email syncs in a row stop before finishing, sources and the email page now say so, and your journal keeps trying on its own. the next sync that finishes clears the notice.
+- a finished import now says "import saved". before, it said "recordings saved", even for documents and images.
 
 ## [2.0.96] - 2026-11-30
 
