@@ -293,7 +293,7 @@ journal.window.entities.copy.detach.reattach.action = इसे फिर जो
 
 journal.window.entities.copy.detected.all.hidden = यहाँ हाल में जो कुछ मिला था, वह सब छिपा है।
 
-journal.window.entities.copy.detected.empty = अभी यहाँ कुछ नहीं है। जैसे-जैसे आप अपने जर्नल में जोड़ेंगे, लोग, जगहें और चीज़ें यहाँ दिखेंगी।
+journal.window.entities.copy.detected.empty = अभी यहाँ कुछ नहीं है। अपने जर्नल में सामग्री जोड़ें, तो लोग, जगहें और चीज़ें यहाँ दिखने लगेंगी।
 
 journal.window.entities.copy.detected.hidden.badge = छिपा हुआ
 
@@ -397,9 +397,9 @@ journal.window.entities.copy.faces.stale = पेज खुलने के ब�
 
 journal.window.entities.copy.faces.suggested.badge = सुझाव
 
-journal.window.entities.copy.faces.suggested.lede = आपके जर्नल ने आपकी मीटिंग की रिकॉर्डिंग से यह चेहरा चुना है। जब तक आप हाँ नहीं कहते, यह सिर्फ़ सुझाव है।
+journal.window.entities.copy.faces.suggested.lede = आपके जर्नल ने आपकी मीटिंग की रिकॉर्डिंग से यह चेहरा चुना है। आपकी हाँ मिलने तक यह सिर्फ़ सुझाव है।
 
-journal.window.entities.copy.faces.suggested.lede.photos = आपके जर्नल ने आपकी मीटिंग से यह प्रोफ़ाइल फ़ोटो चुनी है। जब तक आप हाँ नहीं कहते, यह सिर्फ़ सुझाव है।
+journal.window.entities.copy.faces.suggested.lede.photos = आपके जर्नल ने आपकी मीटिंग से यह प्रोफ़ाइल फ़ोटो चुनी है। आपकी हाँ मिलने तक यह सिर्फ़ सुझाव है।
 
 journal.window.entities.copy.faces.suggested.title = क्या फ़ोटो में { $slot1 } हैं?
 
@@ -595,7 +595,7 @@ journal.window.entities.curation.lifecycle.delete.title = ट्रैश मे
 
 journal.window.entities.curation.lifecycle.heading = छिपाएँ या मिटाएँ
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } छिपा है। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड तब तक खोज, संकेतों और जुड़े एजेंटों से बाहर रहेंगे, जब तक आप इसे फिर नहीं दिखाते।
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } छिपा है। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड इसे फिर दिखाने तक खोज, संकेतों और जुड़े एजेंटों से बाहर रहेंगे।
 
 journal.window.entities.curation.lifecycle.hide.button = छिपाएँ
 
@@ -681,7 +681,7 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
         } में से { $processed } पूरी तरह मिटाए गए
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = अगर आप इसे बहाल नहीं करते, तो यह { $erase_day } को पूरी तरह मिट जाएगी।
+journal.window.entities.delete.erases.unless.you.recover.it = बहाल करने पर यह बच जाएगी। वरना { $erase_day } को पूरी तरह मिट जाएगी।
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] { $facets } पहलू में इसकी जगह और नोट
@@ -786,7 +786,7 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
     *[other] { $remaining } को भेजा नहीं जा सका और ये अब भी आपके जर्नल में हैं। नीचे निशान लगे हैं।
     }
 
-journal.window.entities.delete.they.erase.unless.you.recover = अगर आप इन्हें बहाल नहीं करते, तो ये { $erase_day } को पूरी तरह मिट जाएँगी।
+journal.window.entities.delete.they.erase.unless.you.recover = बहाल करने पर ये बच जाएँगी। वरना { $erase_day } को पूरी तरह मिट जाएँगी।
 
 journal.window.entities.detail.aliases.other.names = दूसरे नाम: { $aliases }
 
@@ -2414,7 +2414,7 @@ journal.window.facets.activities.window.explanation.activities.appear.here.a.lit
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = solstone कमांड से जोड़ा गया
 
-journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = दिन के दौरान आप जो साझा करते हैं, उससे गतिविधियाँ यहाँ दिखने लगती हैं।
+journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = दिन के दौरान आपकी साझा की हुई सामग्री से गतिविधियाँ यहाँ दिखने लगती हैं।
 
 journal.window.facets.activities.window.explanation.can.t.be.read.right.now = अभी पढ़ा नहीं जा सकता
 
@@ -2986,7 +2986,7 @@ journal.window.facets.curation.suggestions.stale.pair.owner.answered = आपन
 
 journal.window.facets.curation.suggestions.suggested = सुझाव
 
-journal.window.facets.curation.suggestions.then = अगर आप स्वीकार करते हैं
+journal.window.facets.curation.suggestions.then = स्वीकार करने पर
 
 journal.window.facets.curation.suggestions.then.account.days = आपका जर्नल आपके ब्यौरे के साथ इस गतिविधि और { $affected_days } का फिर से विश्लेषण करेगा।
 
@@ -3057,7 +3057,7 @@ journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn
 
 journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = बदलाव वापस लिया गया। आपका जर्नल उस बदलाव के बिना इसका फिर से विश्लेषण करेगा।
 
-journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = आप जो स्वीकार करते हैं, उसे आपका अपना ब्यौरा मानकर रखा जाता है।
+journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = आपकी स्वीकार की हुई बात आपका अपना ब्यौरा मानकर रखी जाती है।
 
 journal.window.facets.curation.window.explanation.you.accepted.it.then.undid.it = आपने इसे स्वीकार किया, फिर बदलाव वापस लिया
 
@@ -3359,7 +3359,7 @@ journal.window.facets.experiences.heading = अनुभव
 
 journal.window.facets.experiences.heading.moments = पल
 
-journal.window.facets.experiences.hidden.banner = आपने यह अनुभव छिपाया है। जब तक आप इसे फिर नहीं दिखाते, यह खोज और जुड़े एजेंटों से बाहर रहेगा।
+journal.window.facets.experiences.hidden.banner = आपने यह अनुभव छिपाया है। इसे फिर दिखाने तक यह खोज और जुड़े एजेंटों से बाहर रहेगा।
 
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     [one] 1 छिपा अनुभव
@@ -3407,7 +3407,7 @@ journal.window.facets.experiences.hold.release.receipt.title = नया शी�
 
 journal.window.facets.experiences.invite.back = { $title } साझा करने पर वापस जाएँ
 
-journal.window.facets.experiences.invite.body = लिंक वैसे ही भेजें जैसे आप दोनों आम तौर पर बात करते हैं। यह उनके जर्नल में या साझा यादें पढ़ने वाले किसी ऐप में खुलेगा।
+journal.window.facets.experiences.invite.body = लिंक बातचीत के अपने सामान्य तरीके से भेजें। यह उनके जर्नल में या साझा यादें पढ़ने वाले किसी ऐप में खुलेगा।
 
 journal.window.facets.experiences.invite.copy = लिंक कॉपी करें
 
@@ -3425,7 +3425,7 @@ journal.window.facets.experiences.join.body = { $name } जो साझा क�
 
 journal.window.facets.experiences.join.body.someone = वे जो साझा करेंगे, वह "आपके साथ साझा" में दिखेगा। जुड़ने से आपका कोई अनुभव साझा नहीं होता।
 
-journal.window.facets.experiences.join.done = आप जुड़ गए हैं। { $name } जो साझा करेंगे, वह "आपके साथ साझा" में दिखेगा।
+journal.window.facets.experiences.join.done = आप अब शामिल हैं। { $name } जो साझा करेंगे, वह "आपके साथ साझा" में दिखेगा।
 
 journal.window.facets.experiences.join.from = यह न्योता { $account } से है।
 
@@ -3491,7 +3491,7 @@ journal.window.facets.experiences.media.photo.alt = इस पल की फ़�
 
 journal.window.facets.experiences.member.add = किसी को जोड़ें
 
-journal.window.facets.experiences.member.add.help = आप जिसे जोड़ेंगे, उसे यहाँ पहले से साझा की गई हर चीज़ दिख सकती है।
+journal.window.facets.experiences.member.add.help = किसी को जोड़ने पर उसे यहाँ पहले से साझा की गई हर चीज़ दिख सकती है।
 
 journal.window.facets.experiences.member.can.see = देख सकते हैं
 
@@ -3726,7 +3726,7 @@ journal.window.facets.experiences.sheet.action.retry = फिर कोशिश
 
 journal.window.facets.experiences.sheet.custody = यह आपके जर्नल से आपके Atmosphere खाते में ऐसे स्पेस में जाता है जहाँ सिर्फ़ वे लोग जुड़ सकते हैं जिन्हें आप अनुमति देते हैं। sol pbc इसे कभी नहीं देखता।
 
-journal.window.facets.experiences.sheet.custody.hosts = स्पेस एंड-टू-एंड एन्क्रिप्टेड नहीं हैं। आपके Atmosphere खाते का होस्ट चलाने वाले और जिन लोगों के साथ आप साझा करते हैं उनके होस्ट, वहाँ रखा डेटा वैसे ही पढ़ सकते हैं जैसे आपकी पोस्ट पढ़ सकते हैं।
+journal.window.facets.experiences.sheet.custody.hosts = स्पेस एंड-टू-एंड एन्क्रिप्टेड नहीं हैं। आपके Atmosphere खाते का होस्ट चलाने वाले और जिनके साथ आपका अनुभव साझा है उनके होस्ट, वहाँ रखा डेटा वैसे ही पढ़ सकते हैं जैसे आपकी पोस्ट पढ़ सकते हैं।
 
 journal.window.facets.experiences.sheet.custody.more = यह कैसे काम करता है
 
@@ -3824,7 +3824,7 @@ journal.window.facets.experiences.sheet.validation.pick = पहले चुन
 
 journal.window.facets.experiences.sheet.whats.in = इसमें क्या है
 
-journal.window.facets.experiences.sheet.whats.in.help = आप जिसे शामिल नहीं करते, वह इस अनुभव के अपडेट होने पर भी शामिल नहीं होगा।
+journal.window.facets.experiences.sheet.whats.in.help = आपकी छोड़ी हुई चीज़ें इस अनुभव के अपडेट होने पर भी शामिल नहीं होंगी।
 
 journal.window.facets.experiences.sheet.with = किसके साथ
 
@@ -3840,7 +3840,7 @@ journal.window.facets.experiences.signin.failed = साइन इन पूर�
 
 journal.window.facets.experiences.signin.open = साइन इन पेज फिर खोलें
 
-journal.window.facets.experiences.signin.paste.body = अगर आपका ब्राउज़र किसी दूसरे कंप्यूटर पर है, तो साइन इन करने के बाद जिस पते पर पहुँचे उसे कॉपी करके यहाँ पेस्ट करें, भले ही वह पेज लोड न हो।
+journal.window.facets.experiences.signin.paste.body = अगर आपका ब्राउज़र किसी दूसरे कंप्यूटर पर है, तो साइन इन के बाद ब्राउज़र जिस पते पर पहुँचा उसे कॉपी करके यहाँ पेस्ट करें, भले ही वह पेज लोड न हो।
 
 journal.window.facets.experiences.signin.paste.label = वह पता जिस पर आपको वापस भेजा गया
 
@@ -4022,7 +4022,7 @@ journal.window.map.button.label.clear = साफ़ करें
 
 journal.window.map.button.label.download.again = फिर डाउनलोड करें
 
-journal.window.map.button.label.fit = पूरा नक्शा दिखाएँ
+journal.window.map.button.label.fit = नक्शा समायोजित करें
 
 journal.window.map.button.label.remove.location.accuracy = स्थान की सटीकता हटाएँ
 
@@ -4777,7 +4777,7 @@ journal.window.map.visible.text.every.record.above.opens.in.transcripts = ऊप
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरी पट्टियाँ फ़ोन की रिपोर्ट वाले पड़ाव हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं। हर रीडिंग उस दिन के पेज पर है।
 
-journal.window.map.visible.text.for.readings.the.times.are.the = रीडिंग के लिए दिए गए समय पंक्ति की पहली और आखिरी रीडिंग के हैं। इनसे पता नहीं चलता कि आप किसी जगह कितनी देर रहे।
+journal.window.map.visible.text.for.readings.the.times.are.the = रीडिंग के लिए दिए गए समय पंक्ति की पहली और आखिरी रीडिंग के हैं। इनसे किसी जगह बिताए गए समय का पता नहीं चलता।
 
 journal.window.map.visible.text.hidden = छिपा हुआ
 
@@ -4845,7 +4845,7 @@ journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = �
 
 journal.window.map.visible.text.without.it.a.visit.is.named = इसके बिना किसी जगह जाने की प्रविष्टि का नाम पास के कस्बे से तय होता है।
 
-journal.window.map.visible.text.without.location.accuracy.each.reading.is = स्थान की सटीकता के बिना हर रीडिंग का नाम उस इलाके का सबसे अच्छा प्रतिनिधित्व करने वाले कस्बे पर रखा जाता है। ज़रूरी नहीं कि आप उसी कस्बे में रहे हों। इसलिए "के पास" दिखता है।
+journal.window.map.visible.text.without.location.accuracy.each.reading.is = स्थान की सटीकता के बिना हर रीडिंग का नाम उस इलाके का सबसे अच्छा प्रतिनिधित्व करने वाले कस्बे पर रखा जाता है। ज़रूरी नहीं कि आपका स्थान उसी कस्बे में हो। इसलिए "के पास" दिखता है।
 
 journal.window.map.visible.text.you.can.name.a.place.call = जगह को नाम दें, घर या काम की जगह कहें, या छिपाएँ। छिपाने पर 50 m के भीतर की हर चीज़ नक्शे से बाहर रहती है। आप हर दिन कहाँ थे, इस बारे में आपका जर्नल उसे छोड़ देता है। दिन की सूची में वह अब भी दिखती है।
 
