@@ -1,4 +1,4 @@
-journal.cli.backfill.committed = CONFIRMADO
+journal.cli.backfill.committed = APLICADO
 
 journal.cli.backfill.day.missing = No se encontró el día { $day } en el diario
 
@@ -10,9 +10,9 @@ journal.cli.backfill.flags.missing = uso: { $syntax }{ $line_break }{ $syntax_co
 
 journal.cli.backfill.flags.unknown = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: error: argumentos no reconocidos: { $argument }
 
-journal.cli.backfill.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }Rellena registros de procesamiento vacíos en las salidas nativas atascadas de solo encabezado de{ $line_break }{ $handlers }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }muestra este mensaje de ayuda y sal{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }Día en formato { $date_format }; de forma predeterminada, todos los días{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }Reescribe los encabezados { $jsonl_format } elegibles con registros de procesamiento vacíos{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }Previsualiza las salidas elegibles sin escribir cambios{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }Activa el registro de depuración
+journal.cli.backfill.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }Agrega registros de proceso vacíos a las salidas nativas de{ $line_break }{ $handlers } atascadas con solo un encabezado{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }muestra la ayuda y sal{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }Día en formato { $date_format } (por defecto, todos){ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }Reescribe encabezados { $jsonl_format } aptos con registros vacíos{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }Muestra las salidas aptas sin escribir cambios{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }Activa el registro de depuración
 
-journal.cli.backfill.identity.ambiguous = el directorio de flujo con nombre "{ $default_stream }" no se puede expresar como identidad de registro: { $path }
+journal.cli.backfill.identity.ambiguous = el directorio de flujo llamado "{ $default_stream }" no se puede representar como identificador de registro: { $path }
 
 journal.cli.backfill.identity.duplicate = varios segmentos comparten el flujo { $stream } con la clave { $key }
 
@@ -40,7 +40,7 @@ journal.cli.backfill.stream.encoding = el flujo del segmento no se puede represe
 
 journal.cli.brain.arguments.invalid = { $command }: error: argumentos no válidos
 
-journal.cli.brain.busy = Razonamiento ocupado: ya se está ejecutando una revisión
+journal.cli.brain.busy = Razonamiento en revisión: ya hay una revisión en curso
 
 journal.cli.brain.check.config = no se pudo revisar el razonamiento: no se pudo leer la configuración del diario: { $detail }
 
@@ -52,7 +52,7 @@ journal.cli.brain.check.key.missing = el proveedor necesita una clave, y tu diar
 
 journal.cli.brain.check.key.rejected = el proveedor rechazó esta clave, y tu diario no pudo confirmar que el resultado se guardó.
 
-journal.cli.brain.check.open.directory = no se pudo abrir el descendiente de directorio plano de { $path }: { $reason }
+journal.cli.brain.check.open.directory = no se pudo abrir la ruta { $path } dentro del directorio plano: { $reason }
 
 journal.cli.brain.check.random = no se pudieron generar bytes aleatorios seguros
 
@@ -60,21 +60,21 @@ journal.cli.brain.heading.blocked = Razonamiento bloqueado: { $reason }
 
 journal.cli.brain.heading.blocked.component = Razonamiento bloqueado: { $reason } ({ $component })
 
-journal.cli.brain.heading.checking = Razonamiento revisando: { $reason }
+journal.cli.brain.heading.checking = Razonamiento en revisión: { $reason }
 
-journal.cli.brain.heading.checking.component = Razonamiento revisando: { $reason } ({ $component })
+journal.cli.brain.heading.checking.component = Razonamiento en revisión: { $reason } ({ $component })
 
 journal.cli.brain.heading.other = Razonamiento { $state }: { $reason }
 
 journal.cli.brain.heading.other.component = Razonamiento { $state }: { $reason } ({ $component })
 
-journal.cli.brain.heading.unhealthy = Razonamiento en mal estado: { $reason }
+journal.cli.brain.heading.unhealthy = El razonamiento no funciona: { $reason }
 
-journal.cli.brain.heading.unhealthy.component = Razonamiento en mal estado: { $reason } ({ $component })
+journal.cli.brain.heading.unhealthy.component = El razonamiento no funciona: { $reason } ({ $component })
 
-journal.cli.brain.heading.unknown = Razonamiento desconocido: { $reason }
+journal.cli.brain.heading.unknown = Estado del razonamiento desconocido: { $reason }
 
-journal.cli.brain.heading.unknown.component = Razonamiento desconocido: { $reason } ({ $component })
+journal.cli.brain.heading.unknown.component = Estado del razonamiento desconocido: { $reason } ({ $component })
 
 journal.cli.brain.help.refresh = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }muestra este mensaje de ayuda y sal{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }Emite { $json_format } en lugar de la salida simple{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
 
@@ -84,15 +84,15 @@ journal.cli.brain.help.root = uso: { $syntax }{ $line_break }{ $line_break }CLI 
 
 journal.cli.brain.help.status = uso: { $syntax }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }muestra este mensaje de ayuda y sal{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }Emite { $json_format } en lugar de la salida simple
 
-journal.cli.brain.hold.capacity = la capacidad de reserva de la credencial no está disponible
+journal.cli.brain.hold.capacity = no hay capacidad para suspender el uso de la credencial
 
-journal.cli.brain.hold.invalid.provider = proveedor de reserva de credencial no admitido
+journal.cli.brain.hold.invalid.provider = proveedor no admitido para suspender el uso de la credencial
 
 journal.cli.brain.hold.root.changed = cambió la raíz de diario admitida
 
 journal.cli.brain.hold.superseded = la validación de la credencial fue sustituida
 
-journal.cli.brain.hold.unavailable = el estado de la reserva de la credencial no está disponible
+journal.cli.brain.hold.unavailable = no está disponible el estado de suspensión de la credencial
 
 journal.cli.brain.ready.byo = Razonamiento listo: tu propio modelo
 
@@ -148,7 +148,7 @@ journal.cli.brain.settlement.validation.changed = la validación de la credencia
 
 journal.cli.brain.usage = uso: { $syntax }
 
-journal.cli.brain.validation.checking.aggregate.requires.matching.checking.marker = el agregado de revisión requiere un marcador de revisión que coincida
+journal.cli.brain.validation.checking.aggregate.requires.matching.checking.marker = el estado agregado en revisión requiere un marcador de revisión que coincida
 
 journal.cli.brain.validation.checking.reason.is.not.valid.component.evidence = el motivo de revisión no es evidencia válida del componente
 
@@ -198,7 +198,7 @@ journal.cli.brain.validation.non.ok.evidence.requires.reason = la evidencia que 
 
 journal.cli.brain.validation.not.attempted.is.only.valid.for.generate = { $token_not_attempted } solo es válido para generate
 
-journal.cli.brain.validation.not.attempted.reason.must.repeat.causal.prerequisite.reason = el motivo de { $token_not_attempted } debe repetir el motivo del requisito previo causal
+journal.cli.brain.validation.not.attempted.reason.must.repeat.causal.prerequisite.reason = el motivo de { $token_not_attempted } debe ser el del requisito previo que lo causó
 
 journal.cli.brain.validation.not.attempted.requires.a.non.ok.prerequisite = { $token_not_attempted } requiere un requisito previo que no es ok
 
@@ -258,11 +258,11 @@ journal.cli.brain.writer.credential.authority.is.unreadable = la autoridad de la
 
 journal.cli.brain.writer.credential.binding.authority.could.not.be.read.error = no se pudo leer la autoridad de enlace de la credencial: { $error }
 
-journal.cli.brain.writer.credential.hold.authority.changed = cambió la autoridad de reserva de la credencial
+journal.cli.brain.writer.credential.hold.authority.changed = cambió la autoridad de suspensión de la credencial
 
-journal.cli.brain.writer.credential.hold.authority.is.not.an.object = la autoridad de reserva de la credencial no es un objeto
+journal.cli.brain.writer.credential.hold.authority.is.not.an.object = la autoridad de suspensión de la credencial no es un objeto
 
-journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = la autoridad de reserva de la credencial no se puede leer: { $error }
+journal.cli.brain.writer.credential.hold.authority.is.unreadable.error = no se pudo leer la autoridad de suspensión de la credencial: { $error }
 
 journal.cli.brain.writer.credential.observation.authority.is.not.an.object = la autoridad de observación de la credencial no es un objeto
 
@@ -280,7 +280,7 @@ journal.cli.brain.writer.credential.observations.are.not.an.object = las observa
 
 journal.cli.brain.writer.credential.process.state.changed.during.inspection = cambió el estado del proceso de la credencial durante la inspección
 
-journal.cli.brain.writer.credential.publication.reservation.is.absent = la reserva de publicación de la credencial está ausente
+journal.cli.brain.writer.credential.publication.reservation.is.absent = falta la reserva de publicación de la credencial
 
 journal.cli.brain.writer.credential.rejection.changed.after.publication = cambió el rechazo de la credencial después de la publicación
 
@@ -306,11 +306,11 @@ journal.cli.brain.writer.protected.fingerprint.key.is.unavailable = la clave de 
 
 journal.cli.brain.writer.reason.is.not.recordable.evidence = el motivo no es evidencia registrable
 
-journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = el recibo de actualización rechazado no coincide con su sondeo
+journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = el comprobante de rechazo de la actualización no coincide con la revisión
 
 journal.cli.brain.writer.rejection.receipt.root.provider.changed = cambió la raíz/proveedor del recibo de rechazo
 
-journal.cli.brain.writer.settled.credential.observation.changed.during.work = cambió la observación de credencial asentada durante el trabajo
+journal.cli.brain.writer.settled.credential.observation.changed.during.work = cambió durante el trabajo la observación de credencial ya confirmada
 
 journal.cli.brain.writer.validation.result.does.not.match.its.credential = el resultado de la validación no coincide con su credencial
 
@@ -320,9 +320,9 @@ journal.cli.depict.admission = no se pudo admitir el proceso del diario: { $deta
 
 journal.cli.depict.admission.binding.mismatch = discrepancia de enlace de la instalación de lanzamiento
 
-journal.cli.depict.admission.birth.invalid = el nacimiento del proceso de { $linux } tiene un { $boot } con forma incorrecta
+journal.cli.depict.admission.birth.invalid = los datos de inicio del proceso de { $linux } tienen un { $boot } no válido
 
-journal.cli.depict.admission.birth.position = el nacimiento del proceso de { $linux } tiene un { $boot } con forma incorrecta en la línea { $line }, columna { $column }
+journal.cli.depict.admission.birth.position = datos de inicio del proceso de { $linux }: { $boot } no válido en la línea { $line }, columna { $column }
 
 journal.cli.depict.admission.byte.count = la tubería de lanzamiento devolvió un recuento de bytes no válido
 
@@ -334,7 +334,7 @@ journal.cli.depict.admission.deadline.elapsed = transcurrió el plazo de lanzami
 
 journal.cli.depict.admission.deadline.invalid = plazo de lanzamiento de { $windows } vencido o no válido
 
-journal.cli.depict.admission.descriptor.encoding = descriptor de lanzamiento no { $unicode } de { $windows }
+journal.cli.depict.admission.descriptor.encoding = el descriptor de inicio de { $windows } no está en { $unicode }
 
 journal.cli.depict.admission.descriptor.size = descriptor de lanzamiento de { $windows } demasiado grande
 
@@ -344,7 +344,7 @@ journal.cli.depict.admission.entry.hosted = tarea instalada en la entrada alojad
 
 journal.cli.depict.admission.entry.mismatch = discrepancia de variante de lanzamiento o de acción instalada
 
-journal.cli.depict.admission.frame.size = tamaño de marco de lanzamiento no válido
+journal.cli.depict.admission.frame.size = tamaño no válido de la trama de inicio
 
 journal.cli.depict.admission.grant.access = el acceso o el tipo del identificador de lanzamiento no coincide con su concesión
 
@@ -372,7 +372,7 @@ journal.cli.depict.admission.identity.io.marker.clone = clonar el marcador de ad
 
 journal.cli.depict.admission.identity.io.marker.read = leer el marcador de adopción: { $error }
 
-journal.cli.depict.admission.identity.io.marker.stat = consultar el marcador de adopción: { $error }
+journal.cli.depict.admission.identity.io.marker.stat = consultar metadatos del marcador de adopción: { $error }
 
 journal.cli.depict.admission.identity.io.namespace.read = leer el directorio del espacio de nombres: { $error }
 
@@ -380,9 +380,9 @@ journal.cli.depict.admission.identity.io.owner.open = abrir el directorio del pr
 
 journal.cli.depict.admission.identity.io.record.read = leer el registro de identidad: { $error }
 
-journal.cli.depict.admission.identity.io.record.stat = consultar el registro de identidad: { $error }
+journal.cli.depict.admission.identity.io.record.stat = consultar metadatos del registro de identidad: { $error }
 
-journal.cli.depict.admission.identity.io.root = canonizar la raíz: { $error }
+journal.cli.depict.admission.identity.io.root = convertir la ruta raíz a su forma canónica: { $error }
 
 journal.cli.depict.admission.identity.io.storage.attrs = consultar los atributos de almacenamiento: { $error }
 
@@ -406,7 +406,7 @@ journal.cli.depict.admission.identity.marker.size = el marcador de adopción tie
 
 journal.cli.depict.admission.identity.namespace.child = elemento secundario de espacio de nombres desconocido
 
-journal.cli.depict.admission.identity.owner.poisoned = el coordinador del propietario está envenenado
+journal.cli.depict.admission.identity.owner.poisoned = el coordinador del propietario quedó en un estado inseguro
 
 journal.cli.depict.admission.identity.path.device = no se aceptan las rutas verbatim ni de dispositivo de { $windows }
 
@@ -416,7 +416,7 @@ journal.cli.depict.admission.identity.path.escape = la ruta de { $windows } se s
 
 journal.cli.depict.admission.identity.path.nul = la ruta de { $windows } contiene { $nul } en su interior
 
-journal.cli.depict.admission.identity.path.relative = la ruta de { $windows } debe ser totalmente calificada
+journal.cli.depict.admission.identity.path.relative = la ruta de { $windows } debe ser completa
 
 journal.cli.depict.admission.identity.path.server = la ruta de { $windows } { $unc } no tiene servidor
 
@@ -434,11 +434,11 @@ journal.cli.depict.admission.identity.root.mismatch = el registro no enlaza la r
 
 journal.cli.depict.admission.identity.storage.directory = la ruta de almacenamiento no es un directorio
 
-journal.cli.depict.admission.identity.storage.file = la ruta de almacenamiento no es un archivo regular
+journal.cli.depict.admission.identity.storage.file = la ruta de almacenamiento no es un archivo normal
 
 journal.cli.depict.admission.identity.storage.reparse = la ruta de almacenamiento es un punto de reanálisis
 
-journal.cli.depict.admission.identity.tombstoned = el registro de identidad de la instalación está marcado como eliminado
+journal.cli.depict.admission.identity.tombstoned = el registro de identidad de la instalación quedó marcado como eliminado
 
 journal.cli.depict.admission.nonce = nonce de endpoint de lanzamiento no válido
 
@@ -446,15 +446,15 @@ journal.cli.depict.admission.obsolete = marcador de lanzamiento de { $windows } 
 
 journal.cli.depict.admission.offer.mismatch = discrepancia de procedencia de la oferta de lanzamiento
 
-journal.cli.depict.admission.parent.mismatch = el servidor de lanzamiento no es el padre directo exacto
+journal.cli.depict.admission.parent.mismatch = el servidor de inicio no es el proceso padre inmediato esperado
 
-journal.cli.depict.admission.parent.provenance = procedencia de lanzamiento del padre no válida
+journal.cli.depict.admission.parent.provenance = procedencia de inicio del proceso padre no válida
 
-journal.cli.depict.admission.peer.unverified = el par de la tubería de lanzamiento no está verificablemente activo
+journal.cli.depict.admission.peer.unverified = no se pudo verificar que el par de la tubería de inicio siga activo
 
 journal.cli.depict.admission.process.creation = el proceso actual de { $windows } no tiene disponible su { $filetime } de creación
 
-journal.cli.depict.admission.process.signaled = el proceso actual de { $windows } está señalado
+journal.cli.depict.admission.process.signaled = el proceso actual de { $windows } ha terminado
 
 journal.cli.depict.admission.provenance = procedencia de lanzamiento no válida
 
@@ -464,7 +464,7 @@ journal.cli.depict.admission.record.checksum = discrepancia de suma de verificac
 
 journal.cli.depict.admission.record.field = registro de identidad no válido { $field }
 
-journal.cli.depict.admission.record.lines = el registro de identidad no es exactamente ocho líneas { $linefeed }
+journal.cli.depict.admission.record.lines = el registro de identidad no tiene exactamente ocho líneas { $linefeed }
 
 journal.cli.depict.admission.record.size = el registro de identidad supera { $size }
 
@@ -472,7 +472,7 @@ journal.cli.depict.admission.root.missing = el ejecutable de lanzamiento no tien
 
 journal.cli.depict.admission.server.mismatch = discrepancia de identidad del servidor de la tubería de lanzamiento
 
-journal.cli.depict.admission.snapshot.absent = el proceso actual está ausente de la instantánea del padre
+journal.cli.depict.admission.snapshot.absent = el proceso actual no aparece en la instantánea del proceso padre
 
 journal.cli.depict.admission.task.provenance = procedencia de la tarea instalada no válida
 
@@ -514,25 +514,25 @@ journal.cli.describe.path.home = no se pudo resolver el directorio de inicio: { 
 
 journal.cli.describe.pipeline.flat.bound = el nombre del directorio enlazado existe y no es un directorio
 
-journal.cli.describe.pipeline.flat.create.flat.directory.child = no se pudo crear el hijo del directorio plano para { $path }: { $detail }
+journal.cli.describe.pipeline.flat.create.flat.directory.child = no se pudo crear la entrada { $path } en el directorio plano: { $detail }
 
 journal.cli.describe.pipeline.flat.normal = el nombre debe ser un solo componente normal
 
-journal.cli.describe.pipeline.flat.read.flat.directory.identity = no se pudo leer la identidad del directorio plano para { $path }: { $detail }
+journal.cli.describe.pipeline.flat.read.flat.directory.identity = no se pudo leer la identidad del directorio plano en { $path }: { $detail }
 
 journal.cli.describe.pipeline.flat.relative = la ruta debe ser una secuencia no vacía de componentes normales portables
 
-journal.cli.describe.pipeline.flat.revalidate.flat.directory = no se pudo revalidar el directorio plano para { $path }: { $detail }
+journal.cli.describe.pipeline.flat.revalidate.flat.directory = no se pudo volver a validar el directorio plano en { $path }: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = no se pudo hacer stat del descendiente del directorio plano para { $path }: { $detail }
+journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = falló stat de { $path } en el directorio plano: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = no se pudo hacer stat del descendiente abierto del directorio plano para { $path }: { $detail }
+journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = falló stat de { $path } ya abierto en el directorio plano: { $detail }
 
 journal.cli.describe.pipeline.flat.utf8 = el nombre no es texto { $encoding } válido
 
 journal.cli.describe.pipeline.frames.failed = fallaron todas las solicitudes de fotogramas de describe
 
-journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: observar el destino instalado después del movimiento: { $detail }
+journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: comprobar el destino instalado tras moverlo: { $detail }
 
 journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: conciliar la instalación después del movimiento fallido: { $detail }
 
@@ -540,7 +540,7 @@ journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $p
 
 journal.cli.describe.pipeline.jobs = { $flag } debe ser positivo
 
-journal.cli.describe.pipeline.merge.frame = falta el fotograma de combinación
+journal.cli.describe.pipeline.merge.frame = falta el fotograma para combinar los resultados
 
 journal.cli.describe.pipeline.metadata.object = { $segment_meta } debe ser un objeto
 
@@ -550,7 +550,7 @@ journal.cli.describe.pipeline.ocr.publication = falló la publicación de { $ocr
 
 journal.cli.describe.pipeline.ocr.retire = no se pudo retirar el agregado desactualizado de { $ocr } de pantalla: { $kind }
 
-journal.cli.describe.pipeline.parent = el video no tiene padre
+journal.cli.describe.pipeline.parent = el video no tiene directorio superior
 
 journal.cli.describe.pipeline.progress = la ventana de fotogramas de describe no avanzó
 
@@ -558,11 +558,11 @@ journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.
 
 journal.cli.describe.pipeline.publish.changed = la publicación preparada cambió
 
-journal.cli.describe.pipeline.publish.component = la hoja de la publicación no es un componente simple
+journal.cli.describe.pipeline.publish.component = el nombre final de publicación no es un componente simple
 
 journal.cli.describe.pipeline.publish.current.directory.is.not.valid.utf = el directorio actual no es { $encoding } válido
 
-journal.cli.describe.pipeline.publish.destination = el destino de la publicación no es un archivo simple
+journal.cli.describe.pipeline.publish.destination = el destino de publicación no es un archivo simple
 
 journal.cli.describe.pipeline.publish.destination.already.identifies.the.source.file = el destino ya identifica el archivo de origen
 
@@ -580,19 +580,19 @@ journal.cli.describe.pipeline.publish.identity.value.out.of.range = el valor de 
 
 journal.cli.describe.pipeline.publish.install.publication.exhausted = se agotó la publicación de la instalación
 
-journal.cli.describe.pipeline.publish.leaf = falta la hoja de la publicación
+journal.cli.describe.pipeline.publish.leaf = falta el nombre final de la ruta de publicación
 
 journal.cli.describe.pipeline.publish.mode.exceeds.o = el modo supera { $octal }
 
-journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = la grafía del movimiento contiene un { $nul } interior
+journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = la ruta usada para el traslado contiene un { $nul } interno
 
-journal.cli.describe.pipeline.publish.parent = falta el padre de la publicación
+journal.cli.describe.pipeline.publish.parent = falta el directorio superior de publicación
 
 journal.cli.describe.pipeline.publish.path = { $path }: { $detail }
 
-journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = la ruta de publicación no es { $encoding } válido
+journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = la ruta de publicación no está codificada en { $encoding } válido
 
-journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = la identidad del destino publicado no coincide con el origen en vivo
+journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = la identidad del destino publicado no coincide con la del archivo de origen actual
 
 journal.cli.describe.pipeline.publish.published.destination.is.not.a.regular.file = el destino publicado no es un archivo normal
 
@@ -600,7 +600,7 @@ journal.cli.describe.pipeline.publish.published.destination.name.is.absent = el 
 
 journal.cli.describe.pipeline.publish.source.and.destination.are.on.different.volumes = el origen y el destino están en volúmenes distintos
 
-journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file = el origen y el destino nombran el mismo archivo
+journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file = el origen y el destino apuntan al mismo archivo
 
 journal.cli.describe.pipeline.publish.source.has.no.normal.name = el origen no tiene un nombre normal
 
@@ -612,17 +612,17 @@ journal.cli.describe.pipeline.publish.source.name.changed.before.publication = e
 
 journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = el nombre del origen está ausente antes de la publicación
 
-journal.cli.describe.pipeline.publish.sync = no se pudo sincronizar el padre de la publicación de describe: { $error }
+journal.cli.describe.pipeline.publish.sync = no se pudo sincronizar el directorio padre de publicación de describe: { $error }
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
 journal.cli.describe.pipeline.reappear = el fotograma { $frame } de describe no reapareció con la misma marca de tiempo
 
-journal.cli.describe.pipeline.record.parent.changed = el padre del texto de pantalla cambió
+journal.cli.describe.pipeline.record.parent.changed = cambió el directorio superior del texto de pantalla
 
-journal.cli.describe.pipeline.record.parent.plain = el padre del texto de pantalla no es un directorio simple
+journal.cli.describe.pipeline.record.parent.plain = el directorio superior del texto de pantalla no es simple
 
-journal.cli.describe.pipeline.reopen = no se pudo reabrir el video desde describe para materializar las cargas útiles de los fotogramas
+journal.cli.describe.pipeline.reopen = describe no pudo reabrir el video para extraer los datos de los fotogramas
 
 journal.cli.describe.pipeline.resize = no se pudo cambiar el tamaño del fotograma de categorización
 
@@ -630,7 +630,7 @@ journal.cli.describe.pipeline.response.id = la respuesta de la sesión omitió e
 
 journal.cli.describe.pipeline.response.unmatched = respuesta no correlacionada
 
-journal.cli.describe.pipeline.retry.binding = el enlace del fotograma de reintento de { $ocr } cambió
+journal.cli.describe.pipeline.retry.binding = cambió la asociación del fotograma para el reintento de { $ocr }
 
 journal.cli.describe.pipeline.retry.evidence.missing = falta la evidencia del reintento
 
@@ -638,17 +638,17 @@ journal.cli.describe.pipeline.retry.handler = el manejador nativo de fallos camb
 
 journal.cli.describe.pipeline.retry.id = la identidad del reintento nativo no es { $encoding }
 
-journal.cli.describe.pipeline.retry.incomplete = el reintento de { $ocr } no llegó al último fotograma calificado
+journal.cli.describe.pipeline.retry.incomplete = el reintento de { $ocr } no llegó al último fotograma apto
 
 journal.cli.describe.pipeline.retry.input.changed = la entrada del reintento cambió durante la lectura
 
 journal.cli.describe.pipeline.retry.input.regular = la entrada del reintento no es un archivo normal
 
-journal.cli.describe.pipeline.retry.io.allocate = no se pudo asignar la etapa
+journal.cli.describe.pipeline.retry.io.allocate = no se pudo crear el archivo temporal
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = el espacio de nombres del destino cambió antes de la publicación
 
-journal.cli.describe.pipeline.retry.io.file.kind = la entrada no es un archivo regular
+journal.cli.describe.pipeline.retry.io.file.kind = la entrada no es un archivo normal
 
 journal.cli.describe.pipeline.retry.io.file.reparse = la entrada es un punto de reanálisis
 
@@ -662,11 +662,11 @@ journal.cli.describe.pipeline.retry.io.parent.rename = el nombre de ruta del pad
 
 journal.cli.describe.pipeline.retry.io.parent.reparse = el padre es un punto de reanálisis
 
-journal.cli.describe.pipeline.retry.io.prepare = la identidad de la etapa cambió durante la preparación
+journal.cli.describe.pipeline.retry.io.prepare = cambió la identidad del archivo temporal durante la preparación
 
-journal.cli.describe.pipeline.retry.io.stage.identity = la identidad de la etapa cambió antes de la publicación
+journal.cli.describe.pipeline.retry.io.stage.identity = cambió la identidad del archivo temporal antes de la publicación
 
-journal.cli.describe.pipeline.retry.io.stage.namespace = el espacio de nombres de la etapa cambió antes de la publicación
+journal.cli.describe.pipeline.retry.io.stage.namespace = cambió el espacio de nombres del archivo temporal antes de la publicación
 
 journal.cli.describe.pipeline.retry.io.tmp = no se pudo asignar un archivo temporal único
 
@@ -704,7 +704,7 @@ journal.cli.describe.pipeline.root.journal.root.is.on.removable.or.optical.media
 
 journal.cli.describe.pipeline.root.journal.root.must.be.lexically.canonical = la raíz del diario debe ser léxicamente canónica
 
-journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive.path = la raíz del diario debe usar una ruta de unidad completa
+journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive.path = la raíz del diario debe indicar una ruta completa con unidad
 
 journal.cli.describe.pipeline.root.journal.root.volume.type.is.unknown = el tipo de volumen de la raíz del diario es desconocido
 
@@ -716,7 +716,7 @@ journal.cli.describe.pipeline.root.open.journal.root = abrir la raíz del diario
 
 journal.cli.describe.pipeline.root.open.journal.root.ancestor = abrir el ancestro de la raíz del diario: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = abrir la vigilancia del espacio de nombres de la raíz del diario: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = abrir el monitor del espacio de nombres de la raíz del diario: { $detail }
 
 journal.cli.describe.pipeline.root.open.verified.drive.root = abrir la raíz de unidad verificada: { $detail }
 
@@ -730,9 +730,9 @@ journal.cli.describe.pipeline.root.query.journal.root.drive.type = consultar el 
 
 journal.cli.describe.pipeline.root.query.journal.root.identity = consultar la identidad de la raíz del diario: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = consultar los atributos de la vigilancia del espacio de nombres de la raíz del diario: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = consultar atributos del monitor de nombres de la raíz del diario: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = consultar identidad de la vigilancia del espacio de nombres de la raíz del diario: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = consultar identidad del monitor de nombres de la raíz del diario: { $detail }
 
 journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = consultar los atributos de la raíz del diario conservada: { $detail }
 
@@ -774,7 +774,7 @@ journal.cli.describe.pipeline.temp = no se pudo asignar el archivo temporal de d
 
 journal.cli.describe.pipeline.timestamp = el fotograma { $frame } de describe omitió la marca de tiempo
 
-journal.cli.describe.pipeline.windows.cleanup = { $detail }; no se pudo quitar la etapa { $stage }: { $error }
+journal.cli.describe.pipeline.windows.cleanup = { $detail }. no se pudo quitar el archivo temporal { $stage }: { $error }
 
 journal.cli.describe.pipeline.windows.name.alternate.data.stream = el nombre contiene un signo de dos puntos
 
@@ -796,7 +796,7 @@ journal.cli.describe.pipeline.windows.name.too.long = el nombre es más largo qu
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = el nombre termina en un punto o un espacio
 
-journal.cli.describe.pipeline.windows.path.already.exists = el ancestro '{ $component }' de la ruta de publicación apareció durante el modo de solo creación
+journal.cli.describe.pipeline.windows.path.already.exists = apareció el directorio '{ $component }' de la ruta de publicación en modo de solo creación
 
 journal.cli.describe.pipeline.windows.path.classify.install.source = clasificar el origen de la instalación: { $detail }
 
@@ -818,11 +818,11 @@ journal.cli.describe.pipeline.windows.path.interior.nul = la ruta de publicació
 
 journal.cli.describe.pipeline.windows.path.missing = el componente '{ $component }' de la ruta de publicación no existe
 
-journal.cli.describe.pipeline.windows.path.move.spelling.diverged = la grafía de movimiento de la ruta de publicación ya no nombra el padre final
+journal.cli.describe.pipeline.windows.path.move.spelling.diverged = la ruta de traslado de la publicación ya no apunta al directorio superior inmediato
 
 journal.cli.describe.pipeline.windows.path.not.directory = el ancestro '{ $component }' de la ruta de publicación no es un directorio
 
-journal.cli.describe.pipeline.windows.path.not.regular.file = la hoja '{ $component }' de la ruta de publicación no es un archivo normal
+journal.cli.describe.pipeline.windows.path.not.regular.file = el componente final '{ $component }' de la ruta de publicación no es un archivo normal
 
 journal.cli.describe.pipeline.windows.path.open.install.source = abrir el origen de la instalación: { $detail }
 
@@ -830,9 +830,9 @@ journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = abri
 
 journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = abrir el ancla de la ruta de publicación: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = abrir la grafía de movimiento de la ruta de publicación: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = abrir la ruta de publicación usada para el traslado: { $detail }
 
-journal.cli.describe.pipeline.windows.path.path.too.long = la ruta de publicación supera el límite de longitud extendida
+journal.cli.describe.pipeline.windows.path.path.too.long = la ruta de publicación supera el límite para rutas de longitud extendida
 
 journal.cli.describe.pipeline.windows.path.query.install.path.attributes = consultar los atributos de la ruta de instalación: { $detail }
 
@@ -852,13 +852,13 @@ journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.class
 
 journal.cli.describe.pipeline.windows.path.root.only = la ruta de publicación es una raíz de unidad sin destino
 
-journal.cli.describe.pipeline.windows.path.rooted.without.drive = la ruta de publicación está enraizada sin unidad
+journal.cli.describe.pipeline.windows.path.rooted.without.drive = la ruta de publicación empieza en la raíz sin indicar una unidad
 
 journal.cli.describe.pipeline.windows.path.unc.or.device.prefix = la ruta de publicación tiene un prefijo { $unc } o de dispositivo
 
 journal.cli.describe.pipeline.windows.path.unstable = la ruta de publicación no tiene un volumen { $guid } de { $manager }: { $detail }
 
-journal.cli.describe.pipeline.withdraw = no se pudo preparar la retirada de { $ocr } de pantalla: { $detail }
+journal.cli.describe.pipeline.withdraw = no se pudo preparar la retirada del resultado de { $ocr } de pantalla: { $detail }
 
 journal.cli.describe.settings.finite = { $setting } debe ser un número finito
 
@@ -888,19 +888,19 @@ journal.cli.describe.stored.error.schema.detail = Falló la validación del esqu
 
 journal.cli.describe.stored.error.truncated = Respuesta markdown truncada para { $category }
 
-journal.cli.describe.stored.note.bounded = [{ $mark }: salida limitada de la extracción antes de escribirla en el diario - longitud degenerada saneada/truncada]
+journal.cli.describe.stored.note.bounded = [{ $mark }: extracción limitada antes de guardarla en el diario. longitud anómala saneada o recortada]
 
-journal.cli.describe.stored.note.ocr = texto reconocido de tus pantallas. puede contener errores de reconocimiento. esto dice lo que estaba visible, no lo que leíste, escribiste o hiciste. enmascarar contraseñas y otros secretos es de mejor esfuerzo; tus reglas de redacción no se aplican.
+journal.cli.describe.stored.note.ocr = texto reconocido en tus pantallas. puede contener errores. indica qué estaba visible, no qué leíste, tecleaste o hiciste. las contraseñas y otros secretos se ocultan en lo posible. tus reglas de ocultamiento no se aplican.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
 journal.cli.describe.usage.argument.unknown = uso: { $syntax }{ $line_break }{ $command }: error: argumento desconocido: { $argument }
 
-journal.cli.describe.usage.backfill.arguments = uso: { $syntax }{ $line_break }{ $command }: error: el relleno de rostros requiere { $arguments }
+journal.cli.describe.usage.backfill.arguments = uso: { $syntax }{ $line_break }{ $command }: error: el procesamiento retroactivo de rostros requiere { $arguments }
 
-journal.cli.describe.usage.backfill.budget = uso: { $syntax }{ $line_break }{ $command }: error: el presupuesto del relleno de rostros está fuera del rango permitido
+journal.cli.describe.usage.backfill.budget = uso: { $syntax }{ $line_break }{ $command }: error: el tiempo de procesamiento retroactivo de rostros está fuera del rango permitido
 
-journal.cli.describe.usage.backfill.desktop = uso: { $syntax }{ $line_break }{ $command }: error: el relleno de rostros solo está disponible en diarios de escritorio
+journal.cli.describe.usage.backfill.desktop = uso: { $syntax }{ $line_break }{ $command }: error: el procesamiento retroactivo de rostros solo está disponible en diarios de escritorio
 
 journal.cli.describe.usage.describe.repeated = uso: { $syntax }{ $line_break }{ $command }: error: { $describe_flag } se proporcionó más de una vez
 
@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = Segmentos disponibles en { $day }/{ $st
 
 journal.cli.grab.alternatives.streams = Flujos disponibles en { $day }:
 
-journal.cli.grab.error.captured.not.analyzed = la pantalla { $screen } en { $segment } está capturada pero no analizada
+journal.cli.grab.error.captured.not.analyzed = hay una grabación de la pantalla { $screen } en { $segment }, pero aún no se analizó
 
 journal.cli.grab.error.day.not.found = no se encontró el día { $day }
 
@@ -974,7 +974,7 @@ journal.cli.grab.error.invalid.segment.key = el segmento { $segment } no es una 
 
 journal.cli.grab.error.io = no se pudo acceder a { $path }: { $error }
 
-journal.cli.grab.error.legacy.schema = el archivo de pantalla usa el esquema pre-frame_id; la selección de fotogramas no está disponible
+journal.cli.grab.error.legacy.schema = el archivo de pantalla usa un esquema anterior a frame_id. no se pueden seleccionar fotogramas
 
 journal.cli.grab.error.multiple.ids.require.out = varios ids de fotograma requieren { $out_flag }
 
@@ -1048,13 +1048,13 @@ journal.cli.grab.header.streams = flujos
 
 journal.cli.grab.header.timestamp = marca de tiempo
 
-journal.cli.grab.level4.empty = No hay fotogramas calificados en el análisis de esta pantalla.
+journal.cli.grab.level4.empty = No hay fotogramas aptos en el análisis de esta pantalla.
 
-journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }Cómo funciona la extracción:{ $line_break }  La decodificación recorre el video de forma lineal desde el fotograma 0 — saltar es inseguro a la{ $line_break }  tasa de captura de 1 Hz. El costo lo domina el frame_id solicitado más alto, no{ $line_break }  la cantidad. Pedir los ids 7,12,23 cuesta lo mismo que pedir solo el 23.{ $line_break }  Prefiere el modo por lotes cuando quieres más de un fotograma de la misma pantalla.
+journal.cli.grab.level4.footer = Inspeccionar:   { $inspect_command }{ $line_break }Guardar uno:    { $save_one_command }{ $line_break }Guardar varios: { $save_many_command }{ $line_break }{ $line_break }Cómo funciona la extracción:{ $line_break }  El video se decodifica en orden desde el fotograma 0. No es seguro saltar{ $line_break }  a una posición del video con una frecuencia de captura de 1 Hz. El costo{ $line_break }  depende del frame_id más alto, no de cuántos pidas. Pedir los ids 7,12,23 cuesta lo mismo que pedir solo el 23.{ $line_break }  Usa el modo por lotes para extraer varios fotogramas de la misma pantalla.
 
 journal.cli.grab.level4.legacy = 0 fotogramas analizados: el archivo usa el esquema pre-frame_id
 
-journal.cli.grab.level4.missing.video = El modo de guardado no está disponible: { $reason }.{ $line_break }Los metadatos de fotogramas de arriba siguen siendo legibles.{ $line_break }{ $line_break }Inspeccionar: { $command }
+journal.cli.grab.level4.missing.video = El modo de guardado no está disponible: { $reason }.{ $line_break }Todavía puedes consultar los metadatos de fotogramas que aparecen arriba.{ $line_break }{ $line_break }Inspeccionar: { $command }
 
 journal.cli.grab.level5a.footer = Guardar: { $save_command }{ $line_break }Lote: { $batch_command }
 
@@ -1112,21 +1112,21 @@ journal.cli.maintenance.backup.ok = copia de seguridad: ok { $field }{ $snapshot
 
 journal.cli.maintenance.backup.paused = copia de seguridad: omitida. está en pausa, así que no se ejecutó nada. ejecuta `{ $resume }` para reanudarla.
 
-journal.cli.maintenance.backup.prune.error = poda de copia de seguridad: error { $reason_field }{ $reason }
+journal.cli.maintenance.backup.prune.error = depuración de la copia de seguridad: error { $reason_field }{ $reason }
 
-journal.cli.maintenance.backup.prune.error.detail = poda de copia de seguridad: error { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.prune.error.detail = depuración de la copia de seguridad: error { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.prune.ok = poda de copia de seguridad: ok
+journal.cli.maintenance.backup.prune.ok = depuración de la copia de seguridad: ok
 
-journal.cli.maintenance.backup.prune.paused = poda de copia de seguridad: omitida. está en pausa, así que no se ejecutó nada. ejecuta `{ $resume }` para reanudarla.
+journal.cli.maintenance.backup.prune.paused = depuración de la copia de seguridad: omitida. está en pausa, así que no se ejecutó nada. reanúdala con `{ $resume }`.
 
-journal.cli.maintenance.backup.prune.skipped = poda de copia de seguridad: omitida
+journal.cli.maintenance.backup.prune.skipped = depuración de la copia de seguridad: omitida
 
 journal.cli.maintenance.backup.skipped = copia de seguridad: omitida
 
 journal.cli.maintenance.backup.superseded = copia de seguridad: la reclamó otro dispositivo; se borró la configuración local. ejecuta `{ $enable }` para configurar una nueva aquí.
 
-journal.cli.maintenance.backup.unavailable = no están disponibles servicios de mantenimiento de la copia de seguridad.
+journal.cli.maintenance.backup.unavailable = no hay servicios de mantenimiento de la copia de seguridad disponibles.
 
 journal.cli.maintenance.backup.usage.offload = uso: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: error: argumentos no reconocidos: { $args }
 
@@ -1142,21 +1142,21 @@ journal.cli.maintenance.backup.verify.paused = verificación de copia de segurid
 
 journal.cli.maintenance.backup.verify.skipped = verificación de copia de seguridad: omitida
 
-journal.cli.maintenance.description.backup.erase = quitar también de tus copias de seguridad lo que borraste, cuando lo elegiste.
+journal.cli.maintenance.description.backup.erase = quita de tus copias de seguridad lo borrado, si también elegiste quitarlo de ahí.
 
-journal.cli.maintenance.description.backup.offload = trasladar el contenido multimedia en bruto verificado después de la copia de seguridad.
+journal.cli.maintenance.description.backup.offload = traslada contenido multimedia en bruto verificado tras la copia de seguridad.
 
 journal.cli.maintenance.description.backup.prune = aplicar la política de retención de la copia de seguridad cifrada.
 
 journal.cli.maintenance.description.backup.run = ejecutar la copia de seguridad cifrada.
 
-journal.cli.maintenance.description.backup.verify = verificar la relectura de la copia de seguridad cifrada.
+journal.cli.maintenance.description.backup.verify = verifica la copia de seguridad cifrada al volver a leerla.
 
 journal.cli.maintenance.description.faces.backfill = actualizar las sugerencias de foto de perfil a partir de reuniones, incluidas las reuniones pasadas.
 
 journal.cli.maintenance.description.health.mark.raw = listar el contenido multimedia original listo para quitar.
 
-journal.cli.maintenance.description.health.prune.logs = podar registros operativos antiguos.
+journal.cli.maintenance.description.health.prune.logs = depura los registros operativos antiguos.
 
 journal.cli.maintenance.description.retention.owner.voice.originals = terminar de eliminar el audio original de las grabaciones recientes procesadas con "dejar fuera las otras voces" activado.
 
@@ -1164,23 +1164,23 @@ journal.cli.maintenance.description.speakers.backfill.labels = nombrar a los hab
 
 journal.cli.maintenance.description.speakers.backfill.pool = poner al día la lista de voces a partir del audio ya transcrito y luego buscar tu voz.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encuentra pares densos de candidatos a hablante para Sugerencias.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encuentra pares de candidatos a hablante con suficientes muestras para Sugerencias.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolida candidatos densos a hablante.
+journal.cli.maintenance.description.speakers.consolidate.pool = Consolida los candidatos a hablante con suficientes muestras.
 
 journal.cli.maintenance.description.speakers.discover.voices = Actualiza la caché de descubrimiento de voces recurrentes.
 
 journal.cli.maintenance.description.speakers.name.variants = Encuentra variantes de nombre de hablante para Sugerencias.
 
-journal.cli.maintenance.description.trash.erase = terminar los pasos de la papelera que una detención interrumpió y borrar lo que ya esperó sus días.
+journal.cli.maintenance.description.trash.erase = completa las tareas interrumpidas de la papelera y borra lo que ya cumplió el plazo.
 
-journal.cli.maintenance.face.generation = no se admitió la generación del relleno de rostros
+journal.cli.maintenance.face.generation = no se admitió la generación del análisis retrospectivo de rostros
 
-journal.cli.maintenance.face.log.cache = no se guardó la caché de escaneo del relleno de rostros: { $detail }
+journal.cli.maintenance.face.log.cache = no se guardó la caché del análisis retrospectivo de rostros: { $detail }
 
-journal.cli.maintenance.face.log.deferred = se aplazó la recuperación de participación de rostros: { $detail }
+journal.cli.maintenance.face.log.deferred = se aplazó la recuperación de los datos de participación por rostro: { $detail }
 
-journal.cli.maintenance.face.log.failed = no se pudieron rellenar los rostros: { $detail }
+journal.cli.maintenance.face.log.failed = falló el análisis retrospectivo de rostros: { $detail }
 
 journal.cli.maintenance.face.priority = la prioridad del historial de rostros no está disponible: { $error }
 
@@ -1196,7 +1196,7 @@ journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
 journal.cli.maintenance.health.mark.refused = { $routine }: no se pudieron listar algunos elementos:
 
-journal.cli.maintenance.health.mark.summary = { $routine }: elementos nuevos: { $new }.{ $line_break }  total acumulado: { $total }.
+journal.cli.maintenance.health.mark.summary = { $routine }: elementos nuevos: { $new }.{ $line_break }  total actual: { $total }.
 
 journal.cli.maintenance.health.mark.unavailable = { $routine }: no se pudo construir la lista: { $error }
 
@@ -1234,53 +1234,53 @@ journal.cli.maintenance.health.prune.missing = el directorio del diario no está
 
 journal.cli.maintenance.health.prune.preview = { $files_quantity ->
     [one] { $dirs_quantity ->
-        [one] { $routine }: podaría { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podaría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podaría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuraría { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuraría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuraría { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
     [many] { $dirs_quantity ->
-        [one] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
-        [one] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podaría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuraría { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
 }
 
 journal.cli.maintenance.health.prune.queue = se quitó un registro, pero no se pudo poner en cola su actualización de búsqueda: { $error }
 
-journal.cli.maintenance.health.prune.refused = { $routine }: no se pudieron podar algunos registros: { $summary }
+journal.cli.maintenance.health.prune.refused = { $routine }: no se pudieron depurar algunos registros: { $summary }
 
-journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: no se pudieron podar algunos registros: la herramienta de retención rechazó sin nombrar una entrada.
+journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: no se pudieron depurar algunos registros: la herramienta de retención rechazó sin nombrar una entrada.
 
 journal.cli.maintenance.health.prune.result = { $files_quantity ->
     [one] { $dirs_quantity ->
-        [one] { $routine }: podó { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podó { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podó { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuró { $files } archivo de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuró { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuró { $files } archivo de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
     [many] { $dirs_quantity ->
-        [one] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
-        [one] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
-        [many] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: podó { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [one] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorio de caché, { $bytes } { $cutoff_field }{ $cutoff }
+        [many] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: depuró { $files } archivos de registro operativo, { $dirs } directorios de caché, { $bytes } { $cutoff_field }{ $cutoff }
     }
 }
 
-journal.cli.maintenance.health.prune.unavailable = { $routine }: no se pudieron podar los registros: { $error }
+journal.cli.maintenance.health.prune.unavailable = { $routine }: no se pudieron depurar los registros: { $error }
 
 journal.cli.maintenance.health.prune.undateable = { $indent }error: no se pudo determinar la fecha de retención de la entrada: no se pudo determinar la fecha de retención de la entrada
 
 journal.cli.maintenance.health.prune.unreadable = { $indent }error: { $detail }: { $detail }
 
-journal.cli.maintenance.health.unavailable = los servicios de mantenimiento del estado no están disponibles.
+journal.cli.maintenance.health.unavailable = los servicios de mantenimiento del diario no están disponibles.
 
 journal.cli.maintenance.health.usage = uso: { $command } { $id } { $syntax }{ $line_break }{ $command } { $id }: error: argumentos no reconocidos: { $args }
 
@@ -1296,7 +1296,7 @@ journal.cli.maintenance.list.empty = No se encontraron rutinas de mantenimiento.
 
 journal.cli.maintenance.list.heading.description = DESCRIPCIÓN
 
-journal.cli.maintenance.list.heading.every = CADA
+journal.cli.maintenance.list.heading.every = FRECUENCIA
 
 journal.cli.maintenance.list.heading.id = ID
 
@@ -1318,9 +1318,9 @@ journal.cli.maintenance.missing.run = uso: { $syntax }{ $line_break }{ $command 
 
 journal.cli.maintenance.retention.import.owed = limpieza del audio importado incompleta: { $error }
 
-journal.cli.maintenance.retention.owed = limpieza del original de la voz propia incompleta: { $error }
+journal.cli.maintenance.retention.owed = limpieza del audio original de tu voz incompleta: { $error }
 
-journal.cli.maintenance.retention.summary = { $routine }: eliminación { $deleted }, eliminación sin registro { $deleted_unrecorded }, ya ausentes { $gone }, todavía pendientes { $owed }, conservación definitiva { $refused }, no verificables { $not_provable }, nada pendiente { $not_owed }, omisión por ocupado { $skipped }, eventos ilegibles { $unknown }
+journal.cli.maintenance.retention.summary = { $routine }: eliminados { $deleted }, eliminados sin registro { $deleted_unrecorded }, ya ausentes { $gone }, todavía pendientes { $owed }, se conservan definitivamente { $refused }, no verificables { $not_provable }, nada pendiente { $not_owed }, omitidos por actividad en curso { $skipped }, eventos ilegibles { $unknown }
 
 journal.cli.maintenance.retention.usage = uso: { $id } no admite argumentos.
 
@@ -1354,11 +1354,11 @@ journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = 
 
 journal.cli.maintenance.speakers.error.speaker.candidate.pair.refresh.failed = no se pudieron actualizar los pares de candidatos a hablante: { $error }
 
-journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = no se pudieron rellenar las etiquetas de hablante: { $error }
+journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = no se pudieron agregar las etiquetas de hablante faltantes: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = no se pudieron actualizar las variantes de nombre de hablante: { $error }
 
-journal.cli.maintenance.speakers.not.admitted = no se admitió la generación del descubrimiento de hablantes al entrar en el mantenimiento
+journal.cli.maintenance.speakers.not.admitted = no se admitió la generación de detección de hablantes al iniciar el mantenimiento
 
 journal.cli.maintenance.speakers.usage.backfill.labels = uso: { $command }
 
@@ -1410,7 +1410,7 @@ journal.cli.offload.guidance.changed.retry = el traslado se detuvo porque tu dia
 
 journal.cli.offload.guidance.changed.review = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
 
-journal.cli.offload.guidance.clock = no se pudo confirmar el reloj de la operación.
+journal.cli.offload.guidance.clock = no se pudo confirmar la hora de la operación.
 
 journal.cli.offload.guidance.journal = no se pudo confirmar tu diario. conserva sus archivos de recuperación para revisión.
 
@@ -1434,7 +1434,7 @@ journal.cli.offload.result.budget.satisfied = se marcó suficiente contenido mul
 
 journal.cli.offload.result.confirm.failed = no se pudo confirmar en el traslado que los archivos archivados llegaran realmente a la copia de seguridad
 
-journal.cli.offload.result.confirm.tool.failed = no se pudo completar la revisión que confirma un archivo de la copia del traslado
+journal.cli.offload.result.confirm.tool.failed = no se pudo completar la revisión del archivo del traslado.
 
 journal.cli.offload.result.markable.media.exhausted = ya se revisó cada archivo elegible; ahora no se puede marcar nada más para liberar
 
@@ -1446,7 +1446,7 @@ journal.cli.offload.result.verification.failed = la última verificación de la 
 
 journal.cli.offload.result.verification.missing = todavía no se completó ninguna verificación de la copia de seguridad
 
-journal.cli.offload.result.verification.overdue = la verificación de la copia de seguridad no tuvo éxito lo bastante reciente
+journal.cli.offload.result.verification.overdue = hace demasiado que no se verifica con éxito la copia de seguridad
 
 journal.cli.offload.stopped.archive.cancelled = el traslado se detuvo: se canceló la operación de archivado.
 
@@ -1462,7 +1462,7 @@ journal.cli.offload.stopped.archive.deadline.exceeded = el traslado se detuvo: s
 
 journal.cli.offload.stopped.archive.invalid.credential.expiry = el traslado se detuvo: las credenciales del archivado tienen un vencimiento no válido.
 
-journal.cli.offload.stopped.archive.invalid.selection = el traslado se detuvo: las fuentes del archivado deben ser una selección no vacía de rutas absolutas.
+journal.cli.offload.stopped.archive.invalid.selection = el traslado se detuvo: elige al menos una ruta absoluta para archivar.
 
 journal.cli.offload.stopped.archive.journal.identity.changed = el traslado se detuvo: no se pudo confirmar tu diario.
 
@@ -1472,7 +1472,7 @@ journal.cli.offload.stopped.archive.repository.identity.changed = el traslado se
 
 journal.cli.offload.stopped.archive.repository.identity.invalid = el traslado se detuvo: no se pudo identificar la copia de seguridad.
 
-journal.cli.offload.stopped.archive.snapshot.identity.invalid = el traslado se detuvo: el archivado no devolvió una identidad completa de la instantánea.
+journal.cli.offload.stopped.archive.snapshot.identity.invalid = el traslado se detuvo: el archivado no devolvió el identificador completo de la instantánea.
 
 journal.cli.offload.stopped.archive.source.unavailable = el traslado se detuvo: no se pudieron confirmar los archivos preparados del archivado.
 
@@ -1488,9 +1488,9 @@ journal.cli.offload.stopped.native.start = el traslado se detuvo: se rechazó el
 
 journal.cli.offload.stopped.plan.incomplete = el traslado se detuvo: no terminó la preparación de propuestas.
 
-journal.cli.offload.stopped.planning = el traslado se detuvo: no se pudo preparar sus propuestas.
+journal.cli.offload.stopped.planning = el traslado se detuvo: no se pudieron preparar las propuestas.
 
-journal.cli.offload.stopped.readback = traslado detenido: no se pudo leer la copia de vuelta desde tu copia de seguridad.
+journal.cli.offload.stopped.readback = traslado detenido: no se pudo volver a leer la copia desde tu copia de seguridad.
 
 journal.cli.offload.stopped.readback.credentials.unavailable = traslado detenido: no hay credenciales para leer el archivo de la copia.
 
@@ -1498,17 +1498,17 @@ journal.cli.offload.stopped.readback.incomplete.discovery = traslado detenido: e
 
 journal.cli.offload.stopped.readback.invalid.selection = traslado detenido: el archivo de la copia seleccionado no es válido.
 
-journal.cli.offload.stopped.readback.native.failure = traslado detenido: no se pudo preparar el archivo archivado.
+journal.cli.offload.stopped.readback.native.failure = traslado detenido: no se pudo preparar el archivo de la copia.
 
 journal.cli.offload.stopped.readback.not.configured = traslado detenido: leer archivos archivados no está configurado.
 
-journal.cli.offload.stopped.readback.snapshot.node.unavailable = traslado detenido: no se pudo confirmar el archivo archivado.
+journal.cli.offload.stopped.readback.snapshot.node.unavailable = traslado detenido: no se pudo confirmar el archivo de la copia.
 
 journal.cli.offload.stopped.readback.target.root.changed = traslado detenido: no se pudo preparar el archivo en tu diario.
 
-journal.cli.offload.stopped.readback.tool.changed = traslado detenido: cambió la herramienta de archivado instalada; vuelve a intentarlo.
+journal.cli.offload.stopped.readback.tool.changed = traslado detenido: cambió la herramienta de archivado instalada. vuelve a intentarlo.
 
-journal.cli.offload.stopped.readback.tool.failed = traslado detenido: no se pudo completar la lectura del archivo de la copia.
+journal.cli.offload.stopped.readback.tool.failed = traslado detenido: falló el comando que lee el archivo de la copia.
 
 journal.cli.offload.stopped.readback.tool.unavailable = traslado detenido: la herramienta de archivado instalada no está disponible.
 
@@ -1528,17 +1528,17 @@ journal.cli.offload.stopped.tool.reason = traslado detenido: { $reason }.
 
 journal.cli.offload.stopped.unfinished.work = traslado detenido: tu diario todavía tiene trabajo sin terminar.
 
-journal.cli.reprocess.empty.range = no hay datos de los días { $day } hasta { $through }
+journal.cli.reprocess.empty.range = no hay datos del { $day } al { $through }
 
 journal.cli.reprocess.facet.classification = { $path }: clasificación de faceta no válida
 
 journal.cli.reprocess.facet.utf8 = faceta no { $encoding }
 
-journal.cli.reprocess.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }Envía un día pasado del diario para volver a procesarlo{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $day_column }Día pasado en formato { $date_format }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }muestra este mensaje de ayuda y sale{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }Fin inclusivo del rango en formato { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }Pide un reintento de un paso del procesamiento diario que no se pudo completar{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }Faceta de esa unidad; obligatoria cuando la unidad tiene una faceta{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }Fuerza una repetición diaria completa, conservando los marcadores (no{ $line_break }                     marca el día como actualizado){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }Marca el día con datos en bruto nuevos para que el procesamiento diario{ $line_break }                     lo vuelva a poner en cola, y luego impulsa un drenado{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }Lista las salidas diarias pendientes del día o del rango y por qué,{ $line_break }                     sin enviar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }Con { $owed_flag }, informa cada día como estados y conteos: sus{ $line_break }                     marcadores, su cobertura, cuántas salidas diarias tiene y{ $line_break }                     cuántas están pendientes, por causa{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }Activa el registro de depuración
+journal.cli.reprocess.help = uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }Envía un día pasado del diario para volver a procesarlo{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $day_column }Día pasado en formato { $date_format }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }muestra este mensaje de ayuda y sale{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }Fin inclusivo del rango en formato { $date_format }{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }Pide un reintento de un paso del procesamiento diario que no se pudo completar{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }Faceta de esa unidad; obligatoria cuando la unidad tiene una faceta{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }Fuerza una repetición diaria completa, conservando los marcadores (no{ $line_break }                     marca el día como actualizado){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }Marca el día con datos en bruto nuevos para que el procesamiento diario{ $line_break }                     lo vuelva a poner en cola y luego solicita al servicio que procese la cola{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }Lista las salidas diarias pendientes del día o del rango y por qué,{ $line_break }                     sin enviar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }Con { $owed_flag }, informa cada día como estados y conteos: sus{ $line_break }                     marcadores, su cobertura, cuántas salidas diarias tiene y{ $line_break }                     cuántas están pendientes, por causa{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }Activa el registro de depuración
 
 journal.cli.reprocess.input.day = día no válido: { $day }
 
-journal.cli.reprocess.intent.busy = otro ejecutor tiene el día solicitado
+journal.cli.reprocess.intent.busy = otro ejecutor tiene a cargo el procesamiento del día solicitado
 
 journal.cli.reprocess.intent.invalid.day = día de trabajo no válido
 
@@ -1562,37 +1562,37 @@ journal.cli.reprocess.path.utf8 = ruta de fuente no { $encoding }
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] plan de reprocess from-scratch:{ $break }{ $days } día con datos ({ $segments } segmento) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-        [many] plan de reprocess from-scratch:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-       *[other] plan de reprocess from-scratch:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [one] plan de reprocesamiento desde cero:{ $break }{ $days } día con datos ({ $segments } segmento) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [many] plan de reprocesamiento desde cero:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+       *[other] plan de reprocesamiento desde cero:{ $break }{ $days } día con datos ({ $segments } segmentos) quedará en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Este día puede tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
     }
     [many] { $segments_quantity ->
-        [one] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-        [many] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-       *[other] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [one] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [many] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+       *[other] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
     }
    *[other] { $segments_quantity ->
-        [one] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-        [many] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
-       *[other] plan de reprocess from-scratch:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes sobreviven a un reinicio del supervisor; un día que no puede terminar desde cero termina como un reprocess ordinario.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [one] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmento) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+        [many] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
+       *[other] plan de reprocesamiento desde cero:{ $break }{ $days } días con datos ({ $segments } segmentos) quedarán en cola. El progreso se verá en { $top } o en { $health }. Las solicitudes se conservan si se reinicia el supervisor. Si el reprocesamiento desde cero de un día no puede terminar, continúa como reprocesamiento normal.{ $break }Estos días pueden tardar horas; el trabajo de hoy va primero entre tareas.{ $break }vuelve a ejecutarlo con { $yes } para continuar
     }
 }
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] se guardaron solicitudes from-scratch para { $days } día ({ $segments } segmento){ $break }el progreso se ve en health; el trabajo de hoy va primero
-        [many] se guardaron solicitudes from-scratch para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en health; el trabajo de hoy va primero
-       *[other] se guardaron solicitudes from-scratch para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en health; el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmento){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } día ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
     }
     [many] { $segments_quantity ->
-        [one] se guardaron solicitudes from-scratch para { $days } días ({ $segments } segmento){ $break }el progreso se ve en health; el trabajo de hoy va primero
-        [many] se guardaron solicitudes from-scratch para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en health; el trabajo de hoy va primero
-       *[other] se guardaron solicitudes from-scratch para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en health; el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
     }
    *[other] { $segments_quantity ->
-        [one] se guardaron solicitudes from-scratch para { $days } días ({ $segments } segmento){ $break }el progreso se ve en health; el trabajo de hoy va primero
-        [many] se guardaron solicitudes from-scratch para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en health; el trabajo de hoy va primero
-       *[other] se guardaron solicitudes from-scratch para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en health; el trabajo de hoy va primero
+        [one] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmento){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+        [many] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
+       *[other] se guardaron solicitudes de reprocesamiento desde cero para { $days } días ({ $segments } segmentos){ $break }el progreso se ve en el estado. el trabajo de hoy va primero
     }
 }
 
@@ -1614,13 +1614,13 @@ journal.cli.reprocess.retry.missing = falta la unidad diaria
 
 journal.cli.reprocess.retry.missing.evidence = falta la evidencia conservada
 
-journal.cli.reprocess.retry.no.longer.held = la unidad ya no se conserva
+journal.cli.reprocess.retry.no.longer.held = la unidad ya no está en espera
 
 journal.cli.reprocess.retry.not.daily = no es trabajo diario
 
 journal.cli.reprocess.retry.state = esta unidad diaria no se puede reintentar sin resolver su estado actual
 
-journal.cli.reprocess.schedule.lookback = retrospección de la programación diaria fuera de { $range }
+journal.cli.reprocess.schedule.lookback = el período de revisión de la programación diaria está fuera de { $range }
 
 journal.cli.reprocess.schema.missing = falta la ruta de la indicación del esquema
 
@@ -1688,7 +1688,7 @@ journal.cli.retention.recovery.activity.reserved = esta ubicación está reserva
 
 journal.cli.retention.recovery.path.directory = hay una carpeta donde se esperaba una grabación
 
-journal.cli.retention.recovery.path.invalid = la ubicación no nombra un archivo dentro de tu diario
+journal.cli.retention.recovery.path.invalid = la ubicación no indica un archivo de tu diario
 
 journal.cli.retention.recovery.path.outside = esto no está dentro de tu diario, así que se dejó como estaba
 
@@ -1704,15 +1704,15 @@ journal.cli.retention.recovery.segment.busy = otro proceso está trabajando en e
 
 journal.cli.retention.recovery.segment.gone = este segmento ya se quitó
 
-journal.cli.retention.recovery.segment.live.occupied = se escribió algo nuevo donde estaba este segmento, así que quedó apartado y no se sobrescribió
+journal.cli.retention.recovery.segment.live.occupied = se escribió algo nuevo donde estaba este segmento. el segmento quedó apartado para no sobrescribirlo.
 
-journal.cli.retention.recovery.segment.missing = no hay ese segmento en tu diario
+journal.cli.retention.recovery.segment.missing = no existe ese segmento en tu diario
 
-journal.cli.retention.recovery.segment.staged = este segmento está a medias del retiro y apartado; no se lista con tus otros segmentos hasta que termine
+journal.cli.retention.recovery.segment.staged = la eliminación de este segmento sigue en curso y el segmento está apartado. no aparece junto a tus otros segmentos hasta que termine.
 
 journal.cli.retention.recovery.segment.unconfirmed = no se pudo confirmar que ya no está, así que no se está informando como quitado
 
-journal.cli.retention.recovery.segment.unfinished = un retiro anterior de este segmento no terminó; hay que revisarlo antes de reintentarlo
+journal.cli.retention.recovery.segment.unfinished = no se terminó de quitar este segmento en el intento anterior. revisa lo ocurrido antes de volver a intentarlo.
 
 journal.cli.retention.removal.uncertain = no se pudo completar ni confirmar la eliminación. hace falta una recuperación.
 
@@ -1748,13 +1748,13 @@ journal.cli.schedule.error.state.unreadable = no se puede leer el estado del pro
 
 journal.cli.schedule.header.cmd = COMANDO
 
-journal.cli.schedule.header.every = CADA
+journal.cli.schedule.header.every = FRECUENCIA
 
 journal.cli.schedule.header.last.run = ÚLTIMA EJECUCIÓN
 
 journal.cli.schedule.header.name = NOMBRE
 
-journal.cli.schedule.header.next.due = PRÓXIMA VEZ
+journal.cli.schedule.header.next.due = PRÓXIMA EJECUCIÓN
 
 journal.cli.schedule.tag.disabled = [desactivado]
 
@@ -1800,7 +1800,7 @@ journal.cli.segment.check.directory.missing = falta el directorio
 
 journal.cli.segment.check.forward = cadena hacia adelante
 
-journal.cli.segment.check.index = presencia del índice
+journal.cli.segment.check.index = presencia en el índice
 
 journal.cli.segment.check.index.absent = el índice del diario no está disponible
 
@@ -1842,7 +1842,7 @@ journal.cli.segment.help.top = uso: { $syntax }{ $break }{ $break }Inspecciona y
 
 journal.cli.segment.help.verify = uso: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }argumentos posicionales:{ $break }{ $option_4 }Ruta del segmento: { $example_path }{ $break }{ $break }opciones:{ $break }{ $option_7 }muestra este mensaje de ayuda y sale{ $break }{ $option_8 }Verifica todos los segmentos de un día{ $break }{ $option_9 }Salida como { $json_format }
 
-journal.cli.segment.identity.default = lista de segmentos rechazada: el directorio de flujo llamado "{ $default_stream }" no se puede escribir como identidad de registro: { $path }
+journal.cli.segment.identity.default = lista de segmentos rechazada: el directorio del flujo "{ $default_stream }" no se puede representar como identificador de registro: { $path }
 
 journal.cli.segment.identity.duplicate = lista de segmentos rechazada: varios segmentos comparten el flujo { $stream } y la clave { $key }
 
@@ -1902,7 +1902,7 @@ journal.cli.segment.inspect.talents = Talentos ({ $count }):
 
 journal.cli.segment.inspect.time = Hora:    { $range } ({ $seconds } s)
 
-journal.cli.segment.list.heading.dur = DUR
+journal.cli.segment.list.heading.dur = DURACIÓN
 
 journal.cli.segment.list.heading.files = ARCHIVOS
 
@@ -1924,7 +1924,7 @@ journal.cli.segment.move.directory.created = directorio creado: { $path }
 
 journal.cli.segment.move.directory.exists = El destino { $destination } ya existe; no se hicieron cambios
 
-journal.cli.segment.move.directory.failed = paso 1, no se pudo mover el directorio: { $error }; la fuente y el índice siguen siendo la autoridad
+journal.cli.segment.move.directory.failed = paso 1, no se pudo mover el directorio: { $error }. el origen y el índice siguen siendo las referencias válidas
 
 journal.cli.segment.move.directory.moved = directorio movido: { $source } -> { $destination }
 
@@ -1948,7 +1948,7 @@ journal.cli.segment.move.fail.ambiguous = { $quantity ->
 
 journal.cli.segment.move.fail.events = paso 2, reescritura de eventos inconsistente tras mover: { $detail }
 
-journal.cli.segment.move.fail.health.marker = paso 6, el toque del marcador de estado quedó inconsistente tras mover: { $detail }
+journal.cli.segment.move.fail.health.marker = paso 6, actualización del marcador de estado inconsistente tras el traslado: { $detail }
 
 journal.cli.segment.move.fail.search = paso 5, actualización de búsqueda inconsistente tras mover: no se pudo poner en cola: { $error }
 
@@ -1962,7 +1962,7 @@ journal.cli.segment.move.fail.tail.no.record = paso 4, reparación del final del
 
 journal.cli.segment.move.fail.tail.write = paso 4, reparación del final del flujo inconsistente tras mover: no se pudo completar la publicación atómica
 
-journal.cli.segment.move.markers.touched = se tocaron los marcadores de estado: { $days }
+journal.cli.segment.move.markers.touched = se actualizaron los marcadores de estado: { $days }
 
 journal.cli.segment.move.no.duration = La clave del segmento de origen no tiene duración
 
@@ -1978,11 +1978,11 @@ journal.cli.segment.move.plan.ambiguous = { $quantity ->
    *[other] sucesor por parchear: (ambiguo: { $count } sucesores)
 }
 
-journal.cli.segment.move.plan.events = { $event_file } líneas: { $count }
+journal.cli.segment.move.plan.events = líneas de { $event_file }: { $count }
 
 journal.cli.segment.move.plan.index = fragmentos del índice: { $chunks }
 
-journal.cli.segment.move.plan.index.error = error al leer el índice: { $error } (se intentará eliminar+reindexar; ejecuta: { $index_command })
+journal.cli.segment.move.plan.index.error = error al leer el índice: { $error } (se intentará eliminar la entrada y reindexar; ejecuta: { $index_command })
 
 journal.cli.segment.move.plan.markers = marcadores de estado: { $source_day }, { $destination_day }
 
@@ -1990,7 +1990,7 @@ journal.cli.segment.move.plan.successor = sucesor por parchear: { $path }
 
 journal.cli.segment.move.plan.tail = sucesor por parchear: (ninguno - final del flujo)
 
-journal.cli.segment.move.running = Ejecutando el movimiento...
+journal.cli.segment.move.running = trasladando el segmento...
 
 journal.cli.segment.move.same = El origen y el destino son el mismo
 
@@ -2004,7 +2004,7 @@ journal.cli.segment.move.successor.none = no hay sucesor por parchear (final del
 
 journal.cli.segment.move.successor.patched = sucesor parcheado { $path }
 
-journal.cli.segment.move.talents = { $command } volverá a ejecutar los talentos diarios en los días tocados
+journal.cli.segment.move.talents = { $command } volverá a ejecutar los talentos diarios en los días afectados
 
 journal.cli.segment.move.time.format = Formato de { $to_time_flag } no válido: { $time } (se esperaba { $time_format })
 
@@ -2016,7 +2016,7 @@ journal.cli.segment.relocation.location = la ubicación del segmento no coincide
 
 journal.cli.segment.relocation.marker = no se pudo leer el marcador
 
-journal.cli.segment.status.pass = PASS
+journal.cli.segment.status.pass = CORRECTO
 
 journal.cli.segment.verify.day.result = { $quantity ->
     [one] Resumen: { $passed }/{ $total } revisión superada
@@ -2046,7 +2046,7 @@ journal.cli.share.help.match = uso: { $syntax }{ $line_break }{ $line_break }opc
 
 journal.cli.share.help.package = uso: { $syntax }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }id de entidad, o un nombre o alias único de una persona{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }el día de la actividad{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }la faceta de la actividad{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }el id de la actividad
 
-journal.cli.share.help.root = uso: { $syntax }{ $line_break }{ $line_break }Encuentra actividades compartidas con una persona vinculada y previsualiza lo que se compartiría.{ $line_break }Ambos subcomandos solo leen el diario.{ $line_break }{ $line_break }comandos:{ $line_break }{ $match_command }Lista las actividades del día que coinciden con una persona, una línea { $json } por cada una{ $line_break }{ $package_command }Imprime el paquete de resumen acotado de una actividad que coincide
+journal.cli.share.help.root = uso: { $syntax }{ $line_break }{ $line_break }Encuentra actividades en común con una persona vinculada y previsualiza lo que se compartiría.{ $line_break }Ambos subcomandos solo leen el diario.{ $line_break }{ $line_break }comandos:{ $line_break }{ $match_command }Lista las actividades del día que coinciden con una persona, una línea { $json } por cada una{ $line_break }{ $package_command }Imprime el paquete de resumen acotado de una actividad que coincide
 
 journal.cli.share.parse.argument = { $command }: error: argumento no reconocido '{ $argument }'
 
@@ -2066,9 +2066,9 @@ journal.cli.share.provider.activity.unavailable = resumen de actividad no dispon
 
 journal.cli.share.provider.child.cleanup = { $primary } (limpieza: { $cleanup })
 
-journal.cli.share.provider.child.exit = salida { $code }
+journal.cli.share.provider.child.exit = código de salida { $code }
 
-journal.cli.share.provider.child.exit.signal = salida { $code } señal { $signal }
+journal.cli.share.provider.child.exit.signal = código de salida { $code }, señal { $signal }
 
 journal.cli.share.provider.child.invalid = respuesta del proceso hijo no válida ({ $status }): { $detail }; { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
@@ -2092,9 +2092,9 @@ journal.cli.share.provider.entities.read = no se pudieron leer las entidades: { 
 
 journal.cli.share.provider.entity.invalid = no se pudo cargar la entidad del diario { $entity }: { $detail }
 
-journal.cli.share.provider.matching = coincidiendo { $facet }/{ $day }/{ $activity } para { $entity }
+journal.cli.share.provider.matching = buscando coincidencias de { $facet }/{ $day }/{ $activity } para { $entity }
 
-journal.cli.share.provider.model.unconfigured = Todavía no hay un modelo elegido. Elige uno en Razonamiento.
+journal.cli.share.provider.model.unconfigured = Todavía no se ha elegido un modelo. Elige uno en Razonamiento.
 
 journal.cli.share.provider.person.absent = ninguna persona de este diario se llama '{ $query }'
 
@@ -2120,27 +2120,27 @@ journal.cli.share.provider.talent.unfinished = el talento '{ $talent }' no termi
 
 journal.cli.share.startup.failed = { $command } falló: { $detail }
 
-journal.cli.share.startup.runtime.current = no se pudo resolver el ejecutable del proceso: { $error }
+journal.cli.share.startup.runtime.current = no se pudo determinar la ruta del ejecutable del proceso: { $error }
 
 journal.cli.share.startup.runtime.parent = el ejecutable del proceso no tiene directorio padre: { $path }
 
-journal.cli.share.startup.runtime.root = no se pudo resolver la raíz de la instalación desde el directorio del ejecutable: { $path }
+journal.cli.share.startup.runtime.root = no se pudo determinar la raíz de la instalación a partir del directorio del ejecutable: { $path }
 
-journal.cli.share.startup.sibling.missing = { $command } falló: falta el ejecutable hermano { $path }
+journal.cli.share.startup.sibling.missing = { $command } falló: falta el ejecutable { $path } en el mismo directorio
 
 journal.cli.share.startup.sibling.parent = { $command } falló: el ejecutable actual no tiene directorio padre
 
 journal.cli.share.transport.child.inspect = inspeccionar el proceso hijo antes de terminarlo: { $detail }
 
-journal.cli.share.transport.child.reap = recolectar el proceso hijo: { $detail }
+journal.cli.share.transport.child.reap = recoger el estado del proceso hijo: { $detail }
 
-journal.cli.share.transport.child.retry = reintentar recolectar el proceso hijo: { $detail }
+journal.cli.share.transport.child.retry = reintentar recoger el estado del proceso hijo: { $detail }
 
 journal.cli.share.transport.child.terminate = terminar el proceso hijo: { $detail }
 
 journal.cli.share.transport.collector = recolector de { $pipe }: { $detail }
 
-journal.cli.share.transport.collector.panic = recolector de { $pipe }: el hilo entró en pánico
+journal.cli.share.transport.collector.panic = recolector de { $pipe }: el hilo terminó con un panic
 
 journal.cli.share.transport.field.array = { $field } debe ser un arreglo o null
 
@@ -2156,7 +2156,7 @@ journal.cli.share.transport.object = el registro debe ser un objeto { $json }
 
 journal.cli.share.transport.outcome = no se admite el resultado de la respuesta
 
-journal.cli.share.transport.pipe.missing = el enlace { $pipe } no está disponible
+journal.cli.share.transport.pipe.missing = el canal { $pipe } no está disponible
 
 journal.cli.share.transport.request.empty = { $contents } debe incluir contenido
 
@@ -2170,13 +2170,13 @@ journal.cli.share.transport.usage = { $usage } es obligatorio
 
 journal.cli.share.transport.worker.channel = canal de finalización del proceso de la tubería: { $detail }
 
-journal.cli.share.transport.worker.join = unión del proceso de { $pipe }: el hilo entró en pánico
+journal.cli.share.transport.worker.join = espera del hilo de { $pipe }: el hilo terminó con un panic
 
 journal.cli.share.transport.worker.start = iniciar el proceso de { $pipe }: { $detail }
 
 journal.cli.share.transport.writer = escritor de { $stdin }: { $detail }
 
-journal.cli.share.transport.writer.panic = escritor de { $stdin }: el hilo entró en pánico
+journal.cli.share.transport.writer.panic = escritura en { $stdin }: el hilo terminó con un panic
 
 journal.cli.share.usage.match = uso: { $syntax }
 
@@ -2186,7 +2186,7 @@ journal.cli.share.usage.root = uso: { $syntax }
 
 journal.cli.social.failed = no se pudo terminar: { $detail }
 
-journal.cli.social.follow.done = siguiendo el espacio que { $sharer } compartió contigo.
+journal.cli.social.follow.done = ahora sigues el espacio que { $sharer } compartió contigo.
 
 journal.cli.social.receive.added = { $activity_quantity ->
     [one] { $sharer } compartió { $activities } actividad nueva contigo.
@@ -2216,7 +2216,7 @@ journal.cli.social.resolve.done = { $account } es { $did }, con alojamiento en {
 
 journal.cli.social.share.done = compartiste "{ $title }". envía esta dirección del espacio a las personas con las que lo compartiste, para que sus diarios puedan seguirlo:{ $line_break }{ $space }
 
-journal.cli.social.signed.out = no iniciaste sesión. empieza con { $sign_in }
+journal.cli.social.signed.out = no has iniciado sesión. empieza con { $sign_in }
 
 journal.cli.social.signin.declined = se rechazó el inicio de sesión, así que no cambió nada.
 
@@ -2229,9 +2229,9 @@ journal.cli.social.signin.open = para iniciar sesión, abre esta dirección en t
 journal.cli.social.status.account = iniciaste sesión como { $account } en { $host }.
 
 journal.cli.social.status.memories = { $memory_quantity ->
-    [one] guardando { $memories } actividad compartida contigo.
-    [many] guardando { $memories } actividades compartidas contigo.
-   *[other] guardando { $memories } actividades compartidas contigo.
+    [one] tu diario guarda { $memories } actividad compartida contigo.
+    [many] tu diario guarda { $memories } actividades compartidas contigo.
+   *[other] tu diario guarda { $memories } actividades compartidas contigo.
 }
 
 journal.cli.social.status.shares = { $share_quantity ->
@@ -2272,7 +2272,7 @@ journal.cli.speakers.backfill.error.invalid.flags = indicadores de relleno no v�
 
 journal.cli.speakers.backfill.error.journal.root = no se pudo admitir la raíz del diario: { $error }
 
-journal.cli.speakers.backfill.error.ledger = falló la operación del libro mayor: { $error }
+journal.cli.speakers.backfill.error.ledger = falló la operación del registro de operaciones: { $error }
 
 journal.cli.speakers.backfill.error.lock = no se pudo obtener el bloqueo de ejecución del relleno: { $error }
 
@@ -2280,11 +2280,11 @@ journal.cli.speakers.backfill.error.not.found = no se encontró la operación de
 
 journal.cli.speakers.backfill.error.scan = no se pudo escanear el relleno: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = la identidad de propietario configurada no está admitida
+journal.cli.speakers.owner.voice.error.identity.invalid = no se admitió la identidad configurada del propietario
 
 journal.cli.speakers.owner.voice.error.no.candidate = No hay un candidato disponible
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = No hay una voz de propietario guardada
+journal.cli.speakers.owner.voice.error.no.saved.voice = No hay una voz tuya guardada
 
 journal.cli.speakers.owner.voice.error.stale.candidate = La versión del candidato no coincide, o la generación está desactualizada
 
@@ -2298,11 +2298,11 @@ journal.cli.speakers.pool.error.write = no se pudo escribir el conjunto de candi
 
 journal.cli.speakers.pool.refusal.days.unreadable = se rechazó la puesta al día de la lista de voces: no se pudieron listar los días del diario
 
-journal.cli.speakers.pool.refusal.format.unsupported = se rechazó la puesta al día de la lista de voces: la lista de voces está en un formato al que esta versión no puede agregar
+journal.cli.speakers.pool.refusal.format.unsupported = se rechazó la puesta al día: esta versión no puede añadir voces al formato de la lista
 
-journal.cli.speakers.pool.refusal.lock.timeout = se rechazó la puesta al día de la lista de voces: se agotó el tiempo de bloqueo de la lista de voces
+journal.cli.speakers.pool.refusal.lock.timeout = puesta al día de la lista de voces rechazada: venció la espera para bloquear la lista
 
-journal.cli.speakers.pool.refusal.lock.timeout.kept = se rechazó la puesta al día de la lista de voces: se agotó el tiempo de bloqueo de la lista de voces; se conserva lo que se agregó
+journal.cli.speakers.pool.refusal.lock.timeout.kept = puesta al día de la lista de voces rechazada: venció la espera del bloqueo; se conserva lo agregado
 
 journal.cli.speakers.pool.refusal.pool.unreadable = se rechazó la puesta al día de la lista de voces: no se pudo leer la lista de voces
 
@@ -2310,13 +2310,13 @@ journal.cli.speakers.pool.refusal.pool.write.failed = se rechazó la puesta al d
 
 journal.cli.speakers.pool.refusal.pool.write.failed.kept = se rechazó la puesta al día de la lista de voces: no se pudo escribir la lista de voces; se conserva lo que se agregó
 
-journal.cli.speakers.pool.refusal.progress.invalid = se rechazó la puesta al día de la lista de voces: el archivo de progreso de la puesta al día no es válido; quitar awareness/speaker_candidates_backfill.json de tu diario reinicia la puesta al día de forma segura
+journal.cli.speakers.pool.refusal.progress.invalid = puesta al día de la lista de voces rechazada: archivo de progreso no válido; quita awareness/speaker_candidates_backfill.json de tu diario para reiniciarla de forma segura
 
-journal.cli.speakers.pool.refusal.progress.unreadable = se rechazó la puesta al día de la lista de voces: no se pudo leer el archivo de progreso de la puesta al día; revisa que se pueda leer la carpeta awareness de tu diario
+journal.cli.speakers.pool.refusal.progress.unreadable = puesta al día de la lista de voces rechazada: no se pudo leer el archivo de progreso; revisa que se pueda leer la carpeta awareness de tu diario
 
 journal.cli.speakers.pool.refusal.progress.write.failed = se rechazó la puesta al día de la lista de voces: no se pudo escribir el archivo de progreso de la puesta al día
 
-journal.cli.speakers.pool.refusal.progress.write.failed.kept = se rechazó la puesta al día de la lista de voces: no se pudo escribir el archivo de progreso de la puesta al día; se conserva lo que se agregó
+journal.cli.speakers.pool.refusal.progress.write.failed.kept = puesta al día de la lista de voces rechazada: no se pudo escribir el archivo de progreso; se conserva lo agregado
 
 journal.cli.stats.arguments = uso: { $syntax }{ $line_break }{ $command }: error: argumentos no reconocidos: { $argument }
 
@@ -2342,11 +2342,11 @@ journal.cli.stats.configuration = Error al cargar la configuración diaria del d
 
 journal.cli.stats.day.cache = No se pudo guardar la caché del día { $day }: { $error }
 
-journal.cli.stats.enumerate = Error al enumerar los días del diario: { $error }
+journal.cli.stats.enumerate = Error al listar los días del diario: { $error }
 
 journal.cli.stats.help = uso: { $syntax }{ $line_break }{ $line_break }Examina un diario de { $brand } y genera estadísticas{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }muestra este mensaje de ayuda y sal{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }Desactiva la caché por día (fuerza un nuevo examen de todos los días){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }Activa la salida detallada{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }Activa el registro de depuración
 
-journal.cli.stats.overrides = no se pudieron validar las estadísticas: no se pudieron leer las anulaciones del talento en { $path }
+journal.cli.stats.overrides = no se pudieron validar las estadísticas: no se pudo leer la configuración alternativa de { $path }
 
 journal.cli.stats.publication.durable = publicado; durabilidad incierta: { $source }
 
@@ -2386,13 +2386,13 @@ journal.cli.streams.header.name = Nombre
 
 journal.cli.streams.header.segment = Último segmento
 
-journal.cli.streams.header.sequence = Sec.
+journal.cli.streams.header.sequence = N.º
 
 journal.cli.streams.header.type = Tipo
 
 journal.cli.streams.help = uso: { $syntax }{ $paragraph }Inspecciona y administra la identidad del flujo{ $paragraph }argumentos posicionales:{ $break }{ $indent }{ $name_input }{ $name_space }Nombre del flujo que se inspecciona (omítelo para listar todos los flujos){ $paragraph }opciones:{ $break }{ $indent }{ $help_input }{ $help_space }muestra este mensaje de ayuda y sal{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }Reconstruye el estado del flujo a partir de los marcadores por segmento{ $break }{ $indent }{ $verbose_input }{ $verbose_space }Activa la salida detallada{ $break }{ $indent }{ $debug_input }{ $debug_space }Activa el registro de depuración
 
-journal.cli.streams.inspect.malformed = No se pudo leer el flujo { $path }: registro mal formado
+journal.cli.streams.inspect.malformed = No se pudo leer el flujo { $path }: registro con formato incorrecto
 
 journal.cli.streams.inspect.not.found = No se encontró el flujo: { $name }
 
@@ -2400,7 +2400,7 @@ journal.cli.streams.list.error = No se pudieron listar los flujos: { $error }
 
 journal.cli.streams.marker.sequence = marcador ilegible { $path }: secuencia no válida
 
-journal.cli.streams.marker.unreadable = marcador ilegible { $path }: no se pudo leer el marcador
+journal.cli.streams.marker.unreadable = marcador { $path } ilegible: no se pudo leer
 
 journal.cli.streams.rebuild.empty = { $segment_quantity ->
     [one] No se encontraron flujos ({ $segments } segmento examinado)
@@ -2426,13 +2426,13 @@ journal.cli.streams.rebuild.result = { $stream_quantity ->
     }
 }
 
-journal.cli.streams.record.malformed = No se pudo leer el registro del flujo { $path }: registro mal formado
+journal.cli.streams.record.malformed = No se pudo leer el registro del flujo { $path }: formato incorrecto
 
 journal.cli.streams.repair.ahead = { $stream }: la secuencia del estado del flujo va por delante de los marcadores; sin cambios
 
 journal.cli.streams.repair.locked = { $stream }: no se pudo bloquear { $path }; sin cambios
 
-journal.cli.streams.repair.malformed = { $stream }: registro de flujo mal formado en { $path }; sin cambios
+journal.cli.streams.repair.malformed = { $stream }: registro del flujo con formato incorrecto en { $path }; sin cambios
 
 journal.cli.streams.repair.missing = { $stream }: no hay registro de flujo en { $path }; sin cambios
 
@@ -2440,7 +2440,7 @@ journal.cli.streams.repair.write.failed = { $stream }: no se pudo escribir { $pa
 
 journal.cli.streams.segments.error = No se pudieron listar los segmentos: { $error }
 
-journal.cli.streams.supervisor = el diario no está en ejecución. inícialo con '{ $command }' y reinténtalo.
+journal.cli.streams.supervisor = el diario no está en ejecución. inícialo con '{ $command }' y vuelve a intentarlo.
 
 journal.cli.talent.compose.facet.missing = no se encontró la faceta '{ $facet }'
 
@@ -2514,7 +2514,7 @@ journal.cli.talent.daily.attempt.day = falta el día del intento diario
 
 journal.cli.talent.daily.attempt.day.invalid = día del intento diario no válido
 
-journal.cli.talent.daily.attempt.mismatch = no coincide el { $key } diario
+journal.cli.talent.daily.attempt.mismatch = no coincide el valor de { $key } en la ejecución diaria
 
 journal.cli.talent.daily.attempt.token = falta el token del intento diario
 
@@ -2524,7 +2524,7 @@ journal.cli.talent.daily.commit.suggest = se esperaba el estado de sugerencias d
 
 journal.cli.talent.daily.commit.text = se esperaba la salida de texto
 
-journal.cli.talent.daily.facet.changed = conflicto: la faceta dueña cambió después de preparar la indicación
+journal.cli.talent.daily.facet.changed = conflicto: la faceta del registro cambió después de preparar la indicación
 
 journal.cli.talent.daily.facet.identity = falta la identidad congelada de la faceta
 
@@ -2534,7 +2534,7 @@ journal.cli.talent.daily.maintenance.changed = conflicto: la hora diaria cambió
 
 journal.cli.talent.daily.maintenance.output = salida de mantenimiento no válida: { $error }
 
-journal.cli.talent.daily.maintenance.primary = a la salida de mantenimiento le falta la principal
+journal.cli.talent.daily.maintenance.primary = falta el valor principal en la salida de mantenimiento
 
 journal.cli.talent.daily.maintenance.snapshot = falta la instantánea congelada de la hora diaria
 
@@ -2552,7 +2552,7 @@ journal.cli.talent.daily.output.path = ruta de salida diaria no válida
 
 journal.cli.talent.daily.owner.alias.claimed = conflicto: se reclamó el alias de la promoción después de la preparación
 
-journal.cli.talent.daily.owner.alias.target.detached = conflicto: el destino del alias ya no está asociado
+journal.cli.talent.daily.owner.alias.target.detached = conflicto: el destino del alias ya no está vinculado a la faceta
 
 journal.cli.talent.daily.owner.identity.blocked.facet = conflicto: el nombre de la promoción está oculto en esta faceta
 
@@ -2568,7 +2568,7 @@ journal.cli.talent.daily.owner.identity.disappeared = conflicto: desapareció la
 
 journal.cli.talent.daily.owner.identity.map.group.lost = conflicto: la promoción { $name } coincide con { $directory }, que perdió su grupo del mapa de identidades
 
-journal.cli.talent.daily.owner.identity.merged = conflicto: la identidad promovida se fusionó con otra después de la preparación
+journal.cli.talent.daily.owner.identity.merged = conflicto: otra identidad absorbió la promovida tras la preparación
 
 journal.cli.talent.daily.owner.identity.moved = conflicto: la identidad promovida se movió después de la preparación
 
@@ -2580,7 +2580,7 @@ journal.cli.talent.daily.owner.name.matches.multiple = conflicto: la promoción 
 
 journal.cli.talent.daily.owner.no.usable.entity.id = conflicto: la promoción { $name } no tiene un id de entidad utilizable
 
-journal.cli.talent.daily.owner.owning.facet.changed.absent = conflicto: la faceta dueña ya no existe
+journal.cli.talent.daily.owner.owning.facet.changed.absent = conflicto: ya no existe la faceta a la que pertenece el registro
 
 journal.cli.talent.daily.owner.owning.facet.changed.invalid = conflicto: la faceta dueña no tiene una identidad estable válida
 
@@ -2602,7 +2602,7 @@ journal.cli.talent.daily.owner.relationship.occupied = conflicto: la promoción 
 
 journal.cli.talent.daily.packet.absent = el intento diario no tiene un paquete congelado
 
-journal.cli.talent.daily.packet.digest = el resumen del paquete diario no coincide
+journal.cli.talent.daily.packet.digest = el hash del paquete diario no coincide
 
 journal.cli.talent.daily.packet.scope = el alcance del paquete diario no coincide
 
@@ -2616,7 +2616,7 @@ journal.cli.talent.daily.publication.plan = la publicación exige el resultado g
 
 journal.cli.talent.daily.publication.record = falta el registro de publicación
 
-journal.cli.talent.daily.response.malformed = la respuesta diaria que se conservó está mal formada
+journal.cli.talent.daily.response.malformed = la respuesta diaria que se conservó tiene un formato incorrecto
 
 journal.cli.talent.daily.retry.scope = cambió el alcance del reintento diario
 
@@ -2696,9 +2696,9 @@ journal.cli.talent.error.show.unknown = uso: { $syntax }{ $line_break }{ $progra
 
 journal.cli.talent.error.show.value = uso: { $syntax }{ $line_break }{ $program }: error: argumento { $flag }: se esperaba un argumento
 
-journal.cli.talent.facet.malformed = datos mal formados en { $path }
+journal.cli.talent.facet.malformed = datos con formato incorrecto en { $path }
 
-journal.cli.talent.facet.malformed.line = datos mal formados en { $path }, en la línea { $line }
+journal.cli.talent.facet.malformed.line = datos con formato incorrecto en { $path }, en la línea { $line }
 
 journal.cli.talent.facet.object = la declaración de la faceta no es un objeto: { $path }
 
@@ -2738,9 +2738,9 @@ journal.cli.talent.hook.briefing.date.overflow = desbordamiento de la fecha del 
 
 journal.cli.talent.hook.briefing.failed = falló el paso previo del resumen de la mañana: { $error }
 
-journal.cli.talent.hook.budget = la solicitud preparada no cabe en el presupuesto mínimo de entrada
+journal.cli.talent.hook.budget = la solicitud preparada supera el límite de entrada del modo básico
 
-journal.cli.talent.hook.daily.lookback = retrospección de la programación diaria fuera de { $range }
+journal.cli.talent.hook.daily.lookback = el período que abarca la programación diaria queda fuera de { $range }
 
 journal.cli.talent.hook.day.invalid = día no válido o no analizable: '{ $day }'
 
@@ -2776,7 +2776,7 @@ journal.cli.talent.hook.lookup.empty = componente de ruta no válido '{ $candida
 
 journal.cli.talent.hook.lookup.kind = { $path } no es un directorio ({ $kind })
 
-journal.cli.talent.hook.lookup.layout = el diseño directo exige el flujo "{ $default_stream }", se recibió { $stream }
+journal.cli.talent.hook.lookup.layout = la estructura directa requiere el flujo "{ $default_stream }"; se recibió { $stream }
 
 journal.cli.talent.hook.lookup.rootorprefix = componente de ruta no válido '{ $candidate }': el nombre debe ser un solo componente relativo
 
@@ -2790,7 +2790,7 @@ journal.cli.talent.hook.resolution.hidden = la ambigüedad resuelta { $ambiguity
 
 journal.cli.talent.hook.review.changed = las entradas de la revisión cambiaron durante la preparación
 
-journal.cli.talent.hook.stream.layout = el diseño directo exige el flujo "{ $default_stream }", se recibió "{ $stream }"
+journal.cli.talent.hook.stream.layout = la estructura directa requiere el flujo "{ $default_stream }"; se recibió "{ $stream }"
 
 journal.cli.talent.hook.suggest.size = el contexto de sugerencias de entidades tiene { $count } caracteres; el máximo es { $maximum }
 
@@ -2838,7 +2838,7 @@ journal.cli.talent.list.header.title = TÍTULO
 
 journal.cli.talent.list.tag.disabled = desactivada
 
-journal.cli.talent.list.tag.fail = FAIL
+journal.cli.talent.list.tag.fail = FALLÓ
 
 journal.cli.talent.list.visible = { $count ->
     [one] { $count } indicación (desactivadas ocultas: { $hidden }, usa { $disabled_flag })
@@ -2878,9 +2878,9 @@ journal.cli.talent.outcome.review.candidate = EntityReviewCandidateError: { $err
 
 journal.cli.talent.outcome.review.parse = el JSON no es válido
 
-journal.cli.talent.passages.generate = los pasajes de la fuente: no se pudo llegar a generate: { $error }
+journal.cli.talent.passages.generate = pasajes de la fuente: no se pudo conectar con generate: { $error }
 
-journal.cli.talent.passages.generate.missing = los pasajes de la fuente: no se pudo llegar a generate: falta el ejecutable hermano { $path }
+journal.cli.talent.passages.generate.missing = pasajes de la fuente: generate no disponible, falta { $path } en el mismo directorio
 
 journal.cli.talent.passages.generate.parent = los pasajes de la fuente: no se pudo llegar a generate: el ejecutable actual no tiene directorio padre
 
@@ -2908,11 +2908,11 @@ journal.cli.talent.passages.unit.passages.time = { $count ->
    *[other] # unidad { $index } · { $kind } · { $time } · { $count } pasajes
 }
 
-journal.cli.talent.passages.verbatim = Literal de la fuente:
+journal.cli.talent.passages.verbatim = Texto original de la fuente:
 
 journal.cli.talent.path.absolute = la ruta del diario debe ser relativa
 
-journal.cli.talent.path.backslash = la ruta del diario debe usar barras diagonales
+journal.cli.talent.path.backslash = la ruta del diario debe usar barras diagonales (/)
 
 journal.cli.talent.path.component = la ruta del diario contiene un componente no válido
 
@@ -2936,11 +2936,11 @@ journal.cli.talent.prepare.memory.incomplete = el contexto de recuerdos privados
 
 journal.cli.talent.prepare.request.field.field.is.retired = el campo de la solicitud '{ $field }' está retirado
 
-journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = No se permiten las anulaciones de '{ $field }' para el talento '{ $name }' ({ $declared } != { $requested })
+journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = No puedes cambiar '{ $field }' del talento '{ $name }' en la solicitud ({ $declared } != { $requested })
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = no se permiten anulaciones de '{ $field }'; el proveedor y el modelo de razonamiento solo se configuran en Razonamiento
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = no puedes cambiar '{ $field }' en la solicitud; el proveedor y el modelo de razonamiento solo se configuran en Razonamiento
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = no se permiten anulaciones de '{ $field }'; los presupuestos de un talento son suyos
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = no puedes cambiar '{ $field }' en la solicitud; cada talento tiene sus propios límites
 
 journal.cli.talent.prepare.segment.missing = { $count ->
     [one] No se encontró el directorio del segmento: { $segments }
@@ -2958,15 +2958,15 @@ journal.cli.talent.prepare.talent.request.missing.name = a la solicitud del tale
 
 journal.cli.talent.preview.all.lines = (usa { $full_flag } para ver las { $count } líneas)
 
-journal.cli.talent.preview.banner = Vista previa de lo que enviaría este talento. Usa el mismo armado que una ejecución real; no se llama al modelo.
+journal.cli.talent.preview.banner = Vista previa de lo que enviaría este talento. Se prepara igual que en una ejecución real, pero sin llamar al modelo.
 
-journal.cli.talent.preview.effective = Indicación efectiva para: { $talent }
+journal.cli.talent.preview.effective = Indicación que se usaría para: { $talent }
 
 journal.cli.talent.preview.empty = (vacío)
 
 journal.cli.talent.preview.instruction = INSTRUCCIÓN
 
-journal.cli.talent.preview.no.day = No se indicó un día, así que esta vista previa no incluye las grabaciones de un día. Pasa { $day_flag } { $day_format } para incluirlas.
+journal.cli.talent.preview.no.day = No indicaste un día, así que la vista previa no incluye sus segmentos. Usa { $day_flag } { $day_format } para incluirlos.
 
 journal.cli.talent.preview.omitted = { $count ->
     [one] ... ({ $count } línea omitida)
@@ -2990,9 +2990,9 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.required.pre.step.is.a
 
 journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity = Elige un talento cuya programación sea { $schedule }
 
-journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Elige un ID de actividad guardado en el día y la faceta pedidos.
+journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = Elige un ID de actividad guardado en el día y la faceta que indicaste.
 
-journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Elige una actividad con al menos un segmento grabado.
+journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = Elige una actividad con al menos un segmento.
 
 journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = Elige { $activity_flag } o { $segment_flag }, no los dos.
 
@@ -3068,11 +3068,11 @@ journal.cli.top.crashed.heading.crashed = Falló:
 
 journal.cli.top.crashed.retrying = { $name } (Reintentando; intentos: { $attempts })
 
-journal.cli.top.error.apply = no se pudo aplicar la terminal: { $detail }
+journal.cli.top.error.apply = no se pudo activar el modo sin procesar de la terminal: { $detail }
 
 journal.cli.top.error.journal.config = configuración del diario: { $detail }
 
-journal.cli.top.error.screen = no se pudo entrar en la pantalla de la terminal: { $detail }
+journal.cli.top.error.screen = no se pudo cambiar a la pantalla alternativa de la terminal: { $detail }
 
 journal.cli.top.error.stdin.not.tty = stdin no es una terminal
 
@@ -3100,7 +3100,7 @@ journal.cli.top.header.percent = %
 
 journal.cli.top.header.pid = PID
 
-journal.cli.top.header.runtime = Tiempo en ejecución
+journal.cli.top.header.runtime = Duración
 
 journal.cli.top.header.service = Servicio
 
@@ -3108,9 +3108,9 @@ journal.cli.top.header.task = Tarea
 
 journal.cli.top.header.uptime = Tiempo activo
 
-journal.cli.top.malformed.events = eventos malformados: { $count } ({ $reason })
+journal.cli.top.malformed.events = eventos con formato incorrecto: { $count } ({ $reason })
 
-journal.cli.top.observe.describe = describe
+journal.cli.top.observe.describe = descripción
 
 journal.cli.top.observe.idle = [INACTIVO]
 
@@ -3118,7 +3118,7 @@ journal.cli.top.observe.idle.locked = [INACTIVO] bloqueado
 
 journal.cli.top.observe.live.badge = [EN VIVO]
 
-journal.cli.top.observe.recent = Recientes: { $segments }
+journal.cli.top.observe.recent = Segmentos recientes: { $segments }
 
 journal.cli.top.observe.screencast = grabación de pantalla { $elapsed }
 
@@ -3130,7 +3130,7 @@ journal.cli.top.observe.tmux.captures = { $quantity ->
    *[other] { $count } fotogramas
     }
 
-journal.cli.top.observe.transcribe = transcribe
+journal.cli.top.observe.transcribe = transcripción
 
 journal.cli.top.observe.voice = voz { $hits }
 
@@ -3156,7 +3156,7 @@ journal.cli.top.think.agents = { $total_quantity ->
    *[other] { $completed }/{ $total } ejecuciones
     }
 
-journal.cli.top.think.last.failed = { $failed } falló
+journal.cli.top.think.last.failed = fallos: { $failed }
 
 journal.cli.top.think.last.prefix = Última: { $success } ok
 

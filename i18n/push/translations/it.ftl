@@ -11,6 +11,6 @@ push.proof.state = { $state ->
    *[waiting] in attesa della prova.
 }
 
-push.test.body = notifica di prova dal tuo diario.
+push.test.body = notifica di prova del tuo diario.
 
 push.test.title = solstone

@@ -172,7 +172,7 @@ journal.mac.events.warning.fix = { $space0 }avviso: { $text } (correzione: { $fi
 
 journal.mac.first.run.model.setup.did.not.finish = configurazione iniziale non terminata
 
-journal.mac.first.run.model.setup.reported.completion.twice = la configurazione iniziale ha segnalato il completamento due volte
+journal.mac.first.run.model.setup.reported.completion.twice = la configurazione iniziale ha segnalato due volte di essere terminata
 
 journal.mac.first.run.model.setup.timed.out = tempo scaduto per la configurazione iniziale
 
@@ -184,13 +184,13 @@ journal.mac.health.check.microphone = microfono
 
 journal.mac.health.check.screen.recording = registrazione dello schermo
 
-journal.mac.health.check.unknown.checking.permissions = sconosciuto, controllo dei permessi
+journal.mac.health.check.unknown.checking.permissions = sconosciuto, controllo dei permessi in corso
 
-journal.mac.health.microphone.permission.help = apri Impostazioni di Sistema › Privacy e sicurezza e consenti Microfono per { $product }
+journal.mac.health.microphone.permission.help = apri Impostazioni di Sistema › Privacy e Sicurezza e consenti a { $product } di accedere al microfono
 
-journal.mac.health.screen.permission.help = apri Impostazioni di Sistema › Privacy e sicurezza e consenti Registrazione dello schermo e dell'audio di sistema per { $product }
+journal.mac.health.screen.permission.help = apri Impostazioni di Sistema › Privacy e Sicurezza e abilita "Registrazione schermo e audio di sistema" per { $product }
 
-journal.mac.home.browser.explanation = questa app tiene il tuo diario in esecuzione su questo mac. il tuo diario stesso si apre nel tuo browser.
+journal.mac.home.browser.explanation = questa app mantiene in funzione il tuo diario su questo mac. il diario vero e proprio si apre nel tuo browser.
 
 journal.mac.home.unconfigured = qui non c'è ancora niente. la creazione del tuo diario viene dopo.
 
@@ -206,7 +206,7 @@ journal.mac.location.cancel = annulla
 
 journal.mac.location.leave.setup.confirm = la configurazione iniziale si ferma.
 
-journal.mac.location.new.journal.hosted.share = se ripristini lì il backup di questo diario, il nuovo diario lo prende in carico, e questo smette di fare il backup finché non lo attivi di nuovo.
+journal.mac.location.new.journal.hosted.share = se ripristini lì il backup di questo diario, il nuovo diario ne prende in carico la gestione. questo diario smette di fare il backup finché non lo riattivi.
 
 journal.mac.location.other.journals = altri diari su questo mac
 
@@ -220,11 +220,11 @@ journal.mac.location.start.new.journal.confirm.template = il tuo diario in { $pa
 
 journal.mac.location.start.new.journal.confirm.title = avvia un nuovo diario?
 
-journal.mac.location.start.new.journal.help = il tuo diario si ferma e resta nella sua cartella, invariato. durante la configurazione iniziale puoi ripristinare da un backup, e puoi tornare a questo qui.
+journal.mac.location.start.new.journal.help = il tuo diario si ferma e resta invariato nella sua cartella. durante la configurazione iniziale puoi ripristinare da un backup. puoi tornare a questo diario da qui.
 
 journal.mac.location.switch.button = passa
 
-journal.mac.location.switch.confirm.template = il tuo diario in { $path } si ferma e resta lì, invariato. puoi tornare a questo qui.
+journal.mac.location.switch.confirm.template = il tuo diario in { $path } si ferma e resta lì, invariato. puoi tornare a questo diario da qui.
 
 journal.mac.location.switch.confirm.title.template = passa al diario in { $path }?
 
@@ -232,15 +232,15 @@ journal.mac.location.switch.to.journal = passa a questo diario
 
 journal.mac.restart.journal.path.unreadable = riavvio non riuscito: non è stato possibile leggere il percorso del diario
 
-journal.mac.restart.restart.failed.journal.did.not.come.back = riavvio non riuscito: il diario non è tornato
+journal.mac.restart.restart.failed.journal.did.not.come.back = riavvio non riuscito: il diario non è tornato disponibile
 
 journal.mac.restart.restart.failed.journal.did.not.restart = riavvio non riuscito: il diario non si è riavviato
 
 journal.mac.runtime.bundle.missing = l'ambiente di esecuzione nativo incluso del diario manca in { $path }
 
-journal.mac.runtime.child.admission.failed = non è stato possibile verificare l'ammissione del processo figlio del diario
+journal.mac.runtime.child.admission.failed = non è stato possibile verificare che il processo figlio del diario fosse isolato
 
-journal.mac.runtime.child.containment.pending = il contenimento del processo figlio del diario è in corso
+journal.mac.runtime.child.containment.pending = isolamento del processo figlio del diario in corso
 
 journal.mac.runtime.child.unconfigured = il processo figlio del diario non è configurato
 
@@ -254,11 +254,11 @@ journal.mac.runtime.journal.child.breaker.tripped = il tuo diario si è fermato 
 
 journal.mac.runtime.journal.child.containment.unresolved = il tuo diario si è fermato, e non è stato possibile confermare la chiusura di tutti i suoi processi
 
-journal.mac.runtime.journal.drive.cannot.run = il tuo diario non può funzionare su questo disco perché il disco non può salvare i file come serve al tuo diario. usa un disco formattato per mac per il tuo diario.
+journal.mac.runtime.journal.drive.cannot.run = il tuo diario non può funzionare su questo disco perché il disco non salva i file come serve al diario. per il tuo diario, usa un disco formattato per mac.
 
 journal.mac.runtime.journal.materialize.failed = non è stato possibile preparare l'ambiente di esecuzione del diario
 
-journal.mac.runtime.journal.readiness.timeout = il diario non è diventato pronto in tempo
+journal.mac.runtime.journal.readiness.timeout = il diario non era pronto in tempo
 
 journal.mac.runtime.journal.setup.needed.before.upgrade = è necessaria la configurazione iniziale del diario prima che l'aggiornamento possa continuare
 
@@ -272,9 +272,9 @@ journal.mac.runtime.journal.spawn.port.held.elsewhere = il tuo diario non può a
 
 journal.mac.runtime.journal.spawn.service.check.failed = non è stato possibile stabilire se qualcos'altro stia eseguendo il tuo diario
 
-journal.mac.runtime.release.identity.missing = a journal.app manca un'identità di versione valida
+journal.mac.runtime.release.identity.missing = a journal.app mancano dati validi di versione o di build
 
-journal.mac.runtime.required.models.failed = { $command } non riuscito (uscita { $exit_code }, terminazione { $reason })
+journal.mac.runtime.required.models.failed = { $command } non riuscito (codice di uscita { $exit_code }, motivo dell'arresto { $reason })
 
 journal.mac.settings.backup = backup
 
@@ -312,7 +312,7 @@ journal.mac.settings.the.journal.app.is.available = l'app del diario { $version 
 
 journal.mac.settings.the.journal.update.check.failed = la ricerca di aggiornamenti del diario non è riuscita.
 
-journal.mac.settings.update.failed.with.version = la ricerca di aggiornamenti non è riuscita. l'app del diario { $version } era stata trovata prima.
+journal.mac.settings.update.failed.with.version = la ricerca di aggiornamenti non è riuscita. il controllo precedente aveva trovato la versione { $version } dell'app del diario.
 
 journal.mac.settings.update.needs.attention = l'aggiornamento richiede attenzione
 
@@ -326,7 +326,7 @@ journal.mac.setup.adopt.failed = non è stato possibile aprire questo diario
 
 journal.mac.setup.adopt.landing.line = non si è spostato niente. il tuo diario è sempre stato qui. lo riconosci dalla sua marca.
 
-journal.mac.setup.adopt.opening = apertura di questo diario
+journal.mac.setup.adopt.opening = apertura di questo diario in corso
 
 journal.mac.setup.adopt.title = diario trovato
 
@@ -342,11 +342,11 @@ journal.mac.setup.continue.in.the.solstone.app = continua nell'app di { $product
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
-journal.mac.setup.finish.in.browser.line = questa finestra va avanti quando finisci.
+journal.mac.setup.finish.in.browser.line = quando hai finito, questa finestra passa al passaggio successivo.
 
 journal.mac.setup.finish.in.browser.title = termina la configurazione iniziale nel tuo browser
 
-journal.mac.setup.folder.holds.another.journal = questa cartella si sovrappone a un altro diario su questo mac. scegli una cartella diversa.
+journal.mac.setup.folder.holds.another.journal = questa cartella si sovrappone a quella di un altro diario su questo mac. scegli un'altra cartella.
 
 journal.mac.setup.go.back.to.the.journal.in = torna al diario in { $path }
 
@@ -364,13 +364,13 @@ journal.mac.setup.location.field = posizione
 
 journal.mac.setup.login.item.change.failed = non è stato possibile cambiare l'avvio all'accesso.
 
-journal.mac.setup.login.item.unavailable = l'avvio all'accesso non è disponibile da questa posizione dell'app.
+journal.mac.setup.login.item.unavailable = l'avvio all'accesso non è disponibile con l'app in questa posizione.
 
 journal.mac.setup.name.location.title = creiamo il tuo diario su questo mac
 
 journal.mac.setup.on.this.mac = su questo mac
 
-journal.mac.setup.on.this.mac.description = le richieste al modello restano su questo mac. continua avvia lo scaricamento.
+journal.mac.setup.on.this.mac.description = le richieste al modello restano su questo mac. "continua" avvia il download.
 
 journal.mac.setup.open.your.journal = apri il tuo diario
 
@@ -420,9 +420,9 @@ journal.mac.setup.where.your.journal.lives.description = tutto ciò che il tuo d
 
 journal.mac.setup.your.journal = il tuo diario
 
-journal.mac.updates.deferred = l'aggiornamento del tuo diario continuerà dopo che il tuo diario è pronto.
+journal.mac.updates.deferred = l'aggiornamento riprenderà quando il tuo diario sarà pronto.
 
-journal.mac.updates.ready.to.install = l'app del diario { $version } è scaricata e pronta per installare.
+journal.mac.updates.ready.to.install = l'app del diario { $version } è stata scaricata ed è pronta da installare.
 
 journal.mac.window.model.backup = backup
 

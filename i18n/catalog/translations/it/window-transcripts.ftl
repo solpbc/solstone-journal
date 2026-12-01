@@ -100,7 +100,7 @@ journal.window.health.action.missing.import.id = Manca { $slot1 }
 
 journal.window.health.action.missing.unit = Manca { $slot1 }
 
-journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = nessun modello è ancora scelto. scegline uno in ragionamento, poi riprova.
+journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = non hai ancora scelto un modello. scegline uno in ragionamento e riprova.
 
 journal.window.health.action.one.of.those.values.couldn.t.be.used = non è stato possibile usare uno di quei valori.
 
@@ -124,7 +124,7 @@ journal.window.health.action.the.retry.could.not.be.checked = non è stato possi
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = il blocco di sicurezza è ancora in atto. nuovo controllo dello stato del diario in corso.
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = la fonte non è ancora leggibile come contenuti multimediali utilizzabili. sostituiscila prima di riprovare
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = la fonte continua a non fornire contenuti multimediali leggibili. sostituiscila prima di riprovare
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = questo lavoro è ancora trattenuto dopo il controllo della sua fonte
 
@@ -142,9 +142,9 @@ journal.window.health.agent.errors.one = errore oggi
 
 journal.window.health.backlog.action.process.now = dai priorità al giorno
 
-journal.window.health.backlog.action.redo.scratch = rifai da zero
+journal.window.health.backlog.action.redo.scratch = rifai i resoconti
 
-journal.window.health.backlog.bucket.description = alcuni giorni riprovano in automatico; altri hanno bisogno del tuo aiuto. ogni giorno mostra il suo stato attuale.
+journal.window.health.backlog.bucket.description = per alcuni giorni il tentativo si ripete da solo, per altri serve il tuo aiuto. ogni giorno mostra il suo stato.
 
 journal.window.health.backlog.bucket.heading = giorni che hanno bisogno di una mano
 
@@ -166,9 +166,9 @@ journal.window.health.backlog.scope = giorni recenti
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }più vecchio: { $day } →{ $oldest_link_end }
+journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }giorno meno recente: { $day } →{ $oldest_link_end }
 
-journal.window.health.brain.brain.record.unavailable = registro brain non disponibile
+journal.window.health.brain.brain.record.unavailable = registro del ragionamento non disponibile
 
 journal.window.health.brain.check.again = controlla di nuovo
 
@@ -254,11 +254,11 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
    *[other] inattivo: { $seconds }s
 }
 
-journal.window.health.device.capture.offline.adding = { $device } sta aggiungendo al tuo diario. il dettaglio in diretta non viene segnalato in questo momento.
+journal.window.health.device.capture.offline.adding = { $device } sta aggiungendo dati al tuo diario. al momento non invia dettagli in tempo reale.
 
-journal.window.health.device.capture.offline.last.added = { $device } ha aggiunto al tuo diario { $age }. il dettaglio in diretta non viene segnalato in questo momento.
+journal.window.health.device.capture.offline.last.added = { $device } ha aggiunto dati al tuo diario { $age }. al momento non invia dettagli in tempo reale.
 
-journal.window.health.device.delivery.last.known = ultimo noto: { $status }
+journal.window.health.device.delivery.last.known = ultimo stato noto: { $status }
 
 journal.window.health.device.delivery.unavailable = non è stato possibile controllare lo stato della consegna.
 
@@ -342,11 +342,11 @@ journal.window.health.device.upload.unknown.source.since = { $source }: un caric
 
 journal.window.health.disclosure.label.inspection.details = dettagli dell'ispezione
 
-journal.window.health.disclosure.label.review.items.on.hold = elementi da rivedere trattenuti
+journal.window.health.disclosure.label.review.items.on.hold = controlla gli elementi trattenuti
 
 journal.window.health.errors.advice.import = importazione non riuscita. controlla il file di origine e riprova, oppure { $log_link_start }vedi i registri dell'importatore di file{ $log_link_end }.
 
-journal.window.health.errors.advice.import.stage = importazione non riuscita a { $stage }. controlla il file di origine e riprova, oppure { $log_link_start }vedi i registri dell'importatore di file{ $log_link_end }.
+journal.window.health.errors.advice.import.stage = importazione non riuscita nella fase { $stage }. controlla il file di origine e riprova, oppure { $log_link_start }vedi i registri dell'importatore di file{ $log_link_end }.
 
 journal.window.health.errors.advice.service = rilevato un errore del servizio. { $log_link_start }vedi i registri del gestore di sistema{ $log_link_end } per i dettagli.
 
@@ -376,14 +376,14 @@ journal.window.health.glance.checkins.stale = { $quantity ->
 
 journal.window.health.glance.device.failing = al tuo diario non è stato possibile accettare caricamenti da { $device }.
 
-journal.window.health.glance.device.silent = { $device } non ha aggiunto al tuo diario da { $age }.
+journal.window.health.glance.device.silent = { $device } non ha aggiunto nulla al tuo diario da { $age }.
 
-journal.window.health.glance.device.silent.no.age = { $device } non ha aggiunto al tuo diario di recente.
+journal.window.health.glance.device.silent.no.age = { $device } non ha aggiunto nulla al tuo diario di recente.
 
 journal.window.health.glance.devices.count.many = { $quantity ->
-    [one] 1 dispositivo sta aggiungendo al tuo diario.
-    [many] { $count } di dispositivi stanno aggiungendo al tuo diario.
-   *[other] { $count } dispositivi stanno aggiungendo al tuo diario.
+    [one] 1 dispositivo sta aggiungendo dati al tuo diario.
+    [many] { $count } di dispositivi stanno aggiungendo dati al tuo diario.
+   *[other] { $count } dispositivi stanno aggiungendo dati al tuo diario.
 }
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = nessun dispositivo è ancora accoppiato.
@@ -401,20 +401,20 @@ journal.window.health.glance.devices.pair.pair.a.device = accoppia un dispositiv
 journal.window.health.glance.devices.see.see.your.devices.in.network = vedi i tuoi dispositivi nella rete →
 
 journal.window.health.glance.devices.silent = { $quantity ->
-    [one] { $count } dispositivo non ha aggiunto al tuo diario di recente: { $devices }.
-    [many] { $count } di dispositivi non hanno aggiunto al tuo diario di recente: { $devices }.
-   *[other] { $count } dispositivi non hanno aggiunto al tuo diario di recente: { $devices }.
+    [one] { $count } dispositivo non ha aggiunto nulla al tuo diario di recente: { $devices }.
+    [many] { $count } di dispositivi non hanno aggiunto nulla al tuo diario di recente: { $devices }.
+   *[other] { $count } dispositivi non hanno aggiunto nulla al tuo diario di recente: { $devices }.
 }
 
-journal.window.health.glance.glance.checking.checking.where.your.journal.stands = controllo di a che punto è il tuo diario in corso…
+journal.window.health.glance.glance.checking.checking.where.your.journal.stands = verifica dello stato del tuo diario in corso…
 
 journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = uno dei tuoi dispositivi non si è connesso al tuo diario di recente.
 
-journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = la consegna da alcuni dei tuoi dispositivi non è nota in questo momento.
+journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = al momento non si conosce lo stato di consegna di alcuni dei tuoi dispositivi.
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = lo stato di consegna dei tuoi dispositivi non è disponibile in questo momento.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = i servizi in diretta del diario e la sua elaborazione funzionano.
+journal.window.health.glance.glance.ok.the.journal.s.live.services.and = i servizi in tempo reale e l'elaborazione del diario funzionano.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = non è stato possibile connettersi ai servizi del diario. controlla che il tuo diario sia in esecuzione.
 
@@ -440,26 +440,26 @@ journal.window.health.heading.device.activity.is.unavailable.right.now = l'attiv
 
 journal.window.health.heading.health.state.couldn.t.be.loaded = non è stato possibile caricare lo stato
 
-journal.window.health.heading.no.device.is.reporting.live.activity = nessun dispositivo segnala attività in diretta in questo momento.
+journal.window.health.heading.no.device.is.reporting.live.activity = nessun dispositivo segnala attività in tempo reale al momento.
 
 journal.window.health.heading.no.devices.are.linked.to.your = nessun dispositivo è ancora collegato al tuo diario.
 
-journal.window.health.history.caught.up.since = cronologia in pari a ritroso fino a { $day }
+journal.window.health.history.caught.up.since = cronologia aggiornata fino al { $day }, andando indietro nel tempo
 
-journal.window.health.history.cost.consent = completare { $recordings } registrazioni più vecchie, { $day_outputs } risultati del giorno e { $activities } attività usa il modello che hai scelto e può aggiungere addebiti del tuo fornitore. il lavoro di oggi viene prima.
+journal.window.health.history.cost.consent = per completare { $recordings } segmenti meno recenti, { $day_outputs } risultati giornalieri e { $activities } attività viene usato il modello che hai scelto. il tuo fornitore potrebbe addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
 journal.window.health.history.counts = { $recording_quantity ->
-    [one] { $recordings } registrazione e { $output_quantity ->
+    [one] { $recordings } segmento e { $output_quantity ->
         [one] { $outputs } risultato del giorno rimasto
         [many] { $outputs } di risultati del giorno rimasti
        *[other] { $outputs } risultati del giorno rimasti
     }
-    [many] { $recordings } di registrazioni e { $output_quantity ->
+    [many] { $recordings } di segmenti e { $output_quantity ->
         [one] { $outputs } risultato del giorno rimasto
         [many] { $outputs } di risultati del giorno rimasti
        *[other] { $outputs } risultati del giorno rimasti
     }
-   *[other] { $recordings } registrazioni e { $output_quantity ->
+   *[other] { $recordings } segmenti e { $output_quantity ->
         [one] { $outputs } risultato del giorno rimasto
         [many] { $outputs } di risultati del giorno rimasti
        *[other] { $outputs } risultati del giorno rimasti
@@ -606,15 +606,15 @@ journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = pulizia del registro
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = messa in pari dell'eliminazione dell'audio
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = recupero delle eliminazioni audio arretrate
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = messa in pari dei nomi dei parlanti
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = recupero dei nomi dei parlanti
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = messa in pari dell'elenco delle voci
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = recupero degli aggiornamenti all'elenco delle voci
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = suggerimenti di parlanti
 
-journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = pulizia dei parlanti
+journal.window.health.schedule.names.maintenance.speakers.consolidate.pool.speaker.cleanup = pulizia delle voci dei parlanti
 
 journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.discovery = scoperta delle voci
 
@@ -756,7 +756,7 @@ journal.window.health.service.names.supervisor.system.manager = gestore di siste
 
 journal.window.health.service.names.think.background.analysis = analisi in secondo piano
 
-journal.window.health.speech.setup.copy.explanation.automatic.setup.is.waiting.to.try = la configurazione iniziale automatica è in attesa di riprovare.
+journal.window.health.speech.setup.copy.explanation.automatic.setup.is.waiting.to.try = la configurazione iniziale automatica riproverà più tardi.
 
 journal.window.health.speech.setup.copy.explanation.local.speech.recognition.isn.t.ready = il riconoscimento vocale in locale non è pronto.
 
@@ -764,9 +764,9 @@ journal.window.health.speech.setup.copy.explanation.setup.hasn.t.started.yet = l
 
 journal.window.health.speech.setup.copy.explanation.setup.was.cancelled = la configurazione iniziale è stata annullata.
 
-journal.window.health.speech.setup.copy.explanation.speech.recognition.setup.couldn.t.be = non è stato possibile controllare la configurazione iniziale del riconoscimento vocale.
+journal.window.health.speech.setup.copy.explanation.speech.recognition.setup.couldn.t.be = impossibile controllare la configurazione del riconoscimento vocale.
 
-journal.window.health.speech.setup.copy.state.checking.the.download = controllo dello scaricamento
+journal.window.health.speech.setup.copy.state.checking.the.download = controllo del download
 
 journal.window.health.speech.setup.copy.state.downloading = scaricamento in corso
 
@@ -800,7 +800,7 @@ journal.window.health.status.an.unnamed.device = un dispositivo senza nome
 
 journal.window.health.status.audio.muted = audio silenziato
 
-journal.window.health.status.checking = controllo
+journal.window.health.status.checking = controllo in corso
 
 journal.window.health.status.crashed = arresto anomalo
 
@@ -810,13 +810,13 @@ journal.window.health.status.day = giorno
 
 journal.window.health.status.default = predefinito
 
-journal.window.health.status.delivery.unknown = consegna sconosciuta
+journal.window.health.status.delivery.unknown = stato di consegna sconosciuto
 
 journal.window.health.status.didn.t.finish = non terminato
 
 journal.window.health.status.didn.t.finish.importing = importazione non terminata
 
-journal.window.health.status.due.now = in scadenza ora
+journal.window.health.status.due.now = da eseguire ora
 
 journal.window.health.status.facet = facetta
 
@@ -842,7 +842,7 @@ journal.window.health.status.never.reported = mai segnalato
 
 journal.window.health.status.no.devices = nessun dispositivo
 
-journal.window.health.status.no.recorded.days = nessun giorno con registrazioni
+journal.window.health.status.no.recorded.days = ancora nessun giorno
 
 journal.window.health.status.ok = ok
 
@@ -886,11 +886,11 @@ journal.window.health.status.unknown = sconosciuto
 
 journal.window.health.status.unnamed = senza nome
 
-journal.window.health.status.updating.older.days = aggiornamento dei giorni più vecchi
+journal.window.health.status.updating.older.days = aggiornamento dei giorni meno recenti
 
 journal.window.health.status.uploads.rejected = caricamenti rifiutati
 
-journal.window.health.status.warning.services.retrying = avviso, servizi in nuovo tentativo
+journal.window.health.status.warning.services.retrying = avviso, i servizi stanno riprovando
 
 journal.window.health.status.weekly.reflection = riflessione settimanale
 
@@ -904,7 +904,7 @@ journal.window.health.storage.privacy.changed = l'archiviazione del tuo diario �
 
 journal.window.health.storage.privacy.heading = privacy della cartella del diario
 
-journal.window.health.storage.privacy.private = la cartella del tuo diario è privata per il tuo account su questo computer.
+journal.window.health.storage.privacy.private = su questo computer solo il tuo account può accedere alla cartella del tuo diario.
 
 journal.window.health.storage.privacy.save.failed = non è stato possibile salvare la tua scelta. per favore riprova.
 
@@ -990,7 +990,7 @@ journal.window.health.visible.text.errors.today = errori oggi
 
 journal.window.health.visible.text.everything.is.idle = tutto è inattivo
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = completare le registrazioni più vecchie e gli aggiornamenti del giorno usa il modello che hai scelto e può aggiungere addebiti del tuo fornitore. il lavoro di oggi viene prima.
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = per finire segmenti meno recenti e aggiornamenti del giorno si usa il modello scelto. il tuo fornitore può addebitarti costi. il lavoro di oggi ha priorità.
 
 journal.window.health.visible.text.health = stato
 
@@ -1016,7 +1016,7 @@ journal.window.health.visible.text.none.since.this.journal.started = niente dall
 
 journal.window.health.visible.text.ok = ok
 
-journal.window.health.visible.text.older.work.is.allowed.to.use = al lavoro più vecchio è consentito usare il modello che hai scelto, e questo può aggiungere addebiti del tuo fornitore. il lavoro di oggi viene prima.
+journal.window.health.visible.text.older.work.is.allowed.to.use = il lavoro meno recente può usare il modello che hai scelto. il fornitore può addebitarti dei costi. il lavoro di oggi ha la precedenza.
 
 journal.window.health.visible.text.on.the.computer.running.your.journal = sul computer che esegue il tuo diario:
 
@@ -1060,19 +1060,19 @@ journal.window.health.visible.text.services = servizi
 
 journal.window.health.visible.text.services.need.attention = i servizi hanno bisogno di attenzione
 
-journal.window.health.visible.text.services.retrying = servizi in nuovo tentativo
+journal.window.health.visible.text.services.retrying = i servizi stanno riprovando
 
 journal.window.health.visible.text.show = ▶ mostra
 
 journal.window.health.visible.text.some.services.slow.to.respond = alcuni servizi lenti a rispondere
 
-journal.window.health.visible.text.sources.adding.to.your.journal = fonti che aggiungono al tuo diario
+journal.window.health.visible.text.sources.adding.to.your.journal = fonti che aggiungono dati al tuo diario
 
 journal.window.health.visible.text.stale = non aggiornato
 
 journal.window.health.visible.text.system.activity = attività di sistema
 
-journal.window.health.visible.text.system.vitals = parametri vitali di sistema
+journal.window.health.visible.text.system.vitals = parametri del sistema
 
 journal.window.health.visible.text.taking.in.your.screen = prende il tuo schermo
 
@@ -1090,7 +1090,7 @@ journal.window.health.visible.text.thinking = ragionamento
 
 journal.window.health.visible.text.this.list.could.not.be.read = non è stato possibile leggere questo elenco. riprova tra poco.
 
-journal.window.health.visible.text.this.work.could.not.be.retried = non è stato possibile riprovare questo lavoro.
+journal.window.health.visible.text.this.work.could.not.be.retried = non è stato possibile rieseguire queste operazioni.
 
 journal.window.health.visible.text.try.again = riprova
 
@@ -1154,7 +1154,7 @@ journal.window.health.vitals.service.crashed = { $service }: arresto anomalo
 
 journal.window.health.vitals.service.retrying = { $service }: in nuovo tentativo (in nuovo tentativo)
 
-journal.window.health.vitals.service.retrying.label = { $service } (in nuovo tentativo)
+journal.window.health.vitals.service.retrying.label = { $service } (sta riprovando)
 
 journal.window.health.vitals.services.accessible = servizi: { $status }
 
@@ -1171,9 +1171,9 @@ journal.window.health.vitals.services.attention = { $quantity ->
 }
 
 journal.window.health.vitals.services.retrying = { $quantity ->
-[one] { $count } in nuovo tentativo
-[many] { $count } in nuovo tentativo
-*[other] { $count } in nuovo tentativo
+[one] { $count } in fase di nuovo tentativo
+[many] { $count } in fase di nuovo tentativo
+*[other] { $count } in fase di nuovo tentativo
 }
 
 journal.window.health.vitals.tasks.accessible = compiti: { $status }
@@ -1194,15 +1194,15 @@ journal.window.health.vitals.thinking.running = { $quantity ->
 
 journal.window.health.window.explanation.analysis.has.failed.repeatedly = l'analisi non è riuscita ripetutamente.
 
-journal.window.health.window.explanation.choose.a.model.in.thinking.before = scegli un modello nel ragionamento prima che questo lavoro possa essere eseguito.
+journal.window.health.window.explanation.choose.a.model.in.thinking.before = scegli un modello in ragionamento per poter eseguire questo lavoro.
 
 journal.window.health.window.explanation.error.services.need.attention = errore, i servizi hanno bisogno di attenzione
 
 journal.window.health.window.explanation.in.under.a.minute = in meno di un minuto
 
-journal.window.health.window.explanation.last.added.from.future = aggiunto l'ultima volta dal futuro
+journal.window.health.window.explanation.last.added.from.future = ultima aggiunta con data o ora futura
 
-journal.window.health.window.explanation.last.seen.from.future = visto l'ultima volta dal futuro
+journal.window.health.window.explanation.last.seen.from.future = ultimo rilevamento con data o ora futura
 
 journal.window.health.window.explanation.network.error.loading.log.file = errore di rete nel caricamento del file di registro
 
@@ -1232,7 +1232,7 @@ journal.window.health.window.explanation.waiting.before.another.attempt = in att
 
 journal.window.health.window.explanation.waiting.for.permission.to.process.older = in attesa del permesso di elaborare il lavoro più vecchio.
 
-journal.window.health.window.explanation.waiting.for.the.recordings.on.this = in attesa delle registrazioni di questo giorno.
+journal.window.health.window.explanation.waiting.for.the.recordings.on.this = in attesa dei segmenti di questo giorno.
 
 journal.window.health.window.explanation.your.requests.and.yesterday = le tue richieste e ieri
 
@@ -1255,7 +1255,7 @@ journal.window.health.work.band.permission = { $quantity ->
 }
 
 journal.window.health.work.band.progress = { $recordings_ready_quantity ->
-[one] { $band }: { $recordings_ready } registrazione pronta, { $recordings_left_quantity ->
+[one] { $band }: { $recordings_ready } segmento pronto, { $recordings_left_quantity ->
 [one] { $recordings_left } rimanente
 [many] { $recordings_left } rimanenti
 *[other] { $recordings_left } rimanenti
@@ -1268,7 +1268,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
 [many] { $outputs_left } rimanenti
 *[other] { $outputs_left } rimanenti
 }.
-[many] { $band }: { $recordings_ready } di registrazioni pronte, { $recordings_left_quantity ->
+[many] { $band }: { $recordings_ready } di segmenti pronti, { $recordings_left_quantity ->
 [one] { $recordings_left } rimanente
 [many] { $recordings_left } rimanenti
 *[other] { $recordings_left } rimanenti
@@ -1281,7 +1281,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
 [many] { $outputs_left } rimanenti
 *[other] { $outputs_left } rimanenti
 }.
-*[other] { $band }: { $recordings_ready } registrazioni pronte, { $recordings_left_quantity ->
+*[other] { $band }: { $recordings_ready } segmenti pronti, { $recordings_left_quantity ->
 [one] { $recordings_left } rimanente
 [many] { $recordings_left } rimanenti
 *[other] { $recordings_left } rimanenti
@@ -1297,7 +1297,7 @@ journal.window.health.work.band.progress = { $recordings_ready_quantity ->
 }
 
 journal.window.health.work.band.progress.details = { $recordings_ready_quantity ->
-[one] { $band }: { $recordings_ready } registrazione pronta, { $recordings_left_quantity ->
+[one] { $band }: { $recordings_ready } segmento pronto, { $recordings_left_quantity ->
 [one] { $recordings_left } rimanente
 [many] { $recordings_left } rimanenti
 *[other] { $recordings_left } rimanenti
@@ -1310,7 +1310,7 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
 [many] { $outputs_left } rimanenti
 *[other] { $outputs_left } rimanenti
 }; { $details }.
-[many] { $band }: { $recordings_ready } di registrazioni pronte, { $recordings_left_quantity ->
+[many] { $band }: { $recordings_ready } di segmenti pronti, { $recordings_left_quantity ->
 [one] { $recordings_left } rimanente
 [many] { $recordings_left } rimanenti
 *[other] { $recordings_left } rimanenti
@@ -1323,7 +1323,7 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
 [many] { $outputs_left } rimanenti
 *[other] { $outputs_left } rimanenti
 }; { $details }.
-*[other] { $band }: { $recordings_ready } registrazioni pronte, { $recordings_left_quantity ->
+*[other] { $band }: { $recordings_ready } segmenti pronti, { $recordings_left_quantity ->
 [one] { $recordings_left } rimanente
 [many] { $recordings_left } rimanenti
 *[other] { $recordings_left } rimanenti
@@ -1339,9 +1339,9 @@ journal.window.health.work.band.progress.details = { $recordings_ready_quantity 
 }
 
 journal.window.health.work.band.recordings = { $quantity ->
-[one] { $count } in attesa delle registrazioni
-[many] { $count } in attesa delle registrazioni
-*[other] { $count } in attesa delle registrazioni
+[one] { $count } in attesa dei segmenti
+[many] { $count } in attesa dei segmenti
+*[other] { $count } in attesa dei segmenti
 }
 
 journal.window.health.work.hold.page = pagina { $page } di { $pages }
@@ -1354,7 +1354,7 @@ journal.window.health.work.hold.reason.count = { $quantity ->
 *[other] { $item } · { $count } elementi: { $reason }
 }
 
-journal.window.health.work.hold.stale = il lavoro messo da parte è stato controllato l'ultima volta { $checked_at }. ne sta ricontrollando lo stato.
+journal.window.health.work.hold.stale = il lavoro messo da parte è stato controllato l'ultima volta { $checked_at }. è in corso un nuovo controllo dello stato.
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
 [one] { $scope }: { $count } compito trattenuto per un controllo di sicurezza.
@@ -1456,7 +1456,7 @@ journal.window.speakers.accessible.name.sort.voices = ordina le voci
 
 journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = manca un campo obbligatorio.
 
-journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = l'attribuzione non è di confidenza media
+journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = l'attribuzione non ha un livello di confidenza medio
 
 journal.window.speakers.attribution.attribution.response.detail.choose.two.different.speakers = Scegli due parlanti diversi.
 
@@ -1490,7 +1490,7 @@ journal.window.speakers.attribution.attribution.response.detail.request.body.mus
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found = Embedding della frase non trovato
 
-journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = la frase non ha ancora un'assegnazione di parlante
+journal.window.speakers.attribution.attribution.response.detail.sentence.has.no.speaker.assignment.yet = alla frase non è ancora stato assegnato un parlante
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.not.found.in.labels = Frase non trovata nelle etichette
 
@@ -1520,9 +1520,9 @@ journal.window.speakers.attribution.attribution.response.that.segment.or.stream.
 
 journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.be.found = non è stato possibile trovare quella frase. prova a ricaricare la pagina.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = quel comando del parlante non può essere eseguito finché la tua voce di titolare non è configurata.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = quel comando per i parlanti si può eseguire solo dopo aver configurato la tua voce.
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = non è stato possibile eseguire quel comando del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = il comando per i parlanti non è stato eseguito perché l'identità configurata va controllata.
 
 journal.window.speakers.attribution.attribution.response.that.speaker.command.didn.t.finish = quel comando del parlante non è terminato.
 
@@ -1534,9 +1534,9 @@ journal.window.speakers.attribution.attribution.response.that.speaker.couldn.t.b
 
 journal.window.speakers.attribution.attribution.response.that.speaker.review.couldn.t.be = non è stato possibile caricare quella revisione del parlante.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = non è stato possibile salvare quella voce perché suona troppo come la tua.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = non è stato possibile salvare quella voce perché somiglia troppo alla tua.
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = non è stato possibile salvare quella voce perché il riferimento della tua voce di titolare ha bisogno di attenzione.
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = non è stato possibile salvare quella voce perché il riferimento della tua voce va controllato.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = non è stato possibile aggiornare quella voce in questo momento perché era occupata. riprova tra un momento.
 
@@ -1556,7 +1556,7 @@ journal.window.speakers.button.label.needs.review = da rivedere
 
 journal.window.speakers.button.label.show.sentences.and.details = mostra frasi e dettagli
 
-journal.window.speakers.cli.owner.candidate.guidance = Conferma questo candidato se è la tua voce.
+journal.window.speakers.cli.owner.candidate.guidance = Conferma la voce proposta se è la tua.
 
 journal.window.speakers.cli.suggest.candidate.pair = Coppia di candidati di parlante: similarità { $similarity } ({ $source_intervals } vs { $target_intervals } intervalli)
 
@@ -1600,13 +1600,13 @@ journal.window.speakers.copy.anchor.has.voice = nel tuo diario · la sua voce c'
 
 journal.window.speakers.copy.check.name.error = non è stato possibile controllare questo nome. riprova.
 
-journal.window.speakers.copy.correct.propagate.apply = Applica queste modifiche
+journal.window.speakers.copy.correct.propagate.apply = correggi le righe corrispondenti
 
-journal.window.speakers.copy.correct.propagate.none = Nient'altro cambierebbe.
+journal.window.speakers.copy.correct.propagate.none = nient'altro cambierebbe.
 
-journal.window.speakers.copy.correct.propagate.offer = questi due si possono cercare attraverso i segmenti per mostrarti cos'altro cambierebbe.
+journal.window.speakers.copy.correct.propagate.offer = puoi cercare queste due persone negli altri segmenti per vedere cos'altro cambierebbe.
 
-journal.window.speakers.copy.correct.scope = Questo corregge questa frase.
+journal.window.speakers.copy.correct.scope = questa riga è stata corretta.
 
 journal.window.speakers.copy.discovery.error = non è stato possibile cercare voci nuove in questo momento.
 
@@ -1618,9 +1618,9 @@ journal.window.speakers.copy.filter.by.prefix = filtrando per:
 
 journal.window.speakers.copy.filter.no.segments.today = nessun segmento attribuito a questo parlante oggi
 
-journal.window.speakers.copy.grid.activity.one = segmento, tutti nominati
+journal.window.speakers.copy.grid.activity.one = segmento, tutte le voci hanno un nome
 
-journal.window.speakers.copy.grid.activity.other = segmenti, tutti nominati
+journal.window.speakers.copy.grid.activity.other = segmenti, tutte le voci hanno un nome
 
 journal.window.speakers.copy.grid.body = giorni con segmenti ancora da nominare
 
@@ -1638,11 +1638,11 @@ journal.window.speakers.copy.load.error = non è stato possibile caricare questa
 
 journal.window.speakers.copy.near.match.band = già nel tuo diario?
 
-journal.window.speakers.copy.not.now.done = nessuna fretta. aspetta in silenzio nelle voci nuove.
+journal.window.speakers.copy.not.now.done = nessuna fretta. resta tra le voci nuove.
 
-journal.window.speakers.copy.not.person.done = capito, non è una persona. questa verrà lasciata stare e non se ne chiederà più.
+journal.window.speakers.copy.not.person.done = capito, non è una persona. resta da parte e il diario non ti chiederà più di identificarla.
 
-journal.window.speakers.copy.overview.card.last.heard.prefix = ultimo nel tuo diario
+journal.window.speakers.copy.overview.card.last.heard.prefix = ultima volta nel tuo diario
 
 journal.window.speakers.copy.overview.card.samples.label = campioni
 
@@ -1664,11 +1664,11 @@ journal.window.speakers.copy.overview.cohesion.labels.item6 = stabile
 
 journal.window.speakers.copy.overview.cohesion.unmeasured = non ancora misurata
 
-journal.window.speakers.copy.overview.known.voices.empty = nessun'altra voce è stata ancora imparata. quando la stessa voce compare in alcuni segmenti, quella persona apparirà qui. puoi anche etichettare le voci a mano in qualsiasi segmento.
+journal.window.speakers.copy.overview.known.voices.empty = il diario non ha ancora imparato altre voci. se la stessa voce compare in alcuni segmenti, la persona apparirà qui. puoi anche etichettare le voci a mano in qualsiasi segmento.
 
 journal.window.speakers.copy.overview.known.voices.header = voci conosciute
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = la parola accanto a ogni voce mostra con quanta confidenza viene riconosciuta, non quanta ce n'è.
+journal.window.speakers.copy.overview.known.voices.quality.hint = la parola accanto alla voce indica con quanta certezza viene riconosciuta, non quanto audio c'è.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = recente
 
@@ -1680,7 +1680,7 @@ journal.window.speakers.copy.overview.new.voices.header = voci nuove
 
 journal.window.speakers.copy.overview.owner.build.from.tags.label = salva la mia voce
 
-journal.window.speakers.copy.overview.owner.built.prefix = costruita
+journal.window.speakers.copy.overview.owner.built.prefix = creata
 
 journal.window.speakers.copy.overview.owner.built.unknown = sconosciuto
 
@@ -1708,17 +1708,17 @@ journal.window.speakers.copy.overview.quality.header = qualità della voce
 
 journal.window.speakers.copy.overview.quality.high.label = confidenza alta
 
-journal.window.speakers.copy.overview.quality.margin.label = corrispondenze vocali strette
+journal.window.speakers.copy.overview.quality.margin.label = voci molto simili
 
 journal.window.speakers.copy.overview.quality.medium.label = da controllare
 
 journal.window.speakers.copy.overview.quality.missing.label = segmenti non elaborati
 
-journal.window.speakers.copy.overview.quality.prebootstrap = la tua voce sta ancora imparando
+journal.window.speakers.copy.overview.quality.prebootstrap = il diario sta ancora imparando a riconoscere la tua voce
 
 journal.window.speakers.copy.overview.quality.skipped.label = messo da parte per ora
 
-journal.window.speakers.copy.overview.quality.teaching.zero = nessuna modifica recente dell'insegnamento
+journal.window.speakers.copy.overview.quality.teaching.zero = nessuna modifica recente da voci insegnate
 
 journal.window.speakers.copy.overview.quality.unlabeled.label = ancora senza nome
 
@@ -1734,7 +1734,7 @@ journal.window.speakers.copy.overview.your.voice.learning = non ancora confermat
 
 journal.window.speakers.copy.owner.build.failed = non è stato possibile salvare la tua voce. riprova tra un momento.
 
-journal.window.speakers.copy.owner.candidate.effect = se sei tu, le conversazioni passate mostrano le tue righe come "tu". le attività di oggi e degli ultimi 7 giorni hanno persone e racconto riscritti per corrispondere, e quelle più vecchie restano come sono scritte.
+journal.window.speakers.copy.owner.candidate.effect = se sei tu, le tue righe nei dialoghi passati appaiono come "tu". il diario aggiorna persone e racconto delle attività di oggi e dei 7 giorni scorsi. quelle precedenti restano come sono.
 
 journal.window.speakers.copy.owner.candidate.title = è la tua voce?
 
@@ -1744,11 +1744,11 @@ journal.window.speakers.copy.owner.identity.needed = aggiungi il tuo nome nelle 
 
 journal.window.speakers.copy.owner.identity.needed.label = aggiungi il mio nome
 
-journal.window.speakers.copy.owner.not.ready.needs.more = il tuo diario cerca la tua voce ogni giorno e ti chiede quando ne trova una. puoi anche insegnarla ora.
+journal.window.speakers.copy.owner.not.ready.needs.more = il tuo diario cerca la tua voce ogni giorno. se la trova, te lo chiede. puoi anche insegnargliela ora.
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = finora le tue frasi sono per lo più brevi o mescolate con altre voci, quindi insegnare la tua voce aiuta di più.
 
-journal.window.speakers.copy.owner.redo.body = segna le frasi che sono tue, poi aggiorna la tua voce. se non corrispondono abbastanza alla tua voce salvata, non cambia niente.
+journal.window.speakers.copy.owner.redo.body = contrassegna le frasi più lunghe che hai pronunciato, poi scegli "aggiorna la mia voce". la voce salvata cambia solo se le nuove righe corrispondono abbastanza e superano il controllo di qualità.
 
 journal.window.speakers.copy.owner.redo.done = la tua voce è aggiornata
 
@@ -1756,7 +1756,7 @@ journal.window.speakers.copy.owner.redo.label = insegna di nuovo la mia voce
 
 journal.window.speakers.copy.owner.redo.not.enough = insegna ancora qualche frase più lunga, poi aggiorna la tua voce.
 
-journal.window.speakers.copy.owner.redo.refused = ciò che hai insegnato non corrisponde abbastanza alla tua voce salvata, quindi il tuo diario ha tenuto quella salvata. se la tua voce è cambiata, rimuovi quella salvata nella pagina dei parlanti, poi insegnala di nuovo.
+journal.window.speakers.copy.owner.redo.refused = le righe che hai usato per insegnare la tua voce non corrispondono abbastanza alla voce salvata, quindi il diario l'ha conservata. se è stata salvata la voce di un'altra persona o la tua voce è cambiata, rimuovi prima la voce salvata e poi insegna di nuovo la tua voce.
 
 journal.window.speakers.copy.owner.redo.save.label = aggiorna la mia voce
 
@@ -1766,9 +1766,9 @@ journal.window.speakers.copy.owner.reject.label = no, non sono io
 
 journal.window.speakers.copy.owner.relabel.done = le conversazioni passate ora mostrano quali righe sono tue.
 
-journal.window.speakers.copy.owner.relabel.scope = le attività di oggi e degli ultimi 7 giorni hanno persone e racconto riscritti per corrispondere, e quelle più vecchie restano come sono scritte. le conversazioni nuove mostrano le tue righe come "tu" da ora in poi.
+journal.window.speakers.copy.owner.relabel.scope = il diario aggiorna persone e racconto delle attività di oggi e dei 7 giorni scorsi. quelle precedenti restano come sono. nelle nuove conversazioni le tue righe appaiono come "tu".
 
-journal.window.speakers.copy.owner.relabel.started = le conversazioni passate si stanno aggiornando per mostrare quali righe sono tue.
+journal.window.speakers.copy.owner.relabel.started = la tua voce è stata salvata. il diario sta aggiornando le etichette delle conversazioni passate di tutti i mesi. puoi lasciare questa pagina.
 
 journal.window.speakers.copy.owner.relabel.waiting = le conversazioni passate si aggiorneranno entro un giorno.
 
@@ -1776,9 +1776,9 @@ journal.window.speakers.copy.owner.reveal.close.label = continua
 
 journal.window.speakers.copy.owner.reveal.title = la tua voce è confermata
 
-journal.window.speakers.copy.owner.teach.body = scegli frasi più lunghe che sono tue. tengono la tua voce separata dagli altri parlanti.
+journal.window.speakers.copy.owner.teach.body = contrassegna le frasi più lunghe che hai pronunciato. quando superano il controllo di qualità, la tua voce viene salvata automaticamente e il diario inizia ad aggiornare le etichette delle conversazioni passate di tutti i mesi.
 
-journal.window.speakers.copy.owner.teach.busy = l'aggiornamento della voce è occupato; prova la prossima frase tra un momento
+journal.window.speakers.copy.owner.teach.busy = aggiornamento della voce in corso. tra poco prova con la frase successiva.
 
 journal.window.speakers.copy.owner.teach.empty = niente delle ultime due settimane è ancora pronto da insegnare
 
@@ -1810,19 +1810,19 @@ journal.window.speakers.copy.owner.teach.start.label = inizia a insegnare
 
 journal.window.speakers.copy.owner.teach.title = insegna la tua voce
 
-journal.window.speakers.copy.owner.undo.cancel.label = tienila
+journal.window.speakers.copy.owner.undo.cancel.label = tieni la voce salvata
 
-journal.window.speakers.copy.owner.undo.confirm.body = le conversazioni passate tornano a voci senza nome. il tuo diario cerca di nuovo la tua voce ma non offrirà questa. le etichette che hai messo tu e le persone che hai nominato restano come sono. le attività di oggi e degli ultimi 7 giorni hanno persone e racconto riscritti per corrispondere, e quelle più vecchie restano come sono scritte.
+journal.window.speakers.copy.owner.undo.confirm.body = questo rimuove definitivamente la voce salvata e cancella le etichette automatiche dei parlanti nelle conversazioni passate, comprese quelle di altre persone, finché non insegni una nuova voce.
 
-journal.window.speakers.copy.owner.undo.confirm.label = rimuovi la mia voce
+journal.window.speakers.copy.owner.undo.confirm.label = rimuovi la voce salvata
 
 journal.window.speakers.copy.owner.undo.confirm.title = rimuovi la tua voce salvata?
 
-journal.window.speakers.copy.owner.undo.done = le conversazioni passate sono tornate a voci senza nome. le etichette che hai messo tu e le persone che hai nominato sono rimaste.
+journal.window.speakers.copy.owner.undo.done = la voce salvata è stata rimossa. insegna ora la tua voce e il diario aggiornerà automaticamente le etichette delle righe che corrispondono alla tua voce, in tutti i mesi.
 
 journal.window.speakers.copy.owner.undo.failed = non è stato possibile rimuovere la tua voce. riprova tra un momento.
 
-journal.window.speakers.copy.owner.undo.label = rimuovi la mia voce
+journal.window.speakers.copy.owner.undo.label = rimuovi la voce salvata
 
 journal.window.speakers.copy.play.from.here.label = riproduci da qui
 
@@ -1836,23 +1836,23 @@ journal.window.speakers.copy.sample.unavailable = questo campione non è disponi
 
 journal.window.speakers.copy.sample.unverified.evidence = prova non verificata
 
-journal.window.speakers.copy.search.error = non è stato possibile cercare le tue persone. riprova.
+journal.window.speakers.copy.search.error = non è stato possibile cercare tra le persone del tuo diario. riprova.
 
 journal.window.speakers.copy.search.label = qualcun altro
 
-journal.window.speakers.copy.search.placeholder = cerca le tue persone
+journal.window.speakers.copy.search.placeholder = cerca persone nel tuo diario
 
 journal.window.speakers.copy.sheet.title = qualcuno continua a comparire
 
-journal.window.speakers.copy.shelf.candidates = queste persone erano intorno a questa voce:
+journal.window.speakers.copy.shelf.candidates = queste persone compaiono insieme a questa voce:
 
-journal.window.speakers.copy.shelf.mentions = anche nei paraggi, da nomi che compaiono intorno a questa voce:
+journal.window.speakers.copy.shelf.mentions = altri nomi citati insieme a questa voce:
 
-journal.window.speakers.copy.shelf.no.evidence = nessun altro era intorno a questa voce. cerca le tue persone:
+journal.window.speakers.copy.shelf.no.evidence = non compare nessun altro con questa voce. cerca nel diario:
 
 journal.window.speakers.copy.this.is.me = sono io
 
-journal.window.speakers.copy.this.is.me.guidance = la tua voce viene insegnata a parte. insegnala nelle impostazioni della tua voce.
+journal.window.speakers.copy.this.is.me.guidance = insegna la tua voce nella scheda "la tua voce" di questa pagina, separatamente da quelle delle altre persone.
 
 journal.window.speakers.copy.tr.not.in.new.voices = questa voce non è ancora nelle voci nuove. deve comparire ancora qualche volta.
 
@@ -1867,7 +1867,7 @@ journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
     }
 
 journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
-        [one] voci senza nome in tutto il tuo diario ({ $count })
+        [one] voce senza nome in tutto il tuo diario ({ $count })
        [many] voci senza nome in tutto il tuo diario ({ $count })
        *[other] voci senza nome in tutto il tuo diario ({ $count })
     }
@@ -1878,7 +1878,7 @@ journal.window.speakers.discovery.invalid.embeddings = alcuni campioni di voce s
 
 journal.window.speakers.discovery.labels.busy = non è stato possibile aggiornare le etichette dei parlanti perché un altro aggiornamento è in esecuzione.
 
-journal.window.speakers.discovery.not.ran = ancora niente ha cercato voci nuove. usa "cerca voci nuove" sopra per iniziare.
+journal.window.speakers.discovery.not.ran = la ricerca di voci nuove non è ancora partita. per avviarla, scegli "cerca voci nuove" qui sopra.
 
 journal.window.speakers.discovery.owner.identity.invalid = non è stato possibile avviare la ricerca di voci nuove perché la tua identità configurata di titolare ha bisogno di attenzione.
 
@@ -1897,7 +1897,7 @@ journal.window.speakers.discovery.segment.count = { $count_quantity ->
     }
 
 journal.window.speakers.discovery.unlabeled.count = { $count_quantity ->
-        [one] voci ancora senza nome ({ $count })
+        [one] voce ancora senza nome ({ $count })
        [many] voci ancora senza nome ({ $count })
        *[other] voci ancora senza nome ({ $count })
     }
@@ -1912,7 +1912,7 @@ journal.window.speakers.discovery.voice.changed = quella voce è cambiata da qua
 
 journal.window.speakers.discovery.voice.not.found = non è stato possibile trovare quella voce. prova a ricaricare la pagina.
 
-journal.window.speakers.discovery.voice.owner.unavailable = la tua voce deve essere configurata prima, così non viene nominata come qualcun altro.
+journal.window.speakers.discovery.voice.owner.unavailable = prima configura la tua voce, per evitare che le venga assegnato il nome di qualcun altro.
 
 journal.window.speakers.discovery.voice.principal = la tua voce è configurata a parte, non qui.
 
@@ -1922,7 +1922,7 @@ journal.window.speakers.error.attribution.owner.identity.invalid = non è stato 
 
 journal.window.speakers.error.attribution.state.invalid = non è stato possibile cambiare quell'attribuzione del parlante.
 
-journal.window.speakers.error.change.conflict = quel cambiamento del parlante non può essere eseguito in questo momento.
+journal.window.speakers.error.change.conflict = al momento non puoi applicare quella modifica al parlante.
 
 journal.window.speakers.error.change.not.found = non è stato possibile trovare quel cambiamento del parlante.
 
@@ -1932,7 +1932,7 @@ journal.window.speakers.error.change.recoverable = quel cambiamento del parlante
 
 journal.window.speakers.error.change.repair.required = quel cambiamento del parlante si è fermato a metà e non può ancora terminare.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = l'identità configurata del titolare non è ammessa
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = l'identità del titolare configurata non è accettata
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Embedding troppo simile alla voce del titolare; non si può salvare
 
@@ -1940,7 +1940,7 @@ journal.window.speakers.error.files.busy = i file dei parlanti sono occupati. ri
 
 journal.window.speakers.error.invalid.day.format = Formato del giorno non valido
 
-journal.window.speakers.error.invalid.limit.offset.parameter = Parametro limite/offset non valido
+journal.window.speakers.error.invalid.limit.offset.parameter = Parametro limit/offset non valido
 
 journal.window.speakers.error.invalid.month.format.expected.yyyymm = Formato del mese non valido, atteso YYYYMM
 
@@ -1954,11 +1954,11 @@ journal.window.speakers.error.one.of.those.values.couldn.t.be.used = non è stat
 
 journal.window.speakers.error.owner.confirm.identity.invalid = non è stato possibile confermare quella voce del titolare perché la tua identità configurata di titolare ha bisogno di attenzione.
 
-journal.window.speakers.error.owner.confirm.review.required = Conferma questo candidato nella pagina dei parlanti del browser.
+journal.window.speakers.error.owner.confirm.review.required = Conferma la voce proposta nella pagina dei parlanti del browser.
 
 journal.window.speakers.error.sentence.not.found = non è stato possibile trovare quella frase.
 
-journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la qualità del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = impossibile caricare la qualità del riconoscimento perché l'identità configurata va controllata.
 
 journal.window.speakers.error.status.owner.identity.invalid = non è stato possibile caricare lo stato del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
 
@@ -1984,14 +1984,14 @@ journal.window.speakers.error.wipe.busy = il tuo diario è occupato con le regis
 
 journal.window.speakers.error.wipe.held = non è stato possibile cancellare le tue voci in questo momento, quindi non è stato cancellato niente.
 
-journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la tua voce di titolare perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = non è stato possibile caricare la tua voce perché l'identità configurata va controllata.
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = trova una voce per nome
 
 journal.window.speakers.grid.all.named.count = { $quantity ->
-        [one] 1 segmento, tutto nominato
-       [many] { $count } di segmenti, tutti nominati
-       *[other] { $count } segmenti, tutti nominati
+        [one] 1 segmento, tutte le voci hanno un nome
+       [many] { $count } di segmenti, tutte le voci hanno un nome
+       *[other] { $count } segmenti, tutte le voci hanno un nome
     }
 
 journal.window.speakers.grid.to.name.count = { $quantity ->
@@ -2021,7 +2021,7 @@ journal.window.speakers.known.count.segment.one = { $count }{ $slot1 }segmento
 journal.window.speakers.known.count.segment.other = { $count }{ $slot1 }segmenti
 
 journal.window.speakers.known.placeholder.count = { $count_quantity ->
-        [one] voci che usano ancora un nome segnaposto ({ $count })
+        [one] voce che usa ancora un nome segnaposto ({ $count })
        [many] voci che usano ancora un nome segnaposto ({ $count })
        *[other] voci che usano ancora un nome segnaposto ({ $count })
     }
@@ -2030,7 +2030,7 @@ journal.window.speakers.known.search.empty = nessuna voce nota corrisponde a "{ 
 
 journal.window.speakers.known.show.all.count = { $count_quantity ->
         [one] mostra { $count } voce
-       [many] mostra tutte le { $count } di voci
+       [many] mostra tutte le voci ({ $count })
        *[other] mostra tutte le { $count } voci
     }
 
@@ -2044,17 +2044,17 @@ journal.window.speakers.option.label.assign = assegna…
 
 journal.window.speakers.option.label.correct = correggi…
 
-journal.window.speakers.owner.cooldown.until.day = quella voce non verrà più proposta. il tuo diario cerca di nuovo la tua voce dopo { $retry_day }, oppure puoi insegnarla ora.
+journal.window.speakers.owner.cooldown.until.day = quella voce non verrà più proposta. il tuo diario cercherà di nuovo la tua voce dopo { $retry_day }, oppure puoi insegnargliela ora.
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = le entità del diario non si possono leggere: { $detail }
 
-journal.window.speakers.owner.line.labels.error.file.unreadable = le etichette di riga del titolare del segmento non si possono leggere: { $detail }
+journal.window.speakers.owner.line.labels.error.file.unreadable = non si leggono le etichette che hai dato alle righe del segmento: { $detail }
 
 journal.window.speakers.owner.line.labels.error.line.id.mismatch = la riga { $sentence_id } di { $audio_source } è memorizzata con l'id di frase { $stored }, non con il suo numero di riga
 
 journal.window.speakers.owner.line.labels.error.line.not.found = la riga { $sentence_id } non è una riga di { $audio_source }
 
-journal.window.speakers.owner.line.labels.error.lock = le etichette di riga del titolare sono occupate: { $detail }
+journal.window.speakers.owner.line.labels.error.lock = le etichette che hai dato alle righe sono in uso: { $detail }
 
 journal.window.speakers.owner.line.labels.error.merge.recovery.pending = un'unione di entità interrotta è in attesa di ripristino
 
@@ -2070,11 +2070,11 @@ journal.window.speakers.owner.line.labels.error.person.merged = unione di { $id 
 
 journal.window.speakers.owner.line.labels.error.person.not.found = la persona { $id } non è stata trovata
 
-journal.window.speakers.owner.line.labels.error.segment.unavailable = il segmento non può ricevere etichette di riga del titolare: { $detail }
+journal.window.speakers.owner.line.labels.error.segment.unavailable = il segmento non supporta le etichette che dai alle righe: { $detail }
 
 journal.window.speakers.owner.line.labels.error.source.unsupported = le viste della trascrizione del segmento non concordano su una sola fonte audio (etichette: { $labelled }, pagina della trascrizione: { $transcript_page })
 
-journal.window.speakers.owner.line.labels.error.write = non è stato possibile scrivere le etichette di riga del titolare: { $detail }
+journal.window.speakers.owner.line.labels.error.write = non è stato possibile scrivere le etichette che hai dato alle righe: { $detail }
 
 journal.window.speakers.owner.line.labels.error.wrong.source = le righe di { $requested } non si possono etichettare; la fonte etichettata del segmento è { $labelled }
 
@@ -2109,20 +2109,20 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
     }
 
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
-        [one] ritorno delle conversazioni passate alle voci senza nome in corso: { $completed } di { $total_quantity ->
-        [one] { $total } registrazione
-       [many] { $total } di registrazioni
-       *[other] { $total } registrazioni
+        [one] cancellazione delle etichette automatiche dei parlanti: { $completed } di { $total_quantity ->
+        [one] { $total } registrazione aggiornata
+       [many] { $total } di registrazioni aggiornate
+       *[other] { $total } registrazioni aggiornate
     }
-       [many] ritorno delle conversazioni passate alle voci senza nome in corso: { $completed } di { $total_quantity ->
-        [one] { $total } registrazione
-       [many] { $total } di registrazioni
-       *[other] { $total } registrazioni
+       [many] cancellazione delle etichette automatiche dei parlanti: { $completed } di { $total_quantity ->
+        [one] { $total } registrazione aggiornata
+       [many] { $total } di registrazioni aggiornate
+       *[other] { $total } registrazioni aggiornate
     }
-       *[other] ritorno delle conversazioni passate alle voci senza nome in corso: { $completed } di { $total_quantity ->
-        [one] { $total } registrazione
-       [many] { $total } di registrazioni
-       *[other] { $total } registrazioni
+       *[other] cancellazione delle etichette automatiche dei parlanti: { $completed } di { $total_quantity ->
+        [one] { $total } registrazione aggiornata
+       [many] { $total } di registrazioni aggiornate
+       *[other] { $total } registrazioni aggiornate
     }
     }
 
@@ -2186,11 +2186,11 @@ journal.window.speakers.owner.voice.sample.count = { $statements_quantity ->
 
 journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non = audio_sha256 deve essere un hash esadecimale non vuoto
 
-journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = Lo stato di consapevolezza non è candidato
+journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = Lo stato di Awareness non è "candidate"
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = Versione del candidato non corrispondente o generazione obsoleta
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l'identità configurata del titolare non è ammessa
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l'identità del titolare configurata non è accettata
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Formato del giorno non valido
 
@@ -2198,13 +2198,13 @@ journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key
 
 journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = Campi obbligatori mancanti
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = Nessun candidato disponibile
+journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = Nessuna voce proposta disponibile
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = Nessun dato fornito
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Nessuna voce del titolare è salvata
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = La tua voce non è salvata
 
-journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = costruzione del titolare non riuscita
+journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = non è stato possibile creare il tuo profilo vocale
 
 journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.be.a.json = il corpo della richiesta deve essere un oggetto JSON
 
@@ -2230,9 +2230,9 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = non è stato possibile usare quel segmento o quel flusso.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = quel candidato del parlante non è più attuale.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = quella voce proposta non è più quella attuale.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = non è stato possibile eseguire quel comando del parlante perché la tua identità configurata di titolare ha bisogno di attenzione.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = il comando per i parlanti non è stato eseguito perché l'identità configurata va controllata.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish = quel comando del parlante non è terminato.
 
@@ -2244,11 +2244,11 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.doe
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has.unverified.audio = quel campione del parlante ha una prova audio non verificata.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = quel campione del parlante non fa parte del candidato attivo.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = quel campione non fa parte della voce proposta attiva.
 
 journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = non è stato possibile aggiornare quella voce in questo momento perché era occupata. riprova tra un momento.
 
-journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = non c'è una voce salvata da annullare.
+journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = non c'è una voce salvata da rimuovere.
 
 journal.window.speakers.quality.buckets.empty = niente in questo momento: { $empty_categories }
 
@@ -2299,9 +2299,9 @@ journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
     }
 
 journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
-        [one] questa riunione ha { $count } parlante nominato, ma la sua voce non si può ancora far corrispondere. assegnare anche solo poche frasi migliorerà la corrispondenza delle voci per le riunioni future.
-       [many] questa riunione ha { $count } di parlanti nominati, ma le loro voci non si possono ancora far corrispondere. assegnare anche solo poche frasi migliorerà la corrispondenza delle voci per le riunioni future.
-       *[other] questa riunione ha { $count } parlanti nominati, ma le loro voci non si possono ancora far corrispondere. assegnare anche solo poche frasi migliorerà la corrispondenza delle voci per le riunioni future.
+        [one] questa riunione ha { $count } parlante nominato, ma la sua voce non è ancora riconoscibile. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
+       [many] questa riunione ha { $count } di parlanti nominati, ma le loro voci non sono ancora riconoscibili. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
+       *[other] questa riunione ha { $count } parlanti nominati, ma le loro voci non sono ancora riconoscibili. assegnare anche solo poche frasi aiuterà a riconoscere le voci per le riunioni future.
     }
 
 journal.window.speakers.segment.review.badge = { $quantity ->
@@ -2442,11 +2442,11 @@ journal.window.speakers.visible.text.no.sentences.match.this.filter = nessuna fr
 
 journal.window.speakers.visible.text.not.yet.identified = non ancora identificato
 
-journal.window.speakers.visible.text.owner.voiceprint = Impronta vocale del titolare
+journal.window.speakers.visible.text.owner.voiceprint = La tua impronta vocale
 
 journal.window.speakers.visible.text.select.a.segment.from.the.list = seleziona un segmento dall'elenco per rivedere le assegnazioni dei parlanti
 
-journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = i parlanti non sono ancora stati identificati. assegna poche frasi per migliorare la corrispondenza delle voci.
+journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = i parlanti non sono ancora stati identificati. assegna qualche frase per migliorare il riconoscimento delle voci.
 
 journal.window.speakers.visible.text.unassigned = non assegnato
 
@@ -2476,11 +2476,11 @@ journal.window.speakers.who.evidence.on.screen = { $count_quantity ->
 
 journal.window.speakers.who.identify.confirm.first.name = sì, è { $first_name }
 
-journal.window.speakers.who.identify.preview.existing.voice = { $person_name } ha già una voce nel tuo diario. questa verrà conservata come un altro modo di suonare.
+journal.window.speakers.who.identify.preview.existing.voice = nel diario c'è già una voce di { $person_name }. questa verrà conservata come un altro modo in cui suona la sua voce.
 
-journal.window.speakers.who.identify.preview.heading = questa voce diventa { $person_name }
+journal.window.speakers.who.identify.preview.heading = questa voce verrà attribuita a { $person_name }
 
-journal.window.speakers.who.identify.receipt.conversations = ogni conversazione con questa voce ora riporta { $person_name }.
+journal.window.speakers.who.identify.receipt.conversations = ogni conversazione con questa voce ora indica { $person_name } come parlante.
 
 journal.window.speakers.who.identify.receipt.heading = la voce di { $person_name } è nel tuo diario ora
 
@@ -2488,7 +2488,7 @@ journal.window.speakers.who.keep.separate.decline = no, è { $person_name }
 
 journal.window.speakers.who.keep.separate.heading = diversa da { $person_name }?
 
-journal.window.speakers.who.keep.separate.reason = { $person_name } è già nel tuo diario. se è un'altra persona, resterà a parte e non ci sarà mai una mescolanza.
+journal.window.speakers.who.keep.separate.reason = { $person_name } è già nel tuo diario. se è un'altra persona, resterà separata e le due non verranno mai confuse.
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
         [one] { $statements } frase su { $conversations_quantity ->
@@ -2511,21 +2511,21 @@ journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
 journal.window.speakers.who.search.no.person = nessuno nel tuo diario corrisponde a "{ $query }"
 
 journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
-        [one] l'annullamento ha ripristinato parte di questa voce. { $restored } tornati indietro; { $skipped_quantity ->
+        [one] la modifica di questa voce è stata annullata in parte. ripristinati: { $restored }. { $skipped_quantity ->
         [one] { $skipped }
        [many] { $skipped }
        *[other] { $skipped }
-    } rimasti come sono. riprova.
-       [many] l'annullamento ha ripristinato parte di questa voce. { $restored } tornati indietro; { $skipped_quantity ->
+    } invariati. riprova.
+       [many] la modifica di questa voce è stata annullata in parte. ripristinati: { $restored }. { $skipped_quantity ->
         [one] { $skipped }
        [many] { $skipped }
        *[other] { $skipped }
-    } rimasti come sono. riprova.
-       *[other] l'annullamento ha ripristinato parte di questa voce. { $restored } tornati indietro; { $skipped_quantity ->
+    } invariati. riprova.
+       *[other] la modifica di questa voce è stata annullata in parte. ripristinati: { $restored }. { $skipped_quantity ->
         [one] { $skipped }
        [many] { $skipped }
        *[other] { $skipped }
-    } rimasti come sono. riprova.
+    } invariati. riprova.
     }
 
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = non è stato possibile caricare le voci note
@@ -2540,7 +2540,7 @@ journal.window.speakers.window.explanation.couldn.t.reload.segments.showing.the 
 
 journal.window.speakers.window.explanation.look.for.new.voices = cerca voci nuove
 
-journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = la ricerca di voci nuove attende che tu finisca con la voce per cui sei qui.
+journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = la ricerca di voci nuove partirà quando avrai finito di rivedere questa voce.
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting = non ci sono voci nuove in attesa.
 
@@ -2552,7 +2552,7 @@ journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = nessun parlante scoperto oggi
 
-journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = niente ha ancora cercato voci nuove.
+journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = la ricerca di voci nuove non è ancora partita.
 
 journal.window.speakers.window.explanation.something.went.wrong.try.again = qualcosa è andato storto. riprova
 
@@ -2588,7 +2588,7 @@ journal.window.speakers.window.state.text.you.identified = hai identificato
 
 journal.window.speakers.wipe.error.not.utf8 = un nome nel tuo diario non si può leggere: { $path }
 
-journal.window.speakers.wipe.error.path = percorso dell'artefatto non riuscito: { $error }
+journal.window.speakers.wipe.error.path = impossibile risolvere il percorso dell'artefatto: { $error }
 
 journal.window.speakers.wipe.error.read = lettura della directory dell'artefatto non riuscita in { $path }: { $source }
 
@@ -2719,9 +2719,9 @@ journal.window.transcripts.body.hours.remaining = { $hours_quantity ->
     }
 
 journal.window.transcripts.body.panel.more.count = { $quantity ->
-        [one] +{ $count } in più nel corpo
-       [many] +{ $count } in più nel corpo
-       *[other] +{ $count } in più nel corpo
+        [one] +{ $count } in più nella sezione corpo
+       [many] +{ $count } in più nella sezione corpo
+       *[other] +{ $count } in più nella sezione corpo
     }
 
 journal.window.transcripts.body.section.brief = sintesi
@@ -2770,9 +2770,9 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = cose che hai importato
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = tutto ciò di allora che è già nel cestino, che tiene la propria data
+journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = i contenuti di quel periodo già nel cestino, che conservano la loro data
 
-journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = per spostarli, elimina di nuovo questo intervallo quando è tutto finito.
+journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = per spostarli, elimina di nuovo questo intervallo quando saranno pronti.
 
 journal.window.transcripts.consent.stretch.copy.location.location = posizione
 
@@ -2780,11 +2780,11 @@ journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending
 
 journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = le entità di cui hai cura, e ciò che il tuo diario ha scritto su di esse, che non si cancellano e possono ancora menzionarlo
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = attività, riepiloghi ed entità ricavati da esso, che possono ancora menzionarlo
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = attività, riepiloghi ed entità ricavati da quei dati, che possono ancora menzionare l'intervallo
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = attività, riepiloghi ed entità ricavati da esso, che non si cancellano e possono ancora menzionarlo
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = attività, riepiloghi ed entità ricavati da quei dati, che non si cancellano e possono ancora menzionare l'intervallo
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = le attività ricavate da esso vengono scartate ora, e i resoconti dei suoi giorni e delle sue settimane lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto. anche le entità rilevate vengono scartate, e ogni campione di voce proveniente da esso lascia le tue voci note.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = le attività derivate perdono subito il riferimento all'intervallo. i resoconti di giorni e settimane escono dalla ricerca. il tuo diario li riscrive con ciò che resta e il ragionamento scelto. anche le entità rilevate perdono il riferimento e le voci note i campioni dell'intervallo.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ricordi che i tuoi agenti hanno salvato su quel momento
 
@@ -2804,7 +2804,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = cancella questo intervallo ora?
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = dati del corpo dell'intero giorno, come il punteggio del sonno o di prontezza di un giorno, per un giorno che questo non copre del tutto
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = dati del corpo dell'intera giornata, come il punteggio del sonno o di prontezza, nei giorni che l'intervallo copre solo in parte
 
 journal.window.transcripts.consent.stretch.erase.range = questo cancella tutto nel tuo diario da { $start_time } a { $end_time }.
 
@@ -2818,27 +2818,27 @@ journal.window.transcripts.consent.trash.copy.audio.audio = audio
 
 journal.window.transcripts.consent.trash.copy.conversation.conversation = conversazione
 
-journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = se è l'ultimo segmento della sua importazione, l'importazione, qualsiasi file che ha conservato e qualsiasi dei suoi segmenti nel cestino vengono cancellati con esso.
+journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = se è l'ultimo segmento dell'importazione, si cancellano con lui l'importazione, gli eventuali file conservati e i suoi segmenti nel cestino.
 
-journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = se questi includono gli ultimi segmenti di un'importazione, l'importazione, qualsiasi file che ha conservato e qualsiasi dei suoi segmenti nel cestino vengono cancellati con essi.
+journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = se sono compresi gli ultimi segmenti di un'importazione, si cancellano insieme l'importazione, gli eventuali file conservati e i suoi segmenti nel cestino.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da essi lascia le tue voci note. le entità di cui hai cura non vengono cancellate, e ciò che il tuo diario ha scritto su di esse può ancora menzionarli.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = le entità rilevate perdono il riferimento a quei segmenti e le voci note perdono quei campioni. le entità che curi non vengono cancellate e ciò che il tuo diario ha scritto su di loro può ancora citarli.
 
-journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = questo cancella ciò che è proprio di ogni segmento:
+journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = questo cancella i dati di ogni segmento:
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = cancella ora
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = escono ora dal tuo diario e non si possono recuperare.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = le attività ricavate da essi vengono scartate ora, e i resoconti dei loro giorni e delle loro settimane lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = le attività derivate perdono i riferimenti ai segmenti. i relativi resoconti giornalieri e settimanali escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da esso lascia le tue voci note. le entità di cui hai cura restano, e ciò che il tuo diario ha scritto su di esse può ancora menzionarlo.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = le entità rilevate perdono il riferimento al segmento e le voci note perdono quei campioni. le entità che curi restano e ciò che il tuo diario ha scritto su di loro può ancora citarlo.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da esso lascia le tue voci note. le entità di cui hai cura non vengono cancellate, e ciò che il tuo diario ha scritto su di esse può ancora menzionarlo.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = le entità rilevate perdono il riferimento al segmento e le voci note perdono quei campioni. le entità che curi non vengono cancellate e ciò che il tuo diario ha scritto su di loro può ancora citarlo.
 
-journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = questo cancella ciò che è proprio del segmento:
+journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = questo cancella i dati del segmento:
 
-journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = questo sposta ciò che è proprio del segmento:
+journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = questo sposta i dati del segmento:
 
 journal.window.transcripts.consent.trash.copy.location.location = posizione
 
@@ -2854,37 +2854,37 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = se
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = se questi includono gli ultimi segmenti di un'importazione, l'importazione e qualsiasi file che ha conservato vanno nel cestino con essi.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = le entità rilevate vengono scartate anch'esse, e ogni campione di voce da essi lascia le tue voci note. le entità di cui hai cura restano, e ciò che il tuo diario ha scritto su di esse può ancora menzionarli.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = le entità rilevate perdono il riferimento a quei segmenti e le voci note perdono quei campioni. le entità che curi restano e ciò che il tuo diario ha scritto su di loro può ancora citarli.
 
-journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = questo sposta ciò che è proprio di ogni segmento:
+journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = questo sposta i dati di ogni segmento:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = lasciano il tuo diario ora e aspettano nel cestino, poi vengono cancellati. puoi ripristinare ognuno fino ad allora.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = le attività ricavate da essi vengono scartate ora, e i resoconti dei loro giorni e delle loro settimane lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = le attività derivate perdono i riferimenti ai segmenti. i relativi resoconti giornalieri e settimanali escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = sposta nel cestino
 
-journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = è l'ultimo segmento della sua importazione, quindi la sua riga nella tua cronologia delle importazioni viene cancellata con esso.
+journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancella con lui anche la voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.variant2 = è l'ultimo segmento della sua importazione, quindi la sua riga nella tua cronologia delle importazioni va nel cestino con esso.
 
-journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = è l'ultimo segmento della sua importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati con esso.
+journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancellano con lui il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = è l'ultimo segmento della sua importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino con esso.
+journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = è l'ultimo segmento dell'importazione. vanno con lui nel cestino il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file che 1 importazione ha conservato resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione nella pagina di importazione.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file conservato da 1 importazione resta nel tuo diario perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione dalla sua pagina.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = il file da cui proviene resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione.
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = l'altro segmento dell'importazione nel cestino viene cancellato con esso.
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = questo include l'ultimo dei segmenti di 1 importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati anch'essi.
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = è compreso l'ultimo segmento di 1 importazione. si cancellano anche il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = questo include l'ultimo dei segmenti di 1 importazione, quindi il file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino anch'essi.
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = è compreso l'ultimo segmento di 1 importazione. vanno nel cestino anche il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = questo include l'ultimo dei segmenti di 1 importazione, quindi la sua riga nella tua cronologia delle importazioni viene cancellata anch'essa.
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = è compreso l'ultimo segmento di 1 importazione. si cancella anche la relativa voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = questo include l'ultimo dei segmenti di 1 importazione, quindi la sua riga nella tua cronologia delle importazioni va nel cestino anch'essa.
 
@@ -2902,7 +2902,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = fotogrammi
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = screenshot
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = le attività ricavate da esso vengono scartate ora, e i resoconti del suo giorno e della sua settimana lasciano la ricerca. il tuo diario poi li riscrive da ciò che resta, con il ragionamento che hai scelto.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = le attività derivate perdono il riferimento al segmento. i resoconti del giorno e della settimana escono dalla ricerca. il tuo diario li riscrive da ciò che resta, col ragionamento che hai scelto.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = elimina il segmento?
 
@@ -2910,11 +2910,11 @@ journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = can
 
 journal.window.transcripts.consent.trash.copy.transcript.transcript = trascrizione
 
-journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = qualsiasi file che la sua importazione ha conservato resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina l'importazione.
+journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = se l'importazione ha conservato un file, resta nel tuo diario perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione.
 
-journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = è l'ultimo segmento della sua importazione, quindi qualsiasi file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati con esso.
+journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancellano con lui eventuali file conservati e la voce nella tua cronologia delle importazioni.
 
-journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2 = è l'ultimo segmento della sua importazione, quindi qualsiasi file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino con esso.
+journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2 = è l'ultimo segmento dell'importazione. vanno con lui nel cestino eventuali file conservati e la voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.import.erase.files.count = { $retained_files_quantity ->
 [one] è l'ultimo segmento della sua importazione, quindi { $retained_files } file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati con esso.
@@ -2952,26 +2952,26 @@ journal.window.transcripts.consent.trash.import.stay.named = { $import_name }, i
 
 journal.window.transcripts.consent.trash.imports.set.erase.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi i file che ha conservato e la sua riga nella tua cronologia delle importazioni vengono cancellati anch'essi.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vengono cancellati anch'essi.
 }
 
 journal.window.transcripts.consent.trash.imports.set.erase.without.files.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi la sua riga nella tua cronologia delle importazioni viene cancellata anch'essa.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vengono cancellate anch'esse.
 }
 
 journal.window.transcripts.consent.trash.imports.set.move.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi i file che ha conservato e la sua riga nella tua cronologia delle importazioni vanno nel cestino anch'essi.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi i file che hanno conservato e le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'essi.
 }
 
 journal.window.transcripts.consent.trash.imports.set.move.without.files.count = { $imports_quantity ->
 [one] questo include l'ultimo dei segmenti di { $imports } importazione, quindi la sua riga nella tua cronologia delle importazioni va nel cestino anch'essa.
-[many] questo include l'ultimo dei segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
-*[other] questo include l'ultimo dei segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
+[many] questo include gli ultimi segmenti di { $imports } di importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
+*[other] questo include gli ultimi segmenti di { $imports } importazioni, quindi le loro righe nella tua cronologia delle importazioni vanno nel cestino anch'esse.
 }
 
 journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_segments_quantity ->
@@ -2982,8 +2982,8 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
 [one] i file che { $imports } importazione ha conservato restano nel tuo diario, perché altri segmenti provengono ancora da essa. per rimuoverli, elimina l'importazione nella pagina di importazione.
-[many] i file che { $imports } di importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne una, elimina la sua importazione nella pagina di importazione.
-*[other] i file che { $imports } importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne una, elimina la sua importazione nella pagina di importazione.
+[many] i file che { $imports } di importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella pagina di importazione.
+*[other] i file che { $imports } importazioni hanno conservato restano nel tuo diario, perché altri segmenti provengono ancora da esse. per rimuoverne uno, elimina la sua importazione nella pagina di importazione.
 }
 
 journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } resta nel tuo diario, perché altri segmenti provengono ancora da esso. per rimuoverlo, elimina la sua importazione nella pagina di importazione.
@@ -3008,13 +3008,13 @@ journal.window.transcripts.consent.trash.selection.move.title = { $segments_quan
 *[other] elimina { $segments } segmenti?
 }
 
-journal.window.transcripts.conversation.reason.insufficient.evidence = il file da cui proviene non mostra se era parlata o scritta.
+journal.window.transcripts.conversation.reason.insufficient.evidence = il file di origine non indica se la conversazione fosse a voce o per iscritto.
 
 journal.window.transcripts.conversation.reason.origin.unknown = il tuo diario non può stabilire da quale file proviene.
 
 journal.window.transcripts.conversation.reason.original.missing = il file da cui proviene non è nel tuo diario.
 
-journal.window.transcripts.conversation.unresolved = il tuo diario non può stabilire se questa conversazione era parlata o scritta.
+journal.window.transcripts.conversation.unresolved = il tuo diario non riesce a capire se la conversazione è avvenuta a voce o per iscritto.
 
 journal.window.transcripts.conversation.why = perché
 
@@ -3118,7 +3118,7 @@ journal.window.transcripts.kind.pages = pagine
 
 journal.window.transcripts.kind.photos = foto
 
-journal.window.transcripts.link.label.open.full.body.day = apri il giorno completo del corpo
+journal.window.transcripts.link.label.open.full.body.day = apri tutti i dati del corpo del giorno
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
 [one] questo segmento tiene solo la posizione: 1 lettura.
@@ -3172,9 +3172,9 @@ journal.window.transcripts.media.original.audio = l'audio originale di questo se
 
 journal.window.transcripts.media.original.audio.waiting = l'audio originale di questo segmento è nel cestino
 
-journal.window.transcripts.media.original.screen = i contenuti multimediali originali dello schermo di questo segmento
+journal.window.transcripts.media.original.screen = contenuti originali dello schermo del segmento
 
-journal.window.transcripts.media.original.screen.waiting = i contenuti multimediali originali dello schermo di questo segmento sono nel cestino
+journal.window.transcripts.media.original.screen.waiting = i contenuti originali dello schermo del segmento sono nel cestino
 
 journal.window.transcripts.media.pending.duration = durata{ $slot1 }{ $value }
 
@@ -3312,7 +3312,7 @@ journal.window.transcripts.raw.json.summary = { $json_label } grezzo, { $summary
 
 journal.window.transcripts.response.detail.day.not.found = Giorno non trovato
 
-journal.window.transcripts.response.detail.day.stream.and.segment.name.one = giorno, flusso e nome del segmento un segmento
+journal.window.transcripts.response.detail.day.stream.and.segment.name.one = giorno, flusso e chiave identificano un segmento
 
 journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = Non è stato possibile creare il marcatore di analisi:{ $slot1 }{ $detail }
 
@@ -3322,7 +3322,7 @@ journal.window.transcripts.response.detail.file.not.found = File non trovato
 
 journal.window.transcripts.response.detail.invalid.day.format = Formato del giorno non valido
 
-journal.window.transcripts.response.detail.invalid.delete.body = Corpo dell'eliminazione non valido
+journal.window.transcripts.response.detail.invalid.delete.body = Contenuto della richiesta di eliminazione non valido
 
 journal.window.transcripts.response.detail.invalid.month.format = Formato del mese non valido
 
@@ -3334,13 +3334,13 @@ journal.window.transcripts.response.detail.invalid.segment.path = Percorso del s
 
 journal.window.transcripts.response.detail.invalid.stream.format = Formato del flusso non valido
 
-journal.window.transcripts.response.detail.invalid.stretch.body = Corpo dell'intervallo non valido
+journal.window.transcripts.response.detail.invalid.stretch.body = Contenuto della richiesta per l'intervallo non valido
 
 journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = la modalità deve essere { $slot1 }
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = I contenuti grezzi non sono più disponibili
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = dire chi ha detto una riga richiede il titolare
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = solo il titolare può indicare chi ha detto una riga
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Directory del segmento non trovata
 
@@ -3348,7 +3348,7 @@ journal.window.transcripts.response.detail.segment.modality.is.already.analyzed 
 
 journal.window.transcripts.response.detail.segment.not.found = Segmento non trovato
 
-journal.window.transcripts.response.detail.source.and.sentence.id.name.the = la fonte e { $slot1 } nominano la riga
+journal.window.transcripts.response.detail.source.and.sentence.id.name.the = la fonte e { $slot1 } identificano la riga
 
 journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = il parlante è { $slot1 }, { $slot2 } o { $slot3 }
 
@@ -3356,7 +3356,7 @@ journal.window.transcripts.response.detail.the.delete.task.stopped = il compito 
 
 journal.window.transcripts.response.detail.the.preview.task.stopped = il compito di anteprima si è fermato
 
-journal.window.transcripts.response.detail.the.stretch.holds.no.segment = l'intervallo non tiene nessun segmento
+journal.window.transcripts.response.detail.the.stretch.holds.no.segment = non ci sono segmenti nell'intervallo
 
 journal.window.transcripts.response.detail.the.stretch.task.stopped = il compito dell'intervallo si è fermato
 
@@ -3380,7 +3380,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = quell
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = non è stato possibile usare quel giorno.
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = non è stato possibile leggere quell'eliminazione, quindi niente è stato eliminato.
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = la richiesta di eliminazione non è leggibile. non è stato eliminato nulla.
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = non è stato possibile leggere quel file.
 
@@ -3394,7 +3394,7 @@ journal.window.transcripts.response.error.that.request.didn.t.finish = quella ri
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = non è stato possibile usare quel segmento o quel flusso.
 
-journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = non è stato possibile leggere quell'intervallo, quindi niente è stato eliminato.
+journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = l'intervallo indicato non è leggibile. non è stato eliminato nulla.
 
 journal.window.transcripts.response.error.that.workout.isn.t.in.your = quell'allenamento non è nel tuo diario.
 
@@ -3402,15 +3402,15 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = la fine deve
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = non è stato possibile salvare chi ha detto quella riga.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = non è stato possibile finire quell'eliminazione. ricarica per controllare.
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = il tuo diario non ha completato l'eliminazione. ricarica per verificare.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = non è stato possibile spostare quello nel cestino, quindi niente è stato eliminato.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = il tuo diario non ha potuto spostarlo nel cestino. non è stato eliminato nulla.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = non è stato possibile spostare quello nel cestino.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = il tuo diario non ha potuto spostarlo nel cestino.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.read.what = non è stato possibile leggere cosa quell'eliminazione porterebbe via.
+journal.window.transcripts.response.error.your.journal.couldn.t.read.what = il tuo diario non è riuscito a capire cosa sarebbe stato eliminato.
 
-journal.window.transcripts.response.set.member.failed = non è stato possibile spostarlo nel cestino.
+journal.window.transcripts.response.set.member.failed = il tuo diario non ha potuto spostarlo nel cestino.
 
 journal.window.transcripts.response.set.member.held = { $reason }.
 
@@ -3484,7 +3484,7 @@ journal.window.transcripts.signals.row.latest = più recente
 
 journal.window.transcripts.signals.row.latitude = latitudine
 
-journal.window.transcripts.signals.row.level = livello
+journal.window.transcripts.signals.row.level = livello di carica
 
 journal.window.transcripts.signals.row.longitude = longitudine
 
@@ -3524,7 +3524,7 @@ journal.window.transcripts.speaker.chip.voice.number = voce { $voice_number }
 
 journal.window.transcripts.speaker.copy.action.unavailable = cambio di parlante non disponibile
 
-journal.window.transcripts.speaker.copy.already.correct = già impostato
+journal.window.transcripts.speaker.copy.already.correct = già assegnato
 
 journal.window.transcripts.speaker.copy.assign.label = aggiungi parlante
 
@@ -3534,7 +3534,7 @@ journal.window.transcripts.speaker.copy.confidence.high = confidenza alta
 
 journal.window.transcripts.speaker.copy.confidence.unknown = confidenza non disponibile
 
-journal.window.transcripts.speaker.copy.correct.busy = i file del parlante sono occupati
+journal.window.transcripts.speaker.copy.correct.busy = i file del parlante sono in uso
 
 journal.window.transcripts.speaker.copy.correct.retry = riprova il cambio di parlante
 
@@ -3560,9 +3560,9 @@ journal.window.transcripts.speaker.copy.line.source = questa riga non può ricev
 
 journal.window.transcripts.speaker.copy.line.unreadable = non è possibile leggere le tue risposte precedenti su chi ha parlato qui, quindi questa non è stata salvata
 
-journal.window.transcripts.speaker.copy.margin.acoustic = corrispondenza vocale ravvicinata
+journal.window.transcripts.speaker.copy.margin.acoustic = voce molto simile
 
-journal.window.transcripts.speaker.copy.margin.owner = corrispondenza ravvicinata con il titolare
+journal.window.transcripts.speaker.copy.margin.owner = voce molto simile alla tua
 
 journal.window.transcripts.speaker.copy.no.embedding = campione di voce non disponibile
 
@@ -3572,7 +3572,7 @@ journal.window.transcripts.speaker.copy.owner.name = tu
 
 journal.window.transcripts.speaker.copy.owner.set = la tua risposta
 
-journal.window.transcripts.speaker.copy.owner.too.close = quella voce è troppo simile alla tua per salvarla lì
+journal.window.transcripts.speaker.copy.owner.too.close = quella voce è troppo simile alla tua per poterla salvare lì
 
 journal.window.transcripts.speaker.copy.owner.unknown.chip = qualcuno che non conosci
 
@@ -3636,13 +3636,13 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = la f
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = elimina un intervallo di tempo
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = controllo di cosa c'è nel tuo diario di quel momento in corso…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = verifica di cosa c'è nel tuo diario per quel periodo…
 
 journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = niente di quel momento può andare nel cestino.
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = il tuo diario non ha niente di quel momento.
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = non è stato possibile controllare cosa c'è nel tuo diario di quel momento.
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = non è stato possibile verificare cosa c'è nel tuo diario per quel periodo.
 
 journal.window.transcripts.stretch.copy.from.from = da
 
@@ -3672,7 +3672,7 @@ journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = scegli 31 
 
 journal.window.transcripts.stretch.delete.start.label = elimina un intervallo di tempo, a partire da { $day }
 
-journal.window.transcripts.stretch.receipt.erase.date = lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.stretch.receipt.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
 
 journal.window.transcripts.stretch.receipt.erase.range = cancellato { $date_range } dal tuo diario
 
@@ -3680,9 +3680,9 @@ journal.window.transcripts.stretch.receipt.move.range = spostato { $date_range }
 
 journal.window.transcripts.stretch.receipt.recover.range = { $date_range } ripristinato
 
-journal.window.transcripts.stretch.removed.erase.date = lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.stretch.removed.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
 
-journal.window.transcripts.stretch.removed.range.and.date = è andato via con tutto da { $date_range }, e torna solo con tutto. lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.stretch.removed.range.and.date = è stato spostato insieme a tutto il periodo { $date_range }. puoi ripristinare solo l'intero gruppo, altrimenti verrà cancellato il { $erase_date }.
 
 journal.window.transcripts.tab.names = nomi
 
@@ -3706,7 +3706,7 @@ journal.window.transcripts.timeline.detail.range = linea del tempo del dettaglio
 
 journal.window.transcripts.timeline.duration.minute = { $quantity ->
         [one] { $minutes } min
-        [many] { $minutes } di min
+        [many] { $minutes } min
        *[other] { $minutes } min
     }
 
@@ -3820,12 +3820,12 @@ journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity -
         [many] { $segments }
        *[other] { $segments }
     }
-        [many] cancellato { $processed } di { $segments_quantity ->
+        [many] cancellati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
     }
-       *[other] cancellato { $processed } di { $segments_quantity ->
+       *[other] cancellati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
@@ -3838,12 +3838,12 @@ journal.window.transcripts.trash.receipt.partial.move = { $processed_quantity ->
         [many] { $segments }
        *[other] { $segments }
     } nel cestino
-        [many] spostato { $processed } di { $segments_quantity ->
+        [many] spostati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
     } nel cestino
-       *[other] spostato { $processed } di { $segments_quantity ->
+       *[other] spostati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
@@ -3856,12 +3856,12 @@ journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantit
         [many] { $segments }
        *[other] { $segments }
     }
-        [many] ripristinato { $processed } di { $segments_quantity ->
+        [many] ripristinati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
     }
-       *[other] ripristinato { $processed } di { $segments_quantity ->
+       *[other] ripristinati { $processed } di { $segments_quantity ->
         [one] { $segments }
         [many] { $segments }
        *[other] { $segments }
@@ -3874,7 +3874,7 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
        *[other] gli altri sono ancora nel cestino. puoi riprovare da lì.
     }
 
-journal.window.transcripts.trash.receipt.segment.erase.date = lo cancella { $erase_date }, a meno che tu non lo ripristini.
+journal.window.transcripts.trash.receipt.segment.erase.date = verrà cancellato il { $erase_date } se non lo ripristini.
 
 journal.window.transcripts.trash.receipt.segment.erase.failed = non è stato possibile cancellare quel segmento
 
@@ -3884,18 +3884,18 @@ journal.window.transcripts.trash.receipt.segment.recovered = segmento ripristina
 
 journal.window.transcripts.trash.receipt.segment.recovery.failed = non è stato possibile ripristinare quel segmento
 
-journal.window.transcripts.trash.receipt.segments.erase.date = li cancella { $erase_date }, a meno che tu non li ripristini.
+journal.window.transcripts.trash.receipt.segments.erase.date = verranno cancellati il { $erase_date } se non li ripristini.
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
         [one] cancellato { $segments } segmento dal tuo diario
-        [many] cancellato { $segments } di segmenti dal tuo diario
-       *[other] cancellato { $segments } segmenti dal tuo diario
+        [many] cancellati { $segments } di segmenti dal tuo diario
+       *[other] cancellati { $segments } segmenti dal tuo diario
     }
 
 journal.window.transcripts.trash.receipt.segments.moved = { $segments_quantity ->
         [one] spostato { $segments } segmento nel cestino
-        [many] spostato { $segments } di segmenti nel cestino
-       *[other] spostato { $segments } segmenti nel cestino
+        [many] spostati { $segments } di segmenti nel cestino
+       *[other] spostati { $segments } segmenti nel cestino
     }
 
 journal.window.transcripts.trash.receipt.segments.recovered = { $segments_quantity ->
@@ -3914,7 +3914,7 @@ journal.window.transcripts.trash.selection.range = { $start_time } – { $end_ti
 
 journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = un tentativo precedente di copia dell'audio ha avuto un problema.
 
-journal.window.transcripts.visible.text.analysis.errored.for.this.segment = analisi in errore per questo segmento
+journal.window.transcripts.visible.text.analysis.errored.for.this.segment = analisi del segmento non riuscita
 
 journal.window.transcripts.visible.text.analysis.request.failed = richiesta di analisi non riuscita
 
@@ -3950,7 +3950,7 @@ journal.window.transcripts.visible.text.now = ora
 
 journal.window.transcripts.visible.text.pages = pagine:
 
-journal.window.transcripts.visible.text.rendering.screen.entries = Resa degli elementi dello schermo in corso…
+journal.window.transcripts.visible.text.rendering.screen.entries = Visualizzazione degli elementi dello schermo…
 
 journal.window.transcripts.visible.text.screen = schermo
 
@@ -3992,17 +3992,17 @@ journal.window.transcripts.warning.time.unknown = ora sconosciuta
 
 journal.window.transcripts.window.explanation.audio.may.be.incomplete.for.this = l'audio può essere incompleto per questo segmento.
 
-journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = contesto del corpo non disponibile per questa finestra del giorno.
+journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = contesto del corpo non disponibile per questo periodo del giorno.
 
 journal.window.transcripts.window.explanation.body.data.present.for.this.day = dati del corpo presenti per questo giorno.
 
-journal.window.transcripts.window.explanation.body.during.this.hour = corpo durante quest'ora
+journal.window.transcripts.window.explanation.body.during.this.hour = dati del corpo durante quest'ora
 
-journal.window.transcripts.window.explanation.body.during.this.segment = corpo durante questo segmento
+journal.window.transcripts.window.explanation.body.during.this.segment = dati del corpo durante questo segmento
 
 journal.window.transcripts.window.explanation.failed.to.fetch.ranges = Non è stato possibile ottenere gli intervalli
 
-journal.window.transcripts.window.explanation.no.compact.body.context.in.this = nessun contesto compatto del corpo in questa finestra del giorno.
+journal.window.transcripts.window.explanation.no.compact.body.context.in.this = nessun contesto compatto del corpo in questo periodo del giorno.
 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto e pressioni dei pulsanti
 

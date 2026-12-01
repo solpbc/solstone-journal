@@ -3072,21 +3072,21 @@ journal.window.shared.date.format.lane.byo = మీ సొంత మోడల్
 
 journal.window.shared.date.format.lane.default = ప్రాసెసింగ్
 
-journal.window.shared.date.format.lane.local = local ఆలోచన
+journal.window.shared.date.format.lane.local = లోకల్ ఆలోచన
 
-journal.window.shared.date.format.lane.spp = confidential ప్రాసెసింగ్
+journal.window.shared.date.format.lane.spp = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
 
 journal.window.shared.date.format.months.since.apr = ఏప్రి
 
 journal.window.shared.date.format.months.since.aug = ఆగ
 
-journal.window.shared.date.format.months.since.dec = డిసె
+journal.window.shared.date.format.months.since.dec = డిసెం
 
 journal.window.shared.date.format.months.since.feb = ఫిబ్ర
 
 journal.window.shared.date.format.months.since.jan = జన
 
-journal.window.shared.date.format.months.since.jul = జూలై
+journal.window.shared.date.format.months.since.jul = జులై
 
 journal.window.shared.date.format.months.since.jun = జూన్
 
@@ -3094,11 +3094,11 @@ journal.window.shared.date.format.months.since.mar = మార్చి
 
 journal.window.shared.date.format.months.since.may = మే
 
-journal.window.shared.date.format.months.since.nov = నవ
+journal.window.shared.date.format.months.since.nov = నవం
 
 journal.window.shared.date.format.months.since.oct = అక్టో
 
-journal.window.shared.date.format.months.since.sep = సెప్టె
+journal.window.shared.date.format.months.since.sep = సెప్టెం
 
 journal.window.shared.date.format.source.browser = మీ బ్రౌజర్
 
@@ -3112,7 +3112,7 @@ journal.window.shared.date.format.source.watch = మీ వాచ్
 
 journal.window.shared.date.format.time.unavailable = సమయం అందుబాటులో లేదు
 
-journal.window.shared.date.nav.accessible.name.change.date.level = తేదీ స్థాయిని మార్చండి
+journal.window.shared.date.nav.accessible.name.change.date.level = తేదీ వీక్షణను మార్చండి
 
 journal.window.shared.date.nav.accessible.name.go.to.today = ఈ రోజుకు వెళ్ళండి
 
@@ -3120,7 +3120,7 @@ journal.window.shared.date.nav.accessible.name.next = తర్వాత
 
 journal.window.shared.date.nav.accessible.name.next.day = తర్వాతి రోజు
 
-journal.window.shared.date.nav.accessible.name.previous = మునుపటి
+journal.window.shared.date.nav.accessible.name.previous = వెనక్కి
 
 journal.window.shared.date.nav.accessible.name.previous.day = మునుపటి రోజు
 
@@ -3169,25 +3169,25 @@ journal.window.shared.date.nav.visible.text.try.again = మళ్ళీ ప్�
 
 journal.window.shared.date.nav.week.current = ఈ వారం
 
-journal.window.shared.date.nav.week.headline.month.day = వారం{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.shared.date.nav.week.headline.month.day = వారం ప్రారంభం{ $slot1 }{ $month }{ $slot2 }{ $day }
 
-journal.window.shared.date.nav.week.option.month.day = వారం{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.shared.date.nav.week.option.month.day = వారం ప్రారంభం{ $slot1 }{ $month }{ $slot2 }{ $day }
 
 journal.window.shared.date.nav.week.previous = గత వారం
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = ఏ రోజుల్లో విషయం ఉందో లోడ్ చేయలేకపోయింది.
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = ఏ రోజుల్లో సమాచారం ఉందో లోడ్ కాలేదు.
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = ఏ నెలల్లో విషయం ఉందో లోడ్ చేయలేకపోయింది.
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = ఏ నెలల్లో సమాచారం ఉందో లోడ్ కాలేదు.
 
-journal.window.shared.day.grid.calendar.year = { $year }{ $slot1 } క్యాలెండర్
+journal.window.shared.day.grid.calendar.year = { $year }{ $slot1 }క్యాలెండర్
 
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
-journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, రోలప్ వేచి ఉంది
+journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, లెక్క ఇంకా ఖరారు కాలేదు
 
 journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 } నుండి పరిధి ముగుస్తుంది
 
-journal.window.shared.day.grid.range.cleared = పరిధి తీసివేయబడింది
+journal.window.shared.day.grid.range.cleared = ఎంచుకున్న పరిధి తీసివేయబడింది
 
 journal.window.shared.day.grid.range.start = { $start_day }{ $slot1 } నుండి పరిధి మొదలవుతుంది. చివరి రోజును ఎంచుకోండి.
 
@@ -3199,7 +3199,7 @@ journal.window.shared.day.grid.visible.text.none = ఏదీ లేదు
 
 journal.window.shared.day.grid.visible.text.open = తెరవండి →
 
-journal.window.shared.day.grid.visible.text.pending.rollup = రోలప్ వేచి ఉంది
+journal.window.shared.day.grid.visible.text.pending.rollup = లెక్క ఇంకా ఖరారు కాలేదు
 
 journal.window.shared.day.grid.visible.text.yes = అవును
 
@@ -3209,9 +3209,9 @@ journal.window.shared.diagnostic.console.server.reason = సర్వర్ క�
 
 journal.window.shared.diagnostic.console.visible.text.http = · HTTP
 
-journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this = ఈ పేజీలో కొంతను లోడ్ చేయలేకపోయింది.
+journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this = ఈ పేజీలో కొంత భాగం లోడ్ కాలేదు.
 
-journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read = నావిగేషన్ ఒక చదువును నిలిపేసింది:
+journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read = పేజీ మారడంతో డేటా చదవడం ఆగింది:
 
 journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t = ఈ పేజీలో ఏదో పని చేయలేదు.
 
@@ -3225,43 +3225,43 @@ journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
     *[other] మీరు నేర్పిన మాటలు: { $count }
 }
 
-journal.window.shared.gate.drawer.median.length = మధ్యస్థ పొడవు
+journal.window.shared.gate.drawer.median.length = మధ్యక వ్యవధి
 
-journal.window.shared.gate.drawer.open.label = ఎందుకు ఇంకా కాదు?
+journal.window.shared.gate.drawer.open.label = ఇంకా ఎందుకు సిద్ధం కాలేదు?
 
-journal.window.shared.gate.drawer.statement.median.required.seconds = మధ్యస్థ మాట పొడవు { $observed } సె, కావాలి { $minimum } సె
+journal.window.shared.gate.drawer.statement.median.required.seconds = మాటల మధ్యక వ్యవధి { $observed } సె., కనీసం { $minimum } సె. కావాలి
 
-journal.window.shared.gate.drawer.statement.median.seconds = మధ్యస్థ మాట పొడవు { $observed } సె
+journal.window.shared.gate.drawer.statement.median.seconds = మాటల మధ్యక వ్యవధి { $observed } సె.
 
-journal.window.shared.gate.drawer.statement.median.unavailable = మధ్యస్థ మాట పొడవు అందుబాటులో లేదు
+journal.window.shared.gate.drawer.statement.median.unavailable = మాటల మధ్యక వ్యవధి అందుబాటులో లేదు
 
-journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = మధ్యస్థ మాట పొడవు అందుబాటులో లేదు, కావాలి { $minimum } సె
+journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = మాటల మధ్యక వ్యవధి తెలియదు, కనీసం { $minimum } సె. కావాలి
 
 journal.window.shared.gate.drawer.statements.observed.and.required.count = { $quantity ->
-    [one] { $observed } పొడవైన మాట ఇప్పటివరకు, కావాలి { $minimum_quantity ->
+    [one] { $observed } పొడవైన మాట ఇప్పటివరకు నమోదైంది. కనీసం { $minimum_quantity ->
     [one] { $minimum }
     *[other] { $minimum }
-    }
-    *[other] { $observed } పొడవైన మాటలు ఇప్పటివరకు, కావాలి { $minimum_quantity ->
+    } కావాలి.
+    *[other] { $observed } పొడవైన మాటలు ఇప్పటివరకు నమోదయ్యాయి. కనీసం { $minimum_quantity ->
     [one] { $minimum }
     *[other] { $minimum }
-    }
+    } కావాలి.
 }
 
 journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
-    [one] { $observed } పొడవైన మాట ఇప్పటివరకు
-    *[other] { $observed } పొడవైన మాటలు ఇప్పటివరకు
+    [one] { $observed } పొడవైన మాట ఇప్పటివరకు నమోదైంది
+    *[other] { $observed } పొడవైన మాటలు ఇప్పటివరకు నమోదయ్యాయి
 }
 
 journal.window.shared.gate.drawer.threshold = { $threshold } కావాలి
 
 journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = మీ గొంతును నేర్పేటప్పుడు పొడవైన మాటలను ఎంచుకోండి.
 
-journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = మీరు మాత్రమే మాట్లాడుతున్న మాటలను ఎంచుకోండి.
+journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = మీరు మాత్రమే మాట్లాడిన మాటలను ఎంచుకోండి.
 
-journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = మీ పొడవైన మాటల్లో మరికొన్ని నేర్పండి.
+journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = ఇంకొన్ని పొడవైన మాటలను నేర్పండి.
 
-journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = గొంతు నమూనా ఇంకా చాలా విస్తరించి ఉంది
+journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = గొంతు నమూనాల్లో ఇంకా తేడా ఎక్కువగా ఉంది
 
 journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = మీ గొంతును సేవ్ చేయడానికి సరిపడా నేర్పారు.
 
@@ -3291,7 +3291,7 @@ journal.window.shared.import.item.source.evernote = Evernote
 
 journal.window.shared.import.item.source.gemini = Gemini
 
-journal.window.shared.import.item.source.imported = ఇంపోర్ట్ అయింది
+journal.window.shared.import.item.source.imported = ఇంపోర్ట్ నుంచి
 
 journal.window.shared.import.item.source.obsidian = Obsidian
 
@@ -3303,13 +3303,13 @@ journal.window.shared.mount.workspace.button.label.try.again = మళ్ళీ �
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ఈ విభాగాన్ని లోడ్ చేయలేకపోయింది
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.shared.mount.workspace.visible.text.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.
 
 journal.window.shared.question.visible.text.cancel = రద్దు చేయండి
 
 journal.window.shared.question.visible.text.name = పేరు
 
-journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
+journal.window.shared.report.error.journal.version = జర్నల్{ $slot1 }{ $version }
 
 journal.window.shared.report.error.status.text.your.versions = మీ వెర్షన్‌లు
 
@@ -3327,7 +3327,7 @@ journal.window.shared.shell.boot.tooltip.connecting = కనెక్ట్ అ�
 
 journal.window.shared.shell.boot.visible.text.more = మరిన్ని
 
-journal.window.shared.shell.boot.visible.text.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.shared.shell.boot.visible.text.reload.to.try.again = మళ్ళీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = ఈ సెషన్‌లో సిస్టమ్ సందేశాలు లేవు.
 
@@ -3337,7 +3337,7 @@ journal.window.shared.status.pane.accessible.label.browser.notifications.enabled
 
 journal.window.shared.status.pane.accessible.label.enable.browser.notifications = బ్రౌజర్ నోటిఫికేషన్‌లు ఎనేబుల్ చేయండి
 
-journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = నోటిఫికేషన్‌లు బ్లాక్ అయి ఉన్నాయి. బ్రౌజర్ సెట్టింగ్‌లలో అప్‌డేట్ చేయండి
+journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = నోటిఫికేషన్‌లు బ్లాక్ అయ్యాయి. బ్రౌజర్ సెట్టింగ్‌లలో మార్చండి
 
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
     [one] { $count } రోజు క్రితం
@@ -3369,27 +3369,27 @@ journal.window.shared.status.pane.age.elapsed.week = { $quantity ->
    *[other] { $count } వారాల క్రితం
 }
 
-journal.window.shared.status.pane.automatic.decline = ధన్యవాదాలు, వద్దు
+journal.window.shared.status.pane.automatic.decline = వద్దు, ధన్యవాదాలు
 
 journal.window.shared.status.pane.automatic.enable = ఆన్ చేయండి
 
-journal.window.shared.status.pane.automatic.held = అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+journal.window.shared.status.pane.automatic.held = అప్‌డేట్‌లు నిలిపి ఉంచారు
 
 journal.window.shared.status.pane.automatic.installs = స్వయంచాలకంగా ఇన్‌స్టాల్ అవుతుంది
 
-journal.window.shared.status.pane.automatic.paused = పని చేయని రెండు ప్రయత్నాల తర్వాత స్వయంచాలక అప్‌డేట్‌లు ఆగాయి.
+journal.window.shared.status.pane.automatic.paused = రెండు ప్రయత్నాలు విఫలమవడంతో స్వయంచాలక అప్‌డేట్‌లు ఆగాయి.
 
 journal.window.shared.status.pane.automatic.retry = మళ్ళీ ప్రయత్నించండి
 
 journal.window.shared.status.pane.automatic.updates = స్వయంచాలకంగా అప్‌డేట్ అవుతుంది
 
-journal.window.shared.status.pane.capture.device.attention = { $device } కు శ్రద్ధ కావాలి
+journal.window.shared.status.pane.capture.device.attention = { $device } విషయంలో మీ శ్రద్ధ అవసరం
 
-journal.window.shared.status.pane.capture.last.reached.day = ఇది చేర్చేది { $since_day } నుండి మీ జర్నల్‌కు చేరలేదు.
+journal.window.shared.status.pane.capture.last.reached.day = { $since_day } నుంచి ఈ పరికరం చేర్చినది మీ జర్నల్‌కు చేరలేదు.
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    [one] మరియు మరిన్ని { $count } కు శ్రద్ధ కావాలి
-    *[other] మరియు మరిన్ని { $count } కు శ్రద్ధ కావాలి
+    [one] మరో { $count } పరికరానికి మీ శ్రద్ధ అవసరం
+    *[other] మరో { $count } పరికరాలకు మీ శ్రద్ధ అవసరం
 }
 
 journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
@@ -3459,25 +3459,25 @@ journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
     *[other] చివరిసారి { $count } వారాల క్రితం తిరస్కరించబడింది
 }
 
-journal.window.shared.status.pane.security.device.update.version = solstone యాప్, { $device_name }, భద్రతా పరిష్కారం లేకుండా ఉంది (అప్‌డేట్ { $fixed_version } కు).
+journal.window.shared.status.pane.security.device.update.version = { $device_name } పరికరంలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version }కు అప్‌డేట్ చేయండి).
 
-journal.window.shared.status.pane.security.journal.update.version = మీ జర్నల్ భద్రతా పరిష్కారం లేకుండా ఉంది (అప్‌డేట్ { $fixed_version } కు).
+journal.window.shared.status.pane.security.journal.update.version = మీ జర్నల్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version }కు అప్‌డేట్ చేయండి).
 
 journal.window.shared.status.pane.security.restart = మీ జర్నల్‌ను రీస్టార్ట్ చేయండి
 
-journal.window.shared.status.pane.security.unnamed.device.update.version = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్ భద్రతా పరిష్కారం లేకుండా ఉంది (అప్‌డేట్ { $fixed_version } కు).
+journal.window.shared.status.pane.security.unnamed.device.update.version = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version }కు అప్‌డేట్ చేయండి).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ఒక పరికరం మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = ఆ పరికరంలో దీన్ని అప్‌డేట్ చేయండి లేదా రీస్టార్ట్ చేయండి, అప్పుడు సరైన అప్‌లోడ్ దీన్ని తీసివేస్తుంది.
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = ఆ పరికరంలో యాప్‌ను అప్‌డేట్ లేదా రీస్టార్ట్ చేయండి. సరైన అప్‌లోడ్‌తో ఈ సూచన తొలగుతుంది.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = బ్రౌజర్ నోటిఫికేషన్‌లు ఎనేబుల్ అయి ఉన్నాయి
 
 journal.window.shared.status.pane.tooltip.enable.browser.notifications = బ్రౌజర్ నోటిఫికేషన్‌లు ఎనేబుల్ చేయండి
 
-journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = నోటిఫికేషన్‌లు బ్లాక్ అయి ఉన్నాయి. బ్రౌజర్ సెట్టింగ్‌లలో అప్‌డేట్ చేయండి
+journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = నోటిఫికేషన్‌లు బ్లాక్ అయ్యాయి. బ్రౌజర్ సెట్టింగ్‌లలో మార్చండి
 
 journal.window.shared.status.pane.update.just.now = ఇప్పుడే అప్‌డేట్ అయింది
 
@@ -3515,11 +3515,11 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = ఒక ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. మీ సిస్టమ్ అప్‌డేటర్ ద్వారా అప్‌డేట్‌లు రావడానికి solstone రిపోజిటరీని చేర్చండి: { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = vunknown · తాజాగా ఉంది
+journal.window.shared.status.pane.version.unknown.up.to.date = వెర్షన్ తెలియదు · తాజాగా ఉంది
 
-journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start } అప్‌డేట్ అందుబాటులో ఉంది (v{ $available_version }){ $notice_end }
+journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }అప్‌డేట్ అందుబాటులో ఉంది (v{ $available_version }){ $notice_end }
 
-journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } ఇన్‌స్టాల్ అయి ఉంది, మీ జర్నల్ తర్వాతి సారి స్టార్ట్ అయినప్పుడు ఇది స్టార్ట్ అవుతుంది
+journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } ఇన్‌స్టాల్ అయింది. మీ జర్నల్ మళ్ళీ మొదలైనప్పుడు ఈ వెర్షన్ అమలవుతుంది
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = భద్రతా అప్‌డేట్ ఇన్‌స్టాల్ అయి ఉంది. దీన్ని పూర్తి చేయడానికి మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
@@ -3527,21 +3527,21 @@ journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updat
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = పరికర స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = పరికరాలు మీ జర్నల్‌కు చేర్చుతున్నాయి
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = పరికరాలు మీ జర్నల్‌కు సమాచారం చేర్చుతున్నాయి
 
 journal.window.shared.status.pane.visible.text.hide.details = వివరాలు దాచండి
 
 journal.window.shared.status.pane.visible.text.just.now = ఇప్పుడే
 
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = ఇంకా ఏ పరికరంలోనూ solstone యాప్ నడవడం లేదు. మీ జర్నల్ మొదలుపెట్టడానికి ఒకదాన్ని సెటప్ చేయండి.
+journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = ఇంకా ఏ పరికరంలోనూ solstone యాప్ నడవడం లేదు. మీ జర్నల్ మొదలుపెట్టడానికి ఒక పరికరాన్ని సెటప్ చేయండి.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = ఇంకా సందేశాలు లేవు
 
-journal.window.shared.status.pane.visible.text.no.notifications.held.back = నిలిచి ఉన్న నోటిఫికేషన్‌లు లేవు
+journal.window.shared.status.pane.visible.text.no.notifications.held.back = నిలిపి ఉంచిన నోటిఫికేషన్‌లు లేవు
 
 journal.window.shared.status.pane.visible.text.no.notifications.yet = ఇంకా నోటిఫికేషన్‌లు లేవు
 
-journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = ఏదీ నిలిచి లేదు, కొత్తది ఏమీ లేదు
+journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = నిలిపి ఉంచినవీ లేవు, కొత్తవీ లేవు
 
 journal.window.shared.status.pane.visible.text.notifications = నోటిఫికేషన్‌లు
 
@@ -3559,23 +3559,23 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = అప్
 
 journal.window.shared.status.pane.visible.text.view.device.health = పరికర స్థితి చూడండి →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ఒక పరికరం ఇటీవల మీ జర్నల్‌కు చేర్చలేదు.
+journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ఒక పరికరం కొంతకాలంగా మీ జర్నల్‌కు ఏదీ చేర్చలేదు.
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
 
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = ఒక ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
 
-journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = లెక్కించని కనెక్షన్‌లో ఇన్‌స్టాల్ అవుతుంది
+journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = డేటా వినియోగాన్ని లెక్కించని కనెక్షన్‌లో ఇన్‌స్టాల్ అవుతుంది
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = రోజుకు ఒకసారి మీ జర్నల్ మరియు solstone యాప్ కొత్త వెర్షన్‌ను సరిచూసి నేపథ్యంలో ఇన్‌స్టాల్ చేస్తాయి. మీ జర్నల్ ఎప్పుడూ దానంతట అదే రీస్టార్ట్ అవ్వదు.
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = రోజుకోసారి మీ జర్నల్, solstone యాప్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తాయి. మీ జర్నల్ దానంతట అదే రీస్టార్ట్ కాదు.
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = రోజుకు ఒకసారి మీ జర్నల్ కొత్త వెర్షన్‌ను సరిచూసి నేపథ్యంలో ఇన్‌స్టాల్ చేస్తుంది. అది ఎప్పుడూ దానంతట అదే రీస్టార్ట్ అవ్వదు.
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = రోజుకోసారి మీ జర్నల్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తుంది. దానంతట అదే రీస్టార్ట్ కాదు.
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = మీ జర్నల్‌ను స్వయంచాలకంగా అప్‌డేట్ చేయాలా?
 
 journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ఇది చేర్చేది మీ జర్నల్‌కు చేరడం లేదు.
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ఒక పరికరం ఇటీవల చేర్చలేదు
+journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ఒక పరికరం ఈ మధ్య ఏదీ చేర్చలేదు
 
 journal.window.shared.websocket.label.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
 
@@ -3587,7 +3587,7 @@ journal.window.shared.websocket.label.connecting = కనెక్ట్ అవ�
 
 journal.window.shared.websocket.label.disconnected = డిస్‌కనెక్ట్ అయింది
 
-journal.window.shared.websocket.label.going.in = లోపలికి వెళ్తోంది
+journal.window.shared.websocket.label.going.in = సమాచారం వస్తోంది
 
 journal.window.shared.websocket.label.no.devices.connected = కనెక్ట్ అయిన పరికరాలు లేవు
 
@@ -3595,15 +3595,15 @@ journal.window.shared.websocket.label.reconnect.now = ఇప్పుడు మ�
 
 journal.window.shared.websocket.label.show.details = వివరాలు చూడండి
 
-journal.window.shared.websocket.message.last.reconnect.attempt.failed = మళ్ళీ కనెక్ట్ చేయడంలో చివరి ప్రయత్నం విఫలమైంది.
+journal.window.shared.websocket.message.last.reconnect.attempt.failed = మళ్ళీ కనెక్ట్ అయ్యే చివరి ప్రయత్నం విఫలమైంది.
 
-journal.window.shared.websocket.message.live.updates.connected = లైవ్ అప్‌డేట్‌లు కనెక్ట్ అయి ఉన్నాయి
+journal.window.shared.websocket.message.live.updates.connected = లైవ్ అప్‌డేట్‌ల కనెక్షన్ పనిచేస్తోంది
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = మళ్ళీ కనెక్ట్ అవుతోంది. కొన్ని ఫీచర్‌లు ఆలస్యం కావచ్చు
 
-journal.window.shared.websocket.reconnect.failed.history = మళ్ళీ కనెక్ట్ చేయడంలో చివరి ప్రయత్నం విఫలమైంది. ఇటీవలి ప్రయత్నాలు: { $attempt_times }
+journal.window.shared.websocket.reconnect.failed.history = మళ్ళీ కనెక్ట్ అయ్యేందుకు చేసిన చివరి ప్రయత్నం విఫలమైంది. ఇటీవలి ప్రయత్నాలు: { $attempt_times }
 
-journal.window.shared.websocket.reconnect.failed.no.history = మళ్ళీ కనెక్ట్ చేయడంలో చివరి ప్రయత్నం విఫలమైంది. ఇంకా మళ్ళీ కనెక్ట్ ప్రయత్నాలు నమోదు కాలేదు.
+journal.window.shared.websocket.reconnect.failed.no.history = మళ్ళీ కనెక్ట్ అయ్యేందుకు చేసిన చివరి ప్రయత్నం విఫలమైంది. ఇంకా మళ్ళీ కనెక్ట్ ప్రయత్నాలు నమోదు కాలేదు.
 
 journal.window.shared.websocket.title.connection.lost = కనెక్షన్ పోయింది
 
@@ -3611,7 +3611,7 @@ journal.window.shared.websocket.title.reconnected = మళ్ళీ కనెక
 
 journal.window.shell.connecting = కనెక్ట్ అవుతోంది…
 
-journal.window.shell.error.pinned.must.be.a.boolean = pinned బూలియన్ అయి ఉండాలి
+journal.window.shell.error.pinned.must.be.a.boolean = pinned విలువ బూలియన్ అయి ఉండాలి
 
 journal.window.shell.error.pins.request.must.be.an.object = pins అభ్యర్థన ఆబ్జెక్ట్ అయి ఉండాలి
 
@@ -3625,21 +3625,21 @@ journal.window.shell.error.view.must.be.a.string = view స్ట్రింగ
 
 journal.window.shell.error.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
 
-journal.window.shell.guard.authorization.revoked = ఆ పెయిర్ అయిన పరికరాన్ని ఉపయోగించలేకపోయింది, ఎందుకంటే అది రివోక్ అయింది.
+journal.window.shell.guard.authorization.revoked = ఆ పెయిర్ అయిన పరికరం యాక్సెస్ రివోక్ కావడంతో దాన్ని ఉపయోగించలేకపోయింది.
 
-journal.window.shell.guard.authorization.revoked.detail = పెయిర్ పరికరం రివోక్ అయింది
+journal.window.shell.guard.authorization.revoked.detail = పెయిర్ అయిన పరికరం యాక్సెస్ రివోక్ అయింది
 
-journal.window.shell.guard.authorization.unavailable.detail = పెయిర్ పరికర అనుమతి అందుబాటులో లేదు
+journal.window.shell.guard.authorization.unavailable.detail = పెయిర్ అయిన పరికరం అనుమతి అందుబాటులో లేదు
 
-journal.window.shell.guard.authorization.unavailable.mac = మీ జర్నల్ ఏ పరికరాలు దానితో పెయిర్ అయి ఉన్నాయో సరిచూడలేకపోయింది. ఇది కొనసాగితే, మీ జర్నల్ నడిచే mac లో జర్నల్ యాప్ యొక్క journal మెనూ నుండి అడ్మిన్ టర్మినల్ తెరవండి, `{ $slot1 }` నడపండి.
+journal.window.shell.guard.authorization.unavailable.mac = మీ జర్నల్‌తో ఏ పరికరాలు పెయిర్ అయ్యాయో సరిచూడలేకపోయింది. ఇలా మళ్ళీ జరిగితే, మీ జర్నల్ నడిచే macలో జర్నల్ యాప్‌లోని journal మెనూ నుంచి అడ్మిన్ టర్మినల్ తెరిచి, `{ $slot1 }` నడపండి.
 
-journal.window.shell.guard.authorization.unavailable.other = మీ జర్నల్ ఏ పరికరాలు దానితో పెయిర్ అయి ఉన్నాయో సరిచూడలేకపోయింది. ఇది కొనసాగితే, మీ జర్నల్ నడిచే కంప్యూటర్‌లో `{ $slot1 }` నడపండి.
+journal.window.shell.guard.authorization.unavailable.other = మీ జర్నల్‌తో ఏ పరికరాలు పెయిర్ అయ్యాయో సరిచూడలేకపోయింది. ఇలా మళ్ళీ జరిగితే, మీ జర్నల్ నడిచే కంప్యూటర్‌లో `{ $slot1 }` నడపండి.
 
 journal.window.shell.guard.form.denied = మీ జర్నల్ ఈ అభ్యర్థనను తిరస్కరించింది. దాన్ని మీ జర్నల్ సొంత పేజీలు పంపలేదు.
 
-journal.window.shell.guard.form.detail = స్థితి మార్చే అభ్యర్థనలు { $slot1 } అంగీకరిస్తాయి
+journal.window.shell.guard.form.detail = స్థితిని మార్చే అభ్యర్థనలకు { $slot1 } అవసరం
 
-journal.window.shell.guard.host.denied = మీ జర్నల్ వెబ్ యాప్ అది నడిచే కంప్యూటర్‌లో { $slot1 }, { $slot2 } లేదా { $slot3 } వద్ద మాత్రమే తెరుచుకుంటుంది.
+journal.window.shell.guard.host.denied = మీ జర్నల్ నడిచే కంప్యూటర్‌లోనే దాని వెబ్ యాప్‌ను { $slot1 }, { $slot2 } లేదా { $slot3 } వద్ద తెరవవచ్చు.
 
 journal.window.shell.guard.host.detail = హోస్ట్‌కు అనుమతి లేదు
 
@@ -3669,9 +3669,9 @@ journal.window.shell.pin.error.invalid = ఒక విలువ చెల్ల�
 
 journal.window.shell.pin.error.save = మీ సెట్టింగ్‌లను సేవ్ చేయలేకపోయింది.
 
-journal.window.shell.presentation.banner = ప్రెజెంట్ — Shift+P తో బయటకు
+journal.window.shell.presentation.banner = ప్రెజెంటేషన్ మోడ్ — బయటకు రావడానికి Shift+P
 
-journal.window.shell.redirect.instruction = మీరు ఆటోమేటిక్‌గా టార్గెట్ URL‌కు వెళ్తారు: { $destination_link }. కాకపోతే, లింక్‌ను క్లిక్ చేయండి.
+journal.window.shell.redirect.instruction = గమ్య URLకు ఆటోమేటిక్‌గా మళ్ళించబడతారు: { $destination_link }. లేదంటే లింక్‌ను క్లిక్ చేయండి.
 
 journal.window.shell.redirect.title = రీడైరెక్ట్ అవుతోంది...
 
@@ -3685,7 +3685,7 @@ journal.window.shell.status = స్థితి
 
 journal.window.shell.status.details = జర్నల్ స్థితి వివరాలు
 
-journal.window.shell.status.silent.devices = { $count }{ $slot1 } పరికరాలు ఇటీవల చేర్చలేదు
+journal.window.shell.status.silent.devices = { $count }{ $slot1 }పరికరాలు ఈ మధ్య ఏదీ చేర్చలేదు
 
 journal.window.shell.technical.details = సాంకేతిక వివరాలు
 
@@ -3697,7 +3697,7 @@ journal.window.shell.uptime = నడిచిన కాలం:
 
 journal.window.shell.version = వెర్షన్
 
-journal.window.shell.version.unknown = vతెలియదు
+journal.window.shell.version.unknown = వెర్షన్ తెలియదు
 
 journal.window.shell.views = వీక్షణలు
 
@@ -3712,19 +3712,19 @@ journal.window.view.activities.date.one = కార్యకలాపం
 
 journal.window.view.activities.date.other = కార్యకలాపాలు
 
-journal.window.view.activities.description = మీరు ప్రతి రోజు చేసింది, ఫాసెట్ ప్రకారం
+journal.window.view.activities.description = మీరు రోజూ చేసిన పనులు, ఫాసెట్ వారీగా
 
 journal.window.view.activities.label = కార్యకలాపాలు
 
-journal.window.view.activities.source = మీరు పంచుకున్న దాని నుండి మీ జర్నల్ రాసింది
+journal.window.view.activities.source = మీరు పంచుకున్నదాని ఆధారంగా మీ జర్నల్ రాసింది
 
-journal.window.view.agents.description = మీ జర్నల్‌ను చదవడానికి, వెతకడానికి, మీరు ఎంచుకున్న దాని లోపల ఏజెంట్‌ను కనెక్ట్ చేయండి
+journal.window.view.agents.description = మీరు ఎంచుకున్న మేరకే జర్నల్‌ను చదవడానికి, వెతకడానికి ఏజెంట్‌ను కనెక్ట్ చేయండి
 
 journal.window.view.agents.label = ఏజెంట్‌లు
 
 journal.window.view.agents.source = మీరు కనెక్ట్ చేసే ఏజెంట్‌లు
 
-journal.window.view.backup.description = మీరు మాత్రమే చదవగల మీ జర్నల్ ఎన్‌క్రిప్ట్ చేసిన కాపీ
+journal.window.view.backup.description = మీ జర్నల్ ఎన్‌క్రిప్ట్ చేసిన కాపీ, మీరు మాత్రమే చదవగలరు
 
 journal.window.view.backup.label = బ్యాకప్
 
@@ -3741,41 +3741,41 @@ journal.window.view.body.date.one = కొలత
 
 journal.window.view.body.date.other = కొలతలు
 
-journal.window.view.body.description = నిద్ర, వ్యాయామాలు, గుండె కొలతలు
+journal.window.view.body.description = నిద్ర, వ్యాయామాలు, గుండెకు సంబంధించిన కొలతలు
 
 journal.window.view.body.label = శరీరం
 
 journal.window.view.body.source = మీరు ఇంపోర్ట్ చేసిన దాని నుండి
 
-journal.window.view.curation.description = మీ జర్నల్ సూచించే మార్పులు, మీరు అంగీకరించడానికి లేదా దాటవేయడానికి
+journal.window.view.curation.description = మీ జర్నల్ సూచించే మార్పులను అంగీకరించండి లేదా దాటవేయండి
 
 journal.window.view.curation.label = సూచనలు
 
-journal.window.view.curation.source = పని చేస్తూ మీ జర్నల్ సూచించింది
+journal.window.view.curation.source = మీ జర్నల్ పని చేస్తూ సూచించినవి
 
 journal.window.view.entities.description = మీ జర్నల్ ఉంచుకునే వ్యక్తులు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్. సవరించడం, జత చేయడం, దాచడం
 
 journal.window.view.entities.label = ఎంటిటీలు
 
-journal.window.view.entities.source = అది ఉంచుకున్న దానిలో మీ జర్నల్ కనుగొన్న పేర్లు
+journal.window.view.entities.source = మీ జర్నల్ ఉంచుకున్న సమాచారంలో కనిపించిన పేర్లు
 
 journal.window.view.health.description = మీ జర్నల్ తాజాగా ఉంటోందా: ప్రాసెసింగ్, పరికరాలు, లోపాలు
 
-journal.window.view.health.label = ఆరోగ్యం
+journal.window.view.health.label = స్థితి
 
-journal.window.view.health.source = మీ జర్నల్ సొంత సరిచూపులు
+journal.window.view.health.source = మీ జర్నల్ చేసే తనిఖీలు
 
-journal.window.view.home.description = ఈ రోజు, నిన్న, రాసి ఉంచినవి, మీ జర్నల్‌కు మీ నుండి కావలసినవి
+journal.window.view.home.description = ఈ రోజు, నిన్న జరిగినవి, అలాగే మీ జర్నల్‌కు మీ నుంచి కావాల్సినవి
 
 journal.window.view.home.label = హోమ్
 
-journal.window.view.home.source = దానిలోని అంతటి నుండి మీ జర్నల్ రాసింది
+journal.window.view.home.source = అందులో ఉన్నదంతా ఆధారంగా మీ జర్నల్ రాసింది
 
-journal.window.view.import.description = చాట్‌లు, క్యాలెండర్‌లు, నోట్‌లు, ఆడియో, వ్యాయామాలు తీసుకురండి
+journal.window.view.import.description = చాట్‌లు, క్యాలెండర్‌లు, నోట్‌లు, ఆడియో, వ్యాయామాలు ఇంపోర్ట్ చేయండి
 
 journal.window.view.import.label = ఇంపోర్ట్
 
-journal.window.view.import.source = మీరు తీసుకువచ్చే ఫైల్‌లు
+journal.window.view.import.source = మీరు ఇంపోర్ట్ చేసే ఫైల్‌లు
 
 journal.window.view.map.date.count = { $quantity ->
     [one] 1 నమోదు
@@ -3788,7 +3788,7 @@ journal.window.view.map.date.one = నమోదు
 
 journal.window.view.map.date.other = నమోదులు
 
-journal.window.view.map.description = మీరు రోజు రోజుకు ఎక్కడ ఉన్నారు, మీరు పేరు పెట్టే ప్రదేశాలు
+journal.window.view.map.description = రోజువారీగా మీరు ఉన్న చోటు, మీరు పేర్లు పెట్టిన ప్రదేశాలు
 
 journal.window.view.map.label = మ్యాప్
 
@@ -3796,7 +3796,7 @@ journal.window.view.map.source = మీ ఫోన్‌లోని solstone య
 
 journal.window.view.more.label = మరిన్ని
 
-journal.window.view.network.description = ఫోన్ లేదా కంప్యూటర్ పెయిరింగ్, మీ పరికరాలు మీ జర్నల్‌కు ఎలా చేరతాయి
+journal.window.view.network.description = ఫోన్ లేదా కంప్యూటర్ పెయిరింగ్, మీ పరికరాలు జర్నల్‌కు ఎలా కనెక్ట్ అవుతాయో చూడండి
 
 journal.window.view.network.label = నెట్‌వర్క్
 
@@ -3808,11 +3808,11 @@ journal.window.view.search.label = వెతకండి
 
 journal.window.view.search.source = మీ జర్నల్ ఉంచుకునేదంతా
 
-journal.window.view.settings.description = మీ ప్రొఫైల్, కీలు, ట్రాన్స్క్రిప్షన్, నిల్వ, ఫాసెట్‌లు
+journal.window.view.settings.description = మీ ప్రొఫైల్, కీలు, ట్రాన్స్క్రిప్ట్, నిల్వ, ఫాసెట్‌లు
 
 journal.window.view.settings.label = సెట్టింగ్‌లు
 
-journal.window.view.sources.description = మీ పరికరాలు మీ జర్నల్‌కు చివరిసారి ఏదైనా చేర్చినప్పుడు.
+journal.window.view.sources.description = మీ పరికరాలు మీ జర్నల్‌కు చివరిసారి ఎప్పుడు ఏదైనా చేర్చాయో.
 
 journal.window.view.sources.label = మూలాలు
 
@@ -3829,27 +3829,27 @@ journal.window.view.speakers.date.one = సెగ్మెంట్
 
 journal.window.view.speakers.date.other = సెగ్మెంట్‌లు
 
-journal.window.view.speakers.description = మీ ఆడియో గొంతులు: మీది నేర్పండి, ఇతరులకు పేరు పెట్టండి, ఎవరు ఏమి అన్నారో సరిచేయండి
+journal.window.view.speakers.description = మీ ఆడియోలో గొంతులు: మీది నేర్పండి, ఇతరులకు పేర్లు పెట్టండి, ఎవరు ఏం అన్నారో సరిచేయండి
 
 journal.window.view.speakers.label = మాట్లాడిన వారు
 
 journal.window.view.speakers.source = మీరు పంచుకున్న ఆడియోలోని గొంతులు
 
-journal.window.view.stats.description = మీ జర్నల్ ఎంత ఉంచుకుంటుంది, ఎంత ప్రాసెసింగ్ చేసింది
+journal.window.view.stats.description = మీ జర్నల్ ఎంత ఉంచుకుంది, ఎంత ప్రాసెస్ చేసింది
 
 journal.window.view.stats.label = గణాంకాలు
 
-journal.window.view.stats.source = మీ జర్నల్ సొంత సంఖ్యలు
+journal.window.view.stats.source = మీ జర్నల్ లెక్కించిన సంఖ్యలు
 
-journal.window.view.support.description = నివేదిక చేయండి, లేదా మీరు చేసినదాన్ని అనుసరించండి
+journal.window.view.support.description = నివేదిక ఇవ్వండి లేదా ఇచ్చిన నివేదిక స్థితిని చూడండి
 
 journal.window.view.support.label = సపోర్ట్
 
-journal.window.view.thinking.description = ఆలోచన ఎక్కడ జరుగుతుంది, ప్రతి రన్
+journal.window.view.thinking.description = ఆలోచన ఎక్కడ జరుగుతుందో, అది నడిచిన ప్రతిసారీ వివరాలు
 
 journal.window.view.thinking.label = ఆలోచన
 
-journal.window.view.thinking.source = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో, { $slot1 } నడిపే confidential ప్రాసెసింగ్‌లో, లేదా మీ సొంత మోడల్‌తో
+journal.window.view.thinking.source = మీ జర్నల్ కంప్యూటర్‌లో, { $slot1 } నడిపే కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో లేదా మీ సొంత మోడల్‌తో
 
 journal.window.view.transcripts.date.count = { $quantity ->
     [one] 1 సెగ్మెంట్
@@ -3862,25 +3862,25 @@ journal.window.view.transcripts.date.one = సెగ్మెంట్
 
 journal.window.view.transcripts.date.other = సెగ్మెంట్‌లు
 
-journal.window.view.transcripts.description = చెప్పినది, స్క్రీన్‌పై ఉన్నది, క్షణం క్షణానికి, ఆడియోతో
+journal.window.view.transcripts.description = క్షణక్షణం చెప్పిన మాటలు, స్క్రీన్‌పై కనిపించినవి, వాటితో పాటు ఆడియో
 
 journal.window.view.transcripts.label = ట్రాన్స్క్రిప్ట్‌లు
 
-journal.window.view.transcripts.source = మీ మైక్రోఫోన్, స్క్రీన్ నుండి solstone యాప్ ద్వారా, ఇంపోర్ట్‌ల నుండి
+journal.window.view.transcripts.source = solstone యాప్ ద్వారా మీ మైక్రోఫోన్, స్క్రీన్ నుంచి, అలాగే ఇంపోర్ట్‌ల నుంచి
 
-journal.window.view.year.description = ఒకేసారి సంవత్సరం మొత్తం: ప్రతి రోజు, వారం వారీగా ప్రతి ప్రదేశం, పేరు
+journal.window.view.year.description = ఏడాది మొత్తం ఒకేసారి: ప్రతి రోజు, వారం వారీగా ప్రదేశాలు, పేర్లు
 
 journal.window.view.year.label = సంవత్సరం
 
-journal.window.view.year.source = మీ జర్నల్ ఉంచుకున్న దాని నుండి లెక్క
+journal.window.view.year.source = మీ జర్నల్ ఉంచుకున్న సమాచారాన్ని బట్టి లెక్క
 
 journal.window.year.copy.days.days = రోజులు
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = ప్రతి చదరం ఒక రోజు, కింద మీరు ఎంచుకునే సంఖ్యతో రంగు.
+journal.window.year.copy.days.lede.each.square.is.a.day.colored = ప్రతి చదరం ఒక రోజు. దాని రంగు కింద మీరు ఎంచుకున్న లెక్కను బట్టి ఉంటుంది.
 
 journal.window.year.copy.empty.action.see.your.sources = మీ మూలాలు చూడండి
 
-journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ఒక రోజుకు కార్యకలాపాలు, ప్రదేశాలు లేదా పేర్లు మీ జర్నల్‌లో ఉంటే, దాని సంవత్సరం ఇక్కడ కనిపిస్తుంది.
+journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ఏ రోజుకైనా మీ జర్నల్‌లో కార్యకలాపాలు, ప్రదేశాలు లేదా పేర్లు ఉంటే, ఆ సంవత్సరం ఇక్కడ కనిపిస్తుంది.
 
 journal.window.year.copy.empty.nothing.here.yet = ఇక్కడ ఇంకా ఏమీ లేదు.
 
@@ -3894,11 +3894,11 @@ journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = �
 
 journal.window.year.copy.other.names.other.names = ఇతర పేర్లు
 
-journal.window.year.copy.peek.hint.choose.a.row.or.a.week = రోజులు చూడటానికి ఒక వరుసను, లేదా దానిపై ఒక వారాన్ని ఎంచుకోండి.
+journal.window.year.copy.peek.hint.choose.a.row.or.a.week = రోజులు చూడటానికి ఒక వరుసను లేదా అందులో ఒక వారాన్ని ఎంచుకోండి.
 
 journal.window.year.copy.places.places = ప్రదేశాలు
 
-journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ప్రదేశాలు జాబితాలో లేవు: మీ జర్నల్‌తో వచ్చే ప్రదేశాల పేర్లు చదవలేకపోయాయి.
+journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ప్రదేశాలు జాబితాలో లేవు: మీ జర్నల్‌తో వచ్చే ప్రదేశాల పేర్లను చదవలేకపోయింది.
 
 journal.window.year.copy.retry.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -3906,9 +3906,9 @@ journal.window.year.copy.step.label.other.years = ఇతర సంవత్స�
 
 journal.window.year.copy.switch.label.how.to.see.this.year = ఈ సంవత్సరాన్ని ఎలా చూడాలి
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = ప్రతి వరుస మీ జర్నల్ కనుగొన్న ప్రదేశం లేదా పేరు. ప్రతి చదరం ఒక వారం, ఆ వారంలో ఆ ప్రదేశం లేదా పేరు ఎన్ని రోజులు కనిపించిందో ఆ సంఖ్య రంగు. వరుసలు మొదట కనిపించిన క్రమంలో.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = ప్రతి వరుస మీ జర్నల్ కనుగొన్న ప్రదేశం లేదా పేరు. ప్రతి చదరం ఒక వారం. ఆ వారం అది ఎన్ని రోజులు కనిపించిందో రంగు చెబుతుంది. వరుసలు మొదట కనిపించిన క్రమంలో ఉంటాయి.
 
-journal.window.year.copy.threads.threads = థ్రెడ్‌లు
+journal.window.year.copy.threads.threads = వారాల వారీగా
 
 journal.window.year.copy.title.year = సంవత్సరం
 
@@ -3928,7 +3928,7 @@ journal.window.year.months.label.feb = ఫిబ్ర
 
 journal.window.year.months.label.jan = జన
 
-journal.window.year.months.label.jul = జూలై
+journal.window.year.months.label.jul = జులై
 
 journal.window.year.months.label.jun = జూన్
 
@@ -3940,7 +3940,7 @@ journal.window.year.months.label.nov = నవం
 
 journal.window.year.months.label.oct = అక్టో
 
-journal.window.year.months.label.sep = సెప్టె
+journal.window.year.months.label.sep = సెప్టెం
 
 journal.window.year.source.or.date.unit.label.activities = కార్యకలాపాలు
 
@@ -3957,15 +3957,15 @@ journal.window.year.source.or.date.unit.label.record = నమోదు
 journal.window.year.source.or.date.unit.label.records = నమోదులు
 
 journal.window.year.thread.cell.week.days = { $days_quantity ->
-    [one] { $thread_name }, { $week_start } వారం: { $days_count } రోజు
-    *[other] { $thread_name }, { $week_start } వారం: { $days_count } రోజులు
+    [one] { $thread_name }, { $week_start }న మొదలయ్యే వారం: { $days_count } రోజు
+    *[other] { $thread_name }, { $week_start }న మొదలయ్యే వారం: { $days_count } రోజులు
 }
 
 journal.window.year.thread.days.in.year = { $days_quantity ->
-    [one] 1 రోజు { $year } సంవత్సరంలో, { $first_day }.
-    *[other] { $days_count } రోజులు { $year } సంవత్సరంలో, { $first_day } నుండి { $last_day } వరకు, అంతటా { $weeks_quantity ->
-    [one] { $weeks_count } వారం.
-    *[other] { $weeks_count } వారాలు.
+    [one] { $year }లో 1 రోజు, { $first_day }.
+    *[other] { $year }లో { $days_count } రోజులు, { $first_day } నుండి { $last_day } వరకు మొత్తం { $weeks_quantity ->
+    [one] { $weeks_count } వారంలో.
+    *[other] { $weeks_count } వారాల్లో.
     }
 }
 
@@ -3992,7 +3992,7 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
     *[other] ఈ వారంలో { $days_count } రోజులు: { $day_links }
 }
 
-journal.window.year.thread.week.range = వారం { $start_day } నుండి { $end_day } వరకు
+journal.window.year.thread.week.range = { $start_day } నుంచి { $end_day } వరకు వారం
 
 journal.window.year.type.labels.company.companies = సంస్థలు
 
@@ -4008,6 +4008,6 @@ journal.window.year.type.labels.tool.tools = టూల్స్
 
 journal.window.year.view.empty = { $year } సంవత్సరానికి ఇక్కడ చూపించేది ఏమీ లేదు.
 
-journal.window.year.year.invalid = ఆ సంవత్సరం ఉపయోగించలేకపోయింది.
+journal.window.year.year.invalid = ఆ సంవత్సరాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.year.year.invalid.detail = చెల్లని సంవత్సరం, YYYY కావాలి
+journal.window.year.year.invalid.detail = చెల్లని సంవత్సరం. YYYY ఫార్మాట్‌లో ఇవ్వండి

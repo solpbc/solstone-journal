@@ -12,7 +12,7 @@ journal.windows.brand = solstone
 
 journal.windows.browser.failed = మీ బ్రౌజర్ తెరవలేదు.
 
-journal.windows.browser.line = మీరు ముగించినప్పుడు ఈ విండో ముందుకు వెళ్తుంది.
+journal.windows.browser.line = మీరు పూర్తి చేసిన తర్వాత ఈ విండో తదుపరి దశకు వెళ్తుంది.
 
 journal.windows.browser.title = మీ బ్రౌజర్‌లో సెటప్ ముగించండి
 
@@ -38,7 +38,7 @@ journal.windows.copy.about.failed = కాపీ చేయలేకపోయి�
 
 journal.windows.copy.link = పెయిరింగ్ లింక్ కాపీ చేయండి
 
-journal.windows.countdown = { $time } లో గడువు అవుతుంది
+journal.windows.countdown = { $time } లో గడువు ముగుస్తుంది
 
 journal.windows.devices.empty.body = ఒక పరికరాన్ని పెయిరింగ్ చేయండి, అది మీ జర్నల్‌లో చేరుతుంది.
 
@@ -56,7 +56,7 @@ journal.windows.devices.peer = మరో జర్నల్
 
 journal.windows.devices.title = పరికరాలు
 
-journal.windows.disk.used = వాడిన డిస్క్
+journal.windows.disk.used = డిస్క్‌లో వాడిన స్థలం
 
 journal.windows.display.not.running = నడవడం లేదు
 
@@ -82,7 +82,7 @@ journal.windows.error.cli.run = { $command } నడపలేకపోయిం�
 
 journal.windows.error.download.changed = ఆ డౌన్‌లోడ్ స్క్రీన్‌పై ఉన్నది కాదు
 
-journal.windows.error.flow.intent = తెలియని ఫ్లో ఇంటెంట్ { $intent }
+journal.windows.error.flow.intent = ఫ్లో ఇంటెంట్ { $intent } గుర్తించబడలేదు
 
 journal.windows.error.folder.missing = ఆ ఫోల్డర్ అక్కడ లేదు
 
@@ -90,7 +90,7 @@ journal.windows.error.folder.required = మీ జర్నల్ ఎక్క�
 
 journal.windows.error.handoff.failed = solstone యాప్‌లో కొనసాగలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.windows.error.icon.bytes = ఐకాన్ చిత్రం బైట్‌లు కాదు
+journal.windows.error.icon.bytes = ఐకాన్ చిత్రం బైట్‌ల రూపంలో లేదు
 
 journal.windows.error.icon.count = ఐకాన్ చిత్రాలు ఎక్కువ
 
@@ -128,13 +128,13 @@ journal.windows.error.runtime.missing = ఈ PC లో Microsoft Edge WebView2 Ru
 
 journal.windows.error.setup.actions = ఈ బిల్డ్‌లో స్థానిక సెటప్ చర్యలు అందుబాటులో లేవు
 
-journal.windows.error.setup.copy = చెల్లని సెటప్ కాపీ JSON: { $error }
+journal.windows.error.setup.copy = సెటప్ వచనం ఉన్న JSON చెల్లదు: { $error }
 
 journal.windows.error.setup.sequence = ఈ బిల్డ్‌లో సెటప్ క్రమం అందుబాటులో లేదు
 
 journal.windows.error.setup.start = సెటప్ స్టార్ట్ చేయలేకపోయింది: { $error }
 
-journal.windows.error.setup.state = జర్నల్ సెటప్ స్థితి చదవలేకపోయింది
+journal.windows.error.setup.state = జర్నల్ సెటప్ స్థితిని చదవడం సాధ్యం కాలేదు
 
 journal.windows.error.setup.unfinished = సెటప్ పూర్తి కాలేదు
 
@@ -142,9 +142,9 @@ journal.windows.error.setup.wait = సెటప్ పూర్తి కాల�
 
 journal.windows.error.shell.open = windows { $target } తెరవలేకపోయింది
 
-journal.windows.error.signin.open = సైన్-ఇన్ జాబితా తెరవలేకపోయింది (windows లోపం { $opened })
+journal.windows.error.signin.open = లాగిన్‌లో స్టార్ట్ అయ్యే యాప్‌ల జాబితాను తెరవడం సాధ్యం కాలేదు (windows లోపం { $opened })
 
-journal.windows.error.signin.write = సైన్-ఇన్ జాబితా మార్చలేకపోయింది (windows లోపం { $result })
+journal.windows.error.signin.write = లాగిన్‌లో స్టార్ట్ అయ్యే యాప్‌ల జాబితాను మార్చడం సాధ్యం కాలేదు (windows లోపం { $result })
 
 journal.windows.error.status.missing = జర్నల్ స్థితి చెప్పలేదు
 
@@ -162,25 +162,25 @@ journal.windows.error.window.open = జర్నల్ యాప్ తన వ�
 
 journal.windows.health = స్థితి
 
-journal.windows.healthy = సరిగా ఉంది
+journal.windows.healthy = నడుస్తోంది
 
 journal.windows.home.line = ఈ యాప్ మీ జర్నల్‌ను ఈ PC లో నడుస్తూ ఉంచుతుంది. మీ జర్నల్ మీ బ్రౌజర్‌లో తెరుచుకుంటుంది.
 
-journal.windows.home.title = మీ జర్నల్, ఒక చూపులో
+journal.windows.home.title = మీ జర్నల్ ఒక్క చూపులో
 
 journal.windows.journal.found = జర్నల్ దొరికింది
 
-journal.windows.last.seen = చివరిసారి కనిపించింది { $relative }
+journal.windows.last.seen = చివరి కనెక్షన్: { $relative }
 
-journal.windows.last.seen.just.now = చివరిసారి ఇప్పుడే కనిపించింది
+journal.windows.last.seen.just.now = చివరి కనెక్షన్: ఇప్పుడే
 
-journal.windows.last.seen.just.now.paired = చివరిసారి ఇప్పుడే కనిపించింది · పెయిర్ అయింది { $date }
+journal.windows.last.seen.just.now.paired = చివరి కనెక్షన్: ఇప్పుడే · పెయిరింగ్: { $date }
 
-journal.windows.last.seen.paired = చివరిసారి కనిపించింది { $relative } · పెయిర్ అయింది { $date }
+journal.windows.last.seen.paired = చివరి కనెక్షన్: { $relative } · పెయిరింగ్: { $date }
 
-journal.windows.last.seen.unknown = చివరిసారి తెలియదు
+journal.windows.last.seen.unknown = చివరి కనెక్షన్ ఎప్పుడో తెలియదు
 
-journal.windows.last.seen.unknown.paired = చివరిసారి తెలియదు · పెయిర్ అయింది { $date }
+journal.windows.last.seen.unknown.paired = చివరి కనెక్షన్ ఎప్పుడో తెలియదు · పెయిరింగ్: { $date }
 
 journal.windows.link.expired.body = ఒక పరికరాన్ని పెయిరింగ్ చేయడానికి కొత్త పెయిరింగ్ లింక్ తెరవండి.
 
@@ -194,11 +194,11 @@ journal.windows.mark.empty.name = మీ జర్నల్, ఇంకా సె
 
 journal.windows.mark.name = { $first }, { $second } · { $words }
 
-journal.windows.mark.placeholder.words = your·journal
+journal.windows.mark.placeholder.words = మీ·జర్నల్
 
 journal.windows.mark.unavailable.name = మీ జర్నల్ మార్క్, ఇప్పుడు అందుబాటులో లేదు
 
-journal.windows.mark.unavailable.words = mark·unavailable
+journal.windows.mark.unavailable.words = మార్క్·అందుబాటులో లేదు
 
 journal.windows.models.downloading = డౌన్‌లోడ్ అవుతోంది…
 
@@ -216,23 +216,23 @@ journal.windows.network.closed.help.windows = ఈ PC లోని solstone య�
 
 journal.windows.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.windows.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌కు చేరలేకపోతున్నాయి.
+journal.windows.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కాలేకపోతున్నాయి.
 
-journal.windows.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
+journal.windows.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంది
 
 journal.windows.network.open.agents = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది.
 
-journal.windows.network.open.agents.windows = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. windows అడగకపోయి, ఒక పరికరం ఇంకా మీ జర్నల్‌కు చేరలేకపోతే, windows లో ముందు ఎంపిక journal‌ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ Windows Security లో, Firewall & network protection › Allow an app through firewall కింద దాన్ని అనుమతించవచ్చు.
+journal.windows.network.open.agents.windows = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. windows అనుమతి అడగకపోయినా, ఒక పరికరం ఇంకా మీ జర్నల్‌తో కనెక్ట్ కాలేకపోతే, windows లో మీరు ఇంతకు ముందు ఎంచుకున్న సెట్టింగ్ journal ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ Windows Security లో Firewall & network protection › Allow an app through firewall ద్వారా దాన్ని అనుమతించవచ్చు.
 
 journal.windows.network.open.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
 
 journal.windows.network.open.direct = అదే నెట్‌వర్క్‌లోని పరికరాలు మీ జర్నల్‌తో నేరుగా పెయిరింగ్ చేయగలవు.
 
-journal.windows.network.open.direct.windows = అదే నెట్‌వర్క్‌లోని పరికరాలు మీ జర్నల్‌తో నేరుగా పెయిరింగ్ చేయగలవు. windows అడగకపోయి, ఒక పరికరం ఇంకా మీ జర్నల్‌కు చేరలేకపోతే, windows లో ముందు ఎంపిక journal‌ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ Windows Security లో, Firewall & network protection › Allow an app through firewall కింద దాన్ని అనుమతించవచ్చు.
+journal.windows.network.open.direct.windows = అదే నెట్‌వర్క్‌లోని పరికరాలు మీ జర్నల్‌తో నేరుగా పెయిరింగ్ చేయగలవు. windows అనుమతి అడగకపోయినా, ఒక పరికరం ఇంకా మీ జర్నల్‌తో కనెక్ట్ కాలేకపోతే, windows లో మీరు ఇంతకు ముందు ఎంచుకున్న సెట్టింగ్ journal ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ Windows Security లో Firewall & network protection › Allow an app through firewall ద్వారా దాన్ని అనుమతించవచ్చు.
 
-journal.windows.network.open.until = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. ఏజెంట్‌లలో, మీ జర్నల్‌లో, దాన్ని ఆఫ్ చేసినప్పుడు అది వాటికి మూసుకుంటుంది.
+journal.windows.network.open.until = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. మీ జర్నల్‌లోని ఏజెంట్‌ల విభాగంలో ఆ సెట్టింగ్‌ను ఆఫ్ చేస్తే, ఆ పరికరాలకు యాక్సెస్ మూసివేయబడుతుంది.
 
-journal.windows.network.open.until.windows = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. ఏజెంట్‌లలో, మీ జర్నల్‌లో, దాన్ని ఆఫ్ చేసినప్పుడు అది వాటికి మూసుకుంటుంది. windows అడగకపోయి, ఒక పరికరం ఇంకా మీ జర్నల్‌కు చేరలేకపోతే, windows లో ముందు ఎంపిక journal‌ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ Windows Security లో, Firewall & network protection › Allow an app through firewall కింద దాన్ని అనుమతించవచ్చు.
+journal.windows.network.open.until.windows = "మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లు" ఆన్‌లో ఉన్నంతవరకు మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంటుంది. మీ జర్నల్‌లోని ఏజెంట్‌ల విభాగంలో ఆ సెట్టింగ్‌ను ఆఫ్ చేస్తే, ఆ పరికరాలకు యాక్సెస్ మూసివేయబడుతుంది. windows అనుమతి అడగకపోయినా, ఒక పరికరం ఇంకా మీ జర్నల్‌తో కనెక్ట్ కాలేకపోతే, windows లో మీరు ఇంతకు ముందు ఎంచుకున్న సెట్టింగ్ journal ను అడ్డుకుంటూ ఉండవచ్చు. అడ్మినిస్ట్రేటర్ Windows Security లో Firewall & network protection › Allow an app through firewall ద్వారా దాన్ని అనుమతించవచ్చు.
 
 journal.windows.never.connected = ఎప్పుడూ కనెక్ట్ కాలేదు
 
@@ -254,19 +254,19 @@ journal.windows.pair.this.pc = ఈ PC లోని solstone యాప్‌న�
 
 journal.windows.paired.done = పూర్తి
 
-journal.windows.paired.heading = "{ $label }" ఇప్పుడు మీ జర్నల్‌కు చేరగలదు
+journal.windows.paired.heading = "{ $label }" ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు
 
-journal.windows.paired.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌కు చేరగలదు
+journal.windows.paired.heading.unnamed = కొత్త పరికరం ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు
 
 journal.windows.paired.note = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
-journal.windows.paired.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. అది ఎక్కడి నుండైనా మీ జర్నల్‌కు చేరగలదు. మీరు పెయిరింగ్ చేయలేదా?
+journal.windows.paired.note.anywhere = ఆ పరికరంలో ఇదే మార్క్ కనిపిస్తోందో సరిచూడండి. తర్వాత అక్కడే సమాధానం ఇవ్వండి. అది ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వగలదు. మీరు పెయిరింగ్ చేయలేదా?
 
 journal.windows.paired.note.this.pc = solstone యాప్ అడిగితే, ఇదే మార్క్ కనబడుతుందో సరిచూడండి, తర్వాత అక్కడ సమాధానం ఇవ్వండి. మీరు పెయిరింగ్ చేయలేదా?
 
 journal.windows.paired.remove.failed = ఈ పరికరం పెయిరింగ్ తీసివేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా పరికరాలు కింద దాన్ని తీసివేయండి.
 
-journal.windows.paired.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు పరికరం మీ జర్నల్‌కు చేరలేదు.
+journal.windows.paired.removed = పెయిరింగ్ తీసివేయబడింది. మళ్ళీ పెయిర్ అయ్యే వరకు ఆ పరికరం మీ జర్నల్‌తో కనెక్ట్ కాలేదు.
 
 journal.windows.paired.unpair = ఈ పరికరం పెయిరింగ్ తీసివేయండి
 
@@ -336,11 +336,11 @@ journal.windows.setup.journal.term = మీ జర్నల్
 
 journal.windows.setup.journal.text = ఈ PC లో ఉంటుంది, దానిలోకి వెళ్ళేది అంతా ఉంచుకుంటుంది.
 
-journal.windows.setup.local.desc = మోడల్ అభ్యర్థనలు ఈ PC లోనే ఉంటాయి. కొనసాగించండి డౌన్‌లోడ్‌ను స్టార్ట్ చేస్తుంది.
+journal.windows.setup.local.desc = మోడల్‌కు పంపే అభ్యర్థనలు ఈ PC లోనే ఉంటాయి. "కొనసాగించండి" నొక్కితే డౌన్‌లోడ్ మొదలవుతుంది.
 
 journal.windows.setup.on.this.pc = ఈ PC లో
 
-journal.windows.setup.sign.in = ఈ PC లో మీరు సైన్ ఇన్ చేసిన తర్వాత స్వయంచాలకంగా స్టార్ట్ అవుతుంది.
+journal.windows.setup.sign.in = ఈ PC లో మీరు లాగిన్ అయిన తర్వాత ఆటోమేటిక్‌గా స్టార్ట్ అవుతుంది.
 
 journal.windows.setup.start = సెటప్ స్టార్ట్ చేయండి
 
@@ -354,7 +354,7 @@ journal.windows.setup.thinking.lead = మీరు ఏది ఎంచుకు�
 
 journal.windows.setup.thinking.term = ఆలోచన
 
-journal.windows.setup.thinking.text = అది ఉంచుకున్నదానికి అర్థం చేసుకోవడంలో మీ జర్నల్‌కు సహాయం చేస్తుంది. ఎక్కడనేది సెటప్‌లో, లేదా తర్వాత, మీరు ఎంచుకుంటారు.
+journal.windows.setup.thinking.text = మీ జర్నల్ తాను ఉంచుకున్నది అర్థం చేసుకోవడానికి ఇది సహాయపడుతుంది. ఆలోచన ఎక్కడ జరగాలో సెటప్‌లో లేదా తర్వాత ఎంచుకోవచ్చు.
 
 journal.windows.setup.thinking.title = ఆలోచన ఎక్కడ జరుగుతుంది?
 
@@ -362,7 +362,7 @@ journal.windows.setup.title = మీ జర్నల్‌ను సెటప్
 
 journal.windows.show.in.explorer = File Explorer లో చూడండి
 
-journal.windows.signin.failed = సైన్-ఇన్ లాంచ్ విఫలమైంది
+journal.windows.signin.failed = లాగిన్‌లో స్టార్ట్ కాలేదు
 
 journal.windows.size.bytes = { $quantity ->
     [one] { $quantity } బైట్
@@ -379,7 +379,7 @@ journal.windows.size.tb = { $value } TB
 
 journal.windows.start = స్టార్ట్ చేయండి
 
-journal.windows.start.at.sign.in = మీరు సైన్ ఇన్ చేసినప్పుడు జర్నల్‌ను స్టార్ట్ చేయండి
+journal.windows.start.at.sign.in = మీరు లాగిన్ అయినప్పుడు జర్నల్‌ను స్టార్ట్ చేయండి
 
 journal.windows.startup.title = స్టార్టప్
 
@@ -425,25 +425,25 @@ journal.windows.updates.checking.with.downloaded = వెర్షన్ { $down
 
 journal.windows.updates.day = ప్రతి రోజు
 
-journal.windows.updates.deferral.metered = ఈ కనెక్షన్ లెక్కించేది, కాబట్టి డౌన్‌లోడ్ వేచి ఉంది.
+journal.windows.updates.deferral.metered = ఇది డేటా వినియోగాన్ని లెక్కించే కనెక్షన్. అందుకే డౌన్‌లోడ్ వేచి ఉంది.
 
 journal.windows.updates.deferral.restricted = ఈ కనెక్షన్ బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్‌ను అనుమతించదు, కాబట్టి అది వేచి ఉంది.
 
 journal.windows.updates.deferral.roaming = ఈ కనెక్షన్ రోమింగ్, కాబట్టి డౌన్‌లోడ్ వేచి ఉంది.
 
-journal.windows.updates.deferral.unknown = బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్‌ను అనుమతిస్తుందో ఈ కనెక్షన్ తెలియదు, కాబట్టి అది వేచి ఉంది.
+journal.windows.updates.deferral.unknown = ఈ కనెక్షన్ బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్‌ను అనుమతిస్తుందో లేదో తెలియదు. అందుకే డౌన్‌లోడ్ వేచి ఉంది.
 
-journal.windows.updates.download = డౌన్‌లోడ్
+journal.windows.updates.download = డౌన్‌లోడ్ చేయండి
 
 journal.windows.updates.downloading.retains.downloaded = కొత్తది పూర్తయ్యే వరకు వెర్షన్ { $downloaded } డౌన్‌లోడ్ అయి ఉంటుంది.
 
 journal.windows.updates.downloading.title = { $target } డౌన్‌లోడ్ అవుతోంది
 
-journal.windows.updates.failure.check.body = జర్నల్ సరిచూపు పూర్తి చేయలేకపోయింది.
+journal.windows.updates.failure.check.body = అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం పూర్తి కాలేదు.
 
-journal.windows.updates.failure.check.retained.body = జర్నల్ సరిచూపు పూర్తి చేయలేకపోయింది. డౌన్‌లోడ్ అయిన అప్‌డేట్ ఇంకా ఇక్కడ ఉంది.
+journal.windows.updates.failure.check.retained.body = అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం పూర్తి కాలేదు. డౌన్‌లోడ్ చేసిన అప్‌డేట్ ఇంకా ఇక్కడే ఉంది.
 
-journal.windows.updates.failure.check.title = సరిచూపు విఫలమైంది
+journal.windows.updates.failure.check.title = అప్‌డేట్‌లు సరిచూడడం సాధ్యం కాలేదు
 
 journal.windows.updates.failure.download.body = డౌన్‌లోడ్ పూర్తి కాలేదు.
 
@@ -479,15 +479,15 @@ journal.windows.updates.month = ప్రతి నెల
 
 journal.windows.updates.never.checked = అప్‌డేట్‌ల కోసం ఎప్పుడూ సరిచూడలేదు
 
-journal.windows.updates.privacy = వినియోగ డేటా పంపబడదు. సరిచూపు వెర్షన్ జాబితాను తెచ్చుకుంటుంది. బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్ పరిమితి లేని కనెక్షన్‌పై మాత్రమే నడుస్తుంది.
+journal.windows.updates.privacy = వినియోగ డేటా ఏదీ పంపబడదు. అప్‌డేట్‌ల కోసం సరిచూస్తే వెర్షన్‌ల జాబితా వస్తుంది. పరిమితులు లేని కనెక్షన్‌లో మాత్రమే బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్ జరుగుతుంది.
 
 journal.windows.updates.ready.title = వెర్షన్ { $downloaded } డౌన్‌లోడ్ అయింది. జర్నల్ యాప్ తర్వాతి సారి స్టార్ట్ అయినప్పుడు జర్నల్ దాన్ని ఇన్‌స్టాల్ చేస్తుంది.
 
-journal.windows.updates.retry.check = సరిచూపు మళ్ళీ ప్రయత్నించండి
+journal.windows.updates.retry.check = మళ్ళీ సరిచూడండి
 
-journal.windows.updates.retry.download = డౌన్‌లోడ్ మళ్ళీ ప్రయత్నించండి
+journal.windows.updates.retry.download = మళ్ళీ డౌన్‌లోడ్ చేయండి
 
-journal.windows.updates.unavailable.subtitle = ఈ బిల్డ్ అప్‌డేట్‌లను దానంతట అదే సరిచూడలేకపోయింది.
+journal.windows.updates.unavailable.subtitle = ఈ బిల్డ్ తనంతట తానే అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాదు.
 
 journal.windows.updates.unavailable.title = అప్‌డేట్‌లు అందుబాటులో లేవు
 

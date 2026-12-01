@@ -2917,15 +2917,15 @@ journal.window.settings.settings.content.save.failed = Das Speichern ist nicht g
 
 journal.window.settings.settings.content.unknown.error = unbekannter Fehler
 
-journal.window.settings.settings.copy.heading.couldn.t.load.settings = das Laden der Einstellungen ist nicht gelungen
+journal.window.settings.settings.copy.heading.couldn.t.load.settings = Einstellungen konnten nicht geladen werden
 
-journal.window.settings.settings.copy.heading.couldn.t.load.storage.settings = das Laden der Speichereinstellungen ist nicht gelungen
+journal.window.settings.settings.copy.heading.couldn.t.load.storage.settings = Speichereinstellungen konnten nicht geladen werden
 
-journal.window.settings.settings.copy.heading.couldn.t.load.sync.settings = Das Laden der Abgleicheinstellungen ist nicht gelungen
+journal.window.settings.settings.copy.heading.couldn.t.load.sync.settings = Abgleicheinstellungen konnten nicht geladen werden
 
-journal.window.settings.settings.copy.heading.couldn.t.load.transcription.settings = das Laden der Transkriptionseinstellungen ist nicht gelungen
+journal.window.settings.settings.copy.heading.couldn.t.load.transcription.settings = Transkriptionseinstellungen konnten nicht geladen werden
 
-journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = das Laden der Einstellungen für Sehen ist nicht gelungen
+journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = Einstellungen zur Bildanalyse konnten nicht geladen werden
 
 journal.window.settings.settings.copy.message.click.to.update.facet.bar = zum Aktualisieren der Facettenleiste klicken
 
@@ -2933,9 +2933,9 @@ journal.window.settings.settings.copy.statustext.currently.keep.everything = akt
 
 journal.window.settings.settings.copy.statustext.currently.keep.everything.except.audio.with = aktuell: alles behalten außer Audio ohne Gesprochenes.
 
-journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after = aktuell: Originale nach der Verarbeitung zur Entfernung auflisten.
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after = aktuell: Originale nach der Verarbeitung auf die Liste zum Entfernen setzen.
 
-journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = aktuell: Originale nach der Verarbeitung zur Entfernung auflisten, außer Audio ohne Gesprochenes.
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = aktuell: Originale nach der Verarbeitung zum Entfernen auflisten, außer Audio ohne Gesprochenes.
 
 journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = Gesichtsdaten konnten nicht endgültig gelöscht werden.
 
@@ -2943,7 +2943,7 @@ journal.window.settings.settings.copy.text.loading.settings = Einstellungen werd
 
 journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = Profilbildvorschläge sind an, also wurde nichts endgültig gelöscht. schalte sie zuerst aus.
 
-journal.window.settings.settings.copy.text.your.journal.is.using.face.data = dein Journal verwendet gerade Gesichtsdaten, also wurde nichts endgültig gelöscht. versuch es in einer Minute noch einmal.
+journal.window.settings.settings.copy.text.your.journal.is.using.face.data = dein Journal nutzt gerade Gesichtsdaten. nichts wurde endgültig gelöscht. versuch es in einer Minute erneut.
 
 journal.window.settings.settings.copy.title.reload.to.apply = neu laden zum Anwenden
 
@@ -2959,7 +2959,7 @@ journal.window.settings.settings.feedback.add.a.facet.variant2 = + Facette hinzu
 
 journal.window.settings.settings.feedback.add.failed = das Hinzufügen ist nicht gelungen
 
-journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = deine Besprechungen aus { $slot1 } werden geholt…
+journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = deine Besprechungen aus { $slot1 } werden importiert…
 
 journal.window.settings.settings.feedback.check.now = jetzt prüfen
 
@@ -2973,11 +2973,11 @@ journal.window.settings.settings.feedback.connect = verbinden
 
 journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = die Änderung konnte nicht bestätigt werden. die gespeicherte Auswahl wird angezeigt.
 
-journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = die gespeicherte Auswahl konnte nicht geladen werden. lade die Einstellungen neu, um es noch einmal zu versuchen.
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = gespeicherte Auswahl nicht geladen. lade die Einstellungen neu und versuch es noch mal.
 
-journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = die Speichereinstellungen konnten nicht aktualisiert werden. der zuletzt bekannte Stand wird angezeigt.
+journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = Speichereinstellungen nicht aktualisiert. angezeigt wird der letzte bekannte Stand.
 
-journal.window.settings.settings.feedback.couldn.t.save.the.key.try = der Schlüssel konnte nicht gespeichert werden. versuch es noch einmal.
+journal.window.settings.settings.feedback.couldn.t.save.the.key.try = Schlüssel nicht gespeichert. versuch es noch einmal.
 
 journal.window.settings.settings.feedback.creation.failed = das Erstellen ist nicht gelungen
 
@@ -3031,26 +3031,26 @@ journal.window.settings.settings.feedback.use.this.key = diesen Schlüssel verwe
 
 journal.window.settings.settings.feedback.validation.error = Validierungsfehler
 
-journal.window.settings.settings.feedback.your.journal.will.bring.in.your = dein Journal holt deine Besprechungen aus { $slot1 } innerhalb einer Stunde.
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = dein Journal importiert deine Besprechungen aus { $slot1 } innerhalb einer Stunde.
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
-        [one] heute ausgelassenes Gesprochenes: { $duration } über 1 Aufnahme
-       *[other] heute ausgelassenes Gesprochenes: { $duration } über { $recordings } Aufnahmen
+        [one] heute ausgelassenes Gesprochenes: { $duration } in 1 Aufnahme
+       *[other] heute ausgelassenes Gesprochenes: { $duration } in { $recordings } Aufnahmen
     }
 
-journal.window.settings.state.local.endpoint.disclosure = die Inferenz läuft auf der Adresse, die du eingerichtet hast; deine Anfragen, einschließlich des Bildschirminhalts fürs Sehen, werden dorthin gesendet.
+journal.window.settings.state.local.endpoint.disclosure = die Inferenz läuft an der von dir eingerichteten Adresse. dorthin gehen deine Anfragen samt Bildschirminhalt für die Bildanalyse.
 
 journal.window.settings.state.stt.detected.memory.template = { $slot1 } { $slot2 } freier Arbeitsspeicher auf diesem Rechner erkannt.
 
 journal.window.settings.state.stt.detected.memory.unknown = der freie Arbeitsspeicher auf diesem Rechner konnte nicht erkannt werden.
 
-journal.window.settings.state.stt.explicit.local.low.template = der freie Arbeitsspeicher liegt unter { $slot1 } { $slot2 }. die lokale Transkription kann trotzdem laufen, aber dieser Rechner kann dabei langsam oder instabil sein.
+journal.window.settings.state.stt.explicit.local.low.template = freier Arbeitsspeicher unter { $slot1 } { $slot2 }. lokale Transkription ist möglich, kann diesen Rechner aber verlangsamen oder instabil machen.
 
-journal.window.settings.state.stt.local.requirements.template = die lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher für das Modell auf dem Gerät (Transkription, Sprecherbeschriftungen und Überlappungserkennung).
+journal.window.settings.state.stt.local.requirements.template = lokale Transkription braucht etwa { $slot1 } { $slot2 } freien Arbeitsspeicher fürs Gerätemodell (Transkription, Sprecherlabels und Erkennung gleichzeitiger Stimmen).
 
 journal.window.settings.state.stt.local.unsupported = lokale Transkription ist auf dieser Plattform nicht verfügbar.
 
-journal.window.settings.state.stt.no.local.stt.recovery = gib auf diesem Rechner Arbeitsspeicher frei oder verwende eine unterstützte Plattform, um lokal zu transkribieren. wenn die vertrauliche Verarbeitung aktiviert ist, läuft die Transkription stattdessen auf dem Dienst.
+journal.window.settings.state.stt.no.local.stt.recovery = gib Arbeitsspeicher frei oder transkribiere lokal auf einer unterstützten Plattform. ist vertrauliche Verarbeitung aktiv, transkribiert stattdessen der Dienst.
 
 journal.window.settings.storage.day = Tag
 
@@ -3085,12 +3085,12 @@ journal.window.settings.storage.mark.unchanged.total = nichts Neues zum Hinzufü
 
 journal.window.settings.storage.media.summary = { $quantity ->
         [one] { $raw_segments } mit unverarbeiteten Medien · { $purged_quantity ->
-        [one] { $purged_segments } bereinigt
-       *[other] { $purged_segments } bereinigt
+        [one] { $purged_segments } ohne Originalmedien
+       *[other] { $purged_segments } ohne Originalmedien
     }
        *[other] { $raw_segments } mit unverarbeiteten Medien · { $purged_quantity ->
-        [one] { $purged_segments } bereinigt
-       *[other] { $purged_segments } bereinigt
+        [one] { $purged_segments } ohne Originalmedien
+       *[other] { $purged_segments } ohne Originalmedien
     }
     }
 
@@ -3104,7 +3104,7 @@ journal.window.settings.storage.warning.media = unverarbeitete Medien belegen{ $
 
 journal.window.settings.storage.warning.no.automatic.removal = dein Journal ist so eingestellt, dass Originalmedien immer aufbewahrt werden, daher wird der Liste automatisch nichts hinzugefügt.
 
-journal.window.settings.stream.override.description = den globalen Aufbewahrungsmodus für einzelne Datenströme überschreiben.
+journal.window.settings.stream.override.description = für einzelne Datenströme eine eigene Aufbewahrung festlegen.
 
 journal.window.settings.stream.override.label = Überschreibungen je Datenstrom
 
@@ -3124,7 +3124,7 @@ journal.window.settings.tooltip.remove = entfernen
 
 journal.window.settings.tooltip.show.token = Token anzeigen
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Spracherkennung auf dem Gerät über { $slot1 }: ein { $slot2 }-Helfer auf einem Mac, der { $slot3 }-Server auf Linux und Windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Spracherkennung auf dem Gerät über { $slot1 }: ein { $slot2 }-Hilfsprogramm auf dem Mac, der { $slot3 }-Server unter Linux und Windows.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Spracherkennung auf dem Gerät über den { $slot1 }-Server (mudler/{ $slot2 }), auf Linux und Windows. `{ $slot3 }` lädt ihn und sein Sprachmodell unter Linux herunter; unter Windows kommen sie mit dem Journal.
 
@@ -3138,13 +3138,13 @@ journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $
 
 journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } freier Arbeitsspeicher auf diesem Rechner erkannt.
 
-journal.window.settings.transcribe.memory.requirement = lokale Transkription braucht etwa{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } freien Arbeitsspeicher.
+journal.window.settings.transcribe.memory.requirement = freier Arbeitsspeicher: ca.{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } für lokale Transkription.
 
 journal.window.settings.transcribe.memory.unknown = der freie Arbeitsspeicher auf diesem Rechner konnte nicht erkannt werden.
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
-journal.window.settings.transcribe.runtime.macos.coreml.helper = { $slot1 } { $slot2 }-Helfer
+journal.window.settings.transcribe.runtime.macos.coreml.helper = { $slot1 } { $slot2 }-Hilfsprogramm
 
 journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = auf dem Gerät { $slot1 }
 
@@ -3153,18 +3153,18 @@ journal.window.settings.transcribe.runtime.unsupported = nicht unterstützt
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
-        [one] 1 endgültig gelöschtes Ding konnte diesmal nicht aus deinen Sicherungen entfernt werden.
-       *[other] { $erased } endgültig gelöschte Dinge konnten diesmal nicht aus deinen Sicherungen entfernt werden.
+        [one] 1 endgültig gelöschter Eintrag konnte diesmal nicht aus deinen Sicherungen entfernt werden.
+       *[other] { $erased } endgültig gelöschte Einträge konnten diesmal nicht aus deinen Sicherungen entfernt werden.
     }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
-        [one] 1 endgültig gelöschtes Ding ist aus deinen Sicherungen entfernt, außer einigen älteren Sicherungen, die es noch halten.
-       *[other] { $erased } endgültig gelöschte Dinge sind aus deinen Sicherungen entfernt, außer einigen älteren Sicherungen, die sie noch halten.
+        [one] 1 endgültig gelöschter Eintrag wurde aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten ihn noch.
+       *[other] { $erased } endgültig gelöschte Einträge wurden aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten sie noch.
     }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
-        [one] keine Sicherung kann 1 endgültig gelöschtes Ding wiederherstellen, aber dein Speicher hat seine Kopien nicht gelöscht.
-       *[other] keine Sicherung kann { $remaining } endgültig gelöschte Dinge wiederherstellen, aber dein Speicher hat ihre Kopien nicht gelöscht.
+        [one] keine Sicherung kann 1 endgültig gelöschten Eintrag wiederherstellen, aber dein Speicher hat Kopien davon nicht gelöscht.
+       *[other] keine Sicherung kann { $remaining } endgültig gelöschte Einträge wiederherstellen, aber dein Speicher hat Kopien davon nicht gelöscht.
     }
 
 journal.window.settings.trash.backup.retry.clock = dein Journal versucht es um { $time } erneut.
@@ -3172,25 +3172,25 @@ journal.window.settings.trash.backup.retry.clock = dein Journal versucht es um {
 journal.window.settings.trash.backup.retry.later = dein Journal versucht es später erneut.
 
 journal.window.settings.trash.backup.running.count = { $quantity ->
-        [one] 1 endgültig gelöschtes Ding wird aus deinen Sicherungen entfernt…
-       *[other] { $erased } endgültig gelöschte Dinge werden aus deinen Sicherungen entfernt…
+        [one] 1 endgültig gelöschter Eintrag wird aus deinen Sicherungen entfernt…
+       *[other] { $erased } endgültig gelöschte Einträge werden aus deinen Sicherungen entfernt…
     }
 
 journal.window.settings.trash.backup.stays.count = { $quantity ->
-        [one] keine Sicherung kann 1 endgültig gelöschtes Ding wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
-       *[other] keine Sicherung kann { $remaining } endgültig gelöschte Dinge wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
+        [one] keine Sicherung kann 1 endgültig gelöschten Eintrag wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
+       *[other] keine Sicherung kann { $remaining } endgültig gelöschte Einträge wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
     }
 
 journal.window.settings.trash.backup.storage.refused = dein Speicher hat nein gesagt oder ja gesagt und sie behalten. wenn der Schlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
-        [one] keine Sicherung kann 1 endgültig gelöschtes Ding wiederherstellen. dein Journal konnte nicht bestätigen, dass seine Kopien aus deinem Bucket weg sind.
-       *[other] keine Sicherung kann { $remaining } endgültig gelöschte Dinge wiederherstellen. dein Journal konnte nicht bestätigen, dass ihre Kopien aus deinem Bucket weg sind.
+        [one] keine Sicherung kann 1 endgültig gelöschten Eintrag wiederherstellen. dein Journal konnte nicht bestätigen, dass die Kopien aus deinem Bucket entfernt wurden.
+       *[other] keine Sicherung kann { $remaining } endgültig gelöschte Einträge wiederherstellen. dein Journal konnte nicht bestätigen, dass die Kopien aus deinem Bucket entfernt wurden.
     }
 
 journal.window.settings.trash.backup.waiting.count = { $quantity ->
-        [one] 1 endgültig gelöschtes Ding wartet darauf, aus deinen Sicherungen entfernt zu werden.
-       *[other] { $waiting } endgültig gelöschte Dinge warten darauf, aus deinen Sicherungen entfernt zu werden.
+        [one] 1 endgültig gelöschter Eintrag muss noch aus deinen Sicherungen entfernt werden.
+       *[other] { $waiting } endgültig gelöschte Einträge müssen noch aus deinen Sicherungen entfernt werden.
     }
 
 journal.window.settings.trash.body.span = { $first_day } bis { $last_day }
@@ -3206,8 +3206,8 @@ journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
-        [one] { $count } Ding kann danach nicht wiederhergestellt werden.
-       *[other] { $count } Dinge können danach nicht wiederhergestellt werden.
+        [one] { $count } Eintrag kann danach nicht wiederhergestellt werden.
+       *[other] { $count } Einträge können danach nicht wiederhergestellt werden.
     }
 
 journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
@@ -3246,8 +3246,8 @@ journal.window.settings.trash.confirm.erase.facet.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.erase.generic.count = { $quantity ->
-        [one] dieses Ding jetzt endgültig löschen?
-       *[other] { $count } Dinge jetzt endgültig löschen?
+        [one] diesen Eintrag jetzt endgültig löschen?
+       *[other] { $count } Einträge jetzt endgültig löschen?
     }
 
 journal.window.settings.trash.confirm.erase.import.count = { $quantity ->
@@ -3276,8 +3276,8 @@ journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
-        [one] { $facets } Facette, die du ausgewählt hast, hat jetzt eine andere mit demselben Namen in deinem Journal. das Wiederherstellen löscht jene endgültig, mit allem darin, und setzt diese wieder an ihre Stelle.
-       *[other] { $facets } Facetten, die du ausgewählt hast, haben jetzt jeweils eine andere mit demselben Namen in deinem Journal. das Wiederherstellen löscht jene endgültig, mit allem in ihnen, und setzt diese wieder an ihre Stellen.
+        [one] { $facets } Facette, die du ausgewählt hast, hat jetzt eine andere mit demselben Namen in deinem Journal. beim Wiederherstellen wird die gleichnamige Facette im Journal samt Inhalt endgültig gelöscht. die gewählte Facette nimmt ihren Platz ein.
+       *[other] { $facets } Facetten, die du ausgewählt hast, haben jetzt jeweils eine andere mit demselben Namen in deinem Journal. beim Wiederherstellen werden die gleichnamigen Facetten im Journal samt Inhalt endgültig gelöscht. die gewählten Facetten nehmen ihren Platz ein.
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
@@ -3291,13 +3291,13 @@ journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quanti
     }
 
 journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
-        [one] das { $segments } Segment von ihnen, das für sich im Papierkorb wartet, wird mit ihnen endgültig gelöscht.
-       *[other] die { $segments } Segmente von ihnen, die für sich im Papierkorb warten, werden mit ihnen endgültig gelöscht.
+        [one] das { $segments } Segment aus diesen Importen, das separat im Papierkorb liegt, wird mit ihnen endgültig gelöscht.
+       *[other] die { $segments } Segmente aus diesen Importen, die separat im Papierkorb liegen, werden mit ihnen endgültig gelöscht.
     }
 
 journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
-        [one] das { $segments } Segment daraus, das für sich im Papierkorb wartet, wird damit endgültig gelöscht.
-       *[other] die { $segments } Segmente daraus, die für sich im Papierkorb warten, werden damit endgültig gelöscht.
+        [one] das { $segments } Segment aus diesem Import, das separat im Papierkorb liegt, wird damit endgültig gelöscht.
+       *[other] die { $segments } Segmente aus diesem Import, die separat im Papierkorb liegen, werden damit endgültig gelöscht.
     }
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = der Papierkorb ist leer.
@@ -3306,7 +3306,7 @@ journal.window.settings.trash.copy.loading.loading = wird geladen…
 
 journal.window.settings.trash.copy.selectall.select.all = alle auswählen
 
-journal.window.settings.trash.erase.day = löscht { $erase_day } endgültig
+journal.window.settings.trash.erase.day = endgültiges Löschen: { $erase_day }
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
         [one] { $count } Entität aus deinem Journal endgültig gelöscht.
@@ -3319,8 +3319,8 @@ journal.window.settings.trash.erase.facet.count = { $quantity ->
     }
 
 journal.window.settings.trash.erase.generic.count = { $quantity ->
-        [one] { $count } Ding aus deinem Journal endgültig gelöscht.
-       *[other] { $count } Dinge aus deinem Journal endgültig gelöscht.
+        [one] { $count } Eintrag aus deinem Journal endgültig gelöscht.
+       *[other] { $count } Einträge aus deinem Journal endgültig gelöscht.
     }
 
 journal.window.settings.trash.erase.import.count = { $quantity ->
@@ -3434,8 +3434,8 @@ journal.window.settings.trash.recover.facet.count = { $quantity ->
     }
 
 journal.window.settings.trash.recover.generic.count = { $quantity ->
-        [one] { $count } Ding wiederhergestellt.
-       *[other] { $count } Dinge wiederhergestellt.
+        [one] { $count } Eintrag wiederhergestellt.
+       *[other] { $count } Einträge wiederhergestellt.
     }
 
 journal.window.settings.trash.recover.import.count = { $quantity ->
@@ -3473,8 +3473,8 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = stelle zuerst { $facet_name } und 1 weitere Facette aus dem Papierkorb wieder her, dann dies.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-        [one] stelle zuerst den Import wieder her, aus dem die Stimmendaten geleert wurden. er ist im Papierkorb.
-       *[other] stelle zuerst die { $imports } Importe wieder her, aus denen die Stimmendaten geleert wurden. sie sind im Papierkorb.
+        [one] stelle zuerst den Import wieder her, aus dem das Journal die Stimmendaten entfernt hat. er ist im Papierkorb.
+       *[other] stelle zuerst die { $imports } Importe wieder her, aus denen das Journal die Stimmendaten entfernt hat. sie sind im Papierkorb.
     }
 
 journal.window.settings.trash.refusal.people.named = stelle zuerst { $person_name } aus dem Papierkorb wieder her, dann dies.
@@ -3487,11 +3487,11 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = stelle zuerst { $person_name } und 1 weitere Person aus dem Papierkorb wieder her, dann dies.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-        [one] stelle zuerst das Segment wieder her, aus dem die Stimmendaten geleert wurden. es ist im Papierkorb.
-       *[other] stelle zuerst die { $segments } Segmente wieder her, aus denen die Stimmendaten geleert wurden. sie sind im Papierkorb.
+        [one] stelle zuerst das Segment wieder her, aus dem das Journal die Stimmendaten entfernt hat. es ist im Papierkorb.
+       *[other] stelle zuerst die { $segments } Segmente wieder her, aus denen das Journal die Stimmendaten entfernt hat. sie sind im Papierkorb.
     }
 
-journal.window.settings.trash.row.cleared.day = geleert { $cleared_day }
+journal.window.settings.trash.row.cleared.day = Stimmendaten entfernt: { $cleared_day }
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
         [one] in 1 Facette
@@ -3500,9 +3500,9 @@ journal.window.settings.trash.row.facets.count = { $quantity ->
 
 journal.window.settings.trash.row.import.source.trashed = der zugehörige Import, { $import_label }, ist im Papierkorb. stelle den zuerst wieder her, dann dies.
 
-journal.window.settings.trash.row.merge.destination = zusammengeführt in { $destination }
+journal.window.settings.trash.row.merge.destination = in { $destination } zusammengeführt
 
-journal.window.settings.trash.row.merge.destination.live = wo beide Facetten eine Datei desselben Namens hatten, hat die Zusammenführung die von { $destination } behalten. das Wiederherstellen löscht die von { $destination } endgültig und setzt die der anderen Facette an deren Stelle.
+journal.window.settings.trash.row.merge.destination.live = wenn beide Facetten eine gleichnamige Datei hatten, blieb beim Zusammenführen die Datei aus { $destination } erhalten. beim Wiederherstellen wird die Datei in { $destination } endgültig gelöscht und durch die aus der anderen Facette ersetzt.
 
 journal.window.settings.trash.row.merge.destination.trashed = die Facette, in die diese zusammengeführt wurden, { $destination }, ist im Papierkorb. stelle die zuerst wieder her, dann dies.
 
@@ -3513,16 +3513,16 @@ journal.window.settings.trash.row.segment.count = { $quantity ->
 
 journal.window.settings.trash.row.stretch.blocked.by.import = ein Teil davon kommt aus { $import_label }, einem Import im Papierkorb. stelle den zuerst wieder her, dann dies.
 
-journal.window.settings.trash.row.stretch.held.import.label = darin ist auch { $import_label } und die Datei, die behalten wurde.
+journal.window.settings.trash.row.stretch.held.import.label = darin sind auch { $import_label } und die Datei, die dieser Import behalten hat.
 
 journal.window.settings.trash.row.stretch.held.imports = { $quantity ->
-        [one] darin ist auch { $imports } Import und die Dateien, die er behalten hat.
-       *[other] darin ist auch { $imports } Importe und die Dateien, die sie behalten haben.
+        [one] darin sind auch { $imports } Import und die von diesem Import behaltenen Dateien.
+       *[other] darin sind auch { $imports } Importe und die von ihnen behaltenen Dateien.
     }
 
 journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity ->
         [one] darin ist auch { $imports } Import.
-       *[other] darin ist auch { $imports } Importe.
+       *[other] darin sind auch { $imports } Importe.
     }
 
 journal.window.settings.trash.selection.count = { $quantity ->
@@ -3534,15 +3534,15 @@ journal.window.settings.validation.invalid = ungültig
 
 journal.window.settings.visible.text.a.line.when.you.remove.something = eine Zeile, wenn du etwas entfernst, und noch einmal, wenn es aus dem Papierkorb zurückkommt oder endgültig gelöscht wird: was es war, wann und wo. dieser Verlauf behält nie, was darin war.
 
-journal.window.settings.visible.text.abort.parakeet.model.work.if.it = Modellarbeit von { $slot1 } abbrechen, wenn sie diese Zeitüberschreitung überschreitet
+journal.window.settings.visible.text.abort.parakeet.model.work.if.it = Verarbeitung mit { $slot1 } nach dieser Zeit abbrechen
 
-journal.window.settings.visible.text.about.this.many.for.each.screen = etwa so viele je Bildschirm, in jeder Aufnahme von 5 Minuten. mehr Einzelbilder bedeuten mehr Detail und mehr Token.
+journal.window.settings.visible.text.about.this.many.for.each.screen = ungefähr so viele Bilder pro Bildschirm in jeder 5-Minuten-Aufnahme. mehr Bilder liefern mehr Details und brauchen mehr Token.
 
 journal.window.settings.visible.text.action.log = Aktionsprotokoll
 
 journal.window.settings.visible.text.add.activity = Aktivität hinzufügen
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = Agenten, die du mit deinem Journal verbindest, können das Profilbild einer Person empfangen, und ein vorgeschlagenes kommt als vorgeschlagen gekennzeichnet an. du kannst Profilbilder für jeden Agenten ausschalten. ein verbundener Agent, der nur manche Facetten sehen darf, bekommt eines nur, wenn es aus einer Besprechung in einer davon stammt.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = verbundene Agenten können Profilbilder erhalten. Vorschläge sind als solche markiert. du kannst Profilbilder je Agent ausschalten. darf ein Agent nur bestimmte Facetten sehen, bekommt er ein Bild nur aus einer Besprechung in einer dieser Facetten.
 
 journal.window.settings.visible.text.ai = KI
 
@@ -3578,7 +3578,7 @@ journal.window.settings.visible.text.categories = Kategorien
 
 journal.window.settings.visible.text.checking = wird geprüft…
 
-journal.window.settings.visible.text.choose.a.lucide.override.or.keep = wähle eine { $slot1 }-Überschreibung oder verwende das Emoji weiter
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = wähle ein Symbol aus { $slot1 } oder verwende weiter das Emoji
 
 journal.window.settings.visible.text.choose.whether.to.keep.your.original = wähle, ob du dein Original-Audio, dein Video und deine Bildschirmbilder behältst oder sie nach der Verarbeitung zur Entfernung auflistest.
 
@@ -3590,29 +3590,29 @@ journal.window.settings.visible.text.click.to.change.emoji = zum Ändern des Emo
 
 journal.window.settings.visible.text.click.to.choose.a.color = zum Auswählen einer Farbe klicken
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = geschlossen: nur dein Konto auf diesem Computer kann dein Journal öffnen. andere Konten sehen eine Seite, die nichts daraus zeigt. Programme, die als Dienst, als anderes Konto oder in WSL laufen, können es nicht erreichen. Agenten, die du verbunden hast, und Geräte, die du gekoppelt hast, behalten ihren eigenen Zugriff. ein Administrator auf diesem Computer kann den Ordner deines Journals weiterhin erreichen.
+journal.window.settings.visible.text.closed.only.your.account.on.this = geschlossen: nur dein Konto an diesem Computer kann dein Journal öffnen. andere Konten sehen eine Seite ohne Journalinhalte. Programme als Dienst, unter anderen Konten oder in WSL haben keinen Zugriff. verbundene Agenten und gekoppelte Geräte behalten ihren Zugriff. lokale Administratoren können weiterhin auf deinen Journalordner zugreifen.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = geschlossen: um dein Journal in einem Browser zu öffnen, verwende einen Einmallink aus der journal-App auf einem Mac oder aus solstone journal open. andere Konten auf diesem Computer sehen eine Seite, die nichts aus deinem Journal zeigt.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = geschlossen: öffne dein Journal im Browser mit einem Einmallink aus der Journal-App auf dem Mac oder mit solstone journal open. andere Konten auf diesem Computer sehen eine Seite ohne Journalinhalte.
 
 journal.window.settings.visible.text.color = Farbe
 
 journal.window.settings.visible.text.comma.separated.alternative.names.that.may = durch Kommas getrennte alternative Namen, die in Transkripten vorkommen können
 
-journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = durch Kommas getrennte E-Mail-Adressen zur Teilnehmererkennung
+journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = durch Kommas getrennte E-Mail-Adressen, um Teilnehmende zu erkennen
 
-journal.window.settings.visible.text.confidential.processing.needs = Bedarf der vertraulichen Verarbeitung
+journal.window.settings.visible.text.confidential.processing.needs = vertrauliche Verarbeitung erfordert
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = automatischen Abgleich von Material von externen Geräten konfigurieren.
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = Dienst-Token für Importe konfigurieren. Token werden in der Konfiguration deines Journals gespeichert.
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = konfigurieren, welche Aktivitäten für diese Facette beobachtet werden.
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = lege fest, welche Aktivitäten für diese Facette erfasst werden.
 
 journal.window.settings.visible.text.copied = kopiert
 
 journal.window.settings.visible.text.copy = kopieren
 
-journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = welche Auswahl gespeichert ist, wurde nicht bestätigt. lade die Seite neu, um zu prüfen.
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = gespeicherte Auswahl unklar. lade die Seite neu und prüfe sie.
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = das Kopieren ist nicht gelungen. wähle den Text aus und kopiere ihn.
 
@@ -3620,7 +3620,7 @@ journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $
 
 journal.window.settings.visible.text.couldn.t.load.devices.try.again = Geräte konnten nicht geladen werden. versuch es noch einmal.
 
-journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = { $slot1 } konnte nicht geladen werden. öffne die Abgleicheinstellungen erneut, um es noch einmal zu versuchen.
+journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = { $slot1 } konnte nicht geladen werden. öffne die Abgleicheinstellungen erneut.
 
 journal.window.settings.visible.text.couldn.t.load.your.versions.try = deine Versionen konnten nicht geladen werden. versuch es noch einmal.
 
@@ -3672,9 +3672,9 @@ journal.window.settings.visible.text.errors = Fehler
 
 journal.window.settings.visible.text.facet = Facette
 
-journal.window.settings.visible.text.facet.description.appearance.hint = sagt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag zwischen den Facetten einordnen kann. doppelklicke oder drücke die Eingabetaste zum Bearbeiten.
+journal.window.settings.visible.text.facet.description.appearance.hint = zeigt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann. zum Bearbeiten doppelklicken oder die Eingabetaste drücken.
 
-journal.window.settings.visible.text.facet.description.hint = sagt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag zwischen den Facetten einordnen kann.
+journal.window.settings.visible.text.facet.description.hint = sagt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann.
 
 journal.window.settings.visible.text.facet.icon.hint = angezeigt in Einstellungen, Aktivitäten, Start, Entitäten und Agenten.
 
@@ -3686,11 +3686,11 @@ journal.window.settings.visible.text.facets.keep.parts.of.your.life = Facetten h
 
 journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = Facetten halten Teile deines Lebens in einem Journal getrennt, etwa Arbeit und Zuhause, ohne zwei Journale zu brauchen.
 
-journal.window.settings.visible.text.failed.to.load.facets = das Laden der Facetten ist nicht gelungen.
+journal.window.settings.visible.text.failed.to.load.facets = Facetten konnten nicht geladen werden.
 
 journal.window.settings.visible.text.from.now.on.after.each.recording = von jetzt an löscht dein Journal nach der Verarbeitung jeder Aufnahme das Originalaudio endgültig. deine Wörter, wann du sie gesagt hast und wer gesprochen hat, werden behalten. manche deiner Wörter können fehlen, und die lassen sich nicht zurückholen.
 
-journal.window.settings.visible.text.how.long.things.wait.in.the = wie lange Dinge im Papierkorb warten, bevor sie endgültig gelöscht werden. was schon im Papierkorb ist, behält sein Datum.
+journal.window.settings.visible.text.how.long.things.wait.in.the = wie lange Einträge im Papierkorb bleiben, bevor sie endgültig gelöscht werden. vorhandene Einträge behalten ihr Datum.
 
 journal.window.settings.visible.text.how.much.each.kind.of.screen = wie viel jede Art von Bildschirm zählt, und die Anweisungen, denen das Modell folgt, wenn es einen liest. doppelklicke eine Anweisung, um sie zu bearbeiten.
 
@@ -3728,7 +3728,7 @@ journal.window.settings.visible.text.local.access.is.closed = lokaler Zugriff is
 
 journal.window.settings.visible.text.local.access.is.open = lokaler Zugriff ist offen.
 
-journal.window.settings.visible.text.local.speech.uses.parakeet = lokales Gesprochenes verwendet { $slot1 }.
+journal.window.settings.visible.text.local.speech.uses.parakeet = die lokale Spracherkennung nutzt { $slot1 }.
 
 journal.window.settings.visible.text.log.retention.is.off.operational.logs = die Protokollaufbewahrung ist aus. Betriebsprotokolle werden auf unbestimmte Zeit behalten.
 
@@ -3780,7 +3780,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = heute kein Gespr
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = nichts Neues zum Hinzufügen zur Liste.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = seit dem Start hat auf diesem Computer nichts ohne Browser dein Journal erreicht.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = seit dem Start deines Journals gab es von diesem Computer keinen Zugriff ohne Browser.
 
 journal.window.settings.visible.text.notifications = Benachrichtigungen
 
@@ -3794,13 +3794,13 @@ journal.window.settings.visible.text.overview = Überblick
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } und sein Sprachmodell werden mit dem Journal geliefert und laufen auf dem Prozessor deines{ $slot2 }{ $slot3 }Computers, es ist also nichts zu installieren. siehe { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf diesem Mac zu transkribieren
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf diesem Mac zu transkribieren.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } holt zwei Artefakte in den Anbieter-Zwischenspeicher dieses Journals, bevor es{ $slot2 }{ $slot3 }laufen kann, beide von { $slot4 }: die { $slot5 }-Server-Binärdatei ({ $slot6 }){ $slot7 }{ $slot8 }und das Sprachmodell ({ $slot9 }). siehe { $slot10 }. installieren mit
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } läuft auf diesem Gerät. sein Sprachmodell wird mit der App geliefert.
 
-journal.window.settings.visible.text.personal.notes.covers.the.notes.you = Persönliche Notizen umfasst Notizen, die dir gehören oder mit dir geteilt sind. bei { $slot1 } muss ein Admin den API-Zugriff vielleicht zuerst erlauben.
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Persönliche Notizen" umfasst eigene und mit dir geteilte Notizen. bei { $slot1 } muss ein Admin den API-Zugriff eventuell erst erlauben.
 
 journal.window.settings.visible.text.platform.default = Plattformstandard:
 
@@ -3832,7 +3832,7 @@ journal.window.settings.visible.text.see.in.health = im Zustand ansehen ›
 
 journal.window.settings.visible.text.segments = Segmente
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = Spracherkennungs-backend und Verarbeitungseinstellungen.
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = Backend und Verarbeitungseinstellungen für die Spracherkennung.
 
 journal.window.settings.visible.text.speech.to.text.engine.to.use = Spracherkennungs-Engine für die Transkription
 
@@ -3842,11 +3842,11 @@ journal.window.settings.visible.text.sync.and.import.plaud.material.every = { $s
 
 journal.window.settings.visible.text.system = { $slot1 }(System)
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = Gesichtsmerkmale, mit denen es Personen unterscheidet, bleiben in deinem Journal. nie an die Agenten, die du verbindest, gesendet; nur ein Profilbild wird gesendet.
+journal.window.settings.visible.text.the.face.details.it.uses.to = Gesichtsmerkmale, mit denen es Personen unterscheidet, bleiben in deinem Journal. verbundene Agenten erhalten diese Daten nie. gesendet wird nur ein Profilbild.
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = die Wörter sind gespeichert, aber das Originalaudio ist noch nicht gelöscht. dein Journal versucht es noch einmal.
 
-journal.window.settings.visible.text.these.programs.reached.your.journal.without = diese Programme haben dein Journal seit dem Start ohne Browser erreicht und funktionieren nicht mehr, bis sie aktualisiert sind:
+journal.window.settings.visible.text.these.programs.reached.your.journal.without = diese Programme haben seit dem Start deines Journals ohne Browser darauf zugegriffen. sie funktionieren erst nach einem Update wieder:
 
 journal.window.settings.visible.text.things.you.delete.wait.here.until = was du löschst, wartet hier bis zum Datum daneben, dann wird es endgültig gelöscht. das Wiederherstellen legt es zurück in dein Journal.
 
@@ -3868,7 +3868,7 @@ journal.window.settings.visible.text.try.again = erneut versuchen
 
 journal.window.settings.visible.text.turn.this.on.if.you.want = schalte das ein, wenn du eine lokale Kopie der Originale in deinem Journal willst.
 
-journal.window.settings.visible.text.turning.this.off.stops.new.reading = das Ausschalten stoppt neues Lesen.
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = wenn du das ausschaltest, wird kein neues Material gelesen.
 
 journal.window.settings.visible.text.unavailable = nicht verfügbar
 
@@ -3892,13 +3892,13 @@ journal.window.settings.visible.text.you.can.change.all.of.these.later = du kann
 
 journal.window.settings.visible.text.you.can.change.both.later = du kannst beides später ändern.
 
-journal.window.settings.visible.text.your.browser.your.programs.and.the = dein Browser, deine Programme und die Agenten, die du verbunden hast, funktionieren weiter. Programme, die als Dienst, als anderes Konto oder in WSL laufen, erreichen dein Journal nicht.
+journal.window.settings.visible.text.your.browser.your.programs.and.the = dein Browser, deine Programme und verbundene Agenten funktionieren weiter. Programme als Dienst, unter einem anderen Konto oder in WSL haben keinen Zugriff auf dein Journal.
 
 journal.window.settings.visible.text.your.choice.could.not.be.saved = deine Auswahl konnte nicht gespeichert werden. bitte versuch es noch einmal.
 
-journal.window.settings.visible.text.your.full.legal.or.formal.name = dein vollständiger rechtlicher oder formeller Name
+journal.window.settings.visible.text.your.full.legal.or.formal.name = dein vollständiger amtlicher oder formeller Name
 
-journal.window.settings.visible.text.your.granola.meetings.come.into.your = deine { $slot1 }-Besprechungen kommen zu den Zeiten, zu denen sie stattfanden, in dein Journal, mit ihren Transkripten und Notizen. neue und bearbeitete folgen innerhalb einer Stunde.
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = deine Besprechungen aus { $slot1 } erscheinen mit Transkripten und Notizen zum jeweiligen Termin im Journal. neue und geänderte Besprechungen folgen innerhalb einer Stunde.
 
 journal.window.settings.visible.text.your.identity.information.used.in.ai = deine Identitätsangaben, verwendet in KI-Vorlagen und bei der Transkription.
 
@@ -3910,7 +3910,7 @@ journal.window.settings.visible.text.your.meetings.stay.in.your.journal = deine 
 
 journal.window.settings.visible.text.your.past.meeting.recordings.are.read = deine bisherigen Besprechungsaufnahmen werden nach und nach im Hintergrund gelesen, solange sie noch in deinem Journal sind.
 
-journal.window.settings.visible.text.your.people.their.names.and.your = deine Personen, ihre Namen und deine Aufnahmen bleiben. eine zuvor erstellte Sicherung kann noch Gesichtsdaten halten.
+journal.window.settings.visible.text.your.people.their.names.and.your = deine Personen, ihre Namen und deine Aufnahmen bleiben erhalten. eine frühere Sicherung kann noch Gesichtsdaten enthalten.
 
 journal.window.settings.vision.category.label.browsing = Surfen
 
@@ -3944,13 +3944,13 @@ journal.window.settings.vision.category.raise = anheben{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = zurücksetzen{ $slot1 }{ $label }{ $slot2 }auf den Standard
 
-journal.window.settings.vision.detail.categories.must.be.an.object = Kategorien müssen ein Objekt sein
+journal.window.settings.vision.detail.categories.must.be.an.object = categories muss ein Objekt sein
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = Kategoriekonfiguration muss ein Objekt sein
 
 journal.window.settings.vision.detail.each.redact.rule.must.be.characters = jede Schwärzungsregel muss 200 Zeichen oder weniger haben
 
-journal.window.settings.vision.detail.extraction = Extraktion für{ $slot1 }{ $name }{ $slot2 }muss eine Zeichenkette sein
+journal.window.settings.vision.detail.extraction = extraction für{ $slot1 }{ $name }{ $slot2 }muss eine Zeichenkette sein
 
 journal.window.settings.vision.detail.importance = Ungültige Wichtigkeit für{ $slot1 }{ $name }:{ $slot2 }{ $importance }. Muss einer dieser Werte sein: { $slot3 }
 
@@ -4067,9 +4067,9 @@ journal.window.system.health.backlog.day.repairing.itself.check.back.soon = repa
 
 journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = bei ChatGPT abgemeldet. melde dich auf der Seite Denken erneut an
 
-journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = das KI-Modell hat seine ganze Antwort fürs Denken verbraucht. versuch ein anderes Modell auf der Seite Denken
+journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = das KI-Modell hat die ganze Antwort fürs Denken genutzt. versuch ein anderes Modell auf der Seite Denken
 
-journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = der KI-Anbieter hat eine Anfrage abgelehnt. ein erneuter Versuch hilft nicht; das ist ein Defekt zum Melden.
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = der KI-Anbieter hat eine Anfrage abgelehnt. erneut versuchen hilft nicht. melde diesen Fehler.
 
 journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = der KI-Anbieter war nicht erreichbar. versuch es noch einmal
 
@@ -4081,7 +4081,7 @@ journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.actio
 
 journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = dein KI-Anbieter hat deinen Schlüssel abgelehnt. prüf ihn auf der Seite Denken
 
-journal.window.system.health.backlog.verdict.age.unknown = ohne verlässliche Zeit der letzten Statusaktualisierung kann dein Journal nicht sagen, ob es auf dem neuesten Stand ist.
+journal.window.system.health.backlog.verdict.age.unknown = ohne verlässlichen Zeitpunkt der letzten Statusmeldung weiß dein Journal nicht, ob alles aufgeholt ist.
 
 journal.window.system.health.backlog.verdict.all.caught.up = dein Journal ist ganz auf dem neuesten Stand.
 
@@ -4113,7 +4113,7 @@ journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
        *[other] es ist unklar, ob dein Journal auf dem neuesten Stand ist; die letzte Aktualisierung war vor { $count } Stunden.
     }
 
-journal.window.system.health.backlog.verdict.stale.unknown = ohne verlässliche Zeit der letzten Statusaktualisierung kann dein Journal nicht sagen, ob es auf dem neuesten Stand ist.
+journal.window.system.health.backlog.verdict.stale.unknown = ohne verlässlichen Zeitpunkt der letzten Statusmeldung weiß dein Journal nicht, ob alles aufgeholt ist.
 
 journal.window.system.health.backlog.verdict.stuck = { $quantity ->
         [one] auf dem neuesten Stand bis auf 1 Tag, der Hilfe braucht.
@@ -4123,13 +4123,13 @@ journal.window.system.health.backlog.verdict.stuck = { $quantity ->
 journal.window.system.health.backlog.verdict.unclear.now = es ist unklar, ob dein Journal gerade auf dem neuesten Stand ist.
 
 journal.window.system.health.index.behind.count = { $quantity ->
-        [one] die Suche holt 1 Änderung in deinem Journal auf.
-       *[other] die Suche holt { $count } Änderungen in deinem Journal auf.
+        [one] die Suche übernimmt noch 1 Änderung aus deinem Journal.
+       *[other] die Suche übernimmt noch { $count } Änderungen aus deinem Journal.
     }
 
 journal.window.system.health.index.building = die Suche wird noch aufgebaut.
 
-journal.window.system.health.index.catching.up = die Suche holt zu deinem Journal auf.
+journal.window.system.health.index.catching.up = die Suche übernimmt noch Änderungen aus deinem Journal.
 
 journal.window.system.health.index.check.overdue = die tägliche Prüfung der Suche ist seit über zwei Tagen nicht fertig, deshalb können manche Änderungen in der Suche fehlen.
 
@@ -4137,7 +4137,7 @@ journal.window.system.health.index.classification.stalled = die Suche hat aufgeh
 
 journal.window.system.health.index.damage.check = die Suche hat ein Problem mit ihrem Index gefunden und prüft ihn.
 
-journal.window.system.health.index.failed.deletions = manche entfernte Einträge konnten nicht aus der Suche herausgenommen werden.
+journal.window.system.health.index.failed.deletions = manche entfernten Einträge ließen sich nicht aus der Suche entfernen.
 
 journal.window.system.health.index.failed.files = manche Journalaktualisierungen konnten der Suche nicht hinzugefügt werden.
 
@@ -4147,7 +4147,7 @@ journal.window.system.health.index.ok = die Suche ist mit deinem Journal auf dem
 
 journal.window.system.health.index.queued.unavailable = die Suche kann ihre Aktualisierungen in der Warteschlange gerade nicht prüfen.
 
-journal.window.system.health.index.repair = die Suche hat aufgehört zu aktualisieren und braucht eine Reparatur.
+journal.window.system.health.index.repair = die Suche wird nicht mehr aktualisiert und muss repariert werden.
 
 journal.window.system.health.index.repeated.rebuild = die Suche musste sich in dieser Woche mehr als einmal neu aufbauen, was heißen kann, dass die Festplatte versagt.
 
@@ -4158,13 +4158,13 @@ journal.window.system.health.index.retained.count = { $quantity ->
 
 journal.window.system.health.index.unreadable = die Suche kann ihren Index gerade nicht lesen.
 
-journal.window.system.health.not.yet.engine = dein Journal fängt mit dem Aufholen an, sobald du wählst, wo das Denken stattfindet.
+journal.window.system.health.not.yet.engine = sobald du wählst, wo das Denken stattfindet, holt dein Journal ausstehende Arbeit nach.
 
-journal.window.system.health.not.yet.engine.byo = dein Journal fängt mit dem Aufholen an, sobald dein eigenes Modell eingerichtet ist.
+journal.window.system.health.not.yet.engine.byo = dein Journal holt ausstehende Arbeit nach, sobald dein eigenes Modell eingerichtet ist.
 
-journal.window.system.health.not.yet.engine.local = dein Journal fängt mit dem Aufholen an, sobald lokales Denken eingerichtet ist.
+journal.window.system.health.not.yet.engine.local = dein Journal holt ausstehende Arbeit nach, sobald lokales Denken eingerichtet ist.
 
-journal.window.system.health.not.yet.engine.spp = dein Journal fängt mit dem Aufholen an, sobald vertrauliche Verarbeitung eingerichtet ist.
+journal.window.system.health.not.yet.engine.spp = dein Journal holt ausstehende Arbeit nach, sobald vertrauliche Verarbeitung eingerichtet ist.
 
 journal.window.system.health.not.yet.first.night = du siehst nach seiner ersten Nacht, ob dein Journal auf dem neuesten Stand ist.
 

@@ -10,6 +10,6 @@ push.proof.state = { $state ->
    *[waiting] పరీక్ష కోసం వేచి ఉంది.
 }
 
-push.test.body = మీ జర్నల్ నుండి పరీక్ష నోటిఫికేషన్.
+push.test.body = మీ జర్నల్ నుంచి పరీక్ష నోటిఫికేషన్.
 
 push.test.title = solstone

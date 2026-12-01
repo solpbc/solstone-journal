@@ -10,7 +10,7 @@ journal.cli.backfill.flags.missing = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.backfill.flags.unknown = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $argument }
 
-journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }ఖాళీ ప్రాసెసింగ్ నమోదులను ఇరుక్కున్న హెడర్-మాత్రమే స్థానిక{ $line_break }{ $handlers } అవుట్‌పుట్‌లపై బ్యాక్‌ఫిల్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }రోజు { $date_format } ఫార్మాట్‌లో; డిఫాల్ట్‌గా అన్ని రోజులు{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }అర్హమైన { $jsonl_format } హెడర్‌లను ఖాళీ ప్రాసెసింగ్ నమోదులతో మళ్ళీ రాయండి{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }మార్పులు రాయకుండా అర్హమైన అవుట్‌పుట్‌ల ప్రివ్యూ చూడండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }డీబగ్ లాగింగ్ ఎనేబుల్ చేయండి
+journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }కేవలం హెడర్‌తో ఆగిపోయిన స్థానిక{ $line_break }{ $handlers } అవుట్‌పుట్‌లకు ఖాళీ ప్రాసెసింగ్ నమోదులను బ్యాక్‌ఫిల్ చేయండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }సహాయం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }రోజు { $date_format } ఫార్మాట్‌లో (ఇవ్వకపోతే అన్ని రోజులు){ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }అర్హమైన { $jsonl_format } హెడర్‌లను ఖాళీ నమోదులతో మళ్ళీ రాయండి{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }మార్పులు రాయకుండా అర్హమైన అవుట్‌పుట్‌లు చూడండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
 journal.cli.backfill.identity.ambiguous = పేరు "{ $default_stream }" ఉన్న ప్రవాహ డైరెక్టరీ నమోదు గుర్తింపుగా రాయలేం: { $path }
 
@@ -46,7 +46,7 @@ journal.cli.brain.check.config = ఆలోచన సరిచూపు విఫ
 
 journal.cli.brain.check.failure = ఆలోచన సరిచూపు విఫలమైంది: { $detail }
 
-journal.cli.brain.check.fingerprint.options = ఊహించిన యాక్టివ్ ఫింగర్‌ప్రింట్ మరియు ఊహించిన లేకపోవడం రెండూ కలిసి ఉండవు
+journal.cli.brain.check.fingerprint.options = యాక్టివ్ ఫింగర్‌ప్రింట్ ఉండాలనే, ఉండకూడదనే షరతులు రెండూ ఇవ్వలేరు
 
 journal.cli.brain.check.key.missing = ప్రొవైడర్‌కు కీ అవసరం, మరియు మీ జర్నల్ ఫలితం సేవ్ అయిందని నిర్ధారించలేకపోయింది.
 
@@ -60,21 +60,21 @@ journal.cli.brain.heading.blocked = ఆలోచన బ్లాక్ అయి
 
 journal.cli.brain.heading.blocked.component = ఆలోచన బ్లాక్ అయింది: { $reason } ({ $component })
 
-journal.cli.brain.heading.checking = ఆలోచన సరిచూస్తోంది: { $reason }
+journal.cli.brain.heading.checking = ఆలోచనను సరిచూస్తున్నారు: { $reason }
 
-journal.cli.brain.heading.checking.component = ఆలోచన సరిచూస్తోంది: { $reason } ({ $component })
+journal.cli.brain.heading.checking.component = ఆలోచనను సరిచూస్తున్నారు: { $reason } ({ $component })
 
 journal.cli.brain.heading.other = ఆలోచన { $state }: { $reason }
 
 journal.cli.brain.heading.other.component = ఆలోచన { $state }: { $reason } ({ $component })
 
-journal.cli.brain.heading.unhealthy = ఆలోచన సరిగా లేదు: { $reason }
+journal.cli.brain.heading.unhealthy = ఆలోచన పని చేయడం లేదు: { $reason }
 
-journal.cli.brain.heading.unhealthy.component = ఆలోచన సరిగా లేదు: { $reason } ({ $component })
+journal.cli.brain.heading.unhealthy.component = ఆలోచన పని చేయడం లేదు: { $reason } ({ $component })
 
-journal.cli.brain.heading.unknown = ఆలోచన తెలియదు: { $reason }
+journal.cli.brain.heading.unknown = ఆలోచన స్థితి తెలియదు: { $reason }
 
-journal.cli.brain.heading.unknown.component = ఆలోచన తెలియదు: { $reason } ({ $component })
+journal.cli.brain.heading.unknown.component = ఆలోచన స్థితి తెలియదు: { $reason } ({ $component })
 
 journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $json_format } సాదా అవుట్‌పుట్ బదులు ఇవ్వండి{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
 
@@ -90,7 +90,7 @@ journal.cli.brain.hold.invalid.provider = మద్దతు లేని క్
 
 journal.cli.brain.hold.root.changed = అంగీకరించబడిన జర్నల్ రూట్ మారింది
 
-journal.cli.brain.hold.superseded = క్రెడెన్షియల్ సరిచూపు సూపర్‌సీడ్ అయింది
+journal.cli.brain.hold.superseded = క్రెడెన్షియల్ సరిచూపు స్థానంలో కొత్త సరిచూపు వచ్చింది
 
 journal.cli.brain.hold.unavailable = క్రెడెన్షియల్ హోల్డ్ స్థితి అందుబాటులో లేదు
 
@@ -198,7 +198,7 @@ journal.cli.brain.validation.non.ok.evidence.requires.reason = ok కాని �
 
 journal.cli.brain.validation.not.attempted.is.only.valid.for.generate = { $token_not_attempted } generate కోసం మాత్రమే చెల్లుతుంది
 
-journal.cli.brain.validation.not.attempted.reason.must.repeat.causal.prerequisite.reason = { $token_not_attempted } కారణం కారణాత్మక ముందస్తు షరతు కారణాన్ని మళ్ళీ చెప్పాలి
+journal.cli.brain.validation.not.attempted.reason.must.repeat.causal.prerequisite.reason = { $token_not_attempted } కారణం దానికి దారితీసిన ముందస్తు షరతు కారణమే కావాలి
 
 journal.cli.brain.validation.not.attempted.requires.a.non.ok.prerequisite = { $token_not_attempted } కోసం ok కాని ముందస్తు షరతు అవసరం
 
@@ -310,7 +310,7 @@ journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = న
 
 journal.cli.brain.writer.rejection.receipt.root.provider.changed = నిరాకరణ రసీదు రూట్/ప్రొవైడర్ మారింది
 
-journal.cli.brain.writer.settled.credential.observation.changed.during.work = పని సమయంలో సెటిల్ అయిన క్రెడెన్షియల్ పరిశీలన మారింది
+journal.cli.brain.writer.settled.credential.observation.changed.during.work = పని జరుగుతుండగా ఖరారైన క్రెడెన్షియల్ పరిశీలన మారింది
 
 journal.cli.brain.writer.validation.result.does.not.match.its.credential = సరిచూపు ఫలితం దాని క్రెడెన్షియల్‌తో సరిపోలేదు
 
@@ -320,9 +320,9 @@ journal.cli.depict.admission = జర్నల్ ప్రాసెస్ అ�
 
 journal.cli.depict.admission.binding.mismatch = లాంచ్ ఇన్‌స్టాలేషన్ బైండింగ్ సరిపోలలేదు
 
-journal.cli.depict.admission.birth.invalid = { $linux } ప్రాసెస్ ప్రారంభంలో { $boot } ఆకృతి తప్పు
+journal.cli.depict.admission.birth.invalid = { $linux } ప్రాసెస్ ప్రారంభ వివరాల్లో { $boot } ఆకృతి తప్పు
 
-journal.cli.depict.admission.birth.position = { $linux } ప్రాసెస్ ప్రారంభంలో { $boot } ఆకృతి తప్పు, పంక్తి { $line } నిలువు { $column } వద్ద
+journal.cli.depict.admission.birth.position = { $linux } ప్రాసెస్ ప్రారంభ వివరాలు: { $boot } ఆకృతి తప్పు, పంక్తి { $line }, నిలువు వరుస { $column }
 
 journal.cli.depict.admission.byte.count = లాంచ్ పైప్ చెల్లని బైట్ సంఖ్య ఇచ్చింది
 
@@ -332,7 +332,7 @@ journal.cli.depict.admission.commit.mismatch = లాంచ్ అంగీక�
 
 journal.cli.depict.admission.deadline.elapsed = లాంచ్ గడువు దాటింది
 
-journal.cli.depict.admission.deadline.invalid = గడువు అయిన లేదా చెల్లని { $windows } లాంచ్ గడువు
+journal.cli.depict.admission.deadline.invalid = { $windows } లాంచ్ గడువు ముగిసింది లేదా చెల్లదు
 
 journal.cli.depict.admission.descriptor.encoding = { $unicode } కాని { $windows } లాంచ్ డిస్క్రిప్టర్
 
@@ -394,7 +394,7 @@ journal.cli.depict.admission.identity.io.storage.lock = గుర్తింప
 
 journal.cli.depict.admission.identity.io.storage.open = నిల్వ డైరెక్టరీ తెరవడం: { $error }
 
-journal.cli.depict.admission.identity.local.encoding = { $local_data } తెలిసిన ఫోల్డర్ చెల్లుబాటు అయ్యే { $utf } కాదు
+journal.cli.depict.admission.identity.local.encoding = { $local_data } ఫోల్డర్ పాత్‌లో { $utf } ఎన్‌కోడింగ్ చెల్లదు
 
 journal.cli.depict.admission.identity.marker.content = అడాప్షన్ గుర్తులో చెల్లని కంటెంట్ ఉంది
 
@@ -406,11 +406,11 @@ journal.cli.depict.admission.identity.marker.size = అడాప్షన్ గ
 
 journal.cli.depict.admission.identity.namespace.child = తెలియని నేమ్‌స్పేస్ చైల్డ్
 
-journal.cli.depict.admission.identity.owner.poisoned = ఓనర్ కోఆర్డినేటర్ పాయిజన్ అయింది
+journal.cli.depict.admission.identity.owner.poisoned = ఓనర్ కోఆర్డినేటర్ సురక్షిత స్థితిలో లేదు
 
 journal.cli.depict.admission.identity.path.device = { $windows } వర్బాటిమ్ మరియు పరికర పాత్‌లు అంగీకరించబడవు
 
-journal.cli.depict.admission.identity.path.encoding = { $windows } పాత్ చెల్లుబాటు అయ్యే { $utf } కాదు
+journal.cli.depict.admission.identity.path.encoding = { $windows } పాత్‌లో { $utf } ఎన్‌కోడింగ్ చెల్లదు
 
 journal.cli.depict.admission.identity.path.escape = { $windows } పాత్ తన అబ్సల్యూట్ రూట్‌ను దాటి వెళ్తుంది
 
@@ -436,9 +436,9 @@ journal.cli.depict.admission.identity.storage.directory = నిల్వ పా
 
 journal.cli.depict.admission.identity.storage.file = నిల్వ పాత్ సాధారణ ఫైల్ కాదు
 
-journal.cli.depict.admission.identity.storage.reparse = నిల్వ పాత్ రీపార్స్ పాయింట్
+journal.cli.depict.admission.identity.storage.reparse = నిల్వ పాత్ ఒక రీపార్స్ పాయింట్
 
-journal.cli.depict.admission.identity.tombstoned = ఇన్‌స్టాలేషన్ గుర్తింపు నమోదు Tombstone గా గుర్తించబడింది
+journal.cli.depict.admission.identity.tombstoned = ఇన్‌స్టాలేషన్ గుర్తింపు నమోదుకు Tombstone గుర్తు ఉంది
 
 journal.cli.depict.admission.nonce = చెల్లని లాంచ్ endpoint nonce
 
@@ -450,11 +450,11 @@ journal.cli.depict.admission.parent.mismatch = లాంచ్ సర్వర�
 
 journal.cli.depict.admission.parent.provenance = చెల్లని పేరెంట్ లాంచ్ ప్రావెనెన్స్
 
-journal.cli.depict.admission.peer.unverified = లాంచ్ పైప్ పీర్ ధృవీకరించదగ్గ సజీవ స్థితిలో లేదు
+journal.cli.depict.admission.peer.unverified = లాంచ్ పైప్ పీర్ ఇంకా నడుస్తోందో నిర్ధారించలేకపోయింది
 
 journal.cli.depict.admission.process.creation = ప్రస్తుత { $windows } ప్రాసెస్ సృష్టి { $filetime } అందుబాటులో లేదు
 
-journal.cli.depict.admission.process.signaled = ప్రస్తుత { $windows } ప్రాసెస్ సిగ్నల్ అయింది
+journal.cli.depict.admission.process.signaled = ప్రస్తుత { $windows } ప్రాసెస్ ముగిసింది
 
 journal.cli.depict.admission.provenance = చెల్లని లాంచ్ ప్రావెనెన్స్
 
@@ -484,9 +484,9 @@ journal.cli.depict.admission.wait.deadline.incomplete = లాంచ్ గడ�
 
 journal.cli.depict.admission.wait.incomplete = లాంచ్ { $io } వేచి ఉండటం విఫలమైంది: { $error }; { $io } క్లీనప్ పూర్తి కాలేదు మరియు నిలిపి ఉంచబడింది
 
-journal.cli.depict.detection.unavailable = వస్తువు గుర్తించడం అందుబాటులో లేదు. `{ $command }` రన్ చేయండి, { $engine } అసెట్‌లను సరిచూడటానికి లేదా బాగుచేయడానికి.
+journal.cli.depict.detection.unavailable = వస్తువుల గుర్తింపు అందుబాటులో లేదు. { $engine } అసెట్‌లను సరిచూడటానికి లేదా బాగుచేయడానికి `{ $command }` రన్ చేయండి.
 
-journal.cli.depict.detection.unavailable.windows =వస్తువు గుర్తించడం అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.depict.detection.unavailable.windows = వస్తువుల గుర్తింపు అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.depict.help = usage: { $syntax }
 
@@ -512,27 +512,27 @@ journal.cli.describe.path.config = జర్నల్ పాత్ చదవల�
 
 journal.cli.describe.path.home = హోమ్ డైరెక్టరీ రిజల్వ్ చేయలేకపోయింది: { $reason }
 
-journal.cli.describe.pipeline.flat.bound = బైండ్ అయిన డైరెక్టరీ పేరు ఉంది మరియు అది డైరెక్టరీ కాదు
+journal.cli.describe.pipeline.flat.bound = బైండ్ అయిన పేరు ఉంది, కానీ అది డైరెక్టరీ కాదు
 
-journal.cli.describe.pipeline.flat.create.flat.directory.child = { $path } కోసం ఫ్లాట్ డైరెక్టరీ చైల్డ్ సృష్టించడం విఫలమైంది: { $detail }
+journal.cli.describe.pipeline.flat.create.flat.directory.child = ఫ్లాట్ డైరెక్టరీలో { $path } సృష్టించడం విఫలమైంది: { $detail }
 
-journal.cli.describe.pipeline.flat.normal = పేరు ఒక నార్మల్ కాంపోనెంట్ అయి ఉండాలి
+journal.cli.describe.pipeline.flat.normal = పేరు ఒకే నార్మల్ పాత్ కాంపోనెంట్ అయి ఉండాలి
 
 journal.cli.describe.pipeline.flat.read.flat.directory.identity = { $path } కోసం ఫ్లాట్ డైరెక్టరీ గుర్తింపు చదవడం విఫలమైంది: { $detail }
 
-journal.cli.describe.pipeline.flat.relative = పాత్ ఖాళీ కాని నార్మల్ పోర్టబుల్ కాంపోనెంట్‌ల సీక్వెన్స్ అయి ఉండాలి
+journal.cli.describe.pipeline.flat.relative = పాత్‌లో ఒకటి లేదా ఎక్కువ కాంపోనెంట్‌లు ఉండాలి. అవన్నీ నార్మల్, పోర్టబుల్ అయి ఉండాలి
 
 journal.cli.describe.pipeline.flat.revalidate.flat.directory = { $path } కోసం ఫ్లాట్ డైరెక్టరీని మళ్ళీ సరిచూడటం విఫలమైంది: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = { $path } కోసం ఫ్లాట్ డైరెక్టరీ డిసెండెంట్ stat విఫలమైంది: { $detail }
+journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = ఫ్లాట్ డైరెక్టరీలోని { $path } కోసం stat విఫలమైంది: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = { $path } కోసం ఫ్లాట్ డైరెక్టరీకి చెందిన తెరిచిన డిసెండెంట్ stat విఫలమైంది: { $detail }
+journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = ఫ్లాట్ డైరెక్టరీలో తెరిచిన { $path } కోసం stat విఫలమైంది: { $detail }
 
 journal.cli.describe.pipeline.flat.utf8 = పేరు చెల్లుబాటు అయ్యే { $encoding } వచనం కాదు
 
 journal.cli.describe.pipeline.frames.failed = describe ఫ్రేమ్ అభ్యర్థనలన్నీ విఫలమయ్యాయి
 
-journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: తరలింపు తర్వాత ఇన్‌స్టాల్ అయిన గమ్యం అబ్జర్వ్ చేయడం: { $detail }
+journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: తరలించిన తర్వాత ఇన్‌స్టాల్ అయిన గమ్యాన్ని సరిచూడటం: { $detail }
 
 journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: విఫలమైన తరలింపు తర్వాత ఇన్‌స్టాల్ సమన్వయం చేయడం: { $detail }
 
@@ -540,7 +540,7 @@ journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $p
 
 journal.cli.describe.pipeline.jobs = { $flag } ధనాత్మకం అయి ఉండాలి
 
-journal.cli.describe.pipeline.merge.frame = మెర్జ్ ఫ్రేమ్ లేదు
+journal.cli.describe.pipeline.merge.frame = మెర్జ్ చేయడానికి కావాల్సిన ఫ్రేమ్ లేదు
 
 journal.cli.describe.pipeline.metadata.object = { $segment_meta } ఆబ్జెక్ట్ అయి ఉండాలి
 
@@ -548,17 +548,17 @@ journal.cli.describe.pipeline.ocr.coverage = స్క్రీన్ { $ocr } �
 
 journal.cli.describe.pipeline.ocr.publication = స్క్రీన్ { $ocr } ప్రచురణ విఫలమైంది: { $kind }
 
-journal.cli.describe.pipeline.ocr.retire = స్క్రీన్ { $ocr } పాతబడిన అగ్రిగేట్‌ను రిటైర్ చేయలేకపోయింది: { $kind }
+journal.cli.describe.pipeline.ocr.retire = పాతబడిన స్క్రీన్ { $ocr } అగ్రిగేట్‌ను ఉపసంహరించలేకపోయింది: { $kind }
 
-journal.cli.describe.pipeline.parent = వీడియోకు పేరెంట్ లేదు
+journal.cli.describe.pipeline.parent = వీడియోకు పేరెంట్ డైరెక్టరీ లేదు
 
-journal.cli.describe.pipeline.progress = describe ఫ్రేమ్ విండో ప్రోగ్రెస్ చేయలేదు
+journal.cli.describe.pipeline.progress = describe ఫ్రేమ్ విండో ముందుకు సాగలేదు
 
 journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.path = యాంకర్ { $manager } వాల్యూమ్ { $guid } పాత్ కాదు
 
 journal.cli.describe.pipeline.publish.changed = సిద్ధం చేసిన ప్రచురణ మారింది
 
-journal.cli.describe.pipeline.publish.component = ప్రచురణ లీఫ్ ప్లెయిన్ కాంపోనెంట్ కాదు
+journal.cli.describe.pipeline.publish.component = ప్రచురణ పాత్‌లో చివరి పేరు ప్లెయిన్ కాంపోనెంట్ కాదు
 
 journal.cli.describe.pipeline.publish.current.directory.is.not.valid.utf = ప్రస్తుత డైరెక్టరీ చెల్లుబాటు అయ్యే { $encoding } కాదు
 
@@ -568,9 +568,9 @@ journal.cli.describe.pipeline.publish.destination.already.identifies.the.source.
 
 journal.cli.describe.pipeline.publish.destination.changed.during.publication = ప్రచురణలో గమ్యం మారింది
 
-journal.cli.describe.pipeline.publish.destination.has.no.normal.name = గమ్యానికి నార్మల్ పేరు లేదు
+journal.cli.describe.pipeline.publish.destination.has.no.normal.name = గమ్యం పాత్‌కు నార్మల్ పేరు లేదు
 
-journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = గమ్యం రిపార్స్ పాయింట్ అయి ఉంది
+journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = గమ్యం ఒక రీపార్స్ పాయింట్
 
 journal.cli.describe.pipeline.publish.destination.is.not.a.regular.file = గమ్యం సాధారణ ఫైల్ కాదు
 
@@ -580,19 +580,19 @@ journal.cli.describe.pipeline.publish.identity.value.out.of.range = గుర్
 
 journal.cli.describe.pipeline.publish.install.publication.exhausted = ఇన్‌స్టాల్ ప్రచురణ అయిపోయింది
 
-journal.cli.describe.pipeline.publish.leaf = ప్రచురణ లీఫ్ లేదు
+journal.cli.describe.pipeline.publish.leaf = ప్రచురణ పాత్‌లో చివరి ఫైల్ పేరు లేదు
 
 journal.cli.describe.pipeline.publish.mode.exceeds.o = మోడ్ { $octal } దాటింది
 
-journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = తరలింపు స్పెల్లింగ్‌లో లోపల { $nul } ఉంది
+journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = తరలించడానికి వాడే పాత్‌లో మధ్యలో { $nul } ఉంది
 
-journal.cli.describe.pipeline.publish.parent = ప్రచురణ పేరెంట్ లేదు
+journal.cli.describe.pipeline.publish.parent = ప్రచురణ పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.describe.pipeline.publish.path = { $path }: { $detail }
 
 journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = ప్రచురణ పాత్ చెల్లుబాటు అయ్యే { $encoding } కాదు
 
-journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = ప్రచురించిన గమ్య గుర్తింపు లైవ్ మూలంతో సరిపోలేదు
+journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = ప్రచురించిన గమ్యం గుర్తింపు ప్రస్తుత మూల ఫైల్‌తో సరిపోలలేదు
 
 journal.cli.describe.pipeline.publish.published.destination.is.not.a.regular.file = ప్రచురించిన గమ్యం సాధారణ ఫైల్ కాదు
 
@@ -600,9 +600,9 @@ journal.cli.describe.pipeline.publish.published.destination.name.is.absent = ప
 
 journal.cli.describe.pipeline.publish.source.and.destination.are.on.different.volumes = మూలం మరియు గమ్యం వేర్వేరు వాల్యూమ్‌లపై ఉన్నాయి
 
-journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file = మూలం మరియు గమ్యం ఒకే ఫైల్‌కు పేరు పెడతాయి
+journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file = మూలం, గమ్యం రెండూ ఒకే ఫైల్‌ను సూచిస్తున్నాయి
 
-journal.cli.describe.pipeline.publish.source.has.no.normal.name = మూలానికి నార్మల్ పేరు లేదు
+journal.cli.describe.pipeline.publish.source.has.no.normal.name = మూలం పాత్‌కు నార్మల్ పేరు లేదు
 
 journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = ప్రచురణకు ముందు మూల గుర్తింపు మారింది
 
@@ -612,23 +612,23 @@ journal.cli.describe.pipeline.publish.source.name.changed.before.publication = �
 
 journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = ప్రచురణకు ముందు మూలం పేరు లేదు
 
-journal.cli.describe.pipeline.publish.sync = describe ప్రచురణ పేరెంట్ సింక్ విఫలమైంది: { $error }
+journal.cli.describe.pipeline.publish.sync = describe ప్రచురణ పేరెంట్ డైరెక్టరీ సింక్ విఫలమైంది: { $error }
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
 journal.cli.describe.pipeline.reappear = describe ఫ్రేమ్ { $frame } అదే టైమ్‌స్టాంప్‌తో మళ్ళీ కనిపించలేదు
 
-journal.cli.describe.pipeline.record.parent.changed = స్క్రీన్ వచనం పేరెంట్ మారింది
+journal.cli.describe.pipeline.record.parent.changed = స్క్రీన్ వచనం పేరెంట్ డైరెక్టరీ మారింది
 
-journal.cli.describe.pipeline.record.parent.plain = స్క్రీన్ వచనం పేరెంట్ ప్లెయిన్ డైరెక్టరీ కాదు
+journal.cli.describe.pipeline.record.parent.plain = స్క్రీన్ వచనం పేరెంట్ డైరెక్టరీ ప్లెయిన్ డైరెక్టరీ కాదు
 
-journal.cli.describe.pipeline.reopen = ఫ్రేమ్ పేలోడ్‌లను మెటీరియలైజ్ చేయడానికి describe వీడియోను మళ్ళీ తెరవలేకపోయింది
+journal.cli.describe.pipeline.reopen = ఫ్రేమ్‌ల డేటా తీయడానికి describe వీడియోను మళ్ళీ తెరవలేకపోయింది
 
 journal.cli.describe.pipeline.resize = కేటగరైజేషన్ ఫ్రేమ్ పరిమాణం మార్చలేకపోయింది
 
 journal.cli.describe.pipeline.response.id = సెషన్ రెస్పాన్స్ id వదిలేసింది
 
-journal.cli.describe.pipeline.response.unmatched = సంబంధం లేని రెస్పాన్స్
+journal.cli.describe.pipeline.response.unmatched = అభ్యర్థనతో సరిపోలని రెస్పాన్స్
 
 journal.cli.describe.pipeline.retry.binding = { $ocr } మళ్ళీ ప్రయత్నం ఫ్రేమ్ బైండింగ్ మారింది
 
@@ -638,7 +638,7 @@ journal.cli.describe.pipeline.retry.handler = స్థానిక వైఫల
 
 journal.cli.describe.pipeline.retry.id = స్థానిక మళ్ళీ ప్రయత్నం గుర్తింపు { $encoding } కాదు
 
-journal.cli.describe.pipeline.retry.incomplete = { $ocr } మళ్ళీ ప్రయత్నం చివరి అర్హత ఫ్రేమ్‌కు చేరలేదు
+journal.cli.describe.pipeline.retry.incomplete = { $ocr } మళ్ళీ ప్రయత్నం చివరి అర్హమైన ఫ్రేమ్‌కు చేరలేదు
 
 journal.cli.describe.pipeline.retry.input.changed = చదువుతుండగా మళ్ళీ ప్రయత్నం ఇన్‌పుట్ మారింది
 
@@ -650,17 +650,17 @@ journal.cli.describe.pipeline.retry.io.dest.namespace = ప్రచురణక
 
 journal.cli.describe.pipeline.retry.io.file.kind = ఎంట్రీ సాధారణ ఫైల్ కాదు
 
-journal.cli.describe.pipeline.retry.io.file.reparse = ఎంట్రీ రిపార్స్ పాయింట్ అయి ఉంది
+journal.cli.describe.pipeline.retry.io.file.reparse = ఎంట్రీ ఒక రీపార్స్ పాయింట్
 
 journal.cli.describe.pipeline.retry.io.fsync = { $path } కోసం పేరెంట్ డైరెక్టరీ fsync బలహీనంగా ఉంది: { $error }
 
 journal.cli.describe.pipeline.retry.io.parent.identity = ప్రచురణకు ముందు బైండ్ అయిన పేరెంట్ గుర్తింపు మారింది
 
-journal.cli.describe.pipeline.retry.io.parent.kind = పేరెంట్ నిజమైన డైరెక్టరీ కాదు
+journal.cli.describe.pipeline.retry.io.parent.kind = పేరెంట్ డైరెక్టరీ నిజమైన డైరెక్టరీ కాదు
 
 journal.cli.describe.pipeline.retry.io.parent.rename = ప్రచురణకు ముందు పేరెంట్ పాత్ పేరు మారింది
 
-journal.cli.describe.pipeline.retry.io.parent.reparse = పేరెంట్ రిపార్స్ పాయింట్ అయి ఉంది
+journal.cli.describe.pipeline.retry.io.parent.reparse = పేరెంట్ డైరెక్టరీ ఒక రీపార్స్ పాయింట్
 
 journal.cli.describe.pipeline.retry.io.prepare = సిద్ధం చేస్తుండగా స్టేజ్ గుర్తింపు మారింది
 
@@ -680,31 +680,31 @@ journal.cli.describe.pipeline.retry.permission.missing = స్థానిక �
 
 journal.cli.describe.pipeline.root.canonicalize.journal.root = జర్నల్ రూట్ క్యానానికల్ చేయడం: { $detail }
 
-journal.cli.describe.pipeline.root.cloud.files.sync.root.status.could.not.be.verified = { $cloud_files } సింక్-రూట్ స్థితి ధృవీకరించలేకపోయింది
+journal.cli.describe.pipeline.root.cloud.files.sync.root.status.could.not.be.verified = { $cloud_files } సింక్ రూట్ స్థితిని ధృవీకరించలేకపోయింది
 
-journal.cli.describe.pipeline.root.filesystem.is.not.ntfs.or.refs = ఫైల్‌సిస్టమ్ { $ntfs } లేదా { $refs } కాదు
+journal.cli.describe.pipeline.root.filesystem.is.not.ntfs.or.refs = ఫైల్‌సిస్టమ్ { $ntfs } కాదు, { $refs } కూడా కాదు
 
 journal.cli.describe.pipeline.root.filesystem.type.could.not.be.verified = ఫైల్‌సిస్టమ్ రకం ధృవీకరించలేకపోయింది
 
-journal.cli.describe.pipeline.root.journal.root.contains.a.reparse.point = జర్నల్ రూట్‌లో రిపార్స్ పాయింట్ ఉంది
+journal.cli.describe.pipeline.root.journal.root.contains.a.reparse.point = జర్నల్ రూట్‌లో రీపార్స్ పాయింట్ ఉంది
 
-journal.cli.describe.pipeline.root.journal.root.contains.an.interior.nul = జర్నల్ రూట్‌లో లోపల { $nul } ఉంది
+journal.cli.describe.pipeline.root.journal.root.contains.an.interior.nul = జర్నల్ రూట్ పాత్ మధ్యలో { $nul } ఉంది
 
 journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = జర్నల్ రూట్‌కు చెల్లని పోర్టబుల్ పేరు ఉంది
 
 journal.cli.describe.pipeline.root.journal.root.is.a.cloud.files.sync.root = జర్నల్ రూట్ { $cloud_files } సింక్ రూట్ అయి ఉంది
 
-journal.cli.describe.pipeline.root.journal.root.is.a.reparse.point = జర్నల్ రూట్ రిపార్స్ పాయింట్ అయి ఉంది
+journal.cli.describe.pipeline.root.journal.root.is.a.reparse.point = జర్నల్ రూట్ ఒక రీపార్స్ పాయింట్
 
 journal.cli.describe.pipeline.root.journal.root.is.on.a.non.local.volume = జర్నల్ రూట్ లోకల్ కాని వాల్యూమ్‌పై ఉంది
 
 journal.cli.describe.pipeline.root.journal.root.is.on.a.ram.disk = జర్నల్ రూట్ { $ram } డిస్క్‌పై ఉంది
 
-journal.cli.describe.pipeline.root.journal.root.is.on.removable.or.optical.media = జర్నల్ రూట్ తీసివేయగల లేదా ఆప్టికల్ మీడియాపై ఉంది
+journal.cli.describe.pipeline.root.journal.root.is.on.removable.or.optical.media = జర్నల్ రూట్ తొలగించగల స్టోరేజ్ లేదా ఆప్టికల్ మీడియాలో ఉంది
 
-journal.cli.describe.pipeline.root.journal.root.must.be.lexically.canonical = జర్నల్ రూట్ లెక్సికల్‌గా క్యానానికల్ అయి ఉండాలి
+journal.cli.describe.pipeline.root.journal.root.must.be.lexically.canonical = జర్నల్ రూట్ పాత్ రాసిన రూపమే క్యానానికల్‌గా ఉండాలి
 
-journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive.path = జర్నల్ రూట్ పూర్తి అర్హత గల డ్రైవ్ పాత్ ఉపయోగించాలి
+journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive.path = జర్నల్ రూట్‌కు డ్రైవ్‌తో కూడిన పూర్తి పాత్ అవసరం
 
 journal.cli.describe.pipeline.root.journal.root.volume.type.is.unknown = జర్నల్ రూట్ వాల్యూమ్ రకం తెలియదు
 
@@ -716,7 +716,7 @@ journal.cli.describe.pipeline.root.open.journal.root = జర్నల్ రూ
 
 journal.cli.describe.pipeline.root.open.journal.root.ancestor = జర్నల్ రూట్ పూర్వీకం తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = జర్నల్ రూట్ నేమ్‌స్పేస్ వాచ్ తెరవడం: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = జర్నల్ రూట్ నేమ్‌స్పేస్ మానిటర్ తెరవడం: { $detail }
 
 journal.cli.describe.pipeline.root.open.verified.drive.root = ధృవీకరించిన డ్రైవ్ రూట్ తెరవడం: { $detail }
 
@@ -730,9 +730,9 @@ journal.cli.describe.pipeline.root.query.journal.root.drive.type = జర్న�
 
 journal.cli.describe.pipeline.root.query.journal.root.identity = జర్నల్ రూట్ గుర్తింపు క్వెరీ చేయడం: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = జర్నల్ రూట్ నేమ్‌స్పేస్-వాచ్ ఆట్రిబ్యూట్‌లు క్వెరీ చేయడం: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = జర్నల్ రూట్ నేమ్‌స్పేస్ మానిటర్ ఆట్రిబ్యూట్‌లను క్వెరీ చేయడం: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = జర్నల్ రూట్ నేమ్‌స్పేస్-వాచ్ గుర్తింపు క్వెరీ చేయడం: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = జర్నల్ రూట్ నేమ్‌స్పేస్ మానిటర్ గుర్తింపును క్వెరీ చేయడం: { $detail }
 
 journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = నిలుపుకున్న జర్నల్ రూట్ ఆట్రిబ్యూట్‌లు క్వెరీ చేయడం: { $detail }
 
@@ -796,7 +796,7 @@ journal.cli.describe.pipeline.windows.name.too.long = పేరు { $length_lim
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = పేరు చుక్క లేదా స్పేస్‌తో అంతమవుతుంది
 
-journal.cli.describe.pipeline.windows.path.already.exists = ప్రచురణ పాత్ పూర్వీకం '{ $component }' క్రియేట్-ఓన్లీలో కనిపించింది
+journal.cli.describe.pipeline.windows.path.already.exists = క్రియేట్-ఓన్లీ మోడ్‌లో ప్రచురణ పాత్ డైరెక్టరీ '{ $component }' కనిపించింది
 
 journal.cli.describe.pipeline.windows.path.classify.install.source = ఇన్‌స్టాల్ మూలం క్లాసిఫై చేయడం: { $detail }
 
@@ -806,7 +806,7 @@ journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = �
 
 journal.cli.describe.pipeline.windows.path.dot.component = ప్రచురణ పాత్‌లో '.' లేదా '..' ఉంది
 
-journal.cli.describe.pipeline.windows.path.drive.relative = ప్రచురణ పాత్ డ్రైవ్-సాపేక్షం
+journal.cli.describe.pipeline.windows.path.drive.relative = ప్రచురణ పాత్ డ్రైవ్‌లోని ప్రస్తుత డైరెక్టరీకి సాపేక్షం
 
 journal.cli.describe.pipeline.windows.path.empty = ప్రచురణ పాత్ ఖాళీగా ఉంది
 
@@ -814,15 +814,15 @@ journal.cli.describe.pipeline.windows.path.identity.changed = నిలుపు
 
 journal.cli.describe.pipeline.windows.path.identity.mismatch = ప్రచురణ పాత్ పూర్వీకం '{ $component }' గుర్తింపు సృష్టించడం మరియు మళ్ళీ తెరవడం మధ్య మారింది
 
-journal.cli.describe.pipeline.windows.path.interior.nul = ప్రచురణ పాత్‌లో లోపల { $nul } ఉంది
+journal.cli.describe.pipeline.windows.path.interior.nul = ప్రచురణ పాత్ మధ్యలో { $nul } ఉంది
 
 journal.cli.describe.pipeline.windows.path.missing = ప్రచురణ పాత్ కాంపోనెంట్ '{ $component }' లేదు
 
-journal.cli.describe.pipeline.windows.path.move.spelling.diverged = ప్రచురణ పాత్ తరలింపు స్పెల్లింగ్ ఇక టర్మినల్ పేరెంట్‌కు పేరు పెట్టదు
+journal.cli.describe.pipeline.windows.path.move.spelling.diverged = తరలింపుకు వాడే ప్రచురణ పాత్ నేరుగా పేరెంట్ డైరెక్టరీని ఇక సూచించదు
 
 journal.cli.describe.pipeline.windows.path.not.directory = ప్రచురణ పాత్ పూర్వీకం '{ $component }' డైరెక్టరీ కాదు
 
-journal.cli.describe.pipeline.windows.path.not.regular.file = ప్రచురణ పాత్ లీఫ్ '{ $component }' సాధారణ ఫైల్ కాదు
+journal.cli.describe.pipeline.windows.path.not.regular.file = ప్రచురణ పాత్ చివరి భాగం '{ $component }' సాధారణ ఫైల్ కాదు
 
 journal.cli.describe.pipeline.windows.path.open.install.source = ఇన్‌స్టాల్ మూలం తెరవడం: { $detail }
 
@@ -830,9 +830,9 @@ journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = ప�
 
 journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = ప్రచురణ పాత్ యాంకర్ తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = ప్రచురణ పాత్ తరలింపు స్పెల్లింగ్ తెరవడం: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = తరలింపుకు వాడే ప్రచురణ పాత్‌ను తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.windows.path.path.too.long = ప్రచురణ పాత్ ఎక్స్‌టెండెడ్-లెంగ్త్ బౌండ్‌ను దాటింది
+journal.cli.describe.pipeline.windows.path.path.too.long = ప్రచురణ పాత్ పొడవు ఎక్స్‌టెండెడ్ పాత్ పరిమితిని దాటింది
 
 journal.cli.describe.pipeline.windows.path.query.install.path.attributes = ఇన్‌స్టాల్ పాత్ ఆట్రిబ్యూట్‌లు క్వెరీ చేయడం: { $detail }
 
@@ -844,7 +844,7 @@ journal.cli.describe.pipeline.windows.path.query.publication.path.identity = ప
 
 journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = ప్రచురణ పాత్ పూర్వీకం మళ్ళీ తెరవడం: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reparse.point = ప్రచురణ పాత్ పూర్వీకం '{ $component }' రిపార్స్ పాయింట్ అయి ఉంది
+journal.cli.describe.pipeline.windows.path.reparse.point = ప్రచురణ పాత్‌లోని పై డైరెక్టరీ '{ $component }' ఒక రీపార్స్ పాయింట్
 
 journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = ప్రచురణ పాత్ ప్రస్తుత డైరెక్టరీ రిజల్వ్ చేయడం: { $detail }
 
@@ -852,15 +852,15 @@ journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.class
 
 journal.cli.describe.pipeline.windows.path.root.only = ప్రచురణ పాత్ గమ్యం లేని డ్రైవ్ రూట్
 
-journal.cli.describe.pipeline.windows.path.rooted.without.drive = ప్రచురణ పాత్ డ్రైవ్ లేకుండా రూట్ అయి ఉంది
+journal.cli.describe.pipeline.windows.path.rooted.without.drive = ప్రచురణ పాత్ రూట్‌తో మొదలవుతుంది, కానీ డ్రైవ్ ఇవ్వలేదు
 
 journal.cli.describe.pipeline.windows.path.unc.or.device.prefix = ప్రచురణ పాత్‌కు { $unc } లేదా పరికరం ప్రిఫిక్స్ ఉంది
 
 journal.cli.describe.pipeline.windows.path.unstable = ప్రచురణ పాత్‌కు { $manager } వాల్యూమ్ { $guid } లేదు: { $detail }
 
-journal.cli.describe.pipeline.withdraw = స్క్రీన్ { $ocr } ఉపసంహరణ సిద్ధం చేయలేకపోయింది: { $detail }
+journal.cli.describe.pipeline.withdraw = స్క్రీన్ { $ocr } ఫలితం ఉపసంహరణను సిద్ధం చేయలేకపోయింది: { $detail }
 
-journal.cli.describe.settings.finite = { $setting } ఫైనైట్ సంఖ్య అయి ఉండాలి
+journal.cli.describe.settings.finite = { $setting } పరిమిత విలువ గల సంఖ్య అయి ఉండాలి
 
 journal.cli.describe.settings.importance = { $setting } { $ignore }, { $low }, { $normal }, లేదా { $high } అయి ఉండాలి
 
@@ -888,9 +888,9 @@ journal.cli.describe.stored.error.schema.detail = { $category } కోసం స
 
 journal.cli.describe.stored.error.truncated = { $category } కోసం కత్తిరించిన మార్క్‌డౌన్ రెస్పాన్స్
 
-journal.cli.describe.stored.note.bounded = [{ $mark }: వెలికితీత అవుట్‌పుట్ జర్నల్‌లో రాయడానికి ముందు పరిమితం అయింది - డీజెనరేట్ పొడవు శానిటైజ్ చేయబడింది/కత్తిరించబడింది]
+journal.cli.describe.stored.note.bounded = [{ $mark }: వెలికితీత అవుట్‌పుట్ జర్నల్‌లో రాసే ముందే పరిమితం అయింది. అసాధారణ పొడవు సరిచేశారు లేదా కుదించారు]
 
-journal.cli.describe.stored.note.ocr = మీ స్క్రీన్‌ల నుండి గుర్తించిన వచనం. దీనిలో గుర్తింపు లోపాలు ఉండవచ్చు. ఇది కనిపించినది చెబుతుంది, మీరు చదివినది, టైప్ చేసినది లేదా చేసినది కాదు. పాస్‌వర్డ్‌లను మరియు ఇతర రహస్యాలను మాస్క్ చేయడం వీలైనంతవరకు; మీ రిడాక్షన్ నియమాలు వర్తించవు.
+journal.cli.describe.stored.note.ocr = మీ స్క్రీన్‌లపై గుర్తించిన వచనం. గుర్తింపులో లోపాలు ఉండవచ్చు. ఇది కనిపించినది చెబుతుంది. మీరు చదివింది, టైప్ చేసింది లేదా చేసింది చెప్పదు. పాస్‌వర్డ్‌లు, ఇతర రహస్యాలను వీలైనంతవరకు మాస్క్ చేస్తారు. మీ రిడాక్షన్ నియమాలు వర్తించవు.
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
@@ -940,7 +940,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream } లో అంద�
 
 journal.cli.grab.alternatives.streams = { $day } లో అందుబాటులో ఉన్న ప్రవాహాలు:
 
-journal.cli.grab.error.captured.not.analyzed = స్క్రీన్ { $screen } { $segment } లో క్యాప్చర్ అయింది కానీ విశ్లేషించబడలేదు
+journal.cli.grab.error.captured.not.analyzed = { $segment }లో స్క్రీన్ { $screen } రికార్డింగ్ ఉంది, కానీ విశ్లేషణ లేదు
 
 journal.cli.grab.error.day.not.found = రోజు { $day } దొరకలేదు
 
@@ -948,7 +948,7 @@ journal.cli.grab.error.decode.failed.ids = ఫ్రేమ్ ids డీకో�
 
 journal.cli.grab.error.decode.invalid.rgb = వీడియో డీకోడ్ చేయలేకపోయింది: చెల్లని RGB ఫ్రేమ్
 
-journal.cli.grab.error.decode.no.video = వీడియో డీకోడ్ చేయలేకపోయింది: వీడియో ప్రసారం లేదు
+journal.cli.grab.error.decode.no.video = వీడియో డీకోడ్ చేయలేకపోయింది: వీడియో ట్రాక్ లేదు
 
 journal.cli.grab.error.decode.video = వీడియో డీకోడ్ చేయలేకపోయింది: { $error }
 
@@ -956,11 +956,11 @@ journal.cli.grab.error.decoder.init = వీడియో డీకోడర్ �
 
 journal.cli.grab.error.force.requires.out = { $force_flag } కు { $out_flag } కావాలి
 
-journal.cli.grab.error.frame.id.positive = ఫ్రేమ్ ids ధనాత్మక పూర్ణాంకాలు అయి ఉండాలి: వచ్చింది '{ $token }'
+journal.cli.grab.error.frame.id.positive = ఫ్రేమ్ IDలు ధనాత్మక పూర్ణాంకాలు అయి ఉండాలి. ఇచ్చిన విలువ: '{ $token }'
 
 journal.cli.grab.error.frame.id.unique = ఫ్రేమ్ ids ప్రత్యేకం అయి ఉండాలి: { $frame_id }
 
-journal.cli.grab.error.frame.not.found = ఫ్రేమ్ id { $frame_id } { $screen } లో { $segment } కోసం దొరకలేదు
+journal.cli.grab.error.frame.not.found = { $segment } సెగ్మెంట్‌లోని { $screen } స్క్రీన్‌లో ఫ్రేమ్ ID { $frame_id } దొరకలేదు
 
 journal.cli.grab.error.invalid.frame.id = చెల్లని ఫ్రేమ్ id
 
@@ -968,13 +968,13 @@ journal.cli.grab.error.invalid.level4 = చెల్లని స్థాయి
 
 journal.cli.grab.error.invalid.level5a = చెల్లని స్థాయి 5a పేలోడ్
 
-journal.cli.grab.error.invalid.render.payload = చెల్లని రెండర్ పేలోడ్
+journal.cli.grab.error.invalid.render.payload = టేబుల్ చూపించడానికి ఇచ్చిన డేటా చెల్లదు
 
 journal.cli.grab.error.invalid.segment.key = సెగ్మెంట్ { $segment } చెల్లుబాటు అయ్యే { $format } కీ కాదు
 
 journal.cli.grab.error.io = { $path } యాక్సెస్ చేయలేకపోయింది: { $error }
 
-journal.cli.grab.error.legacy.schema = స్క్రీన్ ఫైల్ frame_id కు ముందు స్కీమా వాడుతుంది; ఫ్రేమ్ ఎంపిక అందుబాటులో లేదు
+journal.cli.grab.error.legacy.schema = స్క్రీన్ ఫైల్ frame_id కంటే పాత స్కీమాను వాడుతోంది. ఫ్రేమ్‌లను ఎంచుకోలేరు
 
 journal.cli.grab.error.multiple.ids.require.out = అనేక ఫ్రేమ్ ids కు { $out_flag } కావాలి
 
@@ -994,7 +994,7 @@ journal.cli.grab.error.segment.not.found = సెగ్మెంట్ { $segmen
 
 journal.cli.grab.error.stream.not.found = ప్రవాహం { $stream } { $day } లో దొరకలేదు
 
-journal.cli.grab.error.timestamp.finite = టైమ్‌స్టాంప్ ఫైనైట్ అయి ఉండాలి
+journal.cli.grab.error.timestamp.finite = టైమ్‌స్టాంప్ విలువ పరిమిత సంఖ్య అయి ఉండాలి
 
 journal.cli.grab.error.timestamp.invalid = చెల్లని టైమ్‌స్టాంప్
 
@@ -1008,7 +1008,7 @@ journal.cli.grab.error.unsupported.level.named = మద్దతు లేని
 
 journal.cli.grab.error.video.missing = స్క్రీన్ { $screen } కోసం { $segment } లో ముడి వీడియో దొరకలేదు
 
-journal.cli.grab.error.video.missing.with.reason = { $reason }; మెటాడేటా-మాత్రమే యాక్సెస్ ద్వారా మిగిలి ఉంది: { $command }
+journal.cli.grab.error.video.missing.with.reason = { $reason }. మెటాడేటా మాత్రమే చూడటానికి వాడండి: { $command }
 
 journal.cli.grab.frame.note.error = లోపం: { $text }
 
@@ -1048,15 +1048,15 @@ journal.cli.grab.header.streams = ప్రవాహాలు
 
 journal.cli.grab.header.timestamp = టైమ్‌స్టాంప్
 
-journal.cli.grab.level4.empty = ఈ స్క్రీన్ విశ్లేషణలో క్వాలిఫై అయిన ఫ్రేమ్‌లు లేవు.
+journal.cli.grab.level4.empty = ఈ స్క్రీన్ విశ్లేషణలో అర్హమైన ఫ్రేమ్‌లు లేవు.
 
-journal.cli.grab.level4.footer = పరిశీలన: { $inspect_command }{ $line_break }ఒకటి సేవ్: { $save_one_command }{ $line_break }చాలా సేవ్: { $save_many_command }{ $line_break }{ $line_break }వెలికితీత ఎలా పని చేస్తుంది:{ $line_break }  డీకోడింగ్ వీడియోను ఫ్రేమ్ 0 నుండి సరళంగా నడుపుతుంది — సీక్ చేయడం సురక్షితం కాదు, ఈ{ $line_break }  1 Hz క్యాప్చర్ రేటు వద్ద. ఖర్చు అత్యధికంగా అడిగిన frame_id మీద ఆధారపడుతుంది, కాదు{ $line_break }  సంఖ్య మీద. 7,12,23 ఐడిలు అడగడం ఒక్క 23 ను అడిగినంతే ఖర్చు.{ $line_break }  ఒకే స్క్రీన్ నుండి ఒకటి కంటే ఎక్కువ ఫ్రేమ్‌లు మీకు కావాలంటే బ్యాచ్ మోడ్ మేలు.
+journal.cli.grab.level4.footer = పరిశీలించండి: { $inspect_command }{ $line_break }ఒకటి సేవ్ చేయండి: { $save_one_command }{ $line_break }ఒకటి కంటే ఎక్కువ సేవ్ చేయండి: { $save_many_command }{ $line_break }{ $line_break }ఫ్రేమ్‌లను ఎలా తీస్తుంది:{ $line_break }  వీడియోను ఫ్రేమ్ 0 నుంచి వరుసగా డీకోడ్ చేస్తుంది.{ $line_break }  1 Hz క్యాప్చర్ రేటు వద్ద వీడియోలో నేరుగా మరో స్థానానికి వెళ్లడం సురక్షితం కాదు.{ $line_break }  పని ఎక్కువగా అత్యధిక frame_id మీద ఆధారపడుతుంది. 7,12,23 అడిగినా 23 మాత్రమే అడిగినంత పనే.{ $line_break }  ఒకే స్క్రీన్ నుంచి ఒకటి కంటే ఎక్కువ ఫ్రేమ్‌లు కావాలంటే బ్యాచ్ మోడ్ వాడండి.
 
 journal.cli.grab.level4.legacy = 0 ఫ్రేమ్‌లు విశ్లేషించబడ్డాయి: ఫైల్ frame_id కు ముందు ఉన్న స్కీమాను వాడుతుంది
 
-journal.cli.grab.level4.missing.video = సేవ్ మోడ్ అందుబాటులో లేదు: { $reason }.{ $line_break }పైన ఉన్న ఫ్రేమ్ మెటాడేటా ఇంకా చదవగలిగేది.{ $line_break }{ $line_break }పరిశీలన: { $command }
+journal.cli.grab.level4.missing.video = సేవ్ మోడ్ అందుబాటులో లేదు: { $reason }.{ $line_break }పైన ఉన్న ఫ్రేమ్ మెటాడేటాను ఇంకా చూడవచ్చు.{ $line_break }{ $line_break }పరిశీలించండి: { $command }
 
-journal.cli.grab.level5a.footer = సేవ్: { $save_command }{ $line_break }బ్యాచ్: { $batch_command }
+journal.cli.grab.level5a.footer = సేవ్ చేయండి: { $save_command }{ $line_break }బ్యాచ్: { $batch_command }
 
 journal.cli.grab.level5a.frame = ఫ్రేమ్: { $value }
 
@@ -1124,7 +1124,7 @@ journal.cli.maintenance.backup.prune.skipped = బ్యాకప్ ప్ర�
 
 journal.cli.maintenance.backup.skipped = బ్యాకప్: దాటవేయబడింది
 
-journal.cli.maintenance.backup.superseded = బ్యాకప్: మరో పరికరం దీన్ని క్లెయిమ్ చేసింది; లోకల్ సెట్టింగ్‌లు ఖాళీ చేయబడ్డాయి. ఇక్కడ కొత్త బ్యాకప్ సెటప్ చేయడానికి `{ $enable }` రన్ చేయండి.
+journal.cli.maintenance.backup.superseded = బ్యాకప్‌ను మరో పరికరం క్లెయిమ్ చేసింది. ఈ పరికరంలోని సెట్టింగ్‌లు తీసివేశారు. ఇక్కడ కొత్త బ్యాకప్ సెటప్ చేయడానికి `{ $enable }` రన్ చేయండి.
 
 journal.cli.maintenance.backup.unavailable = బ్యాకప్ మెయింటెనెన్స్ సేవలు అందుబాటులో లేవు.
 
@@ -1132,17 +1132,17 @@ journal.cli.maintenance.backup.usage.offload = usage: { $command } { $id }{ $opt
 
 journal.cli.maintenance.backup.usage.routine = usage: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $args }
 
-journal.cli.maintenance.backup.verify.error = బ్యాకప్ సరిచూపు: లోపం { $reason_field }{ $reason }
+journal.cli.maintenance.backup.verify.error = బ్యాకప్ ధృవీకరణ: లోపం { $reason_field }{ $reason }
 
-journal.cli.maintenance.backup.verify.error.detail = బ్యాకప్ సరిచూపు: లోపం { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.verify.error.detail = బ్యాకప్ ధృవీకరణ: లోపం { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.verify.ok = బ్యాకప్ సరిచూపు: ok { $field }{ $subset }
+journal.cli.maintenance.backup.verify.ok = బ్యాకప్ ధృవీకరణ: ok { $field }{ $subset }
 
-journal.cli.maintenance.backup.verify.paused = బ్యాకప్ సరిచూపు: దాటవేయబడింది. బ్యాకప్ పాజ్ అయి ఉంది, కాబట్టి ఏమీ నడవలేదు. మళ్ళీ స్టార్ట్ చేయడానికి `{ $resume }` రన్ చేయండి.
+journal.cli.maintenance.backup.verify.paused = బ్యాకప్ ధృవీకరణ: దాటవేయబడింది. బ్యాకప్ పాజ్ అయి ఉంది, కాబట్టి ఏమీ నడవలేదు. మళ్ళీ స్టార్ట్ చేయడానికి `{ $resume }` రన్ చేయండి.
 
-journal.cli.maintenance.backup.verify.skipped = బ్యాకప్ సరిచూపు: దాటవేయబడింది
+journal.cli.maintenance.backup.verify.skipped = బ్యాకప్ ధృవీకరణ: దాటవేయబడింది
 
-journal.cli.maintenance.description.backup.erase = మీరు ఎంచుకున్నప్పుడు, మీరు తుడిచివేసినదాన్ని మీ బ్యాకప్‌ల నుండి కూడా తీసివేయండి.
+journal.cli.maintenance.description.backup.erase = తుడిచివేసిన వాటిని మీ బ్యాకప్‌ల నుంచి కూడా తీసివేయాలని ఎంచుకుంటే, అక్కడి నుంచీ తీసివేయండి.
 
 journal.cli.maintenance.description.backup.offload = బ్యాకప్ తర్వాత సరిచూసిన ముడి మీడియాను బయటికి తరలించండి.
 
@@ -1150,7 +1150,7 @@ journal.cli.maintenance.description.backup.prune = ఎన్‌క్రిప�
 
 journal.cli.maintenance.description.backup.run = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రన్ చేయండి.
 
-journal.cli.maintenance.description.backup.verify = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ తిరిగి చదవడాన్ని సరిచూడండి.
+journal.cli.maintenance.description.backup.verify = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తిరిగి చదివి సరిచూడండి.
 
 journal.cli.maintenance.description.faces.backfill = సమావేశాల నుండి, గత సమావేశాలతో సహా, ప్రొఫైల్ చిత్రం సూచనలను రిఫ్రెష్ చేయండి.
 
@@ -1162,23 +1162,23 @@ journal.cli.maintenance.description.retention.owner.voice.originals = "ఇతర
 
 journal.cli.maintenance.description.speakers.backfill.labels = ఇంకా మాట్లాడిన వారి లేబుల్‌లు లేని ఆడియోలో, మోడల్ లేకుండా, మాట్లాడిన వారికి పేరు పెట్టండి.
 
-journal.cli.maintenance.description.speakers.backfill.pool = ఇప్పటికే ట్రాన్స్క్రిప్ట్ అయిన ఆడియో నుండి గొంతుల జాబితాను తాజా చేసి, తర్వాత మీ గొంతును వెతకండి.
+journal.cli.maintenance.description.speakers.backfill.pool = ఇప్పటికే ట్రాన్స్క్రిప్ట్ చేసిన ఆడియోతో గొంతుల జాబితాను అప్‌డేట్ చేసి, తర్వాత మీ గొంతును వెతకండి.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = సూచనల కోసం దట్టమైన మాట్లాడిన వారి అభ్యర్థి జతలను కనుగొనండి.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = సూచనల కోసం తగినన్ని నమూనాలున్న మాట్లాడిన వారి అభ్యర్థి జతలను కనుగొనండి.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = దట్టమైన మాట్లాడిన వారి అభ్యర్థులను కన్సాలిడేట్ చేయండి.
+journal.cli.maintenance.description.speakers.consolidate.pool = తగినన్ని నమూనాలున్న మాట్లాడిన వారి అభ్యర్థులను కన్సాలిడేట్ చేయండి.
 
 journal.cli.maintenance.description.speakers.discover.voices = తిరిగి వచ్చే గొంతు కనుగొనే కాష్‌ను రిఫ్రెష్ చేయండి.
 
 journal.cli.maintenance.description.speakers.name.variants = సూచనల కోసం మాట్లాడిన వారి పేరు వేరియంట్‌లను కనుగొనండి.
 
-journal.cli.maintenance.description.trash.erase = ఆపడం అంతరాయం కలిగించిన ట్రాష్ దశలను పూర్తి చేసి, రోజులు వేచి ఉన్నదాన్ని తుడిచివేయండి.
+journal.cli.maintenance.description.trash.erase = ఆగిపోయిన ట్రాష్ పనులను పూర్తి చేసి, గడువు ముగిసిన వాటిని తుడిచివేయండి.
 
 journal.cli.maintenance.face.generation = ముఖ బ్యాక్‌ఫిల్ జనరేషన్ అంగీకరించబడలేదు
 
 journal.cli.maintenance.face.log.cache = ముఖ బ్యాక్‌ఫిల్ స్కాన్ కాష్ సేవ్ కాలేదు: { $detail }
 
-journal.cli.maintenance.face.log.deferred = ముఖ పాల్గొనడం రికవరీ వాయిదాలో ఉంది: { $detail }
+journal.cli.maintenance.face.log.deferred = ముఖ విశ్లేషణతో గుర్తించిన పాల్గొనేవారి వివరాలను రీస్టోర్ చేయడం వాయిదాలో ఉంది: { $detail }
 
 journal.cli.maintenance.face.log.failed = ముఖ బ్యాక్‌ఫిల్ విఫలమైంది: { $detail }
 
@@ -1196,9 +1196,9 @@ journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
 journal.cli.maintenance.health.mark.refused = { $routine }: కొన్ని అంశాలను జాబితా చేయలేకపోయింది:
 
-journal.cli.maintenance.health.mark.summary = { $routine }: కొత్త అంశాలు: { $new }.{ $line_break }  నిలిచి ఉన్న మొత్తం: { $total }.
+journal.cli.maintenance.health.mark.summary = { $routine }: కొత్త అంశాలు: { $new }.{ $line_break }  ప్రస్తుత మొత్తం: { $total }.
 
-journal.cli.maintenance.health.mark.unavailable = { $routine }: జాబితాను బిల్డ్ చేయలేకపోయింది: { $error }
+journal.cli.maintenance.health.mark.unavailable = { $routine }: జాబితాను తయారు చేయలేకపోయింది: { $error }
 
 journal.cli.maintenance.health.prune.args.integer = usage: { $command } { $syntax }{ $line_break }{ $command }: లోపం: ఆర్గ్యుమెంట్ { $flag }: చెల్లని పూర్ణాంకం విలువ: '{ $value }'
 
@@ -1219,7 +1219,7 @@ journal.cli.maintenance.health.prune.class = { $files_quantity ->
     }
 }
 
-journal.cli.maintenance.health.prune.disabled = { $routine }: డిసేబుల్
+journal.cli.maintenance.health.prune.disabled = { $routine }: డిసేబుల్ అయి ఉంది
 
 journal.cli.maintenance.health.prune.halted = { $routine }: { $message }
 
@@ -1227,12 +1227,12 @@ journal.cli.maintenance.health.prune.missing = జర్నల్ డైరె�
 
 journal.cli.maintenance.health.prune.preview = { $files_quantity ->
     [one] { $dirs_quantity ->
-        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ చేసేది { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ చేసేది { $cutoff_field }{ $cutoff }
+        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ చేస్తుంది { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ చేస్తుంది { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
-        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ చేసేది { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ చేసేది { $cutoff_field }{ $cutoff }
+        [one] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీ, { $bytes } ప్రూన్ చేస్తుంది { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } ఆపరేషన్ లాగ్ ఫైల్‌లు, { $dirs } కాష్ డైరెక్టరీలు, { $bytes } ప్రూన్ చేస్తుంది { $cutoff_field }{ $cutoff }
     }
 }
 
@@ -1259,7 +1259,7 @@ journal.cli.maintenance.health.prune.undateable = { $indent }లోపం: ఎ�
 
 journal.cli.maintenance.health.prune.unreadable = { $indent }లోపం: { $detail }: { $detail }
 
-journal.cli.maintenance.health.unavailable = స్థితి మెయింటెనెన్స్ సేవలు అందుబాటులో లేవు.
+journal.cli.maintenance.health.unavailable = జర్నల్ మెయింటెనెన్స్ సేవలు అందుబాటులో లేవు.
 
 journal.cli.maintenance.health.usage = usage: { $command } { $id } { $syntax }{ $line_break }{ $command } { $id }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $args }
 
@@ -1275,15 +1275,15 @@ journal.cli.maintenance.list.empty = మెయింటెనెన్స్ ర
 
 journal.cli.maintenance.list.heading.description = వివరణ
 
-journal.cli.maintenance.list.heading.every = EVERY
+journal.cli.maintenance.list.heading.every = తరచుదనం
 
 journal.cli.maintenance.list.heading.id = ID
 
 journal.cli.maintenance.list.heading.runtime = గరిష్ఠ రన్‌టైమ్
 
-journal.cli.maintenance.list.heading.status = STATUS
+journal.cli.maintenance.list.heading.status = స్థితి
 
-journal.cli.maintenance.list.status.divergent = విభిన్నం
+journal.cli.maintenance.list.status.divergent = సరిపోలలేదు
 
 journal.cli.maintenance.list.status.missing = దొరకలేదు
 
@@ -1297,9 +1297,9 @@ journal.cli.maintenance.missing.run = usage: { $syntax }{ $line_break }{ $comman
 
 journal.cli.maintenance.retention.import.owed = ఇంపోర్ట్ అయిన ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
 
-journal.cli.maintenance.retention.owed = మీ గొంతు అసలు క్లీనప్ పూర్తి కాలేదు: { $error }
+journal.cli.maintenance.retention.owed = మీ గొంతు ఉన్న అసలు ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
 
-journal.cli.maintenance.retention.summary = { $routine }: తొలగించినవి { $deleted }, నమోదు లేకుండా తొలగించినవి { $deleted_unrecorded }, ఇప్పటికే పోయినవి { $gone }, ఇంకా బాకీ ఉన్నవి { $owed }, శాశ్వతంగా ఉంచినవి { $refused }, నిరూపించలేనివి { $not_provable }, బాకీ లేనివి { $not_owed }, బిజీగా ఉన్నప్పుడు దాటవేసినవి { $skipped }, చదవలేని ఈవెంట్‌లు { $unknown }
+journal.cli.maintenance.retention.summary = { $routine }: తొలగించినవి { $deleted }, నమోదు లేకుండా తొలగించినవి { $deleted_unrecorded }, ఇప్పటికే లేనివి { $gone }, ఇంకా తొలగించాల్సినవి { $owed }, ఇక తొలగించనివి { $refused }, నిరూపించలేనివి { $not_provable }, తొలగించాల్సినవి లేవు { $not_owed }, బిజీగా ఉన్నప్పుడు దాటవేసినవి { $skipped }, చదవలేని ఈవెంట్‌లు { $unknown }
 
 journal.cli.maintenance.retention.usage = usage: { $id } ఆర్గ్యుమెంట్‌లు తీసుకోదు.
 
@@ -1336,7 +1336,7 @@ journal.cli.maintenance.speakers.error.speaker.label.backfill.failed = మాట
 
 journal.cli.maintenance.speakers.error.speaker.name.variant.refresh.failed = మాట్లాడిన వారి పేరు వేరియంట్ రిఫ్రెష్ విఫలమైంది: { $error }
 
-journal.cli.maintenance.speakers.not.admitted = మెయింటెనెన్స్ ఎంట్రీ వద్ద మాట్లాడిన వారిని కనుగొనే జనరేషన్ అంగీకరించబడలేదు
+journal.cli.maintenance.speakers.not.admitted = మెయింటెనెన్స్ మొదలయ్యేటప్పుడు మాట్లాడిన వారిని కనుగొనే జనరేషన్‌కు అనుమతి లేదు
 
 journal.cli.maintenance.speakers.usage.backfill.labels = usage: { $command }
 
@@ -1358,9 +1358,9 @@ journal.cli.maintenance.sync.disabled = డిసేబుల్: { $count }: { 
 
 journal.cli.maintenance.sync.disabled.empty = డిసేబుల్: 0
 
-journal.cli.maintenance.sync.divergent = విభిన్నం: { $count }: { $ids }
+journal.cli.maintenance.sync.divergent = సరిపోలలేదు: { $count }: { $ids }
 
-journal.cli.maintenance.sync.divergent.empty = విభిన్నం: 0
+journal.cli.maintenance.sync.divergent.empty = సరిపోలలేదు: 0
 
 journal.cli.maintenance.sync.removed = తీసివేయబడింది: { $count }: { $ids }
 
@@ -1372,7 +1372,7 @@ journal.cli.maintenance.sync.synced.empty = సింక్ అయింది: 
 
 journal.cli.maintenance.sync.warning.disabled = హెచ్చరిక: { $id } షెడ్యూల్ డిసేబుల్ అయి ఉంది; డిసేబుల్‌గా ఉంచబడింది
 
-journal.cli.maintenance.sync.warning.divergent = హెచ్చరిక: { $id } షెడ్యూల్ విభిన్నంగా ఉంది; మార్పు లేకుండా ఉంచబడింది
+journal.cli.maintenance.sync.warning.divergent = హెచ్చరిక: { $id } షెడ్యూల్ సరిపోలలేదు. దాన్ని మార్చలేదు.
 
 journal.cli.maintenance.trash.erased = ట్రాష్: తుడిచివేసినవి { $erased }, పూర్తయినవి { $finished }, వేచి ఉన్నవి { $waiting }, విఫలమైనవి { $failed }
 
@@ -1384,11 +1384,11 @@ journal.cli.maintenance.usage.face = usage: { $syntax }{ $line_break }{ $command
 
 journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
 
-journal.cli.offload.guidance.changed.retry = బయటికి తరలించడం నడుస్తున్నప్పుడు మీ జర్నల్ మారింది కాబట్టి బయటికి తరలించడం ఆగింది. ఈ కంప్యూటర్ నుండి ఏమీ తీసివేయబడలేదు. దీన్ని మళ్ళీ రన్ చేయండి.
+journal.cli.offload.guidance.changed.retry = మీ జర్నల్‌లో మార్పు రావడంతో బయటికి తరలించడం ఆగింది. ఈ కంప్యూటర్ నుంచి ఏమీ తీసివేయలేదు. మళ్ళీ రన్ చేయండి.
 
 journal.cli.offload.guidance.changed.review = బయటికి తరలించడం నడుస్తున్నప్పుడు మీ జర్నల్ మారింది కాబట్టి బయటికి తరలించడం ఆగింది. ఈ కంప్యూటర్ నుండి ఏమీ తీసివేయబడలేదు. మళ్ళీ ప్రయత్నించే ముందు బయటికి తరలించడం రికవరీ ఫైల్‌లను ఉంచుకోండి మరియు నమోదు అయిన ప్రభావాలను సమీక్షించండి.
 
-journal.cli.offload.guidance.clock = ఆపరేషన్ గడియారాన్ని నిర్ధారించలేకపోయింది.
+journal.cli.offload.guidance.clock = ఆపరేషన్ సమయాన్ని నిర్ధారించలేకపోయింది.
 
 journal.cli.offload.guidance.journal = మీ జర్నల్‌ను నిర్ధారించలేకపోయింది. సమీక్ష కోసం దాని రికవరీ ఫైల్‌లను ఉంచుకోండి.
 
@@ -1420,21 +1420,21 @@ journal.cli.offload.result.other = కారణం లేకుండా ఆగ�
 
 journal.cli.offload.result.unexpected.error = బయటికి తరలించడానికి ఊహించని అంతరాయం కలిగింది
 
-journal.cli.offload.result.verification.failed = చివరి బ్యాకప్ సరిచూపు బ్యాకప్ సమగ్రతలో ఒక సమస్యను కనుగొంది
+journal.cli.offload.result.verification.failed = చివరి బ్యాకప్ ధృవీకరణ బ్యాకప్ సమగ్రతలో ఒక సమస్యను కనుగొంది
 
-journal.cli.offload.result.verification.missing = ఇంకా ఏ బ్యాకప్ సరిచూపూ పూర్తి కాలేదు
+journal.cli.offload.result.verification.missing = బ్యాకప్ ధృవీకరణ ఇంకా ఏదీ పూర్తి కాలేదు
 
-journal.cli.offload.result.verification.overdue = బ్యాకప్ సరిచూపు ఇటీవల సరిపడినంత విజయవంతం కాలేదు
+journal.cli.offload.result.verification.overdue = బ్యాకప్‌ను విజయవంతంగా ధృవీకరించి చాలా కాలమైంది
 
 journal.cli.offload.stopped.archive.cancelled = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ ఆపరేషన్ రద్దు అయింది.
 
-journal.cli.offload.stopped.archive.clock.changed = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ గడియారం వెనక్కి కదిలింది.
+journal.cli.offload.stopped.archive.clock.changed = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ సమయంలో గడియారం వెనక్కి వెళ్లింది.
 
 journal.cli.offload.stopped.archive.configuration.changed = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ కాన్ఫిగ్ మారింది.
 
 journal.cli.offload.stopped.archive.configuration.unavailable = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ కాన్ఫిగ్‌ను చదవలేకపోయింది.
 
-journal.cli.offload.stopped.archive.credentials.expired = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ క్రెడెన్షియల్స్ గడువు అయ్యాయి.
+journal.cli.offload.stopped.archive.credentials.expired = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ క్రెడెన్షియల్స్ గడువు ముగిసింది.
 
 journal.cli.offload.stopped.archive.deadline.exceeded = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ ఆపరేషన్ డెడ్‌లైన్ చేరింది.
 
@@ -1446,7 +1446,7 @@ journal.cli.offload.stopped.archive.journal.identity.changed = బయటిక�
 
 journal.cli.offload.stopped.archive.not.configured = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ బ్యాకప్ కాన్ఫిగ్ కాలేదు.
 
-journal.cli.offload.stopped.archive.repository.identity.changed = బయటికి తరలించడం ఆగింది: బ్యాకప్ ఇక సరిపోదు.
+journal.cli.offload.stopped.archive.repository.identity.changed = బయటికి తరలించడం ఆగింది: బ్యాకప్ ఇక సరిపోలడం లేదు.
 
 journal.cli.offload.stopped.archive.repository.identity.invalid = బయటికి తరలించడం ఆగింది: బ్యాకప్‌ను గుర్తించలేకపోయింది.
 
@@ -1472,7 +1472,7 @@ journal.cli.offload.stopped.readback = బయటికి తరలించడ�
 
 journal.cli.offload.stopped.readback.credentials.unavailable = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ చదివే క్రెడెన్షియల్స్ అందుబాటులో లేవు.
 
-journal.cli.offload.stopped.readback.incomplete.discovery = బయటికి తరలించడం ఆగింది: ఆర్కైవ్ వాక్ ప్రతి నోడ్‌ను లెక్కలోకి తీసుకోలేదు.
+journal.cli.offload.stopped.readback.incomplete.discovery = బయటికి తరలించడం ఆగింది: ఆర్కైవ్‌ను పరిశీలించినప్పుడు అన్ని నోడ్‌లు లెక్కలోకి రాలేదు.
 
 journal.cli.offload.stopped.readback.invalid.selection = బయటికి తరలించడం ఆగింది: ఎంచుకున్న ఆర్కైవ్ ఫైల్ చెల్లదు.
 
@@ -1494,7 +1494,7 @@ journal.cli.offload.stopped.readback.unsupported = బయటికి తరల�
 
 journal.cli.offload.stopped.readback.unsupported.backend = బయటికి తరలించడం ఆగింది: ఈ బ్యాకప్ గమ్యం ఆర్కైవ్ అయిన ఫైల్‌లను చదవడానికి మద్దతు లేదు.
 
-journal.cli.offload.stopped.readback.unsupported.tool.version = బయటికి తరలించడం ఆగింది: ఇన్‌స్టాల్ అయిన ఆర్కైవ్ టూల్ వెర్షన్ మద్దతు లేనిది.
+journal.cli.offload.stopped.readback.unsupported.tool.version = బయటికి తరలించడం ఆగింది: ఇన్‌స్టాల్ అయిన ఆర్కైవ్ టూల్ వెర్షన్‌కు మద్దతు లేదు.
 
 journal.cli.offload.stopped.record = బయటికి తరలించడం ఆగింది: బయటికి తరలించడం నమోదును సేవ్ చేయడం విఫలమైంది.
 
@@ -1512,11 +1512,11 @@ journal.cli.reprocess.facet.classification = { $path }: చెల్లని �
 
 journal.cli.reprocess.facet.utf8 = { $encoding } కాని ఫాసెట్
 
-journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }గత జర్నల్ రోజును మళ్ళీ ప్రాసెస్ చేయడానికి సమర్పించండి{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $day_column }{ $date_format } ఫార్మాట్‌లో గత రోజు{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }{ $date_format } ఫార్మాట్‌లో కలుపుకొని పరిధి ముగింపు{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }విఫలమైన ఒక రోజువారీ ప్రాసెసింగ్ దశకు మళ్ళీ ప్రయత్నం అభ్యర్థించండి{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }ఆ యూనిట్ ఫాసెట్; యూనిట్‌కు ఫాసెట్ ఉన్నప్పుడు తప్పనిసరి{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }బలవంతంగా మొత్తం రోజువారీ మళ్ళీ రన్, గుర్తులను కాపాడుతూ (ఇది{ $line_break }                     రోజును అప్‌డేట్ అయినట్టు గుర్తు పెట్టదు){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }కొత్త ముడి డేటా ఉందని రోజును గుర్తు పెట్టండి, రోజువారీ ప్రాసెసింగ్{ $line_break }                     దాన్ని మళ్ళీ వరుసలో పెడుతుంది, ఆపై ఖాళీ చేయడాన్ని నడ్జ్ చేయండి{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }రోజు లేదా పరిధిలో బాకీ రోజువారీ అవుట్‌పుట్‌లను, ఎందుకో సహా, జాబితా చేయండి,{ $line_break }                     ఏమీ సమర్పించకుండా{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } తో ప్రతి రోజును స్థితులుగా, సంఖ్యలుగా నివేదించండి: దాని{ $line_break }                     గుర్తులు, దాని కవరేజ్, ఎన్ని రోజువారీ అవుట్‌పుట్‌లు ఉన్నాయి,{ $line_break }                     ఎన్ని బాకీ, కారణం వారీగా{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }డీబగ్ లాగింగ్ ఎనేబుల్ చేయండి
+journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }గత జర్నల్ రోజును మళ్ళీ ప్రాసెస్ చేయడానికి సమర్పించండి{ $line_break }{ $line_break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $day_column }{ $date_format } ఫార్మాట్‌లో గత రోజు{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }{ $date_format } ఫార్మాట్‌లో కలుపుకొని పరిధి ముగింపు{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }విఫలమైన ఒక రోజువారీ ప్రాసెసింగ్ దశకు మళ్ళీ ప్రయత్నం అభ్యర్థించండి{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }ఆ యూనిట్ ఫాసెట్; యూనిట్‌కు ఫాసెట్ ఉన్నప్పుడు తప్పనిసరి{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }బలవంతంగా మొత్తం రోజువారీ మళ్ళీ రన్, గుర్తులను కాపాడుతూ (ఇది{ $line_break }                     రోజును అప్‌డేట్ అయినట్టు గుర్తు పెట్టదు){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }కొత్త ముడి డేటా ఉందని రోజును గుర్తు పెట్టండి, రోజువారీ ప్రాసెసింగ్{ $line_break }                     దాన్ని మళ్ళీ వరుసలో పెడుతుంది. ఆపై వరుసలోని పనిని ప్రాసెస్ చేయమని అడగండి{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }రోజు లేదా పరిధిలో ఇంకా రావాల్సిన రోజువారీ అవుట్‌పుట్‌లను, ఎందుకో సహా, జాబితా చేయండి,{ $line_break }                     ఏమీ సమర్పించకుండా{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } తో ప్రతి రోజును స్థితులుగా, సంఖ్యలుగా నివేదించండి: దాని{ $line_break }                     గుర్తులు, దాని కవరేజ్, ఎన్ని రోజువారీ అవుట్‌పుట్‌లు ఉన్నాయి,{ $line_break }                     ఇంకా ఎన్ని రావాలి, కారణం వారీగా{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }డీబగ్ లాగింగ్ ఎనేబుల్ చేయండి
 
 journal.cli.reprocess.input.day = చెల్లని రోజు: { $day }
 
-journal.cli.reprocess.intent.busy = అభ్యర్థించిన రోజు మరో ఎగ్జిక్యూటర్ వద్ద ఉంది
+journal.cli.reprocess.intent.busy = అభ్యర్థించిన రోజు పనిని మరో ఎగ్జిక్యూటర్ చేపట్టింది
 
 journal.cli.reprocess.intent.invalid.day = చెల్లని పని రోజు
 
@@ -1540,23 +1540,23 @@ journal.cli.reprocess.path.utf8 = { $encoding } కాని మూలం పా
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజు ({ $segments } సెగ్మెంట్) వరుసలో పెట్టబడుతుంది. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఈ రోజు గంటలు పట్టవచ్చు; పనుల మధ్య ఈ రోజు పని ముందు వెళ్తుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
-       *[other] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజు ({ $segments } సెగ్మెంట్‌లు) వరుసలో పెట్టబడుతుంది. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఈ రోజు గంటలు పట్టవచ్చు; పనుల మధ్య ఈ రోజు పని ముందు వెళ్తుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
+        [one] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజు ({ $segments } సెగ్మెంట్) వరుసలో పెట్టబడుతుంది. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఆ రోజును ప్రాసెస్ చేయడానికి గంటలు పట్టవచ్చు; నేటి పనికి ప్రాధాన్యం ఉంటుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
+       *[other] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజు ({ $segments } సెగ్మెంట్‌లు) వరుసలో పెట్టబడుతుంది. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఆ రోజును ప్రాసెస్ చేయడానికి గంటలు పట్టవచ్చు; నేటి పనికి ప్రాధాన్యం ఉంటుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
     }
    *[other] { $segments_quantity ->
-        [one] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజులు ({ $segments } సెగ్మెంట్) వరుసలో పెట్టబడతాయి. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఈ రోజులు గంటలు పట్టవచ్చు; పనుల మధ్య ఈ రోజు పని ముందు వెళ్తుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
-       *[other] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజులు ({ $segments } సెగ్మెంట్‌లు) వరుసలో పెట్టబడతాయి. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఈ రోజులు గంటలు పట్టవచ్చు; పనుల మధ్య ఈ రోజు పని ముందు వెళ్తుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
+        [one] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజులు ({ $segments } సెగ్మెంట్) వరుసలో పెట్టబడతాయి. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఆ రోజులను ప్రాసెస్ చేయడానికి గంటలు పట్టవచ్చు; నేటి పనికి ప్రాధాన్యం ఉంటుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
+       *[other] మొదటి నుండి మళ్ళీ ప్రాసెస్ ప్లాన్:{ $break }డేటా ఉన్న { $days } రోజులు ({ $segments } సెగ్మెంట్‌లు) వరుసలో పెట్టబడతాయి. ప్రోగ్రెస్ { $top } లేదా { $health } లో కనిపిస్తుంది. అభ్యర్థనలు సూపర్‌వైజర్ రీస్టార్ట్ తర్వాతా ఉంటాయి; మొదటి నుండి పూర్తి చేయలేని రోజు సాధారణ మళ్ళీ ప్రాసెస్‌గా పూర్తవుతుంది.{ $break }ఆ రోజులను ప్రాసెస్ చేయడానికి గంటలు పట్టవచ్చు; నేటి పనికి ప్రాధాన్యం ఉంటుంది.{ $break }కొనసాగడానికి { $yes } తో మళ్ళీ రన్ చేయండి
     }
 }
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] మొదటి నుండి అభ్యర్థనలు { $days } రోజు ({ $segments } సెగ్మెంట్) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది; ఈ రోజు పని ముందు వెళ్తుంది
-       *[other] మొదటి నుండి అభ్యర్థనలు { $days } రోజు ({ $segments } సెగ్మెంట్‌లు) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది; ఈ రోజు పని ముందు వెళ్తుంది
+        [one] మొదటి నుంచి మళ్ళీ ప్రాసెస్ చేయాలనే అభ్యర్థనలు { $days } రోజు ({ $segments } సెగ్మెంట్) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది. నేటి పనికి ప్రాధాన్యం ఉంటుంది
+       *[other] మొదటి నుంచి మళ్ళీ ప్రాసెస్ చేయాలనే అభ్యర్థనలు { $days } రోజు ({ $segments } సెగ్మెంట్‌లు) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది. నేటి పనికి ప్రాధాన్యం ఉంటుంది
     }
    *[other] { $segments_quantity ->
-        [one] మొదటి నుండి అభ్యర్థనలు { $days } రోజులు ({ $segments } సెగ్మెంట్) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది; ఈ రోజు పని ముందు వెళ్తుంది
-       *[other] మొదటి నుండి అభ్యర్థనలు { $days } రోజులు ({ $segments } సెగ్మెంట్‌లు) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది; ఈ రోజు పని ముందు వెళ్తుంది
+        [one] మొదటి నుంచి మళ్ళీ ప్రాసెస్ చేయాలనే అభ్యర్థనలు { $days } రోజులు ({ $segments } సెగ్మెంట్) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది. నేటి పనికి ప్రాధాన్యం ఉంటుంది
+       *[other] మొదటి నుంచి మళ్ళీ ప్రాసెస్ చేయాలనే అభ్యర్థనలు { $days } రోజులు ({ $segments } సెగ్మెంట్‌లు) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది. నేటి పనికి ప్రాధాన్యం ఉంటుంది
     }
 }
 
@@ -1584,7 +1584,7 @@ journal.cli.reprocess.retry.not.daily = రోజువారీ పని క�
 
 journal.cli.reprocess.retry.state = దాని ప్రస్తుత స్థితిని పరిష్కరించకుండా ఈ రోజువారీ యూనిట్‌ను మళ్ళీ ప్రయత్నించలేం
 
-journal.cli.reprocess.schedule.lookback = రోజువారీ షెడ్యూల్ వెనక్కి చూపు { $range } బయట ఉంది
+journal.cli.reprocess.schedule.lookback = రోజువారీ షెడ్యూల్ పరిశీలించే గత కాలం { $range } బయట ఉంది
 
 journal.cli.reprocess.schema.missing = స్కీమా ప్రాంప్ట్ పాత్ లేదు
 
@@ -1632,15 +1632,15 @@ journal.cli.reprocess.usage.unknown = usage: { $syntax }{ $line_break }{ $syntax
 
 journal.cli.reprocess.waiting = అభ్యర్థన సేవ్ అయింది; దాన్ని ప్రాసెస్ చేయడానికి { $start_command } తో బ్యాక్‌గ్రౌండ్ సేవను స్టార్ట్ చేయండి
 
-journal.cli.retention.proposal.eligible = పాలసీ అర్హత: అర్హం { $open_brace } యాంకర్: { $anchor }, age_days: { $age_days }, కాలం: రోజులు({ $period_days }) { $close_brace }
+journal.cli.retention.proposal.eligible = పాలసీ అర్హత: Eligible { $open_brace } anchor: { $anchor }, age_days: { $age_days }, period: Days({ $period_days }) { $close_brace }
 
-journal.cli.retention.proposal.forever = పాలసీ అర్హత: ఎప్పటికీ ఉంచబడుతుంది
+journal.cli.retention.proposal.forever = పాలసీ అర్హత: KeptForever
 
-journal.cli.retention.proposal.no.anchor = పాలసీ అర్హత: యాంకర్ లేదు { $open_brace } యాంకర్: { $anchor } { $close_brace }
+journal.cli.retention.proposal.no.anchor = పాలసీ అర్హత: AnchorMissing { $open_brace } anchor: { $anchor } { $close_brace }
 
 journal.cli.retention.proposal.unrecorded = ప్రతిపాదన నమోదు కాకముందే తీసివేత విఫలమైంది
 
-journal.cli.retention.proposal.young = పాలసీ అర్హత: మరీ తక్కువ వయసు { $open_brace } యాంకర్: { $anchor }, age_days: { $age_days }, కాలం: రోజులు({ $period_days }) { $close_brace }
+journal.cli.retention.proposal.young = పాలసీ అర్హత: TooYoung { $open_brace } anchor: { $anchor }, age_days: { $age_days }, period: Days({ $period_days }) { $close_brace }
 
 journal.cli.retention.recovery.activity.binding = మీ జర్నల్‌ను సరిచూడలేకపోయింది, కాబట్టి ఈ తొలగింపు ఆగింది
 
@@ -1648,7 +1648,7 @@ journal.cli.retention.recovery.activity.busy = మీ జర్నల్ మర�
 
 journal.cli.retention.recovery.activity.hold = ఈ తీసివేత కొనసాగే ముందు మరో జర్నల్ ఆపరేషన్‌కు శ్రద్ధ కావాలి
 
-journal.cli.retention.recovery.activity.reserved = ఈ స్థానం ఒక జర్నల్ ఆపరేషన్ కోసం రిజర్వ్ అయి ఉంది, దాన్ని తీసివేయలేం
+journal.cli.retention.recovery.activity.reserved = ఈ స్థానం ఒక జర్నల్ ఆపరేషన్ కోసం రిజర్వ్ అయి ఉంది. దాన్ని తీసివేయలేం.
 
 journal.cli.retention.recovery.path.directory = రికార్డింగ్ ఉండాల్సిన చోట ఫోల్డర్ ఉంది
 
@@ -1668,11 +1668,11 @@ journal.cli.retention.recovery.segment.busy = మరో ప్రాసెస్
 
 journal.cli.retention.recovery.segment.gone = ఈ సెగ్మెంట్ ఇప్పటికే తీసివేయబడింది
 
-journal.cli.retention.recovery.segment.live.occupied = ఈ సెగ్మెంట్ ఉన్న చోట కొత్తది రాయబడింది, కాబట్టి దాన్ని ఓవర్‌రైట్ చేయకుండా పక్కన పెట్టారు
+journal.cli.retention.recovery.segment.live.occupied = ఈ సెగ్మెంట్ ఉన్న చోట కొత్తది రాశారు. సెగ్మెంట్‌ను ఓవర్‌రైట్ చేయకుండా పక్కన పెట్టారు.
 
 journal.cli.retention.recovery.segment.missing = మీ జర్నల్‌లో అలాంటి సెగ్మెంట్ లేదు
 
-journal.cli.retention.recovery.segment.staged = ఈ సెగ్మెంట్ తీసివేత మధ్యలో ఉంది మరియు పక్కన పెట్టబడింది; అది పూర్తయ్యే వరకు మీ ఇతర సెగ్మెంట్‌లతో జాబితాలో ఉండదు
+journal.cli.retention.recovery.segment.staged = ఈ సెగ్మెంట్‌ను తీసివేయడం ఇంకా పూర్తి కాలేదు. అప్పటివరకు పక్కన ఉంటుంది, మీ ఇతర సెగ్మెంట్‌ల జాబితాలో కనిపించదు.
 
 journal.cli.retention.recovery.segment.unconfirmed = ఇది పోయిందని నిర్ధారించలేకపోయింది, కాబట్టి తీసివేయబడిందని నివేదించడం లేదు
 
@@ -1680,7 +1680,7 @@ journal.cli.retention.recovery.segment.unfinished = ఈ సెగ్మెంట
 
 journal.cli.retention.removal.uncertain = తొలగింపు పూర్తి చేయలేకపోయింది లేదా నిర్ధారించలేకపోయింది. రీస్టోర్ అవసరం.
 
-journal.cli.schedule.cell.disabled = డిసేబుల్
+journal.cli.schedule.cell.disabled = డిసేబుల్ అయి ఉంది
 
 journal.cli.schedule.cell.invalid = చెల్లదు
 
@@ -1710,17 +1710,17 @@ journal.cli.schedule.error.state.not.object = { $path } వద్ద షెడ�
 
 journal.cli.schedule.error.state.unreadable = { $path } వద్ద షెడ్యూలర్ స్థితి చదవలేనిది
 
-journal.cli.schedule.header.cmd = CMD
+journal.cli.schedule.header.cmd = కమాండ్
 
-journal.cli.schedule.header.every = EVERY
+journal.cli.schedule.header.every = తరచుదనం
 
-journal.cli.schedule.header.last.run = LAST RUN
+journal.cli.schedule.header.last.run = చివరి రన్
 
-journal.cli.schedule.header.name = NAME
+journal.cli.schedule.header.name = పేరు
 
-journal.cli.schedule.header.next.due = NEXT DUE
+journal.cli.schedule.header.next.due = తదుపరి రన్
 
-journal.cli.schedule.tag.disabled = [డిసేబుల్]
+journal.cli.schedule.tag.disabled = [డిసేబుల్ అయి ఉంది]
 
 journal.cli.schedule.weekly.friday = శుక్రవారం { $time }
 
@@ -1764,7 +1764,7 @@ journal.cli.segment.check.directory.missing = డైరెక్టరీ లే
 
 journal.cli.segment.check.forward = ముందుకు గొలుసు
 
-journal.cli.segment.check.index = ఇండెక్స్ ఉనికి
+journal.cli.segment.check.index = ఇండెక్స్‌లో సెగ్మెంట్
 
 journal.cli.segment.check.index.absent = జర్నల్ ఇండెక్స్ అందుబాటులో లేదు
 
@@ -1780,7 +1780,7 @@ journal.cli.segment.check.marker.invalid = { $stream_file } చెల్లన�
 
 journal.cli.segment.check.marker.missing = { $stream_file } లేదు
 
-journal.cli.segment.check.marker.no.stream = { $stream_file } లో ప్రవాహం ఫీల్డ్ లేదు
+journal.cli.segment.check.marker.no.stream = { $stream_file } లో stream ఫీల్డ్ లేదు
 
 journal.cli.segment.check.marker.valid = { $stream_file } చెల్లుబాటు అయ్యేది
 
@@ -1806,7 +1806,7 @@ journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }జర్�
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ $break }{ $option_4 }సెగ్మెంట్ పాత్: { $example_path }{ $break }{ $break }ఆప్షన్‌లు:{ $break }{ $option_7 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $break }{ $option_8 }ఒక రోజు సెగ్మెంట్‌లన్నీ ధృవీకరించండి{ $break }{ $option_9 }{ $json_format } గా అవుట్‌పుట్
 
-journal.cli.segment.identity.default = సెగ్మెంట్ జాబితా నిరాకరించబడింది: పేరు ఉన్న ప్రవాహ డైరెక్టరీ "{ $default_stream }" ను నమోదు గుర్తింపుగా రాయలేం: { $path }
+journal.cli.segment.identity.default = సెగ్మెంట్ జాబితా నిరాకరించబడింది: "{ $default_stream }" ప్రవాహ డైరెక్టరీని నమోదు గుర్తింపుగా చూపలేం: { $path }
 
 journal.cli.segment.identity.duplicate = సెగ్మెంట్ జాబితా నిరాకరించబడింది: పలు సెగ్మెంట్‌లు ప్రవాహం { $stream } కీ { $key } ను పంచుకుంటాయి
 
@@ -1863,19 +1863,19 @@ journal.cli.segment.inspect.talents = టాలెంట్‌లు ({ $count }
 
 journal.cli.segment.inspect.time = సమయం:    { $range } ({ $seconds } సె)
 
-journal.cli.segment.list.heading.dur = DUR
+journal.cli.segment.list.heading.dur = వ్యవధి
 
-journal.cli.segment.list.heading.files = FILES
+journal.cli.segment.list.heading.files = ఫైల్‌లు
 
-journal.cli.segment.list.heading.segment = SEGMENT
+journal.cli.segment.list.heading.segment = సెగ్మెంట్
 
-journal.cli.segment.list.heading.size = SIZE
+journal.cli.segment.list.heading.size = పరిమాణం
 
-journal.cli.segment.list.heading.stream = STREAM
+journal.cli.segment.list.heading.stream = ప్రవాహం
 
-journal.cli.segment.list.heading.talents = TALENTS
+journal.cli.segment.list.heading.talents = టాలెంట్‌లు
 
-journal.cli.segment.list.heading.time = TIME
+journal.cli.segment.list.heading.time = సమయం
 
 journal.cli.segment.missing = సెగ్మెంట్ కనబడలేదు: { $path }
 
@@ -1885,7 +1885,7 @@ journal.cli.segment.move.directory.created = డైరెక్టరీ సృ�
 
 journal.cli.segment.move.directory.exists = గమ్యం { $destination } ఇప్పటికే ఉంది; మార్పులు ఏమీ చేయలేదు
 
-journal.cli.segment.move.directory.failed = దశ 1 డైరెక్టరీ తరలింపు విఫలమైంది: { $error }; మూలం మరియు ఇండెక్స్ అధికారికంగా ఉన్నాయి
+journal.cli.segment.move.directory.failed = దశ 1లో డైరెక్టరీని తరలించలేకపోయింది: { $error }. మూలం, ఇండెక్స్ ఇప్పటికీ ప్రామాణికం
 
 journal.cli.segment.move.directory.moved = డైరెక్టరీ తరలించబడింది: { $source } -> { $destination }
 
@@ -1907,7 +1907,7 @@ journal.cli.segment.move.fail.ambiguous = { $quantity ->
 
 journal.cli.segment.move.fail.events = దశ 2 ఈవెంట్‌లు మళ్ళీ రాత తరలింపు తర్వాత అసంగతం: { $detail }
 
-journal.cli.segment.move.fail.health.marker = దశ 6 స్థితి గుర్తు తాకడం తరలింపు తర్వాత అసంగతం: { $detail }
+journal.cli.segment.move.fail.health.marker = దశ 6: తరలింపు తర్వాత స్థితి గుర్తు అప్‌డేట్ సరిగా జరగలేదు: { $detail }
 
 journal.cli.segment.move.fail.search = దశ 5 సెర్చ్ అప్‌డేట్ తరలింపు తర్వాత అసంగతం: సెర్చ్ అప్‌డేట్‌ను వరుసలో పెట్టలేకపోయింది: { $error }
 
@@ -1921,7 +1921,7 @@ journal.cli.segment.move.fail.tail.no.record = దశ 4 ప్రవాహం �
 
 journal.cli.segment.move.fail.tail.write = దశ 4 ప్రవాహం చివర బాగుచేయడం తరలింపు తర్వాత అసంగతం: అటామిక్ ప్రచురణ విఫలమైంది
 
-journal.cli.segment.move.markers.touched = తాకిన స్థితి గుర్తులు: { $days }
+journal.cli.segment.move.markers.touched = అప్‌డేట్ చేసిన స్థితి గుర్తులు: { $days }
 
 journal.cli.segment.move.no.duration = మూలం సెగ్మెంట్ కీకు వ్యవధి లేదు
 
@@ -1962,7 +1962,7 @@ journal.cli.segment.move.successor.none = ప్యాచ్ చేయాల్�
 
 journal.cli.segment.move.successor.patched = ప్యాచ్ అయిన తర్వాతి నమోదు { $path }
 
-journal.cli.segment.move.talents = { $command } తాకిన రోజుల మీద రోజువారీ టాలెంట్‌లను మళ్ళీ రన్ చేస్తుంది
+journal.cli.segment.move.talents = { $command } మార్పు జరిగిన రోజుల కోసం రోజువారీ టాలెంట్‌లను మళ్ళీ రన్ చేస్తుంది
 
 journal.cli.segment.move.time.format = చెల్లని { $to_time_flag } ఫార్మాట్: { $time } (అవసరం { $time_format })
 
@@ -2002,7 +2002,7 @@ journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }�
 
 journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }ఎంటిటీ ఐడి, లేదా ఒక వ్యక్తి ప్రత్యేక పేరు లేదా అలియాస్{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }కార్యకలాపం రోజు{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }కార్యకలాపం ఫాసెట్{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }కార్యకలాపం ఐడి
 
-journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }లింక్ అయిన వ్యక్తితో పంచుకున్న కార్యకలాపాలను కనుగొని, ఏమి పంచుకోబడుతుందో ప్రివ్యూ చూడండి.{ $line_break }రెండు సబ్‌కమాండ్‌లు జర్నల్‌ను మాత్రమే చదువుతాయి.{ $line_break }{ $line_break }కమాండ్‌లు:{ $line_break }{ $match_command }ఒక వ్యక్తితో సరిపోయే ఆ రోజు కార్యకలాపాలను జాబితా చేయండి, ఒక్కో { $json } పంక్తి{ $line_break }{ $package_command }సరిపోయే ఒక కార్యకలాపానికి స్కోప్ చేసిన సారాంశం ప్యాకేజీని ముద్రించండి
+journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }లింక్ అయిన వ్యక్తితో కలిసి చేసిన కార్యకలాపాలను కనుగొని, ఏమి పంచుకోబడుతుందో ప్రివ్యూ చూడండి.{ $line_break }రెండు సబ్‌కమాండ్‌లు జర్నల్‌ను మాత్రమే చదువుతాయి.{ $line_break }{ $line_break }కమాండ్‌లు:{ $line_break }{ $match_command }ఒక వ్యక్తితో సరిపోయే ఆ రోజు కార్యకలాపాలను జాబితా చేయండి, ఒక్కో { $json } పంక్తి{ $line_break }{ $package_command }సరిపోయే ఒక కార్యకలాపానికి స్కోప్ చేసిన సారాంశం ప్యాకేజీని ముద్రించండి
 
 journal.cli.share.parse.argument = { $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్ '{ $argument }'
 
@@ -2022,9 +2022,9 @@ journal.cli.share.provider.activity.unavailable = కార్యకలాపం
 
 journal.cli.share.provider.child.cleanup = { $primary } (క్లీనప్: { $cleanup })
 
-journal.cli.share.provider.child.exit = ఎగ్జిట్ { $code }
+journal.cli.share.provider.child.exit = ఎగ్జిట్ కోడ్ { $code }
 
-journal.cli.share.provider.child.exit.signal = ఎగ్జిట్ { $code } సిగ్నల్ { $signal }
+journal.cli.share.provider.child.exit.signal = ఎగ్జిట్ కోడ్ { $code }, సిగ్నల్ { $signal }
 
 journal.cli.share.provider.child.invalid = చెల్లని చైల్డ్ సమాధానం ({ $status }): { $detail }; { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
@@ -2042,13 +2042,13 @@ journal.cli.share.provider.child.truncated = { $bytes } [కత్తిరి�
 
 journal.cli.share.provider.child.unavailable = అందుబాటులో లేదు
 
-journal.cli.share.provider.child.unexpected = ఊహించని చైల్డ్ ({ $status }); { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
+journal.cli.share.provider.child.unexpected = ఊహించని చైల్డ్ ప్రాసెస్ ({ $status }); { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
-journal.cli.share.provider.entities.read = ఎంటిటీలు చదవలేకపోయింది: { $detail }
+journal.cli.share.provider.entities.read = ఎంటిటీలను చదవడం సాధ్యం కాలేదు: { $detail }
 
-journal.cli.share.provider.entity.invalid = జర్నల్ ఎంటిటీ { $entity } లోడ్ చేయలేకపోయింది: { $detail }
+journal.cli.share.provider.entity.invalid = జర్నల్ ఎంటిటీ { $entity } లోడ్ చేయడం సాధ్యం కాలేదు: { $detail }
 
-journal.cli.share.provider.matching = { $facet }/{ $day }/{ $activity } సరిపోలిక { $entity } కోసం
+journal.cli.share.provider.matching = { $entity } కోసం { $facet }/{ $day }/{ $activity }లో సరిపోలికలు వెతుకుతోంది
 
 journal.cli.share.provider.model.unconfigured = మోడల్ ఇంకా ఎంచుకోలేదు. ఆలోచనలో ఒకదాన్ని ఎంచుకోండి.
 
@@ -2056,7 +2056,7 @@ journal.cli.share.provider.person.absent = ఈ జర్నల్‌లో '{ $q
 
 journal.cli.share.provider.person.ambiguous = '{ $query }' ఒకటి కంటే ఎక్కువ వ్యక్తులను సూచిస్తుంది ({ $people }); ఎంటిటీ ఐడి వాడండి
 
-journal.cli.share.provider.presence.unavailable = ఉనికి సరిచూపు అందుబాటులో లేదు: { $detail }
+journal.cli.share.provider.presence.unavailable = ఆ వ్యక్తి సంభాషణలో ఉన్నారో లేదో నిర్ధారించడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.share.provider.segment.unavailable = సెగ్మెంట్ సారాంశం అందుబాటులో లేదు: { $detail }
 
@@ -2064,11 +2064,11 @@ journal.cli.share.provider.talent.invalid = టాలెంట్ '{ $talent }' 
 
 journal.cli.share.provider.talent.prepare = టాలెంట్ '{ $talent }': { $detail }
 
-journal.cli.share.provider.talent.timeout.numeric = కాన్ఫిగ్ '{ $talent }' సంఖ్య కాని { $timeout_s_field } ప్రకటిస్తుంది
+journal.cli.share.provider.talent.timeout.numeric = కాన్ఫిగ్ '{ $talent }'లో { $timeout_s_field } విలువ సంఖ్య కాదు
 
-journal.cli.share.provider.talent.timeout.range = కాన్ఫిగ్ '{ $talent }' { $timeout_s_field } మద్దతు ఉన్న పరిధి బయట ప్రకటిస్తుంది
+journal.cli.share.provider.talent.timeout.range = కాన్ఫిగ్ '{ $talent }'లో { $timeout_s_field } విలువ అనుమతించిన పరిధికి బయట ఉంది
 
-journal.cli.share.provider.talent.tokens = టాలెంట్ '{ $talent }' { $max_output_tokens_field } లేదు అని ప్రకటిస్తుంది
+journal.cli.share.provider.talent.tokens = టాలెంట్ '{ $talent }'లో { $max_output_tokens_field } పేర్కొనలేదు
 
 journal.cli.share.provider.talent.type = మద్దతు లేని టాలెంట్ రకం: { $kind }
 
@@ -2076,23 +2076,23 @@ journal.cli.share.provider.talent.unfinished = టాలెంట్ '{ $talent 
 
 journal.cli.share.startup.failed = { $command } విఫలమైంది: { $detail }
 
-journal.cli.share.startup.runtime.current = వర్కర్ ఎగ్జిక్యూటబుల్ రిజల్వ్ చేయలేకపోయింది: { $error }
+journal.cli.share.startup.runtime.current = వర్కర్ ఎగ్జిక్యూటబుల్ మార్గాన్ని గుర్తించడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.share.startup.runtime.parent = వర్కర్ ఎగ్జిక్యూటబుల్‌కు పేరెంట్ లేదు: { $path }
+journal.cli.share.startup.runtime.parent = వర్కర్ ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు: { $path }
 
 journal.cli.share.startup.runtime.root = ఎగ్జిక్యూటబుల్ డైరెక్టరీ నుండి ఇన్‌స్టాలేషన్ రూట్ రిజల్వ్ చేయలేకపోయింది: { $path }
 
-journal.cli.share.startup.sibling.missing = { $command } విఫలమైంది: సిబ్లింగ్ ఎగ్జిక్యూటబుల్ { $path } లేదు
+journal.cli.share.startup.sibling.missing = { $command } విఫలమైంది: అదే డైరెక్టరీలో ఎగ్జిక్యూటబుల్ { $path } లేదు
 
-journal.cli.share.startup.sibling.parent = { $command } విఫలమైంది: ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ లేదు
+journal.cli.share.startup.sibling.parent = { $command } విఫలమైంది: ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.share.transport.child.inspect = ముగింపుకు ముందు చైల్డ్ ప్రాసెస్ పరిశీలన: { $detail }
 
-journal.cli.share.transport.child.reap = చైల్డ్ ప్రాసెస్ రీప్: { $detail }
+journal.cli.share.transport.child.reap = చైల్డ్ ప్రాసెస్ ముగింపు స్థితిని పొందడం: { $detail }
 
-journal.cli.share.transport.child.retry = చైల్డ్ ప్రాసెస్ రీప్ మళ్ళీ ప్రయత్నం: { $detail }
+journal.cli.share.transport.child.retry = చైల్డ్ ప్రాసెస్ ముగింపు స్థితి: మళ్ళీ ప్రయత్నం: { $detail }
 
-journal.cli.share.transport.child.terminate = చైల్డ్ ప్రాసెస్ టెర్మినేట్: { $detail }
+journal.cli.share.transport.child.terminate = చైల్డ్ ప్రాసెస్‌ను ముగించడం: { $detail }
 
 journal.cli.share.transport.collector = { $pipe } కలెక్టర్: { $detail }
 
@@ -2106,17 +2106,17 @@ journal.cli.share.transport.field.optional = { $field } స్ట్రింగ
 
 journal.cli.share.transport.field.string = { $field } స్ట్రింగ్ అయి ఉండాలి
 
-journal.cli.share.transport.field.strings = { $field } లో కేవలం స్ట్రింగ్‌లు ఉండాలి
+journal.cli.share.transport.field.strings = { $field } విలువలో స్ట్రింగ్‌లు మాత్రమే ఉండాలి
 
 journal.cli.share.transport.object = నమోదు { $json } ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.cli.share.transport.outcome = రెస్పాన్స్ ఫలితానికి మద్దతు లేదు
 
-journal.cli.share.transport.pipe.missing = వైర్ { $pipe } అందుబాటులో లేదు
+journal.cli.share.transport.pipe.missing = { $pipe } ఛానెల్ అందుబాటులో లేదు
 
 journal.cli.share.transport.request.empty = { $contents } ఖాళీ కాకూడదు
 
-journal.cli.share.transport.request.overflow = { $overflow } కు మొదటి కంటెంట్ భాగం వచనం అయి ఉండాలి
+journal.cli.share.transport.request.overflow = { $overflow } కోసం మొదటి కంటెంట్ భాగం వచనం అయి ఉండాలి
 
 journal.cli.share.transport.schema = నమోదు స్కీమాకు మద్దతు లేదు
 
@@ -2124,11 +2124,11 @@ journal.cli.share.transport.stdout.limit = { $stdout } { $limit } బైట్�
 
 journal.cli.share.transport.usage = { $usage } తప్పనిసరి
 
-journal.cli.share.transport.worker.channel = పైప్ వర్కర్ పూర్తి ఛానెల్: { $detail }
+journal.cli.share.transport.worker.channel = పైప్ వర్కర్ ముగింపును తెలిపే ఛానెల్: { $detail }
 
-journal.cli.share.transport.worker.join = { $pipe } వర్కర్ జాయిన్: థ్రెడ్ పానిక్ అయింది
+journal.cli.share.transport.worker.join = { $pipe } వర్కర్ ముగింపు కోసం వేచి ఉండగా థ్రెడ్ పానిక్ అయింది
 
-journal.cli.share.transport.worker.start = { $pipe } వర్కర్ స్టార్ట్: { $detail }
+journal.cli.share.transport.worker.start = { $pipe } వర్కర్‌ను ప్రారంభించడం: { $detail }
 
 journal.cli.share.transport.writer = { $stdin } రైటర్: { $detail }
 
@@ -2149,7 +2149,7 @@ journal.cli.social.receive.added = { $activity_quantity ->
    *[other] { $sharer } మీతో { $activities } కొత్త కార్యకలాపాలు పంచుకున్నారు.
 }
 
-journal.cli.social.receive.failed = { $sharer } మీతో పంచుకున్న space చదవలేకపోయింది: { $detail }
+journal.cli.social.receive.failed = { $sharer } మీతో పంచుకున్న space చదవడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.social.receive.none = { $sharer } నుండి కొత్తది ఏమీ లేదు.
 
@@ -2232,7 +2232,7 @@ journal.cli.speakers.owner.voice.error.identity.invalid = కాన్ఫిగ�
 
 journal.cli.speakers.owner.voice.error.no.candidate = అభ్యర్థి అందుబాటులో లేదు
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = మీ గొంతు సేవ్ అయి లేదు
+journal.cli.speakers.owner.voice.error.no.saved.voice = మీ గొంతు సేవ్ చేసి లేదు
 
 journal.cli.speakers.owner.voice.error.stale.candidate = అభ్యర్థి వెర్షన్ సరిపోలేదు లేదా జనరేషన్ పాతబడింది
 
@@ -2244,27 +2244,27 @@ journal.cli.speakers.pool.error.read = అభ్యర్థి పూల్ చ
 
 journal.cli.speakers.pool.error.write = అభ్యర్థి పూల్ రాయలేకపోయింది: { $error }
 
-journal.cli.speakers.pool.refusal.days.unreadable = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: జర్నల్ రోజులు జాబితా చేయలేకపోయాయి
+journal.cli.speakers.pool.refusal.days.unreadable = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: జర్నల్‌లోని రోజుల జాబితా పొందడం సాధ్యం కాలేదు
 
-journal.cli.speakers.pool.refusal.format.unsupported = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: గొంతు జాబితా ఈ వెర్షన్ చేర్చలేని ఆకృతిలో ఉంది
+journal.cli.speakers.pool.refusal.format.unsupported = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: ఈ ఫార్మాట్‌లో జాబితాకు కొత్త గొంతులను చేర్చడం ఈ వెర్షన్‌లో సాధ్యం కాదు
 
-journal.cli.speakers.pool.refusal.lock.timeout = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: గొంతు జాబితా లాక్ టైమ్‌అవుట్ అయింది
+journal.cli.speakers.pool.refusal.lock.timeout = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: జాబితా లాక్ కోసం వేచి ఉండే సమయం ముగిసింది
 
-journal.cli.speakers.pool.refusal.lock.timeout.kept = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: గొంతు జాబితా లాక్ టైమ్‌అవుట్ అయింది; చేర్చినది ఉంచబడింది
+journal.cli.speakers.pool.refusal.lock.timeout.kept = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: లాక్ కోసం వేచి ఉండే సమయం ముగిసింది; చేర్చినవి అలాగే ఉంటాయి
 
-journal.cli.speakers.pool.refusal.pool.unreadable = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: గొంతు జాబితా చదవలేకపోయింది
+journal.cli.speakers.pool.refusal.pool.unreadable = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: జాబితాను చదవడం సాధ్యం కాలేదు
 
-journal.cli.speakers.pool.refusal.pool.write.failed = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: గొంతు జాబితా రాయలేకపోయింది
+journal.cli.speakers.pool.refusal.pool.write.failed = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: జాబితాను రాయడం సాధ్యం కాలేదు
 
-journal.cli.speakers.pool.refusal.pool.write.failed.kept = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: గొంతు జాబితా రాయలేకపోయింది; చేర్చినది ఉంచబడింది
+journal.cli.speakers.pool.refusal.pool.write.failed.kept = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: జాబితాను రాయడం సాధ్యం కాలేదు; చేర్చినవి అలాగే ఉంటాయి
 
-journal.cli.speakers.pool.refusal.progress.invalid = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: క్యాచ్-అప్ ప్రోగ్రెస్ ఫైల్ చెల్లదు; మీ జర్నల్ నుండి awareness/speaker_candidates_backfill.json తీసివేస్తే క్యాచ్-అప్ సురక్షితంగా రీస్టార్ట్ అవుతుంది
+journal.cli.speakers.pool.refusal.progress.invalid = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: ప్రోగ్రెస్ ఫైల్ చెల్లదు; మీ జర్నల్ నుండి awareness/speaker_candidates_backfill.json తీసివేస్తే బ్యాక్‌ఫిల్ సురక్షితంగా మళ్ళీ మొదలవుతుంది
 
-journal.cli.speakers.pool.refusal.progress.unreadable = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: క్యాచ్-అప్ ప్రోగ్రెస్ ఫైల్ చదవలేకపోయింది; మీ జర్నల్‌లోని awareness ఫోల్డర్ చదవగలదో సరిచూడండి
+journal.cli.speakers.pool.refusal.progress.unreadable = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: ప్రోగ్రెస్ ఫైల్ చదవడం సాధ్యం కాలేదు; మీ జర్నల్‌లోని awareness ఫోల్డర్‌ను చదవగలరో చూడండి
 
-journal.cli.speakers.pool.refusal.progress.write.failed = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: క్యాచ్-అప్ ప్రోగ్రెస్ ఫైల్ రాయలేకపోయింది
+journal.cli.speakers.pool.refusal.progress.write.failed = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: ప్రోగ్రెస్ ఫైల్ రాయడం సాధ్యం కాలేదు
 
-journal.cli.speakers.pool.refusal.progress.write.failed.kept = గొంతు జాబితా క్యాచ్-అప్ నిరాకరించబడింది: క్యాచ్-అప్ ప్రోగ్రెస్ ఫైల్ రాయలేకపోయింది; చేర్చినది ఉంచబడింది
+journal.cli.speakers.pool.refusal.progress.write.failed.kept = గొంతు జాబితా బ్యాక్‌ఫిల్ నిలిచింది: ప్రోగ్రెస్ ఫైల్ రాయడం సాధ్యం కాలేదు; చేర్చినవి అలాగే ఉంటాయి
 
 journal.cli.stats.arguments = usage: { $syntax }{ $line_break }{ $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $argument }
 
@@ -2272,29 +2272,29 @@ journal.cli.stats.cause.facet = ఫాసెట్ డేటా నిల్వ 
 
 journal.cli.stats.cause.invalid.day = చెల్లని రోజు { $day }; { $date_format } క్యాలెండర్ తేదీ అవసరం
 
-journal.cli.stats.cause.io = { $path } యాక్సెస్ చేయలేకపోయింది: { $detail }
+journal.cli.stats.cause.io = { $path } యాక్సెస్ చేయడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.stats.cause.path = జర్నల్ పాత్ లోపం: { $detail }
 
-journal.cli.stats.cause.read = జర్నల్ చదవడం లోపం: { $detail }
+journal.cli.stats.cause.read = జర్నల్‌ను చదవడంలో లోపం: { $detail }
 
-journal.cli.stats.cause.schema = గణాంకాల సరిచూపు విఫలమైంది: { $schema } { $actual } గా ఉంది, { $expected } అవసరం
+journal.cli.stats.cause.schema = గణాంకాల సరిచూపు విఫలమైంది: { $schema } విలువ { $actual }, ఉండాల్సింది { $expected }
 
 journal.cli.stats.cause.timestamp = గణాంకాల సరిచూపు విఫలమైంది: { $timestamp } ఖాళీ కాకూడదు
 
 journal.cli.stats.cause.validation = గణాంకాల సరిచూపు విఫలమైంది: { $detail }
 
-journal.cli.stats.cause.write = జర్నల్ అటామిక్ రాత లోపం: { $detail }
+journal.cli.stats.cause.write = జర్నల్‌లో అటామిక్‌గా రాయడంలో లోపం: { $detail }
 
 journal.cli.stats.configuration = జర్నల్ రోజువారీ కాన్ఫిగ్ లోడ్ చేయలేకపోయింది: { $error }
 
 journal.cli.stats.day.cache = { $day } కోసం రోజు కాష్ సేవ్ చేయలేకపోయింది: { $error }
 
-journal.cli.stats.enumerate = జర్నల్ రోజులు లెక్కించలేకపోయింది: { $error }
+journal.cli.stats.enumerate = జర్నల్‌లోని రోజుల జాబితా పొందడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } జర్నల్‌ను స్కాన్ చేసి గణాంకాలు రూపొందించండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }రోజువారీ కాష్ డిసేబుల్ చేయండి (అన్ని రోజులను బలవంతంగా మళ్ళీ స్కాన్ చేయండి){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
-journal.cli.stats.overrides = గణాంకాల సరిచూపు విఫలమైంది: { $path } నుండి టాలెంట్ ఓవర్‌రైడ్‌లు చదవలేకపోయింది
+journal.cli.stats.overrides = గణాంకాల సరిచూపు విఫలమైంది: { $path } నుండి టాలెంట్ ఓవర్‌రైడ్‌లను చదవడం సాధ్యం కాలేదు
 
 journal.cli.stats.publication.durable = ప్రచురించబడింది; నిలకడ ఖచ్చితం కాదు: { $source }
 
@@ -2339,7 +2339,7 @@ journal.cli.streams.header.type = రకం
 
 journal.cli.streams.help = usage: { $syntax }{ $paragraph }ప్రవాహ గుర్తింపును పరిశీలించి నిర్వహించండి{ $paragraph }స్థాన ఆర్గ్యుమెంట్‌లు:{ $break }{ $indent }{ $name_input }{ $name_space }పరిశీలించాల్సిన ప్రవాహ పేరు (మినహాయిస్తే అన్ని ప్రవాహాలు జాబితా అవుతాయి){ $paragraph }ఆప్షన్‌లు:{ $break }{ $indent }{ $help_input }{ $help_space }ఈ సహాయ సందేశం చూపించి నిష్క్రమించండి{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }ప్రతి సెగ్మెంట్ గుర్తుల నుండి ప్రవాహ స్థితిని మళ్ళీ బిల్డ్ చేయండి{ $break }{ $indent }{ $verbose_input }{ $verbose_space }వివరమైన అవుట్‌పుట్ ఎనేబుల్ చేయండి{ $break }{ $indent }{ $debug_input }{ $debug_space }డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
-journal.cli.streams.inspect.malformed = ప్రవాహం { $path } చదవలేకపోయింది: ఆకృతి తప్పు నమోదు
+journal.cli.streams.inspect.malformed = ప్రవాహం { $path } చదవడం సాధ్యం కాలేదు: రికార్డు ఫార్మాట్ చెల్లదు
 
 journal.cli.streams.inspect.not.found = ప్రవాహం కనబడలేదు: { $name }
 
@@ -2365,25 +2365,25 @@ journal.cli.streams.rebuild.result = { $stream_quantity ->
     }
 }
 
-journal.cli.streams.record.malformed = ప్రవాహ నమోదు { $path } చదవలేకపోయింది: ఆకృతి తప్పు నమోదు
+journal.cli.streams.record.malformed = ప్రవాహ రికార్డు { $path } చదవడం సాధ్యం కాలేదు: రికార్డు ఫార్మాట్ చెల్లదు
 
 journal.cli.streams.repair.ahead = { $stream }: ప్రవాహ స్థితి క్రమం గుర్తుల కంటే ముందు ఉంది; మారలేదు
 
 journal.cli.streams.repair.locked = { $stream }: { $path } లాక్ చేయలేకపోయింది; మారలేదు
 
-journal.cli.streams.repair.malformed = { $stream }: { $path } వద్ద ఆకృతి తప్పు ప్రవాహ నమోదు; మారలేదు
+journal.cli.streams.repair.malformed = { $stream }: { $path } వద్ద ప్రవాహ రికార్డు ఫార్మాట్ చెల్లదు; మారలేదు
 
-journal.cli.streams.repair.missing = { $stream }: { $path } వద్ద ప్రవాహ నమోదు లేదు; మారలేదు
+journal.cli.streams.repair.missing = { $stream }: { $path } వద్ద ప్రవాహ రికార్డు లేదు; మారలేదు
 
 journal.cli.streams.repair.write.failed = { $stream }: { $path } రాయలేకపోయింది: అటామిక్ ప్రచురణ విఫలమైంది
 
-journal.cli.streams.segments.error = సెగ్మెంట్‌లు జాబితా చేయలేకపోయింది: { $error }
+journal.cli.streams.segments.error = సెగ్మెంట్‌ల జాబితా పొందడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.streams.supervisor = జర్నల్ నడవడం లేదు. '{ $command }' తో స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.
+journal.cli.streams.supervisor = జర్నల్ నడవడం లేదు. '{ $command }'తో ప్రారంభించి మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.talent.compose.facet.missing = ఫాసెట్ '{ $facet }' కనబడలేదు
 
-journal.cli.talent.compose.prompt.path.has.no.parent = టాలెంట్ { $talent }: ప్రాంప్ట్ పాత్‌కు పేరెంట్ లేదు
+journal.cli.talent.compose.prompt.path.has.no.parent = టాలెంట్ { $talent }: ప్రాంప్ట్ పాత్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.talent.compose.prompt.path.is.missing = టాలెంట్ { $talent }: ప్రాంప్ట్ పాత్ లేదు
 
@@ -2405,7 +2405,7 @@ journal.cli.talent.compose.schema.path.escapes.talent.directory = టాలె�
 
 journal.cli.talent.compose.schema.path.must.be.relative = టాలెంట్ { $talent }: స్కీమా పాత్ సాపేక్షంగా ఉండాలి: { $path }
 
-journal.cli.talent.compose.schema.path.must.not.contain = టాలెంట్ { $talent }: స్కీమా పాత్ '..' కలిగి ఉండకూడదు: { $path }
+journal.cli.talent.compose.schema.path.must.not.contain = టాలెంట్ { $talent }: స్కీమా పాత్‌లో '..' ఉండకూడదు: { $path }
 
 journal.cli.talent.compose.settings = జర్నల్ కాన్ఫిగ్ చదవలేకపోయింది: { $detail }
 
@@ -2415,7 +2415,7 @@ journal.cli.talent.config.activities = కార్యకలాప-షెడ్�
 
 journal.cli.talent.config.budget.invalid = ప్రాంప్ట్ '{ $talent }' లో చెల్లని { $max_output_tokens } { $value } ఉంది. బండిల్ మోడల్‌తో కొలిచిన ధనాత్మక పూర్ణాంకం అవసరం.
 
-journal.cli.talent.config.budget.required = ప్రాంప్ట్ '{ $talent }' లో తప్పనిసరి { $max_output_tokens } లేదు. బండిల్ మోడల్‌పై దాని అతిపెద్ద అవుట్‌పుట్‌ను కొలవండి, దాని 1.5 రెట్లను 256 గుణకానికి పైకి సవరించి ప్రకటించండి.
+journal.cli.talent.config.budget.required = ప్రాంప్ట్ '{ $talent }'లో తప్పనిసరి { $max_output_tokens } లేదు. బండిల్ మోడల్‌తో వచ్చే అతిపెద్ద అవుట్‌పుట్‌ను కొలవండి. దానికి 1.5 రెట్లు తీసుకుని, 256 గుణిజానికి పైకి రౌండ్ చేసి పేర్కొనండి.
 
 journal.cli.talent.config.budget.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $thinking_budget } ప్రకటిస్తుంది. ఆలోచన కేవలం ఆలోచనలో, మీ సొంత మోడల్ కోసం పెట్టబడుతుంది.
 
@@ -2463,7 +2463,7 @@ journal.cli.talent.daily.commit.suggest = ఎంటిటీ సూచన స్
 
 journal.cli.talent.daily.commit.text = వచన అవుట్‌పుట్ అవసరం
 
-journal.cli.talent.daily.facet.changed = వైరుధ్యం: ప్రాంప్ట్ తయారీ తర్వాత కలిగి ఉన్న ఫాసెట్ మారింది
+journal.cli.talent.daily.facet.changed = వైరుధ్యం: ప్రాంప్ట్ తయారీ తర్వాత రికార్డు చెందిన ఫాసెట్ మారింది
 
 journal.cli.talent.daily.facet.identity = ఫ్రోజెన్ ఫాసెట్ గుర్తింపు లేదు
 
@@ -2489,55 +2489,55 @@ journal.cli.talent.daily.output.outside = రోజువారీ అవుట�
 
 journal.cli.talent.daily.output.path = చెల్లని రోజువారీ అవుట్‌పుట్ పాత్
 
-journal.cli.talent.daily.owner.alias.claimed = వైరుధ్యం: తయారీ తర్వాత ప్రమోషన్ అలియాస్ క్లెయిమ్ చేయబడింది
+journal.cli.talent.daily.owner.alias.claimed = వైరుధ్యం: తయారీ తర్వాత ఎంటిటీగా చేర్చాల్సిన పేరు అలియాస్‌ను మరో గుర్తింపు తీసుకుంది
 
 journal.cli.talent.daily.owner.alias.target.detached = వైరుధ్యం: అలియాస్ టార్గెట్ ఇక జోడించి లేదు
 
-journal.cli.talent.daily.owner.identity.blocked.facet = వైరుధ్యం: ఈ ఫాసెట్‌లో ప్రమోషన్ పేరు దాచబడింది
+journal.cli.talent.daily.owner.identity.blocked.facet = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన పేరు ఈ ఫాసెట్‌లో దాచబడి ఉంది
 
 journal.cli.talent.daily.owner.identity.blocked.hidden = వైరుధ్యం: ఎంటిటీ దాచబడి ఉంది, కాబట్టి దాని పేర్లు మారలేదు
 
-journal.cli.talent.daily.owner.identity.blocked.identity = వైరుధ్యం: ప్రమోషన్ గుర్తింపు దాచబడింది
+journal.cli.talent.daily.owner.identity.blocked.identity = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన గుర్తింపు దాచబడి ఉంది
 
-journal.cli.talent.daily.owner.identity.changed = వైరుధ్యం: తయారీ తర్వాత ప్రమోట్ అయిన గుర్తింపు మారింది
+journal.cli.talent.daily.owner.identity.changed = వైరుధ్యం: తయారీ తర్వాత ఎంటిటీగా చేర్చిన గుర్తింపు మారింది
 
-journal.cli.talent.daily.owner.identity.deleted = వైరుధ్యం: తయారీ తర్వాత ప్రమోట్ అయిన గుర్తింపు తొలగించబడింది
+journal.cli.talent.daily.owner.identity.deleted = వైరుధ్యం: తయారీ తర్వాత ఎంటిటీగా చేర్చిన గుర్తింపు తొలగించబడింది
 
-journal.cli.talent.daily.owner.identity.disappeared = వైరుధ్యం: ప్రమోషన్ గుర్తింపు కనబడకుండా పోయింది
+journal.cli.talent.daily.owner.identity.disappeared = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన గుర్తింపు కనిపించడం లేదు
 
-journal.cli.talent.daily.owner.identity.map.group.lost = వైరుధ్యం: ప్రమోషన్ { $name } { $directory } తో సరిపోతుంది, అది తన గుర్తింపు మ్యాప్ సమూహాన్ని కోల్పోయింది
+journal.cli.talent.daily.owner.identity.map.group.lost = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన { $name } పేరు { $directory }తో సరిపోతుంది; దాని గుర్తింపు మ్యాప్ సమూహం లేదు
 
-journal.cli.talent.daily.owner.identity.merged = వైరుధ్యం: తయారీ తర్వాత ప్రమోట్ అయిన గుర్తింపు జత చేసి తీసివేయబడింది
+journal.cli.talent.daily.owner.identity.merged = వైరుధ్యం: తయారీ తర్వాత ఎంటిటీగా చేర్చిన గుర్తింపు మరొక గుర్తింపులో కలిసిపోయింది
 
-journal.cli.talent.daily.owner.identity.moved = వైరుధ్యం: తయారీ తర్వాత ప్రమోట్ అయిన గుర్తింపు తరలింది
+journal.cli.talent.daily.owner.identity.moved = వైరుధ్యం: తయారీ తర్వాత ఎంటిటీగా చేర్చిన గుర్తింపు మరో చోటికి మారింది
 
-journal.cli.talent.daily.owner.identity.unreadable = వైరుధ్యం: ప్రమోషన్ { $name } ఎంటిటీ ఐడి { $slug } ను ఉత్పన్నం చేస్తుంది, దాని గుర్తింపు { $directory } చదవలేం
+journal.cli.talent.daily.owner.identity.unreadable = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన { $name } పేరు నుండి ఎంటిటీ ఐడి { $slug } వస్తుంది; గుర్తింపు { $directory } చదవడం సాధ్యం కాలేదు
 
 journal.cli.talent.daily.owner.merge.proposals.changed = వైరుధ్యం: తయారీ తర్వాత జత ప్రతిపాదనలు మారాయి
 
-journal.cli.talent.daily.owner.name.matches.multiple = వైరుధ్యం: ప్రమోషన్ { $name } పేరు ప్రకారం { $count } గుర్తింపులతో సరిపోతుంది
+journal.cli.talent.daily.owner.name.matches.multiple = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన { $name } పేరు { $count } గుర్తింపులతో సరిపోతుంది
 
-journal.cli.talent.daily.owner.no.usable.entity.id = వైరుధ్యం: ప్రమోషన్ { $name } కు వాడగల ఎంటిటీ ఐడి లేదు
+journal.cli.talent.daily.owner.no.usable.entity.id = వైరుధ్యం: ఎంటిటీగా చేర్చాల్సిన { $name } పేరుకు వాడగల ఎంటిటీ ఐడి లేదు
 
-journal.cli.talent.daily.owner.owning.facet.changed.absent = వైరుధ్యం: కలిగి ఉన్న ఫాసెట్ ఇక లేదు
+journal.cli.talent.daily.owner.owning.facet.changed.absent = వైరుధ్యం: రికార్డు చెందిన ఫాసెట్ ఇక లేదు
 
-journal.cli.talent.daily.owner.owning.facet.changed.invalid = వైరుధ్యం: కలిగి ఉన్న ఫాసెట్‌కు చెల్లుబాటు అయ్యే స్థిర గుర్తింపు లేదు
+journal.cli.talent.daily.owner.owning.facet.changed.invalid = వైరుధ్యం: రికార్డు చెందిన ఫాసెట్‌కు చెల్లుబాటయ్యే స్థిర గుర్తింపు లేదు
 
-journal.cli.talent.daily.owner.owning.facet.changed.replaced = వైరుధ్యం: తయారీ తర్వాత కలిగి ఉన్న ఫాసెట్ భర్తీ అయింది
+journal.cli.talent.daily.owner.owning.facet.changed.replaced = వైరుధ్యం: తయారీ తర్వాత రికార్డు చెందిన ఫాసెట్ స్థానంలో మరో ఫాసెట్ వచ్చింది
 
-journal.cli.talent.daily.owner.principal.grant.refused.exists = వైరుధ్యం: జర్నల్‌కు ఇప్పటికే మీరు ఉన్నారు, కాబట్టి ఈ వ్యక్తి గుర్తు పెట్టబడలేదు
+journal.cli.talent.daily.owner.principal.grant.refused.exists = వైరుధ్యం: జర్నల్‌లో మీ గుర్తింపు ఇప్పటికే నమోదైంది, కాబట్టి ఈ వ్యక్తిని గుర్తించలేదు
 
-journal.cli.talent.daily.owner.principal.grant.refused.name = వైరుధ్యం: కాన్ఫిగ్ చేసిన మీ పేరు ఇక ఈ వ్యక్తితో సరిపోదు
+journal.cli.talent.daily.owner.principal.grant.refused.name = వైరుధ్యం: సెట్టింగ్‌లలో ఉన్న మీ పేరు ఇక ఈ వ్యక్తితో సరిపోలడం లేదు
 
-journal.cli.talent.daily.owner.principal.settings = జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి, కాబట్టి ఈ వ్యక్తి మీరుగా గుర్తు పెట్టబడలేదు
+journal.cli.talent.daily.owner.principal.settings = జర్నల్ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు, కాబట్టి ఈ వ్యక్తిని మీ గుర్తింపుగా నమోదు చేయలేదు
 
-journal.cli.talent.daily.owner.promoted.entity.blocked.hidden = వైరుధ్యం: ప్రమోట్ అయిన ఎంటిటీ దాచబడి ఉంది
+journal.cli.talent.daily.owner.promoted.entity.blocked.hidden = వైరుధ్యం: చేర్చిన ఎంటిటీ దాచబడి ఉంది
 
-journal.cli.talent.daily.owner.promoted.entity.blocked.name = వైరుధ్యం: ప్రమోట్ అయిన ఎంటిటీ { $name } దాచబడి ఉంది
+journal.cli.talent.daily.owner.promoted.entity.blocked.name = వైరుధ్యం: చేర్చిన ఎంటిటీ { $name } దాచబడి ఉంది
 
-journal.cli.talent.daily.owner.relationship.changed = వైరుధ్యం: తయారీ తర్వాత ప్రమోషన్ సంబంధం మారింది
+journal.cli.talent.daily.owner.relationship.changed = వైరుధ్యం: తయారీ తర్వాత ఎంటిటీగా చేర్చాల్సిన గుర్తింపుకు సంబంధించిన సంబంధం మారింది
 
-journal.cli.talent.daily.owner.relationship.occupied = వైరుధ్యం: ప్రమోషన్ { $name } కు సంబంధ డైరెక్టరీ { $relationship_dir } అవసరం, అది ఇప్పటికే ఆక్రమించబడి ఉంది
+journal.cli.talent.daily.owner.relationship.occupied = వైరుధ్యం: { $name } పేరును ఎంటిటీగా చేర్చడానికి కావలసిన సంబంధ డైరెక్టరీ { $relationship_dir } ఇప్పటికే వాడుకలో ఉంది
 
 journal.cli.talent.daily.packet.absent = రోజువారీ ప్రయత్నానికి ఫ్రోజెన్ ప్యాకెట్ లేదు
 
@@ -2551,7 +2551,7 @@ journal.cli.talent.daily.parse.entities = ఎంటిటీలు అర్ర�
 
 journal.cli.talent.daily.parse.output = అవుట్‌పుట్‌ను JSON గా పార్స్ చేయలేకపోయింది: { $error }
 
-journal.cli.talent.daily.publication.plan = ప్రచురణకు నిలుపుకున్న జనరేట్ అయిన ఫలితం మరియు సరిగ్గా తయారు చేసిన ప్లాన్ అవసరం
+journal.cli.talent.daily.publication.plan = ప్రచురణకు భద్రపరిచిన జనరేట్ ఫలితం, సిద్ధం చేసిన యథాతథ ప్లాన్ రెండూ అవసరం
 
 journal.cli.talent.daily.publication.record = ప్రచురణ నమోదు లేదు
 
@@ -2559,7 +2559,7 @@ journal.cli.talent.daily.response.malformed = నిలుపుకున్న 
 
 journal.cli.talent.daily.retry.scope = రోజువారీ మళ్ళీ ప్రయత్నం స్కోప్ మారింది
 
-journal.cli.talent.daily.review.aliases = సమీక్ష ప్రమోషన్‌కు అలియాస్‌లు లేవు
+journal.cli.talent.daily.review.aliases = ఎంటిటీగా చేర్చే సమీక్ష అంశంలో అలియాస్‌లు లేవు
 
 journal.cli.talent.daily.review.eligibility = ఫ్రోజెన్ సమీక్ష అర్హత లేదు
 
@@ -2571,15 +2571,15 @@ journal.cli.talent.daily.review.merges = సమీక్ష అవుట్‌�
 
 journal.cli.talent.daily.review.name = ఫ్రోజెన్ అభ్యర్థికి పేరు లేదు
 
-journal.cli.talent.daily.review.owner = ఫ్రోజెన్ సమీక్షలో మీ స్థితి లేదు
+journal.cli.talent.daily.review.owner = సమీక్ష కోసం మీ జర్నల్ స్థితి స్నాప్‌షాట్ లేదు
 
-journal.cli.talent.daily.review.promotion = ఫ్రోజెన్ ప్రమోషన్‌లో మీ స్థితి లేదు
+journal.cli.talent.daily.review.promotion = ఎంటిటీగా చేర్చడానికి తీసిన జర్నల్ స్థితి స్నాప్‌షాట్ లేదు
 
-journal.cli.talent.daily.review.promotion.changed = వైరుధ్యం: ప్రాంప్ట్ తయారీ తర్వాత ప్రమోషన్‌లో మీ స్థితి మారింది
+journal.cli.talent.daily.review.promotion.changed = వైరుధ్యం: ప్రాంప్ట్ సిద్ధం చేసిన తర్వాత ఎంటిటీని చేర్చడానికి సంబంధించిన జర్నల్ స్థితి మారింది
 
-journal.cli.talent.daily.review.promotions = సమీక్ష అవుట్‌పుట్‌లో ప్రమోషన్‌లు లేవు
+journal.cli.talent.daily.review.promotions = సమీక్ష అవుట్‌పుట్‌లో ఎంటిటీలుగా చేర్చాల్సిన అంశాల జాబితా లేదు
 
-journal.cli.talent.daily.review.proposals = ఫ్రోజెన్ ప్రతిపాదన స్థితి లేదు
+journal.cli.talent.daily.review.proposals = ప్రతిపాదన స్థితి స్నాప్‌షాట్ లేదు
 
 journal.cli.talent.daily.review.proposals.changed = సంఘర్షణ: ప్రాంప్ట్ సిద్ధం చేసిన తర్వాత జత ప్రతిపాదన మారింది
 
@@ -2625,7 +2625,7 @@ journal.cli.talent.error.passages.value = usage: { $syntax }{ $line_break }{ $pr
 
 journal.cli.talent.error.root.choice = usage: { $syntax }{ $line_break }{ $program }: లోపం: ఆర్గ్యుమెంట్ { $subcommand }: చెల్లని ఎంపిక: '{ $value }' ({ $choices } నుండి ఎంచుకోండి)
 
-journal.cli.talent.error.root.encoding = usage: { $syntax }{ $line_break }{ $program }: లోపం: ఆర్గ్యుమెంట్‌లు చెల్లుబాటు అయ్యే { $encoding } కావు
+journal.cli.talent.error.root.encoding = usage: { $syntax }{ $line_break }{ $program }: లోపం: ఆర్గ్యుమెంట్‌ల ఎన్‌కోడింగ్ చెల్లుబాటయ్యే { $encoding } కాదు
 
 journal.cli.talent.error.root.unknown = usage: { $syntax }{ $line_break }{ $program }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
 
@@ -2644,11 +2644,11 @@ journal.cli.talent.facet.object = ఫాసెట్ డిక్లరేషన
 journal.cli.talent.floor.invalid.budget = { $budget } లేదు లేదా చెల్లనిది
 
 journal.cli.talent.floor.mismatch = { $entries ->
-    [one] ఎంట్రీ సంఖ్య సరిపోలేదు: { $entries } ఎంట్రీ పార్స్ అయింది, కానీ { $sources ->
+    [one] ఎంట్రీల సంఖ్య సరిపోలలేదు: { $entries } ఎంట్రీ పార్స్ అయింది, కానీ { $sources ->
             [one] { $sources } ఎంట్రీ మూలం ఉంది
            *[other] { $sources } ఎంట్రీ మూలాలు ఉన్నాయి
         }
-   *[other] ఎంట్రీ సంఖ్య సరిపోలేదు: { $entries } ఎంట్రీలు పార్స్ అయ్యాయి, కానీ { $sources ->
+   *[other] ఎంట్రీల సంఖ్య సరిపోలలేదు: { $entries } ఎంట్రీలు పార్స్ అయ్యాయి, కానీ { $sources ->
             [one] { $sources } ఎంట్రీ మూలం ఉంది
            *[other] { $sources } ఎంట్రీ మూలాలు ఉన్నాయి
         }
@@ -2668,11 +2668,11 @@ journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_contin
 
 journal.cli.talent.hook.briefing.date.overflow = బ్రీఫింగ్ తేదీ ఓవర్‌ఫ్లో
 
-journal.cli.talent.hook.briefing.failed = ఉదయం బ్రీఫింగ్ ప్రీ-Hook విఫలమైంది: { $error }
+journal.cli.talent.hook.briefing.failed = ఉదయం బ్రీఫింగ్‌కు ముందు దశ విఫలమైంది: { $error }
 
-journal.cli.talent.hook.budget = సిద్ధం చేసిన అభ్యర్థన కనిష్ఠ ఇన్‌పుట్ బడ్జెట్‌లో ఇమడదు
+journal.cli.talent.hook.budget = సిద్ధం చేసిన అభ్యర్థన బేసిక్ మోడ్ ఇన్‌పుట్ పరిమితిని దాటింది
 
-journal.cli.talent.hook.daily.lookback = రోజువారీ షెడ్యూల్ వెనక్కి చూపు { $range } బయట ఉంది
+journal.cli.talent.hook.daily.lookback = రోజువారీ షెడ్యూల్ వెనక్కి చూసే వ్యవధి { $range } పరిధికి బయట ఉంది
 
 journal.cli.talent.hook.day.invalid = చెల్లని లేదా పార్స్ చేయలేని రోజు: '{ $day }'
 
@@ -2690,11 +2690,11 @@ journal.cli.talent.hook.facet.missing = ఫాసెట్ లేదు
 
 journal.cli.talent.hook.facet.read = ఫాసెట్ { $facet } చదవలేకపోయింది: { $error }
 
-journal.cli.talent.hook.facets.list = ఫాసెట్‌లను జాబితా చేయలేకపోయింది: { $error }
+journal.cli.talent.hook.facets.list = ఫాసెట్‌ల జాబితా పొందడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.talent.hook.facts.size = ఎంటిటీ ఫ్యాక్ట్‌ల సందర్భం { $count } అక్షరాలు; గరిష్ఠం { $maximum }
 
-journal.cli.talent.hook.failure = { $phase } hook '{ $stage }' టాలెంట్ '{ $talent }' కోసం: { $detail }
+journal.cli.talent.hook.failure = టాలెంట్ '{ $talent }' కోసం { $phase } హుక్ '{ $stage }': { $detail }
 
 journal.cli.talent.hook.identities.read = ఎంటిటీ గుర్తింపులను చదవలేకపోయింది: { $error }
 
@@ -2718,7 +2718,7 @@ journal.cli.talent.hook.possible.no.prompt = టాలెంట్‌కు ప�
 
 journal.cli.talent.hook.resolution.absent = పరిష్కరించిన అయోమయం { $ambiguity } ఈ పరిష్కార కాల్‌లో లేని ఎంటిటీని పేర్కొంటుంది: { $entity }
 
-journal.cli.talent.hook.resolution.hidden = పరిష్కరించిన అయోమయం { $ambiguity } దాచబడిన ఎంటిటీని పేర్కొంటుంది: { $entity }
+journal.cli.talent.hook.resolution.hidden = పరిష్కరించిన అయోమయం { $ambiguity } దాచిన ఎంటిటీని సూచిస్తోంది: { $entity }
 
 journal.cli.talent.hook.review.changed = సిద్ధం చేసే సమయంలో సమీక్ష ఇన్‌పుట్‌లు మారాయి
 
@@ -2734,7 +2734,7 @@ journal.cli.talent.hook.suggestions.missing = సూచనల ఆర్టిఫ
 
 journal.cli.talent.hook.sunday = అభ్యర్థన రోజు { $day } ఆదివారం కాదు
 
-journal.cli.talent.hook.transcript.bytes = ట్రాన్స్క్రిప్ట్ బైట్‌లు చెల్లుబాటు అయ్యే UTF-8 కావు
+journal.cli.talent.hook.transcript.bytes = ట్రాన్స్క్రిప్ట్ బైట్‌లు చెల్లుబాటయ్యే UTF-8 కావు
 
 journal.cli.talent.hook.transcript.read = ట్రాన్స్క్రిప్ట్ { $file } చదవలేకపోయింది: { $error }
 
@@ -2748,21 +2748,21 @@ journal.cli.talent.last.age.duration = { $age } క్రితం ({ $duration 
 
 journal.cli.talent.list.empty = ఫిల్టర్‌లకు సరిపోయే ప్రాంప్ట్‌లు ఏవీ కనబడలేదు.
 
-journal.cli.talent.list.group.activity = activity:
+journal.cli.talent.list.group.activity = కార్యకలాపం:
 
-journal.cli.talent.list.group.cadence = cadence:
+journal.cli.talent.list.group.cadence = నిర్ణీత వ్యవధి:
 
-journal.cli.talent.list.group.daily = daily:
+journal.cli.talent.list.group.daily = రోజువారీ:
 
-journal.cli.talent.list.group.segment = segment:
+journal.cli.talent.list.group.segment = సెగ్మెంట్:
 
-journal.cli.talent.list.group.unscheduled = unscheduled:
+journal.cli.talent.list.group.unscheduled = షెడ్యూల్ లేనివి:
 
-journal.cli.talent.list.group.weekly = weekly:
+journal.cli.talent.list.group.weekly = వారానికోసారి:
 
-journal.cli.talent.list.header.last = LAST RUN
+journal.cli.talent.list.header.last = చివరి రన్
 
-journal.cli.talent.list.header.name = NAME
+journal.cli.talent.list.header.name = పేరు
 
 journal.cli.talent.list.header.tags = ట్యాగ్‌లు
 
@@ -2773,19 +2773,19 @@ journal.cli.talent.list.tag.disabled = డిసేబుల్
 journal.cli.talent.list.tag.fail = విఫలమైంది
 
 journal.cli.talent.list.visible = { $count ->
-    [one] { $count } ప్రాంప్ట్ ({ $hidden } డిసేబుల్ దాచబడింది, { $disabled_flag } వాడండి)
-   *[other] { $count } ప్రాంప్ట్‌లు ({ $hidden } డిసేబుల్ దాచబడింది, { $disabled_flag } వాడండి)
+    [one] { $count } ప్రాంప్ట్ (దాచినవి: { $hidden } డిసేబుల్ చేసినవి; { $disabled_flag } వాడండి)
+   *[other] { $count } ప్రాంప్ట్‌లు (దాచినవి: { $hidden } డిసేబుల్ చేసినవి; { $disabled_flag } వాడండి)
 }
 
-journal.cli.talent.log.event.thinking = think
+journal.cli.talent.log.event.thinking = ఆలోచన
 
-journal.cli.talent.log.event.tool = tool
+journal.cli.talent.log.event.tool = టూల్
 
-journal.cli.talent.log.event.updated = updated
+journal.cli.talent.log.event.updated = అప్‌డేట్ అయింది
 
 journal.cli.talent.log.missing = టాలెంట్ రన్ కనబడలేదు: { $run }
 
-journal.cli.talent.log.tokens = { $result } [{ $input }in/{ $output }out]
+journal.cli.talent.log.tokens = { $result } [{ $input } ఇన్‌పుట్/{ $output } అవుట్‌పుట్]
 
 journal.cli.talent.logs.date = { $month } { $day_time }
 
@@ -2809,11 +2809,11 @@ journal.cli.talent.outcome.review.candidate = EntityReviewCandidateError: { $err
 
 journal.cli.talent.outcome.review.parse = చెల్లని JSON
 
-journal.cli.talent.passages.generate = మూల పాసేజీలు generate కు చేరలేకపోయాయి: { $error }
+journal.cli.talent.passages.generate = మూల పాసేజీల కోసం generate వర్కర్‌ను సంప్రదించడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.talent.passages.generate.missing = మూల పాసేజీలు generate కు చేరలేకపోయాయి: సిబ్లింగ్ ఎగ్జిక్యూటబుల్ { $path } లేదు
+journal.cli.talent.passages.generate.missing = మూల పాసేజీల కోసం generate అందుబాటులో లేదు: అదే డైరెక్టరీలో ఎగ్జిక్యూటబుల్ { $path } లేదు
 
-journal.cli.talent.passages.generate.parent = మూల పాసేజీలు generate కు చేరలేకపోయాయి: ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ లేదు
+journal.cli.talent.passages.generate.parent = మూల పాసేజీల కోసం generate అందుబాటులో లేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.talent.passages.incomplete = కొన్ని మూల యూనిట్‌లకు పాసేజీలు లేవు; ప్రతి యూనిట్ ఫలితం చూడండి
 
@@ -2851,7 +2851,7 @@ journal.cli.talent.path.empty = జర్నల్ పాత్ ఖాళీగ�
 
 journal.cli.talent.path.escape = { $relative } జర్నల్ రూట్‌ను దాటుతుంది (రిజల్వ్ అయినది { $path })
 
-journal.cli.talent.path.unreadable = జర్నల్ పాత్ చదవదగినది కాదు
+journal.cli.talent.path.unreadable = జర్నల్ పాత్‌ను చదవడం సాధ్యం కాలేదు
 
 journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = కాన్ఫిగ్ '{ $name }' చెల్లని { $timeout } ప్రకటిస్తుంది
 
@@ -2886,7 +2886,7 @@ journal.cli.talent.prepare.talent.request.missing.name = టాలెంట్ �
 
 journal.cli.talent.preview.all.lines = ({ $full_flag } వాడి మొత్తం { $count } పంక్తులు చూడండి)
 
-journal.cli.talent.preview.banner = ఈ టాలెంట్ పంపేదాని ప్రివ్యూ. నిజమైన రన్ వాడే అదే అసెంబ్లీ; మోడల్‌ను పిలవదు.
+journal.cli.talent.preview.banner = ఈ టాలెంట్ ఏం పంపుతుందో ప్రివ్యూ. నిజమైన రన్‌లాగే సిద్ధం అవుతుంది; మోడల్‌కు కాల్ చేయదు.
 
 journal.cli.talent.preview.effective = అమలులో ఉన్న ప్రాంప్ట్: { $talent }
 
@@ -2894,7 +2894,7 @@ journal.cli.talent.preview.empty = (ఖాళీ)
 
 journal.cli.talent.preview.instruction = సూచన
 
-journal.cli.talent.preview.no.day = రోజు ఇవ్వలేదు, కాబట్టి ఈ ప్రివ్యూలో ఆ రోజు రికార్డింగ్‌లు లేవు. వాటిని చేర్చడానికి { $day_flag } { $day_format } ఇవ్వండి.
+journal.cli.talent.preview.no.day = రోజు ఇవ్వలేదు కాబట్టి ఈ ప్రివ్యూలో రోజు సెగ్మెంట్‌లు లేవు. వాటిని చేర్చడానికి { $day_flag } { $day_format } ఇవ్వండి.
 
 journal.cli.talent.preview.omitted = { $count ->
     [one] ... ({ $count } పంక్తి మినహాయించబడింది)
@@ -2905,7 +2905,7 @@ journal.cli.talent.preview.omitted.legacy = ... ({ $count } పంక్తు�
 
 journal.cli.talent.preview.prestep = ప్రాంప్ట్ ప్రివ్యూ ఈ టాలెంట్‌ను అసెంబ్లీ చేయలేకపోయింది: అవసరమైన ప్రీ-స్టెప్ అందుబాటులో లేదు.
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = పూర్తయిన మీ కార్యకలాపాన్ని ఎంచుకోండి, అంచనా లేదా కాగిటేట్ నమోదును కాదు.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = పూర్తయిన మీ కార్యకలాపాన్ని ఎంచుకోండి. anticipated లేదా cogitate రికార్డును ఎంచుకోవద్దు.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = ఈ కార్యకలాప రకానికి కాన్ఫిగ్ అయిన టాలెంట్‌ను ఎంచుకోండి.
 
@@ -2919,7 +2919,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity =
 
 journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = అడిగిన రోజు మరియు ఫాసెట్‌లో నిల్వ ఉన్న కార్యకలాపం ఐడిని ఎంచుకోండి.
 
-journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = కనీసం ఒక నమోదు అయిన సెగ్మెంట్ ఉన్న కార్యకలాపాన్ని ఎంచుకోండి.
+journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = కనీసం ఒక సెగ్మెంట్ ఉన్న కార్యకలాపాన్ని ఎంచుకోండి.
 
 journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag } లేదా { $segment_flag } ఎంచుకోండి, రెండూ కాదు.
 
@@ -2951,20 +2951,20 @@ journal.cli.talent.preview.recovery.restore.the.selected.activity.segment.then.r
 
 journal.cli.talent.preview.skipped = ఈ టాలెంట్ నడిచేది కాదు: { $reason }
 
-journal.cli.talent.show.body = body:
+journal.cli.talent.show.body = విషయం:
 
 journal.cli.talent.show.body.lines = { $count ->
     [one] { $count } పంక్తి
    *[other] { $count } పంక్తులు
 }
 
-journal.cli.talent.show.hook = ప్రాంప్ట్ '{ $talent }' ఒక hook ప్రాంప్ట్, దాన్ని నేరుగా నడపలేం.
+journal.cli.talent.show.hook = '{ $talent }' హుక్ ప్రాంప్ట్. దాన్ని నేరుగా నడపడం సాధ్యం కాదు.
 
 journal.cli.talent.show.missing = ప్రాంప్ట్ కనబడలేదు: { $talent }
 
-journal.cli.talent.show.missing.path = ప్రాంప్ట్ కనబడలేదు: { $talent }{ $line_break }  చూసినది: { $path }
+journal.cli.talent.show.missing.path = ప్రాంప్ట్ కనబడలేదు: { $talent }{ $line_break }  వెతికిన పాత్: { $path }
 
-journal.cli.talent.show.variables = variables:
+journal.cli.talent.show.variables = వేరియబుల్స్:
 
 journal.cli.talent.startup.executable = టాలెంట్ విఫలమైంది: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
@@ -2994,11 +2994,11 @@ journal.cli.top.crashed.heading.crashed = క్రాష్ అయింది:
 
 journal.cli.top.crashed.retrying = { $name } (మళ్ళీ ప్రయత్నిస్తోంది; ప్రయత్నాలు: { $attempts })
 
-journal.cli.top.error.apply = టర్మినల్ అమలు విఫలమైంది: { $detail }
+journal.cli.top.error.apply = టర్మినల్ రా మోడ్‌ను ఆన్ చేయడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.top.error.journal.config = జర్నల్ కాన్ఫిగ్: { $detail }
 
-journal.cli.top.error.screen = టర్మినల్ స్క్రీన్ ప్రవేశం విఫలమైంది: { $detail }
+journal.cli.top.error.screen = టర్మినల్ ప్రత్యామ్నాయ స్క్రీన్‌కు మారడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.top.error.stdin.not.tty = stdin టర్మినల్ కాదు
 
@@ -3008,7 +3008,7 @@ journal.cli.top.error.terminal = టర్మినల్ వైఫల్యం:
 
 journal.cli.top.error.transport = ట్రాన్స్‌పోర్ట్ వైఫల్యం: { $detail }
 
-journal.cli.top.error.width = టర్మినల్ వెడల్పు విఫలమైంది: { $detail }
+journal.cli.top.error.width = టర్మినల్ వెడల్పు తెలుసుకోవడం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.top.error.width.unavailable = టర్మినల్ వెడల్పు అందుబాటులో లేదు
 
@@ -3026,7 +3026,7 @@ journal.cli.top.header.percent = %
 
 journal.cli.top.header.pid = PID
 
-journal.cli.top.header.runtime = రన్‌టైమ్
+journal.cli.top.header.runtime = పని వ్యవధి
 
 journal.cli.top.header.service = సేవ
 
@@ -3036,13 +3036,13 @@ journal.cli.top.header.uptime = అప్‌టైమ్
 
 journal.cli.top.malformed.events = ఆకృతి తప్పు ఈవెంట్‌లు: { $count } ({ $reason })
 
-journal.cli.top.observe.describe = describe
+journal.cli.top.observe.describe = వివరణ
 
 journal.cli.top.observe.idle = [పని లేకుండా]
 
 journal.cli.top.observe.idle.locked = [పని లేకుండా] లాక్ అయి ఉంది
 
-journal.cli.top.observe.live.badge = [LIVE]
+journal.cli.top.observe.live.badge = [లైవ్]
 
 journal.cli.top.observe.recent = ఇటీవలి: { $segments }
 
@@ -3055,7 +3055,7 @@ journal.cli.top.observe.tmux.captures = { $quantity ->
    *[other] { $count } ఫ్రేమ్‌లు
 }
 
-journal.cli.top.observe.transcribe = ట్రాన్స్క్రైబ్
+journal.cli.top.observe.transcribe = ట్రాన్స్క్రిప్ట్
 
 journal.cli.top.observe.voice = గొంతు { $hits }
 
@@ -3071,7 +3071,7 @@ journal.cli.top.section.thinking.health = ఆలోచన స్థితి
 
 journal.cli.top.task.status.failed = విఫలమైంది
 
-journal.cli.top.task.status.gone = పోయింది
+journal.cli.top.task.status.gone = ముగింపు స్థితి తెలియదు
 
 journal.cli.top.task.status.ok = ok
 
@@ -3080,7 +3080,7 @@ journal.cli.top.think.agents = { $total_quantity ->
    *[other] { $completed }/{ $total } రన్‌లు
 }
 
-journal.cli.top.think.last.failed = { $failed } విఫలమైంది
+journal.cli.top.think.last.failed = విఫలమైనవి: { $failed }
 
 journal.cli.top.think.last.prefix = చివరి: { $success } ok
 

@@ -26,7 +26,7 @@ journal.window.entities.button.label.hide = దాచండి
 
 journal.window.entities.button.label.next = తర్వాత
 
-journal.window.entities.button.label.previous = మునుపటి
+journal.window.entities.button.label.previous = వెనక్కి
 
 journal.window.entities.button.label.save.changes = మార్పులు సేవ్ చేయండి
 
@@ -48,8 +48,8 @@ journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
 }
 
 journal.window.entities.connections.row.attendance = { $total_quantity ->
-    [one] 1 ఈవెంట్ కలిసి · { $day }
-   *[other] { $total } ఈవెంట్‌లు కలిసి · { $day }
+    [one] కలిసి పాల్గొన్న 1 ఈవెంట్ · { $day }
+   *[other] కలిసి పాల్గొన్న { $total } ఈవెంట్‌లు · { $day }
 }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
@@ -58,25 +58,25 @@ journal.window.entities.connections.row.direct = { $total_quantity ->
 }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
-    [one] { $direct } నేరుగా ఆధారంతో · { $shared_quantity ->
+    [one] { $direct } ప్రత్యక్ష ఆధారంతో · { $shared_quantity ->
         [one] { $shared }
        *[other] { $shared }
     } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే
-   *[other] { $direct } నేరుగా ఆధారంతో · { $shared_quantity ->
+   *[other] { $direct } ప్రత్యక్ష ఆధారంతో · { $shared_quantity ->
         [one] { $shared }
        *[other] { $shared }
     } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే
 }
 
 journal.window.entities.connections.summary.with.calendar = { $direct_quantity ->
-    [one] { $direct } నేరుగా ఆధారంతో · { $shared_quantity ->
+    [one] { $direct } ప్రత్యక్ష ఆధారంతో · { $shared_quantity ->
         [one] { $shared }
        *[other] { $shared }
     } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే · { $calendar_quantity ->
         [one] { $calendar }
        *[other] { $calendar }
     } మీ క్యాలెండర్ నుండి మాత్రమే
-   *[other] { $direct } నేరుగా ఆధారంతో · { $shared_quantity ->
+   *[other] { $direct } ప్రత్యక్ష ఆధారంతో · { $shared_quantity ->
         [one] { $shared }
        *[other] { $shared }
     } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే · { $calendar_quantity ->
@@ -88,83 +88,83 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 journal.window.entities.connections.you.calendar.latest = మీ క్యాలెండర్‌లో మాత్రమే · ఇటీవలి { $day }
 
 journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి ఈవెంట్‌లు ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి ఈవెంట్‌లు ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: ఈవెంట్‌లు ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: ఈవెంట్‌లు ({ $day })
 }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి ఒకే చోట ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి ఒకే చోట ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: ఒకే చోట ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: ఒకే చోట ({ $day })
 }
 
 journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి సృష్టించిన ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి సృష్టించిన ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: సృష్టించారు ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: సృష్టించారు ({ $day })
 }
 
 journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి { $evidence_name } ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి { $evidence_name } ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: { $evidence_name } ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: { $evidence_name } ({ $day })
 }
 
 journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి కుటుంబం ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి కుటుంబం ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: కుటుంబం ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: కుటుంబం ({ $day })
 }
 
 journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి తెలుసు ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి తెలుసు ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: తెలుసు ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: తెలుసు ({ $day })
 }
 
 journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి ప్రస్తావించిన ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి ప్రస్తావించిన ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: ప్రస్తావించిన ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: ప్రస్తావించిన ({ $day })
 }
 
 journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి సందేశం ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి సందేశం ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: సందేశం ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: సందేశం ({ $day })
 }
 
 journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి సంబంధిత ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి సంబంధిత ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: సంబంధం ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: సంబంధం ({ $day })
 }
 
 journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి పాలుదారు ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి పాలుదారు ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: పాలుదారు ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: పాలుదారు ({ $day })
 }
 
 journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి నివేదిస్తుంది ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి నివేదిస్తుంది ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: నివేదిస్తుంది ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: నివేదిస్తుంది ({ $day })
 }
 
 journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి షెడ్యూల్ ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి షెడ్యూల్ ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: షెడ్యూల్ ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: షెడ్యూల్ ({ $day })
 }
 
 journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి మాట్లాడిన ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి మాట్లాడిన ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: మాట్లాడారు ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: మాట్లాడారు ({ $day })
 }
 
 journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి వాడుతుంది ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి వాడుతుంది ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: వాడుతుంది ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: వాడుతుంది ({ $day })
 }
 
 journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి పని చేసే చోటు ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి పని చేసే చోటు ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: పని చేసే సంస్థ ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: పని చేసే సంస్థ ({ $day })
 }
 
 journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    [one] 1 క్షణం కలిసి · ఇటీవలి కలిసి పని ({ $day })
-   *[other] { $moments } క్షణాలు కలిసి · ఇటీవలి కలిసి పని ({ $day })
+    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: కలిసి పనిచేస్తారు ({ $day })
+   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: కలిసి పనిచేస్తారు ({ $day })
 }
 
 journal.window.entities.copy.cards.empty = ఈ ఫాసెట్‌లో ఇంకా ఎంటిటీలు లేవు. కింద మీరు ఉంచుకోవాలనుకునేవాటిని స్టార్ చేయండి, లేదా మీరే ఒకటి చేర్చండి.
@@ -185,9 +185,9 @@ journal.window.entities.copy.conn.evidence.more = { $slot2 } లో { $slot1 } �
 
 journal.window.entities.copy.conn.evidence.view.entity = ఎంటిటీని చూడండి →
 
-journal.window.entities.copy.conn.horizon = ఒకే చోట గడిపిన సమయం నుండి కనెక్షన్‌లు { $slot1 } వరకు మాత్రమే వెనక్కి వెళ్తాయి. అంతకు ముందు { $slot2 } రోజులు ఇంకా మీ జర్నల్‌లో ఉన్నాయి. ఆ కనెక్షన్‌లు ఇంకా బిల్డ్ అవ్వలేదు.
+journal.window.entities.copy.conn.horizon = ఒకే చోట గడిపిన సమయం ఆధారంగా ఏర్పడిన కనెక్షన్‌లు { $slot1 } వరకే ఉన్నాయి. అంతకు ముందరి { $slot2 } రోజులు మీ జర్నల్‌లోనే ఉన్నాయి. వాటికి కనెక్షన్‌లు ఇంకా ఏర్పడలేదు.
 
-journal.window.entities.copy.conn.horizon.one = ఒకే చోట గడిపిన సమయం నుండి కనెక్షన్‌లు { $slot1 } వరకు మాత్రమే వెనక్కి వెళ్తాయి. అంతకు ముందు ఒక రోజు ఇంకా మీ జర్నల్‌లో ఉంది. ఆ కనెక్షన్‌లు ఇంకా బిల్డ్ అవ్వలేదు.
+journal.window.entities.copy.conn.horizon.one = ఒకే చోట గడిపిన సమయం ఆధారంగా ఏర్పడిన కనెక్షన్‌లు { $slot1 } వరకే ఉన్నాయి. అంతకు ముందరి ఒక రోజు మీ జర్నల్‌లోనే ఉంది. దానికి కనెక్షన్‌లు ఇంకా ఏర్పడలేదు.
 
 journal.window.entities.copy.conn.index.action = సిస్టమ్ స్థితి సరిచూడండి →
 
@@ -199,7 +199,7 @@ journal.window.entities.copy.conn.kind.words.attended.with = ఈవెంట్�
 
 journal.window.entities.copy.conn.kind.words.co.present = ఒకే చోట
 
-journal.window.entities.copy.conn.kind.words.created = సృష్టించిన
+journal.window.entities.copy.conn.kind.words.created = సృష్టించారు
 
 journal.window.entities.copy.conn.kind.words.family.of = కుటుంబం
 
@@ -209,7 +209,7 @@ journal.window.entities.copy.conn.kind.words.mentioned = ప్రస్తా�
 
 journal.window.entities.copy.conn.kind.words.messaged.with = సందేశం
 
-journal.window.entities.copy.conn.kind.words.other = సంబంధిత
+journal.window.entities.copy.conn.kind.words.other = సంబంధం
 
 journal.window.entities.copy.conn.kind.words.party.of = పాలుదారు
 
@@ -217,17 +217,17 @@ journal.window.entities.copy.conn.kind.words.reports.to = నివేదిస�
 
 journal.window.entities.copy.conn.kind.words.scheduled.with = షెడ్యూల్
 
-journal.window.entities.copy.conn.kind.words.spoke.with = మాట్లాడిన
+journal.window.entities.copy.conn.kind.words.spoke.with = మాట్లాడారు
 
 journal.window.entities.copy.conn.kind.words.uses = వాడుతుంది
 
-journal.window.entities.copy.conn.kind.words.works.at = పని చేసే చోటు
+journal.window.entities.copy.conn.kind.words.works.at = పని చేసే సంస్థ
 
-journal.window.entities.copy.conn.kind.words.works.with = కలిసి పని
+journal.window.entities.copy.conn.kind.words.works.with = కలిసి పనిచేస్తారు
 
 journal.window.entities.copy.conn.label.fallbacks.co.present = ఒకే చోట గడిపిన సమయం
 
-journal.window.entities.copy.conn.label.fallbacks.mentioned = సంభాషణలో వచ్చింది
+journal.window.entities.copy.conn.label.fallbacks.mentioned = సంభాషణలో ప్రస్తావన వచ్చింది
 
 journal.window.entities.copy.conn.label.fallbacks.spoke.with = ఒక సంభాషణ
 
@@ -235,11 +235,11 @@ journal.window.entities.copy.conn.load.failed = కనెక్షన్‌ల�
 
 journal.window.entities.copy.conn.row.meta = { $slot1 } క్షణాలు · { $slot2 }
 
-journal.window.entities.copy.conn.row.meta.attendance = { $slot1 } ఈవెంట్‌లు కలిసి · { $slot2 }
+journal.window.entities.copy.conn.row.meta.attendance = కలిసి పాల్గొన్న { $slot1 } ఈవెంట్‌లు · { $slot2 }
 
 journal.window.entities.copy.conn.row.meta.one = 1 క్షణం · { $slot1 }
 
-journal.window.entities.copy.conn.row.meta.one.attendance = 1 ఈవెంట్ కలిసి · { $slot1 }
+journal.window.entities.copy.conn.row.meta.one.attendance = కలిసి పాల్గొన్న 1 ఈవెంట్ · { $slot1 }
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
@@ -265,7 +265,7 @@ journal.window.entities.copy.conn.source.words.relation = మీ జర్నల
 
 journal.window.entities.copy.conn.source.words.speaker = సంభాషణ
 
-journal.window.entities.copy.conn.summary = { $slot1 } నేరుగా ఆధారంతో · { $slot2 } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే
+journal.window.entities.copy.conn.summary = { $slot1 } ప్రత్యక్ష ఆధారంతో · { $slot2 } ఉమ్మడి ఈవెంట్‌ల నుంచే
 
 journal.window.entities.copy.conn.summary.calendar = { $slot1 } మీ క్యాలెండర్ నుండి మాత్రమే
 
@@ -273,9 +273,9 @@ journal.window.entities.copy.conn.with.you.eyebrow = మీతో
 
 journal.window.entities.copy.conn.with.you.failed = ఈ ఎంటిటీతో మీ సొంత చరిత్రను ఇప్పుడే సరిచూడలేకపోయింది.
 
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } క్షణాలు కలిసి · ఇటీవలి { $slot2 } ({ $slot3 })
+journal.window.entities.copy.conn.with.you.summary = { $slot1 } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: { $slot2 } ({ $slot3 })
 
-journal.window.entities.copy.conn.with.you.summary.one = 1 క్షణం కలిసి · ఇటీవలి { $slot1 } ({ $slot2 })
+journal.window.entities.copy.conn.with.you.summary.one = 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: { $slot1 } ({ $slot2 })
 
 journal.window.entities.copy.conn.with.you.summary.scheduled = మీ క్యాలెండర్‌లో మాత్రమే · ఇటీవలి { $slot1 }
 
@@ -303,7 +303,7 @@ journal.window.entities.copy.detected.hidden.heading = { $slot1 } లో దా�
 
 journal.window.entities.copy.detected.hidden.last = చివరిసారి గుర్తించినది { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = దాచిన పేరు మీ జర్నల్‌లో ఉంటుంది, మళ్ళీ ఎన్నిసార్లు గుర్తించినా దాచబడి ఉంటుంది. ఇక్కడ దాన్ని గుర్తించినవి వెతకడం నుండి మినహాయించబడ్డాయి, కనెక్ట్ అయిన ఏజెంట్‌లు వాటితో కనెక్ట్ కాలేవు, మీ జర్నల్ దీన్ని ఈ ఫాసెట్‌కు చేర్చదు.
+journal.window.entities.copy.detected.hidden.lede = మీరు దాచిన పేరు మీ జర్నల్‌లో ఉంటుంది. మళ్ళీ ఎన్నిసార్లు గుర్తించినా దాచే ఉంటుంది. ఇక్కడ ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మీ జర్నల్ ఆ పేరును ఈ ఫాసెట్‌కు చేర్చదు.
 
 journal.window.entities.copy.detected.hidden.show = దాచబడినవి చూపండి
 
@@ -317,11 +317,11 @@ journal.window.entities.copy.detected.hide.done.detail = మళ్ళీ ఎన�
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 } దాచలేకపోయింది. ఏమీ మారలేదు.
 
-journal.window.entities.copy.detected.hide.no.search = వెతకడం మరియు కనెక్ట్ అయిన ఏజెంట్‌లు ఇక్కడ దాన్ని గుర్తించినవాటిని ఇంకా కనుక్కోవచ్చు.
+journal.window.entities.copy.detected.hide.no.search = శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు ఇక్కడ ఆ పేరుతో గుర్తించినవి ఇంకా కనిపించవచ్చు.
 
 journal.window.entities.copy.detected.hide.try.again = మళ్ళీ ప్రయత్నించండి
 
-journal.window.entities.copy.detected.still.hidden = { $slot1 } ఇంకా { $slot2 } తో సరిపోతోంది, ఒక దాచబడిన ఎంటిటీ.
+journal.window.entities.copy.detected.still.hidden = { $slot1 } ఇప్పటికీ దాచిన ఎంటిటీ { $slot2 }తో సరిపోతోంది.
 
 journal.window.entities.copy.detected.still.hidden.open = { $slot1 } తెరవండి
 
@@ -341,9 +341,9 @@ journal.window.entities.copy.faces.chosen.alt = ప్రొఫైల్ చి�
 
 journal.window.entities.copy.faces.confirmed.lede = మీరు { $slot1 } కోసం ఈ ప్రొఫైల్ చిత్రం ఎంచుకున్నారు.
 
-journal.window.entities.copy.faces.disabled = ప్రొఫైల్ చిత్రం సూచనలు ఆఫ్ అయి ఉన్నాయి, కాబట్టి ఏమీ మారలేదు.
+journal.window.entities.copy.faces.disabled = ప్రొఫైల్ చిత్రం సూచనలు ఆఫ్‌లో ఉన్నాయి, కాబట్టి ఏమీ మారలేదు.
 
-journal.window.entities.copy.faces.dismissed.lede = మీరు { $slot1 } కోసం ప్రొఫైల్ చిత్రం లేకుండా ఎంచుకున్నారు. { $slot2 } కావచ్చు అనే ఇతర ముఖాలు కనిపిస్తే, అవి ఇక్కడ కనిపించవచ్చు.
+journal.window.entities.copy.faces.dismissed.lede = { $slot1 } కోసం ప్రొఫైల్ చిత్రం వద్దని మీరు ఎంచుకున్నారు. { $slot2 } కావచ్చని అనిపించే ఇతర ముఖాలు దొరికితే ఇక్కడ కనిపించవచ్చు.
 
 journal.window.entities.copy.faces.done.chosen = { $slot1 } కోసం ప్రొఫైల్ చిత్రం సేవ్ అయింది.
 
@@ -365,7 +365,7 @@ journal.window.entities.copy.faces.heading = ప్రొఫైల్ చిత�
 
 journal.window.entities.copy.faces.load.failed = ఈ ముఖాలను లోడ్ చేయలేకపోయింది.
 
-journal.window.entities.copy.faces.merge.reason = మీ సమావేశాల నుండి ముఖాలు ఇవి ఒకే వ్యక్తి కావచ్చు అని సూచిస్తున్నాయి.
+journal.window.entities.copy.faces.merge.reason = మీ సమావేశాల్లో కనిపించిన ముఖాలను బట్టి ఇవి ఒకే వ్యక్తివి కావచ్చని తెలుస్తోంది.
 
 journal.window.entities.copy.faces.none = వీటిలో ఏదీ కాదు
 
@@ -395,7 +395,7 @@ journal.window.entities.copy.faces.stale = పేజీ లోడ్ అయి�
 
 journal.window.entities.copy.faces.suggested.badge = సూచన
 
-journal.window.entities.copy.faces.suggested.lede = మీ జర్నల్ ఈ ముఖాన్ని మీ సమావేశ రికార్డింగ్‌ల నుండి ఎంచుకుంది. మీరు అవును అనే వరకు ఇది సూచన మాత్రమే.
+journal.window.entities.copy.faces.suggested.lede = మీ సమావేశాల రికార్డింగ్‌ల నుంచి మీ జర్నల్ ఈ ముఖాన్ని ఎంచుకుంది. మీరు ఒప్పుకునే వరకు ఇది సూచన మాత్రమే.
 
 journal.window.entities.copy.faces.suggested.title = ఇది { $slot1 } అవునా?
 
@@ -433,7 +433,7 @@ journal.window.entities.copy.grid.unit.one = క్షణం
 
 journal.window.entities.copy.grid.unit.other = క్షణాలు
 
-journal.window.entities.copy.hide.pane.help = దాన్ని దాచబడినవాటిలోకి తరలిస్తుంది. అక్కడ మీరు దాన్ని మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలో దాన్ని గుర్తించినవి వెతకడం నుండి బయటకు వెళ్తాయి, కనెక్ట్ అయిన ఏజెంట్‌లు వాటితో కనెక్ట్ కాలేవు.
+journal.window.entities.copy.hide.pane.help = దాన్ని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.
 
 journal.window.entities.copy.obs.disclosure = { $slot2 } క్షణాలలో ఇటీవలి { $slot1 } చూపిస్తోంది
 
@@ -451,7 +451,7 @@ journal.window.entities.copy.scope.empty.body = ఈ ఫాసెట్‌లో 
 
 journal.window.entities.copy.scope.empty.title = { $slot1 } లో ఇంకా ఏమీ లేదు.
 
-journal.window.entities.copy.scope.facet.missing = ఆ ఫాసెట్ ఇక మీ జర్నల్‌లో లేదు, కాబట్టి ఇది మీ జర్నల్ మొత్తం.
+journal.window.entities.copy.scope.facet.missing = ఆ ఫాసెట్ ఇక మీ జర్నల్‌లో లేదు. ఇప్పుడు మీ జర్నల్ మొత్తం కనిపిస్తోంది.
 
 journal.window.entities.copy.scope.showing = చూపిస్తోంది
 
@@ -459,7 +459,7 @@ journal.window.entities.copy.scope.whole.journal = మీ జర్నల్ అ
 
 journal.window.entities.copy.trust.action.failed = ఆ ఎంటిటీ మార్పు పూర్తి కాలేదు.
 
-journal.window.entities.copy.trust.heading = గుర్తింపు నమ్మకం
+journal.window.entities.copy.trust.heading = గుర్తింపుపై నమ్మకం
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -467,7 +467,7 @@ journal.window.entities.copy.trust.history.empty = ఇంకా గుర్త�
 
 journal.window.entities.copy.trust.history.heading = వెర్షన్ చరిత్ర
 
-journal.window.entities.copy.trust.history.suggested.by = { $slot1 } ద్వారా సూచన
+journal.window.entities.copy.trust.history.suggested.by = సూచన ఇచ్చినవారు: { $slot1 }
 
 journal.window.entities.copy.trust.history.summary = { $slot1 } · { $slot2 } · { $slot3 }
 
@@ -475,9 +475,9 @@ journal.window.entities.copy.trust.identity.none = ముందటి గుర�
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · ఇలా కూడా: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = గుర్తింపు నమ్మకం వివరాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.copy.trust.load.failed = గుర్తింపుపై నమ్మకం వివరాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.entities.copy.trust.merge.action = జతను ప్రివ్యూ చూడండి
+journal.window.entities.copy.trust.merge.action = జత ప్రివ్యూ చూడండి
 
 journal.window.entities.copy.trust.merge.confirm = { $slot2 } లోకి { $slot1 } జత చేయాలా? జతను అన్‌డూ చేయడం సాధ్యం కాదు.
 
@@ -497,9 +497,9 @@ journal.window.entities.copy.trust.restore.confirm = ఈ వెర్షన్ �
 
 journal.window.entities.copy.trust.suggestion.summary = { $slot1 } → { $slot2 } · { $slot3 }
 
-journal.window.entities.copy.trust.suggestions.empty = ఈ ఎంటిటీకి సంబంధించిన తెరిచి ఉన్న జత సూచనలు లేవు.
+journal.window.entities.copy.trust.suggestions.empty = ఈ ఎంటిటీకి సంబంధించిన పెండింగ్ జత సూచనలు లేవు.
 
-journal.window.entities.copy.trust.suggestions.heading = తెరిచి ఉన్న జత సూచనలు
+journal.window.entities.copy.trust.suggestions.heading = పెండింగ్ జత సూచనలు
 
 journal.window.entities.copy.voice.changed = ఆ నమూనా మారింది. దాన్ని తీసివేయడానికి ముందు జాబితాను రిఫ్రెష్ చేయండి.
 
@@ -548,7 +548,7 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     } లో { $processed } తుడిచివేయబడింది
 }
 
-journal.window.entities.delete.erases.unless.you.recover.it = మీరు దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేస్తుంది.
+journal.window.entities.delete.erases.unless.you.recover.it = దాన్ని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడుతుంది.
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] { $facets } ఫాసెట్‌లో దాని స్థానం, నోట్‌లు
@@ -576,8 +576,8 @@ journal.window.entities.delete.many.erase.entities.now = { $total_quantity ->
 }
 
 journal.window.entities.delete.marked.many.couldn.t.be.moved.and = { $remaining_quantity ->
-    [one] { $remaining } తరలించలేకపోయింది, కింద గుర్తు ఉంది.
-   *[other] { $remaining } తరలించలేకపోయాయి, కింద గుర్తు ఉంది.
+    [one] { $remaining } ఎంటిటీని తరలించలేకపోయాం, కింద గుర్తు పెట్టాం.
+   *[other] { $remaining } ఎంటిటీలను తరలించలేకపోయాం, కింద గుర్తు పెట్టాం.
 }
 
 journal.window.entities.delete.more.and.more = { $more_quantity ->
@@ -645,15 +645,15 @@ journal.window.entities.delete.recovered.one = ఎంటిటీ రీస్�
 
 journal.window.entities.delete.selected.selected = { $selected_quantity ->
     [one] { $selected } ఎంచుకోబడింది
-   *[other] { $selected } ఎంచుకోబడింది
+   *[other] { $selected } ఎంచుకోబడ్డాయి
 }
 
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
-    [one] { $remaining } తరలించలేకపోయింది, ఇంకా మీ జర్నల్‌లో ఉంది, కింద గుర్తు ఉంది.
-   *[other] { $remaining } తరలించలేకపోయాయి, ఇంకా మీ జర్నల్‌లో ఉన్నాయి, కింద గుర్తు ఉంది.
+    [one] { $remaining } ఎంటిటీని తరలించలేకపోయాం, ఇంకా మీ జర్నల్‌లో ఉంది, కింద గుర్తు పెట్టాం.
+   *[other] { $remaining } ఎంటిటీలను తరలించలేకపోయాం, ఇంకా మీ జర్నల్‌లో ఉన్నాయి, కింద గుర్తు పెట్టాం.
 }
 
-journal.window.entities.delete.they.erase.unless.you.recover = మీరు వాటిని రీస్టోర్ చేయకపోతే అవి { $erase_day } తుడిచివేస్తాయి.
+journal.window.entities.delete.they.erase.unless.you.recover = వాటిని రీస్టోర్ చేయకపోతే { $erase_day } తుడిచివేయబడతాయి.
 
 journal.window.entities.detail.aliases.other.names = ఇలా కూడా: { $aliases }
 
@@ -675,9 +675,9 @@ journal.window.entities.detected.hidden.in.facet = { $hidden_quantity ->
    *[other] { $facet_name } లో { $hidden } పేర్లు దాచబడ్డాయి
 }
 
-journal.window.entities.detected.hidden.last.detected = చివరిసారి గుర్తించడం { $day }
+journal.window.entities.detected.hidden.last.detected = చివరిసారి గుర్తించిన తేదీ: { $day }
 
-journal.window.entities.detected.hidden.reappeared = { $entity_name } ఇంకా { $matched_name } తో సరిపోతోంది, అది దాచబడిన ఎంటిటీ.
+journal.window.entities.detected.hidden.reappeared = { $entity_name } ఇంకా దాచిన ఎంటిటీతో సరిపోతోంది: { $matched_name }.
 
 journal.window.entities.detected.hidden.reappeared.open = { $matched_name } తెరవండి
 
@@ -688,8 +688,8 @@ journal.window.entities.detected.hide.done = { $entity_name } { $facet_name } �
 journal.window.entities.detected.hide.failed = { $entity_name } దాచలేకపోయింది. ఏమీ మారలేదు.
 
 journal.window.entities.detected.page.range = { $total_quantity ->
-    [one] { $total } లో { $first }–{ $last } గుర్తించిన ఎంటిటీ చూపిస్తోంది
-   *[other] { $total } లో { $first }–{ $last } గుర్తించిన ఎంటిటీలు చూపిస్తోంది
+    [one] మొత్తం { $total }లో { $first }–{ $last } గుర్తించిన ఎంటిటీ కనిపిస్తోంది
+   *[other] మొత్తం { $total }లో { $first }–{ $last } గుర్తించిన ఎంటిటీలు కనిపిస్తున్నాయి
 }
 
 journal.window.entities.detected.unhide.failed = { $entity_name } మళ్ళీ చూపలేకపోయింది. ఏమీ మారలేదు.
@@ -724,11 +724,11 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ఇది ఇక మీ జర్నల్‌లో లేదు.
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ అయి లేని కనీసం ఒక ఫాసెట్ కావాలి.
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = మీ జర్నల్‌కు మ్యూట్ చేయని ఫాసెట్ కనీసం ఒకటి కావాలి.
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ఇది ఎంటిటీ సొంతవాటిని తుడిచివేస్తుంది:
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ఎంటిటీకి చెందిన ఇవి తుడిచివేయబడతాయి:
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ఇది ఎంటిటీ సొంతవాటిని తరలిస్తుంది:
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ఎంటిటీకి చెందిన ఇవి తరలించబడతాయి:
 
 journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ట్రాష్‌కు తరలించండి
 
@@ -738,19 +738,19 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = ఇది తరలించబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = ఇది ప్రతిదాని సొంత వివరాలను, వెర్షన్ చరిత్రను, ప్రతి ఫాసెట్‌లోని స్థానాన్ని, నోట్‌లను, దాని గొంతు గురించి మీ జర్నల్ ఉంచుకున్నదాన్ని, ఏదైనా ఉంటే, తుడిచివేస్తుంది.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = ప్రతి ఎంటిటీ వివరాలు, వెర్షన్ చరిత్ర, ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు, దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం ఏదైనా ఉంటే అదీ తుడిచివేయబడతాయి.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = ఇది ప్రతిదాని సొంత వివరాలను, వెర్షన్ చరిత్రను, ప్రతి ఫాసెట్‌లోని స్థానాన్ని, నోట్‌లను, దాని గొంతు గురించి మీ జర్నల్ ఉంచుకున్నదాన్ని, ఏదైనా ఉంటే, తరలిస్తుంది.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = ప్రతి ఎంటిటీ వివరాలు, వెర్షన్ చరిత్ర, ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు, దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం ఏదైనా ఉంటే అదీ తరలించబడతాయి.
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ఇది మీరు, కాబట్టి దీన్ని తొలగించలేం.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ఇది ఇప్పుడు మీ జర్నల్‌లో ఉండదు. దీన్ని రీస్టోర్ చేయలేరు.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ఇది ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తుంది. తర్వాత తుడిచివేయబడుతుంది. అప్పటివరకు రీస్టోర్ చేయవచ్చు.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి, రీస్టోర్ చేయలేరు.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ఇవి ఇప్పుడు మీ జర్నల్‌లో ఉండవు. వీటిని రీస్టోర్ చేయలేరు.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అప్పటి వరకు ప్రతిదాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ఇవి ఇప్పుడు మీ జర్నల్ నుంచి ట్రాష్‌కు వెళ్తాయి. తర్వాత తుడిచివేయబడతాయి. అప్పటివరకు ఒక్కొక్కటి రీస్టోర్ చేయవచ్చు.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = ఎంటిటీల నమోదును మీ జర్నల్ అప్‌డేట్ చేయలేకపోయింది. ఏమీ తరలలేదు.
 
@@ -768,17 +768,17 @@ journal.window.entities.entity.delete.copy.select.all.select.all = అన్న�
 
 journal.window.entities.entity.delete.copy.select.select = ఎంచుకోండి
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లో మరెక్కడో ఉన్న ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు, వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు. వాటిలో ఈ ఎంటిటీల ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లో మరెక్కడో ఉన్న ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అక్కడే ఉంటాయి, వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ ఎంటిటీల ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లో మరెక్కడో ఉన్న ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు, దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు. వాటిలో ఈ ఎంటిటీ ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లో మరెక్కడో ఉన్న ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అక్కడే ఉంటాయి, దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ ఎంటిటీ ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచుకున్నది, ఏదైనా ఉంటే
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం, ఏదైనా ఉంటే
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచుకున్నది
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం
 
 journal.window.entities.examples.first.and.second = ఉదా. { $first_name } మరియు { $second_name }
 
@@ -788,7 +788,7 @@ journal.window.entities.faces.chosen.alt = { $entity_name } ప్రొఫై�
 
 journal.window.entities.faces.confirmed.lede = మీరు { $entity_name } కోసం ఈ ప్రొఫైల్ చిత్రం ఎంచుకున్నారు.
 
-journal.window.entities.faces.dismissed.lede = మీరు { $entity_name } కోసం ప్రొఫైల్ చిత్రం ఎంచుకోలేదు. { $entity_name } కావచ్చని అనిపించే ఇతర ముఖాలు కనబడితే, అవి ఇక్కడ కనిపించవచ్చు.
+journal.window.entities.faces.dismissed.lede = ప్రొఫైల్ చిత్రం వద్దని మీరు ఎంచుకున్న పేరు: { $entity_name }. { $entity_name } కావచ్చని అనిపించే ఇతర ముఖాలు దొరికితే ఇక్కడ కనిపించవచ్చు.
 
 journal.window.entities.faces.done.chosen = { $entity_name } కోసం ప్రొఫైల్ చిత్రం సేవ్ అయింది.
 
@@ -814,7 +814,7 @@ journal.window.entities.faces.unconfirmed.alt = ఒక సమావేశం న
 
 journal.window.entities.facet.detach.confirm = { $facet_name } నుండి { $entity_name } విడదీయాలా? అది మీ జర్నల్‌లో ఉంటుంది, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
 
-journal.window.entities.facet.detach.done = { $facet_name } నుండి విడిపోయింది. { $entity_name } ఇంకా మీ జర్నల్‌లో ఉంది.
+journal.window.entities.facet.detach.done = { $facet_name } నుంచి విడదీయబడింది. { $entity_name } ఇంకా మీ జర్నల్‌లో ఉంది.
 
 journal.window.entities.facet.empty.heading = { $facet_name } లో ఇంకా ఏమీ లేదు.
 
@@ -822,7 +822,7 @@ journal.window.entities.facet.membership.list = { $leading_facets } లో, { $f
 
 journal.window.entities.facet.membership.single = { $facet_name } లో
 
-journal.window.entities.field.label.alternative.names.akas = ప్రత్యామ్నాయ పేర్లు (ఇలా కూడా)
+journal.window.entities.field.label.alternative.names.akas = ప్రత్యామ్నాయ పేర్లు (అలియాస్‌లు)
 
 journal.window.entities.field.label.description = వివరణ
 
@@ -844,11 +844,11 @@ journal.window.entities.folder.all = అన్నీ
 
 journal.window.entities.folder.companies = సంస్థలు
 
-journal.window.entities.folder.duplicates = సాధ్యమైన నకలులు
+journal.window.entities.folder.duplicates = నకళ్లు కావచ్చు
 
-journal.window.entities.folder.hidden = దాచబడింది
+journal.window.entities.folder.hidden = దాచినవి
 
-journal.window.entities.folder.other = ఇతర
+journal.window.entities.folder.other = ఇతరాలు
 
 journal.window.entities.folder.people = వ్యక్తులు
 
@@ -867,7 +867,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
    *[other] { $existing } ఇప్పటికే దాచబడ్డాయి లేదా పోయాయి.
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }దాచండి{ $action_end } { $description_start }దీన్ని దాచబడినవాటి దగ్గరకు తరలిస్తుంది, అక్కడ దీన్ని మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలోని గుర్తించడాలు శోధన నుండి వెళ్తాయి, కనెక్ట్ అయిన ఏజెంట్‌లు వాటిని చేరలేవు.{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }దాచండి{ $action_end } { $description_start }ఎంటిటీని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     [one] 1 ఎంటిటీ దాచబడింది.
@@ -931,8 +931,8 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-    [one] అన్‌డూ దీన్ని తిరిగి పెడుతుంది, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అది దాచబడినవాటి కింద కూడా ఉంటుంది.
-   *[other] అన్‌డూ వాటిని తిరిగి పెడుతుంది, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అవి దాచబడినవాటి కింద కూడా ఉంటాయి.
+    [one] అన్‌డూ చేస్తే ఎంటిటీ మళ్ళీ కనిపిస్తుంది, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అది దాచిన వాటి జాబితాలో కూడా ఉంటుంది.
+   *[other] అన్‌డూ చేస్తే ఎంటిటీలు మళ్ళీ కనిపిస్తాయి, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అవి దాచిన వాటి జాబితాలో కూడా ఉంటాయి.
 }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -942,14 +942,14 @@ journal.window.entities.hide.undo.partial = { $failed_quantity ->
     } లో { $restored_quantity ->
         [one] { $restored }
        *[other] { $restored }
-    } తిరిగి పెట్టబడింది. 1 తిరిగి పెట్టలేకపోయింది; అది ఇంకా దాచబడినవాటి కింద ఉంది.
+    } తిరిగి పెట్టబడింది. 1 తిరిగి పెట్టలేకపోయింది; అది ఇంకా దాచిన వాటి జాబితాలో ఉంది.
    *[other] { $total_quantity ->
         [one] { $total }
        *[other] { $total }
     } లో { $restored_quantity ->
         [one] { $restored }
        *[other] { $restored }
-    } తిరిగి పెట్టబడింది. { $failed } తిరిగి పెట్టలేకపోయింది; అవి ఇంకా దాచబడినవాటి కింద ఉన్నాయి.
+    } తిరిగి పెట్టబడింది. { $failed } తిరిగి పెట్టలేకపోయింది; అవి ఇంకా దాచిన వాటి జాబితాలో ఉన్నాయి.
 }
 
 journal.window.entities.hide.undo.progress = { $restored_quantity ->
@@ -977,11 +977,11 @@ journal.window.entities.hide.undo.stopped = { $restored_quantity ->
     [one] అన్‌డూ { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } లో { $restored } తిరిగి పెట్టాక ఆగింది. మిగిలినవి ఇంకా దాచబడినవాటి కింద ఉన్నాయి.
+    } లో { $restored } తిరిగి పెట్టాక ఆగింది. మిగిలినవి ఇంకా దాచిన వాటి జాబితాలో ఉన్నాయి.
    *[other] అన్‌డూ { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } లో { $restored } తిరిగి పెట్టాక ఆగింది. మిగిలినవి ఇంకా దాచబడినవాటి కింద ఉన్నాయి.
+    } లో { $restored } తిరిగి పెట్టాక ఆగింది. మిగిలినవి ఇంకా దాచిన వాటి జాబితాలో ఉన్నాయి.
 }
 
 journal.window.entities.link.label.back.to.entities = ← ఎంటిటీలకు వెనుకకు
@@ -1008,19 +1008,19 @@ journal.window.entities.list.results.count = { $matched_quantity ->
 }
 
 journal.window.entities.list.select.all.count = { $total_quantity ->
-    [one] అన్నీ { $total } ఎంచుకోండి
-   *[other] అన్నీ { $total } ఎంచుకోండి
+    [one] అన్నీ ఎంచుకోండి ({ $total })
+   *[other] అన్నీ ఎంచుకోండి ({ $total })
 }
 
 journal.window.entities.list.selected.count = { $selected_quantity ->
     [one] { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } లో { $selected } టిక్ అయింది
+    } లో { $selected } ఎంచుకున్నారు
    *[other] { $total_quantity ->
         [one] { $total }
        *[other] { $total }
-    } లో { $selected } టిక్ అయింది
+    } లో { $selected } ఎంచుకున్నారు
 }
 
 journal.window.entities.list.sort.name = పేరు ప్రకారం
@@ -1034,7 +1034,7 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
    *[other] { $selected } జత చేయండి
 }
 
-journal.window.entities.merge.evidence.meeting.photos = సమావేశ ఫోటోలు ఇవి ఒకే వ్యక్తి కావచ్చని సూచిస్తున్నాయి.
+journal.window.entities.merge.evidence.meeting.photos = సమావేశాల ఫోటోలను బట్టి ఇవి ఒకే వ్యక్తివి కావచ్చని తెలుస్తోంది.
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 జత వేరుగా ఉంచబడింది.
@@ -1114,8 +1114,8 @@ journal.window.entities.merge.progress.initial = { $total_quantity ->
 }
 
 journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
-    [one] మరో 1 జత జత చేయకుండా జాబితా నుండి వెళ్తుంది: అందులో పైన జత అయిన ఎంటిటీ ఉంది.
-   *[other] మరో { $pairs } జతలు జత చేయకుండా జాబితా నుండి వెళ్తాయి: ప్రతిదాంట్లో పైన జత అయిన ఎంటిటీ ఉంది.
+    [one] మరో 1 జత జత చేయకుండా జాబితా నుండి వెళ్తుంది: అందులో పైన మరొక ఎంటిటీలో కలిసిపోయిన ఎంటిటీ ఉంది.
+   *[other] మరో { $pairs } జతలు జత చేయకుండా జాబితా నుండి వెళ్తాయి: ప్రతిదాంట్లో పైన మరొక ఎంటిటీలో కలిసిపోయిన ఎంటిటీ ఉంది.
 }
 
 journal.window.entities.message.it.may.already.be.back.in = ఇది ఇప్పటికే మీ జర్నల్‌లోకి తిరిగి వచ్చి ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
@@ -1124,7 +1124,7 @@ journal.window.entities.message.it.may.already.be.erased.reload = ఇది ఇ�
 
 journal.window.entities.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.entities.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
+journal.window.entities.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లోకి తిరిగి వచ్చింది.
 
 journal.window.entities.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -1151,12 +1151,12 @@ journal.window.entities.notes.none = నోట్‌లు లేవు
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
     [one] { $observations } పరిశీలన { $days_quantity ->
-        [one] { $days } రోజు అంతటా
-       *[other] { $days } రోజుల అంతటా
+        [one] { $days } రోజులో
+       *[other] { $days } రోజుల్లో
     }
    *[other] { $observations } పరిశీలనలు { $days_quantity ->
-        [one] { $days } రోజు అంతటా
-       *[other] { $days } రోజుల అంతటా
+        [one] { $days } రోజులో
+       *[other] { $days } రోజుల్లో
     }
 }
 
@@ -1187,13 +1187,13 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
    *[other] { $observations } పరిశీలనలు అన్నీ చూపండి
 }
 
-journal.window.entities.response.alias.conflict = అలియాస్ '{ $alias }' ఎంటిటీ '{ $conflicting_name }' తో ఢీ అవుతుంది.
+journal.window.entities.response.alias.conflict = అలియాస్ '{ $alias }' ఇప్పటికే ఉన్న ఎంటిటీకి సరిపోతోంది: '{ $conflicting_name }'.
 
-journal.window.entities.response.alias.conflict.rename = అలియాస్ '{ $alias }' ఎంటిటీ '{ $conflicting_name }' తో ఢీ అవుతుంది
+journal.window.entities.response.alias.conflict.rename = అలియాస్ '{ $alias }' ఇప్పటికే ఉన్న ఎంటిటీకి సరిపోతోంది: '{ $conflicting_name }'
 
 journal.window.entities.response.ambiguity.dismiss.status = స్థితి { $ambiguity_status } ఉన్న అయోమయాన్ని వదిలివేయలేం
 
-journal.window.entities.response.ambiguity.file.corrupt = అయోమయం ఫైల్ { $file_path } లో పాడైన వరుస ఉంది
+journal.window.entities.response.ambiguity.file.corrupt = అయోమయం ఫైల్ { $file_path } లో ఒక వరుస దెబ్బతింది
 
 journal.window.entities.response.candidate.facet.already.exists = ఫాసెట్ '{ $facet }' ఇప్పటికే ఉంది
 
@@ -1205,25 +1205,25 @@ journal.window.entities.response.candidate.facet.candidate.read.failed = అభ�
 
 journal.window.entities.response.candidate.facet.facet.creation.failed = ఫాసెట్‌ను సృష్టించలేకపోయింది
 
-journal.window.entities.response.candidate.facet.facet.lookup.failed = ఫాసెట్ లుకప్ సాధ్యం కాలేదు
+journal.window.entities.response.candidate.facet.facet.lookup.failed = ఫాసెట్ కోసం వెతకడం సాధ్యం కాలేదు
 
 journal.window.entities.response.candidate.facet.slug.invalid = ఫాసెట్ పేరు '{ $facet }' చెల్లదు: అంతా చిన్న అక్షరాలే అయి ఉండాలి, అక్షరంతో మొదలవ్వాలి, అక్షరాలు, అంకెలు, హైఫన్‌లు లేదా అండర్‌స్కోర్‌లు మాత్రమే ఉండాలి
 
 journal.window.entities.response.candidate.not.found = అభ్యర్థి దొరకలేదు
 
-journal.window.entities.response.candidate.record.missing = అభ్యర్థి జతకు సరిపోయే క్రియాశీల నమోదు లేదు
+journal.window.entities.response.candidate.record.missing = జత అభ్యర్థికి సరిపోయే క్రియాశీల నమోదు లేదు
 
 journal.window.entities.response.candidate.status.accept = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని అంగీకరించలేం
 
 journal.window.entities.response.candidate.status.dismiss = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని వదిలివేయలేం
 
-journal.window.entities.response.candidate.status.preview = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని ప్రివ్యూ చూడలేం
+journal.window.entities.response.candidate.status.preview = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థి ప్రివ్యూ చూడలేం
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = మీ జర్నల్ అయోమయ నమోదులను చదవలేకపోయింది
 
-journal.window.entities.response.delete.refusal.bad.request = ఆ తొలగింపును చదవలేకపోయింది
+journal.window.entities.response.delete.refusal.bad.request = తొలగింపు అభ్యర్థనను చదవలేకపోయింది
 
-journal.window.entities.response.delete.refusal.busy = మీ జర్నల్ బిజీగా ఉంది; ఒక క్షణం తర్వాత మళ్ళీ ప్రయత్నించండి
+journal.window.entities.response.delete.refusal.busy = మీ జర్నల్ బిజీగా ఉంది. కాసేపటికి మళ్ళీ ప్రయత్నించండి
 
 journal.window.entities.response.delete.refusal.failed = మీ జర్నల్ దీన్ని ట్రాష్‌కు తరలించలేకపోయింది
 
@@ -1237,11 +1237,11 @@ journal.window.entities.response.delete.refusal.record.damaged = తొలగి
 
 journal.window.entities.response.detail.access.denied = యాక్సెస్ నిరాకరించబడింది
 
-journal.window.entities.response.detail.after.id.and.offset.cannot.be.used.together = { $slot1 } మరియు ఆఫ్‌సెట్ కలిపి వాడలేం
+journal.window.entities.response.detail.after.id.and.offset.cannot.be.used.together = { $slot1 }, offset రెండింటినీ ఒకేసారి వాడలేం
 
 journal.window.entities.response.detail.after.id.must.be.a.non.negative.integer = { $slot1 } 0 కంటే తక్కువ కాని పూర్ణాంకం అయి ఉండాలి
 
-journal.window.entities.response.detail.aka.is.required = ఇలా కూడా అవసరం
+journal.window.entities.response.detail.aka.is.required = అలియాస్ అవసరం
 
 journal.window.entities.response.detail.ambiguity.dismiss.failed = అయోమయాన్ని వదిలివేయలేకపోయింది
 
@@ -1281,15 +1281,15 @@ journal.window.entities.response.detail.detected.entity.save.failed = గుర�
 
 journal.window.entities.response.detail.detected.entity.update.failed = గుర్తించిన ఎంటిటీని అప్‌డేట్ చేయలేకపోయింది
 
-journal.window.entities.response.detail.detected.read.failed = గుర్తించినవాటిని చదవలేకపోయింది
+journal.window.entities.response.detail.detected.read.failed = గుర్తించిన ఎంటిటీలను చదవలేకపోయింది
 
-journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = గుర్తించడాలు ఇక్కడ చూపలేం: ఏ పేర్లు దాచబడ్డాయో చదవలేకపోయింది
+journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = గుర్తించినవి ఇక్కడ చూపలేం: ఏ పేర్లు దాచారో చదవలేకపోయింది
 
 journal.window.entities.response.detail.entity.alias.update.failed = ఎంటిటీ అలియాస్‌ను అప్‌డేట్ చేయలేకపోయింది
 
 journal.window.entities.response.detail.entity.already.exists = ఎంటిటీ ఇప్పటికే ఉంది
 
-journal.window.entities.response.detail.entity.already.exists.in.destination.facet.use.merge.to = గమ్యం ఫాసెట్‌లో ఎంటిటీ ఇప్పటికే ఉంది. జత చేయడానికి { $slot1 } వాడండి.
+journal.window.entities.response.detail.entity.already.exists.in.destination.facet.use.merge.to = గమ్యమైన ఫాసెట్‌లో ఎంటిటీ ఇప్పటికే ఉంది. జత చేయడానికి { $slot1 } వాడండి.
 
 journal.window.entities.response.detail.entity.busy = ఎంటిటీ బిజీగా ఉంది
 
@@ -1321,11 +1321,11 @@ journal.window.entities.response.detail.entity.read.failed = ఎంటిటీ�
 
 journal.window.entities.response.detail.entity.restore.failed = ఎంటిటీని రీస్టోర్ చేయలేకపోయింది
 
-journal.window.entities.response.detail.entity.search.index.is.busy = ఎంటిటీ సెర్చ్ ఇండెక్స్ బిజీగా ఉంది
+journal.window.entities.response.detail.entity.search.index.is.busy = ఎంటిటీ శోధన ఇండెక్స్ బిజీగా ఉంది
 
-journal.window.entities.response.detail.entity.search.index.is.stale = ఎంటిటీ సెర్చ్ ఇండెక్స్ పాతబడింది
+journal.window.entities.response.detail.entity.search.index.is.stale = ఎంటిటీ శోధన ఇండెక్స్ పాతబడింది
 
-journal.window.entities.response.detail.entity.search.index.is.unavailable = ఎంటిటీ సెర్చ్ ఇండెక్స్ అందుబాటులో లేదు
+journal.window.entities.response.detail.entity.search.index.is.unavailable = ఎంటిటీ శోధన ఇండెక్స్ అందుబాటులో లేదు
 
 journal.window.entities.response.detail.entity.update.failed = ఎంటిటీని అప్‌డేట్ చేయలేకపోయింది
 
@@ -1359,7 +1359,7 @@ journal.window.entities.response.detail.ids.is.required = ids అవసరం
 
 journal.window.entities.response.detail.ids.must.be.an.array = ids అర్రే అయి ఉండాలి
 
-journal.window.entities.response.detail.index.plate.task.failed = ఇండెక్స్ ప్లేట్ పని సాధ్యం కాలేదు
+journal.window.entities.response.detail.index.plate.task.failed = ఇండెక్స్ పని పూర్తి కాలేదు
 
 journal.window.entities.response.detail.invalid.detected.entity = గుర్తించిన ఎంటిటీ చెల్లదు
 
@@ -1385,23 +1385,23 @@ journal.window.entities.response.detail.merge.candidate.dismiss.failed = జత 
 
 journal.window.entities.response.detail.merge.candidate.record.failed = జత అభ్యర్థి నమోదు విఫలమైంది
 
-journal.window.entities.response.detail.merge.commit.failed = జత కమిట్ విఫలమైంది
+journal.window.entities.response.detail.merge.commit.failed = జతను వర్తింపజేయలేకపోయింది
 
 journal.window.entities.response.detail.merge.preview.failed = జత ప్రివ్యూ విఫలమైంది
 
-journal.window.entities.response.detail.missing.name.key = లేదు { $slot1 }
+journal.window.entities.response.detail.missing.name.key = { $slot1 } లేదు
 
 journal.window.entities.response.detail.name.is.required = పేరు అవసరం
 
 journal.window.entities.response.detail.no.data.provided = డేటా ఇవ్వలేదు
 
-journal.window.entities.response.detail.observation.content.cannot.be.empty = పరిశీలన కంటెంట్ ఖాళీగా ఉండకూడదు
+journal.window.entities.response.detail.observation.content.cannot.be.empty = పరిశీలనలోని విషయం ఖాళీగా ఉండకూడదు
 
-journal.window.entities.response.detail.observation.entity.lookup.failed = పరిశీలన ఎంటిటీ లుకప్ విఫలమైంది
+journal.window.entities.response.detail.observation.entity.lookup.failed = పరిశీలనకు సంబంధించిన ఎంటిటీ దొరకలేదు
 
-journal.window.entities.response.detail.offset.must.be.a.non.negative.integer = ఆఫ్‌సెట్ ఋణం కాని పూర్ణాంకం అయి ఉండాలి
+journal.window.entities.response.detail.offset.must.be.a.non.negative.integer = ఆఫ్‌సెట్ సున్నా లేదా ధన పూర్ణాంకం కావాలి
 
-journal.window.entities.response.detail.offset.must.not.be.negative = ఆఫ్‌సెట్ ఋణం అయి ఉండకూడదు
+journal.window.entities.response.detail.offset.must.not.be.negative = ఆఫ్‌సెట్ సున్నా కంటే తక్కువ ఉండకూడదు
 
 journal.window.entities.response.detail.old.name.and.new.name.are.required = { $slot1 } మరియు { $slot2 } అవసరం
 
@@ -1409,13 +1409,13 @@ journal.window.entities.response.detail.operation.is.required = ఆపరేష�
 
 journal.window.entities.response.detail.operation.must.be.a.string = ఆపరేషన్ స్ట్రింగ్ అయి ఉండాలి
 
-journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = నమోదు అయిన ఎంటిటీ ఎంపిక ఈ ఫాసెట్‌లో లేదు
+journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = ఎంచుకున్న ఎంటిటీ ఈ ఫాసెట్‌లో లేదు
 
-journal.window.entities.response.detail.recorded.entity.choice.is.hidden = నమోదు అయిన ఎంటిటీ ఎంపిక దాచబడింది
+journal.window.entities.response.detail.recorded.entity.choice.is.hidden = ఎంచుకున్న ఎంటిటీ దాచబడింది
 
-journal.window.entities.response.detail.request.body.could.not.be.read = అభ్యర్థన వచనం చదవలేకపోయింది
+journal.window.entities.response.detail.request.body.could.not.be.read = అభ్యర్థనలోని డేటాను చదవడం సాధ్యం కాలేదు
 
-journal.window.entities.response.detail.resolution.task.failed = పరిష్కార పని విఫలమైంది
+journal.window.entities.response.detail.resolution.task.failed = పరిష్కారం విఫలమైంది
 
 journal.window.entities.response.detail.restore.is.not.available = రీస్టోర్ అందుబాటులో లేదు
 
@@ -1425,15 +1425,15 @@ journal.window.entities.response.detail.review.read.failed = సమీక్ష 
 
 journal.window.entities.response.detail.review.restore.failed = సమీక్ష రీస్టోర్ విఫలమైంది
 
-journal.window.entities.response.detail.review.sweep.failed = సమీక్ష స్వీప్ విఫలమైంది
+journal.window.entities.response.detail.review.sweep.failed = స్వయంచాలక సమీక్ష విఫలమైంది
 
-journal.window.entities.response.detail.revision.is.required = రివిజన్ అవసరం
+journal.window.entities.response.detail.revision.is.required = రివిజన్ (revision) అవసరం
 
-journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since ఒక { $slot1 } రోజు అయి ఉండాలి
+journal.window.entities.response.detail.since.must.be.a.yyyymmdd.day = since విలువ { $slot1 } ఫార్మాట్‌లో తేదీ అయి ఉండాలి
 
 journal.window.entities.response.detail.sort.must.be.activity.or.name = { $slot1 } { $slot2 } లేదా { $slot3 } అయి ఉండాలి
 
-journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = మూలం, టార్గెట్ ఒకే ఎంటిటీకి రిజల్వ్ అవుతాయి.
+journal.window.entities.response.detail.source.and.target.resolve.to.the.same.entity = మూలం, గమ్యం రెండూ ఒకే ఎంటిటీని సూచిస్తున్నాయి.
 
 journal.window.entities.response.detail.source.is.required = మూలం అవసరం
 
@@ -1441,15 +1441,15 @@ journal.window.entities.response.detail.source.slug.is.required = { $slot1 } అ
 
 journal.window.entities.response.detail.status.must.be.open.or.resolved = { $slot1 } { $slot2 } లేదా { $slot3 } అయి ఉండాలి
 
-journal.window.entities.response.detail.suggestions.are.busy.try.again = సూచనలు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.entities.response.detail.suggestions.are.busy.try.again = సూచనలను ప్రాసెస్ చేస్తున్నారు. మళ్ళీ ప్రయత్నించండి
 
-journal.window.entities.response.detail.target.is.required = టార్గెట్ అవసరం
+journal.window.entities.response.detail.target.is.required = గమ్యం అవసరం
 
 journal.window.entities.response.detail.target.slug.is.required = { $slot1 } అవసరం
 
 journal.window.entities.response.detail.the.name.couldn.t.be.changed.so.nothing.changed = పేరు మార్చలేకపోయింది, అందుకే ఏమీ మారలేదు
 
-journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = ఈ ఫాసెట్‌లో దాచబడిన పేర్లు చదవలేకపోయాయి, అందుకే ఏమీ మారలేదు
+journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = ఈ ఫాసెట్‌లో దాచిన పేర్లు చదవలేకపోయాం. ఏమీ మారలేదు
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = ఈ ఎంటిటీ దాచబడింది, అందుకే దాన్ని మళ్ళీ చూపే వరకు పేర్లు మారవు
 
@@ -1461,13 +1461,13 @@ journal.window.entities.response.detail.type.and.name.are.required = రకం, 
 
 journal.window.entities.response.detail.type.is.required = రకం అవసరం
 
-journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.other = రకం క్యానానికల్ ఎంటిటీ రకం లేదా ఇతరం అయి ఉండాలి
+journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.other = రకం ప్రామాణిక ఎంటిటీ రకం లేదా "other" అయి ఉండాలి
 
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } అవసరం
 
 journal.window.entities.response.entity.exists = ఎంటిటీ '{ $entity_name }' ఇప్పటికే ఉంది
 
-journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' '{ $survivor_id }' లోకి జత అయింది. జతలను అన్‌డూ చేయలేం, అందుకే ఆ పేరును కొత్త ఎంటిటీగా చేర్చలేం; బదులుగా '{ $survivor_id }' వాడండి.
+journal.window.entities.response.entity.merged.permanent = పేరు '{ $merged_id }' మరొక ఎంటిటీలో జత అయింది: '{ $survivor_id }'. ఈ జతను అన్‌డూ చేయలేరు. కాబట్టి ఆ పేరును కొత్త ఎంటిటీగా చేర్చలేరు. బదులుగా '{ $survivor_id }' వాడండి.
 
 journal.window.entities.response.entity.missing = ఎంటిటీ '{ $entity_id }' దొరకలేదు
 
@@ -1479,15 +1479,15 @@ journal.window.entities.response.entity.type.invalid.write = చెల్లన�
 
 journal.window.entities.response.facet.entity.missing = '{ $entity_name }' ఈ ఫాసెట్‌లో లేదు. ముందు దాన్ని ఇక్కడ చేర్చండి, ఆపై దాని గురించి నోట్‌లు చేర్చండి.
 
-journal.window.entities.response.ids.count.invalid = చెల్లని ids సంఖ్య: { $id_count }
+journal.window.entities.response.ids.count.invalid = IDల సంఖ్య చెల్లదు: { $id_count }
 
-journal.window.entities.response.merge.refusal.both.principal = వీటిని జత చేయలేం: రెండూ మీరుగా గుర్తు ఉన్నాయి.
+journal.window.entities.response.merge.refusal.both.principal = రెండూ మిమ్మల్ని సూచిస్తున్నాయి. వాటిని జత చేయలేరు.
 
-journal.window.entities.response.merge.refusal.person.type = వ్యక్తి కాని దానిలోకి వ్యక్తిని జత చేయలేం.
+journal.window.entities.response.merge.refusal.person.type = ఒక వ్యక్తిని మరో వ్యక్తితో మాత్రమే జత చేయగలరు.
 
-journal.window.entities.response.merge.refusal.principal.type = వ్యక్తి కాని దానిలోకి మిమ్మల్ని జత చేయలేం.
+journal.window.entities.response.merge.refusal.principal.type = మీ ఎంటిటీని ఒక వ్యక్తితో మాత్రమే జత చేయగలరు.
 
-journal.window.entities.response.merge.refusal.same.entity = మూలం, టార్గెట్ వేరు వేరు ఎంటిటీలు అయి ఉండాలి.
+journal.window.entities.response.merge.refusal.same.entity = మూలం, గమ్యం వేర్వేరు ఎంటిటీలు అయి ఉండాలి.
 
 journal.window.entities.response.merge.refusal.source.hidden = దాచబడిన దాన్ని జత చేయలేం. ముందు దాన్ని మళ్ళీ చూపండి.
 
@@ -1495,33 +1495,33 @@ journal.window.entities.response.merge.refusal.source.missing = మూల ఎం
 
 journal.window.entities.response.merge.refusal.target.hidden = దాచబడిన దానిలోకి జత చేయలేం. ముందు దాన్ని మళ్ళీ చూపండి.
 
-journal.window.entities.response.merge.refusal.target.missing = టార్గెట్ ఎంటిటీ దొరకలేదు:{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.target.missing = గమ్య ఎంటిటీ దొరకలేదు:{ $slot1 }{ $id }
 
 journal.window.entities.response.merge.repair = ఈ జతను బాగుచేయడానికి ఆపరేటర్‌ను సంప్రదించండి.
 
 journal.window.entities.response.operation.already.undone = ఆపరేషన్ { $operation_id } ఇప్పటికే అన్‌డూ అయింది
 
-journal.window.entities.response.operation.id.invalid = చెల్లని ఆపరేషన్ id: { $operation_id }
+journal.window.entities.response.operation.id.invalid = చెల్లని ఆపరేషన్ ID: { $operation_id }
 
 journal.window.entities.response.operation.limit.invalid = చెల్లని పరిమితి: { $limit }
 
-journal.window.entities.response.photo.entity.not.found = ఆ వ్యక్తి కనుగొనలేకపోయింది.
+journal.window.entities.response.photo.entity.not.found = ఆ వ్యక్తి దొరకలేదు.
 
 journal.window.entities.response.photo.face.action.changed = పేజీ లోడ్ అయిన తర్వాత ఇది మారింది. పేజీని రిఫ్రెష్ చేయండి.
 
 journal.window.entities.response.photo.face.not.found = ఆ ఫోటో ఇక అందుబాటులో లేదు.
 
-journal.window.entities.response.photo.faces.busy = ముఖ డేటా బిజీగా ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.response.photo.faces.busy = ముఖ డేటా వాడుకలో ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.entities.response.photo.faces.disabled = ప్రొఫైల్ చిత్రం మార్చే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆన్ చేయండి.
 
-journal.window.entities.response.photo.faces.enabled = ముఖ డేటా తుడిచివేసే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆఫ్ చేయండి.
+journal.window.entities.response.photo.faces.enabled = ముఖ డేటాను తుడిచివేసే ముందు ప్రొఫైల్ చిత్రం సూచనలను ఆఫ్ చేయండి.
 
-journal.window.entities.response.photo.faces.read.failed = ఆ ఫోటోలు చదవలేకపోయాయి. మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.response.photo.faces.read.failed = ఆ ఫోటోలు చదవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.entities.response.photo.request.invalid = ఆ ఫోటో అభ్యర్థన చదవలేకపోయింది.
+journal.window.entities.response.photo.request.invalid = ఆ ఫోటో అభ్యర్థనను చదవడం సాధ్యం కాలేదు.
 
-journal.window.entities.response.principal.protected = ప్రధాన ఎంటిటీ ఈ ఆపరేషన్ నుండి రక్షించబడింది: { $entity_id }
+journal.window.entities.response.principal.protected = మిమ్మల్ని సూచించే ఎంటిటీపై ఈ ఆపరేషన్ చేయలేరు: { $entity_id }
 
 journal.window.entities.response.query.integer.bounded = { $parameter_name } 0 నుండి { $maximum } మధ్య ఉండాలి
 
@@ -1535,13 +1535,13 @@ journal.window.entities.scope.showing.facet = { $facet_name } చూపిస్
 
 journal.window.entities.scope.showing.journal = మీ జర్నల్ మొత్తం చూపిస్తోంది ⌄
 
-journal.window.entities.search.finding.names = "{ $query }" కు సరిపోయే ఎంటిటీలను వెతుకుతోంది…
+journal.window.entities.search.finding.names = "{ $query }" అనే శోధనకు సరిపోయే ఎంటిటీల కోసం వెతుకుతోంది…
 
 journal.window.entities.search.finding.type = { $entity_type } ఎంటిటీలను వెతుకుతోంది…
 
-journal.window.entities.search.finding.type.and.names = "{ $query }" కు సరిపోయే { $entity_type } ఎంటిటీలను వెతుకుతోంది…
+journal.window.entities.search.finding.type.and.names = "{ $query }" అనే శోధనకు సరిపోయే { $entity_type } ఎంటిటీల కోసం వెతుకుతోంది…
 
-journal.window.entities.search.none.match = "{ $query }" కు ఏ ఎంటిటీలూ సరిపోలేదు.
+journal.window.entities.search.none.match = "{ $query }" అనే శోధనకు సరిపోయే ఎంటిటీలు లేవు.
 
 journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
         [one] { $total } ఎంటిటీని వెతకండి
@@ -1558,20 +1558,20 @@ journal.window.entities.state.edit.unavailable = అందుబాటులో 
 
 journal.window.entities.text.couldn.t.hide.them = వాటిని దాచలేకపోయింది.
 
-journal.window.entities.text.hiding.stopped.partway.undo.puts.back = దాచడం మధ్యలో ఆగింది. అన్‌డూ దాచినవన్నీ తిరిగి పెడుతుంది.
+journal.window.entities.text.hiding.stopped.partway.undo.puts.back = దాచడం మధ్యలో ఆగింది. అన్‌డూ చేస్తే దాచినవన్నీ మళ్ళీ కనిపిస్తాయి.
 
 journal.window.entities.text.loading = లోడ్ అవుతోంది…
 
 journal.window.entities.text.loading.entities = ఎంటిటీలు లోడ్ అవుతున్నాయి…
 
-journal.window.entities.text.undo.stopped.before.putting.any.back = ఏదీ తిరిగి పెట్టకముందే అన్‌డూ ఆగింది. అవి ఇంకా దాచబడిన వాటి కింద ఉన్నాయి.
+journal.window.entities.text.undo.stopped.before.putting.any.back = అన్‌డూ ఆగిపోయింది. ఎంటిటీలన్నీ ఇంకా దాచినవాటి జాబితాలోనే ఉన్నాయి.
 
 journal.window.entities.tidy.duplicate.count = { $pairs_quantity ->
-        [one] { $pairs } సాధ్యమైన నకలు
-       *[other] { $pairs } సాధ్యమైన నకలులు
+        [one] { $pairs } నకలు కావచ్చు
+       *[other] { $pairs } నకళ్లు కావచ్చు
     }
 
-journal.window.entities.tidy.group.load.error = ఈ సమూహాన్ని లోడ్ చేయలేకపోయింది.
+journal.window.entities.tidy.group.load.error = ఈ సమూహం లోడ్ కాలేదు.
 
 journal.window.entities.tidy.id.count = { $entities_quantity ->
         [one] { $entities } ID లాగా ఉంది
@@ -1606,13 +1606,13 @@ journal.window.entities.tooltip.facet.name = ఫాసెట్: { $facet_name }
 
 journal.window.entities.tooltip.has.voiceprint = వాయిస్‌ప్రింట్ ఉంది
 
-journal.window.entities.tooltip.last.mentioned.full.day = చివరిసారి ప్రస్తావన: { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = చివరి ప్రస్తావన: { $day }
 
-journal.window.entities.tooltip.last.mentioned.short.day = చివరిసారి ప్రస్తావన { $day }
+journal.window.entities.tooltip.last.mentioned.short.day = చివరి ప్రస్తావన: { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-        [one] { $mentions } ప్రస్తావన: గత 30 రోజుల్లో గుర్తించిన రోజులు
-       *[other] { $mentions } ప్రస్తావనలు: గత 30 రోజుల్లో గుర్తించిన రోజులు
+        [one] { $mentions } రోజు ప్రస్తావన ఉంది (గత 30 రోజుల్లో)
+       *[other] { $mentions } రోజుల్లో ప్రస్తావనలు ఉన్నాయి (గత 30 రోజుల్లో)
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = ఈ ఎంటిటీ దాచబడింది
@@ -1629,47 +1629,47 @@ journal.window.entities.trust.history.change = { $previous_identity } → { $upd
 
 journal.window.entities.trust.history.event = { $event_kind } · { $event_time } · { $entity_name }
 
-journal.window.entities.trust.history.suggested.by = { $agent_name } నుండి సూచన
+journal.window.entities.trust.history.suggested.by = { $agent_name } సూచించారు
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · ఇలా కూడా: { $aliases }
 
-journal.window.entities.trust.merge.confirm = { $target_name } లోకి { $source_name } జత చేయాలా? జతను అన్‌డూ చేయలేం.
+journal.window.entities.trust.merge.confirm = { $source_name } ఎంటిటీని { $target_name } ఎంటిటీలో జత చేయాలా? జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
         [one] చేర్చిన గొంతు నమూనాలు: { $voice_samples } · జత తర్వాత నమూనాలు: { $voice_total_quantity ->
         [one] { $voice_total }
        *[other] { $voice_total }
-    } · జత అవుతున్న పేరు కింద నోట్‌లు: { $notes_quantity ->
+    } · జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $notes_quantity ->
         [one] { $notes }
        *[other] { $notes }
     } · మాట్లాడిన వారి లేబుల్‌లు మారాయి: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · కార్యకలాప నమోదులు మారాయి: { $activities_quantity ->
+    } · మారిన కార్యకలాపాల నమోదులు: { $activities_quantity ->
         [one] { $activities }
        *[other] { $activities }
     }
        *[other] చేర్చిన గొంతు నమూనాలు: { $voice_samples } · జత తర్వాత నమూనాలు: { $voice_total_quantity ->
         [one] { $voice_total }
        *[other] { $voice_total }
-    } · జత అవుతున్న పేరు కింద నోట్‌లు: { $notes_quantity ->
+    } · జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $notes_quantity ->
         [one] { $notes }
        *[other] { $notes }
     } · మాట్లాడిన వారి లేబుల్‌లు మారాయి: { $speaker_labels_quantity ->
         [one] { $speaker_labels }
        *[other] { $speaker_labels }
-    } · కార్యకలాప నమోదులు మారాయి: { $activities_quantity ->
+    } · మారిన కార్యకలాపాల నమోదులు: { $activities_quantity ->
         [one] { $activities }
        *[other] { $activities }
     }
     }
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
-        [one] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్‌లు: { $emails_quantity ->
+        [one] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్ చిరునామాలు: { $emails_quantity ->
         [one] { $emails }
        *[other] { $emails }
     }
-       *[other] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్‌లు: { $emails_quantity ->
+       *[other] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్ చిరునామాలు: { $emails_quantity ->
         [one] { $emails }
        *[other] { $emails }
     }
@@ -1687,11 +1687,11 @@ journal.window.entities.visible.text.cancel = రద్దు చేయండి
 
 journal.window.entities.visible.text.clear.selection = ఎంపికను క్లియర్ చేయండి
 
-journal.window.entities.visible.text.comma.separated.list.of.alternative.names = ఆడియో ట్రాన్స్క్రిప్ట్ కోసం కామాతో వేరు చేసిన ప్రత్యామ్నాయ పేర్ల జాబితా
+journal.window.entities.visible.text.comma.separated.list.of.alternative.names = ఆడియో ట్రాన్స్క్రిప్ట్ కోసం ప్రత్యామ్నాయ పేర్లు కామాలతో వేరు చేయండి
 
 journal.window.entities.visible.text.connections = కనెక్షన్‌లు
 
-journal.window.entities.visible.text.couldn.t.load.that.page.of = ఎంటిటీల ఆ పేజీని లోడ్ చేయలేకపోయింది.
+journal.window.entities.visible.text.couldn.t.load.that.page.of = ఎంటిటీల ఆ పేజీ లోడ్ కాలేదు.
 
 journal.window.entities.visible.text.description = వివరణ
 
@@ -1701,9 +1701,9 @@ journal.window.entities.visible.text.detached = విడిపోయింద�
 
 journal.window.entities.visible.text.detected.entities = గుర్తించిన ఎంటిటీలు
 
-journal.window.entities.visible.text.dots.are.the.facets.a.name = చుక్కలు ఒక పేరు కనిపించే ఫాసెట్‌లు.
+journal.window.entities.visible.text.dots.are.the.facets.a.name = పేరు ఏ ఫాసెట్‌లలో ఉందో చుక్కలు చూపుతాయి.
 
-journal.window.entities.visible.text.each.pair.below.becomes.one.entity = కింద ఉన్న ప్రతి జంట ఒక ఎంటిటీ అవుతుంది. జతను అన్‌డూ చేయలేం.
+journal.window.entities.visible.text.each.pair.below.becomes.one.entity = కింద ప్రతి జంట ఒక ఎంటిటీగా మారుతుంది. జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.visible.text.edit.entity = ఎంటిటీని సవరించండి
 
@@ -1711,7 +1711,7 @@ journal.window.entities.visible.text.entities = ఎంటిటీలు
 
 journal.window.entities.visible.text.facets = ఫాసెట్‌లు
 
-journal.window.entities.visible.text.failed.to.save.changes = మార్పులు సేవ్ చేయలేకపోయింది
+journal.window.entities.visible.text.failed.to.save.changes = మార్పులను సేవ్ చేయడం సాధ్యం కాలేదు
 
 journal.window.entities.visible.text.found.by.ai.in.the.last = గత 30 రోజుల్లో AI కనుగొన్నవి. మీ జర్నల్‌కు చేర్చడానికి స్టార్ చేయండి
 
@@ -1723,7 +1723,7 @@ journal.window.entities.visible.text.hide = దాచండి
 
 journal.window.entities.visible.text.hiding = దాస్తోంది…
 
-journal.window.entities.visible.text.how.does.this.entity.relate.to = (ఈ ఎంటిటీ ఈ ఫాసెట్‌తో ఎలా సంబంధం కలిగి ఉంది?)
+journal.window.entities.visible.text.how.does.this.entity.relate.to = (ఈ ఎంటిటీకి ఈ ఫాసెట్‌తో సంబంధం ఏమిటి?)
 
 journal.window.entities.visible.text.loading = లోడ్ అవుతోంది…
 
@@ -1731,7 +1731,7 @@ journal.window.entities.visible.text.loading.entities = ఎంటిటీలు
 
 journal.window.entities.visible.text.loading.this.entity = ఈ ఎంటిటీ లోడ్ అవుతోంది…
 
-journal.window.entities.visible.text.more.about.hidden = దాచబడింది గురించి మరింత
+journal.window.entities.visible.text.more.about.hidden = దాచిన ఎంటిటీల గురించి మరింత
 
 journal.window.entities.visible.text.name.is.required = పేరు అవసరం
 
@@ -1739,7 +1739,7 @@ journal.window.entities.visible.text.names.shaped.like.codes.file.names = కో
 
 journal.window.entities.visible.text.no.description.click.to.add = వివరణ లేదు. చేర్చడానికి క్లిక్ చేయండి…
 
-journal.window.entities.visible.text.no.entities.match.your.search = మీరు వెతికిన దానికి ఏ ఎంటిటీలూ సరిపోలేదు.
+journal.window.entities.visible.text.no.entities.match.your.search = మీ శోధనకు సరిపోయే ఎంటిటీలు లేవు.
 
 journal.window.entities.visible.text.no.entity.matches.that.name = ఆ పేరుకు ఏ ఎంటిటీ సరిపోలేదు.
 
@@ -1753,7 +1753,7 @@ journal.window.entities.visible.text.nothing.here = ఇక్కడ ఏమీ �
 
 journal.window.entities.visible.text.only.in.facets.you.muted = మీరు మ్యూట్ చేసిన ఫాసెట్‌లలో మాత్రమే.
 
-journal.window.entities.visible.text.pairs.that.might.be.the.same = ఒకే వ్యక్తి లేదా వస్తువు కావచ్చు అనే జంటలు. జతను అన్‌డూ చేయలేం.
+journal.window.entities.visible.text.pairs.that.might.be.the.same = ఒకే వ్యక్తి లేదా వస్తువును సూచించే జంటలు కావచ్చు. జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = మీరు చూసుకుంటున్న వ్యక్తులు, ప్రదేశాలు, వస్తువులు
 
@@ -1769,11 +1769,11 @@ journal.window.entities.visible.text.saved = సేవ్ అయింది!
 
 journal.window.entities.visible.text.saving = సేవ్ అవుతోంది…
 
-journal.window.entities.visible.text.select.a.facet.to.add.entities = మీ జర్నల్‌కు ఎంటిటీలు చేర్చడానికి ఒక ఫాసెట్‌ను ఎంచుకోండి.
+journal.window.entities.visible.text.select.a.facet.to.add.entities = మీ జర్నల్‌కు ఎంటిటీలను చేర్చడానికి ఒక ఫాసెట్‌ను ఎంచుకోండి.
 
 journal.window.entities.visible.text.still.working = ఇంకా పని చేస్తోంది…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = అవి దాచబడిన వాటిలోకి తరలుతాయి, అక్కడ మీరు వాటిని మళ్ళీ చూపవచ్చు. కనెక్ట్ అయి ఉన్న ఏజెంట్‌లు వాటిని చేరలేవు. మీ సొంత ఎంటిటీ ఈ సమూహంలో ఎప్పుడూ ఉండదు.
+journal.window.entities.visible.text.they.move.to.hidden.where.you = అవి దాచినవాటి జాబితాలోకి వెళ్తాయి. అక్కడ మళ్ళీ చూపవచ్చు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు. మీ ఎంటిటీ ఈ సమూహంలో ఎప్పుడూ ఉండదు.
 
 journal.window.entities.visible.text.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -1806,9 +1806,9 @@ journal.window.entities.window.explanation.couldn.t.merge.it.it.s = దాన్
 
 journal.window.entities.window.explanation.couldn.t.merge.them.they.re = వాటిని జత చేయలేకపోయింది. అవి ఇంకా జాబితాలో ఉన్నాయి.
 
-journal.window.entities.window.explanation.couldn.t.search.for.a.merge = జత టార్గెట్ కోసం వెతకలేకపోయింది.
+journal.window.entities.window.explanation.couldn.t.search.for.a.merge = జత చేసేందుకు గమ్య ఎంటిటీ కోసం వెతకడం సాధ్యం కాలేదు.
 
-journal.window.entities.window.explanation.failed.to.load.observations = పరిశీలనలు లోడ్ చేయలేకపోయింది
+journal.window.entities.window.explanation.failed.to.load.observations = పరిశీలనలు లోడ్ కాలేదు
 
 journal.window.entities.window.explanation.look.like.an.id = ID లాగా ఉన్నాయి
 
@@ -1846,7 +1846,7 @@ journal.window.entities.window.state.text.not.set = సెట్ కాలేద
 
 journal.window.entities.window.state.text.previous.page = మునుపటి పేజీ
 
-journal.window.entities.window.state.text.suggested.match = సూచన సరిపోవడం
+journal.window.entities.window.state.text.suggested.match = సరిపోలిక సూచన
 
 journal.window.entities.window.state.text.try.again = మళ్ళీ ప్రయత్నించండి.
 
@@ -1864,7 +1864,7 @@ journal.window.facets.activities.copy.action.separate.yes = దాన్ని �
 
 journal.window.facets.activities.copy.action.unhide = మళ్ళీ చూపండి
 
-journal.window.facets.activities.copy.back = వెనుకకు
+journal.window.facets.activities.copy.back = వెనక్కి
 
 journal.window.facets.activities.copy.cancel = రద్దు చేయండి
 
@@ -1896,7 +1896,7 @@ journal.window.facets.activities.copy.heading.summary = సారాంశం
 
 journal.window.facets.activities.copy.hidden.outline = దాచబడింది
 
-journal.window.facets.activities.copy.history.remove = తీసివేయండి
+journal.window.facets.activities.copy.history.remove = సవరణను అన్‌డూ చేయండి
 
 journal.window.facets.activities.copy.history.removed = తీసివేయబడింది
 
@@ -1910,13 +1910,13 @@ journal.window.facets.activities.copy.label.description = వివరణ
 
 journal.window.facets.activities.copy.label.title = శీర్షిక
 
-journal.window.facets.activities.copy.lines.loading = మాట్లాడిన పంక్తులను వెతుకుతోంది…
+journal.window.facets.activities.copy.lines.loading = మాట్లాడిన లైన్‌ల కోసం వెతుకుతోంది…
 
-journal.window.facets.activities.copy.lines.only = ఈ పంక్తులు మాత్రమే
+journal.window.facets.activities.copy.lines.only = ఈ లైన్‌లు మాత్రమే
 
-journal.window.facets.activities.copy.lines.others = ఇతర మాట్లాడిన పంక్తులు
+journal.window.facets.activities.copy.lines.others = మాట్లాడిన ఇతర లైన్‌లు
 
-journal.window.facets.activities.copy.load.error = కార్యకలాపాలు లోడ్ చేయలేకపోయింది
+journal.window.facets.activities.copy.load.error = కార్యకలాపాలు లోడ్ కాలేదు
 
 journal.window.facets.activities.copy.loading = కార్యకలాపాలు లోడ్ అవుతున్నాయి…
 
@@ -1954,11 +1954,11 @@ journal.window.facets.activities.copy.stop.showing.hidden = దాచబడి�
 
 journal.window.facets.activities.copy.unhide = మళ్ళీ చూపండి
 
-journal.window.facets.activities.copy.untimed.heading = సమయం లేకుండా
+journal.window.facets.activities.copy.untimed.heading = సమయం లేనివి
 
 journal.window.facets.activities.copy.updating = అప్‌డేట్ అవుతోంది…
 
-journal.window.facets.activities.empty.facet.day = ఈ రోజు { $facet_name } అనే ఫాసెట్‌లో ఏమీ లేదు
+journal.window.facets.activities.empty.facet.day = ఆ రోజు { $facet_name } ఫాసెట్‌లో ఏమీ లేదు
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
     [one] { $count } ని
@@ -1981,18 +1981,18 @@ journal.window.facets.activities.evidence.segments.unknown = { $quantity ->
 }
 
 journal.window.facets.activities.evidence.show.all.count = { $quantity ->
-    [one] { $count } సెగ్మెంట్ చూపండి
-   *[other] { $count } సెగ్మెంట్‌లు అన్నీ చూపండి
+    [one] { $count } సెగ్మెంట్‌ను చూపండి
+   *[other] { $count } సెగ్మెంట్‌లన్నీ చూపండి
 }
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
-    [one] ఈ రోజు { $count } దాచబడింది
-   *[other] ఈ రోజు { $count } దాచబడ్డాయి
+    [one] ఆ రోజు { $count } కార్యకలాపం దాచబడింది
+   *[other] ఆ రోజు { $count } కార్యకలాపాలు దాచబడ్డాయి
 }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
-    [one] { $count } దాచబడింది చూపిస్తోంది
-   *[other] { $count } దాచబడ్డాయి చూపిస్తోంది
+    [one] దాచిన { $count } కార్యకలాపాన్ని చూపిస్తోంది
+   *[other] దాచిన { $count } కార్యకలాపాలను చూపిస్తోంది
 }
 
 journal.window.facets.activities.history.changed.fields = { $field_group ->
@@ -2008,28 +2008,28 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
 journal.window.facets.activities.history.changed.unclassified = మీరు మార్చారు{ $slot1 }
 
 journal.window.facets.activities.history.corrected.lines = { $quantity ->
-    [one] 1 పంక్తిని ఎవరు అన్నారో మీరు సరిచేశారు
-   *[other] { $count } పంక్తులను ఎవరు అన్నారో మీరు సరిచేశారు
+    [one] 1 లైన్‌ను ఎవరు అన్నారో మీరు సరిచేశారు
+   *[other] { $count } లైన్‌లను ఎవరు అన్నారో మీరు సరిచేశారు
 }
 
 journal.window.facets.activities.history.found.stream = { $stream_name } నుండి వచ్చిన సెగ్మెంట్‌లలో దొరికింది
 
 journal.window.facets.activities.history.remove.description = తీసివేయండి: { $recorded_change }
 
-journal.window.facets.activities.history.suggested.agent = { $agent } సూచించింది
+journal.window.facets.activities.history.suggested.agent = { $agent } సూచించారు
 
-journal.window.facets.activities.line.correction.help = మీ సమాధానం మీరు టిక్ చేసిన పంక్తులకే, గొంతులకు కాదు. ఒక గొంతును మీ జర్నల్‌కు నేర్పడానికి, లేదా మీ జర్నల్‌కు తెలిసిన గొంతులను చక్కబెట్టడానికి, { $speakers_start }మాట్లాడిన వారు{ $speakers_end } వద్దకు వెళ్ళండి.
+journal.window.facets.activities.line.correction.help = మీరు ఎంచుకున్న లైన్‌లకే మీ సమాధానం వర్తిస్తుంది. వాటి గొంతులకు కాదు. మీ జర్నల్‌కు ఒక గొంతు నేర్పడానికి లేదా తెలిసిన గొంతులను చక్కబెట్టడానికి { $speakers_start }మాట్లాడిన వారు{ $speakers_end } పేజీకి వెళ్ళండి.
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
-    [one] 1 పంక్తి
-   *[other] { $count } పంక్తులు
+    [one] 1 లైన్
+   *[other] { $count } లైన్‌లు
 }
 
-journal.window.facets.activities.line.play.time = { $time } వద్ద పంక్తిని ప్లే చేయండి
+journal.window.facets.activities.line.play.time = { $time } వద్ద లైన్‌ను ప్లే చేయండి
 
 journal.window.facets.activities.line.question.selected = { $quantity ->
-    [one] మీరు టిక్ చేసిన పంక్తిని ఎవరు అన్నారు?
-   *[other] మీరు టిక్ చేసిన { $count } పంక్తులను ఎవరు అన్నారు?
+    [one] మీరు ఎంచుకున్న లైన్‌ను ఎవరు అన్నారు?
+   *[other] మీరు ఎంచుకున్న { $count } లైన్‌లను ఎవరు అన్నారు?
 }
 
 journal.window.facets.activities.months.short.apr = ఏప్రి
@@ -2042,7 +2042,7 @@ journal.window.facets.activities.months.short.feb = ఫిబ్ర
 
 journal.window.facets.activities.months.short.jan = జన
 
-journal.window.facets.activities.months.short.jul = జూలై
+journal.window.facets.activities.months.short.jul = జులై
 
 journal.window.facets.activities.months.short.jun = జూన్
 
@@ -2054,7 +2054,7 @@ journal.window.facets.activities.months.short.nov = నవం
 
 journal.window.facets.activities.months.short.oct = అక్టో
 
-journal.window.facets.activities.months.short.sep = సెప్టె
+journal.window.facets.activities.months.short.sep = సెప్టెం
 
 journal.window.facets.activities.people.recorded.more = { $quantity ->
     [one] { $first_person }, { $second_person } మరియు మరో 1 వ్యక్తితో
@@ -2065,43 +2065,43 @@ journal.window.facets.activities.people.recorded.one = { $person } తో
 
 journal.window.facets.activities.people.recorded.two = { $first_person } మరియు { $second_person } తో
 
-journal.window.facets.activities.place.recorded.then = { $device_name } అప్పుడు { $place } వద్ద ఉంది
+journal.window.facets.activities.place.recorded.then = అప్పటి { $device_name } స్థానం: { $place }
 
-journal.window.facets.activities.response.detail.disallowed.fields = ప్యాచ్‌లో అనుమతి లేని ఫీల్డ్‌లు ఉన్నాయి: { $field_list }
+journal.window.facets.activities.response.detail.disallowed.fields = ప్యాచ్ ("patch")లో అనుమతి లేని ఫీల్డ్‌లు ఉన్నాయి: { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = ఈ సవరణ భర్తీ చేసిన సమాధానం చదవలేం: { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = ఈ సవరణకు ముందు ఉన్న సమాధానం చదవడం సాధ్యం కాలేదు: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } ఈ కార్యకలాపానికి చెందిన సెగ్మెంట్ కాదు
 
-journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = కార్యకలాపాలను ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అవి బిజీగా ఉన్నాయి. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = కార్యకలాపాలు వాడుకలో ఉన్నాయి. ఇప్పుడు అప్‌డేట్ చేయలేం. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = రోజు ఈ రోజు కంటే తర్వాత ఉండకూడదు
 
 journal.window.facets.activities.response.error.detail.day.not.found = రోజు దొరకలేదు
 
-journal.window.facets.activities.response.error.detail.each.line.names.its.stream.segment = ప్రతి పంక్తి వీటిని పేర్కొంటుంది: ప్రవాహం, సెగ్మెంట్, మూలం, sentence_id
+journal.window.facets.activities.response.error.detail.each.line.names.its.stream.segment = ప్రతి లైన్‌లో ప్రవాహం, సెగ్మెంట్, మూలం, sentence_id ఉండాలి
 
 journal.window.facets.activities.response.error.detail.facet.must.not.be.empty = ఫాసెట్ ఖాళీగా ఉండకూడదు
 
 journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = చెల్లని నెల ఆకృతి, { $slot1 } అయి ఉండాలి
 
-journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = పంక్తులు పంక్తుల జాబితా అయి ఉండాలి
+journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = lines ఫీల్డ్‌లో లైన్‌ల జాబితా ఉండాలి
 
-journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = రెండు లేదా అంతకంటే ఎక్కువ ఉన్న సమూహంలోని నమోదును మాత్రమే వేరు చేయవచ్చు
+journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = కనీసం రెండు నమోదులు ఉన్న సమూహం నుంచే ఒక నమోదును వేరు చేయవచ్చు
 
-journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = ప్యాచ్ ఖాళీ కాని ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = ప్యాచ్ ("patch") ఖాళీ కాని ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = ప్యాచ్ ఖాళీగా ఉండకూడదు
+journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = ప్యాచ్ ("patch") ఖాళీగా ఉండకూడదు
 
-journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = ప్లేబ్యాక్ true లేదా false అయి ఉండాలి
+journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = playback విలువ true లేదా false అయి ఉండాలి
 
-journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = స్థానం, టైమ్‌స్టాంప్, యాక్టర్ తీసివేయాల్సిన సవరణను పేర్కొంటాయి
+journal.window.facets.activities.response.error.detail.position.timestamp.and.actor.name.the = తీసివేయాల్సిన సవరణను position, timestamp, actor గుర్తిస్తాయి
 
-journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = ఒక సవరణను తీసివేయడానికి మీరు కావాలి
+journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = సవరణను మీరే తీసివేయగలరు
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = ఒక పంక్తిని ఎవరు అన్నారో చెప్పడానికి మీరు కావాలి
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = లైన్‌ను ఎవరు అన్నారో మీరే చెప్పగలరు
 
-journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = ఒక సమూహాన్ని వేరు చేయడానికి మీరు కావాలి
+journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = సమూహాన్ని మీరే వేరు చేయగలరు
 
 journal.window.facets.activities.response.error.detail.source.must.be.user = మూలం { $slot1 } అయి ఉండాలి
 
@@ -2109,33 +2109,33 @@ journal.window.facets.activities.response.error.detail.speaker.is.kind.owner.kin
 
 journal.window.facets.activities.response.error.detail.title.must.not.be.empty = శీర్షిక ఖాళీగా ఉండకూడదు
 
-journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = కార్యకలాపాలను ఇప్పుడు అప్‌డేట్ చేయలేకపోయింది, ఎందుకంటే అవి బిజీగా ఉన్నాయి. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = కార్యకలాపాలు వాడుకలో ఉన్నాయి. ఇప్పుడు అప్‌డేట్ చేయలేం. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = ఒక దిద్దుబాటును మీరు మాత్రమే తీసివేయగలరు.
 
-journal.window.facets.activities.response.error.message.only.you.can.say.who.said = ఈ పంక్తులను ఎవరు అన్నారో మీరు మాత్రమే చెప్పగలరు.
+journal.window.facets.activities.response.error.message.only.you.can.say.who.said = ఈ లైన్‌లను ఎవరు అన్నారో మీరు మాత్రమే చెప్పగలరు.
 
 journal.window.facets.activities.response.error.message.only.you.can.separate.a.group = ఒక సమూహాన్ని మీరు మాత్రమే వేరు చేయగలరు.
 
-journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ఆ కార్యకలాపాన్ని సృష్టించలేకపోయింది, ఎందుకంటే అది ఇప్పటికే ఉంది.
+journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ఆ కార్యకలాపం ఇప్పటికే ఉంది. అందుకే సృష్టించలేకపోయాం.
 
 journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ఆ కార్యకలాపం ఆ ఫాసెట్‌లో లేదు.
 
-journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ఆ కార్యకలాపం సెట్టింగ్‌ను వాడలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ఆ కార్యకలాపం సెట్టింగ్‌ను ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = ఆ రోజు ఉపయోగించలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = ఆ సవరణను తీసివేయలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = ఆ సవరణను తీసివేయడం సాధ్యం కాలేదు.
 
-journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used =ఆ నెలను ఉపయోగించలేకపోయింది.
+journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ఆ నెలను ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
 journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ఇది ఏ సమూహంలోనూ లేదు.
 
-journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = ఈ నమోదు తరలుతోంది. అది పూర్తయ్యాక మీరు దాన్ని సవరించవచ్చు.
+journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = ఈ నమోదును తరలిస్తున్నారు. అది పూర్తయ్యాక సవరించవచ్చు.
 
-journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = ఆ పంక్తులను ఎవరు అన్నారో సేవ్ చేయలేకపోయింది.
+journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = ఆ లైన్‌లను ఎవరు అన్నారో సేవ్ చేయడం సాధ్యం కాలేదు.
 
 journal.window.facets.activities.scope.selected.facet = { $facet_name } చూపిస్తోంది
 
@@ -2147,9 +2147,9 @@ journal.window.facets.activities.timeline.item.visible = { $time_range }, { $fac
 
 journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
 
-journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = ఒక పంక్తి తప్పు వ్యక్తిని చూపిస్తోంది
+journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = ఒక లైన్‌ను తప్పు వ్యక్తికి ఆపాదించారు
 
-journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = కార్యకలాపాలు అయిపోయిన కాసేపటి తర్వాత ఇక్కడ కనిపిస్తాయి, మరింత వచ్చేకొద్దీ ఇంకా పెరగవచ్చు.
+journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = కార్యకలాపాలు ముగిసిన కాసేపటికి ఇక్కడ కనిపిస్తాయి. మరింత సమాచారం వచ్చేకొద్దీ అవి విస్తరించవచ్చు.
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = solstone కమాండ్‌తో చేర్చబడింది
 
@@ -2159,19 +2159,19 @@ journal.window.facets.activities.window.explanation.can.t.be.read.right.now = �
 
 journal.window.facets.activities.window.explanation.changed.with.the.solstone.command = solstone కమాండ్‌తో మార్చబడింది
 
-journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = మీ జర్నల్‌లోని వ్యక్తులను లోడ్ చేయలేకపోయింది.
+journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = మీ జర్నల్‌లోని వ్యక్తుల జాబితా లోడ్ కాలేదు.
 
 journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = దాన్ని తీసివేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = దాన్ని సేవ్ చేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = సేవ్ చేయలేకపోయింది. మీ మార్పులు ఇక్కడే ఉన్నాయి, కాబట్టి మళ్ళీ ప్రయత్నించవచ్చు.
+journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = సేవ్ కాలేదు. మీ మార్పులు ఇక్కడే ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.window.explanation.found.in.segments.from.an.unknown = తెలియని మూలం నుండి వచ్చిన సెగ్మెంట్‌లలో దొరికింది
 
 journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = ఒకటి కంటే ఎక్కువ మూలాల నుండి వచ్చిన సెగ్మెంట్‌లలో దొరికింది
 
-journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = దానిలో మరింత వచ్చేకొద్దీ పెరిగింది
+journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = మరింత సమాచారం రావడంతో విస్తరించింది
 
 journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = దాచబడింది. అది ఇంకా మీ జర్నల్‌లో ఉంది.
 
@@ -2179,29 +2179,29 @@ journal.window.facets.activities.window.explanation.hidden.with.the.solstone.com
 
 journal.window.facets.activities.window.explanation.it.won.t.join.this.group = ఇది ఈ సమూహంలో మళ్ళీ చేరదు. ఏమీ తొలగించబడదు.
 
-journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = మీ జర్నల్ మీవిగా పరిగణించే పంక్తులు
+journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = మీ జర్నల్ మీకు ఆపాదించే లైన్‌లు
 
 journal.window.facets.activities.window.explanation.more.than.one.source = ఒకటి కంటే ఎక్కువ మూలాలు
 
-journal.window.facets.activities.window.explanation.no.activities.on.this.day = ఈ రోజు కార్యకలాపాలు లేవు
+journal.window.facets.activities.window.explanation.no.activities.on.this.day = ఆ రోజు కార్యకలాపాలు లేవు
 
 journal.window.facets.activities.window.explanation.no.longer.in.your.journal = మీ జర్నల్‌లో ఇక లేదు
 
-journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = మీ జర్నల్‌లో ఎవరూ దానికి సరిపోలేదు.
+journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = మీ శోధనకు సరిపోయే వ్యక్తి మీ జర్నల్‌లో లేరు.
 
 journal.window.facets.activities.window.explanation.on.your.calendar.then = అప్పుడు మీ క్యాలెండర్‌లో
 
-journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = ఈ రోజు ఇతర ఫాసెట్‌లలో కార్యకలాపాలు ఉన్నాయి.
+journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = ఆ రోజు ఇతర ఫాసెట్‌లలో కార్యకలాపాలు ఉన్నాయి.
 
 journal.window.facets.activities.window.explanation.part.of.it.removed = దానిలో కొంత తీసివేయబడింది
 
 journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = దేనిపై ఆధారపడి ఉందో చూడటానికి ఒక కార్యకలాపాన్ని ఎంచుకోండి.
 
-journal.window.facets.activities.window.explanation.say.it.the.way.you.d = దగ్గరి వ్యక్తికి చెప్పినట్టు చెప్పండి: ఎవరు ఏమి చేశారు, ఏమి నిర్ణయం అయింది, ఏమి ఇంకా తెరిచి ఉంది.
+journal.window.facets.activities.window.explanation.say.it.the.way.you.d = స్నేహితుడికి చెప్పినట్లు చెప్పండి: ఎవరు ఏం చేశారు, ఏం నిర్ణయించారు, ఇంకా ఏం తేలలేదు.
 
 journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = రద్దు అయినట్టు లేదా నిరాకరించినట్టు కనిపించింది
 
-journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = ఆ పంక్తుల్లో కొన్ని ఈ కార్యకలాపంలో భాగం కావు.
+journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = ఆ లైన్‌లలో కొన్ని ఈ కార్యకలాపానికి చెందినవి కావు.
 
 journal.window.facets.activities.window.explanation.someone.i.don.t.know =నాకు తెలియని వ్యక్తి
 
@@ -2211,27 +2211,27 @@ journal.window.facets.activities.window.explanation.that.changed.since.it.was.sh
 
 journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = ఆ వ్యక్తిని ఎంచుకోలేం. వేరొకరిని ఎంచుకోండి, లేదా మీకు తెలియని వ్యక్తిని ఎంచుకోండి.
 
-journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = మీరు పంచుకున్నదానిపై పని చేస్తూ జర్నల్ కార్యకలాపాలను చేరుస్తుంది.
+journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = మీరు పంచుకున్న సమాచారాన్ని పరిశీలిస్తూ జర్నల్ కార్యకలాపాలను చేర్చుతుంది.
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = ఈ పంక్తులు, వాటిని ఎవరు అన్నారనే సమాధానం తీసుకోలేవు. బదులుగా ఏమి జరిగిందో మీ జర్నల్‌కు చెప్పవచ్చు.
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = ఈ లైన్‌లను ఎవరు అన్నారో నమోదు చేయలేరు. బదులుగా ఏమి జరిగిందో మీ జర్నల్‌కు చెప్పవచ్చు.
 
-journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = చూపించిన తర్వాత ఈ పంక్తులు మారాయి. వెనక్కి వెళ్లి వాటిని మళ్ళీ తెరవండి.
+journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = చూపించిన తర్వాత ఈ లైన్‌లు మారాయి. వెనక్కి వెళ్లి వాటిని మళ్ళీ తెరవండి.
 
 journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో
 
-journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = ముందు సరిచేయాలనుకున్న పంక్తులను టిక్ చేయండి.
+journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = ముందు సరిచేయాలనుకున్న లైన్‌లను ఎంచుకోండి.
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = solstone కమాండ్‌తో మళ్ళీ చూపబడింది
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = శరీరం పేజీలో ఈ రోజును మళ్ళీ చూపండి
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = శరీరం పేజీలో ఆ రోజును మళ్ళీ చూపండి
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = దేనిపై ఆధారపడి ఉంది
 
-journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = మీరు టిక్ చేసిన పంక్తులను ఎవరు అన్నారు?
+journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = మీరు ఎంచుకున్న లైన్‌లను ఎవరు అన్నారు?
 
-journal.window.facets.activities.window.explanation.yes.it.was.playing = అవును, అది ప్లే అవుతూ ఉంది
+journal.window.facets.activities.window.explanation.yes.it.was.playing = అవును, అది ప్లే అవుతోంది
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = మీరు ఈ రోజు శరీర డేటాను దాచారు
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = మీరు ఆ రోజు శరీర డేటాను దాచారు
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో అని మీరు చెప్పారు
 
@@ -2239,29 +2239,29 @@ journal.window.facets.activities.window.explanation.you.told.your.journal.what.h
 
 journal.window.facets.activities.window.explanation.your.account.of.it = దాని గురించి మీ వృత్తాంతం
 
-journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ఇక్కడ ఎవరు మాట్లాడారో మీ ముందు సమాధానాలు చదవలేకపోయింది, అందుకే ఇది సేవ్ కాలేదు.
+journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = గత సమాధానాలు చదవడం సాధ్యం కాలేదు. ఈ సమాధానం సేవ్ కాలేదు.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = మీ జర్నల్‌కు మీరు ఏ వ్యక్తో ఇంకా తెలియదు, అందుకే పంక్తులను మీవిగా గుర్తు పెట్టలేదు.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = మీరు ఏ వ్యక్తో మీ జర్నల్‌కు ఇంకా తెలియదు. అందుకే లైన్‌లను మీవిగా గుర్తించలేం.
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 } లో ఒకటే ఇవ్వండి; వచ్చింది { $answer_list }
+journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 }లో ఒక్కటే ఇవ్వండి. అందినవి: { $answer_list }
 
-journal.window.facets.awareness.response.detail.unknown.section = '{ $section_name }' అనే అవేర్‌నెస్ విభాగం లేదు
+journal.window.facets.awareness.response.detail.unknown.section = awarenessలో '{ $section_name }' విభాగం లేదు
 
 journal.window.facets.awareness.response.detail.unreadable.settings = { $settings_path } వద్ద ఉన్న మీ సెట్టింగ్‌ల ఫైల్ చదవలేకపోయింది. మీ సెట్టింగ్‌లు మారలేదు. ఫైల్‌ను బాగుచేయండి, లేదా బ్యాకప్ నుండి { $slot3 } రీస్టోర్ చేయండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.awareness.response.error.detail.kind.is.required = రకం అవసరం
+journal.window.facets.awareness.response.error.detail.kind.is.required = kind ఫీల్డ్ తప్పనిసరి
 
-journal.window.facets.awareness.response.error.detail.no.request.body = అభ్యర్థన బాడీ లేదు
+journal.window.facets.awareness.response.error.detail.no.request.body = అభ్యర్థనలో డేటా లేదు
 
-journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = అభ్యర్థన బాడీ { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = అభ్యర్థనలోని డేటా { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.facets.awareness.response.error.message.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
+journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ఆ { $slot1 } అభ్యర్థన చదవలేకపోయింది.
+journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ఆ { $slot1 } అభ్యర్థన చదవడం సాధ్యం కాలేదు.
 
 journal.window.facets.awareness.response.error.message.that.part.of.your.journal.couldn = మీ జర్నల్‌లో ఆ భాగం దొరకలేదు.
 
@@ -2269,15 +2269,15 @@ journal.window.facets.awareness.response.error.message.that.request.didn.t.finis
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = ఆ అభ్యర్థనలో డేటా లేదు.
 
-journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = అవేర్‌నెస్ ఆపరేషన్ బిజీగా ఉంది.
+journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = awareness ఆపరేషన్ జరుగుతోంది.
 
-journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
+journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
-journal.window.facets.awareness.response.imports.busy.detail = ఇంపోర్ట్‌లు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.facets.awareness.response.imports.busy.detail = ఇంపోర్ట్ జరుగుతోంది. మళ్ళీ ప్రయత్నించండి
 
-journal.window.facets.awareness.response.one.import.answer = { $slot1 } లో ఒకటే ఇవ్వండి
+journal.window.facets.awareness.response.one.import.answer = { $slot1 }లో ఒక్కటే ఇవ్వండి
 
-journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } ఎంచుకోండి
+journal.window.facets.curation.ambiguity.choose.name = "{ $candidate_name }" పేరును ఎంచుకోండి
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
     [one] { $count } సంఘటన
@@ -2289,7 +2289,7 @@ journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
    *[other] { $count } సంఘటనలు
 }
 
-journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" తో ఏ ఎంట్రీ సరిపోతుంది?
+journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
 
 journal.window.facets.curation.button.label.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -2315,28 +2315,28 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
 }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-    [one] 1 ముక్క
-   *[other] { $count } ముక్కలు
+    [one] 1 ఆధారం
+   *[other] { $count } ఆధారాలు
 }
 
 journal.window.facets.curation.facet.additional.names = ఇలా కూడా కనిపించింది: { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = జర్నల్ కార్యకలాపం మీ ఫాసెట్‌లకు సరిగా ఇమడడం లేదు. "{ $facet_name }" ఫాసెట్ సృష్టించాలా?
+journal.window.facets.curation.facet.create.question = ఈ కార్యకలాపానికి మీ ఫాసెట్‌లు సరిగా సరిపోవడం లేదు. "{ $facet_name }" ఫాసెట్‌ను సృష్టించాలా?
 
 journal.window.facets.curation.list.items = { $preceding_items } మరియు { $last_item }
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ఇది మాట్లాడిన వారి లేబుల్, పేరు కాదు
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
-    [one] కార్యకలాప నమోదులు మార్చబడ్డాయి: { $count }
-   *[other] కార్యకలాప నమోదులు మార్చబడ్డాయి: { $count }
+    [one] మారిన కార్యకలాపాల నమోదులు: { $count }
+   *[other] మారిన కార్యకలాపాల నమోదులు: { $count }
 }
 
 journal.window.facets.curation.preview.aliases = అలియాస్‌లు చేర్చబడ్డాయి: { $aliases }
 
 journal.window.facets.curation.preview.emails.count = { $quantity ->
-    [one] ఈమెయిల్‌లు చేర్చబడ్డాయి: { $count }
-   *[other] ఈమెయిల్‌లు చేర్చబడ్డాయి: { $count }
+    [one] చేర్చిన ఈమెయిల్ చిరునామాలు: { $count }
+   *[other] చేర్చిన ఈమెయిల్ చిరునామాలు: { $count }
 }
 
 journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
@@ -2351,8 +2351,8 @@ journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
 }
 
 journal.window.facets.curation.preview.notes.count = { $quantity ->
-    [one] జత అవుతున్న పేరు కింద నోట్‌లు: { $count }
-   *[other] జత అవుతున్న పేరు కింద నోట్‌లు: { $count }
+    [one] జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $count }
+   *[other] జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు: { $count }
 }
 
 journal.window.facets.curation.preview.observations.count = { $quantity ->
@@ -2395,15 +2395,15 @@ journal.window.facets.curation.response.candidate.accept.status = స్థి�
 
 journal.window.facets.curation.response.candidate.dismiss.status = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని వదిలివేయలేం
 
-journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" ఇప్పటికే "{ $kept }" లోకి జత అయింది, దాని పేరు ఉంచకుండా. ఎంటిటీల పేజీలో "{ $kept }" ప్రత్యామ్నాయ పేర్లలో "{ $name }" చేర్చండి, తర్వాత మళ్ళీ అంగీకరించండి.
+journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" ఎంటిటీని "{ $kept }"లో జత చేశారు. ఆ పేరు ఉంచలేదు. ఎంటిటీల పేజీలో "{ $kept }" ఎంటిటీకి "{ $name }" పేరును ప్రత్యామ్నాయంగా చేర్చండి. మళ్ళీ అంగీకరించండి.
 
-journal.window.facets.curation.response.candidate.preview.status = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థిని ప్రివ్యూ చూడలేం
+journal.window.facets.curation.response.candidate.preview.status = స్థితి{ $slot1 }{ $status } ఉన్న అభ్యర్థి ప్రివ్యూ చూడలేరు
 
-journal.window.facets.curation.response.copy.action.failed = అది జరగలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.facets.curation.response.copy.action.failed = ఆ చర్య పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" తో ఏ ఎంట్రీ సరిపోతుంది?
+journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" అనే పేరుకు సరిపోయే ఎంట్రీ ఏది?
 
-journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 } ఎంచుకోండి
+journal.window.facets.curation.response.copy.ambiguity.choose.action = "{ $slot1 }" పేరును ఎంచుకోండి
 
 journal.window.facets.curation.response.copy.ambiguity.dismiss.action = వీటిలో ఏదీ కాదు
 
@@ -2419,15 +2419,15 @@ journal.window.facets.curation.response.copy.entity.batch.dismiss.action = ఎ�
 
 journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = ఈ జతలు వేరుగా ఉంచబడతాయి:
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot2 } లో { $slot1 } వేరుగా ఉంచబడ్డాయి.
+journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot2 }లో { $slot1 } వేరుగా ఉంచారు.
 
-journal.window.facets.curation.response.copy.entity.batch.failed.note = { $slot1 } కింద ఇంకా శ్రద్ధ కావాలి.
+journal.window.facets.curation.response.copy.entity.batch.failed.note = కింద ఇంకా { $slot1 } చూడాల్సి ఉన్నాయి.
 
 journal.window.facets.curation.response.copy.entity.batch.merge.action = ఎంచుకున్నవాటిని జత చేయండి
 
-journal.window.facets.curation.response.copy.entity.batch.merge.lead = ఈ జతలు జత అవుతాయి. జతలను అన్‌డూ చేయలేం:
+journal.window.facets.curation.response.copy.entity.batch.merge.lead = ఈ జంటలను జత చేస్తారు. జతలను అన్‌డూ చేయలేం:
 
-journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot2 } లో { $slot1 } జత అయ్యాయి.
+journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot2 }లో { $slot1 } జత అయ్యాయి.
 
 journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }" మరియు "{ $slot2 }" ఒకే ఎంటిటీలా కనిపిస్తున్నాయి. వాటిని జత చేయాలా?
 
@@ -2441,41 +2441,41 @@ journal.window.facets.curation.response.copy.entity.done.for.now.action = ఇప
 
 journal.window.facets.curation.response.copy.entity.facets.label = ({ $slot1 } లో)
 
-journal.window.facets.curation.response.copy.entity.group.lede = ఈ { $slot1 } జతలు ఒకేలా కనిపిస్తున్నాయి. వాటిని జత చేయడం మీ పేర్లను సరిగా ఉంచుతుంది.
+journal.window.facets.curation.response.copy.entity.group.lede = ఈ { $slot1 } జంటలు ఒకేలా ఉన్నాయి. వాటిని జత చేస్తే పేర్ల విషయంలో స్పష్టత వస్తుంది.
 
 journal.window.facets.curation.response.copy.entity.merge.action = జత చేయండి
 
-journal.window.facets.curation.response.copy.entity.preview.empty = ఈ జతకు జర్నల్ మార్పులు అవసరం లేదు.
+journal.window.facets.curation.response.copy.entity.preview.empty = ఈ జత కోసం జర్నల్‌లో మార్పులు అవసరం లేదు.
 
 journal.window.facets.curation.response.copy.entity.preview.errors = కొన్ని సెగ్మెంట్ అప్‌డేట్‌లకు శ్రద్ధ కావచ్చు.
 
-journal.window.facets.curation.response.copy.entity.preview.lead = జత చేయడానికి ముందు, ఏమి మారుతుందో ఇది. జతను అన్‌డూ చేయలేం.
+journal.window.facets.curation.response.copy.entity.preview.lead = జత చేస్తే జరిగే మార్పులు ఇవి. జతను అన్‌డూ చేయలేం.
 
-journal.window.facets.curation.response.copy.entity.progress.label = { $slot1 } సమీక్ష అయింది · { $slot2 } మిగిలి ఉంది
+journal.window.facets.curation.response.copy.entity.progress.label = సమీక్షించినవి: { $slot1 } · మిగిలినవి: { $slot2 }
 
 journal.window.facets.curation.response.copy.entity.select.all.action = అన్నీ ఎంచుకోండి
 
 journal.window.facets.curation.response.copy.entity.show.rest.action = మిగిలినవి చూపండి ({ $slot1 })
 
-journal.window.facets.curation.response.copy.facet.body = జర్నల్ కార్యకలాపం మీ ఫాసెట్‌లకు సరిగా ఇమడడం లేదు. "{ $slot1 }" ఫాసెట్ సృష్టించాలా?
+journal.window.facets.curation.response.copy.facet.body = ఈ కార్యకలాపానికి మీ ఫాసెట్‌లు సరిగా సరిపోవడం లేదు. "{ $slot1 }" ఫాసెట్‌ను సృష్టించాలా?
 
-journal.window.facets.curation.response.copy.facet.create.action = ఫాసెట్ సృష్టించండి
+journal.window.facets.curation.response.copy.facet.create.action = ఫాసెట్‌ను సృష్టించండి
 
-journal.window.facets.curation.response.copy.facet.dismiss.action = ఇప్పుడు కాదు
+journal.window.facets.curation.response.copy.facet.dismiss.action = మళ్ళీ సూచించవద్దు
 
 journal.window.facets.curation.response.copy.heading = సూచనలు
 
-journal.window.facets.curation.response.copy.preview.activities = కార్యకలాప నమోదులు మార్చబడ్డాయి
+journal.window.facets.curation.response.copy.preview.activities = మారిన కార్యకలాపాల నమోదులు
 
 journal.window.facets.curation.response.copy.preview.akas.label = అలియాస్‌లు చేర్చబడ్డాయి
 
-journal.window.facets.curation.response.copy.preview.emails.label = ఈమెయిల్‌లు చేర్చబడ్డాయి
+journal.window.facets.curation.response.copy.preview.emails.label = చేర్చిన ఈమెయిల్ చిరునామాలు
 
 journal.window.facets.curation.response.copy.preview.facets.label = ఫాసెట్ లింక్‌లు
 
 journal.window.facets.curation.response.copy.preview.labels = మాట్లాడిన వారి లేబుల్‌లు మార్చబడ్డాయి
 
-journal.window.facets.curation.response.copy.preview.notes.source = జత అవుతున్న పేరు కింద నోట్‌లు
+journal.window.facets.curation.response.copy.preview.notes.source = జత చేస్తున్న పేరుకు సంబంధించిన నోట్‌లు
 
 journal.window.facets.curation.response.copy.preview.observations.label = నోట్‌లు తరలించబడ్డాయి
 
@@ -2489,7 +2489,7 @@ journal.window.facets.curation.response.copy.repair.required = { $slot1 } { $slo
 
 journal.window.facets.curation.response.copy.review.restore.action = సమీక్షకు రీస్టోర్ చేయండి
 
-journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" మరియు "{ $slot2 }" ఒకే మాట్లాడిన వారు కావచ్చు. వాటిని జత చేయాలా?
+journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }", "{ $slot2 }" ఒకరే మాట్లాడి ఉండవచ్చు. జత చేయాలా?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.body = మీ జర్నల్‌లో రెండు గొంతులు ఒకేలా వినిపిస్తున్నాయి. వాటిని జత చేయాలా?
 
@@ -2497,9 +2497,9 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.acti
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = విరామాలు
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = అభ్యర్థులను జత చేయండి
+journal.window.facets.curation.response.copy.speaker.candidate.pair.merge.action = గొంతులను జత చేయండి
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = కొసైన్
+journal.window.facets.curation.response.copy.speaker.candidate.pair.similarity.label = కొసైన్ సారూప్యత
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label = అభ్యర్థి A
 
@@ -2515,48 +2515,48 @@ journal.window.facets.curation.response.detail.unknown.group = తెలియ�
 
 journal.window.facets.curation.response.detail.unreadable.settings = { $settings_path } వద్ద ఉన్న మీ సెట్టింగ్‌ల ఫైల్ చదవలేకపోయింది. మీ సెట్టింగ్‌లు మారలేదు. ఫైల్‌ను బాగుచేయండి, లేదా బ్యాకప్ నుండి { $slot3 } రీస్టోర్ చేయండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.curation.response.entity.busy.detail = ఎంటిటీ జత అభ్యర్థులు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.facets.curation.response.entity.busy.detail = ఎంటిటీ జత అభ్యర్థులను ప్రాసెస్ చేస్తున్నారు. మళ్ళీ ప్రయత్నించండి
 
-journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = కీ { $slot1 } తో సరిపోలేదు
+journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = కీ, { $slot1 } విలువతో సరిపోలడం లేదు
 
-journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = కీ { $slot1 } తో సరిపోలేదు
+journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = కీ, { $slot1 } విలువతో సరిపోలడం లేదు
 
 journal.window.facets.curation.response.error.message.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
+journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ఆ ఎంటిటీ ఆపరేషన్ పూర్తి చేయలేకపోయింది.
+journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = ఆ ఎంటిటీ ఆపరేషన్ పూర్తి కాలేదు.
 
-journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = ఆ జాబితా క్యూరేషన్ తిప్పే జాబితా కాదు.
+journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = క్యూరేషన్‌లో ఈ జాబితాను పేజీలుగా చూడలేరు.
 
-journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = ఎంటిటీ ఆపరేషన్ బిజీగా ఉంది.
+journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = ఎంటిటీ ఆపరేషన్ జరుగుతోంది.
 
-journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవలేకపోయింది.
+journal.window.facets.curation.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
 journal.window.facets.curation.response.pair.already.confirmed = నిర్ధారించిన రెండు అభ్యర్థులను జత చేయలేం
 
-journal.window.facets.curation.response.pair.already.merged = అభ్యర్థుల జత ఇప్పటికే జత అయింది
+journal.window.facets.curation.response.pair.already.merged = ఈ ఇద్దరు అభ్యర్థులను ఇప్పటికే జత చేశారు
 
 journal.window.facets.curation.response.pair.anchor.absent = అభ్యర్థి యాంకర్ దొరకలేదు
 
-journal.window.facets.curation.response.pair.below.threshold = అభ్యర్థుల జత సమీక్ష పరిమితి కంటే తక్కువ
+journal.window.facets.curation.response.pair.below.threshold = అభ్యర్థుల జంట సమీక్ష పరిమితి కంటే దిగువన ఉంది
 
 journal.window.facets.curation.response.pair.rejected = నిరాకరించిన అభ్యర్థిని జత చేయలేం
 
-journal.window.facets.curation.response.speaker.busy.detail = మాట్లాడిన వారి సూచనలు బిజీగా ఉన్నాయి; మళ్ళీ ప్రయత్నించండి
+journal.window.facets.curation.response.speaker.busy.detail = మాట్లాడిన వారి సూచనలపై పని జరుగుతోంది. మళ్ళీ ప్రయత్నించండి
 
 journal.window.facets.curation.review.total = { $quantity ->
     [one] సమీక్షించాల్సిన { $count } సూచన. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
    *[other] సమీక్షించాల్సిన { $count } సూచనలు. మొదలుపెట్టడానికి ఒక సమూహాన్ని ఎంచుకోండి.
 }
 
-journal.window.facets.curation.speaker.merge.question = "{ $source_name }" మరియు "{ $target_name }" ఒకే మాట్లాడిన వారు కావచ్చు. వారిని జత చేయాలా?
+journal.window.facets.curation.speaker.merge.question = "{ $source_name }" మరియు "{ $target_name }" పేర్లు ఒకే వ్యక్తివి కావచ్చు. వారిని జత చేయాలా?
 
 journal.window.facets.curation.status.text.journal = జర్నల్
 
 journal.window.facets.curation.status.text.please.select.at.least.one.question = పరిష్కరించడానికి కనీసం ఒక ప్రశ్నను ఎంచుకోండి.
 
-journal.window.facets.curation.status.text.restore.to.review = సమీక్షకు రీస్టోర్ చేయండి
+journal.window.facets.curation.status.text.restore.to.review = మళ్ళీ సమీక్షకు పంపండి
 
 journal.window.facets.curation.suggestion.display.text.another.change.is.in.progress.try = మరో మార్పు జరుగుతోంది. కొద్ది సేపట్లో మళ్ళీ ప్రయత్నించండి.
 
@@ -2570,19 +2570,19 @@ journal.window.facets.curation.suggestion.display.text.facet.suggestions = ఫ�
 
 journal.window.facets.curation.suggestion.display.text.names.to.clarify = స్పష్టం చేయాల్సిన పేర్లు
 
-journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices = సాధ్యమైన నకలు గొంతులు
+journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices = ఒకే గొంతు మళ్ళీ నమోదై ఉండవచ్చు
 
 journal.window.facets.curation.suggestion.display.text.show.more = మరిన్ని చూపండి
 
-journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = ఈ సూచన లేదా దాని సరిపోయేవాటిలో ఒకటి ఇక అందుబాటులో లేదు. సూచనలు రిఫ్రెష్ చేయండి.
+journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = ఈ సూచన లేదా దీనికి సరిపోలిన వాటిలో ఒకటి ఇక అందుబాటులో లేదు. సూచనలను రిఫ్రెష్ చేయండి.
 
 journal.window.facets.curation.suggestions.accept = అంగీకరించండి
 
-journal.window.facets.curation.suggestions.account.attributed.agent = { $agent_name } రాసినట్టు మీ వృత్తాంతం
+journal.window.facets.curation.suggestions.account.attributed.agent = మీ వృత్తాంతం, { $agent_name } రాసినట్లుగా
 
 journal.window.facets.curation.suggestions.basis.agent.journal.shows = { $agent_name } దీన్ని మీ జర్నల్‌లో గమనించిందని చెబుతోంది
 
-journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } దీన్ని నేరుగా తెలుసు అని చెబుతోంది
+journal.window.facets.curation.suggestions.basis.agent.my.own.work = { $agent_name } తనకు ఇది నేరుగా తెలుసని చెబుతోంది
 
 journal.window.facets.curation.suggestions.basis.agent.outside.source = { $agent_name } దీన్ని మీ జర్నల్ బయట కనుగొందని చెబుతోంది
 
@@ -2608,11 +2608,11 @@ journal.window.facets.curation.suggestions.edit = సవరించండి
 
 journal.window.facets.curation.suggestions.edit.name.label = పేరు
 
-journal.window.facets.curation.suggestions.filter.empty.agent = { $agent_name } నుండి ఏదీ వేచి లేదు.
+journal.window.facets.curation.suggestions.filter.empty.agent = { $agent_name } నుంచి పెండింగ్‌లో ఏదీ లేదు.
 
 journal.window.facets.curation.suggestions.filter.only.agent = { $agent_name } నుండి మాత్రమే.
 
-journal.window.facets.curation.suggestions.group = మీ ఏజెంట్‌లు నుండి
+journal.window.facets.curation.suggestions.group = మీ ఏజెంట్‌ల నుంచి
 
 journal.window.facets.curation.suggestions.keep.name = వాడాల్సిన పేరు
 
@@ -2639,7 +2639,7 @@ journal.window.facets.curation.suggestions.lines.assigned.unknown = { $quantity 
    *[other] { $speaker_start }మీకు తెలియని ఎవరో{ $speaker_end } ఈ { $count } పంక్తులు చెప్పారు
 }
 
-journal.window.facets.curation.suggestions.name.alias = { $former_name }, ఇలా కూడా { $new_name }
+journal.window.facets.curation.suggestions.name.alias = { $former_name } అనే వ్యక్తిని { $new_name } అని కూడా పిలుస్తారు
 
 journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
@@ -2666,15 +2666,15 @@ journal.window.facets.curation.suggestions.person.notes.count = { $quantity ->
    *[other] { $count } నోట్‌లు
 }
 
-journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } సూచన అంగీకరించబడింది. { $former_name } ఇప్పుడు { $new_name } అని కూడా పిలవబడుతుంది.
+journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } సూచన అంగీకరించబడింది. ఇకపై { $former_name } అనే వ్యక్తిని { $new_name } అని కూడా పిలుస్తారు.
 
-journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } సూచన అంగీకరించబడింది. మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
+journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } సూచన అంగీకరించబడింది. మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = { $agent_name } సూచన అంగీకరించి సేవ్ చేయబడింది, కాని దీన్ని మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
+journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = { $agent_name } సూచన అంగీకరించి సేవ్ చేయబడింది, కాని దీని గురించి మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
 
 journal.window.facets.curation.suggestions.receipt.accepted.merged.people = { $agent_name } సూచన అంగీకరించబడింది. { $merged_name } మరియు { $kept_name } ఇప్పుడు ఒకే వ్యక్తి, పేరు { $kept_name }.
 
-journal.window.facets.curation.suggestions.receipt.accepted.partial = ఈ కార్యకలాపం కోసం { $agent_name } సూచన అంగీకరించబడింది. మరికొన్ని కార్యకలాపాలు అప్‌డేట్ చేయలేకపోయాయి.
+journal.window.facets.curation.suggestions.receipt.accepted.partial = ఈ కార్యకలాపానికి { $agent_name } సూచన అంగీకరించబడింది. మరికొన్ని కార్యకలాపాలను అప్‌డేట్ చేయలేకపోయాం.
 
 journal.window.facets.curation.suggestions.receipt.accepted.rename = { $agent_name } సూచన అంగీకరించబడింది. { $former_name } ఇప్పుడు { $new_name }.
 
@@ -2708,16 +2708,17 @@ journal.window.facets.curation.suggestions.suggested = సూచన
 
 journal.window.facets.curation.suggestions.then = మీరు అంగీకరిస్తే
 
-journal.window.facets.curation.suggestions.then.account.days = మీ జర్నల్ ఈ కార్యకలాపం గురించి మీ వృత్తాంతంతో మళ్ళీ ఆలోచిస్తుంది, మరియు { $affected_days } గురించి.
+journal.window.facets.curation.suggestions.then.account.days = మీ వృత్తాంతాన్ని పరిగణనలోకి తీసుకుని మీ జర్నల్ ఈ కార్యకలాపం గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
 
-journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
-    [one] మీ జర్నల్ ఈ కార్యకలాపం గురించి మళ్ళీ ఆలోచిస్తుంది, మరియు { $affected_days } గురించి.
-   *[other] మీ జర్నల్ ఈ { $count } కార్యకలాపాల గురించి మళ్ళీ ఆలోచిస్తుంది, మరియు { $affected_days } గురించి.
+journal.window.facets.curation.suggestions.then.activities.days =
+    { $quantity ->
+    [one] మీ జర్నల్ ఈ కార్యకలాపం గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
+   *[other] మీ జర్నల్ ఈ { $count } కార్యకలాపాల గురించి, అలాగే { $affected_days } గురించి మళ్ళీ ఆలోచిస్తుంది.
 }
 
-journal.window.facets.curation.suggestions.then.alias.name = మీ జర్నల్ ఈ వ్యక్తిని { $new_name } అని కూడా పిలుస్తుంది. ముందటి వెర్షన్ వెర్షన్ చరిత్రలో ఉంటుంది, అక్కడ మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.facets.curation.suggestions.then.alias.name = మీ జర్నల్ ఈ వ్యక్తిని { $new_name } అని కూడా పిలుస్తుంది. మునుపటి వెర్షన్ వెర్షన్ చరిత్రలోనే ఉంటుంది. అక్కడ దాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.facets.curation.suggestions.then.merge.people = మీ జర్నల్ { $kept_name } అనే ఒక వ్యక్తిని ఉంచుకుంటుంది, { $merged_name } అని కూడా, మరియు { $merged_name } కు జోడించినదంతా వారిపైకి తరలిస్తుంది. జతను అన్‌డూ చేయలేం.
+journal.window.facets.curation.suggestions.then.merge.people = మీ జర్నల్ { $kept_name } పేరుతో ఒకే వ్యక్తిని ఉంచుతుంది. { $merged_name } కూడా ఆ వ్యక్తి పేరుగా ఉంటుంది. { $merged_name } పేరుతో జతగా ఉన్నవన్నీ ఆ వ్యక్తికి తరలిస్తుంది. ఈ జతను అన్‌డూ చేయలేం.
 
 journal.window.facets.curation.suggestions.then.retain.previous.name = ఇకపై మీ జర్నల్ ఈ వ్యక్తిని { $new_name } అని పిలుస్తుంది. { $former_name } వెర్షన్ చరిత్రలో ఉంటుంది, అక్కడ మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
@@ -2745,25 +2746,25 @@ journal.window.facets.curation.visible.text.source = మూలం:
 
 journal.window.facets.curation.visible.text.stream = ప్రవాహం:
 
-journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = దగ్గరి స్పెల్లింగ్ సరిపోవడం స్వయంచాలకంగా ఎంచుకోబడింది
+journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = స్పెల్లింగ్ దగ్గరగా ఉండటంతో స్వయంచాలకంగా ఎంచుకుంది
 
 journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing = దాన్ని అంగీకరించలేకపోయింది, కాబట్టి ఏమీ మారలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents = మీ ఏజెంట్‌లు సూచించినది లోడ్ చేయలేకపోయింది.
 
-journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = దాన్ని అన్‌డూ చేయలేకపోయింది, ఎందుకంటే ఆ తర్వాత మీరు దాన్ని మార్చారు. మీ మార్పు ఉంటుంది.
+journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = మీరు ఆ తర్వాత దాన్ని మార్చారు కాబట్టి అన్‌డూ చేయలేకపోయాం. మీ మార్పు అలాగే ఉంటుంది.
 
 journal.window.facets.curation.window.explanation.earlier.from.your.agents = మీ ఏజెంట్‌ల నుండి ముందటివి
 
 journal.window.facets.curation.window.explanation.merge.them.into.one.person = వారిని ఒకే వ్యక్తిగా జత చేయండి
 
-journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names = సాధ్యమైన నకలు మాట్లాడిన వారి పేర్లు
+journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names = ఒకటే కావచ్చని గుర్తించిన మాట్లాడిన వారి పేర్లు
 
 journal.window.facets.curation.window.explanation.saved.for.some.activities = కొన్ని కార్యకలాపాలకు సేవ్ అయింది
 
 journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = అది జరగలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.facets.curation.window.explanation.the.names.have.little.in.common = పేర్లకు ఉమ్మడి తక్కువ
+journal.window.facets.curation.window.explanation.the.names.have.little.in.common = పేర్ల మధ్య పోలిక తక్కువగా ఉంది
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = సూచించిన ఎంటిటీ ఇక ఇక్కడ లేదు
 
@@ -2773,9 +2774,9 @@ journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right =
 
 journal.window.facets.curation.window.explanation.this.was.a.recording.or.video = ఇది ప్లే అవుతున్న రికార్డింగ్ లేదా వీడియో
 
-journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = అన్‌డూ అయింది, కాని దీన్ని మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
+journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = అన్‌డూ అయింది, కాని దీని గురించి మళ్ళీ ఆలోచిస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది.
 
-journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = అన్‌డూ అయింది. ఆ మార్పు లేకుండా మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
+journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = అన్‌డూ అయింది. ఆ మార్పు లేకుండా మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
 
 journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = మీరు అంగీకరించింది మీ సొంత వృత్తాంతంగా ఉంచబడుతుంది.
 
@@ -2785,11 +2786,11 @@ journal.window.facets.curation.window.explanation.you.kept.them.separate = మ�
 
 journal.window.facets.curation.window.explanation.your.account.of.it = దాని గురించి మీ వృత్తాంతం
 
-journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = మీ జర్నల్ సమాధానం ఇవ్వలేదు, కాబట్టి ఇది ఇప్పటికే పూర్తి కావచ్చు. మళ్ళీ ప్రయత్నిస్తే రెండుసార్లు జరగదు.
+journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = మీ జర్నల్ స్పందించలేదు. పని ఇప్పటికే పూర్తయి ఉండవచ్చు. మళ్ళీ ప్రయత్నించినా రెండుసార్లు జరగదు.
 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = మీ జర్నల్ సమాధానం ఇవ్వలేదు, కాబట్టి ఇది ఇప్పటికే అంగీకరించబడి ఉండవచ్చు. మళ్ళీ ప్రయత్నిస్తే రెండుసార్లు అంగీకరించదు.
 
-journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీన్ని మళ్ళీ ఆలోచిస్తుంది.
+journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
 
 journal.window.location.day.area.unnamed = దగ్గర పేరున్న పట్టణం లేదు ({ $area })
 
@@ -2814,9 +2815,10 @@ journal.window.location.day.readings.area = { $quantity ->
    *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } కొలతలు.
 }
 
-journal.window.location.day.readings.area.approximate = { $quantity ->
-    [one] కొలతలు { $area }, { $when }: { $device } నుండి { $count } సుమారు కొలత.
-   *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } సుమారు కొలతలు.
+journal.window.location.day.readings.area.approximate =
+    { $quantity ->
+    [one] కొలతలు { $area }, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలత.
+   *[other] కొలతలు { $area }, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలతలు.
 }
 
 journal.window.location.day.readings.unlocated = { $quantity ->
@@ -2824,12 +2826,13 @@ journal.window.location.day.readings.unlocated = { $quantity ->
    *[other] కొలతలు, { $when }: { $device } నుండి { $count } కొలతలు.
 }
 
-journal.window.location.day.readings.unlocated.approximate = { $quantity ->
-    [one] కొలతలు, { $when }: { $device } నుండి { $count } సుమారు కొలత.
-   *[other] కొలతలు, { $when }: { $device } నుండి { $count } సుమారు కొలతలు.
+journal.window.location.day.readings.unlocated.approximate =
+    { $quantity ->
+    [one] కొలతలు, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలత.
+   *[other] కొలతలు, { $when }: { $device } నుండి { $count } ఉజ్జాయింపు కొలతలు.
 }
 
-journal.window.location.day.stay = మీ జర్నల్ { $device } నుండి { $count } కొలతల నుండి తేల్చిన ఆగిన చోటు { $location }: మొదటి కొలత { $first }, చివరి { $last }.
+journal.window.location.day.stay = { $device } పంపిన { $count } కొలతల ఆధారంగా మీ జర్నల్ తేల్చిన ఆగిన చోటు { $location }: మొదటి కొలత { $first }, చివరిది { $last }.
 
 journal.window.location.day.visit = { $device } నివేదించిన సందర్శన { $location }: { $arrival }, { $departure }.
 
@@ -2839,43 +2842,43 @@ journal.window.map.accessible.name.location.accuracy = లొకేషన్ ఖ
 
 journal.window.map.accessible.name.map = మ్యాప్
 
-journal.window.map.accessible.name.map.of.the.records.listed.here = ఇక్కడ జాబితాలో ఉన్న నమోదుల మ్యాప్, పట్టణాలు మరియు సరిహద్దులతో
+journal.window.map.accessible.name.map.of.the.records.listed.here = ఇక్కడి నమోదుల మ్యాప్. పట్టణాలు, సరిహద్దులు కూడా ఉన్నాయి
 
-journal.window.map.accessible.name.more.of.your.location = మీ లొకేషన్‌లో మరిన్ని
+journal.window.map.accessible.name.more.of.your.location = మీ లొకేషన్ చరిత్రలో మరిన్ని వివరాలు
 
 journal.window.map.accessible.name.other.weeks.and.this.month = ఇతర వారాలు మరియు ఈ నెల
 
 journal.window.map.accessible.name.the.day.in.order = రోజు, క్రమంలో
 
-journal.window.map.accessible.name.the.stops.across.the.day.shown = రోజంతా ఆగిన చోట్లు, కింద జాబితాలో చూపబడ్డాయి
+journal.window.map.accessible.name.the.stops.across.the.day.shown = రోజంతా మీరు ఆగిన చోట్లు కింది జాబితాలో ఉన్నాయి
 
 journal.window.map.accessible.name.visits.and.stays.across.the.day = రోజంతా సందర్శనలు మరియు ఆగిన చోట్లు
 
 journal.window.map.accessible.name.zoom = జూమ్
 
-journal.window.map.accessible.name.zoom.in = జూమ్ దగ్గరకు
+journal.window.map.accessible.name.zoom.in = జూమ్ పెంచండి
 
-journal.window.map.accessible.name.zoom.out = జూమ్ దూరంగా
+journal.window.map.accessible.name.zoom.out = జూమ్ తగ్గించండి
 
 journal.window.map.accuracy.download.button = { $size } డౌన్‌లోడ్ చేయండి
 
-journal.window.map.accuracy.download.explanation = ఇది{ $slot1 }{ $size }{ $slot2 }{ $slot3 } నుండి, అందరికీ ఒకే డౌన్‌లోడ్, కాబట్టి దీన్ని తెచ్చుకోవడం మీరు ఎక్కడ ఉన్నారో ఏమీ చెప్పదు. పేర్లు మీ కంప్యూటర్‌లో లుకప్ అవుతాయి.
+journal.window.map.accuracy.download.explanation = డౌన్‌లోడ్ పరిమాణం{ $slot1 }{ $size }{ $slot2 }(మూలం: { $slot3 }). అందరికీ ఇదే డౌన్‌లోడ్. దీన్ని డౌన్‌లోడ్ చేయడం వల్ల మీరు ఎక్కడ ఉన్నారో తెలియదు. పేర్ల కోసం మీ కంప్యూటర్‌లోనే వెతుకుతుంది.
 
 journal.window.map.accuracy.download.progress = లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ అవుతోంది:{ $slot1 }{ $total }{ $slot2 }లో{ $slot3 }{ $received }. డౌన్‌లోడ్ అవుతున్నప్పుడు మీరు మీ జర్నల్ వాడవచ్చు.
 
-journal.window.map.accuracy.explanation.names = మీ ఫోన్ నివేదించే సందర్శనకు, మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } దగ్గర".
+journal.window.map.accuracy.explanation.names = మీ ఫోన్ నివేదించిన సందర్శనకు, ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా పేరు పెడుతుంది: "{ $slot1 } దగ్గర".
 
-journal.window.map.accuracy.explanation.outlines = మీ ఫోన్ నివేదించే సందర్శనకు, అది ఉన్న భవనం, పార్క్ లేదా క్యాంపస్ పేరు, మరియు మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
+journal.window.map.accuracy.explanation.outlines = మీ ఫోన్ నివేదించిన సందర్శనకు, అది జరిగిన భవనం, పార్క్ లేదా క్యాంపస్‌, అలాగే ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా పేరు పెడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
 
-journal.window.map.accuracy.offered.names = లొకేషన్ ఖచ్చితత్వంతో, మీ ఫోన్ నివేదించే సందర్శనకు మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } దగ్గర".
+journal.window.map.accuracy.offered.names = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా మీ ఫోన్ నివేదించిన సందర్శనకు పేరు పెడుతుంది: "{ $slot1 } దగ్గర".
 
-journal.window.map.accuracy.offered.outlines = లొకేషన్ ఖచ్చితత్వంతో, మీ ఫోన్ నివేదించే సందర్శనకు, అది ఉన్న భవనం, పార్క్ లేదా క్యాంపస్ పేరు, మరియు మీ ఫోన్ దోష పరిధిలోని ప్రదేశాల పేరు పెట్టబడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
+journal.window.map.accuracy.offered.outlines = లొకేషన్ ఖచ్చితత్వం ఉంటే, మీ ఫోన్ నివేదించిన సందర్శనకు, అది జరిగిన భవనం, పార్క్ లేదా క్యాంపస్‌, అలాగే ఫోన్ దోష పరిధిలోని ప్రదేశాల ఆధారంగా పేరు పెడుతుంది: "{ $slot1 } వద్ద", "{ $slot2 } దగ్గర".
 
-journal.window.map.accuracy.remove.effect = { $storage } ఖాళీ అవుతుంది; పేర్లు దగ్గరి పట్టణానికి మళ్ళీ వెళ్తాయి.
+journal.window.map.accuracy.remove.effect = { $storage } ఖాళీ అవుతుంది. పేర్ల కోసం మళ్ళీ దగ్గరి పట్టణం పేరునే వాడుతుంది.
 
-journal.window.map.accuracy.status.verification.unavailable = ఇన్‌స్టాల్ అయిన ఖచ్చితత్వ ప్యాక్‌లు ధృవీకరించలేకపోయాయి
+journal.window.map.accuracy.status.verification.unavailable = ఇన్‌స్టాల్ చేసిన ఖచ్చితత్వ ప్యాక్‌లను ధృవీకరించలేకపోయింది
 
-journal.window.map.accuracy.storage.insufficient = తగినంత ఖాళీ చోటు లేదు: లొకేషన్ ఖచ్చితత్వానికి { $required_storage } ఖాళీ కావాలి, మరియు మిగిలేందుకు కొంత చోటు.
+journal.window.map.accuracy.storage.insufficient = తగినంత ఖాళీ లేదు. లొకేషన్ ఖచ్చితత్వానికి { $required_storage } కంటే కొంచెం ఎక్కువ ఖాళీ కావాలి.
 
 journal.window.map.accuracy.update.available = లొకేషన్ ఖచ్చితత్వం ఆన్‌లో ఉంది. updates.solstone.app నుండి కొత్త డౌన్‌లోడ్ సిద్ధంగా ఉంది: { $size }.
 
@@ -2905,7 +2908,7 @@ journal.window.map.button.label.clear = క్లియర్ చేయండి
 
 journal.window.map.button.label.download.again = మళ్ళీ డౌన్‌లోడ్ చేయండి
 
-journal.window.map.button.label.fit = సరిపెట్టండి
+journal.window.map.button.label.fit = మ్యాప్‌ను సరిపెట్టండి
 
 journal.window.map.button.label.remove.location.accuracy = లొకేషన్ ఖచ్చితత్వం తీసివేయండి
 
@@ -2915,31 +2918,33 @@ journal.window.map.button.label.show.on.the.map = మ్యాప్‌లో �
 
 journal.window.map.button.label.update = అప్‌డేట్ చేయండి
 
-journal.window.map.calendar.day.name = { $state ->
+journal.window.map.calendar.day.name =
+    { $state ->
     [stops] { $date }, ఆగిన చోట్లు
     [elsewhere] { $date }, వేరే చోట ఆగిన చోట్లు: { $places }
     [no-stops] { $date }, ఆగిన చోట్లు లేవు
-    [no-location] { $date }, లొకేషన్ ఉంచబడలేదు
+    [no-location] { $date }, లొకేషన్ నిల్వ కాలేదు
     [unreadable] { $date }, లొకేషన్ చదవలేకపోయింది
-    [kept] { $date }, లొకేషన్ ఉంచబడింది
+    [kept] { $date }, లొకేషన్ నిల్వ అయింది
    *[unknown] { $date }, { $state_label }
 }
 
-journal.window.map.calendar.day.name.selected = { $state ->
+journal.window.map.calendar.day.name.selected =
+    { $state ->
     [stops] { $date }, ఆగిన చోట్లు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [elsewhere] { $date }, వేరే చోట ఆగిన చోట్లు: { $places }, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [no-stops] { $date }, ఆగిన చోట్లు లేవు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
-    [no-location] { $date }, లొకేషన్ ఉంచబడలేదు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
+    [no-location] { $date }, లొకేషన్ నిల్వ కాలేదు, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
     [unreadable] { $date }, లొకేషన్ చదవలేకపోయింది, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
-    [kept] { $date }, లొకేషన్ ఉంచబడింది, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
+    [kept] { $date }, లొకేషన్ నిల్వ అయింది, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
    *[unknown] { $date }, { $state_label }, ఎంచుకున్న ప్రాంతంలో ఆగిన చోటు ఉంది
 }
 
 journal.window.map.calendar.group.accessible.name = { $month }{ $slot1 }రోజులు. రోజుల మధ్య వెళ్ళడానికి బాణం కీలు వాడండి.
 
-journal.window.map.calendar.location.kept = లొకేషన్ ఉంచబడింది
+journal.window.map.calendar.location.kept = లొకేషన్ నిల్వ అయింది
 
-journal.window.map.calendar.location.none = లొకేషన్ ఉంచబడలేదు
+journal.window.map.calendar.location.none = లొకేషన్ నిల్వ కాలేదు
 
 journal.window.map.calendar.stops.elsewhere = వేరే చోట ఆగిన చోట్లు
 
@@ -2990,17 +2995,17 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }నుండి{ $slot2 }{ $last } వరకు
 
-journal.window.map.day.location.none = { $date } నుండి మీ జర్నల్‌లో లొకేషన్ లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు చేరకపోయి ఉండవచ్చు. ఏది అని మీ జర్నల్‌కు తెలియదు.
+journal.window.map.day.location.none = { $date } నాటి లొకేషన్ మీ జర్నల్‌లో లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు, ఆఫ్‌లో ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. ఏది జరిగిందో మీ జర్నల్ తెలుసుకోలేదు.
 
 journal.window.map.device.android.phone = { $slot1 } ఫోన్
 
 journal.window.map.device.android.tablet = { $slot1 } టాబ్లెట్
 
-journal.window.map.device.detail.tier.balanced = solstone యాప్‌లో వివరం స్థాయి: { $level_start }ప్రదేశాలు + రాకపోకలు{ $level_end }.
+journal.window.map.device.detail.tier.balanced = solstone యాప్‌లో వివరాల స్థాయి: { $level_start }ప్రదేశాలు + రాకపోకలు{ $level_end }.
 
-journal.window.map.device.detail.tier.full = solstone యాప్‌లో వివరం స్థాయి: { $level_start }పూర్తి చిత్రం{ $level_end }.
+journal.window.map.device.detail.tier.full = solstone యాప్‌లో వివరాల స్థాయి: { $level_start }పూర్తి చిత్రం{ $level_end }.
 
-journal.window.map.device.detail.tier.light = solstone యాప్‌లో వివరం స్థాయి: { $level_start }ప్రదేశాలు మాత్రమే{ $level_end }.
+journal.window.map.device.detail.tier.light = solstone యాప్‌లో వివరాల స్థాయి: { $level_start }ప్రదేశాలు మాత్రమే{ $level_end }.
 
 journal.window.map.device.from = { $device }{ $slot1 }నుండి
 
@@ -3032,61 +3037,69 @@ journal.window.map.device.from.watch = మీ వాచ్ నుండి
 
 journal.window.map.device.from.watch.named = మీ వాచ్ ({ $device_name }) నుండి
 
-journal.window.map.device.interrupted.android.phone = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.android.phone =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.android.phone.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.android.phone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android ఫోన్ చెప్పింది.
 
-journal.window.map.device.interrupted.android.tablet = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.android.tablet =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.android.tablet.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.android.tablet.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ android టాబ్లెట్ చెప్పింది.
 
-journal.window.map.device.interrupted.ipad = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ipad చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
+journal.window.map.device.interrupted.ipad =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ipad చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
 }
 
-journal.window.map.device.interrupted.ipad.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
+journal.window.map.device.interrupted.ipad.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ipad చెప్పింది.
 
-journal.window.map.device.interrupted.iphone = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ iphone చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
+journal.window.map.device.interrupted.iphone =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ iphone చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
 }
 
-journal.window.map.device.interrupted.iphone.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
+journal.window.map.device.interrupted.iphone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ iphone చెప్పింది.
 
-journal.window.map.device.interrupted.phone = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.phone =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.phone.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
+journal.window.map.device.interrupted.phone.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ ఫోన్ చెప్పింది.
 
-journal.window.map.device.interrupted.tablet = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.tablet =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.tablet.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
+journal.window.map.device.interrupted.tablet.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ టాబ్లెట్ చెప్పింది.
 
-journal.window.map.device.interrupted.unknown = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
+journal.window.map.device.interrupted.unknown =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
 }
 
-journal.window.map.device.interrupted.unknown.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
+journal.window.map.device.interrupted.unknown.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ { $device } చెప్పింది.
 
-journal.window.map.device.interrupted.watch = { $quantity ->
-    [one] ఈ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
-   *[other] ఈ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
+journal.window.map.device.interrupted.watch =
+    { $quantity ->
+    [one] ఆ రోజు లొకేషన్‌కు ఒకసారి అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
+   *[other] ఆ రోజు లొకేషన్‌కు { $count } సార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
 }
 
-journal.window.map.device.interrupted.watch.twice = ఈ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
+journal.window.map.device.interrupted.watch.twice = ఆ రోజు లొకేషన్‌కు రెండుసార్లు అంతరాయం కలిగిందని మీ వాచ్ చెప్పింది.
 
 journal.window.map.device.phone = ఫోన్
 
@@ -3094,29 +3107,29 @@ journal.window.map.device.possessive = మీ{ $slot1 }{ $device }
 
 journal.window.map.device.possessive.named = మీ{ $slot1 }{ $device }{ $slot2 }({ $name })
 
-journal.window.map.device.precision.off = మీ { $device } లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off = మీ { $device } లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.android.phone = మీ android ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.android.phone = మీ android ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.android.tablet = మీ android టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.android.tablet = మీ android టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.ipad = మీ ipad లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.ipad = మీ ipad లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.iphone = మీ iphone లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.iphone = మీ iphone లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.phone = మీ ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.phone = మీ ఫోన్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.tablet = మీ టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.tablet = మీ టాబ్లెట్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
-journal.window.map.device.precision.off.watch = మీ వాచ్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణం పేరు పెడతాయి, భవనం పేరు కాదు.
+journal.window.map.device.precision.off.watch = మీ వాచ్‌లో solstone కోసం ఖచ్చితమైన లొకేషన్ ఆఫ్‌లో ఉంది, కాబట్టి దాని కొలతలు పట్టణాన్ని మాత్రమే గుర్తిస్తాయి, భవనాన్ని కాదు.
 
 journal.window.map.device.stay.android.phone = మీ android ఫోన్ కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
 journal.window.map.device.stay.android.phone.named = మీ android ఫోన్ ({ $device_name }) కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
-journal.window.map.device.stay.android.tablet = మీ android tablet కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
+journal.window.map.device.stay.android.tablet = మీ android టాబ్లెట్ కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
-journal.window.map.device.stay.android.tablet.named = మీ android tablet ({ $device_name }) కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
+journal.window.map.device.stay.android.tablet.named = మీ android టాబ్లెట్ ({ $device_name }) కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
 journal.window.map.device.stay.ipad = మీ ipad కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
@@ -3140,13 +3153,13 @@ journal.window.map.device.stay.watch.named = మీ వాచ్ ({ $device_name
 
 journal.window.map.device.tablet = టాబ్లెట్
 
-journal.window.map.device.visit.android.phone = మీ android phone నివేదించిన సందర్శన
+journal.window.map.device.visit.android.phone = మీ android ఫోన్ నివేదించిన సందర్శన
 
-journal.window.map.device.visit.android.phone.named = మీ android phone ({ $device_name }) నివేదించిన సందర్శన
+journal.window.map.device.visit.android.phone.named = మీ android ఫోన్ ({ $device_name }) నివేదించిన సందర్శన
 
-journal.window.map.device.visit.android.tablet = మీ android tablet నివేదించిన సందర్శన
+journal.window.map.device.visit.android.tablet = మీ android టాబ్లెట్ నివేదించిన సందర్శన
 
-journal.window.map.device.visit.android.tablet.named = మీ android tablet ({ $device_name }) నివేదించిన సందర్శన
+journal.window.map.device.visit.android.tablet.named = మీ android టాబ్లెట్ ({ $device_name }) నివేదించిన సందర్శన
 
 journal.window.map.device.visit.ipad = మీ ipad నివేదించిన సందర్శన
 
@@ -3168,7 +3181,7 @@ journal.window.map.device.visit.watch = మీ వాచ్ నివేది�
 
 journal.window.map.device.visit.watch.named = మీ వాచ్ ({ $device_name }) నివేదించిన సందర్శన
 
-journal.window.map.disclosure.label.how.places.are.worked.out = ప్రదేశాలు ఎలా తేల్చబడతాయి
+journal.window.map.disclosure.label.how.places.are.worked.out = ప్రదేశాలను ఎలా గుర్తిస్తారు
 
 journal.window.map.disclosure.label.how.the.month.is.drawn = నెల ఎలా గీయబడుతుంది
 
@@ -3178,7 +3191,7 @@ journal.window.map.disclosure.label.licences = లైసెన్స్‌లు
 
 journal.window.map.disclosure.label.why.these.words = ఈ మాటలు ఎందుకు
 
-journal.window.map.entry.area.town.reason = { $town } ఈ ప్రాంతానికి బాగా నిలిచే పట్టణం, { $distance_km } km దూరంలో ఉంది.
+journal.window.map.entry.area.town.reason = ఈ ప్రాంతాన్ని సూచించడానికి { $town } అన్నింటికంటే సరైన పట్టణం. అది { $distance_km } km దూరంలో ఉంది.
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     [one] మీ జర్నల్ చదవలేకపోయిన { $count } లైన్
@@ -3191,30 +3204,31 @@ journal.window.map.entry.open.arrival = { $departure } వరకు, రాక �
 
 journal.window.map.entry.open.departure = { $arrival } నుండి, బయలుదేరడం నివేదించబడలేదు
 
-journal.window.map.entry.precision.approximate = సుమారు
+journal.window.map.entry.precision.approximate = ఉజ్జాయింపు
 
 journal.window.map.entry.readings.within = ఇక్కడి ప్రతి కొలత, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }నివేదించిన{ $slot2 }సందర్శన
 
-journal.window.map.entry.stay.margin.inside.place = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపల పడతాయి, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.stay.margin.inside.place = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపల పడతాయి.
+journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపల పడతాయి.
+journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
+journal.window.map.entry.stay.precise.reason =
+    { $quantity ->
     [one] ఈ ఆగిన చోటుకు { $count } ఖచ్చితమైన కొలత జాబితాలో ఉంది.
-   *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని సమయాలు వాటిలో మొదటిది, చివరిది.
+   *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని ప్రారంభం, ముగింపు మొదటి, చివరి కొలతల సమయాలే.
 }
 
 journal.window.map.entry.stay.recorded.device = { $device } కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
-journal.window.map.entry.stay.within = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ { $area } లోపల పడతాయి.
+journal.window.map.entry.stay.within = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ { $area } లోపలే ఉన్నాయి.
 
-journal.window.map.entry.time.arrival = చేరింది{ $slot1 }{ $time }
+journal.window.map.entry.time.arrival = రాక:{ $slot1 }{ $time }
 
-journal.window.map.entry.time.departure = బయలుదేరింది{ $slot1 }{ $time }
+journal.window.map.entry.time.departure = బయలుదేరిన సమయం:{ $slot1 }{ $time }
 
 journal.window.map.entry.time.missing.arrival = రాక తెలియదు
 
@@ -3225,17 +3239,17 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] ట్రాన్స్క్రిప్ట్‌లలో తెరవండి: { $count } సెగ్మెంట్‌లు
 }
 
-journal.window.map.entry.visit.margin.inside.place = మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.visit.margin.inside.place = మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది.
+journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది.
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.too.wide = మీ ఫోన్ మిమ్మల్ని { $margin_meters } m లోపల ఉంచింది, భవనానికి లేదా దగ్గరి ప్రదేశాలకు పేరు పెట్టడానికి చాలా వెడల్పు.
+journal.window.map.entry.visit.margin.too.wide = మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది. భవనాన్ని లేదా దగ్గరి ప్రదేశాలను గుర్తించడానికి ఆ పరిధి చాలా పెద్దది.
 
 journal.window.map.entry.visit.within = మీ ఫోన్ స్థానం, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
-journal.window.map.field.label.call.it = దీన్ని పిలవండి
+journal.window.map.field.label.call.it = ఈ ప్రదేశానికి పేరు పెట్టండి
 
 journal.window.map.field.label.hide.this.place = ఈ ప్రదేశాన్ని దాచండి
 
@@ -3245,13 +3259,13 @@ journal.window.map.heading.couldn.t.open.this.day.s = ఈ రోజు లొక
 
 journal.window.map.heading.no.location.in.your.journal.yet = మీ జర్నల్‌లో ఇంకా లొకేషన్ లేదు
 
-journal.window.map.heading.no.location.kept.for.this.day = ఈ రోజుకు లొకేషన్ ఉంచబడలేదు
+journal.window.map.heading.no.location.kept.for.this.day = ఆ రోజుకు లొకేషన్ నిల్వ కాలేదు
 
 journal.window.map.label.about.km = సుమారు 1 km
 
-journal.window.map.leaflet.zoom.in = దగ్గరకు జూమ్ చేయండి
+journal.window.map.leaflet.zoom.in = జూమ్ పెంచండి
 
-journal.window.map.leaflet.zoom.out = దూరంగా జూమ్ చేయండి
+journal.window.map.leaflet.zoom.out = జూమ్ తగ్గించండి
 
 journal.window.map.link.label.next.month = తర్వాతి నెల
 
@@ -3331,41 +3345,48 @@ journal.window.map.month.area.live.days = { $quantity ->
    *[other] { $name }, ఈ నెలలో { $count } రోజులు
 }
 
-journal.window.map.month.area.open.stops = { $quantity ->
-    [one] 1 సందర్శనకు రాక లేదా బయలుదేరడం లేదు, కాబట్టి దాని సమయం గంటల్లో లేదా రాత్రుల్లో లేదు. దాని రోజు ఇంకా లెక్క.
-   *[other] { $count } సందర్శనలకు రాక లేదా బయలుదేరడం లేదు, కాబట్టి వాటి సమయం గంటల్లో లేదా రాత్రుల్లో లేదు. వాటి రోజులు ఇంకా లెక్క.
+journal.window.map.month.area.open.stops =
+    { $quantity ->
+    [one] 1 సందర్శనకు రాక లేదా బయలుదేరిన సమయం తెలియదు. అందువల్ల దాని వ్యవధి గంటలు లేదా రాత్రుల లెక్కలో చేరదు. ఆ రోజు మాత్రం లెక్కలో చేరుతుంది.
+   *[other] { $count } సందర్శనలకు రాక లేదా బయలుదేరిన సమయం తెలియదు. అందువల్ల వాటి వ్యవధి గంటలు లేదా రాత్రుల లెక్కలో చేరదు. ఆ రోజులు మాత్రం లెక్కలో చేరుతాయి.
 }
 
 journal.window.map.month.area.size = { $size } వెడల్పు ప్రాంతం
 
-journal.window.map.month.areas.list.region = { $quantity ->
-    [one] { $count } ప్రాంతం { $area }, ఎక్కువ రోజులు ముందు.
-   *[other] { $count } ప్రాంతాలు { $area }, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region =
+    { $quantity ->
+    [one] { $count } ప్రాంతం { $area }, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $count } ప్రాంతాలు { $area }, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.home = { $quantity ->
-    [one] { $area } చుట్టూ { $count } ప్రాంతం, ఎక్కువ రోజులు ముందు.
-   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region.home =
+    { $quantity ->
+    [one] { $area } చుట్టూ { $count } ప్రాంతం, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.shared = { $quantity ->
-    [one] { $count } ప్రాంతం { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
-   *[other] { $count } ప్రాంతాలు { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region.shared =
+    { $quantity ->
+    [one] { $count } ప్రాంతం { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $count } ప్రాంతాలు { $area }, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.region.shared.home = { $quantity ->
-    [one] { $area } చుట్టూ { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
-   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.region.shared.home =
+    { $quantity ->
+    [one] { $area } చుట్టూ { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $area } చుట్టూ { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.trip = { $quantity ->
-    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, ఎక్కువ రోజులు ముందు.
-   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.trip =
+    { $quantity ->
+    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
-journal.window.map.month.areas.list.trip.shared = { $quantity ->
-    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
-   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులు ముందు.
+journal.window.map.month.areas.list.trip.shared =
+    { $quantity ->
+    [one] { $date } ప్రయాణంలో { $count } ప్రాంతం, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
+   *[other] { $date } ప్రయాణంలో { $count } ప్రాంతాలు, అన్నీ { $region } లో, ఎక్కువ రోజులున్న ప్రాంతాలు ముందు.
 }
 
 journal.window.map.month.areas.live.zoom = { $quantity ->
@@ -3390,11 +3411,12 @@ journal.window.map.month.areas.show.all = { $quantity ->
 
 journal.window.map.month.choice.trip = { $date }{ $slot1 }ప్రయాణంలో{ $slot2 }
 
-journal.window.map.month.day.location.none = మీ జర్నల్‌లో{ $slot1 }{ $date } నుండి లొకేషన్ లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు, లేదా ఆఫ్ అయి ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు చేరకపోయి ఉండవచ్చు. మీ జర్నల్‌కు ఏది అనేది తెలియదు.
+journal.window.map.month.day.location.none = { $date }{ $slot1 }నాటి లొకేషన్ మీ జర్నల్‌లో లేదు. లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు. లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. కారణమేదో మీ జర్నల్‌కు తెలియదు.
 
-journal.window.map.month.day.stay.readings = { $quantity ->
-    [one] ఈ ఆగిన చోటుకు మీ ఫోన్ నుండి { $count } కొలత జాబితాలో ఉంది
-   *[other] మీ ఫోన్ కొలతల్లో { $count } నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
+journal.window.map.month.day.stay.readings =
+    { $quantity ->
+    [one] ఈ ఆగిన చోటుకు మీ ఫోన్ పంపిన { $count } కొలత జాబితాలో ఉంది
+   *[other] మీ ఫోన్ పంపిన { $count } కొలతల ఆధారంగా మీ జర్నల్ తేల్చిన ఆగిన చోటు
 }
 
 journal.window.map.month.days.show.fewer = తక్కువ రోజులు చూపండి
@@ -3403,7 +3425,7 @@ journal.window.map.month.explanation.midnight = { $month }{ $slot1 }లోపల
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
-journal.window.map.month.live.areas.all = ప్రతి ప్రాంతం చూపిస్తోంది
+journal.window.map.month.live.areas.all = అన్ని ప్రాంతాలను చూపుతోంది
 
 journal.window.map.month.live.choice.none = ఏమీ ఎంచుకోలేదు
 
@@ -3415,9 +3437,10 @@ journal.window.map.month.live.showing.home = { $area } చుట్టూ చూ
 
 journal.window.map.month.live.zoom.amount = జూమ్{ $slot1 }{ $zoom }
 
-journal.window.map.month.location.gaps = { $quantity ->
-    [one] { $count } రోజున లొకేషన్ ఉంచబడలేదు.
-   *[other] { $count } రోజుల్లో లొకేషన్ ఉంచబడలేదు.
+journal.window.map.month.location.gaps =
+    { $quantity ->
+    [one] { $count } రోజున లొకేషన్ నిల్వ కాలేదు.
+   *[other] { $count } రోజుల్లో లొకేషన్ నిల్వ కాలేదు.
 }
 
 journal.window.map.month.map.area.summary = { $shaded_quantity ->
@@ -3430,25 +3453,27 @@ journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
    *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు. అవే ప్రాంతాలు ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్నాయి.
 }
 
-journal.window.map.month.map.group.summary = { $shaded_quantity ->
+journal.window.map.month.map.group.summary =
+    { $shaded_quantity ->
     [one] { $area_quantity ->
-        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతోంది.
-       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతోంది.
+        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉంది.
+       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉంది.
     }
    *[other] { $area_quantity ->
-        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతున్నాయి.
-       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతున్నాయి.
+        [one] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉన్నాయి.
+       *[other] { $area } మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉన్నాయి.
     }
 }
 
-journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
+journal.window.map.month.map.group.summary.home =
+    { $shaded_quantity ->
     [one] { $area_quantity ->
-        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతోంది.
-       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతోంది.
+        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉంది.
+       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతం, { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉంది.
     }
    *[other] { $area_quantity ->
-        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని ఉంచుతున్నాయి.
-       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను ఉంచుతున్నాయి.
+        [one] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాన్ని కలిగి ఉన్నాయి.
+       *[other] { $area } చుట్టూ ఉన్న ప్రాంతం మ్యాప్: { $shaded_areas } మసక ప్రాంతాలు, ఒక్కొక్కటి { $size } వెడల్పు, ఈ నెల ప్రాంతాల కింద జాబితాలో ఉన్న { $areas } ప్రాంతాలను కలిగి ఉన్నాయి.
     }
 }
 
@@ -3459,27 +3484,31 @@ journal.window.map.month.readings.undrawn = { $quantity ->
    *[other] గీయలేదు: { $count } కొలతలు.
 }
 
-journal.window.map.month.stops.calendar = { $stops_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజుకు ఆగిన చోట్లు ఉన్నాయి
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు ఉన్నాయి
+journal.window.map.month.stops.calendar =
+    { $stops_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి
 }
 
-journal.window.map.month.stops.glance = { $stops_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజుకు ఆగిన చోట్లు ఉన్నాయి.
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు ఉన్నాయి.
+journal.window.map.month.stops.glance =
+    { $stops_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి.
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి.
 }
 
-journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజుకు ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
+journal.window.map.month.stops.glance.home.days =
+    { $stops_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజున ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
 }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
-    [one] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు { $stops_quantity ->
+journal.window.map.month.stops.glance.trips.days =
+    { $trip_quantity ->
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
         [one] ఉంది
        *[other] ఉన్నాయి
     }: { $home_days } { $home_area } చుట్టూ, మరియు 50 km కంటే దూరంగా { $trips } ప్రయాణం.
-   *[other] { $days_in_month } లో { $days_with_stops } రోజులకు ఆగిన చోట్లు { $stops_quantity ->
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
         [one] ఉంది
        *[other] ఉన్నాయి
     }: { $home_days } { $home_area } చుట్టూ, మరియు 50 km కంటే దూరంగా { $trips } ప్రయాణాలు.
@@ -3495,7 +3524,7 @@ journal.window.map.month.stops.undrawn.wide = { $quantity ->
    *[other] { $count } ఆగిన చోట్లు, దోష పరిధి 500 m కంటే ఎక్కువ లేదా నివేదించబడలేదు
 }
 
-journal.window.map.month.strip.faded.bar = మసక బార్‌కు రాక లేదా బయలుదేరడం లేదు.
+journal.window.map.month.strip.faded.bar = మసక బార్‌లో రాక లేదా బయలుదేరిన సమయం లేదు.
 
 journal.window.map.month.strip.visits.and.stays = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
@@ -3560,9 +3589,10 @@ journal.window.map.place.recorded.dates.single = { $quantity ->
    *[other] ఇక్కడ { $count } తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు, { $date }.
 }
 
-journal.window.map.place.recorded.nights = { $quantity ->
-    [one] { $count } రాత్రి, ఇక్కడి సందర్శన లేదా ఆగిన చోటు 22:00 నుండి 06:00 మధ్య కనీసం రెండు గంటలు వర్తిస్తుంది.
-   *[other] { $count } రాత్రులు, ఇక్కడి సందర్శన లేదా ఆగిన చోటు 22:00 నుండి 06:00 మధ్య కనీసం రెండు గంటలు వర్తిస్తుంది.
+journal.window.map.place.recorded.nights =
+    { $quantity ->
+    [one] { $count } రాత్రి, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
+   *[other] { $count } రాత్రుల్లో, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
 }
 
 journal.window.map.place.visibility.hidden = · దాచబడింది
@@ -3587,7 +3617,7 @@ journal.window.map.response.day.invalid.detail = రోజు దొరకలే
 
 journal.window.map.response.edit.alias = { $slot1 } { $slot2 }, { $slot3 } లేదా { $slot4 } అయి ఉండాలి
 
-journal.window.map.response.edit.body = Body ఒక { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
+journal.window.map.response.edit.body = అభ్యర్థన బాడీ ఒక { $slot1 } ఆబ్జెక్ట్ అయి ఉండాలి
 
 journal.window.map.response.edit.failed = ఆ మార్పు సేవ్ చేయలేకపోయింది.
 
@@ -3607,7 +3637,7 @@ journal.window.map.response.place.unknown.detail = ప్రదేశం దొ�
 
 journal.window.map.section.heading.areas.this.month = ఈ నెల ప్రాంతాలు
 
-journal.window.map.section.heading.day.by.day = రోజు రోజుకు
+journal.window.map.section.heading.day.by.day = రోజువారీ వివరాలు
 
 journal.window.map.section.heading.deleting.any.of.this = వీటిలో దేన్నైనా తొలగించడం
 
@@ -3631,69 +3661,69 @@ journal.window.map.text.loading.this.day.s.location = ఈ రోజు లొక
 
 journal.window.map.text.loading.your.journal.s.location = మీ జర్నల్ లొకేషన్ లోడ్ అవుతోంది…
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = దాచబడిన ప్రదేశం మ్యాప్ బయట ఉంటుంది, మరియు మీరు ప్రతి రోజు ఎక్కడ ఉన్నారో మీ జర్నల్ రాసేది దాన్ని మినహాయిస్తుంది: శోధనలో, కనెక్ట్ అయి ఉన్న ఏజెంట్‌లకు, మరియు కార్యకలాపాల్లో. కొత్త రోజువారీ బ్రీఫింగ్‌లు కూడా దాన్ని మినహాయిస్తాయి.
+journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. మీరు ఏ రోజు ఎక్కడ ఉన్నారో జర్నల్ రాసేటప్పుడు ఈ ప్రదేశాన్ని శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు, కార్యకలాపాల్లో మినహాయిస్తుంది. కొత్త రోజువారీ బ్రీఫింగ్‌లలోనూ మినహాయిస్తుంది.
 
-journal.window.map.visible.text.a.night.counts.in.an.area = ఒక ప్రాంతంలో రాత్రి లెక్క, అక్కడి సందర్శన 22:00 నుండి 06:00 మధ్య కనీసం రెండు గంటలు వర్తించినప్పుడు.
+journal.window.map.visible.text.a.night.counts.in.an.area = ఒక ప్రాంతంలో సందర్శన 22:00 నుంచి 06:00 మధ్య కనీసం రెండు గంటలు ఉంటే, అక్కడ ఒక రాత్రి లెక్కలోకి వస్తుంది.
 
-journal.window.map.visible.text.a.place.is.a.spot.your = ప్రదేశం అంటే ఒక చోటు. మీ ఫోన్ రెండు వేరు తేదీల్లో అక్కడ సందర్శన నివేదించింది, లేదా అక్కడ ఉంది, ఒకే చోటు కావడానికి అంత దగ్గరగా. సుమారు లొకేషన్ వల్ల ఎప్పుడూ ప్రదేశం రాదు.
+journal.window.map.visible.text.a.place.is.a.spot.your = రెండు వేర్వేరు తేదీల్లో ఫోన్ నివేదించిన సందర్శనలు లేదా ఆగిన చోట్లు ఒకే చోటుగా పరిగణించేంత దగ్గరగా ఉంటే అది ఒక ప్రదేశం. ఉజ్జాయింపు లొకేషన్‌తో ప్రదేశం ఏర్పడదు.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం, అది వచ్చిన సెగ్మెంట్ ఉన్నంత వరకు ఉంటుంది. ఆ సెగ్మెంట్‌లను ట్రాన్స్క్రిప్ట్‌లలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా, పోతాయి.
+journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం ఏర్పడటానికి ఉపయోగించిన సెగ్మెంట్ ఉన్నంతకాలం ప్రదేశం ఉంటుంది. ఆ సెగ్మెంట్‌లను ట్రాన్స్క్రిప్ట్‌లలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా పోతాయి.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = ప్రదేశం రెండు లేదా అంతకంటే ఎక్కువ తేదీల సందర్శనలు లేదా ఆగిన చోట్ల నుండి మొదలవుతుంది. అవన్నీ ఒకదానికొకటి 50 m లోపల, మరే ప్రదేశం నుండీ 100 m కంటే ఎక్కువ. తర్వాత దాని 50 m లోపల వచ్చేవి దానిలో కలుస్తాయి. దోష పరిధి 50 m కంటే ఎక్కువ ఉన్న ఆగిన చోటు లేదా సందర్శన ఎప్పుడూ ఒకదాన్ని చేయదు, కలవదు.
+journal.window.map.visible.text.a.place.starts.from.visits.or = కనీసం రెండు తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు ఒకదానికొకటి 50 m లోపల, మరే ప్రదేశం నుంచైనా 100 m కంటే ఎక్కువ దూరంలో ఉంటే ప్రదేశం ఏర్పడుతుంది. తరువాత 50 m లోపలివి దానిలో చేరతాయి. దోష పరిధి 50 m దాటితే అవి ప్రదేశాన్ని ఏర్పరచవు, దానిలో చేరవు.
 
-journal.window.map.visible.text.a.place.you.hid.isn.t = మీరు దాచిన ప్రదేశం గీయబడదు. దాని సందర్శనలు ప్రతి రోజు జాబితాలో ఇంకా చూపబడతాయి.
+journal.window.map.visible.text.a.place.you.hid.isn.t = మీరు దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. దాని సందర్శనలు ఆయా రోజుల జాబితాల్లో కనిపిస్తాయి.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = ఆగిన చోటు ఖచ్చితమైన కొలతల నుండి తేల్చబడుతుంది. అవి ఒకదాని నుండి మరొకదానికి ఐదు నిమిషాల కంటే ఎక్కువ తేడా లేదు, మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. సుమారు కొలతల నుండి ఎప్పుడూ ఆగిన చోటు రాదు. దీని సమయాలు మొదటి కొలత, చివరి కొలత.
+journal.window.map.visible.text.a.stay.is.worked.out.from = వరుసగా తీసిన ఖచ్చితమైన కొలతలకు మధ్య ఐదు నిమిషాలకు మించకుండా, మొదటి కొలతకు 100 m లోపల కనీసం ఐదు నిమిషాలు ఉంటే ఆగిన చోటు తేలుతుంది. ఉజ్జాయింపు కొలతలతో అది తేలదు. మొదటి, చివరి కొలతల సమయాలే ప్రారంభం, ముగింపు.
 
-journal.window.map.visible.text.a.stop.at.one.of.your = మీ ప్రదేశాల్లో ఒకదాని వద్ద ఉన్న ఆగిన చోటు, ఆ ప్రదేశం ఉన్న చోటే గీయబడుతుంది, కాబట్టి ఒక ప్రదేశం రెండు ప్రాంతాల మధ్య చీలదు. దోష పరిధి నివేదించబడని, లేదా 500 m కంటే ఎక్కువ ఉన్న, ఆగిన చోటు గీయబడదు. ఆగిన చోట్ల మధ్య సమయం కూడా గీయబడదు.
+journal.window.map.visible.text.a.stop.at.one.of.your = మీ ప్రదేశాల్లో ఎక్కడైనా ఆగితే మ్యాప్‌లో అక్కడే చూపుతుంది. అందువల్ల ఒక ప్రదేశం రెండు ప్రాంతాలుగా విడిపోదు. దోష పరిధి తెలియకపోతే లేదా 500 m దాటితే ఆగిన చోటు కనిపించదు. ఆగిన చోట్ల మధ్య సమయమూ కనిపించదు.
 
 journal.window.map.visible.text.also.in.this.area = ఈ ప్రాంతంలో ఇంకా
 
-journal.window.map.visible.text.checking.location.accuracy.before.using.it = దీన్ని వాడే ముందు లొకేషన్ ఖచ్చితత్వం సరిచూస్తోంది. మీ జర్నల్‌ను మీరు వాడుతూనే ఉండవచ్చు.
+journal.window.map.visible.text.checking.location.accuracy.before.using.it = లొకేషన్ ఖచ్చితత్వాన్ని వాడే ముందు సరిచూస్తోంది. మీరు మీ జర్నల్ వాడుతూనే ఉండవచ్చు.
 
 journal.window.map.visible.text.days.here = ఇక్కడి రోజులు
 
 journal.window.map.visible.text.days.with.a.stop = ఆగిన చోటు ఉన్న రోజులు
 
-journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం సుమారు 1 km వెడల్పు, లోపలి ఆగిన చోట్లను ఉంచుతుంది: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
+journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం దాదాపు 1 km వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైన ఉన్న ప్రతి నమోదు ట్రాన్స్క్రిప్ట్‌లలో తెరుచుకుంటుంది. అక్కడ దాని సెగ్మెంట్‌లను మీరు మిగతావాటిలాగే తొలగిస్తారు. తొలగించిన సెగ్మెంట్ ఈ చూపు నుండి, శోధన నుండి వెళ్ళిపోతుంది.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న నమోదులన్నీ ట్రాన్స్క్రిప్ట్‌లలో తెరవవచ్చు. అక్కడ వాటి సెగ్మెంట్‌లను మిగతావాటిలాగే తొలగించండి. తొలగించిన సెగ్మెంట్ ఇక్కడా శోధనలోనూ కనిపించదు.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత ప్రతి రోజు పేజీలో ఉంటుంది.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = నిండిన బార్‌లు మీ ఫోన్ నివేదించిన సందర్శనలు; అవుట్‌లైన్ బార్‌లు మీ జర్నల్ తేల్చిన ఆగిన చోట్లు. ప్రతి కొలత అది నమోదైన రోజు పేజీలో ఉంటుంది.
 
-journal.window.map.visible.text.for.readings.the.times.are.the = కొలతలకు, సమయాలు వరుసలో మొదటి కొలత, చివరి కొలత. అవి మీరు ఎక్కడైనా ఎంతసేపు ఉన్నారో చెప్పవు.
+journal.window.map.visible.text.for.readings.the.times.are.the = వరుసలో చూపే సమయాలు మొదటి, చివరి కొలతలవి. మీరు ఎక్కడ ఎంతసేపు ఉన్నారో అవి చెప్పవు.
 
 journal.window.map.visible.text.hidden = దాచబడింది
 
 journal.window.map.visible.text.hours.are.shown.for.one.area = గంటలు ఒకేసారి ఒక ప్రాంతానికి చూపబడతాయి, రెండు చివరలు తెలిసిన సమయానికి మాత్రమే. ప్రాంతాల మధ్య అవి కలపబడవు, ఎందుకంటే రెండు నివేదికలు ఒకే గంటను రెండు ప్రాంతాల్లో పెట్టవచ్చు.
 
-journal.window.map.visible.text.hours.with.both.ends.known = రెండు చివరలు తెలిసిన గంటలు
+journal.window.map.visible.text.hours.with.both.ends.known = ప్రారంభం, ముగింపు తెలిసిన గంటలు
 
 journal.window.map.visible.text.location.accuracy.is.on = లొకేషన్ ఖచ్చితత్వం ఆన్.
 
 journal.window.map.visible.text.location.accuracy.is.unavailable = లొకేషన్ ఖచ్చితత్వం అందుబాటులో లేదు.
 
-journal.window.map.visible.text.location.may.have.been.paused.or = లొకేషన్ పాజ్ అయి ఉండవచ్చు, లేదా ఆఫ్ అయి ఉండవచ్చు, లేదా ఫోన్ మీ జర్నల్‌కు చేరకపోయి ఉండవచ్చు. మీ జర్నల్‌కు ఏది అనేది తెలియదు.
+journal.window.map.visible.text.location.may.have.been.paused.or = లొకేషన్ పాజ్ అయి ఉండవచ్చు లేదా ఆఫ్‌లో ఉండవచ్చు. లేదా ఫోన్ మీ జర్నల్‌కు కనెక్ట్ కాలేకపోయి ఉండవచ్చు. కారణమేదో జర్నల్‌కు తెలియదు.
 
-journal.window.map.visible.text.location.was.kept.this.day.but = ఈ రోజు లొకేషన్ ఉంచబడింది, కానీ ఆగిన చోట్లు లేవు.
+journal.window.map.visible.text.location.was.kept.this.day.but = ఆ రోజు లొకేషన్ నిల్వ అయింది, కానీ ఆగిన చోట్లు లేవు.
 
 journal.window.map.visible.text.named.features.only.streets.not.shown = పేరు ఉన్న ఫీచర్‌లు మాత్రమే; వీధులు చూపబడవు.
 
 journal.window.map.visible.text.nights = రాత్రులు
 
-journal.window.map.visible.text.no.location.kept.for.this.day = ఈ రోజుకు లొకేషన్ ఉంచబడలేదు.
+journal.window.map.visible.text.no.location.kept.for.this.day = ఈ రోజుకు లొకేషన్ నిల్వ కాలేదు.
 
-journal.window.map.visible.text.no.location.kept.for.this.month = ఈ నెలకు లొకేషన్ ఉంచబడలేదు.
+journal.window.map.visible.text.no.location.kept.for.this.month = ఈ నెలకు లొకేషన్ నిల్వ కాలేదు.
 
 journal.window.map.visible.text.no.places.yet = ఇంకా ప్రదేశాలు లేవు.
 
-journal.window.map.visible.text.no.stops.to.draw.this.month = ఈ నెల గీయడానికి ఆగిన చోట్లు లేవు.
+journal.window.map.visible.text.no.stops.to.draw.this.month = ఈ నెల మ్యాప్‌లో చూపడానికి ఆగిన చోట్లు లేవు.
 
 journal.window.map.visible.text.not.drawn.here = ఇక్కడ గీయలేదు:
 
 journal.window.map.visible.text.nothing.drawn.here = · ఇక్కడ ఏమీ గీయలేదు
 
-journal.window.map.visible.text.on.the.map.a.run.of = మ్యాప్‌పై ఖచ్చితమైన కొలతల వరుస, మధ్య కొలత వద్ద ఒక చుక్కగా కనిపిస్తుంది, కాబట్టి రోజు మార్గంగా కనబడదు. జాబితా ప్రతి కొలతను లెక్కిస్తుంది.
+journal.window.map.visible.text.on.the.map.a.run.of = ఖచ్చితమైన కొలతల వరుసను మ్యాప్‌లో మధ్య కొలత దగ్గర ఒక చుక్కగా చూపుతుంది. దాంతో ఆ రోజు ఒక మార్గంలా కనిపించదు. జాబితా ప్రతి కొలతనూ లెక్కిస్తుంది.
 
 journal.window.map.visible.text.saved = సేవ్ అయింది.
 
@@ -3707,37 +3737,37 @@ journal.window.map.visible.text.stops.in.order = ఆగిన చోట్లు
 
 journal.window.map.visible.text.that.change.couldn.t.be.saved = ఆ మార్పు సేవ్ చేయలేకపోయింది.
 
-journal.window.map.visible.text.the.shade.counts.days.not.hours = మసక రోజులను లెక్కిస్తుంది, గంటలను కాదు. ఒక రోజు ఒక ప్రాంతంలో ఒకసారి లెక్క, నివేదికలు ఎన్ని ఉన్నా. రాక లేదా బయలుదేరడం తెలియనప్పుడు కూడా సందర్శన తన రోజుకు లెక్క.
+journal.window.map.visible.text.the.shade.counts.days.not.hours = రంగు గంటల్ని కాదు, రోజుల్ని సూచిస్తుంది. ఎన్ని నివేదికలున్నా ఒక్కో ప్రాంతంలో రోజుకు ఒక్కసారే లెక్క. రాక లేదా బయలుదేరిన సమయం తెలియకున్నా సందర్శన జరిగిన రోజు లెక్కలోకి వస్తుంది.
 
-journal.window.map.visible.text.the.stops.your.journal.holds.for = ఈ నెలకు మీ జర్నల్ ఉంచుకున్న ఆగిన చోట్లు. ప్రతి ప్రాంతం, దానిలో ఆగిన చోటు ఉన్న రోజుల సంఖ్యతో మసక అవుతుంది.
+journal.window.map.visible.text.the.stops.your.journal.holds.for = ఈ నెల మీ జర్నల్‌లో నిల్వైన ఆగిన చోట్లు. ప్రాంతం రంగు అక్కడ ఆగిన రోజుల సంఖ్యను సూచిస్తుంది.
 
 journal.window.map.visible.text.there.s.no.street.map.a = వీధి మ్యాప్ లేదు. వీధి మ్యాప్ ఒక మ్యాప్ సేవ నుండి ముక్క ముక్కగా లోడ్ అవుతుంది, సరైన ముక్క అడిగితే ఆ సేవకు మీరు ఎక్కడ ఉన్నారో తెలుస్తుంది.
 
 journal.window.map.visible.text.there.s.no.street.map.the = వీధి మ్యాప్ లేదు. పేర్లు మీ జర్నల్‌తో వచ్చినవి, లేదా మీరు డౌన్‌లోడ్ చేసినవి. ఏ మ్యాప్ సేవనూ ఏమీ అడగదు.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = సందర్శనను లేదా ఆగిన చోటును తీసివేయడానికి, దాని రోజును తెరిచి, ట్రాన్స్క్రిప్ట్‌లలో దాని సెగ్మెంట్‌లను తొలగించండి. ప్రదేశం, అది వచ్చిన సెగ్మెంట్ ఉన్నంత వరకు ఉంటుంది.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = సందర్శనను లేదా ఆగిన చోటును తీసివేయాలంటే ఆ రోజును తెరిచి, ట్రాన్స్క్రిప్ట్‌లలో దాని సెగ్మెంట్‌లను తొలగించండి. ప్రదేశం ఏర్పడటానికి ఉపయోగించిన సెగ్మెంట్ ఉన్నంతకాలం అది ఉంటుంది.
 
-journal.window.map.visible.text.what.you.call.a.place.a = మీరు ప్రదేశాన్ని ఏమని పిలుస్తారో, పేరు గానీ ఇల్లు గానీ పని గానీ, శోధనలో వాడబడుతుంది, మీ జర్నల్ సొంత ఆలోచనలో కూడా. మీ జర్నల్ అంతటా ట్రాన్స్క్రిప్ట్‌లు చూడగల ఏజెంట్ దాన్ని చదవగలదు.
+journal.window.map.visible.text.what.you.call.a.place.a = ప్రదేశానికి మీరు పెట్టిన పేరు, అది ఇల్లు లేదా పని అయినా, శోధనలో, మీ జర్నల్ సొంత ఆలోచనలో వాడుతుంది. మీ జర్నల్ మొత్తంలోని ట్రాన్స్క్రిప్ట్‌లను చూసే అనుమతి ఉన్న ఏజెంట్ ఆ పేరును చదవగలదు.
 
 journal.window.map.visible.text.where = ఎక్కడ
 
 journal.window.map.visible.text.where.starts.around.the.area.with = "ఎక్కడ" ఎక్కువ రోజులున్న ప్రాంతం చుట్టూ మొదలవుతుంది: దాని 50 km లోపల ప్రతి ఆగిన చోటు. అంతకంటే దూరంగా ఆగిన చోటు ఉన్న రోజుల వరుస ఒక ప్రయాణం, దాని తేదీల పేరుతో.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = లొకేషన్ ఖచ్చితత్వంతో, సందర్శన మీ ఫోన్ దోష పరిధి లోపల ఉన్న ప్రదేశాలను "దగ్గర" అనవచ్చు. ప్రతి నమోదు అది అలా ఎందుకు ఉందో చెబుతుంది.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధిలోని ప్రదేశాల "దగ్గర" అని సందర్శనను చూపవచ్చు. ఆ పేరు ఎలా వచ్చిందో ప్రతి నమోదు చెబుతుంది.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = లొకేషన్ ఖచ్చితత్వంతో, మీ ఫోన్ దోష పరిధి అంతా ఒక ప్రదేశం అవుట్‌లైన్ లోపల ఉన్నప్పుడు సందర్శన ఆ ప్రదేశాన్ని "వద్ద" అనవచ్చు, ఆ పరిధి లోపల ఉన్న ప్రదేశాలను "దగ్గర" అనవచ్చు. "లో" అంటే పరిధి అంతా పెద్ద అవుట్‌లైన్ లోపల ఉండటం, నివాస ప్రాంతం లేదా పట్టణం. ప్రతి నమోదు అది అలా ఎందుకు ఉందో చెబుతుంది.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధి అంతా ఒక ప్రదేశం అవుట్‌లైన్‌లో ఉన్నప్పుడు సందర్శన ఆ ప్రదేశం "వద్ద" అని కనిపిస్తుంది. ఆ పరిధిలోని ప్రదేశాలు "దగ్గర" అని కనిపిస్తాయి. పరిధి అంతా బస్తీ లేదా పట్టణం వంటి పెద్ద అవుట్‌లైన్‌లో ఉంటే "లో" అని కనిపిస్తుంది. ప్రతి నమోదు పేరుకు కారణం చెబుతుంది.
 
-journal.window.map.visible.text.without.it.a.visit.is.named = అది లేకుండా, సందర్శనకు దగ్గరి పట్టణం పేరు పెట్టబడుతుంది.
+journal.window.map.visible.text.without.it.a.visit.is.named = ఆ ఖచ్చితత్వం లేకపోతే, సందర్శనకు దగ్గరి పట్టణం పేరు వస్తుంది.
 
-journal.window.map.visible.text.without.location.accuracy.each.reading.is = లొకేషన్ ఖచ్చితత్వం లేకుండా, ప్రతి కొలతకు దాని ప్రాంతానికి బాగా నిలిచే పట్టణం పేరు. అది మీరు ఉన్న పట్టణం కాకపోవచ్చు. అందుకే అది "దగ్గర" అంటుంది.
+journal.window.map.visible.text.without.location.accuracy.each.reading.is = లొకేషన్ ఖచ్చితత్వం లేకపోతే, కొలతకు ఆ ప్రాంతాన్ని సూచించే పట్టణం పేరు వస్తుంది. మీరు ఉన్న పట్టణం అదే కాకపోవచ్చు. అందుకే "దగ్గర" అని కనిపిస్తుంది.
 
-journal.window.map.visible.text.you.can.name.a.place.call = మీరు ఒక ప్రదేశానికి పేరు పెట్టవచ్చు, దీన్ని ఇల్లు లేదా పని అని పిలవవచ్చు, లేదా దాచవచ్చు. దాచడం దాని 50 m లోపల ఉన్నదంతా మ్యాప్ బయట ఉంచుతుంది, మరియు మీరు ప్రతి రోజు ఎక్కడ ఉన్నారో మీ జర్నల్ రాసేది దాన్ని మినహాయిస్తుంది. ఇక్కడి రోజు జాబితా దాన్ని ఇంకా చూపిస్తుంది.
+journal.window.map.visible.text.you.can.name.a.place.call = ప్రదేశానికి పేరు పెట్టవచ్చు, ఇల్లు లేదా పని అనవచ్చు, లేదా దాచవచ్చు. దాచితే దాని చుట్టూ 50 m లోపల ఉన్నదేదీ మ్యాప్‌లో కనిపించదు. రోజూ మీరు ఎక్కడ ఉన్నారో రాసేటప్పుడు జర్నల్ దాన్ని మినహాయిస్తుంది. ఆ రోజు జాబితాలో మాత్రం కనిపిస్తుంది.
 
-journal.window.map.visible.text.your.journal.couldn.t.read.the = ఈ రోజు ఉంచిన లొకేషన్‌ను మీ జర్నల్ చదవలేకపోయింది.
+journal.window.map.visible.text.your.journal.couldn.t.read.the = ఆ రోజు నిల్వ చేసిన లొకేషన్‌ను మీ జర్నల్ చదవలేకపోయింది.
 
-journal.window.map.visible.text.your.journal.draws.this.from.the = మీ జర్నల్ దీన్ని మీ ఫోన్ పంపిన కొలతల నుండి గీస్తుంది, మీ జర్నల్‌తో వచ్చిన పేర్ల నుండి, లేదా మీరు డౌన్‌లోడ్ చేసిన పేర్ల నుండి. ఏ మ్యాప్ సేవనూ ఏమీ అడగదు.
+journal.window.map.visible.text.your.journal.draws.this.from.the = మీ ఫోన్ పంపిన కొలతలు, జర్నల్‌తో వచ్చిన లేదా మీరు డౌన్‌లోడ్ చేసిన పేర్లతో జర్నల్ ఈ మ్యాప్‌ను గీస్తుంది. ఏ మ్యాప్ సేవకూ అభ్యర్థన పంపదు.
 
-journal.window.map.visible.text.your.phone.often.reports.an.arrival = మీ ఫోన్ తరచు ముందు రాకను, తర్వాత సందర్శన మొత్తాన్ని నివేదిస్తుంది. రెండు నివేదికలు ఒక సందర్శన.
+journal.window.map.visible.text.your.phone.often.reports.an.arrival = మీ ఫోన్ తరచు ముందు రాకను, తర్వాత సందర్శన మొత్తాన్ని నివేదిస్తుంది. రెండు నివేదికలూ ఒకే సందర్శనకు సంబంధించినవి.
 
 journal.window.map.week.heading = { $date }{ $slot1 }వారం
 
@@ -3754,7 +3784,7 @@ journal.window.map.window.explanation.a.stay.your.journal.worked.out = మీ �
 
 journal.window.map.window.explanation.a.visit.your.phone.reported = మీ ఫోన్ నివేదించిన సందర్శన
 
-journal.window.map.window.explanation.approximate.location.each.reading.is.only = సుమారు లొకేషన్: ప్రతి కొలత కొన్ని కిలోమీటర్‌ల లోపల మాత్రమే సరిపోతుంది, పట్టణానికి పేరు పెట్టడానికి చాలు, భవనానికి కాదు.
+journal.window.map.window.explanation.approximate.location.each.reading.is.only = ఉజ్జాయింపు లొకేషన్: ప్రతి కొలతలో కొన్ని కిలోమీటర్ల తేడా ఉండవచ్చు. పట్టణం గుర్తించడానికి అది చాలు, భవనం గుర్తించడానికి కాదు.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = క్యాలెండర్‌లో ఒక రోజు ఎంచుకోండి.
 
@@ -3770,7 +3800,7 @@ journal.window.map.window.explanation.location.accuracy.couldn.t.be.downloaded =
 
 journal.window.map.window.explanation.location.accuracy.couldn.t.be.saved = లొకేషన్ ఖచ్చితత్వం మీ జర్నల్ ఫోల్డర్‌లో సేవ్ చేయలేకపోయింది.
 
-journal.window.map.window.explanation.location.accuracy.failed.its.file.check = లొకేషన్ ఖచ్చితత్వం ఫైల్ సరిచూపు దాటలేదు. దాన్ని వాడే ముందు మళ్ళీ డౌన్‌లోడ్ చేయండి.
+journal.window.map.window.explanation.location.accuracy.failed.its.file.check = లొకేషన్ ఖచ్చితత్వం ఫైల్‌ను సరిచూసినప్పుడు లోపం కనిపించింది. వాడే ముందు మళ్ళీ డౌన్‌లోడ్ చేయండి.
 
 journal.window.map.window.explanation.location.comes.from.the.solstone.app = లొకేషన్ మీ ఫోన్‌లోని solstone యాప్ నుండి వస్తుంది, మీరు అక్కడ దాన్ని ఆన్ చేసిన తర్వాత. అది స్వీకరించేదంతా మీ జర్నల్‌లోకి వెళ్తుంది, రోజు రోజుకు ఇక్కడ కనిపిస్తుంది.
 
@@ -3786,14 +3816,14 @@ journal.window.map.window.explanation.open.it.in.transcripts.to.see = దాన�
 
 journal.window.map.window.explanation.the.area.with.the.most.days = అత్యధిక రోజులున్న ప్రాంతం
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = ఈ ప్రయాణంలో అత్యధికంగా ఉన్న ప్రాంతం
+journal.window.map.window.explanation.this.trip.s.busiest.area = ఈ ప్రయాణంలో అత్యధిక రోజులున్న ప్రాంతం
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = మీ జర్నల్ ఈ వెర్షన్‌లో లొకేషన్ ఖచ్చితత్వం డౌన్‌లోడ్ లేదు.
 
 journal.window.map.window.explanation.tied.for.the.most.days = అత్యధిక రోజులకు సమానం
 
-journal.window.map.window.explanation.where.two.reports.cover.the.same = రెండు నివేదికలు ఒకే సమయాన్ని కప్పే చోట, గంటలు ఆ సమయాన్ని ఒకసారి లెక్కిస్తాయి.
+journal.window.map.window.explanation.where.two.reports.cover.the.same = రెండు నివేదికల్లో ఒకే సమయం ఉంటే, గంటల లెక్కలో ఆ సమయం ఒక్కసారే చేరుతుంది.
 
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = మీ జర్నల్ ఈ రోజు లొకేషన్‌లోని కొంత భాగాన్ని చదవలేకపోయింది.
 
-journal.window.map.window.explanation.your.watch.gives.only.approximate.location = మీ వాచ్ సుమారు లొకేషన్ మాత్రమే ఇస్తుంది, కాబట్టి దాని కొలతలు పట్టణాన్ని పేరు పెడతాయి, భవనాన్ని కాదు.
+journal.window.map.window.explanation.your.watch.gives.only.approximate.location = మీ వాచ్ ఉజ్జాయింపు లొకేషన్ మాత్రమే ఇస్తుంది. దాని కొలతలు పట్టణాన్ని గుర్తిస్తాయి, భవనాన్ని కాదు.

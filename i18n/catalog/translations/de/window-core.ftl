@@ -3111,7 +3111,7 @@ journal.window.shared.date.format.source.watch = deine Uhr
 
 journal.window.shared.date.format.time.unavailable = Zeit nicht verfügbar
 
-journal.window.shared.date.nav.accessible.name.change.date.level = Datumsebene ändern
+journal.window.shared.date.nav.accessible.name.change.date.level = Zeitebene wechseln
 
 journal.window.shared.date.nav.accessible.name.go.to.today = zu heute gehen
 
@@ -3119,7 +3119,7 @@ journal.window.shared.date.nav.accessible.name.next = weiter
 
 journal.window.shared.date.nav.accessible.name.next.day = nächster Tag
 
-journal.window.shared.date.nav.accessible.name.previous = vorherige
+journal.window.shared.date.nav.accessible.name.previous = zurück
 
 journal.window.shared.date.nav.accessible.name.previous.day = vorheriger Tag
 
@@ -3130,8 +3130,8 @@ journal.window.shared.date.nav.days.counting = Tage werden noch gezählt…
 journal.window.shared.date.nav.days.loading = Tage werden geladen…
 
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
-        [one] 1 Tag konnte nicht gezählt werden. es wird noch versucht.
-       *[other] { $count } Tage konnten nicht gezählt werden. es wird noch versucht.
+        [one] 1 Tag konnte nicht gezählt werden. die Zählung läuft weiter.
+       *[other] { $count } Tage konnten nicht gezählt werden. die Zählung läuft weiter.
     }
 
 journal.window.shared.date.nav.months.label.april = April
@@ -3168,21 +3168,21 @@ journal.window.shared.date.nav.visible.text.try.again = erneut versuchen
 
 journal.window.shared.date.nav.week.current = Diese Woche
 
-journal.window.shared.date.nav.week.headline.month.day = Woche von{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.shared.date.nav.week.headline.month.day = Woche ab{ $slot1 }{ $day }.{ $slot2 }{ $month }
 
-journal.window.shared.date.nav.week.option.month.day = Woche von{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.shared.date.nav.week.option.month.day = Woche ab{ $slot1 }{ $day }.{ $slot2 }{ $month }
 
 journal.window.shared.date.nav.week.previous = Letzte Woche
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = es konnte nicht geladen werden, welche Tage Material haben.
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = es ließ sich nicht laden, an welchen Tagen es Inhalte gibt.
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = es konnte nicht geladen werden, welche Monate Material haben.
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = es ließ sich nicht laden, in welchen Monaten es Inhalte gibt.
 
 journal.window.shared.day.grid.calendar.year = { $year }{ $slot1 }Kalender
 
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
-journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, Zusammenfassung ausstehend
+journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, Zusammenführung steht aus
 
 journal.window.shared.day.grid.range.anchor = beendet den Bereich von{ $slot1 }{ $start_day }
 
@@ -3198,13 +3198,13 @@ journal.window.shared.day.grid.visible.text.none = nichts
 
 journal.window.shared.day.grid.visible.text.open = öffnen →
 
-journal.window.shared.day.grid.visible.text.pending.rollup = ausstehende Zusammenfassung
+journal.window.shared.day.grid.visible.text.pending.rollup = Zusammenführung steht aus
 
 journal.window.shared.day.grid.visible.text.yes = ja
 
 journal.window.shared.diagnostic.console.reason.code = Ursachencode
 
-journal.window.shared.diagnostic.console.server.reason = Server-Grund
+journal.window.shared.diagnostic.console.server.reason = Grund laut Server
 
 journal.window.shared.diagnostic.console.visible.text.http = · HTTP
 
@@ -3220,28 +3220,28 @@ journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
 }
 
 journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
-    [one] Äußerungen, die du beigebracht hast: { $count }
-   *[other] Äußerungen, die du beigebracht hast: { $count }
+    [one] beigebrachte Äußerung: { $count }
+   *[other] beigebrachte Äußerungen: { $count }
 }
 
 journal.window.shared.gate.drawer.median.length = Medianlänge
 
 journal.window.shared.gate.drawer.open.label = warum noch nicht?
 
-journal.window.shared.gate.drawer.statement.median.required.seconds = mediane Äußerungslänge { $observed } s, braucht { $minimum } s
+journal.window.shared.gate.drawer.statement.median.required.seconds = mediane Äußerungslänge { $observed } s, erforderlich: { $minimum } s
 
 journal.window.shared.gate.drawer.statement.median.seconds = mediane Äußerungslänge { $observed } s
 
 journal.window.shared.gate.drawer.statement.median.unavailable = mediane Äußerungslänge k. A.
 
-journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = mediane Äußerungslänge k. A., braucht { $minimum } s
+journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = mediane Äußerungslänge k. A., erforderlich: { $minimum } s
 
 journal.window.shared.gate.drawer.statements.observed.and.required.count = { $quantity ->
-        [one] { $observed } längere Äußerung bisher, braucht { $minimum_quantity ->
+        [one] { $observed } längere Äußerung bisher, erforderlich: { $minimum_quantity ->
         [one] { $minimum }
        *[other] { $minimum }
     }
-       *[other] { $observed } längere Äußerungen bisher, braucht { $minimum_quantity ->
+       *[other] { $observed } längere Äußerungen bisher, erforderlich: { $minimum_quantity ->
         [one] { $minimum }
        *[other] { $minimum }
     }
@@ -3252,15 +3252,15 @@ journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
        *[other] { $observed } längere Äußerungen bisher
     }
 
-journal.window.shared.gate.drawer.threshold = braucht { $threshold }
+journal.window.shared.gate.drawer.threshold = erforderlich: { $threshold }
 
-journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = wähle längere Äußerungen, wenn du deine Stimme anlernst.
+journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = wähle längere Äußerungen, wenn du dem Journal deine Stimme beibringst.
 
 journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = wähle Äußerungen, in denen nur du sprichst.
 
 journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = bring noch ein paar deiner längeren Äußerungen bei.
 
-journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = Stimm-Muster ist noch zu weit gestreut
+journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = Stimm-Muster streut noch zu stark
 
 journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = du hast genug beigebracht, um deine Stimme zu speichern.
 
@@ -3308,7 +3308,7 @@ journal.window.shared.question.visible.text.cancel = abbrechen
 
 journal.window.shared.question.visible.text.name = Name
 
-journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
+journal.window.shared.report.error.journal.version = Journal{ $slot1 }{ $version }
 
 journal.window.shared.report.error.status.text.your.versions = deine Versionen
 
@@ -3336,7 +3336,7 @@ journal.window.shared.status.pane.accessible.label.browser.notifications.enabled
 
 journal.window.shared.status.pane.accessible.label.enable.browser.notifications = Browser-Benachrichtigungen aktivieren
 
-journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = Benachrichtigungen blockiert. in den Browsereinstellungen aktualisieren
+journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = Benachrichtigungen blockiert. ändere das in den Browsereinstellungen
 
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
         [one] vor { $count } Tag
@@ -3376,19 +3376,19 @@ journal.window.shared.status.pane.automatic.held = Aktualisierungen werden zurü
 
 journal.window.shared.status.pane.automatic.installs = wird automatisch installiert
 
-journal.window.shared.status.pane.automatic.paused = automatische Aktualisierungen stoppten nach zwei Versuchen, die nicht funktioniert haben.
+journal.window.shared.status.pane.automatic.paused = automatische Aktualisierungen wurden nach zwei fehlgeschlagenen Versuchen gestoppt.
 
 journal.window.shared.status.pane.automatic.retry = erneut versuchen
 
 journal.window.shared.status.pane.automatic.updates = aktualisiert automatisch
 
-journal.window.shared.status.pane.capture.device.attention = { $device } braucht Aufmerksamkeit
+journal.window.shared.status.pane.capture.device.attention = Handlungsbedarf bei { $device }
 
-journal.window.shared.status.pane.capture.last.reached.day = was es hinzufügt, hat dein Journal seit { $since_day } nicht erreicht.
+journal.window.shared.status.pane.capture.last.reached.day = seit { $since_day } ist nichts, was dieses Gerät hinzufügt, in deinem Journal angekommen.
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-        [one] und { $count } mehr braucht Aufmerksamkeit
-       *[other] und { $count } mehr brauchen Aufmerksamkeit
+        [one] und bei { $count } weiteren Gerät besteht Handlungsbedarf
+       *[other] und bei { $count } weiteren Geräten besteht Handlungsbedarf
     }
 
 journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
@@ -3458,25 +3458,25 @@ journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
        *[other] zuletzt vor { $count } Wochen abgelehnt
     }
 
-journal.window.shared.status.pane.security.device.update.version = bei der solstone-App auf { $device_name } fehlt eine Sicherheitskorrektur (aktualisieren auf { $fixed_version }).
+journal.window.shared.status.pane.security.device.update.version = der solstone-App auf { $device_name } fehlt eine Sicherheitskorrektur (aktualisiere auf { $fixed_version }).
 
 journal.window.shared.status.pane.security.journal.update.version = deinem Journal fehlt eine Sicherheitskorrektur (aktualisiere auf { $fixed_version }).
 
 journal.window.shared.status.pane.security.restart = starte dein Journal neu
 
-journal.window.shared.status.pane.security.unnamed.device.update.version = der solstone-App auf einem deiner Geräte fehlt eine Sicherheitskorrektur (aktualisieren auf { $fixed_version }).
+journal.window.shared.status.pane.security.unnamed.device.update.version = der solstone-App auf einem deiner Geräte fehlt eine Sicherheitskorrektur (aktualisiere auf { $fixed_version }).
 
-journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ein Gerät erreicht dein Journal nicht.
+journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ein Gerät kann sich nicht mit deinem Journal verbinden.
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = ein Gerät braucht Aufmerksamkeit
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aktualisiere oder starte es auf jenem Gerät neu, dann hebt ein gültiger Upload das auf.
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aktualisiere oder starte die App dort neu. Ein gültiger Upload entfernt den Hinweis.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = Browser-Benachrichtigungen aktiviert
 
 journal.window.shared.status.pane.tooltip.enable.browser.notifications = Browser-Benachrichtigungen aktivieren
 
-journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = Benachrichtigungen blockiert. in den Browsereinstellungen aktualisieren
+journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = Benachrichtigungen blockiert. ändere das in den Browsereinstellungen
 
 journal.window.shared.status.pane.update.just.now = gerade eben aktualisiert
 
@@ -3514,11 +3514,11 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = aus einem Paket installiert. um Aktualisierungen über das Aktualisierungsprogramm deines Systems zu bekommen, füge das solstone-Repository hinzu: { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = vunbekannt · auf dem neuesten Stand
+journal.window.shared.status.pane.version.unknown.up.to.date = Version unbekannt · auf dem neuesten Stand
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }Aktualisierung verfügbar (v{ $available_version }){ $notice_end }
 
-journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } ist installiert und startet, wenn dein Journal das nächste Mal startet
+journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } ist installiert und wird beim nächsten Start deines Journals verwendet
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = eine Sicherheitsaktualisierung ist installiert. starte dein Journal neu, um sie abzuschließen.
 
@@ -3526,7 +3526,7 @@ journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updat
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = Gerätestatus ist gerade nicht verfügbar.
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = Geräte fügen deinem Journal hinzu
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = deine Geräte fügen deinem Journal Inhalte hinzu
 
 journal.window.shared.status.pane.visible.text.hide.details = Details ausblenden
 
@@ -3564,7 +3564,7 @@ journal.window.shared.status.pane.window.explanation.a.device.needs.attention = 
 
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = aus einem Paket installiert. Aktualisierungen kommen durchs Aktualisierungsprogramm deines Systems.
 
-journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = installiert über eine Verbindung, die nicht getaktet ist
+journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = wird über eine nicht getaktete Verbindung installiert
 
 journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = einmal am Tag suchen dein Journal und die solstone-App nach einer neuen Version und installieren sie im Hintergrund. dein Journal startet nie von selbst neu.
 
@@ -3586,7 +3586,7 @@ journal.window.shared.websocket.label.connecting = wird verbunden
 
 journal.window.shared.websocket.label.disconnected = getrennt
 
-journal.window.shared.websocket.label.going.in = geht hinein
+journal.window.shared.websocket.label.going.in = Daten gehen ein
 
 journal.window.shared.websocket.label.no.devices.connected = keine Geräte verbunden
 
@@ -3596,13 +3596,13 @@ journal.window.shared.websocket.label.show.details = Details anzeigen
 
 journal.window.shared.websocket.message.last.reconnect.attempt.failed = letzter Neuverbindungsversuch ist fehlgeschlagen.
 
-journal.window.shared.websocket.message.live.updates.connected = Live-Aktualisierungen verbunden
+journal.window.shared.websocket.message.live.updates.connected = Live-Aktualisierungen verfügbar
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = wird neu verbunden. manche Funktionen können sich verzögern
 
-journal.window.shared.websocket.reconnect.failed.history = letzter Wiederverbindungsversuch ist nicht gelungen. letzte Versuche: { $attempt_times }
+journal.window.shared.websocket.reconnect.failed.history = letzter Verbindungsversuch ist fehlgeschlagen. letzte Versuche: { $attempt_times }
 
-journal.window.shared.websocket.reconnect.failed.no.history = der letzte Wiederverbindungsversuch ist nicht gelungen. noch keine Wiederverbindungsversuche aufgezeichnet.
+journal.window.shared.websocket.reconnect.failed.no.history = der letzte Verbindungsversuch ist fehlgeschlagen. noch keine Verbindungsversuche aufgezeichnet.
 
 journal.window.shared.websocket.title.connection.lost = Verbindung verloren
 
@@ -3620,13 +3620,13 @@ journal.window.shell.error.the.pins.request.could.not.be.read = die pins-Anfrage
 
 journal.window.shell.error.unknown.view = unbekannte Ansicht
 
-journal.window.shell.error.view.must.be.a.string = Ansicht muss eine Zeichenkette sein
+journal.window.shell.error.view.must.be.a.string = view muss eine Zeichenkette sein
 
 journal.window.shell.error.your.settings.couldn.t.be.read = deine Einstellungen konnten nicht gelesen werden.
 
-journal.window.shell.guard.authorization.revoked = dieses gekoppelte Gerät ließ sich nicht verwenden, weil es widerrufen wurde.
+journal.window.shell.guard.authorization.revoked = dieses gekoppelte Gerät ließ sich nicht verwenden, weil sein Zugriff widerrufen wurde.
 
-journal.window.shell.guard.authorization.revoked.detail = gekoppeltes Gerät widerrufen
+journal.window.shell.guard.authorization.revoked.detail = Zugriff des gekoppelten Geräts widerrufen
 
 journal.window.shell.guard.authorization.unavailable.detail = Autorisierung des gekoppelten Geräts nicht verfügbar
 
@@ -3638,7 +3638,7 @@ journal.window.shell.guard.form.denied = dein Journal hat diese Anfrage abgewies
 
 journal.window.shell.guard.form.detail = zustandsändernde Anfragen brauchen { $slot1 }
 
-journal.window.shell.guard.host.denied = die Web-App deines Journals lässt sich nur unter { $slot1 }, { $slot2 } oder { $slot3 } auf dem Computer öffnen, auf dem sie läuft.
+journal.window.shell.guard.host.denied = die Web-App deines Journals lässt sich nur auf dessen Computer unter { $slot1 }, { $slot2 } oder { $slot3 } öffnen.
 
 journal.window.shell.guard.host.detail = Host nicht erlaubt
 
@@ -3668,7 +3668,7 @@ journal.window.shell.pin.error.invalid = diese Einstellung konnte nicht gespeich
 
 journal.window.shell.pin.error.save = deine Einstellungen konnten nicht gespeichert werden.
 
-journal.window.shell.presentation.banner = PRÄSENT — Umschalt+P zum Beenden
+journal.window.shell.presentation.banner = PRÄSENTATION — mit Umschalt+P beenden
 
 journal.window.shell.redirect.instruction = Du solltest automatisch zur Ziel-URL weitergeleitet werden: { $destination_link }. Falls nicht, klick den Link.
 
@@ -3696,7 +3696,7 @@ journal.window.shell.uptime = Betriebszeit:
 
 journal.window.shell.version = Version
 
-journal.window.shell.version.unknown = unbekannt
+journal.window.shell.version.unknown = Version unbekannt
 
 journal.window.shell.views = Ansichten
 
@@ -3715,9 +3715,9 @@ journal.window.view.activities.description = was du an jedem Tag getan hast, nac
 
 journal.window.view.activities.label = Aktivitäten
 
-journal.window.view.activities.source = von deinem Journal aufgeschrieben, aus dem, was du geteilt hast
+journal.window.view.activities.source = dein Journal schreibt sie aus dem auf, was du geteilt hast
 
-journal.window.view.agents.description = einen Agenten verbinden, der dein Journal liest und durchsucht, im Rahmen dessen, was du wählst
+journal.window.view.agents.description = verbinde einen Agenten, der dein Journal nach deinen Vorgaben liest und durchsucht
 
 journal.window.view.agents.label = Agenten
 
@@ -3740,7 +3740,7 @@ journal.window.view.body.date.one = Messwert
 
 journal.window.view.body.date.other = Messwerte
 
-journal.window.view.body.description = Schlaf, Trainings und Puls-Messwerte
+journal.window.view.body.description = Schlaf, Trainings und Herzmesswerte
 
 journal.window.view.body.label = Körper
 
@@ -3750,13 +3750,13 @@ journal.window.view.curation.description = Änderungen, die dein Journal vorschl
 
 journal.window.view.curation.label = Vorschläge
 
-journal.window.view.curation.source = von deinem Journal vorgeschlagen, während es arbeitet
+journal.window.view.curation.source = dein Journal schlägt sie bei der Verarbeitung vor
 
-journal.window.view.entities.description = Personen, Firmen, Projekte und Werkzeuge, die dein Journal behält, zum Bearbeiten, Zusammenführen oder Ausblenden
+journal.window.view.entities.description = Personen, Firmen, Projekte und Werkzeuge im Journal, zum Bearbeiten, Zusammenführen oder Ausblenden
 
 journal.window.view.entities.label = Entitäten
 
-journal.window.view.entities.source = Namen, die dein Journal in dem, was es behält, gefunden hat
+journal.window.view.entities.source = Namen, die dein Journal in seinen Inhalten gefunden hat
 
 journal.window.view.health.description = ob dein Journal mithält: Verarbeitung, Geräte, Fehler
 
@@ -3764,17 +3764,17 @@ journal.window.view.health.label = Zustand
 
 journal.window.view.health.source = die eigenen Prüfungen deines Journals
 
-journal.window.view.home.description = heute und gestern, aufgeschrieben und alles, was dein Journal von dir braucht
+journal.window.view.home.description = was heute und gestern passiert ist und was dein Journal von dir braucht
 
 journal.window.view.home.label = Start
 
-journal.window.view.home.source = von deinem Journal aus allem darin geschrieben
+journal.window.view.home.source = dein Journal schreibt es aus allem, was es enthält
 
-journal.window.view.import.description = Chats, Kalender, Notizen, Audio und Trainings hereinholen
+journal.window.view.import.description = Chats, Kalender, Notizen, Audio und Trainings importieren
 
 journal.window.view.import.label = Import
 
-journal.window.view.import.source = Dateien, die du einbringst
+journal.window.view.import.source = Dateien, die du importierst
 
 journal.window.view.map.date.count = { $quantity ->
         [one] 1 Datensatz
@@ -3791,11 +3791,11 @@ journal.window.view.map.description = wo du warst, Tag für Tag, und die Orte, d
 
 journal.window.view.map.label = Karte
 
-journal.window.view.map.source = von der solstone-App auf deinem Telefon, sobald der Ort dort an ist
+journal.window.view.map.source = von der solstone-App auf deinem Telefon, sobald dort die Ortserfassung aktiv ist
 
 journal.window.view.more.label = mehr
 
-journal.window.view.network.description = ein Telefon oder einen Computer koppeln und wie deine Geräte dein Journal erreichen
+journal.window.view.network.description = koppel ein Telefon oder einen Computer und sieh, wie deine Geräte dein Journal erreichen
 
 journal.window.view.network.label = Netzwerk
 
@@ -3828,27 +3828,27 @@ journal.window.view.speakers.date.one = Segment
 
 journal.window.view.speakers.date.other = Segmente
 
-journal.window.view.speakers.description = die Stimmen in deinem Audio: bring deine bei, benenne andere, korrigiere, wer was gesagt hat
+journal.window.view.speakers.description = Stimmen im Audio: deine beibringen, andere benennen und korrigieren, wer was gesagt hat
 
 journal.window.view.speakers.label = Sprecher
 
 journal.window.view.speakers.source = Stimmen im Audio, das du geteilt hast
 
-journal.window.view.stats.description = wie viel dein Journal hält und wie viel Verarbeitung es geleistet hat
+journal.window.view.stats.description = wie viel dein Journal speichert und wie viel es verarbeitet hat
 
 journal.window.view.stats.label = Statistiken
 
-journal.window.view.stats.source = die eigenen Anzahlen deines Journals
+journal.window.view.stats.source = die Zählungen deines Journals
 
-journal.window.view.support.description = eine Meldung erstellen oder eine verfolgen, die du erstellt hast
+journal.window.view.support.description = eine Meldung erstellen oder ihren Status verfolgen
 
 journal.window.view.support.label = Support
 
-journal.window.view.thinking.description = wo das Denken passiert, und jeder Lauf
+journal.window.view.thinking.description = wo das Denken stattfindet und welche Läufe es gab
 
 journal.window.view.thinking.label = Denken
 
-journal.window.view.thinking.source = auf dem Computer deines Journals, auf der von { $slot1 } betriebenen vertraulichen Verarbeitung oder mit deinem eigenen Modell
+journal.window.view.thinking.source = auf dem Computer deines Journals, per vertraulicher Verarbeitung von { $slot1 } oder mit deinem eigenen Modell
 
 journal.window.view.transcripts.date.count = { $quantity ->
         [one] 1 Segment
@@ -3861,17 +3861,17 @@ journal.window.view.transcripts.date.one = Segment
 
 journal.window.view.transcripts.date.other = Segmente
 
-journal.window.view.transcripts.description = was gesagt wurde und auf dem Bildschirm, Moment für Moment, mit dem Audio
+journal.window.view.transcripts.description = was gesagt und auf dem Bildschirm gezeigt wurde, Moment für Moment, mit Ton
 
 journal.window.view.transcripts.label = Transkripte
 
 journal.window.view.transcripts.source = von deinem Mikrofon und Bildschirm über die solstone-App und aus Importen
 
-journal.window.view.year.description = ein ganzes Jahr auf einmal: jeder Tag, und jeder Ort und jeder Name pro Woche
+journal.window.view.year.description = ein ganzes Jahr im Überblick: alle Tage sowie Orte und Namen nach Wochen
 
 journal.window.view.year.label = Jahr
 
-journal.window.view.year.source = gezählt aus dem, was dein Journal behält
+journal.window.view.year.source = aus den Inhalten deines Journals gezählt
 
 journal.window.year.copy.days.days = Tage
 
@@ -3879,7 +3879,7 @@ journal.window.year.copy.days.lede.each.square.is.a.day.colored = jedes Quadrat 
 
 journal.window.year.copy.empty.action.see.your.sources = deine Quellen ansehen
 
-journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = sobald dein Journal Aktivitäten, Orte oder Namen für einen Tag hat, erscheint sein Jahr hier.
+journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ein Jahr erscheint hier, sobald dein Journal für einen Tag Aktivitäten, Orte oder Namen enthält.
 
 journal.window.year.copy.empty.nothing.here.yet = hier ist noch nichts.
 
@@ -3893,21 +3893,21 @@ journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = Na
 
 journal.window.year.copy.other.names.other.names = andere Namen
 
-journal.window.year.copy.peek.hint.choose.a.row.or.a.week = wähle eine Zeile oder eine Woche darauf, um ihre Tage zu sehen.
+journal.window.year.copy.peek.hint.choose.a.row.or.a.week = wähle eine Zeile oder eine Woche in der Zeile, um die Tage zu sehen.
 
 journal.window.year.copy.places.places = Orte
 
-journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = Orte sind nicht aufgeführt: die Ortsnamen, die mit deinem Journal kommen, konnten nicht gelesen werden.
+journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = keine Orte aufgeführt: die mit deinem Journal gelieferten Ortsnamen waren nicht lesbar.
 
 journal.window.year.copy.retry.try.again = erneut versuchen
 
 journal.window.year.copy.step.label.other.years = andere Jahre
 
-journal.window.year.copy.switch.label.how.to.see.this.year = wie du dieses Jahr siehst
+journal.window.year.copy.switch.label.how.to.see.this.year = Ansicht für dieses Jahr
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = jede Zeile ist ein Ort oder ein Name, den dein Journal gefunden hat. jedes Quadrat ist eine Woche, gefärbt danach, an wie vielen Tagen dieser Woche der Ort oder der Name vorkommt. die Zeilen stehen in der Reihenfolge, in der sie zuerst erscheinen.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = jede Zeile zeigt einen Ort oder Namen aus deinem Journal, jedes Quadrat eine Woche. die Farbe zeigt, an wie vielen Tagen der Ort oder Name vorkam. die Zeilen sind nach dem ersten Vorkommen sortiert.
 
-journal.window.year.copy.threads.threads = Stränge
+journal.window.year.copy.threads.threads = Verläufe
 
 journal.window.year.copy.title.year = Jahr
 
@@ -3956,8 +3956,8 @@ journal.window.year.source.or.date.unit.label.record = Datensatz
 journal.window.year.source.or.date.unit.label.records = Datensätze
 
 journal.window.year.thread.cell.week.days = { $days_quantity ->
-        [one] { $thread_name }, Woche von { $week_start }: { $days_count } Tag
-       *[other] { $thread_name }, Woche von { $week_start }: { $days_count } Tage
+        [one] { $thread_name }, Woche ab { $week_start }: { $days_count } Tag
+       *[other] { $thread_name }, Woche ab { $week_start }: { $days_count } Tage
     }
 
 journal.window.year.thread.days.in.year = { $days_quantity ->

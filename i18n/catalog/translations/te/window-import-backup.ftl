@@ -36,80 +36,80 @@ journal.window.backup.age.backup.failed.week =
        *[other] బ్యాకప్ ప్రయత్నం { $count } వారాల క్రితం విఫలమైంది
     }
 
-journal.window.backup.age.check.failed.clock = నమూనా సరిచూపు విఫలమైంది · { $recorded_at }
+journal.window.backup.age.check.failed.clock = నమూనా తనిఖీ విఫలమైంది · { $recorded_at }
 
 journal.window.backup.age.check.failed.day =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } రోజు క్రితం విఫలమైంది
-       *[other] నమూనా సరిచూపు { $count } రోజుల క్రితం విఫలమైంది
+        [one] నమూనా తనిఖీ { $count } రోజు క్రితం విఫలమైంది
+       *[other] నమూనా తనిఖీ { $count } రోజుల క్రితం విఫలమైంది
     }
 
 journal.window.backup.age.check.failed.hour =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } గంట క్రితం విఫలమైంది
-       *[other] నమూనా సరిచూపు { $count } గంటల క్రితం విఫలమైంది
+        [one] నమూనా తనిఖీ { $count } గంట క్రితం విఫలమైంది
+       *[other] నమూనా తనిఖీ { $count } గంటల క్రితం విఫలమైంది
     }
 
 journal.window.backup.age.check.failed.minute =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } నిమిషం క్రితం విఫలమైంది
-       *[other] నమూనా సరిచూపు { $count } నిమిషాల క్రితం విఫలమైంది
+        [one] నమూనా తనిఖీ { $count } నిమిషం క్రితం విఫలమైంది
+       *[other] నమూనా తనిఖీ { $count } నిమిషాల క్రితం విఫలమైంది
     }
 
 journal.window.backup.age.check.failed.month =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } నెల క్రితం విఫలమైంది
-       *[other] నమూనా సరిచూపు { $count } నెలల క్రితం విఫలమైంది
+        [one] నమూనా తనిఖీ { $count } నెల క్రితం విఫలమైంది
+       *[other] నమూనా తనిఖీ { $count } నెలల క్రితం విఫలమైంది
     }
 
 journal.window.backup.age.check.failed.second =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } సెకను క్రితం విఫలమైంది
-       *[other] నమూనా సరిచూపు { $count } సెకన్ల క్రితం విఫలమైంది
+        [one] నమూనా తనిఖీ { $count } సెకను క్రితం విఫలమైంది
+       *[other] నమూనా తనిఖీ { $count } సెకన్ల క్రితం విఫలమైంది
     }
 
 journal.window.backup.age.check.failed.week =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } వారం క్రితం విఫలమైంది
-       *[other] నమూనా సరిచూపు { $count } వారాల క్రితం విఫలమైంది
+        [one] నమూనా తనిఖీ { $count } వారం క్రితం విఫలమైంది
+       *[other] నమూనా తనిఖీ { $count } వారాల క్రితం విఫలమైంది
     }
 
-journal.window.backup.age.check.skipped.clock = నమూనా సరిచూపు నడవలేకపోయింది · { $recorded_at }
+journal.window.backup.age.check.skipped.clock = నమూనా తనిఖీ నడవలేకపోయింది · { $recorded_at }
 
 journal.window.backup.age.check.skipped.day =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } రోజు క్రితం నడవలేదు
-       *[other] నమూనా సరిచూపు { $count } రోజుల క్రితం నడవలేదు
+        [one] నమూనా తనిఖీ { $count } రోజు క్రితం నడవలేదు
+       *[other] నమూనా తనిఖీ { $count } రోజుల క్రితం నడవలేదు
     }
 
 journal.window.backup.age.check.skipped.hour =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } గంట క్రితం నడవలేదు
-       *[other] నమూనా సరిచూపు { $count } గంటల క్రితం నడవలేదు
+        [one] నమూనా తనిఖీ { $count } గంట క్రితం నడవలేదు
+       *[other] నమూనా తనిఖీ { $count } గంటల క్రితం నడవలేదు
     }
 
 journal.window.backup.age.check.skipped.minute =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } నిమిషం క్రితం నడవలేదు
-       *[other] నమూనా సరిచూపు { $count } నిమిషాల క్రితం నడవలేదు
+        [one] నమూనా తనిఖీ { $count } నిమిషం క్రితం నడవలేదు
+       *[other] నమూనా తనిఖీ { $count } నిమిషాల క్రితం నడవలేదు
     }
 
 journal.window.backup.age.check.skipped.month =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } నెల క్రితం నడవలేదు
-       *[other] నమూనా సరిచూపు { $count } నెలల క్రితం నడవలేదు
+        [one] నమూనా తనిఖీ { $count } నెల క్రితం నడవలేదు
+       *[other] నమూనా తనిఖీ { $count } నెలల క్రితం నడవలేదు
     }
 
 journal.window.backup.age.check.skipped.second =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } సెకను క్రితం నడవలేదు
-       *[other] నమూనా సరిచూపు { $count } సెకన్ల క్రితం నడవలేదు
+        [one] నమూనా తనిఖీ { $count } సెకను క్రితం నడవలేదు
+       *[other] నమూనా తనిఖీ { $count } సెకన్ల క్రితం నడవలేదు
     }
 
 journal.window.backup.age.check.skipped.week =
     { $quantity ->
-        [one] నమూనా సరిచూపు { $count } వారం క్రితం నడవలేదు
-       *[other] నమూనా సరిచూపు { $count } వారాల క్రితం నడవలేదు
+        [one] నమూనా తనిఖీ { $count } వారం క్రితం నడవలేదు
+       *[other] నమూనా తనిఖీ { $count } వారాల క్రితం నడవలేదు
     }
 
 journal.window.backup.age.elapsed.clock = { $recorded_at }
@@ -156,8 +156,8 @@ journal.window.backup.consent.destination.backup.only.days =
 
 journal.window.backup.consent.teardown.backup.only.days =
     { $days_quantity ->
-        [one] మీ జర్నల్‌లో { $days } రోజు ({ $backup_size }) ఈ బ్యాకప్‌లో మాత్రమే ఉంది. బ్యాకప్‌ను తొలగించడం దాన్ని అన్ని చోట్లా, శాశ్వతంగా తొలగిస్తుంది.
-       *[other] మీ జర్నల్‌లో { $days } రోజులు ({ $backup_size }) ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయి. బ్యాకప్‌ను తొలగించడం వాటిని అన్ని చోట్లా, శాశ్వతంగా తొలగిస్తుంది.
+        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
+       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
     }
 
 journal.window.backup.copy.action.labels.backup.now = ఇప్పుడే బ్యాకప్ చేయండి
@@ -168,9 +168,9 @@ journal.window.backup.copy.action.labels.change.destination = గమ్యం �
 
 journal.window.backup.copy.action.labels.check.cleanup = మళ్ళీ సరిచూడండి
 
-journal.window.backup.copy.action.labels.cleanup.blocked = ఒక జర్నల్ పని ఆగిందని నిర్ధారించలేకపోయింది. బ్యాకప్ చర్యలు కొనసాగే ముందు ఈ పని ఆగాలి.
+journal.window.backup.copy.action.labels.cleanup.blocked = జర్నల్ పని ఆగిందో లేదో నిర్ధారించలేకపోయాం. బ్యాకప్ చర్యలు కొనసాగాలంటే ఆ పని ఆగాలి.
 
-journal.window.backup.copy.action.labels.cleanup.checking = బ్యాకప్ అందుబాటు సరిచూస్తోంది
+journal.window.backup.copy.action.labels.cleanup.checking = బ్యాకప్ అందుబాటులో ఉందో లేదో సరిచూస్తోంది…
 
 journal.window.backup.copy.action.labels.cleanup.contended = ఒక క్షణంలో మళ్ళీ సరిచూడండి.
 
@@ -192,7 +192,7 @@ journal.window.backup.copy.action.labels.restore = రీస్టోర్ చ�
 
 journal.window.backup.copy.action.labels.resume = బ్యాకప్ కొనసాగించండి
 
-journal.window.backup.copy.action.labels.rotate.key = రికవరీ కీని మళ్ళీ తయారు చేయండి
+journal.window.backup.copy.action.labels.rotate.key = రికవరీ కీని మార్చండి
 
 journal.window.backup.copy.action.labels.save.destination = గమ్యం సేవ్ చేయండి
 
@@ -200,7 +200,7 @@ journal.window.backup.copy.action.labels.save.retention = నిలుపుద�
 
 journal.window.backup.copy.action.labels.start = మొదలుపెట్టండి
 
-journal.window.backup.copy.action.labels.teardown = బ్యాకప్ ఆఫ్ చేయండి & తొలగించండి
+journal.window.backup.copy.action.labels.teardown = బ్యాకప్‌ను ఆఫ్ చేసి తుడిచివేయండి
 
 journal.window.backup.copy.action.labels.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -208,7 +208,7 @@ journal.window.backup.copy.action.labels.understand = నాకు అర్థ�
 
 journal.window.backup.copy.action.labels.view.key = రికవరీ కీ చూడండి
 
-journal.window.backup.copy.brand.lock = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్, మీదే.
+journal.window.backup.copy.brand.lock = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్‌గా ఉంటుంది. అది మీకు మాత్రమే చెందుతుంది.
 
 journal.window.backup.copy.confirm.escape = కీని మళ్ళీ చూడండి
 
@@ -220,7 +220,7 @@ journal.window.backup.copy.destination.edit.confirm.action = కొత్త గ
 
 journal.window.backup.copy.destination.edit.confirm.days.unavailable = మీ జర్నల్‌లోని ఎన్ని రోజులు ఆ బ్యాకప్‌లో మాత్రమే ఉన్నాయో ఇప్పుడు సరిచూడలేం.
 
-journal.window.backup.copy.destination.edit.confirm.lead = మీ ప్రస్తుత బ్యాకప్ అక్కడే, ముట్టుకోకుండా ఉంటుంది. మీరు మార్చిన తర్వాత మీ జర్నల్ దానికి బ్యాకప్ చేయదు, దాని నుండి రీస్టోర్ కూడా చేయదు.
+journal.window.backup.copy.destination.edit.confirm.lead = మీ ప్రస్తుత బ్యాకప్ అక్కడే ఉంటుంది. దానిలో ఏమీ మారదు. గమ్యం మార్చాక మీ జర్నల్ అక్కడ బ్యాకప్ చేయదు, అక్కడి నుంచి రీస్టోర్ చేయదు.
 
 journal.window.backup.copy.destination.edit.confirm.title = కొత్త చోట బ్యాకప్ చేయాలా?
 
@@ -258,7 +258,7 @@ journal.window.backup.copy.destination.field.labels.b2.application.key = అప�
 
 journal.window.backup.copy.destination.field.labels.b2.key.id = కీ ఐడీ
 
-journal.window.backup.copy.destination.field.labels.backend = బ్యాకెండ్
+journal.window.backup.copy.destination.field.labels.backend = backend
 
 journal.window.backup.copy.destination.field.labels.repository = రిపోజిటరీ
 
@@ -266,13 +266,13 @@ journal.window.backup.copy.destination.field.labels.secret.access.key = రహ�
 
 journal.window.backup.copy.destination.modes.byo.desc = మీ బకెట్, మీ క్రెడెన్షియల్స్. డిఫాల్ట్.
 
-journal.window.backup.copy.destination.modes.byo.note = { $slot1 } పాత్‌లో ఎప్పుడూ ఉండదు.
+journal.window.backup.copy.destination.modes.byo.note = ఈ ప్రక్రియలో { $slot1 } ఎప్పుడూ భాగం కాదు.
 
 journal.window.backup.copy.destination.modes.byo.title = మీ స్వంతం
 
 journal.window.backup.copy.destination.modes.hosted.cta = బ్యాకప్ సెటప్ చేయండి →
 
-journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } పరికరం బయటి భాగం మీ కోసం నడుపుతుంది.
+journal.window.backup.copy.destination.modes.hosted.desc = మీ పరికరం బయట జరిగే భాగాన్ని { $slot1 } మీ కోసం నిర్వహిస్తుంది.
 
 journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } ఎప్పుడూ ఉంచేది, మీ పరికరం నుండి బయటకు వెళ్ళే ముందు అక్కడే ఎన్‌క్రిప్ట్ అయిన కాపీ మాత్రమే.
 
@@ -288,17 +288,17 @@ journal.window.backup.copy.destination.reason.labels.bucket.not.found = ఈ క�
 
 journal.window.backup.copy.destination.reason.labels.locked = గమ్యం బిజీగా ఉంది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.destination.reason.labels.repo.exists = గమ్యం అందుతోంది, ఇప్పటికే సెటప్ అయి ఉంది.
+journal.window.backup.copy.destination.reason.labels.repo.exists = గమ్యానికి కనెక్ట్ చేయవచ్చు. అది ఇప్పటికే సెటప్ అయింది.
 
-journal.window.backup.copy.destination.reason.labels.repo.missing = గమ్యం అందుతోంది, సెటప్ కావాలి.
+journal.window.backup.copy.destination.reason.labels.repo.missing = గమ్యానికి కనెక్ట్ చేయవచ్చు. దాన్ని సెటప్ చేయాలి.
 
 journal.window.backup.copy.destination.reason.labels.timeout = గమ్యం స్పందించడానికి ఎక్కువ సేపు పట్టింది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.destination.reason.labels.unreachable = గమ్యం అందలేదు. బ్యాకప్ స్థానం సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.backup.copy.destination.reason.labels.unreachable = గమ్యానికి కనెక్ట్ కాలేకపోయింది. బ్యాకప్ స్థానం సరిచూసి మళ్లీ ప్రయత్నించండి.
 
 journal.window.backup.copy.destination.repository.hint = మీ బకెట్‌కు restic రిపోజిటరీ, ఉదాహరణ { $slot1 }
 
-journal.window.backup.copy.educate.stakes = రీస్టోర్‌కు రెండు కావాలి: మీ రికవరీ కీ, మరియు మీ నిల్వ వివరాలు లేదా సేవల పోర్టల్‌కు సైన్ ఇన్. రికవరీ కీ పోతే, మీ బ్యాకప్‌ను ఎవరూ రీస్టోర్ చేయలేరు. { $slot1 } కూడా కాదు.
+journal.window.backup.copy.educate.stakes = రీస్టోర్ చేయడానికి మీ రికవరీ కీతో పాటు మీ నిల్వ వివరాలు లేదా సేవల పోర్టల్‌లో సైన్-ఇన్ అవసరం. కీ పోతే మీ బ్యాకప్‌ను ఎవరూ రీస్టోర్ చేయలేరు. { $slot1 } కూడా రీస్టోర్ చేయడం సాధ్యం కాదు.
 
 journal.window.backup.copy.error.intro = ముందు రికవరీ కీతో మొదలుపెట్టండి. అయినా విఫలమైతే గమ్యం వివరాలు సరిచూడండి.
 
@@ -308,9 +308,9 @@ journal.window.backup.copy.hosted.location.label = { $slot1 } నిర్వహ
 
 journal.window.backup.copy.hosted.manage.label = సేవల పోర్టల్‌లో మీ బ్యాకప్‌ను నిర్వహించండి →
 
-journal.window.backup.copy.hosted.setup.hint = ఇది { $slot1 } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సెటప్ చేస్తుంది. తెరుచుకునే సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేసి, తర్వాత ఇక్కడికి తిరిగి రండి. మీ జర్నల్ మీ పరికరంలోనే ఉంటుంది; ఎన్‌క్రిప్ట్ అయిన కాపీ మాత్రమే { $slot2 } నడిపే నిల్వకు వెళ్తుంది, { $slot3 } దాన్ని ఎప్పుడూ చదవలేదు.
+journal.window.backup.copy.hosted.setup.hint = ఇది { $slot1 } నిర్వహించే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సెటప్ చేస్తుంది. తెరుచుకునే సేవల పోర్టల్‌లో దాన్ని ఆన్ చేసి ఇక్కడికి తిరిగి రండి. మీ జర్నల్ మీ పరికరంలోనే ఉంటుంది. ఎన్‌క్రిప్ట్ చేసిన కాపీ మాత్రమే { $slot2 } నిర్వహించే నిల్వకు వెళ్తుంది. { $slot3 } ఆ కాపీని ఎప్పటికీ చదవలేరు.
 
-journal.window.backup.copy.intro.bullets.item1 = మీ పరికరంలో ఎన్‌క్రిప్ట్ అయి, బయటకు వెళ్ళే ముందు
+journal.window.backup.copy.intro.bullets.item1 = కాపీ బయటకు వెళ్లకముందే మీ పరికరంలో ఎన్‌క్రిప్ట్ అవుతుంది
 
 journal.window.backup.copy.intro.bullets.item2 = ఎప్పుడూ ఐచ్ఛికం
 
@@ -324,7 +324,7 @@ journal.window.backup.copy.intro.subtitle = మీ జర్నల్ ఎన్�
 
 journal.window.backup.copy.intro.title = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్
 
-journal.window.backup.copy.key.clipboard.caveat = కాపీ చేస్తే మీ రికవరీ కీ క్లిప్‌బోర్డ్‌పై పడుతుంది. సేవ్ చేసిన తర్వాత దాన్ని ఖాళీ చేయండి.
+journal.window.backup.copy.key.clipboard.caveat = కాపీ చేస్తే మీ రికవరీ కీ క్లిప్‌బోర్డ్‌లో ఉంటుంది. కీని సేవ్ చేశాక క్లిప్‌బోర్డ్‌ను ఖాళీ చేయండి.
 
 journal.window.backup.copy.key.continue = కొనసాగించండి
 
@@ -340,9 +340,9 @@ journal.window.backup.copy.key.save.key = రికవరీ కీ సేవ్
 
 journal.window.backup.copy.key.theft.honesty = మీ రికవరీ కీ ఉన్న ఎవరైనా మీ బ్యాకప్‌లోని అంతా చదవగలరు. దాన్ని మాస్టర్ పాస్‌వర్డ్ లాగా ఉంచండి.
 
-journal.window.backup.copy.management.destructive.action = బ్యాకప్ ఆఫ్ చేయండి & తొలగించండి
+journal.window.backup.copy.management.destructive.action = బ్యాకప్‌ను ఆఫ్ చేసి తుడిచివేయండి
 
-journal.window.backup.copy.management.destructive.caption = ఇది మీ బ్యాకప్ అంతా తొలగిస్తుంది. కొత్త బ్యాకప్‌లు తయారు కావు.
+journal.window.backup.copy.management.destructive.caption = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తుడిచివేస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. మీ జర్నల్‌లో ఏమీ మారదు.
 
 journal.window.backup.copy.management.pause.caption = మీరు కొనసాగించే వరకు బ్యాకప్‌లు, నమూనా సరిచూపులు, క్లీనప్, మీడియా బయటికి తరలింపు ఆగుతాయి. మీ బ్యాకప్, కీలు, చరిత్ర అలాగే ఉంటాయి.
 
@@ -364,7 +364,7 @@ journal.window.backup.copy.management.retention.labels.monthly = నెలకు
 
 journal.window.backup.copy.management.retention.labels.weekly = వారానికి
 
-journal.window.backup.copy.management.rotate.key.caption = ఇది మీ రికవరీ కీని భర్తీ చేస్తుంది. పాత కీ పని చేయడం ఆగుతుంది, కాబట్టి మీరు సేవ్ చేసిన ప్రతి కాపీ పనికిరాదు. ఈ పేజీ వదిలే ముందు కొత్తది రాసి పెట్టండి.
+journal.window.backup.copy.management.rotate.key.caption = మీ పాత కీ వెంటనే పనిచేయడం ఆగిపోతుంది. ఇక్కడ కొత్త కీ తయారు చేయడానికి పాతది అవసరం లేదు. ఇప్పటికే ఉన్న బ్యాకప్‌లు అలాగే ఉంటాయి. మళ్లీ అన్నింటినీ బ్యాకప్ చేయకుండానే కొత్త కీతో వాటిని తెరవచ్చు.
 
 journal.window.backup.copy.management.rotate.key.summary = మీ రికవరీ కీని మార్చండి
 
@@ -396,13 +396,13 @@ journal.window.backup.copy.management.status.labels.retention = నిలుప�
 
 journal.window.backup.copy.management.status.labels.setup = మీ రికవరీ కీ సెటప్ చేయండి
 
-journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి delete అని టైప్ చేయండి
+journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి erase అని టైప్ చేయండి
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = ఈ బ్యాకప్‌లో మాత్రమే ఏమి ఉందో ఇప్పుడు ధృవీకరించలేం. బ్యాకప్ తొలగిస్తే, మరెక్కడా లేని మీ జర్నల్ రోజులు పోవచ్చు.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ సరిచూడలేకపోయింది. అలా ఏవైనా ఉంటే, బ్యాకప్‌ను తుడిచివేస్తే అవి శాశ్వతంగా పోతాయి.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = ఇప్పుడు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నది ఏమీ లేదు. ప్రతి రోజు ఇంకా మీ పరికరంలో ఉంది.
+journal.window.backup.copy.management.teardown.gate.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తుడిచివేస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ స్టోరేజ్ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
 
-journal.window.backup.copy.management.teardown.restore.first.action = ముందు అన్నీ రీస్టోర్ చేయండి
+journal.window.backup.copy.management.teardown.restore.first.action = ముందుగా పాత అసలు ప్రతులను రీస్టోర్ చేయండి
 
 journal.window.backup.copy.offload.action.error = మీడియా బయటికి తరలింపు పూర్తి కాలేదు. బ్యాకప్ సెటప్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
@@ -422,7 +422,7 @@ journal.window.backup.copy.offload.actions.save = పరిమితులు �
 
 journal.window.backup.copy.offload.backup.only.label = బ్యాకప్‌లో మాత్రమే ఉంచబడింది
 
-journal.window.backup.copy.offload.disable.note = ఇది ఆగుతుంది. ఇప్పటికే మీ బ్యాకప్‌లో ఉన్న రోజులు అక్కడే ఉంటాయి, కాపాడబడి, రీస్టోర్ చేయగలిగేలా.
+journal.window.backup.copy.offload.disable.note = తొలగించడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే మీ బ్యాకప్‌లో మాత్రమే ఉన్న పాత అసలు ప్రతులు అక్కడే ఎన్‌క్రిప్ట్ అయి ఉంటాయి. వాటిని ఎప్పుడైనా రీస్టోర్ చేయవచ్చు.
 
 journal.window.backup.copy.offload.enable.hint = బ్యాకప్ ధృవీకరణ తర్వాత ఎంత పాత మీడియా ఈ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
 
@@ -456,7 +456,7 @@ journal.window.backup.copy.offload.labels.last.verify = చివరి ధృ�
 
 journal.window.backup.copy.offload.labels.projected = తీసివేసిన తర్వాత ఈ కంప్యూటర్‌లో
 
-journal.window.backup.copy.offload.labels.proposed = ఈ కంప్యూటర్ నుండి వెళ్ళేందుకు ప్రతిపాదన
+journal.window.backup.copy.offload.labels.proposed = ఈ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
 
 journal.window.backup.copy.offload.labels.raw.media = ఈ కంప్యూటర్‌లో
 
@@ -558,7 +558,7 @@ journal.window.backup.copy.offload.stakes = ఇది తర్వాత, మీ
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = మీడియా బయటికి తరలింపు పాత మీడియాను ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు చేర్చలేకపోయింది.
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = మీడియా బయటికి తరలింపు నడిచే ముందు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు ఇటీవలి సరిగా ఉన్న కాపీ కావాలి.
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = మీడియాను బయటికి తరలించాలంటే ఇటీవలి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ విజయవంతమై ఉండాలి.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = మీడియా బయటికి తరలింపు నడిచే ముందు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సెటప్ పూర్తి కావాలి.
 
@@ -570,7 +570,7 @@ journal.window.backup.copy.offload.stall.reason.labels.locked = మీడియ�
 
 journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = మీడియా బయటికి తరలింపు అనుకోకుండా ఆగింది. బ్యాకప్ నిర్వహణ నడిచిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.failed = బ్యాకప్ ధృవీకరణ విఫలమైంది. మీడియా బయటికి తరలింపు సరిగా ఉన్న ధృవీకరణ కోసం వేచి ఉంటుంది.
+journal.window.backup.copy.offload.stall.reason.labels.verification.failed = బ్యాకప్ ధృవీకరణ విఫలమైంది. అది విజయవంతమయ్యే వరకు మీడియాను బయటికి తరలించదు.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.missing = మీడియా బయటికి తరలింపు స్టార్ట్ కావడానికి ముందు బ్యాకప్ ధృవీకరణ నడవాలి.
 
@@ -584,7 +584,7 @@ journal.window.backup.copy.offload.unavailable.lead = ఇప్పుడు బ�
 
 journal.window.backup.copy.offload.unsupported = ఈ పరికరంలో మీడియా బయటికి తరలింపు అందుబాటులో లేదు.
 
-journal.window.backup.copy.offload.verification.integrity.failed = బ్యాకప్ కాపీ సమగ్రత సరిచూపులో విఫలమైంది, పాడై ఉండవచ్చు.
+journal.window.backup.copy.offload.verification.integrity.failed = బ్యాకప్ కాపీ సమగ్రత తనిఖీలో విఫలమైంది. అది పాడై ఉండవచ్చు.
 
 journal.window.backup.copy.operation.reason.labels.auth.failed = ఆ రికవరీ కీతో బ్యాకప్‌ను తెరవలేదు. ముందు కీని సరిచూడండి, తర్వాత గమ్యం వివరాలు.
 
@@ -600,13 +600,13 @@ journal.window.backup.copy.operation.reason.labels.backup.operation.failed = ఆ
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = బ్యాకప్ పాజ్ అయి ఉంది. దాన్ని కొనసాగించి, మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.operation.reason.labels.backup.unavailable = బ్యాకప్ సేవ అందలేదు. దాన్ని స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = బ్యాకప్ సేవకు కనెక్ట్ కాలేకపోయింది. దాన్ని ప్రారంభించి, మళ్లీ ప్రయత్నించండి.
 
-journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = మీ జర్నల్ రీస్టోర్ అయింది, కానీ దాని నుండి మీ శరీరం చరిత్ర మళ్ళీ తయారు కాలేదు. రీస్టోర్ ముగింపు కాలేదు.
+journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = మీ జర్నల్ రీస్టోర్ అయింది. కానీ దాని నుంచి మీ శరీర డేటా చరిత్రను తిరిగి తయారు చేయలేకపోయింది. రీస్టోర్ పూర్తికాలేదు.
 
 journal.window.backup.copy.operation.reason.labels.broker.error = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడగలిగే సెట్టింగ్‌లు ఇవ్వలేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.operation.reason.labels.broker.unreachable = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ అందలేదు. కనెక్షన్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.backup.copy.operation.reason.labels.broker.unreachable = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు కనెక్ట్ కాలేకపోయింది. కనెక్షన్ సరిచూసి, మళ్లీ ప్రయత్నించండి.
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = బ్యాకప్ పని ఆగిందని నిర్ధారించలేకపోయింది. మిగతా బ్యాకప్ చర్యలు వేచి ఉన్నాయి.
 
@@ -646,7 +646,7 @@ journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = అ�
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = ఆ గమ్యంలో బ్యాకప్ రిపోజిటరీ దొరకలేదు.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = రిపోజిటరీ { $slot1 } లేదా { $slot2 } తో మొదలుకావాలి, మీరు ఎంచుకున్న బ్యాకెండ్‌కు సరిపోయేలా (ఉదాహరణకు { $slot3 } లేదా { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = రిపోజిటరీ { $slot1 } లేదా { $slot2 } తో మొదలుకావాలి, మీరు ఎంచుకున్న backend ‌కు సరిపోయేలా (ఉదాహరణకు { $slot3 } లేదా { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = ఆమోదం ఎక్కువ సేపు పట్టింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -680,7 +680,7 @@ journal.window.backup.copy.phase.labels.tearing.down = ఆఫ్ అవుతో
 
 journal.window.backup.copy.restore.expectation = పెద్ద రీస్టోర్ కొంత సేపు పట్టవచ్చు. అది నడుస్తున్నప్పుడు ఈ పేజీ తెరిచి ఉంచవచ్చు.
 
-journal.window.backup.copy.restore.hosted.byo.desc = మీరే తెచ్చే నిల్వ, మీరు ఇచ్చే క్రెడెన్షియల్స్‌తో అందేది.
+journal.window.backup.copy.restore.hosted.byo.desc = మీ స్వంత నిల్వ. మీరు ఇచ్చే క్రెడెన్షియల్స్‌తో దానికి కనెక్ట్ అవుతుంది.
 
 journal.window.backup.copy.restore.hosted.choose.lane = మీరు రీస్టోర్ చేస్తున్న ఎన్‌క్రిప్ట్ చేసిన కాపీ ఎక్కడ ఉంది?
 
@@ -698,7 +698,7 @@ journal.window.backup.copy.restore.hosted.lane.intro = మీ రికవరీ
 
 journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } నుండి రీస్టోర్ చేయండి
 
-journal.window.backup.copy.restore.hosted.operated.desc = { $slot1 } నడిపే నిల్వ, సేవల పోర్టల్ ద్వారా అందేది.
+journal.window.backup.copy.restore.hosted.operated.desc = సేవల పోర్టల్ ద్వారా { $slot1 } నిర్వహించే నిల్వకు కనెక్ట్ అవుతుంది.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = సైన్-ఇన్ విండో తెరవలేదు. మళ్ళీ ప్రయత్నించండి, మీ బ్రౌజర్ దాన్ని అడ్డుకుందో లేదో సరిచూడండి.
 
@@ -710,7 +710,7 @@ journal.window.backup.copy.restore.hosted.state.b = సేవల పోర్ట
 
 journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = { $slot1 } ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆగిన 30 రోజుల తర్వాత ఆ కాపీని తొలగించింది.
 
-journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = మీరు వాడిన సైన్-ఇన్‌కు { $slot1 } ఎన్‌క్రిప్ట్ చేసిన కాపీ ఉంచి లేదు.
+journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 } వద్ద మీరు వాడిన సైన్-ఇన్‌కు ఎన్‌క్రిప్ట్ చేసిన కాపీ లేదు.
 
 journal.window.backup.copy.restore.hosted.status.retryable = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -744,7 +744,7 @@ journal.window.backup.notice.failure.auth.failed = మీ జర్నల్ క
 
 journal.window.backup.notice.failure.binding.invalid = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు మీ జర్నల్ లింక్ నిరాకరించబడింది. వివరాలకు బ్యాకప్ తెరవండి.
 
-journal.window.backup.notice.failure.broker.unreachable = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ అందలేదు. వివరాలకు బ్యాకప్ తెరవండి.
+journal.window.backup.notice.failure.broker.unreachable = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు కనెక్ట్ కాలేకపోయింది. వివరాలకు బ్యాకప్ తెరవండి.
 
 journal.window.backup.notice.failure.hosted.entitlement.inactive = సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ కాలేదు. వివరాలకు బ్యాకప్ తెరవండి.
 
@@ -784,8 +784,8 @@ journal.window.backup.offload.restore.day.accessible.name = ఈ రోజు ర
 
 journal.window.backup.offload.restore.effects =
     { $files_quantity ->
-        [one] ఫైల్‌లు రీస్టోర్ అయ్యాయి: { $files } · ఈ కంప్యూటర్‌కు చేర్చింది: { $size }
-       *[other] ఫైల్‌లు రీస్టోర్ అయ్యాయి: { $files } · ఈ కంప్యూటర్‌కు చేర్చింది: { $size }
+        [one] రీస్టోర్ చేసిన ఫైల్: { $files } · ఈ కంప్యూటర్‌కు చేరిన మొత్తం: { $size }
+       *[other] రీస్టోర్ చేసిన ఫైల్‌లు: { $files } · ఈ కంప్యూటర్‌కు చేరిన మొత్తం: { $size }
     }
 
 journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ సేవ నడవడం లేదు, కాబట్టి బ్యాకప్ స్టార్ట్ కాలేదు. దాన్ని స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.
@@ -794,7 +794,7 @@ journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = అక�
 
 journal.window.backup.response.backup.refusal.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = మీ రికవరీ కీని నిర్ధారించే వరకు బ్యాకప్ ఆన్ కాలేదు.
+journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = బ్యాకప్ ఆన్ చేయాలంటే ముందుగా మీ రికవరీ కీని నిర్ధారించండి.
 
 journal.window.backup.response.backup.refusal.detail.backup.is.disabled = బ్యాకప్ డిసేబుల్ అయి ఉంది
 
@@ -818,9 +818,9 @@ journal.window.backup.response.backup.refusal.detail.nothing.was.saved = ఏమ�
 
 journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = స్వంత నిల్వ బ్యాకప్ ఆన్‌లో లేదు
 
-journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = రిపోజిటరీ బ్యాకెండ్ పేరుతో మొదలు కావాలి
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = రిపోజిటరీ backend  పేరుతో మొదలు కావాలి
 
-journal.window.backup.response.backup.refusal.detail.unsupported.backend = ఈ బ్యాకెండ్‌కు మద్దతు లేదు
+journal.window.backup.response.backup.refusal.detail.unsupported.backend = ఈ backend ‌కు మద్దతు లేదు
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = హోస్ట్ చేసిన రీస్టోర్ సిద్ధం ప్రవాహాన్ని ఉపయోగించండి
 
@@ -852,11 +852,11 @@ journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = అక్కడి బ్యాకప్ ఈ జర్నల్ కీతో తెరవదు
 
-journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = బ్యాకప్ గమ్యం అందుతోంది, సెటప్ కావాలి
+journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = బ్యాకప్ గమ్యానికి కనెక్ట్ చేయవచ్చు. దాన్ని సెటప్ చేయాలి
 
-journal.window.backup.response.destination.result.message.backup.repository.is.reachable = బ్యాకప్ రిపోజిటరీ అందుతోంది
+journal.window.backup.response.destination.result.message.backup.repository.is.reachable = బ్యాకప్ రిపోజిటరీకి కనెక్ట్ చేయవచ్చు
 
-journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = బ్యాకప్ గమ్యం అందలేదు
+journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = బ్యాకప్ గమ్యానికి కనెక్ట్ కాలేకపోయింది
 
 journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly = రిపోజిటరీ లాక్ అయి ఉంది; కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి
 
@@ -902,7 +902,7 @@ journal.window.backup.response.tool.package.mismatch = మీ జర్నల్
 
 journal.window.backup.response.tool.restart.update = అప్‌డేట్ పూర్తి చేయడానికి మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = ఈ టార్గెట్‌లో స్క్రీన్ OCR అందుబాటులో లేదు.
+journal.window.backup.response.tool.screen.ocr.unavailable = ఈ ప్లాట్‌ఫామ్‌లో స్క్రీన్ OCR అందుబాటులో లేదు.
 
 journal.window.backup.response.tool.unsafe.path = మీ జర్నల్ ఇన్‌స్టాల్‌లో ఒక భాగం ఉండాల్సినట్టు లేదు; మీ జర్నల్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
@@ -916,7 +916,7 @@ journal.window.backup.status.activity.active.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: జరుగుతోంది
         [rotate] రికవరీ కీ మార్పు: జరుగుతోంది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: జరుగుతోంది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: జరుగుతోంది
         [restore] రీస్టోర్: జరుగుతోంది
         [prepare] కాపీ సిద్ధం: జరుగుతోంది
        *[approve] ఆర్కైవ్ ఆమోదం: జరుగుతోంది
@@ -926,7 +926,7 @@ journal.window.backup.status.activity.active.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: జరుగుతోంది.
         [rotate] రికవరీ కీ మార్పు: జరుగుతోంది.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: జరుగుతోంది.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: జరుగుతోంది.
         [restore] రీస్టోర్: జరుగుతోంది.
         [prepare] కాపీ సిద్ధం: జరుగుతోంది.
        *[approve] ఆర్కైవ్ ఆమోదం: జరుగుతోంది.
@@ -936,7 +936,7 @@ journal.window.backup.status.activity.cancelled.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: రద్దు అయింది
         [rotate] రికవరీ కీ మార్పు: రద్దు అయింది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: రద్దు అయింది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: రద్దు అయింది
         [restore] రీస్టోర్: రద్దు అయింది
         [prepare] కాపీ సిద్ధం: రద్దు అయింది
        *[approve] ఆర్కైవ్ ఆమోదం: రద్దు అయింది
@@ -946,7 +946,7 @@ journal.window.backup.status.activity.cancelled.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: రద్దు అయింది.
         [rotate] రికవరీ కీ మార్పు: రద్దు అయింది.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: రద్దు అయింది.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: రద్దు అయింది.
         [restore] రీస్టోర్: రద్దు అయింది.
         [prepare] కాపీ సిద్ధం: రద్దు అయింది.
        *[approve] ఆర్కైవ్ ఆమోదం: రద్దు అయింది.
@@ -956,7 +956,7 @@ journal.window.backup.status.activity.cancelling.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: రద్దు అవుతోంది
         [rotate] రికవరీ కీ మార్పు: రద్దు అవుతోంది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: రద్దు అవుతోంది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: రద్దు అవుతోంది
         [restore] రీస్టోర్: రద్దు అవుతోంది
         [prepare] కాపీ సిద్ధం: రద్దు అవుతోంది
        *[approve] ఆర్కైవ్ ఆమోదం: రద్దు అవుతోంది
@@ -966,7 +966,7 @@ journal.window.backup.status.activity.cancelling.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: రద్దు అవుతోంది.
         [rotate] రికవరీ కీ మార్పు: రద్దు అవుతోంది.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: రద్దు అవుతోంది.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: రద్దు అవుతోంది.
         [restore] రీస్టోర్: రద్దు అవుతోంది.
         [prepare] కాపీ సిద్ధం: రద్దు అవుతోంది.
        *[approve] ఆర్కైవ్ ఆమోదం: రద్దు అవుతోంది.
@@ -976,7 +976,7 @@ journal.window.backup.status.activity.cleanup.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: క్లీనప్ కోసం వేచి ఉంది
         [rotate] రికవరీ కీ మార్పు: క్లీనప్ కోసం వేచి ఉంది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: క్లీనప్ కోసం వేచి ఉంది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: క్లీనప్ కోసం వేచి ఉంది
         [restore] రీస్టోర్: క్లీనప్ కోసం వేచి ఉంది
         [prepare] కాపీ సిద్ధం: క్లీనప్ కోసం వేచి ఉంది
        *[approve] ఆర్కైవ్ ఆమోదం: క్లీనప్ కోసం వేచి ఉంది
@@ -986,7 +986,7 @@ journal.window.backup.status.activity.cleanup.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: క్లీనప్ కోసం వేచి ఉంది.
         [rotate] రికవరీ కీ మార్పు: క్లీనప్ కోసం వేచి ఉంది.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: క్లీనప్ కోసం వేచి ఉంది.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: క్లీనప్ కోసం వేచి ఉంది.
         [restore] రీస్టోర్: క్లీనప్ కోసం వేచి ఉంది.
         [prepare] కాపీ సిద్ధం: క్లీనప్ కోసం వేచి ఉంది.
        *[approve] ఆర్కైవ్ ఆమోదం: క్లీనప్ కోసం వేచి ఉంది.
@@ -996,7 +996,7 @@ journal.window.backup.status.activity.completed.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: పూర్తయింది
         [rotate] రికవరీ కీ మార్పు: పూర్తయింది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: పూర్తయింది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: పూర్తయింది
         [restore] రీస్టోర్: పూర్తయింది
         [prepare] కాపీ సిద్ధం: పూర్తయింది
        *[approve] ఆర్కైవ్ ఆమోదం: పూర్తయింది
@@ -1006,7 +1006,7 @@ journal.window.backup.status.activity.degraded.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: సమస్యలతో పూర్తయింది
         [rotate] రికవరీ కీ మార్పు: సమస్యలతో పూర్తయింది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: సమస్యలతో పూర్తయింది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: సమస్యలతో పూర్తయింది
         [restore] రీస్టోర్: సమస్యలతో పూర్తయింది
         [prepare] కాపీ సిద్ధం: సమస్యలతో పూర్తయింది
        *[approve] ఆర్కైవ్ ఆమోదం: సమస్యలతో పూర్తయింది
@@ -1016,7 +1016,7 @@ journal.window.backup.status.activity.degraded.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: సమస్యలతో పూర్తయింది.
         [rotate] రికవరీ కీ మార్పు: సమస్యలతో పూర్తయింది.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: సమస్యలతో పూర్తయింది.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: సమస్యలతో పూర్తయింది.
         [restore] రీస్టోర్: సమస్యలతో పూర్తయింది.
         [prepare] కాపీ సిద్ధం: సమస్యలతో పూర్తయింది.
        *[approve] ఆర్కైవ్ ఆమోదం: సమస్యలతో పూర్తయింది.
@@ -1026,7 +1026,7 @@ journal.window.backup.status.activity.failed.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: పూర్తి కాలేదు
         [rotate] రికవరీ కీ మార్పు: పూర్తి కాలేదు
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: పూర్తి కాలేదు
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: పూర్తి కాలేదు
         [restore] రీస్టోర్: పూర్తి కాలేదు
         [prepare] కాపీ సిద్ధం: పూర్తి కాలేదు
        *[approve] ఆర్కైవ్ ఆమోదం: పూర్తి కాలేదు
@@ -1036,7 +1036,7 @@ journal.window.backup.status.activity.failed.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: పూర్తి కాలేదు.
         [rotate] రికవరీ కీ మార్పు: పూర్తి కాలేదు.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: పూర్తి కాలేదు.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: పూర్తి కాలేదు.
         [restore] రీస్టోర్: పూర్తి కాలేదు.
         [prepare] కాపీ సిద్ధం: పూర్తి కాలేదు.
        *[approve] ఆర్కైవ్ ఆమోదం: పూర్తి కాలేదు.
@@ -1046,7 +1046,7 @@ journal.window.backup.status.activity.refused.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: స్టార్ట్ కాలేదు
         [rotate] రికవరీ కీ మార్పు: స్టార్ట్ కాలేదు
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: స్టార్ట్ కాలేదు
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: స్టార్ట్ కాలేదు
         [restore] రీస్టోర్: స్టార్ట్ కాలేదు
         [prepare] కాపీ సిద్ధం: స్టార్ట్ కాలేదు
        *[approve] ఆర్కైవ్ ఆమోదం: స్టార్ట్ కాలేదు
@@ -1056,7 +1056,7 @@ journal.window.backup.status.activity.refused.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: స్టార్ట్ కాలేదు.
         [rotate] రికవరీ కీ మార్పు: స్టార్ట్ కాలేదు.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: స్టార్ట్ కాలేదు.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: స్టార్ట్ కాలేదు.
         [restore] రీస్టోర్: స్టార్ట్ కాలేదు.
         [prepare] కాపీ సిద్ధం: స్టార్ట్ కాలేదు.
        *[approve] ఆర్కైవ్ ఆమోదం: స్టార్ట్ కాలేదు.
@@ -1066,7 +1066,7 @@ journal.window.backup.status.activity.subscription.label =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
         [rotate] రికవరీ కీ మార్పు: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
         [restore] రీస్టోర్: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
         [prepare] కాపీ సిద్ధం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
        *[approve] ఆర్కైవ్ ఆమోదం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది
@@ -1076,7 +1076,7 @@ journal.window.backup.status.activity.subscription.sentence =
     { $operation_kind ->
         [setup] బ్యాకప్ సెటప్: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
         [rotate] రికవరీ కీ మార్పు: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
-        [stop] బ్యాకప్ ఆఫ్ అవుతోంది: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
+        [stop] బ్యాకప్‌ను ఆఫ్ చేయడం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
         [restore] రీస్టోర్: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
         [prepare] కాపీ సిద్ధం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
        *[approve] ఆర్కైవ్ ఆమోదం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
@@ -1118,7 +1118,7 @@ journal.window.backup.status.check.result.date.unknown.sentence =
        *[could-not-run] నడవలేదు, తేదీ తెలియదు.
     }
 
-journal.window.backup.status.fact.last.check = చివరి నమూనా సరిచూపు
+journal.window.backup.status.fact.last.check = చివరి నమూనా తనిఖీ
 
 journal.window.backup.status.fact.last.success = చివరి విజయవంతమైన కాపీ
 
@@ -1150,11 +1150,11 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = బ్యాకప్ స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = ఈ కంప్యూటర్ నుండి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నిల్వను అందలేదు.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = ఈ కంప్యూటర్ నుంచి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నిల్వకు కనెక్ట్ కాలేకపోతోంది.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = ఈ కంప్యూటర్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నడవలేదు.
 
-journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ అందలేదు.
+journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు కనెక్ట్ కాలేకపోయింది.
 
 journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఉపయోగించగల సెట్టింగ్‌లు ఇవ్వలేదు.
 
@@ -1174,7 +1174,7 @@ journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = 
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = బ్యాకప్ టూల్ ఒక లోపంతో ఆగింది.
 
-journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = చివరి నమోదు అయిన బ్యాకప్ నమూనా సరిచూపు విఫలమైంది.
+journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = చివరి నమోదు అయిన బ్యాకప్ నమూనా తనిఖీ విఫలమైంది.
 
 journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = ఇటీవలి నమోదు అయిన బ్యాకప్ ప్రయత్నం విఫలమైంది.
 
@@ -1182,11 +1182,11 @@ journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = కారణం నమోదు కాలేదు.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ దాని బ్యాకెండ్‌కు సరిపోయేలా { $slot1 } లేదా { $slot2 } తో మొదలవ్వదు, కాబట్టి బ్యాకప్ ఆగింది. { $slot3 } లేదా { $slot4 } తో మొదలయ్యే రిపోజిటరీకి గమ్యం మార్చండి
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ దాని backend ‌కు సరిపోయేలా { $slot1 } లేదా { $slot2 } తో మొదలవ్వదు, కాబట్టి బ్యాకప్ ఆగింది. { $slot3 } లేదా { $slot4 } తో మొదలయ్యే రిపోజిటరీకి గమ్యం మార్చండి
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ఇవి నమోదు అయిన ఫలితాలు. ఇప్పటి గమ్యంలో ఏముందో, అది ధృవీకరించబడిందో లేదో ఇవి నిర్ధారించవు.
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ఈ కంప్యూటర్ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సెటప్ చేయలేదు, రీస్టోర్ కూడా చేయలేదు.
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ఈ కంప్యూటర్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సెటప్ చేయలేరు లేదా రీస్టోర్ చేయలేరు.
 
 journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = ఈ కంప్యూటర్ యొక్క ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ లింక్ నిరాకరించబడింది.
 
@@ -1226,17 +1226,17 @@ journal.window.handoff.sme.outcome.guidance.malformed = services.solstone.app �
 
 journal.window.handoff.sme.outcome.guidance.needs.subscription = సేవల పోర్టల్‌లో దీన్ని ఆన్ చేయడం పూర్తి చేయండి, తర్వాత తిరిగి వచ్చి solstone.me మళ్ళీ ఆన్ చేయండి.
 
-journal.window.handoff.sme.outcome.guidance.network.error = services.solstone.app అందలేదు. ఈ కంప్యూటర్ కనెక్షన్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.handoff.sme.outcome.guidance.network.error = services.solstone.appకు కనెక్ట్ కాలేకపోయింది. ఈ కంప్యూటర్ కనెక్షన్ సరిచూసి, మళ్లీ ప్రయత్నించండి.
 
 journal.window.handoff.sme.outcome.guidance.revoked = మీరు సిద్ధంగా ఉన్నప్పుడు మళ్ళీ ప్రయత్నించండి.
 
-journal.window.handoff.spl.outcome.guidance.expired = ఈ ఎనేబుల్ లింక్ ఇక యాక్టివ్ కాదు. కొత్త ఎనేబుల్ ప్రవాహం స్టార్ట్ చేయండి.
+journal.window.handoff.spl.outcome.guidance.expired = ఈ యాక్టివేషన్ లింక్ ఇక పని చేయదు. మళ్లీ యాక్టివేషన్ ప్రారంభించండి.
 
 journal.window.handoff.spl.outcome.guidance.local.error = లోకల్ సేవ స్థితి రాయలేకపోయింది. జర్నల్ అనుమతులు సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.handoff.spl.outcome.guidance.malformed = సేవ రెస్పాన్స్ అర్థం కాలేదు. solstone అప్‌డేట్ చేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.handoff.spl.outcome.guidance.network.error = సేవ అందలేదు. నెట్‌వర్క్ అందుబాటు సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.handoff.spl.outcome.guidance.network.error = సేవకు కనెక్ట్ కాలేకపోయింది. నెట్‌వర్క్ యాక్సెస్ సరిచూసి, మళ్లీ ప్రయత్నించండి.
 
 journal.window.handoff.spl.outcome.guidance.pending = అభ్యర్థన పూర్తి అయ్యే వరకు ఆమోదం పేజీ తెరిచి ఉంచండి.
 
@@ -1260,7 +1260,7 @@ journal.window.handoff.spp.local.error = కాన్ఫిడెన్షియ
 
 journal.window.handoff.spp.malformed = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్ కాదు. సేవల పోర్టల్ పంపిన జవాబు మీ జర్నల్ చదవలేకపోయింది. మళ్ళీ ఆన్ చేయండి. ఇది కొనసాగితే మీ జర్నల్ అప్‌డేట్ చేయండి.
 
-journal.window.handoff.spp.network.error = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్ కాదు. మీ జర్నల్ సేవల పోర్టల్‌ను అందలేదు. మీ జర్నల్ ఉన్న కంప్యూటర్ కనెక్షన్ సరిచూసి, మళ్ళీ ఆన్ చేయండి.
+journal.window.handoff.spp.network.error = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్‌లో లేదు. మీ జర్నల్ సేవల పోర్టల్‌కు కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ ఉన్న కంప్యూటర్ కనెక్షన్ సరిచూసి, మళ్లీ ఆన్ చేయండి.
 
 journal.window.handoff.spp.not.verified = హార్డ్‌వేర్ అటెస్టేషన్ ఇంకా ధృవీకరణ కాలేదు. ధృవీకరణ పూర్తయ్యే వరకు ఆలోచన ఆగి ఉంటుంది.
 
@@ -1286,11 +1286,11 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = మీ ఎక్స్‌పోర్ట్ చదువుతోంది…
 
-journal.window.import.body.facet.apple.ask.make.body = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం ఒక శరీరం ఫాసెట్ తయారు చేయాలా?
+journal.window.import.body.facet.apple.ask.make.body = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటా కోసం శరీర ఫాసెట్ తయారు చేయాలా?
 
-journal.window.import.body.facet.apple.ask.named = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటాను, మీరు { $facet_name } అని పెట్టిన ఫాసెట్ కింద ఉంచాలా?
+journal.window.import.body.facet.apple.ask.named = మీ వ్యాయామాలు, నిద్ర, ఇతర శరీర డేటాను మీరు { $facet_name } అని పేరు పెట్టిన ఫాసెట్‌లో ఉంచాలా?
 
-journal.window.import.body.facet.apple.ask.unmute = మీ శరీరం ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+journal.window.import.body.facet.apple.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాలు, నిద్ర, ఇతర శరీరం డేటా కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
 journal.window.import.body.facet.apple.files.named = ఈ ఎక్స్‌పోర్ట్‌లోని అంతా { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నది కూడా. ప్రివ్యూ వాటిలో గరిష్ఠంగా ఎన్ని తరలవచ్చో చెబుతుంది.
 
@@ -1300,11 +1300,11 @@ journal.window.import.body.facet.apple.none.hint = ఈ ఇంపోర్ట్�
 
 journal.window.import.body.facet.shared.answer.failed = మీ సమాధానం సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.body.facet.shared.ask.make.body = మీ వ్యాయామాలకు శరీరం ఫాసెట్ తయారు చేయాలా?
+journal.window.import.body.facet.shared.ask.make.body = మీ వ్యాయామాలకు శరీర ఫాసెట్ తయారు చేయాలా?
 
 journal.window.import.body.facet.shared.ask.named = మీ వ్యాయామాలను, మీరు { $facet_name } అని పెట్టిన ఫాసెట్ కింద ఉంచాలా?
 
-journal.window.import.body.facet.shared.ask.unmute = మీ శరీరం ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాల కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
+journal.window.import.body.facet.shared.ask.unmute = మీ శరీర ఫాసెట్ మ్యూట్ అయి ఉంది. మీ వ్యాయామాల కోసం దాన్ని తిరిగి ఆన్ చేయాలా?
 
 journal.window.import.body.facet.shared.files.named = ఈ డౌన్‌లోడ్‌లోని ప్రతి వ్యాయామం { $facet_name } కింద ఉంచబడుతుంది, కార్యకలాపాల పేజీలో ఇప్పటికే ఉన్నవి కూడా. ప్రివ్యూ వాటిలో ఎన్ని తరలవచ్చో చెబుతుంది.
 
@@ -1318,7 +1318,7 @@ journal.window.import.body.facet.shared.none.hint = ఈ ఇంపోర్ట్
 
 journal.window.import.body.facet.shared.none.option = ఫాసెట్ లేదు
 
-journal.window.import.body.facet.shared.offer.changed = మీరు చూసిన తర్వాత ఫాసెట్ ప్రశ్న మారింది, కాబట్టి మీ సమాధానం సేవ్ కాలేదు. కార్డు ఇప్పుడు ఎక్కడ ఉందో చూపుతుంది.
+journal.window.import.body.facet.shared.offer.changed = మీరు చూసిన తర్వాత ఫాసెట్ ప్రశ్న మారింది. అందుకే మీ సమాధానం సేవ్ కాలేదు. ప్రస్తుత స్థితి కార్డులో కనిపిస్తుంది.
 
 journal.window.import.body.facet.shared.this.import = ఈ ఇంపోర్ట్‌కు ఫాసెట్
 
@@ -1346,7 +1346,7 @@ journal.window.import.body.history.stopped.default = అది పూర్త�
 
 journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day },{ $slot2 }{ $clock }
 
-journal.window.import.body.label.didnt.start = స్టార్ట్ కాలేదు
+journal.window.import.body.label.didnt.start = మొదలు కాలేదు
 
 journal.window.import.body.label.failed = తీసుకురాలేదు
 
@@ -1366,7 +1366,7 @@ journal.window.import.body.phase.words.scan.reading.your.export = మీ ఎక�
 
 journal.window.import.body.phase.words.write.saving = సేవ్ చేస్తోంది
 
-journal.window.import.body.status.reason.busy = మరో { $slot1 } ఇంపోర్ట్ నడుస్తోంది, కాబట్టి ఇది స్టార్ట్ కాలేదు.
+journal.window.import.body.status.reason.busy = మరో { $slot1 } ఇంపోర్ట్ నడుస్తోంది, కాబట్టి ఇది మొదలు కాలేదు.
 
 journal.window.import.body.status.reason.disk.full = మీ జర్నల్ నడిచే కంప్యూటర్ డిస్క్, పూర్తి కాకముందే నిండిపోయింది.
 
@@ -1380,9 +1380,9 @@ journal.window.import.body.status.reason.facet = దీనికి ఎంచు
 
 journal.window.import.body.status.reason.go.ahead = మీ అనుమతి లేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
 
-journal.window.import.body.status.reason.no.room = మీ జర్నల్ నడిచే కంప్యూటర్‌లో దీన్ని స్టార్ట్ చేయడానికి చోటు లేదు, కాబట్టి ఏమీ తీసుకురాలేదు. ఖాళీ చోటు చేసి, ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
+journal.window.import.body.status.reason.no.room = మీ జర్నల్ నడిచే కంప్యూటర్‌లో ఇంపోర్ట్ మొదలుపెట్టడానికి ఖాళీ సరిపోలేదు. ఏమీ ఇంపోర్ట్ కాలేదు. కొంత స్థలం ఖాళీ చేసి ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
 
-journal.window.import.body.status.reason.not.started = అది స్టార్ట్ కాలేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
+journal.window.import.body.status.reason.not.started = అది మొదలు కాలేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
 
 journal.window.import.body.status.reason.not.this.import = ఈ ఇంపోర్ట్ ఆ ఎక్స్‌పోర్ట్‌ను ఉంచలేదు, కాబట్టి ఏమీ తీసుకురాలేదు.
 
@@ -1420,9 +1420,9 @@ journal.window.import.column.heading.entries = ఎంట్రీలు
 
 journal.window.import.column.heading.file = ఫైల్
 
-journal.window.import.column.heading.imported.at = ఇంపోర్ట్ అయినప్పుడు
+journal.window.import.column.heading.imported.at = ఇంపోర్ట్ చేసిన తేదీ, సమయం
 
-journal.window.import.column.heading.imported.to = ఇంపోర్ట్ అయిన చోటు
+journal.window.import.column.heading.imported.to = జర్నల్‌లో రోజు
 
 journal.window.import.column.heading.source = మూలం
 
@@ -1430,13 +1430,13 @@ journal.window.import.column.heading.status = స్థితి
 
 journal.window.import.consent.import.removal.erasenow.erase.now = ఇప్పుడు తుడిచివేయండి
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = గుర్తించిన ఎంటిటీలు దీన్ని కూడా వదులుతాయి, దాని నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌తో ఉన్న సంబంధం తొలగుతుంది. దీని నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = గుర్తించిన ఎంటిటీలు దీన్ని కూడా వదులుతాయి, దాని నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌తో ఉన్న సంబంధం తొలగుతుంది. దీని నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు వాటిని కూడా వదులుతాయి, వాటి నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌లతో ఉన్న సంబంధం తొలగుతుంది. వీటి నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = గుర్తించిన ఎంటిటీలు వాటిని కూడా వదులుతాయి, వాటి నుండి వచ్చిన ఏ గొంతు నమూనాలు అయినా మీకు తెలిసిన గొంతుల నుండి వెళ్ళిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = గుర్తించిన ఎంటిటీలకు ఈ ఇంపోర్ట్‌లతో ఉన్న సంబంధం తొలగుతుంది. వీటి నుంచి వచ్చిన గొంతు నమూనాలు మీకు తెలిసిన గొంతుల జాబితా నుంచి తొలగిపోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు, మీ జర్నల్ వాటి గురించి రాసింది వాటిని ఇంకా ప్రస్తావించవచ్చు.
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = ఇది ఇంపోర్ట్ సొంతవాటిని తుడిచివేస్తుంది:
 
@@ -1452,7 +1452,7 @@ journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.an
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి, రీస్టోర్ చేయలేరు.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = అవి ఇప్పుడు మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అప్పటి వరకు ప్రతిదాన్ని రీస్టోర్ చేయవచ్చు.
 
@@ -1464,7 +1464,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = అది తీసుకువచ్చిన దానిలో కొంత ఉండవచ్చు, తుడిచివేయబడకపోవచ్చు, ఎందుకంటే మీ జర్నల్‌లో ముందటి ఇంపోర్ట్ దాన్ని ముందు తీసుకువచ్చింది. అది ఆ ఇంపోర్ట్‌తో ఉంటుంది.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = దీని నుండి తయారైన కార్యకలాపాలు దీన్ని ఇప్పుడు వదులుతాయి, దాని రోజుల, వారాల రాతలు సెర్చ్ నుండి వెళ్ళిపోతాయి. మీ జర్నల్ మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = దీని నుంచి ఏర్పడిన కార్యకలాపాలకు ఈ ఇంపోర్ట్‌తో ఉన్న సంబంధం ఇప్పుడు తొలగుతుంది. సంబంధిత రోజులు, వారాల రాతలు సెర్చ్‌లో ఇక కనిపించవు. మిగిలిన డేటా ఆధారంగా మీరు ఎంచుకున్న ఆలోచనతో మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = మీ జర్నల్‌లో మరెక్కడైనా దీని నుండి తయారైన కార్యకలాపాలు, సారాంశాలు, ఎంటిటీలు తుడిచివేయబడవు, దీన్ని ఇంకా ప్రస్తావించవచ్చు.
 
@@ -1474,7 +1474,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = మీ జర్నల్‌లో మరెక్కడైనా వాటి నుండి తయారైన కార్యకలాపాలు, సారాంశాలు, ఎంటిటీలు అక్కడే ఉంటాయి, వాటిని ఇంకా ప్రస్తావించవచ్చు.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = వాటి నుండి తయారైన కార్యకలాపాలు ఇప్పుడు వాటిని డ్రాప్ చేస్తాయి, మరియు వాటి రోజులు మరియు వారాల రాతలు సెర్చ్ నుండి వెళ్తాయి. మీ జర్నల్ తర్వాత మిగిలిన దాని నుండి, మీరు ఎంచుకున్న ఆలోచనతో, వాటిని మళ్ళీ రాస్తుంది.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = వీటి నుంచి ఏర్పడిన కార్యకలాపాలకు ఈ ఇంపోర్ట్‌లతో ఉన్న సంబంధం ఇప్పుడు తొలగుతుంది. సంబంధిత రోజులు, వారాల రాతలు సెర్చ్‌లో ఇక కనిపించవు. మిగిలిన డేటా ఆధారంగా మీరు ఎంచుకున్న ఆలోచనతో మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది.
 
 journal.window.import.consent.import.removal.title.delete.this.import = ఈ ఇంపోర్ట్‌ను తొలగించాలా?
 
@@ -1488,9 +1488,9 @@ journal.window.import.consent.removal.again.apple.health.erase = ప్రతి
 
 journal.window.import.consent.removal.again.apple.health.move = ప్రతి Apple Health ఎక్స్‌పోర్ట్ మీ చరిత్ర అంతా ఉంచుతుంది, కాబట్టి ఒకదాన్ని మళ్ళీ ఇంపోర్ట్ చేయడం ఇది తొలగించినది తిరిగి తెస్తుంది.
 
-journal.window.import.consent.removal.again.oura.erase = Oura సింక్ ఇది తుడిచివేసినది వదిలివేస్తుంది. అది కప్పిన రోజుల కోసం మీరు అడిగే సింక్ దాన్ని తిరిగి తెస్తుంది.
+journal.window.import.consent.removal.again.oura.erase = మీరు ఇక్కడ తుడిచివేసిన డేటాను Oura సింక్ వదిలేస్తుంది. దాన్ని తిరిగి పొందడానికి, ఇంపోర్ట్‌ చేసిన రోజుల కోసం సింక్ కోరండి.
 
-journal.window.import.consent.removal.again.oura.move = Oura సింక్ ఇది తొలగించినది వదిలివేస్తుంది. అది కప్పిన రోజుల కోసం మీరు అడిగే సింక్ దాన్ని తిరిగి తెస్తుంది.
+journal.window.import.consent.removal.again.oura.move = మీరు ఇక్కడ తొలగించిన డేటాను Oura సింక్ వదిలేస్తుంది. దాన్ని తిరిగి పొందడానికి, ఇంపోర్ట్‌ చేసిన రోజుల కోసం సింక్ కోరండి.
 
 journal.window.import.consent.removal.again.strava.erase = Strava డౌన్‌లోడ్‌ను మళ్ళీ ఇంపోర్ట్ చేయడం ఇది తుడిచివేసిన వ్యాయామాలను తిరిగి తెస్తుంది.
 
@@ -1554,9 +1554,8 @@ journal.window.import.content.type.note = నోట్
 
 journal.window.import.content.type.pdf = pdf
 
-journal.window.import.detail.content.attendees =
-    { $quantity ->
-        [one] { $count } హాజరైన వారు
+journal.window.import.detail.content.attendees = { $quantity ->
+        [one] హాజరైన { $count } మంది
        *[other] { $count } మంది హాజరైనవారు
     }
 
@@ -1665,10 +1664,9 @@ journal.window.import.detail.merge.created =
        *[other] { $count } తయారయ్యాయి
     }
 
-journal.window.import.detail.merge.errored =
-    { $quantity ->
-        [one] { $count } లోపం వచ్చింది
-       *[other] { $count } లోపాలు వచ్చాయి
+journal.window.import.detail.merge.errored = { $quantity ->
+        [one] { $count } అంశంలో లోపం
+       *[other] { $count } అంశాల్లో లోపాలు
     }
 
 journal.window.import.detail.merge.links.left.out =
@@ -1683,9 +1681,9 @@ journal.window.import.detail.merge.merged =
        *[other] { $count } జత అయ్యాయి
     }
 
-journal.window.import.detail.merge.owner.collision = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తనదిగా { $archive_owner } ను గుర్తించింది. ఆ మరో వ్యక్తి సాధారణ ఎంటిటీగా వచ్చారు.
+journal.window.import.detail.merge.owner.collision = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సాధారణ ఎంటిటీగా వచ్చారు.
 
-journal.window.import.detail.merge.owner.collision.staged = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తనదిగా { $archive_owner } ను గుర్తించింది. ఆ మరో వ్యక్తి సూచించబడ్డారు, చేర్చబడలేదు.
+journal.window.import.detail.merge.owner.collision.staged = ఈ జర్నల్ { $journal_owner } కు చెందుతుంది, అది అలాగే ఉంటుంది. ఇంపోర్ట్ అయిన జర్నల్ తన యజమానిగా { $archive_owner }ను గుర్తించింది. ఆ మరో వ్యక్తి సూచించబడ్డారు, చేర్చబడలేదు.
 
 journal.window.import.detail.merge.skipped =
     { $quantity ->
@@ -1716,12 +1714,12 @@ journal.window.import.detail.preview.pages.unavailable =
 journal.window.import.detail.preview.recordings =
     { $recording_quantity ->
         [one] { $day_quantity ->
-            [one] { $days } రోజులో { $recordings } రికార్డింగ్
-           *[other] { $days } రోజుల్లో { $recordings } రికార్డింగ్
+            [one] { $days } రోజులో { $recordings } సెగ్మెంట్
+           *[other] { $days } రోజుల్లో { $recordings } సెగ్మెంట్
         }
        *[other] { $day_quantity ->
-            [one] { $days } రోజులో { $recordings } రికార్డింగ్‌లు
-           *[other] { $days } రోజుల్లో { $recordings } రికార్డింగ్‌లు
+            [one] { $days } రోజులో { $recordings } సెగ్మెంట్‌లు
+           *[other] { $days } రోజుల్లో { $recordings } సెగ్మెంట్‌లు
         }
     }
 
@@ -1743,7 +1741,7 @@ journal.window.import.field.label.time.zone.in.recording.filenames = రిక�
 
 journal.window.import.field.placeholder.e.g.paste.from.notes.app = ఉదాహరణ: నోట్స్ యాప్ నుండి పేస్ట్ చేయండి
 
-journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ఉదాహరణ: rae, joeతో భోజనం
+journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ఉదాహరణ: rae: joeతో మధ్యాహ్న భోజనం
 
 journal.window.import.field.placeholder.e.g.weekly.planning = ఉదాహరణ: వారపు ప్లానింగ్
 
@@ -1755,17 +1753,17 @@ journal.window.import.guide.apple.health.line1 = మీ { $slot1 } ఎక్స�
 
 journal.window.import.guide.apple.health.line11 = ఇంపోర్ట్ చేయడానికి ముందు
 
-journal.window.import.guide.apple.health.line13 = ఈ ఇంపోర్ట్ వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె రేటు, ఇతర కొలతలు, అడుగులు, దూరం లాంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు లాంటి నమోదైన ఎంట్రీలు చదువుతుంది. ఎక్స్‌పోర్ట్‌లో మిగతాది మినహాయించబడుతుంది, సారాంశం అది దాటవేసిన ఇతర నమోదు రకాల పేర్లు చెబుతుంది. అది మీ జర్నల్ ఫోల్డర్‌లో ఉంచబడుతుంది, కాబట్టి ఆ ఫోల్డర్ ఎక్కడికి కాపీ అయితే అక్కడికి వెళ్తుంది, మీరు వాడితే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ దాన్ని చేర్చుతుంది. ఇంపోర్ట్ తర్వాత ఎక్స్‌పోర్ట్ అంతా ఉంచబడదు.
+journal.window.import.guide.apple.health.line13 = ఈ ఇంపోర్ట్ వ్యాయామాలు, నిద్ర, మైండ్‌ఫుల్ సమయం, గుండె స్పందన రేటు, ఇతర కొలతలు, అడుగులు, దూరం వంటి రోజువారీ మొత్తాలు, ఆహారం, లక్షణాలు వంటి నమోదులను చదువుతుంది. ఎక్స్‌పోర్ట్‌లో మిగతావి ఇంపోర్ట్ కావు. వదిలేసిన నమోదు రకాలు సారాంశంలో కనిపిస్తాయి. ఇంపోర్ట్ అయిన డేటా మీ జర్నల్ ఫోల్డర్‌లో ఉంటుంది. ఫోల్డర్‌తో పాటు అది కాపీ అవుతుంది. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటుంది. ఇంపోర్ట్ తర్వాత ఎక్స్‌పోర్ట్ ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.apple.health.line15 = అదే ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేయడం మీరు తొలగించినది మాత్రమే తిరిగి తెస్తుంది, కొత్త ఎక్స్‌పోర్ట్ కొత్తది కూడా చేరుస్తుంది. శరీరం పేజీలో మీరు దాచిన రోజు దాచి ఉంటుంది.
 
 journal.window.import.guide.apple.health.line3 = మీ iphoneలో { $slot1 } యాప్ తెరవండి
 
-journal.window.import.guide.apple.health.line4 = { $slot1 } నొక్కండి, తర్వాత పై కుడివైపు మీ చిత్రం లేదా మొదటి అక్షరాలు
+journal.window.import.guide.apple.health.line4 = { $slot1 } నొక్కండి. తర్వాత పైన కుడివైపు మీ ఫోటో లేదా పేరులోని మొదటి అక్షరాలను నొక్కండి
 
 journal.window.import.guide.apple.health.line5 = { $slot1 } నొక్కండి, తర్వాత { $slot2 }. పెద్ద చరిత్రకు కొంత సేపు పట్టవచ్చు, కాబట్టి అది పూర్తయ్యే వరకు యాప్ తెరిచి ఉంచండి
 
-journal.window.import.guide.apple.health.line6 = { $slot1 } ను ఈ కంప్యూటర్‌కు పంపండి. mac కు { $slot2 }, లేదా Files లో సేవ్ చేసి కాపీ చేయడం, రెండూ పని చేస్తాయి
+journal.window.import.guide.apple.health.line6 = { $slot1 }ను ఈ కంప్యూటర్‌కు పంపండి. macకు { $slot2 } ద్వారా పంపవచ్చు లేదా Filesలో సేవ్ చేసి కాపీ చేయవచ్చు
 
 journal.window.import.guide.apple.health.line7 = దీన్ని ఇక్కడ అప్‌లోడ్ చేయండి
 
@@ -1881,11 +1879,11 @@ journal.window.import.guide.strava.line10 = డౌన్‌లోడ్ పె�
 
 journal.window.import.guide.strava.line12 = ఇంపోర్ట్ చేయడానికి ముందు
 
-journal.window.import.guide.strava.line14 = ఈ వ్యాయామాలు మీ జర్నల్ ఫోల్డర్‌లో ఉంచబడతాయి, కాబట్టి ఆ ఫోల్డర్ ఎక్కడికి కాపీ అయితే అక్కడికి వెళ్తాయి, మీరు వాడితే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాటిని చేర్చుతుంది. మీ { $slot1 } డౌన్‌లోడ్ అంతా ఇంపోర్ట్ తర్వాత ఉంచబడదు.
+journal.window.import.guide.strava.line14 = ఈ వ్యాయామాలు మీ జర్నల్ ఫోల్డర్‌లో ఉంటాయి. ఫోల్డర్‌తో పాటు అవీ కాపీ అవుతాయి. మీరు ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ వాడితే అందులోనూ ఉంటాయి. ఇంపోర్ట్ తర్వాత { $slot1 } నుంచి డౌన్‌లోడ్ చేసిన ఫైల్‌ను ఉంచదు.
 
 journal.window.import.guide.strava.line3 = కంప్యూటర్‌లో strava.com లో సైన్ ఇన్ చేయండి. { $slot1 } డౌన్‌లోడ్‌ను తన వెబ్‌సైట్‌లో మాత్రమే ఇస్తుంది, యాప్‌లో కాదు
 
-journal.window.import.guide.strava.line4 = పై కుడి వైపు మీ పేరు మీద ఉంచి { $slot1 } ఎంచుకోండి
+journal.window.import.guide.strava.line4 = పైన కుడివైపు మీ పేరు మీద కర్సర్ ఉంచి { $slot1 } ఎంచుకోండి
 
 journal.window.import.guide.strava.line5 = { $slot1 } ఎంచుకోండి, తర్వాత { $slot3 } కింద { $slot2 }
 
@@ -1937,10 +1935,9 @@ journal.window.import.handoff.sending = { $name } పంపుతోంది
 
 journal.window.import.handoff.waiting = { $name } పంపడానికి వేచి ఉంది
 
-journal.window.import.history.archive.left.out =
-    { $quantity ->
-        [one] { $count } సభ్యుడు మినహాయించబడ్డారు
-       *[other] { $count } సభ్యులు మినహాయించబడ్డారు
+journal.window.import.history.archive.left.out = { $quantity ->
+        [one] { $count } ఆర్కైవ్ అంశాన్ని వదిలేసింది
+       *[other] { $count } ఆర్కైవ్ అంశాలను వదిలేసింది
     }
 
 journal.window.import.history.archive.processing =
@@ -1991,15 +1988,14 @@ journal.window.import.history.count.summary =
         }
     }
 
-journal.window.import.history.load.more.count =
-    { $total_quantity ->
+journal.window.import.history.load.more.count = { $total_quantity ->
         [one] { $shown_quantity ->
-            [one] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
-           *[other] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
+            [one] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
+           *[other] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
         }
        *[other] { $shown_quantity ->
-            [one] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
-           *[other] ఇంకా లోడ్ చేయండి ({ $total_count } లో { $shown_count } చూపబడింది)
+            [one] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
+           *[other] ఇంకా లోడ్ చేయండి (మొత్తం { $total_count }లో { $shown_count } కనిపిస్తున్నాయి)
         }
     }
 
@@ -2007,7 +2003,7 @@ journal.window.import.history.stalled.import = ఇరుక్కుంది: 1
 
 journal.window.import.import.delete.copy.back.back = వెనుకకు
 
-journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = తీసుకువచ్చిన శరీరం డేటా
+journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = తీసుకువచ్చిన శరీర డేటా
 
 journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ఇది ఇప్పటికే తరలించబడుతోంది, లేదా తుడిచివేయబడుతోంది. సరిచూడటానికి ఒక నిమిషం తర్వాత మళ్ళీ లోడ్ చేయండి.
 
@@ -2021,7 +2017,7 @@ journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.becau
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ఇది తుడిచివేయబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీరం పేజీలో మీరు దాచే రోజు, మళ్ళీ ఇంపోర్ట్ చేసినా సింక్ చేసినా దాచి ఉంటుంది.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = శరీర పేజీలో మీరు దాచిన రోజు, మళ్ళీ ఇంపోర్ట్ లేదా సింక్ చేసినా కనిపించదు.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ఇది ఇంకా ఇంపోర్ట్ అవుతోంది, కాబట్టి తరలించబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -2031,7 +2027,7 @@ journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload
 
 journal.window.import.import.delete.copy.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లోకి తిరిగి వచ్చింది.
 
 journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
@@ -2049,7 +2045,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = అవి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ట్రాష్‌లో విడిగా వేచి ఉన్న దాని సెగ్మెంట్‌లు దీనితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = ఈ ఇంపోర్ట్‌లోని సెగ్మెంట్‌లు ఏవైనా విడిగా ట్రాష్‌లో ఉంటే, అవీ దీనితో పాటు తుడిచివేయబడతాయి.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = ట్రాష్ తెరవండి
 
@@ -2119,11 +2115,11 @@ journal.window.import.import.view.please.enter.the.path.to.your = దయచే�
 
 journal.window.import.import.view.please.select.a.file.to.import = దయచేసి ఇంపోర్ట్ చేయడానికి ఫైల్ ఎంచుకోండి.
 
-journal.window.import.import.view.recordings.saved = రికార్డింగ్‌లు సేవ్ అయ్యాయి
+journal.window.import.import.view.recordings.saved = ఇంపోర్ట్ సేవ్ అయింది
 
 journal.window.import.import.view.recordings.saved.processing.continues = రికార్డింగ్‌లు సేవ్ అయ్యాయి; ప్రాసెసింగ్ కొనసాగుతోంది
 
-journal.window.import.import.view.validation.failed = సరిచూపు విఫలమైంది
+journal.window.import.import.view.validation.failed = సరిచూడటం సాధ్యం కాలేదు
 
 journal.window.import.label.source.obsidian = { $slot1 }
 
@@ -2131,9 +2127,9 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
-journal.window.import.link.label.back.to.imports = ← ఇంపోర్ట్‌లకు వెనుకకు
+journal.window.import.link.label.back.to.imports = ← ఇంపోర్ట్‌లకు తిరిగి వెళ్ళండి
 
-journal.window.import.link.label.back.to.sources = ← మూలాలకు వెనుకకు
+journal.window.import.link.label.back.to.sources = ← మూలాలకు తిరిగి వెళ్ళండి
 
 journal.window.import.link.label.browse.what.was.imported = ఇంపోర్ట్ అయినది బ్రౌజ్ చేయండి →
 
@@ -2167,7 +2163,7 @@ journal.window.import.owner.message.check.your.import.history.before.trying = �
 
 journal.window.import.owner.title.upload.interrupted = అప్‌లోడ్‌కు అంతరాయం
 
-journal.window.import.ox.detail.back.to.imports = ఇంపోర్ట్‌లకు వెనుకకు
+journal.window.import.ox.detail.back.to.imports = ఇంపోర్ట్‌లకు తిరిగి వెళ్ళండి
 
 journal.window.import.ox.detail.checking = { $name } లోపల ఏముందో సరిచూస్తోంది…
 
@@ -2175,7 +2171,7 @@ journal.window.import.ox.detail.context.hint = తర్వాత సులభ�
 
 journal.window.import.ox.detail.context.label = సందర్భం (ఐచ్ఛికం)
 
-journal.window.import.ox.detail.discard.body = ఇది స్టార్ట్ కాని ఫైల్‌ను మీ జర్నల్ నుండి తీసివేస్తుంది. ఇంకా ఏమీ ఇంపోర్ట్ కాలేదు.
+journal.window.import.ox.detail.discard.body = ఇది మీ జర్నల్‌లో వేచి ఉన్న ఫైల్‌ను తీసివేస్తుంది. ఇంకా ఏమీ ఇంపోర్ట్ కాలేదు.
 
 journal.window.import.ox.detail.discard.button = వేచి ఉన్న కాపీని విస్మరించండి
 
@@ -2187,29 +2183,29 @@ journal.window.import.ox.detail.discard.title = ఈ వేచి ఉన్న �
 
 journal.window.import.ox.detail.expired.badge = గడువు అయింది
 
-journal.window.import.ox.detail.expired.body = స్టార్ట్ కాకుండా ఒక గంట తర్వాత ఈ వేచి ఉన్న కాపీ తీసివేయబడింది.
+journal.window.import.ox.detail.expired.body = గంటలోపు ఇంపోర్ట్ మొదలు కాలేదు. అందుకే వేచి ఉన్న కాపీ తీసివేయబడింది.
 
 journal.window.import.ox.detail.expired.recovery = solstone యాప్ నుండి చేర్చి ఉంటే, మళ్ళీ పంపడానికి అక్కడ ఇంపోర్ట్ తెరవండి, లేదా ఫైల్ మళ్ళీ ఎంచుకోవడానికి ఇంపోర్ట్‌లకు వెనుకకు వెళ్ళండి.
 
-journal.window.import.ox.detail.expiry.note = స్టార్ట్ చేయకుండా వెళ్ళిపోతే, ఒక గంట తర్వాత మీ జర్నల్ వేచి ఉన్న కాపీని తీసివేస్తుంది.
+journal.window.import.ox.detail.expiry.note = ఇంపోర్ట్ మొదలుపెట్టకుండా వెళ్తే, గంట తర్వాత మీ జర్నల్ వేచి ఉన్న కాపీని తీసివేస్తుంది.
 
 journal.window.import.ox.detail.facet.label = ఇవి ఏ ఫాసెట్‌లోకి వెళ్ళాలి?
 
 journal.window.import.ox.detail.found.heading = మీ జర్నల్ కనుగొన్నది
 
-journal.window.import.ox.detail.keep.originals.hint = అసలు ఫైల్‌ల కాపీ మీ జర్నల్‌లో కావాలంటే దీన్ని ఆన్ చేయండి.
+journal.window.import.ox.detail.keep.originals.hint = ఈ ఇంపోర్ట్‌కు, ఇకపై చేసే ఈ రకం ఇంపోర్ట్‌లకు వర్తిస్తుంది. ఇది ఆఫ్‌లో ఉంటే, అప్‌లోడ్ చేసిన కాపీలను చదివిన తర్వాత మీ జర్నల్ నుంచి తీసేస్తుంది. మునుపటి ఇంపోర్ట్‌లు అలాగే ఉంటాయి.
 
 journal.window.import.ox.detail.no.facet = ఫాసెట్ లేదు
 
-journal.window.import.ox.detail.nothing.new = ఈ ఫైల్ నుండి తీసుకురావడానికి కొత్తది ఏమీ లేదు.
+journal.window.import.ox.detail.nothing.new = ఈ ఫైల్‌లో ఇంపోర్ట్ చేయడానికి కొత్తది ఏమీ లేదు.
 
-journal.window.import.ox.detail.space.available = మీ జర్నల్ ఉన్న చోట సుమారు { $need } · { $free } ఖాళీ కావాలి
+journal.window.import.ox.detail.space.available = సుమారు { $need } అవసరం · మీ జర్నల్ ఉన్న చోట { $free } ఖాళీ ఉంది
 
-journal.window.import.ox.detail.space.insufficient = మీ జర్నల్ ఉన్న చోట దీన్ని తీసుకురావడానికి ఖాళీ చోటు సరిపోదు. అక్కడ ఖాళీ చోటు చేసి మళ్ళీ ప్రయత్నించండి.
+journal.window.import.ox.detail.space.insufficient = ఇంపోర్ట్ చేయడానికి మీ జర్నల్ ఉన్న చోట ఖాళీ సరిపోదు. అక్కడ కొంత ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.import.ox.detail.try.preview.again = మళ్ళీ ప్రివ్యూ చూడండి
+journal.window.import.ox.detail.try.preview.again = ప్రివ్యూ మళ్ళీ ప్రయత్నించండి
 
-journal.window.import.ox.discard.already.started = ఇంపోర్ట్ ఇప్పటికే స్టార్ట్ అయింది లేదా ప్రాసెస్ అయింది
+journal.window.import.ox.discard.already.started = ఇంపోర్ట్ ఇప్పటికే మొదలైంది లేదా ప్రాసెస్ అయింది
 
 journal.window.import.ox.discard.import.active = ఇంపోర్ట్ ఇప్పుడు యాక్టివ్‌గా ఉంది
 
@@ -2219,7 +2215,7 @@ journal.window.import.ox.discard.journal.busy = జర్నల్ బిజీ�
 
 journal.window.import.ox.discard.metadata.unverified = ఇంపోర్ట్ మెటాడేటా ధృవీకరించలేం
 
-journal.window.import.ox.discard.not.waiting = ఇంపోర్ట్ స్టార్ట్ కావడానికి ఇక వేచి లేదు
+journal.window.import.ox.discard.not.waiting = ఇంపోర్ట్ మొదలవడానికి ఇక వేచి లేదు
 
 journal.window.import.ox.history.review.link = సమీక్షించి నిర్ధారించండి
 
@@ -2360,10 +2356,9 @@ journal.window.import.preview.archive.saved =
        *[other] { $count } ఆడియో భాగాలు ఇప్పటికే సేవ్ అయ్యాయి
     }
 
-journal.window.import.preview.archive.source.files =
-    { $quantity ->
-        [one] { $count } మూలం ఫైల్
-       *[other] { $count } మూలం ఫైల్‌లు
+journal.window.import.preview.archive.source.files = { $quantity ->
+        [one] { $count } మూల ఫైల్
+       *[other] { $count } మూల ఫైల్‌లు
     }
 
 journal.window.import.preview.date.range = { $first_date } నుండి { $last_date } వరకు
@@ -2374,7 +2369,7 @@ journal.window.import.preview.skipped =
        *[other] { $count } దాటవేయబడ్డాయి
     }
 
-journal.window.import.preview.storage.available = సుమారు { $needed } ఖాళీ చోటు కావాలి, { $free } ఖాళీగా ఉంది
+journal.window.import.preview.storage.available = సుమారు { $needed } ఖాళీ అవసరం. { $free } ఖాళీ ఉంది
 
 journal.window.import.preview.workouts.move.listed =
     { $quantity ->
@@ -2458,16 +2453,15 @@ journal.window.import.progress.repeat.image = మరో చిత్రం ఇ�
 
 journal.window.import.progress.stage.saving = సేవ్ చేస్తోంది…
 
-journal.window.import.progress.thinking.held =
-    { $quantity ->
-        [one] { $count } నిలిచి ఉంది — { $health_link_start }Health లో సమీక్ష{ $health_link_end }
-       *[other] { $count } నిలిచి ఉన్నాయి — { $health_link_start }Health లో సమీక్ష{ $health_link_end }
+journal.window.import.progress.thinking.held = { $quantity ->
+        [one] { $count } నిలిచి ఉంది — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
+       *[other] { $count } నిలిచి ఉన్నాయి — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.ready =
     { $total_quantity ->
-        [one] { $total } లో { $ready } రికార్డింగ్ కనుగొనడానికి సిద్ధంగా ఉంది
-       *[other] { $total } లో { $ready } రికార్డింగ్‌లు కనుగొనడానికి సిద్ధంగా ఉన్నాయి
+        [one] { $total } సెగ్మెంట్‌లో { $ready } సెగ్మెంట్‌ను ఇప్పుడు వెతికి కనుగొనవచ్చు
+       *[other] { $total } సెగ్మెంట్‌లలో { $ready } సెగ్మెంట్‌లను ఇప్పుడు వెతికి కనుగొనవచ్చు
     }
 
 journal.window.import.progress.thinking.unreadable =
@@ -2494,9 +2488,9 @@ journal.window.import.progress.time.stage.total = { $stage_time } (మొత్�
 
 journal.window.import.removal.date.imported = { $day } ఇంపోర్ట్ అయింది
 
-journal.window.import.removal.items.body.day = { $day } నాటి శరీరం డేటా
+journal.window.import.removal.items.body.day = { $day } నాటి శరీర డేటా
 
-journal.window.import.removal.items.body.span = { $first_day } నుండి { $last_day } వరకు శరీరం డేటా
+journal.window.import.removal.items.body.span = { $first_day } నుండి { $last_day } వరకు శరీర డేటా
 
 journal.window.import.removal.items.originals =
     { $quantity ->
@@ -2530,7 +2524,7 @@ journal.window.import.removal.items.workout.span =
 
 journal.window.import.removal.receipt.erase.date.many = మీరు వాటిని రీస్టోర్ చేయకపోతే అవి { $scheduled_erase_day } నాడు తుడిచివేయబడతాయి.
 
-journal.window.import.removal.receipt.erase.date.one = మీరు రీస్టోర్ చేయకపోతే { $scheduled_erase_day } తుడిచివేస్తుంది.
+journal.window.import.removal.receipt.erase.date.one = మీరు దీన్ని రీస్టోర్ చేయకపోతే { $scheduled_erase_day }న ఇది తుడిచివేయబడుతుంది.
 
 journal.window.import.removal.receipt.erased.import = ఇంపోర్ట్ మీ జర్నల్ నుండి తుడిచివేయబడింది
 
@@ -2598,39 +2592,36 @@ journal.window.import.removal.receipt.part.recovered.note =
        *[other] మిగతావి ఇంకా ట్రాష్‌లో ఉన్నాయి. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
     }
 
-journal.window.import.removal.receipt.partial.erase =
-    { $quantity ->
+journal.window.import.removal.receipt.partial.erase = { $quantity ->
         [one] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } తుడిచివేయబడింది
-           *[other] { $import_count } లో { $completed_count } తుడిచివేయబడింది
+           *[other] { $import_count }లో { $completed_count } తుడిచివేయబడ్డాయి
         }
        *[other] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } తుడిచివేయబడింది
-           *[other] { $import_count } లో { $completed_count } తుడిచివేయబడింది
+           *[other] { $import_count }లో { $completed_count } తుడిచివేయబడ్డాయి
         }
     }
 
-journal.window.import.removal.receipt.partial.move =
-    { $quantity ->
+journal.window.import.removal.receipt.partial.move = { $quantity ->
         [one] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
-           *[other] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
+           *[other] { $import_count }లో { $completed_count } ట్రాష్‌కు తరలించబడ్డాయి
         }
        *[other] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
-           *[other] { $import_count } లో { $completed_count } ట్రాష్‌కు తరలించబడింది
+           *[other] { $import_count }లో { $completed_count } ట్రాష్‌కు తరలించబడ్డాయి
         }
     }
 
-journal.window.import.removal.receipt.partial.recover =
-    { $quantity ->
+journal.window.import.removal.receipt.partial.recover = { $quantity ->
         [one] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
-           *[other] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
+           *[other] { $import_count }లో { $completed_count } రీస్టోర్ అయ్యాయి
         }
        *[other] { $completed_quantity ->
             [one] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
-           *[other] { $import_count } లో { $completed_count } రీస్టోర్ అయింది
+           *[other] { $import_count }లో { $completed_count } రీస్టోర్ అయ్యాయి
         }
     }
 
@@ -2660,16 +2651,14 @@ journal.window.import.removal.shared.move =
        *[other] { $shared_days } రోజుల్లో, అది తీసుకువచ్చిన దానిలో కొంత ఉంటుంది, ఎందుకంటే మీ జర్నల్‌లో ముందటి ఇంపోర్ట్ దాన్ని ముందు తీసుకువచ్చింది. అది ఆ ఇంపోర్ట్‌తో ఉంటుంది.
     }
 
-journal.window.import.removal.waiting.many.imports =
-    { $quantity ->
-        [one] వాటి నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న సెగ్మెంట్ వాటితో పాటు తుడిచివేయబడుతుంది.
-       *[other] వాటి నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న { $waiting_segments } సెగ్మెంట్‌లు వాటితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.removal.waiting.many.imports = { $quantity ->
+        [one] వాటి నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న సెగ్మెంట్ వాటితో పాటు తుడిచివేయబడుతుంది.
+       *[other] వాటి నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న { $waiting_segments } సెగ్మెంట్‌లు వాటితో పాటు తుడిచివేయబడతాయి.
     }
 
-journal.window.import.removal.waiting.one.import =
-    { $quantity ->
-        [one] దాని నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న సెగ్మెంట్ దానితో పాటు తుడిచివేయబడుతుంది.
-       *[other] దాని నుండి వచ్చి, ట్రాష్‌లో ఒంటరిగా వేచి ఉన్న { $waiting_segments } సెగ్మెంట్‌లు దానితో పాటు తుడిచివేయబడతాయి.
+journal.window.import.removal.waiting.one.import = { $quantity ->
+        [one] దాని నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న సెగ్మెంట్ దానితో పాటు తుడిచివేయబడుతుంది.
+       *[other] దాని నుండి వచ్చి, విడిగా ట్రాష్‌లో ఉన్న { $waiting_segments } సెగ్మెంట్‌లు దానితో పాటు తుడిచివేయబడతాయి.
     }
 
 journal.window.import.response.apple.insufficient.space = ఈ ఇంపోర్ట్‌కు దాదాపు{ $slot1 }{ $need }{ $slot2 }ఖాళీ కావాలి, ఈ డిస్క్‌లో{ $slot3 }{ $free }{ $slot4 }ఖాళీ ఉంది, సిస్టమ్ చెప్పినట్టు. దాదాపు{ $slot5 }{ $difference } ఖాళీ చేసి, తర్వాత దాన్ని స్టార్ట్ చేయండి.
@@ -2686,15 +2675,15 @@ journal.window.import.response.error.that.action.isn.t.available.in = ఆ చర
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = ఆ ఆర్కైవ్ ప్రివ్యూ చూడలేకపోయింది.
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = ఆ తొలగింపు చదవలేకపోయింది, కాబట్టి ఏమీ తొలగలేదు.
+journal.window.import.response.error.that.delete.couldn.t.be.read = తొలగింపు అభ్యర్థనను చదవలేకపోయింది. ఏమీ తొలగించలేదు.
 
-journal.window.import.response.error.that.file.is.too.large.to = ఆ ఫైల్ తీసుకురావడానికి చాలా పెద్దది.
+journal.window.import.response.error.that.file.is.too.large.to = ఆ ఫైల్ ఇంపోర్ట్ చేయడానికి చాలా పెద్దది.
 
 journal.window.import.response.error.that.file.isn.t.available = ఆ ఫైల్ అందుబాటులో లేదు.
 
 journal.window.import.response.error.that.import.couldn.t.be.moved = ఆ ఇంపోర్ట్ తరలించలేకపోయింది, కాబట్టి ఏమీ తొలగలేదు.
 
-journal.window.import.response.error.that.import.couldn.t.be.started = ఆ ఇంపోర్ట్ ఇప్పటికే ఉంది, కాబట్టి స్టార్ట్ కాలేదు.
+journal.window.import.response.error.that.import.couldn.t.be.started = ఆ ఇంపోర్ట్ ఇప్పటికే ఉంది, కాబట్టి మొదలు కాలేదు.
 
 journal.window.import.response.error.that.import.isn.t.in.your = ఆ ఇంపోర్ట్ మీ జర్నల్‌లో లేదు.
 
@@ -2706,7 +2695,7 @@ journal.window.import.response.error.that.imported.content.couldn.t.be = ఆ ఇ
 
 journal.window.import.response.error.the.import.could.not.be.prepared = ఇంపోర్ట్ సిద్ధం కాలేదు.
 
-journal.window.import.response.error.there.are.no.files.to.bring = తీసుకురావడానికి ఫైళ్లు లేవు.
+journal.window.import.response.error.there.are.no.files.to.bring = ఇంపోర్ట్ చేయడానికి ఫైళ్లు లేవు.
 
 journal.window.import.response.error.there.is.nothing.new.in.this = ఈ మూలంలో ఇంపోర్ట్ చేయడానికి కొత్తది ఏమీ లేదు.
 
@@ -2716,7 +2705,7 @@ journal.window.import.response.error.this.export.is.over.gb.in = ఈ ఎక్�
 
 journal.window.import.response.error.this.import.can.t.be.deleted = ఈ ఇంపోర్ట్‌ను ఇక్కడ తొలగించలేం.
 
-journal.window.import.response.error.this.import.has.already.started = ఈ ఇంపోర్ట్ ఇప్పటికే స్టార్ట్ అయింది.
+journal.window.import.response.error.this.import.has.already.started = ఈ ఇంపోర్ట్ ఇప్పటికే మొదలైంది.
 
 journal.window.import.response.error.this.import.or.its.source.wasn = ఈ ఇంపోర్ట్, లేదా దాని మూలం, కనబడలేదు, కాబట్టి మూలం మళ్ళీ ఎంచుకోండి.
 
@@ -2746,9 +2735,9 @@ journal.window.import.response.evernote.count.note =
        *[other] { $count } నోట్‌లు
     }
 
-journal.window.import.response.evernote.empty = ఈ ఎక్స్‌పోర్ట్లో నోట్స్ లేవు.
+journal.window.import.response.evernote.empty = ఈ ఎక్స్‌పోర్ట్‌లో నోట్‌లు లేవు.
 
-journal.window.import.response.evernote.ended.empty = ఈ ఎక్స్‌పోర్ట్ త్వరగా అయిపోయింది. 0 నోట్స్ వచ్చాయి.
+journal.window.import.response.evernote.ended.empty = ఈ ఎక్స్‌పోర్ట్ ముందే ఆగిపోయింది. 0 నోట్‌లు వచ్చాయి.
 
 journal.window.import.response.evernote.finish.already.in.journal = ఈ నోట్స్ ఇప్పటికే మీ జర్నల్‌లో ఉన్నాయి.
 
@@ -2774,8 +2763,8 @@ journal.window.import.response.evernote.finish.brought.in.both = { $new_part } {
 
 journal.window.import.response.evernote.finish.brought.in.changed =
     { $quantity ->
-        [one] ఇప్పటికే ఇక్కడ ఉన్న 1 నోట్‌కు మార్పులు తీసుకువచ్చింది.
-       *[other] ఇప్పటికే ఇక్కడ ఉన్న { $count } నోట్‌లకు మార్పులు తీసుకువచ్చింది.
+        [one] ఇప్పటికే ఇక్కడ ఉన్న 1 నోట్‌లోని మార్పులను ఇంపోర్ట్ చేసింది.
+       *[other] ఇప్పటికే ఇక్కడ ఉన్న { $count } నోట్‌లలోని మార్పులను ఇంపోర్ట్ చేసింది.
     }
 
 journal.window.import.response.evernote.finish.dated.after.today =
@@ -2796,7 +2785,7 @@ journal.window.import.response.evernote.finish.no.date =
        *[other] { $count } నోట్‌లకు తేదీ లేదు, మినహాయించబడ్డాయి.
     }
 
-journal.window.import.response.evernote.notebook = ఈ పేరు పంచుకునే నోట్స్ కలిసి ఉంటాయి.
+journal.window.import.response.evernote.notebook = ఒకే పేరున్న నోట్‌లు కలిసే ఉంటాయి.
 
 journal.window.import.response.evernote.preview.dated = { $notes }, { $first } నుండి { $last } వరకు. { $attachments }.
 
@@ -2822,9 +2811,9 @@ journal.window.import.response.preview.apple.other.records = { $slot1 } నమ�
 
 journal.window.import.response.preview.archive.other.files = ఇతర ఆర్కైవ్ ఫైళ్లు
 
-journal.window.import.response.preview.embedded.body = { $slot1 } ఎక్స్‌పోర్ట్‌లు, { $slot2 } డేటా కంప్యూటర్‌లోని జర్నల్ తీసుకువస్తుంది, కాబట్టి ఏమీ తీసుకురాలేదు.
+journal.window.import.response.preview.embedded.body = { $slot1 } ఎక్స్‌పోర్ట్‌లు, { $slot2 } డేటాను కంప్యూటర్‌లోని జర్నల్ ఇంపోర్ట్ చేస్తుంది. అందుకే ఇక్కడ ఏమీ ఇంపోర్ట్ కాలేదు.
 
-journal.window.import.response.preview.force.day = గమనిక: ఈ ఫైల్ తేదీ{ $slot1 }{ $fileday }, మునుపటి ఇంపోర్ట్ వాడింది{ $slot2 }{ $previous }. ఈ { $slot3 } ఇంపోర్ట్ వాడేది{ $slot4 }{ $planned }. ఉన్న రికార్డింగ్‌లు తరలవు.{ $slot5 }
+journal.window.import.response.preview.force.day = గమనిక: ఫైల్ తేదీ{ $slot1 }{ $fileday }. మునుపటి ఇంపోర్ట్ తేదీ{ $slot2 }{ $previous }. { $slot3 } ఇంపోర్ట్ తేదీ{ $slot4 }{ $planned }. ఉన్న సెగ్మెంట్‌లు తరలవు.{ $slot5 }
 
 journal.window.import.response.removal.set.failed = మీ జర్నల్ దాన్ని ట్రాష్‌కు తరలించలేకపోయింది.
 
@@ -2910,7 +2899,7 @@ journal.window.import.source.image.name = చిత్రం
 
 journal.window.import.source.image.upload.prompt = చిత్రం అప్‌లోడ్ చేయండి ({ $slot1 }, { $slot2 }, { $slot3 }, { $slot4 })
 
-journal.window.import.source.journal.archive.description = మరో జర్నల్ నుండి పూర్తి జర్నల్ ఎక్స్‌పోర్ట్ ఇంపోర్ట్ చేయండి
+journal.window.import.source.journal.archive.description = మరో జర్నల్ పూర్తి ఎక్స్‌పోర్ట్‌ను ఇంపోర్ట్ చేయండి
 
 journal.window.import.source.journal.archive.name = జర్నల్
 
@@ -2938,27 +2927,27 @@ journal.window.import.stage.names.audio.segmenting.splitting.audio = ఆడి�
 
 journal.window.import.stage.names.cleanup.finishing.up = ముగిస్తోంది…
 
-journal.window.import.stage.names.detection.detecting.content.type = కంటెంట్ రకం గుర్తిస్తోంది…
+journal.window.import.stage.names.detection.detecting.content.type = కంటెంట్ రకాన్ని గుర్తిస్తోంది…
 
-journal.window.import.stage.names.entities.merging.entities = ఎంటిటీలు జత చేస్తోంది…
+journal.window.import.stage.names.entities.merging.entities = ఎంటిటీలను కలుపుతోంది…
 
 journal.window.import.stage.names.execution.reading.the.import = ఇంపోర్ట్ చదువుతోంది…
 
-journal.window.import.stage.names.facets.merging.facets = ఫాసెట్‌లు జత చేస్తోంది…
+journal.window.import.stage.names.facets.merging.facets = ఫాసెట్‌లను కలుపుతోంది…
 
 journal.window.import.stage.names.importing.reading.the.import = ఇంపోర్ట్ చదువుతోంది…
 
-journal.window.import.stage.names.imports.copying.prior.imports = మునుపటి ఇంపోర్ట్‌లు కాపీ చేస్తోంది…
+journal.window.import.stage.names.imports.copying.prior.imports = మునుపటి ఇంపోర్ట్‌లను కాపీ చేస్తోంది…
 
-journal.window.import.stage.names.indexing.building.search.index = సెర్చ్ ఇండెక్స్ బిల్డ్ చేస్తోంది…
+journal.window.import.stage.names.indexing.building.search.index = సెర్చ్ ఇండెక్స్ తయారవుతోంది…
 
 journal.window.import.stage.names.initialization.preparing = సిద్ధం చేస్తోంది…
 
 journal.window.import.stage.names.processing.processing.entries = ఎంట్రీలు ప్రాసెస్ చేస్తోంది…
 
-journal.window.import.stage.names.segmenting.preparing.segments = సెగ్మెంట్‌లు సిద్ధం చేస్తోంది…
+journal.window.import.stage.names.segmenting.preparing.segments = సెగ్మెంట్‌లను సిద్ధం చేస్తోంది…
 
-journal.window.import.stage.names.segments.merging.segments = సెగ్మెంట్‌లు జత చేస్తోంది…
+journal.window.import.stage.names.segments.merging.segments = సెగ్మెంట్‌లను కలుపుతోంది…
 
 journal.window.import.stage.names.transcribing.transcribing.audio = ఆడియో ట్రాన్స్క్రిప్ట్ అవుతోంది…
 
@@ -2970,7 +2959,7 @@ journal.window.import.status.completed = పూర్తయింది
 
 journal.window.import.status.conflict.already.imported = ఈ ఫైల్‌ను మీరు ఇప్పటికే ఇంపోర్ట్ చేశారు. దానిలో ఒక భాగం తొలగించి ఉంటే, దాన్ని ట్రాష్ నుండి రీస్టోర్ చేయండి, లేదా ఇంపోర్ట్ అంతా తొలగించి ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
 
-journal.window.import.status.conflict.already.started = ఈ ఇంపోర్ట్ ఇప్పటికే స్టార్ట్ అయింది. మీ ఇంపోర్ట్‌లలో దాని ప్రోగ్రెస్ సరిచూడండి.
+journal.window.import.status.conflict.already.started = ఈ ఇంపోర్ట్ ఇప్పటికే మొదలైంది. మీ ఇంపోర్ట్‌లలో దాని పురోగతిని చూడండి.
 
 journal.window.import.status.conflict.changed = ఈ ఇంపోర్ట్ మారింది. పేజీని రిఫ్రెష్ చేసి మళ్ళీ ప్రయత్నించండి.
 
@@ -2980,7 +2969,7 @@ journal.window.import.status.error.never.completed = ఇంపోర్ట్ �
 
 journal.window.import.status.error.unavailable = ఇంపోర్ట్ స్థితి అందుబాటులో లేదు
 
-journal.window.import.status.error.unconfirmed = ఈ ఇంపోర్ట్‌ను పూర్తయిందని నిర్ధారించలేకపోయింది.
+journal.window.import.status.error.unconfirmed = ఈ ఇంపోర్ట్ పూర్తయిందో లేదో నిర్ధారించలేకపోయింది.
 
 journal.window.import.status.error.with.stage = { $error } ({ $stage })
 
@@ -3030,19 +3019,19 @@ journal.window.import.strings.artifact.paths.artifact.paths = ఆర్టిఫ
 
 journal.window.import.strings.body.didnt.start.didn.t.start = స్టార్ట్ కాలేదు
 
-journal.window.import.strings.body.failed.not.brought.in = తీసుకురాలేదు
+journal.window.import.strings.body.failed.not.brought.in = ఇంపోర్ట్ కాలేదు
 
 journal.window.import.strings.body.partly.saved.partly.saved = పాక్షికంగా సేవ్ అయింది
 
 journal.window.import.strings.body.stopped.stopped = ఆగింది
 
-journal.window.import.strings.check.status.check.status = స్థితిని సరిచూడండి
+journal.window.import.strings.check.status.check.status = స్థితిని చూడండి
 
-journal.window.import.strings.checking.status.checking.status = స్థితి సరిచూస్తోంది…
+journal.window.import.strings.checking.status.checking.status = స్థితిని తనిఖీ చేస్తోంది…
 
 journal.window.import.strings.collision.title.owner.identity.differs.between.journals = జర్నల్‌ల మధ్య మీ గుర్తింపు వేరు
 
-journal.window.import.strings.completed.at.completed.at = పూర్తయినప్పుడు
+journal.window.import.strings.completed.at.completed.at = పూర్తయిన సమయం
 
 journal.window.import.strings.completed.completed = పూర్తయింది
 
@@ -3064,9 +3053,9 @@ journal.window.import.strings.delete.import.delete.this.import = ఈ ఇంప�
 
 journal.window.import.strings.detected.time.detected.time = గుర్తించిన సమయం
 
-journal.window.import.strings.drawer.label.bookkeeping = లెక్కలు
+journal.window.import.strings.drawer.label.bookkeeping = ఇంపోర్ట్ రికార్డు
 
-journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = డ్రాయర్ రెండరర్ అందుబాటులో లేదు
+journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = ఇంపోర్ట్ వివరాలు చూపడం సాధ్యం కాలేదు
 
 journal.window.import.strings.entities.entities = ఎంటిటీలు
 
@@ -3076,7 +3065,7 @@ journal.window.import.strings.error.error = లోపం
 
 journal.window.import.strings.facets.facets = ఫాసెట్‌లు
 
-journal.window.import.strings.failed.at.failed.at = విఫలమైనప్పుడు
+journal.window.import.strings.failed.at.failed.at = విఫలమైన సమయం
 
 journal.window.import.strings.failed.failed = విఫలమైంది
 
@@ -3104,9 +3093,9 @@ journal.window.import.strings.imports.imports = ఇంపోర్ట్‌ల�
 
 journal.window.import.strings.leads.title.where.this.landed = ఇది ఎక్కడ చేరింది
 
-journal.window.import.strings.merge.highlights.merge.highlights = హైలైట్‌లు జత చేయండి
+journal.window.import.strings.merge.highlights.merge.highlights = కలిపిన వివరాల్లో ముఖ్యమైనవి
 
-journal.window.import.strings.merge.summary.merge.summary = జత సారాంశం
+journal.window.import.strings.merge.summary.merge.summary = కలిపిన వివరాల సారాంశం
 
 journal.window.import.strings.mime.type.mime.type = mime రకం
 
@@ -3120,7 +3109,7 @@ journal.window.import.strings.owner.identity.differs.owner.identity.differs = �
 
 journal.window.import.strings.pending.pending = వేచి ఉంది
 
-journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = ఫోటోలో తేదీ లేదు · ఇంపోర్ట్ సమయంలో పెట్టబడింది
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = ఫోటోలో తేదీ లేదు · ఇంపోర్ట్ సమయాన్ని వాడింది
 
 journal.window.import.strings.preparing.preview.preparing.preview = ప్రివ్యూ సిద్ధం చేస్తోంది…
 
@@ -3128,7 +3117,7 @@ journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = �
 
 journal.window.import.strings.preview.import.preview.import = ఇంపోర్ట్ ప్రివ్యూ
 
-journal.window.import.strings.processing.facts.processing.facts = వాస్తవాలు ప్రాసెస్ చేస్తోంది
+journal.window.import.strings.processing.facts.processing.facts = ప్రాసెసింగ్ వివరాలు
 
 journal.window.import.strings.processing.processing =ప్రాసెస్ అవుతోంది…
 
@@ -3152,9 +3141,9 @@ journal.window.import.strings.staging.staging = స్టేజింగ్
 
 journal.window.import.strings.start.import.start.import = ఇంపోర్ట్ స్టార్ట్ చేయండి
 
-journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import = ఇంపోర్ట్ స్టార్ట్ అయిందో లేదో నిర్ధారించలేకపోయింది. మరేదీ చేసే ముందు స్థితి సరిచూడండి.
+journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import = ఇంపోర్ట్ మొదలైందో లేదో నిర్ధారించలేకపోయింది. ఇంకేమైనా చేసే ముందు స్థితిని చూడండి.
 
-journal.window.import.strings.start.unknown.detail.this.file.is.saved.but.its = ఈ ఫైల్ సేవ్ అయింది, కానీ ఇంపోర్ట్ స్టార్ట్ అయిందో లేదో దాని చరిత్ర నిర్ధారించదు.
+journal.window.import.strings.start.unknown.detail.this.file.is.saved.but.its = ఫైల్ సేవ్ అయింది. కానీ ఇంపోర్ట్ మొదలైందో లేదో దాని చరిత్రలో స్పష్టంగా లేదు.
 
 journal.window.import.strings.start.unknown.start.status.unknown = స్టార్ట్ స్థితి తెలియదు
 
@@ -3174,17 +3163,17 @@ journal.window.import.strings.unavailable.description.unavailable.description = 
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = అందుబాటులో లేని పేజీలు
 
-journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.confirmed = ఈ ఇంపోర్ట్‌ను పూర్తయిందని నిర్ధారించలేకపోయింది.
+journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.confirmed = ఈ ఇంపోర్ట్ పూర్తయిందో లేదో నిర్ధారించలేకపోయింది.
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = ఇంపోర్ట్ నిర్ధారించబడలేదు
 
 journal.window.import.strings.untimed.ask.ask.us.to.add.it = దీన్ని చేర్చమని మమ్మల్ని అడగండి
 
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ఈ ఫైల్‌లో టర్న్ సమయాలు దొరకలేదు, కాబట్టి అది ఇంపోర్ట్ ప్రారంభ సమయానికి ఒక సెగ్మెంట్‌గా వచ్చింది, ప్రతి పంక్తి రాసినట్టే. మీ ట్రాన్‌స్క్రిప్ట్‌లు జర్నల్ ఇంకా చదవని విధంగా సమయాలు గుర్తిస్తే,
+journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = ఈ ఫైల్‌లో మాట్లాడిన వంతులకు సమయాలు కనిపించలేదు. అందుకే ప్రతి పంక్తినీ అలాగే ఉంచి, ఇంపోర్ట్ మొదలైన సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది. మీ ట్రాన్‌స్క్రిప్ట్‌లలోని సమయాల ఫార్మాట్‌ను జర్నల్ ఇంకా చదవలేకపోతే,
 
-journal.window.import.strings.upload.facts.upload.facts = అప్‌లోడ్ వాస్తవాలు
+journal.window.import.strings.upload.facts.upload.facts = అప్‌లోడ్ వివరాలు
 
-journal.window.import.strings.uploaded.at.uploaded.at = అప్‌లోడ్ అయినప్పుడు
+journal.window.import.strings.uploaded.at.uploaded.at = అప్‌లోడ్ అయిన సమయం
 
 journal.window.import.strings.view.day.view.that.day = ఆ రోజు చూడండి
 
@@ -3208,7 +3197,7 @@ journal.window.import.upload.saved.setup.unconfirmed = { $name }: సేవ్ �
 
 journal.window.import.visible.text.a.short.note.about.what.this = తర్వాత సులభంగా వెతికేలా, ఇది ఏమిటో చెప్పే ఒక చిన్న గమనిక
 
-journal.window.import.visible.text.checking.import = ఇంపోర్ట్ సరిచూస్తోంది…
+journal.window.import.visible.text.checking.import = ఇంపోర్ట్‌ను తనిఖీ చేస్తోంది…
 
 journal.window.import.visible.text.completed = పూర్తయింది
 
@@ -3218,13 +3207,13 @@ journal.window.import.visible.text.contains.gaps = ఖాళీలు ఉన్�
 
 journal.window.import.visible.text.content = కంటెంట్
 
-journal.window.import.visible.text.couldn.t.check.status.reload.to = స్థితి సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+journal.window.import.visible.text.couldn.t.check.status.reload.to = స్థితిని తనిఖీ చేయలేకపోయింది. పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.import.visible.text.couldn.t.load.import.details = ఇంపోర్ట్ వివరాలు లోడ్ కాలేదు.
 
 journal.window.import.visible.text.couldn.t.load.more.imports = ఇంకా ఇంపోర్ట్‌లు లోడ్ కాలేదు.
 
-journal.window.import.visible.text.couldn.t.load.this.choice.reopen = ఈ ఎంపిక లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించడానికి ఇంపోర్ట్ మళ్ళీ తెరవండి.
+journal.window.import.visible.text.couldn.t.load.this.choice.reopen = ఈ ఎంపిక లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించడానికి ఇంపోర్ట్‌ను తిరిగి తెరవండి.
 
 journal.window.import.visible.text.couldn.t.save.this.choice.try = ఈ ఎంపికను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -3234,9 +3223,9 @@ journal.window.import.visible.text.drop.a.file.here.or.choose = ఇక్కడ 
 
 journal.window.import.visible.text.duration = నిడివి:
 
-journal.window.import.visible.text.entities.seeded = ఎంటిటీలు వేయబడ్డాయి:
+journal.window.import.visible.text.entities.seeded = సృష్టించిన ఎంటిటీలు:
 
-journal.window.import.visible.text.entries.written = ఎంట్రీలు రాయబడ్డాయి:
+journal.window.import.visible.text.entries.written = రాసిన ఎంట్రీలు:
 
 journal.window.import.visible.text.error = లోపం:
 
@@ -3270,7 +3259,7 @@ journal.window.import.visible.text.overview = అవలోకనం
 
 journal.window.import.visible.text.overview.unavailable = అవలోకనం అందుబాటులో లేదు
 
-journal.window.import.visible.text.paste.text.or.drop.a.file = పాఠ్యం పేస్ట్ చేయండి, లేదా ఫైల్ వదలండి. లోపలికి వెళ్ళే ముందు తేదీని మీరు నిర్ధారిస్తారు.
+journal.window.import.visible.text.paste.text.or.drop.a.file = టెక్స్ట్ పేస్ట్ చేయండి లేదా ఫైల్‌ను లాగి వదలండి. ఇంపోర్ట్‌కు ముందు తేదీని నిర్ధారించండి.
 
 journal.window.import.visible.text.preparing.preview = ప్రివ్యూ సిద్ధం చేస్తోంది…
 
@@ -3278,7 +3267,7 @@ journal.window.import.visible.text.preview.import = ఇంపోర్ట్ ప
 
 journal.window.import.visible.text.preview.then.merge.your.archive = ప్రివ్యూ చూసి, మీ ఆర్కైవ్ జత చేయండి
 
-journal.window.import.visible.text.preview.your.recordings = మీ రికార్డింగ్‌లను ప్రివ్యూ చూడండి
+journal.window.import.visible.text.preview.your.recordings = మీ రికార్డింగ్‌ల ప్రివ్యూ చూడండి
 
 journal.window.import.visible.text.progress = ప్రోగ్రెస్
 
@@ -3300,15 +3289,15 @@ journal.window.import.visible.text.status.unavailable = స్థితి అ�
 
 journal.window.import.visible.text.still.working = ఇంకా పని చేస్తోంది…
 
-journal.window.import.visible.text.the.zip.includes.your.settings.and = ZIP లో మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంటాయి. ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ తయారు చేయగల ఇండెక్స్‌లు, కాష్‌లు, లాక్‌లు, తాత్కాలిక ఫైల్‌లు మినహాయించబడ్డాయి. జత అందుకునే జర్నల్ సెట్టింగ్‌లను, కనెక్షన్‌లను ఉంచుతుంది.
+journal.window.import.visible.text.the.zip.includes.your.settings.and = ZIPలో మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంటాయి. ప్రాసెసింగ్ లాగ్‌లు, తిరిగి తయారు చేయగల ఇండెక్స్‌లు, కాష్‌లు, లాక్‌లు, తాత్కాలిక ఫైళ్లు అందులో ఉండవు. కలిపినప్పుడు, అందుకునే జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు అలాగే ఉంటాయి.
 
 journal.window.import.visible.text.this.import.could.not.be.confirmed = ఈ ఇంపోర్ట్ నిర్ధారణ కాలేదు. దీన్ని మళ్ళీ ఎంచుకునే ముందు మీ ఇంపోర్ట్‌లు సరిచూడండి.
 
-journal.window.import.visible.text.this.import.couldn.t.be.confirmed = ఈ ఇంపోర్ట్‌ను పూర్తయిందని నిర్ధారించలేకపోయింది.
+journal.window.import.visible.text.this.import.couldn.t.be.confirmed = ఈ ఇంపోర్ట్ పూర్తయిందో లేదో నిర్ధారించలేకపోయింది.
 
-journal.window.import.visible.text.this.pdf.uses.its.own.dates = ఈ { $slot1 } తన తేదీలు వాడుతుంది. ఈ ఫైల్‌కు తేదీ ఎంచుకోవచ్చు.
+journal.window.import.visible.text.this.pdf.uses.its.own.dates = ఈ { $slot1 } కోసం అందులోని తేదీలనే వాడుతుంది. మీరు ఈ ఫైల్‌కు తేదీని ఎంచుకోవచ్చు.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = అసలు ప్రతుల లోకల్ కాపీ మీ జర్నల్‌లో కావాలంటే దీన్ని ఆన్ చేయండి.
+journal.window.import.visible.text.turn.this.on.if.you.want = ఇది ఈ ఇంపోర్ట్‌కూ, ఇకపై చేసే ఈ రకం ఇంపోర్ట్‌లకూ వర్తిస్తుంది. ఆఫ్‌లో ఉంటే, అప్‌లోడ్ చేసిన కాపీలను చదివాక జర్నల్ వాటిని తొలగిస్తుంది. మునుపటి ఇంపోర్ట్‌లు అలాగే ఉంటాయి.
 
 journal.window.import.visible.text.unconfirmed = నిర్ధారించబడలేదు
 
@@ -3344,9 +3333,9 @@ journal.window.ingest.notice.cleared.named = మీ జర్నల్ { $device
 
 journal.window.ingest.notice.cleared.unnamed = మీ జర్నల్ మీ పరికరాల్లో ఒకదాని నుండి అప్‌లోడ్‌లను మళ్ళీ తీసుకుంటోంది
 
-journal.window.ingest.notice.raised.named = మీ జర్నల్ { $device_name } నుండి అప్‌లోడ్‌లను తిప్పి పంపుతోంది
+journal.window.ingest.notice.raised.named = మీ జర్నల్ { $device_name } నుండి వచ్చే అప్‌లోడ్‌లను తిరస్కరిస్తోంది
 
-journal.window.ingest.notice.raised.unnamed = మీ జర్నల్ మీ పరికరాల్లో ఒకదాని నుండి అప్‌లోడ్‌లను తిప్పి పంపుతోంది
+journal.window.ingest.notice.raised.unnamed = మీ జర్నల్ మీ పరికరాల్లో ఒకదాని నుండి వచ్చే అప్‌లోడ్‌లను తిరస్కరిస్తోంది
 
 journal.window.ingest.notice.tmux.newer = దానిపై solstone for tmux మీ జర్నల్ కంటే కొత్తది. మీ జర్నల్ అప్‌డేట్ చేయండి.
 
@@ -3380,8 +3369,8 @@ journal.window.stored.body.summary.activities.no.facet =
 
 journal.window.stored.body.summary.activities.refreshed =
     { $quantity ->
-        [one] 1 వ్యాయామం, నిద్ర రాత్రి లేదా మైండ్‌ఫుల్ సెషన్ ఈ ఇంపోర్ట్‌లో తన సమయాలు లేదా రకం మార్చుకుంది, ఇప్పుడు కొత్తవి చూపుతుంది.
-       *[other] వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } ఈ ఇంపోర్ట్‌లో తమ సమయాలు లేదా రకం మార్చుకున్నాయి, ఇప్పుడు కొత్తవి చూపుతాయి.
+        [one] 1 వ్యాయామం, నిద్ర రాత్రి లేదా మైండ్‌ఫుల్ సెషన్ ఈ ఇంపోర్ట్‌లో మారిన సమయాలు లేదా రకంతో ఇప్పుడు కనిపిస్తోంది.
+       *[other] వ్యాయామాలు, నిద్ర రాత్రులు, మైండ్‌ఫుల్ సెషన్‌లలో { $count } ఈ ఇంపోర్ట్‌లో మారిన సమయాలు లేదా రకాలతో ఇప్పుడు కనిపిస్తున్నాయి.
     }
 
 journal.window.stored.body.summary.activities.refused = కొన్ని వ్యాయామాలు, నిద్ర రాత్రులు, లేదా మైండ్‌ఫుల్‌నెస్ సెషన్‌లు { $facets } కింద చూపలేకపోయాయి. తర్వాతి ఇంపోర్ట్ మళ్ళీ ప్రయత్నిస్తుంది.
@@ -3416,7 +3405,7 @@ journal.window.stored.body.summary.entries.stayed.deleted =
 
 journal.window.stored.body.summary.facet.chosen = కొత్త నమోదులు { $facet } ఫాసెట్‌లో ఉంచబడ్డాయి.
 
-journal.window.stored.body.summary.facet.none = ఈ ఇంపోర్ట్‌కు ఫాసెట్ ఎంచుకోలేదు. ఫాసెట్ లేని నమోదులు, మీ జర్నల్ అంతా చదవగల ఏజెంట్‌కు చదవగలిగేవి, ఎంచుకున్న ఫాసెట్‌లకు పరిమితమైన దానికి కాదు.
+journal.window.stored.body.summary.facet.none = ఈ ఇంపోర్ట్‌కు ఫాసెట్ ఎంచుకోలేదు. మీ జర్నల్ మొత్తాన్ని చదవగల ఏజెంట్ మాత్రమే ఫాసెట్ లేని నమోదులను చదవగలదు. ఎంచుకున్న ఫాసెట్‌లకే పరిమితమైన ఏజెంట్ వాటిని చదవలేడు.
 
 journal.window.stored.body.summary.facets.another = మరో ఫాసెట్
 
@@ -3456,8 +3445,8 @@ journal.window.stored.body.summary.joined.hidden =
 
 journal.window.stored.body.summary.kept.facet =
     { $quantity ->
-        [one] మీ జర్నల్‌లో 1 భాగం ముందటి ఇంపోర్ట్ నుండి ఫాసెట్‌ను ఇప్పటికే మోస్తోంది, కాబట్టి ఈ ఇంపోర్ట్ చేర్చినది ఆ ఫాసెట్ కింద కూడా చదవగలిగేది.
-       *[other] మీ జర్నల్‌లో { $count } భాగాలు ముందటి ఇంపోర్ట్ నుండి ఫాసెట్‌ను ఇప్పటికే మోస్తున్నాయి, కాబట్టి ఈ ఇంపోర్ట్ చేర్చినది ఆ ఫాసెట్ కింద కూడా చదవగలిగేది.
+        [one] మీ జర్నల్‌లో 1 భాగం ముందటి ఇంపోర్ట్ నుండి ఫాసెట్‌ను ఇప్పటికే కలిగి ఉంది, కాబట్టి ఈ ఇంపోర్ట్ చేర్చినది ఆ ఫాసెట్ కింద కూడా చదవవచ్చు.
+       *[other] మీ జర్నల్‌లో { $count } భాగాలు ముందటి ఇంపోర్ట్ నుండి ఫాసెట్‌ను ఇప్పటికే కలిగి ఉన్నాయి, కాబట్టి ఈ ఇంపోర్ట్ చేర్చినది ఆ ఫాసెట్ కింద కూడా చదవవచ్చు.
     }
 
 journal.window.stored.body.summary.kept.unfiled = కొన్ని ముందటి నమోదులు ఫాసెట్ లేకుండా ఉండిపోయాయి. మీ జర్నల్ అంతా చదవగల ఏజెంట్ మాత్రమే వాటిని చదవగలదు.
@@ -3572,7 +3561,7 @@ journal.window.stored.body.summary.oura.through.day = Oura రోజు { $day }
 
 journal.window.stored.body.summary.overlapping.nights = ఈ ఇంపోర్ట్‌లో Oura రాత్రుల్లో { $count } మరొకదానితో కలుస్తున్నాయి. ప్రతిదీ Oura ఇచ్చినట్టే ఉంచబడుతుంది, కాబట్టి Oura మారిన రాత్రిని కొత్తదిగా పెట్టి ఉంటే రెండూ కనిపిస్తాయి.
 
-journal.window.stored.body.summary.placed.zone = రోజులు, సమయాలు { $zone } ప్రకారం పెట్టబడ్డాయి.
+journal.window.stored.body.summary.placed.zone = రోజులు, సమయాలు { $zone } ప్రకారం కేటాయించబడ్డాయి.
 
 journal.window.stored.body.summary.refiled =
     { $quantity ->
@@ -3592,7 +3581,7 @@ journal.window.stored.body.summary.section.couldnt.be.read = ## చదవలే�
 
 journal.window.stored.body.summary.section.from.oura = ## Oura నుండి
 
-journal.window.stored.body.summary.section.held.back = ## నిలిచి ఉంది
+journal.window.stored.body.summary.section.held.back = ## ఇంకా చేర్చనివి
 
 journal.window.stored.body.summary.section.held.back.intro = ఇంకా చేర్చలేదు: ప్రతిదీ, చదవలేని జర్నల్ భాగంలో ఇప్పటికే ఉండవచ్చు. తర్వాతి ఇంపోర్ట్ మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -3602,7 +3591,7 @@ journal.window.stored.body.summary.section.not.saved.yet = ## ఇంకా స�
 
 journal.window.stored.body.summary.section.not.written.in.full = ## పూర్తిగా రాయలేదు
 
-journal.window.stored.body.summary.section.not.written.in.full.intro = వీటికి Oura జవాబు ఇచ్చింది, జర్నల్ అంతా రాయలేకపోయింది.
+journal.window.stored.body.summary.section.not.written.in.full.intro = Oura ఈ డేటాను ఇచ్చింది. కానీ జర్నల్ దానినంతా రాయలేకపోయింది.
 
 journal.window.stored.body.summary.section.read = ## చదివింది
 
@@ -3616,7 +3605,7 @@ journal.window.stored.body.summary.stage.end.before.start = మొదలవ్�
 
 journal.window.stored.body.summary.stage.row.too.large = ఉంచుకోవడానికి చాలా పెద్దది
 
-journal.window.stored.body.summary.stage.span.too.long = చాలా ఎక్కువ కాలం కప్పుతుంది
+journal.window.stored.body.summary.stage.span.too.long = చాలా ఎక్కువ కాలానికి సంబంధించినది
 
 journal.window.stored.body.summary.stage.time = జర్నల్ చదవగలిగే సమయం లేదు
 
@@ -3624,8 +3613,8 @@ journal.window.stored.body.summary.stage.type = జర్నల్ చదవగ�
 
 journal.window.stored.body.summary.strava.added.and.updated =
     { $quantity ->
-        [one] { $added }, చివరి ఇంపోర్ట్ తర్వాత 1 వ్యాయామం మారింది, తాజా చేయబడింది
-       *[other] { $added }, చివరి ఇంపోర్ట్ తర్వాత { $updated } వ్యాయామాలు మారాయి, తాజా చేయబడ్డాయి
+        [one] { $added }, చివరి ఇంపోర్ట్ తర్వాత 1 వ్యాయామం మారింది, అప్‌డేట్ అయింది.
+       *[other] { $added }, చివరి ఇంపోర్ట్ తర్వాత { $updated } వ్యాయామాలు మారాయి, అప్‌డేట్ అయ్యాయి.
     }
 
 journal.window.stored.body.summary.strava.added.count =
@@ -3692,8 +3681,8 @@ journal.window.stored.body.summary.strava.kept.sensed =
 
 journal.window.stored.body.summary.strava.kept.unreadable =
     { $quantity ->
-        [one] 1 వ్యాయామం అది ఉన్న చోటే ఉంచబడింది, ఎందుకంటే దాని రోజున కార్యకలాపాల పేజీలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది. మళ్ళీ ఇంపోర్ట్ చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
-       *[other] { $count } వ్యాయామాలు అవి ఉన్న చోటే ఉంచబడ్డాయి, ఎందుకంటే వాటి రోజున కార్యకలాపాల పేజీలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది. మళ్ళీ ఇంపోర్ట్ చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
+        [one] 1 వ్యాయామం అది ఉన్న చోటే ఉంచబడింది, ఎందుకంటే దాని రోజున కార్యకలాపాల పేజీలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది. మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+       *[other] { $count } వ్యాయామాలు అవి ఉన్న చోటే ఉంచబడ్డాయి, ఎందుకంటే వాటి రోజున కార్యకలాపాల పేజీలో జాబితాలో ఉన్నది మీ జర్నల్ చదవలేకపోయింది. మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
     }
 
 journal.window.stored.body.summary.strava.listed.moved =
@@ -3716,8 +3705,8 @@ journal.window.stored.body.summary.strava.listed.over.shown =
 
 journal.window.stored.body.summary.strava.names.cached =
     { $quantity ->
-        [one] ముందటి ఇంపోర్ట్‌లో 1 వ్యాయామం యొక్కవి చదవబడ్డాయి.
-       *[other] ముందటి ఇంపోర్ట్‌లో { $count } వ్యాయామాల యొక్కవి చదవబడ్డాయి.
+        [one] ముందటి ఇంపోర్ట్‌లో 1 వ్యాయామానికి సంబంధించిన పదాలు చదవబడ్డాయి.
+       *[other] ముందటి ఇంపోర్ట్‌లో { $count } వ్యాయామాలకు సంబంధించిన పదాలు చదవబడ్డాయి.
     }
 
 journal.window.stored.body.summary.strava.names.created =
@@ -3734,18 +3723,18 @@ journal.window.stored.body.summary.strava.names.elsewhere =
 
 journal.window.stored.body.summary.strava.names.failed =
     { $quantity ->
-        [one] 1 వ్యాయామం చదవలేకపోయింది, మళ్ళీ ఇంపోర్ట్ చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
-       *[other] { $count } వ్యాయామాలు చదవలేకపోయాయి, మళ్ళీ ఇంపోర్ట్ చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
+        [one] 1 వ్యాయామం చదవలేకపోయింది. మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
+       *[other] { $count } వ్యాయామాలు చదవలేకపోయాయి. మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
     }
 
 journal.window.stored.body.summary.strava.names.none.created = ఈసారి వ్యక్తులూ, వస్తువులూ చేర్చబడలేదు.
 
-journal.window.stored.body.summary.strava.names.promotion.unavailable = ఈసారి వ్యక్తులూ, వస్తువులూ చేర్చలేకపోయాయి, ఎందుకంటే మీ జర్నల్ మీ ఫాసెట్‌లు చదవలేకపోయింది. మళ్ళీ ఇంపోర్ట్ చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.strava.names.promotion.unavailable = ఈసారి వ్యక్తులూ, వస్తువులూ చేర్చలేకపోయాయి, ఎందుకంటే మీ జర్నల్ మీ ఫాసెట్‌లు చదవలేకపోయింది. మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.strava.names.read =
     { $quantity ->
-        [one] అవి పేర్కొన్న వ్యక్తులు, గేర్ కోసం 1 వ్యాయామం సొంత పదాలు చదవబడ్డాయి.
-       *[other] అవి పేర్కొన్న వ్యక్తులు, గేర్ కోసం { $count } వ్యాయామాల సొంత పదాలు చదవబడ్డాయి.
+        [one] పేర్కొన్న వ్యక్తులు, గేర్‌ను గుర్తించడానికి 1 వ్యాయామం టెక్స్ట్‌ను చదివింది.
+       *[other] పేర్కొన్న వ్యక్తులు, గేర్‌ను గుర్తించడానికి { $count } వ్యాయామాల టెక్స్ట్‌ను చదివింది.
     }
 
 journal.window.stored.body.summary.strava.names.set.aside =
@@ -3758,8 +3747,8 @@ journal.window.stored.body.summary.strava.names.store.unavailable = మీ వ�
 
 journal.window.stored.body.summary.strava.names.waiting.lane =
     { $quantity ->
-        [one] ఈసారి 1 వ్యాయామం పదాలు చదవబడలేదు: వాటిని చదవవచ్చు అనే ఆలోచన ఏదీ సెట్ కాలేదు, కాబట్టి అది సెట్ అయిన తర్వాత మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే అవి చదవబడతాయి.
-       *[other] ఈసారి { $count } వ్యాయామాల పదాలు చదవబడలేదు: వాటిని చదవవచ్చు అనే ఆలోచన ఏదీ సెట్ కాలేదు, కాబట్టి అది సెట్ అయిన తర్వాత మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే అవి చదవబడతాయి.
+        [one] ఈసారి 1 వ్యాయామం పదాలు చదవబడలేదు: వాటిని చదవడానికి అనుమతి ఉన్న ఆలోచన ఏదీ సెట్ కాలేదు. దాన్ని సెట్ చేసి మళ్ళీ ఇంపోర్ట్ చేస్తే జర్నల్ వాటిని చదువుతుంది.
+       *[other] ఈసారి { $count } వ్యాయామాల పదాలు చదవబడలేదు: వాటిని చదవడానికి అనుమతి ఉన్న ఆలోచన ఏదీ సెట్ కాలేదు. దాన్ని సెట్ చేసి మళ్ళీ ఇంపోర్ట్ చేస్తే జర్నల్ వాటిని చదువుతుంది.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.no.condition =
@@ -3792,7 +3781,7 @@ journal.window.stored.body.summary.strava.records.no.facet =
        *[other] { $count } వ్యాయామాలకు ఫాసెట్ లేదు, కాబట్టి అవి కార్యకలాపాల పేజీలో జాబితాలో లేవు.
     }
 
-journal.window.stored.body.summary.strava.records.refused = ఈసారి కొన్ని వ్యాయామాలు కార్యకలాపాల పేజీలో పెట్టలేకపోయాయి. మళ్ళీ ఇంపోర్ట్ చేయడం ఇంకోసారి ప్రయత్నిస్తుంది.
+journal.window.stored.body.summary.strava.records.refused = ఈసారి కొన్ని వ్యాయామాలు కార్యకలాపాల పేజీలో పెట్టలేకపోయాయి. మీరు మళ్ళీ ఇంపోర్ట్ చేస్తే, జర్నల్ మరోసారి ప్రయత్నిస్తుంది.
 
 journal.window.stored.body.summary.strava.records.written =
     { $quantity ->
@@ -3814,8 +3803,8 @@ journal.window.stored.body.summary.strava.section.people.and.gear = ## వ్య
 
 journal.window.stored.body.summary.strava.updated.only =
     { $quantity ->
-        [one] కొత్త వ్యాయామాలు లేవు, చివరి ఇంపోర్ట్ తర్వాత 1 వ్యాయామం మారింది, తాజా చేయబడింది
-       *[other] కొత్త వ్యాయామాలు లేవు, చివరి ఇంపోర్ట్ తర్వాత { $updated } వ్యాయామాలు మారాయి, తాజా చేయబడ్డాయి
+        [one] కొత్త వ్యాయామాలు లేవు, చివరి ఇంపోర్ట్ తర్వాత 1 వ్యాయామం మారింది, అప్‌డేట్ అయింది.
+       *[other] కొత్త వ్యాయామాలు లేవు, చివరి ఇంపోర్ట్ తర్వాత { $updated } వ్యాయామాలు మారాయి, అప్‌డేట్ అయ్యాయి.
     }
 
 journal.window.stored.body.summary.took.facet =
@@ -3846,7 +3835,7 @@ journal.window.stored.document.date = **తేదీ:** { $date } ({ $source })
 
 journal.window.stored.document.engine.unknown = తెలియదు
 
-journal.window.stored.document.extraction = **వెలికితీత:** { $engine } — { $text_layer } టెక్స్ట్-లేయర్, { $model_extracted } మోడల్ వెలికితీసిన, { $pages } లో { $unavailable } అందుబాటులో లేదు; { $image_described } చిత్రం వివరణ; { $model_calls }
+journal.window.stored.document.extraction = **వెలికితీత:** { $engine } ({ $pages }): టెక్స్ట్ లేయర్ నుండి { $text_layer }, మోడల్ వెలికితీసినవి { $model_extracted }, అందుబాటులో లేనివి { $unavailable }, చిత్రం వివరించినవి { $image_described }. { $model_calls }.
 
 journal.window.stored.document.marker.image.description = > [చిత్రం వివరణ — మోడల్ తయారు చేసింది]
 
@@ -3940,7 +3929,7 @@ journal.window.stored.event.rrule.month.nov = నవం
 
 journal.window.stored.event.rrule.month.oct = అక్టో
 
-journal.window.stored.event.rrule.month.sep = సెప్టె
+journal.window.stored.event.rrule.month.sep = సెప్టెం
 
 journal.window.stored.event.rrule.monthly = నెలవారీ
 
@@ -3964,9 +3953,9 @@ journal.window.stored.event.rrule.weekday.tue = మంగళ
 
 journal.window.stored.event.rrule.weekday.wed = బుధ
 
-journal.window.stored.event.rrule.weekly = వారానికి
+journal.window.stored.event.rrule.weekly = ప్రతి వారం
 
-journal.window.stored.event.rrule.yearly = ఏడాదికి
+journal.window.stored.event.rrule.yearly = ప్రతి సంవత్సరం
 
 journal.window.stored.event.timed.duration = **{ $when }** ({ $minutes } ని)
 
@@ -3982,7 +3971,7 @@ journal.window.stored.evernote.attachment.unmatched = ఒక జోడింప�
 
 journal.window.stored.evernote.author = రచయిత: { $author }
 
-journal.window.stored.evernote.encrypted = ఈ నోట్‌లో ఒక భాగం Evernote లో ఎన్‌క్రిప్ట్ అయి ఉంది. అది తీసుకురాలేదు.
+journal.window.stored.evernote.encrypted = ఈ నోట్‌లో ఒక భాగం Evernoteలో ఎన్‌క్రిప్ట్ అయి ఉంది. ఆ భాగం ఇంపోర్ట్ కాలేదు.
 
 journal.window.stored.evernote.tags = ట్యాగ్‌లు: { $tags }
 
@@ -3994,7 +3983,7 @@ journal.window.stored.image.caption = **క్యాప్షన్:**
 
 journal.window.stored.image.date = **తేదీ:** { $date }
 
-journal.window.stored.image.description.header = > [చిత్రం వివరణ — మోడల్ నుండి వచ్చింది]
+journal.window.stored.image.description.header = > [చిత్రం వివరణ — మోడల్ రూపొందించింది]
 
 journal.window.stored.image.description.unavailable = > అందుబాటులో లేదు — { $reason }
 
