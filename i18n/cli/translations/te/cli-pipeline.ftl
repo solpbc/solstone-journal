@@ -3105,7 +3105,7 @@ journal.cli.transcribe.sound.helper.large = ced రెస్పాన్స్ 6
 
 journal.cli.transcribe.sound.helper.missing = ced సహాయకం బైనరీ లేదు: { $path }
 
-journal.cli.transcribe.sound.helper.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పై డైరెక్టరీ లేదు
+journal.cli.transcribe.sound.helper.parent = ప్రస్తుత ఎగ్జిక్యూటబుల్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
 journal.cli.transcribe.sound.helper.response = ced సహాయకం రెస్పాన్స్ చెల్లుబాటు అయ్యే JSON కాదు: { $detail }
 
