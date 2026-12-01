@@ -2174,7 +2174,7 @@ journal.window.thinking.copy.needs.attention = richiede attenzione
 
 journal.window.thinking.copy.no.content.is.retained.no.human = non si conserva alcun contenuto · nessuno lo esamina · nulla viene usato per l'addestramento
 
-journal.window.thinking.copy.not.on.your.journal.s.computer = non sul computer del tuo diario?
+journal.window.thinking.copy.not.on.your.journal.s.computer = non sei sul computer del tuo diario?
 
 journal.window.thinking.copy.not.ready = non pronto
 
@@ -2190,9 +2190,9 @@ journal.window.thinking.copy.open.the.chatgpt.tab.again = apri di nuovo la sched
 
 journal.window.thinking.copy.open.the.services.portal = apri il portale dei servizi
 
-journal.window.thinking.copy.openai.will.see.the.parts.of = OpenAI vedrà le parti del tuo diario che l'elaborazione usa.
+journal.window.thinking.copy.openai.will.see.the.parts.of = OpenAI vedrà le parti del tuo diario usate per l'elaborazione.
 
-journal.window.thinking.copy.opening.your.browser.to.confirm = apertura del tuo browser per confermare…
+journal.window.thinking.copy.opening.your.browser.to.confirm = apertura del browser in corso per la conferma…
 
 journal.window.thinking.copy.operated.by.sol.pbc = gestito da { $slot1 }
 
@@ -2206,9 +2206,9 @@ journal.window.thinking.copy.pick.your.provider = scegli il tuo fornitore
 
 journal.window.thinking.copy.point.processing.at.your.own.endpoint = indirizza l'elaborazione al tuo endpoint
 
-journal.window.thinking.copy.processing.checks.the.endpoint.works.before = l'elaborazione controlla che l'endpoint funzioni prima di affidarvisi. se non riesce a connettersi, lo vedrai. non ripiega mai in silenzio su qualcun altro.
+journal.window.thinking.copy.processing.checks.the.endpoint.works.before = prima di usarlo, viene controllato che l'endpoint funzioni. se non è raggiungibile, lo vedrai. non si passa mai a un altro fornitore senza dirtelo.
 
-journal.window.thinking.copy.processing.runs.at.the.endpoint.you = l'elaborazione gira sull'endpoint che imposti. il tuo server, le tue regole
+journal.window.thinking.copy.processing.runs.at.the.endpoint.you = l'elaborazione avviene all'endpoint che imposti. il tuo server, le tue regole
 
 journal.window.thinking.copy.processing.with = elaborazione con
 
@@ -2222,7 +2222,7 @@ journal.window.thinking.copy.resolving = risoluzione in corso
 
 journal.window.thinking.copy.retrying = nuovo tentativo in corso
 
-journal.window.thinking.copy.runs.right.on.your.journal.s = gira direttamente sul computer del tuo diario. niente ne esce per essere elaborato
+journal.window.thinking.copy.runs.right.on.your.journal.s = funziona direttamente sul computer del tuo diario. niente esce dal computer per essere elaborato
 
 journal.window.thinking.copy.save.key = Salva la chiave
 
@@ -2230,11 +2230,11 @@ journal.window.thinking.copy.saved = salvato
 
 journal.window.thinking.copy.setting.up = configurazione in corso
 
-journal.window.thinking.copy.sign.in.didn.t.finish.continue = l'accesso non è finito. continua con ChatGPT per riprovare.
+journal.window.thinking.copy.sign.in.didn.t.finish.continue = l'accesso non è stato completato. continua con ChatGPT per riprovare.
 
-journal.window.thinking.copy.sign.in.didn.t.finish.in = l'accesso non è finito in tempo. continua con ChatGPT per riprovare.
+journal.window.thinking.copy.sign.in.didn.t.finish.in = è scaduto il tempo per accedere. continua con ChatGPT per riprovare.
 
-journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = l'accesso è finito, ma l'uso di ChatGPT non è stato consentito per solstone. continua di nuovo con ChatGPT e consentilo quando ChatGPT lo chiede.
+journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = hai effettuato l'accesso, ma a solstone manca il permesso di usare ChatGPT. continua con ChatGPT e concedi il permesso quando te lo chiede.
 
 journal.window.thinking.copy.sign.in.was.stopped.in.chatgpt = l'accesso è stato interrotto in ChatGPT. continua con ChatGPT per riprovare.
 
@@ -2242,19 +2242,19 @@ journal.window.thinking.copy.sign.out = esci
 
 journal.window.thinking.copy.signed.in = accesso effettuato
 
-journal.window.thinking.copy.signed.in.to.chatgpt = accesso effettuato a ChatGPT
+journal.window.thinking.copy.signed.in.to.chatgpt = accesso a ChatGPT effettuato
 
-journal.window.thinking.copy.signed.out.of.chatgpt.continue.with = uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo.
+journal.window.thinking.copy.signed.out.of.chatgpt.continue.with = sessione di ChatGPT chiusa. continua con ChatGPT per accedere di nuovo.
 
-journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = uscita effettuata da ChatGPT · accedi →
+journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = sessione di ChatGPT chiusa · accedi →
 
-journal.window.thinking.copy.signed.out.on.this.journal.to = uscita effettuata su questo diario. per finire, disconnetti solstone nelle tue impostazioni di ChatGPT.
+journal.window.thinking.copy.signed.out.on.this.journal.to = sessione chiusa su questo diario. per finire, disconnetti solstone nelle impostazioni di ChatGPT.
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } esegue il modello in proprio su GPU confidenziali in Microsoft Azure. il confine hardware tiene l'host cloud escluso da ciò che viene elaborato. nessun fornitore di IA di terze parti è nel percorso.
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } esegue il modello in proprio su GPU confidenziali di Microsoft Azure. l'hardware isola dal server cloud i dati elaborati. nessun fornitore esterno di IA è coinvolto.
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = mancano alcuni file necessari per il ragionamento in locale. aggiorna il diario e riprova la configurazione iniziale.
 
-journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = non è stato possibile verificare alcuni file necessari per il ragionamento in locale. aggiorna il diario e riprova la configurazione iniziale.
+journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = impossibile verificare alcuni file del ragionamento in locale. aggiorna il diario e riprova la configurazione.
 
 journal.window.thinking.copy.something.went.wrong = qualcosa è andato storto
 
@@ -2264,7 +2264,7 @@ journal.window.thinking.copy.start.over.with.chatgpt = ricomincia con ChatGPT
 
 journal.window.thinking.copy.starting = avvio in corso
 
-journal.window.thinking.copy.starting.a.new.recovery.attempt = avvio di un nuovo tentativo di ripristino.
+journal.window.thinking.copy.starting.a.new.recovery.attempt = avvio di un nuovo tentativo di ripristino in corso.
 
 journal.window.thinking.copy.starting.it.again.shortly = nuovo avvio tra poco.
 
@@ -2272,19 +2272,19 @@ journal.window.thinking.copy.starting.local.thinking = avvio del ragionamento in
 
 journal.window.thinking.copy.switch = passa
 
-journal.window.thinking.copy.switch.how.processing.runs = cambiare come gira l'elaborazione?
+journal.window.thinking.copy.switch.how.processing.runs = cambiare la modalità di elaborazione?
 
 journal.window.thinking.copy.switch.to = passa a
 
 journal.window.thinking.copy.terms = termini ↗
 
-journal.window.thinking.copy.that.address.isn.t.from.this = quell'indirizzo non è di questo accesso, oppure è troncato. incolla l'indirizzo intero dell'ultima pagina.
+journal.window.thinking.copy.that.address.isn.t.from.this = l'indirizzo è incompleto o non corrisponde a questo accesso. incolla l'indirizzo completo dell'ultima pagina.
 
 journal.window.thinking.copy.that.page.s.address = l'indirizzo di quella pagina
 
-journal.window.thinking.copy.that.s.a.different.chatgpt.account = è un account ChatGPT diverso da quello dell'accesso di prima. per cambiare account, ricomincia con ChatGPT.
+journal.window.thinking.copy.that.s.a.different.chatgpt.account = prima avevi effettuato l'accesso con un altro account ChatGPT. per cambiare account, ricomincia con ChatGPT.
 
-journal.window.thinking.copy.the.downloaded.files.couldn.t.be = non è stato possibile verificare i file scaricati. riprova la configurazione iniziale.
+journal.window.thinking.copy.the.downloaded.files.couldn.t.be = impossibile verificare i file scaricati. riprova la configurazione.
 
 journal.window.thinking.copy.the.gpu.didn.t.have.enough = la GPU non aveva abbastanza memoria disponibile per avviare il modello locale.
 
@@ -2300,7 +2300,7 @@ journal.window.thinking.copy.the.services.portal.no.longer.recognizes = il porta
 
 journal.window.thinking.copy.there.isn.t.enough.free.disk = non c'è abbastanza spazio libero su disco per il ragionamento in locale. libera un po' di spazio e riprova.
 
-journal.window.thinking.copy.these.are.the.models.your.chatgpt = questi sono i modelli che il tuo account ChatGPT offre. puoi cambiare la tua scelta quando vuoi.
+journal.window.thinking.copy.these.are.the.models.your.chatgpt = questi sono i modelli disponibili nel tuo account ChatGPT. puoi sceglierne un altro quando vuoi.
 
 journal.window.thinking.copy.they.all.work.the.same.in = funzionano tutti allo stesso modo in solstone. scegline uno per cui hai una chiave, oppure accedi con ChatGPT.
 
@@ -2308,27 +2308,27 @@ journal.window.thinking.copy.thinking = ragionamento
 
 journal.window.thinking.copy.thinking.budget = budget di ragionamento
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it = il ragionamento può migliorare i risultati e può consumare più in fretta il tuo uso di ChatGPT. l'elaborazione è tarata per funzionare bene senza di esso.
+journal.window.thinking.copy.thinking.may.improve.results.and.it = il ragionamento può migliorare i risultati e farti raggiungere prima il limite di ChatGPT. l'elaborazione è ottimizzata anche senza.
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = il ragionamento può migliorare i risultati e costa di più con il tuo fornitore. l'elaborazione è tarata per funzionare bene senza di esso.
+journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = il ragionamento può migliorare i risultati e costa di più con il tuo fornitore. l'elaborazione è ottimizzata anche senza.
 
 journal.window.thinking.copy.thinking.room = margine di ragionamento
 
-journal.window.thinking.copy.thinking.works.on.what.goes.into = il ragionamento lavora su ciò che entra nel tuo diario e nessun dispositivo è ancora accoppiato per aggiungervi.
+journal.window.thinking.copy.thinking.works.on.what.goes.into = il ragionamento elabora ciò che entra nel tuo diario. ancora nessun dispositivo è accoppiato per aggiungere contenuti.
 
 journal.window.thinking.copy.this.chatgpt.account.can.t.be = questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore.
 
 journal.window.thinking.copy.this.local.model.isn.t.supported = questo modello locale non è supportato sul computer del tuo diario.
 
-journal.window.thinking.copy.transcribe.audio.on.the.service = trascrivi l'audio sul servizio
+journal.window.thinking.copy.transcribe.audio.on.the.service = trascrivi l'audio tramite il servizio
 
-journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = la trascrizione è in attesa. non viene inviato niente finché il tuo diario non verifica il servizio. il tuo audio resta sul tuo dispositivo e viene trascritto più tardi, dopo che il controllo è andato a buon fine.
+journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = trascrizione in attesa. il tuo diario non invia nulla finché non verifica il servizio. l'audio resta sul tuo dispositivo e viene trascritto dopo, a verifica riuscita.
 
 journal.window.thinking.copy.try.checking.again.in.a.moment = prova a controllare di nuovo tra un momento.
 
 journal.window.thinking.copy.try.setup.again = riprova la configurazione iniziale
 
-journal.window.thinking.copy.try.starting.local.again = prova ad avviare di nuovo in locale
+journal.window.thinking.copy.try.starting.local.again = riprova ad avviare il ragionamento in locale
 
 journal.window.thinking.copy.trying.local.thinking.again = nuovo tentativo di ragionamento in locale
 
@@ -2348,7 +2348,7 @@ journal.window.thinking.copy.usage.limit.reached = limite di uso raggiunto
 
 journal.window.thinking.copy.use.a.different.key = usa una chiave diversa
 
-journal.window.thinking.copy.use.this.lane = Usa questa corsia
+journal.window.thinking.copy.use.this.lane = Usa questa modalità
 
 journal.window.thinking.copy.use.this.model = usa questo modello
 
@@ -2366,7 +2366,7 @@ journal.window.thinking.copy.waiting = in attesa
 
 journal.window.thinking.copy.waiting.for.chatgpt = in attesa di ChatGPT…
 
-journal.window.thinking.copy.waiting.for.current.local.work.to = in attesa che finisca il lavoro locale attuale.
+journal.window.thinking.copy.waiting.for.current.local.work.to = in attesa che finisca il lavoro in locale.
 
 journal.window.thinking.copy.waiting.on = in attesa di
 
@@ -2380,11 +2380,11 @@ journal.window.thinking.copy.which.model.should.processing.use = quale modello d
 
 journal.window.thinking.copy.which.model.should.your.key.use = quale modello dovrebbe usare la tua chiave?
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = mentre questo è disattivo, l'elaborazione chiede al tuo modello di non ragionare, anche se alcuni modelli ragionano comunque. attivalo per lasciare che il tuo modello ragioni, con margine per finire. l'elaborazione è tarata per funzionare bene senza ragionamento.
+journal.window.thinking.copy.while.this.is.off.processing.asks = se è disattivo, l'elaborazione chiede al modello di non ragionare, ma alcuni lo fanno comunque. attivalo per dare al modello spazio per ragionare fino in fondo. l'elaborazione è ottimizzata anche senza ragionamento.
 
-journal.window.thinking.copy.you.can.try.setup.again.when = puoi riprovare la configurazione iniziale quando è tutto pronto.
+journal.window.thinking.copy.you.can.try.setup.again.when = puoi riprovare la configurazione quando vuoi.
 
-journal.window.thinking.copy.your.audio.is.transcribed.on.the = il tuo audio viene trascritto sul servizio: inviato attraverso il canale verificato, elaborato e non conservato. attivo mentre l'elaborazione confidenziale è in uso.
+journal.window.thinking.copy.your.audio.is.transcribed.on.the = il servizio riceve l'audio sul canale verificato, lo trascrive e non lo conserva. resta attivo mentre usi l'elaborazione confidenziale.
 
 journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = il tuo browser ha bloccato la scheda di ChatGPT. consenti i pop-up per questa pagina, poi riprova.
 
@@ -2394,9 +2394,9 @@ journal.window.thinking.copy.your.endpoint = il tuo endpoint
 
 journal.window.thinking.copy.your.journal.can.t.read.its = il tuo diario non riesce a leggere il suo accesso a ChatGPT. ricomincia con ChatGPT.
 
-journal.window.thinking.copy.your.journal.is.here.choose.how = il tuo diario è qui. scegli sotto come gira l'elaborazione.
+journal.window.thinking.copy.your.journal.is.here.choose.how = il tuo diario è qui. qui sotto puoi scegliere come funziona l'elaborazione.
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = il tuo diario deve verificare il servizio prima che venga inviato qualcosa. se non può verificare, non invia.
+journal.window.thinking.copy.your.journal.must.verify.the.service = il tuo diario deve verificare il servizio prima di inviare qualsiasi cosa. se non riesce a verificarlo, non invia nulla.
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = il tuo diario deve controllare di nuovo il servizio prima di inviare.
 
@@ -2414,7 +2414,7 @@ journal.window.thinking.copy.your.own.model = il tuo modello
 
 journal.window.thinking.copy.your.sign.in.doesn.t.have = il tuo accesso non ha l'elaborazione confidenziale. il portale dei servizi mostra come ottenerla.
 
-journal.window.thinking.copy.your.sign.in.s.confidential.processing = l'elaborazione confidenziale del tuo accesso copre già un altro diario, e ne copre solo uno. per usarla qui, rilascia l'altro diario nel portale dei servizi, poi attivala di nuovo qui.
+journal.window.thinking.copy.your.sign.in.s.confidential.processing = l'elaborazione confidenziale del tuo accesso copre un solo diario ed è già attiva per un altro. per usarla qui, libera l'altro diario nel portale dei servizi, poi riattivala qui.
 
 journal.window.thinking.disclosure.label.current.template = template corrente
 
@@ -2424,12 +2424,12 @@ journal.window.thinking.disclosure.label.processing.details = dettagli dell'elab
 
 journal.window.thinking.disclosure.label.show.the.numbers = mostra i numeri
 
-journal.window.thinking.endpoint.model.image.checking = controllo se { $model_name } legge le immagini…
+journal.window.thinking.endpoint.model.image.checking = controllo in corso: { $model_name } legge le immagini?
 
 journal.window.thinking.endpoint.model.image.not.read = endpoint salvato, ma { $model_name } non ha indicato il colore di un'immagine di prova, quindi le descrizioni dello schermo e delle foto possono fallire o risultare sbagliate. se è pensato per leggere le immagini, prova un altro modello, poi salva di nuovo.
 
 journal.window.thinking.endpoint.model.image.unchecked = { $reason ->
-    [unreachable] endpoint salvato. non è stato possibile controllare se { $model_name } legge le immagini: non è stato possibile connettersi all'endpoint.
+    [unreachable] endpoint salvato. impossibile controllare se { $model_name } legge le immagini: l'endpoint non era raggiungibile.
     [timeout] endpoint salvato. non è stato possibile controllare se { $model_name } legge le immagini: non ha risposto in tempo.
     [busy] endpoint salvato. non è stato possibile controllare se { $model_name } legge le immagini: il tuo diario era occupato con altro lavoro.
     [key] endpoint salvato. non è stato possibile controllare se { $model_name } legge le immagini: non ha accettato la chiave.
@@ -2448,13 +2448,13 @@ journal.window.thinking.error.generic = qualcosa è andato storto - riprova e, s
 
 journal.window.thinking.error.save = non è stato possibile salvare quelle impostazioni. riprova e, se continua a succedere, controlla il pannello dello stato.
 
-journal.window.thinking.error.the.pace.read.stopped.before.it.finished = la lettura del ritmo si è fermata prima di finire
+journal.window.thinking.error.the.pace.read.stopped.before.it.finished = la lettura del ritmo si è interrotta
 
 journal.window.thinking.error.thoughts.per.hour.couldn.t.be.read = non è stato possibile leggere i ragionamenti all'ora.
 
 journal.window.thinking.field.label.credential = credenziale
 
-journal.window.thinking.field.label.endpoint.url = endpoint URL
+journal.window.thinking.field.label.endpoint.url = URL dell'endpoint
 
 journal.window.thinking.field.label.facet = facetta
 
@@ -2466,9 +2466,9 @@ journal.window.thinking.field.label.model = modello
 
 journal.window.thinking.field.label.provider = fornitore
 
-journal.window.thinking.field.label.served.model = modello servito
+journal.window.thinking.field.label.served.model = modello fornito dal server
 
-journal.window.thinking.glance.byo.model = uso di { $model_name }. una chiave che hai aggiunto, resta nel tuo diario, mai condivisa
+journal.window.thinking.glance.byo.model = uso di { $model_name }. la chiave che hai aggiunto resta nel tuo diario e non viene mai condivisa
 
 journal.window.thinking.glance.byo.provider = la tua chiave · { $provider_name }
 
@@ -2476,7 +2476,7 @@ journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · ultim
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
-journal.window.thinking.heading.couldn.t.load.thinking.settings = Non è stato possibile caricare le impostazioni di ragionamento
+journal.window.thinking.heading.couldn.t.load.thinking.settings = Impossibile caricare le impostazioni di ragionamento
 
 journal.window.thinking.keys.checking.provider = controllo della tua chiave con { $provider_name }…
 
@@ -2484,11 +2484,11 @@ journal.window.thinking.keys.failed.by.reason = { $reason ->
     [rejected] questa chiave non ha funzionato: { $provider_name } non l'ha accettata. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
     [quota] questa chiave non ha funzionato: { $provider_name } dice che la quota è esaurita in questo momento. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
     [network] questa chiave non ha funzionato: non è stato possibile connettersi a { $provider_name }. controlla la tua connessione. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-signed-out] questa chiave non ha funzionato: uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo.. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-ineligible] questa chiave non ha funzionato: questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore.. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-no-model] questa chiave non ha funzionato: il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro.. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-model-missing] questa chiave non ha funzionato: scegli prima un modello.. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
-    [chatgpt-refused] questa chiave non ha funzionato: non è stato possibile salvare quella scelta. riprova tra un momento.. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
+    [chatgpt-signed-out] questa chiave non ha funzionato: uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
+    [chatgpt-ineligible] questa chiave non ha funzionato: questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
+    [chatgpt-no-model] questa chiave non ha funzionato: il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
+    [chatgpt-model-missing] questa chiave non ha funzionato: scegli prima un modello. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
+    [chatgpt-refused] questa chiave non ha funzionato: non è stato possibile salvare quella scelta. riprova tra un momento. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
    *[other] questa chiave non ha funzionato: non è stato possibile controllare { $provider_name }. incolla una chiave diversa, oppure sistemala con { $provider_name } e controlla di nuovo.
 }
 
@@ -2500,7 +2500,7 @@ journal.window.thinking.keys.label.provider = la tua chiave { $provider_name }
 
 journal.window.thinking.keys.manage.provider = gestisci la chiave { $provider_name } →
 
-journal.window.thinking.keys.model.absent = { $provider_name } non offre "{ $model_name }" a questa chiave. controlla l'ortografia, oppure prova un altro id di modello.
+journal.window.thinking.keys.model.absent = con questa chiave, { $provider_name } non offre l'accesso a "{ $model_name }". controlla com'è scritto l'id del modello o provane un altro.
 
 journal.window.thinking.keys.model.checking = controllo di { $model_name } con la tua chiave…
 
@@ -2508,11 +2508,11 @@ journal.window.thinking.keys.model.failed.by.reason = { $reason ->
     [rejected] la tua chiave funziona, ma { $model_name } non ha risposto: { $provider_name } non l'ha accettata.
     [quota] la tua chiave funziona, ma { $model_name } non ha risposto: { $provider_name } dice che la quota è esaurita in questo momento.
     [network] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile connettersi a { $provider_name }. controlla la tua connessione.
-    [chatgpt-signed-out] la tua chiave funziona, ma { $model_name } non ha risposto: uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo..
-    [chatgpt-ineligible] la tua chiave funziona, ma { $model_name } non ha risposto: questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore..
-    [chatgpt-no-model] la tua chiave funziona, ma { $model_name } non ha risposto: il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro..
-    [chatgpt-model-missing] la tua chiave funziona, ma { $model_name } non ha risposto: scegli prima un modello..
-    [chatgpt-refused] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile salvare quella scelta. riprova tra un momento..
+    [chatgpt-signed-out] la tua chiave funziona, ma { $model_name } non ha risposto: uscita effettuata da ChatGPT. continua con ChatGPT per accedere di nuovo.
+    [chatgpt-ineligible] la tua chiave funziona, ma { $model_name } non ha risposto: questo account ChatGPT non si può usare per l'elaborazione. ricomincia con ChatGPT per usare un altro account, oppure scegli un altro fornitore.
+    [chatgpt-no-model] la tua chiave funziona, ma { $model_name } non ha risposto: il tuo account ChatGPT non offre più il modello che hai scelto. scegline un altro.
+    [chatgpt-model-missing] la tua chiave funziona, ma { $model_name } non ha risposto: scegli prima un modello.
+    [chatgpt-refused] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile salvare quella scelta. riprova tra un momento.
    *[other] la tua chiave funziona, ma { $model_name } non ha risposto: non è stato possibile controllare { $provider_name }.
 }
 
@@ -2522,7 +2522,7 @@ journal.window.thinking.keys.model.restored = ricordato { $model_name }. l'elabo
 
 journal.window.thinking.keys.model.unresponsive.legacy = la tua chiave funziona, ma { $model_name } non ha risposto: { $failure_reason }.
 
-journal.window.thinking.keys.openai.endpoint.option = usa una chiave API di OpenAI. questa si connette a OpenAI in sé. per un altro fornitore compatibile con OpenAI, usa { $endpoint_button }.
+journal.window.thinking.keys.openai.endpoint.option = usa una chiave API di OpenAI per collegarti direttamente a OpenAI. per un altro fornitore compatibile con OpenAI, usa { $endpoint_button }.
 
 journal.window.thinking.keys.paste.provider = incolla la tua chiave { $provider_name }
 
@@ -2544,11 +2544,11 @@ journal.window.thinking.label.thinking.events = eventi di ragionamento
 
 journal.window.thinking.label.tool.calls = chiamate di strumento
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = il tuo diario deve verificare il servizio prima che venga inviato qualcosa. se non può verificare, non invia.
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = il tuo diario deve verificare il servizio prima di inviare qualsiasi cosa. se non riesce a verificarlo, non invia nulla.
 
 journal.window.thinking.lane.check.failed.keep.active = non è stato possibile controllare la configurazione locale. puoi ancora usare { $active_lane }.
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = nessun contenuto è conservato · nessun umano lo rivede · niente è usato per addestrare
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = nessun contenuto conservato · nessuna revisione umana · nessun uso per l'addestramento
 
 journal.window.thinking.lane.current.can.continue = puoi ancora usare { $active_lane }.
 
@@ -2566,7 +2566,7 @@ journal.window.thinking.lane.endpoint.check = controlla l'endpoint in { $active_
 
 journal.window.thinking.lane.heading.confidential.processing = elaborazione confidenziale
 
-journal.window.thinking.lane.label.byo.short = byo
+journal.window.thinking.lane.label.byo.short = configurazione propria
 
 journal.window.thinking.lane.label.confidential.processing = elaborazione confidenziale
 
@@ -2574,7 +2574,7 @@ journal.window.thinking.lane.label.local = in locale
 
 journal.window.thinking.lane.label.your.own.model = il tuo modello
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } esegue il modello in proprio su GPU confidenziali in Microsoft Azure. il confine hardware tiene l'host cloud escluso da ciò che viene elaborato. nessun fornitore di IA di terze parti è nel percorso.
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } esegue il modello in proprio su GPU confidenziali di Microsoft Azure. l'hardware isola dal server cloud i dati elaborati. nessun fornitore esterno di IA è coinvolto.
 
 journal.window.thinking.lane.retry.or.use.active = riprova, oppure usa { $active_lane }.
 
@@ -2588,7 +2588,7 @@ journal.window.thinking.lane.switch.byo = l'elaborazione userà il tuo modello. 
 
 journal.window.thinking.lane.switch.keep.current = continua a usare { $current_setup }
 
-journal.window.thinking.lane.switch.local = l'elaborazione girerà direttamente sul computer del tuo diario. la tua configurazione { $current_setup } resta salvata. passa di nuovo quando vuoi.
+journal.window.thinking.lane.switch.local = l'elaborazione avverrà direttamente sul computer del tuo diario. la configurazione { $current_setup } resta salvata. puoi tornare a usarla quando vuoi.
 
 journal.window.thinking.lane.unsupported.keep.active = il computer del tuo diario non ha una GPU supportata, quindi un modello locale sarebbe troppo lento da usare. puoi ancora usare { $active_lane }.
 
@@ -2602,7 +2602,7 @@ journal.window.thinking.local.requirements.or.own.model = { $requirements_link }
 
 journal.window.thinking.local.status.endpoint = endpoint
 
-journal.window.thinking.notice.check.again.after.the.local.service = controlla di nuovo dopo che il servizio locale si assesta.
+journal.window.thinking.notice.check.again.after.the.local.service = controlla di nuovo quando il servizio locale si è stabilizzato.
 
 journal.window.thinking.notice.choose.another.thinking.option = scegli un'altra opzione di ragionamento.
 
@@ -2612,7 +2612,7 @@ journal.window.thinking.notice.local.thinking.will.stay.in.your = il ragionament
 
 journal.window.thinking.notice.try.checking.again.in.a.moment = prova a controllare di nuovo tra un momento.
 
-journal.window.thinking.notice.you.re.pointed.at.your.own = punti al tuo endpoint. cancellalo per eseguire il modello incluso
+journal.window.thinking.notice.you.re.pointed.at.your.own = stai usando il tuo endpoint. rimuovilo per eseguire il modello incluso
 
 journal.window.thinking.option.label.all = tutti
 
@@ -2625,9 +2625,9 @@ journal.window.thinking.option.label.gpt = GPT
 journal.window.thinking.pace.counted.through = contato fino a { $through_time }.
 
 journal.window.thinking.pace.counted.through.with.thoughts = { $thoughts_quantity ->
-    [one] contato fino a { $through_time }. finora in quest'ora: { $thoughts_count } ragionamento.
-    [many] contato fino a { $through_time }. finora in quest'ora: { $thoughts_count } di ragionamenti.
-   *[other] contato fino a { $through_time }. finora in quest'ora: { $thoughts_count } ragionamenti.
+    [one] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamento.
+    [many] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } di ragionamenti.
+   *[other] contato fino a { $through_time }. dall'inizio di quest'ora: { $thoughts_count } ragionamenti.
 }
 
 journal.window.thinking.pace.day.summary = { $day_quantity ->
@@ -2639,7 +2639,7 @@ journal.window.thinking.pace.day.summary = { $day_quantity ->
         [one] { $hours_count } ora
         [many] { $hours_count } di ore
        *[other] { $hours_count } ore
-    } di ragionamento, { $older_share } sui giorni più vecchi
+    } di ragionamento, { $older_share } sui giorni precedenti
     [many] { $period }: { $day_count } di ragionamenti in un'ora tipica, { $thoughts_quantity ->
         [one] { $thoughts_count } ragionamento
         [many] { $thoughts_count } di ragionamenti
@@ -2648,7 +2648,7 @@ journal.window.thinking.pace.day.summary = { $day_quantity ->
         [one] { $hours_count } ora
         [many] { $hours_count } di ore
        *[other] { $hours_count } ore
-    } di ragionamento, { $older_share } sui giorni più vecchi
+    } di ragionamento, { $older_share } sui giorni precedenti
    *[other] { $period }: { $day_count } ragionamenti in un'ora tipica, { $thoughts_quantity ->
         [one] { $thoughts_count } ragionamento
         [many] { $thoughts_count } di ragionamenti
@@ -2657,19 +2657,19 @@ journal.window.thinking.pace.day.summary = { $day_quantity ->
         [one] { $hours_count } ora
         [many] { $hours_count } di ore
        *[other] { $hours_count } ore
-    } di ragionamento, { $older_share } sui giorni più vecchi
+    } di ragionamento, { $older_share } sui giorni precedenti
 }
 
 journal.window.thinking.pace.first.hour.thoughts = { $thoughts_quantity ->
-    [one] il tuo diario sta ragionando: { $thoughts_count } ragionamento finora in quest'ora. il suo ritmo compare qui quando l'ora è finita.
-    [many] il tuo diario sta ragionando: { $thoughts_count } di ragionamenti finora in quest'ora. il suo ritmo compare qui quando l'ora è finita.
-   *[other] il tuo diario sta ragionando: { $thoughts_count } ragionamenti finora in quest'ora. il suo ritmo compare qui quando l'ora è finita.
+    [one] il tuo diario sta ragionando: { $thoughts_count } ragionamento dall'inizio di quest'ora. il suo ritmo compare qui quando l'ora è finita.
+    [many] il tuo diario sta ragionando: { $thoughts_count } di ragionamenti dall'inizio di quest'ora. il suo ritmo compare qui quando l'ora è finita.
+   *[other] il tuo diario sta ragionando: { $thoughts_count } ragionamenti dall'inizio di quest'ora. il suo ritmo compare qui quando l'ora è finita.
 }
 
 journal.window.thinking.pace.glance.typical.thoughts = { $thoughts_quantity ->
-    [one] { $thoughts_count } ragionamento in un'ora tipica di ragionamento nelle ultime 24 ore →
-    [many] { $thoughts_count } di ragionamenti in un'ora tipica di ragionamento nelle ultime 24 ore →
-   *[other] { $thoughts_count } ragionamenti in un'ora tipica di ragionamento nelle ultime 24 ore →
+    [one] { $thoughts_count } ragionamento in un'ora tipica delle ultime 24 ore →
+    [many] { $thoughts_count } di ragionamenti in un'ora tipica delle ultime 24 ore →
+   *[other] { $thoughts_count } ragionamenti in un'ora tipica delle ultime 24 ore →
 }
 
 journal.window.thinking.pace.hour.summary = { $thoughts_quantity ->
@@ -2677,17 +2677,17 @@ journal.window.thinking.pace.hour.summary = { $thoughts_quantity ->
         [one] { $older_count }
         [many] { $older_count }
        *[other] { $older_count }
-    } sui giorni più vecchi
+    } sui giorni precedenti
     [many] { $period }: { $thoughts_count } di ragionamenti, { $older_quantity ->
         [one] { $older_count }
         [many] { $older_count }
        *[other] { $older_count }
-    } sui giorni più vecchi
+    } sui giorni precedenti
    *[other] { $period }: { $thoughts_count } ragionamenti, { $older_quantity ->
         [one] { $older_count }
         [many] { $older_count }
        *[other] { $older_count }
-    } sui giorni più vecchi
+    } sui giorni precedenti
 }
 
 journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
@@ -2816,7 +2816,7 @@ journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
     }
 }
 
-journal.window.thinking.runs.none.for.facet = nessuna esecuzione in questo giorno porta { $facet_name }.
+journal.window.thinking.runs.none.for.facet = nessuna esecuzione di quel giorno include { $facet_name }.
 
 journal.window.thinking.runs.show.more = { $next_quantity ->
     [one] mostra { $next_count } esecuzione in più · { $remaining_quantity ->
@@ -2872,7 +2872,7 @@ journal.window.thinking.status.active = attivo
 
 journal.window.thinking.status.off = disattivo
 
-journal.window.thinking.status.text.about.older.days = su giorni più vecchi
+journal.window.thinking.status.text.about.older.days = sui giorni precedenti
 
 journal.window.thinking.status.text.add.a.key.or.endpoint = oppure usa una chiave o un endpoint →
 
@@ -2880,7 +2880,7 @@ journal.window.thinking.status.text.continue.in.browser = continua nel browser �
 
 journal.window.thinking.status.text.details = dettagli →
 
-journal.window.thinking.status.text.downloading.the.local.model = scaricamento del modello locale.
+journal.window.thinking.status.text.downloading.the.local.model = download del modello locale in corso.
 
 journal.window.thinking.status.text.manage = gestisci →
 
@@ -2894,15 +2894,15 @@ journal.window.thinking.status.text.not.in.use.while.confidential.processing = n
 
 journal.window.thinking.status.text.not.in.use.while.your.own = non in uso mentre il tuo endpoint è impostato.
 
-journal.window.thinking.status.text.of.the.thinking.was.about.older = del ragionamento era su giorni più vecchi
+journal.window.thinking.status.text.of.the.thinking.was.about.older = del ragionamento riguardava giorni precedenti
 
-journal.window.thinking.status.text.older.days = giorni più vecchi
+journal.window.thinking.status.text.older.days = giorni precedenti
 
 journal.window.thinking.status.text.one.at.a.time.the.one = uno alla volta. quello con il punto è attivo adesso.
 
 journal.window.thinking.status.text.pick.a.different.provider = ‹ scegli un altro fornitore
 
-journal.window.thinking.status.text.pick.one.of.these.or.choose = scegli uno di questi, o scegli più tardi.
+journal.window.thinking.status.text.pick.one.of.these.or.choose = scegli una di queste opzioni o decidi più tardi.
 
 journal.window.thinking.status.text.pick.one.use.local.when.it = scegli: esegui in locale sul computer del diario, usa l'elaborazione confidenziale o connetti il tuo modello.
 
@@ -2922,7 +2922,7 @@ journal.window.thinking.status.text.thoughts.that.day = ragionamenti di quel gio
 
 journal.window.thinking.status.text.turn.off.confidential.processing.first.then = disattiva prima l'elaborazione confidenziale, poi passa al modello locale incluso.
 
-journal.window.thinking.status.text.turn.on.local = attiva il locale →
+journal.window.thinking.status.text.turn.on.local = attiva il ragionamento in locale →
 
 journal.window.thinking.status.text.typical.hour = ora tipica
 
@@ -2932,13 +2932,13 @@ journal.window.thinking.status.text.using.endpoint.manage = endpoint in uso · g
 
 journal.window.thinking.status.text.you.can.switch.back.anytime = puoi tornare indietro quando vuoi.
 
-journal.window.thinking.status.text.you.re.pointed.at.your.own = punti al tuo endpoint. cancellalo per eseguire il modello incluso
+journal.window.thinking.status.text.you.re.pointed.at.your.own = stai usando il tuo endpoint. rimuovilo per eseguire il modello incluso
 
 journal.window.thinking.status.text.your.journal.hasn.t.finished.any = il tuo diario non ha finito alcun ragionamento negli ultimi 30 giorni. quando lo fa, il ritmo compare qui.
 
-journal.window.thinking.sub.bundled.local.thinking.isn.t.available = il ragionamento in locale incluso non è disponibile dove vive il tuo diario.
+journal.window.thinking.sub.bundled.local.thinking.isn.t.available = il ragionamento in locale incluso non è disponibile dove si trova il tuo diario.
 
-journal.window.thinking.sub.checking.local.readiness = controllo della prontezza locale.
+journal.window.thinking.sub.checking.local.readiness = controllo della disponibilità del ragionamento in locale.
 
 journal.window.thinking.sub.couldn.t.check.local.setup = non è stato possibile controllare la configurazione locale
 
@@ -2952,7 +2952,7 @@ journal.window.thinking.sub.setting.up.a.local.model = configurazione di un mode
 
 journal.window.thinking.sub.starting.the.local.model = avvio del modello locale in corso…
 
-journal.window.thinking.sub.you.re.pointed.at.your.own = punti al tuo endpoint
+journal.window.thinking.sub.you.re.pointed.at.your.own = stai usando il tuo endpoint
 
 journal.window.thinking.sub.your.journal.s.computer.can.run = il computer del tuo diario può eseguire un modello locale
 
@@ -2966,7 +2966,7 @@ journal.window.thinking.sub.your.own.endpoint.didn.t.answer = il tuo endpoint no
 
 journal.window.thinking.text.loading.thinking.settings = caricamento delle impostazioni di ragionamento…
 
-journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = non è stato possibile connettersi all'elaborazione confidenziale adesso
+journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = impossibile raggiungere l'elaborazione confidenziale al momento
 
 journal.window.thinking.thinking.brain.headline.checking.on.thinking = controllo del ragionamento
 
@@ -2988,7 +2988,7 @@ journal.window.thinking.thinking.brain.reason.a.check.is.already.running = un co
 
 journal.window.thinking.thinking.brain.reason.chatgpt.usage.limit.reached = Limite di utilizzo di ChatGPT raggiunto
 
-journal.window.thinking.thinking.brain.reason.checking.now = controllo adesso
+journal.window.thinking.thinking.brain.reason.checking.now = controllo in corso
 
 journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for = l'elaborazione confidenziale non è attiva per questo accesso
 
@@ -3006,7 +3006,7 @@ journal.window.thinking.thinking.brain.reason.no.key.added.yet = ancora nessuna 
 
 journal.window.thinking.thinking.brain.reason.not.checked.yet = non ancora controllato
 
-journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = ancora niente scelto
+journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = ancora nessuna scelta
 
 journal.window.thinking.thinking.brain.reason.ok = ok
 
@@ -3014,9 +3014,9 @@ journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt = sessione C
 
 journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read = non è stato possibile leggere la risposta
 
-journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish = non è stato possibile finire il controllo
+journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish = il controllo non è stato completato
 
-journal.window.thinking.thinking.brain.reason.the.check.was.cut.short = il controllo è stato troncato
+journal.window.thinking.thinking.brain.reason.the.check.was.cut.short = il controllo si è interrotto prima della fine
 
 journal.window.thinking.thinking.brain.reason.the.key.was.refused = la chiave è stata rifiutata
 
@@ -3042,7 +3042,7 @@ journal.window.thinking.thinking.brain.reason.the.local.model.stopped.responding
 
 journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the = il modello non ha risposto al controllo
 
-journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the.variant2 = il modello non ha risposto come dovrebbe
+journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the.variant2 = il modello non ha risposto come previsto
 
 journal.window.thinking.thinking.brain.reason.the.model.isn.t.available.right = il modello non è disponibile adesso
 
@@ -3082,7 +3082,7 @@ journal.window.thinking.thinking.response.error.or.detail.confidential.processin
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.not.active = l'elaborazione confidenziale non è attiva.
 
-journal.window.thinking.thinking.response.error.or.detail.endpoint.url.must.be.an.http = endpoint_url deve essere un URL http o https con un host
+journal.window.thinking.thinking.response.error.or.detail.endpoint.url.must.be.an.http = endpoint_url deve essere una URL http o https con un host
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.changed = lo stato locale non si può cambiare adesso; controlla di nuovo
 
@@ -3098,7 +3098,7 @@ journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.co
 
 journal.window.thinking.thinking.response.error.or.detail.operation.already.running = operazione già in esecuzione
 
-journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery = il nuovo tentativo dell'ambiente di esecuzione richiede lo stato di ripristino corrente
+journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery = per riprovare serve lo stato di ripristino attuale dell'ambiente di esecuzione
 
 journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = quella richiesta non conteneva dati.
 
@@ -3112,7 +3112,7 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = il valore non deve essere vuoto
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = la modifica è stata salvata, ma il tuo diario non poteva confermare l'elemento del registro. controlla il pannello dello stato.
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = la modifica è stata salvata, ma il tuo diario non ha potuto confermarla nel registro. controlla il pannello dello stato.
 
 journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = non è stato possibile controllare la tua chiave. riprova, e se continua a succedere, controlla il pannello dello stato.
 
@@ -3134,7 +3134,7 @@ journal.window.thinking.visible.text.check.back.soon = controlla di nuovo presto
 
 journal.window.thinking.visible.text.checking = controllo
 
-journal.window.thinking.visible.text.checking.local.readiness = controllo della prontezza locale
+journal.window.thinking.visible.text.checking.local.readiness = controllo della disponibilità del ragionamento in locale.
 
 journal.window.thinking.visible.text.couldn.t.load.runs = non è stato possibile caricare le esecuzioni
 
@@ -3146,7 +3146,7 @@ journal.window.thinking.visible.text.couldn.t.load.the.current.template = non è
 
 journal.window.thinking.visible.text.didn.t.finish = non ha finito
 
-journal.window.thinking.visible.text.each.thought.is.one.run.your = ogni ragionamento è un'esecuzione che il tuo diario ha finito, contata nell'ora in cui è finita.
+journal.window.thinking.visible.text.each.thought.is.one.run.your = ogni ragionamento è un'esecuzione conclusa dal tuo diario e conta nell'ora in cui si è conclusa.
 
 journal.window.thinking.visible.text.it.needs.supported.hardware = richiede hardware supportato.
 
@@ -3174,11 +3174,11 @@ journal.window.thinking.visible.text.no.runs.of.this.kind.on = nessuna esecuzion
 
 journal.window.thinking.visible.text.no.runs.on.this.day = nessuna esecuzione in questo giorno
 
-journal.window.thinking.visible.text.no.runs.on.this.day.match = nessuna esecuzione in questo giorno corrisponde alla vista attuale. prova tutte le esecuzioni o un altro giorno.
+journal.window.thinking.visible.text.no.runs.on.this.day.match = nessuna esecuzione del giorno corrisponde alla vista. mostra tutte le esecuzioni o cambia giorno.
 
 journal.window.thinking.visible.text.off = disattivo
 
-journal.window.thinking.visible.text.older.days = giorni più vecchi
+journal.window.thinking.visible.text.older.days = giorni precedenti
 
 journal.window.thinking.visible.text.one.at.a.time.the.one = uno alla volta. quello con il punto è attivo adesso.
 
@@ -3208,7 +3208,7 @@ journal.window.thinking.visible.text.this.run.doesn.t.have.a = questa esecuzione
 
 journal.window.thinking.visible.text.this.run.is.still.in.progress = questa esecuzione è ancora in corso.
 
-journal.window.thinking.visible.text.this.uses.the.current.template.and = questo usa il template attuale e le impostazioni, non le istruzioni complete usate da questa esecuzione. i segnaposto possono essere non compilati.
+journal.window.thinking.visible.text.this.uses.the.current.template.and = usa il template e le impostazioni attuali, non le istruzioni complete di questa esecuzione. alcuni segnaposto potrebbero essere vuoti.
 
 journal.window.thinking.visible.text.thoughts.per.hour = ragionamenti all'ora
 
@@ -3224,7 +3224,7 @@ journal.window.thinking.visible.text.use.an.anthropic.api.key = usa una chiave A
 
 journal.window.thinking.visible.text.use.an.openai.api.key = usa una chiave API di OpenAI.
 
-journal.window.thinking.visible.text.you.re.pointed.at.your.own = punti al tuo endpoint. cancellalo per eseguire il modello incluso
+journal.window.thinking.visible.text.you.re.pointed.at.your.own = stai usando il tuo endpoint. rimuovilo per eseguire il modello incluso
 
 journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer = controllo se il computer del tuo diario può eseguire un modello locale.
 
@@ -3236,7 +3236,7 @@ journal.window.thinking.window.explanation.choose.where.the.thinking.happens.you
 
 journal.window.thinking.window.explanation.couldn.t.check.local.setup = non è stato possibile controllare la configurazione locale.
 
-journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = non è stato possibile controllare la configurazione locale. controlla di nuovo tra un momento.
+journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = impossibile controllare la configurazione locale. controlla di nuovo tra poco.
 
 journal.window.thinking.window.explanation.couldn.t.finish.that.request = non è stato possibile finire quella richiesta.
 
@@ -3244,7 +3244,7 @@ journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready = n
 
 journal.window.thinking.window.explanation.couldn.t.tell.whether.your.journal = non è stato possibile stabilire se il computer del tuo diario può eseguire un modello locale.
 
-journal.window.thinking.window.explanation.each.day.of.the.last.by = ogni giorno degli ultimi 30, secondo l'ora tipica di quel giorno
+journal.window.thinking.window.explanation.each.day.of.the.last.by = gli ultimi 30 giorni, ciascuno per la sua ora tipica
 
 journal.window.thinking.window.explanation.each.hour.of.the.last = ogni ora delle ultime 24
 
@@ -3266,7 +3266,7 @@ journal.window.thinking.window.explanation.installed.but.it.won.t.start = instal
 
 journal.window.thinking.window.explanation.installed.waiting.for.processing.to.confirm = installato. in attesa che l'elaborazione confermi che è pronto.
 
-journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled = non è stato possibile annullare la configurazione locale. controlla di nuovo tra un momento.
+journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled = impossibile annullare la configurazione locale. controlla di nuovo tra poco.
 
 journal.window.thinking.window.explanation.local.setup.didn.t.start.check = la configurazione locale non è partita. controlla di nuovo tra un momento.
 
@@ -3280,11 +3280,11 @@ journal.window.thinking.window.explanation.local.thinking.isn.t.available.where 
 
 journal.window.thinking.window.explanation.local.thinking.isn.t.ready.yet = il ragionamento in locale non è ancora pronto.
 
-journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = nessun dettaglio è stato scritto per questo passo
+journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = nessun dettaglio registrato per questo passaggio
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = non ancora configurato sul computer del tuo diario.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = punta su una barra, o seleziona il grafico e usa i tasti freccia.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = passa su una barra o seleziona il grafico e usa i tasti freccia.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (locale)
 
@@ -3300,7 +3300,7 @@ journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant
 
 journal.window.thinking.window.explanation.your.model.is.ready.you.can = il tuo modello è pronto. puoi cambiarlo nella configurazione iniziale.
 
-journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be = non è stato possibile cancellare il tuo endpoint. riprova tra un momento.
+journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be = impossibile rimuovere il tuo endpoint. riprova tra poco.
 
 journal.window.thinking.window.state.text.a.saved.key = una chiave salvata
 
@@ -3310,9 +3310,9 @@ journal.window.thinking.window.state.text.continue.in.browser = continua nel bro
 
 journal.window.thinking.window.state.text.couldn.t.check = non è stato possibile controllare
 
-journal.window.thinking.window.state.text.did.not.complete = non ha completato
+journal.window.thinking.window.state.text.did.not.complete = non completato
 
-journal.window.thinking.window.state.text.endpoint.cleared = endpoint cancellato
+journal.window.thinking.window.state.text.endpoint.cleared = endpoint rimosso
 
 journal.window.thinking.window.state.text.endpoint.saved = endpoint salvato
 
