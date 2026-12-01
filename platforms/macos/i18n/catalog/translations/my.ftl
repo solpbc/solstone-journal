@@ -34,7 +34,7 @@ journal.mac.devices.detail.paired = { $activity } · { $date } တွင် တ�
 
 journal.mac.devices.empty.body = စက်တစ်လုံး တွဲချိတ်ပါက ထိုစက်သည် ဂျာနယ်နှင့် ချိတ်ဆက်မည်။
 
-journal.mac.devices.empty.title = စက်မရှိသေးပါ
+journal.mac.devices.empty.title = စက် မရှိသေးပါ
 
 journal.mac.devices.expires.in = { $minutes }:{ $seconds } အကြာတွင် သက်တမ်းကုန်မည်
 
@@ -68,15 +68,15 @@ journal.mac.devices.paired.done = ပြီးပြီ
 
 journal.mac.devices.paired.heading = "{ $label }" သည် ဂျာနယ်ကို ယခု ဝင်ရောက်အသုံးပြုနိုင်သည်
 
-journal.mac.devices.paired.heading.unnamed = စက်အသစ်သည် ဂျာနယ်ကို ယခု ဝင်ရောက်အသုံးပြုနိုင်သည်
+journal.mac.devices.paired.heading.unnamed = စက်အသစ်တစ်လုံးက အခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ
 
 journal.mac.devices.paired.note = ထိုစက်မှာ ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်မှာပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
-journal.mac.devices.paired.note.anywhere = ထိုစက်မှာ ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်မှာပင် ဖြေပါ။ ထိုစက်သည် ဂျာနယ်ကို ဘယ်နေရာကမဆို ဝင်ရောက်အသုံးပြုနိုင်သည်။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
+journal.mac.devices.paired.note.anywhere = ထိုစက်ပေါ်မှာ ဒီအမှတ်အသားပဲ ပြထားကြောင်း စစ်ပြီး အဲဒီမှာ ဖြေပါ။ ထိုစက်က ဘယ်နေရာကမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် မတွဲချိတ်ခဲ့ဘူးလား။
 
 journal.mac.devices.paired.remove.failed = ဒီစက်ကို တွဲဖြုတ်မရပါ။ ထပ်စမ်းပါ၊ သို့မဟုတ် စက်များထဲမှ ဖယ်ရှားပါ။
 
-journal.mac.devices.paired.removed = တွဲဖြုတ်ပြီးပါပြီ။ ထပ်တွဲချိတ်မချင်း စက်က ဂျာနယ်ကို ဝင်ရောက်အသုံးပြုမရပါ။
+journal.mac.devices.paired.removed = တွဲဖြုတ်ပြီးပြီ။ ပြန်တွဲချိတ်မှသာ ထိုစက်က သင့်ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။
 
 journal.mac.devices.paired.unpair = ဒီစက်ကို တွဲဖြုတ်
 
@@ -156,7 +156,7 @@ journal.mac.events.step.failed = အဆင့် { $step } မအောင်မ
 
 journal.mac.events.step.indexed = အဆင့် { $index }/{ $total }: { $step }
 
-journal.mac.events.unknown = မသိပါ
+journal.mac.events.unknown = မသိရသေးပါ
 
 journal.mac.events.unparseable = [ဖတ်၍ ခွဲခြမ်းမရသည့် စာကြောင်း] { $raw }
 
@@ -318,7 +318,7 @@ journal.mac.settings.view.journal.updates = ဂျာနယ် အပ်ဒိ�
 
 journal.mac.settings.your.journal.at.a.glance = ဂျာနယ် အကျဉ်းချုပ်
 
-journal.mac.settings.your.journal.mark.not.read.yet = ဂျာနယ်၊ အမှတ်အသားကို မဖတ်ရသေးပါ
+journal.mac.settings.your.journal.mark.not.read.yet = သင့်ဂျာနယ်၊ အမှတ်အသား မဖတ်ရသေးပါ
 
 journal.mac.setup.adopt.failed = ဒီဂျာနယ်ကို ဖွင့်မရပါ
 
@@ -372,7 +372,7 @@ journal.mac.setup.on.this.mac.description = မော်ဒယ်ထံ ပိ�
 
 journal.mac.setup.open.your.journal = ဂျာနယ်ကို ဖွင့်
 
-journal.mac.setup.reopen.in.browser.button = ကနဦး စီစဉ်သတ်မှတ်သည့် စာမျက်နှာကို ဖွင့်
+journal.mac.setup.reopen.in.browser.button = ကနဦး စီစဉ်သတ်မှတ်မှု စာမျက်နှာ ဖွင့်
 
 journal.mac.setup.restore.from.backup = အရန်မိတ္တူမှ ပြန်ယူ
 
@@ -436,7 +436,7 @@ journal.mac.window.model.journal = ဂျာနယ်
 
 journal.mac.window.model.location = ဖိုင်သိမ်းရာ နေရာ
 
-journal.mac.window.model.not.set = မသတ်မှတ်ရသေးပါ
+journal.mac.window.model.not.set = မသတ်မှတ်ထားပါ
 
 journal.mac.window.model.run.state = လည်ပတ်မှု အခြေအနေ
 
@@ -448,6 +448,6 @@ journal.mac.window.model.startup = စတင်မှု
 
 journal.mac.window.model.stopped = ရပ်ထားသည်
 
-journal.mac.window.model.unknown = မသိပါ
+journal.mac.window.model.unknown = မသိရသေးပါ
 
 journal.mac.window.model.updates = အပ်ဒိတ်များ

@@ -312,7 +312,7 @@ journal.cli.brain.writer.validation.result.does.not.match.its.credential = အ�
 
 journal.cli.brain.writer.validation.result.is.not.an.object = အတည်ပြုရလဒ်သည် object မဟုတ်ပါ
 
-journal.cli.depict.admission = ဂျာနယ် ပရိုဆက်စ်ကို ခွင့်မပြုနိုင်ပါ: { $detail }
+journal.cli.depict.admission = ဂျာနယ် ပရိုဆက်စ်ကို စတင်ခွင့် မရပါ: { $detail }
 
 journal.cli.depict.admission.binding.mismatch = စတင်ခြင်းအတွက် ထည့်သွင်းမှု တွဲချိတ်သတ်မှတ်ချက် မကိုက်ပါ
 
@@ -482,7 +482,7 @@ journal.cli.depict.admission.wait.incomplete = စတင်မှု { $io } စ
 
 journal.cli.depict.detection.unavailable = အရာဝတ္ထု ရှာဖွေခြင်းကို သုံး၍မရပါ။ { $engine } အရင်းအမြစ်များကို စစ်ရန် သို့မဟုတ် ပြုပြင်ရန် `{ $command }` ကို လုပ်ဆောင်ပါ။
 
-journal.cli.depict.detection.unavailable.windows = အရာဝတ္ထု ရှာဖွေခြင်းကို သုံး၍မရပါ။ ဂျာနယ်ကို ပြုပြင်ပါ သို့မဟုတ် ပြန်ထည့်သွင်းပါ။
+journal.cli.depict.detection.unavailable.windows = အရာဝတ္ထု ရှာဖွေမှု မရနိုင်ပါ။ ဂျာနယ်ကို ပြင်ပါ သို့မဟုတ် ပြန်ထည့်သွင်းပါ။
 
 journal.cli.depict.help = usage: { $syntax }
 
@@ -602,7 +602,7 @@ journal.cli.describe.pipeline.publish.source.has.no.normal.name = မူရင�
 
 journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = မထုတ်ပြန်မီ မူရင်း အထောက်အထား ပြောင်းသွားသည်
 
-journal.cli.describe.pipeline.publish.source.identity.is.negative = မူရင်း အထောက်အထားသည် အနုတ်တန်ဖိုး ဖြစ်နေသည်
+journal.cli.describe.pipeline.publish.source.identity.is.negative = ရင်းမြစ် အထောက်အထားတန်ဖိုးသည် အနုတ်ဖြစ်နေသည်
 
 journal.cli.describe.pipeline.publish.source.name.changed.before.publication = မထုတ်ပြန်မီ မူရင်း အမည် ပြောင်းသွားသည်
 
@@ -644,7 +644,7 @@ journal.cli.describe.pipeline.retry.io.allocate = ယာယီပြင်ဆင
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = မထုတ်ပြန်မီ ထုတ်ပြန်မည့် namespace ပြောင်းသွားသည်
 
-journal.cli.describe.pipeline.retry.io.file.kind = ထည့်သွင်းချက်သည် သာမန်ဖိုင် မဟုတ်ပါ
+journal.cli.describe.pipeline.retry.io.file.kind = ထည့်သွင်းချက်သည် သာမန်ဖိုင် မဟုတ်ပါ။
 
 journal.cli.describe.pipeline.retry.io.file.reparse = ထည့်သွင်းချက်သည် reparse point ဖြစ်သည်
 
@@ -1956,7 +1956,7 @@ journal.cli.share.provider.child.status.unknown = အခြေအနေ မသ�
 
 journal.cli.share.provider.child.truncated = { $bytes } [ဖြတ်ထားသည်]
 
-journal.cli.share.provider.child.unavailable = သုံး၍မရပါ
+journal.cli.share.provider.child.unavailable = မရနိုင်ပါ
 
 journal.cli.share.provider.child.unexpected = မမျှော်လင့်သော ပရိုဆက်စ်ခွဲ ({ $status }); { $stdin_closed_early_field }{ $early }; { $stdout_field }{ $out }; { $stderr_field }{ $err }
 
@@ -2020,7 +2020,7 @@ journal.cli.share.transport.field.boolean = { $field } သည် boolean ဖြ�
 
 journal.cli.share.transport.field.optional = { $field } သည် စာသား သို့မဟုတ် null ဖြစ်ရမည်
 
-journal.cli.share.transport.field.string = { $field } သည် စာသား ဖြစ်ရမည်
+journal.cli.share.transport.field.string = { $field } သည် စာသားတန်ဖိုး ဖြစ်ရမည်
 
 journal.cli.share.transport.field.strings = { $field } တွင် စာသားများသာ ပါရမည်
 
@@ -2136,13 +2136,13 @@ journal.cli.speakers.backfill.error.not.found = နောက်ကြောင�
 
 journal.cli.speakers.backfill.error.scan = နောက်ကြောင်းပြန်ဖြည့်ရန် စစ်ဆေးမှု မအောင်မြင်ပါ: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = သတ်မှတ်ထားသော ပိုင်ရှင် အထောက်အထားကို လက်မခံပါ
+journal.cli.speakers.owner.voice.error.identity.invalid = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထားကို လက်မခံပါ
 
-journal.cli.speakers.owner.voice.error.no.candidate = ရွေးစရာ မရှိပါ
+journal.cli.speakers.owner.voice.error.no.candidate = အတည်ပြုရန် အသံ မရှိပါ
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = ပိုင်ရှင်အသံ မသိမ်းထားပါ
+journal.cli.speakers.owner.voice.error.no.saved.voice = ဂျာနယ်ပိုင်ရှင်၏ အသံကို မသိမ်းထားပါ
 
-journal.cli.speakers.owner.voice.error.stale.candidate = ရွေးစရာ ဗားရှင်း မကိုက်ပါ သို့မဟုတ် ထုတ်လုပ်ထားသည့် မူကွဲ ဟောင်းနေသည်
+journal.cli.speakers.owner.voice.error.stale.candidate = အတည်ပြုရန် အသံ၏ ဗားရှင်း မကိုက်ညီပါ သို့မဟုတ် အကြိမ်ဟောင်း ဖြစ်နေသည်
 
 journal.cli.speakers.pool.error.centroid.width = ရွေးစရာအစု၏ ဗဟိုဗက်တာ အတိုင်းအတာ မကိုက်ပါ
 
@@ -2980,7 +2980,7 @@ journal.cli.top.thinking.unavailable = (အခြေအနေ မရနိုင
 
 journal.cli.top.title = solstone လုပ်ဆောင်ချက် စီမံမှု
 
-journal.cli.top.unknown = မသိပါ
+journal.cli.top.unknown = မသိရသေးပါ
 
 journal.cli.top.waiting.services = (ဝန်ဆောင်မှုများကို စောင့်နေသည်)
 

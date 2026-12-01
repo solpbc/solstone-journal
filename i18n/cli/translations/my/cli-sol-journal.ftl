@@ -44,9 +44,9 @@ journal.cli.journal.archive.fact.archive.output.uses.an.unsupported.prefix = စ
 
 journal.cli.journal.archive.fact.archive.parent.component.is.invalid = စုစည်းဖိုင်၏ အထက်ဖိုင်လမ်းညွှန် အစိတ်အပိုင်း မမှန်ပါ
 
-journal.cli.journal.archive.fact.block.device = ဘလောက်စက်ပစ္စည်း
+journal.cli.journal.archive.fact.block.device = block စက်
 
-journal.cli.journal.archive.fact.character.device = အက္ခရာစက်ပစ္စည်း
+journal.cli.journal.archive.fact.character.device = character စက်
 
 journal.cli.journal.archive.fact.could.not.determine.writer.position = ဖိုင်ရေးနေသည့် နေရာကို မသိနိုင်ပါ
 
@@ -84,7 +84,7 @@ journal.cli.journal.archive.fact.regular.file = သာမန်ဖိုင်
 
 journal.cli.journal.archive.fact.relative.archive.output.requires.an.absolute.cwd = နှိုင်းရ အထွက်လမ်းကြောင်းအတွက် လက်ရှိဖိုင်လမ်းညွှန်၏ လမ်းကြောင်းအပြည့် လိုသည်
 
-journal.cli.journal.archive.fact.socket = ဆော့ကတ်
+journal.cli.journal.archive.fact.socket = ဆော့ကက်
 
 journal.cli.journal.archive.fact.symlink = သင်္ကေတလင့်ခ်
 
@@ -180,7 +180,7 @@ journal.cli.journal.archive.import.stage = ယာယီပြင်ဆင်ရ�
 
 journal.cli.journal.archive.import.stage.changed = စုစည်းဖိုင် ယာယီပြင်ဆင်ရာ၏ အထက်ဖိုင်လမ်းညွှန် ပြောင်းသွားသည်
 
-journal.cli.journal.archive.import.stopped = တင်သွင်းမှု ရပ်သွားသည်
+journal.cli.journal.archive.import.stopped = ထည့်သွင်းခြင်း ရပ်သွားသည်
 
 journal.cli.journal.archive.import.symlink = သင်္ကေတလင့်ခ်
 
@@ -440,9 +440,9 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness 
 
 journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = { $member } အတွက် namespace အဆင့်တိုင်းကို စစ်ထားကြောင်း အထောက်အထားကို စောင့်ရာတွင်: { $detail }
 
-journal.cli.journal.archive.space.overflow = ဒစ်ခ် လွတ်နေရာပမာဏက ကိန်းတန်ဖိုး အကန့်အသတ်ကို ကျော်နေသည်
+journal.cli.journal.archive.space.overflow = ဒစ်ခ် နေရာလွတ် ပမာဏက တွက်နိုင်သည့် အပိုင်းအခြား ကျော်နေသည်။
 
-journal.cli.journal.archive.space.platform = ဒီပလက်ဖောင်းတွင် ဒစ်ခ်နေရာ စစ်ဆေးမှုကို မပံ့ပိုးပါ
+journal.cli.journal.archive.space.platform = ဤပလက်ဖောင်းတွင် ဒစ်ခ် နေရာလွတ် စစ်ဆေးခြင်းကို မပံ့ပိုးပါ။
 
 journal.cli.journal.archive.summary = စုစည်းဖိုင် ပေါင်းစည်းမှု: { $committed } ခု အတည်ပြုပြီး၊ { $skipped } ခု ကျော်ထား၊ { $failed } ခု မအောင်မြင်။
 
@@ -508,7 +508,7 @@ journal.cli.journal.facet.doctor.argument.merge = { $merge_flag } အတွက�
 
 journal.cli.journal.facet.doctor.collision.heading = သာမန်ဖိုင် အမည်ချင်းတိုက်မှုများ
 
-journal.cli.journal.facet.doctor.empty = တင်ပြစရာ မရှိပါ။
+journal.cli.journal.facet.doctor.empty = ဖော်ပြရန် မရှိပါ။
 
 journal.cli.journal.facet.doctor.failed.heading = မအောင်မြင်သည့် စာရင်းမသွင်းထားသော ကဏ္ဍများ
 
@@ -794,7 +794,7 @@ journal.cli.journal.facet.record.declaration.damaged = ကဏ္ဍသတ်မ�
 
 journal.cli.journal.facet.record.declaration.exists = ကဏ္ဍသတ်မှတ်ချက် ရှိပြီးသား: { $path }
 
-journal.cli.journal.facet.record.declaration.invalid = ကဏ္ဍသတ်မှတ်ချက်သည် အော့ဘ်ဂျက် မဟုတ်ပါ: { $path }
+journal.cli.journal.facet.record.declaration.invalid = ကဏ္ဍ သတ်မှတ်ချက်သည် object မဟုတ်ပါ: { $path }
 
 journal.cli.journal.facet.record.declaration.missing = ကဏ္ဍသတ်မှတ်ချက် မရှိပါ: { $path }
 
@@ -862,7 +862,7 @@ journal.cli.journal.facet.transaction.rollback = လုပ်ဆောင်မ�
 
 journal.cli.journal.facet.transaction.rollback.failed = လုပ်ဆောင်မှု မအောင်မြင်ပါ ({ $primary })။ မူလအခြေအနေသို့လည်း ပြန်ထား၍မရပါ ({ $rollback_error })။
 
-journal.cli.journal.facet.trash.absent = ၎င်းသည် အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ
+journal.cli.journal.facet.trash.absent = ထိုအရာ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ
 
 journal.cli.journal.facet.trash.busy = ၎င်းကို ပြန်လည်ရယူနေသည် သို့မဟုတ် အပြီးဖျက်နေသည်
 
@@ -870,7 +870,7 @@ journal.cli.journal.facet.trash.io = အမှိုက်ပုံးကို 
 
 journal.cli.journal.facet.trash.missing = ဂျာနယ်ထဲတွင် ထို { $item } မရှိပါ
 
-journal.cli.journal.facet.trash.unfinished = အမှိုက်ပုံးထဲ ရောက်နေပြီး နေရာချခြင်းကို အပြီးသတ်မည်
+journal.cli.journal.facet.trash.unfinished = အမှိုက်ပုံးထဲ ရောက်နေပြီ။ အမှိုက်ပုံးသို့ ရွှေ့ခြင်း အပြီးသတ်မည်။
 
 journal.cli.journal.facet.trash.unknown = ဒီဗားရှင်းတွင် ၎င်းကို ပြန်လည်ရယူ၍မရပါ
 
@@ -1034,7 +1034,7 @@ journal.cli.journal.indexer.calendar.validation.start.is.missing = { $start_fiel
 
 journal.cli.journal.indexer.calendar.validation.version = { $v_field } သည် 1 ဖြစ်ရမည်
 
-journal.cli.journal.indexer.chunker.activity = ဒီဒက်စ်တော့ လှုပ်ရှားမှုဗားရှင်းကို မပံ့ပိုးပါ
+journal.cli.journal.indexer.chunker.activity = ဒီဒက်စတော့ လှုပ်ရှားမှုဗားရှင်းကို မပံ့ပိုးပါ
 
 journal.cli.journal.indexer.chunker.calendar = ပြက္ခဒိန်မှတ်စုကို ကျော်ထားသည်: { $reason }
 
@@ -1496,7 +1496,7 @@ journal.cli.sol.call.thinking.lane = လက်ရှိ လုပ်ဆောင
 
 journal.cli.sol.call.thinking.next = ဆက်လုပ်ရန်: { $literal_1 }
 
-journal.cli.sol.call.thinking.not.ready = အသင့်မဖြစ်သေးပါ
+journal.cli.sol.call.thinking.not.ready = အဆင်သင့် မဖြစ်သေးပါ
 
 journal.cli.sol.call.thinking.operation = လုပ်ဆောင်မှု: { $operation_phase }
 
@@ -1520,7 +1520,7 @@ journal.cli.sol.call.transcripts.max.integer = အမှား: { $literal_1 } �
 
 journal.cli.sol.call.transcripts.month.empty = { $month } အတွက် ဒေတာ မရှိပါ။
 
-journal.cli.sol.call.transcripts.none = (မရှိပါ)
+journal.cli.sol.call.transcripts.none = (မရှိ)
 
 journal.cli.sol.call.transcripts.pending = { $count ->
    *[other] { $indent }{ $start } - { $end } ({ $starts } တွင် အပိုင်း { $display_count } ခု စောင့်ဆိုင်းဆဲ)
@@ -2243,7 +2243,7 @@ journal.cli.sol.help.tools = ကိရိယာများ
 
 journal.cli.sol.import.already.started = စတင်ထားပြီးသား{ $line_break }
 
-journal.cli.sol.import.argument.media = ဒီအာဂျူမင့်များ လိုသည်: media
+journal.cli.sol.import.argument.media = လိုအပ်သော ပေးသွင်းတန်ဖိုးများ: media
 
 journal.cli.sol.import.argument.unexpected = မျှော်လင့်မထားသည့် အာဂျူမင့်များ: { $arguments }
 
@@ -2331,7 +2331,7 @@ journal.cli.sol.launcher.missing.mac = { $solstone_name }: အတူပါရမ
 
 journal.cli.sol.launcher.missing.unix = { $solstone_name }: အတူပါရမည့် စက်တွင်း { $sibling } မရှိပါ: { $path }။ { $solstone_name } နှင့် { $sibling } ကို ပြန်ထည့်သွင်းပါ။
 
-journal.cli.sol.link.argument.expected = အာဂျူမင့် { $option }: အာဂျူမင့် တစ်ခု လိုသည်
+journal.cli.sol.link.argument.expected = ပေးသွင်းတန်ဖိုး { $option }: တန်ဖိုးတစ်ခု လိုသည်
 
 journal.cli.sol.link.argument.unrecognized = အာဂျူမင့်များကို မသိပါ: { $unknown }
 
@@ -3252,7 +3252,7 @@ journal.cli.sol.update.catalogue.release = ထုတ်ဝေမှုစာရ�
 
 journal.cli.sol.update.catalogue.schema.bad.catalogue.revision = ထုတ်ဝေမှုစာရင်း မမှန်ပါ: စာရင်း ပြင်ဆင်မှုအမှတ် မမှန်ပါ။
 
-journal.cli.sol.update.catalogue.schema.bad.desktop.version = ထုတ်ဝေမှုစာရင်း မမှန်ပါ: ဒက်စ်တော့ဗားရှင်း မမှန်ပါ။
+journal.cli.sol.update.catalogue.schema.bad.desktop.version = ထုတ်ဝေမှုစာရင်း မမှန်ပါ: ဒက်စတော့ဗားရှင်း မမှန်ပါ။
 
 journal.cli.sol.update.catalogue.schema.bad.installer = ထုတ်ဝေမှုစာရင်း မမှန်ပါ: ထည့်သွင်းရေးပရိုဂရမ် မမှန်ပါ။
 

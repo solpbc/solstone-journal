@@ -20,7 +20,7 @@ journal.window.local.access.invalid.open = စက်တွင်း ဝင်ရ
 
 journal.window.local.access.link.expired = ဒီလင့်ခ်ကို သုံးပြီးဖြစ်သည် သို့မဟုတ် သက်တမ်းကုန်သွားပြီ။
 
-journal.window.local.access.save.failed = ရွေးချယ်မှုကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းပါ။
+journal.window.local.access.save.failed = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.local.access.unavailable = ဒီရွေးချယ်မှုအတွက် လိုအပ်သည့် ဒီကွန်ပျူတာရှိ ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု လောလောဆယ် မလည်ပတ်ပါ။ ၎င်း ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
 
@@ -198,7 +198,7 @@ journal.window.settings.button.label.cancel = ပယ်ဖျက်
 
 journal.window.settings.button.label.change = ပြောင်း
 
-journal.window.settings.button.label.check.now = အခု စစ်ဆေး
+journal.window.settings.button.label.check.now = အခု စစ်ဆေးပါ
 
 journal.window.settings.button.label.clean.up.logs = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများ အပြီးဖျက်
 
@@ -238,7 +238,7 @@ journal.window.settings.button.label.preview = အစမ်းကြည့်
 
 journal.window.settings.button.label.profile = ပရိုဖိုင်
 
-journal.window.settings.button.label.show.older = အဟောင်းများ ပြ
+journal.window.settings.button.label.show.older = အရင်က အရာများ ပြ
 
 journal.window.settings.button.label.storage = သိုလှောင်မှု
 
@@ -342,7 +342,7 @@ journal.window.settings.clues.card.meta.none.shared = သဲလွန်စ { $c
 
 journal.window.settings.clues.card.shift.added = ယခု +{ $count } ခု စာရင်းဝင်
 
-journal.window.settings.clues.detail.desc.edit = တည်းဖြတ်
+journal.window.settings.clues.detail.desc.edit = ပြင်
 
 journal.window.settings.clues.detail.desc.empty = ဖော်ပြချက် မသတ်မှတ်ရသေးပါ။ ဂျာနယ်က "{ $facet_name }" ကို အခြားကဏ္ဍများနှင့် ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
 
@@ -478,7 +478,7 @@ journal.window.settings.clues.select.done = ပြီးပြီ
 
 journal.window.settings.clues.select.keep.out = ချန်ထား
 
-journal.window.settings.clues.select.move = ရွှေ့မည့်နေရာ ရွေး…
+journal.window.settings.clues.select.move = ရွှေ့မည့် နေရာ…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
        *[other] { $other_facet } အတွက် သဲလွန်စ (ဟိုမှာ မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဒီမှာ { $here } ခု)
@@ -586,7 +586,7 @@ journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ဒ
 
 journal.window.settings.consent.facet.delete.copy.cancel.cancel = ပယ်ဖျက်
 
-journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = အခု အပြီးဖျက်
+journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ယခု အပြီးဖျက်
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲမှာ မရှိတော့ပါ။
 
@@ -606,11 +606,11 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = ၎င်းနှင့်ဆက်စပ်သည့် မှတ်သားထားသည့် အရာများအကြောင်း သိမ်းထားသော မှတ်စုများ
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်ပြီး ဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်ပြီး ဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
@@ -618,7 +618,7 @@ journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you 
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
 
 journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -626,11 +626,11 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = အမှိုက်ပုံး ဖွင့်
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
 journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
-journal.window.settings.consent.facet.delete.copy.recover.recover = ပြန်ယူ
+journal.window.settings.consent.facet.delete.copy.recover.recover = ပြန်လည်ရယူ
 
 journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = ပြန်ယူလျှင် အမှိုက်ပုံးထဲတွင် ရှိနေစဉ်က ဂျာနယ်ထဲ ဝင်လာသည်များကို ဒီကဏ္ဍထဲ ခွဲမထည့်ပါ။ အခြားကဏ္ဍနှင့် မျှဝေထားသည့် အပိုင်းတစ်ခုလည်း ဒီကဏ္ဍထဲ ပြန်မရောက်နိုင်ပါ။
 
@@ -638,7 +638,7 @@ journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ဒီကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်ထားသည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်၏ အခြားနေရာများရှိ အနှစ်ချုပ်များလည်း မူလနေရာမှာ ဆက်ရှိပြီး ဒီကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
 
-journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ ရွှေ့မရပါ
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
 
 journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = ဒီကဏ္ဍကို ဖျက်မည်လား။
 
@@ -700,7 +700,7 @@ journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.
 
 journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = အပြီးဖျက်မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
 
-journal.window.settings.consent.trash.copy.erasenow.erase.now = အခု အပြီးဖျက်
+journal.window.settings.consent.trash.copy.erasenow.erase.now = ယခု အပြီးဖျက်
 
 journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = မကြာမီ အပြီးဖျက်မည်
 
@@ -764,7 +764,7 @@ journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 1 မ
 
 journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = ၎င်း၏ အပိုင်းကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
 
-journal.window.settings.consent.trash.copy.recover.recover = ပြန်ယူ
+journal.window.settings.consent.trash.copy.recover.recover = ပြန်လည်ရယူ
 
 journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
 
@@ -936,7 +936,7 @@ journal.window.settings.facet.mute.toast = "{ $facet }" ကို အသံပ�
 
 journal.window.settings.facet.mute.toast.unmute = အသံပြန်ဖွင့်
 
-journal.window.settings.facet.receipt.erase.date = ပြန်မယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
+journal.window.settings.facet.receipt.erase.date = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
 journal.window.settings.facet.receipt.erase.failed = ထိုကဏ္ဍကို အပြီးဖျက်မရပါ
 
@@ -1126,7 +1126,7 @@ journal.window.settings.garmin.facet.use.none = ကဏ္ဍ မသုံး
 
 journal.window.settings.garmin.facts.data.label = ဂျာနယ်ထဲမှာ ရှိသည်
 
-journal.window.settings.garmin.facts.data.none = ဘာမှမရှိသေးပါ
+journal.window.settings.garmin.facts.data.none = မရှိသေးပါ
 
 journal.window.settings.garmin.facts.days = { $quantity ->
        *[other] { $days } ရက်
@@ -1288,7 +1288,7 @@ journal.window.settings.granola.meetings = အစည်းအဝေးမျာ�
 
 journal.window.settings.granola.meetings.in.journal = ဂျာနယ်ထဲမှာ { $count }{ $slot1 }ခု ရှိသည်
 
-journal.window.settings.granola.meetings.none = ဘာမှမရှိသေးပါ
+journal.window.settings.granola.meetings.none = မရှိသေးပါ
 
 journal.window.settings.granola.paste.access = { $slot1 } က ထိုကီးကို ငြင်းပယ်သည်။ API သုံးရန် { $slot2 } သို့မဟုတ် Enterprise လိုသည်။ Enterprise တွင် စီမံသူက ခွင့်ပြုပေးရန် လိုနိုင်သည်။
 
@@ -1326,7 +1326,7 @@ journal.window.settings.granola.state.words.off.off = ပိတ်
 
 journal.window.settings.granola.state.words.on.on = ဖွင့်
 
-journal.window.settings.granola.state.words.ready.ready.to.set.up = စီစဉ်သတ်မှတ်ရန် အသင့်ဖြစ်ပြီ
+journal.window.settings.granola.state.words.ready.ready.to.set.up = စီစဉ်သတ်မှတ်ရန် အဆင်သင့်
 
 journal.window.settings.granola.state.words.setting.up.setting.up = စီစဉ်သတ်မှတ်နေသည်
 
@@ -1370,17 +1370,17 @@ journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = ထိ�
 
 journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်သောကြောင့် ထိုဆက်တင်ကို မသိမ်းနိုင်ပါ။
 
-journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍ မရပါ။
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ၊ ပြီးလျှင် ထပ်စမ်းပါ
 
 journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
-journal.window.settings.http.missing.request.body.no.data.provided = အချက်အလက် မပေးထားပါ
+journal.window.settings.http.missing.request.body.no.data.provided = ဒေတာ မပေးထားပါ
 
-journal.window.settings.http.missing.request.body.that.request.had.no.data.in = ထိုတောင်းဆိုချက်တွင် အချက်အလက် မပါပါ။
+journal.window.settings.http.missing.request.body.that.request.had.no.data.in = ထိုတောင်းဆိုချက်တွင် ဒေတာ မပါပါ။
 
-journal.window.settings.http.missing.required.field.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု ပျောက်နေသည်။
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = ဂျာနယ်ပိုင်ရှင်သာ ဒါကို ဖွင့်နိုင်သည်။
 
@@ -1404,7 +1404,7 @@ journal.window.settings.link.label.confidential.setup = လျှို့ဝှ
 
 journal.window.settings.link.label.facets = ကဏ္ဍများ
 
-journal.window.settings.link.label.open.export = ထုတ်ယူမှု ဖွင့်
+journal.window.settings.link.label.open.export = ထုတ်ယူရာ စာမျက်နှာ ဖွင့်
 
 journal.window.settings.link.label.set.up.your.voice.first = ကိုယ့်အသံကို အရင် စီစဉ်သတ်မှတ်ပါ
 
@@ -1492,7 +1492,7 @@ journal.window.settings.maintenance.time.zone = ဂျာနယ်၏ စံတ�
 
 journal.window.settings.option.label.about = အကြောင်း
 
-journal.window.settings.option.label.all.streams = စီးကြောင်း အားလုံး
+journal.window.settings.option.label.all.streams = ဆက်တိုက်ဝင်လာသည့် ဒေတာ အားလုံး
 
 journal.window.settings.option.label.auto.detect.best.available.runtime = အလိုအလျောက် — ရနိုင်သည့် အကောင်းဆုံး လည်ပတ်ပတ်ဝန်းကျင် ရှာဖွေ
 
@@ -1584,7 +1584,7 @@ journal.window.settings.plaud.load.failed = { $provider } ကို ဖွင့
 
 journal.window.settings.plaud.recordings.in.journal = ဂျာနယ်ထဲမှာ { $count } ခု ရှိသည်
 
-journal.window.settings.plaud.recordings.none = ဘာမှမရှိသေးပါ
+journal.window.settings.plaud.recordings.none = မရှိသေးပါ
 
 journal.window.settings.plaud.response.attempt.expired = ထိုလက်မှတ်ထိုးဝင်မှု စောင့်ချိန်ကုန်သွားသည်။ အစမှ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
@@ -2554,7 +2554,7 @@ journal.window.settings.removal.kind.facet.facet = ကဏ္ဍ
 
 journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = ကဏ္ဍပေါင်းစည်းမှုမှ ဖိုင်များ
 
-journal.window.settings.removal.kind.fallback.label.something.else = အခြားအရာ
+journal.window.settings.removal.kind.fallback.label.something.else = အခြား
 
 journal.window.settings.removal.kind.import.import = ထည့်သွင်းမှု
 
@@ -2574,7 +2574,7 @@ journal.window.settings.removal.kind.workout.workout = ကိုယ်လက်�
 
 journal.window.settings.removal.response.action.failure = ဂျာနယ်က အပြီးမလုပ်နိုင်ပါ။ အမှိုက်ပုံးကို ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
 
-journal.window.settings.removal.response.busy = ထိုအရာကို ပြန်ယူနေသည် သို့မဟုတ် အပြီးဖျက်နေသည်
+journal.window.settings.removal.response.busy = ၎င်းကို ပြန်လည်ရယူနေသည် သို့မဟုတ် အပြီးဖျက်နေသည်
 
 journal.window.settings.removal.response.finishing = အမှိုက်ပုံးထဲ ရောက်နေပြီ။ အမှိုက်ပုံးသို့ ရွှေ့ခြင်း အပြီးသတ်မည်။
 
@@ -2598,9 +2598,9 @@ journal.window.settings.removal.source.image.image = ပုံ
 
 journal.window.settings.removal.source.journal.archive.journal = ဂျာနယ်
 
-journal.window.settings.removal.source.quick.quick.import = အမြန် ထည့်သွင်းမှု
+journal.window.settings.removal.source.quick.quick.import = အမြန်ထည့်သွင်းမှု
 
-journal.window.settings.removal.source.recording.meeting.audio = အစည်းအဝေး အသံ
+journal.window.settings.removal.source.recording.meeting.audio = အစည်းအဝေးအသံ
 
 journal.window.settings.removal.source.text.text = စာသား
 
@@ -2664,7 +2664,7 @@ journal.window.settings.retention.originals.after.days.include.silent.audio = { 
        *[other] လက်ရှိတွင် မူရင်းများကို { $days } ရက်ကြာလျှင်၊ စကားသံမပါသည့် အသံကို စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်သည်။
     }
 
-journal.window.settings.retention.unknown.error = အကြောင်းရင်း မသိရသည့် အမှား
+journal.window.settings.retention.unknown.error = မသိရသေးသည့် အမှား
 
 journal.window.settings.save.failed = သိမ်းခြင်း မအောင်မြင်ပါ
 
@@ -2734,7 +2734,7 @@ journal.window.settings.settings.content.no.instructions = ညွှန်ကြ
 
 journal.window.settings.settings.content.save.failed = သိမ်းခြင်း မအောင်မြင်ပါ
 
-journal.window.settings.settings.content.unknown.error = အကြောင်းရင်း မသိရသည့် အမှား
+journal.window.settings.settings.content.unknown.error = မသိရသေးသည့် အမှား
 
 journal.window.settings.settings.copy.heading.couldn.t.load.settings = ဆက်တင်များ ဖွင့်မရပါ
 
@@ -2780,7 +2780,7 @@ journal.window.settings.settings.feedback.add.failed = ထည့်၍ မရပ
 
 journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = { $slot1 } မှ အစည်းအဝေးများ ထည့်သွင်းနေသည်…
 
-journal.window.settings.settings.feedback.check.now = အခု စစ်ဆေး
+journal.window.settings.settings.feedback.check.now = အခု စစ်ဆေးပါ
 
 journal.window.settings.settings.feedback.checking = စစ်ဆေးနေသည်…
 
@@ -3410,7 +3410,7 @@ journal.window.settings.visible.text.copy = ကူးယူ
 
 journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = မည်သည့် ရွေးချယ်မှုကို သိမ်းထားကြောင်း အတည်မပြုနိုင်ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။
 
-journal.window.settings.visible.text.couldn.t.copy.select.the.text = ကူးယူ၍ မရပါ။ စာသားကို ရွေးပြီး ကူးယူပါ။
+journal.window.settings.visible.text.couldn.t.copy.select.the.text = ကူးယူမရပါ။ စာသားကို ရွေးပြီး ကူးယူပါ။
 
 journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $slot1 } နှင့် ချိတ်ဆက်မှု ဖြတ်၍ မရပါ။ ထပ်စမ်းပါ။
 
@@ -3600,7 +3600,7 @@ journal.window.settings.visible.text.open = ဖွင့် ›
 
 journal.window.settings.visible.text.open.the.granola.app.on.your = ကွန်ပျူတာပေါ်တွင် { $slot1 } အက်ပ်ကို ဖွင့်ပါ။
 
-journal.window.settings.visible.text.optional = (မထည့်လည်းရ)
+journal.window.settings.visible.text.optional = (မဖြည့်လည်းရသည်)
 
 journal.window.settings.visible.text.overview = အကျဉ်းမြင်ကွင်း
 
@@ -3632,7 +3632,7 @@ journal.window.settings.visible.text.redaction.rules = ဖုံးကွယ်�
 
 journal.window.settings.visible.text.results = ရလဒ်များ
 
-journal.window.settings.visible.text.retry = ထပ်စမ်းပါ
+journal.window.settings.visible.text.retry = ထပ်စမ်း
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ဒီစက်ပေါ်ရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
 
@@ -3712,7 +3712,7 @@ journal.window.settings.visible.text.you.can.change.both.later = နှစ်ခ
 
 journal.window.settings.visible.text.your.browser.your.programs.and.the = ကိုယ်သုံးသည့် ဘရောက်ဇာ၊ ပရိုဂရမ်များနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များ အလုပ်ဆက်လုပ်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်မရပါ။
 
-journal.window.settings.visible.text.your.choice.could.not.be.saved = ရွေးချယ်မှုကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းပါ။
+journal.window.settings.visible.text.your.choice.could.not.be.saved = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = တရားဝင် အမည်အပြည့်အစုံ
 
@@ -3780,7 +3780,7 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact သည�
 
 journal.window.settings.vision.detail.unknown.category = မသိသော အမျိုးအစား၊{ $slot1 }{ $name }
 
-journal.window.sources.copy.empty.no.devices.are.paired.yet = စက်များ မတွဲချိတ်ရသေးပါ။
+journal.window.sources.copy.empty.no.devices.are.paired.yet = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
 journal.window.sources.copy.error.this.didn.t.load = ဒါကို ဖွင့်၍ မရပါ။
 
@@ -3818,7 +3818,7 @@ journal.window.sources.email.choose.estimate.zero = အပိုင်းအဟ�
 
 journal.window.sources.email.choose.folder.cap = Gmail က အဝိုင်းကိန်း အတိအကျ ပြန်ပေးခဲ့သည်။ IMAP ဖိုင်တွဲ ကန့်သတ်ချက်ကြောင့် ဖြစ်နိုင်သည်။ ပို့ခဲ့သည့် စာအဟောင်းများ ပျောက်နေသလို ထင်ရလျှင် Gmail ဆက်တင်များရှိ Forwarding and POP/IMAP ကို စစ်ဆေးပါ။
 
-journal.window.sources.email.choose.heading = ထည့်သွင်းမည့်အရာ ရွေး
+journal.window.sources.email.choose.heading = လက်ခံမည့်အရာ ရွေး
 
 journal.window.sources.email.choose.left.out.note = ဒါတွေကို အလိုအလျောက် ကျော်ပြီး စာ၏ အကြောင်းအရာကို မသိမ်းပါ။
 
@@ -4410,7 +4410,7 @@ journal.window.sources.email.row.attention.unreachable = လောလောဆ�
 
 journal.window.sources.email.row.bringing.in = စာ { $total } စောင်အနက် { $done } စောင် ထည့်သွင်းနေသည်
 
-journal.window.sources.email.row.choose = ထည့်သွင်းမည့်အရာ ရွေး
+journal.window.sources.email.row.choose = လက်ခံမည့်အရာ ရွေး
 
 journal.window.sources.email.row.connect = အီးမေးလ် ချိတ်ဆက်
 
@@ -4464,7 +4464,7 @@ journal.window.sources.email.runs.receipt.moved = { $quantity ->
 
 journal.window.sources.email.runs.receipt.open.trash = အမှိုက်ပုံး ဖွင့်
 
-journal.window.sources.email.runs.receipt.recover = ပြန်ယူ
+journal.window.sources.email.runs.receipt.recover = ပြန်လည်ရယူ
 
 journal.window.sources.email.runs.receipt.recover.failed = ဒီနေရာမှ ထိုစာများကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
 
@@ -4492,7 +4492,7 @@ journal.window.sources.email.scan.stat.sent = ယခုအထိ တွေ့ထ
 
 journal.window.sources.email.steady.action.change = ထည့်သွင်းမည့်အရာ ပြောင်း
 
-journal.window.sources.email.steady.action.check = အခု စစ်ဆေး
+journal.window.sources.email.steady.action.check = အခု စစ်ဆေးပါ
 
 journal.window.sources.email.steady.action.password = စကားဝှက်အသစ် သုံး
 
@@ -4662,7 +4662,7 @@ journal.window.sources.photos.attention.access.nodevice = iphone သို့မ
 
 journal.window.sources.photos.attention.album = { $device } တွင် ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
-journal.window.sources.photos.attention.album.nodevice = ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.sources.photos.attention.album.nodevice = သင့်ဂျာနယ်က ဘယ်ပုံများကို ကိုယ်တိုင် ရိုက်ခဲ့ကြောင်း အတည်ပြုမရပါ။ ဓာတ်ပုံများ လွတ်မသွားစေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.sources.photos.attention.restricted = { $device } ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
@@ -4716,10 +4716,10 @@ journal.window.sources.photos.choose.confirm = { $quantity ->
        *[other] ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
     }
 
-journal.window.sources.photos.choose.heading = ထည့်သွင်းမည့်အရာ ရွေး
+journal.window.sources.photos.choose.heading = လက်ခံမည့်အရာ ရွေး
 
 journal.window.sources.photos.choose.range.count = { $quantity ->
-       *[other] ဓာတ်ပုံ { $count } ပုံ
+    *[other] ဓာတ်ပုံ { $count } ပုံ
     }
 
 journal.window.sources.photos.choose.range.helper = စတင်ပြီးနောက် solstone အက်ပ်ကို ဖွင့်လျှင် ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဒီရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
@@ -4738,7 +4738,7 @@ journal.window.sources.photos.choose.summary.noearliest = { $device } တွင�
 
 journal.window.sources.photos.devices.multi = { $devices } · ထပ်နေသည်များကို အလိုအလျောက် ကျော်သည်
 
-journal.window.sources.photos.error.action = ထိုလုပ်ဆောင်ချက် မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
+journal.window.sources.photos.error.action = မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
 
 journal.window.sources.photos.error.load = ဒါကို ဖွင့်၍ မရပါ။
 
@@ -4757,7 +4757,7 @@ journal.window.sources.photos.estimate.more.photos = { $quantity ->
 journal.window.sources.photos.estimate.no.thinking = စဉ်းစားမှု မစီစဉ်ရသေးပါ။ ဓာတ်ပုံများ ယခု ဝင်နိုင်ပြီး ဖော်ပြရန် စောင့်နေမည်။
 
 journal.window.sources.photos.estimate.photos = { $quantity ->
-       *[other] ဓာတ်ပုံ { $count } ပုံ
+    *[other] ဓာတ်ပုံ { $count } ပုံ
     }
 
 journal.window.sources.photos.estimate.zero.days = ယခင်ရက် 0 ရက်
@@ -4773,7 +4773,7 @@ journal.window.sources.photos.fact.devices = စက်များ
 journal.window.sources.photos.fact.in.journal = ဂျာနယ်ထဲမှာ ရှိသည်
 
 journal.window.sources.photos.fact.in.journal.value = { $quantity ->
-       *[other] ဓာတ်ပုံ { $count } ပုံ
+    *[other] ဓာတ်ပုံ { $count } ပုံ
     }
 
 journal.window.sources.photos.fact.last.added = နောက်ဆုံး ဓာတ်ပုံ ထည့်ခဲ့ချိန်
@@ -4886,7 +4886,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
        *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး
     }
 
-journal.window.sources.photos.row.choose = ထည့်သွင်းမည့်အရာ ရွေး
+journal.window.sources.photos.row.choose = လက်ခံမည့်အရာ ရွေး
 
 journal.window.sources.photos.row.follow.status = ယခင်ရက်များကို အခြေအနေတွင် ကြည့်
 
@@ -4914,7 +4914,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး ခဏရပ်ထားသည်။ ဓာတ်ပုံ ထပ်မဝင်ပါ။
     }
 
-journal.window.sources.photos.row.paused.steady = ခဏရပ်ထားသည်။ ဓာတ်ပုံ မဝင်ပါ။
+journal.window.sources.photos.row.paused.steady = ခဏရပ်ထားသည်။ ဓာတ်ပုံများ ဝင်မလာပါ။
 
 journal.window.sources.photos.row.ready = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
 
@@ -5058,15 +5058,15 @@ journal.window.sources.selective.range.all.since = { $month } မှစ၍
 
 journal.window.sources.selective.range.already.brought.in = ထည့်သွင်းပြီးသား
 
-journal.window.sources.selective.range.heading = ဒီနေ့မတိုင်မီက
+journal.window.sources.selective.range.heading = ဒီနေ့ မတိုင်မီက
 
-journal.window.sources.selective.range.none = ဒီနေ့မတိုင်မီက ဘာမှ မထည့်သွင်းပါ
+journal.window.sources.selective.range.none = ဒီနေ့ မတိုင်မီက ဘာမှမရှိပါ
 
 journal.window.sources.selective.range.one.year = လွန်ခဲ့သည့် တစ်နှစ်
 
 journal.window.sources.selective.range.six.months = လွန်ခဲ့သည့် 6 လ
 
-journal.window.sources.selective.range.thirty.days = လွန်ခဲ့သည့် ရက် 30
+journal.window.sources.selective.range.thirty.days = လွန်ခဲ့သည့် 30 ရက်
 
 journal.window.sources.selective.state.needs.attention = စစ်ဆေးရန်လိုသည်
 
@@ -5076,7 +5076,7 @@ journal.window.sources.selective.state.on = ဖွင့်
 
 journal.window.sources.selective.state.paused = ခဏရပ်ထားသည်
 
-journal.window.sources.selective.state.ready = စီစဉ်သတ်မှတ်ရန် အသင့်ဖြစ်ပြီ
+journal.window.sources.selective.state.ready = စီစဉ်သတ်မှတ်ရန် အဆင်သင့်
 
 journal.window.sources.selective.state.setting.up = စီစဉ်သတ်မှတ်နေသည်
 
@@ -5160,7 +5160,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT အသုံးပြုမှု အကန့်အသတ် ပြည့်သွားသည်။ ChatGPT ဆက်တင်များတွင် အသုံးပြုမှုနှင့် အက်ပ် ကန့်သတ်ချက်များကို စစ်ဆေးပါ
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = စီမံလုပ်ဆောင်မှု အဆင့်တစ်ခု ဆက်၍ မအောင်မြင်ပါ။ ထပ်စမ်းပါ
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = စီမံလုပ်ဆောင်မှု အဆင့်တစ်ခု ဆက်တိုက် မအောင်မြင်ပါ။ ထပ်စမ်းပါ
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ဆက်တင်တစ်ခု မရှိပါ။ ဂျာနယ်၏ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးပါ
 
@@ -5176,7 +5176,7 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = �
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = အလိုအလျောက် ပြင်ဆင်နေသည်။ ခဏနေလျှင် ပြန်စစ်ပါ
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာတွင် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာမှာ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI မော်ဒယ်က ပြန်စာတစ်ခုလုံးကို စဉ်းစားရန် သုံးခဲ့သည်။ စဉ်းစားမှုစာမျက်နှာတွင် အခြားမော်ဒယ် စမ်းပါ
 
@@ -5184,17 +5184,17 @@ journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retry
 
 journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = AI ဝန်ဆောင်မှုပေးသူနှင့် ချိတ်ဆက်မရပါ။ ထပ်စမ်းပါ
 
-journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ဒီ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာတွင် အခြားဝန်ဆောင်မှုပေးသူကို ရွေးပါ
+journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ဒီ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာမှာ အခြား ဝန်ဆောင်မှုပေးသူကို ရွေးပါ။
 
 journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = ဒီရက်၏ ကျန်အကြောင်းအရာကို လျှော့ပြီးသော်လည်း ဒီစက်ပေါ်ရှိ မော်ဒယ်တွင် မဆံ့သေးပါ။ ဆက်ကြိုးစားမည်
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = အလိုအလျောက် ထပ်စမ်းရန် စောင့်နေသည်။ လောလောဆယ် လုပ်စရာ မလိုသေးပါ
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = AI ဝန်ဆောင်မှုပေးသူက ကီးကို ငြင်းပယ်ခဲ့သည်။ စဉ်းစားမှုစာမျက်နှာတွင် ကီးကို စစ်ဆေးပါ
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = AI ဝန်ဆောင်မှုပေးသူက ကီးကို လက်မခံခဲ့ပါ။ စဉ်းစားမှုစာမျက်နှာမှာ စစ်ပါ။
 
 journal.window.system.health.backlog.verdict.age.unknown = နောက်ဆုံး အခြေအနေ အပ်ဒိတ်လုပ်ချိန်ကို အတည်မပြုနိုင်သဖြင့် ဂျာနယ်က ကျန်အလုပ်များ ပြီးမပြီး မသိနိုင်ပါ။
 
-journal.window.system.health.backlog.verdict.all.caught.up = ဂျာနယ်မှာ ကျန်အလုပ် အားလုံး ပြီးပြီ။
+journal.window.system.health.backlog.verdict.all.caught.up = ဂျာနယ်မှာ လုပ်စရာကျန်တာ မရှိတော့ပါ။
 
 journal.window.system.health.backlog.verdict.caught.up = ဂျာနယ်မှာ ကျန်အလုပ် ပြီးပြီ။
 
@@ -5222,7 +5222,7 @@ journal.window.system.health.backlog.verdict.stuck = { $quantity ->
        *[other] အကူအညီ လိုသည့် { $count } ရက်မှလွဲ၍ ကျန်အလုပ် ပြီးပြီ။
     }
 
-journal.window.system.health.backlog.verdict.unclear.now = ယခု ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။
+journal.window.system.health.backlog.verdict.unclear.now = ဂျာနယ်မှာ လုပ်စရာ ကျန်သေးသလား အခု မသေချာပါ။
 
 journal.window.system.health.index.behind.count = { $quantity ->
        *[other] ရှာဖွေစနစ်က ဂျာနယ်၏ ပြောင်းလဲမှု { $count } ခုကို ထည့်နေသည်။

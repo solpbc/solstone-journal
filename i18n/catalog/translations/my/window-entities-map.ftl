@@ -394,7 +394,7 @@ journal.window.entities.copy.grid.show.all = { $slot2 } { $slot1 } ခုလု�
 
 journal.window.entities.copy.grid.title = အချိန်အလိုက် အခိုက်အတန့်များ
 
-journal.window.entities.copy.grid.unit.none = မရှိသေးပါ
+journal.window.entities.copy.grid.unit.none = ဘာမှ မရှိသေးပါ
 
 journal.window.entities.copy.grid.unit.one = အခိုက်အတန့်
 
@@ -422,7 +422,7 @@ journal.window.entities.copy.scope.facet.missing = ထိုကဏ္ဍက ဂ�
 
 journal.window.entities.copy.scope.showing = ပြနေသည်
 
-journal.window.entities.copy.scope.whole.journal = ဂျာနယ် တစ်ခုလုံး
+journal.window.entities.copy.scope.whole.journal = သင့်ဂျာနယ် တစ်ခုလုံး
 
 journal.window.entities.copy.trust.action.failed = မှတ်သားထားသည့် အရာကို ပြောင်းခြင်း မပြီးပါ။
 
@@ -645,7 +645,7 @@ journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gon
     }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
-    *[other] အောက်မှာ သို့မဟုတ် အမှိုက်ပုံးထဲမှာ ရှာပါ။
+       *[other] အောက်တွင် သို့မဟုတ် အမှိုက်ပုံးထဲတွင် ရှာပါ။
     }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
@@ -685,11 +685,11 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
     }
 
 journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
-    *[other] ကျန်တာတွေကို အပြီးမဖျက်ရသေးပါ။ အောက်မှာ သို့မဟုတ် အမှိုက်ပုံးထဲမှာ ရှာပါ။
+       *[other] ကျန်သည်များကို အပြီးမဖျက်ခဲ့ပါ။ အောက်တွင် သို့မဟုတ် အမှိုက်ပုံးထဲတွင် ရှာပါ။
     }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
-    *[other] ကျန်တာတွေ အမှိုက်ပုံးထဲမှာ ရှိနေသေးသည်။ အဲဒီကနေ ထပ်စမ်းနိုင်သည်။
+       *[other] ကျန်သည်များ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
     }
 
 journal.window.entities.delete.pick.label.select.name = { $entity_name } ကို ရွေး
@@ -764,7 +764,7 @@ journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.f
 
 journal.window.entities.entity.delete.copy.back.back = နောက်သို့
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = အခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ငန်းတစ်ခုက ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = အခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေလို့ မရွှေ့ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
@@ -780,7 +780,7 @@ journal.window.entities.entity.delete.copy.details.its.details.and.version.histo
 
 journal.window.entities.entity.delete.copy.done.done = ပြီးပြီ
 
-journal.window.entities.entity.delete.copy.erase.now.erase.now = အခု အပြီးဖျက်
+journal.window.entities.entity.delete.copy.erase.now.erase.now = ယခု အပြီးဖျက်
 
 journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = ကဏ္ဍ 1 ခုထဲမှ ၎င်း၏နေရာနှင့် မှတ်စုများ
 
@@ -788,13 +788,13 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲမှာ မရှိတော့ပါ။
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်အတွက် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
 journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ဒီမှတ်သားထားသည့် အရာနှင့် သက်ဆိုင်သည့် အောက်ပါအချက်များကို အပြီးဖျက်မည်
 
 journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ဒီမှတ်သားထားသည့် အရာနှင့် သက်ဆိုင်သည့် အောက်ပါအချက်များကို ရွှေ့မည်
 
-journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = အမှိုက်ပုံးထဲ ရွှေ့
+journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = အမှိုက်ပုံး ဖွင့်
 
@@ -808,11 +808,11 @@ journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ဒီထည့်သွင်းချက်က သင့်ကိုယ်စားပြုတာမို့ ဖျက်မရပါ။
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = အခု ဂျာနယ်ထဲမှ ဖယ်မည်။ ပြန်လည်ရယူမရပါ။
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = အခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အဲဒီအချိန်မတိုင်မီ ပြန်လည်ရယူနိုင်သည်။
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = အခု ဂျာနယ်ထဲမှ ဖယ်မည်။ ပြန်လည်ရယူမရပါ။
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = အခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အဲဒီအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
 
@@ -1060,7 +1060,7 @@ journal.window.entities.list.selected.count = { $selected_quantity ->
 
 journal.window.entities.list.sort.name = အမည်အလိုက်
 
-journal.window.entities.list.sort.recent = မကြာသေးမီက
+journal.window.entities.list.sort.recent = လတ်တလော
 
 journal.window.entities.list.sort.type = အမျိုးအစားအလိုက်
 
@@ -1130,29 +1130,29 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
     *[other] နောက်ထပ် { $pairs } တွဲကို ပေါင်းစည်းခြင်းမရှိဘဲ စာရင်းမှ ဖယ်မည်။ တစ်တွဲစီမှာ အထက်က ပေါင်းစည်းရာတွင် ပါသွားသည့် မှတ်သားထားသည့် အရာတစ်ခုစီ ပါဝင်သည်။
     }
 
-journal.window.entities.message.it.may.already.be.back.in = ဂျာနယ်ထဲကို ပြန်ရောက်ပြီး ဖြစ်နိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.entities.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.entities.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်ပြီး ဖြစ်နိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.entities.message.it.s.back.in.your.journal = ဂျာနယ်ထဲကို ပြန်ရောက်ပြီ။
+journal.window.entities.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.entities.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ အဲဒီကနေ ထပ်စမ်းနိုင်သည်။
+journal.window.entities.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.entities.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေသေးသည်။ အဲဒီကနေ ထပ်စမ်းနိုင်သည်။
+journal.window.entities.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
 journal.window.entities.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
 
-journal.window.entities.message.they.may.already.be.back.in = ဂျာနယ်ထဲကို ပြန်ရောက်ပြီး ဖြစ်နိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.message.they.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.entities.message.they.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.message.they.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.entities.message.they.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်ပြီး ဖြစ်နိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.message.they.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.entities.message.they.re.back.in.your.journal = ဂျာနယ်ထဲကို ပြန်ရောက်ပြီ။
+journal.window.entities.message.they.re.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.entities.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေသေးသည်။ အဲဒီကနေ ထပ်စမ်းနိုင်သည်။
+journal.window.entities.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
 journal.window.entities.notes.count = { $notes_quantity ->
     *[other] မှတ်စု { $notes } ခု
@@ -1574,21 +1574,21 @@ journal.window.entities.tidy.id.count = { $entities_quantity ->
     *[other] ID နှင့် တူနေသည် { $entities } ခု
     }
 
-journal.window.entities.title.couldn.t.erase.those = ထိုအရာများကို အပြီးဖျက်မရပါ
+journal.window.entities.title.couldn.t.erase.those = အပြီးမဖျက်နိုင်ခဲ့ပါ
 
-journal.window.entities.title.couldn.t.move.that.to.the = ထိုအရာကို အမှိုက်ပုံးထဲ ရွှေ့မရပါ
+journal.window.entities.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
 
-journal.window.entities.title.couldn.t.move.those.to.the = ထိုအရာများကို အမှိုက်ပုံးထဲ ရွှေ့မရပါ
+journal.window.entities.title.couldn.t.move.those.to.the = ထိုအရာများကို အမှိုက်ပုံးသို့ ရွှေ့၍မရပါ
 
-journal.window.entities.title.couldn.t.recover.those = ထိုအရာများကို ပြန်လည်ရယူမရပါ
+journal.window.entities.title.couldn.t.recover.those = ထိုအရာများကို ပြန်လည်ရယူ၍မရပါ
 
 journal.window.entities.title.delete.this.entity = ဒီမှတ်သားထားသည့် အရာကို ဖျက်မလား။
 
 journal.window.entities.title.erase.this.entity.now = ဒီမှတ်သားထားသည့် အရာကို အခု အပြီးဖျက်မလား။
 
-journal.window.entities.title.moved.to.the.trash = အမှိုက်ပုံးထဲ ရွှေ့ပြီး
+journal.window.entities.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
-journal.window.entities.title.your.journal.didn.t.answer = ဂျာနယ်က မဖြေပါ
+journal.window.entities.title.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
 journal.window.entities.tooltip.add.to.facet = ကဏ္ဍထဲ ထည့်
 
@@ -1920,11 +1920,11 @@ journal.window.facets.activities.copy.load.error = လုပ်ဆောင်�
 
 journal.window.facets.activities.copy.loading = လုပ်ဆောင်ချက်များ ဖွင့်နေသည်…
 
-journal.window.facets.activities.copy.now = အခု
+journal.window.facets.activities.copy.now = ယခု
 
 journal.window.facets.activities.copy.people.loading = ဂျာနယ်ထဲက လူများကို ဖွင့်နေသည်…
 
-journal.window.facets.activities.copy.person.search = လူတစ်ဦးကို ရှာ
+journal.window.facets.activities.copy.person.search = လူတစ်ဦး ရှာ
 
 journal.window.facets.activities.copy.reason.other = ဖျောက်ထားသည်
 
@@ -2106,7 +2106,7 @@ journal.window.facets.activities.response.error.detail.each.line.names.its.strea
 
 journal.window.facets.activities.response.error.detail.facet.must.not.be.empty = facet ထဲမှာ တန်ဖိုးတစ်ခု ပါရမည်
 
-journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = လပုံစံ မမှန်ပါ။ { $slot1 } ပုံစံ လိုအပ်သည်
+journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = လပုံစံ မမှန်ပါ။ { $slot1 } ဖြစ်ရမည်
 
 journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = lines သည် စာကြောင်းစာရင်း ဖြစ်ရမည်
 
@@ -2122,7 +2122,7 @@ journal.window.facets.activities.response.error.detail.position.timestamp.and.ac
 
 journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = ပြင်ဆင်ချက်ကို ဖယ်ရှားရန် ပိုင်ရှင် လိုအပ်သည်
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = စာကြောင်းကို ဘယ်သူပြောခဲ့ကြောင်း သတ်မှတ်ရန် ပိုင်ရှင် လိုအပ်သည်
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = စာကြောင်းကို ဘယ်သူ ပြောကြောင်း သတ်မှတ်ရန် ဂျာနယ်ပိုင်ရှင် လိုသည်
 
 journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = အုပ်စုကို ခွဲထုတ်ရန် ပိုင်ရှင် လိုအပ်သည်
 
@@ -2142,17 +2142,17 @@ journal.window.facets.activities.response.error.message.only.you.can.separate.a.
 
 journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ထိုလုပ်ဆောင်ချက် ရှိပြီးသားဖြစ်လို့ ဖန်တီးမရပါ။
 
-journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက်က ကဏ္ဍထဲမှာ မရှိပါ။
+journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက် ကဏ္ဍထဲမှာ မရှိပါ။
 
 journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ထိုလုပ်ဆောင်ချက် ဆက်တင်ကို သုံးမရပါ။
 
-journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = ထိုရက်ကို သုံးမရပါ။
+journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = ထိုရက်ကို သုံး၍မရပါ။
 
 journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = ထိုပြင်ဆင်ချက်ကို ဖယ်ရှားမရပါ။
 
-journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ထိုလကို သုံးမရပါ။
+journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = ရွေးထားသည့်လကို သုံး၍မရပါ။
 
-journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ထိုတောင်းဆိုချက်ကို အပြီးမလုပ်နိုင်ပါ။
+journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ထိုတောင်းဆိုချက် မပြီးပါ။
 
 journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ဒီအချက်ကို ဘာနဲ့မှ အုပ်စုဖွဲ့မထားပါ။
 
@@ -2282,7 +2282,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = ကိ�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ဒီမှာ ဘယ်သူပြောခဲ့ကြောင်း အရင်ဖြေထားတာကို ဖတ်မရလို့ ဒီအဖြေကို မသိမ်းခဲ့ပါ။
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = ဘယ်သူက သင်ဖြစ်သည်ကို ဂျာနယ်က မသိသေးလို့ သင်ပြောခဲ့သည့် စာကြောင်းအဖြစ် အမှတ်မပြနိုင်ပါ။
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = ဂျာနယ်က ဘယ်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် ကိုယ်ပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = အခြားသူ မပါဝင်ဘဲ ကိုယ်တိုင် ကြည့်ခဲ့သည့် သို့မဟုတ် နားထောင်ခဲ့သည့် အကြောင်းအရာအဖြစ် ဂျာနယ်က ပြန်စဉ်းစားမည်။
 
@@ -2300,15 +2300,15 @@ journal.window.facets.awareness.response.error.detail.request.body.must.be.a.jso
 
 journal.window.facets.awareness.response.error.message.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
-journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံးမရပါ။
+journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.facets.awareness.response.error.message.that.json.request.couldn.t.be = ထို { $slot1 } တောင်းဆိုချက်ကို ဖတ်မရပါ။
 
 journal.window.facets.awareness.response.error.message.that.part.of.your.journal.couldn = ဂျာနယ်၏ ထိုအပိုင်းကို ရှာမတွေ့ပါ။
 
-journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = ထိုတောင်းဆိုချက်ကို အပြီးမလုပ်နိုင်ပါ။
+journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = ထိုတောင်းဆိုချက် မပြီးပါ။
 
-journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = ထိုတောင်းဆိုချက်ထဲမှာ ဒေတာ မပါပါ။
+journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = ထိုတောင်းဆိုချက်တွင် ဒေတာ မပါပါ။
 
 journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = အသိပေးမှုဆိုင်ရာ လုပ်ဆောင်မှု အလုပ်များနေသည်။
 
@@ -2548,7 +2548,7 @@ journal.window.facets.curation.response.error.detail.key.does.not.match.source.i
 
 journal.window.facets.curation.response.error.message.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
-journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံးမရပါ။
+journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = မှတ်သားထားသည့် အရာအတွက် ထိုလုပ်ဆောင်မှုကို အပြီးမလုပ်နိုင်ပါ။
 
@@ -3286,7 +3286,7 @@ journal.window.facets.experiences.people.account.signed = { $handle } အဖြ�
 
 journal.window.facets.experiences.people.account.signin = Atmosphere ဖြင့် လက်မှတ်ထိုးဝင်
 
-journal.window.facets.experiences.people.account.signout = ထွက်
+journal.window.facets.experiences.people.account.signout = စနစ်မှ ထွက်
 
 journal.window.facets.experiences.people.detail.placeholder = မျှဝေထားသည့်အရာများကို ကြည့်ရန် လူတစ်ဦး သို့မဟုတ် အုပ်စုတစ်ခု ရွေးပါ။
 
@@ -3367,8 +3367,8 @@ journal.window.facets.experiences.received.private = ကိုယ်ပိုင
 journal.window.facets.experiences.received.unbuilt = သင့်ထံ မျှဝေထားသည့် အတွေ့အကြုံများ ဒီဘီလ်ဒ်မှာ မပါသေးပါ။
 
 journal.window.facets.experiences.review.activities = { $quantity ->
-    *[other] လုပ်ဆောင်ချက် { $count } ခု
-    }
+   *[other] လုပ်ဆောင်ချက် { $count } ခု
+}
 
 journal.window.facets.experiences.scope.activities = { $quantity ->
     *[other] လုပ်ဆောင်ချက် ခေါင်းစဉ် { $count } ခုနှင့် ၎င်းတို့၏ အချိန်များ
@@ -3414,7 +3414,7 @@ journal.window.facets.experiences.shared.state.review = ပြန်စစ်ရ
 
 journal.window.facets.experiences.shared.state.review.body = ဂျာနယ်က ဒီအတွေ့အကြုံထဲမှာ { $parts } ထည့်ထားသည်။ မစစ်ဆေးမချင်း ၎င်းတို့ထဲမှ ဘာကိုမျှ { $name } ထံ မပို့ပါ။
 
-journal.window.facets.experiences.shared.state.signin = ထပ်လက်မှတ်ထိုးဝင်
+journal.window.facets.experiences.shared.state.signin = ပြန်လည် လက်မှတ်ထိုးဝင်
 
 journal.window.facets.experiences.shared.state.signin.body = မျှဝေမှု ပြီးစီးရန် ဒီလင့်ခ်အတွက် အသုံးပြုခဲ့သည့် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
 
@@ -3789,16 +3789,16 @@ journal.window.map.count.area = { $quantity ->
     }
 
 journal.window.map.count.day = { $quantity ->
-    *[other] { $count } ရက်
-    }
+   *[other] { $count } ရက်
+}
 
 journal.window.map.count.night = { $quantity ->
     *[other] { $count } ည
     }
 
 journal.window.map.count.reading = { $quantity ->
-    *[other] တိုင်းတာချက် { $count } ခု
-    }
+   *[other] တိုင်းတာချက် { $count } ခု
+}
 
 journal.window.map.count.record = { $quantity ->
     *[other] သိမ်းထားသည့် အချက်အလက် { $count } ခု
@@ -4357,7 +4357,7 @@ journal.window.map.response.accuracy.remove.failed = တည်နေရာတိ
 
 journal.window.map.response.area.unavailable = ဂျာနယ်နဲ့အတူ ပါလာသော နေရာအမည်များကို ဖတ်မရပါ။
 
-journal.window.map.response.day.invalid = ထိုရက်ကို သုံးမရပါ။
+journal.window.map.response.day.invalid = ထိုရက်ကို သုံး၍မရပါ။
 
 journal.window.map.response.day.invalid.detail = ရက်ကို ရှာမတွေ့ပါ
 
@@ -4373,7 +4373,7 @@ journal.window.map.response.edit.invalid = ထိုပြောင်းလဲ�
 
 journal.window.map.response.edit.name = { $slot1 } သည် စာသား သို့မဟုတ် { $slot2 } ဖြစ်ရမည်
 
-journal.window.map.response.month.invalid = ထိုလကို သုံးမရပါ။
+journal.window.map.response.month.invalid = ရွေးထားသည့်လကို သုံး၍မရပါ။
 
 journal.window.map.response.month.invalid.detail = လသည် { $slot1 } ပုံစံ ဖြစ်ရမည်
 
@@ -4383,7 +4383,7 @@ journal.window.map.response.place.unknown.detail = နေရာကို ရှ�
 
 journal.window.map.section.heading.areas.this.month = ဒီလ၏ ဒေသများ
 
-journal.window.map.section.heading.day.by.day = နေ့အလိုက်
+journal.window.map.section.heading.day.by.day = ရက်အလိုက်
 
 journal.window.map.section.heading.deleting.any.of.this = ဒီအချက်များကို ဖျက်ခြင်း
 

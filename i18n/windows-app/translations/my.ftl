@@ -22,7 +22,7 @@ journal.windows.choose.location = ရွေး
 
 journal.windows.close = ပိတ်
 
-journal.windows.confirmed.line = ဒါ သင့်ဂျာနယ်ပါ
+journal.windows.confirmed.line = ဒါက သင့်ဂျာနယ်ပါ
 
 journal.windows.continue.button = ဆက်လုပ်
 
@@ -42,7 +42,7 @@ journal.windows.countdown = { $time } အကြာတွင် သက်တမ�
 
 journal.windows.devices.empty.body = စက်တစ်လုံး တွဲချိတ်ပါက ထိုစက်သည် ဂျာနယ်နှင့် ချိတ်ဆက်မည်။
 
-journal.windows.devices.empty.title = စက်မရှိသေးပါ
+journal.windows.devices.empty.title = စက် မရှိသေးပါ
 
 journal.windows.devices.load.failed = စက်များကို ဖွင့်မရပါ
 
@@ -154,7 +154,7 @@ journal.windows.error.step.save = ဒီအဆင့်ကို သိမ်း
 
 journal.windows.error.terminal.open = တာမီနယ် ဖွင့်မရပါ: { $error }
 
-journal.windows.error.thinking.choice = စဉ်းစားမှု ရွေးချယ်ချက်ကို မသိပါ
+journal.windows.error.thinking.choice = မသိသော စဉ်းစားမှု ရွေးချယ်ချက်
 
 journal.windows.error.thinking.unavailable = ဒီစက်မှာ စက်တွင်း စဉ်းစားမှု မရပါ
 
@@ -190,13 +190,13 @@ journal.windows.location = ဖိုင်သိမ်းရာ နေရာ
 
 journal.windows.location.title = ဒီ PC ပေါ်မှာ ဂျာနယ် ဖန်တီးလိုက်ရအောင်
 
-journal.windows.mark.empty.name = ဂျာနယ်၊ ကနဦး မသတ်မှတ်ရသေးပါ
+journal.windows.mark.empty.name = သင့်ဂျာနယ်၊ ကနဦး စီစဉ်မသတ်မှတ်ရသေးပါ
 
 journal.windows.mark.name = { $first }၊ { $second } · { $words }
 
 journal.windows.mark.placeholder.words = သင့်·ဂျာနယ်
 
-journal.windows.mark.unavailable.name = ဂျာနယ်အမှတ်အသားကို ယခု မရနိုင်ပါ
+journal.windows.mark.unavailable.name = ဂျာနယ်အမှတ်အသား၊ ယခု မရနိုင်ပါ
 
 journal.windows.mark.unavailable.words = အမှတ်အသား·မရနိုင်ပါ
 
@@ -204,19 +204,19 @@ journal.windows.models.downloading = ဒေါင်းလုဒ်လုပ်�
 
 journal.windows.models.missing = ဂျာနယ်အက်ပ်ကို ပြုပြင်ပါ၊ သို့မဟုတ် ပြန်ထည့်သွင်းပါ။ ပြီးလျှင် ဂျာနယ်ကို ပြန်စတင်ပါ။
 
-journal.windows.network.close.confirm = ကွန်ရက်ပေါ်က စက်များအတွက် ဂျာနယ်ကို ပိတ်မည်လား။ လက်ရှိ ကွန်ရက်မှ ဆက်သွယ်ထားသည့် စက်တိုင်း ဆက်သွယ်မှု ပြတ်မည်။
+journal.windows.network.close.confirm = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်က စက်များအတွက် ပိတ်မလား။ အခု သင့်ကွန်ရက်ကနေ ချိတ်ထားသည့် စက်တိုင်း ချိတ်ဆက်မှုပြတ်မည်။
 
-journal.windows.network.close.cta = ကွန်ရက်ပေါ်က စက်များအတွက် ပိတ်
+journal.windows.network.close.cta = သင့်ကွန်ရက်ပေါ်က စက်များအတွက် ပိတ်
 
-journal.windows.network.closed = ကွန်ရက်ပေါ်က စက်များအတွက် ပိတ်ထားသည်
+journal.windows.network.closed = သင့်ကွန်ရက်ပေါ်က စက်များအတွက် ပိတ်ထားသည်
 
 journal.windows.network.closed.help = ဒီ PC ပေါ်က solstone အက်ပ်ကို ဒီနေရာမှ တွဲချိတ်နိုင်ဆဲဖြစ်သည်။ သီးသန့်ကွန်ရက် ဖွင့်ပြီးပါက အခြားစက်တစ်လုံးကိုလည်း တွဲချိတ်နိုင်သည်။ ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာကို ကိုယ်ပိုင်ကွန်ရက်မှ တွဲချိတ်ရန် ထိုစက်အတွက် ဂျာနယ်ကို ဖွင့်ပါ။
 
 journal.windows.network.closed.help.windows = ဒီ PC ပေါ်က solstone အက်ပ်ကို ဒီနေရာမှ တွဲချိတ်နိုင်ဆဲဖြစ်သည်။ သီးသန့်ကွန်ရက် ဖွင့်ပြီးပါက အခြားစက်တစ်လုံးကိုလည်း တွဲချိတ်နိုင်သည်။ ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာကို ကိုယ်ပိုင်ကွန်ရက်မှ တွဲချိတ်ရန် ထိုစက်အတွက် ဂျာနယ်ကို ဖွင့်ပါ။ ထို့နောက် journal က ကွန်ရက်ကို သုံးခွင့်ရှိမရှိ windows က မေးနိုင်သည်။ သာမန်အကောင့်ဖြစ်လျှင် စီမံခန့်ခွဲသူက ခွင့်ပြုရမည်။
 
-journal.windows.network.failed = ကွန်ရက်ပေါ်က စက်များအတွက် ဂျာနယ်ကို ဖွင့်ထားမထား ပြောင်းမရပါ။ ထပ်စမ်းပါ။
+journal.windows.network.failed = သင့်ကွန်ရက်ပေါ်က စက်များအတွက် ဂျာနယ် ဖွင့်ထားခြင်း ရှိမရှိကို ပြောင်း၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။
 
-journal.windows.network.not.reachable = စက်များက ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။
+journal.windows.network.not.reachable = စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။
 
 journal.windows.network.open = ကွန်ရက်ပေါ်က စက်များအတွက် ဖွင့်ထားသည်
 
@@ -226,7 +226,7 @@ journal.windows.network.open.agents.windows = "ကွန်ရက်ပေါ်
 
 journal.windows.network.open.cta = ကွန်ရက်ပေါ်က စက်များအတွက် ဖွင့်
 
-journal.windows.network.open.direct = တူညီသည့် ကွန်ရက်ပေါ်က စက်များသည် ဂျာနယ်နှင့် တိုက်ရိုက် တွဲချိတ်နိုင်သည်။
+journal.windows.network.open.direct = ကွန်ရက်တူပေါ်က စက်များက ဂျာနယ်နှင့် တိုက်ရိုက် တွဲချိတ်နိုင်သည်။
 
 journal.windows.network.open.direct.windows = တူညီသည့် ကွန်ရက်ပေါ်က စက်များသည် ဂျာနယ်နှင့် တိုက်ရိုက် တွဲချိတ်နိုင်သည်။ windows က မမေးခဲ့ဘဲ စက်က ဂျာနယ်ကို ချိတ်ဆက်မရသေးလျှင် windows မှာ အရင်က ရွေးထားသည့်အရာက journal ကို ပိတ်ဆို့ထားနိုင်သည်။ စီမံခန့်ခွဲသူက Windows Security ထဲရှိ Firewall & network protection › Allow an app through firewall မှာ ခွင့်ပြုနိုင်သည်။
 
@@ -240,7 +240,7 @@ journal.windows.never.connected.paired = တစ်ခါမျှ မချိ�
 
 journal.windows.open.backup = အရန်မိတ္တူ ဖွင့်
 
-journal.windows.open.browser = ကနဦး စီစဉ်သတ်မှတ်သည့် စာမျက်နှာကို ဖွင့်
+journal.windows.open.browser = ကနဦး စီစဉ်သတ်မှတ်မှု စာမျက်နှာ ဖွင့်
 
 journal.windows.open.fresh.link = တွဲချိတ်လင့်ခ်အသစ် ဖွင့်
 
@@ -256,17 +256,17 @@ journal.windows.paired.done = ပြီးပြီ
 
 journal.windows.paired.heading = "{ $label }" သည် ဂျာနယ်ကို ယခု ဝင်ရောက်အသုံးပြုနိုင်သည်
 
-journal.windows.paired.heading.unnamed = စက်အသစ်သည် ဂျာနယ်ကို ယခု ဝင်ရောက်အသုံးပြုနိုင်သည်
+journal.windows.paired.heading.unnamed = စက်အသစ်တစ်လုံးက အခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ
 
 journal.windows.paired.note = ထိုစက်မှာ ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်မှာပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
-journal.windows.paired.note.anywhere = ထိုစက်မှာ ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်မှာပင် ဖြေပါ။ ထိုစက်သည် ဂျာနယ်ကို ဘယ်နေရာကမဆို ဝင်ရောက်အသုံးပြုနိုင်သည်။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
+journal.windows.paired.note.anywhere = ထိုစက်ပေါ်မှာ ဒီအမှတ်အသားပဲ ပြထားကြောင်း စစ်ပြီး အဲဒီမှာ ဖြေပါ။ ထိုစက်က ဘယ်နေရာကမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် မတွဲချိတ်ခဲ့ဘူးလား။
 
 journal.windows.paired.note.this.pc = solstone အက်ပ်က မေးလျှင် ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး အဲဒီအက်ပ်မှာပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
 journal.windows.paired.remove.failed = ဒီစက်ကို တွဲဖြုတ်မရပါ။ ထပ်စမ်းပါ၊ သို့မဟုတ် စက်များထဲမှ ဖယ်ရှားပါ။
 
-journal.windows.paired.removed = တွဲဖြုတ်ပြီးပါပြီ။ ထပ်တွဲချိတ်မချင်း စက်က ဂျာနယ်ကို ဝင်ရောက်အသုံးပြုမရပါ။
+journal.windows.paired.removed = တွဲဖြုတ်ပြီးပြီ။ ပြန်တွဲချိတ်မှသာ ထိုစက်က သင့်ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။
 
 journal.windows.paired.unpair = ဒီစက်ကို တွဲဖြုတ်
 
@@ -360,7 +360,7 @@ journal.windows.setup.thinking.title = စဉ်းစားမှု ဘယ်�
 
 journal.windows.setup.title = ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်နေသည်
 
-journal.windows.show.in.explorer = File Explorer မှာ ပြ
+journal.windows.show.in.explorer = File Explorer တွင် ပြ
 
 journal.windows.signin.failed = စနစ်ဝင်ချိန် စတင်မရပါ
 
@@ -400,13 +400,13 @@ journal.windows.title = journal
 
 journal.windows.try.again = ထပ်စမ်းပါ
 
-journal.windows.unknown = မသိပါ
+journal.windows.unknown = မသိရသေးပါ
 
 journal.windows.unnamed.device = အမည်မရှိသည့် စက်
 
-journal.windows.updates.auto.check = အပ်ဒိတ်ရှိမရှိ အလိုအလျောက် စစ်ဆေး
+journal.windows.updates.auto.check = အပ်ဒိတ် ရှိမရှိ အလိုအလျောက် စစ်ဆေး
 
-journal.windows.updates.auto.download = အပ်ဒိတ်များကို နောက်ကွယ်မှာ ဒေါင်းလုဒ်လုပ်
+journal.windows.updates.auto.download = နောက်ခံတွင် အပ်ဒိတ်များ ဒေါင်းလုဒ်လုပ်
 
 journal.windows.updates.automatic = အလိုအလျောက် အပ်ဒိတ်များ
 
@@ -414,9 +414,9 @@ journal.windows.updates.available.subtitle = ဒီချိတ်ဆက်မ�
 
 journal.windows.updates.available.title = ဗားရှင်း { $target } ရရှိနိုင်ပါပြီ
 
-journal.windows.updates.check.again = ထပ်စစ်ဆေး
+journal.windows.updates.check.again = ပြန်စစ်
 
-journal.windows.updates.check.now = အခု စစ်ဆေး
+journal.windows.updates.check.now = အခု စစ်ဆေးပါ
 
 journal.windows.updates.checking = စစ်ဆေးနေသည်…
 

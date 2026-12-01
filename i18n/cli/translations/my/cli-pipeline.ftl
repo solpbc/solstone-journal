@@ -576,7 +576,7 @@ journal.cli.client.network.local.network.windows.asks = journal က ကွန်
 
 journal.cli.client.network.mark.none = ကနဦး စီစဉ်သတ်မှတ်မှုအတွင်း ဂျာနယ်အမှတ်အသားကို အတည်ပြုသတ်မှတ်ချိန်တွင် ဂျာနယ်၏ အထောက်အထားကို ဖန်တီးသည်။
 
-journal.cli.client.network.mark.unavailable = ဂျာနယ်အမှတ်အသား: လောလောဆယ် မရနိုင်ပါ
+journal.cli.client.network.mark.unavailable = ဂျာနယ်အမှတ်အသား: ယခု မရနိုင်ပါ
 
 journal.cli.client.network.observer.pause = { $verb } မရနိုင်သေးပါ။
 
@@ -822,9 +822,9 @@ journal.cli.importer.body.days.hidden = { $quantity ->
 
 journal.cli.importer.body.facet.ask.existing = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များကို { $facet } ဟု အမည်ပေးထားသည့် ကဏ္ဍအောက်တွင် ထည့်ပါသလား။
 
-journal.cli.importer.body.facet.ask.make.body = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် ခန္ဓာကိုယ် ကဏ္ဍတစ်ခု ဖန်တီးပါသလား။
+journal.cli.importer.body.facet.ask.make.body = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် ခန္ဓာကိုယ်ကဏ္ဍ ဖန်တီးမည်လား။
 
-journal.cli.importer.body.facet.ask.unmute = ခန္ဓာကိုယ် ကဏ္ဍကို အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် အသံပြန်ဖွင့်ပါသလား။
+journal.cli.importer.body.facet.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍ အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် အသံပြန်ဖွင့်မည်လား။
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] ခွင့်ပြုပါက လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက် အများဆုံး { $count } ခုကို { $from } မှ ရွှေ့နိုင်သည်။
@@ -1036,7 +1036,7 @@ journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             ဂျ�
 
 journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ဤအသံဖိုင်၊ စာသားဖိုင် သို့မဟုတ် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဂျာနယ်က ကဏ္ဍမရွေးပေးစေဘဲ FACET အောက်တွင် ထည့်ပါ။
 
-journal.cli.importer.help.opt.facet.line2 = { $indent }အသံမပိတ်ထားသည့် ကဏ္ဍတစ်ခုကို ရွေးပါ
+journal.cli.importer.help.opt.facet.line2 = { $indent }ဂျာနယ်ကို ရွေးခိုင်းမည့်အစား အသံမပိတ်ထားသည့် ကဏ္ဍတစ်ခုကို ရွေးပါ
 
 journal.cli.importer.help.opt.facet.line3 = { $indent }(ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းရာတွင် မှတ်ထားသည့် ကဏ္ဍ သို့မဟုတ် မည်သည့်ကဏ္ဍမှ မသုံးပါ)
 
@@ -1174,7 +1174,7 @@ journal.cli.importer.plaud.failure.download = ဒေါင်းလုဒ်လ�
 
 journal.cli.importer.plaud.failure.manifest = ထည့်သွင်းမှုကို တိုက်ဆိုင်စစ်ဆေး၍မရပါ
 
-journal.cli.importer.plaud.failure.pipeline = ထည့်သွင်း၍မရပါ
+journal.cli.importer.plaud.failure.pipeline = ထည့်သွင်းမှု မအောင်မြင်ပါ
 
 journal.cli.importer.plaud.failure.temporary.url = ဒေါင်းလုဒ် URL ကို မရယူနိုင်ပါ
 
@@ -1182,7 +1182,7 @@ journal.cli.importer.plaud.failure.token.refused = ဝင်ရောက်ရ�
 
 journal.cli.importer.plaud.preview.complete = Plaud ထပ်တူညှိမှု အစမ်းကြည့်ပြီးပါပြီ: files={ $files }
 
-journal.cli.importer.plaud.sync.busy = ဂျာနယ်က { $provider } ကို စစ်ဆေးနေပြီးဖြစ်သည်။ စစ်ပြီးလျှင် ထပ်စမ်းပါ။
+journal.cli.importer.plaud.sync.busy = ဂျာနယ်က { $provider } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
 
 journal.cli.importer.plaud.sync.missing.credential = Plaud အထောက်အထားကို မသတ်မှတ်ထားပါ
 
@@ -1318,7 +1318,7 @@ journal.cli.importer.timestamp.confirm = တွေ့ရှိသည့် အ�
 
 journal.cli.oauth.callback.failure = လက်မှတ်ထိုးဝင်မှု မပြီးပါ။ ဂျာနယ်သို့ ပြန်သွားပြီး ထပ်စမ်းပါ။
 
-journal.cli.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပါပြီ။ ဤတက်ဘ်ကို ပိတ်ပြီး ဂျာနယ်သို့ ပြန်သွားနိုင်သည်။
+journal.cli.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဒီတဘ်ကို ပိတ်ပြီး ဂျာနယ်ကို ပြန်သွားနိုင်သည်။
 
 journal.cli.oauth.oura.callback.allowed = Oura တွင် ခွင့်ပြုခဲ့သည်။ ဤတက်ဘ်ကို ပိတ်နိုင်သည်။ ချိတ်ဆက်ပြီးသည့်အခါ တာမီနယ်တွင် ဖော်ပြမည်။
 
@@ -1398,7 +1398,7 @@ journal.cli.setup.clean.outcome.stopped.failed = အဆင့်တစ်ခု 
 
 journal.cli.setup.clean.preflight.census.error = ထည့်သွင်းထားမှု အထောက်အထားစာရင်းကို ဖတ်၍မရပါ: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = ထည့်သွင်းထားမှု အထောက်အထားစာရင်းကို ဖတ်၍မရပါ
+journal.cli.setup.clean.preflight.census.unreadable = ထည့်သွင်းမှု အထောက်အထား စာရင်းကို ဖတ်၍မရပါ။
 
 journal.cli.setup.clean.preflight.config.mismatch = ဆက်တင်များ၏ journal တန်ဖိုးသည် ထည့်သွင်းမှု အထောက်အထားနှင့် မကိုက်ညီပါ
 
@@ -1440,7 +1440,7 @@ journal.cli.setup.clean.reason.wrapper.guard.mismatch = ကြားခံပရ
 
 journal.cli.setup.clean.reason.wrapper.unexpected = အမည်ပွား အခြေအနေ မကိုက်ညီပါ: { $state }
 
-journal.cli.setup.clean.reason.wrapper.unknown = မသိပါ
+journal.cli.setup.clean.reason.wrapper.unknown = မသိရသေးပါ
 
 journal.cli.setup.clean.reason.wrapper.worktree = git worktree မှ လုပ်ဆောင်ရန် ငြင်းပယ်သည်
 
@@ -1906,7 +1906,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } ခု မအော�
 
 journal.cli.think.phase.daily.prerequisites = နေ့စဉ်အလုပ်က အပိုင်းအတွက် ကြိုတင် လိုအပ်ချက်များ ပြည့်ရန် စောင့်နေသည်
 
-journal.cli.think.phase.exit = ထွက်သည့်ကုဒ် { $code }
+journal.cli.think.phase.exit = ထွက်ကုဒ် { $code }
 
 journal.cli.think.phase.segment.prerequisites = အပိုင်းအတွက် ကြိုတင် လိုအပ်ချက်များ ပြောင်းသွားသည်
 
@@ -2950,7 +2950,7 @@ journal.cli.transcribe.feed.pool.lock = ဖြစ်နိုင်သည့် 
 
 journal.cli.transcribe.feed.pool.read = ဖြစ်နိုင်သည့် ပြောသူများအုပ်စုကို ဖတ်၍မရပါ: { $detail }
 
-journal.cli.transcribe.feed.pool.width = ဖြစ်နိုင်သည့် ပြောသူများအုပ်စု၏ အစုဗဟိုချက် အကျယ် မကိုက်ညီပါ
+journal.cli.transcribe.feed.pool.width = ရွေးစရာအစု၏ ဗဟိုဗက်တာ အတိုင်းအတာ မကိုက်ပါ
 
 journal.cli.transcribe.feed.pool.write = ဖြစ်နိုင်သည့် ပြောသူများအုပ်စုကို ရေး၍မရပါ: { $detail }
 
@@ -3020,7 +3020,7 @@ journal.cli.transcribe.sound.helper.large = ced အဖြေက 64 MiB ကို
 
 journal.cli.transcribe.sound.helper.missing = ced အကူပရိုဂရမ်ဖိုင် မရှိပါ: { $path }
 
-journal.cli.transcribe.sound.helper.parent = လက်ရှိ လည်ပတ်သည့် ပရိုဂရမ်ဖိုင်တွင် မိခင်ဖိုင်လမ်းညွှန် မရှိပါ
+journal.cli.transcribe.sound.helper.parent = လက်ရှိ ပရိုဂရမ်ဖိုင်တွင် အပေါ်ဆင့် ဖိုင်လမ်းညွှန် မရှိပါ
 
 journal.cli.transcribe.sound.helper.response = ced အကူပရိုဂရမ် အဖြေသည် မှန်ကန်သည့် JSON မဟုတ်ပါ: { $detail }
 
@@ -3062,7 +3062,7 @@ journal.cli.transcribe.sound.windows.package.member = လက်မှတ်ထ�
 
 journal.cli.transcribe.sound.windows.package.parent = လည်ပတ်နေသည့် ပရိုဂရမ်ဖိုင်တွင် ၎င်းကို ထည့်ထားသည့် ဖိုင်လမ်းညွှန် မရှိပါ
 
-journal.cli.transcribe.sound.windows.package.root = ပက်ကေ့ချ်၏ bin ဖိုင်လမ်းညွှန်တွင် ပက်ကေ့ချ် အမြစ်နေရာ မရှိပါ
+journal.cli.transcribe.sound.windows.package.root = ပက်ကေ့ချ်၏ bin ဖိုင်လမ်းညွှန်အတွက် ပက်ကေ့ချ် အမြစ်ဖိုင်လမ်းညွှန် မရှိပါ။
 
 journal.cli.transcribe.sound.windows.probe = CED အကူပရိုဂရမ်က မမှန်သည့် စမ်းသပ်စစ်ဆေးမှုအဖြေ ပြန်ပေးသည်
 

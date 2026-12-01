@@ -148,7 +148,7 @@ journal.window.agents.button.label.change.what.it.may.see = ကြည့်န�
 
 journal.window.agents.button.label.check = စစ်ဆေး
 
-journal.window.agents.button.label.check.again = ထပ်စစ်
+journal.window.agents.button.label.check.again = ပြန်စစ်
 
 journal.window.agents.button.label.close = ပိတ်
 
@@ -174,7 +174,7 @@ journal.window.agents.button.label.not.now = အခု မလုပ်သေး�
 
 journal.window.agents.button.label.remove = ဖယ်ရှား
 
-journal.window.agents.button.label.rename = အမည်ပြောင်း
+journal.window.agents.button.label.rename = အမည် ပြောင်း
 
 journal.window.agents.button.label.replace.certificate.registration = လက်မှတ် မှတ်ပုံတင်မှု အစားထိုး
 
@@ -196,7 +196,7 @@ journal.window.agents.button.label.show.older = အရင်က အရာမျ�
 
 journal.window.agents.button.label.trust.it.again = ပြန်ယုံကြည်
 
-journal.window.agents.button.label.try.again = ထပ်စမ်း
+journal.window.agents.button.label.try.again = ထပ်စမ်းပါ
 
 journal.window.agents.button.label.turn.it.on = ဖွင့်
 
@@ -226,7 +226,7 @@ journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = 
 
 journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = A မှတ်တမ်း မတွေ့သေးပါ။ DNS ပြောင်းလဲမှုအတွက် မိနစ်အနည်းငယ် ကြာနိုင်သည်။
 
-journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = မစစ်ရသေးပါ
+journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = မစစ်ဆေးရသေးပါ
 
 journal.window.agents.byo.host.agent.address = ဘယ်နေရာက အေးဂျင့်မဆို { $agent_endpoint } မှာ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
@@ -544,7 +544,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
        *[other] ၎င်း၏ အမှတ်တရ { $count } ခုကို ပြန်ရှာနိုင်သည်။
     }
 
-journal.window.agents.memory.receipt.erase.day = ပြန်မယူလျှင် { $erase_day } မှာ အပြီးဖျက်မည်။
+journal.window.agents.memory.receipt.erase.day = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
 journal.window.agents.memory.receipt.erase.failed = ဒီအမှတ်တရကို အပြီးဖျက်၍ မရခဲ့ပါ
 
@@ -560,19 +560,19 @@ journal.window.agents.memory.see.all.count = { $quantity ->
 
 journal.window.agents.message.changing.your.journal.s.address.disconnects = ဂျာနယ်လိပ်စာ ပြောင်းလျှင် လိပ်စာဟောင်းမှာ တွဲချိတ်ထားသည့် အေးဂျင့်များ ပြတ်သွားမည်။ ဆက်လုပ်မလား။
 
-journal.window.agents.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်ပြီးဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ပါ။
+journal.window.agents.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.agents.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီးဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ပါ။
+journal.window.agents.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.agents.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်ပြီးဖြစ်နိုင်သည်။ ပြန်ဖွင့်ပြီး စစ်ပါ။
+journal.window.agents.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
 journal.window.agents.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.agents.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ အဲဒီမှာ ထပ်စမ်းနိုင်သည်။
+journal.window.agents.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.agents.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေသေးသည်။ အဲဒီမှာ ထပ်စမ်းနိုင်သည်။
+journal.window.agents.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.agents.message.it.s.still.in.your.journal = ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.agents.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
 
 journal.window.agents.message.name.this.key = ဒီကီးကို အမည်ပေး
 
@@ -832,7 +832,7 @@ journal.window.agents.status.not.on = မဖွင့်ရသေးပါ
 
 journal.window.agents.status.not.on.variant2 = ဖွင့်မထားပါ
 
-journal.window.agents.status.not.running = လည်ပတ်မနေပါ
+journal.window.agents.status.not.running = မလည်ပတ်ပါ
 
 journal.window.agents.status.not.set.up = စီစဉ်မသတ်မှတ်ရသေးပါ
 
@@ -940,35 +940,35 @@ journal.window.agents.suggestions.waiting.count = { $quantity ->
        *[other] { $agent_name } ထံမှ အကြံပြုချက် { $count } ခု စောင့်နေသည်
     }
 
-journal.window.agents.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ ရွှေ့၍ မရခဲ့ပါ
+journal.window.agents.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
 
 journal.window.agents.title.delete.this.memory = ဒီအမှတ်တရကို ဖျက်မလား။
 
 journal.window.agents.title.erase.this.memory.now = ဒီအမှတ်တရကို အခု အပြီးဖျက်မလား။
 
-journal.window.agents.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီးပြီ
+journal.window.agents.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
-journal.window.agents.title.your.journal.didn.t.answer = ဂျာနယ်က ပြန်မဖြေခဲ့ပါ
+journal.window.agents.title.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
-journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = အေးဂျင့် ဖတ်ပြီးသည့် အချက်အလက်များက ၎င်းထံ ဆက်ရှိမည်။
+journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ ထိုအေးဂျင့်ထံမှာ ဆက်ရှိမည်။
 
 journal.window.agents.trash.copy.back.back = နောက်သို့
 
 journal.window.agents.trash.copy.cancel.cancel = ပယ်ဖျက်
 
-journal.window.agents.trash.copy.erase.now.erase.now = အခု အပြီးဖျက်
+journal.window.agents.trash.copy.erase.now.erase.now = ယခု အပြီးဖျက်
 
 journal.window.agents.trash.copy.move.to.trash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
 journal.window.agents.trash.copy.open.trash.open.trash = အမှိုက်ပုံး ဖွင့်
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = အခု ဂျာနယ်ထဲက ဖယ်ရှားမည်။ ပြန်ယူ၍ မရပါ။
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = အခု ဂျာနယ်ထဲက ဖယ်ပြီး အမှိုက်ပုံးထဲမှာ ခဏထားမည်။ ပြီးမှ အပြီးဖျက်မည်။ အပြီးမဖျက်မချင်း ပြန်ယူနိုင်သည်။
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
-journal.window.agents.trash.copy.recover.recover = ပြန်ယူ
+journal.window.agents.trash.copy.recover.recover = ပြန်လည်ရယူ
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = ဂျာနယ်၏ အခြားနေရာမှာ ဒီအရာမှ ထုတ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ဒီအရာကို ဆက်ဖော်ပြနေနိုင်သည်။
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = ထိုအရာမှ ဂျာနယ်၏ အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = ဂျာနယ်၏ အခြားနေရာမှာ ဒီအရာမှ ထုတ်ထားသည့် အနှစ်ချုပ်များက မူလနေရာမှာ ဆက်ရှိမည်။ ဒီအရာကို ဆက်ဖော်ပြနေနိုင်သည်။
 
@@ -1028,7 +1028,7 @@ journal.window.agents.visible.text.check.the.address.starts.with = လိပ်�
 
 journal.window.agents.visible.text.connect.one.to.let.it.search = ရွေးသတ်မှတ်ထားသည့် ဘောင်အတွင်း ဂျာနယ်ကို ရှာဖွေဖတ်နိုင်ရန် အေးဂျင့်တစ်ခုကို ချိတ်ဆက်ပါ။
 
-journal.window.agents.visible.text.copied = ကူးယူပြီးပြီ
+journal.window.agents.visible.text.copied = ကူးယူပြီး
 
 journal.window.agents.visible.text.didn.t.expect.that.page.close = မျှော်လင့်ထားသည့် စာမျက်နှာ မဟုတ်လျှင် ပိတ်ပါ။ ကုဒ် မထည့်မချင်း ဘာမှ မချိတ်ဆက်ပါ။
 
@@ -1068,13 +1068,13 @@ journal.window.agents.visible.text.it.stays.connected.with.its.memories = ချ
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = တစ်ကြိမ်သာ သုံးနိုင်ပြီး 10 မိနစ်အကြာမှာ သက်တမ်းကုန်မည်။
 
-journal.window.agents.visible.text.loading.agents = အေးဂျင့်များကို ဖွင့်နေသည်…
+journal.window.agents.visible.text.loading.agents = အေးဂျင့်များ ဖွင့်နေသည်…
 
 journal.window.agents.visible.text.local.address = စက်တွင်း လိပ်စာ
 
 journal.window.agents.visible.text.local.socket = စက်တွင်း ဆော့ကက်
 
-journal.window.agents.visible.text.make.a.pairing.code.first.your = တွဲချိတ်ကုဒ် အရင်ဖန်တီးပါ။ ကုဒ်ဖွင့်ထားချိန်မှာသာ အေးဂျင့် စချိတ်ဆက်ခွင့် ရှိသည်။
+journal.window.agents.visible.text.make.a.pairing.code.first.your = တွဲချိတ်ကုဒ် အရင်ဖန်တီးပါ။ ကုဒ်ဖွင့်ထားချိန်မှာသာ ဂျာနယ်က အေးဂျင့်ကို စချိတ်ဆက်ခွင့် ပေးသည်။
 
 journal.window.agents.visible.text.narrow.or.widen.at.any.time = အချိန်မရွေး အကျယ်အဝန်း ပြောင်းနိုင်သည်။
 
@@ -1190,7 +1190,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = ဂျာ�
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = ဂျာနယ်က အလိုအလျောက် လုပ်ပေးသည်။ ဒီစာမျက်နှာကနေ ထွက်နိုင်သည်။ ဖုန်းမှာ အက်ပ်ကို ဖွင့်ပြီး ရှေ့မှာ ထားပါ။
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်း ပိုင်သည်။
+journal.window.agents.visible.text.your.journal.is.always.private.only = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင်ပါတယ်။
 
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = ဂျာနယ်က solstone.me ထံ လိပ်စာ အခု တောင်းနေသည်။
 
@@ -1238,7 +1238,7 @@ journal.window.agents.window.explanation.agents.on.this.device.can.t = ဒီစ
 
 journal.window.agents.window.explanation.agents.on.your.network.can.reach = သင့်ကွန်ရက်ပေါ်က အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
-journal.window.agents.window.explanation.anywhere.at.your.own.domain = ဘယ်နေရာကမဆို၊ ကိုယ်ပိုင် ဒိုမိန်းမှတစ်ဆင့်
+journal.window.agents.window.explanation.anywhere.at.your.own.domain = ကိုယ်ပိုင် ဒိုမိန်းဖြင့် ဘယ်နေရာကမဆို
 
 journal.window.agents.window.explanation.by.default.agents.on.this.device = မူလအတိုင်းဆိုလျှင် ဒီစက်ပေါ်က အေးဂျင့်များက ဂျာနယ်ကို တိုက်ရိုက်ချိတ်ဆက်သည်။ ဖွင့်ပေးလိုက်လျှင် သင့် wifi သို့မဟုတ် VPN ပေါ်က အေးဂျင့်များလည်း ချိတ်နိုင်သည်။
 
@@ -1346,7 +1346,7 @@ journal.window.agents.window.state.text.listening.here = ဒီမှာ ချ�
 
 journal.window.agents.window.state.text.no.address.yet = လိပ်စာ မရှိသေးပါ
 
-journal.window.agents.window.state.text.not.checked.yet = မစစ်ရသေးပါ
+journal.window.agents.window.state.text.not.checked.yet = မစစ်ဆေးရသေးပါ
 
 journal.window.agents.window.state.text.not.ready.yet = အဆင်သင့် မဖြစ်သေးပါ
 
@@ -1414,7 +1414,7 @@ journal.window.briefing.section.empty = ဖော်ပြရန် မရှိ
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = ဒီ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာမှာ အခြား ဝန်ဆောင်မှုပေးသူကို ရွေးပါ။
 
-journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာမှာ ထပ်လက်မှတ်ထိုးဝင်ပါ။
+journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာမှာ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.describe.notification.blocked.confidential.access.ended = ဒီဂျာနယ်အတွက် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ထားပါ။ အကြောင်းရင်းကို စဉ်းစားမှုစာမျက်နှာမှာ ကြည့်ပါ။
 
@@ -1530,9 +1530,9 @@ journal.window.mcp.owner.diagnostic.token.unsupported.schema = { $literal_mcp } 
 
 journal.window.mcp.owner.diagnostic.token.write = { $literal_mcp } တိုကင် သိမ်းဆည်းရာထဲ ရေး၍ မရပါ။ { $error }
 
-journal.window.network.accessible.label.your.journal.not.set.up.yet = သင့်ဂျာနယ် စီစဉ်မသတ်မှတ်ရသေးပါ
+journal.window.network.accessible.label.your.journal.not.set.up.yet = သင့်ဂျာနယ်၊ ကနဦး စီစဉ်မသတ်မှတ်ရသေးပါ
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = ဂျာနယ်အမှတ်အသား အခု မရနိုင်ပါ
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = ဂျာနယ်အမှတ်အသား၊ ယခု မရနိုင်ပါ
 
 journal.window.network.accessible.name.close = ပိတ်
 
@@ -1552,7 +1552,7 @@ journal.window.network.app.onoff.sub.byo.closed = ဖွင့်ထားသည
 
 journal.window.network.app.onoff.sub.hosted = ဖွင့်ထားသည်၊ ဘယ်နေရာကမဆို ချိတ်ဆက်နိုင်သည်
 
-journal.window.network.brandlock.line = ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်း ပိုင်သည်။
+journal.window.network.brandlock.line = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင်ပါတယ်။
 
 journal.window.network.button.label.cancel.edit = ပြင်ဆင်မှု ပယ်ဖျက်
 
@@ -1572,19 +1572,19 @@ journal.window.network.ca.fp.label = လက်ဗွေ
 
 journal.window.network.ca.fp.note = ချိတ်ဆက်ချိန်မှာ စက်က ဒီလက်ဗွေကို စစ်သည်။ ကြားထဲက မည်သူမျှ ဂျာနယ်ဟန်ဆောင်၍ မရပါ။
 
-journal.window.network.check.again.label = ထပ်စစ်
+journal.window.network.check.again.label = ပြန်စစ်
 
 journal.window.network.check.pairing.cta = တွဲချိတ်မှု စစ်
 
 journal.window.network.client.last.added.at = နောက်ဆုံး ထည့်ခဲ့ချိန် { $timestamp }
 
-journal.window.network.computer.linux.note = linux မှာ လင့်ခ်ကို { $filename } အဖြစ် သိမ်းပြီး အောက်ပါကွန်မန်းကိုလည်း လုပ်ဆောင်နိုင်သည်။
+journal.window.network.computer.linux.note = linux မှာဆိုရင် လင့်ခ်ကို { $filename } အဖြစ် သိမ်းပြီး အောက်ပါကွန်မန်းကိုလည်း သုံးနိုင်သည်။
 
 journal.window.network.computer.step.one = အောက်က တွဲချိတ်လင့်ခ်ကို ထိုကွန်ပျူတာဆီ ပို့ပြီး အဲဒီမှာ ဖွင့်ပါ
 
 journal.window.network.computer.step.two = "solstone အက်ပ်မှာ ဖွင့်" ကို ရွေးပါ။ သို့မဟုတ် solstone အက်ပ်က လင့်ခ်တောင်းသည့်နေရာမှာ ကူးထည့်ပါ
 
-journal.window.network.connection.line.labels.connected.connected.now = အခု ချိတ်ဆက်ထားသည်
+journal.window.network.connection.line.labels.connected.connected.now = ယခု ချိတ်ဆက်ထားသည်
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = အခု ချိတ်ဆက်မထားပါ
 
@@ -1760,7 +1760,7 @@ journal.window.network.local.network.firewall.blocked.note = windows မှာ j
 
 journal.window.network.local.network.firewall.note = windows က မမေးခဲ့ဘဲ စက်တစ်လုံးက ဂျာနယ်ကို မချိတ်နိုင်သေးလျှင် windows မှာ အရင်ရွေးချယ်ခဲ့တာက journal ကို ပိတ်ထားတာ ဖြစ်နိုင်သည်။ စီမံခန့်ခွဲသူက { $windowsSecurity } ရှိ { $windowsPath } မှာ ခွင့်ပြုနိုင်သည်။
 
-journal.window.network.local.network.not.reachable = စက်များက ဂျာနယ်ကို အခု မချိတ်နိုင်ပါ။
+journal.window.network.local.network.not.reachable = စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။
 
 journal.window.network.local.network.open = သင့်ကွန်ရက်ပေါ်က စက်များအတွက် ဖွင့်
 
@@ -1886,7 +1886,7 @@ journal.window.network.private.link.needs.subscription.headline = သီးသ�
 
 journal.window.network.private.link.portal.cta = အတည်ပြုရန် ဆက်သွား →
 
-journal.window.network.private.link.retry.cta = ထပ်စမ်း
+journal.window.network.private.link.retry.cta = ထပ်စမ်းပါ
 
 journal.window.network.private.link.setting.up = သီးသန့်ကွန်ရက် စီစဉ်သတ်မှတ်နေသည်…
 
@@ -1974,7 +1974,7 @@ journal.window.network.status.text.open.the.services.portal = ဝန်ဆော
 
 journal.window.network.status.text.time.unavailable = အချိန် မရနိုင်ပါ
 
-journal.window.network.status.text.try.again = ထပ်စမ်း
+journal.window.network.status.text.try.again = ထပ်စမ်းပါ
 
 journal.window.network.success.done = ပြီးပြီ
 
@@ -1984,13 +1984,13 @@ journal.window.network.success.remove.fail = ဒီစက်ကို တွဲ�
 
 journal.window.network.success.remove.label = ဒီစက်ကို တွဲဖြုတ်
 
-journal.window.network.success.removed = တွဲဖြုတ်ပြီးပြီ။ ထပ်မတွဲချိတ်မချင်း စက်က ဂျာနယ်ကို မချိတ်ဆက်နိုင်ပါ။
+journal.window.network.success.removed = တွဲဖြုတ်ပြီးပြီ။ ပြန်တွဲချိတ်မှသာ ထိုစက်က သင့်ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။
 
-journal.window.network.success.verify.note = ထိုစက်ပေါ်မှာ ဒီအမှတ်အသားပဲ ပြထားကြောင်း စစ်ပြီး အဲဒီမှာ ဖြေပါ။ ကိုယ်တိုင် မတွဲချိတ်ခဲ့ဘူးလား။
+journal.window.network.success.verify.note = ထိုစက်မှာ ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်မှာပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
 journal.window.network.success.verify.note.anywhere = ထိုစက်ပေါ်မှာ ဒီအမှတ်အသားပဲ ပြထားကြောင်း စစ်ပြီး အဲဒီမှာ ဖြေပါ။ ထိုစက်က ဘယ်နေရာကမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် မတွဲချိတ်ခဲ့ဘူးလား။
 
-journal.window.network.success.verify.note.this.computer = solstone အက်ပ်က မေးလျှင် ဒီအမှတ်အသားပဲ ပြထားကြောင်း စစ်ပြီး အက်ပ်ထဲမှာ ဖြေပါ။ ကိုယ်တိုင် မတွဲချိတ်ခဲ့ဘူးလား။
+journal.window.network.success.verify.note.this.computer = solstone အက်ပ်က မေးလျှင် ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး အဲဒီအက်ပ်မှာပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
 journal.window.network.text.loading.network = ကွန်ရက်ကို ဖွင့်နေသည်…
 
@@ -2068,7 +2068,7 @@ journal.window.network.window.explanation.your.private.network.is.on = သီး
 
 journal.window.network.window.explanation.your.private.network.needs.setting.up = သီးသန့်ကွန်ရက်ကို ပြန်လည် စီစဉ်သတ်မှတ်ရန် လိုသည်။
 
-journal.window.network.window.state.text.another.journal = အခြားဂျာနယ်
+journal.window.network.window.state.text.another.journal = အခြားဂျာနယ်တစ်ခု
 
 journal.window.network.window.state.text.app.version = အက်ပ်ဗားရှင်း
 
@@ -2084,9 +2084,9 @@ journal.window.network.window.state.text.setting.up.your.private.network = သ�
 
 journal.window.network.window.state.text.this.device = ဒီစက်
 
-journal.window.oauth.callback.failure = လက်မှတ်ထိုးဝင်မှု မပြီးခဲ့ပါ။ ဂျာနယ်ကို ပြန်သွားပြီး ထပ်စမ်းပါ
+journal.window.oauth.callback.failure = လက်မှတ်ထိုးဝင်မှု မပြီးပါ။ ဂျာနယ်သို့ ပြန်သွားပြီး ထပ်စမ်းပါ။
 
-journal.window.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဒီတဘ်ကို ပိတ်ပြီး ဂျာနယ်ကို ပြန်သွားနိုင်သည်
+journal.window.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဒီတဘ်ကို ပိတ်ပြီး ဂျာနယ်ကို ပြန်သွားနိုင်သည်။
 
 journal.window.oauth.cancel.after.code = စိတ်ပြောင်းသွားသလား။ ဒီတဘ်ကို ပိတ်ပါ။ ဘာမှ မချိတ်ဆက်ထားပါ။ ဒီကုဒ်ကို ထပ်သုံး၍ မရတော့ပါ။
 
@@ -2178,7 +2178,7 @@ journal.window.oauth.scope.whole.detail = ဂျာနယ်ထဲမှာ အ�
 
 journal.window.oauth.wrong.code = ထိုကုဒ် မကိုက်ညီပါ။ ထပ်ထည့်ပါ။ သို့မဟုတ် အေးဂျင့်များ အက်ပ်ထဲမှာ ကုဒ်အသစ် ဖန်တီးပြီး အေးဂျင့်မှတစ်ဆင့် ပြန်ချိတ်ဆက်ပါ။
 
-journal.window.sol.link.capability.runtime.unavailable = ဂျာနယ်အက်ပ်က ဒီစက်တွင်း လည်ပတ်ပတ်ဝန်းကျင်ကို မပံ့ပိုးပါ
+journal.window.sol.link.capability.runtime.unavailable = ဂျာနယ်အက်ပ်တွင် ဤစက်တွင်း လည်ပတ်ပတ်ဝန်းကျင် မပါပါ။
 
 journal.window.sol.link.fit.blocked.gpu.absent = ဒီကွန်ပျူတာမှာ စက်တွင်း စဉ်းစားမှုအတွက် ပံ့ပိုးသည့် GPU မရှိပါ။ ဒါကြောင့် ဒီမှာ ကိုယ်ပိုင် မော်ဒယ်ကို ကြိုရွေးထားသည်။
 
@@ -2252,13 +2252,13 @@ journal.window.stats.backlog.remaining.count = { $quantity ->
 
 journal.window.stats.backlog.repair.fallback = စီမံလုပ်ဆောင်မှု အဆင့်တစ်ခု ဆက်တိုက် မအောင်မြင်ပါ။ ထပ်စမ်းပါ
 
-journal.window.stats.backlog.scope = နောက်ဆုံး ရက် 30
+journal.window.stats.backlog.scope = လွန်ခဲ့သည့် 30 ရက်
 
 journal.window.stats.backlog.stuck.badge = ရှေ့မဆက်နိုင်ပါ
 
-journal.window.stats.backlog.stuck.description = တချို့ရက်တွေမှာ အလိုအလျောက် ထပ်စမ်းမည်။ ကျန်ရက်တွေမှာ ကူညီပေးရန် လိုသည်။ တစ်ရက်စီမှာ လက်ရှိအခြေအနေကို ပြထားသည်။
+journal.window.stats.backlog.stuck.description = အချို့ရက်များကို အလိုအလျောက် ထပ်စမ်းမည်။ ကျန်ရက်များအတွက် ကူညီပေးရန် လိုသည်။ ရက်တိုင်းတွင် လက်ရှိ အခြေအနေကို ပြထားသည်။
 
-journal.window.stats.backlog.stuck.heading = ကူညီရန် လိုသည့် ရက်များ
+journal.window.stats.backlog.stuck.heading = ကူညီပေးရန် လိုသည့်ရက်များ
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
    *[other] လုပ်ဆောင်ချက် { $count } ခုကို အပြီး စီမံလုပ်ဆောင်၍ မရခဲ့ပါ။ အစောဆုံးရက် { $oldest_day } →
@@ -2372,7 +2372,7 @@ journal.window.stats.progress.count.processed = { $quantity ->
 
 journal.window.stats.read.failure.retry = စာရင်းအင်းကို ဖွင့်မရခဲ့ပါ။ ဒီမြင်ကွင်းကို ပြန်ဖွင့်ဖို့ ထပ်စမ်းပါ။ { $retry_start }ထပ်စမ်း{ $retry_end }
 
-journal.window.stats.refresh = ပြန်ဖွင့်
+journal.window.stats.refresh = အသစ်ပြန်တင်
 
 journal.window.stats.repair.detail = စီမံလုပ်ဆောင်မှု အဆင့်တိုင်းကို ရေတွက်သည်။ အပေါ်မှာ ပြထားသည့် စောင့်နေသော အသံများထက် ပိုကျယ်သည်။
 
@@ -2382,13 +2382,13 @@ journal.window.stats.repair.thinking = စဉ်းစားမှုအဆင�
 
 journal.window.stats.response.invalid.day.detail = ရက်စွဲပုံစံ မမှန်ပါ
 
-journal.window.stats.response.invalid.day.error = ထိုရက်ကို သုံး၍ မရခဲ့ပါ။
+journal.window.stats.response.invalid.day.error = ထိုရက်ကို သုံး၍မရပါ။
 
 journal.window.stats.response.invalid.month.detail = လပုံစံ မမှန်ပါ။ { $slot1 } ဖြစ်ရမည်
 
-journal.window.stats.response.invalid.month.error = ထိုလကို သုံး၍ မရခဲ့ပါ။
+journal.window.stats.response.invalid.month.error = ရွေးထားသည့်လကို သုံး၍မရပါ။
 
-journal.window.stats.response.read.failed.error = ထိုဖိုင်ကို ဖတ်မရခဲ့ပါ။
+journal.window.stats.response.read.failed.error = ထိုဖိုင်ကို ဖတ်၍မရပါ။
 
 journal.window.stats.response.read.stats.detail = စာရင်းအင်း ဒေတာကို ဖတ်မရခဲ့ပါ
 
@@ -2474,7 +2474,7 @@ journal.window.stats.totals.tokens = စုစုပေါင်း တိုက
 
 journal.window.stats.totals.tokens.unit = တိုကင်များ
 
-journal.window.stats.try.again = ထပ်စမ်း
+journal.window.stats.try.again = ထပ်စမ်းပါ
 
 journal.window.stats.visible.text.loading.dashboard.data = ဒက်ရှ်ဘုတ် ဒေတာကို ဖွင့်နေသည်…
 
@@ -2584,7 +2584,7 @@ journal.window.thinking.budget.key.current = စဉ်းစားမှုအ�
 
 journal.window.thinking.button.label.cancel = ပယ်ဖျက်
 
-journal.window.thinking.button.label.check.again = ထပ်စစ်
+journal.window.thinking.button.label.check.again = ပြန်စစ်
 
 journal.window.thinking.button.label.check.setup = စီစဉ်သတ်မှတ်မှု စစ် →
 
@@ -2610,7 +2610,7 @@ journal.window.thinking.button.label.hours = 24 နာရီ
 
 journal.window.thinking.button.label.instructions = ညွှန်ကြားချက်များ
 
-journal.window.thinking.button.label.next.day = နောက်ရက်
+journal.window.thinking.button.label.next.day = နောက်တစ်ရက်
 
 journal.window.thinking.button.label.output = ရလဒ်
 
@@ -2628,7 +2628,7 @@ journal.window.thinking.button.label.thinking = ‹ စဉ်းစားမှ�
 
 journal.window.thinking.button.label.thoughts.per.hour = တစ်နာရီလျှင် စဉ်းစားချက်များ
 
-journal.window.thinking.button.label.try.again = ထပ်စမ်း
+journal.window.thinking.button.label.try.again = ထပ်စမ်းပါ
 
 journal.window.thinking.button.label.try.starting.local.again = စက်တွင်း စဉ်းစားမှု ထပ်စမ်း
 
@@ -2670,7 +2670,7 @@ journal.window.thinking.column.heading.hour = နာရီ
 
 journal.window.thinking.column.heading.older.days = အရင်ကရက်များ
 
-journal.window.thinking.column.heading.recent.days = မကြာသေးမီရက်များ
+journal.window.thinking.column.heading.recent.days = မကြာသေးသည့်ရက်များ
 
 journal.window.thinking.column.heading.thoughts = စဉ်းစားချက်များ
 
@@ -2768,7 +2768,7 @@ journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT ကို တ
 
 journal.window.thinking.copy.check = စစ်ဆေး
 
-journal.window.thinking.copy.check.again = ထပ်စစ်
+journal.window.thinking.copy.check.again = ပြန်စစ်
 
 journal.window.thinking.copy.check.again.before.changing.local.setup = စက်တွင်း သတ်မှတ်မှု မပြောင်းမီ ထပ်စစ်ပါ။
 
@@ -2800,7 +2800,7 @@ journal.window.thinking.copy.continue.with.chatgpt = ChatGPT ဖြင့် ဆ
 
 journal.window.thinking.copy.correct.the.local.file.access.problem = စက်တွင်း ဖိုင်အသုံးပြုခွင့် ပြဿနာကို ပြင်ပြီး ထပ်စစ်ပါ။
 
-journal.window.thinking.copy.couldn.t.check = စစ်ဆေး၍ မရခဲ့ပါ
+journal.window.thinking.copy.couldn.t.check = စစ်ဆေးမရပါ
 
 journal.window.thinking.copy.couldn.t.check.gpu.memory = GPU မမ်မိုရီကို စစ်၍ မရခဲ့ပါ
 
@@ -2814,7 +2814,7 @@ journal.window.thinking.copy.couldn.t.confirm.that.local.processing = စက်�
 
 journal.window.thinking.copy.couldn.t.find.a.supported.gpu = စက်တွင်း စဉ်းစားမှုအတွက် ပံ့ပိုးသည့် GPU ကို မတွေ့ခဲ့ပါ။
 
-journal.window.thinking.copy.couldn.t.finish = အပြီးလုပ်၍ မရခဲ့ပါ
+journal.window.thinking.copy.couldn.t.finish = မပြီးနိုင်ခဲ့ပါ
 
 journal.window.thinking.copy.couldn.t.finish.the.download.for = စက်တွင်း စဉ်းစားမှုအတွက် ဒေါင်းလုဒ် အပြီးမလုပ်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
 
@@ -2842,7 +2842,7 @@ journal.window.thinking.copy.default = မူလသတ်မှတ်ချက�
 
 journal.window.thinking.copy.downloading = ဒေါင်းလုဒ်လုပ်နေသည်
 
-journal.window.thinking.copy.finish.signing.in = လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်
+journal.window.thinking.copy.finish.signing.in = လက်မှတ်ထိုးဝင်ခြင်း အပြီးသတ်
 
 journal.window.thinking.copy.finish.signing.in.with.chatgpt = ChatGPT ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်
 
@@ -2858,7 +2858,7 @@ journal.window.thinking.copy.gpt.key = GPT ကီး
 
 journal.window.thinking.copy.holding = ခေတ္တ ဆိုင်းထားသည်
 
-journal.window.thinking.copy.how.it.works = အလုပ်လုပ်ပုံ
+journal.window.thinking.copy.how.it.works = လုပ်ဆောင်ပုံ
 
 journal.window.thinking.copy.if.it.keeps.failing.start.over = ဆက်ပြီး အဆင်မပြေလျှင် ChatGPT ဖြင့် ပြန်စပါ။
 
@@ -2940,7 +2940,7 @@ journal.window.thinking.copy.not.ready = အဆင်သင့် မဖြစ�
 
 journal.window.thinking.copy.not.thinking.yet = စဉ်းစားမှု မစသေးပါ
 
-journal.window.thinking.copy.now = အခု
+journal.window.thinking.copy.now = ယခု
 
 journal.window.thinking.copy.on = ဖွင့်ထားသည်
 
@@ -2974,7 +2974,7 @@ journal.window.thinking.copy.processing.with = စီမံလုပ်ဆော
 
 journal.window.thinking.copy.recovering = ပြန်လည်ရယူနေသည်
 
-journal.window.thinking.copy.refresh = ပြန်ဖွင့်
+journal.window.thinking.copy.refresh = အသစ်ပြန်တင်
 
 journal.window.thinking.copy.remember.this.model = ဒီမော်ဒယ်ကို မှတ်ထား
 
@@ -3016,7 +3016,7 @@ journal.window.thinking.copy.some.files.needed.for.local.thinking = စက်တ
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = စက်တွင်း စဉ်းစားမှုအတွက် လိုသော ဖိုင်အချို့ကို အတည်ပြု၍ မရခဲ့ပါ။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီး ပြန်သတ်မှတ်ကြည့်ပါ။
 
-journal.window.thinking.copy.something.went.wrong = တစ်ခုခု မှားသွားသည်
+journal.window.thinking.copy.something.went.wrong = ပြဿနာတစ်ခု ဖြစ်သွားသည်
 
 journal.window.thinking.copy.speech.becomes.text.on.your.device = စကားသံကို သင့်စက်ပေါ်မှာ စာသားပြောင်းသည်။ အသံက စက်အပြင် မထွက်ပါ။
 
@@ -3170,7 +3170,7 @@ journal.window.thinking.copy.your.journal.was.busy.with.other = ဂျာနယ�
 
 journal.window.thinking.copy.your.own.endpoint = ကိုယ်ပိုင် ချိတ်ဆက်ရာလိပ်စာ
 
-journal.window.thinking.copy.your.own.model = ကိုယ်ပိုင် မော်ဒယ်
+journal.window.thinking.copy.your.own.model = ကိုယ်ပိုင်မော်ဒယ်
 
 journal.window.thinking.copy.your.sign.in.doesn.t.have = ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုမှာ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မပါပါ။ ရယူပုံကို ဝန်ဆောင်မှုစာမျက်နှာမှာ ပြထားသည်။
 
@@ -3216,7 +3216,7 @@ journal.window.thinking.error.generic = တစ်ခုခု မှားသွ
 
 journal.window.thinking.error.save = ထိုဆက်တင်များကို သိမ်း၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် စနစ်ကျန်းမာရေး ဒက်ရှ်ဘုတ်ကို စစ်ပါ။
 
-journal.window.thinking.error.status.generic = တစ်ခုခု မှားသွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ် အခြေအနေကို စစ်ပါ။
+journal.window.thinking.error.status.generic = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ်အခြေအနေကို စစ်ဆေးပါ။
 
 journal.window.thinking.error.status.save = ထိုဆက်တင်များကို သိမ်း၍ မရခဲ့ပါ။ ထပ်စမ်းပါ။ ဆက်ဖြစ်နေလျှင် ဂျာနယ် အခြေအနေကို စစ်ပါ။
 
@@ -3360,7 +3360,7 @@ journal.window.thinking.lane.label.confidential.processing = လျှို့�
 
 journal.window.thinking.lane.label.local = စက်တွင်း
 
-journal.window.thinking.lane.label.your.own.model = ကိုယ်ပိုင် မော်ဒယ်
+journal.window.thinking.lane.label.your.own.model = ကိုယ်ပိုင်မော်ဒယ်
 
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } က Microsoft Azure ရှိ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုသုံး GPU ပေါ်မှာ မော်ဒယ်ကို ကိုယ်တိုင် လည်ပတ်သည်။ ဟာ့ဒ်ဝဲကာရံမှုကြောင့် cloud လက်ခံစက်က စီမံလုပ်ဆောင်သမျှကို မရောက်နိုင်ပါ။ ပြင်ပ AI ဝန်ဆောင်မှုပေးသူ မပါပါ။
 
@@ -3594,9 +3594,9 @@ journal.window.thinking.runs.show.more = { $next_quantity ->
         } ကျန်သည်
     }
 
-journal.window.thinking.runs.status.failed = မအောင်မြင်ပါ
+journal.window.thinking.runs.status.failed = မအောင်မြင်
 
-journal.window.thinking.runs.status.unknown = မသိရပါ
+journal.window.thinking.runs.status.unknown = မသိရသေးပါ
 
 journal.window.thinking.runs.talent.exact.id = ID အတိအကျ { $talent_id }
 
@@ -3684,7 +3684,7 @@ journal.window.thinking.spare.heading = ဂျာနယ်ကို အပို
 
 journal.window.thinking.spare.intro = ဂျာနယ်ကို အိမ်မှာရှိသည့် ဒက်စတော့အဟောင်း သို့မဟုတ် အမြဲဖွင့်ထားသော ကွန်ပျူတာမှာ ထားနိုင်သည်။ နေ့စဉ်သုံး ကွန်ပျူတာမှာ ဝန်မပိဘဲ သင့်ကွန်ရက်မှတစ်ဆင့် ချိတ်ဆက်နိုင်သည်။ ဂျာနယ်က သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်း ပိုင်ဆဲ ဖြစ်သည်။
 
-journal.window.thinking.spare.step1.action = အရန်သိမ်းမှု ဖွင့်
+journal.window.thinking.spare.step1.action = အရန်မိတ္တူ ဖွင့်
 
 journal.window.thinking.spare.step1.body = မှတ်တမ်းတွေကို အဆင်ပြေပြေ ရွှေ့နိုင်ရန် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်ပြီး ပြန်ရယူကီးကို သိမ်းပါ။
 
@@ -3738,9 +3738,9 @@ journal.window.thinking.status.text.pick.one.of.these.or.choose = ဒီထဲ�
 
 journal.window.thinking.status.text.pick.one.use.local.when.it = တစ်နည်း ရွေးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာပေါ်မှာ စက်တွင်း လည်ပတ်ပါ၊ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု သုံးပါ၊ သို့မဟုတ် ကိုယ်ပိုင် မော်ဒယ် ချိတ်ဆက်ပါ။
 
-journal.window.thinking.status.text.recent.days = မကြာသေးမီရက်များ
+journal.window.thinking.status.text.recent.days = မကြာသေးသည့်ရက်များ
 
-journal.window.thinking.status.text.right.now = အခု
+journal.window.thinking.status.text.right.now = ယခု
 
 journal.window.thinking.status.text.run.a.thinking.model.right.in = စဉ်းစားမှု မော်ဒယ်တစ်ခုကို ဂျာနယ်ထဲမှာပဲ လည်ပတ်ပါ။
 
@@ -3796,7 +3796,7 @@ journal.window.thinking.sub.your.journal.s.computer.needs.more = ဂျာနယ
 
 journal.window.thinking.sub.your.own.endpoint.didn.t.answer = ကိုယ်ပိုင် ချိတ်ဆက်ရာလိပ်စာက ပြန်မဖြေခဲ့ပါ
 
-journal.window.thinking.text.loading.thinking.settings = စဉ်းစားမှု ဆက်တင်များကို ဖွင့်နေသည်…
+journal.window.thinking.text.loading.thinking.settings = စဉ်းစားမှု ဆက်တင်များ ဖွင့်နေသည်…
 
 journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို အခု ချိတ်ဆက်မရပါ
 
@@ -3836,7 +3836,7 @@ journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware = ပ�
 
 journal.window.thinking.thinking.brain.reason.no.key.added.yet = ကီး မထည့်ရသေးပါ
 
-journal.window.thinking.thinking.brain.reason.not.checked.yet = မစစ်ရသေးပါ
+journal.window.thinking.thinking.brain.reason.not.checked.yet = မစစ်ဆေးရသေးပါ
 
 journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = ဘာမှ မရွေးရသေးပါ
 
@@ -3894,7 +3894,7 @@ journal.window.thinking.thinking.brain.reason.your.endpoint.isn.t.fully.set = �
 
 journal.window.thinking.thinking.brain.reason.your.journal.needs.to.verify.the = ဂျာနယ်က ဝန်ဆောင်မှုကို ထပ်မံ အတည်ပြုရန် လိုသည်
 
-journal.window.thinking.thinking.component.status.unknown.unknown = မသိရပါ
+journal.window.thinking.thinking.component.status.unknown.unknown = မသိရသေးပါ
 
 journal.window.thinking.thinking.response.error.or.detail.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
@@ -3926,19 +3926,19 @@ journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.em
 
 journal.window.thinking.thinking.response.error.or.detail.no.data.provided = ဒေတာ မပေးထားပါ
 
-journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = ထိုတန်ဖိုးတွေထဲက တစ်ခုကို သုံး၍ မရခဲ့ပါ။
+journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.thinking.thinking.response.error.or.detail.operation.already.running = လုပ်ဆောင်နေပြီးသား
 
 journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery = လည်ပတ်ပတ်ဝန်းကျင်ကို ထပ်စမ်းရန် လက်ရှိ ပြန်လည်ရယူမှု အခြေအနေ လိုသည်
 
-journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = ထိုတောင်းဆိုချက်မှာ ဒေတာ မပါပါ။
+journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = ထိုတောင်းဆိုချက်တွင် ဒေတာ မပါပါ။
 
-journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်ကန်သဖြင့် ထိုဆက်တင်ကို သိမ်း၍ မရခဲ့ပါ။
+journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်သောကြောင့် ထိုဆက်တင်ကို မသိမ်းနိုင်ပါ။
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = ထို URL က http:// သို့မဟုတ် https:// ဖြင့် စပြီး လက်ခံစက်အမည် ပါရမည်။
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = ဆက်တင်တွေကို သုံးနေသဖြင့် အခု သိမ်း၍ မရခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = ထိုဆက်တင်များကို အသုံးပြုနေသောကြောင့် ယခု မသိမ်းနိုင်ပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = တန်ဖိုးက စာသား ဖြစ်ရမည်
 
@@ -3990,7 +3990,7 @@ journal.window.thinking.visible.text.loading.run.details = လုပ်ဆော
 
 journal.window.thinking.visible.text.loading.runs = လုပ်ဆောင်မှုများကို ဖွင့်နေသည်…
 
-journal.window.thinking.visible.text.loading.thinking.settings = စဉ်းစားမှု ဆက်တင်များကို ဖွင့်နေသည်…
+journal.window.thinking.visible.text.loading.thinking.settings = စဉ်းစားမှု ဆက်တင်များ ဖွင့်နေသည်…
 
 journal.window.thinking.visible.text.loading.your.processing.setup = စီမံလုပ်ဆောင်မှု သတ်မှတ်ချက်များကို ဖွင့်နေသည်…
 
@@ -4018,7 +4018,7 @@ journal.window.thinking.visible.text.pick = ရွေး
 
 journal.window.thinking.visible.text.reading.your.journal.s.thinking = ဂျာနယ်၏ စဉ်းစားမှုကို ဖတ်နေသည်…
 
-journal.window.thinking.visible.text.recent.days = မကြာသေးမီရက်များ
+journal.window.thinking.visible.text.recent.days = မကြာသေးသည့်ရက်များ
 
 journal.window.thinking.visible.text.run.a.thinking.model.right.in = စဉ်းစားမှု မော်ဒယ်တစ်ခုကို ဂျာနယ်ထဲမှာပဲ လည်ပတ်ပါ။
 
@@ -4046,7 +4046,7 @@ journal.window.thinking.visible.text.thoughts.per.hour = တစ်နာရီ�
 
 journal.window.thinking.visible.text.thoughts.per.hour.couldn.t.be = တစ်နာရီလျှင် စဉ်းစားချက်များကို ဖတ်မရခဲ့ပါ။
 
-journal.window.thinking.visible.text.try.again = ထပ်စမ်း
+journal.window.thinking.visible.text.try.again = ထပ်စမ်းပါ
 
 journal.window.thinking.visible.text.typical.hour = ပုံမှန် နာရီတစ်နာရီ
 
@@ -4066,7 +4066,7 @@ journal.window.thinking.window.explanation.choose.or.check.your.model.in = က�
 
 journal.window.thinking.window.explanation.choose.where.the.thinking.happens.your = စဉ်းစားမှု လုပ်ဆောင်ရာနေရာကို ရွေးပါ။ ရွေးပြီးသည်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားမည်။
 
-journal.window.thinking.window.explanation.couldn.t.check.local.setup = စက်တွင်း သတ်မှတ်မှုကို စစ်၍ မရခဲ့ပါ။
+journal.window.thinking.window.explanation.couldn.t.check.local.setup = စက်တွင်း စီစဉ်သတ်မှတ်မှုကို စစ်မရပါ။
 
 journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = စက်တွင်း သတ်မှတ်မှုကို စစ်၍ မရခဲ့ပါ။ ခဏနေ ထပ်စစ်ပါ။
 
@@ -4082,15 +4082,15 @@ journal.window.thinking.window.explanation.each.hour.of.the.last = နောက�
 
 journal.window.thinking.window.explanation.each.hour.of.the.last.days = နောက်ဆုံး 7 ရက်၊ တစ်နာရီချင်းစီ
 
-journal.window.thinking.window.explanation.finish.setting.up.confidential.processing = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ခြင်း အပြီးလုပ်
+journal.window.thinking.window.explanation.finish.setting.up.confidential.processing = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ခြင်း အပြီးသတ်
 
 journal.window.thinking.window.explanation.finish.setting.up.confidential.processing.your = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ခြင်းကို အပြီးလုပ်ပါ။ အဲဒီအထိ ဂျာနယ်က အားလုံးကို သိမ်းထားမည်။
 
-journal.window.thinking.window.explanation.finish.setting.up.local.thinking = စက်တွင်း စဉ်းစားမှု စီစဉ်သတ်မှတ်ခြင်း အပြီးလုပ်
+journal.window.thinking.window.explanation.finish.setting.up.local.thinking = စက်တွင်း စဉ်းစားမှု စီစဉ်သတ်မှတ်ခြင်း အပြီးသတ်
 
 journal.window.thinking.window.explanation.finish.setting.up.local.thinking.your = စက်တွင်း စဉ်းစားမှု စီစဉ်သတ်မှတ်ခြင်းကို အပြီးလုပ်ပါ။ အဲဒီအထိ ဂျာနယ်က အားလုံးကို သိမ်းထားမည်။
 
-journal.window.thinking.window.explanation.finish.setting.up.your.own.model = ကိုယ်ပိုင် မော်ဒယ် စီစဉ်သတ်မှတ်ခြင်း အပြီးလုပ်
+journal.window.thinking.window.explanation.finish.setting.up.your.own.model = ကိုယ်ပိုင်မော်ဒယ် စီစဉ်သတ်မှတ်ခြင်း အပြီးသတ်
 
 journal.window.thinking.window.explanation.finish.setting.up.your.own.model.variant2 = ကိုယ်ပိုင် မော်ဒယ် စီစဉ်သတ်မှတ်ခြင်းကို အပြီးလုပ်ပါ။ အဲဒီအထိ ဂျာနယ်က အားလုံးကို သိမ်းထားမည်။
 
@@ -4140,7 +4140,7 @@ journal.window.thinking.window.state.text.confidential.processing = လျှိ
 
 journal.window.thinking.window.state.text.continue.in.browser = ဘရောက်ဇာမှာ ဆက်သွား →
 
-journal.window.thinking.window.state.text.couldn.t.check = စစ်ဆေး၍ မရခဲ့ပါ
+journal.window.thinking.window.state.text.couldn.t.check = စစ်ဆေးမရပါ
 
 journal.window.thinking.window.state.text.did.not.complete = မပြီးခဲ့ပါ
 
@@ -4148,11 +4148,11 @@ journal.window.thinking.window.state.text.endpoint.cleared = ချိတ်ဆ�
 
 journal.window.thinking.window.state.text.endpoint.saved = ချိတ်ဆက်ရာလိပ်စာ သိမ်းပြီးပြီ
 
-journal.window.thinking.window.state.text.entity.detection = မှတ်သားထားသည့် အရာများ ရှာဖော်ခြင်း
+journal.window.thinking.window.state.text.entity.detection = မှတ်သားထားသည့် အရာများ ရှာဖွေခြင်း
 
-journal.window.thinking.window.state.text.entity.facts = မှတ်သားထားသည့် အရာများအကြောင်း အချက်များ
+journal.window.thinking.window.state.text.entity.facts = မှတ်သားထားသည့် အရာများ၏ အချက်အလက်
 
-journal.window.thinking.window.state.text.just.now = ခုလေးတင်
+journal.window.thinking.window.state.text.just.now = ခုနက
 
 journal.window.thinking.window.state.text.not.active = မသုံးနေပါ
 

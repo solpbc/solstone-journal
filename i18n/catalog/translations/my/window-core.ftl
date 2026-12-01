@@ -36,7 +36,7 @@ journal.setup.downloads.complete = အဆင်သင့်
 
 journal.setup.downloads.error = ဒေါင်းလုဒ် မရပါ။ ထပ်စမ်းပါ။
 
-journal.setup.downloads.idle = မစရသေးပါ
+journal.setup.downloads.idle = မစတင်ရသေးပါ
 
 journal.setup.downloads.progress = ဒေါင်းလုဒ်လုပ်နေသည်…
 
@@ -46,7 +46,7 @@ journal.setup.downloads.speech = စကားသံကို မှတ်မိ�
 
 journal.setup.downloads.thinking = စက်တွင်း စဉ်းစားမှု
 
-journal.setup.drive.unsupported = ဒီသိုလှောင်ဒရိုက်မှာ ဂျာနယ်လိုအပ်သည့်ပုံစံနဲ့ ဖိုင်သိမ်းလို့မရသဖြင့် ဂျာနယ်ကို ဖွင့်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ်ချထားသည့် ဒရိုက်ကို သုံးပါ။
+journal.setup.drive.unsupported = ဒီဒရိုက်က ဂျာနယ် လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များကို သိမ်းမပေးနိုင်သဖြင့် ဂျာနယ်ကို ဒီဒရိုက်မှာ လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac သုံးဖော်မတ်ဖြင့် ပြင်ထားသည့် ဒရိုက်ကို သုံးပါ။
 
 journal.setup.fits.app = ရွေးထားသည့် စက်တိုင်းမှာ လည်ပတ်ပြီး မျှဝေသည့်အရာတွေကို လက်ခံသည်။ အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
 
@@ -90,7 +90,7 @@ journal.setup.identity.io.error = { $path }: { $error }
 
 journal.setup.identity.locations = ဒီထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ကနဦး စီစဉ်သတ်မှတ်မှု ပြန်ရယူရန် နေရာများ မရနိုင်ပါ။ { $location_error }
 
-journal.setup.identity.lock.timeout = { $path } ကို { $seconds } စက္ကန့်အတွင်း သော့ခတ်မရပါ
+journal.setup.identity.lock.timeout = { $path } အတွက် { $seconds }s အတွင်း သော့ခတ်၍မရပါ
 
 journal.setup.identity.mark.asset.invalid = အမှတ်အသားဖိုင် မမှန်ပါ။ { $detail }
 
@@ -366,7 +366,7 @@ journal.window.body.date.time.before = {$date}၊{ $slot1 }{$time}
 
 journal.window.body.date.with.clock = {$year} ခုနှစ်{ $slot1 }{$month}{ $slot2 }{$day} ရက်၊{ $slot3 }{$time}
 
-journal.window.body.day.invalid = အဲဒီရက်ကို သုံးမရပါ။
+journal.window.body.day.invalid = ထိုရက်ကို သုံး၍မရပါ။
 
 journal.window.body.day.invalid.detail = ရက် မမှန်ပါ
 
@@ -612,7 +612,7 @@ journal.window.body.empty.workouts.import.resources = ဂျာနယ်က က�
 
 journal.window.body.error.day.detail = ရက် မမှန်ပါ
 
-journal.window.body.error.day.invalid = အဲဒီရက်ကို သုံးမရပါ။
+journal.window.body.error.day.invalid = ထိုရက်ကို သုံး၍မရပါ။
 
 journal.window.body.error.hidden.body = တောင်းဆိုချက်၏ body သည် JSON object ဖြစ်ရမည်
 
@@ -626,9 +626,9 @@ journal.window.body.error.hidden.unreadable = ဘယ်ရက်တွေကိ�
 
 journal.window.body.error.hidden.unreadable.detail = ဖျောက်ထားသည့် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ရက်များကို ဖတ်မရပါ
 
-journal.window.body.error.hidden.unsaved = အဲဒီပြောင်းလဲမှုကို သိမ်းမရပါ။
+journal.window.body.error.hidden.unsaved = ထိုပြောင်းလဲမှုကို သိမ်းမရပါ။
 
-journal.window.body.error.invalid.request = အဲဒီတန်ဖိုးတွေထဲက တစ်ခုကို သုံးမရပါ။
+journal.window.body.error.invalid.request = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.body.error.limit.integer = limit သည် ကိန်းပြည့် ဖြစ်ရမည်
 
@@ -682,7 +682,7 @@ journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ဒ�
 
 journal.window.body.hide.copy.hide.hide.this.day = ဒီရက်ကို ဖျောက်
 
-journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဒီရက်၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဖျောက်ထားသည်
+journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဒီရက်၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်ပြီး ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
@@ -694,7 +694,7 @@ journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = �
 
 journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ပြန်ပြထားပြီး ဖြစ်နိုင်သည်။ စစ်ရန် ပြန်ဖွင့်ပါ။
 
-journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ဂျာနယ်က တုံ့ပြန်ချက်မပေးပါ
+journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
@@ -772,19 +772,19 @@ journal.window.body.logged.who.by = {$source}{ $slot1 }မှာ ကိုယ်
 
 journal.window.body.logged.who.you = ကိုယ်တိုင်
 
-journal.window.body.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်ပြီး ဖြစ်နိုင်သည်။ စစ်ရန် ပြန်ဖွင့်ပါ။
+journal.window.body.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.body.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စစ်ရန် ပြန်ဖွင့်ပါ။
+journal.window.body.message.it.may.already.be.erased.reload = အပြီးဖျက်ပြီး ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.body.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်ပြီး ဖြစ်နိုင်သည်။ စစ်ရန် ပြန်ဖွင့်ပါ။
+journal.window.body.message.it.may.already.be.in.the = အမှိုက်ပုံးထဲ ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
 journal.window.body.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.body.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ အဲဒီကနေ ထပ်စမ်းနိုင်သည်။
+journal.window.body.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.body.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေသေးသည်။ အဲဒီကနေ ထပ်စမ်းနိုင်သည်။
+journal.window.body.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.body.message.it.s.still.in.your.journal = ဂျာနယ်ထဲ ရှိနေသေးသည်။
+journal.window.body.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
 
 journal.window.body.section.heading.counts = အရေအတွက်များ
 
@@ -848,7 +848,7 @@ journal.window.body.strava.workout = ကိုယ်လက်လေ့ကျင�
 
 journal.window.body.title.couldn.t.erase.that.workout = အဲဒီကိုယ်လက်လေ့ကျင့်ခန်းကို အပြီးဖျက်မရပါ
 
-journal.window.body.title.couldn.t.move.that.to.the = အဲဒါကို အမှိုက်ပုံးထဲ ရွှေ့မရပါ
+journal.window.body.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
 
 journal.window.body.title.couldn.t.recover.that.workout = အဲဒီကိုယ်လက်လေ့ကျင့်ခန်းကို ပြန်ယူမရပါ
 
@@ -856,13 +856,13 @@ journal.window.body.title.delete.this.workout = ဒီကိုယ်လက်�
 
 journal.window.body.title.erase.this.workout.now = ဒီကိုယ်လက်လေ့ကျင့်ခန်းကို အခု အပြီးဖျက်မလား။
 
-journal.window.body.title.moved.to.the.trash = အမှိုက်ပုံးထဲ ရွှေ့ပြီး
+journal.window.body.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
 journal.window.body.title.workout.erased.from.your.journal = ကိုယ်လက်လေ့ကျင့်ခန်းကို ဂျာနယ်မှ အပြီးဖျက်ပြီး
 
 journal.window.body.title.workout.recovered = ကိုယ်လက်လေ့ကျင့်ခန်း ပြန်ယူပြီး
 
-journal.window.body.title.your.journal.didn.t.answer = ဂျာနယ်က တုံ့ပြန်ချက်မပေးပါ
+journal.window.body.title.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
 journal.window.body.visible.text.nothing.for.this.day = ဒီရက်အတွက် ဘာမှ မရှိပါ။
 
@@ -884,17 +884,17 @@ journal.window.body.workout.copy.back.back = နောက်သို့
 
 journal.window.body.workout.copy.cancel.cancel = ပယ်ဖျက်
 
-journal.window.body.workout.copy.erase.now.erase.now = အခု အပြီးဖျက်
+journal.window.body.workout.copy.erase.now.erase.now = ယခု အပြီးဖျက်
 
-journal.window.body.workout.copy.move.to.trash.move.to.trash = အမှိုက်ပုံးထဲ ရွှေ့
+journal.window.body.workout.copy.move.to.trash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
 journal.window.body.workout.copy.open.trash.open.trash = အမှိုက်ပုံး ဖွင့်
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = အခု ဂျာနယ်ထဲကနေ ဖယ်ရှားပြီး ပြန်ယူလို့မရတော့ပါ။
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = အခု ဂျာနယ်ထဲကနေ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
-journal.window.body.workout.copy.recover.recover = ပြန်ယူ
+journal.window.body.workout.copy.recover.recover = ပြန်လည်ရယူ
 
 journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = ဒီကိုယ်လက်လေ့ကျင့်ခန်းမှ လုပ်ထားသည့် ဂျာနယ်ထဲက တခြား လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နဲ့ မှတ်သားထားသည့် အရာများကို မဖျက်ပါ။ အဲဒီထဲမှာ ဒီကိုယ်လက်လေ့ကျင့်ခန်းအကြောင်း ပါနိုင်သေးသည်။
 
@@ -908,7 +908,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava ၏ ကိန်းဂဏန်းများ — { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = ပြန်မယူလျှင် { $erase_day } မှာ အပြီးဖျက်မည်။
+journal.window.body.workout.trash.recovers.until.day = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
 journal.window.calendar.note.added = ပြက္ခဒိန် အစီအစဉ် ထည့်ထားသည်
 
@@ -962,7 +962,7 @@ journal.window.calendar.note.when.time = အချိန် — { $date }၊ { $
 
 journal.window.calendar.note.when.time.zoned = အချိန် — { $date }၊ { $time } ({ $zone })
 
-journal.window.calendar.note.where = နေရာ — { $location }
+journal.window.calendar.note.where = နေရာ: { $location }
 
 journal.window.chrome.connection.connecting = ချိတ်ဆက်နေသည်…
 
@@ -996,7 +996,7 @@ journal.window.chrome.console.reporting.off = အစီရင်ခံစာ ပ
 
 journal.window.chrome.console.summary.load.failed = ဒီစာမျက်နှာ၏ အစိတ်အပိုင်းတစ်ခု ဖွင့်မရပါ။
 
-journal.window.chrome.console.summary.request.failed = အဲဒီတောင်းဆိုချက်ကို အပြီးမလုပ်နိုင်ပါ။
+journal.window.chrome.console.summary.request.failed = ထိုတောင်းဆိုချက်ကို အပြီးလုပ်၍ မရခဲ့ပါ။
 
 journal.window.chrome.console.summary.unexpected = ဒီစာမျက်နှာမှာ တစ်ခုခု အလုပ်မလုပ်ပါ။
 
@@ -1014,7 +1014,7 @@ journal.window.chrome.day.zones.part = ဒီရက်၏ အချိန်တ�
 
 journal.window.chrome.log.read.failed = အဲဒီဖြစ်စဉ်မှတ်တမ်းကို ဖတ်မရပါ။ ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
 
-journal.window.chrome.reload.hint = ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.chrome.reload.hint = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.chrome.report.action.cancel = ပယ်ဖျက်
 
@@ -1106,7 +1106,7 @@ journal.window.content.action.talent = **သတ်မှတ်လုပ်ငန
 
 journal.window.content.action.time = **အချိန် —** { $time }
 
-journal.window.content.action.unknown = မသိရပါ
+journal.window.content.action.unknown = မသိရသေးပါ
 
 journal.window.content.activity.field.activity = - လုပ်ဆောင်ချက် — { $value }
 
@@ -1300,7 +1300,7 @@ journal.window.content.import.book.unknown = စာအုပ်အမည် မ�
 
 journal.window.content.import.duration.min = { $minutes } မိနစ်
 
-journal.window.content.import.event.untitled = ခေါင်းစဉ်မဲ့ အစီအစဉ်
+journal.window.content.import.event.untitled = အမည်မရှိသည့် အစီအစဉ်
 
 journal.window.content.import.links = လင့်ခ်များ — { $links }
 
@@ -1370,7 +1370,7 @@ journal.window.content.raw.screen.share = **မျက်နှာပြင် �
 
 journal.window.content.raw.screen.share.by = **{ $presenter } ၏ မျက်နှာပြင် မျှဝေမှု —**
 
-journal.window.content.raw.screen.unknown = မသိရပါ
+journal.window.content.raw.screen.unknown = မသိရသေးပါ
 
 journal.window.content.raw.screen.unknown.title = မသိရပါ
 
@@ -1436,7 +1436,7 @@ journal.window.home.action.all.of.todays.activities = ဒီနေ့ လုပ�
 
 journal.window.home.action.all.of.yesterdays.activities = မနေ့က လုပ်ဆောင်ချက်အားလုံး
 
-journal.window.home.action.check.status = အခြေအနေ စစ်
+journal.window.home.action.check.status = အခြေအနေ စစ်ဆေး
 
 journal.window.home.action.copy = ကူးယူ
 
@@ -1454,7 +1454,7 @@ journal.window.home.action.see.status = အခြေအနေ ကြည့် �
 
 journal.window.home.action.see.the.run = လုပ်ဆောင်ထားမှုကို ကြည့် →
 
-journal.window.home.action.undo = ပြန်ပြင်
+journal.window.home.action.undo = ပြန်ရုပ်သိမ်း
 
 journal.window.home.action.what.it.fixes = ပြင်ပေးသည့်အရာများ ↗
 
@@ -1584,8 +1584,8 @@ journal.window.home.connections.mentions.count = { $quantity ->
 }
 
 journal.window.home.connections.moments.count = { $quantity ->
-   *[other] ဖြစ်ရပ် { $count } ခု
-}
+    *[other] အခိုက်အတန့် { $count } ခု
+    }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
    *[other] ဖြစ်ရပ် { $count } ခု · နောက်ဆုံး { $day }
@@ -1619,7 +1619,7 @@ journal.window.home.device.paired = { $name }{ $slot1 }ပေါ်က solstone 
 
 journal.window.home.device.paired.awaiting = { $name }{ $slot1 }ပေါ်က solstone အက်ပ်ကို{ $slot2 }တွဲချိတ်ထားသည်။ အက်ပ်နဲ့ မျှဝေသမျှ ဂျာနယ်ထဲ 5 မိနစ်ခန့် တစ်ကြိမ် ရောက်လာသည်။
 
-journal.window.home.disclosure.label.review.originals = မူရင်းများ ပြန်စစ်
+journal.window.home.disclosure.label.review.originals = မူရင်းများ စစ်ဆေး
 
 journal.window.home.disclosure.label.what.this.summary.covers = ဒီအနှစ်ချုပ်မှာ ပါဝင်သည့်အရာများ
 
@@ -1633,7 +1633,7 @@ journal.window.home.first.segment.pending = { $time }{ $slot1 }မှ ပထမ�
 
 journal.window.home.first.segment.read = { $time }{ $slot1 }မှ ပထမဆုံး အပိုင်း ရောက်ပြီ။ စဉ်းစားမှုက ဖတ်ပြီးပြီ။
 
-journal.window.home.health.age.just.now = အခုလေးတင်
+journal.window.home.health.age.just.now = ခုနက
 
 journal.window.home.health.attention.count = { $quantity ->
    *[other] စစ်ဆေးရန်လိုသည့် အရာ { $count } ခု
@@ -1658,8 +1658,8 @@ journal.window.home.health.no.eligible.headline = လောလောဆယ် �
 journal.window.home.health.not.yet.active.headline = solstone အက်ပ်က ဂျာနယ်ထဲ ထည့်နေသည်။
 
 journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] စက် { $count } လုံးက ဂျာနယ်ထဲ မထည့်တာ ကြာပြီ — { $devices }။
-}
+       *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက ဘာမှ မထည့်ခဲ့ပါ: { $devices }။
+    }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
    *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } ရက် ရှိပြီ။
@@ -1773,9 +1773,9 @@ journal.window.home.link.label.all.connections = ဆက်စပ်မှုအ�
 
 journal.window.home.link.label.cancel.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာမှာ ပယ်ဖျက် →
 
-journal.window.home.link.label.check.journal.status = ဂျာနယ်အခြေအနေ စစ် →
+journal.window.home.link.label.check.journal.status = ဂျာနယ် အခြေအနေ စစ်ဆေး →
 
-journal.window.home.link.label.check.system.health = စနစ်ကျန်းမာရေး စစ် →
+journal.window.home.link.label.check.system.health = စနစ်ကျန်းမာရေး စစ်ဆေး →
 
 journal.window.home.link.label.health = စနစ်ကျန်းမာရေး →
 
@@ -1963,7 +1963,7 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $
     } ကြာလျှင် ဖိုင်တွေကို အပြီးဖျက်မည်။ အဲဒီအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
-journal.window.home.originals.copy.bulk.clear = ရွေးထားတာ ရှင်း
+journal.window.home.originals.copy.bulk.clear = ရွေးထားသည်များ ပယ်
 
 journal.window.home.originals.copy.bulk.delete = ရွေးထားတာကို ဖျက်
 
@@ -1987,7 +1987,7 @@ journal.window.home.originals.copy.card.unavailable = စာရင်း ဖွ�
 
 journal.window.home.originals.copy.confirm.cancel = ပယ်ဖျက်
 
-journal.window.home.originals.copy.confirm.go.trash = အမှိုက်ပုံးထဲ ရွှေ့
+journal.window.home.originals.copy.confirm.go.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
 journal.window.home.originals.copy.confirm.recover.body = တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည့် ဖျက်ခြင်းအားလုံးကို အပြီးသတ်မည်။ မဖျက်ရသေးသည့် မူရင်းဖိုင်ကို သူ့အပိုင်းထဲ ပြန်ထားမည်။ ကျန်တာတွေက ဖျက်ထားဆဲဖြစ်ပြီး သိမ်းထားမည့် ကာလဆက်တင်အရ သတ်မှတ်ထားတာတွေက အမှိုက်ပုံးထဲမှာ ရှိသည်။
 
@@ -2021,7 +2021,7 @@ journal.window.home.originals.copy.done.recovered.none = အပြီးသတ�
 
 journal.window.home.originals.copy.done.unknown = ဘာဖြစ်ခဲ့လဲ အတည်မပြုနိုင်မီ ဖျက်ခြင်း ရပ်သွားသည်။ ဘာတွေ ဖျက်ခဲ့လဲ၊ ဘာတွေ ကျန်လဲ မသိရပါ။
 
-journal.window.home.originals.copy.failed.badge = မပြီးပါ
+journal.window.home.originals.copy.failed.badge = မပြီးခဲ့ပါ
 
 journal.window.home.originals.copy.failed.body = စတင်ခဲ့သည့် ဖျက်ခြင်း တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည်။ အပြီးသတ်လျှင် မဖျက်ရသေးသည့် မူရင်းဖိုင်တွေကို ပြန်ထားမည်။ ကျန်တာတွေက ဖျက်ထားဆဲ ဖြစ်မည်။
 
@@ -2133,7 +2133,7 @@ journal.window.home.response.pulse.invalid = လတ်တလော အခြေ�
 
 journal.window.home.response.yesterday.failed = မနေ့က အချက်အလက် ဖွင့်မရပါ။
 
-journal.window.home.section.heading.connections = ဆက်စပ်မှုများ
+journal.window.home.section.heading.connections = ဆက်နွယ်ချက်များ
 
 journal.window.home.section.heading.getting.started = စတင်အသုံးပြုရန်
 
@@ -2157,7 +2157,7 @@ journal.window.home.setup.agent.description = { $agent }{ $slot1 }သို့�
 
 journal.window.home.setup.phone.download = { $site }{ $slot1 }မှ solstone ကို ဖုန်းမှာ ထည့်ပြီး ဂျာနယ်နဲ့ တွဲချိတ်ပါ။
 
-journal.window.home.setup.speech.package.repair = ဂျာနယ်အက်ပ်ကို ပြင်ပါ သို့မဟုတ် ပြန်ထည့်သွင်းပါ။ ပြီးလျှင် ဂျာနယ်ကို ပြန်စပါ။
+journal.window.home.setup.speech.package.repair = ဂျာနယ်အက်ပ်ကို ပြုပြင်ပါ၊ သို့မဟုတ် ပြန်ထည့်သွင်းပါ။ ပြီးလျှင် ဂျာနယ်ကို ပြန်စတင်ပါ။
 
 journal.window.home.shape.duplicates.count = { $quantity ->
    *[other] ထပ်နေဖွယ်ရှိသည်မှာ { $count } ခု
@@ -2175,7 +2175,7 @@ journal.window.home.shape.suggestions.count = { $quantity ->
 
 journal.window.home.shape.voice.candidate = ဒီအသံက ကိုယ့်အသံ ဟုတ်မဟုတ် စစ်ပါ
 
-journal.window.home.shape.voice.teach = ကိုယ့်အသံကို သင်ပေးပါ
+journal.window.home.shape.voice.teach = ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေး
 
 journal.window.home.status.backup.attention = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို စစ်ဆေးရန်လိုသည်။
 
@@ -2189,7 +2189,7 @@ journal.window.home.status.device.quiet = { $device } · မပို့တာ {
 
 journal.window.home.status.device.turned.away = { $device } · ပို့ထားသည့် အချက်အလက်တွေကို လက်မခံပါ
 
-journal.window.home.status.devices.none = စက် တွဲချိတ်မထားသေးပါ။
+journal.window.home.status.devices.none = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
 journal.window.home.status.devices.pair = စက် တွဲချိတ်
 
@@ -2199,7 +2199,7 @@ journal.window.home.status.headline.ready.empty = ဂျာနယ် အဆင�
 
 journal.window.home.status.headline.uncertain = လောလောဆယ် အားလုံးကို အတည်မပြုနိုင်ပါ
 
-journal.window.home.status.import.action = ပြန်စစ်ပြီး အတည်ပြု
+journal.window.home.status.import.action = စစ်ဆေးပြီး အတည်ပြု
 
 journal.window.home.status.import.more.count = { $quantity ->
    *[other] နောက်ထပ် { $count } ခု
@@ -2225,7 +2225,7 @@ journal.window.home.text.no.time.measured = အချိန် မတိုင�
 
 journal.window.home.text.originals.the.list.couldn.t.be = မူရင်းဖိုင်များ · စာရင်း ဖွင့်မရပါ။
 
-journal.window.home.text.queued.work.status.is.unavailable = စောင့်နေသည့် အလုပ်အခြေအနေ မသိရပါ။
+journal.window.home.text.queued.work.status.is.unavailable = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေ မရနိုင်ပါ။
 
 journal.window.home.text.service.status.is.unavailable = ဝန်ဆောင်မှု အခြေအနေ မသိရပါ။
 
@@ -2453,7 +2453,7 @@ journal.window.home.week.day.long.tuesday = အင်္ဂါ
 
 journal.window.home.week.day.long.wednesday = ဗုဒ္ဓဟူး
 
-journal.window.home.week.day.open.activities = လုပ်ဆောင်ချက်များမှာ ဖွင့်
+journal.window.home.week.day.open.activities = လုပ်ဆောင်ချက်များထဲ ဖွင့်
 
 journal.window.home.week.day.short.fri = သော
 
@@ -2557,7 +2557,7 @@ journal.window.home.welcome.first.week.framing = ဂျာနယ်မှာ သ
 
 journal.window.home.window.explanation.analysis.will.be.available.after.the = နောက်တစ်ကြိမ် စီမံလုပ်ဆောင်ပြီးလျှင် သုံးသပ်ချက် ရမည်။
 
-journal.window.home.window.explanation.backup.status.is.unavailable.right.now = လောလောဆယ် အရန်မိတ္တူ အခြေအနေ မသိရပါ။
+journal.window.home.window.explanation.backup.status.is.unavailable.right.now = လောလောဆယ် အရန်မိတ္တူ အခြေအနေ မရနိုင်ပါ။
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = စဉ်းစားမှု ဘယ်မှာ လုပ်မလဲ ရွေးပါ
 
@@ -2577,9 +2577,9 @@ journal.window.home.window.explanation.finish.setting.up.your.own.model = ကိ
 
 journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ရေးထားသည့် အကြောင်း မရှိသေးပါ။ အသံတချို့ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဒီမှာ ပေါ်လာမည်။
 
-journal.window.home.window.explanation.queued.work.status.is.unavailable.right = လောလောဆယ် စောင့်နေသည့် အလုပ်အခြေအနေ မသိရပါ။
+journal.window.home.window.explanation.queued.work.status.is.unavailable.right = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေကို ယခု မရနိုင်ပါ။
 
-journal.window.home.window.explanation.reload.to.try.again = ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.home.window.explanation.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = လောလောဆယ် ဝန်ဆောင်မှု အခြေအနေ မသိရပါ။
 
@@ -2599,7 +2599,7 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = ဂျာနယ် စတင်ပြီး ပထမည ကုန်သွားလျှင် မနက် 10 နာရီမတိုင်မီ ပထမနေ့အကြောင်း ဒီမှာ ပေါ်မည်။
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာက စက်တွင်း စဉ်းစားမှုကို မလုပ်နိုင်ပါ
+journal.window.home.window.explanation.your.journal.s.computer.can.t = ဂျာနယ် ထားရှိသည့် ကွန်ပျူတာမှာ စက်တွင်း စဉ်းစားမှု မလုပ်နိုင်ပါ
 
 journal.window.home.yesterday.activities.heading = လုပ်ဆောင်ချက်များ
 
@@ -2627,7 +2627,7 @@ journal.window.loading.map = မြေပုံ ဖွင့်နေသည်�
 
 journal.window.loading.more = နောက်ထပ်အရာများ ဖွင့်နေသည်…
 
-journal.window.loading.network = စက်များ ဖွင့်နေသည်…
+journal.window.loading.network = စက်များကို ဖွင့်နေသည်…
 
 journal.window.loading.profile = ပရိုဖိုင် ဖွင့်နေသည်…
 
@@ -2787,7 +2787,7 @@ journal.window.more.text.no.devices.yet = စက် မရှိသေးပါ
 
 journal.window.more.text.none.yet = မရှိသေးပါ
 
-journal.window.more.text.not.set.up.yet = စီစဉ်သတ်မှတ်မထားသေးပါ
+journal.window.more.text.not.set.up.yet = မပြင်ဆင်ရသေးပါ
 
 journal.window.more.text.nothing.to.review = ပြန်စစ်စရာ မရှိပါ
 
@@ -2795,7 +2795,7 @@ journal.window.more.text.nothing.yet = ဘာမှ မရှိသေးပါ
 
 journal.window.more.tooltip.always.in.the.side.rail = ဘေးဘားမှာ အမြဲရှိသည်
 
-journal.window.more.visible.text.couldn.t.save.that.try.again = အဲဒါကို သိမ်းမရပါ။ ထပ်စမ်းပါ။
+journal.window.more.visible.text.couldn.t.save.that.try.again = သိမ်းမရပါ။ ထပ်စမ်းပါ။
 
 journal.window.more.visible.text.every.view.your.journal.has.what = ဂျာနယ်ရှိ မြင်ကွင်းအားလုံး၊ တစ်ခုစီမှာ ပြသည့်အရာနဲ့ အဲဒီအချက်အလက်တွေ လာရာ ရင်းမြစ်များ။
 
@@ -2843,7 +2843,7 @@ journal.window.pin.offer.speakers.named.text = ဂျာနယ်၏ ပြေ�
 
 journal.window.pin.offer.speakers.text = ဂျာနယ်၏ ပြောသူများမှာ အမည်ပေးရန် အသံတွေ ရှိလာပြီ။
 
-journal.window.pin.offer.undo = ပြန်ပြင်
+journal.window.pin.offer.undo = ပြန်ရုပ်သိမ်း
 
 journal.window.search.agent.action = လုပ်ဆောင်ချက်
 
@@ -3053,9 +3053,9 @@ journal.window.search.response.entry.invalid = ထည့်သွင်းချ
 
 journal.window.search.response.entry.large = ဒီထည့်သွင်းချက်က ဒီမှာ ပြရန် ရှည်လွန်းသည်။
 
-journal.window.search.response.file.not.found = အဲဒီဖိုင် မရပါ။
+journal.window.search.response.file.not.found = ထိုဖိုင် မရနိုင်ပါ။
 
-journal.window.search.response.file.read.failed = အဲဒီဖိုင်ကို ဖတ်မရပါ။
+journal.window.search.response.file.read.failed = ထိုဖိုင်ကို ဖတ်၍မရပါ။
 
 journal.window.search.response.filter.agent = { $name }{ $slot1 }အမည်ရှိ အေးဂျင့် မရှိပါ။ အေးဂျင့်များ —{ $slot2 }{ $available }
 
@@ -3063,11 +3063,11 @@ journal.window.search.response.filter.facet = { $name }{ $slot1 }အမည်ရ
 
 journal.window.search.response.index.read.detail = ရှာဖွေမှုအညွှန်းကို ဖတ်မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.search.response.invalid.day = အဲဒီရက်ကို သုံးမရပါ။
+journal.window.search.response.invalid.day = ထိုရက်ကို သုံး၍မရပါ။
 
-journal.window.search.response.invalid.path = အဲဒီလမ်းကြောင်းကို သုံးမရပါ။
+journal.window.search.response.invalid.path = ထိုဖိုင်လမ်းကြောင်းကို သုံး၍မရပါ။
 
-journal.window.search.response.invalid.value = အဲဒီတန်ဖိုးတွေထဲက တစ်ခုကို သုံးမရပါ။
+journal.window.search.response.invalid.value = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.search.response.read.agent.absent = အဲဒီရက်အတွက် ထိုအမျိုးအစား ရလဒ် မတွေ့ပါ
 
@@ -3141,7 +3141,7 @@ journal.window.shared.api.request.failed = တောင်းဆိုချက�
 
 journal.window.shared.api.request.failed.http = တောင်းဆိုချက် မအောင်မြင်ပါ (HTTP{ $slot1 }{ $http_status })
 
-journal.window.shared.api.window.explanation.couldn.t.finish.that.request = အဲဒီတောင်းဆိုချက်ကို အပြီးမလုပ်နိုင်ပါ။
+journal.window.shared.api.window.explanation.couldn.t.finish.that.request = ထိုတောင်းဆိုချက်ကို အပြီးလုပ်၍ မရခဲ့ပါ။
 
 journal.window.shared.app.disclosure.label.show.details = အသေးစိတ်ပြ
 
@@ -3149,7 +3149,7 @@ journal.window.shared.app.label.try.now = အခု စမ်းပါ
 
 journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 }၏ နောက်ကွယ်မှ လုပ်ဆောင်ချက်
 
-journal.window.shared.app.notification.segments = အပိုင်း { $count }{ $slot1 }ခု
+journal.window.shared.app.notification.segments = အပိုင်း { $count }{ $slot1 }ပိုင်း
 
 journal.window.shared.app.notification.title = အသိပေးချက်
 
@@ -3173,13 +3173,13 @@ journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = 
 
 journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = အရန်မိတ္တူတွေထဲကပါ ဖယ်ရှား
 
-journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = အရန်သိမ်းခြင်းကို ခေတ္တရပ်ထားသည်။ ပြန်စလျှင် ဒီလုပ်ဆောင်ချက်ကို လုပ်မည်။
+journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = အရန်သိမ်းမှု ခဏရပ်ထားသဖြင့် ၎င်းကို ဆက်လုပ်ချိန်တွင် ဒီလုပ်ဆောင်ချက် ဆောင်ရွက်မည်။
 
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = ဒီအပိုင်းကို ဖွင့်မရပါ
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ နောက်ကွယ်မှ အပ်ဒိတ် တချို့ကို ရပ်ထားသည်။
 
-journal.window.shared.app.window.explanation.reload.to.try.again = ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.shared.app.window.explanation.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = နောက်တစ်ဆင့်မှာ အရန်မိတ္တူတွေထဲက ဖယ်ရှားမည်။
 
@@ -3241,7 +3241,7 @@ journal.window.shared.date.format.import.ics = ပြက္ခဒိန်
 
 journal.window.shared.date.format.import.image = ပုံများ
 
-journal.window.shared.date.format.import.journal.archive = အခြား ဂျာနယ်တစ်ခု
+journal.window.shared.date.format.import.journal.archive = အခြားဂျာနယ်တစ်ခု
 
 journal.window.shared.date.format.import.obsidian = မှတ်စုများ
 
@@ -3285,11 +3285,11 @@ journal.window.shared.date.format.source.phone = ဖုန်း
 
 journal.window.shared.date.format.source.terminal = တာမီနယ်
 
-journal.window.shared.date.format.source.unknown = ရင်းမြစ် မသိရပါ
+journal.window.shared.date.format.source.unknown = ရင်းမြစ် မသိရသေးပါ
 
 journal.window.shared.date.format.source.watch = လက်ပတ်နာရီ
 
-journal.window.shared.date.format.time.unavailable = အချိန် မသိရပါ
+journal.window.shared.date.format.time.unavailable = အချိန် မရနိုင်ပါ
 
 journal.window.shared.date.nav.accessible.name.change.date.level = ရက်စွဲ ကြည့်ပုံ ပြောင်း
 
@@ -3301,7 +3301,7 @@ journal.window.shared.date.nav.accessible.name.next.day = နောက်တစ�
 
 journal.window.shared.date.nav.accessible.name.previous = ရှေ့တစ်ခု
 
-journal.window.shared.date.nav.accessible.name.previous.day = ရှေ့တစ်ရက်
+journal.window.shared.date.nav.accessible.name.previous.day = ယခင်ရက်
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }၊ { $quantity_label }
 
@@ -3443,7 +3443,7 @@ journal.window.shared.import.item.kind.document = စာရွက်စာတမ
 
 journal.window.shared.import.item.kind.message = စာတို
 
-journal.window.shared.import.item.kind.messages = စာတိုများ
+journal.window.shared.import.item.kind.messages = မက်ဆေ့ချ်များ
 
 journal.window.shared.import.item.kind.note = မှတ်စု
 
@@ -3477,7 +3477,7 @@ journal.window.shared.mount.workspace.button.label.try.again = ထပ်စမ�
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ဒီအပိုင်းကို ဖွင့်မရပါ
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.shared.mount.workspace.visible.text.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.shared.question.visible.text.cancel = ပယ်ဖျက်
 
@@ -3501,7 +3501,7 @@ journal.window.shared.shell.boot.tooltip.connecting = ချိတ်ဆက်�
 
 journal.window.shared.shell.boot.visible.text.more = နောက်ထပ်
 
-journal.window.shared.shell.boot.visible.text.reload.to.try.again = ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.shared.shell.boot.visible.text.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = ဒီဆက်ရှင်အတွင်း စနစ်စာတို မရှိပါ။
 
@@ -3679,7 +3679,7 @@ journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journa
 
 journal.window.shared.status.pane.visible.text.hide.details = အသေးစိတ် ဖျောက်
 
-journal.window.shared.status.pane.visible.text.just.now = အခုလေးတင်
+journal.window.shared.status.pane.visible.text.just.now = ခုနက
 
 journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = solstone အက်ပ် လည်ပတ်နေသည့် စက် မရှိသေးပါ။ ဂျာနယ် စတင်ရန် စက်တစ်လုံးကို စီစဉ်သတ်မှတ်ပါ။
 
@@ -3699,9 +3699,9 @@ journal.window.shared.status.pane.visible.text.show.details = အသေးစိ
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages
 
-journal.window.shared.status.pane.visible.text.under.a.minute = တစ်မိနစ် မပြည့်ပါ
+journal.window.shared.status.pane.visible.text.under.a.minute = တစ်မိနစ်မပြည့်
 
-journal.window.shared.status.pane.visible.text.unknown = မသိရပါ
+journal.window.shared.status.pane.visible.text.unknown = မသိရသေးပါ
 
 journal.window.shared.status.pane.visible.text.update.status.unknown = အပ်ဒိတ် အခြေအနေ မသိရပါ
 
@@ -3823,7 +3823,7 @@ journal.window.shell.notifications.quiet.explanation = အသိပေးချ�
 
 journal.window.shell.notifications.recent = လတ်တလော အသိပေးချက်များ
 
-journal.window.shell.pin.error.invalid = တန်ဖိုးတစ်ခု မမှန်သဖြင့် အဲဒီဆက်တင်ကို သိမ်းမရပါ။
+journal.window.shell.pin.error.invalid = တန်ဖိုးတစ်ခု မမှန်သောကြောင့် ထိုဆက်တင်ကို မသိမ်းနိုင်ပါ။
 
 journal.window.shell.pin.error.save = ဆက်တင်များကို သိမ်းမရပါ။
 
@@ -3847,7 +3847,7 @@ journal.window.shell.state = အခြေအနေ —
 
 journal.window.shell.status = အခြေအနေ
 
-journal.window.shell.status.details = ဂျာနယ်အခြေအနေ အသေးစိတ်
+journal.window.shell.status.details = ဂျာနယ် အခြေအနေ အသေးစိတ်
 
 journal.window.shell.status.silent.devices = စက် { $count }{ $slot1 }လုံးက မထည့်တာ ကြာပြီ
 
@@ -3981,7 +3981,7 @@ journal.window.view.network.description = ဖုန်း သို့မဟု�
 
 journal.window.view.network.label = ကွန်ရက်
 
-journal.window.view.network.source = ကိုယ်ပိုင် စက်များ
+journal.window.view.network.source = သင့်စက်များ
 
 journal.window.view.search.description = ဂျာနယ်ထဲ ဘယ်နေရာမှာမဆို စကားလုံးနဲ့ စကားစုတွေကို ရှာပါ
 
@@ -3993,15 +3993,15 @@ journal.window.view.settings.description = ပရိုဖိုင်၊ ကီ
 
 journal.window.view.settings.label = ဆက်တင်များ
 
-journal.window.view.sources.description = စက်တွေက ဂျာနယ်ထဲ နောက်ဆုံး ထည့်ခဲ့သည့် အချိန်။
+journal.window.view.sources.description = စက်များမှ ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့ချိန်။
 
 journal.window.view.sources.label = ရင်းမြစ်များ
 
 journal.window.view.sources.source = တွဲချိတ်ထားသည့် စက်များ
 
 journal.window.view.speakers.date.count = { $quantity ->
-   *[other] အပိုင်း { $count } ခု
-}
+    *[other] အပိုင်း { $count } ပိုင်း
+    }
 
 journal.window.view.speakers.date.none = အပိုင်း မရှိပါ
 
@@ -4025,7 +4025,7 @@ journal.window.view.status.label = အခြေအနေ
 
 journal.window.view.support.description = ပြဿနာ တင်ပြပါ သို့မဟုတ် တင်ပြထားတာကို ကြည့်ပါ
 
-journal.window.view.support.label = အကူအညီ
+journal.window.view.support.label = ပံ့ပိုးကူညီမှု
 
 journal.window.view.thinking.description = စဉ်းစားမှု လုပ်ဆောင်ရာ နေရာနှင့် လုပ်ဆောင်မှုတိုင်း
 
@@ -4034,8 +4034,8 @@ journal.window.view.thinking.label = စဉ်းစားမှု
 journal.window.view.thinking.source = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ၊ { $slot1 } လည်ပတ်ပေးသည့် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုနဲ့၊ သို့မဟုတ် ကိုယ်ပိုင်မော်ဒယ်နဲ့
 
 journal.window.view.transcripts.date.count = { $quantity ->
-   *[other] အပိုင်း { $count } ခု
-}
+    *[other] အပိုင်း { $count } ပိုင်း
+    }
 
 journal.window.view.transcripts.date.none = အပိုင်း မရှိပါ
 
@@ -4055,7 +4055,7 @@ journal.window.view.year.label = နှစ်
 
 journal.window.view.year.source = ဂျာနယ်မှာ သိမ်းထားသည့် အရာတွေကို ရေတွက်ထားသည်
 
-journal.window.year.copy.days.days = ရက်များ
+journal.window.year.copy.days.days = ရက်
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အောက်မှာ ရွေးထားသည့် အရေအတွက်အလိုက် အရောင်ပြသည်။
 
@@ -4067,7 +4067,7 @@ journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = 
 
 journal.window.year.copy.empty.nothing.here.yet = ဘာမှ မရှိသေးပါ။
 
-journal.window.year.copy.error.this.didn.t.load = ဒီအချက်အလက် ဖွင့်မရပါ။
+journal.window.year.copy.error.this.didn.t.load = ဒါကို ဖွင့်၍ မရပါ။
 
 journal.window.year.copy.find.find.a.place.or.a.name = နေရာ သို့မဟုတ် အမည် ရှာ
 

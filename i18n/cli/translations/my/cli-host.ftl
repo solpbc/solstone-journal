@@ -292,7 +292,7 @@ journal.cli.doctor.backup.invalid.history = အရန်သိမ်းမှု
 
 journal.cli.doctor.backup.paused.history = အရန်သိမ်းမှုကို { $date } မှစ၍ ရပ်ထားသည်။ { $history }
 
-journal.cli.doctor.backup.snapshot.unknown = မသိရပါ
+journal.cli.doctor.backup.snapshot.unknown = မသိရသေးပါ
 
 journal.cli.doctor.backup.status.invalid.pause = အရန်သိမ်းမှု အခြေအနေ မရနိုင်ပါ။ ခေတ္တရပ်ရန် ဆက်တင် မမှန်ပါ။
 
@@ -310,7 +310,7 @@ journal.cli.doctor.backup.status.unavailable.settings = အရန်သိမ်
 
 journal.cli.doctor.backup.status.unconfigured = အရန်သိမ်းမှုကို မသတ်မှတ်ရသေးပါ။
 
-journal.cli.doctor.brain.age.unknown = မသိရပါ
+journal.cli.doctor.brain.age.unknown = မသိရသေးပါ
 
 journal.cli.doctor.brain.no.component = မရှိပါ
 
@@ -1126,7 +1126,7 @@ journal.cli.doctor.windows.parakeet.root = ပက်ကေ့ချ်၏ bin �
 
 journal.cli.doctor.windows.parakeet.verification = လက်မှတ်ထိုးထားသော { $parakeet_name } အက်ပ်၏ ဖိုင်အစုကို အတည်ပြု၍မရပါ။ { $error }
 
-journal.cli.host.arguments.invalid = { $command }: အမှား။ အငြင်းကိန်းများ မမှန်ပါ။
+journal.cli.host.arguments.invalid = { $command }: အမှား: အဝင်တန်ဖိုးများ မမှန်ပါ
 
 journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break }ကဏ္ဍ သတ်မှတ်ချက်အားလုံးတွင် ပျောက်နေသော { $term } အထောက်အထားများကို ဖြည့်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }ဖြည့်ထားသော ကဏ္ဍ ID များကို ဒစ်ခ်ထဲ ရေးသည် (မူလမှာ အစမ်းလုပ်ဆောင်မှု){ $line_break }
 
@@ -1290,7 +1290,7 @@ journal.cli.host.config.show.source.user.toml = ကိုယ်ပိုင် �
 
 journal.cli.host.config.state.active = အသုံးပြုနေသည်
 
-journal.cli.host.config.state.not.active = အသုံးမပြုပါ
+journal.cli.host.config.state.not.active = မသုံးနေပါ
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
@@ -1954,9 +1954,9 @@ journal.cli.host.parser.convey.argument.port.must.be.between.n1.and.n65535 = { $
 
 journal.cli.host.parser.convey.the.following.arguments.are.required.port = { $command }: အမှား။ အောက်ပါ အငြင်းကိန်းများ လိုသည်။ { $flag }
 
-journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: အမှား။ မသိသော အငြင်းကိန်းများ။ { $arguments }
+journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
 
-journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: အမှား။ မသိသော အငြင်းကိန်းများ။ { $arguments }
+journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
 
 journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: အမှား။ အငြင်းကိန်း { $flag } ၏ ကိန်းပြည့်တန်ဖိုး မမှန်ပါ။ '{ $value }'
 
@@ -1966,7 +1966,7 @@ journal.cli.host.parser.grab.argument.out.expected.one.argument = { $command }: 
 
 journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: အမှား။ လမ်းကြောင်း အစိတ်အပိုင်းများသည် မှန်ကန်သော Unicode ဖြစ်ရမည်။
 
-journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: အမှား။ မသိသော အငြင်းကိန်းများ။ { $arguments }
+journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
 
 journal.cli.host.parser.mcp.activity.expected.argument.after.name = { $command }: အမှား။ { $name } နောက်တွင် အငြင်းကိန်း လိုသည်။
 
@@ -2068,13 +2068,13 @@ journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.lab
 
 journal.cli.host.parser.mcp.token.the.following.arguments.are.required.create.list.revoke = { $command }: အမှား။ အောက်ပါ အငြင်းကိန်းများ လိုသည်။ { $literal }၊ { $literal_2 }၊ { $literal_3 }
 
-journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: အမှား။ မသိသော အငြင်းကိန်းများ။ { $arguments }
+journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
 
 journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: အမှား။ ရွေးချယ်မှု { $value } မမှန်ပါ ({ $literal } ကို ရွေးပါ)။
 
 journal.cli.host.parser.spl.the.following.arguments.are.required.service = { $command }: အမှား။ အောက်ပါ အငြင်းကိန်းများ လိုသည်။ { $literal }
 
-journal.cli.host.parser.spl.unrecognized.arguments.arguments = { $command }: အမှား။ မသိသော အငြင်းကိန်းများ။ { $arguments }
+journal.cli.host.parser.spl.unrecognized.arguments.arguments = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
 
 journal.cli.host.parser.supervisor.argument.direct.port.cannot.be.repeated = { $command }: အမှား။ အငြင်းကိန်း { $flag } ကို ထပ်ပေး၍မရပါ။
 
@@ -2276,7 +2276,7 @@ journal.cli.host.service.manager.unload.stale.service = ဟောင်းနေ
 
 journal.cli.host.service.metadata = မက်တာဒေတာ။ { $error }
 
-journal.cli.host.service.open.your.journal = ဂျာနယ်ကို ဖွင့်ရန် { $url }
+journal.cli.host.service.open.your.journal = ဂျာနယ်ကို ဖွင့်ပါ: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = ဂျာနယ်ကို ဖွင့်ရန် { $open }
 
@@ -2968,7 +2968,7 @@ journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differ
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = ဂျာနယ်က အသင့်ဖြစ်ကြောင်း မပြသဖြင့် စတင်မှုကို အတည်မပြုနိုင်ပါ။ အကြောင်းရင်းကို ကြည့်ရန် `{ $command_solstone_journal_service } logs` ကို လုပ်ဆောင်ပါ။
 
-journal.cli.host.windows.service.your.journal.is.ready = ဂျာနယ် အသင့်ရှိသည်။
+journal.cli.host.windows.service.your.journal.is.ready = ဂျာနယ် အဆင်သင့် ဖြစ်ပြီ
 
 journal.cli.install.archive.binary = စုစည်းဖိုင်တွင် { $binary_name } မရှိပါ။
 
@@ -3164,7 +3164,7 @@ journal.cli.install.fit.severity.blocked = ဆက်လုပ်၍မရ
 
 journal.cli.install.fit.severity.ok = အောင်မြင်
 
-journal.cli.install.fit.severity.unknown = မသိရပါ
+journal.cli.install.fit.severity.unknown = မသိရသေးပါ
 
 journal.cli.install.fit.severity.warning = သတိပေးချက်
 
@@ -3314,7 +3314,7 @@ journal.cli.install.rfdetr.windows.executable.parent = လည်ပတ်နေ�
 
 journal.cli.install.rfdetr.windows.executable.read = လည်ပတ်နေသော ဂျာနယ်၏ လုပ်ဆောင်နိုင်သည့်ဖိုင်ကို မသတ်မှတ်နိုင်ပါ။ { $error }
 
-journal.cli.install.rfdetr.windows.package.root = ပက်ကေ့ချ်၏ bin ဖိုင်လမ်းညွှန်အတွက် ပက်ကေ့ချ် အရင်းဖိုင်လမ်းညွှန် မရှိပါ။
+journal.cli.install.rfdetr.windows.package.root = ပက်ကေ့ချ်၏ bin ဖိုင်လမ်းညွှန်အတွက် ပက်ကေ့ချ် အမြစ်ဖိုင်လမ်းညွှန် မရှိပါ။
 
 journal.cli.install.rfdetr.windows.result.limit = RF-DETR ရလဒ်က ဘိုက်ကန့်သတ်ချက် ကျော်သွားသည်။
 
@@ -3384,7 +3384,7 @@ journal.cli.install.windows.executable.parent = လည်ပတ်နေသေ�
 
 journal.cli.install.windows.executable.read = လည်ပတ်နေသော ဂျာနယ်၏ လုပ်ဆောင်နိုင်သည့်ဖိုင်ကို မသတ်မှတ်နိုင်ပါ။ { $error }
 
-journal.cli.install.windows.package.root = ပက်ကေ့ချ်၏ bin ဖိုင်လမ်းညွှန်အတွက် ပက်ကေ့ချ် အရင်းဖိုင်လမ်းညွှန် မရှိပါ။
+journal.cli.install.windows.package.root = ပက်ကေ့ချ်၏ bin ဖိုင်လမ်းညွှန်အတွက် ပက်ကေ့ချ် အမြစ်ဖိုင်လမ်းညွှန် မရှိပါ။
 
 journal.cli.install.windows.package.runtime = Windows စက်တွင်း စဉ်းစားမှု ပက်ကေ့ချ်ကို အတည်ပြုရန် Windows လည်ပတ်ပတ်ဝန်းကျင် လိုသည်။
 
