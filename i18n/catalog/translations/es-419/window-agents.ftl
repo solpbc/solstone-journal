@@ -48,13 +48,13 @@ journal.window.agents.activity.reason.index.unreadable = no se pudo leer el índ
 
 journal.window.agents.activity.reason.invalid.arguments = los argumentos de la solicitud no eran válidos para esta herramienta
 
-journal.window.agents.activity.reason.missing.activity.source = esta conexión no tiene la categoría de transcripciones o mensajes o cuerpo
+journal.window.agents.activity.reason.missing.activity.source = a esta conexión le faltan las categorías de transcripciones, mensajes, texto de pantalla, cuerpo, notas, documentos y fotos
 
 journal.window.agents.activity.reason.missing.entities = esta conexión no tiene la categoría de entidades
 
 journal.window.agents.activity.reason.missing.facets = esta conexión no tiene la categoría de facetas
 
-journal.window.agents.activity.reason.missing.search = esta conexión no tiene la categoría de transcripciones o mensajes o texto de pantalla o cuerpo o facetas o notas o documentos o calendario o lugares o fotos
+journal.window.agents.activity.reason.missing.search = esta conexión no tiene ninguna de estas categorías: transcripciones, mensajes, texto de pantalla, cuerpo, facetas, notas, documentos, calendario, lugares y fotos
 
 journal.window.agents.activity.reason.missing.segment = esta conexión no tiene la categoría de capturas de pantalla o transcripciones o mensajes o cuerpo o notas o documentos o calendario o fotos
 
@@ -72,7 +72,7 @@ journal.window.agents.activity.reason.operation.conflict = una operación con es
 
 journal.window.agents.activity.reason.original.encoding = el original del recuerdo no es UTF-8 válido
 
-journal.window.agents.activity.reason.original.unconfirmed = no se pudieron volver a confirmar los originales de los recuerdos antes de liberarlos
+journal.window.agents.activity.reason.original.unconfirmed = no se pudieron volver a confirmar los originales de los recuerdos antes de enviarlos
 
 journal.window.agents.activity.reason.outside.permission = la solicitud estaba fuera del permiso de esta conexión
 
@@ -116,7 +116,7 @@ journal.window.agents.activity.reason.record.read = no se pudo leer el registro 
 
 journal.window.agents.activity.reason.record.validation = falló la validación del registro del recuerdo
 
-journal.window.agents.activity.reason.reference.missing = la referencia no se resolvió en nada que esta conexión pueda leer
+journal.window.agents.activity.reason.reference.missing = la referencia no apunta a nada que esta conexión pueda leer
 
 journal.window.agents.activity.reason.reservation.publication = no se pudo publicar la reserva del recuerdo
 
@@ -138,7 +138,7 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
 
 journal.window.agents.button.label.apply = aplicar
 
-journal.window.agents.button.label.bring.my.address.back = traer de vuelta mi dirección
+journal.window.agents.button.label.bring.my.address.back = recuperar mi dirección
 
 journal.window.agents.button.label.change.what.it.may.see = cambiar lo que puede ver
 
@@ -192,7 +192,7 @@ journal.window.agents.button.label.show.older = mostrar anteriores
 
 journal.window.agents.button.label.trust.it.again = confiar de nuevo
 
-journal.window.agents.button.label.try.again = vuelve a intentarlo
+journal.window.agents.button.label.try.again = reintentar
 
 journal.window.agents.button.label.turn.it.on = activarlo
 
@@ -216,7 +216,7 @@ journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = el
 
 journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = este nombre es un CNAME. reemplázalo con un registro A para tu servidor.
 
-journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = tu diario no pudo revisar el DNS hace un momento. lo intenta de nuevo.
+journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = tu diario no pudo revisar el DNS justo ahora. lo volverá a intentar.
 
 journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = la revisión de DNS tardó demasiado. lo intenta de nuevo.
 
@@ -232,7 +232,7 @@ journal.window.agents.byo.host.ready = { $domain } está listo.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = tu diario todavía no tiene su certificado.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = tu dirección conecta con tu diario por tu servidor. esta revisión corre desde este dispositivo, así que si un agente todavía no puede conectarse, revisa el firewall de tu servidor.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = tu dirección conecta con tu diario a través de tu servidor. la revisión se hace desde este dispositivo. si un agente todavía no puede conectarse, revisa el firewall de tu servidor.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = tu dirección todavía no conecta con tu diario. revisa que el puerto 443 esté abierto en tu servidor y en el firewall de tu proveedor.
 
@@ -334,9 +334,9 @@ journal.window.agents.connection.activity.row.partial.last = { $quantity ->
 
 journal.window.agents.connection.again.action = conectar { $agent_name } de nuevo
 
-journal.window.agents.connection.again.instructions = ¿configurar { $agent_name } de nuevo, o lo moviste a otro dispositivo? conéctalo de nuevo desde aquí y sigue siendo este agente, con sus recuerdos y lo que puede ver. el que está conectado ahora deja de funcionar una vez que el nuevo se conecta.
+journal.window.agents.connection.again.instructions = ¿volviste a configurar { $agent_name } o lo moviste a otro dispositivo? vuelve a conectarlo aquí para conservar el mismo agente, sus recuerdos y lo que puede ver. el que está conectado ahora deja de funcionar cuando se conecta el nuevo.
 
-journal.window.agents.connection.agents.on.this.device.and.through = los agentes en este dispositivo, y a través de solstone.me, siguen funcionando.
+journal.window.agents.connection.agents.on.this.device.and.through = los agentes de este dispositivo y los que se conectan por solstone.me siguen funcionando.
 
 journal.window.agents.connection.agents.on.this.device.keep.working = los agentes en este dispositivo siguen funcionando.
 
@@ -346,7 +346,7 @@ journal.window.agents.connection.disconnect.agent.confirmation = ¿desconectar e
 
 journal.window.agents.connection.domain = tu dominio
 
-journal.window.agents.connection.former.heading = { $agent_name } fue desconectado.
+journal.window.agents.connection.former.heading = se desconectó a { $agent_name }.
 
 journal.window.agents.connection.label.unnamed = agente conectado
 
@@ -392,14 +392,14 @@ journal.window.agents.connection.request.waiting = todavía no hay nada. pídele
 
 journal.window.agents.connection.resume.named = reanudar { $agent_name }
 
-journal.window.agents.connection.revoke.key.confirmation = ¿revocar esta clave? lo que ya leyó se queda con ella. su actividad y sus recuerdos se quedan en tu diario.
+journal.window.agents.connection.revoke.key.confirmation = ¿revocar esta clave? el agente conserva lo que ya leyó. su actividad y sus recuerdos se quedan en tu diario.
 
 journal.window.agents.connection.route = { $route ->
     [local] se conecta en el dispositivo que ejecuta tu diario.
     [lan] se conecta en tu red.
     [relay] se conecta a través de solstone.me.
     [byo] se conecta a través de tu propio dominio.
-   *[other] se conecta .
+   *[other] se conecta.
     }
 
 journal.window.agents.connection.solstone.me.address.returned = tu dirección de solstone.me { $address } volvió a este diario el { $returned_at }. si no fuiste tú, avisa a soporte en el portal de servicios. si un agente no puede conectar con tu diario, conéctalo de nuevo con un código de vinculación nuevo.
@@ -426,7 +426,7 @@ journal.window.agents.disclosure.label.about.this.address = acerca de esta direc
 
 journal.window.agents.disclosure.label.certificate.fingerprint = huella del certificado
 
-journal.window.agents.disclosure.label.forward.port.yourself.instead = reenviar el puerto 443 tú mismo, en su lugar
+journal.window.agents.disclosure.label.forward.port.yourself.instead = reenviar el puerto 443 por tu cuenta
 
 journal.window.agents.disclosure.label.how.this.is.protected = cómo se protege esto
 
@@ -489,9 +489,9 @@ journal.window.agents.local.addresses.one.taken = activado, pero otra cosa tiene
 journal.window.agents.local.taken.address.warning = otra cosa en este dispositivo está usando { $address }. un agente que usa esa dirección conecta con lo que esté ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $address }, y cierra cualquiera que esté abierta.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-    [one] otra cosa en este dispositivo está usando esta dirección. un agente que usa una conecta con lo que esté ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
-    [many] otra cosa en este dispositivo está usando estas direcciones. un agente que usa una conecta con lo que esté ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
-   *[other] otra cosa en este dispositivo está usando estas direcciones. un agente que usa una conecta con lo que esté ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
+    [one] otra cosa en este dispositivo está usando esta dirección. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
+    [many] otra cosa en este dispositivo está usando estas direcciones. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
+   *[other] otra cosa en este dispositivo está usando estas direcciones. un agente que usa esa dirección conecta con lo que haya ahí, no con tu diario. puede ser un diario bajo otro inicio de sesión en este dispositivo, o un programa que se hace pasar por tu diario. hasta que esto se aclare, no ingreses un código de vinculación en una página abierta a través de { $addresses }. si hay una abierta, ciérrala.
     }
 
 journal.window.agents.memories.agent.heading = recuerdos de { $agent_name }
@@ -504,7 +504,7 @@ journal.window.agents.memory.agent.disconnected.lead = { $agent_name } ya no est
 
 journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } ya no está conectado. sus recuerdos se quedan en tu diario hasta que los elimines. tu diario no los revisa.
 
-journal.window.agents.memory.agent.saved.lead = lo que { $agent_name } guardó, en sus propias palabras. tu diario los conserva tal como están escritos y no los revisa.
+journal.window.agents.memory.agent.saved.lead = lo que guardó { $agent_name }, en sus propias palabras. tu diario conserva estos recuerdos tal como se escribieron y no los revisa.
 
 journal.window.agents.memory.disconnected.count = { $quantity ->
     [one] ya no está conectado · { $count } recuerdo
@@ -530,7 +530,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
    *[other] puede recordar sus { $count } recuerdos.
     }
 
-journal.window.agents.memory.receipt.erase.day = se borra { $erase_day } a menos que lo recuperes.
+journal.window.agents.memory.receipt.erase.day = se borra el { $erase_day } a menos que lo recuperes.
 
 journal.window.agents.memory.receipt.erase.failed = no se pudo borrar ese recuerdo
 
@@ -594,7 +594,7 @@ journal.window.agents.option.label.all.agents = todos los agentes
 
 journal.window.agents.option.label.any.tool = cualquier herramienta
 
-journal.window.agents.option.label.any.way = cualquier forma
+journal.window.agents.option.label.any.way = cualquier resultado
 
 journal.window.agents.option.label.only.facets.you.choose = solo las facetas que eliges
 
@@ -602,9 +602,9 @@ journal.window.agents.option.label.your.whole.journal = tu diario completo
 
 journal.window.agents.page.heading.agents = agentes
 
-journal.window.agents.pair.again.check.agent = ingresa el código en esa página, revisa que nombre a { $agent_name }, y conecta.
+journal.window.agents.pair.again.check.agent = ingresa el código en esa página, revisa que aparezca { $agent_name } y conecta el agente.
 
-journal.window.agents.pair.again.check.agent.mark = ingresa el código en esa página, revisa que nombre a { $agent_name }{ $agent_key }, y conecta.
+journal.window.agents.pair.again.check.agent.mark = ingresa el código en esa página, revisa que aparezca { $agent_name }{ $agent_key } y conecta el agente.
 
 journal.window.agents.pair.again.heading = conectar { $agent_name } de nuevo
 
@@ -616,7 +616,7 @@ journal.window.agents.pair.again.replaces.current = conserva sus recuerdos y lo 
 
 journal.window.agents.pair.chatgpt.add.server = en chatgpt.com, abre { $plugins_start }Plugins{ $plugins_end }, elige { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, pega la dirección, elige { $authorization_start }OAuth{ $authorization_end }, luego { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = después funciona en tus chats, y en un dot si usas uno. un servidor MCP agregado en la configuración de la app de escritorio de ChatGPT solo funciona en Codex.
+journal.window.agents.pair.chatgpt.availability = después funciona en tus chats y también en tu dot, si usas uno. un servidor MCP agregado desde la configuración de la app de escritorio de ChatGPT solo funciona en Codex.
 
 journal.window.agents.pair.claude.code.configure = ejecuta { $command } { $copy_button } y luego, en Claude Code, escribe { $menu_command }, elige { $server } y autentícate.
 
@@ -674,7 +674,7 @@ journal.window.agents.permission.kind.facets.description = descripciones de face
 
 journal.window.agents.permission.kind.facets.label = resúmenes
 
-journal.window.agents.permission.kind.messages.description = palabras escritas y enviadas en chats y chats de IA que importaste, y detalles sacados de esas palabras. un agente necesita transcripciones y mensajes para leer una conversación cuando tu diario no puede distinguir si se habló o se escribió.
+journal.window.agents.permission.kind.messages.description = texto escrito y enviado en chats y chats de IA importados y en correos que elegiste conservar, y detalles extraídos de ese texto. solo se incluyen los nombres de los adjuntos de correo, sin su contenido. si tu diario no distingue si una conversación fue hablada o escrita, el agente necesita acceso a las transcripciones y a los mensajes para leerla.
 
 journal.window.agents.permission.kind.messages.label = mensajes
 
@@ -694,7 +694,7 @@ journal.window.agents.permission.kind.profile.pics.description = la imagen que t
 
 journal.window.agents.permission.kind.profile.pics.label = fotos de perfil
 
-journal.window.agents.permission.kind.screen.text.description = texto y resúmenes de tus pantallas y de la terminal, con la hora cuando está disponible. el texto visible puede incluir contraseñas u otros secretos. tus reglas de redacción no se aplican a ese texto.
+journal.window.agents.permission.kind.screen.text.description = texto y resúmenes de tus pantallas y la terminal, con horas si están disponibles. el texto visible puede incluir contraseñas u otros secretos. tus reglas para ocultar información no se aplican a ese texto.
 
 journal.window.agents.permission.kind.screen.text.label = texto de pantalla
 
@@ -714,7 +714,7 @@ journal.window.agents.permission.places.precision.full.description = nombres de 
 
 journal.window.agents.permission.places.precision.full.label = ubicaciones exactas
 
-journal.window.agents.permission.places.precision.heading = detalle de la ubicación cuando lugares está activado
+journal.window.agents.permission.places.precision.heading = detalle de ubicación cuando la opción "lugares" está activada
 
 journal.window.agents.permission.places.precision.names.description = nombres de lugares, nombres de áreas y horas, sin coordenadas ni celdas de cuadrícula.
 
@@ -764,7 +764,7 @@ journal.window.agents.section.heading.what.was.released = qué se entregó
 
 journal.window.agents.section.heading.your.agents = tus agentes
 
-journal.window.agents.service.account.changed = { $slot1 } ata tu dirección a otra copia de este diario, así que la dirección sigue desactivada aquí. esto pasa cuando un diario se restaura o se configura de nuevo. tráela de vuelta aquí, y la otra copia deja de usarla.
+journal.window.agents.service.account.changed = { $slot1 } vincula tu dirección a otra copia de este diario, así que la dirección sigue desactivada aquí. esto pasa cuando se restaura o se vuelve a configurar un diario. recupérala aquí y la otra copia dejará de usarla.
 
 journal.window.agents.service.address.not.ready = tu dirección de { $slot1 } todavía no está lista. tu diario sigue intentándolo por sí solo.
 
@@ -840,7 +840,7 @@ journal.window.agents.status.text.couldn.t.start.turning.on.solstone = no se pud
 
 journal.window.agents.status.text.enter.your.journal.s.address.first = ingresa primero la dirección de tu diario
 
-journal.window.agents.status.text.nothing.was.released.the.request.was = no se entregó nada. la solicitud fue permitida y nada dentro del alcance coincidió con ella.
+journal.window.agents.status.text.nothing.was.released.the.request.was = no se entregó nada. la solicitud estaba permitida, pero no hubo coincidencias en el alcance autorizado.
 
 journal.window.agents.status.text.off = desactivado
 
@@ -876,7 +876,7 @@ journal.window.agents.status.text.on.reachable.from.anywhere = activado, se pued
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = activado, reabriendo las direcciones de tu diario
 
-journal.window.agents.status.text.open.for.request.and.result.details = abierto para los detalles de la solicitud y el resultado
+journal.window.agents.status.text.open.for.request.and.result.details = abre para ver los detalles de la solicitud y el resultado
 
 journal.window.agents.status.text.setting.up = configurando
 
@@ -886,15 +886,15 @@ journal.window.agents.status.text.solstone.me.isn.t.reachable.right = no se pued
 
 journal.window.agents.status.text.solstone.me.isn.t.working.on = solstone.me no funciona en este diario.
 
-journal.window.agents.status.text.solstone.me.ties.your.address.to = solstone.me ata tu dirección a otra copia de este diario, así que la dirección sigue desactivada aquí.
+journal.window.agents.status.text.solstone.me.ties.your.address.to = solstone.me vincula tu dirección a otra copia de este diario, así que la dirección sigue desactivada aquí.
 
 journal.window.agents.status.text.that.change.did.not.finish = ese cambio no terminó
 
-journal.window.agents.status.text.the.journal.did.not.return.its = el diario no devolvió su estado de agente.
+journal.window.agents.status.text.the.journal.did.not.return.its = el diario no devolvió el estado de sus agentes.
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = la solicitud se registró, pero su resultado no se confirmó.
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = la solicitud se registró, pero su resultado no se confirmó. puede que un guardado de recuerdo ya esté almacenado.
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = la solicitud se registró, pero su resultado no se confirmó. es posible que el recuerdo ya se haya guardado.
 
 journal.window.agents.status.text.the.result.details.are.below = los detalles del resultado están abajo.
 
@@ -940,7 +940,7 @@ journal.window.agents.trash.copy.open.trash.open.trash = abrir la papelera
 
 journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = sale de tu diario ahora y no se puede recuperar.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y espera en la papelera, y después se borra. puedes recuperarlo hasta entonces.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = sale de tu diario ahora y se queda en la papelera hasta que se borre. puedes recuperarlo hasta entonces.
 
 journal.window.agents.trash.copy.recover.recover = recuperar
 
@@ -998,11 +998,11 @@ journal.window.agents.visible.text.both.records.found = se encontraron ambos reg
 
 journal.window.agents.visible.text.can.suggest.corrections = puede sugerir correcciones
 
-journal.window.agents.visible.text.certificates.are.rationed.each.week.and = los certificados se racionan cada semana, y los de esta semana se han agotado. tu diario vuelve a intentarlo por sí solo.
+journal.window.agents.visible.text.certificates.are.rationed.each.week.and = hay un límite semanal de certificados y ya se alcanzó el de esta semana. tu diario lo vuelve a intentar por sí solo.
 
 journal.window.agents.visible.text.check.the.address.starts.with = revisa que la dirección empiece con
 
-journal.window.agents.visible.text.connect.one.to.let.it.search = conecta uno para que busque y lea tu diario, dentro de lo que eliges.
+journal.window.agents.visible.text.connect.one.to.let.it.search = conecta un agente para que pueda buscar y leer lo que le permitas de tu diario.
 
 journal.window.agents.visible.text.copied = copiado
 
@@ -1016,7 +1016,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = todo age
 
 journal.window.agents.visible.text.facets = facetas
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = termina de activarlo en el portal de servicios, y tu diario lo toma por sí solo. revisa aproximadamente cada cinco minutos.
+journal.window.agents.visible.text.finish.turning.it.on.in.the = termina de activarlo en el portal de servicios y tu diario lo detectará por sí solo. lo revisa aproximadamente cada cinco minutos.
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = desde el dispositivo que ejecuta tu diario
 
@@ -1084,7 +1084,7 @@ journal.window.agents.visible.text.the.address.and.your.agents.are = la direcci�
 
 journal.window.agents.visible.text.the.address.is.eight.random.characters = la dirección es de ocho caracteres al azar, sin nada tuyo en ellos. como obtiene un certificado real, queda escrita en los registros públicos de certificados. ese registro es permanente, y muestra que existió una dirección, no de quién.
 
-journal.window.agents.visible.text.the.address.s.certificate.is.past = el certificado de la dirección ya pasó su ventana de renovación y su renovación todavía no se completó. tu diario sigue intentándolo por sí solo. si el certificado vence primero, los agentes verán una advertencia de su lado.
+journal.window.agents.visible.text.the.address.s.certificate.is.past = ya pasó el plazo de renovación del certificado de la dirección y todavía no se ha renovado. tu diario sigue intentándolo por sí solo. si el certificado vence antes de que se renueve, los agentes mostrarán una advertencia.
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = el navegador de ese dispositivo abre la página de tu diario. puede advertir sobre el certificado, a menos que hayas confiado en la CA de LAN de tu diario ahí.
 
@@ -1232,7 +1232,7 @@ journal.window.agents.window.explanation.connecting.to.the.relay = conectando co
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = elimina primero el registro A en tu host de DNS, luego el registro CAA, o los dos juntos. no dejes el registro A apuntando a un servidor que ya no tienes.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obteniendo un certificado para ella. su clave nunca sale de este dispositivo.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obteniendo un certificado para la dirección (menos de un minuto). su clave nunca sale de este dispositivo.
 
 journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obteniendo el certificado. su clave nunca sale de este dispositivo.
 
@@ -1552,7 +1552,7 @@ journal.window.stats.backlog.reason.sensed = se recibió, todavía sin razonar
 
 journal.window.stats.backlog.reason.unattempted = todavía no se miró
 
-journal.window.stats.backlog.redo.confirm = ¿rehacer este día completo desde cero? esto repite el procesamiento ya completado, así que va a tardar más.
+journal.window.stats.backlog.redo.confirm = ¿rehacer los textos de este día? tus grabaciones, transcripciones, etiquetas de hablantes y cambios guardados se mantienen. se vuelven a escribir las actividades, experiencias, resúmenes y el informe diario con el modelo que elegiste.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] { $count } paso restante
@@ -2582,7 +2582,7 @@ journal.window.thinking.lane.sub.on.your.journal.s.computer = en la computadora 
 
 journal.window.thinking.lane.sub.operated.by.sol.pbc = operado por { $slot1 }
 
-journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = tu clave, o tu propio endpoint
+journal.window.thinking.lane.sub.your.key.or.your.own.endpoint = plan de ChatGPT, clave de proveedor o endpoint
 
 journal.window.thinking.lane.switch.byo = el procesamiento va a usar tu propio modelo. { $saved_setup } sigue aquí.
 
@@ -2874,7 +2874,7 @@ journal.window.thinking.status.off = desactivado
 
 journal.window.thinking.status.text.about.older.days = sobre días anteriores
 
-journal.window.thinking.status.text.add.a.key.or.endpoint = agregar una clave o un endpoint →
+journal.window.thinking.status.text.add.a.key.or.endpoint = o usar una clave o un endpoint →
 
 journal.window.thinking.status.text.continue.in.browser = continuar en el navegador →
 
@@ -2904,7 +2904,7 @@ journal.window.thinking.status.text.pick.a.different.provider = ‹ elegir otro 
 
 journal.window.thinking.status.text.pick.one.of.these.or.choose = elige una de estas, o elige más tarde.
 
-journal.window.thinking.status.text.pick.one.use.local.when.it = elige una: usa local cuando esté listo, o trae el tuyo.
+journal.window.thinking.status.text.pick.one.use.local.when.it = elige una opción: usa el modelo local en la computadora de tu diario, usa el procesamiento confidencial o conecta tu propio modelo.
 
 journal.window.thinking.status.text.recent.days = días recientes
 
@@ -2944,7 +2944,7 @@ journal.window.thinking.sub.couldn.t.check.local.setup = no se pudo revisar la c
 
 journal.window.thinking.sub.couldn.t.get.local.thinking.ready = no se pudo preparar el razonamiento local
 
-journal.window.thinking.sub.local.setup.is.not.finished.yet = la configuración local todavía no está terminada
+journal.window.thinking.sub.local.setup.is.not.finished.yet = falta completar la configuración local
 
 journal.window.thinking.sub.local.thinking.isn.t.ready.yet = el razonamiento local todavía no está listo
 
