@@ -28,7 +28,7 @@ pub async fn merge_names(
         Ok(body) => body,
         Err(response) => return response,
     };
-    let Some(alias) = body.get("alias").and_then(Value::as_str) else {
+    let Some(alias) = body.get("alias").and_then(Value::as_str).map(str::to_owned) else {
         return err(
             locale,
             "missing_required_field",
@@ -36,7 +36,11 @@ pub async fn merge_names(
             StatusCode::BAD_REQUEST,
         );
     };
-    let Some(canonical) = body.get("canonical").and_then(Value::as_str) else {
+    let Some(canonical) = body
+        .get("canonical")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+    else {
         return err(
             locale,
             "missing_required_field",
@@ -44,100 +48,106 @@ pub async fn merge_names(
             StatusCode::BAD_REQUEST,
         );
     };
-    match solstone_core_speaker_resolve::bootstrap::merge_names(&root.0, alias, canonical) {
-        Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::Ambiguous {
-            field,
-            ambiguity_id,
-            candidates,
-        }) => err_value(
-            locale,
-            "speaker_command_failed",
-            json!({"field":field,"ambiguity_id":ambiguity_id,"candidates":format!("{candidates:?}")}),
-            StatusCode::BAD_REQUEST,
-        ),
-        Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::AliasNotFound) => {
-            err(locale, "speaker_not_found", "alias", StatusCode::NOT_FOUND)
-        }
-        Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::CanonicalNotFound) => err(
-            locale,
-            "speaker_not_found",
-            "canonical",
-            StatusCode::NOT_FOUND,
-        ),
-        Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::SameEntity {
-            entity_id,
-        }) => err(
-            locale,
-            "invalid_request_value",
-            &entity_id,
-            StatusCode::BAD_REQUEST,
-        ),
-        Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::PrincipalEntity {
-            entity_id,
-        }) => err(
-            locale,
-            "principal_entity_protected",
-            &entity_id,
-            StatusCode::BAD_REQUEST,
-        ),
-        Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::Ready {
-            alias_entity_id,
-            canonical_entity_id,
-        }) => {
-            if body.get("commit").and_then(Value::as_bool) != Some(true) {
-                return match solstone_core_entity::preview_entity_merge(
+    let commit = body.get("commit").and_then(Value::as_bool) == Some(true);
+    crate::speakers::run_blocking(move || {
+        match solstone_core_speaker_resolve::bootstrap::merge_names(&root.0, &alias, &canonical) {
+            Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::Ambiguous {
+                field,
+                ambiguity_id,
+                candidates,
+            }) => err_value(
+                locale,
+                "speaker_command_failed",
+                json!({"field":field,"ambiguity_id":ambiguity_id,"candidates":format!("{candidates:?}")}),
+                StatusCode::BAD_REQUEST,
+            ),
+            Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::AliasNotFound) => {
+                err(locale, "speaker_not_found", "alias", StatusCode::NOT_FOUND)
+            }
+            Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::CanonicalNotFound) => {
+                err(
+                    locale,
+                    "speaker_not_found",
+                    "canonical",
+                    StatusCode::NOT_FOUND,
+                )
+            }
+            Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::SameEntity {
+                entity_id,
+            }) => err(
+                locale,
+                "invalid_request_value",
+                &entity_id,
+                StatusCode::BAD_REQUEST,
+            ),
+            Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::PrincipalEntity {
+                entity_id,
+            }) => err(
+                locale,
+                "principal_entity_protected",
+                &entity_id,
+                StatusCode::BAD_REQUEST,
+            ),
+            Ok(solstone_core_speaker_resolve::bootstrap::MergeNamesOutcome::Ready {
+                alias_entity_id,
+                canonical_entity_id,
+            }) => {
+                if !commit {
+                    return match solstone_core_entity::preview_entity_merge(
+                        &root.0,
+                        &alias_entity_id,
+                        &canonical_entity_id,
+                        solstone_core_entity::EntityMergeOptions {
+                            keep_source_as_aka: true,
+                        },
+                    ) {
+                        Ok(preview) => {
+                            Json(json!({"status": "preview", "preview": preview})).into_response()
+                        }
+                        Err(error) => merge_error(locale, error),
+                    };
+                }
+                let encoder = encoder();
+                match solstone_core_entity::commit_entity_merge(
                     &root.0,
                     &alias_entity_id,
                     &canonical_entity_id,
                     solstone_core_entity::EntityMergeOptions {
                         keep_source_as_aka: true,
                     },
+                    &encoder,
                 ) {
-                    Ok(preview) => {
-                        Json(json!({"status": "preview", "preview": preview})).into_response()
+                    Ok(report) => {
+                        let counts = &report.counts;
+                        Json(json!({
+                            "merged": true,
+                            "alias": alias,
+                            "alias_id": alias_entity_id,
+                            "canonical_name": canonical,
+                            "canonical_id": canonical_entity_id,
+                            "akas_added": report.aliases_added,
+                            "voiceprints_merged": counts.pointer("/voiceprints/added").and_then(Value::as_u64),
+                            "voiceprints_total": counts.pointer("/voiceprints/target_total").and_then(Value::as_u64),
+                            "facets_merged": counts.pointer("/facets/merged").and_then(Value::as_u64),
+                            "facets_moved": counts.pointer("/facets/moved").and_then(Value::as_u64),
+                            "segments_scanned": counts.pointer("/segments/files_scanned").and_then(Value::as_u64),
+                            "labels_rewritten": counts.pointer("/segments/labels_rewritten").and_then(Value::as_u64),
+                            "corrections_rewritten": counts.pointer("/segments/corrections_rewritten").and_then(Value::as_u64),
+                            "errors": counts.pointer("/segments/errors").cloned().unwrap_or_else(|| json!([])),
+                        })).into_response()
                     }
                     Err(error) => merge_error(locale, error),
-                };
-            }
-            let encoder = encoder();
-            match solstone_core_entity::commit_entity_merge(
-                &root.0,
-                &alias_entity_id,
-                &canonical_entity_id,
-                solstone_core_entity::EntityMergeOptions {
-                    keep_source_as_aka: true,
-                },
-                &encoder,
-            ) {
-                Ok(report) => {
-                    let counts = &report.counts;
-                    Json(json!({
-                        "merged": true,
-                        "alias": alias,
-                        "alias_id": alias_entity_id,
-                        "canonical_name": canonical,
-                        "canonical_id": canonical_entity_id,
-                        "akas_added": report.aliases_added,
-                        "voiceprints_merged": counts.pointer("/voiceprints/added").and_then(Value::as_u64),
-                        "voiceprints_total": counts.pointer("/voiceprints/target_total").and_then(Value::as_u64),
-                        "facets_merged": counts.pointer("/facets/merged").and_then(Value::as_u64),
-                        "facets_moved": counts.pointer("/facets/moved").and_then(Value::as_u64),
-                        "segments_scanned": counts.pointer("/segments/files_scanned").and_then(Value::as_u64),
-                        "labels_rewritten": counts.pointer("/segments/labels_rewritten").and_then(Value::as_u64),
-                        "corrections_rewritten": counts.pointer("/segments/corrections_rewritten").and_then(Value::as_u64),
-                        "errors": counts.pointer("/segments/errors").cloned().unwrap_or_else(|| json!([])),
-                    })).into_response()
                 }
-                Err(error) => merge_error(locale, error),
             }
+            Err(error) => err(
+                locale,
+                "speaker_command_failed",
+                &error.to_string(),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            ),
         }
-        Err(error) => err(
-            locale,
-            "speaker_command_failed",
-            &error.to_string(),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        ),
-    }
+    })
+    .await
 }
 
 pub async fn link_import(
@@ -154,6 +164,7 @@ pub async fn link_import(
         .get("name")
         .and_then(Value::as_str)
         .filter(|value| !value.is_empty())
+        .map(str::to_owned)
     else {
         return err(
             locale,
@@ -166,6 +177,7 @@ pub async fn link_import(
         .get("entity_id")
         .and_then(Value::as_str)
         .filter(|value| !value.is_empty())
+        .map(str::to_owned)
     else {
         return err(
             locale,
@@ -174,88 +186,9 @@ pub async fn link_import(
             StatusCode::BAD_REQUEST,
         );
     };
-    let entities = match solstone_core_entity::load_all_journal_entities(&root.0) {
-        Ok(entities) => entities,
-        Err(error) => {
-            return err(
-                locale,
-                "entity_operation_failed",
-                &error.to_string(),
-                StatusCode::INTERNAL_SERVER_ERROR,
-            );
-        }
-    };
-    let Some(target) = entities.iter().find(|entity| entity.id == entity_id) else {
-        return err(locale, "entity_not_found", entity_id, StatusCode::NOT_FOUND);
-    };
-    let candidates = entities
-        .iter()
-        .filter(|entity| entity.id != entity_id)
-        .map(
-            |entity| solstone_core_entity_matching::EntityNameCandidate {
-                id: Some(entity.id.clone()),
-                name: entity
-                    .value
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned(),
-                aka: entity
-                    .value
-                    .get("aka")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .map(str::to_owned)
-                    .collect(),
-                emails: entity
-                    .value
-                    .get("emails")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .map(str::to_owned)
-                    .collect(),
-            },
-        )
-        .collect::<Vec<_>>();
-    if matches!(
-        solstone_core_entity_matching::find_matching_entity_detailed(name, &candidates, 90.0),
-        solstone_core_entity_matching::EntityNameMatchOutcome::Matched { .. }
-            | solstone_core_entity_matching::EntityNameMatchOutcome::Ambiguous { .. }
-    ) {
-        return err(locale, "entity_alias_conflict", name, StatusCode::CONFLICT);
-    }
-    let mut identity = target.value.clone();
-    let object = identity
-        .as_object_mut()
-        .expect("journal identity is an object");
-    let mut aka = object
-        .get("aka")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    let already_present = aka.iter().any(|value| value.as_str() == Some(name));
-    if !already_present {
-        aka.push(json!(name));
-        aka.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
-        object.insert("aka".to_owned(), Value::Array(aka));
-        object.insert(
-            "updated_at".to_owned(),
-            json!(Timestamp::now().as_millisecond()),
-        );
-        match solstone_core_entity::save_entity_identity(&root.0, entity_id, &identity, None) {
-            Ok(_) => {}
-            // A hidden entity keeps the names it was hidden with: the link is
-            // skipped, and nothing was written.
-            Err(solstone_core_entity::EntityWriteError::EntityHidden { .. }) => {
-                return Json(
-                    json!({"linked":false,"entity_id":entity_id,"skipped":"entity_hidden"}),
-                )
-                .into_response();
-            }
+    crate::speakers::run_blocking(move || {
+        let entities = match solstone_core_entity::load_all_journal_entities(&root.0) {
+            Ok(entities) => entities,
             Err(error) => {
                 return err(
                     locale,
@@ -264,9 +197,91 @@ pub async fn link_import(
                     StatusCode::INTERNAL_SERVER_ERROR,
                 );
             }
+        };
+        let Some(target) = entities.iter().find(|entity| entity.id == entity_id) else {
+            return err(locale, "entity_not_found", &entity_id, StatusCode::NOT_FOUND);
+        };
+        let candidates = entities
+            .iter()
+            .filter(|entity| entity.id != entity_id)
+            .map(
+                |entity| solstone_core_entity_matching::EntityNameCandidate {
+                    id: Some(entity.id.clone()),
+                    name: entity
+                        .value
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned(),
+                    aka: entity
+                        .value
+                        .get("aka")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(Value::as_str)
+                        .map(str::to_owned)
+                        .collect(),
+                    emails: entity
+                        .value
+                        .get("emails")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(Value::as_str)
+                        .map(str::to_owned)
+                        .collect(),
+                },
+            )
+            .collect::<Vec<_>>();
+        if matches!(
+            solstone_core_entity_matching::find_matching_entity_detailed(&name, &candidates, 90.0),
+            solstone_core_entity_matching::EntityNameMatchOutcome::Matched { .. }
+                | solstone_core_entity_matching::EntityNameMatchOutcome::Ambiguous { .. }
+        ) {
+            return err(locale, "entity_alias_conflict", &name, StatusCode::CONFLICT);
         }
-    }
-    Json(json!({"linked":true,"entity_id":entity_id,"name_added":name,"already_present":already_present})).into_response()
+        let mut identity = target.value.clone();
+        let object = identity
+            .as_object_mut()
+            .expect("journal identity is an object");
+        let mut aka = object
+            .get("aka")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let already_present = aka.iter().any(|value| value.as_str() == Some(name.as_str()));
+        if !already_present {
+            aka.push(json!(name));
+            aka.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
+            object.insert("aka".to_owned(), Value::Array(aka));
+            object.insert(
+                "updated_at".to_owned(),
+                json!(Timestamp::now().as_millisecond()),
+            );
+            match solstone_core_entity::save_entity_identity(&root.0, &entity_id, &identity, None) {
+                Ok(_) => {}
+                // A hidden entity keeps the names it was hidden with: the link is
+                // skipped, and nothing was written.
+                Err(solstone_core_entity::EntityWriteError::EntityHidden { .. }) => {
+                    return Json(
+                        json!({"linked":false,"entity_id":entity_id,"skipped":"entity_hidden"}),
+                    )
+                    .into_response();
+                }
+                Err(error) => {
+                    return err(
+                        locale,
+                        "entity_operation_failed",
+                        &error.to_string(),
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                    );
+                }
+            }
+        }
+        Json(json!({"linked":true,"entity_id":entity_id,"name_added":name,"already_present":already_present})).into_response()
+    })
+    .await
 }
 
 async fn json_body(locale: &str, request: Request) -> Result<Value, Response> {

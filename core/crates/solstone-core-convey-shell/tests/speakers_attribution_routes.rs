@@ -1544,11 +1544,49 @@ async fn propagation_keeps_owner_reconfiguration_outside_the_operation_boundary(
         json!({"labels":[{"sentence_id":1,"speaker":"legacy","confidence":"medium","method":"acoustic"}]}),
         unit(0.0, 1.0),
     );
+    let labels_path = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join(SEGMENT)
+        .join("talents/speaker_labels.json");
 
-    // The route is synchronous after parsing, so this holds the same reentrant lock
-    // around the exact helper, segment writes, and action append that the route uses.
-    let trust =
-        solstone_core_entity::hold_entity_trust_lock(&journal.0).expect("hold entity trust lock");
+    // Hold the segment's labels lock so committed propagation pauses mid-operation
+    // while its own blocking thread holds the real entity trust lock.
+    let labels_lock = solstone_core_journal_io::hold_lock(
+        &labels_path,
+        solstone_core_journal_io::LockOptions::default(),
+    )
+    .expect("hold labels lock");
+    let propagate_root = journal.0.clone();
+    let propagate_task = tokio::spawn(async move {
+        call(
+            router(propagate_root),
+            "/app/speakers/api/propagate-correction",
+            json!({"old_speaker":"legacy","new_speaker":"new","commit":true}),
+        )
+        .await
+    });
+
+    let trust_lock_path = journal.0.join("health/locks/entity-trust");
+    let probe_options = solstone_core_journal_io::LockOptions {
+        timeout: StdDuration::from_millis(1),
+        poll_interval: StdDuration::from_millis(1),
+        mode: None,
+    };
+    let acquired_deadline = std::time::Instant::now() + StdDuration::from_secs(5);
+    loop {
+        if solstone_core_journal_io::hold_lock(&trust_lock_path, probe_options).is_err() {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < acquired_deadline,
+            "committed propagation did not acquire entity trust lock within 5 s"
+        );
+        tokio::time::sleep(StdDuration::from_millis(5)).await;
+    }
+
     let root = journal.0.clone();
     let (started_sender, started_receiver) = mpsc::channel();
     let (changed_sender, changed_receiver) = mpsc::channel();
@@ -1567,43 +1605,27 @@ async fn propagation_keeps_owner_reconfiguration_outside_the_operation_boundary(
     });
     started_receiver
         .recv_timeout(StdDuration::from_secs(1))
-        .expect("reconfiguration starts before propagation");
-
-    let (status, applied) = call(
-        router(journal.0.clone()),
-        "/app/speakers/api/propagate-correction",
-        json!({"old_speaker":"legacy","new_speaker":"new","commit":true}),
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{applied}");
-    assert_eq!(applied["status"], "applied", "{applied}");
-    assert_eq!(applied["statement_count"], 1, "{applied}");
-    let labels: Value = serde_json::from_slice(
-        &fs::read(
-            journal
-                .0
-                .join("chronicle")
-                .join(DAY)
-                .join(STREAM)
-                .join(SEGMENT)
-                .join("talents/speaker_labels.json"),
-        )
-        .expect("propagated labels"),
-    )
-    .expect("propagated labels parse");
-    assert_eq!(
-        labels["labels"][0]["speaker"], applied["changes"][0]["to_speaker"],
-        "the completed write must be exactly the resolver's result"
-    );
+        .expect("reconfiguration starts during propagation");
     assert_eq!(
         changed_receiver.recv_timeout(StdDuration::from_millis(100)),
         Err(mpsc::RecvTimeoutError::Timeout),
         "owner reconfiguration must remain blocked through the operation boundary"
     );
 
-    drop(trust);
+    drop(labels_lock);
+    let (status, applied) = propagate_task.await.expect("propagation task joins");
+    assert_eq!(status, StatusCode::OK, "{applied}");
+    assert_eq!(applied["status"], "applied", "{applied}");
+    assert_eq!(applied["statement_count"], 1, "{applied}");
+    let labels: Value = serde_json::from_slice(&fs::read(&labels_path).expect("propagated labels"))
+        .expect("propagated labels parse");
+    assert_eq!(
+        labels["labels"][0]["speaker"], applied["changes"][0]["to_speaker"],
+        "the completed write must be exactly the resolver's result"
+    );
+
     changed_receiver
-        .recv_timeout(StdDuration::from_secs(1))
+        .recv_timeout(StdDuration::from_secs(2))
         .expect("owner reconfiguration completes after propagation");
     reconfigure.join().expect("reconfiguration worker joins");
     let before_next_operation = snapshot_files(&journal.0);

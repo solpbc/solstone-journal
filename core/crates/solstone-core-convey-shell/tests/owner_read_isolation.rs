@@ -879,3 +879,282 @@ async fn owner_read_cheap_admission_checks_stay_async() {
 
     test_hooks::reset();
 }
+
+struct TwoWorkerHttpServer {
+    addr: std::net::SocketAddr,
+    stop: Option<std::sync::mpsc::Sender<()>>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+impl TwoWorkerHttpServer {
+    fn start(journal_root: &Path) -> Self {
+        let root = journal_root.to_path_buf();
+        let (addr_tx, addr_rx) = std::sync::mpsc::channel();
+        let (stop_tx, stop_rx) = std::sync::mpsc::channel::<()>();
+        let thread = std::thread::spawn(move || {
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .expect("two-worker server runtime");
+            let app = router(root);
+            let (addr, accept_task) = runtime.block_on(async move {
+                let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+                    .await
+                    .expect("bind loopback");
+                let addr = listener.local_addr().expect("local addr");
+                let task = tokio::spawn(async move {
+                    let builder = solstone_core_convey_http::serve::tcp_builder();
+                    loop {
+                        let Ok((stream, _)) = listener.accept().await else {
+                            break;
+                        };
+                        let app = app.clone();
+                        let b = builder.clone();
+                        tokio::spawn(async move {
+                            let _ = solstone_core_convey_http::serve::serve_connection(
+                                stream,
+                                app,
+                                solstone_core_convey_http::identity::AccessBasis::Localhost,
+                                &b,
+                            )
+                            .await;
+                        });
+                    }
+                });
+                (addr, task)
+            });
+            addr_tx.send(addr).expect("server addr");
+            let _ = stop_rx.recv();
+            accept_task.abort();
+            runtime.shutdown_timeout(Duration::from_secs(2));
+        });
+        let addr = addr_rx.recv().expect("server starts");
+        Self {
+            addr,
+            stop: Some(stop_tx),
+            thread: Some(thread),
+        }
+    }
+}
+
+impl Drop for TwoWorkerHttpServer {
+    fn drop(&mut self) {
+        drop(self.stop.take());
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+fn seed_person(journal_root: &Path, id: &str, name: &str, is_principal: bool) {
+    let dir = journal_root.join("entities").join(id);
+    fs::create_dir_all(&dir).expect("entity dir");
+    fs::write(
+        dir.join("entity.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "id": id,
+            "name": name,
+            "type": "Person",
+            "is_principal": is_principal,
+        }))
+        .expect("entity json"),
+    )
+    .expect("write entity.json");
+}
+
+async fn wire_http(addr: std::net::SocketAddr, request_bytes: Vec<u8>) -> (StatusCode, Vec<u8>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let mut stream = tokio::net::TcpStream::connect(addr)
+        .await
+        .expect("connect loopback server");
+    stream
+        .write_all(&request_bytes)
+        .await
+        .expect("write request");
+    let mut raw = Vec::new();
+    stream.read_to_end(&mut raw).await.expect("read response");
+    let split = raw
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .expect("HTTP response header boundary");
+    let head = std::str::from_utf8(&raw[..split]).expect("HTTP status line utf8");
+    let code: u16 = head
+        .split_whitespace()
+        .nth(1)
+        .expect("HTTP status code")
+        .parse()
+        .expect("numeric HTTP status");
+    (
+        StatusCode::from_u16(code).expect("valid HTTP status"),
+        raw[split + 4..].to_vec(),
+    )
+}
+
+async fn wait_for_hook_count(
+    read_count: impl Fn() -> usize,
+    expected: usize,
+    timeout: Duration,
+    label: &str,
+) {
+    let deadline = tokio::time::Instant::now() + timeout;
+    loop {
+        if read_count() >= expected {
+            return;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "timed out waiting for {expected} requests to enter {label} (saw {})",
+            read_count()
+        );
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn speakers_propagate_preview_does_not_stall_trivial_route_on_two_workers() {
+    use solstone_core_convey_shell::speakers_attribution::test_hooks as attr_hooks;
+
+    struct ReleaseOnDrop;
+    impl Drop for ReleaseOnDrop {
+        fn drop(&mut self) {
+            attr_hooks::reset();
+        }
+    }
+
+    let _guard = TEST_LOCK.lock().await;
+    attr_hooks::reset();
+
+    let fixture = Fixture::new();
+    let journal_root = fixture.path();
+    seed_person(&journal_root, "owner", "Owner", true);
+    seed_person(&journal_root, "alice", "Alice", false);
+    seed_person(&journal_root, "bob", "Bob", false);
+
+    // Declare server before ReleaseOnDrop so hook release always runs before
+    // server shutdown if an assertion fails.
+    let server = TwoWorkerHttpServer::start(&journal_root);
+    let release = ReleaseOnDrop;
+    attr_hooks::set_hold_propagate(true);
+
+    let post_body = serde_json::to_vec(&serde_json::json!({
+        "old_speaker": "alice",
+        "new_speaker": "bob",
+        "commit": false,
+    }))
+    .expect("propagate body");
+    let mut post_req = format!(
+        "POST /app/speakers/api/propagate-correction HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        post_body.len()
+    )
+    .into_bytes();
+    post_req.extend_from_slice(&post_body);
+
+    let addr = server.addr;
+    let p1 = tokio::spawn(wire_http(addr, post_req.clone()));
+    let p2 = tokio::spawn(wire_http(addr, post_req));
+
+    wait_for_hook_count(
+        attr_hooks::entered_hold_propagate,
+        2,
+        Duration::from_secs(5),
+        "speakers_attribution::propagate",
+    )
+    .await;
+
+    let state_req =
+        b"GET /app/speakers/api/state HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+            .to_vec();
+    let (state_status, _) =
+        tokio::time::timeout(Duration::from_secs(2), wire_http(addr, state_req))
+            .await
+            .expect(
+                "GET /app/speakers/api/state must not stall while 2 propagate previews are held",
+            );
+    assert_eq!(state_status, StatusCode::OK);
+
+    drop(release);
+    for task in [p1, p2] {
+        let (status, body) = tokio::time::timeout(Duration::from_secs(5), task)
+            .await
+            .expect("propagate finishes after release")
+            .expect("propagate task joins");
+        assert_eq!(status, StatusCode::OK);
+        let parsed: Value = serde_json::from_slice(&body).expect("propagate json");
+        assert_eq!(parsed["status"], "preview", "{parsed}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn speakers_owner_confirm_does_not_stall_trivial_route_on_two_workers() {
+    use solstone_core_convey_shell::speakers_owner_write::test_hooks as owner_hooks;
+
+    struct ReleaseOnDrop;
+    impl Drop for ReleaseOnDrop {
+        fn drop(&mut self) {
+            owner_hooks::reset();
+        }
+    }
+
+    let _guard = TEST_LOCK.lock().await;
+    owner_hooks::reset();
+
+    let fixture = Fixture::new();
+    let journal_root = fixture.path();
+    seed_person(&journal_root, "owner", "Owner", true);
+
+    let server = TwoWorkerHttpServer::start(&journal_root);
+    let release = ReleaseOnDrop;
+    owner_hooks::set_hold_confirm_or_reject(true);
+
+    let post_body = serde_json::to_vec(&serde_json::json!({
+        "version": "20260808T100000Z",
+        "samples": [],
+    }))
+    .expect("owner confirm body");
+    let mut post_req = format!(
+        "POST /app/speakers/api/owner/confirm HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        post_body.len()
+    )
+    .into_bytes();
+    post_req.extend_from_slice(&post_body);
+
+    let addr = server.addr;
+    let p1 = tokio::spawn(wire_http(addr, post_req.clone()));
+    let p2 = tokio::spawn(wire_http(addr, post_req));
+
+    wait_for_hook_count(
+        owner_hooks::entered_hold_confirm_or_reject,
+        2,
+        Duration::from_secs(5),
+        "speakers_owner_write::confirm",
+    )
+    .await;
+
+    let state_req =
+        b"GET /app/speakers/api/state HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+            .to_vec();
+    let (state_status, _) =
+        tokio::time::timeout(Duration::from_secs(2), wire_http(addr, state_req))
+            .await
+            .expect(
+                "GET /app/speakers/api/state must not stall while 2 owner/confirm writes are held",
+            );
+    assert_eq!(state_status, StatusCode::OK);
+
+    drop(release);
+    for task in [p1, p2] {
+        let (status, body) = tokio::time::timeout(Duration::from_secs(5), task)
+            .await
+            .expect("owner confirm finishes after release")
+            .expect("owner confirm task joins");
+        assert_ne!(
+            status,
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "owner confirm must not fail with 500: {}",
+            String::from_utf8_lossy(&body)
+        );
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+}

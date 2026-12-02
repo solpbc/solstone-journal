@@ -73,12 +73,27 @@ pub async fn state(
     .into_response()
 }
 
+/// Run synchronous Speakers journal work off Convey's two async worker threads.
+///
+/// Mirrors [`solstone_core_convey_http::owner_read::spawn_blocking_response`]
+/// for write and maintenance routes: a panic or cancelled join task returns an
+/// empty `500 Internal Server Error` without unwinding an async worker.
+pub(crate) async fn run_blocking(work: impl FnOnce() -> Response + Send + 'static) -> Response {
+    match tokio::task::spawn_blocking(work).await {
+        Ok(response) => response,
+        Err(_) => solstone_core_convey_http::owner_read::join_failed(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::sync::{Arc, Condvar, Mutex};
+    use std::time::{Duration, Instant};
 
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode};
+    use axum::response::IntoResponse;
     use tower::ServiceExt;
 
     struct EstablishedJournal(tempfile::TempDir);
@@ -136,5 +151,100 @@ mod tests {
             .await
             .expect("shell body reads");
         assert_eq!(valid_body, shell_body);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn run_blocking_keeps_two_async_workers_free() {
+        struct HoldGate {
+            state: Mutex<(usize, bool)>,
+            cvar: Condvar,
+        }
+        struct ReleaseOnDrop(Arc<HoldGate>);
+        impl Drop for ReleaseOnDrop {
+            fn drop(&mut self) {
+                let mut guard = self.0.state.lock().expect("gate lock");
+                guard.1 = false;
+                self.0.cvar.notify_all();
+            }
+        }
+
+        let gate = Arc::new(HoldGate {
+            state: Mutex::new((0, true)),
+            cvar: Condvar::new(),
+        });
+        let release = ReleaseOnDrop(Arc::clone(&gate));
+
+        let mut tasks = Vec::new();
+        for _ in 0..2 {
+            let g = Arc::clone(&gate);
+            tasks.push(tokio::spawn(async move {
+                super::run_blocking(move || {
+                    let mut guard = g.state.lock().expect("gate lock");
+                    guard.0 += 1;
+                    g.cvar.notify_all();
+                    while guard.1 {
+                        guard = g.cvar.wait(guard).expect("gate wait");
+                    }
+                    StatusCode::OK.into_response()
+                })
+                .await
+            }));
+        }
+
+        // Wait on a blocking thread so we never occupy one of the 2 async workers.
+        let wait_gate = Arc::clone(&gate);
+        tokio::task::spawn_blocking(move || {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            let mut guard = wait_gate.state.lock().expect("gate lock");
+            while guard.0 < 2 {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                assert!(
+                    !remaining.is_zero(),
+                    "timed out waiting for 2 blocking tasks to enter (saw {})",
+                    guard.0
+                );
+                let (next, _) = wait_gate
+                    .cvar
+                    .wait_timeout(guard, remaining)
+                    .expect("wait_timeout");
+                guard = next;
+            }
+        })
+        .await
+        .expect("wait task");
+
+        // While both blocking closures stay parked, an async task on the 2-worker
+        // runtime completes immediately.
+        let async_ok = tokio::time::timeout(
+            Duration::from_secs(2),
+            tokio::spawn(async { StatusCode::OK }),
+        )
+        .await
+        .expect("async worker must not be starved by run_blocking")
+        .expect("async task joins");
+        assert_eq!(async_ok, StatusCode::OK);
+
+        drop(release);
+        for task in tasks {
+            let response = task.await.expect("blocking handler joins");
+            assert_eq!(response.status(), StatusCode::OK);
+        }
+    }
+
+    #[tokio::test]
+    async fn run_blocking_maps_panic_to_empty_500() {
+        let response = super::run_blocking(|| -> axum::response::Response {
+            panic!("intentional test panic inside run_blocking");
+        })
+        .await;
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        let body = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("empty body reads");
+        assert!(
+            body.is_empty(),
+            "expected empty 500 body from join_failed(), got {} bytes",
+            body.len()
+        );
     }
 }

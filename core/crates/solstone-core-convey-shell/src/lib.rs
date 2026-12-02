@@ -192,6 +192,9 @@ mod shared_sources;
 mod shell_bundle_tests;
 pub mod source_link;
 mod speakers;
+#[cfg(feature = "test-hooks")]
+pub mod speakers_attribution;
+#[cfg(not(feature = "test-hooks"))]
 mod speakers_attribution;
 mod speakers_calendar;
 mod speakers_cli_discovery;
@@ -1278,7 +1281,7 @@ fn run_convey_bound(
         DirectDoorOutcome, DirectDoorPublishResult, peek_direct_door_generation,
         publish_direct_door, withhold_direct_door,
     };
-    use solstone_core_system::lifecycle::{HostedServiceShutdownEvidence, ParentLossReason};
+    use solstone_core_system::lifecycle::HostedServiceShutdownEvidence;
     use tokio::sync::watch;
 
     if port == 0 {
@@ -1287,11 +1290,8 @@ fn run_convey_bound(
     let direct_port = read_direct_door_port(&journal_root).map_err(|error| error.to_string())?;
     let generation = peek_direct_door_generation(&journal_root)
         .map_err(|error| format!("convey: failed to read direct-door generation: {error}"))?;
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(2)
-        .enable_all()
-        .build()
-        .map_err(|error| format!("convey could not create its Tokio runtime: {error}"))?;
+    let runtime = BoundedRuntime::new_convey("convey")?;
+    let stop_runtime = StopWaitRuntime::new("convey")?;
     let (authorization_sender, authorization_receiver) = watch::channel(
         DeviceDoorAuthorization::from(AuthorizedClientsRead::Missing),
     );
@@ -1374,62 +1374,252 @@ fn run_convey_bound(
     match publish_direct_door(&journal_root, generation, publish_outcome) {
         Ok(DirectDoorPublishResult::Published) => {}
         Ok(DirectDoorPublishResult::RejectedStale) => {
-            return Err("convey: direct-door publish rejected as stale".to_owned());
+            return finish_convey_shutdown(
+                || {},
+                || {
+                    handle.shutdown();
+                    drop(handle);
+                },
+                runtime,
+                || Err("convey: direct-door publish rejected as stale".to_owned()),
+            );
         }
         Err(error) => {
-            return Err(format!(
-                "convey: failed to publish direct-door record: {error}"
-            ));
+            return finish_convey_shutdown(
+                || {},
+                || {
+                    handle.shutdown();
+                    drop(handle);
+                },
+                runtime,
+                || {
+                    Err(format!(
+                        "convey: failed to publish direct-door record: {error}"
+                    ))
+                },
+            );
         }
     }
-    write_port_file(&journal_root, handle.loopback_ipv4_addr().port())?;
+    if let Err(error) = write_port_file(&journal_root, handle.loopback_ipv4_addr().port()) {
+        return finish_convey_shutdown(
+            || {},
+            || {
+                handle.shutdown();
+                drop(handle);
+            },
+            runtime,
+            || {
+                let _ = withhold_direct_door(&journal_root, generation, direct_port);
+                Err(error)
+            },
+        );
+    }
     if let Some(parent) = hosted_parent {
-        runtime.block_on(async {
-            tokio::select! {
-                reason = parent.await_parent_loss() => reason,
-                _ = wait_for_retire_expected_request(&parent) => ParentLossReason::ExitedOrReused,
-                _ = wait_for_hosted_termination_signal() => ParentLossReason::ExitedOrReused,
-            }
-        });
-        // Stop archive children (restic) before the process goes, rather than
-        // leave them running after it; a few seconds bounds the wait.
-        let _ = solstone_core_backup_web::stop_archive_work(Duration::from_secs(5));
-        // `ConveyServeHandle::shutdown` synchronously aborts every listener
-        // task and has no fallible result; Convey has no separate runner once
-        // those tasks have been aborted.
-        handle.shutdown();
-        let artifact_cleanup = withhold_direct_door(&journal_root, generation, direct_port)
-            .map_err(|error| format!("convey: failed to withhold direct-door record: {error}"))
-            .and_then(|result| match result {
-                DirectDoorPublishResult::Published => remove_port_file(&journal_root),
-                DirectDoorPublishResult::RejectedStale => {
-                    Err("convey: direct-door withdrawal rejected as stale".to_owned())
-                }
-            });
-        parent
-            .finish_parent_loss(HostedServiceShutdownEvidence {
-                listener_stopped: true,
-                service_runner_stopped: true,
-                operational_artifacts_cleaned: artifact_cleanup.is_ok(),
-            })
-            .map_err(|error| format!("convey: parent-loss coordination failed: {error}"))?;
-        artifact_cleanup?;
-        return Ok(());
+        stop_runtime.wait_for_hosted_stop(&parent);
+        return finish_convey_shutdown(
+            || {
+                // Stop archive children (restic) before the process goes, rather than
+                // leave them running after it; a few seconds bounds the wait.
+                let _ = solstone_core_backup_web::stop_archive_work(Duration::from_secs(5));
+            },
+            || {
+                // `ConveyServeHandle::shutdown` synchronously aborts every listener
+                // task and has no fallible result; Convey has no separate runner once
+                // those tasks have been aborted.
+                handle.shutdown();
+                drop(handle);
+            },
+            runtime,
+            || {
+                let artifact_cleanup = withhold_direct_door(&journal_root, generation, direct_port)
+                    .map_err(|error| {
+                        format!("convey: failed to withhold direct-door record: {error}")
+                    })
+                    .and_then(|result| match result {
+                        DirectDoorPublishResult::Published => remove_port_file(&journal_root),
+                        DirectDoorPublishResult::RejectedStale => {
+                            Err("convey: direct-door withdrawal rejected as stale".to_owned())
+                        }
+                    });
+                parent
+                    .finish_parent_loss(HostedServiceShutdownEvidence {
+                        listener_stopped: true,
+                        service_runner_stopped: true,
+                        operational_artifacts_cleaned: artifact_cleanup.is_ok(),
+                    })
+                    .map_err(|error| format!("convey: parent-loss coordination failed: {error}"))?;
+                artifact_cleanup?;
+                Ok(())
+            },
+        );
     }
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     {
-        runtime.block_on(async {
+        stop_runtime.wait_for_signal_stop();
+        finish_convey_shutdown(
+            || {},
+            || {
+                handle.shutdown();
+                drop(handle);
+            },
+            runtime,
+            || remove_port_file(&journal_root),
+        )
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    stop_runtime.block_on(handle.await_forever())
+}
+
+/// Maximum time Convey waits for in-flight async worker and `spawn_blocking`
+/// threads to finish after listeners stop before detaching them for process exit.
+#[cfg(feature = "host")]
+const CONVEY_RUNTIME_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// RAII owner of Convey's two-worker Tokio runtime that always shuts down with a
+/// bounded timeout — covering both async workers and the `spawn_blocking` pool —
+/// even on early error returns or panic unwinds.
+#[cfg(feature = "host")]
+struct BoundedRuntime {
+    runtime: Option<tokio::runtime::Runtime>,
+    shutdown_timeout: Duration,
+}
+
+#[cfg(feature = "host")]
+impl BoundedRuntime {
+    fn new_convey(label: &str) -> Result<Self, String> {
+        Self::new_convey_with_timeout(label, CONVEY_RUNTIME_SHUTDOWN_TIMEOUT)
+    }
+
+    fn new_convey_with_timeout(label: &str, shutdown_timeout: Duration) -> Result<Self, String> {
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .map_err(|error| format!("{label} could not create its Tokio runtime: {error}"))?;
+        Ok(Self {
+            runtime: Some(runtime),
+            shutdown_timeout,
+        })
+    }
+
+    fn enter(&self) -> tokio::runtime::EnterGuard<'_> {
+        self.runtime
+            .as_ref()
+            .expect("convey server runtime not yet shut down")
+            .enter()
+    }
+
+    fn block_on<F: std::future::Future>(&self, future: F) -> F::Output {
+        self.runtime
+            .as_ref()
+            .expect("convey server runtime not yet shut down")
+            .block_on(future)
+    }
+
+    fn shutdown(mut self) {
+        if let Some(runtime) = self.runtime.take() {
+            runtime.shutdown_timeout(self.shutdown_timeout);
+        }
+    }
+}
+
+#[cfg(feature = "host")]
+impl Drop for BoundedRuntime {
+    fn drop(&mut self) {
+        if let Some(runtime) = self.runtime.take() {
+            runtime.shutdown_timeout(self.shutdown_timeout);
+        }
+    }
+}
+
+/// Dedicated single-thread Tokio runtime that owns signal, timer, and parent-loss
+/// waiting on the main thread so wedged server workers can never starve shutdown
+/// triggers.
+#[cfg(feature = "host")]
+struct StopWaitRuntime {
+    runtime: tokio::runtime::Runtime,
+    #[cfg(unix)]
+    terminate: Option<tokio::signal::unix::Signal>,
+}
+
+#[cfg(feature = "host")]
+impl StopWaitRuntime {
+    fn new(label: &str) -> Result<Self, String> {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(|error| format!("{label} could not create its stop runtime: {error}"))?;
+        #[cfg(unix)]
+        let terminate = {
+            let _entered = runtime.enter();
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).ok()
+        };
+        Ok(Self {
+            runtime,
+            #[cfg(unix)]
+            terminate,
+        })
+    }
+
+    fn wait_for_hosted_stop(
+        self,
+        parent: &Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>,
+    ) -> solstone_core_system::lifecycle::ParentLossReason {
+        use solstone_core_system::lifecycle::ParentLossReason;
+
+        #[cfg(unix)]
+        let mut terminate = self.terminate;
+        self.runtime.block_on(async move {
             tokio::select! {
-                _ = wait_for_hosted_termination_signal() => {},
+                reason = parent.await_parent_loss() => reason,
+                _ = wait_for_retire_expected_request(parent) => ParentLossReason::ExitedOrReused,
+                _ = wait_for_termination_signal(
+                    #[cfg(unix)]
+                    terminate.as_mut(),
+                ) => ParentLossReason::ExitedOrReused,
+            }
+        })
+    }
+
+    fn wait_for_signal_stop(self) {
+        #[cfg(unix)]
+        let mut terminate = self.terminate;
+        self.runtime.block_on(async move {
+            tokio::select! {
+                _ = wait_for_termination_signal(
+                    #[cfg(unix)]
+                    terminate.as_mut(),
+                ) => {},
                 _ = tokio::signal::ctrl_c() => {},
             }
         });
-        handle.shutdown();
-        remove_port_file(&journal_root)?;
-        Ok(())
     }
+
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-    runtime.block_on(handle.await_forever())
+    fn block_on<F: std::future::Future>(self, future: F) -> F::Output {
+        self.runtime.block_on(future)
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    fn wait_with<F: std::future::Future<Output = ()>>(self, future: F) {
+        self.runtime.block_on(future);
+    }
+}
+
+/// Ordered Convey shutdown: stop child work, abort listeners, shut down the
+/// server runtime within its bound, and only then clean up operational artifacts
+/// and publish hosted shutdown witnesses.
+#[cfg(feature = "host")]
+fn finish_convey_shutdown<T>(
+    before_stop: impl FnOnce(),
+    stop_listeners: impl FnOnce(),
+    server_runtime: BoundedRuntime,
+    after_runtime_stopped: impl FnOnce() -> T,
+) -> T {
+    before_stop();
+    stop_listeners();
+    server_runtime.shutdown();
+    after_runtime_stopped()
 }
 
 #[cfg(feature = "host")]
@@ -1445,15 +1635,13 @@ async fn wait_for_retire_expected_request(
 }
 
 #[cfg(feature = "host")]
-async fn wait_for_hosted_termination_signal() {
+async fn wait_for_termination_signal(
+    #[cfg(unix)] terminate: Option<&mut tokio::signal::unix::Signal>,
+) {
     #[cfg(unix)]
-    {
-        if let Ok(mut signal) =
-            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-        {
-            let _ = signal.recv().await;
-            return;
-        }
+    if let Some(signal) = terminate {
+        let _ = signal.recv().await;
+        return;
     }
     let _ = tokio::signal::ctrl_c().await;
 }
@@ -1694,6 +1882,13 @@ impl ReadOnlyConveyHandle {
         let _ = self.shutdown_tx.send(true);
         let _ = self.accept_task.await;
     }
+
+    /// Synchronously abort the accept loop without awaiting a potentially wedged
+    /// server runtime.
+    fn abort(self) {
+        let _ = self.shutdown_tx.send(true);
+        self.accept_task.abort();
+    }
 }
 
 /// Bind a standalone read-only Convey HTTP/1 listener on `(bind, port)`.
@@ -1723,6 +1918,15 @@ async fn bind_read_only_with_roots(
 ) -> Result<ReadOnlyConveyHandle, String> {
     validate_read_only_journal(&journal_root)?;
     let router = read_only_router_with_roots(journal_root, payload_roots, fixed_now, allow_hosts);
+    bind_read_only_router(router, bind, port).await
+}
+
+#[cfg(feature = "host")]
+async fn bind_read_only_router(
+    router: Router,
+    bind: std::net::IpAddr,
+    port: u16,
+) -> Result<ReadOnlyConveyHandle, String> {
     let listener = tokio::net::TcpListener::bind(SocketAddr::new(bind, port))
         .await
         .map_err(|error| format!("convey --read-only: could not bind {bind}:{port}: {error}"))?;
@@ -1824,13 +2028,8 @@ pub fn run_convey_read_only_from_executable_dir(
     let _read_only_lock_guard =
         ReadOnlyLockGuard(solstone_core_journal_io::read_only_locks_enabled());
     solstone_core_journal_io::set_read_only_locks(true);
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(2)
-        .enable_all()
-        .build()
-        .map_err(|error| {
-            format!("convey --read-only could not create its Tokio runtime: {error}")
-        })?;
+    let runtime = BoundedRuntime::new_convey("convey --read-only")?;
+    let stop_runtime = StopWaitRuntime::new("convey --read-only")?;
     let handle = runtime.block_on(bind_read_only_with_roots(
         journal_root,
         bind,
@@ -1840,14 +2039,36 @@ pub fn run_convey_read_only_from_executable_dir(
         Some(roots),
     ))?;
     eprintln!("convey (read-only): listening on {}", handle.addr());
-    runtime.block_on(async {
-        tokio::select! {
-            _ = wait_for_hosted_termination_signal() => {},
-            _ = tokio::signal::ctrl_c() => {},
-        }
-        handle.shutdown().await;
-    });
-    Ok(())
+    stop_runtime.wait_for_signal_stop();
+    finish_convey_shutdown(|| {}, || handle.abort(), runtime, || Ok(()))
+}
+
+/// Test hook: run Convey's 2-worker server runtime, dedicated stop-wait runtime,
+/// and bounded shutdown lifecycle against a caller-supplied router.
+#[cfg(all(feature = "host", feature = "test-hooks"))]
+pub fn run_convey_router_until_signal_for_test(
+    router: Router,
+    on_ready: impl FnOnce(SocketAddr),
+    on_after_shutdown: impl FnOnce(),
+) -> Result<(), String> {
+    let runtime = BoundedRuntime::new_convey("convey-test")?;
+    let stop_runtime = StopWaitRuntime::new("convey-test")?;
+    let handle = runtime.block_on(bind_read_only_router(
+        router,
+        std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+        0,
+    ))?;
+    on_ready(handle.addr());
+    stop_runtime.wait_for_signal_stop();
+    finish_convey_shutdown(
+        || {},
+        || handle.abort(),
+        runtime,
+        || {
+            on_after_shutdown();
+            Ok(())
+        },
+    )
 }
 
 fn router_with_roots(
@@ -3459,6 +3680,242 @@ mod tests {
         assert!(
             err.contains("places"),
             "expected failure message to surface places error, got: {err}"
+        );
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod bounded_stop_tests {
+    #[cfg(feature = "host")]
+    use std::io::{Read, Write};
+    #[cfg(feature = "host")]
+    use std::net::{IpAddr, Ipv4Addr, TcpStream};
+    #[cfg(feature = "host")]
+    use std::sync::{Arc, Condvar, Mutex};
+    #[cfg(feature = "host")]
+    use std::time::{Duration, Instant};
+
+    #[cfg(feature = "host")]
+    use axum::Router;
+    #[cfg(feature = "host")]
+    use axum::routing::get;
+
+    #[cfg(feature = "host")]
+    use super::{BoundedRuntime, StopWaitRuntime, bind_read_only_router, finish_convey_shutdown};
+
+    #[cfg(feature = "host")]
+    struct WedgeGate {
+        state: Mutex<(usize, bool)>,
+        cvar: Condvar,
+    }
+
+    #[cfg(feature = "host")]
+    impl WedgeGate {
+        fn new() -> Arc<Self> {
+            Arc::new(Self {
+                state: Mutex::new((0, true)),
+                cvar: Condvar::new(),
+            })
+        }
+
+        fn enter_and_block(&self) {
+            let mut guard = self.state.lock().expect("wedge lock");
+            guard.0 += 1;
+            self.cvar.notify_all();
+            while guard.1 {
+                guard = self.cvar.wait(guard).expect("wedge wait");
+            }
+        }
+
+        fn wait_entered(&self, count: usize, timeout: Duration) {
+            let deadline = Instant::now() + timeout;
+            let mut guard = self.state.lock().expect("wedge lock");
+            while guard.0 < count {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                assert!(
+                    !remaining.is_zero(),
+                    "timed out waiting for {count} wedged workers (saw {})",
+                    guard.0
+                );
+                let (next, _) = self
+                    .cvar
+                    .wait_timeout(guard, remaining)
+                    .expect("wedge wait_timeout");
+                guard = next;
+            }
+        }
+
+        fn release(&self) {
+            let mut guard = self.state.lock().expect("wedge lock");
+            guard.1 = false;
+            self.cvar.notify_all();
+        }
+    }
+
+    #[cfg(feature = "host")]
+    struct ReleaseOnDrop(Arc<WedgeGate>);
+
+    #[cfg(feature = "host")]
+    impl Drop for ReleaseOnDrop {
+        fn drop(&mut self) {
+            self.0.release();
+        }
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn convey_idle_bounded_stop_completes_well_under_timeout() {
+        let runtime = BoundedRuntime::new_convey("convey-idle-test").expect("server runtime");
+        let stop_runtime = StopWaitRuntime::new("convey-idle-test").expect("stop runtime");
+        let app = Router::new().route("/ok", get(|| async { "ok" }));
+        let handle = runtime
+            .block_on(bind_read_only_router(
+                app,
+                IpAddr::V4(Ipv4Addr::LOCALHOST),
+                0,
+            ))
+            .expect("bind");
+
+        let started = Instant::now();
+        stop_runtime.wait_with(async {});
+        finish_convey_shutdown(|| {}, || handle.abort(), runtime, || ());
+        let elapsed = started.elapsed();
+
+        assert!(
+            elapsed < Duration::from_secs(1),
+            "idle bounded stop should not wait out the 2 s shutdown budget, took {elapsed:?}"
+        );
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn convey_read_only_bounded_stop_escapes_wedged_workers() {
+        let gate = WedgeGate::new();
+        let release_guard = ReleaseOnDrop(Arc::clone(&gate));
+
+        let runtime = BoundedRuntime::new_convey_with_timeout(
+            "convey-ro-wedge-test",
+            Duration::from_millis(250),
+        )
+        .expect("server runtime");
+        let stop_runtime = StopWaitRuntime::new("convey-ro-wedge-test").expect("stop runtime");
+
+        let handler_gate = Arc::clone(&gate);
+        let app = Router::new().route(
+            "/wedge",
+            get(move || {
+                let gate = Arc::clone(&handler_gate);
+                async move {
+                    gate.enter_and_block();
+                    "done"
+                }
+            }),
+        );
+        let handle = runtime
+            .block_on(bind_read_only_router(
+                app,
+                IpAddr::V4(Ipv4Addr::LOCALHOST),
+                0,
+            ))
+            .expect("bind");
+        let addr = handle.addr();
+
+        let clients: Vec<_> = (0..2)
+            .map(|_| {
+                std::thread::spawn(move || {
+                    if let Ok(mut stream) = TcpStream::connect(addr) {
+                        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                        let _ = stream.write_all(
+                            b"GET /wedge HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+                        );
+                        let _ = stream.flush();
+                        let mut sink = [0u8; 16];
+                        let _ = stream.read(&mut sink);
+                    }
+                })
+            })
+            .collect();
+
+        gate.wait_entered(2, Duration::from_secs(5));
+
+        // Prove the dedicated stop runtime's timer driver still advances while
+        // both server workers are wedged, then prove bounded teardown returns
+        // without hanging in `handle.shutdown().await` or runtime drop.
+        stop_runtime.wait_with(async {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        });
+        let started = Instant::now();
+        finish_convey_shutdown(|| {}, || handle.abort(), runtime, || ());
+        let elapsed = started.elapsed();
+
+        drop(release_guard);
+        for client in clients {
+            let _ = client.join();
+        }
+
+        assert!(
+            elapsed >= Duration::from_millis(200),
+            "expected wedged workers to hold shutdown for the 250 ms budget, elapsed={elapsed:?}"
+        );
+        assert!(
+            elapsed < Duration::from_secs(2),
+            "read-only bounded stop hung past its 250 ms budget, elapsed={elapsed:?}"
+        );
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn convey_hosted_shutdown_stops_runtime_before_post_shutdown_cleanup() {
+        let events = Arc::new(Mutex::new(Vec::<&'static str>::new()));
+        let runtime =
+            BoundedRuntime::new_convey_with_timeout("convey-order-test", Duration::from_secs(2))
+                .expect("server runtime");
+
+        let started_gate = WedgeGate::new();
+        let release_blocker = ReleaseOnDrop(Arc::clone(&started_gate));
+        let blocker_gate = Arc::clone(&started_gate);
+        let task_events = Arc::clone(&events);
+        runtime.block_on(async {
+            tokio::task::spawn_blocking(move || {
+                blocker_gate.enter_and_block();
+                std::thread::sleep(Duration::from_millis(25));
+                task_events
+                    .lock()
+                    .expect("events")
+                    .push("runtime_task_finished");
+            });
+        });
+        started_gate.wait_entered(1, Duration::from_secs(5));
+
+        let before_events = Arc::clone(&events);
+        let stop_events = Arc::clone(&events);
+        let after_events = Arc::clone(&events);
+        finish_convey_shutdown(
+            move || {
+                before_events.lock().expect("events").push("before_stop");
+            },
+            move || {
+                stop_events.lock().expect("events").push("stop_listeners");
+                drop(release_blocker);
+            },
+            runtime,
+            move || {
+                after_events
+                    .lock()
+                    .expect("events")
+                    .push("after_runtime_stopped");
+            },
+        );
+
+        let recorded = events.lock().expect("events").clone();
+        assert_eq!(
+            recorded,
+            vec![
+                "before_stop",
+                "stop_listeners",
+                "runtime_task_finished",
+                "after_runtime_stopped",
+            ]
         );
     }
 }

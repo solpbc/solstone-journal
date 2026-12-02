@@ -134,67 +134,78 @@ pub async fn identify(
             "entity_id or name is required",
         );
     }
-    if let Err(error) = preflight_identify_cluster(&root.0, cluster_id) {
-        return preflight_error(locale, error);
-    }
-    let request = solstone_core_speaker_resolve::identify_cluster::IdentifyClusterRequest {
-        journal_root: root.0.clone(),
-        cluster_id,
-        name,
-        entity_id,
-        resolve_only: body
-            .get("resolve_only")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        create_new: body
-            .get("create_new")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        entity_type: body
-            .get("entity_type")
-            .and_then(Value::as_str)
-            .unwrap_or("Person")
-            .to_owned(),
-        request_id: body
-            .get("request_id")
-            .and_then(Value::as_str)
-            .filter(|value| !value.trim().is_empty())
-            .unwrap_or("native-web")
-            .to_owned(),
-        reviewed_near_match_entity_ids: body
-            .get("reviewed_near_match_entity_ids")
-            .and_then(Value::as_array)
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(Value::as_str)
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default(),
-        caller: "convey_shell.speakers_discovery_write.identify".to_owned(),
-        actor: None,
-    };
-    match solstone_core_speaker_resolve::identify_cluster::identify_cluster(&request, &encoder()) {
-        Ok(value) => {
-            if value.get("status").and_then(Value::as_str) == Some("identified")
-                && let Err(error) = action(
-                    &root.0,
-                    "speaker_identified",
-                    json!({
-                        "entity_id": value.get("entity_id"),
-                        "entity_name": value.get("entity_name"),
-                        "cluster_id": cluster_id,
-                        "voiceprints_saved": value.get("voiceprints_saved"),
-                        "segments_updated": value.get("segments_updated"),
-                    }),
-                )
-            {
-                return command(locale, error, StatusCode::INTERNAL_SERVER_ERROR);
-            }
-            map(locale, value)
+    let request_id = body
+        .get("request_id")
+        .and_then(Value::as_str)
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or("native-web")
+        .to_owned();
+    let resolve_only = body
+        .get("resolve_only")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let create_new = body
+        .get("create_new")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let entity_type = body
+        .get("entity_type")
+        .and_then(Value::as_str)
+        .unwrap_or("Person")
+        .to_owned();
+    let reviewed_near_match_entity_ids = body
+        .get("reviewed_near_match_entity_ids")
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    crate::speakers::run_blocking(move || {
+        if let Err(error) = preflight_identify_cluster(&root.0, cluster_id) {
+            return preflight_error(locale, error);
         }
-        Err(error) => identify_error(locale, error.to_string()),
-    }
+        let request = solstone_core_speaker_resolve::identify_cluster::IdentifyClusterRequest {
+            journal_root: root.0.clone(),
+            cluster_id,
+            name,
+            entity_id,
+            resolve_only,
+            create_new,
+            entity_type,
+            request_id,
+            reviewed_near_match_entity_ids,
+            caller: "convey_shell.speakers_discovery_write.identify".to_owned(),
+            actor: None,
+        };
+        match solstone_core_speaker_resolve::identify_cluster::identify_cluster(
+            &request,
+            &encoder(),
+        ) {
+            Ok(value) => {
+                if value.get("status").and_then(Value::as_str) == Some("identified")
+                    && let Err(error) = action(
+                        &root.0,
+                        "speaker_identified",
+                        json!({
+                            "entity_id": value.get("entity_id"),
+                            "entity_name": value.get("entity_name"),
+                            "cluster_id": cluster_id,
+                            "voiceprints_saved": value.get("voiceprints_saved"),
+                            "segments_updated": value.get("segments_updated"),
+                        }),
+                    )
+                {
+                    return command(locale, error, StatusCode::INTERNAL_SERVER_ERROR);
+                }
+                map(locale, value)
+            }
+            Err(error) => identify_error(locale, error.to_string()),
+        }
+    })
+    .await
 }
 
 /// Name one speaker-pool voice as an existing person everywhere it is still unnamed.
@@ -223,6 +234,7 @@ pub async fn identify_voice(
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|value| !value.is_empty())
+        .map(str::to_owned)
     else {
         return bad(locale, "missing_required_field", "entity_id is required");
     };
@@ -232,6 +244,7 @@ pub async fn identify_voice(
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|value| !value.is_empty())
+        .map(str::to_owned)
     else {
         return bad(locale, "missing_required_field", "request_id is required");
     };
@@ -266,73 +279,76 @@ pub async fn identify_voice(
         journal_root: root.0.clone(),
         cluster_id: 0,
         name: None,
-        entity_id: Some(entity_id.to_owned()),
+        entity_id: Some(entity_id),
         resolve_only: false,
         create_new: false,
         entity_type: "Person".to_owned(),
-        request_id: request_id.to_owned(),
+        request_id,
         reviewed_near_match_entity_ids: Vec::new(),
         caller: "convey_shell.speakers_discovery_write.identify_voice".to_owned(),
         actor: None,
     };
-    let value = match solstone_core_speaker_resolve::identify_cluster::identify_voice(
-        &request,
-        voice_id,
-        Some(&anchor),
-        &encoder(),
-    ) {
-        Ok(value) => value,
-        Err(error) => return identify_error(locale, error.to_string()),
-    };
-    match value.get("status").and_then(Value::as_str).unwrap_or("") {
-        "identified" => {
-            // The names are written; a failed action-log append must not hide that.
-            if let Err(error) = action(
-                &root.0,
-                "speaker_identified",
-                json!({
-                    "entity_id": value.get("entity_id"),
-                    "entity_name": value.get("entity_name"),
-                    "voice_id": voice_id,
-                    "voiceprints_saved": value.get("voiceprints_saved"),
-                    "segments_updated": value.get("segments_updated"),
-                }),
-            ) {
-                log::warn!("speaker voice named without an action-log entry: {error}");
+    crate::speakers::run_blocking(move || {
+        let value = match solstone_core_speaker_resolve::identify_cluster::identify_voice(
+            &request,
+            voice_id,
+            Some(&anchor),
+            &encoder(),
+        ) {
+            Ok(value) => value,
+            Err(error) => return identify_error(locale, error.to_string()),
+        };
+        match value.get("status").and_then(Value::as_str).unwrap_or("") {
+            "identified" => {
+                // The names are written; a failed action-log append must not hide that.
+                if let Err(error) = action(
+                    &root.0,
+                    "speaker_identified",
+                    json!({
+                        "entity_id": value.get("entity_id"),
+                        "entity_name": value.get("entity_name"),
+                        "voice_id": voice_id,
+                        "voiceprints_saved": value.get("voiceprints_saved"),
+                        "segments_updated": value.get("segments_updated"),
+                    }),
+                ) {
+                    log::warn!("speaker voice named without an action-log entry: {error}");
+                }
+                Json(value).into_response()
             }
-            Json(value).into_response()
+            "nothing_to_name" => Json(value).into_response(),
+            "voice_not_found" => error(
+                locale,
+                "speaker_voice_not_found",
+                "journal.window.speakers.discovery.voice.not.found",
+                &value.to_string(),
+                StatusCode::NOT_FOUND,
+            ),
+            "voice_changed" => error(
+                locale,
+                "speaker_voice_changed",
+                "journal.window.speakers.discovery.voice.changed",
+                &value.to_string(),
+                StatusCode::CONFLICT,
+            ),
+            "owner_voice_unavailable" => error(
+                locale,
+                "speaker_voice_owner_unavailable",
+                "journal.window.speakers.discovery.voice.owner.unavailable",
+                &value.to_string(),
+                StatusCode::CONFLICT,
+            ),
+            "principal_voice" | "principal_target" => error(
+                locale,
+                "speaker_voice_principal",
+                "journal.window.speakers.discovery.voice.principal",
+                &value.to_string(),
+                StatusCode::BAD_REQUEST,
+            ),
+            _ => map(locale, value),
         }
-        "nothing_to_name" => Json(value).into_response(),
-        "voice_not_found" => error(
-            locale,
-            "speaker_voice_not_found",
-            "journal.window.speakers.discovery.voice.not.found",
-            &value.to_string(),
-            StatusCode::NOT_FOUND,
-        ),
-        "voice_changed" => error(
-            locale,
-            "speaker_voice_changed",
-            "journal.window.speakers.discovery.voice.changed",
-            &value.to_string(),
-            StatusCode::CONFLICT,
-        ),
-        "owner_voice_unavailable" => error(
-            locale,
-            "speaker_voice_owner_unavailable",
-            "journal.window.speakers.discovery.voice.owner.unavailable",
-            &value.to_string(),
-            StatusCode::CONFLICT,
-        ),
-        "principal_voice" | "principal_target" => error(
-            locale,
-            "speaker_voice_principal",
-            "journal.window.speakers.discovery.voice.principal",
-            &value.to_string(),
-            StatusCode::BAD_REQUEST,
-        ),
-        _ => map(locale, value),
-    }
+    })
+    .await
 }
 
 pub async fn undo(
@@ -348,18 +364,23 @@ pub async fn undo(
     let Some(operation_id) = body
         .get("operation_id")
         .and_then(Value::as_str)
-        .filter(|value| !value.trim().is_empty())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
     else {
         return bad(locale, "missing_required_field", "operation_id is required");
     };
-    match solstone_core_speaker_resolve::identify_undo::undo_identify_operation(
-        &root.0,
-        operation_id.trim(),
-        &encoder(),
-    ) {
-        Ok(value) => map(locale, value),
-        Err(error) => identify_error(locale, error.to_string()),
-    }
+    crate::speakers::run_blocking(move || {
+        match solstone_core_speaker_resolve::identify_undo::undo_identify_operation(
+            &root.0,
+            &operation_id,
+            &encoder(),
+        ) {
+            Ok(value) => map(locale, value),
+            Err(error) => identify_error(locale, error.to_string()),
+        }
+    })
+    .await
 }
 
 pub async fn dismiss(
@@ -383,6 +404,7 @@ pub async fn dismiss(
         .get("disposition")
         .and_then(Value::as_str)
         .filter(|value| !value.is_empty())
+        .map(str::to_owned)
     else {
         return bad(
             locale,
@@ -390,59 +412,73 @@ pub async fn dismiss(
             "cluster_id and disposition are required",
         );
     };
-    if !matches!(disposition, "not_a_person" | "quiet") {
+    if !matches!(disposition.as_str(), "not_a_person" | "quiet") {
         return bad(
             locale,
             "invalid_request_value",
             &format!("unknown cluster dismissal disposition: {disposition}"),
         );
     }
-    let members = fs::read(root.0.join("awareness/discovery_clusters.json"))
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        .and_then(|cache| {
-            cache
-                .get("clusters")?
-                .get(cluster_id.to_string())?
-                .as_array()
-                .cloned()
-        });
-    let Some(members) = members.filter(|members| !members.is_empty()) else {
-        return error(
-            locale,
-            "speaker_review_unavailable",
-            "journal.window.speakers.error.that.speaker.review.couldn.t.be.loaded",
-            &format!("Cluster {cluster_id} was not found. Run a discovery scan first."),
-            StatusCode::NOT_FOUND,
-        );
-    };
-    let members = match canonical_members(&members) {
-        Ok(members) => members,
-        Err(detail) => return command(locale, detail, StatusCode::INTERNAL_SERVER_ERROR),
-    };
-    let ts = solstone_core_time::utc_z(Timestamp::now(), solstone_core_time::Precision::Secs);
-    let canonical = json!({"disposition":disposition,"members":members,"ts":ts});
-    let mut hasher = Sha256::new();
-    hasher.update(serde_json::to_string(&canonical).expect("json"));
-    let id = format!("cdev_{:x}", hasher.finalize());
-    let id = id[..29].to_owned();
-    let event = json!({"schema_version":1,"event_kind":"dismiss","dismiss_event_id":id,"disposition":disposition,"members":members,"member_count":members.len(),"ts":ts});
-    let path = root.0.join("speakers/cluster-dismissals.jsonl");
-    let _lock = match hold_lock(&path, LockOptions::default()) {
-        Ok(lock) => lock,
-        Err(error) => return command(locale, error.to_string(), StatusCode::SERVICE_UNAVAILABLE),
-    };
-    if let Some(parent) = path.parent()
-        && let Err(error) = fs::create_dir_all(parent)
-    {
-        return command(locale, error.to_string(), StatusCode::SERVICE_UNAVAILABLE);
-    };
-    // Synced, on a line of its own, under the lock held above: the fold reads
-    // every row strictly, so a row may never tear or run onto a cut one.
-    if let Err(error) = solstone_core_journal_io::append_jsonl(&path, &event) {
-        return command(locale, error.to_string(), StatusCode::SERVICE_UNAVAILABLE);
-    };
-    Json(json!({"status":"dismissed","dismiss_event_id":id,"disposition":disposition,"member_count":members.len()})).into_response()
+    crate::speakers::run_blocking(move || {
+        let members = fs::read(root.0.join("awareness/discovery_clusters.json"))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+            .and_then(|cache| {
+                cache
+                    .get("clusters")?
+                    .get(cluster_id.to_string())?
+                    .as_array()
+                    .cloned()
+            });
+        let Some(members) = members.filter(|members| !members.is_empty()) else {
+            return error(
+                locale,
+                "speaker_review_unavailable",
+                "journal.window.speakers.error.that.speaker.review.couldn.t.be.loaded",
+                &format!("Cluster {cluster_id} was not found. Run a discovery scan first."),
+                StatusCode::NOT_FOUND,
+            );
+        };
+        let members = match canonical_members(&members) {
+            Ok(members) => members,
+            Err(detail) => return command(locale, detail, StatusCode::INTERNAL_SERVER_ERROR),
+        };
+        let ts = solstone_core_time::utc_z(Timestamp::now(), solstone_core_time::Precision::Secs);
+        let canonical = json!({"disposition":disposition,"members":members,"ts":ts});
+        let mut hasher = Sha256::new();
+        hasher.update(serde_json::to_string(&canonical).expect("json"));
+        let id = format!("cdev_{:x}", hasher.finalize());
+        let id = id[..29].to_owned();
+        let event = json!({"schema_version":1,"event_kind":"dismiss","dismiss_event_id":id,"disposition":disposition,"members":members,"member_count":members.len(),"ts":ts});
+        let path = root.0.join("speakers/cluster-dismissals.jsonl");
+        let _lock = match hold_lock(&path, LockOptions::default()) {
+            Ok(lock) => lock,
+            Err(error) => {
+                return command(locale, error.to_string(), StatusCode::SERVICE_UNAVAILABLE);
+            }
+        };
+        if let Some(parent) = path.parent()
+            && let Err(error) = fs::create_dir_all(parent)
+        {
+            return command(locale, error.to_string(), StatusCode::SERVICE_UNAVAILABLE);
+        };
+        // Synced, on a line of its own, under the lock held above: the fold reads
+        // every row strictly, so a row may never tear or run onto a cut one.
+        if let Err(error) = solstone_core_journal_io::append_jsonl(&path, &event) {
+            return command(locale, error.to_string(), StatusCode::SERVICE_UNAVAILABLE);
+        };
+        Json(json!({"status":"dismissed","dismiss_event_id":id,"disposition":disposition,"member_count":members.len()})).into_response()
+    })
+    .await
+}
+
+enum ScanBlockingOutcome {
+    IdentityInvalid,
+    NoConfirmedOwner,
+    Refreshed {
+        visible_clusters: Vec<Value>,
+        dropped_invalid: usize,
+    },
 }
 
 /// Run a native discovery scan and publish its derived cache on successful clustering.
@@ -463,16 +499,35 @@ pub async fn scan(
     };
     let scan_root = root.clone();
     let result = tokio::task::spawn_blocking(move || {
-        refresh_discovery_cache(
+        let refreshed = refresh_discovery_cache(
             &scan_root.0,
             hosted_launch.0,
             #[cfg(windows)]
             &generation.0,
-        )
+        )?;
+        match refreshed {
+            DiscoveryRefresh::IdentityInvalid => Ok(ScanBlockingOutcome::IdentityInvalid),
+            DiscoveryRefresh::NoConfirmedOwner => Ok(ScanBlockingOutcome::NoConfirmedOwner),
+            DiscoveryRefresh::Refreshed {
+                clusters,
+                dropped_invalid,
+            } => {
+                let visible_clusters = if clusters.is_empty() {
+                    Vec::new()
+                } else {
+                    serialize_scan_clusters(&scan_root.0, &clusters)
+                        .map_err(DiscoveryRefreshError::Input)?
+                };
+                Ok(ScanBlockingOutcome::Refreshed {
+                    visible_clusters,
+                    dropped_invalid,
+                })
+            }
+        }
     })
     .await;
-    let (clusters, dropped_invalid) = match result {
-        Ok(Ok(DiscoveryRefresh::IdentityInvalid)) => {
+    let (visible_clusters, dropped_invalid) = match result {
+        Ok(Ok(ScanBlockingOutcome::IdentityInvalid)) => {
             return error(
                 locale,
                 "speaker_owner_identity_invalid",
@@ -481,7 +536,7 @@ pub async fn scan(
                 StatusCode::CONFLICT,
             );
         }
-        Ok(Ok(DiscoveryRefresh::NoConfirmedOwner)) => {
+        Ok(Ok(ScanBlockingOutcome::NoConfirmedOwner)) => {
             return Json(json!({
                 "status":"degraded", "clusters":[],
                 "issues":[issue(
@@ -492,10 +547,10 @@ pub async fn scan(
             }))
             .into_response();
         }
-        Ok(Ok(DiscoveryRefresh::Refreshed {
-            clusters,
+        Ok(Ok(ScanBlockingOutcome::Refreshed {
+            visible_clusters,
             dropped_invalid,
-        })) => (clusters, dropped_invalid),
+        })) => (visible_clusters, dropped_invalid),
         Ok(Err(DiscoveryRefreshError::Input(error))) => {
             return command(locale, error, StatusCode::INTERNAL_SERVER_ERROR);
         }
@@ -523,13 +578,6 @@ pub async fn scan(
         })
         .into_iter()
         .collect();
-    if clusters.is_empty() {
-        return Json(scan_result(Vec::new(), issues)).into_response();
-    }
-    let visible_clusters = match serialize_scan_clusters(&root.0, &clusters) {
-        Ok(clusters) => clusters,
-        Err(error) => return command(locale, error, StatusCode::INTERNAL_SERVER_ERROR),
-    };
     Json(scan_result(visible_clusters, issues)).into_response()
 }
 

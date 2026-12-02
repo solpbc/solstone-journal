@@ -286,7 +286,7 @@ solstone-core-journal-cli.workspace = true
 solstone-core-system.workspace = true
 solstone-core-system-health.workspace = true
 solstone-core-trash.workspace = true
-tokio = { workspace = true, features = ["fs", "io-util", "net", "rt-multi-thread", "sync", "time"] }
+tokio = { workspace = true, features = ["fs", "io-util", "net", "rt-multi-thread", "signal", "sync", "time"] }
 time = { version = "0.3.54", optional = true }
 tower.workspace = true
 ureq = { workspace = true, features = ["rustls"] }

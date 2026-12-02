@@ -97,21 +97,21 @@ pub async fn serve_audio(
         )
         .into_response();
     }
-    let day_root = root.0.join("chronicle").join(&day);
-    let path = match safe_day_path(&day_root, &rel_path) {
-        Some(path) => path,
-        None => {
-            return media_error(
-                locale,
-                "invalid_path",
-                "journal.window.speakers.media.error.invalid.path",
-                "",
-                StatusCode::FORBIDDEN,
-            )
-            .into_response();
-        }
-    };
     spawn_blocking_response(OwnerReadRole::SpeakersServeAudio, move || {
+        let day_root = root.0.join("chronicle").join(&day);
+        let path = match safe_day_path(&day_root, &rel_path) {
+            Some(path) => path,
+            None => {
+                return media_error(
+                    locale,
+                    "invalid_path",
+                    "journal.window.speakers.media.error.invalid.path",
+                    "",
+                    StatusCode::FORBIDDEN,
+                )
+                .into_response();
+            }
+        };
         if !path.is_file() {
             return media_error(
                 locale,

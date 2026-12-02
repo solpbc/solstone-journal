@@ -57,7 +57,7 @@ pub(crate) async fn detect(
     let locale = window_catalog::response_locale(locale);
     let body = optional_json(request).await;
     let force = body.get("force") == Some(&Value::Bool(true));
-    match detect_owner_candidate(&root.0, force) {
+    crate::speakers::run_blocking(move || match detect_owner_candidate(&root.0, force) {
         Ok(mut value) => {
             if matches!(value["status"].as_str(), Some("no_cluster" | "low_quality")) {
                 let count = match manual_count(&root.0, admitted_principal_id(&root.0).as_deref()) {
@@ -78,7 +78,8 @@ pub(crate) async fn detect(
             Json(value).into_response()
         }
         Err(error) => owner_error(locale, error),
-    }
+    })
+    .await
 }
 
 pub(crate) async fn build_from_tags(
@@ -86,34 +87,37 @@ pub(crate) async fn build_from_tags(
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    match bootstrap_owner_from_manual_tags(locale, &root.0) {
-        Ok(value) if value["reason_code"] == OWNER_IDENTITY_INVALID => {
-            owner_identity_invalid(locale)
-        }
-        Ok(value) if value.get("error").is_some() => err(
-            locale,
-            "entity_not_found",
-            "journal.window.speakers.owner.write.owner.voice.response.that.person.couldn.t.be.found",
-            value["error"].as_str().unwrap_or(&window_catalog::text(
-                locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed",
-            )),
-            StatusCode::BAD_REQUEST,
-        ),
-        Ok(value) => {
-            if value["status"] == "confirmed"
-                && let Err(error) = action(
-                    &root.0,
-                    "owner_voiceprint_build_from_tags",
-                    json!({"principal_id":value["principal_id"],"cluster_size":value["cluster_size"]}),
-                )
-            {
-                return owner_error(locale, error);
+    crate::speakers::run_blocking(move || {
+        match bootstrap_owner_from_manual_tags(locale, &root.0) {
+            Ok(value) if value["reason_code"] == OWNER_IDENTITY_INVALID => {
+                owner_identity_invalid(locale)
             }
-            Json(value).into_response()
+            Ok(value) if value.get("error").is_some() => err(
+                locale,
+                "entity_not_found",
+                "journal.window.speakers.owner.write.owner.voice.response.that.person.couldn.t.be.found",
+                value["error"].as_str().unwrap_or(&window_catalog::text(
+                    locale,
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed",
+                )),
+                StatusCode::BAD_REQUEST,
+            ),
+            Ok(value) => {
+                if value["status"] == "confirmed"
+                    && let Err(error) = action(
+                        &root.0,
+                        "owner_voiceprint_build_from_tags",
+                        json!({"principal_id":value["principal_id"],"cluster_size":value["cluster_size"]}),
+                    )
+                {
+                    return owner_error(locale, error);
+                }
+                Json(value).into_response()
+            }
+            Err(error) => owner_error(locale, error),
         }
-        Err(error) => owner_error(locale, error),
-    }
+    })
+    .await
 }
 
 pub(crate) async fn rebuild(
@@ -124,7 +128,7 @@ pub(crate) async fn rebuild(
     let locale = window_catalog::response_locale(locale);
     let body = optional_json(request).await;
     let override_regression = body.get("override") == Some(&Value::Bool(true));
-    match rebuild_owner(&root.0, override_regression) {
+    crate::speakers::run_blocking(move || match rebuild_owner(&root.0, override_regression) {
         Ok(value) => {
             if value["reason_code"] == OWNER_IDENTITY_INVALID {
                 return owner_identity_invalid(locale);
@@ -141,7 +145,8 @@ pub(crate) async fn rebuild(
             Json(value).into_response()
         }
         Err(error) => owner_error(locale, error),
-    }
+    })
+    .await
 }
 
 pub(crate) async fn confirm(
@@ -154,200 +159,203 @@ pub(crate) async fn confirm(
         Ok(value) => value,
         Err(response) => return response,
     };
-    let Some(principal_id) = admitted_principal_id(&root.0) else {
-        return owner_identity_invalid(locale);
-    };
+    crate::speakers::run_blocking(move || {
+        let Some(principal_id) = admitted_principal_id(&root.0) else {
+            return owner_identity_invalid(locale);
+        };
 
-    test_hooks::wait_if_hold_confirm_or_reject();
+        test_hooks::wait_if_hold_confirm_or_reject();
 
-    let _lock = match hold_owner_candidate_lock(&root.0) {
-        Ok(guard) => guard,
-        Err(error) => return owner_error(locale, error.to_string()),
-    };
+        let _lock = match hold_owner_candidate_lock(&root.0) {
+            Ok(guard) => guard,
+            Err(error) => return owner_error(locale, error.to_string()),
+        };
 
-    let candidate = match load_owner_candidate(&root.0) {
-        Ok(Some(candidate)) => candidate,
-        Ok(None) => {
+        let candidate = match load_owner_candidate(&root.0) {
+            Ok(Some(candidate)) => candidate,
+            Ok(None) => {
+                return err(
+                    locale,
+                    "speaker_review_unavailable",
+                    "journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.couldn.t.be",
+                    &window_catalog::text(
+                        locale,
+                        "journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available",
+                    ),
+                    StatusCode::NOT_FOUND,
+                );
+            }
+            Err(error) => return owner_error(locale, error.to_string()),
+        };
+        let awareness = voiceprint_state(&root.0);
+        if awareness.get("status").and_then(Value::as_str) != Some("candidate") {
             return err(
                 locale,
                 "speaker_review_unavailable",
                 "journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.couldn.t.be",
                 &window_catalog::text(
                     locale,
-                    "journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available",
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate",
                 ),
                 StatusCode::NOT_FOUND,
             );
         }
-        Err(error) => return owner_error(locale, error.to_string()),
-    };
-    let awareness = voiceprint_state(&root.0);
-    if awareness.get("status").and_then(Value::as_str) != Some("candidate") {
-        return err(
-            locale,
-            "speaker_review_unavailable",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.couldn.t.be",
-            &window_catalog::text(
+
+        let req_version = body.get("version").and_then(Value::as_str);
+        if req_version != Some(&candidate.version)
+            || awareness.get("detected_at").and_then(Value::as_str) != Some(&candidate.version)
+        {
+            return err(
                 locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate",
-            ),
-            StatusCode::NOT_FOUND,
-        );
-    }
+                "speaker_candidate_stale_version",
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
+                &window_catalog::text(
+                    locale,
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation",
+                ),
+                StatusCode::CONFLICT,
+            );
+        }
 
-    let req_version = body.get("version").and_then(Value::as_str);
-    if req_version != Some(&candidate.version)
-        || awareness.get("detected_at").and_then(Value::as_str) != Some(&candidate.version)
-    {
-        return err(
-            locale,
-            "speaker_candidate_stale_version",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
-            &window_catalog::text(
+        let Some(day) = body.get("day").and_then(Value::as_str) else {
+            return missing_fields(locale);
+        };
+        let Some(stream) = body.get("stream").and_then(Value::as_str) else {
+            return missing_fields(locale);
+        };
+        let Some(segment_key) = body.get("segment_key").and_then(Value::as_str) else {
+            return missing_fields(locale);
+        };
+        let Some(source) = body.get("source").and_then(Value::as_str) else {
+            return missing_fields(locale);
+        };
+        if !is_safe_source_component(source) {
+            return err(
                 locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation",
-            ),
-            StatusCode::CONFLICT,
-        );
-    }
-
-    let Some(day) = body.get("day").and_then(Value::as_str) else {
-        return missing_fields(locale);
-    };
-    let Some(stream) = body.get("stream").and_then(Value::as_str) else {
-        return missing_fields(locale);
-    };
-    let Some(segment_key) = body.get("segment_key").and_then(Value::as_str) else {
-        return missing_fields(locale);
-    };
-    let Some(source) = body.get("source").and_then(Value::as_str) else {
-        return missing_fields(locale);
-    };
-    if !is_safe_source_component(source) {
-        return err(
-            locale,
-            "invalid_request_value",
-            "journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid",
-            &window_catalog::text(
+                "invalid_request_value",
+                "journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid",
+                &window_catalog::text(
+                    locale,
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a",
+                ),
+                StatusCode::BAD_REQUEST,
+            );
+        }
+        let Some(sentence_id) = body.get("sentence_id").and_then(Value::as_i64) else {
+            return missing_fields(locale);
+        };
+        let Some(audio_sha256) = body.get("audio_sha256").and_then(Value::as_str) else {
+            return missing_fields(locale);
+        };
+        if audio_sha256.is_empty() {
+            return err(
                 locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a",
-            ),
-            StatusCode::BAD_REQUEST,
-        );
-    }
-    let Some(sentence_id) = body.get("sentence_id").and_then(Value::as_i64) else {
-        return missing_fields(locale);
-    };
-    let Some(audio_sha256) = body.get("audio_sha256").and_then(Value::as_str) else {
-        return missing_fields(locale);
-    };
-    if audio_sha256.is_empty() {
-        return err(
-            locale,
-            "speaker_candidate_unverified",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has.unverified.audio",
-            &window_catalog::text(
+                "speaker_candidate_unverified",
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has.unverified.audio",
+                &window_catalog::text(
+                    locale,
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non",
+                ),
+                StatusCode::BAD_REQUEST,
+            );
+        }
+
+        let awareness_samples = awareness.get("samples").and_then(Value::as_array);
+        let sample_match = awareness_samples.and_then(|samples| {
+            samples.iter().find(|s| {
+                s.get("day").and_then(Value::as_str) == Some(day)
+                    && s.get("stream").and_then(Value::as_str) == Some(stream)
+                    && s.get("segment_key").and_then(Value::as_str) == Some(segment_key)
+                    && s.get("source").and_then(Value::as_str) == Some(source)
+                    && s.get("sentence_id").and_then(Value::as_i64) == Some(sentence_id)
+            })
+        });
+
+        let Some(sample_row) = sample_match else {
+            return err(
                 locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.be.a.non",
-            ),
-            StatusCode::BAD_REQUEST,
-        );
-    }
+                "speaker_candidate_unverified",
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part",
+                &window_catalog::text(
+                    locale,
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in.active.candidate",
+                ),
+                StatusCode::BAD_REQUEST,
+            );
+        };
 
-    let awareness_samples = awareness.get("samples").and_then(Value::as_array);
-    let sample_match = awareness_samples.and_then(|samples| {
-        samples.iter().find(|s| {
-            s.get("day").and_then(Value::as_str) == Some(day)
-                && s.get("stream").and_then(Value::as_str) == Some(stream)
-                && s.get("segment_key").and_then(Value::as_str) == Some(segment_key)
-                && s.get("source").and_then(Value::as_str) == Some(source)
-                && s.get("sentence_id").and_then(Value::as_i64) == Some(sentence_id)
-        })
-    });
+        let sample_version = sample_row.get("version").and_then(Value::as_str);
+        let sample_embedding_sha256 = sample_row.get("embedding_sha256").and_then(Value::as_str);
+        let sample_audio_sha256 = sample_row.get("audio_sha256").and_then(Value::as_str);
 
-    let Some(sample_row) = sample_match else {
-        return err(
-            locale,
-            "speaker_candidate_unverified",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part",
-            &window_catalog::text(
+        if sample_version != Some(&candidate.version)
+            || sample_embedding_sha256.is_none()
+            || sample_audio_sha256 != Some(audio_sha256)
+        {
+            return err(
                 locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in.active.candidate",
-            ),
-            StatusCode::BAD_REQUEST,
-        );
-    };
+                "speaker_candidate_unverified",
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.does.not.have",
+                &window_catalog::text(
+                    locale,
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.sample.hash.verification.failed",
+                ),
+                StatusCode::BAD_REQUEST,
+            );
+        }
 
-    let sample_version = sample_row.get("version").and_then(Value::as_str);
-    let sample_embedding_sha256 = sample_row.get("embedding_sha256").and_then(Value::as_str);
-    let sample_audio_sha256 = sample_row.get("audio_sha256").and_then(Value::as_str);
-
-    if sample_version != Some(&candidate.version)
-        || sample_embedding_sha256.is_none()
-        || sample_audio_sha256 != Some(audio_sha256)
-    {
-        return err(
-            locale,
-            "speaker_candidate_unverified",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.does.not.have",
-            &window_catalog::text(
+        let hydrated =
+            hydrate_owner_candidate_samples(&root.0, &candidate, std::slice::from_ref(sample_row));
+        if hydrated.is_empty() || hydrated[0].get("artifact_eligible") != Some(&Value::Bool(true)) {
+            let reason = hydrated
+                .first()
+                .and_then(|h| h.get("evidence_reason"))
+                .and_then(Value::as_str)
+                .unwrap_or("evidence_not_eligible");
+            return err(
                 locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.sample.hash.verification.failed",
-            ),
-            StatusCode::BAD_REQUEST,
-        );
-    }
+                "speaker_candidate_unverified",
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.could.not.be",
+                reason,
+                StatusCode::BAD_REQUEST,
+            );
+        }
 
-    let hydrated =
-        hydrate_owner_candidate_samples(&root.0, &candidate, std::slice::from_ref(sample_row));
-    if hydrated.is_empty() || hydrated[0].get("artifact_eligible") != Some(&Value::Bool(true)) {
-        let reason = hydrated
-            .first()
-            .and_then(|h| h.get("evidence_reason"))
-            .and_then(Value::as_str)
-            .unwrap_or("evidence_not_eligible");
-        return err(
-            locale,
-            "speaker_candidate_unverified",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.could.not.be",
-            reason,
-            StatusCode::BAD_REQUEST,
-        );
-    }
-
-    if let Err(error) = write_owner_centroid(
-        &root.0,
-        &principal_id,
-        &OwnerCentroidWriteInput {
-            centroid: candidate.centroid,
-            cluster_size: candidate.cluster_size,
-            timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
-            evidence_tier: candidate.evidence_tier.clone(),
-        },
-    ) {
-        return owner_error(locale, error.to_string());
-    }
-    if let Err(error) = clear_owner_candidate_in_lock(&root.0) {
-        return owner_error(locale, error.to_string());
-    }
-    let relabel = match record_owner_voice_saved(
-        &root.0,
-        "confirm",
-        candidate.cluster_size.max(0) as usize,
-        &candidate.evidence_tier,
-    ) {
-        Ok(relabel) => relabel,
-        Err(error) => return owner_error(locale, error),
-    };
-    if let Err(error) = action(
-        &root.0,
-        "owner_voiceprint_confirm",
-        json!({"principal_id":principal_id,"cluster_size":candidate.cluster_size}),
-    ) {
-        return owner_error(locale, error);
-    }
-    Json(json!({"status":"confirmed","principal_id":principal_id,"relabel":relabel}))
-        .into_response()
+        if let Err(error) = write_owner_centroid(
+            &root.0,
+            &principal_id,
+            &OwnerCentroidWriteInput {
+                centroid: candidate.centroid,
+                cluster_size: candidate.cluster_size,
+                timestamp: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                evidence_tier: candidate.evidence_tier.clone(),
+            },
+        ) {
+            return owner_error(locale, error.to_string());
+        }
+        if let Err(error) = clear_owner_candidate_in_lock(&root.0) {
+            return owner_error(locale, error.to_string());
+        }
+        let relabel = match record_owner_voice_saved(
+            &root.0,
+            "confirm",
+            candidate.cluster_size.max(0) as usize,
+            &candidate.evidence_tier,
+        ) {
+            Ok(relabel) => relabel,
+            Err(error) => return owner_error(locale, error),
+        };
+        if let Err(error) = action(
+            &root.0,
+            "owner_voiceprint_confirm",
+            json!({"principal_id":principal_id,"cluster_size":candidate.cluster_size}),
+        ) {
+            return owner_error(locale, error);
+        }
+        Json(json!({"status":"confirmed","principal_id":principal_id,"relabel":relabel}))
+            .into_response()
+    })
+    .await
 }
 
 pub(crate) async fn reject(
@@ -360,15 +368,18 @@ pub(crate) async fn reject(
         Ok(value) => value,
         Err(response) => return response,
     };
-    test_hooks::wait_if_hold_confirm_or_reject();
-    let version = body
-        .get("version")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
-    match reject_owner_candidate(&root.0, version) {
-        Ok(value) => Json(value).into_response(),
-        Err(error) => owner_voice_error(locale, error),
-    }
+    crate::speakers::run_blocking(move || {
+        test_hooks::wait_if_hold_confirm_or_reject();
+        let version = body
+            .get("version")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        match reject_owner_candidate(&root.0, version) {
+            Ok(value) => Json(value).into_response(),
+            Err(error) => owner_voice_error(locale, error),
+        }
+    })
+    .await
 }
 
 pub(crate) async fn undo(
@@ -376,7 +387,7 @@ pub(crate) async fn undo(
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    match undo_owner_voice(&root.0) {
+    crate::speakers::run_blocking(move || match undo_owner_voice(&root.0) {
         Ok(value) => {
             if let Err(error) = action(&root.0, "owner_voiceprint_undo", json!({})) {
                 return owner_error(locale, error);
@@ -384,7 +395,8 @@ pub(crate) async fn undo(
             Json(value).into_response()
         }
         Err(error) => owner_voice_error(locale, error),
-    }
+    })
+    .await
 }
 
 /// Map a shared owner-voice failure onto the owner-write error envelope.
@@ -435,61 +447,64 @@ pub(crate) async fn set_aside(
         Ok(value) => value,
         Err(response) => return response,
     };
-    if admitted_principal_id(&root.0).is_none() {
-        return owner_identity_invalid(locale);
-    }
+    crate::speakers::run_blocking(move || {
+        if admitted_principal_id(&root.0).is_none() {
+            return owner_identity_invalid(locale);
+        }
 
-    test_hooks::wait_if_hold_confirm_or_reject();
+        test_hooks::wait_if_hold_confirm_or_reject();
 
-    let _lock = match hold_owner_candidate_lock(&root.0) {
-        Ok(guard) => guard,
-        Err(error) => return owner_error(locale, error.to_string()),
-    };
+        let _lock = match hold_owner_candidate_lock(&root.0) {
+            Ok(guard) => guard,
+            Err(error) => return owner_error(locale, error.to_string()),
+        };
 
-    let candidate = match load_owner_candidate(&root.0) {
-        Ok(Some(candidate)) => candidate,
-        Ok(None) => {
+        let candidate = match load_owner_candidate(&root.0) {
+            Ok(Some(candidate)) => candidate,
+            Ok(None) => {
+                return err(
+                    locale,
+                    "speaker_review_unavailable",
+                    "journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.couldn.t.be",
+                    &window_catalog::text(
+                        locale,
+                        "journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available",
+                    ),
+                    StatusCode::NOT_FOUND,
+                );
+            }
+            Err(error) => return owner_error(locale, error.to_string()),
+        };
+        let awareness = voiceprint_state(&root.0);
+
+        let req_version = body.get("version").and_then(Value::as_str);
+        if req_version != Some(&candidate.version)
+            || awareness.get("detected_at").and_then(Value::as_str) != Some(&candidate.version)
+        {
             return err(
                 locale,
-                "speaker_review_unavailable",
-                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.review.couldn.t.be",
+                "speaker_candidate_stale_version",
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
                 &window_catalog::text(
                     locale,
-                    "journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available",
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation",
                 ),
-                StatusCode::NOT_FOUND,
+                StatusCode::CONFLICT,
             );
         }
-        Err(error) => return owner_error(locale, error.to_string()),
-    };
-    let awareness = voiceprint_state(&root.0);
 
-    let req_version = body.get("version").and_then(Value::as_str);
-    if req_version != Some(&candidate.version)
-        || awareness.get("detected_at").and_then(Value::as_str) != Some(&candidate.version)
-    {
-        return err(
-            locale,
-            "speaker_candidate_stale_version",
-            "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
-            &window_catalog::text(
-                locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation",
-            ),
-            StatusCode::CONFLICT,
-        );
-    }
-
-    if let Err(error) = clear_owner_candidate_in_lock(&root.0) {
-        return owner_error(locale, error.to_string());
-    }
-    if let Err(error) = update_voiceprint_state(
-        &root.0,
-        json!({"status":"no_cluster","detected_at":Value::Null,"samples":[]}),
-    ) {
-        return owner_error(locale, error);
-    }
-    Json(json!({"status":"no_cluster"})).into_response()
+        if let Err(error) = clear_owner_candidate_in_lock(&root.0) {
+            return owner_error(locale, error.to_string());
+        }
+        if let Err(error) = update_voiceprint_state(
+            &root.0,
+            json!({"status":"no_cluster","detected_at":Value::Null,"samples":[]}),
+        ) {
+            return owner_error(locale, error);
+        }
+        Json(json!({"status":"no_cluster"})).into_response()
+    })
+    .await
 }
 
 pub(crate) async fn classify(
@@ -502,19 +517,31 @@ pub(crate) async fn classify(
         Ok(value) => value,
         Err(response) => return response,
     };
-    let Some(day) = body.get("day").and_then(Value::as_str) else {
+    let Some(day) = body.get("day").and_then(Value::as_str).map(str::to_owned) else {
         return missing_fields(locale);
     };
-    let Some(stream) = body.get("stream").and_then(Value::as_str) else {
+    let Some(stream) = body
+        .get("stream")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+    else {
         return missing_fields(locale);
     };
-    let Some(segment_key) = body.get("segment_key").and_then(Value::as_str) else {
+    let Some(segment_key) = body
+        .get("segment_key")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+    else {
         return missing_fields(locale);
     };
-    let Some(source) = body.get("source").and_then(Value::as_str) else {
+    let Some(source) = body
+        .get("source")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+    else {
         return missing_fields(locale);
     };
-    if !is_safe_source_component(source) {
+    if !is_safe_source_component(&source) {
         return err(
             locale,
             "invalid_request_value",
@@ -526,62 +553,60 @@ pub(crate) async fn classify(
             StatusCode::BAD_REQUEST,
         );
     }
-    let Some(principal) = admitted_principal_id(&root.0) else {
-        return owner_identity_invalid(locale);
-    };
-    if !valid_day(day) {
-        return err(
-            locale,
-            "invalid_day",
-            "journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used",
-            &window_catalog::text(
-                locale,
-                "journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format",
-            ),
-            StatusCode::BAD_REQUEST,
-        );
-    }
-    let segment = match lookup_segment(
-        &root.0,
-        day,
-        stream,
-        segment_key,
-        decode_stream_layout_value(body.get("stream_layout")),
-    ) {
-        SegmentLookup::Present(path) => path,
-        SegmentLookup::Absent => return Json(json!({"sentences":[]})).into_response(),
-        SegmentLookup::MalformedLayout => {
+    let stream_layout = decode_stream_layout_value(body.get("stream_layout"));
+    crate::speakers::run_blocking(move || {
+        let Some(principal) = admitted_principal_id(&root.0) else {
+            return owner_identity_invalid(locale);
+        };
+        if !valid_day(&day) {
             return err(
                 locale,
-                "invalid_segment_or_stream",
-                "journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t",
+                "invalid_day",
+                "journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used",
                 &window_catalog::text(
                     locale,
-                    "journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key",
+                    "journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format",
                 ),
                 StatusCode::BAD_REQUEST,
             );
         }
-        SegmentLookup::Failed(error) => {
-            return err(
-                locale,
-                "speaker_command_failed",
-                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish",
-                &error.to_string(),
-                StatusCode::INTERNAL_SERVER_ERROR,
-            );
-        }
-    };
-    let Some(centroid) = load_owner_centroid(&root.0, &principal).ok().flatten() else {
-        return Json(json!({"sentences":[]})).into_response();
-    };
-    let path = segment.join(format!("{source}.npz"));
-    let sentences = solstone_core_speaker_id::embeddings::load_embeddings_file(&path).ok().flatten().map(|file| file.statements.into_iter().filter_map(|(id, row)| {
-        let norm = solstone_core_entity::normalize_embedding(&row)?;
-        let score: f32 = norm.iter().zip(&centroid.centroid).map(|(a,b)| a*b).sum();
-        Some(json!({"sentence_id":id,"is_owner":score >= centroid.threshold,"score":(score * 10000.0).round() / 10000.0}))
-    }).collect::<Vec<_>>()).unwrap_or_default();
-    Json(json!({"sentences":sentences})).into_response()
+        let segment = match lookup_segment(&root.0, &day, &stream, &segment_key, stream_layout) {
+            SegmentLookup::Present(path) => path,
+            SegmentLookup::Absent => return Json(json!({"sentences":[]})).into_response(),
+            SegmentLookup::MalformedLayout => {
+                return err(
+                    locale,
+                    "invalid_segment_or_stream",
+                    "journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t",
+                    &window_catalog::text(
+                        locale,
+                        "journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key",
+                    ),
+                    StatusCode::BAD_REQUEST,
+                );
+            }
+            SegmentLookup::Failed(error) => {
+                return err(
+                    locale,
+                    "speaker_command_failed",
+                    "journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish",
+                    &error.to_string(),
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                );
+            }
+        };
+        let Some(centroid) = load_owner_centroid(&root.0, &principal).ok().flatten() else {
+            return Json(json!({"sentences":[]})).into_response();
+        };
+        let path = segment.join(format!("{source}.npz"));
+        let sentences = solstone_core_speaker_id::embeddings::load_embeddings_file(&path).ok().flatten().map(|file| file.statements.into_iter().filter_map(|(id, row)| {
+            let norm = solstone_core_entity::normalize_embedding(&row)?;
+            let score: f32 = norm.iter().zip(&centroid.centroid).map(|(a,b)| a*b).sum();
+            Some(json!({"sentence_id":id,"is_owner":score >= centroid.threshold,"score":(score * 10000.0).round() / 10000.0}))
+        }).collect::<Vec<_>>()).unwrap_or_default();
+        Json(json!({"sentences":sentences})).into_response()
+    })
+    .await
 }
 
 pub(crate) async fn ready(
@@ -589,10 +614,11 @@ pub(crate) async fn ready(
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    match owner_detection_ready(&root.0) {
+    crate::speakers::run_blocking(move || match owner_detection_ready(&root.0) {
         Ok(value) => Json(value).into_response(),
         Err(()) => owner_identity_invalid(locale),
-    }
+    })
+    .await
 }
 
 /// Shared in-process owner bootstrap used by attribution's owner-teach path.

@@ -43,18 +43,6 @@ pub async fn identify(
             "name or entity_id is required",
         );
     }
-    match preflight_identify_cluster(&root.0, cluster_id) {
-        Ok(()) => {}
-        Err(IdentifyPreflightError::Failed(detail)) => {
-            return err(
-                locale,
-                "speaker_command_failed",
-                "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-                &detail,
-                StatusCode::INTERNAL_SERVER_ERROR,
-            );
-        }
-    }
     let request_id = body
         .get("request_id")
         .and_then(Value::as_str)
@@ -72,40 +60,59 @@ pub async fn identify(
                 .collect()
         })
         .unwrap_or_default();
-    let request = solstone_core_speaker_resolve::identify_cluster::IdentifyClusterRequest {
-        journal_root: root.0.clone(),
-        cluster_id,
-        name,
-        entity_id,
-        resolve_only: body
-            .get("resolve_only")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        create_new: body
-            .get("create_new")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        entity_type: body
-            .get("entity_type")
-            .and_then(Value::as_str)
-            .unwrap_or("Person")
-            .to_owned(),
-        request_id,
-        reviewed_near_match_entity_ids: reviewed,
-        caller: "apps.speakers.cli.identify".to_owned(),
-        actor: None,
-    };
-    let encoder = encoder();
-    match solstone_core_speaker_resolve::identify_cluster::identify_cluster(&request, &encoder) {
-        Ok(value) => identify_response(locale, value),
-        Err(error) => err(
-            locale,
-            "speaker_command_failed",
-            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-            &error.to_string(),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        ),
-    }
+    let resolve_only = body
+        .get("resolve_only")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let create_new = body
+        .get("create_new")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let entity_type = body
+        .get("entity_type")
+        .and_then(Value::as_str)
+        .unwrap_or("Person")
+        .to_owned();
+    crate::speakers::run_blocking(move || {
+        match preflight_identify_cluster(&root.0, cluster_id) {
+            Ok(()) => {}
+            Err(IdentifyPreflightError::Failed(detail)) => {
+                return err(
+                    locale,
+                    "speaker_command_failed",
+                    "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+                    &detail,
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                );
+            }
+        }
+        let request = solstone_core_speaker_resolve::identify_cluster::IdentifyClusterRequest {
+            journal_root: root.0.clone(),
+            cluster_id,
+            name,
+            entity_id,
+            resolve_only,
+            create_new,
+            entity_type,
+            request_id,
+            reviewed_near_match_entity_ids: reviewed,
+            caller: "apps.speakers.cli.identify".to_owned(),
+            actor: None,
+        };
+        let encoder = encoder();
+        match solstone_core_speaker_resolve::identify_cluster::identify_cluster(&request, &encoder)
+        {
+            Ok(value) => identify_response(locale, value),
+            Err(error) => err(
+                locale,
+                "speaker_command_failed",
+                "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+                &error.to_string(),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            ),
+        }
+    })
+    .await
 }
 
 pub async fn operations(
