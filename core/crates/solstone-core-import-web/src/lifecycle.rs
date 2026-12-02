@@ -2224,6 +2224,18 @@ pub(crate) fn command(
             "--preview-stamp".to_owned(),
             timestamp.to_owned(),
         ]);
+        // A provider capture date was observed on the phone. The native planner cannot
+        // rediscover it from the staged image bytes. The image importer still applies its
+        // normal EXIF / client-date precedence using the retained metadata.
+        if metadata.get("source").and_then(Value::as_str) == Some(SavedSource::Image.as_wire())
+            && metadata
+                .get("captured_at")
+                .and_then(Value::as_str)
+                .is_some()
+            && let Some(source_stamp) = recorded_timestamp(metadata, "source_timestamp")
+        {
+            cmd.extend(["--fallback-timestamp".to_owned(), source_stamp]);
+        }
     } else if matches!(
         method,
         Some("document_dates" | "upload_fallback" | "path_fallback")
@@ -4735,6 +4747,38 @@ mod tests {
             );
             assert_eq!(cmd.contains(&"--force".to_owned()), force, "{cmd:?}");
         }
+    }
+
+    #[test]
+    fn phone_photo_planner_retains_source_date_even_when_the_import_id_collides() {
+        let selected = "20240517_052000";
+        let id = "20240517_052001";
+        let mut photo = json!({
+            "source":"image", "source_timestamp":selected, "timestamp_detection_method":"deterministic",
+            "captured_at":"2024-05-17T11:20:00Z"
+        }).as_object().unwrap().clone();
+        let planned = super::command("/image.png", id, &photo, false);
+        assert!(
+            planned
+                .windows(2)
+                .any(|pair| pair == ["--fallback-timestamp", selected])
+        );
+        assert!(
+            planned
+                .windows(2)
+                .any(|pair| pair == ["--preview-stamp", id])
+        );
+        photo.insert("owner_timestamp".to_owned(), json!("20260901_110000"));
+        let owner = super::command("/image.png", "20260901_110000", &photo, false);
+        assert!(owner.iter().any(|arg| arg == "20260901_110000"));
+        assert!(!owner.iter().any(|arg| arg == "--fallback-timestamp"));
+        photo.remove("owner_timestamp");
+        photo.remove("captured_at");
+        assert!(
+            !super::command("/image.png", id, &photo, false)
+                .iter()
+                .any(|arg| arg == "--fallback-timestamp")
+        );
     }
 
     #[test]
