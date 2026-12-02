@@ -80,7 +80,7 @@ journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_cont
 
 journal.cli.brain.help.renew = usage: { $syntax }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }แสดงวิธีใช้นี้แล้วออก
 
-journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }ดูสถานะและรีเฟรชระบบการคิดที่ใช้อยู่ภายในขีดจำกัดจากบรรทัดคำสั่ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }แสดงสถานะระบบการคิดที่ใช้อยู่{ $line_break }    { $refresh }ตรวจสอบระบบการคิดที่ใช้อยู่หนึ่งครั้งภายในขีดจำกัด{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }แสดงวิธีใช้นี้แล้วออก
+journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }CLI สำหรับดูสถานะและรีเฟรชระบบการคิดที่ใช้อยู่ภายในขีดจำกัด{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }แสดงสถานะระบบการคิดที่ใช้อยู่{ $line_break }    { $refresh }ตรวจสอบระบบการคิดที่ใช้อยู่หนึ่งครั้งภายในขีดจำกัด{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }แสดงวิธีใช้นี้แล้วออก
 
 journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }ส่งผลเป็น { $json_format } แทนข้อความธรรมดา
 
@@ -92,7 +92,7 @@ journal.cli.brain.hold.root.changed = รากของ journal ที่ระ
 
 journal.cli.brain.hold.superseded = มีผลตรวจสอบความถูกต้องของข้อมูลยืนยันตัวตนใหม่มาแทน
 
-journal.cli.brain.hold.unavailable = ไม่สามารถดูสถานะการระงับการใช้ข้อมูลยืนยันตัวตนได้
+journal.cli.brain.hold.unavailable = สถานะการระงับข้อมูลยืนยันตัวตนไม่พร้อมใช้งาน
 
 journal.cli.brain.ready.byo = การคิดพร้อมใช้: โมเดลของคุณเอง
 
@@ -180,7 +180,7 @@ journal.cli.brain.validation.must.be.a.string.or.null = ต้องเป็น
 
 journal.cli.brain.validation.must.be.an.integer = ต้องเป็นจำนวนเต็ม
 
-journal.cli.brain.validation.must.be.an.iso8601.timestamp = ต้องเป็นเวลาประทับรูปแบบ { $token_iso_8601 }
+journal.cli.brain.validation.must.be.an.iso8601.timestamp = ต้องเป็นตราประทับเวลารูปแบบ { $token_iso_8601 }
 
 journal.cli.brain.validation.must.be.an.object = ต้องเป็นออบเจ็กต์
 
@@ -616,7 +616,7 @@ journal.cli.describe.pipeline.publish.sync = ซิงก์ไดเรกท�
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
-journal.cli.describe.pipeline.reappear = ไม่พบเฟรม { $frame } ของ describe อีกครั้งด้วยเวลาประทับเดิม
+journal.cli.describe.pipeline.reappear = ไม่พบเฟรม { $frame } ของ describe อีกครั้งด้วยตราประทับเวลาเดิม
 
 journal.cli.describe.pipeline.record.parent.changed = ไดเรกทอรีระดับบนของข้อความบนหน้าจอเปลี่ยนไป
 
@@ -772,7 +772,7 @@ journal.cli.describe.pipeline.source.plain = ต้นทางของ { $ocr 
 
 journal.cli.describe.pipeline.temp = จัดสรรไฟล์ชั่วคราวสำหรับ describe ไม่ได้
 
-journal.cli.describe.pipeline.timestamp = เฟรม { $frame } ของ describe ไม่มีเวลาประทับ
+journal.cli.describe.pipeline.timestamp = เฟรม { $frame } ของ describe ไม่มีตราประทับเวลา
 
 journal.cli.describe.pipeline.windows.cleanup = { $detail } ลบพื้นที่พักข้อมูล { $stage } ไม่ได้: { $error }
 
@@ -1006,7 +1006,7 @@ journal.cli.grab.error.unsupported.level.named = ไม่รองรับร�
 
 journal.cli.grab.error.video.missing = ไม่พบวิดีโอดิบของหน้าจอ { $screen } ในช่วง { $segment }
 
-journal.cli.grab.error.video.missing.with.reason = { $reason } ยังเข้าถึงเฉพาะข้อมูลกำกับได้ผ่าน: { $command }
+journal.cli.grab.error.video.missing.with.reason = { $reason } ยังเข้าถึงเฉพาะเมทาดาทาได้ผ่าน: { $command }
 
 journal.cli.grab.frame.note.error = ข้อผิดพลาด: { $text }
 
@@ -1048,11 +1048,11 @@ journal.cli.grab.header.timestamp = ตราประทับเวลา
 
 journal.cli.grab.level4.empty = ไม่มีเฟรมที่เข้าเกณฑ์ในการวิเคราะห์หน้าจอนี้
 
-journal.cli.grab.level4.footer = ตรวจสอบ:    { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:   { $save_one_command }{ $line_break }บันทึกหลายเฟรม:  { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  ระบบถอดรหัสวิดีโอตามลำดับจากเฟรม 0 การข้ามไปยังเฟรมอื่นไม่ปลอดภัย{ $line_break }  เมื่อบันทึกที่ 1 Hz เวลาที่ใช้ขึ้นกับ frame_id สูงสุดที่ขอเป็นหลัก{ $line_break }  จำนวนเฟรมที่ขอมีผลน้อยกว่า ขอ ID 7,12,23 ใช้เวลาเท่ากับขอ 23 เฟรมเดียว{ $line_break }  ใช้โหมดชุดเมื่อต้องการหลายเฟรมจากหน้าจอเดียวกัน
+journal.cli.grab.level4.footer = ตรวจสอบ:    { $inspect_command }{ $line_break }บันทึกหนึ่งเฟรม:   { $save_one_command }{ $line_break }บันทึกหลายเฟรม:  { $save_many_command }{ $line_break }{ $line_break }วิธีแยกเฟรม:{ $line_break }  ระบบถอดรหัสวิดีโอตามลำดับจากเฟรม 0 การข้ามไปยังเฟรมอื่นไม่ปลอดภัย{ $line_break }  เมื่อบันทึกที่ 1 Hz ทรัพยากรที่ใช้ขึ้นกับ frame_id สูงสุดที่ขอเป็นหลัก{ $line_break }  ไม่ใช่จำนวนเฟรม ขอ ID 7,12,23 ใช้ทรัพยากรเท่ากับขอ 23 เพียงเฟรมเดียว{ $line_break }  ใช้โหมดชุดเมื่อต้องการหลายเฟรมจากหน้าจอเดียวกัน
 
 journal.cli.grab.level4.legacy = วิเคราะห์ 0 เฟรม: ไฟล์ใช้สคีมาก่อนมี frame_id
 
-journal.cli.grab.level4.missing.video = ใช้โหมดบันทึกไม่ได้: { $reason }{ $line_break }ยังอ่านข้อมูลกำกับเฟรมด้านบนได้{ $line_break }{ $line_break }ตรวจสอบ: { $command }
+journal.cli.grab.level4.missing.video = ใช้โหมดบันทึกไม่ได้: { $reason }{ $line_break }ยังอ่านเมทาดาทาเฟรมด้านบนได้{ $line_break }{ $line_break }ตรวจสอบ: { $command }
 
 journal.cli.grab.level5a.footer = บันทึก: { $save_command }{ $line_break }บันทึกเป็นชุด: { $batch_command }
 
@@ -1138,19 +1138,19 @@ journal.cli.maintenance.description.health.mark.raw = แสดงรายก�
 
 journal.cli.maintenance.description.health.prune.logs = ลบบันทึกการทำงานเก่า
 
-journal.cli.maintenance.description.retention.owner.voice.originals = ลบไฟล์เสียงต้นฉบับให้เสร็จสำหรับไฟล์ที่บันทึกไว้ล่าสุดซึ่งประมวลผลขณะเปิด "ไม่รวมเสียงคนอื่น"
+journal.cli.maintenance.description.retention.owner.voice.originals = ลบไฟล์เสียงต้นฉบับให้เสร็จสำหรับไฟล์ที่บันทึกไว้ล่าสุดซึ่งประมวลผลขณะเปิด "เว้นเสียงของคนอื่น"
 
 journal.cli.maintenance.description.speakers.backfill.labels = ระบุชื่อผู้พูดในเสียงที่ยังไม่มีป้ายกำกับผู้พูดโดยไม่ใช้โมเดล
 
 journal.cli.maintenance.description.speakers.backfill.pool = เติมข้อมูลรายการเสียงจากไฟล์เสียงที่ถอดแล้ว จากนั้นค้นหาเสียงของคุณ
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = ค้นหาคู่ผู้พูดที่อาจตรงกันจากกลุ่มหนาแน่นสำหรับ "คำแนะนำ"
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = ค้นหาคู่ผู้พูดที่อาจตรงกันจากกลุ่มหนาแน่นสำหรับ "ข้อเสนอแนะ"
 
 journal.cli.maintenance.description.speakers.consolidate.pool = รวมผู้พูดที่อาจตรงกันจากกลุ่มหนาแน่น
 
 journal.cli.maintenance.description.speakers.discover.voices = รีเฟรชแคชสำหรับค้นหาเสียงที่พบซ้ำ
 
-journal.cli.maintenance.description.speakers.name.variants = ค้นหารูปแบบชื่ออื่นของผู้พูดสำหรับ "คำแนะนำ"
+journal.cli.maintenance.description.speakers.name.variants = ค้นหารูปแบบชื่ออื่นของผู้พูดสำหรับ "ข้อเสนอแนะ"
 
 journal.cli.maintenance.description.trash.erase = ทำขั้นตอนของถังขยะที่หยุดค้างให้เสร็จ และลบถาวรรายการที่รอครบกำหนดแล้ว
 
@@ -1162,7 +1162,7 @@ journal.cli.maintenance.face.log.deferred = เลื่อนการกู้
 
 journal.cli.maintenance.face.log.failed = เติมข้อมูลใบหน้าย้อนหลังไม่สำเร็จ: { $detail }
 
-journal.cli.maintenance.face.priority = ไม่สามารถจัดลำดับความสำคัญของประวัติใบหน้าได้: { $error }
+journal.cli.maintenance.face.priority = ลำดับความสำคัญของประวัติใบหน้าไม่พร้อมใช้งาน: { $error }
 
 journal.cli.maintenance.face.reconciliation = การปรับข้อมูลใบหน้าให้ตรงกัน: { $error }
 
@@ -1244,9 +1244,9 @@ journal.cli.maintenance.missing.run = usage: { $syntax }{ $line_break }{ $comman
 
 journal.cli.maintenance.retention.import.owed = เก็บกวาดไฟล์เสียงที่นำเข้าไม่เสร็จ: { $error }
 
-journal.cli.maintenance.retention.owed = เก็บกวาดไฟล์เสียงต้นฉบับที่มีเสียงเจ้าของไม่เสร็จ: { $error }
+journal.cli.maintenance.retention.owed = เก็บกวาดไฟล์เสียงต้นฉบับของโหมดกรองเฉพาะเสียงไม่เสร็จ: { $error }
 
-journal.cli.maintenance.retention.summary = { $routine }: ลบแล้ว { $deleted }, ลบโดยไม่มีรายการบันทึก { $deleted_unrecorded }, ไม่มีอยู่แล้ว { $gone }, ยังต้องลบ { $owed }, เก็บไว้ถาวร { $refused }, ยืนยันไม่ได้ { $not_provable }, ไม่มีอะไรต้องลบ { $not_owed }, ข้ามขณะไม่ว่าง { $skipped }, อ่านเหตุการณ์ไม่ได้ { $unknown }
+journal.cli.maintenance.retention.summary = { $routine }: ลบแล้ว { $deleted } ลบโดยไม่มีรายการบันทึก { $deleted_unrecorded } ไม่มีอยู่แล้ว { $gone } ยังต้องลบ { $owed } เก็บไว้ถาวร { $refused } ยืนยันไม่ได้ { $not_provable } ไม่มีอะไรต้องลบ { $not_owed } ข้ามขณะไม่ว่าง { $skipped } อ่านเหตุการณ์ไม่ได้ { $unknown }
 
 journal.cli.maintenance.retention.usage = usage: { $id } ไม่รับอาร์กิวเมนต์
 
@@ -1262,7 +1262,7 @@ journal.cli.maintenance.schedule.io = I/O ของกำหนดการล�
 
 journal.cli.maintenance.schedule.malformed = รูปแบบการกำหนดกำหนดการที่ { $path } ไม่ถูกต้อง
 
-journal.cli.maintenance.schedule.metadata = ไม่รู้จักคีย์ข้อมูลกำกับกำหนดการ: { $keys }
+journal.cli.maintenance.schedule.metadata = ไม่รู้จักคีย์เมทาดาทากำหนดการ: { $keys }
 
 journal.cli.maintenance.schedule.shape = { $path }: การกำหนดกำหนดการต้องเป็นออบเจ็กต์ JSON
 
@@ -1320,7 +1320,7 @@ journal.cli.maintenance.sync.warning.disabled = คำเตือน: กำห
 
 journal.cli.maintenance.sync.warning.divergent = คำเตือน: กำหนดการ { $id } ไม่ตรงกัน คงไว้ตามเดิม
 
-journal.cli.maintenance.trash.erased = ถังขยะ: ลบถาวร { $erased }, ทำเสร็จ { $finished }, รอ { $waiting }, ไม่สำเร็จ { $failed }
+journal.cli.maintenance.trash.erased = ถังขยะ: ลบถาวร { $erased } ทำเสร็จ { $finished } รอ { $waiting } ไม่สำเร็จ { $failed }
 
 journal.cli.maintenance.trash.error = ถังขยะ: { $failure }
 
@@ -1464,7 +1464,7 @@ journal.cli.reprocess.facet.classification = { $path }: การจัดปร
 
 journal.cli.reprocess.facet.utf8 = facet ไม่อยู่ในรูปแบบ { $encoding }
 
-journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }ส่งวันที่ผ่านมาใน journal เพื่อประมวลผลอีกครั้ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $day_column }วันที่ผ่านมาในรูปแบบ { $date_format }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }วันสุดท้ายของช่วงในรูปแบบ { $date_format } (รวมวันนั้นด้วย){ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }ขอให้ลองทำขั้นตอนประมวลผลรายวันที่ล้มเหลวอีกครั้งหนึ่งขั้นตอน{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }facet ของหน่วยงานนั้น ต้องระบุเมื่อหน่วยงานมี facet{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }บังคับประมวลผลรายวันใหม่ทั้งหมด โดยเก็บเครื่องหมายไว้ (ไม่{ $line_break }                     ทำเครื่องหมายว่าวันนั้นมีข้อมูลใหม่){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }ทำเครื่องหมายว่าวันนั้นมีข้อมูลดิบใหม่เพื่อให้ระบบนำกลับเข้าคิว{ $line_break }                     ประมวลผลรายวัน แล้วกระตุ้นให้ระบบเริ่มจัดการคิว{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }แสดงผลลัพธ์รายวันที่ยังค้างในวันหรือช่วงที่ระบุพร้อมสาเหตุ{ $line_break }                     โดยไม่ส่งงานใด ๆ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }เมื่อใช้กับ { $owed_flag } ให้รายงานสถานะและจำนวนของแต่ละวัน:{ $line_break }                     เครื่องหมาย ขอบเขตข้อมูล จำนวนผลลัพธ์รายวันที่มี และ{ $line_break }                     จำนวนที่ยังค้างแยกตามสาเหตุ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }แสดงผลแบบละเอียด{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }เปิดบันทึกดีบัก
+journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }ส่งวันที่ผ่านมาใน journal เพื่อประมวลผลอีกครั้ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $day_column }วันที่ผ่านมาในรูปแบบ { $date_format }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }วันสุดท้ายของช่วงในรูปแบบ { $date_format } (รวมวันนั้นด้วย){ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }ขอให้ลองทำขั้นตอนประมวลผลรายวันที่ล้มเหลวอีกครั้งหนึ่งขั้นตอน{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }facet ของงานนั้น ต้องระบุเมื่อมี facet{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }บังคับประมวลผลรายวันใหม่ทั้งหมด โดยเก็บเครื่องหมายไว้ (ไม่{ $line_break }                     ทำเครื่องหมายว่าวันนั้นมีข้อมูลใหม่){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }ทำเครื่องหมายว่าวันนั้นมีข้อมูลดิบใหม่เพื่อให้ระบบนำกลับเข้าคิว{ $line_break }                     ประมวลผลรายวัน แล้วกระตุ้นให้ระบบระบายคิว{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }แสดงผลลัพธ์รายวันที่ยังค้างในวันหรือช่วงที่ระบุพร้อมสาเหตุ{ $line_break }                     โดยไม่ส่งงานใด ๆ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }เมื่อใช้กับ { $owed_flag } ให้รายงานสถานะและจำนวนของแต่ละวัน:{ $line_break }                     เครื่องหมาย ขอบเขตข้อมูล จำนวนผลลัพธ์รายวันที่มี และ{ $line_break }                     จำนวนที่ยังค้างแยกตามสาเหตุ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }แสดงผลแบบละเอียด{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }เปิดบันทึกดีบัก
 
 journal.cli.reprocess.input.day = วันที่ไม่ถูกต้อง: { $day }
 
@@ -1502,11 +1502,11 @@ journal.cli.reprocess.range.saved = { $days_quantity ->
     }
 }
 
-journal.cli.reprocess.record.invalid = รูปแบบรายการข้อมูลหน่วยงานรายวันไม่ถูกต้อง: ตัวระบุหน่วยงานรายวันไม่ถูกต้อง
+journal.cli.reprocess.record.invalid = รูปแบบรายการข้อมูลงานรายวันไม่ถูกต้อง: ตัวระบุงานรายวันไม่ถูกต้อง
 
 journal.cli.reprocess.record.io = ข้อผิดพลาด I/O: { $cause }
 
-journal.cli.reprocess.record.mismatch = รูปแบบรายการข้อมูลหน่วยงานรายวันไม่ถูกต้อง: ตัวระบุในรายการที่ { $path } ไม่ตรงกัน ต้องเป็น { $expected } แต่พบ { $found }
+journal.cli.reprocess.record.mismatch = รูปแบบรายการข้อมูลงานรายวันไม่ถูกต้อง: ตัวระบุในรายการที่ { $path } ไม่ตรงกัน ต้องเป็น { $expected } แต่พบ { $found }
 
 journal.cli.reprocess.retry.accepted = ยอมรับผลลัพธ์รายวันนี้แล้ว
 
@@ -1514,17 +1514,17 @@ journal.cli.reprocess.retry.disabled = talent รายวันไม่เป�
 
 journal.cli.reprocess.retry.invalid.day = วันที่ที่จะลองอีกครั้งไม่ถูกต้อง
 
-journal.cli.reprocess.retry.invalid.unit = หน่วยงานที่จะลองอีกครั้งไม่ถูกต้อง
+journal.cli.reprocess.retry.invalid.unit = งานที่จะลองอีกครั้งไม่ถูกต้อง
 
-journal.cli.reprocess.retry.missing = ไม่พบหน่วยงานรายวัน
+journal.cli.reprocess.retry.missing = ไม่พบงานรายวัน
 
 journal.cli.reprocess.retry.missing.evidence = ไม่พบหลักฐานที่เก็บไว้
 
-journal.cli.reprocess.retry.no.longer.held = หน่วยงานนี้ไม่ได้ถูกพักไว้อีกต่อไป
+journal.cli.reprocess.retry.no.longer.held = งานนี้ไม่ได้พักไว้อีกต่อไป
 
 journal.cli.reprocess.retry.not.daily = งานนี้ไม่ใช่งานรายวัน
 
-journal.cli.reprocess.retry.state = ลองประมวลผลหน่วยงานรายวันนี้อีกครั้งไม่ได้จนกว่าจะแก้ไขสถานะปัจจุบัน
+journal.cli.reprocess.retry.state = ลองประมวลผลงานรายวันนี้อีกครั้งไม่ได้จนกว่าจะแก้ไขสถานะปัจจุบัน
 
 journal.cli.reprocess.schedule.lookback = ช่วงย้อนหลังของกำหนดการรายวันอยู่นอกช่วง { $range }
 
@@ -1534,7 +1534,7 @@ journal.cli.reprocess.schema.name = สคีมาต้องเป็นช�
 
 journal.cli.reprocess.shape.invalid = โครงสร้างของ { $path } ไม่ถูกต้อง
 
-journal.cli.reprocess.shape.object = ไฟล์ข้อมูลกำกับโครงสร้างไม่ใช่ออบเจ็กต์
+journal.cli.reprocess.shape.object = ไฟล์ประกอบโครงสร้างไม่ใช่ออบเจ็กต์
 
 journal.cli.reprocess.shape.written = โครงสร้างต้นทางที่เขียนไว้ไม่ถูกต้อง: { $path }
 
@@ -1558,7 +1558,7 @@ journal.cli.reprocess.through.order = { $through_flag } ต้องเป็น
 
 journal.cli.reprocess.through.required = { $through_flag } ต้องใช้ร่วมกับ { $from_scratch_flag }
 
-journal.cli.reprocess.unit.failed = ประมวลผลหน่วยงานอีกครั้งไม่สำเร็จ: { $error }
+journal.cli.reprocess.unit.failed = ประมวลผลงานอีกครั้งไม่สำเร็จ: { $error }
 
 journal.cli.reprocess.unit.saved = บันทึกคำขอให้ลอง { $unit } อีกครั้งสำหรับวันที่ { $day } แล้ว
 
@@ -1744,7 +1744,7 @@ journal.cli.segment.help.list = usage: { $syntax }{ $break }{ $syntax_line_1 }{ 
 
 journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }อาร์กิวเมนต์ตามตำแหน่ง:{ $break }{ $option_6 }พาธของช่วง: { $example_path } (เช่น{ $break }{ $syntax_line_7 }{ $break }{ $break }ตัวเลือก:{ $break }{ $option_10 }แสดงวิธีใช้นี้แล้วออก{ $break }{ $option_11 }วันที่ปลายทาง ({ $day_format }){ $break }{ $option_12 }เวลาใหม่ ({ $time_format }) โดยคงระยะเวลาเดิม{ $break }{ $option_13 }แสดงแผนโดยไม่เปลี่ยนแปลงข้อมูล{ $break }{ $option_14 }แสดงความคืบหน้าโดยละเอียด
 
-journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ตรวจสอบและจัดการช่วงใน journal{ $break }{ $break }อาร์กิวเมนต์ตามตำแหน่ง:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }แสดงรายการช่วงของวันที่ระบุ{ $break }{ $option_7 }แสดงข้อมูลกำกับช่วง{ $break }{ $option_8 }ตรวจสอบความสมบูรณ์ของช่วง{ $break }{ $option_9 }ย้ายช่วงไปยังวันหรือเวลาอื่น{ $break }{ $break }ตัวเลือก:{ $break }{ $option_12 }แสดงวิธีใช้นี้แล้วออก{ $break }{ $option_13 }แสดงผลแบบละเอียด{ $break }{ $option_14 }เปิดบันทึกดีบัก
+journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ตรวจสอบและจัดการช่วงใน journal{ $break }{ $break }อาร์กิวเมนต์ตามตำแหน่ง:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }แสดงรายการช่วงของวันที่ระบุ{ $break }{ $option_7 }แสดงเมทาดาทาช่วง{ $break }{ $option_8 }ตรวจสอบความสมบูรณ์ของช่วง{ $break }{ $option_9 }ย้ายช่วงไปยังวันหรือเวลาอื่น{ $break }{ $break }ตัวเลือก:{ $break }{ $option_12 }แสดงวิธีใช้นี้แล้วออก{ $break }{ $option_13 }แสดงผลแบบละเอียด{ $break }{ $option_14 }เปิดบันทึกดีบัก
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }อาร์กิวเมนต์ตามตำแหน่ง:{ $break }{ $option_4 }พาธของช่วง: { $example_path }{ $break }{ $break }ตัวเลือก:{ $break }{ $option_7 }แสดงวิธีใช้นี้แล้วออก{ $break }{ $option_8 }ตรวจสอบทุกช่วงของวันที่ระบุ{ $break }{ $option_9 }แสดงผลเป็น { $json_format }
 
@@ -2134,7 +2134,7 @@ journal.cli.social.sync.updated = { $activity_quantity ->
    *[other] อัปเดตกิจกรรมที่แชร์แล้ว { $activities } รายการ
 }
 
-journal.cli.social.unshare.done = หยุดแชร์กิจกรรมนั้นแล้ว และกิจกรรมนั้นถูกนำออกจากทุก space ที่คุณแชร์ไว้
+journal.cli.social.unshare.done = หยุดแชร์กิจกรรมนั้นแล้ว และไม่มีอยู่ในทุก space ที่คุณแชร์ไว้แล้ว
 
 journal.cli.social.unshare.unknown = กิจกรรมนั้นไม่ได้แชร์อยู่
 
@@ -2144,7 +2144,7 @@ journal.cli.speakers.backfill.error.flags.mismatch = แฟล็กที่เ
 
 journal.cli.speakers.backfill.error.invalid.flags = แฟล็กสำหรับเติมข้อมูลย้อนหลังไม่ถูกต้อง: { $detail }
 
-journal.cli.speakers.backfill.error.journal.root = ไม่สามารถอนุญาตให้ใช้ไดเรกทอรีรากของ journal: { $error }
+journal.cli.speakers.backfill.error.journal.root = อนุญาตให้ใช้ไดเรกทอรีรากของ journal ไม่สำเร็จ: { $error }
 
 journal.cli.speakers.backfill.error.ledger = ดำเนินการกับบันทึกรายการไม่สำเร็จ: { $error }
 
@@ -2162,13 +2162,13 @@ journal.cli.speakers.owner.voice.error.no.saved.voice = ยังไม่มี
 
 journal.cli.speakers.owner.voice.error.stale.candidate = เวอร์ชันของตัวเลือกไม่ตรงกันหรือรุ่นข้อมูลเก่า
 
-journal.cli.speakers.pool.error.centroid.width = จำนวนมิติของจุดศูนย์กลางในชุดตัวเลือกไม่ตรงกัน
+journal.cli.speakers.pool.error.centroid.width = จำนวนมิติของจุดศูนย์กลางในกลุ่มผู้พูดที่อาจตรงกันไม่ตรงกัน
 
-journal.cli.speakers.pool.error.lock = ล็อกชุดตัวเลือกไม่สำเร็จ: { $error }
+journal.cli.speakers.pool.error.lock = ล็อกกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $error }
 
-journal.cli.speakers.pool.error.read = อ่านชุดตัวเลือกไม่สำเร็จ: { $error }
+journal.cli.speakers.pool.error.read = อ่านกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $error }
 
-journal.cli.speakers.pool.error.write = เขียนชุดตัวเลือกไม่สำเร็จ: { $error }
+journal.cli.speakers.pool.error.write = เขียนกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $error }
 
 journal.cli.speakers.pool.refusal.days.unreadable = เติมข้อมูลรายการเสียงย้อนหลังไม่ได้: แสดงรายการวันของ journal ไม่ได้
 
@@ -2272,7 +2272,7 @@ journal.cli.streams.list.error = แสดงรายการสตรีม�
 
 journal.cli.streams.marker.sequence = อ่านเครื่องหมาย { $path } ไม่ได้: ลำดับไม่ถูกต้อง
 
-journal.cli.streams.marker.unreadable = อ่านเครื่องหมาย { $path } ไม่ได้: ไม่สามารถอ่านเครื่องหมาย
+journal.cli.streams.marker.unreadable = อ่านเครื่องหมาย { $path } ไม่ได้: อ่านเครื่องหมายไม่สำเร็จ
 
 journal.cli.streams.rebuild.empty = { $segment_quantity ->
    *[other] ไม่พบสตรีมข้อมูล (ตรวจแล้ว { $segments } ช่วง)
@@ -2412,11 +2412,11 @@ journal.cli.talent.daily.owner.alias.claimed = ข้อมูลขัดกั
 
 journal.cli.talent.daily.owner.alias.target.detached = ข้อมูลขัดกัน: ยกเลิกการเชื่อมโยงเป้าหมายของนามแฝงแล้ว
 
-journal.cli.talent.daily.owner.identity.blocked.facet = ข้อมูลขัดกัน: ชื่อที่จะเลื่อนถูกซ่อนใน facet นี้
+journal.cli.talent.daily.owner.identity.blocked.facet = ข้อมูลขัดกัน: ชื่อที่จะเลื่อนซ่อนอยู่ใน facet นี้
 
-journal.cli.talent.daily.owner.identity.blocked.hidden = ข้อมูลขัดกัน: เอนทิตีถูกซ่อน จึงไม่ได้เปลี่ยนชื่อของเอนทิตี
+journal.cli.talent.daily.owner.identity.blocked.hidden = ข้อมูลขัดกัน: เอนทิตีซ่อนอยู่ จึงไม่ได้เปลี่ยนชื่อของเอนทิตี
 
-journal.cli.talent.daily.owner.identity.blocked.identity = ข้อมูลขัดกัน: ข้อมูลระบุตัวตนที่จะเลื่อนถูกซ่อน
+journal.cli.talent.daily.owner.identity.blocked.identity = ข้อมูลขัดกัน: ข้อมูลระบุตัวตนที่จะเลื่อนซ่อนอยู่
 
 journal.cli.talent.daily.owner.identity.changed = ข้อมูลขัดกัน: ข้อมูลระบุตัวตนที่เลื่อนแล้วเปลี่ยนหลังจากเตรียม
 
@@ -2450,9 +2450,9 @@ journal.cli.talent.daily.owner.principal.grant.refused.name = ข้อมูล
 
 journal.cli.talent.daily.owner.principal.settings = อ่านการตั้งค่า journal ไม่ได้ จึงไม่ได้ระบุบุคคลนี้เป็นเจ้าของ
 
-journal.cli.talent.daily.owner.promoted.entity.blocked.hidden = ข้อมูลขัดกัน: เอนทิตีที่เลื่อนแล้วถูกซ่อน
+journal.cli.talent.daily.owner.promoted.entity.blocked.hidden = ข้อมูลขัดกัน: เอนทิตีที่เลื่อนแล้วซ่อนอยู่
 
-journal.cli.talent.daily.owner.promoted.entity.blocked.name = ข้อมูลขัดกัน: เอนทิตีที่เลื่อนแล้ว { $name } ถูกซ่อน
+journal.cli.talent.daily.owner.promoted.entity.blocked.name = ข้อมูลขัดกัน: เอนทิตีที่เลื่อนแล้ว { $name } ซ่อนอยู่
 
 journal.cli.talent.daily.owner.relationship.changed = ข้อมูลขัดกัน: ความสัมพันธ์ของรายการที่จะเลื่อนเปลี่ยนหลังจากเตรียม
 
@@ -2522,7 +2522,7 @@ journal.cli.talent.daily.validation.promotions = การตรวจสอบ�
 
 journal.cli.talent.daily.validation.suggest = การตรวจสอบความถูกต้อง: entities ของคำแนะนำต้องเป็นอาร์เรย์
 
-journal.cli.talent.daily.write.contract = ไม่รองรับสัญญาการเขียนข้อมูลรายวันสำหรับ { $talent }
+journal.cli.talent.daily.write.contract = ไม่รองรับข้อตกลงการเขียนข้อมูลรายวันสำหรับ { $talent }
 
 journal.cli.talent.error.list.choice = usage: { $syntax }{ $line_break }{ $program }: ข้อผิดพลาด: อาร์กิวเมนต์ { $flag }: ตัวเลือก "{ $value }" ไม่ถูกต้อง (เลือกจาก { $choices })
 
@@ -2584,7 +2584,7 @@ journal.cli.talent.hook.briefing.date.overflow = วันที่ของส�
 
 journal.cli.talent.hook.briefing.failed = ฮุกเตรียมสรุปตอนเช้าทำงานไม่สำเร็จ: { $error }
 
-journal.cli.talent.hook.budget = คำขอที่เตรียมไว้เกินขีดจำกัดข้อมูลเข้าของ floor
+journal.cli.talent.hook.budget = คำขอที่เตรียมไว้เกินขีดจำกัดข้อมูลเข้าขั้นต่ำ
 
 journal.cli.talent.hook.daily.lookback = ช่วงย้อนหลังของกำหนดการรายวันอยู่นอกช่วง { $range }
 
@@ -2830,7 +2830,7 @@ journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requeste
 
 journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = เลือกกิจกรรมที่มีช่วงอย่างน้อยหนึ่งช่วง
 
-journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = เลือก { $activity_flag } หรือ { $segment_flag } เพียงอย่างเดียว
+journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = เลือกใช้ { $activity_flag } หรือ { $segment_flag } อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่
 
 journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retry.detail = แก้ไขข้อมูลที่ใช้ดูตัวอย่างกิจกรรม แล้วลองอีกครั้ง: { $detail }
 
@@ -2946,9 +2946,9 @@ journal.cli.top.malformed.events = เหตุการณ์ผิดรูป
 
 journal.cli.top.observe.describe = describe
 
-journal.cli.top.observe.idle = [ไม่ใช้งาน]
+journal.cli.top.observe.idle = [ไม่ได้ใช้งาน]
 
-journal.cli.top.observe.idle.locked = [ไม่ใช้งาน] ล็อกอยู่
+journal.cli.top.observe.idle.locked = [ไม่ได้ใช้งาน] ล็อกอยู่
 
 journal.cli.top.observe.live.badge = [กำลังบันทึก]
 
@@ -2978,7 +2978,7 @@ journal.cli.top.section.thinking.health = สถานะการคิด
 
 journal.cli.top.task.status.failed = ล้มเหลว
 
-journal.cli.top.task.status.gone = สิ้นสุดแล้ว
+journal.cli.top.task.status.gone = หายไป
 
 journal.cli.top.task.status.ok = ผ่าน
 
