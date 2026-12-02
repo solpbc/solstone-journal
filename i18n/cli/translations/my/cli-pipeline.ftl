@@ -4,23 +4,23 @@ journal.cli.backup.config.canonical.recovery.length = စံပုံစံ ပ�
 
 journal.cli.backup.config.entropy = အရန်သိမ်းကီးကို ဖန်တီး၍မရပါ။
 
-journal.cli.backup.config.hosted.delete = ဝန်ဆောင်မှုပေါ်မှာ အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို ဖျက်၍မရပါ။
+journal.cli.backup.config.hosted.delete = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို ဖျက်၍မရပါ။
 
-journal.cli.backup.config.hosted.read = ဝန်ဆောင်မှုပေါ်မှာ အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို ဖတ်၍မရပါ။
+journal.cli.backup.config.hosted.read = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို ဖတ်၍မရပါ။
 
-journal.cli.backup.config.hosted.write = ဝန်ဆောင်မှုပေါ်မှာ အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို သိမ်း၍မရပါ။
+journal.cli.backup.config.hosted.write = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို သိမ်း၍မရပါ။
 
 journal.cli.backup.config.invalid.destination.shape = အရန်သိမ်းရာနေရာသည် { $JSON } အော့ဘ်ဂျက် ဖြစ်ရမည်
 
 journal.cli.backup.config.invalid.mode = အရန်သိမ်းမုဒ်သည် { $byo } သို့မဟုတ် { $operated } ဖြစ်ရမည်
 
-journal.cli.backup.config.invalid.offload.bytes = အရန်မိတ္တူသို့ ရွှေ့သိမ်းရာတွင် ဘိုက်တန်ဖိုးများသည် အပေါင်း ကိန်းပြည့်များ သို့မဟုတ် null ဖြစ်ရမည်
+journal.cli.backup.config.invalid.offload.bytes = အရန်သိမ်း ရွှေ့သိမ်းမှု ဘိုက်တန်ဖိုးများသည် အပေါင်း ကိန်းပြည့်များ သို့မဟုတ် null ဖြစ်ရမည်
 
-journal.cli.backup.config.invalid.offload.enabled = အရန်မိတ္တူသို့ ရွှေ့သိမ်းရန် enabled သည် boolean ဖြစ်ရမည်
+journal.cli.backup.config.invalid.offload.enabled = အရန်သိမ်း ရွှေ့သိမ်းမှု enabled သည် boolean ဖြစ်ရမည်
 
-journal.cli.backup.config.invalid.offload.shape = အရန်မိတ္တူသို့ ရွှေ့သိမ်းရာတွင် { $enabled }၊ { $budget_bytes }၊ { $floor_bytes } ပါရမည်
+journal.cli.backup.config.invalid.offload.shape = အရန်သိမ်း ရွှေ့သိမ်းမှုတွင် { $enabled }၊ { $budget_bytes }၊ { $floor_bytes } ပါရမည်
 
-journal.cli.backup.config.invalid.offload.status = အရန်မိတ္တူသို့ ရွှေ့သိမ်းခြင်း အခြေအနေသည် { $ok_value }၊ { $skipped_value }၊ { $stalled_value } သို့မဟုတ် { $error_value } ဖြစ်ရမည်
+journal.cli.backup.config.invalid.offload.status = အရန်သိမ်း ရွှေ့သိမ်းမှု အခြေအနေသည် { $ok_value }၊ { $skipped_value }၊ { $stalled_value } သို့မဟုတ် { $error_value } ဖြစ်ရမည်
 
 journal.cli.backup.config.invalid.restore.counters = အရန်မိတ္တူမှ ပြန်ယူမှု ရေတွက်ချက်များသည် အနုတ်မဟုတ်သော ကိန်းပြည့်များ ဖြစ်ရမည်
 
@@ -54,11 +54,11 @@ journal.cli.backup.config.unsupported.backend = ဤအရန်သိမ်း�
 
 journal.cli.backup.destination.backend.prefix = သိမ်းရာနေရာသည် { $backend }: ဖြင့် စရမည် (ဥပမာ { $example })။
 
-journal.cli.backup.destination.hosted = အရန်သိမ်းရာနေရာကို { $company } လည်ပတ်ပေးသဖြင့် ဤနေရာတွင် ပြောင်းစရာမရှိပါ။ ဝန်ဆောင်မှုစာမျက်နှာတွင် စီမံပါ။
+journal.cli.backup.destination.hosted = အရန်သိမ်းရာနေရာကို { $company } က လည်ပတ်ပေးသဖြင့် ဤနေရာတွင် ပြောင်းစရာမရှိပါ။ ဝန်ဆောင်မှုစာမျက်နှာတွင် စီမံပါ။
 
 journal.cli.backup.destination.refused.auth.failed = သိမ်းရာနေရာက အထောက်အထားများကို လက်မခံပါ။ ဘာမှ မသိမ်းထားပါ။
 
-journal.cli.backup.destination.refused.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘက်ကက်ကို ဖွင့်၍မရပါ။ သိမ်းရာနေရာရှိ ဘက်ကက်အမည်ကို စစ်ပါ။ ဘာမှ မသိမ်းထားပါ။
+journal.cli.backup.destination.refused.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို ဖွင့်၍မရပါ။ သိမ်းရာနေရာရှိ ဘတ်ကတ်အမည်ကို စစ်ပါ။ ဘာမှ မသိမ်းထားပါ။
 
 journal.cli.backup.destination.refused.locked = ထိုနေရာရှိ အရန်မိတ္တူကို သုံးနေဆဲဖြစ်သည်။ ခဏနေလျှင် ထပ်စမ်းပါ။ ဘာမှ မသိမ်းထားပါ။
 
@@ -82,7 +82,7 @@ journal.cli.backup.enable.complete.key = အရန်သိမ်းခြင်
 
 journal.cli.backup.enable.confirm.key = ပြန်ရယူကီး (ပြန်ယူရန် တစ်ခုတည်းသော နည်းလမ်းဖြစ်၍ ရေးမှတ်ထားပါ):{ $line_break }{ $key_grid }{ $line_break }ကီးကို pipe ဖြင့် ပြန်ပေးပြီး အတည်ပြုပါ: { $command_enable }
 
-journal.cli.backup.enable.destination.required = သိမ်းရာနေရာကို အရင်သတ်မှတ်ပါ: { $command_destination_set }
+journal.cli.backup.enable.destination.required = သိမ်းရာနေရာကို ဦးစွာ သတ်မှတ်ပါ: { $command_destination_set }
 
 journal.cli.backup.enable.key.mismatch = ပြန်ရယူကီး မကိုက်ညီပါ။
 
@@ -122,7 +122,7 @@ journal.cli.backup.offload.preview.held = ဖတ်ရုံသာ ကြည့�
 
 journal.cli.backup.offload.restore.day.invalid = ရက်စွဲ မမှန်ပါ။
 
-journal.cli.backup.offload.restore.day.or.all = ရက်စွဲ သို့မဟုတ် { $all_flag } တစ်ခုခုကိုသာ သုံးပါ။
+journal.cli.backup.offload.restore.day.or.all = ရက်စွဲ သို့မဟုတ် { $all_flag } တစ်ခုခုသာ သုံးပါ၊ နှစ်ခုလုံး တွဲမသုံးရပါ။
 
 journal.cli.backup.offload.restore.day.required = ရက်စွဲ သို့မဟုတ် { $all_flag } ထည့်ပါ။
 
@@ -164,7 +164,7 @@ journal.cli.backup.offload.restore.reason.restore.held = ရွှေ့သိ�
 
 journal.cli.backup.offload.restore.reason.restore.not.published = ဤအကြိမ် ဂျာနယ်ထဲတွင် ဖိုင်အနည်းဆုံးတစ်ခုကို ပြန်မထားနိုင်ပါ။ ထိုနေရာတွင် ဘာမှ မထည့်ခဲ့ပါ။ နောက်မှ ထပ်စမ်းပါ
 
-journal.cli.backup.offload.restore.reason.segment.identity = ဂျာနယ်ရှိ အသံဖိုင်တစ်ခုကို ၎င်း၏ အထောက်အထားမှတ်တမ်းနှင့် တိုက်စစ်၍မရပါ
+journal.cli.backup.offload.restore.reason.segment.identity = ဂျာနယ်ရှိ မှတ်တမ်းတင်ဖိုင်တစ်ခုကို ၎င်း၏ အထောက်အထားမှတ်တမ်းနှင့် တိုက်စစ်၍မရပါ
 
 journal.cli.backup.offload.restore.reason.segment.missing = ဤဖိုင်များ ထားရမည့် ဂျာနယ်နေရာသည် ဤကွန်ပျူတာတွင် မရှိတော့ပါ
 
@@ -178,7 +178,7 @@ journal.cli.backup.offload.restore.reason.verification.failed = ပြန်ယ�
 
 journal.cli.backup.offload.restore.unfinished = ပြန်ယူခြင်း ကောင်းစွာ မပြီးပါ။ နောက်မှ ထပ်စမ်းပါ။
 
-journal.cli.backup.offload.status.heading = အရန်မိတ္တူသို့ ရွှေ့သိမ်းခြင်း:
+journal.cli.backup.offload.status.heading = အရန်သိမ်း ရွှေ့သိမ်းမှု:
 
 journal.cli.backup.offload.status.invalid = ရွှေ့သိမ်းမှု အခြေအနေ မမှန်ပါ။
 
@@ -224,7 +224,7 @@ journal.cli.backup.prune.failure.broker.error = လိုတာချန်ပ�
 
 journal.cli.backup.prune.failure.broker.unreachable = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: { $company } လည်ပတ်ပေးသည့် အရန်သိမ်းဝန်ဆောင်မှုကို ဆက်သွယ်၍မရပါ။
 
-journal.cli.backup.prune.failure.bucket.not.found = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘက်ကက်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
+journal.cli.backup.prune.failure.bucket.not.found = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
 journal.cli.backup.prune.failure.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
@@ -262,7 +262,7 @@ journal.cli.backup.restore.degraded.integrity.failed = ပြန်ယူပြ�
 
 journal.cli.backup.restore.degraded.integrity.unverified = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ အချက်အလက် မှန်ကန်ပြည့်စုံမှုကို စစ်၍မရပါ (အရန်မိတ္တူကို သုံးနေဆဲ ဖြစ်သည် သို့မဟုတ် အချိန်ကျော်သွားသည်)။ ထို့ကြောင့် ဂျာနယ်ကို ဤအရန်မိတ္တူသို့ မညွှန်းထားပါ ({ $reason_field }{ $code })။
 
-journal.cli.backup.restore.degraded.other = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ ပြန်ယူခြင်း ပြီးသော်လည်း အထောက်အထား မပြည့်စုံပါ ({ $reason_field }{ $code })။
+journal.cli.backup.restore.degraded.other = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ ပြန်ယူခြင်း ပြီးသော်လည်း အထောက်အထား ချို့ယွင်းမပြည့်စုံပါ ({ $reason_field }{ $code })။
 
 journal.cli.backup.restore.degraded.restore.summary.missing = ပြန်ယူပြီးသော်လည်း ပြဿနာရှိသည်: { $counters }။ ပြန်ယူမှု အနှစ်ချုပ် မပါပါ သို့မဟုတ် ပုံစံမမှန်ပါ ({ $reason_field }{ $code })။
 
@@ -384,7 +384,7 @@ journal.cli.backup.rotation.failure.broker.error = ကီးအသစ်ပြ�
 
 journal.cli.backup.rotation.failure.broker.unreachable = ကီးအသစ်ပြောင်း၍ မရပါ: { $company } လည်ပတ်ပေးသည့် အရန်သိမ်းဝန်ဆောင်မှုကို ဆက်သွယ်၍မရပါ။
 
-journal.cli.backup.rotation.failure.bucket.not.found = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘက်ကက်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
+journal.cli.backup.rotation.failure.bucket.not.found = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
 journal.cli.backup.rotation.failure.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
@@ -414,7 +414,7 @@ journal.cli.backup.rotation.key = ပြန်ရယူကီးအသစ် (�
 
 journal.cli.backup.rotation.skipped = ပြန်ရယူကီး အသစ်ပြောင်းခြင်းကို ကျော်ခဲ့သည် (အရန်သိမ်းရန် မပြင်ဆင်ထားပါ)။
 
-journal.cli.backup.run.complete = အရန်သိမ်းပြီးပါပြီ (အဲဒီအချိန်က အခြေအနေမိတ္တူ { $snapshot })။
+journal.cli.backup.run.complete = အရန်သိမ်းပြီးပါပြီ (ထိုအချိန်က အခြေအနေမိတ္တူ { $snapshot })။
 
 journal.cli.backup.run.failure.access = အရန်သိမ်း၍ မရပါ: သိမ်းရာနေရာက ဤရေးသားမှုကို ခွင့်မပြုပါ။
 
@@ -428,7 +428,7 @@ journal.cli.backup.run.failure.broker.error = အရန်သိမ်း၍ မ
 
 journal.cli.backup.run.failure.broker.unreachable = အရန်သိမ်း၍ မရပါ: { $company } လည်ပတ်ပေးသည့် အရန်သိမ်းဝန်ဆောင်မှုကို ဆက်သွယ်၍မရပါ။
 
-journal.cli.backup.run.failure.bucket.not.found = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘက်ကက်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
+journal.cli.backup.run.failure.bucket.not.found = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
 journal.cli.backup.run.failure.failed = အရန်သိမ်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
@@ -455,30 +455,30 @@ journal.cli.backup.run.failure.unknown.code = အရန်သိမ်း၍ မ
 journal.cli.backup.run.failure.unreachable = အရန်သိမ်း၍ မရပါ: သိမ်းရာနေရာကို ဆက်သွယ်၍မရပါ။
 
 journal.cli.backup.run.partial.snapshot.count = { $quantity ->
-   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည် (အဲဒီအချိန်က အခြေအနေမိတ္တူ { $snapshot })။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
+   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည် (ထိုအချိန်က အခြေအနေမိတ္တူ { $snapshot })။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
 }
 
 journal.cli.backup.run.partial.snapshot.count.reason = { $quantity ->
-   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည် (အဲဒီအချိန်က အခြေအနေမိတ္တူ { $snapshot })။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ပထမအကြောင်းရင်း: { $reason }။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
+   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည် (ထိုအချိန်က အခြေအနေမိတ္တူ { $snapshot })။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ပထမအကြောင်းရင်း: { $reason }။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
 }
 
-journal.cli.backup.run.partial.snapshot.unmeasured = အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည် (အဲဒီအချိန်က အခြေအနေမိတ္တူ { $snapshot })။ ဖိုင်အချို့ကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ပြင်ပြီးလျှင် `{ $command_run }` ကို ထပ်ခေါ်သုံးပါ။
+journal.cli.backup.run.partial.snapshot.unmeasured = အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည် (ထိုအချိန်က အခြေအနေမိတ္တူ { $snapshot })။ ဖိုင်အချို့ကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ပြင်ပြီးလျှင် `{ $command_run }` ကို ထပ်ခေါ်သုံးပါ။
 
 journal.cli.backup.run.partial.unconfirmed.count = { $quantity ->
-   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည်။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ အဲဒီအချိန်က အခြေအနေမိတ္တူကိုလည်း အတည်ပြု၍မရပါ။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
+   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည်။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ထိုအချိန်က အခြေအနေမိတ္တူကိုလည်း အတည်ပြု၍မရပါ။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
 }
 
 journal.cli.backup.run.partial.unconfirmed.count.reason = { $quantity ->
-   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည်။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ အဲဒီအချိန်က အခြေအနေမိတ္တူကိုလည်း အတည်ပြု၍မရပါ။ ပထမအကြောင်းရင်း: { $reason }။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
+   *[other] အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည်။ ဖိုင် { $count } ခုကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ထိုအချိန်က အခြေအနေမိတ္တူကိုလည်း အတည်ပြု၍မရပါ။ ပထမအကြောင်းရင်း: { $reason }။ ပြင်ပြီးလျှင် `{ $command }` ကို ထပ်ခေါ်သုံးပါ။
 }
 
-journal.cli.backup.run.partial.unconfirmed.unmeasured = အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည်။ ဖိုင်အချို့ကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ အဲဒီအချိန်က အခြေအနေမိတ္တူကိုလည်း အတည်ပြု၍မရပါ။ ပြင်ပြီးလျှင် `{ $command_run }` ကို ထပ်ခေါ်သုံးပါ။
+journal.cli.backup.run.partial.unconfirmed.unmeasured = အရန်သိမ်းခြင်း တစ်စိတ်တစ်ပိုင်းသာ ပြီးသည်။ ဖိုင်အချို့ကို ဖတ်၍မရသဖြင့် အရန်မိတ္တူထဲ မပါပါ။ ထိုအချိန်က အခြေအနေမိတ္တူကိုလည်း အတည်ပြု၍မရပါ။ ပြင်ပြီးလျှင် `{ $command_run }` ကို ထပ်ခေါ်သုံးပါ။
 
 journal.cli.backup.run.skipped = အရန်သိမ်းခြင်းကို ကျော်ခဲ့သည် (မဖွင့်ထားပါ သို့မဟုတ် မပြင်ဆင်ထားပါ)။
 
-journal.cli.backup.teardown.backup.only.held = မီဒီယာအချို့၏ တစ်ခုတည်းသော မိတ္တူသည် အရန်မိတ္တူထဲတွင် ရှိသဖြင့် အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။ အရန်သိမ်းစာမျက်နှာမှ အားလုံးကို အရင်ပြန်ယူပြီးမှ ထပ်စမ်းပါ။
+journal.cli.backup.teardown.backup.only.held = မီဒီယာအချို့၏ တစ်ခုတည်းသော မိတ္တူသည် အရန်မိတ္တူထဲတွင် ရှိသဖြင့် အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။ အရန်သိမ်းစာမျက်နှာမှ အားလုံးကို ဦးစွာ ပြန်ယူပြီးမှ ထပ်စမ်းပါ။
 
-journal.cli.backup.teardown.confirm = { $yes_flag } မပါဘဲ အရန်သိမ်းခြင်းကို ပိတ်၍ မဖျက်ပါ။ ဤလုပ်ဆောင်ချက်က အဲဒီအချိန်က အခြေအနေမိတ္တူအားလုံးကို စာရင်းမှ ဖယ်မည်။
+journal.cli.backup.teardown.confirm = { $yes_flag } မပါဘဲ အရန်သိမ်းခြင်းကို ပိတ်၍ မဖျက်ပါ။ ဤလုပ်ဆောင်ချက်က အခြေအနေမိတ္တူအားလုံးကို ဖျက်ပစ်မည်။
 
 journal.cli.backup.teardown.not.started = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်ရန် မစနိုင်ပါ။ အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။
 
@@ -506,7 +506,7 @@ journal.cli.client.date.short = { $day } { $month }၊ { $weekday }
 
 journal.cli.client.date.short.year = { $day } { $month } '{ $year }၊ { $weekday }
 
-journal.cli.client.erase.backups.conflict = အမှား: { $from_backups } သို့မဟုတ် { $skip_backups } တစ်ခုခုသာ ရွေးပါ။
+journal.cli.client.erase.backups.conflict = အမှား: { $from_backups } သို့မဟုတ် { $skip_backups } တစ်ခုခုသာ ရွေးပါ၊ နှစ်ခုလုံး တွဲမရွေးရပါ။
 
 journal.cli.client.erase.backups.missing = အမှား: အရန်သိမ်းရန် မစီစဉ်သတ်မှတ်ထားသဖြင့် ဖယ်ရှားစရာ အရန်မိတ္တူ မရှိပါ။
 
@@ -572,7 +572,7 @@ journal.cli.client.network.local.network.open = ဂျာနယ်ကို က�
 
 journal.cli.client.network.local.network.this.pc = ဂျာနယ်ကို ကိုယ့်ကွန်ရက်ရှိ စက်များအတွက် ပိတ်ထားသည်။ ဤကွန်ပျူတာရှိ { $brand } အက်ပ်ကို တွဲချိတ်နိုင်ဆဲ ဖြစ်ပြီး သီးသန့်ကွန်ရက် ဖွင့်ထားလျှင် ရီလေးမှတစ်ဆင့် စက်များကိုလည်း တွဲချိတ်နိုင်သည်။
 
-journal.cli.client.network.local.network.windows.asks = journal က ကွန်ရက်ကို သုံးနိုင်မလားဟု windows က မေးနိုင်သည်။ သာမန်အကောင့်တွင် စီမံသူက ခွင့်ပြုရမည်။ windows က မမေးခဲ့ဘဲ စက်က ဂျာနယ်ကို ဆက်သွယ်၍ မရသေးပါက windows တွင် အရင်ရွေးခဲ့သည့် သတ်မှတ်ချက်က journal ကို တားထားနိုင်သည်။ စီမံသူက { $security } ထဲရှိ { $firewall } တွင် ခွင့်ပြုနိုင်သည်။
+journal.cli.client.network.local.network.windows.asks = journal က ကွန်ရက်ကို သုံးနိုင်မလားဟု windows က မေးနိုင်သည်။ သာမန်အကောင့်တွင် စီမံသူက ခွင့်ပြုရမည်။ windows က မမေးခဲ့ဘဲ စက်က ဂျာနယ်ကို ဆက်သွယ်၍ မရသေးပါက windows တွင် ယခင် ရွေးချယ်ခဲ့သည့် သတ်မှတ်ချက်က journal ကို တားထားနိုင်သည်။ စီမံသူက { $security } ထဲရှိ { $firewall } တွင် ခွင့်ပြုနိုင်သည်။
 
 journal.cli.client.network.mark.none = ကနဦး စီစဉ်သတ်မှတ်မှုအတွင်း ဂျာနယ်အမှတ်အသားကို အတည်ပြုသတ်မှတ်ချိန်တွင် ဂျာနယ်၏ အထောက်အထားကို ဖန်တီးသည်။
 
@@ -848,7 +848,7 @@ journal.cli.importer.body.oura.date.to.needs.from = --date-to နှင့်အ
 
 journal.cli.importer.body.oura.range.future = ထိုကာလသည် ယနေ့ထက် ကျော်နေပြီး Oura တွင် ထိုကာလအတွက် ဘာမှ မရှိသေးပါ။ ဘာမှ မဖတ်ခဲ့ပါ။
 
-journal.cli.importer.body.oura.window.conflict = --window-days သို့မဟုတ် ရက်စွဲများ တစ်ခုခုသာ သုံးပါ။ ဘာမှ မဖတ်ခဲ့ပါ။
+journal.cli.importer.body.oura.window.conflict = --window-days သို့မဟုတ် ရက်စွဲများ တစ်ခုခုသာ သုံးပါ၊ နှစ်ခုလုံး တွဲမသုံးရပါ။ ဘာမှ မဖတ်ခဲ့ပါ။
 
 journal.cli.importer.body.oura.window.zero = --window-days အတွက် အနည်းဆုံး တစ်ရက် လိုသည်။ ဘာမှ မဖတ်ခဲ့ပါ။
 
@@ -1004,13 +1004,13 @@ journal.cli.importer.help.opt.archive.members = { $indent }အသံမှတ်
 
 journal.cli.importer.help.opt.archive.status = { $indent }အသံမှတ်တမ်းစု လုပ်ဆောင်မှု အခြေအနေကို အကျဉ်းချုပ် ထုတ်ပြပါ
 
-journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus အသံဖိုင်ဖိုင်တွဲ သို့မဟုတ် JSON ဖိုင်စာရင်းကို ထည့်သွင်းပါ
+journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus အသံဖိုင်များပါသည့် ဖိုင်တွဲ သို့မဟုတ် JSON ဖိုင်စာရင်းကို ထည့်သွင်းပါ
 
 journal.cli.importer.help.opt.audio.archive.line2 = { $indent }ဖိုင်တွဲ: Limitless ဖိုင်အမည်များနှင့် --source-zone လိုသည်။
 
 journal.cli.importer.help.opt.audio.archive.line3 = { $indent }ဖိုင်စာရင်း: { $example }
 
-journal.cli.importer.help.opt.audio.archive.line4 = { $indent }သို့မဟုတ် ထဲပါဖိုင်တစ်ခု၏ အချိန်အတွက် local_civil နှင့် source_zone ကို သုံးပါ။
+journal.cli.importer.help.opt.audio.archive.line4 = { $indent }သို့မဟုတ် ဖိုင်စာရင်းထဲပါ ဖိုင်တစ်ခု၏ အချိန်အတွက် local_civil နှင့် source_zone ကို သုံးပါ။
 
 journal.cli.importer.help.opt.audio.archive.line5 = { $indent }လမ်းကြောင်းများသည် အပြည့်အစုံ ဖိုင်လမ်းကြောင်းများ သို့မဟုတ် ဖိုင်စာရင်းရှိရာမှ ဆက်သွားသည့် လမ်းကြောင်းများ ဖြစ်သည်။
 
@@ -1034,9 +1034,9 @@ journal.cli.importer.help.opt.deterministic.line2 = { $indent }အလုပ်�
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             ဂျာနယ်တွင် မရေးဘဲ ထည့်သွင်းမည့် အရာများကို ပြပါ
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ဤအသံဖိုင်၊ စာသားဖိုင် သို့မဟုတ် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဂျာနယ်က ကဏ္ဍမရွေးပေးစေဘဲ FACET အောက်တွင် ထည့်ပါ။
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ဤအသံဖိုင်၊ စာသားဖိုင် သို့မဟုတ် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဂျာနယ်က ရွေးပေးမည့်အစား
 
-journal.cli.importer.help.opt.facet.line2 = { $indent }ဂျာနယ်ကို ရွေးခိုင်းမည့်အစား အသံမပိတ်ထားသည့် ကဏ္ဍတစ်ခုကို ရွေးပါ
+journal.cli.importer.help.opt.facet.line2 = { $indent }FACET (အသံမပိတ်ထားသည့် ကဏ္ဍတစ်ခု) အောက်တွင် ထည့်ပါ
 
 journal.cli.importer.help.opt.facet.line3 = { $indent }(ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းရာတွင် မှတ်ထားသည့် ကဏ္ဍ သို့မဟုတ် မည်သည့်ကဏ္ဍမှ မသုံးပါ)
 
@@ -1052,9 +1052,9 @@ journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         စာရ
 
 journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      ရနိုင်သည့် ဖိုင်ထည့်သွင်းကိရိယာများကို စာရင်းပြပါ
 
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            ဤခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို မည်သည့်ကဏ္ဍအောက်တွင်မှ မထည့်ပါ။
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            မှတ်ထားသည့် မူလသတ်မှတ်ချက် မည်သို့ပင် ဖြစ်စေ ဤခန္ဓာကိုယ်ဆိုင်ရာ
 
-journal.cli.importer.help.opt.no.facet.line2 = { $indent }မှတ်ထားသည့် မူလသတ်မှတ်ချက် မည်သို့ပင် ဖြစ်စေ ဤအတိုင်း လုပ်မည်
+journal.cli.importer.help.opt.no.facet.line2 = { $indent }အချက်အလက် ထည့်သွင်းမှုကို မည်သည့်ကဏ္ဍအောက်တွင်မှ မထည့်ပါ
 
 journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       ထဲပါဖိုင်များကို စာရင်းပြရာတွင် စမည့် အစဉ်နေရာ
 
@@ -1086,7 +1086,7 @@ journal.cli.importer.list.desc.chatgpt = ChatGPT မှ ထုတ်ထားသ
 
 journal.cli.importer.list.desc.claude = Claude မှ ထုတ်ထားသည့် ချတ်ဖိုင်မှ စကားဝိုင်းများကို ထည့်သွင်းပါ
 
-journal.cli.importer.list.desc.document = နောက်ကွယ်မှာ လုပ်ဆောင်သည့် ပရိုဂရမ်ဖြင့် စာသားနှင့် ပစ်ဇယ်ပုံကို ထုတ်ယူကာ စာရွက်စာတမ်းများကို ထည့်သွင်းပါ
+journal.cli.importer.list.desc.document = နောက်ကွယ်တွင် လုပ်ဆောင်သည့် ပရိုဂရမ်ဖြင့် စာသားနှင့် ပစ်ဇယ်ပုံကို ထုတ်ယူကာ စာရွက်စာတမ်းများကို ထည့်သွင်းပါ
 
 journal.cli.importer.list.desc.evernote = Evernote မှ ထုတ်ထားသည့် ဖိုင်ထဲမှ မှတ်စုများ
 
@@ -1242,7 +1242,7 @@ journal.cli.importer.registry.strava.discard.failed = ကြိုတင်ပ�
 
 journal.cli.importer.registry.strava.filing.failed = { $source } ထည့်သွင်း၍မရပါ: ကိုယ်လက်လေ့ကျင့်ခန်းများကို ကဏ္ဍအောက်တွင် ထည့်၍မရပါ: { $error }
 
-journal.cli.importer.registry.strava.release.failed = အချိန်မှားနေရာတွင် ထည့်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို ပြန်လွှတ်၍မရပါ
+journal.cli.importer.registry.strava.release.failed = အချိန်မှားနေရာတွင် ထည့်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို ဖယ်ရှား၍မရပါ
 
 journal.cli.importer.registry.summary.image = ရုပ်ပုံ 1 ပုံ ထည့်သွင်းပြီး
 
@@ -1318,11 +1318,11 @@ journal.cli.importer.timestamp.confirm = တွေ့ရှိသည့် အ�
 
 journal.cli.oauth.callback.failure = လက်မှတ်ထိုးဝင်မှု မပြီးပါ။ ဂျာနယ်သို့ ပြန်သွားပြီး ထပ်စမ်းပါ။
 
-journal.cli.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဒီတဘ်ကို ပိတ်ပြီး ဂျာနယ်ကို ပြန်သွားနိုင်သည်။
+journal.cli.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဤတဘ်ကို ပိတ်ပြီး ဂျာနယ်သို့ ပြန်သွားနိုင်သည်။
 
-journal.cli.oauth.oura.callback.allowed = Oura တွင် ခွင့်ပြုခဲ့သည်။ ဤတက်ဘ်ကို ပိတ်နိုင်သည်။ ချိတ်ဆက်ပြီးသည့်အခါ တာမီနယ်တွင် ဖော်ပြမည်။
+journal.cli.oauth.oura.callback.allowed = Oura တွင် ခွင့်ပြုခဲ့သည်။ ဤတဘ်ကို ပိတ်နိုင်သည်။ ချိတ်ဆက်ပြီးသည့်အခါ တာမီနယ်တွင် ဖော်ပြမည်။
 
-journal.cli.oauth.oura.callback.declined = Oura ကို မချိတ်ဆက်ခဲ့ပါ။ ဤတက်ဘ်ကို ပိတ်နိုင်သည်။
+journal.cli.oauth.oura.callback.declined = Oura ကို မချိတ်ဆက်ခဲ့ပါ။ ဤတဘ်ကို ပိတ်နိုင်သည်။
 
 journal.cli.oauth.oura.callback.rejected = Oura ခွင့်ပြုချက်ကို ငြင်းပယ်လိုက်သည်။
 
@@ -1426,7 +1426,7 @@ journal.cli.setup.clean.reason.service.guard.mismatch = ဝန်ဆောင်
 
 journal.cli.setup.clean.reason.skill.foreign = သင်္ကေတလင့်ခ်က အခြား ထည့်သွင်းထားရာသို့ ညွှန်နေသည်
 
-journal.cli.setup.clean.reason.skill.preserved = ကိုယ်ပိုင် ကျွမ်းကျင်မှု အကြောင်းအရာကို သိမ်းထားသည်
+journal.cli.setup.clean.reason.skill.preserved = ကိုယ်ပိုင် skill အကြောင်းအရာကို သိမ်းထားသည်
 
 journal.cli.setup.clean.reason.skipped.after.failure = ရှေ့အဆင့် မအောင်မြင်သောကြောင့် ဤအဆင့်ကို မလုပ်ဆောင်ခဲ့ပါ
 
@@ -1652,7 +1652,7 @@ journal.cli.setup.plan.step.timeout = { $indent }step_timeout_seconds: { $value 
 
 journal.cli.setup.plan.variant = { $indent }မျိုးကွဲ: { $value } ({ $source })
 
-journal.cli.setup.plan.wrapper.unix = စီမံထားသည့် solstone နှင့် journal ကြားခံပရိုဂရမ်များကို ဤပရိုဆက်စ်ထဲမှာပင် ပြင်ဆင်ပေးမည်
+journal.cli.setup.plan.wrapper.unix = စီမံထားသည့် solstone နှင့် journal ကြားခံပရိုဂရမ်များကို ဤပရိုဆက်စ်ထဲတွင်ပင် ပြင်ဆင်ပေးမည်
 
 journal.cli.setup.plan.wrapper.windows = Windows ပက်ကေ့ချ်က ကွန်မန်းများကို တိုက်ရိုက် ပေးထားသဖြင့် POSIX ကြားခံပရိုဂရမ် ထည့်သွင်းမှုကို ကျော်မည်
 
@@ -1880,7 +1880,7 @@ journal.cli.think.markdown.partial.counts = မပါဝင်သည့်အရ
 
 journal.cli.think.markdown.partial.input = မပါဝင်သည့်အရာ: အဝင်ဒေတာအချို့ မဆံ့ပါ။ ဤရလဒ်ကို အဝင်ဒေတာ တစ်စိတ်တစ်ပိုင်းမှ ရေးသားထားသည်။
 
-journal.cli.think.markdown.partial.story = ဤအကြောင်းအရာနှင့် ၎င်းနှင့်အတူ သိမ်းထားသည့် အရာများကို လုပ်ဆောင်ချက် တစ်စိတ်တစ်ပိုင်းမှ ရေးသားထားသည်။
+journal.cli.think.markdown.partial.story = ဤအကြောင်းအရာနှင့် တွဲသိမ်းထားသည်များကို လုပ်ဆောင်ချက် တစ်ခုလုံးမှ မဟုတ်ဘဲ တစ်စိတ်တစ်ပိုင်းမှ ရေးသားထားသည်။
 
 journal.cli.think.markdown.quotes = ကိုးကားစကားများ
 
@@ -1896,7 +1896,7 @@ journal.cli.think.markdown.speaker = ပြောသူ { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · တာမီနယ်
 
-journal.cli.think.markdown.terminal.notice = တာမီနယ်တွင် ပေါ်ခဲ့သည့် စာသား။ မြင်ရသည့်အရာကိုသာ ဖော်ပြပြီး ဖတ်ခဲ့၊ ရိုက်ထည့်ခဲ့၊ လုပ်ခဲ့သည့်အရာကို မဖော်ပြပါ။ စကားဝှက်နှင့် အခြား လျှို့ဝှက်ချက်များကို တတ်နိုင်သမျှ ဖုံးထားသည်။ ဖျောက်ထားရန် သတ်မှတ်ချက်များ ဤနေရာတွင် အကျုံးမဝင်ပါ။
+journal.cli.think.markdown.terminal.notice = တာမီနယ်တွင် ပေါ်ခဲ့သည့် စာသား။ မြင်ရသည်ကိုသာ ဖော်ပြပြီး ဖတ်ခဲ့၊ ရိုက်ထည့်ခဲ့၊ လုပ်ခဲ့သည်များကို မဖော်ပြပါ။ စကားဝှက်နှင့် အခြား လျှို့ဝှက်ချက်များကို တတ်နိုင်သမျှ ဖုံးထားပြီး ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ အကျုံးမဝင်ပါ။
 
 journal.cli.think.markdown.topics = အကြောင်းအရာများ
 
@@ -1933,7 +1933,7 @@ journal.cli.think.plan.cadence.fire = { $segments ->
 
 journal.cli.think.plan.cadence.fire.record = စတင်  { $name } — အကျုံးဝင်ကာလ: အပိုင်း { $segments } ခု၊ လုပ်ဆောင်ချက် { $activities } ခု
 
-journal.cli.think.plan.cadence.idle = ဘာမှမလုပ်  { $name } — နောက်ဆုံး အချိန်ခြား လည်ပတ်မှုနောက်ပိုင်း အလုပ်အသစ် မရှိပါ
+journal.cli.think.plan.cadence.idle = ဘာမှမလုပ် { $name } — နောက်ဆုံး အချိန်ခြား လည်ပတ်မှုနောက်ပိုင်း အလုပ်အသစ် မရှိပါ
 
 journal.cli.think.plan.cadence.skip = ကျော်  { $name } — သတ်မှတ်ကြာချိန် မပြည့်သေးပါ ({ $seconds } စက္ကန့် < { $minutes } မိနစ်)
 
@@ -1951,7 +1951,7 @@ journal.cli.think.plan.empty.weekly = အစီအစဉ်အတွက် မ�
 
 journal.cli.think.plan.flush = ရက်စွဲ { $day } { $flush_flag } အပိုင်း { $segment }
 
-journal.cli.think.plan.flush.empty = ကျန်တာကို ထုတ်ရေးနိုင်သည့် အေးဂျင့် မရှိပါ
+journal.cli.think.plan.flush.empty = အပိုင်းပိတ် flush အတွက် အကျုံးဝင်သည့် အေးဂျင့် မရှိပါ
 
 journal.cli.think.plan.flush.talent = { $kind ->
     [generate] ဖန်တီး  { $name }
@@ -1991,9 +1991,9 @@ journal.cli.think.plan.step.entities = { $presence ->
 }
 
 journal.cli.think.plan.step.possible = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ရှိပြီး) — အသံမှ ကူးထားသည့်စာ ရှိလျှင် (အပိုင်းကို အမြဲ ဆက်လုပ်ခွင့်ပြုသည်)
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (အသစ်) — အသံမှ ကူးထားသည့်စာ ရှိလျှင် (အပိုင်းကို အမြဲ ဆက်လုပ်ခွင့်ပြုသည်)
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — အသံမှ ကူးထားသည့်စာ ရှိလျှင် (အပိုင်းကို အမြဲ ဆက်လုပ်ခွင့်ပြုသည်)
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ရှိပြီး) — အသံမှ ကူးထားသည့်စာ ရှိလျှင် (အပိုင်းကို လုံးဝ မတားဆီးပါ)
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (အသစ်) — အသံမှ ကူးထားသည့်စာ ရှိလျှင် (အပိုင်းကို လုံးဝ မတားဆီးပါ)
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — အသံမှ ကူးထားသည့်စာ ရှိလျှင် (အပိုင်းကို လုံးဝ မတားဆီးပါ)
 }
 
 journal.cli.think.plan.step.screen = { $presence ->
@@ -2090,7 +2090,7 @@ journal.cli.think.retry.raw.header.kind = စက်စနစ်သုံး လ�
 
 journal.cli.think.retry.raw.kind = စက်စနစ်သုံးဖြင့် ဆန်းစစ်မှု မဟုတ်ပါ
 
-journal.cli.think.retry.raw.parent.missing = စက်စနစ်သုံးရလဒ်တွင် မိခင်နေရာ မရှိပါ
+journal.cli.think.retry.raw.parent.missing = စက်စနစ်သုံး ရလဒ်တွင် မိခင်ဖိုင်လမ်းညွှန် မရှိပါ
 
 journal.cli.think.retry.raw.permission.unused = စက်စနစ်သုံးတွင် ရေးသည့် ပရိုဂရမ်က ထပ်စမ်းခွင့်ကို အသုံးမပြုခဲ့ပါ
 
@@ -2162,7 +2162,7 @@ journal.cli.think.sense.error.failed = လည်ပတ်ခဲ့သည့် {
 
 journal.cli.think.sense.error.held = { $day } ရက်အတွက် sense တစ်စုစာ လုပ်ဆောင်ရန် သီးသန့်သော့ခတ်ခွင့်ကို အခြား ပရိုဆက်စ်က ရထားသည်
 
-journal.cli.think.sense.error.join = Sense ကို နောက်ကွယ်မှာ လုပ်ဆောင်သည့် ပရိုဂရမ် စနစ်တကျ မရပ်ပါ
+journal.cli.think.sense.error.join = Sense နောက်ကွယ်တွင် လုပ်ဆောင်သည့် ပရိုဂရမ် စနစ်တကျ မရပ်ပါ
 
 journal.cli.think.sense.error.lease = sense တစ်စုစာ လုပ်ဆောင်ရန် သီးသန့်သော့ခတ်ခွင့် အမှား: { $error }
 
@@ -2222,7 +2222,7 @@ journal.cli.think.sense.retry.kind = ထပ်စမ်းမှုသည် စ
 
 journal.cli.think.sense.retry.mismatch = စက်စနစ်သုံး ချို့ယွင်းမှုကို ကိုင်တွယ်သည့် အစိတ်အပိုင်းသည် ရင်းမြစ်နှင့် မကိုက်ညီပါ
 
-journal.cli.think.sense.worker.authority = { $handler } ကို စတင်ခွင့်အား ကြီးကြပ်စနစ်က မစီမံခဲ့ပါ
+journal.cli.think.sense.worker.authority = { $handler } စတင်ခွင့်သည် စီမံထားသည့် အမျိုးအစား မဟုတ်ပါ
 
 journal.cli.think.sense.worker.deferred = ဆိုင်းထားသည် (ထွက်သည့်ကုဒ် { $code })
 
@@ -2264,7 +2264,7 @@ journal.cli.think.sense.worker.survivors = sense: process-tree-not-reaped handle
 
 journal.cli.think.sense.worker.termination = sense: ကြီးကြပ်စနစ်မှ ရပ်နားမှု မအောင်မြင်ပါ handler={ $handler }: { $error }
 
-journal.cli.think.sense.worker.timeout = { $handler } watchdog_timeout၊ { $seconds }s အကြာ
+journal.cli.think.sense.worker.timeout = { $seconds } စက္ကန့်အကြာတွင် { $handler } watchdog_timeout ဖြစ်သည်
 
 journal.cli.think.sense.worker.watchdog = ချို့ယွင်းမှု စောင့်စစ်ကိရိယာ သို့မဟုတ် ပရိုဆက်စ်ကို စောင့်မှု မအောင်မြင်ပါ
 
@@ -2686,7 +2686,7 @@ journal.cli.transcribe.error.vad.wait.failed = { $code_vad } အကူပရိ�
 
 journal.cli.transcribe.error.vad.write = { $code_vad } အဝင်ဒေတာကို ရေး၍မရပါ: { $detail }
 
-journal.cli.transcribe.error.voice.wait = စကားသံသီးသန့် စာသားပြောင်းမှု စောင့်နေသည်: { $detail }
+journal.cli.transcribe.error.voice.wait = ပိုင်ရှင်အသံသီးသန့် စာသားပြောင်းမှု စောင့်နေသည်: { $detail }
 
 journal.cli.transcribe.error.windows.admission.deadline.exceeded = ကန့်သတ်ချက်ရှိသည့် အကူပရိုဂရမ်ကို သတ်မှတ်ချိန်မီ လက်မခံနိုင်ပါ
 
@@ -2720,7 +2720,7 @@ journal.cli.transcribe.error.windows.input.limit.exceeded = ကန့်သတ�
 
 journal.cli.transcribe.error.windows.input.write.failed = ကန့်သတ်ချက်ရှိသည့် အကူပရိုဂရမ်၏ အဝင်ဒေတာ ရေးသည့် ပရိုဂရမ် မအောင်မြင်ပါ
 
-journal.cli.transcribe.error.windows.io.worker.start.failed = ကန့်သတ်ချက်ရှိသည့် အကူပရိုဂရမ်၏ { $stream } { $code_i_o } ကို နောက်ကွယ်မှာ လုပ်ဆောင်သည့် ပရိုဂရမ် မစနိုင်ပါ
+journal.cli.transcribe.error.windows.io.worker.start.failed = ကန့်သတ်ချက်ရှိသည့် အကူပရိုဂရမ်၏ { $stream } { $code_i_o } နောက်ကွယ်တွင် လုပ်ဆောင်သည့် ပရိုဂရမ် မစနိုင်ပါ
 
 journal.cli.transcribe.error.windows.job.not.quiescent = ကန့်သတ်ချက်ရှိသည့် အကူပရိုဂရမ် ပြီးသော်လည်း Job ထဲတွင် လုပ်ဆောင်နေသည့် ပရိုဆက်စ် မရှိတော့ကြောင်း အတည်မပြုနိုင်ပါ
 
@@ -2978,13 +2978,13 @@ journal.cli.transcribe.installation.id.encoding = { $unicode } မဟုတ်�
 
 journal.cli.transcribe.installation.lock.kind = ထည့်သွင်းမှု မျိုးဆက် သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် မဟုတ်ပါ
 
-journal.cli.transcribe.installation.metadata.malformed = ထည့်သွင်းမှု မျိုးဆက် ၏ ဖော်ပြချက်အချက်အလက် ပုံစံမမှန်ပါ
+journal.cli.transcribe.installation.metadata.malformed = ထည့်သွင်းမှု မျိုးဆက်၏ ဖော်ပြချက်အချက်အလက် ပုံစံမမှန်ပါ
 
-journal.cli.transcribe.installation.metadata.partial = ထည့်သွင်းမှု မျိုးဆက် ၏ ဖော်ပြချက်အချက်အလက် မပြည့်စုံပါ
+journal.cli.transcribe.installation.metadata.partial = ထည့်သွင်းမှု မျိုးဆက်၏ ဖော်ပြချက်အချက်အလက် မပြည့်စုံပါ
 
-journal.cli.transcribe.installation.metadata.required = ထည့်သွင်းမှု မျိုးဆက် ၏ ဖော်ပြချက်အချက်အလက် မပါပါ
+journal.cli.transcribe.installation.metadata.required = ထည့်သွင်းမှု မျိုးဆက်၏ ဖော်ပြချက်အချက်အလက် မပါပါ
 
-journal.cli.transcribe.installation.metadata.unverified = ထည့်သွင်းမှု မျိုးဆက် ၏ ဖော်ပြချက်အချက်အလက်တွင် အထောက်အထားစစ်ထားသည့် စတင်လုပ်ဆောင်နိုင်စွမ်း မပါပါ
+journal.cli.transcribe.installation.metadata.unverified = ထည့်သွင်းမှု မျိုးဆက်၏ ဖော်ပြချက်အချက်အလက်တွင် အထောက်အထားစစ်ထားသည့် စတင်လုပ်ဆောင်နိုင်စွမ်း မပါပါ
 
 journal.cli.transcribe.installation.obsolete = ခေတ်မမီတော့သည့် { $windows } ထည့်သွင်းမှု မျိုးဆက် ဖော်ပြချက် အမှတ်အသား
 
@@ -3076,7 +3076,7 @@ journal.cli.transcribe.stage.confidential.verification.clear = { $path } အတ�
 
 journal.cli.transcribe.stage.confidential.verification.record = { $path } အတွက် လျှို့ဝှက်နည်းဖြင့် အသံကို စာသားပြောင်းမှု စစ်ဆေးချက်ကို မှတ်တမ်း မတင်ခဲ့ပါ: { $error }
 
-journal.cli.transcribe.stage.embedded.missing.draft = စကားသံ မှတ်မိသိရှိရန် အဆင့်ဆင့်စစ်ဆေးမှုတွင် မူကြမ်း ယာယီသိမ်းရာ မရှိပါ
+journal.cli.transcribe.stage.embedded.missing.draft = စကားသံမှတ်မိမှု စစ်ဆေးမှုတွင် မူကြမ်း ယာယီသိမ်းရာ မရှိပါ
 
 journal.cli.transcribe.stage.embedded.range.missing = ပေါင်းစည်းထားသည့် ပြောသူအလှည့် ကြားကာလ မပါပါ
 
@@ -3084,22 +3084,22 @@ journal.cli.transcribe.stage.embedded.scratch = ထည့်သွင်းပ�
 
 journal.cli.transcribe.stage.output.parent = အသံမှ ကူးထားသည့်စာ ဖိုင်လမ်းကြောင်းတွင် မိခင်ဖိုင်လမ်းညွှန် မရှိပါ
 
-journal.cli.transcribe.stage.owner.deleted.unrecorded = စကားသံသီးသန့် မူရင်းဖိုင်ကို ဖျက်ခဲ့သော်လည်း ဖျက်မှုဖြစ်ရပ်ကို မှတ်တမ်း မတင်ခဲ့ပါ
+journal.cli.transcribe.stage.owner.deleted.unrecorded = ပိုင်ရှင်အသံသီးသန့် မူရင်းဖိုင်ကို ဖျက်ခဲ့သော်လည်း ဖျက်မှုဖြစ်ရပ်ကို မှတ်တမ်း မတင်ခဲ့ပါ
 
 journal.cli.transcribe.stage.owner.helper.outdated = ပြောသူဆန်းစစ်မှု အကူပရိုဂရမ်က ထပ်နေသည့် ကြားကာလများ သို့မဟုတ် ပြောသူအလှည့်များ မပါဝင်သေးသည့် ဗားရှင်း ဖြစ်သည်
 
-journal.cli.transcribe.stage.owner.not.deleted = စကားသံသီးသန့် မူရင်းဖိုင်ကို ယခု မဖျက်ခဲ့ပါ: { $outcome }
+journal.cli.transcribe.stage.owner.not.deleted = ပိုင်ရှင်အသံသီးသန့် မူရင်းဖိုင်ကို ယခု မဖျက်ခဲ့ပါ: { $outcome }
 
-journal.cli.transcribe.stage.owner.save.or.disable = "Speakers" တွင် အသံတစ်ခု သိမ်းပါ သို့မဟုတ် { $setting } ကို ပိတ်ပါ
+journal.cli.transcribe.stage.owner.save.or.disable = "ပြောသူများ" တွင် အသံတစ်ခု သိမ်းပါ သို့မဟုတ် { $setting } ကို ပိတ်ပါ
 
-journal.cli.transcribe.stage.owner.save.to.finish = စစ်ထုတ်ထားသည့် ဤအသံဖိုင်ကို အပြီးသတ်ရန် "Speakers" တွင် အသံတစ်ခု သိမ်းပါ
+journal.cli.transcribe.stage.owner.save.to.finish = စစ်ထုတ်ထားသည့် ဤအသံဖိုင်ကို အပြီးသတ်ရန် "ပြောသူများ" တွင် အသံတစ်ခု သိမ်းပါ
 
 journal.cli.transcribe.summary = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား)
 
-journal.cli.transcribe.summary.deferred = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား), { $deferred } ခု ဆိုင်းထားသည် (ဝန်ဆောင်မှုပေးသူ အသင့်မဖြစ်သေး၍ ထပ်စမ်းမည်)
+journal.cli.transcribe.summary.deferred = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား)၊ { $deferred } ခု ဆိုင်းထားသည် (ဝန်ဆောင်မှုပေးသူ အသင့်မဖြစ်သေး၍ ထပ်စမ်းမည်)
 
-journal.cli.transcribe.summary.deferred.failed = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား), { $deferred } ခု ဆိုင်းထားသည် (ဝန်ဆောင်မှုပေးသူ အသင့်မဖြစ်သေး၍ ထပ်စမ်းမည်), { $failed } ခု မအောင်မြင်ပါ
+journal.cli.transcribe.summary.deferred.failed = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား)၊ { $deferred } ခု ဆိုင်းထားသည် (ဝန်ဆောင်မှုပေးသူ အသင့်မဖြစ်သေး၍ ထပ်စမ်းမည်)၊ { $failed } ခု မအောင်မြင်ပါ
 
-journal.cli.transcribe.summary.failed = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား), { $failed } ခု မအောင်မြင်ပါ
+journal.cli.transcribe.summary.failed = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား)၊ { $failed } ခု မအောင်မြင်ပါ
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: အမှား: { $message }
