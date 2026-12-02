@@ -111,12 +111,12 @@ journal.cli.doctor.backlog.backfill.consolidation.fix = แก้สาเหต
 journal.cli.doctor.backlog.backfill.consolidation.unreadable = อ่านสถานะการอัปเดตเอนทิตีจากประวัติเก่าไม่ได้: { $error }
 
 journal.cli.doctor.backlog.band = { $recording_count ->
-   *[other] กลุ่ม { $band }: ช่วงพร้อม { $recordings } / เหลือ { $recordings_left }, { $outputs } { $output_count ->
-       *[other] ผลลัพธ์รายวันพร้อม
-    } / เหลือ { $outputs_left }, { $activities } { $activity_count ->
-       *[other] กิจกรรมที่เหลือ
-    }, { $requests } { $request_count ->
-       *[other] คำขอของเจ้าของ
+   *[other] กลุ่ม { $band }: ช่วงพร้อม { $recordings } / เหลือ { $recordings_left }, { $output_count ->
+       *[other] ผลลัพธ์รายวันพร้อม { $outputs }
+    } / เหลือ { $outputs_left }, { $activity_count ->
+       *[other] กิจกรรมที่เหลือ { $activities }
+    }, { $request_count ->
+       *[other] คำขอของเจ้าของ { $requests }
     }, รอสิทธิ์ { $permission }, รอให้ครบเงื่อนไขเบื้องต้น { $prerequisites }
 }
 
@@ -124,7 +124,7 @@ journal.cli.doctor.backlog.caught = ตามทันแล้ว
 
 journal.cli.doctor.backlog.caught.capped = { $day_count ->
    *[other] ตามทันแล้ว เสร็จ { $days } วันโดยมี { $unit_count ->
-       *[other] หน่วยงานรายวันที่ถึงขีดจำกัด
+       *[other] งานรายวันที่ถึงขีดจำกัด
     }
 }
 
@@ -136,7 +136,7 @@ journal.cli.doctor.backlog.checked = ตรวจสอบงานล่าส�
 
 journal.cli.doctor.backlog.checked.capped = { $day_count ->
    *[other] ตรวจสอบงานล่าสุดแล้ว เสร็จ { $days } วันโดยมี { $unit_count ->
-       *[other] หน่วยงานรายวันที่ถึงขีดจำกัด
+       *[other] งานรายวันที่ถึงขีดจำกัด
     }
 }
 
@@ -350,7 +350,7 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
 
 journal.cli.doctor.check.deferred = ชุดการตรวจสอบที่เลื่อนออกไป: { $set }
 
-journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; ยึดการผูก { $certificate_term } เป็นหลัก
+journal.cli.doctor.client.binding.active = ข้อมูลไคลเอนต์ที่ใช้งานอยู่ { $records } รายการ; ไม่ได้ผูก 0 รายการ; ยึดการผูก { $certificate_term } เป็นหลัก
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = ไม่มีข้อมูลกิจกรรมของอุปกรณ์
 
@@ -462,7 +462,7 @@ journal.cli.doctor.durability.action.unreadable = ตรวจสอบพาธ
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
     [exited] รุ่น { $generation } รายการรับเข้า { $admission }: โปรแกรมช่วย { $identity } ออกจากการทำงานแล้ว
-    [escalated] รุ่น { $generation } รายการรับเข้า { $admission }: โปรแกรมช่วย { $identity } ถูกยุติ (escalated: true)
+    [escalated] รุ่น { $generation } รายการรับเข้า { $admission }: โปรแกรมช่วย { $identity } ถูกยุติ (ยกระดับเป็นบังคับยุติ)
     [retired] รุ่น { $generation } รายการรับเข้า { $admission }: โปรแกรมช่วย { $identity } ถูกยุติ
     [unacknowledged] รุ่น { $generation } รายการรับเข้า { $admission }: โปรแกรมช่วย { $identity } ไม่เคยตอบรับ
     [spawn] รุ่น { $generation } รายการรับเข้า { $admission }: เริ่มโปรแกรมช่วย { $identity } ไม่สำเร็จ
@@ -473,7 +473,7 @@ journal.cli.doctor.durability.admission.helper = { $finding ->
 
 journal.cli.doctor.durability.admission.service = { $finding ->
     [exited] รุ่น { $generation } รายการรับเข้า { $admission }: บริการ { $identity } ออกจากการทำงานแล้ว
-    [escalated] รุ่น { $generation } รายการรับเข้า { $admission }: บริการ { $identity } ถูกยุติ (escalated: true)
+    [escalated] รุ่น { $generation } รายการรับเข้า { $admission }: บริการ { $identity } ถูกยุติ (ยกระดับเป็นบังคับยุติ)
     [retired] รุ่น { $generation } รายการรับเข้า { $admission }: บริการ { $identity } ถูกยุติ
     [unacknowledged] รุ่น { $generation } รายการรับเข้า { $admission }: บริการ { $identity } ไม่เคยตอบรับ
     [spawn] รุ่น { $generation } รายการรับเข้า { $admission }: เริ่มบริการ { $identity } ไม่สำเร็จ
@@ -514,7 +514,7 @@ journal.cli.doctor.durability.outstanding = { $quantity ->
 
 journal.cli.doctor.durability.refusal.restart = รุ่น { $generation }: บันทึกโปรเซสที่เริ่มโดยการยุติสูญหาย journal จึงจะไม่เริ่มทำงาน ปัญหาจะหายหลังเริ่มคอมพิวเตอร์ใหม่
 
-journal.cli.doctor.durability.refusal.support = รุ่น { $generation }: บันทึกโปรเซสที่เริ่มโดยการยุติสูญหาย journal จึงจะไม่เริ่มทำงาน ปัญหาจะไม่หายเอง ต้องขอความช่วยเหลือจากฝ่ายสนับสนุน
+journal.cli.doctor.durability.refusal.support = รุ่น { $generation }: บันทึกโปรเซสที่เริ่มโดยการยุติสูญหาย journal จึงจะไม่เริ่มทำงาน ปัญหาจะไม่หายเอง ต้องขอความช่วยเหลือจากฝ่ายช่วยเหลือ
 
 journal.cli.doctor.durability.unresolved = รุ่น { $generation }: { $reason }
 
@@ -556,7 +556,7 @@ journal.cli.doctor.holds.record.stray = พบรายการที่ไม�
 
 journal.cli.doctor.holds.record.unreadable = อ่านรายการไม่ได้: { $error }
 
-journal.cli.doctor.holds.remove = นำ { $path } ออกได้เพราะไม่มีข้อมูลอยู่
+journal.cli.doctor.holds.remove = นำ { $path } ออก: ไม่ได้พักข้อมูลใดไว้
 
 journal.cli.doctor.holds.scope.unknown = ไม่รู้จักรูปแบบไดเรกทอรีขอบเขต journal ยังคงพักงานทั้งหมดที่บันทึกไว้ในนั้น
 
@@ -596,7 +596,7 @@ journal.cli.doctor.journal.caught.up.chronicle.unavailable = ระบุได�
 
 journal.cli.doctor.journal.caught.up.configs.unavailable = ระบุได้ไม่ครบ อ่านการกำหนดค่ารายวันไม่ได้: { $error }
 
-journal.cli.doctor.journal.caught.up.coverage.unavailable = ระบุความครอบคลุมของหน่วยงานรายวันใน { $day } ไม่ได้: { $error }
+journal.cli.doctor.journal.caught.up.coverage.unavailable = ระบุความครอบคลุมของงานรายวันใน { $day } ไม่ได้: { $error }
 
 journal.cli.doctor.journal.caught.up.definitions.unavailable = ระบุได้ไม่ครบ ไม่พบข้อกำหนดการประมวลผลรายวัน: { $error }
 
@@ -612,21 +612,21 @@ journal.cli.doctor.journal.caught.up.inventory.unavailable = ไม่มีผ�
 
 journal.cli.doctor.journal.caught.up.inventory.waiting = การตรวจสอบทั้ง journal ยังไม่รายงานผล
 
-journal.cli.doctor.journal.caught.up.outside.backlog = หน่วยงานรายวันที่อยู่นอกงานค้างช่วงล่าสุดเมื่อ { $day }
+journal.cli.doctor.journal.caught.up.outside.backlog = งานรายวันที่อยู่นอกงานค้างช่วงล่าสุดเมื่อ { $day }
 
 journal.cli.doctor.journal.caught.up.repair = รัน { $doctor_command } อีกครั้ง หากปัญหายังอยู่ ให้ตรวจสอบบันทึกระบบของ journal
 
-journal.cli.doctor.journal.caught.up.unit.identity = อ่านไฟล์หน่วยงานรายวัน { $file_name } ของวันที่ { $day } ไม่ได้: ตัวระบุของรายการไม่ตรงกับพาธ
+journal.cli.doctor.journal.caught.up.unit.identity = อ่านไฟล์งานรายวัน { $file_name } ของวันที่ { $day } ไม่ได้: ตัวระบุของรายการไม่ตรงกับพาธ
 
-journal.cli.doctor.journal.caught.up.unit.invalid = ระบุได้ไม่ครบ ไฟล์หน่วยงานรายวัน { $file_name } ของวันที่ { $day } มีรูปแบบผิด: { $source }
+journal.cli.doctor.journal.caught.up.unit.invalid = ระบุได้ไม่ครบ ไฟล์งานรายวัน { $file_name } ของวันที่ { $day } มีรูปแบบผิด: { $source }
 
-journal.cli.doctor.journal.caught.up.unit.unreadable = ระบุได้ไม่ครบ อ่านไฟล์หน่วยงานรายวัน { $file_name } ของวันที่ { $day } ไม่ได้: { $source }
+journal.cli.doctor.journal.caught.up.unit.unreadable = ระบุได้ไม่ครบ อ่านไฟล์งานรายวัน { $file_name } ของวันที่ { $day } ไม่ได้: { $source }
 
-journal.cli.doctor.journal.caught.up.unit.version = อ่านไฟล์หน่วยงานรายวัน { $file_name } ของวันที่ { $day } ไม่ได้: ไม่รองรับเวอร์ชันรายการ { $version }
+journal.cli.doctor.journal.caught.up.unit.version = อ่านไฟล์งานรายวัน { $file_name } ของวันที่ { $day } ไม่ได้: ไม่รองรับเวอร์ชันรายการ { $version }
 
-journal.cli.doctor.journal.caught.up.units.entry.unavailable = ระบุได้ไม่ครบ อ่านรายการหน่วยงานรายวันของ { $day } ไม่ได้: { $error }
+journal.cli.doctor.journal.caught.up.units.entry.unavailable = ระบุได้ไม่ครบ อ่านรายการงานรายวันของ { $day } ไม่ได้: { $error }
 
-journal.cli.doctor.journal.caught.up.units.unavailable = ระบุได้ไม่ครบ อ่านไดเรกทอรีหน่วยงานรายวันของ { $day } ไม่ได้: { $error }
+journal.cli.doctor.journal.caught.up.units.unavailable = ระบุได้ไม่ครบ อ่านไดเรกทอรีงานรายวันของ { $day } ไม่ได้: { $error }
 
 journal.cli.doctor.journal.dir.writable.move = ย้ายหรือนำ { $path } ออก แล้วรันอีกครั้ง
 
@@ -926,7 +926,7 @@ journal.cli.doctor.status.warn = WARN
 
 journal.cli.doctor.storage.inspection.log = ความเป็นส่วนตัวของที่จัดเก็บ: { $error }
 
-journal.cli.doctor.storage.privacy.choice = บัญชีอื่นในคอมพิวเตอร์เครื่องนี้อาจอ่าน journal ของคุณได้ ไม่สามารถตั้งโฟลเดอร์ของ journal ให้เป็นส่วนตัวบนไดรฟ์นี้ได้ คุณเลือกเก็บไว้บนไดรฟ์นี้หรือย้ายไปยังไดรฟ์ที่ตั้งโฟลเดอร์ให้เป็นส่วนตัวได้ หากจะเก็บไว้บนไดรฟ์นี้ ให้เลือกตัวเลือกนั้นในหน้าสถานะของ journal
+journal.cli.doctor.storage.privacy.choice = บัญชีอื่นในคอมพิวเตอร์เครื่องนี้อาจอ่าน journal ของคุณได้ ตั้งโฟลเดอร์ของ journal ให้เป็นส่วนตัวบนไดรฟ์นี้ไม่ได้ คุณเลือกเก็บไว้บนไดรฟ์นี้หรือย้ายไปยังไดรฟ์ที่ตั้งโฟลเดอร์ให้เป็นส่วนตัวได้ หากจะเก็บไว้บนไดรฟ์นี้ ให้เลือกตัวเลือกนั้นในหน้าสถานะของ journal
 
 journal.cli.doctor.summary = { $total_quantity ->
    *[other] doctor: ตรวจสอบ { $total } รายการ ไม่ผ่าน { $failed } รายการ { $warnings } { $warning_quantity ->
@@ -960,9 +960,9 @@ journal.cli.doctor.sync.entry.invalid = รายการ { $entry } ในไ�
 
 journal.cli.doctor.sync.entry.replaced = เปลี่ยนไปหรือหายไประหว่างการตรวจสอบ
 
-journal.cli.doctor.sync.entry.unsafe = การติดตั้ง: ต้องตรวจสอบ{ $newline }journal ของคุณมีรายการที่ตรวจสอบอย่างปลอดภัยไม่ได้{ $newline }ย้ายรายการที่ระบุในรายละเอียดออกจากโฟลเดอร์ `{ $sync_folder }` ของ journal แล้วลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }path: { $path }{ $newline }ประเภท: { $entry_type }{ $newline }เหตุผล: { $reason }
+journal.cli.doctor.sync.entry.unsafe = การติดตั้ง: ต้องตรวจสอบ{ $newline }journal ของคุณมีรายการที่ตรวจสอบอย่างปลอดภัยไม่ได้{ $newline }ย้ายรายการที่ระบุในรายละเอียดออกจากโฟลเดอร์ `{ $sync_folder }` ของ journal แล้วลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }พาธ: { $path }{ $newline }ประเภท: { $entry_type }{ $newline }เหตุผล: { $reason }
 
-journal.cli.doctor.sync.entry.unsafe.bytes = การติดตั้ง: ต้องตรวจสอบ{ $newline }journal ของคุณมีรายการที่ตรวจสอบอย่างปลอดภัยไม่ได้{ $newline }ย้ายรายการที่ระบุในรายละเอียดออกจากโฟลเดอร์ `{ $sync_folder }` ของ journal แล้วลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }path: { $path }{ $newline }ประเภท: { $entry_type }{ $newline }เหตุผล: { $reason }{ $newline }ไบต์ของชื่อ: { $bytes }
+journal.cli.doctor.sync.entry.unsafe.bytes = การติดตั้ง: ต้องตรวจสอบ{ $newline }journal ของคุณมีรายการที่ตรวจสอบอย่างปลอดภัยไม่ได้{ $newline }ย้ายรายการที่ระบุในรายละเอียดออกจากโฟลเดอร์ `{ $sync_folder }` ของ journal แล้วลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }พาธ: { $path }{ $newline }ประเภท: { $entry_type }{ $newline }เหตุผล: { $reason }{ $newline }ไบต์ของชื่อ: { $bytes }
 
 journal.cli.doctor.sync.entry.vanished = รายการในไดเรกทอรีแบบแบนหายไประหว่างการแสดงรายการ: { $path }
 
@@ -970,9 +970,9 @@ journal.cli.doctor.sync.file.required = รายการในไดเรก�
 
 journal.cli.doctor.sync.folder.full = การติดตั้ง: ต้องตรวจสอบ{ $newline }journal ของคุณมีรายการมากเกินกว่าจะตรวจสอบอย่างปลอดภัย{ $newline }ตรวจทานรายการในโฟลเดอร์ `{ $sync_folder }` ของ journal ย้ายเฉพาะรายการที่คุณแน่ใจว่าไม่ควรอยู่ที่นั่นจนเหลือไม่เกิน 256 รายการ แล้วลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }โฟลเดอร์: { $folder }{ $newline }พบรายการ: มากกว่า 256{ $newline }ตรวจสอบได้สูงสุด: 256
 
-journal.cli.doctor.sync.folder.unsafe = การติดตั้ง: ต้องตรวจสอบ{ $newline }ตรวจสอบบางส่วนของ journal ของคุณอย่างปลอดภัยไม่ได้{ $newline }ตรวจสอบพาธที่ระบุในรายละเอียด ต้องเป็นโฟลเดอร์ปกติภายใน journal ที่คุณเปิดได้ก่อนลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }path: { $path }{ $newline }เหตุผล: { $reason }
+journal.cli.doctor.sync.folder.unsafe = การติดตั้ง: ต้องตรวจสอบ{ $newline }ตรวจสอบบางส่วนของ journal ของคุณอย่างปลอดภัยไม่ได้{ $newline }ตรวจสอบพาธที่ระบุในรายละเอียด ต้องเป็นโฟลเดอร์ปกติภายใน journal ที่คุณเปิดได้ก่อนลองอีกครั้ง{ $newline }{ $newline }รายละเอียด:{ $newline }พาธ: { $path }{ $newline }เหตุผล: { $reason }
 
-journal.cli.doctor.sync.heartbeat = การติดตั้ง: ต้องตรวจสอบ{ $newline }พบสัญญาณยืนยันการทำงานล่าสุดจากการรันอีกรอบหนึ่ง{ $newline }รอสักครู่แล้วลองอีกครั้ง
+journal.cli.doctor.sync.heartbeat = การติดตั้ง: ต้องตรวจสอบ{ $newline }พบการส่งสถานะล่าสุดจากการรันอีกรอบหนึ่ง{ $newline }รอสักครู่แล้วลองอีกครั้ง
 
 journal.cli.doctor.sync.identity.changed = ตัวระบุของไดเรกทอรีแบบแบนเปลี่ยนไป: { $path }
 
@@ -1000,7 +1000,7 @@ journal.cli.doctor.sync.path.invalid = พาธ { $path } ของไดเร
 
 journal.cli.doctor.sync.peer.legacy = คอมพิวเตอร์เครื่องนี้เท่านั้น ({ $host }){ $newline }  ตัวเขียนข้อมูลตัวอื่นล่าสุด: { $writer } (เครื่องรุ่นเดิม { $prefix }...)
 
-journal.cli.doctor.sync.peer.unknown = คอมพิวเตอร์เครื่องนี้เท่านั้น ({ $host }){ $newline }  ตัวเขียนข้อมูลตัวอื่นล่าสุด: { $writer } (ไม่ทราบที่มาของสัญญาณยืนยันการทำงาน)
+journal.cli.doctor.sync.peer.unknown = คอมพิวเตอร์เครื่องนี้เท่านั้น ({ $host }){ $newline }  ตัวเขียนข้อมูลตัวอื่นล่าสุด: { $writer } (ไม่ทราบที่มาของการส่งสถานะ)
 
 journal.cli.doctor.sync.peer.writer = คอมพิวเตอร์เครื่องนี้เท่านั้น ({ $host }){ $newline }  ตัวเขียนข้อมูลตัวอื่นล่าสุด: { $writer } (ตัวเขียน { $prefix }... การรัน { $run })
 
@@ -1020,7 +1020,7 @@ journal.cli.doctor.sync.unsupported = การติดตั้ง: ต้อ�
 
 journal.cli.doctor.sync.unverifiable = การติดตั้ง: ต้องตรวจสอบ{ $newline }ยืนยันสถานะการเริ่มทำงานไม่ได้{ $newline }รอสักครู่แล้วลองอีกครั้ง
 
-journal.cli.doctor.sync.waiting = การติดตั้ง: กำลังรอ{ $newline }พบสัญญาณยืนยันการทำงานล่าสุดจากการรันอีกรอบหนึ่ง{ $newline }แอป { $brand } กำลังรอเพื่อตรวจสอบว่าการทำงานนั้นยังดำเนินอยู่หรือไม่ แอปจะตรวจอีกครั้งในอีกสักครู่
+journal.cli.doctor.sync.waiting = การติดตั้ง: กำลังรอ{ $newline }พบการส่งสถานะล่าสุดจากการรันอีกรอบหนึ่ง{ $newline }แอป { $brand } กำลังรอเพื่อตรวจสอบว่าการทำงานนั้นยังดำเนินอยู่หรือไม่ แอปจะตรวจอีกครั้งในอีกสักครู่
 
 journal.cli.doctor.task.pace.about.cap = มีงานใช้เวลานาน ระบบจะหยุดงานโดยอัตโนมัติหากเกินเวลาที่กำหนด ไม่ต้องดำเนินการใด ๆ เว้นแต่ปัญหาจะยังอยู่
 
@@ -1162,7 +1162,7 @@ journal.cli.host.config.corrupt.settings.file.at.path.couldn = อ่านไ�
 
 journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: ถูกปฏิเสธ: ย้ายข้ามระบบไฟล์ไม่ได้ (ID ระบบไฟล์ { $source_device } และ { $target_device }) หยุด journal ของคุณด้วย "{ $literal_1 }" คัดลอกโฟลเดอร์ journal ไปยังพาธใหม่ ใช้ { $literal_3 } แล้วเริ่มใหม่ด้วย "{ $literal_2 }"
 
-journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: ถูกปฏิเสธ: { $literal_3 } ต้องใช้ปลายทางที่ไม่ได้ใช้งาน ต้นทางมีสถานะ { $current_state } และปลายทางมีสถานะ { $target_state }; แฟล็กที่ใช้ได้: { $literal_1 }, { $literal_2 }
+journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: ถูกปฏิเสธ: { $literal_3 } ต้องใช้ปลายทางที่ไม่ได้ใช้งาน ปัจจุบันมีสถานะ { $current_state } และปลายทางมีสถานะ { $target_state }; แฟล็กที่ใช้ได้: { $literal_1 }, { $literal_2 }
 
 journal.cli.host.config.execute.already.set.path = solstone journal config: ตั้งค่า journal เป็น { $path } อยู่แล้ว
 
@@ -1220,7 +1220,7 @@ journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journ
 
 journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = ตำแหน่ง journal เปลี่ยนไประหว่างที่คำสั่งนี้รอ ลองเปลี่ยนโฟลเดอร์อีกครั้ง
 
-journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: ถูกปฏิเสธ: ต้นทางมีสถานะ { $current_state } และปลายทางมีสถานะ { $target_state }; แฟล็กที่ใช้ได้: { $flags }
+journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: ถูกปฏิเสธ: ปัจจุบันมีสถานะ { $current_state } และปลายทางมีสถานะ { $target_state }; แฟล็กที่ใช้ได้: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = พาธของ journal ไม่ใช่ { $literal_1 }
 
@@ -1434,9 +1434,9 @@ journal.cli.host.health.crash.reason = { $quantity ->
 
 journal.cli.host.health.crashed = { $line_break }หยุดทำงานกะทันหัน:{ $line_break }
 
-journal.cli.host.health.heartbeat.ok = สัญญาณยืนยันการทำงาน: ok{ $line_break }
+journal.cli.host.health.heartbeat.ok = การส่งสถานะ: ปกติ{ $line_break }
 
-journal.cli.host.health.heartbeat.stale = { $line_break }สัญญาณยืนยันการทำงาน: เก่าเกินกำหนด ({ $stale })
+journal.cli.host.health.heartbeat.stale = { $line_break }การส่งสถานะ: เก่าเกินกำหนด ({ $stale })
 
 journal.cli.host.health.held = { $space_2 }พัก { $partition } ไว้ { $reason }
 
@@ -1524,7 +1524,7 @@ journal.cli.host.heartbeat.error = { $command }: { $detail }
 
 journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }รันการซ่อมสถานะระบบแบบให้ผลแน่นอน{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }ตรวจสอบทั้งหมดโดยไม่สนว่าตรวจล่าสุดเมื่อใด{ $line_break }
 
-journal.cli.host.heartbeat.oplog = สร้าง oplog ของ heartbeat ไม่สำเร็จ: { $detail }
+journal.cli.host.heartbeat.oplog = สร้าง oplog ของการส่งสถานะไม่สำเร็จ: { $detail }
 
 journal.cli.host.heartbeat.usage = usage: { $syntax }{ $line_break }
 
@@ -1536,7 +1536,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = แ�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = ไฟล์ทรัพยากร parakeet: กำลังดาวน์โหลดโมเดล { $model } { $literal_4 } ({ $literal_3 }) จาก { $literal_2 } ดู { $literal_1 }
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }ติดตั้งและตรวจยืนยันโมเดล { $argument } ที่มาพร้อม { $term } ({ $argument_8 } บนเครื่องและ{ $line_break }ไฟล์ทรัพยากร { $term_9 }{ $path } ที่มาพร้อมกัน) ค่าเริ่มต้นจะตรวจไฟล์ประกอบ { $argument_8 } บนเครื่อง{ $line_break }และดาวน์โหลดหากไม่มี; { $flag } ดาวน์โหลดใหม่; { $flag_12 } ตรวจยืนยันอย่างเดียวและจบด้วย{ $line_break }รหัสที่ไม่ใช่ศูนย์หากมีปัญหา{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }ตรวจยืนยันไฟล์ทรัพยากรที่มาพร้อมกันและไฟล์ประกอบ { $argument_8 } บนเครื่อง{ $line_break }{ $spaces_24 }โดยไม่ดาวน์โหลด{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ข้ามสถานะความพร้อมแล้วดาวน์โหลด{ $path_20 } ไฟล์ประกอบ { $argument_8 }{ $line_break }{ $spaces_24 }บนเครื่องใหม่{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }ติดตั้งหรือตรวจยืนยันเฉพาะโมเดลที่จำเป็นต่อความพร้อมของ journal{ $line_break }{ $spaces_24 }โดยไม่ดาวน์โหลดผู้ให้บริการเสริม{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }รุ่นของ journal ที่จะติดตั้งหรือตรวจยืนยัน { $literal } ใช้ค่า{ $line_break }{ $spaces_24 }{ $argument_26 } บน { $literal_27 }{ $path_28 } แล้วจึงตรวจหาแบบ { $literal }{ $line_break }
+journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }ติดตั้งและตรวจยืนยันโมเดล { $argument } ที่มาพร้อม { $term } ({ $argument_8 } บนเครื่องและ{ $line_break }ไฟล์ทรัพยากร { $term_9 }{ $path } ที่มาพร้อมกัน) ค่าเริ่มต้นจะตรวจไฟล์ประกอบ { $argument_8 } บนเครื่อง{ $line_break }และดาวน์โหลดหากไม่มี; { $flag } ดาวน์โหลดใหม่; { $flag_12 } ตรวจยืนยันอย่างเดียวและจบด้วย{ $line_break }รหัสที่ไม่ใช่ศูนย์หากมีปัญหา{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }ตรวจยืนยันไฟล์ทรัพยากรที่มาพร้อมกันและไฟล์ประกอบ { $argument_8 } บนเครื่อง{ $line_break }{ $spaces_24 }โดยไม่ดาวน์โหลด{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ข้ามสถานะความพร้อมแล้วดาวน์โหลดใหม่{ $path_20 } ไฟล์ประกอบ { $argument_8 }{ $line_break }{ $spaces_24 }บนเครื่อง{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }ติดตั้งหรือตรวจยืนยันเฉพาะโมเดลที่จำเป็นต่อความพร้อมของ journal{ $line_break }{ $spaces_24 }โดยไม่ดาวน์โหลดผู้ให้บริการเสริม{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }รุ่นของ journal ที่จะติดตั้งหรือตรวจยืนยัน { $literal } ใช้ค่า{ $line_break }{ $spaces_24 }{ $argument_26 } บน { $literal_27 }{ $path_28 } แล้วจึงตรวจหาแบบ { $literal }{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = การติดตั้ง { $literal_1 }: ไม่รองรับแพลตฟอร์ม { $os }/{ $arch } จึงข้ามไฟล์ทรัพยากรตรวจจับวัตถุของ { $literal_1 }
 
@@ -2084,7 +2084,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $c
 
 journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: ข้อผิดพลาด: วันที่ต้องเป็นตัวเลข 8 หลัก ({ $argument }) แต่ได้รับ { $value }
 
-journal.cli.host.process.admission = การรับโปรเซส journal เข้าไม่สำเร็จ: { $error }
+journal.cli.host.process.admission = การรับเข้าโปรเซส journal ไม่สำเร็จ: { $error }
 
 journal.cli.host.read.error.error.solstone.observe.utils.error.reading = { $literal_error_solstone_observe_utils }:อ่าน { $path } ไม่ได้: { $error }
 
@@ -2122,7 +2122,7 @@ journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $
 
 journal.cli.host.sense.sense.batch.failed = sense ประมวลผลชุดงานไม่สำเร็จ: { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = การรับ sense เข้าไม่สำเร็จเมื่อโปรเซสแม่หายไป: { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = การรับเข้าของ sense สำหรับการติดตามโปรเซสแม่หายไปไม่สำเร็จ: { $error }
 
 journal.cli.host.sense.service.sense.service.failed = บริการ sense ทำงานไม่สำเร็จ: { $class }
 
@@ -2293,11 +2293,11 @@ journal.cli.host.service.ready.timeout = บริการไม่เข้า
 journal.cli.host.service.recheck.stale.launchd.unit = ตรวจสอบยูนิต { $launchd } ที่ล้าสมัยอีกครั้ง: { $error }
 
 journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: มียูนิตอื่นใช้ชื่อนี้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2307,11 +2307,11 @@ journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { 
 }
 
 journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: เอเจนต์เริ่มงานนี้ไม่ใช่ตัวที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2321,11 +2321,11 @@ journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.ma
 }
 
 journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: โปรแกรมของเอเจนต์เริ่มงานนี้ไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2335,11 +2335,11 @@ journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journa
 }
 
 journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: ยูนิตมีไฟล์ drop-in ที่ journal ไม่ได้เขียน journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2349,11 +2349,11 @@ journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not
 }
 
 journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: ไฟล์ยูนิตนี้ไม่ใช่ไฟล์ที่ journal จัดการ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2363,11 +2363,11 @@ journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manag
 }
 
 journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: ยูนิตอยู่ในสถานะที่ไม่คาดไว้ journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2377,11 +2377,11 @@ journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $op
 }
 
 journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [change-journal-folder] ปฏิเสธการเปลี่ยนโฟลเดอร์ journal: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [clean-stale-launchd-service] ปฏิเสธการล้างบริการ launchd ที่ล้าสมัย: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ล้างบริการ launchd ที่ล้าสมัยให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [install] ปฏิเสธการติดตั้งบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [operate] ปฏิเสธการดำเนินการกับบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ดำเนินการกับบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
-    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journalให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
+    [start-after-changing-journal-folder] ปฏิเสธการเริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้เริ่มบริการหลังเปลี่ยนโฟลเดอร์ journal ให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [status] ปฏิเสธการตรวจสถานะบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ตรวจสถานะบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [stop] ปฏิเสธการหยุดบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้หยุดบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
     [uninstall] ปฏิเสธการถอนการติดตั้งบริการ: ExecStart ของยูนิตไม่ใช่ตัวเรียกใช้งาน journal journal จะไม่เขียนทับ หากตั้งใจให้เป็นเช่นนี้ ให้ถอนการติดตั้งบริการให้เสร็จด้วยตนเอง บน Linux ใช้ `{ $restart_command }` แล้วตรวจยืนยันบิลด์ที่กำลังทำงานด้วย `{ $inspect_command }`
@@ -2612,7 +2612,7 @@ journal.cli.host.start.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ 
 
 journal.cli.host.supervisor.admission.wait.active = การเริ่ม { $brand } อีกรอบกำลังรอหลังพบกิจกรรมล่าสุดของ journal{ $break_line }การเริ่มรอบนี้ไม่ได้ดำเนินต่อระหว่างที่อีกรอบยังรออยู่{ $break_line }รอสักครู่แล้วลองอีกครั้ง
 
-journal.cli.host.supervisor.admission.wait.terminal = พบสัญญาณยืนยันการทำงานล่าสุดจากการรันอีกรอบหนึ่ง{ $break_line }แอป solstone ไม่เริ่มทำงานขณะที่ยังพบสัญญาณนั้น{ $break_line }รอสักครู่แล้วลองอีกครั้ง
+journal.cli.host.supervisor.admission.wait.terminal = พบการส่งสถานะล่าสุดจากการรันอีกรอบหนึ่ง{ $break_line }แอป solstone ไม่เริ่มทำงานขณะที่ยังพบการส่งสถานะนั้น{ $break_line }รอสักครู่แล้วลองอีกครั้ง
 
 journal.cli.host.supervisor.admission.wait.unverifiable = ยืนยันสถานะการเริ่มทำงานไม่ได้{ $break_line }รอสักครู่แล้วลองอีกครั้ง
 
@@ -2656,7 +2656,7 @@ journal.cli.host.supervisor.recovery.retry = การเริ่มรอบ�
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = รันไทม์ตัวควบคุมใช้งานไม่ได้: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = รับข้อมูลบริการของตัวควบคุมไม่ได้: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = ระบบจับเอาต์พุตบริการของตัวควบคุมใช้งานไม่ได้: { $error }
 
 journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
@@ -2748,7 +2748,7 @@ journal.cli.host.warm.inventory = warm ตรวจไฟล์ไบนาร�
 
 journal.cli.host.warm.linux.dynamic = บน Linux { $solstone_core_speakers_analyze } และ { $solstone_core_vad_analyze } โหลด { $onnx } ที่มาพร้อมกันแบบไดนามิก ส่วน { $solstone_core_vulkan_probe } โหลดตัวโหลด { $vulkan } ของโฮสต์แบบไดนามิก warm ตรวจว่าหาตัวโหลดได้และเริ่มทำงานได้ ที่นี่ไม่ได้กำหนดว่า { $solstone_core_describe } ต้องลิงก์แบบสแตติกหรือไดนามิก การตรวจ wheel ห้ามเฉพาะ { $ffmpeg } ที่ลิงก์แบบไดนามิก
 
-journal.cli.host.warm.linux.static = บน Linux { $solstone_core }, { $solstone_core_journal }, { $solstone_retention }, { $solstone_core_sol } และ { $solstone_core_depict } ลิงก์กับ musl แบบสแตติก warm ตรวจว่าโปรแกรมเริ่มทำงานและเรียกถึงโค้ดของตัวเองได้ จึงไม่มีตัวโหลดไดนามิกให้ตรวจสอบ
+journal.cli.host.warm.linux.static = บน Linux { $solstone_core }, { $solstone_core_journal }, { $solstone_retention }, { $solstone_core_sol } และ { $solstone_core_depict } ลิงก์กับ musl แบบสแตติก warm ตรวจว่าโปรแกรมเริ่มทำงานและเข้าถึงโค้ดของตัวเองได้ จึงไม่มีตัวโหลดไดนามิกให้ตรวจสอบ
 
 journal.cli.host.warm.mac = บน macOS ไฟล์ Mach-O ทุกไฟล์ลิงก์กับ { $library } พร็อพเพอร์ตีนี้ไม่ว่าง แต่ต่างจาก Linux ตรงที่ warm แสดงปัญหาลายเซ็น การกักกัน และ { $dyld }
 
@@ -2806,7 +2806,7 @@ journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installatio
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = ล้างคำขออัปเดตก่อนหน้าไม่ได้: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = ล้างการกลับมาทำงานเมื่อเข้าใช้ { $literal_windows } ไม่ได้: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = ล้างการกลับมาทำงานเมื่อลงชื่อเข้าใช้ { $literal_windows } ไม่ได้: { $error }
 
 journal.cli.host.windows.service.could.not.consume.update.intent = ใช้คำขออัปเดตไม่ได้: { $error }
 
@@ -2816,7 +2816,7 @@ journal.cli.host.windows.service.could.not.load.installation.binding = โหล
 
 journal.cli.host.windows.service.could.not.locate.owner.base = ไม่พบไดเรกทอรีฐานของเจ้าของ: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = เตรียมการกลับมาทำงานเมื่อเข้าใช้ { $literal_windows } ไม่ได้: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = เตรียมการกลับมาทำงานเมื่อลงชื่อเข้าใช้ { $literal_windows } ไม่ได้: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = อ่านรายการคำขออัปเดตไม่ได้: { $error }
 
@@ -2872,13 +2872,13 @@ journal.cli.host.windows.service.selected.journal.differs.from.the.saved.install
 
 journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = บริการสิ้นสุดผิดปกติ ยังไม่ได้ยืนยันการล้างข้อมูล
 
-journal.cli.host.windows.service.service.forwarder.admission.is.invalid = การรับตัวส่งต่อของบริการเข้าไม่ถูกต้อง
+journal.cli.host.windows.service.service.forwarder.admission.is.invalid = ข้อมูลการรับเข้าตัวส่งต่อของบริการไม่ถูกต้อง
 
 journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = ตัวป้องกันการติดตั้งบริการไม่ตรงกับข้อมูลการผูกที่บันทึกไว้
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = ข้อมูลความพร้อมของบริการไม่มีข้อมูลระบุตัวแบบเนทีฟที่แน่นอน
 
-journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = ข้อมูลความพร้อมของบริการไม่มีข้อมูลการรับตัวส่งต่อที่ติดตั้งเข้า
+journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = ข้อมูลความพร้อมของบริการไม่มีข้อมูลการรับเข้าตัวส่งต่อที่ติดตั้งไว้
 
 journal.cli.host.windows.service.service.readiness.identity.changed = ข้อมูลระบุตัวในสถานะความพร้อมของบริการเปลี่ยนไป
 
@@ -2888,7 +2888,7 @@ journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.a
 
 journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified = พ้นกำหนดเวลาหยุดบริการแล้ว ยังไม่ได้ยืนยันการล้างข้อมูล
 
-journal.cli.host.windows.service.service.task.changed.during.run.admission = งานที่กำหนดเวลาของบริการเปลี่ยนไประหว่างการรับรอบการทำงานเข้า
+journal.cli.host.windows.service.service.task.changed.during.run.admission = งานที่กำหนดเวลาของบริการเปลี่ยนไประหว่างการรับเข้ารอบการทำงาน
 
 journal.cli.host.windows.service.service.task.changed.during.start = งานที่กำหนดเวลาของบริการเปลี่ยนไประหว่างเริ่มทำงาน
 
@@ -2946,7 +2946,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = คำข�
 
 journal.cli.host.windows.service.task.xml.readback.missing = ไม่พบข้อมูล XML ของงานที่อ่านกลับมา
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ใช้โปรแกรมตัวหน้า solstone.exe ที่ติดตั้งไว้ไม่ได้
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = ใช้ตัวเรียกใช้งานหลัก solstone.exe ที่ติดตั้งไว้ไม่ได้
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = งานที่ลงทะเบียนไม่มีข้อกำหนดที่อ่านได้
 
@@ -2960,11 +2960,11 @@ journal.cli.host.windows.service.windows.service.action.differs.from.the.complet
 
 journal.cli.host.windows.service.windows.service.binding.unavailable = ใช้ข้อมูลการผูกบริการ windows ไม่ได้
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = คำสั่งให้กลับมาทำงานเมื่อเข้าใช้ { $literal_windows } เกินขีดจำกัดของคีย์ Run หรือมีพาธที่ไม่ถูกต้อง
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = คำสั่งให้กลับมาทำงานเมื่อลงชื่อเข้าใช้ { $literal_windows } เกินขีดจำกัดของคีย์ Run หรือมีพาธที่ไม่ถูกต้อง
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $action } สำหรับการกลับมาทำงานเมื่อเข้าใช้ { $literal_windows } ไม่สำเร็จ (ข้อผิดพลาด { $literal_windows } { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $action } สำหรับการกลับมาทำงานเมื่อลงชื่อเข้าใช้ { $literal_windows } ไม่สำเร็จ (ข้อผิดพลาด { $literal_windows } { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = ค่าที่อ่านกลับจากรีจิสทรีสำหรับการกลับมาทำงานเมื่อเข้าใช้ { $literal_windows } ไม่ตรงกัน
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = ค่าที่อ่านกลับจากรีจิสทรีสำหรับการกลับมาทำงานเมื่อลงชื่อเข้าใช้ { $literal_windows } ไม่ตรงกัน
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = journal ของคุณไม่ได้รายงานว่าพร้อม จึงยืนยันการเริ่มไม่ได้ รัน `{ $command_solstone_journal_service } logs` เพื่อดูเหตุผล
 
@@ -2994,7 +2994,7 @@ journal.cli.install.archive.userinfo = ส่วน authority ของ URL ด�
 
 journal.cli.install.backend.metal = หากระบุแบ็กเอนด์ ต้องใช้ "metal"
 
-journal.cli.install.backend.unavailable = ใช้แบ็กเอนด์บนเครื่องที่ขอบนแพลตฟอร์มนี้ไม่ได้
+journal.cli.install.backend.unavailable = ใช้แบ็กเอนด์บนเครื่องที่ร้องขอบนแพลตฟอร์มนี้ไม่ได้
 
 journal.cli.install.component.packaged = ข้อบกพร่องของบิลด์: ส่วนประกอบนี้มาพร้อมแพ็กเกจ การลองอีกครั้งจะไม่ช่วย
 
@@ -3152,7 +3152,7 @@ journal.cli.install.fit.platform.windows.llama.blocked = llama-server ต้อ�
 
 journal.cli.install.fit.platform.windows.llama.ok = รองรับชุดไฟล์ประกอบแพ็กเกจ llama-server ที่ลงลายเซ็นสำหรับ windows/{ $arch }
 
-journal.cli.install.fit.ram.insufficient = RAM ไม่พอสำหรับ { $model } (ต้องมีว่าง { $required } GB มีว่าง { $available } GB)
+journal.cli.install.fit.ram.insufficient = RAM ไม่พอสำหรับ { $model } (ต้องมีว่าง { $required } GB แต่มีว่าง { $available } GB)
 
 journal.cli.install.fit.ram.ok = หน่วยความจำว่าง { $available } GB ตรงตามข้อกำหนด { $required } GB สำหรับ { $model }
 
