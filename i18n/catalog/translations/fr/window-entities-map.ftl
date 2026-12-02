@@ -147,9 +147,9 @@ journal.window.entities.connections.you.latest.family.of = { $moments_quantity -
     }
 
 journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier ’connaît’ ({ $day })
-        [many] { $moments } de moments ensemble · dernier ’connaît’ ({ $day })
-       *[other] { $moments } moments ensemble · dernier ’connaît’ ({ $day })
+        [one] { $moments } moment ensemble · dernier "connaît" ({ $day })
+        [many] { $moments } de moments ensemble · dernier "connaît" ({ $day })
+       *[other] { $moments } moments ensemble · dernier "connaît" ({ $day })
     }
 
 journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
