@@ -226,13 +226,18 @@ public actor SupervisedJournalRunner: SupervisedChildRunning {
     private let restartWindow: Duration = .seconds(60)
     private let restartLimit = 5
     private let stabilityThreshold: Duration = .seconds(30)
-    private let terminationWait: Duration = .seconds(10)
+    /// The supervisor's standard shutdown budget (15 s in the journal's
+    /// `standard_shutdown_ceiling()`), plus slack. It stops its services only
+    /// after it has asked them to retire and drained its tasks, so a shorter
+    /// wait kills it before it reaches them.
+    private let supervisorShutdownWait: Duration = .seconds(18)
     private let terminationGrace: Duration = .seconds(2)
 
     private var process: (any SupervisedJournalChildProcess)?
     private var launchRequest: LaunchRequest?
     private var currentKey: String?
     private var stopping = false
+    private var retiringLeftovers = false
     private var breakerTripped = false
     private var consecutiveGateBlocks = 0
     private var terminalDiagnostic: JournalDiagnostic?
@@ -795,25 +800,92 @@ public actor SupervisedJournalRunner: SupervisedChildRunning {
 
     private func stopCurrentProcess() async {
         guard let child = process else { return }
+        var leftovers: (JournalContainmentDomain, [JournalContainmentObservedMember])?
         if let generation = activeGeneration, var record = generationRecords[generation], record.rawPID == child.processIdentifier {
             record.phase = .stopping
             generationRecords[generation] = record
+            if let domain = record.containmentDomain {
+                leftovers = stopEntryLeftovers(domain: domain, readinessMembers: record.observedMembers)
+            }
         }
         await stopChild(child)
         if process?.processIdentifier == child.processIdentifier {
             process = nil
         }
+        if let (domain, members) = leftovers {
+            // Until the leftovers are retired, a start or restart would race
+            // them for the journal's ports; it waits like any containment.
+            retiringLeftovers = true
+            await retireLeftovers(domain: domain, observedMembers: members)
+            retiringLeftovers = false
+        }
+    }
+
+    /// The supervisor's services run in their own process groups, so record
+    /// them at stop entry, while they are still its children, to retire any
+    /// that outlive it. The parent-loss coordinator is never one of them: it
+    /// retires on its own.
+    private func stopEntryLeftovers(
+        domain: JournalContainmentDomain,
+        readinessMembers: [JournalContainmentObservedMember]
+    ) -> (JournalContainmentDomain, [JournalContainmentObservedMember]) {
+        var domain = domain
+        if domain.retainedAuthority == nil,
+           let journalRoot = launchRequest?.journalRoot,
+           let authority = parentLossCoordinatorAuthority(journalRoot: journalRoot, domain: domain) {
+            domain = JournalContainmentDomain(
+                processGroupID: domain.processGroupID,
+                birthKernelStartTime: domain.birthKernelStartTime,
+                generation: domain.generation,
+                leaderIdentity: domain.leaderIdentity,
+                retainedAuthority: authority
+            )
+        }
+        let current: [JournalContainmentObservedMember]
+        if let captured = captureObservedMembers(domain: domain) {
+            current = captured
+        } else {
+            Logger.journal.warning("journal-lifecycle: stop-capture-indeterminate generation=\(domain.generation, privacy: .public)")
+            current = []
+        }
+        let members = (readinessMembers + current.filter { !readinessMembers.contains($0) })
+            .filter { $0.pid != domain.retainedAuthority?.pid }
+        return (domain, members)
     }
 
     private func stopChild(_ child: any SupervisedJournalChildProcess) async {
         child.closeParentInput()
-        await waitForProcessExit(child, timeout: terminationWait)
         if child.isRunning {
             _ = terminate(child.processIdentifier, SIGTERM)
-            await waitForProcessExit(child, timeout: terminationGrace)
+            await waitForProcessExit(child, timeout: supervisorShutdownWait)
         }
         if child.isRunning {
             _ = terminate(child.processIdentifier, SIGKILL)
+        }
+    }
+
+    /// Retire whatever of a stopped supervisor's run is still alive, by exact
+    /// identity: a service it could not stop would otherwise keep the
+    /// journal's ports and block the next start.
+    private func retireLeftovers(
+        domain: JournalContainmentDomain,
+        observedMembers: [JournalContainmentObservedMember]
+    ) async {
+        // Nothing left over is the ordinary case; it costs the stop nothing.
+        let groupMembers = containmentEvidenceReader.processIDs(inProcessGroup: domain.processGroupID)
+        if groupMembers?.isEmpty == true, !observedMembers.contains(where: { pidExists($0.pid) }) {
+            return
+        }
+        let containment = JournalProcessContainment(
+            evidenceReader: containmentEvidenceReader,
+            terminate: terminate,
+            clock: clock,
+            gracePeriod: terminationGrace,
+            pidExists: pidExists
+        )
+        let result = await containment.retire(domain: domain, observedMembers: observedMembers)
+        if case .unresolved = result {
+            Logger.journal.warning("journal-lifecycle: stop-leftovers-unresolved generation=\(domain.generation, privacy: .public)")
         }
     }
 
@@ -882,7 +954,7 @@ public actor SupervisedJournalRunner: SupervisedChildRunning {
     }
 
     private var hasContainingGeneration: Bool {
-        generationRecords.values.contains { $0.phase == .containing }
+        retiringLeftovers || generationRecords.values.contains { $0.phase == .containing }
     }
 
     private func recordExitReceipt(

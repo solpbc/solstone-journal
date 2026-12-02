@@ -714,6 +714,170 @@ struct SupervisedJournalRunnerTests {
         #expect(diagnostic.outputExcerpt == UICopy.JOURNAL_CHILD_CONTAINMENT_UNRESOLVED)
     }
 
+    @Test func stopSignalsTheSupervisorAtOnceAndRetiresAServiceThatOutlivesIt() async throws {
+        // The journal's supervisor ignores its closed input and stops its
+        // services in their own process groups; one that outlives it must not
+        // keep the journal's ports.
+        let fixture = try RunnerFixture()
+        defer { fixture.clear() }
+        let leaderPID: pid_t = 4242
+        let servicePID: pid_t = 4300
+        let startTime = Date().timeIntervalSince1970 - 1
+        let alive = LivePIDs([leaderPID, servicePID])
+        let reader = DescendantEvidenceReader(
+            descendants: [leaderPID: [servicePID]],
+            evidenceByPID: [
+                leaderPID: .init(pid: leaderPID, processGroupID: leaderPID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime),
+                servicePID: .init(pid: servicePID, processGroupID: servicePID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime)
+            ],
+            alive: alive
+        )
+        let clock = AdvancingRunnerClock()
+        let signals = RunnerSignalRecorder()
+        let spawner = RecordingProcessSpawner(pids: [leaderPID], closeParentInputStopsProcess: false)
+        let termAt = SignalTime()
+        let runner = SupervisedJournalRunner(
+            clock: clock,
+            statusSink: { _ in },
+            gate: RecordingRunnerGate(result: .success),
+            containmentEvidenceReader: reader,
+            processSpawner: spawner,
+            pidExists: { alive.contains($0) },
+            terminate: { pid, signal in
+                signals.append(pid: pid, signal: signal)
+                if pid == leaderPID, signal == SIGTERM {
+                    termAt.set(clock.now())
+                    alive.remove(leaderPID)
+                    spawner.exit(spawn: 0, status: 0)
+                }
+                if pid == servicePID, signal == SIGKILL {
+                    alive.remove(servicePID)
+                }
+                return 0
+            }
+        )
+
+        try await runner.start(runtime: fixture.runtime, journalRoot: fixture.realJournalRoot, port: 5015, receiptContext: makeReceiptFixture().context)
+        let current = try #require(await runner.currentIdentity())
+        #expect(await runner.markReady(identity: current))
+        await runner.stop()
+
+        #expect(termAt.value == .zero, "SIGTERM goes to the supervisor at once, not after an idle wait")
+        #expect(signals.snapshot() == [
+            .init(pid: leaderPID, signal: SIGTERM),
+            .init(pid: servicePID, signal: SIGTERM),
+            .init(pid: servicePID, signal: SIGKILL)
+        ])
+        #expect(!alive.contains(servicePID))
+    }
+
+    @Test func stopRetiresAServiceThatStartedAfterReadiness() async throws {
+        // A service the supervisor started after readiness is not in the
+        // readiness census; the stop records it while it is still a child.
+        let fixture = try RunnerFixture()
+        defer { fixture.clear() }
+        let leaderPID: pid_t = 4242
+        let servicePID: pid_t = 4300
+        let startTime = Date().timeIntervalSince1970 - 1
+        let alive = LivePIDs([leaderPID])
+        let reader = DescendantEvidenceReader(
+            descendants: [leaderPID: [servicePID]],
+            evidenceByPID: [
+                leaderPID: .init(pid: leaderPID, processGroupID: leaderPID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime),
+                servicePID: .init(pid: servicePID, processGroupID: servicePID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime)
+            ],
+            alive: alive
+        )
+        let signals = RunnerSignalRecorder()
+        let spawner = RecordingProcessSpawner(pids: [leaderPID], closeParentInputStopsProcess: false)
+        let runner = SupervisedJournalRunner(
+            clock: AdvancingRunnerClock(),
+            statusSink: { _ in },
+            gate: RecordingRunnerGate(result: .success),
+            containmentEvidenceReader: reader,
+            processSpawner: spawner,
+            pidExists: { alive.contains($0) },
+            terminate: { pid, signal in
+                signals.append(pid: pid, signal: signal)
+                if pid == leaderPID, signal == SIGTERM {
+                    alive.remove(leaderPID)
+                    spawner.exit(spawn: 0, status: 0)
+                }
+                if pid == servicePID, signal == SIGKILL {
+                    alive.remove(servicePID)
+                }
+                return 0
+            }
+        )
+
+        try await runner.start(runtime: fixture.runtime, journalRoot: fixture.realJournalRoot, port: 5015, receiptContext: makeReceiptFixture().context)
+        let current = try #require(await runner.currentIdentity())
+        #expect(await runner.markReady(identity: current))
+        alive.insert(servicePID)
+        await runner.stop()
+
+        #expect(signals.snapshot() == [
+            .init(pid: leaderPID, signal: SIGTERM),
+            .init(pid: servicePID, signal: SIGTERM),
+            .init(pid: servicePID, signal: SIGKILL)
+        ])
+        #expect(!alive.contains(servicePID))
+    }
+
+    @Test func stopBeforeReadinessLeavesTheParentLossCoordinatorAlone() async throws {
+        // The coordinator runs in its own process group and retires on its
+        // own; a stop before readiness must not mistake it for a leftover.
+        let fixture = try RunnerFixture()
+        defer { fixture.clear() }
+        let leaderPID: pid_t = 4242
+        let coordinatorPID: pid_t = 4243
+        let servicePID: pid_t = 4300
+        let startTime = Double(Int64(Date().timeIntervalSince1970)) - 1
+        let birthMicros = Int64(startTime * 1_000_000)
+        let alive = LivePIDs([leaderPID, coordinatorPID, servicePID])
+        let reader = DescendantEvidenceReader(
+            descendants: [leaderPID: [coordinatorPID, servicePID]],
+            evidenceByPID: [
+                leaderPID: .init(pid: leaderPID, processGroupID: leaderPID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime),
+                coordinatorPID: .init(pid: coordinatorPID, processGroupID: coordinatorPID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime),
+                servicePID: .init(pid: servicePID, processGroupID: servicePID, uid: getuid(), username: currentUsername(), kernelStartTime: startTime)
+            ],
+            alive: alive
+        )
+        let ledgerDirectory = fixture.realJournalRoot.appendingPathComponent("health/parent-loss", isDirectory: true)
+        try FileManager.default.createDirectory(at: ledgerDirectory, withIntermediateDirectories: true)
+        let ledger = "{\"schema\":1,\"coordinator\":{\"pid\":\(coordinatorPID),\"birth\":{\"epoch_micros\":\(birthMicros)}},\"supervisor\":{\"pid\":\(leaderPID),\"birth\":{\"epoch_micros\":\(birthMicros)}}}"
+        try Data(ledger.utf8).write(to: ledgerDirectory.appendingPathComponent("active-generation.json"))
+        let signals = RunnerSignalRecorder()
+        let spawner = RecordingProcessSpawner(pids: [leaderPID], closeParentInputStopsProcess: false)
+        let runner = SupervisedJournalRunner(
+            clock: AdvancingRunnerClock(),
+            statusSink: { _ in },
+            gate: RecordingRunnerGate(result: .success),
+            containmentEvidenceReader: reader,
+            processSpawner: spawner,
+            pidExists: { alive.contains($0) },
+            terminate: { pid, signal in
+                signals.append(pid: pid, signal: signal)
+                if pid == leaderPID, signal == SIGTERM {
+                    alive.remove(leaderPID)
+                    spawner.exit(spawn: 0, status: 0)
+                }
+                if signal == SIGKILL {
+                    alive.remove(pid)
+                }
+                return 0
+            }
+        )
+
+        try await runner.start(runtime: fixture.runtime, journalRoot: fixture.realJournalRoot, port: 5015, receiptContext: makeReceiptFixture().context)
+        await runner.stop()
+
+        #expect(!signals.snapshot().contains { $0.pid == coordinatorPID })
+        #expect(signals.snapshot().contains(.init(pid: servicePID, signal: SIGKILL)))
+        #expect(alive.contains(coordinatorPID))
+    }
+
     @Test func markReadyRejectsStaleGenerationIdentity() async throws {
         let fixture = try RunnerFixture()
         defer { fixture.clear() }
@@ -1254,6 +1418,64 @@ private final class ScriptedContainmentEvidenceReader: JournalProcessContainment
             guard !memberships.isEmpty else { return [] }
             return memberships.removeFirst()
         }
+    }
+}
+
+private final class SignalTime: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: Duration?
+
+    var value: Duration? {
+        lock.withLock { stored }
+    }
+
+    func set(_ time: Duration) {
+        lock.withLock { stored = time }
+    }
+}
+
+private final class LivePIDs: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pids: Set<pid_t>
+
+    init(_ pids: Set<pid_t>) {
+        self.pids = pids
+    }
+
+    func contains(_ pid: pid_t) -> Bool {
+        lock.withLock { pids.contains(pid) }
+    }
+
+    func remove(_ pid: pid_t) {
+        _ = lock.withLock { pids.remove(pid) }
+    }
+
+    func insert(_ pid: pid_t) {
+        _ = lock.withLock { pids.insert(pid) }
+    }
+}
+
+private final class DescendantEvidenceReader: JournalProcessContainmentEvidenceReading, @unchecked Sendable {
+    private let descendants: [pid_t: [pid_t]]
+    private let evidenceByPID: [pid_t: JournalContainmentMemberEvidence]
+    private let alive: LivePIDs
+
+    init(descendants: [pid_t: [pid_t]], evidenceByPID: [pid_t: JournalContainmentMemberEvidence], alive: LivePIDs) {
+        self.descendants = descendants
+        self.evidenceByPID = evidenceByPID
+        self.alive = alive
+    }
+
+    func containmentEvidence(for pid: pid_t) -> JournalContainmentMemberEvidence? {
+        alive.contains(pid) ? evidenceByPID[pid] : nil
+    }
+
+    func processIDs(inProcessGroup processGroupID: pid_t) -> [pid_t]? {
+        [processGroupID].filter { alive.contains($0) && evidenceByPID[$0]?.processGroupID == processGroupID }
+    }
+
+    func descendantProcessIDs(of rootPID: pid_t) -> [pid_t]? {
+        (descendants[rootPID] ?? []).filter { alive.contains($0) }
     }
 }
 
