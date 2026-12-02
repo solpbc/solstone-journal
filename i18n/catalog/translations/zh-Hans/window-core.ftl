@@ -1,6 +1,6 @@
-journal.setup.cancel.admission = 安装程序准入不可用
+journal.setup.cancel.admission = 无法锁定安装程序启动流程
 
-journal.setup.cancel.attempt = 安装程序的尝试不可用
+journal.setup.cancel.attempt = 无法读取本次安装的信息
 
 journal.setup.cancel.busy = 安装程序仍持有安装锁
 
@@ -10,13 +10,13 @@ journal.setup.cancel.failed = 取消失败
 
 journal.setup.cancel.identity = 安装程序身份不可用
 
-journal.setup.cancel.owner = 安装程序拥有者不可用
+journal.setup.cancel.owner = 无法找到或读取安装程序的控制记录
 
-journal.setup.cleanup.legacy.log = 旧版日志别名清理失败: { $error }
+journal.setup.cleanup.legacy.log = 旧版日志别名清理失败：{ $error }
 
-journal.setup.cleanup.retired.support = 已停用的支持门户状态清理失败: { $error }
+journal.setup.cleanup.retired.support = 已停用的支持门户状态清理失败：{ $error }
 
-journal.setup.doctor.blocked = doctor 阻止项失败
+journal.setup.doctor.blocked = doctor 的必检项未通过
 
 journal.setup.doctor.failed.status = doctor 已完成，状态为 { $status }
 
@@ -52,11 +52,11 @@ journal.setup.fits.app = 在你选择的每台设备上运行，并收下你分�
 
 journal.setup.fits.app.term = { $platform_name } 应用
 
-journal.setup.fits.journal.computer = 位于你的 journal 的电脑上，并保存进入它的全部内容。
+journal.setup.fits.journal.computer = 保存在运行你的 journal 的电脑上，存入的内容都会留在这里。
 
-journal.setup.fits.journal.phone = 位于这台手机上，并保存进入它的全部内容。
+journal.setup.fits.journal.phone = 保存在这台手机上，存入的内容都会留在这里。
 
-journal.setup.fits.thinking = 帮助你的 journal 理解它保存的内容。在下方选择进行的位置，或以后再选择。
+journal.setup.fits.thinking = 帮助你的 journal 理解它保存的内容。你可以在下面选择在哪里思考，也可以稍后再选。
 
 journal.setup.fits.thinking.term = 思考
 
@@ -66,11 +66,11 @@ journal.setup.folder.change = 更改文件夹
 
 journal.setup.folder.continue = 继续
 
-journal.setup.folder.help = 你的 journal 在你的 journal 的电脑上的保存位置。
+journal.setup.folder.help = 你的 journal 在这台电脑上的保存位置。
 
 journal.setup.folder.title = journal 文件夹
 
-journal.setup.footer.computer = 你的 journal 保存在你的 journal 的电脑上。思考使用你选择的选项。
+journal.setup.footer.computer = 你的 journal 保存在这台电脑上。思考会按你选择的方式进行。
 
 journal.setup.footer.phone = 你的 journal 保存在这台手机上。思考使用你选择的选项。
 
@@ -78,63 +78,63 @@ journal.setup.heading = 你的 journal
 
 journal.setup.help.text = 卡住了，或者有问题？
 
-journal.setup.identity.ca.invalid = 无效的本机 CA: { $detail }
+journal.setup.identity.ca.invalid = 无效的本机 CA：{ $detail }
 
 journal.setup.identity.ca.randomness.unavailable = 系统 CSPRNG 不可用
 
-journal.setup.identity.foreign = 无法验证这次安装。{ $paragraph }详细信息: { $error }{ $paragraph }这台电脑上的命令行工具或后台支持是由另一次 { $platform } 安装设置的，因此没有任何改动。
+journal.setup.identity.foreign = 无法验证这次安装。{ $paragraph }详细信息：{ $error }{ $paragraph }这台电脑上的命令行工具或后台支持是由另一次 { $platform } 安装设置的，因此没有任何改动。
 
-journal.setup.identity.invalid = 无效的本机链接状态: { $detail }
+journal.setup.identity.invalid = 无效的本机链接状态：{ $detail }
 
 journal.setup.identity.io.error = { $path }: { $error }
 
-journal.setup.identity.locations = 无法验证这次安装。{ $paragraph }详细信息: { $error }{ $paragraph }设置恢复位置不可用: { $location_error }
+journal.setup.identity.locations = 无法验证这次安装。{ $paragraph }详细信息：{ $error }{ $paragraph }设置恢复位置不可用：{ $location_error }
 
 journal.setup.identity.lock.timeout = 无法在 { $seconds } 秒内获取 { $path } 的锁
 
-journal.setup.identity.mark.asset.invalid = 无效的标记资源: { $detail }
+journal.setup.identity.mark.asset.invalid = 无效的标记资源：{ $detail }
 
-journal.setup.identity.mark.jid.invalid = 无效的 journal ID: { $detail }
+journal.setup.identity.mark.jid.invalid = 无效的 journal ID：{ $detail }
 
 journal.setup.identity.no.candidate = 没有已暂存的链接身份候选
 
-journal.setup.identity.program.folder = 重新安装或卸载会移除这个程序文件夹。在它之外选择 journal 的位置。如果你的 journal 已经在里面，退出 journal 应用。如果设置已经完成，运行 `solstone journal service stop`，然后运行 `solstone journal service uninstall`，并等待它成功。在重新安装或卸载之前，把整个 journal 文件夹移到程序文件夹之外，然后用 `solstone journal setup --accept-existing-journal --journal "D:\\journal"` 选择它的新位置，把 D:\\journal 替换为它的新位置。
+journal.setup.identity.program.folder = 重新安装或卸载会移除这个程序文件夹。在它之外选择 journal 的位置。如果你的 journal 已经在里面，退出 journal 应用。如果设置已经完成，运行 `solstone journal service stop`，然后运行 `solstone journal service uninstall`，并等待它成功。在重新安装或卸载之前，把整个 journal 文件夹移到程序文件夹之外，然后用 `solstone journal setup --accept-existing-journal --journal "D:\journal"` 选择它的新位置，把 D:\journal 替换为它的新位置。
 
-journal.setup.identity.recover = 无法验证这次安装。{ $paragraph }详细信息: { $error }{ $paragraph }要恢复，停止服务，移除这次安装的设置产物，并再次运行 `{ $setup }`：{ $stop_service }{ $steps }{ $paragraph }你的 journal 本身没有被改动。这些都不留着你的记忆。
+journal.setup.identity.recover = 无法验证这次安装。{ $paragraph }详细信息：{ $error }{ $paragraph }要恢复，停止服务，移除这次安装的设置产物，并再次运行 `{ $setup }`：{ $stop_service }{ $steps }{ $paragraph }你的 journal 本身没有被改动。这些都不留着你的记忆。
 
-journal.setup.identity.spki.invalid = 无效的 journal SPKI: { $detail }
+journal.setup.identity.spki.invalid = 无效的 journal SPKI：{ $detail }
 
-journal.setup.identity.state.ca.bundle.is.not.a.directory = 无效的本机链接状态: CA 文件套件不是目录
+journal.setup.identity.state.ca.bundle.is.not.a.directory = 无效的本机链接状态：CA 证书包应为目录
 
-journal.setup.identity.state.candidate.ca.is.not.a.directory = 无效的本机链接状态: 候选 CA 不是目录
+journal.setup.identity.state.candidate.ca.is.not.a.directory = 无效的本机链接状态：候选 CA 不是目录
 
-journal.setup.identity.state.candidate.cert.pem = 无效的本机链接状态: { $candidate_cert }: { $error }
+journal.setup.identity.state.candidate.cert.pem = 无效的本机链接状态：{ $candidate_cert }: { $error }
 
-journal.setup.identity.state.candidate.directory = 无效的本机链接状态: 候选目录: { $error }
+journal.setup.identity.state.candidate.directory = 无效的本机链接状态：候选目录：{ $error }
 
-journal.setup.identity.state.candidate.private.pem = 无效的本机链接状态: { $candidate_key }: { $error }
+journal.setup.identity.state.candidate.private.pem = 无效的本机链接状态：{ $candidate_key }: { $error }
 
-journal.setup.identity.state.cert.pem = 无效的本机链接状态: { $cert_file }: { $error }
+journal.setup.identity.state.cert.pem = 无效的本机链接状态：{ $cert_file }: { $error }
 
-journal.setup.identity.state.identity.directory = 无效的本机链接状态: 身份目录: { $error }
+journal.setup.identity.state.identity.directory = 无效的本机链接状态：身份目录：{ $error }
 
-journal.setup.identity.state.private.pem = 无效的本机链接状态: { $key_file }: { $error }
+journal.setup.identity.state.private.pem = 无效的本机链接状态：{ $key_file }: { $error }
 
-journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = 无效的本机链接状态: 状态 { $identity_key } 与 CA 公钥不匹配
+journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = 无效的本机链接状态：状态 { $identity_key } 与 CA 公钥不匹配
 
-journal.setup.identity.state.state.json = 无效的本机链接状态: { $state_file }: { $error }
+journal.setup.identity.state.state.json = 无效的本机链接状态：{ $state_file }: { $error }
 
-journal.setup.identity.state.state.json.instance.id.is.missing = 无效的本机链接状态: { $state_file } { $identity_key } 缺失
+journal.setup.identity.state.state.json.instance.id.is.missing = 无效的本机链接状态：{ $state_file } { $identity_key } 缺失
 
-journal.setup.identity.state.state.json.locked.at.is.missing = 无效的本机链接状态: { $state_file } { $locked_key } 缺失
+journal.setup.identity.state.state.json.locked.at.is.missing = 无效的本机链接状态：{ $state_file } { $locked_key } 缺失
 
-journal.setup.identity.state.state.json.must.be.an.object = 无效的本机链接状态: { $state_file } 必须是对象
+journal.setup.identity.state.state.json.must.be.an.object = 无效的本机链接状态：{ $state_file } 必须是对象
 
-journal.setup.identity.uncertain = 无法验证这次安装。{ $paragraph }详细信息: { $error }{ $paragraph }设置无法判断命令行工具或后台支持属于哪一次安装。把它们留在原处，并把这些详细信息包含在支持请求中。
+journal.setup.identity.uncertain = 无法验证这次安装。{ $paragraph }详细信息：{ $error }{ $paragraph }设置无法判断命令行工具或后台支持属于哪一次安装。把它们留在原处，并把这些详细信息包含在支持请求中。
 
-journal.setup.identity.windows = 无法验证这次安装。{ $paragraph }详细信息: { $error }{ $paragraph }要恢复，先运行 `{ $uninstall }`。如果失败，就停在这里，并把这些详细信息包含在支持请求中。如果成功，在 { $shell } 中运行这些命令，然后再次运行 `{ $setup }`：{ $commands }{ $paragraph }你的 journal 本身没有被改动。这些都不留着你的记忆。
+journal.setup.identity.windows = 无法验证这次安装。{ $paragraph }详细信息：{ $error }{ $paragraph }要恢复，先运行 `{ $uninstall }`。如果失败，就停在这里，并把这些详细信息包含在支持请求中。如果成功，在 { $shell } 中运行这些命令，然后再次运行 `{ $setup }`：{ $commands }{ $paragraph }你的 journal 本身没有被改动。这些都不留着你的记忆。
 
-journal.setup.installer.cleanup.failed = 安装程序准入清理失败: { $error }
+journal.setup.installer.cleanup.failed = 安装程序准入清理失败：{ $error }
 
 journal.setup.installer.control.timed.out = 安装程序控制超时
 
@@ -146,9 +146,9 @@ journal.setup.installer.exited = 安装程序在准入之前退出（{ $code }�
 
 journal.setup.installer.identity.unavailable = 安装程序身份不可用
 
-journal.setup.installer.job.authority = 安装程序 Job 权限不可用
+journal.setup.installer.job.authority = 无法获取安装程序的作业对象控制句柄
 
-journal.setup.installer.job.cleanup = 安装程序 Job 清理失败: { $error }
+journal.setup.installer.job.cleanup = 安装程序作业对象清理失败：{ $error }
 
 journal.setup.installer.lease.busy = 安装程序的安装锁正忙
 
@@ -156,9 +156,9 @@ journal.setup.installer.process.identity.invalid = 安装程序进程身份无�
 
 journal.setup.installer.process.identity.unavailable = 安装程序进程身份不可用
 
-journal.setup.installer.process.observation.unavailable = 安装程序进程观测不可用
+journal.setup.installer.process.observation.unavailable = 无法核验安装程序进程
 
-journal.setup.installer.registry.unavailable = 安装程序注册表不可用
+journal.setup.installer.registry.unavailable = 无法读取安装程序登记记录
 
 journal.setup.installer.still.running = 安装程序仍在运行
 
@@ -168,15 +168,15 @@ journal.setup.installer.timed.out = 安装程序准入超时
 
 journal.setup.installer.tree.not.reaped = 进程树未回收: { $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = 设置已被拥有者中止
+journal.setup.journal.aborted = 你已中止设置
 
-journal.setup.journal.existing = { $setup }: 无法在非交互模式下继续 - { $path } 已包含 journal 数据。{ $line }设置不会自动认领已有的 journal。{ $paragraph }用其中之一重试：{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }交互式出路：{ $indent }{ $verb }{ $paragraph }运行 { $explain } 以查看完整步骤列表。
+journal.setup.journal.existing = { $setup }: 无法在非交互模式下继续 - { $path } 已包含 journal 数据。{ $line }设置不会自动认领已有的 journal。{ $paragraph }用其中之一重试：{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }改用交互模式：{ $indent }{ $verb }{ $paragraph }运行 { $explain } 以查看完整步骤列表。
 
-journal.setup.journal.existing.installer = { $setup }: 无法在非交互模式下继续 - { $path } 已包含 journal 数据。{ $line }设置不会自动认领已有的 journal。{ $paragraph }用其中之一重试：{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }交互式出路：{ $indent }{ $verb }{ $paragraph }在以上任一方式之后，再次运行同一个 { $installer } 命令以完成安装。{ $paragraph }运行 { $explain } 以查看完整步骤列表。
+journal.setup.journal.existing.installer = { $setup }: 无法在非交互模式下继续 - { $path } 已包含 journal 数据。{ $line }设置不会自动认领已有的 journal。{ $paragraph }用其中之一重试：{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }改用交互模式：{ $indent }{ $verb }{ $paragraph }在以上任一方式之后，再次运行同一个 { $installer } 命令以完成安装。{ $paragraph }运行 { $explain } 以查看完整步骤列表。
 
 journal.setup.journal.path.file = 期望 { $path } 处为目录；得到的是普通文件。用 { $option } 重新运行。
 
-journal.setup.login.help = 在你登录你的 journal 的电脑后自动启动。
+journal.setup.login.help = 登录运行 journal 的电脑后自动启动。
 
 journal.setup.login.label = 登录时启动你的 journal
 
@@ -184,11 +184,11 @@ journal.setup.mark.error = 无法加载你的 journal 标记。重试。
 
 journal.setup.mark.help = 你的 journal 的唯一标记。你配对的手机或其他电脑也会显示它，以便你检查。
 
-journal.setup.mark.permanence = 继续会把这永久设为你的 journal 的标记。
+journal.setup.mark.permanence = 继续后，这个标记就会永久用于你的 journal。
 
 journal.setup.mark.title = 你的 journal 标记
 
-journal.setup.mark.try.another = 试另一个
+journal.setup.mark.try.another = 换一个
 
 journal.setup.refusal.action.is.required = 需要操作
 
@@ -202,7 +202,7 @@ journal.setup.refusal.choose.local.thinking.before.starting.its.download = 在�
 
 journal.setup.refusal.choose.thinking.before.finishing.setup = 在完成设置之前选择思考
 
-journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = 先清除你自己的端点，才能运行内置的本机模型。
+journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = 先清除你自己的模型地址，才能运行内置的本机模型。
 
 journal.setup.refusal.conflict = 冲突
 
@@ -218,9 +218,9 @@ journal.setup.refusal.journal.id.already.locked = journal id 已锁定
 
 journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = journal id 必须在设置完成前锁定
 
-journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = 途径必须是以下之一: { $byo_value }, confidential, local
+journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = 途径必须是以下之一：{ $byo_value }, confidential, local
 
-journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = 本机思考在你的 journal 的电脑上不可用
+journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = 运行你的 journal 的电脑无法使用本机思考。
 
 journal.setup.refusal.malformed.json.request = json 请求格式错误
 
@@ -246,13 +246,13 @@ journal.setup.refusal.settings.write.failed = 设置写入失败
 
 journal.setup.refusal.setup.routes.require.a.localhost.connection = 设置路由需要 localhost 连接
 
-journal.setup.refusal.setup.target.use.was.refused = 设置目标的使用已被拒绝
+journal.setup.refusal.setup.target.use.was.refused = 无法使用所选设置位置
 
 journal.setup.refusal.speech.recognition.needs.repair = 语音识别需要修复
 
 journal.setup.refusal.the.restore.didn.t.complete = 恢复没有完成
 
-journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = 设置完成前需要思考选项
+journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = 选好思考方式后才能完成设置
 
 journal.setup.refusal.thinking.download.could.not.start = 思考下载未能开始
 
@@ -278,13 +278,13 @@ journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.wha
 
 journal.setup.service.failed = 服务启动失败（退出码 { $status }）
 
-journal.setup.speech.cannot.start = 语音安装未能开始
+journal.setup.speech.cannot.start = 语音识别安装未能开始
 
 journal.setup.speech.check.progress = 过一会儿检查语音进度。
 
 journal.setup.speech.retry.unavailable = 语音重试不可用。
 
-journal.setup.speech.starting = 语音安装正在启动
+journal.setup.speech.starting = 正在启动语音识别安装
 
 journal.setup.speech.unavailable = 重试不可用
 
@@ -316,11 +316,11 @@ journal.setup.wrapper.legacy = 服务仍通过 { $path } 启动
 
 journal.setup.wrapper.legacy.retry = 服务通过 { $path } 启动后，设置会移除那个包装程序。
 
-journal.setup.wrapper.provision = 无法在 { $path } 预配 { $command } 包装程序（{ $kind }: { $error }）
+journal.setup.wrapper.provision = 无法在 { $path } 创建 { $command } 包装程序（{ $kind }：{ $error }）
 
 journal.setup.wrapper.provision.remedy = 修复 ~/.local/bin 的权限并重新运行 `solstone journal setup`，或直接从运行时调用 solstone
 
-journal.setup.wrapper.retire.failed = 无法移除旧版本的命令行工具: { $error }
+journal.setup.wrapper.retire.failed = 无法移除旧版本的命令行工具：{ $error }
 
 journal.setup.wrapper.retry = 设置会在下次运行时重试。
 
@@ -370,241 +370,241 @@ journal.window.body.day.invalid = 这一天无法使用。
 
 journal.window.body.day.invalid.detail = 无效的日期
 
-journal.window.body.day.nearby.with.data = 附近有数据的日期: { $nearby_days }
+journal.window.body.day.nearby.with.data = 相邻的有数据日期：{ $nearby_days }
 
-journal.window.body.document.dated = 此日期: { $name } { $value }
+journal.window.body.document.dated = 此日期：{ $name } { $value }
 
 journal.window.body.document.dated.list = { $quantity ->
-    *[other] { $source } 在此日期的每日文档: { $leading } 和 { $last }
+    *[other] { $source } 在此日期的每日文档：{ $leading } 和 { $last }
 }
 
 journal.window.body.document.dated.one = { $quantity ->
-    *[other] { $source } 在此日期的每日文档: { $last }
+    *[other] { $source } 在此日期的每日文档：{ $last }
 }
 
-journal.window.body.document.experience.continuing.generic = 体验仍在继续: { $name }，{ $start } 到 { $end }
+journal.window.body.document.experience.continuing.generic = 体验仍在继续：{ $name }，{ $start } 到 { $end }
 
-journal.window.body.document.experience.continuing.generic.recorder = 体验仍在继续: { $name }，{ $start } 到 { $end }（{ $recorder }）
+journal.window.body.document.experience.continuing.generic.recorder = 体验仍在继续：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
-journal.window.body.document.experience.continuing.named = { $kind } 仍在继续: { $name }，{ $start } 到 { $end }
+journal.window.body.document.experience.continuing.named = { $kind } 仍在继续：{ $name }，{ $start } 到 { $end }
 
-journal.window.body.document.experience.continuing.named.recorder = { $kind } 仍在继续: { $name }，{ $start } 到 { $end }（{ $recorder }）
+journal.window.body.document.experience.continuing.named.recorder = { $kind } 仍在继续：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
-journal.window.body.document.experience.generic = 体验: { $name }，{ $start } 到 { $end }
+journal.window.body.document.experience.generic = 体验：{ $name }，{ $start } 到 { $end }
 
-journal.window.body.document.experience.generic.recorder = 体验: { $name }，{ $start } 到 { $end }（{ $recorder }）
+journal.window.body.document.experience.generic.recorder = 体验：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
-journal.window.body.document.experience.generic.recorder.words = 体验: { $name }，{ $start } 到 { $end }（{ $recorder }）: { $words }
+journal.window.body.document.experience.generic.recorder.words = 体验：{ $name }，{ $start } 到 { $end }（{ $recorder }）：{ $words }
 
-journal.window.body.document.experience.generic.words = 体验: { $name }，{ $start } 到 { $end }: { $words }
+journal.window.body.document.experience.generic.words = 体验：{ $name }，{ $start } 到 { $end }：{ $words }
 
-journal.window.body.document.experience.named = { $kind }: { $name }，{ $start } 到 { $end }
+journal.window.body.document.experience.named = { $kind }：{ $name }，{ $start } 到 { $end }
 
-journal.window.body.document.experience.named.recorder = { $kind }: { $name }，{ $start } 到 { $end }（{ $recorder }）
+journal.window.body.document.experience.named.recorder = { $kind }：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
-journal.window.body.document.experience.named.recorder.words = { $kind }: { $name }，{ $start } 到 { $end }（{ $recorder }）: { $words }
+journal.window.body.document.experience.named.recorder.words = { $kind }：{ $name }，{ $start } 到 { $end }（{ $recorder }）：{ $words }
 
-journal.window.body.document.experience.named.words = { $kind }: { $name }，{ $start } 到 { $end }: { $words }
+journal.window.body.document.experience.named.words = { $kind }：{ $name }，{ $start } 到 { $end }：{ $words }
 
-journal.window.body.document.heading = { $year }年{ $month }{ $day }日{ $weekday }的身体
+journal.window.body.document.heading = { $year }年{ $month }{ $day }日（{ $weekday }）的身体数据
 
 journal.window.body.document.heading.raw = { $day } 的身体
 
 journal.window.body.document.tally.count.plain.at = { $quantity ->
-    *[other] { $name }: { $count } 段，{ $start }
+    *[other] { $name }：{ $count } 段，{ $start }
 }
 
 journal.window.body.document.tally.count.plain.count = { $quantity ->
-    *[other] { $name }: { $count } 段
+    *[other] { $name }：{ $count } 段
 }
 
 journal.window.body.document.tally.count.plain.range = { $quantity ->
-    *[other] { $name }: { $count } 段，{ $start } 到 { $end }
+    *[other] { $name }：{ $count } 段，{ $start } 到 { $end }
 }
 
 journal.window.body.document.tally.count.recorder.at = { $quantity ->
-    *[other] { $name }: { $count } 段，{ $start }（{ $recorder }）
+    *[other] { $name }：{ $count } 段，{ $start }（{ $recorder }）
 }
 
 journal.window.body.document.tally.count.recorder.count = { $quantity ->
-    *[other] { $name }: { $count } 段（{ $recorder }）
+    *[other] { $name }：{ $count } 段（{ $recorder }）
 }
 
 journal.window.body.document.tally.count.recorder.range = { $quantity ->
-    *[other] { $name }: { $count } 段，{ $start } 到 { $end }（{ $recorder }）
+    *[other] { $name }：{ $count } 段，{ $start } 到 { $end }（{ $recorder }）
 }
 
 journal.window.body.document.tally.count.value.plain.at = { $quantity ->
-    *[other] { $name }: { $value }，{ $count } 段，{ $start }
+    *[other] { $name }：{ $value }，{ $count } 段，{ $start }
 }
 
 journal.window.body.document.tally.count.value.plain.count = { $quantity ->
-    *[other] { $name }: { $value }，{ $count } 段
+    *[other] { $name }：{ $value }，{ $count } 段
 }
 
 journal.window.body.document.tally.count.value.plain.range = { $quantity ->
-    *[other] { $name }: { $value }，{ $count } 段，{ $start } 到 { $end }
+    *[other] { $name }：{ $value }，{ $count } 段，{ $start } 到 { $end }
 }
 
 journal.window.body.document.tally.count.value.recorder.at = { $quantity ->
-    *[other] { $name }: { $value }，{ $count } 段，{ $start }（{ $recorder }）
+    *[other] { $name }：{ $value }，{ $count } 段，{ $start }（{ $recorder }）
 }
 
 journal.window.body.document.tally.count.value.recorder.count = { $quantity ->
-    *[other] { $name }: { $value }，{ $count } 段（{ $recorder }）
+    *[other] { $name }：{ $value }，{ $count } 段（{ $recorder }）
 }
 
 journal.window.body.document.tally.count.value.recorder.range = { $quantity ->
-    *[other] { $name }: { $value }，{ $count } 段，{ $start } 到 { $end }（{ $recorder }）
+    *[other] { $name }：{ $value }，{ $count } 段，{ $start } 到 { $end }（{ $recorder }）
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start }（由拥有者录入）
+    *[other] { $name }：{ $count } 个条目，{ $start }（由拥有者录入）
 }
 
 journal.window.body.document.tally.logged.owner.count = { $quantity ->
-    *[other] { $name }: { $count } 个条目（由拥有者录入）
+    *[other] { $name }：{ $count } 个条目（由拥有者录入）
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start } 到 { $end }（由拥有者录入）
+    *[other] { $name }：{ $count } 个条目，{ $start } 到 { $end }（由拥有者录入）
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start }（由拥有者在 { $recorder } 中录入）
+    *[other] { $name }：{ $count } 个条目，{ $start }（由拥有者在 { $recorder } 中录入）
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
-    *[other] { $name }: { $count } 个条目（由拥有者在 { $recorder } 中录入）
+    *[other] { $name }：{ $count } 个条目（由拥有者在 { $recorder } 中录入）
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start } 到 { $end }（由拥有者在 { $recorder } 中录入）
+    *[other] { $name }：{ $count } 个条目，{ $start } 到 { $end }（由拥有者在 { $recorder } 中录入）
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start }
+    *[other] { $name }：{ $count } 个条目，{ $start }
 }
 
 journal.window.body.document.tally.logged.plain.count = { $quantity ->
-    *[other] { $name }: { $count } 个条目
+    *[other] { $name }：{ $count } 个条目
 }
 
 journal.window.body.document.tally.logged.plain.range = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start } 到 { $end }
+    *[other] { $name }：{ $count } 个条目，{ $start } 到 { $end }
 }
 
 journal.window.body.document.tally.logged.recorder.at = { $quantity ->
-    *[other] { $name }: { $count } 个条目，{ $start }（由 { $recorder } 记录）
+    *[other] { $name }：{ $count } 个条目，{ $start }（由 { $recorder } 记录）
 }
 
 journal.window.body.document.tally.logged.recorder.count = { $quantity ->
-    *[other] { $name }: { $count } 个条目（由 { $recorder } 记录）
+    *[other] { $name }：{ $count } 个条目（由 { $recorder } 记录）
 }
 
 journal.window.body.document.tally.logged.recorder.range = { $quantity ->
-   *[other] { $name }: { $count } 个条目，{ $start } 至 { $end }（由 { $recorder } 保存）
+   *[other] { $name }：{ $count } 个条目，{ $start } 至 { $end }（由 { $recorder } 记录）
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
-   *[other] { $name }: { $count } 个读数，{ $start }
+   *[other] { $name }：{ $count } 个读数，{ $start }
 }
 
 journal.window.body.document.tally.reading.plain.count = { $quantity ->
-   *[other] { $name }: { $count } 个读数
+   *[other] { $name }：{ $count } 个读数
 }
 
 journal.window.body.document.tally.reading.plain.range = { $quantity ->
-   *[other] { $name }: { $count } 个读数，{ $start } 至 { $end }
+   *[other] { $name }：{ $count } 个读数，{ $start } 至 { $end }
 }
 
 journal.window.body.document.tally.reading.recorder.at = { $quantity ->
-   *[other] { $name }: { $count } 个读数，{ $start }（{ $recorder }）
+   *[other] { $name }：{ $count } 个读数，{ $start }（{ $recorder }）
 }
 
 journal.window.body.document.tally.reading.recorder.count = { $quantity ->
-   *[other] { $name }: { $count } 个读数（{ $recorder }）
+   *[other] { $name }：{ $count } 个读数（{ $recorder }）
 }
 
 journal.window.body.document.tally.reading.recorder.range = { $quantity ->
-   *[other] { $name }: { $count } 个读数，{ $start } 至 { $end }（{ $recorder }）
+   *[other] { $name }：{ $count } 个读数，{ $start } 至 { $end }（{ $recorder }）
 }
 
 journal.window.body.document.tally.reading.value.plain.at = { $quantity ->
-   *[other] { $name }: { $value }，{ $count } 个读数，{ $start }
+   *[other] { $name }：{ $value }，{ $count } 个读数，{ $start }
 }
 
 journal.window.body.document.tally.reading.value.plain.count = { $quantity ->
-   *[other] { $name }: { $value }，{ $count } 个读数
+   *[other] { $name }：{ $value }，{ $count } 个读数
 }
 
 journal.window.body.document.tally.reading.value.plain.range = { $quantity ->
-   *[other] { $name }: { $value }，{ $count } 个读数，{ $start } 至 { $end }
+   *[other] { $name }：{ $value }，{ $count } 个读数，{ $start } 至 { $end }
 }
 
 journal.window.body.document.tally.reading.value.recorder.at = { $quantity ->
-   *[other] { $name }: { $value }，{ $count } 个读数，{ $start }（{ $recorder }）
+   *[other] { $name }：{ $value }，{ $count } 个读数，{ $start }（{ $recorder }）
 }
 
 journal.window.body.document.tally.reading.value.recorder.count = { $quantity ->
-   *[other] { $name }: { $value }，{ $count } 个读数（{ $recorder }）
+   *[other] { $name }：{ $value }，{ $count } 个读数（{ $recorder }）
 }
 
 journal.window.body.document.tally.reading.value.recorder.range = { $quantity ->
-   *[other] { $name }: { $value }，{ $count } 个读数，{ $start } 至 { $end }（{ $recorder }）
+   *[other] { $name }：{ $value }，{ $count } 个读数，{ $start } 至 { $end }（{ $recorder }）
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $count } 段，{ $start }
+   *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start }
 }
 
 journal.window.body.document.tally.stage.plain.count = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $count } 段
+   *[other] 睡眠阶段 { $name }：{ $count } 段
 }
 
 journal.window.body.document.tally.stage.plain.range = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $count } 段，{ $start } 至 { $end }
+   *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start } 至 { $end }
 }
 
 journal.window.body.document.tally.stage.recorder.at = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $count } 段，{ $start }（{ $recorder }）
+   *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start }（{ $recorder }）
 }
 
 journal.window.body.document.tally.stage.recorder.count = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $count } 段（{ $recorder }）
+   *[other] 睡眠阶段 { $name }：{ $count } 段（{ $recorder }）
 }
 
 journal.window.body.document.tally.stage.recorder.range = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $count } 段，{ $start } 至 { $end }（{ $recorder }）
+   *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start } 至 { $end }（{ $recorder }）
 }
 
 journal.window.body.document.tally.stage.value.plain.at = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $value }，{ $count } 段，{ $start }
+   *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start }
 }
 
 journal.window.body.document.tally.stage.value.plain.count = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $value }，{ $count } 段
+   *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段
 }
 
 journal.window.body.document.tally.stage.value.plain.range = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $value }，{ $count } 段，{ $start } 至 { $end }
+   *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start } 至 { $end }
 }
 
 journal.window.body.document.tally.stage.value.recorder.at = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $value }，{ $count } 段，{ $start }（{ $recorder }）
+   *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start }（{ $recorder }）
 }
 
 journal.window.body.document.tally.stage.value.recorder.count = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $value }，{ $count } 段（{ $recorder }）
+   *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段（{ $recorder }）
 }
 
 journal.window.body.document.tally.stage.value.recorder.range = { $quantity ->
-   *[other] 睡眠阶段 { $name }: { $value }，{ $count } 段，{ $start } 至 { $end }（{ $recorder }）
+   *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start } 至 { $end }（{ $recorder }）
 }
 
-journal.window.body.document.words.owner = 拥有者原话: { $words }
+journal.window.body.document.words.owner = 拥有者原话：{ $words }
 
-journal.window.body.document.words.source = 来源原话: { $words }
+journal.window.body.document.words.source = 来源原话：{ $words }
 
 journal.window.body.empty.workouts.import = 这里还没有体能训练。从 Strava 下载文件，在{ $import_link_start }导入页{ $import_link_end }导入你的体能训练。
 
@@ -638,7 +638,7 @@ journal.window.body.error.month.invalid = 无效的月份
 
 journal.window.body.error.unreadable = 身体应用无法读取你的 journal。
 
-journal.window.body.error.window.bounds = 时间窗口需要有效的开始与结束 ISO 时间戳。
+journal.window.body.error.window.bounds = 时间窗口需要有效的 from 和 to ISO 时间戳。
 
 journal.window.body.error.window.order = 时间窗口的结束必须晚于开始。
 
@@ -686,7 +686,7 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = 你隐藏了�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = 它仍在你的 journal 里，而且你再次导入或同步时，它仍会保持隐藏。
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 搜索和活动页排除它，已连接的智能体无法访问它。从这一天开始的夜晚会与它一起隐藏，过了午夜也一样。
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 搜索和活动页不会显示这些数据，已连接的智能体也无法访问。这个日期开始的夜间数据也会一并隐藏，包括午夜之后的部分。
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = 取消隐藏这一天
 
@@ -706,7 +706,7 @@ journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = �
 
 journal.window.body.hide.copy.unhide.unhide = 取消隐藏
 
-journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = 你的 journal 无法读取你隐藏了哪些天，所以这里会显示每一天，你也无法隐藏或取消隐藏某一天。在它能读取之前，搜索和已连接的智能体会排除你的全部身体数据。
+journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = 你的 journal 无法读取你隐藏了哪些日期，所以这里会显示每一天，你也无法更改隐藏设置。在恢复读取前，搜索和已连接的智能体都不会访问你的任何身体数据。
 
 journal.window.body.hide.data.from.day = 隐藏 { $day } 的身体数据
 
@@ -714,11 +714,11 @@ journal.window.body.hide.data.receipt = { $day } 的身体数据已隐藏。
 
 journal.window.body.hide.previous.day.carryover = 来自 { $hidden_day_link }（你隐藏的一天）的夜晚或体能训练的其余部分，在这里也会隐藏。
 
-journal.window.body.import.again.apple.health = 从一份新的 Apple Health 导出文件再次导入，以把它迁入。
+journal.window.body.import.again.apple.health = 重新导入一份新的 Apple Health 导出文件，即可补入这一天的数据。
 
 journal.window.body.import.again.dexcom = 目前没有适用于 Dexcom Clarity 的导入器，所以它保持原样。
 
-journal.window.body.import.again.oura = 从你的 Oura 账户再次导入，以把它迁入。
+journal.window.body.import.again.oura = 从你的 Oura 账户重新导入，即可补入这一天的数据。
 
 journal.window.body.import.old.day = 较早的一次{ $slot1 }{$source}{ $slot2 }导入留着这一天的身体数据，已保存但这里不读取。{ $slot3 }{$action}
 
@@ -728,26 +728,26 @@ journal.window.body.import.old.month = 较早的一次{ $slot1 }{$source}{ $slot
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
    *[other] { $done_quantity ->
-      *[other] 仍在运行: { $total_days } 天中的 { $done_days } 天已处理。
+      *[other] 仍在运行：{ $total_days } 天中的 { $done_days } 天已处理。
    }
 }
 
 journal.window.body.import.progress.running.empty = 仍在运行，还没有保存任何内容。
 
 journal.window.body.import.progress.running.entries = { $quantity ->
-   *[other] 仍在运行: 目前已读取 { $entry_count } 个条目。
+   *[other] 仍在运行：目前已读取 { $entry_count } 个条目。
 }
 
 journal.window.body.import.progress.stopped.days = { $total_quantity ->
    *[other] { $done_quantity ->
-      *[other] 中途停止: { $total_days } 天中的 { $done_days } 天已处理。
+      *[other] 中途停止：{ $total_days } 天中的 { $done_days } 天已处理。
    }
 }
 
 journal.window.body.import.progress.stopped.empty = 中途停止，还没有保存任何内容。
 
 journal.window.body.import.progress.stopped.entries = { $quantity ->
-   *[other] 中途停止: 目前已读取 { $entry_count } 个条目。
+   *[other] 中途停止：目前已读取 { $entry_count } 个条目。
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
@@ -832,11 +832,11 @@ journal.window.body.strava.heart.maximum = 心率最高{ $slot1 }{$value}{ $slot
 
 journal.window.body.strava.manual = 手动记录
 
-journal.window.body.strava.moving.hours = 移动 { $hours } 小时
+journal.window.body.strava.moving.hours = 移动用时 { $hours } 小时
 
-journal.window.body.strava.moving.minutes = 移动 { $minutes } 分钟
+journal.window.body.strava.moving.minutes = 移动用时 { $minutes } 分钟
 
-journal.window.body.strava.moving.time = 移动 { $hours } 小时 { $minutes } 分钟
+journal.window.body.strava.moving.time = 移动用时 { $hours } 小时 { $minutes } 分钟
 
 journal.window.body.strava.power = 功率平均{ $slot1 }{$average}{ $slot2 }瓦，加权{ $slot3 }{$weighted}{ $slot4 }瓦
 
@@ -872,7 +872,7 @@ journal.window.body.visible.text.strava = · Strava
 
 journal.window.body.visible.text.strava.variant2 = Strava
 
-journal.window.body.window.explanation.your.body.brought.into.your.journal = 你的身体，已带入你的 journal。
+journal.window.body.window.explanation.your.body.brought.into.your.journal = 把你的身体数据带进你的 journal。
 
 journal.window.body.window.state.text.loading.body.data = 正在加载身体数据…
 
@@ -890,15 +890,15 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = 移到回收站
 
 journal.window.body.workout.copy.open.trash.open.trash = 打开回收站
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 这次体能训练现在就会从你的 journal 中移除，无法恢复。
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以恢复它。
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 这次体能训练现在会从你的 journal 中移到回收站，之后会被抹掉。在抹掉之前可以恢复。
 
 journal.window.body.workout.copy.recover.recover = 恢复
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = 在你的 journal 的其他地方，由它生成的活动、摘要和实体不会被抹掉，而且仍可能提到它。
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = journal 其他位置根据这次体能训练生成的活动、摘要和实体不会被抹掉，仍可能提到这次训练。
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = 在你的 journal 的其他地方，由它生成的活动、摘要和实体会留在原地，而且仍可能提到它。
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = journal 其他位置根据这次体能训练生成的活动、摘要和实体会保留下来，仍可能提到这次训练。
 
 journal.window.body.workout.delete.name = 删除 { $workout_name }
 
@@ -906,13 +906,13 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
    *[other] 更多来自 Strava · { $count }
 }
 
-journal.window.body.workout.strava.figures = Strava 的数值: { $figures }
+journal.window.body.workout.strava.figures = Strava 的数值：{ $figures }
 
-journal.window.body.workout.trash.recovers.until.day = 会在 { $erase_day } 被抹掉，除非你恢复它。
+journal.window.body.workout.trash.recovers.until.day = 如果未恢复，这次体能训练会在 { $erase_day } 被抹掉。
 
 journal.window.calendar.note.added = 已添加日程
 
-journal.window.calendar.note.added.titled = 已添加日程: { $title }
+journal.window.calendar.note.added.titled = 已添加日程：{ $title }
 
 journal.window.calendar.note.attendee.owner = { $name }，你
 
@@ -920,49 +920,49 @@ journal.window.calendar.note.attendee.pair = { $attendees }；{ $attendee }
 
 journal.window.calendar.note.attendee.status = { $name }（{ $status }）
 
-journal.window.calendar.note.calendar = 日历: { $calendar }
+journal.window.calendar.note.calendar = 日历：{ $calendar }
 
-journal.window.calendar.note.calendar.account = 日历: { $calendar }（{ $account }）
+journal.window.calendar.note.calendar.account = 日历：{ $calendar }（{ $account }）
 
 journal.window.calendar.note.changed = 已更改日程
 
-journal.window.calendar.note.changed.titled = 已更改日程: { $title }
+journal.window.calendar.note.changed.titled = 已更改日程：{ $title }
 
-journal.window.calendar.note.date = { $weekday }，{ $month } { $day }，{ $year }
+journal.window.calendar.note.date = { $year }年{ $month }{ $day }日（{ $weekday }）
 
-journal.window.calendar.note.invited = 受邀: { $attendees }
+journal.window.calendar.note.invited = 受邀：{ $attendees }
 
 journal.window.calendar.note.invited.more = { $remaining ->
-   *[other] 受邀: { $attendees }；另有 { $remaining } 人
+   *[other] 受邀：{ $attendees }；另有 { $remaining } 人
 }
 
-journal.window.calendar.note.notes = 笔记: { $notes }
+journal.window.calendar.note.notes = 笔记：{ $notes }
 
-journal.window.calendar.note.recorded = 已保存: { $date }，{ $time }（{ $offset }）
+journal.window.calendar.note.recorded = 记录时间：{ $date }，{ $time }（{ $offset }）
 
 journal.window.calendar.note.removed = 已移除日程
 
-journal.window.calendar.note.removed.titled = 已移除日程: { $title }
+journal.window.calendar.note.removed.titled = 已移除日程：{ $title }
 
-journal.window.calendar.note.repeats = 重复: { $repeats }
+journal.window.calendar.note.repeats = 重复：{ $repeats }
 
-journal.window.calendar.note.when.across.days = 时间: { $start_date }，{ $start_time } 至 { $end_date }，{ $end_time }
+journal.window.calendar.note.when.across.days = 时间：{ $start_date }，{ $start_time } 至 { $end_date }，{ $end_time }
 
-journal.window.calendar.note.when.across.days.zoned = 时间: { $start_date }，{ $start_time } 至 { $end_date }，{ $end_time }（{ $zone }）
+journal.window.calendar.note.when.across.days.zoned = 时间：{ $start_date }，{ $start_time } 至 { $end_date }，{ $end_time }（{ $zone }）
 
-journal.window.calendar.note.when.all.day = 时间: { $date }，全天
+journal.window.calendar.note.when.all.day = 时间：{ $date }，全天
 
-journal.window.calendar.note.when.all.days = 时间: { $start_date } 至 { $end_date }，全天
+journal.window.calendar.note.when.all.days = 时间：{ $start_date } 至 { $end_date }，全天
 
-journal.window.calendar.note.when.same.day = 时间: { $date }，{ $start_time } 至 { $end_time }
+journal.window.calendar.note.when.same.day = 时间：{ $date }，{ $start_time } 至 { $end_time }
 
-journal.window.calendar.note.when.same.day.zoned = 时间: { $date }，{ $start_time } 至 { $end_time }（{ $zone }）
+journal.window.calendar.note.when.same.day.zoned = 时间：{ $date }，{ $start_time } 至 { $end_time }（{ $zone }）
 
-journal.window.calendar.note.when.time = 时间: { $date }，{ $time }
+journal.window.calendar.note.when.time = 时间：{ $date }，{ $time }
 
-journal.window.calendar.note.when.time.zoned = 时间: { $date }，{ $time }（{ $zone }）
+journal.window.calendar.note.when.time.zoned = 时间：{ $date }，{ $time }（{ $zone }）
 
-journal.window.calendar.note.where = 地点: { $location }
+journal.window.calendar.note.where = 地点：{ $location }
 
 journal.window.chrome.connection.connecting = 正在连接…
 
@@ -978,7 +978,7 @@ journal.window.chrome.console.action.send = 发送
 
 journal.window.chrome.console.action.send.all = 发送给支持
 
-journal.window.chrome.console.action.show.details = 显示详情
+journal.window.chrome.console.action.show.details = 显示详细信息
 
 journal.window.chrome.console.detail.location.label = 位置
 
@@ -1024,13 +1024,13 @@ journal.window.chrome.report.app.label = 应用
 
 journal.window.chrome.report.button.label = 报告此项
 
-journal.window.chrome.report.default.subject = 传达错误
+journal.window.chrome.report.default.subject = 仪表盘错误
 
 journal.window.chrome.report.error.code.label = 错误代码
 
 journal.window.chrome.report.privacy.note = 在你于支持网站发送表单之前，不会有任何内容离开这个 journal。
 
-journal.window.chrome.report.recent.label = 最近的错误行
+journal.window.chrome.report.recent.label = 最近的错误日志行
 
 journal.window.chrome.report.route.label = 路由
 
@@ -1098,49 +1098,49 @@ journal.window.chrome.zone.time = { $label } 时间
 
 journal.window.content.action.heading = ### { $action }，由 { $actor }
 
-journal.window.content.action.parameters = **参数:**
+journal.window.content.action.parameters = **参数：**
 
-journal.window.content.action.source = **来源:** { $source }
+journal.window.content.action.source = **来源：** { $source }
 
-journal.window.content.action.talent = **talent:** [{ $id }](/app/thinking/#runs/run/{ $id })
+journal.window.content.action.talent = **talent：** [{ $id }](/app/thinking/#runs/run/{ $id })
 
-journal.window.content.action.time = **时间:** { $time }
+journal.window.content.action.time = **时间：** { $time }
 
 journal.window.content.action.unknown = 未知
 
-journal.window.content.activity.field.activity = - 活动: { $value }
+journal.window.content.activity.field.activity = - 活动：{ $value }
 
-journal.window.content.activity.field.day = - 日期: { $value }
+journal.window.content.activity.field.day = - 日期：{ $value }
 
-journal.window.content.activity.field.description = - 描述: { $value }
+journal.window.content.activity.field.description = - 描述：{ $value }
 
-journal.window.content.activity.field.details = - 详细信息: { $value }
+journal.window.content.activity.field.details = - 详细信息：{ $value }
 
-journal.window.content.activity.field.facet = - 分面: { $value }
+journal.window.content.activity.field.facet = - 分面：{ $value }
 
-journal.window.content.activity.field.kind = - 种类: { $value }
+journal.window.content.activity.field.kind = - 种类：{ $value }
 
-journal.window.content.activity.field.level = - 最近参与的段级别: { $value }
+journal.window.content.activity.field.level = - 最近一次有交互的段的活动级别：{ $value }
 
-journal.window.content.activity.field.time = - 时间: { $value }
+journal.window.content.activity.field.time = - 时间：{ $value }
 
-journal.window.content.activity.hidden = - 已隐藏: 是
+journal.window.content.activity.hidden = - 已隐藏：是
 
 journal.window.content.activity.omitted = 并非与这项活动一起保存的全部内容都放进了这个条目。完整的活动记录里有全部内容。
 
-journal.window.content.activity.role.attendee = - 参与者: { $names }
+journal.window.content.activity.role.attendee = - 参与者：{ $names }
 
-journal.window.content.activity.role.heard = - 对话中: { $names }
+journal.window.content.activity.role.heard = - 对话中：{ $names }
 
-journal.window.content.activity.role.mentioned = - 被提及: { $names }
+journal.window.content.activity.role.mentioned = - 被提及：{ $names }
 
-journal.window.content.activity.role.other = - 参与情况: { $names }
+journal.window.content.activity.role.other = - 参与情况：{ $names }
 
-journal.window.content.activity.role.visible = - 屏幕上: { $names }
+journal.window.content.activity.role.visible = - 屏幕上：{ $names }
 
-journal.window.content.activity.saved.relation = 已保存的关系: { $value }
+journal.window.content.activity.saved.relation = 已保存的关系：{ $value }
 
-journal.window.content.activity.topics = 主题: { $topics }
+journal.window.content.activity.topics = 主题：{ $topics }
 
 journal.window.content.activity.untitled = 无标题活动
 
@@ -1148,9 +1148,9 @@ journal.window.content.body.attribution = 按 { $source } 的记录
 
 journal.window.content.body.attribution.from = 按 { $source } 的记录，来自 { $by }
 
-journal.window.content.body.attribution.values = { $attribution }: { $values }
+journal.window.content.body.attribution.values = { $attribution }：{ $values }
 
-journal.window.content.body.heading = ## { $source } { $kind }: { $label }
+journal.window.content.body.heading = ## { $source } { $kind }：{ $label }
 
 journal.window.content.body.kind.default = 体验
 
@@ -1158,7 +1158,7 @@ journal.window.content.body.span = { $start } 到 { $end }
 
 journal.window.content.browser.app.paused = solstone 应用已暂停
 
-journal.window.content.browser.context = 上下文: { $details }
+journal.window.content.browser.context = 上下文：{ $details }
 
 journal.window.content.browser.duration.d = { $days } 天
 
@@ -1198,13 +1198,13 @@ journal.window.content.chat.speaker.unknown = 未知
 
 journal.window.content.chat.speaker.you = 你
 
-journal.window.content.chat.turn = **{ $speaker }:** { $text }
+journal.window.content.chat.turn = **{ $speaker }：** { $text }
 
-journal.window.content.desktop.activity.field.app = 应用: { $value }
+journal.window.content.desktop.activity.field.app = 应用：{ $value }
 
 journal.window.content.desktop.activity.field.app.id = app_id: { $value }
 
-journal.window.content.desktop.activity.field.capability = 能力: { $value }
+journal.window.content.desktop.activity.field.capability = 能力：{ $value }
 
 journal.window.content.desktop.activity.field.cwd = cwd: { $value }
 
@@ -1212,29 +1212,29 @@ journal.window.content.desktop.activity.field.end = end_ms: { $value }
 
 journal.window.content.desktop.activity.field.exe = exe: { $value }
 
-journal.window.content.desktop.activity.field.kind = 种类: { $value }
+journal.window.content.desktop.activity.field.kind = 种类：{ $value }
 
-journal.window.content.desktop.activity.field.method = 方法: { $value }
+journal.window.content.desktop.activity.field.method = 方法：{ $value }
 
 journal.window.content.desktop.activity.field.pane.title = pane_title: { $value }
 
-journal.window.content.desktop.activity.field.path = 路径: { $value }
+journal.window.content.desktop.activity.field.path = 路径：{ $value }
 
-journal.window.content.desktop.activity.field.session = 会话: { $value }
+journal.window.content.desktop.activity.field.session = 会话：{ $value }
 
 journal.window.content.desktop.activity.field.start = start_ms: { $value }
 
-journal.window.content.desktop.activity.field.state = 状态: { $value }
+journal.window.content.desktop.activity.field.state = 状态：{ $value }
 
-journal.window.content.desktop.activity.field.status = 状态: { $value }
+journal.window.content.desktop.activity.field.status = 可用状态：{ $value }
 
-journal.window.content.desktop.activity.field.stream = 流: { $value }
+journal.window.content.desktop.activity.field.stream = 数据流：{ $value }
 
-journal.window.content.desktop.activity.field.title = 标题: { $value }
+journal.window.content.desktop.activity.field.title = 标题：{ $value }
 
-journal.window.content.desktop.activity.field.url = 链接: { $value }
+journal.window.content.desktop.activity.field.url = 链接：{ $value }
 
-journal.window.content.desktop.activity.field.window = 窗口: { $value }
+journal.window.content.desktop.activity.field.window = 窗口：{ $value }
 
 journal.window.content.desktop.activity.heading = 桌面活动
 
@@ -1242,9 +1242,9 @@ journal.window.content.document.absent = 本文档未说明
 
 journal.window.content.document.asset.unnamed = 未命名资产
 
-journal.window.content.document.detail.applies = 适用于: { $value }
+journal.window.content.document.detail.applies = 适用于：{ $value }
 
-journal.window.content.document.detail.timing = 时机: { $value }
+journal.window.content.document.detail.timing = 时机：{ $value }
 
 journal.window.content.document.party.unnamed = 未命名当事人
 
@@ -1262,37 +1262,37 @@ journal.window.content.document.section.provisions = 关键条款
 
 journal.window.content.document.section.summary = 摘要
 
-journal.window.content.entity.aka = **别名:** { $items }
+journal.window.content.entity.aka = **别名：** { $items }
 
 journal.window.content.entity.description.none = *（没有可用的描述）*
 
 journal.window.content.entity.name.unnamed = 未命名
 
-journal.window.content.entity.tags = **标签:** { $items }
+journal.window.content.entity.tags = **标签：** { $items }
 
 journal.window.content.entity.type.unknown = 未知
 
-journal.window.content.event.created = **创建于:** { $date }
+journal.window.content.event.created = **创建于：** { $date }
 
-journal.window.content.event.heading.occurred = ### { $kind }: { $title }
+journal.window.content.event.heading.occurred = ### { $kind }：{ $title }
 
-journal.window.content.event.heading.planned = ### 计划的 { $kind }: { $title }
+journal.window.content.event.heading.planned = ### 计划的 { $kind }：{ $title }
 
-journal.window.content.event.participants.occurred = **参与者:** { $names }
+journal.window.content.event.participants.occurred = **参与者：** { $names }
 
-journal.window.content.event.participants.planned = **预计参与者:** { $names }
+journal.window.content.event.participants.planned = **预计参与者：** { $names }
 
-journal.window.content.event.time.occurred = **发生时间:** { $start }
+journal.window.content.event.time.occurred = **发生时间：** { $start }
 
-journal.window.content.event.time.occurred.range = **发生时间:** { $start } - { $end }
+journal.window.content.event.time.occurred.range = **发生时间：** { $start } - { $end }
 
-journal.window.content.event.time.scheduled = **安排时间:** { $start }
+journal.window.content.event.time.scheduled = **安排时间：** { $start }
 
-journal.window.content.event.time.scheduled.range = **安排时间:** { $start } - { $end }
+journal.window.content.event.time.scheduled.range = **安排时间：** { $start } - { $end }
 
 journal.window.content.event.type.default = 事件
 
-journal.window.content.import.attendees = 参与者: { $attendees }
+journal.window.content.import.attendees = 参与者：{ $attendees }
 
 journal.window.content.import.book.by = ## { $book }，{ $author } 著
 
@@ -1302,19 +1302,19 @@ journal.window.content.import.duration.min = { $minutes } 分钟
 
 journal.window.content.import.event.untitled = 无标题日程
 
-journal.window.content.import.links = 链接: { $links }
+journal.window.content.import.links = 链接：{ $links }
 
 journal.window.content.import.loc = 位置 { $location }
 
-journal.window.content.import.location = 位置: { $location }
+journal.window.content.import.location = 位置：{ $location }
 
-journal.window.content.import.note.line = 笔记: { $content }
+journal.window.content.import.note.line = 笔记：{ $content }
 
 journal.window.content.import.note.untitled = 无标题笔记
 
 journal.window.content.import.page = 第 { $page } 页
 
-journal.window.content.import.tags = 标签: { $tags }
+journal.window.content.import.tags = 标签：{ $tags }
 
 journal.window.content.objects.class.bird = 鸟
 
@@ -1340,11 +1340,11 @@ journal.window.content.objects.class.tv = 电视
 
 journal.window.content.objects.count = { $name } ×{ $count }
 
-journal.window.content.objects.line = **物体:** { $summary }
+journal.window.content.objects.line = **物体：** { $summary }
 
-journal.window.content.observation.observed = - { $content }（测到: { $day }）
+journal.window.content.observation.observed = - { $content }（测到：{ $day }）
 
-journal.window.content.possible.name = 可能的名称: { $name }
+journal.window.content.possible.name = 可能的名称：{ $name }
 
 journal.window.content.protected.video.body = 一个 { $service } 窗口在屏幕上停留了大约 { $duration }，其间接收（屏幕和音频）已暂停。
 
@@ -1354,21 +1354,21 @@ journal.window.content.protected.video.body.app.title = 一个 { $service } 窗�
 
 journal.window.content.protected.video.body.title = 一个 { $service } 窗口在屏幕上，标题为“{ $title }”，停留了大约 { $duration }，其间接收（屏幕和音频）已暂停。
 
-journal.window.content.protected.video.heading = ## 受保护的视频: { $service }
+journal.window.content.protected.video.heading = ## 受保护的视频：{ $service }
 
 journal.window.content.protected.video.minutes = { $quantity ->
    *[other] { $quantity } 分钟
 }
 
-journal.window.content.raw.screen.category = **类别:** { $category }
+journal.window.content.raw.screen.category = **类别：** { $category }
 
 journal.window.content.raw.screen.meeting = **会议**（{ $platform }）
 
-journal.window.content.raw.screen.participants = **参与者:**
+journal.window.content.raw.screen.participants = **参与者：**
 
-journal.window.content.raw.screen.share = **屏幕共享:**
+journal.window.content.raw.screen.share = **屏幕共享：**
 
-journal.window.content.raw.screen.share.by = **{ $presenter } 的屏幕共享:**
+journal.window.content.raw.screen.share.by = **{ $presenter } 的屏幕共享：**
 
 journal.window.content.raw.screen.unknown = 未知
 
@@ -1390,7 +1390,7 @@ journal.window.content.workout.duration.hm = { $hours } 小时 { $minutes } 分�
 
 journal.window.content.workout.duration.m = { $minutes } 分钟
 
-journal.window.content.workout.elapsed = { $duration } 已过
+journal.window.content.workout.elapsed = 已用时 { $duration }
 
 journal.window.content.workout.elevation = 累计爬升 { $m } 米
 
@@ -1398,7 +1398,7 @@ journal.window.content.workout.flag.commute = 通勤
 
 journal.window.content.workout.flag.manual = 手动记录
 
-journal.window.content.workout.heading = ## Strava 体能训练: { $name }
+journal.window.content.workout.heading = ## Strava 体能训练：{ $name }
 
 journal.window.content.workout.hr.avg = 平均心率 { $avg } 次/分
 
@@ -1408,7 +1408,7 @@ journal.window.content.workout.hr.max = 最高心率 { $max } 次/分
 
 journal.window.content.workout.more = 更多来自 Strava：
 
-journal.window.content.workout.moving = { $duration } 移动
+journal.window.content.workout.moving = 移动用时 { $duration }
 
 journal.window.content.workout.name.default = 体能训练
 
@@ -1418,7 +1418,7 @@ journal.window.content.workout.power.avg.weighted = 平均功率 { $avg } W，�
 
 journal.window.content.workout.power.weighted = 加权功率 { $weighted } W
 
-journal.window.content.workout.recorded = 按 Strava 的记录: { $details }
+journal.window.content.workout.recorded = 按 Strava 的记录：{ $details }
 
 journal.window.content.workout.started = 开始于 { $time }
 
@@ -1525,18 +1525,18 @@ journal.window.home.body.activity.line = { $arrangement ->
         [untimed-distance-logged-part-removed] { $activity }，{ $distance }，由你记录，其中一部分已移除。
         [untimed-distance-recorded-intact] { $activity }，{ $distance }，来自 { $source_names }。
         [untimed-distance-recorded-part-removed] { $activity }，{ $distance }，来自 { $source_names }，其中一部分已移除。
-        [start-no-distance-no-source-intact] { $activity }，从 { $started_at }。
-        [start-no-distance-no-source-part-removed] { $activity }，从 { $started_at }，其中一部分已移除。
-        [start-no-distance-logged-intact] { $activity }，从 { $started_at }，由你记录。
-        [start-no-distance-logged-part-removed] { $activity }，从 { $started_at }，由你记录，其中一部分已移除。
-        [start-no-distance-recorded-intact] { $activity }，从 { $started_at }，来自 { $source_names }。
-        [start-no-distance-recorded-part-removed] { $activity }，从 { $started_at }，来自 { $source_names }，其中一部分已移除。
-        [start-distance-no-source-intact] { $activity }，从 { $started_at }，{ $distance }。
-        [start-distance-no-source-part-removed] { $activity }，从 { $started_at }，{ $distance }，其中一部分已移除。
-        [start-distance-logged-intact] { $activity }，从 { $started_at }，{ $distance }，由你记录。
-        [start-distance-logged-part-removed] { $activity }，从 { $started_at }，{ $distance }，由你记录，其中一部分已移除。
-        [start-distance-recorded-intact] { $activity }，从 { $started_at }，{ $distance }，来自 { $source_names }。
-        [start-distance-recorded-part-removed] { $activity }，从 { $started_at }，{ $distance }，来自 { $source_names }，其中一部分已移除。
+        [start-no-distance-no-source-intact] { $activity }，开始于 { $started_at }。
+        [start-no-distance-no-source-part-removed] { $activity }，开始于 { $started_at }，其中一部分已移除。
+        [start-no-distance-logged-intact] { $activity }，开始于 { $started_at }，由你记录。
+        [start-no-distance-logged-part-removed] { $activity }，开始于 { $started_at }，由你记录，其中一部分已移除。
+        [start-no-distance-recorded-intact] { $activity }，开始于 { $started_at }，来自 { $source_names }。
+        [start-no-distance-recorded-part-removed] { $activity }，开始于 { $started_at }，来自 { $source_names }，其中一部分已移除。
+        [start-distance-no-source-intact] { $activity }，开始于 { $started_at }，{ $distance }。
+        [start-distance-no-source-part-removed] { $activity }，开始于 { $started_at }，{ $distance }，其中一部分已移除。
+        [start-distance-logged-intact] { $activity }，开始于 { $started_at }，{ $distance }，由你记录。
+        [start-distance-logged-part-removed] { $activity }，开始于 { $started_at }，{ $distance }，由你记录，其中一部分已移除。
+        [start-distance-recorded-intact] { $activity }，开始于 { $started_at }，{ $distance }，来自 { $source_names }。
+        [start-distance-recorded-part-removed] { $activity }，开始于 { $started_at }，{ $distance }，来自 { $source_names }，其中一部分已移除。
         [range-no-distance-no-source-intact] { $activity }，{ $started_at } 到 { $ended_at }。
         [range-no-distance-no-source-part-removed] { $activity }，{ $started_at } 到 { $ended_at }，其中一部分已移除。
         [range-no-distance-logged-intact] { $activity }，{ $started_at } 到 { $ended_at }，由你记录。
@@ -1573,7 +1573,7 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = 转写为“{ $label }”
 
-journal.window.home.connections.horizon.day = 由在同一地点的时间得出的关联只回溯到 { $day }。
+journal.window.home.connections.horizon.day = 根据在同一地点停留的时段得出的关联，最早追溯到 { $day }。
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
    *[other] 更早的 { $earlier_days } 天仍在你的 journal 里；这些关联还没有建立。
@@ -1641,7 +1641,7 @@ journal.window.home.health.attention.count = { $quantity ->
 
 journal.window.home.health.awaiting.first.headline = 你的其中一台设备上的 solstone 应用还没有向你的 journal 添加任何内容。
 
-journal.window.home.health.backlog.day.needs.help = 有一天的 journal 需要帮忙。
+journal.window.home.health.backlog.day.needs.help = journal 中有一天的处理需要帮忙。
 
 journal.window.home.health.device.age = { $device } ({ $age })
 
@@ -1707,7 +1707,7 @@ journal.window.home.held.all.safety.check = 全部已排队的工作因安全检
 
 journal.window.home.held.daily.safety.check = 每日处理因安全检查而暂留。
 
-journal.window.home.held.flush.safety.check = 完成活动因安全检查而暂留。
+journal.window.home.held.flush.safety.check = 活动收尾处理因安全检查而暂留。
 
 journal.window.home.held.queued.safety.check = 已排队的处理因安全检查而暂留。
 
@@ -1718,7 +1718,7 @@ journal.window.home.held.segment.safety.check = 段处理因安全检查而暂�
 journal.window.home.held.weekly.safety.check = 每周回顾因安全检查而暂留。
 
 journal.window.home.integrity.incomplete.days = { $quantity ->
-   *[other] 完整性检查停在 { $total } 天里的 { $checked } 天。
+   *[other] 完整性检查共需检查 { $total } 天，检查了 { $checked } 天后停止。
 }
 
 journal.window.home.integrity.incomplete.unreadable = { $quantity ->
@@ -1797,7 +1797,7 @@ journal.window.home.narrative.coverage.clock = 这是处理时间，不是活动
 
 journal.window.home.narrative.coverage.overlap = 条目可能重叠；这不是全天摘要。
 
-journal.window.home.narrative.coverage.started = 处理窗口从 { $start_time } 开始。
+journal.window.home.narrative.coverage.started = 处理时段从 { $start_time } 开始。
 
 journal.window.home.narrative.updated.timestamp = 更新于 { $updated_at }
 
@@ -1819,13 +1819,13 @@ journal.window.home.needs.sources.failing = 你的其中一台设备上的 solst
 
 journal.window.home.needs.voice.candidate.ready = 你的 journal 可能找到了你的声音。播放几个样本，说说是不是你。
 
-journal.window.home.needs.voice.damaged = 无法读取你已保存的声音。在说话人页移除它，然后重新教一次。
+journal.window.home.needs.voice.damaged = 无法读取你保存的声音。到说话人页移除后，重新教 journal 识别你的声音。
 
 journal.window.home.needs.voice.declined.template = 你的声音还没有设置好。你的 journal 会在{ $slot1 }{ $date }之后再查找，你也可以现在教它。
 
 journal.window.home.needs.voice.needs.more.audio = 你的声音还没有设置好。你的 journal 每天查找它，你也可以现在教它。
 
-journal.window.home.needs.voice.next.look.date = { $weekday }{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.home.needs.voice.next.look.date = { $month }{ $slot2 }{ $day }日{ $slot1 }（{ $weekday }）
 
 journal.window.home.needs.voice.too.short.or.mixed = 你的声音还没有设置好。到目前为止，你说过的话大多很短，或和其他声音混在一起，所以教它最有帮助。
 
@@ -1880,12 +1880,12 @@ journal.window.home.originals.bulk.selection.count = { $quantity ->
 journal.window.home.originals.bulk.selection.over.cap = 已选 { $selected_count } 项。一次操作最多涵盖 { $selection_limit } 项。
 
 journal.window.home.originals.card.page.total = { $quantity ->
-   *[other] 本页: { $original_count } 个原始文件 · { $size }
+   *[other] 本页：{ $original_count } 个原始文件 · { $size }
 }
 
 journal.window.home.originals.confirm.bulk.delete.first = 这会删除 { $original_count } 个原始文件。
 
-journal.window.home.originals.confirm.bulk.delete.third = 没有别的内容与它放在一起。
+journal.window.home.originals.confirm.bulk.delete.third = 其他内容不会一并删除。
 
 journal.window.home.originals.confirm.bulk.trash.third = 它们会在回收站里等待，然后回收站会抹掉它们，空间也会回来。
 
@@ -1906,7 +1906,7 @@ journal.window.home.originals.confirm.delete.default.stream.first = { $quantity 
 }
 
 journal.window.home.originals.confirm.delete.heading = { $quantity ->
-   *[other] 删除这些原始文件？
+   *[other] 删除所选原始文件？
 }
 
 journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
@@ -1918,7 +1918,7 @@ journal.window.home.originals.confirm.delete.named.stream.fourth = 无法撤销�
 journal.window.home.originals.confirm.delete.named.stream.second = 你的备份里有一份副本，无法从这里检查。
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
-   *[other] 没有别的内容与它放在一起。
+   *[other] 其他内容不会一并删除。
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
@@ -1926,10 +1926,10 @@ journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
 }
 
 journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
-   *[other] 删除它们无法撤销。
+   *[other] 删除操作无法撤销。
 }
 
-journal.window.home.originals.confirm.mixed.summary = 这会删除这些原始文件中的 { $deleted_count } 个，并把 { $trashed_count } 个移到回收站。没有别的内容与它放在一起。
+journal.window.home.originals.confirm.mixed.summary = 这会删除这些原始文件中的 { $deleted_count } 个，并把 { $trashed_count } 个移到回收站。其他内容不会一并删除或移入回收站。
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
    *[other] 将移到回收站的那些会在那里等待，然后回收站会抹掉它们，空间也会回来。
@@ -1991,7 +1991,7 @@ journal.window.home.originals.copy.confirm.go.trash = 移到回收站
 
 journal.window.home.originals.copy.confirm.recover.body = 这会完成每一个中途停止的删除。还没删除的原始文件会回到它的段里。其余的保持已删除，你的保留设置标记的那些在回收站里。
 
-journal.window.home.originals.copy.confirm.recover.go = 完成它们
+journal.window.home.originals.copy.confirm.recover.go = 完成删除
 
 journal.window.home.originals.copy.confirm.recover.heading = 要完成已停止的删除吗？
 
@@ -2074,7 +2074,7 @@ journal.window.home.originals.receipt.moved.to.trash = { $quantity ->
 }
 
 journal.window.home.originals.receipt.none.deleted = { $quantity ->
-   *[other] 无法删除它们。没有删除任何内容。
+   *[other] 无法删除所选原始文件。没有删除任何内容。
 }
 
 journal.window.home.originals.receipt.not.kept = { $quantity ->
@@ -2085,7 +2085,7 @@ journal.window.home.originals.receipt.not.removed = { $quantity ->
    *[other] 还有 { $remaining_count } 个无法删除。
 }
 
-journal.window.home.originals.receipt.refused.named = { $original_name }: { $reason }
+journal.window.home.originals.receipt.refused.named = { $original_name }：{ $reason }
 
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
@@ -2120,7 +2120,7 @@ journal.window.home.originals.row.marked.by.retention = { $quantity ->
 journal.window.home.originals.row.marked.by.retention.detail = 这部分列表每天重建。
 
 journal.window.home.originals.row.nothing.else.goes = { $quantity ->
-   *[other] 没有别的内容与它放在一起。
+   *[other] 其他内容不会一并移除。
 }
 
 journal.window.home.originals.selection.label = { $checkbox } 选择此项
@@ -2175,7 +2175,7 @@ journal.window.home.shape.suggestions.count = { $quantity ->
 
 journal.window.home.shape.voice.candidate = 检查这是不是你的声音
 
-journal.window.home.shape.voice.teach = 教你的声音
+journal.window.home.shape.voice.teach = 教 journal 识别你的声音
 
 journal.window.home.status.backup.attention = 加密备份需要处理。
 
@@ -2185,7 +2185,7 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.awaiting = { $device } · 等待首次上传
 
-journal.window.home.status.device.quiet = { $device } · 已静默 { $age }
+journal.window.home.status.device.quiet = { $device } · 已有 { $age } 未上传
 
 journal.window.home.status.device.turned.away = { $device } · 已拒收上传
 
@@ -2323,11 +2323,11 @@ journal.window.home.visible.text.no.named.connections.yet = 还没有已命名�
 
 journal.window.home.visible.text.no.recent.activity.yet.today = 今天还没有近期活动。
 
-journal.window.home.visible.text.no.speech.was.found.in.the = 没有在这段里发现语音，从
+journal.window.home.visible.text.no.speech.was.found.in.the = 没有发现语音，这段开始于
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没有可写出来的内容。
 
-journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨天的内容没有被写出来。
+journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨天的内容还没写成摘要。
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = 还没有带声音的内容送到你的 journal。在 solstone 应用里打开麦克风来试这项。
 
@@ -2367,13 +2367,13 @@ journal.window.home.visible.text.was.written.out = 起已转写。
 
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = 这份摘要涵盖的内容没有和它一起保存。
 
-journal.window.home.visible.text.yesterday.is.being.written.up = 正在把昨天写出来…
+journal.window.home.visible.text.yesterday.is.being.written.up = 正在整理昨天的内容…
 
 journal.window.home.visible.text.your.journal.keeps.everything.until.you = 你的 journal 留着全部内容，直到你这么做。
 
-journal.window.home.vitals.last.check.timestamp = 上次检查: { $checked_at }。
+journal.window.home.vitals.last.check.timestamp = 上次检查：{ $checked_at }。
 
-journal.window.home.vitals.last.known = 上次已知:{ $slot1 }{ $issue }
+journal.window.home.vitals.last.known = 上次已知：{ $slot1 }{ $issue }
 
 journal.window.home.vitals.last.reached.timestamp = 上次于 { $last_reached_at } 送到你的 journal
 
@@ -2575,7 +2575,7 @@ journal.window.home.window.explanation.finish.setting.up.local.thinking = 完成
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = 完成你自己的模型设置
 
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = 还没有叙述。一些音频进入你的 journal 之后，就会出现一段。
+journal.window.home.window.explanation.no.narrative.yet.one.will.appear = 还没有叙述。音频进入你的 journal 后，这里就会显示。
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。
 
@@ -2583,21 +2583,21 @@ journal.window.home.window.explanation.reload.to.try.again = 重新加载以重�
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = 服务状态现在不可用。
 
-journal.window.home.window.explanation.this.is.where.your.day.comes = 这里是你的一天汇合的地方：发生了什么、写成的文字，以及涉及的人和事物。你分享给 solstone 应用的内容进入你的 journal 时，各个部分会显示在这里。
+journal.window.home.window.explanation.this.is.where.your.day.comes = 这里汇总你这一天发生的事，把它们写下来，并列出涉及的人和事。你分享给 solstone 应用的内容陆续进入 journal 后，这里的各部分也会陆续显示。
 
 journal.window.home.window.explanation.time.in.each.facet = 每个分面中的时间
 
-journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = 设置好 confidential processing 之后，昨天会显示在这里。
+journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = 设置好 confidential processing 后，这里会显示昨天的内容。
 
-journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = 设置好本机思考之后，昨天会显示在这里。
+journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = 设置好本机思考后，这里会显示昨天的内容。
 
-journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = 你选定思考发生的位置之后，昨天会显示在这里。
+journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = 选好在哪里思考后，这里会显示昨天的内容。
 
-journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 设置好你自己的模型之后，昨天会显示在这里。
+journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 设置好你自己的模型后，这里会显示昨天的内容。
 
-journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 有内容进入你的 journal 之后的第二天早上，昨天会显示在这里。
+journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 有内容进入你的 journal 后，第二天早上这里就会显示前一天的内容。
 
-journal.window.home.window.explanation.your.first.day.shows.here.by = 在你的 journal 的第一个晚上之后，你的第一天会显示在这里，不晚于上午 10 点。
+journal.window.home.window.explanation.your.first.day.shows.here.by = journal 度过第一个晚上后，第一天的内容会在上午 10 点前显示在这里。
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = 你的 journal 所在的电脑无法运行本机思考
 
@@ -2651,7 +2651,7 @@ journal.window.loading.thinking = 正在加载思考设置…
 
 journal.window.loading.transcripts = 正在加载转写…
 
-journal.window.loading.year = 正在加载年…
+journal.window.loading.year = 正在加载全年视图…
 
 journal.window.more.agents.count = { $quantity ->
        *[other] { $count } 个已连接
@@ -2669,7 +2669,7 @@ journal.window.more.field.placeholder.type.to.filter.views = 输入以过滤视�
 
 journal.window.more.group.runs = 它如何运行
 
-journal.window.more.group.shape = 你所塑造的内容
+journal.window.more.group.shape = 由你整理的内容
 
 journal.window.more.imports.count = { $quantity ->
        *[other] { $count } 次导入
@@ -2807,7 +2807,7 @@ journal.window.more.window.explanation.set.it.up.and.keep.it = 设置它，并�
 
 journal.window.more.window.explanation.what.your.journal.keeps = 你的 journal 保存的内容
 
-journal.window.more.window.explanation.your.days.as.your.journal.holds = 你的那些天，如你的 journal 留着的那样
+journal.window.more.window.explanation.your.days.as.your.journal.holds = 你的 journal 留下的每一天
 
 journal.window.pin.offer.action.pin = { $view ->
         [body] 固定身体
@@ -2816,15 +2816,15 @@ journal.window.pin.offer.action.pin = { $view ->
        *[other] 固定 { $view_name }
     }
 
-journal.window.pin.offer.body.text = 你的 journal 现在在身体里有条目了。
+journal.window.pin.offer.body.text = 你的 journal 现在有身体数据条目了。
 
 journal.window.pin.offer.experiences.text = 你的 journal 现在有体验了。
 
-journal.window.pin.offer.import.apple.text = 你的 Apple Health 导出向身体添加了条目。
+journal.window.pin.offer.import.apple.text = 你的 Apple Health 导出文件已为身体数据添加条目。
 
-journal.window.pin.offer.import.strava.text = 你的 Strava 导出向身体添加了条目。
+journal.window.pin.offer.import.strava.text = 你的 Strava 导出文件已为身体数据添加条目。
 
-journal.window.pin.offer.map.location.text = 你的 journal 现在在地图里有位置了。
+journal.window.pin.offer.map.location.text = 现在可以在地图中查看你的 journal 里的位置数据了。
 
 journal.window.pin.offer.map.text = 你的 journal 现在在地图里有地点了。
 
@@ -2839,9 +2839,9 @@ journal.window.pin.offer.pinned = { $view ->
        *[other] { $view_name } 已固定。
     }
 
-journal.window.pin.offer.speakers.named.text = 你的 journal 现在在说话人里有声音了。
+journal.window.pin.offer.speakers.named.text = 现在可以在说话人视图中查看 journal 里的声音了。
 
-journal.window.pin.offer.speakers.text = 你的 journal 现在在说话人里有待命名的声音。
+journal.window.pin.offer.speakers.text = 说话人视图中有待命名的声音。
 
 journal.window.pin.offer.undo = 撤销
 
@@ -2932,7 +2932,7 @@ journal.window.search.banner.absent.waiting = { $waiting_quantity ->
 journal.window.search.banner.behind = 搜索还没有跟上你的 journal，所以有些结果可能已过时。
 
 journal.window.search.banner.behind.changes = { $changes_quantity ->
-       *[other] 搜索正在跟上 { $changes } 项更改，所以有些结果可能还不是最新的。
+       *[other] 搜索正在补处理 { $changes } 项更改，所以有些结果可能还不是最新的。
     }
 
 journal.window.search.banner.build.action = 构建搜索索引
@@ -2959,13 +2959,13 @@ journal.window.search.banner.update.failed = 无法开始搜索索引更新。�
 
 journal.window.search.count.results.across.days = { $match_quantity ->
        *[other] { $day_quantity ->
-           *[other] { $match_count } 个匹配，跨 { $day_count } 天。
+           *[other] { $match_count } 条匹配结果，分布在 { $day_count } 天。
        }
     }
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
        *[other] { $shown_quantity ->
-           *[other] 显示这一天 { $match_count } 个匹配中的前 { $shown_count } 个。
+           *[other] 显示这一天 { $match_count } 条匹配结果中的前 { $shown_count } 个。
        }
     }
 
@@ -3037,7 +3037,7 @@ journal.window.search.query.placeholder = 你想找什么？
 
 journal.window.search.query.submit = 搜索
 
-journal.window.search.response.agent.name = 智能体必须是不加修饰的 talent 名称
+journal.window.search.response.agent.name = agent 参数只能填 talent 名称，不能加其他内容
 
 journal.window.search.response.date.format = { $field }{ $slot1 }必须是 { $slot2 }
 
@@ -3057,9 +3057,9 @@ journal.window.search.response.file.not.found = 那个文件不可用。
 
 journal.window.search.response.file.read.failed = 无法读取那个文件。
 
-journal.window.search.response.filter.agent = 没有名为{ $slot1 }{ $name } 的智能体。智能体:{ $slot2 }{ $available }
+journal.window.search.response.filter.agent = 没有名为{ $slot1 }{ $name } 的智能体。智能体：{ $slot2 }{ $available }
 
-journal.window.search.response.filter.facet = 没有名为{ $slot1 }{ $name } 的分面。分面:{ $slot2 }{ $available }
+journal.window.search.response.filter.facet = 没有名为{ $slot1 }{ $name } 的分面。分面：{ $slot2 }{ $available }
 
 journal.window.search.response.index.read.detail = 无法读取搜索索引。重试。
 
@@ -3097,11 +3097,11 @@ journal.window.search.status.details = 详细信息
 
 journal.window.search.status.entry.failed = 无法打开这个条目。{ $slot1 }{ $detail }
 
-journal.window.search.status.entry.failure.details = 无法打开这个条目。 { $detail } { $diagnostic }
+journal.window.search.status.entry.failure.details = 无法打开这个条目。{ $detail } { $diagnostic }
 
 journal.window.search.status.entry.failure.retry = 无法打开这个条目。重试。
 
-journal.window.search.status.entry.failure.retry.diagnostic = 无法打开这个条目。重试。 { $diagnostic }
+journal.window.search.status.entry.failure.retry.diagnostic = 无法打开这个条目。重试。{ $diagnostic }
 
 journal.window.search.status.failure.index.absent = 无法搜索你的 journal：你的 journal 还没有搜索索引。
 
@@ -3119,7 +3119,7 @@ journal.window.search.status.initial = 搜索你的整个 journal。用引号写
 
 journal.window.search.status.loading = 正在搜索你的 journal…
 
-journal.window.search.status.narrow = 增加词语，以缩小这些匹配。
+journal.window.search.status.narrow = 再输入几个词来缩小匹配范围。
 
 journal.window.search.status.none = 没有匹配。少用几个词，或扩大日期范围。
 
@@ -3143,7 +3143,7 @@ journal.window.shared.api.request.failed.http = 请求失败（HTTP{ $slot1 }{ $
 
 journal.window.shared.api.window.explanation.couldn.t.finish.that.request = 无法完成这个请求。
 
-journal.window.shared.app.disclosure.label.show.details = 显示详情
+journal.window.shared.app.disclosure.label.show.details = 显示详细信息
 
 journal.window.shared.app.label.try.now = 立即重试
 
@@ -3159,15 +3159,15 @@ journal.window.shared.app.visible.text.click.to.copy = （点按以复制）
 
 journal.window.shared.app.visible.text.copied = （已复制）
 
-journal.window.shared.app.visible.text.reason.code = 原因代码:
+journal.window.shared.app.visible.text.reason.code = 原因代码：
 
-journal.window.shared.app.visible.text.reference = 参考:
+journal.window.shared.app.visible.text.reference = 参考：
 
-journal.window.shared.app.visible.text.server.reason = 服务器原因:
+journal.window.shared.app.visible.text.server.reason = 服务器原因：
 
 journal.window.shared.app.visible.text.still.working = 仍在进行…
 
-journal.window.shared.app.visible.text.time = 时间:
+journal.window.shared.app.visible.text.time = 时间：
 
 journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = 也从你的备份中移除它
 
@@ -3329,7 +3329,7 @@ journal.window.shared.date.nav.months.label.june = 6月
 
 journal.window.shared.date.nav.months.label.march = 3月
 
-journal.window.shared.date.nav.months.label.may = 五月
+journal.window.shared.date.nav.months.label.may = 5月
 
 journal.window.shared.date.nav.months.label.november = 11月
 
@@ -3359,9 +3359,9 @@ journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.hav
 
 journal.window.shared.day.grid.calendar.year = { $year }{ $slot1 }年日历
 
-journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
+journal.window.shared.day.grid.cell.date.and.count = { $day_label }：{ $quantity_label }
 
-journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }，汇总待完成
+journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }：{ $quantity_label }，汇总待完成
 
 journal.window.shared.day.grid.range.anchor = 结束从{ $slot1 }{ $start_day }开始的范围
 
@@ -3389,51 +3389,51 @@ journal.window.shared.diagnostic.console.visible.text.http = · HTTP
 
 journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this = 无法加载这一页的一部分。
 
-journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read = 导航中止了一次读取:
+journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read = 导航中止了一次读取：
 
 journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t = 这一页有些内容没有正常工作。
 
 journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
-    *[other] 带音频的录音: { $count }
+    *[other] 带音频的录音：{ $count }
 }
 
 journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
-    *[other] 你教过的说过的话: { $count }
+    *[other] 你提供的语音样本：{ $count }
 }
 
 journal.window.shared.gate.drawer.median.length = 长度中位数
 
 journal.window.shared.gate.drawer.open.label = 为什么还不行？
 
-journal.window.shared.gate.drawer.statement.median.required.seconds = 说过的话的长度中位数 { $observed } 秒，需要 { $minimum } 秒
+journal.window.shared.gate.drawer.statement.median.required.seconds = 语句时长中位数 { $observed } 秒，需要 { $minimum } 秒
 
-journal.window.shared.gate.drawer.statement.median.seconds = 说过的话的长度中位数 { $observed } 秒
+journal.window.shared.gate.drawer.statement.median.seconds = 语句时长中位数 { $observed } 秒
 
-journal.window.shared.gate.drawer.statement.median.unavailable = 说过的话的长度中位数不适用
+journal.window.shared.gate.drawer.statement.median.unavailable = 语句时长中位数不适用
 
-journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = 说过的话的长度中位数不适用，需要 { $minimum } 秒
+journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = 语句时长中位数不适用，需要 { $minimum } 秒
 
 journal.window.shared.gate.drawer.statements.observed.and.required.count = { $quantity ->
-    *[other] 到目前为止有 { $observed } 条较长的说过的话，需要 { $minimum_quantity ->
+    *[other] 到目前为止有 { $observed } 句较长的话，需要 { $minimum_quantity ->
         *[other] { $minimum }
     }
 }
 
 journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
-    *[other] 到目前为止有 { $observed } 条较长的说过的话
+    *[other] 到目前为止有 { $observed } 句较长的话
 }
 
 journal.window.shared.gate.drawer.threshold = 需要 { $threshold }
 
-journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = 教你的声音时，挑选更长的说过的话。
+journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = 教 journal 识别你的声音时，选长一些的话。
 
-journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = 挑选只有你在说话的说过的话。
+journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = 选只有你一个人在说话的片段。
 
-journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = 再教几条你较长的说过的话。
+journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = 再教 journal 识别几句你说过的较长的话。
 
-journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = 声音模式仍然过于分散
+journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = 这些语音样本的声音特征还不够一致
 
-journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = 你已经教得够多，可以保存你的声音了。
+journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = 教给 journal 的语音样本已足够，可以保存你的声音了。
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
@@ -3511,7 +3511,7 @@ journal.window.shared.status.pane.accessible.label.browser.notifications.enabled
 
 journal.window.shared.status.pane.accessible.label.enable.browser.notifications = 启用浏览器通知
 
-journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = 通知已被阻止。请在浏览器设置中更改
+journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = 通知已被阻止。在浏览器设置中更改
 
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
        *[other] { $count } 天前
@@ -3590,27 +3590,27 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 journal.window.shared.status.pane.connection.just.now = 刚刚已连接
 
 journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    *[other] 上次被拒收 { $count } 天前
+    *[other] 上次拒收是在 { $count } 天前
 }
 
 journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    *[other] 上次被拒收 { $count } 小时前
+    *[other] 上次拒收是在 { $count } 小时前
 }
 
 journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    *[other] 上次被拒收 { $count } 分钟前
+    *[other] 上次拒收是在 { $count } 分钟前
 }
 
 journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    *[other] 上次被拒收 { $count } 个月前
+    *[other] 上次拒收是在 { $count } 个月前
 }
 
 journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    *[other] 上次被拒收 { $count } 秒前
+    *[other] 上次拒收是在 { $count } 秒前
 }
 
 journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    *[other] 上次被拒收 { $count } 周前
+    *[other] 上次拒收是在 { $count } 周前
 }
 
 journal.window.shared.status.pane.security.device.update.version = { $device_name } 上的 solstone 应用缺少一项安全修复（更新到 { $fixed_version }）。
@@ -3631,7 +3631,7 @@ journal.window.shared.status.pane.tooltip.browser.notifications.enabled = 已启
 
 journal.window.shared.status.pane.tooltip.enable.browser.notifications = 启用浏览器通知
 
-journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = 通知已被阻止。请在浏览器设置中更改
+journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = 通知已被阻止。在浏览器设置中更改
 
 journal.window.shared.status.pane.update.just.now = 刚刚更新
 
@@ -3661,7 +3661,7 @@ journal.window.shared.status.pane.updated.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.version.current.up.to.date = v{ $current_version } · 已是最新
 
-journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件源: { $repository_link }
+journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件源：{ $repository_link }
 
 journal.window.shared.status.pane.version.unknown.up.to.date = v 未知 · 已是最新
 
@@ -3677,7 +3677,7 @@ journal.window.shared.status.pane.visible.text.device.status.is.unavailable.righ
 
 journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = 设备正在向你的 journal 添加内容
 
-journal.window.shared.status.pane.visible.text.hide.details = 隐藏详情
+journal.window.shared.status.pane.visible.text.hide.details = 隐藏详细信息
 
 journal.window.shared.status.pane.visible.text.just.now = 刚刚
 
@@ -3695,7 +3695,7 @@ journal.window.shared.status.pane.visible.text.notifications = 通知
 
 journal.window.shared.status.pane.visible.text.quiet.notifications = 静默通知
 
-journal.window.shared.status.pane.visible.text.show.details = 显示详情
+journal.window.shared.status.pane.visible.text.show.details = 显示详细信息
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages
 
@@ -3743,7 +3743,7 @@ journal.window.shared.websocket.label.no.devices.connected = 没有已连接的�
 
 journal.window.shared.websocket.label.reconnect.now = 立即重新连接
 
-journal.window.shared.websocket.label.show.details = 显示详情
+journal.window.shared.websocket.label.show.details = 显示详细信息
 
 journal.window.shared.websocket.message.last.reconnect.attempt.failed = 上一次重新连接尝试失败。
 
@@ -3751,9 +3751,9 @@ journal.window.shared.websocket.message.live.updates.connected = 实时更新已
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = 正在重新连接。部分功能可能会延迟
 
-journal.window.shared.websocket.reconnect.failed.history = 上一次重新连接尝试失败。最近的尝试: { $attempt_times }
+journal.window.shared.websocket.reconnect.failed.history = 上一次重新连接尝试失败。最近的尝试：{ $attempt_times }
 
-journal.window.shared.websocket.reconnect.failed.no.history = 上一次重新连接尝试失败。还没有记下重新连接尝试。
+journal.window.shared.websocket.reconnect.failed.no.history = 上一次重新连接失败。还没有重新连接的记录。
 
 journal.window.shared.websocket.title.connection.lost = 连接已断开
 
@@ -3781,9 +3781,9 @@ journal.window.shell.error.view.must.be.a.string = view 必须是字符串
 
 journal.window.shell.error.your.settings.couldn.t.be.read = 无法读取你的设置。
 
-journal.window.shell.guard.authorization.revoked = 那台已配对的设备无法使用，因为它已被撤销。
+journal.window.shell.guard.authorization.revoked = 那台已配对设备的访问权限已撤销，因此无法使用。
 
-journal.window.shell.guard.authorization.revoked.detail = 已配对设备已撤销
+journal.window.shell.guard.authorization.revoked.detail = 已撤销配对设备的访问权限
 
 journal.window.shell.guard.authorization.unavailable.detail = 已配对设备的授权不可用
 
@@ -3793,7 +3793,7 @@ journal.window.shell.guard.authorization.unavailable.other = 你的 journal 无�
 
 journal.window.shell.guard.form.denied = 你的 journal 拒绝了这个请求，因为它不是由你的 journal 自己的页面发出的。
 
-journal.window.shell.guard.form.detail = 会改变状态的请求接受 { $slot1 }
+journal.window.shell.guard.form.detail = 更改状态的请求需要 { $slot1 }
 
 journal.window.shell.guard.host.denied = 你的 journal 的 Web 应用只能在运行它的电脑上，从 { $slot1 }、{ $slot2 } 或 { $slot3 } 打开。
 
@@ -3807,7 +3807,7 @@ journal.window.shell.guard.site.denied = 你的 journal 的 Web 应用拒绝了�
 
 journal.window.shell.guard.site.detail = 跨站请求
 
-journal.window.shell.last.message = 上一条消息:
+journal.window.shell.last.message = 上一条消息：
 
 journal.window.shell.loading = 正在加载…
 
@@ -3827,15 +3827,15 @@ journal.window.shell.pin.error.invalid = 这项设置无法保存，因为有一
 
 journal.window.shell.pin.error.save = 无法保存你的设置。
 
-journal.window.shell.presentation.banner = 演示 — Shift+P 退出
+journal.window.shell.presentation.banner = 演示：按 Shift+P 退出
 
 journal.window.shell.rail.group.keeps = 你的 journal
 
 journal.window.shell.rail.group.runs = 运行
 
-journal.window.shell.rail.group.shape = 塑造
+journal.window.shell.rail.group.shape = 整理
 
-journal.window.shell.redirect.instruction = 你应该会被自动重定向到目标 URL: { $destination_link }。如果没有，点按链接。
+journal.window.shell.redirect.instruction = 你应该会被自动重定向到目标 URL：{ $destination_link }。如果没有，点按链接。
 
 journal.window.shell.redirect.title = 正在重定向…
 
@@ -3843,7 +3843,7 @@ journal.window.shell.settings.read.failed = 无法读取你的设置。
 
 journal.window.shell.skip.to.workspace = 跳到工作区
 
-journal.window.shell.state = 状态:
+journal.window.shell.state = 状态：
 
 journal.window.shell.status = 状态
 
@@ -3857,7 +3857,7 @@ journal.window.shell.title = journal
 
 journal.window.shell.update.link = 如何更新你的 journal
 
-journal.window.shell.uptime = 运行时间:
+journal.window.shell.uptime = 运行时间：
 
 journal.window.shell.version = 版本
 
@@ -3907,7 +3907,7 @@ journal.window.view.body.date.one = 读数
 
 journal.window.view.body.date.other = 读数
 
-journal.window.view.body.description = 睡眠、体能训练和心率读数
+journal.window.view.body.description = 睡眠、体能训练和心脏相关读数
 
 journal.window.view.body.label = 身体
 
@@ -3929,35 +3929,35 @@ journal.window.view.experiences.date.count = { $quantity ->
    *[other] { $count } 个体验
 }
 
-journal.window.view.experiences.description = 从你的活动中归组出的值得注意的事件和时刻
+journal.window.view.experiences.description = 从你的活动中归纳出的值得回顾的经历与时刻
 
 journal.window.view.experiences.label = 经历
 
 journal.window.view.experiences.source = 由你的 journal 从你的活动归组而成，或由你发起
 
-journal.window.view.export.description = 准备你的 journal 的一份便携 ZIP，以便保存或移到另一台电脑
+journal.window.view.export.description = 把你的 journal 打包成 ZIP，以便保存或移到另一台电脑。
 
 journal.window.view.export.label = 导出
 
 journal.window.view.export.source = 当前这个 journal 里的全部内容
 
-journal.window.view.health.description = 你的 journal 是否已跟上：处理、设备、错误
+journal.window.view.health.description = 查看处理进度、设备和错误，了解 journal 是否跟得上。
 
 journal.window.view.health.label = 运行状况
 
 journal.window.view.health.source = 你的 journal 自己的检查
 
-journal.window.view.home.description = 已写成的今天和昨天，以及你的 journal 需要你做的任何事
+journal.window.view.home.description = 今天和昨天的文字回顾，以及 journal 需要你处理的事项。
 
 journal.window.view.home.label = 主页
 
 journal.window.view.home.source = 由你的 journal 根据其中的全部内容写成
 
-journal.window.view.import.description = 迁入聊天、日历、笔记、音频和体能训练
+journal.window.view.import.description = 导入聊天、日历、笔记、音频和体能训练
 
 journal.window.view.import.label = 导入
 
-journal.window.view.import.source = 你迁入的文件
+journal.window.view.import.source = 你导入的文件
 
 journal.window.view.map.date.count = { $quantity ->
    *[other] { $count } 条记录
@@ -3973,7 +3973,7 @@ journal.window.view.map.description = 你逐日所在的位置，以及你命名
 
 journal.window.view.map.label = 地图
 
-journal.window.view.map.source = 来自你手机上的 solstone 应用，在那里的位置开启之后
+journal.window.view.map.source = 在手机上开启定位后，位置数据来自手机上的 solstone 应用。
 
 journal.window.view.more.label = 更多
 
@@ -4003,13 +4003,13 @@ journal.window.view.speakers.date.count = { $quantity ->
    *[other] { $count } 段
 }
 
-journal.window.view.speakers.date.none = 没有段
+journal.window.view.speakers.date.none = 没有内容段
 
 journal.window.view.speakers.date.one = 段
 
 journal.window.view.speakers.date.other = 段
 
-journal.window.view.speakers.description = 你的音频里的声音：教你的声音，给其他人命名，改正谁说了什么
+journal.window.view.speakers.description = 音频里有哪些声音：教 journal 识别你的声音、给其他声音命名、修正发言归属
 
 journal.window.view.speakers.label = 说话人
 
@@ -4023,7 +4023,7 @@ journal.window.view.stats.source = 你的 journal 自己的计数
 
 journal.window.view.status.label = 状态
 
-journal.window.view.support.description = 创建一份报告，或跟进你创建过的一份
+journal.window.view.support.description = 提交报告，或查看已提交报告的进展
 
 journal.window.view.support.label = 支持
 
@@ -4037,17 +4037,17 @@ journal.window.view.transcripts.date.count = { $quantity ->
    *[other] { $count } 段
 }
 
-journal.window.view.transcripts.date.none = 没有段
+journal.window.view.transcripts.date.none = 没有内容段
 
 journal.window.view.transcripts.date.one = 段
 
 journal.window.view.transcripts.date.other = 段
 
-journal.window.view.transcripts.description = 说过的话和屏幕上的内容，逐个时刻，连同音频
+journal.window.view.transcripts.description = 按时间查看说过的话和屏幕上的内容，并收听对应的音频
 
 journal.window.view.transcripts.label = 转写
 
-journal.window.view.transcripts.source = 来自你的麦克风和屏幕，经由 solstone 应用，以及来自导入
+journal.window.view.transcripts.source = 来自 solstone 应用通过你的麦克风和屏幕接收的内容，以及你导入的内容
 
 journal.window.view.year.description = 一次看全年：每一天，以及按周排列的每个地点和名称
 
@@ -4063,7 +4063,7 @@ journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对�
 
 journal.window.year.copy.empty.action.see.your.sources = 查看你的来源
 
-journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = 一旦你的 journal 有了某一天的活动、地点或名称，它的这一年就会显示在这里。
+journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = 当 journal 有了某一天的活动、地点或名称，这里就会显示那一年的内容。
 
 journal.window.year.copy.empty.nothing.here.yet = 这里还没有内容。
 
@@ -4077,7 +4077,7 @@ journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = �
 
 journal.window.year.copy.other.names.other.names = 其他名称
 
-journal.window.year.copy.peek.hint.choose.a.row.or.a.week = 选择一行，或这一行上的一周，以查看它的那些天。
+journal.window.year.copy.peek.hint.choose.a.row.or.a.week = 选择一行，或选择该行中的一周，查看对应的日期。
 
 journal.window.year.copy.places.places = 地点
 
@@ -4095,9 +4095,9 @@ journal.window.year.copy.threads.threads = 脉络
 
 journal.window.year.copy.title.year = 年
 
-journal.window.year.copy.week.after.the.later.week.with.days.on = 这一行上较晚的、有天数的一周
+journal.window.year.copy.week.after.the.later.week.with.days.on = 这一行中接下来有记录的一周
 
-journal.window.year.copy.week.before.the.earlier.week.with.days.on = 这一行上较早的、有天数的一周
+journal.window.year.copy.week.before.the.earlier.week.with.days.on = 这一行中前一个有记录的周
 
 journal.window.year.days.empty = { $year } 年没有这类内容。
 
@@ -4146,7 +4146,7 @@ journal.window.year.source.or.date.unit.label.record = 记录
 journal.window.year.source.or.date.unit.label.records = 记录
 
 journal.window.year.thread.cell.week.days = { $days_quantity ->
-   *[other] { $thread_name }，{ $week_start } 这一周: { $days_count } 天
+   *[other] { $thread_name }，{ $week_start } 这一周：{ $days_count } 天
 }
 
 journal.window.year.thread.days.in.year = { $days_quantity ->
@@ -4172,7 +4172,7 @@ journal.window.year.thread.jump.to.first.day = 从 { $first_day } 开始
 journal.window.year.thread.list.empty = { $year } 年没有列出任何内容。
 
 journal.window.year.thread.week.day.links = { $days_quantity ->
-   *[other] 本周的 { $days_count } 天: { $day_links }
+   *[other] 本周的 { $days_count } 天：{ $day_links }
 }
 
 journal.window.year.thread.week.range = { $start_day } 到 { $end_day } 这一周
