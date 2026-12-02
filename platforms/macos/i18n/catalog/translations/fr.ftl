@@ -28,9 +28,9 @@ journal.mac.devices.copy.link = copier le lien
 
 journal.mac.devices.detail.network = { $network } · { $activity }
 
-journal.mac.devices.detail.network.paired = { $network } · { $activity } · association le { $date }
+journal.mac.devices.detail.network.paired = { $network } · { $activity } · associé le { $date }
 
-journal.mac.devices.detail.paired = { $activity } · association le { $date }
+journal.mac.devices.detail.paired = { $activity } · associé le { $date }
 
 journal.mac.devices.empty.body = associe un appareil pour qu’il rejoigne ton journal.
 
@@ -94,7 +94,7 @@ journal.mac.devices.pairing.title = associer un appareil
 
 journal.mac.devices.pane.title = appareils
 
-journal.mac.devices.peer.journals.header = journaux pairs
+journal.mac.devices.peer.journals.header = autres journaux
 
 journal.mac.devices.remove = retirer
 
@@ -160,7 +160,7 @@ journal.mac.events.step.indexed = étape { $index }/{ $total } : { $step }
 
 journal.mac.events.unknown = inconnu
 
-journal.mac.events.unparseable = [ligne illisible] { $raw }
+journal.mac.events.unparseable = [ligne non analysable] { $raw }
 
 journal.mac.events.unrecognized = [événement non reconnu] { $raw }
 
@@ -188,11 +188,11 @@ journal.mac.health.check.unknown.checking.permissions = état inconnu, vérifica
 
 journal.mac.health.microphone.permission.help = ouvre Réglages Système › Confidentialité et sécurité et autorise { $product } dans Microphone
 
-journal.mac.health.screen.permission.help = ouvre Réglages Système › Confidentialité et sécurité et autorise { $product } dans Enregistrement de l’écran et de l’audio du système
+journal.mac.health.screen.permission.help = ouvre Réglages Système › Confidentialité et sécurité et autorise { $product } dans Enregistrement de l’écran et des sons du système
 
 journal.mac.home.browser.explanation = cette app fait tourner ton journal sur ce mac. ton journal lui-même s’ouvre dans ton navigateur.
 
-journal.mac.home.unconfigured = rien ici pour l’instant. tu vas maintenant créer ton journal.
+journal.mac.home.unconfigured = rien ici pour l’instant. la création de ton journal vient ensuite.
 
 journal.mac.info.cfbundle.display.name = journal
 
@@ -238,7 +238,7 @@ journal.mac.restart.restart.failed.journal.did.not.restart = échec du redémarr
 
 journal.mac.runtime.bundle.missing = l’environnement d’exécution natif fourni avec le journal est introuvable dans { $path }
 
-journal.mac.runtime.child.admission.failed = impossible de vérifier l’autorisation de démarrer le processus enfant du journal
+journal.mac.runtime.child.admission.failed = impossible de vérifier l’admission du processus enfant du journal
 
 journal.mac.runtime.child.containment.pending = confinement du processus enfant du journal en cours
 
@@ -260,9 +260,9 @@ journal.mac.runtime.journal.materialize.failed = impossible de préparer l’env
 
 journal.mac.runtime.journal.readiness.timeout = le journal n’a pas été prêt dans le délai prévu
 
-journal.mac.runtime.journal.setup.needed.before.upgrade = configure le journal avant de poursuivre la mise à niveau
+journal.mac.runtime.journal.setup.needed.before.upgrade = la configuration du journal est nécessaire avant de poursuivre la mise à niveau
 
-journal.mac.runtime.journal.spawn.blocked.legacy.service = un autre composant est configuré pour faire tourner ton journal
+journal.mac.runtime.journal.spawn.blocked.legacy.service = quelque chose d’autre est configuré pour faire tourner ton journal
 
 journal.mac.runtime.journal.spawn.blocked.ports = les ports du journal sont encore utilisés
 
@@ -270,7 +270,7 @@ journal.mac.runtime.journal.spawn.port.check.failed = impossible de vérifier si
 
 journal.mac.runtime.journal.spawn.port.held.elsewhere = ton journal ne peut pas démarrer, car une autre app utilise la connexion dont il a besoin sur ce mac. sur un mac partagé, c’est généralement le journal d’un autre compte.
 
-journal.mac.runtime.journal.spawn.service.check.failed = impossible de savoir si un autre composant fait tourner ton journal
+journal.mac.runtime.journal.spawn.service.check.failed = impossible de savoir si quelque chose d’autre fait tourner ton journal
 
 journal.mac.runtime.release.identity.missing = journal.app n’a pas d’identité de version valide
 
@@ -412,7 +412,7 @@ journal.mac.setup.what.this.sets.up.journal = réside sur ce mac et garde tout c
 
 journal.mac.setup.where.does.thinking.happen = où se passe la réflexion ?
 
-journal.mac.setup.where.does.thinking.happen.description = ton journal reste sur ce mac quel que soit ton choix. tu décides seulement où se fait la réflexion.
+journal.mac.setup.where.does.thinking.happen.description = ton journal reste sur ce mac quel que soit ton choix. ce choix détermine seulement où se fait la réflexion.
 
 journal.mac.setup.where.your.journal.lives = où se trouve ton journal
 

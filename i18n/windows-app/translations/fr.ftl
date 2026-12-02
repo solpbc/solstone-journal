@@ -90,7 +90,7 @@ journal.windows.error.folder.required = choisis où réside ton journal
 
 journal.windows.error.handoff.failed = impossible de continuer dans l’app solstone. réessaie.
 
-journal.windows.error.icon.bytes = l’image d’icône n’est pas en octets
+journal.windows.error.icon.bytes = l’image d’icône n’est pas une suite d’octets
 
 journal.windows.error.icon.count = trop d’images d’icônes
 
@@ -124,11 +124,11 @@ journal.windows.error.request.unknown = requête inconnue : { $command }
 
 journal.windows.error.route.unknown = { $method } { $path } n’est pas une route du journal utilisée par l’app
 
-journal.windows.error.runtime.missing = l’environnement d’exécution Microsoft Edge WebView2 manque sur ce PC. installe l’environnement d’exécution WebView2 de Microsoft, puis rouvre journal.
+journal.windows.error.runtime.missing = le moteur d’exécution Microsoft Edge WebView2 manque sur ce PC. installe le moteur d’exécution WebView2 de Microsoft, puis rouvre journal.
 
 journal.windows.error.setup.actions = cette version ne propose pas les actions de configuration natives
 
-journal.windows.error.setup.copy = JSON du texte de configuration invalide : { $error }
+journal.windows.error.setup.copy = JSON invalide du texte de configuration : { $error }
 
 journal.windows.error.setup.sequence = le parcours de configuration initiale est indisponible dans cette version
 
@@ -142,9 +142,9 @@ journal.windows.error.setup.wait = la configuration ne s’est pas terminée : 
 
 journal.windows.error.shell.open = windows n’a pas pu ouvrir { $target }
 
-journal.windows.error.signin.open = impossible d’ouvrir la liste de connexion (erreur windows { $opened })
+journal.windows.error.signin.open = impossible d’ouvrir la liste d’ouverture de session (erreur windows { $opened })
 
-journal.windows.error.signin.write = impossible de modifier la liste de connexion (erreur windows { $result })
+journal.windows.error.signin.write = impossible de modifier la liste d’ouverture de session (erreur windows { $result })
 
 journal.windows.error.status.missing = le journal n’a donné aucun état
 
@@ -222,17 +222,17 @@ journal.windows.network.open = ouvert aux appareils de ton réseau
 
 journal.windows.network.open.agents = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée.
 
-journal.windows.network.open.agents.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection réseau › Autoriser une application via le pare-feu.
+journal.windows.network.open.agents.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 journal.windows.network.open.cta = ouvrir aux appareils de ton réseau
 
 journal.windows.network.open.direct = les appareils sur le même réseau peuvent s’associer directement à ton journal.
 
-journal.windows.network.open.direct.windows = les appareils sur le même réseau peuvent s’associer directement à ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection réseau › Autoriser une application via le pare-feu.
+journal.windows.network.open.direct.windows = les appareils sur le même réseau peuvent s’associer directement à ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 journal.windows.network.open.until = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal.
 
-journal.windows.network.open.until.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection réseau › Autoriser une application via le pare-feu.
+journal.windows.network.open.until.windows = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée. il se ferme à ces appareils quand tu désactives cette option dans agents, dans ton journal. si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. un administrateur peut l’autoriser dans Sécurité Windows, sous Pare-feu et protection du réseau › Autoriser une application via le pare-feu.
 
 journal.windows.never.connected = jamais connecté
 
@@ -298,7 +298,7 @@ journal.windows.panes.startup = démarrage
 
 journal.windows.panes.updates = mises à jour
 
-journal.windows.peer.journals = journaux pairs
+journal.windows.peer.journals = autres journaux
 
 journal.windows.quit = quitter journal
 
@@ -362,7 +362,7 @@ journal.windows.setup.title = configuration de ton journal en cours
 
 journal.windows.show.in.explorer = afficher dans l’Explorateur de fichiers
 
-journal.windows.signin.failed = échec du lancement à la connexion
+journal.windows.signin.failed = lancement à l’ouverture de session échoué
 
 journal.windows.size.bytes = { $quantity ->
         [one] { $quantity } octet
