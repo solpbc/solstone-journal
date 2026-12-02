@@ -798,9 +798,9 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = 移到�
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = 打开回收站
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 这次没有抹掉。重试。
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 这次没有移动。重试。
+journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 这没有被移动。重试。
 
 journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = 这会抹掉每个实体自己的详细信息、版本历史、在每个分面中的位置和笔记，以及你的 journal 留着的关于它声音的内容，如有。
 
@@ -808,13 +808,13 @@ journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = 这是你，所以无法删除。
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = 它现在离开你的 journal，且无法恢复。
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在离开你的 journal，先在回收站等待，然后被抹掉。在此之前你可以恢复它。
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以恢复它。
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = 它们现在离开你的 journal，且无法恢复。
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = 它们现在会离开你的 journal，而且无法恢复。
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = 它们现在离开你的 journal，先在回收站等待，然后被抹掉。在此之前你可以逐个恢复。
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = 它们现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以逐个恢复它们。
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = 你的 journal 无法更新它的实体记录。没有任何内容被移动。
 
@@ -1504,7 +1504,7 @@ journal.window.entities.response.operation.id.invalid = 无效的操作 id: { $o
 
 journal.window.entities.response.operation.limit.invalid = 无效的上限: { $limit }
 
-journal.window.entities.response.photo.entity.not.found = 找不到这个人。
+journal.window.entities.response.photo.entity.not.found = 找不到那个人。
 
 journal.window.entities.response.photo.face.action.changed = 自页面加载以来，这已更改。刷新页面。
 
@@ -2180,7 +2180,7 @@ journal.window.facets.activities.tip.schematic.activity = 一项活动
 
 journal.window.facets.activities.tip.schematic.activity.sub = 一个分面里的一段专注时间
 
-journal.window.facets.activities.tip.schematic.experience = 经历
+journal.window.facets.activities.tip.schematic.experience = 体验
 
 journal.window.facets.activities.tip.schematic.experience.sub = 值得注意时归在这里
 
@@ -2250,7 +2250,7 @@ journal.window.facets.activities.window.explanation.tell.your.journal.in.your.ow
 
 journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = 它在显示之后变了。现在是这样。
 
-journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = 选不了那个人。另选一个人，或选一个你不认识的人。
+journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = 无法选择那个人。选其他人，或选你不认识的人。
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = journal 在处理你已分享的内容时会添加活动。
 
@@ -2618,7 +2618,7 @@ journal.window.facets.curation.suggestions.dismiss = 关闭
 
 journal.window.facets.curation.suggestions.earlier.accepted = 你已接受
 
-journal.window.facets.curation.suggestions.earlier.agent = 更早的智能体
+journal.window.facets.curation.suggestions.earlier.agent = 先前的智能体
 
 journal.window.facets.curation.suggestions.earlier.dismissed = 你已关闭它
 
@@ -2752,7 +2752,7 @@ journal.window.facets.curation.suggestions.undone.plain = 已撤销。
 
 journal.window.facets.curation.suggestions.updating = 正在更新…
 
-journal.window.facets.curation.suggestions.why = 为什么
+journal.window.facets.curation.suggestions.why = 原因
 
 journal.window.facets.curation.text.loading.suggestions = 正在加载建议…
 
@@ -3410,11 +3410,11 @@ journal.window.facets.experiences.shared.left.out = { $quantity ->
 
 journal.window.facets.experiences.shared.state.ok = 已是最新
 
-journal.window.facets.experiences.shared.state.review = 等待你的检查
+journal.window.facets.experiences.shared.state.review = 等待你检查
 
 journal.window.facets.experiences.shared.state.review.body = 你的 journal 向这次经历添加了 { $parts }。在你检查之前，这些内容都不会发给 { $name }。
 
-journal.window.facets.experiences.shared.state.signin = 重新登录
+journal.window.facets.experiences.shared.state.signin = 再次登录
 
 journal.window.facets.experiences.shared.state.signin.body = 登录你用于这条链接的 Atmosphere 账户，以完成分享。
 
@@ -3454,7 +3454,7 @@ journal.window.facets.experiences.sheet.custody = 它从你的 journal 进入你
 
 journal.window.facets.experiences.sheet.custody.hosts = 空间不是端到端加密的。运营你的 Atmosphere 账户的主机的任何人，以及你与之分享的那些人的主机，都可以读取存放在那里的内容，就像他们可以读取你的帖子一样。
 
-journal.window.facets.experiences.sheet.custody.more = 运作方式
+journal.window.facets.experiences.sheet.custody.more = 如何运作
 
 journal.window.facets.experiences.sheet.custody.signed = 你的 journal 自行以你的登录身份写入这条记录。途中没有任何内容经过 sol pbc。
 
@@ -3606,7 +3606,7 @@ journal.window.facets.experiences.tip.schematic.exp.meta = 2 个时刻 · 1 张�
 
 journal.window.facets.experiences.tip.schematic.exp.title = 与邻居的晚餐
 
-journal.window.facets.experiences.tip.schematic.experience = 经历
+journal.window.facets.experiences.tip.schematic.experience = 体验
 
 journal.window.facets.experiences.unhide.error = 无法取消隐藏这次经历。没有任何变化。
 
@@ -3789,16 +3789,16 @@ journal.window.map.count.area = { $quantity ->
 }
 
 journal.window.map.count.day = { $quantity ->
-    *[other] { $count } 天
-}
+   *[other] { $count } 天
+    }
 
 journal.window.map.count.night = { $quantity ->
     *[other] { $count } 晚
 }
 
 journal.window.map.count.reading = { $quantity ->
-    *[other] { $count } 个读数
-}
+   *[other] { $count } 个读数
+    }
 
 journal.window.map.count.record = { $quantity ->
     *[other] { $count } 条记录

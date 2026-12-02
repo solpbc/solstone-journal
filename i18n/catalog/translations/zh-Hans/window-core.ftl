@@ -46,7 +46,7 @@ journal.setup.downloads.speech = 语音识别
 
 journal.setup.downloads.thinking = 本机思考
 
-journal.setup.drive.unsupported = 你的 journal 无法在这个驱动器上运行，因为这个驱动器无法按你的 journal 所需的方式保存文件。改用 mac 格式的驱动器存放你的 journal。
+journal.setup.drive.unsupported = 你的 journal 无法在这个磁盘上运行，因为这个磁盘无法按你的 journal 需要的方式保存文件。为你的 journal 使用 mac 格式的磁盘。
 
 journal.setup.fits.app = 在你选择的每台设备上运行，并收下你分享给它的内容。所有这些都会进入你的 journal。
 
@@ -335,20 +335,20 @@ journal.window.body.accessible.name.empty.day = 空的一天
 journal.window.body.button.label.delete = 删除
 
 journal.window.body.count.day = { $quantity ->
-    *[other] { $count } 天
-}
+   *[other] { $count } 天
+    }
 
 journal.window.body.count.entry = { $quantity ->
-    *[other] { $count } 个条目
-}
+   *[other] { $count } 个条目
+    }
 
 journal.window.body.count.interval = { $quantity ->
     *[other] { $count } 段
 }
 
 journal.window.body.count.reading = { $quantity ->
-    *[other] { $count } 个读数
-}
+   *[other] { $count } 个读数
+    }
 
 journal.window.body.date.clock.afternoon = 下午 { $hour }:{ $minute }
 
@@ -772,11 +772,11 @@ journal.window.body.logged.who.by = 你，在{ $slot1 }{$source} 里
 
 journal.window.body.logged.who.you = 你
 
-journal.window.body.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里。重新加载后再检查。
+journal.window.body.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里了。重新加载以检查。
 
-journal.window.body.message.it.may.already.be.erased.reload = 它可能已经被抹掉。重新加载后再检查。
+journal.window.body.message.it.may.already.be.erased.reload = 它可能已经被抹掉了。重新加载以检查。
 
-journal.window.body.message.it.may.already.be.in.the = 它可能已经在回收站里。重新加载后再检查。
+journal.window.body.message.it.may.already.be.in.the = 它可能已经在回收站里了。重新加载以检查。
 
 journal.window.body.message.it.s.back.in.your.journal = 它已回到你的 journal 里。
 
@@ -890,15 +890,15 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = 移到回收站
 
 journal.window.body.workout.copy.open.trash.open.trash = 打开回收站
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 它现在就会离开你的 journal，而且无法恢复。
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在就会离开你的 journal，先留在回收站，然后被抹掉。在那之前你可以恢复它。
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以恢复它。
 
 journal.window.body.workout.copy.recover.recover = 恢复
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = 在你的 journal 的其他地方，由它生成的活动、摘要和实体不会被抹掉，仍可能提到它。
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = 在你的 journal 的其他地方，由它生成的活动、摘要和实体不会被抹掉，而且仍可能提到它。
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = 在你的 journal 的其他地方，由它生成的活动、摘要和实体会留在原处，仍可能提到它。
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = 在你的 journal 的其他地方，由它生成的活动、摘要和实体会留在原地，而且仍可能提到它。
 
 journal.window.body.workout.delete.name = 删除 { $workout_name }
 
@@ -908,7 +908,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava 的数值: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = 将在 { $erase_day } 抹掉，除非你恢复它。
+journal.window.body.workout.trash.recovers.until.day = 会在 { $erase_day } 被抹掉，除非你恢复它。
 
 journal.window.calendar.note.added = 已添加日程
 
@@ -1014,7 +1014,7 @@ journal.window.chrome.day.zones.part = 这一天的部分时间使用 { $zones }
 
 journal.window.chrome.log.read.failed = 无法读取那份日志。重新加载后再试。
 
-journal.window.chrome.reload.hint = 重新加载后再试。
+journal.window.chrome.reload.hint = 重新加载以重试。
 
 journal.window.chrome.report.action.cancel = 取消
 
@@ -1300,7 +1300,7 @@ journal.window.content.import.book.unknown = 未知的书
 
 journal.window.content.import.duration.min = { $minutes } 分钟
 
-journal.window.content.import.event.untitled = 无标题事件
+journal.window.content.import.event.untitled = 无标题日程
 
 journal.window.content.import.links = 链接: { $links }
 
@@ -1767,7 +1767,7 @@ journal.window.home.integrity.issue.zero.byte = { $quantity ->
 
 journal.window.home.integrity.not.checked.yet = 还没有运行过完整性检查。
 
-journal.window.home.integrity.unavailable = 无法读取最近的完整性检查。
+journal.window.home.integrity.unavailable = 无法读取最近一次完整性检查。
 
 journal.window.home.link.label.all.connections = 全部关联 →
 
@@ -2189,7 +2189,7 @@ journal.window.home.status.device.quiet = { $device } · 已静默 { $age }
 
 journal.window.home.status.device.turned.away = { $device } · 已拒收上传
 
-journal.window.home.status.devices.none = 还没有配对的设备。
+journal.window.home.status.devices.none = 还没有已配对的设备。
 
 journal.window.home.status.devices.pair = 配对设备
 
@@ -2232,28 +2232,28 @@ journal.window.home.text.service.status.is.unavailable = 服务状态不可用�
 journal.window.home.text.the.backup.key.couldn.t.open = 备份密钥无法打开你的备份目的地。在运行状况中检查备份。
 
 journal.window.home.time.ago.day = { $quantity ->
-   *[other] { $count } 天前
-}
+       *[other] { $count } 天前
+    }
 
 journal.window.home.time.ago.hour = { $quantity ->
-   *[other] { $count } 小时前
-}
+       *[other] { $count } 小时前
+    }
 
 journal.window.home.time.ago.minute = { $quantity ->
-   *[other] { $count } 分钟前
-}
+       *[other] { $count } 分钟前
+    }
 
 journal.window.home.time.ago.month = { $quantity ->
-   *[other] { $count } 个月前
-}
+       *[other] { $count } 个月前
+    }
 
 journal.window.home.time.ago.second = { $quantity ->
-   *[other] { $count } 秒前
-}
+       *[other] { $count } 秒前
+    }
 
 journal.window.home.time.ago.week = { $quantity ->
-   *[other] { $count } 周前
-}
+       *[other] { $count } 周前
+    }
 
 journal.window.home.today.activity.count = { $quantity ->
    *[other] { $activity_count } 个活动
@@ -2453,7 +2453,7 @@ journal.window.home.week.day.long.tuesday = 星期二
 
 journal.window.home.week.day.long.wednesday = 星期三
 
-journal.window.home.week.day.open.activities = 在活动里打开
+journal.window.home.week.day.open.activities = 在活动中打开
 
 journal.window.home.week.day.short.fri = 周五
 
@@ -2475,7 +2475,7 @@ journal.window.home.week.days.conjunction = { $leading }{ $slot1 }和{ $slot2 }{
 
 journal.window.home.week.days.from = 从{ $slot1 }{ $days }。
 
-journal.window.home.week.days.heading = 一天一天
+journal.window.home.week.days.heading = 逐日
 
 journal.window.home.week.days.unreadable = 有些来自{ $slot1 }{ $days }{ $slot2 }的内容无法读取。
 
@@ -2501,29 +2501,29 @@ journal.window.home.week.load.failed = 无法加载这一周。重新加载后�
 
 journal.window.home.week.menu.accessible.name = 针对{ $slot1 }{ $day }的更多
 
-journal.window.home.week.month.april = 四月
+journal.window.home.week.month.april = 4月
 
-journal.window.home.week.month.august = 八月
+journal.window.home.week.month.august = 8月
 
-journal.window.home.week.month.december = 十二月
+journal.window.home.week.month.december = 12月
 
-journal.window.home.week.month.february = 二月
+journal.window.home.week.month.february = 2月
 
-journal.window.home.week.month.january = 一月
+journal.window.home.week.month.january = 1月
 
-journal.window.home.week.month.july = 七月
+journal.window.home.week.month.july = 7月
 
-journal.window.home.week.month.june = 六月
+journal.window.home.week.month.june = 6月
 
-journal.window.home.week.month.march = 三月
+journal.window.home.week.month.march = 3月
 
-journal.window.home.week.month.may = 五月
+journal.window.home.week.month.may = 5月
 
-journal.window.home.week.month.november = 十一月
+journal.window.home.week.month.november = 11月
 
-journal.window.home.week.month.october = 十月
+journal.window.home.week.month.october = 10月
 
-journal.window.home.week.month.september = 九月
+journal.window.home.week.month.september = 9月
 
 journal.window.home.week.navigation.next = { $week } →
 
@@ -2579,7 +2579,7 @@ journal.window.home.window.explanation.no.narrative.yet.one.will.appear = 还没
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。
 
-journal.window.home.window.explanation.reload.to.try.again = 重新加载后再试。
+journal.window.home.window.explanation.reload.to.try.again = 重新加载以重试。
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = 服务状态现在不可用。
 
@@ -2599,11 +2599,11 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = 在你的 journal 的第一个晚上之后，你的第一天会显示在这里，不晚于上午 10 点。
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = 你的 journal 的电脑无法运行本机思考
+journal.window.home.window.explanation.your.journal.s.computer.can.t = 你的 journal 所在的电脑无法运行本机思考
 
 journal.window.home.yesterday.activities.heading = 活动
 
-journal.window.home.yesterday.experiences.heading = 体验
+journal.window.home.yesterday.experiences.heading = 经历
 
 journal.window.loading.activities = 正在加载活动…
 
@@ -2621,7 +2621,7 @@ journal.window.loading.health = 正在加载运行状况…
 
 journal.window.loading.home = 正在加载你的一天…
 
-journal.window.loading.import = 正在加载导入内容…
+journal.window.loading.import = 正在加载导入…
 
 journal.window.loading.map = 正在加载地图…
 
@@ -2875,7 +2875,7 @@ journal.window.search.agent.entity.attached = 已关联的实体
 
 journal.window.search.agent.entity.detected = 已检测的实体
 
-journal.window.search.agent.event = 事件
+journal.window.search.agent.event = 日程
 
 journal.window.search.agent.event.transcript = 事件转写
 
@@ -3173,13 +3173,13 @@ journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = 
 
 journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = 也从你的备份中移除它们
 
-journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = 备份已暂停，所以这会在你继续备份之后发生。
+journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = 备份已暂停，所以这会在你继续备份后发生。
 
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = 无法加载这个部分
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = 连不上你的 journal。一些后台更新已暂停。
 
-journal.window.shared.app.window.explanation.reload.to.try.again = 重新加载后再试。
+journal.window.shared.app.window.explanation.reload.to.try.again = 重新加载以重试。
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = 接下来会从你的备份中移除它。
 
@@ -3313,29 +3313,29 @@ journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
     *[other] 无法计数 { $count } 天。仍在尝试。
 }
 
-journal.window.shared.date.nav.months.label.april = 四月
+journal.window.shared.date.nav.months.label.april = 4月
 
-journal.window.shared.date.nav.months.label.august = 八月
+journal.window.shared.date.nav.months.label.august = 8月
 
-journal.window.shared.date.nav.months.label.december = 十二月
+journal.window.shared.date.nav.months.label.december = 12月
 
-journal.window.shared.date.nav.months.label.february = 二月
+journal.window.shared.date.nav.months.label.february = 2月
 
-journal.window.shared.date.nav.months.label.january = 一月
+journal.window.shared.date.nav.months.label.january = 1月
 
-journal.window.shared.date.nav.months.label.july = 七月
+journal.window.shared.date.nav.months.label.july = 7月
 
-journal.window.shared.date.nav.months.label.june = 六月
+journal.window.shared.date.nav.months.label.june = 6月
 
-journal.window.shared.date.nav.months.label.march = 三月
+journal.window.shared.date.nav.months.label.march = 3月
 
 journal.window.shared.date.nav.months.label.may = 五月
 
-journal.window.shared.date.nav.months.label.november = 十一月
+journal.window.shared.date.nav.months.label.november = 11月
 
-journal.window.shared.date.nav.months.label.october = 十月
+journal.window.shared.date.nav.months.label.october = 10月
 
-journal.window.shared.date.nav.months.label.september = 九月
+journal.window.shared.date.nav.months.label.september = 9月
 
 journal.window.shared.date.nav.months.loading = 正在加载各月…
 
@@ -3477,7 +3477,7 @@ journal.window.shared.mount.workspace.button.label.try.again = 重试
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = 无法加载这个部分
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = 重新加载后再试。
+journal.window.shared.mount.workspace.visible.text.reload.to.try.again = 重新加载以重试。
 
 journal.window.shared.question.visible.text.cancel = 取消
 
@@ -3501,7 +3501,7 @@ journal.window.shared.shell.boot.tooltip.connecting = 正在连接
 
 journal.window.shared.shell.boot.visible.text.more = 更多
 
-journal.window.shared.shell.boot.visible.text.reload.to.try.again = 重新加载后再试。
+journal.window.shared.shell.boot.visible.text.reload.to.try.again = 重新加载以重试。
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = 这次会话没有系统消息。
 
@@ -3514,28 +3514,28 @@ journal.window.shared.status.pane.accessible.label.enable.browser.notifications 
 journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = 通知已被阻止。请在浏览器设置中更改
 
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
-    *[other] { $count } 天前
-}
+       *[other] { $count } 天前
+    }
 
 journal.window.shared.status.pane.age.elapsed.hour = { $quantity ->
-    *[other] { $count } 小时前
-}
+       *[other] { $count } 小时前
+    }
 
 journal.window.shared.status.pane.age.elapsed.minute = { $quantity ->
-    *[other] { $count } 分钟前
-}
+       *[other] { $count } 分钟前
+    }
 
 journal.window.shared.status.pane.age.elapsed.month = { $quantity ->
-    *[other] { $count } 个月前
-}
+       *[other] { $count } 个月前
+    }
 
 journal.window.shared.status.pane.age.elapsed.second = { $quantity ->
-    *[other] { $count } 秒前
-}
+       *[other] { $count } 秒前
+    }
 
 journal.window.shared.status.pane.age.elapsed.week = { $quantity ->
-    *[other] { $count } 周前
-}
+       *[other] { $count } 周前
+    }
 
 journal.window.shared.status.pane.automatic.decline = 不用了
 
@@ -3663,7 +3663,7 @@ journal.window.shared.status.pane.version.current.up.to.date = v{ $current_versi
 
 journal.window.shared.status.pane.version.package.repository.link = 从软件包安装。要通过你的系统的更新程序获取更新，添加 solstone 软件源: { $repository_link }
 
-journal.window.shared.status.pane.version.unknown.up.to.date = v未知 · 已是最新
+journal.window.shared.status.pane.version.unknown.up.to.date = v 未知 · 已是最新
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }有可用更新（v{ $available_version }）{ $notice_end }
 
@@ -3847,11 +3847,11 @@ journal.window.shell.state = 状态:
 
 journal.window.shell.status = 状态
 
-journal.window.shell.status.details = journal 状态详情
+journal.window.shell.status.details = journal 状态详细信息
 
 journal.window.shell.status.silent.devices = { $count }{ $slot1 }台设备最近没有添加过
 
-journal.window.shell.technical.details = 技术细节
+journal.window.shell.technical.details = 技术详细信息
 
 journal.window.shell.title = journal
 
@@ -3861,7 +3861,7 @@ journal.window.shell.uptime = 运行时间:
 
 journal.window.shell.version = 版本
 
-journal.window.shell.version.unknown = v未知
+journal.window.shell.version.unknown = v 未知
 
 journal.window.shell.views = 视图
 
@@ -3931,7 +3931,7 @@ journal.window.view.experiences.date.count = { $quantity ->
 
 journal.window.view.experiences.description = 从你的活动中归组出的值得注意的事件和时刻
 
-journal.window.view.experiences.label = 体验
+journal.window.view.experiences.label = 经历
 
 journal.window.view.experiences.source = 由你的 journal 从你的活动归组而成，或由你发起
 
@@ -3993,7 +3993,7 @@ journal.window.view.settings.description = 你的资料、密钥、转写、存�
 
 journal.window.view.settings.label = 设置
 
-journal.window.view.sources.description = 你的设备上一次向你的 journal 添加内容的时间。
+journal.window.view.sources.description = 你的设备上次向你的 journal 添加内容的时间。
 
 journal.window.view.sources.label = 来源
 
@@ -4131,7 +4131,7 @@ journal.window.year.source.or.date.unit.label.activity = 活动
 
 journal.window.year.source.or.date.unit.label.experience = 体验
 
-journal.window.year.source.or.date.unit.label.experiences = 体验
+journal.window.year.source.or.date.unit.label.experiences = 经历
 
 journal.window.year.source.or.date.unit.label.location = 位置
 

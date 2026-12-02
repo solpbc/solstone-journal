@@ -158,13 +158,13 @@ journal.window.backup.copy.action.labels.save.destination = 保存目的地
 
 journal.window.backup.copy.action.labels.save.retention = 保存保留
 
-journal.window.backup.copy.action.labels.start = 开始
+journal.window.backup.copy.action.labels.start = 开始使用
 
 journal.window.backup.copy.action.labels.teardown = 关闭并抹掉备份
 
 journal.window.backup.copy.action.labels.try.again = 重试
 
-journal.window.backup.copy.action.labels.understand = 我明白
+journal.window.backup.copy.action.labels.understand = 我理解
 
 journal.window.backup.copy.action.labels.view.key = 查看恢复密钥
 
@@ -646,7 +646,7 @@ journal.window.backup.copy.phase.labels.degraded = 已恢复，但未验证
 
 journal.window.backup.copy.phase.labels.done = 完成
 
-journal.window.backup.copy.phase.labels.empty = 还没设置
+journal.window.backup.copy.phase.labels.empty = 还没有设置
 
 journal.window.backup.copy.phase.labels.error = 未能完成
 
@@ -772,7 +772,7 @@ journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = 备
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = 未能在那里设置备份。没有保存任何内容。
 
-journal.window.backup.response.backup.refusal.a.required.field.is.missing = 缺少一个必填项。
+journal.window.backup.response.backup.refusal.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = 在你确认恢复密钥之前，无法打开备份。
 
@@ -1879,7 +1879,7 @@ journal.window.import.content.type.image = 图像
 
 journal.window.import.content.type.note = 笔记
 
-journal.window.import.content.type.pdf = PDF
+journal.window.import.content.type.pdf = pdf
 
 journal.window.import.detail.content.attendees = { $quantity ->
    *[other] { $count } 个参与者
@@ -1937,7 +1937,7 @@ journal.window.import.detail.duration.elapsed.minute = { $quantity ->
    *[other] { $count } 分钟
     }
 
-journal.window.import.detail.duration.elapsed.short = 不到 1 分钟
+journal.window.import.detail.duration.elapsed.short = 不到一分钟
 
 journal.window.import.detail.heading.timestamp = 导入: { $date } · { $clock_time }
 
@@ -2277,21 +2277,21 @@ journal.window.import.import.delete.copy.delete.delete = 删除
 
 journal.window.import.import.delete.copy.done.done = 完成
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = 未能抹掉，因为它仍在导入。完成后重试。
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = 这没有被抹掉，因为它仍在导入中。导入完成后重试。
 
-journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 未能抹掉。重试。
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = 你在身体页隐藏的某一天，在再次导入或同步时仍会保持隐藏。
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = 未能移动，因为它仍在导入。完成后重试。
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = 这没有被移动，因为它仍在导入中。导入完成后重试。
 
-journal.window.import.import.delete.copy.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里。重新加载以检查。
+journal.window.import.import.delete.copy.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里了。重新加载以检查。
 
-journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = 它可能已经被抹掉。重新加载以检查。
+journal.window.import.import.delete.copy.message.it.may.already.be.erased.reload = 它可能已经被抹掉了。重新加载以检查。
 
-journal.window.import.import.delete.copy.message.it.may.already.be.in.the = 它可能已经在回收站里。重新加载以检查。
+journal.window.import.import.delete.copy.message.it.may.already.be.in.the = 它可能已经在回收站里了。重新加载以检查。
 
-journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = 它已经回到你的 journal 里。
+journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = 它已回到你的 journal 里。
 
 journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = 它在回收站里。你可以从那里重试。
 
@@ -2299,13 +2299,13 @@ journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = 它�
 
 journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = 它仍在你的 journal 里。
 
-journal.window.import.import.delete.copy.message.they.may.already.be.back.in = 它们可能已经回到你的 journal 里。重新加载以检查。
+journal.window.import.import.delete.copy.message.they.may.already.be.back.in = 它们可能已经回到你的 journal 里了。重新加载以检查。
 
-journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = 它们可能已经被抹掉。重新加载以检查。
+journal.window.import.import.delete.copy.message.they.may.already.be.erased.reload = 它们可能已经被抹掉了。重新加载以检查。
 
-journal.window.import.import.delete.copy.message.they.may.already.be.in.the = 它们可能已经在回收站里。重新加载以检查。
+journal.window.import.import.delete.copy.message.they.may.already.be.in.the = 它们可能已经在回收站里了。重新加载以检查。
 
-journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 它们已经回到你的 journal 里。
+journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 它们已回到你的 journal 里。
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = 它们仍在回收站里。你可以从那里重试。
 
@@ -2315,7 +2315,7 @@ journal.window.import.import.delete.copy.opentrash.open.trash = 打开回收站
 
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = 它留着的任何原始文件
 
-journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 未能移动。重试。
+journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 这没有被移动。重试。
 
 journal.window.import.import.delete.copy.recover.recover = 恢复
 
@@ -2327,17 +2327,17 @@ journal.window.import.import.delete.copy.select.select = 选择
 
 journal.window.import.import.delete.copy.selectall.select.all = 全选
 
-journal.window.import.import.delete.copy.title.couldn.t.erase.those = 未能抹掉那些
+journal.window.import.import.delete.copy.title.couldn.t.erase.those = 无法抹掉那些
 
-journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = 未能把那个移到回收站
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = 无法把它移到回收站
 
-journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = 未能把那些移到回收站
+journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = 无法把它们移到回收站
 
-journal.window.import.import.delete.copy.title.couldn.t.recover.those = 未能恢复那些
+journal.window.import.import.delete.copy.title.couldn.t.recover.those = 无法恢复那些
 
 journal.window.import.import.delete.copy.title.moved.to.the.trash = 已移到回收站
 
-journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = 你的 journal 没有回应
+journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = 你的 journal 没有响应
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = 它迁入的体能训练
 
@@ -2425,7 +2425,7 @@ journal.window.import.link.label.see.when.your.devices.last.added.something = �
 
 journal.window.import.link.label.view.imported.content = 查看已导入的内容
 
-journal.window.import.option.label.all.months = 所有月份
+journal.window.import.option.label.all.months = 全部月份
 
 journal.window.import.option.label.all.sources = 所有来源
 
@@ -2825,7 +2825,7 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这张磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
 
-journal.window.import.response.error.a.required.field.is.missing = 缺少一个必填项。
+journal.window.import.response.error.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.import.response.error.could.not.read.progress = 无法读取导入进度
 
@@ -2879,7 +2879,7 @@ journal.window.import.response.error.this.looks.like.a.strava.download = 这看�
 
 journal.window.import.response.error.your.journal.can.t.open.heic = 你的 journal 无法直接打开 { $slot1 } 或 { $slot2 } 照片。通过你的手机或电脑上的 solstone 应用添加它，或先把它转换成 { $slot3 }。
 
-journal.window.import.response.error.your.journal.couldn.t.finish.that = 你的 journal 未能完成那次删除。重新加载以检查。
+journal.window.import.response.error.your.journal.couldn.t.finish.that = 你的 journal 无法完成那次删除。重新加载以检查。
 
 journal.window.import.response.error.your.journal.couldn.t.move.that = 你的 journal 未能把那个移到回收站，所以没有删除任何内容。
 
@@ -2957,7 +2957,7 @@ journal.window.import.response.preview.embedded.body = { $slot1 } 导出和 { $s
 
 journal.window.import.response.preview.force.day = 注意：这个文件的日期是{ $slot1 }{ $fileday }，上一次导入用的是{ $slot2 }{ $previous }。这次 { $slot3 } 导入将使用{ $slot4 }{ $planned }。不会移动现有的段。{ $slot5 }
 
-journal.window.import.response.removal.set.failed = 你的 journal 未能把它移到回收站。
+journal.window.import.response.removal.set.failed = 你的 journal 无法把它移到回收站。
 
 journal.window.import.response.removal.set.held = { $reason }。
 
@@ -3129,7 +3129,7 @@ journal.window.import.status.stage.storage = 存储
 
 journal.window.import.status.stage.timeout = 超时
 
-journal.window.import.status.status.unavailable = 状态不可用
+journal.window.import.status.status.unavailable = 没有数据
 
 journal.window.import.status.stopped = 已停止
 
@@ -3481,9 +3481,9 @@ journal.window.import.visible.text.start.import = 开始导入
 
 journal.window.import.visible.text.starting = 正在启动
 
-journal.window.import.visible.text.status.unavailable = 状态不可用
+journal.window.import.visible.text.status.unavailable = 没有数据
 
-journal.window.import.visible.text.still.working = 仍在处理…
+journal.window.import.visible.text.still.working = 仍在进行…
 
 journal.window.import.visible.text.the.zip.includes.your.settings.and = 这个 ZIP 包含你的设置和凭据。处理日志、可重建的索引和缓存、锁文件和临时文件不包括在内。合并会保留接收方 journal 的设置和连接。
 
@@ -3993,29 +3993,29 @@ journal.window.stored.event.rrule.every.years = 每 { $interval } 年
 
 journal.window.stored.event.rrule.in.months = { $base }，在 { $months }
 
-journal.window.stored.event.rrule.month.apr = 4 月
+journal.window.stored.event.rrule.month.apr = 4月
 
-journal.window.stored.event.rrule.month.aug = 8 月
+journal.window.stored.event.rrule.month.aug = 8月
 
-journal.window.stored.event.rrule.month.dec = 12 月
+journal.window.stored.event.rrule.month.dec = 12月
 
-journal.window.stored.event.rrule.month.feb = 2 月
+journal.window.stored.event.rrule.month.feb = 2月
 
-journal.window.stored.event.rrule.month.jan = 1 月
+journal.window.stored.event.rrule.month.jan = 1月
 
-journal.window.stored.event.rrule.month.jul = 7 月
+journal.window.stored.event.rrule.month.jul = 7月
 
-journal.window.stored.event.rrule.month.jun = 6 月
+journal.window.stored.event.rrule.month.jun = 6月
 
-journal.window.stored.event.rrule.month.mar = 3 月
+journal.window.stored.event.rrule.month.mar = 3月
 
 journal.window.stored.event.rrule.month.may = 5 月
 
-journal.window.stored.event.rrule.month.nov = 11 月
+journal.window.stored.event.rrule.month.nov = 11月
 
-journal.window.stored.event.rrule.month.oct = 10 月
+journal.window.stored.event.rrule.month.oct = 10月
 
-journal.window.stored.event.rrule.month.sep = 9 月
+journal.window.stored.event.rrule.month.sep = 9月
 
 journal.window.stored.event.rrule.monthly = 每月
 

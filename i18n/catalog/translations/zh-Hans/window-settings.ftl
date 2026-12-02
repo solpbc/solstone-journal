@@ -20,7 +20,7 @@ journal.window.local.access.invalid.open = 说明本机访问是否打开：{ $s
 
 journal.window.local.access.link.expired = 这个链接已被使用，或已经过期。
 
-journal.window.local.access.save.failed = 未能保存你的选择。请重试。
+journal.window.local.access.save.failed = 无法保存你的选择。请重试。
 
 journal.window.local.access.unavailable = 这项选择需要你的 journal 在这台电脑上的专用连接，而它现在没有在运行。在它运行之前，本机访问保持打开。
 
@@ -258,7 +258,7 @@ journal.window.settings.button.label.use.emoji.instead = 改用表情符号
 
 journal.window.settings.button.label.vision = 视觉
 
-journal.window.settings.clues.add.add.back = 加回来
+journal.window.settings.clues.add.add.back = 重新添加
 
 journal.window.settings.clues.add.already.here = 已在 { $facet_name } 中
 
@@ -478,7 +478,7 @@ journal.window.settings.clues.select.done = 完成
 
 journal.window.settings.clues.select.keep.out = 排除
 
-journal.window.settings.clues.select.move = 移到…
+journal.window.settings.clues.select.move = 移动到…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
    *[other] { $other_facet } 的线索（那里 { $total } 条中的 { $other_notes } 条 · 这里 { $here } 条）
@@ -580,7 +580,7 @@ journal.window.settings.config.detail.unknown.section = 未知的部分：{ $slo
 
 journal.window.settings.consent.facet.delete.copy.back.back = 返回
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。过一分钟再试。
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。一分钟后再重试。
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = 删除这个分面
 
@@ -588,7 +588,7 @@ journal.window.settings.consent.facet.delete.copy.cancel.cancel = 取消
 
 journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = 立即抹掉
 
-journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = 它已经不在你的 journal 里。
+journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = 它已不在你的 journal 里。
 
 journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = 你的 journal 至少需要一个未静音的分面。
 
@@ -606,11 +606,11 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = 它为其实体保存的笔记
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里。重新加载以查看。
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里了。重新加载以检查。
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = 它可能已经被抹掉。重新加载以查看。
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = 它可能已经被抹掉了。重新加载以检查。
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = 它可能已经在回收站里。重新加载以查看。
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = 它可能已经在回收站里了。重新加载以检查。
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = 它已回到你的 journal 里。
 
@@ -626,9 +626,9 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = 打开回收站
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = 它现在离开你的 journal，而且无法恢复。
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在离开你的 journal，先留在回收站里，然后被抹掉。在那之前你可以恢复它。
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以恢复它。
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = 恢复
 
@@ -638,7 +638,7 @@ journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = 归入它的段，以及关联到它的实体，仍留在你的 journal 里。你的 journal 其他地方的摘要留在原处，而且仍可能提到它。
 
-journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = 未能把它移到回收站
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = 无法把它移到回收站
 
 journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = 删除这个分面？
 
@@ -662,7 +662,7 @@ journal.window.settings.consent.settings.feedback.yes.open.it = 是，打开
 
 journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = 智能体已经读过的内容会留在它们那里。
 
-journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = 智能体已经读过的内容会留在它那里。
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = 智能体已经读过的任何内容都会留在它那里。
 
 journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = 恢复进行到一半时停住了。你的 journal 会继续尝试把它放回去。
 
@@ -794,7 +794,7 @@ journal.window.settings.consent.trash.copy.screen.screen = 屏幕
 
 journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.things.from.your = 同时从你的备份中移除已抹掉的内容
 
-journal.window.settings.consent.trash.copy.settingmore.how.this.works = 这是如何运作的
+journal.window.settings.consent.trash.copy.settingmore.how.this.works = 如何运作
 
 journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = 每一份含有它的备份都会被改写为不含它，然后在你的存储允许的情况下清掉它占用的空间。没有任何备份丢失，你仍然可以把你的 journal 恢复到其中任意一份。
 
@@ -864,7 +864,7 @@ journal.window.settings.consent.trash.copy.whyonly.why = 原因
 
 journal.window.settings.credentials.environment.unconfigured = { $environment_variable }{ $slot1 }未配置。
 
-journal.window.settings.disclosure.label.how.this.works = 这是如何运作的
+journal.window.settings.disclosure.label.how.this.works = 如何运作
 
 journal.window.settings.disclosure.label.how.to.find.it = 如何找到它
 
@@ -936,7 +936,7 @@ journal.window.settings.facet.mute.toast = 已静音“{ $facet }”。过去的
 
 journal.window.settings.facet.mute.toast.unmute = 取消静音
 
-journal.window.settings.facet.receipt.erase.date = 将在 { $erase_day } 抹掉，除非你恢复它。
+journal.window.settings.facet.receipt.erase.date = 会在 { $erase_day } 被抹掉，除非你恢复它。
 
 journal.window.settings.facet.receipt.erase.failed = 未能抹掉那个分面
 
@@ -984,7 +984,7 @@ journal.window.settings.field.label.color = 颜色
 
 journal.window.settings.field.label.custom.color = 自定义颜色:
 
-journal.window.settings.field.label.description = 说明
+journal.window.settings.field.label.description = 描述
 
 journal.window.settings.field.label.device = 设备
 
@@ -1010,7 +1010,7 @@ journal.window.settings.field.label.keep.audio.with.no.speech = 保留没有语�
 
 journal.window.settings.field.label.keep.originals = 保留原始文件
 
-journal.window.settings.field.label.leave.out.other.voices = 排除其他人的声音
+journal.window.settings.field.label.leave.out.other.voices = 排除其他声音
 
 journal.window.settings.field.label.log.retention = 日志保留期限
 
@@ -1346,7 +1346,7 @@ journal.window.settings.group.label.this.computer = 这台电脑
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = 分面中未找到活动
 
-journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = 这项活动不在这个分面里。
+journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = 那项活动不在这个分面里。
 
 journal.window.settings.http.activity.protected.cannot.remove.always.on.activity = 无法移除始终开启的活动
 
@@ -1358,11 +1358,11 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = 设置配置正忙
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 这些设置现在无法保存，因为它们正忙。过一会儿再试。
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 这些设置现在无法保存，因为它们正忙。稍后再重试。
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = 出了点问题。重试；如果持续出现，查看运行状况仪表盘。
 
-journal.window.settings.http.detail.status = 出了点问题。再试一次；如果反复出现，查看 journal 状态。
+journal.window.settings.http.detail.status = 出了点问题。重试。如果持续发生，查看 journal 状态。
 
 journal.window.settings.http.facet.not.found.facet.not.found = 未找到分面
 
@@ -1378,9 +1378,9 @@ journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one 
 
 journal.window.settings.http.missing.request.body.no.data.provided = 未提供数据
 
-journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 该请求里没有任何数据。
+journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 那个请求里没有数据。
 
-journal.window.settings.http.missing.required.field.a.required.field.is.missing = 缺少一个必填项。
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = 只有这个 journal 的拥有者可以打开它。
 
@@ -1592,7 +1592,7 @@ journal.window.settings.plaud.response.audio.not.ready = { $provider } 里有一
 
 journal.window.settings.plaud.response.auth = { $provider } 不再接受这次登录。再次登录以继续。
 
-journal.window.settings.plaud.response.busy = 你的 journal 正在检查 { $provider }。等它完成后再试。
+journal.window.settings.plaud.response.busy = 你的 journal 已在检查 { $provider }。等它结束后再重试。
 
 journal.window.settings.plaud.response.callback.invalid = 那不是来自 { $provider } 的登录地址。从浏览器地址栏复制完整地址后再试一次。
 
@@ -1628,7 +1628,7 @@ journal.window.settings.redaction.many = { $count }{ $slot1 }条规则
 
 journal.window.settings.redaction.one = { $count }{ $slot1 }条规则
 
-journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } 运营的存储
+journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } 运营的存储空间
 
 journal.window.settings.removal.backup.own.your.own.storage = 你自己的存储
 
@@ -2574,7 +2574,7 @@ journal.window.settings.removal.kind.workout.workout = 体能训练
 
 journal.window.settings.removal.response.action.failure = 你的 journal 未能完成。重新加载回收站以查看。
 
-journal.window.settings.removal.response.busy = 那个正在恢复或抹掉
+journal.window.settings.removal.response.busy = 它已在恢复或抹掉中
 
 journal.window.settings.removal.response.finishing = 它在回收站里，回收站会把它放好
 
@@ -2586,7 +2586,7 @@ journal.window.settings.removal.response.unavailable = 无法更改你的回收�
 
 journal.window.settings.removal.response.unreadable = 无法读取你的回收站。
 
-journal.window.settings.removal.source.audio.archive.audio.archive = 音频归档
+journal.window.settings.removal.source.audio.archive.audio.archive = 音频存档
 
 journal.window.settings.removal.source.audio.audio = 音频
 
@@ -2818,7 +2818,7 @@ journal.window.settings.settings.feedback.loading.icons = 正在加载图标…
 
 journal.window.settings.settings.feedback.maximum.of.rules.allowed = 最多允许 50 条规则
 
-journal.window.settings.settings.feedback.name.is.required = 必须填写名称
+journal.window.settings.settings.feedback.name.is.required = 名称为必填
 
 journal.window.settings.settings.feedback.new.personal.api.key = 新的个人 API 密钥
 
@@ -3712,7 +3712,7 @@ journal.window.settings.visible.text.you.can.change.both.later = 这两项都可
 
 journal.window.settings.visible.text.your.browser.your.programs.and.the = 你的浏览器、你的程序以及你连接的智能体都可以继续正常工作。作为服务、其他账户或在 WSL 中运行的程序将无法连上你的 journal。
 
-journal.window.settings.visible.text.your.choice.could.not.be.saved = 未能保存你的选择。请重试。
+journal.window.settings.visible.text.your.choice.could.not.be.saved = 无法保存你的选择。请重试。
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = 你的法定全名或正式姓名
 
@@ -3782,13 +3782,13 @@ journal.window.settings.vision.detail.unknown.category = 未知类别:{ $slot1 }
 
 journal.window.sources.copy.empty.no.devices.are.paired.yet = 还没有已配对的设备。
 
-journal.window.sources.copy.error.this.didn.t.load = 未能加载。
+journal.window.sources.copy.error.this.didn.t.load = 这个未能加载。
 
 journal.window.sources.copy.import.import.files.from.other.apps = 从其他应用导入文件
 
 journal.window.sources.copy.manage.manage.devices = 管理设备
 
-journal.window.sources.copy.nothing.nothing.added.yet = 还没有添加任何内容
+journal.window.sources.copy.nothing.nothing.added.yet = 还没有添加
 
 journal.window.sources.copy.pair.pair.a.device = 配对设备
 
@@ -3818,7 +3818,7 @@ journal.window.sources.email.choose.estimate.zero = 0 段较早内容 · 0 天�
 
 journal.window.sources.email.choose.folder.cap = Gmail 返回了一个整数邮件数，这可能反映了 IMAP 文件夹上限。如果较早的已发送邮件看起来缺失，请检查 Gmail 设置中的 "Forwarding and POP/IMAP"。
 
-journal.window.sources.email.choose.heading = 选择要导入的内容
+journal.window.sources.email.choose.heading = 选择要进来的内容
 
 journal.window.sources.email.choose.left.out.note = 这些邮件会被自动跳过，不会保留任何邮件内容。
 
@@ -4410,7 +4410,7 @@ journal.window.sources.email.row.attention.unreachable = 现在连不上 Gmail�
 
 journal.window.sources.email.row.bringing.in = 正在导入 { $done } / { $total } 封邮件
 
-journal.window.sources.email.row.choose = 选择要导入的内容
+journal.window.sources.email.row.choose = 选择要进来的内容
 
 journal.window.sources.email.row.connect = 连接电子邮件
 
@@ -4662,7 +4662,7 @@ journal.window.sources.photos.attention.access.nodevice = 你的 iphone 或 ipad
 
 journal.window.sources.photos.attention.album = 你的 journal 无法确认哪些照片是你在 { $device } 上拍摄的，因此已停止照片同步以免遗漏你的照片。请检查是否有 solstone 更新。
 
-journal.window.sources.photos.attention.album.nodevice = 你的 journal 无法确认哪些照片是你拍摄的，因此已停止照片同步以免遗漏你的照片。请检查是否有 solstone 更新。
+journal.window.sources.photos.attention.album.nodevice = 你的 journal 无法确认哪些照片是你拍的，因此照片同步已停止，以免漏掉你的照片。检查是否有 solstone 更新。
 
 journal.window.sources.photos.attention.restricted = { $device } 上的照片权限已被设备限制关闭，因此无法导入新照片。已在你的 journal 中的照片会保留。
 
@@ -4716,7 +4716,7 @@ journal.window.sources.photos.choose.confirm = { $quantity ->
     *[other] 导入 { $count } 张照片
 }
 
-journal.window.sources.photos.choose.heading = 选择要导入的内容
+journal.window.sources.photos.choose.heading = 选择要进来的内容
 
 journal.window.sources.photos.choose.range.count = { $quantity ->
     *[other] { $count } 张照片
@@ -4738,9 +4738,9 @@ journal.window.sources.photos.choose.summary.noearliest = 已在 { $device } 上
 
 journal.window.sources.photos.devices.multi = { $devices } · 自动跳过重复项
 
-journal.window.sources.photos.error.action = 未能完成操作。请重试。
+journal.window.sources.photos.error.action = 没有成功。重试。
 
-journal.window.sources.photos.error.load = 未能加载。
+journal.window.sources.photos.error.load = 这个未能加载。
 
 journal.window.sources.photos.estimate.gloss1 = 每张照片会被描述一次，以便你搜索。
 
@@ -4886,7 +4886,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
     *[other] 已检查 { $done } / { $total } 张照片
 }
 
-journal.window.sources.photos.row.choose = 选择要导入的内容
+journal.window.sources.photos.row.choose = 选择要进来的内容
 
 journal.window.sources.photos.row.follow.status = 在状态中查看较早日期
 
@@ -4914,7 +4914,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
     *[other] 已在检查 { $done } / { $total } 张照片时暂停。目前没有更多照片进来。
 }
 
-journal.window.sources.photos.row.paused.steady = 已暂停。目前没有新照片进来。
+journal.window.sources.photos.row.paused.steady = 已暂停。没有照片正在迁入。
 
 journal.window.sources.photos.row.ready = 在你的 iphone 或 ipad 的 solstone 应用中打开照片以扫描你的图库。
 
@@ -5052,15 +5052,15 @@ journal.window.sources.selective.estimate.thoughts = { $quantity ->
     *[other] 约 { $count } 次思考
 }
 
-journal.window.sources.selective.range.all = 全部内容
+journal.window.sources.selective.range.all = 全部
 
 journal.window.sources.selective.range.all.since = 自 { $month } 起
 
 journal.window.sources.selective.range.already.brought.in = 已导入
 
-journal.window.sources.selective.range.heading = 今天之前的内容
+journal.window.sources.selective.range.heading = 今天之前
 
-journal.window.sources.selective.range.none = 不导入今天之前的内容
+journal.window.sources.selective.range.none = 没有今天之前的内容
 
 journal.window.sources.selective.range.one.year = 过去一年
 
@@ -5144,7 +5144,7 @@ journal.window.support.report.open = 提交报告
 
 journal.window.support.report.review.disclosure = 在这里提交报告，或使用任意错误旁的“报告此问题”。在 journal 打开支持网站之前，你会检查所有内容。
 
-journal.window.support.requests.link = 查看请求进度
+journal.window.support.requests.link = 查看请求
 
 journal.window.system.health.backlog.age.day = { $quantity ->
     *[other] { $count } 天
@@ -5160,7 +5160,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = 已达到 ChatGPT 使用上限。请在 ChatGPT 设置中检查用量和应用限制
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = 某个处理步骤持续失败。请重试
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = 有一个处理步骤一直失败。重试
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = 缺少某项设置。请检查你的 journal 的设置
 
@@ -5176,7 +5176,7 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = �
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = 正在自行修复。请稍后再回来查看
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = 已退出登录 ChatGPT。请在思考页再次登录
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = 已从 ChatGPT 退出登录。在思考页重新登录。
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI 模型把整个回复都花在了思考上。请在思考页尝试其他模型
 
@@ -5184,13 +5184,13 @@ journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retry
 
 journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = 连不上 AI 提供商。请重试
 
-journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = 此 ChatGPT 账户无法用于思考。请在思考页另选一个提供商
+journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = 这个 ChatGPT 账户不能用于思考。在思考页另选一个提供商。
 
 journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = 这一天剩余的内容在精简后仍超出本机模型的承载范围。它将继续重试
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = 正在等待自动重试。暂不需要操作
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = 你的 AI 提供商拒绝了你的密钥。请在思考页检查它
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = 你的 AI 提供商拒绝了你的密钥。在思考页检查它。
 
 journal.window.system.health.backlog.verdict.age.unknown = 由于上次状态更新没有可靠的时间，你的 journal 无法判断是否已跟上。
 

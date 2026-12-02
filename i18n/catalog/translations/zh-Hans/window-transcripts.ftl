@@ -92,7 +92,7 @@ journal.window.health.accessible.name.tasks.loading = 任务: 正在加载
 
 journal.window.health.accessible.name.thinking.loading = 思考: 正在加载
 
-journal.window.health.action.a.required.field.is.missing = 缺少一个必填项。
+journal.window.health.action.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = 从阶段{ $slot1 }{ $stage }{ $slot2 }重试导入将在以后的更新中提供
 
@@ -148,9 +148,9 @@ journal.window.health.backlog.action.process.now = 优先处理这一天
 
 journal.window.health.backlog.action.redo.scratch = 重写已写内容
 
-journal.window.health.backlog.bucket.description = 有些日子会自动重试，另一些需要你帮忙。每一天都显示当前状态。
+journal.window.health.backlog.bucket.description = 有些天会自动重试；另一些需要你帮忙。每一天都显示自己的当前状态。
 
-journal.window.health.backlog.bucket.heading = 需要你帮忙的日子
+journal.window.health.backlog.bucket.heading = 需要帮忙的日子
 
 journal.window.health.backlog.catching.up.day = { $day } 还在跟上 →
 
@@ -338,7 +338,7 @@ journal.window.health.glance.devices.count.many = { $quantity ->
     *[other] { $count } 台设备正在向你的 journal 添加内容。
 }
 
-journal.window.health.glance.devices.empty.no.devices.are.paired.yet = 还没有配对设备。
+journal.window.health.glance.devices.empty.no.devices.are.paired.yet = 还没有已配对的设备。
 
 journal.window.health.glance.devices.failing = { $quantity ->
     *[other] 你的 journal 无法接收来自 { $count } 台设备的上传: { $devices }。
@@ -351,7 +351,7 @@ journal.window.health.glance.devices.pair.pair.a.device = 配对设备 →
 journal.window.health.glance.devices.see.see.your.devices.in.network = 在网络中查看你的设备 →
 
 journal.window.health.glance.devices.silent = { $quantity ->
-    *[other] { $count } 台设备最近没有向你的 journal 添加内容: { $devices }。
+   *[other] 有 { $count } 台设备最近没有向你的 journal 添加内容：{ $devices }。
 }
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = 正在检查你的 journal 的状况…
@@ -366,7 +366,7 @@ journal.window.health.glance.glance.ok.the.journal.s.live.services.and = journal
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = 连不上 journal 的服务。检查你的 journal 是否正在运行。
 
-journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 排队工作的状态目前不可用。
+journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = 有些排队的工作因安全检查而暂留。
 
@@ -452,7 +452,7 @@ journal.window.health.integrity.badge.maintenance = 维护
 
 journal.window.health.integrity.badge.needs.attention = 需要处理
 
-journal.window.health.integrity.badge.not.checked = 还没有检查
+journal.window.health.integrity.badge.not.checked = 尚未检查
 
 journal.window.health.integrity.badge.ok = 运行正常
 
@@ -758,7 +758,7 @@ journal.window.health.local.program.requests = { $quantity ->
     *[other] { $program } · { $count } 次请求 · { $last_seen }
 }
 
-journal.window.health.logs.a.required.field.is.missing = 缺少一个必填项。
+journal.window.health.logs.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.health.logs.errors.count = { $quantity ->
     *[other] { $count } 个错误
@@ -798,7 +798,7 @@ journal.window.health.logs.service.collapsed = { $line_quantity ->
 
 journal.window.health.logs.that.file.couldn.t.be.read = 无法读取那个文件。
 
-journal.window.health.logs.that.file.isn.t.available = 那个文件目前不可用。
+journal.window.health.logs.that.file.isn.t.available = 那个文件不可用。
 
 journal.window.health.logs.that.path.couldn.t.be.used = 那个路径无法使用。
 
@@ -962,7 +962,7 @@ journal.window.health.speech.setup.copy.state.setup.needs.attention = 设置需�
 
 journal.window.health.speech.setup.copy.state.setup.paused = 设置已暂停
 
-journal.window.health.speech.setup.copy.state.status.unavailable = 状态不可用
+journal.window.health.speech.setup.copy.state.status.unavailable = 没有数据
 
 journal.window.health.speech.setup.copy.state.waiting.for.setup = 等待设置
 
@@ -1050,7 +1050,7 @@ journal.window.health.status.screen.locked = 屏幕已锁定
 
 journal.window.health.status.search.updates = 搜索更新
 
-journal.window.health.status.segment = 内容段
+journal.window.health.status.segment = 段
 
 journal.window.health.status.segment.processing = 段处理
 
@@ -1206,7 +1206,7 @@ journal.window.health.visible.text.processing.status.unavailable = 处理状态�
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = 自你的 journal 启动以来，不通过浏览器连接到你的 journal 的程序。这份列表只留在这台电脑上。
 
-journal.window.health.visible.text.queued.work.status.is.unavailable = 排队工作的状态不可用。
+journal.window.health.visible.text.queued.work.status.is.unavailable = 已排队工作的状态不可用。
 
 journal.window.health.visible.text.queues = 队列
 
@@ -1544,11 +1544,11 @@ journal.window.speakers.accessible.name.dismiss = 关闭
 
 journal.window.speakers.accessible.name.find.a.voice.by.name = 按名称查找声音
 
-journal.window.speakers.accessible.name.segments = 内容段
+journal.window.speakers.accessible.name.segments = 段
 
 journal.window.speakers.accessible.name.sort.voices = 声音排序
 
-journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = 缺少一个必填项。
+journal.window.speakers.attribution.attribution.response.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.speakers.attribution.attribution.response.detail.attribution.is.not.medium.confidence = 归属不是中等置信度
 
@@ -1736,7 +1736,7 @@ journal.window.speakers.copy.overview.card.last.heard.prefix = 最近出现在�
 
 journal.window.speakers.copy.overview.card.samples.label = 样本
 
-journal.window.speakers.copy.overview.card.segments.label = 内容段
+journal.window.speakers.copy.overview.card.segments.label = 段
 
 journal.window.speakers.copy.overview.card.streams.prefix = 数据流
 
@@ -2068,7 +2068,7 @@ journal.window.speakers.error.change.recoverable = 该说话人更改没有完�
 
 journal.window.speakers.error.change.repair.required = 该说话人更改中途停止，目前无法完成。
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = 配置的拥有者身份未获准入
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = 已配置的拥有者身份未获准入
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = 嵌入向量与拥有者声音过于相似；无法保存
 
@@ -2162,7 +2162,7 @@ journal.window.speakers.known.show.all.count = { $count_quantity ->
     *[other] 显示全部 { $count } 个声音
 }
 
-journal.window.speakers.media.error.file.not.found = 那个文件目前不可用。
+journal.window.speakers.media.error.file.not.found = 那个文件不可用。
 
 journal.window.speakers.media.error.invalid.path = 那个路径无法使用。
 
@@ -2266,9 +2266,9 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = 感知状态不是候选状态
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = 候选版本不匹配或代次已过时
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = 候选版本不匹配或代已过期
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = 配置的拥有者身份未获准入
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = 已配置的拥有者身份未获准入
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = 日期格式无效
 
@@ -2280,7 +2280,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.availa
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = 未提供数据
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = 尚未保存拥有者声音
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = 没有已保存的拥有者声音
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = 拥有者声音构建失败
 
@@ -2294,7 +2294,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.w
 
 journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = 拥有者质心已存在。运行 { $slot1 } 以根据当前的手动标签刷新它。
 
-journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = 缺少一个必填项。
+journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid = 来源名称无效。
 
@@ -2361,8 +2361,8 @@ journal.window.speakers.segment.meeting.matching.prompt = { $count_quantity ->
 }
 
 journal.window.speakers.segment.review.badge = { $quantity ->
-    *[other] { $count } 项待检查
-}
+       *[other] { $count } 个待检查
+    }
 
 journal.window.speakers.segment.speaker.count = { $count_quantity ->
     *[other] { $count } 位说话人
@@ -2450,7 +2450,7 @@ journal.window.speakers.visible.text.select.a.segment.from.the.list = 从列表�
 
 journal.window.speakers.visible.text.speakers.haven.t.been.identified.yet = 还没有识别出说话人。指定几个句子以改善声音匹配。
 
-journal.window.speakers.visible.text.unassigned = 未指定
+journal.window.speakers.visible.text.unassigned = 未分配
 
 journal.window.speakers.visible.text.unknown.speaker = 未知说话人
 
@@ -2792,19 +2792,19 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = 如果其中包括某次导入的最后几个段，那么该导入、它保留的任何文件以及它在回收站里的任何段也会一并被抹掉。
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = 检测到的实体也会去掉它们，来自它们的任何声音样本也会从你的已知声音中移除。你正在照管的实体不会被抹掉，你的 journal 写下的有关它们的内容仍可能提到它们。
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = 识别出的实体也会去掉它们，来自它们的任何声音样本都会离开你的已知声音。你正在照管的实体不会被抹掉，你的 journal 写下的关于它们的内容仍可能提到它们。
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = 这会抹掉每个段各自的：
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = 立即抹掉
 
-journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = 它们会立即离开你的 journal，且无法恢复。
+journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = 它们现在会离开你的 journal，而且无法恢复。
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = 由它们生成的活动会立即去掉它们，这些天和周的已写内容会从搜索中移除。然后你的 journal 会用你选定的思考方式，根据留下的内容重新撰写它们。
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = 由它们生成的活动现在会去掉它们，它们的日与周的写成文字会离开搜索。然后你的 journal 会用你选择的思考，根据剩下的内容重新写它们。
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = 检测到的实体也会去掉它，来自它的任何声音样本也会从你的已知声音中移除。你正在照管的实体会保留，你的 journal 写下的有关它们的内容仍可能提到它。
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = 识别出的实体也会去掉它，来自它的任何声音样本都会离开你的已知声音。你正在照管的实体会留下，你的 journal 写下的关于它们的内容仍可能提到它。
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = 检测到的实体也会去掉它，来自它的任何声音样本也会从你的已知声音中移除。你正在照管的实体不会被抹掉，你的 journal 写下的有关它们的内容仍可能提到它。
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = 识别出的实体也会去掉它，来自它的任何声音样本都会离开你的已知声音。你正在照管的实体不会被抹掉，你的 journal 写下的关于它们的内容仍可能提到它。
 
 journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = 这会抹掉这个段自己的：
 
@@ -2814,7 +2814,7 @@ journal.window.transcripts.consent.trash.copy.location.location = 位置
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = 对应导入保留的文件仍留在你的 journal 里，因为还有其他段来自这些文件。要移除它们，删除该导入。
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = 它们在回收站里的原始媒体也会一并被抹掉。
+journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = 它们在回收站里的原始媒体会和它们一起被抹掉。
 
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 那些导入在回收站里的另外 1 个段也会一并被抹掉。
 
@@ -2826,13 +2826,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = 如果其中包括某次导入的最后几个段，那么该导入和它保留的任何文件也会随它们一起移到回收站。
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = 检测到的实体也会去掉它们，来自它们的任何声音样本也会从你的已知声音中移除。你正在照管的实体会保留，你的 journal 写下的有关它们的内容仍可能提到它们。
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = 识别出的实体也会去掉它们，来自它们的任何声音样本都会离开你的已知声音。你正在照管的实体会留下，你的 journal 写下的关于它们的内容仍可能提到它们。
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = 这会移动每个段各自的：
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = 它们会立即离开你的 journal，在回收站里等待，之后被抹掉。在此之前你可以逐个恢复。
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = 它们现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以逐个恢复它们。
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = 由它们生成的活动会立即去掉它们，这些天和周的已写内容会从搜索中移除。然后你的 journal 会用你选定的思考方式，根据留下的内容重新撰写它们。
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = 由它们生成的活动现在会去掉它们，它们的日与周的写成文字会离开搜索。然后你的 journal 会用你选择的思考，根据剩下的内容重新写它们。
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = 移到回收站
 
@@ -2844,7 +2844,7 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = �
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = 它是对应导入的最后一个段，因此它保留的文件和你在导入历史里的这一行也会随它一起移到回收站。
 
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = 它在回收站里的原始媒体也会一并被抹掉。
+journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 次导入保留的文件仍留在你的 journal 里，因为还有其他段来自它。要移除它，在导入页删除该导入。
 
@@ -2866,9 +2866,9 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = 打�
 
 journal.window.transcripts.consent.trash.copy.photo.photo = 照片
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = 它会立即离开你的 journal，且无法恢复。
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = 它会立即离开你的 journal，在回收站里等待，之后被抹掉。在此之前你可以恢复它。
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以恢复它。
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = 屏幕帧
 
@@ -3332,7 +3332,7 @@ journal.window.transcripts.photo.copy.pending = 这张照片还没有生成描�
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = 无法为这张照片生成描述。照片仍留在你的 journal 里。
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = 照片中没有日期 · 按导入时间归位
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = 照片里没有日期 · 按导入时间放置
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = 照片查看器
 
@@ -3368,7 +3368,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = �
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = 原始媒体已不再可用
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = 指定某一行是谁说的需要拥有者
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = 说明一行是谁说的需要拥有者
 
 journal.window.transcripts.response.detail.segment.directory.not.found = 找不到段目录
 
@@ -3378,7 +3378,7 @@ journal.window.transcripts.response.detail.segment.not.found = 找不到段
 
 journal.window.transcripts.response.detail.source.and.sentence.id.name.the = source 和 { $slot1 } 共同指定该行
 
-journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = speaker 为 { $slot1 }、{ $slot2 } 或 { $slot3 }
+journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = speaker 是 { $slot1 }、{ $slot2 } 或 { $slot3 }
 
 journal.window.transcripts.response.detail.the.delete.task.stopped = 删除任务已停止
 
@@ -3408,11 +3408,11 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = 这�
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = 这一天无法使用。
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = 无法读取该删除请求，因此没有删除任何内容。
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = 无法读取那次删除，所以没有删除任何内容。
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = 无法读取那个文件。
 
-journal.window.transcripts.response.error.that.file.isn.t.available = 那个文件目前不可用。
+journal.window.transcripts.response.error.that.file.isn.t.available = 那个文件不可用。
 
 journal.window.transcripts.response.error.that.month.couldn.t.be.used = 这个月无法使用。
 
@@ -3432,7 +3432,7 @@ journal.window.transcripts.response.error.who.said.that.line.couldn.t = 无法�
 
 journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = 你的 journal 无法完成那次删除。重新加载以检查。
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = 你的 journal 无法将其移到回收站，因此没有删除任何内容。
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = 你的 journal 未能把那个移到回收站，所以没有删除任何内容。
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = 你的 journal 无法将其移到回收站。
 
@@ -3570,7 +3570,7 @@ journal.window.transcripts.speaker.copy.line.only.body = 你的回答仅适用�
 
 journal.window.transcripts.speaker.copy.line.only.link = 说话人
 
-journal.window.transcripts.speaker.copy.line.owner = 你的 journal 还不知道哪个人是你，因此无法将行标记为你的。
+journal.window.transcripts.speaker.copy.line.owner = 你的 journal 还不知道哪个人是你，所以无法把行标成你的。
 
 journal.window.transcripts.speaker.copy.line.person = 无法选择那个人。选其他人，或选你不认识的人。
 
@@ -3604,11 +3604,11 @@ journal.window.transcripts.speaker.copy.picker.no.results = 没有匹配的人
 
 journal.window.transcripts.speaker.copy.picker.owner = 我
 
-journal.window.transcripts.speaker.copy.picker.search.placeholder = 查找某人
+journal.window.transcripts.speaker.copy.picker.search.placeholder = 查找人
 
 journal.window.transcripts.speaker.copy.picker.title = 选择说话人
 
-journal.window.transcripts.speaker.copy.picker.unknown = 我不认识的人
+journal.window.transcripts.speaker.copy.picker.unknown = 一个我不认识的人
 
 journal.window.transcripts.speaker.copy.propagation.dismiss = 关闭
 
@@ -3722,7 +3722,7 @@ journal.window.transcripts.status.text.raw.json = 原始 { $slot1 }
 
 journal.window.transcripts.status.text.screen.image = 屏幕图像
 
-journal.window.transcripts.status.text.untitled.event = 未命名日程
+journal.window.transcripts.status.text.untitled.event = 无标题日程
 
 journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = 结束时间必须晚于开始时间。
 
@@ -3820,7 +3820,7 @@ journal.window.transcripts.tooltip.previous.frame.left.arrow = 上一帧（左�
 
 journal.window.transcripts.trash.copy.back.back = 返回
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = 它已经在移动或抹掉中。过一分钟重新加载以检查。
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = 这已经在被移动或抹掉。过一分钟重新加载以检查。
 
 journal.window.transcripts.trash.copy.cancel.cancel = 取消
 
@@ -3868,24 +3868,24 @@ journal.window.transcripts.trash.copy.select.select = 选择
 
 journal.window.transcripts.trash.copy.selectall.select.all = 全选
 
-journal.window.transcripts.trash.copy.title.couldn.t.erase.those = 无法抹掉这些内容
+journal.window.transcripts.trash.copy.title.couldn.t.erase.those = 无法抹掉那些
 
-journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the = 无法将其移到回收站
+journal.window.transcripts.trash.copy.title.couldn.t.move.that.to.the = 无法把它移到回收站
 
-journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = 无法将这些内容移到回收站
+journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = 无法把它们移到回收站
 
-journal.window.transcripts.trash.copy.title.couldn.t.recover.those = 无法恢复这些内容
+journal.window.transcripts.trash.copy.title.couldn.t.recover.those = 无法恢复那些
 
 journal.window.transcripts.trash.copy.title.moved.to.the.trash = 已移到回收站
 
 journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = 你的 journal 没有响应
 
 journal.window.transcripts.trash.receipt.erase.none.help = { $remaining_quantity ->
-    *[other] 在下方或回收站里查找。
+    *[other] 在下面或回收站里查找它们。
 }
 
 journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quantity ->
-    *[other] 其余内容没有被抹掉。在下方或回收站里查找。
+    *[other] 其余的没有被抹掉。在下面或回收站里查找它们。
 }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
@@ -3915,7 +3915,7 @@ journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantit
 }
 
 journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
-    *[other] 其余内容仍在回收站里。你可以从那里重试。
+    *[other] 其余的仍在回收站里。你可以从那里重试。
 }
 
 journal.window.transcripts.trash.receipt.segment.erase.date = 除非你恢复它，否则将在 { $erase_date } 被抹掉。
