@@ -24,7 +24,8 @@
       "apple_health",
       "oura",
       "strava",
-      "evernote"
+      "evernote",
+      "apple_notes"
     ],
     "why_it_matters": "six importers claim *.zip, so insertion order decides which one receives an owner's archive. A hash-ordered native registry routes zips nondeterministically.",
     "patterns_claimed_by_more_than_one": {
@@ -100,6 +101,10 @@
     ],
     [
       "evernote",
+      "native"
+    ],
+    [
+      "apple_notes",
       "native"
     ]
   ],

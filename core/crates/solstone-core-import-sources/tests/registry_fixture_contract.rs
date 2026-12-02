@@ -36,8 +36,18 @@ fn registry_and_auxiliary_grammar_match_the_frozen_fixture_contract() {
     assert_eq!(file_names, ORDERED_FILE_IMPORTER_NAMES);
     assert!(file_names.contains(&"journal_archive"));
 
+    // Apple Notes archives arrive only from the macOS app, so `--list-importers` leaves them out.
+    let listed_names = file_names
+        .iter()
+        .copied()
+        .filter(|name| *name != "apple_notes")
+        .collect::<Vec<_>>();
     let importer_rows = grammar["importers"].as_array().unwrap();
-    assert_eq!(importer_rows.len(), file_registry.len());
+    let importer_names = importer_rows
+        .iter()
+        .map(|row| row["name"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(importer_names, listed_names);
     for row in importer_rows {
         assert_key_set(
             row,
