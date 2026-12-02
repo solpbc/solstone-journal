@@ -3457,7 +3457,10 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
     if (p.kind === 'local_thinking_pressure') {
       setText('thinkingPressureHeading', window.JournalI18n.render('journal.window.thinking.pressure.local.heading'));
-      setText('thinkingPressureBody', window.JournalI18n.render('journal.window.thinking.pressure.local.body'));
+      const bodyKey = p.cause === 'gpu-allocation-failed'
+        ? 'journal.window.thinking.pressure.local.body.gpu'
+        : 'journal.window.thinking.pressure.local.body';
+      setText('thinkingPressureBody', window.JournalI18n.render(bodyKey));
       writeText(primary, window.JournalI18n.render('journal.window.thinking.pressure.local.primary'));
       writeAttr(primary, 'data-pressure-action', 'schedule-off-hours');
       writeHidden(primary, false);

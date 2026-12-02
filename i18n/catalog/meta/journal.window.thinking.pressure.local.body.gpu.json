@@ -1,0 +1,16 @@
+{
+  "description": "Banner body when local thinking could not start because the GPU lacked enough available memory.",
+  "context": "Journal window, thinking view passive recovery banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cfc8c8c04432fdd55c1e440fc7684e01dd4bb84223c060aec5ba001ee1d59c3b",
+  "max_length": 322,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

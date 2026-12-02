@@ -522,9 +522,10 @@ mod tests {
     #[test]
     fn discovery_cache_rename_cancelled_while_blocked_does_not_publish() {
         use std::collections::BTreeMap;
-        use std::sync::Arc;
-        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, Condvar, Mutex};
         use std::thread;
+        use std::time::Duration;
 
         let root = tempfile::tempdir().expect("temp journal");
         let awareness = root.path().join("awareness");
@@ -532,38 +533,53 @@ mod tests {
         let cache = awareness.join("discovery_clusters.json");
         std::fs::write(&cache, b"OLD\n").unwrap();
         let calls = Arc::new(AtomicUsize::new(0));
-        let entered = Arc::new(AtomicBool::new(false));
-        let release = Arc::new(AtomicBool::new(false));
+        let sync = Arc::new((Mutex::new((false, false)), Condvar::new()));
         let calls_flag = Arc::clone(&calls);
-        let entered_flag = Arc::clone(&entered);
-        let release_flag = Arc::clone(&release);
+        let sync_worker = Arc::clone(&sync);
         let journal = root.path().to_path_buf();
+        struct ReleaseOnDrop(Arc<(Mutex<(bool, bool)>, Condvar)>);
+        impl Drop for ReleaseOnDrop {
+            fn drop(&mut self) {
+                self.0.0.lock().unwrap().1 = true;
+                self.0.1.notify_all();
+            }
+        }
+        let _release_guard = ReleaseOnDrop(Arc::clone(&sync));
         let worker = thread::spawn(move || {
             super::write_discovery_cache(&journal, &BTreeMap::new(), &|| {
                 let seen = calls_flag.fetch_add(1, Ordering::AcqRel);
                 if seen >= 2 {
-                    entered_flag.store(true, Ordering::Release);
-                    while !release_flag.load(Ordering::Acquire) {
-                        thread::yield_now();
-                    }
+                    let (lock, cv) = &*sync_worker;
+                    let mut state = lock.lock().unwrap();
+                    state.0 = true;
+                    cv.notify_all();
+                    let (state, result) = cv
+                        .wait_timeout_while(state, Duration::from_secs(10), |s| !s.1)
+                        .unwrap();
+                    assert!(state.1 && !result.timed_out(), "release signal timed out");
                     return Err("stopped".into());
                 }
                 Ok(())
             })
         });
-        for _ in 0..1_000_000 {
-            if entered.load(Ordering::Acquire) {
-                break;
-            }
-            thread::yield_now();
+        {
+            let (lock, cv) = &*sync;
+            let state = lock.lock().unwrap();
+            let (state, result) = cv
+                .wait_timeout_while(state, Duration::from_secs(10), |s| !s.0)
+                .unwrap();
+            assert!(
+                state.0 && !result.timed_out(),
+                "rename checkpoint never started; calls={}",
+                calls.load(Ordering::Acquire)
+            );
         }
-        assert!(
-            entered.load(Ordering::Acquire),
-            "rename checkpoint never started; calls={}",
-            calls.load(Ordering::Acquire)
-        );
         assert_eq!(std::fs::read(&cache).unwrap(), b"OLD\n");
-        release.store(true, Ordering::Release);
+        {
+            let (lock, cv) = &*sync;
+            lock.lock().unwrap().1 = true;
+            cv.notify_all();
+        }
         let error = worker.join().unwrap().unwrap_err();
         assert!(error.contains("stopped"), "{error}");
         assert_eq!(std::fs::read(&cache).unwrap(), b"OLD\n");

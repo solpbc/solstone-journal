@@ -21,6 +21,46 @@ use std::{
 };
 
 pub type PassResult<T> = Result<T, String>;
+
+/// Typed outcome for face backfill passes so callers distinguish deterministic
+/// missing-frame recordings from cancellations and retryable errors.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FacePassError {
+    Cancelled,
+    MissingFrames { decode_failed: bool },
+    Other(String),
+}
+
+impl std::fmt::Display for FacePassError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Cancelled => f.write_str("face pass cancelled"),
+            Self::MissingFrames {
+                decode_failed: false,
+            } => f.write_str("meeting frames missing from raw recording (reached clean EOF)"),
+            Self::MissingFrames {
+                decode_failed: true,
+            } => {
+                f.write_str("meeting frames missing from raw recording (bitstream decode failure)")
+            }
+            Self::Other(message) => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for FacePassError {}
+
+impl From<String> for FacePassError {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
+
+impl From<&str> for FacePassError {
+    fn from(message: &str) -> Self {
+        Self::Other(message.to_owned())
+    }
+}
 pub const SCHEMA_VERSION: u32 = 1;
 pub const WIDTH: usize = 128;
 
@@ -569,7 +609,7 @@ pub fn run_segment(
 ) -> PassResult<PassStats> {
     let resolver = screen_ocr::InstalledHelperResolver;
     let mut ocr = screen_ocr::ResolvedWorkerFactory::new(&resolver);
-    run_segment_with_ocr(
+    run_segment_with_ocr_classified(
         journal,
         video,
         screen,
@@ -578,6 +618,7 @@ pub fn run_segment(
         Default::default(),
         None,
     )
+    .map_err(|e| e.to_string())
 }
 
 /// Backfill yields immediately to a producer holding this source's claim.
@@ -587,10 +628,10 @@ pub fn run_segment_with_lease(
     screen: &Path,
     stop: &dyn Fn() -> bool,
     lease: solstone_core_segment::face_backfill::ModelLease,
-) -> PassResult<PassStats> {
+) -> Result<PassStats, FacePassError> {
     let resolver = screen_ocr::InstalledHelperResolver;
     let mut ocr = screen_ocr::ResolvedWorkerFactory::new(&resolver);
-    run_segment_with_ocr(
+    run_segment_with_ocr_classified(
         journal,
         video,
         screen,
@@ -621,7 +662,7 @@ pub fn run_segment_using_payload(
 ) -> PassResult<PassStats> {
     let resolver = screen_ocr::InstalledHelperResolver;
     let mut ocr = screen_ocr::ResolvedWorkerFactory::from_executable(&resolver, executable)?;
-    run_segment_with_ocr(
+    run_segment_with_ocr_classified(
         journal,
         video,
         screen,
@@ -630,9 +671,18 @@ pub fn run_segment_using_payload(
         Default::default(),
         None,
     )
+    .map_err(|e| e.to_string())
 }
 
-fn run_segment_with_ocr(
+fn map_io_error(error: io::Error, observed_cancel: &std::cell::Cell<bool>) -> FacePassError {
+    if observed_cancel.get() || crate::publication::is_cancelled(&error) {
+        FacePassError::Cancelled
+    } else {
+        FacePassError::Other(error.to_string())
+    }
+}
+
+fn run_segment_with_ocr_classified(
     journal: &Path,
     video: &Path,
     screen: &Path,
@@ -640,23 +690,36 @@ fn run_segment_with_ocr(
     stop: &dyn Fn() -> bool,
     lock_options: solstone_core_journal_io::LockOptions,
     lease: Option<solstone_core_segment::face_backfill::ModelLease>,
-) -> PassResult<PassStats> {
+) -> Result<PassStats, FacePassError> {
+    let observed_cancel = std::cell::Cell::new(false);
+    let stop = &|| {
+        if stop() {
+            observed_cancel.set(true);
+        }
+        observed_cancel.get()
+    };
     if !enabled(journal)? {
         return Ok(PassStats::default());
     }
     if video.with_extension("jsonl") != screen {
-        return Err("screen JSONL must be the recording's sibling".into());
+        return Err(FacePassError::Other(
+            "screen JSONL must be the recording's sibling".into(),
+        ));
     }
-    let claims =
-        OutputClaims::acquire([screen.to_owned()], lock_options).map_err(|e| e.to_string())?;
-    let input =
-        InputObservation::capture_checked(&claims, video, stop).map_err(|e| e.to_string())?;
-    let screen_input =
-        InputObservation::capture_checked(&claims, screen, stop).map_err(|e| e.to_string())?;
+    let claims = OutputClaims::acquire([screen.to_owned()], lock_options)
+        .map_err(|e| FacePassError::Other(e.to_string()))?;
+    let input = InputObservation::capture_checked(&claims, video, stop)
+        .map_err(|e| map_io_error(e, &observed_cancel))?;
+    let screen_input = InputObservation::capture_checked(&claims, screen, stop)
+        .map_err(|e| map_io_error(e, &observed_cancel))?;
     let mut wanted = BTreeMap::new();
-    for line in BufReader::new(fs::File::open(screen).map_err(|e| e.to_string())?).lines() {
+    for line in
+        BufReader::new(fs::File::open(screen).map_err(|e| FacePassError::Other(e.to_string()))?)
+            .lines()
+    {
         let row: Value =
-            serde_json::from_str(&line.map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+            serde_json::from_str(&line.map_err(|e| FacePassError::Other(e.to_string()))?)
+                .map_err(|e| FacePassError::Other(e.to_string()))?;
         if row
             .pointer("/content/meeting/participants")
             .and_then(Value::as_array)
@@ -685,7 +748,7 @@ fn run_segment_with_ocr(
             start_reference: None,
         };
         let mut pull = crate::decode::FramePull::open(video, config, true)
-            .map_err(|_| "could not decode recording")?;
+            .map_err(|_| FacePassError::Other("could not decode recording".into()))?;
         pull.select_native_frames(wanted.keys().copied().collect());
         loop {
             match pull.next(stop) {
@@ -697,32 +760,53 @@ fn run_segment_with_ocr(
                     // screen readings. Keep the note's timestamp: older readings
                     // can use a different timeline from the current decoder.
                     pass.add_frame(&row, &frame.png, cached.as_ref(), ocr)
-                        .map_err(|e| e.to_string())?;
+                        .map_err(|e| FacePassError::Other(e.to_string()))?;
                     if wanted.is_empty() {
                         break;
                     }
                 }
                 crate::decode::PullNext::Done => break,
-                crate::decode::PullNext::Cancelled => return Err("face pass cancelled".into()),
+                crate::decode::PullNext::Cancelled => return Err(FacePassError::Cancelled),
             }
         }
         if !wanted.is_empty() {
-            return Err("meeting frames missing from raw recording".into());
+            if observed_cancel.get() {
+                return Err(FacePassError::Cancelled);
+            }
+            return match pull.failure_kind() {
+                None => Err(FacePassError::MissingFrames {
+                    decode_failed: false,
+                }),
+                Some(crate::decode::PullFailureKind::Bitstream) => {
+                    Err(FacePassError::MissingFrames {
+                        decode_failed: true,
+                    })
+                }
+                Some(crate::decode::PullFailureKind::Transient) => Err(FacePassError::Other(
+                    "transient decode error while reading raw recording".into(),
+                )),
+            };
         }
     }
-    let prepared = pass.prepare(video, stop).map_err(|e| e.to_string())?;
+    let prepared = pass
+        .prepare(video, stop)
+        .map_err(|e| map_io_error(e, &observed_cancel))?;
     drop(
         screen_input
             .commit_checked(&claims, stop)
-            .map_err(|e| e.to_string())?,
+            .map_err(|e| map_io_error(e, &observed_cancel))?,
     );
     let commit = input
         .commit_checked(&claims, stop)
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| map_io_error(e, &observed_cancel))?;
     if !enabled(journal)? {
-        return Err("faces disabled during face pass".into());
+        return Err(FacePassError::Other(
+            "faces disabled during face pass".into(),
+        ));
     }
-    prepared.install(&commit).map_err(|e| e.to_string())?;
+    prepared
+        .install(&commit)
+        .map_err(|e| map_io_error(e, &observed_cancel))?;
     Ok(pass.stats)
 }
 
@@ -1205,7 +1289,7 @@ pub(crate) mod tests {
         };
         let replay = || {
             with_models(false, || {
-                run_segment_with_ocr(
+                run_segment_with_ocr_classified(
                     journal.path(),
                     &raw,
                     &screen,
@@ -1236,15 +1320,83 @@ pub(crate) mod tests {
         }
         // A malformed note or absent ordinal must never replace good evidence.
         let accepted = fs::read(sidecar_path(&raw)).unwrap();
-        for notes in [
-            row(requested.frame_id, Value::Null),
-            row(u64::MAX, json!(0.)),
-        ] {
-            fs::write(&screen, &notes).unwrap();
-            assert!(replay().is_err());
-            assert_eq!(fs::read(sidecar_path(&raw)).unwrap(), accepted);
-            assert_eq!(fs::read_to_string(&screen).unwrap(), notes);
+        fs::write(&screen, row(requested.frame_id, Value::Null)).unwrap();
+        assert!(matches!(replay(), Err(FacePassError::Other(_))));
+        assert_eq!(fs::read(sidecar_path(&raw)).unwrap(), accepted);
+        assert_eq!(
+            fs::read_to_string(&screen).unwrap(),
+            row(requested.frame_id, Value::Null)
+        );
+
+        // An ordinal beyond clean EOF is a deterministic MissingFrames(decode_failed: false).
+        let beyond_eof = row(u64::MAX, json!(0.));
+        fs::write(&screen, &beyond_eof).unwrap();
+        assert_eq!(
+            replay().unwrap_err(),
+            FacePassError::MissingFrames {
+                decode_failed: false
+            }
+        );
+        assert_eq!(fs::read(sidecar_path(&raw)).unwrap(), accepted);
+        assert_eq!(fs::read_to_string(&screen).unwrap(), beyond_eof);
+
+        // One-shot cancellation returns FacePassError::Cancelled both during input
+        // observation and during FramePull decoding, even after stop() clears.
+        for fire_on_call in [1_usize, 3_usize] {
+            let calls = std::cell::Cell::new(0_usize);
+            let cancelled_err = with_models(false, || {
+                run_segment_with_ocr_classified(
+                    journal.path(),
+                    &raw,
+                    &screen,
+                    &mut NoText,
+                    &|| {
+                        let next = calls.get() + 1;
+                        calls.set(next);
+                        next == fire_on_call
+                    },
+                    Default::default(),
+                    None,
+                )
+            })
+            .unwrap_err();
+            assert_eq!(
+                cancelled_err,
+                FacePassError::Cancelled,
+                "fire_on_call={fire_on_call}"
+            );
         }
+
+        // An unreadable container fails FramePull::open and remains retryable Other(_).
+        let broken_raw = journal.path().join("broken.webm");
+        let broken_screen = broken_raw.with_extension("jsonl");
+        fs::write(&broken_raw, b"not-a-valid-container").unwrap();
+        fs::write(&broken_screen, &beyond_eof).unwrap();
+        let open_err = with_models(false, || {
+            run_segment_with_ocr_classified(
+                journal.path(),
+                &broken_raw,
+                &broken_screen,
+                &mut NoText,
+                &|| false,
+                Default::default(),
+                None,
+            )
+        })
+        .unwrap_err();
+        assert!(matches!(open_err, FacePassError::Other(_)), "{open_err:?}");
+
+        // Mid-stream packet read error classification: InvalidData -> Bitstream, OS I/O -> Transient.
+        assert_eq!(
+            crate::decode::classify_packet_read_error(&ffmpeg_next::Error::InvalidData),
+            crate::decode::PullFailureKind::Bitstream
+        );
+        assert_eq!(
+            crate::decode::classify_packet_read_error(&ffmpeg_next::Error::Other {
+                errno: ffmpeg_next::error::EAGAIN
+            }),
+            crate::decode::PullFailureKind::Transient
+        );
     }
 
     #[cfg(feature = "full-tests")]

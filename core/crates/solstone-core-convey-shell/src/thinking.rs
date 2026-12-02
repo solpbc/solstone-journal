@@ -827,6 +827,7 @@ fn observe_thinking_pressure_at(
                 .map(format_pressure_gb);
             return json!({
                 "kind": "stt_memory_hold",
+                "cause": Value::Null,
                 "fingerprint": format!("stt_memory_hold:{updated_at_str}"),
                 "stt_available_gb": available_gb,
                 "stt_floor_gb": floor_gb,
@@ -851,6 +852,7 @@ fn observe_thinking_pressure_at(
             };
             return json!({
                 "kind": "local_thinking_pressure",
+                "cause": cause,
                 "fingerprint": format!("local_thinking_pressure:{cause}:{unfinished_24h}"),
                 "stt_available_gb": Value::Null,
                 "stt_floor_gb": Value::Null,
@@ -861,6 +863,7 @@ fn observe_thinking_pressure_at(
 
     json!({
         "kind": Value::Null,
+        "cause": Value::Null,
         "fingerprint": Value::Null,
         "stt_available_gb": Value::Null,
         "stt_floor_gb": Value::Null,
@@ -5071,11 +5074,10 @@ printf '%s' "$out"
         let now_ts: jiff::Timestamp = "2026-11-30T20:00:00Z".parse().unwrap();
         let now_secs = now_ts.as_second();
 
-        // 1. Fresh (<24h) stt-memory-hold surfaces with measured GB.
+        // 1. Fresh (<24h) stt-memory-hold (exact 3-key schema written by write_stt_memory_hold) surfaces with measured GB.
         std::fs::write(
             health.join("stt-memory-hold.json"),
             serde_json::to_vec(&serde_json::json!({
-                "reason": "memory_floor",
                 "available_bytes": 3_435_973_837_u64, // 3.2 GiB
                 "floor_bytes": 4_294_967_296_u64,     // 4.0 GiB
                 "updated_at": "2026-11-30T19:00:00Z"
@@ -5094,6 +5096,7 @@ printf '%s' "$out"
             now_secs,
         );
         assert_eq!(p1["kind"], "stt_memory_hold");
+        assert!(p1["cause"].is_null());
         assert_eq!(p1["stt_floor_gb"], "4");
         assert_eq!(p1["stt_available_gb"], "3.2");
 
@@ -5125,12 +5128,12 @@ printf '%s' "$out"
             now_secs,
         );
         assert!(p2["kind"].is_null());
+        assert!(p2["cause"].is_null());
 
-        // 3. Stale (>24h) stt-memory-hold is ignored; gpu-allocation-failed triggers local_thinking_pressure.
+        // 3. Stale (>24h) stt-memory-hold is ignored; gpu-allocation-failed triggers local_thinking_pressure with explicit cause.
         std::fs::write(
             health.join("stt-memory-hold.json"),
             serde_json::to_vec(&serde_json::json!({
-                "reason": "memory_floor",
                 "available_bytes": 3_000_000_000_u64,
                 "floor_bytes": 4_294_967_296_u64,
                 "updated_at": "2026-11-28T10:00:00Z"
@@ -5146,6 +5149,7 @@ printf '%s' "$out"
             now_secs,
         );
         assert_eq!(p3["kind"], "local_thinking_pressure");
+        assert_eq!(p3["cause"], "gpu-allocation-failed");
 
         // 4. Clean runtime + stale STT marker -> no pressure banner.
         let p4 = super::observe_thinking_pressure_at(
@@ -5156,5 +5160,36 @@ printf '%s' "$out"
             now_secs,
         );
         assert!(p4["kind"].is_null());
+        assert!(p4["cause"].is_null());
+
+        // 5. Repeated unfinished local runs emit cause = "unfinished-runs", and gpu-allocation-failed takes precedence when both hold.
+        let talents_dir = dir.path().join("talents");
+        std::fs::create_dir_all(&talents_dir).unwrap();
+        let mut lines = String::new();
+        for i in 0..super::LOCAL_UNFINISHED_PRESSURE_THRESHOLD {
+            let ts = now_secs - 600 - (i as i64) * 60;
+            lines.push_str(&format!(
+                "{{\"use_id\":\"u-{i}\",\"ts\":{ts},\"provider\":\"local\",\"status\":\"error\",\"day\":\"20261130\"}}\n"
+            ));
+        }
+        std::fs::write(talents_dir.join("20261130.jsonl"), lines).unwrap();
+        let p5 = super::observe_thinking_pressure_at(
+            dir.path(),
+            bundled_cfg.as_object().unwrap(),
+            &serde_json::json!({ "local_runtime": { "reason_code": "runtime-ready" } }),
+            now_ts,
+            now_secs,
+        );
+        assert_eq!(p5["kind"], "local_thinking_pressure");
+        assert_eq!(p5["cause"], "unfinished-runs");
+        let p6 = super::observe_thinking_pressure_at(
+            dir.path(),
+            bundled_cfg.as_object().unwrap(),
+            &serde_json::json!({ "local_runtime": { "reason_code": "gpu-allocation-failed" } }),
+            now_ts,
+            now_secs,
+        );
+        assert_eq!(p6["kind"], "local_thinking_pressure");
+        assert_eq!(p6["cause"], "gpu-allocation-failed");
     }
 }

@@ -474,6 +474,12 @@ impl FetchState {
     /// out, and a fetch skips an endpoint it has finished, so without them its
     /// documents would never be written and its days would still be claimed.
     pub(crate) fn staged_whole(&self, pages: &Path) -> bool {
+        if !self.endpoints.is_empty()
+            && self.endpoints.values().all(|plan| plan.result.is_some())
+            && !pages.join(INDEX_FILE).is_file()
+        {
+            return false;
+        }
         let Ok(index) = read_index(pages) else {
             return false;
         };
@@ -1039,6 +1045,9 @@ pub(crate) fn fetch(
     }
     fs::create_dir_all(&run.pages).map_err(|error| error.to_string())?;
     let mut index = read_index(&run.pages)?;
+    if !run.pages.join(INDEX_FILE).exists() {
+        save_index(&run.pages, &index)?;
+    }
     let mut http = input.transport.borrow_mut();
     let mut tokens = Tokens::load(run.journal, input, run.zone)?;
     for endpoint in pending {

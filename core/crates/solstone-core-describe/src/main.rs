@@ -270,8 +270,15 @@ fn run_face_backfill(args: &[OsString]) -> Result<(), CliError> {
     };
     match faces::run_segment_with_lease(journal, raw, &screen, &stop, lease) {
         Ok(_) => Ok(()),
+        Err(faces::FacePassError::Cancelled) => {
+            Err(CliError::FaceExit(face_backfill::YIELDED as u8))
+        }
         Err(_) if stop() => Err(CliError::FaceExit(face_backfill::YIELDED as u8)),
-        Err(e) => Err(CliError::Internal(e)),
+        Err(err @ faces::FacePassError::MissingFrames { .. }) => {
+            eprintln!("{err}");
+            Err(CliError::FaceExit(face_backfill::UNSUPPORTED as u8))
+        }
+        Err(faces::FacePassError::Other(e)) => Err(CliError::Internal(e)),
     }
 }
 

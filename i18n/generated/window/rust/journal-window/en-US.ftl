@@ -26253,6 +26253,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6469736d69737
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6c6f63616c2e626f6479 = several recent local thinking runs didn't finish. you can move processing to off-hours, switch to an off-machine option, or run your journal on a spare computer.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6c6f63616c2e626f64792e677075 = the GPU didn't have enough available memory to start the local model. you can move processing to off-hours, switch to an off-machine option, or run your journal on a spare computer.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6c6f63616c2e68656164696e67 = local thinking is working hard on your journal's computer
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6c6f63616c2e7072696d617279 = schedule off-hours

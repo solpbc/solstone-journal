@@ -1559,19 +1559,23 @@ pub(crate) struct BackendErrorContext<'a> {
     pub(crate) vad: &'a solstone_core_observe_audio::VadResult,
 }
 
-pub(crate) fn emit_backend_error(
-    context: BackendErrorContext<'_>,
-    error: &TranscribeError,
-    backend: Option<&str>,
-) {
+pub(crate) fn record_stt_memory_hold_if_needed(journal_path: &Path, error: &TranscribeError) {
     if let TranscribeError::SttSurface {
         available_bytes: Some(available_bytes),
         floor_bytes: Some(floor_bytes),
     } = error
         && available_bytes < floor_bytes
     {
-        write_stt_memory_hold(context.journal_path, *available_bytes, *floor_bytes);
+        write_stt_memory_hold(journal_path, *available_bytes, *floor_bytes);
     }
+}
+
+pub(crate) fn emit_backend_error(
+    context: BackendErrorContext<'_>,
+    error: &TranscribeError,
+    backend: Option<&str>,
+) {
+    record_stt_memory_hold_if_needed(context.journal_path, error);
     let outcome = if error.exit_code() == 69 {
         TranscribedOutcome::Deferred
     } else {

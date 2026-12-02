@@ -1940,6 +1940,11 @@ impl<S: Read + Write> ImapClient<S> {
         };
         let examined = match self.ensure_examined(&target_mb) {
             Ok(mb) => mb,
+            Err(EmailError::Protocol(msg))
+                if extract_response_code(&msg).as_deref() == Some("SERVERBUG") =>
+            {
+                return Err(EmailError::Protocol(msg));
+            }
             Err(EmailError::Protocol(_)) => return Ok(None),
             Err(err) => return Err(err),
         };
@@ -3391,8 +3396,11 @@ fn classify_imap_error(status: &str, ctx: ErrorContext) -> EmailError {
                 return EmailError::TlsFailed("server requires TLS encryption".into());
             }
             "LIMIT" => return EmailError::RateLimited("server connection or rate limit".into()),
-            "UNAVAILABLE" | "INUSE" | "SERVERBUG" => {
+            "UNAVAILABLE" | "INUSE" => {
                 return EmailError::Unreachable(format!("server temporarily unavailable ({c})"));
+            }
+            "SERVERBUG" => {
+                return EmailError::Protocol(status.trim().to_owned());
             }
             "CONTACTADMIN" => {
                 if ctx == ErrorContext::Auth || lower.contains("imap") {
@@ -4382,10 +4390,22 @@ mod tests {
             classify_imap_error("NO [PRIVACYREQUIRED] TLS required", ErrorContext::Auth),
             EmailError::TlsFailed(_)
         ));
-        assert!(matches!(
-            classify_imap_error("NO [UNAVAILABLE] Temporary failure", ErrorContext::General),
-            EmailError::Unreachable(_)
-        ));
+        let unavailable =
+            classify_imap_error("NO [UNAVAILABLE] Temporary failure", ErrorContext::General);
+        assert!(matches!(unavailable, EmailError::Unreachable(_)));
+        assert_eq!(unavailable.sync_fault_reason(), Some("unreachable"));
+        for (label, ctx) in [
+            ("General", ErrorContext::General),
+            ("Auth", ErrorContext::Auth),
+        ] {
+            let serverbug = classify_imap_error("NO [SERVERBUG] internal server error", ctx);
+            assert!(
+                matches!(serverbug, EmailError::Protocol(_)),
+                "SERVERBUG in {label} should map to Protocol, got {serverbug:?}"
+            );
+            assert_eq!(serverbug.sync_fault_reason(), Some("sync_incomplete"));
+            assert_eq!(serverbug.attention_reason(), None);
+        }
         assert!(matches!(
             classify_imap_error(
                 "NO User is authenticated but not connected.",
@@ -4634,6 +4654,96 @@ mod attachment_tests {
                 .unwrap()
                 .unwrap(),
             [0, 255, 16, 128]
+        );
+    }
+
+    #[test]
+    fn fetch_attachment_propagates_serverbug_on_examine_but_treats_missing_mailbox_as_none() {
+        let make_cfg = || ImapConnectionConfig {
+            provider: crate::store::PROVIDER_IMAP.to_owned(),
+            account: "alice@example.org".into(),
+            username: "alice@example.org".into(),
+            password: "secret".into(),
+            auth_mode: AuthMode::Password,
+            oauth_access_token: None,
+            oauth_provider_id: None,
+            oauth_issuer: None,
+            host: "imap.example.org".into(),
+            port: 993,
+            tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        };
+        let part = Part {
+            mime: "application/pdf".into(),
+            path: vec![2],
+            encoding: Some("base64".into()),
+            size: 8,
+            ..Part::default()
+        };
+        let header = Header {
+            key: "mid:abc".into(),
+            message_id: Some("m1@example.org".into()),
+            size: 512,
+            mailbox_role: FolderRole::Archive,
+            location: Location {
+                uid: 9,
+                uid_validity: 77,
+                mailbox: "Archive".into(),
+            },
+            tree: part.clone(),
+            ..Header::default()
+        };
+
+        let serverbug_replies = concat!(
+            "* OK [CAPABILITY IMAP4rev1] dovecot\r\n",
+            "s1 OK login\r\n",
+            "* CAPABILITY IMAP4rev1\r\n",
+            "s2 OK caps\r\n",
+            "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+            "s3 OK list\r\n",
+            "* 1 EXISTS\r\n* OK [UIDVALIDITY 77] ok\r\ns4 OK [READ-ONLY] examined\r\n",
+            "s5 NO [SERVERBUG] temporary backend failure\r\n",
+        );
+        let mut serverbug_client = ImapClient::from_stream_with_config(
+            Replay {
+                input: Cursor::new(serverbug_replies.as_bytes().to_vec()),
+                output: vec![],
+            },
+            make_cfg(),
+        )
+        .unwrap();
+        let err = serverbug_client
+            .fetch_attachment(&header, &part, 64, 64)
+            .expect_err("NO [SERVERBUG] during EXAMINE must propagate rather than drop attachment");
+        assert!(matches!(err, EmailError::Protocol(_)), "got {err:?}");
+        assert_eq!(err.sync_fault_reason(), Some("sync_incomplete"));
+
+        let missing_replies = concat!(
+            "* OK [CAPABILITY IMAP4rev1] dovecot\r\n",
+            "s1 OK login\r\n",
+            "* CAPABILITY IMAP4rev1\r\n",
+            "s2 OK caps\r\n",
+            "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
+            "s3 OK list\r\n",
+            "* 1 EXISTS\r\n* OK [UIDVALIDITY 77] ok\r\ns4 OK [READ-ONLY] examined\r\n",
+            "s5 NO [NONEXISTENT] Mailbox doesn't exist\r\n",
+        );
+        let mut missing_client = ImapClient::from_stream_with_config(
+            Replay {
+                input: Cursor::new(missing_replies.as_bytes().to_vec()),
+                output: vec![],
+            },
+            make_cfg(),
+        )
+        .unwrap();
+        assert!(
+            missing_client
+                .fetch_attachment(&header, &part, 64, 64)
+                .expect("missing mailbox should return Ok(None)")
+                .is_none()
         );
     }
 

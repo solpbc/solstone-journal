@@ -3076,6 +3076,7 @@ fn run_phases(
         remove_dir_all(journal, run_dir_rel).map_err(|error| error.to_string())?;
     } else {
         let _ = remove_dir_all(journal, &format!("{run_dir_rel}/placed"));
+        let _ = remove_dir_all(journal, &format!("{run_dir_rel}/pages"));
         let retry = RunState {
             schema: STATE_SCHEMA,
             phase: Phase::Retry,

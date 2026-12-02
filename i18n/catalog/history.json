@@ -202448,6 +202448,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.thinking.pressure.local.body.gpu",
+      "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6c6f63616c2e626f64792e677075",
+      "namespace": "journal.window.thinking.pressure.local.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.thinking.pressure.local.heading",
       "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e70726573737572652e6c6f63616c2e68656164696e67",
       "namespace": "journal.window.thinking.pressure.local",

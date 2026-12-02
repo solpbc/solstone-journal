@@ -253,6 +253,13 @@ pub fn run_cli(
     )
 }
 
+struct CliHostPolicy<'a> {
+    local_backend: Option<&'a str>,
+    available_bytes: Option<u64>,
+    floor_bytes: Option<u64>,
+    skip_supervisor_check: bool,
+}
+
 pub fn run_cli_in(
     terminal: Option<&str>,
     arguments: impl IntoIterator<Item = String>,
@@ -260,10 +267,51 @@ pub fn run_cli_in(
     on_day: &mut dyn FnMut(&Path),
     #[cfg(windows)] admitted: Option<&solstone_core_system::process::AdmittedWindowsLaunch>,
 ) -> Result<CliRun, CliRunError> {
+    run_cli_in_with_policy(
+        terminal,
+        arguments,
+        journal_path,
+        on_day,
+        CliHostPolicy {
+            local_backend: backend::local_stt_backend(),
+            available_bytes: backend::read_available_bytes(),
+            floor_bytes: backend::platform_floor_bytes(),
+            skip_supervisor_check: false,
+        },
+        #[cfg(windows)]
+        admitted,
+    )
+}
+
+fn run_cli_in_with_policy(
+    terminal: Option<&str>,
+    arguments: impl IntoIterator<Item = String>,
+    journal_path: &Path,
+    on_day: &mut dyn FnMut(&Path),
+    policy: CliHostPolicy<'_>,
+    #[cfg(windows)] admitted: Option<&solstone_core_system::process::AdmittedWindowsLaunch>,
+) -> Result<CliRun, CliRunError> {
     let locale = terminal.unwrap_or(solstone_core_cli_copy::ENGLISH);
     let parsed = args::parse_arguments_in(locale, arguments).map_err(CliRunError::Cli)?;
-    args::require_solstone(journal_path).map_err(|e| owner_route_when_stopped_in(locale, e))?;
+    if !policy.skip_supervisor_check {
+        args::require_solstone(journal_path).map_err(|e| owner_route_when_stopped_in(locale, e))?;
+    }
     args::validate_selection_in(locale, &parsed).map_err(CliRunError::Cli)?;
+    let single_audio_path = if parsed.all {
+        None
+    } else {
+        Some(
+            args::resolve_single_audio_path_in(
+                locale,
+                parsed
+                    .audio_path
+                    .as_deref()
+                    .expect("selection was validated"),
+                journal_path,
+            )
+            .map_err(CliRunError::Cli)?,
+        )
+    };
     let config = config::read_transcribe_config(journal_path).map_err(|error| {
         CliRunError::Runtime(solstone_core_cli_copy::display_for(
             locale,
@@ -273,15 +321,64 @@ pub fn run_cli_in(
     })?;
     let requested_backend = requested_backend_in(locale, parsed.backend.as_deref(), &config)
         .map_err(CliRunError::Runtime)?;
-    let backend = backend::resolve_default_backend(
+    let backend = match backend::resolve_default_backend(
         requested_backend,
-        backend::local_stt_backend(),
-        backend::read_available_bytes(),
-        backend::platform_floor_bytes(),
+        policy.local_backend,
+        policy.available_bytes,
+        policy.floor_bytes,
         backend::confidential::confidential_channel_plausible(&config),
         config::confidential_audio_enabled(&config),
-    )
-    .map_err(CliRunError::Transcribe)?;
+    ) {
+        Ok(resolution) => resolution,
+        Err(error) => {
+            let is_memory_floor_hold = matches!(
+                error,
+                TranscribeError::SttSurface {
+                    available_bytes: Some(available),
+                    floor_bytes: Some(floor),
+                } if available < floor
+            );
+            if parsed.all && is_memory_floor_hold {
+                let mut day_errors = Vec::new();
+                let mut skipped = 0_u64;
+                let mut has_pending = false;
+                {
+                    let mut record_day_error = |day: &Path, detail: String| {
+                        day_errors.push(format!("{}: {detail}", day.display()));
+                    };
+                    for audio_path in
+                        discover_audio_files_in(locale, journal_path, on_day, &mut record_day_error)
+                    {
+                        if args::should_skip_batch_processed(&audio_path, parsed.redo) {
+                            skipped += 1;
+                        } else {
+                            has_pending = true;
+                            break;
+                        }
+                    }
+                }
+                if !has_pending && day_errors.is_empty() {
+                    let summary = solstone_core_cli_copy::display_for(
+                        locale,
+                        "journal.cli.transcribe.summary",
+                        [("processed", &0_u64), ("skipped", &skipped)],
+                    );
+                    return Ok(CliRun {
+                        exit_code: 0,
+                        summary: Some(summary),
+                        stderr: None,
+                        files: Vec::new(),
+                    });
+                }
+                if has_pending {
+                    stage::record_stt_memory_hold_if_needed(journal_path, &error);
+                }
+            } else if !parsed.all {
+                stage::record_stt_memory_hold_if_needed(journal_path, &error);
+            }
+            return Err(CliRunError::Transcribe(error));
+        }
+    };
     let _generation = enter_speakers_analyze_generation_in(
         locale,
         journal_path,
@@ -308,15 +405,7 @@ pub fn run_cli_in(
             &generation_context,
         );
     }
-    let audio_path = args::resolve_single_audio_path_in(
-        locale,
-        parsed
-            .audio_path
-            .as_deref()
-            .expect("selection was validated"),
-        journal_path,
-    )
-    .map_err(CliRunError::Cli)?;
+    let audio_path = single_audio_path.expect("single audio path was validated");
     let outcome = stage::process_one_in(
         terminal,
         &audio_path,
@@ -1825,5 +1914,169 @@ mod tests {
         assert_eq!(run.files[1].transcript_path, p2.with_extension("jsonl"));
         assert_eq!(run.files[2].outcome, TranscribeOutcome::Failed);
         assert_eq!(run.files[2].transcript_path, p3.with_extension("jsonl"));
+    }
+
+    #[test]
+    fn run_cli_in_records_stt_memory_hold_only_when_memory_floor_blocks_pending_audio() {
+        use crate::{CliHostPolicy, CliRunError, run_cli_in_with_policy};
+
+        let make_journal = || {
+            let dir = tempfile::tempdir().expect("tempdir");
+            std::fs::create_dir_all(dir.path().join("config")).expect("config dir");
+            std::fs::write(dir.path().join("config/journal.json"), b"{}").expect("journal config");
+            dir
+        };
+        let hold_path = |root: &Path| root.join("health/stt-memory-hold.json");
+        let avail = 3_435_973_837_u64; // 3.2 GiB
+        let floor = 4_294_967_296_u64; // 4.0 GiB
+        let low_memory_policy = || CliHostPolicy {
+            local_backend: Some("parakeet"),
+            available_bytes: Some(avail),
+            floor_bytes: Some(floor),
+            skip_supervisor_check: true,
+        };
+
+        // 1. Single pending audio file below memory floor writes the 3-key hold file and exits 69.
+        {
+            let dir = make_journal();
+            let seg = dir.path().join("chronicle/20261130/mic/090000_60");
+            std::fs::create_dir_all(&seg).unwrap();
+            let audio = seg.join("audio.flac");
+            std::fs::write(&audio, b"fake").unwrap();
+            let err = run_cli_in_with_policy(
+                None,
+                [audio.to_string_lossy().into_owned()],
+                dir.path(),
+                &mut |_| {},
+                low_memory_policy(),
+                #[cfg(windows)]
+                None,
+            )
+            .expect_err("below memory floor should defer with SttSurface");
+            assert_eq!(err.exit_code(), 69);
+            assert!(matches!(
+                err,
+                CliRunError::Transcribe(TranscribeError::SttSurface {
+                    available_bytes: Some(a),
+                    floor_bytes: Some(f),
+                }) if a == avail && f == floor
+            ));
+            let record: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(hold_path(dir.path())).unwrap()).unwrap();
+            let obj = record.as_object().expect("hold JSON object");
+            assert_eq!(obj.len(), 3, "exact 3-key hold schema: {obj:?}");
+            assert_eq!(obj["available_bytes"].as_u64(), Some(avail));
+            assert_eq!(obj["floor_bytes"].as_u64(), Some(floor));
+            let updated_at = obj["updated_at"].as_str().expect("updated_at string");
+            assert!(
+                updated_at.parse::<jiff::Timestamp>().is_ok(),
+                "updated_at must be RFC3339: {updated_at}"
+            );
+        }
+
+        // 2. --all with a pending audio file below floor writes the hold file and exits 69.
+        {
+            let dir = make_journal();
+            let seg = dir.path().join("chronicle/20261130/mic/090000_60");
+            std::fs::create_dir_all(&seg).unwrap();
+            std::fs::write(seg.join("audio.flac"), b"fake").unwrap();
+            let err = run_cli_in_with_policy(
+                None,
+                ["--all".to_owned()],
+                dir.path(),
+                &mut |_| {},
+                low_memory_policy(),
+                #[cfg(windows)]
+                None,
+            )
+            .expect_err("--all with pending audio should defer");
+            assert_eq!(err.exit_code(), 69);
+            assert!(hold_path(dir.path()).exists());
+        }
+
+        // 3. Negative twin: SttSurface without measured bytes (no local backend) writes no hold file.
+        {
+            let dir = make_journal();
+            let seg = dir.path().join("chronicle/20261130/mic/090000_60");
+            std::fs::create_dir_all(&seg).unwrap();
+            let audio = seg.join("audio.flac");
+            std::fs::write(&audio, b"fake").unwrap();
+            let err = run_cli_in_with_policy(
+                None,
+                [audio.to_string_lossy().into_owned()],
+                dir.path(),
+                &mut |_| {},
+                CliHostPolicy {
+                    local_backend: None,
+                    available_bytes: None,
+                    floor_bytes: None,
+                    skip_supervisor_check: true,
+                },
+                #[cfg(windows)]
+                None,
+            )
+            .expect_err("no local backend should return SttSurface");
+            assert_eq!(err.exit_code(), 1);
+            assert!(matches!(
+                err,
+                CliRunError::Transcribe(TranscribeError::SttSurface {
+                    available_bytes: None,
+                    floor_bytes: None,
+                })
+            ));
+            assert!(!hold_path(dir.path()).exists());
+        }
+
+        // 4. Negative twin: invalid single audio path fails CLI validation before writing any hold.
+        {
+            let dir = make_journal();
+            let err = run_cli_in_with_policy(
+                None,
+                ["does-not-exist.flac".to_owned()],
+                dir.path(),
+                &mut |_| {},
+                low_memory_policy(),
+                #[cfg(windows)]
+                None,
+            )
+            .expect_err("missing single audio path should fail CLI validation");
+            assert!(matches!(err, CliRunError::Cli(_)), "got {err:?}");
+            assert!(!hold_path(dir.path()).exists());
+        }
+
+        // 5. Negative twin: --all with zero pending segments (empty or already processed) writes no hold.
+        {
+            let dir = make_journal();
+            let run = run_cli_in_with_policy(
+                None,
+                ["--all".to_owned()],
+                dir.path(),
+                &mut |_| {},
+                low_memory_policy(),
+                #[cfg(windows)]
+                None,
+            )
+            .expect("--all with no pending audio should succeed without hold");
+            assert_eq!(run.exit_code, 0);
+            assert!(!hold_path(dir.path()).exists());
+
+            // Already-transcribed file is also skipped without writing a hold.
+            let seg = dir.path().join("chronicle/20261130/mic/090000_60");
+            std::fs::create_dir_all(&seg).unwrap();
+            std::fs::write(seg.join("audio.flac"), b"fake").unwrap();
+            std::fs::write(seg.join("audio.jsonl"), b"{\"status\":\"completed\"}\n").unwrap();
+            let run2 = run_cli_in_with_policy(
+                None,
+                ["--all".to_owned()],
+                dir.path(),
+                &mut |_| {},
+                low_memory_policy(),
+                #[cfg(windows)]
+                None,
+            )
+            .expect("--all with only processed audio should succeed without hold");
+            assert_eq!(run2.exit_code, 0);
+            assert!(!hold_path(dir.path()).exists());
+        }
     }
 }

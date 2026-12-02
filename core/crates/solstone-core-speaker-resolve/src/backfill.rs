@@ -1208,14 +1208,79 @@ mod publication_fence {
         EntityWriteStatus, accumulate_voiceprints_checked,
     };
 
-    fn wait_until(mut ready: impl FnMut() -> bool) {
-        for _ in 0..1_000_000 {
-            if ready() {
-                return;
-            }
-            std::thread::yield_now();
+    use std::sync::{Condvar, Mutex};
+
+    const WAIT_TIMEOUT: Duration = Duration::from_secs(10);
+
+    struct Signal {
+        state: Mutex<usize>,
+        cv: Condvar,
+    }
+
+    impl Signal {
+        fn new() -> Arc<Self> {
+            Arc::new(Self {
+                state: Mutex::new(0),
+                cv: Condvar::new(),
+            })
         }
-        assert!(ready());
+
+        fn bump(&self) -> usize {
+            let mut guard = self.state.lock().unwrap();
+            *guard += 1;
+            let value = *guard;
+            self.cv.notify_all();
+            value
+        }
+
+        fn wait_at_least(&self, target: usize, context: &str) {
+            let guard = self.state.lock().unwrap();
+            let (guard, result) = self
+                .cv
+                .wait_timeout_while(guard, WAIT_TIMEOUT, |count| *count < target)
+                .unwrap();
+            assert!(
+                *guard >= target && !result.timed_out(),
+                "{context} (observed count={}, expected>={target})",
+                *guard
+            );
+        }
+    }
+
+    struct Gate {
+        open: Mutex<bool>,
+        cv: Condvar,
+    }
+
+    impl Gate {
+        fn new() -> Arc<Self> {
+            Arc::new(Self {
+                open: Mutex::new(false),
+                cv: Condvar::new(),
+            })
+        }
+
+        fn open(&self) {
+            *self.open.lock().unwrap() = true;
+            self.cv.notify_all();
+        }
+
+        fn wait(&self, context: &str) {
+            let guard = self.open.lock().unwrap();
+            let (guard, result) = self
+                .cv
+                .wait_timeout_while(guard, WAIT_TIMEOUT, |open| !*open)
+                .unwrap();
+            assert!(*guard && !result.timed_out(), "{context}");
+        }
+    }
+
+    struct ReleaseGateGuard(Arc<Gate>);
+
+    impl Drop for ReleaseGateGuard {
+        fn drop(&mut self) {
+            self.0.open();
+        }
     }
 
     fn output() -> ResolveOutput {
@@ -1272,44 +1337,38 @@ mod publication_fence {
     fn label_refusal_while_the_labels_lock_is_held_writes_nothing() {
         let (_root, segment) = segment();
         let path = labels_file(&segment);
-        let held = hold_lock(&path, LockOptions::default()).unwrap();
-        let calls = Arc::new(AtomicUsize::new(0));
+        let entered = Signal::new();
         let fail = Arc::new(AtomicBool::new(false));
-        let calls_flag = Arc::clone(&calls);
+        let entered_flag = Arc::clone(&entered);
         let fail_flag = Arc::clone(&fail);
         let task: Arc<dyn Fn() -> Result<(), String> + Send + Sync> = Arc::new(move || {
-            calls_flag.fetch_add(1, Ordering::AcqRel);
+            entered_flag.bump();
             if fail_flag.load(Ordering::Acquire) {
                 Err("cancelled".to_owned())
             } else {
                 Ok(())
             }
         });
-        let segment_for_worker = segment.clone();
-        let worker = std::thread::spawn(move || {
-            with_backfill_task_checkpoint(task, || {
-                write_resolved_backfill_labels(&segment_for_worker, &output())
-            })
-        });
-        let mut entered = false;
-        let mut finished_while_locked = false;
-        for _ in 0..100_000 {
-            entered |= calls.load(Ordering::Acquire) > 0;
-            finished_while_locked |= worker.is_finished();
-            std::thread::yield_now();
-        }
-        fail.store(true, Ordering::Release);
-        drop(held);
-        let result = worker.join().unwrap();
-        assert!(
-            entered,
-            "the task must enter before the sidecar is released"
-        );
-        assert!(
-            !finished_while_locked,
-            "the operation must await the actual labels lock"
-        );
-        let error = result.unwrap_err();
+        let worker = {
+            let _held = hold_lock(&path, LockOptions::default()).unwrap();
+            let segment_for_worker = segment.clone();
+            let worker = std::thread::spawn(move || {
+                with_backfill_task_checkpoint(task, || {
+                    write_resolved_backfill_labels(&segment_for_worker, &output())
+                })
+            });
+            entered.wait_at_least(1, "the task must enter before the sidecar is released");
+            std::thread::sleep(Duration::from_millis(25));
+            let finished_while_locked = worker.is_finished();
+            fail.store(true, Ordering::Release);
+            drop(_held);
+            assert!(
+                !finished_while_locked,
+                "the operation must await the actual labels lock"
+            );
+            worker
+        };
+        let error = worker.join().unwrap().unwrap_err();
         assert!(matches!(error, LabelsError::PublicationRefused(_)));
         assert!(!path.exists());
     }
@@ -1321,30 +1380,29 @@ mod publication_fence {
         let segment = journal.join("chronicle/20260808/main/120000_300");
         fs::create_dir_all(&segment).unwrap();
         let bound = JournalRoot::open(&journal).unwrap();
-        let release = Arc::new(AtomicBool::new(false));
-        let entered = Arc::new(AtomicBool::new(false));
+        let release = Gate::new();
+        let entered = Signal::new();
         let release_flag = Arc::clone(&release);
         let entered_flag = Arc::clone(&entered);
         let task: Arc<dyn Fn() -> Result<(), String> + Send + Sync> = Arc::new(move || {
-            entered_flag.store(true, Ordering::Release);
-            while !release_flag.load(Ordering::Acquire) {
-                std::thread::yield_now();
-            }
+            entered_flag.bump();
+            release_flag.wait("worker waiting for root replacement release");
             bound
                 .revalidate_canonical_binding()
                 .map_err(|error| error.to_string())
         });
+        let _release_guard = ReleaseGateGuard(Arc::clone(&release));
         let segment_for_worker = segment.clone();
         let worker = std::thread::spawn(move || {
             with_backfill_task_checkpoint(task, || {
                 write_resolved_backfill_labels(&segment_for_worker, &output())
             })
         });
-        wait_until(|| entered.load(Ordering::Acquire));
+        entered.wait_at_least(1, "worker must enter checkpoint before root replacement");
         let parked = parent.path().join("parked");
         fs::rename(&journal, &parked).unwrap();
         fs::create_dir(&journal).unwrap();
-        release.store(true, Ordering::Release);
+        release.open();
         let error = worker.join().unwrap().unwrap_err();
         assert!(matches!(error, LabelsError::PublicationRefused(_)));
         assert!(
@@ -1363,31 +1421,61 @@ mod publication_fence {
     fn label_deadline_while_the_labels_lock_is_held_writes_nothing() {
         let (_root, segment) = segment();
         let path = labels_file(&segment);
-        let held = hold_lock(&path, LockOptions::default()).unwrap();
-        let deadline = Instant::now() + Duration::from_millis(40);
-        let control = CallableTaskContext {
-            reference: "labels-deadline-test".into(),
-            cancelled: Arc::new(AtomicBool::new(false)),
-            priority: Default::default(),
-            deadline,
-        };
+        let entered = Signal::new();
+        let entered_flag = Arc::clone(&entered);
+        let calls = Arc::new(AtomicUsize::new(0));
+        let calls_flag = Arc::clone(&calls);
+        let deadline_slot: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None));
+        let deadline_for_task = Arc::clone(&deadline_slot);
         let task: Arc<dyn Fn() -> Result<(), String> + Send + Sync> = Arc::new(move || {
+            let count = calls_flag.fetch_add(1, Ordering::AcqRel) + 1;
+            if count == 1 {
+                *deadline_for_task.lock().unwrap() =
+                    Some(Instant::now() + Duration::from_millis(80));
+                entered_flag.bump();
+                return Ok(());
+            }
+            entered_flag.bump();
+            let deadline = deadline_for_task
+                .lock()
+                .unwrap()
+                .expect("deadline armed at pre-lock checkpoint");
+            let control = CallableTaskContext {
+                reference: "labels-deadline-test".into(),
+                cancelled: Arc::new(AtomicBool::new(false)),
+                priority: Default::default(),
+                deadline,
+            };
             if control.is_cancelled() {
                 Err("deadline".to_owned())
             } else {
                 Ok(())
             }
         });
-        let segment_for_worker = segment.clone();
-        let worker = std::thread::spawn(move || {
-            with_backfill_task_checkpoint(task, || {
-                write_resolved_backfill_labels(&segment_for_worker, &output())
-            })
-        });
-        while Instant::now() < deadline {
-            std::thread::yield_now();
-        }
-        drop(held);
+        let worker = {
+            let _held = hold_lock(&path, LockOptions::default()).unwrap();
+            let segment_for_worker = segment.clone();
+            let worker = std::thread::spawn(move || {
+                with_backfill_task_checkpoint(task, || {
+                    write_resolved_backfill_labels(&segment_for_worker, &output())
+                })
+            });
+            entered.wait_at_least(1, "worker must enter pre-lock checkpoint before deadline");
+            let deadline = deadline_slot
+                .lock()
+                .unwrap()
+                .expect("deadline armed by pre-lock checkpoint");
+            if let Some(remaining) = deadline.checked_duration_since(Instant::now()) {
+                std::thread::sleep(remaining + Duration::from_millis(10));
+            }
+            let finished_while_locked = worker.is_finished();
+            drop(_held);
+            assert!(
+                !finished_while_locked,
+                "the operation must await the actual labels lock"
+            );
+            worker
+        };
         let error = worker.join().unwrap().unwrap_err();
         assert!(matches!(error, LabelsError::PublicationRefused(_)));
         assert!(!path.exists());
@@ -1486,44 +1574,33 @@ mod publication_fence {
         let root = tempfile::tempdir().unwrap();
         let request = accumulation(root.path());
         let path = root.path().join("entities/alice/voiceprints.npz");
-        let held = hold_lock(&path, LockOptions::default()).unwrap();
-        let calls = Arc::new(AtomicUsize::new(0));
+        let entered = Signal::new();
         let fail = Arc::new(AtomicBool::new(false));
-        let calls_flag = Arc::clone(&calls);
+        let entered_flag = Arc::clone(&entered);
         let fail_flag = Arc::clone(&fail);
         let task: Arc<dyn Fn() -> Result<(), String> + Send + Sync> = Arc::new(move || {
-            calls_flag.fetch_add(1, Ordering::AcqRel);
+            entered_flag.bump();
             if fail_flag.load(Ordering::Acquire) {
                 Err("cancelled".to_owned())
             } else {
                 Ok(())
             }
         });
-        let worker = std::thread::spawn(move || admit_task(task, request));
-        for _ in 0..1_000_000 {
-            if calls.load(Ordering::Acquire) >= 2 {
-                break;
-            }
-            std::thread::yield_now();
-        }
-        let entered = calls.load(Ordering::Acquire) >= 2;
-        let mut finished_while_locked = false;
-        for _ in 0..10_000 {
-            finished_while_locked |= worker.is_finished();
-            std::thread::yield_now();
-        }
-        fail.store(true, Ordering::Release);
-        drop(held);
-        let result = worker.join().unwrap();
-        assert!(
-            entered,
-            "the task must enter before the sidecar is released"
-        );
-        assert!(
-            !finished_while_locked,
-            "the operation must await the actual voiceprint lock"
-        );
-        let outcome = result.unwrap();
+        let worker = {
+            let _held = hold_lock(&path, LockOptions::default()).unwrap();
+            let worker = std::thread::spawn(move || admit_task(task, request));
+            entered.wait_at_least(2, "the task must enter before the sidecar is released");
+            std::thread::sleep(Duration::from_millis(25));
+            let finished_while_locked = worker.is_finished();
+            fail.store(true, Ordering::Release);
+            drop(_held);
+            assert!(
+                !finished_while_locked,
+                "the operation must await the actual voiceprint lock"
+            );
+            worker
+        };
+        let outcome = worker.join().unwrap().unwrap();
         match outcome {
             AccumulationOutcome::NothingEligible { entity_reports, .. } => {
                 assert!(matches!(
@@ -1543,27 +1620,26 @@ mod publication_fence {
         fs::create_dir(&journal).unwrap();
         let request = accumulation(&journal);
         let bound = JournalRoot::open(&journal).unwrap();
-        let calls = Arc::new(AtomicUsize::new(0));
-        let release = Arc::new(AtomicBool::new(false));
-        let calls_flag = Arc::clone(&calls);
+        let entered = Signal::new();
+        let release = Gate::new();
+        let entered_flag = Arc::clone(&entered);
         let release_flag = Arc::clone(&release);
         let task: Arc<dyn Fn() -> Result<(), String> + Send + Sync> = Arc::new(move || {
-            let seen = calls_flag.fetch_add(1, Ordering::AcqRel) + 1;
+            let seen = entered_flag.bump();
             if seen >= 3 {
-                while !release_flag.load(Ordering::Acquire) {
-                    std::thread::yield_now();
-                }
+                release_flag.wait("voiceprint worker waiting for root replacement release");
             }
             bound
                 .revalidate_canonical_binding()
                 .map_err(|error| error.to_string())
         });
+        let _release_guard = ReleaseGateGuard(Arc::clone(&release));
         let worker = std::thread::spawn(move || admit_task(task, request));
-        wait_until(|| calls.load(Ordering::Acquire) >= 3);
+        entered.wait_at_least(3, "voiceprint worker must reach publication checkpoint");
         let parked = parent.path().join("parked");
         fs::rename(&journal, &parked).unwrap();
         fs::create_dir(&journal).unwrap();
-        release.store(true, Ordering::Release);
+        release.open();
         let outcome = worker.join().unwrap().unwrap();
         match outcome {
             AccumulationOutcome::NothingEligible { entity_reports, .. } => {
@@ -1583,40 +1659,61 @@ mod publication_fence {
         let root = tempfile::tempdir().unwrap();
         let request = accumulation(root.path());
         let path = root.path().join("entities/alice/voiceprints.npz");
-        let held = hold_lock(&path, LockOptions::default()).unwrap();
+        let entered = Signal::new();
+        let entered_flag = Arc::clone(&entered);
         let calls = Arc::new(AtomicUsize::new(0));
         let calls_flag = Arc::clone(&calls);
-        let deadline = Instant::now() + Duration::from_millis(1500);
-        let control = CallableTaskContext {
-            reference: "voiceprint-deadline-test".into(),
-            cancelled: Arc::new(AtomicBool::new(false)),
-            priority: Default::default(),
-            deadline,
-        };
+        let deadline_slot: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None));
+        let deadline_for_task = Arc::clone(&deadline_slot);
         let task: Arc<dyn Fn() -> Result<(), String> + Send + Sync> = Arc::new(move || {
-            calls_flag.fetch_add(1, Ordering::AcqRel);
+            let seen = calls_flag.fetch_add(1, Ordering::AcqRel) + 1;
+            if seen < 2 {
+                entered_flag.bump();
+                return Ok(());
+            }
+            if seen == 2 {
+                *deadline_for_task.lock().unwrap() =
+                    Some(Instant::now() + Duration::from_millis(80));
+                entered_flag.bump();
+                return Ok(());
+            }
+            entered_flag.bump();
+            let deadline = deadline_for_task
+                .lock()
+                .unwrap()
+                .expect("deadline armed at pre-lock checkpoint");
+            let control = CallableTaskContext {
+                reference: "voiceprint-deadline-test".into(),
+                cancelled: Arc::new(AtomicBool::new(false)),
+                priority: Default::default(),
+                deadline,
+            };
             if control.is_cancelled() {
                 Err("deadline".to_owned())
             } else {
                 Ok(())
             }
         });
-        let worker = std::thread::spawn(move || admit_task(task, request));
-        let mut entered = false;
-        let mut finished_while_locked = false;
-        while Instant::now() < deadline {
-            entered |= calls.load(Ordering::Acquire) >= 2;
-            finished_while_locked |= worker.is_finished();
-            std::thread::yield_now();
-        }
-        drop(held);
-        let result = worker.join().unwrap();
-        assert!(entered, "the task must enter before its original deadline");
-        assert!(
-            !finished_while_locked,
-            "the operation must await the actual voiceprint lock"
-        );
-        let outcome = result.unwrap();
+        let worker = {
+            let _held = hold_lock(&path, LockOptions::default()).unwrap();
+            let worker = std::thread::spawn(move || admit_task(task, request));
+            entered.wait_at_least(2, "the task must enter before its original deadline");
+            let deadline = deadline_slot
+                .lock()
+                .unwrap()
+                .expect("deadline armed by pre-lock checkpoint");
+            if let Some(remaining) = deadline.checked_duration_since(Instant::now()) {
+                std::thread::sleep(remaining + Duration::from_millis(10));
+            }
+            let finished_while_locked = worker.is_finished();
+            drop(_held);
+            assert!(
+                !finished_while_locked,
+                "the operation must await the actual voiceprint lock"
+            );
+            worker
+        };
+        let outcome = worker.join().unwrap().unwrap();
         match outcome {
             AccumulationOutcome::NothingEligible { entity_reports, .. } => {
                 assert!(matches!(

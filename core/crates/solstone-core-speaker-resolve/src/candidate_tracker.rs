@@ -6416,56 +6416,62 @@ mod tests {
     #[cfg(feature = "full-tests")]
     #[test]
     fn pool_write_cancelled_while_blocked_does_not_publish() {
-        use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::{Arc, mpsc};
         use std::thread;
 
         let journal = temporary_journal("pool-write-cancel");
         fs::create_dir_all(journal.join("awareness")).unwrap();
         let pool = journal.join("awareness/speaker_candidates.json");
-        let holder = hold_lock(&pool, LockOptions::default()).unwrap();
         let before = fs::read(&pool).unwrap_or_default();
-        let started = Arc::new(AtomicBool::new(false));
+        let (started_tx, started_rx) = mpsc::channel();
         let cancel = Arc::new(AtomicBool::new(false));
         let allowed = Arc::new(AtomicBool::new(false));
-        let started_flag = Arc::clone(&started);
         let cancel_flag = Arc::clone(&cancel);
         let allowed_flag = Arc::clone(&allowed);
         let journal_path = journal.clone();
         let input = cluster_input("seg-cancel", vec![vec![1.0, 0.0], vec![1.0, 0.0]]);
-        let worker = thread::spawn(move || {
-            started_flag.store(true, Ordering::Release);
-            let mut tracker = CandidateTracker::new(&journal_path);
-            tracker.add_transcribed_clusters_with_lock_options(
-                &[input],
-                LockOptions::default(),
-                LockOptions::default(),
-                &|| {
-                    if cancel_flag.load(Ordering::Acquire) {
-                        Err("stopped".into())
-                    } else {
-                        allowed_flag.store(true, Ordering::Release);
-                        Ok(())
-                    }
-                },
-            )
-        });
-        while !started.load(Ordering::Acquire) {
-            thread::yield_now();
-        }
-        for _ in 0..100_000 {
-            if allowed.load(Ordering::Acquire) {
-                break;
-            }
-            thread::yield_now();
-        }
-        assert!(
-            !allowed.load(Ordering::Acquire),
-            "pool checkpoint returned before cancellation"
-        );
-        assert!(!cancel.load(Ordering::Acquire));
-        cancel.store(true, Ordering::Release);
-        drop(holder);
+        let generous_lock = LockOptions {
+            timeout: Duration::from_secs(30),
+            ..LockOptions::default()
+        };
+        let worker = {
+            let _holder = hold_lock(&pool, generous_lock).unwrap();
+            let worker = thread::spawn(move || {
+                let _ = started_tx.send(());
+                let mut tracker = CandidateTracker::new(&journal_path);
+                tracker.add_transcribed_clusters_with_lock_options(
+                    &[input],
+                    generous_lock,
+                    generous_lock,
+                    &|| {
+                        if cancel_flag.load(Ordering::Acquire) {
+                            Err("stopped".into())
+                        } else {
+                            allowed_flag.store(true, Ordering::Release);
+                            Ok(())
+                        }
+                    },
+                )
+            });
+            started_rx
+                .recv_timeout(Duration::from_secs(10))
+                .expect("worker thread must start");
+            thread::sleep(Duration::from_millis(25));
+            let allowed_while_locked = allowed.load(Ordering::Acquire);
+            let finished_while_locked = worker.is_finished();
+            cancel.store(true, Ordering::Release);
+            drop(_holder);
+            assert!(
+                !allowed_while_locked,
+                "pool checkpoint returned before cancellation"
+            );
+            assert!(
+                !finished_while_locked,
+                "pool write finished while lock was still held"
+            );
+            worker
+        };
         let error = worker.join().unwrap().unwrap_err();
         assert!(matches!(error, CandidateTrackerError::Cancelled(_)));
         assert_eq!(fs::read(&pool).unwrap_or_default(), before);

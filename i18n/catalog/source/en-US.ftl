@@ -27781,6 +27781,7 @@ journal.window.thinking.pressure.stt.secondary = move your journal to a spare co
 journal.window.thinking.pressure.local.heading = local thinking is working hard on your journal's computer
 
 journal.window.thinking.pressure.local.body = several recent local thinking runs didn't finish. you can move processing to off-hours, switch to an off-machine option, or run your journal on a spare computer.
+journal.window.thinking.pressure.local.body.gpu = the GPU didn't have enough available memory to start the local model. you can move processing to off-hours, switch to an off-machine option, or run your journal on a spare computer.
 
 journal.window.thinking.pressure.local.primary = schedule off-hours
 

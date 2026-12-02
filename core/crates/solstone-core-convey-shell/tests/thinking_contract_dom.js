@@ -2156,5 +2156,52 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.byId('thinkingPressureBanner').hidden, 'dismiss hides pressure banner for same fingerprint');
   });
 
+  await test('local thinking pressure banner selects distinct catalog copy for gpu-allocation-failed vs unfinished-runs', async () => {
+    const gpuState = clone(env.answers('bundled_local').get('/app/thinking/api/state'));
+    gpuState.pressure = {
+      kind: 'local_thinking_pressure',
+      cause: 'gpu-allocation-failed',
+      fingerprint: 'local_thinking_pressure:gpu-allocation-failed:0',
+      stt_available_gb: null,
+      stt_floor_gb: null,
+      unfinished_24h: 0,
+    };
+    const gpuPage = await boot(env, '/app/thinking/', {
+      phase: 'bundled_local',
+      overrides: { 'GET /app/thinking/api/state': gpuState },
+    });
+    assert.ok(!gpuPage.byId('thinkingPressureBanner').hidden, 'gpu pressure banner visible');
+    assert.strictEqual(
+      gpuPage.byId('thinkingPressureBody').textContent,
+      gpuPage.context.window.JournalI18n.render('journal.window.thinking.pressure.local.body.gpu'),
+      'gpu-allocation-failed renders dedicated gpu pressure catalog key',
+    );
+
+    const unfinishedState = clone(env.answers('bundled_local').get('/app/thinking/api/state'));
+    unfinishedState.pressure = {
+      kind: 'local_thinking_pressure',
+      cause: 'unfinished-runs',
+      fingerprint: 'local_thinking_pressure:unfinished-runs:3',
+      stt_available_gb: null,
+      stt_floor_gb: null,
+      unfinished_24h: 3,
+    };
+    const unfinishedPage = await boot(env, '/app/thinking/', {
+      phase: 'bundled_local',
+      overrides: { 'GET /app/thinking/api/state': unfinishedState },
+    });
+    assert.ok(!unfinishedPage.byId('thinkingPressureBanner').hidden, 'unfinished-runs pressure banner visible');
+    assert.strictEqual(
+      unfinishedPage.byId('thinkingPressureBody').textContent,
+      unfinishedPage.context.window.JournalI18n.render('journal.window.thinking.pressure.local.body'),
+      'unfinished-runs renders standard local pressure catalog key',
+    );
+    assert.notStrictEqual(
+      gpuPage.byId('thinkingPressureBody').textContent,
+      unfinishedPage.byId('thinkingPressureBody').textContent,
+      'gpu-allocation-failed copy differs from unfinished-runs copy',
+    );
+  });
+
   return cases;
 };

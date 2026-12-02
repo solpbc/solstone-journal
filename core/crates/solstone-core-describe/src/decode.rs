@@ -180,6 +180,14 @@ pub(crate) fn redecode_frame(
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PullFailureKind {
+    /// Deterministic bitstream or codec decode failure on the stored recording.
+    Bitstream,
+    /// Transient mid-stream OS/I/O, scaler, or PNG encoding failure.
+    Transient,
+}
+
 pub(crate) struct FramePull {
     encode: bool,
     retain_pngs: Option<BTreeSet<u64>>,
@@ -188,7 +196,7 @@ pub(crate) struct FramePull {
     state: Option<PullState>,
     result: DescribeResult,
     pending: VecDeque<QualifiedFrame>,
-    failed: bool,
+    failure: Option<PullFailureKind>,
     finished: bool,
     raw: usize,
     winnow: Option<WinnowState>,
@@ -271,7 +279,7 @@ impl FramePull {
             }),
             result,
             pending: VecDeque::new(),
-            failed: false,
+            failure: None,
             finished: false,
             raw: 0,
             winnow: Some(WinnowState::new(config)),
@@ -330,7 +338,7 @@ impl FramePull {
                 timestamp: 0.0,
                 png,
             }]),
-            failed: false,
+            failure: None,
             finished: true,
             raw: 1,
             winnow: Some(winnow),
@@ -421,8 +429,8 @@ impl FramePull {
                     .map(PullNext::Frame)
                     .unwrap_or(PullNext::Done)
             }
-            PumpStatus::Failed => {
-                self.failed = true;
+            PumpStatus::Failed(kind) => {
+                self.failure = Some(kind);
                 self.result = decode_failed(std::mem::take(&mut self.result));
                 self.finished = true;
                 self.state = None;
@@ -440,8 +448,13 @@ impl FramePull {
         }
     }
 
+    #[allow(dead_code)] // Face recovery has no caller in mobile builds.
+    pub(crate) fn failure_kind(&self) -> Option<PullFailureKind> {
+        self.failure
+    }
+
     fn finish(mut self, frames: Vec<QualifiedFrame>) -> DescribeResult {
-        if self.failed || self.result.decode_failed {
+        if self.failure.is_some() || self.result.decode_failed {
             self.result.decode_failed = true;
             self.result.qualified_count = frames.len();
             self.result.winnow = None;
@@ -469,8 +482,27 @@ impl FramePull {
 enum PumpStatus {
     Ready,
     Eof,
-    Failed,
+    Failed(PullFailureKind),
     Cancelled,
+}
+
+fn classify_codec_error(error: &ffmpeg::Error) -> PullFailureKind {
+    match error {
+        ffmpeg::Error::Other { errno } => match std::io::Error::from_raw_os_error(*errno).kind() {
+            std::io::ErrorKind::OutOfMemory | std::io::ErrorKind::Interrupted => {
+                PullFailureKind::Transient
+            }
+            _ => PullFailureKind::Bitstream,
+        },
+        _ => PullFailureKind::Bitstream,
+    }
+}
+
+pub(crate) fn classify_packet_read_error(error: &ffmpeg::Error) -> PullFailureKind {
+    match error {
+        ffmpeg::Error::InvalidData => PullFailureKind::Bitstream,
+        _ => PullFailureKind::Transient,
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -498,48 +530,48 @@ fn pump(
                     if packet.stream() != state.stream_index {
                         continue;
                     }
-                    if state.decoder.send_packet(&packet).is_err()
-                        || receive_frames(
-                            &mut state.decoder,
-                            &mut state.scaler,
-                            state.time_base,
-                            &png,
-                            &mut state.frame_id,
-                            raw,
-                            winnow,
-                            &mut gate,
-                            result,
-                            pending,
-                        )
-                        .is_err()
-                    {
-                        return PumpStatus::Failed;
+                    if let Err(error) = state.decoder.send_packet(&packet) {
+                        return PumpStatus::Failed(classify_codec_error(&error));
+                    }
+                    if let Err(kind) = receive_frames(
+                        &mut state.decoder,
+                        &mut state.scaler,
+                        state.time_base,
+                        &png,
+                        &mut state.frame_id,
+                        raw,
+                        winnow,
+                        &mut gate,
+                        result,
+                        pending,
+                    ) {
+                        return PumpStatus::Failed(kind);
                     }
                     if !pending.is_empty() {
                         return PumpStatus::Ready;
                     }
                 }
                 Err(ffmpeg::Error::Eof) => state.input_done = true,
-                Err(_) => return PumpStatus::Failed,
+                Err(error) => return PumpStatus::Failed(classify_packet_read_error(&error)),
             }
         } else if !state.eof_sent {
             state.eof_sent = true;
-            if state.decoder.send_eof().is_err()
-                || receive_frames(
-                    &mut state.decoder,
-                    &mut state.scaler,
-                    state.time_base,
-                    &png,
-                    &mut state.frame_id,
-                    raw,
-                    winnow,
-                    &mut gate,
-                    result,
-                    pending,
-                )
-                .is_err()
-            {
-                return PumpStatus::Failed;
+            if let Err(error) = state.decoder.send_eof() {
+                return PumpStatus::Failed(classify_codec_error(&error));
+            }
+            if let Err(kind) = receive_frames(
+                &mut state.decoder,
+                &mut state.scaler,
+                state.time_base,
+                &png,
+                &mut state.frame_id,
+                raw,
+                winnow,
+                &mut gate,
+                result,
+                pending,
+            ) {
+                return PumpStatus::Failed(kind);
             }
             if !pending.is_empty() {
                 return PumpStatus::Ready;
@@ -587,7 +619,7 @@ fn receive_frames(
     gate: &mut Gate<'_, '_>,
     result: &mut DescribeResult,
     pending: &mut VecDeque<QualifiedFrame>,
-) -> Result<(), ffmpeg::Error> {
+) -> Result<(), PullFailureKind> {
     loop {
         let mut decoded = ffmpeg::frame::Video::empty();
         match decoder.receive_frame(&mut decoded) {
@@ -602,13 +634,16 @@ fn receive_frames(
                 }
                 let timestamp = pts as f64 * f64::from(time_base);
                 let mut rgb = ffmpeg::frame::Video::empty();
-                rgb_scaler_for(scaler, &decoded)?.run(&decoded, &mut rgb)?;
-                let frame = rgb_frame(&rgb).ok_or(ffmpeg::Error::InvalidData)?;
+                rgb_scaler_for(scaler, &decoded)
+                    .map_err(|_| PullFailureKind::Transient)?
+                    .run(&decoded, &mut rgb)
+                    .map_err(|_| PullFailureKind::Transient)?;
+                let frame = rgb_frame(&rgb).ok_or(PullFailureKind::Transient)?;
                 if png.selected_native {
                     pending.push_back(QualifiedFrame {
                         frame_id: *frame_id,
                         timestamp,
-                        png: encode_png(&frame).ok_or(ffmpeg::Error::InvalidData)?,
+                        png: encode_png(&frame).ok_or(PullFailureKind::Transient)?,
                     });
                     continue;
                 }
@@ -647,7 +682,7 @@ fn receive_frames(
                     });
                     if keep_png {
                         let encoded = if png.encode {
-                            encode_png(&frame).ok_or(ffmpeg::Error::InvalidData)?
+                            encode_png(&frame).ok_or(PullFailureKind::Transient)?
                         } else {
                             Vec::new()
                         };
@@ -661,7 +696,7 @@ fn receive_frames(
             }
             Err(ffmpeg::Error::Other { errno }) if errno == ffmpeg::error::EAGAIN => break,
             Err(ffmpeg::Error::Eof) => break,
-            Err(error) => return Err(error),
+            Err(error) => return Err(classify_codec_error(&error)),
         }
     }
     Ok(())

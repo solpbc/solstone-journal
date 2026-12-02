@@ -2060,5 +2060,193 @@ fn a_run_stopped_mid_fetch_carries_on_only_over_the_pages_it_finished() {
     }
 }
 
+#[test]
+fn zero_page_outage_and_refusal_runs_do_not_wedge_subsequent_oura_syncs() {
+    for (label, status, body, expected_kind) in [
+        (
+            "all-500",
+            500_u16,
+            json!({"detail": "outage"}),
+            ResultKind::Failed,
+        ),
+        (
+            "all-403",
+            403_u16,
+            json!({"detail": "missing required scope"}),
+            ResultKind::Refused,
+        ),
+    ] {
+        let journal = connected("America/Denver");
+        let root = journal.path();
+        let failing = Oura::new();
+        for endpoint in solstone_core_import_sources::oura::ENDPOINTS {
+            failing.rule(endpoint, |_| true, status, body.clone(), None);
+        }
+        let range = Some(("2026-01-01", "2026-01-10"));
+        let partial = import(root, &failing, &ask("20261104_120000", range))
+            .unwrap_or_else(|e| panic!("{label} should finish cleanly without wedging, got {e:?}"));
+        assert!(partial.finished, "{label} must finish run without wedging");
+        assert_eq!(partial.published, 0, "{label}");
+        assert_eq!(
+            result_of(&partial, "workout").kind,
+            expected_kind,
+            "{label}: workout endpoint must record failure/refusal"
+        );
+        assert!(
+            !root.join(OURA.run_dir_rel).exists(),
+            "{label}: completed 0-page run must clean up .oura-run"
+        );
+        assert!(
+            covered(root, "workout").is_null(),
+            "{label}: zero coverage claimed, got {}",
+            covered(root, "workout")
+        );
+
+        let healthy = Oura::new();
+        healthy.serve(
+            "workout",
+            vec![one_day_workout(
+                "w1",
+                "2026-01-05T08:00:00.000-07:00",
+                "2026-01-05T08:20:00.000-07:00",
+            )],
+        );
+        let recovered = finished(root, &healthy, &ask("20261104_130000", range));
+        assert!(
+            !healthy.gets().is_empty(),
+            "{label}: next healthy sync must contact Oura"
+        );
+        assert_eq!(placed(root, "w1").len(), 1, "{label}");
+        assert_eq!(
+            covered(root, "workout"),
+            json!([["2026-01-01", "2026-01-10"]]),
+            "{label}"
+        );
+        assert_ne!(recovered.import_id, "20261104_120000", "{label}");
+    }
+}
+
+#[test]
+fn mixed_partial_stop_with_zero_page_resume_and_legacy_wedged_state_self_heal() {
+    // 1. Mixed partial-stop + 0-page-resume: stop after first endpoint fails, then resume
+    //    while all remaining endpoints also fail with 0 pages -> completes cleanly as Partial.
+    {
+        let journal = connected("America/Denver");
+        let root = journal.path();
+        let failing = Oura::new();
+        for endpoint in solstone_core_import_sources::oura::ENDPOINTS {
+            failing.rule(endpoint, |_| true, 500, json!({"detail": "outage"}), None);
+        }
+        let range = Some(("2026-01-01", "2026-01-10"));
+        let mut first_half_endpoints = BTreeMap::new();
+        for (idx, endpoint) in solstone_core_import_sources::oura::ENDPOINTS
+            .iter()
+            .enumerate()
+        {
+            first_half_endpoints.insert(
+                (*endpoint).to_owned(),
+                crate::oura_fetch::EndpointPlan {
+                    from: "2026-01-01".to_owned(),
+                    to: "2026-01-10".to_owned(),
+                    chunks: vec![["2026-01-01".to_owned(), "2026-01-10".to_owned()]],
+                    result: if idx < 5 {
+                        Some(crate::oura_fetch::Outcome::Failed {
+                            whole: 0,
+                            error: "outage".to_owned(),
+                        })
+                    } else {
+                        None
+                    },
+                },
+            );
+        }
+        let run_dir = root.join(OURA.run_dir_rel);
+        fs::create_dir_all(run_dir.join("pages")).unwrap();
+        // Write an empty pages/index.json matching the first half's 0-page progress.
+        fs::write(run_dir.join("pages/index.json"), b"{\"pages\":[]}").unwrap();
+        let mid_state = RunState {
+            schema: STATE_SCHEMA,
+            phase: Phase::Fetch,
+            source_hash: "oura-api".to_owned(),
+            export_hash: String::new(),
+            import_id: "20261104_120000".to_owned(),
+            facet: None,
+            fetch: Some(crate::oura_fetch::FetchState {
+                asked: Some(["2026-01-01".to_owned(), "2026-01-10".to_owned()]),
+                endpoints: first_half_endpoints,
+            }),
+            ..RunState::default()
+        };
+        save_state(root, &OURA, &mid_state).unwrap();
+        let resumed = import(root, &failing, &ask("20261104_123000", range))
+            .expect("resumed 0-page fetch should finish cleanly without wedging");
+        assert!(resumed.finished);
+        assert_eq!(result_of(&resumed, "workout").kind, ResultKind::Failed);
+        assert!(!run_dir.exists());
+    }
+
+    // 2. Literal pre-fix wedged state.json: phase=fetch, all 13 endpoints finished with
+    //    result=Failed, and NO pages/index.json -> classified Untrusted, contacts Oura, imports.
+    {
+        let journal = connected("America/Denver");
+        let root = journal.path();
+        let mut all_failed = BTreeMap::new();
+        for endpoint in solstone_core_import_sources::oura::ENDPOINTS {
+            all_failed.insert(
+                (*endpoint).to_owned(),
+                crate::oura_fetch::EndpointPlan {
+                    from: "2026-01-01".to_owned(),
+                    to: "2026-01-10".to_owned(),
+                    chunks: vec![["2026-01-01".to_owned(), "2026-01-10".to_owned()]],
+                    result: Some(crate::oura_fetch::Outcome::Failed {
+                        whole: 0,
+                        error: "Oura couldn't be reached".to_owned(),
+                    }),
+                },
+            );
+        }
+        let run_dir = root.join(OURA.run_dir_rel);
+        fs::create_dir_all(run_dir.join("pages")).unwrap();
+        // Deliberately NO pages/index.json — exact pre-fix wedged state.
+        assert!(!run_dir.join("pages/index.json").exists());
+        let wedged = RunState {
+            schema: STATE_SCHEMA,
+            phase: Phase::Fetch,
+            source_hash: "oura-api".to_owned(),
+            export_hash: String::new(),
+            import_id: "20261104_120000".to_owned(),
+            facet: None,
+            fetch: Some(crate::oura_fetch::FetchState {
+                asked: Some(["2026-01-01".to_owned(), "2026-01-10".to_owned()]),
+                endpoints: all_failed,
+            }),
+            ..RunState::default()
+        };
+        save_state(root, &OURA, &wedged).unwrap();
+
+        let healthy = Oura::new();
+        healthy.serve(
+            "workout",
+            vec![one_day_workout(
+                "w1",
+                "2026-01-05T08:00:00.000-07:00",
+                "2026-01-05T08:20:00.000-07:00",
+            )],
+        );
+        let range = Some(("2026-01-01", "2026-01-10"));
+        let recovered = finished(root, &healthy, &ask("20261104_130000", range));
+        assert_ne!(recovered.import_id, "20261104_120000");
+        assert!(
+            !healthy.gets().is_empty(),
+            "self-healed run must contact Oura"
+        );
+        assert_eq!(placed(root, "w1").len(), 1);
+        assert_eq!(
+            covered(root, "workout"),
+            json!([["2026-01-01", "2026-01-10"]])
+        );
+    }
+}
+
 #[path = "body_segments_moves_tests.rs"]
 mod moves;

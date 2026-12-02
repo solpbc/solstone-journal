@@ -606372,6 +606372,13 @@
       ]
     },
     {
+      "id": "journal.window.thinking.pressure.local.body.gpu",
+      "source": "cfc8c8c04432fdd55c1e440fc7684e01dd4bb84223c060aec5ba001ee1d59c3b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.thinking.pressure.local.heading",
       "source": "4d23682d90f73532998087faccf40a9d6590ac69c94c037dce2b67570d409dab",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

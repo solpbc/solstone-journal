@@ -14,7 +14,7 @@ mod linux {
     use axum::http::{Request, StatusCode};
     use jiff::{SignedDuration, Timestamp};
     use serde_json::{Value, json};
-    use solstone_core_brain::{begin_refresh, finish_refresh};
+    use solstone_core_brain::{begin_refresh, brain_reason_text_in, finish_refresh};
     use solstone_core_convey_shell::router;
     use solstone_core_local::install::{manifest, pins, status};
     use tokio::sync::Mutex;
@@ -211,12 +211,12 @@ mod linux {
         let path = path.to_owned();
         let task_path = path.clone();
         let mut task = tokio::spawn(async move { request_json(&journal, &task_path).await });
-        match tokio::time::timeout(Duration::from_secs(1), &mut task).await {
+        match tokio::time::timeout(Duration::from_secs(2), &mut task).await {
             Ok(Ok(value)) => value,
             Ok(Err(error)) => panic!("{path} request task failed: {error}"),
             Err(_) => {
                 task.abort();
-                panic!("{path} blocked for more than one second")
+                panic!("{path} blocked for more than two seconds")
             }
         }
     }
@@ -264,11 +264,15 @@ mod linux {
         let shim = bin.join("nvidia-smi");
         fs::write(
             &shim,
-            "#!/bin/sh\nprintf '%s\\n' \"$$\" >> \"$SOLSTONE_TEST_NVIDIA_RECEIPT\"\n/bin/sleep 5\n",
+            "#!/bin/sh\nprintf '%s\\n' \"$$\" >> \"$SOLSTONE_TEST_NVIDIA_RECEIPT\"\n/bin/sleep 10\n",
         )
         .expect("blocking fake nvidia-smi writes");
         fs::set_permissions(&shim, fs::Permissions::from_mode(0o755))
             .expect("blocking fake nvidia-smi is executable");
+        // Warm only the static en-US window catalog OnceLock before mutating PATH
+        // so first-request Fluent bundle parsing in debug builds cannot trip the
+        // 2 s watchdog before any provider-status code runs.
+        let _ = brain_reason_text_in(Some("gpu_unavailable"), "en-US");
         let mut paths = vec![bin];
         if let Some(current) = env::var_os("PATH") {
             paths.extend(env::split_paths(&current));

@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- local speech-to-text now records low-memory holds on the desktop transcription path so the thinking page can show the free-memory banner and alternatives.
 - your journal now takes Apple Notes imports from an updated solstone app for mac. each note lands on the day it was last changed, with its folder and inline images, and unchanged notes from earlier imports are skipped.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
@@ -26,6 +27,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the banner on the thinking page now explains when the GPU didn't have enough available memory to start the local model, instead of saying recent thinking runs didn't finish.
+- Oura syncs no longer get stuck on future runs after a sync where Oura can't bring in any data.
+- email sync now reports mail server errors (`NO [SERVERBUG]`) as an incomplete sync rather than saying the server couldn't be reached.
+- finding profile pics from past meetings no longer retries the same recordings when the meeting frames it needs are missing from the video.
 - on the entities page, possible duplicates now asks about two names once, even when they were suggested both ways, and keeping them separate answers both. your journal no longer suggests the same pair again in another facet, makes far fewer suggestions whose own reason says the two are different, and no longer gives a person or thing an alternative name that something else in your journal already goes by, which had made the two look like duplicates.
 - on the transcripts page, the color key now sits on its own background, so it stays readable against the sky behind it.
 - on the activities page, the button bar under an activity's details no longer lets text show through or beneath it.
