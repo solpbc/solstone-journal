@@ -48,9 +48,9 @@ journal.cli.brain.check.failure = 思考检查失败: { $detail }
 
 journal.cli.brain.check.fingerprint.options = 预期的活动指纹与预期的缺失互斥
 
-journal.cli.brain.check.key.missing = 提供方需要一个密钥，而且你的 journal 无法确认结果已保存。
+journal.cli.brain.check.key.missing = 提供商需要一个密钥，而且你的 journal 无法确认结果已保存。
 
-journal.cli.brain.check.key.rejected = 提供方拒绝了此密钥，而且你的 journal 无法确认结果已保存。
+journal.cli.brain.check.key.rejected = 提供商拒绝了此密钥，而且你的 journal 无法确认结果已保存。
 
 journal.cli.brain.check.open.directory = 打开扁平目录下级项 { $path } 失败: { $reason }
 
@@ -86,7 +86,7 @@ journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.brain.hold.capacity = 凭证暂留的容量不可用
 
-journal.cli.brain.hold.invalid.provider = 不支持的凭证暂留提供方
+journal.cli.brain.hold.invalid.provider = 不支持的凭证暂留提供商
 
 journal.cli.brain.hold.root.changed = 已准入的 journal 根目录已改变
 
@@ -308,7 +308,7 @@ journal.cli.brain.writer.reason.is.not.recordable.evidence = 原因不是可记�
 
 journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = 被拒绝的刷新回执与其探测不匹配
 
-journal.cli.brain.writer.rejection.receipt.root.provider.changed = 拒绝回执的根/提供方已改变
+journal.cli.brain.writer.rejection.receipt.root.provider.changed = 拒绝回执的根/提供商已改变
 
 journal.cli.brain.writer.settled.credential.observation.changed.during.work = 工作期间已落实的凭证观察已改变
 
@@ -606,7 +606,7 @@ journal.cli.describe.pipeline.publish.source.has.no.normal.name = 源没有普�
 
 journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = 发布前源身份已改变
 
-journal.cli.describe.pipeline.publish.source.identity.is.negative = 源身份为负
+journal.cli.describe.pipeline.publish.source.identity.is.negative = 来源标识为负
 
 journal.cli.describe.pipeline.publish.source.name.changed.before.publication = 发布前源名称已改变
 
@@ -1022,7 +1022,7 @@ journal.cli.grab.header.frame.id = frame_id
 
 journal.cli.grab.header.frames.analyzed = frames_analyzed
 
-journal.cli.grab.header.notes = 备注
+journal.cli.grab.header.notes = 笔记
 
 journal.cli.grab.header.position = 位置
 
@@ -1034,7 +1034,7 @@ journal.cli.grab.header.screens = 屏幕数
 
 journal.cli.grab.header.segment = 段
 
-journal.cli.grab.header.segments = 段数
+journal.cli.grab.header.segments = 段
 
 journal.cli.grab.header.start = 开始
 
@@ -1042,7 +1042,7 @@ journal.cli.grab.header.status = 状态
 
 journal.cli.grab.header.stream = 流
 
-journal.cli.grab.header.streams = 流数
+journal.cli.grab.header.streams = 数据流
 
 journal.cli.grab.header.timestamp = 时间戳
 

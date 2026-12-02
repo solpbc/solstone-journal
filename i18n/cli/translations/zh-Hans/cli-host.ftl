@@ -925,7 +925,7 @@ journal.cli.doctor.speakers.unavailable = { $command } 安装不可用
 
 journal.cli.doctor.status.error = ERROR
 
-journal.cli.doctor.status.fail = FAIL
+journal.cli.doctor.status.fail = 失败
 
 journal.cli.doctor.status.ok = OK
 
@@ -1137,7 +1137,7 @@ journal.cli.doctor.windows.parakeet.root = 软件包的 bin 目录没有软件�
 
 journal.cli.doctor.windows.parakeet.verification = 无法校验已签名的 { $parakeet_name } 应用载荷：{ $error }
 
-journal.cli.host.arguments.invalid = { $command }: error: 参数无效
+journal.cli.host.arguments.invalid = { $command }: error: 无效参数
 
 journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break } 回填缺失的 { $term } 所有分面声明中的标识符。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 } 显示此帮助信息并退出 { $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 } 把回填的分面 ID 写到磁盘（默认为试运行）{ $line_break }
 
@@ -1295,7 +1295,7 @@ journal.cli.host.config.service.summary.service.not.installed.will.move = 服务
 
 journal.cli.host.config.service.summary.service.not.installed.will.rewrite = 服务: 未安装；将改写包装脚本
 
-journal.cli.host.config.show.next.next = 下一步：{ $next }
+journal.cli.host.config.show.next.next = 下一个: { $next }
 
 journal.cli.host.config.show.source.built.in.default = 内置默认值（{ $literal_1 }）
 
@@ -1484,7 +1484,7 @@ journal.cli.host.health.queue.hold = { $space_2 } 队列暂留 { $reason } { $de
 
 journal.cli.host.health.rfdetr.assets = 物体检测已降级，因为其 RF-DETR 资源不可用。屏幕描述会继续。请使用 "{ $command }" 来检查或修复 RF-DETR 资源。
 
-journal.cli.host.health.rfdetr.package = 物体检测不可用。请修复或重新安装你的 journal。
+journal.cli.host.health.rfdetr.package = 物体检测不可用。修复或重新安装你的 journal。
 
 journal.cli.host.health.rfdetr.ready = rf-detr.cpp 物体检测引擎和模型已就绪
 
@@ -1556,7 +1556,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = 无�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet 资源：正在下载 { $model } { $literal_4 } 模型（{ $literal_3 }）来自 { $literal_2 }。见 { $literal_1 }。
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break } 安装并校验 { $term } 随包的 { $argument } 模型（本地 { $argument_8 } 加上随包的 { $line_break }{ $term_9 }{ $path } 资源）。默认动作会检查本地的 { $argument_8 } 产物，以及 { $line_break } 缺失时会获取；{ $flag } 会重新获取；{ $flag_12 } 只校验然后退出 { $line_break } 有任何问题时返回非零。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 } 显示此帮助信息并退出 { $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 } 校验随包资源和本地的 { $argument_8 } 产物，没有 { $line_break }{ $spaces_24 } 正在获取。{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 } 忽略就绪情况并重新获取 { $path_20 } 本地 { $argument_8 }{ $line_break }{ $spaces_24 } 产物。{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 } 只安装或校验此项所需的随包模型 { $line_break }{ $spaces_24 }journal 就绪情况；不要获取可选提供方。{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 } 要安装或校验的 journal 变体。{ $literal } 会遵守 { $line_break }{ $spaces_24 }{ $argument_26 } 于 { $literal_27 }{ $path_28 }，然后 { $literal } 检测到。{ $line_break }
+journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break } 安装并校验 { $term } 随包的 { $argument } 模型（本地 { $argument_8 } 加上随包的 { $line_break }{ $term_9 }{ $path } 资源）。默认动作会检查本地的 { $argument_8 } 产物，以及 { $line_break } 缺失时会获取；{ $flag } 会重新获取；{ $flag_12 } 只校验然后退出 { $line_break } 有任何问题时返回非零。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 } 显示此帮助信息并退出 { $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 } 校验随包资源和本地的 { $argument_8 } 产物，没有 { $line_break }{ $spaces_24 } 正在获取。{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 } 忽略就绪情况并重新获取 { $path_20 } 本地 { $argument_8 }{ $line_break }{ $spaces_24 } 产物。{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 } 只安装或校验此项所需的随包模型 { $line_break }{ $spaces_24 }journal 就绪情况；不要获取可选提供商。{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 } 要安装或校验的 journal 变体。{ $literal } 会遵守 { $line_break }{ $spaces_24 }{ $argument_26 } 于 { $literal_27 }{ $path_28 }，然后 { $literal } 检测到。{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } 安装：不受支持的平台 { $os }/{ $arch }；跳过 { $literal_1 } 物体检测资源
 
@@ -1632,9 +1632,9 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } 无法在 mac 上运行。mac 用它自带的 { $literal_2 } 模型。
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } 在能够运行之前，会把两个产物取到此 journal 的提供方缓存中，两者都来自 { $literal_2 }: { $literal_3 } 服务器二进制文件（{ $literal_6 }）以及语音模型（{ $literal_5 }）。见 { $literal_1 }。
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } 在能够运行之前，会把两个产物取到此 journal 的提供商缓存中，两者都来自 { $literal_2 }: { $literal_3 } 服务器二进制文件（{ $literal_6 }）以及语音模型（{ $literal_5 }）。见 { $literal_1 }。
 
-journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break } 安装或重试一个提供方运行时。{ $line_break }{ $line_break } 位置参数：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 } 要安装的提供方：'{ $literal }' 或 '{ $literal_7 }'。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 } 显示此帮助信息并退出 { $line_break }
+journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break } 安装或重试一个提供商运行时。{ $line_break }{ $line_break } 位置参数：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 } 要安装的提供商：'{ $literal }' 或 '{ $literal_7 }'。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 } 显示此帮助信息并退出 { $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = 本地指纹派发省略了 target_fingerprint_sha256
 
@@ -1646,7 +1646,7 @@ journal.cli.host.install.provider.progress.line.observing.provider.install.state
 
 journal.cli.host.install.provider.run.inner.with.parakeet.already.installed = parakeet 已安装
 
-journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.supported.local = 不受支持的提供方 { $provider }；受支持的是：{ $literal_1 }
+journal.cli.host.install.provider.run.inner.with.unsupported.provider.provider.supported.local = 不受支持的提供商 { $provider }；受支持的是：{ $literal_1 }
 
 journal.cli.host.install.provider.run.local.inner.with.platform.and.target.sha.local.already.installed = 本地组件已安装
 
@@ -2766,7 +2766,7 @@ journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = 状态: 未�
 
 journal.cli.host.thinking.run.chatgpt.status.status.signed.in = 状态: 已登录
 
-journal.cli.host.thinking.set.lane.help = usage: { $syntax }{ $line_break }{ $line_break } 设置所使用的思考通路，使用者是 { $literal }。{ $line_break }{ $line_break } 位置参数：{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 } 要启用的思考通路。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 } 显示此帮助信息并退出 { $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }{ $argument } 提供方：{ $literal_12 }，{ $literal_13 }，{ $literal_14 }，{ $literal_15 }，或 { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Cloud { $argument } 模型名称 { $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }journal 根目录 { $line_break }
+journal.cli.host.thinking.set.lane.help = usage: { $syntax }{ $line_break }{ $line_break } 设置所使用的思考通路，使用者是 { $literal }。{ $line_break }{ $line_break } 位置参数：{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 } 要启用的思考通路。{ $line_break }{ $line_break } 选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 } 显示此帮助信息并退出 { $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }{ $argument } 提供商：{ $literal_12 }，{ $literal_13 }，{ $literal_14 }，{ $literal_15 }，或 { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Cloud { $argument } 模型名称 { $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }journal 根目录 { $line_break }
 
 journal.cli.host.thinking.set.lane.usage = usage: { $syntax }{ $line_break }
 
@@ -2877,7 +2877,7 @@ journal.cli.host.windows.service.error.invalid.port = error: 无效的端口 '{ 
 
 journal.cli.host.windows.service.installation.identity.census.is.unreadable = 安装身份清单无法读取
 
-journal.cli.host.windows.service.installation.provider.location.is.unavailable = 安装提供方的位置不可用
+journal.cli.host.windows.service.installation.provider.location.is.unavailable = 安装提供商的位置不可用
 
 journal.cli.host.windows.service.installed.command.contains.invalid.text = 已安装的命令包含无效文本
 
@@ -3083,7 +3083,7 @@ journal.cli.install.fingerprint.missing = 缺少尝试指纹
 
 journal.cli.install.fingerprint.runtime = 缺少运行时产物键
 
-journal.cli.install.fit.artifact.local = 本地提供方产物
+journal.cli.install.fit.artifact.local = 本地提供商产物
 
 journal.cli.install.fit.artifact.parakeet = parakeet.cpp 产物
 
@@ -3129,7 +3129,7 @@ journal.cli.install.fit.disk.ok = { $available } GB 可用，用于 { $required 
 
 journal.cli.install.fit.disk.ok.unknown = { $available } GB 可用；{ $requirement } 需要 { $required } GB；下载大小未知，对象是 { $unknown }
 
-journal.cli.install.fit.disk.overflow = 可用磁盘空间超出上限
+journal.cli.install.fit.disk.overflow = 可用磁盘空间溢出
 
 journal.cli.install.fit.disk.requirement.bundled = 随包资源安装
 
@@ -3169,7 +3169,7 @@ journal.cli.install.fit.gpu.vulkan.probe.incomplete = Vulkan GPU 探测没有完
 
 journal.cli.install.fit.header = { $artifact } 适配检查：{ $overall }
 
-journal.cli.install.fit.platform.embedded.blocked = journal 应用不提供此本地运行时
+journal.cli.install.fit.platform.embedded.blocked = journal 应用不提供这个本机运行时
 
 journal.cli.install.fit.platform.embedded.ok = 本地运行时已包含在 journal 应用中
 
@@ -3201,7 +3201,7 @@ journal.cli.install.fit.ram.unknown = 无法核对可用内存，对象是 { $mo
 
 journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
 
-journal.cli.install.fit.severity.blocked = 受阻
+journal.cli.install.fit.severity.blocked = 已阻止
 
 journal.cli.install.fit.severity.ok = 正常
 
@@ -3363,7 +3363,7 @@ journal.cli.install.rfdetr.windows.runtime = Windows RF-DETR 软件包校验需�
 
 journal.cli.install.rfdetr.windows.verify.failed = Windows RF-DETR 软件包校验失败：{ $error }
 
-journal.cli.install.runtime.unavailable = journal 应用不提供此本地运行时
+journal.cli.install.runtime.unavailable = journal 应用不提供这个本机运行时
 
 journal.cli.install.speech.platform = { $program } 在此不受支持 { $os_name }/{ $arch }
 
@@ -3411,7 +3411,7 @@ journal.cli.install.status.malformed.invalid.provider = 安装状态格式错误
 
 journal.cli.install.status.malformed.owner.must.be.an.object.or.null = 安装状态格式错误：owner 必须是对象或 null
 
-journal.cli.install.status.malformed.providers = 安装状态格式错误：提供方安装状态必须是其中之一：[{ $listed }]
+journal.cli.install.status.malformed.providers = 安装状态格式错误：提供商安装状态必须是其中之一：[{ $listed }]
 
 journal.cli.install.status.malformed.state = 安装状态格式错误：未知的安装状态：{ $state }
 

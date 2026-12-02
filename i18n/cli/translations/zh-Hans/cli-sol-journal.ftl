@@ -870,7 +870,7 @@ journal.cli.journal.facet.transaction.rollback = 事务失败并已回滚: { $pr
 
 journal.cli.journal.facet.transaction.rollback.failed = 事务失败（{ $primary }）；回滚也失败（{ $rollback_error }）
 
-journal.cli.journal.facet.trash.absent = 它已经不在回收站里
+journal.cli.journal.facet.trash.absent = 那个已经不在回收站里
 
 journal.cli.journal.facet.trash.busy = 它已在恢复或抹掉中
 
@@ -878,7 +878,7 @@ journal.cli.journal.facet.trash.io = 无法更改你的回收站: { $error }
 
 journal.cli.journal.facet.trash.missing = 你的 journal 里没有这样的 { $item }
 
-journal.cli.journal.facet.trash.unfinished = 它在回收站里，稍后会完成放入
+journal.cli.journal.facet.trash.unfinished = 它在回收站里，回收站会把它放好
 
 journal.cli.journal.facet.trash.unknown = 此构建无法恢复它
 
@@ -2347,7 +2347,7 @@ journal.cli.sol.help.tools = 工具
 
 journal.cli.sol.import.already.started = 已经启动{ $line_break }
 
-journal.cli.sol.import.argument.media = 必须提供以下参数: media
+journal.cli.sol.import.argument.media = 需要以下参数: media
 
 journal.cli.sol.import.argument.unexpected = 意外参数: { $arguments }
 

@@ -34,7 +34,7 @@ journal.cli.backup.config.invalid.retention.value = 备份保留值必须是非�
 
 journal.cli.backup.config.invalid.verification.status = 备份验证状态必须是 { $ok_value }、{ $skipped_value } 或 { $error_value }
 
-journal.cli.backup.config.lock.timeout = 无法获取 { $path } 的锁，未能在 { $seconds } 秒内完成
+journal.cli.backup.config.lock.timeout = 无法在 { $seconds } 秒内获取 { $path } 的锁
 
 journal.cli.backup.config.missing.credential = 缺少备份凭据: { $key }
 
@@ -486,7 +486,7 @@ journal.cli.backup.teardown.partial = 备份拆除没有完成。重试前保留
 
 journal.cli.backup.teardown.prelaunch.held = 关闭并删除你的备份在这里不可用。没有对备份做任何更改。
 
-journal.cli.backup.usage.destination = { $command }: error: 无法识别的参数: { $arguments }
+journal.cli.backup.usage.destination = { $command }: error: 无法识别的参数：{ $arguments }
 
 journal.cli.backup.usage.missing.destination = { $command }: error: 以下参数是必需的: { $required }
 
@@ -496,11 +496,11 @@ journal.cli.backup.usage.missing.recovery.key = { $command }: error: 以下参�
 
 journal.cli.backup.usage.missing.root = { $command }: error: 以下参数是必需的: { $required }
 
-journal.cli.backup.usage.offload = { $command }: error: 无法识别的参数: { $arguments }
+journal.cli.backup.usage.offload = { $command }: error: 无法识别的参数：{ $arguments }
 
-journal.cli.backup.usage.recovery.key = { $command }: error: 无法识别的参数: { $arguments }
+journal.cli.backup.usage.recovery.key = { $command }: error: 无法识别的参数：{ $arguments }
 
-journal.cli.backup.usage.root = { $command }: error: 无法识别的参数: { $arguments }
+journal.cli.backup.usage.root = { $command }: error: 无法识别的参数：{ $arguments }
 
 journal.cli.client.date.short = { $weekday } { $month } { $day }
 
@@ -772,7 +772,7 @@ journal.cli.importer.audio.complete = 通用音频导入完成: { $outcome }
 
 journal.cli.importer.audio.dropped.notice = 这个录音文件有一部分无法导入：{ $ranges } 没有进入这个录音文件。其余部分已在你的 journal 里，再次导入该文件会再添加一次。
 
-journal.cli.importer.audio.dropped.range = { $start } 至 { $end }
+journal.cli.importer.audio.dropped.range = { $start } 到 { $end }
 
 journal.cli.importer.audio.failed = 音频导入失败: { $error }
 
@@ -817,14 +817,14 @@ journal.cli.importer.body.apple.whole = Apple Health 导入总会读取整份导
 journal.cli.importer.body.apple.wrong.export = 那次导入没有留着这份导出，所以没有迁入任何内容。
 
 journal.cli.importer.body.days.hidden = { $quantity ->
-   *[other] 归档文件里有 { $count } 天的身体数据是隐藏的，所以在这个 journal 里也是隐藏的。
+   *[other] 归档文件里有 { $count } 天的身体数据已隐藏，所以在这个 journal 里也已隐藏。
     }
 
 journal.cli.importer.body.facet.ask.existing = 把体能训练、睡眠和其他身体数据归入你命名的分面 { $facet }？
 
-journal.cli.importer.body.facet.ask.make.body = 为体能训练、睡眠和其他身体数据建一个身体分面？
+journal.cli.importer.body.facet.ask.make.body = 为你的体能训练、睡眠和其他身体数据建立身体分面？
 
-journal.cli.importer.body.facet.ask.unmute = 你的身体分面已静音。为体能训练、睡眠和其他身体数据重新打开它？
+journal.cli.importer.body.facet.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据重新打开它？
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] 回答是最多可以移走活动页上已列出的 { $count } 条记录，来自 { $from }。
@@ -834,9 +834,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] 回答是会移走已归入的 { $count } 次体能训练，来自 { $from }。
     }
 
-journal.cli.importer.body.facet.no.means.body = 如果回答否，新的体能训练和睡眠不会列在活动页上，限于部分分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.cli.importer.body.facet.no.means.body = 如果你选否，新的体能训练和睡眠不会列在活动页上，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
-journal.cli.importer.body.facet.no.means.strava = 如果回答否，新的体能训练不会列在活动页上，也不会从中得到人或事物，限于部分分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.cli.importer.body.facet.no.means.strava = 如果你选否，新的体能训练不会列在活动页上，也不会从中得到人或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -853,10 +853,10 @@ journal.cli.importer.body.oura.window.conflict = 用 --window-days 或日期，�
 journal.cli.importer.body.oura.window.zero = --window-days 至少需要 1 天。没有读取任何内容。
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-   *[other] { $count } 小时的 { $source } 可能显示成错误的时间：它们的保存时区，和这个 journal 为 { $source } 留着的时区不同。
+   *[other] { $count } 小时的 { $source } 可能会显示成错误的时间：它们的保存时区与这个 journal 为 { $source } 留着的时区不同。
     }
 
-journal.cli.importer.body.zones.under.hour = 不足 1 小时的 { $source } 可能显示成错误的时间：它的保存时区，和这个 journal 为 { $source } 留着的时区不同。
+journal.cli.importer.body.zones.under.hour = 不到 1 小时的 { $source } 可能会显示成错误的时间：它的保存时区与这个 journal 为 { $source } 留着的时区不同。
 
 journal.cli.importer.connect.available = 可连接的后端: oura, plaud
 
@@ -1316,7 +1316,7 @@ journal.cli.importer.text.unconfirmed = 文本导入已保存到你的 journal�
 
 journal.cli.importer.timestamp.confirm = 检测到时间戳 { $timestamp }；用 --timestamp { $timestamp } 或 --auto 重新运行
 
-journal.cli.oauth.callback.failure = 登录没有完成。回到你的 journal 再重试。
+journal.cli.oauth.callback.failure = 登录没有完成。回到你的 journal，再重试。
 
 journal.cli.oauth.callback.success = 已登录。你可以关闭这个标签页，回到你的 journal。
 
@@ -1546,7 +1546,7 @@ journal.cli.setup.narrate.close.finish.url = 完成首次设置: { $url }/init
 
 journal.cli.setup.narrate.close.open.unix = 打开你的 journal: solstone journal open
 
-journal.cli.setup.narrate.close.open.url = 打开你的 journal: { $url }
+journal.cli.setup.narrate.close.open.url = 打开你的 journal：{ $url }
 
 journal.cli.setup.narrate.close.skip.service.unix = 你的 journal 开始运行后，用这个命令打开: solstone journal open
 
@@ -2950,7 +2950,7 @@ journal.cli.transcribe.feed.pool.lock = 可能的说话人锁定失败: { $detai
 
 journal.cli.transcribe.feed.pool.read = 读取可能的说话人失败: { $detail }
 
-journal.cli.transcribe.feed.pool.width = 可能的说话人质心宽度不匹配
+journal.cli.transcribe.feed.pool.width = 候选池质心宽度不匹配
 
 journal.cli.transcribe.feed.pool.write = 写入可能的说话人失败: { $detail }
 
@@ -3062,7 +3062,7 @@ journal.cli.transcribe.sound.windows.package.member = 已签名的 CED 应用载
 
 journal.cli.transcribe.sound.windows.package.parent = 正在运行的可执行文件没有包含它的目录
 
-journal.cli.transcribe.sound.windows.package.root = 软件包 bin 目录没有软件包根目录
+journal.cli.transcribe.sound.windows.package.root = 软件包的 bin 目录没有软件包根目录
 
 journal.cli.transcribe.sound.windows.probe = CED 辅助程序返回了无效的探测响应
 
