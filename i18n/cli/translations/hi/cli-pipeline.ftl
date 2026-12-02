@@ -4,11 +4,11 @@ journal.cli.backup.config.canonical.recovery.length = मानक रिकव�
 
 journal.cli.backup.config.entropy = बैकअप कुंजी नहीं बन सकी।
 
-journal.cli.backup.config.hosted.delete = होस्ट की गई बाइंडिंग हटाया नहीं जा सका।
+journal.cli.backup.config.hosted.delete = होस्ट की गई बाइंडिंग हटाई नहीं जा सकी।
 
-journal.cli.backup.config.hosted.read = होस्ट की गई बाइंडिंग पढ़ा नहीं जा सका।
+journal.cli.backup.config.hosted.read = होस्ट की गई बाइंडिंग पढ़ी नहीं जा सकी।
 
-journal.cli.backup.config.hosted.write = होस्ट की गई बाइंडिंग सहेजा नहीं जा सका।
+journal.cli.backup.config.hosted.write = होस्ट की गई बाइंडिंग सहेजी नहीं जा सकी।
 
 journal.cli.backup.config.invalid.destination.shape = बैकअप का गंतव्य { $JSON } ऑब्जेक्ट होना चाहिए।
 
@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = सफ़ाई के बाद र�
 
 journal.cli.backup.config.stored.keys = बैकअप कुंजियाँ मौजूद हों तो वे स्ट्रिंग होनी चाहिए।
 
-journal.cli.backup.config.teardown.recovery.corrupt = सेटअप हटाने से जुड़ा रिकवरी रिकॉर्ड क्षतिग्रस्त या अमान्य है।
+journal.cli.backup.config.teardown.recovery.corrupt = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड क्षतिग्रस्त या अमान्य है।
 
-journal.cli.backup.config.teardown.recovery.delete = सेटअप हटाने से जुड़ा रिकवरी रिकॉर्ड मिटाया नहीं जा सका।
+journal.cli.backup.config.teardown.recovery.delete = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड मिटाया नहीं जा सका।
 
-journal.cli.backup.config.teardown.recovery.read = सेटअप हटाने से जुड़ा रिकवरी रिकॉर्ड पढ़ा नहीं जा सका।
+journal.cli.backup.config.teardown.recovery.read = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड पढ़ा नहीं जा सका।
 
-journal.cli.backup.config.teardown.recovery.write = सेटअप हटाने से जुड़ा रिकवरी रिकॉर्ड सहेजा नहीं जा सका।
+journal.cli.backup.config.teardown.recovery.write = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड सहेजा नहीं जा सका।
 
 journal.cli.backup.config.unsupported.backend = बैकअप के इस स्टोरेज प्रकार का समर्थन नहीं है।
 
@@ -118,15 +118,15 @@ journal.cli.backup.offload.media.byte.overflow = मीडिया की क�
 
 journal.cli.backup.offload.media.file.overflow = मीडिया की कुल फ़ाइल गिनती सीमा से बाहर है।
 
-journal.cli.backup.offload.preview.held = फ़ाइलें दूसरी जगह भेजने का सिर्फ़ पढ़ने वाला पूर्वावलोकन उपलब्ध नहीं है। फ़ाइलें दूसरी जगह भेजने का कोई काम शुरू नहीं हुआ।
+journal.cli.backup.offload.preview.held = फ़ाइलें दूसरी जगह भेजने का सिर्फ़ पढ़ने वाला प्रीव्यू उपलब्ध नहीं है। कोई काम शुरू नहीं हुआ।
 
 journal.cli.backup.offload.restore.day.invalid = अमान्य दिन।
 
-journal.cli.backup.offload.restore.day.or.all = कोई एक दिन या { $all_flag } दें।
+journal.cli.backup.offload.restore.day.or.all = कोई एक दिन या { $all_flag } दें, दोनों नहीं।
 
 journal.cli.backup.offload.restore.day.required = कोई दिन या { $all_flag } दें।
 
-journal.cli.backup.offload.restore.heading = दूसरी जगह भेजी गई फ़ाइलें बैकअप से बहाल करना:
+journal.cli.backup.offload.restore.heading = दूसरी जगह भेजी गई फ़ाइलें बैकअप से रीस्टोर करना:
 
 journal.cli.backup.offload.restore.reason.archive.unbound = बैकअप रिकॉर्ड में इन फ़ाइलों को रीस्टोर करने के लिए ज़रूरी आर्काइव की पहचान नहीं है
 
@@ -140,11 +140,11 @@ journal.cli.backup.offload.restore.reason.insufficient.free.space = फ़ाइ
 
 journal.cli.backup.offload.restore.reason.ledger.degraded = दूसरी जगह भेजी गई फ़ाइलों का रिकॉर्ड क्षतिग्रस्त है। उससे फ़ाइलें रीस्टोर नहीं की जा सकतीं
 
-journal.cli.backup.offload.restore.reason.legacy.read.failed = आपके जर्नल के पुराने संस्करण में दूसरी जगह भेजे गए मीडिया की बैकअप कॉपी पढ़ी नहीं जा सकी, इसलिए वह रीस्टोर नहीं हुआ
+journal.cli.backup.offload.restore.reason.legacy.read.failed = आपके जर्नल के पुराने वर्शन में दूसरी जगह भेजे गए मीडिया की बैकअप कॉपी पढ़ी नहीं जा सकी, इसलिए वह रीस्टोर नहीं हुई
 
-journal.cli.backup.offload.restore.reason.legacy.review.held = आपके जर्नल के पुराने संस्करण में दूसरी जगह भेजे गए मीडिया का आपके बैकअप से मिलान नहीं हो सका, इसलिए वह रीस्टोर नहीं हुआ
+journal.cli.backup.offload.restore.reason.legacy.review.held = आपके जर्नल के पुराने वर्शन में दूसरी जगह भेजे गए मीडिया का आपके बैकअप से मिलान नहीं हो सका, इसलिए वह रीस्टोर नहीं हुआ
 
-journal.cli.backup.offload.restore.reason.legacy.verification.failed = आपके जर्नल के पुराने संस्करण में दूसरी जगह भेजे गए मीडिया की बैकअप कॉपी उसके रिकॉर्ड से मेल नहीं खाई, इसलिए वह रीस्टोर नहीं हुआ
+journal.cli.backup.offload.restore.reason.legacy.verification.failed = आपके जर्नल के पुराने वर्शन में दूसरी जगह भेजे गए मीडिया की बैकअप कॉपी उसके रिकॉर्ड से मेल नहीं खाई, इसलिए वह रीस्टोर नहीं हुई
 
 journal.cli.backup.offload.restore.reason.locked = गंतव्य पर बैकअप लॉक है। आम तौर पर ऐसा तब होता है जब कोई काम अभी चल रहा हो या बीच में रुक गया हो
 
@@ -168,7 +168,7 @@ journal.cli.backup.offload.restore.reason.segment.identity = आपके जर
 
 journal.cli.backup.offload.restore.reason.segment.missing = जर्नल में इन फ़ाइलों की जगह इस कंप्यूटर पर अब मौजूद नहीं है
 
-journal.cli.backup.offload.restore.reason.stream.marker.failed = फ़ाइलें बहाल हो गईं, लेकिन उसके बाद जर्नल के रिकॉर्ड अपडेट नहीं हो सके
+journal.cli.backup.offload.restore.reason.stream.marker.failed = फ़ाइलें रीस्टोर हो गईं, लेकिन उसके बाद जर्नल के रिकॉर्ड अपडेट नहीं हो सके
 
 journal.cli.backup.offload.restore.reason.timeout = काम में बहुत समय लगा और वह रुक गया
 
@@ -254,7 +254,7 @@ journal.cli.backup.prune.skipped = पुराने बैकअप हटा�
 
 journal.cli.backup.recovery.key.missing = कोई रिकवरी कुंजी सेट नहीं है।
 
-journal.cli.backup.restore.already.set.up = रीस्टोर शुरू नहीं हो सका। आपका जर्नल पहले से सेट अप है, इसलिए उसकी जगह बैकअप रीस्टोर नहीं किया जा सकता। बैकअप इस्तेमाल करने के लिए नया जर्नल शुरू करें और शुरुआती सेटअप में रीस्टोर का विकल्प चुनें।
+journal.cli.backup.restore.already.set.up = रीस्टोर शुरू नहीं हो सका। आपका जर्नल पहले से सेट अप है, इसलिए इस पर बैकअप रीस्टोर नहीं हो सकता। बैकअप के लिए नया जर्नल शुरू कर शुरुआती सेटअप में रीस्टोर चुनें।
 
 journal.cli.backup.restore.complete = रीस्टोर पूरा हुआ: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }।
 
@@ -288,7 +288,7 @@ journal.cli.backup.restore.failure.integrity.unverified = रीस्टोर 
 
 journal.cli.backup.restore.failure.invalid.key = रीस्टोर विफल रहा। दर्ज की गई रिकवरी कुंजी इस बैकअप से मेल नहीं खाती। { $counters }।
 
-journal.cli.backup.restore.failure.journal.already.set.up = रीस्टोर विफल रहा। आपका जर्नल पहले से सेट अप है, इसलिए उसकी जगह बैकअप रीस्टोर नहीं किया जा सकता। बैकअप इस्तेमाल करने के लिए नया जर्नल शुरू करें और शुरुआती सेटअप में रीस्टोर का विकल्प चुनें। { $counters }।
+journal.cli.backup.restore.failure.journal.already.set.up = रीस्टोर विफल रहा। आपका जर्नल पहले से सेट अप है, इसलिए इस पर बैकअप रीस्टोर नहीं हो सकता। बैकअप के लिए नया जर्नल शुरू कर शुरुआती सेटअप में रीस्टोर चुनें। { $counters }।
 
 journal.cli.backup.restore.failure.journal.snapshot.not.found = रीस्टोर विफल रहा। आपके जर्नल का कोई बैकअप नहीं मिला। { $counters }।
 
@@ -336,7 +336,7 @@ journal.cli.backup.restore.recording.failure.integrity.unverified = नतीज
 
 journal.cli.backup.restore.recording.failure.invalid.key = नतीजा दर्ज करना भी विफल रहा। दर्ज की गई रिकवरी कुंजी इस बैकअप से मेल नहीं खाती।
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = नतीजा दर्ज करना भी विफल रहा। आपका जर्नल पहले से सेट अप है, इसलिए उसकी जगह बैकअप रीस्टोर नहीं किया जा सकता। बैकअप इस्तेमाल करने के लिए नया जर्नल शुरू करें और शुरुआती सेटअप में रीस्टोर का विकल्प चुनें।
+journal.cli.backup.restore.recording.failure.journal.already.set.up = नतीजा दर्ज करना भी विफल रहा। आपका जर्नल पहले से सेट अप है, इसलिए इस पर बैकअप रीस्टोर नहीं हो सकता। बैकअप के लिए नया जर्नल शुरू कर शुरुआती सेटअप में रीस्टोर चुनें।
 
 journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = नतीजा दर्ज करना भी विफल रहा। आपके जर्नल का कोई बैकअप नहीं मिला।
 
@@ -370,7 +370,7 @@ journal.cli.backup.resume.complete = बैकअप फिर चालू ह�
 
 journal.cli.backup.resume.not.paused = बैकअप रुका हुआ नहीं है।
 
-journal.cli.backup.rotation.failed = रिकवरी कुंजी बदलना विफल रहा। कारण में सिर्फ़ विफलता दर्ज है।
+journal.cli.backup.rotation.failed = रिकवरी कुंजी बदली नहीं जा सकी। काम विफल रहा।
 
 journal.cli.backup.rotation.failure.access = कुंजी बदली नहीं जा सकी। गंतव्य ने इस बदलाव को लिखने की अनुमति नहीं दी।
 
@@ -482,7 +482,7 @@ journal.cli.backup.run.skipped = बैकअप नहीं चला (बं�
 
 journal.cli.backup.teardown.backup.only.held = आपके कुछ मीडिया की एकमात्र कॉपी आपके बैकअप में है, इसलिए बैकअप में कोई बदलाव नहीं हुआ। पहले बैकअप पेज से सब कुछ रीस्टोर करें, फिर कोशिश करें।
 
-journal.cli.backup.teardown.confirm = { $yes_flag } के बिना बैकअप हटाया नहीं जाएगा। इससे सभी स्नैपशॉट भुला दिए जाते हैं।
+journal.cli.backup.teardown.confirm = { $yes_flag } के बिना बैकअप हटाया नहीं जाएगा। इससे सभी स्नैपशॉट हट जाते हैं।
 
 journal.cli.backup.teardown.not.started = आपका बैकअप बंद करके हटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं हुआ।
 
@@ -510,7 +510,7 @@ journal.cli.client.date.short = { $weekday } { $day } { $month }
 
 journal.cli.client.date.short.year = { $weekday } { $day } { $month } '{ $year }
 
-journal.cli.client.erase.backups.conflict = त्रुटि: { $from_backups } या { $skip_backups } में से कोई एक चुनें।
+journal.cli.client.erase.backups.conflict = त्रुटि: { $from_backups } या { $skip_backups } में से कोई एक चुनें, दोनों नहीं।
 
 journal.cli.client.erase.backups.missing = त्रुटि: बैकअप सेट अप नहीं है, इसलिए इसे किसी बैकअप से हटाया नहीं जा सकता।
 
@@ -628,7 +628,7 @@ journal.cli.client.network.private.state.not.enabled = स्थिति: च�
 
 journal.cli.client.network.private.state.other = स्थिति: { $state }
 
-journal.cli.client.network.private.state.unknown = स्थिति: पता नहीं
+journal.cli.client.network.private.state.unknown = स्थिति: मालूम नहीं
 
 journal.cli.client.network.private.unenrolled = पंजीकृत: नहीं
 
@@ -650,7 +650,7 @@ journal.cli.client.network.status.network.not.enabled = निजी नेट�
 
 journal.cli.client.network.status.network.other = निजी नेटवर्क: { $state }
 
-journal.cli.client.network.status.network.unknown = निजी नेटवर्क: पता नहीं
+journal.cli.client.network.status.network.unknown = निजी नेटवर्क: मालूम नहीं
 
 journal.cli.client.network.status.relay = रिले URL:     { $url }
 
@@ -742,11 +742,11 @@ journal.cli.importer.arg.usage = इस्तेमाल: solstone journal impo
 
 journal.cli.importer.audio.archive.admitted.line1 = आर्काइव { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-journal.cli.importer.audio.archive.changed = पूर्वावलोकन के बाद आर्काइव बदल गया है। फिर से पूर्वावलोकन देखें।
+journal.cli.importer.audio.archive.changed = प्रीव्यू के बाद आर्काइव बदल गया है। फिर से प्रीव्यू देखें।
 
 journal.cli.importer.audio.archive.complete.line1 = ऑडियो आर्काइव { $operation }: { $run_id }
 
-journal.cli.importer.audio.archive.complete.line2 = { $tiles } में { $parts } सहेजे गए। प्रोसेसिंग बाकी: { $pending }, प्रोसेस हो चुके: { $processed }, अनुपलब्ध: { $unavailable }, अस्वीकार: { $rejected }
+journal.cli.importer.audio.archive.complete.line2 = { $tiles } में { $parts } सहेजे गए। प्रोसेसिंग बाकी: { $pending }, प्रोसेस हो चुके: { $processed }, अनुपलब्ध: { $unavailable }, अस्वीकृत: { $rejected }
 
 journal.cli.importer.audio.archive.dry.run.resume = स्वीकार किया गया काम देखने के लिए --audio-archive-status चलाएँ
 
@@ -762,7 +762,7 @@ journal.cli.importer.audio.archive.members.failed = ऑडियो आर्क
 
 journal.cli.importer.audio.archive.members.summary = ऑडियो आर्काइव में शामिल फ़ाइलें: run_id={ $run_id } offset={ $offset } count={ $count }
 
-journal.cli.importer.audio.archive.preview.line1 = ऑडियो आर्काइव का पूर्वावलोकन: { $members }, { $source_bytes }, { $days }, { $tiles }
+journal.cli.importer.audio.archive.preview.line1 = ऑडियो आर्काइव का प्रीव्यू: { $members }, { $source_bytes }, { $days }, { $tiles }
 
 journal.cli.importer.audio.archive.progress.saved = { $total } में से { $saved } सहेजे गए ({ $tiles })
 
@@ -776,7 +776,7 @@ journal.cli.importer.audio.archive.status.failed = ऑडियो आर्क�
 
 journal.cli.importer.audio.archive.status.summary = ऑडियो आर्काइव की स्थिति: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
-journal.cli.importer.audio.archive.zone.changed = पूर्वावलोकन के बाद समय क्षेत्र बदल गया है। फिर से पूर्वावलोकन देखें।
+journal.cli.importer.audio.archive.zone.changed = प्रीव्यू के बाद समय क्षेत्र बदल गया है। फिर से प्रीव्यू देखें।
 
 journal.cli.importer.audio.complete = सामान्य ऑडियो इंपोर्ट पूरा हुआ: { $outcome }
 
@@ -895,7 +895,7 @@ journal.cli.importer.count.calendar.event = { $quantity ->
 
 journal.cli.importer.count.conversation = { $quantity ->
     [one] { $count } बातचीत
-    *[other] { $count } बातचीतें
+    *[other] { $count } बातचीत
     }
 
 journal.cli.importer.count.daily.total = { $quantity ->
@@ -998,7 +998,7 @@ journal.cli.importer.count.workout = { $quantity ->
     *[other] { $count } कसरतें
     }
 
-journal.cli.importer.desktop.exe.no.parent = मौजूदा एग्ज़ीक्यूटेबल का पैरेंट फ़ोल्डर नहीं है
+journal.cli.importer.desktop.exe.no.parent = मौजूदा एग्ज़ीक्यूटेबल की कोई मूल डायरेक्टरी नहीं है
 
 journal.cli.importer.desktop.missing.sibling = उसी फ़ोल्डर में एग्ज़ीक्यूटेबल { $path } नहीं मिला
 
@@ -1016,7 +1016,7 @@ journal.cli.importer.error.no.facet.conflict = आर्ग्युमेंट
 
 journal.cli.importer.error.no.facet.scope = --no-facet सिर्फ़ शरीर के डेटा के इंपोर्ट पर लागू होता है। कुछ भी इंपोर्ट नहीं हुआ। इसके बिना फिर इंपोर्ट करें।
 
-journal.cli.importer.error.preview.failed = इंपोर्ट का पूर्वावलोकन नहीं दिखाया जा सका: { $error }
+journal.cli.importer.error.preview.failed = इंपोर्ट का प्रीव्यू नहीं दिखाया जा सका: { $error }
 
 journal.cli.importer.error.stopped = इंपोर्ट रुक गया
 
@@ -1026,7 +1026,7 @@ journal.cli.importer.error.timestamp.format.offset = टाइमस्टैम
 
 journal.cli.importer.error.unknown.source = इंपोर्टर का अज्ञात डेटा स्रोत: { $source }
 
-journal.cli.importer.error.zone.changed.preview = पूर्वावलोकन के बाद समय क्षेत्र बदल गया है। इंपोर्ट से पहले दोबारा पूर्वावलोकन देखें।
+journal.cli.importer.error.zone.changed.preview = प्रीव्यू के बाद समय क्षेत्र बदल गया है। इंपोर्ट से पहले दोबारा प्रीव्यू देखें।
 
 journal.cli.importer.force.day.notice = सूचना: इस फ़ाइल की तारीख { $fresh } है। पहले के इंपोर्ट ने { $stored } इस्तेमाल किया था। यह --force इंपोर्ट { $planned } इस्तेमाल करेगा। मौजूदा खंड अपनी जगह रहेंगे।
 
@@ -1036,7 +1036,7 @@ journal.cli.importer.generic.text.complete = सामान्य टेक्�
 
 journal.cli.importer.generic.text.untimed.line1 = इस फ़ाइल में बोलने की बारियों के समय नहीं मिले। यह इंपोर्ट के शुरुआती समय पर एक खंड के रूप में सहेजी गई, हर पंक्ति जैसी लिखी थी वैसी ही।
 
-journal.cli.importer.generic.text.untimed.line2 = अगर आपकी बातचीत के टेक्स्ट में समय ऐसे तरीके से दर्ज हैं जिसे जर्नल अभी नहीं पढ़ता, तो उसे जोड़ने का अनुरोध करें: { $url }
+journal.cli.importer.generic.text.untimed.line2 = अगर आपकी बातचीत के टेक्स्ट में समय ऐसे तरीके से दर्ज है जिसे जर्नल अभी नहीं पढ़ता, तो उसे जोड़ने का अनुरोध करें: { $url }
 
 journal.cli.importer.help.opt.archive.members = { $indent }ऑडियो आर्काइव की प्रोसेसिंग में शामिल फ़ाइलें दिखाएँ (--offset और --limit के साथ इस्तेमाल करें)
 
@@ -1118,7 +1118,7 @@ journal.cli.importer.help.summary = जर्नल में मीडिया
 
 journal.cli.importer.help.usage = इस्तेमाल: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
-journal.cli.importer.list.desc.apple.health = जर्नल में लिखे बिना Apple Health की export.xml का पूर्वावलोकन देखें
+journal.cli.importer.list.desc.apple.health = जर्नल में लिखे बिना Apple Health की export.xml का प्रीव्यू देखें
 
 journal.cli.importer.list.desc.chatgpt = ChatGPT एक्सपोर्ट से बातचीत इंपोर्ट करें
 
@@ -1136,7 +1136,7 @@ journal.cli.importer.list.desc.image = एक इमेज इंपोर्ट
 
 journal.cli.importer.list.desc.journal.archive = एक्सपोर्ट किया गया जर्नल आर्काइव मौजूदा जर्नल में मिलाएँ
 
-journal.cli.importer.list.desc.oura = Oura API v2 के JSON दस्तावेज़ों का पूर्वावलोकन देखें (कृत्रिम परीक्षण फ़ाइलें। सहेजने का रास्ता अगले चरण में मंज़ूरी के बाद आएगा।)
+journal.cli.importer.list.desc.oura = Oura API v2 के JSON दस्तावेज़ों का प्रीव्यू देखें (कृत्रिम परीक्षण फ़ाइलें; सहेजने का रास्ता अगले चरण में मंज़ूरी के बाद आएगा)
 
 journal.cli.importer.list.desc.strava = Strava डाउनलोड से कसरतें (सिर्फ़ उसकी activities.csv पढ़ी जाती है)
 
@@ -1218,7 +1218,7 @@ journal.cli.importer.plaud.failure.temporary.url = डाउनलोड URL न
 
 journal.cli.importer.plaud.failure.token.refused = साइन-इन की मियाद पूरी हो गई या उसे रद्द किया गया। सेटिंग में फिर साइन इन करें।
 
-journal.cli.importer.plaud.preview.complete = Plaud सिंक का पूर्वावलोकन पूरा हुआ: files={ $files }
+journal.cli.importer.plaud.preview.complete = Plaud सिंक का प्रीव्यू पूरा हुआ: files={ $files }
 
 journal.cli.importer.plaud.sync.busy = आपका जर्नल पहले से { $provider } की जाँच कर रहा है। जाँच पूरी होने पर फिर कोशिश करें।
 
@@ -1274,7 +1274,7 @@ journal.cli.importer.registry.originals.cleanup.failed = आपके जर्�
 
 journal.cli.importer.registry.originals.keep.failed = मूल की कॉपी नहीं रखी जा सकी। फिर कोशिश करें।
 
-journal.cli.importer.registry.preview.failed = इंपोर्ट का पूर्वावलोकन नहीं दिखाया जा सका: { $error }
+journal.cli.importer.registry.preview.failed = इंपोर्ट का प्रीव्यू नहीं दिखाया जा सका: { $error }
 
 journal.cli.importer.registry.strava.discard.failed = अस्थायी तौर पर रखा Strava डाउनलोड हटाया नहीं जा सका: { $error }
 
@@ -1313,7 +1313,7 @@ journal.cli.importer.source.complete = { $source } इंपोर्ट पू�
 
 journal.cli.importer.source.failed = { $source } इंपोर्ट विफल रहा: { $detail }
 
-journal.cli.importer.source.preview = { $source } का पूर्वावलोकन: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
+journal.cli.importer.source.preview = { $source } का प्रीव्यू: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
 
 journal.cli.importer.summary.archive = जर्नल एक्सपोर्ट: { $days }, { $entities }, { $facets } ({ $warnings })
 
@@ -1435,7 +1435,7 @@ journal.cli.setup.clean.outcome.not.tty = tty नहीं है। बिन�
 
 journal.cli.setup.clean.outcome.service.unavailable = सेवा की जगह उपलब्ध नहीं है: { $error }
 
-journal.cli.setup.clean.outcome.stopped.failed = एक चरण विफल होने के बाद अनइंस्टॉल रुक गया
+journal.cli.setup.clean.outcome.stopped.failed = एक चरण विफल होने के बाद पूरी तरह अनइंस्टॉल रुक गया
 
 journal.cli.setup.clean.preflight.census.error = इंस्टॉलेशन पहचान की सूची पढ़ी नहीं जा सकी: { $error }
 
@@ -1487,7 +1487,7 @@ journal.cli.setup.clean.reason.wrapper.worktree = git वर्कट्री �
 
 journal.cli.setup.clean.refusal.incompatible = --clean-uninstall को { $flags } के साथ नहीं चला सकते
 
-journal.cli.setup.clean.refusal.jsonl = इस संस्करण में --clean-uninstall के लिए JSONL आउटपुट समर्थित नहीं है।
+journal.cli.setup.clean.refusal.jsonl = इस वर्शन में --clean-uninstall के लिए JSONL आउटपुट समर्थित नहीं है।
 
 journal.cli.setup.clean.refused = पूरी तरह अनइंस्टॉल करने से इनकार: { $reason }
 
@@ -1503,7 +1503,7 @@ journal.cli.setup.host.journal.binding.changed = जर्नल की बा�
 
 journal.cli.setup.host.packaged.speech.unavailable = साथ दी गई बोली की प्रोसेसिंग का प्रमाण उपलब्ध नहीं है
 
-journal.cli.setup.identity.adopted.no.marker = अपनाए गए रिकॉर्ड में उसे अपनाने का निशान नहीं है
+journal.cli.setup.identity.adopted.no.marker = अपनाए गए रिकॉर्ड में उसे अपनाने का संकेतक नहीं है
 
 journal.cli.setup.identity.changed.retry = जर्नल का फ़ोल्डर बदलते समय इंस्टॉलेशन बदल गया। फिर कोशिश करें।
 
@@ -1515,13 +1515,13 @@ journal.cli.setup.identity.finish.setup.first = जर्नल का फ़ो
 
 journal.cli.setup.identity.foreign.artifacts = मौजूदा रैपर या सेवा की फ़ाइलें किसी और इंस्टॉलेशन से बँधी हैं
 
-journal.cli.setup.identity.generation.decimal = इंस्टॉलेशन संस्करण का मान मानक दशमलव रूप में नहीं है
+journal.cli.setup.identity.generation.decimal = इंस्टॉलेशन पीढ़ी का मान मानक दशमलव रूप में नहीं है
 
-journal.cli.setup.identity.generation.nonzero = इंस्टॉलेशन संस्करण का मान शून्य नहीं होना चाहिए
+journal.cli.setup.identity.generation.nonzero = इंस्टॉलेशन पीढ़ी का मान शून्य नहीं होना चाहिए
 
-journal.cli.setup.identity.generation.overflow = इंस्टॉलेशन संस्करण का मान सीमा पार कर गया
+journal.cli.setup.identity.generation.overflow = इंस्टॉलेशन पीढ़ी का मान सीमा पार कर गया
 
-journal.cli.setup.identity.generation.range = इंस्टॉलेशन संस्करण का मान मान्य सीमा से बाहर है
+journal.cli.setup.identity.generation.range = इंस्टॉलेशन पीढ़ी का मान मान्य सीमा से बाहर है
 
 journal.cli.setup.identity.guard.duplicate = पहचान सुरक्षा फ़ील्ड { $field } दो बार है
 
@@ -1711,7 +1711,7 @@ journal.cli.setup.warning.manifest = चेतावनी: शुरुआत�
 
 journal.cli.setup.warning.package.receipt = solstone journal setup: चेतावनी: पैकेज इंस्टॉलेशन की पुष्टि नहीं लिखी गई: { $error }
 
-journal.cli.setup.wrapper.retired.note = पुराने संस्करण के कमांड-लाइन टूल हटाए गए। उनके बैकअप ~/.local/share/solstone/setup-backups में हैं।
+journal.cli.setup.wrapper.retired.note = पुराने वर्शन के कमांड-लाइन टूल हटाए गए। उनके बैकअप ~/.local/share/solstone/setup-backups में हैं।
 
 journal.cli.setup.wrapper.skip.path = --skip-path चुना गया था, इसलिए शेल की लॉगिन फ़ाइलें ज्यों की त्यों रहीं।
 
@@ -1727,9 +1727,9 @@ journal.cli.think.activity.malformed = पहलू की घोषणा अ�
 
 journal.cli.think.activity.missing = गंतव्य पहलू मौजूद नहीं है। उसकी घोषणा वापस लाने के बाद { $reactivate_flag } के साथ फिर कोशिश करें। अगर ऐसा न करें, तो मूल खंड का वर्गीकरण फिर करें।
 
-journal.cli.think.activity.muted.blocked = गंतव्य पहलू म्यूट है। उसे फिर चालू करें, फिर रुकी गतिविधि के लिए { $reactivate_flag } के साथ कोशिश करें।
+journal.cli.think.activity.muted.blocked = गंतव्य पहलू म्यूट है। उसका म्यूट हटाएँ, फिर रुकी गतिविधि के लिए { $reactivate_flag } के साथ कोशिश करें।
 
-journal.cli.think.activity.muted.retry = गंतव्य पहलू म्यूट है। अधूरी गतिविधि की प्रोसेसिंग फिर शुरू करने के लिए उसे चालू करें।
+journal.cli.think.activity.muted.retry = गंतव्य पहलू म्यूट है। अधूरी गतिविधि की प्रोसेसिंग फिर शुरू करने के लिए उसका म्यूट हटाएँ।
 
 journal.cli.think.activity.owner.field.held = आपने गतिविधि के आउटपुट पर रोक लगाई है
 
@@ -1769,7 +1769,7 @@ journal.cli.think.activity.work.running = गतिविधि के पिछ
 
 journal.cli.think.activity.work.unreadable = गतिविधि का काम { $path } पढ़ा नहीं जा सका: { $error }
 
-journal.cli.think.activity.work.version = गतिविधि के काम का यह संस्करण समर्थित नहीं है
+journal.cli.think.activity.work.version = गतिविधि के काम का यह वर्शन समर्थित नहीं है
 
 journal.cli.think.argument.integer = आर्ग्युमेंट { $option }: अमान्य पूर्णांक मान
 
@@ -1806,7 +1806,7 @@ journal.cli.think.daily.snapshot.changed.after = तैयारी के द�
 
 journal.cli.think.daily.snapshot.freeze = दिन के इनपुट की तैयारी: { $error }
 
-journal.cli.think.daily.snapshot.parent = प्रोसेसिंग के काम की मूल डायरेक्टरी की कोई ठीक ऊपर की डायरेक्टरी नहीं है
+journal.cli.think.daily.snapshot.parent = प्रोसेसिंग काम के रूट की तुरंत ऊपर की डायरेक्टरी नहीं है
 
 journal.cli.think.daily.snapshot.removed = तैयारी के दौरान दिन का प्रोसेसिंग काम हटा दिया गया
 
@@ -1818,19 +1818,19 @@ journal.cli.think.health.day.invalid = दिन { $day } अमान्य ह
 
 journal.cli.think.health.directory = डायरेक्टरी { $path } पढ़ी नहीं जा सकी: { $detail }
 
-journal.cli.think.health.marker = सिस्टम की स्थिति के मार्कर में त्रुटि: { $detail }
+journal.cli.think.health.marker = सिस्टम की स्थिति के संकेतक में त्रुटि: { $detail }
 
-journal.cli.think.health.marker.atomic = सिस्टम की स्थिति का मार्कर प्रकाशित नहीं हो सका: { $error }
+journal.cli.think.health.marker.atomic = सिस्टम की स्थिति का संकेतक प्रकाशित नहीं हो सका: { $error }
 
-journal.cli.think.health.marker.fingerprint = सिस्टम की स्थिति के मार्कर का फ़िंगरप्रिंट नहीं पढ़ा जा सका: { $detail }
+journal.cli.think.health.marker.fingerprint = सिस्टम की स्थिति के संकेतक का फ़िंगरप्रिंट नहीं पढ़ा जा सका: { $detail }
 
-journal.cli.think.health.marker.io = { $path } पर सिस्टम की स्थिति के मार्कर में I/O त्रुटि: { $error }
+journal.cli.think.health.marker.io = { $path } पर सिस्टम की स्थिति के संकेतक में I/O त्रुटि: { $error }
 
-journal.cli.think.health.marker.lock = सिस्टम की स्थिति के मार्कर का लॉक नहीं मिला: { $error }
+journal.cli.think.health.marker.lock = सिस्टम की स्थिति के संकेतक का लॉक नहीं मिला: { $error }
 
-journal.cli.think.health.marker.malformed = सिस्टम की स्थिति का मार्कर अमान्य है: { $path }
+journal.cli.think.health.marker.malformed = सिस्टम की स्थिति का संकेतक अमान्य है: { $path }
 
-journal.cli.think.health.marker.stream = डेटा स्ट्रीम में सिस्टम की स्थिति का मार्कर अमान्य है
+journal.cli.think.health.marker.stream = डेटा स्ट्रीम में सिस्टम की स्थिति का संकेतक अमान्य है
 
 journal.cli.think.health.metadata = फ़ाइल { $path } का मेटाडेटा नहीं पढ़ा जा सका: { $detail }
 
@@ -1852,7 +1852,7 @@ journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } 
 
 journal.cli.think.log.activity.replay = { $command }: देर से आए { $day }/{ $segment } को उसकी स्ट्रीम के दिन के साथ फिर चलाया जाता है
 
-journal.cli.think.log.activity.turn = { $stream } की गतिविधि की स्थिति उसकी बारी के बिना आगे बढ़ रही है: { $error }
+journal.cli.think.log.activity.turn = { $stream } की गतिविधि की स्थिति अपनी बारी (लॉक) के बिना आगे बढ़ रही है: { $error }
 
 journal.cli.think.log.budget = विश्लेषण का नतीजा ऑपरेशनल लॉग रिकॉर्ड की सीमा से बड़ा है
 
@@ -1870,7 +1870,7 @@ journal.cli.think.log.display.metadata = { $path } का डिस्प्ल�
 
 journal.cli.think.log.failed = विश्लेषण का लॉग { $path } विफल रहा: { $detail }
 
-journal.cli.think.log.failure.lock = विश्लेषण लॉग की विफलता का लॉक पैनिक के बाद इस्तेमाल नहीं किया जा सकता
+journal.cli.think.log.failure.lock = विश्लेषण लॉग की विफलता का लॉक पैनिक के बाद इस्तेमाल नहीं हो सकता
 
 journal.cli.think.log.held.release = { $segment } के लिए रोके गए { $name } पर से रोक नहीं हट सकी: { $error }
 
@@ -1887,7 +1887,7 @@ journal.cli.think.log.provider.record = विश्लेषण प्रदा
 
 journal.cli.think.log.reconciliation = दोबारा कोशिशों का मिलान विफल रहा: { $error }
 
-journal.cli.think.log.segment.turn = { $day }/{ $segment } का विश्लेषण उसकी बारी के बिना चल रहा है: { $error }
+journal.cli.think.log.segment.turn = { $day }/{ $segment } का विश्लेषण अपनी बारी (लॉक) के बिना चल रहा है: { $error }
 
 journal.cli.think.markdown.entities = Sense की पहचानी गई इकाइयाँ
 
@@ -1957,7 +1957,7 @@ journal.cli.think.markdown.speaker = वक्ता { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · टर्मिनल
 
-journal.cli.think.markdown.terminal.notice = आपके टर्मिनल में दिखा टेक्स्ट। इससे पता चलता है कि क्या दिखा, यह नहीं कि आपने क्या पढ़ा, टाइप किया या किया। पासवर्ड और दूसरे सीक्रेट जहाँ तक संभव हो छिपाए जाते हैं। जानकारी छिपाने के आपके नियम यहाँ लागू नहीं होते।
+journal.cli.think.markdown.terminal.notice = आपके टर्मिनल में दिखा टेक्स्ट। यह बताता है कि क्या दिखा, यह नहीं कि आपने क्या पढ़ा, टाइप किया या किया। पासवर्ड और दूसरे सीक्रेट यथासंभव छिपाए जाते हैं। जानकारी छिपाने के आपके नियम यहाँ लागू नहीं होते।
 
 journal.cli.think.markdown.topics = विषय
 
@@ -2176,7 +2176,7 @@ journal.cli.think.retry.raw.released = नेटिव आउटपुट पर
 
 journal.cli.think.retry.raw.schema.unknown = नेटिव प्रोसेसिंग स्कीमा पहचाना नहीं गया
 
-journal.cli.think.retry.raw.source.invalid = नेटिव विफलता का कोई सुरक्षित मूल फ़ाइल नाम नहीं है
+journal.cli.think.retry.raw.source.invalid = नेटिव विफलता में कोई सुरक्षित मूल फ़ाइल का नाम नहीं है
 
 journal.cli.think.retry.raw.source.mismatch = नेटिव विफलता का मूल डेटा उसके आउटपुट से मेल नहीं खाता
 
@@ -2227,7 +2227,7 @@ journal.cli.think.sense.dry.would.process = { $quantity ->
 
 journal.cli.think.sense.error.delete = { $path } मिटाया नहीं जा सका: { $error }
 
-journal.cli.think.sense.error.deleted.dirty = दोबारा प्रोसेसिंग ने { $path } हटाया, पर दिन { $day } को बदल चुका चिह्नित करने की जानकारी स्थायी रूप से नहीं लिख सकी: { $detail }
+journal.cli.think.sense.error.deleted.dirty = दोबारा प्रोसेसिंग ने { $path } हटाया, पर दिन { $day } को बदला हुआ स्थायी रूप से चिह्नित नहीं कर सकी: { $detail }
 
 journal.cli.think.sense.error.failed = { $ran } चले, उनमें से { $failed } विफल रहे
 
@@ -2354,7 +2354,7 @@ journal.cli.think.updated.conflict = { $updated_flag } को { $options } क�
 
 journal.cli.think.updated.io = { $path } पर बाकी काम निपटाने की I/O प्रक्रिया विफल रही: { $error }
 
-journal.cli.think.updated.marker = बाकी काम निपटाने के मार्कर में त्रुटि: { $error }
+journal.cli.think.updated.marker = बाकी काम निपटाने के संकेतक में त्रुटि: { $error }
 
 journal.cli.think.updated.path = बाकी काम निपटाने के लिए जर्नल के पाथ में त्रुटि: { $error }
 
@@ -2495,8 +2495,8 @@ journal.cli.transcribe.error.audio.ffmpeg = { $path } के लिए { $code_f
 
 journal.cli.transcribe.error.audio.flush = { $iterations ->
     [one] { $flushed ->
-    [one] { $path } के लिए सैंपल दर बदलने वाले घटक का फ़्लश { $iterations } चक्रों के बाद भी पूरा नहीं हुआ (निकले सैंपल: { $flushed }; अब भी बचे: { $remaining })
-    *[other] { $path } के लिए सैंपल दर बदलने वाले घटक का फ़्लश { $iterations } चक्रों के बाद भी पूरा नहीं हुआ (निकले सैंपल: { $flushed }; अब भी बचे: { $remaining })
+    [one] { $path } के लिए सैंपल दर बदलने वाले घटक का फ़्लश { $iterations } चक्र के बाद भी पूरा नहीं हुआ (निकले सैंपल: { $flushed }; अब भी बचे: { $remaining })
+    *[other] { $path } के लिए सैंपल दर बदलने वाले घटक का फ़्लश { $iterations } चक्र के बाद भी पूरा नहीं हुआ (निकले सैंपल: { $flushed }; अब भी बचे: { $remaining })
     }
     *[other] { $flushed ->
     [one] { $path } के लिए सैंपल दर बदलने वाले घटक का फ़्लश { $iterations } चक्रों के बाद भी पूरा नहीं हुआ (निकले सैंपल: { $flushed }; अब भी बचे: { $remaining })
@@ -2589,9 +2589,9 @@ journal.cli.transcribe.error.coreml.helper.returned.transcript.text.without.toke
 
 journal.cli.transcribe.error.coreml.helper.token.timings.collapsed.to.no.words = सहायक प्रोग्राम के टोकन समय से कोई शब्द नहीं बना
 
-journal.cli.transcribe.error.coreml.helper.version.json.was.not.an.object = सहायक प्रोग्राम के संस्करण का { $code_json } ऑब्जेक्ट नहीं था
+journal.cli.transcribe.error.coreml.helper.version.json.was.not.an.object = सहायक प्रोग्राम के वर्शन का { $code_json } ऑब्जेक्ट नहीं था
 
-journal.cli.transcribe.error.coreml.helper.version.response.missing.field = सहायक प्रोग्राम के संस्करण के जवाब में { $field } मौजूद नहीं है
+journal.cli.transcribe.error.coreml.helper.version.response.missing.field = सहायक प्रोग्राम के वर्शन के जवाब में { $field } मौजूद नहीं है
 
 journal.cli.transcribe.error.coreml.missing.stderr.pipe = { $code_stderr } पाइप मौजूद नहीं है
 
@@ -2687,7 +2687,7 @@ journal.cli.transcribe.error.publish.sibling = प्रोसेसिंग �
 
 journal.cli.transcribe.error.speaker.analysis = वक्ता का विश्लेषण विफल रहा: { $stage }/{ $reason }
 
-journal.cli.transcribe.error.statement.field = बातचीत के पूरे टेक्स्ट के विवरण में मान्य { $field } नहीं है
+journal.cli.transcribe.error.statement.field = बातचीत के पूरे टेक्स्ट के कथन में मान्य { $field } नहीं है
 
 journal.cli.transcribe.error.terminal.payload = अंतिम स्थिति का पेलोड तैयार नहीं हो सका: { $detail }
 
@@ -2775,7 +2775,7 @@ journal.cli.transcribe.error.voice.wait = सिर्फ़ आपकी आव
 
 journal.cli.transcribe.error.windows.admission.deadline.exceeded = तय सीमाओं वाले सहायक प्रोग्राम को समय पर स्वीकृति नहीं मिली
 
-journal.cli.transcribe.error.windows.blocked = { $detail }। पुराने सहायक प्रोग्राम की सफ़ाई के कारण नया प्रोग्राम स्वीकार नहीं हो सका: { $blockers }
+journal.cli.transcribe.error.windows.blocked = { $detail }। पुराने सहायक प्रोग्राम की सफ़ाई के कारण नया स्वीकार नहीं हो सका: { $blockers }
 
 journal.cli.transcribe.error.windows.cancelled = तय सीमाओं वाला सहायक प्रोग्राम रद्द हुआ
 
@@ -2785,7 +2785,7 @@ journal.cli.transcribe.error.windows.cleanup.blocked = { $detail }। लौट�
 
 journal.cli.transcribe.error.windows.cleanup.contended = तय सीमाओं वाले सहायक प्रोग्राम की सफ़ाई का अधिकार किसी और के पास है
 
-journal.cli.transcribe.error.windows.cleanup.pending = तय सीमाओं वाले पुराने सहायक प्रोग्राम की सफ़ाई के कारण नया प्रोग्राम स्वीकार नहीं हो सका
+journal.cli.transcribe.error.windows.cleanup.pending = तय सीमाओं वाले पुराने सहायक की सफ़ाई के कारण नया प्रोग्राम स्वीकार नहीं हो सका
 
 journal.cli.transcribe.error.windows.current.directory.not.directory = तय सीमाओं वाले सहायक प्रोग्राम का मौजूदा पाथ डायरेक्टरी का नहीं है
 
@@ -2807,9 +2807,9 @@ journal.cli.transcribe.error.windows.input.write.failed = तय सीमाओ
 
 journal.cli.transcribe.error.windows.io.worker.start.failed = तय सीमाओं वाले सहायक प्रोग्राम का { $stream } { $code_i_o } वर्कर शुरू नहीं हो सका
 
-journal.cli.transcribe.error.windows.job.not.quiescent = तय सीमाओं वाला सहायक प्रोग्राम पूरा हुआ, लेकिन पुष्टि नहीं हुई कि Job में सभी प्रोसेस रुक गए
+journal.cli.transcribe.error.windows.job.not.quiescent = तय सीमाओं वाला सहायक प्रोग्राम पूरा हुआ, पर पुष्टि नहीं हुई कि Job में सभी प्रोसेस रुक गए
 
-journal.cli.transcribe.error.windows.launch.failed = तय सीमाओं वाला सहायक प्रोग्राम विफल रहा। स्वामित्व वाले चाइल्ड प्रोसेस की पहचान अभी उपलब्ध नहीं थी।
+journal.cli.transcribe.error.windows.launch.failed = तय सीमाओं वाला सहायक प्रोग्राम विफल रहा। स्वामित्व वाले चाइल्ड प्रोसेस की पहचान अभी नहीं मिली।
 
 journal.cli.transcribe.error.windows.launch.finalization.failed = नेटिव लॉन्च पूरा करने में त्रुटि: { $detail }
 
@@ -2847,7 +2847,7 @@ journal.cli.transcribe.error.writer.duration.and.noisy.must.be.provided.together
 
 journal.cli.transcribe.error.writer.durations.s.count.does.not.match.shape = { $code_durations_s } की गिनती आकार से मेल नहीं खाती
 
-journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $code_durations_s } के मान सीमित { $code_f32 } संख्याएँ होनी चाहिए
+journal.cli.transcribe.error.writer.durations.s.must.be.finite.f32.values = { $code_durations_s } में सीमित { $code_f32 } मान होने चाहिए
 
 journal.cli.transcribe.error.writer.encoder.must.be.nonempty = encoder खाली नहीं होना चाहिए
 
@@ -2961,7 +2961,7 @@ journal.cli.transcribe.error.writer.turn.audio.duration.s.must.be.non.negative =
 
 journal.cli.transcribe.error.writer.turn.boundary.suspect.must.be.true.if.present = { $code_turn_boundary_suspect } मौजूद हो तो उसका मान true होना चाहिए
 
-journal.cli.transcribe.error.writer.turn.expected.version.expected.got.version = संस्करण { $expected } चाहिए था, मिला { $version }
+journal.cli.transcribe.error.writer.turn.expected.version.expected.got.version = वर्शन { $expected } चाहिए था, मिला { $version }
 
 journal.cli.transcribe.error.writer.turn.field.is.missing = { $field } मौजूद नहीं है
 
@@ -3027,17 +3027,17 @@ journal.cli.transcribe.error.writer.zip.unreadable = ZIP आर्काइव �
 
 journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = ZIP आर्काइव की प्रविष्टियों के नाम टकराते हैं: { $name }
 
-journal.cli.transcribe.feed.failure = { $path } से संभावित वक्ताओं का समूह अपडेट नहीं हो सका: { $detail }
+journal.cli.transcribe.feed.failure = { $path } से संभावित वक्ताओं का संग्रह अपडेट नहीं हो सका: { $detail }
 
 journal.cli.transcribe.feed.parse = बातचीत का टेक्स्ट पार्स नहीं हो सका: { $detail }
 
-journal.cli.transcribe.feed.pool.lock = संभावित वक्ताओं के समूह का लॉक नहीं मिला: { $detail }
+journal.cli.transcribe.feed.pool.lock = संभावित वक्ताओं के संग्रह का लॉक नहीं मिला: { $detail }
 
-journal.cli.transcribe.feed.pool.read = संभावित वक्ताओं का समूह पढ़ा नहीं जा सका: { $detail }
+journal.cli.transcribe.feed.pool.read = संभावित वक्ताओं का संग्रह पढ़ा नहीं जा सका: { $detail }
 
 journal.cli.transcribe.feed.pool.width = संभावित वक्ताओं के संग्रह के सेंट्रॉइड की चौड़ाई मेल नहीं खाती।
 
-journal.cli.transcribe.feed.pool.write = संभावित वक्ताओं का समूह लिखा नहीं जा सका: { $detail }
+journal.cli.transcribe.feed.pool.write = संभावित वक्ताओं का संग्रह लिखा नहीं जा सका: { $detail }
 
 journal.cli.transcribe.feed.read = बातचीत का टेक्स्ट पढ़ा नहीं जा सका: { $detail }
 
@@ -3045,41 +3045,41 @@ journal.cli.transcribe.feed.unreadable = बातचीत का तैया�
 
 journal.cli.transcribe.file.failed = { $file }: बोली को टेक्स्ट में बदलना विफल रहा ({ $reason })। विवरण: { $output }
 
-journal.cli.transcribe.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदले जा सकने वाले { $stt } और नेटिव वक्ता विश्लेषण से ऑडियो को टेक्स्ट में बदलें{ $line_break }{ $line_break }क्रम के अनुसार दिए जाने वाले आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल के खंड की डायरेक्टरी में ऑडियो फ़ाइल का पाथ, जैसे{ $line_break }                        { $sample }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह सहायता दिखाकर बंद करें{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नल के सभी बाकी ऑडियो खंडों को एक बैच में{ $line_break }                        टेक्स्ट में बदलें{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }फ़ाइल फिर प्रोसेस करके मौजूदा आउटपुट पर लिखें{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        इस्तेमाल होने वाला { $stt } बैकएंड (कॉन्फ़िगरेशन और संसाधनों के{ $line_break }                        आधार पर चुने गए डिफ़ॉल्ट की जगह लेता है){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }पूरा विवरण दिखाएँ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉग चालू करें
+journal.cli.transcribe.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदले जा सकने वाले { $stt } और नेटिव वक्ता विश्लेषण से ऑडियो को टेक्स्ट में बदलें{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल के खंड की डायरेक्टरी में ऑडियो फ़ाइल का पाथ, जैसे{ $line_break }                        { $sample }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह सहायता दिखाकर बंद करें{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नल के सभी बाकी ऑडियो खंड बैच में{ $line_break }                        टेक्स्ट में बदलें{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }फ़ाइल फिर प्रोसेस कर मौजूदा आउटपुट पर लिखें{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        इस्तेमाल होने वाला { $stt } बैकएंड (कॉन्फ़िगरेशन व संसाधनों के{ $line_break }                        आधार पर चुने गए डिफ़ॉल्ट की जगह लेता है){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }पूरा विवरण दिखाएँ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉग चालू करें
 
-journal.cli.transcribe.installation.capability.mismatch = इंस्टॉलेशन संस्करण की अनुमति मौजूदा इंस्टॉलेशन से मेल नहीं खाती
+journal.cli.transcribe.installation.capability.mismatch = इंस्टॉलेशन पीढ़ी की अनुमति मौजूदा इंस्टॉलेशन से मेल नहीं खाती
 
 journal.cli.transcribe.installation.coded = { $code }: { $detail }
 
 journal.cli.transcribe.installation.fd.platform = { $fd }: यह प्लैटफ़ॉर्म समर्थित नहीं है
 
-journal.cli.transcribe.installation.grant.kind = इंस्टॉलेशन संस्करण की अनुमति का अनपेक्षित प्रकार
+journal.cli.transcribe.installation.grant.kind = इंस्टॉलेशन पीढ़ी की अनुमति का अनपेक्षित प्रकार
 
-journal.cli.transcribe.installation.grant.required = इंस्टॉलेशन संस्करण की प्रमाणित अनुमति मौजूद नहीं है या दो बार है
+journal.cli.transcribe.installation.grant.required = इंस्टॉलेशन पीढ़ी की प्रमाणित अनुमति मौजूद नहीं है या दो बार है
 
 journal.cli.transcribe.installation.helper.parent = { $helper }: मौजूदा एग्ज़ीक्यूटेबल की कोई ठीक ऊपर की डायरेक्टरी नहीं है
 
-journal.cli.transcribe.installation.id.encoding = इंस्टॉलेशन संस्करण का ID { $unicode } में नहीं है
+journal.cli.transcribe.installation.id.encoding = इंस्टॉलेशन पीढ़ी का ID { $unicode } में नहीं है
 
-journal.cli.transcribe.installation.lock.kind = इंस्टॉलेशन संस्करण का लॉक सामान्य फ़ाइल नहीं है
+journal.cli.transcribe.installation.lock.kind = इंस्टॉलेशन पीढ़ी का लॉक सामान्य फ़ाइल नहीं है
 
-journal.cli.transcribe.installation.metadata.malformed = इंस्टॉलेशन संस्करण का मेटाडेटा अमान्य है
+journal.cli.transcribe.installation.metadata.malformed = इंस्टॉलेशन पीढ़ी का मेटाडेटा अमान्य है
 
-journal.cli.transcribe.installation.metadata.partial = इंस्टॉलेशन संस्करण का मेटाडेटा आंशिक है
+journal.cli.transcribe.installation.metadata.partial = इंस्टॉलेशन पीढ़ी का मेटाडेटा आंशिक है
 
-journal.cli.transcribe.installation.metadata.required = इंस्टॉलेशन संस्करण का मेटाडेटा मौजूद नहीं है
+journal.cli.transcribe.installation.metadata.required = इंस्टॉलेशन पीढ़ी का मेटाडेटा मौजूद नहीं है
 
-journal.cli.transcribe.installation.metadata.unverified = इंस्टॉलेशन संस्करण के मेटाडेटा में लॉन्च की प्रमाणित अनुमति नहीं है
+journal.cli.transcribe.installation.metadata.unverified = इंस्टॉलेशन पीढ़ी के मेटाडेटा में लॉन्च की प्रमाणित अनुमति नहीं है
 
-journal.cli.transcribe.installation.obsolete = { $windows } इंस्टॉलेशन संस्करण का डिस्क्रिप्टर मार्कर पुराना है
+journal.cli.transcribe.installation.obsolete = { $windows } इंस्टॉलेशन पीढ़ी का डिस्क्रिप्टर संकेतक पुराना है
 
 journal.cli.transcribe.installation.platform = { $code }: { $platform }/{ $architecture }
 
-journal.cli.transcribe.installation.provenance = इंस्टॉलेशन संस्करण के लॉन्च का स्रोत इस मूल डायरेक्टरी से मेल नहीं खाता
+journal.cli.transcribe.installation.provenance = इंस्टॉलेशन पीढ़ी के लॉन्च का स्रोत इस मूल डायरेक्टरी से मेल नहीं खाता
 
 journal.cli.transcribe.installation.stamp = { $code }: { $path }: { $error }
 
-journal.cli.transcribe.installation.token.encoding = इंस्टॉलेशन संस्करण का टोकन { $unicode } में नहीं है
+journal.cli.transcribe.installation.token.encoding = इंस्टॉलेशन पीढ़ी का टोकन { $unicode } में नहीं है
 
 journal.cli.transcribe.owner.running = आपका जर्नल चल रहा है और रिकॉर्डिंग की बोली खुद टेक्स्ट में बदलता है। इसके लिए '{ $import }' से रिकॉर्डिंग लाएँ।
 
@@ -3171,7 +3171,7 @@ journal.cli.transcribe.stage.output.parent = बातचीत के टेक
 
 journal.cli.transcribe.stage.owner.deleted.unrecorded = सिर्फ़ आपकी आवाज़ रखने की प्रक्रिया ने मूल फ़ाइल मिटा दी, लेकिन मिटाने का इवेंट दर्ज नहीं हुआ
 
-journal.cli.transcribe.stage.owner.helper.outdated = वक्ता विश्लेषण का सहायक प्रोग्राम इतना पुराना है कि उसमें ओवरलैप रेंज या बोलने की बारियों का समर्थन नहीं है
+journal.cli.transcribe.stage.owner.helper.outdated = वक्ता विश्लेषण सहायक इतना पुराना है कि उसमें ओवरलैप रेंज या बोलने की बारियों का समर्थन नहीं है
 
 journal.cli.transcribe.stage.owner.not.deleted = सिर्फ़ आपकी आवाज़ रखने की प्रक्रिया में मूल फ़ाइल अभी नहीं मिटाई गई: { $outcome }
 
@@ -3181,9 +3181,9 @@ journal.cli.transcribe.stage.owner.save.to.finish = फ़िल्टर की
 
 journal.cli.transcribe.summary = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदली जा चुकी है)
 
-journal.cli.transcribe.summary.deferred = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदली जा चुकी है), टाले गए: { $deferred } (प्रदाता तैयार नहीं है, फिर कोशिश होगी)
+journal.cli.transcribe.summary.deferred = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदल चुकी है), टाले गए: { $deferred } (प्रदाता तैयार नहीं है, फिर कोशिश होगी)
 
-journal.cli.transcribe.summary.deferred.failed = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदली जा चुकी है), टाले गए: { $deferred } (प्रदाता तैयार नहीं है, फिर कोशिश होगी), विफल रहे: { $failed }
+journal.cli.transcribe.summary.deferred.failed = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदल चुकी है), टाले गए: { $deferred } (प्रदाता तैयार नहीं है, फिर कोशिश होगी), विफल रहे: { $failed }
 
 journal.cli.transcribe.summary.failed = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदली जा चुकी है), विफल रहे: { $failed }
 
