@@ -22,7 +22,7 @@ journal.cli.journal.archive.encode.writer = ตัวเขียนไฟล์
 
 journal.cli.journal.archive.export.help = Usage: { $syntax }{ $line_break }{ $line_break }สร้างไฟล์ { $token_zip } ของ journal ของคุณ รวมการตั้งค่าและข้อมูลยืนยันตัวตน{ $line_break }ไม่รวมบันทึกการประมวลผล ดัชนีและแคชที่สร้างใหม่ได้ ล็อก และไฟล์ชั่วคราว{ $line_break }เมื่อกรองตามวันที่ จะรวมเฉพาะวันที่เลือก
 
-journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }สร้างไฟล์ { $token_zip } ของ journal ของคุณเพื่อนำไปใช้ที่อื่น โดยรวมการตั้งค่าและข้อมูลยืนยันตัวตน{ $line_break }ไม่รวมบันทึกการประมวลผล ดัชนีการค้นหาที่สร้างใหม่ได้ แคช ไฟล์ล็อก และไฟล์ชั่วคราว{ $line_break }เมื่อใช้ { $flag_without_processed_media } จะไม่รวมเสียงและวิดีโอที่ประมวลผลแล้ว รวมถึงเสียงที่นำเข้า และยังคงรวมบทถอดเสียง สรุป รูปภาพ ข้อมูลนำเข้าที่ไม่ใช่สื่อ ไฟล์ต้นฉบับนำเข้าที่เก็บไว้ และสื่อที่ยังไม่ผ่านการประมวลผลหรือประมวลผลไม่สำเร็จ{ $line_break }เมื่อกรองตามวันที่ จะรวมเฉพาะวันที่เลือก โดยไม่รวมการตั้งค่า ข้อมูลยืนยันตัวตน เอนทิตี facet หรือข้อมูลนำเข้า
+journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }สร้างไฟล์ { $token_zip } ของ journal ของคุณเพื่อนำไปใช้ที่อื่น โดยรวมการตั้งค่าและข้อมูลยืนยันตัวตน{ $line_break }ไม่รวมบันทึกการประมวลผล ดัชนีการค้นหาที่สร้างใหม่ได้ แคช ไฟล์ล็อก และไฟล์ชั่วคราว{ $line_break }เมื่อใช้ { $flag_without_processed_media } จะไม่รวมเสียงและวิดีโอที่ประมวลผลแล้ว รวมถึงเสียงที่นำเข้า และยังคงรวมข้อความถอดเสียง สรุป รูปภาพ ข้อมูลนำเข้าที่ไม่ใช่สื่อ ไฟล์ต้นฉบับนำเข้าที่เก็บไว้ และสื่อที่ยังไม่ผ่านการประมวลผลหรือประมวลผลไม่สำเร็จ{ $line_break }เมื่อกรองตามวันที่ จะรวมเฉพาะวันที่เลือก โดยไม่รวมการตั้งค่า ข้อมูลยืนยันตัวตน เอนทิตี facet หรือข้อมูลนำเข้า
 
 journal.cli.journal.archive.exports.unsafe = ไดเรกทอรีส่งออกไม่ปลอดภัย: { $path }
 
@@ -133,7 +133,7 @@ journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 journal.cli.journal.archive.import.hidden.target = journal นี้อ่านไม่ได้ว่าคุณซ่อนข้อมูลร่างกายของวันใด จึงนำเข้าไฟล์เก็บถาวรนี้ไม่ได้
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-    *[other] หมายเหตุ: ข้อมูลร่างกาย { $days } วันถูกซ่อนไว้ในไฟล์เก็บถาวร จึงซ่อนอยู่ใน journal นี้ด้วย คุณเลิกซ่อนได้ที่หน้าร่างกาย
+    *[other] ข้อมูลร่างกาย { $days } วันซ่อนอยู่ในไฟล์เก็บถาวร จึงซ่อนอยู่ใน journal นี้ด้วย คุณเลิกซ่อนได้ที่หน้าร่างกาย
     }
 
 journal.cli.journal.archive.import.invalid = ไฟล์เก็บถาวร { $path } ไม่ถูกต้อง: { $detail }
@@ -146,7 +146,7 @@ journal.cli.journal.archive.import.lock = ล็อกสำหรับรว�
 
 journal.cli.journal.archive.import.log = เขียนบันทึกการตัดสินใจที่ { $path } ไม่สำเร็จ: { $detail }
 
-journal.cli.journal.archive.import.magic = ไม่รู้จักไบต์ระบุชนิดของไฟล์เก็บถาวร
+journal.cli.journal.archive.import.magic = ไม่รู้จักไบต์ระบุรูปแบบของไฟล์เก็บถาวร
 
 journal.cli.journal.archive.import.marker = อัปเดตตัวระบุของสตรีมข้อมูลหลังเผยแพร่เนื้อหาจากไฟล์เก็บถาวรไม่สำเร็จ: { $detail } ไม่ได้ย้อนคืนเนื้อหาที่เผยแพร่แล้ว
 
@@ -158,7 +158,7 @@ journal.cli.journal.archive.import.missing = ไม่พบไฟล์เก�
 
 journal.cli.journal.archive.import.name = ชื่อพาธไม่ใช่ { $token_utf_8 } หรือไม่มีชื่อพาธ
 
-journal.cli.journal.archive.import.owner = รอให้ผู้ถือล็อกทำงานเสร็จ หรือตรวจสอบหรือลบเฉพาะเมทาดาทาของผู้ถือที่ยืนยันแล้วว่าหมดอายุที่ { $path }
+journal.cli.journal.archive.import.owner = รอให้ผู้ถือล็อกทำงานเสร็จ หรือตรวจสอบหรือลบเฉพาะเมทาดาทาของผู้ถือที่ยืนยันแล้วว่าค้างเก่าที่ { $path }
 
 journal.cli.journal.archive.import.path.encoding = { $path } ไม่ใช่ { $token_utf_8 }
 
@@ -276,7 +276,7 @@ journal.cli.journal.archive.root.name = รากของ journal ไม่ม�
 
 journal.cli.journal.archive.root.parent = รากของ journal ไม่มีไดเรกทอรีแม่
 
-journal.cli.journal.archive.scratch.name = จองไฟล์พักสำหรับสร้างไฟล์เก็บถาวรแบบใช้ได้เพียงผู้เดียวไม่ได้
+journal.cli.journal.archive.scratch.name = จองไฟล์พักเฉพาะที่ยังไม่ซ้ำสำหรับสร้างไฟล์เก็บถาวรไม่ได้
 
 journal.cli.journal.archive.skipped = { $token_solstone_journal_archive_export }: ข้ามรายการระดับบนสุด: { $skipped }
 
@@ -362,13 +362,13 @@ journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = เ
 
 journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = เริ่มการตรวจการเปลี่ยนแปลงชื่อในเนมสเปซทุกระดับสำหรับ { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = ใช้รากของ journal ที่ผ่านการตรวจสอบแล้วชั่วคราว: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = ใช้รากของ journal ที่ผ่านเกณฑ์ชั่วคราว: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = ใช้ราก { $member } ของ journal ที่ผ่านการตรวจสอบแล้วชั่วคราว: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = ใช้ราก { $member } ของ journal ที่ผ่านเกณฑ์ชั่วคราว: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = ใช้ตัวเฝ้าดูเนมสเปซของราก journal ที่ผ่านการตรวจสอบแล้วชั่วคราว: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = ใช้ตัวเฝ้าดูเนมสเปซของราก journal ที่ผ่านเกณฑ์ชั่วคราว: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = ใช้ตัวเฝ้าดูเนมสเปซของราก journal { $member } ที่ผ่านการตรวจสอบแล้วชั่วคราว: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = ใช้ตัวเฝ้าดูเนมสเปซของราก journal { $member } ที่ผ่านเกณฑ์ชั่วคราว: { $detail }
 
 journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = ยกเลิกการตรวจการเปลี่ยนแปลงชื่อในเนมสเปซทุกระดับ: { $detail }
 
@@ -462,11 +462,11 @@ journal.cli.journal.archive.target.io.open.archive.output.filesystem.root = เ�
 
 journal.cli.journal.archive.target.io.open.archive.output.parent = เปิดไดเรกทอรีแม่ของเอาต์พุตที่ { $path } ไม่สำเร็จ: { $detail }
 
-journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = เก็บไดเรกทอรีแม่ของเอาต์พุตที่ผ่านการตรวจสอบแล้วที่ { $path } ไว้ไม่สำเร็จ: { $detail }
+journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = เก็บไดเรกทอรีแม่ของเอาต์พุตที่ผ่านเกณฑ์ที่ { $path } ไว้ไม่สำเร็จ: { $detail }
 
-journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = ตรวจไดเรกทอรีแม่ของเอาต์พุตที่ผ่านการตรวจสอบแล้วที่ { $path } ซ้ำไม่สำเร็จ: { $detail }
+journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = ตรวจไดเรกทอรีแม่ของเอาต์พุตที่ผ่านเกณฑ์ที่ { $path } ซ้ำไม่สำเร็จ: { $detail }
 
-journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = อ่านสถานะของไดเรกทอรีแม่ของเอาต์พุตที่ผ่านการตรวจสอบแล้วที่ { $path } ด้วย stat ไม่สำเร็จ: { $detail }
+journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = อ่านสถานะของไดเรกทอรีแม่ของเอาต์พุตที่ผ่านเกณฑ์ที่ { $path } ด้วย stat ไม่สำเร็จ: { $detail }
 
 journal.cli.journal.archive.target.io.stat.archive.output.filesystem.root = อ่านสถานะของรากระบบไฟล์ของเอาต์พุตที่ { $path } ด้วย stat ไม่สำเร็จ: { $detail }
 
@@ -702,7 +702,7 @@ journal.cli.journal.facet.link.ids.exhausted = ไม่มีเลขรหั
 
 journal.cli.journal.facet.link.invalid.name = ใช้ "{ $name }" เป็นรหัสเอนทิตีไม่ได้
 
-journal.cli.journal.facet.link.not.file = { $path } เป็นโฟลเดอร์หรือลิงก์ จึงไม่ใช่ไฟล์ที่จะรวมได้ ไม่มีการรวม
+journal.cli.journal.facet.link.not.file = { $path } เป็นโฟลเดอร์หรือลิงก์ ไม่ใช่ไฟล์ จึงไม่มีการรวมข้อมูล
 
 journal.cli.journal.facet.link.observation.corrupt = ข้อมูลที่พบใน { $source } เสียหาย: { $detail }
 
@@ -1194,9 +1194,9 @@ journal.cli.journal.indexer.help.path = Usage: { $syntax }
 
 journal.cli.journal.indexer.help.status = Usage: { $syntax }
 
-journal.cli.journal.indexer.hidden.activity = ระบุไม่ได้ว่ากิจกรรมนี้ถูกซ่อนหรือไม่: อ่าน { $rel } ไม่ได้: { $error }
+journal.cli.journal.indexer.hidden.activity = ระบุไม่ได้ว่ากิจกรรมนี้ซ่อนอยู่หรือไม่: อ่าน { $rel } ไม่ได้: { $error }
 
-journal.cli.journal.indexer.hidden.damaged = ระบุไม่ได้ว่ากิจกรรมนี้ถูกซ่อนหรือไม่: { $path } มีบรรทัดที่ไม่ใช่รายการ
+journal.cli.journal.indexer.hidden.damaged = ระบุไม่ได้ว่ากิจกรรมนี้ซ่อนอยู่หรือไม่: { $path } มีบรรทัดที่ไม่ใช่รายการ
 
 journal.cli.journal.indexer.hidden.days = ระบุไม่ได้ว่าซ่อนข้อมูลร่างกายวันใดไว้: อ่าน { $path } ไม่ได้
 
@@ -1336,11 +1336,11 @@ journal.cli.journal.indexer.scan.summary = { $indexed ->
     *[other] ทำดัชนี { $indexed } ไฟล์ นำออก { $removed } ข้าม { $skipped }
     }
 
-journal.cli.journal.indexer.speaker.duplicate = บทถอดเสียงของเส้นเชื่อมผู้พูดมี { $field } { $sentence } ซ้ำสำหรับ { $composite_id }
+journal.cli.journal.indexer.speaker.duplicate = ข้อความถอดเสียงของเส้นเชื่อมผู้พูดมี { $field } { $sentence } ซ้ำสำหรับ { $composite_id }
 
-journal.cli.journal.indexer.speaker.missing = ไม่พบบทถอดเสียงของเส้นเชื่อมผู้พูดสำหรับ { $composite_id }
+journal.cli.journal.indexer.speaker.missing = ไม่พบข้อความถอดเสียงของเส้นเชื่อมผู้พูดสำหรับ { $composite_id }
 
-journal.cli.journal.indexer.speaker.unresolved = ยังระบุบทถอดเสียงของเส้นเชื่อมผู้พูดสำหรับ { $composite_id } ไม่ได้
+journal.cli.journal.indexer.speaker.unresolved = ยังระบุข้อความถอดเสียงของเส้นเชื่อมผู้พูดสำหรับ { $composite_id } ไม่ได้
 
 journal.cli.journal.indexer.status.check = การตรวจการค้นหาล่าสุด: ที่ { $time } ms ทำดัชนี { $indexed } นำออก { $removed }
 
@@ -1410,7 +1410,7 @@ journal.cli.journal.notify.error.value = { $invocation }: ข้อผิดพ�
 
 journal.cli.journal.notify.failed = ส่งการแจ้งเตือนไม่สำเร็จ ({ $channel } กำลังทำงานอยู่?)
 
-journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                 { $message_options }{ $line_break }{ $line_break }ส่งการแจ้งเตือนผ่าน { $channel }{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $positional } ข้อความแจ้งเตือน{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }ชื่อเรื่องการแจ้งเตือน{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }ชื่อไอคอน { $icon_set } (ค่าเริ่มต้น: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }ชื่อเหตุการณ์ (ค่าเริ่มต้น: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }พาธ URL ที่จะเปิดเมื่อคลิก{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }ชื่อแอปต้นทาง{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }ข้อความหรือตัวเลขบนป้าย{ $line_break }{ $syntax_continuation_18 }{ $line_break }                       ปิดการแจ้งเตือนเองหลัง N มิลลิวินาที{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }ไม่ให้ปิดการแจ้งเตือน{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }แสดงเอาต์พุตแบบละเอียด{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }เปิดบันทึกการแก้ข้อบกพร่อง
+journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }ส่งการแจ้งเตือนผ่าน { $channel }{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $positional }ข้อความแจ้งเตือน{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }ชื่อเรื่องการแจ้งเตือน{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }ชื่อไอคอน { $icon_set } (ค่าเริ่มต้น: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }ชื่อเหตุการณ์ (ค่าเริ่มต้น: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }พาธ URL ที่จะเปิดเมื่อคลิก{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }ชื่อแอปต้นทาง{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }ข้อความหรือตัวเลขบนป้าย{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        ปิดการแจ้งเตือนเองหลัง N มิลลิวินาที{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }ไม่ให้ปิดการแจ้งเตือน{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }แสดงเอาต์พุตแบบละเอียด{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }เปิดบันทึกดีบัก
 
 journal.cli.journal.notify.sent = ส่งการแจ้งเตือนแล้ว
 
@@ -1554,7 +1554,7 @@ journal.cli.sol.call.transcripts.full.raw = ข้อผิดพลาด: ใ�
 
 journal.cli.sol.call.transcripts.heading.percepts = ข้อมูลที่รับรู้:
 
-journal.cli.sol.call.transcripts.heading.transcripts = บทถอดเสียง:
+journal.cli.sol.call.transcripts.heading.transcripts = ข้อความถอดเสียง:
 
 journal.cli.sol.call.transcripts.length.integer = ข้อผิดพลาด: ตัวเลือก { $literal_1 } ต้องระบุจำนวนเต็ม
 
@@ -1652,7 +1652,7 @@ journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.
 
 journal.cli.sol.entities.edges.unavailable = ดูความเชื่อมโยงตอนนี้ไม่ได้
 
-journal.cli.sol.entities.entity.error.error.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "{ $name }" ถูกซ่อนไว้
+journal.cli.sol.entities.entity.error.error.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "{ $name }" ซ่อนอยู่
 
 journal.cli.sol.entities.entity.error.error.entity.not.found = ข้อผิดพลาด: ไม่พบเอนทิตี "{ $name }"
 
@@ -1664,7 +1664,7 @@ journal.cli.sol.entities.entity.versions.no.identity.history.for = ไม่ม�
 
 journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = ไม่มีประวัติการระบุตัวตนของเอนทิตี
 
-journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "entity" ถูกซ่อนไว้
+journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "entity" ซ่อนอยู่
 
 journal.cli.sol.entities.evidence.default.day.unknown.day = unknown-day
 
@@ -1692,7 +1692,7 @@ journal.cli.sol.entities.list.detected.detected.for.entities = { $quantity ->
     *[other] ตรวจพบเอนทิตี { $count } รายการสำหรับวันที่ { $day }:
     }
 
-journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } ถูกซ่อนไว้ ({ $entity_type }): { $description }
+journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } ซ่อนอยู่ ({ $entity_type }): { $description }
 
 journal.cli.sol.entities.list.no.entities.found = ไม่พบเอนทิตี
 
@@ -1820,7 +1820,7 @@ journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = แก้ { $ambigui
 
 journal.cli.sol.entities.resolve.day.error.day.is.required.pass = ข้อผิดพลาด: ต้องระบุวัน (ส่งเป็นอาร์กิวเมนต์หรือตั้งค่า { $literal_sol_day })
 
-journal.cli.sol.entities.resolve.error.error.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "{ $blocked_name }" ถูกซ่อนไว้
+journal.cli.sol.entities.resolve.error.error.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "{ $blocked_name }" ซ่อนอยู่
 
 journal.cli.sol.entities.resolve.error.error.entity.not.found.did = ข้อผิดพลาด: ไม่พบเอนทิตี "{ $entity }" คุณหมายถึง: { $names }
 
@@ -2198,7 +2198,7 @@ journal.cli.sol.help.command.speakers.identify.operations = แสดงรา�
 
 journal.cli.sol.help.command.speakers.identify.undo = ย้อนกลับการระบุตัวตนผู้พูดที่บันทึกผลแล้ว
 
-journal.cli.sol.help.command.speakers.keep.separate.list = แสดงรายการยืนยันให้แยกผู้พูดที่รวมผลแล้ว
+journal.cli.sol.help.command.speakers.keep.separate.list = แสดงรายการคำยืนยันที่รวมผลแล้วสำหรับแยกผู้พูด
 
 journal.cli.sol.help.command.speakers.link.import = เชื่อมชื่อผู้เข้าร่วมจากข้อมูลนำเข้าเป็นชื่ออื่นของเอนทิตีที่มีอยู่
 
@@ -2222,7 +2222,7 @@ journal.cli.sol.help.command.speakers.repair.status = แสดงสถาน�
 
 journal.cli.sol.help.command.speakers.resolve.names = จับคู่ชื่อผู้พูดที่เขียนต่างกันด้วยความคล้ายของลายพิมพ์เสียง{ $line_break }{ $line_break }เปรียบเทียบจุดศูนย์กลางลายพิมพ์เสียงระหว่างเอนทิตีทั้งหมด คู่ที่มีความคล้ายเชิงโคไซน์{ $line_break }> 0.90 จะถูกระบุว่าเป็นคนเดียวกัน ชื่อที่จับคู่ได้ชัดเจน{ $line_break }(ชื่อสั้นเป็นคำแรกของชื่อเต็ม) จะถูกรวมอัตโนมัติด้วยการเพิ่ม{ $line_break }ชื่อสั้นเป็นชื่ออื่นของเอนทิตีหลัก
 
-journal.cli.sol.help.command.speakers.seed.from.imports = สร้างลายพิมพ์เสียงตั้งต้นจากช่วงนำเข้าที่มีบทถอดเสียงระบุผู้พูดแล้ว{ $line_break }{ $line_break }สแกนสตรีมข้อมูลนำเข้าเพื่อหาช่วงที่มีทั้ง { $transcript_file }{ $line_break }(พร้อมป้ายชื่อผู้พูด) และเวกเตอร์ฝังตัวของเสียง จับคู่เวกเตอร์ฝังตัวแต่ละรายการกับผู้พูด{ $line_break }ตามเวลา จับคู่ผู้พูดกับเอนทิตีที่มีอยู่ และบันทึกเวกเตอร์ฝังตัว{ $line_break }เป็นลายพิมพ์เสียงโดยป้องกันเสียงเจ้าของปะปน
+journal.cli.sol.help.command.speakers.seed.from.imports = สร้างลายพิมพ์เสียงตั้งต้นจากช่วงนำเข้าที่มีข้อความถอดเสียงระบุผู้พูดแล้ว{ $line_break }{ $line_break }สแกนสตรีมข้อมูลนำเข้าเพื่อหาช่วงที่มีทั้ง { $transcript_file }{ $line_break }(พร้อมป้ายชื่อผู้พูด) และเวกเตอร์ฝังตัวของเสียง จับคู่เวกเตอร์ฝังตัวแต่ละรายการกับผู้พูด{ $line_break }ตามเวลา จับคู่ผู้พูดกับเอนทิตีที่มีอยู่ และบันทึกเวกเตอร์ฝังตัว{ $line_break }เป็นลายพิมพ์เสียงโดยป้องกันเสียงเจ้าของปะปน
 
 journal.cli.sol.help.command.speakers.sentences = แสดงรหัสประโยคของแหล่งข้อมูลเดียวสำหรับตรวจทานผู้พูด
 
@@ -2274,15 +2274,15 @@ journal.cli.sol.help.command.thinking.providers.show = แสดงการก�
 
 journal.cli.sol.help.command.thinking.set.local.endpoint = ตั้งปลายทางผู้ให้บริการภายในเครื่องที่คุณกำหนดเอง
 
-journal.cli.sol.help.command.transcripts.read = อ่านบทถอดเสียงของวัน ช่วง หรือช่วงเวลา
+journal.cli.sol.help.command.transcripts.read = อ่านข้อความถอดเสียงของวัน ช่วง หรือช่วงเวลา
 
-journal.cli.sol.help.command.transcripts.scan = แสดงช่วงเวลาที่มีบทถอดเสียงในวันหนึ่ง
+journal.cli.sol.help.command.transcripts.scan = แสดงช่วงเวลาที่มีข้อความถอดเสียงในวันหนึ่ง
 
 journal.cli.sol.help.command.transcripts.segments = แสดงรายการช่วงของวันหนึ่ง
 
-journal.cli.sol.help.command.transcripts.speakers = แสดงรายการแก้ไขผู้พูดของบทถอดเสียงหนึ่งช่วง
+journal.cli.sol.help.command.transcripts.speakers = แสดงรายการแก้ไขผู้พูดของข้อความถอดเสียงหนึ่งช่วง
 
-journal.cli.sol.help.command.transcripts.stats = แสดงจำนวนบทถอดเสียงแยกตามวันสำหรับหนึ่งเดือน
+journal.cli.sol.help.command.transcripts.stats = แสดงจำนวนข้อความถอดเสียงแยกตามวันสำหรับหนึ่งเดือน
 
 journal.cli.sol.help.command.usage = Usage: { $syntax }
 
@@ -2381,7 +2381,7 @@ journal.cli.sol.import.host.guidance = "{ $auto } { $guidance }" ต้องใ
 
 journal.cli.sol.import.host.option = "{ $option }" ต้องใช้บนเครื่องที่รัน journal ให้รันบนเครื่องนั้นด้วย "{ $solstone_journal_importer }"
 
-journal.cli.sol.import.journal.unreachable = { $solstone_import }: ติดต่อ journal ไม่ได้ ให้เริ่มด้วย "{ $solstone_journal_up }" แล้วลองอีกครั้ง{ $line_break }
+journal.cli.sol.import.journal.unreachable = { $solstone_import }: เชื่อมต่อกับ journal ไม่ได้ ให้เริ่มด้วย "{ $solstone_journal_up }" แล้วลองอีกครั้ง{ $line_break }
 
 journal.cli.sol.import.notice.failed = แสดงการแจ้งเตือนวันนำเข้าไม่ได้: { $error }
 
@@ -2409,7 +2409,7 @@ journal.cli.sol.import.staged.path = เตรียม { $path } แล้ว{ 
 
 journal.cli.sol.import.staged.timestamp = วันและเวลา { $timestamp }{ $line_break }
 
-journal.cli.sol.import.staged.unreachable = { $solstone_import }: เตรียม { $staged_path } แล้ว แต่ยังไม่ได้จัดคิวประมวลผล เพราะติดต่อ journal ไม่ได้{ $line_break }
+journal.cli.sol.import.staged.unreachable = { $solstone_import }: เตรียม { $staged_path } แล้ว แต่ยังไม่ได้จัดคิวประมวลผล เพราะเชื่อมต่อกับ journal ไม่ได้{ $line_break }
 
 journal.cli.sol.import.task.queued = จัดคิวงานประมวลผล { $task_id } แล้ว{ $line_break }
 
@@ -2611,7 +2611,7 @@ journal.cli.sol.link.serve.forward.relay = กำลังส่งต่อ { $
 
 journal.cli.sol.link.serve.forward.relay.unnamed = กำลังส่งต่อ { $value_127_0_0_1 }{ $port } -> journal ของคุณผ่านรีเลย์เท่านั้น{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $label_label }{ $space_9 }ป้ายชื่อชุดข้อมูลลิงก์{ $line_break }{ $port_port }{ $space_11 }พอร์ต loopback ที่ใช้รับการเชื่อมต่อ (ค่าเริ่มต้น: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }กำหนด { $url } ของรีเลย์แทนค่าเดิม{ $line_break }{ $direct }{ $space_14 }เชื่อมต่อโดยตรงเท่านั้น: เข้าถึง journal ผ่าน{ $line_break }{ $space_24 }การเชื่อมต่อโดยตรงโดยไม่ผ่านรีเลย์ ใช้เมื่อเข้าถึง journal{ $line_break }{ $space_24 }ของคุณโดยตรงได้ (เครือข่าย/VPN เดียวกัน){ $line_break }{ $space_24 }เพื่อไม่ต้องพึ่งรีเลย์{ $line_break }{ $relay_only }{ $space_10 }ผ่านรีเลย์เท่านั้น: เข้าถึง journal ผ่านรีเลย์{ $line_break }{ $space_24 }โดยไม่เชื่อมต่อโดยตรง ใช้เมื่อไม่ควรลองเชื่อมต่อโดยตรง{ $line_break }{ $space_24 }แม้จะเข้าถึง journal ของคุณจากเครือข่ายภายใน{ $line_break }{ $space_24 }ได้ก็ตาม{ $line_break }
+journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $label_label }{ $space_9 }ป้ายชื่อชุดข้อมูลลิงก์{ $line_break }{ $port_port }{ $space_11 }พอร์ต loopback ที่ใช้รับการเชื่อมต่อ (ค่าเริ่มต้น: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }กำหนด { $url } ของรีเลย์แทนค่าเดิม{ $line_break }{ $direct }{ $space_14 }เชื่อมต่อโดยตรงเท่านั้น: เชื่อมต่อกับ journal ผ่าน{ $line_break }{ $space_24 }การเชื่อมต่อโดยตรงโดยไม่ผ่านรีเลย์ ใช้เมื่อเชื่อมต่อกับ journal{ $line_break }{ $space_24 }ของคุณโดยตรงได้ (เครือข่าย/VPN เดียวกัน){ $line_break }{ $space_24 }เพื่อไม่ต้องพึ่งรีเลย์{ $line_break }{ $relay_only }{ $space_10 }ผ่านรีเลย์เท่านั้น: เชื่อมต่อกับ journal ผ่านรีเลย์{ $line_break }{ $space_24 }โดยไม่เชื่อมต่อโดยตรง ใช้เมื่อไม่ควรลองเชื่อมต่อโดยตรง{ $line_break }{ $space_24 }แม้จะเชื่อมต่อกับ journal ของคุณจากเครือข่ายภายใน{ $line_break }{ $space_24 }ได้ก็ตาม{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = ชุดข้อมูลลิงก์นี้ไม่มีรหัส journal จึงระบุชื่อไม่ได้ รัน { $solstone_link_join } อีกครั้ง{ $line_break }
 
@@ -2675,7 +2675,7 @@ journal.cli.sol.link.transport.framing = แบ่งเฟรมสตรีม
 
 journal.cli.sol.link.transport.http = แยกวิเคราะห์การตอบกลับของ journal ผ่านลิงก์ไม่ได้ ให้อัปเดตทั้งสองฝั่งหรือลองอีกครั้ง
 
-journal.cli.sol.link.transport.io = I/O ของการรับส่งข้อมูลผ่านลิงก์ระหว่างให้บริการไม่สำเร็จ ตรวจว่าเข้าถึง journal ผ่าน { $lan_vpn } หรือรีเลย์ได้ แล้วลองอีกครั้ง
+journal.cli.sol.link.transport.io = I/O ของการรับส่งข้อมูลผ่านลิงก์ระหว่างให้บริการไม่สำเร็จ ตรวจว่าเชื่อมต่อกับ journal ผ่าน { $lan_vpn } หรือรีเลย์ได้ แล้วลองอีกครั้ง
 
 journal.cli.sol.link.transport.json = แยกวิเคราะห์ { $json } ของรีเลย์หรือบริดจ์ไม่ได้ ตรวจ { $url } ของรีเลย์แล้วลองอีกครั้ง
 
@@ -2735,7 +2735,7 @@ journal.cli.sol.resident.platform = ใช้สัญญาณให้หย�
 
 journal.cli.sol.resident.signal = ตั้งค่าสัญญาณของโปรเซส { $solstone_name } แบบเนทีฟที่ทำงานอยู่เบื้องหลังไม่สำเร็จ: { $error }
 
-journal.cli.sol.resident.startup = ระบายคิวขณะเริ่มโปรเซส { $solstone_name } แบบเนทีฟที่ทำงานอยู่เบื้องหลังไม่สำเร็จ: { $error }
+journal.cli.sol.resident.startup = ฟลัชเอาต์พุตขณะเริ่มโปรเซส { $solstone_name } แบบเนทีฟที่ทำงานอยู่เบื้องหลังไม่สำเร็จ: { $error }
 
 journal.cli.sol.root.inspect = ระบุรากโปรเจกต์ { $solstone_name } แบบเนทีฟไม่สำเร็จ: ตรวจไฟล์ปฏิบัติการปัจจุบันไม่ได้: { $error }
 
@@ -2749,15 +2749,15 @@ journal.cli.sol.skills.argument.invalid = { $skill_command }: ข้อผิด
 
 journal.cli.sol.skills.bundle.linked = skill ที่มาพร้อมโปรแกรมมีรายการที่เป็นลิงก์หรือรายการชนิดพิเศษ
 
-journal.cli.sol.skills.cleanup.failed = รีเฟรช skill ของเจ้าของ: ติดตั้ง { $path } แล้ว ล้าง skill เก่าที่ { $backup } ไม่สำเร็จ: { $error }
+journal.cli.sol.skills.cleanup.failed = รีเฟรช skill ของผู้ใช้: ติดตั้ง { $path } แล้ว ล้าง skill เก่าที่ { $backup } ไม่สำเร็จ: { $error }
 
 journal.cli.sol.skills.config.decode = ถอดรหัส journal ในการกำหนดค่าไม่สำเร็จ: { $kind }
 
 journal.cli.sol.skills.config.not.directory = { $path } ไม่ใช่ไดเรกทอรี
 
-journal.cli.sol.skills.copy.special = ไม่อนุญาตไฟล์ชนิดพิเศษในโครงสร้าง skill ของเจ้าของ
+journal.cli.sol.skills.copy.special = ไม่อนุญาตไฟล์ชนิดพิเศษในโครงสร้าง skill ของผู้ใช้
 
-journal.cli.sol.skills.copy.symlink = ไม่อนุญาตลิงก์สัญลักษณ์ในโครงสร้าง skill ของเจ้าของ
+journal.cli.sol.skills.copy.symlink = ไม่อนุญาตลิงก์สัญลักษณ์ในโครงสร้าง skill ของผู้ใช้
 
 journal.cli.sol.skills.cwd.failed = { $solstone }: ใช้ไดเรกทอรีทำงานของ skill แบบเนทีฟไม่ได้: { $error } รันคำสั่งนี้จากไดเรกทอรีที่เข้าถึงได้
 
@@ -2887,11 +2887,11 @@ journal.cli.sol.skills.target.preserved = พาธเป้าหมายท�
 
 journal.cli.sol.skills.tree.directory = โครงสร้าง skill ต้องใช้ไดเรกทอรีปกติ
 
-journal.cli.sol.skills.tree.linked = ไม่อนุญาตรายการที่เป็นลิงก์ในโครงสร้าง skill ของเจ้าของ
+journal.cli.sol.skills.tree.linked = ไม่อนุญาตรายการที่เป็นลิงก์ในโครงสร้าง skill ของผู้ใช้
 
 journal.cli.sol.skills.tree.reference = การอ้างอิง skill ที่มาพร้อมโปรแกรมต้องใช้ไดเรกทอรีที่มี { $skill_file } เป็นไฟล์ปกติ
 
-journal.cli.sol.skills.tree.special = ไม่อนุญาตรายการชนิดพิเศษในโครงสร้าง skill ของเจ้าของ
+journal.cli.sol.skills.tree.special = ไม่อนุญาตรายการชนิดพิเศษในโครงสร้าง skill ของผู้ใช้
 
 journal.cli.sol.skills.usage = Usage: { $syntax }
 
@@ -3230,7 +3230,7 @@ journal.cli.sol.update.automatic.run = { $result ->
     [paused] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: มีการอัปเดตอื่นกำลังทำงาน
@@ -3261,7 +3261,7 @@ journal.cli.sol.update.automatic.status.off.result = { $result ->
     [paused] การอัปเดตอัตโนมัติ: ปิด · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: ปิด · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: ปิด · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: ปิด · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: ปิด · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: ปิด · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: ปิด · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: ปิด · มีการอัปเดตอื่นกำลังทำงาน
@@ -3276,7 +3276,7 @@ journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
     [paused] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: ปิด · ตรวจล่าสุด { $date } · มีการอัปเดตอื่นกำลังทำงาน
@@ -3291,7 +3291,7 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     [paused] การอัปเดตอัตโนมัติ: เปิด · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: เปิด · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: เปิด · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: เปิด · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: เปิด · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: เปิด · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: เปิด · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: เปิด · มีการอัปเดตอื่นกำลังทำงาน
@@ -3306,7 +3306,7 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     [paused] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: เปิด · ตรวจล่าสุด { $date } · มีการอัปเดตอื่นกำลังทำงาน
@@ -3321,7 +3321,7 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     [paused] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · มีการอัปเดตอื่นกำลังทำงาน
@@ -3336,7 +3336,7 @@ journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
     [paused] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: หยุดหลังลองแล้วไม่สำเร็จสองครั้ง · ตรวจล่าสุด { $date } · มีการอัปเดตอื่นกำลังทำงาน
@@ -3351,7 +3351,7 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [paused] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · มีการอัปเดตอื่นกำลังทำงาน
@@ -3366,7 +3366,7 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [paused] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · หยุดหลังลองแล้วไม่สำเร็จสองครั้ง
     [held] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · พักการอัปเดตไว้
     [hold-unknown] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · อ่านสถานะการพักการอัปเดตไม่ได้
-    [offline] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · ติดต่อบริการอัปเดตไม่ได้
+    [offline] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · เชื่อมต่อกับบริการอัปเดตไม่ได้
     [metered] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · รอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
     [waiting-for-signed-installer] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · รอรุ่นถัดไป
     [busy] การอัปเดตอัตโนมัติ: ยังไม่ได้เปิด · ตรวจล่าสุด { $date } · มีการอัปเดตอื่นกำลังทำงาน
@@ -3498,7 +3498,7 @@ journal.cli.sol.update.report.installer.updated = อัปเดต journal ข
 
 journal.cli.sol.update.report.linux = { $update_command } ใช้ได้บน linux
 
-journal.cli.sol.update.report.mode = โหมดนี้ไม่ได้ทำการอัปเดต
+journal.cli.sol.update.report.mode = โหมดนี้ไม่ใช่โหมดอัปเดต
 
 journal.cli.sol.update.report.owner.unknown = ระบุไม่ได้ว่าติดตั้ง { $brand } ชุดนี้ด้วยวิธีใด ให้ใช้ตัวติดตั้งเดิมเพื่ออัปเดต
 
