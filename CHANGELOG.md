@@ -20,6 +20,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- your agent can read a year of activities in fewer calls by asking for just the details it needs, including local times, people, places and links. activity summaries now say how many activities have a start time, including moments like photos that have no duration.
+
 - with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.
 - the import page on android and iphone development journals no longer has a Plaud row.
 

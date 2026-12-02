@@ -23459,6 +23459,55 @@ fn list_activities_native_person_role_filtering_and_cursor_stability() {
 }
 
 #[test]
+fn activity_fields_page_at_the_literal_byte_boundary_and_resume_without_loss() {
+    let journal = base_activity_journal();
+    let dir = journal.path().join("facets/alpha/activities");
+    fs::create_dir_all(&dir).unwrap();
+    let mut rows = String::new();
+    for i in 0..16 {
+        let title = format!("{i} {}", "<".repeat(4000));
+        let row = json!({"title": title, "activity":"writing"});
+        rows.push_str(&row.to_string());
+        rows.push('\n');
+    }
+    fs::write(dir.join("20260209.jsonl"), rows).unwrap();
+    let mut filters: Vec<String> = (0..19)
+        .map(|i| format!("{}{}", "x".repeat(120), i))
+        .collect();
+    filters.push("writing".into());
+    let query = json!({"day":"20260209", "fields":["title"], "activity": filters});
+    let first = probe(&journal, "list_activities", query.clone()).unwrap();
+    let first_rows = first["activities"].as_array().unwrap();
+    assert!(!first_rows.is_empty() && first_rows.len() < 16);
+    assert!(serde_json::to_vec(first_rows).unwrap().len() <= 192 * 1024);
+    let mut next_query = query;
+    next_query["cursor"] = first["next_cursor"].clone();
+    let second = probe(&journal, "list_activities", next_query).unwrap();
+    assert!(second.get("next_cursor").is_none());
+    let full = probe(
+        &journal,
+        "list_activities",
+        json!({"day":"20260209","limit":100}),
+    )
+    .unwrap();
+    let titles = first_rows
+        .iter()
+        .chain(second["activities"].as_array().unwrap())
+        .map(|r| &r["title"])
+        .collect::<Vec<_>>();
+    assert_eq!(titles.len(), 16);
+    assert_eq!(
+        titles,
+        full["activities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| &r["title"])
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
 fn list_activities_native_activity_type_filtering_and_compact_projection() {
     let journal = base_activity_journal();
     let root = journal.path();
@@ -23547,6 +23596,35 @@ fn list_activities_native_activity_type_filtering_and_compact_projection() {
     )
     .unwrap();
     assert_eq!(multi["activities"].as_array().unwrap().len(), 3, "{multi}");
+
+    let selected = probe(
+        &journal,
+        "list_activities",
+        json!({
+            "day":"20260308", "activity":"reading", "fields":["title", "local_start"], "limit":1
+        }),
+    )
+    .unwrap();
+    assert_eq!(selected["activities"][0]["title"], rows[0]["title"]);
+    let cursor = selected["next_cursor"].as_str().unwrap();
+    let next = probe(&journal, "list_activities", json!({
+        "day":"20260308", "activity":"reading", "fields":["local_start","title"], "cursor":cursor
+    })).unwrap();
+    assert_eq!(
+        next["activities"],
+        json!([{"title":"Page photo","local_start":"09:00:00"}])
+    );
+    assert!(next.get("next_cursor").is_none());
+    assert!(
+        probe(
+            &journal,
+            "list_activities",
+            json!({
+                "day":"20260308", "activity":"reading", "fields":["title"], "cursor":cursor
+            })
+        )
+        .is_err()
+    );
 
     // Compact projection keeps core table columns and drops heavy people/place/calendar/zone fields.
     let compact_p1 = probe(
@@ -23770,15 +23848,15 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(mf["group_by"], json!(["month", "facet"]));
     assert_eq!(
         mf["total"],
-        json!({"count": 4, "timed_count": 3, "duration_sec": 1080}),
+        json!({"count": 4, "start_time_count": 4, "timed_count": 3, "duration_sec": 1080}),
         "{mf}"
     );
     assert_eq!(
         mf["groups"],
         json!([
-            {"month": "2026-01", "facet": "Alpha", "facet_id": FACET_A, "count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
-            {"month": "2026-01", "facet": "Beta", "facet_id": FACET_B, "count": 1, "timed_count": 1, "duration_sec": 300, "days": 1, "first_day": "20260120", "last_day": "20260120"},
-            {"month": "2026-02", "facet": "Alpha", "facet_id": FACET_A, "count": 2, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"},
+            {"month": "2026-01", "facet": "Alpha", "facet_id": FACET_A, "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
+            {"month": "2026-01", "facet": "Beta", "facet_id": FACET_B, "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 300, "days": 1, "first_day": "20260120", "last_day": "20260120"},
+            {"month": "2026-02", "facet": "Alpha", "facet_id": FACET_A, "count": 2, "start_time_count": 2, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"},
         ]),
         "{mf}"
     );
@@ -23793,13 +23871,13 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(by_person["roles"], json!(["attendee", "heard"]));
     assert_eq!(
         by_person["total"],
-        json!({"count": 4, "timed_count": 3, "duration_sec": 1080})
+        json!({"count": 4, "start_time_count": 4, "timed_count": 3, "duration_sec": 1080})
     );
     assert_eq!(
         by_person["groups"],
         json!([
-            {"person": "Alice", "count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
-            {"person": "Bob", "count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
+            {"person": "Alice", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
+            {"person": "Bob", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
         ]),
         "{by_person}"
     );
@@ -23814,7 +23892,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(by_photo["roles"], json!(["in_photo"]));
     assert_eq!(
         by_photo["groups"],
-        json!([{"person": "Alice", "count": 1, "timed_count": 0, "duration_sec": 0, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
+        json!([{"person": "Alice", "count": 1, "start_time_count": 1, "timed_count": 0, "duration_sec": 0, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
     );
 
     let by_corr = probe(
@@ -23825,7 +23903,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     .unwrap();
     assert_eq!(
         by_corr["groups"],
-        json!([{"person": "Carol", "count": 1, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
+        json!([{"person": "Carol", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
     );
 
     // 4. Solo day with group_by: ["person"] emits empty groups with truthful people-empty note, non-zero total.
@@ -23838,7 +23916,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(solo["groups"], json!([]));
     assert_eq!(
         solo["total"],
-        json!({"count": 1, "timed_count": 1, "duration_sec": 300})
+        json!({"count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 300})
     );
     assert!(solo["note"].as_str().unwrap().contains("no people"));
 
@@ -23852,7 +23930,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(empty["groups"], json!([]));
     assert_eq!(
         empty["total"],
-        json!({"count": 0, "timed_count": 0, "duration_sec": 0})
+        json!({"count": 0, "start_time_count": 0, "timed_count": 0, "duration_sec": 0})
     );
     assert!(empty["note"].is_string());
 
@@ -23876,11 +23954,11 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     .unwrap();
     assert_eq!(
         scoped["groups"],
-        json!([{"facet": "Alpha", "facet_id": FACET_A, "count": 3, "timed_count": 2, "duration_sec": 780, "days": 2, "first_day": "20260115", "last_day": "20260210"}])
+        json!([{"facet": "Alpha", "facet_id": FACET_A, "count": 3, "start_time_count": 3, "timed_count": 2, "duration_sec": 780, "days": 2, "first_day": "20260115", "last_day": "20260210"}])
     );
     assert_eq!(
         scoped["total"],
-        json!({"count": 3, "timed_count": 2, "duration_sec": 780})
+        json!({"count": 3, "start_time_count": 3, "timed_count": 2, "duration_sec": 780})
     );
     let foreign = probe(
         &journal,
@@ -23891,7 +23969,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(foreign["groups"], json!([]));
     assert_eq!(
         foreign["total"],
-        json!({"count": 0, "timed_count": 0, "duration_sec": 0})
+        json!({"count": 0, "start_time_count": 0, "timed_count": 0, "duration_sec": 0})
     );
 }
 
@@ -23982,6 +24060,7 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
             {
                 "person": "Alice",
                 "count": 4,
+                "start_time_count": 4,
                 "timed_count": 4,
                 "duration_sec": 3000,
                 "days": 3,
@@ -23991,6 +24070,7 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
             {
                 "person": "Bob",
                 "count": 1,
+                "start_time_count": 1,
                 "timed_count": 1,
                 "duration_sec": 900,
                 "days": 1,
@@ -24015,6 +24095,7 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "person": "Alice",
                 "month": "2026-01",
                 "count": 3,
+                "start_time_count": 3,
                 "timed_count": 3,
                 "duration_sec": 1800,
                 "days": 2,
@@ -24025,6 +24106,7 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "person": "Alice",
                 "month": "2026-02",
                 "count": 1,
+                "start_time_count": 1,
                 "timed_count": 1,
                 "duration_sec": 1200,
                 "days": 1,
@@ -24035,6 +24117,7 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "person": "Bob",
                 "month": "2026-01",
                 "count": 1,
+                "start_time_count": 1,
                 "timed_count": 1,
                 "duration_sec": 900,
                 "days": 1,
@@ -24055,9 +24138,9 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
     assert_eq!(
         by_activity["groups"],
         json!([
-            {"activity": "meeting", "count": 2, "timed_count": 2, "duration_sec": 900, "days": 1, "first_day": "20260110", "last_day": "20260110"},
-            {"activity": "social", "count": 1, "timed_count": 1, "duration_sec": 1200, "days": 1, "first_day": "20260205", "last_day": "20260205"},
-            {"activity": "walking", "count": 1, "timed_count": 1, "duration_sec": 900, "days": 1, "first_day": "20260125", "last_day": "20260125"},
+            {"activity": "meeting", "count": 2, "start_time_count": 2, "timed_count": 2, "duration_sec": 900, "days": 1, "first_day": "20260110", "last_day": "20260110"},
+            {"activity": "social", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 1200, "days": 1, "first_day": "20260205", "last_day": "20260205"},
+            {"activity": "walking", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 900, "days": 1, "first_day": "20260125", "last_day": "20260125"},
         ]),
         "{by_activity}"
     );

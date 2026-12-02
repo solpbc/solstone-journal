@@ -22,8 +22,8 @@ use crate::dispatch::{
 };
 use crate::permissions::ConnectionReadSnapshot;
 use crate::references::{
-    ActivityAddress, ActivityListCursor, ActivityReference, ReferenceKind, ReferenceTarget,
-    is_framed_entity_token,
+    ActivityAddress, ActivityListCursor, ActivityReference, ProjectedActivityCursor, ReferenceKind,
+    ReferenceTarget, is_framed_entity_token,
 };
 use crate::segment_links::{
     LinkSubject, LiveTranscriptPages, activity_segment_candidates, issue_segment_links,
@@ -32,6 +32,23 @@ use crate::segment_links::{
 pub(crate) const MAX_ACTIVITY_FILTER_ITEMS: usize = 20;
 pub(crate) const MAX_ACTIVITY_TYPE_BYTES: usize = 128;
 pub(crate) const MAX_GROUP_BY_GROUPS: usize = 500;
+
+pub(crate) const PROJECTED_LIMIT: usize = 1_000;
+const PROJECTED_PAGE_BYTES: usize = 192 * 1024;
+pub(crate) const ACTIVITY_FIELDS: &[&str] = &[
+    "day",
+    "start",
+    "local_start",
+    "end",
+    "title",
+    "facet",
+    "kind",
+    "source",
+    "participants",
+    "heard",
+    "place_words",
+    "link",
+];
 
 /// Resolved participation roles on an activity, matching the buckets returned by
 /// `list_activities` (`attendee` maps to `participants`).
@@ -129,6 +146,7 @@ pub(crate) struct ValidatedListActivities {
     pub(crate) activity: Vec<String>,
     pub(crate) group_by: Option<Vec<GroupByDimension>>,
     pub(crate) compact: bool,
+    pub(crate) fields: Vec<String>,
     pub(crate) limit: usize,
     pub(crate) cursor: Option<String>,
 }
@@ -203,6 +221,7 @@ struct ListParams {
     group_by: Option<Vec<GroupByDimension>>,
     #[serde(default)]
     compact: bool,
+    fields: Option<Vec<String>>,
     #[serde(default)]
     limit: Option<usize>,
     #[serde(default)]
@@ -219,14 +238,6 @@ struct GetSourcesParams {
 
 const fn default_limit() -> usize {
     10
-}
-
-fn validate_limit(limit: usize) -> Result<(), ToolError> {
-    if limit == 0 || limit > MAX_LIMIT {
-        Err(ToolError::InvalidInput)
-    } else {
-        Ok(())
-    }
 }
 
 fn normalize_activity_type(value: &str) -> String {
@@ -293,13 +304,32 @@ pub(crate) fn validate_list(
         None
     };
 
-    let limit = match params.limit {
-        Some(limit) => {
-            validate_limit(limit)?;
-            limit
+    if params.fields.as_ref().is_some_and(Vec::is_empty) {
+        return Err(ToolError::InvalidInput);
+    }
+    let mut fields = params.fields.unwrap_or_default();
+    if !fields.is_empty() {
+        fields.sort_unstable();
+        if params.compact
+            || group_by.is_some()
+            || fields.len() > ACTIVITY_FIELDS.len()
+            || fields
+                .iter()
+                .any(|key| !ACTIVITY_FIELDS.contains(&key.as_str()))
+            || fields.windows(2).any(|pair| pair[0] == pair[1])
+        {
+            return Err(ToolError::InvalidInput);
         }
-        None => default_limit(),
+    }
+    let (default, max) = if fields.is_empty() {
+        (default_limit(), MAX_LIMIT)
+    } else {
+        (PROJECTED_LIMIT, PROJECTED_LIMIT)
     };
+    let limit = params.limit.unwrap_or(default);
+    if !(1..=max).contains(&limit) {
+        return Err(ToolError::InvalidInput);
+    }
 
     let roles = if let Some(roles) = params.roles {
         if roles.is_empty() || roles.len() > ActivityRole::ALL.len() {
@@ -357,6 +387,7 @@ pub(crate) fn validate_list(
         activity,
         group_by,
         compact: params.compact,
+        fields,
         limit,
         cursor: params.cursor,
     })
@@ -1415,6 +1446,7 @@ fn empty_activities_response(request: &ValidatedListActivities) -> Prepared {
             "total": {
                 "count": 0,
                 "timed_count": 0,
+                "start_time_count": 0,
                 "duration_sec": 0,
             },
         });
@@ -1453,16 +1485,20 @@ fn start_hour_from_str(
     raw: &str,
     owner_zone: &solstone_core_journal_config::TimeZone,
 ) -> Option<u8> {
+    local_start_seconds(raw, owner_zone).map(|seconds| (seconds / 3600) as u8)
+}
+
+fn local_start_seconds(
+    raw: &str,
+    owner_zone: &solstone_core_journal_config::TimeZone,
+) -> Option<u32> {
     let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    if let Some(secs) = parse_time_string_to_seconds(trimmed) {
-        return u8::try_from(secs / 3600).ok().filter(|&h| h < 24);
+    if let Some(seconds) = parse_time_string_to_seconds(trimmed) {
+        return Some(seconds);
     }
     let parsed = solstone_core_format::content::body_records::parse_source_time(trimmed)?;
     let local = parsed.timestamp().to_zoned_datetime(owner_zone.clone());
-    u8::try_from(local.hour()).ok().filter(|&h| h < 24)
+    Some(local.hour() as u32 * 3600 + local.minute() as u32 * 60 + local.second() as u32)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -1483,6 +1519,7 @@ enum GroupKeyPart {
 struct GroupBucket {
     count: usize,
     timed_count: usize,
+    start_time_count: usize,
     duration_sec: u64,
     days: BTreeSet<String>,
     person_display: Option<String>,
@@ -1493,6 +1530,39 @@ fn day_to_month(day: &str) -> String {
         (Some(year), Some(month)) => format!("{year}-{month}"),
         _ => day.to_owned(),
     }
+}
+
+/// Select only values from the authorized full row, then measure the exact
+/// literal JSON an agent receives (strings can grow when made inert).
+fn project_activity(
+    mut row: Value,
+    fields: &[String],
+    zone: &solstone_core_journal_config::TimeZone,
+) -> Value {
+    let mut selected = Map::new();
+    for field in fields {
+        let value = match field.as_str() {
+            "local_start" => row["start"]
+                .as_str()
+                .and_then(|s| local_start_seconds(s, zone))
+                .map(|s| {
+                    json!(format!(
+                        "{:02}:{:02}:{:02}",
+                        s / 3600,
+                        (s / 60) % 60,
+                        s % 60
+                    ))
+                }),
+            "place_words" => row.pointer("/place/words").cloned(),
+            _ => row.get(field).cloned(),
+        };
+        if let Some(value) = value {
+            selected.insert(field.clone(), value);
+        }
+    }
+    row = Value::Object(selected);
+    crate::dispatch::literal_journal_values(&mut row, &[]);
+    row
 }
 
 pub(crate) fn execute_list(
@@ -1555,34 +1625,55 @@ pub(crate) fn execute_list(
     };
     let has_person_or_entity = entity_filter.is_some() || person_filter.is_some();
 
-    let cursor_bound = if let Some(ref cursor_token) = request.cursor {
-        let ReferenceTarget::ActivityList(c) = codec()
+    // Keep the opaque continuation bounded even for a maximum-length set of filters.
+    let query_hash = (!request.fields.is_empty()).then(|| {
+        let filters = json!([
+            request.day,
+            request.from,
+            request.to,
+            request.facet,
+            request.entity,
+            request.person,
+            request.role_tokens(),
+            request.activity,
+            request.fields
+        ]);
+        crate::activity_admit::hex_encode(&Sha256::digest(filters.to_string().as_bytes()))
+    });
+    let mut cursor_bound = None;
+    let mut projection_bound = None;
+    if let Some(token) = &request.cursor {
+        let target = codec()
             .resolve(
-                cursor_token,
+                token,
                 ReferenceKind::ActivityList,
                 principal.connection,
                 snapshot.generation,
             )
-            .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?
-        else {
-            return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
-        };
-        if c.day != request.day
-            || c.from.as_deref() != Some(&request.from)
-            || c.to.as_deref() != Some(&request.to)
-            || c.facet != request.facet
-            || c.entity != request.entity
-            || c.person != request.person
-            || c.roles != request.role_tokens()
-            || c.activity != request.activity
-            || c.compact != request.compact
-        {
-            return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
+            .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?;
+        match target {
+            ReferenceTarget::ActivityList(c)
+                if query_hash.is_none()
+                    && c.day == request.day
+                    && c.from.as_deref() == Some(&request.from)
+                    && c.to.as_deref() == Some(&request.to)
+                    && c.facet == request.facet
+                    && c.entity == request.entity
+                    && c.person == request.person
+                    && c.roles == request.role_tokens()
+                    && c.activity == request.activity
+                    && c.compact == request.compact =>
+            {
+                cursor_bound = Some((c.last_day, c.last_facet, c.last_created_at, c.last_id));
+            }
+            ReferenceTarget::ProjectedActivityList(c)
+                if query_hash.as_ref() == Some(&c.query_hash) =>
+            {
+                projection_bound = Some(c);
+            }
+            _ => return Err(DispatchError::Tool(ToolError::ReferenceNotFound)),
         }
-        Some((c.last_day, c.last_facet, c.last_created_at, c.last_id))
-    } else {
-        None
-    };
+    }
 
     struct CollectedItem {
         sort_key: (String, String, i64, String),
@@ -1609,16 +1700,24 @@ pub(crate) fn execute_list(
         resolved_entities: Option<Vec<String>>,
     }
 
+    impl CollectedItem {
+        fn anchor_hash(&self) -> String {
+            let anchor = json!([self.sort_key, self.rec_identity, self.file_digest]);
+            crate::activity_admit::hex_encode(&Sha256::digest(anchor.to_string().as_bytes()))
+        }
+    }
+
     let mut collected = Vec::new();
     let mut targets = Vec::new();
     let gate = crate::body_source::window_gate(journal_root, snapshot);
     // Each facet's body groups this connection reads, grouped once: from the
     // day before the first day this page can show (a night beside it) to the
     // range's last. Nothing anchored before a cursor's day can be on its page.
-    let first_shown = match &cursor_bound {
-        Some((last_day, ..)) if last_day > &request.from => last_day,
-        _ => &request.from,
-    };
+    let first_shown = projection_bound
+        .as_ref()
+        .map(|bound| &bound.day)
+        .or_else(|| cursor_bound.as_ref().map(|(day, ..)| day))
+        .unwrap_or(&request.from);
     let before_from = solstone_core_time::parse_day(first_shown)
         .and_then(|date| date.yesterday().ok())
         .map_or_else(|| first_shown.clone(), solstone_core_time::day_key);
@@ -1887,14 +1986,16 @@ pub(crate) fn execute_list(
             if request.group_by.is_none() {
                 let settled = collected
                     .iter()
-                    .filter(|item| item.day <= to_day)
+                    .filter(|item| item.day <= to_day && item.day >= *first_shown)
                     .filter(|item| {
                         cursor_bound
                             .as_ref()
                             .is_none_or(|cursor_key| &item.sort_key > cursor_key)
                     })
                     .count();
-                if settled > request.limit {
+                if settled.saturating_sub(projection_bound.as_ref().map_or(0, |c| c.consumed))
+                    > request.limit
+                {
                     break;
                 }
             }
@@ -1911,12 +2012,11 @@ pub(crate) fn execute_list(
         let person_roles = effective_rollup_roles(&request);
         let group_roles = person_roles.unwrap_or(ActivityRole::DEFAULT_PERSON_GROUP);
         let groups_by_person = dims.contains(&GroupByDimension::Person);
-        let owner_zone = dims
-            .contains(&GroupByDimension::Hour)
-            .then(|| solstone_core_journal_config::owner_zone(journal_root));
+        let owner_zone = solstone_core_journal_config::owner_zone(journal_root);
         let mut buckets: BTreeMap<Vec<GroupKeyPart>, GroupBucket> = BTreeMap::new();
         let mut total_count = 0usize;
         let mut total_timed_count = 0usize;
+        let mut total_start_time_count = 0usize;
         let mut total_duration_sec = 0u64;
 
         for item in &mut collected {
@@ -1935,27 +2035,24 @@ pub(crate) fn execute_list(
                     .and_then(Value::as_str)
                     .map(|k| k.trim().replace('_', " "))
                     .filter(|k| !k.is_empty());
-                let hour = owner_zone.as_ref().and_then(|zone| {
-                    face_val
-                        .get("accounts")
-                        .and_then(|accounts| accounts.get(0))
-                        .and_then(|first| first.get("start"))
-                        .and_then(Value::as_str)
-                        .and_then(|start| start_hour_from_str(start, zone))
-                });
+                let hour = face_val
+                    .get("accounts")
+                    .and_then(|accounts| accounts.get(0))
+                    .and_then(|first| first.get("start"))
+                    .and_then(Value::as_str)
+                    .and_then(|start| start_hour_from_str(start, &owner_zone));
                 (dur, kind, hour)
             } else {
                 let (start_opt, _, dur) = activity_times_and_duration(&item.record);
-                let hour = owner_zone.as_ref().and_then(|zone| {
-                    start_opt
-                        .as_deref()
-                        .and_then(|start| start_hour_from_str(start, zone))
-                });
+                let hour = start_opt
+                    .as_deref()
+                    .and_then(|start| start_hour_from_str(start, &owner_zone));
                 (dur, activity_kind(&item.record), hour)
             };
             let is_timed = duration_opt.is_some_and(|d| d > 0);
             let dur_sec = duration_opt.unwrap_or(0);
             total_count += 1;
+            total_start_time_count += usize::from(hour_opt.is_some());
             if is_timed {
                 total_timed_count += 1;
             }
@@ -1995,6 +2092,7 @@ pub(crate) fn execute_list(
                  buckets: &mut BTreeMap<Vec<GroupKeyPart>, GroupBucket>| {
                     let bucket = buckets.entry(key).or_default();
                     bucket.count += 1;
+                    bucket.start_time_count += usize::from(hour_opt.is_some());
                     if is_timed {
                         bucket.timed_count += 1;
                     }
@@ -2065,6 +2163,10 @@ pub(crate) fn execute_list(
                     }
                 }
                 row.insert("count".to_owned(), json!(bucket.count));
+                row.insert(
+                    "start_time_count".to_owned(),
+                    json!(bucket.start_time_count),
+                );
                 row.insert("timed_count".to_owned(), json!(bucket.timed_count));
                 row.insert("duration_sec".to_owned(), json!(bucket.duration_sec));
                 row.insert("days".to_owned(), json!(bucket.days.len()));
@@ -2086,6 +2188,7 @@ pub(crate) fn execute_list(
             "total": {
                 "count": total_count,
                 "timed_count": total_timed_count,
+                "start_time_count": total_start_time_count,
                 "duration_sec": total_duration_sec,
             },
         });
@@ -2109,7 +2212,19 @@ pub(crate) fn execute_list(
         return Ok(Prepared::new(response_val, count, targets).when_empty(empty_note));
     }
 
-    let items_iter = collected.into_iter();
+    // Legacy records can share a sort key. Resume by position within the last
+    // day and confirm the record at that position still belongs to this page.
+    let mut skip = 0;
+    if let Some(bound) = &projection_bound {
+        let day_start = collected.partition_point(|item| item.day < bound.day);
+        skip = day_start.saturating_add(bound.consumed);
+        let anchor = collected.get(day_start..skip).and_then(|rows| rows.last());
+        if !anchor.is_some_and(|row| row.day == bound.day && row.anchor_hash() == bound.anchor_hash)
+        {
+            return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
+        }
+    }
+    let items_iter = collected.into_iter().skip(skip);
     let unskipped: Vec<CollectedItem> = if let Some(ref cursor_key) = cursor_bound {
         items_iter
             .filter(|item| &item.sort_key > cursor_key)
@@ -2118,7 +2233,7 @@ pub(crate) fn execute_list(
         items_iter.collect()
     };
 
-    let has_more = unskipped.len() > request.limit;
+    let mut has_more = unskipped.len() > request.limit;
     let page: Vec<CollectedItem> = unskipped.into_iter().take(request.limit).collect();
 
     let sources = crate::dispatch::source_labels(journal_root);
@@ -2227,11 +2342,36 @@ pub(crate) fn execute_list(
         let zone_str =
             solstone_core_journal_config::zone_label(Some(&owner_zone), now.offset().seconds());
 
+        let projected = !request.fields.is_empty();
+        let mut array_bytes = 2; // '[' and ']'
+        let mut append = |row| -> Result<bool, DispatchError> {
+            if projected {
+                let row = project_activity(row, &request.fields, &owner_zone);
+                let bytes = serde_json::to_vec(&row)
+                    .expect("a JSON value serializes")
+                    .len()
+                    + usize::from(!activities.is_empty());
+                if array_bytes + bytes > PROJECTED_PAGE_BYTES {
+                    if activities.is_empty() {
+                        return Err(DispatchError::Tool(ToolError::ActivityProjectionTooLarge));
+                    }
+                    return Ok(false);
+                }
+                array_bytes += bytes;
+                activities.push(row);
+            } else {
+                activities.push(row);
+            }
+            Ok(true)
+        };
+
         // The calendar and day location belong to no facet.
         let whole_journal = matches!(snapshot.scope, ConnectionScope::WholeJournal);
         let sees_calendar =
             whole_journal && snapshot.categories.contains(&AdmittedCategory::Calendar);
-        let places_precision = snapshot.places_precision();
+        let places_precision = snapshot
+            .places_precision()
+            .filter(|_| !projected || request.fields.iter().any(|f| f == "place_words"));
         let mut calendars = BTreeMap::new();
         let mut locations = BTreeMap::new();
 
@@ -2240,19 +2380,23 @@ pub(crate) fn execute_list(
         let mut body_near: BTreeMap<String, Vec<BesideLine>> = BTreeMap::new();
         let mut capture_on: BTreeMap<String, Vec<BesideLine>> = BTreeMap::new();
         for item in &page {
-            let reference = crate::dispatch::activity_reference(
-                principal,
-                snapshot,
-                ActivityReference {
-                    facet_id: item.facet_id.clone(),
-                    facet_dir: item.facet_dir.clone(),
-                    day: item.day.clone(),
-                    record_identity: item.rec_identity.clone(),
-                    file_digest: item.file_digest.clone(),
-                    unit_index: None,
-                    source_binding: None,
-                },
-            )?;
+            let reference = if projected {
+                String::new()
+            } else {
+                crate::dispatch::activity_reference(
+                    principal,
+                    snapshot,
+                    ActivityReference {
+                        facet_id: item.facet_id.clone(),
+                        facet_dir: item.facet_dir.clone(),
+                        day: item.day.clone(),
+                        record_identity: item.rec_identity.clone(),
+                        file_digest: item.file_digest.clone(),
+                        unit_index: None,
+                        source_binding: None,
+                    },
+                )?
+            };
 
             let face = item.group.as_ref().map(|(stretch, group)| {
                 let face = body[*stretch].1.compose(journal_root, group);
@@ -2303,7 +2447,10 @@ pub(crate) fn execute_list(
                             crate::places_view::beside_place_json(&beside, precision);
                     }
                 }
-                activities.push(activity);
+                if !append(activity)? {
+                    has_more = true;
+                    break;
+                }
                 continue;
             }
             let (start, end, duration) = activity_times_and_duration(&item.record);
@@ -2317,13 +2464,17 @@ pub(crate) fn execute_list(
                     owner.as_ref(),
                 ),
             };
-            let entities = match &item.resolved_entities {
-                Some(resolved) => resolved.clone(),
-                None => entity_resolver.resolve_moment(
-                    &item.day,
-                    std::iter::once((item.facet_dir.as_str(), &item.record))
-                        .chain(item.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
-                ),
+            let entities = if projected {
+                Vec::new()
+            } else {
+                match &item.resolved_entities {
+                    Some(resolved) => resolved.clone(),
+                    None => entity_resolver.resolve_moment(
+                        &item.day,
+                        std::iter::once((item.facet_dir.as_str(), &item.record))
+                            .chain(item.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
+                    ),
+                }
             };
             let title = activity_title(&item.record);
 
@@ -2382,7 +2533,7 @@ pub(crate) fn execute_list(
                 activity["sources_unreadable"] = json!(true);
             }
             if let Some(span) = solstone_core_facets::activity_span(&item.record) {
-                if sees_calendar {
+                if !projected && sees_calendar {
                     let calendar = calendars.entry(item.day.clone()).or_insert_with(|| {
                         solstone_core_facets::calendar_on_day(journal_root, &item.day)
                     });
@@ -2434,33 +2585,51 @@ pub(crate) fn execute_list(
                     activity["beside"] = Value::Array(beside);
                 }
             }
-            activities.push(activity);
+            if !append(activity)? {
+                has_more = true;
+                break;
+            }
         }
     }
 
     let next_cursor = if has_more {
-        if let Some(last) = page.last() {
+        if let Some(last) = page
+            .get(..activities.len())
+            .and_then(|returned| returned.last())
+        {
+            let target = if let Some(query_hash) = query_hash {
+                let returned = &page[..activities.len()];
+                let same_day = returned.len() - returned.partition_point(|r| r.day < last.day);
+                let already_read = projection_bound
+                    .as_ref()
+                    .filter(|c| c.day == last.day)
+                    .map_or(0, |c| c.consumed);
+                ReferenceTarget::ProjectedActivityList(ProjectedActivityCursor {
+                    query_hash,
+                    day: last.day.clone(),
+                    consumed: already_read + same_day,
+                    anchor_hash: last.anchor_hash(),
+                })
+            } else {
+                ReferenceTarget::ActivityList(ActivityListCursor {
+                    day: request.day.clone(),
+                    from: Some(request.from.clone()),
+                    to: Some(request.to.clone()),
+                    facet: request.facet.clone(),
+                    entity: request.entity.clone(),
+                    person: request.person.clone(),
+                    roles: request.role_tokens(),
+                    activity: request.activity.clone(),
+                    compact: request.compact,
+                    last_day: last.sort_key.0.clone(),
+                    last_facet: last.sort_key.1.clone(),
+                    last_created_at: last.sort_key.2,
+                    last_id: last.sort_key.3.clone(),
+                })
+            };
             Some(
                 codec()
-                    .mint(
-                        principal.connection,
-                        snapshot.generation,
-                        ReferenceTarget::ActivityList(ActivityListCursor {
-                            day: request.day.clone(),
-                            from: Some(request.from.clone()),
-                            to: Some(request.to.clone()),
-                            facet: request.facet.clone(),
-                            entity: request.entity.clone(),
-                            person: request.person.clone(),
-                            roles: request.role_tokens(),
-                            activity: request.activity.clone(),
-                            compact: request.compact,
-                            last_day: last.sort_key.0.clone(),
-                            last_facet: last.sort_key.1.clone(),
-                            last_created_at: last.sort_key.2,
-                            last_id: last.sort_key.3.clone(),
-                        }),
-                    )
+                    .mint(principal.connection, snapshot.generation, target)
                     .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?,
             )
         } else {
@@ -2475,13 +2644,18 @@ pub(crate) fn execute_list(
     if let Some(next_cursor) = next_cursor {
         response_val["next_cursor"] = json!(next_cursor);
     }
-    if body_withheld {
+    let empty_note = if body_withheld {
         response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
-        return Ok(Prepared::new(response_val, count, targets)
-            .when_empty(crate::body_source::BODY_NOT_GRANTED));
-    }
-
-    Ok(Prepared::new(response_val, count, targets).when_empty(NO_ACTIVITIES_NOTE))
+        crate::body_source::BODY_NOT_GRANTED
+    } else {
+        NO_ACTIVITIES_NOTE
+    };
+    let prepared = Prepared::new(response_val, count, targets).when_empty(empty_note);
+    Ok(if request.fields.is_empty() {
+        prepared
+    } else {
+        prepared.served_as_is(&["activities"])
+    })
 }
 
 /// An activity whose every segment sits outside a facet-limited connection's
@@ -3483,6 +3657,13 @@ mod tests {
             json!({"day": "20250101", "person": "   "}),
             json!({"day": "20250101", "activity": ""}),
             json!({"day": "20250101", "activity": []}),
+            json!({"fields": []}),
+            json!({"fields": ["title", "title"]}),
+            json!({"fields": ["coordinates"]}),
+            json!({"fields": ["title"], "compact": true}),
+            json!({"fields": ["start"], "group_by": ["day"]}),
+            json!({"fields": ["start"], "limit": 1001}),
+            json!({"limit": 101}),
             json!({"day": "20250101", "group_by": []}),
             json!({"day": "20250101", "group_by": ["month", "month"]}),
             json!({"day": "20250101", "group_by": ["hour", "hour"]}),
@@ -3769,6 +3950,25 @@ mod tests {
         assert_eq!(groups[3]["count"], json!(1));
         assert_eq!(groups[3]["timed_count"], json!(0));
         assert_eq!(by_hour["total"]["count"], json!(5));
+        assert_eq!(by_hour["total"]["start_time_count"], 4);
+        assert_eq!(groups[1]["start_time_count"], 2);
+        assert_eq!(groups[3]["start_time_count"], 0);
+
+        let projected = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day": "20250704", "facet":"work", "fields":["title", "local_start"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            projected["activities"][2],
+            json!({"title":"Coffee chat","local_start":"06:45:00"})
+        );
+        assert_eq!(
+            projected["activities"][3],
+            json!({"title":"Untimed reflection"})
+        );
 
         // 2. Composable multi-axis: ["activity", "hour"] and ["person", "hour"].
         let act_hour = run_mcp_probe(
@@ -3812,6 +4012,7 @@ mod tests {
             &json!({"day": "20250704", "group_by": ["facet"]}),
         )
         .unwrap();
+        assert_eq!(no_hour["total"]["start_time_count"], 4);
         for g in no_hour["groups"].as_array().unwrap() {
             assert!(g.get("hour").is_none(), "unexpected hour key: {g}");
         }

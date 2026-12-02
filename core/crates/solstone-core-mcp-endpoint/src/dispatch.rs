@@ -237,6 +237,7 @@ pub fn run_mcp_probe(
         | DispatchError::Tool(
             ToolError::UseGetTranscript
             | ToolError::ActivityDayArguments
+            | ToolError::ActivityProjectionTooLarge
             | ToolError::TranscriptTimeArguments
             | ToolError::WeekRangeArguments,
         ) => McpProbeError::InvalidInput,
@@ -411,7 +412,7 @@ pub(crate) fn dispatch_authenticated_tool_call(
 /// cannot carry markup keeps its bytes, which leaves references, ids, days and
 /// counts as they were. Object keys are escaped too, because some responses
 /// key a map by a journal name.
-fn literal_journal_values(value: &mut Value, served_as_is: &[&str]) {
+pub(crate) fn literal_journal_values(value: &mut Value, served_as_is: &[&str]) {
     match value {
         Value::String(text) => *text = solstone_core_format::markdown::literal_markup(text),
         Value::Array(items) => items
@@ -688,6 +689,7 @@ fn owner_error_reason(error: DispatchError) -> Reason {
             | ToolError::UseGetTranscript
             | ToolError::SourceArguments
             | ToolError::ActivityDayArguments
+            | ToolError::ActivityProjectionTooLarge
             | ToolError::TranscriptTimeArguments
             | ToolError::WeekRangeArguments,
         )
@@ -985,6 +987,9 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
                     "group_by".to_owned(),
                     json!(group_by.iter().map(|dim| dim.as_str()).collect::<Vec<_>>()),
                 );
+            }
+            if !request.fields.is_empty() {
+                arguments.insert("fields".to_owned(), json!(request.fields));
             }
             if request.compact {
                 arguments.insert("compact".to_owned(), Value::Bool(true));

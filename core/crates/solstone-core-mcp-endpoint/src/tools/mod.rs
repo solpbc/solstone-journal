@@ -100,6 +100,7 @@ pub(crate) enum ToolError {
     UseGetTranscript,
     SourceArguments,
     ActivityDayArguments,
+    ActivityProjectionTooLarge,
     TranscriptTimeArguments,
     WeekRangeArguments,
     SuggestionOperationConflict,
@@ -119,6 +120,7 @@ impl ToolError {
             Self::ReferenceNotFound => "not_found",
             Self::UseGetTranscript
             | Self::SourceArguments
+            | Self::ActivityProjectionTooLarge
             | Self::ActivityDayArguments
             | Self::TranscriptTimeArguments
             | Self::WeekRangeArguments => "invalid_tool_input",
@@ -148,6 +150,9 @@ impl ToolError {
             }
             Self::SourceArguments => {
                 "a body source needs a day and can't be combined with facet or speaker, and entry_kind needs a body source"
+            }
+            Self::ActivityProjectionTooLarge => {
+                "one activity exceeds the page size with these fields. restart the list with fewer fields, or read full rows for that day."
             }
             Self::ActivityDayArguments => {
                 "day can't be combined with day_from or day_to: send one day or a range, and day_to can't be before day_from"

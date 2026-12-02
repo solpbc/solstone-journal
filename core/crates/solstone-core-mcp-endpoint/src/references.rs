@@ -392,6 +392,14 @@ pub(crate) struct ActivityListCursor {
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub(crate) struct ProjectedActivityCursor {
+    pub query_hash: String,
+    pub day: String,
+    pub consumed: usize,
+    pub anchor_hash: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub(crate) struct WeekRangeCursor {
     pub day_from: String,
     pub day_to: String,
@@ -467,6 +475,7 @@ pub(crate) enum ReferenceTarget {
     EntityList(EntityListCursor),
     Activity(ActivityReference),
     ActivityList(ActivityListCursor),
+    ProjectedActivityList(ProjectedActivityCursor),
     SourceSpan(SourceSpanReference),
     SegmentSpan(SegmentSpanReference),
     WeekRange(WeekRangeCursor),
@@ -500,7 +509,7 @@ impl ReferenceTarget {
             Self::FacetList(_) => ReferenceKind::FacetList,
             Self::EntityList(_) => ReferenceKind::EntityList,
             Self::Activity(_) => ReferenceKind::Activity,
-            Self::ActivityList(_) => ReferenceKind::ActivityList,
+            Self::ActivityList(_) | Self::ProjectedActivityList(_) => ReferenceKind::ActivityList,
             Self::SourceSpan(_) => ReferenceKind::SourceSpan,
             Self::SegmentSpan(_) => ReferenceKind::SegmentSpan,
             Self::WeekRange(_) => ReferenceKind::WeekRange,
