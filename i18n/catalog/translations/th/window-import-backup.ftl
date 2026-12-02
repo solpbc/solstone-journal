@@ -160,7 +160,7 @@ journal.window.backup.copy.action.labels.save.retention = บันทึกร�
 
 journal.window.backup.copy.action.labels.start = เริ่มต้นใช้งาน
 
-journal.window.backup.copy.action.labels.teardown = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
+journal.window.backup.copy.action.labels.teardown = ปิดการสำรองข้อมูลและลบข้อมูลสำรองถาวร
 
 journal.window.backup.copy.action.labels.try.again = ลองอีกครั้ง
 
@@ -248,13 +248,13 @@ journal.window.backup.copy.destination.reason.labels.bucket.not.found = ข้�
 
 journal.window.backup.copy.destination.reason.labels.locked = ปลายทางกำลังใช้งานอยู่ ลองอีกครั้งในอีกสักครู่
 
-journal.window.backup.copy.destination.reason.labels.repo.exists = เข้าถึงปลายทางได้และตั้งค่าไว้แล้ว
+journal.window.backup.copy.destination.reason.labels.repo.exists = เชื่อมต่อกับปลายทางได้และตั้งค่าไว้แล้ว
 
-journal.window.backup.copy.destination.reason.labels.repo.missing = เข้าถึงปลายทางได้ แต่ต้องตั้งค่า
+journal.window.backup.copy.destination.reason.labels.repo.missing = เชื่อมต่อกับปลายทางได้ แต่ต้องตั้งค่า
 
 journal.window.backup.copy.destination.reason.labels.timeout = ปลายทางตอบกลับช้าเกินไป ลองอีกครั้งในอีกสักครู่
 
-journal.window.backup.copy.destination.reason.labels.unreachable = เข้าถึงปลายทางไม่ได้ ตรวจสอบตำแหน่งที่จัดเก็บข้อมูลสำรองแล้วลองอีกครั้ง
+journal.window.backup.copy.destination.reason.labels.unreachable = เชื่อมต่อกับปลายทางไม่ได้ ตรวจสอบตำแหน่งที่จัดเก็บข้อมูลสำรองแล้วลองอีกครั้ง
 
 journal.window.backup.copy.destination.repository.hint = ที่เก็บ restic สำหรับบักเก็ตของคุณ เช่น { $slot1 }
 
@@ -302,9 +302,9 @@ journal.window.backup.copy.key.save.key = บันทึกคีย์กู�
 
 journal.window.backup.copy.key.theft.honesty = ทุกคนที่มีคีย์กู้คืนของคุณอ่านข้อมูลทั้งหมดในข้อมูลสำรองได้ เก็บคีย์เหมือนรหัสผ่านหลัก
 
-journal.window.backup.copy.management.destructive.action = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
+journal.window.backup.copy.management.destructive.action = ปิดการสำรองข้อมูลและลบข้อมูลสำรองถาวร
 
-journal.window.backup.copy.management.destructive.caption = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ
+journal.window.backup.copy.management.destructive.caption = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ
 
 journal.window.backup.copy.management.pause.caption = หยุดสำรองข้อมูล สุ่มตรวจ ล้างข้อมูล และย้ายสื่อออกชั่วคราวจนกว่าจะทำต่อ ข้อมูลสำรอง คีย์ และประวัติจะยังอยู่เหมือนเดิม
 
@@ -368,9 +368,9 @@ journal.window.backup.copy.management.status.labels.setup = ตั้งค่�
 
 journal.window.backup.copy.management.teardown.cancel.action = เก็บข้อมูลสำรองไว้
 
-journal.window.backup.copy.management.teardown.confirm.action = ลบข้อมูลสำรอง
+journal.window.backup.copy.management.teardown.confirm.action = ลบข้อมูลสำรองถาวร
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = ลบข้อมูลสำรองต่อไป
+journal.window.backup.copy.management.teardown.confirm.action.anyway = ลบข้อมูลสำรองถาวรอยู่ดี
 
 journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ erase เพื่อยืนยัน
 
@@ -380,9 +380,9 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = การ
 
 journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
+journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
 
-journal.window.backup.copy.management.teardown.hosted.done = ปิดการสำรองข้อมูลและลบข้อมูลสำรองแล้ว จัดการข้อมูลสำรองที่เข้ารหัสได้ในหน้าบริการ
+journal.window.backup.copy.management.teardown.hosted.done = ปิดการสำรองข้อมูลและลบข้อมูลสำรองถาวรแล้ว จัดการข้อมูลสำรองที่เข้ารหัสได้ในหน้าบริการ
 
 journal.window.backup.copy.management.teardown.restore.first.action = กู้คืนไฟล์ต้นฉบับเก่าก่อน
 
@@ -396,7 +396,7 @@ journal.window.backup.copy.offload.actions.enable = เปิดการย้�
 
 journal.window.backup.copy.offload.actions.prepare = เตรียมสำเนา
 
-journal.window.backup.copy.offload.actions.restore.day = กู้คืนวันนี้
+journal.window.backup.copy.offload.actions.restore.day = กู้คืนวันนั้น
 
 journal.window.backup.copy.offload.actions.review.originals = ตรวจทานไฟล์ต้นฉบับ
 
@@ -480,7 +480,7 @@ journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = ข�
 
 journal.window.backup.copy.offload.restore.reason.labels.failed = กู้คืนสื่อไม่สำเร็จ
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = เพิ่มพื้นที่ว่างบนเครื่องนี้ก่อนกู้คืนสื่อ
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = เครื่องนี้ต้องมีพื้นที่ว่างเพิ่มก่อนกู้คืนสื่อ
 
 journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = อ่านบันทึกบางส่วนเกี่ยวกับสิ่งที่อยู่ในข้อมูลสำรองไม่ได้ จึงยืนยันไม่ได้ว่าจะกู้คืนครบ ลองอีกครั้งหลังสำรองข้อมูลรอบถัดไป
 
@@ -500,7 +500,7 @@ journal.window.backup.copy.offload.restore.reason.labels.repo.missing = ข้�
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = มีไฟล์อื่นอยู่ในตำแหน่งของสื่อบางส่วน จึงเก็บไฟล์เดิมไว้และไม่ได้กู้คืนสำเนาจากข้อมูลสำรอง
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = ยังไม่สามารถกู้คืนไฟล์ที่ย้ายออกได้ในขณะนี้
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = ยังกู้คืนไฟล์ที่ย้ายออกไม่ได้ในขณะนี้
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = ครั้งนี้นำสื่อบางส่วนกลับเข้า journal ไม่ได้และไม่ได้ใส่อะไรแทน ลองอีกครั้งภายหลัง
 
@@ -584,17 +584,17 @@ journal.window.backup.copy.operation.reason.labels.backup.operation.failed = ด
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = พักการสำรองข้อมูลแล้ว ให้สำรองข้อมูลต่อ แล้วลองอีกครั้ง
 
-journal.window.backup.copy.operation.reason.labels.backup.unavailable = ติดต่อบริการสำรองข้อมูลไม่ได้ เริ่มบริการแล้วลองอีกครั้ง
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = เชื่อมต่อกับบริการสำรองข้อมูลไม่ได้ เริ่มบริการแล้วลองอีกครั้ง
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = กู้คืน journal ของคุณแล้ว แต่สร้างประวัติข้อมูลร่างกายจาก journal ไม่ได้ การกู้คืนจึงยังไม่เสร็จ
 
 journal.window.backup.copy.operation.reason.labels.broker.error = ข้อมูลสำรองที่เข้ารหัสไม่ได้ส่งการตั้งค่าที่ใช้ได้กลับมา ลองอีกครั้งในอีกสักครู่
 
-journal.window.backup.copy.operation.reason.labels.broker.unreachable = ติดต่อข้อมูลสำรองที่เข้ารหัสไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง
+journal.window.backup.copy.operation.reason.labels.broker.unreachable = เชื่อมต่อกับข้อมูลสำรองที่เข้ารหัสไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = ยืนยันไม่ได้ว่างานสำรองข้อมูลหยุดแล้ว การดำเนินการอื่นกับข้อมูลสำรองกำลังรอ
 
-journal.window.backup.copy.operation.reason.labels.destination.unsupported = การตั้งค่าข้อมูลสำรองไม่ครบ journal จึงเข้าถึงไม่ได้และไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
+journal.window.backup.copy.operation.reason.labels.destination.unsupported = การตั้งค่าข้อมูลสำรองไม่ครบ journal จึงเชื่อมต่อไม่ได้และไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
 
 journal.window.backup.copy.operation.reason.labels.expired = การอนุมัติใช้เวลานานเกินไป ลองอีกครั้ง
 
@@ -622,7 +622,7 @@ journal.window.backup.copy.operation.reason.labels.malformed = อ่านก�
 
 journal.window.backup.copy.operation.reason.labels.missing.required.field = กรอกช่องที่ต้องกรอก แล้วลองอีกครั้ง
 
-journal.window.backup.copy.operation.reason.labels.network.error = ติดต่อหน้าบริการไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง
+journal.window.backup.copy.operation.reason.labels.network.error = เชื่อมต่อกับหน้าบริการไม่ได้ ตรวจสอบการเชื่อมต่อ แล้วลองอีกครั้ง
 
 journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = บันทึกว่าย้ายสื่อใดไปเก็บในข้อมูลสำรองหายไปหรืออ่านไม่ได้ จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง หากย้ายหรือคัดลอก journal ให้นำโฟลเดอร์ health กลับมาก่อน แล้วลองอีกครั้ง
 
@@ -652,7 +652,7 @@ journal.window.backup.copy.phase.labels.error = ทำไม่เสร็จ
 
 journal.window.backup.copy.phase.labels.loading = กำลังโหลด…
 
-journal.window.backup.copy.phase.labels.refused = ไม่สามารถกู้คืนได้
+journal.window.backup.copy.phase.labels.refused = ยังกู้คืนไม่ได้
 
 journal.window.backup.copy.phase.labels.restoring = กำลังกู้คืน journal ของคุณ…
 
@@ -711,11 +711,11 @@ journal.window.backup.detail.package.root = ไม่พบไดเรกทอ
 journal.window.backup.detail.path.line.break = พาธ journal มีการขึ้นบรรทัดใหม่
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
-       *[other] รายการที่ลบแล้ว { $things } รายการกำลังรอให้นำออกจากข้อมูลสำรองเมื่อคุณสำรองข้อมูลต่อ
+       *[other] รายการที่ลบถาวรแล้ว { $things } รายการกำลังรอให้นำออกจากข้อมูลสำรองเมื่อคุณสำรองข้อมูลต่อ
     }
 
 journal.window.backup.erasure.running.count = { $things_quantity ->
-       *[other] กำลังนำรายการที่ลบแล้ว { $things } รายการออกจากข้อมูลสำรอง…
+       *[other] กำลังนำรายการที่ลบถาวรแล้ว { $things } รายการออกจากข้อมูลสำรอง…
     }
 
 journal.window.backup.link.label.backup.details.in.health = รายละเอียดการสำรองข้อมูลในสถานะระบบ →
@@ -728,7 +728,7 @@ journal.window.backup.notice.failure.auth.failed = คีย์ของ journal
 
 journal.window.backup.notice.failure.binding.invalid = การเชื่อมโยง journal กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
 
-journal.window.backup.notice.failure.broker.unreachable = ติดต่อข้อมูลสำรองที่เข้ารหัสไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
+journal.window.backup.notice.failure.broker.unreachable = เชื่อมต่อกับข้อมูลสำรองที่เข้ารหัสไม่ได้ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
 
 journal.window.backup.notice.failure.hosted.entitlement.inactive = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ เปิดหน้าสำรองข้อมูลเพื่อดูรายละเอียด
 
@@ -762,7 +762,7 @@ journal.window.backup.offload.days.show.all = { $days_quantity ->
 
 journal.window.backup.offload.restore.capacity.expectation = กำลังกู้คืน { $restore_size } จากข้อมูลสำรอง การกู้คืนข้อมูลจำนวนมากอาจใช้เวลาสักพัก
 
-journal.window.backup.offload.restore.day.accessible.name = กู้คืนวันนี้: { $day }
+journal.window.backup.offload.restore.day.accessible.name = กู้คืนวันนั้น: { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
        *[other] ไฟล์ที่กู้คืนแล้ว: { $files } · เพิ่มลงในเครื่องนี้: { $size }
@@ -832,11 +832,11 @@ journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = คีย์ของ journal นี้เปิดข้อมูลสำรองที่นั่นไม่ได้
 
-journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = เข้าถึงปลายทางข้อมูลสำรองได้ แต่ต้องตั้งค่า
+journal.window.backup.response.destination.result.message.backup.destination.is.reachable.and.needs = เชื่อมต่อกับปลายทางข้อมูลสำรองได้ แต่ต้องตั้งค่า
 
-journal.window.backup.response.destination.result.message.backup.repository.is.reachable = เข้าถึงที่เก็บข้อมูลสำรองได้
+journal.window.backup.response.destination.result.message.backup.repository.is.reachable = เชื่อมต่อกับที่เก็บข้อมูลสำรองได้
 
-journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = ติดต่อปลายทางข้อมูลสำรองไม่ได้
+journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = เชื่อมต่อกับปลายทางข้อมูลสำรองไม่ได้
 
 journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly = ที่เก็บถูกล็อก ลองอีกครั้งในอีกสักครู่
 
@@ -1123,11 +1123,11 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = ตอนนี้ไม่มีข้อมูลสถานะการสำรองข้อมูล
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = การสำรองข้อมูลที่เข้ารหัสเข้าถึงพื้นที่จัดเก็บจากเครื่องนี้ไม่ได้
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = การสำรองข้อมูลที่เข้ารหัสเชื่อมต่อกับพื้นที่จัดเก็บจากเครื่องนี้ไม่ได้
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = สำรองข้อมูลแบบเข้ารหัสบนเครื่องนี้ไม่ได้
 
-journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = ติดต่อข้อมูลสำรองที่เข้ารหัสไม่ได้
+journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = เชื่อมต่อกับข้อมูลสำรองที่เข้ารหัสไม่ได้
 
 journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = ข้อมูลสำรองที่เข้ารหัสไม่ได้ส่งการตั้งค่าที่ใช้ได้กลับมา
 
@@ -1291,7 +1291,7 @@ journal.window.export.err.dest.write.title = เขียนลงไดรฟ�
 
 journal.window.export.err.erased.body = มีการลบรายการจากถังขยะอย่างถาวร จึงนำสำเนาที่เตรียมไว้ก่อนหน้าออก เตรียมสำเนาใหม่ได้เมื่อพร้อม
 
-journal.window.export.err.erased.title = นำสำเนาที่เตรียมไว้ออกหลังลบรายการจากถังขยะ
+journal.window.export.err.erased.title = นำสำเนาที่เตรียมไว้ออกหลังลบรายการจากถังขยะอย่างถาวร
 
 journal.window.export.err.expired.action = เตรียมสำเนาใหม่
 
@@ -1305,9 +1305,9 @@ journal.window.export.err.generic.title = เตรียมสำเนาน�
 
 journal.window.export.err.no.space.action = เลือกแบบไม่รวมสื่อที่ประมวลผลแล้ว
 
-journal.window.export.err.no.space.macos = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac
+journal.window.export.err.no.space.macos = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
 
-journal.window.export.err.no.space.macos.light = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว เพิ่มพื้นที่ว่างใน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac
+journal.window.export.err.no.space.macos.light = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว เพิ่มพื้นที่ว่างใน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
 
 journal.window.export.err.no.space.other = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
 
@@ -1317,7 +1317,7 @@ journal.window.export.err.no.space.title = พื้นที่ใน { $drive 
 
 journal.window.export.err.revoked.body = journal หยุดยอมรับอุปกรณ์นี้ การถ่ายโอนจึงหยุดและนำสำเนาที่เตรียมไว้ออกแล้ว จับคู่อุปกรณ์นี้ใหม่ แล้วเตรียมสำเนาใหม่
 
-journal.window.export.err.revoked.title = อุปกรณ์นี้เข้าถึง journal ของคุณไม่ได้
+journal.window.export.err.revoked.title = อุปกรณ์นี้เชื่อมต่อกับ journal ของคุณไม่ได้
 
 journal.window.export.err.source.changed.action = เตรียมอีกครั้ง
 
@@ -1381,9 +1381,9 @@ journal.window.export.offload.paused.body = ไฟล์ที่ย้ายอ
 
 journal.window.export.offload.paused.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่พักไว้เท่านั้น
 
-journal.window.export.offload.unreachable.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ ขณะนี้เข้าถึงข้อมูลสำรองไม่ได้ ให้ตรวจสอบข้อมูลสำรองก่อนเลิกใช้ journal นี้
+journal.window.export.offload.unreachable.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ ขณะนี้เชื่อมต่อกับข้อมูลสำรองไม่ได้ ให้ตรวจสอบข้อมูลสำรองก่อนเลิกใช้ journal นี้
 
-journal.window.export.offload.unreachable.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่เข้าถึงไม่ได้เท่านั้น
+journal.window.export.offload.unreachable.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่เชื่อมต่อไม่ได้เท่านั้น
 
 journal.window.export.open.backup = เปิดหน้าสำรองข้อมูล
 
@@ -1411,9 +1411,9 @@ journal.window.export.ready.checksum.copied = คัดลอกแล้ว
 
 journal.window.export.ready.checksum.copy = คัดลอกค่าตรวจสอบ
 
-journal.window.export.ready.contents.full = รวม: { $days }, { $files }, เสียงและวิดีโอต้นฉบับใน journal นี้ รูปภาพ รายการนำเข้าที่เก็บไว้ การตั้งค่า และข้อมูลยืนยันตัวตน
+journal.window.export.ready.contents.full = รวม: { $days } { $files } เสียงและวิดีโอต้นฉบับใน journal นี้ รูปภาพ รายการนำเข้าที่เก็บไว้ การตั้งค่า และข้อมูลยืนยันตัวตน
 
-journal.window.export.ready.contents.light = รวม: { $days }, { $files }, ข้อความถอดเสียง สรุป รูปภาพ รายการนำเข้าที่เก็บไว้ สื่อที่ยังไม่ประมวลผล การตั้งค่า และข้อมูลยืนยันตัวตน เว้นไว้: เสียงและวิดีโอที่ประมวลผลแล้วขนาด { $omitted_size } ({ $omitted_files })
+journal.window.export.ready.contents.light = รวม: { $days } { $files } ข้อความถอดเสียง สรุป รูปภาพ รายการนำเข้าที่เก็บไว้ สื่อที่ยังไม่ประมวลผล การตั้งค่า และข้อมูลยืนยันตัวตน เว้นไว้: เสียงและวิดีโอที่ประมวลผลแล้วขนาด { $omitted_size } ({ $omitted_files })
 
 journal.window.export.ready.contents.summary = ดูสิ่งที่อยู่ในสำเนานี้
 
@@ -1443,7 +1443,7 @@ journal.window.export.sized.ago = วัดขนาดเมื่อ { $minute
 
 journal.window.export.sized.just.now = เพิ่งวัดขนาด · { $days } · { $files }
 
-journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac
+journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
 
 journal.window.export.space.both.other = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
 
@@ -1473,7 +1473,7 @@ journal.window.export.space.ok = { $drive }: พื้นที่ว่าง {
 
 journal.window.export.space.switch.light = เปลี่ยนเป็นแบบไม่รวมสื่อที่ประมวลผลแล้ว
 
-journal.window.export.space.tight.macos = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลผู้ดูแลระบบของแอป journal บน mac ได้
+journal.window.export.space.tight.macos = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac ได้
 
 journal.window.export.space.tight.other = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal ได้
 
@@ -1559,7 +1559,7 @@ journal.window.handoff.sme.outcome.guidance.malformed = services.solstone.app �
 
 journal.window.handoff.sme.outcome.guidance.needs.subscription = เปิดใช้ให้เสร็จในหน้าบริการ จากนั้นกลับมาเปิด solstone.me อีกครั้ง
 
-journal.window.handoff.sme.outcome.guidance.network.error = ติดต่อ services.solstone.app ไม่ได้ ตรวจสอบการเชื่อมต่อของเครื่องนี้แล้วลองอีกครั้ง
+journal.window.handoff.sme.outcome.guidance.network.error = เชื่อมต่อกับ services.solstone.app ไม่ได้ ตรวจสอบการเชื่อมต่อของเครื่องนี้แล้วลองอีกครั้ง
 
 journal.window.handoff.sme.outcome.guidance.revoked = ลองอีกครั้งเมื่อพร้อม
 
@@ -1569,13 +1569,13 @@ journal.window.handoff.spl.outcome.guidance.local.error = บันทึกส�
 
 journal.window.handoff.spl.outcome.guidance.malformed = อ่านการตอบกลับของบริการไม่ได้ อัปเดต solstone แล้วลองอีกครั้ง
 
-journal.window.handoff.spl.outcome.guidance.network.error = ติดต่อบริการไม่ได้ ตรวจสอบการเข้าถึงเครือข่ายแล้วลองอีกครั้ง
+journal.window.handoff.spl.outcome.guidance.network.error = เชื่อมต่อกับบริการไม่ได้ ตรวจสอบการเข้าถึงเครือข่ายแล้วลองอีกครั้ง
 
 journal.window.handoff.spl.outcome.guidance.pending = เปิดหน้าอนุมัติไว้จนกว่าคำขอจะเสร็จ
 
-journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = journal นี้ตั้งค่าภายใต้ข้อมูลระบุตัวตนอื่นแล้ว ติดต่อฝ่ายสนับสนุนเพื่อรีเซ็ต แล้วลองอีกครั้ง
+journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = journal นี้ตั้งค่าภายใต้ข้อมูลระบุตัวตนอื่นแล้ว ติดต่อฝ่ายช่วยเหลือเพื่อรีเซ็ต แล้วลองอีกครั้ง
 
-journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = คีย์ความปลอดภัยของ journal เปลี่ยนไปและยังลงทะเบียนใหม่โดยอัตโนมัติไม่ได้ ติดต่อฝ่ายสนับสนุน
+journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = คีย์ความปลอดภัยของ journal เปลี่ยนไปและยังลงทะเบียนใหม่โดยอัตโนมัติไม่ได้ ติดต่อฝ่ายช่วยเหลือ
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = บริการเครือข่ายส่วนตัวใช้งานไม่ได้ในขณะนี้ ลองอีกครั้งในอีกสักครู่
 
@@ -1593,7 +1593,7 @@ journal.window.handoff.spp.local.error = ยังไม่ได้เปิด
 
 journal.window.handoff.spp.malformed = ยังไม่ได้เปิด confidential processing หน้าบริการส่งคำตอบที่ journal ของคุณอ่านไม่ได้ เปิดอีกครั้ง หากยังเกิดขึ้นอีก ให้อัปเดต journal
 
-journal.window.handoff.spp.network.error = ยังไม่ได้เปิด confidential processing journal ของคุณติดต่อหน้าบริการไม่ได้ ตรวจสอบการเชื่อมต่อบนเครื่องที่ใช้ journal แล้วเปิดอีกครั้ง
+journal.window.handoff.spp.network.error = ยังไม่ได้เปิด confidential processing journal ของคุณเชื่อมต่อกับหน้าบริการไม่ได้ ตรวจสอบการเชื่อมต่อบนเครื่องที่ใช้ journal แล้วเปิดอีกครั้ง
 
 journal.window.handoff.spp.not.verified = ยังไม่ได้ตรวจสอบการรับรองโดยฮาร์ดแวร์ การคิดจะยังเริ่มไม่ได้จนกว่าจะตรวจสอบเสร็จ
 
@@ -1647,7 +1647,7 @@ journal.window.import.body.facet.shared.no = ไม่
 
 journal.window.import.body.facet.shared.no.means = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากรายการเหล่านี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
-journal.window.import.body.facet.shared.none.hint = กิจกรรมออกกำลังกายใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.import.body.facet.shared.none.hint = กิจกรรมออกกำลังกายใหม่จากการนำเข้านี้จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากข้อมูลนี้ และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
 journal.window.import.body.facet.shared.none.option = ไม่มี facet
 
@@ -1765,11 +1765,11 @@ journal.window.import.consent.import.removal.erasenow.erase.now = ลบถา�
 
 journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลยังอยู่ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้านี้
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลจะไม่ถูกลบ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้านี้
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลจะไม่ถูกลบถาวร และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้านี้
 
 journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้าเหล่านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลยังอยู่ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้าเหล่านี้
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้าเหล่านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลจะไม่ถูกลบ และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้าเหล่านี้
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = ระบบจะลบการอ้างอิงจากเอนทิตีที่ตรวจพบด้วย และนำตัวอย่างเสียงจากการนำเข้าเหล่านี้ออกจากเสียงที่รู้จัก เอนทิตีที่คุณดูแลจะไม่ถูกลบถาวร และข้อความที่ journal เขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงการนำเข้าเหล่านี้
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = รายการของการนำเข้านี้ที่จะถูกลบถาวร:
 
@@ -1807,7 +1807,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลเหล่านี้ในส่วนอื่นของ journal จะยังอยู่ที่เดิม และอาจยังกล่าวถึงข้อมูลเหล่านี้
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลเหล่านี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.import.consent.import.removal.title.delete.this.import = ลบการนำเข้านี้ไหม?
 
@@ -1821,9 +1821,9 @@ journal.window.import.consent.removal.again.apple.health.erase = ไฟล์ส
 
 journal.window.import.consent.removal.again.apple.health.move = ไฟล์ส่งออกจาก Apple Health แต่ละไฟล์มีประวัติทั้งหมดของคุณ การนำเข้าอีกครั้งจึงนำข้อมูลที่ลบกลับมา
 
-journal.window.import.consent.removal.again.oura.erase = การซิงก์ Oura จะเว้นข้อมูลที่ลบถาวร หากขอซิงก์วันที่การซิงก์นี้ครอบคลุม ข้อมูลนั้นจะกลับมา
+journal.window.import.consent.removal.again.oura.erase = การซิงก์ Oura จะเว้นข้อมูลที่ลบถาวร หากขอซิงก์วันที่การนำเข้านี้ครอบคลุม ข้อมูลนั้นจะกลับมา
 
-journal.window.import.consent.removal.again.oura.move = การซิงก์ Oura จะเว้นข้อมูลที่ลบ หากขอซิงก์วันที่การซิงก์นี้ครอบคลุม ข้อมูลนั้นจะกลับมา
+journal.window.import.consent.removal.again.oura.move = การซิงก์ Oura จะเว้นข้อมูลที่ลบ หากขอซิงก์วันที่การนำเข้านี้ครอบคลุม ข้อมูลนั้นจะกลับมา
 
 journal.window.import.consent.removal.again.strava.erase = การนำเข้าไฟล์ดาวน์โหลดจาก Strava อีกครั้งจะนำการออกกำลังกายที่ลบถาวรกลับมา
 
@@ -1843,9 +1843,9 @@ journal.window.import.content.fallback.activity.numbered = กิจกรรม
 
 journal.window.import.content.fallback.audio = การนำเข้าเสียง
 
-journal.window.import.content.fallback.conversation.numbered = การสนทนา { $number }
+journal.window.import.content.fallback.conversation.numbered = บทสนทนา { $number }
 
-journal.window.import.content.fallback.conversation.segment = ช่วงการสนทนา
+journal.window.import.content.fallback.conversation.segment = ช่วงบทสนทนา
 
 journal.window.import.content.fallback.event.untitled = เหตุการณ์ไม่มีชื่อ
 
@@ -2113,7 +2113,7 @@ journal.window.import.guide.ics.line13 = อัปโหลดที่นี่
 
 journal.window.import.guide.ics.line15 = { $slot1 }
 
-journal.window.import.guide.ics.line17 = เปิดปฏิทิน [{ $slot1 }]({ $slot2 })
+journal.window.import.guide.ics.line17 = เปิด [ปฏิทิน { $slot1 }]({ $slot2 })
 
 journal.window.import.guide.ics.line18 = ไปที่ { $slot1 }
 
@@ -2955,7 +2955,7 @@ journal.window.import.response.preview.archive.other.files = ไฟล์อื�
 
 journal.window.import.response.preview.embedded.body = การนำเข้าไฟล์ส่งออกจาก { $slot1 } และข้อมูล { $slot2 } ต้องใช้ journal บนคอมพิวเตอร์ จึงไม่ได้นำเข้าอะไร
 
-journal.window.import.response.preview.force.day = ข้อสังเกต: ไฟล์นี้ลงวันที่{ $slot1 }{ $fileday } ครั้งก่อนใช้วันที่{ $slot2 }{ $previous } การนำเข้าด้วย { $slot3 } จะใช้วันที่{ $slot4 }{ $planned } และจะไม่ย้ายช่วงที่มีอยู่{ $slot5 }
+journal.window.import.response.preview.force.day = หมายเหตุ: ไฟล์นี้ลงวันที่{ $slot1 }{ $fileday } ครั้งก่อนใช้วันที่{ $slot2 }{ $previous } การนำเข้าด้วย { $slot3 } จะใช้วันที่{ $slot4 }{ $planned } และจะไม่ย้ายช่วงที่มีอยู่{ $slot5 }
 
 journal.window.import.response.removal.set.failed = journal ของคุณย้ายรายการนั้นไปถังขยะไม่ได้
 
@@ -2995,13 +2995,13 @@ journal.window.import.source.audio.archive.name = คลังไฟล์เส
 
 journal.window.import.source.audio.archive.upload.prompt = วางพาธแบบเต็มของโฟลเดอร์ไฟล์ที่บันทึกไว้
 
-journal.window.import.source.chatgpt.description = นำเข้าประวัติการสนทนาจาก { $slot1 }
+journal.window.import.source.chatgpt.description = นำเข้าประวัติบทสนทนาจาก { $slot1 }
 
 journal.window.import.source.chatgpt.name = { $slot1 }
 
 journal.window.import.source.chatgpt.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot2 } จาก { $slot1 }
 
-journal.window.import.source.claude.description = นำเข้าประวัติการสนทนาจาก { $slot1 }
+journal.window.import.source.claude.description = นำเข้าประวัติบทสนทนาจาก { $slot1 }
 
 journal.window.import.source.claude.name = { $slot1 }
 
@@ -3049,7 +3049,7 @@ journal.window.import.source.quick.name = นำเข้าด่วน
 
 journal.window.import.source.quick.upload.prompt = วางข้อความ หรือลากไฟล์มาวาง
 
-journal.window.import.source.recording.description = นำเข้าเสียงจากการประชุมหรือการสนทนา
+journal.window.import.source.recording.description = นำเข้าเสียงจากการประชุมหรือบทสนทนา
 
 journal.window.import.source.recording.name = เสียงการประชุม
 
@@ -3609,17 +3609,17 @@ journal.window.stored.body.summary.held.back.reading = { $quantity ->
        *[other] ไม่ได้เพิ่มค่าที่วัดได้ { $count } รายการ เพราะอ่านส่วนของ journal ที่รายการเหล่านั้นอยู่ไม่ได้
     }
 
-journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: มีการเปลี่ยนแปลงใน Oura และ journal ยังย้ายไปเวลาใหม่ไม่เสร็จ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะย้ายให้เสร็จ
+journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: มีการเปลี่ยนแปลงใน Oura และ journal ยังย้ายไปเวลาใหม่ไม่เสร็จ การนำเข้าที่ขอข้อมูลวันนั้นอีกครั้งจะย้ายให้เสร็จ
 
 journal.window.stored.body.summary.hole.deferred = - { $endpoint }, { $place }: Oura ย้ายรายการนี้ข้ามเที่ยงคืน journal ของคุณเก็บเวลาที่บันทึกไว้ครั้งแรก
 
-journal.window.stored.body.summary.hole.held.back = - { $endpoint }, { $place }: ยังไม่ได้เพิ่ม เพราะอาจอยู่ในส่วนของ journal ที่อ่านไม่ได้ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะลองใหม่
+journal.window.stored.body.summary.hole.held.back = - { $endpoint }, { $place }: ยังไม่ได้เพิ่ม เพราะอาจอยู่ในส่วนของ journal ที่อ่านไม่ได้ การนำเข้าที่ขอข้อมูลวันนั้นอีกครั้งจะลองใหม่
 
 journal.window.stored.body.summary.hole.moved.far = - { $endpoint }, { $place }: Oura ย้ายรายการนี้ไปมากกว่า 1 วัน journal ของคุณเก็บไว้ที่เดิมตามที่บันทึกครั้งแรก
 
-journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: แสดงในวันของรายการไม่ได้ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะลองใหม่
+journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: แสดงในวันของรายการไม่ได้ การนำเข้าที่ขอข้อมูลวันนั้นอีกครั้งจะลองใหม่
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: อ่านส่วนของ journal ที่รายการนี้ควรอยู่ไม่ได้ การนำเข้าที่ขอข้อมูลวันนี้อีกครั้งจะลองใหม่
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: อ่านส่วนของ journal ที่รายการนี้ควรอยู่ไม่ได้ การนำเข้าที่ขอข้อมูลวันนั้นอีกครั้งจะลองใหม่
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
        *[other] รายการข้อมูล { $count } รายการถูกรวมกับการออกกำลังกายที่คุณซ่อนไว้ จึงถูกซ่อนด้วย
@@ -3793,11 +3793,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = ยังอั�
 
 journal.window.stored.body.summary.strava.facet.chosen = คุณเลือก facet { $facet } สำหรับการนำเข้านี้
 
-journal.window.stored.body.summary.strava.facet.chosen.none = คุณเลือกไม่ใช้ facet สำหรับการนำเข้านี้ การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.stored.body.summary.strava.facet.chosen.none = คุณเลือกไม่ใช้ facet สำหรับการนำเข้านี้ การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
 journal.window.stored.body.summary.strava.facet.default = การออกกำลังกายใหม่จัดไว้ใน facet { $facet } ที่คุณเลือกสำหรับการนำเข้าจาก Strava
 
-journal.window.stored.body.summary.strava.facet.unset = การออกกำลังกายใหม่ไม่มี facet เพราะไม่ได้เลือกสำหรับการนำเข้านี้ และไม่ได้ตั้งค่าไว้สำหรับ Strava หรือ facet ที่ตั้งไว้ปิดเสียงอยู่หรือไม่มีแล้ว การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่สร้างบุคคลหรือสิ่งต่าง ๆ จากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
+journal.window.stored.body.summary.strava.facet.unset = การออกกำลังกายใหม่ไม่มี facet เพราะไม่ได้เลือกสำหรับการนำเข้านี้ และไม่ได้ตั้งค่าไว้สำหรับ Strava หรือ facet ที่ตั้งไว้ปิดเสียงอยู่หรือไม่มีแล้ว การออกกำลังกายที่ไม่มี facet จะไม่แสดงในหน้ากิจกรรม ระบบจะไม่ดึงข้อมูลเกี่ยวกับคนหรือสิ่งของจากข้อมูลนั้น และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
        *[other] จัดข้อมูลการออกกำลังกาย { $count } รายการไว้ใน facet { $facet } แล้ว
