@@ -392,13 +392,13 @@ journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = v
 
 journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = vérification du suivi récursif des changements de noms { $member } : { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = création de l’évènement de surveillance récursive de l’espace de noms : { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = création de l’évènement du suivi récursif des changements de noms : { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = création de l’évènement de surveillance récursive de l’espace de noms { $member } : { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = création de l’évènement du suivi récursif des changements de noms { $member } : { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = vidage des évènements de surveillance récursive de l’espace de noms : { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = vidage des évènements du suivi récursif des changements de noms : { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = vidage des évènements de surveillance récursive de l’espace de noms { $member } : { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = vidage des évènements du suivi récursif des changements de noms { $member } : { $detail }
 
 journal.cli.journal.archive.source.windows.list.retained.directory = lecture du contenu du répertoire conservé : { $detail }
 
@@ -450,7 +450,7 @@ journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespac
 
 journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = racine du journal non prise en charge { $path } : vérification du suivi récursif des changements de noms
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = racine du journal non prise en charge { $path } : vidage des évènements de surveillance récursive de l’espace de noms
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = racine du journal non prise en charge { $path } : vidage des évènements du suivi récursif des changements de noms
 
 journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = racine du journal non prise en charge { $path } : attente du suivi récursif des changements de noms
 
@@ -1812,19 +1812,19 @@ journal.cli.sol.entities.merge.preview.segment.update.errors = { $spacing_2 }err
 
 journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections = { $quantity ->
     [one] { $corrections_quantity ->
-        [one] { $spacing_2 }mise à jour de la personne qui parle : { $labels } libellé, { $corrections } correction
-        [many] { $spacing_2 }mise à jour de la personne qui parle : { $labels } libellé, { $corrections } de corrections
-       *[other] { $spacing_2 }mise à jour de la personne qui parle : { $labels } libellé, { $corrections } corrections
+        [one] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellé, { $corrections } correction
+        [many] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellé, { $corrections } de corrections
+       *[other] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellé, { $corrections } corrections
     }
     [many] { $corrections_quantity ->
-        [one] { $spacing_2 }mise à jour de la personne qui parle : { $labels } de libellés, { $corrections } correction
-        [many] { $spacing_2 }mise à jour de la personne qui parle : { $labels } de libellés, { $corrections } de corrections
-       *[other] { $spacing_2 }mise à jour de la personne qui parle : { $labels } de libellés, { $corrections } corrections
+        [one] { $spacing_2 }mise à jour des libellés de voix : { $labels } de libellés, { $corrections } correction
+        [many] { $spacing_2 }mise à jour des libellés de voix : { $labels } de libellés, { $corrections } de corrections
+       *[other] { $spacing_2 }mise à jour des libellés de voix : { $labels } de libellés, { $corrections } corrections
     }
    *[other] { $corrections_quantity ->
-        [one] { $spacing_2 }mise à jour de la personne qui parle : { $labels } libellés, { $corrections } correction
-        [many] { $spacing_2 }mise à jour de la personne qui parle : { $labels } libellés, { $corrections } de corrections
-       *[other] { $spacing_2 }mise à jour de la personne qui parle : { $labels } libellés, { $corrections } corrections
+        [one] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellés, { $corrections } correction
+        [many] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellés, { $corrections } de corrections
+       *[other] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellés, { $corrections } corrections
     }
 }
 
@@ -1857,9 +1857,9 @@ journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_cou
 journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
 
 journal.cli.sol.entities.network.limited.recorded.connections.for.showing = { $quantity ->
-    [one] { $total } connexion consignée pour { $entity_id } (affichées : { $shown }) :
-    [many] { $total } de connexions consignées pour { $entity_id } (affichées : { $shown }) :
-   *[other] { $total } connexions consignées pour { $entity_id } (affichées : { $shown }) :
+    [one] { $total } connexion consignée pour { $entity_id } (nombre affiché : { $shown }) :
+    [many] { $total } de connexions consignées pour { $entity_id } (nombre affiché : { $shown }) :
+   *[other] { $total } connexions consignées pour { $entity_id } (nombre affiché : { $shown }) :
 }
 
 journal.cli.sol.entities.network.no.recorded.connections.for = Aucune connexion consignée pour { $entity_id }.
