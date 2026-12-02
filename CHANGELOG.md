@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your journal groups activities into experiences, it now skips participant entries linked to people you've hidden or deleted.
 - on the speakers page you can now correct a line your journal gave to you when someone else was speaking. the page used to refuse with "that voice couldn't be saved because it sounds too much like yours". the name you set now stays, and because the line sounds close to your voice, it isn't used to learn the other person's voice.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.

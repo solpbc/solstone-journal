@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_entity::{
     EntityIdentityMap, hidden_participation_ids_for_live, live_journal_entities,
-    live_merge_successor_in, read_identity_map,
+    live_merge_successor_in, merged_successor, read_identity_map,
 };
 use solstone_core_facets::{
     ExperienceRecord, list_declared_facet_names, load_activity_records, load_experiences,
@@ -749,6 +749,12 @@ pub struct PersonIndex {
     persons: BTreeMap<String, String>,
 }
 
+enum ParticipantIdentity {
+    Excluded,
+    Unresolved,
+    Person(String, String),
+}
+
 impl PersonIndex {
     pub fn load(journal: &Path) -> Self {
         let live = live_journal_entities(journal).unwrap_or_default();
@@ -780,20 +786,38 @@ impl PersonIndex {
     }
 
     pub fn resolve_person(&self, journal: &Path, raw_id: &str) -> Option<(String, String)> {
-        let trimmed = raw_id.trim();
-        if trimmed.is_empty() || self.hidden.contains(trimmed) {
-            return None;
+        match self.participant_identity(journal, raw_id) {
+            ParticipantIdentity::Person(id, name) => Some((id, name)),
+            _ => None,
         }
-        let resolved = self
-            .identity_map
-            .as_ref()
-            .and_then(|map| live_merge_successor_in(journal, map, trimmed))
-            .unwrap_or_else(|| trimmed.to_owned());
-        if self.hidden.contains(&resolved) {
-            return None;
+    }
+
+    fn participant_identity(&self, journal: &Path, raw_id: &str) -> ParticipantIdentity {
+        let id = raw_id.trim();
+        if id.is_empty() {
+            return ParticipantIdentity::Unresolved;
         }
-        let name = self.persons.get(&resolved)?;
-        Some((resolved, name.clone()))
+        if self.hidden.contains(id) {
+            return ParticipantIdentity::Excluded;
+        }
+        let mut resolved = id.to_owned();
+        if let Some(map) = &self.identity_map
+            && !map.resolved.contains_key(id)
+            && let Ok(Some(target)) = merged_successor(journal, id)
+        {
+            // A merge with no live survivor must never revive its old label.
+            let Some(survivor) = live_merge_successor_in(journal, map, &target) else {
+                return ParticipantIdentity::Excluded;
+            };
+            if self.hidden.contains(&survivor) {
+                return ParticipantIdentity::Excluded;
+            }
+            resolved = survivor;
+        }
+        match self.persons.get(&resolved) {
+            Some(name) => ParticipantIdentity::Person(resolved, name.clone()),
+            None => ParticipantIdentity::Unresolved,
+        }
     }
 }
 
@@ -1330,16 +1354,20 @@ pub fn load_day_multi_facet_pool(
                 if nm.is_empty() || owner.is_owner(eid, nm) {
                     continue;
                 }
+                if !matches!(role.as_str(), "attendee" | "corresponded" | "heard") {
+                    continue;
+                }
+                let identity = persons.participant_identity(journal, eid);
+                if matches!(identity, ParticipantIdentity::Excluded) {
+                    continue;
+                }
                 if is_speaker_or_unknown_name(nm) {
                     if role == "attendee" {
                         has_unnamed_voice_attendees = true;
                     }
                     continue;
                 }
-                if !matches!(role.as_str(), "attendee" | "corresponded" | "heard") {
-                    continue;
-                }
-                let tag = if persons.resolve_person(journal, eid).is_some() {
+                let tag = if matches!(identity, ParticipantIdentity::Person(..)) {
                     ""
                 } else {
                     "?"
@@ -1504,6 +1532,85 @@ mod tests {
         let one_activity = read_pool(1);
         assert!(one_activity > 0);
         assert_eq!(read_pool(32), one_activity);
+    }
+
+    #[test]
+    fn stage1_participation_respects_entity_exclusions() {
+        use super::super::detect::render_stage1a_facet_digest;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let activities = root.join("facets/work/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(root.join("facets/work/facet.json"), "{}").unwrap();
+        for (dir, entity) in [
+            (
+                "hidden_dir",
+                json!({"id":"hidden", "name":"Hidden", "type":"Person", "blocked":true}),
+            ),
+            ("company", json!({"name":"Company", "type":"Organization"})),
+            ("alex", json!({"name":"Canonical Alex", "type":"Person"})),
+        ] {
+            let folder = root.join("entities").join(dir);
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(folder.join("entity.json"), entity.to_string()).unwrap();
+        }
+        let retired = json!({"ids":{
+            "gone":{"state":"deleted","dir":"gone_dir"},
+            "old_hidden":{"state":"merged","dir":"old_hidden","successor":"hidden"},
+            "old_gone":{"state":"merged","dir":"old_gone","successor":"gone"},
+            "old_alex":{"state":"merged","dir":"old_alex","successor":"alex"}
+        }});
+        fs::write(root.join("entities/retired.json"), retired.to_string()).unwrap();
+
+        let cases = [
+            ("hidden", "Blocked sentinel", None),
+            ("hidden_dir", "Folder sentinel", None),
+            ("gone", "Deleted sentinel", None),
+            ("gone_dir", "Deleted folder sentinel", None),
+            ("old_hidden", "Blocked merge sentinel", None),
+            ("old_gone", "Deleted merge sentinel", None),
+            ("company", "Company sentinel", None),
+            ("old_alex", "Stored Alex", Some("Stored Alex")),
+            ("historical", "Historical hint", Some("Historical hint?")),
+            ("", "Unlinked hint", Some("Unlinked hint?")),
+            ("hidden", "Speaker 1", None),
+            ("", "Speaker 2", None),
+        ];
+        let mut lines = String::new();
+        for (i, (id, name, _)) in cases.iter().enumerate() {
+            let row = json!({
+                "id":format!("call-{i}"), "activity":"call", "stream":"mobile",
+                "segments":[format!("12{i:02}00_60")],
+                "participation":[{"entity_id":id, "name":name, "role":"attendee", "source":"audio"}]
+            });
+            lines.push_str(&row.to_string());
+            lines.push('\n');
+        }
+        fs::write(activities.join("20260704.jsonl"), lines).unwrap();
+        let pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
+        let (digest, _) = render_stage1a_facet_digest(&pool, "work", &[], 1024, 0).unwrap();
+        assert_eq!(pool.items.len(), cases.len());
+        for (i, (id, name, label)) in cases.iter().enumerate() {
+            let item = pool
+                .items
+                .iter()
+                .find(|item| item.id == format!("call-{i}"))
+                .unwrap();
+            assert_eq!(item.people, label.iter().copied().collect::<Vec<_>>());
+            if let Some(label) = label {
+                assert!(digest.contains(label));
+            } else {
+                assert!(!digest.contains(name));
+            }
+            if *id == "old_alex" {
+                assert_eq!(item.corroborated_entity_ids, ["alex"]);
+            } else {
+                assert!(item.corroborated_entity_ids.is_empty());
+            }
+            assert_eq!(item.has_unnamed_voice_attendees, *name == "Speaker 2");
+        }
+        assert_eq!(digest.matches("multi-speaker").count(), 1);
     }
 
     #[test]
