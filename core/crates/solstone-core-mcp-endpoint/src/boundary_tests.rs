@@ -27241,3 +27241,1893 @@ fn compact_places_range_visits_by_day_precision_hidden_and_pagination() {
     assert!(denied["places_note"].is_string());
     assert!(denied["next_cursor"].is_null());
 }
+
+#[test]
+fn activity_entity_sense_fallback_precedence_copy_folding_and_week_parity() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    let facet_c = "123e4567-e89b-42d3-a456-426614174002";
+    for (name, id, title) in [
+        ("alpha", FACET_A, "Alpha"),
+        ("beta", FACET_B, "Beta"),
+        ("gamma", facet_c, "Gamma"),
+    ] {
+        let dir = root.join("facets").join(name);
+        fs::create_dir_all(dir.join("activities")).unwrap();
+        fs::write(
+            dir.join("facet.json"),
+            json!({"id": id, "title": title, "description": format!("{title} facet")}).to_string(),
+        )
+        .unwrap();
+    }
+
+    let write_entity = |id: &str, name: &str, kind: &str, facets: &[&str]| {
+        let edir = root.join("entities").join(id);
+        fs::create_dir_all(&edir).unwrap();
+        fs::write(
+            edir.join("entity.json"),
+            json!({"id": id, "name": name, "type": kind}).to_string(),
+        )
+        .unwrap();
+        for fdir in facets {
+            let f_edir = root.join("facets").join(fdir).join("entities").join(id);
+            fs::create_dir_all(&f_edir).unwrap();
+            fs::write(
+                f_edir.join("entity.json"),
+                json!({"entity_id": id}).to_string(),
+            )
+            .unwrap();
+        }
+    };
+    write_entity("north_bridge", "North Bridge", "Work", &["alpha"]);
+    write_entity("south_span", "South Span", "Project", &["alpha", "beta"]);
+    write_entity("tag_b", "Tag B", "Work", &["beta"]);
+    write_entity("sense_only", "Sense Only", "Book", &["alpha"]);
+
+    let day = "20260309"; // Monday of 2026-W11
+    let write_seg = |seg: &str, facets_json: &str, entities: &[&str]| {
+        let tdir = root
+            .join("chronicle")
+            .join(day)
+            .join("desk")
+            .join(seg)
+            .join("talents");
+        fs::create_dir_all(&tdir).unwrap();
+        fs::write(tdir.join("facets.json"), facets_json).unwrap();
+        let list: Vec<Value> = entities.iter().map(|n| json!({"name": n})).collect();
+        fs::write(
+            tdir.join("sense.json"),
+            json!({"entities": list}).to_string(),
+        )
+        .unwrap();
+    };
+    write_seg(
+        "090000_300",
+        "[{\"facet\":\"alpha\"}]",
+        &["North Bridge", "north bridge"],
+    );
+    write_seg(
+        "090500_300",
+        "[{\"facet\":\"alpha\"}]",
+        &["north bridge", "South Span"],
+    );
+    write_seg("091000_300", "[{\"facet\":\"alpha\"}]", &["Sense Only"]);
+    write_seg("091200_300", "[{\"facet\":\"alpha\"}]", &["Sense Only"]);
+    write_seg(
+        "110000_300",
+        "[{\"facet\":\"alpha\"},{\"facet\":\"beta\"}]",
+        &["tag a", "Tag B"],
+    );
+    write_seg("110500_300", "[{\"facet\":\"gamma\"}]", &["Secret Tag"]);
+    write_seg(
+        "190000_300",
+        "[{\"facet\":\"alpha\"}]",
+        &["Rank Entity 1", "Rank Entity 2", "Rank Entity 3"],
+    );
+
+    // Alpha activities: missing active_entities, null active_entities, explicit [], explicit ["Manual Tag"],
+    // folded primary copy, plus 7 equal-duration 0-entity fillers and 1 equal-duration fallback-entity tie-breaker.
+    let mut alpha_rows = vec![
+        json!({
+            "id": "a_missing",
+            "title": "Missing Field Session",
+            "activity": "writing",
+            "stream": "desk",
+            "segments": ["090000_300", "090500_300"],
+            "start": "09:00:00",
+            "end": "09:10:00",
+            "created_at": 1
+        }),
+        json!({
+            "id": "a_null",
+            "title": "Null Field Session",
+            "activity": "writing",
+            "stream": "desk",
+            "active_entities": null,
+            "segments": ["090000_300"],
+            "start": "09:20:00",
+            "end": "09:30:00",
+            "created_at": 2
+        }),
+        json!({
+            "id": "a_explicit_empty",
+            "title": "Explicit Empty Session",
+            "activity": "writing",
+            "stream": "desk",
+            "active_entities": [],
+            "segments": ["091000_300"],
+            "start": "09:40:00",
+            "end": "09:50:00",
+            "created_at": 3
+        }),
+        json!({
+            "id": "a_explicit_manual",
+            "title": "Manual Tag Session",
+            "activity": "writing",
+            "stream": "desk",
+            "active_entities": ["Manual Tag"],
+            "segments": ["091200_300"],
+            "start": "10:00:00",
+            "end": "10:10:00",
+            "created_at": 4
+        }),
+        json!({
+            "id": "a_folded_primary",
+            "title": "Folded Shared Moment",
+            "activity": "writing",
+            "stream": "desk",
+            "segments": ["110000_300"],
+            "level_avg": 0.9,
+            "active_entities": ["Tag A"],
+            "start": "11:00:00",
+            "end": "11:10:00",
+            "created_at": 5
+        }),
+    ];
+    for idx in 0..7 {
+        let hour = 12 + idx;
+        alpha_rows.push(json!({
+            "id": format!("filler_{idx}"),
+            "title": format!("Filler {idx}"),
+            "activity": "writing",
+            "stream": "desk",
+            "active_entities": [],
+            "start": format!("{hour:02}:00:00"),
+            "end": format!("{hour:02}:05:00"),
+            "created_at": 10 + idx
+        }));
+    }
+    alpha_rows.push(json!({
+        "id": "tie_break_target",
+        "title": "Tie Break Target",
+        "activity": "writing",
+        "stream": "desk",
+        "segments": ["190000_300"],
+        "start": "19:00:00",
+        "end": "19:10:00",
+        "created_at": 99
+    }));
+    fs::write(
+        root.join(format!("facets/alpha/activities/{day}.jsonl")),
+        format!(
+            "{}\n",
+            alpha_rows
+                .iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+        ),
+    )
+    .unwrap();
+
+    // Beta activities: folded secondary copy omitting active_entities (referencing [alpha, beta] segment),
+    // plus an explicit-empty activity so South Span does NOT qualify in beta under day_to.
+    let beta_rows = [
+        json!({
+            "id": "b_folded_copy",
+            "title": "Folded Shared Moment Beta",
+            "activity": "writing",
+            "stream": "desk",
+            "segments": ["110000_300"],
+            "level_avg": 0.4,
+            "start": "11:00:00",
+            "end": "11:10:00",
+            "created_at": 6
+        }),
+        json!({
+            "id": "b_empty",
+            "title": "Beta Explicit Empty",
+            "activity": "writing",
+            "stream": "desk",
+            "active_entities": [],
+            "segments": ["090500_300"],
+            "start": "11:30:00",
+            "end": "11:40:00",
+            "created_at": 7
+        }),
+    ];
+    fs::write(
+        root.join(format!("facets/beta/activities/{day}.jsonl")),
+        format!(
+            "{}\n",
+            beta_rows
+                .iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+        ),
+    )
+    .unwrap();
+
+    // Gamma (ungranted) holds a copy of the folded moment naming Secret Tag.
+    let gamma_rows = [json!({
+        "id": "g_secret_copy",
+        "title": "Secret Gamma Copy",
+        "activity": "writing",
+        "stream": "desk",
+        "segments": ["110000_300"],
+        "level_avg": 0.2,
+        "active_entities": ["Secret Tag"],
+        "start": "11:00:00",
+        "end": "11:10:00",
+        "created_at": 8
+    })];
+    fs::write(
+        root.join(format!("facets/gamma/activities/{day}.jsonl")),
+        format!(
+            "{}\n",
+            gamma_rows
+                .iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+        ),
+    )
+    .unwrap();
+
+    // Grant ChosenFacets { alpha, beta } with ONLY facets + entities (no transcripts).
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned(), "entities".to_owned()],
+                scope: ReadScope::Facets {
+                    ids: vec![FACET_A.to_owned(), FACET_B.to_owned()],
+                },
+            },
+        )
+        .unwrap();
+
+    // 1. Unfiltered list_activities verifies fallback, dedup, explicit [] / ["Manual Tag"], and copy folding.
+    let listed = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "limit": 50}),
+    )
+    .unwrap();
+    let acts = listed["activities"].as_array().unwrap();
+    assert!(!listed.to_string().contains("Secret Tag"));
+    let by_title = |title: &str| {
+        acts.iter()
+            .find(|a| a["title"] == title)
+            .unwrap_or_else(|| panic!("missing activity {title} in {listed}"))
+    };
+    assert_eq!(
+        by_title("Missing Field Session")["entities"],
+        json!(["North Bridge", "South Span"])
+    );
+    assert_eq!(
+        by_title("Null Field Session")["entities"],
+        json!(["North Bridge"])
+    );
+    assert_eq!(by_title("Explicit Empty Session")["entities"], json!([]));
+    assert_eq!(
+        by_title("Manual Tag Session")["entities"],
+        json!(["Manual Tag"])
+    );
+    assert_eq!(
+        by_title("Folded Shared Moment")["entities"],
+        json!(["Tag A", "Tag B"])
+    );
+    assert_eq!(by_title("Folded Shared Moment")["also_in"], json!(["Beta"]));
+
+    // 2. list_entities(include_summary: true) + list_entities(day_to: day) parity and per-facet pruning.
+    let entities = probe(
+        &journal,
+        "list_entities",
+        json!({"include_summary": true, "day_to": day}),
+    )
+    .unwrap();
+    let ent_rows = entities["entities"].as_array().unwrap();
+    let nb = ent_rows
+        .iter()
+        .find(|e| e["name"] == "North Bridge")
+        .expect("North Bridge should qualify under day_to via fallback");
+    let nb_ref = nb["reference"].as_str().unwrap().to_owned();
+    assert_eq!(nb["activities"], 2);
+    assert_eq!(nb["activity_days"], 1);
+    assert_eq!(nb["first_day"], day);
+    assert_eq!(nb["last_day"], day);
+    assert_eq!(nb["last_seen"], day);
+
+    let tb = ent_rows
+        .iter()
+        .find(|e| e["name"] == "Tag B")
+        .expect("Tag B should qualify via folded fallback");
+    assert_eq!(tb["activities"], 1);
+
+    // South Span qualifies ONLY in alpha; beta had explicit active_entities: [] so beta is pruned.
+    let south_alpha = probe(
+        &journal,
+        "list_entities",
+        json!({"facet": FACET_A, "day_to": day}),
+    )
+    .unwrap();
+    assert!(
+        south_alpha["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["name"] == "South Span")
+    );
+    let south_beta = probe(
+        &journal,
+        "list_entities",
+        json!({"facet": FACET_B, "day_to": day}),
+    )
+    .unwrap();
+    assert!(
+        !south_beta["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["name"] == "South Span"),
+        "South Span must be pruned from beta under day_to: {south_beta}"
+    );
+
+    // Sense Only was blocked by explicit active_entities: [] and ["Manual Tag"] -> not qualified under day_to,
+    // and reports activities: 0 without day_to.
+    assert!(!ent_rows.iter().any(|e| e["name"] == "Sense Only"));
+    let all_entities = probe(&journal, "list_entities", json!({"include_summary": true})).unwrap();
+    let so = all_entities["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["name"] == "Sense Only")
+        .unwrap();
+    assert_eq!(so["activities"], 0);
+
+    // 3. list_activities filtering by entity ref, literal name, compact: true, and group_by: ["month"].
+    let by_ref = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "entity": nb_ref}),
+    )
+    .unwrap();
+    assert_eq!(by_ref["activities"].as_array().unwrap().len(), 2);
+
+    let by_lit = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "entity": "North Bridge", "compact": true}),
+    )
+    .unwrap();
+    assert_eq!(by_lit["activities"].as_array().unwrap().len(), 2);
+    assert!(by_lit["activities"][0].get("entities").is_none());
+
+    let by_group = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "entity": nb_ref, "group_by": ["month"]}),
+    )
+    .unwrap();
+    assert_eq!(by_group["total"]["count"], 2);
+    assert_eq!(by_group["groups"][0]["month"], "2026-03");
+    assert_eq!(by_group["groups"][0]["count"], 2);
+
+    let by_tag_b = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "entity": "Tag B"}),
+    )
+    .unwrap();
+    assert_eq!(by_tag_b["activities"].as_array().unwrap().len(), 1);
+    assert_eq!(by_tag_b["activities"][0]["title"], "Folded Shared Moment");
+
+    let by_sense_only = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "entity": "Sense Only"}),
+    )
+    .unwrap();
+    assert!(by_sense_only["activities"].as_array().unwrap().is_empty());
+
+    // 4. get_week single-week rendered entities + >7 ranking tie-break using fallback+folded entity count
+    // (get_week requires WholeJournal + transcripts + facets; remove gamma's ungranted copy first so
+    // WholeJournal exercises the same two-facet folded moment).
+    fs::remove_file(root.join(format!("facets/gamma/activities/{day}.jsonl"))).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec![
+                    "transcripts".to_owned(),
+                    "facets".to_owned(),
+                    "entities".to_owned(),
+                ],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let week = probe(&journal, "get_week", json!({"week": day})).unwrap();
+    assert!(!week.to_string().contains("Secret Tag"));
+    let week_acts = week["activities"].as_array().unwrap();
+    assert_eq!(week_acts.len(), 7);
+    let week_titles: Vec<&str> = week_acts
+        .iter()
+        .map(|a| a["title"].as_str().unwrap())
+        .collect();
+    assert!(
+        week_titles.contains(&"Tie Break Target"),
+        "expected fallback entity count to tie-break into top 7: {week_titles:?}"
+    );
+    let week_missing = week_acts
+        .iter()
+        .find(|a| a["title"] == "Missing Field Session")
+        .unwrap();
+    assert_eq!(
+        week_missing["entities"],
+        json!(["North Bridge", "South Span"])
+    );
+    let week_folded = week_acts
+        .iter()
+        .find(|a| a["title"] == "Folded Shared Moment")
+        .unwrap();
+    assert_eq!(week_folded["entities"], json!(["Tag A", "Tag B"]));
+}
+
+#[test]
+fn activity_entity_sense_fallback_scope_deletion_containment_and_exclusions() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+
+    let write_entity = |dir: &str, body: Value, attach_alpha: bool| {
+        let edir = root.join("entities").join(dir);
+        fs::create_dir_all(&edir).unwrap();
+        fs::write(edir.join("entity.json"), body.to_string()).unwrap();
+        if attach_alpha {
+            let f_edir = root.join("facets/alpha/entities").join(dir);
+            fs::create_dir_all(&f_edir).unwrap();
+            fs::write(
+                f_edir.join("entity.json"),
+                json!({"entity_id": body["id"]}).to_string(),
+            )
+            .unwrap();
+        }
+    };
+    write_entity(
+        "owner_self",
+        json!({
+            "id": "owner_self",
+            "name": "Morgan Owner",
+            "aka": ["Mo"],
+            "type": "Person",
+            "is_principal": true
+        }),
+        false,
+    );
+    write_entity(
+        "north_bridge",
+        json!({
+            "id": "north_bridge",
+            "name": "North Bridge",
+            "aka": ["Secret Alias"],
+            "description": "Private Global Desc",
+            "type": "Work"
+        }),
+        true,
+    );
+    write_entity(
+        "sam_live",
+        json!({"id": "sam_live", "name": "Sam", "type": "Person"}),
+        true,
+    );
+    write_entity(
+        "sam_blocked",
+        json!({"id": "sam_blocked", "name": "Sam", "type": "Person", "blocked": true}),
+        false,
+    );
+    write_entity(
+        "blocked_only",
+        json!({"id": "blocked_only", "name": "Blocked Only", "type": "Project", "blocked": true}),
+        false,
+    );
+    fs::write(
+        root.join("entities/retired.json"),
+        json!({
+            "ids": {
+                "trashed_slug": {"state": "deleted", "dir": "trashed_slug", "at": "2026-01-01T00:00:00Z"}
+            }
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    let day = "20260309";
+    let write_seg = |stream: &str, seg: &str, facets_json: Option<&str>, sense: &[u8]| {
+        let seg_dir = root.join("chronicle").join(day).join(stream).join(seg);
+        let tdir = seg_dir.join("talents");
+        fs::create_dir_all(&tdir).unwrap();
+        if let Some(fj) = facets_json {
+            fs::write(tdir.join("facets.json"), fj).unwrap();
+        }
+        fs::write(tdir.join("sense.json"), sense).unwrap();
+        seg_dir
+    };
+
+    // Valid [alpha]-only segment naming live Work, live Person, owner, owner aka, blocked, retired slug.
+    write_seg(
+        "desk",
+        "090000_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        json!({
+            "entities": [
+                {"name": "Morgan Owner"},
+                {"name": "Mo"},
+                {"name": "North Bridge"},
+                {"name": "Sam"},
+                {"name": "Blocked Only"},
+                {"name": "trashed_slug"}
+            ]
+        })
+        .to_string()
+        .as_bytes(),
+    );
+    // [alpha, beta] segment (out of ChosenFacets { alpha } scope, in WholeJournal).
+    write_seg(
+        "desk",
+        "090500_300",
+        Some("[{\"facet\":\"alpha\"},{\"facet\":\"beta\"}]"),
+        json!({"entities": [{"name": "Cross Facet Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    // Unassigned segment (no facets.json: rejected by ChosenFacets, admitted by WholeJournal).
+    write_seg(
+        "desk",
+        "091000_300",
+        None,
+        json!({"entities": [{"name": "Unclassified Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    // Segment referencing a facet with unreadable facet.json (file 0o000 inside read-only dir 0o555
+    // so read_json_durable cannot set it aside -> FacetResolution::Unreadable -> unclassified: true ->
+    // rejected under BOTH WholeJournal and ChosenFacets).
+    #[cfg(unix)]
+    let (broken_dir, broken_decl) = {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = root.join("facets/broken");
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("facet.json");
+        fs::write(&path, r#"{"id":"123e4567-e89b-42d3-a456-426614174009"}"#).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o555)).unwrap();
+        (dir, path)
+    };
+    #[cfg(unix)]
+    write_seg(
+        "desk",
+        "091200_300",
+        Some("[{\"facet\":\"broken\"}]"),
+        json!({"entities": [{"name": "Malformed Facets Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    // Tombstoned segment.
+    let tomb_dir = write_seg(
+        "desk",
+        "091500_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        json!({"entities": [{"name": "Tombstoned Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    fs::write(tomb_dir.join("tombstone.json"), "{}").unwrap();
+    // Staged removal directory (.removing_*).
+    let staged_parent = root.join("chronicle").join(day).join("desk");
+    fs::create_dir_all(staged_parent.join(".removing_092000_300")).unwrap();
+    write_seg(
+        "desk",
+        "092000_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        json!({"entities": [{"name": "Staged Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    // Excluded streams: mcp.agent and agent-memory-*.
+    write_seg(
+        "mcp.agent",
+        "092500_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        json!({"entities": [{"name": "Mcp Agent Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    write_seg(
+        "agent-memory-abcdef0123456789",
+        "093000_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        json!({"entities": [{"name": "Agent Memory Entity"}]})
+            .to_string()
+            .as_bytes(),
+    );
+    // Direct (_default) segment: chronicle/<day>/<seg>/talents/sense.json.
+    let direct_tdir = root
+        .join("chronicle")
+        .join(day)
+        .join("093500_300")
+        .join("talents");
+    fs::create_dir_all(&direct_tdir).unwrap();
+    fs::write(
+        direct_tdir.join("sense.json"),
+        json!({"entities": [{"name": "Direct Default Entity"}]}).to_string(),
+    )
+    .unwrap();
+    // Oversized (> 1 MiB) and malformed JSON segments.
+    write_seg(
+        "desk",
+        "094000_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        vec![b' '; crate::may_see::MAX_SENSE_JSON_BYTES + 32].as_slice(),
+    );
+    write_seg(
+        "desk",
+        "094500_300",
+        Some("[{\"facet\":\"alpha\"}]"),
+        b"{not valid json",
+    );
+
+    // Outside-root target for symlink containment tests.
+    let outside = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let outside_sense = outside.path().join("sense.json");
+    fs::write(
+        &outside_sense,
+        json!({"entities": [{"name": "Escaped Symlink Entity"}]}).to_string(),
+    )
+    .unwrap();
+    let outside_talents = outside.path().join("talents");
+    fs::create_dir_all(&outside_talents).unwrap();
+    fs::write(
+        outside_talents.join("facets.json"),
+        "[{\"facet\":\"alpha\"}]",
+    )
+    .unwrap();
+    fs::write(
+        outside_talents.join("sense.json"),
+        json!({"entities": [{"name": "Escaped Talents Dir"}]}).to_string(),
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        let sym_file_tdir = root
+            .join("chronicle")
+            .join(day)
+            .join("desk")
+            .join("095000_300")
+            .join("talents");
+        fs::create_dir_all(&sym_file_tdir).unwrap();
+        fs::write(sym_file_tdir.join("facets.json"), "[{\"facet\":\"alpha\"}]").unwrap();
+        std::os::unix::fs::symlink(&outside_sense, sym_file_tdir.join("sense.json")).unwrap();
+
+        let sym_dir_seg = root
+            .join("chronicle")
+            .join(day)
+            .join("desk")
+            .join("095500_300");
+        fs::create_dir_all(&sym_dir_seg).unwrap();
+        std::os::unix::fs::symlink(&outside_talents, sym_dir_seg.join("talents")).unwrap();
+    }
+
+    let acts = [
+        json!({
+            "id": "main_act",
+            "title": "Main Activity",
+            "stream": "desk",
+            "segments": [
+                "090000_300", "090500_300", "091000_300", "091200_300", "091500_300",
+                "092000_300", "094000_300", "094500_300", "095000_300", "095500_300"
+            ],
+            "created_at": 1
+        }),
+        json!({
+            "id": "mcp_act",
+            "title": "MCP Activity",
+            "stream": "mcp.agent",
+            "segments": ["092500_300"],
+            "created_at": 2
+        }),
+        json!({
+            "id": "mem_act",
+            "title": "Memory Activity",
+            "stream": "agent-memory-abcdef0123456789",
+            "segments": ["093000_300"],
+            "created_at": 3
+        }),
+        json!({
+            "id": "direct_act",
+            "title": "Direct Activity",
+            "stream": "_default",
+            "segments": ["093500_300"],
+            "created_at": 4
+        }),
+    ];
+    fs::write(
+        root.join(format!("facets/alpha/activities/{day}.jsonl")),
+        format!(
+            "{}\n",
+            acts.iter()
+                .map(Value::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+        ),
+    )
+    .unwrap();
+
+    // 1. ChosenFacets { alpha } with ONLY ["facets", "entities"] (no transcripts).
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned(), "entities".to_owned()],
+                scope: ReadScope::Facets {
+                    ids: vec![FACET_A.to_owned()],
+                },
+            },
+        )
+        .unwrap();
+
+    let scoped = probe(&journal, "list_activities", json!({"day": day})).unwrap();
+    let scoped_text = scoped.to_string();
+    for forbidden in [
+        "Morgan Owner",
+        "Blocked Only",
+        "trashed_slug",
+        "Cross Facet Entity",
+        "Unclassified Entity",
+        "Malformed Facets Entity",
+        "Tombstoned Entity",
+        "Staged Entity",
+        "Mcp Agent Entity",
+        "Agent Memory Entity",
+        "Direct Default Entity",
+        "Escaped Symlink Entity",
+        "Escaped Talents Dir",
+        "Secret Alias",
+        "Private Global Desc",
+    ] {
+        assert!(
+            !scoped_text.contains(forbidden),
+            "ChosenFacets leaked {forbidden} in {scoped_text}"
+        );
+    }
+    let main_scoped = scoped["activities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["title"] == "Main Activity")
+        .unwrap();
+    assert_eq!(main_scoped["entities"], json!(["North Bridge", "Sam"]));
+
+    // No global aka matching: literal "Secret Alias" matches nothing.
+    let aka_search = probe(
+        &journal,
+        "list_activities",
+        json!({"day": day, "entity": "Secret Alias"}),
+    )
+    .unwrap();
+    assert!(aka_search["activities"].as_array().unwrap().is_empty());
+
+    // list_entities(day_to, include_summary: true) qualifies North Bridge (Work) but NOT Sam (Person
+    // with zero participation/observations/last_seen), and Sam reports activities: 0 without synthetic last_seen.
+    let day_entities = probe(
+        &journal,
+        "list_entities",
+        json!({"day_to": day, "include_summary": true}),
+    )
+    .unwrap();
+    let day_names: Vec<&str> = day_entities["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(day_names, vec!["North Bridge"]);
+    let all_entities = probe(&journal, "list_entities", json!({"include_summary": true})).unwrap();
+    let sam = all_entities["entities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["name"] == "Sam")
+        .unwrap();
+    assert_eq!(sam["activities"], 0);
+    assert!(sam.get("last_seen").is_none());
+
+    // 2. WholeJournal admits [alpha, beta] and direct _default, while still rejecting tombstoned, staged,
+    // mcp.agent, agent-memory-*, symlinks, oversized, malformed, owner, blocked, retired.
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned(), "entities".to_owned()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let whole = probe(&journal, "list_activities", json!({"day": day})).unwrap();
+    let whole_text = whole.to_string();
+    for forbidden in [
+        "Morgan Owner",
+        "Blocked Only",
+        "trashed_slug",
+        "Malformed Facets Entity",
+        "Tombstoned Entity",
+        "Staged Entity",
+        "Mcp Agent Entity",
+        "Agent Memory Entity",
+        "Escaped Symlink Entity",
+        "Escaped Talents Dir",
+    ] {
+        assert!(
+            !whole_text.contains(forbidden),
+            "WholeJournal leaked {forbidden} in {whole_text}"
+        );
+    }
+    let main_whole = whole["activities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["title"] == "Main Activity")
+        .unwrap();
+    assert_eq!(
+        main_whole["entities"],
+        json!([
+            "North Bridge",
+            "Sam",
+            "Cross Facet Entity",
+            "Unclassified Entity"
+        ])
+    );
+    let direct_whole = whole["activities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["title"] == "Direct Activity")
+        .unwrap();
+    assert_eq!(direct_whole["entities"], json!(["Direct Default Entity"]));
+
+    // 3. Symlinked journal_root positive check: opening through a symlinked root resolves normal sense.json.
+    #[cfg(unix)]
+    {
+        let link_holder = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let sym_root = link_holder.path().join("journal_link");
+        std::os::unix::fs::symlink(root, &sym_root).unwrap();
+        let via_symlink = run_mcp_probe(
+            &sym_root,
+            CONNECTION,
+            "list_activities",
+            &json!({"day": day}),
+        )
+        .unwrap();
+        let sym_main = via_symlink["activities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["title"] == "Main Activity")
+            .unwrap();
+        assert_eq!(
+            sym_main["entities"],
+            json!([
+                "North Bridge",
+                "Sam",
+                "Cross Facet Entity",
+                "Unclassified Entity"
+            ])
+        );
+    }
+
+    // 4. Duplicate facet.json fails closed for every segment assigned to the duplicated facet
+    // (North Bridge, Sam, Cross Facet Entity all vanish), leaving only the unaffected unassigned segment.
+    fs::create_dir_all(root.join("facets/dup")).unwrap();
+    fs::write(
+        root.join("facets/dup/facet.json"),
+        json!({"id": FACET_A, "title": "Dup"}).to_string(),
+    )
+    .unwrap();
+    let after_dup = probe(&journal, "list_activities", json!({"day": day})).unwrap();
+    let dup_main = after_dup["activities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["title"] == "Main Activity")
+        .unwrap();
+    assert_eq!(dup_main["entities"], json!(["Unclassified Entity"]));
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&broken_dir, fs::Permissions::from_mode(0o755));
+        let _ = fs::set_permissions(&broken_decl, fs::Permissions::from_mode(0o644));
+    }
+}
+
+#[test]
+fn search_non_summary_truncation_metadata_lookahead_and_privacy() {
+    let assert_no_forbidden_words = |val: &Value| {
+        let serialized = val.to_string();
+        for forbidden in ["count", "percent", "range", "remaining", "dropped"] {
+            assert!(
+                !serialized.contains(forbidden),
+                "search response leaked forbidden token {forbidden}: {serialized}"
+            );
+        }
+    };
+
+    // Part 1: Metadata, entity_matches exclusion, experience anchor_day + undated days_returned,
+    // dedup: "segment" vs "day", compact, empty, summary, and list_transcripts Find mode.
+    {
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        setup_facets(root);
+
+        // Entity card matching query "beacon" so entity_matches populates while returned excludes it.
+        fs::create_dir_all(root.join("entities/beacon")).unwrap();
+        fs::write(
+            root.join("entities/beacon/entity.json"),
+            json!({"id": "beacon", "name": "Beacon", "type": "Project"}).to_string(),
+        )
+        .unwrap();
+        fs::create_dir_all(root.join("facets/alpha/entities/beacon")).unwrap();
+        fs::write(
+            root.join("facets/alpha/entities/beacon/entity.json"),
+            json!({"entity_id": "beacon", "description": "Beacon overview"}).to_string(),
+        )
+        .unwrap();
+
+        // 2 segments on 20260309 + 2 segments on 20260310 (all matching "beacon").
+        for (day, seg) in [
+            ("20260309", "090000_300"),
+            ("20260309", "100000_300"),
+            ("20260310", "090000_300"),
+            ("20260310", "100000_300"),
+        ] {
+            let tdir = root
+                .join("chronicle")
+                .join(day)
+                .join("desk")
+                .join(seg)
+                .join("talents");
+            fs::create_dir_all(&tdir).unwrap();
+            fs::write(tdir.join("facets.json"), "[{\"facet\":\"alpha\"}]").unwrap();
+            fs::write(
+                tdir.join("audio.md"),
+                format!("beacon review on {day} {seg}\n"),
+            )
+            .unwrap();
+        }
+        // Experience on anchor_day 20260312 matching "beacon", plus an undated chunk matching "beacon".
+        let exp_path = "facets/alpha/experiences/20260312.jsonl";
+        let mut exp_act = Map::new();
+        exp_act.insert("id".to_owned(), json!("exp_base_1"));
+        exp_act.insert("stream".to_owned(), json!("desk"));
+        exp_act.insert("activity".to_owned(), json!("meeting"));
+        exp_act.insert("description".to_owned(), json!("Quiet sync"));
+        let _ = solstone_core_facets::append_activity_record(root, "alpha", "20260312", exp_act)
+            .unwrap();
+        let _ = solstone_core_facets::create_owner_experience(
+            root,
+            "alpha",
+            vec![solstone_core_facets::ActivityRef {
+                day: "20260312".to_owned(),
+                stream: "desk".to_owned(),
+                id: "exp_base_1".to_owned(),
+                facet: None,
+            }],
+            Some("Beacon Summit".to_owned()),
+            Some("beacon milestone summary".to_owned()),
+            "owner",
+            "2026-03-12T20:00:00Z",
+        )
+        .unwrap();
+
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        // Replace any scanned experience chunk with one carrying indexed day "20260309" so we verify
+        // days_returned reads emitted results[*]["date"] (anchor_day "20260312"), plus an undated chunk.
+        {
+            let index = solstone_core_indexer_store::db::open_index(root).unwrap();
+            index
+                .execute("DELETE FROM chunks WHERE path = ?1", params![exp_path])
+                .unwrap();
+        }
+        plant_chunk(
+            root,
+            exp_path,
+            "20260309",
+            "experiences",
+            0,
+            "beacon milestone summary",
+            "facets",
+            "facet_owned",
+            &[FACET_A],
+        );
+        let undated_path = "reflections/weekly/2026-W11.md";
+        fs::create_dir_all(root.join("reflections/weekly")).unwrap();
+        fs::write(root.join(undated_path), "beacon undated reflection\n").unwrap();
+        plant_chunk(
+            root,
+            undated_path,
+            "2026-W11",
+            "reflections",
+            0,
+            "beacon undated reflection",
+            "transcripts",
+            "journal_wide",
+            &[],
+        );
+
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec![
+                        "transcripts".to_owned(),
+                        "facets".to_owned(),
+                        "entities".to_owned(),
+                        "summaries".to_owned(),
+                    ],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+
+        // Full non-summary search: 6 hits across 3 valid dates (20260309, 20260310, 20260312; undated excluded)
+        // + entity_matches card excluded from returned.
+        let all = probe(&journal, "search", json!({"query": "beacon", "limit": 10})).unwrap();
+        assert_no_forbidden_words(&all);
+        assert!(
+            !all["entity_matches"].as_array().unwrap().is_empty(),
+            "expected entity_matches card for Beacon Project"
+        );
+        assert_eq!(all["returned"], 6);
+        assert_eq!(all["results"].as_array().unwrap().len(), 6);
+        assert_eq!(all["days_returned"], 3);
+        assert_eq!(all["has_more"], false);
+        assert!(all["next_cursor"].is_null());
+        assert!(all.get("truncated").is_none());
+
+        // dedup: "segment" with 4 hits across 2 days -> days_returned (2) < returned (4).
+        let seg_only = probe(
+            &journal,
+            "search",
+            json!({"query": "beacon", "kind": ["transcripts"], "limit": 10}),
+        )
+        .unwrap();
+        assert_eq!(seg_only["returned"], 4);
+        assert_eq!(seg_only["days_returned"], 2);
+        assert_eq!(seg_only["has_more"], false);
+        assert!(seg_only.get("truncated").is_none());
+
+        // dedup: "day" exact-day-count boundary (2 days at limit 2): days_returned == returned == 2,
+        // has_more false, next_cursor null, truncated omitted.
+        let day_exact = probe(
+            &journal,
+            "search",
+            json!({"query": "beacon", "kind": ["transcripts"], "dedup": "day", "limit": 2}),
+        )
+        .unwrap();
+        assert_no_forbidden_words(&day_exact);
+        assert_eq!(day_exact["returned"], 2);
+        assert_eq!(day_exact["days_returned"], 2);
+        assert_eq!(day_exact["has_more"], false);
+        assert!(day_exact["next_cursor"].is_null());
+        assert!(day_exact.get("truncated").is_none());
+
+        // compact: true carries identical metadata.
+        let compact = probe(
+            &journal,
+            "search",
+            json!({"query": "beacon", "kind": ["transcripts"], "compact": true, "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(compact["returned"], 2);
+        assert_eq!(compact["has_more"], true);
+        assert_eq!(compact["truncated"], true);
+        assert!(compact["next_cursor"].is_string());
+
+        // Empty results: returned 0, days_returned 0, has_more false, truncated omitted.
+        let empty = probe(&journal, "search", json!({"query": "zzzznonexistent"})).unwrap();
+        assert_eq!(empty["returned"], 0);
+        assert_eq!(empty["days_returned"], 0);
+        assert_eq!(empty["has_more"], false);
+        assert!(empty["next_cursor"].is_null());
+        assert!(empty.get("truncated").is_none());
+
+        // summary: true omits all four fields.
+        let summary = probe(
+            &journal,
+            "search",
+            json!({"query": "beacon", "summary": true}),
+        )
+        .unwrap();
+        for key in ["returned", "days_returned", "has_more", "truncated"] {
+            assert!(summary.get(key).is_none());
+        }
+
+        // list_transcripts Find mode inherits returned, days_returned, has_more, truncated cleanly.
+        let find_p1 = probe(
+            &journal,
+            "list_transcripts",
+            json!({"kind": ["transcripts"], "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(find_p1["returned"], 2);
+        assert_eq!(find_p1["transcripts"].as_array().unwrap().len(), 2);
+        assert_eq!(find_p1["has_more"], true);
+        assert_eq!(find_p1["truncated"], true);
+        let find_cur = find_p1["next_cursor"].as_str().unwrap().to_owned();
+        let find_p2 = probe(
+            &journal,
+            "list_transcripts",
+            json!({"kind": ["transcripts"], "limit": 2, "cursor": find_cur}),
+        )
+        .unwrap();
+        assert_eq!(find_p2["returned"], 2);
+        assert_eq!(find_p2["has_more"], false);
+        assert!(find_p2["next_cursor"].is_null());
+        assert!(find_p2.get("truncated").is_none());
+    }
+
+    // Part 2: Exact limit 10, exact limit 100 (including blank-query browse), and multi-batch limit 100
+    // with an early live-drop.
+    {
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        setup_facets(root);
+        let write_audio_chunk = |i: usize, facet_label: &str, facet_id: &str| {
+            let day = format!("202603{:02}", 1 + (i % 25));
+            let hh = 8 + (i / 60);
+            let mm = i % 60;
+            let seg = format!("{hh:02}{mm:02}00_300");
+            let rel = format!("{day}/desk/{seg}/talents/audio.md");
+            let tdir = root
+                .join("chronicle")
+                .join(&day)
+                .join("desk")
+                .join(&seg)
+                .join("talents");
+            fs::create_dir_all(&tdir).unwrap();
+            fs::write(
+                tdir.join("facets.json"),
+                format!("[{{\"facet\":\"{facet_label}\"}}]\n"),
+            )
+            .unwrap();
+            fs::write(tdir.join("audio.md"), format!("exactbound item {i}\n")).unwrap();
+            plant_chunk(
+                root,
+                &rel,
+                &day,
+                "desk",
+                0,
+                &format!("exactbound item {i}"),
+                "transcripts",
+                "segment_assigned",
+                &[facet_id],
+            );
+            tdir
+        };
+        let mut tdirs = Vec::new();
+        for i in 0..10 {
+            tdirs.push(write_audio_chunk(i, "alpha", FACET_A));
+        }
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec!["transcripts".to_owned()],
+                    scope: ReadScope::Facets {
+                        ids: vec![FACET_A.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+
+        // Exact limit 10 with 10 rows -> has_more false, truncated omitted.
+        let exact10 = probe(
+            &journal,
+            "search",
+            json!({"query": "exactbound", "limit": 10}),
+        )
+        .unwrap();
+        assert_eq!(exact10["returned"], 10);
+        assert_eq!(exact10["has_more"], false);
+        assert!(exact10["next_cursor"].is_null());
+        assert!(exact10.get("truncated").is_none());
+
+        // Expand to exact 100 rows -> limit 100 (both queried and blank browse) has_more false, truncated omitted.
+        for i in 10..100 {
+            tdirs.push(write_audio_chunk(i, "alpha", FACET_A));
+        }
+        let exact100 = probe(
+            &journal,
+            "search",
+            json!({"query": "exactbound", "limit": 100}),
+        )
+        .unwrap();
+        assert_eq!(exact100["returned"], 100);
+        assert_eq!(exact100["has_more"], false);
+        assert!(exact100["next_cursor"].is_null());
+        assert!(exact100.get("truncated").is_none());
+
+        let blank100 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 100}),
+        )
+        .unwrap();
+        assert_eq!(blank100["returned"], 100);
+        assert_eq!(blank100["has_more"], false);
+        assert!(blank100["next_cursor"].is_null());
+        assert!(blank100.get("truncated").is_none());
+
+        // Multi-batch limit 100 with an early live-drop: add 101st row, live-reassign row 0 to beta ->
+        // fills all 100 rows cleanly with has_more false. Then add 102nd row -> has_more true.
+        let _ = write_audio_chunk(100, "alpha", FACET_A);
+        fs::write(tdirs[0].join("facets.json"), "[{\"facet\":\"beta\"}]").unwrap();
+        let filled100 = probe(
+            &journal,
+            "search",
+            json!({"query": "exactbound", "limit": 100}),
+        )
+        .unwrap();
+        assert_eq!(filled100["returned"], 100);
+        assert_eq!(filled100["has_more"], false);
+        assert!(filled100["next_cursor"].is_null());
+        assert!(filled100.get("truncated").is_none());
+
+        let _ = write_audio_chunk(101, "alpha", FACET_A);
+        let more100 = probe(
+            &journal,
+            "search",
+            json!({"query": "exactbound", "limit": 100}),
+        )
+        .unwrap();
+        assert_eq!(more100["returned"], 100);
+        assert_eq!(more100["has_more"], true);
+        assert_eq!(more100["truncated"], true);
+        assert!(more100["next_cursor"].is_string());
+    }
+
+    // Part 3: Two-directional probing past dropped (limit + 1) to admitted (limit + 2) preserving
+    // row limit's activity cursor proof, testing Withheld{cursor_proof: None}, tombstone, and dedup:"day".
+    {
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        setup_facets(root);
+        fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+
+        // Day 20260312 (newest): admitted activity (row 1, with proof) + unproved activity (row 2 -> Withheld{None})
+        let act_path = "facets/alpha/activities/20260312.jsonl";
+        let a1 = json!({"id": "act1", "title": "probealpha one", "activity": "writing", "created_at": 1});
+        let a2 = json!({"id": "act2", "title": "probealpha two", "activity": "writing", "created_at": 2});
+        fs::write(root.join(act_path), format!("{a1}\n{a2}\n")).unwrap();
+        plant_chunk(
+            root,
+            act_path,
+            "20260312",
+            "activities",
+            0,
+            &a1.to_string(),
+            "facets",
+            "facet_owned",
+            &[FACET_A],
+        );
+        plant_activity_proof(root, act_path, 0, false);
+        plant_chunk(
+            root,
+            act_path,
+            "20260312",
+            "activities",
+            1,
+            &a2.to_string(),
+            "facets",
+            "facet_owned",
+            &[FACET_A],
+        );
+        // Intentionally NO activity_provenance for idx=1 -> ActivityAdmit::Withheld { cursor_proof: None }.
+
+        // Day 20260311: tombstoned segment (dropped during probe).
+        let tomb_seg = root.join("chronicle/20260311/desk/090000_300");
+        fs::create_dir_all(tomb_seg.join("talents")).unwrap();
+        fs::write(
+            tomb_seg.join("talents/facets.json"),
+            "[{\"facet\":\"alpha\"}]",
+        )
+        .unwrap();
+        fs::write(tomb_seg.join("talents/audio.md"), "probealpha tomb\n").unwrap();
+        fs::write(tomb_seg.join("tombstone.json"), "{}").unwrap();
+        plant_chunk(
+            root,
+            "20260311/desk/090000_300/talents/audio.md",
+            "20260311",
+            "desk",
+            0,
+            "probealpha tomb",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+
+        // Day 20260310: admitted row (limit + 2 in blank browse newest-first).
+        let live_seg = root.join("chronicle/20260310/desk/090000_300");
+        fs::create_dir_all(live_seg.join("talents")).unwrap();
+        fs::write(
+            live_seg.join("talents/facets.json"),
+            "[{\"facet\":\"alpha\"}]",
+        )
+        .unwrap();
+        fs::write(live_seg.join("talents/audio.md"), "probealpha final\n").unwrap();
+        plant_chunk(
+            root,
+            "20260310/desk/090000_300/talents/audio.md",
+            "20260310",
+            "desk",
+            0,
+            "probealpha final",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+                    scope: ReadScope::Facets {
+                        ids: vec![FACET_A.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+
+        // Blank-query newest-first (limit 1): row 1 = act1 (with proof), probes past act2 (Withheld{None})
+        // and tombstoned 20260311 to reach 20260310!
+        let p1 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 1}),
+        )
+        .unwrap();
+        assert_eq!(p1["returned"], 1);
+        assert_eq!(p1["days_returned"], 1);
+        assert_eq!(p1["results"][0]["date"], "20260312");
+        assert_eq!(p1["has_more"], true);
+        assert_eq!(p1["truncated"], true);
+        let cur = p1["next_cursor"].as_str().unwrap().to_owned();
+
+        let p2 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 1, "cursor": cur}),
+        )
+        .unwrap();
+        assert_eq!(p2["returned"], 1);
+        assert_eq!(p2["results"][0]["date"], "20260310");
+        assert_eq!(p2["has_more"], false);
+        assert!(p2["next_cursor"].is_null());
+        assert!(p2.get("truncated").is_none());
+
+        // Also verify probing past a dedup: "day" duplicate on 20260312 to 20260310.
+        let dup_seg = root.join("chronicle/20260312/desk/080000_300");
+        fs::create_dir_all(dup_seg.join("talents")).unwrap();
+        fs::write(
+            dup_seg.join("talents/facets.json"),
+            "[{\"facet\":\"alpha\"}]",
+        )
+        .unwrap();
+        fs::write(
+            dup_seg.join("talents/audio.md"),
+            "probealpha same day dup\n",
+        )
+        .unwrap();
+        plant_chunk(
+            root,
+            "20260312/desk/080000_300/talents/audio.md",
+            "20260312",
+            "desk",
+            0,
+            "probealpha same day dup",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        let dp1 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "dedup": "day", "limit": 1}),
+        )
+        .unwrap();
+        assert_eq!(dp1["returned"], 1);
+        assert_eq!(dp1["results"][0]["date"], "20260312");
+        assert_eq!(dp1["has_more"], true);
+        assert_eq!(dp1["truncated"], true);
+        let dp2 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "dedup": "day", "limit": 1, "cursor": dp1["next_cursor"]}),
+        )
+        .unwrap();
+        assert_eq!(dp2["returned"], 1);
+        assert_eq!(dp2["results"][0]["date"], "20260310");
+        assert_eq!(dp2["has_more"], false);
+        assert!(dp2["next_cursor"].is_null());
+        assert!(dp2.get("truncated").is_none());
+    }
+
+    // Part 4: Exact 1,000-row cap boundary (complete), 1,001-row cap (both at row limit and during probing)
+    // with strict forward-progress cursor reaching row 1,001, and partial-page omit_cursor.
+    {
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        setup_facets(root);
+        fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+                    scope: ReadScope::Facets {
+                        ids: vec![FACET_A.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+
+        let cap = crate::dispatch::MAX_SEARCH_EXAMINED_ROWS;
+        let act_path = "facets/alpha/activities/20260310.jsonl";
+        let mut lines = Vec::with_capacity(cap);
+        for i in 0..cap {
+            let hidden = i > 1; // rows 0 and 1 admitted; rows 2..cap hidden (non-live_dropped skip)
+            lines.push(
+                json!({
+                    "id": format!("h_{i}"),
+                    "title": format!("captest {i}"),
+                    "activity": "writing",
+                    "hidden": hidden,
+                    "created_at": i
+                })
+                .to_string(),
+            );
+        }
+        fs::write(root.join(act_path), format!("{}\n", lines.join("\n"))).unwrap();
+        let bytes = fs::read(root.join(act_path)).unwrap();
+        let digest = Sha256::digest(&bytes);
+        let index = solstone_core_indexer_store::db::open_index(root).unwrap();
+        index
+            .execute(
+                "INSERT OR REPLACE INTO chunk_classification(path, category, basis, eligible, unclassified) \
+                 VALUES (?1, 'facets', 'facet_owned', 1, 0)",
+                params![act_path],
+            )
+            .unwrap();
+        index
+            .execute(
+                "INSERT OR REPLACE INTO chunk_classification_facets(path, facet_id) VALUES (?1, ?2)",
+                params![act_path, FACET_A],
+            )
+            .unwrap();
+        index
+            .execute(
+                "REPLACE INTO chunk_classification_backfill(id, cursor, completed, stalled, stalled_path, resume_count) \
+                 VALUES (1, '', 1, 0, NULL, 0)",
+                [],
+            )
+            .unwrap();
+        index
+            .execute(
+                "REPLACE INTO index_build_state(id, schema_version, state, files_count, chunks_count) \
+                 VALUES (1, 1, 'complete', 1, ?1)",
+                params![cap as i64],
+            )
+            .unwrap();
+        index.execute_batch("BEGIN").unwrap();
+        for (i, line) in lines.iter().enumerate() {
+            index
+                .execute(
+                    "INSERT INTO chunks(content, path, day, facet, agent, stream, idx, time_bucket) \
+                     VALUES (?1, ?2, '20260310', '', 'fixture-stream', 'activities', ?3, '')",
+                    params![line, act_path, i as i64],
+                )
+                .unwrap();
+            let rowid = index.last_insert_rowid();
+            index
+                .execute(
+                    "INSERT INTO activity_provenance(rowid, digest, hidden) VALUES (?1, ?2, ?3)",
+                    params![rowid, digest.as_slice(), i64::from(i > 1)],
+                )
+                .unwrap();
+        }
+        index.execute_batch("COMMIT").unwrap();
+        drop(index);
+
+        // 4a. Exact 1,000 rows (2 admitted + 998 hidden), 0 rows beyond -> complete, has_more false, no truncated.
+        let exact_cap = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(exact_cap["returned"], 2);
+        assert_eq!(exact_cap["has_more"], false);
+        assert!(exact_cap["next_cursor"].is_null());
+        assert_eq!(exact_cap["coverage"]["live_examination_complete"], true);
+        assert!(exact_cap.get("truncated").is_none());
+
+        // 4b. Add row 1,001 on 20260309 (after all 1,000 rows in newest-first blank browse).
+        // Probing hits 1,000 with raw_more_rows true -> mints forward-progress cursor from row 2,
+        // live_examination_complete false, truncated true, and page 2 reaches row 1,001!
+        let tail_seg = root.join("chronicle/20260309/desk/090000_300");
+        fs::create_dir_all(tail_seg.join("talents")).unwrap();
+        fs::write(
+            tail_seg.join("talents/facets.json"),
+            "[{\"facet\":\"alpha\"}]",
+        )
+        .unwrap();
+        fs::write(tail_seg.join("talents/audio.md"), "captest tail row 1001\n").unwrap();
+        plant_chunk(
+            root,
+            "20260309/desk/090000_300/talents/audio.md",
+            "20260309",
+            "desk",
+            0,
+            "captest tail row 1001",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+
+        let probe_capped = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(probe_capped["returned"], 2);
+        assert_eq!(probe_capped["has_more"], true);
+        assert_eq!(probe_capped["truncated"], true);
+        assert_eq!(probe_capped["coverage"]["live_examination_complete"], false);
+        let cur = probe_capped["next_cursor"].as_str().unwrap().to_owned();
+
+        let page2 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 2, "cursor": cur}),
+        )
+        .unwrap();
+        assert_eq!(page2["returned"], 1);
+        assert_eq!(page2["results"][0]["date"], "20260309");
+        assert_eq!(page2["has_more"], false);
+        assert!(page2["next_cursor"].is_null());
+        assert!(page2.get("truncated").is_none());
+
+        // 4c. Row 1,000 IS row limit (mark row 1 hidden and row 999 visible -> 2 admitted at idx 0 and idx 999,
+        // row 1,001 beyond): limit 2 fills at examined == 1,000 with raw_more_rows true -> forward-progress cursor
+        // reaches row 1,001.
+        let mut lines_c = lines.clone();
+        lines_c[1] = json!({"id": "h_1", "title": "captest 1", "activity": "writing", "hidden": true, "created_at": 1}).to_string();
+        lines_c[cap - 1] = json!({"id": format!("h_{}", cap - 1), "title": format!("captest {}", cap - 1), "activity": "writing", "hidden": false, "created_at": cap - 1}).to_string();
+        fs::write(root.join(act_path), format!("{}\n", lines_c.join("\n"))).unwrap();
+        let digest_c = Sha256::digest(fs::read(root.join(act_path)).unwrap());
+        let index = solstone_core_indexer_store::db::open_index(root).unwrap();
+        index.execute_batch("BEGIN").unwrap();
+        index
+            .execute(
+                "UPDATE chunks SET content = ?1 WHERE path = ?2 AND idx = 1",
+                params![lines_c[1], act_path],
+            )
+            .unwrap();
+        index
+            .execute(
+                "UPDATE chunks SET content = ?1 WHERE path = ?2 AND idx = ?3",
+                params![lines_c[cap - 1], act_path, (cap - 1) as i64],
+            )
+            .unwrap();
+        index
+            .execute(
+                "UPDATE activity_provenance SET digest = ?1",
+                params![digest_c.as_slice()],
+            )
+            .unwrap();
+        index
+            .execute(
+                "UPDATE activity_provenance SET hidden = 1 WHERE rowid = (SELECT rowid FROM chunks WHERE path = ?1 AND idx = 1)",
+                params![act_path],
+            )
+            .unwrap();
+        index
+            .execute(
+                "UPDATE activity_provenance SET hidden = 0 WHERE rowid = (SELECT rowid FROM chunks WHERE path = ?1 AND idx = ?2)",
+                params![act_path, (cap - 1) as i64],
+            )
+            .unwrap();
+        index.execute_batch("COMMIT").unwrap();
+        drop(index);
+
+        let at_limit_cap = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(at_limit_cap["returned"], 2);
+        assert_eq!(at_limit_cap["has_more"], true);
+        assert_eq!(at_limit_cap["truncated"], true);
+        assert_eq!(at_limit_cap["coverage"]["live_examination_complete"], false);
+        let at_limit_p2 = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 2, "cursor": at_limit_cap["next_cursor"]}),
+        )
+        .unwrap();
+        assert_eq!(at_limit_p2["returned"], 1);
+        assert_eq!(at_limit_p2["results"][0]["date"], "20260309");
+
+        // 4d. Partial-page omit_cursor: remove provenance from idx = 0 (last row in idx DESC order,
+        // examined at row 1,000) so row 1,000 returns Withheld { cursor_proof: None }, leaving
+        // results.len() == 1 < limit == 5 at cap -> next_cursor: null, has_more: false,
+        // live_examination_complete: false, truncated: true.
+        let index = solstone_core_indexer_store::db::open_index(root).unwrap();
+        index
+            .execute(
+                "DELETE FROM activity_provenance WHERE rowid = (SELECT rowid FROM chunks WHERE path = ?1 AND idx = 0)",
+                params![act_path],
+            )
+            .unwrap();
+        drop(index);
+        let partial_omit = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 5}),
+        )
+        .unwrap();
+        assert_eq!(partial_omit["returned"], 1);
+        assert!(partial_omit["next_cursor"].is_null());
+        assert_eq!(partial_omit["has_more"], false);
+        assert_eq!(partial_omit["coverage"]["live_examination_complete"], false);
+        assert_eq!(partial_omit["truncated"], true);
+    }
+
+    // Part 5: Full-page post-SQL live-drop privacy invariant across all 6 trailing drop shapes.
+    {
+        let assert_trailing_invisible = |label: &str, result: &Value, expected_returned: usize| {
+            assert_no_forbidden_words(result);
+            assert_eq!(
+                result["returned"].as_u64().unwrap() as usize,
+                expected_returned,
+                "{label}: wrong returned in {result}"
+            );
+            assert_eq!(
+                result["has_more"], false,
+                "{label}: trailing drop leaked has_more=true in {result}"
+            );
+            assert!(
+                result["next_cursor"].is_null(),
+                "{label}: trailing drop leaked next_cursor in {result}"
+            );
+            assert!(
+                result.get("truncated").is_none(),
+                "{label}: trailing drop leaked truncated in {result}"
+            );
+        };
+
+        // 5a + 5b: Trailing live-reassigned ungranted facet AND trailing tombstoned segment.
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        setup_facets(root);
+        let s1 = root.join("chronicle/20260312/desk/090000_300/talents");
+        fs::create_dir_all(&s1).unwrap();
+        fs::write(s1.join("facets.json"), "[{\"facet\":\"alpha\"}]").unwrap();
+        fs::write(s1.join("audio.md"), "privdrop keep\n").unwrap();
+        plant_chunk(
+            root,
+            "20260312/desk/090000_300/talents/audio.md",
+            "20260312",
+            "desk",
+            0,
+            "privdrop keep",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        // Trailing row on 20260311 indexed as alpha, live-reassigned to beta.
+        let s2 = root.join("chronicle/20260311/desk/090000_300/talents");
+        fs::create_dir_all(&s2).unwrap();
+        fs::write(s2.join("facets.json"), "[{\"facet\":\"beta\"}]").unwrap();
+        fs::write(s2.join("audio.md"), "privdrop reassigned\n").unwrap();
+        plant_chunk(
+            root,
+            "20260311/desk/090000_300/talents/audio.md",
+            "20260311",
+            "desk",
+            0,
+            "privdrop reassigned",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        // Trailing row on 20260310 tombstoned.
+        let s3 = root.join("chronicle/20260310/desk/090000_300");
+        fs::create_dir_all(s3.join("talents")).unwrap();
+        fs::write(s3.join("talents/facets.json"), "[{\"facet\":\"alpha\"}]").unwrap();
+        fs::write(s3.join("talents/audio.md"), "privdrop tomb\n").unwrap();
+        fs::write(s3.join("tombstone.json"), "{}").unwrap();
+        plant_chunk(
+            root,
+            "20260310/desk/090000_300/talents/audio.md",
+            "20260310",
+            "desk",
+            0,
+            "privdrop tomb",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec![
+                        "transcripts".to_owned(),
+                        "facets".to_owned(),
+                        "documents".to_owned(),
+                    ],
+                    scope: ReadScope::Facets {
+                        ids: vec![FACET_A.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+        let res_ab = probe(
+            &journal,
+            "search",
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 1}),
+        )
+        .unwrap();
+        assert_trailing_invisible("reassigned+tombstone", &res_ab, 1);
+
+        // 5c + 5d: Trailing hidden: true activity AND person/activity filter mismatch.
+        fs::create_dir_all(root.join("facets/alpha/activities")).unwrap();
+        let act_path = "facets/alpha/activities/20260312.jsonl";
+        let a_match = json!({
+            "id": "m1",
+            "title": "Writing session",
+            "activity": "writing",
+            "participation": [{"name": "Alice", "role": "attendee"}],
+            "created_at": 1
+        });
+        let a_hidden = json!({
+            "id": "m2",
+            "title": "Hidden session",
+            "activity": "writing",
+            "hidden": true,
+            "participation": [{"name": "Alice", "role": "attendee"}],
+            "created_at": 2
+        });
+        let a_mismatch = json!({
+            "id": "m3",
+            "title": "Walking session",
+            "activity": "walking",
+            "participation": [{"name": "Bob", "role": "attendee"}],
+            "created_at": 3
+        });
+        fs::write(
+            root.join(act_path),
+            format!("{a_match}\n{a_hidden}\n{a_mismatch}\n"),
+        )
+        .unwrap();
+        for (idx, (row, hidden)) in [(&a_match, false), (&a_hidden, true), (&a_mismatch, false)]
+            .into_iter()
+            .enumerate()
+        {
+            plant_chunk(
+                root,
+                act_path,
+                "20260312",
+                "activities",
+                idx as i64,
+                &row.to_string(),
+                "facets",
+                "facet_owned",
+                &[FACET_A],
+            );
+            plant_activity_proof(root, act_path, idx as i64, hidden);
+        }
+        let res_cd = probe(
+            &journal,
+            "search",
+            json!({"query": "", "person": "Alice", "activity": "writing", "limit": 1}),
+        )
+        .unwrap();
+        assert_trailing_invisible("hidden+filter_mismatch", &res_cd, 1);
+
+        // 5e: Trailing extra chunk of an already-emitted document.
+        let doc_rel = "20260312/import.document/100000_0/document_transcript.md";
+        let doc_dir = root.join("chronicle/20260312/import.document/100000_0");
+        fs::create_dir_all(doc_dir.join("talents")).unwrap();
+        fs::write(
+            doc_dir.join("talents/facets.json"),
+            "[{\"facet\":\"alpha\"}]",
+        )
+        .unwrap();
+        fs::write(
+            doc_dir.join("document_transcript.md"),
+            "docphrase chunk zero\n\ndocphrase chunk one\n",
+        )
+        .unwrap();
+        plant_chunk(
+            root,
+            doc_rel,
+            "20260312",
+            "import.document",
+            0,
+            "docphrase chunk zero",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        plant_chunk(
+            root,
+            doc_rel,
+            "20260312",
+            "import.document",
+            1,
+            "docphrase chunk one",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        let res_e = probe(
+            &journal,
+            "search",
+            json!({"query": "docphrase", "kind": ["documents"], "dedup": "none", "limit": 1}),
+        )
+        .unwrap();
+        assert_trailing_invisible("extra_doc_chunk", &res_e, 1);
+
+        // 5f: Trailing dedup: "day" duplicate on already-emitted day 20260312.
+        let s_dup = root.join("chronicle/20260312/desk/080000_300/talents");
+        fs::create_dir_all(&s_dup).unwrap();
+        fs::write(s_dup.join("facets.json"), "[{\"facet\":\"alpha\"}]").unwrap();
+        fs::write(s_dup.join("audio.md"), "privdrop keep duplicate\n").unwrap();
+        plant_chunk(
+            root,
+            "20260312/desk/080000_300/talents/audio.md",
+            "20260312",
+            "desk",
+            0,
+            "privdrop keep duplicate",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        let res_f = probe(
+            &journal,
+            "search",
+            json!({"query": "privdrop", "dedup": "day", "limit": 1}),
+        )
+        .unwrap();
+        assert_trailing_invisible("dedup_day_dup", &res_f, 1);
+    }
+}

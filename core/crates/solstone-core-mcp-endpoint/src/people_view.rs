@@ -123,6 +123,106 @@ impl OwnerIdentity {
     }
 }
 
+/// Entity identifiers and names excluded from `talents/sense.json` fallback
+/// resolution: the journal owner (id, canonical name, and `aka`), blocked live
+/// entities (id and unambiguous display name), and retired/deleted entity
+/// slugs from `entities/retired.json`.
+///
+/// Unlike [`OwnerIdentity`], this keeps all live non-blocked non-Person
+/// entities (such as works, books, projects, companies, tools, and places).
+pub(crate) struct ActivityEntityExclusions {
+    excluded_tokens: BTreeSet<String>,
+}
+
+impl ActivityEntityExclusions {
+    pub(crate) fn load(journal_root: &Path) -> Self {
+        let live = solstone_core_entity::live_journal_entities(journal_root).unwrap_or_default();
+        let hidden = solstone_core_entity::hidden_participation_ids_for_live(journal_root, &live);
+        let mut live_ids = BTreeSet::new();
+        for (dir, entity) in &live {
+            live_ids.insert(entity.id.as_str());
+            live_ids.insert(dir.as_str());
+        }
+
+        let mut excluded_tokens = BTreeSet::new();
+        // Deleted entity slugs recorded in `entities/retired.json` (not live again).
+        // `hidden_participation_ids_for_live` collects deleted ids/dirs plus
+        // blocked/principal/non-person live ids; removing all live ids/dirs leaves
+        // strictly the retired/deleted slugs.
+        for token in hidden {
+            if !live_ids.contains(token.as_str()) {
+                let folded = fold_literal(&token);
+                if !folded.is_empty() {
+                    excluded_tokens.insert(folded);
+                }
+            }
+        }
+
+        // Principal (journal owner): id, canonical name, and aliases.
+        if let Some((dir, entity)) = solstone_core_entity::principal_from_live_entities(&live) {
+            let principal = &entity.value;
+            for raw in [
+                Some(dir.as_str()),
+                Some(entity.id.as_str()),
+                principal.get("id").and_then(Value::as_str),
+                principal.get("name").and_then(Value::as_str),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                let folded = fold_literal(raw);
+                if !folded.is_empty() {
+                    excluded_tokens.insert(folded);
+                }
+            }
+            if let Some(aka) = principal.get("aka").and_then(Value::as_array) {
+                for alias in aka.iter().filter_map(Value::as_str) {
+                    let folded = fold_literal(alias);
+                    if !folded.is_empty() {
+                        excluded_tokens.insert(folded);
+                    }
+                }
+            }
+        }
+
+        // Blocked live entities: id/dir always excluded; display name excluded
+        // only when no live non-blocked entity shares that folded display name.
+        let mut live_unblocked_names = BTreeSet::new();
+        let mut blocked_candidate_names = BTreeSet::new();
+        for (dir, entity) in &live {
+            let val = &entity.value;
+            let blocked = val.get("blocked").and_then(Value::as_bool).unwrap_or(false);
+            let is_principal = solstone_core_entity::identity_is_principal(val);
+            let name = fold_literal(&entity_name(val));
+            if blocked {
+                for raw in [dir.as_str(), entity.id.as_str()] {
+                    let folded = fold_literal(raw);
+                    if !folded.is_empty() {
+                        excluded_tokens.insert(folded);
+                    }
+                }
+                if !name.is_empty() {
+                    blocked_candidate_names.insert(name);
+                }
+            } else if !is_principal && !name.is_empty() {
+                live_unblocked_names.insert(name);
+            }
+        }
+        for name in blocked_candidate_names {
+            if !live_unblocked_names.contains(&name) {
+                excluded_tokens.insert(name);
+            }
+        }
+
+        Self { excluded_tokens }
+    }
+
+    pub(crate) fn excludes(&self, token: &str) -> bool {
+        let folded = fold_literal(token);
+        !folded.is_empty() && self.excluded_tokens.contains(&folded)
+    }
+}
+
 pub(crate) struct PeopleRangeSummary {
     pub(crate) people: Vec<Value>,
     pub(crate) people_truncated: bool,

@@ -377,9 +377,10 @@ fn project_sunday(
         duration: u64,
         sort_key: (String, String, i64, String),
         /// The other facets holding a copy of this moment, by title, and
-        /// those copies' records.
+        /// those copies' facet directories and records.
         also_in: Vec<String>,
-        copies: Vec<Map<String, Value>>,
+        copies: Vec<(String, Map<String, Value>)>,
+        resolved_entities: Vec<String>,
     }
 
     let mut collected = Vec::new();
@@ -508,6 +509,7 @@ fn project_sunday(
                     sort_key,
                     also_in: Vec::new(),
                     copies: Vec::new(),
+                    resolved_entities: Vec::new(),
                 });
             }
         }
@@ -515,6 +517,8 @@ fn project_sunday(
 
     // A moment recorded in several facets counts once, and its time once,
     // as list_activities lists it.
+    let mut entity_resolver =
+        crate::tools::activities::ActivityEntityResolver::new(journal, snapshot);
     collected.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
     let collected: Vec<Collected> = solstone_core_facets::merge_moment_copies(
         collected,
@@ -526,8 +530,13 @@ fn project_sunday(
         let mut primary = moment.primary;
         for copy in moment.copies {
             primary.also_in.push(copy.facet_title);
-            primary.copies.push(copy.record);
+            primary.copies.push((copy.facet_dir, copy.record));
         }
+        primary.resolved_entities = entity_resolver.resolve_moment(
+            &primary.day,
+            std::iter::once((primary.facet_dir.as_str(), &primary.record))
+                .chain(primary.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
+        );
         primary
     })
     .collect();
@@ -540,7 +549,7 @@ fn project_sunday(
     if collect_entities {
         for row in &collected {
             let people = crate::tools::activities::activity_people_in_context(
-                std::iter::once(&row.record).chain(row.copies.iter()),
+                std::iter::once(&row.record).chain(row.copies.iter().map(|(_, r)| r)),
                 None,
                 None,
                 None,
@@ -575,7 +584,7 @@ fn project_sunday(
         let duration: u64 = items.iter().map(|it| it.duration).sum();
         let participant_count = items
             .iter()
-            .map(|it| crate::tools::activities::activity_entities(&it.record).len())
+            .map(|it| it.resolved_entities.len())
             .max()
             .unwrap_or(0);
         let novelty = if !prior_keys.contains(&k) { 1 } else { 0 };
@@ -657,13 +666,13 @@ fn project_sunday(
         let (start, end, duration) =
             crate::tools::activities::activity_times_and_duration(&rep.record);
         let people = crate::tools::activities::activity_people_in_context(
-            std::iter::once(&rep.record).chain(rep.copies.iter()),
+            std::iter::once(&rep.record).chain(rep.copies.iter().map(|(_, r)| r)),
             Some(journal),
             Some(&rep.day),
             Some(&mut photo_cache),
             owner.as_ref(),
         );
-        let entities = crate::tools::activities::activity_entities(&rep.record);
+        let entities = rep.resolved_entities;
         let title = crate::tools::activities::activity_title(&rep.record);
 
         let activity_content_kind = if solstone_core_format::content::is_strava_reading(&rep.record)
@@ -1300,13 +1309,15 @@ fn summarize_day_activities(
     facets: &[(String, String)],
     day_str: &str,
     owner: Option<&crate::people_view::OwnerIdentity>,
+    entity_resolver: &mut crate::tools::activities::ActivityEntityResolver<'_>,
 ) -> Result<DayActivitiesSummary, ToolError> {
     struct DayCollected {
         record: Map<String, Value>,
+        facet_dir: String,
         day: String,
         duration: u64,
         sort_key: (String, String, i64, String),
-        copies: Vec<Map<String, Value>>,
+        copies: Vec<(String, Map<String, Value>)>,
     }
 
     let mut collected = Vec::new();
@@ -1342,6 +1353,7 @@ fn summarize_day_activities(
             let sort_key = crate::tools::activities::sort_activity_key(day_str, f_id, &row);
             collected.push(DayCollected {
                 record: row,
+                facet_dir: f_dir.clone(),
                 day: day_str.to_owned(),
                 duration: dur.unwrap_or(0),
                 sort_key,
@@ -1360,7 +1372,7 @@ fn summarize_day_activities(
     .map(|moment| {
         let mut primary = moment.primary;
         for copy in moment.copies {
-            primary.copies.push(copy.record);
+            primary.copies.push((copy.facet_dir, copy.record));
         }
         primary
     })
@@ -1370,7 +1382,7 @@ fn summarize_day_activities(
     if let Some(owner) = owner {
         for row in &merged {
             let found = crate::tools::activities::activity_people_in_context(
-                std::iter::once(&row.record).chain(row.copies.iter()),
+                std::iter::once(&row.record).chain(row.copies.iter().map(|(_, r)| r)),
                 None,
                 None,
                 None,
@@ -1401,13 +1413,18 @@ fn summarize_day_activities(
             .iter()
             .map(|it| {
                 let found = crate::tools::activities::activity_people_in_context(
-                    std::iter::once(&it.record).chain(it.copies.iter()),
+                    std::iter::once(&it.record).chain(it.copies.iter().map(|(_, r)| r)),
                     None,
                     None,
                     None,
                     owner,
                 );
-                crate::tools::activities::activity_entities(&it.record)
+                let entities = entity_resolver.resolve_moment(
+                    &it.day,
+                    std::iter::once((it.facet_dir.as_str(), &it.record))
+                        .chain(it.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
+                );
+                entities
                     .len()
                     .max(found.participants.len() + found.heard.len())
             })
@@ -1832,6 +1849,8 @@ pub(crate) fn project_range(
     );
     let mut last_served_day: Option<String> = None;
     let mut resume_date: Option<Date> = None;
+    let mut entity_resolver =
+        crate::tools::activities::ActivityEntityResolver::new(journal, snapshot);
 
     for &date in &candidate_dates {
         let day_str = solstone_core_time::day_key(date);
@@ -1891,8 +1910,14 @@ pub(crate) fn project_range(
             days.push(cell);
             continue;
         }
-        let summary_activities =
-            summarize_day_activities(journal, snapshot, &facets, &day_str, owner.as_ref())?;
+        let summary_activities = summarize_day_activities(
+            journal,
+            snapshot,
+            &facets,
+            &day_str,
+            owner.as_ref(),
+            &mut entity_resolver,
+        )?;
 
         let mut cell = json!({"day": day_str});
         if let Some(state) = day_states.get(&day_str) {

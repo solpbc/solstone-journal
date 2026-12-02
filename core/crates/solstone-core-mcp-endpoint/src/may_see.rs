@@ -441,3 +441,77 @@ pub(crate) fn segment_shown_within(
         .contains(&solstone_core_indexer_query::AdmittedCategory::WomensHealth);
     hides.shown(journal_root, day, stream, segment, include_womens_health)
 }
+
+/// Largest `talents/sense.json` file read during fallback activity-entity resolution.
+pub(crate) const MAX_SENSE_JSON_BYTES: usize = 1024 * 1024;
+
+/// Read trimmed non-empty entity names from one segment's `talents/sense.json`
+/// when this connection may see the segment's facet metadata now.
+///
+/// Enforces live `classify_source` under both `WholeJournal` and `ChosenFacets`
+/// (rejecting `mcp.agent`, `agent-memory-*`, unreadable/duplicate facet
+/// declarations, and out-of-scope or unclassified segments under `ChosenFacets`),
+/// live owner-deletion release (`source_release::check_segment_transcript_release`),
+/// and symlink-contained bounded `JournalRoot` reads capped at
+/// [`MAX_SENSE_JSON_BYTES`]. Fails closed to an empty list on any denial or
+/// unreadable/oversized/malformed file.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn segment_sense_entities_within(
+    journal_root: &Path,
+    root: &solstone_core_journal_io::JournalRoot,
+    facets_boundary: &ConnectionBoundary,
+    declarations: &FacetDeclarationSet,
+    day: &str,
+    stream: &str,
+    name: &str,
+    segment: &Segment,
+) -> Vec<String> {
+    if !facets_boundary
+        .categories()
+        .contains(&solstone_core_indexer_query::AdmittedCategory::Facets)
+    {
+        return Vec::new();
+    }
+    let classification = classify_source(
+        journal_root,
+        &segment_assignment_probe_path(day, stream, name),
+        Some(stream),
+        declarations,
+    );
+    if !classification.eligible
+        || classification.unclassified
+        || !facets_boundary.allows_scope(&classification)
+    {
+        return Vec::new();
+    }
+    if !crate::source_release::check_segment_transcript_release(journal_root, day, stream, name) {
+        return Vec::new();
+    }
+    let Ok(rel_segment) = segment.path().strip_prefix(journal_root) else {
+        return Vec::new();
+    };
+    let rel_sense = rel_segment.join("talents").join("sense.json");
+    let Ok(Some(observed)) = solstone_core_journal_io::read_relative_file_bounded(
+        root,
+        &rel_sense,
+        MAX_SENSE_JSON_BYTES,
+    ) else {
+        return Vec::new();
+    };
+    let Ok(parsed) = serde_json::from_slice::<Value>(&observed.bytes) else {
+        return Vec::new();
+    };
+    parsed
+        .get("entities")
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.get("name").and_then(Value::as_str))
+                .map(str::trim)
+                .filter(|name| !name.is_empty())
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
+}

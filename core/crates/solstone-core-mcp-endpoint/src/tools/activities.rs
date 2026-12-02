@@ -849,6 +849,169 @@ pub(crate) fn activity_entities(record: &Map<String, Value>) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Per-request cached resolver for activity entity names.
+///
+/// When an activity record explicitly carries `"active_entities"` as a JSON
+/// array (including `[]`), those trimmed non-empty strings are returned with
+/// zero filesystem I/O. Only when `"active_entities"` is absent or `null` does
+/// the resolver inspect in-scope, live segments' `talents/sense.json` through
+/// [`crate::may_see::segment_sense_entities_within`], filtering out the journal
+/// owner, blocked live entities, and retired entity slugs.
+pub(crate) struct ActivityEntityResolver<'a> {
+    journal_root: &'a Path,
+    snapshot: &'a ConnectionReadSnapshot,
+    facets_boundary: Option<solstone_core_indexer_query::ConnectionBoundary>,
+    journal_handle: Option<Option<solstone_core_journal_io::JournalRoot>>,
+    declarations: Option<Option<solstone_core_indexer_store::classification::FacetDeclarationSet>>,
+    exclusions: Option<crate::people_view::ActivityEntityExclusions>,
+    day_segments: BTreeMap<String, Vec<solstone_core_journal_io::paths::Segment>>,
+    sense_cache: BTreeMap<(String, String, String), Vec<String>>,
+}
+
+impl<'a> ActivityEntityResolver<'a> {
+    pub(crate) fn new(journal_root: &'a Path, snapshot: &'a ConnectionReadSnapshot) -> Self {
+        let facets_boundary = snapshot
+            .categories
+            .contains(&AdmittedCategory::Facets)
+            .then(|| crate::dispatch::boundary(snapshot, Some(AdmittedCategory::Facets), None));
+        Self {
+            journal_root,
+            snapshot,
+            facets_boundary,
+            journal_handle: None,
+            declarations: None,
+            exclusions: None,
+            day_segments: BTreeMap::new(),
+            sense_cache: BTreeMap::new(),
+        }
+    }
+
+    /// Resolve entity names for one activity record, deduplicated case-insensitively
+    /// while preserving first-seen spelling and order.
+    pub(crate) fn resolve_record(
+        &mut self,
+        facet_dir: &str,
+        day: &str,
+        record: &Map<String, Value>,
+    ) -> Vec<String> {
+        if record
+            .get("active_entities")
+            .is_some_and(|value| !value.is_null())
+        {
+            let mut deduped = Vec::new();
+            let mut seen = BTreeSet::new();
+            for entity in activity_entities(record) {
+                let folded = fold_literal(&entity);
+                if !folded.is_empty() && seen.insert(folded) {
+                    deduped.push(entity);
+                }
+            }
+            return deduped;
+        }
+        if !self.snapshot.categories.contains(&AdmittedCategory::Facets) {
+            return Vec::new();
+        }
+        let has_segments = record
+            .get("segments")
+            .and_then(Value::as_array)
+            .is_some_and(|segs| !segs.is_empty());
+        if !has_segments {
+            return Vec::new();
+        }
+        let Some(facets_boundary) = self.facets_boundary.clone() else {
+            return Vec::new();
+        };
+
+        let rel_path = format!("facets/{facet_dir}/activities/{day}.jsonl");
+        let candidates = crate::segment_links::activity_segment_candidates_cached(
+            self.journal_root,
+            &rel_path,
+            record,
+            &mut self.day_segments,
+        );
+        if candidates.is_empty() {
+            return Vec::new();
+        }
+
+        if self.journal_handle.is_none() {
+            self.journal_handle =
+                Some(solstone_core_journal_io::JournalRoot::open(self.journal_root).ok());
+        }
+        if self.declarations.is_none() {
+            self.declarations = Some(
+                solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(
+                    self.journal_root,
+                )
+                .ok(),
+            );
+        }
+        let (Some(Some(root)), Some(Some(declarations))) =
+            (self.journal_handle.as_ref(), self.declarations.as_ref())
+        else {
+            return Vec::new();
+        };
+        let exclusions = self.exclusions.get_or_insert_with(|| {
+            crate::people_view::ActivityEntityExclusions::load(self.journal_root)
+        });
+
+        let mut resolved = Vec::new();
+        let mut seen = BTreeSet::new();
+        for segment in candidates {
+            let Ok(identity) = segment.record_identity() else {
+                continue;
+            };
+            let cache_key = (
+                day.to_owned(),
+                identity.stream.to_owned(),
+                identity.name.to_owned(),
+            );
+            let names = self.sense_cache.entry(cache_key).or_insert_with(|| {
+                crate::may_see::segment_sense_entities_within(
+                    self.journal_root,
+                    root,
+                    &facets_boundary,
+                    declarations,
+                    day,
+                    identity.stream,
+                    identity.name,
+                    &segment,
+                )
+                .into_iter()
+                .filter(|name| !exclusions.excludes(name))
+                .collect()
+            });
+            for name in names.iter() {
+                let folded = fold_literal(name);
+                if !folded.is_empty() && seen.insert(folded) {
+                    resolved.push(name.clone());
+                }
+            }
+        }
+        resolved
+    }
+
+    /// Resolve and merge entity names across a folded moment's primary record
+    /// and allowed sibling copies, deduplicated case-insensitively while
+    /// preserving first-seen spelling and order.
+    pub(crate) fn resolve_moment<'b>(
+        &mut self,
+        day: &str,
+        copies: impl IntoIterator<Item = (&'b str, &'b Map<String, Value>)>,
+    ) -> Vec<String> {
+        let mut merged = Vec::new();
+        let mut seen = BTreeSet::new();
+        for (facet_dir, record) in copies {
+            for entity in self.resolve_record(facet_dir, day, record) {
+                let folded = fold_literal(&entity);
+                if !folded.is_empty() && seen.insert(folded) {
+                    merged.push(entity);
+                }
+            }
+        }
+        merged
+    }
+}
+
 /// One item a beside line can name: its span as instants, and the line.
 type BesideLine = ((i64, i64), Value);
 
@@ -1206,27 +1369,16 @@ fn participant_matches_filter(participant: &ResolvedParticipant, filter: &Entity
     }
 }
 
-fn active_entities_match_filter<'a>(
-    records: impl Iterator<Item = &'a Map<String, Value>>,
-    filter: &EntityFilter,
-) -> bool {
-    for record in records {
-        for entity in activity_entities(record) {
-            let matched = match filter {
-                EntityFilter::Token {
-                    entity_id,
-                    folded_name,
-                } => entity == *entity_id || fold_literal(&entity) == *folded_name,
-                EntityFilter::Literal { target, entity_ids } => {
-                    entity_ids.contains(&entity) || fold_literal(&entity).contains(target.as_str())
-                }
-            };
-            if matched {
-                return true;
-            }
+fn entity_names_match_filter(entities: &[String], filter: &EntityFilter) -> bool {
+    entities.iter().any(|entity| match filter {
+        EntityFilter::Token {
+            entity_id,
+            folded_name,
+        } => entity == entity_id || fold_literal(entity) == *folded_name,
+        EntityFilter::Literal { target, entity_ids } => {
+            entity_ids.contains(entity) || fold_literal(entity).contains(target.as_str())
         }
-    }
-    false
+    })
 }
 
 fn record_matches_activity_filter(record: &Map<String, Value>, wanted: &[String]) -> bool {
@@ -1445,13 +1597,16 @@ pub(crate) fn execute_list(
         /// stretch it was read in; composed once the item is on the page.
         group: Option<(usize, solstone_core_location::body_records::Group)>,
         /// The other facets holding a copy of this moment, by title, and
-        /// those copies' records.
+        /// those copies' facet directories and records.
         also_in: Vec<String>,
-        copies: Vec<Map<String, Value>>,
+        copies: Vec<(String, Map<String, Value>)>,
         /// Cached resolved participants across primary + copies, computed once
         /// when person/role filtering, `group_by: ["person"]`, or full row
         /// serialization needs it.
         resolved_people: Option<ResolvedMomentPeople>,
+        /// Cached resolved entities across primary + copies, computed once
+        /// when `entity` filtering or full row serialization needs it.
+        resolved_entities: Option<Vec<String>>,
     }
 
     let mut collected = Vec::new();
@@ -1555,6 +1710,7 @@ pub(crate) fn execute_list(
                                 also_in: Vec::new(),
                                 copies: Vec::new(),
                                 resolved_people: None,
+                                resolved_entities: None,
                             },
                         );
                     }
@@ -1576,6 +1732,7 @@ pub(crate) fn execute_list(
                     also_in: Vec::new(),
                     copies: Vec::new(),
                     resolved_people: None,
+                    resolved_entities: None,
                 });
             }
         }
@@ -1589,6 +1746,7 @@ pub(crate) fn execute_list(
         || (request.group_by.is_none() && !request.compact);
     let owner = needs_owner_now.then(|| crate::people_view::OwnerIdentity::load(journal_root));
     let mut photo_cache: BTreeMap<(String, String), ImageSegmentKind> = BTreeMap::new();
+    let mut entity_resolver = ActivityEntityResolver::new(journal_root, snapshot);
 
     // A moment recorded in several facets is listed once, from the facet it
     // belongs to most, with the others named beside it. Activity-type and
@@ -1605,14 +1763,14 @@ pub(crate) fn execute_list(
         let mut primary = moment.primary;
         for copy in moment.copies {
             primary.also_in.push(copy.facet_title);
-            primary.copies.push(copy.record);
+            primary.copies.push((copy.facet_dir, copy.record));
         }
         if !record_matches_activity_filter(&primary.record, &request.activity) {
             return None;
         }
         if has_person_or_entity {
             let resolved = resolve_activity_participants(
-                std::iter::once(&primary.record).chain(primary.copies.iter()),
+                std::iter::once(&primary.record).chain(primary.copies.iter().map(|(_, r)| r)),
                 Some(journal_root),
                 Some(&primary.day),
                 Some(&mut photo_cache),
@@ -1639,13 +1797,18 @@ pub(crate) fn execute_list(
                             && allowed.contains(&participant.role)
                     })
                 } else {
-                    active_entities_match_filter(
-                        std::iter::once(&primary.record).chain(primary.copies.iter()),
-                        ef,
-                    ) || resolved
-                        .participants
-                        .iter()
-                        .any(|participant| participant_matches_filter(participant, ef))
+                    let entities = entity_resolver.resolve_moment(
+                        &primary.day,
+                        std::iter::once((primary.facet_dir.as_str(), &primary.record))
+                            .chain(primary.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
+                    );
+                    let matched = entity_names_match_filter(&entities, ef)
+                        || resolved
+                            .participants
+                            .iter()
+                            .any(|participant| participant_matches_filter(participant, ef));
+                    primary.resolved_entities = Some(entities);
+                    matched
                 };
                 if !entity_ok {
                     return None;
@@ -1803,7 +1966,7 @@ pub(crate) fn execute_list(
                 if item.group.is_none() {
                     let resolved = item.resolved_people.get_or_insert_with(|| {
                         resolve_activity_participants(
-                            std::iter::once(&item.record).chain(item.copies.iter()),
+                            std::iter::once(&item.record).chain(item.copies.iter().map(|(_, r)| r)),
                             Some(journal_root),
                             Some(&item.day),
                             Some(&mut photo_cache),
@@ -2147,14 +2310,21 @@ pub(crate) fn execute_list(
             let people = match &item.resolved_people {
                 Some(resolved) => resolved.to_activity_people(),
                 None => activity_people_in_context(
-                    std::iter::once(&item.record).chain(item.copies.iter()),
+                    std::iter::once(&item.record).chain(item.copies.iter().map(|(_, r)| r)),
                     Some(journal_root),
                     Some(&item.day),
                     Some(&mut photo_cache),
                     owner.as_ref(),
                 ),
             };
-            let entities = activity_entities(&item.record);
+            let entities = match &item.resolved_entities {
+                Some(resolved) => resolved.clone(),
+                None => entity_resolver.resolve_moment(
+                    &item.day,
+                    std::iter::once((item.facet_dir.as_str(), &item.record))
+                        .chain(item.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
+                ),
+            };
             let title = activity_title(&item.record);
 
             let activity_content_kind =
@@ -3672,5 +3842,209 @@ mod tests {
             .map(|g| g["hour"].clone())
             .collect();
         assert_eq!(scoped_hours, vec![json!(0), json!(6), Value::Null]);
+    }
+
+    #[test]
+    fn activity_entity_resolver_handles_precedence_fallback_exclusions_and_folding() {
+        use crate::permissions::{PermissionStore, ReadPermission, ReadScope};
+        use std::fs;
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let facet_a = "11111111-1111-4111-8111-111111111111";
+        let facet_b = "22222222-2222-4222-8222-222222222222";
+        for (dir_name, id, title) in [("alpha", facet_a, "Alpha"), ("beta", facet_b, "Beta")] {
+            let fdir = root.join("facets").join(dir_name);
+            fs::create_dir_all(fdir.join("activities")).unwrap();
+            fs::write(
+                fdir.join("facet.json"),
+                json!({"id": id, "title": title, "description": ""}).to_string(),
+            )
+            .unwrap();
+        }
+        // Entities: principal owner, live Work, unambiguous blocked entity,
+        // live Person sharing name with a blocked entity, and retired slug.
+        let write_entity = |dir_name: &str, body: Value| {
+            let edir = root.join("entities").join(dir_name);
+            fs::create_dir_all(&edir).unwrap();
+            fs::write(edir.join("entity.json"), body.to_string()).unwrap();
+        };
+        write_entity(
+            "owner_self",
+            json!({"id": "owner_self", "name": "Morgan Owner", "aka": ["Mo"], "type": "Person", "is_principal": true}),
+        );
+        write_entity(
+            "north_bridge",
+            json!({"id": "north_bridge", "name": "North Bridge", "type": "Work"}),
+        );
+        write_entity(
+            "blocked_only",
+            json!({"id": "blocked_only", "name": "Blocked Only", "type": "Project", "blocked": true}),
+        );
+        write_entity(
+            "sam_live",
+            json!({"id": "sam_live", "name": "Sam", "type": "Person"}),
+        );
+        write_entity(
+            "sam_blocked",
+            json!({"id": "sam_blocked", "name": "Sam", "type": "Person", "blocked": true}),
+        );
+        fs::write(
+            root.join("entities/retired.json"),
+            json!({
+                "ids": {
+                    "trashed_slug": {"state": "deleted", "dir": "trashed_slug", "at": "2026-01-01T00:00:00Z"}
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let day = "20260309";
+        let write_seg = |seg: &str, facets_json: &str, sense_bytes: &[u8]| {
+            let sdir = root
+                .join("chronicle")
+                .join(day)
+                .join("desk")
+                .join(seg)
+                .join("talents");
+            fs::create_dir_all(&sdir).unwrap();
+            fs::write(sdir.join("facets.json"), facets_json).unwrap();
+            fs::write(sdir.join("sense.json"), sense_bytes).unwrap();
+        };
+        write_seg(
+            "090000_300",
+            "[{\"facet\":\"alpha\"}]",
+            json!({
+                "entities": [
+                    {"name": "Morgan Owner"},
+                    {"name": "Mo"},
+                    {"name": "North Bridge"},
+                    {"name": "north bridge"},
+                    {"name": "Blocked Only"},
+                    {"name": "Sam"},
+                    {"name": "trashed_slug"},
+                    {"name": "South Span"}
+                ]
+            })
+            .to_string()
+            .as_bytes(),
+        );
+        write_seg(
+            "090500_300",
+            "[{\"facet\":\"alpha\"},{\"facet\":\"beta\"}]",
+            json!({"entities": [{"name": "Shared Scope"}]})
+                .to_string()
+                .as_bytes(),
+        );
+        // Tombstoned segment fails closed.
+        write_seg(
+            "091000_300",
+            "[{\"facet\":\"alpha\"}]",
+            json!({"entities": [{"name": "Deleted Entity"}]})
+                .to_string()
+                .as_bytes(),
+        );
+        fs::write(
+            root.join("chronicle/20260309/desk/091000_300/tombstone.json"),
+            "{}",
+        )
+        .unwrap();
+        // Oversized (> 1 MiB) and malformed sense.json fail closed without breaking siblings.
+        write_seg(
+            "091500_300",
+            "[{\"facet\":\"alpha\"}]",
+            vec![b' '; crate::may_see::MAX_SENSE_JSON_BYTES + 16].as_slice(),
+        );
+        write_seg("092000_300", "[{\"facet\":\"alpha\"}]", b"{bad json");
+
+        let conn = "bearer:entity-fallback-unit";
+        let set_scope = |scope: ReadScope| {
+            PermissionStore::open(root)
+                .set_permission(
+                    conn,
+                    ReadPermission {
+                        categories: vec!["facets".to_owned(), "entities".to_owned()],
+                        scope,
+                    },
+                )
+                .unwrap();
+            match crate::permissions::evaluate_connection_read(root, conn) {
+                crate::permissions::PermissionDecision::Snapshot(s) => s,
+                other => panic!("expected snapshot, got {other:?}"),
+            }
+        };
+
+        let missing_rec = json!({
+            "id": "a1",
+            "stream": "desk",
+            "segments": ["090000_300", "090500_300", "091000_300", "091500_300", "092000_300"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        let null_rec = json!({
+            "id": "a2",
+            "stream": "desk",
+            "active_entities": null,
+            "segments": ["090000_300"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        let empty_explicit = json!({
+            "id": "a3",
+            "stream": "desk",
+            "active_entities": [],
+            "segments": ["090000_300"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        let manual_explicit = json!({
+            "id": "a4",
+            "stream": "desk",
+            "active_entities": ["Manual Tag", "manual tag"],
+            "segments": ["090000_300"]
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+
+        // WholeJournal: reads alpha + [alpha, beta], excludes tombstoned/oversized/malformed/owner/blocked/retired.
+        let whole_snap = set_scope(ReadScope::WholeJournal);
+        let mut whole = ActivityEntityResolver::new(root, &whole_snap);
+        assert_eq!(
+            whole.resolve_record("alpha", day, &missing_rec),
+            vec!["North Bridge", "Sam", "South Span", "Shared Scope"]
+        );
+        assert_eq!(
+            whole.resolve_record("alpha", day, &null_rec),
+            vec!["North Bridge", "Sam", "South Span"]
+        );
+        assert!(
+            whole
+                .resolve_record("alpha", day, &empty_explicit)
+                .is_empty()
+        );
+        assert_eq!(
+            whole.resolve_record("alpha", day, &manual_explicit),
+            vec!["Manual Tag"]
+        );
+        // Copy folding merges explicit + fallback across copies with case-insensitive dedup.
+        assert_eq!(
+            whole.resolve_moment(day, [("alpha", &manual_explicit), ("beta", &null_rec)]),
+            vec!["Manual Tag", "North Bridge", "Sam", "South Span"]
+        );
+
+        // ChosenFacets { alpha }: rejects [alpha, beta] segment while reading [alpha]-only segment.
+        let scoped_snap = set_scope(ReadScope::Facets {
+            ids: vec![facet_a.to_owned()],
+        });
+        let mut scoped = ActivityEntityResolver::new(root, &scoped_snap);
+        assert_eq!(
+            scoped.resolve_record("alpha", day, &missing_rec),
+            vec!["North Bridge", "Sam", "South Span"]
+        );
     }
 }

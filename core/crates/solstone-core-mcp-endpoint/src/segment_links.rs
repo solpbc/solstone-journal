@@ -292,6 +292,17 @@ pub(crate) fn activity_segment_candidates(
     record: &Map<String, Value>,
 ) -> Vec<Segment> {
     let mut day_cache = BTreeMap::new();
+    activity_segment_candidates_cached(journal_root, activity_path, record, &mut day_cache)
+}
+
+/// Like [`activity_segment_candidates`], reusing `day_cache` across rows so
+/// each day directory is scanned at most once per request.
+pub(crate) fn activity_segment_candidates_cached(
+    journal_root: &Path,
+    activity_path: &str,
+    record: &Map<String, Value>,
+    day_cache: &mut BTreeMap<String, Vec<Segment>>,
+) -> Vec<Segment> {
     let subject = LinkSubject {
         path: activity_path,
         idx: 0,
@@ -300,7 +311,7 @@ pub(crate) fn activity_segment_candidates(
         more_segments: false,
         activity_record: Some(record),
     };
-    resolve_candidates(journal_root, &subject, &mut day_cache)
+    resolve_candidates(journal_root, &subject, day_cache)
         .into_iter()
         .map(|(_, segment)| segment)
         .collect()

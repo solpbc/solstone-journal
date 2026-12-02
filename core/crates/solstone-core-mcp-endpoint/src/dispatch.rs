@@ -1684,18 +1684,34 @@ fn execute_validated(
             match crate::shared::search(journal_root, principal, snapshot, &request) {
                 Ok(Some(page)) => {
                     if page.exclusive {
-                        return Ok(Prepared::new(
-                            json!({"results": page.items, "next_cursor": page.next}),
-                            page.targets.len(),
-                            page.targets,
-                        ));
+                        let returned = page.items.len();
+                        let days_returned = count_distinct_result_days(&page.items);
+                        let has_more = page.next.is_some();
+                        let mut val = json!({
+                            "results": page.items,
+                            "returned": returned,
+                            "days_returned": days_returned,
+                            "has_more": has_more,
+                            "next_cursor": page.next,
+                        });
+                        if has_more {
+                            val["truncated"] = Value::Bool(true);
+                        }
+                        return Ok(Prepared::new(val, page.targets.len(), page.targets));
                     }
                     let mut result = match search(journal_root, principal, snapshot, request) {
                         Ok(result) => result,
                         Err(DispatchError::Tool(
                             ToolError::IndexAbsent | ToolError::EmptyIndex,
                         )) if !page.items.is_empty() => Prepared::new(
-                            json!({"results": [], "next_cursor": null, "degraded": true}),
+                            json!({
+                                "results": [],
+                                "returned": 0,
+                                "days_returned": 0,
+                                "has_more": false,
+                                "next_cursor": null,
+                                "degraded": true,
+                            }),
                             0,
                             vec![],
                         ),
@@ -2613,7 +2629,8 @@ fn search(
     let mut speech_transcripts_indexed = true;
     let mut degraded = false;
     let mut relaxed = false;
-    let mut has_more = false;
+    let mut raw_more_rows = false;
+    let mut found_more_admitted = false;
     let mut anchor: Option<SearchAnchor> = None;
     // Possible-name rows are admitted inside the query, so one this connection
     // may not see never matches, counts, relaxes the query or anchors a cursor.
@@ -2670,29 +2687,34 @@ fn search(
     } else {
         MAX_SEARCH_EXAMINED_ROWS
     };
-    while (request.summary || results.len() < request.limit)
+    while (request.summary || !found_more_admitted)
         && examined < max_examined
         && replayed < MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     {
         // One query reads each activity day file once.
         let day_files = crate::body_source::ActivityDayFiles::default();
-        // For a short first page, one lookahead distinguishes a real next
-        // cursor from exhaustion. If live checks drop rows, finish the same
-        // 100-row window before resuming normal batches. Summary mode scans in
-        // larger batches with a single lookahead row so exact boundary counts
-        // are not misreported as lower bounds.
-        let (short, batch, process_limit) = if request.summary {
+        // Summary mode scans in larger batches with a single lookahead row so
+        // exact boundary counts are not misreported as lower bounds.
+        // Non-summary mode likewise keeps a single lookahead row past each
+        // batch (and on short first pages processes `limit + 1` rows in one
+        // query) so probing for a live-admitted next page costs no extra SQL
+        // round-trip on common queries and exact boundaries stay exact.
+        let (batch, process_limit) = if request.summary {
             let process_limit = (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE);
-            (false, process_limit + 1, process_limit)
+            (process_limit + 1, process_limit)
         } else {
             let remaining = (max_examined - examined).min(100 - examined % 100);
             let short = start_after.is_none()
+                && replay_anchor.is_none()
                 && examined == 0
                 && !request.query.trim().is_empty()
                 && request.limit + 1 < remaining;
-            let batch = if short { request.limit + 1 } else { remaining };
-            let process_limit = if short { request.limit } else { batch };
-            (short, batch, process_limit)
+            let process_limit = if short {
+                (request.limit + 1).min(max_examined - examined)
+            } else {
+                remaining
+            };
+            (process_limit + 1, process_limit)
         };
         let response = search_connection_with_admissions(
             journal_root,
@@ -2730,6 +2752,7 @@ fn search(
         relaxed |= response.relaxed;
         let batch_len = response.results.len();
         if batch_len == 0 {
+            raw_more_rows = false;
             break;
         }
         let batch_order = response.order;
@@ -2738,6 +2761,7 @@ fn search(
         let facet_declarations = FacetDeclarationSet::from_journal(journal_root).ok();
         let mut processed = 0;
         for hit in response.results.into_iter().take(process_limit) {
+            let probing_more = !request.summary && results.len() >= request.limit;
             processed += 1;
             let replaying = replay_anchor.as_ref().is_some_and(|anchor| {
                 !solstone_core_indexer_query::connection_hit_ranks_after(
@@ -2762,17 +2786,19 @@ fn search(
                 idx: hit.metadata.idx,
                 score_bits: hit_score_bits,
             });
-            anchor = Some(SearchAnchor {
-                day: hit.metadata.day.clone(),
-                stream: hit.metadata.stream.clone(),
-                path: hit.metadata.path.clone(),
-                idx: hit.metadata.idx,
-                row_id: hit.row_id,
-                score_bits: hit_score_bits,
-                content_fingerprint: digest(&hit.text),
-                activity_proof: None,
-                omit_cursor: false,
-            });
+            if !probing_more {
+                anchor = Some(SearchAnchor {
+                    day: hit.metadata.day.clone(),
+                    stream: hit.metadata.stream.clone(),
+                    path: hit.metadata.path.clone(),
+                    idx: hit.metadata.idx,
+                    row_id: hit.row_id,
+                    score_bits: hit_score_bits,
+                    content_fingerprint: digest(&hit.text),
+                    activity_proof: None,
+                    omit_cursor: false,
+                });
+            }
             let dedup_day = (day_dedup && solstone_core_journal_io::is_day_key(&hit.metadata.day))
                 .then(|| hit.metadata.day.clone());
             if dedup_day
@@ -2800,7 +2826,7 @@ fn search(
                             && doc.matches_chunk(&hit.metadata.path, hit.metadata.idx, &hit.text)
                     })
                 else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 Some(document)
@@ -2821,7 +2847,7 @@ fn search(
                 }
             });
             if !allowed_classification {
-                live_dropped = true;
+                live_dropped |= !probing_more;
                 continue;
             }
             let (served_text, activity_proof, hidden, record, record_identity) =
@@ -2846,18 +2872,18 @@ fn search(
                         Some(admitted.record_identity),
                     ),
                     Ok(ActivityAdmit::Withheld { cursor_proof }) => {
-                        if let Some(anchor) = anchor.as_mut() {
+                        if !probing_more && let Some(anchor) = anchor.as_mut() {
                             match cursor_proof {
                                 Some(proof) => anchor.activity_proof = Some(proof),
                                 None => anchor.omit_cursor = true,
                             }
                         }
-                        live_dropped = true;
+                        live_dropped |= !probing_more;
                         continue;
                     }
                     Err(error) => return Err(index_error(error)),
                 };
-            if let Some(anchor) = anchor.as_mut() {
+            if !probing_more && let Some(anchor) = anchor.as_mut() {
                 anchor.activity_proof = activity_proof.clone();
             }
             // A body record's entry reads as its composed record does for this
@@ -2873,7 +2899,7 @@ fn search(
                     &hit.metadata.path,
                     hit.metadata.idx,
                 ) else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 Some(face.hidden)
@@ -2897,7 +2923,7 @@ fn search(
                 let Some(entry) =
                     possible_names.indexed(&hit.metadata.path, hit.metadata.idx, &hit.text)
                 else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 crate::possible_names::matched_text(&entry)
@@ -2918,14 +2944,14 @@ fn search(
                         line_possible_names.as_ref(),
                     )
                 else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 if speaker_filter
                     .as_ref()
                     .is_some_and(|filter| !filter.matches(&resolved))
                 {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 }
                 let text = resolved.text.clone();
@@ -2947,11 +2973,11 @@ fn search(
                         })
                         .clone();
                     let Some(filtered) = filtered else {
-                        live_dropped = true;
+                        live_dropped |= !probing_more;
                         continue;
                     };
                     if !filtered_text_matches_query(&filtered, &batch_query, batch_relaxed) {
-                        live_dropped = true;
+                        live_dropped |= !probing_more;
                         continue;
                     }
                     served_text = filtered;
@@ -2966,7 +2992,7 @@ fn search(
                     if filtered.trim().is_empty()
                         || !filtered_text_matches_query(&filtered, &batch_query, batch_relaxed)
                     {
-                        live_dropped = true;
+                        live_dropped |= !probing_more;
                         continue;
                     }
                     served_text = filtered;
@@ -2982,7 +3008,7 @@ fn search(
                     &hit.metadata.path,
                 )
             }) else {
-                live_dropped = true;
+                live_dropped |= !probing_more;
                 continue;
             };
             let is_document = category == AdmittedCategory::Documents
@@ -3027,10 +3053,10 @@ fn search(
                     | crate::may_see::SeenRecord::Body(row) => row,
                 };
                 if shown != record {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 }
-                if !request.summary && !request.compact && !replaying {
+                if !request.summary && !request.compact && !replaying && !probing_more {
                     activity_source = Some(activity_reference(
                         principal,
                         snapshot,
@@ -3063,7 +3089,7 @@ fn search(
                     live.as_ref()
                         .is_none_or(|current| current.as_deref() == Some(text))
                 }) else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 location_full_text = Some(full_text);
@@ -3106,7 +3132,7 @@ fn search(
                 let Some(origin) =
                     memory_hit_origin(journal_root, &hit.metadata.path, &hit.metadata.stream)
                 else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 Some(origin)
@@ -3118,7 +3144,7 @@ fn search(
                 solstone_core_format::content::screen_text::is_screen_text_path(&hit.metadata.path);
             let (source_digest, byte_offset) = if is_screen_text {
                 let Some(sha256) = hit.metadata.source_digest.clone() else {
-                    live_dropped = true;
+                    live_dropped |= !probing_more;
                     continue;
                 };
                 (Some(sha256), Some(0))
@@ -3127,7 +3153,12 @@ fn search(
             };
 
             let imported = photo || is_document;
-            let preview = if imported && !request.summary && !request.compact && !replaying {
+            let preview = if imported
+                && !request.summary
+                && !request.compact
+                && !replaying
+                && !probing_more
+            {
                 let content = import_preview_content(&served_text);
                 if !photo && !content.is_empty() {
                     Some(content.chars().take(MAX_SNIPPET_CHARS).collect::<String>())
@@ -3187,9 +3218,11 @@ fn search(
             };
 
             #[cfg(feature = "test-hooks")]
-            crate::source_freeze_barrier::checkpoint(
-                crate::source_freeze_barrier::FreezePoint::Before,
-            );
+            if !probing_more {
+                crate::source_freeze_barrier::checkpoint(
+                    crate::source_freeze_barrier::FreezePoint::Before,
+                );
+            }
             let allowed = crate::source_release::check_indexed_source_release(
                 journal_root,
                 &hit.metadata.path,
@@ -3202,7 +3235,13 @@ fn search(
                 more_segments: false,
                 activity_record: record.as_ref(),
             }];
-            if allowed && !is_screen_text && !request.summary && !request.compact && !replaying {
+            if allowed
+                && !is_screen_text
+                && !request.summary
+                && !request.compact
+                && !replaying
+                && !probing_more
+            {
                 issue_segment_links(
                     journal_root,
                     principal,
@@ -3215,9 +3254,11 @@ fn search(
                 );
             }
             #[cfg(feature = "test-hooks")]
-            crate::source_freeze_barrier::checkpoint(
-                crate::source_freeze_barrier::FreezePoint::After,
-            );
+            if !probing_more {
+                crate::source_freeze_barrier::checkpoint(
+                    crate::source_freeze_barrier::FreezePoint::After,
+                );
+            }
 
             if !allowed
                 || topic.as_ref().is_some_and(|doc| {
@@ -3231,7 +3272,7 @@ fn search(
                         })
                 })
             {
-                live_dropped = true;
+                live_dropped |= !probing_more;
                 continue;
             }
 
@@ -3243,13 +3284,13 @@ fn search(
                         &hit.metadata.path,
                         hit.metadata.idx,
                     ) else {
-                        live_dropped = true;
+                        live_dropped |= !probing_more;
                         continue;
                     };
                     if !snapshot.categories.contains(&AdmittedCategory::Places) {
                         let non_loc = crate::experiences::non_location_search_text(&found.0);
                         if !filtered_text_matches_query(&non_loc, &batch_query, batch_relaxed) {
-                            live_dropped = true;
+                            live_dropped |= !probing_more;
                             continue;
                         }
                     }
@@ -3258,6 +3299,10 @@ fn search(
                     None
                 };
 
+            if probing_more {
+                found_more_admitted = true;
+                break;
+            }
             if let Some(day) = dedup_day {
                 seen_days.insert(day);
             }
@@ -3538,12 +3583,9 @@ fn search(
                 value["more_segments"] = Value::Bool(true);
             }
             results.push(value);
-            if results.len() == request.limit {
-                break;
-            }
         }
-        has_more = processed < batch_len || (!short && !request.summary && batch_len == batch);
-        if !has_more || (!request.summary && results.len() == request.limit) {
+        raw_more_rows = processed < batch_len;
+        if found_more_admitted || !raw_more_rows {
             break;
         }
     }
@@ -3553,7 +3595,7 @@ fn search(
         "spoken transcripts aren't indexed yet. when transcripts are allowed, use get_transcript on a result's segment to read conversations word for word."
     };
     if request.summary {
-        let hit_examination_cap = examined >= max_examined && has_more;
+        let hit_examination_cap = examined >= max_examined && raw_more_rows;
         let live_examination_complete = !hit_examination_cap && !live_dropped;
         let complete = index_coverage_complete && live_examination_complete && !degraded;
         let summary_kind_sort_key = |kind: SummaryFileKind| -> (u8, &'static str) {
@@ -3647,12 +3689,14 @@ fn search(
         }
         return Ok(prepared);
     }
+    let hit_examination_cap =
+        !found_more_admitted && examined >= MAX_SEARCH_EXAMINED_ROWS && raw_more_rows;
     // Replay stopped short of the cursor: another page would only replay again.
     let replay_capped = replay_anchor.is_some() && replayed >= MAX_SEARCH_SUMMARY_EXAMINED_ROWS;
     let anchor_day = anchor.as_ref().map(|a| a.day.clone());
     let next_cursor = anchor
         .filter(|anchor| !anchor.omit_cursor && !replay_capped)
-        .filter(|_| has_more || examined == MAX_SEARCH_EXAMINED_ROWS)
+        .filter(|_| found_more_admitted || hit_examination_cap)
         .map(|anchor| {
             let emitted_location_path = seen_location_paths
                 .contains(&anchor.path)
@@ -3684,9 +3728,10 @@ fn search(
         })
         .transpose()
         .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?;
-    let live_examination_complete = examined < MAX_SEARCH_EXAMINED_ROWS
+    let live_examination_complete = !hit_examination_cap
         && !replay_capped
-        && !(live_dropped && results.len() < request.limit);
+        && !(live_dropped && results.len() < request.limit)
+        && !(found_more_admitted && next_cursor.is_none());
     let pure_photo_browse =
         request.query.trim().is_empty()
             && (request.content_kinds.as_ref().is_some_and(|kinds| {
@@ -3742,8 +3787,15 @@ fn search(
         }
     }
     let complete = index_coverage_complete && live_examination_complete && !degraded;
+    let returned = results.len();
+    let days_returned = count_distinct_result_days(&results);
+    let page_has_more = next_cursor.is_some();
+    let truncated = page_has_more || !live_examination_complete;
     let mut response_val = json!({
         "results": results,
+        "returned": returned,
+        "days_returned": days_returned,
+        "has_more": page_has_more,
         "next_cursor": next_cursor,
         "coverage": {
             "index_classification_complete": index_coverage_complete,
@@ -3753,6 +3805,9 @@ fn search(
         "degraded": degraded,
         "relaxed": relaxed,
     });
+    if truncated {
+        response_val["truncated"] = Value::Bool(true);
+    }
     // A facet-limited connection never sees what belongs to no facet, such as
     // calendar events. Saying so keeps that boundary from reading as an empty
     // day.
@@ -3917,6 +3972,15 @@ fn import_preview(entries: &[String], photo: bool) -> Option<String> {
         std::borrow::Cow::Borrowed(chunks().find(|chunk| !chunk.is_empty())?)
     };
     Some(text.chars().take(MAX_SNIPPET_CHARS).collect())
+}
+
+fn count_distinct_result_days(results: &[Value]) -> usize {
+    results
+        .iter()
+        .filter_map(|row| row.get("date").and_then(Value::as_str))
+        .filter(|day| solstone_core_journal_io::is_day_key(day))
+        .collect::<BTreeSet<_>>()
+        .len()
 }
 
 fn matches_find_filters(
@@ -5421,10 +5485,22 @@ fn latest_activity_day_for_unresolved_entities(
 
     // Build per-facet unambiguous folded-name -> entity_id lookup across ALL
     // scoped entities in each facet so bare names never falsely match across
-    // collisions.
+    // collisions, and track Person vs non-Person types so active_entities /
+    // sense.json fallback never qualifies a Person without participation.
     let mut folded_names_by_facet: BTreeMap<&str, BTreeMap<String, Option<String>>> =
         BTreeMap::new();
+    let mut is_person_by_id: BTreeMap<String, bool> = BTreeMap::new();
     for (facet_id, _, item) in all_entities {
+        let kind = item
+            .identity
+            .get("type")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let is_person = kind.is_none_or(|k| k.eq_ignore_ascii_case("person"));
+        is_person_by_id
+            .entry(item.entity_id.clone())
+            .or_insert(is_person);
         if !unresolved_by_facet.contains_key(facet_id) {
             continue;
         }
@@ -5443,6 +5519,9 @@ fn latest_activity_day_for_unresolved_entities(
             _ => {}
         }
     }
+
+    let mut entity_resolver =
+        crate::tools::activities::ActivityEntityResolver::new(journal_root, snapshot);
 
     for (facet_id, (facet_dir, unresolved)) in unresolved_by_facet {
         let mut remaining = unresolved.clone();
@@ -5491,14 +5570,29 @@ fn latest_activity_day_for_unresolved_entities(
                         }
                     }
                 }
-                for token in crate::tools::activities::activity_entities(record) {
-                    if remaining.remove(token.as_str()) {
-                        found.insert((facet_id.clone(), token), day.clone());
-                    } else if let Some(Some(eid)) =
-                        unique_names.and_then(|map| map.get(&fold_literal(&token)))
-                        && remaining.remove(eid.as_str())
-                    {
-                        found.insert((facet_id.clone(), eid.clone()), day.clone());
+                if remaining
+                    .iter()
+                    .any(|eid| !is_person_by_id.get(eid).copied().unwrap_or(true))
+                {
+                    for token in entity_resolver.resolve_record(facet_dir, &day, record) {
+                        let resolved_id = if remaining.contains(token.as_str()) {
+                            Some(token)
+                        } else {
+                            unique_names
+                                .and_then(|map| map.get(&fold_literal(&token)))
+                                .and_then(Option::as_ref)
+                                .filter(|eid| remaining.contains(eid.as_str()))
+                                .cloned()
+                        };
+                        let Some(eid) = resolved_id else {
+                            continue;
+                        };
+                        if is_person_by_id.get(&eid).copied().unwrap_or(true) {
+                            continue;
+                        }
+                        if remaining.remove(eid.as_str()) {
+                            found.insert((facet_id.clone(), eid), day.clone());
+                        }
                     }
                 }
                 if remaining.is_empty() {
@@ -5628,6 +5722,7 @@ fn summarize_entity_activities(
 
     struct ScannedActivity {
         day: String,
+        facet_dir: String,
         sort_key: (String, String, i64, String),
         record: Map<String, Value>,
     }
@@ -5676,6 +5771,7 @@ fn summarize_entity_activities(
                     .or_default()
                     .push(ScannedActivity {
                         day: day.clone(),
+                        facet_dir: facet_dir.clone(),
                         sort_key,
                         record: row,
                     });
@@ -5687,6 +5783,11 @@ fn summarize_entity_activities(
     }
 
     let mut photo_cache = BTreeMap::new();
+    let mut entity_resolver =
+        crate::tools::activities::ActivityEntityResolver::new(journal_root, snapshot);
+    let page_has_non_person = page_entity_ids
+        .iter()
+        .any(|eid| !is_person_by_id.get(eid).copied().unwrap_or(true));
     let mut summaries: BTreeMap<String, EntityActivitySummary> = BTreeMap::new();
     for (day, mut day_items) in by_day {
         day_items.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
@@ -5750,26 +5851,29 @@ fn summarize_entity_activities(
                             .or_insert(rank);
                     }
                 }
-                for token in crate::tools::activities::activity_entities(&copy.record) {
-                    let resolved_id = if page_entity_ids.contains(token.as_str()) {
-                        Some(token)
-                    } else {
-                        name_lookup
-                            .get(&fold_literal(&token))
-                            .and_then(Option::as_ref)
-                            .filter(|eid| page_entity_ids.contains(eid.as_str()))
-                            .cloned()
-                    };
-                    let Some(eid) = resolved_id else {
-                        continue;
-                    };
-                    if is_person_by_id.get(&eid).copied().unwrap_or(true) {
-                        continue;
+                if page_has_non_person {
+                    for token in entity_resolver.resolve_record(&copy.facet_dir, &day, &copy.record)
+                    {
+                        let resolved_id = if page_entity_ids.contains(token.as_str()) {
+                            Some(token)
+                        } else {
+                            name_lookup
+                                .get(&fold_literal(&token))
+                                .and_then(Option::as_ref)
+                                .filter(|eid| page_entity_ids.contains(eid.as_str()))
+                                .cloned()
+                        };
+                        let Some(eid) = resolved_id else {
+                            continue;
+                        };
+                        if is_person_by_id.get(&eid).copied().unwrap_or(true) {
+                            continue;
+                        }
+                        best_rank
+                            .entry(eid)
+                            .and_modify(|r| *r = (*r).max(5))
+                            .or_insert(5);
                     }
-                    best_rank
-                        .entry(eid)
-                        .and_modify(|r| *r = (*r).max(5))
-                        .or_insert(5);
                 }
             }
             for (eid, rank) in best_rank {
@@ -8380,6 +8484,136 @@ mod literal_tests {
                 visible,
                 text.chars().take(MAX_SNIPPET_CHARS).collect::<String>()
             );
+        }
+    }
+
+    #[test]
+    fn count_distinct_result_days_counts_valid_unique_dates_only() {
+        assert_eq!(super::count_distinct_result_days(&[]), 0);
+        let rows = vec![
+            serde_json::json!({"date": "20260309"}),
+            serde_json::json!({"date": "20260309"}),
+            serde_json::json!({"date": "20260310"}),
+            serde_json::json!({"date": ""}),
+            serde_json::json!({"date": "not-a-day"}),
+            serde_json::json!({"title": "undated"}),
+        ];
+        assert_eq!(super::count_distinct_result_days(&rows), 2);
+    }
+
+    #[test]
+    fn search_non_summary_emits_truncation_metadata_and_exact_lookahead() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        for (day, seg) in [
+            ("20260309", "090000_300"),
+            ("20260309", "100000_300"),
+            ("20260310", "090000_300"),
+        ] {
+            let tdir = root
+                .join("chronicle")
+                .join(day)
+                .join("desk")
+                .join(seg)
+                .join("talents");
+            std::fs::create_dir_all(&tdir).unwrap();
+            std::fs::write(
+                tdir.join("audio.md"),
+                format!("lantern rehearsal note on {day} {seg}\n"),
+            )
+            .unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+        let conn = "bearer:search-meta-unit";
+        crate::permissions::PermissionStore::open(root)
+            .set_permission(
+                conn,
+                crate::permissions::ReadPermission {
+                    categories: vec!["transcripts".to_owned()],
+                    scope: crate::permissions::ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+
+        // Page 1 of 2 (limit 2 on 3 hits across 2 days): has_more + truncated.
+        let p1 = super::run_mcp_probe(
+            root,
+            conn,
+            "search",
+            &serde_json::json!({"query": "lantern", "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(p1["returned"], 2);
+        assert!(p1["days_returned"].as_u64().unwrap() >= 1);
+        assert_eq!(p1["has_more"], true);
+        assert_eq!(p1["truncated"], true);
+        let cursor = p1["next_cursor"].as_str().unwrap().to_owned();
+
+        // Page 2 exhausts remaining 1 hit: has_more false, next_cursor null, truncated omitted.
+        let p2 = super::run_mcp_probe(
+            root,
+            conn,
+            "search",
+            &serde_json::json!({"query": "lantern", "limit": 2, "cursor": cursor}),
+        )
+        .unwrap();
+        assert_eq!(p2["returned"], 1);
+        assert_eq!(p2["days_returned"], 1);
+        assert_eq!(p2["has_more"], false);
+        assert!(p2["next_cursor"].is_null());
+        assert!(p2.get("truncated").is_none());
+
+        // Exact limit boundary (limit 3 on 3 hits): has_more false, truncated omitted.
+        let exact = super::run_mcp_probe(
+            root,
+            conn,
+            "search",
+            &serde_json::json!({"query": "lantern", "limit": 3}),
+        )
+        .unwrap();
+        assert_eq!(exact["returned"], 3);
+        assert_eq!(exact["days_returned"], 2);
+        assert_eq!(exact["has_more"], false);
+        assert!(exact["next_cursor"].is_null());
+        assert!(exact.get("truncated").is_none());
+
+        // dedup: "day" exact-day boundary (2 distinct days at limit 2): has_more false, truncated omitted.
+        let by_day = super::run_mcp_probe(
+            root,
+            conn,
+            "search",
+            &serde_json::json!({"query": "lantern", "dedup": "day", "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(by_day["returned"], 2);
+        assert_eq!(by_day["days_returned"], 2);
+        assert_eq!(by_day["has_more"], false);
+        assert!(by_day["next_cursor"].is_null());
+        assert!(by_day.get("truncated").is_none());
+
+        // compact: true carries the same metadata.
+        let compact = super::run_mcp_probe(
+            root,
+            conn,
+            "search",
+            &serde_json::json!({"query": "lantern", "compact": true, "limit": 2}),
+        )
+        .unwrap();
+        assert_eq!(compact["returned"], 2);
+        assert_eq!(compact["has_more"], true);
+        assert_eq!(compact["truncated"], true);
+
+        // summary: true omits all four fields.
+        let summary = super::run_mcp_probe(
+            root,
+            conn,
+            "search",
+            &serde_json::json!({"query": "lantern", "summary": true}),
+        )
+        .unwrap();
+        for key in ["returned", "days_returned", "has_more", "truncated"] {
+            assert!(summary.get(key).is_none(), "summary unexpectedly had {key}");
         }
     }
 }

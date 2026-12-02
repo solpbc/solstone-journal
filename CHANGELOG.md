@@ -25,6 +25,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Cloudflare's older certificates for every solstone.me address expired by November 30, 2026, so any certificate for a solstone.me address now would be a new one, which would normally show in public certificate logs. the agents page no longer mentions them.
 - the import page on android and iphone development journals no longer has a Plaud row.
 - when a connected agent reads notes about a person or project, it now receives up to 100 notes per page, newest first by default, and can ask for oldest first or page through more notes.
+- when a connected agent searches your journal, each page now says how many results and how many days it returned, whether more results are available, and when the page is cut short.
+- when a connected agent lists activities, reads a week, or lists people and projects with summaries, it now finds books, projects and other entities on older activity records from their segments and combines entities across all allowed facets a moment belongs to.
 
 ### Fixed
 
