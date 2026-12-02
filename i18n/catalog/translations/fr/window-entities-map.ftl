@@ -952,13 +952,13 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = l’entité n’est plus dans ton journal.
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ton journal a besoin d’au moins une facette non masquée.
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ton journal a besoin d’au moins une facette active.
 
 journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ce qui sera effacé pour cette entité :
 
 journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ce qui sera déplacé pour cette entité :
 
-journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = déplacer vers la corbeille
+journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = mettre à la corbeille
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = ouvrir la corbeille
 
@@ -2000,7 +2000,7 @@ journal.window.entities.title.delete.this.entity = supprimer cette entité ?
 
 journal.window.entities.title.erase.this.entity.now = effacer cette entité maintenant ?
 
-journal.window.entities.title.moved.to.the.trash = déplacé dans la corbeille
+journal.window.entities.title.moved.to.the.trash = mise à la corbeille effectuée
 
 journal.window.entities.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 
@@ -2140,7 +2140,7 @@ journal.window.entities.visible.text.attaching = association en cours…
 
 journal.window.entities.visible.text.cancel = annuler
 
-journal.window.entities.visible.text.clear.selection = annuler la sélection
+journal.window.entities.visible.text.clear.selection = désélectionner
 
 journal.window.entities.visible.text.comma.separated.list.of.alternative.names = autres noms pour la transcription audio, séparés par des virgules
 
@@ -2396,7 +2396,7 @@ journal.window.facets.activities.copy.now = maintenant
 
 journal.window.facets.activities.copy.people.loading = chargement des personnes de ton journal…
 
-journal.window.facets.activities.copy.person.search = trouver une personne
+journal.window.facets.activities.copy.person.search = rechercher une personne
 
 journal.window.facets.activities.copy.reason.other = masquée
 
@@ -2604,7 +2604,7 @@ journal.window.facets.activities.response.error.detail.each.line.names.its.strea
 
 journal.window.facets.activities.response.error.detail.facet.must.not.be.empty = le champ facet ne doit pas être vide
 
-journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = Format du mois invalide, format attendu { $slot1 }
+journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = Format du mois invalide, format attendu : { $slot1 }
 
 journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of = lines doit être une liste de lignes
 
@@ -2650,7 +2650,7 @@ journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.re
 
 journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = impossible d’utiliser ce mois.
 
-journal.window.facets.activities.response.error.message.that.request.didn.t.finish = la demande n’a pas abouti.
+journal.window.facets.activities.response.error.message.that.request.didn.t.finish = cette demande n’a pas abouti.
 
 journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = cet élément ne fait partie d’aucun groupe.
 
@@ -2748,7 +2748,7 @@ journal.window.facets.activities.window.explanation.tell.your.journal.in.your.ow
 
 journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = ça a changé depuis l’affichage. voici où ça en est.
 
-journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = cette personne ne peut pas être choisie. choisis quelqu’un d’autre ou une personne inconnue.
+journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = impossible de choisir cette personne. choisis-en une autre ou quelqu’un que tu ne connais pas.
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = ton journal ajoute des activités à mesure qu’il traite ce que tu as partagé.
 
@@ -2770,7 +2770,7 @@ journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticke
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = oui, la lecture était en cours
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = tu as masqué les données du corps pour ce jour
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = tu as masqué les données du corps de ce jour
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = tu as indiqué qu’un enregistrement ou une vidéo était en cours de lecture
 
@@ -2804,9 +2804,9 @@ journal.window.facets.awareness.response.error.message.that.json.request.couldn.
 
 journal.window.facets.awareness.response.error.message.that.part.of.your.journal.couldn = cette partie de ton journal est introuvable.
 
-journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = la demande n’a pas abouti.
+journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = cette demande n’a pas abouti.
 
-journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = la demande ne contenait aucune donnée.
+journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = cette demande ne contenait pas de données.
 
 journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = Une opération de contexte est déjà en cours.
 
@@ -2986,7 +2986,7 @@ journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }
 
 journal.window.facets.curation.response.candidate.preview.status = aperçu de la suggestion impossible avec l’état{ $slot1 }{ $status }
 
-journal.window.facets.curation.response.copy.action.failed = la demande a échoué. réessaie.
+journal.window.facets.curation.response.copy.action.failed = l’action n’a pas abouti. réessaie.
 
 journal.window.facets.curation.response.copy.ambiguity.body = quelle entrée correspond à "{ $slot1 }" ?
 
@@ -3362,7 +3362,7 @@ journal.window.facets.curation.window.explanation.possible.duplicate.speaker.nam
 
 journal.window.facets.curation.window.explanation.saved.for.some.activities = enregistré pour certaines activités
 
-journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = la demande a échoué. réessaie.
+journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = l’action n’a pas abouti. réessaie.
 
 journal.window.facets.curation.window.explanation.the.names.have.little.in.common = les noms ont peu en commun
 
@@ -3571,6 +3571,12 @@ journal.window.facets.experiences.error.finish.request = ton journal n’a pas p
 journal.window.facets.experiences.error.finish.signing.out = ton journal n’a pas pu terminer la déconnexion.
 
 journal.window.facets.experiences.error.forget.sign = ton journal n’a pas pu oublier ta connexion.
+
+journal.window.facets.experiences.error.group.choose.space = ce groupe répertorie plusieurs espaces de souvenirs partagés. utilise le lien de l’espace que tu veux.
+
+journal.window.facets.experiences.error.group.no.listing = ce groupe n’a encore répertorié aucun espace de souvenirs partagés.
+
+journal.window.facets.experiences.error.group.sign.in = reconnecte-toi à Atmosphere pour que ton journal puisse vérifier qui a accès aux souvenirs de ce groupe.
 
 journal.window.facets.experiences.error.invalid.experience.time = heure de l’expérience invalide.
 
@@ -4417,9 +4423,9 @@ journal.window.map.count.area = { $quantity ->
     }
 
 journal.window.map.count.day = { $quantity ->
-        [one] { $count } jour
-        [many] { $count } de jours
-       *[other] { $count } jours
+    [one] { $count } jour
+    [many] { $count } de jours
+    *[other] { $count } jours
     }
 
 journal.window.map.count.night = { $quantity ->
@@ -4480,23 +4486,23 @@ journal.window.map.device.from.android.tablet = de ta tablette android
 
 journal.window.map.device.from.android.tablet.named = de ta tablette android ({ $device_name })
 
-journal.window.map.device.from.ipad = de ton ipad
+journal.window.map.device.from.ipad = depuis ton ipad
 
 journal.window.map.device.from.ipad.named = de ton ipad ({ $device_name })
 
-journal.window.map.device.from.iphone = de ton iphone
+journal.window.map.device.from.iphone = depuis ton iphone
 
 journal.window.map.device.from.iphone.named = de ton iphone ({ $device_name })
 
-journal.window.map.device.from.phone = de ton téléphone
+journal.window.map.device.from.phone = depuis ton téléphone
 
 journal.window.map.device.from.phone.named = de ton téléphone ({ $device_name })
 
-journal.window.map.device.from.tablet = de ta tablette
+journal.window.map.device.from.tablet = depuis ta tablette
 
 journal.window.map.device.from.tablet.named = de ta tablette ({ $device_name })
 
-journal.window.map.device.from.watch = de ta montre
+journal.window.map.device.from.watch = depuis ta montre
 
 journal.window.map.device.from.watch.named = de ta montre ({ $device_name })
 

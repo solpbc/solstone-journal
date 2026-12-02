@@ -1170,7 +1170,7 @@ journal.cli.doctor.sync.io = échec de { $operation } pour { $path } : { $reaso
 
 journal.cli.doctor.sync.kind.blockdevice = périphérique bloc
 
-journal.cli.doctor.sync.kind.characterdevice = périphérique caractère
+journal.cli.doctor.sync.kind.characterdevice = périphérique à caractères
 
 journal.cli.doctor.sync.kind.directory = répertoire
 
@@ -1690,7 +1690,7 @@ journal.cli.host.health.queue.hold = { $space_2 }queue-hold { $reason } { $detai
 
 journal.cli.host.health.rfdetr.assets = La détection d’objets fonctionne en mode dégradé, car les ressources RF-DETR sont indisponibles. Les descriptions de l’écran continuent. Utilise "{ $command }" pour vérifier ou réparer les ressources RF-DETR.
 
-journal.cli.host.health.rfdetr.package = détection d’objets indisponible. Répare ou réinstalle ton journal.
+journal.cli.host.health.rfdetr.package = la détection d’objets est indisponible. répare ou réinstalle ton journal.
 
 journal.cli.host.health.rfdetr.ready = le moteur et le modèle de détection d’objets rf-detr.cpp sont prêts
 

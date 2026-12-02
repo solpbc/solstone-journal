@@ -194,7 +194,7 @@ journal.window.agents.button.label.set.up.solstone.me = configurer solstone.me �
 
 journal.window.agents.button.label.show.all = tout afficher
 
-journal.window.agents.button.label.show.older = afficher les plus anciens
+journal.window.agents.button.label.show.older = afficher les éléments plus anciens
 
 journal.window.agents.button.label.trust.it.again = lui faire à nouveau confiance
 
@@ -654,7 +654,7 @@ journal.window.agents.option.label.any.way = tous les modes de connexion
 
 journal.window.agents.option.label.only.facets.you.choose = uniquement les facettes que tu choisis
 
-journal.window.agents.option.label.your.whole.journal = l’ensemble de ton journal
+journal.window.agents.option.label.your.whole.journal = tout ton journal
 
 journal.window.agents.page.heading.agents = agents
 
@@ -902,7 +902,7 @@ journal.window.agents.status.text.activity.could.not.be.read = impossible de lir
 
 journal.window.agents.status.text.agents.could.not.open = impossible d’ouvrir les agents.
 
-journal.window.agents.status.text.an.earlier.agent = un ancien agent
+journal.window.agents.status.text.an.earlier.agent = un agent précédent
 
 journal.window.agents.status.text.checking = vérification en cours…
 
@@ -994,11 +994,11 @@ journal.window.agents.title.delete.this.memory = supprimer ce souvenir ?
 
 journal.window.agents.title.erase.this.memory.now = effacer ce souvenir maintenant ?
 
-journal.window.agents.title.moved.to.the.trash = mis dans la corbeille
+journal.window.agents.title.moved.to.the.trash = mise à la corbeille effectuée
 
 journal.window.agents.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 
-journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = un agent garde tout ce qu’il a déjà lu.
+journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = ce qu’un agent a déjà lu reste de son côté.
 
 journal.window.agents.trash.copy.back.back = retour
 
@@ -1006,7 +1006,7 @@ journal.window.agents.trash.copy.cancel.cancel = annuler
 
 journal.window.agents.trash.copy.erase.now.erase.now = effacer maintenant
 
-journal.window.agents.trash.copy.move.to.trash.move.to.trash = mettre dans la corbeille
+journal.window.agents.trash.copy.move.to.trash.move.to.trash = mettre à la corbeille
 
 journal.window.agents.trash.copy.open.trash.open.trash = ouvrir la corbeille
 
@@ -1016,7 +1016,7 @@ journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 =
 
 journal.window.agents.trash.copy.recover.recover = récupérer
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = les résumés qui en découlent ailleurs dans ton journal restent et peuvent encore en parler.
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = les résumés qui en sont tirés ailleurs dans ton journal ne sont pas effacés et peuvent encore le mentionner.
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = les résumés qui en découlent ailleurs dans ton journal restent en place et peuvent encore en parler.
 
@@ -1238,7 +1238,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = ton journa
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = ton journal le fait tout seul. tu peux quitter cette page ; sur un téléphone, garde l’app ouverte et au premier plan.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = ton journal est toujours privé, à toi seul.
+journal.window.agents.visible.text.your.journal.is.always.private.only = ton journal est toujours privé, rien qu’à toi.
 
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = ton journal demande maintenant ton adresse à solstone.me.
 
@@ -1372,7 +1372,7 @@ journal.window.agents.window.explanation.your.server.s.public.ipv4.address = l�
 
 journal.window.agents.window.state.text.already.stored = déjà enregistré
 
-journal.window.agents.window.state.text.an.earlier.agent = un ancien agent
+journal.window.agents.window.state.text.an.earlier.agent = un agent précédent
 
 journal.window.agents.window.state.text.another.address = une autre adresse
 
@@ -1592,7 +1592,7 @@ journal.window.mcp.owner.diagnostic.token.write = impossible d’écrire dans le
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = ton journal, pas encore configuré
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = la marque de ton journal, indisponible pour le moment
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = la marque de ton journal, indisponible pour l’instant
 
 journal.window.network.accessible.name.close = fermer
 
@@ -1612,13 +1612,13 @@ journal.window.network.app.onoff.sub.byo.closed = activé, fermé aux appareils 
 
 journal.window.network.app.onoff.sub.hosted = activé, accessible de partout
 
-journal.window.network.brandlock.line = ton journal est toujours privé, à toi seul.
+journal.window.network.brandlock.line = ton journal est toujours privé, rien qu’à toi.
 
 journal.window.network.button.label.cancel.edit = annuler la modification
 
 journal.window.network.button.label.clear.your.name = effacer ton nom
 
-journal.window.network.button.label.forget = oublier
+journal.window.network.button.label.forget = dissocier
 
 journal.window.network.button.label.forget.this.device = oublier cet appareil
 
@@ -1644,7 +1644,7 @@ journal.window.network.computer.step.one = envoie le lien d’association ci-des
 
 journal.window.network.computer.step.two = choisis "ouvrir dans l’app solstone", ou colle le lien dans l’app solstone quand elle te le demande
 
-journal.window.network.connection.line.labels.connected.connected.now = connecté
+journal.window.network.connection.line.labels.connected.connected.now = connexion active
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = non connecté pour le moment
 
@@ -1700,7 +1700,7 @@ journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now =
 
 journal.window.network.delivery.group.labels.failing.not.adding.right.now = aucun ajout en ce moment
 
-journal.window.network.delivery.group.labels.never.nothing.added.yet = aucun ajout pour le moment
+journal.window.network.delivery.group.labels.never.nothing.added.yet = aucun ajout pour l’instant
 
 journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = inactif depuis un moment
 
@@ -1708,7 +1708,7 @@ journal.window.network.delivery.group.labels.recent.added.recently = ajout réce
 
 journal.window.network.delivery.group.labels.unknown.delivery.unavailable = acheminement indisponible
 
-journal.window.network.delivery.never = aucun ajout pour le moment
+journal.window.network.delivery.never = aucun ajout pour l’instant
 
 journal.window.network.delivery.pair.image = code QR d’association
 
@@ -1816,15 +1816,15 @@ journal.window.network.identity.id.label = identifiant du journal
 
 journal.window.network.local.network.agents.closes.note = ton journal se ferme à ces appareils si tu désactives l’option dans les agents.
 
-journal.window.network.local.network.agents.note = ton journal reste ouvert aux appareils sur ton réseau tant que "agents sur ton réseau" est activé.
+journal.window.network.local.network.agents.note = ton journal reste ouvert aux appareils de ton réseau tant que l’option "agents sur ton réseau" est activée.
 
 journal.window.network.local.network.agents.on = ton journal reste ouvert aux appareils sur ton réseau tant que "agents sur ton réseau" est activé. ton journal se ferme à ces appareils si tu désactives l’option dans les agents.
 
-journal.window.network.local.network.close.confirm = fermer ton journal aux appareils sur ton réseau ? tous les appareils connectés via ton réseau seront déconnectés.
+journal.window.network.local.network.close.confirm = fermer ton journal aux appareils de ton réseau ? tous les appareils actuellement connectés via ton réseau seront déconnectés.
 
-journal.window.network.local.network.close.cta = fermer aux appareils sur ton réseau
+journal.window.network.local.network.close.cta = fermer aux appareils de ton réseau
 
-journal.window.network.local.network.failed = impossible de modifier l’accès à ton journal pour les appareils sur ton réseau. réessaie.
+journal.window.network.local.network.failed = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
 
 journal.window.network.local.network.firewall.blocked = windows bloque l’accès à ton journal pour les appareils sur ton réseau.
 
@@ -1832,17 +1832,17 @@ journal.window.network.local.network.firewall.blocked.note = windows a une règl
 
 journal.window.network.local.network.firewall.note = si windows n’a rien demandé et qu’un appareil ne peut toujours pas accéder à ton journal, un choix précédent dans windows bloque peut-être journal. une personne disposant des droits d’administration peut autoriser journal dans { $windowsSecurity }, sous { $windowsPath }.
 
-journal.window.network.local.network.not.reachable = les appareils ne peuvent pas accéder à ton journal pour le moment.
+journal.window.network.local.network.not.reachable = les appareils ne peuvent pas accéder à ton journal pour l’instant.
 
-journal.window.network.local.network.open = ouvert aux appareils sur ton réseau
+journal.window.network.local.network.open = ouvert aux appareils de ton réseau
 
-journal.window.network.local.network.open.cta = ouvrir aux appareils sur ton réseau
+journal.window.network.local.network.open.cta = ouvrir aux appareils de ton réseau
 
 journal.window.network.local.network.open.note = les appareils sur le même réseau peuvent s’associer directement à ton journal.
 
 journal.window.network.local.network.other.devices.note = les appareils peuvent s’associer via ton réseau privé quand il est activé. ouvre ton journal aux appareils sur ton réseau pour les associer directement.
 
-journal.window.network.local.network.this.pc = fermé aux appareils sur ton réseau
+journal.window.network.local.network.this.pc = fermé aux appareils de ton réseau
 
 journal.window.network.local.network.this.pc.note = l’app solstone sur cet ordinateur peut toujours s’associer depuis "associer un appareil". un autre appareil peut aussi le faire dès que ton réseau privé est activé. pour associer un téléphone ou un autre ordinateur via ton propre réseau, ouvre-lui ton journal.
 
@@ -2096,13 +2096,13 @@ journal.window.network.visible.text.journal = journal
 
 journal.window.network.visible.text.last.added = dernier ajout
 
-journal.window.network.visible.text.last.check.in = dernier point de situation
+journal.window.network.visible.text.last.check.in = dernier contact
 
 journal.window.network.visible.text.last.journal.segment = dernier segment du journal
 
 journal.window.network.visible.text.leave.blank.to.use.the.device = laisse vide pour utiliser le nom indiqué par l’appareil, s’il en a fourni un.
 
-journal.window.network.visible.text.loading.devices = chargement des appareils…
+journal.window.network.visible.text.loading.devices = chargement des appareils en cours…
 
 journal.window.network.visible.text.mark = marque
 
@@ -2148,7 +2148,7 @@ journal.window.network.window.state.text.device.type = type d’appareil
 
 journal.window.network.window.state.text.failed.to.unpair = Impossible de dissocier
 
-journal.window.network.window.state.text.nothing.yet = rien pour le moment
+journal.window.network.window.state.text.nothing.yet = rien pour l’instant
 
 journal.window.network.window.state.text.reported.name = nom indiqué
 
@@ -2156,9 +2156,9 @@ journal.window.network.window.state.text.setting.up.your.private.network = confi
 
 journal.window.network.window.state.text.this.device = cet appareil
 
-journal.window.oauth.callback.failure = la connexion n’a pas abouti. retourne à ton journal et réessaie
+journal.window.oauth.callback.failure = la connexion n’a pas abouti. reviens à ton journal et réessaie
 
-journal.window.oauth.callback.success = connexion établie. tu peux fermer cet onglet et retourner à ton journal
+journal.window.oauth.callback.success = connexion établie. tu peux fermer cet onglet et revenir à ton journal
 
 journal.window.oauth.cancel.after.code = tu as changé d’avis ? ferme cet onglet. rien n’est connecté et ce code ne fonctionnera plus.
 
@@ -2248,7 +2248,7 @@ journal.window.oauth.scope.required.after.code = choisis l’ensemble de ton jou
 
 journal.window.oauth.scope.required.before.code = choisis l’ensemble de ton journal ou uniquement les facettes de ton choix, ainsi qu’au moins un type de contenu. ton code n’a pas été utilisé. saisis-le de nouveau ci-dessous.
 
-journal.window.oauth.scope.whole = l’ensemble de ton journal
+journal.window.oauth.scope.whole = tout ton journal
 
 journal.window.oauth.scope.whole.detail = tout ce que ton journal contient maintenant et tout ce qui s’y ajoutera, y compris les facettes que tu créeras.
 
@@ -2336,7 +2336,7 @@ journal.window.stats.backlog.scope = les 30 derniers jours
 
 journal.window.stats.backlog.stuck.badge = bloqué
 
-journal.window.stats.backlog.stuck.description = le journal réessaie automatiquement certains jours. d’autres nécessitent ton aide. chaque jour affiche son état actuel.
+journal.window.stats.backlog.stuck.description = certains jours sont relancés automatiquement ; d’autres ont besoin de ton aide. chacun affiche son état.
 
 journal.window.stats.backlog.stuck.heading = jours où ton aide est nécessaire
 
@@ -2352,7 +2352,7 @@ journal.window.stats.backlog.unfinished.one.day = { $quantity ->
    *[other] impossible de terminer le traitement de { $count } activités du { $oldest_day } →
     }
 
-journal.window.stats.backlog.unknown = on ne sait pas si ton journal est à jour en ce moment.
+journal.window.stats.backlog.unknown = impossible de savoir si ton journal est à jour pour l’instant.
 
 journal.window.stats.backlog.work.remaining = travail restant
 
@@ -2394,7 +2394,7 @@ journal.window.stats.chart.hours.tip = { $day } - Audio : { $audio } h, Écran
 
 journal.window.stats.chart.hours.tip.disk = { $day } - Audio : { $audio } h, Écran : { $screen } h, Disque : { $storage }
 
-journal.window.stats.chart.hours.value = { $hours } h
+journal.window.stats.chart.hours.value = { $hours } h
 
 journal.window.stats.chart.inspection.caption = jour{ $slot1 }
 
@@ -2444,7 +2444,7 @@ journal.window.stats.page.heading.stats = statistiques
 
 journal.window.stats.pending.stats = tes statistiques ne sont pas encore prêtes. reviens dans un instant.
 
-journal.window.stats.progress.audio = traitement de l’audio
+journal.window.stats.progress.audio = traitement audio
 
 journal.window.stats.progress.count.pending = { $quantity ->
     [one] { $count } en attente
@@ -2468,7 +2468,7 @@ journal.window.stats.repair.heading = éléments à traiter
 
 journal.window.stats.repair.thinking = contenu en attente de réflexion
 
-journal.window.stats.response.invalid.day.detail = Format du jour invalide
+journal.window.stats.response.invalid.day.detail = Format de date non valide
 
 journal.window.stats.response.invalid.day.error = impossible d’utiliser ce jour.
 
@@ -2826,7 +2826,7 @@ journal.window.thinking.confidential.off.receipt.pause = le traitement confident
 
 journal.window.thinking.confidential.open.portal = ouvrir le portail des services
 
-journal.window.thinking.confidential.status.unreachable = inaccessible
+journal.window.thinking.confidential.status.unreachable = injoignable
 
 journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached = une limite d’utilisation de ChatGPT a été atteinte. vérifie l’utilisation et les limites de l’app dans les paramètres de ChatGPT.
 
@@ -3026,11 +3026,11 @@ journal.window.thinking.copy.model.id = identifiant du modèle
 
 journal.window.thinking.copy.needs.attention = à vérifier
 
-journal.window.thinking.copy.no.content.is.retained.no.human = aucun contenu conservé · aucun examen humain · rien utilisé pour l’entraînement
+journal.window.thinking.copy.no.content.is.retained.no.human = aucun contenu n’est conservé · personne ne l’examine · rien ne sert à l’entraînement
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = tu n’es pas sur l’ordinateur de ton journal ?
 
-journal.window.thinking.copy.not.ready = pas prêt
+journal.window.thinking.copy.not.ready = pas encore disponible
 
 journal.window.thinking.copy.not.thinking.yet = réflexion pas encore commencée
 
@@ -3178,7 +3178,7 @@ journal.window.thinking.copy.transcribe.audio.on.the.service = transcrire l’au
 
 journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = la transcription est en attente. rien n’est envoyé tant que ton journal n’a pas vérifié le service. ton audio reste sur ton appareil et sera transcrit après la vérification.
 
-journal.window.thinking.copy.try.checking.again.in.a.moment = réessaie la vérification dans un instant.
+journal.window.thinking.copy.try.checking.again.in.a.moment = réessaie dans un instant.
 
 journal.window.thinking.copy.try.setup.again = recommencer la configuration
 
@@ -3310,7 +3310,7 @@ journal.window.thinking.error.generic = un problème est survenu - réessaie. s�
 
 journal.window.thinking.error.save = impossible d’enregistrer ces paramètres. réessaie. si le problème persiste, consulte le tableau de bord de santé.
 
-journal.window.thinking.error.status.generic = un problème est survenu. réessaie. si le problème persiste, vérifie l’état du journal.
+journal.window.thinking.error.status.generic = un problème est survenu. réessaie. si le problème persiste, vérifie l’état de ton journal.
 
 journal.window.thinking.error.status.save = impossible d’enregistrer ces paramètres. réessaie. si le problème persiste, vérifie l’état du journal.
 
@@ -3414,7 +3414,7 @@ journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 
 
 journal.window.thinking.lane.check.failed.keep.active = impossible de vérifier la configuration locale. tu peux toujours utiliser { $active_lane }.
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = aucun contenu conservé · aucun examen humain · rien utilisé pour l’entraînement
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = aucun contenu n’est conservé · personne ne l’examine · rien ne sert à l’entraînement
 
 journal.window.thinking.lane.current.can.continue = tu peux toujours utiliser { $active_lane }.
 
@@ -3530,7 +3530,7 @@ journal.window.thinking.notice.finish.local.setup.before.turning.on = termine la
 
 journal.window.thinking.notice.local.thinking.will.stay.in.your = la réflexion locale restera dans ton journal une fois le modèle prêt.
 
-journal.window.thinking.notice.try.checking.again.in.a.moment = réessaie la vérification dans un instant.
+journal.window.thinking.notice.try.checking.again.in.a.moment = réessaie dans un instant.
 
 journal.window.thinking.notice.you.re.pointed.at.your.own = ton propre point de terminaison est sélectionné. efface-le pour exécuter le modèle intégré
 
@@ -4128,11 +4128,11 @@ journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires
 
 journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = cette demande ne contenait pas de données.
 
-journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = impossible d’enregistrer ce réglage, car une valeur était invalide.
+journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = impossible d’enregistrer ce paramètre, car une valeur était invalide.
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = cette URL doit commencer par http:// ou https:// et indiquer un hôte.
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = impossible d’enregistrer ces paramètres pour le moment, car ils étaient utilisés. réessaie dans un instant.
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = une autre opération utilise ces paramètres. impossible de les enregistrer pour l’instant. réessaie dans un instant.
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = la valeur doit être une chaîne de caractères
 
@@ -4342,7 +4342,7 @@ journal.window.thinking.window.state.text.endpoint.cleared = point de terminaiso
 
 journal.window.thinking.window.state.text.endpoint.saved = point de terminaison enregistré
 
-journal.window.thinking.window.state.text.entity.detection = détection des entités
+journal.window.thinking.window.state.text.entity.detection = détection d’entités
 
 journal.window.thinking.window.state.text.entity.facts = faits sur les entités
 
@@ -4350,7 +4350,7 @@ journal.window.thinking.window.state.text.just.now = à l’instant
 
 journal.window.thinking.window.state.text.not.active = inactif
 
-journal.window.thinking.window.state.text.not.ready = pas prêt
+journal.window.thinking.window.state.text.not.ready = pas encore disponible
 
 journal.window.thinking.window.state.text.not.yet = pas encore
 

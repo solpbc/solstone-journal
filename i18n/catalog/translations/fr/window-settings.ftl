@@ -20,7 +20,7 @@ journal.window.local.access.invalid.open = indique si l’accès local est ouver
 
 journal.window.local.access.link.expired = ce lien a déjà été utilisé ou a expiré.
 
-journal.window.local.access.save.failed = ton choix n’a pas pu être enregistré. réessaie.
+journal.window.local.access.save.failed = impossible d’enregistrer ton choix. réessaie.
 
 journal.window.local.access.unavailable = ce réglage exige la connexion privée de ton journal sur cet ordinateur. elle est inactive. l’accès local reste ouvert jusqu’à ce qu’elle soit active.
 
@@ -196,7 +196,7 @@ journal.window.settings.button.label.build.the.list = lister les fichiers d’or
 
 journal.window.settings.button.label.cancel = annuler
 
-journal.window.settings.button.label.change = changer
+journal.window.settings.button.label.change = modifier
 
 journal.window.settings.button.label.check.now = vérifier maintenant
 
@@ -258,7 +258,7 @@ journal.window.settings.button.label.use.emoji.instead = utiliser un emoji à la
 
 journal.window.settings.button.label.vision = vision
 
-journal.window.settings.clues.add.add.back = rajouter
+journal.window.settings.clues.add.add.back = ajouter à nouveau
 
 journal.window.settings.clues.add.already.here = déjà dans { $facet_name }
 
@@ -614,7 +614,7 @@ journal.window.settings.config.detail.unknown.section = Section inconnue :{ $sl
 
 journal.window.settings.consent.facet.delete.copy.back.back = retour
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = une autre opération la modifie en ce moment. réessaie dans une minute.
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = une autre modification est en cours. réessaie dans une minute.
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = supprimer cette facette
 
@@ -750,7 +750,7 @@ journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = cet
 
 journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = la clé B2 de ton journal ne peut pas supprimer de fichiers. B2 a masqué les copies. Elles restent dans ton bucket jusqu’à ce que tu les supprimes ou qu’une règle de cycle de vie efface les fichiers masqués.
 
-journal.window.settings.consent.trash.copy.imported.things.you.imported = ce que tu as importé
+journal.window.settings.consent.trash.copy.imported.things.you.imported = les éléments que tu as importés
 
 journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = l’import de cet élément n’est plus dans ton journal. tu ne peux donc pas le récupérer.
 
@@ -778,7 +778,7 @@ journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these
 
 journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = tu ne peux pas récupérer cet élément tant qu’un autre fichier occupe sa place dans le segment.
 
-journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = leurs médias d’origine qui sont dans la corbeille sont effacés avec eux.
+journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = leurs médias d’origine dans la corbeille sont effacés avec eux.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ses médias d’origine qui sont dans la corbeille sont effacés avec lui.
 
@@ -792,7 +792,7 @@ journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and
 
 journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = son segment et tout ce qui en a été tiré restent en place.
 
-journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = autres éléments dans ton journal
+journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = les autres éléments de ton journal
 
 journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = choisis un nombre de 1 à 30.
 
@@ -856,7 +856,7 @@ journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = les résumés qui en sont tirés ailleurs dans ton journal restent et peuvent encore les mentionner.
 
-journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = les résumés qui en sont tirés ailleurs dans ton journal restent et peuvent encore le mentionner.
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = les résumés qui en sont tirés ailleurs dans ton journal ne sont pas effacés et peuvent encore le mentionner.
 
 journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = le retrait des éléments effacés dans tes sauvegardes s’est interrompu. ton journal le reprend de lui-même.
 
@@ -888,7 +888,7 @@ journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.
 
 journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = ton journal n’accède pas à ton stockage de sauvegarde pour l’instant. il continue d’essayer.
 
-journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = la sauvegarde est en pause. cela se fera quand tu la reprendras.
+journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = la sauvegarde est en pause. cette action aura lieu quand tu la reprendras.
 
 journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = récupère d’abord les segments et imports dont les données vocales ont été effacées. ils sont dans la corbeille.
 
@@ -1418,7 +1418,7 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = une autre opération utilise les paramètres
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = les paramètres sont utilisés par une autre opération. réessaie dans un instant.
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = une autre opération utilise ces paramètres. impossible de les enregistrer pour l’instant. réessaie dans un instant.
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = un problème est survenu. réessaie. si le problème persiste, consulte le tableau de bord de l’état du système
 
@@ -1428,7 +1428,7 @@ journal.window.settings.http.facet.not.found.facet.not.found = Facette introuvab
 
 journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = cette facette n’est pas dans ton journal.
 
-journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = une valeur non valide empêche d’enregistrer ce paramètre.
+journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = impossible d’enregistrer ce paramètre, car une valeur était invalide.
 
 journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = impossible d’utiliser l’une de ces valeurs.
 
@@ -1464,7 +1464,7 @@ journal.window.settings.link.label.confidential.setup = configuration du traitem
 
 journal.window.settings.link.label.facets = facettes
 
-journal.window.settings.link.label.open.export = ouvrir l’export
+journal.window.settings.link.label.open.export = ouvrir l’exportation
 
 journal.window.settings.link.label.set.up.your.voice.first = configure d’abord ta voix
 
@@ -1690,7 +1690,7 @@ journal.window.settings.plaud.response.audio.not.ready = un enregistrement dans 
 
 journal.window.settings.plaud.response.auth = { $provider } n’accepte plus cette connexion. reconnecte-toi pour continuer.
 
-journal.window.settings.plaud.response.busy = ton journal vérifie déjà { $provider }. réessaie à la fin de la vérification.
+journal.window.settings.plaud.response.busy = ton journal vérifie déjà { $provider }. réessaie une fois la vérification terminée.
 
 journal.window.settings.plaud.response.callback.invalid = ce n’est pas l’adresse de connexion de { $provider }. copie l’adresse complète dans la barre de ton navigateur et réessaie.
 
@@ -2702,7 +2702,7 @@ journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = fichi
 
 journal.window.settings.removal.kind.fallback.label.something.else = autre élément
 
-journal.window.settings.removal.kind.import.import = import
+journal.window.settings.removal.kind.import.import = importation
 
 journal.window.settings.removal.kind.memory.memory.an.agent.saved = souvenir enregistré par un agent
 
@@ -2720,9 +2720,9 @@ journal.window.settings.removal.kind.workout.workout = séance d’entraînement
 
 journal.window.settings.removal.response.action.failure = ton journal n’a pas pu terminer. recharge la corbeille pour vérifier.
 
-journal.window.settings.removal.response.busy = récupération ou effacement déjà en cours
+journal.window.settings.removal.response.busy = cet élément est déjà en cours de récupération ou d’effacement
 
-journal.window.settings.removal.response.finishing = c’est dans la corbeille, qui va terminer la mise de côté
+journal.window.settings.removal.response.finishing = l’élément est dans la corbeille. sa mise de côté est en cours.
 
 journal.window.settings.removal.response.gone = cet élément n’est plus dans la corbeille
 
@@ -2744,7 +2744,7 @@ journal.window.settings.removal.source.image.image = image
 
 journal.window.settings.removal.source.journal.archive.journal = journal
 
-journal.window.settings.removal.source.quick.quick.import = import rapide
+journal.window.settings.removal.source.quick.quick.import = importation rapide
 
 journal.window.settings.removal.source.recording.meeting.audio = audio de réunion
 
@@ -3124,7 +3124,7 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = ouvrir l’état du journal
+journal.window.settings.storage.originals.zero.byte.link = ouvrir la page d’état
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
         [one] { $count } segment a un fichier d’origine de 0 octet sur le disque.
@@ -3386,7 +3386,7 @@ journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity 
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = la corbeille est vide.
 
-journal.window.settings.trash.copy.loading.loading = chargement…
+journal.window.settings.trash.copy.loading.loading = chargement en cours…
 
 journal.window.settings.trash.copy.selectall.select.all = tout sélectionner
 
@@ -3448,7 +3448,7 @@ journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out
 
 journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = fichiers issus d’une fusion de facettes interrompue
 
-journal.window.settings.trash.kind.label.import.import = import
+journal.window.settings.trash.kind.label.import.import = importation
 
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = souvenir enregistré par un agent
 
@@ -3826,7 +3826,7 @@ journal.window.settings.visible.text.error.variant2 = erreur
 
 journal.window.settings.visible.text.errors = erreurs
 
-journal.window.settings.visible.text.export = export
+journal.window.settings.visible.text.export = exportation
 
 journal.window.settings.visible.text.faces.photos.clear.body = cela efface toutes les données des visages que ton journal a trouvés dans tes enregistrements de réunions et tes photos, les photos de profil que tu as choisies, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. cette action est irréversible.
 
@@ -3886,7 +3886,7 @@ journal.window.settings.visible.text.list.originals.for.removal.after.processing
 
 journal.window.settings.visible.text.lists.original.media.ready.for.removal = liste les médias d’origine prêts à être retirés selon tes paramètres de conservation.
 
-journal.window.settings.visible.text.loading = chargement…
+journal.window.settings.visible.text.loading = chargement en cours…
 
 journal.window.settings.visible.text.loading.settings = chargement des paramètres…
 
@@ -4072,7 +4072,7 @@ journal.window.settings.visible.text.you.can.change.both.later = tu peux modifie
 
 journal.window.settings.visible.text.your.browser.your.programs.and.the = ton navigateur, tes programmes et tes agents connectés continuent de fonctionner. les programmes exécutés comme service, sous un autre compte ou dans WSL ne pourront pas accéder à ton journal.
 
-journal.window.settings.visible.text.your.choice.could.not.be.saved = ton choix n’a pas pu être enregistré. réessaie.
+journal.window.settings.visible.text.your.choice.could.not.be.saved = impossible d’enregistrer ton choix. réessaie.
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = ton nom légal ou officiel complet
 
@@ -4140,9 +4140,9 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact doit êt
 
 journal.window.settings.vision.detail.unknown.category = Catégorie inconnue :{ $slot1 }{ $name }
 
-journal.window.sources.copy.empty.no.devices.are.paired.yet = aucun appareil associé pour l’instant.
+journal.window.sources.copy.empty.no.devices.are.paired.yet = aucun appareil n’est encore associé.
 
-journal.window.sources.copy.error.this.didn.t.load = impossible de charger ces données.
+journal.window.sources.copy.error.this.didn.t.load = impossible de charger ce contenu.
 
 journal.window.sources.copy.import.import.files.from.other.apps = importer des fichiers depuis d’autres apps
 
@@ -4544,7 +4544,7 @@ journal.window.sources.email.files.option.count = { $quantity ->
        *[other] { $count } fichiers
     }
 
-journal.window.sources.email.files.option.names = noms seulement
+journal.window.sources.email.files.option.names = noms uniquement
 
 journal.window.sources.email.files.option.names.desc = le nom de chaque fichier reste associé à son message. son contenu n’est pas lu.
 
@@ -5022,7 +5022,7 @@ journal.window.sources.folders.segments = { $quantity ->
        *[other] { $count } segments
     }
 
-journal.window.sources.lede.when.your.devices.last.added.something = la dernière fois que tes appareils ont ajouté quelque chose à ton journal.
+journal.window.sources.lede.when.your.devices.last.added.something = la dernière fois où chaque appareil a ajouté quelque chose à ton journal.
 
 journal.window.sources.months.label.april = avril
 
@@ -5062,7 +5062,7 @@ journal.window.sources.photos.attention.access.nodevice = l’accès aux photos 
 
 journal.window.sources.photos.attention.album = ton journal n’a pas pu confirmer quelles photos tu as prises sur { $device }. la synchronisation s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
 
-journal.window.sources.photos.attention.album.nodevice = ton journal n’a pas pu confirmer quelles photos tu as prises. la synchronisation s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
+journal.window.sources.photos.attention.album.nodevice = ton journal n’a pas pu confirmer quelles photos tu as prises. la synchronisation des photos s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
 
 journal.window.sources.photos.attention.restricted = une restriction désactive l’accès aux photos sur { $device }. aucune nouvelle photo ne peut arriver. les photos déjà dans ton journal y restent.
 
@@ -5120,7 +5120,7 @@ journal.window.sources.photos.bringing.status.active.link = suivre ou mettre en 
 
 journal.window.sources.photos.bringing.status.paused = le traitement de l’historique est en pause dans l’état du journal. les photos de { $device } sont toujours décrites à leur arrivée. les jours anciens attendent leur traitement.
 
-journal.window.sources.photos.bringing.status.paused.link = ouvrir l’état du journal
+journal.window.sources.photos.bringing.status.paused.link = ouvrir la page d’état
 
 journal.window.sources.photos.bringing.status.paused.nodevice = le traitement de l’historique est en pause dans l’état du journal. les photos sont toujours décrites à leur arrivée. les jours anciens attendent leur traitement.
 
@@ -5156,7 +5156,7 @@ journal.window.sources.photos.devices.multi = { $devices } · doublons ignorés 
 
 journal.window.sources.photos.error.action = l’action n’a pas abouti. réessaie.
 
-journal.window.sources.photos.error.load = impossible de charger ces données.
+journal.window.sources.photos.error.load = impossible de charger ce contenu.
 
 journal.window.sources.photos.estimate.gloss1 = chaque photo est décrite une fois pour que tu puisses la retrouver.
 
@@ -5356,7 +5356,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] pause à { $done } sur { $total } photos vérifiées. aucune autre photo n’arrive.
     }
 
-journal.window.sources.photos.row.paused.steady = en pause. aucune photo n’arrive.
+journal.window.sources.photos.row.paused.steady = en pause. aucune photo n’est reçue.
 
 journal.window.sources.photos.row.ready = active les photos dans l’app solstone sur ton iphone ou ton ipad pour analyser ta photothèque.
 
@@ -5414,6 +5414,12 @@ journal.window.sources.photos.scan.stat.earliest = élément vérifié le plus a
 
 journal.window.sources.photos.title = photos
 
+journal.window.sources.photos.transfer.kept = total des photos conservées de cette source
+
+journal.window.sources.photos.transfer.pending = en attente d’une décision de ton journal
+
+journal.window.sources.photos.transfer.received = copies reçues par ton journal pour les dates choisies
+
 journal.window.sources.photos.trash.modal.body = { $quantity ->
         [one] cette photo quitte ton journal et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là. la photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de cette photo cessent de l’inclure, et les résumés de son jour et de sa semaine quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner la photo. rien ne change dans ta photothèque. une photo supprimée ne revient pas lors d’une synchronisation ultérieure.
         [many] ces photos quittent ton journal et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
@@ -5468,7 +5474,7 @@ journal.window.sources.photos.widen.total = { $count } au total
 
 journal.window.sources.selective.action.cancel = annuler
 
-journal.window.sources.selective.action.disconnect = se déconnecter
+journal.window.sources.selective.action.disconnect = déconnecter
 
 journal.window.sources.selective.action.hide = masquer
 
@@ -5526,7 +5532,7 @@ journal.window.sources.selective.range.heading = d’avant aujourd’hui
 
 journal.window.sources.selective.range.none = rien d’avant aujourd’hui
 
-journal.window.sources.selective.range.one.year = la dernière année
+journal.window.sources.selective.range.one.year = les 12 derniers mois
 
 journal.window.sources.selective.range.six.months = les 6 derniers mois
 
@@ -5574,7 +5580,7 @@ journal.window.sources.switcher.aria.label = sources et imports
 
 journal.window.sources.switcher.lede = la dernière fois que tes appareils et tes synchronisations ont ajouté quelque chose à ton journal.
 
-journal.window.sources.switcher.tab.imports = imports
+journal.window.sources.switcher.tab.imports = importations
 
 journal.window.sources.syncs.empty.hint = { $plaud } et { $granola } s’affichent ici après connexion dans les paramètres.
 
@@ -5630,7 +5636,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = limite d’utilisation de ChatGPT atteinte. vérifie l’usage et les limites de l’app dans ses paramètres
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = une étape du traitement échoue à chaque fois. réessaie
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = une étape de traitement échoue à chaque tentative. réessaie
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = il manque un paramètre. vérifie la configuration de ton journal
 
@@ -5646,7 +5652,7 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = l�
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = réparation automatique en cours. reviens vérifier bientôt
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = connexion à ChatGPT interrompue. reconnecte-toi sur la page de réflexion
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = session ChatGPT fermée. reconnecte-toi sur la page de réflexion
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = le modèle d’IA a consacré toute sa réponse à la réflexion. essaie un autre modèle sur la page de réflexion
 

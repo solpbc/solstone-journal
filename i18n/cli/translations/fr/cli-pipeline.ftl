@@ -52,7 +52,7 @@ journal.cli.backup.config.teardown.recovery.write = impossible d’enregistrer l
 
 journal.cli.backup.config.unsupported.backend = type de stockage de sauvegarde non pris en charge
 
-journal.cli.backup.destination.backend.prefix = Le dépôt doit commencer par { $backend }: (par exemple { $example }).
+journal.cli.backup.destination.backend.prefix = Le dépôt doit commencer par { $backend } : (par exemple { $example }).
 
 journal.cli.backup.destination.hosted = { $company } exploite le stockage de ta sauvegarde. tu ne peux donc pas changer la destination ici. gère ce stockage dans le portail des services.
 
@@ -841,14 +841,14 @@ journal.cli.importer.body.apple.wrong.export = cette importation ne contient pas
 journal.cli.importer.body.days.hidden = { $quantity ->
     [one] { $count } jour de données du corps était masqué dans l’archive et reste masqué dans ce journal.
     [many] { $count } de jours de données du corps étaient masqués dans l’archive et restent masqués dans ce journal.
-   *[other] { $count } jours de données du corps étaient masqués dans l’archive et restent masqués dans ce journal.
-}
+    *[other] { $count } jours de données du corps étaient masqués dans l’archive et restent masqués dans ce journal.
+    }
 
 journal.cli.importer.body.facet.ask.existing = classer tes entraînements, ton sommeil et tes autres données du corps dans la facette que tu as nommée { $facet } ?
 
-journal.cli.importer.body.facet.ask.make.body = créer une facette pour tes entraînements, ton sommeil et tes autres données du corps ?
+journal.cli.importer.body.facet.ask.make.body = créer une facette corps pour tes entraînements, ton sommeil et tes autres données du corps ?
 
-journal.cli.importer.body.facet.ask.unmute = ta facette de données du corps est en sourdine. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
+journal.cli.importer.body.facet.ask.unmute = ta facette corps est en sourdine. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
     [one] si tu réponds oui, jusqu’à { $count } élément déjà affiché sur la page d’activités pourrait être déplacé depuis { $from }.
@@ -1398,9 +1398,9 @@ journal.cli.importer.text.unconfirmed = l’importation de texte a été enregis
 
 journal.cli.importer.timestamp.confirm = date et heure détectées : { $timestamp } ; relance avec --timestamp { $timestamp } ou --auto
 
-journal.cli.oauth.callback.failure = la connexion n’a pas abouti. retourne dans ton journal et réessaie
+journal.cli.oauth.callback.failure = la connexion n’a pas abouti. reviens à ton journal et réessaie
 
-journal.cli.oauth.callback.success = la connexion a réussi. tu peux fermer cet onglet et revenir à ton journal
+journal.cli.oauth.callback.success = connexion établie. tu peux fermer cet onglet et revenir à ton journal
 
 journal.cli.oauth.oura.callback.allowed = tu as donné ton autorisation dans Oura. tu peux fermer cet onglet ; le terminal t’indiquera quand la connexion sera active.
 
@@ -1466,7 +1466,7 @@ journal.cli.setup.clean.no.owned.path = aucun chemin sous contrôle
 
 journal.cli.setup.clean.outcome.already.complete = la désinstallation complète est déjà terminée
 
-journal.cli.setup.clean.outcome.cancelled = annulé
+journal.cli.setup.clean.outcome.cancelled = annulation effectuée
 
 journal.cli.setup.clean.outcome.complete = désinstallation complète terminée : { $removed } supprimés, { $already_absent } déjà absents, { $preserved } conservés, { $skipped } ignorés, { $failed } en échec
 
@@ -1480,7 +1480,7 @@ journal.cli.setup.clean.outcome.stopped.failed = la désinstallation complète s
 
 journal.cli.setup.clean.preflight.census.error = inventaire des identités d’installation illisible : { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = inventaire des identités d’installation illisible
+journal.cli.setup.clean.preflight.census.unreadable = l’inventaire des identités d’installation est illisible
 
 journal.cli.setup.clean.preflight.config.mismatch = le journal déclaré dans la configuration ne correspond pas à l’identité d’installation
 
@@ -1816,7 +1816,7 @@ journal.cli.think.argument.integer = argument { $option } : entier non valide
 
 journal.cli.think.argument.unknown = arguments non reconnus : { $argument }
 
-journal.cli.think.argument.value = argument { $option } : un argument attendu
+journal.cli.think.argument.value = l’option { $option } attend un argument
 
 journal.cli.think.cancelled = réflexion annulée
 
@@ -2950,7 +2950,7 @@ journal.cli.transcribe.error.writer.field.must.be.a.boolean = { $field } doit ê
 
 journal.cli.transcribe.error.writer.field.must.be.a.finite.number = { $field } doit être un nombre fini
 
-journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } doit être une chaîne
+journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } doit être une chaîne de caractères
 
 journal.cli.transcribe.error.writer.field.must.be.an.array = { $field } doit être un tableau
 
@@ -2970,7 +2970,7 @@ journal.cli.transcribe.error.writer.missing.required.field.key = champ obligatoi
 
 journal.cli.transcribe.error.writer.noisy.s.is.required.when.noisy.rms.is.present = { $code_noisy_s } est obligatoire si { $code_noisy_rms } est présent
 
-journal.cli.transcribe.error.writer.npz.cancelled = annulé
+journal.cli.transcribe.error.writer.npz.cancelled = annulation effectuée
 
 journal.cli.transcribe.error.writer.npz.count = { $code_npz } contient un nombre de membres inattendu
 
@@ -3130,7 +3130,7 @@ journal.cli.transcribe.feed.pool.lock = échec du verrouillage du groupe de pers
 
 journal.cli.transcribe.feed.pool.read = impossible de lire le groupe de personnes candidates : { $detail }
 
-journal.cli.transcribe.feed.pool.width = dimension du centroïde du groupe de personnes candidates incorrecte
+journal.cli.transcribe.feed.pool.width = la largeur du centroïde de l’ensemble de voix candidates ne correspond pas
 
 journal.cli.transcribe.feed.pool.write = impossible d’écrire le groupe de personnes candidates : { $detail }
 
@@ -3200,7 +3200,7 @@ journal.cli.transcribe.sound.helper.large = la réponse de ced a dépassé 64 Mi
 
 journal.cli.transcribe.sound.helper.missing = binaire auxiliaire ced manquant : { $path }
 
-journal.cli.transcribe.sound.helper.parent = l’exécutable en cours n’a pas de répertoire parent
+journal.cli.transcribe.sound.helper.parent = l’exécutable actuel n’a pas de répertoire parent
 
 journal.cli.transcribe.sound.helper.response = la réponse du programme auxiliaire ced n’était pas du JSON valide : { $detail }
 
@@ -3242,7 +3242,7 @@ journal.cli.transcribe.sound.windows.package.member = le contenu signé de l’a
 
 journal.cli.transcribe.sound.windows.package.parent = l’exécutable en cours n’a pas de répertoire conteneur
 
-journal.cli.transcribe.sound.windows.package.root = le répertoire bin du paquet n’a pas de racine de paquet
+journal.cli.transcribe.sound.windows.package.root = le répertoire bin n’a pas de racine de paquet
 
 journal.cli.transcribe.sound.windows.probe = le programme auxiliaire CED a renvoyé une réponse de vérification non valide
 

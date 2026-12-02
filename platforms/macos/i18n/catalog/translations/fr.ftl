@@ -70,13 +70,13 @@ journal.mac.devices.paired.heading = "{ $label }" peut maintenant accéder à to
 
 journal.mac.devices.paired.heading.unnamed = un nouvel appareil peut maintenant accéder à ton journal
 
-journal.mac.devices.paired.note = sur cet appareil, vérifie que la marque affichée est la même, puis réponds sur cet appareil. tu ne l’as pas associé ?
+journal.mac.devices.paired.note = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. tu ne l’as pas associé ?
 
-journal.mac.devices.paired.note.anywhere = sur cet appareil, vérifie que la marque affichée est la même, puis réponds sur cet appareil. il peut accéder à ton journal de n’importe où. tu ne l’as pas associé ?
+journal.mac.devices.paired.note.anywhere = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. il peut accéder à ton journal de n’importe où. tu ne l’as pas associé ?
 
 journal.mac.devices.paired.remove.failed = impossible de dissocier cet appareil. réessaie ou retire-le dans la section appareils.
 
-journal.mac.devices.paired.removed = appareil dissocié. il ne pourra accéder à ton journal qu’une fois associé de nouveau.
+journal.mac.devices.paired.removed = appareil dissocié. il ne peut plus accéder à ton journal tant qu’il n’est pas de nouveau associé.
 
 journal.mac.devices.paired.unpair = dissocier cet appareil
 
@@ -142,7 +142,7 @@ journal.mac.events.malformed = [événement mal formé] { $raw }
 
 journal.mac.events.ok = ok
 
-journal.mac.events.skip = ignorer
+journal.mac.events.skip = passer
 
 journal.mac.events.skipped = étape { $step } ignorée
 
@@ -254,7 +254,7 @@ journal.mac.runtime.journal.child.breaker.tripped = ton journal s’est arrêté
 
 journal.mac.runtime.journal.child.containment.unresolved = ton journal s’est arrêté et la fermeture de tous ses processus n’a pas pu être confirmée
 
-journal.mac.runtime.journal.drive.cannot.run = ton journal ne peut pas fonctionner sur ce disque, car ce dernier ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque formaté pour mac.
+journal.mac.runtime.journal.drive.cannot.run = ton journal ne peut pas fonctionner sur ce disque, car il ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque formaté pour mac.
 
 journal.mac.runtime.journal.materialize.failed = impossible de préparer l’environnement d’exécution du journal
 
@@ -414,7 +414,7 @@ journal.mac.setup.where.does.thinking.happen = où se passe la réflexion ?
 
 journal.mac.setup.where.does.thinking.happen.description = ton journal reste sur ce mac quel que soit ton choix. tu décides seulement où se fait la réflexion.
 
-journal.mac.setup.where.your.journal.lives = où réside ton journal
+journal.mac.setup.where.your.journal.lives = où se trouve ton journal
 
 journal.mac.setup.where.your.journal.lives.description = tout ce que garde ton journal reste dans ce dossier sur ce mac.
 

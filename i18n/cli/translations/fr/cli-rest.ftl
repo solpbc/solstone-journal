@@ -38,7 +38,7 @@ journal.cli.backfill.stream.directory = Impossible de lister le contenu du répe
 
 journal.cli.backfill.stream.encoding = le flux du segment ne peut pas être représenté en { $encoding } : { $path }
 
-journal.cli.brain.arguments.invalid = { $command } : erreur : arguments non valides
+journal.cli.brain.arguments.invalid = { $command } : erreur : arguments invalides
 
 journal.cli.brain.busy = Réflexion occupée : une vérification est déjà en cours
 
@@ -648,7 +648,7 @@ journal.cli.describe.pipeline.retry.io.allocate = impossible de créer la zone d
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = l’espace de noms de destination a changé avant la publication
 
-journal.cli.describe.pipeline.retry.io.file.kind = l’entrée n’est pas un fichier ordinaire
+journal.cli.describe.pipeline.retry.io.file.kind = l’élément n’est pas un fichier ordinaire
 
 journal.cli.describe.pipeline.retry.io.file.reparse = l’entrée est un point d’analyse
 
@@ -1306,7 +1306,7 @@ journal.cli.maintenance.list.status.divergent = divergent
 
 journal.cli.maintenance.list.status.missing = manquant
 
-journal.cli.maintenance.list.status.nothere = s.o.
+journal.cli.maintenance.list.status.nothere = sans objet
 
 journal.cli.maintenance.list.status.synced = synchronisé
 
@@ -2282,7 +2282,7 @@ journal.cli.speakers.backfill.error.not.found = opération de traitement rétroa
 
 journal.cli.speakers.backfill.error.scan = échec du balayage du traitement rétroactif : { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = l’identité configurée pour le propriétaire du journal n’est pas admise
+journal.cli.speakers.owner.voice.error.identity.invalid = l’identité configurée pour le propriétaire du journal n’est pas acceptée
 
 journal.cli.speakers.owner.voice.error.no.candidate = Aucune voix candidate disponible
 
@@ -2852,7 +2852,7 @@ journal.cli.talent.log.event.thinking = réflexion
 
 journal.cli.talent.log.event.tool = outil
 
-journal.cli.talent.log.event.updated = actualisé
+journal.cli.talent.log.event.updated = mis à jour
 
 journal.cli.talent.log.missing = Exécution de talent introuvable : { $run }
 

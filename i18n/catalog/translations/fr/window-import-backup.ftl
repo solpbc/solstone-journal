@@ -178,13 +178,13 @@ journal.window.backup.copy.action.labels.cancel = annuler
 
 journal.window.backup.copy.action.labels.change.destination = changer de destination
 
-journal.window.backup.copy.action.labels.check.cleanup = vérifier à nouveau
+journal.window.backup.copy.action.labels.check.cleanup = vérifier de nouveau
 
 journal.window.backup.copy.action.labels.cleanup.blocked = impossible de confirmer l’arrêt d’une tâche du journal. elle doit s’arrêter avant de poursuivre les opérations de sauvegarde.
 
 journal.window.backup.copy.action.labels.cleanup.checking = vérification de la disponibilité de la sauvegarde
 
-journal.window.backup.copy.action.labels.cleanup.contended = réessaie de vérifier dans un instant.
+journal.window.backup.copy.action.labels.cleanup.contended = réessaie dans un instant.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = opérations de sauvegarde en attente
 
@@ -222,7 +222,7 @@ journal.window.backup.copy.action.labels.understand = je comprends
 
 journal.window.backup.copy.action.labels.view.key = voir la clé de récupération
 
-journal.window.backup.copy.brand.lock = ton journal reste toujours privé, rien qu’à toi.
+journal.window.backup.copy.brand.lock = ton journal est toujours privé, rien qu’à toi.
 
 journal.window.backup.copy.confirm.escape = revoir la clé
 
@@ -420,7 +420,7 @@ journal.window.backup.copy.management.status.labels.retention = conservation
 
 journal.window.backup.copy.management.status.labels.setup = configurer ta clé de récupération
 
-journal.window.backup.copy.management.teardown.cancel.action = garder la sauvegarde
+journal.window.backup.copy.management.teardown.cancel.action = conserver la sauvegarde
 
 journal.window.backup.copy.management.teardown.confirm.action = effacer la sauvegarde
 
@@ -834,7 +834,7 @@ journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = la 
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = impossible de configurer la sauvegarde à cet endroit. rien n’a été enregistré.
 
-journal.window.backup.response.backup.refusal.a.required.field.is.missing = un champ obligatoire manque.
+journal.window.backup.response.backup.refusal.a.required.field.is.missing = il manque un champ obligatoire.
 
 journal.window.backup.response.backup.refusal.backup.can.t.be.turned.on = confirme ta clé de récupération pour pouvoir activer la sauvegarde.
 
@@ -866,13 +866,13 @@ journal.window.backup.response.backup.refusal.detail.unsupported.backend = type 
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = passe par la préparation de la restauration hébergée
 
-journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = une de ces valeurs est inutilisable.
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = impossible de démarrer la restauration.
 
-journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = cette action est indisponible dans l’état actuel.
+journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = cette action n’est pas disponible dans l’état actuel.
 
-journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = cette journée est inutilisable.
+journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = impossible d’utiliser ce jour.
 
 journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = cela ne correspond pas à ta clé de récupération.
 
@@ -882,7 +882,7 @@ journal.window.backup.response.backup.refusal.that.s.a.different.repository.conf
 
 journal.window.backup.response.backup.refusal.that.s.already.your.destination = tu utilises déjà cette destination.
 
-journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = impossible d’enregistrer ce réglage. une valeur est non valide.
+journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = impossible d’enregistrer ce paramètre, car une valeur était invalide.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.couldn = impossible de préparer la restauration depuis la sauvegarde chiffrée.
 
@@ -1183,7 +1183,7 @@ journal.window.backup.status.window.explanation.another.copy.of.your.journal.too
 
 journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = sauvegarde activée. dernière tentative inconnue.
 
-journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = l’état de la sauvegarde est indisponible.
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = l’état de la sauvegarde est indisponible pour l’instant.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = la sauvegarde chiffrée ne peut pas joindre le stockage depuis cet ordinateur.
 
@@ -1315,7 +1315,7 @@ journal.window.export.cancelled.body = la copie partielle a été supprimée et 
 
 journal.window.export.cancelled.title = préparation annulée
 
-journal.window.export.check.again = vérifier à nouveau
+journal.window.export.check.again = vérifier de nouveau
 
 journal.window.export.days.count = { $count ->
     [one] { $count } jour
@@ -1691,11 +1691,11 @@ journal.window.import.body.facet.apple.ask.make.body = créer une facette corps 
 
 journal.window.import.body.facet.apple.ask.named = classer tes entraînements, ton sommeil et tes autres données du corps dans la facette { $facet_name } que tu as nommée ?
 
-journal.window.import.body.facet.apple.ask.unmute = ta facette corps est désactivée. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
+journal.window.import.body.facet.apple.ask.unmute = ta facette corps est en sourdine. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
 
 journal.window.import.body.facet.apple.files.named = tout cet export sera classé dans { $facet_name }, y compris ce qui figure déjà sur la page des activités. l’aperçu donne le nombre maximal d’éléments qui pourraient changer de facette.
 
-journal.window.import.body.facet.apple.no.means = si tu dis non, les nouveaux entraînements et le sommeil n’apparaissent pas dans les activités. les agents limités à certaines facettes ne les voient pas. la recherche et l’app corps les affichent.
+journal.window.import.body.facet.apple.no.means = si tu réponds non, la page d’activités n’affiche pas les nouveaux entraînements ni le sommeil, et les agents limités à certaines facettes ne les voient pas. la recherche et l’app corps les affichent toujours.
 
 journal.window.import.body.facet.apple.none.hint = les nouveaux entraînements et le sommeil importés sont invisibles dans les activités et aux agents limités à certaines facettes. la recherche et l’app corps les affichent.
 
@@ -1713,7 +1713,7 @@ journal.window.import.body.facet.shared.heading = facette
 
 journal.window.import.body.facet.shared.no = non
 
-journal.window.import.body.facet.shared.no.means = si tu dis non, les nouveaux entraînements restent hors des activités et des agents limités à certaines facettes. ni personnes ni objets n’en sont tirés. la recherche et l’app corps les affichent toujours.
+journal.window.import.body.facet.shared.no.means = si tu réponds non, la page d’activités n’affiche pas les nouveaux entraînements. aucune personne ni aucun objet n’en sont extraits et les agents limités à certaines facettes ne les voient pas. la recherche et l’app corps les affichent toujours.
 
 journal.window.import.body.facet.shared.none.hint = les nouveaux entraînements importés restent hors des activités et des agents limités à certaines facettes. ni personnes ni objets n’en sont tirés. la recherche et l’app corps les affichent toujours.
 
@@ -1843,7 +1843,7 @@ journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own =
 
 journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = cela déplace les éléments propres à l’importation :
 
-journal.window.import.consent.import.removal.movetotrash.move.to.trash = placer dans la corbeille
+journal.window.import.consent.import.removal.movetotrash.move.to.trash = mettre à la corbeille
 
 journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = cela efface les segments de chaque importation, ses fichiers d’origine conservés et sa ligne dans ton historique.
 
@@ -1875,7 +1875,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = les activités, résumés et entités qui en sont issus ailleurs dans ton journal restent en place et peuvent encore les mentionner.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références. les résumés de jours et de semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion choisie.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et de ces semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
 
 journal.window.import.consent.import.removal.title.delete.this.import = supprimer cette importation ?
 
@@ -2048,12 +2048,12 @@ journal.window.import.detail.merge.body.days.hidden = { $quantity ->
     }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
-    [one] { $count } heure de données { $source } peut s’afficher au mauvais moment. son fuseau horaire diffère de celui que ce journal garde pour { $source }.
-    [many] { $count } d’heures de données { $source } peuvent s’afficher au mauvais moment. leur fuseau horaire diffère de celui que ce journal garde pour { $source }.
-    *[other] { $count } heures de données { $source } peuvent s’afficher au mauvais moment. leur fuseau horaire diffère de celui que ce journal garde pour { $source }.
-    }
+    [one] { $count } heure de données { $source } pourrait s’afficher au mauvais horaire : ces données ont été enregistrées dans un autre fuseau horaire que celui conservé par ce journal pour { $source }.
+    [many] { $count } d’heures de données { $source } pourraient s’afficher au mauvais horaire : ces données ont été enregistrées dans un autre fuseau horaire que celui conservé par ce journal pour { $source }.
+   *[other] { $count } heures de données { $source } pourraient s’afficher au mauvais horaire : ces données ont été enregistrées dans un autre fuseau horaire que celui conservé par ce journal pour { $source }.
+}
 
-journal.window.import.detail.merge.clock.under.hour = moins d’une heure de données { $source } peut s’afficher au mauvais moment. son fuseau horaire diffère de celui que ce journal garde pour { $source }.
+journal.window.import.detail.merge.clock.under.hour = moins d’une heure de données { $source } pourrait s’afficher au mauvais horaire : ces données ont été enregistrées dans un autre fuseau horaire que celui conservé par ce journal pour { $source }.
 
 journal.window.import.detail.merge.copied = { $quantity ->
     [one] { $count } copié
@@ -2507,7 +2507,7 @@ journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = impo
 
 journal.window.import.import.delete.copy.title.couldn.t.recover.those = impossible de récupérer ces importations
 
-journal.window.import.import.delete.copy.title.moved.to.the.trash = placé dans la corbeille
+journal.window.import.import.delete.copy.title.moved.to.the.trash = mise à la corbeille effectuée
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 
@@ -2567,7 +2567,7 @@ journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
 
 journal.window.import.journal.archive.confirm.body.generic = ajoute des journées, des personnes, des facettes et des importations à ce journal. impossible d’annuler la fusion ou de la supprimer comme une importation unique. les réglages, les connexions et la sauvegarde de ce journal restent intacts.
 
-journal.window.import.journal.archive.confirm.cancel = garder séparés
+journal.window.import.journal.archive.confirm.cancel = garder à part
 
 journal.window.import.journal.archive.confirm.title = fusionner cet export dans ton journal ?
 
@@ -2673,7 +2673,7 @@ journal.window.import.ox.discard.not.waiting = l’importation n’est plus en a
 
 journal.window.import.ox.history.review.link = vérifier et confirmer
 
-journal.window.import.ox.status.ready.to.review = prêt pour vérification
+journal.window.import.ox.status.ready.to.review = à vérifier
 
 journal.window.import.ox.tray.attention.badge = à vérifier
 
@@ -2691,7 +2691,7 @@ journal.window.import.ox.tray.in.journal.stage = dans ton journal · { $stage }
 
 journal.window.import.ox.tray.review.action = vérifier et confirmer
 
-journal.window.import.ox.tray.review.detail = enregistré dans ton journal. affiche l’aperçu et confirme pour démarrer.
+journal.window.import.ox.tray.review.detail = enregistré dans ton journal. consulte l’aperçu et confirme pour commencer.
 
 journal.window.import.ox.tray.review.heading = en attente de ta vérification
 
@@ -3149,15 +3149,15 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = il faut environ{ $slot1 }{ $need }{ $slot2 }d’espace libre pour cet import. le système indique{ $slot3 }{ $free }{ $slot4 }de libre. libère environ{ $slot5 }{ $difference }, puis lance l’importation.
 
-journal.window.import.response.error.a.required.field.is.missing = un champ obligatoire manque.
+journal.window.import.response.error.a.required.field.is.missing = il manque un champ obligatoire.
 
 journal.window.import.response.error.could.not.read.progress = impossible de lire la progression de l’importation
 
-journal.window.import.response.error.one.of.those.values.couldn.t = une de ces valeurs est inutilisable.
+journal.window.import.response.error.one.of.those.values.couldn.t = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.import.response.error.something.changed.so.choose.the.source = quelque chose a changé. choisis à nouveau la source.
 
-journal.window.import.response.error.that.action.isn.t.available.in = cette action est indisponible dans l’état actuel.
+journal.window.import.response.error.that.action.isn.t.available.in = cette action n’est pas disponible dans l’état actuel.
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = impossible d’afficher l’aperçu de cette archive.
 
@@ -3165,7 +3165,7 @@ journal.window.import.response.error.that.delete.couldn.t.be.read = impossible d
 
 journal.window.import.response.error.that.file.is.too.large.to = ce fichier est trop volumineux pour être importé.
 
-journal.window.import.response.error.that.file.isn.t.available = ce fichier est indisponible.
+journal.window.import.response.error.that.file.isn.t.available = ce fichier n’est pas disponible.
 
 journal.window.import.response.error.that.import.couldn.t.be.moved = impossible de déplacer cette importation. rien n’a été supprimé.
 
@@ -3205,7 +3205,7 @@ journal.window.import.response.error.your.journal.can.t.open.heic = ton journal 
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = ton journal n’a pas pu terminer la suppression. recharge la page pour vérifier.
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = ton journal n’a pas pu placer cet élément dans la corbeille. rien n’a été supprimé.
+journal.window.import.response.error.your.journal.couldn.t.move.that = ton journal n’a pas pu mettre cet élément à la corbeille. rien n’a été supprimé.
 
 journal.window.import.response.error.your.journal.s.background.service.isn = le service en arrière-plan de ton journal est à l’arrêt. démarre-le, puis réessaie.
 
@@ -3437,9 +3437,9 @@ journal.window.import.stage.names.segmenting.preparing.segments = préparation d
 
 journal.window.import.stage.names.segments.merging.segments = fusion des segments en cours…
 
-journal.window.import.stage.names.transcribing.transcribing.audio = transcription de l’audio…
+journal.window.import.stage.names.transcribing.transcribing.audio = transcription audio en cours…
 
-journal.window.import.stage.names.transcription.transcribing.audio = transcription de l’audio…
+journal.window.import.stage.names.transcription.transcribing.audio = transcription audio en cours…
 
 journal.window.import.stage.names.writing.writing.to.journal = écriture dans le journal…
 
@@ -3693,9 +3693,9 @@ journal.window.import.transfer.discard.title = abandonner ce téléversement ?
 
 journal.window.import.transfer.error.expired = cette importation inachevée n’est plus ouverte. réessaie pour recommencer.
 
-journal.window.import.transfer.error.integrity = le fichier est arrivé endommagé. réessaie de l’envoyer.
+journal.window.import.transfer.error.integrity = le fichier n’est pas arrivé intact. réessaie de l’envoyer.
 
-journal.window.import.transfer.error.no.space = il manque de la place pour ce fichier de { $total }. libère de l’espace là où se trouve ton journal ou annule les importations inachevées, puis réessaie.
+journal.window.import.transfer.error.no.space = pas assez de place pour ce fichier de { $total } pour l’instant. libère de l’espace là où se trouve ton journal ou annule des importations inachevées, puis réessaie.
 
 journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } sur { $total } · reprise au même point quand ton appareil ({ $device }) reprend l’envoi
 

@@ -58,9 +58,9 @@ journal.windows.devices.title = appareils
 
 journal.windows.disk.used = espace disque utilisé
 
-journal.windows.display.not.running = pas en cours d’exécution
+journal.windows.display.not.running = à l’arrêt
 
-journal.windows.display.other.account = pas en cours d’exécution
+journal.windows.display.other.account = à l’arrêt
 
 journal.windows.display.running = en cours d’exécution
 
@@ -130,7 +130,7 @@ journal.windows.error.setup.actions = cette version ne propose pas les actions d
 
 journal.windows.error.setup.copy = JSON du texte de configuration invalide : { $error }
 
-journal.windows.error.setup.sequence = la séquence de configuration est indisponible dans cette version
+journal.windows.error.setup.sequence = le parcours de configuration initiale est indisponible dans cette version
 
 journal.windows.error.setup.start = impossible de lancer la configuration : { $error }
 
@@ -154,7 +154,7 @@ journal.windows.error.step.save = impossible d’enregistrer cette étape. rées
 
 journal.windows.error.terminal.open = impossible d’ouvrir un terminal : { $error }
 
-journal.windows.error.thinking.choice = choix de réflexion inconnu
+journal.windows.error.thinking.choice = mode de réflexion inconnu
 
 journal.windows.error.thinking.unavailable = la réflexion locale est indisponible sur cet appareil
 
@@ -204,7 +204,7 @@ journal.windows.models.downloading = téléchargement en cours…
 
 journal.windows.models.missing = répare ou réinstalle l’app journal, puis redémarre ton journal.
 
-journal.windows.network.close.confirm = fermer ton journal aux appareils de ton réseau ? tout appareil actuellement connecté par ton réseau sera déconnecté.
+journal.windows.network.close.confirm = fermer ton journal aux appareils de ton réseau ? tous les appareils actuellement connectés via ton réseau seront déconnectés.
 
 journal.windows.network.close.cta = fermer aux appareils de ton réseau
 
@@ -258,15 +258,15 @@ journal.windows.paired.heading = "{ $label }" peut maintenant accéder à ton jo
 
 journal.windows.paired.heading.unnamed = un nouvel appareil peut maintenant accéder à ton journal
 
-journal.windows.paired.note = sur cet appareil, vérifie que la marque affichée est la même, puis réponds sur cet appareil. tu ne l’as pas associé ?
+journal.windows.paired.note = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. tu ne l’as pas associé ?
 
-journal.windows.paired.note.anywhere = sur cet appareil, vérifie que la marque affichée est la même, puis réponds sur cet appareil. il peut accéder à ton journal de n’importe où. tu ne l’as pas associé ?
+journal.windows.paired.note.anywhere = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. il peut accéder à ton journal de n’importe où. tu ne l’as pas associé ?
 
 journal.windows.paired.note.this.pc = si l’app solstone te le demande, vérifie qu’elle affiche la même marque, puis réponds dans l’app. tu ne l’as pas associée ?
 
 journal.windows.paired.remove.failed = impossible de dissocier cet appareil. réessaie ou retire-le dans la section appareils.
 
-journal.windows.paired.removed = appareil dissocié. il ne pourra accéder à ton journal qu’une fois associé de nouveau.
+journal.windows.paired.removed = appareil dissocié. il ne peut plus accéder à ton journal tant qu’il n’est pas de nouveau associé.
 
 journal.windows.paired.unpair = dissocier cet appareil
 
@@ -330,7 +330,7 @@ journal.windows.setup.folder.label = dossier du journal
 
 journal.windows.setup.folder.text = tout ce que garde ton journal reste dans ce dossier sur ce PC.
 
-journal.windows.setup.folder.title = où réside ton journal
+journal.windows.setup.folder.title = où se trouve ton journal
 
 journal.windows.setup.journal.term = ton journal
 
@@ -416,7 +416,7 @@ journal.windows.updates.available.subtitle = l’app journal la téléchargera e
 
 journal.windows.updates.available.title = la version { $target } est disponible
 
-journal.windows.updates.check.again = vérifier à nouveau
+journal.windows.updates.check.again = vérifier de nouveau
 
 journal.windows.updates.check.now = vérifier maintenant
 

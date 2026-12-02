@@ -458,7 +458,7 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness 
 
 journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = attente du suivi récursif des changements de noms { $member } : { $detail }
 
-journal.cli.journal.archive.space.overflow = dépassement numérique de l’espace disque disponible
+journal.cli.journal.archive.space.overflow = dépassement lors du calcul de l’espace disque libre
 
 journal.cli.journal.archive.space.platform = la vérification de l’espace disque n’est pas prise en charge sur cette plateforme
 
@@ -930,7 +930,7 @@ journal.cli.journal.facet.trash.io = impossible de modifier ta corbeille : { $e
 
 journal.cli.journal.facet.trash.missing = ton journal ne contient pas d’élément correspondant à "{ $item }"
 
-journal.cli.journal.facet.trash.unfinished = l’élément est dans la corbeille, qui finira de le ranger
+journal.cli.journal.facet.trash.unfinished = l’élément est dans la corbeille. sa mise de côté est en cours.
 
 journal.cli.journal.facet.trash.unknown = cette version ne peut pas récupérer cet élément
 
@@ -1494,7 +1494,7 @@ journal.cli.journal.notify.sent = Notification envoyée
 
 journal.cli.journal.notify.utf8 = échec de la notification du journal natif : les arguments fournis ne sont pas en UTF-8 valide
 
-journal.cli.journal.process.admission = impossible d’autoriser le processus du journal : { $detail }
+journal.cli.journal.process.admission = échec de l’admission du processus du journal : { $detail }
 
 journal.cli.journal.process.body = impossible de lancer le processus natif du journal : aucune implémentation native pour { $token }
 
@@ -1612,7 +1612,7 @@ journal.cli.sol.call.thinking.lane = voie active : { $lane }
 
 journal.cli.sol.call.thinking.next = étape suivante : { $literal_1 }
 
-journal.cli.sol.call.thinking.not.ready = en attente de disponibilité
+journal.cli.sol.call.thinking.not.ready = pas encore disponible
 
 journal.cli.sol.call.thinking.operation = opération : { $operation_phase }
 
@@ -2679,7 +2679,7 @@ journal.cli.sol.help.tools = Outils
 
 journal.cli.sol.import.already.started = déjà démarré{ $line_break }
 
-journal.cli.sol.import.argument.media = arguments obligatoires : media
+journal.cli.sol.import.argument.media = argument obligatoire : media
 
 journal.cli.sol.import.argument.unexpected = argument(s) inattendu(s) : { $arguments }
 

@@ -98,15 +98,15 @@ journal.window.health.action.import.retry.from.stage.stage.will.be.available.in 
 
 journal.window.health.action.import.retry.will.be.available.in.a.future.update = La relance de l’importation sera disponible dans une prochaine mise à jour
 
-journal.window.health.action.missing.day = { $slot1 } manquant
+journal.window.health.action.missing.day = Champ manquant : { $slot1 }
 
-journal.window.health.action.missing.import.id = { $slot1 } manquant
+journal.window.health.action.missing.import.id = Champ manquant : { $slot1 }
 
-journal.window.health.action.missing.unit = { $slot1 } manquant
+journal.window.health.action.missing.unit = Champ manquant : { $slot1 }
 
 journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = aucun modèle choisi. choisis-en un dans réflexion, puis réessaie.
 
-journal.window.health.action.one.of.those.values.couldn.t.be.used = l’une de ces valeurs n’a pas pu être utilisée.
+journal.window.health.action.one.of.those.values.couldn.t.be.used = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.health.action.reprocess.failed.cause = échec du retraitement :{ $slot1 }{ $cause }
 
@@ -116,7 +116,7 @@ journal.window.health.action.retry.record.unrecognized = entrée de relance non 
 
 journal.window.health.action.saved.request.could.not.be.read = impossible de lire la demande enregistrée
 
-journal.window.health.action.that.day.couldn.t.be.used = ce jour n’a pas pu être utilisé.
+journal.window.health.action.that.day.couldn.t.be.used = impossible d’utiliser ce jour.
 
 journal.window.health.action.that.work.has.changed.since.this.list.was.checked = ces tâches ont changé depuis la dernière vérification de la liste. actualisation de leur état.
 
@@ -150,7 +150,7 @@ journal.window.health.backlog.action.redo.scratch = refaire les synthèses
 
 journal.window.health.backlog.bucket.description = certains jours sont relancés automatiquement ; d’autres ont besoin de ton aide. chacun affiche son état.
 
-journal.window.health.backlog.bucket.heading = jours qui ont besoin d’un coup de main
+journal.window.health.backlog.bucket.heading = jours où ton aide est nécessaire
 
 journal.window.health.backlog.catching.up.day = rattrapage en cours pour le { $day } →
 
@@ -404,7 +404,7 @@ journal.window.health.glance.devices.count.many = { $quantity ->
    *[other] { $count } appareils ajoutent des données à ton journal.
     }
 
-journal.window.health.glance.devices.empty.no.devices.are.paired.yet = aucun appareil associé pour l’instant.
+journal.window.health.glance.devices.empty.no.devices.are.paired.yet = aucun appareil n’est encore associé.
 
 journal.window.health.glance.devices.failing = { $quantity ->
     [one] ton journal n’a pas pu accepter les envois de { $count } appareil : { $devices }.
@@ -776,7 +776,7 @@ journal.window.health.integrity.headline.needs.attention.unreadable = { $quantit
     }
     }
 
-journal.window.health.integrity.headline.not.checked = aucune vérification de l’intégrité n’a encore été lancée.
+journal.window.health.integrity.headline.not.checked = aucune vérification de l’intégrité n’a encore eu lieu.
 
 journal.window.health.integrity.headline.ok.checksums.full = les éléments de ton journal semblent intacts et les fichiers d’origine vérifiés correspondent aux sommes de contrôle.
 
@@ -1006,11 +1006,11 @@ journal.window.health.logs.service.collapsed = { $line_quantity ->
     })
     }
 
-journal.window.health.logs.that.file.couldn.t.be.read = ce fichier n’a pas pu être lu.
+journal.window.health.logs.that.file.couldn.t.be.read = impossible de lire ce fichier.
 
 journal.window.health.logs.that.file.isn.t.available = ce fichier n’est pas disponible.
 
-journal.window.health.logs.that.path.couldn.t.be.used = ce chemin n’a pas pu être utilisé.
+journal.window.health.logs.that.path.couldn.t.be.used = impossible d’utiliser ce chemin.
 
 journal.window.health.observe.local.reporting = l’ordinateur de ton journal ne donne pas encore de nouvelles. affichage de { $stream }.
 
@@ -1368,7 +1368,7 @@ journal.window.health.talent.names.entities.possible.names.possible.names = noms
 
 journal.window.health.talent.names.screen.screen.descriptions = descriptions de l’écran
 
-journal.window.health.text.checking.backup.status = vérification de l’état de la sauvegarde…
+journal.window.health.text.checking.backup.status = vérification de l’état de la sauvegarde en cours…
 
 journal.window.health.thinking.brain.checked = { $lane }, vérification { $age }
 
@@ -1410,7 +1410,7 @@ journal.window.health.visible.text.background.analysis = analyse en arrière-pla
 
 journal.window.health.visible.text.check.again = vérifier de nouveau
 
-journal.window.health.visible.text.checking.backup.status = vérification de l’état de la sauvegarde…
+journal.window.health.visible.text.checking.backup.status = vérification de l’état de la sauvegarde en cours…
 
 journal.window.health.visible.text.checking.journal.backlog = vérification des tâches en attente dans le journal…
 
@@ -2012,13 +2012,13 @@ journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.
 
 journal.window.speakers.attribution.attribution.response.detail.use.one.file.name.without.a = utilise un seul nom de fichier, sans chemin
 
-journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = l’une de ces valeurs n’a pas pu être utilisée.
+journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.speakers.attribution.attribution.response.source.name.is.invalid = nom de source non valide.
 
 journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied = impossible d’appliquer ce changement dans l’état actuel de la phrase.
 
-journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = ce jour n’a pas pu être utilisé.
+journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = impossible d’utiliser ce jour.
 
 journal.window.speakers.attribution.attribution.response.that.json.request.couldn.t.be = cette requête JSON n’a pas pu être lue.
 
@@ -2335,7 +2335,7 @@ journal.window.speakers.copy.owner.teach.skip.label = passer pour l’instant
 
 journal.window.speakers.copy.owner.teach.start.label = commencer l’apprentissage
 
-journal.window.speakers.copy.owner.teach.title = apprends ta voix au journal
+journal.window.speakers.copy.owner.teach.title = apprendre au journal à reconnaître ta voix
 
 journal.window.speakers.copy.owner.undo.cancel.label = garder la voix enregistrée
 
@@ -2537,7 +2537,7 @@ journal.window.speakers.error.change.recoverable = la modification de l’attrib
 
 journal.window.speakers.error.change.repair.required = la modification d’attribution s’est interrompue et ne peut pas encore se terminer.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = l’identité définie pour le journal n’est pas acceptée
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas acceptée
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Impossible d’enregistrer ce plongement vectoriel, trop proche de ta voix
 
@@ -2555,7 +2555,7 @@ journal.window.speakers.error.invalid.speaker.parameter = Paramètre speaker non
 
 journal.window.speakers.error.no.transcript.found = Aucune transcription trouvée
 
-journal.window.speakers.error.one.of.those.values.couldn.t.be.used = l’une de ces valeurs n’a pas pu être utilisée.
+journal.window.speakers.error.one.of.those.values.couldn.t.be.used = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.speakers.error.owner.confirm.identity.invalid = impossible de confirmer ta voix. vérifie l’identité définie pour ton journal.
 
@@ -2571,9 +2571,9 @@ journal.window.speakers.error.task.conflict = cette tâche d’attribution est d
 
 journal.window.speakers.error.task.not.found = cette tâche d’attribution est introuvable.
 
-journal.window.speakers.error.that.day.couldn.t.be.used = ce jour n’a pas pu être utilisé.
+journal.window.speakers.error.that.day.couldn.t.be.used = impossible d’utiliser ce jour.
 
-journal.window.speakers.error.that.month.couldn.t.be.used = ce mois n’a pas pu être utilisé.
+journal.window.speakers.error.that.month.couldn.t.be.used = impossible d’utiliser ce mois.
 
 journal.window.speakers.error.that.request.couldn.t.be.used = cette demande n’a pas pu être utilisée.
 
@@ -2641,7 +2641,7 @@ journal.window.speakers.known.show.all.count = { $count_quantity ->
 
 journal.window.speakers.media.error.file.not.found = ce fichier n’est pas disponible.
 
-journal.window.speakers.media.error.invalid.path = ce chemin n’a pas pu être utilisé.
+journal.window.speakers.media.error.invalid.path = impossible d’utiliser ce chemin.
 
 journal.window.speakers.notice.couldn.t.load.voice.samples = impossible de charger les échantillons de voix.
 
@@ -2805,9 +2805,9 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = L’état de reconnaissance n’est pas candidate
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = Version de la voix candidate différente ou génération périmée
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = La version de la voix candidate diffère ou la génération est obsolète
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l’identité définie pour le journal n’est pas acceptée
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas acceptée
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Format de date non valide
 
@@ -2819,7 +2819,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.availa
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = Aucune donnée fournie
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Aucune voix enregistrée pour le propriétaire
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Aucune voix du propriétaire du journal n’est enregistrée
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = échec de la création de ta voix
 
@@ -2837,7 +2837,7 @@ journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.mis
 
 journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid = nom de source non valide.
 
-journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = ce jour n’a pas pu être utilisé.
+journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = impossible d’utiliser ce jour.
 
 journal.window.speakers.owner.write.owner.voice.response.that.json.request.couldn.t.be = cette requête JSON n’a pas pu être lue.
 
@@ -3469,7 +3469,7 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = effacer maint
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = ils quittent ton journal maintenant et ne peuvent plus être récupérés.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = les activités qui en découlent les écartent et les synthèses de ces jours et semaines quittent la recherche. ton journal réécrit ces textes avec ce qui reste et la réflexion choisie.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et de ces semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = les entités détectées l’écartent aussi et ses échantillons vocaux quittent les voix connues. les entités dont tu t’occupes restent et ce que ton journal en a écrit peut encore le mentionner.
 
@@ -3501,9 +3501,9 @@ journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ils quittent ton journal et restent dans la corbeille jusqu’à leur effacement. tu peux récupérer chacun d’eux jusque-là.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = les activités qui en découlent les écartent et les synthèses de ces jours et semaines quittent la recherche. ton journal réécrit ces textes avec ce qui reste et la réflexion choisie.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et de ces semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
 
-journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = déplacer dans la corbeille
+journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = mettre à la corbeille
 
 journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = c’est le dernier segment de son importation. son entrée dans l’historique des importations est donc effacée avec lui.
 
@@ -4127,7 +4127,7 @@ journal.window.transcripts.photo.copy.pending = cette photo n’a pas encore ét
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = impossible de décrire cette photo. elle reste dans ton journal.
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = photo sans date · datée de l’importation
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = photo sans date · classée à l’heure d’importation
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = visionneuse de photos
 
@@ -4163,7 +4163,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = Le média brut n’est plus disponible
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = l’attribution d’une réplique requiert le propriétaire
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = seul le propriétaire peut indiquer qui a dit une réplique
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Répertoire du segment introuvable
 
@@ -4173,7 +4173,7 @@ journal.window.transcripts.response.detail.segment.not.found = Segment introuvab
 
 journal.window.transcripts.response.detail.source.and.sentence.id.name.the = la source et { $slot1 } identifient la ligne
 
-journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = valeurs de speaker : { $slot1 }, { $slot2 } ou { $slot3 }
+journal.window.transcripts.response.detail.speaker.is.kind.owner.kind.person = speaker doit valoir { $slot1 }, { $slot2 } ou { $slot3 }
 
 journal.window.transcripts.response.detail.the.delete.task.stopped = la tâche de suppression s’est arrêtée
 
@@ -4193,7 +4193,7 @@ journal.window.transcripts.response.error.choose.days.or.less = choisis 31 jours
 
 journal.window.transcripts.response.error.nothing.from.that.time.could.go = rien de cette période n’a pu être déplacé dans la corbeille.
 
-journal.window.transcripts.response.error.one.of.those.values.couldn.t = l’une de ces valeurs n’a pas pu être utilisée.
+journal.window.transcripts.response.error.one.of.those.values.couldn.t = impossible d’utiliser l’une de ces valeurs.
 
 journal.window.transcripts.response.error.only.you.can.say.who.said = tu es la seule personne à pouvoir attribuer cette réplique.
 
@@ -4201,17 +4201,17 @@ journal.window.transcripts.response.error.reason.nothing.was.deleted = { $reason
 
 journal.window.transcripts.response.error.that.action.isn.t.available.in = cette action n’est pas disponible dans l’état actuel.
 
-journal.window.transcripts.response.error.that.day.couldn.t.be.used = ce jour n’a pas pu être utilisé.
+journal.window.transcripts.response.error.that.day.couldn.t.be.used = impossible d’utiliser ce jour.
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = la demande de suppression était illisible. rien n’a été supprimé.
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = impossible de lire la demande de suppression. rien n’a été supprimé.
 
-journal.window.transcripts.response.error.that.file.couldn.t.be.read = ce fichier n’a pas pu être lu.
+journal.window.transcripts.response.error.that.file.couldn.t.be.read = impossible de lire ce fichier.
 
 journal.window.transcripts.response.error.that.file.isn.t.available = ce fichier n’est pas disponible.
 
-journal.window.transcripts.response.error.that.month.couldn.t.be.used = ce mois n’a pas pu être utilisé.
+journal.window.transcripts.response.error.that.month.couldn.t.be.used = impossible d’utiliser ce mois.
 
-journal.window.transcripts.response.error.that.path.couldn.t.be.used = ce chemin n’a pas pu être utilisé.
+journal.window.transcripts.response.error.that.path.couldn.t.be.used = impossible d’utiliser ce chemin.
 
 journal.window.transcripts.response.error.that.request.didn.t.finish = cette demande n’a pas abouti.
 
@@ -4225,9 +4225,9 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = la fin doit 
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = impossible d’enregistrer l’attribution de cette réplique.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = ton journal n’a pas terminé la suppression. recharge pour vérifier.
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = ton journal n’a pas pu terminer la suppression. recharge la page pour vérifier.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ton journal n’a pas pu le déplacer dans la corbeille. rien n’a été supprimé.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ton journal n’a pas pu mettre cet élément à la corbeille. rien n’a été supprimé.
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = ton journal n’a pas pu le déplacer dans la corbeille.
 
@@ -4373,7 +4373,7 @@ journal.window.transcripts.speaker.copy.line.only.body = ta réponse ne vaut que
 
 journal.window.transcripts.speaker.copy.line.only.link = intervenants
 
-journal.window.transcripts.speaker.copy.line.owner = ton journal ne sait pas encore qui tu es et ne peut pas t’attribuer de répliques.
+journal.window.transcripts.speaker.copy.line.owner = ton journal ne sait pas encore qui tu es dans la liste. il ne peut pas t’attribuer de répliques.
 
 journal.window.transcripts.speaker.copy.line.person = impossible de choisir cette personne. choisis-en une autre ou quelqu’un que tu ne connais pas.
 
@@ -4637,7 +4637,7 @@ journal.window.transcripts.tooltip.previous.frame.left.arrow = image précédent
 
 journal.window.transcripts.trash.copy.back.back = retour
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = déplacement ou effacement déjà en cours. recharge dans une minute pour vérifier.
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = déplacement ou effacement déjà en cours. recharge la page dans une minute pour vérifier.
 
 journal.window.transcripts.trash.copy.cancel.cancel = annuler
 
@@ -4693,7 +4693,7 @@ journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = impossi
 
 journal.window.transcripts.trash.copy.title.couldn.t.recover.those = impossible de récupérer ces éléments
 
-journal.window.transcripts.trash.copy.title.moved.to.the.trash = déplacement dans la corbeille effectué
+journal.window.transcripts.trash.copy.title.moved.to.the.trash = mise à la corbeille effectuée
 
 journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 

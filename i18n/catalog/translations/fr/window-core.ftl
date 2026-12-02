@@ -46,7 +46,7 @@ journal.setup.downloads.speech = reconnaissance vocale
 
 journal.setup.downloads.thinking = réflexion locale
 
-journal.setup.drive.unsupported = ton journal ne peut pas fonctionner sur ce disque, qui ne sait pas enregistrer les fichiers comme il en a besoin. utilise un disque formaté pour mac.
+journal.setup.drive.unsupported = ton journal ne peut pas fonctionner sur ce disque, car il ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque formaté pour mac.
 
 journal.setup.fits.app = fonctionne sur chaque appareil que tu choisis et reçoit ce que tu partages avec elle. tout va dans ton journal.
 
@@ -90,7 +90,7 @@ journal.setup.identity.io.error = { $path } : { $error }
 
 journal.setup.identity.locations = impossible de vérifier cette installation.{ $paragraph }détails : { $error }{ $paragraph }les emplacements de récupération de l’installation sont indisponibles : { $location_error }
 
-journal.setup.identity.lock.timeout = impossible de verrouiller { $path } en { $seconds } s
+journal.setup.identity.lock.timeout = impossible d’obtenir le verrou pour { $path } en { $seconds } s
 
 journal.setup.identity.mark.asset.invalid = ressource de la marque du journal non valide : { $detail }
 
@@ -337,14 +337,14 @@ journal.window.body.button.label.delete = supprimer
 journal.window.body.count.day = { $quantity ->
     [one] { $count } jour
     [many] { $count } de jours
-   *[other] { $count } jours
-}
+    *[other] { $count } jours
+    }
 
 journal.window.body.count.entry = { $quantity ->
     [one] { $count } entrée
     [many] { $count } d’entrées
-   *[other] { $count } entrées
-}
+    *[other] { $count } entrées
+    }
 
 journal.window.body.count.interval = { $quantity ->
     [one] { $count } intervalle
@@ -814,7 +814,7 @@ journal.window.body.hide.copy.try.again.try.again = réessayer
 
 journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = impossible d’afficher de nouveau ce jour. rien n’a changé.
 
-journal.window.body.hide.copy.unhide.unhide = afficher de nouveau
+journal.window.body.hide.copy.unhide.unhide = afficher à nouveau
 
 journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = ton journal ne peut pas lire la liste des jours que tu as masqués. tous les jours s’affichent ici, et tu ne peux ni les masquer ni les réafficher. d’ici là, la recherche et les agents connectés omettent toutes tes données du corps.
 
@@ -998,7 +998,7 @@ journal.window.body.title.delete.this.workout = supprimer cette séance d’entr
 
 journal.window.body.title.erase.this.workout.now = effacer cette séance d’entraînement maintenant ?
 
-journal.window.body.title.moved.to.the.trash = mis à la corbeille
+journal.window.body.title.moved.to.the.trash = mise à la corbeille effectuée
 
 journal.window.body.title.workout.erased.from.your.journal = séance d’entraînement effacée de ton journal
 
@@ -1108,7 +1108,7 @@ journal.window.calendar.note.when.time = Quand : le { $date } à { $time }
 
 journal.window.calendar.note.when.time.zoned = Quand : le { $date } à { $time } ({ $zone })
 
-journal.window.calendar.note.where = Où : { $location }
+journal.window.calendar.note.where = Lieu : { $location }
 
 journal.window.chrome.connection.connecting = connexion en cours…
 
@@ -1150,7 +1150,7 @@ journal.window.chrome.console.tab.all = tout
 
 journal.window.chrome.console.tab.errors = erreurs
 
-journal.window.chrome.console.tab.info = infos
+journal.window.chrome.console.tab.info = info
 
 journal.window.chrome.console.tab.warnings = avertissements
 
@@ -1743,10 +1743,10 @@ journal.window.home.connections.mentions.count = { $quantity ->
 }
 
 journal.window.home.connections.moments.count = { $quantity ->
-    [one] { $count } moment
-    [many] { $count } de moments
-   *[other] { $count } moments
-}
+        [one] { $count } moment
+        [many] { $count } de moments
+       *[other] { $count } moments
+    }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
     [one] { $count } moment · le plus récent le { $day }
@@ -1794,7 +1794,7 @@ journal.window.home.device.paired = l’app solstone sur{ $slot1 }{ $name }{ $sl
 
 journal.window.home.device.paired.awaiting = l’app solstone sur{ $slot1 }{ $name }{ $slot2 }est associée. ce que tu partages avec elle arrive dans ton journal environ toutes les 5 minutes.
 
-journal.window.home.disclosure.label.review.originals = examiner les originaux
+journal.window.home.disclosure.label.review.originals = vérifier les fichiers d’origine
 
 journal.window.home.disclosure.label.what.this.summary.covers = ce que ce résumé présente
 
@@ -1838,7 +1838,7 @@ journal.window.home.health.quiet.devices = { $quantity ->
     [one] { $count } appareil n’a rien ajouté à ton journal récemment : { $devices }.
     [many] { $count } d’appareils n’ont rien ajouté à ton journal récemment : { $devices }.
    *[other] { $count } appareils n’ont rien ajouté à ton journal récemment : { $devices }.
-}
+    }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
     [one] { $device } n’a rien ajouté à ton journal depuis { $count } jour.
@@ -2528,7 +2528,7 @@ journal.window.home.status.headline.ready.empty = ton journal est prêt
 
 journal.window.home.status.headline.uncertain = impossible de tout confirmer pour l’instant
 
-journal.window.home.status.import.action = examiner et confirmer
+journal.window.home.status.import.action = vérifier et confirmer
 
 journal.window.home.status.import.more.count = { $quantity ->
     [one] { $count } autre importation
@@ -2556,7 +2556,7 @@ journal.window.home.text.no.time.measured = aucune durée mesurée
 
 journal.window.home.text.originals.the.list.couldn.t.be = originaux · impossible de charger la liste.
 
-journal.window.home.text.queued.work.status.is.unavailable = l’état des tâches en attente est indisponible.
+journal.window.home.text.queued.work.status.is.unavailable = l’état des tâches en file d’attente est indisponible.
 
 journal.window.home.text.service.status.is.unavailable = l’état du service est indisponible.
 
@@ -2565,38 +2565,38 @@ journal.window.home.text.the.backup.key.couldn.t.open = ta clé n’a pas pu ouv
 journal.window.home.time.ago.day = { $quantity ->
     [one] il y a { $count } jour
     [many] il y a { $count } de jours
-   *[other] il y a { $count } jours
-}
+    *[other] il y a { $count } jours
+    }
 
 journal.window.home.time.ago.hour = { $quantity ->
     [one] il y a { $count } heure
     [many] il y a { $count } d’heures
-   *[other] il y a { $count } heures
-}
+    *[other] il y a { $count } heures
+    }
 
 journal.window.home.time.ago.minute = { $quantity ->
     [one] il y a { $count } minute
     [many] il y a { $count } de minutes
-   *[other] il y a { $count } minutes
-}
+    *[other] il y a { $count } minutes
+    }
 
 journal.window.home.time.ago.month = { $quantity ->
     [one] il y a { $count } mois
     [many] il y a { $count } de mois
-   *[other] il y a { $count } mois
-}
+    *[other] il y a { $count } mois
+    }
 
 journal.window.home.time.ago.second = { $quantity ->
     [one] il y a { $count } seconde
     [many] il y a { $count } de secondes
-   *[other] il y a { $count } secondes
-}
+    *[other] il y a { $count } secondes
+    }
 
 journal.window.home.time.ago.week = { $quantity ->
     [one] il y a { $count } semaine
     [many] il y a { $count } de semaines
-   *[other] il y a { $count } semaines
-}
+    *[other] il y a { $count } semaines
+    }
 
 journal.window.home.today.activity.count = { $quantity ->
     [one] { $activity_count } activité
@@ -2998,7 +2998,7 @@ journal.window.loading.map = chargement de la carte…
 
 journal.window.loading.more = chargement des autres options…
 
-journal.window.loading.network = chargement des appareils…
+journal.window.loading.network = chargement des appareils en cours…
 
 journal.window.loading.profile = chargement du profil…
 
@@ -3158,13 +3158,13 @@ journal.window.more.review.count = { $quantity ->
     [one] { $count } à vérifier
     [many] { $count } à vérifier
    *[other] { $count } à vérifier
-}
+    }
 
 journal.window.more.suggestions.pending = { $count }{ $slot1 }à vérifier
 
 journal.window.more.text.no.devices.yet = aucun appareil pour l’instant
 
-journal.window.more.text.none.yet = aucun pour l’instant
+journal.window.more.text.none.yet = rien pour l’instant
 
 journal.window.more.text.not.set.up.yet = pas encore configuré
 
@@ -3174,7 +3174,7 @@ journal.window.more.text.nothing.yet = rien pour l’instant
 
 journal.window.more.tooltip.always.in.the.side.rail = toujours dans la barre latérale
 
-journal.window.more.visible.text.couldn.t.save.that.try.again = impossible d’enregistrer ce changement. réessaie.
+journal.window.more.visible.text.couldn.t.save.that.try.again = impossible d’enregistrer. réessaie.
 
 journal.window.more.visible.text.every.view.your.journal.has.what = toutes les vues de ton journal, ce qu’elles affichent et d’où vient leur contenu.
 
@@ -3382,7 +3382,7 @@ journal.window.search.date.from = de
 
 journal.window.search.date.invalid = choisis une date de fin au moins égale à la date de début.
 
-journal.window.search.date.range = période
+journal.window.search.date.range = plage de dates
 
 journal.window.search.date.through = jusqu’au
 
@@ -3558,7 +3558,7 @@ journal.window.shared.app.label.try.now = Essayer maintenant
 
 journal.window.shared.app.notice.background.task = tâche en arrière-plan ·{ $slot1 }{ $app_name }
 
-journal.window.shared.app.notification.segments = segments{ $slot1 }· { $count }
+journal.window.shared.app.notification.segments = { $count }{ $slot1 }segments
 
 journal.window.shared.app.notification.title = Notification
 
@@ -3668,7 +3668,7 @@ journal.window.shared.date.format.duration.minute.count = { $quantity ->
     [one] { $minutes } min
     [many] { $minutes } min
    *[other] { $minutes } min
-}
+    }
 
 journal.window.shared.date.format.duration.second.count = { $quantity ->
     [one] { $seconds } s
@@ -3760,29 +3760,29 @@ journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
    *[other] impossible de compter { $count } jours. nouvelle tentative en cours.
 }
 
-journal.window.shared.date.nav.months.label.april = Avril
+journal.window.shared.date.nav.months.label.april = avril
 
-journal.window.shared.date.nav.months.label.august = Août
+journal.window.shared.date.nav.months.label.august = août
 
-journal.window.shared.date.nav.months.label.december = Décembre
+journal.window.shared.date.nav.months.label.december = décembre
 
-journal.window.shared.date.nav.months.label.february = Février
+journal.window.shared.date.nav.months.label.february = février
 
-journal.window.shared.date.nav.months.label.january = Janvier
+journal.window.shared.date.nav.months.label.january = janvier
 
-journal.window.shared.date.nav.months.label.july = Juillet
+journal.window.shared.date.nav.months.label.july = juillet
 
-journal.window.shared.date.nav.months.label.june = Juin
+journal.window.shared.date.nav.months.label.june = juin
 
-journal.window.shared.date.nav.months.label.march = Mars
+journal.window.shared.date.nav.months.label.march = mars
 
-journal.window.shared.date.nav.months.label.may = Mai
+journal.window.shared.date.nav.months.label.may = mai
 
-journal.window.shared.date.nav.months.label.november = Novembre
+journal.window.shared.date.nav.months.label.november = novembre
 
-journal.window.shared.date.nav.months.label.october = Octobre
+journal.window.shared.date.nav.months.label.october = octobre
 
-journal.window.shared.date.nav.months.label.september = Septembre
+journal.window.shared.date.nav.months.label.september = septembre
 
 journal.window.shared.date.nav.months.loading = chargement des mois…
 
@@ -3981,38 +3981,38 @@ journal.window.shared.status.pane.accessible.label.notifications.blocked.update.
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
     [one] il y a { $count } jour
     [many] il y a { $count } de jours
-   *[other] il y a { $count } jours
-}
+    *[other] il y a { $count } jours
+    }
 
 journal.window.shared.status.pane.age.elapsed.hour = { $quantity ->
     [one] il y a { $count } heure
     [many] il y a { $count } d’heures
-   *[other] il y a { $count } heures
-}
+    *[other] il y a { $count } heures
+    }
 
 journal.window.shared.status.pane.age.elapsed.minute = { $quantity ->
     [one] il y a { $count } minute
     [many] il y a { $count } de minutes
-   *[other] il y a { $count } minutes
-}
+    *[other] il y a { $count } minutes
+    }
 
 journal.window.shared.status.pane.age.elapsed.month = { $quantity ->
     [one] il y a { $count } mois
     [many] il y a { $count } de mois
-   *[other] il y a { $count } mois
-}
+    *[other] il y a { $count } mois
+    }
 
 journal.window.shared.status.pane.age.elapsed.second = { $quantity ->
     [one] il y a { $count } seconde
     [many] il y a { $count } de secondes
-   *[other] il y a { $count } secondes
-}
+    *[other] il y a { $count } secondes
+    }
 
 journal.window.shared.status.pane.age.elapsed.week = { $quantity ->
     [one] il y a { $count } semaine
     [many] il y a { $count } de semaines
-   *[other] il y a { $count } semaines
-}
+    *[other] il y a { $count } semaines
+    }
 
 journal.window.shared.status.pane.automatic.decline = non merci
 
@@ -4326,7 +4326,7 @@ journal.window.shell.guard.site.detail = requête intersites
 
 journal.window.shell.last.message = dernier message :
 
-journal.window.shell.loading = chargement…
+journal.window.shell.loading = chargement en cours…
 
 journal.window.shell.notifications.empty = aucune notification pour l’instant
 
@@ -4340,7 +4340,7 @@ journal.window.shell.notifications.quiet.explanation = erreurs de services en ar
 
 journal.window.shell.notifications.recent = notifications récentes
 
-journal.window.shell.pin.error.invalid = impossible d’enregistrer ce paramètre à cause d’une valeur non valide.
+journal.window.shell.pin.error.invalid = impossible d’enregistrer ce paramètre, car une valeur était invalide.
 
 journal.window.shell.pin.error.save = impossible d’enregistrer tes paramètres.
 
@@ -4387,10 +4387,10 @@ journal.window.status.report.failed = échec du rapport d’état
 journal.window.status.report.unavailable = rapport d’état indisponible
 
 journal.window.view.activities.date.count = { $quantity ->
-    [one] { $count } activité
-    [many] { $count } d’activités
-   *[other] { $count } activités
-}
+        [one] { $count } activité
+        [many] { $count } d’activités
+       *[other] { $count } activités
+    }
 
 journal.window.view.activities.date.none = aucune activité
 
@@ -4518,17 +4518,17 @@ journal.window.view.settings.description = ton profil, tes clés, la transcripti
 
 journal.window.view.settings.label = paramètres
 
-journal.window.view.sources.description = quand tes appareils ont ajouté quelque chose à ton journal pour la dernière fois.
+journal.window.view.sources.description = la dernière fois où chaque appareil a ajouté quelque chose à ton journal.
 
 journal.window.view.sources.label = sources
 
 journal.window.view.sources.source = tes appareils associés
 
 journal.window.view.speakers.date.count = { $quantity ->
-    [one] { $count } segment
-    [many] { $count } de segments
-   *[other] { $count } segments
-}
+        [one] { $count } segment
+        [many] { $count } de segments
+       *[other] { $count } segments
+    }
 
 journal.window.view.speakers.date.none = aucun segment
 
@@ -4561,10 +4561,10 @@ journal.window.view.thinking.label = réflexion
 journal.window.view.thinking.source = sur l’ordinateur de ton journal, via le traitement confidentiel exploité par { $slot1 }, ou avec ton propre modèle
 
 journal.window.view.transcripts.date.count = { $quantity ->
-    [one] { $count } segment
-    [many] { $count } de segments
-   *[other] { $count } segments
-}
+        [one] { $count } segment
+        [many] { $count } de segments
+       *[other] { $count } segments
+    }
 
 journal.window.view.transcripts.date.none = aucun segment
 
@@ -4630,29 +4630,29 @@ journal.window.year.copy.week.before.the.earlier.week.with.days.on = semaine pr�
 
 journal.window.year.days.empty = rien de ce type en { $year }.
 
-journal.window.year.months.label.apr = Avr.
+journal.window.year.months.label.apr = avr.
 
-journal.window.year.months.label.aug = Août
+journal.window.year.months.label.aug = août
 
-journal.window.year.months.label.dec = Déc.
+journal.window.year.months.label.dec = déc.
 
-journal.window.year.months.label.feb = Févr.
+journal.window.year.months.label.feb = févr.
 
-journal.window.year.months.label.jan = Janv.
+journal.window.year.months.label.jan = janv.
 
-journal.window.year.months.label.jul = Juil.
+journal.window.year.months.label.jul = juil.
 
-journal.window.year.months.label.jun = Juin
+journal.window.year.months.label.jun = juin
 
-journal.window.year.months.label.mar = Mars
+journal.window.year.months.label.mar = mars
 
-journal.window.year.months.label.may = Mai
+journal.window.year.months.label.may = mai
 
-journal.window.year.months.label.nov = Nov.
+journal.window.year.months.label.nov = nov.
 
-journal.window.year.months.label.oct = Oct.
+journal.window.year.months.label.oct = oct.
 
-journal.window.year.months.label.sep = Sept.
+journal.window.year.months.label.sep = sept.
 
 journal.window.year.source.or.date.unit.label.activities = activités
 
