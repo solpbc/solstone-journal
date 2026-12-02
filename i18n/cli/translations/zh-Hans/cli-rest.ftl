@@ -1474,7 +1474,7 @@ journal.cli.reprocess.intent.invalid.day = 无效的处理日
 
 journal.cli.reprocess.intent.uncertain = 无法确认处理请求是否已写入：{ $outcome }
 
-journal.cli.reprocess.intent.unrecognized = 无法识别的工作意图
+journal.cli.reprocess.intent.unrecognized = 无法识别的处理请求
 
 journal.cli.reprocess.native.arguments = 原生 { $binary } { $verb } 失败：参数不是有效的 { $encoding }
 
@@ -1534,7 +1534,7 @@ journal.cli.reprocess.schema.name = 模式必须是文件名
 
 journal.cli.reprocess.shape.invalid = { $path } 的结构无效
 
-journal.cli.reprocess.shape.object = 结构伴随文件不是对象
+journal.cli.reprocess.shape.object = 结构配套文件不是对象
 
 journal.cli.reprocess.shape.written = 已写入的来源结构无效：{ $path }
 
@@ -2160,9 +2160,9 @@ journal.cli.speakers.owner.voice.error.no.candidate = 没有可用候选
 
 journal.cli.speakers.owner.voice.error.no.saved.voice = 没有已保存的拥有者声音
 
-journal.cli.speakers.owner.voice.error.stale.candidate = 候选项版本不匹配，或候选项的代次已过时
+journal.cli.speakers.owner.voice.error.stale.candidate = 候选项版本不匹配，或代次已过时
 
-journal.cli.speakers.pool.error.centroid.width = 候选池的质心向量维数不匹配
+journal.cli.speakers.pool.error.centroid.width = 候选池质心向量维数不匹配
 
 journal.cli.speakers.pool.error.lock = 候选池锁定失败：{ $error }
 

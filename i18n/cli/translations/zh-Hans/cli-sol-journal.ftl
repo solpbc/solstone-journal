@@ -878,7 +878,7 @@ journal.cli.journal.facet.trash.io = 无法更改你的回收站：{ $error }
 
 journal.cli.journal.facet.trash.missing = 你的 journal 里没有这样的 { $item }
 
-journal.cli.journal.facet.trash.unfinished = 该项已进入回收站，后续整理会由回收站完成
+journal.cli.journal.facet.trash.unfinished = 该项已进入回收站，journal 会完成剩余整理。
 
 journal.cli.journal.facet.trash.unknown = 此构建无法恢复它
 
@@ -1542,7 +1542,7 @@ journal.cli.sol.call.thinking.portal = 在浏览器中继续 { $arrow } { $url }
 
 journal.cli.sol.call.thinking.provenance = { $field_key }: { $value }
 
-journal.cli.sol.call.thinking.ready = 已就绪
+journal.cli.sol.call.thinking.ready = 就绪
 
 journal.cli.sol.call.thinking.subscribe = { $field_key }: { $url }
 
@@ -2697,7 +2697,7 @@ journal.cli.sol.link.unpaired.instructions = 此设备无法用已保存的配�
 
 journal.cli.sol.moved = '{ $command }' 已移动到 '{ $journal_command } { $command }'；改为运行该命令。{ $line_break }（在这台电脑上运行 journal 的命令位于 '{ $journal_command }' 下；参见 '{ $journal_help }'。）
 
-journal.cli.sol.moved.navigate = 已移动到 `{ $solstone_journal_navigate }` — 改为运行该命令。{ $line_break }
+journal.cli.sol.moved.navigate = 已移动到 `{ $solstone_journal_navigate }`，请改为运行该命令。{ $line_break }
 
 journal.cli.sol.profile.cadence = 互动周期：
 
@@ -2863,7 +2863,7 @@ journal.cli.sol.skills.replace.done = 已替换 { $agent } { $skill } -> { $path
 
 journal.cli.sol.skills.skip.absent = 已跳过 { $agent } { $skill }（没有可移除的内容）
 
-journal.cli.sol.skills.skip.all = 未找到 AI 编程智能体配置目录 — 跳过 skill 注册
+journal.cli.sol.skills.skip.all = 未找到 AI 编程智能体配置目录，跳过 skill 注册
 
 journal.cli.sol.skills.skip.config = 已跳过 { $agent }（配置目录不存在于 { $path }）
 
@@ -3009,8 +3009,8 @@ journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = 预览：
 
 journal.cli.sol.speakers.correct.propagation.available.statements.in.segments = { $quantity ->
     *[other] { $segments_quantity ->
-        *[other] 可将更正应用到 { $segments } 段中的 { $statements } 条说过的话
-    }
+        *[other] 可将更正应用到 { $segments } 段中的 { $statements } 条发言
+}
 }
 
 journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = 传播：没有其他内容会改变
@@ -3074,9 +3074,9 @@ journal.cli.sol.speakers.presence.candidate.mention.voiced.setting.speakers.voic
 journal.cli.sol.speakers.presence.cluster.statements.segments.conversations = { $quantity ->
     *[other] { $segments_quantity ->
         *[other] { $conversations_quantity ->
-            *[other] 聚类 { $cluster }：{ $statements } 条说过的话、{ $segments } 段、{ $conversations } 个对话
-        }
-    }
+            *[other] 聚类 { $cluster }：{ $statements } 条发言、{ $segments } 段、{ $conversations } 个对话
+}
+}
 }
 
 journal.cli.sol.speakers.presence.cluster.was.not.found.run = 未找到聚类 { $cluster_id }。{ $line_break }运行 '{ $command }' 来生成有效的聚类 id。{ $line_break }
@@ -3095,8 +3095,8 @@ journal.cli.sol.speakers.presence.no.candidate.entities.found = 未找到候选�
 
 journal.cli.sol.speakers.propagate.applied.applied.statements.in.segments = { $quantity ->
     *[other] { $segment_count_quantity ->
-        *[other] 已将更正应用到 { $segment_count } 段中的 { $statement_count } 条说过的话
-    }
+        *[other] 已将更正应用到 { $segment_count } 段中的 { $statement_count } 条发言
+}
 }
 
 journal.cli.sol.speakers.propagate.errors = { $line_break }错误：
@@ -3107,8 +3107,8 @@ journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = 撤销：
 
 journal.cli.sol.speakers.propagate.would.change.would.change.statements.in.segments = { $quantity ->
     *[other] { $segment_count_quantity ->
-        *[other] 将更正 { $segment_count } 段中 { $statement_count } 条说过的话的说话人归属
-    }
+        *[other] 将更正 { $segment_count } 段中 { $statement_count } 条发言的说话人归属
+}
 }
 
 journal.cli.sol.speakers.rebuild.owner.guidance = 指导：{ $step }
@@ -3155,7 +3155,7 @@ journal.cli.sol.speakers.repair.status.status = 状态：{ $spacing_4 }{ $status
 
 journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers = { $line_break }要继续：{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.report.only = 仅报告 — 加上 { $option_commit } 才会写入。{ $line_break }
+journal.cli.sol.speakers.report.only = 仅报告：加上 { $option_commit } 才会写入。{ $line_break }
 
 journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }有歧义（{ $count }）：
 

@@ -284,7 +284,7 @@ journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = 无法复制。
 
 journal.mac.settings.disk.used = 已用磁盘空间
 
-journal.mac.settings.health = 运行状况
+journal.mac.settings.health = 状态
 
 journal.mac.settings.launch.the.journal.when.you.log.in = 登录时启动 journal
 

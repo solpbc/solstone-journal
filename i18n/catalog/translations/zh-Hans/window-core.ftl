@@ -166,7 +166,7 @@ journal.setup.installer.stopped = 安装程序已停止
 
 journal.setup.installer.timed.out = 安装程序准入超时
 
-journal.setup.installer.tree.not.reaped = 进程树未回收: { $reason }; survivors={ $survivors }
+journal.setup.installer.tree.not.reaped = 进程树未回收：{ $reason }; survivors={ $survivors }
 
 journal.setup.journal.aborted = 你已中止设置
 
@@ -366,7 +366,7 @@ journal.window.body.date.time.before = { $date }{ $slot1 }{ $time }
 
 journal.window.body.date.with.clock = { $year }年{ $slot2 }{ $month }{ $slot1 }{ $day }日{ $slot3 }{ $time }
 
-journal.window.body.day.invalid = 这一天无法使用。
+journal.window.body.day.invalid = 无法使用这个日期。
 
 journal.window.body.day.invalid.detail = 无效的日期
 
@@ -382,21 +382,21 @@ journal.window.body.document.dated.one = { $quantity ->
     *[other] { $source } 在此日期的每日文档：{ $last }
 }
 
-journal.window.body.document.experience.continuing.generic = 体验仍在继续：{ $name }，{ $start } 到 { $end }
+journal.window.body.document.experience.continuing.generic = 经历仍在继续：{ $name }，{ $start } 到 { $end }
 
-journal.window.body.document.experience.continuing.generic.recorder = 体验仍在继续：{ $name }，{ $start } 到 { $end }（{ $recorder }）
+journal.window.body.document.experience.continuing.generic.recorder = 经历仍在继续：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
 journal.window.body.document.experience.continuing.named = { $kind } 仍在继续：{ $name }，{ $start } 到 { $end }
 
 journal.window.body.document.experience.continuing.named.recorder = { $kind } 仍在继续：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
-journal.window.body.document.experience.generic = 体验：{ $name }，{ $start } 到 { $end }
+journal.window.body.document.experience.generic = 经历：{ $name }，{ $start } 到 { $end }
 
-journal.window.body.document.experience.generic.recorder = 体验：{ $name }，{ $start } 到 { $end }（{ $recorder }）
+journal.window.body.document.experience.generic.recorder = 经历：{ $name }，{ $start } 到 { $end }（{ $recorder }）
 
-journal.window.body.document.experience.generic.recorder.words = 体验：{ $name }，{ $start } 到 { $end }（{ $recorder }）：{ $words }
+journal.window.body.document.experience.generic.recorder.words = 经历：{ $name }，{ $start } 到 { $end }（{ $recorder }）：{ $words }
 
-journal.window.body.document.experience.generic.words = 体验：{ $name }，{ $start } 到 { $end }：{ $words }
+journal.window.body.document.experience.generic.words = 经历：{ $name }，{ $start } 到 { $end }：{ $words }
 
 journal.window.body.document.experience.named = { $kind }：{ $name }，{ $start } 到 { $end }
 
@@ -612,7 +612,7 @@ journal.window.body.empty.workouts.import.resources = 如果你的 journal 在�
 
 journal.window.body.error.day.detail = 无效的日期
 
-journal.window.body.error.day.invalid = 这一天无法使用。
+journal.window.body.error.day.invalid = 无法使用这个日期。
 
 journal.window.body.error.hidden.body = 请求正文必须是 JSON 对象
 
@@ -646,11 +646,11 @@ journal.window.body.error.window.span = { $quantity ->
    *[other] 时间窗口跨度不得超过 { $maximum_days } 天。
 }
 
-journal.window.body.experience.continuing.generic = 体验持续中
+journal.window.body.experience.continuing.generic = 经历持续中
 
 journal.window.body.experience.continuing.named = { $experience_kind } 持续中
 
-journal.window.body.experience.fallback = 体验
+journal.window.body.experience.fallback = 经历
 
 journal.window.body.grid.empty = {$date}{ $slot1 }· 这里没有内容
 
@@ -1014,7 +1014,7 @@ journal.window.chrome.day.zones.part = 这一天的部分时间使用 { $zones }
 
 journal.window.chrome.log.read.failed = 无法读取那份日志。重新加载后再试。
 
-journal.window.chrome.reload.hint = 重新加载以重试。
+journal.window.chrome.reload.hint = 重新加载后重试。
 
 journal.window.chrome.report.action.cancel = 取消
 
@@ -1152,7 +1152,7 @@ journal.window.content.body.attribution.values = { $attribution }：{ $values }
 
 journal.window.content.body.heading = ## { $source } { $kind }：{ $label }
 
-journal.window.content.body.kind.default = 体验
+journal.window.content.body.kind.default = 经历
 
 journal.window.content.body.span = { $start } 到 { $end }
 
@@ -1442,7 +1442,7 @@ journal.window.home.action.copy = 复制
 
 journal.window.home.action.how.this.was.written = 这是怎么写成的 →
 
-journal.window.home.action.open.experiences = 打开体验
+journal.window.home.action.open.experiences = 打开经历
 
 journal.window.home.action.open.it = 打开它 →
 
@@ -1584,7 +1584,7 @@ journal.window.home.connections.mentions.count = { $quantity ->
 }
 
 journal.window.home.connections.moments.count = { $quantity ->
-   *[other] { $count } 个时刻
+    *[other] { $count } 个时刻
 }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
@@ -2277,7 +2277,7 @@ journal.window.home.today.duration.minute.count = { $quantity ->
    *[other] { $minutes } 分钟
 }
 
-journal.window.home.today.experiences.note = 今天的体验会在这一天结束后归到一起。
+journal.window.home.today.experiences.note = 今天的经历会在这一天结束后归到一起。
 
 journal.window.home.today.facets.measured.count = { $quantity ->
    *[other] 每个分面中的时间 · 已为 { $activity_count } 个活动中的 { $measured_count } 个测量
@@ -2579,7 +2579,7 @@ journal.window.home.window.explanation.no.narrative.yet.one.will.appear = 还没
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。
 
-journal.window.home.window.explanation.reload.to.try.again = 重新加载以重试。
+journal.window.home.window.explanation.reload.to.try.again = 重新加载后重试。
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = 服务状态现在不可用。
 
@@ -2818,7 +2818,7 @@ journal.window.pin.offer.action.pin = { $view ->
 
 journal.window.pin.offer.body.text = 你的 journal 现在有身体数据条目了。
 
-journal.window.pin.offer.experiences.text = 你的 journal 现在有体验了。
+journal.window.pin.offer.experiences.text = 你的 journal 现在有经历了。
 
 journal.window.pin.offer.import.apple.text = 你的 Apple Health 导出文件已为身体数据添加条目。
 
@@ -3063,7 +3063,7 @@ journal.window.search.response.filter.facet = 没有名为{ $slot1 }{ $name } �
 
 journal.window.search.response.index.read.detail = 无法读取搜索索引。重试。
 
-journal.window.search.response.invalid.day = 这一天无法使用。
+journal.window.search.response.invalid.day = 无法使用这个日期。
 
 journal.window.search.response.invalid.path = 那个路径无法使用。
 
@@ -3179,7 +3179,7 @@ journal.window.shared.app.window.explanation.couldn.t.load.this.section = 无法
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = 连不上你的 journal。一些后台更新已暂停。
 
-journal.window.shared.app.window.explanation.reload.to.try.again = 重新加载以重试。
+journal.window.shared.app.window.explanation.reload.to.try.again = 重新加载后重试。
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = 接下来会从你的备份中移除它。
 
@@ -3477,7 +3477,7 @@ journal.window.shared.mount.workspace.button.label.try.again = 重试
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = 无法加载这个部分
 
-journal.window.shared.mount.workspace.visible.text.reload.to.try.again = 重新加载以重试。
+journal.window.shared.mount.workspace.visible.text.reload.to.try.again = 重新加载后重试。
 
 journal.window.shared.question.visible.text.cancel = 取消
 
@@ -3501,7 +3501,7 @@ journal.window.shared.shell.boot.tooltip.connecting = 正在连接
 
 journal.window.shared.shell.boot.visible.text.more = 更多
 
-journal.window.shared.shell.boot.visible.text.reload.to.try.again = 重新加载以重试。
+journal.window.shared.shell.boot.visible.text.reload.to.try.again = 重新加载后重试。
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = 这次会话没有系统消息。
 
@@ -3870,7 +3870,7 @@ journal.window.status.report.failed = 状态报告失败
 journal.window.status.report.unavailable = 状态报告不可用
 
 journal.window.view.activities.date.count = { $quantity ->
-   *[other] { $count } 个活动
+    *[other] { $count } 个活动
 }
 
 journal.window.view.activities.date.none = 没有活动
@@ -3926,7 +3926,7 @@ journal.window.view.entities.label = 实体
 journal.window.view.entities.source = 你的 journal 在它所留着的内容里找到的名称
 
 journal.window.view.experiences.date.count = { $quantity ->
-   *[other] { $count } 个体验
+   *[other] { $count } 段经历
 }
 
 journal.window.view.experiences.description = 从你的活动中归纳出的值得回顾的经历与时刻
@@ -4000,7 +4000,7 @@ journal.window.view.sources.label = 来源
 journal.window.view.sources.source = 你已配对的设备
 
 journal.window.view.speakers.date.count = { $quantity ->
-   *[other] { $count } 段
+    *[other] { $count } 段
 }
 
 journal.window.view.speakers.date.none = 没有内容段
@@ -4034,7 +4034,7 @@ journal.window.view.thinking.label = 思考
 journal.window.view.thinking.source = 在你的 journal 的电脑上，在由 { $slot1 } 运营的 confidential processing 上，或使用你自己的模型
 
 journal.window.view.transcripts.date.count = { $quantity ->
-   *[other] { $count } 段
+    *[other] { $count } 段
 }
 
 journal.window.view.transcripts.date.none = 没有内容段
@@ -4059,7 +4059,7 @@ journal.window.year.copy.days.days = 天
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = 每一格是一天，颜色由你在下方选择的数量决定。
 
-journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对应该天的体验数量。选择一天，在体验中打开它。
+journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对应该天的经历数量。选择一天，在经历中打开它。
 
 journal.window.year.copy.empty.action.see.your.sources = 查看你的来源
 
@@ -4129,7 +4129,7 @@ journal.window.year.source.or.date.unit.label.activities = 活动
 
 journal.window.year.source.or.date.unit.label.activity = 活动
 
-journal.window.year.source.or.date.unit.label.experience = 体验
+journal.window.year.source.or.date.unit.label.experience = 经历
 
 journal.window.year.source.or.date.unit.label.experiences = 经历
 
@@ -4137,7 +4137,7 @@ journal.window.year.source.or.date.unit.label.location = 位置
 
 journal.window.year.source.or.date.unit.label.no.activities = 没有活动
 
-journal.window.year.source.or.date.unit.label.no.experiences = 没有体验
+journal.window.year.source.or.date.unit.label.no.experiences = 没有经历
 
 journal.window.year.source.or.date.unit.label.no.location = 没有位置
 

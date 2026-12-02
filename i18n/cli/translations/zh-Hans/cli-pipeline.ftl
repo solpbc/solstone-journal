@@ -576,7 +576,7 @@ journal.cli.client.network.local.network.windows.asks = windows 可能会询问 
 
 journal.cli.client.network.mark.none = 你的 journal 的身份会在首次设置中锁定其标记时创建。
 
-journal.cli.client.network.mark.unavailable = 你的 journal 的标记：目前不可用
+journal.cli.client.network.mark.unavailable = 你的 journal 标记：目前不可用
 
 journal.cli.client.network.observer.pause = { $verb } 还不可用。
 
@@ -802,7 +802,7 @@ journal.cli.importer.body.apple.reads.daily = 步数和距离这样的每日合�
 
 journal.cli.importer.body.apple.reads.logged = 食物和症状这样的记录
 
-journal.cli.importer.body.apple.reads.mindful = 留意时间
+journal.cli.importer.body.apple.reads.mindful = 正念时长
 
 journal.cli.importer.body.apple.reads.readings = 心率和其他读数
 
@@ -824,7 +824,7 @@ journal.cli.importer.body.facet.ask.existing = 把体能训练、睡眠和其他
 
 journal.cli.importer.body.facet.ask.make.body = 为你的体能训练、睡眠和其他身体数据建立身体分面？
 
-journal.cli.importer.body.facet.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据重新打开它？
+journal.cli.importer.body.facet.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据取消静音？
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] 如果回答“是”，最多可能会从 { $from } 移动 { $count } 条已列在活动页上的记录。
@@ -836,7 +836,7 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
 
 journal.cli.importer.body.facet.no.means.body = 如果你选否，新的体能训练和睡眠不会列在活动页上，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
-journal.cli.importer.body.facet.no.means.strava = 如果你选否，新的体能训练不会列在活动页上，也不会从中得到人或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.cli.importer.body.facet.no.means.strava = 如果你选否，新的体能训练不会列在活动页上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -853,10 +853,10 @@ journal.cli.importer.body.oura.window.conflict = 用 --window-days 或日期，�
 journal.cli.importer.body.oura.window.zero = --window-days 至少需要 1 天。没有读取任何内容。
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-   *[other] { $count } 小时的 { $source } 可能会显示成错误的时间：它们的保存时区与这个 journal 为 { $source } 留着的时区不同。
+   *[other] { $count } 小时的 { $source } 可能会显示在错误的时间：它们的保存时区与这个 journal 为 { $source } 留着的时区不同。
     }
 
-journal.cli.importer.body.zones.under.hour = 不到 1 小时的 { $source } 可能会显示成错误的时间：它的保存时区与这个 journal 为 { $source } 留着的时区不同。
+journal.cli.importer.body.zones.under.hour = 不到 1 小时的 { $source } 可能会显示在错误的时间：它的保存时区与这个 journal 为 { $source } 留着的时区不同。
 
 journal.cli.importer.connect.available = 可连接的后端：oura, plaud
 
@@ -913,7 +913,7 @@ journal.cli.importer.count.message = { $quantity ->
     }
 
 journal.cli.importer.count.mindful.session = { $quantity ->
-   *[other] { $count } 段留意时间
+   *[other] { $count } 次正念练习
     }
 
 journal.cli.importer.count.night = { $quantity ->
@@ -1608,11 +1608,11 @@ journal.cli.setup.parser.variant = 参数 { $variant_flag }：无效选择：{ $
 
 journal.cli.setup.path.added = 路径：已把 ~/.local/bin 加入 shell PATH
 
-journal.cli.setup.path.added.restart = 路径：已把 ~/.local/bin 加入 shell PATH — 重启你的 shell，或运行 'exec $SHELL -l' 使它生效
+journal.cli.setup.path.added.restart = 路径：已把 ~/.local/bin 加入 shell PATH；重启你的 shell，或运行 'exec $SHELL -l' 使它生效
 
 journal.cli.setup.path.already = 路径：~/.local/bin 已在 PATH 中
 
-journal.cli.setup.path.manual = 路径：无法自动把 ~/.local/bin 加入 PATH — 手动把这一行加到 shell rc：export PATH="$HOME/.local/bin:$PATH"
+journal.cli.setup.path.manual = 路径：无法自动把 ~/.local/bin 加入 PATH；手动把这一行加到 shell rc：export PATH="$HOME/.local/bin:$PATH"
 
 journal.cli.setup.path.windows = Windows 安装包直接提供 solstone；没有安装 POSIX PATH 包装程序。
 
@@ -1906,7 +1906,7 @@ journal.cli.think.outcome.failed = { $command }: { $count } 个失败
 
 journal.cli.think.phase.daily.prerequisites = 每日工作等待所依赖的段处理完成
 
-journal.cli.think.phase.exit = exit { $code }
+journal.cli.think.phase.exit = 退出码 { $code }
 
 journal.cli.think.phase.segment.prerequisites = 段前提条件已变化
 
@@ -1923,19 +1923,19 @@ journal.cli.think.plan.activity.missing = 在 { $day } 的分面 '{ $facet }' �
 
 journal.cli.think.plan.activity.type = 类型：{ $kind }
 
-journal.cli.think.plan.cadence = 日期 { $day } — 周期智能体
+journal.cli.think.plan.cadence = 日期 { $day }：周期智能体
 
 journal.cli.think.plan.cadence.fire = { $segments ->
     *[other] { $activities ->
-        *[other] 触发 { $name } — 窗口：{ $segments } 段，{ $activities } 个活动
+        *[other] 触发 { $name }，窗口：{ $segments } 段，{ $activities } 个活动
     }
     }
 
-journal.cli.think.plan.cadence.fire.record = 触发 { $name } — 窗口：{ $segments } 段，{ $activities } 个活动
+journal.cli.think.plan.cadence.fire.record = 触发 { $name }，窗口：{ $segments } 段，{ $activities } 个活动
 
-journal.cli.think.plan.cadence.idle = 无操作 { $name } — 自上次周期运行以来没有新工作
+journal.cli.think.plan.cadence.idle = 无操作 { $name }：自上次周期运行以来没有新工作
 
-journal.cli.think.plan.cadence.skip = 跳过 { $name } — 间隔未到（{ $seconds } 秒 < { $minutes } 分钟）
+journal.cli.think.plan.cadence.skip = 跳过 { $name }：间隔未到（{ $seconds } 秒 < { $minutes } 分钟）
 
 journal.cli.think.plan.day = 日期 { $day }
 
@@ -1971,47 +1971,47 @@ journal.cli.think.plan.pre = 前阶段：{ $command } { $day } { $jobs_flag } { 
 journal.cli.think.plan.priority = 优先级 { $priority }：
 
 journal.cli.think.plan.reprocess = { $count ->
-    *[other] 日期 { $day } — 重新处理 { $count } 段
+    *[other] 日期 { $day }：重新处理 { $count } 段
     }
 
-journal.cli.think.plan.reprocess.record = 日期 { $day } — 重新处理 { $count } 段
+journal.cli.think.plan.reprocess.record = 日期 { $day }：重新处理 { $count } 段
 
 journal.cli.think.plan.schedule.empty = 时间表没有提示词：{ $schedule }
 
 journal.cli.think.plan.segment.row = [{ $index }/{ $total }] { $segment } ({ $start }-{ $end }) stream={ $stream }
 
-journal.cli.think.plan.skip = 跳过 { $name } — 没有活动：{ $facets }
+journal.cli.think.plan.skip = 跳过 { $name }，没有活动：{ $facets }
 
 journal.cli.think.plan.state = 活动状态机：按段更新
 
 journal.cli.think.plan.step.entities = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在） — 非空闲时始终运行
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新） — 非空闲时始终运行
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }） — 非空闲时始终运行
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：非空闲时始终运行
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：非空闲时始终运行
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：非空闲时始终运行
     }
 
 journal.cli.think.plan.step.possible = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在） — 如果有语音转写（不会阻塞这段的处理）
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新） — 如果有语音转写（不会阻塞这段的处理）
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }） — 如果有语音转写（不会阻塞这段的处理）
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：如果有语音转写（不会阻塞这段的处理）
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：如果有语音转写（不会阻塞这段的处理）
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：如果有语音转写（不会阻塞这段的处理）
     }
 
 journal.cli.think.plan.step.screen = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在） — 如果 { $recommend_screen_record }
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新） — 如果 { $recommend_screen_record }
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }） — 如果 { $recommend_screen_record }
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：如果 { $recommend_screen_record }
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：如果 { $recommend_screen_record }
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：如果 { $recommend_screen_record }
     }
 
 journal.cli.think.plan.step.sense = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在） — 必需
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新） — 必需
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }） — 必需
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：必需
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：必需
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：必需
     }
 
 journal.cli.think.plan.step.speaker.attribution = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在） — 如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新） — 如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }） — 如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：如果有音频嵌入向量（模型层仅在 { $recommend_speaker_attribution } 时运行）
     }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -2038,7 +2038,7 @@ journal.cli.think.plan.total = { $total ->
 
 journal.cli.think.plan.total.record = 总计：{ $total } 个智能体
 
-journal.cli.think.plan.weekly = 日期 { $day } — 每周智能体
+journal.cli.think.plan.weekly = 日期 { $day }：每周智能体
 
 journal.cli.think.preflight.disk = 你的 journal 所在磁盘的空间已用尽（{ $detail }）。修复：在该磁盘上腾出空间，然后重新启动你的 journal。
 
@@ -2950,7 +2950,7 @@ journal.cli.transcribe.feed.pool.lock = 说话人候选池锁定失败：{ $deta
 
 journal.cli.transcribe.feed.pool.read = 读取说话人候选池失败：{ $detail }
 
-journal.cli.transcribe.feed.pool.width = 候选池质心宽度不匹配
+journal.cli.transcribe.feed.pool.width = 候选池质心向量维数不匹配
 
 journal.cli.transcribe.feed.pool.write = 写入说话人候选池失败：{ $detail }
 

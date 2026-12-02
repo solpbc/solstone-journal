@@ -3129,7 +3129,7 @@ journal.cli.install.fit.disk.ok = 可用空间 { $available } GB，满足 { $req
 
 journal.cli.install.fit.disk.ok.unknown = { $available } GB 可用；{ $requirement } 需要 { $required } GB；这些项目的下载大小未知：{ $unknown }
 
-journal.cli.install.fit.disk.overflow = 可用磁盘空间溢出
+journal.cli.install.fit.disk.overflow = 可用磁盘空间数值溢出
 
 journal.cli.install.fit.disk.requirement.bundled = 随包资源安装
 
@@ -3339,11 +3339,11 @@ journal.cli.install.rfdetr.probe.failed = rf-detr 引擎探测失败：{ $result
 
 journal.cli.install.rfdetr.sha256.mismatch = { $label } 的 sha256 摘要不匹配
 
-journal.cli.install.rfdetr.sidecar.invalid = rf-detr sidecar 文件无效：{ $path }：{ $error }
+journal.cli.install.rfdetr.sidecar.invalid = rf-detr 配套元数据文件无效：{ $path }：{ $error }
 
-journal.cli.install.rfdetr.sidecar.mismatch = rf-detr 的 sidecar 文件与固定产物不一致
+journal.cli.install.rfdetr.sidecar.mismatch = rf-detr 配套元数据文件与固定产物不一致
 
-journal.cli.install.rfdetr.sidecar.missing = 缺少 rf-detr sidecar 文件：{ $path }
+journal.cli.install.rfdetr.sidecar.missing = 缺少 rf-detr 配套元数据文件：{ $path }
 
 journal.cli.install.rfdetr.size.mismatch = { $label } 的大小不匹配：预期为 { $expected }，实际为 { $actual }
 

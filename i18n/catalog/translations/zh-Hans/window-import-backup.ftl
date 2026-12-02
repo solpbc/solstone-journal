@@ -810,7 +810,7 @@ journal.window.backup.response.backup.refusal.restore.couldn.t.start = 恢复无
 
 journal.window.backup.response.backup.refusal.that.action.isn.t.available.in = 这个操作在当前状态下不可用。
 
-journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = 这一天无法使用。
+journal.window.backup.response.backup.refusal.that.day.couldn.t.be.used = 无法使用这个日期。
 
 journal.window.backup.response.backup.refusal.that.didn.t.match.your.recovery = 这和你的恢复密钥不一致。
 
@@ -1549,7 +1549,7 @@ journal.window.export.try.again = 重试
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me 已开启
 
-journal.window.handoff.sme.consent.link.prepare.failed.detail = 无法开始打开 solstone.me。重试。
+journal.window.handoff.sme.consent.link.prepare.failed.detail = 无法开始开启 solstone.me。重试。
 
 journal.window.handoff.sme.outcome.guidance.expired = 大约 15 分钟内，这项请求未获允许。准备好后重新打开 solstone.me。
 
@@ -1797,7 +1797,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 它迁入的一部分内容可能会留下，而且不会被抹掉，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 由这次导入生成的活动会立即去掉这次导入的内容，相关日期和周的文字总结也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些总结。
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 由这次导入生成的活动会立即去掉这次导入的内容，相关日期和周次的文稿也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = 在你的 journal 的其他地方，由它生成的活动、摘要和实体不会被抹掉，而且仍可能提到它。
 
@@ -1807,7 +1807,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = 在你的 journal 的其他地方，由它们生成的活动、摘要和实体会留在原地，而且仍可能提到它们。
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = 由这些导入生成的活动会立即去掉这些导入的内容，相关日期和周的文字总结也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些总结。
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = 由这些导入生成的活动会立即去掉这些导入的内容，相关日期和周次的文稿也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。
 
 journal.window.import.consent.import.removal.title.delete.this.import = 删除这次导入？
 
@@ -2269,7 +2269,7 @@ journal.window.import.import.delete.copy.back.back = 返回
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = 它导入的身体数据
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = 正在移到回收站或抹掉。等一分钟，再重新加载查看。
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = 这项内容正在移到回收站或被抹掉。等一分钟再重新加载查看。
 
 journal.window.import.import.delete.copy.cancel.cancel = 取消
 
@@ -2277,13 +2277,13 @@ journal.window.import.import.delete.copy.delete.delete = 删除
 
 journal.window.import.import.delete.copy.done.done = 完成
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = 这没有被抹掉，因为它仍在导入中。导入完成后重试。
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = 这项内容仍在导入，因此没有被抹掉。导入完成后重试。
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = 你在身体页隐藏的某一天，在再次导入或同步时仍会保持隐藏。
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = 这没有被移动，因为它仍在导入中。导入完成后重试。
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = 这项内容仍在导入，因此没有移到回收站。导入完成后重试。
 
 journal.window.import.import.delete.copy.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里了。重新加载以检查。
 
@@ -2315,7 +2315,7 @@ journal.window.import.import.delete.copy.opentrash.open.trash = 打开回收站
 
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = 它留着的任何原始文件
 
-journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 这没有被移动。重试。
+journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 这项内容未能移到回收站。重试。
 
 journal.window.import.import.delete.copy.recover.recover = 恢复
 
@@ -2517,7 +2517,7 @@ journal.window.import.ox.tray.in.journal.stage = 在你的 journal 里 · { $sta
 
 journal.window.import.ox.tray.review.action = 检查并确认
 
-journal.window.import.ox.tray.review.detail = 已保存在你的 journal 里。预览并确认以开始。
+journal.window.import.ox.tray.review.detail = 已保存在你的 journal 里。预览并确认后即可开始。
 
 journal.window.import.ox.tray.review.heading = 等待你检查
 
@@ -2837,7 +2837,7 @@ journal.window.import.response.error.that.action.isn.t.available.in = 这个操�
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = 无法预览那个归档文件。
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = 无法读取那次删除，所以没有删除任何内容。
+journal.window.import.response.error.that.delete.couldn.t.be.read = 无法读取删除请求，因此没有删除任何内容。
 
 journal.window.import.response.error.that.file.is.too.large.to = 那个文件太大，无法导入。
 
@@ -2879,9 +2879,9 @@ journal.window.import.response.error.this.looks.like.a.strava.download = 这看�
 
 journal.window.import.response.error.your.journal.can.t.open.heic = 你的 journal 无法直接打开 { $slot1 } 或 { $slot2 } 照片。通过你的手机或电脑上的 solstone 应用添加它，或先把它转换成 { $slot3 }。
 
-journal.window.import.response.error.your.journal.couldn.t.finish.that = 你的 journal 无法完成那次删除。重新加载以检查。
+journal.window.import.response.error.your.journal.couldn.t.finish.that = 你的 journal 未能完成删除。重新加载以查看结果。
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = 你的 journal 未能把那个移到回收站，所以没有删除任何内容。
+journal.window.import.response.error.your.journal.couldn.t.move.that = 你的 journal 未能将这项内容移到回收站，因此没有删除任何内容。
 
 journal.window.import.response.error.your.journal.s.background.service.isn = 你的 journal 的后台服务没有运行。启动它，然后重试。
 
@@ -3927,29 +3927,29 @@ journal.window.stored.document.date = **日期：** { $date }（{ $source }）
 
 journal.window.stored.document.engine.unknown = 未知
 
-journal.window.stored.document.extraction = **提取：** { $engine } — { $text_layer } 文字层，{ $model_extracted } 模型提取，{ $unavailable } 页不可用（共 { $pages }）；{ $image_described } 图片已描述；{ $model_calls }
+journal.window.stored.document.extraction = **提取：** { $engine }；{ $text_layer } 文字层，{ $model_extracted } 模型提取，{ $unavailable } 页不可用（共 { $pages }）；{ $image_described } 图片已描述；{ $model_calls }
 
-journal.window.stored.document.extraction.recognized = **提取：** { $engine } — { $text_layer } 文字层，{ $recognized } 文字已识别，{ $model_extracted } 模型提取，{ $unavailable } 页不可用（共 { $pages }）；{ $image_described } 图片已描述；{ $model_calls }
+journal.window.stored.document.extraction.recognized = **提取：** { $engine }；{ $text_layer } 文字层，{ $recognized } 文字已识别，{ $model_extracted } 模型提取，{ $unavailable } 页不可用（共 { $pages }）；{ $image_described } 图片已描述；{ $model_calls }
 
-journal.window.stored.document.marker.image.description = > [图片描述 — 由模型生成]
+journal.window.stored.document.marker.image.description = > [图片描述：由模型生成]
 
-journal.window.stored.document.marker.image.description.raster = > [图片描述 — 由模型生成；原始文件：{ $path }]
+journal.window.stored.document.marker.image.description.raster = > [图片描述：由模型生成；原始文件：{ $path }]
 
-journal.window.stored.document.marker.image.description.unavailable.no.raster = > [图片描述不可用 — { $reason }；无法生成页面图片]
+journal.window.stored.document.marker.image.description.unavailable.no.raster = > [图片描述不可用：{ $reason }；无法生成页面图片]
 
-journal.window.stored.document.marker.image.description.unavailable.raster = > [图片描述不可用 — { $reason }；页面图片保留在 { $path }]
+journal.window.stored.document.marker.image.description.unavailable.raster = > [图片描述不可用：{ $reason }；页面图片保留在 { $path }]
 
-journal.window.stored.document.marker.image.description.unavailable.stripped = > [图片描述不可用 — { $reason }]
+journal.window.stored.document.marker.image.description.unavailable.stripped = > [图片描述不可用：{ $reason }]
 
-journal.window.stored.document.marker.model.extracted = > [模型从页面图片提取 — 可能包含错误]
+journal.window.stored.document.marker.model.extracted = > [模型从页面图片提取，可能包含错误]
 
-journal.window.stored.document.marker.model.extracted.raster = > [模型从页面图片提取 — 可能包含错误；原始文件：{ $path }]
+journal.window.stored.document.marker.model.extracted.raster = > [模型从页面图片提取，可能包含错误；原始文件：{ $path }]
 
-journal.window.stored.document.marker.page.text.unavailable.no.raster = > [页面文字不可用 — { $reason }；无法生成页面图片]
+journal.window.stored.document.marker.page.text.unavailable.no.raster = > [页面文字不可用：{ $reason }；无法生成页面图片]
 
-journal.window.stored.document.marker.page.text.unavailable.raster = > [页面文字不可用 — { $reason }；页面图片保留在 { $path }]
+journal.window.stored.document.marker.page.text.unavailable.raster = > [页面文字不可用：{ $reason }；页面图片保留在 { $path }]
 
-journal.window.stored.document.marker.page.text.unavailable.stripped = > [页面文字不可用 — { $reason }]
+journal.window.stored.document.marker.page.text.unavailable.stripped = > [页面文字不可用：{ $reason }]
 
 journal.window.stored.document.page.heading = ## 第 { $page } 页
 
@@ -4065,18 +4065,18 @@ journal.window.stored.evernote.task.due = { $title }，到期 { $due }
 
 journal.window.stored.evernote.url = 链接：{ $url }
 
-journal.window.stored.image.caption = **图注:**
+journal.window.stored.image.caption = **图注：**
 
-journal.window.stored.image.date = **日期:** { $date }
+journal.window.stored.image.date = **日期：** { $date }
 
-journal.window.stored.image.description.header = > [图像说明 — 由模型生成]
+journal.window.stored.image.description.header = > [图像说明：由模型生成]
 
-journal.window.stored.image.description.unavailable = > 不可用 — { $reason }
+journal.window.stored.image.description.unavailable = > 不可用：{ $reason }
 
-journal.window.stored.image.dimensions = **尺寸:** { $width }×{ $height }
+journal.window.stored.image.dimensions = **尺寸：** { $width }×{ $height }
 
-journal.window.stored.image.format = **格式:** { $format }
+journal.window.stored.image.format = **格式：** { $format }
 
-journal.window.stored.image.type = **类型:** 图像
+journal.window.stored.image.type = **类型：** 图像
 
 journal.window.import.source.apple.notes.name = { $slot1 }

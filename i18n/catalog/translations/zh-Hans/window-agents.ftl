@@ -546,7 +546,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
     *[other] 它能找回自己的 { $count } 条记忆。
 }
 
-journal.window.agents.memory.receipt.erase.day = 会在 { $erase_day } 被抹掉，除非你恢复它。
+journal.window.agents.memory.receipt.erase.day = 如果不恢复，会在 { $erase_day } 抹掉。
 
 journal.window.agents.memory.receipt.erase.failed = 无法抹掉那条记忆
 
@@ -864,7 +864,7 @@ journal.window.agents.status.text.checking = 正在检查…
 
 journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = 未能完成 solstone.me 的开启流程。重试。
 
-journal.window.agents.status.text.couldn.t.start.turning.on.solstone = 未能开始 solstone.me 的开启流程。重试。
+journal.window.agents.status.text.couldn.t.start.turning.on.solstone = 无法开始开启 solstone.me。重试。
 
 journal.window.agents.status.text.enter.your.journal.s.address.first = 先输入你的 journal 的地址
 
@@ -1534,7 +1534,7 @@ journal.window.mcp.owner.diagnostic.token.write = 无法写入 { $literal_mcp } 
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = 你的 journal，还没设置好
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = 你的 journal 的标记，目前不可用
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = 你的 journal 标记目前不可用
 
 journal.window.network.accessible.name.close = 关闭
 
@@ -1988,11 +1988,11 @@ journal.window.network.success.remove.label = 解除此设备的配对
 
 journal.window.network.success.removed = 已解除配对。这台设备在再次配对之前连不上你的 journal。
 
-journal.window.network.success.verify.note = 在那台设备上，检查它显示的是不是同一个标记，然后在那里回答。不是你配对的？
+journal.window.network.success.verify.note = 确认那台设备显示的是同一个标记，然后在那台设备上回答。不是你配对的？
 
-journal.window.network.success.verify.note.anywhere = 在那台设备上，检查它显示的是不是同一个标记，然后在那里回答。它可以从任何地方连上你的 journal。不是你配对的？
+journal.window.network.success.verify.note.anywhere = 确认那台设备显示的是同一个标记，然后在那台设备上回答。这台设备可以从任何地方连上你的 journal。不是你配对的？
 
-journal.window.network.success.verify.note.this.computer = 如果 solstone 应用询问，就检查它显示的是不是同一个标记，然后在那里回答。不是你配对的？
+journal.window.network.success.verify.note.this.computer = 如果 solstone 应用提示确认，先核对应用显示的是同一个标记，再在应用中回答。不是你配对的？
 
 journal.window.network.text.loading.network = 正在加载网络…
 
@@ -2200,15 +2200,15 @@ journal.window.sol.link.fit.tight.mac.available = 这台 mac 现在有 { $gb } G
 
 journal.window.sol.link.fit.tight.mac.gb = 这台 mac 有 { $gb } GB 内存。本机思考可以在这里运行，不过运行时会占用数 GB 内存。为减轻这台电脑的负担，已预先选定你自己的模型；你也可以选择本机思考，并在思考里把处理安排到闲时。
 
-journal.window.stats.accessible.name.day.token.activity.rollup = 30 天令牌活动汇总
+journal.window.stats.accessible.name.day.token.activity.rollup = 30 天词元活动汇总
 
 journal.window.stats.accessible.name.generate.and.cogitate.comparison = 生成与深思对比
 
-journal.window.stats.accessible.name.model.token.activity.table = 模型令牌活动表
+journal.window.stats.accessible.name.model.token.activity.table = 模型词元活动表
 
-journal.window.stats.accessible.name.provider.token.activity.table = 提供商令牌活动表
+journal.window.stats.accessible.name.provider.token.activity.table = 提供商词元活动表
 
-journal.window.stats.accessible.name.selected.token.day = 选定的令牌日期
+journal.window.stats.accessible.name.selected.token.day = 选定的词元日期
 
 journal.window.stats.activities.accessible = 活动柱状图，显示过去 30 天的活动次数
 
@@ -2282,9 +2282,9 @@ journal.window.stats.button.label.provider = 提供商
 
 journal.window.stats.button.label.requests = 请求
 
-journal.window.stats.button.label.token.share = 令牌占比
+journal.window.stats.button.label.token.share = 词元占比
 
-journal.window.stats.button.label.tokens = 令牌
+journal.window.stats.button.label.tokens = 词元
 
 journal.window.stats.chart.categories.caption = { $day }：{ $total }（{ $categories }）
 
@@ -2384,17 +2384,17 @@ journal.window.stats.repair.thinking = 等待思考处理的内容
 
 journal.window.stats.response.invalid.day.detail = 日期格式无效
 
-journal.window.stats.response.invalid.day.error = 这一天无法使用。
+journal.window.stats.response.invalid.day.error = 无法使用这个日期。
 
 journal.window.stats.response.invalid.month.detail = 月份格式无效，应为 { $slot1 }
 
-journal.window.stats.response.invalid.month.error = 这个月无法使用。
+journal.window.stats.response.invalid.month.error = 无法使用这个月份。
 
 journal.window.stats.response.read.failed.error = 无法读取那个文件。
 
 journal.window.stats.response.read.stats.detail = 无法读取统计数据
 
-journal.window.stats.response.read.token.detail = 无法读取令牌数据
+journal.window.stats.response.read.token.detail = 无法读取词元数据
 
 journal.window.stats.schema.regeneration.admin = 这些统计使用较旧的格式生成。在运行你的 journal 的 mac 上，打开 journal 应用的 journal 菜单，选择“打开管理员终端”，然后运行 { $command } 重新生成。
 
@@ -2410,15 +2410,15 @@ journal.window.stats.section.heading.facets = 分面
 
 journal.window.stats.section.heading.selected.day = 所选日期
 
-journal.window.stats.section.heading.token.activity.last.days = 令牌活动（过去 30 天）
+journal.window.stats.section.heading.token.activity.last.days = 词元活动（过去 30 天）
 
 journal.window.stats.tokens.cached.count = { $quantity ->
     *[other] 已缓存 { $count } 个
 }
 
-journal.window.stats.tokens.day.error = 这一天的令牌活动不可用。
+journal.window.stats.tokens.day.error = 这一天的词元活动不可用。
 
-journal.window.stats.tokens.empty = 这一天没有令牌活动。
+journal.window.stats.tokens.empty = 这一天没有词元活动。
 
 journal.window.stats.tokens.exact.ids = 确切模型 ID
 
@@ -2449,13 +2449,13 @@ journal.window.stats.tokens.request.count = { $quantity ->
 }
 
 journal.window.stats.tokens.rollup.count = { $quantity ->
-    *[other] { $day }：{ $count } 个令牌
+    *[other] { $day }：{ $count } 个词元
 }
 
-journal.window.stats.tokens.share = 占当天令牌的 { $percent }%
+journal.window.stats.tokens.share = 占当天词元的 { $percent }%
 
 journal.window.stats.tokens.token.count = { $quantity ->
-    *[other] { $count } 个令牌
+    *[other] { $count } 个词元
 }
 
 journal.window.stats.totals.audio = 音频小时数
@@ -2472,15 +2472,15 @@ journal.window.stats.totals.hours.unit = 小时
 
 journal.window.stats.totals.screen = 屏幕小时数
 
-journal.window.stats.totals.tokens = 令牌总数
+journal.window.stats.totals.tokens = 词元总数
 
-journal.window.stats.totals.tokens.unit = 令牌
+journal.window.stats.totals.tokens.unit = 词元
 
 journal.window.stats.try.again = 重试
 
 journal.window.stats.visible.text.loading.dashboard.data = 正在加载仪表盘数据…
 
-journal.window.stats.visible.text.loading.token.activity = 正在加载令牌活动…
+journal.window.stats.visible.text.loading.token.activity = 正在加载词元活动…
 
 journal.window.stats.visible.text.models = 模型
 
@@ -2578,7 +2578,7 @@ journal.window.thinking.brain.register.mismatch = 这项服务的测量值{ $slo
 
 journal.window.thinking.brain.unsupported = confidential processing 在 windows 上还不可用
 
-journal.window.thinking.budget.choice.tokens = { $token_budget } 个令牌
+journal.window.thinking.budget.choice.tokens = { $token_budget } 个词元
 
 journal.window.thinking.budget.endpoint.current = 思考余量 { $token_budget }
 
@@ -3506,9 +3506,9 @@ journal.window.thinking.pressure.local.secondary = 查看非本机选项
 
 journal.window.thinking.pressure.local.tertiary = 使用备用电脑
 
-journal.window.thinking.pressure.stt.body.fallback = 本机语音转写已暂停，正在等待可用内存。你的录音仍保留，内存释放后会补做转写。你也可以打开 confidential processing，在设备之外转写。
+journal.window.thinking.pressure.stt.body.fallback = 本机语音转写已暂停，正在等待可用内存。你的录音仍保留，内存释放后会补处理转写。你也可以打开 confidential processing，在设备之外转写。
 
-journal.window.thinking.pressure.stt.body.measured = 可用内存已低于 { $floor } GB（剩余 { $available } GB），因此本机语音转写已暂停。你的录音仍保留，内存释放后会补做转写。你也可以打开 confidential processing，在设备之外转写。
+journal.window.thinking.pressure.stt.body.measured = 可用内存已低于 { $floor } GB（剩余 { $available } GB），因此本机语音转写已暂停。你的录音仍保留，内存释放后会补处理转写。你也可以打开 confidential processing，在设备之外转写。
 
 journal.window.thinking.pressure.stt.heading = 语音转写正在等待内存
 
@@ -3940,7 +3940,7 @@ journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = 该 URL 必须以 http:// 或 https:// 开头，并写明主机。
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 设置当前正由其他操作使用，无法保存。稍后重试。
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 当前有其他操作正在更改设置，暂时无法保存。稍后重试。
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = 值必须是字符串
 

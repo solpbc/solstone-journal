@@ -936,7 +936,7 @@ journal.window.settings.facet.mute.toast = 已静音“{ $facet }”。过去的
 
 journal.window.settings.facet.mute.toast.unmute = 取消静音
 
-journal.window.settings.facet.receipt.erase.date = 会在 { $erase_day } 被抹掉，除非你恢复它。
+journal.window.settings.facet.receipt.erase.date = 如果不恢复，会在 { $erase_day } 抹掉。
 
 journal.window.settings.facet.receipt.erase.failed = 未能抹掉那个分面
 
@@ -1358,7 +1358,7 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = 正在处理其他设置更改
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 有其他设置更改正在处理，暂时无法保存这些设置。稍后重试。
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 当前有其他操作正在更改设置，暂时无法保存。稍后重试。
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = 出了点问题。重试；如果持续出现，查看运行状况仪表盘。
 
@@ -1400,7 +1400,7 @@ journal.window.settings.importance.labels.low.low.priority = 低优先级
 
 journal.window.settings.importance.labels.normal.normal = 正常
 
-journal.window.settings.link.label.confidential.setup = confidential setup
+journal.window.settings.link.label.confidential.setup = 先完成设置
 
 journal.window.settings.link.label.facets = 分面
 
@@ -1442,7 +1442,7 @@ journal.window.settings.logs.class.talent.day.index = 每日思考日志
 
 journal.window.settings.logs.class.talent.run = 思考运行日志
 
-journal.window.settings.logs.class.tokens = token 用量日志
+journal.window.settings.logs.class.tokens = 词元用量日志
 
 journal.window.settings.logs.directory.count = { $quantity ->
    *[other] { $count } 个缓存目录
@@ -1452,7 +1452,7 @@ journal.window.settings.logs.file.count = { $quantity ->
    *[other] { $count } 个文件
 }
 
-journal.window.settings.logs.fold.body = 诊断和服务日志、任务日志、分面活动日志、设置历史、token 用量日志、思考日志和缓存，以及其他运行日志。
+journal.window.settings.logs.fold.body = 诊断和服务日志、任务日志、分面活动日志、设置历史、词元用量日志、思考日志和缓存，以及其他运行日志。
 
 journal.window.settings.logs.fold.summary = 随较旧日志一起抹掉的内容
 
@@ -2574,11 +2574,11 @@ journal.window.settings.removal.kind.workout.workout = 体能训练
 
 journal.window.settings.removal.response.action.failure = 你的 journal 未能完成这项操作。重新加载回收站进行检查。
 
-journal.window.settings.removal.response.busy = 正在恢复或抹掉这一项
+journal.window.settings.removal.response.busy = 该项正在恢复或抹掉
 
-journal.window.settings.removal.response.finishing = 这一项已进入回收站，journal 会完成剩余的移动操作。
+journal.window.settings.removal.response.finishing = 该项已进入回收站，journal 会完成剩余整理。
 
-journal.window.settings.removal.response.gone = 那个已经不在回收站里
+journal.window.settings.removal.response.gone = 该项已不在回收站里
 
 journal.window.settings.removal.response.missing = 你的 journal 里没有这样的{ $slot1 }{ $kind }{ $slot2 }
 
@@ -3332,7 +3332,7 @@ journal.window.settings.visible.text.a.line.when.you.remove.something = 每当�
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = 如果 { $slot1 } 模型处理超过此时限则中止
 
-journal.window.settings.visible.text.about.this.many.for.each.screen = 每段 5 分钟的录制内容中，每块屏幕大约取这么多帧。帧数越多，细节越丰富，消耗的 token 也越多。
+journal.window.settings.visible.text.about.this.many.for.each.screen = 每段 5 分钟的录制内容中，每块屏幕大约取这么多帧。帧数越多，细节越丰富，消耗的词元也越多。
 
 journal.window.settings.visible.text.action.log = 操作日志
 
@@ -3814,7 +3814,7 @@ journal.window.sources.email.choose.estimate.gloss2.before = 较早的邮件会�
 
 journal.window.sources.email.choose.estimate.gloss2.link = 状态
 
-journal.window.sources.email.choose.estimate.zero = 0 段较早内容 · 0 天历史 · 0 次待补做的思考
+journal.window.sources.email.choose.estimate.zero = 0 段较早内容 · 0 天历史 · 0 次待补处理的思考
 
 journal.window.sources.email.choose.folder.cap = Gmail 返回的邮件数恰好是个整量，可能达到了 IMAP 的文件夹上限。如果发现缺少较早发送的邮件，在 Gmail 设置中检查“转发和 POP/IMAP”标签页。
 
@@ -4764,7 +4764,7 @@ journal.window.sources.photos.estimate.zero.days = 0 天历史
 
 journal.window.sources.photos.estimate.zero.photos = 0 张较早照片
 
-journal.window.sources.photos.estimate.zero.thoughts = 0 次待补做的思考
+journal.window.sources.photos.estimate.zero.thoughts = 0 次待补处理的思考
 
 journal.window.sources.photos.fact.device = 设备
 
@@ -4914,7 +4914,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
     *[other] 已在检查 { $done } / { $total } 张照片时暂停。目前没有更多照片进来。
 }
 
-journal.window.sources.photos.row.paused.steady = 已暂停。暂时没有照片同步进来。
+journal.window.sources.photos.row.paused.steady = 已暂停，不会导入新照片。
 
 journal.window.sources.photos.row.ready = 在你的 iphone 或 ipad 的 solstone 应用中打开照片以扫描你的图库。
 
@@ -4971,7 +4971,7 @@ journal.window.sources.photos.scan.stat.earliest = 目前已检查的最早一�
 journal.window.sources.photos.title = 照片
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-    *[other] 这些照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前你可以恢复它们。移动的内容包括照片、分析结果，以及有数据时的位置。由这些照片生成的活动会立即移除其中的照片，相关日期和周的文字总结也会从搜索结果中移除。随后，journal 会用你选择的思考方式，根据剩余内容重新撰写这些总结。你照管的实体会保留，journal 为这些实体写下的内容仍可能提到这些照片。你的照片图库不会改变。删除的照片不会在后续同步中再次导入。
+    *[other] 这些照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前你可以恢复它们。移动的内容包括照片、分析结果，以及有数据时的位置。由这些照片生成的活动会立即移除其中的照片，相关日期和周次的文稿也会从搜索结果中移除。随后，journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，journal 为这些实体写下的内容仍可能提到这些照片。你的照片图库不会改变。删除的照片不会在后续同步中再次导入。
 }
 
 journal.window.sources.photos.trash.modal.confirm = 移到回收站
@@ -5170,7 +5170,7 @@ journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damage
 
 journal.window.system.health.backlog.day.repair.has.stalled.try.again = 修复已停滞。重试
 
-journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = 修复难以跟上进度。可能需要协助
+journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = 修复难以跟上。可能需要协助
 
 journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = 目前修复状态不明确
 
@@ -5258,17 +5258,17 @@ journal.window.system.health.index.retained.count = { $quantity ->
 
 journal.window.system.health.index.unreadable = 搜索目前无法读取其索引。
 
-journal.window.system.health.not.yet.engine = 选择思考运行的位置后，你的 journal 就会开始跟上进度。
+journal.window.system.health.not.yet.engine = 选择思考运行的位置后，你的 journal 就会开始补处理。
 
-journal.window.system.health.not.yet.engine.byo = 设置好你自己的模型后，你的 journal 就会开始跟上进度。
+journal.window.system.health.not.yet.engine.byo = 设置好你自己的模型后，你的 journal 就会开始补处理。
 
-journal.window.system.health.not.yet.engine.local = 设置好本地思考后，你的 journal 就会开始跟上进度。
+journal.window.system.health.not.yet.engine.local = 设置好本地思考后，你的 journal 就会开始补处理。
 
-journal.window.system.health.not.yet.engine.spp = 设置好 confidential processing 后，你的 journal 就会开始跟上进度。
+journal.window.system.health.not.yet.engine.spp = 设置好 confidential processing 后，你的 journal 就会开始补处理。
 
 journal.window.system.health.not.yet.first.night = 第一晚过后，你就能看到你的 journal 是否已跟上。
 
-journal.window.system.health.not.yet.search = 搜索会在夜间跟上进度。
+journal.window.system.health.not.yet.search = 搜索会在夜间补录。
 
 journal.window.system.health.unfinished.template.many.days = 有 { $slot1 } 项活动未能完成处理。最早日期：{ $slot2 }
 

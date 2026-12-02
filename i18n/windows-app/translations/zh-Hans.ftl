@@ -160,7 +160,7 @@ journal.windows.error.thinking.unavailable = 本地思考在这台设备上不�
 
 journal.windows.error.window.open = journal 应用无法打开它的窗口。{ $linebreak }{ $reason }
 
-journal.windows.health = 运行状况
+journal.windows.health = 状态
 
 journal.windows.healthy = 正在运行
 
@@ -170,7 +170,7 @@ journal.windows.home.title = 你的 journal，一目了然
 
 journal.windows.journal.found = 已找到 journal
 
-journal.windows.last.seen = 上次见到 { $relative }
+journal.windows.last.seen = 上次出现 { $relative }
 
 journal.windows.last.seen.just.now = 上次出现：刚刚
 
@@ -186,7 +186,7 @@ journal.windows.link.expired.body = 打开新的配对链接来配对设备。
 
 journal.windows.link.expired.title = 配对链接已过期
 
-journal.windows.location = 位置
+journal.windows.location = 存储位置
 
 journal.windows.location.title = 在这台 PC 上创建你的 journal
 
@@ -196,7 +196,7 @@ journal.windows.mark.name = { $first }, { $second } · { $words }
 
 journal.windows.mark.placeholder.words = 你的·journal
 
-journal.windows.mark.unavailable.name = 你的 journal 的标记，目前不可用
+journal.windows.mark.unavailable.name = 你的 journal 标记目前不可用
 
 journal.windows.mark.unavailable.words = 标记·不可用
 
@@ -290,7 +290,7 @@ journal.windows.panes.devices = 设备
 
 journal.windows.panes.home = 主页
 
-journal.windows.panes.journal = 位置
+journal.windows.panes.journal = 存储位置
 
 journal.windows.panes.run = 运行状态
 

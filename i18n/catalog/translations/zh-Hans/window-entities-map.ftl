@@ -442,7 +442,7 @@ journal.window.entities.copy.trust.identity.none = 没有先前的身份
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · 别名：{ $slot3 }
 
-journal.window.entities.copy.trust.load.failed = 无法加载身份信任的详细信息。重试。
+journal.window.entities.copy.trust.load.failed = 无法加载身份可信度的详细信息。重试。
 
 journal.window.entities.copy.trust.merge.action = 预览合并
 
@@ -675,7 +675,7 @@ journal.window.entities.delete.moved.to.the.trash = { $total_quantity ->
 }
 
 journal.window.entities.delete.none.still.many.are.still.in.your.journal = { $remaining_quantity ->
-    *[other] { $remaining } 个仍在你的 journal 里，已在下面标出。
+    *[other] 还有 { $remaining } 项仍在你的 journal 里，并已在下方标出。
 }
 
 journal.window.entities.delete.noun.erased.from.your.journal = 实体已从你的 journal 抹掉
@@ -711,7 +711,7 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
 }
 
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
-    *[other] { $remaining } 个无法移动，仍在你的 journal 里，已在下面标出。
+    *[other] 有 { $remaining } 项未能移到回收站，仍留在你的 journal 里，并已在下方标出。
 }
 
 journal.window.entities.delete.they.erase.unless.you.recover = 如果不恢复，会在 { $erase_day } 抹掉。
@@ -800,7 +800,7 @@ journal.window.entities.entity.delete.copy.open.trash.open.trash = 打开回收�
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 这没有被抹掉。重试。
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 这没有被移动。重试。
+journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 这项内容未能移到回收站。重试。
 
 journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = 这会抹掉每个实体自己的详细信息、版本历史、在各分面中的归属和笔记，以及你的 journal 留着的关于它声音的内容，如有。
 
@@ -2122,7 +2122,7 @@ journal.window.facets.activities.response.error.detail.position.timestamp.and.ac
 
 journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = 只有拥有者才能移除一项编辑
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = 只有拥有者才能标注一条发言的说话人
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = 只有拥有者才能指定发言的说话人
 
 journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = 只有拥有者才能拆分组
 
@@ -2146,11 +2146,11 @@ journal.window.facets.activities.response.error.message.that.activity.isn.t.in.t
 
 journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = 无法使用那项活动设置。
 
-journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = 这一天无法使用。
+journal.window.facets.activities.response.error.message.that.day.couldn.t.be.used = 无法使用这个日期。
 
 journal.window.facets.activities.response.error.message.that.edit.couldn.t.be.removed = 无法移除那次编辑。
 
-journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = 这个月无法使用。
+journal.window.facets.activities.response.error.message.that.month.couldn.t.be.used = 无法使用这个月份。
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = 那个请求没有完成。
 
@@ -2180,7 +2180,7 @@ journal.window.facets.activities.tip.schematic.activity = 一项活动
 
 journal.window.facets.activities.tip.schematic.activity.sub = 一个分面里的一段专注时间
 
-journal.window.facets.activities.tip.schematic.experience = 体验
+journal.window.facets.activities.tip.schematic.experience = 经历
 
 journal.window.facets.activities.tip.schematic.experience.sub = 值得注意时归在这里
 
@@ -2282,7 +2282,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = 你的�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = 无法读取你先前对这些发言说话人的更正，所以这次没有保存。
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = 你的 journal 还不知道哪个人是你，所以无法把行标成你的。
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = 你的 journal 还不知道哪个人是你，所以无法将这些发言标为你的发言。
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = 你的 journal 会把这次活动当作观看或收听的内容重新思考，不再把其中的人算作参与者。
 
@@ -3606,7 +3606,7 @@ journal.window.facets.experiences.tip.schematic.exp.meta = 2 个时刻 · 1 张�
 
 journal.window.facets.experiences.tip.schematic.exp.title = 与邻居的晚餐
 
-journal.window.facets.experiences.tip.schematic.experience = 体验
+journal.window.facets.experiences.tip.schematic.experience = 经历
 
 journal.window.facets.experiences.unhide.error = 无法取消隐藏这次经历。没有任何变化。
 
@@ -3710,7 +3710,7 @@ journal.window.map.accuracy.offered.outlines = 有位置精度时，你的手机
 
 journal.window.map.accuracy.remove.effect = 腾出 { $storage } 空间；地名会改回附近城镇的名称
 
-journal.window.map.accuracy.status.verification.unavailable = 已安装的精度包无法验证
+journal.window.map.accuracy.status.verification.unavailable = 已安装的位置精度数据包无法验证
 
 journal.window.map.accuracy.storage.insufficient = 可用空间不够：位置精度需要 { $required_storage } 可用空间，还要再留一些余量。
 
@@ -4357,7 +4357,7 @@ journal.window.map.response.accuracy.remove.failed = 位置精度无法移除。
 
 journal.window.map.response.area.unavailable = 随你的 journal 附带的地名无法读取。
 
-journal.window.map.response.day.invalid = 这一天无法使用。
+journal.window.map.response.day.invalid = 无法使用这个日期。
 
 journal.window.map.response.day.invalid.detail = 找不到这一天
 
@@ -4373,7 +4373,7 @@ journal.window.map.response.edit.invalid = 这项更改无法使用。
 
 journal.window.map.response.edit.name = { $slot1 } 必须是字符串或 { $slot2 }
 
-journal.window.map.response.month.invalid = 这个月无法使用。
+journal.window.map.response.month.invalid = 无法使用这个月份。
 
 journal.window.map.response.month.invalid.detail = 月份必须是 { $slot1 }
 
