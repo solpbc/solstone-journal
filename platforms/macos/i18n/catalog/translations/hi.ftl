@@ -205,7 +205,7 @@ journal.mac.location.cancel = रद्द करें
 
 journal.mac.location.leave.setup.confirm = सेटअप रुक जाएगा।
 
-journal.mac.location.new.journal.hosted.share = वहाँ इस जर्नल का बैकअप बहाल करने पर नया जर्नल वह बैकअप अपने इस्तेमाल में ले लेगा। इस जर्नल का बैकअप तब तक रुक जाएगा, जब तक आप इसे फिर चालू नहीं करते।
+journal.mac.location.new.journal.hosted.share = वहाँ इस जर्नल का बैकअप रीस्टोर करने पर नया जर्नल वह बैकअप अपने इस्तेमाल में ले लेगा। इस जर्नल का बैकअप तब तक रुक जाएगा, जब तक आप इसे फिर चालू नहीं करते।
 
 journal.mac.location.other.journals = इस Mac पर दूसरे जर्नल
 
@@ -215,11 +215,11 @@ journal.mac.location.shared.hosted.template = { $path } वाला जर्�
 
 journal.mac.location.start.new.journal = नया जर्नल शुरू करें
 
-journal.mac.location.start.new.journal.confirm.template = { $path } में आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के वहीं रहेगा। इसके बाद सेटअप शुरू होगा, जहाँ आप बैकअप से जर्नल बहाल कर सकते हैं।
+journal.mac.location.start.new.journal.confirm.template = { $path } में आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के वहीं रहेगा। इसके बाद सेटअप शुरू होगा, जहाँ आप बैकअप से जर्नल रीस्टोर कर सकते हैं।
 
 journal.mac.location.start.new.journal.confirm.title = नया जर्नल शुरू करें?
 
-journal.mac.location.start.new.journal.help = आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के अपने फ़ोल्डर में रहेगा। सेटअप में आप बैकअप से बहाल कर सकते हैं और यहाँ से इस जर्नल पर लौट सकते हैं।
+journal.mac.location.start.new.journal.help = आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के अपने फ़ोल्डर में रहेगा। सेटअप में आप बैकअप से रीस्टोर कर सकते हैं और यहाँ से इस जर्नल पर लौट सकते हैं।
 
 journal.mac.location.switch.button = बदलें
 
@@ -375,7 +375,7 @@ journal.mac.setup.open.your.journal = अपना जर्नल खोले�
 
 journal.mac.setup.reopen.in.browser.button = सेटअप पेज खोलें
 
-journal.mac.setup.restore.from.backup = बैकअप से बहाल करें
+journal.mac.setup.restore.from.backup = बैकअप से रीस्टोर करें
 
 journal.mac.setup.runner.solstone.journal.setup.failed = { $setup_command } विफल
 

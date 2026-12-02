@@ -246,9 +246,9 @@ journal.windows.open.fresh.link = जोड़ी बनाने के लि�
 
 journal.windows.open.journal = अपना जर्नल खोलें
 
-journal.windows.other.account.body = कंप्यूटर पर एक बार में एक ही जर्नल चलता है। यहाँ एक दूसरे खाते का अपना जर्नल चल रहा है। उस खाते का जर्नल बंद होने या उस खाते से लॉग ऑफ़ करने के बाद आपका जर्नल शुरू हो सकता है।
+journal.windows.other.account.body = कंप्यूटर पर एक बार में एक ही जर्नल चलता है। यहाँ किसी दूसरे खाते का अपना जर्नल चल रहा है। उस खाते का जर्नल बंद होने या उस खाते से लॉग ऑफ़ करने के बाद आपका जर्नल शुरू हो सकता है।
 
-journal.windows.other.account.title = इस कंप्यूटर पर एक दूसरे खाते का जर्नल चल रहा है
+journal.windows.other.account.title = इस कंप्यूटर पर किसी दूसरे खाते का जर्नल चल रहा है
 
 journal.windows.pair.this.pc = इस PC पर solstone ऐप की जोड़ी बनाएँ
 
@@ -365,8 +365,8 @@ journal.windows.show.in.explorer = File Explorer में दिखाएँ
 journal.windows.signin.failed = साइन इन पर शुरू नहीं हो सका
 
 journal.windows.size.bytes = { $quantity ->
-    [one] { $quantity } bytes
-    *[other] { $quantity } bytes
+    [one] { $quantity } बाइट
+    *[other] { $quantity } बाइट
     }
 
 journal.windows.size.gb = { $value } GB
@@ -491,7 +491,7 @@ journal.windows.updates.unavailable.subtitle = यह बिल्ड अपन�
 
 journal.windows.updates.unavailable.title = अपडेट उपलब्ध नहीं हैं
 
-journal.windows.updates.up.to.date = जर्नल में नया अपडेट पहले से है
+journal.windows.updates.up.to.date = जर्नल सबसे नए वर्शन पर है
 
 journal.windows.updates.week = हर हफ़्ते
 
