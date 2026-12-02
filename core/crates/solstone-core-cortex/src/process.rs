@@ -7,7 +7,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[cfg(unix)]
 use nix::errno::Errno;
@@ -187,38 +187,43 @@ pub fn spawn_one(
             }
         }
     });
-    let reaper_state = state.clone();
-    let reaper_use_id = work.use_id.clone();
-    let authority_for_reaper = Arc::clone(&authority);
+    let use_id = work.use_id;
+    let active = work.active;
+    let started = Instant::now();
     thread::spawn(move || {
-        // Poll rather than LaunchAuthority::wait(): a blocking wait would hold
-        // the shared mutex for the whole talent run, and the timeout / cancel /
-        // immediate-stop threads need that same lock to terminate().
+        let remaining = || Duration::from_secs(timeout).saturating_sub(started.elapsed());
+        // A blocking child wait would hold the authority lock across cancellation.
         let raw_code = loop {
-            let polled = authority_for_reaper
+            let polled = authority
                 .lock()
                 .expect("cortex authority lock poisoned")
                 .poll();
             match polled {
                 Ok(Some(code)) => break code,
-                Ok(None) => thread::sleep(Duration::from_millis(20)),
                 Err(_) => break -1,
+                Ok(None) => {
+                    let left = remaining();
+                    if left.is_zero() {
+                        if let Some(running) = state.timeout(&use_id, timeout) {
+                            let _ = running
+                                .authority
+                                .lock()
+                                .expect("cortex authority lock poisoned")
+                                .terminate(Duration::from_secs(10));
+                        }
+                        return;
+                    }
+                    thread::sleep(left.min(Duration::from_millis(20)));
+                }
             }
         };
-        let code = if raw_code >= 0 { raw_code } else { -1 };
-        let _ = done_rx.recv_timeout(Duration::from_millis(100));
-        reaper_state.finish(&reaper_use_id, code);
-    });
-    let timeout_state = state;
-    let timeout_id = work.use_id;
-    thread::spawn(move || {
-        thread::sleep(Duration::from_secs(timeout));
-        if let Some(running) = timeout_state.timeout(&timeout_id, timeout) {
-            let _ = running
-                .authority
-                .lock()
-                .expect("cortex authority lock poisoned")
-                .terminate(Duration::from_secs(10));
+        // Child exit can precede persistence of buffered stdout. Give the reader
+        // the rest of the run's budget. An inherited writer can keep EOF away.
+        let code = raw_code.max(-1);
+        if done_rx.recv_timeout(remaining()) == Err(mpsc::RecvTimeoutError::Timeout) {
+            state.finish_at_drain_deadline(&use_id, &active, code, timeout);
+        } else {
+            state.finish(&use_id, code);
         }
     });
     Ok(())
@@ -657,6 +662,134 @@ mod tests {
                 r#"{"identity":{"timezone":"UTC"}}"#,
             )
             .unwrap();
+        }
+
+        #[cfg(unix)]
+        fn check_exit_zero(
+            script: &str,
+            delay_finish: bool,
+            timeout: u64,
+            expected_error: Option<&str>,
+        ) {
+            let directory = tempdir().unwrap();
+            let root = directory.path();
+            setup_utc_journal(root);
+            let worker = root.join("solstone-core");
+            fs::write(&worker, format!("#!/bin/sh\ncat >/dev/null\n{script}\n")).unwrap();
+            fs::set_permissions(&worker, fs::Permissions::from_mode(0o755)).unwrap();
+
+            let (spawn, work) = mpsc::channel();
+            let (cancel, _) = mpsc::channel();
+            let (outbound, events) = mpsc::channel();
+            let state = CortexState::new(
+                CortexStore::new(root.into()).unwrap(),
+                spawn,
+                cancel,
+                outbound,
+            );
+            state.request(
+                serde_json::from_value(serde_json::json!({
+                    "use_id": "1760000000000", "name": "daily", "day": "20261005",
+                    "timeout_seconds": timeout, "env": { "FIXTURE_DIR": root },
+                }))
+                .unwrap(),
+            );
+            let work = work.recv().unwrap();
+            let completed = work.active.with_file_name("1760000000000.jsonl");
+            let gate = delay_finish.then(|| solstone_core_journal_io::hold_path_gate(&work.active));
+            state.spawn_begin(&work.use_id);
+            spawn_one(state.clone(), root.into(), root, root, root, work, None).unwrap();
+            state.spawn_finished();
+            let started = Instant::now();
+            if let Some(gate) = gate {
+                // The child's finish is buffered in stdout or waiting on our append gate.
+                let running = state.running().pop().unwrap();
+                while running.authority.lock().unwrap().poll().unwrap().is_none() {
+                    assert!(
+                        started.elapsed() < Duration::from_secs(10),
+                        "worker did not exit"
+                    );
+                    thread::sleep(Duration::from_millis(10));
+                }
+                thread::sleep(Duration::from_millis(300));
+                drop(gate);
+            }
+            let index = root.join("talents/20261005.jsonl");
+            let row: Value = loop {
+                if let Ok(text) = fs::read_to_string(&index)
+                    && text.ends_with('\n')
+                {
+                    break serde_json::from_str(text.trim()).expect("one day entry");
+                }
+                assert!(
+                    started.elapsed() < Duration::from_secs(10),
+                    "use did not finalize"
+                );
+                thread::sleep(Duration::from_millis(10));
+            };
+            let logged: Vec<Value> = fs::read_to_string(completed)
+                .unwrap()
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect();
+            let relayed: Vec<_> = events.try_iter().collect();
+            assert_eq!(relayed.len(), 1, "{relayed:?}");
+            let terminal = &relayed[0];
+            if let Some(reason) = expected_error {
+                assert_eq!(terminal.event, "error");
+                assert_eq!(terminal.fields["reason_code"], reason);
+                if reason == "talent_exited_without_finish" {
+                    assert_eq!(terminal.fields["exit_code"], 0);
+                }
+                assert_eq!(row["status"], "error");
+            } else {
+                assert_eq!(terminal.event, "finish");
+                assert_eq!(terminal.fields["result"], "Written");
+                assert_eq!(row["status"], "completed");
+                assert_eq!(logged.iter().filter(|e| e["event"] == "finish").count(), 1);
+                assert!(!logged.iter().any(|e| e["event"] == "error"));
+            }
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn buffered_finish_survives_slow_stdout_persistence_after_exit() {
+            check_exit_zero(
+                r#"echo '{"event":"finish","result":"Written"}'"#,
+                true,
+                30,
+                None,
+            );
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn zero_exit_without_terminal_event_is_reported() {
+            check_exit_zero("exit 0", false, 30, Some("talent_exited_without_finish"));
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn inherited_stdout_is_bounded_by_the_run_timeout() {
+            // The writer releases stdout when the temporary journal is removed.
+            check_exit_zero(
+                r#"(while test -d "$FIXTURE_DIR"; do sleep 0.1; done) &"#,
+                false,
+                2,
+                Some("talent_timeout"),
+            );
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn inherited_stdout_preserves_an_already_written_finish() {
+            check_exit_zero(
+                r#"echo '{"event":"finish","result":"Written"}'
+(while test -d "$FIXTURE_DIR"; do sleep 0.1; done) &"#,
+                false,
+                2,
+                None,
+            );
         }
 
         #[test]

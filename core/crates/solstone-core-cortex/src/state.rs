@@ -294,6 +294,22 @@ impl CortexState {
         );
     }
 
+    pub(crate) fn finish_at_drain_deadline(
+        &self,
+        use_id: &str,
+        active: &std::path::Path,
+        exit_code: i32,
+        seconds: u64,
+    ) {
+        // A silent inherited pipe can outlive even a terminal event. Honor a
+        // persisted result; an unfinished drain establishes only a timeout.
+        if self.store.has_finish(active) {
+            self.finish(use_id, exit_code);
+        } else {
+            self.timeout(use_id, seconds);
+        }
+    }
+
     pub fn finish(&self, use_id: &str, exit_code: i32) {
         let Some(finalized) = self.claim_finalize(use_id) else {
             return;
