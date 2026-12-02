@@ -1889,9 +1889,9 @@ journal.window.import.consent.removal.again.apple.health.erase = chaque export A
 
 journal.window.import.consent.removal.again.apple.health.move = chaque export Apple Health contient tout ton historique. en réimporter un rétablit ce que cette opération supprime.
 
-journal.window.import.consent.removal.again.oura.erase = une synchronisation Oura laisse de côté ce que cette opération efface. demande une synchronisation des journées concernées pour récupérer ces données.
+journal.window.import.consent.removal.again.oura.erase = une synchronisation Oura laisse de côté ce que cette opération efface. une synchronisation que tu demandes pour les jours concernés ramène ces données.
 
-journal.window.import.consent.removal.again.oura.move = une synchronisation Oura laisse de côté ce que cette opération supprime. demande une synchronisation des journées concernées pour récupérer ces données.
+journal.window.import.consent.removal.again.oura.move = une synchronisation Oura laisse de côté ce que cette opération supprime. une synchronisation que tu demandes pour les jours concernés ramène ces données.
 
 journal.window.import.consent.removal.again.strava.erase = réimporter un téléchargement Strava rétablit les entraînements que cette opération efface.
 
