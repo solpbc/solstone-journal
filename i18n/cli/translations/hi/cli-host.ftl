@@ -68,7 +68,7 @@ journal.cli.check.marker.blocked = [रुका है]
 
 journal.cli.check.marker.ok = [ok]
 
-journal.cli.check.marker.unknown = [पता नहीं]
+journal.cli.check.marker.unknown = [मालूम नहीं]
 
 journal.cli.check.marker.warn = [चेतावनी]
 
@@ -111,7 +111,7 @@ journal.cli.doctor.backlog.backfill.consolidation.fix = ऊपर दी गई 
 journal.cli.doctor.backlog.backfill.consolidation.unreadable = पुराने इतिहास की पहचानी गई इकाइयों के अपडेट की स्थिति नहीं पढ़ी जा सकी: { $error }
 
 journal.cli.doctor.backlog.band = { $recording_count ->
-        [one] समूह { $band }: { $recordings } खंड तैयार / { $recordings_left } बाकी, { $outputs } दैनिक { $output_count ->
+        [one] बैंड { $band }: { $recordings } खंड तैयार / { $recordings_left } बाकी, { $outputs } दैनिक { $output_count ->
         [one] नतीजे
        *[other] नतीजे
     } तैयार / { $outputs_left } बाकी, { $activities } { $activity_count ->
@@ -121,7 +121,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [one] अनुरोध
        *[other] अनुरोध
     }, { $permission } को अनुमति का इंतज़ार, { $prerequisites } को ज़रूरी चीज़ें पूरी होने का इंतज़ार
-       *[other] समूह { $band }: { $recordings } खंड तैयार / { $recordings_left } बाकी, { $outputs } दैनिक { $output_count ->
+       *[other] बैंड { $band }: { $recordings } खंड तैयार / { $recordings_left } बाकी, { $outputs } दैनिक { $output_count ->
         [one] नतीजे
        *[other] नतीजे
     } तैयार / { $outputs_left } बाकी, { $activities } { $activity_count ->
@@ -137,12 +137,12 @@ journal.cli.doctor.backlog.caught = सब पूरा है
 
 journal.cli.doctor.backlog.caught.capped = { $day_count ->
         [one] सब पूरा है। { $days } दिन का काम पूरा हुआ, { $unit_count ->
-        [one] तय सीमा वाले एक दैनिक काम के साथ
-       *[other] तय सीमा वाले दैनिक कामों के साथ
+        [one] सीमा पर रुके एक दैनिक काम के साथ
+       *[other] सीमा पर रुके दैनिक कामों के साथ
     }।
        *[other] सब पूरा है। { $days } दिन का काम पूरा हुआ, { $unit_count ->
-        [one] तय सीमा वाले एक दैनिक काम के साथ
-       *[other] तय सीमा वाले दैनिक कामों के साथ
+        [one] सीमा पर रुके एक दैनिक काम के साथ
+       *[other] सीमा पर रुके दैनिक कामों के साथ
     }।
     }
 
@@ -154,12 +154,12 @@ journal.cli.doctor.backlog.checked = हाल के काम की जाँ
 
 journal.cli.doctor.backlog.checked.capped = { $day_count ->
         [one] हाल के काम की जाँच पूरी। { $days } दिन का काम पूरा हुआ, { $unit_count ->
-        [one] तय सीमा वाले एक दैनिक काम के साथ
-       *[other] तय सीमा वाले दैनिक कामों के साथ
+        [one] सीमा पर रुके एक दैनिक काम के साथ
+       *[other] सीमा पर रुके दैनिक कामों के साथ
     }।
        *[other] हाल के काम की जाँच पूरी। { $days } दिन का काम पूरा हुआ, { $unit_count ->
-        [one] तय सीमा वाले एक दैनिक काम के साथ
-       *[other] तय सीमा वाले दैनिक कामों के साथ
+        [one] सीमा पर रुके एक दैनिक काम के साथ
+       *[other] सीमा पर रुके दैनिक कामों के साथ
     }।
     }
 
@@ -259,14 +259,14 @@ journal.cli.doctor.backlog.unfinished = { $activity_count ->
         [one] { $days } { $day_count ->
         [one] पूरे हुए दिन में
        *[other] पूरे हुए दिनों में
-    } { $activities } गतिविधियों की प्रोसेसिंग पूरी नहीं हो सकी।
+    } { $activities } गतिविधि की प्रोसेसिंग पूरी नहीं हो सकी।
        *[other] { $days } { $day_count ->
         [one] पूरे हुए दिन में
        *[other] पूरे हुए दिनों में
     } { $activities } गतिविधियों की प्रोसेसिंग पूरी नहीं हो सकी।
     }
 
-journal.cli.doctor.backlog.unknown = पता नहीं: { $days }
+journal.cli.doctor.backlog.unknown = मालूम नहीं: { $days }
 
 journal.cli.doctor.backlog.unknown.count = { $quantity ->
         [one] पूरी जानकारी नहीं मिल सकी। { $days } दिन की स्थिति का पता नहीं है।
@@ -317,7 +317,7 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
    *[failed] बैकअप चालू है। आखिरी दर्ज कोशिश: { $date } पर विफल रही। कारण का पता नहीं है। { $history }। { $association }
 }
 
-journal.cli.doctor.backup.date.unknown = तारीख का पता नहीं
+journal.cli.doctor.backup.date.unknown = तारीख मालूम नहीं
 
 journal.cli.doctor.backup.details = विवरण के लिए अपने जर्नल में बैकअप या स्थिति खोलें।
 
@@ -333,9 +333,9 @@ journal.cli.doctor.backup.history.success.dated = { $quantity ->
        *[other] पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, { $seconds } सेकंड पहले। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।
     }
 
-journal.cli.doctor.backup.history.success.undated = पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, कितना पुराना है इसका पता नहीं। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।
+journal.cli.doctor.backup.history.success.undated = पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, कितना पुराना है मालूम नहीं। अभी क्या शामिल है और इसकी पुष्टि हुई या नहीं, मालूम नहीं।
 
-journal.cli.doctor.backup.history.unknown = पिछली सफल कॉपी का पता नहीं
+journal.cli.doctor.backup.history.unknown = पिछली सफल कॉपी मालूम नहीं
 
 journal.cli.doctor.backup.invalid.history = बैकअप चालू है। दर्ज स्थिति उपलब्ध नहीं है। { $history }
 
@@ -365,9 +365,9 @@ journal.cli.doctor.brain.no.component = कोई नहीं
 
 journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
 
-journal.cli.doctor.brain.unknown = पता नहीं: विश्लेषण इंजन की स्थिति उपलब्ध नहीं है
+journal.cli.doctor.brain.unknown = मालूम नहीं: विश्लेषण इंजन की स्थिति उपलब्ध नहीं है
 
-journal.cli.doctor.brain.unknown.reason = पता नहीं: { $reason }
+journal.cli.doctor.brain.unknown.reason = मालूम नहीं: { $reason }
 
 journal.cli.doctor.capture.health.active = { $rollup }; आपके जर्नल में कुछ जोड़ चुके हर डिवाइस पर { $brand } ऐप अपडेट है।
 
@@ -401,7 +401,7 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
 
 journal.cli.doctor.check.deferred = बाद के लिए रखी गई जाँचों का समूह: { $set }
 
-journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; { $certificate_term } का बंधन निर्णायक है
+journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; { $certificate_term } की बाइंडिंग निर्णायक है
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = डिवाइस की गतिविधि उपलब्ध नहीं है
 
@@ -439,7 +439,7 @@ journal.cli.doctor.config.dir.readable.owner.unavailable = जर्नल क�
 
 journal.cli.doctor.config.dir.readable.owner.windows = Windows में मालिक की आधार डायरेक्टरी सिर्फ़ Windows पर पढ़ी जा सकती है।
 
-journal.cli.doctor.config.restore = { $config_file } ठीक करें या किसी बैकअप से बहाल करें।
+journal.cli.doctor.config.restore = { $config_file } ठीक करें या किसी बैकअप से रीस्टोर करें।
 
 journal.cli.doctor.context.failed = doctor को ज़रूरी संदर्भ नहीं मिला: { $error }
 
@@ -462,15 +462,15 @@ journal.cli.doctor.device.day.listing.chronicle.error = डिवाइस क�
 
 journal.cli.doctor.device.day.listing.continuity.error = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं। स्ट्रीम की निरंतरता नहीं पढ़ी जा सकी: { $error }
 
-journal.cli.doctor.device.day.listing.continuity.malformed = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं। स्ट्रीम की निरंतरता नहीं पढ़ी जा सकी। निरंतरता का रिकॉर्ड गलत फ़ॉर्मैट में है या समर्थित नहीं है।
+journal.cli.doctor.device.day.listing.continuity.malformed = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं। स्ट्रीम निरंतरता नहीं पढ़ी जा सकी: निरंतरता रिकॉर्ड गलत फ़ॉर्मैट में या असमर्थित है।
 
 journal.cli.doctor.device.day.listing.fault = दिन { $day }, स्ट्रीम { $stream }, डिवाइस { $device }: { $reason }
 
 journal.cli.doctor.device.day.listing.readable = जर्नल हर बंधे डिवाइस के पिछले { $days } दिन पढ़ सकता है।
 
-journal.cli.doctor.device.day.listing.record.line = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं। स्ट्रीम रजिस्ट्री नहीं पढ़ी जा सकी। स्ट्रीम रिकॉर्ड { $record } का फ़ॉर्मैट गलत है: { $path } की लाइन { $line } में डेटा का फ़ॉर्मैट गलत है।
+journal.cli.doctor.device.day.listing.record.line = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं: स्ट्रीम रजिस्ट्री नहीं पढ़ी जा सकी: गलत स्ट्रीम रिकॉर्ड { $record }: { $path } की लाइन { $line } में डेटा गलत फ़ॉर्मैट में है।
 
-journal.cli.doctor.device.day.listing.record.malformed = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं। स्ट्रीम रजिस्ट्री नहीं पढ़ी जा सकी। स्ट्रीम रिकॉर्ड { $record } का फ़ॉर्मैट गलत है: { $path } में डेटा का फ़ॉर्मैट गलत है।
+journal.cli.doctor.device.day.listing.record.malformed = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं: स्ट्रीम रजिस्ट्री नहीं पढ़ी जा सकी: गलत स्ट्रीम रिकॉर्ड { $record }: { $path } में डेटा गलत फ़ॉर्मैट में है।
 
 journal.cli.doctor.device.day.listing.registry.error = डिवाइस की डेटा स्ट्रीम उपलब्ध नहीं हैं। स्ट्रीम रजिस्ट्री नहीं पढ़ी जा सकी: { $error }
 
@@ -514,42 +514,42 @@ journal.cli.doctor.durability.action.refused = समस्या दूर ह�
 journal.cli.doctor.durability.action.unreadable = 'जाँच नहीं हो सकी' के नीचे दिए पाथ देखें। वापस मिले रिकॉर्ड मूल रिकॉर्ड के पास रहते हैं और यहाँ सूची में हैं।
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
-    [exited] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, बंद हो गया
-    [escalated] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, बंद किया गया (escalated: true)
-    [retired] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, बंद किया गया
-    [unacknowledged] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, कभी पुष्टि नहीं हुई
-    [spawn] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, शुरू नहीं हो सका
-    [unidentified] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, पहचान नहीं हुई
-    [rejected] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, अस्वीकार करके हटाया गया
-   *[reused] जेनरेशन { $generation }, अनुमति { $admission }: सहायक { $identity }, PID किसी दूसरे खाते के काम में आया
+    [exited] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, बंद हो गया
+    [escalated] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, बंद किया गया (escalated: true)
+    [retired] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, बंद किया गया
+    [unacknowledged] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, कभी पुष्टि नहीं हुई
+    [spawn] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, शुरू नहीं हो सका
+    [unidentified] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, पहचान नहीं हुई
+    [rejected] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, अस्वीकार करके हटाया गया
+   *[reused] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सहायक { $identity }, PID किसी दूसरे खाते के काम में आया
 }
 
 journal.cli.doctor.durability.admission.service = { $finding ->
-    [exited] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, बंद हो गई
-    [escalated] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, बंद की गई (escalated: true)
-    [retired] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, बंद की गई
-    [unacknowledged] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, कभी पुष्टि नहीं हुई
-    [spawn] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, शुरू नहीं हो सकी
-    [unidentified] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, पहचान नहीं हुई
-    [rejected] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, अस्वीकार करके हटाई गई
-   *[reused] जेनरेशन { $generation }, अनुमति { $admission }: सेवा { $identity }, PID किसी दूसरे खाते के काम में आया
+    [exited] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, बंद हो गई
+    [escalated] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, बंद की गई (escalated: true)
+    [retired] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, बंद की गई
+    [unacknowledged] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, कभी पुष्टि नहीं हुई
+    [spawn] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, शुरू नहीं हो सकी
+    [unidentified] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, पहचान नहीं हुई
+    [rejected] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, अस्वीकार करके हटाई गई
+   *[reused] पीढ़ी { $generation }, चलाने की अनुमति { $admission }: सेवा { $identity }, PID किसी दूसरे खाते के काम में आया
 }
 
 journal.cli.doctor.durability.clean = दिखाने के लिए कोई दर्ज रिकवरी नहीं है।
 
 journal.cli.doctor.durability.clean.outstanding = { $quantity ->
-        [one] दिखाने के लिए कोई दर्ज रिकवरी नहीं है। सबसे नए रन (जेनरेशन { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
-       *[other] दिखाने के लिए कोई दर्ज रिकवरी नहीं है। सबसे नए रन (जेनरेशन { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
+        [one] दिखाने के लिए कोई दर्ज रिकवरी नहीं है। सबसे नए रन (पीढ़ी { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
+       *[other] दिखाने के लिए कोई दर्ज रिकवरी नहीं है। सबसे नए रन (पीढ़ी { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
     }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-        [one] जेनरेशन { $generation } को उस शुरुआत ने बंद किया जिससे जेनरेशन { $successor } बनी (unix { $time }): { $total } अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली।
-       *[other] जेनरेशन { $generation } को उस शुरुआत ने बंद किया जिससे जेनरेशन { $successor } बनी (unix { $time }): { $total } अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली।
+        [one] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): चलाने की अनुमति: { $total }, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली।
+       *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली।
     }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-        [one] जेनरेशन { $generation } को उस शुरुआत ने बंद किया जिससे जेनरेशन { $successor } बनी (unix { $time }): { $total } अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
-       *[other] जेनरेशन { $generation } को उस शुरुआत ने बंद किया जिससे जेनरेशन { $successor } बनी (unix { $time }): { $total } अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
+        [one] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): चलाने की अनुमति: { $total }, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
+       *[other] पीढ़ी { $generation } को उस शुरुआत ने बंद किया जिससे पीढ़ी { $successor } बनी (unix { $time }): { $total } चलाने की अनुमतियाँ, { $exited } पहले ही बंद, { $retired } जर्नल ने बंद किए, { $never } को कभी अनुमति नहीं मिली। उसके बाद कंप्यूटर दोबारा शुरू हो चुका था।
     }
 
 journal.cli.doctor.durability.heading.aside = अलग रखे गए हिसाब के रिकॉर्ड ({ $count }):
@@ -565,15 +565,15 @@ journal.cli.doctor.durability.heading.unresolved = ठीक से बंद �
 journal.cli.doctor.durability.more = … और { $count }
 
 journal.cli.doctor.durability.outstanding = { $quantity ->
-        [one] सबसे नए रन (जेनरेशन { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
-       *[other] सबसे नए रन (जेनरेशन { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
+        [one] सबसे नए रन (पीढ़ी { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
+       *[other] सबसे नए रन (पीढ़ी { $generation }) में { $launches } बार शुरू करना अभी बाकी है।
     }
 
-journal.cli.doctor.durability.refusal.restart = जेनरेशन { $generation }: बंद करने की प्रक्रिया में शुरू किए गए प्रोसेस का रिकॉर्ड खो गया है। इसलिए जर्नल शुरू नहीं होगा। कंप्यूटर दोबारा शुरू करने से समस्या दूर होगी।
+journal.cli.doctor.durability.refusal.restart = पीढ़ी { $generation }: बंद करने की शुरू हुई प्रक्रिया में शामिल प्रोसेस का रिकॉर्ड खो गया है। इसलिए जर्नल शुरू नहीं होगा। कंप्यूटर दोबारा शुरू करने से समस्या दूर होगी।
 
-journal.cli.doctor.durability.refusal.support = जेनरेशन { $generation }: बंद करने की प्रक्रिया में शुरू किए गए प्रोसेस का रिकॉर्ड खो गया है। इसलिए जर्नल शुरू नहीं होगा। समस्या अपने आप दूर नहीं होगी। सहायता टीम से मदद लें।
+journal.cli.doctor.durability.refusal.support = पीढ़ी { $generation }: बंद करने की शुरू हुई प्रक्रिया में शामिल प्रोसेस का रिकॉर्ड खो गया है। इसलिए जर्नल शुरू नहीं होगा। समस्या अपने आप दूर नहीं होगी। सहायता टीम से मदद लें।
 
-journal.cli.doctor.durability.unresolved = जेनरेशन { $generation }: { $reason }
+journal.cli.doctor.durability.unresolved = पीढ़ी { $generation }: { $reason }
 
 journal.cli.doctor.executable.directory = चलने वाली फ़ाइल की डायरेक्टरी का पता नहीं चला: { $path }
 
@@ -696,9 +696,9 @@ journal.cli.doctor.journal.dir.writable.move = { $path } की जगह बद
 
 journal.cli.doctor.journal.dir.writable.not.directory = जर्नल का पाथ मौजूद है, पर वह डायरेक्टरी नहीं है: { $path }
 
-journal.cli.doctor.journal.dir.writable.parent.unwritable = जर्नल की डायरेक्टरी मौजूद नहीं है। ऊपर की सबसे नज़दीकी मौजूदा डायरेक्टरी में लिखा नहीं जा सकता: { $path }
+journal.cli.doctor.journal.dir.writable.parent.unwritable = जर्नल की डायरेक्टरी नहीं है। ऊपर की सबसे नज़दीकी मौजूदा डायरेक्टरी में लिखा नहीं जा सकता: { $path }
 
-journal.cli.doctor.journal.dir.writable.parent.writable = जर्नल की डायरेक्टरी मौजूद नहीं है। उसके ठीक ऊपर की डायरेक्टरी { $path } में लिखा जा सकता है।
+journal.cli.doctor.journal.dir.writable.parent.writable = जर्नल की डायरेक्टरी नहीं है। मूल डायरेक्टरी { $path } में लिखा जा सकता है।
 
 journal.cli.doctor.journal.dir.writable.unwritable = जर्नल की डायरेक्टरी में लिखा नहीं जा सकता: { $path }
 
@@ -742,7 +742,7 @@ journal.cli.doctor.local.bin.solstone.reachable.path.ready = { $wrapper_path }, 
 
 journal.cli.doctor.local.bin.solstone.reachable.path.repair = { $path_variable } में { $bin_dir } को पहले रखें या मैनेज किए गए रैपर का लक्ष्य बदलने के लिए { $setup_command } चलाएँ।
 
-journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path } एक सिमलिंक है, जो { $path } में { $path_variable } { $brand } तक जाता है।
+journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path } एक सिमलिंक है, जो { $path } पर { $path_variable } वाले { $brand } तक जाता है।
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.path.priority = अपने { $path_variable } में { $install_dir } को { $other_dir } से पहले रखें।
 
@@ -755,7 +755,7 @@ journal.cli.doctor.local.bin.solstone.reachable.windows.terminal = नई टर
 journal.cli.doctor.local.bin.solstone.reachable.wrapper.install = मैनेज किया गया { $brand } रैपर इंस्टॉल करने के लिए { $setup_command } चलाएँ।
 
 journal.cli.doctor.orphan.pdf.found = { $quantity ->
-        [one] { $count } मूल PDF प्रतियों के दस्तावेज़ का टेक्स्ट पढ़ने योग्य नहीं है: { $paths }
+        [one] { $count } मूल PDF प्रति के दस्तावेज़ का टेक्स्ट पढ़ने योग्य नहीं है: { $paths }
        *[other] { $count } मूल PDF प्रतियों के दस्तावेज़ का टेक्स्ट पढ़ने योग्य नहीं है: { $paths }
     }
 
@@ -765,9 +765,9 @@ journal.cli.doctor.orphan.segment.pdf.clear = सभी मूल PDF प्र�
 
 journal.cli.doctor.orphan.segment.pdf.repair = मूल PDF के पास पढ़ने योग्य { $transcript_file } जोड़ें, फिर { $doctor_command } दोबारा चलाएँ।
 
-journal.cli.doctor.package.executable.parent = चलने वाली फ़ाइल की ऊपरी डायरेक्टरी नहीं है।
+journal.cli.doctor.package.executable.parent = चलने वाली फ़ाइल की मूल डायरेक्टरी नहीं है।
 
-journal.cli.doctor.package.layout = चलने वाली फ़ाइल की डायरेक्टरी { $directory } से साथ दिए प्रोसेसिंग के कामों की रूट डायरेक्टरी नहीं मिलीं।{ $newline }ऊपर की जाँची गई डायरेक्टरी { $ancestor }{ $newline }संभावित site-packages: { $site }{ $newline }संभावित सोर्स चेकआउट ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }इंस्टॉलेशन संरचना की share पहचान { $bundle }, { $layout }, { $template }: { $install }{ $newline }संभावित Apple बंडल { $journal_payload }: { $embedded }
+journal.cli.doctor.package.layout = प्रोग्राम फ़ाइल की डायरेक्टरी { $directory } से पैकेज किए प्रोसेसिंग कामों के रूट नहीं मिले।{ $newline }ऊपर की जाँची गई डायरेक्टरी { $ancestor }{ $newline }संभावित site-packages: { $site }{ $newline }संभावित सोर्स चेकआउट ({ $pyproject } + { $git_dir }): { $checkout }{ $newline }इंस्टॉलेशन संरचना की share पहचान { $bundle }, { $layout }, { $template }: { $install }{ $newline }संभावित Apple बंडल { $journal_payload }: { $embedded }
 
 journal.cli.doctor.package.missing = इंस्टॉलेशन रूट { $root } में { $path } डायरेक्टरी नहीं है।
 
@@ -1052,7 +1052,7 @@ journal.cli.doctor.sync.entry.vanished = सूची पढ़ते हुए 
 
 journal.cli.doctor.sync.file.required = फ़्लैट डायरेक्टरी की प्रविष्टि सामान्य फ़ाइल नहीं है: { $path }
 
-journal.cli.doctor.sync.folder.full = इंस्टॉलेशन: ध्यान देने की ज़रूरत{ $newline }आपके जर्नल में सुरक्षित जाँच के लिए बहुत ज़्यादा आइटम हैं।{ $newline }अपने जर्नल के `{ $sync_folder }` फ़ोल्डर के आइटम देखें। सिर्फ़ वे आइटम बाहर ले जाएँ जिनके बारे में आपको पता है कि वे वहाँ के नहीं हैं। 256 या उससे कम बचने पर फिर कोशिश करें।{ $newline }{ $newline }विवरण:{ $newline }folder: { $folder }{ $newline }items found: 256 से ज़्यादा{ $newline }maximum checked: 256
+journal.cli.doctor.sync.folder.full = इंस्टॉलेशन: ध्यान देने की ज़रूरत{ $newline }जर्नल में सुरक्षित जाँच के लिए बहुत ज़्यादा आइटम हैं।{ $newline }अपने जर्नल के `{ $sync_folder }` फ़ोल्डर के आइटम देखें। सिर्फ़ वे आइटम बाहर ले जाएँ जिनके बारे में आपको पता है कि वे वहाँ के नहीं हैं। 256 या कम बचने पर फिर कोशिश करें।{ $newline }{ $newline }विवरण:{ $newline }folder: { $folder }{ $newline }items found: 256 से ज़्यादा{ $newline }maximum checked: 256
 
 journal.cli.doctor.sync.folder.unsafe = इंस्टॉलेशन: ध्यान देने की ज़रूरत{ $newline }आपके जर्नल के एक हिस्से की जाँच सुरक्षित ढंग से नहीं हो सकती।{ $newline }विवरण में दिया पाथ जाँचें। फिर कोशिश करने से पहले वह आपके जर्नल के अंदर का सामान्य फ़ोल्डर होना चाहिए जिसे आप खोल सकें।{ $newline }{ $newline }विवरण:{ $newline }path: { $path }{ $newline }reason: { $reason }
 
@@ -1096,7 +1096,7 @@ journal.cli.doctor.sync.reason.oversized = सामान्य फ़ाइल
 
 journal.cli.doctor.sync.reason.read = जाँच में मिली फ़ाइल नहीं पढ़ी जा सकी
 
-journal.cli.doctor.sync.size = फ़्लैट डायरेक्टरी की प्रविष्टि जाँच में पढ़ने की सीमा से बड़ी है: { $path } का प्रकार { $kind } है, { $size } बाइट की गिनती { $limit } की सीमा से ज़्यादा है।
+journal.cli.doctor.sync.size = फ़्लैट डायरेक्टरी की प्रविष्टि पठन सीमा से बड़ी है: { $path } ({ $kind }) के { $size } बाइट, { $limit } की सीमा से ज़्यादा हैं।
 
 journal.cli.doctor.sync.symlink = फ़्लैट डायरेक्टरी के नीचे की प्रविष्टि सिमलिंक है: { $path }
 
@@ -1121,11 +1121,11 @@ journal.cli.doctor.tasks.duration = { $task } (तय { $limit } सेकंड
 journal.cli.doctor.tasks.long = देर से चल रहा काम: { $tasks }
 
 journal.cli.doctor.transcription.unretryable = { $quantity ->
-        [one] { $count } रिकॉर्डिंग की जर्नल अपने आप फिर कोशिश नहीं करेगा ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
-       *[other] { $count } रिकॉर्डिंग की जर्नल अपने आप फिर कोशिश नहीं करेगा ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
+        [one] { $count } रिकॉर्डिंग के लिए जर्नल अपने आप फिर कोशिश नहीं करेगा ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
+       *[other] { $count } रिकॉर्डिंग के लिए जर्नल अपने आप फिर कोशिश नहीं करेगा ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
     }
 
-journal.cli.doctor.unretryable.transcribe.input.clear = 0 रिकॉर्डिंग की जर्नल अपने आप फिर कोशिश नहीं करेगा (handler: { $handler }, { $reason_key }: { $reason_code })
+journal.cli.doctor.unretryable.transcribe.input.clear = 0 रिकॉर्डिंग के लिए जर्नल अपने आप फिर कोशिश नहीं करेगा (handler: { $handler }, { $reason_key }: { $reason_code })
 
 journal.cli.doctor.unretryable.transcribe.input.days.unreadable = chronicle के दिन नहीं पढ़े जा सके: { $error }
 
@@ -1169,7 +1169,7 @@ journal.cli.doctor.vad.loader = { $vad } सहायक { $library } लोड 
 
 journal.cli.doctor.vad.missing = { $vad } सहायक की बाइनरी नहीं मिली: { $path }
 
-journal.cli.doctor.vad.parent = { $vad } सहायक को ढूँढने के लिए मौजूदा चलने वाली फ़ाइल की ऊपरी डायरेक्टरी नहीं है।
+journal.cli.doctor.vad.parent = { $vad } सहायक को ढूँढने के लिए मौजूदा चलने वाली फ़ाइल की मूल डायरेक्टरी नहीं है।
 
 journal.cli.doctor.vad.probe.log = { $vad } सहायक की जाँच विफल रही: { $error }
 
@@ -1253,7 +1253,7 @@ journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: �
 
 journal.cli.host.config.admit.rewrite.path = solstone journal config: जर्नल का पाथ स्वीकार नहीं हुआ: { $error }
 
-journal.cli.host.config.corrupt.settings.file.at.path.couldn = { $path } पर आपकी सेटिंग्स फ़ाइल नहीं पढ़ी जा सकी। आपकी सेटिंग्स में कोई बदलाव नहीं हुआ। फ़ाइल ठीक करें या बैकअप से { $literal_1 } बहाल करें, फिर कोशिश करें।
+journal.cli.host.config.corrupt.settings.file.at.path.couldn = { $path } पर आपकी सेटिंग्स फ़ाइल नहीं पढ़ी जा सकी। आपकी सेटिंग्स में कोई बदलाव नहीं हुआ। फ़ाइल ठीक करें या बैकअप से { $literal_1 } रीस्टोर करें, फिर कोशिश करें।
 
 journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: फ़ाइल सिस्टम बदलकर ले जाने की अनुमति नहीं (फ़ाइल सिस्टम ID { $source_device } और { $target_device })। '{ $literal_1 }' से अपना जर्नल रोकें, जर्नल फ़ोल्डर की कॉपी नए पाथ पर रखें, { $literal_3 } इस्तेमाल करें और फिर '{ $literal_2 }' से जर्नल शुरू करें।
 
@@ -1279,7 +1279,7 @@ journal.cli.host.config.maybe.restart.current.service.could.not.restart.service.
 
 journal.cli.host.config.missing.current.move.source.does.not.exist = solstone journal config: जहाँ से ले जाना था, वह पाथ नहीं है: { $path }
 
-journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: नई जगह की ऊपरी डायरेक्टरी नहीं है: { $directory }
+journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: नई जगह की मूल डायरेक्टरी नहीं है: { $directory }
 
 journal.cli.host.config.plan.action.action = कार्रवाई:  { $action }
 
@@ -1765,7 +1765,7 @@ journal.cli.host.logs.health.error = health logs: { $detail }
 
 journal.cli.host.logs.health.usage = { $command }: त्रुटि: { $detail }
 
-journal.cli.host.logs.service.empty = === सेवा के लॉग === (ऑपरेशन लॉग की कोई अंतिम प्रविष्टि नहीं)
+journal.cli.host.logs.service.empty = === सेवा के लॉग === (ऑपरेशन लॉग की कोई फ़ाइल नहीं)
 
 journal.cli.host.logs.service.error = service logs: { $detail }
 
@@ -1914,7 +1914,7 @@ journal.cli.host.mcp.permission.connection = कनेक्शन: { $connectio
 
 journal.cli.host.mcp.permission.evaluation = मूल्यांकन: { $evaluation }
 
-journal.cli.host.mcp.permission.generation = जेनरेशन: { $generation }
+journal.cli.host.mcp.permission.generation = पीढ़ी: { $generation }
 
 journal.cli.host.mcp.permission.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }कनेक्शन के लिए पढ़ने की अनुमतियाँ सँभालें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $line_break }सबकमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }सभी या एक कनेक्शन की पढ़ने की अनुमतियाँ दिखाएँ{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }सेट करें कि एक कनेक्शन क्या पढ़ सकता है{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }एक कनेक्शन की पढ़ने की अनुमति हटाएँ{ $line_break }
 
@@ -1944,7 +1944,7 @@ journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $opti
 
 journal.cli.host.mcp.permission.set.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }सेट करें कि एक कनेक्शन क्या पढ़ सकता है।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }लेबल के आधार पर बेयरर टोकन वाला कनेक्शन{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }क्लाइंट ID के आधार पर { $term } कनेक्शन{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag } के साथ, एक क्लाइंट ID की कई अनुमतियों में से कौन-सी{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }ऐसा डेटा प्रकार जिसे यह कनेक्शन पढ़ सकता है (हर प्रकार के लिए दोहराएँ){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }सिर्फ़ इस नाम वाला पहलू। और पहलुओं के लिए दोहराएँ (डिफ़ॉल्ट: पूरा जर्नल){ $line_break }
 
-journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = कनेक्शन { $connection } के लिए { $literal_mcp } से पढ़ने की अनुमति सेट हुई (जेनरेशन { $generation })।
+journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = कनेक्शन { $connection } के लिए { $literal_mcp } से पढ़ने की अनुमति सेट हुई (पीढ़ी { $generation })।
 
 journal.cli.host.mcp.permission.show.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सभी या एक कनेक्शन की पढ़ने की अनुमतियाँ दिखाएँ।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }लेबल के आधार पर बेयरर टोकन वाला कनेक्शन{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }क्लाइंट ID के आधार पर { $term } कनेक्शन{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } के साथ, एक क्लाइंट ID की कई अनुमतियों में से कौन-सी{ $line_break }
 
@@ -2156,7 +2156,7 @@ journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.none
 
 journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: त्रुटि: { $flag } और { $flag_2 } में से एक ज़रूरी है
 
-journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: त्रुटि: { $flag } या { $flag_2 } में से सिर्फ़ एक दें
+journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: त्रुटि: { $flag } या { $flag_2 } में से कोई एक दें, दोनों नहीं
 
 journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: त्रुटि: टोकन का लेबल खाली नहीं होना चाहिए
 
@@ -2242,7 +2242,7 @@ journal.cli.host.service.argument.range = त्रुटि: अनपेक्
 
 journal.cli.host.service.argument.unexpected = त्रुटि: अनपेक्षित आर्ग्युमेंट '{ $text }'। पोर्ट { $flag } { $argument } के रूप में दें।
 
-journal.cli.host.service.conflicting.absent.systemd.state = { $systemd } में सेवा मौजूद न होने की स्थिति का मेल नहीं है
+journal.cli.host.service.conflicting.absent.systemd.state = { $systemd } में सेवा मौजूद न होने की स्थिति परस्पर विरोधी है
 
 journal.cli.host.service.could.not.clear.the.service.s.ready.state = सेवा की तैयार स्थिति हटाई नहीं जा सकी: { $error }
 
@@ -2270,7 +2270,7 @@ journal.cli.host.service.entry.is.not.a.regular.file = प्रविष्ट�
 
 journal.cli.host.service.error.details = त्रुटि: { $detail }
 
-journal.cli.host.service.executable.parent = सेवा की प्रोग्राम फ़ाइल की ऊपरी डायरेक्टरी नहीं है।
+journal.cli.host.service.executable.parent = सेवा की प्रोग्राम फ़ाइल की मूल डायरेक्टरी नहीं है।
 
 journal.cli.host.service.file.absent = { $operation ->
     [change-journal-folder] सेवा का जर्नल फ़ोल्डर नहीं बदला: { $path } मौजूद नहीं है।
@@ -2628,7 +2628,7 @@ journal.cli.host.service.service.unit.changed.before.publication.nothing.was.wri
 
 journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = कार्रवाई के दौरान सेवा यूनिट बदल गई। उसकी जगह आई यूनिट जस की तस रखी गई।
 
-journal.cli.host.service.service.unit.has.no.parent = सेवा यूनिट की ऊपरी डायरेक्टरी नहीं है।
+journal.cli.host.service.service.unit.has.no.parent = सेवा यूनिट की मूल डायरेक्टरी नहीं है।
 
 journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = सेवा यूनिट के ऊपर भरोसेमंद होम डायरेक्टरी नहीं है।
 
@@ -2736,15 +2736,15 @@ journal.cli.host.supervisor.binding.owner.storage = मालिक का स�
 
 journal.cli.host.supervisor.binding.root.token = रूट टोकन: { $error }
 
-journal.cli.host.supervisor.binding.saved.binding = सहेजा गया बंधन: { $error }
+journal.cli.host.supervisor.binding.saved.binding = सहेजी गई बाइंडिंग: { $error }
 
-journal.cli.host.supervisor.binding.unreadable = इंस्टॉलेशन का सहेजा बंधन लोड नहीं हुआ।
+journal.cli.host.supervisor.binding.unreadable = इंस्टॉलेशन की सहेजी गई बाइंडिंग लोड नहीं हुई।
 
 journal.cli.host.supervisor.help = इस्तेमाल: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }जर्नल के सिस्टम की स्थिति देखें{ $line_break }{ $line_break }स्थान के हिसाब से आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } पोर्ट (0 = उपलब्ध पोर्ट अपने आप चुनें){ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }आधी रात की दैनिक प्रोसेसिंग बंद रखें{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 } सर्वर शुरू न करें (डीबग करने के लिए{ $line_break }{ $spaces_21 }उसे खुद चलाएँ){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }निजी नेटवर्क का रिले शुरू न करें{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }{ $term } वेब ऐप शुरू न करें{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }शेड्यूल इंजन सेट अप या चालू न करें{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }जर्नल की सामान्य खोज की जगह इस पाथ को{ $line_break }{ $spaces_21 }जर्नल रूट के रूप में इस्तेमाल करें।{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }जोड़ी बने डिवाइस के कनेक्शन का पोर्ट (डिफ़ॉल्ट: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }ज़्यादा विवरण दिखाएँ{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }डीबग लॉग चालू करें{ $line_break }
 
 journal.cli.host.supervisor.journal.program.folder = फिर से इंस्टॉल या अनइंस्टॉल करने पर यह प्रोग्राम फ़ोल्डर हट जाता है। जर्नल के लिए इसके बाहर की जगह चुनें। आपका जर्नल पहले से इसमें है तो जर्नल ऐप बंद करें। सेटअप पूरा हुआ था तो पहले `{ $stop }`, फिर `{ $uninstall }` चलाएँ और उसके सफल होने तक रुकें। फिर से इंस्टॉल या अनइंस्टॉल करने से पहले पूरा जर्नल फ़ोल्डर प्रोग्राम फ़ोल्डर के बाहर ले जाएँ। फिर `{ $setup }` से नई जगह चुनें और { $path } की जगह नया पाथ दें।
 
-journal.cli.host.supervisor.journal.token.mismatch = इस इंस्टॉलेशन की पुष्टि नहीं हो सकी।{ $line_break }जाँच के लिए `{ $setup }` चलाएँ। सेटअप सफल हो जाए तो फिर कोशिश करें।{ $line_break }विवरण: इंस्टॉलेशन का सहेजा बंधन किसी दूसरे जर्नल के लिए है
+journal.cli.host.supervisor.journal.token.mismatch = इस इंस्टॉलेशन की पुष्टि नहीं हो सकी।{ $line_break }जाँच के लिए `{ $setup }` चलाएँ। सेटअप सफल हो जाए तो फिर कोशिश करें।{ $line_break }विवरण: इंस्टॉलेशन की सहेजी गई बाइंडिंग किसी दूसरे जर्नल के लिए है
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } सर्वर शुरू करने का कमांड है (इसमें पोर्ट दे सकते हैं)। सेवा शुरू या बंद करने जैसी कार्रवाइयों के लिए { $service_verb } इस्तेमाल करें। क्या आपका मतलब { $requested } था?
 
@@ -2804,7 +2804,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = { $literal_1 } सर्वर ने गलत फ़ॉर्मैट का पेलोड भेजा
 
-journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = सर्वर से { $literal_1 } का टोकन की अनुमति मिला, पर डिस्क पर सहेजा नहीं जा सका
+journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = सर्वर से { $literal_1 } टोकन की अनुमति मिली, पर उसे डिस्क पर सहेजा नहीं जा सका
 
 journal.cli.host.thinking.credential.i.o.during.credential.operation = क्रेडेंशियल की कार्रवाई के दौरान I/O त्रुटि: { $msg }
 
@@ -2852,7 +2852,7 @@ journal.cli.host.usage.commands = इस्तेमाल:{ $line_break }{ $com
 
 journal.cli.host.warm.development = GAP का मतलब है कि डेवलपमेंट संरचना में साथ वाला प्रोग्राम बनाया नहीं गया, इसलिए उसे चलाकर नहीं देखा गया। उसका नाम दिखता है, पर इस वजह से warm विफल नहीं होता।
 
-journal.cli.host.warm.inventory = warm उन { $count } नेटिव बाइनरी की जाँच करता है जो होस्ट की maturin पैकेजिंग की अंतिम प्रविष्टियों में { $bindings } से घोषित हैं।
+journal.cli.host.warm.inventory = warm उन { $count } नेटिव बाइनरी की जाँच करता है जो होस्ट की अंतिम maturin पैकेजिंग इकाइयों में { $bindings } से घोषित हैं।
 
 journal.cli.host.warm.linux.dynamic = Linux पर { $solstone_core_speakers_analyze } और { $solstone_core_vad_analyze } साथ दिया { $onnx } डायनैमिक रूप से लोड करते हैं, और { $solstone_core_vulkan_probe } होस्ट का { $vulkan } लोडर डायनैमिक रूप से लोड करता है। warm देखता है कि उनके लोडर मिलते हैं और प्रोग्राम शुरू होते हैं। यहाँ { $solstone_core_describe } के लिए स्टैटिक या डायनैमिक लिंकिंग का दावा नहीं है। wheel की जाँच में सिर्फ़ डायनैमिक रूप से लिंक किया { $ffmpeg } मना है।
 
@@ -2921,7 +2921,7 @@ journal.cli.host.windows.service.could.not.consume.update.intent = अपडे�
 
 journal.cli.host.windows.service.could.not.inspect.current.executable = मौजूदा प्रोग्राम फ़ाइल की जाँच नहीं हो सकी: { $error }
 
-journal.cli.host.windows.service.could.not.load.installation.binding = इंस्टॉलेशन का बंधन लोड नहीं हुआ: { $error }
+journal.cli.host.windows.service.could.not.load.installation.binding = इंस्टॉलेशन की बाइंडिंग लोड नहीं हुई: { $error }
 
 journal.cli.host.windows.service.could.not.locate.owner.base = जर्नल के मालिक की आधार डायरेक्टरी नहीं मिली: { $error }
 
@@ -2977,27 +2977,27 @@ journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = श�
 
 journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; हो सकता है कि शेड्यूलर RPC ने स्थिति बदल दी हो। दोबारा जाँचें।
 
-journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = चुना गया जर्नल इंस्टॉलेशन के सहेजे बंधन से अलग है।
+journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = चुना गया जर्नल इंस्टॉलेशन की सहेजी गई बाइंडिंग से अलग है।
 
 journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = सेवा असामान्य तरीके से बंद हुई। सफ़ाई की पुष्टि अब भी नहीं हुई।
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = सेवा फ़ॉरवर्डर को चलाने की अनुमति अमान्य है।
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = सेवा के इंस्टॉलेशन का गार्ड सहेजे गए बंधन से अलग है।
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = सेवा के इंस्टॉलेशन की सुरक्षा जाँच सहेजी गई बाइंडिंग से अलग है।
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = सेवा के तैयार होने के रिकॉर्ड में ठीक-ठीक नेटिव पहचान नहीं है।
 
-journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = सेवा के तैयार होने के रिकॉर्ड में इंस्टॉल किए फ़ॉरवर्डर की अनुमति नहीं है।
+journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = सेवा के तैयार होने के रिकॉर्ड में इंस्टॉल किए फ़ॉरवर्डर को चलाने की अनुमति नहीं है।
 
 journal.cli.host.windows.service.service.readiness.identity.changed = सेवा के तैयार होने की पहचान बदल गई।
 
-journal.cli.host.windows.service.service.run.exited.during.admission = सेवा का रन अनुमति मिलने के दौरान बंद हो गया।
+journal.cli.host.windows.service.service.run.exited.during.admission = सेवा का रन चलाने की अनुमति मिलने के दौरान बंद हो गया।
 
 journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = सेवा का शेड्यूलर इंस्टेंस उस फ़ॉरवर्डर से मेल नहीं खाता जिसे चलने की अनुमति थी।
 
 journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified = सेवा रोकने की समय सीमा पूरी हुई। सफ़ाई की पुष्टि अब भी नहीं हुई।
 
-journal.cli.host.windows.service.service.task.changed.during.run.admission = रन को अनुमति देते समय सेवा का शेड्यूल किया गया काम बदल गया।
+journal.cli.host.windows.service.service.task.changed.during.run.admission = रन को चलाने की अनुमति देते समय सेवा का शेड्यूल किया गया काम बदल गया।
 
 journal.cli.host.windows.service.service.task.changed.during.start = शुरू करते समय सेवा का शेड्यूल किया गया काम बदल गया।
 
@@ -3007,7 +3007,7 @@ journal.cli.host.windows.service.service.task.changed.while.recording.its.state 
 
 journal.cli.host.windows.service.service.task.deletion.was.not.observed = सेवा का शेड्यूल किया गया काम मिटाए जाने की पुष्टि नहीं हुई।
 
-journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = सेवा का शेड्यूल किया गया काम इंस्टॉलेशन के मौजूदा बंधन से अलग है।
+journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = सेवा का शेड्यूल किया गया काम इंस्टॉलेशन की मौजूदा बाइंडिंग से अलग है।
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = रोकते समय सेवा के शेड्यूल किए गए काम का इंस्टेंस बदल गया।
 
@@ -3055,7 +3055,7 @@ journal.cli.host.windows.service.task.request.is.not.a.json.object = शेड�
 
 journal.cli.host.windows.service.task.xml.readback.missing = शेड्यूल किए गए काम का XML वापस पढ़कर जाँचने के लिए नहीं मिला।
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = इंस्टॉल किया गया solstone.exe फ़साड उपलब्ध नहीं है।
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = इंस्टॉल किया गया मुख्य प्रवेश प्रोग्राम solstone.exe उपलब्ध नहीं है।
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = रजिस्टर किए गए काम की परिभाषा पढ़ी नहीं जा सकती।
 
@@ -3065,9 +3065,9 @@ journal.cli.host.windows.service.windows.run.key.was.not.opened = { $literal_win
 
 journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = Windows सेवा की कार्रवाई में ऐसा टेक्स्ट है जो Unicode में नहीं है।
 
-journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = Windows सेवा की कार्रवाई पूरे सहेजे गए बंधन से अलग है।
+journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = Windows सेवा की कार्रवाई पूरी सहेजी गई बाइंडिंग से अलग है।
 
-journal.cli.host.windows.service.windows.service.binding.unavailable = Windows सेवा का बंधन उपलब्ध नहीं है।
+journal.cli.host.windows.service.windows.service.binding.unavailable = Windows सेवा की बाइंडिंग उपलब्ध नहीं है।
 
 journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = { $literal_windows } पर साइन इन के बाद फिर शुरू करने का कमांड Run कुंजी की सीमा से बड़ा है या उसका पाथ अमान्य है।
 
@@ -3096,8 +3096,8 @@ journal.cli.install.archive.redirect = डाउनलोड रीडायर�
 journal.cli.install.archive.scheme = { $host } का डाउनलोड स्कीम स्वीकार नहीं हुआ: { $scheme }
 
 journal.cli.install.archive.size = { $quantity ->
-        [one] डाउनलोड का आकार मेल नहीं खाता। अपेक्षित { $expected } बाइट, मिले { $actual }।
-       *[other] डाउनलोड का आकार मेल नहीं खाता। अपेक्षित { $expected } बाइट, मिले { $actual }।
+        [one] डाउनलोड का आकार मेल नहीं खाता। अपेक्षित { $expected } बाइट, मिला { $actual }।
+       *[other] डाउनलोड का आकार मेल नहीं खाता। अपेक्षित { $expected } बाइट, मिला { $actual }।
     }
 
 journal.cli.install.archive.userinfo = डाउनलोड URL के authority हिस्से में userinfo नहीं होना चाहिए: { $authority }
@@ -3437,13 +3437,13 @@ journal.cli.install.runtime.unavailable = जर्नल ऐप में य�
 
 journal.cli.install.speech.platform = { $program }, { $os_name }/{ $arch } पर समर्थित नहीं है।
 
-journal.cli.install.staging.binary.parent = बाइनरी की ऊपरी डायरेक्टरी नहीं है।
+journal.cli.install.staging.binary.parent = बाइनरी की मूल डायरेक्टरी नहीं है।
 
 journal.cli.install.staging.bundle.occupied = बंडल की गंतव्य जगह पहले से मौजूद है: { $path }
 
 journal.cli.install.staging.target.name = लक्ष्य में फ़ाइल का नाम नहीं है।
 
-journal.cli.install.staging.target.parent = लक्ष्य की ऊपरी डायरेक्टरी नहीं है।
+journal.cli.install.staging.target.parent = लक्ष्य की मूल डायरेक्टरी नहीं है।
 
 journal.cli.install.status.conflict.different.attempt.while.install.in.flight = इंस्टॉलेशन की स्थिति में टकराव: इंस्टॉलेशन जारी रहते हुए दूसरी कोशिश दर्ज हुई।
 
