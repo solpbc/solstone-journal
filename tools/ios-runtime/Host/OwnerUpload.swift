@@ -167,6 +167,8 @@ final class OwnerUploadBridge: NSObject, WKScriptMessageHandlerWithReply, UIDocu
     case "cancelFolder":
       cancelFolder(body)
       replyHandler(["ok": true], nil)
+    case "transcodeImage":
+      transcodeImage(body, reply: replyHandler)
     default:
       replyHandler(["ok": false, "error": OwnerUploadCopy.lost], nil)
     }
@@ -416,10 +418,44 @@ final class OwnerUploadBridge: NSObject, WKScriptMessageHandlerWithReply, UIDocu
     }
   }
 
+  private func transcodeImage(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
+    guard let requested = requestedAuthority(body),
+          let filename = body["filename"] as? String, !filename.isEmpty, filename.utf8.count <= 512,
+          let encoded = body["dataBase64"] as? String else {
+      reply(["ok": false], nil)
+      return
+    }
+    // Base64 expands 3 bytes to 4 chars; cap before decoding to bound memory.
+    let maxBase64Chars = ((OwnerImageTranscode.maxInputBytes + 2) / 3) * 4
+    guard encoded.utf8.count <= maxBase64Chars else {
+      reply(["ok": false], nil)
+      return
+    }
+    lock.lock()
+    let validAuthority = requested == bindingAuthorityLocked() && requested != 0
+    lock.unlock()
+    guard validAuthority else {
+      reply(["ok": false], nil)
+      return
+    }
+    DispatchQueue.global(qos: .userInitiated).async {
+      guard let raw = Data(base64Encoded: encoded),
+            let jpeg = OwnerImageTranscode.transcodeHEICToJPEG(raw) else {
+        DispatchQueue.main.async { reply(["ok": false], nil) }
+        return
+      }
+      let outName = OwnerImageTranscode.jpegFilename(for: filename)
+      let outBase64 = jpeg.base64EncodedString()
+      DispatchQueue.main.async {
+        reply(["ok": true, "filename": outName, "dataBase64": outBase64], nil)
+      }
+    }
+  }
+
   private func chooseFolder(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
     guard let requested = requestedAuthority(body), let id = body["id"] as? String,
           !id.isEmpty, id.utf8.count < 64, let source = body["source"] as? String,
-          ["gemini", "document", "audio_archive"].contains(source),
+          ["gemini", "document", "audio_archive", "apple_journal"].contains(source),
           let reference = body["client_item_id"] as? String,
           !reference.isEmpty, reference.utf8.count < 128 else {
       reply(["state": "refused", "error": OwnerUploadCopy.unreadable], nil); return
@@ -543,6 +579,10 @@ final class OwnerUploadBridge: NSObject, WKScriptMessageHandlerWithReply, UIDocu
         let result = OwnerFolderCopy.copy(requested: authority, live: live,
           source: source, destination: destination, cancel: request.cancelled)
         ready = result.authorityMatches && result.ownerMessage == OwnerFolderCopy.ready
+        if ready && request.source == "apple_journal" {
+          OwnerImageTranscode.convertAppleJournalFolderHEICs(at: destination, continues: { live.matches })
+          ready = live.matches
+        }
       }
       return error == nil && ready
     }

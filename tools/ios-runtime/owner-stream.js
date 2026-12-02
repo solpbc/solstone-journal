@@ -134,10 +134,71 @@
       request.signal.removeEventListener('abort', abort);
     }
   }
+  const maxTranscodeBytes = 50 * 1024 * 1024;
+  function isHEICFile(value) {
+    if (!value || typeof value !== 'object' || typeof value.arrayBuffer !== 'function') return false;
+    const name = typeof value.name === 'string' ? value.name : '';
+    const type = typeof value.type === 'string' ? value.type : '';
+    return /\.(heic|heif)$/i.test(name) || /^image\/hei[cf]\b/i.test(type);
+  }
+  function bytesToBase64(bytes) {
+    const parts = [];
+    for (let start = 0; start < bytes.length; start += 24576) {
+      parts.push(latin1(bytes.subarray(start, start + 24576)));
+    }
+    return btoa(parts.join(''));
+  }
+  async function normalizeFormData(formData) {
+    if (typeof FormData === 'undefined' || !(formData instanceof FormData)) return formData;
+    const entries = Array.from(formData.entries());
+    const hasHEIC = entries.some(([, value]) => isHEICFile(value) && value.size > 0 && value.size <= maxTranscodeBytes);
+    if (!hasHEIC) return formData;
+    const authority = await bindAuthority();
+    const out = new FormData();
+    for (const [key, value] of entries) {
+      if (isHEICFile(value) && value.size > 0 && value.size <= maxTranscodeBytes) {
+        try {
+          const bytes = new Uint8Array(await value.arrayBuffer());
+          const reply = await call({
+            op: 'transcodeImage',
+            authority,
+            filename: value.name || 'photo.heic',
+            dataBase64: bytesToBase64(bytes),
+          });
+          if (reply && reply.ok === true && typeof reply.dataBase64 === 'string' && typeof reply.filename === 'string') {
+            const jpegBytes = Uint8Array.from(atob(reply.dataBase64), (c) => c.charCodeAt(0));
+            const converted = new File([jpegBytes], reply.filename, {
+              type: 'image/jpeg',
+              lastModified: value.lastModified || Date.now(),
+            });
+            out.append(key, converted, reply.filename);
+            continue;
+          }
+        } catch (error) {
+          /* Fall back to original file so the journal reports its own refusal cleanly. */
+        }
+      }
+      out.append(key, value);
+    }
+    return out;
+  }
   window.fetch = async (input, options) => {
-    const request = new Request(input, options);
+    let resolvedOptions = options;
+    if (options && typeof FormData !== 'undefined' && options.body instanceof FormData) {
+      const rawTarget = (typeof URL !== 'undefined' && input instanceof URL)
+        ? input.href
+        : (typeof input === 'string' ? input : (input && input.url) || '');
+      const targetURL = new URL(rawTarget, location.href);
+      if (sameJournal(targetURL)) {
+        const nextBody = await normalizeFormData(options.body);
+        if (nextBody !== options.body) {
+          resolvedOptions = Object.assign({}, options, { body: nextBody });
+        }
+      }
+    }
+    const request = new Request(input, resolvedOptions);
     const mediaType = request.headers.get('content-type') || '';
-    if (!/^multipart\/|^application\/octet-stream/i.test(mediaType)) return original(input, options);
+    if (!/^multipart\/|^application\/octet-stream/i.test(mediaType)) return original(input, resolvedOptions);
     const url = new URL(request.url, location.href);
     if (!sameJournal(url)) throw new TypeError('private journal address required');
     return streamBody(request, url);

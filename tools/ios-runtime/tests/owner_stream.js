@@ -32,13 +32,22 @@ async function main() {
   const context = {
     crypto: { randomUUID() { return `folder-${++folderSequence}`; } },
     Date: {now() { return now; }},
-    Request, Response, Headers, URL, TextEncoder, Uint8Array, DOMException, fetch,
+    Request, Response, Headers, URL, TextEncoder, Uint8Array, DOMException, FormData, File, fetch,
     setTimeout, clearTimeout, addEventListener() {},
     atob(value) { return Buffer.from(value, 'base64').toString('binary'); },
+    btoa(value) { return Buffer.from(value, 'binary').toString('base64'); },
     location: {href: 'journal-owner://local/init'},
     webkit: {messageHandlers: {journalOwner: {postMessage(message) {
       messages.push(JSON.parse(JSON.stringify(message)));
       if (message.op === 'bind') return {ok: true, authority: issued};
+      if (message.op === 'transcodeImage') {
+        if (message.filename === 'corrupt.heic') return {ok: false};
+        return {
+          ok: true,
+          filename: message.filename.replace(/\.(heic|heif)$/i, '.jpg'),
+          dataBase64: Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]).toString('base64'),
+        };
+      }
       if (message.op === 'chooseFolder') {
         return new Promise(resolve => folderReplies.set(message.id, {message, resolve}));
       }
@@ -178,7 +187,34 @@ async function main() {
   assert.equal(context.__journalFolderSelected(4, 'folder-3'), false, 'only explicit true acknowledges retained custody');
   folderReplies.get('folder-3').resolve({state: 'cancelled'});
   assert.equal((await later).state, 'cancelled', 'a late old reply cannot settle a newer selection');
-  console.log('owner stream: saved bytes, post-EOF completion, pending-read cancel, and stalled read passed');
+
+  // Verify FormData HEIC upload transcodes to JPEG before streaming, and corrupt HEIC falls back untouched.
+  const beforeChunkIdx = messages.length;
+  const heicForm = new FormData();
+  heicForm.append('file', new File([new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70])], 'IMG_0001.HEIC', {type: 'image/heic'}));
+  const heicReply = await context.fetch('journal-owner://local/app/import/api/upload', {
+    method: 'POST', body: heicForm,
+  });
+  assert.equal(heicReply.status, 200);
+  const transcodeCalls = messages.slice(beforeChunkIdx).filter((m) => m.op === 'transcodeImage');
+  assert.equal(transcodeCalls.length, 1);
+  assert.equal(transcodeCalls[0].filename, 'IMG_0001.HEIC');
+  assert.equal(transcodeCalls[0].authority, 4);
+  const streamedMultipart = messages.slice(beforeChunkIdx).filter((m) => m.op === 'chunk').map((m) => m.chunk).join('');
+  assert.ok(streamedMultipart.includes('filename="IMG_0001.jpg"'), 'multipart body should carry converted .jpg filename');
+  assert.ok(streamedMultipart.includes('Content-Type: image/jpeg'), 'multipart body should carry image/jpeg content-type');
+
+  const beforeFallbackIdx = messages.length;
+  const corruptForm = new FormData();
+  corruptForm.append('file', new File([new Uint8Array([1, 2, 3])], 'corrupt.heic', {type: 'image/heic'}));
+  const corruptReply = await context.fetch('journal-owner://local/app/import/api/upload', {
+    method: 'POST', body: corruptForm,
+  });
+  assert.equal(corruptReply.status, 200);
+  const fallbackMultipart = messages.slice(beforeFallbackIdx).filter((m) => m.op === 'chunk').map((m) => m.chunk).join('');
+  assert.ok(fallbackMultipart.includes('filename="corrupt.heic"'), 'failed transcode must fall back to original file');
+
+  console.log('owner stream: saved bytes, post-EOF completion, pending-read cancel, stalled read, and HEIC transcode passed');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
