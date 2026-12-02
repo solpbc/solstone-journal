@@ -2092,6 +2092,14 @@ fn can_report_gone(devices: &DevicesFile, cid: &str) -> bool {
     scanners.next().is_some_and(|device| device.cid == cid) && scanners.next().is_none()
 }
 
+// Rank breaks equal attempt times in cached capture order.
+fn retain_oldest_retries(retries: &mut Vec<(Timestamp, usize)>, slots: usize) {
+    if retries.len() > slots {
+        retries.select_nth_unstable(slots);
+        retries.truncate(slots);
+    }
+}
+
 /// Lease untried photos newest-first, then retry earlier requests oldest-attempt-first.
 ///
 /// Guarantees:
@@ -2197,6 +2205,8 @@ pub fn lease_wanted(
     let mut total_candidates = 0usize;
     let mut leased = Vec::with_capacity(take_n);
     let mut retries = Vec::new();
+    let mut conditional_retries = Vec::new();
+    let mut capacity_blocked = false;
     for (rank, &idx) in cached.wanted_order.iter().enumerate() {
         let d = &cached.all[idx];
         if !decision_in_window_ts(d.captured_ts, start_ts, end_ts) {
@@ -2213,13 +2223,6 @@ pub fn lease_wanted(
         {
             continue;
         }
-        if d.decision == DecisionKind::StageOthersFaceCheck && conditional_slots == 0 {
-            if wanted_state.status(&d.id, d.cloud_id.as_deref()).is_none() {
-                total_candidates += 1;
-            }
-            continue;
-        }
-        let previous_len = leased.len();
         let last_attempt = match wanted_state.status(&d.id, d.cloud_id.as_deref()) {
             Some(
                 WantedAssetStatus::NoiseDropped { .. }
@@ -2230,10 +2233,6 @@ pub fn lease_wanted(
                 if let Some(receipt) = received.local_receipt(&d.id).map_err(|e| e.to_string())? {
                     crate::raw::retire_unavailable_keep(journal, &receipt)?;
                 }
-                total_candidates += 1;
-                if leased.len() < take_n {
-                    leased.push(d);
-                }
                 None
             }
             Some(WantedAssetStatus::Received { .. }) => continue,
@@ -2242,8 +2241,8 @@ pub fn lease_wanted(
                 expires_at,
                 ..
             }) => {
-                total_candidates += 1;
                 if expires_at.parse::<Timestamp>().is_ok_and(|end| end > now) {
+                    total_candidates += 1;
                     continue;
                 }
                 Some(leased_at.parse::<Timestamp>().unwrap_or(Timestamp::MIN))
@@ -2252,41 +2251,47 @@ pub fn lease_wanted(
                 cid: waiting_cid,
                 at,
             }) => {
-                total_candidates += 1;
                 let attempted = at.parse::<Timestamp>().unwrap_or(Timestamp::MIN);
                 if waiting_cid == cid
                     && now.duration_since(attempted) < SignedDuration::from_secs(lease_secs)
                 {
+                    total_candidates += 1;
                     continue;
                 }
                 Some(attempted)
             }
-            None => {
-                total_candidates += 1;
-                if leased.len() < take_n {
-                    leased.push(d);
-                }
-                None
-            }
+            None => None,
         };
-        if leased.len() > previous_len && d.decision == DecisionKind::StageOthersFaceCheck {
-            conditional_slots = conditional_slots.saturating_sub(1);
+        total_candidates += 1;
+        let conditional = d.decision == DecisionKind::StageOthersFaceCheck;
+        if capacity == 0 || (conditional && conditional_slots == 0) {
+            capacity_blocked = true;
+            continue;
         }
-        if let Some(at) = last_attempt
-            && leased.len() < take_n
-        {
-            retries.push((at, rank));
+        if leased.len() == take_n {
+            continue;
+        }
+        if let Some(at) = last_attempt {
+            if conditional {
+                conditional_retries.push((at, rank));
+            } else {
+                retries.push((at, rank));
+            }
+        } else {
+            leased.push(d);
+            if conditional {
+                conditional_slots -= 1;
+            }
         }
     }
 
-    // Repeatedly unavailable photos cannot displace untried ones. When only retries
-    // remain, rotate the oldest attempts back in, breaking ties in capture order.
+    // Cap conditional retries before picking the oldest across both classes. An
+    // inadmissible retry must not use the place of an eligible ordinary photo.
     let retry_slots = take_n - leased.len();
     if retry_slots > 0 {
-        if retries.len() > retry_slots {
-            retries.select_nth_unstable(retry_slots);
-            retries.truncate(retry_slots);
-        }
+        retain_oldest_retries(&mut conditional_retries, conditional_slots.min(retry_slots));
+        retries.append(&mut conditional_retries);
+        retain_oldest_retries(&mut retries, retry_slots);
         retries.sort_unstable();
         leased.extend(
             retries
@@ -2323,9 +2328,7 @@ pub fn lease_wanted(
     }
 
     Ok(WantedResponse {
-        backpressured: (capacity == 0 || conditional_slots == 0)
-            && out_items.is_empty()
-            && total_candidates > 0,
+        backpressured: capacity_blocked && out_items.is_empty(),
         paused: false,
         range,
         remaining: total_candidates.saturating_sub(out_items.len()),
