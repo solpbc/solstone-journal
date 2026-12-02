@@ -1294,7 +1294,7 @@ pub fn preview(request: DocumentPreviewRequest<'_>, worker: &dyn PdfWorker) -> I
                 Err(failure) => failures.push(owner_message(source, &failure)),
             }
         } else {
-            match extract_office_file(source, &limits) {
+            match extract_document_file(source, &limits) {
                 Ok(extracted) => {
                     dates.push(
                         claim_timestamp_extracted(
@@ -1408,7 +1408,7 @@ pub fn preview_size(
             );
             (hash, timestamp)
         } else {
-            let extracted = match extract_office_file(&source, &limits) {
+            let extracted = match extract_document_file(&source, &limits) {
                 Ok(extracted) => extracted,
                 Err(failure) => {
                     failures.push(format!("{}: {failure}", display_name(&source)));
@@ -1469,6 +1469,7 @@ pub struct PreparedDocumentItem {
     pub timestamp_source: String,
     verified_bytes: Option<Vec<u8>>,
     source_modified: Option<SystemTime>,
+    attached_note: Option<crate::attached_note::Note>,
 }
 
 pub struct PreparedDocumentImport {
@@ -1540,7 +1541,7 @@ pub fn prepare_document_import_with_ocr(
         }
         let original_name = original_filename_for(source);
         if !is_pdf(source) {
-            let extracted = match extract_office_file(source, &limits) {
+            let extracted = match extract_document_file(source, &limits) {
                 Ok(extracted) => extracted,
                 Err(failure) => {
                     let message = format!("{}: {failure}", display_name(source));
@@ -1616,13 +1617,29 @@ pub fn prepare_document_import_with_ocr(
                 .join(&claim.day)
                 .join(STREAM)
                 .join(&claim.segment);
-            let prepared = render_extracted_document(
-                source,
-                &extracted.doc,
-                &timestamp,
-                claim.timestamp,
-                &zone,
-            );
+            let (prepared, attached_note) = match extracted.content {
+                ExtractedContent::Office(doc) => (
+                    render_extracted_document(source, &doc, &timestamp, claim.timestamp, &zone),
+                    None,
+                ),
+                ExtractedContent::Note(note) => {
+                    let body = note.render(&claim.day, &claim.segment);
+                    let prepared = PreparedDocument {
+                        transcript: body.clone(),
+                        rasters: Default::default(),
+                        warnings: Vec::new(),
+                        stats: Default::default(),
+                        doc_model: DocumentTranscriptModel {
+                            title: note.title().to_owned(),
+                            date: claim.day.clone(),
+                            timestamp_source: timestamp.source.to_owned(),
+                            warnings: Vec::new(),
+                            body: DocumentBody::AttachedNote(body),
+                        },
+                    };
+                    (prepared, Some(note))
+                }
+            };
             errors.extend(
                 prepared
                     .warnings
@@ -1644,6 +1661,7 @@ pub fn prepare_document_import_with_ocr(
                 timestamp_source: timestamp.source.to_string(),
                 verified_bytes: Some(extracted.read.bytes),
                 source_modified: extracted.read.modified,
+                attached_note,
             });
             continue;
         }
@@ -1840,6 +1858,7 @@ pub fn prepare_document_import_with_ocr(
             timestamp_source: timestamp.source.to_string(),
             verified_bytes: None,
             source_modified: None,
+            attached_note: None,
         });
     }
     if items.is_empty() {
@@ -1945,10 +1964,10 @@ pub fn install_and_publish_document(
         });
         manifest_entries.push(json!({
             "id": format!("document-{}", item.input_index),
-            "title": item.source.file_stem().unwrap_or_default().to_string_lossy(),
+            "title": item.attached_note.as_ref().map(|note| note.title().into()).unwrap_or_else(|| item.source.file_stem().unwrap_or_default().to_string_lossy()),
             "date": item.claim.day,
             "type": "document",
-            "preview": char_prefix(&item.prepared.transcript, 200),
+            "preview": item.attached_note.as_ref().map(|note| note.preview(200)).unwrap_or_else(|| char_prefix(&item.prepared.transcript, 200)),
             "meta": {
                 "page_count": item.page_count,
                 "engine": item.engine,
@@ -2159,7 +2178,12 @@ fn is_unambiguous_extracted_document(path: &Path) -> bool {
 }
 
 fn is_unambiguous_document(path: &Path) -> bool {
-    is_pdf(path) || is_unambiguous_extracted_document(path)
+    is_pdf(path) || is_attached_note(path) || is_unambiguous_extracted_document(path)
+}
+
+fn is_attached_note(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|s| s.eq_ignore_ascii_case(crate::attached_note::EXTENSION))
 }
 
 fn is_extracted_document(path: &Path) -> bool {
@@ -2169,7 +2193,7 @@ fn is_extracted_document(path: &Path) -> bool {
 }
 
 fn is_supported_document(path: &Path) -> bool {
-    is_pdf(path) || is_extracted_document(path)
+    is_pdf(path) || is_attached_note(path) || is_extracted_document(path)
 }
 
 fn original_filename_for(path: &Path) -> String {
@@ -2177,7 +2201,11 @@ fn original_filename_for(path: &Path) -> String {
         .extension()
         .and_then(|extension| extension.to_str())
         .map(str::to_ascii_lowercase)
-        .filter(|ext| ext == "pdf" || solstone_core_doc_extract::is_supported_extension(ext));
+        .filter(|ext| {
+            ext == "pdf"
+                || ext == crate::attached_note::EXTENSION
+                || solstone_core_doc_extract::is_supported_extension(ext)
+        });
     match ext {
         Some(ext) => format!("original.{ext}"),
         None => ORIGINAL.to_owned(),
@@ -2191,6 +2219,7 @@ fn is_supported_original_name(name: &str) -> bool {
     !ext.is_empty()
         && !ext.contains('.')
         && (ext.eq_ignore_ascii_case("pdf")
+            || ext.eq_ignore_ascii_case(crate::attached_note::EXTENSION)
             || solstone_core_doc_extract::is_supported_extension(ext))
 }
 
@@ -2200,9 +2229,14 @@ struct ReadDocumentBytes {
     modified: Option<SystemTime>,
 }
 
-struct ExtractedOfficeFile {
+enum ExtractedContent {
+    Office(ExtractedDocument),
+    Note(crate::attached_note::Note),
+}
+
+struct ExtractedFile {
     read: ReadDocumentBytes,
-    doc: ExtractedDocument,
+    content: ExtractedContent,
 }
 
 fn read_bounded_document_bytes(
@@ -2270,14 +2304,29 @@ fn read_bounded_document_bytes(
     })
 }
 
-fn extract_office_file(
+fn extract_document_file(
     path: &Path,
     limits: &ExtractLimits,
-) -> Result<ExtractedOfficeFile, DocumentFailure> {
+) -> Result<ExtractedFile, DocumentFailure> {
+    if is_attached_note(path) {
+        let read = read_bounded_document_bytes(path, crate::attached_note::MAX_BYTES as u64)?;
+        let note = crate::attached_note::Note::parse(&read.bytes).map_err(|detail| {
+            DocumentFailure::UnreadableDocument {
+                detail: detail.to_owned(),
+            }
+        })?;
+        return Ok(ExtractedFile {
+            read,
+            content: ExtractedContent::Note(note),
+        });
+    }
     let read = read_bounded_document_bytes(path, limits.max_input_bytes)?;
     let hint = path.file_name().and_then(|name| name.to_str());
     match solstone_core_doc_extract::extract_bytes(&read.bytes, hint, limits) {
-        Ok(ExtractOutcome::Extracted(doc)) => Ok(ExtractedOfficeFile { read, doc }),
+        Ok(ExtractOutcome::Extracted(doc)) => Ok(ExtractedFile {
+            read,
+            content: ExtractedContent::Office(doc),
+        }),
         Ok(ExtractOutcome::Encrypted) => Err(DocumentFailure::EncryptedDocument),
         Ok(ExtractOutcome::Empty { .. }) => Err(DocumentFailure::EmptyDocument),
         Ok(ExtractOutcome::Unsupported) => Err(DocumentFailure::UnreadableDocument {
@@ -2941,6 +2990,7 @@ struct RenderedPage {
 }
 
 enum DocumentBody {
+    AttachedNote(String),
     Pdf {
         engine: Option<String>,
         page_count: usize,
@@ -2970,10 +3020,14 @@ impl DocumentTranscriptModel {
             imported::{Copy, RasterNote},
         };
 
+        if let DocumentBody::AttachedNote(body) = &self.body {
+            return Document::plain(body.clone());
+        }
         let mut doc = Document::plain(format!("# {}\n\n", self.title));
         doc.push_imported(Copy::DocumentType);
         doc.push_str("\n");
         match &self.body {
+            DocumentBody::AttachedNote(_) => unreachable!("handled above"),
             DocumentBody::Pdf {
                 engine,
                 page_count,
@@ -3580,6 +3634,15 @@ fn install_artifacts(
             AtomicWriteOptions {
                 mode: Some(FILE_MODE),
             },
+        )
+        .map_err(|error| ArtifactInstallError::Write(error.to_string()))?;
+    }
+    if let Some(note) = &item.attached_note {
+        note.install(
+            segment_dir,
+            item.verified_bytes
+                .as_ref()
+                .expect("note was parsed from verified bytes"),
         )
         .map_err(|error| ArtifactInstallError::Write(error.to_string()))?;
     }

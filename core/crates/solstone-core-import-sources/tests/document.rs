@@ -2734,3 +2734,106 @@ fn epub_odf_eml_auto_detect_while_strava_and_ambiguous_structured_files_require_
     );
     assert!(rtf_seg.join("original.rtf").is_file());
 }
+
+#[test]
+fn attached_note_import_keeps_drawings_with_one_document_across_replay_and_collision() {
+    use solstone_core_import_sources::attached_note::open_asset;
+    use std::io::Read;
+    let tree = TestTree::new();
+    tree.write_utc_zone();
+    let body = "# Design\n\nBefore ![sketch](Attachments/drawing.png) after";
+    let asset = include_bytes!("../../solstone-core-import/tests/fixtures/creation-photo.png");
+    let manifest = serde_json::json!({"body":"Design.md","files":[
+        {"path":"Design.md","size":body.len()},
+        {"path":"Attachments/drawing.png","size":asset.len()}
+    ]})
+    .to_string();
+    let mut wire = b"SOLNOTE1".to_vec();
+    wire.extend((manifest.len() as u32).to_be_bytes());
+    wire.extend(manifest.as_bytes());
+    wire.extend(body.as_bytes());
+    wire.extend(asset);
+    let source = tree.pdf("Design.solnote", &wire);
+    let run = |id: &str| {
+        let import_dir = tree.journal().join("imports").join(id);
+        fs::create_dir_all(&import_dir).unwrap();
+        let mut metadata = solstone_core_import::ImportMetadata::new();
+        metadata.insert("source".into(), serde_json::json!("document"));
+        solstone_core_import::originals::record_new_import(&mut metadata);
+        fs::write(
+            import_dir.join("import.json"),
+            serde_json::to_vec(&metadata).unwrap(),
+        )
+        .unwrap();
+        solstone_core_import::originals::set_preference(tree.journal(), "document", false).unwrap();
+        solstone_core_import::originals::capture_choice(tree.journal(), id, "document").unwrap();
+        import(
+            DocumentImportRequest {
+                source: &source,
+                journal_root: tree.journal(),
+                import_dir: &import_dir,
+                import_id: id,
+                revision: None,
+                password: None,
+                force: false,
+                now: SystemTime::now(),
+                owner_timestamp: Some("20261201_120000"),
+                fallback_timestamp: None,
+            },
+            &PanickingPdfWorker,
+            &PanickingModel,
+            &FakePublication::default(),
+        )
+    };
+    let first = run("20261201_120000");
+    assert_eq!(first.entries_written, 1, "{:?}", first.errors);
+    let (day, key) = &first.segments.as_ref().unwrap()[0];
+    let dir = segment_dir(&tree, &first);
+    assert!(!dir.join("original.solnote").exists());
+    assert_eq!(
+        fs::read(dir.join("note-assets/0")).unwrap(),
+        body.as_bytes()
+    );
+    assert!(
+        fs::read_to_string(dir.join("document_transcript.md"))
+            .unwrap()
+            .contains(&format!(
+                "Before [![sketch](/app/import/api/note-asset/{day}/{key}/1)"
+            ))
+    );
+    let mut held = Vec::new();
+    open_asset(tree.journal(), day, key, 1)
+        .unwrap()
+        .file
+        .read_to_end(&mut held)
+        .unwrap();
+    assert_eq!(held, asset);
+    assert_eq!(run("20261201_120001").entries_written, 0);
+    *wire.last_mut().unwrap() ^= 1;
+    fs::write(&source, &wire).unwrap();
+    let second = run("20261201_120002");
+    assert_eq!(second.entries_written, 1, "{:?}", second.errors);
+    assert_ne!(first.segments, second.segments);
+    let (day2, key2) = &second.segments.as_ref().unwrap()[0];
+    let mut changed = Vec::new();
+    open_asset(tree.journal(), day2, key2, 1)
+        .unwrap()
+        .file
+        .read_to_end(&mut changed)
+        .unwrap();
+    assert_eq!(held.len(), changed.len());
+    assert_ne!(held, changed);
+    wire.pop();
+    fs::write(&source, &wire).unwrap();
+    let failed = run("20261201_120003");
+    assert_eq!(failed.entries_written, 0);
+    assert!(!failed.hard_failures.is_empty());
+    assert_eq!(
+        fs::read_dir(dir.parent().unwrap())
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().unwrap().is_dir())
+            .count(),
+        2
+    );
+}

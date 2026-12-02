@@ -655,3 +655,139 @@ async fn import_page_and_native_host_refuse_non_exports_and_admit_known_structur
     assert!(conv.is_file(), "expected {}", conv.display());
     slot.retire().unwrap();
 }
+
+#[tokio::test]
+async fn attached_note_mobile_receipt_content_and_trash_restore() {
+    use solstone_core_removals::{Action, Page, Surface};
+    let root = tempfile::tempdir().unwrap();
+    let route = LiveRoute::new(root.path().to_path_buf());
+    let slot = Arc::new(ImportRouteSlot::new());
+    slot.install(route.clone()).unwrap();
+    let app = routes_with_embedded(root.path().to_path_buf(), slot.clone());
+    let markdown = "# Ink\n\nAbove\n\n![Sketch](Attachments/ink.png)\n\nBelow";
+    let png = include_bytes!("../../solstone-core-import/tests/fixtures/creation-photo.png");
+    let manifest = json!({"body":"Ink.md","files":[{"path":"Ink.md","size":markdown.len()},
+        {"path":"Attachments/ink.png","size":png.len()}]})
+    .to_string();
+    let mut upload = b"--ink\r\nContent-Disposition: form-data; name=\"client_item_id\"\r\n\r\nmobile-ink\r\n--ink\r\nContent-Disposition: form-data; name=\"file\"; filename=\"Ink.solnote\"\r\nContent-Type: application/octet-stream\r\n\r\nSOLNOTE1".to_vec();
+    upload.extend((manifest.len() as u32).to_be_bytes());
+    upload.extend(manifest.bytes());
+    upload.extend(markdown.bytes());
+    upload.extend(png);
+    upload.extend(b"\r\n--ink--\r\n");
+    let save = || {
+        Request::post(mobile_import_contract::SAVE_PATH)
+            .header("content-type", "multipart/form-data; boundary=ink")
+            .body(Body::from(upload.clone()))
+            .unwrap()
+    };
+    let get = |uri: &str| Request::get(uri).body(Body::empty()).unwrap();
+    let saved = json_body(app.clone().oneshot(save()).await.unwrap()).await;
+    let id = saved["timestamp"].as_str().unwrap();
+    assert_eq!(
+        read_import_metadata(root.path(), id).unwrap()["source"],
+        "document"
+    );
+    let replay = json_body(app.clone().oneshot(save()).await.unwrap()).await;
+    assert_eq!(replay["timestamp"], id);
+    let data = json!({"path": saved["path"], "timestamp": id});
+    let started = app
+        .clone()
+        .oneshot(post_json(mobile_import_contract::START_PATH, &data))
+        .await
+        .unwrap();
+    let status = started.status();
+    let started = json_body(started).await;
+    assert_eq!(status, StatusCode::OK, "{started}");
+    let run = route.wait_run();
+    assert_eq!(run.exit_code, 0, "{}{}", run.stdout, run.stderr);
+    let meta = read_import_metadata(root.path(), id).unwrap();
+    assert_eq!(get_attempt_facts(&meta).unwrap().generation, 1);
+    let retry = app
+        .clone()
+        .oneshot(post_json(mobile_import_contract::START_PATH, &data))
+        .await
+        .unwrap();
+    assert_eq!(retry.status(), StatusCode::OK);
+    let retried = json_body(retry).await;
+    assert_eq!(retried["import_id"], id);
+    assert_eq!(retried["replay"], true, "{retried}");
+    assert_eq!(
+        get_attempt_facts(&read_import_metadata(root.path(), id).unwrap())
+            .unwrap()
+            .generation,
+        1
+    );
+    let receipt = json_body(app.clone().oneshot(save()).await.unwrap()).await;
+    assert_eq!(receipt["timestamp"], id);
+    let detail_uri = format!("/app/import/api/{id}/content/document-0");
+    let detail = json_body(app.clone().oneshot(get(&detail_uri)).await.unwrap()).await;
+    assert_eq!(detail["item"]["title"], "Ink", "{detail}");
+    let seg = &detail["item"]["segments"][0];
+    let url = format!(
+        "/app/import/api/note-asset/{}/{}/1",
+        seg["day"].as_str().unwrap(),
+        seg["key"].as_str().unwrap()
+    );
+    let body = detail["content"][0]["content"].as_str().unwrap();
+    assert!(body.contains(&format!("Above\n\n[![Sketch]({url})]({url})\n\nBelow")));
+    let image = app.clone().oneshot(get(&url)).await.unwrap();
+    assert_eq!(image.headers()["content-type"], "image/png");
+    assert_eq!(
+        axum::body::to_bytes(image.into_body(), png.len())
+            .await
+            .unwrap()
+            .as_ref(),
+        png
+    );
+    let delete = app
+        .clone()
+        .oneshot(
+            Request::delete(format!("/app/import/api/imports/{id}"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let deleted = json_body(delete).await;
+    assert_eq!(deleted["success"], true, "{deleted}");
+    assert_eq!(
+        app.clone().oneshot(get(&url)).await.unwrap().status(),
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        app.clone()
+            .oneshot(get(&detail_uri))
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    solstone_core_import::trash_kinds::with_kinds(root.path(), |kinds| {
+        solstone_core_trash::attach(
+            root.path(),
+            kinds,
+            deleted["trash"]["id"].as_str().unwrap(),
+            Action::Recover,
+            Surface::Web { page: Page::Import },
+        )
+    })
+    .unwrap();
+    assert_eq!(
+        app.clone()
+            .oneshot(get(&detail_uri))
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::OK
+    );
+    let restored = app.oneshot(get(&url)).await.unwrap();
+    assert_eq!(
+        axum::body::to_bytes(restored.into_body(), png.len())
+            .await
+            .unwrap()
+            .as_ref(),
+        png
+    );
+    slot.retire().unwrap();
+}

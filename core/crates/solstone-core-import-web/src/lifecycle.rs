@@ -535,6 +535,7 @@ fn source_for(filename: &str, content_type: Option<&str>) -> &'static str {
     let source = if solstone_core_import_sources::image::is_image_extension(&extension) {
         SavedSource::Image
     } else if extension == "pdf"
+        || extension == solstone_core_import_sources::attached_note::EXTENSION
         || solstone_core_doc_extract::is_unambiguous_document_extension(&extension)
     {
         SavedSource::Document
@@ -3224,6 +3225,7 @@ pub(crate) fn detect_inprocess_source(
     } else if source_hint.as_deref() == Some("document")
         || source.as_deref() == Some("document")
         || extension == "pdf"
+        || extension == solstone_core_import_sources::attached_note::EXTENSION
         || solstone_core_doc_extract::is_unambiguous_document_extension(&extension)
     {
         Some(solstone_core_import::RegistrySource::Document)

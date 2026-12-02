@@ -14,6 +14,7 @@ use solstone_core_home::readers::get_capture_health;
 /// protocol itself. A device sends a kind of content only to a journal that
 /// lists it here.
 const CAPABILITIES: &[&str] = &[
+    "attached_note_import",
     "calendar_notes",
     "folder",
     "obsidian_notes",
@@ -936,6 +937,7 @@ mod tests {
                     .any(|value| value == "photos_library")
             );
             for capability in [
+                "attached_note_import",
                 "calendar_notes",
                 "obsidian_notes",
                 "resumable_import_uploads",

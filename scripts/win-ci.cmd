@@ -306,6 +306,7 @@ echo === cargo test --locked (imported files keep their source time: documents a
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --lib shared::windows_set_times_tests || exit /b 1
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --lib image::tests::an_imported_image_keeps_its_bytes_and_source_time || exit /b 1
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --test source_document_contracts document::ac8_document_preserves_owner_source_and_installs_private_mtime_copy -- --exact || exit /b 1
+call :run_exact_integration "solstone-core-import-sources" "source_document_contracts" "document::attached_note_import_keeps_drawings_with_one_document_across_replay_and_collision" || exit /b 1
 
 :: The agent connector: the journal binary with it compiled in, its audit
 :: record, and both its routine and boundary suites. The boundary suite is

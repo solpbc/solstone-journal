@@ -674,6 +674,62 @@ pub(crate) async fn detail(
     json_response(StatusCode::OK, json!({"item": item, "content": content}))
 }
 
+/// Serve only the numbered original named in a published document's note manifest.
+pub(crate) async fn note_asset(
+    State(state): State<AppState>,
+    AxumPath((day, segment, index)): AxumPath<(String, String, usize)>,
+) -> Response {
+    use axum::http::header;
+    use axum::response::IntoResponse;
+    use solstone_core_convey_http::media::MediaBody;
+    tokio::task::spawn_blocking(move || {
+        let Some(asset) = solstone_core_import_sources::attached_note::open_asset(
+            &state.root,
+            &day,
+            &segment,
+            index,
+        ) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        let Ok(body) = MediaBody::from_reader(asset.file, 0, asset.length) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        // Rasters and named PDF originals open in the viewer. Other files download,
+        // with its untrusted filename encoded as an RFC 5987 parameter.
+        let name = asset
+            .name
+            .bytes()
+            .map(|b| format!("%{b:02X}"))
+            .collect::<String>();
+        let disposition = if asset.inline_mime.is_some() {
+            "inline"
+        } else {
+            "attachment"
+        };
+        Response::builder()
+            .status(StatusCode::OK)
+            .header(
+                header::CONTENT_TYPE,
+                asset.inline_mime.unwrap_or("application/octet-stream"),
+            )
+            .header(header::CONTENT_LENGTH, asset.length)
+            .header(
+                header::CONTENT_DISPOSITION,
+                format!("{disposition}; filename*=UTF-8''{name}"),
+            )
+            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+            .header(
+                header::CONTENT_SECURITY_POLICY,
+                "default-src 'none'; sandbox",
+            )
+            .header(header::CACHE_CONTROL, "no-store")
+            .body(axum::body::Body::new(body))
+            .expect("encoded attachment headers")
+    })
+    .await
+    .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
 fn contained_file(root: &Path, path: &Path) -> Result<PathBuf, std::io::Error> {
     let canonical_root;
     let relative = match path.strip_prefix(root) {
