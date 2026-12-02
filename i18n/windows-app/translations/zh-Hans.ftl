@@ -170,7 +170,7 @@ journal.windows.home.title = 你的 journal，一目了然
 
 journal.windows.journal.found = 已找到 journal
 
-journal.windows.last.seen = 上次出现 { $relative }
+journal.windows.last.seen = 上次见到 { $relative }
 
 journal.windows.last.seen.just.now = 上次出现刚刚
 
@@ -204,27 +204,27 @@ journal.windows.models.downloading = 正在下载…
 
 journal.windows.models.missing = 修复或重新安装 journal 应用，然后重新启动你的 journal。
 
-journal.windows.network.close.confirm = 停止对你网络上的设备开放你的 journal？现在通过你的网络连接的任何设备都会断开连接。
+journal.windows.network.close.confirm = 不再对你的网络上的设备开放你的 journal？现在经由你的网络连接的任何设备都会断开。
 
-journal.windows.network.close.cta = 停止对你网络上的设备开放
+journal.windows.network.close.cta = 停止对你的网络上的设备开放
 
-journal.windows.network.closed = 不对你网络上的设备开放
+journal.windows.network.closed = 不对你的网络上的设备开放
 
 journal.windows.network.closed.help = 这台 PC 上的 solstone 应用仍然可以从这里配对，你的专用网络开启后，另一台设备也可以。要通过你自己的网络配对手机或另一台电脑，就把你的 journal 对它开放。
 
 journal.windows.network.closed.help.windows = 这台 PC 上的 solstone 应用仍然可以从这里配对，你的专用网络开启后，另一台设备也可以。要通过你自己的网络配对手机或另一台电脑，就把你的 journal 对它开放。windows 随后可能会询问 journal 能否使用网络，如果是标准账户，就必须由管理员允许它。
 
-journal.windows.network.failed = 无法更改你的 journal 是否对你网络上的设备开放。再试一次。
+journal.windows.network.failed = 无法更改你的 journal 是否对你的网络上的设备开放。重试。
 
 journal.windows.network.not.reachable = 设备现在连不上你的 journal。
 
-journal.windows.network.open = 对你网络上的设备开放
+journal.windows.network.open = 对你的网络上的设备开放
 
 journal.windows.network.open.agents = 在“你网络上的智能体”开启期间，你的 journal 对你网络上的设备保持开放。
 
 journal.windows.network.open.agents.windows = 在“你网络上的智能体”开启期间，你的 journal 对你网络上的设备保持开放。如果 windows 没有询问，而设备仍然连不上你的 journal，windows 里先前的选择可能正在阻止 journal。管理员可以在 Windows 安全中心的“防火墙和网络保护” › “允许应用通过防火墙”中允许它。
 
-journal.windows.network.open.cta = 对你网络上的设备开放
+journal.windows.network.open.cta = 对你的网络上的设备开放
 
 journal.windows.network.open.direct = 同一网络上的设备可以直接与你的 journal 配对。
 
