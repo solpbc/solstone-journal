@@ -13697,3 +13697,5 @@ journal.cli.doctor.backlog.backfill.consolidation.failed = older history entity 
 journal.cli.doctor.backlog.backfill.consolidation.unreadable = older history entity update status couldn't be read: { $error }
 
 journal.cli.doctor.backlog.backfill.consolidation.fix = fix the cause of the error above, remove { $path } if present, and restart your journal to try again
+
+journal.cli.importer.list.desc.apple.journal = entries from an Apple Journal export

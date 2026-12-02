@@ -144,6 +144,7 @@
     obsidian: 'journal.window.shared.date.format.import.obsidian',
     evernote: 'Evernote',
     apple_notes: 'Apple Notes',
+    apple_journal: 'Apple Journal',
   };
 
   // The journal's provenance table (`/api/streams/labels`). A name the table

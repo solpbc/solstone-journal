@@ -93,6 +93,12 @@ pub const IMPORTERS: &[ImporterRow] = &[
         file_patterns: &["*.enex"],
         description: "Notes from an Evernote export",
     },
+    ImporterRow {
+        name: "apple_journal",
+        display_name: "Apple Journal",
+        file_patterns: &["AppleJournalEntries/", "*.zip"],
+        description: "entries from an Apple Journal export",
+    },
 ];
 
 const BACKENDS: &[&str] = &["plaud", "oura", "granola", "garmin", "email"];
@@ -305,6 +311,7 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "oura" => Some("journal.cli.importer.list.desc.oura"),
         "strava" => Some("journal.cli.importer.list.desc.strava"),
         "evernote" => Some("journal.cli.importer.list.desc.evernote"),
+        "apple_journal" => Some("journal.cli.importer.list.desc.apple.journal"),
         _ => None,
     }
 }

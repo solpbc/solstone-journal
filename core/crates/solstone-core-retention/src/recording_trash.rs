@@ -95,6 +95,7 @@ impl Kind for Recordings<'_> {
     fn present(&self, journal: &Path, path: &str) -> bool {
         if path.starts_with("config/evernote-imports/")
             || path.starts_with("config/apple-notes-imports/")
+            || path.starts_with("config/apple-journal-imports/")
         {
             return journal.join(path).is_file();
         }
@@ -117,6 +118,7 @@ impl Kind for Recordings<'_> {
     fn companions(&self, journal: &Path, item: &Item) -> Result<Vec<String>, String> {
         let mut companions = evernote_companions(journal, &item.paths)?;
         companions.extend(apple_notes_companions(journal, &item.paths)?);
+        companions.extend(apple_journal_companions(journal, &item.paths)?);
         companions.sort();
         Ok(companions)
     }
@@ -282,6 +284,52 @@ pub fn apple_notes_companions(journal: &Path, paths: &[String]) -> Result<Vec<St
             let note_name = entry.file_name();
             let note_name = note_name.to_str().ok_or("invalid note filename")?;
             found.push(format!("config/apple-notes-imports/notes/{note_name}"));
+        }
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Apple Journal deduplication records for whole entry segments moving to trash.
+/// Record paths come from the private store, never from fields inside JSON.
+pub fn apple_journal_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
+    use std::collections::BTreeSet;
+    use std::fs;
+
+    let segments: BTreeSet<_> = paths
+        .iter()
+        .filter_map(|path| crate::layout::parse_segment_rel(path))
+        .filter(|(_, stream, _)| stream == "import.apple_journal")
+        .map(|(day, _, segment)| (day, segment))
+        .collect();
+    if segments.is_empty() {
+        return Ok(Vec::new());
+    }
+    let entries_dir = journal.join("config/apple-journal-imports/entries");
+    let entries = match fs::read_dir(&entries_dir) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(format!("{}: {error}", entries_dir.display())),
+    };
+    let mut found = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|error| error.to_string())?;
+        let path = entry.path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        let bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        let record: serde_json::Value = serde_json::from_slice(&bytes)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let day = record.get("day").and_then(serde_json::Value::as_str);
+        let segment = record.get("segment").and_then(serde_json::Value::as_str);
+        let (Some(day), Some(segment)) = (day, segment) else {
+            return Err(format!("{}: missing entry placement", path.display()));
+        };
+        if segments.contains(&(day.to_owned(), segment.to_owned())) {
+            let entry_name = entry.file_name();
+            let entry_name = entry_name.to_str().ok_or("invalid entry filename")?;
+            found.push(format!("config/apple-journal-imports/entries/{entry_name}"));
         }
     }
     found.sort();

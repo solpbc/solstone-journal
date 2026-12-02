@@ -196,7 +196,7 @@ pub fn reimport_brings_back(journal: &Path, manifest: &Path) -> bool {
     let source = source_of(journal, id);
     if !matches!(
         source.as_str(),
-        "ics" | "chatgpt" | "claude" | "gemini" | "evernote" | "apple_notes"
+        "ics" | "chatgpt" | "claude" | "gemini" | "evernote" | "apple_notes" | "apple_journal"
     ) {
         return false;
     }
@@ -822,6 +822,12 @@ impl Kind for Imports<'_> {
             solstone_core_retention::recording_trash::evernote_companions(journal, &item.paths)?;
         companions.extend(
             solstone_core_retention::recording_trash::apple_notes_companions(journal, &item.paths)?,
+        );
+        companions.extend(
+            solstone_core_retention::recording_trash::apple_journal_companions(
+                journal,
+                &item.paths,
+            )?,
         );
         companions.sort();
         Ok(companions)

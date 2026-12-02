@@ -919,6 +919,7 @@ fn derive_source_display(source_type: &str) -> String {
         "kindle" => "Kindle".to_owned(),
         "obsidian" => "Obsidian".to_owned(),
         "apple_notes" => "Apple Notes".to_owned(),
+        "apple_journal" => "Apple Journal".to_owned(),
         "oura" => "Oura".to_owned(),
         "garmin" => "Garmin".to_owned(),
         "plaud" => "Plaud".to_owned(),

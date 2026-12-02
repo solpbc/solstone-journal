@@ -26,6 +26,7 @@ pub const ORDERED_FILE_IMPORTER_NAMES: &[&str] = &[
     "strava",
     "evernote",
     "apple_notes",
+    "apple_journal",
 ];
 
 pub const OURA_SYNC_REMEDY: &str =
@@ -69,6 +70,7 @@ pub enum RegistrySource {
     Strava,
     Evernote,
     AppleNotes,
+    AppleJournal,
 }
 
 impl RegistrySource {
@@ -87,6 +89,7 @@ impl RegistrySource {
             "strava" => Self::Strava,
             "evernote" => Self::Evernote,
             "apple_notes" => Self::AppleNotes,
+            "apple_journal" => Self::AppleJournal,
             _ => return None,
         })
     }
@@ -106,6 +109,7 @@ impl RegistrySource {
             Self::Strava => "strava",
             Self::Evernote => "evernote",
             Self::AppleNotes => "apple_notes",
+            Self::AppleJournal => "apple_journal",
         }
     }
 }

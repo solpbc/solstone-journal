@@ -1,0 +1,33 @@
+{
+  "description": "apple_journal guide line 4 in the journal's import view.",
+  "context": "Journal window, import view. apple_journal guide line 4 in the journal's import view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "17ea7972cc1b322f4536e949cf63f478a3a77b0ad9cab7c13866a22a4dca9386",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Journal"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "File > Export"
+    },
+    {
+      "name": "slot3",
+      "kind": "accepted-input",
+      "value": "AppleJournalEntries"
+    }
+  ]
+}

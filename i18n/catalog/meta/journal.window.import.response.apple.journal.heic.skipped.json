@@ -1,0 +1,30 @@
+{
+  "description": "Apple Journal import completion line when HEIC photos were skipped.",
+  "context": "Journal window, import view. Apple Journal import completion line when HEIC photos were skipped.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "aa3279da63bc8df4ee16ab95a5fb27d711423035ca8e3ff87a74eb5cccd75b30",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

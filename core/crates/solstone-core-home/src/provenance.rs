@@ -537,6 +537,7 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
                 "obsidian" => "notes".to_owned(),
                 "evernote" => "Evernote".to_owned(),
                 "apple_notes" => "Apple Notes".to_owned(),
+                "apple_journal" => "Apple Journal".to_owned(),
                 "granola" => "Granola".to_owned(),
                 "email" => "Email".to_owned(),
                 "ics" => "calendar".to_owned(),
@@ -701,6 +702,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             "obsidian" => ("Obsidian".to_owned(), true),
             "evernote" => ("Evernote".to_owned(), true),
             "apple_notes" => ("Apple Notes".to_owned(), true),
+            "apple_journal" => ("Apple Journal".to_owned(), true),
             "document" => ("PDF".to_owned(), true),
             _ => (provenance_label(&row.part, parenthetical), false),
         },
@@ -1472,6 +1474,13 @@ mod tests {
         assert_eq!(
             provenance_label(&apple_notes, None),
             "Apple Notes · imported"
+        );
+        let apple_journal = ProvenancePart::Import {
+            source: "apple_journal".to_owned(),
+        };
+        assert_eq!(
+            provenance_label(&apple_journal, None),
+            "Apple Journal · imported"
         );
     }
 

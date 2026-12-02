@@ -52820,6 +52820,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.list.desc.apple.journal",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e6170706c652e6a6f75726e616c",
+      "namespace": "journal.cli.importer.list.desc.apple",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.list.desc.chatgpt",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6c6973742e646573632e63686174677074",
       "namespace": "journal.cli.importer.list.desc",

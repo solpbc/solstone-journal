@@ -12117,6 +12117,20 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e6539 = if the export finishes almost at once and the file is tiny, it didn't work. export it again.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6531 = get your { "Apple Journal" } export
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e653131 = importing the same export again skips entries, photos and recordings that are already here, and a newer export adds what changed or is new. the export itself isn't kept after the import.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6533 = on your iphone or ipad, open { "Settings" }, tap { "Apps" }, tap { "Journal" }, then tap { "Export All Journal Entries" } and save the { "AppleJournalEntries" } folder to { "Files" }.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6534 = on your mac, open { "Journal" }, choose { "File > Export" }, and save the { "AppleJournalEntries" } folder.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535 = compress the { "AppleJournalEntries" } folder to a .zip to upload it here, or choose or drop the folder in the solstone app on your mac.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537 = before you import
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = this import reads your entries, prompts, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background. to include HEIC photos, import through the solstone app on a mac, which converts them to JPEG before they go into your journal. uploading directly skips HEIC photos and tells you how many were left out.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531 = export your { "ChatGPT" } history
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e653130 = upload the { ".zip" } file here
@@ -12987,6 +13001,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e77616974696e672e6f6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e696e73756666696369656e742e7370616365 = this import needs about{ " " }{ $need }{ " " }free, and this disk has{ " " }{ $free }{ " " }free, as the system reports it. free up about{ " " }{ $difference }, then start it.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f75726e616c2e686569632e736b6970706564 = { $i18nCategory ->
+    [one] 1 HEIC photo was left out. import through the solstone app on a mac to include HEIC photos.
+   *[other] { $count } HEIC photos were left out. import through the solstone app on a mac to include HEIC photos.
+}
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67 = a required field is missing.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e636f756c642e6e6f742e726561642e70726f6772657373 = could not read import progress
@@ -13162,6 +13181,12 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6865616c7
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6865616c74682e6e616d65 = { "Apple Health" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6865616c74682e75706c6f61642e70726f6d7074 = upload export.zip from the Health app on your iphone
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6a6f75726e616c2e6465736372697074696f6e = bring in entries, photos and voice recordings from an { "Apple Journal" } export
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6a6f75726e616c2e6e616d65 = { "Apple Journal" }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6a6f75726e616c2e75706c6f61642e70726f6d7074 = upload { "AppleJournalEntries.zip" } from your iphone, ipad or mac
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6e6f7465732e6e616d65 = { "Apple Notes" }
 

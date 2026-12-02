@@ -1,0 +1,16 @@
+{
+  "description": "apple_journal guide line 11 in the journal's import view.",
+  "context": "Journal window, import view. apple_journal guide line 11 in the journal's import view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0a55f28faf038a810845c450f0822f8f8d1e6191af18785f833e8847ec7faec2",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

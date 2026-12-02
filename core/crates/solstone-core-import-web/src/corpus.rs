@@ -344,6 +344,7 @@ pub(crate) mod tests {
             "strava",
             "apple_health",
             "evernote",
+            "apple_journal",
             "quick",
         ];
         assert_eq!(body["total"], expected.len());

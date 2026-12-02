@@ -161,6 +161,16 @@ const SOURCES: &[SourceMetadata] = &[
         accept: ".enex",
     },
     SourceMetadata {
+        name: "apple_journal",
+        display_name: "journal.window.import.source.apple.journal.name",
+        icon: "book-open",
+        description: "journal.window.import.source.apple.journal.description",
+        input_type: "file",
+        upload_prompt: "journal.window.import.source.apple.journal.upload.prompt",
+        has_guide: true,
+        accept: ".zip",
+    },
+    SourceMetadata {
         name: "quick",
         display_name: "journal.window.import.source.quick.name",
         icon: "zap",

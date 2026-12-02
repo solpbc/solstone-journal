@@ -25,6 +25,7 @@ const ICS_GUIDE: &str = include_str!("../assets/guides/ics.md");
 const JOURNAL_ARCHIVE_GUIDE: &str = include_str!("../assets/guides/journal_archive.md");
 const STRAVA_GUIDE: &str = include_str!("../assets/guides/strava.md");
 const APPLE_HEALTH_GUIDE: &str = include_str!("../assets/guides/apple_health.md");
+const APPLE_JOURNAL_GUIDE: &str = include_str!("../assets/guides/apple_journal.md");
 
 pub(crate) async fn workspace() -> Response {
     bytes(WORKSPACE, "text/html; charset=utf-8").into_response()
@@ -73,6 +74,7 @@ pub(crate) async fn guide(
         "journal_archive" => Some(JOURNAL_ARCHIVE_GUIDE),
         "strava" => Some(STRAVA_GUIDE),
         "apple_health" => Some(APPLE_HEALTH_GUIDE),
+        "apple_journal" => Some(APPLE_JOURNAL_GUIDE),
         _ => None,
     }) else {
         return error(

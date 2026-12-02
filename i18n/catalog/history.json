@@ -99371,6 +99371,149 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.guide.apple.journal.line1",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6531",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Apple Journal"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line11",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e653131",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line3",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6533",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Settings"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "Apps"
+        },
+        {
+          "name": "slot3",
+          "kind": "accepted-input",
+          "value": "Journal"
+        },
+        {
+          "name": "slot4",
+          "kind": "accepted-input",
+          "value": "Export All Journal Entries"
+        },
+        {
+          "name": "slot5",
+          "kind": "accepted-input",
+          "value": "AppleJournalEntries"
+        },
+        {
+          "name": "slot6",
+          "kind": "accepted-input",
+          "value": "Files"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line4",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6534",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Journal"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "File > Export"
+        },
+        {
+          "name": "slot3",
+          "kind": "accepted-input",
+          "value": "AppleJournalEntries"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line5",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6535",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "AppleJournalEntries"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line7",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line9",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539",
+      "namespace": "journal.window.import.guide.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.guide.chatgpt.line1",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531",
       "namespace": "journal.window.import.guide.chatgpt",
@@ -108199,6 +108342,38 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.response.apple.journal.heic.skipped",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f75726e616c2e686569632e736b6970706564",
+      "namespace": "journal.window.import.response.apple.journal.heic",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.import.response.error.a.required.field.is.missing",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67",
       "namespace": "journal.window.import.response.error.a.required.field.is",
@@ -109642,6 +109817,60 @@
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.apple.journal.description",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6a6f75726e616c2e6465736372697074696f6e",
+      "namespace": "journal.window.import.source.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Apple Journal"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.apple.journal.name",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6a6f75726e616c2e6e616d65",
+      "namespace": "journal.window.import.source.apple.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Apple Journal"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.apple.journal.upload.prompt",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6170706c652e6a6f75726e616c2e75706c6f61642e70726f6d7074",
+      "namespace": "journal.window.import.source.apple.journal.upload",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "AppleJournalEntries.zip"
+        }
+      ],
       "selector": null
     },
     {

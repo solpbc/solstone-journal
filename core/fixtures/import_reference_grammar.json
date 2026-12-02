@@ -25,7 +25,8 @@
       "oura",
       "strava",
       "evernote",
-      "apple_notes"
+      "apple_notes",
+      "apple_journal"
     ],
     "why_it_matters": "six importers claim *.zip, so insertion order decides which one receives an owner's archive. A hash-ordered native registry routes zips nondeterministically.",
     "patterns_claimed_by_more_than_one": {
@@ -105,6 +106,10 @@
     ],
     [
       "apple_notes",
+      "native"
+    ],
+    [
+      "apple_journal",
       "native"
     ]
   ],
@@ -208,6 +213,15 @@
         "*.enex"
       ],
       "description": "Notes from an Evernote export"
+    },
+    {
+      "name": "apple_journal",
+      "display_name": "Apple Journal",
+      "file_patterns": [
+        "AppleJournalEntries/",
+        "*.zip"
+      ],
+      "description": "entries from an Apple Journal export"
     }
   ],
   "syncable_registry_ordered": [

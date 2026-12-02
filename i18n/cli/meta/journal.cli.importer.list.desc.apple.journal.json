@@ -1,0 +1,16 @@
+{
+  "description": "Description for apple_journal importer.",
+  "context": "Description for apple_journal importer.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ae869f80210e46a2df56315541ee5f54709342cb1eefdac31122d19349d132a9",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

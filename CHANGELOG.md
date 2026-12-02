@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- your journal can now import Apple Journal exports (an `AppleJournalEntries.zip` archive or an unzipped `AppleJournalEntries` folder). each entry lands on its local date with its title, prompts, text, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background, and importing again skips what is already in your journal and adds what changed or is new. direct uploads skip HEIC photos and say how many were left out; importing through an updated solstone app on your mac converts HEIC photos to JPEG first so they come in too.
 - open the note and its drawings together in your import history after sharing a Markdown export from Notes with the updated solstone app on iphone or ipad.
 - local speech-to-text now records low-memory holds on the desktop transcription path so the thinking page can show the free-memory banner and alternatives.
 - your journal now takes Apple Notes imports from an updated solstone app for mac. each note lands on the day it was last changed, with its folder and inline images, and unchanged notes from earlier imports are skipped.

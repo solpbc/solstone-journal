@@ -33,6 +33,7 @@ pub fn claims(source: RegistrySource, path: &Path) -> Result<bool, SourceError> 
         RegistrySource::Strava => Ok(crate::strava::claims_path(path)),
         RegistrySource::Evernote => Ok(crate::evernote::claims_path(path)),
         RegistrySource::AppleNotes => Ok(crate::apple_notes::claims_path(path)),
+        RegistrySource::AppleJournal => Ok(crate::apple_journal::claims_path(path)),
         RegistrySource::Image => Ok(crate::image::detect(path)),
         RegistrySource::Document => Ok(crate::document::detect(path)),
         _ => Ok(false),

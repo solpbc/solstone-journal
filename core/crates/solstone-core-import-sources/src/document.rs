@@ -1233,7 +1233,9 @@ impl fmt::Display for DocumentFailure {
 /// (`.csv`, `.tsv`, `.html`, `.htm`) that require explicit source selection.
 #[must_use]
 pub fn detect(path: &Path) -> bool {
-    if crate::strava::looks_like_strava_download(path, None) {
+    if crate::strava::looks_like_strava_download(path, None)
+        || crate::apple_journal::claims_path(path)
+    {
         return false;
     }
     !find_documents_matching(path, is_unambiguous_document).is_empty()

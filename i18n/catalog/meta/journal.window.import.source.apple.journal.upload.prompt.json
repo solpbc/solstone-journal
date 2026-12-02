@@ -1,0 +1,23 @@
+{
+  "description": "Import source apple_journal upload.prompt in the journal's import view.",
+  "context": "Journal window, import view. Import source apple_journal upload.prompt in the journal's import view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "844405e3dd6029ec8b88c7835ffcd3b5e66a7eeffade5fcf2302bd8d6f9314f1",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "AppleJournalEntries.zip"
+    }
+  ]
+}

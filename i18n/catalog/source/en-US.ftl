@@ -27820,3 +27820,28 @@ journal.window.facets.experiences.error.group.sign.in = sign in to Atmosphere ag
 journal.window.facets.experiences.error.group.no.listing = this group hasn't listed a shared memories space yet.
 
 journal.window.facets.experiences.error.group.choose.space = this group lists more than one shared memories space. use the link for the space you want.
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.description = bring in entries, photos and voice recordings from an { $slot1 } export
+
+journal.window.import.source.apple.journal.upload.prompt = upload { $slot1 } from your iphone, ipad or mac
+
+journal.window.import.guide.apple.journal.line1 = get your { $slot1 } export
+
+journal.window.import.guide.apple.journal.line3 = on your iphone or ipad, open { $slot1 }, tap { $slot2 }, tap { $slot3 }, then tap { $slot4 } and save the { $slot5 } folder to { $slot6 }.
+
+journal.window.import.guide.apple.journal.line4 = on your mac, open { $slot1 }, choose { $slot2 }, and save the { $slot3 } folder.
+
+journal.window.import.guide.apple.journal.line5 = compress the { $slot1 } folder to a .zip to upload it here, or choose or drop the folder in the solstone app on your mac.
+
+journal.window.import.guide.apple.journal.line7 = before you import
+
+journal.window.import.guide.apple.journal.line9 = this import reads your entries, prompts, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background. to include HEIC photos, import through the solstone app on a mac, which converts them to JPEG before they go into your journal. uploading directly skips HEIC photos and tells you how many were left out.
+
+journal.window.import.guide.apple.journal.line11 = importing the same export again skips entries, photos and recordings that are already here, and a newer export adds what changed or is new. the export itself isn't kept after the import.
+
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+    [one] 1 HEIC photo was left out. import through the solstone app on a mac to include HEIC photos.
+   *[other] { $count } HEIC photos were left out. import through the solstone app on a mac to include HEIC photos.
+}

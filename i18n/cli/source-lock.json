@@ -146652,6 +146652,13 @@
       ]
     },
     {
+      "id": "journal.cli.importer.list.desc.apple.journal",
+      "source": "ae869f80210e46a2df56315541ee5f54709342cb1eefdac31122d19349d132a9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.importer.list.desc.chatgpt",
       "source": "a49fe9a97d21f47baf90236b909e431d1371be61a4b123c4a3b30b2dd7582f8b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

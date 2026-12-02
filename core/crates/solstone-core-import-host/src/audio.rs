@@ -273,6 +273,199 @@ pub async fn import_audio(request: AudioImportRequest) -> Result<AudioImportOutc
     .await
 }
 
+/// Staged result of synchronously installing one embedded audio attachment.
+/// Call [`finalize_embedded_audio`] after the enclosing import commits to advance
+/// stream health markers and emit `observe.observing` for background transcription.
+pub(crate) struct EmbeddedAudioInstall {
+    pub created: Vec<CreatedSegment>,
+    pub files_created: Vec<PathBuf>,
+    touched_days: BTreeSet<String>,
+    observing: Vec<ObservingSegment>,
+}
+
+/// Advance stream health markers and emit `observe.observing` for committed embedded
+/// audio attachments.
+pub(crate) fn finalize_embedded_audio(
+    journal_root: &Path,
+    installs: &[EmbeddedAudioInstall],
+) -> Result<(), ImportError> {
+    let mut touched_days = BTreeSet::new();
+    for install in installs {
+        touched_days.extend(install.touched_days.iter().cloned());
+    }
+    for day in &touched_days {
+        touch_stream_health_marker(journal_root, day).map_err(|error| {
+            ImportError::StreamMarkerWrite {
+                path: health_marker_path(journal_root, day, HealthMarkerKind::Stream),
+                message: format!("could not advance stream marker after audio import: {error}"),
+            }
+        })?;
+    }
+    let emitter = EventEmitter::new(journal_root, None);
+    for install in installs {
+        for segment in &install.observing {
+            emit_observe_observing(&emitter, segment);
+        }
+    }
+    Ok(())
+}
+
+/// Synchronously import one embedded audio attachment (for example a voice recording
+/// inside an Apple Journal export) into `request.stream` without writing a single-file
+/// `audio_import.json` record. Call [`finalize_embedded_audio`] once the enclosing import
+/// has finished durably to emit `observe.observing`.
+pub(crate) fn import_embedded_audio_sync(
+    request: AudioImportRequest,
+) -> Result<EmbeddedAudioInstall, ImportError> {
+    let probe = native_source_probe(&request.source_media)
+        .map_err(|error| probe_error(&request.source_media, error))?;
+    let duration = probe.duration_seconds;
+    if !duration.is_finite() || duration < 0.0 {
+        return Err(ImportError::AudioDurationUnavailable {
+            path: request.source_media.clone(),
+            detail: "duration probe returned a non-finite or negative value".to_owned(),
+        });
+    }
+
+    let count = chunk_count(duration);
+    let source_extension = request
+        .source_media
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .ok_or_else(|| ImportError::AudioInputUnreadable {
+            path: request.source_media.clone(),
+            detail: "source media has no UTF-8 container extension".to_owned(),
+        })?;
+    let extension = chunk_extension(source_extension, probe.audio_codec).ok_or_else(|| {
+        ImportError::AudioInputUnreadable {
+            path: request.source_media.clone(),
+            detail: format!(
+                "its audio track ({:?}) has no audio-only container to copy into",
+                probe.audio_codec
+            ),
+        }
+    })?;
+    let extension = extension.as_str();
+
+    let mut created = Vec::new();
+    let mut files_created = Vec::new();
+    let mut observing = Vec::new();
+    let mut touched_days = BTreeSet::new();
+
+    for index in 0..count {
+        let start_offset_seconds = index as f64 * CHUNK_SECONDS;
+        let chunk_duration_seconds = if index + 1 == count {
+            duration - start_offset_seconds
+        } else {
+            CHUNK_SECONDS
+        };
+        if !solstone_core_import::work_continues() {
+            return Err(ImportError::AudioSliceRejected {
+                path: request.source_media.clone(),
+                chunk_index: index,
+                start_offset_seconds,
+                duration_seconds: chunk_duration_seconds,
+                detail: "import stopped".to_owned(),
+            });
+        }
+        let true_start = chunk_start(&request, index)?;
+        let day = solstone_core_time::day_key(true_start.date());
+        let segment_parent = request
+            .journal_root
+            .join("chronicle")
+            .join(&day)
+            .join(&request.stream);
+        fs::create_dir_all(&segment_parent).map_err(|error| {
+            ImportError::AudioSegmentDirectory {
+                path: segment_parent.clone(),
+                message: error.to_string(),
+            }
+        })?;
+        let key_duration = chunk_duration_seconds.ceil().max(1.0) as u64;
+        let (segment, segment_dir, admitted, reclaimed) =
+            allocate_segment_directory(&request, &segment_parent, true_start, key_duration)?;
+        let output = segment_dir.join(format!("imported_audio.{extension}"));
+
+        match native_remux_slice(
+            &request.source_media,
+            &output,
+            start_offset_seconds,
+            chunk_duration_seconds,
+        ) {
+            Ok(()) => {
+                #[cfg(unix)]
+                if let Err(error) = crate::audio_custody::publish(
+                    &admitted,
+                    &request.import_id,
+                    output.file_name().expect("allocated audio filename"),
+                ) {
+                    let _ = remove_failed_audio_segment(&segment_dir, &admitted, reclaimed);
+                    return Err(ImportError::AudioSegmentDirectory {
+                        path: segment_dir,
+                        message: error,
+                    });
+                }
+                let hints = StreamHints {
+                    kind: Some(Kind::Imported(ImportSource::Named("audio".to_owned()))),
+                    host: None,
+                    platform: None,
+                };
+                created.push(CreatedSegment {
+                    day: day.clone(),
+                    segment: segment.clone(),
+                    stream: request.stream.clone(),
+                    hints,
+                });
+                files_created.push(output);
+                touched_days.insert(day.clone());
+                observing.push(ObservingSegment {
+                    segment,
+                    day,
+                    files: vec![format!("imported_audio.{extension}")],
+                    meta: ObservingMeta {
+                        import_id: request.import_id.clone(),
+                        stream: request.stream.clone(),
+                        facet: request.facet.clone(),
+                        setting: request.setting.clone(),
+                    },
+                    stream: request.stream.clone(),
+                });
+            }
+            Err(error) if error.is_tolerated() => {
+                remove_failed_audio_segment(&segment_dir, &admitted, reclaimed).map_err(
+                    |remove_error| ImportError::AudioSegmentDirectory {
+                        path: segment_dir,
+                        message: remove_error.to_string(),
+                    },
+                )?;
+            }
+            Err(error) => {
+                let _ = remove_failed_audio_segment(&segment_dir, &admitted, reclaimed);
+                return Err(ImportError::AudioSliceRejected {
+                    path: request.source_media.clone(),
+                    chunk_index: index,
+                    start_offset_seconds,
+                    duration_seconds: chunk_duration_seconds,
+                    detail: error.detail(),
+                });
+            }
+        }
+    }
+
+    if created.is_empty() {
+        return Err(ImportError::NoAudioSegmentsCreated {
+            path: request.source_media.clone(),
+        });
+    }
+
+    Ok(EmbeddedAudioInstall {
+        created,
+        files_created,
+        touched_days,
+        observing,
+    })
+}
+
 /// Import audio with named, generic probe, slice, and observing seams.
 pub async fn import_audio_with_seams<P, S, E>(
     request: AudioImportRequest,

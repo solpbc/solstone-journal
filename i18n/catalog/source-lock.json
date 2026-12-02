@@ -307552,6 +307552,55 @@
       ]
     },
     {
+      "id": "journal.window.import.guide.apple.journal.line1",
+      "source": "f4c5927e3603104b014cd22c410e6ca8fca323f453c1a54d2797e269ab074249",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "aff8cfb0b3d4baef89ba5b4f2459c1afca647b688a860b5878e0820240df313c",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line11",
+      "source": "0a55f28faf038a810845c450f0822f8f8d1e6191af18785f833e8847ec7faec2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line3",
+      "source": "7077255031af94f678b20a875ca71655023cd8ec5b9927c269a0e5d534cfb784",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "52d1379fd63480509918923f445b5e1d080f5c262c574ade66012f5dc14e6557",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line4",
+      "source": "17ea7972cc1b322f4536e949cf63f478a3a77b0ad9cab7c13866a22a4dca9386",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "bec9a351e576024856b011503d626517ccd5ff40ed31b5167a54d05583c3d94f",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line5",
+      "source": "2271dd1fb1a5eedc7b339c4ef19358f13f8d892dd417b5600831cd74b4f7631c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "87e64cb0d78216cf888b5d19f2b3098908d3d5c78bae1d746e52a72c1c8e2626",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line7",
+      "source": "e2465395107d89192128e7fcc74145c539049256bb1d64680679157b2c51ae0b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.guide.apple.journal.line9",
+      "source": "e5998726ded197190eac410ac6dbf5ea5c5d3ac240a5c25a6e7c8aaaa0d5d28e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.import.guide.chatgpt.line1",
       "source": "7d86530d64039bc0ba408c472279cca41d0452e81a4bb9a75acbf25fa3b7e642",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -327082,6 +327131,13 @@
       ]
     },
     {
+      "id": "journal.window.import.response.apple.journal.heic.skipped",
+      "source": "aa3279da63bc8df4ee16ab95a5fb27d711423035ca8e3ff87a74eb5cccd75b30",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.import.response.error.a.required.field.is.missing",
       "source": "9e65947c7a5c2be5f00347e1a2ffb618add4a90374db1b26fe64a5bbc4c0336b",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -331420,6 +331476,27 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.import.source.apple.journal.description",
+      "source": "e3e93495ba1d894d9c2793417eeb19cfedbf74b2a5c81456dcfad30674957ecf",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "aff8cfb0b3d4baef89ba5b4f2459c1afca647b688a860b5878e0820240df313c",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.source.apple.journal.name",
+      "source": "422c735f5b1cf0255c6c965c70d24ddcfc439fd1c02ae4c3c0520a37f43cdc34",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "aff8cfb0b3d4baef89ba5b4f2459c1afca647b688a860b5878e0820240df313c",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.source.apple.journal.upload.prompt",
+      "source": "844405e3dd6029ec8b88c7835ffcd3b5e66a7eeffade5fcf2302bd8d6f9314f1",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "a1099c0f0ef79ed04fe32d91bfc8676186c4e0816b75b92f8ca10bea39834049",
+      "locales": []
     },
     {
       "id": "journal.window.import.source.apple.notes.name",
