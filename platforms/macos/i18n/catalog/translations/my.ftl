@@ -4,17 +4,17 @@ journal.mac.admin.terminal.menu.item.title = စီမံခန့်ခွဲ�
 
 journal.mac.app.journal = journal
 
-journal.mac.backup.setup.hint = အရန်သိမ်းထားခြင်းက ဂျာနယ်ကို ကာကွယ်ပေးသည်။ ဂျာနယ်ထဲမှာ သတ်မှတ်ပါ။
+journal.mac.backup.setup.hint = အရန်သိမ်းထားခြင်းက ဂျာနယ်ကို ကာကွယ်ပေးသည်။ ဂျာနယ်ထဲတွင် သတ်မှတ်ပါ။
 
 journal.mac.connection.invalid.response = ဂျာနယ်က ပြန်ပို့သည့် အကြောင်းအရာကို ဂျာနယ်အက်ပ်က ဖတ်မရပါ။
 
-journal.mac.connection.link.failed = ဂျာနယ်ကို ဘရောက်ဇာထဲမှာ ဂျာနယ်အက်ပ်က ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.mac.connection.link.failed = ဂျာနယ်ကို ဘရောက်ဇာထဲတွင် ဂျာနယ်အက်ပ်က ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
-journal.mac.connection.refused = ဒီ mac ပေါ်က ဂျာနယ်ကို ဂျာနယ်အက်ပ်က ချိတ်ဆက်မရပါ။
+journal.mac.connection.refused = ဤ mac ပေါ်ရှိ ဂျာနယ်ကို ဂျာနယ်အက်ပ်က ချိတ်ဆက်မရပါ။
 
 journal.mac.connection.timed.out = ဂျာနယ်ထံမှ တုံ့ပြန်မှုကို ဂျာနယ်အက်ပ်က စောင့်သည့်အချိန် ကျော်သွားသည်။ ထပ်စမ်းပါ။
 
-journal.mac.connection.unavailable = ဂျာနယ်အက်ပ် သုံးနိုင်ရန် ဂျာနယ် အဆင်သင့်မဖြစ်သေးပါ။ ခဏနေရင် ထပ်စမ်းပါ။
+journal.mac.connection.unavailable = ဂျာနယ်အက်ပ် သုံးနိုင်ရန် ဂျာနယ် အဆင်သင့်မဖြစ်သေးပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။
 
 journal.mac.devices.add.device = စက် တွဲချိတ်
 
@@ -68,23 +68,23 @@ journal.mac.devices.paired.done = ပြီးပြီ
 
 journal.mac.devices.paired.heading = "{ $label }" သည် ဂျာနယ်ကို ယခု ဝင်ရောက်အသုံးပြုနိုင်သည်
 
-journal.mac.devices.paired.heading.unnamed = စက်အသစ်တစ်လုံးက အခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ
+journal.mac.devices.paired.heading.unnamed = စက်အသစ်တစ်လုံးသည် ယခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ
 
-journal.mac.devices.paired.note = ထိုစက်မှာ ဒီအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်မှာပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
+journal.mac.devices.paired.note = ထိုစက်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်တွင်ပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
-journal.mac.devices.paired.note.anywhere = ထိုစက်ပေါ်မှာ ဒီအမှတ်အသားပဲ ပြထားကြောင်း စစ်ပြီး အဲဒီမှာ ဖြေပါ။ ထိုစက်က ဘယ်နေရာကမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် မတွဲချိတ်ခဲ့ဘူးလား။
+journal.mac.devices.paired.note.anywhere = ထိုစက်ပေါ်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုနေရာတွင် ဖြေပါ။ ထိုစက်သည် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
-journal.mac.devices.paired.remove.failed = ဒီစက်ကို တွဲဖြုတ်မရပါ။ ထပ်စမ်းပါ၊ သို့မဟုတ် စက်များထဲမှ ဖယ်ရှားပါ။
+journal.mac.devices.paired.remove.failed = ဤစက်ကို တွဲဖြုတ်မရပါ။ ထပ်စမ်းပါ၊ သို့မဟုတ် စက်များထဲမှ ဖယ်ရှားပါ။
 
 journal.mac.devices.paired.removed = တွဲဖြုတ်ပြီးပြီ။ ပြန်တွဲချိတ်မှသာ ထိုစက်က သင့်ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။
 
-journal.mac.devices.paired.unpair = ဒီစက်ကို တွဲဖြုတ်
+journal.mac.devices.paired.unpair = ဤစက်ကို တွဲဖြုတ်
 
 journal.mac.devices.pairing.code = တွဲချိတ်ကုဒ်
 
 journal.mac.devices.pairing.failed.title = တွဲချိတ်ခြင်းကို ဖွင့်မရပါ
 
-journal.mac.devices.pairing.instructions = တွဲချိတ်မည့်စက်မှာ ဒီကုဒ်ကို စကင်ဖတ်ပါ၊ သို့မဟုတ် လင့်ခ်ကို ဖွင့်ပါ။
+journal.mac.devices.pairing.instructions = တွဲချိတ်မည့်စက်တွင် ဤကုဒ်ကို စကင်ဖတ်ပါ၊ သို့မဟုတ် လင့်ခ်ကို ဖွင့်ပါ။
 
 journal.mac.devices.pairing.link.label = တွဲချိတ်လင့်ခ်
 
@@ -100,7 +100,7 @@ journal.mac.devices.remove = ဖယ်ရှား
 
 journal.mac.devices.revoke.body = { $name } သည် ဂျာနယ်ကို ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးမည်။ နောက်မှ ထပ်တွဲချိတ်နိုင်သည်။{ $space1 }{ $detail }
 
-journal.mac.devices.revoke.failed = ဒီစက်ကို ဖယ်ရှားမရပါ
+journal.mac.devices.revoke.failed = ဤစက်ကို ဖယ်ရှားမရပါ
 
 journal.mac.devices.revoke.title = { $name } ကို ဖယ်ရှားမည်လား။
 
@@ -188,9 +188,9 @@ journal.mac.health.microphone.permission.help = System Settings › Privacy & Se
 
 journal.mac.health.screen.permission.help = System Settings › Privacy & Security ကို ဖွင့်ပြီး { $product } အတွက် Screen & System Audio Recording ကို ခွင့်ပြုပါ။
 
-journal.mac.home.browser.explanation = ဒီအက်ပ်က ဂျာနယ်ကို ဒီ mac ပေါ်မှာ ဆက်လည်ပတ်စေသည်။ ဂျာနယ်ကိုယ်တိုင်က ဘရောက်ဇာထဲမှာ ပွင့်သည်။
+journal.mac.home.browser.explanation = ဤအက်ပ်က ဂျာနယ်ကို ဤ mac ပေါ်တွင် ဆက်လည်ပတ်စေသည်။ ဂျာနယ်ကိုယ်တိုင်က ဘရောက်ဇာထဲတွင် ပွင့်သည်။
 
-journal.mac.home.unconfigured = ဘာမှမရှိသေးပါ။ နောက်တစ်ဆင့်မှာ ဂျာနယ် ဖန်တီးမည်။
+journal.mac.home.unconfigured = ဘာမှမရှိသေးပါ။ နောက်တစ်ဆင့်တွင် ဂျာနယ် ဖန်တီးမည်။
 
 journal.mac.info.cfbundle.display.name = journal
 
@@ -198,35 +198,35 @@ journal.mac.info.cfbundle.name = journal
 
 journal.mac.info.nshuman.readable.copyright = © 2026 { $company }။ အခွင့်အရေးအားလုံးကို ရယူထားသည်။
 
-journal.mac.local.endpoint.unavailable = ဂျာနယ်အက်ပ် သုံးနိုင်ရန် ဂျာနယ် အဆင်သင့်မဖြစ်သေးပါ။ ခဏနေရင် ထပ်စမ်းပါ။
+journal.mac.local.endpoint.unavailable = ဂျာနယ်အက်ပ် သုံးနိုင်ရန် ဂျာနယ် အဆင်သင့်မဖြစ်သေးပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။
 
 journal.mac.location.cancel = ပယ်ဖျက်
 
 journal.mac.location.leave.setup.confirm = ကနဦး စီစဉ်သတ်မှတ်မှု ရပ်သွားမည်။
 
-journal.mac.location.new.journal.hosted.share = ဒီဂျာနယ်၏ အရန်မိတ္တူကို ဟိုနေရာမှာ ပြန်ယူလျှင် ဂျာနယ်အသစ်က ယင်းမိတ္တူကို ဆက်သုံးမည်။ ဒီဂျာနယ်မှာ ပြန်ဖွင့်မချင်း အရန်သိမ်းခြင်း ရပ်သွားမည်။
+journal.mac.location.new.journal.hosted.share = ဤဂျာနယ်၏ အရန်မိတ္တူကို ထိုနေရာတွင် ပြန်ယူလျှင် ဂျာနယ်အသစ်က ယင်းမိတ္တူကို ဆက်သုံးမည်။ ဤဂျာနယ်တွင် ပြန်ဖွင့်မချင်း အရန်သိမ်းခြင်း ရပ်သွားမည်။
 
-journal.mac.location.other.journals = ဒီ mac ပေါ်က အခြားဂျာနယ်များ
+journal.mac.location.other.journals = ဤ mac ပေါ်ရှိ အခြားဂျာနယ်များ
 
-journal.mac.location.same.mark.template = နှစ်ခုလုံးမှာ အမှတ်အသား တူသဖြင့် စက်များက လည်ပတ်နေသည့် ဂျာနယ်ကို ချိတ်ဆက်မည်။
+journal.mac.location.same.mark.template = နှစ်ခုလုံးတွင် အမှတ်အသား တူသဖြင့် စက်များက လည်ပတ်နေသည့် ဂျာနယ်ကို ချိတ်ဆက်မည်။
 
-journal.mac.location.shared.hosted.template = { $path } ထဲက ဂျာနယ်သည် { $company } လည်ပတ်ပေးသည့် ဒီ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဒီဂျာနယ်မှာ အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်မိတ္တူ အကန့်မှာ ပြန်ဖွင့်ပါ။
+journal.mac.location.shared.hosted.template = { $path } ထဲရှိ ဂျာနယ်သည် { $company } လည်ပတ်ပေးသည့် ဤ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဤဂျာနယ်တွင် အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်မိတ္တူ အကန့်တွင် ပြန်ဖွင့်ပါ။
 
 journal.mac.location.start.new.journal = ဂျာနယ်အသစ် စတင်
 
-journal.mac.location.start.new.journal.confirm.template = { $path } ထဲက ဂျာနယ် ရပ်သွားပြီး အဲဒီမှာပင် မပြောင်းလဲဘဲ ကျန်မည်။ နောက်တစ်ဆင့်မှာ ကနဦး စီစဉ်သတ်မှတ်မှု စတင်မည်။ ထိုအဆင့်မှာ အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။
+journal.mac.location.start.new.journal.confirm.template = { $path } ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ နောက်တစ်ဆင့်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်မည်။ ထိုအဆင့်တွင် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။
 
 journal.mac.location.start.new.journal.confirm.title = ဂျာနယ်အသစ် စတင်မည်လား။
 
-journal.mac.location.start.new.journal.help = ဂျာနယ် ရပ်သွားပြီး ၎င်း၏ ဖိုင်တွဲထဲမှာ မပြောင်းလဲဘဲ ကျန်မည်။ ကနဦး စီစဉ်သတ်မှတ်စဉ် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။ ဒီဂျာနယ်ကို ဒီနေရာမှ ပြန်သုံးနိုင်သည်။
+journal.mac.location.start.new.journal.help = ဂျာနယ် ရပ်သွားပြီး ၎င်း၏ ဖိုင်တွဲထဲတွင် မပြောင်းလဲဘဲ ကျန်မည်။ ကနဦး စီစဉ်သတ်မှတ်စဉ် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။ ဤဂျာနယ်ကို ဤနေရာမှ ပြန်သုံးနိုင်သည်။
 
 journal.mac.location.switch.button = ပြောင်းသုံး
 
-journal.mac.location.switch.confirm.template = { $path } ထဲက ဂျာနယ် ရပ်သွားပြီး အဲဒီမှာပင် မပြောင်းလဲဘဲ ကျန်မည်။ ထိုဂျာနယ်ကို ဒီနေရာမှ ပြန်သုံးနိုင်သည်။
+journal.mac.location.switch.confirm.template = { $path } ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ ထိုဂျာနယ်ကို ဤနေရာမှ ပြန်သုံးနိုင်သည်။
 
-journal.mac.location.switch.confirm.title.template = { $path } ထဲက ဂျာနယ်ကို ပြောင်းသုံးမည်လား။
+journal.mac.location.switch.confirm.title.template = { $path } ထဲရှိ ဂျာနယ်ကို ပြောင်းသုံးမည်လား။
 
-journal.mac.location.switch.to.journal = ဒီဂျာနယ်ကို ပြောင်းသုံး
+journal.mac.location.switch.to.journal = ဤဂျာနယ်ကို ပြောင်းသုံး
 
 journal.mac.restart.journal.path.unreadable = ပြန်စတင်မရပါ။ ဂျာနယ်၏ လမ်းကြောင်းကို ဖတ်မရပါ။
 
@@ -246,13 +246,13 @@ journal.mac.runtime.couldn.t.get.ready.continuing = { $library } ကို အ�
 
 journal.mac.runtime.executable.missing = အက်ပ်နှင့်အတူ ပါသည့် စက်သုံး { $product } ပရိုဂရမ်ဖိုင်ကို { $path } တွင် မတွေ့ပါ။
 
-journal.mac.runtime.installer.readiness.gate.failed = ဒီ mac အတွက် ဂျာနယ်ကို အဆင်သင့် ပြင်ဆင်မရပါ။
+journal.mac.runtime.installer.readiness.gate.failed = ဤ mac အတွက် ဂျာနယ်ကို အဆင်သင့် ပြင်ဆင်မရပါ။
 
 journal.mac.runtime.journal.child.breaker.tripped = ဂျာနယ်သည် တစ်မိနစ်အတွင်း အကြိမ်ကြိမ် မမျှော်လင့်ဘဲ ရပ်သွားသည်။
 
 journal.mac.runtime.journal.child.containment.unresolved = ဂျာနယ် ရပ်သွားသည်။ ၎င်း၏ ပရိုဆက်စ်အားလုံး ပိတ်သွားကြောင်း အတည်ပြုမရပါ။
 
-journal.mac.runtime.journal.drive.cannot.run = ဒီဒရိုက်က ဂျာနယ် လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များကို သိမ်းမပေးနိုင်သဖြင့် ဂျာနယ်ကို ဒီဒရိုက်မှာ လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac သုံးဖော်မတ်ဖြင့် ပြင်ထားသည့် ဒရိုက်ကို သုံးပါ။
+journal.mac.runtime.journal.drive.cannot.run = ဤဒရိုက်ဗ်က ဂျာနယ် လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များကို သိမ်းမပေးနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac သုံးဖော်မတ်ဖြင့် ပြင်ထားသည့် ဒရိုက်ဗ်ကို သုံးပါ။
 
 journal.mac.runtime.journal.materialize.failed = ဂျာနယ် လည်ပတ်ပတ်ဝန်းကျင်ကို ပြင်ဆင်မရပါ။
 
@@ -266,7 +266,7 @@ journal.mac.runtime.journal.spawn.blocked.ports = ဂျာနယ်၏ ပေ�
 
 journal.mac.runtime.journal.spawn.port.check.failed = ဂျာနယ်၏ ပေါ့တ်များ လွတ်နေကြောင်း အတည်ပြုမရပါ။
 
-journal.mac.runtime.journal.spawn.port.held.elsewhere = ဒီ mac ပေါ်မှာ ဂျာနယ်လိုအပ်သည့် ချိတ်ဆက်မှုကို အခြားအက်ပ်က အသုံးပြုနေသဖြင့် ဂျာနယ်ကို မစတင်နိုင်ပါ။ မျှသုံးသည့် mac မှာ ဒါက အများအားဖြင့် အခြားအကောင့်တစ်ခု၏ ဂျာနယ် ဖြစ်သည်။
+journal.mac.runtime.journal.spawn.port.held.elsewhere = ဤ mac ပေါ်တွင် ဂျာနယ်လိုအပ်သည့် ချိတ်ဆက်မှုကို အခြားအက်ပ်က အသုံးပြုနေသဖြင့် ဂျာနယ်ကို မစတင်နိုင်ပါ။ မျှသုံးသည့် mac တွင် ဤသည်မှာ အများအားဖြင့် အခြားအကောင့်တစ်ခု၏ ဂျာနယ် ဖြစ်သည်။
 
 journal.mac.runtime.journal.spawn.service.check.failed = ဂျာနယ်ကို အခြားအရာတစ်ခုက လည်ပတ်စေသလား မသိနိုင်ပါ။
 
@@ -310,7 +310,7 @@ journal.mac.settings.the.journal.app.is.available = ဂျာနယ်အက်�
 
 journal.mac.settings.the.journal.update.check.failed = ဂျာနယ် အပ်ဒိတ်ရှိမရှိ စစ်ဆေး၍ မရပါ။
 
-journal.mac.settings.update.failed.with.version = အပ်ဒိတ်ရှိမရှိ စစ်ဆေး၍ မရပါ။ ဂျာနယ်အက်ပ် { $version } ကို အရင်က တွေ့ရှိထားသည်။
+journal.mac.settings.update.failed.with.version = အပ်ဒိတ်ရှိမရှိ စစ်ဆေး၍ မရပါ။ ဂျာနယ်အက်ပ် { $version } ကို ယခင်က တွေ့ရှိထားသည်။
 
 journal.mac.settings.update.needs.attention = အပ်ဒိတ်ကို စစ်ဆေးရန်လိုသည်
 
@@ -320,11 +320,11 @@ journal.mac.settings.your.journal.at.a.glance = ဂျာနယ် အကျဉ�
 
 journal.mac.settings.your.journal.mark.not.read.yet = သင့်ဂျာနယ်၊ အမှတ်အသား မဖတ်ရသေးပါ
 
-journal.mac.setup.adopt.failed = ဒီဂျာနယ်ကို ဖွင့်မရပါ
+journal.mac.setup.adopt.failed = ဤဂျာနယ်ကို ဖွင့်မရပါ
 
-journal.mac.setup.adopt.landing.line = ဘာတစ်ခုမှ နေရာမရွှေ့ပါ။ ဂျာနယ်က ဒီနေရာမှာပဲ အမြဲရှိခဲ့သည်။ အမှတ်အသားဖြင့် ခွဲသိနိုင်သည်။
+journal.mac.setup.adopt.landing.line = ဘာတစ်ခုမှ နေရာမရွှေ့ပါ။ ဂျာနယ်က ဤနေရာတွင်ပင် အမြဲရှိခဲ့သည်။ အမှတ်အသားဖြင့် ခွဲသိနိုင်သည်။
 
-journal.mac.setup.adopt.opening = ဒီဂျာနယ်ကို ဖွင့်နေသည်
+journal.mac.setup.adopt.opening = ဤဂျာနယ်ကို ဖွင့်နေသည်
 
 journal.mac.setup.adopt.title = ဂျာနယ် တွေ့ရှိသည်
 
@@ -336,25 +336,25 @@ journal.mac.setup.chrome.of = { $total } ခုအနက် { $done } ခု
 
 journal.mac.setup.continue.button = ဆက်လုပ်
 
-journal.mac.setup.continue.in.the.solstone.app = { $product } အက်ပ်မှာ ဆက်လုပ်
+journal.mac.setup.continue.in.the.solstone.app = { $product } အက်ပ်တွင် ဆက်လုပ်
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
-journal.mac.setup.finish.in.browser.line = ပြီးသွားလျှင် ဒီဝင်းဒိုးက နောက်အဆင့်သို့ ရောက်မည်။
+journal.mac.setup.finish.in.browser.line = ပြီးသွားလျှင် ဤဝင်းဒိုးက နောက်အဆင့်သို့ ရောက်မည်။
 
-journal.mac.setup.finish.in.browser.title = ကနဦး စီစဉ်သတ်မှတ်မှုကို ဘရောက်ဇာမှာ အပြီးသတ်ပါ
+journal.mac.setup.finish.in.browser.title = ကနဦး စီစဉ်သတ်မှတ်မှုကို ဘရောက်ဇာတွင် အပြီးသတ်ပါ
 
-journal.mac.setup.folder.holds.another.journal = ဒီဖိုင်တွဲ၏ နေရာသည် ဒီ mac ပေါ်က အခြားဂျာနယ်တစ်ခုနှင့် ထပ်နေသည်။ အခြားဖိုင်တွဲတစ်ခု ရွေးပါ။
+journal.mac.setup.folder.holds.another.journal = ဤဖိုင်တွဲ၏ နေရာသည် ဤ mac ပေါ်ရှိ အခြားဂျာနယ်တစ်ခုနှင့် ထပ်နေသည်။ အခြားဖိုင်တွဲတစ်ခု ရွေးပါ။
 
-journal.mac.setup.go.back.to.the.journal.in = { $path } ထဲက ဂျာနယ်သို့ ပြန်သွား
+journal.mac.setup.go.back.to.the.journal.in = { $path } ထဲရှိ ဂျာနယ်သို့ ပြန်သွား
 
-journal.mac.setup.handoff.competing.setup = { $product } အက်ပ်မှာ အခြား ကနဦး စီစဉ်သတ်မှတ်မှုတစ်ခုကို အပြီးသတ်နေပြီ။ အဲဒီမှာ အပြီးသတ်ပါ၊ သို့မဟုတ် ဒီဂျာနယ်ကို ဒီနေရာမှာ ဖွင့်ပါ။
+journal.mac.setup.handoff.competing.setup = { $product } အက်ပ်တွင် အခြား ကနဦး စီစဉ်သတ်မှတ်မှုတစ်ခုကို အပြီးသတ်နေပြီ။ ထိုနေရာတွင် အပြီးသတ်ပါ၊ သို့မဟုတ် ဤဂျာနယ်ကို ဤနေရာတွင် ဖွင့်ပါ။
 
-journal.mac.setup.handoff.held.pairing = { $product } အက်ပ်သည် ဂျာနယ်တစ်ခုနှင့် ချိတ်ဆက်ထားပြီးဖြစ်သည်။ ချိတ်ဆက်မှု ပြောင်းရန် { $product } အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဒီဂျာနယ်ကို ဒီနေရာမှာ ဖွင့်ပါ။
+journal.mac.setup.handoff.held.pairing = { $product } အက်ပ်သည် ဂျာနယ်တစ်ခုနှင့် ချိတ်ဆက်ထားပြီးဖြစ်သည်။ ချိတ်ဆက်မှု ပြောင်းရန် { $product } အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဤဂျာနယ်ကို ဤနေရာတွင် ဖွင့်ပါ။
 
-journal.mac.setup.handoff.not.delivered = { $product } အက်ပ်မှာ ကနဦး စီစဉ်သတ်မှတ်မှု ဆက်လုပ်မရပါ။
+journal.mac.setup.handoff.not.delivered = { $product } အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု ဆက်လုပ်မရပါ။
 
-journal.mac.setup.handoff.pending = { $product } အက်ပ်မှာ ကနဦး စီစဉ်သတ်မှတ်မှု မဆက်သေးပါ။ ဆက်လုပ်ရန် အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဒီနေရာမှာ ထပ်စမ်းပါ။
+journal.mac.setup.handoff.pending = { $product } အက်ပ်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု မဆက်သေးပါ။ ဆက်လုပ်ရန် အက်ပ်ကို ဖွင့်ပါ၊ သို့မဟုတ် ဤနေရာတွင် ထပ်စမ်းပါ။
 
 journal.mac.setup.journal.folder = ဂျာနယ်ဖိုင်တွဲ
 
@@ -362,13 +362,13 @@ journal.mac.setup.location.field = ဖိုင်သိမ်းရာ နေ�
 
 journal.mac.setup.login.item.change.failed = စနစ်ထဲ ဝင်ရောက်ချိန် စတင်မည့် ဆက်တင်ကို ပြောင်းမရပါ။
 
-journal.mac.setup.login.item.unavailable = အက်ပ်ရှိသည့် ဒီနေရာမှ စနစ်ထဲ ဝင်ရောက်ချိန် စတင်ရန် မရပါ။
+journal.mac.setup.login.item.unavailable = အက်ပ်ရှိသည့် ဤနေရာမှ စနစ်ထဲ ဝင်ရောက်ချိန် စတင်ရန် မရပါ။
 
-journal.mac.setup.name.location.title = ဒီ mac ပေါ်မှာ ဂျာနယ် ဖန်တီးလိုက်ရအောင်
+journal.mac.setup.name.location.title = ဤ mac ပေါ်တွင် ဂျာနယ် ဖန်တီးလိုက်ရအောင်
 
-journal.mac.setup.on.this.mac = ဒီ mac ပေါ်မှာ
+journal.mac.setup.on.this.mac = ဤ mac ပေါ်တွင်
 
-journal.mac.setup.on.this.mac.description = မော်ဒယ်ထံ ပို့သည့် တောင်းဆိုချက်များ ဒီ mac ပေါ်မှာပဲ ရှိနေမည်။ "ဆက်လုပ်" ကို နှိပ်လျှင် ဒေါင်းလုဒ် စတင်မည်။
+journal.mac.setup.on.this.mac.description = မော်ဒယ်ထံ ပို့သည့် တောင်းဆိုချက်များ ဤ mac ပေါ်တွင်သာ ရှိနေမည်။ "ဆက်လုပ်" ကို နှိပ်လျှင် ဒေါင်းလုဒ် စတင်မည်။
 
 journal.mac.setup.open.your.journal = ဂျာနယ်ကို ဖွင့်
 
@@ -382,11 +382,11 @@ journal.mac.setup.set.up.solstone = { $product } ကို ကနဦး စီ�
 
 journal.mac.setup.setup.progress.not.saved = ကနဦး စီစဉ်သတ်မှတ်မှု မည်မျှပြီးသွားသည်ကို သိမ်းမရပါ။
 
-journal.mac.setup.setup.subtitle = တစ်မိနစ်လောက် ကြာနိုင်သည်။
+journal.mac.setup.setup.subtitle = တစ်မိနစ်ခန့် ကြာနိုင်သည်။
 
 journal.mac.setup.setup.title = ဂျာနယ်ကို ကနဦး စီစဉ်သတ်မှတ်နေသည်
 
-journal.mac.setup.start.automatically.help = ဒီ mac ထဲ လက်မှတ်ထိုးဝင်ပြီးနောက် အလိုအလျောက် စတင်မည်။
+journal.mac.setup.start.automatically.help = ဤ mac ထဲ လက်မှတ်ထိုးဝင်ပြီးနောက် အလိုအလျောက် စတင်မည်။
 
 journal.mac.setup.start.setup = ကနဦး စီစဉ်သတ်မှတ်မှု စတင်
 
@@ -394,27 +394,27 @@ journal.mac.setup.step.progress = အဆင့် 7 ဆင့်အနက် { $
 
 journal.mac.setup.the.solstone.app = { $product } အက်ပ်
 
-journal.mac.setup.the.solstone.app.description = ဒီ mac ပေါ်မှာ အလုပ်လုပ်သည်။ မိုက်ခရိုဖုန်း၊ မျက်နှာပြင်နှင့် ကွန်ပျူတာအသံတို့ကို တစ်ခုချင်း ဖွင့်မချင်း ပိတ်ထားမည်။
+journal.mac.setup.the.solstone.app.description = ဤ mac ပေါ်တွင် အလုပ်လုပ်သည်။ မိုက်ခရိုဖုန်း၊ မျက်နှာပြင်နှင့် ကွန်ပျူတာအသံတို့ကို တစ်ခုချင်း ဖွင့်မချင်း ပိတ်ထားမည်။
 
 journal.mac.setup.thinking = စဉ်းစားမှု
 
-journal.mac.setup.thinking.description = ဂျာနယ် သိမ်းထားသည့် အကြောင်းအရာကို နားလည်အောင် ကူညီပေးသည်။ မည်သည့်နေရာမှာ လုပ်ဆောင်မည်ကို ကနဦး စီစဉ်သတ်မှတ်စဉ် သို့မဟုတ် နောက်မှ ရွေးနိုင်သည်။
+journal.mac.setup.thinking.description = ဂျာနယ် သိမ်းထားသည့် အကြောင်းအရာကို နားလည်အောင် ကူညီပေးသည်။ မည်သည့်နေရာတွင် လုပ်ဆောင်မည်ကို ကနဦး စီစဉ်သတ်မှတ်စဉ် သို့မဟုတ် နောက်မှ ရွေးနိုင်သည်။
 
-journal.mac.setup.thinking.failed = ဒီအဆင့်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။
+journal.mac.setup.thinking.failed = ဤအဆင့်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။
 
 journal.mac.setup.try.again = ထပ်စမ်းပါ
 
-journal.mac.setup.what.this.sets.up = ဒီအဆင့်မှာ စီစဉ်သတ်မှတ်မည့်အရာများ
+journal.mac.setup.what.this.sets.up = ဤအဆင့်တွင် စီစဉ်သတ်မှတ်မည့်အရာများ
 
-journal.mac.setup.what.this.sets.up.journal = ဒီ mac ပေါ်မှာ ရှိပြီး ထည့်သမျှကို သိမ်းထားသည်။
+journal.mac.setup.what.this.sets.up.journal = ဤ mac ပေါ်တွင် ရှိပြီး ထည့်သမျှကို သိမ်းထားသည်။
 
-journal.mac.setup.where.does.thinking.happen = စဉ်းစားမှု ဘယ်နေရာမှာ လုပ်ဆောင်သလဲ။
+journal.mac.setup.where.does.thinking.happen = စဉ်းစားမှုကို မည်သည့်နေရာတွင် လုပ်ဆောင်သနည်း။
 
-journal.mac.setup.where.does.thinking.happen.description = မည်သည့်အရာ ရွေးသည်ဖြစ်စေ ဂျာနယ်က ဒီ mac ပေါ်မှာပဲ ရှိနေမည်။ ဒီရွေးချယ်မှုက စဉ်းစားမှု လုပ်ဆောင်မည့်နေရာကိုသာ သတ်မှတ်သည်။
+journal.mac.setup.where.does.thinking.happen.description = မည်သည့်အရာ ရွေးသည်ဖြစ်စေ ဂျာနယ်က ဤ mac ပေါ်တွင်သာ ရှိနေမည်။ ဤရွေးချယ်မှုက စဉ်းစားမှု လုပ်ဆောင်မည့်နေရာကိုသာ သတ်မှတ်သည်။
 
 journal.mac.setup.where.your.journal.lives = ဂျာနယ် သိမ်းထားရာ နေရာ
 
-journal.mac.setup.where.your.journal.lives.description = ဂျာနယ် သိမ်းထားသမျှ ဒီ mac ပေါ်က ဒီဖိုင်တွဲထဲမှာပဲ ရှိနေမည်။
+journal.mac.setup.where.your.journal.lives.description = ဂျာနယ် သိမ်းထားသမျှ ဤ mac ပေါ်ရှိ ဤဖိုင်တွဲထဲတွင်သာ ရှိနေမည်။
 
 journal.mac.setup.your.journal = သင့်ဂျာနယ်
 
