@@ -130,9 +130,10 @@ journal.window.backup.capacity.gib = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
-journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
-    [one] आपके जर्नल का 1 दिन ({ $backup_size }) सिर्फ़ उसी बैकअप में है।
-   *[other] आपके जर्नल के { $days } दिन ({ $backup_size }) सिर्फ़ उसी बैकअप में हैं।
+journal.window.backup.consent.destination.backup.only.days =
+    { $days_quantity ->
+        [one] आपके जर्नल में { $days } दिन ({ $backup_size }) का डेटा सिर्फ़ उसी बैकअप में है।
+       *[other] आपके जर्नल के { $days } दिन ({ $backup_size }) सिर्फ़ उसी बैकअप में हैं।
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
@@ -575,7 +576,7 @@ journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = मी
 
 journal.window.backup.copy.offload.stall.reason.labels.confirm.failed = बैकअप में रखे मीडिया का सत्यापन नहीं हो सका।
 
-journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = सत्यापन टूल नहीं चल सका।
+journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed = मीडिया दूसरी जगह ले जाने का काम सत्यापन टूल नहीं चला सका।
 
 journal.window.backup.copy.offload.stall.reason.labels.locked = मीडिया दूसरी जगह ले जाने के लिए बैकअप का रखरखाव पूरा होने की प्रतीक्षा है।
 
@@ -695,7 +696,7 @@ journal.window.backup.copy.restore.hosted.byo.desc = स्टोरेज आ�
 
 journal.window.backup.copy.restore.hosted.choose.lane = जिस एन्क्रिप्टेड कॉपी से रीस्टोर करना है, वह कहाँ है?
 
-journal.window.backup.copy.restore.hosted.errors.auth.failed = उस रिकवरी कुंजी से बैकअप नहीं खुला। कुंजी जाँचें, फिर साइन इन करने की कोशिश करें।
+journal.window.backup.copy.restore.hosted.errors.auth.failed = उस रिकवरी कुंजी से बैकअप नहीं खुला। कुंजी जाँचें, फिर से साइन इन करने की कोशिश करें।
 
 journal.window.backup.copy.restore.hosted.errors.cancelled = रीस्टोर रद्द हुआ। फिर कोशिश कर सकते हैं।
 
@@ -737,14 +738,16 @@ journal.window.backup.detail.package.root = पैकेज की मूल ड
 
 journal.window.backup.detail.path.line.break = जर्नल के पाथ में लाइन ब्रेक है
 
-journal.window.backup.erasure.paused.count = { $things_quantity ->
-    [one] पूरी तरह मिटाए गए 1 आइटम को बैकअप से हटाना बाकी है। यह बैकअप फिर शुरू होने पर हटेगा।
-   *[other] आपके बैकअप से मिटाए गए { $things } आइटम हटाना बाकी है। ये बैकअप फिर शुरू होने पर हटेंगे।
+journal.window.backup.erasure.paused.count =
+    { $things_quantity ->
+        [one] पूरी तरह मिटाए गए 1 आइटम को आपके बैकअप से हटाना बाकी है। यह बैकअप फिर शुरू होने पर हटेगा।
+       *[other] पूरी तरह मिटाए गए { $things } आइटम को आपके बैकअप से हटाना बाकी है। ये बैकअप फिर शुरू होने पर हटेंगे।
     }
 
-journal.window.backup.erasure.running.count = { $things_quantity ->
-    [one] पूरी तरह मिटाया गया 1 आइटम आपके बैकअप से हटाया जा रहा है…
-   *[other] आपके बैकअप से मिटाए गए { $things } आइटम हटाए जा रहे हैं…
+journal.window.backup.erasure.running.count =
+    { $things_quantity ->
+        [one] पूरी तरह मिटाया गया 1 आइटम आपके बैकअप से हटाया जा रहा है…
+       *[other] पूरी तरह मिटाए गए { $things } आइटम आपके बैकअप से हटाए जा रहे हैं…
     }
 
 journal.window.backup.link.label.backup.details.in.health = सिस्टम की स्थिति में बैकअप का विवरण →
@@ -833,7 +836,7 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = इस तरह का स्टोरेज समर्थित नहीं है
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = होस्ट किए गए बैकअप को रीस्टोर करने की तैयारी वाला तरीका इस्तेमाल करें
+journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = होस्ट किए गए रीस्टोर की तैयारी का तरीका इस्तेमाल करें
 
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
@@ -1485,7 +1488,7 @@ journal.window.export.space.both.title = { $drive } पर पर्याप्
 
 journal.window.export.space.choose.another = दूसरी जगह चुनें
 
-journal.window.export.space.cli.macos = जिस Mac पर जर्नल चलता है, वहाँ जर्नल ऐप के Journal मेनू में "Open Admin Terminal" चुनें और यह कमांड चलाएँ। इससे डेटा सीधे बाहरी ड्राइव पर लिखा जाता है। जर्नल वाले कंप्यूटर पर दूसरी कॉपी तैयार नहीं होती:
+journal.window.export.space.cli.macos = जिस Mac पर जर्नल चलता है, वहाँ जर्नल ऐप के Journal मेनू में "एडमिन टर्मिनल खोलें" चुनें और यह कमांड चलाएँ। इससे डेटा सीधे बाहरी ड्राइव पर लिखा जाता है। जर्नल वाले कंप्यूटर पर दूसरी कॉपी तैयार नहीं होती:
 
 journal.window.export.space.cli.other = जिस कंप्यूटर पर जर्नल चलता है, उसके टर्मिनल में यह कमांड चलाएँ। इससे डेटा सीधे बाहरी ड्राइव पर लिखा जाता है। जर्नल वाले कंप्यूटर पर दूसरी कॉपी तैयार नहीं होती:
 
@@ -1617,7 +1620,7 @@ journal.window.handoff.spl.outcome.guidance.revoked = सहमति नही�
 
 journal.window.handoff.spl.private.link.already.enabled.detail = आपका निजी नेटवर्क पहले से चालू है
 
-journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = सहमति का लिंक तैयार नहीं हो सकी
+journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = सहमति का लिंक तैयार नहीं हो सका
 
 journal.window.handoff.spl.relay.rejected.with.status = रिले आपके निजी नेटवर्क का सेटअप पूरा नहीं कर सका (त्रुटि { $http_status })।
 
@@ -1659,11 +1662,11 @@ journal.window.import.body.facet.apple.ask.named = कसरत, नींद �
 
 journal.window.import.body.facet.apple.ask.unmute = शरीर का आपका पहलू म्यूट है। उसे अपनी कसरतों, नींद और शरीर के दूसरे डेटा के लिए फिर चालू करें?
 
-journal.window.import.body.facet.apple.files.named = इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ पेज पर पहले से दिख रहा डेटा भी शामिल है। पूर्वावलोकन में बताया गया है कि उसमें से ज़्यादा से ज़्यादा कितना डेटा दूसरी जगह जा सकता है।
+journal.window.import.body.facet.apple.files.named = इस एक्सपोर्ट का सारा डेटा { $facet_name } में रखा जाएगा, जिसमें गतिविधियाँ पेज पर पहले से दिख रहा डेटा भी शामिल है। प्रीव्यू में बताया गया है कि उसमें से ज़्यादा से ज़्यादा कितना डेटा दूसरी जगह जा सकता है।
 
 journal.window.import.body.facet.apple.no.means = नहीं चुनने पर नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
-journal.window.import.body.facet.apple.none.hint = इस इंपोर्ट की नई कसरत और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.apple.none.hint = इस इंपोर्ट की नई कसरतें और नींद गतिविधियाँ पेज पर नहीं दिखेंगी। सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट भी उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
 journal.window.import.body.facet.shared.answer.failed = आपका जवाब सहेजा नहीं जा सका। फिर कोशिश करें।
 
@@ -1673,7 +1676,7 @@ journal.window.import.body.facet.shared.ask.named = कसरत आपके �
 
 journal.window.import.body.facet.shared.ask.unmute = शरीर का पहलू म्यूट है। कसरत के लिए म्यूट हटाएँ?
 
-journal.window.import.body.facet.shared.files.named = इस डाउनलोड की हर कसरत { $facet_name } में रखी जाएगी, जिसमें गतिविधियाँ पेज पर पहले से दिख रही कसरत भी शामिल है। पूर्वावलोकन में बताया गया है कि उनमें से कितनी दूसरी जगह जाएँगी।
+journal.window.import.body.facet.shared.files.named = इस डाउनलोड की हर कसरत { $facet_name } में रखी जाएगी, जिसमें गतिविधियाँ पेज पर पहले से दिख रही कसरत भी शामिल है। प्रीव्यू में बताया गया है कि उनमें से कितनी दूसरी जगह जाएँगी।
 
 journal.window.import.body.facet.shared.heading = पहलू
 
@@ -1681,7 +1684,7 @@ journal.window.import.body.facet.shared.no = नहीं
 
 journal.window.import.body.facet.shared.no.means = नहीं चुनने पर नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे किसी व्यक्ति या चीज़ की पहचान नहीं होगी और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
-journal.window.import.body.facet.shared.none.hint = इस इंपोर्ट की नई कसरत गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे कोई व्यक्ति या चीज़ नहीं निकाली जाएगी, और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
+journal.window.import.body.facet.shared.none.hint = इस इंपोर्ट की नई कसरतें गतिविधियाँ पेज पर नहीं दिखेंगी, उनसे कोई व्यक्ति या चीज़ नहीं निकाली जाएगी, और सिर्फ़ कुछ पहलुओं तक पहुँच वाले एजेंट उन्हें नहीं देख पाएँगे। वे खोज और शरीर ऐप में फिर भी दिखेंगी।
 
 journal.window.import.body.facet.shared.none.option = कोई पहलू नहीं
 
@@ -1689,7 +1692,7 @@ journal.window.import.body.facet.shared.offer.changed = दिखाए जा�
 
 journal.window.import.body.facet.shared.this.import = इस इंपोर्ट के लिए पहलू
 
-journal.window.import.body.facet.shared.unanswered = पहले पहलू वाले सवाल का जवाब दें, फिर पूर्वावलोकन दोबारा देखें।
+journal.window.import.body.facet.shared.unanswered = पहले पहलू वाले सवाल का जवाब दें, फिर प्रीव्यू दोबारा देखें।
 
 journal.window.import.body.facet.shared.yes = हाँ
 
@@ -1757,7 +1760,7 @@ journal.window.import.body.status.reason.other = पूरा होने स�
 
 journal.window.import.body.status.reason.permission = जर्नल को एक्सपोर्ट खोलने की अनुमति नहीं मिली।
 
-journal.window.import.body.status.reason.preview.again = पूर्वावलोकन के बाद पहलू, समय क्षेत्र या एक्सपोर्ट बदल गया, इसलिए कुछ भी यहाँ नहीं लाया गया। { $slot1 } कार्ड से एक्सपोर्ट फिर इंपोर्ट करें।
+journal.window.import.body.status.reason.preview.again = प्रीव्यू के बाद पहलू, समय क्षेत्र या एक्सपोर्ट बदल गया, इसलिए कुछ भी यहाँ नहीं लाया गया। { $slot1 } कार्ड से एक्सपोर्ट फिर इंपोर्ट करें।
 
 journal.window.import.body.status.reason.whole.export = { $slot1 } इंपोर्ट हमेशा पूरा एक्सपोर्ट पढ़ता है, इसलिए कुछ भी यहाँ नहीं लाया गया।
 
@@ -1767,7 +1770,7 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }जगह ख
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }काम पूरा करने के लिए एक्सपोर्ट फिर इंपोर्ट करें।
 
-journal.window.import.body.status.upload.limit.mac = यह एक्सपोर्ट 4.3 { $slot1 } से बड़ा है। इस पेज से इससे ज़्यादा अपलोड नहीं हो सकता। जर्नल ऐप के Journal मेनू में "Open Admin Terminal" चुनें और चलाएँ: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = यह एक्सपोर्ट 4.3 { $slot1 } से बड़ा है। इस पेज से इससे ज़्यादा अपलोड नहीं हो सकता। जर्नल ऐप के Journal मेनू में "एडमिन टर्मिनल खोलें" चुनें और चलाएँ: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = यह एक्सपोर्ट 4.3 { $slot1 } से बड़ा है। इस पेज से इससे ज़्यादा अपलोड नहीं हो सकता। इसके बजाय जर्नल वाले कंप्यूटर के टर्मिनल में चलाएँ: { $slot2 }
 
@@ -1779,9 +1782,9 @@ journal.window.import.button.label.next = आगे
 
 journal.window.import.button.label.prev = वापस
 
-journal.window.import.button.label.preview.import = इंपोर्ट का पूर्वावलोकन देखें
+journal.window.import.button.label.preview.import = इंपोर्ट का प्रीव्यू देखें
 
-journal.window.import.button.label.validate = मान्यता जाँचें
+journal.window.import.button.label.validate = मान्य होने की जाँच करें
 
 journal.window.import.column.heading.entries = प्रविष्टियाँ
 
@@ -1831,7 +1834,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = इससे आया कुछ डेटा रह सकता है और मिटाया नहीं जाएगा, क्योंकि उसे जर्नल में पहले किसी पुराने इंपोर्ट ने लाया था। वह डेटा उसी पुराने इंपोर्ट के साथ रहता है।
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = इससे बनी गतिविधियों से इसका संदर्भ अभी हटता है। इससे जुड़े दिनों और हफ़्तों का लिखा सार खोज से हटता है। फिर जर्नल बचे डेटा और आपके चुने विश्लेषण से उन्हें दोबारा लिखता है।
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = इससे बनी गतिविधियों से इसका संदर्भ अभी हटता है। इससे जुड़े दिनों और हफ़्तों के लिखे हुए विवरण खोज से हटते हैं। फिर जर्नल बचे डेटा और आपके चुने विश्लेषण से उन्हें दोबारा लिखता है।
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = आपके जर्नल में दूसरी जगह इससे बनी गतिविधियाँ, सार और पहचानी गई इकाइयाँ मिटती नहीं हैं और उनमें इसका ज़िक्र अब भी हो सकता है।
 
@@ -2069,7 +2072,7 @@ journal.window.import.detail.provenance.importer = { $source_type } इंपो
 
 journal.window.import.detail.provenance.processed = प्रोसेसिंग पूरी हुई { $finished_at }
 
-journal.window.import.field.label.context = बातचीत का संदर्भ
+journal.window.import.field.label.context = संदर्भ
 
 journal.window.import.field.label.date = तारीख
 
@@ -2223,7 +2226,7 @@ journal.window.import.guide.journal.archive.v2.step1 = दूसरे जर्
 
 journal.window.import.guide.journal.archive.v2.step2 = वह .zip फ़ाइल इस कंप्यूटर पर लाकर नीचे अपलोड करें।
 
-journal.window.import.guide.journal.archive.v2.step3 = फ़ाइल में क्या है यह जाँचने के लिए "पूर्वावलोकन" चुनें, फिर इस जर्नल में मिलाने की पुष्टि करें।
+journal.window.import.guide.journal.archive.v2.step3 = फ़ाइल में क्या है यह जाँचने के लिए "प्रीव्यू" चुनें, फिर इस जर्नल में मिलाने की पुष्टि करें।
 
 journal.window.import.guide.step.number = चरण { $step_number }
 
@@ -2352,7 +2355,7 @@ journal.window.import.import.delete.copy.back.back = वापस
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = इससे लाया गया शरीर का डेटा
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = इसे ट्रैश में भेजने या पूरी तरह मिटाने का काम पहले से जारी है। एक मिनट बाद दोबारा लोड करके जाँचें।
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = इसे ट्रैश में भेजने या पूरी तरह मिटाने का काम पहले से जारी है। एक मिनट बाद फिर लोड करके जाँचें।
 
 journal.window.import.import.delete.copy.cancel.cancel = रद्द करें
 
@@ -2466,7 +2469,7 @@ journal.window.import.import.view.recordings.saved = इंपोर्ट स�
 
 journal.window.import.import.view.recordings.saved.processing.continues = रिकॉर्डिंग सहेजी गईं। प्रोसेसिंग जारी है।
 
-journal.window.import.import.view.validation.failed = मान्यता जाँच विफल
+journal.window.import.import.view.validation.failed = मान्य होने की जाँच विफल
 
 journal.window.import.journal.archive.confirm.action = जर्नल में मिलाएँ
 
@@ -2505,7 +2508,7 @@ journal.window.import.link.label.open.export = एक्सपोर्ट ख�
 
 journal.window.import.link.label.see.it.in.the.body.app = शरीर ऐप में देखें →
 
-journal.window.import.link.label.see.when.your.devices.last.added.something = देखें कि डिवाइस ने आखिरी बार कब कुछ जोड़ा →
+journal.window.import.link.label.see.when.your.devices.last.added.something = देखें कि डिवाइसों ने आखिरी बार कब कुछ जोड़ा →
 
 journal.window.import.link.label.view.imported.content = इंपोर्ट की गई सामग्री देखें
 
@@ -2567,7 +2570,7 @@ journal.window.import.ox.detail.space.available = लगभग { $need } चा�
 
 journal.window.import.ox.detail.space.insufficient = जहाँ जर्नल है, वहाँ यह डेटा लाने के लिए पर्याप्त जगह नहीं है। वहाँ जगह खाली करें और फिर कोशिश करें।
 
-journal.window.import.ox.detail.try.preview.again = फिर पूर्वावलोकन देखने की कोशिश करें
+journal.window.import.ox.detail.try.preview.again = फिर प्रीव्यू देखने की कोशिश करें
 
 journal.window.import.ox.discard.already.started = इंपोर्ट पहले से शुरू हो चुका है या उसकी प्रोसेसिंग हो चुकी है
 
@@ -2601,7 +2604,7 @@ journal.window.import.ox.tray.in.journal.stage = आपके जर्नल �
 
 journal.window.import.ox.tray.review.action = समीक्षा करें और पुष्टि करें
 
-journal.window.import.ox.tray.review.detail = आपके जर्नल में सहेजा गया है। शुरू करने के लिए पूर्वावलोकन देखें और पुष्टि करें।
+journal.window.import.ox.tray.review.detail = आपके जर्नल में सहेजा गया है। शुरू करने के लिए प्रीव्यू देखें और पुष्टि करें।
 
 journal.window.import.ox.tray.review.heading = आपकी समीक्षा की प्रतीक्षा
 
@@ -2991,7 +2994,7 @@ journal.window.import.response.error.something.changed.so.choose.the.source = �
 
 journal.window.import.response.error.that.action.isn.t.available.in = वह कार्रवाई मौजूदा स्थिति में उपलब्ध नहीं है।
 
-journal.window.import.response.error.that.archive.couldn.t.be.previewed = उस आर्काइव का पूर्वावलोकन नहीं दिखाया जा सका।
+journal.window.import.response.error.that.archive.couldn.t.be.previewed = उस आर्काइव का प्रीव्यू नहीं दिखाया जा सका।
 
 journal.window.import.response.error.that.delete.couldn.t.be.read = मिटाने का अनुरोध पढ़ा नहीं जा सका, इसलिए कुछ भी नहीं मिटाया गया।
 
@@ -3041,14 +3044,16 @@ journal.window.import.response.error.your.journal.couldn.t.move.that = आपक
 
 journal.window.import.response.error.your.journal.s.background.service.isn = जर्नल की सेवा बैकग्राउंड में नहीं चल रही है। उसे शुरू करें और फिर कोशिश करें।
 
-journal.window.import.response.evernote.count.attachment = { $quantity ->
-    [one] 1 अटैचमेंट
-   *[other] { $count } अटैचमेंट
+journal.window.import.response.evernote.count.attachment =
+    { $quantity ->
+        [one] { $count } अटैचमेंट
+       *[other] { $count } अटैचमेंट
     }
 
-journal.window.import.response.evernote.count.note = { $quantity ->
-    [one] 1 नोट
-   *[other] { $count } नोट
+journal.window.import.response.evernote.count.note =
+    { $quantity ->
+        [one] { $count } नोट
+       *[other] { $count } नोट
     }
 
 journal.window.import.response.evernote.empty = इस एक्सपोर्ट में कोई नोट नहीं है।
@@ -3084,9 +3089,10 @@ journal.window.import.response.evernote.finish.dated.after.today = { $quantity -
    *[other] { $count } नोट की तारीख आज के बाद की है। उन्हें शामिल नहीं किया गया।
     }
 
-journal.window.import.response.evernote.finish.ended.early = { $quantity ->
-    [one] यह एक्सपोर्ट बीच में खत्म हो गया। 1 नोट आया।
-   *[other] यह एक्सपोर्ट बीच में खत्म हो गया। { $count } नोट आए।
+journal.window.import.response.evernote.finish.ended.early =
+    { $quantity ->
+        [one] यह एक्सपोर्ट बीच में खत्म हो गया। आए नोट: { $count }।
+       *[other] यह एक्सपोर्ट बीच में खत्म हो गया। { $count } नोट आए।
     }
 
 journal.window.import.response.evernote.finish.no.date = { $quantity ->
@@ -3291,7 +3297,7 @@ journal.window.import.status.stage.finalization = अंतिम चरण
 
 journal.window.import.status.stage.interrupted = बीच में रुका
 
-journal.window.import.status.stage.publication = उपलब्ध कराना
+journal.window.import.status.stage.publication = प्रकाशन
 
 journal.window.import.status.stage.storage = स्टोरेज
 
@@ -3315,7 +3321,7 @@ journal.window.import.status.text.the.date.is.required.before.starting = इं�
 
 journal.window.import.status.text.unknown.error = अज्ञात त्रुटि
 
-journal.window.import.status.text.validation.failed = मान्यता जाँच विफल
+journal.window.import.status.text.validation.failed = मान्य होने की जाँच विफल
 
 journal.window.import.status.unconfirmed = पुष्टि नहीं हुई
 
@@ -3417,11 +3423,11 @@ journal.window.import.strings.pending.pending = प्रतीक्षा म�
 
 journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फ़ोटो में तारीख़ नहीं है · इंपोर्ट के समय पर रखी गई
 
-journal.window.import.strings.preparing.preview.preparing.preview = पूर्वावलोकन तैयार हो रहा है…
+journal.window.import.strings.preparing.preview.preparing.preview = प्रीव्यू तैयार हो रहा है…
 
-journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = पूर्वावलोकन तैयार नहीं हो सका। फिर कोशिश करें।
+journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = प्रीव्यू तैयार नहीं हो सका। फिर कोशिश करें।
 
-journal.window.import.strings.preview.import.preview.import = इंपोर्ट का पूर्वावलोकन देखें
+journal.window.import.strings.preview.import.preview.import = इंपोर्ट का प्रीव्यू देखें
 
 journal.window.import.strings.processing.facts.processing.facts = प्रोसेसिंग का विवरण
 
@@ -3475,7 +3481,7 @@ journal.window.import.strings.unconfirmed.import.unconfirmed = इंपोर�
 
 journal.window.import.strings.untimed.ask.ask.us.to.add.it = इसे जोड़ने के लिए हमसे कहें
 
-journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = इस फ़ाइल में बोलने की बारी के समय नहीं मिले। इसलिए इसे इंपोर्ट शुरू होने के समय एक खंड में रखा गया, हर पंक्ति जैसी लिखी थी वैसी ही। अगर बातचीत के टेक्स्ट में समय ऐसे लिखे हों जिन्हें जर्नल अभी नहीं पढ़ता,
+journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = इस फ़ाइल में बोलने की बारी के समय नहीं मिले। इसलिए इसे इंपोर्ट शुरू होने के समय एक खंड में रखा गया, हर पंक्ति जैसी लिखी थी वैसी ही। अगर बातचीत के टेक्स्ट में समय ऐसे लिखे हों जिन्हें जर्नल अभी नहीं पढ़ता, तो
 
 journal.window.import.strings.upload.facts.upload.facts = अपलोड का विवरण
 
@@ -3621,17 +3627,17 @@ journal.window.import.visible.text.original.saved.description.unavailable = म�
 
 journal.window.import.visible.text.overview = एक नज़र में
 
-journal.window.import.visible.text.overview.unavailable = अवलोकन उपलब्ध नहीं
+journal.window.import.visible.text.overview.unavailable = एक नज़र में विवरण उपलब्ध नहीं
 
 journal.window.import.visible.text.paste.text.or.drop.a.file = टेक्स्ट पेस्ट करें या फ़ाइल छोड़ें। जर्नल में जोड़ने से पहले तारीख की पुष्टि करें।
 
-journal.window.import.visible.text.preparing.preview = पूर्वावलोकन तैयार हो रहा है…
+journal.window.import.visible.text.preparing.preview = प्रीव्यू तैयार हो रहा है…
 
-journal.window.import.visible.text.preview.import = इंपोर्ट का पूर्वावलोकन देखें
+journal.window.import.visible.text.preview.import = इंपोर्ट का प्रीव्यू देखें
 
-journal.window.import.visible.text.preview.then.merge.your.archive = पहले पूर्वावलोकन देखें, फिर आर्काइव मिलाएँ
+journal.window.import.visible.text.preview.then.merge.your.archive = पहले प्रीव्यू देखें, फिर आर्काइव मिलाएँ
 
-journal.window.import.visible.text.preview.your.recordings = अपनी रिकॉर्डिंग का पूर्वावलोकन देखें
+journal.window.import.visible.text.preview.your.recordings = अपनी रिकॉर्डिंग का प्रीव्यू देखें
 
 journal.window.import.visible.text.progress = प्रगति
 
@@ -3673,11 +3679,11 @@ journal.window.import.visible.text.upload.your.file = अपनी फ़ाइ�
 
 journal.window.import.visible.text.uploading.your.file.keep.this.page = आपकी फ़ाइल अपलोड हो रही है… पूरा होने तक यह पेज खुला रखें।
 
-journal.window.import.visible.text.validate = मान्यता जाँचें
+journal.window.import.visible.text.validate = मान्य होने की जाँच करें
 
-journal.window.import.visible.text.validating = मान्यता जाँची जा रही है
+journal.window.import.visible.text.validating = मान्य होने की जाँच जारी है
 
-journal.window.import.window.explanation.could.not.preview.this.import = इस इंपोर्ट का पूर्वावलोकन नहीं दिखाया जा सका
+journal.window.import.window.explanation.could.not.preview.this.import = इस इंपोर्ट का प्रीव्यू नहीं दिखाया जा सका
 
 journal.window.import.window.explanation.failed.to.save.import = इंपोर्ट सहेजा नहीं जा सका
 
@@ -3727,21 +3733,24 @@ journal.window.link.wrong.journal.detail = यह किसी दूसरे �
 
 journal.window.link.wrong.journal.heading = यह लिंक यहाँ नहीं खोला जा सकता।
 
-journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-    [one] 1 कसरत, नींद वाली रात या ध्यान का सत्र गतिविधियाँ पेज पर नहीं दिखता, क्योंकि आपके जर्नल के उस हिस्से का कोई पहलू नहीं है।
-   *[other] { $count } कसरतें, नींद वाली रातें या ध्यान के सत्र गतिविधियाँ पेज पर नहीं दिखते, क्योंकि आपके जर्नल के उन हिस्सों का कोई पहलू नहीं है।
+journal.window.stored.body.summary.activities.no.facet =
+    { $quantity ->
+        [one] 1 कसरत, नींद वाली रात या ध्यान का सत्र गतिविधियाँ पेज पर नहीं दिखता, क्योंकि आपके जर्नल के उस हिस्से का कोई पहलू नहीं है।
+       *[other] गतिविधियाँ पेज पर कसरतों, नींद वाली रातों और ध्यान के सत्रों में से { $count } नहीं दिखते, क्योंकि आपके जर्नल के उन हिस्सों का कोई पहलू नहीं है।
     }
 
-journal.window.stored.body.summary.activities.refreshed = { $quantity ->
-    [one] इस इंपोर्ट में 1 कसरत, नींद वाली रात या ध्यान के सत्र का समय या प्रकार बदला। अब नई जानकारी दिख रही है।
-   *[other] इस इंपोर्ट में { $count } कसरतों, नींद वाली रातों या ध्यान के सत्रों का समय या प्रकार बदला। अब नई जानकारी दिख रही है।
+journal.window.stored.body.summary.activities.refreshed =
+    { $quantity ->
+        [one] इस इंपोर्ट में 1 कसरत, नींद वाली रात या ध्यान के सत्र का समय या प्रकार बदला। अब नई जानकारी दिख रही है।
+       *[other] इस इंपोर्ट में कसरतों, नींद वाली रातों और ध्यान के सत्रों में से { $count } का समय या प्रकार बदला। अब नई जानकारी दिख रही है।
     }
 
 journal.window.stored.body.summary.activities.refused = कुछ कसरतें, नींद वाली रातें या ध्यान के सत्र { $facets } में नहीं दिखाए जा सके। अगले इंपोर्ट में फिर कोशिश होगी।
 
-journal.window.stored.body.summary.activities.shown = { $quantity ->
-    [one] 1 कसरत, नींद वाली रात या ध्यान का सत्र अब अपने दिन पर दिखता है।
-   *[other] { $count } कसरतें, नींद वाली रातें या ध्यान के सत्र अब अपने दिनों पर दिखते हैं।
+journal.window.stored.body.summary.activities.shown =
+    { $quantity ->
+        [one] 1 कसरत, नींद वाली रात या ध्यान का सत्र अब अपने दिन पर दिखता है।
+       *[other] कसरतों, नींद वाली रातों और ध्यान के सत्रों में से { $count } अब अपने दिनों पर दिखते हैं।
     }
 
 journal.window.stored.body.summary.counts.base = लिखे गए: { $written }, बिना बदलाव: { $unchanged }, पढ़े नहीं जा सके और जैसे थे वैसे रहे: { $unreadable }।
@@ -4000,9 +4009,10 @@ journal.window.stored.body.summary.strava.filed = { $quantity ->
 
 journal.window.stored.body.summary.strava.filed.one.moved = 1 कसरत अब { $facet } में रखी गई है। वह दूसरे पहलू से यहाँ आई है।
 
-journal.window.stored.body.summary.strava.filed.some.moved = { $quantity ->
-    [one] 1 कसरत अब { $facet } में रखी गई है। इनमें से { $moved } दूसरे पहलू से आई।
-   *[other] { $count } कसरतें अब { $facet } में रखी गई हैं। इनमें से { $moved } दूसरे पहलू से आईं।
+journal.window.stored.body.summary.strava.filed.some.moved =
+    { $quantity ->
+        [one] 1 कसरत अब { $facet } में रखी गई है। इनमें से { $moved } दूसरे पहलू से आई।
+       *[other] { $count } कसरतें अब { $facet } में रखी गई हैं। इनमें से { $moved } को दूसरे पहलू से यहाँ लाया गया।
     }
 
 journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
@@ -4134,14 +4144,16 @@ journal.window.stored.body.summary.unsure.bullet = { $quantity ->
    *[other] - { $endpoint }: { $count } नहीं जोड़े गए। जर्नल नहीं बता सकता कि वे { $days } से मिटाए गए डेटा में थे या नहीं
     }
 
-journal.window.stored.body.summary.windows.count = { $quantity ->
-    [one] आपके जर्नल का 1 हिस्सा
-   *[other] आपके जर्नल के { $count } हिस्से
+journal.window.stored.body.summary.windows.count =
+    { $quantity ->
+        [one] आपके जर्नल का { $count } हिस्सा
+       *[other] आपके जर्नल के { $count } हिस्से
     }
 
-journal.window.stored.document.calls.count = { $quantity ->
-    [one] मॉडल को 1 कॉल
-   *[other] मॉडल को { $count } कॉल
+journal.window.stored.document.calls.count =
+    { $quantity ->
+        [one] मॉडल को { $count } कॉल
+       *[other] मॉडल को { $count } कॉल
     }
 
 journal.window.stored.document.date = **तारीख:** { $date } ({ $source })
@@ -4176,9 +4188,10 @@ journal.window.stored.document.page.heading = ## पेज { $page }
 
 journal.window.stored.document.pages = **पेज:** { $count }
 
-journal.window.stored.document.pages.count = { $quantity ->
-    [one] 1 पेज
-   *[other] { $count } पेज
+journal.window.stored.document.pages.count =
+    { $quantity ->
+        [one] { $count } पेज
+       *[other] { $count } पेज
     }
 
 journal.window.stored.document.type = **प्रकार:** दस्तावेज़
@@ -4201,9 +4214,10 @@ journal.window.stored.event.preview.days = { $quantity ->
 
 journal.window.stored.event.repeats = दोहराव: { $rule }
 
-journal.window.stored.event.rrule.count = { $quantity ->
-    [one] { $base }, 1 बार
-   *[other] { $base }, { $count } बार
+journal.window.stored.event.rrule.count =
+    { $quantity ->
+        [one] { $base }, { $count } बार
+       *[other] { $base }, { $count } बार
     }
 
 journal.window.stored.event.rrule.daily = हर दिन
@@ -4246,7 +4260,7 @@ journal.window.stored.event.rrule.monthly = हर महीने
 
 journal.window.stored.event.rrule.on.days = { $base }, { $days } को
 
-journal.window.stored.event.rrule.on.monthday = { $base }, महीने के { $days }वें दिन
+journal.window.stored.event.rrule.on.monthday = { $base }, महीने की तारीख { $days } को
 
 journal.window.stored.event.rrule.until = { $base }, { $until } तक
 
