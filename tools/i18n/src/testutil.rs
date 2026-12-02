@@ -2417,6 +2417,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("th", "other", "th", Some("th")),
         ("my", "other", "my", None),
         ("hi", "one-zero", "hi", Some("hi")),
+        ("fr", "one-zero-many", "fr", Some("fr")),
     ] {
         let entry = reg
             .locales
@@ -2486,7 +2487,9 @@ fn test_draft_registry_and_formatting_locales() {
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
-        for tag in ["es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans"] {
+        for tag in [
+            "es-419", "de", "it", "te", "th", "my", "hi", "zh-Hans", "fr",
+        ] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
