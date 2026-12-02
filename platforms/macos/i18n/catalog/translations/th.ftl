@@ -123,12 +123,12 @@ journal.mac.events.doctor.started = เริ่มตรวจระบบแ�
 journal.mac.events.doctor.status = การตรวจระบบ: { $status }
 
 journal.mac.events.doctor.summary = { $total ->
-   *[other] ตรวจระบบ { $total } รายการ (ไม่ผ่าน { $failed } รายการ, มีคำเตือน { $warnings } รายการ, ข้าม { $skipped } รายการ)
+   *[other] ตรวจระบบ { $total } รายการ (ไม่ผ่าน { $failed } รายการ มีคำเตือน { $warnings } รายการ ข้าม { $skipped } รายการ)
 }
 
 journal.mac.events.done = ขั้นตอน { $step } เสร็จแล้ว ({ $outcome })
 
-journal.mac.events.done.duration = ขั้นตอน { $step } เสร็จแล้ว ({ $outcome }, { $duration_ms } ms)
+journal.mac.events.done.duration = ขั้นตอน { $step } เสร็จแล้ว ({ $outcome } · { $duration_ms } ms)
 
 journal.mac.events.fail = ไม่ผ่าน
 
@@ -148,7 +148,7 @@ journal.mac.events.skipped.reason = ข้ามขั้นตอน { $step } 
 
 journal.mac.events.started = เริ่มตั้งค่าแล้ว
 
-journal.mac.events.started.version = เริ่มตั้งค่าแล้ว (เวอร์ชัน { $version }, { $mode })
+journal.mac.events.started.version = เริ่มตั้งค่าแล้ว (เวอร์ชัน { $version } · { $mode })
 
 journal.mac.events.step = ขั้นตอน: { $step }
 
@@ -186,7 +186,7 @@ journal.mac.health.check.unknown.checking.permissions = ยังไม่ทร
 
 journal.mac.health.microphone.permission.help = เปิด "การตั้งค่าระบบ" › "ความเป็นส่วนตัวและความปลอดภัย" แล้วอนุญาตให้ { $product } ใช้ "ไมโครโฟน"
 
-journal.mac.health.screen.permission.help = เปิด "การตั้งค่าระบบ" › "ความเป็นส่วนตัวและความปลอดภัย" แล้วอนุญาตให้ { $product } ใช้ "การบันทึกเสียงหน้าจอและระบบ"
+journal.mac.health.screen.permission.help = เปิด "การตั้งค่าระบบ" › "ความเป็นส่วนตัวและความปลอดภัย" แล้วอนุญาตให้ { $product } ใช้ "การบันทึกหน้าจอและเสียงระบบ"
 
 journal.mac.home.browser.explanation = แอปนี้ช่วยให้ journal ของคุณทำงานบน mac เครื่องนี้ journal ของคุณจะเปิดในเบราว์เซอร์
 
@@ -208,7 +208,7 @@ journal.mac.location.new.journal.hosted.share = หากกู้คืนข�
 
 journal.mac.location.other.journals = journal อื่นบน mac เครื่องนี้
 
-journal.mac.location.same.mark.template = ทั้งสองมีเครื่องหมายเดียวกัน อุปกรณ์ของคุณจะเข้าถึง journal ที่กำลังทำงานอยู่
+journal.mac.location.same.mark.template = ทั้งสองมีเครื่องหมายเดียวกัน อุปกรณ์ของคุณจึงเชื่อมต่อกับ journal ที่กำลังทำงานอยู่
 
 journal.mac.location.shared.hosted.template = journal ใน { $path } ใช้ข้อมูลสำรองที่เข้ารหัสชุดนี้ร่วมกัน ซึ่งดำเนินการโดย { $company } ใช้ได้ทีละ journal เท่านั้น หาก journal นี้หยุดสำรองข้อมูล ให้เปิดใช้อีกครั้งในแผง "ข้อมูลสำรอง"
 
@@ -272,7 +272,7 @@ journal.mac.runtime.journal.spawn.service.check.failed = ตรวจสอบ�
 
 journal.mac.runtime.release.identity.missing = journal.app ไม่มีข้อมูลระบุรุ่นเผยแพร่ที่ถูกต้อง
 
-journal.mac.runtime.required.models.failed = { $command } ไม่สำเร็จ (รหัสออก { $exit_code }, สาเหตุที่สิ้นสุด { $reason })
+journal.mac.runtime.required.models.failed = { $command } ไม่สำเร็จ (รหัสออก { $exit_code } สาเหตุที่สิ้นสุด { $reason })
 
 journal.mac.settings.backup = ข้อมูลสำรอง
 
@@ -344,7 +344,7 @@ journal.mac.setup.finish.in.browser.line = หน้าต่างนี้จ�
 
 journal.mac.setup.finish.in.browser.title = ตั้งค่าให้เสร็จในเบราว์เซอร์ของคุณ
 
-journal.mac.setup.folder.holds.another.journal = โฟลเดอร์นี้ซ้อนทับกับ journal อื่นบน mac เครื่องนี้ เลือกโฟลเดอร์อื่น
+journal.mac.setup.folder.holds.another.journal = โฟลเดอร์นี้ทับซ้อนกับ journal อื่นบน mac เครื่องนี้ เลือกโฟลเดอร์อื่น
 
 journal.mac.setup.go.back.to.the.journal.in = กลับไปยัง journal ใน { $path }
 
