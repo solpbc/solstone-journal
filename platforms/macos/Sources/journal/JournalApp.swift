@@ -205,6 +205,14 @@ final class JournalAppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
+    /// Closing the window keeps the journal running; only Quit stops it.
+    /// SwiftUI otherwise quits an app whose only scene is a `Window` when that
+    /// window closes. The Dock icon brings the window back
+    /// (`applicationShouldHandleReopen`).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model = JournalAppModel.shared else {
             return .terminateNow
