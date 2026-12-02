@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.validation = याद के र�
 
 journal.window.agents.activity.reason.reference.missing = संदर्भ से ऐसी कोई सामग्री नहीं मिली जिसे यह कनेक्शन पढ़ सकता है
 
-journal.window.agents.activity.reason.reservation.publication = याद का आरक्षण प्रकाशित नहीं हो सका
+journal.window.agents.activity.reason.reservation.publication = याद का आरक्षित स्लॉट प्रकाशित नहीं हो सका
 
 journal.window.agents.activity.reason.response.preparation = याद से जुड़ा जवाब तैयार नहीं हो सका
 
@@ -584,13 +584,13 @@ journal.window.agents.memory.see.all.count = { $quantity ->
 
 journal.window.agents.message.changing.your.journal.s.address.disconnects = आपके जर्नल का पता बदलने पर पुराने पते से जोड़े गए एजेंटों का कनेक्शन टूट जाएगा। आगे बढ़ें?
 
-journal.window.agents.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
+journal.window.agents.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गई हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.agents.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
+journal.window.agents.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गई हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.agents.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.agents.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
+journal.window.agents.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गई है।
 
 journal.window.agents.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
@@ -685,9 +685,9 @@ journal.window.agents.paused.by.idle.details = एजेंट{ $slot1 }{ $agent
 
 journal.window.agents.paused.by.owner.details = आपने{ $slot1 }{ $agent_name }{ $slot2 }को इस दिन रोका:{ $slot3 }{ $pause_day }।
 
-journal.window.agents.permission.facet.many = { $slot1 }{ $count }{ $slot2 }चुने हुए पहलुओं में{ $slot3 }{ $categories }
+journal.window.agents.permission.facet.many = { $count }{ $slot1 }चुने हुए{ $slot2 }पहलुओं में{ $slot3 }{ $categories }
 
-journal.window.agents.permission.facet.one = { $slot1 }{ $count }{ $slot2 }चुने हुए पहलू में{ $slot3 }{ $categories }
+journal.window.agents.permission.facet.one = { $count }{ $slot1 }चुने हुए{ $slot2 }पहलू में{ $slot3 }{ $categories }
 
 journal.window.agents.permission.kind.audio.media.description = अगर आपके जर्नल में रिकॉर्डिंग अब भी है, तो यह एजेंट बातचीत के टेक्स्ट के साथ जुड़े ऑडियो की क्लिप माँग सकता है। इसके लिए बातचीत के टेक्स्ट की अनुमति चाहिए।
 
@@ -833,7 +833,7 @@ journal.window.agents.service.offline = आपका जर्नल अभी �
 
 journal.window.agents.service.retrying = जर्नल अपने आप कोशिश करता रहता है
 
-journal.window.agents.service.services.unavailable = यह कंप्यूटर { $slot1 } तक नहीं पहुँच सका। सेवा फिर शुरू होने पर यह दोबारा कोशिश करेगा
+journal.window.agents.service.services.unavailable = यह कंप्यूटर { $slot1 } तक नहीं पहुँच सका। सेवा फिर शुरू होने पर यह फिर कोशिश करेगा
 
 journal.window.agents.service.subscription = { $slot1 } अभी चालू नहीं है। आपका जर्नल अपने आप कोशिश करता रहता है। सेवा पोर्टल में इसे चालू करना पूरा करें।
 
@@ -988,9 +988,9 @@ journal.window.agents.trash.copy.move.to.trash.move.to.trash = ट्रैश �
 
 journal.window.agents.trash.copy.open.trash.open.trash = ट्रैश खोलें
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगी और इसे वापस नहीं ला सकेंगे।
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगी, फिर पूरी तरह मिट जाएगी। तब तक इसे वापस ला सकते हैं।
 
 journal.window.agents.trash.copy.recover.recover = वापस लाएँ
 
@@ -1012,7 +1012,7 @@ journal.window.agents.visible.text.a.tunnel.that.ends.https.can = जिस ट�
 
 journal.window.agents.visible.text.add = जोड़ें
 
-journal.window.agents.visible.text.add.these.two.records.for = इनके लिए ये दो रिकॉर्ड जोड़ें
+journal.window.agents.visible.text.add.these.two.records.for = इस नाम के लिए ये दो रिकॉर्ड जोड़ें —
 
 journal.window.agents.visible.text.address = पता
 
@@ -1308,7 +1308,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = चालू ह�
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = { $slot1 } के संचालन में
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = आपके ब्राउज़र में जोड़ी बनी है। आप रोकें या कनेक्शन हटाएँ, तब तक यह अपनी अनुमति के दायरे में पढ़ सकता है। अगर यह 30 दिन तक जर्नल इस्तेमाल नहीं करता, तो आपके फिर चालू करने तक इस पर रोक लग जाती है।
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = आपके ब्राउज़र में जोड़ी बनी है। जब तक आप रोकें या कनेक्शन न हटाएँ, यह अनुमति के दायरे में पढ़ सकता है। अगर यह 30 दिन तक जर्नल इस्तेमाल न करे, तो आपके फिर चालू करने तक इस पर रोक लग जाती है।
 
 journal.window.agents.window.explanation.paused.after.days.unused = 30 दिन इस्तेमाल न होने पर रोक लगी
 
@@ -1574,13 +1574,13 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = आ
 
 journal.window.network.address.home.address.hostname.unsupported = यहाँ IP पता चाहिए। अपने जर्नल तक कहीं से भी नाम के ज़रिए पहुँचने के लिए अपना निजी नेटवर्क चालू करें।
 
-journal.window.network.address.home.invalid.port = उस पते का इस्तेमाल करें जिस पर आपका जर्नल पोर्ट { $port } के साथ उपलब्ध है। यह आपके अपने नेटवर्क का पता हो सकता है, जैसे 192.168.1.44:{ $port }, या कोई सार्वजनिक पता जिसे आपने एक्सपोर्ट किया है।
+journal.window.network.address.home.invalid.port = उस पते का इस्तेमाल करें जिस पर आपका जर्नल पोर्ट { $port } के साथ उपलब्ध है। यह आपके अपने नेटवर्क का पता हो सकता है, जैसे 192.168.1.44:{ $port }, या कोई सार्वजनिक पता जिसे आपने उपलब्ध कराया है।
 
 journal.window.network.app.onoff.label = नेटवर्क
 
 journal.window.network.app.onoff.sub.byo = चालू है, आपके अपने नेटवर्क से पहुँच है
 
-journal.window.network.app.onoff.sub.byo.closed = चालू है, आपके नेटवर्क के डिवाइस के लिए बंद है
+journal.window.network.app.onoff.sub.byo.closed = चालू है, आपके नेटवर्क के डिवाइसों के लिए बंद है
 
 journal.window.network.app.onoff.sub.hosted = चालू है, कहीं से भी पहुँच है
 
@@ -1724,7 +1724,7 @@ journal.window.network.error.linked.device.access.required = लिंक कि
 
 journal.window.network.error.linked.device.revoked.or.unlisted = लिंक किए गए डिवाइस की पहुँच वापस ली गई है या वह सूची में नहीं है
 
-journal.window.network.error.local.network.closed.your.journal.is.closed.to = आपका जर्नल आपके नेटवर्क के डिवाइस के लिए बंद है। किसी दूसरे डिवाइस से सीधे जोड़ी बनाने के लिए इसे खोलें, या रिले के ज़रिए जोड़ी बनाने के लिए निजी नेटवर्क चालू करें।
+journal.window.network.error.local.network.closed.your.journal.is.closed.to = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है। किसी दूसरे डिवाइस से सीधे जोड़ी बनाने के लिए इसे खोलें, या रिले के ज़रिए जोड़ी बनाने के लिए निजी नेटवर्क चालू करें।
 
 journal.window.network.error.missing.required.field.fingerprint.or.device.label.is = fingerprint या device_label देना ज़रूरी है
 
@@ -1780,11 +1780,11 @@ journal.window.network.identity.id.copy.success.toast = जर्नल ID क�
 
 journal.window.network.identity.id.label = जर्नल ID
 
-journal.window.network.local.network.agents.closes.note = एजेंट पेज पर उसे बंद करने से इन डिवाइस के लिए जर्नल बंद हो जाएगा।
+journal.window.network.local.network.agents.closes.note = एजेंट पेज पर उसे बंद करने से इन डिवाइसों के लिए जर्नल बंद हो जाएगा।
 
 journal.window.network.local.network.agents.note = "आपके नेटवर्क पर एजेंट" चालू रहने तक आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए खुला रहता है।
 
-journal.window.network.local.network.agents.on = जब तक "आपके नेटवर्क पर एजेंट" चालू है, आपका जर्नल आपके नेटवर्क के डिवाइस के लिए खुला रहता है। एजेंट पेज पर उसे बंद करने से इन डिवाइस के लिए जर्नल बंद हो जाएगा।
+journal.window.network.local.network.agents.on = जब तक "आपके नेटवर्क पर एजेंट" चालू है, आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए खुला रहता है। एजेंट पेज पर उसे बंद करने से इन डिवाइसों के लिए जर्नल बंद हो जाएगा।
 
 journal.window.network.local.network.close.confirm = अपने नेटवर्क के डिवाइसों के लिए अपना जर्नल बंद करें? अभी आपके नेटवर्क के ज़रिए जुड़े सभी डिवाइस डिस्कनेक्ट हो जाएँगे।
 
@@ -1792,7 +1792,7 @@ journal.window.network.local.network.close.cta = अपने नेटवर्
 
 journal.window.network.local.network.failed = आपके नेटवर्क के डिवाइसों के लिए आपका जर्नल खुला है या नहीं, यह सेटिंग बदली नहीं जा सकी। फिर कोशिश करें।
 
-journal.window.network.local.network.firewall.blocked = Windows आपके नेटवर्क के डिवाइस को आपके जर्नल तक पहुँचने से रोक रहा है।
+journal.window.network.local.network.firewall.blocked = Windows आपके नेटवर्क के डिवाइसों को आपके जर्नल तक पहुँचने से रोक रहा है।
 
 journal.window.network.local.network.firewall.blocked.note = Windows में Journal के आने वाले कनेक्शन रोकने का Block नियम है। Cancel चुनने के बाद भी यह रह सकता है। किसी एडमिन को { $windowsRules } खोलकर इस जर्नल के { $executable } पर लागू Block नियम हटाने होंगे, फिर Journal को फ़ायरवॉल से गुज़रने की अनुमति देनी होगी। उसके बाद यह पेज फिर लोड करें।
 
@@ -1806,7 +1806,7 @@ journal.window.network.local.network.open.cta = अपने नेटवर्�
 
 journal.window.network.local.network.open.note = उसी नेटवर्क पर मौजूद डिवाइस सीधे आपके जर्नल से जोड़ी बना सकते हैं।
 
-journal.window.network.local.network.other.devices.note = निजी नेटवर्क चालू हो तो डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए अपने जर्नल को अपने नेटवर्क के डिवाइस के लिए खोलें।
+journal.window.network.local.network.other.devices.note = निजी नेटवर्क चालू हो तो डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए अपने जर्नल को अपने नेटवर्क के डिवाइसों के लिए खोलें।
 
 journal.window.network.local.network.this.pc = आपके नेटवर्क के डिवाइसों के लिए बंद
 
@@ -1820,7 +1820,7 @@ journal.window.network.mode.byo.body.note = आपके डिवाइस स�
 
 journal.window.network.mode.byo.desc = आपके डिवाइस आपके अपने नेटवर्क से जर्नल तक पहुँचते हैं, उसी Wi‑Fi या आपके अपने VPN पर। यह डिफ़ॉल्ट सेटिंग है।
 
-journal.window.network.mode.byo.desc.closed = जर्नल को अपने डिवाइस के लिए खोलने पर वे आपके अपने नेटवर्क से उस तक पहुँचते हैं, उसी Wi‑Fi या आपके अपने VPN पर।
+journal.window.network.mode.byo.desc.closed = जर्नल को अपने डिवाइसों के लिए खोलने पर वे आपके अपने नेटवर्क से उस तक पहुँचते हैं, उसी Wi‑Fi या आपके अपने VPN पर।
 
 journal.window.network.mode.byo.disclosure = कनेक्शन कभी { $company } से होकर नहीं जाता
 
@@ -1844,7 +1844,7 @@ journal.window.network.operation.busy = कार्रवाई पहले �
 
 journal.window.network.pair.error.body = जोड़ी बनाना शुरू नहीं हो सका। आपका जर्नल अभी किसी नेटवर्क पते पर उपलब्ध नहीं है।
 
-journal.window.network.pair.link.addresses.line = यह लिंक आपके डिवाइस को इन पतों पर भेजता है:
+journal.window.network.pair.link.addresses.line = यह लिंक आपके डिवाइसों को इन पतों पर भेजता है:
 
 journal.window.network.pair.link.copy.fail.toast = जोड़ी लिंक कॉपी नहीं हो सका
 
@@ -1854,9 +1854,9 @@ journal.window.network.pair.link.copy.success.toast = जोड़ी लिं�
 
 journal.window.network.pair.link.field.label = जोड़ी बनाने का लिंक
 
-journal.window.network.pair.local.network.closed.body = आपका जर्नल आपके नेटवर्क के डिवाइस के लिए बंद है, इसलिए फ़ोन या दूसरा कंप्यूटर अभी जोड़ी बनाने के लिए उस तक नहीं पहुँच सकता। इसे खोलने पर उसी Wi‑Fi या VPN पर मौजूद डिवाइस सीधे जर्नल से जोड़ी बना सकते हैं। आप इस कंप्यूटर के solstone ऐप की जोड़ी भी बना सकते हैं, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप कर सकते हैं।
+journal.window.network.pair.local.network.closed.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है, इसलिए फ़ोन या दूसरा कंप्यूटर अभी जोड़ी बनाने के लिए उस तक नहीं पहुँच सकता। इसे खोलने पर उसी Wi‑Fi या VPN पर मौजूद डिवाइस सीधे जर्नल से जोड़ी बना सकते हैं। आप इस कंप्यूटर के solstone ऐप की जोड़ी भी बना सकते हैं, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप कर सकते हैं।
 
-journal.window.network.pair.local.network.closed.without.local.body = आपका जर्नल आपके नेटवर्क के डिवाइस के लिए बंद है। उसी Wi‑Fi या VPN के डिवाइस से जोड़ी बनाने के लिए इसे खोलें, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप करें।
+journal.window.network.pair.local.network.closed.without.local.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है। उसी Wi‑Fi या VPN के डिवाइसों से जोड़ी बनाने के लिए इसे खोलें, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप करें।
 
 journal.window.network.pair.network.expiry = जोड़ी बनाने के लिए यह डिवाइस आपके नेटवर्क या VPN पर होना चाहिए। { $remaining_time } में इसकी अवधि खत्म होगी।
 
@@ -1900,7 +1900,7 @@ journal.window.network.phone.step.one = अपने फ़ोन पर solston
 
 journal.window.network.phone.step.two = या फ़ोन का कैमरा इस ओर करें और लिंक पर टैप करें
 
-journal.window.network.private.link.disable.confirm = अपना निजी नेटवर्क बंद करें? फिर से चालू करने तक आपके डिवाइस सिर्फ़ आपके अपने Wi‑Fi या VPN पर ही आपके जर्नल तक पहुँच पाएँगे। डिवाइस की जोड़ी बनी रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+journal.window.network.private.link.disable.confirm = अपना निजी नेटवर्क बंद करें? फिर से चालू करने तक आपके डिवाइस सिर्फ़ आपके अपने Wi‑Fi या VPN पर ही आपके जर्नल तक पहुँच पाएँगे। डिवाइसों की जोड़ी बनी रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
 journal.window.network.private.link.disable.confirm.closed = अपना निजी नेटवर्क बंद करें? स्थानीय नेटवर्क की पहुँच बंद रहने पर आपके दूसरे डिवाइस आपके जर्नल तक बिल्कुल नहीं पहुँच पाएँगे। उनकी जोड़ी बनी रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
@@ -1912,7 +1912,7 @@ journal.window.network.private.link.disable.keep = चालू ही रखे
 
 journal.window.network.private.link.disable.success = निजी नेटवर्क बंद है। डिवाइस अब भी आपके Wi‑Fi या VPN पर कनेक्ट कर सकते हैं।
 
-journal.window.network.private.link.disable.success.closed = निजी नेटवर्क बंद है। दूसरे डिवाइस को अपने जर्नल तक पहुँच देने के लिए स्थानीय नेटवर्क की पहुँच खोलें या निजी नेटवर्क फिर चालू करें।
+journal.window.network.private.link.disable.success.closed = निजी नेटवर्क बंद है। दूसरे डिवाइसों को अपने जर्नल तक पहुँच देने के लिए स्थानीय नेटवर्क की पहुँच खोलें या निजी नेटवर्क फिर चालू करें।
 
 journal.window.network.private.link.needs.repair = आपका निजी नेटवर्क फिर सेट अप करने की ज़रूरत है।
 
@@ -1980,7 +1980,7 @@ journal.window.network.spl.not.enrolled.repair.cta = निजी नेटव�
 
 journal.window.network.status.checking = आपके जर्नल की जाँच जारी है…
 
-journal.window.network.status.direct.closed = आपके नेटवर्क के डिवाइस के लिए आपका जर्नल बंद है।
+journal.window.network.status.direct.closed = आपके नेटवर्क के डिवाइसों के लिए आपका जर्नल बंद है।
 
 journal.window.network.status.direct.online = आपका जर्नल आपके नेटवर्क पर उपलब्ध है।
 
@@ -2252,7 +2252,7 @@ journal.window.stats.activities.accessible = गतिविधियों क�
 
 journal.window.stats.activities.empty = अभी गतिविधि का कोई डेटा नहीं है
 
-journal.window.stats.backlog.action.contrast = "अभी प्रोसेस करें" बाकी काम पूरा करता है। "सार फिर लिखें" उस दिन के सार दोबारा लिखता है।
+journal.window.stats.backlog.action.contrast = "अभी प्रोसेस करें" बाकी काम पूरा करता है। "लिखे हुए विवरण फिर तैयार करें" उस दिन के सार दोबारा लिखता है।
 
 journal.window.stats.backlog.automatic = प्रोसेसिंग अपने आप जारी रहती है। सबसे नया दिन पहले आता है।
 
@@ -2281,11 +2281,11 @@ journal.window.stats.backlog.reason.unattempted = अभी देखा नह�
 
 journal.window.stats.backlog.redo.cancel = जैसा है वैसा रहने दें
 
-journal.window.stats.backlog.redo.confirm = इस दिन के सार फिर लिखें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से इस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे।
+journal.window.stats.backlog.redo.confirm = इस दिन के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से इस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे।
 
-journal.window.stats.backlog.redo.confirm.day = { $day } के सार फिर लिखें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे।
+journal.window.stats.backlog.redo.confirm.day = { $day } के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे।
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day } के सार फिर लिखें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे। इसके लिए आपका प्रदाता शुल्क लगा सकता है।
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day } के लिखे हुए विवरण फिर तैयार करें? आपकी रिकॉर्डिंग, बातचीत का टेक्स्ट, वक्ताओं के लेबल और सहेजे गए संपादन जैसे हैं वैसे रहेंगे। आपके चुने मॉडल से उस दिन की गतिविधियाँ, अनुभव, सार और दिन का सार फिर लिखे जाएँगे। इसके लिए आपका प्रदाता शुल्क लगा सकता है।
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } चरण बाकी
@@ -2752,11 +2752,11 @@ journal.window.thinking.confidential.off.body.local.no.speech = नया वि
 
 journal.window.thinking.confidential.off.body.local.pause.speech = नया विश्लेषण फिर आपके स्थानीय मॉडल पर होगा। गोपनीय प्रोसेसिंग फिर चालू होने या स्थानीय सुविधा उपलब्ध होने तक ऑडियो को टेक्स्ट में बदलने का काम रुकेगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
-journal.window.thinking.confidential.off.body.pause.local.speech = आप विश्लेषण का कोई दूसरा तरीका चुनें, तब तक नया विश्लेषण रुकेगा। स्थानीय सुविधा उपलब्ध होने पर ऑडियो को टेक्स्ट में बदलने का काम फिर जर्नल के कंप्यूटर पर होगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+journal.window.thinking.confidential.off.body.pause.local.speech = जब तक आप विश्लेषण का कोई दूसरा तरीका न चुनें, तब तक नया विश्लेषण रुकेगा। स्थानीय सुविधा उपलब्ध होने पर ऑडियो को टेक्स्ट में बदलने का काम फिर जर्नल के कंप्यूटर पर होगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
-journal.window.thinking.confidential.off.body.pause.no.speech = आप विश्लेषण का कोई दूसरा तरीका चुनें, तब तक नया विश्लेषण रुकेगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+journal.window.thinking.confidential.off.body.pause.no.speech = जब तक आप विश्लेषण का कोई दूसरा तरीका न चुनें, तब तक नया विश्लेषण रुकेगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
-journal.window.thinking.confidential.off.body.pause.pause.speech = आप कोई मॉडल चुनें या गोपनीय प्रोसेसिंग फिर चालू करें, तब तक नया विश्लेषण रुकेगा। गोपनीय प्रोसेसिंग फिर चालू होने या स्थानीय सुविधा उपलब्ध होने तक ऑडियो को टेक्स्ट में बदलने का काम भी रुकेगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+journal.window.thinking.confidential.off.body.pause.pause.speech = जब तक आप कोई मॉडल न चुनें या गोपनीय प्रोसेसिंग फिर चालू न करें, तब तक नया विश्लेषण रुकेगा। गोपनीय प्रोसेसिंग फिर चालू होने या स्थानीय सुविधा उपलब्ध होने तक ऑडियो को टेक्स्ट में बदलने का काम भी रुकेगा। जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
 journal.window.thinking.confidential.off.confirm.action.endpoint = बंद करें और कस्टम एंडपॉइंट इस्तेमाल करें
 
@@ -3348,9 +3348,9 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI API कुंजी
 
 journal.window.thinking.keys.paste.provider = अपनी { $provider_name } कुंजी पेस्ट करें
 
-journal.window.thinking.keys.provider.processing.terms = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी ट्रेनिंग के लिए इस्तेमाल नहीं होते। { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी प्रशिक्षण के लिए इस्तेमाल नहीं होते। { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी ट्रेनिंग के लिए इस्तेमाल नहीं होते।
+journal.window.thinking.keys.provider.processing.terms.legacy = आपके सवाल { $provider_name } प्रोसेस करता है। सवाल सिर्फ़ प्रोसेसिंग के लिए थोड़ी देर सहेजे जाते हैं और कभी प्रशिक्षण के लिए इस्तेमाल नहीं होते।
 
 journal.window.thinking.keys.reason.network = { $provider_name } तक पहुँच नहीं हो सकी। अपना कनेक्शन जाँचें
 
@@ -3786,7 +3786,7 @@ journal.window.thinking.spare.step1.heading = 1. इस जर्नल का �
 
 journal.window.thinking.spare.step2.action = इंस्टॉलेशन गाइड खोलें
 
-journal.window.thinking.spare.step2.body = अलग कंप्यूटर पर solstone इंस्टॉल करें और सेटअप के दौरान "बैकअप से वापस लाएँ" चुनें।
+journal.window.thinking.spare.step2.body = अलग कंप्यूटर पर solstone इंस्टॉल करें और सेटअप के दौरान "बैकअप से रीस्टोर करें" चुनें।
 
 journal.window.thinking.spare.step2.heading = 2. अलग कंप्यूटर पर solstone इंस्टॉल करें
 
