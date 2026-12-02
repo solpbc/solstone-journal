@@ -4,17 +4,17 @@ journal.mac.admin.terminal.menu.item.title = 打开管理员终端
 
 journal.mac.app.journal = journal
 
-journal.mac.backup.setup.hint = 备份让你的 journal 保持安全。从你的 journal 设置它。
+journal.mac.backup.setup.hint = 备份可保护你的 journal。前往你的 journal 设置备份。
 
 journal.mac.connection.invalid.response = journal 应用无法读取你的 journal 返回的内容。
 
 journal.mac.connection.link.failed = journal 应用无法在浏览器中打开你的 journal。重试。
 
-journal.mac.connection.refused = journal 应用无法连接这台 mac 上你的 journal。
+journal.mac.connection.refused = journal 应用无法连接到这台 mac 上的 journal。
 
-journal.mac.connection.timed.out = journal 应用等待你的 journal 太久了。重试。
+journal.mac.connection.timed.out = journal 应用等待你的 journal 响应超时。重试。
 
-journal.mac.connection.unavailable = 你的 journal 还没为 journal 应用准备好。稍后再试。
+journal.mac.connection.unavailable = 你的 journal 还未就绪，journal 应用暂时无法连接。稍后再试。
 
 journal.mac.devices.add.device = 配对设备
 
@@ -28,9 +28,9 @@ journal.mac.devices.copy.link = 复制链接
 
 journal.mac.devices.detail.network = { $network } · { $activity }
 
-journal.mac.devices.detail.network.paired = { $network } · { $activity } · 已配对 { $date }
+journal.mac.devices.detail.network.paired = { $network } · { $activity } · 配对时间：{ $date }
 
-journal.mac.devices.detail.paired = { $activity } · 已配对 { $date }
+journal.mac.devices.detail.paired = { $activity } · 配对时间：{ $date }
 
 journal.mac.devices.empty.body = 配对一台设备，它就会加入你的 journal。
 
@@ -46,9 +46,9 @@ journal.mac.devices.loading = 正在加载设备…
 
 journal.mac.devices.model.last.seen = 上次出现 { $time }
 
-journal.mac.devices.model.last.seen.just.now = 上次出现刚刚
+journal.mac.devices.model.last.seen.just.now = 上次出现：刚刚
 
-journal.mac.devices.model.last.seen.unknown = 上次出现未知
+journal.mac.devices.model.last.seen.unknown = 上次出现时间未知
 
 journal.mac.devices.model.never.connected = 从未连接
 
@@ -70,9 +70,9 @@ journal.mac.devices.paired.heading = “{ $label }”现在能连上你的 journ
 
 journal.mac.devices.paired.heading.unnamed = 一台新设备现在能连上你的 journal
 
-journal.mac.devices.paired.note = 在那台设备上，检查它显示的是不是同一个标记，然后在那里回答。不是你配对的？
+journal.mac.devices.paired.note = 确认那台设备显示的是同一个标记，然后在那台设备上回答。不是你配对的？
 
-journal.mac.devices.paired.note.anywhere = 在那台设备上，检查它显示的是不是同一个标记，然后在那里回答。它可以从任何地方连上你的 journal。不是你配对的？
+journal.mac.devices.paired.note.anywhere = 确认那台设备显示的是同一个标记，然后在那台设备上回答。这台设备可以从任何地方连上你的 journal。不是你配对的？
 
 journal.mac.devices.paired.remove.failed = 无法解除这台设备的配对。重试，或在设备里移除它。
 
@@ -112,9 +112,9 @@ journal.mac.devices.unnamed.journal = 未命名 journal
 
 journal.mac.devices.your.devices.header = 你的设备
 
-journal.mac.events.completed = 首次设置正常
+journal.mac.events.completed = 首次设置成功
 
-journal.mac.events.completed.duration = 首次设置正常 ({ $duration_ms }ms)
+journal.mac.events.completed.duration = 首次设置成功（{ $duration_ms }ms）
 
 journal.mac.events.doctor.check = { $space0 }[{ $label }] { $name } - { $detail }
 
@@ -134,7 +134,7 @@ journal.mac.events.fail = 失败
 
 journal.mac.events.failed = 首次设置失败
 
-journal.mac.events.failed.step = 首次设置在 { $failed_step } 失败
+journal.mac.events.failed.step = 首次设置失败，失败步骤：{ $failed_step }
 
 journal.mac.events.malformed = [格式错误的事件] { $raw }
 
@@ -150,11 +150,11 @@ journal.mac.events.started = 首次设置已开始
 
 journal.mac.events.started.version = 首次设置已开始（版本 { $version }，{ $mode }）
 
-journal.mac.events.step = 步骤: { $step }
+journal.mac.events.step = 步骤：{ $step }
 
-journal.mac.events.step.failed = 步骤 { $step } 失败: { $message }
+journal.mac.events.step.failed = 步骤 { $step } 失败：{ $message }
 
-journal.mac.events.step.indexed = 步骤 { $index }/{ $total }: { $step }
+journal.mac.events.step.indexed = 步骤 { $index }/{ $total }：{ $step }
 
 journal.mac.events.unknown = 未知
 
@@ -164,9 +164,9 @@ journal.mac.events.unrecognized = [无法识别的事件] { $raw }
 
 journal.mac.events.warn = 警告
 
-journal.mac.events.warning = { $space0 }警告: { $text }
+journal.mac.events.warning = { $space0 }警告：{ $text }
 
-journal.mac.events.warning.fix = { $space0 }警告: { $text } (修复: { $fix_hint })
+journal.mac.events.warning.fix = { $space0 }警告：{ $text }（修复：{ $fix_hint }）
 
 journal.mac.first.run.model.setup.did.not.finish = 首次设置没有完成
 
@@ -198,7 +198,7 @@ journal.mac.info.cfbundle.name = journal
 
 journal.mac.info.nshuman.readable.copyright = © 2026 { $company }。保留所有权利。
 
-journal.mac.local.endpoint.unavailable = 你的 journal 还没为 journal 应用准备好。稍后再试。
+journal.mac.local.endpoint.unavailable = 你的 journal 还未就绪，journal 应用暂时无法连接。稍后再试。
 
 journal.mac.location.cancel = 取消
 
@@ -210,11 +210,11 @@ journal.mac.location.other.journals = 这台 mac 上的其他 journal
 
 journal.mac.location.same.mark.template = 两者有相同的标记，所以你的设备会连上正在运行的那个。
 
-journal.mac.location.shared.hosted.template = { $path } 里的那个 journal 共用这项由 { $company } 运营的加密备份，而且只有一个可以使用它。如果这个 journal 停止备份，在“备份”里再次打开它。
+journal.mac.location.shared.hosted.template = { $path } 里的 journal 与这个 journal 共用由 { $company } 运营的加密备份，同一时间只能有一个使用这项备份。如果这个 journal 停止备份，在“备份”面板中重新打开备份。
 
 journal.mac.location.start.new.journal = 开始新的 journal
 
-journal.mac.location.start.new.journal.confirm.template = 你在 { $path } 的 journal 会停止，并原样留在那里。接下来开始首次设置，你可以在其中从备份恢复。
+journal.mac.location.start.new.journal.confirm.template = 位于 { $path } 的 journal 会停止运行，内容原样保留在原处。接下来将进入首次设置，你可以从备份恢复。
 
 journal.mac.location.start.new.journal.confirm.title = 开始新的 journal？
 
@@ -222,17 +222,17 @@ journal.mac.location.start.new.journal.help = 你的 journal 会停止，并原�
 
 journal.mac.location.switch.button = 切换
 
-journal.mac.location.switch.confirm.template = 你在 { $path } 的 journal 会停止，并原样留在那里。你可以在这里回到它。
+journal.mac.location.switch.confirm.template = 位于 { $path } 的 journal 会停止运行，内容原样保留在原处。你可以在这里切换回来。
 
 journal.mac.location.switch.confirm.title.template = 切换到 { $path } 里的 journal？
 
 journal.mac.location.switch.to.journal = 切换到这个 journal
 
-journal.mac.restart.journal.path.unreadable = 重启失败: journal 路径无法读取
+journal.mac.restart.journal.path.unreadable = 重启失败：无法读取 journal 路径
 
-journal.mac.restart.restart.failed.journal.did.not.come.back = 重启失败: journal 没有恢复运行
+journal.mac.restart.restart.failed.journal.did.not.come.back = 重启失败：journal 没有恢复运行
 
-journal.mac.restart.restart.failed.journal.did.not.restart = 重启失败: journal 没有重启
+journal.mac.restart.restart.failed.journal.did.not.restart = 重启失败：journal 没有重启
 
 journal.mac.runtime.bundle.missing = 捆绑的原生 journal 运行时在 { $path } 缺失
 
@@ -250,7 +250,7 @@ journal.mac.runtime.installer.readiness.gate.failed = 无法让 journal 在这�
 
 journal.mac.runtime.journal.child.breaker.tripped = 你的 journal 在一分钟内意外停止了好几次
 
-journal.mac.runtime.journal.child.containment.unresolved = 你的 journal 已停止，而且并非它的全部进程都能被确认已关闭
+journal.mac.runtime.journal.child.containment.unresolved = 你的 journal 已停止运行，但无法确认它的所有进程都已退出。
 
 journal.mac.runtime.journal.drive.cannot.run = 你的 journal 无法在这个磁盘上运行，因为这个磁盘无法按你的 journal 需要的方式保存文件。为你的 journal 使用 mac 格式的磁盘。
 
@@ -282,7 +282,7 @@ journal.mac.settings.copy = 复制
 
 journal.mac.settings.couldn.t.copy.select.the.text.and.copy.it = 无法复制。选中文本再复制。
 
-journal.mac.settings.disk.used = 已用磁盘
+journal.mac.settings.disk.used = 已用磁盘空间
 
 journal.mac.settings.health = 运行状况
 
@@ -340,15 +340,15 @@ journal.mac.setup.continue.in.the.solstone.app = 在 { $product } 应用中继�
 
 journal.mac.setup.download.bytes = { $done } / { $total }
 
-journal.mac.setup.finish.in.browser.line = 你完成后，这个窗口会继续。
+journal.mac.setup.finish.in.browser.line = 在浏览器里完成设置后，此窗口会进入下一步。
 
 journal.mac.setup.finish.in.browser.title = 在你的浏览器里完成设置
 
-journal.mac.setup.folder.holds.another.journal = 这个文件夹与这台 mac 上的另一个 journal 重叠。选择另一个文件夹。
+journal.mac.setup.folder.holds.another.journal = 这个文件夹与这台 mac 上另一个 journal 的文件夹重叠。选择其他文件夹。
 
 journal.mac.setup.go.back.to.the.journal.in = 回到 { $path } 里的 journal
 
-journal.mac.setup.handoff.competing.setup = { $product } 应用已经在完成另一个首次设置。在那里完成它，或在这里打开这个 journal。
+journal.mac.setup.handoff.competing.setup = { $product } 应用正在完成另一次首次设置。在该应用中完成那次设置，或在此处打开这个 journal。
 
 journal.mac.setup.handoff.held.pairing = { $product } 应用已经连接到一个 journal。打开 { $product } 应用以更改这个连接，或在这里打开这个 journal。
 
@@ -362,7 +362,7 @@ journal.mac.setup.location.field = 存储位置
 
 journal.mac.setup.login.item.change.failed = 无法更改登录时启动。
 
-journal.mac.setup.login.item.unavailable = 从此应用位置无法使用登录时启动。
+journal.mac.setup.login.item.unavailable = 应用位于当前位置时，无法启用登录时启动。
 
 journal.mac.setup.name.location.title = 我们在这台 mac 上创建你的 journal
 
@@ -382,7 +382,7 @@ journal.mac.setup.set.up.solstone = 设置 { $product }
 
 journal.mac.setup.setup.progress.not.saved = 无法保存首次设置的进度。
 
-journal.mac.setup.setup.subtitle = 这可能需要一分钟。
+journal.mac.setup.setup.subtitle = 这可能需要一点时间。
 
 journal.mac.setup.setup.title = 正在设置你的 journal
 
@@ -394,11 +394,11 @@ journal.mac.setup.step.progress = 第 { $step } 步，共 7 步
 
 journal.mac.setup.the.solstone.app = { $product } 应用
 
-journal.mac.setup.the.solstone.app.description = 在这台 mac 上运行。你的麦克风、屏幕和电脑声音各自保持关闭，直到你打开它们。
+journal.mac.setup.the.solstone.app.description = 在这台 mac 上运行。麦克风、屏幕和电脑声音这三个来源会各自保持关闭，直到你打开相应的来源。
 
 journal.mac.setup.thinking = 思考
 
-journal.mac.setup.thinking.description = 帮助你的 journal 理解它留着的内容。你可以在首次设置期间或之后，选择思考在哪里进行。
+journal.mac.setup.thinking.description = 帮助你的 journal 理解它留着的内容。你可以在首次设置时选择在哪里进行思考，也可以稍后再选。
 
 journal.mac.setup.thinking.failed = 无法完成这一步。重试。
 
@@ -408,17 +408,17 @@ journal.mac.setup.what.this.sets.up = 这次要设置的内容
 
 journal.mac.setup.what.this.sets.up.journal = 它在这台 mac 上，并留着进入它的一切。
 
-journal.mac.setup.where.does.thinking.happen = 思考发生在哪里？
+journal.mac.setup.where.does.thinking.happen = 在哪里进行思考？
 
-journal.mac.setup.where.does.thinking.happen.description = 无论你怎么选，你的 journal 都留在这台 mac 上。这只决定思考发生在哪里。
+journal.mac.setup.where.does.thinking.happen.description = 无论你怎么选，你的 journal 都留在这台 mac 上。这个选项只决定在哪里进行思考。
 
 journal.mac.setup.where.your.journal.lives = 你的 journal 所在的位置
 
-journal.mac.setup.where.your.journal.lives.description = 你的 journal 留着的一切都在这个文件夹里，在这台 mac 上。
+journal.mac.setup.where.your.journal.lives.description = 你的 journal 留着的内容都保存在这台 mac 的这个文件夹里。
 
 journal.mac.setup.your.journal = 你的 journal
 
-journal.mac.updates.deferred = 你的 journal 的更新会在你的 journal 就绪后继续。
+journal.mac.updates.deferred = journal 就绪后会继续更新。
 
 journal.mac.updates.ready.to.install = journal 应用 { $version } 已下载，可以安装了。
 

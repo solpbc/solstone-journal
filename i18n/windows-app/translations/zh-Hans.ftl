@@ -4,7 +4,7 @@ journal.windows.admin.terminal = 打开终端
 
 journal.windows.adopt.landing.line = 什么都没有移动。你的 journal 一直都在这里。
 
-journal.windows.backup.line = 备份让你的 journal 保持安全。从你的 journal 设置它。
+journal.windows.backup.line = 备份可保护你的 journal。前往你的 journal 设置备份。
 
 journal.windows.backup.title = 备份
 
@@ -12,7 +12,7 @@ journal.windows.brand = solstone
 
 journal.windows.browser.failed = 你的浏览器没有打开。
 
-journal.windows.browser.line = 你完成后，这个窗口会继续。
+journal.windows.browser.line = 在浏览器里完成设置后，此窗口会进入下一步。
 
 journal.windows.browser.title = 在你的浏览器里完成设置
 
@@ -56,7 +56,7 @@ journal.windows.devices.peer = 另一个 journal
 
 journal.windows.devices.title = 设备
 
-journal.windows.disk.used = 已用磁盘
+journal.windows.disk.used = 已用磁盘空间
 
 journal.windows.display.not.running = 未在运行
 
@@ -78,13 +78,13 @@ journal.windows.error.boot.parameter = task_installed 必须是布尔值
 
 journal.windows.error.cli.no.reason = journal 没有说明原因
 
-journal.windows.error.cli.run = 无法运行 { $command }: { $error }
+journal.windows.error.cli.run = 无法运行 { $command }：{ $error }
 
-journal.windows.error.download.changed = 这次下载不是屏幕上的那一次
+journal.windows.error.download.changed = 这次下载与屏幕上显示的不一致。
 
 journal.windows.error.flow.intent = 未知的流程意图 { $intent }
 
-journal.windows.error.folder.missing = 那个文件夹不在那里
+journal.windows.error.folder.missing = 找不到该文件夹
 
 journal.windows.error.folder.required = 选择你的 journal 所在的位置
 
@@ -128,17 +128,17 @@ journal.windows.error.runtime.missing = 这台 PC 缺少 Microsoft Edge WebView2
 
 journal.windows.error.setup.actions = 此构建中的原生首次设置操作不可用
 
-journal.windows.error.setup.copy = 无效的首次设置文案 JSON: { $error }
+journal.windows.error.setup.copy = 首次设置文案的 JSON 无效：{ $error }
 
 journal.windows.error.setup.sequence = 此构建中的首次设置顺序不可用
 
-journal.windows.error.setup.start = 无法开始首次设置: { $error }
+journal.windows.error.setup.start = 无法开始首次设置：{ $error }
 
 journal.windows.error.setup.state = 无法读取 journal 的首次设置状态
 
 journal.windows.error.setup.unfinished = 首次设置没有完成
 
-journal.windows.error.setup.wait = 首次设置没有完成: { $error }
+journal.windows.error.setup.wait = 首次设置没有完成：{ $error }
 
 journal.windows.error.shell.open = windows 无法打开 { $target }
 
@@ -152,7 +152,7 @@ journal.windows.error.status.schema = 意外的状态模式 { $schema }
 
 journal.windows.error.step.save = 无法保存这一步。再试一次。
 
-journal.windows.error.terminal.open = 无法打开终端: { $error }
+journal.windows.error.terminal.open = 无法打开终端：{ $error }
 
 journal.windows.error.thinking.choice = 未知的思考选项
 
@@ -172,15 +172,15 @@ journal.windows.journal.found = 已找到 journal
 
 journal.windows.last.seen = 上次见到 { $relative }
 
-journal.windows.last.seen.just.now = 上次出现刚刚
+journal.windows.last.seen.just.now = 上次出现：刚刚
 
-journal.windows.last.seen.just.now.paired = 上次出现刚刚 · 已配对 { $date }
+journal.windows.last.seen.just.now.paired = 上次出现：刚刚 · 配对时间：{ $date }
 
-journal.windows.last.seen.paired = 上次出现 { $relative } · 已配对 { $date }
+journal.windows.last.seen.paired = 上次出现 { $relative } · 配对时间：{ $date }
 
-journal.windows.last.seen.unknown = 上次出现未知
+journal.windows.last.seen.unknown = 上次出现时间未知
 
-journal.windows.last.seen.unknown.paired = 上次出现未知 · 已配对 { $date }
+journal.windows.last.seen.unknown.paired = 上次出现时间未知 · 配对时间：{ $date }
 
 journal.windows.link.expired.body = 打开新的配对链接来配对设备。
 
@@ -236,7 +236,7 @@ journal.windows.network.open.until.windows = 在“你网络上的智能体”�
 
 journal.windows.never.connected = 从未连接
 
-journal.windows.never.connected.paired = 从未连接 · 已配对 { $date }
+journal.windows.never.connected.paired = 从未连接 · 配对时间：{ $date }
 
 journal.windows.open.backup = 打开备份
 
@@ -258,11 +258,11 @@ journal.windows.paired.heading = “{ $label }”现在能连上你的 journal
 
 journal.windows.paired.heading.unnamed = 一台新设备现在能连上你的 journal
 
-journal.windows.paired.note = 在那台设备上，检查它显示的是不是同一个标记，然后在那里回答。不是你配对的？
+journal.windows.paired.note = 确认那台设备显示的是同一个标记，然后在那台设备上回答。不是你配对的？
 
-journal.windows.paired.note.anywhere = 在那台设备上，检查它显示的是不是同一个标记，然后在那里回答。它可以从任何地方连上你的 journal。不是你配对的？
+journal.windows.paired.note.anywhere = 确认那台设备显示的是同一个标记，然后在那台设备上回答。这台设备可以从任何地方连上你的 journal。不是你配对的？
 
-journal.windows.paired.note.this.pc = 如果 solstone 应用询问，就检查它显示的是不是同一个标记，然后在那里回答。不是你配对的？
+journal.windows.paired.note.this.pc = 如果 solstone 应用提示确认，先核对应用显示的是同一个标记，再在应用中回答。不是你配对的？
 
 journal.windows.paired.remove.failed = 无法解除这台设备的配对。重试，或在设备里移除它。
 
@@ -280,9 +280,9 @@ journal.windows.pairing.instructions = 扫描这个码，或在要添加的设�
 
 journal.windows.pairing.opening = 正在打开配对…
 
-journal.windows.pairing.this.pc = 此配对链接只适用于这台 PC 上的 solstone 应用。它已复制，所以把它粘贴到 solstone 应用里来配对。
+journal.windows.pairing.this.pc = 这个配对链接仅适用于这台 PC 上的 solstone 应用。链接已复制，将它粘贴到 solstone 应用中即可配对。
 
-journal.windows.pairing.this.pc.copy = 此配对链接只适用于这台 PC 上的 solstone 应用。复制它，然后粘贴到 solstone 应用里来配对。
+journal.windows.pairing.this.pc.copy = 这个配对链接仅适用于这台 PC 上的 solstone 应用。复制链接，然后粘贴到 solstone 应用中进行配对。
 
 journal.windows.panes.backup = 备份
 
@@ -320,7 +320,7 @@ journal.windows.run.state.link = 运行状态 →
 
 journal.windows.setup.app.term = solstone 应用
 
-journal.windows.setup.app.text = 在这台 PC 上运行。你的麦克风、屏幕和电脑声音各自保持关闭，直到你打开它们。
+journal.windows.setup.app.text = 在这台 PC 上运行。麦克风、屏幕和电脑声音这三个来源会各自保持关闭，直到你打开相应的来源。
 
 journal.windows.setup.band = 你的 journal
 
@@ -328,13 +328,13 @@ journal.windows.setup.fits.title = 这次要设置的内容
 
 journal.windows.setup.folder.label = journal 文件夹
 
-journal.windows.setup.folder.text = 你的 journal 保存的一切都留在这个文件夹里，在这台 PC 上。
+journal.windows.setup.folder.text = 你的 journal 保存的内容都留在这台 PC 的这个文件夹里。
 
 journal.windows.setup.folder.title = 你的 journal 所在的位置
 
 journal.windows.setup.journal.term = 你的 journal
 
-journal.windows.setup.journal.text = 在这台 PC 上，并保存进入它的一切。
+journal.windows.setup.journal.text = 位于这台 PC 上，保存进入其中的所有内容。
 
 journal.windows.setup.local.desc = 模型请求留在这台 PC 上。继续会开始下载。
 
@@ -348,15 +348,15 @@ journal.windows.setup.step = 第 { $n } 步，共 8 步
 
 journal.windows.setup.stopped = 首次设置在完成前停止了。
 
-journal.windows.setup.subtitle = 这可能需要一分钟。
+journal.windows.setup.subtitle = 这可能需要一点时间。
 
-journal.windows.setup.thinking.lead = 无论你怎么选，你的 journal 都留在这台 PC 上。这只决定思考发生在哪里。
+journal.windows.setup.thinking.lead = 无论你怎么选，你的 journal 都留在这台 PC 上。这个选项只决定在哪里进行思考。
 
 journal.windows.setup.thinking.term = 思考
 
-journal.windows.setup.thinking.text = 帮助你的 journal 理解它留着的内容。你可以在首次设置期间或之后，选择思考在哪里进行。
+journal.windows.setup.thinking.text = 帮助你的 journal 理解它留着的内容。你可以在首次设置时选择在哪里进行思考，也可以稍后再选。
 
-journal.windows.setup.thinking.title = 思考发生在哪里？
+journal.windows.setup.thinking.title = 在哪里进行思考？
 
 journal.windows.setup.title = 正在设置你的 journal
 
@@ -424,17 +424,17 @@ journal.windows.updates.checking.with.downloaded = 版本 { $downloaded } 已下
 
 journal.windows.updates.day = 每天
 
-journal.windows.updates.deferral.metered = 此连接是按流量计费的，所以下载在等待。
+journal.windows.updates.deferral.metered = 当前是按流量计费的连接，因此下载暂缓。
 
-journal.windows.updates.deferral.restricted = 此连接不允许后台下载，所以下载在等待。
+journal.windows.updates.deferral.restricted = 当前连接不允许后台下载，因此下载暂缓。
 
-journal.windows.updates.deferral.roaming = 此连接正在漫游，所以下载在等待。
+journal.windows.updates.deferral.roaming = 当前连接处于漫游状态，因此下载暂缓。
 
-journal.windows.updates.deferral.unknown = 尚未确认该连接允许后台下载，所以下载在等待。
+journal.windows.updates.deferral.unknown = 尚不确定当前连接是否允许后台下载，因此下载暂缓。
 
 journal.windows.updates.download = 下载
 
-journal.windows.updates.downloading.retains.downloaded = 版本 { $downloaded } 会保持已下载，直到新的下载完成。
+journal.windows.updates.downloading.retains.downloaded = 在新版本下载完成之前，已下载的 { $downloaded } 版本会保留。
 
 journal.windows.updates.downloading.title = 正在下载 { $target }
 
@@ -446,7 +446,7 @@ journal.windows.updates.failure.check.title = 检查失败
 
 journal.windows.updates.failure.download.body = 下载没有完成。
 
-journal.windows.updates.failure.download.retained.body = 下载没有完成。版本 { $downloaded } 仍然已下载。
+journal.windows.updates.failure.download.retained.body = 下载没有完成。已下载的 { $downloaded } 版本仍会保留。
 
 journal.windows.updates.failure.download.title = 下载失败
 
