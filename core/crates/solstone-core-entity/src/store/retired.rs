@@ -490,7 +490,7 @@ pub fn hidden_participation_ids_for_live(
     for (dir, entity) in live {
         let eid = &entity.id;
         let val = &entity.value;
-        let blocked = val.get("blocked").and_then(Value::as_bool).unwrap_or(false);
+        let blocked = entity.is_blocked();
         let is_principal = crate::identity_is_principal(val);
         let kind = val
             .get("type")
