@@ -22,7 +22,7 @@ journal.cli.journal.archive.encode.writer = आर्काइव लिखन�
 
 journal.cli.journal.archive.export.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने जर्नल की { $token_zip } बनाएँ, जिसमें सेटिंग्स और क्रेडेंशियल भी हों।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनाए जा सकने वाले इंडेक्स और कैश, लॉक और अस्थायी फ़ाइलें शामिल नहीं होतीं।{ $line_break }तारीख़ का फ़िल्टर लगाने पर सिर्फ़ चुने गए दिन शामिल होते हैं।
 
-journal.cli.journal.archive.export.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने जर्नल की ऐसी { $token_zip } बनाएँ जिसे दूसरी जगह ले जा सकें। इसमें सेटिंग्स और क्रेडेंशियल भी होते हैं।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनाए जा सकने वाले खोज इंडेक्स, कैश, लॉक फ़ाइलें और अस्थायी फ़ाइलें शामिल नहीं होतीं।{ $line_break }{ $flag_without_processed_media } से प्रोसेस किया गया ऑडियो और वीडियो (इंपोर्ट किया गया ऑडियो भी) शामिल नहीं होते। बातचीत का टेक्स्ट, सारांश, फ़ोटो, मीडिया के अलावा इंपोर्ट, रखी गई इंपोर्ट की मूल प्रतियाँ और ऐसा मीडिया जिसकी प्रोसेसिंग नहीं हुई या विफल रही, शामिल रहते हैं।{ $line_break }तारीख़ का फ़िल्टर लगाने पर सिर्फ़ चुने हुए दिन शामिल होते हैं (सेटिंग्स, क्रेडेंशियल, पहचानी गई इकाइयाँ, पहलू या इंपोर्ट शामिल नहीं होते)।
+journal.cli.journal.archive.export.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सेटिंग्स और क्रेडेंशियल सहित अपने जर्नल की ऐसी { $token_zip } बनाएँ जिसे दूसरी जगह ले जा सकें।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनने वाले खोज इंडेक्स, कैश, लॉक और अस्थायी फ़ाइलें बाहर रहती हैं।{ $line_break }{ $flag_without_processed_media } से प्रोसेस हुआ ऑडियो व वीडियो (इंपोर्ट ऑडियो सहित) बाहर रहते हैं, पर बातचीत का टेक्स्ट, सारांश, फ़ोटो, गैर-मीडिया इंपोर्ट, रखी गई इंपोर्ट की मूल प्रतियाँ और बिना प्रोसेस या विफल मीडिया शामिल रहते हैं।{ $line_break }तारीख़ फ़िल्टर से सिर्फ़ चुने दिन शामिल होते हैं (सेटिंग्स, क्रेडेंशियल, पहचानी गई इकाइयाँ, पहलू या इंपोर्ट नहीं)।
 
 journal.cli.journal.archive.exports.unsafe = एक्सपोर्ट की डायरेक्टरी असुरक्षित है: { $path }
 
@@ -136,8 +136,8 @@ journal.cli.journal.archive.import.hidden.target = यह जर्नल नह
 
 journal.cli.journal.archive.import.hidden.warning =
     { $days ->
-        [one] आर्काइव में 1 दिन के लिए शरीर का डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
-       *[other] आर्काइव में { $days } दिन का शारीरिक डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
+        [one] आर्काइव में 1 दिन का शरीर का डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
+       *[other] आर्काइव में { $days } दिनों का शरीर का डेटा छिपाया गया था, इसलिए वह इस जर्नल में भी छिपा है। शरीर पेज पर उसे फिर दिखा सकते हैं।
     }
 
 journal.cli.journal.archive.import.invalid = अमान्य आर्काइव { $path }: { $detail }
@@ -152,7 +152,7 @@ journal.cli.journal.archive.import.log = { $path } पर फ़ैसलों 
 
 journal.cli.journal.archive.import.magic = आर्काइव का मैजिक नंबर पहचाना नहीं गया
 
-journal.cli.journal.archive.import.marker = आर्काइव की सामग्री प्रकाशित होने के बाद डेटा स्ट्रीम का मार्कर अपडेट नहीं हो सका: { $detail }। प्रकाशित सामग्री वापस नहीं ली गई।
+journal.cli.journal.archive.import.marker = आर्काइव की सामग्री प्रकाशित होने के बाद डेटा स्ट्रीम का संकेतक अपडेट नहीं हो सका: { $detail }। प्रकाशित सामग्री वापस नहीं ली गई।
 
 journal.cli.journal.archive.import.merge = { $path } पर इंपोर्ट की सामग्री नहीं मिल सकी: { $detail }
 
@@ -160,7 +160,7 @@ journal.cli.journal.archive.import.missing = आर्काइव नहीं 
 
 journal.cli.journal.archive.import.name = पाथ का नाम { $token_utf_8 } में नहीं है या मौजूद नहीं है
 
-journal.cli.journal.archive.import.owner = लॉक रखने वाली प्रक्रिया की प्रतीक्षा करें, या { $path } पर मालिक का सिर्फ़ वही मेटाडेटा जाँचें या हटाएँ जिसके पुराने पड़ने की पुष्टि हो चुकी है
+journal.cli.journal.archive.import.owner = लॉक धारक की प्रतीक्षा करें या { $path } पर मालिक का सिर्फ़ पुष्ट पुराना मेटाडेटा जाँचें या हटाएँ
 
 journal.cli.journal.archive.import.path.encoding = { $path } में { $token_utf_8 } नहीं है
 
@@ -294,8 +294,8 @@ journal.cli.journal.archive.skipped.symlinks =
 
 journal.cli.journal.archive.skipped.symlinks.more =
     { $more ->
-        [one] नोट: { $count } सिमलिंक छोड़े गए ({ $paths }, और { $more })। एक्सपोर्ट में सिमलिंक के लक्ष्य तक नहीं जाते।
-       *[other] नोट: { $count } सिमलिंक छोड़े गए ({ $paths }, और { $more })। एक्सपोर्ट में सिमलिंक के लक्ष्य तक नहीं जाते।
+        [one] नोट: { $count } सिमलिंक छोड़े गए ({ $paths }, और { $more } अन्य)। एक्सपोर्ट में सिमलिंक के लक्ष्य तक नहीं जाते।
+       *[other] नोट: { $count } सिमलिंक छोड़े गए ({ $paths }, और { $more } अन्य)। एक्सपोर्ट में सिमलिंक के लक्ष्य तक नहीं जाते।
     }
 
 journal.cli.journal.archive.source.budget = जर्नल रूट { $path } समर्थित नहीं है: आर्काइव का मूल सूची की समर्थित सीमा से बड़ा है
@@ -582,7 +582,7 @@ journal.cli.journal.facet.doctor.link.unreadable = { $facet }: फ़ोल्�
 
 journal.cli.journal.facet.doctor.link.unreadable.check = { $facet }: फ़ोल्डर { $folders } का एक लिंक पढ़ा या इस्तेमाल नहीं किया जा सकता। { $fix_flag } उसे जैसे का तैसा छोड़ देता है।
 
-journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: फ़ोल्डर { $folders } का एक लिंक पढ़ा या इस्तेमाल नहीं किया जा सकता ({ $fix_flag } यह पता नहीं लगा सकता कि लिंक किस पहचानी गई इकाई का है, इसलिए उसे छोड़ देता है)
+journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: फ़ोल्डर { $folders } का एक लिंक पढ़ा या इस्तेमाल नहीं हो सकता ({ $fix_flag } पता नहीं लगा सकता कि वह किस पहचानी गई इकाई का है, इसलिए छोड़ देता है)
 
 journal.cli.journal.facet.doctor.links.check = पहचानी गई इकाइयों के ठीक किए जाने वाले लिंक (जिन्हें ठीक कर सकते हैं उनके लिए { $fix_flag } के साथ चलाएँ):
 
@@ -636,7 +636,7 @@ journal.cli.journal.facet.doctor.references.command = किसी एक तक
 
 journal.cli.journal.facet.doctor.references.failed = संदर्भों का स्कैन विफल: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = खंडों में इन पहलुओं के नाम हैं। ये पहलू मौजूद नहीं हैं और इनके नाम इस्तेमाल से हटाए गए के तौर पर दर्ज नहीं हैं। सिर्फ़ चुने हुए पहलुओं तक सीमित एजेंट इस सामग्री को नहीं देख सकते। बाकी सभी इसे देख सकते हैं:
+journal.cli.journal.facet.doctor.references.missing = खंडों में इन पहलुओं के नाम हैं जो मौजूद नहीं हैं और इस्तेमाल से हटाए गए भी दर्ज नहीं हैं। सिर्फ़ चुने पहलुओं तक सीमित एजेंट यह सामग्री नहीं देख सकते; बाकी सभी देख सकते हैं:
 
 journal.cli.journal.facet.doctor.registered.none = बिना रजिस्ट्रेशन वाला कोई पहलू दर्ज नहीं किया गया।
 
@@ -646,7 +646,7 @@ journal.cli.journal.facet.doctor.repair.failed = इस्तेमाल से
 
 journal.cli.journal.facet.doctor.repaired.count =
     { $repaired ->
-        [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। खोज अपडेट हो रहा है।
+        [one] बिना रजिस्ट्रेशन वाला { $repaired } पहलू ठीक हुआ। खोज अपडेट हो रहा है।
        *[other] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। खोज अपडेट हो रहा है।
     }
 
@@ -657,11 +657,11 @@ journal.cli.journal.facet.doctor.repairs.failed = एक या ज़्या�
 journal.cli.journal.facet.doctor.repairs.failed.count =
     { $repaired ->
         [one] { $failed_orphans ->
-            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए और { $failed_orphans } ठीक नहीं हो सके। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
+            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए और { $failed_orphans } ठीक नहीं हो सका। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
            *[other] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए और { $failed_orphans } ठीक नहीं हो सके। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
         }
        *[other] { $failed_orphans ->
-            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए और { $failed_orphans } ठीक नहीं हो सके। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
+            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए और { $failed_orphans } ठीक नहीं हो सका। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
            *[other] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए और { $failed_orphans } ठीक नहीं हो सके। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
         }
     }
@@ -669,11 +669,11 @@ journal.cli.journal.facet.doctor.repairs.failed.count =
 journal.cli.journal.facet.doctor.repairs.maintenance.count =
     { $repaired ->
         [one] { $merges ->
-            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। { $merges } मिलान लागू हुए, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
-           *[other] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। { $merges } मिलान लागू हुए, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
+            [one] बिना रजिस्ट्रेशन वाला { $repaired } पहलू ठीक हुआ। { $merges } मिलान लागू हुआ, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
+           *[other] बिना रजिस्ट्रेशन वाला { $repaired } पहलू ठीक हुआ। { $merges } मिलान लागू हुए, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
         }
        *[other] { $merges ->
-            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। { $merges } मिलान लागू हुए, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
+            [one] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। { $merges } मिलान लागू हुआ, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
            *[other] बिना रजिस्ट्रेशन वाले { $repaired } पहलू ठीक हुए। { $merges } मिलान लागू हुए, लेकिन उसके बाद रखरखाव विफल रहा। ऊपर "लागू हो चुके मिलान के रखरखाव में विफलताएँ" देखें। इंडेक्स रीफ़्रेश करने के लिए '{ $rescan_command }' चलाएँ।
         }
     }
@@ -796,12 +796,12 @@ journal.cli.journal.facet.merge.preview.fields = पहचानी गई इ�
 
 journal.cli.journal.facet.merge.preview.files = दोनों पहलुओं में मौजूद वे फ़ाइलें जिन्हें मिला नहीं सकते। '{ $destination }' अपनी प्रति रखेगा, और '{ $source }' की प्रति ट्रैश में जाएगी:
 
-journal.cli.journal.facet.merge.preview.heading = यह बिना बदलाव के चलाकर देखा गया। कोई बदलाव नहीं हुआ। '{ $source }' को '{ $destination }' में मिलाने पर ये चीज़ें चली जाएँगी:
+journal.cli.journal.facet.merge.preview.heading = बिना बदलाव चलाकर देखा, कोई बदलाव नहीं हुआ। '{ $source }' को '{ $destination }' में मिलाने पर ये चीज़ें चली जाएँगी:
 
 journal.cli.journal.facet.merge.preview.notes =
     { $count ->
         [one] { $count } नोट को मौजूदा नोटों के बाद नया नंबर मिलेगा।
-       *[other] { $count } नोट को मौजूदा नोटों के बाद नया नंबर मिलेगा।
+       *[other] { $count } नोटों को मौजूदा नोटों के बाद नया नंबर मिलेगा।
     }
 
 journal.cli.journal.facet.merge.preview.records = एक ही ID वाला अलग रिकॉर्ड रखे जाने के कारण छोड़े जाने वाले रिकॉर्ड (पहले '{ $destination }' पढ़ा जाता है, और हर ID का पहला रिकॉर्ड रखा जाता है):
@@ -856,7 +856,7 @@ journal.cli.journal.facet.record.malformed.activity = { $path } की लाइ
 
 journal.cli.journal.facet.record.malformed.observation = { $source } की लाइन { $line } पर देखे गए विवरण का फ़ॉर्मैट गलत है: { $reason }
 
-journal.cli.journal.facet.record.marker.invalid = पहलू में पहचानी गई इकाइयों के लिंक ठीक होने का मार्कर खाली है या उसका फ़ॉर्मैट गलत है: { $path }
+journal.cli.journal.facet.record.marker.invalid = पहलू में पहचानी गई इकाइयों के लिंक ठीक होने का संकेतक खाली है या उसका फ़ॉर्मैट गलत है: { $path }
 
 journal.cli.journal.facet.record.minimum = '{ $facet }' ही एकमात्र चालू पहलू है। जर्नल कम से कम एक पहलू चालू रखता है।
 
@@ -1268,7 +1268,7 @@ journal.cli.journal.indexer.migration.mtime = खंड के समेकि�
 
 journal.cli.journal.indexer.migration.retained = खंड के समेकित डेटा को नए फ़ॉर्मैट में ले जाते समय { $rel } रखा गया: { $error }
 
-journal.cli.journal.indexer.migration.unclassified = खंड के समेकित डेटा को नए फ़ॉर्मैट में ले जाते समय { $rel_segment } रखा गया: प्रोसेसिंग के काम की Markdown का वर्ग तय नहीं है: { $rel }
+journal.cli.journal.indexer.migration.unclassified = खंड का समेकित डेटा नए फ़ॉर्मैट में ले जाते समय { $rel_segment } रखा गया: प्रोसेसिंग के काम की अवर्गीकृत Markdown: { $rel }
 
 journal.cli.journal.indexer.original.incomplete = { $rel } की याद की मूल प्रति अधूरी है: { $state }
 
@@ -1326,7 +1326,7 @@ journal.cli.journal.indexer.query.prompt = खोजें>
 
 journal.cli.journal.indexer.query.showing =
     { $total ->
-        [one] { $total } में से { $first }-{ $last } नतीजे दिख रहे हैं
+        [one] { $total } में से { $first }-{ $last } नतीजा दिख रहा है
        *[other] { $total } में से { $first }-{ $last } नतीजे दिख रहे हैं
     }
 
@@ -1364,13 +1364,13 @@ journal.cli.journal.indexer.scan.edge.skip = { $rel } के लिंक नह
 
 journal.cli.journal.indexer.scan.failed =
     { $indexed ->
-        [one] { $indexed } फ़ाइल इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं, { $failed } विफल
-       *[other] { $indexed } फ़ाइल इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं, { $failed } विफल
+        [one] { $indexed } फ़ाइलें इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं, { $failed } विफल
+       *[other] { $indexed } फ़ाइलें इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं, { $failed } विफल
     }
 
 journal.cli.journal.indexer.scan.failure =
     { $failed ->
-        [one] { $command }: { $failed } अपडेट इंडेक्स में नहीं जोड़े जा सके। ऊपर की चेतावनियाँ देखें।
+        [one] { $command }: { $failed } अपडेट इंडेक्स में नहीं जोड़ा जा सका। ऊपर की चेतावनियाँ देखें।
        *[other] { $command }: { $failed } अपडेट इंडेक्स में नहीं जोड़े जा सके। ऊपर की चेतावनियाँ देखें।
     }
 
@@ -1380,14 +1380,14 @@ journal.cli.journal.indexer.scan.mtime = { $rel } का mtime पढ़ना �
 
 journal.cli.journal.indexer.scan.retained =
     { $count ->
-        [one] हल्के स्कैन ने दिन { $day } की { $count } पुरानी पंक्तियाँ रखीं। उस दिन की कोई फ़ाइल नहीं मिली। इन्हें हटाने के लिए { $full_flag } के साथ फिर चलाएँ।
+        [one] हल्के स्कैन ने दिन { $day } की { $count } पुरानी पंक्ति रखी। उस दिन की कोई फ़ाइल नहीं मिली। इसे हटाने के लिए { $full_flag } के साथ फिर चलाएँ।
        *[other] हल्के स्कैन ने दिन { $day } की { $count } पुरानी पंक्तियाँ रखीं। उस दिन की कोई फ़ाइल नहीं मिली। इन्हें हटाने के लिए { $full_flag } के साथ फिर चलाएँ।
     }
 
 journal.cli.journal.indexer.scan.summary =
     { $indexed ->
-        [one] { $indexed } फ़ाइल इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं
-       *[other] { $indexed } फ़ाइल इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं
+        [one] { $indexed } फ़ाइलें इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं
+       *[other] { $indexed } फ़ाइलें इंडेक्स में जोड़ी गईं, { $removed } हटाई गईं, { $skipped } छोड़ी गईं
     }
 
 journal.cli.journal.indexer.speaker.duplicate = { $composite_id } के वक्ता के लिंक वाली बातचीत के टेक्स्ट में { $field } { $sentence } दोहराया गया है
@@ -1432,11 +1432,11 @@ journal.cli.journal.indexer.store.original = { $path } पर याद की �
 
 journal.cli.journal.indexer.store.outside = फ़ाइल जर्नल डायरेक्टरी के बाहर है: { $path }
 
-journal.cli.journal.indexer.stream.json = { $path } के डेटा स्ट्रीम मार्कर का { $syntax } विफल: { $error }
+journal.cli.journal.indexer.stream.json = { $path } के डेटा स्ट्रीम संकेतक का { $syntax } विफल: { $error }
 
-journal.cli.journal.indexer.stream.path = खंड { $rel_segment } के डेटा स्ट्रीम मार्कर का पाथ नहीं मिला: { $error }
+journal.cli.journal.indexer.stream.path = खंड { $rel_segment } के डेटा स्ट्रीम संकेतक का पाथ नहीं मिला: { $error }
 
-journal.cli.journal.indexer.stream.read = { $path } का डेटा स्ट्रीम मार्कर पढ़ना विफल: { $error }
+journal.cli.journal.indexer.stream.read = { $path } का डेटा स्ट्रीम संकेतक पढ़ना विफल: { $error }
 
 journal.cli.journal.indexer.warning = चेतावनी: { $warning }
 
@@ -1618,7 +1618,7 @@ journal.cli.sol.call.transcripts.tag.owner = { $marker } इस पर कार
 
 journal.cli.sol.call.transcripts.total.days =
     { $count ->
-        [one] कुल: { $display_count } दिन जिनका डेटा मौजूद है
+        [one] कुल: { $display_count } दिन जिसका डेटा मौजूद है
        *[other] कुल: { $display_count } दिन जिनका डेटा मौजूद है
     }
 
@@ -1823,11 +1823,11 @@ journal.cli.sol.entities.observe.your.journal.already.holds.that = आपके 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities =
     { $quantity ->
         [one] { $entities_quantity ->
-            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक:
+            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाई के बीच { $edges } लिंक:
            *[other] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक:
         }
        *[other] { $entities_quantity ->
-            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक:
+            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाई के बीच { $edges } लिंक:
            *[other] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक:
         }
     }
@@ -1837,11 +1837,11 @@ journal.cli.sol.entities.overview.kinds = प्रकार: { $kinds }
 journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities =
     { $quantity ->
         [one] { $entities_quantity ->
-            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक (दिख रहे हैं: { $shown }):
+            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाई के बीच { $edges } लिंक (दिख रहे हैं: { $shown }):
            *[other] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक (दिख रहे हैं: { $shown }):
         }
        *[other] { $entities_quantity ->
-            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक (दिख रहे हैं: { $shown }):
+            [one] नेटवर्क का सार: { $entities } पहचानी गई इकाई के बीच { $edges } लिंक (दिख रहे हैं: { $shown }):
            *[other] नेटवर्क का सार: { $entities } पहचानी गई इकाइयों के बीच { $edges } लिंक (दिख रहे हैं: { $shown }):
         }
     }
@@ -2100,7 +2100,7 @@ journal.cli.sol.help.command.body.day = एक दिन के लिए इं
 
 journal.cli.sol.help.command.body.status = इंपोर्ट किए गए शरीर के डेटा की स्थिति दिखाएँ।
 
-journal.cli.sol.help.command.body.window = एक समयावधि के लिए इंपोर्ट किए गए शारीरिक डेटा का संदर्भ दिखाएँ।
+journal.cli.sol.help.command.body.window = एक समयावधि के लिए इंपोर्ट किए गए शरीर के डेटा का संदर्भ दिखाएँ।
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = पहचानी गई इकाइयों को मिलाने के दर्ज प्रस्ताव का प्रीव्यू देखें या उसे स्वीकार करें।
 
@@ -2178,7 +2178,7 @@ journal.cli.sol.help.command.journal.facet.delete = पहलू और उस�
 
 journal.cli.sol.help.command.journal.facet.mute = पहलू म्यूट करें (डिफ़ॉल्ट सूचियों से छिपाएँ)।
 
-journal.cli.sol.help.command.journal.facet.rename = पहलू का नाम बदलें।{ $line_break }{ $line_break }{ $consent_flag } पहलू के ऑडिट लॉग में दर्ज करता है कि जर्नल के मालिक ने इसे मंज़ूरी दी।{ $line_break }एजेंट इसे तब देता है जब मालिक एजेंट के सुझाए बदलाव को मंज़ूरी देता है।{ $line_break }मालिक ने खुद बदलाव माँगा हो, तो एजेंट इसे नहीं देता। इससे नाम बदलने की कार्रवाई नहीं बदलती।
+journal.cli.sol.help.command.journal.facet.rename = पहलू का नाम बदलें।{ $line_break }{ $line_break }{ $consent_flag } पहलू के ऑडिट लॉग में दर्ज करता है कि जर्नल के मालिक ने इसे मंज़ूरी दी।{ $line_break }एजेंट इसे तब देता है जब मालिक उसके सुझाए बदलाव को मंज़ूरी दे,{ $line_break }न कि मालिक के खुद माँगे बदलाव पर। इससे नाम बदलने की कार्रवाई नहीं बदलती।
 
 journal.cli.sol.help.command.journal.facet.show = पहलू का सार दिखाएँ।
 
@@ -2198,13 +2198,13 @@ journal.cli.sol.help.command.journal.retention.config = डेटा रखन�
 
 journal.cli.sol.help.command.journal.retention.list = हटाने के लिए तैयार मूल मीडिया की सूची दिखाएँ।
 
-journal.cli.sol.help.command.journal.search = जर्नल के इंडेक्स में खोजें।{ $line_break }{ $line_break }पूरे सवाल के बजाय सामग्री से जुड़े 2-4 शब्द इस्तेमाल करें। सवाल में आने वाले{ $line_break }{ $example_terms } जैसे शब्द इस कीवर्ड/{ $bm25 } इंडेक्स में गैरज़रूरी नतीजे जोड़ते हैं। सिंटैक्स: किसी एक शब्द के लिए { $or_operator },{ $line_break }हूबहू टेक्स्ट के लिए उद्धरण में वाक्यांश और शुरुआत के मेल के लिए { $wildcard }।{ $line_break }{ $n_flag }/{ $limit_flag } हर दिन के नतीजों की अधिकतम संख्या है। नतीजे दिन के हिसाब से हैं,{ $line_break }सबसे नया दिन पहले, हर पेज पर अधिकतम 20 दिन। { $offset_flag } दिन छोड़ता है। { $d_flag }/{ $day_flag } एक तय{ $line_break }दिन चुनता है। इसे { $day_from_flag } या { $day_to_flag } के साथ इस्तेमाल नहीं कर सकते। अगर पूरे जर्नल में{ $line_break }बाकी फ़िल्टर (पहलू, एजेंट, डेटा स्ट्रीम, समय का समूह) के अंदर सभी शब्दों से कोई मेल न मिले, तो जवाब पर{ $line_break }{ $relaxed } का निशान लगता है। ऐसे नतीजे कम सटीक मेल हैं। यह तय तारीख़ का फ़िल्टर लगाने से पहले होता है,{ $line_break }इसलिए खाली दिन या सीमा का मतलब यह नहीं कि उन दिनों में शब्दों का ज़िक्र कभी नहीं हुआ। खोज को फैलाने के लिए{ $line_break }पहले शब्द कम करें, फिर { $or_operator }, फिर { $wildcard } इस्तेमाल करें। { $json_flag } से आउटपुट नहीं बदलता,{ $line_break }क्योंकि दोनों तरह से वह { $json } है।{ $line_break }किसी नतीजे का आखिरी बार इंडेक्स किया गया रूप `{ $command }` से पढ़ें। तीनों फ़ील्ड उसी नतीजे से कॉपी करें।{ $line_break }दिखने वाली ID को फ़ाइल पाथ के रूप में इस्तेमाल न करें।
+journal.cli.sol.help.command.journal.search = जर्नल इंडेक्स में खोजें।{ $line_break }{ $line_break }सवाल के बजाय सामग्री से जुड़े 2-4 शब्द लिखें; { $example_terms } जैसे सवालिया{ $line_break }शब्द इस कीवर्ड/{ $bm25 } इंडेक्स में शोर बढ़ाते हैं। सिंटैक्स: किसी एक शब्द के लिए { $or_operator },{ $line_break }सटीक टेक्स्ट के लिए कोट्स में वाक्यांश और उपसर्ग मेल के लिए { $wildcard }।{ $line_break }{ $n_flag }/{ $limit_flag } प्रतिदिन अधिकतम नतीजे हैं। नतीजे दिन के हिसाब से हैं,{ $line_break }नए पहले, हर पेज पर 20 दिन तक। { $offset_flag } दिन छोड़ता है। { $d_flag }/{ $day_flag } एक तय{ $line_break }दिन है, जिसे { $day_from_flag } या { $day_to_flag } के साथ नहीं दे सकते। अगर पूरे जर्नल में{ $line_break }बाकी फ़िल्टर (पहलू, एजेंट, डेटा स्ट्रीम, समय समूह) में सभी शब्दों से मेल न मिले, तो जवाब{ $line_break }{ $relaxed } चिह्नित होता है और नतीजे कमज़ोर होते हैं। यह जाँच तारीख़ फ़िल्टर से पहले होती है,{ $line_break }सो खाली दिन या सीमा का अर्थ यह नहीं कि वहाँ उन शब्दों का ज़िक्र नहीं। दायरा बढ़ाने को{ $line_break }पहले शब्द घटाएँ, फिर { $or_operator }, फिर { $wildcard }। { $json_flag } आउटपुट नहीं बदलता,{ $line_break }क्योंकि वह वैसे भी { $json } है।{ $line_break }किसी नतीजे का आखिरी इंडेक्स किया रूप `{ $command }` से पढ़ें। तीनों फ़ील्ड उसी से कॉपी करें;{ $line_break }दिखने वाली ID को फ़ाइल पाथ न मानें।
 
 journal.cli.sol.help.command.journal.storage.summary = जर्नल के स्टोरेज का सार दिखाएँ।
 
 journal.cli.sol.help.command.link.authorized.clients = हर अधिकृत क्लाइंट सर्टिफ़िकेट का फ़िंगरप्रिंट, लेबल और पिछली बार दिखने का समय दिखाएँ (सीधी सूची)।
 
-journal.cli.sol.help.command.link.confirm = निशान की पुष्टि की प्रतीक्षा कर रहे लिंक के लिए जर्नल का निशान पुष्ट करें
+journal.cli.sol.help.command.link.confirm = निशान की प्रतीक्षा कर रहे लिंक के लिए जर्नल के निशान की पुष्टि करें
 
 journal.cli.sol.help.command.link.join = छोटे कोड या जोड़ी बनाने के लिंक से एक { $solstone } से जुड़ें
 
@@ -2262,7 +2262,7 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = बोली क�
 
 journal.cli.sol.help.command.settings.transcribe.show = बोली को टेक्स्ट में बदलने के बैकएंड की कॉन्फ़िगरेशन दिखाएँ।
 
-journal.cli.sol.help.command.speakers.attribute.segment = एक खंड में वक्ता की पहचान (परतें 1-3) चलाएँ।{ $line_break }{ $line_break }हर वाक्य का वक्ता तय करने के लिए जर्नल के मालिक की पहचान, संरचना के संकेत{ $line_break }और आवाज़ की पहचान के नमूनों से मिलान इस्तेमाल करता है। चाहें तो { $labels_file } लिखता है{ $line_break }और आवाज़ की पहचान के ऐसे नमूने जोड़ता है जिनकी पहचान पर ज़्यादा भरोसा है।
+journal.cli.sol.help.command.speakers.attribute.segment = एक खंड में वक्ता की पहचान (परतें 1-3) चलाएँ।{ $line_break }{ $line_break }हर वाक्य का वक्ता तय करने को जर्नल के मालिक की पहचान, संरचना के संकेत{ $line_break }और आवाज़ की पहचान के नमूनों का मिलान उपयोग करता है। चाहें तो { $labels_file } लिखता है{ $line_break }और ज़्यादा भरोसे के आवाज़ की पहचान के नमूने जोड़ता है।
 
 journal.cli.sol.help.command.speakers.backfill = एम्बेडिंग वाले सभी खंडों में वक्ता की पहचान चलाएँ।{ $line_break }{ $line_break }आवाज़ की पहचान के नमूने धीरे-धीरे बनाने के लिए सबसे पुराने खंड पहले प्रोसेस होते हैं।{ $line_break }जिन खंडों में { $labels_file } पहले से है, उन्हें छोड़ देता है (फिर चलाना सुरक्षित है)।
 
@@ -2272,7 +2272,7 @@ journal.cli.sol.help.command.speakers.backfill.resume = वक्ता की �
 
 journal.cli.sol.help.command.speakers.backfill.status = वक्ता की पहचान के पिछले काम की स्थिति दिखाएँ।
 
-journal.cli.sol.help.command.speakers.bootstrap = एक वक्ता वाले खंडों से शुरुआती आवाज़ की पहचान के नमूने बनाएँ।{ $line_break }{ $line_break }पूरे जर्नल में ऐसे खंड खोजता है जिनकी { $speakers_file } में ठीक एक वक्ता है।{ $line_break }उन खंडों में मालिक के अलावा सभी एम्बेडिंग उसी वक्ता के हैं। उन्हें आवाज़ की पहचान के नमूने के तौर पर{ $line_break }सहेजते समय मालिक की आवाज़ का सेंट्रॉइड इस्तेमाल कर{ $line_break }मालिक का हिस्सा घटाता है।
+journal.cli.sol.help.command.speakers.bootstrap = एक वक्ता वाले खंडों से शुरुआती आवाज़ की पहचान के नमूने बनाएँ।{ $line_break }{ $line_break }पूरे जर्नल में ऐसे खंड खोजता है जिनकी { $speakers_file } में ठीक एक वक्ता है।{ $line_break }इनमें मालिक के अलावा सभी एम्बेडिंग उसी वक्ता के हैं। इन्हें आवाज़ की पहचान के नमूने के तौर पर{ $line_break }सहेजते समय मालिक की आवाज़ का सेंट्रॉइड इस्तेमाल कर{ $line_break }मालिक का हिस्सा घटाता है।
 
 journal.cli.sol.help.command.speakers.build.from.tags = हाथ से लगाए गए और जाँचे हुए मालिक के टैग से उनकी आवाज़ का सेंट्रॉइड बनाएँ।
 
@@ -2294,7 +2294,7 @@ journal.cli.sol.help.command.speakers.identify = मिले हुए अज�
 
 journal.cli.sol.help.command.speakers.identify.operation = वक्ता की पहचान की एक कार्रवाई दिखाएँ, जिसमें संवेदनशील जानकारी हटा दी गई है।
 
-journal.cli.sol.help.command.speakers.identify.operations = वक्ता की पहचान की वे कार्रवाइयाँ दिखाएँ, जिनमें संवेदनशील जानकारी हटा दी गई है।
+journal.cli.sol.help.command.speakers.identify.operations = वक्ता की पहचान की वे कार्रवाइयाँ दिखाएँ जिनसे संवेदनशील भाग हटा है।
 
 journal.cli.sol.help.command.speakers.identify.undo = वक्ता की पहचान की लागू की गई कार्रवाई वापस लें।
 
@@ -2308,21 +2308,21 @@ journal.cli.sol.help.command.speakers.owner.ready = जाँचें कि �
 
 journal.cli.sol.help.command.speakers.presence = दिखाएँ कि मिले हुए अज्ञात आवाज़ समूह के आसपास कौन था।
 
-journal.cli.sol.help.command.speakers.propagate.correction = चुनी हुई सीमा में सुधार फैलाने का प्रीव्यू देखें या उसे लागू करें।{ $line_break }{ $line_break }इसे वापस लेने के लिए उसी सबकमांड में वक्ताओं की दोनों ID की जगह आपस में बदलें।
+journal.cli.sol.help.command.speakers.propagate.correction = चुनी हुई सीमा में सुधार फैलाने का प्रीव्यू देखें या उसे लागू करें।{ $line_break }{ $line_break }इसे वापस लेने के लिए उसी सबकमांड में वक्ताओं की दोनों ID आपस में बदलें।
 
 journal.cli.sol.help.command.speakers.rebuild.owner = हाथ से लगाए गए मौजूदा मालिक के टैग से उनकी आवाज़ का सेंट्रॉइड दोबारा बनाएँ।
 
 journal.cli.sol.help.command.speakers.reject.owner = दिखाई गई संभावित मालिक की आवाज़ के जनरेशन को अस्वीकार करें।
 
-journal.cli.sol.help.command.speakers.repair = { $person_type } से अलग वक्ताओं का गलत डेटा ठीक करें और उससे दोबारा न सीखें।{ $line_break }{ $line_break }पहचानों और आवाज़ की पहचान के नमूनों की जाँच करता है, { $person_type } से अलग गलत आवाज़ की पहचान के नमूने हटाता है{ $line_break }और मौजूदा स्थिति में वक्ताओं की नई पहचान से खंडों के लेबल अपडेट करता है।
+journal.cli.sol.help.command.speakers.repair = { $person_type } से अलग वक्ताओं का गलत डेटा उससे दोबारा सीखे बिना ठीक करें।{ $line_break }{ $line_break }पहचानों और आवाज़ की पहचान के नमूनों की जाँच करता है, { $person_type } से अलग गलत आवाज़ की पहचान के नमूने हटाता है{ $line_break }और मौजूदा स्थिति में वक्ताओं की नई पहचान से खंडों के लेबल अपडेट करता है।
 
 journal.cli.sol.help.command.speakers.repair.resume = वक्ताओं को ठीक करने की रुकी या विफल कार्रवाई फिर शुरू करें।
 
 journal.cli.sol.help.command.speakers.repair.status = वक्ताओं को ठीक करने की कार्रवाई की स्थिति दिखाएँ।
 
-journal.cli.sol.help.command.speakers.resolve.names = आवाज़ की पहचान के नमूनों की समानता से वक्ताओं के नाम के अलग रूप सुलझाएँ।{ $line_break }{ $line_break }सभी पहचानी गई इकाइयों की आवाज़ की पहचान के नमूनों के सेंट्रॉइड की तुलना करता है।{ $line_break }कोसाइन समानता > 0.90 वाली जोड़ियाँ एक ही व्यक्ति के तौर पर चिह्नित होती हैं।{ $line_break }स्पष्ट रूपों (छोटा नाम पूरे नाम का पहला शब्द है) को अपने-आप मिलाया जाता है।{ $line_break }छोटा नाम मानक पहचानी गई इकाई के दूसरे नाम के तौर पर जोड़ा जाता है।
+journal.cli.sol.help.command.speakers.resolve.names = आवाज़ की पहचान के नमूनों की समानता से वक्ताओं के नाम के रूप सुलझाएँ।{ $line_break }{ $line_break }सभी पहचानी गई इकाइयों के आवाज़ की पहचान के नमूनों के सेंट्रॉइड की तुलना करता है।{ $line_break }> 0.90 कोसाइन समानता वाली जोड़ियाँ एक ही व्यक्ति चिह्नित होती हैं।{ $line_break }स्पष्ट रूप (छोटा नाम पूरे नाम का पहला शब्द हो) अपने-आप मिलते हैं;{ $line_break }छोटा नाम मानक पहचानी गई इकाई के दूसरे नाम के रूप में जुड़ता है।
 
-journal.cli.sol.help.command.speakers.seed.from.imports = वक्ता की पहचान वाले बातचीत के टेक्स्ट के इंपोर्ट खंडों से शुरुआती आवाज़ की पहचान के नमूने बनाएँ।{ $line_break }{ $line_break }इंपोर्ट डेटा स्ट्रीम में ऐसे खंड ढूँढता है जिनमें { $transcript_file } (वक्ता के लेबल के साथ){ $line_break }और ऑडियो एम्बेडिंग, दोनों हों। समय के हिसाब से हर एम्बेडिंग को किसी वक्ता से जोड़ता है,{ $line_break }वक्ताओं को मौजूदा पहचानी गई इकाइयों से मिलाता है और मालिक की आवाज़ गलती से शामिल न हो,{ $line_break }इसकी जाँच के साथ एम्बेडिंग को आवाज़ की पहचान के नमूने के तौर पर सहेजता है।
+journal.cli.sol.help.command.speakers.seed.from.imports = वक्ता-चिह्नित बातचीत के टेक्स्ट के इंपोर्ट खंडों से शुरुआती आवाज़ की पहचान के नमूने बनाएँ।{ $line_break }{ $line_break }इंपोर्ट डेटा स्ट्रीम में { $transcript_file } (वक्ता लेबल सहित){ $line_break }व ऑडियो एम्बेडिंग वाले खंड ढूँढता है। समय-मिलान से हर एम्बेडिंग को वक्ता से जोड़ता,{ $line_break }वक्ताओं को मौजूदा पहचानी गई इकाइयों से मिलाता व मालिक की आवाज़ की मिलावट रोक सहित{ $line_break }एम्बेडिंग को आवाज़ की पहचान के नमूनों के रूप में सहेजता है।
 
 journal.cli.sol.help.command.speakers.sentences = वक्ता की समीक्षा के एक डेटा स्रोत के लिए वाक्यों की ID दिखाएँ।
 
@@ -2332,7 +2332,7 @@ journal.cli.sol.help.command.speakers.suggest = वक्ताओं का ड
 
 journal.cli.sol.help.command.speakers.tag.owner = एक वाक्य को जर्नल के मालिक की आवाज़ का टैग दें।
 
-journal.cli.sol.help.command.speakers.wipe = जर्नल में वक्ताओं की आवाज़ की हर फ़ाइल ट्रैश में ले जाएँ।{ $line_break }{ $line_break }{ $commit_flag } के बिना रिपोर्ट दिखाता है कि क्या ले जाया जाएगा।{ $line_break }{ $commit_flag } के साथ खंड एम्बेडिंग की NPZ फ़ाइलें, वक्ताओं के लेबल और सुधार,{ $line_break }हर पहचानी गई इकाई की आवाज़ की पहचान के नमूने, मालिक की आवाज़ के सेंट्रॉइड,{ $line_break }मालिक की संभावित आवाज़ का स्नैपशॉट और संभावित आवाज़ों का समूह ट्रैश में ले जाता है।{ $line_break }मिटाए जाने तक उन्हें वहाँ से वापस ला सकते हैं। { $erase_flag } उन्हें तुरंत पूरी तरह मिटाता है।{ $line_break }{ $line_break }{ $erase_flag } के साथ { $from_backups_flag } उन्हें आपके बैकअप से भी हटाता है और{ $line_break }{ $not_from_backups_flag } उन्हें वहाँ रखता है। दोनों में से कोई न दें, तो ट्रैश की{ $line_break }सेटिंग तय करती है।
+journal.cli.sol.help.command.speakers.wipe = जर्नल में वक्ताओं की आवाज़ की हर फ़ाइल ट्रैश में ले जाएँ।{ $line_break }{ $line_break }{ $commit_flag } के बिना क्या ले जाया जाएगा, इसकी रिपोर्ट दिखाता है।{ $line_break }{ $commit_flag } के साथ खंड एम्बेडिंग की NPZ फ़ाइलें, वक्ता लेबल व सुधार,{ $line_break }हर पहचानी गई इकाई के आवाज़ की पहचान के नमूने, मालिक की आवाज़ के सेंट्रॉइड,{ $line_break }मालिक की संभावित आवाज़ का स्नैपशॉट और संभावित वक्ताओं का संग्रह ट्रैश में जाता है।{ $line_break }पूरी तरह मिटने तक वे वापस मिल सकते हैं। { $erase_flag } तुरंत पूरी तरह मिटाता है।{ $line_break }{ $line_break }{ $erase_flag } के साथ { $from_backups_flag } उन्हें बैकअप से भी हटाता है और{ $line_break }{ $not_from_backups_flag } उन्हें वहाँ रखता है। दोनों न दें, तो ट्रैश की{ $line_break }सेटिंग तय करती है।
 
 journal.cli.sol.help.command.status.top.level = जर्नल के नेटवर्क की स्थिति दिखाएँ।
 
@@ -2775,7 +2775,7 @@ journal.cli.sol.link.status.usage.error = इस्तेमाल: { $solstone_
 
 journal.cli.sol.link.status.version.fresh = जर्नल वर्शन: { $version }{ $line_break }
 
-journal.cli.sol.link.status.version.last = जर्नल वर्शन: { $version } (आखिरी ज्ञात){ $line_break }
+journal.cli.sol.link.status.version.last = जर्नल वर्शन: { $version } (आख़िरी ज्ञात){ $line_break }
 
 journal.cli.sol.link.status.version.unknown = जर्नल वर्शन: अज्ञात{ $line_break }
 
@@ -2829,7 +2829,7 @@ journal.cli.sol.resident.platform = इस प्लैटफ़ॉर्म प
 
 journal.cli.sol.resident.signal = नेटिव { $solstone_name } की निवासी प्रोसेस के सिग्नल सेट नहीं हो सके: { $error }
 
-journal.cli.sol.resident.startup = नेटिव { $solstone_name } की निवासी प्रोसेस स्टार्टअप पर फ़्लश नहीं कर सका: { $error }
+journal.cli.sol.resident.startup = नेटिव { $solstone_name } की निवासी प्रोसेस स्टार्टअप पर फ़्लश नहीं कर सकी: { $error }
 
 journal.cli.sol.root.inspect = नेटिव { $solstone_name } का प्रोजेक्ट रूट नहीं मिला: मौजूदा चलाने योग्य फ़ाइल की जाँच नहीं हो सकी: { $error }
 
@@ -2857,7 +2857,7 @@ journal.cli.sol.skills.cwd.failed = { $solstone }: नेटिव skills की
 
 journal.cli.sol.skills.exe.current = मौजूदा चलाने योग्य फ़ाइल का पता नहीं लगा: { $error }
 
-journal.cli.sol.skills.exe.parent = मौजूदा चलाने योग्य फ़ाइल की मूल डायरेक्टरी में कोई डायरेक्टरी नहीं है
+journal.cli.sol.skills.exe.parent = मौजूदा चलाने योग्य फ़ाइल की कोई मूल डायरेक्टरी नहीं है
 
 journal.cli.sol.skills.file.utf = { $skill_file } में वैध { $encoding } नहीं है: { $error }
 
@@ -2924,7 +2924,7 @@ journal.cli.sol.skills.path.ancestor.absent = { $path } के ऊपर को�
 
 journal.cli.sol.skills.path.canonical = ऊपर की डायरेक्टरी { $path } का मानक पाथ नहीं मिला: { $error }
 
-journal.cli.sol.skills.path.inspect = ऊपर की डायरेक्टरी { $path } की जाँच: { $error }
+journal.cli.sol.skills.path.inspect = ऊपर की डायरेक्टरी { $path } की जाँच विफल: { $error }
 
 journal.cli.sol.skills.path.overlap = पाथ { $path } का कुछ हिस्सा सुरक्षित जर्नल के पाथ से मिलता है
 
@@ -3112,12 +3112,12 @@ journal.cli.sol.speakers.correct.preview.with.solstone.call.speakers = प्र
 journal.cli.sol.speakers.correct.propagation.available.statements.in.segments =
     { $quantity ->
         [one] { $segments_quantity ->
-            [one] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बातें बदलेंगे
-           *[other] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बातें बदलेंगे
+            [one] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बात बदलेगी
+           *[other] सुधार आगे लागू हो सकता है: { $segments } खंडों में { $statements } कही गई बात बदलेगी
         }
        *[other] { $segments_quantity ->
-            [one] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बातें बदलेंगे
-           *[other] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बातें बदलेंगे
+            [one] सुधार आगे लागू हो सकता है: { $segments } खंड में { $statements } कही गई बातें बदलेंगी
+           *[other] सुधार आगे लागू हो सकता है: { $segments } खंडों में { $statements } कही गई बातें बदलेंगी
         }
     }
 
@@ -3136,18 +3136,18 @@ journal.cli.sol.speakers.day.segments.showing.of.segments.limit =
 journal.cli.sol.speakers.discover.cluster.samples.across.segments =
     { $quantity ->
         [one] { $segments_quantity ->
-            [one] { $spacing_2 }समूह { $cluster }: { $segments } खंड में { $samples } नमूने
-           *[other] { $spacing_2 }समूह { $cluster }: { $segments } खंड में { $samples } नमूने
+            [one] { $spacing_2 }समूह { $cluster }: { $segments } खंड में { $samples } नमूना
+           *[other] { $spacing_2 }समूह { $cluster }: { $segments } खंडों में { $samples } नमूना
         }
        *[other] { $segments_quantity ->
             [one] { $spacing_2 }समूह { $cluster }: { $segments } खंड में { $samples } नमूने
-           *[other] { $spacing_2 }समूह { $cluster }: { $segments } खंड में { $samples } नमूने
+           *[other] { $spacing_2 }समूह { $cluster }: { $segments } खंडों में { $samples } नमूने
         }
     }
 
 journal.cli.sol.speakers.discover.found.unknown.speaker.cluster.s =
     { $quantity ->
-        [one] अज्ञात वक्ताओं के { $clusters } समूह मिले:{ $line_break }
+        [one] अज्ञात वक्ता का { $clusters } समूह मिला:{ $line_break }
        *[other] अज्ञात वक्ताओं के { $clusters } समूह मिले:{ $line_break }
     }
 
@@ -3222,12 +3222,12 @@ journal.cli.sol.speakers.presence.no.candidate.entities.found = कोई सं
 journal.cli.sol.speakers.propagate.applied.applied.statements.in.segments =
     { $quantity ->
         [one] { $segment_count_quantity ->
-            [one] लागू हुआ: { $segment_count } खंड में { $statement_count } कही गई बातें
-           *[other] लागू हुआ: { $segment_count } खंड में { $statement_count } कही गई बातें
+            [one] लागू हुआ: { $segment_count } खंड में { $statement_count } कही गई बात
+           *[other] लागू हुआ: { $segment_count } खंडों में { $statement_count } कही गई बात
         }
        *[other] { $segment_count_quantity ->
             [one] लागू हुआ: { $segment_count } खंड में { $statement_count } कही गई बातें
-           *[other] लागू हुआ: { $segment_count } खंड में { $statement_count } कही गई बातें
+           *[other] लागू हुआ: { $segment_count } खंडों में { $statement_count } कही गई बातें
         }
     }
 
@@ -3240,12 +3240,12 @@ journal.cli.sol.speakers.propagate.reverse.with.solstone.call.commit = वाप
 journal.cli.sol.speakers.propagate.would.change.would.change.statements.in.segments =
     { $quantity ->
         [one] { $segment_count_quantity ->
-            [one] बदलेंगे: { $segment_count } खंड में { $statement_count } कही गई बातें
-           *[other] बदलेंगे: { $segment_count } खंड में { $statement_count } कही गई बातें
+            [one] बदलेगी: { $segment_count } खंड में { $statement_count } कही गई बात
+           *[other] बदलेगी: { $segment_count } खंडों में { $statement_count } कही गई बात
         }
        *[other] { $segment_count_quantity ->
-            [one] बदलेंगे: { $segment_count } खंड में { $statement_count } कही गई बातें
-           *[other] बदलेंगे: { $segment_count } खंड में { $statement_count } कही गई बातें
+            [one] बदलेंगी: { $segment_count } खंड में { $statement_count } कही गई बातें
+           *[other] बदलेंगी: { $segment_count } खंडों में { $statement_count } कही गई बातें
         }
     }
 
@@ -3535,7 +3535,7 @@ journal.cli.sol.update.catalogue.key = इस बिल्ड की रिल�
 
 journal.cli.sol.update.catalogue.lane = रिलीज़ का अज्ञात रास्ता: { $lane }
 
-journal.cli.sol.update.catalogue.latest = सबसे नई रिलीज़ का मार्कर सही फ़ॉर्मैट में नहीं है।
+journal.cli.sol.update.catalogue.latest = सबसे नई रिलीज़ का संकेतक सही फ़ॉर्मैट में नहीं है।
 
 journal.cli.sol.update.catalogue.pin = रिलीज़ कैटलॉग में दूसरी रिलीज़ कुंजी का नाम है।
 
