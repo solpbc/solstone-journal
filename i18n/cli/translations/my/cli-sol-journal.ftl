@@ -1,4 +1,4 @@
-journal.cli.journal.archive.argument = မျှော်လင့်မထားသည့် အာဂျူမင့်
+journal.cli.journal.archive.argument = မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုး
 
 journal.cli.journal.archive.day.exclusive = { $day_flag } ကို { $from_flag } သို့မဟုတ် { $to_flag } နှင့် တွဲသုံး၍မရပါ
 
@@ -88,7 +88,7 @@ journal.cli.journal.archive.fact.socket = ဆော့ကက်
 
 journal.cli.journal.archive.fact.symlink = သင်္ကေတလင့်ခ်
 
-journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = { $token_utf_8 } အဖွဲ့ဝင်လမ်းကြောင်းသည် { $token_zip } ၏ ဘိုက်ကန့်သတ်ချက် { $token_u16 } ကိုကို ကျော်နေသည်
+journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = { $token_utf_8 } အဖွဲ့ဝင်လမ်းကြောင်းသည် { $token_zip } ၏ ဘိုက်ကန့်သတ်ချက် { $token_u16 } ကို ကျော်နေသည်
 
 journal.cli.journal.archive.from.invalid = { $token_from } သည် မှန်ကန်သည့် { $token_yyyymmdd } ရက်စွဲ ဖြစ်ရမည်
 
@@ -128,17 +128,17 @@ journal.cli.journal.archive.import.handling = { $path } ကို ကိုင�
 
 journal.cli.journal.archive.import.hidden.archive = စုစည်းဖိုင်ထဲတွင် ဝှက်ထားသည့် ခန္ဓာကိုယ်ဒေတာရက်များကို ဖတ်၍မရသဖြင့် ဖိုင်ကို တင်သွင်း၍မရပါ
 
-journal.cli.journal.archive.import.hidden.target = ဝှက်ထားသည့် ခန္ဓာကိုယ်ဒေတာရက်များကို ဒီဂျာနယ်က ဖတ်၍မရသဖြင့် စုစည်းဖိုင်ကို တင်သွင်း၍မရပါ
+journal.cli.journal.archive.import.hidden.target = ဝှက်ထားသည့် ခန္ဓာကိုယ်ဒေတာရက်များကို ဤဂျာနယ်က ဖတ်၍မရသဖြင့် စုစည်းဖိုင်ကို တင်သွင်း၍မရပါ
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-   *[other] စုစည်းဖိုင်ထဲတွင် ခန္ဓာကိုယ်ဒေတာ { $days } ရက်ကို ဝှက်ထားသဖြင့် ဒီဂျာနယ်တွင်လည်း ဝှက်ထားသည်။ ခန္ဓာကိုယ်စာမျက်နှာမှ ပြန်ဖော်နိုင်သည်။
+   *[other] စုစည်းဖိုင်ထဲတွင် ခန္ဓာကိုယ်ဒေတာ { $days } ရက်ကို ဝှက်ထားသဖြင့် ဤဂျာနယ်တွင်လည်း ဝှက်ထားသည်။ ခန္ဓာကိုယ်စာမျက်နှာမှ ပြန်ဖော်နိုင်သည်။
     }
 
 journal.cli.journal.archive.import.invalid = စုစည်းဖိုင် { $path } မမှန်ပါ: { $detail }
 
 journal.cli.journal.archive.import.kind = { $relative } တွင် အမျိုးအစား မကိုက်ညီပါ
 
-journal.cli.journal.archive.import.legacy = { $token_tgz } သို့မဟုတ် { $token_tar_gz } စုစည်းဖိုင်ကို မပံ့ပိုးပါ။ လွှဲပြောင်းရန် ဖန်တီးခဲ့သည့် ဖိုင်ဟောင်းဖြစ်လျှင် မူလဂျာနယ်မှ ထိုရက်ကို { $token_zip } ဖိုင်အဖြစ် ထပ်ထုတ်ယူပြီး ပေါင်းစည်းပါ။ သို့မဟုတ် ယခင် { $token_2_x } ဗားရှင်းတွင် ဂျာနယ်အသစ်အလွတ်တစ်ခုနှင့် ဒီဖိုင်ကို ပေါင်းစည်းပါ။ ထိုဂျာနယ်ကို { $token_zip } ဖိုင်အဖြစ် ထုတ်ယူပြီး ရလာသည့် { $token_zip } ဖိုင်ကို သင့်ဂျာနယ်နှင့် ပေါင်းစည်းပါ။
+journal.cli.journal.archive.import.legacy = { $token_tgz } သို့မဟုတ် { $token_tar_gz } စုစည်းဖိုင်ကို မပံ့ပိုးပါ။ လွှဲပြောင်းရန် ဖန်တီးခဲ့သည့် ဖိုင်ဟောင်းဖြစ်လျှင် မူလဂျာနယ်မှ ထိုရက်ကို { $token_zip } ဖိုင်အဖြစ် ထပ်ထုတ်ယူပြီး ပေါင်းစည်းပါ။ သို့မဟုတ် ယခင် { $token_2_x } ဗားရှင်းတွင် ဂျာနယ်အသစ်အလွတ်တစ်ခုနှင့် ဤဖိုင်ကို ပေါင်းစည်းပါ။ ထိုဂျာနယ်ကို { $token_zip } ဖိုင်အဖြစ် ထုတ်ယူပြီး ရလာသည့် { $token_zip } ဖိုင်ကို သင့်ဂျာနယ်နှင့် ပေါင်းစည်းပါ။
 
 journal.cli.journal.archive.import.lock = { $path } တွင် စုစည်းဖိုင် ပေါင်းစည်းရန် သော့ခတ်၍မရပါ: { $detail }
 
@@ -146,7 +146,7 @@ journal.cli.journal.archive.import.log = { $path } တွင် ဆုံးဖ�
 
 journal.cli.journal.archive.import.magic = စုစည်းဖိုင်၏ ပုံစံသတ်မှတ်ဘိုက်များကို မသိပါ
 
-journal.cli.journal.archive.import.marker = စုစည်းဖိုင်ထဲမှ အကြောင်းအရာကို ထုတ်ဝေပြီးနောက် စီးကြောင်းအမှတ်အသားကို အပ်ဒိတ်လုပ်၍မရပါ: { $detail }; ထုတ်ဝေထားသည်ကို ပြန်မဖျက်ပါ
+journal.cli.journal.archive.import.marker = စုစည်းဖိုင်ထဲမှ အကြောင်းအရာကို ထုတ်ဝေပြီးနောက် စီးကြောင်းအမှတ်အသားကို အပ်ဒိတ်လုပ်၍မရပါ: { $detail }။ ထုတ်ဝေထားသည်ကို ပြန်မဖျက်ပါ
 
 journal.cli.journal.archive.import.merge = { $path } တွင် တင်သွင်းမှုကို ပေါင်းစည်း၍မရပါ: { $detail }
 
@@ -154,7 +154,7 @@ journal.cli.journal.archive.import.missing = စုစည်းဖိုင် �
 
 journal.cli.journal.archive.import.name = လမ်းကြောင်းအမည်သည် { $token_utf_8 } မဟုတ်ပါ သို့မဟုတ် မရှိပါ
 
-journal.cli.journal.archive.import.owner = သော့ကို ကိုင်ထားသူကို စောင့်ပါ။ သို့မဟုတ် { $path } ရှိ ပိုင်ရှင် မက်တာဒေတာကို သက်တမ်းလွန်ကြောင်း အတည်ပြုပြီးမှ စစ်ဆေးပါ သို့မဟုတ် ဖယ်ရှားပါ။
+journal.cli.journal.archive.import.owner = ကိုင်ထားသူကို စောင့်ပါ၊ သို့မဟုတ် { $path } ရှိ သက်တမ်းလွန်မှန်း စစ်ပြီး ပိုင်ရှင်မက်တာဒေတာကိုသာ စစ်ဆေး/ဖယ်ရှားပါ။
 
 journal.cli.journal.archive.import.path.encoding = { $path } သည် { $token_utf_8 } မဟုတ်ပါ
 
@@ -162,9 +162,9 @@ journal.cli.journal.archive.import.path.outside = { $path } သည် ဂျာ�
 
 journal.cli.journal.archive.import.publish = စုစည်းဖိုင် ပေါင်းစည်းမှုကို ထုတ်ဝေ၍မရပါ: { $detail }
 
-journal.cli.journal.archive.import.redirect.entity = ဒီဂျာနယ်က '{ $source_id }' ကို '{ $survivor }' ထဲသို့ ပေါင်းစည်းထားသည်။ ပေါင်းစည်းခြင်းကို ပြန်ဖျက်၍မရသဖြင့် ဒီစုစည်းဖိုင်ကို တင်သွင်း၍မရပါ။
+journal.cli.journal.archive.import.redirect.entity = ဤဂျာနယ်က '{ $source_id }' ကို '{ $survivor }' ထဲသို့ ပေါင်းစည်းထားသည်။ ပေါင်းစည်းခြင်းကို ပြန်ဖျက်၍မရသဖြင့် ဤစုစည်းဖိုင်ကို တင်သွင်း၍မရပါ။
 
-journal.cli.journal.archive.import.redirect.facet = ဒီဂျာနယ်တွင် '{ $facet }' အမည်ရှိ ကဏ္ဍကို အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းထားသည် သို့မဟုတ် အမည်ပြောင်းထားသည်။ ထိုအမည်က ယခု အခြားကဏ္ဍကို ညွှန်းနေသဖြင့် ဒီစုစည်းဖိုင်ကို တင်သွင်း၍မရပါ။
+journal.cli.journal.archive.import.redirect.facet = ဤဂျာနယ်တွင် '{ $facet }' အမည်ရှိ ကဏ္ဍကို အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းထားသည် သို့မဟုတ် အမည်ပြောင်းထားသည်။ ထိုအမည်က ယခု အခြားကဏ္ဍကို ညွှန်းနေသဖြင့် ဤစုစည်းဖိုင်ကို တင်သွင်း၍မရပါ။
 
 journal.cli.journal.archive.import.segment = { $path } တွင် အပိုင်းကို ပေါင်းစည်း၍မရပါ: { $detail }
 
@@ -184,11 +184,11 @@ journal.cli.journal.archive.import.stopped = ထည့်သွင်းခြ�
 
 journal.cli.journal.archive.import.symlink = သင်္ကေတလင့်ခ်
 
-journal.cli.journal.archive.import.traversal = လမ်းကြောင်းအပြည့် သို့မဟုတ် ဖိုင်လမ်းညွှန်အပြင်ကို ကျော်သည့် လမ်းကြောင်း
+journal.cli.journal.archive.import.traversal = လမ်းကြောင်းအပြည့် သို့မဟုတ် အပြင်ကျော်လမ်းကြောင်း
 
 journal.cli.journal.archive.import.unambiguous = စုစည်းဖိုင်တွင် ဂျာနယ်၏ အမြစ်ဖိုင်လမ်းညွှန်ကို အတိအကျ မသတ်မှတ်နိုင်ပါ
 
-journal.cli.journal.archive.import.undo = { $detail }; လုပ်ဆောင်ချက်ကို အပြည့်အဝ ပြန်ဖျက်၍မရပါ: { $failures }
+journal.cli.journal.archive.import.undo = { $detail }။ လုပ်ဆောင်ချက်ကို အပြည့်အဝ ပြန်ဖျက်၍မရပါ: { $failures }
 
 journal.cli.journal.archive.import.undo.coordinate = ကိုဩဒိနိတ် { $relative }: { $detail }
 
@@ -236,11 +236,11 @@ journal.cli.journal.archive.negative.identity = ရင်းမြစ် အထ�
 
 journal.cli.journal.archive.negative.size = သာမန်ဖိုင် အရွယ်အစားသည် အနုတ်ဖြစ်နေသည်
 
-journal.cli.journal.archive.offload.degraded = သတိပေးချက်: ပြင်ပသို့ ရွှေ့ထားမှုမှတ်တမ်း အပြည့်အစုံကို ဖတ်၍မရပါ။ ယခင် အသံ သို့မဟုတ် ဗီဒီယိုမှတ်တမ်းအချို့သည် အရန်မိတ္တူထဲ၌သာ ရှိနိုင်ပြီး ဒီ { $token_zip } ဖိုင်တွင် မပါနိုင်ပါ။
+journal.cli.journal.archive.offload.degraded = သတိပေးချက်: ပြင်ပသို့ ရွှေ့ထားမှုမှတ်တမ်း အပြည့်အစုံကို ဖတ်၍မရပါ။ ယခင် အသံ သို့မဟုတ် ဗီဒီယိုမှတ်တမ်းအချို့သည် အရန်မိတ္တူထဲ၌သာ ရှိနိုင်ပြီး ဤ { $token_zip } ဖိုင်တွင် မပါနိုင်ပါ။
 
 journal.cli.journal.archive.offload.note =
     { $days ->
-       *[other] မှတ်ချက်: ယခင် အသံ သို့မဟုတ် ဗီဒီယိုမှတ်တမ်း { $days } ရက်စာ ({ $size }) သည် အရန်မိတ္တူထဲ၌သာ ရှိပြီး ဒီ { $token_zip } ဖိုင်တွင် မပါပါ။
+       *[other] မှတ်ချက်: ယခင် အသံ သို့မဟုတ် ဗီဒီယိုမှတ်တမ်း { $days } ရက်စာ ({ $size }) သည် အရန်မိတ္တူထဲ၌သာ ရှိပြီး ဤ { $token_zip } ဖိုင်တွင် မပါပါ။
     }
 
 journal.cli.journal.archive.omitted.media =
@@ -326,9 +326,9 @@ journal.cli.journal.archive.source.io.stat.inventoried.file = စာရင်း
 
 journal.cli.journal.archive.source.io.stat.inventoried.file.member = စာရင်းသွင်းထားသည့် ဖိုင် { $member } ကို stat ဖြင့် စစ်ရာတွင်: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry = ဂျာနယ်ထဲက အရာကို stat ဖြင့် စစ်ရာတွင်: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry = ဂျာနယ်ထဲမှ အရာကို stat ဖြင့် စစ်ရာတွင်: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry.member = ဂျာနယ်ထဲက အရာ { $member } ကို stat ဖြင့် စစ်ရာတွင်: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry.member = ဂျာနယ်ထဲမှ အရာ { $member } ကို stat ဖြင့် စစ်ရာတွင်: { $detail }
 
 journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = ဖွင့်ထားပြီး စာရင်းသွင်းထားသည့် ဖိုင်လမ်းညွှန်ကို stat ဖြင့် စစ်ရာတွင်: { $detail }
 
@@ -352,7 +352,7 @@ journal.cli.journal.archive.source.regular = { $token_source } သည် သာ�
 
 journal.cli.journal.archive.source.required = { $token_source } လိုသည်
 
-journal.cli.journal.archive.source.unsafe = ဂျာနယ်ထဲက { $member } သည် မလုံခြုံပါ: { $kind }
+journal.cli.journal.archive.source.unsafe = ဂျာနယ်ထဲမှ { $member } သည် မလုံခြုံပါ: { $kind }
 
 journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = namespace အဆင့်တိုင်းကို စစ်ထားကြောင်း အထောက်အထား စတင်ပြင်ဆင်ရာတွင်: { $detail }
 
@@ -362,9 +362,9 @@ journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = ခွ
 
 journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = ခွင့်ပြုထားသည့် ဂျာနယ်၏ အမြစ်ဖိုင်လမ်းညွှန် { $member } ကို ခေတ္တသုံးရာတွင်: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = ခွင့်ပြုထားသည့် ဂျာနယ်အမြစ်အတွက် namespace စောင့်ကြည့်မှုကို ခေတ္တသုံးရာတွင်: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = ခွင့်ပြုထားသည့် ဂျာနယ်အမြစ်အတွက် namespace စောင့်စစ်စနစ်ကို ခေတ္တသုံးရာတွင်: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = ခွင့်ပြုထားသည့် ဂျာနယ်အမြစ် { $member } အတွက် namespace စောင့်ကြည့်မှုကို ခေတ္တသုံးရာတွင်: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = ခွင့်ပြုထားသည့် ဂျာနယ်အမြစ် { $member } အတွက် namespace စောင့်စစ်စနစ်ကို ခေတ္တသုံးရာတွင်: { $detail }
 
 journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = namespace အဆင့်တိုင်းကို စစ်ထားကြောင်း အထောက်အထားကို ပယ်ဖျက်ရာတွင်: { $detail }
 
@@ -492,7 +492,7 @@ journal.cli.journal.archive.zero.write = ဒေတာပါသည့် ရေ�
 
 journal.cli.journal.facet.argument.ios = { $platform } တွင် မရနိုင်ပါ
 
-journal.cli.journal.facet.argument.unexpected = မျှော်လင့်မထားသည့် အာဂျူမင့်
+journal.cli.journal.facet.argument.unexpected = မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုး
 
 journal.cli.journal.facet.content.unsafe = ကဏ္ဍ အကြောင်းအရာ မလုံခြုံပါ: { $path }
 
@@ -501,7 +501,7 @@ journal.cli.journal.facet.doctor.adopted.heading = စာရင်းမသွ�
 journal.cli.journal.facet.doctor.adoption.failed = { $destination } (လက်ခံ၍မရပါ: { $error })
 
 journal.cli.journal.facet.doctor.adoption.unmerged = { $folders_remaining ->
-   *[other] { $destination } (လက်ခံ၍မရပါ: { $error }; { $unmerged } ကို မပေါင်းစည်းခဲ့ပါ)
+   *[other] { $destination } (လက်ခံ၍မရပါ: { $error }၊ { $unmerged } ကို မပေါင်းစည်းခဲ့ပါ)
     }
 
 journal.cli.journal.facet.doctor.argument.merge = { $merge_flag } အတွက် { $adopt_flag } လိုသည်
@@ -510,15 +510,15 @@ journal.cli.journal.facet.doctor.collision.heading = သာမန်ဖိုင
 
 journal.cli.journal.facet.doctor.empty = ဖော်ပြရန် မရှိပါ။
 
-journal.cli.journal.facet.doctor.failed.heading = မအောင်မြင်သည့် စာရင်းမသွင်းထားသော ကဏ္ဍများ
+journal.cli.journal.facet.doctor.failed.heading = မအောင်မြင်သည့် စာရင်းမသွင်းထားသည့် ကဏ္ဍများ
 
 journal.cli.journal.facet.doctor.fix.ios = { $platform } တွင် { $fix_flag } ကို သုံး၍မရပါ
 
-journal.cli.journal.facet.doctor.folders.hidden = အမည်အစတွင် အစက်ပါသည့် ဖိုင်တွဲများသည် ကဏ္ဍ မဖြစ်နိုင်ပါ။ ထို့ကြောင့် ဒီကဏ္ဍ သတ်မှတ်ချက်များကို ကျော်ထားသည်: { $folders }
+journal.cli.journal.facet.doctor.folders.hidden = အမည်အစတွင် အစက်ပါသည့် ဖိုင်တွဲများသည် ကဏ္ဍ မဖြစ်နိုင်ပါ။ ထို့ကြောင့် ဤကဏ္ဍ သတ်မှတ်ချက်များကို ကျော်ထားသည်: { $folders }
 
 journal.cli.journal.facet.doctor.group.ambiguous = { $members }: အမည်က { $facets } နှင့် ဆင်တူသည်။ တစ်ခုနှင့် ကိုက်ညီအောင် ဖိုင်တွဲအမည် ပြောင်းပြီး { $adopt_flag } { $merge_flag } နှင့် ပြန်ဖွင့်ပါ။
 
-journal.cli.journal.facet.doctor.group.damaged = { $members }: အမည်က { $facets } နှင့် ဆင်တူသည်။ ၎င်းတို့၏ { $declaration } ကို အရင်ပြင်ရမည်။
+journal.cli.journal.facet.doctor.group.damaged = { $members }: အမည်က { $facets } နှင့် ဆင်တူသည်။ ၎င်းတို့၏ { $declaration } ကို ဦးစွာ ပြင်ရမည်။
 
 journal.cli.journal.facet.doctor.history.failed = လုပ်ဆောင်ချက်မှတ်တမ်းကို စစ်၍မရပါ: { $error }
 
@@ -528,9 +528,9 @@ journal.cli.journal.facet.doctor.history.recorded = လုပ်ဆောင်�
 
 journal.cli.journal.facet.doctor.history.renamed = { $name } ကို { $destination } ဟု အမည်ပြောင်းထားသည်
 
-journal.cli.journal.facet.doctor.history.reused = ဒီကဏ္ဍများကို အရင်က အမည်ပြောင်းခဲ့သည် သို့မဟုတ် အခြားကဏ္ဍထဲ ပေါင်းစည်းခဲ့သည်။ ထိုအမည်များကို ကဏ္ဍအသစ်အတွက် ပြန်သုံးထားသဖြင့် အမည်ဟောင်းပါသည့် အကြောင်းအရာများကို ခွဲခြားမရပါ။ ဘာမှ မပြောင်းထားပါ: { $names }
+journal.cli.journal.facet.doctor.history.reused = ဤကဏ္ဍများကို ယခင်က အမည်ပြောင်းခဲ့သည် သို့မဟုတ် အခြားကဏ္ဍထဲ ပေါင်းစည်းခဲ့သည်။ ထိုအမည်များကို ကဏ္ဍအသစ်အတွက် ပြန်သုံးထားသဖြင့် အမည်ဟောင်းပါသည့် အကြောင်းအရာများကို ခွဲခြားမရပါ။ ဘာမှ မပြောင်းထားပါ: { $names }
 
-journal.cli.journal.facet.doctor.history.unknown = လုပ်ဆောင်ချက်မှတ်တမ်းများတွင် ဒီအမည်များ ပါသော်လည်း ဘယ်ကဏ္ဍသို့ ရောက်သွားကြောင်း မပါပါ: { $names }။ အကြောင်းအရာတွင် အမည်တစ်ခု ပါနေသေးလျှင် { $retire_arguments } သို့မဟုတ် { $deleted_flag } ဖြင့် မှတ်သားပါ။
+journal.cli.journal.facet.doctor.history.unknown = လုပ်ဆောင်ချက်မှတ်တမ်းများတွင် ဤအမည်များ ပါသော်လည်း မည်သည့်ကဏ္ဍသို့ ရောက်သွားကြောင်း မပါပါ: { $names }။ အကြောင်းအရာတွင် အမည်တစ်ခု ပါနေသေးလျှင် { $retire_arguments } သို့မဟုတ် { $deleted_flag } ဖြင့် မှတ်သားပါ။
 
 journal.cli.journal.facet.doctor.history.unrecorded = လုပ်ဆောင်ချက်မှတ်တမ်းများအရ သုံးစွဲမှုရပ်ထားသော်လည်း မှတ်သားမထားသည့် ကဏ္ဍအမည်များ (မှတ်သားရန် { $fix_flag } နှင့် ဖွင့်ပါ):
 
@@ -586,11 +586,11 @@ journal.cli.journal.facet.doctor.merge.failed = { $source } -> { $destination } 
 
 journal.cli.journal.facet.doctor.merge.ios = { $platform } တွင် ကဏ္ဍများ ပေါင်းစည်း၍မရပါ
 
-journal.cli.journal.facet.doctor.merged.heading = ပေါင်းစည်းပြီးသည့် စာရင်းမသွင်းထားသော ကဏ္ဍများ
+journal.cli.journal.facet.doctor.merged.heading = ပေါင်းစည်းပြီးသည့် စာရင်းမသွင်းထားသည့် ကဏ္ဍများ
 
-journal.cli.journal.facet.doctor.merged.none = စာရင်းမသွင်းထားသည့် ကဏ္ဍများကို စာရင်းမသွင်းခဲ့ပါ၊ မပေါင်းစည်းခဲ့ပါ။
+journal.cli.journal.facet.doctor.merged.none = စာရင်းမသွင်းထားသည့် ကဏ္ဍ တစ်ခုမျှ စာရင်းမသွင်းခဲ့၊ မပေါင်းစည်းခဲ့ပါ။
 
-journal.cli.journal.facet.doctor.merges.incomplete = စာရင်းမသွင်းထားသည့် ကဏ္ဍ ပေါင်းစည်းမှု အနည်းဆုံးတစ်ခု အတည်ပြုပြီးသော်လည်း ထိန်းသိမ်းမှု မအောင်မြင်ပါ
+journal.cli.journal.facet.doctor.merges.incomplete = စာရင်းမသွင်းထားသည့် ကဏ္ဍ ပေါင်းစည်းမှု အနည်းဆုံးတစ်ခု အတည်ပြုပြီးနောက် ထိန်းသိမ်းမှု မအောင်မြင်ပါ
 
 journal.cli.journal.facet.doctor.orphans.count = { $count ->
    *[other] စာရင်းမသွင်းထားသည့် ကဏ္ဍ { $count } ခု တွေ့သည်။ စာရင်းသွင်းရန် { $adopt_flag } နှင့် ဖွင့်ပါ။
@@ -598,21 +598,21 @@ journal.cli.journal.facet.doctor.orphans.count = { $count ->
 
 journal.cli.journal.facet.doctor.orphans.heading = စာရင်းမသွင်းထားသည့် ကဏ္ဍများ:
 
-journal.cli.journal.facet.doctor.orphans.held = လုပ်ဆောင်ချက်မှတ်တမ်းများတွင် ဒီကဏ္ဍအမည်များကို သုံးစွဲမှုရပ်ထားကြောင်း ပါသဖြင့် ဖိုင်တွဲများကို စာရင်းမသွင်းပါ။ အမည်များကို မှတ်သားရန် { $fix_flag } နှင့် ဖွင့်ပါ: { $folders }
+journal.cli.journal.facet.doctor.orphans.held = လုပ်ဆောင်ချက်မှတ်တမ်းများတွင် ဤကဏ္ဍအမည်များကို သုံးစွဲမှုရပ်ထားကြောင်း ပါသဖြင့် ဖိုင်တွဲများကို စာရင်းမသွင်းပါ။ အမည်များကို မှတ်သားရန် { $fix_flag } နှင့် ဖွင့်ပါ: { $folders }
 
 journal.cli.journal.facet.doctor.orphans.none = စာရင်းမသွင်းထားသည့် ကဏ္ဍ မတွေ့ပါ။
 
-journal.cli.journal.facet.doctor.orphans.retired = ဒီဖိုင်တွဲများတွင် အခြားကဏ္ဍထဲ ပေါင်းစည်းခဲ့သည့် သို့မဟုတ် အမည်ပြောင်းခဲ့သည့် ကဏ္ဍအမည်ဖြင့် အကြောင်းအရာ ရှိသည်။ ထို့ကြောင့် ကဏ္ဍအဖြစ် စာရင်းမသွင်းဘဲ ဖိုင်များကို မူလနေရာတွင် ထားသည်: { $folders }
+journal.cli.journal.facet.doctor.orphans.retired = ဤဖိုင်တွဲများတွင် အခြားကဏ္ဍထဲ ပေါင်းစည်းခဲ့သည့် သို့မဟုတ် အမည်ပြောင်းခဲ့သည့် ကဏ္ဍအမည်ဖြင့် အကြောင်းအရာ ရှိသည်။ ထို့ကြောင့် ကဏ္ဍအဖြစ် စာရင်းမသွင်းဘဲ ဖိုင်များကို မူလနေရာတွင် ထားသည်: { $folders }
 
 journal.cli.journal.facet.doctor.queue.failed = ပြင်ပြီးသော်လည်း ရှာဖွေမှုအညွှန်း ပြင်ဆင်ရန် အလုပ်စာရင်းထဲ မထည့်နိုင်ပါ: { $error }
 
 journal.cli.journal.facet.doctor.reference = - { $name }: { $count } ({ $first } မှ { $last } အထိ)
 
-journal.cli.journal.facet.doctor.references.command = တစ်ခုကို ပြန်သုံးနိုင်ရန် ဒီအမိန့်ကို သုံးပါ: { $retire_command }
+journal.cli.journal.facet.doctor.references.command = တစ်ခုကို ပြန်သုံးနိုင်ရန် ဤအမိန့်ကို သုံးပါ: { $retire_command }
 
 journal.cli.journal.facet.doctor.references.failed = ရည်ညွှန်းချက်များကို စစ်၍မရပါ: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = အပိုင်းများတွင် ဒီကဏ္ဍအမည်များ ပါနေသည်။ ထိုကဏ္ဍများ မရှိသလို သုံးစွဲမှုရပ်ထားကြောင်းလည်း မှတ်သားမထားပါ။ ရွေးထားသည့် ကဏ္ဍများကိုသာ သုံးနိုင်သည့် အေးဂျင့်များက ထိုအကြောင်းအရာကို မမြင်နိုင်ပါ။ ကျန်သည့် အခြားလမ်းကြောင်းများက မြင်နိုင်သည်:
+journal.cli.journal.facet.doctor.references.missing = အပိုင်းများတွင် ဤကဏ္ဍအမည်များ ပါနေသည်။ ထိုကဏ္ဍများ မရှိသလို သုံးစွဲမှုရပ်ထားကြောင်းလည်း မှတ်သားမထားပါ။ ရွေးထားသည့် ကဏ္ဍများကိုသာ သုံးနိုင်သည့် အေးဂျင့်များက ထိုအကြောင်းအရာကို မမြင်နိုင်ပါ။ ကျန်သည့် အခြားလမ်းကြောင်းများက မြင်နိုင်သည်:
 
 journal.cli.journal.facet.doctor.registered.none = စာရင်းမသွင်းထားသည့် ကဏ္ဍ တစ်ခုမျှ စာရင်းမသွင်းခဲ့ပါ။
 
@@ -624,7 +624,7 @@ journal.cli.journal.facet.doctor.repaired.count = { $repaired ->
    *[other] စာရင်းမသွင်းထားသည့် ကဏ္ဍ { $repaired } ခု ပြင်ပြီးသည်။ ရှာဖွေမှုအညွှန်း အပ်ဒိတ်လုပ်နေသည်။
     }
 
-journal.cli.journal.facet.doctor.repaired.heading = ပြင်ပြီးသည့် စာရင်းမသွင်းထားသော ကဏ္ဍများ:
+journal.cli.journal.facet.doctor.repaired.heading = ပြင်ပြီးသည့် စာရင်းမသွင်းထားသည့် ကဏ္ဍများ:
 
 journal.cli.journal.facet.doctor.repairs.failed = စာရင်းမသွင်းထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခုကို ပြင်၍မရပါ
 
@@ -644,7 +644,7 @@ journal.cli.journal.facet.doctor.retired.malformed = { $retired_path } ကို
 
 journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path } ကို ဖတ်၍မရပါ ({ $detail })။ { $path } သို့ ရွှေ့ပြီး ပြန်တည်ဆောက်ထားသည်။
 
-journal.cli.journal.facet.doctor.retired.reserved = ဒီအမည်များ၏ နောက်ကြောင်းကို ရှာမရသဖြင့် ဖျက်ထားကြောင်း မှတ်သားသည်: { $names }။
+journal.cli.journal.facet.doctor.retired.reserved = ဤအမည်များ၏ နောက်ကြောင်းကို ရှာမရသဖြင့် ဖျက်ထားကြောင်း မှတ်သားသည်: { $names }။
 
 journal.cli.journal.facet.doctor.retired.unreadable = { $retired_path } ကို ဖတ်၍မရပါ ({ $detail })။ ၎င်း၏ ခွင့်ပြုချက်များကို စစ်ပါ။ မူလအတိုင်း ထားခဲ့သည်။
 
@@ -656,19 +656,19 @@ journal.cli.journal.facet.doctor.search.skipped = { $retired_path } ကို �
 
 journal.cli.journal.facet.doctor.twins.heading = ရှိပြီးသား ကဏ္ဍတစ်ခုနှင့် အမည်ဆင်တူသည့် ဖိုင်တွဲများ:
 
-journal.cli.journal.facet.doctor.twins.merge = ဒီဖိုင်တွဲများကို မူလကဏ္ဍနှင့် ယှဉ်တွဲ၍ သီးသန့် စာရင်းမသွင်းပါ။ မူလကဏ္ဍထဲသို့ ပေါင်းစည်းရန် { $adopt_flag } { $merge_flag } နှင့် ဖွင့်ပါ။ ပေါင်းစည်းမှုကို ပြန်ဖျက်၍မရပါ။ နှစ်ဘက်လုံးတွင် ဖိုင်ရှိပါက မူလကဏ္ဍ၏ မိတ္တူကို သိမ်းထားသည်။
+journal.cli.journal.facet.doctor.twins.merge = ဤဖိုင်တွဲများကို မူလကဏ္ဍနှင့် ယှဉ်တွဲ၍ သီးသန့် စာရင်းမသွင်းပါ။ မူလကဏ္ဍထဲသို့ ပေါင်းစည်းရန် { $adopt_flag } { $merge_flag } နှင့် ဖွင့်ပါ။ ပေါင်းစည်းမှုကို ပြန်ဖျက်၍မရပါ။ နှစ်ဘက်လုံးတွင် ဖိုင်ရှိပါက မူလကဏ္ဍ၏ မိတ္တူကို သိမ်းထားသည်။
 
-journal.cli.journal.facet.doctor.twins.preview = ဖိုင်တွဲတစ်ခုမှ ဘာတွေ ပါလာမည်ကို အရင်ကြည့်ရန်: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
+journal.cli.journal.facet.doctor.twins.preview = ဖိုင်တွဲတစ်ခုမှ မည်သည့်အရာများ ပါလာမည်ကို ဦးစွာ ကြည့်ရန်: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
 journal.cli.journal.facet.doctor.unclear.heading = မူလအတိုင်း ထားသည့် ဖိုင်တွဲများ
 
 journal.cli.journal.facet.doctor.variants.heading = အမည်ကွဲ အုပ်စုများ:
 
-journal.cli.journal.facet.doctor.variants.merge = ဒါတွေကို စာရင်းမသွင်းခဲ့ပါ။ တစ်ခုတည်းအဖြစ် ပေါင်းရန် { $adopt_flag } { $merge_flag } နှင့် ဖွင့်ပါ။
+journal.cli.journal.facet.doctor.variants.merge = ဤအရာများကို စာရင်းမသွင်းခဲ့ပါ။ တစ်ခုတည်းအဖြစ် ပေါင်းရန် { $adopt_flag } { $merge_flag } နှင့် ဖွင့်ပါ။
 
 journal.cli.journal.facet.doctor.variants.register = အမည်ကွဲများကို စာရင်းမသွင်းမီ တစ်ခုတည်း ပေါင်းရန် { $adopt_flag } { $merge_flag } နှင့် ဖွင့်ပါ။
 
-journal.cli.journal.facet.entry.unsafe = ကဏ္ဍထဲက အရာ မလုံခြုံပါ: { $path }
+journal.cli.journal.facet.entry.unsafe = ကဏ္ဍထဲမှ အရာ မလုံခြုံပါ: { $path }
 
 journal.cli.journal.facet.hidden.damaged = { $path } ရှိ ဝှက်ထားသည့် အမည်များကို ဖတ်၍မရသဖြင့် ဘာမှ မပြောင်းခဲ့ပါ: { $detail }
 
@@ -684,9 +684,9 @@ journal.cli.journal.facet.hidden.row.empty = အမည်က အလွတ်ဖ�
 
 journal.cli.journal.facet.hidden.row.error = အမည် { $index }: { $detail }
 
-journal.cli.journal.facet.hidden.row.object = အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.journal.facet.hidden.row.object = object မဟုတ်ပါ
 
-journal.cli.journal.facet.json.object = { $path } သည် { $json_format } အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.journal.facet.json.object = { $path } သည် { $json_format } object မဟုတ်ပါ
 
 journal.cli.journal.facet.link.conflict = ပေါင်းစည်းမည့် ဖိုင်တွဲများထဲရှိ { $path } တွင် အကြောင်းအရာ မတူသဖြင့် ဘာမှ မပေါင်းစည်းခဲ့ပါ
 
@@ -704,9 +704,9 @@ journal.cli.journal.facet.link.observation.malformed = { $source } ၏ စာက
 
 journal.cli.journal.facet.link.occupied = ဖိုင်တွဲ '{ $id }' ထဲတွင် အခြား မှတ်သားထားသည့် အရာ ရှိနေသည် သို့မဟုတ် ဖတ်၍မရပါ
 
-journal.cli.journal.facet.link.repair.destination = ပေါင်းစည်းမည့် ကဏ္ဍထဲက '{ $id }' အတွက် ဖိုင်တွဲတွင် အခြား မှတ်သားထားသည့် အရာ ရှိနေသည် သို့မဟုတ် ဖတ်၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။ ပြင်ရမည့် အရာကို ကြည့်ရန် '{ $doctor_command }' ကို သုံးပါ။
+journal.cli.journal.facet.link.repair.destination = ပေါင်းစည်းမည့် ကဏ္ဍထဲမှ '{ $id }' အတွက် ဖိုင်တွဲတွင် အခြား မှတ်သားထားသည့် အရာ ရှိနေသည် သို့မဟုတ် ဖတ်၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။ ပြင်ရမည့် အရာကို ကြည့်ရန် '{ $doctor_command }' ကို သုံးပါ။
 
-journal.cli.journal.facet.link.repair.named = '{ $facet }' ကဏ္ဍထဲက '{ $id }' အတွက် ဖိုင်တွဲတွင် အခြား မှတ်သားထားသည့် အရာ ရှိနေသည် သို့မဟုတ် ဖတ်၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။ ပြင်ရမည့် အရာကို ကြည့်ရန် '{ $doctor_command }' ကို သုံးပါ။
+journal.cli.journal.facet.link.repair.named = '{ $facet }' ကဏ္ဍထဲမှ '{ $id }' အတွက် ဖိုင်တွဲတွင် အခြား မှတ်သားထားသည့် အရာ ရှိနေသည် သို့မဟုတ် ဖတ်၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။ ပြင်ရမည့် အရာကို ကြည့်ရန် '{ $doctor_command }' ကို သုံးပါ။
 
 journal.cli.journal.facet.link.successor.missing = ပေါင်းစည်းခဲ့သည့် မှတ်သားထားသည့် အရာကို မတွေ့ပါ
 
@@ -716,7 +716,7 @@ journal.cli.journal.facet.log.detections.queue = ကဏ္ဍမှ တွေ့
 
 journal.cli.journal.facet.log.trash.unfinished = အမှိုက်ပုံးထဲသို့ { $id } ကို ရွှေ့ပြီး၊ နောက်မှ အပြီးသတ်မည်: { $error }
 
-journal.cli.journal.facet.merge.argument.confirm = ပေါင်းစည်းမှုကို ပြန်ဖျက်၍မရပါ။ { $dry_run_flag } နှင့် အရင် စစ်ဆေးပြီး { $yes_flag } နှင့် ထပ်လုပ်ပါ။
+journal.cli.journal.facet.merge.argument.confirm = ပေါင်းစည်းမှုကို ပြန်ဖျက်၍မရပါ။ { $dry_run_flag } နှင့် ဦးစွာ စစ်ဆေးပြီး { $yes_flag } နှင့် ထပ်လုပ်ပါ။
 
 journal.cli.journal.facet.merge.argument.dest = { $into_flag } အတွက် { $destination_argument } လိုသည်
 
@@ -726,17 +726,17 @@ journal.cli.journal.facet.merge.argument.invalid = { $source_argument } သိ�
 
 journal.cli.journal.facet.merge.argument.source = { $source_argument } လိုသည်
 
-journal.cli.journal.facet.merge.cleanup.failed = ပေါင်းစည်းပြီးသော်လည်း ကျန်ခဲ့သည့် ဖိုင်တွဲများကို ဖယ်၍မရပါ: { $error }; ဖယ်ရှားရန် '{ $repair_command }' ကို သုံးပါ။
+journal.cli.journal.facet.merge.cleanup.failed = ပေါင်းစည်းပြီးသော်လည်း ကျန်ခဲ့သည့် ဖိုင်တွဲများကို ဖယ်၍မရပါ: { $error }။ ဖယ်ရှားရန် '{ $repair_command }' ကို သုံးပါ။
 
-journal.cli.journal.facet.merge.collisions.kept = ဒီဖိုင်များသည် ကဏ္ဍနှစ်ခုလုံးတွင် ရှိခဲ့သည်။ '{ $destination }' က ၎င်း၏ မိတ္တူကို သိမ်းထားသည်။ '{ $source }' ရှိ မိတ္တူကိုလည်း သိမ်းထားပြီး '{ $repair_command }' က အမှိုက်ပုံးသို့ ရွှေ့ပေးသည်:
+journal.cli.journal.facet.merge.collisions.kept = ဤဖိုင်များသည် ကဏ္ဍနှစ်ခုလုံးတွင် ရှိခဲ့သည်။ '{ $destination }' က ၎င်း၏ မိတ္တူကို သိမ်းထားသည်။ '{ $source }' ရှိ မိတ္တူကိုလည်း သိမ်းထားပြီး '{ $repair_command }' က အမှိုက်ပုံးသို့ ရွှေ့ပေးသည်:
 
-journal.cli.journal.facet.merge.collisions.trashed = ဒီဖိုင်များသည် ကဏ္ဍနှစ်ခုလုံးတွင် ရှိခဲ့သည်။ '{ $destination }' က ၎င်း၏ မိတ္တူကို သိမ်းထားသည်။ '{ $source }' ရှိ မိတ္တူမှာ အမှိုက်ပုံးထဲ ရှိသည်:
+journal.cli.journal.facet.merge.collisions.trashed = ဤဖိုင်များသည် ကဏ္ဍနှစ်ခုလုံးတွင် ရှိခဲ့သည်။ '{ $destination }' က ၎င်း၏ မိတ္တူကို သိမ်းထားသည်။ '{ $source }' ရှိ မိတ္တူသည် အမှိုက်ပုံးထဲတွင် ရှိသည်:
 
 journal.cli.journal.facet.merge.complete = '{ $source }' ကို '{ $destination }' ထဲသို့ ပေါင်းစည်းပြီးသည်။ ရှာဖွေမှုအညွှန်း ပြန်တည်ဆောက်ပြီးသည်။
 
 journal.cli.journal.facet.merge.destination.absent = '{ $destination }' သည် ကဏ္ဍ မဟုတ်ပါ
 
-journal.cli.journal.facet.merge.destination.id = '{ $destination }' တွင် ပြောင်းလဲခြင်းမရှိသည့် ID မရှိသေးပါ။ '{ $backfill_command }' ကို အရင် သုံးပါ။
+journal.cli.journal.facet.merge.destination.id = '{ $destination }' တွင် ပြောင်းလဲခြင်းမရှိသည့် ID မရှိသေးပါ။ '{ $backfill_command }' ကို ဦးစွာ သုံးပါ။
 
 journal.cli.journal.facet.merge.destination.retired = '{ $destination }' ကို သုံးစွဲမှုရပ်ထားသည့် ကဏ္ဍအမည်အဖြစ် မှတ်သားထားသည်။ အသေးစိတ် သိရန် '{ $doctor_command }' ကို သုံးပါ။
 
@@ -760,23 +760,23 @@ journal.cli.journal.facet.merge.preview.notes = { $count ->
    *[other] မှတ်စု { $count } ခုကို ရှိပြီးသား မှတ်စုများနောက်တွင် နံပါတ်အသစ် ပေးမည်။
     }
 
-journal.cli.journal.facet.merge.preview.records = ID တူသည့် အခြားမှတ်တမ်းကို သိမ်းထားသဖြင့် ချန်ထားမည့် မှတ်တမ်းများ ('{ $destination }' ကို အရင်ဖတ်ပြီး ID တစ်ခုစီအတွက် ပထမဆုံးမှတ်တမ်းကို သိမ်းထားမည်):
+journal.cli.journal.facet.merge.preview.records = ID တူသည့် အခြားမှတ်တမ်းကို သိမ်းထားသဖြင့် ချန်ထားမည့် မှတ်တမ်းများ ('{ $destination }' ကို ဦးစွာ ဖတ်ပြီး ID တစ်ခုစီအတွက် ပထမဆုံးမှတ်တမ်းကို သိမ်းထားမည်):
 
 journal.cli.journal.facet.merge.preview.settings = '{ $source }' အတွက် { $declaration } ထဲမှ ကူးမသွားမည့် ဆက်တင်များ။
 
 journal.cli.journal.facet.merge.queue.failed = ပြင်ပြီးသော်လည်း ရှာဖွေမှုအညွှန်း ပြင်ဆင်ရန် အလုပ်စာရင်းထဲ မထည့်နိုင်ပါ: { $error }
 
-journal.cli.journal.facet.merge.scratch.failed = အစမ်းလုပ်ဆောင်မှုက ယာယီမိတ္တူ { $path } ကို မဖယ်ရှားနိုင်ပါ: { $error }; အခြားဘာမှ မပြောင်းပါ။ ထိုဖိုင်တွဲကို ဖျက်နိုင်သည်။
+journal.cli.journal.facet.merge.scratch.failed = အစမ်းလုပ်ဆောင်မှုက ယာယီမိတ္တူ { $path } ကို မဖယ်ရှားနိုင်ပါ: { $error }။ အခြားဘာမှ မပြောင်းပါ။ ထိုဖိုင်တွဲကို ဖျက်နိုင်သည်။
 
 journal.cli.journal.facet.merge.source.absent = '{ $source }' သည် ကဏ္ဍ မဟုတ်ပါ
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' သည် သတ်မှတ်ထားသည့် ကဏ္ဍ ဖြစ်ပြီး စာရင်းမသွင်းထားသည့် ဖိုင်တွဲ မဟုတ်ပါ
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' သည် မဝှက်ထားသည့် တစ်ခုတည်းသော ကဏ္ဍ ဖြစ်သည်။ ဂျာနယ်တွင် အနည်းဆုံးတစ်ခု ထားရသဖြင့် '{ $destination }' ကို အရင် ပြန်ဖော်ပါ။
+journal.cli.journal.facet.merge.source.only = '{ $source }' သည် မဝှက်ထားသည့် တစ်ခုတည်းသော ကဏ္ဍ ဖြစ်သည်။ ဂျာနယ်တွင် အနည်းဆုံးတစ်ခု ထားရသဖြင့် '{ $destination }' ကို ဦးစွာ ပြန်ဖော်ပါ။
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' သည် သုံးစွဲမှုရပ်ထားသည့် ကဏ္ဍအမည် ဖြစ်သည်
 
-journal.cli.journal.facet.merge.trash.failed = ပေါင်းစည်းပြီးသော်လည်း အစားထိုးခဲ့သည့် ဖိုင်များကို အမှိုက်ပုံးသို့ ရွှေ့၍မရပါ: { $error }; ဖိုင်များကို သိမ်းထားသည်။ '{ $repair_command }' နှင့် အမှိုက်ပုံးသို့ ရွှေ့နိုင်သည်။
+journal.cli.journal.facet.merge.trash.failed = ပေါင်းစည်းပြီးသော်လည်း အစားထိုးခဲ့သည့် ဖိုင်များကို အမှိုက်ပုံးသို့ ရွှေ့၍မရပါ: { $error }။ ဖိုင်များကို သိမ်းထားသည်။ '{ $repair_command }' နှင့် အမှိုက်ပုံးသို့ ရွှေ့နိုင်သည်။
 
 journal.cli.journal.facet.name.encoding = ကဏ္ဍအမည်သည် { $encoding } မဟုတ်ပါ
 
@@ -806,7 +806,7 @@ journal.cli.journal.facet.record.id.entropy = ID အတွက် ကျပန်
 
 journal.cli.journal.facet.record.id.exhausted = မထပ်သည့် ကဏ္ဍ ID ဖန်တီးရန် ကြိုးစားနိုင်သည့် အကြိမ်ရေ ပြည့်သွားသည်
 
-journal.cli.journal.facet.record.link.invalid = ကဏ္ဍထဲရှိ မှတ်သားထားသည့် အရာ၏ လင့်ခ်သည် အော့ဘ်ဂျက် မဟုတ်ပါ: { $path }
+journal.cli.journal.facet.record.link.invalid = ကဏ္ဍထဲရှိ မှတ်သားထားသည့် အရာ၏ လင့်ခ်သည် object မဟုတ်ပါ: { $path }
 
 journal.cli.journal.facet.record.malformed.activity = { $path } ၏ စာကြောင်း { $line } တွင် လှုပ်ရှားမှု သတ်မှတ်ချက်များကို ဖတ်၍မရပါ: { $reason }
 
@@ -816,13 +816,13 @@ journal.cli.journal.facet.record.marker.invalid = ကဏ္ဍထဲရှိ �
 
 journal.cli.journal.facet.record.minimum = '{ $facet }' သည် ဖွင့်ထားသည့် တစ်ခုတည်းသော ကဏ္ဍ ဖြစ်သည်။ ဂျာနယ်တွင် အနည်းဆုံး တစ်ခု ထားရသည်။
 
-journal.cli.journal.facet.record.missing.names = { $names_field } အော့ဘ်ဂျက် မပါပါ
+journal.cli.journal.facet.record.missing.names = { $names_field } object မပါပါ
 
 journal.cli.journal.facet.record.name.retired = '{ $name }' သည် ပေါင်းစည်းခဲ့သည့် သို့မဟုတ် အမည်ပြောင်းခဲ့သည့် ကဏ္ဍ၏ အမည်ဖြစ်ပြီး ယခု ထိုကဏ္ဍကို ညွှန်းသည်
 
-journal.cli.journal.facet.record.not.object = { $json_format } အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.journal.facet.record.not.object = { $json_format } object မဟုတ်ပါ
 
-journal.cli.journal.facet.record.reason.content = အလွတ်မဟုတ်သည့် စာသားပါဝင်သော အော့ဘ်ဂျက် လိုသည်
+journal.cli.journal.facet.record.reason.content = အလွတ်မဟုတ်သည့် စာသားပါဝင်သော object လိုသည်
 
 journal.cli.journal.facet.record.reason.history = { $history_field } အကွက် မမှန်ပါ
 
@@ -830,9 +830,9 @@ journal.cli.journal.facet.record.reason.id = { $id_field } သည် အနု�
 
 journal.cli.journal.facet.record.reason.json = { $json_format } မမှန်ပါ
 
-journal.cli.journal.facet.record.reason.object = အော့ဘ်ဂျက် လိုသည်
+journal.cli.journal.facet.record.reason.object = object လိုသည်
 
-journal.cli.journal.facet.record.reason.relation = အလွတ်မဟုတ်သည့် စာသား သို့မဟုတ် ဆက်နွှယ်မှု ပါဝင်သော အော့ဘ်ဂျက် လိုသည်
+journal.cli.journal.facet.record.reason.relation = အလွတ်မဟုတ်သည့် စာသား သို့မဟုတ် ဆက်နွှယ်မှု ပါဝင်သော object လိုသည်
 
 journal.cli.journal.facet.record.reason.retired = { $retired_field } အကွက် မမှန်ပါ
 
@@ -848,13 +848,13 @@ journal.cli.journal.facet.retire.deleted = '{ $name }' ကို ဖျက်ထ
 
 journal.cli.journal.facet.retire.encoding = အမည်များသည် { $encoding } ဖြစ်ရမည်
 
-journal.cli.journal.facet.retire.folder = '{ $name }' သည် ဒီဂျာနယ်ထဲရှိ ဖိုင်တွဲဖြစ်သည်။ မရှိတော့သည့် အမည်ကိုသာ သုံးစွဲမှုရပ်နိုင်သည်။
+journal.cli.journal.facet.retire.folder = '{ $name }' သည် ဤဂျာနယ်ထဲရှိ ဖိုင်တွဲဖြစ်သည်။ မရှိတော့သည့် အမည်ကိုသာ သုံးစွဲမှုရပ်နိုင်သည်။
 
 journal.cli.journal.facet.retire.merged = '{ $name }' ကို '{ $target }' ထဲ ပေါင်းစည်းထားကြောင်း မှတ်သားပြီးသည်။ ရှာဖွေမှုအညွှန်း အပ်ဒိတ်လုပ်နေသည်။
 
 journal.cli.journal.facet.retire.name = '{ $name }' သည် ကဏ္ဍအမည် မဟုတ်ပါ
 
-journal.cli.journal.facet.retire.target = '{ $target }' သည် ပြောင်းလဲခြင်းမရှိသည့် ID ပါသော ကဏ္ဍ မဟုတ်ပါ။ '{ $backfill_command }' ကို အရင် သုံးပါ။
+journal.cli.journal.facet.retire.target = '{ $target }' သည် ပြောင်းလဲခြင်းမရှိသည့် ID ပါသော ကဏ္ဍ မဟုတ်ပါ။ '{ $backfill_command }' ကို ဦးစွာ သုံးပါ။
 
 journal.cli.journal.facet.transaction.exists = လုပ်ဆောင်မှုအတွက် လမ်းကြောင်း ရှိပြီးသား: { $path }
 
@@ -862,7 +862,7 @@ journal.cli.journal.facet.transaction.rollback = လုပ်ဆောင်မ�
 
 journal.cli.journal.facet.transaction.rollback.failed = လုပ်ဆောင်မှု မအောင်မြင်ပါ ({ $primary })။ မူလအခြေအနေသို့လည်း ပြန်ထား၍မရပါ ({ $rollback_error })။
 
-journal.cli.journal.facet.trash.absent = ထိုအရာ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ
+journal.cli.journal.facet.trash.absent = ထိုအရာ အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ
 
 journal.cli.journal.facet.trash.busy = ၎င်းကို ပြန်လည်ရယူနေသည် သို့မဟုတ် အပြီးဖျက်နေသည်
 
@@ -872,9 +872,9 @@ journal.cli.journal.facet.trash.missing = ဂျာနယ်ထဲတွင် �
 
 journal.cli.journal.facet.trash.unfinished = အမှိုက်ပုံးထဲ ရောက်နေပြီ။ အမှိုက်ပုံးသို့ ရွှေ့ခြင်း အပြီးသတ်မည်။
 
-journal.cli.journal.facet.trash.unknown = ဒီဗားရှင်းတွင် ၎င်းကို ပြန်လည်ရယူ၍မရပါ
+journal.cli.journal.facet.trash.unknown = ဤဗားရှင်းတွင် ၎င်းကို ပြန်လည်ရယူ၍မရပါ
 
-journal.cli.journal.help.overview = { $invocation } - ဒီကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ကို '{ $invocation }' သို့ ပြောင်းထားသည်။ စက်တွင်း ဂျာနယ်လုပ်ဆောင်ချက်များအတွက် ထိုအမိန့်ကို သုံးပါ။{ $line_break }{ $line_break }စက်တွင်း အမိန့်များ:{ $line_break }{ $commands }{ $line_break }{ $line_break }ပရိုဆက်စ် အမိန့်များ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ဂျာနယ်တွင်း အမိန့်များ:{ $line_break }{ $local }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဒီအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ကို '{ $invocation }' သို့ ပြောင်းထားသည်။ စက်တွင်း ဂျာနယ်လုပ်ဆောင်ချက်များအတွက် ထိုအမိန့်ကို သုံးပါ။{ $line_break }{ $line_break }စက်တွင်း အမိန့်များ:{ $line_break }{ $commands }{ $line_break }{ $line_break }ပရိုဆက်စ် အမိန့်များ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ဂျာနယ်တွင်း အမိန့်များ:{ $line_break }{ $local }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }သတ်မှတ်ပြီးသည့် ဂျာနယ်လမ်းကြောင်းကို ထုတ်ပြပါ။
 
@@ -904,13 +904,13 @@ journal.cli.journal.host.status.inspect = စက်ပေါ်ရှိ ဂျ�
 
 journal.cli.journal.host.status.utf8 = စက်ပေါ်ရှိ ဂျာနယ်အခြေအနေကို မသိနိုင်ပါ: ရလာသည့် ဂျာနယ်လမ်းကြောင်းသည် မှန်ကန်သည့် UTF-8 မဟုတ်ပါ
 
-journal.cli.journal.indexer.argument.argument = မျှော်လင့်မထားသည့် အာဂျူမင့်
+journal.cli.journal.indexer.argument.argument = မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုး
 
 journal.cli.journal.indexer.argument.budget = { $budget_seconds_flag } အတွက် အပေါင်းကိန်း လိုသည်
 
 journal.cli.journal.indexer.argument.drain = { $drain_flag } အတွက် { $apply_flag } လိုသည်
 
-journal.cli.journal.indexer.argument.duplicate = မျှော်လင့်မထားသည့် သို့မဟုတ် ထပ်နေသည့် အာဂျူမင့်
+journal.cli.journal.indexer.argument.duplicate = မျှော်လင့်မထားသည့် သို့မဟုတ် ထပ်နေသည့် ပေးသွင်းတန်ဖိုး
 
 journal.cli.journal.indexer.argument.file = { $rescan_file_flag } အတွက် { $path } လိုသည်
 
@@ -936,7 +936,7 @@ journal.cli.journal.indexer.argument.missing.top = { $top_flag } အတွက်
 
 journal.cli.journal.indexer.argument.rescan.conflict = { $rescan_file_flag } ကို { $rescan_flag } သို့မဟုတ် { $rescan_full_flag } နှင့် တွဲသုံး၍မရပါ
 
-journal.cli.journal.indexer.argument.unsupported = ဒီဖိုင်ကို မပံ့ပိုးပါ
+journal.cli.journal.indexer.argument.unsupported = ဤဖိုင်ကို မပံ့ပိုးပါ
 
 journal.cli.journal.indexer.build.building = တည်ဆောက်မှု: တည်ဆောက်နေသည်
 
@@ -968,7 +968,7 @@ journal.cli.journal.indexer.calendar.validation.attendee.status.must.be.a.string
 
 journal.cli.journal.indexer.calendar.validation.attendee.you.must.be.true.or.false = တက်ရောက်သူ၏ { $you_field } သည် { $true_key } သို့မဟုတ် { $false_key } ဖြစ်ရမည်
 
-journal.cli.journal.indexer.calendar.validation.attendees.must.be.an.array = { $attendees_field } သည် အစဉ်လိုက် တန်ဖိုးစာရင်း ဖြစ်ရမည်
+journal.cli.journal.indexer.calendar.validation.attendees.must.be.an.array = { $attendees_field } သည် array ဖြစ်ရမည်
 
 journal.cli.journal.indexer.calendar.validation.change.must.be.added.changed.or.removed = { $change_field } သည် { $added_changed_or_removed_key } ထဲမှ တစ်ခု ဖြစ်ရမည်
 
@@ -976,7 +976,7 @@ journal.cli.journal.indexer.calendar.validation.changed.at.falls.outside.the.seg
 
 journal.cli.journal.indexer.calendar.validation.changed.at.must.be.a.time.with.an.offset = { $changed_at_field } သည် အချိန်ဇုန်ကွာဟချက် ပါသည့် အချိန် ဖြစ်ရမည်
 
-journal.cli.journal.indexer.calendar.validation.each.attendee.must.be.an.object = တက်ရောက်သူ တစ်ဦးစီသည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.journal.indexer.calendar.validation.each.attendee.must.be.an.object = တက်ရောက်သူ တစ်ဦးစီသည် object ဖြစ်ရမည်
 
 journal.cli.journal.indexer.calendar.validation.end.cannot.be.read.as.a.date.or.time = { $end_field } ကို ရက်စွဲ သို့မဟုတ် အချိန်အဖြစ် ဖတ်၍မရပါ
 
@@ -984,7 +984,7 @@ journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_fie
 
 journal.cli.journal.indexer.calendar.validation.end.must.be.a.string.or.null = { $end_field } သည် စာသား သို့မဟုတ် { $null_key } ဖြစ်ရမည်
 
-journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } နှင့် occurrence သည် အရင်စာကြောင်းတစ်ကြောင်းတွင် ပါပြီးသား ဖြစ်သည်
+journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } နှင့် occurrence သည် ယခင်စာကြောင်းတစ်ကြောင်းတွင် ပါပြီးသား ဖြစ်သည်
 
 journal.cli.journal.indexer.calendar.validation.event.must.be.a.non.empty.string = { $event_field } သည် အလွတ်မဟုတ်သည့် စာသား ဖြစ်ရမည်
 
@@ -1010,13 +1010,13 @@ journal.cli.journal.indexer.calendar.validation.imported.at.must.be.a.time.with.
 
 journal.cli.journal.indexer.calendar.validation.line.is.empty = စာကြောင်းက အလွတ်ဖြစ်နေသည်
 
-journal.cli.journal.indexer.calendar.validation.line.is.not.a.json.object = စာကြောင်းသည် { $json_key } အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.journal.indexer.calendar.validation.line.is.not.a.json.object = စာကြောင်းသည် { $json_key } object မဟုတ်ပါ
 
 journal.cli.journal.indexer.calendar.validation.occurrence.cannot.be.read.as.a.date.or.time = { $occurrence_field } ကို ရက်စွဲ သို့မဟုတ် အချိန်အဖြစ် ဖတ်၍မရပါ
 
 journal.cli.journal.indexer.calendar.validation.occurrence.must.be.a.string.or.null = { $occurrence_field } သည် စာသား သို့မဟုတ် { $null_key } ဖြစ်ရမည်
 
-journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.null = { $organizer_field } သည် အော့ဘ်ဂျက် သို့မဟုတ် { $null_key } ဖြစ်ရမည်
+journal.cli.journal.indexer.calendar.validation.organizer.must.be.an.object.or.null = { $organizer_field } သည် object သို့မဟုတ် { $null_key } ဖြစ်ရမည်
 
 journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key } သည် စာသား သို့မဟုတ် { $null_input } ဖြစ်ရမည်
 
@@ -1034,7 +1034,7 @@ journal.cli.journal.indexer.calendar.validation.start.is.missing = { $start_fiel
 
 journal.cli.journal.indexer.calendar.validation.version = { $v_field } သည် 1 ဖြစ်ရမည်
 
-journal.cli.journal.indexer.chunker.activity = ဒီဒက်စတော့ လှုပ်ရှားမှုဗားရှင်းကို မပံ့ပိုးပါ
+journal.cli.journal.indexer.chunker.activity = ဤဒက်စတော့ လှုပ်ရှားမှုဗားရှင်းကို မပံ့ပိုးပါ
 
 journal.cli.journal.indexer.chunker.calendar = ပြက္ခဒိန်မှတ်စုကို ကျော်ထားသည်: { $reason }
 
@@ -1104,7 +1104,7 @@ journal.cli.journal.indexer.edge.kind = ချိတ်ဆက်မှု အမ
 
 journal.cli.journal.indexer.edge.path = တွေ့ရှိချက်များ၏ လမ်းကြောင်း မမှန်ပါ: { $path }
 
-journal.cli.journal.indexer.edge.payload = { $source } ပါ ဒေတာသည် { $json } အော့ဘ်ဂျက် ဖြစ်ရမည်။ { $value_type } ဖြစ်နေသည်။
+journal.cli.journal.indexer.edge.payload = { $source } ပါ ဒေတာသည် { $json } object ဖြစ်ရမည်။ { $value_type } ဖြစ်နေသည်။
 
 journal.cli.journal.indexer.edge.refresh = { $rel } အတွက် ချိတ်ဆက်မှု အပ်ဒိတ်ကို ကျော်ထားသည်: { $error }
 
@@ -1156,37 +1156,37 @@ journal.cli.journal.indexer.files.facet = { $rel } အတွက် ကဏ္ဍ�
 
 journal.cli.journal.indexer.files.hidden = { $rel } ကို လောလောဆယ် ရှာဖွေမှုထဲ မထည့်ထားပါ: { $cause }
 
-journal.cli.journal.indexer.files.memory.chain.serialization = { $rel } အတွက် အမှတ်ရစရာ အစဉ်ကို သိုလှောင်နိုင်သည့် ပုံစံသို့ ပြောင်း၍မရပါ: { $error }
+journal.cli.journal.indexer.files.memory.chain.serialization = { $rel } အတွက် အမှတ်တရ အစဉ်ကို သိုလှောင်ပုံစံသို့ ပြောင်း၍မရပါ: { $error }
 
-journal.cli.journal.indexer.files.memory.missing = { $rel } အတွက် မှန်ကန်ကြောင်း စစ်ပြီးသော မူရင်းအမှတ်ရစရာ မရှိပါ
+journal.cli.journal.indexer.files.memory.missing = { $rel } အတွက် မှန်ကန်ကြောင်း စစ်ပြီးသော မူရင်းအမှတ်တရ မရှိပါ
 
-journal.cli.journal.indexer.files.memory.origin.serialization = { $rel } အတွက် အမှတ်ရစရာ၏ မူလရင်းမြစ်ကို သိုလှောင်နိုင်သည့် ပုံစံသို့ ပြောင်း၍မရပါ: { $error }
+journal.cli.journal.indexer.files.memory.origin.serialization = { $rel } အတွက် အမှတ်တရ၏ မူလရင်းမြစ်ကို သိုလှောင်ပုံစံသို့ ပြောင်း၍မရပါ: { $error }
 
-journal.cli.journal.indexer.files.memory.original.insert = { $rel } အတွက် မူရင်းအမှတ်ရစရာကို ထည့်၍မရပါ: { $error }
+journal.cli.journal.indexer.files.memory.original.insert = { $rel } အတွက် မူရင်းအမှတ်တရကို ထည့်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.files.memory.utf = { $rel } အတွက် မူရင်းအမှတ်ရစရာသည် { $utf } မဟုတ်ပါ: { $error }
+journal.cli.journal.indexer.files.memory.utf = { $rel } အတွက် မူရင်းအမှတ်တရသည် { $utf } မဟုတ်ပါ: { $error }
 
 journal.cli.journal.indexer.files.partial = { $rel } ၏ တစ်စိတ်တစ်ပိုင်းကို လောလောဆယ် ရှာဖွေမှုထဲ မထည့်ထားပါ: { $cause }
 
 journal.cli.journal.indexer.files.screen.text.source.insert = { $rel } အတွက် ဖန်သားပြင်စာသား ရင်းမြစ်ကို ထည့်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.generation.locked = မျိုးဆက်: { $generation } (ဒီဗားရှင်းက { $known } အထိ ဖတ်နိုင်သည်၊ ရေး၍မရပါ)
+journal.cli.journal.indexer.generation.locked = မျိုးဆက်: { $generation } (ဤဗားရှင်းက { $known } အထိ ဖတ်နိုင်သည်၊ ရေး၍မရပါ)
 
-journal.cli.journal.indexer.generation.writable = မျိုးဆက်: { $generation } (ဒီဗားရှင်းက { $known } အထိ ဖတ်နိုင်သည်၊ ရေးနိုင်ပါသည်)
+journal.cli.journal.indexer.generation.writable = မျိုးဆက်: { $generation } (ဤဗားရှင်းက { $known } အထိ ဖတ်နိုင်သည်၊ ရေးနိုင်ပါသည်)
 
 journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }စောင့်ဆိုင်းစာရင်းထဲရှိ ရှာဖွေမှု အပ်ဒိတ်များကို အသုံးချပါ။ { $force_flag } သည် နောက်မှ ပြန်စမ်းရန် ထားသည့် အပ်ဒိတ်များကိုပါ ထည့်သည်။{ $line_break }{ $budget_seconds_flag } သည် N စက္ကန့်အကြာတွင် အပ်ဒိတ်သွင်းခြင်းကို ရပ်သည်။ စက္ကန့် 300 အောက်သာ ကျန်လျှင် ဂျာနယ်တစ်ခုလုံး အပ်ဒိတ်ကို မစတင်ဘဲ စောင့်ဆိုင်းစာရင်းထဲတွင် ထားသည်။
 
-journal.cli.journal.indexer.hidden.activity = ဒီလှုပ်ရှားမှုကို ဝှက်ထားသလား မသိနိုင်ပါ: { $rel } ကို ဖတ်၍မရပါ: { $error }
+journal.cli.journal.indexer.hidden.activity = ဤလှုပ်ရှားမှုကို ဝှက်ထားခြင်း ရှိမရှိ မသိနိုင်ပါ: { $rel } ကို ဖတ်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.hidden.damaged = ဒီလှုပ်ရှားမှုကို ဝှက်ထားသလား မသိနိုင်ပါ: { $path } ထဲမှ စာကြောင်းတစ်ခုသည် မှတ်တမ်း မဟုတ်ပါ
+journal.cli.journal.indexer.hidden.damaged = ဤလှုပ်ရှားမှုကို ဝှက်ထားခြင်း ရှိမရှိ မသိနိုင်ပါ: { $path } ထဲမှ စာကြောင်းတစ်ခုသည် မှတ်တမ်း မဟုတ်ပါ
 
-journal.cli.journal.indexer.hidden.days = ခန္ဓာကိုယ်ဒေတာ ဘယ်ရက်တွေကို ဝှက်ထားလဲ မသိနိုင်ပါ: { $path } ကို ဖတ်၍မရပါ
+journal.cli.journal.indexer.hidden.days = ခန္ဓာကိုယ်ဒေတာ မည်သည့်ရက်များကို ဝှက်ထားသည်ကို မသိနိုင်ပါ: { $path } ကို ဖတ်၍မရပါ
 
-journal.cli.journal.indexer.hidden.trash = ဂျာနယ်က ဘာကို ပြန်ဖန်တီးနေသည်ကို မသိနိုင်ပါ: { $error }
+journal.cli.journal.indexer.hidden.trash = ဂျာနယ်က မည်သည့်အရာကို ပြန်ဖန်တီးနေသည်ကို မသိနိုင်ပါ: { $error }
 
-journal.cli.journal.indexer.hidden.week = ဒီသီတင်းပတ်စာမျက်နှာမှ ဘာကို ချန်ထားသည်ကို မသိနိုင်ပါ: { $path } ကို ဖတ်၍မရပါ
+journal.cli.journal.indexer.hidden.week = ဤသီတင်းပတ်စာမျက်နှာမှ မည်သည့်အရာကို ချန်ထားသည်ကို မသိနိုင်ပါ: { $path } ကို ဖတ်၍မရပါ
 
-journal.cli.journal.indexer.hidden.weeks = သီတင်းပတ်စာမျက်နှာများမှ ဘာကို ချန်ထားသည်ကို မသိနိုင်ပါ: { $path } ကို ဖတ်၍မရပါ
+journal.cli.journal.indexer.hidden.weeks = သီတင်းပတ်စာမျက်နှာများမှ မည်သည့်အရာကို ချန်ထားသည်ကို မသိနိုင်ပါ: { $path } ကို ဖတ်၍မရပါ
 
 journal.cli.journal.indexer.merge.commit = အညွှန်း မှန်ကန်ပြီး ကျစ်လျစ်အောင် မလုပ်ရသေးပါ: { $fts } အညွှန်း ပေါင်းစည်းမှုကို အတည်ပြု၍မရပါ: { $error }
 
@@ -1206,9 +1206,9 @@ journal.cli.journal.indexer.migration.retained = အပိုင်းမျာ�
 
 journal.cli.journal.indexer.migration.unclassified = အပိုင်းများ စုစည်းပုံ ပြောင်းရာတွင် { $rel_segment } ကို ဆက်သိမ်းထားသည်: အမျိုးအစားမခွဲထားသည့် သတ်မှတ်လုပ်ငန်း Markdown { $rel }
 
-journal.cli.journal.indexer.original.incomplete = { $rel } အတွက် မူရင်းအမှတ်ရစရာ မပြည့်စုံပါ: { $state }
+journal.cli.journal.indexer.original.incomplete = { $rel } အတွက် မူရင်းအမှတ်တရ မပြည့်စုံပါ: { $state }
 
-journal.cli.journal.indexer.original.retained = { $rel } အတွက် မူရင်းအမှတ်ရစရာကို စစ်၍မရပါ။ ယာယီသိမ်းထားသော အညွှန်းကို ဆက်သိမ်းထားသည်: { $state }
+journal.cli.journal.indexer.original.retained = { $rel } အတွက် မူရင်းအမှတ်တရကို စစ်၍မရပါ။ ယာယီသိမ်းထားသော အညွှန်းကို ဆက်သိမ်းထားသည်: { $state }
 
 journal.cli.journal.indexer.original.state.absent = မရှိပါ
 
@@ -1286,11 +1286,11 @@ journal.cli.journal.indexer.rel.trash = { $rel } သည် အမှိုက်
 
 journal.cli.journal.indexer.scan.calendar.invites = ပြက္ခဒိန် ဖိတ်ကြားချက်များကို မချိတ်ရသေးပါ: { $error }
 
-journal.cli.journal.indexer.scan.connections = ဒီတစ်ကြိမ် ပြန်စစ်ရာတွင် ချိတ်ဆက်မှုအသစ် မထည့်ခဲ့ပါ။ စောင့်ဆိုင်းဆဲ ချိတ်ဆက်မှုများကို အခု အပ်ဒိတ်လုပ်ရန် { $rebuild_command } ကို သုံးပါ။
+journal.cli.journal.indexer.scan.connections = ဤတစ်ကြိမ် ပြန်စစ်ရာတွင် ချိတ်ဆက်မှုအသစ် မထည့်ခဲ့ပါ။ စောင့်ဆိုင်းဆဲ ချိတ်ဆက်မှုများကို ယခု အပ်ဒိတ်လုပ်ရန် { $rebuild_command } ကို သုံးပါ။
 
 journal.cli.journal.indexer.scan.connections.failed = မှတ်သားထားသည့် အရာများ ပြောင်းလဲမှုနှင့် ချိတ်ဆက်မှုများကို တိုက်စစ်၍မရပါ: { $error }
 
-journal.cli.journal.indexer.scan.deferred = ရှာဖွေမှုအတွက် အပြည့်အဝ စစ်ဆေးခြင်းက ဒီပြောင်းလဲမှုများကို လုပ်ဆောင်နေပြီးဖြစ်၍ ဒီတစ်ကြိမ် ကျော်ထားသည်။ အသေးစိတ် သိရန် { $status_command } ကို သုံးပါ။
+journal.cli.journal.indexer.scan.deferred = ရှာဖွေမှုအတွက် အပြည့်အဝ စစ်ဆေးခြင်းက ဤပြောင်းလဲမှုများကို လုပ်ဆောင်နေပြီးဖြစ်၍ ဤတစ်ကြိမ် ကျော်ထားသည်။ အသေးစိတ် သိရန် { $status_command } ကို သုံးပါ။
 
 journal.cli.journal.indexer.scan.edge.skip = { $rel } မှ ချိတ်ဆက်မှုများ ထုတ်ယူခြင်းကို ကျော်ထားသည်: { $error }
 
@@ -1348,11 +1348,11 @@ journal.cli.journal.indexer.store.busy = { $operation } အတွက် အည�
 
 journal.cli.journal.indexer.store.encoding = လမ်းကြောင်းသည် မှန်ကန်သည့် { $encoding } မဟုတ်ပါ: { $path }
 
-journal.cli.journal.indexer.store.generation = ရှာဖွေမှုအညွှန်းကို { $brand } ဗားရှင်းအသစ်ဖြင့် ရေးထားသည် (အညွှန်းမျိုးဆက် { $found }၊ ဒီဗားရှင်းက { $known } အထိ ဖတ်နိုင်သည်)။ ထို့ကြောင့် ဒီဗားရှင်းက ၎င်းကို မပြောင်းလဲပါ။
+journal.cli.journal.indexer.store.generation = ရှာဖွေမှုအညွှန်းကို { $brand } ဗားရှင်းအသစ်ဖြင့် ရေးထားသည် (အညွှန်းမျိုးဆက် { $found }၊ ဤဗားရှင်းက { $known } အထိ ဖတ်နိုင်သည်)။ ထို့ကြောင့် ဤဗားရှင်းက ၎င်းကို မပြောင်းလဲပါ။
 
 journal.cli.journal.indexer.store.missing = ဖိုင် မတွေ့ပါ: { $path }
 
-journal.cli.journal.indexer.store.original = { $path } ရှိ မူရင်းအမှတ်ရစရာကို စစ်၍မရပါ။ ယာယီသိမ်းထားသော အညွှန်းကို ဆက်သိမ်းထားသည်။ ရင်းမြစ်ကို ဖတ်နိုင်သည့်အခါ ထပ်စမ်းပါ: { $detail }
+journal.cli.journal.indexer.store.original = { $path } ရှိ မူရင်းအမှတ်တရကို စစ်၍မရပါ။ ယာယီသိမ်းထားသော အညွှန်းကို ဆက်သိမ်းထားသည်။ ရင်းမြစ်ကို ဖတ်နိုင်သည့်အခါ ထပ်စမ်းပါ: { $detail }
 
 journal.cli.journal.indexer.store.outside = ဖိုင်သည် ဂျာနယ်၏ ဖိုင်လမ်းညွှန် အပြင်ဘက်တွင် ရှိသည်: { $path }
 
@@ -1374,21 +1374,21 @@ journal.cli.journal.local.unknown = စက်တွင်း လုပ်ဆေ�
 
 journal.cli.journal.notify.error.facet = { $invocation }: အမှား: { $option } ကို မပံ့ပိုးတော့ပါ။ ကဏ္ဍရွေးချယ်မှုကို { $action_flag } ထဲတွင် ထည့်ပါ။ ဥပမာ { $action_flag } { $example }။
 
-journal.cli.journal.notify.error.integer = { $invocation }: အမှား: အာဂျူမင့် { $auto_dismiss_flag }: ကိန်းပြည့်တန်ဖိုး မမှန်ပါ: '{ $value }'
+journal.cli.journal.notify.error.integer = { $invocation }: အမှား: ပေးသွင်းတန်ဖိုး { $auto_dismiss_flag }: ကိန်းပြည့်တန်ဖိုး မမှန်ပါ: '{ $value }'
 
-journal.cli.journal.notify.error.message = { $invocation }: အမှား: ဒီအာဂျူမင့်များ လိုသည်: { $positional }
+journal.cli.journal.notify.error.message = { $invocation }: အမှား: ဤပေးသွင်းတန်ဖိုးများ လိုသည်: { $positional }
 
-journal.cli.journal.notify.error.unknown = { $invocation }: အမှား: အာဂျူမင့်များကို မသိပါ: { $token }
+journal.cli.journal.notify.error.unknown = { $invocation }: အမှား: ပေးသွင်းတန်ဖိုးများကို မသိပါ: { $token }
 
-journal.cli.journal.notify.error.value = { $invocation }: အမှား: အာဂျူမင့် { $option }: အာဂျူမင့် တစ်ခု လိုသည်
+journal.cli.journal.notify.error.value = { $invocation }: အမှား: ပေးသွင်းတန်ဖိုး { $option }: ပေးသွင်းတန်ဖိုး တစ်ခု လိုသည်
 
 journal.cli.journal.notify.failed = အသိပေးချက် မပို့နိုင်ပါ ({ $channel } အလုပ်လုပ်နေပါသလား။)
 
-journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel } မှတစ်ဆင့် အသိပေးချက် ပို့ပါ{ $line_break }{ $line_break }နေရာအလိုက် အာဂျူမင့်များ:{ $line_break }{ $positional }အသိပေးချက် စာသား{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }အသိပေးချက် ခေါင်းစဉ်{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } အိုင်ကွန်အမည် (မူလတန်ဖိုး: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }ဖြစ်ရပ်အမည် (မူလတန်ဖိုး: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }နှိပ်သည့်အခါ ဖွင့်မည့် URL လမ်းကြောင်း{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }ရင်းမြစ်အက်ပ်အမည်{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }အမှတ်ပြစာသား သို့မဟုတ် နံပါတ်{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        N မီလီစက္ကန့်အကြာတွင် အလိုအလျောက် ပိတ်ပါ{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }အသိပေးချက်ကို ပိတ်၍မရအောင် လုပ်ပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }အသေးစိတ် အထွက်ကို ဖွင့်ပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }အမှားရှာဖွေမှု မှတ်တမ်းရေးခြင်းကို ဖွင့်ပါ
+journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                  { $message_options }{ $line_break }{ $line_break }{ $channel } မှတစ်ဆင့် အသိပေးချက် ပို့ပါ{ $line_break }{ $line_break }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ $line_break }{ $positional }အသိပေးချက် စာသား{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $title_option }{ $gap_9 }အသိပေးချက် ခေါင်းစဉ်{ $line_break }{ $indent_2 }{ $icon_option }{ $gap_11 }{ $icon_set } အိုင်ကွန်အမည် (မူလတန်ဖိုး: { $mailbox }){ $line_break }{ $indent_2 }{ $event_option }{ $gap_9 }ဖြစ်ရပ်အမည် (မူလတန်ဖိုး: { $default_show }{ $line_break }{ $indent_2 }{ $action_option }{ $gap_7 }နှိပ်သည့်အခါ ဖွင့်မည့် URL လမ်းကြောင်း{ $line_break }{ $indent_2 }{ $app_option }{ $gap_13 }ရင်းမြစ်အက်ပ်အမည်{ $line_break }{ $indent_2 }{ $badge_option }{ $gap_9 }အမှတ်ပြစာသား သို့မဟုတ် နံပါတ်{ $line_break }{ $syntax_continuation_18 }{ $line_break }                        N မီလီစက္ကန့်အကြာတွင် အလိုအလျောက် ပိတ်ပါ{ $line_break }{ $indent_2 }{ $no_dismiss_option }{ $gap_10 }အသိပေးချက်ကို ပိတ်၍မရအောင် လုပ်ပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }အသေးစိတ် အထွက်ကို ဖွင့်ပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }အမှားရှာဖွေမှု မှတ်တမ်းရေးခြင်းကို ဖွင့်ပါ
 
 journal.cli.journal.notify.sent = အသိပေးချက် ပို့ပြီး
 
-journal.cli.journal.notify.utf8 = စက်တွင်း ဂျာနယ် အသိပေးချက် မပို့နိုင်ပါ: ပိုင်ရှင်ပေးသည့် အာဂျူမင့်များသည် မှန်ကန်သည့် UTF-8 မဟုတ်ပါ
+journal.cli.journal.notify.utf8 = စက်တွင်း ဂျာနယ် အသိပေးချက် မပို့နိုင်ပါ: ပိုင်ရှင် ပေးသွင်းတန်ဖိုးများ UTF-8 မမှန်ပါ
 
 journal.cli.journal.process.admission = ဂျာနယ် ပရိုဆက်စ်ကို စတင်ခွင့် မရပါ: { $detail }
 
@@ -1406,13 +1406,13 @@ journal.cli.journal.root.package = စက်တွင်း ဂျာနယ် �
 
 journal.cli.sol.call.activities.day.invalid = အမှား: ရက် '{ $value }' မမှန်ပါ
 
-journal.cli.sol.call.activities.day.missing = အမှား: ရက် လိုသည် (အာဂျူမင့်အဖြစ် ပေးပါ သို့မဟုတ် { $literal_1 } ကို သတ်မှတ်ပါ)။
+journal.cli.sol.call.activities.day.missing = အမှား: ရက် လိုသည် (ပေးသွင်းတန်ဖိုးအဖြစ် ပေးပါ သို့မဟုတ် { $literal_1 } ကို သတ်မှတ်ပါ)။
 
 journal.cli.sol.call.activities.empty = လှုပ်ရှားမှု မတွေ့ပါ။
 
 journal.cli.sol.call.activities.exists = အမှား: လှုပ်ရှားမှု ရှိပြီးသား: { $detail }
 
-journal.cli.sol.call.activities.facet.missing = အမှား: ကဏ္ဍ လိုသည် (အာဂျူမင့်အဖြစ် ပေးပါ သို့မဟုတ် { $literal_1 } ကို သတ်မှတ်ပါ)။
+journal.cli.sol.call.activities.facet.missing = အမှား: ကဏ္ဍ လိုသည် (ပေးသွင်းတန်ဖိုးအဖြစ် ပေးပါ သို့မဟုတ် { $literal_1 } ကို သတ်မှတ်ပါ)။
 
 journal.cli.sol.call.activities.facet.unknown = အမှား: '{ $facet }' ကဏ္ဍအတွက် လှုပ်ရှားမှုကို မသိပါ: { $activity_type }
 
@@ -1420,7 +1420,7 @@ journal.cli.sol.call.activities.kind.option = အမှား: { $literal_1 } �
 
 journal.cli.sol.call.activities.kind.required = အမှား: လှုပ်ရှားမှု လိုသည်။
 
-journal.cli.sol.call.activities.participation.array = အမှား: { $literal_1 } သည် အစဉ်လိုက် တန်ဖိုးစာရင်း ဖြစ်ရမည်
+journal.cli.sol.call.activities.participation.array = အမှား: { $literal_1 } သည် array ဖြစ်ရမည်
 
 journal.cli.sol.call.activities.participation.confidence = အမှား: { $literal_1 }[{ $index }] ထဲရှိ '{ $literal_2 }' သည် ကိန်းတန်ဖိုး ဖြစ်ရမည်
 
@@ -1428,7 +1428,7 @@ journal.cli.sol.call.activities.participation.context = အမှား: { $lite
 
 journal.cli.sol.call.activities.participation.name = အမှား: { $literal_1 }[{ $index }] အတွက် အလွတ်မဟုတ်သည့် စာသား '{ $literal_2 }' လိုသည်
 
-journal.cli.sol.call.activities.participation.object = အမှား: { $literal_1 }[{ $index }] သည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.sol.call.activities.participation.object = အမှား: { $literal_1 }[{ $index }] သည် object ဖြစ်ရမည်
 
 journal.cli.sol.call.activities.participation.role = အမှား: { $literal_1 }[{ $index }] တွင် ပါဝင်ပုံ '{ $role }' မမှန်ပါ (['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }'] ထဲမှ တစ်ခု ဖြစ်ရမည်)
 
@@ -1436,7 +1436,7 @@ journal.cli.sol.call.activities.participation.source = အမှား: { $liter
 
 journal.cli.sol.call.activities.patch.disallowed = အမှား: အပ်ဒိတ်လုပ်ခွင့် မရှိသည့် အကွက်များ: { $fields }
 
-journal.cli.sol.call.activities.patch.empty = အမှား: အပ်ဒိတ်အတွက် ပေးသည့် ဒေတာတွင် ပြင်လို့ရသည့် အကွက် အနည်းဆုံးတစ်ခု ပါရမည်။
+journal.cli.sol.call.activities.patch.empty = အမှား: အပ်ဒိတ်အတွက် ပေးသည့် ဒေတာတွင် ပြင်ဆင်နိုင်သည့် အကွက် အနည်းဆုံးတစ်ခု ပါရမည်။
 
 journal.cli.sol.call.activities.range.options = အမှား: { $literal_1 } ကို { $literal_2 }/{ $literal_3 } နှင့် တွဲသုံး၍မရပါ။
 
@@ -1450,11 +1450,11 @@ journal.cli.sol.call.activities.source.list = အမှား: { $literal_1 } �
 
 journal.cli.sol.call.activities.span.absent = လှုပ်ရှားမှု မတွေ့ပါ: { $span_id }
 
-journal.cli.sol.call.activities.span.missing = အမှား: အာဂျူမင့် '{ $literal_1 }' မပါပါ။
+journal.cli.sol.call.activities.span.missing = အမှား: ပေးသွင်းတန်ဖိုး '{ $literal_1 }' မပါပါ။
 
 journal.cli.sol.call.activities.stdin.json = အမှား: stdin တွင် { $literal_1 } မမှန်ပါ: { $error }
 
-journal.cli.sol.call.activities.stdin.object = အမှား: stdin တွင် { $literal_1 } အော့ဘ်ဂျက် လိုသည်။
+journal.cli.sol.call.activities.stdin.object = အမှား: stdin တွင် { $literal_1 } object လိုသည်။
 
 journal.cli.sol.call.activities.title.option = အမှား: { $literal_1 } လိုသည်။
 
@@ -1490,7 +1490,7 @@ journal.cli.sol.call.facets.empty = အဆိုပြုကဏ္ဍ မတွ�
 
 journal.cli.sol.call.thinking.continuing = ဆာဗာဘက်တွင် ဆက်လုပ်နေသည်။ { $literal_1 } ဖြင့် တိုးတက်မှုကို ကြည့်နိုင်သည်။
 
-journal.cli.sol.call.thinking.ended = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို ဖွင့်၍မရဘဲ လုပ်ဆောင်ချက် ပြီးဆုံးသွားသည်။ { $literal_1 } ဖြင့် စစ်ပါ။
+journal.cli.sol.call.thinking.ended = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို မဖွင့်ဘဲ လုပ်ဆောင်ချက် ပြီးဆုံးသွားသည်။ { $literal_1 } ကို စစ်ပါ။
 
 journal.cli.sol.call.thinking.lane = လက်ရှိ လုပ်ဆောင်သည့် လမ်းကြောင်း: { $lane }
 
@@ -1548,7 +1548,7 @@ journal.cli.sol.call.transcripts.unknown.voice = မသိရသည့် အသ
 
 journal.cli.sol.call.typer.error = အမှား
 
-journal.cli.sol.call.typer.missing.argument = အာဂျူမင့် '{ $name }' မပါပါ။
+journal.cli.sol.call.typer.missing.argument = ပေးသွင်းတန်ဖိုး '{ $name }' မပါပါ။
 
 journal.cli.sol.call.typer.missing.option = ရွေးချယ်စရာ '{ $option }' မပါပါ။
 
@@ -1578,7 +1578,7 @@ journal.cli.sol.entities.attach.entity.already.attached = မှတ်သား�
 
 journal.cli.sol.entities.attach.entity.attached = မှတ်သားထားသည့် အရာ '{ $entity }' ကို ဆက်စပ်ထားသည်။
 
-journal.cli.sol.entities.busy = ထိုအရာကို အခြားလုပ်ဆောင်ချက်တစ်ခုက သုံးနေသဖြင့် အခု ပြင်၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.cli.sol.entities.busy = ထိုအရာကို အခြားလုပ်ဆောင်ချက်တစ်ခုက သုံးနေသဖြင့် ယခု ပြင်၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
 
 journal.cli.sol.entities.delete.approval = ဖျက်လိုက်လျှင် မှတ်သားထားသည့် အရာနှင့် ၎င်း၏ ကဏ္ဍလင့်ခ်များကို အမှိုက်ပုံးသို့ ရွှေ့သည်။ { $option_erase } က အပြီးဖျက်သည်။ ပိုင်ရှင်က ခွင့်ပြုပြီးလျှင် { $option_yes } နှင့် ထပ်လုပ်ပါ။
 
@@ -1598,11 +1598,11 @@ journal.cli.sol.entities.dismiss.merge.candidate.merge.candidate.already.dismiss
 
 journal.cli.sol.entities.edge.resolution.error.error.entity.not.found = အမှား: မှတ်သားထားသည့် အရာ '{ $query }' ကို မတွေ့ပါ။
 
-journal.cli.sol.entities.edge.resolution.error.error.entity.not.found.did = အမှား: မှတ်သားထားသည့် အရာ '{ $query }' ကို မတွေ့ပါ။ ဆိုလိုသည်မှာ: { $labels }
+journal.cli.sol.entities.edge.resolution.error.error.entity.not.found.did = အမှား: မှတ်သားထားသည့် အရာ '{ $query }' ကို မတွေ့ပါ။ ဤအရာကို ဆိုလိုပါသလား: { $labels }
 
 journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity.not.found = အမှား: မှတ်သားထားသည့် အရာ 'entity' ကို မတွေ့ပါ။
 
-journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = အမှား: မှတ်သားထားသည့် အရာ 'entity' ကို မတွေ့ပါ။ ဆိုလိုသည်မှာ: { $labels }
+journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = အမှား: မှတ်သားထားသည့် အရာ 'entity' ကို မတွေ့ပါ။ ဤအရာကို ဆိုလိုပါသလား: { $labels }
 
 journal.cli.sol.entities.edges.unavailable = လောလောဆယ် ချိတ်ဆက်မှုများကို မရနိုင်ပါ။
 
@@ -1644,7 +1644,7 @@ journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } ကိ�
 
 journal.cli.sol.entities.list.no.entities.found = မှတ်သားထားသည့် အရာ မတွေ့ပါ။
 
-journal.cli.sol.entities.merge.approval = ပေါင်းစည်းမှုကို ပြန်ဖျက်၍မရပါ။ { $option_commit } မပါဘဲ အရင်ကြည့်ပါ။ ပိုင်ရှင်က ခွင့်ပြုပြီးမှ { $option_commit } { $option_yes } နှင့် ထပ်လုပ်ပါ။
+journal.cli.sol.entities.merge.approval = ပေါင်းစည်းမှုကို ပြန်ဖျက်၍မရပါ။ { $option_commit } မပါဘဲ ဦးစွာ ကြည့်ပါ။ ပိုင်ရှင်က ခွင့်ပြုပြီးမှ { $option_commit } { $option_yes } နှင့် ထပ်လုပ်ပါ။
 
 journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = ပေါင်းစည်းရန် အဆိုပြုချက် မတွေ့ပါ။
 
@@ -1668,7 +1668,7 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
     }
     }
 
-journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }ဒီအစမ်းကြည့်မှုတွင် ထည့်မည့် အခြားခေါ်အမည်နှင့် အီးမေးလ်များ ပါသည်။ ပေါင်းစည်းမှုက ကဏ္ဍလင့်ခ်များ၊ မှတ်စုများ၊ ပြောသူ အညွှန်းများနှင့် စကားသံနမူနာများကိုလည်း ပြောင်းလဲနိုင်သည်။
+journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }ဤအစမ်းကြည့်မှုတွင် ထည့်မည့် အခြားခေါ်အမည်နှင့် အီးမေးလ်များ ပါသည်။ ပေါင်းစည်းမှုက ကဏ္ဍလင့်ခ်များ၊ မှတ်စုများ၊ ပြောသူ အညွှန်းများနှင့် စကားသံနမူနာများကိုလည်း ပြောင်းလဲနိုင်သည်။
 
 journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }ရွှေ့သည့် စကားသံနမူနာများ: ထည့်ပြီး { $added } ခု၊ စုစုပေါင်း { $total } ခု
 
@@ -1705,10 +1705,10 @@ journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recen
 journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = '{ $name }' အတွက် အခိုက်အတန့် { $total } ခုအနက် အဟောင်းဆုံး { $shown } ခုကို ပြထားသည်။ အားလုံးကို ကြည့်ရန် { $option_all } ထည့်ပါ။
 
 journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
-   *[other] ထည့်ပြီးသည်။ '{ $facet }' ထဲတွင် '{ $name }' အတွက် အခိုက်အတန့် { $count } ခု ရှိသည်။
+   *[other] ထည့်ပြီးသည်။ '{ $facet }' ထဲတွင် '{ $name }' အတွက် အခိုက်အတန့် { $count } ခု ထည့်ခဲ့သည်။
     }
 
-journal.cli.sol.entities.observe.your.journal.already.holds.that = '{ $resolved_name }' အတွက် ထိုအခိုက်အတန့်ကို ဂျာနယ်မှာ သိမ်းထားပြီးသား။ ဘာမှ မထည့်ခဲ့ပါ။
+journal.cli.sol.entities.observe.your.journal.already.holds.that = '{ $resolved_name }' အတွက် ထိုအခိုက်အတန့်ကို ဂျာနယ်တွင် သိမ်းထားပြီး ဖြစ်သည်။ ဘာမှ မထည့်ခဲ့ပါ။
 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities = { $quantity ->
    *[other] { $entities_quantity ->
@@ -1740,19 +1740,19 @@ journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $qu
    *[other] မသေချာသည့် တိုက်ဆိုင်မှု { $count } ခုကို { $entity_id } နှင့် ကိုက်ညီကြောင်း အတည်ပြုခဲ့သည်။
     }
 
-journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes } မပါဘဲ ဒီမသေချာသည့် တိုက်ဆိုင်မှုကို အတည်မပြုပါ။
+journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = { $option_yes } မပါဘဲ ဤမသေချာသည့် တိုက်ဆိုင်မှုကို အတည်မပြုပါ။
 
 journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $resolved_at } တွင် { $ambiguity_id } ကို { $entity_id } နှင့် ကိုက်ညီကြောင်း အတည်ပြုခဲ့သည်။
 
-journal.cli.sol.entities.resolve.day.error.day.is.required.pass = အမှား: ရက် လိုသည် (အာဂျူမင့်အဖြစ် ပေးပါ သို့မဟုတ် { $literal_sol_day } ကို သတ်မှတ်ပါ)။
+journal.cli.sol.entities.resolve.day.error.day.is.required.pass = အမှား: ရက် လိုသည် (ပေးသွင်းတန်ဖိုးအဖြစ် ပေးပါ သို့မဟုတ် { $literal_sol_day } ကို သတ်မှတ်ပါ)။
 
 journal.cli.sol.entities.resolve.error.error.entity.is.hidden = အမှား: မှတ်သားထားသည့် အရာ '{ $blocked_name }' ကို ဝှက်ထားသည်။
 
-journal.cli.sol.entities.resolve.error.error.entity.not.found.did = အမှား: မှတ်သားထားသည့် အရာ '{ $entity }' ကို မတွေ့ပါ။ ဆိုလိုသည်မှာ: { $names }
+journal.cli.sol.entities.resolve.error.error.entity.not.found.did = အမှား: မှတ်သားထားသည့် အရာ '{ $entity }' ကို မတွေ့ပါ။ ဤအရာကို ဆိုလိုပါသလား: { $names }
 
 journal.cli.sol.entities.resolve.error.error.entity.not.found.in = အမှား: မှတ်သားထားသည့် အရာ '{ $entity }' ကို '{ $facet }' ကဏ္ဍတွင် မတွေ့ပါ။
 
-journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = အမှား: ကဏ္ဍ လိုသည် (အာဂျူမင့်အဖြစ် ပေးပါ သို့မဟုတ် { $literal_sol_facet } ကို သတ်မှတ်ပါ)။
+journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = အမှား: ကဏ္ဍ လိုသည် (ပေးသွင်းတန်ဖိုးအဖြစ် ပေးပါ သို့မဟုတ် { $literal_sol_facet } ကို သတ်မှတ်ပါ)။
 
 journal.cli.sol.entities.restore.review.error.missing.required.option.ambiguity = အမှား: လိုအပ်သည့် ရွေးချယ်စရာ { $option_ambiguity_id } မပါပါ
 
@@ -1768,7 +1768,7 @@ journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $opt
 
 journal.cli.sol.entities.restore.review.restored.review.item = ပြန်စစ်ရန် အရာ { $target } ကို ပြန်ယူပြီးသည်။
 
-journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } မပါဘဲ ဒီအထောက်အထား ဗားရှင်းကို ပြန်မယူပါ။
+journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } မပါဘဲ ဤအထောက်အထား ဗားရှင်းကို ပြန်မယူပါ။
 
 journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $entity_id } ကို { $version_id } မှ ပြန်ယူပြီးသည်။ မှတ်တမ်းဗားရှင်းအသစ်: { $version }။
 
@@ -1802,7 +1802,7 @@ journal.cli.sol.entities.update.entity.updated = မှတ်သားထား�
 
 journal.cli.sol.entities.update.entity.updated.for = { $day } အတွက် မှတ်သားထားသည့် အရာ '{ $entity }' ကို အပ်ဒိတ်လုပ်ပြီးသည်။
 
-journal.cli.sol.health.argument.unexpected = အမှား: မျှော်လင့်မထားသည့် အာဂျူမင့် { $token }။
+journal.cli.sol.health.argument.unexpected = အမှား: မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုး { $token }။
 
 journal.cli.sol.health.backlog.days = { $days_quantity ->
    *[other] { $space_3 }{ $days } ရက် အတွင်း
@@ -1878,15 +1878,15 @@ journal.cli.sol.help.command.activities.create = { $argv } ဖလက်ဂ်မ
 
 journal.cli.sol.help.command.activities.get = ID ဖြင့် လှုပ်ရှားမှုမှတ်တမ်းတစ်ခုကို ရယူပါ။
 
-journal.cli.sol.help.command.activities.list = တစ်ရက်စာ သို့မဟုတ် အစနှင့် အဆုံးရက်ပါဝင်သော ရက်အပိုင်းအခြားအတွက် လှုပ်ရှားမှုမှတ်တမ်းများ စာရင်းထုတ်ပါ။
+journal.cli.sol.help.command.activities.list = တစ်ရက် သို့မဟုတ် နှစ်ဖက်ပါဝင်သော ရက်အပိုင်းအခြားအတွက် လှုပ်ရှားမှုမှတ်တမ်းများ စာရင်းထုတ်ပါ။
 
 journal.cli.sol.help.command.activities.mute = လှုပ်ရှားမှုမှတ်တမ်းကို မဖျက်ဘဲ ဝှက်ပါ။
 
-journal.cli.sol.help.command.activities.unmute = အရင်က ဝှက်ထားသည့် လှုပ်ရှားမှုမှတ်တမ်းကို ပြန်ယူပါ။
+journal.cli.sol.help.command.activities.unmute = ယခင်က ဝှက်ထားသည့် လှုပ်ရှားမှုမှတ်တမ်းကို ပြန်ယူပါ။
 
 journal.cli.sol.help.command.activities.update = လှုပ်ရှားမှုမှတ်တမ်းတစ်ခုတွင် { $argv } ဖလက်ဂ် သို့မဟုတ် { $stdin } မှ { $json } ပြင်ဆင်ချက်ကို အသုံးချပါ။
 
-journal.cli.sol.help.command.awareness.imports = တင်သွင်းမှုများကို စစ်ဆေးထားသည့် အခြေအနေကို ဖတ်ပါ သို့မဟုတ် အပ်ဒိတ်လုပ်ပါ။
+journal.cli.sol.help.command.awareness.imports = ထည့်သွင်းမှု စစ်ဆေးသည့် အခြေအနေကို ဖတ်ပါ သို့မဟုတ် အပ်ဒိတ်လုပ်ပါ။
 
 journal.cli.sol.help.command.awareness.log = နေ့စဉ် သိရှိမှုမှတ်တမ်းသို့ အချက်တစ်ခု ဆက်ထည့်ပါ။
 
@@ -1904,7 +1904,7 @@ journal.cli.sol.help.command.entities.accept.merge.candidate = မှတ်သ�
 
 journal.cli.sol.help.command.entities.aka = ဆက်စပ်ထားသည့် အရာအတွက် အခြားခေါ်အမည် တစ်ခု ထည့်ပါ။
 
-journal.cli.sol.help.command.entities.ambiguities = ဘယ်အရာနှင့် ကိုက်ညီကြောင်း မသေချာသေး၍ ပြန်စစ်နိုင်သည့် အချက်များကို စာရင်းထုတ်ပါ။
+journal.cli.sol.help.command.entities.ambiguities = ပြန်စစ်နိုင်သည့် မှတ်သားထားသည့် အရာ ရှာဖော်မှု မသေချာချက်များ စာရင်းထုတ်ပါ။
 
 journal.cli.sol.help.command.entities.attach = မှတ်သားထားသည့် အရာကို ကဏ္ဍနှင့် အမြဲတမ်း ဆက်စပ်ပါ။
 
@@ -1936,17 +1936,17 @@ journal.cli.sol.help.command.entities.overview = သိမ်းထားသည�
 
 journal.cli.sol.help.command.entities.record.merge.candidate = မှတ်သားထားသည့် အရာများ ပေါင်းစည်းရန် အဆိုပြုချက်ကို မှတ်သားပါ (ရင်းမြစ် အမည်ကွဲ -> စံသတ်မှတ်ထားသည့် ပန်းတိုင်)။
 
-journal.cli.sol.help.command.entities.resolve.ambiguity = သိမ်းထားသည့် မသေချာသော တိုက်ဆိုင်မှု ရွေးချယ်ချက်တစ်ခုကို အတည်ပြုပါ သို့မဟုတ် အစားထိုးပါ။
+journal.cli.sol.help.command.entities.resolve.ambiguity = သိမ်းထားသည့် မသေချာမှု ရွေးချယ်ချက်တစ်ခုကို ဖြေရှင်းပါ သို့မဟုတ် အစားထိုးပါ။
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = အဆိုပြုအရာတစ်ခုအတွက် မသေချာသည့် တိုက်ဆိုင်မှုကတ်အုပ်စုကို အတည်ပြုပါ။
 
-journal.cli.sol.help.command.entities.restore.review = ဘေးဖယ်ထားသည့် ပြန်စစ်ရန် အရာတစ်ခုကို ပြန်ယူပါ သို့မဟုတ် အလိုအလျောက် ရွေးချယ်မှုတစ်ခုကို ပြန်ဖျက်ပါ။
+journal.cli.sol.help.command.entities.restore.review = ဘေးဖယ်ထားသည့် ပြန်စစ်ရန် အရာတစ်ခုကို ပြန်ယူပါ သို့မဟုတ် အလိုအလျောက် ရွေးချယ်မှုကို ပြန်ဖျက်ပါ။
 
 journal.cli.sol.help.command.entities.restore.version = ပုံမှန် အထောက်အထား ဗားရှင်းတစ်ခုကို ပြန်ယူပါ။
 
 journal.cli.sol.help.command.entities.review = မှတ်သားထားသည့် အရာများကို ပြန်စစ်ရန် အုပ်စုဖွဲ့ထားသော ကတ်များနှင့် ဘေးဖယ်ထားသည့် အရာများကို စာရင်းထုတ်ပါ။
 
-journal.cli.sol.help.command.entities.search = မှတ်သားထားသည့် အရာများကို စာသား၊ အမျိုးအစား၊ ကဏ္ဍ သို့မဟုတ် လှုပ်ရှားမှုဖြင့် ရှာပါ။
+journal.cli.sol.help.command.entities.search = မှတ်သားထားသည့် အရာများ စာသား၊ အမျိုးအစား၊ ကဏ္ဍ သို့မဟုတ် လှုပ်ရှားမှုဖြင့် ရှာပါ။
 
 journal.cli.sol.help.command.entities.sweep.review = မှတ်သားထားသည့် အရာများကို စည်းမျဉ်းအတိုင်း စစ်ဆေးပါ။
 
@@ -1970,13 +1970,13 @@ journal.cli.sol.help.command.import.top.level = ဂျာနယ်မှတစ�
 
 journal.cli.sol.help.command.journal.agents = တစ်ရက်အတွက် ရနိုင်သည့် အေးဂျင့်ရလဒ်များကို စာရင်းထုတ်ပါ။
 
-journal.cli.sol.help.command.journal.facet.create = ကဏ္ဍအသစ် ဖန်တီးပါ။{ $line_break }{ $line_break }{ $consent_flag } သည် ပိုင်ရှင်က ခွင့်ပြုခဲ့ကြောင်း ကဏ္ဍ၏ စစ်ဆေးမှုမှတ်တမ်းတွင် ရေးသည်။{ $line_break }အေးဂျင့် အဆိုပြုသည့် ပြောင်းလဲမှုကို ပိုင်ရှင် ခွင့်ပြုပြီးမှ အေးဂျင့်က ဒီဖလက်ဂ်ကို သုံးသည်။{ $line_break }ပိုင်ရှင်က တောင်းဆိုသည့် ပြောင်းလဲမှုအတွက် မသုံးပါ။ ဖန်တီးမည့်အရာကို မပြောင်းလဲပါ။
+journal.cli.sol.help.command.journal.facet.create = ကဏ္ဍအသစ် ဖန်တီးပါ။{ $line_break }{ $line_break }{ $consent_flag } သည် ပိုင်ရှင်က ခွင့်ပြုခဲ့ကြောင်း ကဏ္ဍ၏ စစ်ဆေးမှုမှတ်တမ်းတွင် ရေးသည်။{ $line_break }အေးဂျင့် အဆိုပြုသည့် ပြောင်းလဲမှုကို ပိုင်ရှင် ခွင့်ပြုပြီးမှ အေးဂျင့်က ဤဖလက်ဂ်ကို သုံးသည်။{ $line_break }ပိုင်ရှင်က တောင်းဆိုသည့် ပြောင်းလဲမှုအတွက် မသုံးပါ။ ဖန်တီးမည့်အရာကို မပြောင်းလဲပါ။
 
 journal.cli.sol.help.command.journal.facet.delete = ကဏ္ဍနှင့် အထဲရှိ အရာအားလုံးကို အမှိုက်ပုံးသို့ ရွှေ့ပါ။ အပြီးမဖျက်မီ ပြန်လည်ရယူနိုင်သည်။{ $line_break }{ $line_break }{ $yes_flag } လိုသည်။ မပါလျှင် အမိန့်ကို လက်မခံပါ။ ဖျက်မှုတိုင်းကို{ $line_break }ပိုင်ရှင် ခွင့်ပြုကြောင်း ဂျာနယ်၏ လုပ်ဆောင်ချက်မှတ်တမ်းတွင် ရေးသည်။ { $consent_flag } ကို လက်ခံသော်လည်း{ $line_break }ဘာမှ မပြောင်းလဲပါ။
 
 journal.cli.sol.help.command.journal.facet.mute = ကဏ္ဍကို ဝှက်ပါ (ပုံမှန်စာရင်းများတွင် မပြပါ)။
 
-journal.cli.sol.help.command.journal.facet.rename = ကဏ္ဍအမည်ကို ပြောင်းပါ။{ $line_break }{ $line_break }{ $consent_flag } သည် ပိုင်ရှင်က ခွင့်ပြုခဲ့ကြောင်း ကဏ္ဍ၏ စစ်ဆေးမှုမှတ်တမ်းတွင် ရေးသည်။{ $line_break }အေးဂျင့် အဆိုပြုသည့် ပြောင်းလဲမှုကို ပိုင်ရှင် ခွင့်ပြုပြီးမှ အေးဂျင့်က ဒီဖလက်ဂ်ကို သုံးသည်။{ $line_break }ပိုင်ရှင်က တောင်းဆိုသည့် ပြောင်းလဲမှုအတွက် မသုံးပါ။ အမည်ပြောင်းပုံကို မပြောင်းလဲပါ။
+journal.cli.sol.help.command.journal.facet.rename = ကဏ္ဍအမည်ကို ပြောင်းပါ။{ $line_break }{ $line_break }{ $consent_flag } သည် ပိုင်ရှင်က ခွင့်ပြုခဲ့ကြောင်း ကဏ္ဍ၏ စစ်ဆေးမှုမှတ်တမ်းတွင် ရေးသည်။{ $line_break }အေးဂျင့် အဆိုပြုသည့် ပြောင်းလဲမှုကို ပိုင်ရှင် ခွင့်ပြုပြီးမှ အေးဂျင့်က ဤဖလက်ဂ်ကို သုံးသည်။{ $line_break }ပိုင်ရှင်က တောင်းဆိုသည့် ပြောင်းလဲမှုအတွက် မသုံးပါ။ အမည်ပြောင်းပုံကို မပြောင်းလဲပါ။
 
 journal.cli.sol.help.command.journal.facet.show = ကဏ္ဍ အနှစ်ချုပ်ကို ပြပါ။
 
@@ -1996,11 +1996,11 @@ journal.cli.sol.help.command.journal.retention.config = ဒေတာ သိမ�
 
 journal.cli.sol.help.command.journal.retention.list = ဖယ်ရှားနိုင်ပြီဖြစ်သည့် မူရင်းမီဒီယာများကို စာရင်းထုတ်ပါ။
 
-journal.cli.sol.help.command.journal.search = ဂျာနယ်အညွှန်းတွင် ရှာပါ။{ $line_break }{ $line_break }မေးခွန်းအပြည့်အစုံအစား အကြောင်းအရာဖော်ပြသည့် စကားလုံး 2-4 လုံး သုံးပါ။{ $line_break }{ $example_terms } ကဲ့သို့ မေးခွန်းစကားလုံးများက ဒီသော့ချက်စကားလုံး/{ $bm25 } အညွှန်းတွင် ရှာဖွေမှုကို နှောင့်ယှက်သည်။{ $line_break }စကားလုံး တစ်ခုခုကို ရှာရန် { $or_operator }၊ စာသားအတိအကျအတွက် ကိုးကားသင်္ကေတ၊ ရှေ့ဆက် ကိုက်ညီရန် { $wildcard } သုံးပါ။{ $line_break }{ $n_flag }/{ $limit_flag } သည် တစ်ရက်လျှင် အများဆုံး ရလဒ်အရေအတွက် ဖြစ်သည်။{ $line_break }ရလဒ်များကို ရက်အလိုက် အုပ်စုဖွဲ့၍ အသစ်ဆုံးမှစပြီး တစ်မျက်နှာလျှင် ရက် 20 အထိ ပြသည်။ { $offset_flag } သည် ရက်များကို ကျော်သည်။{ $line_break }{ $d_flag }/{ $day_flag } က ရက်တစ်ရက်ကို အတိအကျ ရွေးသည်။ { $day_from_flag } သို့မဟုတ် { $day_to_flag } နှင့် တွဲသုံး၍မရပါ။{ $line_break }အခြား စစ်ထုတ်ချက်များ (ကဏ္ဍ၊ အေးဂျင့်၊ စီးကြောင်း၊ အချိန်အုပ်စု) အောက်တွင်{ $line_break }ဂျာနယ်တစ်ခုလုံး၌ စကားလုံးအားလုံးနှင့် ကိုက်ညီသည့် အရာ မရှိလျှင် ရလဒ်ကို { $relaxed } ဟု မှတ်ထားသည်။{ $line_break }ထိုရလဒ်များသည် ကိုက်ညီမှု ပိုနည်းသည်။ ရက်စွဲဖြင့် မစစ်ထုတ်မီ ထိုဆုံးဖြတ်ချက်ကို ချသည်။{ $line_break }ထို့ကြောင့် ရက် သို့မဟုတ် ရက်အပိုင်းအခြားတွင် ရလဒ်မရှိခြင်းက ထိုစကားလုံးများကို မဖော်ပြဖူးဟု မဆိုလိုပါ။{ $line_break }ပိုကျယ်ပြန့်စွာ ရှာရန် စကားလုံးများကို အရင်လျှော့ပါ။ ထို့နောက် { $or_operator }၊ ပြီးလျှင် { $wildcard } သုံးပါ။{ $line_break }{ $json_flag } သည် အထွက်ကို မပြောင်းလဲပါ။ နှစ်မျိုးလုံးတွင် { $json } ထွက်သည်။{ $line_break }နောက်ဆုံး အညွှန်းလုပ်ထားသည့် ရလဒ်တစ်ခုကို `{ $command }` ဖြင့် ဖတ်ပါ။ အကွက်သုံးခုလုံးကို ရလဒ်တစ်ခုတည်းမှ ကူးယူပါ။ ပြထားသည့် ID ကို ဖိုင်လမ်းကြောင်းအဖြစ် မသုံးပါနှင့်။
+journal.cli.sol.help.command.journal.search = ဂျာနယ်အညွှန်းတွင် ရှာပါ။{ $line_break }{ $line_break }မေးခွန်းအပြည့်အစုံအစား အကြောင်းအရာဖော်ပြသည့် စကားလုံး 2-4 လုံး သုံးပါ။{ $line_break }{ $example_terms } ကဲ့သို့ မေးခွန်းစကားလုံးများက ဤသော့ချက်စကားလုံး/{ $bm25 } အညွှန်းတွင် ရှာဖွေမှုကို နှောင့်ယှက်သည်။{ $line_break }စကားလုံး တစ်ခုခုကို ရှာရန် { $or_operator }၊ စာသားအတိအကျအတွက် ကိုးကားသင်္ကေတ၊ ရှေ့ဆက် ကိုက်ညီရန် { $wildcard } သုံးပါ။{ $line_break }{ $n_flag }/{ $limit_flag } သည် တစ်ရက်လျှင် အများဆုံး ရလဒ်အရေအတွက် ဖြစ်သည်။{ $line_break }ရလဒ်များကို ရက်အလိုက် အုပ်စုဖွဲ့၍ အသစ်ဆုံးမှစပြီး တစ်မျက်နှာလျှင် ရက် 20 အထိ ပြသည်။ { $offset_flag } သည် ရက်များကို ကျော်သည်။{ $line_break }{ $d_flag }/{ $day_flag } က ရက်တစ်ရက်ကို အတိအကျ ရွေးသည်။ { $day_from_flag } သို့မဟုတ် { $day_to_flag } နှင့် တွဲသုံး၍မရပါ။{ $line_break }အခြား စစ်ထုတ်ချက်များ (ကဏ္ဍ၊ အေးဂျင့်၊ စီးကြောင်း၊ အချိန်အုပ်စု) အောက်တွင်{ $line_break }ဂျာနယ်တစ်ခုလုံး၌ စကားလုံးအားလုံးနှင့် ကိုက်ညီသည့် အရာ မရှိလျှင် ရလဒ်ကို { $relaxed } ဟု မှတ်ထားသည်။{ $line_break }ထိုရလဒ်များသည် ကိုက်ညီမှု ပိုနည်းသည်။ ရက်စွဲဖြင့် မစစ်ထုတ်မီ ထိုဆုံးဖြတ်ချက်ကို ချသည်။{ $line_break }ထို့ကြောင့် ရက် သို့မဟုတ် ရက်အပိုင်းအခြားတွင် ရလဒ်မရှိခြင်းက ထိုစကားလုံးများကို မဖော်ပြဖူးဟု မဆိုလိုပါ။{ $line_break }ပိုကျယ်ပြန့်စွာ ရှာရန် စကားလုံးများကို ဦးစွာ လျှော့ပါ။ ထို့နောက် { $or_operator }၊ ပြီးလျှင် { $wildcard } သုံးပါ။{ $line_break }{ $json_flag } သည် အထွက်ကို မပြောင်းလဲပါ။ နှစ်မျိုးလုံးတွင် { $json } ထွက်သည်။{ $line_break }နောက်ဆုံး အညွှန်းလုပ်ထားသည့် ရလဒ်တစ်ခုကို `{ $command }` ဖြင့် ဖတ်ပါ။ အကွက်သုံးခုလုံးကို ရလဒ်တစ်ခုတည်းမှ ကူးယူပါ။ ပြထားသည့် ID ကို ဖိုင်လမ်းကြောင်းအဖြစ် မသုံးပါနှင့်။
 
 journal.cli.sol.help.command.journal.storage.summary = ဂျာနယ်၏ သိုလှောင်မှု အနှစ်ချုပ်ကို ပြပါ။
 
-journal.cli.sol.help.command.link.authorized.clients = ခွင့်ပြုထားသည့် ကလိုင်းယင့် လက်မှတ်အားလုံးကို ဒစ်ဂျစ်တယ် လက်ဗွေ၊ အညွှန်း၊ နောက်ဆုံးတွေ့ချိန်နှင့်တကွ စာရင်းထုတ်ပါ (အဆင့်မခွဲဘဲ ပြသည်)။
+journal.cli.sol.help.command.link.authorized.clients = ခွင့်ပြုထားသည့် ကလိုင်းယင့်လက်မှတ်အားလုံး (လက်ဗွေ၊ အညွှန်း၊ နောက်ဆုံးတွေ့ချိန်) ကို အဆင့်မခွဲ စာရင်းထုတ်ပါ။
 
 journal.cli.sol.help.command.link.confirm = ဂျာနယ်အမှတ်အသားကို စောင့်နေသည့် လင့်ခ်အတွက် အမှတ်အသားကို အတည်ပြုပါ
 
@@ -2012,7 +2012,7 @@ journal.cli.sol.help.command.link.local.network.close = ကွန်ရက်ပ
 
 journal.cli.sol.help.command.link.local.network.open = ကွန်ရက်ပေါ်ရှိ စက်များ ဝင်သုံးနိုင်အောင် ဂျာနယ်ကို ဖွင့်ပါ။
 
-journal.cli.sol.help.command.link.local.network.status = ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ်ကို ဖွင့်ထားသလား ပြပါ။
+journal.cli.sol.help.command.link.local.network.status = ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ်ကို ဖွင့်ထားခြင်း ရှိမရှိ ပြပါ။
 
 journal.cli.sol.help.command.link.observer.pause = ချိတ်ဆက်ထားသည့် စက်များကို ခေတ္တရပ်ပါ (မရနိုင်သေးပါ)။
 
@@ -2062,7 +2062,7 @@ journal.cli.sol.help.command.settings.transcribe.show = အသံကို စ�
 
 journal.cli.sol.help.command.speakers.attribute.segment = အပိုင်းတစ်ခုအတွက် ပြောသူ သတ်မှတ်ခြင်း (အဆင့် 1-3) ကို လုပ်ပါ။{ $line_break }{ $line_break }ပိုင်ရှင်ကို ခွဲခြားသိရှိမှု၊ စာကြောင်းဖွဲ့စည်းပုံ သဲလွန်စများနှင့်{ $line_break }အသံလက္ခဏာ တိုက်ဆိုင်မှုကို သုံး၍ စာကြောင်းတိုင်းကို အမျိုးအစားခွဲသည်။ လိုပါက { $labels_file } ကို ရေးပြီး{ $line_break }ယုံကြည်မှု မြင့်သည့် အသံလက္ခဏာများကို စုသည်။
 
-journal.cli.sol.help.command.speakers.backfill = အသံ embeddingပါသည့် အပိုင်းအားလုံးအတွက် ပြောသူ သတ်မှတ်ပါ။{ $line_break }{ $line_break }အသံလက္ခဏာများကို အဆင့်ဆင့် တည်ဆောက်ရန် အဟောင်းဆုံးအပိုင်းမှ စလုပ်သည်။{ $line_break }{ $labels_file } ရှိပြီးသား အပိုင်းများကို ကျော်သည် (ထပ်လုပ်လို့ ရသည်)။
+journal.cli.sol.help.command.speakers.backfill = အသံ embedding ပါသည့် အပိုင်းအားလုံးအတွက် ပြောသူ သတ်မှတ်ပါ။{ $line_break }{ $line_break }အသံလက္ခဏာများကို အဆင့်ဆင့် တည်ဆောက်ရန် အဟောင်းဆုံးအပိုင်းမှ စလုပ်သည်။{ $line_break }{ $labels_file } ရှိပြီးသား အပိုင်းများကို ကျော်သည် (ဘေးကင်းစွာ ထပ်လုပ်နိုင်သည်)။
 
 journal.cli.sol.help.command.speakers.backfill.last.seen = ရှိပြီးသား အသံလက္ခဏာ မက်တာဒေတာအတန်းများတွင် { $last_seen_field } ၏ ယခင်ကွက်လပ်များ ဖြည့်ပါ။
 
@@ -2070,7 +2070,7 @@ journal.cli.sol.help.command.speakers.backfill.resume = ရပ်တန့်သ
 
 journal.cli.sol.help.command.speakers.backfill.status = ပြောသူသတ်မှတ်ချက် ယခင်ကွက်လပ်ဖြည့်မှု အခြေအနေကို ပြပါ။
 
-journal.cli.sol.help.command.speakers.bootstrap = ပြောသူတစ်ဦးတည်းပါသည့် အပိုင်းများမှ အသံလက္ခဏာများကို စတင်တည်ဆောက်ပါ။{ $line_break }{ $line_break }{ $speakers_file } တွင် ပြောသူ တစ်ဦးတည်း ပါသည့် အပိုင်းများကို ဂျာနယ်တစ်ခုလုံးတွင် ရှာသည်။{ $line_break }ထိုအပိုင်းများတွင် ပိုင်ရှင်နှင့် မသက်ဆိုင်သည့် အသံ embeddingအားလုံးသည် ထိုပြောသူနှင့် သက်ဆိုင်သည်။{ $line_break }ပိုင်ရှင်အသံကို နုတ်ရန် ၎င်း၏ အသံ အစုဗဟိုချက်ကို သုံးပြီး{ $line_break }ကျန်ရစ်သည့် အရာများကို အသံလက္ခဏာအဖြစ် သိမ်းသည်။
+journal.cli.sol.help.command.speakers.bootstrap = ပြောသူတစ်ဦးတည်းပါသည့် အပိုင်းများမှ အသံလက္ခဏာများကို စတင်တည်ဆောက်ပါ။{ $line_break }{ $line_break }{ $speakers_file } တွင် ပြောသူ တစ်ဦးတည်း ပါသည့် အပိုင်းများကို ဂျာနယ်တစ်ခုလုံးတွင် ရှာသည်။{ $line_break }ထိုအပိုင်းများတွင် ပိုင်ရှင်နှင့် မသက်ဆိုင်သည့် အသံ embedding အားလုံးသည် ထိုပြောသူနှင့် သက်ဆိုင်သည်။{ $line_break }ပိုင်ရှင်အသံကို နုတ်ရန် ၎င်း၏ အသံ အစုဗဟိုချက်ကို သုံးပြီး{ $line_break }ကျန်ရစ်သည့် အရာများကို အသံလက္ခဏာအဖြစ် သိမ်းသည်။
 
 journal.cli.sol.help.command.speakers.build.from.tags = ပိုင်ရှင်အသံအဖြစ် ကိုယ်တိုင်မှတ်သားပြီး စစ်ဆေးထားသော အမှတ်များမှ အသံ အစုဗဟိုချက် တည်ဆောက်ပါ။
 
@@ -2092,7 +2092,7 @@ journal.cli.sol.help.command.speakers.identify = တွေ့ထားသည့�
 
 journal.cli.sol.help.command.speakers.identify.operation = ဖုံးကွယ်ထားရမည့် အချက်များ ဖယ်ပြီးသော ပြောသူ ခွဲခြားမှုတစ်ခုကို ပြပါ။
 
-journal.cli.sol.help.command.speakers.identify.operations = ဖုံးကွယ်ထားရမည့် အချက်များ ဖယ်ပြီးသော ပြောသူ ခွဲခြားမှုများကို စာရင်းထုတ်ပါ။
+journal.cli.sol.help.command.speakers.identify.operations = ဖုံးကွယ်ဖယ်ရှားပြီးသော ပြောသူ ခွဲခြားမှုများကို စာရင်းထုတ်ပါ။
 
 journal.cli.sol.help.command.speakers.identify.undo = အတည်ပြုပြီးသည့် ပြောသူ ခွဲခြားမှုတစ်ခုကို ပြန်ဖျက်ပါ။
 
@@ -2102,15 +2102,15 @@ journal.cli.sol.help.command.speakers.link.import = တင်သွင်းမ�
 
 journal.cli.sol.help.command.speakers.merge.names = ပြောသူ၏ အခြားခေါ်အမည်ကို စံသတ်မှတ်ထားသည့် အရာထဲ ပေါင်းပါ။
 
-journal.cli.sol.help.command.speakers.owner.ready = ပိုင်ရှင်အသံ ရှာတွေ့မှုကို အသုံးပြုသူအား ပြသင့်သလား စစ်ပါ။
+journal.cli.sol.help.command.speakers.owner.ready = ပိုင်ရှင်အသံ ရှာတွေ့မှုကို ပိုင်ရှင်အား ပြသင့်မသင့် စစ်ပါ။
 
-journal.cli.sol.help.command.speakers.presence = တွေ့ထားသည့် မသိရသော အသံအုပ်စုနှင့် အတူ မည်သူ ရှိခဲ့သလဲ ပြပါ။
+journal.cli.sol.help.command.speakers.presence = တွေ့ထားသည့် မသိရသော အသံအုပ်စုနှင့် အတူ မည်သူ ရှိခဲ့သည်ကို ပြပါ။
 
 journal.cli.sol.help.command.speakers.propagate.correction = သတ်မှတ်ထားသည့် အပိုင်းအခြားတွင် ပြင်ဆင်ချက် ဖြန့်သွင်းပုံကို ကြိုကြည့်ပါ သို့မဟုတ် အသုံးချပါ။{ $line_break }{ $line_break }ပြန်ဖျက်ရန် အမိန့်တူကို ပြောသူ ID နှစ်ခု နေရာချင်းလဲပြီး သုံးပါ။
 
 journal.cli.sol.help.command.speakers.rebuild.owner = လက်ရှိ ကိုယ်တိုင်မှတ်သားထားသည့် ပိုင်ရှင်အသံအမှတ်များမှ အသံ အစုဗဟိုချက်ကို ပြန်တည်ဆောက်ပါ။
 
-journal.cli.sol.help.command.speakers.reject.owner = ပြထားသည့် ပိုင်ရှင်ဖြစ်နိုင်သော အသံအစုကို ပယ်ပါ။
+journal.cli.sol.help.command.speakers.reject.owner = ပြထားသည့် ပိုင်ရှင်ဖြစ်နိုင်သော အသံမျိုးဆက်ကို ပယ်ပါ။
 
 journal.cli.sol.help.command.speakers.repair = { $person_type } မဟုတ်သည့် အရာကို ပြောသူအဖြစ် ရောနှောထားမှုကို ပြင်ပါ။ ၎င်းမှ ထပ်မသင်ယူပါ။{ $line_break }{ $line_break }အထောက်အထားနှင့် အသံလက္ခဏာများကို စစ်ပြီး { $person_type } မဟုတ်သည့် ရောနှောနေသော အသံလက္ခဏာများကို ဖယ်သည်။{ $line_break }လက်ရှိအခြေအနေဖြင့် ပြောသူကို အသစ်သတ်မှတ်ပြီး အပိုင်းအညွှန်းများကို အပ်ဒိတ်လုပ်သည်။
 
@@ -2120,7 +2120,7 @@ journal.cli.sol.help.command.speakers.repair.status = ပြောသူ အခ�
 
 journal.cli.sol.help.command.speakers.resolve.names = အသံလက္ခဏာ ဆင်တူမှုဖြင့် ပြောသူ၏ အခြားခေါ်အမည်များကို ခွဲခြားပါ။{ $line_break }{ $line_break }မှတ်သားထားသည့် အရာအားလုံး၏ အသံ အစုဗဟိုချက်များကို တိုက်ကြည့်သည်။{ $line_break }ကိုဆိုင်း ဆင်တူမှု > 0.90 ဖြစ်သည့် အတွဲများကို လူတစ်ဦးတည်းဟု မှတ်သားသည်။{ $line_break }သေချာသည့် အမည်ကွဲများ (အမည်တိုက အမည်အပြည့်၏ ပထမစကားလုံး ဖြစ်လျှင်) ကို{ $line_break }စံသတ်မှတ်ထားသည့် အရာတွင် အခြားခေါ်အမည်အဖြစ် ထည့်၍ အလိုအလျောက် ပေါင်းစည်းသည်။
 
-journal.cli.sol.help.command.speakers.seed.from.imports = ပြောသူသတ်မှတ်ထားသည့် အသံမှ ကူးထားသည့်စာပါသည့် တင်သွင်းအပိုင်းများမှ အသံလက္ခဏာ စတင်တည်ဆောက်ပါ။{ $line_break }{ $line_break }{ $transcript_file } နှင့်{ $line_break }ပြောသူအညွှန်းနှင့် အသံ embeddingများ ပါသည့် အပိုင်းများကို တင်သွင်းစီးကြောင်းများတွင် ရှာသည်။{ $line_break }embeddingတစ်ခုစီကို အချိန်ဖြင့် ပြောသူနှင့် တွဲဖက်သည်။ ပြောသူကို ရှိပြီးသား မှတ်သားထားသည့် အရာနှင့် တိုက်စစ်ပြီး{ $line_break }ပိုင်ရှင်အသံ ရောမပါအောင် ကာကွယ်ရင်း အသံလက္ခဏာအဖြစ် သိမ်းသည်။
+journal.cli.sol.help.command.speakers.seed.from.imports = ပြောသူသတ်မှတ်ထားသည့် အသံမှ ကူးထားသည့်စာပါသည့် တင်သွင်းအပိုင်းများမှ အသံလက္ခဏာ စတင်တည်ဆောက်ပါ။{ $line_break }{ $line_break }{ $transcript_file } နှင့်{ $line_break }ပြောသူအညွှန်းနှင့် အသံ embedding များ ပါသည့် အပိုင်းများကို တင်သွင်းစီးကြောင်းများတွင် ရှာသည်။{ $line_break }embedding တစ်ခုစီကို အချိန်ဖြင့် ပြောသူနှင့် တွဲဖက်သည်။ ပြောသူကို ရှိပြီးသား မှတ်သားထားသည့် အရာနှင့် တိုက်စစ်ပြီး{ $line_break }ပိုင်ရှင်အသံ ရောမပါအောင် ကာကွယ်ရင်း အသံလက္ခဏာအဖြစ် သိမ်းသည်။
 
 journal.cli.sol.help.command.speakers.sentences = ပြောသူ ပြန်စစ်ရန် ရင်းမြစ်တစ်ခုမှ စာကြောင်း ID များကို စာရင်းထုတ်ပါ။
 
@@ -2182,7 +2182,7 @@ journal.cli.sol.help.command.transcripts.speakers = အသံမှ ကူးထ
 
 journal.cli.sol.help.command.transcripts.stats = တစ်လအတွက် နေ့စဉ် အသံမှ ကူးထားသည့်စာ ရှိမှု အရေအတွက်များကို ပြပါ။
 
-journal.cli.sol.help.computer = ဒီကွန်ပျူတာ
+journal.cli.sol.help.computer = ဤကွန်ပျူတာ
 
 journal.cli.sol.help.journal = သင့်ဂျာနယ်
 
@@ -2231,7 +2231,7 @@ journal.cli.sol.help.parameter.flag = { $shape ->
     [required_multiple_count] { $syntax } [လိုအပ်၊ ဖလက်ဂ်တန်ဖိုး: { $flag_value }၊ တစ်ခုထက်ပိုနိုင်၊ အရေအတွက်]
     }
 
-journal.cli.sol.help.section.arguments = အာဂျူမင့်များ:
+journal.cli.sol.help.section.arguments = ပေးသွင်းတန်ဖိုးများ:
 
 journal.cli.sol.help.section.commands = အမိန့်များ:
 
@@ -2245,9 +2245,9 @@ journal.cli.sol.import.already.started = စတင်ထားပြီးသာ
 
 journal.cli.sol.import.argument.media = လိုအပ်သော ပေးသွင်းတန်ဖိုးများ: media
 
-journal.cli.sol.import.argument.unexpected = မျှော်လင့်မထားသည့် အာဂျူမင့်များ: { $arguments }
+journal.cli.sol.import.argument.unexpected = မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုးများ: { $arguments }
 
-journal.cli.sol.import.argument.unknown = အာဂျူမင့်များကို မသိပါ: { $token }
+journal.cli.sol.import.argument.unknown = ပေးသွင်းတန်ဖိုးများကို မသိပါ: { $token }
 
 journal.cli.sol.import.duplicate.entries = { $entries_quantity ->
    *[other] { $solstone_import }: { $date } တွင် တင်သွင်းထားပြီးသား (စာရင်းဝင်အရာ { $entries } ခု)။ ကျော်ထားသည်။
@@ -2273,9 +2273,9 @@ journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: အမ�
 
 journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }ဂျာနယ်မှတစ်ဆင့် မီဒီယာ တင်သွင်းပါ{ $line_break }
 
-journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ဒီနေရာတွင် `{ $timestamp }` သုံးပါ သို့မဟုတ် `{ $solstone_journal_importer }` ကို သုံးပါ။
+journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ဤနေရာတွင် `{ $timestamp }` သုံးပါ သို့မဟုတ် `{ $solstone_journal_importer }` ကို သုံးပါ။
 
-journal.cli.sol.import.host.option = `{ $option }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ထိုစက်တွင် `{ $solstone_journal_importer }` နှင့်အတူ ဒီအမိန့်ကို သုံးပါ။
+journal.cli.sol.import.host.option = `{ $option }` အတွက် ဂျာနယ် လည်ပတ်နေသည့် စက် လိုသည်။ ထိုစက်တွင် `{ $solstone_journal_importer }` နှင့်အတူ ဤအမိန့်ကို သုံးပါ။
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ '{ $solstone_journal_up }' နှင့် စတင်ပြီး ထပ်စမ်းပါ။{ $line_break }
 
@@ -2333,7 +2333,7 @@ journal.cli.sol.launcher.missing.unix = { $solstone_name }: အတူပါရ�
 
 journal.cli.sol.link.argument.expected = ပေးသွင်းတန်ဖိုး { $option }: တန်ဖိုးတစ်ခု လိုသည်
 
-journal.cli.sol.link.argument.unrecognized = အာဂျူမင့်များကို မသိပါ: { $unknown }
+journal.cli.sol.link.argument.unrecognized = ပေးသွင်းတန်ဖိုးများကို မသိပါ: { $unknown }
 
 journal.cli.sol.link.bundle.chain.empty = { $chain_pem } ထဲတွင် လက်မှတ် မပါပါ
 
@@ -2345,7 +2345,7 @@ journal.cli.sol.link.bundle.endpoint.port = { $lan } ချိတ်ဆက်ရ
 
 journal.cli.sol.link.bundle.endpoints.list = { $peer_json } ရှိ { $local_endpoints } သည် စာရင်း ဖြစ်ရမည်
 
-journal.cli.sol.link.bundle.endpoints.objects = { $peer_json } ရှိ { $local_endpoints } ၏ စာရင်းဝင်အရာများသည် အော့ဘ်ဂျက်များ ဖြစ်ရမည်
+journal.cli.sol.link.bundle.endpoints.objects = { $peer_json } ရှိ { $local_endpoints } ၏ စာရင်းဝင်အရာများသည် object များ ဖြစ်ရမည်
 
 journal.cli.sol.link.bundle.exists = ဝင်ရောက်ရန် အထောက်အထား လမ်းကြောင်း ရှိပြီးသား: { $path }။ ပြန်တွဲချိတ်မည်ဆိုလျှင် ထိုလမ်းကြောင်းရှိ အထောက်အထားကို ဖယ်ပြီး ထပ်လုပ်ပါ။
 
@@ -2355,23 +2355,23 @@ journal.cli.sol.link.bundle.files.incomplete = ဝင်ရောက်ရန်
 
 journal.cli.sol.link.bundle.files.missing = { $pl } စုစည်းမှုဖိုင် မပါပါ: { $paths }
 
-journal.cli.sol.link.bundle.home.missing = ဒီစက်၏ တွဲချိတ်ရန် အထောက်အထားအတွက် ပင်မဖိုင်လမ်းညွှန်ကို သတ်မှတ်၍မရပါ။
+journal.cli.sol.link.bundle.home.missing = ဤစက်၏ တွဲချိတ်ရန် အထောက်အထားအတွက် ပင်မဖိုင်လမ်းညွှန်ကို သတ်မှတ်၍မရပါ။
 
-journal.cli.sol.link.bundle.invalid = '{ $label }' အညွှန်းအတွက် { $path } ရှိ လင့်ခ်အထောက်အထား စုစည်းမှု မမှန်ပါ: { $error }။ ဒီစက်ကို တွဲချိတ်ရန် `{ $solstone_link_join }` ကို သုံးပါ။
+journal.cli.sol.link.bundle.invalid = '{ $label }' အညွှန်းအတွက် { $path } ရှိ လင့်ခ်အထောက်အထား စုစည်းမှု မမှန်ပါ: { $error }။ ဤစက်ကို တွဲချိတ်ရန် `{ $solstone_link_join }` ကို သုံးပါ။
 
 journal.cli.sol.link.bundle.multiple = လင့်ခ်အထောက်အထား စုစည်းမှု တစ်ခုထက်ပို၍ တွေ့သည်: { $labels }။ တစ်ခုရွေးရန် { $label } ထည့်ပါ။
 
-journal.cli.sol.link.bundle.none = { $path } အောက်တွင် လင့်ခ်အထောက်အထား စုစည်းမှု မတွေ့ပါ။ ဒီစက်ကို တွဲချိတ်ရန် `{ $solstone_link_join }` ကို သုံးပါ။
+journal.cli.sol.link.bundle.none = { $path } အောက်တွင် လင့်ခ်အထောက်အထား စုစည်းမှု မတွေ့ပါ။ ဤစက်ကို တွဲချိတ်ရန် `{ $solstone_link_join }` ကို သုံးပါ။
 
 journal.cli.sol.link.bundle.path.missing = { $pl } စုစည်းမှု မတွေ့ပါ: { $path }
 
-journal.cli.sol.link.bundle.peer.invalid = { $path } ထဲက { $peer_json } မမှန်ပါ: { $error }
+journal.cli.sol.link.bundle.peer.invalid = { $path } ထဲမှ { $peer_json } မမှန်ပါ: { $error }
 
 journal.cli.sol.link.confirm.done = ဂျာနယ်အမှတ်အသားကို အတည်ပြုထားပြီးသား။ လုပ်စရာ မလိုပါ။{ $line_break }
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: အမှား: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }ဂျာနယ်အမှတ်အသားကို စောင့်နေသည့် လင့်ခ်အတွက် အမှတ်အသားကို အတည်ပြုပါ။{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဒီအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_2 }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက်အက်ပ် ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }ဂျာနယ်အမှတ်အသားကို စောင့်နေသည့် လင့်ခ်အတွက် အမှတ်အသားကို အတည်ပြုပါ။{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_2 }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက်အက်ပ် ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
 
 journal.cli.sol.link.confirm.success = တွဲချိတ်ပြီးသည်။{ $line_break }
 
@@ -2383,11 +2383,11 @@ journal.cli.sol.link.join.code.invalid = တွဲချိတ်ကုဒ်သ
 
 journal.cli.sol.link.join.code.malformed = တွဲချိတ်လင့်ခ် ပုံစံမမှန်ပါ။ တွဲချိတ်မှု အထွက်မှ { $https_go_solstone_app_p }... တန်ဖိုး အပြည့်အစုံကို သုံးပါ။
 
-journal.cli.sol.link.join.code.nonlocal = တွဲချိတ်လင့်ခ်က ဒီစက် ချိတ်ဆက်မည့် စက်တွင်းကွန်ရက် အပြင်ဘက်ရှိ လိပ်စာတစ်ခုကို ညွှန်းနေသည်။
+journal.cli.sol.link.join.code.nonlocal = တွဲချိတ်လင့်ခ်က ဤစက် ချိတ်ဆက်မည့် စက်တွင်းကွန်ရက် အပြင်ဘက်ရှိ လိပ်စာတစ်ခုကို ညွှန်းနေသည်။
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဒီအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $home_home }{ $space_4 }လက်ခံရာ အခြေခံ { $url }{ $line_break }{ $code_code }{ $space_4 }တွဲချိတ်လင့်ခ် { $url }{ $line_break }{ $as_as_role }{ $space_3 }ချိတ်ဆက်ရာတွင် သုံးလိုသည့် တာဝန်အမှတ်{ $line_break }{ $label_label }{ $space_2 }စက်တွင်း အထောက်အထားအညွှန်း (မူလအားဖြင့် ဒီစက်၏ ဟို့စ်အမည်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက်အက်ပ် ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $home_home }{ $space_4 }လက်ခံရာ အခြေခံ { $url }{ $line_break }{ $code_code }{ $space_4 }တွဲချိတ်လင့်ခ် { $url }{ $line_break }{ $as_as_role }{ $space_3 }ချိတ်ဆက်ရာတွင် သုံးလိုသည့် တာဝန်အမှတ်{ $line_break }{ $label_label }{ $space_2 }စက်တွင်း အထောက်အထားအညွှန်း (မူလအားဖြင့် ဤစက်၏ ဟို့စ်အမည်){ $line_break }{ $mark_mark }{ $space_4 }ဂျာနယ်၏ ကွန်ရက်အက်ပ် ပြသည့် အမှတ်အသား စကားလုံးနှစ်လုံး။{ $line_break }{ $space_17 }မေးရန် တာမီနယ် မရှိလျှင် လိုသည်။{ $line_break }
 
-journal.cli.sol.link.join.invalid.role = တာဝန် မမှန်ပါ။ ဒီထဲမှ တစ်ခု လိုသည်: { $phone }, { $observer }{ $line_break }
+journal.cli.sol.link.join.invalid.role = တာဝန် မမှန်ပါ။ ဤထဲမှ တစ်ခု လိုသည်: { $phone }၊ { $observer }{ $line_break }
 
 journal.cli.sol.link.join.lock.error = { $solstone_link_join }: အမှား: { $err }{ $line_break }
 
@@ -2395,7 +2395,7 @@ journal.cli.sol.link.join.paired = တွဲချိတ်ပြီးသည်
 
 journal.cli.sol.link.join.pairing.unavailable = လင့်ခ် တွဲချိတ်ပေးသည့် ကြားခံစနစ်ကို မရနိုင်ပါ။{ $line_break }
 
-journal.cli.sol.link.join.required.code = ဒီအာဂျူမင့်များ လိုသည်: { $code }
+journal.cli.sol.link.join.required.code = ဤပေးသွင်းတန်ဖိုးများ လိုသည်: { $code }
 
 journal.cli.sol.link.join.response.large = တွဲချိတ်မှု တုံ့ပြန်ချက်၏ { $local_endpoints } ကြီးလွန်းသည်။{ $line_break }
 
@@ -2417,33 +2417,33 @@ journal.cli.sol.link.label.start = { $label } သည် '.' ဖြင့် မ�
 
 journal.cli.sol.link.label.traversal = { $label } တွင် '..' မပါရပါ
 
-journal.cli.sol.link.mark.ask.identified = ဒီအမှတ်အသားက ဂျာနယ်မှာ ပြထားတာနဲ့ ကိုက်ညီပါသလား။ { $yes } သို့မဟုတ် { $no } ရိုက်ပါ:
+journal.cli.sol.link.mark.ask.identified = ဤအမှတ်အသားက ဂျာနယ်တွင် ပြထားသည်နှင့် ကိုက်ညီပါသလား။ { $yes } သို့မဟုတ် { $no } ရိုက်ပါ:
 
 journal.cli.sol.link.mark.ask.unavailable = ဆက်တွဲချိတ်ရန် { $continue } ရိုက်ပါ။ ရပ်ရန် { $cancel } ရိုက်ပါ:
 
 journal.cli.sol.link.mark.confirm.cancel = တွဲချိတ်မှုကို ပယ်ဖျက်ပြီးသည်။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး အဆင်သင့်ဖြစ်လျှင် { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.confirm.mismatch = မတွဲချိတ်ရသေးပါ။{ $line_break }ဒီအမှတ်အသားက ဂျာနယ်မှာ ပြထားသည့် အမှတ်အသားနှင့် မကိုက်ညီကြောင်း ဖြေထားသဖြင့် ဒီကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ လင့်ခ်မှား ကူးထည့်မိနိုင်သည် သို့မဟုတ် တစ်ခုခု မမှန်နိုင်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။ သို့မဟုတ် အကူအညီအတွက် { $support_solstone_app } သို့ အီးမေးလ် ပို့ပါ။{ $line_break }
+journal.cli.sol.link.mark.confirm.mismatch = မတွဲချိတ်ရသေးပါ။{ $line_break }ဤအမှတ်အသားက ဂျာနယ်မှာ ပြထားသည့် အမှတ်အသားနှင့် မကိုက်ညီကြောင်း ဖြေထားသဖြင့် ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ လင့်ခ်မှား ကူးထည့်မိနိုင်သည် သို့မဟုတ် တစ်ခုခု မမှန်နိုင်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။ သို့မဟုတ် အကူအညီအတွက် { $support_solstone_app } သို့ အီးမေးလ် ပို့ပါ။{ $line_break }
 
-journal.cli.sol.link.mark.confirm.terminal = ဒီနေရာတွင် { $solstone_link_confirm } က ဂျာနယ်အမှတ်အသားကို မေး၍မရပါ။ တာမီနယ်တွင် သုံးပါ သို့မဟုတ် { $mark_word_word } ဖြင့် အမှတ်အသား စကားလုံးနှစ်လုံး ထည့်ပါ။{ $line_break }
+journal.cli.sol.link.mark.confirm.terminal = ဤနေရာတွင် { $solstone_link_confirm } က ဂျာနယ်အမှတ်အသားကို မေး၍မရပါ။ တာမီနယ်တွင် သုံးပါ သို့မဟုတ် { $mark_word_word } ဖြင့် အမှတ်အသား စကားလုံးနှစ်လုံး ထည့်ပါ။{ $line_break }
 
-journal.cli.sol.link.mark.confirm.unavailable = ဒီကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် ပေးထားသည့် စကားလုံးများကို တိုက်စစ်မရပါ။ ဂျာနယ်အမှတ်အသားကို အတည်ပြုရန် စောင့်နေသည်။ အတည်မပြုမချင်း စောင့်ဆိုင်းနေသည့် အရာများ ဂျာနယ်ထဲ မဝင်ပါ။ ကိုယ်တိုင် ဆုံးဖြတ်ရန် တာမီနယ်တွင် { $solstone_link_confirm } ကို သုံးပါ။{ $line_break }
+journal.cli.sol.link.mark.confirm.unavailable = ဤကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် ပေးထားသည့် စကားလုံးများကို တိုက်စစ်မရပါ။ ဂျာနယ်အမှတ်အသားကို အတည်ပြုရန် စောင့်နေသည်။ အတည်မပြုမချင်း စောင့်ဆိုင်းနေသည့် အရာများ ဂျာနယ်ထဲ မဝင်ပါ။ ကိုယ်တိုင် ဆုံးဖြတ်ရန် တာမီနယ်တွင် { $solstone_link_confirm } ကို သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.confirm.wrong = မတွဲချိတ်ရသေးပါ။{ $line_break }ပေးထားသည့် စကားလုံးများက ဂျာနယ်အမှတ်အသားနှင့် မကိုက်ညီသဖြင့် ဒီကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ စကားလုံးများကို စစ်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
+journal.cli.sol.link.mark.confirm.wrong = မတွဲချိတ်ရသေးပါ။{ $line_break }ပေးထားသည့် စကားလုံးများက ဂျာနယ်အမှတ်အသားနှင့် မကိုက်ညီသဖြင့် ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ စကားလုံးများကို စစ်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = တွဲချိတ်မှုကို ပယ်ဖျက်ပြီးသည်။ ဒီကွန်ပျူတာက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဒီလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး အဆင်သင့်ဖြစ်လျှင် { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
+journal.cli.sol.link.mark.join.cancel = တွဲချိတ်မှုကို ပယ်ဖျက်ပြီးသည်။ ဤကွန်ပျူတာက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဤလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး အဆင်သင့်ဖြစ်လျှင် { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = မတွဲချိတ်ရသေးပါ။{ $line_break }ဒီအမှတ်အသားက ဂျာနယ်မှာ ပြထားသည့် အမှတ်အသားနှင့် မကိုက်ညီကြောင်း ဖြေထားသဖြင့် ဒီကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ဒီကွန်ပျူတာက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဒီလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ လင့်ခ်မှား ကူးထည့်မိနိုင်သည် သို့မဟုတ် တစ်ခုခု မမှန်နိုင်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။ သို့မဟုတ် အကူအညီအတွက် { $support_solstone_app } သို့ အီးမေးလ် ပို့ပါ။{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = မတွဲချိတ်ရသေးပါ။{ $line_break }ဤအမှတ်အသားက ဂျာနယ်မှာ ပြထားသည့် အမှတ်အသားနှင့် မကိုက်ညီကြောင်း ဖြေထားသဖြင့် ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ဤကွန်ပျူတာက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဤလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ လင့်ခ်မှား ကူးထည့်မိနိုင်သည် သို့မဟုတ် တစ်ခုခု မမှန်နိုင်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။ သို့မဟုတ် အကူအညီအတွက် { $support_solstone_app } သို့ အီးမေးလ် ပို့ပါ။{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = အတည်ပြု၍မရပါ။{ $line_break }ဒီကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် ပေးထားသည့် စကားလုံးများကို တိုက်စစ်မရပါ။ ဒီကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ၎င်းက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဒီလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး ကိုယ်တိုင် ဆုံးဖြတ်ရန် တာမီနယ်တွင် { $solstone_link_join } ကို သုံးပါ။{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = အတည်ပြု၍မရပါ။{ $line_break }ဤကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် ပေးထားသည့် စကားလုံးများကို တိုက်စစ်မရပါ။ ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ၎င်းက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဤလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး ကိုယ်တိုင် ဆုံးဖြတ်ရန် တာမီနယ်တွင် { $solstone_link_join } ကို သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = မတွဲချိတ်ရသေးပါ။{ $line_break }ပေးထားသည့် စကားလုံးများက ဂျာနယ်အမှတ်အသားနှင့် မကိုက်ညီသဖြင့် ဒီကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ၎င်းက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဒီလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ စကားလုံးများကို စစ်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
+journal.cli.sol.link.mark.join.wrong = မတွဲချိတ်ရသေးပါ။{ $line_break }ပေးထားသည့် စကားလုံးများက ဂျာနယ်အမှတ်အသားနှင့် မကိုက်ညီသဖြင့် ဤကွန်ပျူတာကို မတွဲချိတ်ခဲ့ပါ။ ၎င်းက သိမ်းထားသည့် အရာ တစ်ခုမျှ ဤလင့်ခ်မှတစ်ဆင့် ထိုဂျာနယ်သို့ မရောက်ပါ။ စကားလုံးများကို စစ်ပါ။ ဂျာနယ်မှ တွဲချိတ်လင့်ခ်အသစ် ရယူပြီး { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: { $spoken }{ $line_break }{ $line_break }ဂျာနယ်၏ ကွန်ရက်အက်ပ်တွင် ဒီအမှတ်အသားကိုပဲ ပြထားသည်။ အတိအကျ ကိုက်ညီရမည်။{ $line_break }ဒီအမှတ်အသားက ဂျာနယ်မှာ ပြထားတာနဲ့ ကိုက်ညီပါသလား။ { $yes } သို့မဟုတ် { $no } ရိုက်ပါ:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: { $spoken }{ $line_break }{ $line_break }ဂျာနယ်၏ ကွန်ရက်အက်ပ်တွင် ဤတူညီသော အမှတ်အသားကို ပြထားသည်။ အတိအကျ ကိုက်ညီရမည်။{ $line_break }ဤအမှတ်အသားက ဂျာနယ်တွင် ပြထားသည်နှင့် ကိုက်ညီပါသလား။ { $yes } သို့မဟုတ် { $no } ရိုက်ပါ:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: လောလောဆယ် မရနိုင်ပါ{ $line_break }{ $line_break }အတည်ပြု၍မရပါ။{ $line_break }ဒီကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် တိုက်စစ်စရာ မရှိပါ။ လင့်ခ်က ဂျာနယ်မှ လာကြောင်း သေချာမှသာ { $continue } ကို သုံးပါ။{ $line_break }ဆက်တွဲချိတ်ရန် { $continue } ရိုက်ပါ။ ရပ်ရန် { $cancel } ရိုက်ပါ:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = တစ်ဆင့် ကျန်ပါသေးသည်။ ဂျာနယ်အမှတ်အသားကို စစ်ပါ။{ $line_break }{ $line_break }{ $space_2 }ဂျာနယ်အမှတ်အသား: လောလောဆယ် မရနိုင်ပါ{ $line_break }{ $line_break }အတည်ပြု၍မရပါ။{ $line_break }ဤကွန်ပျူတာက ဂျာနယ်အမှတ်အသားကို တွက်ထုတ်၍မရသဖြင့် တိုက်စစ်စရာ မရှိပါ။ လင့်ခ်က ဂျာနယ်မှ လာကြောင်း သေချာမှသာ { $continue } ကို သုံးပါ။{ $line_break }ဆက်တွဲချိတ်ရန် { $continue } ရိုက်ပါ။ ရပ်ရန် { $cancel } ရိုက်ပါ:{ $line_break }
 
-journal.cli.sol.link.mark.terminal.required = ဒီနေရာတွင် { $solstone_link_join } က ဂျာနယ်အမှတ်အသားကို မေး၍မရပါ။ တာမီနယ်တွင် သုံးပါ သို့မဟုတ် { $mark_word_word } ဖြင့် အမှတ်အသား စကားလုံးနှစ်လုံး ထည့်ပါ။{ $line_break }
+journal.cli.sol.link.mark.terminal.required = ဤနေရာတွင် { $solstone_link_join } က ဂျာနယ်အမှတ်အသားကို မေး၍မရပါ။ တာမီနယ်တွင် သုံးပါ သို့မဟုတ် { $mark_word_word } ဖြင့် အမှတ်အသား စကားလုံးနှစ်လုံး ထည့်ပါ။{ $line_break }
 
 journal.cli.sol.link.mark.usage = { $mark_bramble_quokka } ကဲ့သို့ ဂျာနယ်အမှတ်အသား စကားလုံးနှစ်လုံးကို ထည့်ပါ။{ $line_break }
 
@@ -2467,9 +2467,9 @@ journal.cli.sol.link.relay.overflow = ရီလေး ယာယီ ဝန်ပ�
 
 journal.cli.sol.link.relay.stalled = ရီလေးချိတ်ဆက်မှု ရပ်နေသည်။ ထပ်စမ်းပါ သို့မဟုတ် { $lan_vpn } ပေါ်တွင် { $direct } သုံးပါ။
 
-journal.cli.sol.link.relay.unauthorized = ဒီစက်၏ တိုကင်ကို ရီလေးက လက်မခံပါ။ ဒီစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
+journal.cli.sol.link.relay.unauthorized = ဤစက်၏ တိုကင်ကို ရီလေးက လက်မခံပါ။ ဤစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
 
-journal.cli.sol.link.relay.unknown = ရီလေးက ဒီဂျာနယ်ကို မသိပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။
+journal.cli.sol.link.relay.unknown = ရီလေးက ဤဂျာနယ်ကို မသိပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။
 
 journal.cli.sol.link.relay.unpaid = ရီလေးချိတ်ဆက်မှု အကောင့်ကို မရနိုင်ပါ။ ရီလေးဝန်ဆောင်မှု သို့မဟုတ် အကောင့်အခြေအနေကို စစ်ပါ သို့မဟုတ် { $direct } သုံးပါ။
 
@@ -2481,7 +2481,7 @@ journal.cli.sol.link.response.cert = တွဲချိတ်မှု တုံ
 
 journal.cli.sol.link.response.chain = တွဲချိတ်မှု တုံ့ပြန်ချက်တွင် { $ca_chain } မပါပါ
 
-journal.cli.sol.link.response.endpoints = တွဲချိတ်မှု တုံ့ပြန်ချက်၏ { $local_endpoints } သည် အစဉ်လိုက် တန်ဖိုးစာရင်း ဖြစ်ရမည်။
+journal.cli.sol.link.response.endpoints = တွဲချိတ်မှု တုံ့ပြန်ချက်၏ { $local_endpoints } သည် array ဖြစ်ရမည်။
 
 journal.cli.sol.link.response.instance = တွဲချိတ်မှု တုံ့ပြန်ချက်တွင် { $instance_id } မပါပါ
 
@@ -2507,13 +2507,13 @@ journal.cli.sol.link.serve.forward.relay = ရီလေးမှတစ်ဆင�
 
 journal.cli.sol.link.serve.forward.relay.unnamed = ရီလေးမှတစ်ဆင့်သာ လွှဲပို့နေသည်: { $value_127_0_0_1 }{ $port } -> သင့်ဂျာနယ်{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_12 }ဒီအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_9 }လင့်ခ်အထောက်အထား အညွှန်း{ $line_break }{ $port_port }{ $space_11 }ဝန်ဆောင်မှုပေးမည့် စက်တွင်း loopback ပေါ့တ် (မူလတန်ဖိုး: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }ရီလေး { $url } ကို အစားထိုးပါ{ $line_break }{ $direct }{ $space_14 }တိုက်ရိုက်သာ: ဂျာနယ်ကို တိုက်ရိုက် ချိတ်ဆက်ပြီး{ $line_break }{ $space_24 }ရီလေးကို လုံးဝ မသုံးပါ။ ကွန်ရက်တူ သို့မဟုတ် VPN မှ{ $line_break }{ $space_24 }ဂျာနယ်ကို တိုက်ရိုက် ချိတ်နိုင်သည့်အခါ ရီလေးကို{ $line_break }{ $space_24 }အားမကိုးရအောင် သုံးပါ။{ $line_break }{ $relay_only }{ $space_10 }ရီလေးသာ: ရီလေးမှ ဂျာနယ်ကို ချိတ်ဆက်ပြီး{ $line_break }{ $space_24 }တိုက်ရိုက် လုံးဝ မချိတ်ပါ။ စက်တွင်းကွန်ရက်မှ{ $line_break }{ $space_24 }ဂျာနယ်ကို ချိတ်နိုင်သော်လည်း တိုက်ရိုက် မစမ်းရမည့်အခါ{ $line_break }{ $space_24 }သုံးပါ။{ $line_break }
+journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_9 }လင့်ခ်အထောက်အထား အညွှန်း{ $line_break }{ $port_port }{ $space_11 }ဝန်ဆောင်မှုပေးမည့် စက်တွင်း loopback ပေါ့တ် (မူလတန်ဖိုး: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }ရီလေး { $url } ကို အစားထိုးပါ{ $line_break }{ $direct }{ $space_14 }တိုက်ရိုက်သာ: ဂျာနယ်ကို တိုက်ရိုက် ချိတ်ဆက်ပြီး{ $line_break }{ $space_24 }ရီလေးကို လုံးဝ မသုံးပါ။ ကွန်ရက်တူ သို့မဟုတ် VPN မှ{ $line_break }{ $space_24 }ဂျာနယ်ကို တိုက်ရိုက် ချိတ်နိုင်သည့်အခါ ရီလေးကို{ $line_break }{ $space_24 }အားမကိုးရအောင် သုံးပါ။{ $line_break }{ $relay_only }{ $space_10 }ရီလေးသာ: ရီလေးမှ ဂျာနယ်ကို ချိတ်ဆက်ပြီး{ $line_break }{ $space_24 }တိုက်ရိုက် လုံးဝ မချိတ်ပါ။ စက်တွင်းကွန်ရက်မှ{ $line_break }{ $space_24 }ဂျာနယ်ကို ချိတ်နိုင်သော်လည်း တိုက်ရိုက် မစမ်းရမည့်အခါ{ $line_break }{ $space_24 }သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.serve.mark.unnamed = ဒီလင့်ခ်အထောက်အထားထဲတွင် ဂျာနယ် ID မပါသဖြင့် အမည် မသတ်မှတ်နိုင်ပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
+journal.cli.sol.link.serve.mark.unnamed = ဤလင့်ခ်အထောက်အထားထဲတွင် ဂျာနယ် ID မပါသဖြင့် အမည် မသတ်မှတ်နိုင်ပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 
-journal.cli.sol.link.serve.policy.conflict = အာဂျူမင့် { $direct }: အာဂျူမင့် { $relay_only } နှင့် တွဲသုံး၍မရပါ
+journal.cli.sol.link.serve.policy.conflict = ပေးသွင်းတန်ဖိုး { $direct }: ပေးသွင်းတန်ဖိုး { $relay_only } နှင့် တွဲသုံး၍မရပါ
 
-journal.cli.sol.link.serve.port.invalid = အာဂျူမင့် { $port }: ကိန်းပြည့်တန်ဖိုး မမှန်ပါ: '{ $value }'
+journal.cli.sol.link.serve.port.invalid = ပေးသွင်းတန်ဖိုး { $port }: ကိန်းပြည့်တန်ဖိုး မမှန်ပါ: '{ $value }'
 
 journal.cli.sol.link.serve.port.range = { $port } သည် 1 မှ 65535 အတွင်း ဖြစ်ရမည်
 
@@ -2523,9 +2523,9 @@ journal.cli.sol.link.serve.unavailable = လင့်ခ်မှ ဝန်ဆ�
 
 journal.cli.sol.link.serve.usage.error = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: အမှား: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = သတိပေးချက်: ယုံကြည်ရသည့် စနစ်များတွင် ဆော့ဖ်ဝဲ ဖန်တီးစမ်းသပ်ရန်သာ သုံးပါ။{ $line_break }ဒီလင့်ခ်တံတားက စက်တွင်း ခေါ်သုံးသည့် ပရိုဂရမ်များကို တွဲချိတ်ထားသည့် ပိုင်ရှင်၏ ဂျာနယ် { $api } လုပ်ပိုင်ခွင့် အပြည့်အစုံ ပေးသည်။{ $line_break }ဒီစနစ်ပေါ်တွင် လည်ပတ်နေသည့် ဆော့ဖ်ဝဲအားလုံးကို ယုံကြည်မှသာ သုံးပါ။
+journal.cli.sol.link.serve.warning = သတိပေးချက်: ယုံကြည်ရသည့် စနစ်များတွင် ဆော့ဖ်ဝဲ ဖန်တီးစမ်းသပ်ရန်သာ သုံးပါ။{ $line_break }ဤလင့်ခ်တံတားက စက်တွင်း ခေါ်သုံးသည့် ပရိုဂရမ်များကို တွဲချိတ်ထားသည့် ပိုင်ရှင်၏ ဂျာနယ် { $api } လုပ်ပိုင်ခွင့် အပြည့်အစုံ ပေးသည်။{ $line_break }ဤစနစ်ပေါ်တွင် လည်ပတ်နေသည့် ဆော့ဖ်ဝဲအားလုံးကို ယုံကြည်မှသာ သုံးပါ။
 
-journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ဒါက တိုက်ရိုက် ချိတ်ဆက်မှုထက် သေချာမှု နည်းသည်။
+journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ဤအချက်သည် တိုက်ရိုက် ချိတ်ဆက်မှုထက် သေချာမှု နည်းသည်။
 
 journal.cli.sol.link.sighting.claim.unshown = တုံ့ပြန်ခဲ့သည့် အရာ:{ $space_2 }အသိပေးသည့် အထောက်အထားကို မပြနိုင်ပါ (အသိပေးထားချက်သာ ဖြစ်ပြီး အတည်မပြုရသေးပါ)
 
@@ -2539,17 +2539,17 @@ journal.cli.sol.link.sighting.no.identity = တုံ့ပြန်ခဲ့သ
 
 journal.cli.sol.link.sighting.relay = ရီလေးမှတစ်ဆင့် မသိရသည့် ဂျာနယ်ကို တွေ့သည်:
 
-journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }မကြာသေးမီက ဂျာနယ်ကို မူလအခြေအနေသို့ ပြန်သတ်မှတ်ထားလျှင် ဒီစက်ကို ထပ်တွဲချိတ်ပါ။
+journal.cli.sol.link.sighting.reset = { $line_break }{ $line_break }မကြာသေးမီက ဂျာနယ်ကို မူလအခြေအနေသို့ ပြန်သတ်မှတ်ထားလျှင် ဤစက်ကို ထပ်တွဲချိတ်ပါ။
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: အမှား: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }လင့်ခ် အခြေအနေနှင့် တွေ့ရှိထားသည့် အဝေးရှိ ဂျာနယ်ဗားရှင်းကို ပြပါ။{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဒီအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_2 }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ $line_break }
+journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }လင့်ခ် အခြေအနေနှင့် တွေ့ရှိထားသည့် အဝေးရှိ ဂျာနယ်ဗားရှင်းကို ပြပါ။{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_2 }လင့်ခ်အထောက်အထား အညွှန်း (မူလအားဖြင့် တွဲချိတ်ထားသည့် တစ်ခုတည်းသော လင့်ခ်){ $line_break }
 
 journal.cli.sol.link.status.label = အညွှန်း: { $label }{ $line_break }
 
 journal.cli.sol.link.status.live = အခြေအနေ: { $state }{ $line_break }
 
-journal.cli.sol.link.status.persist.warning = သတိပေးချက်: ချိတ်ဆက်မှု ပြောင်းလဲချက်များကို မသိမ်းမိနိုင်ပါ။ ဝင်ရောက်ရန် အထောက်အထားများကို သိမ်းထားပါ။ အရင်အခြေအနေက ဒစ်ခ်ပေါ်တွင် ရှိနိုင်သေးသည်။{ $line_break }
+journal.cli.sol.link.status.persist.warning = သတိပေးချက်: ချိတ်ဆက်မှု ပြောင်းလဲချက်များကို မသိမ်းမိနိုင်ပါ။ ဝင်ရောက်ရန် အထောက်အထားများကို သိမ်းထားပါ။ ယခင်အခြေအနေသည် ဒစ်ခ်ပေါ်တွင် ရှိနိုင်သေးသည်။{ $line_break }
 
 journal.cli.sol.link.status.stopped = အခြေအနေ: ရပ်ထားသည်{ $line_break }
 
@@ -2561,7 +2561,7 @@ journal.cli.sol.link.status.version.last = ဂျာနယ်ဗားရှင�
 
 journal.cli.sol.link.status.version.unknown = ဂျာနယ်ဗားရှင်း: မသိရပါ{ $line_break }
 
-journal.cli.sol.link.transport.credential = လင့်ခ်အထောက်အထား မမှန်ပါ။ ဒီစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
+journal.cli.sol.link.transport.credential = လင့်ခ်အထောက်အထား မမှန်ပါ။ ဤစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
 
 journal.cli.sol.link.transport.enroll.rejected = ရီလေးစာရင်းသွင်းမှုကို လက်မခံပါ: { $http } { $status }။ လင့်ခ်အထောက်အထားစု၏ အတည်ပြုချက် သက်တမ်းလွန်နေလျှင် { $solstone_link_join } ကို ထပ်သုံးပါ။
 
@@ -2571,7 +2571,7 @@ journal.cli.sol.link.transport.framing = ဝန်ဆောင်မှုပေ
 
 journal.cli.sol.link.transport.http = လင့်ခ်မှ ရလာသည့် ဂျာနယ် တုံ့ပြန်ချက် ဖွဲ့စည်းပုံကို ဖတ်၍မရပါ။ နှစ်ဘက်လုံးကို အပ်ဒိတ်လုပ်ပါ သို့မဟုတ် ထပ်စမ်းပါ။
 
-journal.cli.sol.link.transport.io = ဝန်ဆောင်မှုပေးနေစဉ် လင့်ခ်မှတစ်ဆင့် ဖတ်ခြင်း သို့မဟုတ် ရေးခြင်း မအောင်မြင်ပါ။ { $lan_vpn } သို့မဟုတ် ရီလေးမှ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သလား စစ်ပြီး ထပ်စမ်းပါ။
+journal.cli.sol.link.transport.io = ဝန်ဆောင်မှုပေးနေစဉ် လင့်ခ်မှတစ်ဆင့် ဖတ်ခြင်း သို့မဟုတ် ရေးခြင်း မအောင်မြင်ပါ။ { $lan_vpn } သို့မဟုတ် ရီလေးမှ ဂျာနယ်ကို ချိတ်ဆက်နိုင်ခြင်း ရှိမရှိ စစ်ပြီး ထပ်စမ်းပါ။
 
 journal.cli.sol.link.transport.json = ရီလေး သို့မဟုတ် လင့်ခ်တံတား၏ { $json } ဖွဲ့စည်းပုံကို ဖတ်၍မရပါ။ ရီလေး { $url } ကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -2581,17 +2581,17 @@ journal.cli.sol.link.transport.not.paired = လင့်ခ်အထောက်
 
 journal.cli.sol.link.transport.offset = စက်တွင်း အချိန်ဇုန်ကွာဟချက်ကို ရှာမတွေ့ပါ။ စနစ်နာရီကို စစ်ပြီး ထပ်စမ်းပါ။
 
-journal.cli.sol.link.transport.pair.data = သိမ်းထားသည့် တွဲချိတ်ဒေတာ မမှန်ပါ။ ဒီစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
+journal.cli.sol.link.transport.pair.data = သိမ်းထားသည့် တွဲချိတ်ဒေတာ မမှန်ပါ။ ဤစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
 
-journal.cli.sol.link.transport.refresh.rejected = ရီလေး တိုကင် အသစ်ပြန်ရယူမှုကို လက်မခံပါ: { $http } { $status }။ ဒီစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
+journal.cli.sol.link.transport.refresh.rejected = ရီလေး တိုကင် အသစ်ပြန်ရယူမှုကို လက်မခံပါ: { $http } { $status }။ ဤစက်အတွက် { $solstone_link_join } ကို ထပ်သုံးပါ။
 
 journal.cli.sol.link.transport.rejected = တွဲချိတ်ထားသည့် ဂျာနယ်က လင့်ခ်တောင်းဆိုချက်ကို လက်မခံပါ: { $http } { $status }။
 
 journal.cli.sol.link.transport.tls = လုံခြုံသော လင့်ခ် ချိတ်ဆက်မှု မစနိုင်ပါ။ ဂျာနယ်လက်မှတ် သို့မဟုတ် တွဲချိတ်မှု ပြောင်းထားလျှင် { $solstone_link_join } ကို ထပ်သုံးပါ။
 
-journal.cli.sol.link.unpaired.instructions = ဒီစက်သည် သိမ်းထားသည့် တွဲချိတ်မှုဖြင့် ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ ပြန်တွဲချိတ်ရန် '{ $solstone_link_serve }' ကို ရပ်ပါ။ ဖိုင်တွဲ { $path } ကို ဖယ်ပါ။ '{ $solstone_link_join_code_new_pa }' ကို သုံးပါ။ ထို့နောက် '{ $solstone_link_serve }' ကို ပြန်စပါ။{ $line_break }
+journal.cli.sol.link.unpaired.instructions = ဤစက်သည် သိမ်းထားသည့် တွဲချိတ်မှုဖြင့် ဂျာနယ်ကို ချိတ်ဆက်၍မရပါ။ ပြန်တွဲချိတ်ရန် '{ $solstone_link_serve }' ကို ရပ်ပါ။ ဖိုင်တွဲ { $path } ကို ဖယ်ပါ။ '{ $solstone_link_join_code_new_pa }' ကို သုံးပါ။ ထို့နောက် '{ $solstone_link_serve }' ကို ပြန်စပါ။{ $line_break }
 
-journal.cli.sol.moved = '{ $command }' ကို '{ $journal_command } { $command }' သို့ ရွှေ့ထားသည်။ ထိုအမိန့်ကို သုံးပါ။{ $line_break }(ဒီကွန်ပျူတာပေါ်ရှိ ဂျာနယ်အတွက် အမိန့်များကို '{ $journal_command }' အောက်တွင် ထားသည်။ '{ $journal_help }' ကို ကြည့်ပါ။)
+journal.cli.sol.moved = '{ $command }' ကို '{ $journal_command } { $command }' သို့ ရွှေ့ထားသည်။ ထိုအမိန့်ကို သုံးပါ။{ $line_break }(ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်အတွက် အမိန့်များကို '{ $journal_command }' အောက်တွင် ထားသည်။ '{ $journal_help }' ကို ကြည့်ပါ။)
 
 journal.cli.sol.moved.navigate = `{ $solstone_journal_navigate }` သို့ ရွှေ့ထားသည်။ ထိုအမိန့်ကို သုံးပါ။{ $line_break }
 
@@ -2607,7 +2607,7 @@ journal.cli.sol.profile.not.found = ကိုယ်ရေးအချက်အ�
 
 journal.cli.sol.profile.type = အမျိုးအစား: { $value }
 
-journal.cli.sol.resident.platform = ဒီပလက်ဖောင်းတွင် ပိတ်ရန် အချက်ပြမှုများကို မရနိုင်ပါ
+journal.cli.sol.resident.platform = ဤပလက်ဖောင်းတွင် ပိတ်ရန် အချက်ပြမှုများကို မရနိုင်ပါ
 
 journal.cli.sol.resident.signal = စက်တွင်း { $solstone_name } နောက်ခံပရိုဆက်စ်အတွက် အချက်ပြမှုကို ပြင်ဆင်၍မရပါ: { $error }
 
@@ -2621,11 +2621,11 @@ journal.cli.sol.skills.agent.invalid = { $skill_command }: အမှား: { $a
 
 journal.cli.sol.skills.agent.required = { $skill_command }: အမှား: { $agent_flag } အတွက် တန်ဖိုးလိုသည်
 
-journal.cli.sol.skills.argument.invalid = { $skill_command }: အမှား: အာဂျူမင့် { $argument } ကို မသိပါ
+journal.cli.sol.skills.argument.invalid = { $skill_command }: အမှား: ပေးသွင်းတန်ဖိုး { $argument } ကို မသိပါ
 
-journal.cli.sol.skills.bundle.linked = ပါလာသည့် skillတွင် လင့်ခ် သို့မဟုတ် အထူးဖိုင်များ ပါသည်
+journal.cli.sol.skills.bundle.linked = ပါလာသည့် skill တွင် လင့်ခ် သို့မဟုတ် အထူးဖိုင်များ ပါသည်
 
-journal.cli.sol.skills.cleanup.failed = အသုံးပြုသူ skillများကို အသစ်ပြန်လုပ်ရာတွင် { $path } ကို ထည့်သွင်းပြီးသော်လည်း { $backup } ရှိ skillအဟောင်းကို ရှင်း၍မရပါ: { $error }
+journal.cli.sol.skills.cleanup.failed = အသုံးပြုသူ skill များကို အသစ်ပြန်လုပ်ရာတွင် { $path } ကို ထည့်သွင်းပြီးသော်လည်း { $backup } ရှိ skill အဟောင်းကို ရှင်း၍မရပါ: { $error }
 
 journal.cli.sol.skills.config.decode = ဂျာနယ် ဖွဲ့စည်းချက်ကို ကုဒ်ဖြည်ရာတွင် အမှား: { $kind }
 
@@ -2635,7 +2635,7 @@ journal.cli.sol.skills.copy.special = အသုံးပြုသူ skill ဖ�
 
 journal.cli.sol.skills.copy.symlink = အသုံးပြုသူ skill ဖိုင်လမ်းညွှန်များတွင် သင်္ကေတလင့်ခ်များ ခွင့်မပြုပါ
 
-journal.cli.sol.skills.cwd.failed = { $solstone }: စက်တွင်း skillများအတွက် လက်ရှိဖိုင်လမ်းညွှန် မရနိုင်ပါ: { $error }။ ဝင်သုံးနိုင်သည့် ဖိုင်လမ်းညွှန်မှ ဒီအမိန့်ကို သုံးပါ။
+journal.cli.sol.skills.cwd.failed = { $solstone }: စက်တွင်း skill များအတွက် လက်ရှိဖိုင်လမ်းညွှန် မရနိုင်ပါ: { $error }။ ဝင်သုံးနိုင်သည့် ဖိုင်လမ်းညွှန်မှ ဤအမိန့်ကို သုံးပါ။
 
 journal.cli.sol.skills.exe.current = လက်ရှိ လည်ပတ်နေသည့် ပရိုဂရမ်ဖိုင်ကို သတ်မှတ်၍မရပါ: { $error }
 
@@ -2645,7 +2645,7 @@ journal.cli.sol.skills.file.utf = { $skill_file } သည် မှန်ကန�
 
 journal.cli.sol.skills.home.absolute = ပင်မဖိုင်လမ်းညွှန်သည် လမ်းကြောင်းအပြည့် ဖြစ်ရမည်
 
-journal.cli.sol.skills.home.missing = { $solstone }: စက်တွင်း skillများအတွက် ပင်မဖိုင်လမ်းညွှန် မရနိုင်ပါ။ { $home } ကို ပင်မဖိုင်လမ်းညွှန်အဖြစ် သတ်မှတ်ပါ။
+journal.cli.sol.skills.home.missing = { $solstone }: စက်တွင်း skill များအတွက် ပင်မဖိုင်လမ်းညွှန် မရနိုင်ပါ။ { $home } ကို ပင်မဖိုင်လမ်းညွှန်အဖြစ် သတ်မှတ်ပါ။
 
 journal.cli.sol.skills.identity.census = စာရင်းအပြည့်အစုံကို ဖတ်၍မရပါ: { $detail }
 
@@ -2675,7 +2675,7 @@ journal.cli.sol.skills.identity.namespace.registry.entries.limit = namespace မ
 
 journal.cli.sol.skills.identity.namespace.registry.size.limit = namespace မှတ်ပုံတင်စာရင်းသည် 16 MiB ထက် ကြီးနေသည်
 
-journal.cli.sol.skills.identity.path.escapes.its.absolute.root = လမ်းကြောင်းသည် သတ်မှတ်ထားသည့် အမြစ်လမ်းကြောင်းအပြည့် အပြင်ဘက်ကို ကျော်နေသည်
+journal.cli.sol.skills.identity.path.escapes.its.absolute.root = လမ်းကြောင်းသည် အမြစ်လမ်းကြောင်းအပြည့် အပြင်ကို ကျော်နေသည်
 
 journal.cli.sol.skills.identity.path.must.be.absolute.and.nul.free = လမ်းကြောင်းသည် လမ်းကြောင်းအပြည့် ဖြစ်ရမည်။ NUL မပါရပါ။
 
@@ -2715,13 +2715,13 @@ journal.cli.sol.skills.payload.failed = { $solstone }: စက်တွင်း 
 
 journal.cli.sol.skills.payload.project = အမှား: { $path } တွင် ပရောဂျက် skill ရှိရမည်
 
-journal.cli.sol.skills.payload.umbrella = အမှား: အတူပါသည့် အဓိက skill ကို { $skill_file } ({ $path }) တွင် တွေ့ရမည်
+journal.cli.sol.skills.payload.umbrella = အမှား: { $skill_file } ({ $path }) တွင် အတူပါသည့် အဓိက skill ရှိရမည်
 
 journal.cli.sol.skills.project.agent = အမှား: { $agent_flag } { $agent } ကို { $project_flag } နှင့် တွဲသုံး၍မရပါ။ { $all_option } သို့မဟုတ် { $claude_option } သုံးပါ။
 
 journal.cli.sol.skills.project.missing = { $path } တွင် ပရောဂျက် skill ရှိရမည်
 
-journal.cli.sol.skills.publish.rollback = skill ထုတ်ဝေ၍မရပါ: { $error }; ပြန်ယူ၍လည်း မရပါ: { $restore }; အရန်မိတ္တူ လမ်းကြောင်း: { $path }
+journal.cli.sol.skills.publish.rollback = skill ထုတ်ဝေ၍မရပါ: { $error }။ ပြန်ယူ၍လည်း မရပါ: { $restore }။ အရန်မိတ္တူ လမ်းကြောင်း: { $path }
 
 journal.cli.sol.skills.registry.unknown = ထည့်သွင်းမှု မှတ်ပုံတင်စာရင်းကို မသိပါ
 
@@ -2927,7 +2927,7 @@ journal.cli.sol.speakers.follow.repair.start.repair.running = ပြင်နေ
 
 journal.cli.sol.speakers.identify.error.inspect.operations.with.solstone.call = လုပ်ဆောင်မှုများကို စစ်ရန် သုံးပါ: { $command }
 
-journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = ဒီလုပ်ဆောင်မှုကို စစ်ရန် သုံးပါ: { $command } { $operation_id }
+journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = ဤလုပ်ဆောင်မှုကို စစ်ရန် သုံးပါ: { $command } { $operation_id }
 
 journal.cli.sol.speakers.identify.error.retry.with.the.same.request = မူလ { $option_request_id } { $request_id } ဖြင့် ထပ်စမ်းပါ။
 
@@ -3021,7 +3021,7 @@ journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers 
 
 journal.cli.sol.speakers.report.only = အစီရင်ခံစာသာ ပြသည်။ သိမ်းရန် { $option_commit } ထည့်ပါ။{ $line_break }
 
-journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }ဘယ်အရာနှင့် ကိုက်ညီကြောင်း မသေချာမှု ({ $count }):
+journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }မည်သည့်အရာနှင့် ကိုက်ညီကြောင်း မသေချာမှု ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.auto.merged = { $line_break }အလိုအလျောက် ပေါင်းစည်းပြီး ({ $count }):
 
@@ -3029,7 +3029,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = အသံလ�
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = ဆင်တူမှု မြင့်သည့် အတွဲများ: { $count }
 
-journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = အခြားခေါ်အမည်များကို ပေါင်းစည်းပြီးလျှင် ပြန်ဖျက်၍မရပါ။ { $option_commit } မပါဘဲ အစီရင်ခံစာကို အရင်ကြည့်ပါ။ ပိုင်ရှင်က ခွင့်ပြုပြီးမှ { $option_commit } { $option_yes } နှင့် ထပ်လုပ်ပါ။
+journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = အခြားခေါ်အမည်များကို ပေါင်းစည်းပြီးလျှင် ပြန်ဖျက်၍မရပါ။ { $option_commit } မပါဘဲ အစီရင်ခံစာကို ဦးစွာ ကြည့်ပါ။ ပိုင်ရှင်က ခွင့်ပြုပြီးမှ { $option_commit } { $option_yes } နှင့် ထပ်လုပ်ပါ။
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = တိုက်ကြည့်ပြီးသည့် အတွဲများ: { $count }
 
@@ -3049,7 +3049,7 @@ journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = ပိုင�
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = ပိုင်ရှင်အသံ ဝါကျအဖြစ် မှတ်သားပြီး: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = အခု အပြီးဖျက်၍မရပါ။ အမှိုက်ပုံးထဲတွင် စောင့်နေသည်။
+journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = ယခု အပြီးဖျက်၍မရပါ။ အမှိုက်ပုံးထဲတွင် စောင့်နေသည်။
 
 journal.cli.sol.speakers.wipe.erase.needs.commit = { $option_erase } အတွက် { $option_commit } လိုသည်
 
@@ -3067,15 +3067,15 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] စုစုပေါင်း{ $spacing_14 }: ဖိုင် { $files } ခု ({ $bytes } B)
     }
 
-journal.cli.sol.unsupported = ဒီစက်တွင်း { $solstone_name } အမိန့်ကို မပံ့ပိုးပါ။
+journal.cli.sol.unsupported = ဤစက်တွင်း { $solstone_name } အမိန့်ကို မပံ့ပိုးပါ။
 
 journal.cli.sol.update.automatic.choice = ရွေးထားသည့် အချက်ကို သိမ်း၍မရပါ။
 
 journal.cli.sol.update.automatic.home = ဒေတာဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ။
 
-journal.cli.sol.update.automatic.ineligible = ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ။ { $install_url } မှ ထည့်သွင်းထားလျှင် အလိုအလျောက် အပ်ဒိတ်များ အလုပ်လုပ်သည်။
+journal.cli.sol.update.automatic.ineligible = ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ။ { $install_url } မှ ထည့်သွင်းထားလျှင် အလိုအလျောက် အပ်ဒိတ်များ အလုပ်လုပ်သည်။
 
-journal.cli.sol.update.automatic.ineligible.generic = ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ။
+journal.cli.sol.update.automatic.ineligible.generic = ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ။
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } သည် linux ပေါ်တွင် အလုပ်လုပ်သည်။
 
@@ -3098,7 +3098,7 @@ journal.cli.sol.update.automatic.run = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်: ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်: နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်: အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်: ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်: ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်: အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3129,7 +3129,7 @@ journal.cli.sol.update.automatic.status.off.result = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3144,7 +3144,7 @@ journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: ပိတ်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3159,7 +3159,7 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3174,7 +3174,7 @@ journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: ဖွင့်ထားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3189,7 +3189,7 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3204,7 +3204,7 @@ journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: နှစ်ကြိမ် စမ်း၍ မအောင်မြင်သဖြင့် ရပ်သွားသည် · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3219,7 +3219,7 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
@@ -3234,13 +3234,13 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
     [metered] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒေတာပမာဏ မတွက်သည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
     [waiting-for-signed-installer] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ဆုံးစစ်ဆေးချိန် { $date } · နောက်ထုတ်ဝေမှုကို စောင့်နေသည်
     [busy] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အခြား အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေခဲ့သည်
-    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဒီထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
+    [not-eligible] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ဆုံးစစ်ဆေးချိန် { $date } · ဤထည့်သွင်းမှုက အလိုအလျောက် အပ်ဒိတ် မလုပ်နိုင်ပါ
     *[failed] အလိုအလျောက် အပ်ဒိတ်များ: မဖွင့်ရသေးပါ · နောက်ဆုံးစစ်ဆေးချိန် { $date } · အပ်ဒိတ် မအောင်မြင်ပါ ({ $code })
     }
 
 journal.cli.sol.update.catalogue.download = ထုတ်ဝေမှုစာရင်းကို ရယူ၍မရပါ။
 
-journal.cli.sol.update.catalogue.key = ဒီဗားရှင်းထဲရှိ ထုတ်ဝေမှုကီးကို ဖတ်၍မရပါ။
+journal.cli.sol.update.catalogue.key = ဤဗားရှင်းထဲရှိ ထုတ်ဝေမှုကီးကို ဖတ်၍မရပါ။
 
 journal.cli.sol.update.catalogue.lane = ထုတ်ဝေမှု လမ်းကြောင်းကို မသိပါ: { $lane }
 
@@ -3312,7 +3312,7 @@ journal.cli.sol.update.receipt.section.unclosed = အပိုင်း ခေ�
 
 journal.cli.sol.update.receipt.section.unknown = { $config_file } ထဲတွင် မသိရသည့် အပိုင်း: { $section }
 
-journal.cli.sol.update.receipt.unrecorded = ဒီဂျာနယ်ကို { $brand } ထည့်သွင်းရေးပရိုဂရမ် မသုံးဘဲ ပက်ကေ့ချ်မှ ထည့်သွင်းထားသဖြင့် { $update_command } ဖြင့် အပ်ဒိတ်လုပ်၍မရသေးပါ။ { $install_command } ကို တစ်ကြိမ် သုံးပါ။ ၎င်းက ထည့်သွင်းထားသည့် ဖိုင်များကို လက်မှတ်ထိုးထားသည့် ထုတ်ဝေမှုနှင့် တိုက်စစ်ပြီးနောက် { $update_command } ဖြင့် အပ်ဒိတ်လုပ်နိုင်သည်။
+journal.cli.sol.update.receipt.unrecorded = ဤဂျာနယ်ကို { $brand } ထည့်သွင်းရေးပရိုဂရမ် မသုံးဘဲ ပက်ကေ့ချ်မှ ထည့်သွင်းထားသဖြင့် { $update_command } ဖြင့် အပ်ဒိတ်လုပ်၍မရသေးပါ။ { $install_command } ကို တစ်ကြိမ် သုံးပါ။ ၎င်းက ထည့်သွင်းထားသည့် ဖိုင်များကို လက်မှတ်ထိုးထားသည့် ထုတ်ဝေမှုနှင့် တိုက်စစ်ပြီးနောက် { $update_command } ဖြင့် အပ်ဒိတ်လုပ်နိုင်သည်။
 
 journal.cli.sol.update.receipt.user.file = အသုံးပြုသူ၏ { $config_file } သည် သာမန်ဖိုင် မဟုတ်ပါ
 
@@ -3326,7 +3326,7 @@ journal.cli.sol.update.report.available.package.configured = အပ်ဒိတ�
 
 journal.cli.sol.update.report.catalogue.invalid = ရွေးထားသည့် ထုတ်ဝေမှု၏ မက်တာဒေတာ မမှန်ပါ။
 
-journal.cli.sol.update.report.checkout = ဒီမိတ္တူသည် ရင်းမြစ်ကုဒ် မိတ္တူဖြစ်သည်။ အပ်ဒိတ်လုပ်ရန် ထုတ်ဝေထားသည့် ဂျာနယ်ကို ထည့်သွင်းပါ။
+journal.cli.sol.update.report.checkout = ဤမိတ္တူသည် ရင်းမြစ်ကုဒ် မိတ္တူဖြစ်သည်။ အပ်ဒိတ်လုပ်ရန် ထုတ်ဝေထားသည့် ဂျာနယ်ကို ထည့်သွင်းပါ။
 
 journal.cli.sol.update.report.current = ဂျာနယ်က နောက်ဆုံးဗားရှင်း ဖြစ်သည်။
 
@@ -3348,7 +3348,7 @@ journal.cli.sol.update.report.hold.unreadable = အပ်ဒိတ် ဆို�
 
 journal.cli.sol.update.report.install.directory = ထည့်သွင်းထားသည့် ဖိုင်လမ်းညွှန်ကို သတ်မှတ်၍မရပါ။
 
-journal.cli.sol.update.report.installer.arguments = ထည့်သွင်းရေးပရိုဂရမ်၏ အာဂျူမင့်များ မမှန်ပါ။
+journal.cli.sol.update.report.installer.arguments = ထည့်သွင်းရေးပရိုဂရမ်၏ ပေးသွင်းတန်ဖိုးများ မမှန်ပါ။
 
 journal.cli.sol.update.report.installer.failed = ထည့်သွင်းမှု မအောင်မြင်ပါ။ ပြန်လည်ရယူရန် မူလ ထည့်သွင်းရေးပရိုဂရမ်ကို သုံးပါ။
 
@@ -3356,23 +3356,23 @@ journal.cli.sol.update.report.installer.fetch = ထည့်သွင်းရ�
 
 journal.cli.sol.update.report.installer.run = ထည့်သွင်းရေးပရိုဂရမ်ကို ဖွင့်၍မရပါ။
 
-journal.cli.sol.update.report.installer.tookover = ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီးသည်။ ယခု ရှိနေသည့် နေရာမှာပင် { $brand } ထည့်သွင်းရေးပရိုဂရမ်ဖြင့် အပ်ဒိတ်လုပ်သည်။
+journal.cli.sol.update.report.installer.tookover = ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီးသည်။ ယခု ရှိနေသည့် နေရာတွင်ပင် { $brand } ထည့်သွင်းရေးပရိုဂရမ်ဖြင့် အပ်ဒိတ်လုပ်သည်။
 
 journal.cli.sol.update.report.installer.updated = ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီးသည်။
 
 journal.cli.sol.update.report.linux = { $update_command } ကို linux ပေါ်တွင် သုံးနိုင်သည်။
 
-journal.cli.sol.update.report.mode = ဒီလုပ်ဆောင်ပုံက အပ်ဒိတ် မလုပ်ပါ။
+journal.cli.sol.update.report.mode = ဤလုပ်ဆောင်ပုံက အပ်ဒိတ် မလုပ်ပါ။
 
-journal.cli.sol.update.report.owner.unknown = ဒီ { $brand } မိတ္တူကို ဘယ်လို ထည့်သွင်းထားကြောင်း မသိနိုင်ပါ။ အပ်ဒိတ်လုပ်ရန် မူလ ထည့်သွင်းရေးပရိုဂရမ်ကို သုံးပါ။
+journal.cli.sol.update.report.owner.unknown = ဤ { $brand } မိတ္တူကို မည်သို့ ထည့်သွင်းထားကြောင်း မသိနိုင်ပါ။ အပ်ဒိတ်လုပ်ရန် မူလ ထည့်သွင်းရေးပရိုဂရမ်ကို သုံးပါ။
 
-journal.cli.sol.update.report.platform.older = ဒီဗားရှင်းအဟောင်းကို ပလက်ဖောင်း ထုတ်ဝေမှုတစ်ခုနှင့် တွဲ၍မရပါ။ { $version_flag } ဖြင့် ပလက်ဖောင်းဗားရှင်းတစ်ခုကို ရွေးပါ။
+journal.cli.sol.update.report.platform.older = ဤဗားရှင်းအဟောင်းကို ပလက်ဖောင်း ထုတ်ဝေမှုတစ်ခုနှင့် တွဲ၍မရပါ။ { $version_flag } ဖြင့် ပလက်ဖောင်းဗားရှင်းတစ်ခုကို ရွေးပါ။
 
-journal.cli.sol.update.report.rollback.package = ဒီပက်ကေ့ချ် လမ်းကြောင်းမှ ဂျာနယ်ဗားရှင်းဟောင်းကို ထည့်သွင်း၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။
+journal.cli.sol.update.report.rollback.package = ဤပက်ကေ့ချ် လမ်းကြောင်းမှ ဂျာနယ်ဗားရှင်းဟောင်းကို ထည့်သွင်း၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။
 
 journal.cli.sol.update.report.unknown = အပ်ဒိတ် အခြေအနေကို မသိနိုင်ပါ။
 
-journal.cli.sol.update.rollback.epoch = လက်ရှိဗားရှင်း သို့မဟုတ် ဒီအဆင့်မြှင့်တင်မှုကာလထဲက အခြားထုတ်ဝေမှုကို ထည့်သွင်းပါ
+journal.cli.sol.update.rollback.epoch = လက်ရှိဗားရှင်း သို့မဟုတ် ဤအဆင့်မြှင့်တင်မှုကာလထဲမှ အခြားထုတ်ဝေမှုကို ထည့်သွင်းပါ
 
 journal.cli.sol.update.rollback.link = လက်ရှိဗားရှင်းသို့ လင့်ခ် မရှိပါ သို့မဟုတ် ဖတ်၍မရပါ
 
