@@ -107,7 +107,7 @@ journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
 }
 
 journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ขึ้นตรงต่อกันล่าสุด ({ $day })
+    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ขึ้นตรงต่อล่าสุด ({ $day })
 }
 
 journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
@@ -410,7 +410,7 @@ journal.window.entities.copy.obs.heading = ช่วงเวลา
 
 journal.window.entities.copy.obs.load.failed = โหลดช่วงเวลาเหล่านี้ไม่ได้ ลองอีกครั้ง →
 
-journal.window.entities.copy.obs.source.link.title = ดูวันนี้
+journal.window.entities.copy.obs.source.link.title = ดูวันนั้น
 
 journal.window.entities.copy.scope.empty.action = แสดง journal ทั้งหมดของคุณ
 
@@ -760,7 +760,7 @@ journal.window.entities.edit.type.leave.person.warning = เมื่อเป�
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = หาก journal ของคุณพบรายการนี้อีกในภายหลัง ระบบจะเพิ่มเป็นเอนทิตีใหม่
 
-journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = รายการใดที่ journal ของคุณพบอีกในภายหลังจะถูกเพิ่มเป็นเอนทิตีใหม่
+journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = รายการใดที่ journal ของคุณพบอีกในภายหลัง ระบบจะเพิ่มเป็นเอนทิตีใหม่
 
 journal.window.entities.entity.delete.copy.back.back = ย้อนกลับ
 
@@ -1017,11 +1017,11 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-    *[other] รายการนี้อาจถูกนำกลับมาโดยมี facet ไม่ครบ เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
+    *[other] รายการนี้อาจกลับมาโดยมี facet ไม่ครบ เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
 }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
-    *[other] บางรายการอาจถูกนำกลับมาโดยมี facet ไม่ครบ เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
+    *[other] บางรายการอาจกลับมาโดยมี facet ไม่ครบ เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
 }
 
 journal.window.entities.hide.undo.stopped = { $restored_quantity ->
@@ -1272,7 +1272,7 @@ journal.window.entities.response.detail.day.is.required = ต้องระบ�
 
 journal.window.entities.response.detail.description.is.required = ต้องระบุ description
 
-journal.window.entities.response.detail.detected.entity.activity.is.unavailable = ไม่มีข้อมูลกิจกรรมของเอนทิตีที่ตรวจพบ
+journal.window.entities.response.detail.detected.entity.activity.is.unavailable = ข้อมูลกิจกรรมของเอนทิตีที่ตรวจพบใช้งานไม่ได้
 
 journal.window.entities.response.detail.detected.entity.not.found = ไม่พบเอนทิตีที่ตรวจพบ
 
@@ -1682,7 +1682,7 @@ journal.window.entities.visible.text.description = คำอธิบาย
 
 journal.window.entities.visible.text.detach = ยกเลิกการเชื่อมโยง
 
-journal.window.entities.visible.text.detached = แยกออกแล้ว
+journal.window.entities.visible.text.detached = ยกเลิกการเชื่อมโยงแล้ว
 
 journal.window.entities.visible.text.detected.entities = เอนทิตีที่ตรวจพบ
 
@@ -1958,7 +1958,7 @@ journal.window.facets.activities.copy.untimed.heading = ไม่มีเวล
 
 journal.window.facets.activities.copy.updating = กำลังอัปเดต…
 
-journal.window.facets.activities.edit.scope.helper = ข้อความจะคงตามที่คุณเขียน มีผลกับกิจกรรมที่ทับซ้อนกันใน facet อื่น และจะอัปเดตคำบรรยายกิจกรรมเหล่านั้นกับสรุปรายวันของวันนี้
+journal.window.facets.activities.edit.scope.helper = ข้อความจะคงตามที่คุณเขียน มีผลกับกิจกรรมที่ทับซ้อนกันใน facet อื่น และจะอัปเดตคำบรรยายกิจกรรมเหล่านั้นกับสรุปรายวันของวันนั้น
 
 journal.window.facets.activities.edit.scope.helper.body = ข้อความจะคงตามที่คุณเขียน
 
@@ -1991,7 +1991,7 @@ journal.window.facets.activities.experiences.part.of = เป็นส่วน�
 journal.window.facets.activities.experiences.start = เริ่มประสบการณ์จากกิจกรรมนี้
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
-    *[other] ซ่อนไว้ { $count } รายการในวันนี้
+    *[other] ซ่อนไว้ { $count } รายการในวันนั้น
 }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
@@ -2038,7 +2038,7 @@ journal.window.facets.activities.history.remove.description = นำออก: {
 
 journal.window.facets.activities.history.suggested.agent = แนะนำโดย { $agent }
 
-journal.window.facets.activities.history.undo.receipt = เลิกทำการแก้ไขแล้ว กำลังอัปเดตสรุปรายวันของวันนี้
+journal.window.facets.activities.history.undo.receipt = เลิกทำการแก้ไขแล้ว กำลังอัปเดตสรุปรายวันของวันนั้น
 
 journal.window.facets.activities.history.undo.receipt.body = เลิกทำการแก้ไขแล้ว
 
@@ -2092,7 +2092,7 @@ journal.window.facets.activities.place.recorded.then = ตอนนั้น { $
 
 journal.window.facets.activities.response.detail.disallowed.fields = แพตช์มีฟิลด์ที่แก้ไม่ได้: { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = อ่านคำตอบที่ถูกแทนด้วยการแก้ไขนี้ไม่ได้: { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = อ่านคำตอบที่การแก้ไขนี้แทนที่ไม่ได้: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } ไม่ใช่ช่วงของกิจกรรมนี้
 
@@ -2224,7 +2224,7 @@ journal.window.facets.activities.window.explanation.lines.your.journal.credits.t
 
 journal.window.facets.activities.window.explanation.more.than.one.source = มีหลายแหล่งข้อมูล
 
-journal.window.facets.activities.window.explanation.no.activities.on.this.day = ไม่มีกิจกรรมในวันนี้
+journal.window.facets.activities.window.explanation.no.activities.on.this.day = ไม่มีกิจกรรมในวันนั้น
 
 journal.window.facets.activities.window.explanation.no.longer.in.your.journal = ไม่อยู่ใน journal ของคุณแล้ว
 
@@ -2232,7 +2232,7 @@ journal.window.facets.activities.window.explanation.no.one.in.your.journal.match
 
 journal.window.facets.activities.window.explanation.on.your.calendar.then = ในปฏิทินของคุณตอนนั้น
 
-journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = facet อื่นมีกิจกรรมในวันนี้
+journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = facet อื่นมีกิจกรรมในวันนั้น
 
 journal.window.facets.activities.window.explanation.part.of.it.removed = นำบางส่วนออกแล้ว
 
@@ -2272,7 +2272,7 @@ journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticke
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = ใช่ กำลังเล่นอยู่
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = คุณซ่อนข้อมูลร่างกายของวันนี้แล้ว
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = คุณซ่อนข้อมูลร่างกายของวันนั้นแล้ว
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = คุณระบุว่ามีไฟล์บันทึกหรือวิดีโอกำลังเล่นอยู่
 
@@ -2886,7 +2886,7 @@ journal.window.facets.experiences.create.fold.summary = { $quantity ->
 
 journal.window.facets.experiences.create.heading = ประสบการณ์ใหม่
 
-journal.window.facets.experiences.create.no.activities = ไม่พบกิจกรรมในวันนี้
+journal.window.facets.experiences.create.no.activities = ไม่พบกิจกรรมในวันนั้น
 
 journal.window.facets.experiences.create.optional.placeholder = เว้นว่างไว้เพื่อให้ journal ของคุณเขียนให้
 
@@ -2918,13 +2918,13 @@ journal.window.facets.experiences.empty.all.body = journal ของคุณจ
 
 journal.window.facets.experiences.empty.all.heading = ยังไม่มีประสบการณ์
 
-journal.window.facets.experiences.empty.day.create = สร้างจากกิจกรรมของวันนี้
+journal.window.facets.experiences.empty.day.create = สร้างจากกิจกรรมของวันนั้น
 
-journal.window.facets.experiences.empty.day.heading = ไม่มีประสบการณ์จากวันนี้
+journal.window.facets.experiences.empty.day.heading = ไม่มีประสบการณ์จากวันนั้น
 
-journal.window.facets.experiences.empty.day.none.body = เมื่อมีกิจกรรมของวันนี้ เหตุการณ์สำคัญจะปรากฏที่นี่
+journal.window.facets.experiences.empty.day.none.body = เมื่อมีกิจกรรมของวันนั้น เหตุการณ์สำคัญจะปรากฏที่นี่
 
-journal.window.facets.experiences.empty.day.none.heading = ไม่มีประสบการณ์หรือกิจกรรมในวันนี้
+journal.window.facets.experiences.empty.day.none.heading = ไม่มีประสบการณ์หรือกิจกรรมในวันนั้น
 
 journal.window.facets.experiences.empty.day.view.activities = ดูกิจกรรม
 
@@ -3224,9 +3224,9 @@ journal.window.facets.experiences.link.unlink.body = สิ่งที่คุ
 
 journal.window.facets.experiences.load.error = โหลดประสบการณ์ไม่ได้ โหลดใหม่เพื่อลองอีกครั้ง
 
-journal.window.facets.experiences.loading = กำลังโหลดประสบการณ์...
+journal.window.facets.experiences.loading = กำลังโหลดประสบการณ์…
 
-journal.window.facets.experiences.loading.more = กำลังโหลดประสบการณ์ก่อนหน้า...
+journal.window.facets.experiences.loading.more = กำลังโหลดประสบการณ์ก่อนหน้า…
 
 journal.window.facets.experiences.media.photo.alt = รูปภาพจากช่วงเวลานี้
 
@@ -3644,18 +3644,18 @@ journal.window.location.day.moment = { $date } เวลา { $clock }
 
 journal.window.location.day.nearby.list = ใกล้ { $leading } และ { $last }
 
-journal.window.location.day.place.context = { $specific } ใน { $broader }
+journal.window.location.day.place.context = { $specific }; { $broader }
 
 journal.window.location.day.place.inside = ที่ { $place } ใน { $inside }
 
-journal.window.location.day.place.named = ที่ { $owner_name } (สถานที่ที่คุณตั้งชื่อ) ใน { $location }
+journal.window.location.day.place.named = ที่ { $owner_name } (สถานที่ที่คุณตั้งชื่อ); { $location }
 
 journal.window.location.day.readings.area = { $quantity ->
     *[other] ค่าที่วัดได้ { $area }, { $when }: { $count } ค่าจาก { $device }
 }
 
 journal.window.location.day.readings.area.approximate = { $quantity ->
-    *[other] ค่าที่วัดได้ { $area }, { $when }: ค่าประมาณ { $count } ค่าจาก { $device }
+    *[other] ค่าที่วัดได้ { $area }, { $when }: ค่าที่วัดได้โดยประมาณ { $count } ค่าจาก { $device }
 }
 
 journal.window.location.day.readings.unlocated = { $quantity ->
@@ -3663,7 +3663,7 @@ journal.window.location.day.readings.unlocated = { $quantity ->
 }
 
 journal.window.location.day.readings.unlocated.approximate = { $quantity ->
-    *[other] ค่าที่วัดได้ { $when }: ค่าประมาณ { $count } ค่าจาก { $device }
+    *[other] ค่าที่วัดได้ { $when }: ค่าที่วัดได้โดยประมาณ { $count } ค่าจาก { $device }
 }
 
 journal.window.location.day.stay = จุดที่แวะพักที่ journal ของคุณระบุจากค่าที่วัดได้ { $count } ค่าจาก { $device } { $location }: ค่าแรกเมื่อ { $first } ค่าสุดท้ายเมื่อ { $last }
@@ -3702,11 +3702,11 @@ journal.window.map.accuracy.download.progress = กำลังดาวน์�
 
 journal.window.map.accuracy.explanation.names = การแวะที่โทรศัพท์ของคุณรายงานจะตั้งชื่อตามสถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ เช่น "ใกล้ { $slot1 }"
 
-journal.window.map.accuracy.explanation.outlines = การแวะที่โทรศัพท์ของคุณรายงานจะตั้งชื่อตามอาคาร สวนสาธารณะ หรือวิทยาเขตที่อยู่ และตามสถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ เช่น "ที่ { $slot1 }", "ใกล้ { $slot2 }"
+journal.window.map.accuracy.explanation.outlines = การแวะที่โทรศัพท์ของคุณรายงานจะตั้งชื่อตามอาคาร สวนสาธารณะ หรือวิทยาเขตที่อยู่ และตามสถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ เช่น "ที่ { $slot1 }" หรือ "ใกล้ { $slot2 }"
 
 journal.window.map.accuracy.offered.names = เมื่อใช้ความแม่นยำของตำแหน่ง การแวะที่โทรศัพท์ของคุณรายงานจะตั้งชื่อตามสถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ เช่น "ใกล้ { $slot1 }"
 
-journal.window.map.accuracy.offered.outlines = เมื่อใช้ความแม่นยำของตำแหน่ง การแวะที่โทรศัพท์ของคุณรายงานจะตั้งชื่อตามอาคาร สวนสาธารณะ หรือวิทยาเขตที่อยู่ และตามสถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ เช่น "ที่ { $slot1 }", "ใกล้ { $slot2 }"
+journal.window.map.accuracy.offered.outlines = เมื่อใช้ความแม่นยำของตำแหน่ง การแวะที่โทรศัพท์ของคุณรายงานจะตั้งชื่อตามอาคาร สวนสาธารณะ หรือวิทยาเขตที่อยู่ และตามสถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ เช่น "ที่ { $slot1 }" หรือ "ใกล้ { $slot2 }"
 
 journal.window.map.accuracy.remove.effect = เพิ่มพื้นที่ว่าง { $storage } ชื่อจะกลับไปใช้ชื่อเมืองใกล้เคียง
 
@@ -3814,7 +3814,7 @@ journal.window.map.date.short = { $day }{ $slot1 }{ $month }
 
 journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
-journal.window.map.date.short.weekday.comma = { $weekday },{ $slot1 }{ $date }
+journal.window.map.date.short.weekday.comma = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
@@ -3863,52 +3863,52 @@ journal.window.map.device.from.watch = จากนาฬิกาของค�
 journal.window.map.device.from.watch.named = จากนาฬิกาของคุณ ({ $device_name })
 
 journal.window.map.device.interrupted.android.phone = { $quantity ->
-    *[other] โทรศัพท์ android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] โทรศัพท์ android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.android.phone.twice = โทรศัพท์ android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.android.phone.twice = โทรศัพท์ android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.android.tablet = { $quantity ->
-    *[other] แท็บเล็ต android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] แท็บเล็ต android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.android.tablet.twice = แท็บเล็ต android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.android.tablet.twice = แท็บเล็ต android ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.ipad = { $quantity ->
-    *[other] ipad ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] ipad ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.ipad.twice = ipad ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.ipad.twice = ipad ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.iphone = { $quantity ->
-    *[other] iphone ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] iphone ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.iphone.twice = iphone ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.iphone.twice = iphone ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.phone = { $quantity ->
-    *[other] โทรศัพท์ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] โทรศัพท์ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.phone.twice = โทรศัพท์ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.phone.twice = โทรศัพท์ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.tablet = { $quantity ->
-    *[other] แท็บเล็ตของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] แท็บเล็ตของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.tablet.twice = แท็บเล็ตของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.tablet.twice = แท็บเล็ตของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.unknown = { $quantity ->
-    *[other] { $device } ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] { $device } ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.unknown.twice = { $device } ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.unknown.twice = { $device } ของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.interrupted.watch = { $quantity ->
-    *[other] นาฬิกาของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนี้
+    *[other] นาฬิกาของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ { $count } ครั้งในวันนั้น
 }
 
-journal.window.map.device.interrupted.watch.twice = นาฬิกาของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนี้
+journal.window.map.device.interrupted.watch.twice = นาฬิกาของคุณรายงานว่าการระบุตำแหน่งถูกขัดจังหวะ 2 ครั้งในวันนั้น
 
 journal.window.map.device.phone = โทรศัพท์
 
@@ -4060,11 +4060,11 @@ journal.window.map.field.label.hide.this.place = ซ่อนสถานที�
 
 journal.window.map.field.label.name = ชื่อ
 
-journal.window.map.heading.couldn.t.open.this.day.s = เปิดข้อมูลตำแหน่งของวันนี้ไม่ได้
+journal.window.map.heading.couldn.t.open.this.day.s = เปิดข้อมูลตำแหน่งของวันนั้นไม่ได้
 
 journal.window.map.heading.no.location.in.your.journal.yet = ยังไม่มีข้อมูลตำแหน่งใน journal ของคุณ
 
-journal.window.map.heading.no.location.kept.for.this.day = ไม่ได้เก็บข้อมูลตำแหน่งของวันนี้
+journal.window.map.heading.no.location.kept.for.this.day = ไม่ได้เก็บข้อมูลตำแหน่งของวันนั้น
 
 journal.window.map.label.about.km = ประมาณ 1 km
 
@@ -4203,7 +4203,7 @@ journal.window.map.month.day.stay.readings = { $quantity ->
 
 journal.window.map.month.days.show.fewer = แสดงวันให้น้อยลง
 
-journal.window.map.month.explanation.midnight = นับเวลาเฉพาะใน{ $slot1 }{ $month }{ $slot2 }การแวะที่เริ่มวันที่{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }นับจากเที่ยงคืน
+journal.window.map.month.explanation.midnight = นับเฉพาะเวลาในเดือน{ $slot1 }{ $month }{ $slot2 }เท่านั้น การแวะที่เริ่มวันที่{ $slot3 }{ $day }{ $slot4 }{ $previous }{ $slot5 }นับจากเที่ยงคืน
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
@@ -4403,7 +4403,7 @@ journal.window.map.status.text.couldn.t.open.this.month.s = เปิดข้�
 
 journal.window.map.text.loading = กำลังโหลด…
 
-journal.window.map.text.loading.this.day.s.location = กำลังโหลดข้อมูลตำแหน่งของวันนี้…
+journal.window.map.text.loading.this.day.s.location = กำลังโหลดข้อมูลตำแหน่งของวันนั้น…
 
 journal.window.map.text.loading.your.journal.s.location = กำลังโหลดข้อมูลตำแหน่งของ journal ของคุณ…
 
@@ -4451,13 +4451,13 @@ journal.window.map.visible.text.location.accuracy.is.unavailable = ใช้ค�
 
 journal.window.map.visible.text.location.may.have.been.paused.or = การระบุตำแหน่งอาจพักอยู่หรือปิดอยู่ หรือโทรศัพท์อาจเชื่อมต่อกับ journal ของคุณไม่ได้ journal ของคุณระบุไม่ได้ว่าเป็นกรณีใด
 
-journal.window.map.visible.text.location.was.kept.this.day.but = เก็บข้อมูลตำแหน่งของวันนี้ไว้แล้ว แต่ไม่มีจุดแวะ
+journal.window.map.visible.text.location.was.kept.this.day.but = เก็บข้อมูลตำแหน่งของวันนั้นไว้แล้ว แต่ไม่มีจุดแวะ
 
 journal.window.map.visible.text.named.features.only.streets.not.shown = แสดงเฉพาะสิ่งที่มีชื่อ โดยไม่แสดงถนน
 
 journal.window.map.visible.text.nights = คืน
 
-journal.window.map.visible.text.no.location.kept.for.this.day = ไม่ได้เก็บข้อมูลตำแหน่งของวันนี้
+journal.window.map.visible.text.no.location.kept.for.this.day = ไม่ได้เก็บข้อมูลตำแหน่งของวันนั้น
 
 journal.window.map.visible.text.no.location.kept.for.this.month = ไม่ได้เก็บข้อมูลตำแหน่งของเดือนนี้
 
@@ -4473,7 +4473,7 @@ journal.window.map.visible.text.on.the.map.a.run.of = ชุดตำแหน�
 
 journal.window.map.visible.text.saved = บันทึกแล้ว
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = เฉดสีเริ่มจากอ่อนที่สุดที่ 1 วัน เข้มขึ้นที่ 2 ถึง 3 วัน, 4 ถึง 7 วัน และ 8 ถึง 14 วัน จนเข้มที่สุดที่ 15 วันขึ้นไป
+journal.window.map.visible.text.shades.run.from.day.lightest.through = เฉดสีเริ่มจากอ่อนที่สุดที่ 1 วัน เข้มขึ้นที่ 2 ถึง 3 วัน 4 ถึง 7 วัน และ 8 ถึง 14 วัน จนเข้มที่สุดที่ 15 วันขึ้นไป
 
 journal.window.map.visible.text.show.fewer = แสดงน้อยลง
 
@@ -4509,7 +4509,7 @@ journal.window.map.visible.text.without.location.accuracy.each.reading.is = เ�
 
 journal.window.map.visible.text.you.can.name.a.place.call = คุณตั้งชื่อสถานที่ ระบุว่าเป็นบ้านหรือที่ทำงาน หรือซ่อนไว้ได้ เมื่อซ่อน ทุกอย่างในระยะ 50 m จะไม่ปรากฏบนแผนที่ และ journal ของคุณจะไม่รวมไว้ในคำบรรยายสถานที่ที่คุณไปในแต่ละวัน รายการของวันนั้นที่นี่ยังแสดงข้อมูลอยู่
 
-journal.window.map.visible.text.your.journal.couldn.t.read.the = journal ของคุณอ่านข้อมูลตำแหน่งที่เก็บไว้สำหรับวันนี้ไม่ได้
+journal.window.map.visible.text.your.journal.couldn.t.read.the = journal ของคุณอ่านข้อมูลตำแหน่งที่เก็บไว้สำหรับวันนั้นไม่ได้
 
 journal.window.map.visible.text.your.journal.draws.this.from.the = journal ของคุณวาดแผนที่นี้จากค่าที่โทรศัพท์ส่งมาและชื่อที่มาพร้อมกับ journal หรือที่คุณดาวน์โหลด ระบบไม่ส่งคำขอไปยังบริการแผนที่
 
@@ -4569,6 +4569,6 @@ journal.window.map.window.explanation.tied.for.the.most.days = มีจำน�
 
 journal.window.map.window.explanation.where.two.reports.cover.the.same = หากรายงานสองรายการครอบคลุมเวลาเดียวกัน ระบบจะนับชั่วโมงในช่วงนั้นครั้งเดียว
 
-journal.window.map.window.explanation.your.journal.couldn.t.read.part = journal ของคุณอ่านข้อมูลตำแหน่งของวันนี้บางส่วนไม่ได้
+journal.window.map.window.explanation.your.journal.couldn.t.read.part = journal ของคุณอ่านข้อมูลตำแหน่งของวันนั้นบางส่วนไม่ได้
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = นาฬิกาของคุณให้ข้อมูลตำแหน่งโดยประมาณเท่านั้น ค่าที่วัดได้จึงระบุชื่อเมืองโดยไม่ระบุอาคาร
