@@ -16,7 +16,7 @@ journal.setup.cleanup.legacy.log = မှတ်တမ်းဟောင်း၏
 
 journal.setup.cleanup.retired.support = ရပ်ဆိုင်းထားသည့် အကူအညီစာမျက်နှာ၏ အခြေအနေဒေတာကို ရှင်းလင်းမရပါ။ { $error }
 
-journal.setup.doctor.blocked = doctor ၏ ဆက်လုပ်ခွင့် စစ်ဆေးမှု မအောင်မြင်ပါ
+journal.setup.doctor.blocked = doctor ဆက်လုပ်ခွင့် စစ်ဆေးမှု မအောင်မြင်
 
 journal.setup.doctor.failed.status = doctor ပြီးဆုံးသည့် အခြေအနေ — { $status }
 
@@ -24,7 +24,7 @@ journal.setup.doctor.incomplete = { $event } မပါဘဲ doctor JSONL ဒေ
 
 journal.setup.doctor.silent = { $seconds } စက္ကန့်အတွင်း doctor က တိုးတက်မှု မပြပါ
 
-journal.setup.doctor.timeout = { $seconds } စက္ကန့်ကြာပြီးနောက် doctor စောင့်ဆိုင်းချိန် ကုန်သွားသည်
+journal.setup.doctor.timeout = { $seconds } စက္ကန့်အကြာ doctor အချိန်ကုန်သွားသည်
 
 journal.setup.doctor.unreadable = doctor JSON ဒေတာဖွဲ့စည်းပုံကို ဖတ်မရပါ
 
@@ -46,49 +46,49 @@ journal.setup.downloads.speech = စကားသံကို မှတ်မိ�
 
 journal.setup.downloads.thinking = စက်တွင်း စဉ်းစားမှု
 
-journal.setup.drive.unsupported = ဒီဒရိုက်က ဂျာနယ် လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များကို သိမ်းမပေးနိုင်သဖြင့် ဂျာနယ်ကို ဒီဒရိုက်မှာ လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac သုံးဖော်မတ်ဖြင့် ပြင်ထားသည့် ဒရိုက်ကို သုံးပါ။
+journal.setup.drive.unsupported = ဤဒရိုက်ဗ်သည် ဂျာနယ်လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များ မသိမ်းနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ် ဒရိုက်ဗ်ကို သုံးပါ။
 
-journal.setup.fits.app = ရွေးထားသည့် စက်တိုင်းမှာ လည်ပတ်ပြီး မျှဝေသည့်အရာတွေကို လက်ခံသည်။ အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
+journal.setup.fits.app = ရွေးထားသည့် စက်တိုင်းတွင် လည်ပတ်ပြီး မျှဝေသည့်အရာများကို လက်ခံသည်။ အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
 
 journal.setup.fits.app.term = { $platform_name } အက်ပ်
 
-journal.setup.fits.journal.computer = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ ရှိပြီး ဝင်လာသမျှကို သိမ်းထားသည်။
+journal.setup.fits.journal.computer = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် ရှိပြီး ဝင်လာသမျှကို သိမ်းထားသည်။
 
-journal.setup.fits.journal.phone = ဒီဖုန်းမှာ ရှိပြီး ဝင်လာသမျှကို သိမ်းထားသည်။
+journal.setup.fits.journal.phone = ဤဖုန်းတွင် ရှိပြီး ဝင်လာသမျှကို သိမ်းထားသည်။
 
-journal.setup.fits.thinking = ဂျာနယ်မှာ သိမ်းထားသည့် အချက်အလက်တွေကို နားလည်အောင် ကူညီသည်။ ဘယ်မှာ လုပ်ဆောင်မလဲဆိုတာ အောက်မှာဖြစ်စေ၊ နောက်မှဖြစ်စေ ရွေးနိုင်သည်။
+journal.setup.fits.thinking = ဂျာနယ်သိမ်းထားသမျှကို နားလည်စေရန် ကူညီသည်။ မည်သည့်နေရာတွင် လုပ်မည်ကို အောက်တွင် သို့မဟုတ် နောက်မှ ရွေးပါ။
 
 journal.setup.fits.thinking.term = စဉ်းစားမှု
 
-journal.setup.fits.title = အစိတ်အပိုင်းတွေ တွဲဖက်လုပ်ဆောင်ပုံ
+journal.setup.fits.title = အစိတ်အပိုင်းများ တွဲဖက်လုပ်ဆောင်ပုံ
 
 journal.setup.folder.change = ဖိုင်တွဲ ပြောင်း
 
 journal.setup.folder.continue = ဆက်လုပ်
 
-journal.setup.folder.help = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ ဂျာနယ်ကို သိမ်းထားရာ နေရာ။
+journal.setup.folder.help = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် ဂျာနယ်ကို သိမ်းထားရာ နေရာ။
 
 journal.setup.folder.title = ဂျာနယ်ဖိုင်တွဲ
 
-journal.setup.footer.computer = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ ဂျာနယ်ကို သိမ်းထားသည်။ စဉ်းစားမှုက ရွေးထားသည့် နည်းလမ်းအတိုင်း လုပ်ဆောင်သည်။
+journal.setup.footer.computer = ဂျာနယ်ကွန်ပျူတာတွင် ဂျာနယ်ကို သိမ်းထားသည်။ စဉ်းစားမှုက ရွေးထားသည့် နည်းလမ်းအတိုင်း လုပ်ဆောင်သည်။
 
-journal.setup.footer.phone = ဂျာနယ်ကို ဒီဖုန်းမှာ သိမ်းထားသည်။ စဉ်းစားမှုက ရွေးထားသည့် နည်းလမ်းအတိုင်း လုပ်ဆောင်သည်။
+journal.setup.footer.phone = ဂျာနယ်ကို ဤဖုန်းတွင် သိမ်းထားသည်။ စဉ်းစားမှုက ရွေးထားသည့် နည်းလမ်းအတိုင်း လုပ်ဆောင်သည်။
 
 journal.setup.heading = သင့်ဂျာနယ်
 
-journal.setup.help.text = ဆက်လုပ်မရတာ သို့မဟုတ် မေးစရာ ရှိပါသလား။
+journal.setup.help.text = ဆက်လုပ်မရခြင်း သို့မဟုတ် မေးစရာ ရှိပါသလား။
 
 journal.setup.identity.ca.invalid = စက်တွင်း CA မမှန်ပါ။ { $detail }
 
 journal.setup.identity.ca.randomness.unavailable = စနစ်၏ CSPRNG ကို သုံးမရပါ
 
-journal.setup.identity.foreign = ဒီထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ဒီကွန်ပျူတာရှိ ကွန်မန်းလိုင်းကိရိယာ သို့မဟုတ် နောက်ကွယ်မှ ပံ့ပိုးမှုကို အခြား { $platform } ထည့်သွင်းမှုတစ်ခုက စီစဉ်သတ်မှတ်ထားသဖြင့် ဘာမှ မပြောင်းထားပါ။
+journal.setup.identity.foreign = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ဤကွန်ပျူတာရှိ ကွန်မန်းလိုင်းကိရိယာ သို့မဟုတ် နောက်ကွယ်မှ ပံ့ပိုးမှုကို အခြား { $platform } ထည့်သွင်းမှုတစ်ခုက စီစဉ်သတ်မှတ်ထားသဖြင့် ဘာမှ မပြောင်းထားပါ။
 
 journal.setup.identity.invalid = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ { $detail }
 
 journal.setup.identity.io.error = { $path }: { $error }
 
-journal.setup.identity.locations = ဒီထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ကနဦး စီစဉ်သတ်မှတ်မှု ပြန်ရယူရန် နေရာများ မရနိုင်ပါ။ { $location_error }
+journal.setup.identity.locations = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ကနဦး စီစဉ်သတ်မှတ်မှု ပြန်ရယူရန် နေရာများ မရနိုင်ပါ။ { $location_error }
 
 journal.setup.identity.lock.timeout = { $path } အတွက် { $seconds }s အတွင်း သော့ခတ်၍မရပါ
 
@@ -98,9 +98,9 @@ journal.setup.identity.mark.jid.invalid = ဂျာနယ် ID မမှန်�
 
 journal.setup.identity.no.candidate = အဆင်သင့် ပြင်ထားသည့် ချိတ်ဆက်မှု အထောက်အထားလောင်း မရှိပါ
 
-journal.setup.identity.program.folder = ပြန်ထည့်သွင်းခြင်း သို့မဟုတ် ဖြုတ်ခြင်းက ဒီပရိုဂရမ်ဖိုင်တွဲကို ဖယ်ရှားမည်။ ဂျာနယ်အတွက် ဒီဖိုင်တွဲအပြင်ဘက်မှ နေရာတစ်ခု ရွေးပါ။ ဂျာနယ် ရှိပြီးသားဆိုလျှင် ဂျာနယ်အက်ပ်ကို ပိတ်ပါ။ ကနဦး စီစဉ်သတ်မှတ်မှု ပြီးခဲ့လျှင် `solstone journal service stop` ကို လုပ်ဆောင်ပြီး `solstone journal service uninstall` ကို လုပ်ဆောင်ပါ။ အောင်မြင်သည်အထိ စောင့်ပါ။ ပြန်ထည့်သွင်းခြင်း သို့မဟုတ် ဖြုတ်ခြင်း မလုပ်မီ ဂျာနယ်ဖိုင်တွဲတစ်ခုလုံးကို ပရိုဂရမ်ဖိုင်တွဲအပြင်ဘက်သို့ ရွှေ့ပါ။ ပြီးလျှင် `solstone journal setup --accept-existing-journal --journal "D:\journal"` ဖြင့် နေရာအသစ်ကို ရွေးပါ။ D:\journal နေရာမှာ ဖိုင်တွဲ၏ နေရာအသစ်ကို အစားထိုးပါ။
+journal.setup.identity.program.folder = ပြန်ထည့်သွင်းခြင်း သို့မဟုတ် ဖြုတ်ခြင်းက ဤပရိုဂရမ်ဖိုင်တွဲကို ဖယ်ရှားမည်။ ဂျာနယ်အတွက် ဤဖိုင်တွဲအပြင်ဘက်မှ နေရာတစ်ခု ရွေးပါ။ ဂျာနယ် ရှိပြီးသားဆိုလျှင် ဂျာနယ်အက်ပ်ကို ပိတ်ပါ။ ကနဦး စီစဉ်သတ်မှတ်မှု ပြီးခဲ့လျှင် `solstone journal service stop` ကို လုပ်ဆောင်ပြီး `solstone journal service uninstall` ကို လုပ်ဆောင်ပါ။ အောင်မြင်သည်အထိ စောင့်ပါ။ ပြန်ထည့်သွင်းခြင်း သို့မဟုတ် ဖြုတ်ခြင်း မလုပ်မီ ဂျာနယ်ဖိုင်တွဲတစ်ခုလုံးကို ပရိုဂရမ်ဖိုင်တွဲအပြင်ဘက်သို့ ရွှေ့ပါ။ ပြီးလျှင် `solstone journal setup --accept-existing-journal --journal "D:\journal"` ဖြင့် နေရာအသစ်ကို ရွေးပါ။ D:\journal နေရာတွင် ဖိုင်တွဲ၏ နေရာအသစ်ကို အစားထိုးပါ။
 
-journal.setup.identity.recover = ဒီထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ပြန်ရယူရန် ဝန်ဆောင်မှုကို ရပ်ပါ၊ ဒီထည့်သွင်းမှုအတွက် စီစဉ်သတ်မှတ်စဉ် ကျန်ခဲ့သည့် ဖိုင်များကို ဖယ်ရှားပါ၊ ထို့နောက် `{ $setup }` ကို ထပ်လုပ်ပါ။{ $stop_service }{ $steps }{ $paragraph }ဂျာနယ်ကိုယ်တိုင်ကို မပြောင်းပါ။ ဒီအရာတွေမှာ အမှတ်တရတွေ မပါဝင်ပါ။
+journal.setup.identity.recover = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ပြန်ရယူရန် ဝန်ဆောင်မှုကို ရပ်ပါ၊ ဤထည့်သွင်းမှု၏ စီစဉ်မှုဖိုင်များကို ဖယ်ရှားပြီး `{ $setup }` ကို ထပ်လုပ်ပါ။{ $stop_service }{ $steps }{ $paragraph }ဂျာနယ်ကိုယ်တိုင်ကို မထိပါ။ ယင်းတို့တွင် အမှတ်တရ မပါဝင်ပါ။
 
 journal.setup.identity.spki.invalid = ဂျာနယ် SPKI မမှန်ပါ။ { $detail }
 
@@ -110,7 +110,7 @@ journal.setup.identity.state.candidate.ca.is.not.a.directory = စက်တွ�
 
 journal.setup.identity.state.candidate.cert.pem = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ { $candidate_cert }: { $error }
 
-journal.setup.identity.state.candidate.directory = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ အထောက်အထားလောင်း၏ ဖိုင်လမ်းညွှန် — { $error }
+journal.setup.identity.state.candidate.directory = စက်တွင်း ချိတ်ဆက်အခြေအနေ မမှန်ပါ။ အထောက်အထားလောင်း လမ်းညွှန် — { $error }
 
 journal.setup.identity.state.candidate.private.pem = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ { $candidate_key }: { $error }
 
@@ -120,7 +120,7 @@ journal.setup.identity.state.identity.directory = စက်တွင်း ခ�
 
 journal.setup.identity.state.private.pem = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ { $key_file }: { $error }
 
-journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ အခြေအနေဒေတာ၏ { $identity_key } သည် CA အများသုံးကီးနှင့် မကိုက်ညီပါ
+journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = စက်တွင်း ချိတ်ဆက်အခြေအနေ မမှန်ပါ။ { $identity_key } သည် CA အများသုံးကီးနှင့် မကိုက်ညီပါ
 
 journal.setup.identity.state.state.json = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ { $state_file }: { $error }
 
@@ -130,9 +130,9 @@ journal.setup.identity.state.state.json.locked.at.is.missing = စက်တွ�
 
 journal.setup.identity.state.state.json.must.be.an.object = စက်တွင်း ချိတ်ဆက်မှုအခြေအနေ မမှန်ပါ။ { $state_file } သည် object ဖြစ်ရမည်
 
-journal.setup.identity.uncertain = ဒီထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ကွန်မန်းလိုင်းကိရိယာ သို့မဟုတ် နောက်ကွယ်မှ ပံ့ပိုးမှုက ဘယ်ထည့်သွင်းမှုနဲ့ သက်ဆိုင်မှန်း မသိနိုင်ပါ။ ဒီအတိုင်း ထားခဲ့ပြီး အကူအညီ တောင်းရာမှာ ဒီအသေးစိတ်တွေကို ထည့်ပေးပါ။
+journal.setup.identity.uncertain = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ကွန်မန်းလိုင်းကိရိယာ သို့မဟုတ် နောက်ကွယ်မှ ပံ့ပိုးမှုသည် မည်သည့်ထည့်သွင်းမှုနှင့် သက်ဆိုင်မှန်း မသိနိုင်ပါ။ ဤအတိုင်း ထားခဲ့ပြီး အကူအညီ တောင်းရာတွင် ဤအသေးစိတ်များကို ထည့်ပေးပါ။
 
-journal.setup.identity.windows = ဒီထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ပြန်ရယူရန် `{ $uninstall }` ကို ဦးစွာ လုပ်ဆောင်ပါ။ မအောင်မြင်လျှင် ဒီမှာ ရပ်ပြီး အကူအညီ တောင်းရာမှာ ဒီအသေးစိတ်တွေကို ထည့်ပေးပါ။ အောင်မြင်လျှင် { $shell } မှာ ဒီကွန်မန်းတွေကို လုပ်ဆောင်ပြီး `{ $setup }` ကို ထပ်လုပ်ပါ။{ $commands }{ $paragraph }ဂျာနယ်ကိုယ်တိုင်ကို မပြောင်းပါ။ ဒီအရာတွေမှာ အမှတ်တရတွေ မပါဝင်ပါ။
+journal.setup.identity.windows = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ပြန်ရယူရန် `{ $uninstall }` ကို ဦးစွာ လုပ်ဆောင်ပါ။ မအောင်မြင်လျှင် ဤတွင် ရပ်ပြီး အကူအညီ တောင်းရာတွင် ဤအသေးစိတ်များ ထည့်ပေးပါ။ အောင်မြင်လျှင် { $shell } တွင် ဤကွန်မန်းများ လုပ်ဆောင်ပြီး `{ $setup }` ကို ထပ်လုပ်ပါ။{ $commands }{ $paragraph }ဂျာနယ်ကိုယ်တိုင်ကို မထိပါ။ ယင်းတို့တွင် အမှတ်တရ မပါဝင်ပါ။
 
 journal.setup.installer.cleanup.failed = ထည့်သွင်းပရိုဂရမ် စတင်ခွင့်အတွက် ကျန်ခဲ့သည့် ဒေတာကို ရှင်းလင်းမရပါ။ { $error }
 
@@ -166,25 +166,25 @@ journal.setup.installer.stopped = ထည့်သွင်းပရိုဂရ�
 
 journal.setup.installer.timed.out = ထည့်သွင်းပရိုဂရမ်ကို စတင်ခွင့်ရရန် စောင့်ဆိုင်းချိန် ကုန်သွားသည်
 
-journal.setup.installer.tree.not.reaped = ဆင့်ပွားလုပ်ငန်းစဉ်တွေကို ရှင်းလင်းမရပါ။ { $reason }; survivors={ $survivors }
+journal.setup.installer.tree.not.reaped = ဆင့်ပွားလုပ်ငန်းစဉ်များကို ရှင်းလင်းမရပါ။ { $reason }; survivors={ $survivors }
 
-journal.setup.journal.aborted = ကနဦး စီစဉ်သတ်မှတ်မှုကို အသုံးပြုသူက ရပ်လိုက်သည်
+journal.setup.journal.aborted = ကနဦး စီစဉ်မှုကို ကိုယ်တိုင် ရပ်လိုက်သည်
 
-journal.setup.journal.existing = { $setup }: { $path } မှာ ဂျာနယ်ဒေတာ ရှိပြီးသားဖြစ်သဖြင့် အပြန်အလှန် ထည့်သွင်းမှုမဲ့ မုဒ်မှာ ဆက်လုပ်မရပါ။{ $line }ကနဦး စီစဉ်သတ်မှတ်မှုက ရှိပြီးသား ဂျာနယ်ကို အလိုအလျောက် ရယူအသုံးမပြုပါ။{ $paragraph }တစ်ခုခုနဲ့ ထပ်စမ်းပါ။{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }အပြန်အလှန် စီစဉ်သတ်မှတ်ရန် —{ $indent }{ $verb }{ $paragraph }အဆင့်အားလုံး ကြည့်ရန် { $explain } ကို လုပ်ဆောင်ပါ။
+journal.setup.journal.existing = { $setup }: { $path } တွင် ဂျာနယ်ဒေတာ ရှိပြီးသားဖြစ်သဖြင့် အပြန်အလှန် ထည့်သွင်းမှုမဲ့ မုဒ်တွင် ဆက်လုပ်မရပါ။{ $line }ကနဦး စီစဉ်သတ်မှတ်မှုသည် ရှိပြီးသား ဂျာနယ်ကို အလိုအလျောက် ရယူအသုံးမပြုပါ။{ $paragraph }တစ်ခုခုနှင့် ထပ်စမ်းပါ။{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }အပြန်အလှန် စီစဉ်သတ်မှတ်ရန် —{ $indent }{ $verb }{ $paragraph }အဆင့်အားလုံး ကြည့်ရန် { $explain } ကို လုပ်ဆောင်ပါ။
 
-journal.setup.journal.existing.installer = { $setup }: { $path } မှာ ဂျာနယ်ဒေတာ ရှိပြီးသားဖြစ်သဖြင့် အပြန်အလှန် ထည့်သွင်းမှုမဲ့ မုဒ်မှာ ဆက်လုပ်မရပါ။{ $line }ကနဦး စီစဉ်သတ်မှတ်မှုက ရှိပြီးသား ဂျာနယ်ကို အလိုအလျောက် ရယူအသုံးမပြုပါ။{ $paragraph }တစ်ခုခုနဲ့ ထပ်စမ်းပါ။{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }အပြန်အလှန် စီစဉ်သတ်မှတ်ရန် —{ $indent }{ $verb }{ $paragraph }တစ်ခုခုကို လုပ်ပြီးလျှင် ထည့်သွင်းမှု အပြီးသတ်ရန် အရင် { $installer } ကွန်မန်းကို ထပ်လုပ်ပါ။{ $paragraph }အဆင့်အားလုံး ကြည့်ရန် { $explain } ကို လုပ်ဆောင်ပါ။
+journal.setup.journal.existing.installer = { $setup }: { $path } တွင် ဂျာနယ်ဒေတာ ရှိပြီးသားဖြစ်၍ အပြန်အလှန် ထည့်သွင်းမှုမဲ့ မုဒ်တွင် ဆက်လုပ်မရပါ။{ $line }ကနဦး စီစဉ်မှုသည် ရှိပြီးသား ဂျာနယ်ကို အလိုအလျောက် ရယူအသုံးမပြုပါ။{ $paragraph }တစ်ခုခုနှင့် ထပ်စမ်းပါ။{ $indent }{ $accept }{ $indent }{ $new }{ $paragraph }အပြန်အလှန် စီစဉ်မှု —{ $indent }{ $verb }{ $paragraph }တစ်ခုခုကို လုပ်ပြီးလျှင် ထည့်သွင်းမှု အပြီးသတ်ရန် ယခင် { $installer } ကွန်မန်းကို ထပ်လုပ်ပါ။{ $paragraph }အဆင့်အားလုံး ကြည့်ရန် { $explain } ကို လုပ်ဆောင်ပါ။
 
-journal.setup.journal.path.file = { $path } မှာ ဖိုင်လမ်းညွှန် ရှိရမည့်အစား သာမန်ဖိုင် ရှိနေသည်။ { $option } ဖြင့် ထပ်လုပ်ပါ။
+journal.setup.journal.path.file = { $path } တွင် ဖိုင်လမ်းညွှန် ရှိရမည့်အစား သာမန်ဖိုင် ရှိနေသည်။ { $option } ဖြင့် ထပ်လုပ်ပါ။
 
-journal.setup.login.help = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ လက်မှတ်ထိုးဝင်ပြီးနောက် အလိုအလျောက် စတင်ပါ။
+journal.setup.login.help = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် လက်မှတ်ထိုးဝင်ပြီးနောက် အလိုအလျောက် စတင်ပါ။
 
 journal.setup.login.label = လက်မှတ်ထိုးဝင်လျှင် ဂျာနယ် စတင်
 
 journal.setup.mark.error = ဂျာနယ်အမှတ်အသားကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
-journal.setup.mark.help = ဂျာနယ်အတွက် သီးသန့် အမှတ်အသား။ စစ်ကြည့်နိုင်အောင် တွဲချိတ်ထားသည့် ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာမှာလည်း ပြသည်။
+journal.setup.mark.help = ဂျာနယ်အတွက် သီးသန့် အမှတ်အသား။ စစ်ကြည့်နိုင်အောင် တွဲချိတ်ထားသည့် ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာတွင်လည်း ပြသည်။
 
-journal.setup.mark.permanence = ဆက်လုပ်လျှင် ဒါကို ဂျာနယ်၏ အမြဲတမ်း အမှတ်အသားအဖြစ် သတ်မှတ်မည်။
+journal.setup.mark.permanence = ဆက်လုပ်လျှင် ဤအရာကို ဂျာနယ်၏ အမြဲတမ်း အမှတ်အသားအဖြစ် သတ်မှတ်မည်။
 
 journal.setup.mark.title = သင့်ဂျာနယ်အမှတ်အသား
 
@@ -202,7 +202,7 @@ journal.setup.refusal.choose.local.thinking.before.starting.its.download = ဒ�
 
 journal.setup.refusal.choose.thinking.before.finishing.setup = ကနဦး စီစဉ်သတ်မှတ်မှု မပြီးမီ စဉ်းစားမှုကို ရွေးပါ
 
-journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = ပါလာသည့် စက်တွင်းမော်ဒယ်ကို သုံးရန် ကိုယ်ပိုင် ချိတ်ဆက်လိပ်စာကို အရင် ရှင်းပါ။
+journal.setup.refusal.clear.your.own.endpoint.first.to.run.the.bundled.local.model = ပါလာသည့် စက်တွင်းမော်ဒယ်ကို သုံးရန် ကိုယ်ပိုင် ချိတ်ဆက်လိပ်စာကို ဦးစွာ ရှင်းပါ။
 
 journal.setup.refusal.conflict = အချက်အလက်များ ကွဲလွဲနေသည်
 
@@ -218,13 +218,13 @@ journal.setup.refusal.journal.id.already.locked = ဂျာနယ် ID ကိ�
 
 journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = ကနဦး စီစဉ်သတ်မှတ်မှု မပြီးမီ ဂျာနယ် ID ကို သော့ခတ်ရမည်
 
-journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = လုပ်ဆောင်မည့် နည်းလမ်းသည် { $byo_value }၊ confidential၊ local တစ်ခုခု ဖြစ်ရမည်
+journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = နည်းလမ်းသည် { $byo_value }၊ confidential၊ local တစ်ခုခု ဖြစ်ရမည်
 
-journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ စက်တွင်း စဉ်းစားမှုကို သုံးမရပါ
+journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် စက်တွင်း စဉ်းစားမှုကို သုံးမရပါ
 
 journal.setup.refusal.malformed.json.request = JSON တောင်းဆိုချက် ဖွဲ့စည်းပုံ မမှန်ပါ
 
-journal.setup.refusal.malformed.lock.request = သော့ခတ်ရန် တောင်းဆိုချက် ဖွဲ့စည်းပုံ မမှန်ပါ
+journal.setup.refusal.malformed.lock.request = သော့ခတ်တောင်းဆိုချက် ဖွဲ့စည်းပုံ မမှန်ပါ
 
 journal.setup.refusal.not.found = ရှာမတွေ့ပါ
 
@@ -234,7 +234,7 @@ journal.setup.refusal.proposal.id.is.required = { $proposal_id_value } လို
 
 journal.setup.refusal.retention.days.must.be.a.positive.integer = retention_days သည် 0 ထက်ကြီးသည့် ကိန်းပြည့် ဖြစ်ရမည်
 
-journal.setup.refusal.retry.continues.the.same.backup.restore = ထပ်စမ်းလျှင် အရင် အရန်မိတ္တူ ပြန်ယူမှုကိုပဲ ဆက်လုပ်မည်။
+journal.setup.refusal.retry.continues.the.same.backup.restore = ထပ်စမ်းလျှင် ယခင် အရန်မိတ္တူ ပြန်ယူမှုကိုသာ ဆက်လုပ်မည်။
 
 journal.setup.refusal.service.unavailable = ဝန်ဆောင်မှု မရပါ
 
@@ -244,11 +244,11 @@ journal.setup.refusal.settings.read.failed = ဆက်တင်များက�
 
 journal.setup.refusal.settings.write.failed = ဆက်တင်များကို ရေးမရပါ
 
-journal.setup.refusal.setup.routes.require.a.localhost.connection = ကနဦး စီစဉ်သတ်မှတ်ရန် လမ်းကြောင်းတွေက localhost ချိတ်ဆက်မှု လိုအပ်သည်
+journal.setup.refusal.setup.routes.require.a.localhost.connection = စီစဉ်မှု လမ်းကြောင်းများသည် localhost ချိတ်ဆက်မှု လိုအပ်သည်
 
-journal.setup.refusal.setup.target.use.was.refused = ကနဦး စီစဉ်သတ်မှတ်ရန် ရွေးထားသည့် နေရာကို အသုံးပြုခွင့်မရပါ
+journal.setup.refusal.setup.target.use.was.refused = စီစဉ်ရာနေရာကို အသုံးပြုခွင့် ငြင်းပယ်ခံရသည်
 
-journal.setup.refusal.speech.recognition.needs.repair = စကားသံကို မှတ်မိသိရှိခြင်း လုပ်ဆောင်ချက်ကို ပြင်ရန်လိုသည်
+journal.setup.refusal.speech.recognition.needs.repair = စကားသံ မှတ်မိသိရှိမှုကို ပြင်ရန်လိုသည်
 
 journal.setup.refusal.the.restore.didn.t.complete = ပြန်ယူခြင်း မပြီးဆုံးပါ
 
@@ -256,11 +256,11 @@ journal.setup.refusal.thinking.choice.is.required.before.setup.can.finish = က�
 
 journal.setup.refusal.thinking.download.could.not.start = စဉ်းစားမှုအတွက် ဒေါင်းလုဒ် မစနိုင်ပါ
 
-journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.finish.setup = ဒီဂျာနယ်ကို ပြန်ယူနေဆဲဖြစ်၍ ကနဦး စီစဉ်သတ်မှတ်မှု မပြီးနိုင်သေးပါ။
+journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.finish.setup = ဤဂျာနယ်ကို ပြန်ယူနေဆဲဖြစ်၍ ကနဦး စီစဉ်သတ်မှတ်မှု မပြီးနိုင်သေးပါ။
 
-journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.use = ဒီဂျာနယ်ကို ပြန်ယူနေဆဲဖြစ်၍ သုံးလို့မရသေးပါ။
+journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.use = ဤဂျာနယ်ကို ပြန်ယူနေဆဲဖြစ်၍ သုံး၍မရသေးပါ။
 
-journal.setup.refusal.this.journal.isn.t.ready.to.use = ဒီဂျာနယ်ကို သုံးလို့မရသေးပါ။
+journal.setup.refusal.this.journal.isn.t.ready.to.use = ဤဂျာနယ်ကို သုံး၍မရသေးပါ။
 
 journal.setup.refusal.unknown.action = မသိသော လုပ်ဆောင်ချက်
 
@@ -274,15 +274,15 @@ journal.setup.refusal.your.journal.settings.could.not.be.read = ဂျာနယ�
 
 journal.setup.refusal.your.thinking.choice.changed.review.it.before.trying.again = စဉ်းစားမှု ရွေးချယ်ချက် ပြောင်းသွားသည်။ ထပ်မစမ်းမီ ပြန်စစ်ပါ
 
-journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = စဉ်းစားမှု ဆက်တင်များ ပြောင်းသွားသည်။ သုံးမည့်နည်းလမ်းကို ရွေးရန် စဉ်းစားမှုစာမျက်နှာကို ဖွင့်ပါ
+journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = စဉ်းစားမှု ဆက်တင်များ ပြောင်းသွားသည်။ သုံးမည့်နည်းလမ်းရွေးရန် စဉ်းစားမှုကို ဖွင့်ပါ
 
 journal.setup.service.failed = ဝန်ဆောင်မှု စတင်မရပါ (ထွက်ကုဒ် { $status })
 
 journal.setup.speech.cannot.start = စကားသံ မှတ်မိသိရှိခြင်း ထည့်သွင်းမှုကို မစနိုင်ပါ
 
-journal.setup.speech.check.progress = ခဏနေရင် စကားသံ မှတ်မိသိရှိခြင်း ထည့်သွင်းမှု ဘယ်လောက်ပြီးပြီလဲ စစ်ပါ။
+journal.setup.speech.check.progress = ခဏအကြာ စကားသံ မှတ်မိသိရှိမှု အခြေအနေ စစ်ပါ။
 
-journal.setup.speech.retry.unavailable = စကားသံ မှတ်မိသိရှိခြင်း ထည့်သွင်းမှုကို ထပ်စမ်းမရပါ။
+journal.setup.speech.retry.unavailable = စကားသံ မှတ်မိသိရှိမှုကို ထပ်စမ်းမရပါ။
 
 journal.setup.speech.starting = စကားသံ မှတ်မိသိရှိခြင်းကို စတင်ထည့်သွင်းနေသည်
 
@@ -292,7 +292,7 @@ journal.setup.step.exit = { $step } အဆင့်သည် ကုဒ် { $sta
 
 journal.setup.step.failed = အဆင့် မအောင်မြင်ပါ
 
-journal.setup.step.timeout = { $step } အဆင့်အတွက် စောင့်ဆိုင်းချိန် { $seconds } စက္ကန့် ကုန်သွားသည်
+journal.setup.step.timeout = { $step } အဆင့် { $seconds } စက္ကန့်အကြာ အချိန်ကုန်သွားသည်
 
 journal.setup.step.warning = အဆင့်အတွက် သတိပေးချက်
 
@@ -300,35 +300,35 @@ journal.setup.thinking.change = ပြောင်း
 
 journal.setup.thinking.check.unknown = စက်တွင်း စီစဉ်သတ်မှတ်မှုကို စစ်မရပါ။
 
-journal.setup.thinking.choose.later = အဆင်သင့်ဖြစ်လျှင် စဉ်းစားမှုကို ရွေးပါ။ အဲဒီအချိန်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
+journal.setup.thinking.choose.later = အဆင်သင့်ဖြစ်လျှင် စဉ်းစားမှုကို ရွေးပါ။ ထိုအချိန်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
 
-journal.setup.thinking.default.line = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ · { $size }
+journal.setup.thinking.default.line = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် · { $size }
 
 journal.setup.thinking.later = နောက်မှ ဆုံးဖြတ်
 
 journal.setup.thinking.size.unknown = ဒေါင်းလုဒ် အရွယ်အစား မသိရပါ
 
-journal.setup.welcome.body = { $platform_name } အက်ပ်က မျှဝေသည့်အရာတွေကို လက်ခံပြီး အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
+journal.setup.welcome.body = { $platform_name } အက်ပ်က မျှဝေသည့်အရာများကို လက်ခံပြီး အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
 
 journal.setup.welcome.title = { $platform_name } မှ ကြိုဆိုပါသည်။
 
 journal.setup.wrapper.legacy = ဝန်ဆောင်မှုကို { $path } မှတစ်ဆင့် စတင်နေဆဲ
 
-journal.setup.wrapper.legacy.retry = ဝန်ဆောင်မှုကို { $path } မှတစ်ဆင့် စတင်ပြီးနောက် ကနဦး စီစဉ်သတ်မှတ်မှုက ထိုကြားခံပရိုဂရမ်ကို ဖယ်ရှားမည်။
+journal.setup.wrapper.legacy.retry = ဝန်ဆောင်မှု { $path } မှ စတင်ပြီးနောက် ကနဦးစီစဉ်မှုက ကြားခံပရိုဂရမ်ကို ဖယ်ရှားမည်။
 
-journal.setup.wrapper.provision = { $command } ကြားခံပရိုဂရမ်ကို { $path } မှာ ထည့်သွင်းမရပါ ({ $kind }: { $error })
+journal.setup.wrapper.provision = { $command } ကြားခံပရိုဂရမ်ကို { $path } တွင် ထည့်သွင်းမရပါ ({ $kind }: { $error })
 
 journal.setup.wrapper.provision.remedy = ~/.local/bin ၏ ခွင့်ပြုချက်များကို ပြင်ပြီး `solstone journal setup` ကို ထပ်လုပ်ပါ၊ သို့မဟုတ် လည်ပတ်ပတ်ဝန်းကျင်မှ solstone ကို တိုက်ရိုက် ခေါ်သုံးပါ
 
 journal.setup.wrapper.retire.failed = ဗားရှင်းဟောင်း၏ ကွန်မန်းလိုင်းကိရိယာများကို ဖယ်ရှားမရပါ။ { $error }
 
-journal.setup.wrapper.retry = ကနဦး စီစဉ်သတ်မှတ်မှုကို နောက်တစ်ကြိမ် လုပ်ဆောင်လျှင် ထပ်စမ်းမည်။
+journal.setup.wrapper.retry = နောက်တစ်ကြိမ် လုပ်ဆောင်လျှင် ကနဦးစီစဉ်မှုက ထပ်စမ်းမည်။
 
 journal.window.body.accessible.name.body.views = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ကြည့်ပုံများ
 
 journal.window.body.accessible.name.close = ပိတ်
 
-journal.window.body.accessible.name.days.your.journal.holds.body.data = ဂျာနယ်မှာ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် သိမ်းထားသည့် ရက်များ
+journal.window.body.accessible.name.days.your.journal.holds.body.data = ဂျာနယ်တွင် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် သိမ်းထားသည့် ရက်များ
 
 journal.window.body.accessible.name.empty.day = အချက်အလက်မရှိသည့်ရက်
 
@@ -350,7 +350,7 @@ journal.window.body.count.reading = { $quantity ->
    *[other] တိုင်းတာချက် { $count } ခု
 }
 
-journal.window.body.date.clock.afternoon = ညနေ { $hour }:{ $minute }
+journal.window.body.date.clock.afternoon = မွန်းလွဲ { $hour }:{ $minute }
 
 journal.window.body.date.clock.morning = နံနက် { $hour }:{ $minute }
 
@@ -372,14 +372,14 @@ journal.window.body.day.invalid.detail = ရက် မမှန်ပါ
 
 journal.window.body.day.nearby.with.data = အချက်အလက် ရှိသည့် အနီးဆုံးရက်များ — { $nearby_days }
 
-journal.window.body.document.dated = ဒီရက်အတွက် — { $name } { $value }
+journal.window.body.document.dated = ဤရက်အတွက် — { $name } { $value }
 
 journal.window.body.document.dated.list = { $quantity ->
-   *[other] ဒီရက်အတွက် { $source } ၏ နေ့စဉ် စာရွက်စာတမ်းများ — { $leading } နှင့် { $last }
+   *[other] ဤရက်အတွက် { $source } ၏ နေ့စဉ် စာရွက်စာတမ်းများ — { $leading } နှင့် { $last }
 }
 
 journal.window.body.document.dated.one = { $quantity ->
-   *[other] ဒီရက်အတွက် { $source } ၏ နေ့စဉ် စာရွက်စာတမ်း — { $last }
+   *[other] ဤရက်အတွက် { $source } ၏ နေ့စဉ် စာရွက်စာတမ်း — { $last }
 }
 
 journal.window.body.document.experience.continuing.generic = ဆက်ဖြစ်နေသည့် အတွေ့အကြုံ — { $name }၊ { $start } မှ { $end } အထိ
@@ -471,15 +471,15 @@ journal.window.body.document.tally.logged.owner.range = { $quantity ->
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
-   *[other] { $name } — ထည့်သွင်းချက် { $count } ခု၊ { $start } (ပိုင်ရှင်က { $recorder } မှာ ထည့်ထားသည်)
+   *[other] { $name } — ထည့်သွင်းချက် { $count } ခု၊ { $start } (ပိုင်ရှင်က { $recorder } တွင် ထည့်ထားသည်)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
-   *[other] { $name } — ထည့်သွင်းချက် { $count } ခု (ပိုင်ရှင်က { $recorder } မှာ ထည့်ထားသည်)
+   *[other] { $name } — ထည့်သွင်းချက် { $count } ခု (ပိုင်ရှင်က { $recorder } တွင် ထည့်ထားသည်)
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
-   *[other] { $name } — ထည့်သွင်းချက် { $count } ခု၊ { $start } မှ { $end } အထိ (ပိုင်ရှင်က { $recorder } မှာ ထည့်ထားသည်)
+   *[other] { $name } — ထည့်သွင်းချက် { $count } ခု၊ { $start } မှ { $end } အထိ (ပိုင်ရှင်က { $recorder } တွင် ထည့်ထားသည်)
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
@@ -606,9 +606,9 @@ journal.window.body.document.words.owner = ပိုင်ရှင်၏ မူ
 
 journal.window.body.document.words.source = ရင်းမြစ်၏ မူရင်းစကား — { $words }
 
-journal.window.body.empty.workouts.import = ဘာမှ မရှိသေးပါ။ Strava မှ ဒေါင်းလုဒ်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းတွေကို { $import_link_start }ထည့်သွင်းရာ စာမျက်နှာ{ $import_link_end }မှာ ထည့်ပါ။
+journal.window.body.empty.workouts.import = ဘာမှ မရှိသေးပါ။ Strava မှ ဒေါင်းလုဒ်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို { $import_link_start }ထည့်သွင်းရာ စာမျက်နှာ{ $import_link_end }တွင် ထည့်ပါ။
 
-journal.window.body.empty.workouts.import.resources = ဂျာနယ်က ကွန်ပျူတာမှာ လည်ပတ်လျှင် ထည့်သွင်းရာ စာမျက်နှာမှ Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်နိုင်သည်။ သို့မဟုတ် ထိုကွန်ပျူတာ၏ ကွန်မန်းလိုင်းမှ Oura ဒေတာကို ထည့်နိုင်သည်။ { $docs_link_start }ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းပုံ ဖတ်ပါ{ $docs_link_end }။
+journal.window.body.empty.workouts.import.resources = ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်လျှင် ထည့်သွင်းရာ စာမျက်နှာမှ Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်နိုင်သည်။ သို့မဟုတ် ထိုကွန်ပျူတာ၏ ကွန်မန်းလိုင်းမှ Oura ဒေတာကို ထည့်နိုင်သည်။ { $docs_link_start }ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းပုံ ဖတ်ပါ{ $docs_link_end }။
 
 journal.window.body.error.day.detail = ရက် မမှန်ပါ
 
@@ -622,7 +622,7 @@ journal.window.body.error.hidden.days.list = days သည် ရက်မျာ�
 
 journal.window.body.error.hidden.hidden = hidden သည် true သို့မဟုတ် false ဖြစ်ရမည်
 
-journal.window.body.error.hidden.unreadable = ဘယ်ရက်တွေကို ဖျောက်ထားသလဲဆိုတာ ဂျာနယ်က ဖတ်မရပါ။
+journal.window.body.error.hidden.unreadable = မည်သည့်ရက်များကို ဖျောက်ထားသည်ကို ဂျာနယ်က ဖတ်မရပါ။
 
 journal.window.body.error.hidden.unreadable.detail = ဖျောက်ထားသည့် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ရက်များကို ဖတ်မရပါ
 
@@ -654,11 +654,11 @@ journal.window.body.experience.fallback = အတွေ့အကြုံ
 
 journal.window.body.grid.empty = {$date}{ $slot1 }· ဘာမှ မရှိပါ
 
-journal.window.body.grid.held = {$date}{ $slot1 }· အရင် ထည့်သွင်းမှုထဲမှာ သိမ်းထားသည်
+journal.window.body.grid.held = {$date}{ $slot1 }· ယခင် ထည့်သွင်းမှုထဲတွင် သိမ်းထားသည်
 
-journal.window.body.grid.held.month = {$date}{ $slot1 }· အရင် ထည့်သွင်းမှုမှာ သိမ်းထားသည့် လအတွင်း ပါဝင်သည်
+journal.window.body.grid.held.month = {$date}{ $slot1 }· ယခင် ထည့်သွင်းမှုတွင် သိမ်းထားသည့် လအတွင်း ပါဝင်သည်
 
-journal.window.body.grid.hidden = {$date}{ $slot1 }· ဒီရက်ကို ဖျောက်ထားသည်
+journal.window.body.grid.hidden = {$date}{ $slot1 }· ဤရက်ကို ဖျောက်ထားသည်
 
 journal.window.body.grid.source.all = { $date } · { $slot1 }၊ { $slot2 } နှင့် { $slot3 }
 
@@ -676,55 +676,55 @@ journal.window.body.grid.source.oura.strava = { $date } · { $slot1 } နှင�
 
 journal.window.body.grid.source.strava = { $date } · { $slot1 }
 
-journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = အစင်းပါသည့် ရက်တွေက ဖျောက်ထားသည့်ရက်တွေ ဖြစ်သည်။
+journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = အစင်းပါသည့် ရက်များက ဖျောက်ထားသည့်ရက်များ ဖြစ်သည်။
 
-journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ဒီရက်ကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းပါ။
+journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ဤရက်ကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းပါ။
 
-journal.window.body.hide.copy.hide.hide.this.day = ဒီရက်ကို ဖျောက်
+journal.window.body.hide.copy.hide.hide.this.day = ဤရက်ကို ဖျောက်
 
-journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဒီရက်၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
+journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဤရက် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
 
-journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်ပြီး ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
+journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်ပြီး ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = ရှာဖွေမှုနဲ့ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ချန်ထားပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်တွေက သုံးလို့မရပါ။ ဒီရက်မှာ စသည့် ညအတွက် သန်းခေါင်ကျော် အချက်အလက်အထိ အတူ ဖျောက်ထားသည်။
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = ရှာဖွေမှုနှင့် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ချန်ထားပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များက သုံး၍မရပါ။ ဤရက်တွင် စသည့် ညအတွက် သန်းခေါင်ကျော် အချက်အလက်အထိ အတူ ဖျောက်ထားသည်။
 
-journal.window.body.hide.copy.mark.unhide.unhide.this.day = ဒီရက်ကို ပြန်ပြ
+journal.window.body.hide.copy.mark.unhide.unhide.this.day = ဤရက်ကို ပြန်ပြ
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ဖျောက်ထားပြီး ဖြစ်နိုင်သည်။ စစ်ရန် ပြန်ဖွင့်ပါ။
+journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ဖျောက်ထားပြီးသား ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပါ။
 
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ပြန်ပြထားပြီး ဖြစ်နိုင်သည်။ စစ်ရန် ပြန်ဖွင့်ပါ။
+journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ပြန်ပြထားပြီးသား ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
-journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = ရှာဖွေမှုနဲ့ ချိတ်ဆက်ထားသည့် အေးဂျင့်တွေက ရှာတွေ့နိုင်သေးသည်။
+journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက ရှာတွေ့နိုင်သေးသည်။
 
 journal.window.body.hide.copy.try.again.try.again = ထပ်စမ်းပါ
 
-journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = ဒီရက်ကို ပြန်ပြမရပါ။ ဘာမှ မပြောင်းပါ။
+journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = ဤရက်ကို ပြန်ပြမရပါ။ ဘာမှ မပြောင်းပါ။
 
 journal.window.body.hide.copy.unhide.unhide = ပြန်ပြ
 
-journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = ဘယ်ရက်တွေကို ဖျောက်ထားသလဲဆိုတာ ဂျာနယ်က ဖတ်မရသဖြင့် ဒီမှာ ရက်အားလုံးကို ပြထားပြီး ဖျောက်လို့လည်း ပြန်ပြလို့လည်း မရပါ။ ပြန်ဖတ်နိုင်သည်အထိ ရှာဖွေမှုနဲ့ ချိတ်ဆက်ထားသည့် အေးဂျင့်တွေက ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်အားလုံးကို ချန်ထားသည်။
+journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = ဖျောက်ထားသည့် ရက်များကို ဂျာနယ်က ဖတ်မရသဖြင့် ဤတွင် ရက်အားလုံး ပြထားပြီး ဖျောက်/ပြန်ပြမရပါ။ ပြန်ဖတ်နိုင်သည်အထိ ရှာဖွေမှုနှင့် ချိတ်ဆက်အေးဂျင့်များက ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်အားလုံးကို ချန်ထားသည်။
 
 journal.window.body.hide.data.from.day = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဖျောက်
 
 journal.window.body.hide.data.receipt = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဖျောက်ထားသည်။
 
-journal.window.body.hide.previous.day.carryover = ဖျောက်ထားသည့်ရက် { $hidden_day_link } မှ ည၏ ကျန်ချိန် သို့မဟုတ် ကိုယ်လက်လေ့ကျင့်ခန်း၏ ကျန်ပိုင်းကို ဒီမှာလည်း ဖျောက်ထားသည်။
+journal.window.body.hide.previous.day.carryover = ဖျောက်ထားသည့်ရက် { $hidden_day_link } မှ ည၏ ကျန်ချိန် သို့မဟုတ် ကိုယ်လက်လေ့ကျင့်ခန်း၏ ကျန်ပိုင်းကို ဤနေရာတွင်လည်း ဖျောက်ထားသည်။
 
 journal.window.body.import.again.apple.health = အချက်အလက် ဝင်လာရန် Apple Health ထုတ်ယူဖိုင် အသစ်တစ်ခုမှ ပြန်ထည့်ပါ။
 
-journal.window.body.import.again.dexcom = လောလောဆယ် Dexcom Clarity အတွက် ထည့်သွင်းကိရိယာ မရှိသဖြင့် ဒီအတိုင်း ရှိနေမည်။
+journal.window.body.import.again.dexcom = လောလောဆယ် Dexcom Clarity အတွက် ထည့်သွင်းကိရိယာ မရှိသဖြင့် ဤအတိုင်း ရှိနေမည်။
 
 journal.window.body.import.again.oura = အချက်အလက် ဝင်လာရန် Oura အကောင့်မှ ပြန်ထည့်ပါ။
 
-journal.window.body.import.old.day = ဒီရက်၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို အရင်{ $slot1 }{$source}{ $slot2 }ထည့်သွင်းမှုထဲမှာ သိမ်းထားသည်။ ဒီမှာ မဖတ်ပါ။{ $slot3 }{$action}
+journal.window.body.import.old.day = ဤရက်၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ယခင်{ $slot1 }{$source}{ $slot2 }ထည့်သွင်းမှုထဲတွင် သိမ်းထားသည်။ ဤနေရာတွင် မဖတ်ပါ။{ $slot3 }{$action}
 
-journal.window.body.import.old.listing = {$span}{ $slot1 }အတွင်းမှ{ $slot2 }{$source} အချက်အလက်ကို သိမ်းထားသည်။ ဒီမှာ မဖတ်ပါ။{ $slot3 }{$action}
+journal.window.body.import.old.listing = {$span}{ $slot1 }အတွင်းမှ{ $slot2 }{$source} အချက်အလက်ကို သိမ်းထားသည်။ ဤနေရာတွင် မဖတ်ပါ။{ $slot3 }{$action}
 
-journal.window.body.import.old.month = {$month}{ $slot1 }အတွက် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို အရင်{ $slot2 }{$source}{ $slot3 }ထည့်သွင်းမှုထဲမှာ သိမ်းထားသည်။ ဒီမှာ မဖတ်သဖြင့် ဒီစာမျက်နှာမှာ မပေါ်ပါ။{ $slot4 }{$action}
+journal.window.body.import.old.month = {$month}{ $slot1 }အတွက် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ယခင်{ $slot2 }{$source}{ $slot3 }ထည့်သွင်းမှုထဲတွင် သိမ်းထားသည်။ ဤနေရာတွင် မဖတ်သဖြင့် ဤစာမျက်နှာတွင် မပေါ်ပါ။{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
    *[other] { $done_quantity ->
@@ -740,14 +740,14 @@ journal.window.body.import.progress.running.entries = { $quantity ->
 
 journal.window.body.import.progress.stopped.days = { $total_quantity ->
    *[other] { $done_quantity ->
-       *[other] တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည်။ ရက် { $total_days } အနက် { $done_days } ရက် ပြီးပြီ။
+       *[other] တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသည်။ ရက် { $total_days } အနက် { $done_days } ရက် ပြီးပြီ။
     }
 }
 
-journal.window.body.import.progress.stopped.empty = တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည်။ ဘာမှ မသိမ်းရသေးပါ။
+journal.window.body.import.progress.stopped.empty = တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသည်။ ဘာမှ မသိမ်းရသေးပါ။
 
 journal.window.body.import.progress.stopped.entries = { $quantity ->
-   *[other] တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည်။ ထည့်သွင်းချက် { $entry_count } ခု ဖတ်ပြီးပြီ။
+   *[other] တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသည်။ ထည့်သွင်းချက် { $entry_count } ခု ဖတ်ပြီးပြီ။
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
@@ -768,7 +768,7 @@ journal.window.body.link.label.body.overview.variant2 = ← ခန္ဓာက�
 
 journal.window.body.link.label.body.overview.variant3 = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ခြုံငုံကြည့်ရန်
 
-journal.window.body.logged.who.by = {$source}{ $slot1 }မှာ ကိုယ်တိုင် ထည့်ထားသည်
+journal.window.body.logged.who.by = {$source}{ $slot1 }တွင် ကိုယ်တိုင် ထည့်ထားသည်
 
 journal.window.body.logged.who.you = ကိုယ်တိုင်
 
@@ -780,19 +780,19 @@ journal.window.body.message.it.may.already.be.in.the = အမှိုက်ပ�
 
 journal.window.body.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.body.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.body.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.body.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.body.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.body.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.body.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.body.section.heading.counts = အရေအတွက်များ
 
-journal.window.body.section.heading.earlier.imports.kept.but.not.read = သိမ်းထားသော်လည်း ဒီမှာ မဖတ်သည့် အရင် ထည့်သွင်းမှုများ
+journal.window.body.section.heading.earlier.imports.kept.but.not.read = သိမ်းထားသော်လည်း ဤနေရာတွင် မဖတ်သည့် ယခင် ထည့်သွင်းမှုများ
 
 journal.window.body.section.heading.every.day.held = သိမ်းထားသည့် ရက်အားလုံး
 
-journal.window.body.section.heading.for.this.date = ဒီရက်အတွက်
+journal.window.body.section.heading.for.this.date = ဤရက်အတွက်
 
 journal.window.body.section.heading.imports = ထည့်သွင်းမှုများ
 
@@ -838,23 +838,23 @@ journal.window.body.strava.moving.minutes = လှုပ်ရှားချိ
 
 journal.window.body.strava.moving.time = လှုပ်ရှားချိန် { $hours } နာရီ { $minutes } မိနစ်
 
-journal.window.body.strava.power = စွမ်းအား ပျမ်းမျှ{ $slot1 }{$average}{ $slot2 }W၊ အလေးချိန်ပေးတွက်ချက်မှု{ $slot3 }{$weighted}{ $slot4 }W
+journal.window.body.strava.power = စွမ်းအား ပျမ်းမျှ{ $slot1 }{$average}{ $slot2 }W၊ အလေးချိန်ပေး စွမ်းအား{ $slot3 }{$weighted}{ $slot4 }W
 
 journal.window.body.strava.power.average = စွမ်းအား ပျမ်းမျှ{ $slot1 }{$value}{ $slot2 }W
 
-journal.window.body.strava.power.weighted = အလေးချိန်ပေး တွက်ထားသည့် စွမ်းအား{ $slot1 }{$value}{ $slot2 }W
+journal.window.body.strava.power.weighted = အလေးချိန်ပေး စွမ်းအား{ $slot1 }{$value}{ $slot2 }W
 
 journal.window.body.strava.workout = ကိုယ်လက်လေ့ကျင့်ခန်း
 
-journal.window.body.title.couldn.t.erase.that.workout = အဲဒီကိုယ်လက်လေ့ကျင့်ခန်းကို အပြီးဖျက်မရပါ
+journal.window.body.title.couldn.t.erase.that.workout = ထိုကိုယ်လက်လေ့ကျင့်ခန်းကို အပြီးဖျက်မရပါ
 
 journal.window.body.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
 
-journal.window.body.title.couldn.t.recover.that.workout = အဲဒီကိုယ်လက်လေ့ကျင့်ခန်းကို ပြန်ယူမရပါ
+journal.window.body.title.couldn.t.recover.that.workout = ထိုကိုယ်လက်လေ့ကျင့်ခန်းကို ပြန်ယူမရပါ
 
-journal.window.body.title.delete.this.workout = ဒီကိုယ်လက်လေ့ကျင့်ခန်းကို ဖျက်မလား။
+journal.window.body.title.delete.this.workout = ဤကိုယ်လက်လေ့ကျင့်ခန်းကို ဖျက်မည်လား။
 
-journal.window.body.title.erase.this.workout.now = ဒီကိုယ်လက်လေ့ကျင့်ခန်းကို အခု အပြီးဖျက်မလား။
+journal.window.body.title.erase.this.workout.now = ဤကိုယ်လက်လေ့ကျင့်ခန်းကို ယခု အပြီးဖျက်မည်လား။
 
 journal.window.body.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
@@ -864,21 +864,21 @@ journal.window.body.title.workout.recovered = ကိုယ်လက်လေ့�
 
 journal.window.body.title.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
-journal.window.body.visible.text.nothing.for.this.day = ဒီရက်အတွက် ဘာမှ မရှိပါ။
+journal.window.body.visible.text.nothing.for.this.day = ဤရက်အတွက် ဘာမှ မရှိပါ။
 
-journal.window.body.visible.text.part.of.this.day.couldn.t = ဒီရက်၏ အချက်အလက် တချို့ကို ဖတ်မရပါ။
+journal.window.body.visible.text.part.of.this.day.couldn.t = ဤရက်၏ အချက်အလက် အချို့ကို ဖတ်မရပါ။
 
 journal.window.body.visible.text.strava = · Strava
 
 journal.window.body.visible.text.strava.variant2 = Strava
 
-journal.window.body.window.explanation.your.body.brought.into.your.journal = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်တွေ ဂျာနယ်ထဲမှာ။
+journal.window.body.window.explanation.your.body.brought.into.your.journal = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များ ဂျာနယ်ထဲတွင်။
 
 journal.window.body.window.state.text.loading.body.data = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ဖွင့်နေသည်…
 
 journal.window.body.window.state.text.loading.body.day = ရက်အလိုက် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ဖွင့်နေသည်…
 
-journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = Strava မှ ဒေါင်းလုဒ်ဖိုင်ကို ထပ်ထည့်လျှင် ဒီကိုယ်လက်လေ့ကျင့်ခန်း ပြန်ဝင်လာမည်။ ဖျောက်ထားသည့်ရက်က ထပ်ထည့်သွင်းလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
+journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = Strava မှ ဒေါင်းလုဒ်ဖိုင်ကို ထပ်ထည့်လျှင် ဤကိုယ်လက်လေ့ကျင့်ခန်း ပြန်ဝင်လာမည်။ ဖျောက်ထားသည့်ရက်က ထပ်ထည့်သွင်းလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
 journal.window.body.workout.copy.back.back = နောက်သို့
 
@@ -892,13 +892,13 @@ journal.window.body.workout.copy.open.trash.open.trash = အမှိုက်�
 
 journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
 journal.window.body.workout.copy.recover.recover = ပြန်လည်ရယူ
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = ဒီကိုယ်လက်လေ့ကျင့်ခန်းမှ လုပ်ထားသည့် ဂျာနယ်ထဲက တခြား လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နဲ့ မှတ်သားထားသည့် အရာများကို မဖျက်ပါ။ အဲဒီထဲမှာ ဒီကိုယ်လက်လေ့ကျင့်ခန်းအကြောင်း ပါနိုင်သေးသည်။
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = ဤကိုယ်လက်လေ့ကျင့်ခန်းမှ ဂျာနယ်ရှိ အခြားလုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားသည့်အရာများကို မဖျက်ပါ။ ယင်းတို့တွင် ယင်းအကြောင်း ပါနိုင်သေးသည်။
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = ဒီကိုယ်လက်လေ့ကျင့်ခန်းမှ လုပ်ထားသည့် ဂျာနယ်ထဲက တခြား လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နဲ့ မှတ်သားထားသည့် အရာများက ရှိရင်းအတိုင်း ရှိမည်။ အဲဒီထဲမှာ ဒီကိုယ်လက်လေ့ကျင့်ခန်းအကြောင်း ပါနိုင်သေးသည်။
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = ဤကိုယ်လက်လေ့ကျင့်ခန်းမှ ဂျာနယ်ရှိ အခြားလုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားသည့်အရာများ ရှိမြဲ ရှိမည်။ ယင်းတို့တွင် ယင်းအကြောင်း ပါနိုင်သေးသည်။
 
 journal.window.body.workout.delete.name = { $workout_name } ကို ဖျက်
 
@@ -962,11 +962,11 @@ journal.window.calendar.note.when.time = အချိန် — { $date }၊ { $
 
 journal.window.calendar.note.when.time.zoned = အချိန် — { $date }၊ { $time } ({ $zone })
 
-journal.window.calendar.note.where = နေရာ: { $location }
+journal.window.calendar.note.where = နေရာ — { $location }
 
 journal.window.chrome.connection.connecting = ချိတ်ဆက်နေသည်…
 
-journal.window.chrome.connection.delayed = လုပ်ဆောင်ချက် တချို့ နောက်ကျနိုင်သည်
+journal.window.chrome.connection.delayed = လုပ်ဆောင်ချက် အချို့ နောက်ကျနိုင်သည်
 
 journal.window.chrome.connection.reconnecting = ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်နေသည်
 
@@ -986,7 +986,7 @@ journal.window.chrome.console.detail.message.label = စာတို
 
 journal.window.chrome.console.detail.stack.label = ထပ်ဆင့်ခေါ်ယူမှုများ
 
-journal.window.chrome.console.empty = ဒီဆက်ရှင်အတွင်း စနစ်စာတို မရှိပါ။
+journal.window.chrome.console.empty = ဤဆက်ရှင်အတွင်း စနစ်စာတို မရှိပါ။
 
 journal.window.chrome.console.heading = စနစ်စာတိုများ
 
@@ -994,11 +994,11 @@ journal.window.chrome.console.link.label = စနစ်စာတိုမျာ�
 
 journal.window.chrome.console.reporting.off = အစီရင်ခံစာ ပေးပို့မှု ပိတ်ထားသည်။
 
-journal.window.chrome.console.summary.load.failed = ဒီစာမျက်နှာ၏ အစိတ်အပိုင်းတစ်ခု ဖွင့်မရပါ။
+journal.window.chrome.console.summary.load.failed = ဤစာမျက်နှာ၏ အစိတ်အပိုင်းတစ်ခု ဖွင့်မရပါ။
 
 journal.window.chrome.console.summary.request.failed = ထိုတောင်းဆိုချက်ကို အပြီးလုပ်၍ မရခဲ့ပါ။
 
-journal.window.chrome.console.summary.unexpected = ဒီစာမျက်နှာမှာ တစ်ခုခု အလုပ်မလုပ်ပါ။
+journal.window.chrome.console.summary.unexpected = ဤစာမျက်နှာတွင် တစ်ခုခု အလုပ်မလုပ်ပါ။
 
 journal.window.chrome.console.tab.all = အားလုံး
 
@@ -1008,11 +1008,11 @@ journal.window.chrome.console.tab.info = အချက်အလက်
 
 journal.window.chrome.console.tab.warnings = သတိပေးချက်များ
 
-journal.window.chrome.day.zones.all = ဒီရက်၏ အချိန်တွေက { $zones } အချိန်ဇုန်အတိုင်း ဖြစ်သည်
+journal.window.chrome.day.zones.all = ဤရက်၏ အချိန်များက { $zones } အချိန်ဇုန်အတိုင်း ဖြစ်သည်
 
-journal.window.chrome.day.zones.part = ဒီရက်၏ အချိန်တချို့က { $zones } အချိန်ဇုန်အတိုင်း ဖြစ်သည်
+journal.window.chrome.day.zones.part = ဤရက်၏ အချိန်အချို့က { $zones } အချိန်ဇုန်အတိုင်း ဖြစ်သည်
 
-journal.window.chrome.log.read.failed = အဲဒီဖြစ်စဉ်မှတ်တမ်းကို ဖတ်မရပါ။ ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.chrome.log.read.failed = ထိုဖြစ်စဉ်မှတ်တမ်းကို ဖတ်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.chrome.reload.hint = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
@@ -1022,27 +1022,27 @@ journal.window.chrome.report.action.send = အကူအညီစာမျက်�
 
 journal.window.chrome.report.app.label = အက်ပ်
 
-journal.window.chrome.report.button.label = ဒီပြဿနာကို တင်ပြ
+journal.window.chrome.report.button.label = ဤပြဿနာကို တင်ပြ
 
-journal.window.chrome.report.default.subject = convey အမှား
+journal.window.chrome.report.default.subject = မျက်နှာပြင်အမှား
 
 journal.window.chrome.report.error.code.label = အမှားကုဒ်
 
-journal.window.chrome.report.privacy.note = အကူအညီဝဘ်ဆိုက်က ဖောင်ကို မပို့မချင်း ဒီဂျာနယ်ထဲက ဘာမှ အပြင်ကို မပို့ပါ။
+journal.window.chrome.report.privacy.note = အကူအညီဝဘ်ဆိုက်က ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲက ဘာမှ အပြင်ကို မပို့ပါ။
 
 journal.window.chrome.report.recent.label = လတ်တလော အမှားမှတ်တမ်းများ
 
 journal.window.chrome.report.route.label = လမ်းကြောင်း
 
-journal.window.chrome.report.title = ဒီအစီရင်ခံစာကို ပြန်စစ်ပါ
+journal.window.chrome.report.title = ဤအစီရင်ခံစာကို ပြန်စစ်ပါ
 
 journal.window.chrome.retry = ထပ်စမ်းပါ
 
-journal.window.chrome.section.error = ဒီအပိုင်းကို ဖွင့်မရပါ
+journal.window.chrome.section.error = ဤအပိုင်းကို ဖွင့်မရပါ
 
 journal.window.chrome.still.working = လုပ်ဆောင်နေဆဲ…
 
-journal.window.chrome.unknown.error = တစ်ခုခု မှားသွားသည်။ ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.chrome.unknown.error = အမှားတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.chrome.view.document.title = { $view ->
     [agents] အေးဂျင့်များ - journal
@@ -1120,23 +1120,23 @@ journal.window.content.activity.field.facet = - ကဏ္ဍ — { $value }
 
 journal.window.content.activity.field.kind = - အမျိုးအစား — { $value }
 
-journal.window.content.activity.field.level = - နောက်ဆုံး ပါဝင်ခဲ့သည့် အပိုင်းအဆင့် — { $value }
+journal.window.content.activity.field.level = - နောက်ဆုံး သက်ဆိုင်ခဲ့သည့် အပိုင်းအဆင့် — { $value }
 
 journal.window.content.activity.field.time = - အချိန် — { $value }
 
 journal.window.content.activity.hidden = - ဖျောက်ထားသည်
 
-journal.window.content.activity.omitted = ဒီလုပ်ဆောင်ချက်နဲ့အတူ သိမ်းထားသမျှ ဒီထည့်သွင်းချက်မှာ မဆံ့ပါ။ လုပ်ဆောင်ချက်မှတ်တမ်း အပြည့်အစုံမှာ အားလုံး ရှိသည်။
+journal.window.content.activity.omitted = ဤလုပ်ဆောင်ချက်နှင့်အတူ သိမ်းထားသမျှ ဤထည့်သွင်းချက်တွင် မဆံ့ပါ။ လုပ်ဆောင်ချက်မှတ်တမ်း အပြည့်အစုံတွင် အားလုံး ရှိသည်။
 
 journal.window.content.activity.role.attendee = - တက်ရောက်သူများ — { $names }
 
-journal.window.content.activity.role.heard = - စကားဝိုင်းထဲမှာ — { $names }
+journal.window.content.activity.role.heard = - စကားဝိုင်းထဲတွင် — { $names }
 
 journal.window.content.activity.role.mentioned = - ဖော်ပြခံရသူများ — { $names }
 
 journal.window.content.activity.role.other = - ပါဝင်မှု — { $names }
 
-journal.window.content.activity.role.visible = - မျက်နှာပြင်ပေါ်မှာ — { $names }
+journal.window.content.activity.role.visible = - မျက်နှာပြင်ပေါ်တွင် — { $names }
 
 journal.window.content.activity.saved.relation = သိမ်းထားသည့် ဆက်စပ်မှု — { $value }
 
@@ -1238,7 +1238,7 @@ journal.window.content.desktop.activity.field.window = တာမီနယ် ဝ
 
 journal.window.content.desktop.activity.heading = ဒက်စတော့ အသုံးပြုမှု
 
-journal.window.content.document.absent = ဒီစာရွက်စာတမ်းမှာ ဖော်ပြမထားပါ
+journal.window.content.document.absent = ဤစာရွက်စာတမ်းတွင် ဖော်ပြမထားပါ
 
 journal.window.content.document.asset.unnamed = အမည်မရှိသည့် ပိုင်ဆိုင်မှု
 
@@ -1346,13 +1346,13 @@ journal.window.content.observation.observed = - { $content } (တွေ့ရှ
 
 journal.window.content.possible.name = ဖြစ်နိုင်သည့် အမည် — { $name }
 
-journal.window.content.protected.video.body = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်မှာ { $duration } ခန့် ပြထားသည်။
+journal.window.content.protected.video.body = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်တွင် { $duration } ခန့် ပြထားသည်။
 
-journal.window.content.protected.video.body.app = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် { $app } ထဲက { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်မှာ { $duration } ခန့် ပြထားသည်။
+journal.window.content.protected.video.body.app = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် { $app } ထဲက { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်တွင် { $duration } ခန့် ပြထားသည်။
 
-journal.window.content.protected.video.body.app.title = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် { $app } ထဲက "{ $title }" အမည်ရှိ { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်မှာ { $duration } ခန့် ပြထားသည်။
+journal.window.content.protected.video.body.app.title = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် { $app } ထဲက "{ $title }" အမည်ရှိ { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်တွင် { $duration } ခန့် ပြထားသည်။
 
-journal.window.content.protected.video.body.title = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် "{ $title }" အမည်ရှိ { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်မှာ { $duration } ခန့် ပြထားသည်။
+journal.window.content.protected.video.body.title = မျက်နှာပြင်နှင့် အသံ လက်ခံရရှိမှုကို ခေတ္တရပ်ထားစဉ် "{ $title }" အမည်ရှိ { $service } ဝင်းဒိုးကို မျက်နှာပြင်ပေါ်တွင် { $duration } ခန့် ပြထားသည်။
 
 journal.window.content.protected.video.heading = ## ကာကွယ်ထားသည့် ဗီဒီယို — { $service }
 
@@ -1414,9 +1414,9 @@ journal.window.content.workout.name.default = ကိုယ်လက်လေ့�
 
 journal.window.content.workout.power.avg = စွမ်းအား ပျမ်းမျှ { $avg } W
 
-journal.window.content.workout.power.avg.weighted = စွမ်းအား ပျမ်းမျှ { $avg } W၊ အလေးချိန်ပေးတွက်ချက်မှု { $weighted } W
+journal.window.content.workout.power.avg.weighted = စွမ်းအား ပျမ်းမျှ { $avg } W၊ အလေးချိန်ပေး စွမ်းအား { $weighted } W
 
-journal.window.content.workout.power.weighted = အလေးချိန်ပေး တွက်ထားသည့် စွမ်းအား { $weighted } W
+journal.window.content.workout.power.weighted = အလေးချိန်ပေး စွမ်းအား { $weighted } W
 
 journal.window.content.workout.recorded = Strava မှတ်တမ်းအတိုင်း — { $details }
 
@@ -1426,13 +1426,13 @@ journal.window.home.accessible.name.days.of.the.week = တစ်ပတ်၏ ရ
 
 journal.window.home.accessible.name.originals.pages = မူရင်းများ၏ စာမျက်နှာများ
 
-journal.window.home.accessible.name.which.day = ဘယ်ရက်လဲ
+journal.window.home.accessible.name.which.day = မည်သည့်ရက်နည်း
 
-journal.window.home.account.tab.today = ဒီနေ့
+journal.window.home.account.tab.today = ယနေ့
 
 journal.window.home.account.tab.yesterday = မနေ့က
 
-journal.window.home.action.all.of.todays.activities = ဒီနေ့ လုပ်ဆောင်ချက်အားလုံး →
+journal.window.home.action.all.of.todays.activities = ယနေ့ လုပ်ဆောင်ချက်အားလုံး →
 
 journal.window.home.action.all.of.yesterdays.activities = မနေ့က လုပ်ဆောင်ချက်အားလုံး
 
@@ -1446,7 +1446,7 @@ journal.window.home.action.open.experiences = အတွေ့အကြုံမ�
 
 journal.window.home.action.open.it = ဖွင့် →
 
-journal.window.home.action.open.your.week = ဒီအပတ်ကို ဖွင့် →
+journal.window.home.action.open.your.week = ဤအပတ်ကို ဖွင့် →
 
 journal.window.home.action.see.health = စနစ်ကျန်းမာရေး ကြည့် →
 
@@ -1501,7 +1501,7 @@ journal.window.home.activity.source.watch.named = လက်ပတ်နာရီ
 journal.window.home.activity.title.fallback = ခေါင်းစဉ်မဲ့ လုပ်ဆောင်ချက်
 
 journal.window.home.attention.agent.errors.count = { $quantity ->
-   *[other] ဒီနေ့ အေးဂျင့်အမှား { $count } ခု ရှိသည်။ ဘာဖြစ်လဲ မေးပါ
+   *[other] ယနေ့ အေးဂျင့်အမှား { $count } ခု ရှိသည်။ မည်သို့ဖြစ်သည်ကို မေးပါ
 }
 
 journal.window.home.attention.heading = လုပ်ပေးရန် စောင့်နေသည်
@@ -1561,7 +1561,7 @@ journal.window.home.briefing.late.hour.count = { $quantity ->
    *[other] { $hours } နာရီ နောက်ကျနေသည်။
 }
 
-journal.window.home.briefing.written.timestamp = { $written_at } မှာ ရေးထားသည်
+journal.window.home.briefing.written.timestamp = { $written_at } တွင် ရေးထားသည်
 
 journal.window.home.button.label.show.all = အားလုံးပြ →
 
@@ -1573,14 +1573,14 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = "{ $label }" ဟု အသံမှ စာသားပြောင်းထားသည်
 
-journal.window.home.connections.horizon.day = တစ်နေရာတည်းမှာ ရှိခဲ့သည့် အချိန်ကို အခြေခံသော ဆက်စပ်မှုတွေက { $day } အထိပဲ ပြန်ကြည့်နိုင်သည်။
+journal.window.home.connections.horizon.day = တစ်နေရာတည်းတွင် ရှိခဲ့သည့် အချိန်ကို အခြေခံသော ဆက်စပ်မှုများကို { $day } အထိသာ ပြန်ကြည့်နိုင်သည်။
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
-   *[other] အရင် { $earlier_days } ရက်က ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။ အဲဒီရက်တွေအတွက် ဆက်စပ်မှုတွေ မဖော်ထုတ်ရသေးပါ။
+   *[other] ယခင် { $earlier_days } ရက်သည် ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ ထိုရက်များအတွက် ဆက်စပ်မှုများ မဖော်ထုတ်ရသေးပါ။
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->
-   *[other] ဂျာနယ်မှာ ဖော်ပြထားသည့် အမည် { $count } ခု
+   *[other] ဂျာနယ်တွင် ဖော်ပြထားသည့် အမည် { $count } ခု
 }
 
 journal.window.home.connections.moments.count = { $quantity ->
@@ -1617,11 +1617,11 @@ journal.window.home.device.last.added.week = { $quantity ->
 
 journal.window.home.device.paired = { $name }{ $slot1 }ပေါ်က solstone အက်ပ်ကို{ $slot2 }တွဲချိတ်ထားသည်။
 
-journal.window.home.device.paired.awaiting = { $name }{ $slot1 }ပေါ်က solstone အက်ပ်ကို{ $slot2 }တွဲချိတ်ထားသည်။ အက်ပ်နဲ့ မျှဝေသမျှ ဂျာနယ်ထဲ 5 မိနစ်ခန့် တစ်ကြိမ် ရောက်လာသည်။
+journal.window.home.device.paired.awaiting = { $name }{ $slot1 }ပေါ်က solstone အက်ပ်ကို{ $slot2 }တွဲချိတ်ထားသည်။ အက်ပ်နှင့် မျှဝေသမျှ ဂျာနယ်ထဲ 5 မိနစ်ခန့် တစ်ကြိမ် ရောက်လာသည်။
 
 journal.window.home.disclosure.label.review.originals = မူရင်းများ စစ်ဆေး
 
-journal.window.home.disclosure.label.what.this.summary.covers = ဒီအနှစ်ချုပ်မှာ ပါဝင်သည့်အရာများ
+journal.window.home.disclosure.label.what.this.summary.covers = ဤအနှစ်ချုပ်တွင် ပါဝင်သည့်အရာများ
 
 journal.window.home.download.speech.progress = စကားသံမော်ဒယ် ဒေါင်းလုဒ်လုပ်နေသည် · { $total_gb } GB အနက် { $downloaded_gb } GB
 
@@ -1658,44 +1658,44 @@ journal.window.home.health.no.eligible.headline = လောလောဆယ် �
 journal.window.home.health.not.yet.active.headline = solstone အက်ပ်က ဂျာနယ်ထဲ ထည့်နေသည်။
 
 journal.window.home.health.quiet.devices = { $quantity ->
-       *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက ဘာမှ မထည့်ခဲ့ပါ: { $devices }။
-    }
+   *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက ဘာမှ မထည့်ခဲ့ပါ — { $devices }။
+}
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } ရက် ရှိပြီ။
+   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } ရက် ရှိပြီ။
 }
 
 journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } နာရီ ရှိပြီ။
+   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } နာရီ ရှိပြီ။
 }
 
-journal.window.home.health.quiet.elapsed.just.now = { $device } က ဂျာနယ်ထဲ အခုလေးတင် နောက်ဆုံး ထည့်ခဲ့သည်။
+journal.window.home.health.quiet.elapsed.just.now = { $device } က ဂျာနယ်ထဲ ခုနက နောက်ဆုံး ထည့်ခဲ့သည်။
 
 journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } မိနစ် ရှိပြီ။
+   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } မိနစ် ရှိပြီ။
 }
 
 journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } လ ရှိပြီ။
+   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } လ ရှိပြီ။
 }
 
 journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } စက္ကန့် ရှိပြီ။
+   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } စက္ကန့် ရှိပြီ။
 }
 
 journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်တာ { $count } ပတ် ရှိပြီ။
+   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } ပတ် ရှိပြီ။
 }
 
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }က ဂျာနယ်ထဲ မထည့်တာ ကြာပြီ။
+journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }က ဂျာနယ်ထဲ မထည့်သည်မှာ ကြာပြီ။
 
 journal.window.home.health.ready = အားလုံး အလုပ်လုပ်နေသည်
 
 journal.window.home.health.residue.headline = လောလောဆယ် စစ်ဆေးရန် မလိုပါ။
 
-journal.window.home.health.unavailable.headline = လောလောဆယ် စက်တွေ၏ အခြေအနေကို အတိအကျ မသိရပါ။
+journal.window.home.health.unavailable.headline = လောလောဆယ် စက်များ၏ အခြေအနေကို အတိအကျ မသိရပါ။
 
-journal.window.home.health.unnamed.idle.issue = စက်တစ်လုံးပေါ်က solstone အက်ပ်က ဂျာနယ်ထဲ ဘာမှ မထည့်တာ ကြာပြီ။
+journal.window.home.health.unnamed.idle.issue = စက်တစ်လုံးပေါ်ရှိ solstone အက်ပ်က ဂျာနယ်ထဲ ဘာမှ မထည့်သည်မှာ ကြာပြီ။
 
 journal.window.home.health.upload.devices = { $quantity ->
    *[other] စက် { $count } လုံးမှ ပို့သည့် အချက်အလက်ကို ဂျာနယ်က လက်မခံနိုင်ပါ — { $devices }။
@@ -1718,7 +1718,7 @@ journal.window.home.held.segment.safety.check = ဘေးကင်းမှု �
 journal.window.home.held.weekly.safety.check = ဘေးကင်းမှု စစ်ဆေးရန် အပတ်စဉ် ပြန်သုံးသပ်မှုကို ဆိုင်းထားသည်။
 
 journal.window.home.integrity.incomplete.days = { $quantity ->
-   *[other] ဒေတာ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးမှုက ရက် { $total } အနက် { $checked } ရက်မှာ ရပ်သွားသည်။
+   *[other] ဒေတာ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးမှုက ရက် { $total } အနက် { $checked } ရက်တွင် ရပ်သွားသည်။
 }
 
 journal.window.home.integrity.incomplete.unreadable = { $quantity ->
@@ -1726,7 +1726,7 @@ journal.window.home.integrity.incomplete.unreadable = { $quantity ->
 }
 
 journal.window.home.integrity.issue.checksum.mismatch = { $quantity ->
-   *[other] သိုလှောင်ဒရိုက်ပေါ်က မူရင်းဖိုင် { $count } ခု ပြောင်းလဲနေသည်။
+   *[other] ဒစ်ခ်ပေါ်ရှိ မူရင်းဖိုင် { $count } ခု ပြောင်းလဲနေသည်။
 }
 
 journal.window.home.integrity.issue.damaged.core = { $quantity ->
@@ -1734,15 +1734,15 @@ journal.window.home.integrity.issue.damaged.core = { $quantity ->
 }
 
 journal.window.home.integrity.issue.damaged.transcript = { $quantity ->
-   *[other] သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် ဖြစ်စဉ်မှတ်တမ်းဖိုင် { $count } ခုမှာ ပျက်စီးသည့် စာကြောင်းတွေ ရှိသည်။
+   *[other] သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် ဖြစ်စဉ်မှတ်တမ်းဖိုင် { $count } ခုတွင် ပျက်စီးသည့် စာကြောင်းများ ရှိသည်။
 }
 
-journal.window.home.integrity.issue.heal.recurrence = ဒီအပတ် ဂျာနယ်က သူ့ကိုယ်သူ တစ်ကြိမ်ထက်ပိုပြီး ပြင်ခဲ့ရသည်။
+journal.window.home.integrity.issue.heal.recurrence = ဤအပတ် ဂျာနယ်က သူ့ကိုယ်သူ တစ်ကြိမ်ထက်ပိုပြီး ပြင်ခဲ့ရသည်။
 
-journal.window.home.integrity.issue.low.disk = ဂျာနယ် သိမ်းထားရာ နေရာမှာ သိုလှောင်စရာ နည်းလာသည်။
+journal.window.home.integrity.issue.low.disk = ဂျာနယ် သိမ်းထားရာ နေရာတွင် သိုလှောင်စရာ နည်းလာသည်။
 
 journal.window.home.integrity.issue.missing.original = { $quantity ->
-   *[other] အပိုင်း { $count } ခုမှာ မူရင်းဖိုင်တွေ ပျောက်နေပြီး ဖျက်ထားကြောင်း မှတ်တမ်းမရှိပါ။
+   *[other] အပိုင်း { $count } ခုတွင် မူရင်းဖိုင်များ ပျောက်နေပြီး ဖျက်ထားကြောင်း မှတ်တမ်းမရှိပါ။
 }
 
 journal.window.home.integrity.issue.quarantined.ingest = { $quantity ->
@@ -1757,21 +1757,21 @@ journal.window.home.integrity.issue.search.edges.failed = ရှာဖွေမ�
 
 journal.window.home.integrity.issue.search.newer.generation = ရှာဖွေမှု အပ်ဒိတ်လုပ်ရန် ဂျာနယ် ဗားရှင်းအသစ် လိုသည်။
 
-journal.window.home.integrity.issue.search.prune.guarded = ရှာဖွေမှုမှာ ဖယ်ရှားထားသည့် ရက်တွေအတွက် ထည့်သွင်းချက်တွေ ကျန်နေသေးသည်။
+journal.window.home.integrity.issue.search.prune.guarded = ရှာဖွေမှုတွင် ဖယ်ရှားထားသည့် ရက်များအတွက် ထည့်သွင်းချက်များ ကျန်နေသေးသည်။
 
-journal.window.home.integrity.issue.search.repeated.rebuild = ဒီအပတ် ရှာဖွေမှုစနစ်က သူ့ကိုယ်သူ တစ်ကြိမ်ထက်ပိုပြီး ပြန်တည်ဆောက်ခဲ့ရသည်။
+journal.window.home.integrity.issue.search.repeated.rebuild = ဤအပတ် ရှာဖွေမှုစနစ်က သူ့ကိုယ်သူ တစ်ကြိမ်ထက်ပိုပြီး ပြန်တည်ဆောက်ခဲ့ရသည်။
 
 journal.window.home.integrity.issue.zero.byte = { $quantity ->
-   *[other] သိုလှောင်ဒရိုက်ပေါ်က မူရင်းဖိုင် { $count } ခု အလွတ်ဖြစ်နေသည်။
+   *[other] ဒစ်ခ်ပေါ်ရှိ မူရင်းဖိုင် { $count } ခု ဗလာ ဖြစ်နေသည်။
 }
 
-journal.window.home.integrity.not.checked.yet = ဒေတာ ပြည့်စုံမှန်ကန်မှု မစစ်ရသေးပါ။
+journal.window.home.integrity.not.checked.yet = ဒေတာ ပြည့်စုံမှန်ကန်မှု မစစ်ဆေးရသေးပါ။
 
 journal.window.home.integrity.unavailable = နောက်ဆုံး ဒေတာ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက်ကို ဖတ်မရပါ။
 
 journal.window.home.link.label.all.connections = ဆက်စပ်မှုအားလုံး →
 
-journal.window.home.link.label.cancel.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာမှာ ပယ်ဖျက် →
+journal.window.home.link.label.cancel.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာတွင် ပယ်ဖျက် →
 
 journal.window.home.link.label.check.journal.status = ဂျာနယ် အခြေအနေ စစ်ဆေး →
 
@@ -1779,27 +1779,27 @@ journal.window.home.link.label.check.system.health = စနစ်ကျန်း
 
 journal.window.home.link.label.health = စနစ်ကျန်းမာရေး →
 
-journal.window.home.link.label.name.voices.in.speakers = ပြောသူများ စာမျက်နှာမှာ အသံတွေကို အမည်ပေး →
+journal.window.home.link.label.name.voices.in.speakers = ပြောသူများ စာမျက်နှာတွင် အသံများကို အမည်ပေး →
 
-journal.window.home.link.label.other.agents.and.pairing.codes = တခြား အေးဂျင့်များနှင့် တွဲချိတ်ကုဒ်များ →
+journal.window.home.link.label.other.agents.and.pairing.codes = အခြား အေးဂျင့်များနှင့် တွဲချိတ်ကုဒ်များ →
 
 journal.window.home.link.label.pair.a.device = စက် တွဲချိတ် →
 
-journal.window.home.link.label.try.again.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာမှာ ထပ်စမ်း →
+journal.window.home.link.label.try.again.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာတွင် ထပ်စမ်း →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-   *[other] ဒီတစ်စုမှာ စီမံလုပ်ဆောင်ပြီးသည့် အပိုင်း { $batch_segments } ခုအနက် { $processed_segments } ခုနှင့် { $activity_quantity ->
+   *[other] ဤတစ်စုတွင် စီမံလုပ်ဆောင်ပြီးသည့် အပိုင်း { $batch_segments } ခုအနက် { $processed_segments } ခုနှင့် { $activity_quantity ->
        *[other] လုပ်ဆောင်ချက် ထည့်သွင်းချက်
     } { $batch_activities } ခုအနက် { $processed_activities } ခုကို အခြေခံထားသည်။
 }
 
-journal.window.home.narrative.coverage.clock = ဒါက စီမံလုပ်ဆောင်သည့် အချိန်ဖြစ်ပြီး လုပ်ဆောင်ချက် ဖြစ်ပွားချိန်ကို မပြပါ။
+journal.window.home.narrative.coverage.clock = ဤသည်မှာ စီမံလုပ်ဆောင်သည့် အချိန်ဖြစ်ပြီး လုပ်ဆောင်ချက် ဖြစ်ပွားချိန်ကို မပြပါ။
 
-journal.window.home.narrative.coverage.overlap = ထည့်သွင်းချက်တွေ ထပ်နိုင်သည်။ ဒါက တစ်နေ့လုံး၏ အနှစ်ချုပ် မဟုတ်ပါ။
+journal.window.home.narrative.coverage.overlap = ထည့်သွင်းချက်များ ထပ်နိုင်သည်။ ဤသည်မှာ တစ်နေ့လုံး၏ အနှစ်ချုပ် မဟုတ်ပါ။
 
-journal.window.home.narrative.coverage.started = စီမံလုပ်ဆောင်သည့် ကာလက { $start_time } မှာ စသည်။
+journal.window.home.narrative.coverage.started = စီမံလုပ်ဆောင်သည့် ကာလက { $start_time } တွင် စသည်။
 
-journal.window.home.narrative.updated.timestamp = { $updated_at } မှာ အပ်ဒိတ်လုပ်ထားသည်
+journal.window.home.narrative.updated.timestamp = { $updated_at } တွင် အပ်ဒိတ်လုပ်ထားသည်
 
 journal.window.home.needs.device.one = { $name }{ $slot1 }မှ အချက်အလက် ဂျာနယ်ထဲ မရောက်ပါ။
 
@@ -1815,21 +1815,21 @@ journal.window.home.needs.devices.unnamed.count = { $quantity ->
    *[other] အမည်မရှိသော စက် { $count } လုံး
 }
 
-journal.window.home.needs.sources.failing = စက်တစ်လုံးပေါ်က solstone အက်ပ်က{ $slot1 }{ $sources }{ $slot2 }ကို ဂျာနယ်ထဲ ထည့်ရာမှာ အခက်အခဲ ရှိနေသည်။
+journal.window.home.needs.sources.failing = စက်တစ်လုံးပေါ်က solstone အက်ပ်က{ $slot1 }{ $sources }{ $slot2 }ကို ဂျာနယ်ထဲ ထည့်ရာတွင် အခက်အခဲ ရှိနေသည်။
 
-journal.window.home.needs.voice.candidate.ready = ဂျာနယ်က ကိုယ်ပိုင်အသံကို တွေ့ထားတာ ဖြစ်နိုင်သည်။ နမူနာတချို့ကို ဖွင့်နားထောင်ပြီး ကိုယ့်အသံ ဟုတ်မဟုတ် ဖြေပါ။
+journal.window.home.needs.voice.candidate.ready = ဂျာနယ်သည် ကိုယ်ပိုင်အသံကို တွေ့ရှိထားခြင်း ဖြစ်နိုင်သည်။ နမူနာအချို့ကို ဖွင့်၍ မိမိအသံ ဟုတ်မဟုတ် ဖြေပါ။
 
-journal.window.home.needs.voice.damaged = သိမ်းထားသည့် အသံကို ဖတ်မရပါ။ ပြောသူများ စာမျက်နှာမှာ ဖယ်ရှားပြီး ပြန်သင်ပေးပါ။
+journal.window.home.needs.voice.damaged = သိမ်းထားသည့် အသံကို ဖတ်မရပါ။ ပြောသူများ စာမျက်နှာတွင် ဖယ်ရှားပြီး ပြန်သင်ပေးပါ။
 
-journal.window.home.needs.voice.declined.template = ကိုယ်ပိုင်အသံကို စီစဉ်သတ်မှတ်မထားသေးပါ။{ $slot1 }{ $date } နောက်ပိုင်း ဂျာနယ်က ပြန်ရှာမည်။ အခုလည်း သင်ပေးနိုင်သည်။
+journal.window.home.needs.voice.declined.template = ကိုယ်ပိုင်အသံကို စီစဉ်သတ်မှတ်မထားသေးပါ။{ $slot1 }{ $date } နောက်ပိုင်း ဂျာနယ်က ပြန်ရှာမည်။ ယခုလည်း သင်ပေးနိုင်သည်။
 
-journal.window.home.needs.voice.needs.more.audio = ကိုယ်ပိုင်အသံကို စီစဉ်သတ်မှတ်မထားသေးပါ။ ဂျာနယ်က နေ့တိုင်း ရှာမည်။ အခုလည်း သင်ပေးနိုင်သည်။
+journal.window.home.needs.voice.needs.more.audio = ကိုယ်ပိုင်အသံကို စီစဉ်သတ်မှတ်မထားသေးပါ။ ဂျာနယ်က နေ့တိုင်း ရှာမည်။ ယခုလည်း သင်ပေးနိုင်သည်။
 
 journal.window.home.needs.voice.next.look.date = { $month }{ $slot1 }{ $day } ရက်၊{ $slot2 }{ $weekday }
 
-journal.window.home.needs.voice.too.short.or.mixed = ကိုယ်ပိုင်အသံကို စီစဉ်သတ်မှတ်မထားသေးပါ။ ပြောထားတာ အများစုက တိုလွန်းသည် သို့မဟုတ် တခြားအသံတွေနဲ့ ရောနေသည်။ သင်ပေးတာက ပိုအဆင်ပြေမည်။
+journal.window.home.needs.voice.too.short.or.mixed = ကိုယ်ပိုင်အသံကို စီစဉ်သတ်မှတ်မထားသေးပါ။ ပြောထားချက် အများစုသည် တိုလွန်းသည် သို့မဟုတ် အခြားအသံများနှင့် ရောနေသည်။ သင်ပေးခြင်းက ပိုအဆင်ပြေမည်။
 
-journal.window.home.needs.voice.unusable = ရှိထားသည့် အသံနဲ့ စီစဉ်သတ်မှတ်လို့ မရပါ။ ပြောသူများ စာမျက်နှာမှာ သင်ပေးပါ။
+journal.window.home.needs.voice.unusable = ရှိထားသည့် အသံဖြင့် စီစဉ်သတ်မှတ်၍ မရပါ။ ပြောသူများ စာမျက်နှာတွင် သင်ပေးပါ။
 
 journal.window.home.night.briefing.not.written = မနေ့က အကြောင်း မရေးထားပါ။
 
@@ -1861,15 +1861,15 @@ journal.window.home.night.gap.runs.lost.documents = { $quantity ->
    *[other] စာရွက်စာတမ်း လုပ်ဆောင်မှု { $count } ခု မစနိုင်ပါ။
 }
 
-journal.window.home.night.notes.not.written = မနေ့က မှတ်စုတွေ အကုန် မရေးခဲ့ပါ။
+journal.window.home.night.notes.not.written = မနေ့က မှတ်စုအားလုံးကို အပြည့်အစုံ မရေးခဲ့ပါ။
 
-journal.window.home.night.processing.did.not.finish = ညတွင်း စီမံလုပ်ဆောင်မှု တချို့ မပြီးပါ။
+journal.window.home.night.processing.did.not.finish = ညတွင်း စီမံလုပ်ဆောင်မှု အချို့ မပြီးပါ။
 
 journal.window.home.night.review.did.not.finish = ညတွင်း ပြန်သုံးသပ်မှု မပြီးပါ။
 
 journal.window.home.night.status.unavailable = မနေ့က စီမံလုပ်ဆောင်မှု အခြေအနေကို မသိရပါ။
 
-journal.window.home.night.work.did.not.finish = ညတွင်းအလုပ် တချို့ မပြီးပါ။
+journal.window.home.night.work.did.not.finish = ညတွင်းအလုပ် အချို့ မပြီးပါ။
 
 journal.window.home.originals.bulk.limit = တစ်ကြိမ်လျှင် { $selection_limit } ခုအထိ ရွေးပါ။ ဘာမှ မဖျက်ပါ။
 
@@ -1877,24 +1877,24 @@ journal.window.home.originals.bulk.selection.count = { $quantity ->
    *[other] { $selected_count } ခု ရွေးထားသည်
 }
 
-journal.window.home.originals.bulk.selection.over.cap = { $selected_count } ခု ရွေးထားသည်။ တစ်ကြိမ်မှာ { $selection_limit } ခုအထိ လုပ်ဆောင်နိုင်သည်။
+journal.window.home.originals.bulk.selection.over.cap = { $selected_count } ခု ရွေးထားသည်။ တစ်ကြိမ်တွင် { $selection_limit } ခုအထိ လုပ်ဆောင်နိုင်သည်။
 
 journal.window.home.originals.card.page.total = { $quantity ->
-   *[other] ဒီစာမျက်နှာမှာ မူရင်းဖိုင် { $original_count } ခု · { $size }
+   *[other] ဤစာမျက်နှာတွင် မူရင်းဖိုင် { $original_count } ခု · { $size }
 }
 
-journal.window.home.originals.confirm.bulk.delete.first = ဒီလုပ်ဆောင်မှုက မူရင်းဖိုင် { $original_count } ခုကို ဖျက်မည်။
+journal.window.home.originals.confirm.bulk.delete.first = ဤလုပ်ဆောင်မှုက မူရင်းဖိုင် { $original_count } ခုကို ဖျက်မည်။
 
-journal.window.home.originals.confirm.bulk.delete.third = တခြား ဘာမှ အတူ မဖျက်ပါ။
+journal.window.home.originals.confirm.bulk.delete.third = အခြား ဘာမှ အတူ မဖျက်ပါ။
 
-journal.window.home.originals.confirm.bulk.trash.third = အမှိုက်ပုံးထဲမှာ ထားပြီးနောက် အပြီးဖျက်မည်။ အဲဒီအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
+journal.window.home.originals.confirm.bulk.trash.third = အမှိုက်ပုံးထဲတွင် ထားပြီးနောက် အပြီးဖျက်မည်။ ထိုအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.first = ဒီလုပ်ဆောင်မှုက မူရင်းဖိုင် { $original_count } ခုကို အမှိုက်ပုံးထဲ ရွှေ့မည်။
+journal.window.home.originals.confirm.bulk.trash.until.erase.first = ဤလုပ်ဆောင်မှုက မူရင်းဖိုင် { $original_count } ခုကို အမှိုက်ပုံးထဲ ရွှေ့မည်။
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = အဲဒီအချိန်အထိ ပြန်ယူနိုင်သည်။
+journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
-   *[other] အမှိုက်ပုံးက { $retention_days } ရက်ကြာလျှင် ဖိုင်တွေကို အပြီးဖျက်မည်။ အဲဒီအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
+   *[other] အမှိုက်ပုံးက { $retention_days } ရက်ကြာလျှင် ဖိုင်များကို အပြီးဖျက်မည်။ ထိုအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
 journal.window.home.originals.confirm.delete.action = { $quantity ->
@@ -1906,43 +1906,43 @@ journal.window.home.originals.confirm.delete.default.stream.first = { $quantity 
 }
 
 journal.window.home.originals.confirm.delete.heading = { $quantity ->
-   *[other] ဒီမူရင်းဖိုင်တွေကို ဖျက်မလား။
+   *[other] ဤမူရင်းဖိုင်များကို ဖျက်မည်လား။
 }
 
 journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
    *[other] { $date_and_time } · { $stream_name } မှ မူရင်းဖိုင် { $original_count } ခုကို ဖျက်မည်။
 }
 
-journal.window.home.originals.confirm.delete.named.stream.fourth = ပြန်ပြင်လို့ မရပါ။
+journal.window.home.originals.confirm.delete.named.stream.fourth = ပြန်ပြင်၍ မရပါ။
 
-journal.window.home.originals.confirm.delete.named.stream.second = အရန်မိတ္တူမှာ မိတ္တူတစ်ခု ရှိသည်။ အဲဒါကို ဒီကနေ စစ်ကြည့်လို့ မရပါ။
+journal.window.home.originals.confirm.delete.named.stream.second = အရန်မိတ္တူတွင် မိတ္တူတစ်ခု ရှိသည်။ ယင်းကို ဤနေရာမှ စစ်ကြည့်၍ မရပါ။
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
-   *[other] တခြား ဘာမှ အတူ မဖျက်ပါ။
+   *[other] အခြား ဘာမှ အတူ မဖျက်ပါ။
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
-   *[other] ဖျက်မည့်ဖိုင်တွေကို အရန်သိမ်းစနစ်က စက်အပြင်မှာ ကူးထားခဲ့သည်။
+   *[other] ဖျက်မည့်ဖိုင်များကို အရန်သိမ်းစနစ်က စက်အပြင်တွင် ကူးထားခဲ့သည်။
 }
 
 journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
-   *[other] ဖျက်ပြီးလျှင် ပြန်ပြင်လို့ မရပါ။
+   *[other] ဖျက်ပြီးလျှင် ပြန်ပြင်၍ မရပါ။
 }
 
-journal.window.home.originals.confirm.mixed.summary = ဒီမူရင်းဖိုင်တွေထဲက { $deleted_count } ခုကို ဖျက်ပြီး { $trashed_count } ခုကို အမှိုက်ပုံးထဲ ရွှေ့မည်။ တခြား ဘာမှ အတူ မဖယ်ရှားပါ။
+journal.window.home.originals.confirm.mixed.summary = ဤမူရင်းဖိုင်များထဲက { $deleted_count } ခုကို ဖျက်ပြီး { $trashed_count } ခုကို အမှိုက်ပုံးထဲ ရွှေ့မည်။ အခြား ဘာမှ အတူ မဖယ်ရှားပါ။
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
-   *[other] ရွှေ့လိုက်သည့် ဖိုင်တွေက အမှိုက်ပုံးထဲမှာ ရှိနေမည်။ အပြီးဖျက်ပြီးလျှင် သိုလှောင်နေရာ ပြန်လွတ်မည်။
+   *[other] ရွှေ့လိုက်သည့် ဖိုင်များက အမှိုက်ပုံးထဲတွင် ရှိနေမည်။ အပြီးဖျက်ပြီးလျှင် သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
-   *[other] အမှိုက်ပုံးထဲ ရွှေ့ထားသည့် ဖိုင်တွေကို { $days_quantity ->
+   *[other] အမှိုက်ပုံးထဲ ရွှေ့ထားသည့် ဖိုင်များကို { $days_quantity ->
        *[other] { $retention_days } ရက်
-    } ကြာလျှင် အပြီးဖျက်မည်။ အဲဒီအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
+    } ကြာလျှင် အပြီးဖျက်မည်။ ထိုအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
-   *[other] အမှိုက်ပုံးထဲမှာ ထားပြီးနောက် အပြီးဖျက်မည်။ အဲဒီအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
+   *[other] အမှိုက်ပုံးထဲတွင် ထားပြီးနောက် အပြီးဖျက်မည်။ ထိုအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
@@ -1954,22 +1954,22 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
-   *[other] အဲဒီအချိန်အထိ ပြန်ယူနိုင်သည်။
+   *[other] ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
    *[other] အမှိုက်ပုံးက { $days_quantity ->
        *[other] { $retention_days } ရက်
-    } ကြာလျှင် ဖိုင်တွေကို အပြီးဖျက်မည်။ အဲဒီအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
+    } ကြာလျှင် ဖိုင်များကို အပြီးဖျက်မည်။ ထိုအခါ သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
 journal.window.home.originals.copy.bulk.clear = ရွေးထားသည်များ ပယ်
 
-journal.window.home.originals.copy.bulk.delete = ရွေးထားတာကို ဖျက်
+journal.window.home.originals.copy.bulk.delete = ရွေးထားသည်များကို ဖျက်
 
-journal.window.home.originals.copy.bulk.keep = ရွေးထားတာကို ဆက်သိမ်း
+journal.window.home.originals.copy.bulk.keep = ရွေးထားသည်များကို ဆက်သိမ်း
 
-journal.window.home.originals.copy.bulk.select.all = ဒီစာမျက်နှာကို ရွေး
+journal.window.home.originals.copy.bulk.select.all = ဤစာမျက်နှာကို ရွေး
 
 journal.window.home.originals.copy.card.empty = လုပ်ပေးရန် ဘာမှ မကျန်ပါ။
 
@@ -1977,11 +1977,11 @@ journal.window.home.originals.copy.card.heading = စစ်ပေးရန် �
 
 journal.window.home.originals.copy.card.loading = မူရင်းဖိုင်များ ဖွင့်နေသည်…
 
-journal.window.home.originals.copy.card.subhead = ဖျက်ရန် သတ်မှတ်ထားသည့် မူရင်း အသံနဲ့ ဗီဒီယိုဖိုင်တွေ၊ ဖျက်ရင်း မပြီးဘဲ ကျန်ခဲ့သည့် ဖိုင်တွေပါ။ ဖျက်ဖို့ မရွေးမချင်း ဒီမှာ သတ်မှတ်ထားတဲ့ ဘာကိုမှ မဖျက်ပါ။
+journal.window.home.originals.copy.card.subhead = ဖျက်ရန် သတ်မှတ်ထားသည့် မူရင်း အသံနှင့် ဗီဒီယိုဖိုင်များ၊ ဖျက်ရင်း မပြီးဘဲ ကျန်ခဲ့သည့် ဖိုင်များ ဖြစ်သည်။ ဖျက်ရန် မရွေးမချင်း ဤနေရာမှ မည်သည့်အရာကိုမျှ မဖျက်ပါ။
 
 journal.window.home.originals.copy.card.support = အကူအညီ တောင်းပါ
 
-journal.window.home.originals.copy.card.too.large = ဒီဖိုင်ကို ဖျက်မည့် အသေးစိတ်တွေက ဒီမှာ ပြန်စစ်ရန် များလွန်းသည်။
+journal.window.home.originals.copy.card.too.large = ဤဖိုင်ကို ဖျက်မည့် အသေးစိတ်များက ဤနေရာတွင် ပြန်စစ်ရန် များလွန်းသည်။
 
 journal.window.home.originals.copy.card.unavailable = စာရင်း ဖွင့်မရပါ။
 
@@ -1989,41 +1989,41 @@ journal.window.home.originals.copy.confirm.cancel = ပယ်ဖျက်
 
 journal.window.home.originals.copy.confirm.go.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
-journal.window.home.originals.copy.confirm.recover.body = တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည့် ဖျက်ခြင်းအားလုံးကို အပြီးသတ်မည်။ မဖျက်ရသေးသည့် မူရင်းဖိုင်ကို သူ့အပိုင်းထဲ ပြန်ထားမည်။ ကျန်တာတွေက ဖျက်ထားဆဲဖြစ်ပြီး သိမ်းထားမည့် ကာလဆက်တင်အရ သတ်မှတ်ထားတာတွေက အမှိုက်ပုံးထဲမှာ ရှိသည်။
+journal.window.home.originals.copy.confirm.recover.body = တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသည့် ဖျက်ခြင်းအားလုံးကို အပြီးသတ်မည်။ မဖျက်ရသေးသည့် မူရင်းဖိုင်ကို သက်ဆိုင်ရာ အပိုင်းထဲ ပြန်ထားမည်။ ကျန်သည်များ ဖျက်ထားဆဲဖြစ်ပြီး သိမ်းကာလဆက်တင်အရ သတ်မှတ်သည်များ အမှိုက်ပုံးတွင် ရှိသည်။
 
 journal.window.home.originals.copy.confirm.recover.go = အပြီးသတ်
 
-journal.window.home.originals.copy.confirm.recover.heading = ရပ်သွားသည့် ဖျက်ခြင်းတွေကို အပြီးသတ်မလား။
+journal.window.home.originals.copy.confirm.recover.heading = ရပ်သွားသည့် ဖျက်ခြင်းများကို အပြီးသတ်မည်လား။
 
-journal.window.home.originals.copy.done.clause.halted = အဲဒီမှာ ရပ်သွားသည်။
+journal.window.home.originals.copy.done.clause.halted = ထိုနေရာတွင် ရပ်သွားသည်။
 
 journal.window.home.originals.copy.done.clause.nothing.deleted = ဘာမှ မဖျက်ပါ။
 
-journal.window.home.originals.copy.done.declined.failed = စာရင်းမှ ဖယ်ရှားလို့မရသဖြင့် ကျန်နေသည်။ ဘာမှ မဖျက်ပါ။
+journal.window.home.originals.copy.done.declined.failed = စာရင်းမှ ဖယ်ရှား၍မရသဖြင့် ကျန်နေသည်။ ဘာမှ မဖျက်ပါ။
 
 journal.window.home.originals.copy.done.declined.unknown = ဘာမှ မဖျက်ပါ။ စာရင်းထဲ ရှိနေသေးလား မသေချာပါ။
 
-journal.window.home.originals.copy.done.kept.offload = အခုတော့ ဆက်သိမ်းထားသည်။ နောက်တစ်ကြိမ် အရန်သိမ်းပြီးလျှင် စာရင်းထဲ ပြန်ပေါ်မည်။
+journal.window.home.originals.copy.done.kept.offload = လောလောဆယ် ဆက်သိမ်းထားသည်။ နောက်တစ်ကြိမ် အရန်သိမ်းပြီးလျှင် စာရင်းထဲ ပြန်ပေါ်မည်။
 
-journal.window.home.originals.copy.done.kept.policy = အခုတော့ ဆက်သိမ်းထားသည်။ စာရင်း၏ ဒီအပိုင်းကို နောက်တစ်ကြိမ် ပြန်တည်ဆောက်လျှင် စာရင်းထဲ ပြန်ပေါ်မည်။
+journal.window.home.originals.copy.done.kept.policy = လောလောဆယ် ဆက်သိမ်းထားသည်။ စာရင်း၏ ဤအပိုင်းကို နောက်တစ်ကြိမ် ပြန်တည်ဆောက်လျှင် စာရင်းထဲ ပြန်ပေါ်မည်။
 
 journal.window.home.originals.copy.done.open.trash = အမှိုက်ပုံး ဖွင့်
 
-journal.window.home.originals.copy.done.recover.failed = အပြီးသတ်မရပါ။ ကျန်တာတွေက ရှိရင်းအတိုင်း ရှိနေသည်။
+journal.window.home.originals.copy.done.recover.failed = အပြီးသတ်မရပါ။ ကျန်သည်များက ရှိရင်းအတိုင်း ရှိနေသည်။
 
-journal.window.home.originals.copy.done.recover.unknown = ဘာဖြစ်ခဲ့လဲ အတည်မပြုနိုင်မီ အပြီးသတ်ခြင်း ရပ်သွားသည်။ ဘာတွေ ပြီးခဲ့လဲ မသိရပါ။
+journal.window.home.originals.copy.done.recover.unknown = မည်သည့်အရာ ဖြစ်ခဲ့သည်ကို အတည်မပြုနိုင်မီ အပြီးသတ်ခြင်း ရပ်သွားသည်။ မည်သည့်အရာများ ပြီးခဲ့သည်ကို မသိရပါ။
 
-journal.window.home.originals.copy.done.recovered = ရပ်သွားခဲ့သည့် ဖျက်ခြင်းတွေ အခု ပြီးပြီ။
+journal.window.home.originals.copy.done.recovered = ရပ်သွားခဲ့သည့် ဖျက်ခြင်းများ ယခု ပြီးပြီ။
 
-journal.window.home.originals.copy.done.recovered.leftover = တချို့ ပြီးပြီ။ ရပ်သွားခဲ့သည့် ဖျက်ခြင်း အနည်းဆုံး တစ်ခု စောင့်နေဆဲပါ။
+journal.window.home.originals.copy.done.recovered.leftover = အချို့ ပြီးပြီ။ ရပ်သွားခဲ့သည့် ဖျက်ခြင်း အနည်းဆုံး တစ်ခု စောင့်နေဆဲပါ။
 
 journal.window.home.originals.copy.done.recovered.none = အပြီးသတ်ရန် ဘာမှ မကျန်ပါ။
 
-journal.window.home.originals.copy.done.unknown = ဘာဖြစ်ခဲ့လဲ အတည်မပြုနိုင်မီ ဖျက်ခြင်း ရပ်သွားသည်။ ဘာတွေ ဖျက်ခဲ့လဲ၊ ဘာတွေ ကျန်လဲ မသိရပါ။
+journal.window.home.originals.copy.done.unknown = မည်သည့်အရာ ဖြစ်ခဲ့သည်ကို အတည်မပြုနိုင်မီ ဖျက်ခြင်း ရပ်သွားသည်။ မည်သည့်အရာများ ဖျက်ခဲ့သည်၊ မည်သည့်အရာများ ကျန်သည်ကို မသိရပါ။
 
 journal.window.home.originals.copy.failed.badge = မပြီးခဲ့ပါ
 
-journal.window.home.originals.copy.failed.body = စတင်ခဲ့သည့် ဖျက်ခြင်း တစ်ဝက်တစ်ပျက်မှာ ရပ်သွားသည်။ အပြီးသတ်လျှင် မဖျက်ရသေးသည့် မူရင်းဖိုင်တွေကို ပြန်ထားမည်။ ကျန်တာတွေက ဖျက်ထားဆဲ ဖြစ်မည်။
+journal.window.home.originals.copy.failed.body = စတင်ခဲ့သည့် ဖျက်ခြင်း တစ်ဝက်တစ်ပျက်တွင် ရပ်သွားသည်။ အပြီးသတ်လျှင် မဖျက်ရသေးသည့် မူရင်းဖိုင်များကို ပြန်ထားမည်။ ကျန်သည်များက ဖျက်ထားဆဲ ဖြစ်မည်။
 
 journal.window.home.originals.copy.failed.finish = ဖျက်ခြင်းကို အပြီးသတ်
 
@@ -2047,11 +2047,11 @@ journal.window.home.originals.copy.operation.submitting = ဖျက်ရန် 
 
 journal.window.home.originals.copy.operation.unavailable = လက်ရှိရလဒ်ကို စစ်ဆေးမရပါ။
 
-journal.window.home.originals.copy.operation.unknown = ဘာတွေ ဖျက်ခဲ့လဲ၊ ဘာတွေ ကျန်လဲ မသိရပါ။
+journal.window.home.originals.copy.operation.unknown = မည်သည့်အရာများ ဖျက်ခဲ့သည်၊ မည်သည့်အရာများ ကျန်သည်ကို မသိရပါ။
 
-journal.window.home.originals.copy.page.selection = ရွေးချယ်မှုက ဒီစာမျက်နှာအတွက် ဖြစ်သည်။ စာမျက်နှာ ပြောင်းလျှင် ပျက်သွားမည်။
+journal.window.home.originals.copy.page.selection = ရွေးချယ်မှုက ဤစာမျက်နှာအတွက် ဖြစ်သည်။ စာမျက်နှာ ပြောင်းလျှင် ပျက်သွားမည်။
 
-journal.window.home.originals.copy.row.delete = မူရင်းဖိုင်တွေကို ဖျက်
+journal.window.home.originals.copy.row.delete = မူရင်းဖိုင်များကို ဖျက်
 
 journal.window.home.originals.copy.row.keep = လောလောဆယ် ဆက်သိမ်း
 
@@ -2090,25 +2090,25 @@ journal.window.home.originals.receipt.refused.named = { $original_name } — { $
 journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
-   *[other] { $erase_day } မှာ အပြီးဖျက်ပြီး သိုလှောင်နေရာ ပြန်လွတ်မည်။ အမှိုက်ပုံးမှ အဲဒီမတိုင်မီလည်း အပြီးဖျက်နိုင်သည်။
+   *[other] { $erase_day } တွင် အပြီးဖျက်ပြီး သိုလှောင်နေရာ ပြန်လွတ်မည်။ အမှိုက်ပုံးမှ ထိုမတိုင်မီလည်း အပြီးဖျက်နိုင်သည်။
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
    *[other] အမှိုက်ပုံးမှ အပြီးဖျက်လျှင် သိုလှောင်နေရာ ပြန်လွတ်မည်။
 }
 
-journal.window.home.originals.review.unfinished = မူရင်းဖိုင်များ ပြန်စစ် · မပြီးသေးသည့် ဖျက်ခြင်းတွေကို ပြန်စစ်ရန်လိုသည်
+journal.window.home.originals.review.unfinished = မူရင်းဖိုင်များ ပြန်စစ် · မပြီးသေးသည့် ဖျက်ခြင်းများကို ပြန်စစ်ရန်လိုသည်
 
 journal.window.home.originals.row.contents.count = { $quantity ->
    *[other] မူရင်းဖိုင် { $original_count } ခု · { $size }
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-   *[other] မူရင်းဖိုင် { $original_count } ခုကို အရန်သိမ်းစနစ်က စက်အပြင်မှာ ကူးထားခဲ့သည်။
+   *[other] မူရင်းဖိုင် { $original_count } ခုကို အရန်သိမ်းစနစ်က စက်အပြင်တွင် ကူးထားခဲ့သည်။
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
-   *[other] အဲဒီမှာ ကျန်နေသေးလားဆိုတာ စစ်လို့ မရပါ။
+   *[other] ထိုနေရာတွင် ကျန်နေသေးခြင်း ရှိမရှိ စစ်၍ မရပါ။
 }
 
 journal.window.home.originals.row.identity.stream = { $date_and_time } · { $stream_name }
@@ -2117,13 +2117,13 @@ journal.window.home.originals.row.marked.by.retention = { $quantity ->
    *[other] သိမ်းထားမည့် ကာလဆက်တင်အရ မူရင်းဖိုင် { $original_count } ခုကို သတ်မှတ်ထားသည်။
 }
 
-journal.window.home.originals.row.marked.by.retention.detail = စာရင်း၏ ဒီအပိုင်းကို နေ့တိုင်း ပြန်တည်ဆောက်သည်။
+journal.window.home.originals.row.marked.by.retention.detail = စာရင်း၏ ဤအပိုင်းကို နေ့တိုင်း ပြန်တည်ဆောက်သည်။
 
 journal.window.home.originals.row.nothing.else.goes = { $quantity ->
-   *[other] တခြား ဘာမှ အတူ မဖျက်ပါ။
+   *[other] အခြား ဘာမှ အတူ မဖျက်ပါ။
 }
 
-journal.window.home.originals.selection.label = { $checkbox } ဒီတစ်ခုကို ရွေး
+journal.window.home.originals.selection.label = { $checkbox } ဤတစ်ခုကို ရွေး
 
 journal.window.home.response.briefing.invalid = အနှစ်ချုပ် တုံ့ပြန်ချက် ဖွဲ့စည်းပုံ မမှန်ပါ
 
@@ -2139,23 +2139,23 @@ journal.window.home.section.heading.getting.started = စတင်အသုံ�
 
 journal.window.home.section.heading.next = နောက်တစ်ခု
 
-journal.window.home.section.heading.your.week = ဒီအပတ်
+journal.window.home.section.heading.your.week = ဤအပတ်
 
-journal.window.home.security.device = { $device }{ $slot1 }ပေါ်က solstone အက်ပ်မှာ{ $slot2 }လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။{ $slot3 }{ $version }{ $slot4 }သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
+journal.window.home.security.device = { $device }{ $slot1 }ပေါ်က solstone အက်ပ်တွင်{ $slot2 }လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။{ $slot3 }{ $version }{ $slot4 }သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.home.security.journal = ဂျာနယ်မှာ လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။{ $slot1 }{ $version }{ $slot2 }သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
+journal.window.home.security.journal = ဂျာနယ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။{ $slot1 }{ $version }{ $slot2 }သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.home.security.unnamed.device = စက်တစ်လုံးပေါ်က solstone အက်ပ်မှာ လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။ { $version } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
+journal.window.home.security.unnamed.device = စက်တစ်လုံးပေါ်က solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။ { $version } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
 
 journal.window.home.setup.action.choose = ရွေး →
 
 journal.window.home.setup.action.finish = အပြီးသတ် →
 
-journal.window.home.setup.agent.choose.connector = { $agent }{ $slot1 }မှာ ရွေးပါ
+journal.window.home.setup.agent.choose.connector = { $agent }{ $slot1 }တွင် ရွေးပါ
 
-journal.window.home.setup.agent.description = { $agent }{ $slot1 }သို့မဟုတ် အခြား အေးဂျင့်တစ်ခုကို{ $slot2 }ဂျာနယ် ဖတ်ခွင့်ပေးပါ။
+journal.window.home.setup.agent.description = { $agent }{ $slot1 }သို့မဟုတ် အခြားအေးဂျင့်ကို{ $slot2 }ဂျာနယ် ဖတ်ခွင့်ပေးပါ။
 
-journal.window.home.setup.phone.download = { $site }{ $slot1 }မှ solstone ကို ဖုန်းမှာ ထည့်ပြီး ဂျာနယ်နဲ့ တွဲချိတ်ပါ။
+journal.window.home.setup.phone.download = { $site }{ $slot1 }မှ solstone ကို ဖုန်းတွင် ထည့်ပြီး ဂျာနယ်နှင့် တွဲချိတ်ပါ။
 
 journal.window.home.setup.speech.package.repair = ဂျာနယ်အက်ပ်ကို ပြုပြင်ပါ၊ သို့မဟုတ် ပြန်ထည့်သွင်းပါ။ ပြီးလျှင် ဂျာနယ်ကို ပြန်စတင်ပါ။
 
@@ -2173,21 +2173,21 @@ journal.window.home.shape.suggestions.count = { $quantity ->
    *[other] ပြန်စစ်ရန် အကြံပြုချက် { $count } ခု
 }
 
-journal.window.home.shape.voice.candidate = ဒီအသံက ကိုယ့်အသံ ဟုတ်မဟုတ် စစ်ပါ
+journal.window.home.shape.voice.candidate = ဤအသံသည် မိမိအသံ ဟုတ်မဟုတ် စစ်ပါ
 
-journal.window.home.shape.voice.teach = ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေး
+journal.window.home.shape.voice.teach = မိမိအသံကို မှတ်မိအောင် သင်ပေး
 
 journal.window.home.status.backup.attention = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို စစ်ဆေးရန်လိုသည်။
 
-journal.window.home.status.backup.auth.failed = အရန်မိတ္တူ သိမ်းရာနေရာကို အရန်သိမ်းကီးနဲ့ ဖွင့်မရပါ။ အခြေအနေစာမျက်နှာမှာ အရန်မိတ္တူကို စစ်ပါ။
+journal.window.home.status.backup.auth.failed = အရန်မိတ္တူ သိမ်းရာနေရာကို အရန်သိမ်းကီးနှင့် ဖွင့်မရပါ။ အခြေအနေစာမျက်နှာတွင် အရန်မိတ္တူကို စစ်ပါ။
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.awaiting = { $device } · ပထမဆုံး ပေးပို့မှုကို စောင့်နေသည်
 
-journal.window.home.status.device.quiet = { $device } · မပို့တာ { $age } ရှိပြီ
+journal.window.home.status.device.quiet = { $device } · မပို့သည်မှာ { $age } ရှိပြီ
 
-journal.window.home.status.device.turned.away = { $device } · ပို့ထားသည့် အချက်အလက်တွေကို လက်မခံပါ
+journal.window.home.status.device.turned.away = { $device } · ပို့ထားသည့် အချက်အလက်များကို လက်မခံပါ
 
 journal.window.home.status.devices.none = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
@@ -2205,11 +2205,11 @@ journal.window.home.status.import.more.count = { $quantity ->
    *[other] နောက်ထပ် { $count } ခု
 }
 
-journal.window.home.status.import.ready = { $source } · ပြန်စစ်လို့ရပြီ
+journal.window.home.status.import.ready = { $source } · ပြန်စစ်နိုင်ပြီ
 
 journal.window.home.status.import.swept.note = စောင့်နေသည့် မိတ္တူကို ရောက်ပြီး တစ်နာရီကြာလျှင် ဂျာနယ်က ဖယ်ရှားမည်။
 
-journal.window.home.status.import.waiting.note = မစမီ ပြန်စစ်လို့ရပြီ။
+journal.window.home.status.import.waiting.note = မစမီ ပြန်စစ်နိုင်ပြီ။
 
 journal.window.home.status.search.attention = ရှာဖွေမှုကို စစ်ဆေးရန်လိုသည်။
 
@@ -2217,7 +2217,7 @@ journal.window.home.status.service.restarting = { $service } က ရပ်လိ
 
 journal.window.home.status.service.stopped = { $service } ရပ်သွားပြီး သူ့အလိုလို ပြန်မစပါ။
 
-journal.window.home.status.transcripts.today = ဒီနေ့ အသံမှ ကူးထားသည့်စာကို ကြည့်
+journal.window.home.status.transcripts.today = ယနေ့ အသံမှ ကူးထားသည့်စာကို ကြည့်
 
 journal.window.home.text.backup.status.is.unavailable = အရန်မိတ္တူ အခြေအနေ မသိရပါ။
 
@@ -2229,7 +2229,7 @@ journal.window.home.text.queued.work.status.is.unavailable = တန်းစီ 
 
 journal.window.home.text.service.status.is.unavailable = ဝန်ဆောင်မှု အခြေအနေ မသိရပါ။
 
-journal.window.home.text.the.backup.key.couldn.t.open = အရန်မိတ္တူ သိမ်းရာနေရာကို အရန်သိမ်းကီးနဲ့ ဖွင့်မရပါ။ စနစ်ကျန်းမာရေး စာမျက်နှာမှာ အရန်မိတ္တူကို စစ်ပါ။
+journal.window.home.text.the.backup.key.couldn.t.open = အရန်မိတ္တူ သိမ်းရာနေရာကို အရန်သိမ်းကီးနှင့် ဖွင့်မရပါ။ စနစ်ကျန်းမာရေး စာမျက်နှာတွင် အရန်မိတ္တူကို စစ်ပါ။
 
 journal.window.home.time.ago.day = { $quantity ->
    *[other] { $count } ရက်က
@@ -2277,23 +2277,23 @@ journal.window.home.today.duration.minute.count = { $quantity ->
    *[other] { $minutes } မိနစ်
 }
 
-journal.window.home.today.experiences.note = ဒီနေ့ အတွေ့အကြုံတွေကို ဒီနေ့ကုန်မှ စုစည်းမည်။
+journal.window.home.today.experiences.note = ယနေ့ အတွေ့အကြုံများကို ယနေ့ကုန်မှ စုစည်းမည်။
 
 journal.window.home.today.facets.measured.count = { $quantity ->
-   *[other] ကဏ္ဍတိုင်းမှာ ကုန်သည့်အချိန် · လုပ်ဆောင်ချက် { $activity_count } ခုအနက် { $measured_count } ခုအတွက် တိုင်းထားသည်
+   *[other] ကဏ္ဍတိုင်းတွင် ကုန်သည့်အချိန် · လုပ်ဆောင်ချက် { $activity_count } ခုအနက် { $measured_count } ခုအတွက် တိုင်းထားသည်
 }
 
 journal.window.home.visible.text.add.your.phone = ဖုန်း ထည့်
 
 journal.window.home.visible.text.and.authenticate = ပြီးလျှင် ဝင်ရောက်ခွင့် အတည်ပြုပါ။
 
-journal.window.home.visible.text.choose.another.way.when.you.re = အဆင်သင့်ဖြစ်လျှင် တခြားနည်းလမ်း ရွေးပါ။ အဲဒီအချိန်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
+journal.window.home.visible.text.choose.another.way.when.you.re = အဆင်သင့်ဖြစ်လျှင် အခြားနည်းလမ်း ရွေးပါ။ ထိုအချိန်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
 
 journal.window.home.visible.text.connect.an.agent = အေးဂျင့် ချိတ်ဆက်
 
 journal.window.home.visible.text.connections.are.unavailable.right.now = လောလောဆယ် ဆက်စပ်မှုများ မရပါ။
 
-journal.window.home.visible.text.connections.found.in.your.journal = ဂျာနယ်မှာ တွေ့ထားသည့် ဆက်စပ်မှုများ
+journal.window.home.visible.text.connections.found.in.your.journal = ဂျာနယ်တွင် တွေ့ထားသည့် ဆက်စပ်မှုများ
 
 journal.window.home.visible.text.couldn.t.be.written.out = စာသားအဖြစ် မရေးနိုင်ပါ။
 
@@ -2303,17 +2303,17 @@ journal.window.home.visible.text.downloading.the.speech.model = စကားသ�
 
 journal.window.home.visible.text.from = အချိန် —
 
-journal.window.home.visible.text.from.your.devices.and.apps = စက်တွေနဲ့ အက်ပ်တွေမှ
+journal.window.home.visible.text.from.your.devices.and.apps = စက်များနှင့် အက်ပ်များမှ
 
 journal.window.home.visible.text.hasn.t.been.written.out.yet = စာသားအဖြစ် မရေးရသေးပါ။
 
-journal.window.home.visible.text.it.appears.here.as.text = ဒီမှာ စာသားအဖြစ် ပေါ်သည်။
+journal.window.home.visible.text.it.appears.here.as.text = ဤနေရာတွင် စာသားအဖြစ် ပေါ်သည်။
 
-journal.window.home.visible.text.leave.out.of.this.week = ဒီအပတ်မှ ချန်ထား
+journal.window.home.visible.text.leave.out.of.this.week = ဤအပတ်မှ ချန်ထား
 
-journal.window.home.visible.text.left.out.of.this.week = ဒီအပတ်မှ ချန်ထားသည် ·
+journal.window.home.visible.text.left.out.of.this.week = ဤအပတ်မှ ချန်ထားသည် ·
 
-journal.window.home.visible.text.loading.your.week = ဒီအပတ်အတွက် ဖွင့်နေသည်…
+journal.window.home.visible.text.loading.your.week = ဤအပတ်အတွက် ဖွင့်နေသည်…
 
 journal.window.home.visible.text.next = နောက်တစ်ခု
 
@@ -2321,7 +2321,7 @@ journal.window.home.visible.text.no.direct.connections.yet = တိုက်ရ�
 
 journal.window.home.visible.text.no.named.connections.yet = အမည်ပါသည့် ဆက်စပ်မှု မရှိသေးပါ။
 
-journal.window.home.visible.text.no.recent.activity.yet.today = ဒီနေ့ လတ်တလော လုပ်ဆောင်ချက် မရှိသေးပါ။
+journal.window.home.visible.text.no.recent.activity.yet.today = ယနေ့ လတ်တလော လုပ်ဆောင်ချက် မရှိသေးပါ။
 
 journal.window.home.visible.text.no.speech.was.found.in.the = စကားသံ မတွေ့သည့် အပိုင်း၏ အချိန် —
 
@@ -2329,15 +2329,15 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = မနေ�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = မနေ့က အကြောင်း ဘာမှ မရေးခဲ့ပါ။
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = အသံပါသည့် အချက်အလက် ဂျာနယ်ထဲ မရောက်သေးပါ။ ဒါကို စမ်းရန် solstone အက်ပ်မှာ မိုက်ခရိုဖုန်း ဖွင့်ပါ။
+journal.window.home.visible.text.nothing.with.sound.has.reached.your = အသံပါသည့် အချက်အလက် ဂျာနယ်ထဲ မရောက်သေးပါ။ ဤအရာကို စမ်းရန် solstone အက်ပ်တွင် မိုက်ခရိုဖုန်း ဖွင့်ပါ။
 
-journal.window.home.visible.text.often.around.events.only = အနီးမှာ ရှိလေ့ရှိသူ၊ အစီအစဉ်များမှာသာ
+journal.window.home.visible.text.often.around.events.only = အနီးတွင် ရှိလေ့ရှိသူ၊ အစီအစဉ်များတွင်သာ
 
-journal.window.home.visible.text.on.your.calendar.only = ပြက္ခဒိန်မှာသာ
+journal.window.home.visible.text.on.your.calendar.only = ပြက္ခဒိန်တွင်သာ
 
-journal.window.home.visible.text.on.your.journal.s.computer.run = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ လုပ်ဆောင်ပါ —
+journal.window.home.visible.text.on.your.journal.s.computer.run = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် လုပ်ဆောင်ပါ —
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = ဒီအပတ်အတွက်ပဲ ပြောင်းမည်။ အမှတ်တရက ဂျာနယ်ထဲမှာ ရှိနေမည်။
+journal.window.home.visible.text.only.this.week.changes.the.memory = ဤအပတ်အတွက်သာ ပြောင်းမည်။ အမှတ်တရသည် ဂျာနယ်ထဲတွင် ရှိနေမည်။
 
 journal.window.home.visible.text.opens.where.it.came.from.so = ရင်းမြစ်ကို ဖွင့်ပေး၍ ပြန်စစ်နိုင်သည်။
 
@@ -2345,7 +2345,7 @@ journal.window.home.visible.text.previous = ရှေ့တစ်ခု
 
 journal.window.home.visible.text.say.a.sentence.out.loud = စာကြောင်းတစ်ကြောင်း အသံထွက် ပြောပါ
 
-journal.window.home.visible.text.some.source.material.was.unavailable = မူရင်းအချက်အလက် တချို့ မရနိုင်ပါ —
+journal.window.home.visible.text.some.source.material.was.unavailable = မူရင်းအချက်အလက် အချို့ မရနိုင်ပါ —
 
 journal.window.home.visible.text.speech.from = စကားသံ၏ အချိန် —
 
@@ -2357,7 +2357,7 @@ journal.window.home.visible.text.the.speech.model.didn.t.finish = စကား�
 
 journal.window.home.visible.text.then.type = ပြီးလျှင် ရိုက်ထည့်ပါ
 
-journal.window.home.visible.text.this.isn.t.right = ဒါ မမှန်ပါ
+journal.window.home.visible.text.this.isn.t.right = ဤသည်မှာ မမှန်ပါ
 
 journal.window.home.visible.text.try.again = ထပ်စမ်းပါ
 
@@ -2365,7 +2365,7 @@ journal.window.home.visible.text.waiting.for.the.next.segment.this = နော�
 
 journal.window.home.visible.text.was.written.out = စာသားအဖြစ် ရေးပြီးပါပြီ။
 
-journal.window.home.visible.text.what.this.summary.covers.wasn.t = အနှစ်ချုပ်မှာ ဘာတွေ ပါဝင်သလဲဆိုတာကို အတူ မသိမ်းထားပါ။
+journal.window.home.visible.text.what.this.summary.covers.wasn.t = အနှစ်ချုပ်တွင် မည်သည့်အရာများ ပါဝင်သည်ကို အတူ မသိမ်းထားပါ။
 
 journal.window.home.visible.text.yesterday.is.being.written.up = မနေ့က အကြောင်း ရေးနေသည်…
 
@@ -2377,9 +2377,9 @@ journal.window.home.vitals.last.known = နောက်ဆုံး သိထာ
 
 journal.window.home.vitals.last.reached.timestamp = ဂျာနယ်ထဲ နောက်ဆုံး ရောက်ချိန် { $last_reached_at }
 
-journal.window.home.week.card.empty = ဒီအပတ်အတွက် ဘာမှ မပေါ်ပါ။
+journal.window.home.week.card.empty = ဤအပတ်အတွက် ဘာမှ မပေါ်ပါ။
 
-journal.window.home.week.card.first.choose = စဉ်းစားမှု ဘယ်မှာ လုပ်မလဲ ရွေးပြီးလျှင် ပထမအပတ် ပြန်သုံးသပ်ချက် ရောက်လာမည်။
+journal.window.home.week.card.first.choose = စဉ်းစားမှု မည်သည့်နေရာတွင် လုပ်မည်ကို ရွေးပြီးလျှင် ပထမအပတ် ပြန်သုံးသပ်ချက် ရောက်လာမည်။
 
 journal.window.home.week.card.first.due.friday = ပထမအပတ် ပြန်သုံးသပ်ချက်ကို သောကြာနေ့ ရမည်။
 
@@ -2395,7 +2395,7 @@ journal.window.home.week.card.first.due.tuesday = ပထမအပတ် ပြ�
 
 journal.window.home.week.card.first.due.wednesday = ပထမအပတ် ပြန်သုံးသပ်ချက်ကို ဗုဒ္ဓဟူးနေ့ ရမည်။
 
-journal.window.home.week.card.next.choose = စဉ်းစားမှု ဘယ်မှာ လုပ်မလဲ ရွေးပြီးလျှင် နောက်အပတ် ပြန်သုံးသပ်ချက် ရောက်လာမည်။
+journal.window.home.week.card.next.choose = စဉ်းစားမှု မည်သည့်နေရာတွင် လုပ်မည်ကို ရွေးပြီးလျှင် နောက်အပတ် ပြန်သုံးသပ်ချက် ရောက်လာမည်။
 
 journal.window.home.week.card.next.due.friday = နောက်အပတ် ပြန်သုံးသပ်ချက်ကို သောကြာနေ့ ရမည်။
 
@@ -2411,32 +2411,32 @@ journal.window.home.week.card.next.due.tuesday = နောက်အပတ် ပ
 
 journal.window.home.week.card.next.due.wednesday = နောက်အပတ် ပြန်သုံးသပ်ချက်ကို ဗုဒ္ဓဟူးနေ့ ရမည်။
 
-journal.window.home.week.card.unchecked = ဒီအပတ်ကို စစ်မရပါ။
+journal.window.home.week.card.unchecked = ဤအပတ်ကို စစ်မရပါ။
 
-journal.window.home.week.cell.accessible.left.out = { $day } ရက်၊ { $weekday }။ ဂျာနယ်ထဲမှာ ရှိသည်။ ဒီစာမျက်နှာမှာ အမှတ်တရ မရှိပါ
+journal.window.home.week.cell.accessible.left.out = { $day } ရက်၊ { $weekday }။ ဂျာနယ်ထဲတွင် ရှိသည်။ ဤစာမျက်နှာတွင် အမှတ်တရ မရှိပါ
 
-journal.window.home.week.cell.accessible.memory = { $day } ရက်၊ { $weekday }။ ဒီရက်မှ အမှတ်တရတစ်ခု
+journal.window.home.week.cell.accessible.memory = { $day } ရက်၊ { $weekday }။ ဤရက်မှ အမှတ်တရတစ်ခု
 
 journal.window.home.week.cell.accessible.not.ready = { $day } ရက်၊ { $weekday }။ အချိန်မီ အဆင်သင့် မဖြစ်ခဲ့ပါ
 
-journal.window.home.week.cell.accessible.nothing.shared = { $day } ရက်၊ { $weekday }။ ဂျာနယ်ထဲမှာ ဘာမှ မရှိပါ
+journal.window.home.week.cell.accessible.nothing.shared = { $day } ရက်၊ { $weekday }။ ဂျာနယ်ထဲတွင် ဘာမှ မရှိပါ
 
 journal.window.home.week.cell.accessible.unknown = { $day } ရက်၊ { $weekday }၊{ $legacy_space }
 
 journal.window.home.week.cell.accessible.unreadable = { $day } ရက်၊ { $weekday }။ ဖတ်မရပါ
 
-journal.window.home.week.cell.left.out = ဂျာနယ်ထဲမှာ ရှိသည်။ ဒီစာမျက်နှာမှာ အမှတ်တရ မရှိပါ
+journal.window.home.week.cell.left.out = ဂျာနယ်ထဲတွင် ရှိသည်။ ဤစာမျက်နှာတွင် အမှတ်တရ မရှိပါ
 
-journal.window.home.week.cell.memory = ဒီရက်မှ အမှတ်တရတစ်ခု
+journal.window.home.week.cell.memory = ဤရက်မှ အမှတ်တရတစ်ခု
 
 journal.window.home.week.cell.not.ready = အချိန်မီ အဆင်သင့် မဖြစ်ခဲ့ပါ
 
-journal.window.home.week.cell.nothing.shared = ဂျာနယ်ထဲမှာ ဘာမှ မရှိပါ
+journal.window.home.week.cell.nothing.shared = ဂျာနယ်ထဲတွင် ဘာမှ မရှိပါ
 
 journal.window.home.week.cell.unreadable = ဖတ်မရပါ
 
 journal.window.home.week.day.activities.summary = { $quantity ->
-   *[other] ဒီရက်၏ လုပ်ဆောင်ချက်များ ({ $count })
+   *[other] ဤရက်၏ လုပ်ဆောင်ချက်များ ({ $count })
 }
 
 journal.window.home.week.day.long.friday = သောကြာ
@@ -2477,27 +2477,27 @@ journal.window.home.week.days.from = { $days }{ $slot1 }မှ ဖြစ်သ�
 
 journal.window.home.week.days.heading = ရက်အလိုက်
 
-journal.window.home.week.days.unreadable = { $days }{ $slot1 }မှ အချက်အလက်တချို့ကို{ $slot2 }ဖတ်မရပါ။
+journal.window.home.week.days.unreadable = { $days }{ $slot1 }မှ အချက်အလက်အချို့ကို{ $slot2 }ဖတ်မရပါ။
 
 journal.window.home.week.days.unready = { $quantity ->
    *[other] { $days } အချိန်မီ အဆင်သင့် မဖြစ်ခဲ့ပါ။
 }
 
-journal.window.home.week.end = ဒီအပတ်အကြောင်း ဒီလောက်ပါပဲ။
+journal.window.home.week.end = ဤအပတ်အကြောင်း ဤမျှသာဖြစ်သည်။
 
-journal.window.home.week.intro.empty = ဒီအပတ်က ဘာမှ ဒီစာမျက်နှာမှာ မပါပါ။
+journal.window.home.week.intro.empty = ဤအပတ်က ဘာမှ ဤစာမျက်နှာတွင် မပါပါ။
 
 journal.window.home.week.intro.memories = { $quantity ->
-   *[other] ဒီအပတ်၏ { $count } ရက်မှ တစ်ရက်လျှင် အမှတ်တရတစ်ခု။
+   *[other] ဤအပတ်၏ { $count } ရက်မှ တစ်ရက်လျှင် အမှတ်တရတစ်ခု။
 }
 
-journal.window.home.week.leave.out.apply.failed = ဒီအရာကို ချန်ထားလို့ မရပါ။ ဘာမှ မပြောင်းပါ။
+journal.window.home.week.leave.out.apply.failed = ဤအရာကို ချန်ထား၍ မရပါ။ ဘာမှ မပြောင်းပါ။
 
-journal.window.home.week.leave.out.undo.failed = ဒီအရာကို ပြန်ထည့်မရပါ။ ဘာမှ မပြောင်းပါ။
+journal.window.home.week.leave.out.undo.failed = ဤအရာကို ပြန်ထည့်မရပါ။ ဘာမှ မပြောင်းပါ။
 
-journal.window.home.week.left.out.unreadable = ချန်ထားသည့် အမှတ်တရတွေကို စစ်မရသဖြင့် အားလုံးကို ပြထားသည်။
+journal.window.home.week.left.out.unreadable = ချန်ထားသည့် အမှတ်တရများကို စစ်မရသဖြင့် အားလုံးကို ပြထားသည်။
 
-journal.window.home.week.load.failed = ဒီအပတ်ကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
+journal.window.home.week.load.failed = အပတ်စဉ် မှတ်တမ်းကို ဖတ်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
 journal.window.home.week.menu.accessible.name = { $day }{ $slot1 }အတွက် နောက်ထပ်
 
@@ -2531,13 +2531,13 @@ journal.window.home.week.navigation.previous = ← { $week }
 
 journal.window.home.week.peek.briefing = { $day }{ $slot1 }၏ နေ့စဉ် အနှစ်ချုပ်မှ
 
-journal.window.home.week.peek.moment = အဲဒီဖြစ်ရပ်ကို ဖွင့် →
+journal.window.home.week.peek.moment = ထိုဖြစ်ရပ်ကို ဖွင့် →
 
-journal.window.home.week.peek.thinking = စဉ်းစားမှုစာမျက်နှာမှာ ဖွင့် →
+journal.window.home.week.peek.thinking = စဉ်းစားမှုစာမျက်နှာတွင် ဖွင့် →
 
 journal.window.home.week.said.heading = ကိုယ်တိုင် ပြောခဲ့သည်
 
-journal.window.home.week.said.leave.out.scope = ဒီအပတ်အတွက်ပဲ ပြောင်းမည်။ ပြောခဲ့တာတွေက ဂျာနယ်ထဲမှာ ရှိနေမည်။
+journal.window.home.week.said.leave.out.scope = ဤအပတ်အတွက်သာ ပြောင်းမည်။ ပြောခဲ့သည်များသည် ဂျာနယ်ထဲတွင် ရှိနေမည်။
 
 journal.window.home.week.said.open = ပြောခဲ့သည့်နေရာကို ဖွင့် →
 
@@ -2553,19 +2553,19 @@ journal.window.home.week.unreadable.current = { $month }{ $slot1 }{ $day } ရ�
 
 journal.window.home.week.unreadable.with.year = { $year } ခုနှစ်{ $slot1 }{ $month }{ $slot2 }{ $day } ရက်{ $slot3 }အပတ်ကို ဖတ်မရပါ။
 
-journal.window.home.welcome.first.week.framing = ဂျာနယ်မှာ သိမ်းထားသမျှ အများစုက တစ်ပတ်လောက်ကြာမှ အသုံးဝင်လာသည်။ ဂျာနယ်မှာ ရက်အလုံအလောက် ရှိလာမှ ထပ်တလဲလဲ ဖြစ်နေသည့် ပုံစံတွေကို ပြနိုင်သည်။ အခု လုပ်ဆောင်နေပြီဖြစ်တာတွေက ဒီလိုပါ —
+journal.window.home.welcome.first.week.framing = ဂျာနယ်တွင် သိမ်းထားသမျှ အများစုသည် တစ်ပတ်ခန့်ကြာမှ အသုံးဝင်လာသည်။ ဂျာနယ်တွင် ရက်အလုံအလောက် ရှိလာမှ ထပ်တလဲလဲ ဖြစ်နေသည့် ပုံစံများကို ပြနိုင်သည်။ ယခု လုပ်ဆောင်နေပြီဖြစ်သည့် အရာများမှာ အောက်ပါအတိုင်း —
 
 journal.window.home.window.explanation.analysis.will.be.available.after.the = နောက်တစ်ကြိမ် စီမံလုပ်ဆောင်ပြီးလျှင် သုံးသပ်ချက် ရမည်။
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = လောလောဆယ် အရန်မိတ္တူ အခြေအနေ မရနိုင်ပါ။
 
-journal.window.home.window.explanation.choose.where.the.thinking.happens = စဉ်းစားမှု ဘယ်မှာ လုပ်မလဲ ရွေးပါ
+journal.window.home.window.explanation.choose.where.the.thinking.happens = စဉ်းစားမှု မည်သည့်နေရာတွင် လုပ်မည်ကို ရွေးပါ
 
-journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = ဒီအရာကို ပြန်ထည့်မရပါ။ ဘာမှ မပြောင်းပါ။
+journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = ဤအရာကို ပြန်ထည့်မရပါ။ ဘာမှ မပြောင်းပါ။
 
-journal.window.home.window.explanation.couldn.t.leave.this.out.nothing = ဒီအရာကို ချန်ထားလို့ မရပါ။ ဘာမှ မပြောင်းပါ။
+journal.window.home.window.explanation.couldn.t.leave.this.out.nothing = ဤအရာကို ချန်ထား၍ မရပါ။ ဘာမှ မပြောင်းပါ။
 
-journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last = ရေးထားသည့် အကြောင်းကို ပြန်ဖွင့်မရပါ။ နောက်ဆုံး သိထားသည့် အခြေအနေကို ပြထားသည်။
+journal.window.home.window.explanation.couldn.t.refresh.narrative.showing.last = ရေးထားသည့် အကြောင်းကို ပြန်ဖတ်မရပါ။ နောက်ဆုံး သိထားသည့် အခြေအနေကို ပြထားသည်။
 
 journal.window.home.window.explanation.couldn.t.refresh.service.status.showing = ဝန်ဆောင်မှု အခြေအနေကို ပြန်ဖတ်မရပါ။ နောက်ဆုံး သိထားသည့် အခြေအနေကို ပြထားသည်။
 
@@ -2575,7 +2575,7 @@ journal.window.home.window.explanation.finish.setting.up.local.thinking = စက
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = ကိုယ်ပိုင်မော်ဒယ် စီစဉ်သတ်မှတ်ခြင်း အပြီးသတ်
 
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ရေးထားသည့် အကြောင်း မရှိသေးပါ။ အသံတချို့ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဒီမှာ ပေါ်လာမည်။
+journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ရေးထားသည့် အကြောင်း မရှိသေးပါ။ အသံအချို့ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဤနေရာတွင် ပေါ်လာမည်။
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေကို ယခု မရနိုင်ပါ။
 
@@ -2583,23 +2583,23 @@ journal.window.home.window.explanation.reload.to.try.again = ထပ်စမ်�
 
 journal.window.home.window.explanation.service.status.is.unavailable.right.now = လောလောဆယ် ဝန်ဆောင်မှု အခြေအနေ မသိရပါ။
 
-journal.window.home.window.explanation.this.is.where.your.day.comes = တစ်နေ့တာ အကြောင်းကို ဒီမှာ စုစည်းထားသည်။ ဖြစ်ပျက်ခဲ့သမျှကို ရေးထားပြီး ပါဝင်ခဲ့သည့် လူတွေနဲ့ အရာတွေကို ပြထားသည်။ solstone အက်ပ်နဲ့ မျှဝေသမျှ ဂျာနယ်ထဲ ရောက်လာသည်နှင့်အမျှ ဒီမှာ အပိုင်းတွေ ပေါ်လာမည်။
+journal.window.home.window.explanation.this.is.where.your.day.comes = တစ်နေ့တာ အကြောင်းကို ဤနေရာတွင် စုစည်းထားသည်။ ဖြစ်ပျက်ခဲ့သမျှကို ရေးထားပြီး ပါဝင်ခဲ့သည့် လူများနှင့် အရာများကို ပြထားသည်။ solstone အက်ပ်နှင့် မျှဝေသမျှ ဂျာနယ်ထဲ ရောက်လာသည်နှင့်အမျှ ဤနေရာတွင် အပိုင်းများ ပေါ်လာမည်။
 
-journal.window.home.window.explanation.time.in.each.facet = ကဏ္ဍတိုင်းမှာ ကုန်သည့်အချိန်
+journal.window.home.window.explanation.time.in.each.facet = ကဏ္ဍတိုင်းတွင် ကုန်သည့်အချိန်
 
-journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ပြီးလျှင် မနေ့က အကြောင်း ဒီမှာ ပေါ်မည်။
+journal.window.home.window.explanation.yesterday.shows.here.once.confidential.processing = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ပြီးလျှင် မနေ့က အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
-journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = စက်တွင်း စဉ်းစားမှု စီစဉ်သတ်မှတ်ပြီးလျှင် မနေ့က အကြောင်း ဒီမှာ ပေါ်မည်။
+journal.window.home.window.explanation.yesterday.shows.here.once.local.thinking = စက်တွင်း စဉ်းစားမှု စီစဉ်သတ်မှတ်ပြီးလျှင် မနေ့က အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
-journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = စဉ်းစားမှု ဘယ်မှာ လုပ်မလဲ ရွေးပြီးလျှင် မနေ့က အကြောင်း ဒီမှာ ပေါ်မည်။
+journal.window.home.window.explanation.yesterday.shows.here.once.you.choose = စဉ်းစားမှု မည်သည့်နေရာတွင် လုပ်မည်ကို ရွေးပြီးလျှင် မနေ့က အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
-journal.window.home.window.explanation.yesterday.shows.here.once.your.own = ကိုယ်ပိုင်မော်ဒယ် စီစဉ်သတ်မှတ်ပြီးလျှင် မနေ့က အကြောင်း ဒီမှာ ပေါ်မည်။
+journal.window.home.window.explanation.yesterday.shows.here.once.your.own = ကိုယ်ပိုင်မော်ဒယ် စီစဉ်သတ်မှတ်ပြီးလျှင် မနေ့က အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
-journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ဂျာနယ်ထဲ တစ်ခုခု ရောက်ပြီး နောက်တစ်နေ့ မနက်မှာ မနေ့က အကြောင်း ဒီမှာ ပေါ်မည်။
+journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ဂျာနယ်ထဲ တစ်ခုခု ရောက်ပြီး နောက်တစ်နေ့ မနက်တွင် မနေ့က အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
-journal.window.home.window.explanation.your.first.day.shows.here.by = ဂျာနယ် စတင်ပြီး ပထမည ကုန်သွားလျှင် မနက် 10 နာရီမတိုင်မီ ပထမနေ့အကြောင်း ဒီမှာ ပေါ်မည်။
+journal.window.home.window.explanation.your.first.day.shows.here.by = ဂျာနယ် စတင်ပြီး ပထမည ကုန်သွားလျှင် မနက် 10 နာရီမတိုင်မီ ပထမနေ့အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = ဂျာနယ် ထားရှိသည့် ကွန်ပျူတာမှာ စက်တွင်း စဉ်းစားမှု မလုပ်နိုင်ပါ
+journal.window.home.window.explanation.your.journal.s.computer.can.t = ဂျာနယ် ထားရှိသည့် ကွန်ပျူတာတွင် စက်တွင်း စဉ်းစားမှု မလုပ်နိုင်ပါ
 
 journal.window.home.yesterday.activities.heading = လုပ်ဆောင်ချက်များ
 
@@ -2678,102 +2678,102 @@ journal.window.more.imports.count = { $quantity ->
 journal.window.more.page.heading.more = နောက်ထပ်
 
 journal.window.more.pin.action.pin = { $view ->
-    [agents] အေးဂျင့်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [activities] လုပ်ဆောင်ချက်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [backup] အရန်သိမ်းခြင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [body] ခန္ဓာကိုယ် ကို ဘေးဘားမှာ တွယ်ထား
-    [curation] အကြံပြုချက်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [entities] မှတ်သားထားသည့် အရာများ ကို ဘေးဘားမှာ တွယ်ထား
-    [health] စနစ်ကျန်းမာရေး ကို ဘေးဘားမှာ တွယ်ထား
-    [home] ပင်မ ကို ဘေးဘားမှာ တွယ်ထား
-    [import] ထည့်သွင်းခြင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [map] မြေပုံ ကို ဘေးဘားမှာ တွယ်ထား
-    [more] နောက်ထပ် ကို ဘေးဘားမှာ တွယ်ထား
-    [network] ကွန်ရက် ကို ဘေးဘားမှာ တွယ်ထား
-    [search] ရှာဖွေခြင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [settings] ဆက်တင်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [sources] ရင်းမြစ်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [speakers] ပြောသူများ ကို ဘေးဘားမှာ တွယ်ထား
-    [stats] စာရင်းအင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [support] အကူအညီ ကို ဘေးဘားမှာ တွယ်ထား
-    [thinking] စဉ်းစားမှု ကို ဘေးဘားမှာ တွယ်ထား
-    [transcripts] အသံမှ ကူးထားသည့်စာ ကို ဘေးဘားမှာ တွယ်ထား
-    [year] နှစ် ကို ဘေးဘားမှာ တွယ်ထား
-   *[other] { $view_name } ကို ဘေးဘားမှာ တွယ်ထား
+    [agents] အေးဂျင့်များကို ဘေးဘားတွင် တွယ်ထား
+    [activities] လုပ်ဆောင်ချက်များကို ဘေးဘားတွင် တွယ်ထား
+    [backup] အရန်သိမ်းခြင်းကို ဘေးဘားတွင် တွယ်ထား
+    [body] ခန္ဓာကိုယ်ကို ဘေးဘားတွင် တွယ်ထား
+    [curation] အကြံပြုချက်များကို ဘေးဘားတွင် တွယ်ထား
+    [entities] မှတ်သားထားသည့် အရာများကို ဘေးဘားတွင် တွယ်ထား
+    [health] စနစ်ကျန်းမာရေးကို ဘေးဘားတွင် တွယ်ထား
+    [home] ပင်မကို ဘေးဘားတွင် တွယ်ထား
+    [import] ထည့်သွင်းခြင်းကို ဘေးဘားတွင် တွယ်ထား
+    [map] မြေပုံကို ဘေးဘားတွင် တွယ်ထား
+    [more] နောက်ထပ်ကို ဘေးဘားတွင် တွယ်ထား
+    [network] ကွန်ရက်ကို ဘေးဘားတွင် တွယ်ထား
+    [search] ရှာဖွေခြင်းကို ဘေးဘားတွင် တွယ်ထား
+    [settings] ဆက်တင်များကို ဘေးဘားတွင် တွယ်ထား
+    [sources] ရင်းမြစ်များကို ဘေးဘားတွင် တွယ်ထား
+    [speakers] ပြောသူများကို ဘေးဘားတွင် တွယ်ထား
+    [stats] စာရင်းအင်းကို ဘေးဘားတွင် တွယ်ထား
+    [support] အကူအညီကို ဘေးဘားတွင် တွယ်ထား
+    [thinking] စဉ်းစားမှုကို ဘေးဘားတွင် တွယ်ထား
+    [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားတွင် တွယ်ထား
+    [year] နှစ်ကို ဘေးဘားတွင် တွယ်ထား
+   *[other] { $view_name } ကို ဘေးဘားတွင် တွယ်ထား
 }
 
 journal.window.more.pin.action.unpin = { $view ->
-    [agents] အေးဂျင့်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [activities] လုပ်ဆောင်ချက်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [backup] အရန်သိမ်းခြင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [body] ခန္ဓာကိုယ် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [curation] အကြံပြုချက်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [entities] မှတ်သားထားသည့် အရာများ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [health] စနစ်ကျန်းမာရေး ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [home] ပင်မ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [import] ထည့်သွင်းခြင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [map] မြေပုံ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [more] နောက်ထပ် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [network] ကွန်ရက် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [search] ရှာဖွေခြင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [settings] ဆက်တင်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [sources] ရင်းမြစ်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [speakers] ပြောသူများ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [stats] စာရင်းအင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [support] အကူအညီ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [thinking] စဉ်းစားမှု ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [transcripts] အသံမှ ကူးထားသည့်စာ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [year] နှစ် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [agents] အေးဂျင့်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [activities] လုပ်ဆောင်ချက်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [backup] အရန်သိမ်းခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [body] ခန္ဓာကိုယ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [curation] အကြံပြုချက်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [entities] မှတ်သားထားသည့် အရာများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [health] စနစ်ကျန်းမာရေးကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [home] ပင်မကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [import] ထည့်သွင်းခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [map] မြေပုံကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [more] နောက်ထပ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [network] ကွန်ရက်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [search] ရှာဖွေခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [settings] ဆက်တင်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [sources] ရင်းမြစ်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [speakers] ပြောသူများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [stats] စာရင်းအင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [support] အကူအညီကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [thinking] စဉ်းစားမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [year] နှစ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
    *[other] { $view_name } ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
 }
 
 journal.window.more.pin.status.action.pin = { $view ->
-    [agents] အေးဂျင့်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [activities] လုပ်ဆောင်ချက်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [backup] အရန်သိမ်းခြင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [body] ခန္ဓာကိုယ် ကို ဘေးဘားမှာ တွယ်ထား
-    [curation] အကြံပြုချက်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [entities] မှတ်သားထားသည့် အရာများ ကို ဘေးဘားမှာ တွယ်ထား
-    [health] အခြေအနေ ကို ဘေးဘားမှာ တွယ်ထား
-    [home] ပင်မ ကို ဘေးဘားမှာ တွယ်ထား
-    [import] ထည့်သွင်းခြင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [map] မြေပုံ ကို ဘေးဘားမှာ တွယ်ထား
-    [more] နောက်ထပ် ကို ဘေးဘားမှာ တွယ်ထား
-    [network] ကွန်ရက် ကို ဘေးဘားမှာ တွယ်ထား
-    [search] ရှာဖွေခြင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [settings] ဆက်တင်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [sources] ရင်းမြစ်များ ကို ဘေးဘားမှာ တွယ်ထား
-    [speakers] ပြောသူများ ကို ဘေးဘားမှာ တွယ်ထား
-    [stats] စာရင်းအင်း ကို ဘေးဘားမှာ တွယ်ထား
-    [support] အကူအညီ ကို ဘေးဘားမှာ တွယ်ထား
-    [thinking] စဉ်းစားမှု ကို ဘေးဘားမှာ တွယ်ထား
-    [transcripts] အသံမှ ကူးထားသည့်စာ ကို ဘေးဘားမှာ တွယ်ထား
-    [year] နှစ် ကို ဘေးဘားမှာ တွယ်ထား
-   *[other] { $view_name } ကို ဘေးဘားမှာ တွယ်ထား
+    [agents] အေးဂျင့်များကို ဘေးဘားတွင် တွယ်ထား
+    [activities] လုပ်ဆောင်ချက်များကို ဘေးဘားတွင် တွယ်ထား
+    [backup] အရန်သိမ်းခြင်းကို ဘေးဘားတွင် တွယ်ထား
+    [body] ခန္ဓာကိုယ်ကို ဘေးဘားတွင် တွယ်ထား
+    [curation] အကြံပြုချက်များကို ဘေးဘားတွင် တွယ်ထား
+    [entities] မှတ်သားထားသည့် အရာများကို ဘေးဘားတွင် တွယ်ထား
+    [health] အခြေအနေကို ဘေးဘားတွင် တွယ်ထား
+    [home] ပင်မကို ဘေးဘားတွင် တွယ်ထား
+    [import] ထည့်သွင်းခြင်းကို ဘေးဘားတွင် တွယ်ထား
+    [map] မြေပုံကို ဘေးဘားတွင် တွယ်ထား
+    [more] နောက်ထပ်ကို ဘေးဘားတွင် တွယ်ထား
+    [network] ကွန်ရက်ကို ဘေးဘားတွင် တွယ်ထား
+    [search] ရှာဖွေခြင်းကို ဘေးဘားတွင် တွယ်ထား
+    [settings] ဆက်တင်များကို ဘေးဘားတွင် တွယ်ထား
+    [sources] ရင်းမြစ်များကို ဘေးဘားတွင် တွယ်ထား
+    [speakers] ပြောသူများကို ဘေးဘားတွင် တွယ်ထား
+    [stats] စာရင်းအင်းကို ဘေးဘားတွင် တွယ်ထား
+    [support] အကူအညီကို ဘေးဘားတွင် တွယ်ထား
+    [thinking] စဉ်းစားမှုကို ဘေးဘားတွင် တွယ်ထား
+    [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားတွင် တွယ်ထား
+    [year] နှစ်ကို ဘေးဘားတွင် တွယ်ထား
+   *[other] { $view_name } ကို ဘေးဘားတွင် တွယ်ထား
 }
 
 journal.window.more.pin.status.action.unpin = { $view ->
-    [agents] အေးဂျင့်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [activities] လုပ်ဆောင်ချက်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [backup] အရန်သိမ်းခြင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [body] ခန္ဓာကိုယ် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [curation] အကြံပြုချက်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [entities] မှတ်သားထားသည့် အရာများ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [health] အခြေအနေ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [home] ပင်မ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [import] ထည့်သွင်းခြင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [map] မြေပုံ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [more] နောက်ထပ် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [network] ကွန်ရက် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [search] ရှာဖွေခြင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [settings] ဆက်တင်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [sources] ရင်းမြစ်များ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [speakers] ပြောသူများ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [stats] စာရင်းအင်း ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [support] အကူအညီ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [thinking] စဉ်းစားမှု ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [transcripts] အသံမှ ကူးထားသည့်စာ ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [year] နှစ် ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [agents] အေးဂျင့်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [activities] လုပ်ဆောင်ချက်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [backup] အရန်သိမ်းခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [body] ခန္ဓာကိုယ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [curation] အကြံပြုချက်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [entities] မှတ်သားထားသည့် အရာများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [health] အခြေအနေကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [home] ပင်မကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [import] ထည့်သွင်းခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [map] မြေပုံကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [more] နောက်ထပ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [network] ကွန်ရက်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [search] ရှာဖွေခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [settings] ဆက်တင်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [sources] ရင်းမြစ်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [speakers] ပြောသူများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [stats] စာရင်းအင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [support] အကူအညီကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [thinking] စဉ်းစားမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [year] နှစ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
    *[other] { $view_name } ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
 }
 
@@ -2793,21 +2793,21 @@ journal.window.more.text.nothing.to.review = ပြန်စစ်စရာ မ�
 
 journal.window.more.text.nothing.yet = ဘာမှ မရှိသေးပါ
 
-journal.window.more.tooltip.always.in.the.side.rail = ဘေးဘားမှာ အမြဲရှိသည်
+journal.window.more.tooltip.always.in.the.side.rail = ဘေးဘားတွင် အမြဲရှိသည်
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = သိမ်းမရပါ။ ထပ်စမ်းပါ။
 
-journal.window.more.visible.text.every.view.your.journal.has.what = ဂျာနယ်ရှိ မြင်ကွင်းအားလုံး၊ တစ်ခုစီမှာ ပြသည့်အရာနဲ့ အဲဒီအချက်အလက်တွေ လာရာ ရင်းမြစ်များ။
+journal.window.more.visible.text.every.view.your.journal.has.what = ဂျာနယ်ရှိ မြင်ကွင်းအားလုံး၊ တစ်ခုစီတွင် ပြသည့်အရာနှင့် ထိုအချက်အလက်များ လာရာ ရင်းမြစ်များ။
 
 journal.window.more.visible.text.no.views.match.that = ကိုက်ညီသည့် မြင်ကွင်း မရှိပါ။
 
-journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = သိမ်းထားသည့်အရာတွေကို ပြင်ဆင်ပြီး စီစဉ်
+journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = သိမ်းထားသည့်အရာများကို ပြင်ဆင်ပြီး စီစဉ်
 
 journal.window.more.window.explanation.set.it.up.and.keep.it = စီစဉ်သတ်မှတ်ပြီး ဆက်လည်ပတ်စေပါ
 
-journal.window.more.window.explanation.what.your.journal.keeps = ဂျာနယ်မှာ သိမ်းထားသည့် အရာများ
+journal.window.more.window.explanation.what.your.journal.keeps = ဂျာနယ်တွင် သိမ်းထားသည့် အရာများ
 
-journal.window.more.window.explanation.your.days.as.your.journal.holds = ဂျာနယ်မှာ သိမ်းထားသည့် တစ်နေ့တာများ
+journal.window.more.window.explanation.your.days.as.your.journal.holds = ဂျာနယ်တွင် သိမ်းထားသည့် တစ်နေ့တာများ
 
 journal.window.pin.offer.action.pin = { $view ->
     [body] ခန္ဓာကိုယ်ကို တွယ်ထား
@@ -2816,19 +2816,19 @@ journal.window.pin.offer.action.pin = { $view ->
    *[other] { $view_name } ကို တွယ်ထား
 }
 
-journal.window.pin.offer.body.text = ဂျာနယ်၏ ခန္ဓာကိုယ်မှာ ထည့်သွင်းချက်တွေ ရှိလာပြီ။
+journal.window.pin.offer.body.text = ဂျာနယ်၏ ခန္ဓာကိုယ်တွင် ထည့်သွင်းချက်များ ရှိလာပြီ။
 
-journal.window.pin.offer.experiences.text = ဂျာနယ်မှာ အတွေ့အကြုံတွေ ရှိလာပြီ။
+journal.window.pin.offer.experiences.text = ဂျာနယ်တွင် အတွေ့အကြုံများ ရှိလာပြီ။
 
-journal.window.pin.offer.import.apple.text = Apple Health ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်တွေ ဝင်လာပြီ။
+journal.window.pin.offer.import.apple.text = Apple Health ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်များ ဝင်လာပြီ။
 
-journal.window.pin.offer.import.strava.text = Strava ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်တွေ ဝင်လာပြီ။
+journal.window.pin.offer.import.strava.text = Strava ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်များ ဝင်လာပြီ။
 
-journal.window.pin.offer.map.location.text = ဂျာနယ်၏ မြေပုံမှာ တည်နေရာ အချက်အလက် ရှိလာပြီ။
+journal.window.pin.offer.map.location.text = ဂျာနယ်၏ မြေပုံတွင် တည်နေရာ အချက်အလက် ရှိလာပြီ။
 
-journal.window.pin.offer.map.text = ဂျာနယ်၏ မြေပုံမှာ နေရာတွေ ရှိလာပြီ။
+journal.window.pin.offer.map.text = ဂျာနယ်၏ မြေပုံတွင် နေရာများ ရှိလာပြီ။
 
-journal.window.pin.offer.not.now = အခု မလုပ်သေးပါ
+journal.window.pin.offer.not.now = ယခု မလုပ်သေးပါ
 
 journal.window.pin.offer.open.body = ခန္ဓာကိုယ် ဖွင့်
 
@@ -2839,9 +2839,9 @@ journal.window.pin.offer.pinned = { $view ->
    *[other] { $view_name } ကို တွယ်ထားသည်။
 }
 
-journal.window.pin.offer.speakers.named.text = ဂျာနယ်၏ ပြောသူများမှာ အသံတွေ ရှိလာပြီ။
+journal.window.pin.offer.speakers.named.text = ဂျာနယ်၏ ပြောသူများတွင် အသံများ ရှိလာပြီ။
 
-journal.window.pin.offer.speakers.text = ဂျာနယ်၏ ပြောသူများမှာ အမည်ပေးရန် အသံတွေ ရှိလာပြီ။
+journal.window.pin.offer.speakers.text = ဂျာနယ်၏ ပြောသူများတွင် အမည်ပေးရန် အသံများ ရှိလာပြီ။
 
 journal.window.pin.offer.undo = ပြန်ရုပ်သိမ်း
 
@@ -2871,7 +2871,7 @@ journal.window.search.agent.document.transcript = စာရွက်စာတမ
 
 journal.window.search.agent.documents = စာရွက်စာတမ်းများ
 
-journal.window.search.agent.entity.attached = ကဏ္ဍနဲ့ ဆက်စပ်ထားသည့် အရာ
+journal.window.search.agent.entity.attached = ကဏ္ဍနှင့် ဆက်စပ်ထားသည့် အရာ
 
 journal.window.search.agent.entity.detected = တွေ့ရှိသည့် မှတ်သားထားသည့် အရာ
 
@@ -2929,15 +2929,15 @@ journal.window.search.banner.absent.waiting = { $waiting_quantity ->
    *[other] ဂျာနယ်က ရှာဖွေမှုအညွှန်း မတည်ဆောက်ရသေးပါ (ထည့်သွင်းချက် { $waiting } ခု စောင့်နေသည်)။
 }
 
-journal.window.search.banner.behind = ဂျာနယ်အတွက် ရှာဖွေမှုအညွှန်း အပ်ဒိတ်မဖြစ်သေးပါ။ ရလဒ်တချို့ ဟောင်းနေတတ်သည်။
+journal.window.search.banner.behind = ဂျာနယ်အတွက် ရှာဖွေမှုအညွှန်း အပ်ဒိတ်မဖြစ်သေးပါ။ ရလဒ်အချို့ ဟောင်းနေတတ်သည်။
 
 journal.window.search.banner.behind.changes = { $changes_quantity ->
-   *[other] ပြောင်းလဲမှု { $changes } ခုကို ရှာဖွေမှုက အမီလိုက်နေ၍ ရလဒ်တချို့ အပ်ဒိတ်မဖြစ်သေးနိုင်ပါ။
+   *[other] ပြောင်းလဲမှု { $changes } ခုကို ရှာဖွေမှုက အမီလိုက်နေ၍ ရလဒ်အချို့ အပ်ဒိတ်မဖြစ်သေးနိုင်ပါ။
 }
 
 journal.window.search.banner.build.action = ရှာဖွေမှုအညွှန်း တည်ဆောက်
 
-journal.window.search.banner.failing = ရှာဖွေမှုအညွှန်းမှာ ပြဿနာ ရှိနေ၍ ရလဒ်တွေ မပြည့်စုံနိုင်ပါ သို့မဟုတ် မရနိုင်ပါ။
+journal.window.search.banner.failing = ရှာဖွေမှုအညွှန်းတွင် ပြဿနာ ရှိနေ၍ ရလဒ်များ မပြည့်စုံနိုင်ပါ သို့မဟုတ် မရနိုင်ပါ။
 
 journal.window.search.banner.open.status = အခြေအနေ ဖွင့်
 
@@ -2949,9 +2949,9 @@ journal.window.search.banner.rebuilding.waiting = { $waiting_quantity ->
    *[other] ရှာဖွေမှုအညွှန်း တည်ဆောက်နေသည်… (ထည့်သွင်းချက် { $waiting } ခု စောင့်နေသည်)
 }
 
-journal.window.search.banner.unreadable = ရှာဖွေမှုအညွှန်းကို ဖတ်မရသဖြင့် လောလောဆယ် ရှာလို့ မရပါ။
+journal.window.search.banner.unreadable = ရှာဖွေမှုအညွှန်းကို ဖတ်မရသဖြင့် လောလောဆယ် ရှာ၍ မရပါ။
 
-journal.window.search.banner.update.action = အခု အပ်ဒိတ်လုပ်
+journal.window.search.banner.update.action = ယခု အပ်ဒိတ်လုပ်
 
 journal.window.search.banner.update.busy = အပ်ဒိတ်လုပ်နေသည်…
 
@@ -2965,13 +2965,13 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
    *[other] { $shown_quantity ->
-       *[other] ဒီရက်အတွက် ကိုက်ညီချက် { $match_count } ခုအနက် ထိပ်ဆုံး { $shown_count } ခုကို ပြထားသည်။
+       *[other] ဤရက်အတွက် ကိုက်ညီချက် { $match_count } ခုအနက် ထိပ်ဆုံး { $shown_count } ခုကို ပြထားသည်။
     }
 }
 
 journal.window.search.date.from = စရက်
 
-journal.window.search.date.invalid = စရက်နဲ့တူသော သို့မဟုတ် စရက်ထက် နောက်ကျသော အဆုံးရက်ကို ရွေးပါ။
+journal.window.search.date.invalid = စရက်နှင့်တူသော သို့မဟုတ် စရက်ထက် နောက်ကျသော အဆုံးရက်ကို ရွေးပါ။
 
 journal.window.search.date.range = ရက်စွဲ အပိုင်းအခြား
 
@@ -2985,27 +2985,27 @@ journal.window.search.entry.loading = ထည့်သွင်းချက် �
 
 journal.window.search.entry.open = ကိုက်ညီသည့် ထည့်သွင်းချက် ဖတ်
 
-journal.window.search.entry.reindexed = ရှာပြီးနောက် ဒီဖိုင်ကို အညွှန်းပြန်တင်ထားသဖြင့် ရလဒ်နဲ့ မကိုက်ညီနိုင်ပါ
+journal.window.search.entry.reindexed = ရှာပြီးနောက် ဤဖိုင်ကို အညွှန်းပြန်တင်ထားသဖြင့် ရလဒ်နှင့် မကိုက်ညီနိုင်ပါ
 
 journal.window.search.entry.stored.record = သိမ်းထားသည့် အချက်အလက်
 
-journal.window.search.heading = ဂျာနယ်ထဲမှာ ရှာ
+journal.window.search.heading = ဂျာနယ်ထဲတွင် ရှာ
 
 journal.window.search.hit.names = အမည်များ
 
-journal.window.search.intro = ဂျာနယ်ထဲက စကားလုံးနဲ့ စကားစုတွေကို ရှာပါ။ ပြီးလျှင် ကိုက်ညီသည့် ထည့်သွင်းချက်ကို ဖတ်ပါ။
+journal.window.search.intro = ဂျာနယ်ထဲက စကားလုံးနှင့် စကားစုများကို ရှာပါ။ ပြီးလျှင် ကိုက်ညီသည့် ထည့်သွင်းချက်ကို ဖတ်ပါ။
 
-journal.window.search.link.agents = အေးဂျင့်များမှာ ဖွင့်
+journal.window.search.link.agents = အေးဂျင့်များတွင် ဖွင့်
 
-journal.window.search.link.day = အဲဒီရက်ကို ဖွင့် →
+journal.window.search.link.day = ထိုရက်ကို ဖွင့် →
 
 journal.window.search.link.entity = မှတ်သားထားသည့် အရာကို ဖွင့်
 
-journal.window.search.link.map = မြေပုံပေါ်မှာ ဖွင့်
+journal.window.search.link.map = မြေပုံပေါ်တွင် ဖွင့်
 
 journal.window.search.link.transcript = အသံမှ ကူးထားသည့်စာကို ဖွင့်
 
-journal.window.search.link.week = အဲဒီအပတ်ကို ဖွင့် →
+journal.window.search.link.week = ထိုအပတ်ကို ဖွင့် →
 
 journal.window.search.message.assistant = လက်ထောက်
 
@@ -3023,7 +3023,7 @@ journal.window.search.message.you = ကိုယ်တိုင်
 
 journal.window.search.paging.accessible.name = ရှာဖွေမှုရလဒ် စာမျက်နှာများ
 
-journal.window.search.paging.day = ဒီရက်မှ နောက်ထပ်
+journal.window.search.paging.day = ဤရက်မှ နောက်ထပ်
 
 journal.window.search.paging.first = ပထမရလဒ်များသို့ ပြန်သွား
 
@@ -3033,7 +3033,7 @@ journal.window.search.paging.older = ကိုက်ညီသည့် ရက်
 
 journal.window.search.query.label = စကားလုံး သို့မဟုတ် စကားစု
 
-journal.window.search.query.placeholder = ဘာ ရှာချင်ပါသလဲ။
+journal.window.search.query.placeholder = မည်သည့်အရာ ရှာလိုပါသနည်း။
 
 journal.window.search.query.submit = ရှာ
 
@@ -3047,11 +3047,11 @@ journal.window.search.response.date.reverse = { $slot1 } သည် { $slot2 } �
 
 journal.window.search.response.day.format = { $slot1 } သည် { $slot2 } ပုံစံ ဖြစ်ရမည်
 
-journal.window.search.response.entry.absent = ဒီထည့်သွင်းချက်ကို အညွှန်းတင်မထားတော့ပါ။ ရလဒ်အသစ်ရရန် ထပ်ရှာပါ။
+journal.window.search.response.entry.absent = ဤထည့်သွင်းချက်ကို အညွှန်းတင်မထားတော့ပါ။ ရလဒ်အသစ်ရရန် ထပ်ရှာပါ။
 
 journal.window.search.response.entry.invalid = ထည့်သွင်းချက် ကိုးကားချက် မမှန်ပါ
 
-journal.window.search.response.entry.large = ဒီထည့်သွင်းချက်က ဒီမှာ ပြရန် ရှည်လွန်းသည်။
+journal.window.search.response.entry.large = ဤထည့်သွင်းချက်က ဤနေရာတွင် ပြရန် ရှည်လွန်းသည်။
 
 journal.window.search.response.file.not.found = ထိုဖိုင် မရနိုင်ပါ။
 
@@ -3069,19 +3069,19 @@ journal.window.search.response.invalid.path = ထိုဖိုင်လမ်�
 
 journal.window.search.response.invalid.value = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
-journal.window.search.response.read.agent.absent = အဲဒီရက်အတွက် ထိုအမျိုးအစား ရလဒ် မတွေ့ပါ
+journal.window.search.response.read.agent.absent = ထိုရက်အတွက် ထိုအမျိုးအစား ရလဒ် မတွေ့ပါ
 
 journal.window.search.response.read.bound = { $slot3 } ဖြင့် ဖတ်ရန် { $slot1 } သည် { $slot2 } ဖြစ်ရမည်
 
-journal.window.search.response.read.entity = မှတ်သားထားသည့် အရာများ၏ ရလဒ်မှာ ဖတ်စရာဖိုင် မရှိပါ
+journal.window.search.response.read.entity = မှတ်သားထားသည့် အရာများ၏ ရလဒ်တွင် ဖတ်စရာဖိုင် မရှိပါ
 
-journal.window.search.response.read.entry.fields = အညွှန်းတင်ထားသည့် ထည့်သွင်းချက်အတွက် ရှာဖွေမှုရလဒ် တစ်ခုတည်းမှ { $slot1 }၊ { $slot2 } နှင့် { $slot3 } လိုအပ်သည်
+journal.window.search.response.read.entry.fields = အညွှန်းတင်ထားသည့် ထည့်သွင်းချက်အတွက် ရှာဖွေရလဒ် တစ်ခုတည်းမှ { $slot1 }၊ { $slot2 } နှင့် { $slot3 } လိုသည်
 
 journal.window.search.response.read.failed = ဂျာနယ်ဖိုင်ကို ဖတ်မရပါ
 
 journal.window.search.response.read.file.absent = ဂျာနယ်ဖိုင် ရှာမတွေ့ပါ
 
-journal.window.search.response.read.mixed.entry = အညွှန်းတင်ထားသည့် ထည့်သွင်းချက်ကို { $slot1 }၊ { $slot2 } သို့မဟုတ် { $slot3 } နှင့် တွဲသုံးမရပါ
+journal.window.search.response.read.mixed.entry = အညွှန်းတင် ထည့်သွင်းချက်ကို { $slot1 }၊ { $slot2 } သို့မဟုတ် { $slot3 } နှင့် တွဲသုံးမရပါ
 
 journal.window.search.response.read.mixed.file = { $slot1 } ကို { $slot2 }၊ { $slot3 } သို့မဟုတ် { $slot4 } နှင့် တွဲသုံးမရပါ
 
@@ -3089,49 +3089,49 @@ journal.window.search.response.read.required = { $slot1 } သို့မဟု�
 
 journal.window.search.response.read.suffix = လမ်းကြောင်းတစ်ခုကို မဖတ်မီ ရှာဖွေမှုရလဒ်မှ နောက်ဆက် { $slot1 } ကို ဖယ်ပါ
 
-journal.window.search.response.search.failed = လောလောဆယ် ဂျာနယ်ထဲမှာ ရှာလို့မရပါ။
+journal.window.search.response.search.failed = လောလောဆယ် ဂျာနယ်ထဲတွင် ရှာ၍မရပါ။
 
 journal.window.search.response.segment.invalid = အပိုင်းကီး မမှန်ပါ
 
 journal.window.search.status.details = အသေးစိတ်
 
-journal.window.search.status.entry.failed = ဒီထည့်သွင်းချက်ကို ဖွင့်မရပါ။{ $slot1 }{ $detail }
+journal.window.search.status.entry.failed = ဤထည့်သွင်းချက်ကို ဖွင့်မရပါ။{ $slot1 }{ $detail }
 
-journal.window.search.status.entry.failure.details = ဒီထည့်သွင်းချက်ကို ဖွင့်မရပါ။ { $detail } { $diagnostic }
+journal.window.search.status.entry.failure.details = ဤထည့်သွင်းချက်ကို ဖွင့်မရပါ။ { $detail } { $diagnostic }
 
-journal.window.search.status.entry.failure.retry = ဒီထည့်သွင်းချက်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.window.search.status.entry.failure.retry = ဤထည့်သွင်းချက်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.search.status.entry.failure.retry.diagnostic = ဒီထည့်သွင်းချက်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။ { $diagnostic }
+journal.window.search.status.entry.failure.retry.diagnostic = ဤထည့်သွင်းချက်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။ { $diagnostic }
 
-journal.window.search.status.failure.index.absent = ဂျာနယ်မှာ ရှာဖွေမှုအညွှန်း မရှိသေးသဖြင့် ရှာလို့မရပါ။
+journal.window.search.status.failure.index.absent = ဂျာနယ်တွင် ရှာဖွေမှုအညွှန်း မရှိသေးသဖြင့် ရှာ၍မရပါ။
 
-journal.window.search.status.failure.index.empty = အညွှန်းတင်ထားတာ မရှိသေးသဖြင့် ဂျာနယ်ထဲ ရှာလို့မရပါ။
+journal.window.search.status.failure.index.empty = အညွှန်းတင်ထားခြင်း မရှိသေးသဖြင့် ဂျာနယ်ထဲ ရှာ၍မရပါ။
 
-journal.window.search.status.failure.index.locked = ရှာဖွေမှုအညွှန်းကို အသုံးပြုနေသဖြင့် လောလောဆယ် ဂျာနယ်ထဲ ရှာလို့မရပါ။
+journal.window.search.status.failure.index.locked = ရှာဖွေမှုအညွှန်းကို အသုံးပြုနေသဖြင့် လောလောဆယ် ဂျာနယ်ထဲ ရှာ၍မရပါ။
 
-journal.window.search.status.failure.index.unreadable = ရှာဖွေမှုအညွှန်းကို ဖတ်မရသဖြင့် ဂျာနယ်ထဲ ရှာလို့မရပါ။
+journal.window.search.status.failure.index.unreadable = ရှာဖွေမှုအညွှန်းကို ဖတ်မရသဖြင့် ဂျာနယ်ထဲ ရှာ၍မရပါ။
 
-journal.window.search.status.failure.retry = ဂျာနယ်ထဲ ရှာလို့မရပါ။ ထပ်စမ်းပါ။
+journal.window.search.status.failure.retry = ဂျာနယ်ထဲ ရှာ၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.search.status.index.rebuilding = ရှာဖွေမှုအညွှန်းကို ပြန်တည်ဆောက်နေသဖြင့် လောလောဆယ် ရက်ဟောင်းတွေ မပါတတ်ပါ။
+journal.window.search.status.index.rebuilding = ရှာဖွေမှုအညွှန်းကို ပြန်တည်ဆောက်နေသဖြင့် လောလောဆယ် ရက်ဟောင်းများ မပါတတ်ပါ။
 
-journal.window.search.status.initial = ဂျာနယ်တစ်ခုလုံးမှာ ရှာပါ။ "စကားစုအတိအကျ" ကို ကိုးကားအမှတ်ထဲ ထည့်ပါ၊ သို့မဟုတ် ပိုမြန်ရန် အပေါ်မှာ ရက်အပိုင်းအခြား ချုံ့ပါ။
+journal.window.search.status.initial = ဂျာနယ်တစ်ခုလုံးတွင် ရှာပါ။ "စကားစုအတိအကျ" ကို ကိုးကားအမှတ်ထဲ ထည့်ပါ၊ သို့မဟုတ် ပိုမြန်ရန် အပေါ်တွင် ရက်အပိုင်းအခြား ချုံ့ပါ။
 
-journal.window.search.status.loading = ဂျာနယ်ထဲမှာ ရှာနေသည်…
+journal.window.search.status.loading = ဂျာနယ်ထဲတွင် ရှာနေသည်…
 
-journal.window.search.status.narrow = ကိုက်ညီချက် နည်းသွားရန် စကားလုံးတွေ ထပ်ထည့်ပါ။
+journal.window.search.status.narrow = ကိုက်ညီချက် နည်းသွားရန် စကားလုံးများ ထပ်ထည့်ပါ။
 
-journal.window.search.status.none = ကိုက်ညီချက် မရှိပါ။ စကားလုံး လျှော့ပြီး သို့မဟုတ် ရက်အပိုင်းအခြား ချဲ့ပြီး စမ်းပါ။
+journal.window.search.status.none = ကိုက်ညီမှု မရှိပါ။ စကားလုံး လျှော့၍ သို့မဟုတ် ရက်အပိုင်းအခြား ချဲ့၍ စမ်းပါ။
 
 journal.window.search.status.progress = ရှာနေဆဲ…{ $slot1 }{ $seconds }{ $slot2 }စက္ကန့်။
 
 journal.window.search.status.progress.all.days = ရှာနေဆဲ…{ $slot1 }{ $seconds }{ $slot2 }စက္ကန့်။ တစ်ရက်တည်း ရှာလျှင် ပုံမှန်အားဖြင့် ပိုမြန်သည်။
 
-journal.window.search.status.relaxed = ရှာသည့်အတိုင်း အတိအကျ ကိုက်ညီတာ မရှိသဖြင့် ပိုကျယ်ပြန့်သည့် ကိုက်ညီချက်တွေကို ပြထားသည်။
+journal.window.search.status.relaxed = ရှာသည့်အတိုင်း အတိအကျ ကိုက်ညီမှု မရှိသဖြင့် ပိုကျယ်ပြန့်သည့် ကိုက်ညီချက်များကို ပြထားသည်။
 
 journal.window.search.status.retry = ထပ်စမ်းပါ
 
-journal.window.search.status.search.failed.other = ဂျာနယ်ထဲ ရှာလို့မရပါ။{ $slot1 }{ $detail }
+journal.window.search.status.search.failed.other = ဂျာနယ်ထဲ ရှာ၍မရပါ။{ $slot1 }{ $detail }
 
 journal.window.shared.api.authentication.required = ဝင်ရောက်ခွင့် အတည်ပြုရန် လိုသည်
 
@@ -3145,7 +3145,7 @@ journal.window.shared.api.window.explanation.couldn.t.finish.that.request = ထ�
 
 journal.window.shared.app.disclosure.label.show.details = အသေးစိတ်ပြ
 
-journal.window.shared.app.label.try.now = အခု စမ်းပါ
+journal.window.shared.app.label.try.now = ယခု စမ်းပါ
 
 journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 }၏ နောက်ကွယ်မှ လုပ်ဆောင်ချက်
 
@@ -3169,31 +3169,31 @@ journal.window.shared.app.visible.text.still.working = လုပ်ဆောင�
 
 journal.window.shared.app.visible.text.time = အချိန် —
 
-journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = အရန်မိတ္တူတွေထဲကပါ ဖယ်ရှား
+journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = အရန်မိတ္တူများထဲကပါ ဖယ်ရှား
 
-journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = အရန်မိတ္တူတွေထဲကပါ ဖယ်ရှား
+journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = အရန်မိတ္တူများထဲကပါ ဖယ်ရှား
 
-journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = အရန်သိမ်းမှု ခဏရပ်ထားသဖြင့် ၎င်းကို ဆက်လုပ်ချိန်တွင် ဒီလုပ်ဆောင်ချက် ဆောင်ရွက်မည်။
+journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = အရန်သိမ်းမှု ခဏရပ်ထားသဖြင့် ၎င်းကို ဆက်လုပ်ချိန်တွင် ဤလုပ်ဆောင်ချက် ဆောင်ရွက်မည်။
 
-journal.window.shared.app.window.explanation.couldn.t.load.this.section = ဒီအပိုင်းကို ဖွင့်မရပါ
+journal.window.shared.app.window.explanation.couldn.t.load.this.section = ဤအပိုင်းကို ဖွင့်မရပါ
 
-journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ နောက်ကွယ်မှ အပ်ဒိတ် တချို့ကို ရပ်ထားသည်။
+journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ နောက်ကွယ်မှ အပ်ဒိတ် အချို့ကို ရပ်ထားသည်။
 
 journal.window.shared.app.window.explanation.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = နောက်တစ်ဆင့်မှာ အရန်မိတ္တူတွေထဲက ဖယ်ရှားမည်။
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = နောက်တစ်ဆင့်တွင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = အရန်သိမ်းခြင်း ပြန်စလျှင် အရန်မိတ္တူတွေထဲက ဖယ်ရှားမည်။
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = အရန်သိမ်းခြင်း ပြန်စလျှင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = နောက်တစ်ဆင့်မှာ အရန်မိတ္တူတွေထဲက ဖယ်ရှားမည်။
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = နောက်တစ်ဆင့်တွင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = အရန်သိမ်းခြင်း ပြန်စလျှင် အရန်မိတ္တူတွေထဲက ဖယ်ရှားမည်။
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = အရန်သိမ်းခြင်း ပြန်စလျှင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
-journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = နောက်ပိုင်း အရန်မိတ္တူကနေ ဂျာနယ်ကို ပြန်ယူလျှင် အဲဒါ ပြန်မပါလာနိုင်ပါ။ ကျန်အရာတွေ အပါအဝင် အရန်မိတ္တူတွေက ရှိရင်းအတိုင်း ရှိမည်။
+journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = နောက်ပိုင်း အရန်မိတ္တူမှ ဂျာနယ်ကို ပြန်ယူလျှင် ယင်းသည် ပြန်မပါလာနိုင်ပါ။ ကျန်အရာများ အပါအဝင် အရန်မိတ္တူများသည် ရှိရင်းအတိုင်း ရှိမည်။
 
-journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = နောက်ပိုင်း အရန်မိတ္တူကနေ ဂျာနယ်ကို ပြန်ယူလျှင် အဲဒါတွေ ပြန်မပါလာနိုင်ပါ။ ကျန်အရာတွေ အပါအဝင် အရန်မိတ္တူတွေက ရှိရင်းအတိုင်း ရှိမည်။
+journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = နောက်ပိုင်း အရန်မိတ္တူကနေ ဂျာနယ်ကို ပြန်ယူလျှင် ယင်းတို့ ပြန်မပါလာနိုင်ပါ။ ကျန်အရာများ အပါအဝင် အရန်မိတ္တူများက ရှိရင်းအတိုင်း ရှိမည်။
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = ဂျာနယ်က အခုလေးတင် အရန်မိတ္တူတွေကို စစ်မရခဲ့သဖြင့် ဒီလုပ်ဆောင်ချက်က အရန်မိတ္တူတွေကို မပြောင်းပါ။
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = ဂျာနယ်က ခုနက အရန်မိတ္တူများကို စစ်မရခဲ့သဖြင့် ဤလုပ်ဆောင်ချက်က အရန်မိတ္တူများကို မပြောင်းပါ။
 
 journal.window.shared.console.link.message.count = { $quantity ->
    *[other] စနစ်စာတိုများ ({ $count })
@@ -3249,7 +3249,7 @@ journal.window.shared.date.format.imported.source.label = { $source_name }{ $slo
 
 journal.window.shared.date.format.lane.byo = ကိုယ်ပိုင်မော်ဒယ်
 
-journal.window.shared.date.format.lane.default = စီမံလုပ်ဆောင်နေသည်
+journal.window.shared.date.format.lane.default = စီမံလုပ်ဆောင်မှု
 
 journal.window.shared.date.format.lane.local = စက်တွင်း စဉ်းစားမှု
 
@@ -3293,7 +3293,7 @@ journal.window.shared.date.format.time.unavailable = အချိန် မရ�
 
 journal.window.shared.date.nav.accessible.name.change.date.level = ရက်စွဲ ကြည့်ပုံ ပြောင်း
 
-journal.window.shared.date.nav.accessible.name.go.to.today = ဒီနေ့သို့ သွား
+journal.window.shared.date.nav.accessible.name.go.to.today = ယနေ့သို့ သွား
 
 journal.window.shared.date.nav.accessible.name.next = နောက်တစ်ခု
 
@@ -3305,7 +3305,7 @@ journal.window.shared.date.nav.accessible.name.previous.day = ယခင်ရက
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }၊ { $quantity_label }
 
-journal.window.shared.date.nav.days.counting = ရက်တွေ ရေတွက်နေဆဲ…
+journal.window.shared.date.nav.days.counting = ရက်များ ရေတွက်နေဆဲ…
 
 journal.window.shared.date.nav.days.loading = ရက်များ ဖွင့်နေသည်…
 
@@ -3341,11 +3341,11 @@ journal.window.shared.date.nav.months.loading = လများ ဖွင့်�
 
 journal.window.shared.date.nav.visible.text.pick.a.day = ရက် ရွေး
 
-journal.window.shared.date.nav.visible.text.today = ဒီနေ့
+journal.window.shared.date.nav.visible.text.today = ယနေ့
 
 journal.window.shared.date.nav.visible.text.try.again = ထပ်စမ်းပါ
 
-journal.window.shared.date.nav.week.current = ဒီအပတ်
+journal.window.shared.date.nav.week.current = ဤအပတ်
 
 journal.window.shared.date.nav.week.headline.month.day = { $month }{ $slot1 }{ $day } ရက်{ $slot2 }အပတ်
 
@@ -3353,9 +3353,9 @@ journal.window.shared.date.nav.week.option.month.day = { $month }{ $slot1 }{ $da
 
 journal.window.shared.date.nav.week.previous = ပြီးခဲ့သည့်အပတ်
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = အချက်အလက်ရှိသည့် ရက်တွေကို ဖွင့်မရပါ။
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.days.have = အချက်အလက်ရှိသည့် ရက်များကို ဖွင့်မရပါ။
 
-journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = အချက်အလက်ရှိသည့် လတွေကို ဖွင့်မရပါ။
+journal.window.shared.date.nav.window.explanation.couldn.t.load.which.months.have = အချက်အလက်ရှိသည့် လများကို ဖွင့်မရပါ။
 
 journal.window.shared.day.grid.calendar.year = { $year } ခုနှစ်{ $slot1 }ပြက္ခဒိန်
 
@@ -3387,11 +3387,11 @@ journal.window.shared.diagnostic.console.server.reason = ဆာဗာမှ ပ�
 
 journal.window.shared.diagnostic.console.visible.text.http = · HTTP
 
-journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this = ဒီစာမျက်နှာ၏ အစိတ်အပိုင်းတစ်ခု ဖွင့်မရပါ။
+journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this = ဤစာမျက်နှာ၏ အစိတ်အပိုင်းတစ်ခု ဖွင့်မရပါ။
 
 journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read = စာမျက်နှာ ပြောင်းလိုက်သဖြင့် ဖတ်ခြင်း ရပ်သွားသည် —
 
-journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t = ဒီစာမျက်နှာမှာ တစ်ခုခု အလုပ်မလုပ်ပါ။
+journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t = ဤစာမျက်နှာတွင် တစ်ခုခု အလုပ်မလုပ်ပါ။
 
 journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
    *[other] အသံပါသည့် မှတ်တမ်း { $count } ခု
@@ -3403,7 +3403,7 @@ journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
 
 journal.window.shared.gate.drawer.median.length = ကြာချိန် အလယ်ကိန်း
 
-journal.window.shared.gate.drawer.open.label = ဘာကြောင့် အဆင်သင့် မဖြစ်သေးတာလဲ။
+journal.window.shared.gate.drawer.open.label = မည်သည့်အကြောင်းကြောင့် အဆင်သင့် မဖြစ်သေးသနည်း။
 
 journal.window.shared.gate.drawer.statement.median.required.seconds = ပြောဆိုချက် ကြာချိန် အလယ်ကိန်း { $observed } စက္ကန့်၊ { $minimum } စက္ကန့် လိုသည်
 
@@ -3425,15 +3425,15 @@ journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
 
 journal.window.shared.gate.drawer.threshold = { $threshold } လိုသည်
 
-journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = ကိုယ့်အသံ သင်ပေးရာမှာ ပိုရှည်သည့် ပြောဆိုချက်တွေကို ရွေးပါ။
+journal.window.shared.gate.drawer.window.explanation.pick.longer.statements.when.you.teach = မိမိအသံ သင်ပေးရာတွင် ပိုရှည်သည့် ပြောဆိုချက်များကို ရွေးပါ။
 
-journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = ကိုယ်တစ်ယောက်တည်း ပြောနေသည့် ပြောဆိုချက်တွေကို ရွေးပါ။
+journal.window.shared.gate.drawer.window.explanation.pick.statements.where.only.you.are = ကိုယ်တစ်ယောက်တည်း ပြောနေသည့် ပြောဆိုချက်များကို ရွေးပါ။
 
 journal.window.shared.gate.drawer.window.explanation.teach.a.few.more.of.your = ကိုယ်ပြောထားသည့် ပိုရှည်သော ပြောဆိုချက် နည်းနည်း ထပ်သင်ပေးပါ။
 
-journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = အသံပုံစံတွေ ကွာလွန်းနေသေးသည်
+journal.window.shared.gate.drawer.window.explanation.voice.pattern.is.still.too.spread = အသံပုံစံများ ကွာလွန်းနေသေးသည်
 
-journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = ကိုယ့်အသံကို သိမ်းနိုင်လောက်အောင် သင်ပေးထားပြီ။
+journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.save = မိမိအသံကို သိမ်းနိုင်လောက်အောင် သင်ပေးထားပြီ။
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
@@ -3441,7 +3441,7 @@ journal.window.shared.import.item.kind.conversation = စကားဝိုင�
 
 journal.window.shared.import.item.kind.document = စာရွက်စာတမ်း
 
-journal.window.shared.import.item.kind.message = စာတို
+journal.window.shared.import.item.kind.message = မက်ဆေ့ချ်
 
 journal.window.shared.import.item.kind.messages = မက်ဆေ့ချ်များ
 
@@ -3475,7 +3475,7 @@ journal.window.shared.import.item.text.unavailable = ပြစရာ စာသ�
 
 journal.window.shared.mount.workspace.button.label.try.again = ထပ်စမ်းပါ
 
-journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ဒီအပိုင်းကို ဖွင့်မရပါ
+journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = ဤအပိုင်းကို ဖွင့်မရပါ
 
 journal.window.shared.mount.workspace.visible.text.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
@@ -3487,7 +3487,7 @@ journal.window.shared.report.error.journal.version = ဂျာနယ်{ $slot1 
 
 journal.window.shared.report.error.status.text.your.versions = သုံးနေသည့် ဗားရှင်းများ
 
-journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = အကူအညီဝဘ်ဆိုက်က ဖောင်ကို မပို့မချင်း ဒီဂျာနယ်ထဲက ဘာမှ အပြင်ကို မပို့ပါ။
+journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = အကူအညီဝဘ်ဆိုက်က ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲက ဘာမှ အပြင်ကို မပို့ပါ။
 
 journal.window.shared.shell.boot.accessible.name.about = အကြောင်း
 
@@ -3495,7 +3495,7 @@ journal.window.shared.shell.boot.accessible.name.connecting = ချိတ်ဆ
 
 journal.window.shared.shell.boot.button.label.try.again = ထပ်စမ်းပါ
 
-journal.window.shared.shell.boot.section.heading.couldn.t.load.this.section = ဒီအပိုင်းကို ဖွင့်မရပါ
+journal.window.shared.shell.boot.section.heading.couldn.t.load.this.section = ဤအပိုင်းကို ဖွင့်မရပါ
 
 journal.window.shared.shell.boot.tooltip.connecting = ချိတ်ဆက်နေသည်
 
@@ -3503,7 +3503,7 @@ journal.window.shared.shell.boot.visible.text.more = နောက်ထပ်
 
 journal.window.shared.shell.boot.visible.text.reload.to.try.again = ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
-journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = ဒီဆက်ရှင်အတွင်း စနစ်စာတို မရှိပါ။
+journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = ဤဆက်ရှင်အတွင်း စနစ်စာတို မရှိပါ။
 
 journal.window.shared.shell.boot.window.explanation.sending.reports.is.off = အစီရင်ခံစာ ပေးပို့မှု ပိတ်ထားသည်။
 
@@ -3511,7 +3511,7 @@ journal.window.shared.status.pane.accessible.label.browser.notifications.enabled
 
 journal.window.shared.status.pane.accessible.label.enable.browser.notifications = ဘရောက်ဇာ အသိပေးချက်များ ဖွင့်
 
-journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = အသိပေးချက်တွေ ပိတ်ဆို့ထားသည်။ ဘရောက်ဇာ ဆက်တင်များမှာ ပြောင်းပါ
+journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings = အသိပေးချက်များ ပိတ်ဆို့ထားသည်။ ဘရောက်ဇာ ဆက်တင်များတွင် ပြောင်းပါ
 
 journal.window.shared.status.pane.age.elapsed.day = { $quantity ->
    *[other] { $count } ရက်က
@@ -3541,7 +3541,7 @@ journal.window.shared.status.pane.automatic.decline = မလိုပါ
 
 journal.window.shared.status.pane.automatic.enable = ဖွင့်
 
-journal.window.shared.status.pane.automatic.held = အပ်ဒိတ်တွေ ဆိုင်းထားသည်
+journal.window.shared.status.pane.automatic.held = အပ်ဒိတ်များ ဆိုင်းထားသည်
 
 journal.window.shared.status.pane.automatic.installs = အလိုအလျောက် ထည့်သွင်းသည်
 
@@ -3553,7 +3553,7 @@ journal.window.shared.status.pane.automatic.updates = အလိုအလျေ�
 
 journal.window.shared.status.pane.capture.device.attention = { $device } ကို စစ်ဆေးရန်လိုသည်
 
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day } ကတည်းက ဒီစက်က ထည့်သည့် အချက်အလက်တွေ ဂျာနယ်ထဲ မရောက်ပါ။
+journal.window.shared.status.pane.capture.last.reached.day = { $since_day } ကတည်းက ဤစက်က ထည့်သည့် အချက်အလက်များ ဂျာနယ်ထဲ မရောက်ပါ။
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
    *[other] နောက်ထပ် { $count } ခုကိုလည်း စစ်ဆေးရန်လိုသည်
@@ -3587,53 +3587,53 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
    *[other] ချိတ်ဆက်ထားသည်မှာ { $count } ပတ် ရှိပြီ
 }
 
-journal.window.shared.status.pane.connection.just.now = အခုလေးတင် ချိတ်ဆက်ထားသည်
+journal.window.shared.status.pane.connection.just.now = ခုနက ချိတ်ဆက်ထားသည်
 
 journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့တာ { $count } ရက် ရှိပြီ
+   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } ရက် ရှိပြီ
 }
 
 journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့တာ { $count } နာရီ ရှိပြီ
+   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } နာရီ ရှိပြီ
 }
 
 journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့တာ { $count } မိနစ် ရှိပြီ
+   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } မိနစ် ရှိပြီ
 }
 
 journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့တာ { $count } လ ရှိပြီ
+   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } လ ရှိပြီ
 }
 
 journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့တာ { $count } စက္ကန့် ရှိပြီ
+   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } စက္ကန့် ရှိပြီ
 }
 
 journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့တာ { $count } ပတ် ရှိပြီ
+   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } ပတ် ရှိပြီ
 }
 
-journal.window.shared.status.pane.security.device.update.version = { $device_name } ပေါ်က solstone အက်ပ်မှာ လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
+journal.window.shared.status.pane.security.device.update.version = { $device_name } ပေါ်က solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
 
-journal.window.shared.status.pane.security.journal.update.version = ဂျာနယ်မှာ လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
+journal.window.shared.status.pane.security.journal.update.version = ဂျာနယ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
 
 journal.window.shared.status.pane.security.restart = ဂျာနယ် ပြန်စ
 
-journal.window.shared.status.pane.security.unnamed.device.update.version = စက်တစ်လုံးပေါ်က solstone အက်ပ်မှာ လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
+journal.window.shared.status.pane.security.unnamed.device.update.version = စက်တစ်လုံးပေါ်က solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = စက်တစ်လုံးမှ အချက်အလက် ဂျာနယ်ထဲ မရောက်ပါ။
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = စက်တစ်လုံးကို စစ်ဆေးရန်လိုသည်
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = အဲဒီစက်ပေါ်မှာ အပ်ဒိတ်လုပ်ပါ သို့မဟုတ် ပြန်စပါ။ မှန်ကန်သည့် ပေးပို့မှုတစ်ခု ရောက်လျှင် ဒီပြချက် ပျောက်သွားမည်။
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = ထိုစက်တွင် အပ်ဒိတ်လုပ် သို့မဟုတ် ပြန်စပါ။ မှန်ကန်သည့် ပေးပို့မှု ရောက်လျှင် ဤပြချက် ပျောက်မည်။
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = ဘရောက်ဇာ အသိပေးချက်များ ဖွင့်ထားသည်
 
 journal.window.shared.status.pane.tooltip.enable.browser.notifications = ဘရောက်ဇာ အသိပေးချက်များ ဖွင့်
 
-journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = အသိပေးချက်တွေ ပိတ်ဆို့ထားသည်။ ဘရောက်ဇာ ဆက်တင်များမှာ ပြောင်းပါ
+journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings = အသိပေးချက်များ ပိတ်ဆို့ထားသည်။ ဘရောက်ဇာ ဆက်တင်များတွင် ပြောင်းပါ
 
-journal.window.shared.status.pane.update.just.now = အခုလေးတင် အပ်ဒိတ်လုပ်ထားသည်
+journal.window.shared.status.pane.update.just.now = ခုနက အပ်ဒိတ်လုပ်ထားသည်
 
 journal.window.shared.status.pane.updated.elapsed.day = { $quantity ->
    *[other] { $count } ရက်က အပ်ဒိတ်လုပ်ထားသည်
@@ -3667,7 +3667,7 @@ journal.window.shared.status.pane.version.unknown.up.to.date = ဗားရှ�
 
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }အပ်ဒိတ် ရနိုင်သည် (v{ $available_version }){ $notice_end }
 
-journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } ကို ထည့်ပြီးပြီ။ ဂျာနယ် နောက်တစ်ကြိမ် စတင်လျှင် ဒီဗားရှင်း စတင်မည်
+journal.window.shared.status.pane.version.update.installed = v{ $current_version } · v{ $installed_version } ကို ထည့်ပြီးပြီ။ ဂျာနယ် နောက်တစ်ကြိမ် စတင်လျှင် ဤဗားရှင်း စတင်မည်
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = လုံခြုံရေး အပ်ဒိတ် ထည့်ပြီးပြီ။ အပြီးသတ်ရန် ဂျာနယ်ကို ပြန်စပါ။
 
@@ -3675,7 +3675,7 @@ journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updat
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = လောလောဆယ် စက်အခြေအနေ မသိရပါ။
 
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = စက်တွေက ဂျာနယ်ထဲ ထည့်နေသည်
+journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = စက်များက ဂျာနယ်ထဲ ထည့်နေသည်
 
 journal.window.shared.status.pane.visible.text.hide.details = အသေးစိတ် ဖျောက်
 
@@ -3689,7 +3689,7 @@ journal.window.shared.status.pane.visible.text.no.notifications.held.back = ခ�
 
 journal.window.shared.status.pane.visible.text.no.notifications.yet = အသိပေးချက် မရှိသေးပါ
 
-journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = ချန်ထားတာ မရှိပါ၊ အသစ်လည်း မရှိပါ
+journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = ချန်ထားမှု မရှိပါ၊ အသစ်လည်း မရှိပါ
 
 journal.window.shared.status.pane.visible.text.notifications = အသိပေးချက်များ
 
@@ -3709,23 +3709,23 @@ journal.window.shared.status.pane.visible.text.view.device.health = စက်၏
 
 journal.window.shared.status.pane.visible.text.view.device.status = စက်အခြေအနေ ကြည့် →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = စက်တစ်လုံးက ဂျာနယ်ထဲ မထည့်တာ ကြာပြီ။
+journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = စက်တစ်လုံးက ဂျာနယ်ထဲ မထည့်သည်မှာ ကြာပြီ။
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = စက်တစ်လုံးကို စစ်ဆေးရန်လိုသည်
 
-journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = ပက်ကေ့ချ်မှ ထည့်သွင်းထားသည်။ စနစ်၏ အပ်ဒိတ်ကိရိယာက အပ်ဒိတ်တွေ ပေးမည်။
+journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = ပက်ကေ့ချ်မှ ထည့်သွင်းထားသည်။ စနစ်၏ အပ်ဒိတ်ကိရိယာက အပ်ဒိတ်များ ပေးမည်။
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ချိတ်ဆက်မှုမှ ထည့်သွင်းသည်
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = ဂျာနယ်နဲ့ solstone အက်ပ်က ဗားရှင်းအသစ် ရှိမရှိ တစ်နေ့တစ်ကြိမ် စစ်ပြီး နောက်ကွယ်မှာ ထည့်သွင်းသည်။ ဂျာနယ်က သူ့အလိုလို ဘယ်တော့မှ ပြန်မစပါ။
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = ဂျာနယ်နှင့် solstone အက်ပ်တို့သည် ဗားရှင်းအသစ် ရှိမရှိ တစ်နေ့တစ်ကြိမ် စစ်ပြီး နောက်ကွယ်တွင် ထည့်သွင်းသည်။ ဂျာနယ်သည် သူ့အလိုလို မည်သည့်အခါမျှ ပြန်မစပါ။
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = ဂျာနယ်က ဗားရှင်းအသစ် ရှိမရှိ တစ်နေ့တစ်ကြိမ် စစ်ပြီး နောက်ကွယ်မှာ ထည့်သွင်းသည်။ သူ့အလိုလို ဘယ်တော့မှ ပြန်မစပါ။
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = ဂျာနယ်သည် ဗားရှင်းအသစ် ရှိမရှိ တစ်နေ့တစ်ကြိမ် စစ်ပြီး နောက်ကွယ်တွင် ထည့်သွင်းသည်။ သူ့အလိုလို မည်သည့်အခါမျှ ပြန်မစပါ။
 
-journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = ဂျာနယ်ကို အလိုအလျောက် အပ်ဒိတ်လုပ်မလား။
+journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = ဂျာနယ်ကို အလိုအလျောက် အပ်ဒိတ်လုပ်မည်လား။
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ဒီစက်က ထည့်သည့် အချက်အလက်တွေ ဂျာနယ်ထဲ မရောက်ပါ။
+journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ဤစက်က ထည့်သည့် အချက်အလက်များ ဂျာနယ်ထဲ မရောက်ပါ။
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = စက်တစ်လုံးက မထည့်တာ ကြာပြီ
+journal.window.shared.websocket.label.a.device.hasn.t.added.recently = စက်တစ်လုံးက မထည့်သည်မှာ ကြာပြီ
 
 journal.window.shared.websocket.label.a.device.needs.attention = စက်တစ်လုံးကို စစ်ဆေးရန်လိုသည်
 
@@ -3741,7 +3741,7 @@ journal.window.shared.websocket.label.going.in = ဝင်လာနေသည်
 
 journal.window.shared.websocket.label.no.devices.connected = ချိတ်ဆက်ထားသည့် စက် မရှိပါ
 
-journal.window.shared.websocket.label.reconnect.now = အခု ပြန်ချိတ်ဆက်
+journal.window.shared.websocket.label.reconnect.now = ယခု ပြန်ချိတ်ဆက်
 
 journal.window.shared.websocket.label.show.details = အသေးစိတ်ပြ
 
@@ -3749,7 +3749,7 @@ journal.window.shared.websocket.message.last.reconnect.attempt.failed = နေ�
 
 journal.window.shared.websocket.message.live.updates.connected = ချက်ချင်း အပ်ဒိတ်များ ချိတ်ဆက်ထားသည်
 
-journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = ပြန်ချိတ်ဆက်နေသည်။ လုပ်ဆောင်ချက် တချို့ နောက်ကျနိုင်သည်
+journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = ပြန်ချိတ်ဆက်နေသည်။ လုပ်ဆောင်ချက် အချို့ နောက်ကျနိုင်သည်
 
 journal.window.shared.websocket.reconnect.failed.history = နောက်ဆုံး ပြန်ချိတ်ဆက်မှု မအောင်မြင်ပါ။ လတ်တလော ကြိုးပမ်းခဲ့ချိန်များ — { $attempt_times }
 
@@ -3771,7 +3771,7 @@ journal.window.shell.error.pinned.must.be.a.boolean = pinned သည် ဘူလ
 
 journal.window.shell.error.pins.request.must.be.an.object = pins တောင်းဆိုချက်သည် object ဖြစ်ရမည်
 
-journal.window.shell.error.that.view.can.t.be.pinned = အဲဒီမြင်ကွင်းကို တွယ်ထားလို့မရပါ
+journal.window.shell.error.that.view.can.t.be.pinned = ထိုမြင်ကွင်းကို တွယ်ထား၍မရပါ
 
 journal.window.shell.error.the.pins.request.could.not.be.read = တွယ်ရန် တောင်းဆိုချက်ကို ဖတ်မရပါ
 
@@ -3781,31 +3781,31 @@ journal.window.shell.error.view.must.be.a.string = view သည် စာသာ�
 
 journal.window.shell.error.your.settings.couldn.t.be.read = ဆက်တင်များကို ဖတ်မရပါ။
 
-journal.window.shell.guard.authorization.revoked = တွဲချိတ်ခွင့် ရုပ်သိမ်းထားသဖြင့် အဲဒီစက်ကို သုံးမရပါ။
+journal.window.shell.guard.authorization.revoked = တွဲချိတ်ခွင့် ရုပ်သိမ်းထားသဖြင့် ထိုစက်ကို သုံးမရပါ။
 
 journal.window.shell.guard.authorization.revoked.detail = တွဲချိတ်ထားသည့် စက်၏ ခွင့်ပြုချက် ရုပ်သိမ်းထားသည်
 
 journal.window.shell.guard.authorization.unavailable.detail = တွဲချိတ်ထားသည့် စက်၏ ခွင့်ပြုချက်ကို မသိရပါ
 
-journal.window.shell.guard.authorization.unavailable.mac = ဘယ်စက်တွေ တွဲချိတ်ထားသလဲဆိုတာ ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် mac မှာ ဂျာနယ်အက်ပ်၏ journal မီနူးမှ စီမံသူ တာမီနယ်ကို ဖွင့်ပြီး `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
+journal.window.shell.guard.authorization.unavailable.mac = မည်သည့်စက်များ တွဲချိတ်ထားသည်ကို ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် mac တွင် ဂျာနယ်အက်ပ်၏ journal မီနူးမှ စီမံသူ တာမီနယ်ကို ဖွင့်ပြီး `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
 
-journal.window.shell.guard.authorization.unavailable.other = ဘယ်စက်တွေ တွဲချိတ်ထားသလဲဆိုတာ ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာမှာ `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
+journal.window.shell.guard.authorization.unavailable.other = မည်သည့်စက်များ တွဲချိတ်ထားသည်ကို ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
 
-journal.window.shell.guard.form.denied = ဂျာနယ်၏ ကိုယ်ပိုင်စာမျက်နှာမှ ပေးပို့ထားတာ မဟုတ်သဖြင့် ဒီတောင်းဆိုချက်ကို ဂျာနယ်က လက်မခံပါ။
+journal.window.shell.guard.form.denied = ဂျာနယ်၏ ကိုယ်ပိုင်စာမျက်နှာမှ ပေးပို့ထားခြင်း မဟုတ်သဖြင့် ဤတောင်းဆိုချက်ကို ဂျာနယ်က လက်မခံပါ။
 
 journal.window.shell.guard.form.detail = အခြေအနေ ပြောင်းစေသည့် တောင်းဆိုချက်များအတွက် { $slot1 } လိုအပ်သည်
 
-journal.window.shell.guard.host.denied = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ { $slot1 }၊ { $slot2 } သို့မဟုတ် { $slot3 } မှာပဲ ဂျာနယ်ဝဘ်အက်ပ်ကို ဖွင့်နိုင်သည်။
+journal.window.shell.guard.host.denied = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ { $slot1 }၊ { $slot2 } သို့မဟုတ် { $slot3 } တွင်သာ ဂျာနယ်ဝဘ်အက်ပ်ကို ဖွင့်နိုင်သည်။
 
-journal.window.shell.guard.host.detail = ဒီဟို့စ်ကို ခွင့်မပြုပါ
+journal.window.shell.guard.host.detail = ဤဟို့စ်ကို ခွင့်မပြုပါ
 
-journal.window.shell.guard.origin.detail = တခြား မူလလိပ်စာမှ တောင်းဆိုချက်
+journal.window.shell.guard.origin.detail = အခြား မူလလိပ်စာမှ တောင်းဆိုချက်
 
-journal.window.shell.guard.read.only = ဒီဂျာနယ်ကို ဖတ်ရန်သာ သုံးနိုင်သည်။
+journal.window.shell.guard.read.only = ဤဂျာနယ်ကို ဖတ်ရန်သာ သုံးနိုင်သည်။
 
-journal.window.shell.guard.site.denied = အခြားဝဘ်ဆိုက်မှ လာသဖြင့် ဒီတောင်းဆိုချက်ကို ဂျာနယ်ဝဘ်အက်ပ်က လက်မခံပါ။
+journal.window.shell.guard.site.denied = အခြားဝဘ်ဆိုက်မှ လာသဖြင့် ဤတောင်းဆိုချက်ကို ဂျာနယ်ဝဘ်အက်ပ်က လက်မခံပါ။
 
-journal.window.shell.guard.site.detail = တခြားဝဘ်ဆိုက်မှ တောင်းဆိုချက်
+journal.window.shell.guard.site.detail = အခြားဝဘ်ဆိုက်မှ တောင်းဆိုချက်
 
 journal.window.shell.last.message = နောက်ဆုံး စာတို —
 
@@ -3849,7 +3849,7 @@ journal.window.shell.status = အခြေအနေ
 
 journal.window.shell.status.details = ဂျာနယ် အခြေအနေ အသေးစိတ်
 
-journal.window.shell.status.silent.devices = စက် { $count }{ $slot1 }လုံးက မထည့်တာ ကြာပြီ
+journal.window.shell.status.silent.devices = စက် { $count }{ $slot1 }လုံးက မထည့်သည်မှာ ကြာပြီ
 
 journal.window.shell.technical.details = နည်းပညာ အသေးစိတ်
 
@@ -3883,7 +3883,7 @@ journal.window.view.activities.description = တစ်နေ့စီ လုပ�
 
 journal.window.view.activities.label = လုပ်ဆောင်ချက်များ
 
-journal.window.view.activities.source = မျှဝေထားသည့် အရာတွေကို အခြေခံပြီး ဂျာနယ်က ရေးထားသည်
+journal.window.view.activities.source = မျှဝေထားသည့် အရာများကို အခြေခံပြီး ဂျာနယ်က ရေးထားသည်
 
 journal.window.view.agents.description = ရွေးထားသည့် အတိုင်းအတာအတွင်း ဂျာနယ်ကို ဖတ်ပြီး ရှာနိုင်ရန် အေးဂျင့် ချိတ်ဆက်ပါ
 
@@ -3911,7 +3911,7 @@ journal.window.view.body.description = အိပ်စက်မှု၊ ကိ�
 
 journal.window.view.body.label = ခန္ဓာကိုယ်
 
-journal.window.view.body.source = ထည့်သွင်းထားသည့် အရာတွေမှ
+journal.window.view.body.source = ထည့်သွင်းထားသည့် အရာများမှ
 
 journal.window.view.curation.description = လက်ခံရန် သို့မဟုတ် ကျော်သွားရန် ဂျာနယ်က အကြံပြုသည့် ပြောင်းလဲမှုများ
 
@@ -3919,27 +3919,27 @@ journal.window.view.curation.label = အကြံပြုချက်မျာ�
 
 journal.window.view.curation.source = လုပ်ဆောင်နေစဉ် ဂျာနယ်က အကြံပြုထားသည်
 
-journal.window.view.entities.description = ဂျာနယ်မှာ သိမ်းထားပြီး ပြင်နိုင်၊ ပေါင်းစည်းနိုင်၊ ဖျောက်နိုင်သည့် လူ၊ ကုမ္ပဏီ၊ ပရောဂျက်နှင့် ကိရိယာများ
+journal.window.view.entities.description = ဂျာနယ်တွင် သိမ်းထားပြီး ပြင်နိုင်၊ ပေါင်းစည်းနိုင်၊ ဖျောက်နိုင်သည့် လူ၊ ကုမ္ပဏီ၊ ပရောဂျက်နှင့် ကိရိယာများ
 
 journal.window.view.entities.label = မှတ်သားထားသည့် အရာများ
 
-journal.window.view.entities.source = သိမ်းထားသည့်အရာတွေထဲမှာ ဂျာနယ်က တွေ့ရှိသည့် အမည်များ
+journal.window.view.entities.source = သိမ်းထားသည့်အရာများထဲတွင် ဂျာနယ်က တွေ့ရှိသည့် အမည်များ
 
 journal.window.view.experiences.date.count = { $quantity ->
    *[other] အတွေ့အကြုံ { $count } ခု
 }
 
-journal.window.view.experiences.description = လုပ်ဆောင်ချက်တွေမှ စုစည်းထားသည့် ထင်ရှားသည့် ဖြစ်ရပ်တွေနဲ့ အခိုက်အတန့်များ
+journal.window.view.experiences.description = လုပ်ဆောင်ချက်များမှ စုစည်းထားသည့် ထင်ရှားသည့် ဖြစ်ရပ်များနှင့် အခိုက်အတန့်များ
 
 journal.window.view.experiences.label = အတွေ့အကြုံများ
 
-journal.window.view.experiences.source = လုပ်ဆောင်ချက်တွေမှ ဂျာနယ်က စုစည်းထားတာ သို့မဟုတ် ကိုယ်တိုင် စထားတာ
+journal.window.view.experiences.source = လုပ်ဆောင်ချက်များမှ ဂျာနယ်က စုစည်းထားခြင်း သို့မဟုတ် ကိုယ်တိုင် စထားခြင်း
 
 journal.window.view.export.description = သိမ်းထားရန် သို့မဟုတ် အခြား ကွန်ပျူတာသို့ ရွှေ့ရန် သယ်သွားနိုင်သည့် ဂျာနယ် ZIP ဖိုင် ပြင်ဆင်ပါ
 
 journal.window.view.export.label = ထုတ်ယူခြင်း
 
-journal.window.view.export.source = ဒီဂျာနယ်ထဲ အခု ရှိသမျှ
+journal.window.view.export.source = ဤဂျာနယ်ထဲ ယခု ရှိသမျှ
 
 journal.window.view.health.description = ဂျာနယ် အမီလုပ်ဆောင်နိုင်မှု — စီမံလုပ်ဆောင်မှု၊ စက်များ၊ အမှားများ
 
@@ -3947,13 +3947,13 @@ journal.window.view.health.label = စနစ်ကျန်းမာရေး
 
 journal.window.view.health.source = ဂျာနယ်၏ ကိုယ်ပိုင် စစ်ဆေးချက်များ
 
-journal.window.view.home.description = ရေးထားသည့် ဒီနေ့နဲ့ မနေ့က အကြောင်း၊ လုပ်ပေးရန် ဂျာနယ်က စောင့်နေသည့် အရာများ
+journal.window.view.home.description = ရေးထားသည့် ယနေ့နှင့် မနေ့က အကြောင်း၊ လုပ်ပေးရန် ဂျာနယ်က စောင့်နေသည့် အရာများ
 
 journal.window.view.home.label = ပင်မ
 
 journal.window.view.home.source = ဂျာနယ်ထဲရှိ အရာအားလုံးကို အခြေခံပြီး ဂျာနယ်က ရေးထားသည်
 
-journal.window.view.import.description = စကားပြောစာများ၊ ပြက္ခဒိန်၊ မှတ်စု၊ အသံနှင့် ကိုယ်လက်လေ့ကျင့်ခန်းတွေကို ထည့်ပါ
+journal.window.view.import.description = စကားပြောစာများ၊ ပြက္ခဒိန်၊ မှတ်စု၊ အသံနှင့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို ထည့်ပါ
 
 journal.window.view.import.label = ထည့်သွင်းခြင်း
 
@@ -3973,21 +3973,21 @@ journal.window.view.map.description = တစ်နေ့စီ ရှိခဲ�
 
 journal.window.view.map.label = မြေပုံ
 
-journal.window.view.map.source = ဖုန်းမှာ တည်နေရာ ဖွင့်ပြီးလျှင် ဖုန်းပေါ်က solstone အက်ပ်မှ
+journal.window.view.map.source = ဖုန်းတွင် တည်နေရာ ဖွင့်ပြီးလျှင် ဖုန်းပေါ်က solstone အက်ပ်မှ
 
 journal.window.view.more.label = နောက်ထပ်
 
-journal.window.view.network.description = ဖုန်း သို့မဟုတ် ကွန်ပျူတာ တွဲချိတ်ပုံနဲ့ စက်တွေ ဂျာနယ်ဆီ ချိတ်ဆက်ပုံ
+journal.window.view.network.description = ဖုန်း သို့မဟုတ် ကွန်ပျူတာ တွဲချိတ်ပုံနှင့် စက်များ ဂျာနယ်ဆီ ချိတ်ဆက်ပုံ
 
 journal.window.view.network.label = ကွန်ရက်
 
 journal.window.view.network.source = သင့်စက်များ
 
-journal.window.view.search.description = ဂျာနယ်ထဲ ဘယ်နေရာမှာမဆို စကားလုံးနဲ့ စကားစုတွေကို ရှာပါ
+journal.window.view.search.description = ဂျာနယ်ထဲ မည်သည့်နေရာတွင်မဆို စကားလုံးနှင့် စကားစုများကို ရှာပါ
 
 journal.window.view.search.label = ရှာဖွေခြင်း
 
-journal.window.view.search.source = ဂျာနယ်မှာ သိမ်းထားသမျှ
+journal.window.view.search.source = ဂျာနယ်တွင် သိမ်းထားသမျှ
 
 journal.window.view.settings.description = ပရိုဖိုင်၊ ကီးများ၊ အသံကို စာသားပြောင်းခြင်း၊ သိုလှောင်ရာနှင့် ကဏ္ဍများ
 
@@ -4009,13 +4009,13 @@ journal.window.view.speakers.date.one = အပိုင်း
 
 journal.window.view.speakers.date.other = အပိုင်းများ
 
-journal.window.view.speakers.description = မျှဝေထားသည့် အသံတွေထဲက ပြောသူများ။ ကိုယ့်အသံကို သင်ပေးပါ၊ တခြားသူတွေကို အမည်ပေးပါ၊ ဘယ်သူ ဘာပြောခဲ့သလဲဆိုတာ ပြင်ပါ
+journal.window.view.speakers.description = မျှဝေအသံထဲမှ ပြောသူများ — မိမိအသံ သင်ပေးပါ၊ အခြားသူကို အမည်ပေးပါ၊ မည်သူပြောသည်ကို ပြင်ပါ
 
 journal.window.view.speakers.label = ပြောသူများ
 
 journal.window.view.speakers.source = မျှဝေထားသည့် အသံထဲမှ ပြောသူများ
 
-journal.window.view.stats.description = ဂျာနယ်မှာ ဘယ်လောက် သိမ်းထားပြီး ဘယ်လောက် စီမံလုပ်ဆောင်ပြီးပြီလဲ
+journal.window.view.stats.description = ဂျာနယ်တွင် မည်မျှ သိမ်းထားပြီး မည်မျှ စီမံလုပ်ဆောင်ပြီးကြောင်း
 
 journal.window.view.stats.label = စာရင်းအင်း
 
@@ -4023,15 +4023,15 @@ journal.window.view.stats.source = ဂျာနယ်၏ ကိုယ်ပိ�
 
 journal.window.view.status.label = အခြေအနေ
 
-journal.window.view.support.description = ပြဿနာ တင်ပြပါ သို့မဟုတ် တင်ပြထားတာကို ကြည့်ပါ
+journal.window.view.support.description = ပြဿနာ တင်ပြပါ သို့မဟုတ် တင်ပြထားသည်ကို ကြည့်ပါ
 
-journal.window.view.support.label = ပံ့ပိုးကူညီမှု
+journal.window.view.support.label = အကူအညီ
 
 journal.window.view.thinking.description = စဉ်းစားမှု လုပ်ဆောင်ရာ နေရာနှင့် လုပ်ဆောင်မှုတိုင်း
 
 journal.window.view.thinking.label = စဉ်းစားမှု
 
-journal.window.view.thinking.source = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာမှာ၊ { $slot1 } လည်ပတ်ပေးသည့် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုနဲ့၊ သို့မဟုတ် ကိုယ်ပိုင်မော်ဒယ်နဲ့
+journal.window.view.thinking.source = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင်၊ { $slot1 } လည်ပတ်ပေးသည့် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုနှင့်၊ သို့မဟုတ် ကိုယ်ပိုင်မော်ဒယ်နှင့်
 
 journal.window.view.transcripts.date.count = { $quantity ->
     *[other] အပိုင်း { $count } ပိုင်း
@@ -4043,63 +4043,63 @@ journal.window.view.transcripts.date.one = အပိုင်း
 
 journal.window.view.transcripts.date.other = အပိုင်းများ
 
-journal.window.view.transcripts.description = အခိုက်အတန့်တိုင်း ပြောခဲ့တာ၊ မျက်နှာပြင်ပေါ် ရှိခဲ့တာနဲ့ အသံ
+journal.window.view.transcripts.description = အခိုက်အတန့်တိုင်း ပြောခဲ့သည်များ၊ မျက်နှာပြင်ပေါ် ရှိခဲ့သည်များနှင့် အသံ
 
 journal.window.view.transcripts.label = အသံမှ ကူးထားသည့်စာ
 
-journal.window.view.transcripts.source = solstone အက်ပ်မှတစ်ဆင့် မိုက်ခရိုဖုန်းနဲ့ မျက်နှာပြင်မှ၊ ထည့်သွင်းထားသည့် အရာတွေမှ
+journal.window.view.transcripts.source = solstone အက်ပ်မှတစ်ဆင့် မိုက်ခရိုဖုန်းနှင့် မျက်နှာပြင်မှ၊ ထည့်သွင်းထားသည့် အရာများမှ
 
-journal.window.view.year.description = တစ်နှစ်လုံးကို တစ်ပြိုင်နက်ကြည့်ပါ။ တစ်ရက်ချင်း၊ နေရာနဲ့ အမည်တစ်ခုချင်းကို အပတ်အလိုက် ကြည့်နိုင်သည်
+journal.window.view.year.description = တစ်နှစ်လုံး တစ်ပြိုင်နက်ကြည့်ပါ — တစ်ရက်ချင်း၊ နေရာနှင့် အမည်တစ်ခုချင်းကို အပတ်အလိုက်
 
 journal.window.view.year.label = နှစ်
 
-journal.window.view.year.source = ဂျာနယ်မှာ သိမ်းထားသည့် အရာတွေကို ရေတွက်ထားသည်
+journal.window.view.year.source = ဂျာနယ်တွင် သိမ်းထားသည့် အရာများကို ရေတွက်ထားသည်
 
 journal.window.year.copy.days.days = ရက်
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အောက်မှာ ရွေးထားသည့် အရေအတွက်အလိုက် အရောင်ပြသည်။
+journal.window.year.copy.days.lede.each.square.is.a.day.colored = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အောက်တွင် ရွေးထားသည့် အရေအတွက်အလိုက် အရောင်ပြသည်။
 
-journal.window.year.copy.days.lede.experiences = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အတွေ့အကြုံ အရေအတွက်အလိုက် အရောင်ပြသည်။ အတွေ့အကြုံများမှာ ဖွင့်ရန် ရက်တစ်ရက် ရွေးပါ။
+journal.window.year.copy.days.lede.experiences = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အတွေ့အကြုံ အရေအတွက်အလိုက် အရောင်ပြသည်။ အတွေ့အကြုံများတွင် ဖွင့်ရန် ရက်တစ်ရက် ရွေးပါ။
 
-journal.window.year.copy.empty.action.see.your.sources = ရင်းမြစ်တွေကို ကြည့်
+journal.window.year.copy.empty.action.see.your.sources = ရင်းမြစ်များကို ကြည့်
 
-journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ရက်တစ်ရက်အတွက် လုပ်ဆောင်ချက်၊ နေရာ သို့မဟုတ် အမည်တွေ ဂျာနယ်မှာ ရှိလာလျှင် အဲဒီနှစ် ဒီမှာ ပေါ်မည်။
+journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = ရက်တစ်ရက်အတွက် လုပ်ဆောင်ချက်၊ နေရာ သို့မဟုတ် အမည်များ ဂျာနယ်တွင် ရှိလာလျှင် ထိုနှစ် ဤနေရာတွင် ပေါ်မည်။
 
 journal.window.year.copy.empty.nothing.here.yet = ဘာမှ မရှိသေးပါ။
 
-journal.window.year.copy.error.this.didn.t.load = ဒါကို ဖွင့်၍ မရပါ။
+journal.window.year.copy.error.this.didn.t.load = ဤအရာကို ဖွင့်၍ မရပါ။
 
 journal.window.year.copy.find.find.a.place.or.a.name = နေရာ သို့မဟုတ် အမည် ရှာ
 
 journal.window.year.copy.layer.label.what.to.count = ရေတွက်မည့်အရာ
 
-journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = ဘယ်အမည်တွေ ချန်ထားရမလဲ ဂျာနယ်က မစစ်နိုင်သဖြင့် အမည်တွေကို စာရင်းမပြပါ။
+journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = မည်သည့်အမည်များ ချန်ထားရမည်ကို ဂျာနယ်က မစစ်နိုင်သဖြင့် အမည်များကို စာရင်းမပြပါ။
 
 journal.window.year.copy.other.names.other.names = အခြားအမည်များ
 
-journal.window.year.copy.peek.hint.choose.a.row.or.a.week = ရက်တွေကို ကြည့်ရန် အတန်းတစ်တန်း သို့မဟုတ် အဲဒီအတန်းပေါ်က အပတ်တစ်ပတ်ကို ရွေးပါ။
+journal.window.year.copy.peek.hint.choose.a.row.or.a.week = ရက်များကြည့်ရန် အတန်း သို့မဟုတ် ထိုအတန်းရှိ အပတ်တစ်ပတ်ကို ရွေးပါ။
 
 journal.window.year.copy.places.places = နေရာများ
 
-journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ဂျာနယ်နဲ့အတူ ပါလာသည့် နေရာအမည်တွေကို ဖတ်မရသဖြင့် နေရာတွေကို စာရင်းမပြပါ။
+journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ဂျာနယ်နှင့်အတူ ပါလာသည့် နေရာအမည်များကို ဖတ်မရသဖြင့် နေရာများကို စာရင်းမပြပါ။
 
 journal.window.year.copy.retry.try.again = ထပ်စမ်းပါ
 
 journal.window.year.copy.step.label.other.years = အခြားနှစ်များ
 
-journal.window.year.copy.switch.label.how.to.see.this.year = ဒီနှစ်ကို ကြည့်ပုံ
+journal.window.year.copy.switch.label.how.to.see.this.year = ဤနှစ်ကို ကြည့်ပုံ
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = အတန်းတစ်တန်းက ဂျာနယ်မှာ တွေ့သည့် နေရာ သို့မဟုတ် အမည်တစ်ခု ဖြစ်သည်။ လေးထောင့်ကွက် တစ်ကွက်က တစ်ပတ်ဖြစ်ပြီး အဲဒီနေရာ သို့မဟုတ် အမည် ပေါ်သည့်ရက် အရေအတွက်အလိုက် အရောင်ပြသည်။ အတန်းတွေကို ပထမဆုံး ပေါ်သည့် အစဉ်အတိုင်း စီထားသည်။
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = အတန်းတစ်ခုသည် ဂျာနယ်တွင်တွေ့သည့် နေရာ သို့မဟုတ် အမည် ဖြစ်သည်။ လေးထောင့်ကွက်တစ်ခုသည် တစ်ပတ်ဖြစ်ပြီး ထိုနေရာ သို့မဟုတ် အမည် ပါသည့်ရက် အရေအတွက်အလိုက် အရောင်ပြသည်။ အတန်းများကို ပထမပေါ်သည့်အစဉ်အတိုင်း စီထားသည်။
 
 journal.window.year.copy.threads.threads = ဆက်စပ်ကြောင်းများ
 
 journal.window.year.copy.title.year = နှစ်
 
-journal.window.year.copy.week.after.the.later.week.with.days.on = ဒီအတန်းမှာ ရက်တွေရှိသည့် နောက်အပတ်
+journal.window.year.copy.week.after.the.later.week.with.days.on = ဤအတန်းတွင် ရက်များရှိသည့် နောက်အပတ်
 
-journal.window.year.copy.week.before.the.earlier.week.with.days.on = ဒီအတန်းမှာ ရက်တွေရှိသည့် ရှေ့အပတ်
+journal.window.year.copy.week.before.the.earlier.week.with.days.on = ဤအတန်းတွင် ရက်များရှိသည့် ရှေ့အပတ်
 
-journal.window.year.days.empty = { $year } ခုနှစ်မှာ ဒီအမျိုးအစား ဘာမှ မရှိပါ။
+journal.window.year.days.empty = { $year } ခုနှစ်တွင် ဤအမျိုးအစား ဘာမှ မရှိပါ။
 
 journal.window.year.months.label.apr = ဧပြီ
 
@@ -4150,14 +4150,14 @@ journal.window.year.thread.cell.week.days = { $days_quantity ->
 }
 
 journal.window.year.thread.days.in.year = { $days_quantity ->
-   *[other] { $year } ခုနှစ်မှာ အပတ် { $weeks_quantity ->
+   *[other] { $year } ခုနှစ်တွင် အပတ် { $weeks_quantity ->
        *[other] { $weeks_count } ပတ်အတွင်း
     } { $days_count } ရက်၊ { $first_day } မှ { $last_day } အထိ။
 }
 
-journal.window.year.thread.empty = { $year } ခုနှစ်မှာ နေရာ သို့မဟုတ် အမည် မရှိပါ။
+journal.window.year.thread.empty = { $year } ခုနှစ်တွင် နေရာ သို့မဟုတ် အမည် မရှိပါ။
 
-journal.window.year.thread.find.empty = { $year } ခုနှစ်မှာ အဲဒီအမည်နဲ့ ကိုက်ညီတာ မရှိပါ။
+journal.window.year.thread.find.empty = { $year } ခုနှစ်တွင် ထိုအမည်နှင့် ကိုက်ညီမှု မရှိပါ။
 
 journal.window.year.thread.group.name.count = { $total_quantity ->
    *[other] အမည် { $total_count } ခု
@@ -4172,7 +4172,7 @@ journal.window.year.thread.jump.to.first.day = { $first_day } မှ စ
 journal.window.year.thread.list.empty = { $year } ခုနှစ်အတွက် စာရင်းထဲ ဘာမှ မရှိပါ။
 
 journal.window.year.thread.week.day.links = { $days_quantity ->
-   *[other] ဒီအပတ်မှာ { $days_count } ရက် — { $day_links }
+   *[other] ဤအပတ်တွင် { $days_count } ရက် — { $day_links }
 }
 
 journal.window.year.thread.week.range = { $start_day } မှ { $end_day } အထိ အပတ်
@@ -4189,8 +4189,8 @@ journal.window.year.type.labels.project.projects = ပရောဂျက်မ�
 
 journal.window.year.type.labels.tool.tools = ကိရိယာများ
 
-journal.window.year.view.empty = { $year } ခုနှစ်အတွက် ဒီမှာ ပြစရာ မရှိပါ။
+journal.window.year.view.empty = { $year } ခုနှစ်အတွက် ဤနေရာတွင် ပြစရာ မရှိပါ။
 
-journal.window.year.year.invalid = အဲဒီနှစ်ကို သုံးမရပါ။
+journal.window.year.year.invalid = ထိုနှစ်ကို သုံးမရပါ။
 
 journal.window.year.year.invalid.detail = နှစ် မမှန်ပါ။ YYYY ပုံစံ ဖြစ်ရမည်
