@@ -4,13 +4,13 @@ journal.cli.backfill.day.missing = जर्नल में दिन { $day } 
 
 journal.cli.backfill.days = क्रॉनिकल के दिनों की सूची नहीं बन सकी: { $error }
 
-journal.cli.backfill.flags.conflict = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: त्रुटि: तर्क { $flag } को तर्क { $previous } के साथ नहीं दे सकते।
+journal.cli.backfill.flags.conflict = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: त्रुटि: आर्ग्युमेंट { $flag } को आर्ग्युमेंट { $previous } के साथ नहीं दे सकते।
 
-journal.cli.backfill.flags.missing = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: त्रुटि: { $day_flag } के लिए एक तर्क चाहिए।
+journal.cli.backfill.flags.missing = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: त्रुटि: { $day_flag } के लिए एक आर्ग्युमेंट चाहिए।
 
-journal.cli.backfill.flags.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $argument }
+journal.cli.backfill.flags.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $argument }
 
-journal.cli.backfill.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }सिर्फ़ हेडर तक अटके नेटिव{ $line_break }{ $handlers } आउटपुट में खाली प्रोसेसिंग रिकॉर्ड भरें{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }दिन { $date_format } फ़ॉर्मैट में दें। डिफ़ॉल्ट रूप से सभी दिन शामिल हैं।{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }योग्य { $jsonl_format } हेडर खाली प्रोसेसिंग रिकॉर्ड के साथ फिर लिखें{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }बदलाव लिखे बिना योग्य आउटपुट देखें{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }डीबग लॉगिंग चालू करें
+journal.cli.backfill.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }सिर्फ़ हेडर तक अटके नेटिव{ $line_break }{ $handlers } आउटपुट में खाली प्रोसेसिंग रिकॉर्ड भरें{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }दिन { $date_format } फ़ॉर्मैट में दें। डिफ़ॉल्ट रूप से सभी दिन शामिल हैं।{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }योग्य { $jsonl_format } हेडर खाली प्रोसेसिंग रिकॉर्ड के साथ फिर लिखें{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }बदलाव लिखे बिना योग्य आउटपुट का प्रीव्यू देखें{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }डीबग लॉगिंग चालू करें
 
 journal.cli.backfill.identity.ambiguous = "{ $default_stream }" नाम की डेटा स्ट्रीम डायरेक्टरी को रिकॉर्ड की पहचान के तौर पर लिखना संभव नहीं है: { $path }
 
@@ -52,7 +52,7 @@ journal.cli.brain.check.key.missing = प्रदाता को एक कु
 
 journal.cli.brain.check.key.rejected = प्रदाता ने यह कुंजी अस्वीकार कर दी और आपका जर्नल पुष्टि नहीं कर सका कि नतीजा सहेजा गया है।
 
-journal.cli.brain.check.open.directory = { $path } की फ़्लैट डायरेक्टरी में नीचे की प्रविष्टि नहीं खोली जा सकी: { $reason }
+journal.cli.brain.check.open.directory = फ़्लैट डायरेक्टरी के नीचे की प्रविष्टि { $path } नहीं खोली जा सकी: { $reason }
 
 journal.cli.brain.check.random = सुरक्षित रैंडम बाइट नहीं बनाए जा सके।
 
@@ -80,7 +80,7 @@ journal.cli.brain.help.refresh = इस्तेमाल: { $syntax }{ $line_br
 
 journal.cli.brain.help.renew = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }यह मदद दिखाकर बाहर निकलें
 
-journal.cli.brain.help.root = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सक्रिय विश्लेषण की स्थिति और सीमित रीफ़्रेश का CLI।{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }सक्रिय विश्लेषण की स्थिति दिखाएँ{ $line_break }    { $refresh }सक्रिय विश्लेषण की एक सीमित जाँच चलाएँ{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }यह मदद दिखाकर बाहर निकलें
+journal.cli.brain.help.root = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सक्रिय विश्लेषण की स्थिति और सीमित रीफ़्रेश का CLI।{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }सक्रिय विश्लेषण की स्थिति दिखाएँ{ $line_break }    { $refresh }सक्रिय विश्लेषण की एक सीमित जाँच चलाएँ{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }यह मदद दिखाकर बाहर निकलें
 
 journal.cli.brain.help.status = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }सादे आउटपुट की जगह { $json_format } दें
 
@@ -184,7 +184,7 @@ journal.cli.brain.validation.must.be.an.iso8601.timestamp = { $token_iso_8601 } 
 
 journal.cli.brain.validation.must.be.an.object = ऑब्जेक्ट होना चाहिए।
 
-journal.cli.brain.validation.must.be.evidence.recordable = प्रमाण के तौर पर दर्ज किया जा सकना चाहिए।
+journal.cli.brain.validation.must.be.evidence.recordable = प्रमाण के तौर पर दर्ज होने योग्य होना चाहिए।
 
 journal.cli.brain.validation.must.be.non.empty = खाली नहीं होना चाहिए।
 
@@ -280,7 +280,7 @@ journal.cli.brain.writer.credential.observations.are.not.an.object = क्र�
 
 journal.cli.brain.writer.credential.process.state.changed.during.inspection = निरीक्षण के दौरान क्रेडेंशियल प्रक्रिया की स्थिति बदल गई।
 
-journal.cli.brain.writer.credential.publication.reservation.is.absent = क्रेडेंशियल प्रकाशित करने के लिए आरक्षण मौजूद नहीं है।
+journal.cli.brain.writer.credential.publication.reservation.is.absent = क्रेडेंशियल प्रकाशित करने का आरक्षित स्लॉट मौजूद नहीं है।
 
 journal.cli.brain.writer.credential.rejection.changed.after.publication = प्रकाशन के बाद क्रेडेंशियल अस्वीकृति बदल गई।
 
@@ -484,7 +484,7 @@ journal.cli.depict.admission.wait.deadline.incomplete = लॉन्च की �
 
 journal.cli.depict.admission.wait.incomplete = लॉन्च के { $io } की प्रतीक्षा विफल रही: { $error }। { $io } की सफ़ाई अधूरी है और बाकी काम बना हुआ है।
 
-journal.cli.depict.detection.unavailable = चीज़ों की पहचान उपलब्ध नहीं है। { $engine } की संसाधन फ़ाइलों की जाँच या मरम्मत के लिए `{ $command }` चलाएँ।
+journal.cli.depict.detection.unavailable = वस्तुओं की पहचान उपलब्ध नहीं है। { $engine } की संसाधन फ़ाइलों की जाँच या मरम्मत के लिए `{ $command }` चलाएँ।
 
 journal.cli.depict.detection.unavailable.windows = वस्तुओं की पहचान उपलब्ध नहीं है। अपना जर्नल ठीक करें या फिर से इंस्टॉल करें।
 
@@ -514,19 +514,19 @@ journal.cli.describe.path.home = होम डायरेक्टरी का
 
 journal.cli.describe.pipeline.flat.bound = बँधी हुई डायरेक्टरी का नाम मौजूद है, लेकिन वह डायरेक्टरी नहीं है।
 
-journal.cli.describe.pipeline.flat.create.flat.directory.child = { $path } की फ़्लैट डायरेक्टरी में चाइल्ड प्रविष्टि नहीं बनाई जा सकी: { $detail }
+journal.cli.describe.pipeline.flat.create.flat.directory.child = फ़्लैट डायरेक्टरी में चाइल्ड प्रविष्टि { $path } नहीं बनाई जा सकी: { $detail }
 
 journal.cli.describe.pipeline.flat.normal = नाम में एक ही सामान्य पाथ घटक होना चाहिए।
 
-journal.cli.describe.pipeline.flat.read.flat.directory.identity = { $path } की फ़्लैट डायरेक्टरी की पहचान नहीं पढ़ी जा सकी: { $detail }
+journal.cli.describe.pipeline.flat.read.flat.directory.identity = फ़्लैट डायरेक्टरी { $path } की पहचान नहीं पढ़ी जा सकी: { $detail }
 
 journal.cli.describe.pipeline.flat.relative = पाथ में कम से कम एक सामान्य घटक होना चाहिए और हर घटक पोर्टेबल होना चाहिए।
 
-journal.cli.describe.pipeline.flat.revalidate.flat.directory = { $path } की फ़्लैट डायरेक्टरी का फिर सत्यापन नहीं हो सका: { $detail }
+journal.cli.describe.pipeline.flat.revalidate.flat.directory = फ़्लैट डायरेक्टरी { $path } का फिर सत्यापन नहीं हो सका: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = { $path } की फ़्लैट डायरेक्टरी के नीचे की प्रविष्टि का stat विफल रहा: { $detail }
+journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = फ़्लैट डायरेक्टरी के नीचे की प्रविष्टि { $path } का stat विफल रहा: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = { $path } की फ़्लैट डायरेक्टरी के नीचे खोली गई प्रविष्टि का stat विफल रहा: { $detail }
+journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = फ़्लैट डायरेक्टरी के नीचे खोली गई प्रविष्टि { $path } का stat विफल रहा: { $detail }
 
 journal.cli.describe.pipeline.flat.utf8 = नाम मान्य { $encoding } टेक्स्ट नहीं है।
 
@@ -894,7 +894,7 @@ journal.cli.describe.stored.note.ocr = स्क्रीन पर दिखा
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
-journal.cli.describe.usage.argument.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $argument }
+journal.cli.describe.usage.argument.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $argument }
 
 journal.cli.describe.usage.backfill.arguments = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: चेहरों की पिछली जानकारी भरने के लिए { $arguments } चाहिए।
 
@@ -908,7 +908,7 @@ journal.cli.describe.usage.file.extra = इस्तेमाल: { $syntax }{ $
 
 journal.cli.describe.usage.frames.repeated = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $frames_only_flag } एक से ज़्यादा बार दिया गया।
 
-journal.cli.describe.usage.help.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $help_flag } के साथ अन्य तर्क नहीं दे सकते।
+journal.cli.describe.usage.help.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $help_flag } के साथ अन्य आर्ग्युमेंट नहीं दे सकते।
 
 journal.cli.describe.usage.jobs.positive = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $jobs_flag } के लिए धनात्मक पूर्णांक चाहिए।
 
@@ -924,9 +924,9 @@ journal.cli.describe.usage.redo.mode = इस्तेमाल: { $syntax }{ $l
 
 journal.cli.describe.usage.redo.repeated = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $redo_flag } एक से ज़्यादा बार दिया गया।
 
-journal.cli.describe.usage.registry.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $category_registry_flag } के साथ अन्य तर्क नहीं दे सकते।
+journal.cli.describe.usage.registry.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $category_registry_flag } के साथ अन्य आर्ग्युमेंट नहीं दे सकते।
 
-journal.cli.describe.usage.version.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $version_flag } के साथ अन्य तर्क नहीं दे सकते।
+journal.cli.describe.usage.version.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $version_flag } के साथ अन्य आर्ग्युमेंट नहीं दे सकते।
 
 journal.cli.grab.alternatives.days = उपलब्ध दिन (सबसे करीब के 5):
 
@@ -960,9 +960,9 @@ journal.cli.grab.error.frame.not.found = खंड { $segment } की स्क
 
 journal.cli.grab.error.invalid.frame.id = अमान्य फ़्रेम ID
 
-journal.cli.grab.error.invalid.level4 = अमान्य स्तर 4 पेलोड
+journal.cli.grab.error.invalid.level4 = स्तर 4 का अमान्य पेलोड
 
-journal.cli.grab.error.invalid.level5a = अमान्य स्तर 5a पेलोड
+journal.cli.grab.error.invalid.level5a = स्तर 5a का अमान्य पेलोड
 
 journal.cli.grab.error.invalid.render.payload = दिखाने के लिए अमान्य पेलोड
 
@@ -1046,7 +1046,7 @@ journal.cli.grab.header.timestamp = टाइमस्टैम्प
 
 journal.cli.grab.level4.empty = इस स्क्रीन के विश्लेषण में कोई योग्य फ़्रेम नहीं है।
 
-journal.cli.grab.level4.footer = जाँचें:    { $inspect_command }{ $line_break }एक सहेजें:   { $save_one_command }{ $line_break }कई सहेजें:  { $save_many_command }{ $line_break }{ $line_break }फ़्रेम ऐसे निकाले जाते हैं:{ $line_break }  वीडियो फ़्रेम 0 से क्रम में डिकोड होता है। { $line_break }  1 Hz की दर पर वीडियो में सीधे आगे जाना सुरक्षित नहीं है। खर्च फ़्रेम की गिनती से नहीं,{ $line_break }  सबसे बड़े frame_id से तय होता है। ID 7,12,23 माँगने में उतना ही काम है जितना सिर्फ़ 23 में।{ $line_break }  एक स्क्रीन से कई फ़्रेम चाहिए तो बैच मोड इस्तेमाल करें।
+journal.cli.grab.level4.footer = जाँचें:    { $inspect_command }{ $line_break }एक सहेजें:   { $save_one_command }{ $line_break }कई सहेजें:  { $save_many_command }{ $line_break }{ $line_break }फ़्रेम ऐसे निकाले जाते हैं:{ $line_break }  वीडियो फ़्रेम 0 से क्रम में डिकोड होता है।{ $line_break }  1 Hz की कैप्चर दर पर सीधे किसी फ़्रेम पर जाना सुरक्षित नहीं है। खर्च फ़्रेम की गिनती से नहीं,{ $line_break }  सबसे बड़े frame_id से तय होता है। ID 7,12,23 माँगने में उतना ही काम है जितना सिर्फ़ 23 में।{ $line_break }  एक स्क्रीन से कई फ़्रेम चाहिए तो बैच मोड इस्तेमाल करें।
 
 journal.cli.grab.level4.legacy = 0 फ़्रेम का विश्लेषण हुआ: फ़ाइल का स्कीमा frame_id से पहले का है।
 
@@ -1078,7 +1078,7 @@ journal.cli.grab.missing.reason.unknown = मूल वीडियो अब �
 
 journal.cli.grab.next = अगला कदम: { $command }
 
-journal.cli.grab.saved = { $path } में सहेजा गया
+journal.cli.grab.saved = { $path } सहेजा गया
 
 journal.cli.grab.status.analyzed = विश्लेषण हुआ
 
@@ -1096,29 +1096,29 @@ journal.cli.grab.status.missing.unknown = विश्लेषण हुआ। 
 
 journal.cli.maintenance.backup.erase = बैकअप से मिटाना: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending }
 
-journal.cli.maintenance.backup.erase.error.detail = बैकअप से मिटाना: error { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.erase.error.detail = बैकअप से मिटाना: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
 
 journal.cli.maintenance.backup.erase.reason = बैकअप से मिटाना: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
 
-journal.cli.maintenance.backup.error.detail = बैकअप: error { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.error.detail = बैकअप: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.paused = बैकअप: skipped। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
+journal.cli.maintenance.backup.paused = बैकअप: छोड़ा गया। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
 
-journal.cli.maintenance.backup.prune.error.detail = बैकअप की छँटाई: error { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.prune.error.detail = बैकअप की छँटाई: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.prune.paused = बैकअप की छँटाई: skipped। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
+journal.cli.maintenance.backup.prune.paused = बैकअप की छँटाई: छोड़ा गया। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
 
 journal.cli.maintenance.backup.superseded = बैकअप: किसी दूसरे डिवाइस ने इसे अपने लिए ले लिया। स्थानीय सेटिंग साफ़ कर दी गईं। यहाँ नया बैकअप सेट अप करने के लिए `{ $enable }` चलाएँ।
 
 journal.cli.maintenance.backup.unavailable = बैकअप रखरखाव की सेवाएँ उपलब्ध नहीं हैं।
 
-journal.cli.maintenance.backup.usage.offload = इस्तेमाल: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित तर्क: { $args }
+journal.cli.maintenance.backup.usage.offload = इस्तेमाल: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित आर्ग्युमेंट: { $args }
 
-journal.cli.maintenance.backup.usage.routine = इस्तेमाल: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित तर्क: { $args }
+journal.cli.maintenance.backup.usage.routine = इस्तेमाल: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित आर्ग्युमेंट: { $args }
 
-journal.cli.maintenance.backup.verify.error.detail = बैकअप का सत्यापन: error { $reason_field }{ $reason } { $detail_field }{ $detail }
+journal.cli.maintenance.backup.verify.error.detail = बैकअप का सत्यापन: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.verify.paused = बैकअप का सत्यापन: skipped। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
+journal.cli.maintenance.backup.verify.paused = बैकअप का सत्यापन: छोड़ा गया। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
 
 journal.cli.maintenance.description.backup.erase = अगर आपने चुना था, तो जो सामग्री मिटाई थी उसे अपने बैकअप से भी हटाएँ।
 
@@ -1142,9 +1142,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = जिस ऑड�
 
 journal.cli.maintenance.description.speakers.backfill.pool = पहले से टेक्स्ट में बदले ऑडियो से आवाज़ों की सूची पूरी करें, फिर अपनी आवाज़ ढूँढें।
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = सुझावों के लिए वक्ताओं की करीब-करीब मेल खाने वाली संभावित जोड़ियाँ ढूँढें।
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = सुझावों के लिए पर्याप्त नमूनों वाले संभावित वक्ताओं के जोड़े ढूँढें।
 
-journal.cli.maintenance.description.speakers.consolidate.pool = करीब-करीब मेल खाने वाले संभावित वक्ताओं को मिलाएँ।
+journal.cli.maintenance.description.speakers.consolidate.pool = पर्याप्त नमूनों वाले संभावित वक्ताओं को मिलाएँ।
 
 journal.cli.maintenance.description.speakers.discover.voices = बार-बार आने वाली आवाज़ों की पहचान का कैश अपडेट करें।
 
@@ -1176,11 +1176,11 @@ journal.cli.maintenance.health.mark.refused = { $routine }: कुछ आइट�
 
 journal.cli.maintenance.health.mark.unavailable = { $routine }: सूची नहीं बन सकी: { $error }
 
-journal.cli.maintenance.health.prune.args.missing = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: { $flag } के लिए एक तर्क चाहिए।
+journal.cli.maintenance.health.prune.args.missing = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: { $flag } के लिए एक आर्ग्युमेंट चाहिए।
 
 journal.cli.maintenance.health.prune.args.positive = { $routine }: { $flag } का मान धनात्मक पूर्णांक होना चाहिए।
 
-journal.cli.maintenance.health.prune.args.unexpected = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $value }
+journal.cli.maintenance.health.prune.args.unexpected = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $value }
 
 journal.cli.maintenance.health.prune.halted = { $routine }: { $message }
 
@@ -1200,7 +1200,7 @@ journal.cli.maintenance.health.prune.unreadable = { $indent }त्रुटि:
 
 journal.cli.maintenance.health.unavailable = जर्नल की रखरखाव सेवाएँ उपलब्ध नहीं हैं।
 
-journal.cli.maintenance.health.usage = इस्तेमाल: { $command } { $id } { $syntax }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित तर्क: { $args }
+journal.cli.maintenance.health.usage = इस्तेमाल: { $command } { $id } { $syntax }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित आर्ग्युमेंट: { $args }
 
 journal.cli.maintenance.help.list = इस्तेमाल: { $syntax }
 
@@ -1228,9 +1228,9 @@ journal.cli.maintenance.list.status.nothere = लागू नहीं
 
 journal.cli.maintenance.list.status.synced = सिंक पूरा
 
-journal.cli.maintenance.missing.root = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: यह तर्क चाहिए: { $argument }
+journal.cli.maintenance.missing.root = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: यह आर्ग्युमेंट चाहिए: { $argument }
 
-journal.cli.maintenance.missing.run = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: यह तर्क चाहिए: { $argument }
+journal.cli.maintenance.missing.run = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: यह आर्ग्युमेंट चाहिए: { $argument }
 
 journal.cli.maintenance.retention.import.owed = इंपोर्ट किए गए ऑडियो की सफ़ाई अधूरी है: { $error }
 
@@ -1238,12 +1238,13 @@ journal.cli.maintenance.retention.owed = आपकी आवाज़ वाल�
 
 journal.cli.maintenance.retention.summary = { $routine }: हटाए { $deleted }, रिकॉर्ड के बिना हटाए { $deleted_unrecorded }, पहले से गायब { $gone }, हटाना बाकी { $owed }, हमेशा के लिए रखे { $refused }, पुष्टि संभव नहीं { $not_provable }, कुछ बाकी नहीं { $not_owed }, व्यस्त होने से छोड़े { $skipped }, इवेंट पढ़े नहीं जा सके { $unknown }
 
-journal.cli.maintenance.retention.usage = इस्तेमाल: { $id } कोई तर्क नहीं लेता।
+journal.cli.maintenance.retention.usage = इस्तेमाल: { $id } कोई आर्ग्युमेंट नहीं लेता।
 
-journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
-    [one] रखरखाव का काम { $id } अभी लागू नहीं है (आगे भेजे गए तर्क: { $count })।
-   *[other] रखरखाव का काम { $id } अभी लागू नहीं है (आगे भेजे गए तर्क: { $count })।
-}
+journal.cli.maintenance.routine.unimplemented =
+    { $count_quantity ->
+    [one] रखरखाव का काम { $id } अभी लागू नहीं है ({ $count } आर्ग्युमेंट आगे भेजा गया)।
+       *[other] रखरखाव का काम { $id } अभी लागू नहीं है ({ $count } आर्ग्युमेंट आगे भेजे गए)।
+    }
 
 journal.cli.maintenance.routine.unknown = रखरखाव का अज्ञात काम: { $id }। उपलब्ध काम देखने के लिए `{ $command }` चलाएँ।
 
@@ -1315,11 +1316,11 @@ journal.cli.maintenance.trash.erased = ट्रैश: मिटाए { $erase
 
 journal.cli.maintenance.trash.error = ट्रैश: { $failure }
 
-journal.cli.maintenance.trash.usage = इस्तेमाल: { $id } कोई तर्क नहीं लेता।
+journal.cli.maintenance.trash.usage = इस्तेमाल: { $id } कोई आर्ग्युमेंट नहीं लेता।
 
-journal.cli.maintenance.usage.face = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: चेहरों के रिकॉर्ड का मिलान करने के लिए अनपेक्षित तर्क
+journal.cli.maintenance.usage.face = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: चेहरों के रिकॉर्ड का मिलान करने के लिए अनपेक्षित आर्ग्युमेंट
 
-journal.cli.maintenance.usage.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.maintenance.usage.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
 journal.cli.offload.guidance.changed.retry = मीडिया दूसरी जगह ले जाने का काम रुक गया क्योंकि चलते समय आपका जर्नल बदल गया। इस कंप्यूटर से कुछ नहीं हटाया गया। इसे फिर चलाएँ।
 
@@ -1455,7 +1456,7 @@ journal.cli.reprocess.facet.classification = { $path }: पहलू का व�
 
 journal.cli.reprocess.facet.utf8 = पहलू { $encoding } में नहीं है।
 
-journal.cli.reprocess.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }जर्नल का बीता दिन फिर प्रोसेस करने के लिए भेजें{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }{ $day_column }बीता दिन { $date_format } फ़ॉर्मैट में{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }शामिल किया जाने वाला आखिरी दिन, { $date_format } फ़ॉर्मैट में{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }दैनिक प्रोसेसिंग का एक विफल चरण फिर चलाने का अनुरोध करें{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }उस इकाई का पहलू। इकाई का पहलू हो तो यह ज़रूरी है।{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }संकेतक कायम रखकर पूरे दिन की प्रोसेसिंग फिर चलाएँ (दिन को{ $line_break }                     अपडेट हुआ चिह्नित नहीं करता){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }दिन में नया मूल डेटा चिह्नित करें, ताकि दैनिक प्रोसेसिंग उसे{ $line_break }                     फिर कतार में लगाए, फिर कतार चलाने का संकेत दें{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }दिन या अवधि के बाकी दैनिक आउटपुट और उनके कारण दिखाएँ,{ $line_break }                     बिना कोई काम भेजे{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } के साथ हर दिन की स्थिति और संख्या बताएँ:{ $line_break }                     संकेतक, कवरेज, बने हुए दैनिक आउटपुट और{ $line_break }                     बाकी आउटपुट की कारणवार गिनती{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }डीबग लॉगिंग चालू करें
+journal.cli.reprocess.help = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }जर्नल का बीता दिन फिर प्रोसेस करने के लिए भेजें{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }{ $day_column }बीता दिन { $date_format } फ़ॉर्मैट में{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }शामिल किया जाने वाला आखिरी दिन, { $date_format } फ़ॉर्मैट में{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }दैनिक प्रोसेसिंग का एक विफल चरण फिर चलाने का अनुरोध करें{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }उस इकाई का पहलू। इकाई का पहलू हो तो यह ज़रूरी है।{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }संकेतक कायम रखकर पूरे दिन की प्रोसेसिंग फिर चलाएँ (दिन को{ $line_break }                     अपडेट हुआ चिह्नित नहीं करता){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }दिन में नया मूल डेटा चिह्नित करें, ताकि दैनिक प्रोसेसिंग उसे{ $line_break }                     फिर कतार में लगाए, फिर कतार चलाने का संकेत दें{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }दिन या अवधि के बाकी दैनिक आउटपुट और उनके कारण दिखाएँ,{ $line_break }                     बिना कोई काम भेजे{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } के साथ हर दिन की स्थिति और संख्या बताएँ:{ $line_break }                     संकेतक, कवरेज, बने हुए दैनिक आउटपुट और{ $line_break }                     बाकी आउटपुट की कारणवार गिनती{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }डीबग लॉगिंग चालू करें
 
 journal.cli.reprocess.input.day = अमान्य दिन: { $day }
 
@@ -1467,7 +1468,7 @@ journal.cli.reprocess.intent.uncertain = काम का अनुरोध प
 
 journal.cli.reprocess.intent.unrecognized = काम का अनुरोध पहचाना नहीं गया।
 
-journal.cli.reprocess.native.arguments = नेटिव { $binary } { $verb } विफल रहा: तर्क मान्य { $encoding } में नहीं हैं।
+journal.cli.reprocess.native.arguments = नेटिव { $binary } { $verb } विफल रहा: आर्ग्युमेंट मान्य { $encoding } में नहीं हैं।
 
 journal.cli.reprocess.no.data = दिन { $day } के लिए कोई डेटा नहीं है।
 
@@ -1481,27 +1482,29 @@ journal.cli.reprocess.past.only = reprocess सिर्फ़ बीते द�
 
 journal.cli.reprocess.path.utf8 = स्रोत पाथ { $encoding } में नहीं है।
 
-journal.cli.reprocess.range.plan = { $days_quantity ->
+journal.cli.reprocess.range.plan =
+    { $days_quantity ->
     [one] { $segments_quantity ->
         [one] शुरू से दोबारा प्रोसेस करने की योजना:{ $break }डेटा वाले { $days } दिन ({ $segments } खंड) कतार में जोड़े जाएँगे। प्रगति { $top } या { $health } में दिखेगी। सुपरवाइज़र के फिर शुरू होने पर भी अनुरोध बने रहते हैं। किसी दिन की प्रोसेसिंग शुरू से पूरी न हो सके तो वह सामान्य दोबारा प्रोसेसिंग के तौर पर पूरी होती है।{ $break }इसमें कई घंटे लग सकते हैं। कामों के बीच आज के काम को प्राथमिकता मिलेगी।{ $break }आगे बढ़ने के लिए { $yes } के साथ फिर चलाएँ
        *[other] शुरू से दोबारा प्रोसेस करने की योजना:{ $break }डेटा वाले { $days } दिन ({ $segments } खंड) कतार में जोड़े जाएँगे। प्रगति { $top } या { $health } में दिखेगी। सुपरवाइज़र के फिर शुरू होने पर भी अनुरोध बने रहते हैं। किसी दिन की प्रोसेसिंग शुरू से पूरी न हो सके तो वह सामान्य दोबारा प्रोसेसिंग के तौर पर पूरी होती है।{ $break }इसमें कई घंटे लग सकते हैं। कामों के बीच आज के काम को प्राथमिकता मिलेगी।{ $break }आगे बढ़ने के लिए { $yes } के साथ फिर चलाएँ
     }
-   *[other] { $segments_quantity ->
+       *[other] { $segments_quantity ->
         [one] शुरू से दोबारा प्रोसेस करने की योजना:{ $break }डेटा वाले { $days } दिन ({ $segments } खंड) कतार में जोड़े जाएँगे। प्रगति { $top } या { $health } में दिखेगी। सुपरवाइज़र के फिर शुरू होने पर भी अनुरोध बने रहते हैं। किसी दिन की प्रोसेसिंग शुरू से पूरी न हो सके तो वह सामान्य दोबारा प्रोसेसिंग के तौर पर पूरी होती है।{ $break }इसमें कई घंटे लग सकते हैं। कामों के बीच आज के काम को प्राथमिकता मिलेगी।{ $break }आगे बढ़ने के लिए { $yes } के साथ फिर चलाएँ
        *[other] शुरू से दोबारा प्रोसेस करने की योजना:{ $break }डेटा वाले { $days } दिन ({ $segments } खंड) कतार में जोड़े जाएँगे। प्रगति { $top } या { $health } में दिखेगी। सुपरवाइज़र के फिर शुरू होने पर भी अनुरोध बने रहते हैं। किसी दिन की प्रोसेसिंग शुरू से पूरी न हो सके तो वह सामान्य दोबारा प्रोसेसिंग के तौर पर पूरी होती है।{ $break }इसमें कई घंटे लग सकते हैं। कामों के बीच आज के काम को प्राथमिकता मिलेगी।{ $break }आगे बढ़ने के लिए { $yes } के साथ फिर चलाएँ
     }
-}
+    }
 
-journal.cli.reprocess.range.saved = { $days_quantity ->
+journal.cli.reprocess.range.saved =
+    { $days_quantity ->
     [one] { $segments_quantity ->
         [one] { $days } दिन ({ $segments } खंड) शुरू से दोबारा प्रोसेस करने के अनुरोध सहेजे गए{ $break }प्रगति स्थिति में दिखेगी। आज के काम को प्राथमिकता मिलेगी।
        *[other] { $days } दिन ({ $segments } खंड) शुरू से दोबारा प्रोसेस करने के अनुरोध सहेजे गए{ $break }प्रगति स्थिति में दिखेगी। आज के काम को प्राथमिकता मिलेगी।
     }
-   *[other] { $segments_quantity ->
+       *[other] { $segments_quantity ->
         [one] { $days } दिन ({ $segments } खंड) शुरू से दोबारा प्रोसेस करने के अनुरोध सहेजे गए{ $break }प्रगति स्थिति में दिखेगी। आज के काम को प्राथमिकता मिलेगी।
        *[other] { $days } दिन ({ $segments } खंड) शुरू से दोबारा प्रोसेस करने के अनुरोध सहेजे गए{ $break }प्रगति स्थिति में दिखेगी। आज के काम को प्राथमिकता मिलेगी।
     }
-}
+    }
 
 journal.cli.reprocess.record.invalid = दैनिक इकाई के रिकॉर्ड का फ़ॉर्मैट गलत है: दैनिक इकाई की पहचान अमान्य है।
 
@@ -1563,15 +1566,15 @@ journal.cli.reprocess.unit.failed = दोबारा प्रोसेस क
 
 journal.cli.reprocess.unit.saved = दिन { $day } पर { $unit } का दोबारा प्रयास करने का अनुरोध सहेजा गया।
 
-journal.cli.reprocess.usage.conflict = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: तर्क { $option } को तर्क { $previous } के साथ नहीं दे सकते।
+journal.cli.reprocess.usage.conflict = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: आर्ग्युमेंट { $option } को आर्ग्युमेंट { $previous } के साथ नहीं दे सकते।
 
-journal.cli.reprocess.usage.missing.day = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: यह तर्क चाहिए: { $positional }
+journal.cli.reprocess.usage.missing.day = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: यह आर्ग्युमेंट चाहिए: { $positional }
 
-journal.cli.reprocess.usage.missing.value = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: { $option } के लिए एक तर्क चाहिए।
+journal.cli.reprocess.usage.missing.value = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: { $option } के लिए एक आर्ग्युमेंट चाहिए।
 
-journal.cli.reprocess.usage.requires = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: तर्क { $option } के लिए { $required } चाहिए।
+journal.cli.reprocess.usage.requires = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: आर्ग्युमेंट { $option } के लिए { $required } चाहिए।
 
-journal.cli.reprocess.usage.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.reprocess.usage.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
 journal.cli.reprocess.waiting = अनुरोध सहेजा गया। इसे प्रोसेस करने के लिए { $start_command } से बैकग्राउंड सेवा शुरू करें।
 
@@ -1679,9 +1682,9 @@ journal.cli.schedule.weekly.tuesday = मंगलवार { $time }
 
 journal.cli.schedule.weekly.wednesday = बुधवार { $time }
 
-journal.cli.segment.argument.missing = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: यह तर्क चाहिए: { $input }
+journal.cli.segment.argument.missing = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: यह आर्ग्युमेंट चाहिए: { $input }
 
-journal.cli.segment.argument.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.segment.argument.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
 journal.cli.segment.check.backward = पीछे की कड़ी
 
@@ -1739,15 +1742,15 @@ journal.cli.segment.guard.binding = जर्नल की जाँच नह�
 
 journal.cli.segment.guard.reserved = यह जगह जर्नल के एक काम के लिए आरक्षित है और बदली नहीं जा सकती।
 
-journal.cli.segment.help.inspect = इस्तेमाल: { $syntax }{ $break }{ $break }क्रम से दिए जाने वाले तर्क:{ $break }{ $option_3 }खंड का पाथ: { $example_path } (जैसे{ $break }{ $syntax_line_4 }{ $break }{ $break }विकल्प:{ $break }{ $option_7 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_8 }{ $json_format } में आउटपुट दें
+journal.cli.segment.help.inspect = इस्तेमाल: { $syntax }{ $break }{ $break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $break }{ $option_3 }खंड का पाथ: { $example_path } (जैसे{ $break }{ $syntax_line_4 }{ $break }{ $break }विकल्प:{ $break }{ $option_7 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_8 }{ $json_format } में आउटपुट दें
 
-journal.cli.segment.help.list = इस्तेमाल: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }क्रम से दिए जाने वाले तर्क:{ $break }{ $option_5 }दिन { $day_format } फ़ॉर्मैट में{ $break }{ $break }विकल्प:{ $break }{ $option_8 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_9 }सिर्फ़ चुनी गई डेटा स्ट्रीम दिखाएँ{ $break }{ $option_10 }{ $json_format } में आउटपुट दें
+journal.cli.segment.help.list = इस्तेमाल: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $break }{ $option_5 }दिन { $day_format } फ़ॉर्मैट में{ $break }{ $break }विकल्प:{ $break }{ $option_8 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_9 }चुनी डेटा स्ट्रीम दिखाएँ{ $break }{ $option_10 }{ $json_format } में आउटपुट दें
 
-journal.cli.segment.help.move = इस्तेमाल: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }क्रम से दिए जाने वाले तर्क:{ $break }{ $option_6 }खंड का पाथ: { $example_path } (जैसे{ $break }{ $syntax_line_7 }{ $break }{ $break }विकल्प:{ $break }{ $option_10 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_11 }मंज़िल का दिन ({ $day_format }){ $break }{ $option_12 }नया समय ({ $time_format }), मूल अवधि बनी रहेगी{ $break }{ $option_13 }बदलाव किए बिना योजना दिखाएँ{ $break }{ $option_14 }विस्तृत प्रगति दिखाएँ
+journal.cli.segment.help.move = इस्तेमाल: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $break }{ $option_6 }खंड का पाथ: { $example_path } (जैसे{ $break }{ $syntax_line_7 }{ $break }{ $break }विकल्प:{ $break }{ $option_10 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_11 }मंज़िल का दिन ({ $day_format }){ $break }{ $option_12 }नया समय ({ $time_format }), मूल अवधि बनी रहेगी{ $break }{ $option_13 }बदलाव किए बिना योजना दिखाएँ{ $break }{ $option_14 }विस्तृत प्रगति दिखाएँ
 
-journal.cli.segment.help.top = इस्तेमाल: { $syntax }{ $break }{ $break }जर्नल के खंड देखें और उनका प्रबंधन करें{ $break }{ $break }क्रम से दिए जाने वाले तर्क:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }किसी दिन के खंडों की सूची दिखाएँ{ $break }{ $option_7 }खंड का मेटाडेटा दिखाएँ{ $break }{ $option_8 }खंड की अखंडता जाँचें{ $break }{ $option_9 }खंड को दूसरे दिन या समय पर ले जाएँ{ $break }{ $break }विकल्प:{ $break }{ $option_12 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_13 }विस्तृत आउटपुट चालू करें{ $break }{ $option_14 }डीबग लॉगिंग चालू करें
+journal.cli.segment.help.top = इस्तेमाल: { $syntax }{ $break }{ $break }जर्नल के खंड देखें और उनका प्रबंधन करें{ $break }{ $break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }किसी दिन के खंडों की सूची दिखाएँ{ $break }{ $option_7 }खंड का मेटाडेटा दिखाएँ{ $break }{ $option_8 }खंड की अखंडता जाँचें{ $break }{ $option_9 }खंड को दूसरे दिन या समय पर ले जाएँ{ $break }{ $break }विकल्प:{ $break }{ $option_12 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_13 }विस्तृत आउटपुट चालू करें{ $break }{ $option_14 }डीबग लॉगिंग चालू करें
 
-journal.cli.segment.help.verify = इस्तेमाल: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }क्रम से दिए जाने वाले तर्क:{ $break }{ $option_4 }खंड का पाथ: { $example_path }{ $break }{ $break }विकल्प:{ $break }{ $option_7 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_8 }किसी दिन के सभी खंड सत्यापित करें{ $break }{ $option_9 }{ $json_format } में आउटपुट दें
+journal.cli.segment.help.verify = इस्तेमाल: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $break }{ $option_4 }खंड का पाथ: { $example_path }{ $break }{ $break }विकल्प:{ $break }{ $option_7 }यह मदद दिखाकर बाहर निकलें{ $break }{ $option_8 }किसी दिन के सभी खंड सत्यापित करें{ $break }{ $option_9 }{ $json_format } में आउटपुट दें
 
 journal.cli.segment.identity.default = खंडों की सूची नहीं दी गई: "{ $default_stream }" नाम की डेटा स्ट्रीम डायरेक्टरी को रिकॉर्ड की पहचान के तौर पर लिखना संभव नहीं है: { $path }
 
@@ -1759,15 +1762,17 @@ journal.cli.segment.identity.refused = खंडों की सूची न�
 
 journal.cli.segment.inspect.chain = कड़ी:
 
-journal.cli.segment.inspect.events = { $quantity ->
+journal.cli.segment.inspect.events =
+    { $quantity ->
     [one] इवेंट: { $entries } प्रविष्टि
-   *[other] इवेंट: { $entries } प्रविष्टियाँ
-}
+       *[other] इवेंट: { $entries } प्रविष्टियाँ
+    }
 
-journal.cli.segment.inspect.events.tracts = { $quantity ->
+journal.cli.segment.inspect.events.tracts =
+    { $quantity ->
     [one] इवेंट: { $entries } प्रविष्टि ({ $tracts })
-   *[other] इवेंट: { $entries } प्रविष्टियाँ ({ $tracts })
-}
+       *[other] इवेंट: { $entries } प्रविष्टियाँ ({ $tracts })
+    }
 
 journal.cli.segment.inspect.files = फ़ाइलें ({ $count }):
 
@@ -1777,10 +1782,11 @@ journal.cli.segment.inspect.index.missing = इंडेक्स: सूची 
 
 journal.cli.segment.inspect.index.unavailable = इंडेक्स: उपलब्ध नहीं
 
-journal.cli.segment.inspect.indexed = { $quantity ->
+journal.cli.segment.inspect.indexed =
+    { $quantity ->
     [one] इंडेक्स: शामिल है ({ $chunks } हिस्सा)
-   *[other] इंडेक्स: शामिल है ({ $chunks } हिस्से)
-}
+       *[other] इंडेक्स: शामिल है ({ $chunks } हिस्से)
+    }
 
 journal.cli.segment.inspect.next = अगला: { $next }
 
@@ -1836,21 +1842,23 @@ journal.cli.segment.move.dry = [बिना बदलाव के प्री
 
 journal.cli.segment.move.events.none = फिर लिखने के लिए { $event_file } नहीं है।
 
-journal.cli.segment.move.events.rewritten = { $quantity ->
+journal.cli.segment.move.events.rewritten =
+    { $quantity ->
     [one] { $event_file } की { $count } पंक्ति फिर लिखी गई (दिन: { $source_day }->{ $destination_day }, खंड: { $source }->{ $destination })
-   *[other] { $event_file } की { $count } पंक्तियाँ फिर लिखी गईं (दिन: { $source_day }->{ $destination_day }, खंड: { $source }->{ $destination })
-}
+       *[other] { $event_file } की { $count } पंक्तियाँ फिर लिखी गईं (दिन: { $source_day }->{ $destination_day }, खंड: { $source }->{ $destination })
+    }
 
 journal.cli.segment.move.exists = खंड { $segment } पहले से { $day }/{ $stream } में है। दूसरा समय देने के लिए { $to_time_flag } इस्तेमाल करें।
 
-journal.cli.segment.move.fail.ambiguous = { $quantity ->
+journal.cli.segment.move.fail.ambiguous =
+    { $quantity ->
     [one] स्थानांतरण के बाद चरण 3 में अगली कड़ी का बदलाव असंगत है: कड़ी अस्पष्ट है। { $count } अगला खंड बिना बदलाव के रहा।
-   *[other] स्थानांतरण के बाद चरण 3 में अगली कड़ी का बदलाव असंगत है: कड़ी अस्पष्ट है। { $count } अगले खंड बिना बदलाव के रहे।
-}
+       *[other] स्थानांतरण के बाद चरण 3 में अगली कड़ी का बदलाव असंगत है: कड़ी अस्पष्ट है। { $count } अगले खंड बिना बदलाव के रहे।
+    }
 
 journal.cli.segment.move.fail.events = स्थानांतरण के बाद चरण 2 में इवेंट फिर लिखने का नतीजा असंगत है: { $detail }
 
-journal.cli.segment.move.fail.health.marker = स्थानांतरण के बाद चरण 6 में सिस्टम की स्थिति के संकेतक अपडेट करने का नतीजा असंगत है: { $detail }
+journal.cli.segment.move.fail.health.marker = स्थानांतरण के बाद चरण 6 में सिस्टम की स्थिति के संकेतक का अपडेट असंगत है: { $detail }
 
 journal.cli.segment.move.fail.search = स्थानांतरण के बाद चरण 5 में सर्च अपडेट असंगत है: सर्च अपडेट कतार में नहीं जोड़ा जा सका: { $error }
 
@@ -1874,10 +1882,11 @@ journal.cli.segment.move.no.slot = दिन { $to_day } में { $destinatio
 
 journal.cli.segment.move.plan = स्थानांतरण: { $source } -> { $destination }
 
-journal.cli.segment.move.plan.ambiguous = { $quantity ->
+journal.cli.segment.move.plan.ambiguous =
+    { $quantity ->
     [one] बदलने के लिए अगला खंड: (अस्पष्ट: { $count } अगला खंड)
-   *[other] बदलने के लिए अगला खंड: (अस्पष्ट: { $count } अगले खंड)
-}
+       *[other] बदलने के लिए अगला खंड: (अस्पष्ट: { $count } अगले खंड)
+    }
 
 journal.cli.segment.move.plan.events = { $event_file } की पंक्तियाँ: { $count }
 
@@ -1919,17 +1928,19 @@ journal.cli.segment.relocation.marker = संकेतक नहीं पढ�
 
 journal.cli.segment.status.pass = पास
 
-journal.cli.segment.verify.day.result = { $quantity ->
+journal.cli.segment.verify.day.result =
+    { $quantity ->
     [one] सारांश: { $passed }/{ $total } जाँच पास
-   *[other] सारांश: { $passed }/{ $total } जाँचें पास
-}
+       *[other] सारांश: { $passed }/{ $total } जाँचें पास
+    }
 
 journal.cli.segment.verify.input = { $verb } के लिए खंड का पाथ या { $day_flag } चाहिए।
 
-journal.cli.segment.verify.result = { $quantity ->
+journal.cli.segment.verify.result =
+    { $quantity ->
     [one] { $passed }/{ $total } जाँच पास
-   *[other] { $passed }/{ $total } जाँचें पास
-}
+       *[other] { $passed }/{ $total } जाँचें पास
+    }
 
 journal.cli.share.activities = दिन { $day } के लिए { $facet } की गतिविधियाँ नहीं पढ़ी जा सकीं: { $detail }
 
@@ -1947,11 +1958,11 @@ journal.cli.share.help.package = इस्तेमाल: { $syntax }{ $line_br
 
 journal.cli.share.help.root = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }जुड़े हुए व्यक्ति के साथ की गतिविधियाँ ढूँढें और देखें कि क्या साझा होगा।{ $line_break }दोनों सबकमांड जर्नल को सिर्फ़ पढ़ते हैं।{ $line_break }{ $line_break }कमांड:{ $line_break }{ $match_command }किसी व्यक्ति से मेल खाने वाली उस दिन की हर गतिविधि एक { $json } पंक्ति में दिखाएँ{ $line_break }{ $package_command }मेल खाने वाली एक गतिविधि का सीमित दायरे वाला सार पैकेज दिखाएँ
 
-journal.cli.share.parse.argument = { $command }: त्रुटि: अपरिचित तर्क "{ $argument }"
+journal.cli.share.parse.argument = { $command }: त्रुटि: अपरिचित आर्ग्युमेंट "{ $argument }"
 
 journal.cli.share.parse.duplicate = { $command }: त्रुटि: { $flag } एक से ज़्यादा बार दिया गया।
 
-journal.cli.share.parse.encoding = { $command }: त्रुटि: तर्क मान्य { $encoding } में होने चाहिए।
+journal.cli.share.parse.encoding = { $command }: त्रुटि: आर्ग्युमेंट मान्य { $encoding } में होने चाहिए।
 
 journal.cli.share.parse.missing = { $command }: त्रुटि: एक सबकमांड चाहिए।
 
@@ -2087,10 +2098,11 @@ journal.cli.social.failed = पूरा नहीं हो सका: { $detai
 
 journal.cli.social.follow.done = { $sharer } ने आपके साथ जो स्पेस साझा किया है, उसे फ़ॉलो किया जा रहा है।
 
-journal.cli.social.receive.added = { $activity_quantity ->
-    [one] { $sharer } ने आपके साथ जो नई गतिविधियाँ साझा कीं, उनकी संख्या: { $activities }
-   *[other] { $sharer } ने आपके साथ जो नई गतिविधियाँ साझा कीं, उनकी संख्या: { $activities }
-}
+journal.cli.social.receive.added =
+    { $activity_quantity ->
+    [one] { $sharer } ने आपके साथ { $activities } नई गतिविधि साझा की।
+       *[other] { $sharer } ने आपके साथ { $activities } नई गतिविधियाँ साझा कीं।
+    }
 
 journal.cli.social.receive.failed = { $sharer } ने आपके साथ जो स्पेस साझा किया है, उसे नहीं पढ़ सके: { $detail }
 
@@ -2098,15 +2110,17 @@ journal.cli.social.receive.none = { $sharer } की ओर से कुछ न
 
 journal.cli.social.receive.nothing = आप अभी कोई स्पेस फ़ॉलो नहीं कर रहे हैं।
 
-journal.cli.social.receive.removed = { $activity_quantity ->
-    [one] { $sharer } का साझा करना बंद होने पर आपके जर्नल से हटी गतिविधियों की संख्या: { $activities }
-   *[other] { $sharer } का साझा करना बंद होने पर आपके जर्नल से हटी गतिविधियों की संख्या: { $activities }
-}
+journal.cli.social.receive.removed =
+    { $activity_quantity ->
+    [one] { $sharer } ने { $activities } गतिविधि साझा करना बंद किया, इसलिए वह आपके जर्नल से हट गई।
+       *[other] { $sharer } ने { $activities } गतिविधियाँ साझा करना बंद कीं, इसलिए वे आपके जर्नल से हट गईं।
+    }
 
-journal.cli.social.receive.updated = { $activity_quantity ->
-    [one] { $sharer } ने आपके साथ साझा की गई गतिविधियाँ अपडेट कीं। संख्या: { $activities }
-   *[other] { $sharer } ने आपके साथ साझा की गई गतिविधियाँ अपडेट कीं। संख्या: { $activities }
-}
+journal.cli.social.receive.updated =
+    { $activity_quantity ->
+    [one] { $sharer } ने आपके साथ साझा की गई { $activities } गतिविधि अपडेट की।
+       *[other] { $sharer } ने आपके साथ साझा की गई { $activities } गतिविधियाँ अपडेट कीं।
+    }
 
 journal.cli.social.resolve.done = { $account } की पहचान { $did } है और इसकी होस्टिंग { $host } पर है।
 
@@ -2124,32 +2138,37 @@ journal.cli.social.signin.open = साइन इन करने के लि�
 
 journal.cli.social.status.account = { $host } पर { $account } के तौर पर साइन इन हुआ।
 
-journal.cli.social.status.memories = { $memory_quantity ->
-    [one] आपके साथ साझा की गई और यहाँ रखी गतिविधियों की संख्या: { $memories }
-   *[other] आपके साथ साझा की गई और यहाँ रखी गतिविधियों की संख्या: { $memories }
-}
+journal.cli.social.status.memories =
+    { $memory_quantity ->
+    [one] आपके साथ साझा की गई { $memories } गतिविधि यहाँ रखी गई है।
+       *[other] आपके साथ साझा की गई { $memories } गतिविधियाँ यहाँ रखी गई हैं।
+    }
 
-journal.cli.social.status.shares = { $share_quantity ->
-    [one] साझा हो रही गतिविधियों की संख्या: { $shares }
-   *[other] साझा हो रही गतिविधियों की संख्या: { $shares }
-}
+journal.cli.social.status.shares =
+    { $share_quantity ->
+    [one] { $shares } गतिविधि साझा की जा रही है।
+       *[other] { $shares } गतिविधियाँ साझा की जा रही हैं।
+    }
 
-journal.cli.social.status.spaces = { $space_quantity ->
-    [one] फ़ॉलो किए जा रहे स्पेस की संख्या: { $spaces }
-   *[other] फ़ॉलो किए जा रहे स्पेस की संख्या: { $spaces }
-}
+journal.cli.social.status.spaces =
+    { $space_quantity ->
+    [one] { $spaces } स्पेस फ़ॉलो किया जा रहा है।
+       *[other] { $spaces } स्पेस फ़ॉलो किए जा रहे हैं।
+    }
 
 journal.cli.social.sync.current = साझा की गई सभी गतिविधियाँ अपडेट हैं।
 
-journal.cli.social.sync.removed = { $activity_quantity ->
-    [one] आपके जर्नल में जो साझा गतिविधियाँ अब मौजूद नहीं हैं, उन्हें हटा दिया गया। संख्या: { $activities }
-   *[other] आपके जर्नल में जो साझा गतिविधियाँ अब मौजूद नहीं हैं, उन्हें हटा दिया गया। संख्या: { $activities }
-}
+journal.cli.social.sync.removed =
+    { $activity_quantity ->
+    [one] { $activities } साझा गतिविधि हटा दी गई जो अब आपके जर्नल में नहीं है।
+       *[other] { $activities } साझा गतिविधियाँ हटा दी गईं जो अब आपके जर्नल में नहीं हैं।
+    }
 
-journal.cli.social.sync.updated = { $activity_quantity ->
-    [one] अपडेट की गई साझा गतिविधियों की संख्या: { $activities }
-   *[other] अपडेट की गई साझा गतिविधियों की संख्या: { $activities }
-}
+journal.cli.social.sync.updated =
+    { $activity_quantity ->
+    [one] { $activities } साझा गतिविधि अपडेट की गई।
+       *[other] { $activities } साझा गतिविधियाँ अपडेट की गईं।
+    }
 
 journal.cli.social.unshare.done = वह गतिविधि साझा करना बंद कर दिया गया और वह हर उस स्पेस से हट गई जिसमें आपने उसे साझा किया था।
 
@@ -2209,7 +2228,7 @@ journal.cli.speakers.pool.refusal.progress.write.failed = आवाज़ों 
 
 journal.cli.speakers.pool.refusal.progress.write.failed.kept = आवाज़ों की सूची पूरी नहीं की गई: प्रगति की फ़ाइल नहीं लिखी जा सकी। जो जोड़ा गया था वह बना है।
 
-journal.cli.stats.arguments = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित तर्क: { $argument }
+journal.cli.stats.arguments = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $argument }
 
 journal.cli.stats.cause.facet = पहलू के स्टोरेज में त्रुटि: { $detail }
 
@@ -2261,12 +2280,13 @@ journal.cli.stats.validate = { $filename } के सत्यापन मे�
 
 journal.cli.stats.write = { $filename } लिखने में त्रुटि: { $error }
 
-journal.cli.stats.written = { $days ->
+journal.cli.stats.written =
+    { $days ->
     [one] { $days } दिन के आँकड़े { $path } में लिखे गए।
-   *[other] { $days } दिनों के आँकड़े { $path } में लिखे गए।
-}
+       *[other] { $days } दिनों के आँकड़े { $path } में लिखे गए।
+    }
 
-journal.cli.streams.arguments = इस्तेमाल: { $syntax }{ $break }{ $command }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.streams.arguments = इस्तेमाल: { $syntax }{ $break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
 journal.cli.streams.empty = कोई डेटा स्ट्रीम नहीं मिली।
 
@@ -2280,7 +2300,7 @@ journal.cli.streams.header.sequence = क्रम
 
 journal.cli.streams.header.type = प्रकार
 
-journal.cli.streams.help = इस्तेमाल: { $syntax }{ $paragraph }डेटा स्ट्रीम की पहचान देखें और उसका प्रबंधन करें{ $paragraph }क्रम से दिए जाने वाले तर्क:{ $break }{ $indent }{ $name_input }{ $name_space }देखने के लिए डेटा स्ट्रीम का नाम (सभी स्ट्रीम की सूची के लिए खाली छोड़ें){ $paragraph }विकल्प:{ $break }{ $indent }{ $help_input }{ $help_space }यह मदद दिखाकर बाहर निकलें{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }हर खंड के संकेतक से डेटा स्ट्रीम की स्थिति फिर बनाएँ{ $break }{ $indent }{ $verbose_input }{ $verbose_space }विस्तृत आउटपुट चालू करें{ $break }{ $indent }{ $debug_input }{ $debug_space }डीबग लॉगिंग चालू करें
+journal.cli.streams.help = इस्तेमाल: { $syntax }{ $paragraph }डेटा स्ट्रीम पहचान देखें व सँभालें{ $paragraph }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $break }{ $indent }{ $name_input }{ $name_space }जाँचने हेतु डेटा स्ट्रीम नाम (सभी की सूची के लिए खाली छोड़ें){ $paragraph }विकल्प:{ $break }{ $indent }{ $help_input }{ $help_space }यह मदद दिखाकर बाहर निकलें{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }हर खंड के संकेतक से डेटा स्ट्रीम स्थिति फिर बनाएँ{ $break }{ $indent }{ $verbose_input }{ $verbose_space }विस्तृत आउटपुट चालू करें{ $break }{ $indent }{ $debug_input }{ $debug_space }डीबग लॉगिंग चालू करें
 
 journal.cli.streams.inspect.malformed = डेटा स्ट्रीम { $path } नहीं पढ़ी जा सकी: रिकॉर्ड का फ़ॉर्मैट गलत है।
 
@@ -2292,21 +2312,23 @@ journal.cli.streams.marker.sequence = संकेतक { $path } पढ़न�
 
 journal.cli.streams.marker.unreadable = संकेतक { $path } पढ़ने योग्य नहीं है: संकेतक पढ़ा नहीं जा सका।
 
-journal.cli.streams.rebuild.empty = { $segment_quantity ->
+journal.cli.streams.rebuild.empty =
+    { $segment_quantity ->
     [one] कोई डेटा स्ट्रीम नहीं मिली ({ $segments } खंड की जाँच हुई)
-   *[other] कोई डेटा स्ट्रीम नहीं मिली ({ $segments } खंडों की जाँच हुई)
-}
+       *[other] कोई डेटा स्ट्रीम नहीं मिली ({ $segments } खंडों की जाँच हुई)
+    }
 
-journal.cli.streams.rebuild.result = { $stream_quantity ->
-    [one] { $streams } डेटा स्ट्रीम फिर बनाई गई, आधार { $segment_quantity ->
-        [one] { $segments } खंड:
-       *[other] { $segments } खंड:
+journal.cli.streams.rebuild.result =
+    { $stream_quantity ->
+    [one] { $streams } डेटा स्ट्रीम फिर बनाई गई ({ $segment_quantity ->
+        [one] { $segments } खंड के आधार पर):
+       *[other] { $segments } खंडों के आधार पर):
     }
-   *[other] { $streams } डेटा स्ट्रीम फिर बनाई गईं, आधार { $segment_quantity ->
-        [one] { $segments } खंड:
-       *[other] { $segments } खंड:
+       *[other] { $streams } डेटा स्ट्रीम फिर बनाई गईं ({ $segment_quantity ->
+        [one] { $segments } खंड के आधार पर):
+       *[other] { $segments } खंडों के आधार पर):
     }
-}
+    }
 
 journal.cli.streams.record.malformed = डेटा स्ट्रीम का रिकॉर्ड { $path } नहीं पढ़ा जा सका: रिकॉर्ड का फ़ॉर्मैट गलत है।
 
@@ -2548,35 +2570,35 @@ journal.cli.talent.daily.validation.suggest = सत्यापन: सुझ�
 
 journal.cli.talent.daily.write.contract = { $talent } का दैनिक लेखन अनुबंध समर्थित नहीं है।
 
-journal.cli.talent.error.list.choice = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: तर्क { $flag } के लिए अमान्य विकल्प "{ $value }" ({ $choices } में से चुनें)
+journal.cli.talent.error.list.choice = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: आर्ग्युमेंट { $flag } के लिए अमान्य विकल्प "{ $value }" ({ $choices } में से चुनें)
 
-journal.cli.talent.error.list.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.talent.error.list.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
-journal.cli.talent.error.list.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक तर्क चाहिए।
+journal.cli.talent.error.list.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक आर्ग्युमेंट चाहिए।
 
-journal.cli.talent.error.log.required = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: ये तर्क चाहिए: { $arguments }
+journal.cli.talent.error.log.required = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: ये आर्ग्युमेंट चाहिए: { $arguments }
 
-journal.cli.talent.error.logs.count = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: तर्क { $count_options } का पूर्णांक मान अमान्य है: "{ $value }"
+journal.cli.talent.error.logs.count = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: आर्ग्युमेंट { $count_options } का पूर्णांक मान अमान्य है: "{ $value }"
 
-journal.cli.talent.error.logs.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक तर्क चाहिए।
+journal.cli.talent.error.logs.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक आर्ग्युमेंट चाहिए।
 
-journal.cli.talent.error.passages.required = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: ये तर्क चाहिए: { $arguments }
+journal.cli.talent.error.passages.required = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: ये आर्ग्युमेंट चाहिए: { $arguments }
 
-journal.cli.talent.error.passages.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.talent.error.passages.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
-journal.cli.talent.error.passages.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक तर्क चाहिए।
+journal.cli.talent.error.passages.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक आर्ग्युमेंट चाहिए।
 
-journal.cli.talent.error.root.choice = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: तर्क { $subcommand } के लिए अमान्य विकल्प "{ $value }" ({ $choices } में से चुनें)
+journal.cli.talent.error.root.choice = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: आर्ग्युमेंट { $subcommand } के लिए अमान्य विकल्प "{ $value }" ({ $choices } में से चुनें)
 
-journal.cli.talent.error.root.encoding = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: तर्क मान्य { $encoding } में नहीं हैं।
+journal.cli.talent.error.root.encoding = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: आर्ग्युमेंट मान्य { $encoding } में नहीं हैं।
 
-journal.cli.talent.error.root.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.talent.error.root.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
-journal.cli.talent.error.show.required = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: ये तर्क चाहिए: { $arguments }
+journal.cli.talent.error.show.required = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: ये आर्ग्युमेंट चाहिए: { $arguments }
 
-journal.cli.talent.error.show.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित तर्क: { $arguments }
+journal.cli.talent.error.show.unknown = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: अपरिचित आर्ग्युमेंट: { $arguments }
 
-journal.cli.talent.error.show.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक तर्क चाहिए।
+journal.cli.talent.error.show.value = इस्तेमाल: { $syntax }{ $line_break }{ $program }: त्रुटि: { $flag } के लिए एक आर्ग्युमेंट चाहिए।
 
 journal.cli.talent.facet.malformed = { $path } में डेटा का फ़ॉर्मैट गलत है।
 
@@ -2586,34 +2608,35 @@ journal.cli.talent.facet.object = पहलू की घोषणा ऑब्�
 
 journal.cli.talent.floor.invalid.budget = { $budget } मौजूद नहीं है या अमान्य है।
 
-journal.cli.talent.floor.mismatch = { $entries ->
-    [one] प्रविष्टियों की गिनती मेल नहीं खाती: { $entries } प्रविष्टि पार्स हुई, लेकिन मौजूद हैं { $sources ->
-        [one] { $sources } प्रविष्टि स्रोत
-       *[other] { $sources } प्रविष्टि स्रोत
+journal.cli.talent.floor.mismatch =
+    { $entries ->
+    [one] प्रविष्टियों की गिनती मेल नहीं खाती: { $entries } प्रविष्टि पार्स हुई, लेकिन { $sources ->
+        [one] { $sources } प्रविष्टि स्रोत मौजूद है
+       *[other] { $sources } प्रविष्टि स्रोत मौजूद हैं
     }
-   *[other] प्रविष्टियों की गिनती मेल नहीं खाती: { $entries } प्रविष्टियाँ पार्स हुईं, लेकिन मौजूद हैं { $sources ->
-        [one] { $sources } प्रविष्टि स्रोत
-       *[other] { $sources } प्रविष्टि स्रोत
+       *[other] प्रविष्टियों की गिनती मेल नहीं खाती: { $entries } प्रविष्टियाँ पार्स हुईं, लेकिन { $sources ->
+        [one] { $sources } प्रविष्टि स्रोत मौजूद है
+       *[other] { $sources } प्रविष्टि स्रोत मौजूद हैं
     }
-}
+    }
 
 journal.cli.talent.help.list = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        शेड्यूल के प्रकार से फ़िल्टर करें{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        मूल के आधार पर फ़िल्टर करें{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }बंद प्रॉम्प्ट शामिल करें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } में आउटपुट दें
 
-journal.cli.talent.help.log = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }  { $id }एजेंट ID{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }मूल { $jsonl } आउटपुट दें{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }इवेंट के विवरण विस्तार से दिखाएँ
+journal.cli.talent.help.log = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }  { $id }एजेंट ID{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }मूल { $jsonl } आउटपुट दें{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }इवेंट के विवरण विस्तार से दिखाएँ
 
-journal.cli.talent.help.logs = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }  { $agent }सिर्फ़ चुना गया एजेंट दिखाएँ{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        दिखाए जाने वाले रन की संख्या (डिफ़ॉल्ट: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }सिर्फ़ इस दिन के रन दिखाएँ{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }सिर्फ़ दैनिक शेड्यूल के रन दिखाएँ{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }सिर्फ़ त्रुटि वाले रन दिखाएँ{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }समूहवार सार दिखाएँ
+journal.cli.talent.help.logs = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }  { $agent }सिर्फ़ चुना गया एजेंट दिखाएँ{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        दिखाए जाने वाले रन की संख्या (डिफ़ॉल्ट: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }सिर्फ़ इस दिन के रन दिखाएँ{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }सिर्फ़ दैनिक शेड्यूल के रन दिखाएँ{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }सिर्फ़ त्रुटि वाले रन दिखाएँ{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }समूहवार सार दिखाएँ
 
-journal.cli.talent.help.passages = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }गतिविधि की प्रोसेसिंग जिस स्रोत को पढ़ती है, उससे अंश हूबहू कॉपी करें।{ $line_break }छोटी स्रोत इकाई मॉडल को बुलाए बिना पूरी रखी जाती है। लंबी इकाई के लिए{ $line_break }क्या कॉपी करना है, यह चुनने में मॉडल का एक जवाब लगता है। जर्नल में{ $line_break }कोई अंश नहीं लिखा जाता। जवाब का इस्तेमाल बाकी जवाबों की तरह लॉग में दर्ज होता है।{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }  { $name }गतिविधि की प्रोसेसिंग के काम का नाम, जैसे work या conversation{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }अंशों का दस्तावेज़ { $json } में दें{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }गतिविधि का दिन{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }गतिविधि का पहलू{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }गतिविधि की ID
+journal.cli.talent.help.passages = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }गतिविधि की प्रोसेसिंग जिस स्रोत को पढ़ती है, उससे अंश हूबहू कॉपी करें।{ $line_break }छोटी स्रोत इकाई मॉडल को बुलाए बिना पूरी रखी जाती है। लंबी इकाई के लिए{ $line_break }क्या कॉपी करना है, यह चुनने में मॉडल का एक जवाब लगता है। जर्नल में{ $line_break }कोई अंश नहीं लिखा जाता। जवाब का इस्तेमाल बाकी जवाबों की तरह लॉग होता है।{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }  { $name }गतिविधि की प्रोसेसिंग के काम का नाम, जैसे work या conversation{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }अंशों का दस्तावेज़ { $json } में दें{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }गतिविधि का दिन{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }गतिविधि का पहलू{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }गतिविधि की ID
 
-journal.cli.talent.help.root = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }प्रोसेसिंग के कामों के प्रॉम्प्ट की कॉन्फ़िगरेशन देखें{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }शेड्यूल के अनुसार समूहों में प्रॉम्प्ट दिखाएँ{ $line_break }    { $show }किसी प्रॉम्प्ट के विवरण दिखाएँ{ $line_break }    { $passages }किसी गतिविधि के स्रोत से अंश कॉपी करें{ $line_break }    { $logs }प्रोसेसिंग के हाल के रनों का लॉग दिखाएँ{ $line_break }    { $log }किसी एजेंट रन के इवेंट दिखाएँ{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करें
+journal.cli.talent.help.root = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }प्रोसेसिंग कामों की प्रॉम्प्ट कॉन्फ़िगरेशन देखें{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }शेड्यूल के अनुसार समूहबद्ध प्रॉम्प्ट दिखाएँ{ $line_break }    { $show }किसी प्रॉम्प्ट के विवरण दिखाएँ{ $line_break }    { $passages }किसी गतिविधि स्रोत से अंश कॉपी करें{ $line_break }    { $logs }हाल के प्रोसेसिंग रन लॉग दिखाएँ{ $line_break }    { $log }किसी एजेंट रन के इवेंट दिखाएँ{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }विस्तृत आउटपुट चालू करें{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करें
 
-journal.cli.talent.help.show = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }क्रम से दिए जाने वाले तर्क:{ $line_break }  { $name }प्रॉम्प्ट का नाम{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } में आउटपुट दें{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }प्रॉम्प्ट का पूरा संदर्भ दिखाएँ (बिना बदलाव के चलाकर देखें){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }प्रॉम्प्ट के संदर्भ का दिन{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }खंड पर चलने वाले प्रॉम्प्ट के लिए खंड{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }कई पहलुओं वाले प्रॉम्प्ट के लिए पहलू{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }गतिविधि पर चलने वाले प्रॉम्प्ट के लिए गतिविधि ID{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }टूल चलाने वाले एजेंट के लिए नमूना क्वेरी{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }बिना काटे पूरी सामग्री दिखाएँ
+journal.cli.talent.help.show = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }क्रम से दिए जाने वाले आर्ग्युमेंट:{ $line_break }  { $name }प्रॉम्प्ट का नाम{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } में आउटपुट दें{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }प्रॉम्प्ट का पूरा संदर्भ दिखाएँ (बिना बदलाव के प्रीव्यू){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }प्रॉम्प्ट संदर्भ का दिन{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }खंड-आधारित प्रॉम्प्ट के लिए खंड{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }बहु-पहलू प्रॉम्प्ट के लिए पहलू{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }गतिविधि-आधारित प्रॉम्प्ट के लिए गतिविधि ID{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }टूल एजेंटों के लिए नमूना क्वेरी{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }बिना काटे पूरी सामग्री दिखाएँ
 
 journal.cli.talent.hook.briefing.date.overflow = सुबह के सार की तारीख सीमा से बाहर है।
 
 journal.cli.talent.hook.briefing.failed = सुबह के सार से पहले का हुक विफल रहा: { $error }
 
-journal.cli.talent.hook.budget = तैयार अनुरोध न्यूनतम मॉडल की इनपुट सीमा में नहीं आता।
+journal.cli.talent.hook.budget = तैयार अनुरोध न्यूनतम इनपुट सीमा में नहीं आता।
 
 journal.cli.talent.hook.daily.lookback = दैनिक शेड्यूल की पिछली अवधि { $range } के बाहर है।
 
@@ -2715,10 +2738,11 @@ journal.cli.talent.list.tag.disabled = बंद
 
 journal.cli.talent.list.tag.fail = विफल
 
-journal.cli.talent.list.visible = { $count ->
+journal.cli.talent.list.visible =
+    { $count ->
     [one] { $count } प्रॉम्प्ट ({ $hidden } बंद प्रॉम्प्ट छिपे हैं, { $disabled_flag } इस्तेमाल करें)
-   *[other] { $count } प्रॉम्प्ट ({ $hidden } बंद प्रॉम्प्ट छिपे हैं, { $disabled_flag } इस्तेमाल करें)
-}
+       *[other] { $count } प्रॉम्प्ट ({ $hidden } बंद प्रॉम्प्ट छिपे हैं, { $disabled_flag } इस्तेमाल करें)
+    }
 
 journal.cli.talent.log.event.thinking = विश्लेषण
 
@@ -2728,7 +2752,7 @@ journal.cli.talent.log.event.updated = अपडेट हुआ
 
 journal.cli.talent.log.missing = प्रोसेसिंग का रन नहीं मिला: { $run }
 
-journal.cli.talent.log.tokens = { $result } [{ $input } अंदर/{ $output } बाहर]
+journal.cli.talent.log.tokens = { $result } [{ $input } इनपुट/{ $output } आउटपुट]
 
 journal.cli.talent.logs.date = { $month } { $day_time }
 
@@ -2770,15 +2794,17 @@ journal.cli.talent.passages.unit.not.attempted = # इकाई { $index } · { 
 
 journal.cli.talent.passages.unit.not.attempted.time = # इकाई { $index } · { $kind } · { $time } · कोई प्रयास नहीं हुआ
 
-journal.cli.talent.passages.unit.passages = { $count ->
+journal.cli.talent.passages.unit.passages =
+    { $count ->
     [one] # इकाई { $index } · { $kind } · { $count } अंश
-   *[other] # इकाई { $index } · { $kind } · { $count } अंश
-}
+       *[other] # इकाई { $index } · { $kind } · { $count } अंश
+    }
 
-journal.cli.talent.passages.unit.passages.time = { $count ->
+journal.cli.talent.passages.unit.passages.time =
+    { $count ->
     [one] # इकाई { $index } · { $kind } · { $time } · { $count } अंश
-   *[other] # इकाई { $index } · { $kind } · { $time } · { $count } अंश
-}
+       *[other] # इकाई { $index } · { $kind } · { $time } · { $count } अंश
+    }
 
 journal.cli.talent.passages.verbatim = स्रोत से हूबहू:
 
@@ -2814,10 +2840,11 @@ journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = अन�
 
 journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = अनुरोध में "{ $field }" बदलने की अनुमति नहीं है। हर प्रोसेसिंग काम की अपनी सीमाएँ हैं।
 
-journal.cli.talent.prepare.segment.missing = { $count ->
+journal.cli.talent.prepare.segment.missing =
+    { $count ->
     [one] खंड की डायरेक्टरी नहीं मिली: { $segments }
-   *[other] खंडों की डायरेक्टरियाँ नहीं मिलीं: { $segments }
-}
+       *[other] खंडों की डायरेक्टरियाँ नहीं मिलीं: { $segments }
+    }
 
 journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = प्रोसेसिंग के काम "{ $name }" ने फ़्रंटमैटर में "{ $field }" दिया है। विश्लेषण का प्रदाता और मॉडल सिर्फ़ विश्लेषण पेज में सेट होते हैं।
 
@@ -2839,10 +2866,11 @@ journal.cli.talent.preview.instruction = निर्देश
 
 journal.cli.talent.preview.no.day = कोई दिन नहीं दिया गया, इसलिए इस प्रीव्यू में किसी दिन के खंड नहीं हैं। खंड जोड़ने के लिए { $day_flag } { $day_format } दें।
 
-journal.cli.talent.preview.omitted = { $count ->
+journal.cli.talent.preview.omitted =
+    { $count ->
     [one] … ({ $count } पंक्ति छोड़ी गई)
-   *[other] … ({ $count } पंक्तियाँ छोड़ी गईं)
-}
+       *[other] … ({ $count } पंक्तियाँ छोड़ी गईं)
+    }
 
 journal.cli.talent.preview.omitted.legacy = … (छोड़ी गई पंक्तियाँ: { $count })
 
@@ -2896,10 +2924,11 @@ journal.cli.talent.preview.skipped = यह प्रोसेसिंग क�
 
 journal.cli.talent.show.body = मुख्य टेक्स्ट:
 
-journal.cli.talent.show.body.lines = { $count ->
+journal.cli.talent.show.body.lines =
+    { $count ->
     [one] { $count } पंक्ति
-   *[other] { $count } पंक्तियाँ
-}
+       *[other] { $count } पंक्तियाँ
+    }
 
 journal.cli.talent.show.hook = प्रॉम्प्ट "{ $talent }" एक हुक प्रॉम्प्ट है और सीधे नहीं चल सकता।
 
@@ -2993,10 +3022,11 @@ journal.cli.top.observe.screencast = स्क्रीन रिकॉर्ड
 
 journal.cli.top.observe.tmux.badge = [TMUX]
 
-journal.cli.top.observe.tmux.captures = { $quantity ->
+journal.cli.top.observe.tmux.captures =
+    { $quantity ->
     [one] { $count } फ़्रेम
-   *[other] { $count } फ़्रेम
-}
+       *[other] { $count } फ़्रेम
+    }
 
 journal.cli.top.observe.transcribe = transcribe
 
@@ -3018,10 +3048,11 @@ journal.cli.top.task.status.gone = गायब
 
 journal.cli.top.task.status.ok = पूरा
 
-journal.cli.top.think.agents = { $total_quantity ->
+journal.cli.top.think.agents =
+    { $total_quantity ->
     [one] { $completed }/{ $total } रन
-   *[other] { $completed }/{ $total } रन
-}
+       *[other] { $completed }/{ $total } रन
+    }
 
 journal.cli.top.think.last.failed = { $failed } विफल
 
