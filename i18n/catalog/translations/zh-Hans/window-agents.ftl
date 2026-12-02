@@ -14,7 +14,7 @@ journal.window.agents.accessible.name.how.your.agents.reach.your.journal = 你�
 
 journal.window.agents.accessible.name.one.request = 一次请求
 
-journal.window.agents.accessible.name.turn.off.agents.on.your.network = 关闭你的网络上的智能体
+journal.window.agents.accessible.name.turn.off.agents.on.your.network = 关闭“你的网络上的智能体”
 
 journal.window.agents.accessible.name.what.kinds.of.material = 哪些种类的内容
 
@@ -46,23 +46,23 @@ journal.window.agents.activity.reason.index.locked = 搜索索引已锁定。
 
 journal.window.agents.activity.reason.index.unreadable = 搜索索引无法读取。
 
-journal.window.agents.activity.reason.invalid.arguments = 这个请求的参数对这个工具无效。
+journal.window.agents.activity.reason.invalid.arguments = 这个请求的参数不适用于此工具。
 
-journal.window.agents.activity.reason.missing.activity.source = 这个连接没有转写、消息、屏幕文字、身体、笔记、文档或照片类别。
+journal.window.agents.activity.reason.missing.activity.source = 此连接无权访问转写、消息、屏幕文字、身体数据、笔记、文档或照片类别。
 
-journal.window.agents.activity.reason.missing.entities = 这个连接没有实体类别。
+journal.window.agents.activity.reason.missing.entities = 此连接无权访问实体类别。
 
-journal.window.agents.activity.reason.missing.facets = 这个连接没有分面类别。
+journal.window.agents.activity.reason.missing.facets = 此连接无权访问分面类别。
 
-journal.window.agents.activity.reason.missing.search = 这个连接没有转写或消息或屏幕文字或身体或分面或笔记或文档或日历或地点或照片类别。
+journal.window.agents.activity.reason.missing.search = 此连接无权访问转写、消息、屏幕文字、身体数据、分面、笔记、文档、日历、地点或照片类别。
 
-journal.window.agents.activity.reason.missing.segment = 这个连接没有截图或转写或消息或身体或笔记或文档或日历或照片类别。
+journal.window.agents.activity.reason.missing.segment = 此连接无权访问截图、转写、消息、身体数据、笔记、文档、日历或照片类别。
 
-journal.window.agents.activity.reason.missing.suggestion = 这个连接没有分面或实体或转写或身体类别。
+journal.window.agents.activity.reason.missing.suggestion = 此连接无权访问分面、实体、转写或身体数据类别。
 
-journal.window.agents.activity.reason.missing.transcripts = 这个连接没有转写类别。
+journal.window.agents.activity.reason.missing.transcripts = 此连接无权访问转写类别。
 
-journal.window.agents.activity.reason.missing.week = 这个连接没有转写和分面类别。
+journal.window.agents.activity.reason.missing.week = 此连接无权访问转写和分面类别。
 
 journal.window.agents.activity.reason.no.read = 这个连接没有读取权限。
 
@@ -72,7 +72,7 @@ journal.window.agents.activity.reason.operation.conflict = 这个 id 的操作�
 
 journal.window.agents.activity.reason.original.encoding = 记忆原文不是有效的 UTF-8。
 
-journal.window.agents.activity.reason.original.unconfirmed = 记忆原文在交出前无法再次确认。
+journal.window.agents.activity.reason.original.unconfirmed = 交出前无法再次确认原始记忆记录。
 
 journal.window.agents.activity.reason.outside.permission = 这个请求超出了这个连接的权限。
 
@@ -86,7 +86,7 @@ journal.window.agents.activity.reason.person.or.activity = 按人或活动筛选
 
 journal.window.agents.activity.reason.read.audio.media = 这个连接需要包含音频的权限。
 
-journal.window.agents.activity.reason.read.body = 这个连接没有读取身体的权限。
+journal.window.agents.activity.reason.read.body = 这个连接没有读取身体数据的权限。
 
 journal.window.agents.activity.reason.read.calendar = 这个连接没有读取日历的权限。
 
@@ -114,13 +114,13 @@ journal.window.agents.activity.reason.read.shared = 这个连接没有读取共�
 
 journal.window.agents.activity.reason.read.transcripts = 这个连接没有读取转写的权限。
 
-journal.window.agents.activity.reason.read.womens.health = 这个连接没有读取经期和怀孕的权限。
+journal.window.agents.activity.reason.read.womens.health = 这个连接没有读取经期和孕期数据的权限。
 
 journal.window.agents.activity.reason.receipt.unconfirmed = 记忆回执的准备无法确认；重试同一操作。
 
 journal.window.agents.activity.reason.record.read = 无法读取记忆记录。
 
-journal.window.agents.activity.reason.record.validation = 记忆记录校验失败。
+journal.window.agents.activity.reason.record.validation = 记忆记录验证失败。
 
 journal.window.agents.activity.reason.reference.missing = 这个引用没有解析到这个连接可以读取的任何内容。
 
@@ -240,13 +240,13 @@ journal.window.agents.byo.off.receipt = 你的域名已关闭。智能体配对�
 
 journal.window.agents.byo.off.receipt.undo = 重新打开
 
-journal.window.agents.byo.off.scope.note = 关闭会让你的域名上的智能体停下来，直到你重新打开。它们的配对、你的域名设置和已保存的智能体记忆都会保留。
+journal.window.agents.byo.off.scope.note = 关闭后，智能体将无法通过你的域名连接，直到你重新打开。配对、域名设置和已保存的智能体记忆都会保留。
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = 你的 journal 还没有自己的证书。
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = 你的地址通过你的服务器到达你的 journal。这次检查从这台设备发出，所以如果智能体仍无法连接，检查你的服务器防火墙。
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = 通过你的服务器，可以从这个地址连上你的 journal。这次检查是从这台设备发起的。如果智能体仍无法连接，检查服务器的防火墙。
 
-journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = 你的地址还到不了你的 journal。检查你的服务器以及服务商防火墙上的端口 443 是否开放。
+journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = 这个地址还连不上你的 journal。检查服务器以及服务商的防火墙是否都开放了端口 443。
 
 journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = 在你的地址上应答的不是你的 journal。检查 A 记录是否指向你的服务器，以及它前面没有代理或 CDN。
 
@@ -256,7 +256,7 @@ journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server 
 
 journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = 你的服务器没有让你的 journal 使用端口 443。它上面可能有别的东西在用这个端口，或命令没有完成。
 
-journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = 你的服务器的身份自你的 journal 上次连接以来已经变了。如果你重建过它，选择“重新信任”。如果不是，检查这个地址是否还是你的服务器。
+journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = 自你的 journal 上次连接后，服务器的身份发生了变化。如果你重建过服务器，选择“重新信任”。否则，检查这个地址是否仍指向你的服务器。
 
 journal.window.agents.byo.relay.copy.relay.not.configured.save.your.server.s.address.first = 先保存你的服务器地址。
 
@@ -330,15 +330,15 @@ journal.window.agents.connection.agents.on.this.device.keep.working = 这台设�
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = 通过 solstone.me 的智能体会继续工作。
 
-journal.window.agents.connection.disconnect.agent.confirmation = 断开这个智能体？它已经读过的仍留在它自己那里。它的活动和记忆留在你的 journal。
+journal.window.agents.connection.disconnect.agent.confirmation = 断开此智能体的连接？它已读取的内容仍留在它那边。它的活动和记忆仍保存在你的 journal 中。
 
 journal.window.agents.connection.domain = 你的域名
 
-journal.window.agents.connection.former.heading = { $agent_name } 已被断开。
+journal.window.agents.connection.former.heading = 已断开与 { $agent_name } 的连接。
 
 journal.window.agents.connection.label.unnamed = 已连接的智能体
 
-journal.window.agents.connection.memory.again.instructions = 从这里再次连接 { $agent_name }，它就能回想这些记忆。连接时选择它可以查看的内容。
+journal.window.agents.connection.memory.again.instructions = 从这里重新连接 { $agent_name }，它就能找回这些记忆。连接时选择它可以查看的内容。
 
 journal.window.agents.connection.network = 你的网络
 
@@ -360,7 +360,7 @@ journal.window.agents.connection.permissions.change = { $agent_name } 下次再�
 
 journal.window.agents.connection.permissions.heading = { $agent_name } 可以查看的内容
 
-journal.window.agents.connection.permissions.revoked = { $agent_name } 下次请求时会失去访问权限。它已经读过的仍留在它自己那里。它的活动和记忆留在你的 journal。
+journal.window.agents.connection.permissions.revoked = { $agent_name } 下次发出请求时将失去访问权限。它已读取的内容仍留在它那边。它的活动和记忆仍保存在你的 journal 中。
 
 journal.window.agents.connection.replay.disconnected = 你的 journal 在 { $connection_route } 上断开了 { $agent_name }，因为它用来保持连接的令牌被用了两次。用新的配对码再次连接它。
 
@@ -372,7 +372,7 @@ journal.window.agents.connection.request.tool = 使用了 { $tool_name }
 
 journal.window.agents.connection.request.waiting = 还没有。问 { $agent_name } 一件它能在你的 journal 里找到的事，每个请求一到就会显示在这里。
 
-journal.window.agents.connection.resume.named = 恢复 { $agent_name }
+journal.window.agents.connection.resume.named = 继续 { $agent_name }
 
 journal.window.agents.connection.revoke.key.confirmation = 撤销这个密钥？它已经读过的仍留在它自己那里。它的活动和记忆留在你的 journal。
 
@@ -384,7 +384,7 @@ journal.window.agents.connection.route = { $route ->
     *[other] 它会连接。
 }
 
-journal.window.agents.connection.solstone.me.address.returned = 你的 solstone.me 地址 { $address } 已在 { $returned_at } 回到这个 journal。如果那不是你，在服务门户告诉支持。如果智能体无法访问你的 journal，用新的配对码再次连接它。
+journal.window.agents.connection.solstone.me.address.returned = 你的 solstone.me 地址 { $address } 已于 { $returned_at } 重新关联到这个 journal。如果这不是你操作的，在服务门户联系支持。如果智能体连不上你的 journal，用新的配对码重新连接。
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } 已连接
 
@@ -398,7 +398,7 @@ journal.window.agents.connection.the.ones.you.connected.this.way = 你用这种�
 
 journal.window.agents.connection.this.device = 这台设备
 
-journal.window.agents.connection.to.bring.it.back.with.its = 要连同它的记忆把它带回来，从之前的智能体里再次连接。
+journal.window.agents.connection.to.bring.it.back.with.its = 要保留它的记忆，在“先前的智能体”中重新连接。
 
 journal.window.agents.connection.unreadable.support = 你的 journal 无法读取它的智能体设置，所以在它能读取之前，没有智能体可以使用你的 journal。你已连接的智能体，以及各自可以查看的内容，不会改变。过一会儿重试。如果一直这样，{ $support_link }。
 
@@ -436,17 +436,17 @@ journal.window.agents.field.label.your.journal.s.address = 你的 journal 的地
 
 journal.window.agents.field.label.your.server.s.ipv4.address = 你的服务器的 IPv4 地址
 
-journal.window.agents.ideas.heading = 可以问 { $agent_name } 的想法
+journal.window.agents.ideas.heading = 可以问 { $agent_name } 的问题
 
 journal.window.agents.ideas.lead = 根据你的 journal 里的内容，以及 { $agent_name } 可以查看的内容。
 
-journal.window.agents.ideas.prompt.chapter = 把我的 journal 里的上周写成一个短章节，附上引文，并链回每一天。
+journal.window.agents.ideas.prompt.chapter = 把我的 journal 里上周的内容写成一小章，附上引文和指向每天记录的链接。
 
-journal.window.agents.ideas.prompt.entities = 我的 journal 里有哪些人和项目，它对每一个记下了什么？
+journal.window.agents.ideas.prompt.entities = 我的 journal 里有哪些人和项目？关于每个人和每个项目，journal 都记下了什么？
 
 journal.window.agents.ideas.prompt.people.circles = 把我今年相处最多的人按圈子分组，并写上我们共处的日子。
 
-journal.window.agents.ideas.prompt.photos = 把今年的照片做成按日排列的样片表，每张照片配一行短句。
+journal.window.agents.ideas.prompt.photos = 把今年的照片按天排成缩略图总览，每张照片配一句简短说明。
 
 journal.window.agents.ideas.prompt.places.list = 列出我这一年的地点和行程。
 
@@ -466,13 +466,13 @@ journal.window.agents.ideas.uses.transcripts = 使用转写
 
 journal.window.agents.ideas.uses.transcripts.summaries = 使用转写、摘要
 
-journal.window.agents.lan.on.confirm.action = 在我的 wifi 或 VPN 上开放
+journal.window.agents.lan.on.confirm.action = 在我的无线局域网或 VPN 上开放
 
-journal.window.agents.lan.on.confirm.body = 打开这个，也会在网络设置里打开本地网络访问，好让你已配对的设备通过 wifi 或 VPN 连接。智能体仍然需要配对码才能连接。
+journal.window.agents.lan.on.confirm.body = 打开后，网络设置中的本地网络访问也会打开，让已配对的设备通过无线局域网或 VPN 连接。智能体仍需配对码才能连接。
 
 journal.window.agents.lan.on.confirm.cancel = 保持关闭
 
-journal.window.agents.lan.on.confirm.title = 让智能体在你的 wifi 或 VPN 上连接？
+journal.window.agents.lan.on.confirm.title = 允许智能体通过你的无线局域网或 VPN 连接？
 
 journal.window.agents.lane.byo = 你自己的域名
 
@@ -488,7 +488,7 @@ journal.window.agents.lane.own = 你自己的
 
 journal.window.agents.link.label.agents = ← 智能体
 
-journal.window.agents.link.label.continue.to.approve = 继续以批准 →
+journal.window.agents.link.label.continue.to.approve = 继续批准 →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = 下载公共 CA 证书 →
 
@@ -500,7 +500,7 @@ journal.window.agents.link.label.recent.activity = 最近活动 →
 
 journal.window.agents.link.label.see.what.it.tried = 查看它尝试了什么
 
-journal.window.agents.link.label.tell.support = 告诉支持 ↗
+journal.window.agents.link.label.tell.support = 联系支持 ↗
 
 journal.window.agents.local.address.taken = 已开启，但这个地址被其他程序占用
 
@@ -514,7 +514,7 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
 
 journal.window.agents.me.off.confirm.action = 关闭 solstone.me
 
-journal.window.agents.me.off.confirm.body = 这台设备上、你的 wifi 或 VPN 上，或你自己的域名上的智能体都会继续工作。通过 solstone.me 访问你的 journal 的智能体会停止连接，你的 journal 不会被改动。在这里关闭不会改变服务门户里的任何内容。
+journal.window.agents.me.off.confirm.body = 这台设备上的智能体，以及通过你的无线局域网、VPN 或你自己的域名连接的智能体，都会继续工作。通过 solstone.me 连到你的 journal 的智能体将无法再连接。你的 journal 和服务门户中的设置均不受影响。
 
 journal.window.agents.me.off.receipt = solstone.me 已关闭。你的地址和智能体配对仍保留。
 
@@ -543,7 +543,7 @@ journal.window.agents.memory.label.count = { $quantity ->
 }
 
 journal.window.agents.memory.recall.count = { $quantity ->
-    *[other] 它能回想它的 { $count } 条记忆。
+    *[other] 它能找回自己的 { $count } 条记忆。
 }
 
 journal.window.agents.memory.receipt.erase.day = 会在 { $erase_day } 被抹掉，除非你恢复它。
@@ -584,7 +584,7 @@ journal.window.agents.message.replace.this.journal.s.certificate.registration = 
 
 journal.window.agents.move.byo.connect.named = 在你的域名连接 { $agent_name }
 
-journal.window.agents.move.byo.detail = 在你的域名连接每一个，并移除它的旧连接器，然后关闭 solstone.me。在它开启期间，今天控制 solstone.me 这个名称的 { $slot1 } 和 Cloudflare，原则上可以在该地址充当你的 journal。{ $slot2 } 不会这样做。
+journal.window.agents.move.byo.detail = 让每个智能体通过你的域名重新连接，移除原来的连接器，然后关闭 solstone.me。solstone.me 开启期间，目前控制这个域名的 { $slot1 } 和 Cloudflare 原则上可以在该地址冒充你的 journal。{ $slot2 } 不会这样做。
 
 journal.window.agents.move.byo.relay.agents.count = { $quantity ->
     *[other] 你也开着 solstone.me。有 { $agents } 个智能体通过它连接：{ $agent_names }。
@@ -592,13 +592,13 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
 
 journal.window.agents.network.certificate.agent.variables = 启动 Claude Code 时，把 { $claude_variable } 设为那个文件。对于 Codex CLI，把 { $codex_variable } 设为那个文件。保持 TLS 验证开启。这些设置只用于需要此地址的智能体：它会信任你的 journal 的 CA 签发的任何证书。这些设置不会让你的浏览器信任该 CA。如果这台设备的网络地址变了，就用它的新地址；同一 CA 会签发它的新证书。
 
-journal.window.agents.notice.connected.body = 如果是你连接的，无需任何操作。如果不是，在智能体应用里断开它。
+journal.window.agents.notice.connected.body = 如果是你连接的，无需操作。否则，在“智能体”应用里断开连接。
 
 journal.window.agents.notice.connected.named.title = “{ $agent_name }”现在可以访问你的 journal
 
 journal.window.agents.notice.connected.unnamed.title = 一个新的智能体现在可以访问你的 journal
 
-journal.window.agents.offered.busy = 已有一个打开 solstone.me 的请求。完成它，或等它结束，然后重试。
+journal.window.agents.offered.busy = 已有开启 solstone.me 的请求正在进行。完成该请求或等它结束后，再重试。
 
 journal.window.agents.operation.busy = 操作已在运行
 
@@ -624,15 +624,15 @@ journal.window.agents.pair.again.heading.marked = 再次连接 { $agent_name }{ 
 
 journal.window.agents.pair.again.keeps.memories = 它会留着自己的记忆。
 
-journal.window.agents.pair.again.replaces.current = 它会留着自己的记忆和它能看到的内容。现在连接的那个会在这个连接后停止工作。
+journal.window.agents.pair.again.replaces.current = 它会保留自己的记忆和原有的查看权限。重新连接后，当前的连接就会失效。
 
 journal.window.agents.pair.chatgpt.add.server = 在 chatgpt.com 打开{ $plugins_start }插件{ $plugins_end }，选择{ $add_start }添加{ $add_end } › { $custom_server_start }添加自定义 MCP 服务器{ $custom_server_end }，粘贴地址，选择 { $authorization_start }OAuth{ $authorization_end }，然后{ $create_plugin_start }创建为插件{ $create_plugin_end }。
 
-journal.window.agents.pair.chatgpt.availability = 之后它会在你的聊天里可用，如果你使用 dot，也会在 dot 里可用。在 ChatGPT 桌面应用的设置里添加的 MCP 服务器只在 Codex 里可用。
+journal.window.agents.pair.chatgpt.availability = 之后就能在聊天中使用它。如果你使用 dot，也能在 dot 中使用。在 ChatGPT 桌面应用的设置中添加的 MCP 服务器只能在 Codex 中使用。
 
 journal.window.agents.pair.claude.code.configure = 运行 { $command } { $copy_button }，然后在 Claude Code 里输入 { $menu_command }，选择 { $server } 并验证身份。
 
-journal.window.agents.pair.code.expiry.clock = 只能使用一次。于 { $expiry_time } 过期。
+journal.window.agents.pair.code.expiry.clock = 只能使用一次。{ $expiry_time } 到期。
 
 journal.window.agents.pair.code.scope.private.link = 此配对码只能通过 solstone.me 使用。
 
@@ -666,11 +666,11 @@ journal.window.agents.permission.facet.many = { $categories }{ $slot1 }在{ $slo
 
 journal.window.agents.permission.facet.one = { $categories }{ $slot1 }在{ $slot2 }{ $count }{ $slot3 }个已选分面中
 
-journal.window.agents.permission.kind.audio.media.description = 此智能体可以请求你的转写里的音频片段，前提是你的 journal 仍留有该录音文件。需要转写。
+journal.window.agents.permission.kind.audio.media.description = 只要你的 journal 仍留有录音文件，此智能体就可以请求获取转写对应的音频片段。需要转写权限。
 
 journal.window.agents.permission.kind.audio.media.label = 包含音频
 
-journal.window.agents.permission.kind.body.description = 读数、睡眠、体能训练、正念时段，以及你记下的内容，例如饮食或症状，从 Apple Health、Oura 或 Strava 等应用和设备导入，连同数值和你写在上面的笔记。
+journal.window.agents.permission.kind.body.description = 包括从 Apple Health、Oura 或 Strava 等应用和设备导入的读数、睡眠、体能训练、正念时段，以及你记录的饮食、症状等内容，也包括对应的数值和你添加的笔记。
 
 journal.window.agents.permission.kind.body.label = 身体
 
@@ -686,11 +686,11 @@ journal.window.agents.permission.kind.entities.description = 你的 journal 里�
 
 journal.window.agents.permission.kind.entities.label = 实体
 
-journal.window.agents.permission.kind.facets.description = 分面描述、活动、分面事件，以及根据你的 journal 里其他类别做成的摘要。阅读原始详情需要它们各自的权限。
+journal.window.agents.permission.kind.facets.description = 分面描述、活动、分面事件，以及根据你的 journal 中其他类型的内容生成的摘要。要读取原始详细信息，还需获得对应内容的访问权限。
 
 journal.window.agents.permission.kind.facets.label = 摘要
 
-journal.window.agents.permission.kind.messages.description = 已导入的聊天和 AI 聊天里写下并发送的文字，以及你选择保留的电子邮件，加上从这些文字得出的详情。电子邮件附件在这里只显示名称；不包括其内容。当 journal 无法判断一段对话是说出的还是写下的时，智能体需要同时有转写和消息才能阅读它。
+journal.window.agents.permission.kind.messages.description = 已导入的聊天和 AI 聊天中写下并发送的文字、你选择保留的电子邮件，以及从这些文字中提取的详细信息。这里只列出邮件附件的名称，不包含附件内容。如果你的 journal 无法判断一段对话来自语音还是文字，智能体需要同时获得转写和消息的读取权限才能读取这段对话。
 
 journal.window.agents.permission.kind.messages.label = 消息
 
@@ -706,15 +706,15 @@ journal.window.agents.permission.kind.places.description = 你的 journal 的位
 
 journal.window.agents.permission.kind.places.label = 地点
 
-journal.window.agents.permission.kind.profile.pics.description = 你的 journal 为一个人所显示的图片。需要实体。
+journal.window.agents.permission.kind.profile.pics.description = 你的 journal 为某个人显示的图片。需要实体权限。
 
 journal.window.agents.permission.kind.profile.pics.label = 头像
 
-journal.window.agents.permission.kind.screen.text.description = 来自你的屏幕和终端的文字和摘要，有时间时会附上时间。可见文字可能包含密码或其他机密。你的脱敏规则不适用于这段文字。
+journal.window.agents.permission.kind.screen.text.description = 来自你的屏幕和终端的文字和摘要，有时间信息时也会一并提供。可见文字可能包含密码或其他秘密。你的文字遮盖规则不适用于这些文字。
 
 journal.window.agents.permission.kind.screen.text.label = 屏幕文字
 
-journal.window.agents.permission.kind.screenshots.description = 此智能体可以看到你的截图，并请求某一时刻屏幕上内容的图片，前提是你的 journal 仍留有该录制。
+journal.window.agents.permission.kind.screenshots.description = 此智能体可以查看你的截图。如果你的 journal 仍留有屏幕录制文件，它也可以请求查看某一时刻的屏幕画面。
 
 journal.window.agents.permission.kind.screenshots.label = 包含截图
 
@@ -726,11 +726,11 @@ journal.window.agents.permission.kind.transactions.description = 收据、订单
 
 journal.window.agents.permission.kind.transactions.label = 交易
 
-journal.window.agents.permission.kind.transcripts.description = 说出的文字、从这些文字得出的详情，以及会议应用随它们保留的笔记。
+journal.window.agents.permission.kind.transcripts.description = 说过的话、从中提取的详细信息，以及会议应用随这些内容一起保留的笔记。
 
 journal.window.agents.permission.kind.transcripts.label = 转写
 
-journal.window.agents.permission.kind.womens.health.description = 来自你的身体数据来源的经期、生育力、怀孕及相关记录。需要身体。
+journal.window.agents.permission.kind.womens.health.description = 来自你的身体数据来源的经期、生育力、孕期数据和相关记录。需要“身体”权限。
 
 journal.window.agents.permission.kind.womens.health.label = 经期与怀孕
 
@@ -764,7 +764,7 @@ journal.window.agents.section.heading.its.activity = 它的活动
 
 journal.window.agents.section.heading.its.memories = 它的记忆
 
-journal.window.agents.section.heading.no.agents.connected.yet = 还没有已连接的智能体
+journal.window.agents.section.heading.no.agents.connected.yet = 还没有连接任何智能体
 
 journal.window.agents.section.heading.nothing.matches.these.filters = 没有符合这些过滤器的内容。
 
@@ -774,9 +774,9 @@ journal.window.agents.section.heading.paused = 已暂停
 
 journal.window.agents.section.heading.suggestions = 建议
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = 关闭这台设备上的智能体？
+journal.window.agents.section.heading.turn.off.agents.on.this.device = 关闭“这台设备上的智能体”？
 
-journal.window.agents.section.heading.turn.off.agents.on.your.network = 关闭你的网络上的智能体？
+journal.window.agents.section.heading.turn.off.agents.on.your.network = 关闭“你的网络上的智能体”？
 
 journal.window.agents.section.heading.turn.off.solstone.me = 关闭 solstone.me？
 
@@ -796,15 +796,15 @@ journal.window.agents.service.account.changed = { $slot1 } 把你的地址关联
 
 journal.window.agents.service.address.not.ready = 你的 { $slot1 } 地址还没准备好。你的 journal 会自行继续尝试。
 
-journal.window.agents.service.address.refused = { $slot1 } 无法理解这个 journal 的请求。更新你的 journal 也许有帮助。你的 journal 会自行继续尝试。
+journal.window.agents.service.address.refused = { $slot1 } 无法解析这个 journal 的请求。更新你的 journal 可能有帮助。你的 journal 会自行重试。
 
 journal.window.agents.service.bootstrap.failed = 你的 journal 无法根据自己留在这台电脑上的内容，设置它的 { $slot1 } 地址。这通常需要修复，而不是更多时间。你的 journal 的日志标明了失败的步骤：运行 { $slot2 }。
 
 journal.window.agents.service.certificate.wait = 证书颁发机构当前的配额已用完。你的 journal 正在排队，会自行重试。无需操作；准备好后你会在这里看到它。
 
-journal.window.agents.service.not.accepted = { $slot1 } 没有接受这个 journal 的请求。如果还没有为此 journal 允许 { $slot1 }，把 { $slot1 } 关闭再打开来完成允许。你的 journal 会自行继续尝试。
+journal.window.agents.service.not.accepted = { $slot1 } 没有接受这个 journal 的请求。如果还未允许这个 journal 使用 { $slot1 }，关闭再重新打开 { $slot1 } 来授权。你的 journal 会自行重试。
 
-journal.window.agents.service.not.accepted.address.kept = { $slot1 } 没有接受这个 journal 的请求。如果还没有为此 journal 允许 { $slot1 }，把 { $slot1 } 关闭再打开来完成允许。你的地址会保留，你的 journal 也会自行继续尝试。
+journal.window.agents.service.not.accepted.address.kept = { $slot1 } 没有接受这个 journal 的请求。如果还未允许这个 journal 使用 { $slot1 }，关闭再重新打开 { $slot1 } 来授权。你的地址会保留，你的 journal 也会自行重试。
 
 journal.window.agents.service.offline = 你的 journal 目前离线。恢复后你的智能体就能连上。
 
@@ -812,9 +812,9 @@ journal.window.agents.service.retrying = journal 会自行继续尝试。
 
 journal.window.agents.service.services.unavailable = 这台电脑无法访问 { $slot1 }；服务重启后会重试。
 
-journal.window.agents.service.subscription = { $slot1 } 尚未开启。你的 journal 会自行继续尝试。在服务门户完成打开。
+journal.window.agents.service.subscription = { $slot1 } 尚未开启。你的 journal 会自行重试。前往服务门户完成开启。
 
-journal.window.agents.service.subscription.address.kept = { $slot1 } 尚未开启。你的地址会保留，你的 journal 也会自行继续尝试。在服务门户完成打开。
+journal.window.agents.service.subscription.address.kept = { $slot1 } 尚未开启。你的地址会保留，你的 journal 也会自行重试。前往服务门户完成开启。
 
 journal.window.agents.service.update.required = { $slot1 } 需要较新版本的 journal。在运行它的电脑上更新你的 journal，你的地址会自行打开。
 
@@ -826,7 +826,7 @@ journal.window.agents.status.needs.attention = 需要处理
 
 journal.window.agents.status.needs.setup = 需要设置
 
-journal.window.agents.status.next.check.at = 下次检查: { $check_time }。
+journal.window.agents.status.next.check.at = 下次检查：{ $check_time }。
 
 journal.window.agents.status.not.available = 不可用
 
@@ -856,15 +856,15 @@ journal.window.agents.status.text.activity = 活动
 
 journal.window.agents.status.text.activity.could.not.be.read = 无法读取活动
 
-journal.window.agents.status.text.agents.could.not.open = 智能体无法打开。
+journal.window.agents.status.text.agents.could.not.open = 无法打开“智能体”。
 
 journal.window.agents.status.text.an.earlier.agent = 先前的智能体
 
 journal.window.agents.status.text.checking = 正在检查…
 
-journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = 无法完成打开 solstone.me。重试。
+journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = 未能完成 solstone.me 的开启流程。重试。
 
-journal.window.agents.status.text.couldn.t.start.turning.on.solstone = 无法开始打开 solstone.me。重试。
+journal.window.agents.status.text.couldn.t.start.turning.on.solstone = 未能开始 solstone.me 的开启流程。重试。
 
 journal.window.agents.status.text.enter.your.journal.s.address.first = 先输入你的 journal 的地址
 
@@ -890,7 +890,7 @@ journal.window.agents.status.text.on.but.your.journal.couldn.t = 已开启，但
 
 journal.window.agents.status.text.on.but.your.journal.s.certificate = 已开启，但你的 journal 的证书还没准备好
 
-journal.window.agents.status.text.on.certificate.renewal.overdue = 已开启，证书续订已逾期
+journal.window.agents.status.text.on.certificate.renewal.overdue = 已开启，证书已过续期时间
 
 journal.window.agents.status.text.on.here.but.solstone.me.isn = 这里已开启，但 solstone.me 未开启
 
@@ -904,11 +904,11 @@ journal.window.agents.status.text.on.reachable.from.anywhere = 已开启，可�
 
 journal.window.agents.status.text.on.reopening.your.journal.s.addresses = 已开启，正在重新打开你的 journal 的地址
 
-journal.window.agents.status.text.open.for.request.and.result.details = 打开以查看请求和结果详情
+journal.window.agents.status.text.open.for.request.and.result.details = 展开以查看请求和结果的详细信息
 
 journal.window.agents.status.text.setting.up = 正在设置
 
-journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me 尚未开启。先在服务门户完成打开，然后在这里再打开一次。
+journal.window.agents.status.text.solstone.me.isn.t.on.yet = solstone.me 尚未开启。先在服务门户完成开启，再在这里打开。
 
 journal.window.agents.status.text.solstone.me.isn.t.reachable.right = solstone.me 目前无法访问。你的 journal 会自行继续尝试。
 
@@ -922,9 +922,9 @@ journal.window.agents.status.text.the.journal.did.not.return.its = journal 没�
 
 journal.window.agents.status.text.the.request.was.recorded.but.its = 请求已记下，但其结果并未确认。
 
-journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = 请求已记下，但其结果并未确认。一次记忆保存可能已经存储。
+journal.window.agents.status.text.the.request.was.recorded.but.its.variant2 = 请求已记下，但结果尚未确认。记忆可能已经保存。
 
-journal.window.agents.status.text.the.result.details.are.below = 结果详情在下面。
+journal.window.agents.status.text.the.result.details.are.below = 结果的详细信息在下方。
 
 journal.window.agents.status.text.turning.on = 正在打开
 
@@ -984,7 +984,7 @@ journal.window.agents.visible.text.a.linux.server.on.the.internet = 互联网上
 
 journal.window.agents.visible.text.a.record.points.at.your.server = A 记录指向你的服务器
 
-journal.window.agents.visible.text.a.tunnel.that.ends.https.can = 会在终点终结 HTTPS 的隧道可以读取你的智能体的流量，并复用它的凭据来访问你的 journal。
+journal.window.agents.visible.text.a.tunnel.that.ends.https.can = 如果隧道在自身端点终止 HTTPS，就能读取你的智能体的流量，并使用其凭据连上你的 journal。
 
 journal.window.agents.visible.text.add = 添加
 
@@ -992,39 +992,39 @@ journal.window.agents.visible.text.add.these.two.records.for = 为以下名称�
 
 journal.window.agents.visible.text.address = 地址
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.can = 通过 solstone.me 连接的智能体，在 solstone.me 关闭时无法访问你的 journal。地址和你的智能体会保留：重新打开时使用同一地址，现有证书仍然有效时不会有新证书。
+journal.window.agents.visible.text.agents.connected.through.solstone.me.can = solstone.me 关闭时，通过它连接的智能体无法访问你的 journal。地址和已连接的智能体会保留。重新打开后仍使用同一地址，只要现有证书有效，就不会签发新证书。
 
-journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = 通过 solstone.me 连接的智能体会在下一次请求时停止访问你的 journal。
+journal.window.agents.visible.text.agents.connected.through.solstone.me.stop = 通过 solstone.me 连接的智能体将在下一次请求时失去对你的 journal 的访问权限。
 
-journal.window.agents.visible.text.agents.on.other.devices.on.your = 同一 Wi-Fi 或 VPN 上、其他设备里的智能体可以使用这些地址。使用与那台设备同一网络的地址。在你用配对码连接它并选择它能看到的内容之前，智能体什么也读不到。
+journal.window.agents.visible.text.agents.on.other.devices.on.your = 其他设备上的智能体可以通过你的无线局域网或 VPN 使用这些地址。选择与该设备处于同一网络的地址。用配对码连接智能体并选定它能看到的内容之前，它什么也读不到。
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = 与你的 journal 在同一台设备上的智能体
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = 这台设备上的智能体无法访问你的 journal。你连接的那些会留着，连同各自能看到的内容，供你重新打开时使用。
+journal.window.agents.visible.text.agents.on.this.device.can.t = 这台设备上的智能体无法访问你的 journal。已有连接及各自的访问权限都会保留，重新打开后可以继续使用。
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = 这台设备上的智能体会在几秒内停止访问你的 journal。
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = 几秒内，这台设备上的智能体将无法再连上你的 journal。
 
 journal.window.agents.visible.text.agents.on.your.network = 你的网络上的智能体
 
-journal.window.agents.visible.text.agents.you.connected.on.your.network = 你在自己的网络上连接的智能体会在几秒内停止访问你的 journal。
+journal.window.agents.visible.text.agents.you.connected.on.your.network = 几秒内，你在自己网络上连接的智能体将无法再连上你的 journal。
 
 journal.window.agents.visible.text.an.agent.anywhere.test.this.route = 任何地方的智能体 · 从该智能体所在的网络测试此路由
 
 journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = 任何地方的智能体，通过 solstone.me
 
-journal.window.agents.visible.text.an.agent.on.another.device.on = 你的 Wi-Fi 或 VPN 上另一台设备里的智能体 · 使用与该设备同一网络的地址
+journal.window.agents.visible.text.an.agent.on.another.device.on = 你的无线局域网或 VPN 上另一台设备里的智能体 · 使用与该设备同一网络的地址
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = 使用它的智能体会连到那里的东西，而不是你的 journal。那可能是这台设备上另一项登录里的 journal，或一个假装是你的 journal 的程序。
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = 使用这个地址的智能体会连到占用该地址的程序。那可能是这台设备上其他登录账户的 journal，也可能是冒充你的 journal 的程序。
 
 journal.window.agents.visible.text.and = 和
 
-journal.window.agents.visible.text.any.device.on.a.network.this = 这台设备所在网络上的任何设备都能访问它们，包括咖啡馆或酒店 Wi-Fi 上的其他人，或 VPN 服务的其他客户，但不包括更广的互联网。
+journal.window.agents.visible.text.any.device.on.a.network.this = 这台设备所在网络上的任何设备都能访问它们，包括咖啡馆或酒店无线局域网上的其他人，或 VPN 服务的其他客户，但不包括更广的互联网。
 
 journal.window.agents.visible.text.both.records.found = 两条记录都找到了
 
 journal.window.agents.visible.text.can.suggest.corrections = 可以提出更正
 
-journal.window.agents.visible.text.certificates.are.rationed.each.week.and = 证书按周配给，本周的已经用完。你的 journal 会自行重试。
+journal.window.agents.visible.text.certificates.are.rationed.each.week.and = 证书有每周配额，本周的配额已用完。你的 journal 会自行重试。
 
 journal.window.agents.visible.text.check.the.address.starts.with = 检查地址是否以此开头
 
@@ -1032,9 +1032,9 @@ journal.window.agents.visible.text.connect.one.to.let.it.search = 连接一个�
 
 journal.window.agents.visible.text.copied = 已复制
 
-journal.window.agents.visible.text.didn.t.expect.that.page.close = 没想到是这个页面？关闭它。在你输入配对码之前，什么都不会连上。
+journal.window.agents.visible.text.didn.t.expect.that.page.close = 这不是你预期的页面？把它关掉。输入配对码之前不会建立连接。
 
-journal.window.agents.visible.text.download.your.journal.s.public.lan = 在这里下载你的 journal 的 LAN CA 公共证书，然后把该文件移到运行你的智能体的电脑上。在那里信任它之前，核对其 SHA-256 指纹是否与这个一致：
+journal.window.agents.visible.text.download.your.journal.s.public.lan = 在这里下载你的 journal 的局域网 CA 公共证书，再把文件移到运行智能体的电脑上。在那台电脑上信任证书之前，先核对它的 SHA-256 指纹与下方是否一致：
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = 八个随机字符，其中没有属于你的内容。因为该地址会得到真实证书，它会被写入公开的证书日志。这条记录是永久的：即使你关闭 solstone.me，它也会留下，而且它表明曾经有一个地址，并不表明是谁的。
 
@@ -1042,7 +1042,7 @@ journal.window.agents.visible.text.every.connected.agent.can.save.and = 每个�
 
 journal.window.agents.visible.text.facets = 分面
 
-journal.window.agents.visible.text.finish.turning.it.on.in.the = 在服务门户完成打开，你的 journal 会自行接上。它大约每五分钟检查一次。
+journal.window.agents.visible.text.finish.turning.it.on.in.the = 在服务门户完成开启后，你的 journal 会自动检测到并启用。这项检查大约每五分钟运行一次。
 
 journal.window.agents.visible.text.from.the.device.running.your.journal = 从运行你的 journal 的设备
 
@@ -1066,7 +1066,7 @@ journal.window.agents.visible.text.it.may.see = 它可以查看
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = 它完成后会打印 "ready"。
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = 它保持连接，连同它的记忆和它可以查看的内容，但在你恢复它之前，它无法读取你的 journal，也无法使用它的记忆。
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = 连接、记忆和查看权限都会保留。在你让它继续之前，它无法读取你的 journal，也无法使用自己的记忆。
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = 它只生效一次，10 分钟后过期。
 
@@ -1092,7 +1092,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = 只有运行你
 
 journal.window.agents.visible.text.only.on.the.device.running.your = 只在运行你的 journal 的设备上
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = 只显示前 100 次匹配的请求。这些计数是下限。
+journal.window.agents.visible.text.only.the.first.matching.requests.are = 只显示前 100 条符合条件的请求记录。显示的数量是下限。
 
 journal.window.agents.visible.text.paused = 已暂停
 
@@ -1118,7 +1118,7 @@ journal.window.agents.visible.text.the.device.running.your.journal.on = 智能�
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = 上一个码输错了太多次，所以已经失效。
 
-journal.window.agents.visible.text.the.ones.you.connected.are.kept = 你连接过的智能体会保留，包括每个可以查看的内容，供你重新打开时使用。它们的活动留在你的 journal 里。
+journal.window.agents.visible.text.the.ones.you.connected.are.kept = 你连接过的智能体及各自的访问权限都会保留，重新打开后可以继续使用。它们的活动仍保存在你的 journal 中。
 
 journal.window.agents.visible.text.the.open.code.no.longer.works = 正在开放的码已经失效。为这个智能体生成一个新的。
 
@@ -1126,13 +1126,13 @@ journal.window.agents.visible.text.the.part.of.your.journal.that = 你的 journa
 
 journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = 你的 journal 中为智能体提供服务的部分没有在运行，所以这台设备上的智能体无法访问它。
 
-journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } 运行的中继能看到两端的网络地址、它们何时连接，以及通过了多少数据。为你的地址发布的规则只允许你的 journal 取得它的证书，不允许中继取得。控制 solstone.me 这个名称的人（目前是 { $slot2 } 和 Cloudflare）可以改掉这条规则，取得自己的证书，并读取你的智能体所读取的内容。{ $slot3 } 不会这样做。新证书通常会出现在公开证书日志里。以这种方式看到的凭证，可以让人访问你的 journal，直到你断开该智能体；你创建的密钥，则直到你吊销它。
+journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } 运营的中继能看到两端的网络地址、连接时间以及传输量。为你的地址发布的规则只允许你的 journal 取得证书，中继无法取得。控制 solstone.me 域名的一方（目前是 { $slot2 } 和 Cloudflare）可以更改这条规则，取得自己的证书，并读取你的智能体所读取的内容。{ $slot3 } 不会这样做。新证书通常会出现在公开的证书日志中。以这种方式看到的凭据可用于访问你的 journal，直到你断开智能体的连接；你创建的密钥则可用到你撤销为止。
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = 服务器的 OpenSSH 必须让这次转发在端口 443 上公开侦听：把 GatewayPorts 设为 yes，并使用可以在该端口侦听的登录账户。
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = 这台设备再次加入网络时，这些地址可能会变。如果有地址变了，把新的给你的智能体。你可能需要用新的配对码重新连接它。
 
-journal.window.agents.visible.text.these.links.open.the.corresponding.journal = 这些链接打开对应的 journal 记录。活动条目保存的是坐标和指纹，不是内容的另一份副本。
+journal.window.agents.visible.text.these.links.open.the.corresponding.journal = 这些链接会打开对应的 journal 记录。活动条目只保留定位记录所需的坐标和指纹，不另存一份内容。
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = 这个地址会永久写入公开证书日志。
 
@@ -1148,7 +1148,7 @@ journal.window.agents.visible.text.this.isn.t.available.on.windows = Windows 上
 
 journal.window.agents.visible.text.turn.it.on = 打开
 
-journal.window.agents.visible.text.turn.this.on.for.agents.on = 为你的 Wi-Fi 或 VPN（例如 Tailscale）上其他设备的智能体打开这项。打开期间，凡是和这台设备处于同一网络的设备都能访问这些地址，包括咖啡馆或酒店的 Wi-Fi。在你用配对码连接智能体并选择它可以查看的内容之前，它读不到任何内容。
+journal.window.agents.visible.text.turn.this.on.for.agents.on = 为你的无线局域网或 VPN（例如 Tailscale）上其他设备的智能体打开这项。打开期间，凡是和这台设备处于同一网络的设备都能访问这些地址，包括咖啡馆或酒店的无线局域网。在你用配对码连接智能体并选择它可以查看的内容之前，它读不到任何内容。
 
 journal.window.agents.visible.text.two.records.at.your.dns.host = 你的 DNS 托管商处的两条记录
 
@@ -1178,7 +1178,7 @@ journal.window.agents.visible.text.you.can.leave.this.page.while = 你可以离�
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = 你的浏览器会打开你的 journal 的页面。
 
-journal.window.agents.visible.text.your.browser.shows.it.in.the = 你的浏览器会在证书详情中显示它。
+journal.window.agents.visible.text.your.browser.shows.it.in.the = 浏览器会在证书的详细信息中显示它。
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = 你的 journal 无法读取或生成这些地址的证书，所以没有打开它们。它会自己继续尝试。
 
@@ -1216,15 +1216,15 @@ journal.window.agents.visible.text.your.solstone.me.address.stays.yours = 无论
 
 journal.window.agents.visible.text.your.whole.journal.includes.everything.now = 你的整个 journal 包括现在的全部和以后添加的任何内容，包括你以后创建的分面。选定的分面会随其内容增长；你以后创建的分面不在选定范围里。
 
-journal.window.agents.window.explanation.a.key.you.created.anyone.holding = 你创建的密钥。在你暂停或吊销它之前，持有它的任何人都能读取它可以查看的内容。
+journal.window.agents.window.explanation.a.key.you.created.anyone.holding = 你创建的密钥。只要你没有暂停或撤销这把密钥，持有它的人都可以读取其权限范围内的内容。
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = 已经有了更新的码，所以这个不再有效。在这里生成一个新的，然后从你的智能体重新连接。
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = 在智能体索取 MCP 服务器地址的地方加上这个地址，然后让它连接。如果它已经有这个地址，就让它再连接一次。
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = 任何地方的智能体，例如网页上的 Claude，通过 { $slot1 } 为你运行的中继，在你的 journal 自己的地址上访问它。
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = 像网页版 Claude 这样的智能体，无论在哪里，都可以通过 { $slot1 } 为你运营的中继，在专属地址连上你的 journal。
 
-journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = 任何地方的智能体，都可以在你拥有的域名上的地址访问你的 journal。
+journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = 无论身在何处，智能体都可以通过你自有域名下的地址连上你的 journal。
 
 journal.window.agents.window.explanation.agents.can.reach.your.journal.through = 智能体可以通过 solstone.me 访问你的 journal。
 
@@ -1232,7 +1232,7 @@ journal.window.agents.window.explanation.agents.on.this.device.and.anywhere = �
 
 journal.window.agents.window.explanation.agents.on.this.device.can.reach = 这台设备上的智能体可以访问你的 journal。
 
-journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = 这台设备上的智能体可以访问你的 journal。solstone.me 在这个 journal 上没有正常工作。
+journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2 = 这台设备上的智能体可以访问你的 journal。这个 journal 的 solstone.me 连接当前不可用。
 
 journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3 = 这台设备上的智能体可以访问你的 journal。solstone.me 现在连不上它。
 
@@ -1242,7 +1242,7 @@ journal.window.agents.window.explanation.agents.on.your.network.can.reach = 你�
 
 journal.window.agents.window.explanation.anywhere.at.your.own.domain = 任何地方，在你自己的域名上
 
-journal.window.agents.window.explanation.by.default.agents.on.this.device = 默认情况下，这台设备上的智能体直接访问你的 journal。你的 Wi-Fi 或 VPN 上的智能体也可以，只要你打开那一项。
+journal.window.agents.window.explanation.by.default.agents.on.this.device = 默认情况下，这台设备上的智能体直接访问你的 journal。你的无线局域网或 VPN 上的智能体也可以，只要你打开那一项。
 
 journal.window.agents.window.explanation.checking.your.address.from.the.outside = 正在从外部检查你的地址
 
@@ -1272,9 +1272,9 @@ journal.window.agents.window.explanation.neither.way.is.on.right.now = 两种方
 
 journal.window.agents.window.explanation.none.of.its.memories.are.left = 它的记忆已经一条都不在你的 journal 里了。
 
-journal.window.agents.window.explanation.nothing.until.you.choose = 在你选择之前，无可查看的内容
+journal.window.agents.window.explanation.nothing.until.you.choose = 由你选择后才能查看
 
-journal.window.agents.window.explanation.on.another.device.on.your.wifi = 在你的 Wi-Fi 或 VPN 上的另一台设备上
+journal.window.agents.window.explanation.on.another.device.on.your.wifi = 在你的无线局域网或 VPN 上的另一台设备上
 
 journal.window.agents.window.explanation.on.bringing.your.address.back = 已开启，正在恢复你的地址
 
@@ -1284,17 +1284,17 @@ journal.window.agents.window.explanation.on.waiting.for.you = 已开启，正在
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = 由 { $slot1 } 运营
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = 已在你的浏览器中配对。在你暂停或断开它之前，它可以读取它可以查看的内容。如果它 30 天没有使用你的 journal，就会暂停，直到你恢复它。
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = 已在浏览器中配对。在你暂停或断开连接前，智能体可以读取权限范围内的内容。如果连续 30 天未使用你的 journal，连接就会暂停，直到你让它继续。
 
 journal.window.agents.window.explanation.paused.after.days.unused = 闲置 30 天后已暂停
 
-journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } 从不在路径上
+journal.window.agents.window.explanation.sol.pbc.is.never.in.the = 连接从不经过 { $slot1 }
 
 journal.window.agents.window.explanation.something.else.is.using.it = 其他东西正在使用它
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = 这台设备上的其他东西正在使用你的 journal 用于智能体的地址。
+journal.window.agents.window.explanation.something.else.on.this.device.is = 这台设备上的其他程序正在占用你的 journal 为智能体提供的地址。
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = 这台设备上的其他东西正在使用你的 journal 用于网络上智能体的其中一个地址。
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = 这台设备上的其他程序正在占用你的 journal 为网络上的智能体提供的一个地址。
 
 journal.window.agents.window.explanation.the.device.running.your.journal = 运行你的 journal 的设备
 
@@ -1310,9 +1310,9 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = Windo
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = 无法读取这条记忆。
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = 关闭这台设备上的智能体
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = 关闭“这台设备上的智能体”
 
-journal.window.agents.window.explanation.use.this.address.only.for.an = 这个地址只给运行你的 journal 的设备上的智能体使用。对于另一台设备上的智能体，打开你网络上的智能体，并使用网络地址。
+journal.window.agents.window.explanation.use.this.address.only.for.an = 只有与 journal 同一台设备上的智能体可以使用这个地址。其他设备上的智能体需要先打开“你的网络上的智能体”，再使用网络地址。
 
 journal.window.agents.window.explanation.your.journal.couldn.t.read.all = 你的 journal 无法全部读取这些。其余的在下面。
 
@@ -1332,7 +1332,7 @@ journal.window.agents.window.state.text.another.address = 另一个地址
 
 journal.window.agents.window.state.text.another.agent = 另一个智能体
 
-journal.window.agents.window.state.text.anywhere.through.solstone.me = 经由 solstone.me 的任何地方
+journal.window.agents.window.state.text.anywhere.through.solstone.me = 通过 solstone.me 从任何地方连接
 
 journal.window.agents.window.state.text.both.records.found = 两条记录都找到了
 
@@ -1342,7 +1342,7 @@ journal.window.agents.window.state.text.closed.here = 此处已关闭
 
 journal.window.agents.window.state.text.couldn.t.complete = 无法完成
 
-journal.window.agents.window.state.text.disconnect.agent = 断开智能体
+journal.window.agents.window.state.text.disconnect.agent = 断开与智能体的连接
 
 journal.window.agents.window.state.text.listening.here = 正在此处侦听
 
@@ -1362,7 +1362,7 @@ journal.window.agents.window.state.text.remove.address = 移除地址
 
 journal.window.agents.window.state.text.replace.registration = 替换注册
 
-journal.window.agents.window.state.text.revoke.key = 吊销密钥
+journal.window.agents.window.state.text.revoke.key = 撤销密钥
 
 journal.window.agents.window.state.text.save.name = 保存名称
 
@@ -1394,7 +1394,7 @@ journal.window.briefing.gap.activities = { $count ->
 
 journal.window.briefing.gap.facets = 活跃分面
 
-journal.window.briefing.gap.file = 来自 { $facet } 的活动，无法读取
+journal.window.briefing.gap.file = 无法读取 { $facet } 的活动
 
 journal.window.briefing.gap.id = 来自 { $facet } 的活动包含一条没有活动 id 的记录
 
@@ -1424,7 +1424,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = 你的 AI �
 
 journal.window.describe.notification.blocked.provider.key.missing = 你的 AI 提供商需要密钥。在思考页添加密钥。
 
-journal.window.describe.notification.blocked.title = 屏幕描述正在等待
+journal.window.describe.notification.blocked.title = 屏幕描述等待处理
 
 journal.window.mcp.owner.diagnostic.activity.path = 无法读取活动日志：{ $error }
 
@@ -1456,7 +1456,7 @@ journal.window.mcp.owner.diagnostic.oauth.directory = 无法准备 { $literal_mc
 
 journal.window.mcp.owner.diagnostic.oauth.entry.too.large = { $literal_oauth } 存储条目超出其大小上限
 
-journal.window.mcp.owner.diagnostic.oauth.invalid.grant = { $literal_oauth } grant 无效
+journal.window.mcp.owner.diagnostic.oauth.invalid.grant = { $literal_oauth } 授权许可无效
 
 journal.window.mcp.owner.diagnostic.oauth.invalid.token = { $literal_oauth } 令牌无效
 
@@ -1488,7 +1488,7 @@ journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth
 
 journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = 未找到 { $literal_oauth } 授权事务
 
-journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth } 存储使用了不受支持的架构
+journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth } 存储使用了不受支持的模式
 
 journal.window.mcp.owner.diagnostic.oauth.write = 无法写入 { $literal_mcp } { $literal_oauth } 存储
 
@@ -1506,7 +1506,7 @@ journal.window.mcp.owner.diagnostic.permission.malformed = { $path } 处的权�
 
 journal.window.mcp.owner.diagnostic.permission.read = 无法读取 { $path } 处的权限：{ $error }
 
-journal.window.mcp.owner.diagnostic.permission.unsupported.schema = { $path } 处的架构版本 { $schema } 不受支持
+journal.window.mcp.owner.diagnostic.permission.unsupported.schema = { $path } 处的模式版本 { $schema } 不受支持
 
 journal.window.mcp.owner.diagnostic.permission.write = 无法写入权限：{ $error }
 
@@ -1528,7 +1528,7 @@ journal.window.mcp.owner.diagnostic.token.randomness = 无法获得完整的 Bea
 
 journal.window.mcp.owner.diagnostic.token.read = 无法读取 { $path }：{ $error }
 
-journal.window.mcp.owner.diagnostic.token.unsupported.schema = { $literal_mcp } 令牌存储使用了不受支持的架构 { $schema }：{ $path }
+journal.window.mcp.owner.diagnostic.token.unsupported.schema = { $literal_mcp } 令牌存储使用了不受支持的模式 { $schema }：{ $path }
 
 journal.window.mcp.owner.diagnostic.token.write = 无法写入 { $literal_mcp } 令牌存储：{ $error }
 
@@ -1542,7 +1542,7 @@ journal.window.network.accessible.name.devices = 设备
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = 你的设备如何访问你的 journal
 
-journal.window.network.address.home.address.hostname.unsupported = 这需要一个 ip 地址。要从任何地方用名称访问你的 journal，打开你的专用网络。
+journal.window.network.address.home.address.hostname.unsupported = 这里需要 IP 地址。要从任何地方通过名称连上你的 journal，打开你的专用网络。
 
 journal.window.network.address.home.invalid.port = 使用能够访问你的 journal 的地址，端口为 { $port }：可以是你自己网络上的，例如 192.168.1.44:{ $port }，也可以是你已导出的公网地址。
 
@@ -1570,7 +1570,7 @@ journal.window.network.button.label.save.name = 保存名称
 
 journal.window.network.button.label.unpair = 解除配对
 
-journal.window.network.ca.fp.label = 密钥指纹
+journal.window.network.ca.fp.label = 证书指纹
 
 journal.window.network.ca.fp.note = 你的设备连接时会核对此项，这样中间就没有人能冒充你的 journal。
 
@@ -1590,7 +1590,7 @@ journal.window.network.connection.line.labels.connected.connected.now = 当前�
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = 当前未连接
 
-journal.window.network.connection.line.labels.stale.connection.not.reporting = 连接未报告
+journal.window.network.connection.line.labels.stale.connection.not.reporting = 连接没有状态上报
 
 journal.window.network.delivery.adding = 正在添加
 
@@ -1624,7 +1624,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
     *[other] { $count } 周前添加
 }
 
-journal.window.network.delivery.failing = 送达问题
+journal.window.network.delivery.failing = 送达异常
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = 正在添加到你的 journal
 
@@ -1632,17 +1632,17 @@ journal.window.network.delivery.group.labels.failing.not.adding.right.now = 当�
 
 journal.window.network.delivery.group.labels.never.nothing.added.yet = 还没有添加
 
-journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = 已安静一段时间
+journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = 已有一段时间未添加
 
 journal.window.network.delivery.group.labels.recent.added.recently = 最近添加
 
-journal.window.network.delivery.group.labels.unknown.delivery.unavailable = 无法送达
+journal.window.network.delivery.group.labels.unknown.delivery.unavailable = 没有送达状态
 
 journal.window.network.delivery.never = 还没有添加
 
 journal.window.network.delivery.pair.image = 配对二维码
 
-journal.window.network.delivery.unknown = 无法送达
+journal.window.network.delivery.unknown = 没有送达状态
 
 journal.window.network.details.disclosure = 技术详细信息
 
@@ -1660,9 +1660,9 @@ journal.window.network.device.refusal.that.device.couldn.t.be.forgotten.variant2
 
 journal.window.network.device.refusal.that.device.couldn.t.be.removed = 无法移除那台设备。你的 journal 可能无法访问。
 
-journal.window.network.disclosure.label.device.details = 设备详情
+journal.window.network.disclosure.label.device.details = 设备详细信息
 
-journal.window.network.error.access.basis.required = 需要访问依据
+journal.window.network.error.access.basis.required = 需要访问权限依据
 
 journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = 授权客户端账本包含重复的客户端标识符
 
@@ -1674,7 +1674,7 @@ journal.window.network.error.client.description.unreadable.client.description.st
 
 journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = 无法读取这台设备的送达记录，所以现在无法忘记它。
 
-journal.window.network.error.device.has.delivered.this.device.has.added.material = 这台设备已向你的 journal 添加了内容，所以不能从这里忘记它。改为在它的设备详情里解除配对。
+journal.window.network.error.device.has.delivered.this.device.has.added.material = 这台设备已向你的 journal 添加了内容，所以不能从这里忘记它。改为在它的设备详细信息里解除配对。
 
 journal.window.network.error.device.is.this.host.this.is.the.computer.your = 这是你的 journal 所在的电脑。不能从这里忘记它。
 
@@ -1748,7 +1748,7 @@ journal.window.network.local.network.agents.closes.note = 你在智能体里关�
 
 journal.window.network.local.network.agents.note = 在“你网络上的智能体”开启期间，你的 journal 对你网络上的设备保持开放。
 
-journal.window.network.local.network.agents.on = 在“你的网络上的智能体”开启期间，你的 journal 对你的网络上的设备保持开放。你在智能体里关掉它之后，它就不再对它们开放。
+journal.window.network.local.network.agents.on = “你的网络上的智能体”开启期间，同一网络上的设备仍可访问你的 journal。在“智能体”应用中关闭该设置后，这些设备将无法访问。
 
 journal.window.network.local.network.close.confirm = 不再对你的网络上的设备开放你的 journal？现在经由你的网络连接的任何设备都会断开。
 
@@ -1758,7 +1758,7 @@ journal.window.network.local.network.failed = 无法更改你的 journal 是否�
 
 journal.window.network.local.network.firewall.blocked = windows 正在阻止你的网络上的设备连上你的 journal。
 
-journal.window.network.local.network.firewall.blocked.note = windows 有一条针对 journal 的入站 Block 规则，选择 Cancel 之后它仍可能留着。管理员需要打开 { $windowsRules }，移除这个 journal 的 { $executable } 的 Block 规则，然后允许 journal 通过防火墙。之后重新加载此页面。
+journal.window.network.local.network.firewall.blocked.note = windows 有一条针对 journal 的入站阻止规则。即使选择“取消”，规则也可能保留。管理员需要打开 { $windowsRules }，移除针对这个 journal 的 { $executable } 的阻止规则，再允许 journal 通过防火墙。然后重新加载此页面。
 
 journal.window.network.local.network.firewall.note = 如果 windows 没有询问，而设备仍然连不上你的 journal，windows 里先前的选择可能正在阻止 journal。管理员可以在 { $windowsSecurity } 里的 { $windowsPath } 下允许它。
 
@@ -1782,11 +1782,11 @@ journal.window.network.modal.title = 配对设备
 
 journal.window.network.mode.byo.body.note = 你的设备直接连到你的 journal。没有任何流量经过 { $company }。
 
-journal.window.network.mode.byo.desc = 你的设备通过你自己的网络连上你的 journal：同一 wifi，或你自己的 VPN。这是默认。
+journal.window.network.mode.byo.desc = 你的设备通过你自己的网络连上你的 journal：同一无线局域网，或你自己的 VPN。这是默认。
 
-journal.window.network.mode.byo.desc.closed = 一旦你向这些设备开放，你的设备就能通过你自己的网络连上你的 journal，同一 wifi 或你自己的 VPN 都可以。
+journal.window.network.mode.byo.desc.closed = 一旦你向这些设备开放，你的设备就能通过你自己的网络连上你的 journal，同一无线局域网或你自己的 VPN 都可以。
 
-journal.window.network.mode.byo.disclosure = { $company } 从不在路径中
+journal.window.network.mode.byo.disclosure = 连接从不经过 { $company }
 
 journal.window.network.mode.byo.name = 你自己的
 
@@ -1800,7 +1800,7 @@ journal.window.network.mode.hosted.setup.cta = 设置中继 →
 
 journal.window.network.mode.hosted.setup.note = 中继只转发它无法读取的加密流量。
 
-journal.window.network.notice.pair.body = 如果不是你配对的，就在网络应用里解除配对。
+journal.window.network.notice.pair.body = 如果不是你配对的，就在“网络”应用里解除配对。
 
 journal.window.network.offered.busy = 服务操作已在运行。过一会儿重试。
 
@@ -1818,9 +1818,9 @@ journal.window.network.pair.link.copy.success.toast = 已复制配对链接
 
 journal.window.network.pair.link.field.label = 配对链接
 
-journal.window.network.pair.local.network.closed.body = 你的 journal 不对你的网络上的设备开放，所以手机或另一台电脑还不能连上它来配对。开放后，同一 wifi 或 VPN 上的设备可以直接与你的 journal 配对。你也可以配对这台电脑上的 solstone 应用，或设置 { $company } 运行的中继，以便从任何地方配对。
+journal.window.network.pair.local.network.closed.body = 你的 journal 不对你的网络上的设备开放，所以手机或另一台电脑还不能连上它来配对。开放后，同一无线局域网或 VPN 上的设备可以直接与你的 journal 配对。你也可以配对这台电脑上的 solstone 应用，或设置 { $company } 运行的中继，以便从任何地方配对。
 
-journal.window.network.pair.local.network.closed.without.local.body = 你的 journal 不对你的网络上的设备开放。开放它即可配对同一 wifi 或 VPN 上的设备，或设置 { $company } 运行的中继，以便从任何地方配对。
+journal.window.network.pair.local.network.closed.without.local.body = 你的 journal 不对你的网络上的设备开放。开放它即可配对同一无线局域网或 VPN 上的设备，或设置 { $company } 运行的中继，以便从任何地方配对。
 
 journal.window.network.pair.network.expiry = 这台设备需要在你的网络（或你的 VPN）上才能配对。{ $remaining_time } 后过期。
 
@@ -1842,7 +1842,7 @@ journal.window.network.pair.type.computer = 另一台电脑
 
 journal.window.network.pair.type.phone = 一台手机
 
-journal.window.network.pair.type.prompt = 加入的是什么？
+journal.window.network.pair.type.prompt = 要配对哪种设备？
 
 journal.window.network.paired.day = 已配对{ $slot1 }{ $date }
 
@@ -1852,19 +1852,19 @@ journal.window.network.pairing.refusal.nonce.encoding = nonce 编码无效
 
 journal.window.network.pairing.refusal.randomness.unavailable = 系统随机源不可用
 
-journal.window.network.pairing.refusal.relay.off.machine = 中继配对需要来自其他机器的请求
+journal.window.network.pairing.refusal.relay.off.machine = 中继配对需要来自本机以外的请求
 
 journal.window.network.pairing.refusal.role.invalid = 角色无效
 
 journal.window.network.pairing.refusal.same.machine.boolean = { $field_name } 必须是布尔值
 
-journal.window.network.pairing.refusal.same.machine.loopback = 同一台机器的配对需要加固的回环请求
+journal.window.network.pairing.refusal.same.machine.loopback = 本机配对要求通过加固的回环连接发起请求
 
 journal.window.network.phone.step.one = 在手机上打开 solstone 应用，并扫描此码
 
 journal.window.network.phone.step.two = 或把手机摄像头对准它，然后轻点链接
 
-journal.window.network.private.link.disable.confirm = 关闭你的专用网络？在你重新开启之前，你的设备只能通过你自己的 wifi 或 VPN 连上你的 journal。你的设备保持已配对。在这里关闭不会改变服务门户里的任何内容。
+journal.window.network.private.link.disable.confirm = 关闭你的专用网络？在你重新开启之前，你的设备只能通过你自己的无线局域网或 VPN 连上你的 journal。你的设备保持已配对。在这里关闭不会改变服务门户里的任何内容。
 
 journal.window.network.private.link.disable.confirm.closed = 关闭你的专用网络？本地网络访问关闭期间，你的其他设备将完全无法连上你的 journal。你的设备保持已配对，而且在这里关闭不会改变服务门户里的任何内容。
 
@@ -1874,19 +1874,19 @@ journal.window.network.private.link.disable.failed = 无法关闭你的专用网
 
 journal.window.network.private.link.disable.keep = 保持打开
 
-journal.window.network.private.link.disable.success = 专用网络已关闭。设备仍可在你的 wifi 或 VPN 上连接。
+journal.window.network.private.link.disable.success = 专用网络已关闭。设备仍可通过你的无线局域网或 VPN 连接。
 
-journal.window.network.private.link.disable.success.closed = 专用网络已关闭。开放本地网络访问，或重新开启它，其他设备才能连上你的 journal。
+journal.window.network.private.link.disable.success.closed = 专用网络已关闭。打开本地网络访问或重新打开专用网络，其他设备才能连上你的 journal。
 
 journal.window.network.private.link.needs.repair = 你的专用网络需要重新设置。
 
 journal.window.network.private.link.needs.subscription.cta = 打开服务门户
 
-journal.window.network.private.link.needs.subscription.detail = 你的同意已保存。在一小时内到服务门户完成开启，你的 journal 会自行接上。
+journal.window.network.private.link.needs.subscription.detail = 你的同意已保存。一小时内在服务门户完成开启，你的 journal 就会自动检测到并启用。
 
 journal.window.network.private.link.needs.subscription.headline = 专用网络尚未开启
 
-journal.window.network.private.link.portal.cta = 继续以批准 →
+journal.window.network.private.link.portal.cta = 继续批准 →
 
 journal.window.network.private.link.retry.cta = 重试
 
@@ -1920,7 +1920,7 @@ journal.window.network.reach.host.address.clear.label = 清除
 
 journal.window.network.reach.host.address.disclosure = 使用其他地址
 
-journal.window.network.reach.host.address.note = 这可以是你自己的网络上的地址、你的 VPN，或你自己导出的公网地址，例如在路由器上转发端口。
+journal.window.network.reach.host.address.note = 可以使用你自己的网络或 VPN 上的地址，也可以使用你自行对外开放的公网地址，例如通过路由器转发端口。
 
 journal.window.network.reach.selector.hint = 由你选择，随时可切换。无论哪种方式，同步的内容都是端到端加密的，只有你的设备能读取它。
 
@@ -1932,7 +1932,7 @@ journal.window.network.reach.spl.connecting.note = 你的 journal 正在连接�
 
 journal.window.network.reach.spl.manage.label = 在服务门户中管理你的专用网络 →
 
-journal.window.network.reach.spl.trust.line = 连接是端到端加密的。{ $company } 和 Cloudflare 能看到你的设备与你的 journal 何时相遇、经过了多少，但看不到里面的内容。
+journal.window.network.reach.spl.trust.line = 连接经过端到端加密。{ $company } 和 Cloudflare 能看到设备与你的 journal 建立连接的时间和传输量，无法看到传输内容。
 
 journal.window.network.reach.vpn.candidate.label = VPN 地址
 
@@ -1956,17 +1956,17 @@ journal.window.network.status.offline = 现在连不上你的 journal。
 
 journal.window.network.status.reconnecting = 正在重新连接你的 journal…
 
-journal.window.network.status.spl.finishing.setup = 正在完成与你的专用网络的设置…
+journal.window.network.status.spl.finishing.setup = 正在完成专用网络设置…
 
-journal.window.network.status.spl.not.enrolled = 你的专用网络尚未设置。设备无法从远处连接。
+journal.window.network.status.spl.not.enrolled = 你的专用网络尚未设置。设备在外部网络上无法连接。
 
-journal.window.network.status.spl.offline = 你的 journal 现在连不上网络。设备无法从远处连接。与你的 journal 在同一 wifi 时，它们仍然可用。
+journal.window.network.status.spl.offline = 你的 journal 目前连不上专用网络。设备在外部网络上无法连接，和你的 journal 同在一个无线局域网时仍可连接。
 
 journal.window.network.status.spl.online = 你的 journal 从任何地方都可连接。
 
 journal.window.network.status.text.checking.your.journal = 正在检查你的 journal…
 
-journal.window.network.status.text.continue.to.approve = 继续以批准 →
+journal.window.network.status.text.continue.to.approve = 继续批准 →
 
 journal.window.network.status.text.couldn.t.copy.journal.id = 无法复制 journal id
 
@@ -2016,9 +2016,9 @@ journal.window.network.unpair.unnamed.device = 解除“此设备”的配对？
 
 journal.window.network.visible.text.connection = 连接
 
-journal.window.network.visible.text.delivery.detail = 送达详情
+journal.window.network.visible.text.delivery.detail = 送达详细信息
 
-journal.window.network.visible.text.device.details.haven.t.been.shared = 设备详情尚未分享。
+journal.window.network.visible.text.device.details.haven.t.been.shared = 设备详细信息尚未分享。
 
 journal.window.network.visible.text.device.id = 设备 id
 
@@ -2046,7 +2046,7 @@ journal.window.network.visible.text.your = 你的
 
 journal.window.network.window.closed.button = 配对窗口已关闭。打开新的
 
-journal.window.network.window.explanation.a.device.can.add.material.without = 设备可以不再签到就添加内容，所以这两者可以不同。
+journal.window.network.window.explanation.a.device.can.add.material.without = 设备可以在不上报新状态的情况下添加内容，所以两个时间可能不同。
 
 journal.window.network.window.explanation.couldn.t.confirm.the.save.check = 无法确认保存。重试前先检查当前名称。
 
@@ -2056,7 +2056,7 @@ journal.window.network.window.explanation.couldn.t.finish.that.request = 无法�
 
 journal.window.network.window.explanation.couldn.t.turn.off.your.private = 无法关闭你的专用网络。
 
-journal.window.network.window.explanation.link.pairing.link.clipboard.write.failed = 链接: pairing-link 剪贴板写入失败
+journal.window.network.window.explanation.link.pairing.link.clipboard.write.failed = 链接：写入配对链接到剪贴板失败
 
 journal.window.network.window.explanation.private.network.isn.t.on.yet = 专用网络尚未开启
 
@@ -2092,19 +2092,19 @@ journal.window.oauth.callback.success = 已登录。你可以关闭这个标签�
 
 journal.window.oauth.cancel.after.code = 改主意了？关闭这个标签页。没有建立连接，而且这个码不能再用。
 
-journal.window.oauth.cancel.before.code = 不是你，或你没想到会这样？关闭这个标签页。还没有建立连接，这个码也仍未使用。
+journal.window.oauth.cancel.before.code = 这不是你发起的，或你没预料会看到这一页？关闭此标签页。连接尚未建立，配对码仍未使用。
 
 journal.window.oauth.cancel.reconnect = 改主意了？关闭这个标签页。不会有任何改变，而且这个码不能再用。
 
-journal.window.oauth.closed.heading = 这里没有等待连接的东西。
+journal.window.oauth.closed.heading = 这里没有待连接的请求。
 
 journal.window.oauth.closed.instructions = 要连接智能体，打开你的 journal，进入智能体 › 连接智能体，先生成配对码。然后从你的智能体再次连接。
 
-journal.window.oauth.code.explanation = 能在你的 journal 跟前读到这个码，就证明是你。没有密码，也不用登录。
+journal.window.oauth.code.explanation = 能在你的 journal 上看到配对码，就能证明是你。无需密码，也无需登录。
 
 journal.window.oauth.code.heading = 配对码
 
-journal.window.oauth.code.label = 输入你的 journal 里显示的码，位置在智能体 › 连接智能体
+journal.window.oauth.code.label = 输入你的 journal 中“智能体 › 连接智能体”下显示的配对码
 
 journal.window.oauth.connect.button = 连接 { $client_name }
 
@@ -2112,23 +2112,23 @@ journal.window.oauth.connect.heading = { $client_name } 想连接到你的 journ
 
 journal.window.oauth.connect.return = 完成后，它会回到 { $return_host }。
 
-journal.window.oauth.connect.return.and.scope = 完成后，它会回到 { $return_host }。它可以保存并回忆自己的智能体记忆。其他对 journal 的读取仍在你选择的范围内。
+journal.window.oauth.connect.return.and.scope = 完成后，页面将返回 { $return_host }。智能体可以保存并找回自己的智能体记忆。对 journal 的其他读取仍在你选择的范围内。
 
 journal.window.oauth.error.agent.code = 这个码已不能用于当初为它生成的智能体。在智能体应用里生成新的，然后从你的智能体再次连接。
 
-journal.window.oauth.error.attempts = 这次请求的错误码太多。从你的智能体再次连接。
+journal.window.oauth.error.attempts = 此请求中输错配对码的次数过多。从你的智能体重新连接。
 
 journal.window.oauth.error.code = 这个配对码已失效。在智能体应用里生成新的，然后从你的智能体再次连接。
 
-journal.window.oauth.error.expired = 此请求已过期或不再有效。从你的智能体再次连接；如果你的码已不再打开，就用智能体应用里的新码。
+journal.window.oauth.error.expired = 此请求已过期或不再有效。从你的智能体重新连接。如果原配对码已失效，到“智能体”应用生成新码。
 
 journal.window.oauth.error.facets = 所选分面无法验证；回到你的 journal 并重试
 
 journal.window.oauth.error.form.size = 授权请求超出大小限制
 
-journal.window.oauth.error.locked = 输入的错误码太多。在智能体应用里生成新码，然后从你的智能体再次连接。
+journal.window.oauth.error.locked = 输错配对码的次数过多。在“智能体”应用里生成新码，再从你的智能体重新连接。
 
-journal.window.oauth.error.no.code = 没有打开的配对码。在智能体应用里生成一个，然后从你的智能体再次连接。
+journal.window.oauth.error.no.code = 目前没有可用的配对码。在“智能体”应用里生成配对码，再从你的智能体重新连接。
 
 journal.window.oauth.error.start = 无法开始授权请求
 
@@ -2141,11 +2141,11 @@ journal.window.oauth.reconnect.body = 你的码匹配了。你在自己的 journ
 journal.window.oauth.reconnect.body.live = 你的码匹配了。你在自己的 journal 里为这个智能体生成了这个码，所以它再次以 { $agent_name } 连接。现在连着的那个会停止工作。
 
 journal.window.oauth.reconnect.body.live.memories = { $quantity ->
-    *[other] 你的码匹配了。你在自己的 journal 里为这个智能体生成了这个码，所以它再次以 { $agent_name } 连接，并能回忆自己的 { $memory_count } 条记忆。现在连着的那个会停止工作。
+    *[other] 你的码匹配了。你在自己的 journal 里为这个智能体生成了这个码，所以它再次以 { $agent_name } 连接，并能找回自己的 { $memory_count } 条记忆。现在连着的那个会停止工作。
 }
 
 journal.window.oauth.reconnect.body.memories = { $quantity ->
-    *[other] 你的码匹配了。你在自己的 journal 里为这个智能体生成了这个码，所以它再次以 { $agent_name } 连接，并能回忆自己的 { $memory_count } 条记忆。
+    *[other] 你的码匹配了。你在自己的 journal 里为这个智能体生成了这个码，所以它再次以 { $agent_name } 连接，并能找回自己的 { $memory_count } 条记忆。
 }
 
 journal.window.oauth.reconnect.button = 再次连接 { $agent_name }
@@ -2156,23 +2156,23 @@ journal.window.oauth.reconnect.scope = 选择 { $agent_name } 可以看见的内
 
 journal.window.oauth.reconnect.scope.live = 这是 { $agent_name } 现在可以看见的内容。在这里更改，或稍后在智能体应用里更改它可以看见的内容。
 
-journal.window.oauth.scope.choose.detail = 你的码匹配了。{ $client_name } 可以保存并回忆自己的智能体记忆。其他对 journal 的读取仍在你选择的范围内。
+journal.window.oauth.scope.choose.detail = 配对码匹配。{ $client_name } 可以保存并找回自己的智能体记忆。对 journal 的其他读取仍在你选择的范围内。
 
 journal.window.oauth.scope.choose.heading = 选择 { $client_name } 可以看见的内容。
 
 journal.window.oauth.scope.facets = 只有你选择的分面
 
-journal.window.oauth.scope.facets.after.code = 你的码匹配之后再选择。只有你挑选的分面，包括现在以及之后的增长。你之后新建的分面不包括在内。
+journal.window.oauth.scope.facets.after.code = 配对码匹配后再选择。智能体只能读取你选定的分面，包括其中现有和以后添加的内容。以后新建的分面不在范围内。
 
-journal.window.oauth.scope.facets.detail = 只有你挑选的分面，包括现在以及之后的增长。你之后新建的分面不包括在内。
+journal.window.oauth.scope.facets.detail = 智能体只能读取你选定的分面，包括其中现有和以后添加的内容。以后新建的分面不在范围内。
 
 journal.window.oauth.scope.heading = { $client_name } 可以看见的内容
 
 journal.window.oauth.scope.kinds = 哪些种类的内容
 
-journal.window.oauth.scope.required.after.code = 选择你的整个 journal，或至少一个分面，以及至少一种内容。
+journal.window.oauth.scope.required.after.code = 选择整个 journal 或至少一个分面，并且至少选择一种内容。
 
-journal.window.oauth.scope.required.before.code = 选择你的整个 journal，或只选你指定的分面，以及至少一种内容。你的码还没有使用，在下方再输入一次。
+journal.window.oauth.scope.required.before.code = 选择整个 journal 或仅选你指定的分面，并且至少选择一种内容。配对码尚未使用，在下方重新输入。
 
 journal.window.oauth.scope.whole = 你的整个 journal
 
@@ -2184,7 +2184,7 @@ journal.window.sol.link.capability.runtime.unavailable = journal 应用不提供
 
 journal.window.sol.link.fit.blocked.gpu.absent = 这台电脑没有本机思考所支持的 GPU，所以这里已预先选定你自己的模型。
 
-journal.window.sol.link.fit.blocked.gpu.memory = 这台电脑有 { $gb } GB 的 GPU 内存。本机思考需要至少 6 GB 的 GPU，所以这里已预先选定你自己的模型。
+journal.window.sol.link.fit.blocked.gpu.memory = 这台电脑的 GPU 有 { $gb } GB 内存。本机思考要求 GPU 至少有 6 GB 内存，因此这里已预选你自己的模型。
 
 journal.window.sol.link.fit.blocked.mac.memory = 这台 mac 有 { $gb } GB 内存。本机思考至少需要 16 GB，所以这里已预先选定你自己的模型。
 
@@ -2236,7 +2236,7 @@ journal.window.stats.backlog.reason.context.window = 一条摘要太长，模型
 
 journal.window.stats.backlog.reason.retry = 无法完成，将会重试
 
-journal.window.stats.backlog.reason.sensed = 已收下，尚未想清楚
+journal.window.stats.backlog.reason.sensed = 已收下，尚未经过思考处理
 
 journal.window.stats.backlog.reason.unattempted = 尚未查看
 
@@ -2258,12 +2258,12 @@ journal.window.stats.backlog.scope = 过去 30 天
 
 journal.window.stats.backlog.stuck.badge = 卡住了
 
-journal.window.stats.backlog.stuck.description = 有些天会自动重试；另一些需要你帮忙。每一天都显示自己的当前状态。
+journal.window.stats.backlog.stuck.description = 有些日期的处理会自动重试，另一些需要你处理。每个日期都显示当前状态。
 
-journal.window.stats.backlog.stuck.heading = 需要帮忙的日子
+journal.window.stats.backlog.stuck.heading = 需要你处理的日期
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
-    *[other] { $count } 个活动无法完成处理。最早: { $oldest_day } →
+    *[other] { $count } 个活动无法完成处理。最早：{ $oldest_day } →
 }
 
 journal.window.stats.backlog.unfinished.one.day = { $quantity ->
@@ -2286,21 +2286,21 @@ journal.window.stats.button.label.token.share = 令牌占比
 
 journal.window.stats.button.label.tokens = 令牌
 
-journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categories })
+journal.window.stats.chart.categories.caption = { $day }：{ $total }（{ $categories }）
 
-journal.window.stats.chart.category.value = { $name }: { $count }
+journal.window.stats.chart.category.value = { $name }：{ $count }
 
 journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }日
 
 journal.window.stats.chart.empty = 暂无数据
 
-journal.window.stats.chart.hours.accessible = 观察时长柱状图，按天显示音频和屏幕时间
+journal.window.stats.chart.hours.accessible = 音频和屏幕时长柱状图，按天显示两种时长
 
 journal.window.stats.chart.hours.audio = 音频
 
-journal.window.stats.chart.hours.caption = { $day }: { $total }h (音频: { $audio }h, 屏幕: { $screen }h)
+journal.window.stats.chart.hours.caption = { $day }：{ $total } 小时（音频：{ $audio } 小时、屏幕：{ $screen } 小时）
 
-journal.window.stats.chart.hours.caption.disk = { $day }: { $total }h (音频: { $audio }h, 屏幕: { $screen }h), 磁盘: { $storage }
+journal.window.stats.chart.hours.caption.disk = { $day }：{ $total } 小时（音频：{ $audio } 小时、屏幕：{ $screen } 小时），磁盘：{ $storage }
 
 journal.window.stats.chart.hours.empty.detail = 还没有音频或屏幕活动
 
@@ -2308,19 +2308,19 @@ journal.window.stats.chart.hours.empty.heading = 还没有活动
 
 journal.window.stats.chart.hours.screen = 屏幕
 
-journal.window.stats.chart.hours.tip = { $day } - 音频: { $audio }h, 屏幕: { $screen }h
+journal.window.stats.chart.hours.tip = { $day }：音频：{ $audio } 小时、屏幕：{ $screen } 小时
 
-journal.window.stats.chart.hours.tip.disk = { $day } - 音频: { $audio }h, 屏幕: { $screen }h, 磁盘: { $storage }
+journal.window.stats.chart.hours.tip.disk = { $day }：音频：{ $audio } 小时、屏幕：{ $screen } 小时，磁盘：{ $storage }
 
 journal.window.stats.chart.hours.value = { $hours } 小时
 
 journal.window.stats.chart.inspection.caption = 日期{ $slot1 }
 
-journal.window.stats.chart.inspection.empty = { $day }: 0
+journal.window.stats.chart.inspection.empty = { $day }：0
 
 journal.window.stats.chart.inspection.label = 日期
 
-journal.window.stats.empty.processing.link = { $heading_start }还没有统计。{ $heading_end }在{ $health_start }健康{ $health_end }里查看处理状态。
+journal.window.stats.empty.processing.link = { $heading_start }还没有统计。{ $heading_end }在{ $health_start }运行状况{ $health_end }里查看处理状态。
 
 journal.window.stats.empty.processing.status.link = { $heading_start }还没有统计。{ $heading_end }在{ $health_start }状态{ $health_end }里查看处理。
 
@@ -2396,15 +2396,15 @@ journal.window.stats.response.read.stats.detail = 无法读取统计数据
 
 journal.window.stats.response.read.token.detail = 无法读取令牌数据
 
-journal.window.stats.schema.regeneration.admin = 这些统计是用较旧的格式生成的。在运行你的 journal 的 mac 上，从 journal 应用的 journal 菜单打开管理终端，然后运行 { $command } 重新生成。
+journal.window.stats.schema.regeneration.admin = 这些统计使用较旧的格式生成。在运行你的 journal 的 mac 上，打开 journal 应用的 journal 菜单，选择“打开管理员终端”，然后运行 { $command } 重新生成。
 
 journal.window.stats.schema.regeneration.terminal = 这些统计是用较旧的格式生成的。运行 { $command } 重新生成。
 
 journal.window.stats.section.heading.activities = 活动
 
-journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = 活动热图（自从你的 journal 开始）
+journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = 活动热图（从 journal 启用至今）
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = 你的 journal 里每天的音频和屏幕小时数
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = journal 中每天的音频和屏幕时长
 
 journal.window.stats.section.heading.facets = 分面
 
@@ -2413,14 +2413,14 @@ journal.window.stats.section.heading.selected.day = 所选日期
 journal.window.stats.section.heading.token.activity.last.days = 令牌活动（过去 30 天）
 
 journal.window.stats.tokens.cached.count = { $quantity ->
-    *[other] { $count } 个已缓存
+    *[other] 已缓存 { $count } 个
 }
 
 journal.window.stats.tokens.day.error = 这一天的令牌活动不可用。
 
 journal.window.stats.tokens.empty = 这一天没有令牌活动。
 
-journal.window.stats.tokens.exact.ids = 确切模型 id
+journal.window.stats.tokens.exact.ids = 确切模型 ID
 
 journal.window.stats.tokens.index.error = 30 天的历史不可用。所选的这一天仍然可用。
 
@@ -2428,15 +2428,15 @@ journal.window.stats.tokens.kind.cogitate = 深思
 
 journal.window.stats.tokens.kind.generate = 生成
 
-journal.window.stats.tokens.model.single = 这一天有一个模型:{ $slot1 }{ $model }。
+journal.window.stats.tokens.model.single = 这一天有一个模型：{ $slot1 }{ $model }。
 
 journal.window.stats.tokens.model.single.unnamed = 这一天有一个模型，没有给出名称。
 
-journal.window.stats.tokens.model.single.with.provider = 这一天有一个模型:{ $slot1 }{ $model }，通过{ $slot2 }{ $provider }。
+journal.window.stats.tokens.model.single.with.provider = 这一天有一个模型：{ $slot1 }{ $model }，通过{ $slot2 }{ $provider }。
 
 journal.window.stats.tokens.models.empty = 这一天没有模型。
 
-journal.window.stats.tokens.provider.single = 这一天有一个提供商:{ $slot1 }{ $provider }。
+journal.window.stats.tokens.provider.single = 这一天有一个提供商：{ $slot1 }{ $provider }。
 
 journal.window.stats.tokens.provider.single.unnamed = 这一天有一个提供商，没有给出名称。
 
@@ -2449,7 +2449,7 @@ journal.window.stats.tokens.request.count = { $quantity ->
 }
 
 journal.window.stats.tokens.rollup.count = { $quantity ->
-    *[other] { $day }: { $count } 个令牌
+    *[other] { $day }：{ $count } 个令牌
 }
 
 journal.window.stats.tokens.share = 占当天令牌的 { $percent }%
@@ -2486,29 +2486,29 @@ journal.window.stats.visible.text.models = 模型
 
 journal.window.stats.visible.text.providers = 提供商
 
-journal.window.stats.visible.text.since.your.journal.began = 自从你的 journal 开始
+journal.window.stats.visible.text.since.your.journal.began = 从 journal 启用至今
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = 图表显示的是每日汇总。所选日期的合计包含最新条目，所以短时间内可能和图表不一样。
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = 过去 30 天，分成两部分：下方按分面，然后按活动。
+journal.window.stats.visible.text.the.last.days.split.two.ways = 过去 30 天，从两个角度查看：下方先按分面展示，再按活动展示。
 
 journal.window.talent.pulse.body.unavailable = 无法总结你最近的活动。
 
-journal.window.talent.pulse.gap.activities.read = 无法加载 { $facet } 的活动: { $error }
+journal.window.talent.pulse.gap.activities.read = 无法加载 { $facet } 的活动：{ $error }
 
-journal.window.talent.pulse.gap.activity.empty = 已完成的活动缺少分面或 id: (无)
+journal.window.talent.pulse.gap.activity.empty = 已完成的活动缺少分面或 ID：（无）
 
-journal.window.talent.pulse.gap.activity.id = 已完成的活动缺少分面或 id: { $activity }
+journal.window.talent.pulse.gap.activity.id = 已完成的活动缺少分面或 ID：{ $activity }
 
-journal.window.talent.pulse.gap.activity.missing = 找不到活动记录: { $facet }/{ $activity }
+journal.window.talent.pulse.gap.activity.missing = 找不到活动记录：{ $facet }/{ $activity }
 
-journal.window.talent.pulse.gap.awareness.current = 无法读取当前上下文: { $error }
+journal.window.talent.pulse.gap.awareness.current = 无法读取当前上下文：{ $error }
 
-journal.window.talent.pulse.gap.awareness.import = 无法读取导入上下文: { $error }
+journal.window.talent.pulse.gap.awareness.import = 无法读取导入上下文：{ $error }
 
 journal.window.talent.pulse.gap.day = 已完成的单元缺少来源日
 
-journal.window.talent.pulse.gap.recent = 无法读取最近的实体: { $error }
+journal.window.talent.pulse.gap.recent = 无法读取最近的实体：{ $error }
 
 journal.window.talent.pulse.gap.segment.id = 已完成的段缺少段 id
 
@@ -2518,9 +2518,9 @@ journal.window.talent.pulse.gap.segment.summary = 段 { $segment } 没有活动�
 
 journal.window.talent.pulse.gap.sense.invalid = 段 { $segment } 的感知证据无效
 
-journal.window.talent.pulse.gap.sense.limit = 无法读取段 { $segment } 的感知证据: 感知评估超出上下文限制
+journal.window.talent.pulse.gap.sense.limit = 无法读取段 { $segment } 的感知证据：感知评估超出上下文限制
 
-journal.window.talent.pulse.gap.sense.read = 无法读取段 { $segment } 的感知证据: { $error }
+journal.window.talent.pulse.gap.sense.read = 无法读取段 { $segment } 的感知证据：{ $error }
 
 journal.window.talent.pulse.title.unavailable = 摘要不可用
 
@@ -2538,9 +2538,9 @@ journal.window.talent.story.notes.date.missing.sender = { $sender } · 消息日
 
 journal.window.talent.story.notes.heading = 屏幕笔记（未核实）
 
-journal.window.talent.story.notes.recorded = 摘录: { $date }
+journal.window.talent.story.notes.recorded = 记录时间：{ $date }
 
-journal.window.talent.story.notes.recorded.app = 摘录: { $date } · { $app }
+journal.window.talent.story.notes.recorded.app = 记录时间：{ $date } · { $app }
 
 journal.window.talent.story.speech.named = { $name } 说：“{ $quote }”
 
@@ -2558,7 +2558,7 @@ journal.window.thinking.accessible.name.show.the.last = 显示最近
 
 journal.window.thinking.accessible.name.thinking.options = 思考选项
 
-journal.window.thinking.accessible.name.thoughts.per.hour.chart.use.the = 每小时思考次数图表。用方向键读取每根柱。
+journal.window.thinking.accessible.name.thoughts.per.hour.chart.use.the = 每小时思考次数图表。用方向键查看各柱的数据。
 
 journal.window.thinking.brain.action.local.setup = 打开本机设置
 
@@ -2582,7 +2582,7 @@ journal.window.thinking.budget.choice.tokens = { $token_budget } 个令牌
 
 journal.window.thinking.budget.endpoint.current = 思考余量 { $token_budget }
 
-journal.window.thinking.budget.key.current = 思考预算 { $token_budget }
+journal.window.thinking.budget.key.current = 思考额度 { $token_budget }
 
 journal.window.thinking.button.label.cancel = 取消
 
@@ -2624,7 +2624,7 @@ journal.window.thinking.button.label.runs = 运行
 
 journal.window.thinking.button.label.save.endpoint = 保存端点
 
-journal.window.thinking.button.label.setup = 设置
+journal.window.thinking.button.label.setup = 首次设置
 
 journal.window.thinking.button.label.thinking = ‹ 思考
 
@@ -2632,9 +2632,9 @@ journal.window.thinking.button.label.thoughts.per.hour = 每小时思考次数
 
 journal.window.thinking.button.label.try.again = 重试
 
-journal.window.thinking.button.label.try.starting.local.again = 再试一次启动本机
+journal.window.thinking.button.label.try.starting.local.again = 重新启动本机思考
 
-journal.window.thinking.button.label.turn.on.local = 打开本机
+journal.window.thinking.button.label.turn.on.local = 打开本机思考
 
 journal.window.thinking.byo.clear.key.confirm.action = 清除密钥
 
@@ -2646,7 +2646,7 @@ journal.window.thinking.byo.clear.key.confirm.title = 清除你的 { $provider }
 
 journal.window.thinking.chatgpt.account.signed.in = 已以 { $account_email } 登录 ChatGPT
 
-journal.window.thinking.chatgpt.model.lightness = 更小、更快的模型适合日常的 journal 摘要，也能让用量维持得更久。让模型思考得更久的调节选项默认关闭。
+journal.window.thinking.chatgpt.model.lightness = 更小、更快的模型适合生成日常的 journal 摘要，也能让同样的用量支持更多处理。让模型思考更久的选项默认关闭。
 
 journal.window.thinking.chatgpt.signout.confirm.action = 退出登录
 
@@ -2656,17 +2656,17 @@ journal.window.thinking.chatgpt.signout.confirm.cancel = 保持登录
 
 journal.window.thinking.chatgpt.signout.confirm.title = 退出 ChatGPT 登录？
 
-journal.window.thinking.chatgpt.unlink.confirm.action = 解除关联
+journal.window.thinking.chatgpt.unlink.confirm.action = 取消关联账户
 
-journal.window.thinking.chatgpt.unlink.confirm.body = 会暂停思考，并立即解除你的 ChatGPT 账户关联，即使你关闭接下来的登录标签页也一样。改用“退出登录”，即可保留关联以便重新登录。
+journal.window.thinking.chatgpt.unlink.confirm.body = 思考会暂停，你的 ChatGPT 账户也会立即取消关联，即使你关闭接下来打开的登录标签页。如果想保留关联，方便重新登录，选择“退出登录”。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = 会立即解除你的 ChatGPT 账户关联，即使你关闭接下来的登录标签页也一样。改用“退出登录”，即可保留关联以便重新登录。
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = 你的 ChatGPT 账户会立即取消关联，即使你关闭接下来打开的登录标签页。如果想保留关联，方便重新登录，选择“退出登录”。
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = 会立即解除你的 ChatGPT 账户关联，即使你关闭接下来的登录标签页也一样。
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = 你的 ChatGPT 账户会立即取消关联，即使你关闭接下来打开的登录标签页。
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = 保持关联
 
-journal.window.thinking.chatgpt.unlink.confirm.title = 解除这个 ChatGPT 账户的关联？
+journal.window.thinking.chatgpt.unlink.confirm.title = 取消关联这个 ChatGPT 账户？
 
 journal.window.thinking.column.heading.hour = 小时
 
@@ -2680,31 +2680,31 @@ journal.window.thinking.confidential.attestation.checked = confidential processi
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
-journal.window.thinking.confidential.off.body.chatgpt.local.speech = 新的思考会回到你的 ChatGPT 账户，而且在本机语音可用时，音频转写会回到你的 journal 的电脑。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = 新的思考任务将重新使用你的 ChatGPT 账户处理。如果本机语音可用，音频将重新在运行你的 journal 的电脑上转写。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.chatgpt.no.speech = 新的思考会回到你的 ChatGPT 账户。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.chatgpt.no.speech = 新的思考任务将重新使用你的 ChatGPT 账户处理。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.chatgpt.pause.speech = 新的思考会回到你的 ChatGPT 账户，而且音频转写会暂停，直到 confidential processing 重新开启，或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = 新的思考任务将重新使用你的 ChatGPT 账户处理。音频转写将暂停，直到重新打开 confidential processing 或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.endpoint.local.speech = 新的思考会回到你的自定义端点，而且在本机语音可用时，音频转写会回到你的 journal 的电脑。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.endpoint.local.speech = 新的思考任务将重新通过你的自定义端点处理。如果本机语音可用，音频将重新在运行你的 journal 的电脑上转写。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.endpoint.no.speech = 新的思考会回到你的自定义端点。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.endpoint.no.speech = 新的思考任务将重新通过你的自定义端点处理。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.endpoint.pause.speech = 新的思考会回到你的自定义端点，而且音频转写会暂停，直到 confidential processing 重新开启，或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = 新的思考任务将重新通过你的自定义端点处理。音频转写将暂停，直到重新打开 confidential processing 或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.key.local.speech = 新的思考会回到你的 { $provider } 密钥，而且在本机语音可用时，音频转写会回到你的 journal 的电脑。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.key.local.speech = 新的思考任务将重新使用你的 { $provider } 密钥处理。如果本机语音可用，音频将重新在运行你的 journal 的电脑上转写。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.key.no.speech = 新的思考会回到你的 { $provider } 密钥。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.key.no.speech = 新的思考任务将重新使用你的 { $provider } 密钥处理。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.key.pause.speech = 新的思考会回到你的 { $provider } 密钥，而且音频转写会暂停，直到 confidential processing 重新开启，或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.key.pause.speech = 新的思考任务将重新使用你的 { $provider } 密钥处理。音频转写将暂停，直到重新打开 confidential processing 或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.local.local.speech = 新的思考会回到你的本机模型，而且在本机语音可用时，音频转写会回到你的 journal 的电脑。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.local.local.speech = 新的思考任务将重新由你的本机模型处理。如果本机语音可用，音频将重新在运行你的 journal 的电脑上转写。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.local.no.speech = 新的思考会回到你的本机模型。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.local.no.speech = 新的思考任务将重新由你的本机模型处理。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.local.pause.speech = 新的思考会回到你的本机模型，而且音频转写会暂停，直到 confidential processing 重新开启，或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.local.pause.speech = 新的思考任务将重新由你的本机模型处理。音频转写将暂停，直到重新打开 confidential processing 或本机语音可用。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
-journal.window.thinking.confidential.off.body.pause.local.speech = 新的思考会暂停，直到你选择另一种思考方式，而且在本机语音可用时，音频转写会回到你的 journal 的电脑。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.body.pause.local.speech = 在你选择其他思考方式前，新的思考任务将暂停。如果本机语音可用，音频将重新在运行你的 journal 的电脑上转写。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
 journal.window.thinking.confidential.off.body.pause.no.speech = 新的思考会暂停，直到你选择另一种思考方式。你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
@@ -2754,7 +2754,7 @@ journal.window.thinking.copy.any.openai.compatible.url.your.server = 任意兼�
 
 journal.window.thinking.copy.available = 可用
 
-journal.window.thinking.copy.bring.your.own.model.sol.pbc = 自带模型。{ $slot1 } 从不在路径中。你的密钥或登录留在你的 journal 里。
+journal.window.thinking.copy.bring.your.own.model.sol.pbc = 使用你自己的模型。连接从不经过 { $slot1 }。你的密钥或登录信息保留在你的 journal 中。
 
 journal.window.thinking.copy.can.t.reach.confidential.processing.right = 目前无法连接 confidential processing。没有在发送任何内容。
 
@@ -2794,9 +2794,9 @@ journal.window.thinking.copy.confidential.processing = confidential processing
 
 journal.window.thinking.copy.confidential.processing.is.available = confidential processing 可用。
 
-journal.window.thinking.copy.confidential.processing.isn.t.active.for = confidential processing 对你的登录已不再有效，所以你的 journal 不再把你的思考发给它。服务门户里写着怎样把它找回来，你的 journal 会自行再接上。
+journal.window.thinking.copy.confidential.processing.isn.t.active.for = 你的这项登录已无法使用 confidential processing，因此你的 journal 不再向该服务发送思考任务。服务门户会说明如何恢复。服务恢复后，你的 journal 会自动重新启用。
 
-journal.window.thinking.copy.confidential.processing.isn.t.on.yet = confidential processing 尚未开启。在服务门户里完成打开，你的 journal 会在等待期间自行完成。
+journal.window.thinking.copy.confidential.processing.isn.t.on.yet = confidential processing 尚未开启。在服务门户完成开启。如果你的 journal 仍在等待，剩余设置会自动完成。
 
 journal.window.thinking.copy.continue.with.chatgpt = 继续使用 ChatGPT
 
@@ -2828,7 +2828,7 @@ journal.window.thinking.copy.couldn.t.reach.your.journal.just = 刚才无法连�
 
 journal.window.thinking.copy.couldn.t.read.gpu.memory.on = 无法读取你的 journal 的电脑上的 GPU 内存。稍后再检查。
 
-journal.window.thinking.copy.couldn.t.refresh.the.local.status = 无法刷新本机状态检查。检查返回之前，不会启动替换进程。
+journal.window.thinking.copy.couldn.t.refresh.the.local.status = 未能刷新本机处理状态。在取得检查结果前，不会启动替代进程。
 
 journal.window.thinking.copy.couldn.t.save.that.choice.try = 无法保存该选择。稍后重试。
 
@@ -2836,7 +2836,7 @@ journal.window.thinking.copy.couldn.t.sign.out.of.chatgpt = 无法退出 ChatGPT
 
 journal.window.thinking.copy.couldn.t.start.signing.in.try = 无法开始登录。稍后重试。
 
-journal.window.thinking.copy.couldn.t.tell.why.local.setup = 无法判断本机设置为何停止。查看诊断控制台了解详情。
+journal.window.thinking.copy.couldn.t.tell.why.local.setup = 无法判断本机设置为何停止。到诊断控制台查看详细信息。
 
 journal.window.thinking.copy.couldn.t.verify.the.service.nothing = 无法验证该服务。没有在发送任何内容。
 
@@ -2848,7 +2848,7 @@ journal.window.thinking.copy.finish.signing.in = 完成登录
 
 journal.window.thinking.copy.finish.signing.in.with.chatgpt = 用 ChatGPT 完成登录
 
-journal.window.thinking.copy.finish.turning.it.on.in.your = 在浏览器里完成打开
+journal.window.thinking.copy.finish.turning.it.on.in.your = 在浏览器中完成开启
 
 journal.window.thinking.copy.finishing.the.local.change = 正在完成本机更改
 
@@ -2860,7 +2860,7 @@ journal.window.thinking.copy.gpt.key = GPT 密钥
 
 journal.window.thinking.copy.holding = 暂缓
 
-journal.window.thinking.copy.how.it.works = 它如何工作
+journal.window.thinking.copy.how.it.works = 运作方式
 
 journal.window.thinking.copy.if.it.keeps.failing.start.over = 如果一直失败，就用 ChatGPT 重新开始。
 
@@ -2892,7 +2892,7 @@ journal.window.thinking.copy.loading = 正在加载…
 
 journal.window.thinking.copy.local = 本机
 
-journal.window.thinking.copy.local.couldn.t.finish.changing.state = 本机无法完成状态更改
+journal.window.thinking.copy.local.couldn.t.finish.changing.state = 未能更改本机思考状态
 
 journal.window.thinking.copy.local.setup.didn.t.finish = 本机设置没有完成
 
@@ -2916,7 +2916,7 @@ journal.window.thinking.copy.local.thinking.is.waiting = 本机思考正在等�
 
 journal.window.thinking.copy.local.thinking.needs.a.compatible.gpu = 本机思考需要兼容的 GPU，且 GPU 内存至少 6 GB。
 
-journal.window.thinking.copy.local.thinking.needs.supported.hardware.where = 本机思考需要你的 journal 所在的地方有受支持的硬件。
+journal.window.thinking.copy.local.thinking.needs.supported.hardware.where = 运行你的 journal 的设备必须有本机思考支持的硬件。
 
 journal.window.thinking.copy.local.thinking.ran.out.of.memory = 本机思考内存已用尽
 
@@ -2966,13 +2966,13 @@ journal.window.thinking.copy.pick.another.provider = 选择其他提供商
 
 journal.window.thinking.copy.pick.your.provider = 选择你的提供商
 
-journal.window.thinking.copy.point.processing.at.your.own.endpoint = 把处理指向你自己的端点
+journal.window.thinking.copy.point.processing.at.your.own.endpoint = 使用你自己的端点进行处理
 
-journal.window.thinking.copy.processing.checks.the.endpoint.works.before = 处理在依赖端点之前会先检查它是否可用。如果连不上，你会看到。它从不会悄悄改由别人处理。
+journal.window.thinking.copy.processing.checks.the.endpoint.works.before = 使用端点前，你的 journal 会先检查它是否可用。如果连不上，界面会显示这一状态。它不会在不告知你的情况下改用其他提供商。
 
 journal.window.thinking.copy.processing.runs.at.the.endpoint.you = 处理在你设置的端点上运行。你的服务器，你的规则
 
-journal.window.thinking.copy.processing.with = 正在使用
+journal.window.thinking.copy.processing.with = 正在使用以下方式处理
 
 journal.window.thinking.copy.recovering = 正在恢复
 
@@ -2984,7 +2984,7 @@ journal.window.thinking.copy.resolving = 正在解析
 
 journal.window.thinking.copy.retrying = 正在重试
 
-journal.window.thinking.copy.runs.right.on.your.journal.s = 就在你的 journal 的电脑上运行。没有内容会离开它去接受处理。
+journal.window.thinking.copy.runs.right.on.your.journal.s = 处理直接在运行你的 journal 的电脑上完成。没有任何内容会被发送到这台电脑之外进行处理。
 
 journal.window.thinking.copy.save.key = 保存密钥
 
@@ -2992,13 +2992,13 @@ journal.window.thinking.copy.saved = 已保存
 
 journal.window.thinking.copy.setting.up = 正在设置
 
-journal.window.thinking.copy.sign.in.didn.t.finish.continue = 登录没有完成。继续使用 ChatGPT 以重试。
+journal.window.thinking.copy.sign.in.didn.t.finish.continue = 未能完成登录。选择“继续使用 ChatGPT”重试。
 
-journal.window.thinking.copy.sign.in.didn.t.finish.in = 登录没有及时完成。继续使用 ChatGPT 以重试。
+journal.window.thinking.copy.sign.in.didn.t.finish.in = 登录超时。选择“继续使用 ChatGPT”重试。
 
-journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = 登录已完成，但未允许 solstone 使用 ChatGPT。再次继续使用 ChatGPT，并在 ChatGPT 询问时允许它。
+journal.window.thinking.copy.sign.in.finished.but.chatgpt.usage = 登录已完成，但 solstone 没有获得使用 ChatGPT 的权限。再次选择“继续使用 ChatGPT”，并在 ChatGPT 提示时授权。
 
-journal.window.thinking.copy.sign.in.was.stopped.in.chatgpt = 登录在 ChatGPT 里被停止了。继续使用 ChatGPT 以重试。
+journal.window.thinking.copy.sign.in.was.stopped.in.chatgpt = 登录已在 ChatGPT 中中止。选择“继续使用 ChatGPT”重试。
 
 journal.window.thinking.copy.sign.out = 退出登录
 
@@ -3006,13 +3006,13 @@ journal.window.thinking.copy.signed.in = 已登录
 
 journal.window.thinking.copy.signed.in.to.chatgpt = 已登录 ChatGPT
 
-journal.window.thinking.copy.signed.out.of.chatgpt.continue.with = 已退出 ChatGPT 登录。继续使用 ChatGPT 以重新登录。
+journal.window.thinking.copy.signed.out.of.chatgpt.continue.with = 已退出 ChatGPT 登录。选择“继续使用 ChatGPT”重新登录。
 
 journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = 已退出 ChatGPT · 登录 →
 
 journal.window.thinking.copy.signed.out.on.this.journal.to = 已在这个 journal 上退出登录。要完成，在你的 ChatGPT 设置里断开 solstone。
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 }在 Microsoft Azure 的机密 GPU 上自行运行模型。硬件边界使云主机无法接触正在处理的内容。路径中没有第三方 AI 提供商。
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } 自行在 Microsoft Azure 的机密 GPU 上运行模型。硬件边界隔离了云主机，使其无法接触正在处理的内容。处理不经过任何第三方 AI 提供商。
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = 本机思考所需的一些文件缺失。更新 journal，然后重新设置。
 
@@ -3020,7 +3020,7 @@ journal.window.thinking.copy.some.files.needed.for.local.thinking.variant2 = 本
 
 journal.window.thinking.copy.something.went.wrong = 出了点问题
 
-journal.window.thinking.copy.speech.becomes.text.on.your.device = 语音在你的设备上变成文字。你的音频不会离开。
+journal.window.thinking.copy.speech.becomes.text.on.your.device = 语音在你的设备上转成文字。音频不会离开这台设备。
 
 journal.window.thinking.copy.start.over.with.chatgpt = 用 ChatGPT 重新开始
 
@@ -3050,7 +3050,7 @@ journal.window.thinking.copy.the.downloaded.files.couldn.t.be = 下载的文件�
 
 journal.window.thinking.copy.the.gpu.didn.t.have.enough = GPU 没有足够的可用内存来启动本机模型。
 
-journal.window.thinking.copy.the.key.stays.in.your.journal = 密钥留在你的 journal 里。{ $slot1 } 从不设置它，也看不到它。粘贴一次；处理会从这里使用它。
+journal.window.thinking.copy.the.key.stays.in.your.journal = 密钥保存在你的 journal 中。{ $slot1 } 不会设置或看到它。粘贴一次，之后处理时就会从这里使用它。
 
 journal.window.thinking.copy.the.local.model.stopped.before.it = 本机模型在就绪之前就停止了。
 
@@ -3082,7 +3082,7 @@ journal.window.thinking.copy.this.chatgpt.account.can.t.be = 这个 ChatGPT 账�
 
 journal.window.thinking.copy.this.local.model.isn.t.supported = 你的 journal 的电脑不支持这个本机模型。
 
-journal.window.thinking.copy.transcribe.audio.on.the.service = 在服务上转写音频
+journal.window.thinking.copy.transcribe.audio.on.the.service = 由该服务转写音频
 
 journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = 转写正在等待。在你的 journal 验证该服务之前，不会发送任何内容。你的音频留在你的设备上，检查通过后再转写。
 
@@ -3090,13 +3090,13 @@ journal.window.thinking.copy.try.checking.again.in.a.moment = 过一会儿再次
 
 journal.window.thinking.copy.try.setup.again = 重新设置
 
-journal.window.thinking.copy.try.starting.local.again = 再试一次启动本机
+journal.window.thinking.copy.try.starting.local.again = 重新启动本机思考
 
 journal.window.thinking.copy.trying.local.thinking.again = 正在重试本机思考
 
 journal.window.thinking.copy.tuning = 调节
 
-journal.window.thinking.copy.turn.it.off.any.time.it = 随时可以关闭。它会在你下一句要说的话上生效。
+journal.window.thinking.copy.turn.it.off.any.time.it = 你可以随时关闭。下次说话时就会生效。
 
 journal.window.thinking.copy.turn.off = 关闭
 
@@ -3110,7 +3110,7 @@ journal.window.thinking.copy.usage.limit.reached = 已达用量上限
 
 journal.window.thinking.copy.use.a.different.key = 使用其他密钥
 
-journal.window.thinking.copy.use.this.lane = 使用此途径
+journal.window.thinking.copy.use.this.lane = 使用这种处理方式
 
 journal.window.thinking.copy.use.this.model = 使用此模型
 
@@ -3136,13 +3136,13 @@ journal.window.thinking.copy.what.leaves.your.device.the.text = 离开你的设�
 
 journal.window.thinking.copy.what.leaves.your.device.the.text.variant2 = 离开你的设备的内容：模型需要处理的文字和图像。你的音频留在你的设备上；语音在那里变成文字。
 
-journal.window.thinking.copy.when.you.finish.there.the.last = 你在那里完成后，最后一页会显示无法访问。这是预期的。复制该页的完整地址，并粘贴到这里。
+journal.window.thinking.copy.when.you.finish.there.the.last = 完成后，最后一页会显示无法访问。这是正常现象。复制最后一页的完整地址并粘贴到这里。
 
 journal.window.thinking.copy.which.model.should.processing.use = 处理应使用哪个模型？
 
-journal.window.thinking.copy.which.model.should.your.key.use = 你的密钥应使用哪个模型？
+journal.window.thinking.copy.which.model.should.your.key.use = 使用这把密钥处理时，应该用哪个模型？
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = 此项关闭时，处理会要求你的模型不要思考，但有些模型仍会思考。开启后，你的模型可以思考，并留有做完的余地。处理已调整为，模型不思考时也能顺利工作。
+journal.window.thinking.copy.while.this.is.off.processing.asks = 关闭时，处理请求会要求模型不启用思考，不过有些模型仍会思考。打开后，模型可以思考，并有足够余量完成。即使不启用思考，处理也已针对这种情况做过调整，仍能正常工作。
 
 journal.window.thinking.copy.you.can.try.setup.again.when = 准备好后，你可以再次尝试设置。
 
@@ -3174,13 +3174,13 @@ journal.window.thinking.copy.your.own.endpoint = 你自己的端点
 
 journal.window.thinking.copy.your.own.model = 你自己的模型
 
-journal.window.thinking.copy.your.sign.in.doesn.t.have = 你的登录没有 confidential processing。服务门户说明了如何获取它。
+journal.window.thinking.copy.your.sign.in.doesn.t.have = 你的这项登录无法使用 confidential processing。服务门户会说明如何获取这项服务。
 
-journal.window.thinking.copy.your.sign.in.s.confidential.processing = 你的登录的 confidential processing 已经覆盖另一个 journal，并且只覆盖一个。要在这里使用，先在服务门户释放另一个 journal，然后在这里再次开启。
+journal.window.thinking.copy.your.sign.in.s.confidential.processing = 你的这项登录下的 confidential processing 已绑定到另一个 journal，而且一次只能用于一个 journal。要在这里使用，先在服务门户解除另一份 journal 的绑定，再回到这里打开。
 
 journal.window.thinking.disclosure.label.current.template = 当前模板
 
-journal.window.thinking.disclosure.label.exact.ids = 精确 id
+journal.window.thinking.disclosure.label.exact.ids = 确切 ID
 
 journal.window.thinking.disclosure.label.processing.details = 处理详细信息
 
@@ -3240,7 +3240,7 @@ journal.window.thinking.field.label.model = 模型
 
 journal.window.thinking.field.label.provider = 提供商
 
-journal.window.thinking.field.label.served.model = 所提供的模型
+journal.window.thinking.field.label.served.model = 端点提供的模型
 
 journal.window.thinking.glance.byo.model = 正在使用 { $model_name }。你添加的密钥留在你的 journal 里，从不分享。
 
@@ -3248,25 +3248,25 @@ journal.window.thinking.glance.byo.provider = 你自己的密钥 · { $provider_
 
 journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · 上次确认于 { $elapsed } 前
 
-journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
+journal.window.thinking.glance.lane.details = { $lane_label }：{ $failure_detail }
 
 journal.window.thinking.heading.couldn.t.load.thinking.settings = 无法加载思考设置
 
 journal.window.thinking.keys.checking.provider = 正在用 { $provider_name } 检查你的密钥…
 
 journal.window.thinking.keys.failed.by.reason = { $reason ->
-    [rejected] 此密钥无效：{ $provider_name } 没有接受它。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [quota] 此密钥无效：{ $provider_name } 表示现在配额已用完。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [network] 此密钥无效：无法连接 { $provider_name }。检查你的网络连接。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-signed-out] 此密钥无效：已退出 ChatGPT 登录。继续使用 ChatGPT 以重新登录。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-ineligible] 此密钥无效：此 ChatGPT 账户不能用于处理。用 ChatGPT 重新开始以换一个账户，或另选一个提供商。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-no-model] 此密钥无效：你的 ChatGPT 账户不再提供你选的模型。另选一个。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-model-missing] 此密钥无效：先选择模型。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    [chatgpt-refused] 此密钥无效：无法保存该选择。过一会儿重试。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
-    *[other] 此密钥无效：无法检查 { $provider_name }。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [rejected] 未能使用这把密钥：{ $provider_name } 没有接受它。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [quota] 未能使用这把密钥：{ $provider_name } 表示现在配额已用完。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [network] 未能使用这把密钥：无法连接 { $provider_name }。检查你的网络连接。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [chatgpt-signed-out] 未能使用这把密钥：已退出 ChatGPT 登录。继续使用 ChatGPT 以重新登录。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [chatgpt-ineligible] 未能使用这把密钥：此 ChatGPT 账户不能用于处理。用 ChatGPT 重新开始以换一个账户，或另选一个提供商。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [chatgpt-no-model] 未能使用这把密钥：你的 ChatGPT 账户不再提供你选的模型。另选一个。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [chatgpt-model-missing] 未能使用这把密钥：先选择模型。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    [chatgpt-refused] 未能使用这把密钥：无法保存该选择。过一会儿重试。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+    *[other] 未能使用这把密钥：无法检查 { $provider_name }。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
 }
 
-journal.window.thinking.keys.failed.legacy = 此密钥无效：{ $failure_reason }。粘贴另一把密钥，或在 { $provider_name } 处修好后再检查一次。
+journal.window.thinking.keys.failed.legacy = 未能使用这把密钥：{ $failure_reason }。粘贴另一把密钥，或在 { $provider_name } 处解决问题后再检查一次。
 
 journal.window.thinking.keys.in.use.manage = 使用 { $provider_name } 密钥 · 管理 →
 
@@ -3274,7 +3274,7 @@ journal.window.thinking.keys.label.provider = 你的 { $provider_name } 密钥
 
 journal.window.thinking.keys.manage.provider = 管理 { $provider_name } 密钥 →
 
-journal.window.thinking.keys.model.absent = { $provider_name } 不向此密钥提供 "{ $model_name }"。检查拼写，或试另一个模型 id。
+journal.window.thinking.keys.model.absent = { $provider_name } 没有为这把密钥提供“{ $model_name }”。检查拼写，或试试其他模型 ID。
 
 journal.window.thinking.keys.model.checking = 正在用你的密钥检查 { $model_name }…
 
@@ -3296,7 +3296,7 @@ journal.window.thinking.keys.model.restored = 已记住 { $model_name }。confid
 
 journal.window.thinking.keys.model.unresponsive.legacy = 你的密钥可用，但 { $model_name } 没有应答：{ $failure_reason }。
 
-journal.window.thinking.keys.openai.endpoint.option = 使用 OpenAI 密钥。这会连接到 OpenAI 本身。若要使用其他兼容 OpenAI 的提供商，使用 { $endpoint_button }。
+journal.window.thinking.keys.openai.endpoint.option = 使用 OpenAI API 密钥。这样会直接连接 OpenAI。如果要使用其他兼容 OpenAI 的提供商，选择 { $endpoint_button }。
 
 journal.window.thinking.keys.paste.provider = 粘贴你的 { $provider_name } 密钥
 
@@ -3334,7 +3334,7 @@ journal.window.thinking.lane.description.your.journal.sends.model.requests.to = 
 
 journal.window.thinking.lane.early.access.the.services.portal.shows.how.to = 服务门户说明了如何获取它。
 
-journal.window.thinking.lane.egress.when.it.s.on.the.thinking = 开启后，思考会离开你的设备。你的 journal 本身不会离开。
+journal.window.thinking.lane.egress.when.it.s.on.the.thinking = 开启后，思考任务会发送到设备之外处理。你的 journal 本身不会离开这台设备。
 
 journal.window.thinking.lane.endpoint.check = 检查 { $active_lane } 中的端点，然后重试。
 
@@ -3364,7 +3364,7 @@ journal.window.thinking.lane.label.local = 本机
 
 journal.window.thinking.lane.label.your.own.model = 你自己的模型
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 }在 Microsoft Azure 的机密 GPU 上自行运行模型。硬件边界使云主机无法接触正在处理的内容。路径中没有第三方 AI 提供商。
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } 自行在 Microsoft Azure 的机密 GPU 上运行模型。硬件边界隔离了云主机，使其无法接触正在处理的内容。处理不经过任何第三方 AI 提供商。
 
 journal.window.thinking.lane.retry.or.use.active = 重试，或使用 { $active_lane }。
 
@@ -3398,21 +3398,21 @@ journal.window.thinking.local.hardware.gpu.required = 你的 journal 的电脑�
 
 journal.window.thinking.local.install.button.sized = 安装本机模型（{ $size }）
 
-journal.window.thinking.local.install.note.sized = 会向你的 journal 的电脑下载大约 { $size }。它不会自行切换思考，也不能从你的 journal 内部移除。
+journal.window.thinking.local.install.note.sized = 本机模型会下载到运行你的 journal 的电脑，下载量约为 { $size }。安装后不会自动切换思考方式，也无法从 journal 内移除模型。
 
-journal.window.thinking.local.install.note.unsized = 会把本机模型下载到你的 journal 的电脑。它不会自行切换思考，也不能从你的 journal 内部移除。
+journal.window.thinking.local.install.note.unsized = 本机模型会下载到运行你的 journal 的电脑。安装后不会自动切换思考方式，也无法从 journal 内移除模型。
 
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link }，或使用 { $own_model_button }
 
 journal.window.thinking.local.standby.battery.pill = 电池供电
 
-journal.window.thinking.local.standby.battery.reason = 本机模型保持卸载状态，直到你的 journal 的电脑接通电源。
+journal.window.thinking.local.standby.battery.reason = 本机模型已从内存中卸载，接通运行你的 journal 的电脑的电源后才会重新加载。
 
 journal.window.thinking.local.standby.battery.verdict = 使用电池时已暂停
 
 journal.window.thinking.local.standby.deferred.pill = 闲时
 
-journal.window.thinking.local.standby.deferred.reason = 本机模型已卸载以腾出内存。闲时开始时会自动加载。
+journal.window.thinking.local.standby.deferred.reason = 本机模型已从内存中卸载，以腾出空间。进入闲时后会自动加载。
 
 journal.window.thinking.local.standby.deferred.verdict = 正在等待闲时
 
@@ -3420,7 +3420,7 @@ journal.window.thinking.local.standby.idle.pill = 待命
 
 journal.window.thinking.local.standby.idle.reason = 本机模型在赶上进度后释放了内存。有新工作时会自动加载。
 
-journal.window.thinking.local.standby.idle.verdict = 空闲时已卸载
+journal.window.thinking.local.standby.idle.verdict = 空闲时已从内存中卸载
 
 journal.window.thinking.local.standby.paused.pill = 已暂停
 
@@ -3440,7 +3440,7 @@ journal.window.thinking.notice.local.thinking.will.stay.in.your = 模型准备�
 
 journal.window.thinking.notice.try.checking.again.in.a.moment = 过一会儿再次检查。
 
-journal.window.thinking.notice.you.re.pointed.at.your.own = 你指向的是自己的端点。清除它以运行内置模型
+journal.window.thinking.notice.you.re.pointed.at.your.own = 当前配置使用你自己的端点。清除端点后即可运行内置模型。
 
 journal.window.thinking.option.label.all = 全部
 
@@ -3457,11 +3457,11 @@ journal.window.thinking.pace.counted.through.with.thoughts = { $thoughts_quantit
 }
 
 journal.window.thinking.pace.day.summary = { $day_quantity ->
-    *[other] { $period }：通常每小时 { $day_count } 次思考，{ $thoughts_quantity ->
-        *[other] { $thoughts_count } 次思考
-} 跨 { $hours_quantity ->
+    *[other] { $period }：通常每小时 { $day_count } 次思考。累计思考 { $hours_quantity ->
         *[other] { $hours_count } 小时
-} 的思考，{ $older_share } 关于更早的日子
+    }，共 { $thoughts_quantity ->
+        *[other] { $thoughts_count } 次
+    }，其中 { $older_share } 涉及更早的日子
 }
 
 journal.window.thinking.pace.first.hour.thoughts = { $thoughts_quantity ->
@@ -3475,14 +3475,14 @@ journal.window.thinking.pace.glance.typical.thoughts = { $thoughts_quantity ->
 journal.window.thinking.pace.hour.summary = { $thoughts_quantity ->
     *[other] { $period }：{ $thoughts_count } 次思考，{ $older_quantity ->
         *[other] { $older_count }
-} 次关于更早的日子
+    } 次涉及更早的日子
 }
 
 journal.window.thinking.pace.none.finished.hours = { $hours_quantity ->
     *[other] 过去 { $hours_count } 小时内没有完成任何思考。
 }
 
-journal.window.thinking.pace.period.none.finished = { $period }: 没有完成
+journal.window.thinking.pace.period.none.finished = { $period }：没有完成思考
 
 journal.window.thinking.pace.thinking.hours = { $hours_quantity ->
     *[other] 在通常的一小时思考中。过去 { $hours_count } 小时里，你的 journal 有 { $finished_quantity ->
@@ -3506,9 +3506,9 @@ journal.window.thinking.pressure.local.secondary = 查看非本机选项
 
 journal.window.thinking.pressure.local.tertiary = 使用备用电脑
 
-journal.window.thinking.pressure.stt.body.fallback = 本机语音转写已暂停，正在等待空闲内存。你的录音还在，内存空出后会补上进度，你也可以打开 confidential processing，在非本机转写。
+journal.window.thinking.pressure.stt.body.fallback = 本机语音转写已暂停，正在等待可用内存。你的录音仍保留，内存释放后会补做转写。你也可以打开 confidential processing，在设备之外转写。
 
-journal.window.thinking.pressure.stt.body.measured = 本机语音转写已暂停，因为空闲内存降到了 { $floor } GB 以下（空闲 { $available } GB）。你的录音还在，内存空出后会补上进度，你也可以打开 confidential processing，在非本机转写。
+journal.window.thinking.pressure.stt.body.measured = 可用内存已低于 { $floor } GB（剩余 { $available } GB），因此本机语音转写已暂停。你的录音仍保留，内存释放后会补做转写。你也可以打开 confidential processing，在设备之外转写。
 
 journal.window.thinking.pressure.stt.heading = 语音转写正在等待内存
 
@@ -3538,7 +3538,7 @@ journal.window.thinking.runs.column.output = 输出
 
 journal.window.thinking.runs.column.provider = 提供商
 
-journal.window.thinking.runs.column.runtime = 运行时长
+journal.window.thinking.runs.column.runtime = 用时
 
 journal.window.thinking.runs.column.status = 状态
 
@@ -3559,11 +3559,11 @@ journal.window.thinking.runs.failed.total = { $failed_quantity ->
 journal.window.thinking.runs.filter.failed.only = 仅失败的运行
 
 journal.window.thinking.runs.group.summary.model = { $runs_quantity ->
-    *[other] { $runs_count } 次 { $talent_name } 运行，在 { $model_name } 上。
+    *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次。
 }
 
 journal.window.thinking.runs.group.summary.model.duration = { $runs_quantity ->
-    *[other] { $runs_count } 次 { $talent_name } 运行，在 { $model_name } 上，每次 { $duration }。
+    *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次，每次用时 { $duration }。
 }
 
 journal.window.thinking.runs.group.summary.status = { $runs_quantity ->
@@ -3575,11 +3575,11 @@ journal.window.thinking.runs.group.summary.status.duration = { $runs_quantity ->
 }
 
 journal.window.thinking.runs.group.summary.status.model = { $runs_quantity ->
-    *[other] { $runs_count } 次 { $talent_name } 运行：{ $status }，在 { $model_name } 上。
+    *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次：{ $status }。
 }
 
 journal.window.thinking.runs.group.summary.status.model.duration = { $runs_quantity ->
-    *[other] { $runs_count } 次 { $talent_name } 运行：{ $status }，在 { $model_name } 上，每次 { $duration }。
+    *[other] { $talent_name } 使用 { $model_name } 运行了 { $runs_count } 次：{ $status }，每次用时 { $duration }。
 }
 
 journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
@@ -3600,21 +3600,21 @@ journal.window.thinking.runs.status.failed = 失败
 
 journal.window.thinking.runs.status.unknown = 未知
 
-journal.window.thinking.runs.talent.exact.id = 精确 id: { $talent_id }
+journal.window.thinking.runs.talent.exact.id = 确切 ID：{ $talent_id }
 
 journal.window.thinking.runs.total = { $runs_quantity ->
     *[other] { $runs_count } 次运行
 }
 
-journal.window.thinking.schedule.awake.mac.desktop = 你的 journal 只在这个时间窗内、且你的 mac 处于唤醒状态时处理。打开“系统设置”，选择“能源”，并开启“显示器关闭时，防止自动进入睡眠”。短暂的后台唤醒期间，你的 journal 会搁置模型工作。
+journal.window.thinking.schedule.awake.mac.desktop = 只有在这个时间段内且 mac 处于唤醒状态时，你的 journal 才会处理。打开“系统设置”，选择“能源”，再打开“显示器关闭时，防止自动进入睡眠”。mac 在后台短暂唤醒时，你的 journal 会暂缓模型任务。
 
-journal.window.thinking.schedule.awake.mac.laptop = 你的 journal 只在这个时间窗内、且你的 mac 处于唤醒状态时处理。打开“系统设置”，选择“电池”，然后选择“选项”，并开启“使用电源适配器供电且显示器关闭时，防止自动进入睡眠”。此选项在接通电源且上盖打开时有效。短暂的后台唤醒期间，你的 journal 会搁置模型工作。
+journal.window.thinking.schedule.awake.mac.laptop = 只有在这个时间段内且 mac 处于唤醒状态时，你的 journal 才会处理。打开“系统设置”，选择“电池”，点按“选项”，再打开“使用电源适配器供电且显示器关闭时，防止自动进入睡眠”。此选项在接通电源且上盖打开时生效。mac 在后台短暂唤醒时，你的 journal 会暂缓模型任务。
 
 journal.window.thinking.schedule.awake.other = 你的 journal 只在这个时间窗内、且你的 journal 的电脑处于唤醒状态时处理。
 
 journal.window.thinking.schedule.battery.label = 使用电池时暂停处理
 
-journal.window.thinking.schedule.battery.note = 搁置思考并卸载本机模型，直到你的 journal 的电脑接通电源。
+journal.window.thinking.schedule.battery.note = 暂停思考并从内存中卸载本机模型，直到运行你的 journal 的电脑接通电源。
 
 journal.window.thinking.schedule.display.label = 显示器休眠时
 
@@ -3624,7 +3624,7 @@ journal.window.thinking.schedule.display.windows = windows 尚不能检测显示
 
 journal.window.thinking.schedule.heading = 你的 journal 何时处理
 
-journal.window.thinking.schedule.intro = 把处理移到闲时，或在赶上进度后卸载本机模型，好让你的 journal 的电脑在白天保持安静。
+journal.window.thinking.schedule.intro = 把处理安排到闲时，或在处理完待办任务后从内存中卸载本机模型，减轻运行你的 journal 的电脑在白天的负担。
 
 journal.window.thinking.schedule.mode.deferred.label = 仅闲时
 
@@ -3642,7 +3642,7 @@ journal.window.thinking.schedule.save.error = 无法保存时间安排。重试�
 
 journal.window.thinking.schedule.saved = 时间安排已保存。
 
-journal.window.thinking.schedule.unload.label = 不思考时卸载本机模型
+journal.window.thinking.schedule.unload.label = 不思考时从内存中卸载本机模型
 
 journal.window.thinking.schedule.unload.note = 空闲 10 分钟后或不在闲时，释放本机模型的内存，并在需要时自动重新加载。
 
@@ -3680,11 +3680,11 @@ journal.window.thinking.setup.spare.summary = 改为用备用电脑运行你的 
 
 journal.window.thinking.spare.footer.link = 在备用电脑上运行你的 journal →
 
-journal.window.thinking.spare.footer.prompt = 想让日常电脑完全保持轻松？
+journal.window.thinking.spare.footer.prompt = 想让日常使用的电脑完全不承担这部分处理？
 
 journal.window.thinking.spare.heading = 在备用电脑上运行你的 journal
 
-journal.window.thinking.spare.intro = 你的 journal 可以留在家里的较旧台式机或常开电脑上，日常电脑则保持轻松，并通过你的网络连接。你的 journal 保持私密，并且只属于你。
+journal.window.thinking.spare.intro = 你的 journal 可以在家里较旧的台式机或常开的电脑上运行。日常使用的电脑只需通过你的网络连接，无需承担处理负担。你的 journal 仍然是私密的，只属于你。
 
 journal.window.thinking.spare.step1.action = 打开备份
 
@@ -3712,7 +3712,7 @@ journal.window.thinking.status.text.add.a.key.or.endpoint = 或使用密钥 / �
 
 journal.window.thinking.status.text.continue.in.browser = 在浏览器中继续 →
 
-journal.window.thinking.status.text.details = 详情 →
+journal.window.thinking.status.text.details = 详细信息 →
 
 journal.window.thinking.status.text.downloading.the.local.model = 正在下载本机模型。
 
@@ -3720,7 +3720,7 @@ journal.window.thinking.status.text.manage = 管理 →
 
 journal.window.thinking.status.text.manage.endpoint = 管理端点 →
 
-journal.window.thinking.status.text.no.busy.hour.yet = 还没有最忙的一小时
+journal.window.thinking.status.text.no.busy.hour.yet = 还没有足够数据确定最忙的时段
 
 journal.window.thinking.status.text.not.available = 不可用
 
@@ -3728,7 +3728,7 @@ journal.window.thinking.status.text.not.in.use.while.confidential.processing = c
 
 journal.window.thinking.status.text.not.in.use.while.your.own = 已设置你自己的端点时未使用。
 
-journal.window.thinking.status.text.of.the.thinking.was.about.older = 思考中关于更早日子的部分
+journal.window.thinking.status.text.of.the.thinking.was.about.older = 涉及更早日子的思考占比
 
 journal.window.thinking.status.text.older.days = 更早的日子
 
@@ -3738,7 +3738,7 @@ journal.window.thinking.status.text.pick.a.different.provider = ‹ 选择其他
 
 journal.window.thinking.status.text.pick.one.of.these.or.choose = 从中选一个，或稍后再选。
 
-journal.window.thinking.status.text.pick.one.use.local.when.it = 选一个：在你的 journal 的电脑上运行本机、使用 confidential processing，或连接你自己的模型。
+journal.window.thinking.status.text.pick.one.use.local.when.it = 选择一种方式：在运行你的 journal 的电脑上使用本机模型、使用 confidential processing，或连接你自己的模型。
 
 journal.window.thinking.status.text.recent.days = 最近几天
 
@@ -3756,7 +3756,7 @@ journal.window.thinking.status.text.thoughts.that.day = 当天的思考
 
 journal.window.thinking.status.text.turn.off.confidential.processing.first.then = 先关闭 confidential processing，再换到内置本机模型。
 
-journal.window.thinking.status.text.turn.on.local = 打开本机 →
+journal.window.thinking.status.text.turn.on.local = 打开本机思考 →
 
 journal.window.thinking.status.text.typical.hour = 典型的一小时
 
@@ -3766,11 +3766,11 @@ journal.window.thinking.status.text.using.endpoint.manage = 正在使用端点 �
 
 journal.window.thinking.status.text.you.can.switch.back.anytime = 你随时可以切换回来。
 
-journal.window.thinking.status.text.you.re.pointed.at.your.own = 你指向的是自己的端点。清除它以运行内置模型
+journal.window.thinking.status.text.you.re.pointed.at.your.own = 当前配置使用你自己的端点。清除端点后即可运行内置模型。
 
 journal.window.thinking.status.text.your.journal.hasn.t.finished.any = 你的 journal 在过去 30 天里还没有完成任何思考。一旦完成，节奏会显示在这里。
 
-journal.window.thinking.sub.bundled.local.thinking.isn.t.available = 内置本机思考在你的 journal 所在之处不可用。
+journal.window.thinking.sub.bundled.local.thinking.isn.t.available = 运行你的 journal 的设备不支持内置本机思考。
 
 journal.window.thinking.sub.checking.local.readiness = 正在检查本机是否就绪。
 
@@ -3786,11 +3786,11 @@ journal.window.thinking.sub.setting.up.a.local.model = 正在设置本机模型�
 
 journal.window.thinking.sub.starting.the.local.model = 正在启动本机模型…
 
-journal.window.thinking.sub.you.re.pointed.at.your.own = 你指向的是自己的端点
+journal.window.thinking.sub.you.re.pointed.at.your.own = 当前配置使用你自己的端点
 
 journal.window.thinking.sub.your.journal.s.computer.can.run = 你的 journal 所在的电脑可以运行本机模型
 
-journal.window.thinking.sub.your.journal.s.computer.can.t = 你的 journal 所在的电脑还无法运行它
+journal.window.thinking.sub.your.journal.s.computer.can.t = 你的 journal 所在的电脑还无法运行本机模型
 
 journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = 你的 journal 所在的电脑无法运行本机思考
 
@@ -3804,7 +3804,7 @@ journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.process
 
 journal.window.thinking.thinking.brain.headline.checking.on.thinking = 正在检查思考
 
-journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for = 这项登录尚未启用 confidential processing
+journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for = 这项登录的 confidential processing 未生效
 
 journal.window.thinking.thinking.brain.headline.local.thinking.isn.t.running = 本机思考未在运行
 
@@ -3824,7 +3824,7 @@ journal.window.thinking.thinking.brain.reason.chatgpt.usage.limit.reached = 已�
 
 journal.window.thinking.thinking.brain.reason.checking.now = 现在正在检查
 
-journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for = 这项登录尚未启用 confidential processing
+journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for = 这项登录的 confidential processing 未生效
 
 journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.model = 无法连接模型
 
@@ -3846,7 +3846,7 @@ journal.window.thinking.thinking.brain.reason.ok = 正常
 
 journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt = 已退出 ChatGPT
 
-journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read = 无法读取回应
+journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read = 无法读取模型的回应
 
 journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish = 这次检查无法完成
 
@@ -3858,7 +3858,7 @@ journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be = 无法�
 
 journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish = 上次检查没有完成
 
-journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of = 上次检查已过期
+journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of = 上次检查结果已过时
 
 journal.window.thinking.thinking.brain.reason.the.last.check.was.interrupted = 上次检查被中断
 
@@ -3870,7 +3870,7 @@ journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.running = �
 
 journal.window.thinking.thinking.brain.reason.the.local.model.s.status.can = 无法读取本机模型的状态
 
-journal.window.thinking.thinking.brain.reason.the.local.model.s.status.is = 本机模型的状态已过期
+journal.window.thinking.thinking.brain.reason.the.local.model.s.status.is = 本机模型的状态已过时
 
 journal.window.thinking.thinking.brain.reason.the.local.model.stopped.responding = 本机模型已停止响应
 
@@ -3906,11 +3906,11 @@ journal.window.thinking.thinking.response.error.or.detail.byo.local.endpoint.is.
 
 journal.window.thinking.thinking.response.error.or.detail.choose.which.model.to.use.with = 先选择要与此密钥一起使用的模型。
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = 无法关闭 confidential processing。重试；如果一直如此，查看健康面板。
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned = 无法关闭 confidential processing。重试。如果问题持续，查看运行状况仪表盘。
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = 无法打开 confidential processing。重试；如果一直如此，查看健康面板。
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.couldn.t.be.turned.variant2 = 无法打开 confidential processing。重试。如果问题持续，查看运行状况仪表盘。
 
-journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = confidential processing 正在打开。到服务门户完成打开。
+journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.being.turned = confidential processing 正在开启。前往服务门户完成开启。
 
 journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.already.set.up = confidential processing 已经设置好。
 
@@ -3924,7 +3924,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.changed.c
 
 journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = 本机思考无法在这台设备上启动。
 
-journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = 模型必须是非空字符串。
+journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = 模型字段必须是非空字符串。
 
 journal.window.thinking.thinking.response.error.or.detail.no.data.provided = 未提供数据
 
@@ -3940,17 +3940,17 @@ journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = 该 URL 必须以 http:// 或 https:// 开头，并写明主机。
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 这些设置现在无法保存，因为它们正忙。稍后再重试。
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 设置当前正由其他操作使用，无法保存。稍后重试。
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = 值必须是字符串
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empty = 值不能为空
 
-journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = 你的更改已保存，但你的 journal 无法确认这条日志。查看健康面板。
+journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = 你的更改已保存，但你的 journal 无法确认这条日志。查看运行状况仪表盘。
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = 无法检查你的密钥。重试；如果一直如此，查看健康面板。
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = 无法检查你的密钥。重试；如果一直如此，查看运行状况仪表盘。
 
-journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = 你的设置正忙。重试。
+journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = 设置正由其他操作使用。重试。
 
 journal.window.thinking.tooltip.this.run.left.no.log = 这次运行没有留下日志
 
@@ -3988,7 +3988,7 @@ journal.window.thinking.visible.text.loading.current.template = 正在加载当�
 
 journal.window.thinking.visible.text.loading.output = 正在加载输出…
 
-journal.window.thinking.visible.text.loading.run.details = 正在加载运行详情…
+journal.window.thinking.visible.text.loading.run.details = 正在加载运行详细信息…
 
 journal.window.thinking.visible.text.loading.runs = 正在加载运行…
 
@@ -3998,7 +3998,7 @@ journal.window.thinking.visible.text.loading.your.processing.setup = 正在加�
 
 journal.window.thinking.visible.text.minimum.requirements = 最低要求 ↗
 
-journal.window.thinking.visible.text.no.failed.runs.match.this.view = 没有失败的运行符合当前视图
+journal.window.thinking.visible.text.no.failed.runs.match.this.view = 当前视图中没有符合条件的失败运行记录
 
 journal.window.thinking.visible.text.no.request.text.was.saved.for = 这次运行没有保存请求文本。
 
@@ -4008,7 +4008,7 @@ journal.window.thinking.visible.text.no.runs.of.this.kind.on = 这一天没有�
 
 journal.window.thinking.visible.text.no.runs.on.this.day = 这一天没有运行
 
-journal.window.thinking.visible.text.no.runs.on.this.day.match = 这一天没有运行符合当前视图。试试全部运行，或换一天。
+journal.window.thinking.visible.text.no.runs.on.this.day.match = 这一天没有符合当前筛选条件的运行记录。查看全部运行记录，或另选一天。
 
 journal.window.thinking.visible.text.off = 关
 
@@ -4026,7 +4026,7 @@ journal.window.thinking.visible.text.run.a.thinking.model.right.in = 直接在�
 
 journal.window.thinking.visible.text.run.log = 运行日志
 
-journal.window.thinking.visible.text.runs.appear.here.when.processing.takes = 进行处理时，运行会显示在这里。
+journal.window.thinking.visible.text.runs.appear.here.when.processing.takes = 开始处理后，这里会显示运行记录。
 
 journal.window.thinking.visible.text.show.all.facets = 显示所有分面
 
@@ -4058,7 +4058,7 @@ journal.window.thinking.visible.text.use.an.anthropic.api.key = 使用 Anthropic
 
 journal.window.thinking.visible.text.use.an.openai.api.key = 使用 OpenAI API 密钥。
 
-journal.window.thinking.visible.text.you.re.pointed.at.your.own = 你指向的是自己的端点。清除它以运行内置模型
+journal.window.thinking.visible.text.you.re.pointed.at.your.own = 当前配置使用你自己的端点。清除端点后即可运行内置模型。
 
 journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer = 正在检查你的 journal 所在的电脑能否运行本机模型。
 
@@ -4078,7 +4078,7 @@ journal.window.thinking.window.explanation.couldn.t.get.local.thinking.ready = �
 
 journal.window.thinking.window.explanation.couldn.t.tell.whether.your.journal = 无法判断你的 journal 所在的电脑能否运行本机模型。
 
-journal.window.thinking.window.explanation.each.day.of.the.last.by = 过去 30 天的每一天，按当天的典型的一小时
+journal.window.thinking.window.explanation.each.day.of.the.last.by = 过去 30 天每天的典型小时数据
 
 journal.window.thinking.window.explanation.each.hour.of.the.last = 过去 24 小时的每一小时
 
@@ -4110,19 +4110,19 @@ journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = �
 
 journal.window.thinking.window.explanation.local.thinking.is.getting.ready.your = 本机思考正在准备。在它就绪之前，你的 journal 会保留一切。
 
-journal.window.thinking.window.explanation.local.thinking.isn.t.available.where = 本机思考在你的 journal 所在之处不可用
+journal.window.thinking.window.explanation.local.thinking.isn.t.available.where = 运行你的 journal 的设备无法使用本机思考
 
 journal.window.thinking.window.explanation.local.thinking.isn.t.ready.yet = 本机思考尚未就绪。
 
-journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = 这一步没有留下详情
+journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = 这一步没有记录详细信息
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = 尚未在你的 journal 的电脑上设置。
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = 指向柱形，或选中图表后使用方向键。
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = 将指针移到柱形上，或选中图表后使用方向键。
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B（本机）
 
-journal.window.thinking.window.explanation.some.run.details.aren.t.available = 部分运行详情现在不可用。
+journal.window.thinking.window.explanation.some.run.details.aren.t.available = 部分运行详细信息现在不可用。
 
 journal.window.thinking.window.explanation.that.run.isn.t.available = 该次运行不可用。
 
@@ -4138,7 +4138,7 @@ journal.window.thinking.window.explanation.your.own.endpoint.couldn.t.be = 无�
 
 journal.window.thinking.window.state.text.a.saved.key = 已保存的密钥
 
-journal.window.thinking.window.state.text.confidential.processing = Confidential processing
+journal.window.thinking.window.state.text.confidential.processing = confidential processing
 
 journal.window.thinking.window.state.text.continue.in.browser = 在浏览器中继续 →
 
