@@ -8,7 +8,7 @@ journal.cli.backfill.flags.missing = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.backfill.flags.unknown = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: အမှား: မသိသော အဝင်တန်ဖိုးများ: { $argument }
 
-journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }ခေါင်းစီးသာရှိပြီး ရပ်နေသည့် စက်တွင်း{ $line_break }{ $handlers } ရလဒ်များတွင် အလွတ် စီမံလုပ်ဆောင်မှု အချက်အလက်များ ဖြည့်ပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format } ပုံစံဖြင့် ရက်ပေးပါ၊ မပေးလျှင် ရက်အားလုံးကို သုံးမည်{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }သတ်မှတ်ချက်ကိုက်သော { $jsonl_format } ခေါင်းစီးများကို အလွတ် စီမံလုပ်ဆောင်မှု အချက်အလက်ဖြင့် ပြန်ရေးပါ{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }ပြောင်းလဲချက် မရေးဘဲ ကိုက်ညီသည့် ရလဒ်များကို အကြိုကြည့်ပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
+journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }ခေါင်းစီးသာရှိပြီး ရပ်နေသည့် စက်တွင်း{ $line_break }{ $handlers } ရလဒ်များတွင် အလွတ် စီမံလုပ်ဆောင်မှု အချက်အလက်များ ဖြည့်ပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format } ပုံစံဖြင့် ရက်ပေးပါ၊ မပေးလျှင် ရက်အားလုံးကို သုံးမည်{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }သတ်မှတ်ချက်ကိုက်သော { $jsonl_format } ခေါင်းစီးများကို အလွတ် စီမံလုပ်ဆောင်မှု အချက်အလက်ဖြင့် ပြန်ရေးပါ{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }ပြောင်းလဲချက် မရေးဘဲ ကိုက်ညီသည့် ရလဒ်များကို အကြိုကြည့်ပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
 journal.cli.backfill.identity.ambiguous = အမည်ပေးထားသည့် ဆက်တိုက်ဝင်လာသည့် ဒေတာ ဖိုင်လမ်းညွှန် "{ $default_stream }" ကို အချက်အလက် ID အဖြစ် ရေး၍မရပါ: { $path }
 
@@ -46,7 +46,7 @@ journal.cli.brain.check.fingerprint.options = လက်ရှိလက်ဗွ�
 
 journal.cli.brain.check.key.missing = ဝန်ဆောင်မှုပေးသူက ကီးတစ်ခု လိုသည်။ ရလဒ် သိမ်းပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.cli.brain.check.key.rejected = ဝန်ဆောင်မှုပေးသူက ဒီကီးကို လက်မခံပါ။ ရလဒ် သိမ်းပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+journal.cli.brain.check.key.rejected = ဝန်ဆောင်မှုပေးသူက ဤကီးကို လက်မခံပါ။ ရလဒ် သိမ်းပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
 journal.cli.brain.check.open.directory = { $path } ဖိုင်လမ်းညွှန်အောက်ရှိ ထည့်သွင်းချက်ကို ဖွင့်၍မရပါ: { $reason }
 
@@ -72,17 +72,17 @@ journal.cli.brain.heading.unknown = စဉ်းစားမှု အခြေ�
 
 journal.cli.brain.heading.unknown.component = စဉ်းစားမှု အခြေအနေ မသိပါ: { $reason } ({ $component })
 
-journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }ရိုးရိုးစာအစား { $json_format } ဖြင့် ထုတ်ပါ{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
+journal.cli.brain.help.refresh = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }ရိုးရိုးစာအစား { $json_format } ဖြင့် ထုတ်ပါ{ $line_break }{ $syntax_continuation_7 }{ $line_break }{ $syntax_continuation_8 }{ $line_break }{ $syntax_continuation_9 }
 
-journal.cli.brain.help.renew = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ
+journal.cli.brain.help.renew = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ဤအကူအညီကို ပြပြီး ထွက်ပါ
 
-journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }လက်ရှိ စဉ်းစားမှု အခြေအနေကြည့်ရန်နှင့် အကန့်အသတ်ဖြင့် ပြန်စစ်ရန် CLI။{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }လက်ရှိ စဉ်းစားမှု အခြေအနေကို ပြပါ{ $line_break }    { $refresh }လက်ရှိ စဉ်းစားမှုကို အကန့်အသတ်ဖြင့် တစ်ကြိမ် စစ်ပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ
+journal.cli.brain.help.root = usage: { $syntax }{ $line_break }{ $line_break }လက်ရှိ စဉ်းစားမှု အခြေအနေကြည့်ရန်နှင့် အကန့်အသတ်ဖြင့် ပြန်စစ်ရန် CLI။{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $status }လက်ရှိ စဉ်းစားမှု အခြေအနေကို ပြပါ{ $line_break }    { $refresh }လက်ရှိ စဉ်းစားမှုကို အကန့်အသတ်ဖြင့် တစ်ကြိမ် စစ်ပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_10 }ဤအကူအညီကို ပြပြီး ထွက်ပါ
 
-journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }ရိုးရိုးစာအစား { $json_format } ဖြင့် ထုတ်ပါ
+journal.cli.brain.help.status = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }ရိုးရိုးစာအစား { $json_format } ဖြင့် ထုတ်ပါ
 
 journal.cli.brain.hold.capacity = အထောက်အထား သုံးခွင့် ယာယီဆိုင်းထားနိုင်သည့် ပမာဏကို မရနိုင်ပါ
 
-journal.cli.brain.hold.invalid.provider = အထောက်အထား သုံးခွင့် ယာယီဆိုင်းထားမှု၏ ဝန်ဆောင်မှုပေးသူကို မပံ့ပိုးပါ
+journal.cli.brain.hold.invalid.provider = အထောက်အထား သုံးခွင့် ယာယီဆိုင်းထားမှု ဝန်ဆောင်မှုပေးသူကို မပံ့ပိုးပါ
 
 journal.cli.brain.hold.root.changed = လက်ခံထားသည့် ဂျာနယ် အမြစ်လမ်းကြောင်း ပြောင်းသွားသည်
 
@@ -200,9 +200,9 @@ journal.cli.brain.validation.not.attempted.requires.a.non.ok.prerequisite = { $t
 
 journal.cli.brain.validation.ok.evidence.requires.null.reason = ok အထောက်အထားအတွက် reason သည် null ဖြစ်ရမည်
 
-journal.cli.brain.validation.prerequisite.renewal.requires.ok.or.declared.failure = ကြိုတင်လိုအပ်ချက် သက်တမ်းတိုးမှုအတွက် ok သို့မဟုတ် ဖော်ပြထားသည့် မအောင်မြင်မှု လိုသည်
+journal.cli.brain.validation.prerequisite.renewal.requires.ok.or.declared.failure = ကြိုတင်လိုအပ်ချက် သက်တမ်းတိုးရန် ok သို့မဟုတ် ဖော်ပြထားသည့် မအောင်မြင်မှု လိုသည်
 
-journal.cli.brain.validation.reason.not.allowed.for.evidence.component = ဒီအထောက်အထား အစိတ်အပိုင်းအတွက် reason ကို လက်မခံပါ
+journal.cli.brain.validation.reason.not.allowed.for.evidence.component = ဤအထောက်အထား အစိတ်အပိုင်းအတွက် reason ကို လက်မခံပါ
 
 journal.cli.brain.validation.record.aggregate.reason.does.not.match.evidence = ရေးထားသည့် စုပေါင်းအခြေအနေ/အကြောင်းရင်းသည် အထောက်အထားနှင့် မကိုက်ပါ
 
@@ -254,7 +254,7 @@ journal.cli.brain.writer.credential.authority.is.unreadable = အထောက်
 
 journal.cli.brain.writer.credential.binding.authority.could.not.be.read.error = အထောက်အထား တွဲချိတ်သတ်မှတ်ချက် မူရင်းမှတ်တမ်း ဖတ်၍မရပါ: { $error }
 
-journal.cli.brain.writer.credential.hold.authority.changed = အထောက်အထား သုံးခွင့် ယာယီဆိုင်းထားမှု မူရင်းမှတ်တမ်း ပြောင်းသွားသည်
+journal.cli.brain.writer.credential.hold.authority.changed = အထောက်အထား သုံးခွင့် ယာယီဆိုင်းထားမှု မူရင်းမှတ်တမ်း ပြောင်းသည်
 
 journal.cli.brain.writer.credential.hold.authority.is.not.an.object = အထောက်အထား သုံးခွင့် ယာယီဆိုင်းထားမှု မူရင်းမှတ်တမ်းသည် object မဟုတ်ပါ
 
@@ -322,7 +322,7 @@ journal.cli.depict.admission.birth.position = { $linux } ပရိုဆက်�
 
 journal.cli.depict.admission.byte.count = စတင်ရန် ဆက်သွယ်ပိုက်မှ မမှန်သော ဘိုက်အရေအတွက် ပြန်လာသည်
 
-journal.cli.depict.admission.cleanup.pending = အရင်စတင်မှု၏ { $io } ရှင်းလင်းခြင်း မပြီးသေးပါ
+journal.cli.depict.admission.cleanup.pending = ယခင်စတင်မှု၏ { $io } ရှင်းလင်းခြင်း မပြီးသေးပါ
 
 journal.cli.depict.admission.commit.mismatch = စတင်ခွင့်ပြုချက် အပြီးသတ် အချက်အလက် မကိုက်ပါ
 
@@ -336,7 +336,7 @@ journal.cli.depict.admission.descriptor.size = { $windows } စတင်မှ�
 
 journal.cli.depict.admission.endpoint = စတင်မှု ချိတ်ဆက်ရာ မမှန်ပါ
 
-journal.cli.depict.admission.entry.hosted = ဝန်ဆောင်မှုပေါ်ရှိ ဝင်ပေါက်တွင် ထည့်သွင်းထားသော အလုပ်
+journal.cli.depict.admission.entry.hosted = hosted ဝင်ပေါက်တွင် ထည့်သွင်းအလုပ် ရောက်လာသည်
 
 journal.cli.depict.admission.entry.mismatch = စတင်မှု မူကွဲ သို့မဟုတ် ထည့်သွင်းထားသော လုပ်ဆောင်ချက် မကိုက်ပါ
 
@@ -522,7 +522,7 @@ journal.cli.describe.pipeline.flat.revalidate.flat.directory = { $path } ရှ�
 
 journal.cli.describe.pipeline.flat.stat.flat.directory.descendant = { $path } ရှိ ပြားညီ ဖိုင်လမ်းညွှန်အောက်မှ ထည့်သွင်းချက်ကို stat ဖြင့် စစ်၍မရပါ: { $detail }
 
-journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = { $path } ရှိ ပြားညီ ဖိုင်လမ်းညွှန်အောက်မှ ဖွင့်ထားသည့် ထည့်သွင်းချက်ကို stat ဖြင့် စစ်၍မရပါ: { $detail }
+journal.cli.describe.pipeline.flat.stat.opened.flat.directory.descendant = { $path } ရှိ ပြားညီ ဖိုင်လမ်းညွှန်အောက် ဖွင့်ထားသည့် ထည့်သွင်းချက်ကို stat ဖြင့် စစ်၍မရပါ: { $detail }
 
 journal.cli.describe.pipeline.flat.utf8 = အမည်သည် မှန်ကန်သော { $encoding } စာသား မဟုတ်ပါ
 
@@ -608,7 +608,7 @@ journal.cli.describe.pipeline.publish.source.name.changed.before.publication = �
 
 journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = မထုတ်ပြန်မီ မူရင်း အမည် မရှိပါ
 
-journal.cli.describe.pipeline.publish.sync = describe ထုတ်ပြန်မှု၏ အထက်ဖိုင်လမ်းညွှန်ကို ထပ်တူညှိ၍မရပါ: { $error }
+journal.cli.describe.pipeline.publish.sync = describe ထုတ်ပြန်မှု၏ အထက်ဖိုင်လမ်းညွှန် fsync မအောင်မြင်ပါ: { $error }
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
@@ -644,7 +644,7 @@ journal.cli.describe.pipeline.retry.io.allocate = ယာယီပြင်ဆင
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = မထုတ်ပြန်မီ ထုတ်ပြန်မည့် namespace ပြောင်းသွားသည်
 
-journal.cli.describe.pipeline.retry.io.file.kind = ထည့်သွင်းချက်သည် သာမန်ဖိုင် မဟုတ်ပါ။
+journal.cli.describe.pipeline.retry.io.file.kind = ထည့်သွင်းချက်သည် သာမန်ဖိုင် မဟုတ်ပါ
 
 journal.cli.describe.pipeline.retry.io.file.reparse = ထည့်သွင်းချက်သည် reparse point ဖြစ်သည်
 
@@ -712,7 +712,7 @@ journal.cli.describe.pipeline.root.open.journal.root = ဂျာနယ် အမ
 
 journal.cli.describe.pipeline.root.open.journal.root.ancestor = ဂျာနယ် အမြစ်လမ်းကြောင်း၏ အထက်အဆင့် ဖိုင်လမ်းညွှန်ကို ဖွင့်ရာတွင်: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = ဂျာနယ် အမြစ်လမ်းကြောင်း၏ namespace စောင့်ကြည့်စနစ်ကို ဖွင့်ရာတွင်: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = ဂျာနယ် အမြစ်လမ်းကြောင်း၏ namespace စောင့်စစ်စနစ်ကို ဖွင့်ရာတွင်: { $detail }
 
 journal.cli.describe.pipeline.root.open.verified.drive.root = အတည်ပြုပြီးသော drive အမြစ်လမ်းကြောင်းကို ဖွင့်ရာတွင်: { $detail }
 
@@ -726,9 +726,9 @@ journal.cli.describe.pipeline.root.query.journal.root.drive.type = ဂျာန�
 
 journal.cli.describe.pipeline.root.query.journal.root.identity = ဂျာနယ် အမြစ်လမ်းကြောင်း အထောက်အထား မေးမြန်းရာတွင်: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = ဂျာနယ် အမြစ်လမ်းကြောင်း၏ namespace စောင့်ကြည့်စနစ် ဂုဏ်သတ္တိများ မေးမြန်းရာတွင်: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = ဂျာနယ် အမြစ်လမ်းကြောင်း namespace စောင့်စစ်စနစ် ဂုဏ်သတ္တိများ မေးမြန်းရာတွင်: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = ဂျာနယ် အမြစ်လမ်းကြောင်း၏ namespace စောင့်ကြည့်စနစ် အထောက်အထား မေးမြန်းရာတွင်: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = ဂျာနယ် အမြစ်လမ်းကြောင်း namespace စောင့်စစ်စနစ် အထောက်အထား မေးမြန်းရာတွင်: { $detail }
 
 journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = ဆက်ထိန်းထားသည့် ဂျာနယ် အမြစ်လမ်းကြောင်း ဂုဏ်သတ္တိများ မေးမြန်းရာတွင်: { $detail }
 
@@ -864,7 +864,7 @@ journal.cli.describe.settings.object = { $setting } သည် object ဖြစ�
 
 journal.cli.describe.settings.string = { $setting } သည် စာသား ဖြစ်ရမည်
 
-journal.cli.describe.settings.strings = { $setting } သည် စာသားအရေအစု ဖြစ်ရမည်
+journal.cli.describe.settings.strings = { $setting } သည် စာသား array ဖြစ်ရမည်
 
 journal.cli.describe.settings.uint = { $setting } သည် အနုတ်လက္ခဏာမပါသော 32-bit ကိန်းပြည့် ဖြစ်ရမည်
 
@@ -1036,11 +1036,11 @@ journal.cli.grab.header.status = အခြေအနေ
 
 journal.cli.grab.header.stream = ဆက်တိုက်ဝင်လာသည့် ဒေတာ
 
-journal.cli.grab.header.streams = ဆက်တိုက်ဝင်လာသည့် ဒေတာ
+journal.cli.grab.header.streams = ဆက်တိုက်ဝင်လာသည့် ဒေတာများ
 
 journal.cli.grab.header.timestamp = အချိန်အမှတ်
 
-journal.cli.grab.level4.empty = ဒီမျက်နှာပြင် ခွဲခြမ်းချက်တွင် သတ်မှတ်ချက်ပြည့် ပုံကွက် မရှိပါ။
+journal.cli.grab.level4.empty = ဤမျက်နှာပြင် ခွဲခြမ်းချက်တွင် သတ်မှတ်ချက်ပြည့် ပုံကွက် မရှိပါ။
 
 journal.cli.grab.level4.footer = စစ်ရန်:    { $inspect_command }{ $line_break }တစ်ကွက် သိမ်းရန်:   { $save_one_command }{ $line_break }အများကြီး သိမ်းရန်:  { $save_many_command }{ $line_break }{ $line_break }ပုံကွက် ထုတ်ယူပုံ:{ $line_break }  ဒီကုဒ်လုပ်ရာတွင် ပုံကွက် 0 မှစ၍ ဗီဒီယိုကို အစဉ်လိုက် ဖတ်သည်။{ $line_break }  1 Hz နှုန်းဖြင့် လက်ခံထားသဖြင့် ကျော်၍ ရှာခြင်း မလုံခြုံပါ။ ကုန်ကျအားသည် အရေအတွက်ထက်{ $line_break }  အမြင့်ဆုံး တောင်းဆိုသည့် frame_id ပေါ် မူတည်သည်။ ID 7,12,23 တောင်းခြင်းနှင့် 23 တစ်ခုတည်း တောင်းခြင်း ကုန်ကျအားတူသည်။{ $line_break }  မျက်နှာပြင်တစ်ခုမှ ပုံကွက်အများကြီး လိုလျှင် အစုလိုက်ပုံစံကို သုံးပါ။
 
@@ -1100,9 +1100,9 @@ journal.cli.maintenance.backup.paused = အရန်သိမ်းခြင်�
 
 journal.cli.maintenance.backup.prune.error.detail = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: အမှား { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.prune.paused = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထားသဖြင့် ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို လုပ်ဆောင်ပါ။
+journal.cli.maintenance.backup.prune.paused = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထား၍ ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို သုံးပါ။
 
-journal.cli.maintenance.backup.superseded = အရန်သိမ်းခြင်း: အခြားစက်တစ်လုံးက ရယူသွားသဖြင့် စက်တွင်း ဆက်တင်များကို ရှင်းလိုက်သည်။ ဒီမှာ အရန်သိမ်းမှုအသစ် စီစဉ်ရန် `{ $enable }` ကို လုပ်ဆောင်ပါ။
+journal.cli.maintenance.backup.superseded = အရန်သိမ်းခြင်း: အခြားစက်က ရယူသွားသဖြင့် စက်တွင်း ဆက်တင်များ ရှင်းလိုက်သည်။ ဤစက်တွင် အရန်သိမ်းမှုအသစ် စီစဉ်ရန် `{ $enable }` ကို သုံးပါ။
 
 journal.cli.maintenance.backup.unavailable = အရန်သိမ်း ထိန်းသိမ်းမှု ဝန်ဆောင်မှုများ သုံး၍မရပါ။
 
@@ -1124,13 +1124,13 @@ journal.cli.maintenance.description.backup.run = ကုဒ်ဝှက်ထာ�
 
 journal.cli.maintenance.description.backup.verify = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ပြန်ဖတ်နိုင်မှုကို စစ်ပါ။
 
-journal.cli.maintenance.description.faces.backfill = အရင်အစည်းအဝေးများ အပါအဝင် အစည်းအဝေးများမှ ပရိုဖိုင်ပုံ အကြံပြုချက်များ မွမ်းမံပါ။
+journal.cli.maintenance.description.faces.backfill = ယခင်အစည်းအဝေးများ အပါအဝင် အစည်းအဝေးများမှ ပရိုဖိုင်ပုံ အကြံပြုချက်များ မွမ်းမံပါ။
 
 journal.cli.maintenance.description.health.mark.raw = ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို စာရင်းပြပါ။
 
 journal.cli.maintenance.description.health.prune.logs = လုပ်ဆောင်မှု မှတ်တမ်းအဟောင်းများ ရှင်းပါ။
 
-journal.cli.maintenance.description.retention.owner.voice.originals = "အခြားသူများ၏ အသံများကို ချန်ထား" ဖွင့်ထားစဉ် စီမံခဲ့သည့် မကြာသေးခင် အသံဖိုင်များ၏ မူရင်းအသံကို အပြီးဖျက်ပါ။
+journal.cli.maintenance.description.retention.owner.voice.originals = "အခြားသူများ၏ အသံများကို ချန်ထား" ဖွင့်ထားစဉ် စီမံခဲ့သည့် မကြာသေးမီ အသံဖိုင်များ၏ မူရင်းအသံကို အပြီးဖျက်ပါ။
 
 journal.cli.maintenance.description.speakers.backfill.labels = ပြောသူ အညွှန်းမပါသေးသော အသံတွင် မော်ဒယ်မသုံးဘဲ ပြောသူအမည် သတ်မှတ်ပါ။
 
@@ -1148,7 +1148,7 @@ journal.cli.maintenance.description.trash.erase = ရပ်သွား၍ မ�
 
 journal.cli.maintenance.face.generation = မျက်နှာဒေတာ နောက်ကြောင်းပြန်ဖြည့်ရန် ထုတ်လုပ်ခွင့် မရပါ
 
-journal.cli.maintenance.face.log.cache = မျက်နှာဒေတာ နောက်ကြောင်းပြန်ဖြည့်ရန် စစ်ဆေးချက် ယာယီမှတ်သားမှု မသိမ်းခဲ့ပါ: { $detail }
+journal.cli.maintenance.face.log.cache = မျက်နှာ နောက်ကြောင်းပြန်ဖြည့် စစ်ဆေးချက် ယာယီသိမ်းမှု မသိမ်းခဲ့ပါ: { $detail }
 
 journal.cli.maintenance.face.log.deferred = မျက်နှာ ပါဝင်မှု ပြန်လည်ရယူခြင်းကို ဆိုင်းထားသည်: { $detail }
 
@@ -1312,15 +1312,15 @@ journal.cli.maintenance.usage.face = usage: { $syntax }{ $line_break }{ $command
 
 journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $command }: အမှား: မသိသော အဝင်တန်ဖိုးများ: { $arguments }
 
-journal.cli.offload.guidance.changed.retry = လုပ်ဆောင်နေစဉ် ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဒီကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားထားပါ။ ထပ်လုပ်ပါ။
+journal.cli.offload.guidance.changed.retry = လုပ်ဆောင်နေစဉ် ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဤကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားထားပါ။ ထပ်လုပ်ပါ။
 
-journal.cli.offload.guidance.changed.review = လုပ်ဆောင်နေစဉ် ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဒီကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားထားပါ။ ရွှေ့သိမ်းမှု၏ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်ထားသည့် သက်ရောက်မှုများကို စစ်ပြီးမှ ထပ်စမ်းပါ။
+journal.cli.offload.guidance.changed.review = လုပ်ဆောင်နေစဉ် ဂျာနယ် ပြောင်းသွားသဖြင့် ရွှေ့သိမ်းမှု ရပ်သွားသည်။ ဤကွန်ပျူတာမှ ဘာမျှ မဖယ်ရှားထားပါ။ ရွှေ့သိမ်းမှု၏ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်ထားသည့် သက်ရောက်မှုများကို စစ်ပြီးမှ ထပ်စမ်းပါ။
 
 journal.cli.offload.guidance.clock = လုပ်ဆောင်မှု၏ နာရီကို အတည်မပြုနိုင်ပါ။
 
-journal.cli.offload.guidance.journal = ဂျာနယ်ကို အတည်မပြုနိုင်ပါ။ စစ်ဆေးရန် ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပါ။
+journal.cli.offload.guidance.journal = ဂျာနယ်ကို အတည်မပြုနိုင်ပါ။ ပြန်လည်ရယူရန် ဖိုင်များကို စစ်ဆေးရန် သိမ်းထားပါ။
 
-journal.cli.offload.guidance.platform = ဒီစနစ်တွင် ရွှေ့သိမ်းမှု လုပ်ဆောင်၍မရပါ။
+journal.cli.offload.guidance.platform = ဤစနစ်တွင် ရွှေ့သိမ်းမှု လုပ်ဆောင်၍မရပါ။
 
 journal.cli.offload.guidance.start = ရွှေ့သိမ်းမှု မစတင်ခဲ့ပါ။
 
@@ -1352,7 +1352,7 @@ journal.cli.offload.result.verification.failed = နောက်ဆုံး အ
 
 journal.cli.offload.result.verification.missing = အရန်မိတ္တူ စစ်ဆေးမှု တစ်ခုမျှ မပြီးသေးပါ
 
-journal.cli.offload.result.verification.overdue = အရန်မိတ္တူကို မကြာသေးခင်က အောင်မြင်စွာ မစစ်ရသေးပါ
+journal.cli.offload.result.verification.overdue = အရန်မိတ္တူကို မကြာသေးမီက အောင်မြင်စွာ မစစ်ရသေးပါ
 
 journal.cli.offload.stopped.archive.activity.busy = ရွှေ့သိမ်းမှု ရပ်သွားသည်: အခြား အရန်သိမ်းမှု သို့မဟုတ် ပြန်လည်ရယူမှု လုပ်နေသည်။
 
@@ -1394,7 +1394,7 @@ journal.cli.offload.stopped.creation = ရွှေ့သိမ်းမှု �
 
 journal.cli.offload.stopped.inputs.io = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဂျာနယ်ထဲရှိ ဖိုင်တစ်ခုကို ဖွင့်၍မရ သို့မဟုတ် ဖတ်၍မရပါ။
 
-journal.cli.offload.stopped.inputs.space = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဒီကွန်ပျူတာတွင် နေရာလွတ် မလုံလောက်ပါ ({ $available } လွတ်၊ { $required } လိုသည်)။
+journal.cli.offload.stopped.inputs.space = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဤကွန်ပျူတာတွင် နေရာလွတ် မလုံလောက်ပါ ({ $available } လွတ်၊ { $required } လိုသည်)။
 
 journal.cli.offload.stopped.native.start = ရွှေ့သိမ်းမှု ရပ်သွားသည်: စုစည်းသိမ်းဆည်းမှု စတင်ခြင်း လက်မခံပါ (အခြေအနေ { $status })။
 
@@ -1424,9 +1424,9 @@ journal.cli.offload.stopped.readback.tool.failed = ရွှေ့သိမ်�
 
 journal.cli.offload.stopped.readback.tool.unavailable = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ထည့်သွင်းထားသော စုစည်းသိမ်းဆည်းရာ ကိရိယာ သုံး၍မရပါ။
 
-journal.cli.offload.stopped.readback.unsupported = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဒီစနစ်တွင် စုစည်းသိမ်းထားသည့် ဖိုင်များ ဖတ်၍မရပါ။
+journal.cli.offload.stopped.readback.unsupported = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဤစနစ်တွင် စုစည်းသိမ်းထားသည့် ဖိုင်များ ဖတ်၍မရပါ။
 
-journal.cli.offload.stopped.readback.unsupported.backend = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဒီအရန်သိမ်းရာတွင် စုစည်းသိမ်းထားသည့် ဖိုင်များ ဖတ်ခြင်းကို မပံ့ပိုးပါ။
+journal.cli.offload.stopped.readback.unsupported.backend = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဤအရန်သိမ်းရာတွင် စုစည်းသိမ်းထားသည့် ဖိုင်များ ဖတ်ခြင်းကို မပံ့ပိုးပါ။
 
 journal.cli.offload.stopped.readback.unsupported.tool.version = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ထည့်သွင်းထားသော စုစည်းသိမ်းဆည်းရာ ကိရိယာဗားရှင်းကို မပံ့ပိုးပါ။
 
@@ -1446,7 +1446,7 @@ journal.cli.reprocess.facet.classification = { $path }: ကဏ္ဍ ခွဲ�
 
 journal.cli.reprocess.facet.utf8 = { $encoding } မဟုတ်သော ကဏ္ဍ
 
-journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }ဂျာနယ်ရှိ အတိတ်ရက်တစ်ရက်ကို ပြန်လည်စီမံလုပ်ဆောင်ရန် ပို့ပါ{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }{ $day_column }{ $date_format } ပုံစံဖြင့် အတိတ်ရက်{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }ပါဝင်မည့် နောက်ဆုံးရက်ကို { $date_format } ပုံစံဖြင့် ပေးပါ{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }မအောင်မြင်သော နေ့စဉ်လုပ်ဆောင်မှု အဆင့်တစ်ခုကို ပြန်စမ်းရန် တောင်းဆိုပါ{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }အဆင့်၏ ကဏ္ဍ၊ ကဏ္ဍရှိလျှင် ပေးရမည်{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }အမှတ်အသားများ ထားလျက် တစ်နေ့လုံးကို အစမှ ပြန်လုပ်ပါ ({ $line_break }                     ရက်ကို မွမ်းမံပြီးဟု မမှတ်ပါ){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }နေ့စဉ်လုပ်ဆောင်မှုက ရက်ကို ပြန်စီရန် ဒေတာအသစ်ရှိကြောင်း မှတ်ပြီး{ $line_break }                     တန်းစီအလုပ်ကို စတင်ရန် တောင်းဆိုပါ{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }ဘာမျှ မပို့ဘဲ ရက် သို့မဟုတ် ရက်အပိုင်းအခြားတွင် ကျန်နေသော{ $line_break }                     နေ့စဉ်ရလဒ်များနှင့် အကြောင်းရင်းများ ပြပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } နှင့် တွဲသုံးလျှင် ရက်တိုင်း၏ အခြေအနေနှင့် အရေအတွက် ပြပါ:{ $line_break }                     အမှတ်အသားများ၊ အကျုံးဝင်မှု၊ ရှိပြီးနေ့စဉ်ရလဒ် အရေအတွက်နှင့်{ $line_break }                     အကြောင်းရင်းအလိုက် ကျန်ရလဒ် အရေအတွက်{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
+journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }ဂျာနယ်ရှိ အတိတ်ရက်တစ်ရက်ကို ပြန်လည်စီမံလုပ်ဆောင်ရန် ပို့ပါ{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }{ $day_column }{ $date_format } ပုံစံဖြင့် အတိတ်ရက်{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }ပါဝင်မည့် နောက်ဆုံးရက်ကို { $date_format } ပုံစံဖြင့် ပေးပါ{ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }မအောင်မြင်သော နေ့စဉ်လုပ်ဆောင်မှု အဆင့်တစ်ခုကို ပြန်စမ်းရန် တောင်းဆိုပါ{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }အဆင့်၏ ကဏ္ဍ၊ ကဏ္ဍရှိလျှင် ပေးရမည်{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }အမှတ်အသားများ ထားလျက် တစ်နေ့လုံးကို အစမှ ပြန်လုပ်ပါ ({ $line_break }                     ရက်ကို မွမ်းမံပြီးဟု မမှတ်ပါ){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }နေ့စဉ်လုပ်ဆောင်မှုက ရက်ကို ပြန်စီရန် ဒေတာအသစ်ရှိကြောင်း မှတ်ပြီး{ $line_break }                     တန်းစီအလုပ်ကို စတင်ရန် တောင်းဆိုပါ{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }ဘာမျှ မပို့ဘဲ ရက် သို့မဟုတ် ရက်အပိုင်းအခြားတွင် ကျန်နေသော{ $line_break }                     နေ့စဉ်ရလဒ်များနှင့် အကြောင်းရင်းများ ပြပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } နှင့် တွဲသုံးလျှင် ရက်တိုင်း၏ အခြေအနေနှင့် အရေအတွက် ပြပါ:{ $line_break }                     အမှတ်အသားများ၊ အကျုံးဝင်မှု၊ ရှိပြီးနေ့စဉ်ရလဒ် အရေအတွက်နှင့်{ $line_break }                     အကြောင်းရင်းအလိုက် ကျန်ရလဒ် အရေအတွက်{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
 journal.cli.reprocess.input.day = ရက် မမှန်ပါ: { $day }
 
@@ -1462,25 +1462,25 @@ journal.cli.reprocess.native.arguments = စက်တွင်း { $binary } { 
 
 journal.cli.reprocess.no.data = ရက် { $day } အတွက် ဒေတာ မရှိပါ
 
-journal.cli.reprocess.no.engine = မော်ဒယ် မရွေးရသေးပါ။ စဉ်းစားမှုတွင် တစ်ခုရွေးပြီး ထပ်စမ်းပါ။
+journal.cli.reprocess.no.engine = မော်ဒယ် မရွေးရသေးပါ။ စဉ်းစားမှုတွင် တစ်ခုရွေးပြီး ထပ်စမ်းပါ
 
 journal.cli.reprocess.owed.internal = { $flag } က အစီရင်ခံရုံသာ ဖြစ်သည်၊ { $function } ကို သုံးပါ
 
 journal.cli.reprocess.owed.only = { $owed_flag } က အစီရင်ခံရုံသာ ဖြစ်သည်၊ ဘာမျှ မပို့ထားပါ
 
-journal.cli.reprocess.past.only = reprocess ကို အတိတ်ရက်များအတွက်သာ သုံးနိုင်သည် (ဒီနေ့နှင့် နောင်ရက်ကို ပြန်လုပ်၍မရပါ)
+journal.cli.reprocess.past.only = reprocess ကို အတိတ်ရက်များအတွက်သာ သုံးနိုင်သည် (ယနေ့နှင့် နောင်ရက်ကို ပြန်လုပ်၍မရပါ)
 
 journal.cli.reprocess.path.utf8 = { $encoding } မဟုတ်သော မူရင်းဖိုင်လမ်းကြောင်း
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
    *[other] { $segments_quantity ->
-       *[other] အစမှ ပြန်လည်စီမံလုပ်ဆောင်မည့် အစီအစဉ်:{ $break }ဒေတာရှိသော ရက် { $days } ရက် (အပိုင်း { $segments } ပိုင်း) ကို တန်းစီမည်။ { $top } သို့မဟုတ် { $health } ဖြင့် တိုးတက်မှုကို ကြည့်နိုင်သည်။ ကြီးကြပ်စနစ် ပြန်စလျှင်လည်း တောင်းဆိုချက်များ ရှိနေမည်။ အစမှ ပြန်လုပ်၍ မပြီးနိုင်သည့်ရက်ကို ပုံမှန် ပြန်လည်စီမံလုပ်ဆောင်မှုဖြင့် အပြီးလုပ်မည်။{ $break }ဤရက်များအတွက် နာရီနှင့်ချီ ကြာနိုင်သည်။ အလုပ်တစ်ခုပြီးတိုင်း ဒီနေ့၏အလုပ်ကို ဦးစားပေးမည်။{ $break }ဆက်ရန် { $yes } ဖြင့် ပြန်လုပ်ပါ
+       *[other] အစမှ ပြန်လည်စီမံလုပ်ဆောင်မည့် အစီအစဉ်:{ $break }ဒေတာရှိသော ရက် { $days } ရက် (အပိုင်း { $segments } ပိုင်း) ကို တန်းစီမည်။ { $top } သို့မဟုတ် { $health } ဖြင့် တိုးတက်မှုကို ကြည့်နိုင်သည်။ ကြီးကြပ်စနစ် ပြန်စလျှင်လည်း တောင်းဆိုချက်များ ရှိနေမည်။ အစမှ ပြန်လုပ်၍ မပြီးနိုင်သည့်ရက်ကို ပုံမှန် ပြန်လည်စီမံလုပ်ဆောင်မှုဖြင့် အပြီးလုပ်မည်။{ $break }ဤရက်များအတွက် နာရီနှင့်ချီ ကြာနိုင်သည်။ အလုပ်တစ်ခုပြီးတိုင်း ယနေ့၏အလုပ်ကို ဦးစားပေးမည်။{ $break }ဆက်ရန် { $yes } ဖြင့် ပြန်လုပ်ပါ
     }
 }
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
    *[other] { $segments_quantity ->
-       *[other] ရက် { $days } ရက် (အပိုင်း { $segments } ပိုင်း) ကို အစမှ ပြန်လုပ်ရန် တောင်းဆိုချက်များ သိမ်းပြီး{ $break }အခြေအနေတွင် တိုးတက်မှုကို ကြည့်နိုင်သည်၊ ဒီနေ့၏အလုပ်ကို ဦးစားပေးမည်
+       *[other] ရက် { $days } ရက် (အပိုင်း { $segments } ပိုင်း) ကို အစမှ ပြန်လုပ်ရန် တောင်းဆိုချက်များ သိမ်းပြီး{ $break }အခြေအနေတွင် တိုးတက်မှုကို ကြည့်နိုင်သည်၊ ယနေ့၏အလုပ်ကို ဦးစားပေးမည်
     }
 }
 
@@ -1490,7 +1490,7 @@ journal.cli.reprocess.record.io = I/O အမှား: { $cause }
 
 journal.cli.reprocess.record.mismatch = နေ့စဉ် လုပ်ငန်းအဆင့် အချက်အလက် ပုံစံမှားနေသည်: { $path } တွင် အထောက်အထား မကိုက်ပါ။ { $expected } အစား { $found } တွေ့သည်
 
-journal.cli.reprocess.retry.accepted = ဒီနေ့စဉ်ရလဒ်ကို လက်ခံပြီးသား ဖြစ်သည်
+journal.cli.reprocess.retry.accepted = ဤနေ့စဉ်ရလဒ်ကို လက်ခံပြီးသား ဖြစ်သည်
 
 journal.cli.reprocess.retry.disabled = နေ့စဉ် သတ်မှတ်လုပ်ငန်းကို ပိတ်ထားပြီး ဖြစ်သည်
 
@@ -1506,7 +1506,7 @@ journal.cli.reprocess.retry.no.longer.held = အဆင့်ကို ဆို�
 
 journal.cli.reprocess.retry.not.daily = နေ့စဉ်အလုပ် မဟုတ်ပါ
 
-journal.cli.reprocess.retry.state = ယခုအခြေအနေကို မဖြေရှင်းမချင်း ဒီနေ့စဉ်အဆင့်ကို ပြန်စမ်း၍မရပါ
+journal.cli.reprocess.retry.state = ယခုအခြေအနေကို မဖြေရှင်းမချင်း ဤနေ့စဉ်အဆင့်ကို ပြန်စမ်း၍မရပါ
 
 journal.cli.reprocess.schedule.lookback = နေ့စဉ် အချိန်ဇယား ပြန်ကြည့်ကာလသည် { $range } ဘောင်ကျော်နေသည်
 
@@ -1570,39 +1570,39 @@ journal.cli.retention.recovery.activity.binding = ဂျာနယ်ကို �
 
 journal.cli.retention.recovery.activity.busy = ဂျာနယ်က အခြားအလုပ် လုပ်နေသည်
 
-journal.cli.retention.recovery.activity.hold = ဒီဖယ်ရှားမှုကို မဆက်မီ အခြားဂျာနယ် အလုပ်တစ်ခုကို စစ်ဆေးရန်လိုသည်
+journal.cli.retention.recovery.activity.hold = ဤဖယ်ရှားမှုကို မဆက်မီ အခြားဂျာနယ် အလုပ်တစ်ခုကို စစ်ဆေးရန်လိုသည်
 
-journal.cli.retention.recovery.activity.reserved = ဒီနေရာကို ဂျာနယ်အလုပ်အတွက် ချန်ထားသဖြင့် ဖယ်ရှား၍မရပါ
+journal.cli.retention.recovery.activity.reserved = ဤနေရာကို ဂျာနယ်အလုပ်အတွက် ချန်ထားသဖြင့် ဖယ်ရှား၍မရပါ
 
 journal.cli.retention.recovery.path.directory = အသံဖိုင် ရှိရမည့်နေရာတွင် ဖိုင်တွဲရှိနေသည်
 
-journal.cli.retention.recovery.path.invalid = ဒီနေရာသည် ဂျာနယ်ထဲရှိ ဖိုင်တစ်ခုကို မညွှန်းပါ
+journal.cli.retention.recovery.path.invalid = ဤနေရာသည် ဂျာနယ်ထဲရှိ ဖိုင်တစ်ခုကို မညွှန်းပါ
 
-journal.cli.retention.recovery.path.outside = ဂျာနယ်ထဲတွင် မရှိသဖြင့် ဒီနေရာကို မပြောင်းထားပါ
+journal.cli.retention.recovery.path.outside = ဂျာနယ်ထဲတွင် မရှိသဖြင့် ဤနေရာကို မပြောင်းထားပါ
 
 journal.cli.retention.recovery.path.permission = ဖိုင်ကို ဖတ်၍မရ သို့မဟုတ် ဖယ်ရှား၍မရပါ။ များသောအားဖြင့် ခွင့်ပြုချက် ပြဿနာကြောင့် ဖြစ်သည်
 
 journal.cli.retention.recovery.path.unavailable = ဖိုင်ကို ဖယ်ရှား၍မရပါ၊ ဂျာနယ်ကို မပြောင်းထားပါ
 
-journal.cli.retention.recovery.record.prepare = ဒီဖယ်ရှားမှုအတွက် အချက်အလက် ပြင်ဆင်၍မရပါ
+journal.cli.retention.recovery.record.prepare = ဤဖယ်ရှားမှုအတွက် အချက်အလက် ပြင်ဆင်၍မရပါ
 
-journal.cli.retention.recovery.record.write = ဒီဖယ်ရှားမှုအတွက် အချက်အလက် ရေး၍မရပါ
+journal.cli.retention.recovery.record.write = ဤဖယ်ရှားမှုအတွက် အချက်အလက် ရေး၍မရပါ
 
-journal.cli.retention.recovery.segment.busy = အခြားပရိုဆက်စ်က ဒီအပိုင်းကို လုပ်ဆောင်နေသည်
+journal.cli.retention.recovery.segment.busy = အခြားပရိုဆက်စ်က ဤအပိုင်းကို လုပ်ဆောင်နေသည်
 
-journal.cli.retention.recovery.segment.gone = ဒီအပိုင်းကို ဖယ်ရှားပြီး ဖြစ်သည်
+journal.cli.retention.recovery.segment.gone = ဤအပိုင်းကို ဖယ်ရှားပြီး ဖြစ်သည်
 
 journal.cli.retention.recovery.segment.live.occupied = အပိုင်း၏ မူလနေရာတွင် အသစ်ရေးထားသဖြင့် ထပ်မရေးဘဲ အဟောင်းကို သီးသန့်ထားသည်
 
-journal.cli.retention.recovery.segment.missing = ဂျာနယ်ထဲတွင် ဒီအပိုင်း မရှိပါ
+journal.cli.retention.recovery.segment.missing = ဂျာနယ်ထဲတွင် ဤအပိုင်း မရှိပါ
 
-journal.cli.retention.recovery.segment.staged = ဒီအပိုင်းကို ဖယ်ရှားနေဆဲဖြစ်ပြီး သီးသန့်ထားသည်။ ပြီးသည်အထိ အခြားအပိုင်းများနှင့်အတူ မပြပါ
+journal.cli.retention.recovery.segment.staged = ဤအပိုင်းကို ဖယ်ရှားနေဆဲဖြစ်ပြီး သီးသန့်ထားသည်။ ပြီးသည်အထိ အခြားအပိုင်းများနှင့်အတူ မပြပါ
 
 journal.cli.retention.recovery.segment.unconfirmed = ဖယ်ရှားပြီးကြောင်း အတည်မပြုနိုင်သေးသဖြင့် ဖယ်ရှားပြီးဟု မပြပါ
 
-journal.cli.retention.recovery.segment.unfinished = ဒီအပိုင်းကို အရင်ဖယ်ရှားခဲ့စဉ် မပြီးခဲ့ပါ။ ထပ်မစမ်းမီ အခြေအနေကို စစ်ဆေးရန်လိုသည်
+journal.cli.retention.recovery.segment.unfinished = ဤအပိုင်းကို ယခင်ဖယ်ရှားခဲ့စဉ် မပြီးခဲ့ပါ။ ထပ်မစမ်းမီ အခြေအနေကို စစ်ဆေးရန်လိုသည်
 
-journal.cli.retention.removal.uncertain = ဖျက်ခြင်းကို အပြီးမလုပ်နိုင်ပါ သို့မဟုတ် ပြီးကြောင်း အတည်မပြုနိုင်ပါ။ ပြန်လည်ထိန်းသိမ်းရန် လိုသည်။
+journal.cli.retention.removal.uncertain = ဖျက်ခြင်း မပြီးဆုံးပါ သို့မဟုတ် အတည်မပြုနိုင်ပါ။ ပြန်စစ်ဖြေရှင်းရန် လိုသည်။
 
 journal.cli.schedule.cell.disabled = ပိတ်ထားသည်
 
@@ -1714,21 +1714,21 @@ journal.cli.segment.check.previous.missing = ရှေ့အပိုင်း {
 
 journal.cli.segment.day.empty = ရက် { $day } အတွက် အပိုင်း မတွေ့ပါ
 
-journal.cli.segment.guard.activity = ဒီပြောင်းလဲမှုကို မဆက်မီ အခြားဂျာနယ် အလုပ်တစ်ခုကို စစ်ဆေးရန်လိုသည်
+journal.cli.segment.guard.activity = ဤပြောင်းလဲမှုကို မဆက်မီ အခြားဂျာနယ် အလုပ်တစ်ခုကို စစ်ဆေးရန်လိုသည်
 
-journal.cli.segment.guard.binding = ဂျာနယ်ကို စစ်၍မရသဖြင့် ဒီပြောင်းလဲမှုကို ဆိုင်းထားသည်
+journal.cli.segment.guard.binding = ဂျာနယ်ကို စစ်၍မရသဖြင့် ဤပြောင်းလဲမှုကို ဆိုင်းထားသည်
 
-journal.cli.segment.guard.reserved = ဒီနေရာကို ဂျာနယ်အလုပ်အတွက် ချန်ထားသဖြင့် ပြောင်း၍မရပါ
+journal.cli.segment.guard.reserved = ဤနေရာကို ဂျာနယ်အလုပ်အတွက် ချန်ထားသဖြင့် ပြောင်း၍မရပါ
 
-journal.cli.segment.help.inspect = usage: { $syntax }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_3 }အပိုင်း ဖိုင်လမ်းကြောင်း: { $example_path } (ဥပမာ{ $break }{ $syntax_line_4 }{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_7 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $break }{ $option_8 }{ $json_format } ဖြင့် ထုတ်ပါ
+journal.cli.segment.help.inspect = usage: { $syntax }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_3 }အပိုင်း ဖိုင်လမ်းကြောင်း: { $example_path } (ဥပမာ{ $break }{ $syntax_line_4 }{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_7 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $break }{ $option_8 }{ $json_format } ဖြင့် ထုတ်ပါ
 
-journal.cli.segment.help.list = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_5 }{ $day_format } ပုံစံဖြင့် ရက်{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_8 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $break }{ $option_9 }သတ်မှတ် ဆက်တိုက်ဝင်လာသည့် ဒေတာကိုသာ ပြပါ{ $break }{ $option_10 }{ $json_format } ဖြင့် ထုတ်ပါ
+journal.cli.segment.help.list = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_5 }{ $day_format } ပုံစံဖြင့် ရက်{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_8 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $break }{ $option_9 }သတ်မှတ် ဆက်တိုက်ဝင်လာသည့် ဒေတာကိုသာ ပြပါ{ $break }{ $option_10 }{ $json_format } ဖြင့် ထုတ်ပါ
 
-journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_6 }အပိုင်း ဖိုင်လမ်းကြောင်း: { $example_path } (ဥပမာ{ $break }{ $syntax_line_7 }{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_10 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $break }{ $option_11 }ရွှေ့မည့်ရက် ({ $day_format }){ $break }{ $option_12 }မူလကြာချိန်အတိုင်း အချိန်အသစ် ({ $time_format }){ $break }{ $option_13 }ဘာမျှ မပြောင်းဘဲ အစီအစဉ်ကို ပြပါ{ $break }{ $option_14 }လုပ်ဆောင်နေမှု အသေးစိတ်ကို ပြပါ
+journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_6 }အပိုင်း ဖိုင်လမ်းကြောင်း: { $example_path } (ဥပမာ{ $break }{ $syntax_line_7 }{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_10 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $break }{ $option_11 }ရွှေ့မည့်ရက် ({ $day_format }){ $break }{ $option_12 }မူလကြာချိန်အတိုင်း အချိန်အသစ် ({ $time_format }){ $break }{ $option_13 }ဘာမျှ မပြောင်းဘဲ အစီအစဉ်ကို ပြပါ{ $break }{ $option_14 }လုပ်ဆောင်နေမှု အသေးစိတ်ကို ပြပါ
 
-journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ဂျာနယ် အပိုင်းများကို စစ်ဆေးပြီး စီမံပါ{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }ရက်တစ်ရက်၏ အပိုင်းများကို စာရင်းပြပါ{ $break }{ $option_7 }အပိုင်း၏ ဆက်စပ်အချက်အလက်ကို ပြပါ{ $break }{ $option_8 }အပိုင်း ပြည့်စုံမှန်ကန်မှုကို စစ်ပါ{ $break }{ $option_9 }အပိုင်းကို အခြားရက် သို့မဟုတ် အချိန်သို့ ရွှေ့ပါ{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $break }{ $option_13 }အသေးစိတ် ရလဒ်ပြပါ{ $break }{ $option_14 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
+journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ဂျာနယ် အပိုင်းများကို စစ်ဆေးပြီး စီမံပါ{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }ရက်တစ်ရက်၏ အပိုင်းများကို စာရင်းပြပါ{ $break }{ $option_7 }အပိုင်း၏ ဆက်စပ်အချက်အလက်ကို ပြပါ{ $break }{ $option_8 }အပိုင်း ပြည့်စုံမှန်ကန်မှုကို စစ်ပါ{ $break }{ $option_9 }အပိုင်းကို အခြားရက် သို့မဟုတ် အချိန်သို့ ရွှေ့ပါ{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $break }{ $option_13 }အသေးစိတ် ရလဒ်ပြပါ{ $break }{ $option_14 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
-journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_4 }အပိုင်း ဖိုင်လမ်းကြောင်း: { $example_path }{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_7 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $break }{ $option_8 }ရက်တစ်ရက်၏ အပိုင်းအားလုံးကို အတည်ပြုပါ{ $break }{ $option_9 }{ $json_format } ဖြင့် ထုတ်ပါ
+journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $option_4 }အပိုင်း ဖိုင်လမ်းကြောင်း: { $example_path }{ $break }{ $break }ရွေးချယ်စရာများ:{ $break }{ $option_7 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $break }{ $option_8 }ရက်တစ်ရက်၏ အပိုင်းအားလုံးကို အတည်ပြုပါ{ $break }{ $option_9 }{ $json_format } ဖြင့် ထုတ်ပါ
 
 journal.cli.segment.identity.default = အပိုင်းစာရင်း မပြပါ: အမည်ပေးထားသည့် ဆက်တိုက်ဝင်လာသည့် ဒေတာ ဖိုင်လမ်းညွှန် "{ $default_stream }" ကို အချက်အလက် ID အဖြစ် ရေး၍မရပါ: { $path }
 
@@ -1818,7 +1818,7 @@ journal.cli.segment.move.events.rewritten = { $quantity ->
    *[other] { $event_file } တွင် စာကြောင်း { $count } ကြောင်း ပြန်ရေးပြီး (day: { $source_day }->{ $destination_day }, segment: { $source }->{ $destination })
 }
 
-journal.cli.segment.move.exists = အပိုင်း { $segment } ကို { $day }/{ $stream } တွင် ရှိပြီးသားဖြစ်သည်။ အခြားအချိန် သတ်မှတ်ရန် { $to_time_flag } ကို သုံးပါ။
+journal.cli.segment.move.exists = အပိုင်း { $segment } သည် { $day }/{ $stream } တွင် ရှိပြီးသားဖြစ်သည်။ အခြားအချိန် သတ်မှတ်ရန် { $to_time_flag } ကို သုံးပါ။
 
 journal.cli.segment.move.fail.ambiguous = { $quantity ->
    *[other] အဆင့် 3 ရွှေ့ပြီးနောက် ဆက်လာသည့်အပိုင်း ပြင်မှု မကိုက်ပါ: အစဉ်ဆက် မရှင်းပါ၊ ဆက်လာသည့်အပိုင်း { $count } ပိုင်း မပြင်ရသေးပါ
@@ -1860,7 +1860,7 @@ journal.cli.segment.move.plan.index = အညွှန်းအစုများ
 
 journal.cli.segment.move.plan.index.error = အညွှန်းဖတ်ရာတွင် အမှား: { $error } (ဖျက်ပြီး အညွှန်းပြန်သွင်းရန် ကြိုးစားမည်၊ လုပ်ဆောင်ရန်: { $index_command })
 
-journal.cli.segment.move.plan.markers = စနစ်ကျန်းမာရေး အမှတ်အသားများ: { $source_day }, { $destination_day }
+journal.cli.segment.move.plan.markers = စနစ်ကျန်းမာရေး အမှတ်အသားများ: { $source_day }၊ { $destination_day }
 
 journal.cli.segment.move.plan.successor = ပြင်မည့် ဆက်လာသည့်အပိုင်း: { $path }
 
@@ -1914,7 +1914,7 @@ journal.cli.share.facets = ကဏ္ဍများကို စာရင်း�
 
 journal.cli.share.failure = { $command }: { $detail }
 
-journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }မှတ်သားထားသည့် အရာ ID သို့မဟုတ် လူတစ်ဦး၏ သီးခြားအမည် သို့မဟုတ် အခြားခေါ်အမည်{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ဖတ်မည့်ရက်{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }ဒီကဏ္ဍတစ်ခုတည်း (မူလ: ကဏ္ဍအားလုံး)
+journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }မှတ်သားထားသည့် အရာ ID သို့မဟုတ် လူတစ်ဦး၏ သီးခြားအမည် သို့မဟုတ် အခြားခေါ်အမည်{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }ဖတ်မည့်ရက်{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }ဤကဏ္ဍတစ်ခုတည်း (မူလ: ကဏ္ဍအားလုံး)
 
 journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }မှတ်သားထားသည့် အရာ ID သို့မဟုတ် လူတစ်ဦး၏ သီးခြားအမည် သို့မဟုတ် အခြားခေါ်အမည်{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }လုပ်ဆောင်ချက်၏ ရက်{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }လုပ်ဆောင်ချက်၏ ကဏ္ဍ{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }လုပ်ဆောင်ချက် ID
 
@@ -1968,7 +1968,7 @@ journal.cli.share.provider.matching = { $entity } အတွက် { $facet }/{ $
 
 journal.cli.share.provider.model.unconfigured = မော်ဒယ် မရွေးရသေးပါ။ စဉ်းစားမှုစာမျက်နှာတွင် တစ်ခုရွေးပါ။
 
-journal.cli.share.provider.person.absent = ဒီဂျာနယ်တွင် '{ $query }' အမည်ရှိသူ မရှိပါ
+journal.cli.share.provider.person.absent = ဤဂျာနယ်တွင် '{ $query }' အမည်ရှိသူ မရှိပါ
 
 journal.cli.share.provider.person.ambiguous = '{ $query }' သည် လူတစ်ဦးထက်ပို၍ ညွှန်းသည် ({ $people })၊ မှတ်သားထားသည့် အရာ ID ကို သုံးပါ
 
@@ -2061,7 +2061,7 @@ journal.cli.social.failed = အပြီး မလုပ်နိုင်ပါ
 journal.cli.social.follow.done = { $sharer } မျှဝေသည့် space ကို လိုက်ကြည့်နေသည်။
 
 journal.cli.social.receive.added = { $activity_quantity ->
-   *[other] { $sharer } က လုပ်ဆောင်ချက်အသစ် { $activities } ခု မျှဝေသည်။
+   *[other] { $sharer } က သင့်ထံ လုပ်ဆောင်ချက်အသစ် { $activities } ခု မျှဝေသည်။
 }
 
 journal.cli.social.receive.failed = { $sharer } မျှဝေထားသည့် space ကို ဖတ်၍မရပါ: { $detail }
@@ -2075,12 +2075,12 @@ journal.cli.social.receive.removed = { $activity_quantity ->
 }
 
 journal.cli.social.receive.updated = { $activity_quantity ->
-   *[other] { $sharer } က မျှဝေခဲ့သည့် လုပ်ဆောင်ချက် { $activities } ခုကို မွမ်းမံသည်။
+   *[other] { $sharer } က သင့်ထံ မျှဝေခဲ့သည့် လုပ်ဆောင်ချက် { $activities } ခုကို မွမ်းမံသည်။
 }
 
 journal.cli.social.resolve.done = { $account } သည် { $did } ဖြစ်ပြီး { $host } တွင် ထားသည်။
 
-journal.cli.social.share.done = "{ $title }" ကို မျှဝေပြီး။ သူတို့၏ ဂျာနယ်များက လိုက်ကြည့်နိုင်ရန် မျှဝေထားသူများထံ ဒီ space လိပ်စာကို ပို့ပါ:{ $line_break }{ $space }
+journal.cli.social.share.done = "{ $title }" ကို မျှဝေပြီး။ သူတို့၏ ဂျာနယ်များက လိုက်ကြည့်နိုင်ရန် မျှဝေထားသူများထံ ဤ space လိပ်စာကို ပို့ပါ:{ $line_break }{ $space }
 
 journal.cli.social.signed.out = ဝင်မထားပါ။ { $sign_in } ဖြင့် စတင်ပါ
 
@@ -2090,12 +2090,12 @@ journal.cli.social.signin.done = { $account } အဖြစ် ဝင်ရော
 
 journal.cli.social.signin.expired = ဝင်ရောက်ခြင်းကို အချိန်မီ မပြီးပါ။ အစမှ စတင်ရန် ပြန်လုပ်ပါ။
 
-journal.cli.social.signin.open = ဝင်ရောက်ရန် ဘရောက်ဇာတွင် ဒီလိပ်စာကို ဖွင့်ပါ:{ $line_break }{ $address }
+journal.cli.social.signin.open = ဝင်ရောက်ရန် ဘရောက်ဇာတွင် ဤလိပ်စာကို ဖွင့်ပါ:{ $line_break }{ $address }
 
 journal.cli.social.status.account = { $host } တွင် { $account } အဖြစ် ဝင်ထားသည်။
 
 journal.cli.social.status.memories = { $memory_quantity ->
-   *[other] မျှဝေခံရသည့် လုပ်ဆောင်ချက် { $memories } ခုကို သိမ်းထားသည်။
+   *[other] သင့်ထံ မျှဝေထားသည့် လုပ်ဆောင်ချက် { $memories } ခုကို သိမ်းထားသည်။
 }
 
 journal.cli.social.status.shares = { $share_quantity ->
@@ -2116,9 +2116,9 @@ journal.cli.social.sync.updated = { $activity_quantity ->
    *[other] မျှဝေထားသည့် လုပ်ဆောင်ချက် { $activities } ခု မွမ်းမံပြီး။
 }
 
-journal.cli.social.unshare.done = ဒီလုပ်ဆောင်ချက်ကို မျှဝေမှု ရပ်ပြီး၊ မျှဝေခဲ့သော space အားလုံးမှ ဖယ်ရှားပြီး ဖြစ်သည်။
+journal.cli.social.unshare.done = ထိုလုပ်ဆောင်ချက်ကို မျှဝေမှု ရပ်ပြီး၊ မျှဝေခဲ့သော space အားလုံးမှ ဖယ်ရှားပြီး ဖြစ်သည်။
 
-journal.cli.social.unshare.unknown = ဒီလုပ်ဆောင်ချက်ကို မျှဝေမထားပါ။
+journal.cli.social.unshare.unknown = ထိုလုပ်ဆောင်ချက်ကို မျှဝေမထားပါ။
 
 journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }ဂျာနယ်မှ လုပ်ဆောင်ချက်တစ်ခုကို ကိုယ်ပိုင် atproto အကောင့်ရှိ space မှတစ်ဆင့် ရွေးထားသူများနှင့် မျှဝေပါ။ အခြားသူများ မျှဝေသည့် space များကို လိုက်ကြည့်ပါ။ သူတို့မျှဝေသမျှကို ကိုယ်ပိုင် အမှတ်တရများနှင့် သီးခြားစီ ဂျာနယ်က သိမ်းထားသည်။ ဖွံ့ဖြိုးရေး build များတွင်သာ သုံးနိုင်သည်။
 
@@ -2154,7 +2154,7 @@ journal.cli.speakers.pool.error.write = ရွေးစရာအစုကို 
 
 journal.cli.speakers.pool.refusal.days.unreadable = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: ဂျာနယ်ရှိ ရက်များကို စာရင်းမပြနိုင်ပါ
 
-journal.cli.speakers.pool.refusal.format.unsupported = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: ဒီဗားရှင်းဖြင့် လက်ရှိ အသံစာရင်းပုံစံထဲ ထပ်ထည့်၍မရပါ
+journal.cli.speakers.pool.refusal.format.unsupported = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: ဤဗားရှင်းဖြင့် လက်ရှိ အသံစာရင်းပုံစံထဲ ထပ်ထည့်၍မရပါ
 
 journal.cli.speakers.pool.refusal.lock.timeout = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: အသံစာရင်း သော့ခတ်ရန် အချိန်ကုန်သွားသည်
 
@@ -2168,7 +2168,7 @@ journal.cli.speakers.pool.refusal.pool.write.failed.kept = အသံစာရင
 
 journal.cli.speakers.pool.refusal.progress.invalid = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: တိုးတက်ချက်ဖိုင် မမှန်ပါ။ ဂျာနယ်မှ awareness/speaker_candidates_backfill.json ကို ဖယ်ရှားလျှင် ဖြည့်စွက်မှုကို လုံခြုံစွာ ပြန်စသည်
 
-journal.cli.speakers.pool.refusal.progress.unreadable = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: ဖြည့်စွက်မှု တိုးတက်ချက်ဖိုင် ဖတ်၍မရပါ။ ဂျာနယ်ထဲရှိ awareness ဖိုင်တွဲကို ဖတ်နိုင်ကြောင်း စစ်ပါ။
+journal.cli.speakers.pool.refusal.progress.unreadable = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: ဖြည့်စွက်မှု တိုးတက်ချက်ဖိုင် ဖတ်၍မရပါ။ ဂျာနယ်ထဲရှိ awareness ဖိုင်တွဲကို ဖတ်နိုင်ကြောင်း စစ်ပါ
 
 journal.cli.speakers.pool.refusal.progress.write.failed = အသံစာရင်း ဖြည့်စွက်မှုကို လက်မခံပါ: ဖြည့်စွက်မှု တိုးတက်ချက်ဖိုင် ရေး၍မရပါ
 
@@ -2200,13 +2200,13 @@ journal.cli.stats.day.cache = ရက် { $day } အတွက် ယာယီမ
 
 journal.cli.stats.enumerate = ဂျာနယ်ရှိ ရက်များ စာရင်းပြုရာတွင် အမှား: { $error }
 
-journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } ဂျာနယ်ကို စစ်ပြီး စာရင်းအင်း ထုတ်ပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }ရက်အလိုက် ယာယီသိမ်းခြင်း ပိတ်ပါ (ရက်အားလုံး ပြန်စစ်မည်){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
+journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } ဂျာနယ်ကို စစ်ပြီး စာရင်းအင်း ထုတ်ပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $no_cache_option }{ $gap_5 }ရက်အလိုက် ယာယီသိမ်းခြင်း ပိတ်ပါ (ရက်အားလုံး ပြန်စစ်မည်){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
 journal.cli.stats.overrides = စာရင်းအင်း အတည်ပြုချက် မအောင်မြင်ပါ: { $path } ရှိ သတ်မှတ်လုပ်ငန်း အစားထိုး သတ်မှတ်ချက်များ မဖတ်နိုင်ပါ
 
-journal.cli.stats.publication.durable = ထုတ်ပြန်ပြီး၊ ဆက်တည်ရှိမည်ကို မသေချာပါ: { $source }
+journal.cli.stats.publication.durable = ထုတ်ပြန်ပြီး၊ ဒစ်ခ်တွင် တည်မြဲမှု မသေချာပါ: { $source }
 
-journal.cli.stats.publication.observed = ထုတ်ပြန်ပြီး၊ မြင်ရပြီလား မသေချာပါ: { $source }
+journal.cli.stats.publication.observed = ထုတ်ပြန်ပြီး၊ တည်ရှိမှု အတည်မပြုနိုင်သေးပါ: { $source }
 
 journal.cli.stats.roots = journal-stats မအောင်မြင်ပါ: { $error }
 
@@ -2244,7 +2244,7 @@ journal.cli.streams.header.sequence = အစဉ်
 
 journal.cli.streams.header.type = အမျိုးအစား
 
-journal.cli.streams.help = usage: { $syntax }{ $paragraph }ဆက်တိုက်ဝင်လာသည့် ဒေတာ၏ အထောက်အထားကို စစ်ဆေးပြီး စီမံပါ{ $paragraph }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $indent }{ $name_input }{ $name_space }စစ်မည့် ဆက်တိုက်ဝင်လာသည့် ဒေတာအမည် (အားလုံးပြရန် ချန်ထားပါ){ $paragraph }ရွေးချယ်စရာများ:{ $break }{ $indent }{ $help_input }{ $help_space }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }အပိုင်းတိုင်း၏ အမှတ်အသားမှ ဆက်တိုက်ဝင်လာသည့် ဒေတာ အခြေအနေကို ပြန်တည်ဆောက်ပါ{ $break }{ $indent }{ $verbose_input }{ $verbose_space }အသေးစိတ် ရလဒ်ပြပါ{ $break }{ $indent }{ $debug_input }{ $debug_space }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
+journal.cli.streams.help = usage: { $syntax }{ $paragraph }ဆက်တိုက်ဝင်လာသည့် ဒေတာ၏ အထောက်အထားကို စစ်ဆေးပြီး စီမံပါ{ $paragraph }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $break }{ $indent }{ $name_input }{ $name_space }စစ်မည့် ဆက်တိုက်ဝင်လာသည့် ဒေတာအမည် (အားလုံးပြရန် ချန်ထားပါ){ $paragraph }ရွေးချယ်စရာများ:{ $break }{ $indent }{ $help_input }{ $help_space }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }အပိုင်းတိုင်း၏ အမှတ်အသားမှ ဆက်တိုက်ဝင်လာသည့် ဒေတာ အခြေအနေကို ပြန်တည်ဆောက်ပါ{ $break }{ $indent }{ $verbose_input }{ $verbose_space }အသေးစိတ် ရလဒ်ပြပါ{ $break }{ $indent }{ $debug_input }{ $debug_space }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
 journal.cli.streams.inspect.malformed = ဆက်တိုက်ဝင်လာသည့် ဒေတာ { $path } ကို မဖတ်နိုင်ပါ: သိမ်းထားသည့် အချက်အလက် ပုံစံမှားနေသည်
 
@@ -2394,7 +2394,7 @@ journal.cli.talent.daily.owner.alias.claimed = မကိုက်ညီမှု
 
 journal.cli.talent.daily.owner.alias.target.detached = မကိုက်ညီမှု: အခြားခေါ်အမည် ညွှန်းသောအရာကို ဆက်စပ်မထားတော့ပါ
 
-journal.cli.talent.daily.owner.identity.blocked.facet = မကိုက်ညီမှု: အတည်ပြုရန် တင်ထားသော အမည်ကို ဒီကဏ္ဍတွင် ဝှက်ထားသည်
+journal.cli.talent.daily.owner.identity.blocked.facet = မကိုက်ညီမှု: အတည်ပြုရန် တင်ထားသော အမည်ကို ဤကဏ္ဍတွင် ဝှက်ထားသည်
 
 journal.cli.talent.daily.owner.identity.blocked.hidden = မကိုက်ညီမှု: မှတ်သားထားသည့် အရာကို ဝှက်ထားသဖြင့် ၎င်း၏ အမည်များ မပြောင်းပါ
 
@@ -2408,7 +2408,7 @@ journal.cli.talent.daily.owner.identity.disappeared = မကိုက်ညီ�
 
 journal.cli.talent.daily.owner.identity.map.group.lost = မကိုက်ညီမှု: အတည်ပြုရန် တင်ထားသည့် { $name } သည် အထောက်အထားမြေပုံ အုပ်စု ပျောက်သွားသော { $directory } နှင့် ကိုက်နေသည်
 
-journal.cli.talent.daily.owner.identity.merged = မကိုက်ညီမှု: ပြင်ဆင်ပြီးနောက် အတည်ပြုရန် တင်ထားသော အထောက်အထားကို အခြားတစ်ခုထဲ ပေါင်းစည်းထားသည်
+journal.cli.talent.daily.owner.identity.merged = မကိုက်ညီမှု: ပြင်ဆင်ပြီးနောက် အတည်ပြုရန် တင်ထားသော အထောက်အထားကို အခြားတစ်ခုထဲ ပေါင်းထားသည်
 
 journal.cli.talent.daily.owner.identity.moved = မကိုက်ညီမှု: ပြင်ဆင်ပြီးနောက် အတည်ပြုရန် တင်ထားသော အထောက်အထား ရွှေ့သွားသည်
 
@@ -2426,11 +2426,11 @@ journal.cli.talent.daily.owner.owning.facet.changed.invalid = မကိုက်
 
 journal.cli.talent.daily.owner.owning.facet.changed.replaced = မကိုက်ညီမှု: ပြင်ဆင်ပြီးနောက် သက်ဆိုင်ရာ ကဏ္ဍကို အစားထိုးထားသည်
 
-journal.cli.talent.daily.owner.principal.grant.refused.exists = မကိုက်ညီမှု: ဂျာနယ် ပိုင်ရှင် ရှိပြီးသားဖြစ်၍ ဒီလူကို ပိုင်ရှင်ဟု မမှတ်ပါ
+journal.cli.talent.daily.owner.principal.grant.refused.exists = မကိုက်ညီမှု: ဂျာနယ် ပိုင်ရှင် ရှိပြီးသားဖြစ်၍ ဤသူကို ပိုင်ရှင်ဟု မမှတ်ပါ
 
-journal.cli.talent.daily.owner.principal.grant.refused.name = မကိုက်ညီမှု: သတ်မှတ်ထားသော ပိုင်ရှင်အမည်သည် ဒီလူနှင့် မကိုက်တော့ပါ
+journal.cli.talent.daily.owner.principal.grant.refused.name = မကိုက်ညီမှု: သတ်မှတ်ထားသော ပိုင်ရှင်အမည်သည် ဤသူနှင့် မကိုက်တော့ပါ
 
-journal.cli.talent.daily.owner.principal.settings = ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရသဖြင့် ဒီလူကို ပိုင်ရှင်ဟု မမှတ်ခဲ့ပါ
+journal.cli.talent.daily.owner.principal.settings = ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရသဖြင့် ဤသူကို ပိုင်ရှင်ဟု မမှတ်ခဲ့ပါ
 
 journal.cli.talent.daily.owner.promoted.entity.blocked.hidden = မကိုက်ညီမှု: အတည်ပြုရန် တင်ထားသော မှတ်သားထားသည့် အရာကို ဝှက်ထားသည်
 
@@ -2500,7 +2500,7 @@ journal.cli.talent.daily.validation.merges = အတည်ပြုစစ်ဆ�
 
 journal.cli.talent.daily.validation.observer = အတည်ပြုစစ်ဆေးမှု: entities:entity_observer အတွက် entities array လိုသည်
 
-journal.cli.talent.daily.validation.promotions = အတည်ပြုစစ်ဆေးမှု: အကြံပြုချက် entities သည် array ဖြစ်ရမည်
+journal.cli.talent.daily.validation.promotions = အတည်ပြုစစ်ဆေးမှု: ပြန်စစ်မှု promotions သည် array ဖြစ်ရမည်
 
 journal.cli.talent.daily.validation.suggest = အတည်ပြုစစ်ဆေးမှု: အကြံပြုချက် entities သည် array ဖြစ်ရမည်
 
@@ -2550,17 +2550,17 @@ journal.cli.talent.floor.mismatch = { $entries ->
     }
 }
 
-journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        အချိန်ဇယား အမျိုးအစားအလိုက် စစ်ထုတ်ပါ{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        မူလရင်းမြစ်အလိုက် စစ်ထုတ်ပါ{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }ပိတ်ထားသည့် မော်ဒယ်ညွှန်ကြားချက်များပါ ပြပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } ဖြင့် ထုတ်ပါ
+journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        အချိန်ဇယား အမျိုးအစားအလိုက် စစ်ထုတ်ပါ{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        မူလရင်းမြစ်အလိုက် စစ်ထုတ်ပါ{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }ပိတ်ထားသည့် မော်ဒယ်ညွှန်ကြားချက်များပါ ပြပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } ဖြင့် ထုတ်ပါ
 
-journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $id }အေးဂျင့် ID{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }မူရင်း { $jsonl } ထုတ်ပါ{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }ဖြစ်ရပ်အသေးစိတ်ကို ချဲ့ပြပါ
+journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $id }အေးဂျင့် ID{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }မူရင်း { $jsonl } ထုတ်ပါ{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }ဖြစ်ရပ်အသေးစိတ်ကို ချဲ့ပြပါ
 
-journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $agent }သတ်မှတ် အေးဂျင့်ကိုသာ ပြပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        ပြမည့် လုပ်ဆောင်မှု အကြိမ်ရေ (မူလ: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ဒီရက်၏ လုပ်ဆောင်မှုများသာ ပြပါ{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }နေ့စဉ် စီစဉ်ထားသည့် လုပ်ဆောင်မှုများသာ ပြပါ{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }အမှားရှိသည့် လုပ်ဆောင်မှုများသာ ပြပါ{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }အုပ်စုလိုက် အနှစ်ချုပ် ပြပါ
+journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $agent }သတ်မှတ် အေးဂျင့်ကိုသာ ပြပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        ပြမည့် လုပ်ဆောင်မှု အကြိမ်ရေ (မူလ: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ဤရက်၏ လုပ်ဆောင်မှုများသာ ပြပါ{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }နေ့စဉ် စီစဉ်ထားသည့် လုပ်ဆောင်မှုများသာ ပြပါ{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }အမှားရှိသည့် လုပ်ဆောင်မှုများသာ ပြပါ{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }အုပ်စုလိုက် အနှစ်ချုပ် ပြပါ
 
-journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }လုပ်ဆောင်ချက် သတ်မှတ်လုပ်ငန်း ဖတ်သည့်ရင်းမြစ်မှ စာပိုဒ်များကို အတိအကျ ကူးပါ။{ $line_break }ရင်းမြစ်အပိုင်း တိုလျှင် မော်ဒယ်ကို မခေါ်ဘဲ အပြည့်ယူသည်။ ရှည်လျှင်{ $line_break }ကူးမည့်စာကို ရွေးရန် မော်ဒယ်ကို တစ်ကြိမ်ခေါ်သည်။ ဂျာနယ်ထဲသို့ စာပိုဒ် မရေးပါ။{ $line_break }မော်ဒယ်ခေါ်မှု၏ သုံးစွဲမှုကို အခြားခေါ်မှုများကဲ့သို့ မှတ်ထားသည်။{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $name }work သို့မဟုတ် conversation ကဲ့သို့ လုပ်ဆောင်ချက် သတ်မှတ်လုပ်ငန်းအမည်{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }စာပိုဒ်စာတမ်းကို { $json } ဖြင့် ထုတ်ပါ{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }လုပ်ဆောင်ချက်၏ ရက်{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }လုပ်ဆောင်ချက်၏ ကဏ္ဍ{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }လုပ်ဆောင်ချက် ID
+journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }လုပ်ဆောင်ချက် သတ်မှတ်လုပ်ငန်း ဖတ်သည့်ရင်းမြစ်မှ စာပိုဒ်များကို အတိအကျ ကူးပါ။{ $line_break }ရင်းမြစ်အပိုင်း တိုလျှင် မော်ဒယ်ကို မခေါ်ဘဲ အပြည့်ယူသည်။ ရှည်လျှင်{ $line_break }ကူးမည့်စာကို ရွေးရန် မော်ဒယ်ကို တစ်ကြိမ်ခေါ်သည်။ ဂျာနယ်ထဲသို့ စာပိုဒ် မရေးပါ။{ $line_break }မော်ဒယ်ခေါ်မှု၏ သုံးစွဲမှုကို အခြားခေါ်မှုများကဲ့သို့ မှတ်ထားသည်။{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $name }work သို့မဟုတ် conversation ကဲ့သို့ လုပ်ဆောင်ချက် သတ်မှတ်လုပ်ငန်းအမည်{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }စာပိုဒ်စာတမ်းကို { $json } ဖြင့် ထုတ်ပါ{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }လုပ်ဆောင်ချက်၏ ရက်{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }လုပ်ဆောင်ချက်၏ ကဏ္ဍ{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }လုပ်ဆောင်ချက် ID
 
-journal.cli.talent.help.root = usage: { $syntax }{ $line_break }{ $line_break }သတ်မှတ်လုပ်ငန်း မော်ဒယ်ညွှန်ကြားချက်၏ သတ်မှတ်ချက်များကို စစ်ပါ{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }ညွှန်ကြားချက်များကို အချိန်ဇယားအလိုက် စာရင်းပြပါ{ $line_break }    { $show }သတ်မှတ်ညွှန်ကြားချက်၏ အသေးစိတ်ကို ပြပါ{ $line_break }    { $passages }လုပ်ဆောင်ချက်၏ ရင်းမြစ်မှ စာပိုဒ်များ ကူးပါ{ $line_break }    { $logs }မကြာသေးခင် သတ်မှတ်လုပ်ငန်း မှတ်တမ်း ပြပါ{ $line_break }    { $log }အေးဂျင့် လုပ်ဆောင်မှုဖြစ်ရပ်များ ပြပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
+journal.cli.talent.help.root = usage: { $syntax }{ $line_break }{ $line_break }သတ်မှတ်လုပ်ငန်း မော်ဒယ်ညွှန်ကြားချက်၏ သတ်မှတ်ချက်များကို စစ်ပါ{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }ညွှန်ကြားချက်များကို အချိန်ဇယားအလိုက် စာရင်းပြပါ{ $line_break }    { $show }သတ်မှတ်ညွှန်ကြားချက်၏ အသေးစိတ်ကို ပြပါ{ $line_break }    { $passages }လုပ်ဆောင်ချက်၏ ရင်းမြစ်မှ စာပိုဒ်များ ကူးပါ{ $line_break }    { $logs }မကြာသေးမီ သတ်မှတ်လုပ်ငန်း မှတ်တမ်း ပြပါ{ $line_break }    { $log }အေးဂျင့် လုပ်ဆောင်မှုဖြစ်ရပ်များ ပြပါ{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }အသေးစိတ် ရလဒ်ပြပါ{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
-journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $name }ညွှန်ကြားချက်အမည်{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဒီအကူအညီကိုပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } ဖြင့် ထုတ်ပါ{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }ညွှန်ကြားချက် နောက်ခံ အပြည့်ပြပါ (အစမ်းလုပ်ဆောင်မှု){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ညွှန်ကြားချက် နောက်ခံအတွက် ရက်{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }အပိုင်းအလိုက် စီစဉ်သည့် ညွှန်ကြားချက်အတွက် အပိုင်း{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }ကဏ္ဍစုံ ညွှန်ကြားချက်အတွက် ကဏ္ဍ{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }လုပ်ဆောင်ချက်အလိုက် စီစဉ်သည့် ညွှန်ကြားချက်အတွက် လုပ်ဆောင်ချက် ID{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }ကိရိယာသုံး အေးဂျင့်များအတွက် နမူနာ မေးမြန်းချက်{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }မဖြတ်ဘဲ အကြောင်းအရာ အပြည့်ပြပါ
+journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }နေရာအလိုက် အဝင်တန်ဖိုးများ:{ $line_break }  { $name }ညွှန်ကြားချက်အမည်{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl } ဖြင့် ထုတ်ပါ{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }ညွှန်ကြားချက် နောက်ခံ အပြည့်ပြပါ (အစမ်းလုပ်ဆောင်မှု){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }ညွှန်ကြားချက် နောက်ခံအတွက် ရက်{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }အပိုင်းအလိုက် စီစဉ်သည့် ညွှန်ကြားချက်အတွက် အပိုင်း{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }ကဏ္ဍစုံ ညွှန်ကြားချက်အတွက် ကဏ္ဍ{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }လုပ်ဆောင်ချက်အလိုက် စီစဉ်သည့် ညွှန်ကြားချက်အတွက် လုပ်ဆောင်ချက် ID{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }ကိရိယာသုံး အေးဂျင့်များအတွက် နမူနာ မေးမြန်းချက်{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }မဖြတ်ဘဲ အကြောင်းအရာ အပြည့်ပြပါ
 
 journal.cli.talent.hook.briefing.date.overflow = အနှစ်ချုပ်ရက် သတ်မှတ်ဘောင် ကျော်နေသည်
 
@@ -2612,7 +2612,7 @@ journal.cli.talent.hook.lookup.separator = ဖိုင်လမ်းကြေ�
 
 journal.cli.talent.hook.possible.no.prompt = သတ်မှတ်လုပ်ငန်းအတွက် မော်ဒယ်ညွှန်ကြားချက် မရှိပါ
 
-journal.cli.talent.hook.resolution.absent = ဖြေရှင်းထားသော မသေချာမှု { $ambiguity } က ဒီဖြေရှင်းမှုခေါ်ဆိုချက်တွင် မပါသော မှတ်သားထားသည့် အရာ { $entity } ကို ညွှန်းသည်
+journal.cli.talent.hook.resolution.absent = ဖြေရှင်းထားသော မသေချာမှု { $ambiguity } က ဤဖြေရှင်းမှုခေါ်ဆိုချက်တွင် မပါသော မှတ်သားထားသည့် အရာ { $entity } ကို ညွှန်းသည်
 
 journal.cli.talent.hook.resolution.hidden = ဖြေရှင်းထားသော မသေချာမှု { $ambiguity } က ဝှက်ထားသည့် မှတ်သားထားသော အရာ { $entity } ကို ညွှန်းသည်
 
@@ -2622,7 +2622,7 @@ journal.cli.talent.hook.stream.layout = တိုက်ရိုက် ဖွဲ
 
 journal.cli.talent.hook.suggest.size = မှတ်သားထားသည့် အရာ အကြံပြုချက် နောက်ခံတွင် စာလုံး { $count } ရှိသည်၊ အများဆုံး { $maximum } ဖြစ်သည်
 
-journal.cli.talent.hook.suggestions.array = အကြံပြုချက် JSON တွင် { $entities } အရေအစု မပါပါ
+journal.cli.talent.hook.suggestions.array = အကြံပြုချက် JSON တွင် { $entities } array မပါပါ
 
 journal.cli.talent.hook.suggestions.json = { $path } ရှိ အကြံပြုချက် JSON မမှန်ပါ: { $error }
 
@@ -2636,7 +2636,7 @@ journal.cli.talent.hook.transcript.read = အသံမှ ကူးထားသ�
 
 journal.cli.talent.hook.transcript.utf8 = အသံမှ ကူးထားသည့်စာ { $file } သည် UTF-8 မဟုတ်ပါ: { $error }
 
-journal.cli.talent.hook.week.incomplete = { $end } တွင် ကုန်မည့် အပတ်သည် ဒီနေ့ { $today } မတိုင်မီ မကုန်သေးပါ
+journal.cli.talent.hook.week.incomplete = { $end } တွင် ကုန်မည့် အပတ်သည် ယနေ့ { $today } မတိုင်မီ မကုန်သေးပါ
 
 journal.cli.talent.last.age = လွန်ခဲ့သော { $age } က
 
@@ -2770,7 +2770,7 @@ journal.cli.talent.prepare.segment.missing = { $count ->
 
 journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = သတ်မှတ်လုပ်ငန်း '{ $name }' က ရှေ့ပိုင်း သတ်မှတ်ချက်တွင် '{ $field }' သတ်မှတ်ထားသည်၊ စဉ်းစားမှု ဝန်ဆောင်မှုပေးသူနှင့် မော်ဒယ်ကို စဉ်းစားမှုစာမျက်နှာတွင်သာ သတ်မှတ်သည်
 
-journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = သတ်မှတ်လုပ်ငန်း '{ $name }' က ရှေ့ပိုင်း သတ်မှတ်ချက်တွင် { $outbound_approval } သတ်မှတ်ထားသည်၊ ဒီအကွက်သည် စတင်ချိန် သတ်မှတ်ချက်အတွက်သာဖြစ်ပြီး သတ်မှတ်လုပ်ငန်း ဖော်ပြချက်မှ ထည့်၍မရပါ
+journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = သတ်မှတ်လုပ်ငန်း '{ $name }' က ရှေ့ပိုင်း သတ်မှတ်ချက်တွင် { $outbound_approval } သတ်မှတ်ထားသည်၊ ဤအကွက်သည် စတင်ချိန် သတ်မှတ်ချက်အတွက်သာဖြစ်ပြီး သတ်မှတ်လုပ်ငန်း ဖော်ပြချက်မှ ထည့်၍မရပါ
 
 journal.cli.talent.prepare.talent.name.not.found = သတ်မှတ်လုပ်ငန်း '{ $name }' မတွေ့ပါ
 
@@ -2778,7 +2778,7 @@ journal.cli.talent.prepare.talent.request.missing.name = သတ်မှတ်�
 
 journal.cli.talent.preview.all.lines = (စာကြောင်း { $count } ကြောင်း အကုန်ကြည့်ရန် { $full_flag } ကို သုံးပါ)
 
-journal.cli.talent.preview.banner = ဒီသတ်မှတ်လုပ်ငန်း ပို့မည့်အရာကို အကြိုပြသည်။ တကယ်လုပ်ဆောင်သကဲ့သို့ စုစည်းပြီး မော်ဒယ်ကို မခေါ်ပါ။
+journal.cli.talent.preview.banner = ဤသတ်မှတ်လုပ်ငန်း ပို့မည့်အရာကို အကြိုပြသည်။ တကယ်လုပ်ဆောင်သကဲ့သို့ စုစည်းပြီး မော်ဒယ်ကို မခေါ်ပါ။
 
 journal.cli.talent.preview.effective = အသုံးပြုမည့် ညွှန်ကြားချက်: { $talent }
 
@@ -2794,11 +2794,11 @@ journal.cli.talent.preview.omitted = { $count ->
 
 journal.cli.talent.preview.omitted.legacy = ... (စာကြောင်း { $count } ကြောင်း ချန်ထားသည်)
 
-journal.cli.talent.preview.prestep = ဒီသတ်မှတ်လုပ်ငန်းအတွက် ညွှန်ကြားချက် အကြိုပြရန် မစုစည်းနိုင်ပါ: လိုအပ်သည့် ရှေ့ဆင့်ကို သုံး၍မရပါ။
+journal.cli.talent.preview.prestep = ဤသတ်မှတ်လုပ်ငန်းအတွက် ညွှန်ကြားချက် အကြိုပြရန် မစုစည်းနိုင်ပါ: လိုအပ်သည့် ရှေ့ဆင့်ကို သုံး၍မရပါ။
 
 journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = ခန့်မှန်းထားသော သို့မဟုတ် cogitate အချက်အလက်အစား ပြီးဆုံးသည့် ပိုင်ရှင် လုပ်ဆောင်ချက်ကို ရွေးပါ။
 
-journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = ဒီလုပ်ဆောင်ချက် အမျိုးအစားအတွက် စီစဉ်ထားသော သတ်မှတ်လုပ်ငန်းကို ရွေးပါ။
+journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = ဤလုပ်ဆောင်ချက် အမျိုးအစားအတွက် စီစဉ်ထားသော သတ်မှတ်လုပ်ငန်းကို ရွေးပါ။
 
 journal.cli.talent.preview.recovery.choose.a.talent.that.loads.its.activity.s.sources = လုပ်ဆောင်ချက်၏ ရင်းမြစ်များကို ဖွင့်သည့် သတ်မှတ်လုပ်ငန်းကို ရွေးပါ။
 
@@ -2812,7 +2812,7 @@ journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requeste
 
 journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = အပိုင်း အနည်းဆုံးတစ်ခု ပါသည့် လုပ်ဆောင်ချက်ကို ရွေးပါ။
 
-journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag } နှင့် { $segment_flag } ထဲက တစ်ခုတည်း ရွေးပါ။
+journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag } သို့မဟုတ် { $segment_flag } အနက် တစ်ခုကိုသာ ရွေးပါ၊ နှစ်ခုလုံး မရွေးရပါ။
 
 journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retry.detail = လုပ်ဆောင်ချက် အကြိုကြည့်ရန် အဝင်တန်ဖိုးကို ပြင်ပြီး ထပ်စမ်းပါ: { $detail }
 
@@ -2828,7 +2828,7 @@ journal.cli.talent.preview.recovery.pass.day.yyyymmdd.with.activity = { $day_fla
 
 journal.cli.talent.preview.recovery.pass.facet.name.with.activity = { $facet_flag } { $name } ကို { $activity_flag } နှင့် တွဲပေးပါ။
 
-journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = တောင်းဆိုထားသည့် ရက်နှင့် ကဏ္ဍတွင် ဒီ ID တူနေသော အချက်အလက်များကို ဖယ်ရှားပါ။
+journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = တောင်းဆိုထားသည့် ရက်နှင့် ကဏ္ဍတွင် ဤ ID တူနေသော အချက်အလက်များကို ဖယ်ရှားပါ။
 
 journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = အပိုင်းတိုင်း အလွတ်မဟုတ်သည့် စာသားဖြစ်စေရန် လုပ်ဆောင်ချက် အချိန်ပိုင်းကို ပြင်ပါ။
 
@@ -2840,7 +2840,7 @@ journal.cli.talent.preview.recovery.restore.readable.segment.directories.then.re
 
 journal.cli.talent.preview.recovery.restore.the.selected.activity.segment.then.retry = ရွေးထားသော လုပ်ဆောင်ချက် အပိုင်းကို ပြန်လည်ရယူပြီး ထပ်စမ်းပါ။
 
-journal.cli.talent.preview.skipped = ဒီသတ်မှတ်လုပ်ငန်း လုပ်ဆောင်မည် မဟုတ်ပါ: { $reason }
+journal.cli.talent.preview.skipped = ဤသတ်မှတ်လုပ်ငန်း လုပ်ဆောင်မည် မဟုတ်ပါ: { $reason }
 
 journal.cli.talent.show.body = အကြောင်းအရာ:
 
