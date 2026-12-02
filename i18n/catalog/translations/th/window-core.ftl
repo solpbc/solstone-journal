@@ -16,7 +16,7 @@ journal.setup.cleanup.legacy.log = ล้างชื่อแทนของบ
 
 journal.setup.cleanup.retired.support = ล้างสถานะของพอร์ทัลช่วยเหลือที่เลิกใช้แล้วไม่สำเร็จ: { $error }
 
-journal.setup.doctor.blocked = doctor หยุดเพราะไม่ผ่านเงื่อนไขตรวจสอบ
+journal.setup.doctor.blocked = การตรวจบังคับของ doctor ไม่ผ่าน
 
 journal.setup.doctor.failed.status = doctor เสร็จสิ้นด้วยสถานะ { $status }
 
@@ -100,7 +100,7 @@ journal.setup.identity.no.candidate = ไม่มีข้อมูลระบ
 
 journal.setup.identity.program.folder = การติดตั้งใหม่หรือถอนการติดตั้งจะนำโฟลเดอร์โปรแกรมนี้ออก เลือกตำแหน่ง journal นอกโฟลเดอร์นี้ หาก journal ของคุณอยู่ในโฟลเดอร์นี้แล้ว ให้ออกจากแอป journal หากตั้งค่าเสร็จแล้ว ให้รัน `solstone journal service stop` จากนั้นรัน `solstone journal service uninstall` และรอให้สำเร็จ ย้ายโฟลเดอร์ journal ทั้งหมดออกจากโฟลเดอร์โปรแกรมก่อนติดตั้งใหม่หรือถอนการติดตั้ง จากนั้นเลือกตำแหน่งใหม่ด้วย `solstone journal setup --accept-existing-journal --journal "D:\journal"` โดยแทนที่ D:\journal ด้วยตำแหน่งใหม่
 
-journal.setup.identity.recover = ยืนยันการติดตั้งนี้ไม่ได้{ $paragraph }รายละเอียด: { $error }{ $paragraph }หากต้องการกู้คืน ให้หยุดบริการ นำไฟล์ที่การตั้งค่าชุดนี้สร้างไว้ออก แล้วรัน `{ $setup }` อีกครั้ง:{ $stop_service }{ $steps }{ $paragraph }ตัว journal ของคุณจะไม่ถูกเปลี่ยนแปลง รายการเหล่านี้ไม่มีความทรงจำของคุณ
+journal.setup.identity.recover = ยืนยันการติดตั้งนี้ไม่ได้{ $paragraph }รายละเอียด: { $error }{ $paragraph }หากต้องการกู้คืน ให้หยุดบริการ นำไฟล์ที่การตั้งค่าชุดนี้สร้างไว้ออก แล้วรัน `{ $setup }` อีกครั้ง:{ $stop_service }{ $steps }{ $paragraph }ตัว journal ของคุณไม่มีการเปลี่ยนแปลง รายการเหล่านี้ไม่มีความทรงจำของคุณ
 
 journal.setup.identity.spki.invalid = SPKI ของ journal ไม่ถูกต้อง: { $detail }
 
@@ -132,7 +132,7 @@ journal.setup.identity.state.state.json.must.be.an.object = สถานะล�
 
 journal.setup.identity.uncertain = ยืนยันการติดตั้งนี้ไม่ได้{ $paragraph }รายละเอียด: { $error }{ $paragraph }ระบบระบุไม่ได้ว่าเครื่องมือบรรทัดคำสั่งหรือส่วนสนับสนุนเบื้องหลังเป็นของการติดตั้งชุดใด ให้เก็บไว้ตามเดิมและใส่รายละเอียดนี้ในคำขอความช่วยเหลือ
 
-journal.setup.identity.windows = ยืนยันการติดตั้งนี้ไม่ได้{ $paragraph }รายละเอียด: { $error }{ $paragraph }หากต้องการกู้คืน ให้รัน `{ $uninstall }` ก่อน หากไม่สำเร็จ ให้หยุดและใส่รายละเอียดนี้ในคำขอความช่วยเหลือ หากสำเร็จ ให้รันคำสั่งเหล่านี้ใน { $shell } แล้วรัน `{ $setup }` อีกครั้ง:{ $commands }{ $paragraph }ตัว journal ของคุณจะไม่ถูกเปลี่ยนแปลง รายการเหล่านี้ไม่มีความทรงจำของคุณ
+journal.setup.identity.windows = ยืนยันการติดตั้งนี้ไม่ได้{ $paragraph }รายละเอียด: { $error }{ $paragraph }หากต้องการกู้คืน ให้รัน `{ $uninstall }` ก่อน หากไม่สำเร็จ ให้หยุดและใส่รายละเอียดนี้ในคำขอความช่วยเหลือ หากสำเร็จ ให้รันคำสั่งเหล่านี้ใน { $shell } แล้วรัน `{ $setup }` อีกครั้ง:{ $commands }{ $paragraph }ตัว journal ของคุณไม่มีการเปลี่ยนแปลง รายการเหล่านี้ไม่มีความทรงจำของคุณ
 
 journal.setup.installer.cleanup.failed = ล้างข้อมูลค้างจากการตรวจรับตัวติดตั้งไม่สำเร็จ: { $error }
 
@@ -184,7 +184,7 @@ journal.setup.mark.error = โหลดเครื่องหมายขอ�
 
 journal.setup.mark.help = เครื่องหมายเฉพาะของ journal ของคุณ โทรศัพท์หรือคอมพิวเตอร์เครื่องอื่นที่จับคู่จะแสดงเครื่องหมายนี้เพื่อให้คุณตรวจสอบได้
 
-journal.setup.mark.permanence = ดำเนินการต่อเพื่อใช้เครื่องหมายนี้กับ journal ของคุณถาวร
+journal.setup.mark.permanence = หากดำเนินการต่อ เครื่องหมายนี้จะใช้กับ journal ของคุณอย่างถาวร
 
 journal.setup.mark.title = เครื่องหมายของ journal ของคุณ
 
@@ -375,11 +375,11 @@ journal.window.body.day.nearby.with.data = วันใกล้เคียง�
 journal.window.body.document.dated = สำหรับวันที่นี้: { $name } { $value }
 
 journal.window.body.document.dated.list = { $quantity ->
-   *[other] เอกสารรายวันของ { $source } สำหรับวันนี้: { $leading } และ { $last }
+   *[other] เอกสารรายวันของ { $source } สำหรับวันที่นี้: { $leading } และ { $last }
 }
 
 journal.window.body.document.dated.one = { $quantity ->
-   *[other] เอกสารรายวันของ { $source } สำหรับวันนี้: { $last }
+   *[other] เอกสารรายวันของ { $source } สำหรับวันที่นี้: { $last }
 }
 
 journal.window.body.document.experience.continuing.generic = ประสบการณ์ต่อเนื่อง: { $name } เวลา { $start } ถึง { $end }
@@ -658,7 +658,7 @@ journal.window.body.grid.held = {$date}{ $slot1 }· เก็บไว้ใน�
 
 journal.window.body.grid.held.month = {$date}{ $slot1 }· อยู่ในเดือนที่เก็บไว้จากการนำเข้าครั้งก่อน
 
-journal.window.body.grid.hidden = {$date}{ $slot1 }· คุณซ่อนวันนี้ไว้
+journal.window.body.grid.hidden = {$date}{ $slot1 }· คุณซ่อนวันนั้นไว้
 
 journal.window.body.grid.source.all = { $date } · { $slot1 }, { $slot2 } และ { $slot3 }
 
@@ -678,17 +678,17 @@ journal.window.body.grid.source.strava = { $date } · { $slot1 }
 
 journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = ลายขีดแสดงวันที่คุณซ่อนไว้
 
-journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ซ่อนวันนี้ไม่ได้ ไม่มีการเปลี่ยนแปลง
+journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ซ่อนวันนั้นไม่ได้ ไม่มีการเปลี่ยนแปลง
 
-journal.window.body.hide.copy.hide.hide.this.day = ซ่อนวันนี้
+journal.window.body.hide.copy.hide.hide.this.day = ซ่อนวันนั้น
 
-journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = คุณซ่อนข้อมูลร่างกายของวันนี้แล้ว
+journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = คุณซ่อนข้อมูลร่างกายของวันนั้นแล้ว
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ข้อมูลยังอยู่ใน journal ของคุณ และจะยังซ่อนอยู่เมื่อคุณนำเข้าหรือซิงก์อีกครั้ง
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = หน้าค้นหาและหน้ากิจกรรมจะเว้นข้อมูลนี้ไว้ เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้ ข้อมูลการนอนที่เริ่มในวันนี้จะซ่อนด้วย รวมถึงช่วงหลังเที่ยงคืน
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = หน้าค้นหาและหน้ากิจกรรมจะเว้นข้อมูลนี้ไว้ เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้ ข้อมูลการนอนที่เริ่มในวันนั้นจะซ่อนด้วย รวมถึงช่วงหลังเที่ยงคืน
 
-journal.window.body.hide.copy.mark.unhide.unhide.this.day = เลิกซ่อนวันนี้
+journal.window.body.hide.copy.mark.unhide.unhide.this.day = เลิกซ่อนวันนั้น
 
 journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ข้อมูลอาจซ่อนอยู่แล้ว โหลดใหม่เพื่อตรวจสอบ
 
@@ -702,7 +702,7 @@ journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.
 
 journal.window.body.hide.copy.try.again.try.again = ลองอีกครั้ง
 
-journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = เลิกซ่อนวันนี้ไม่ได้ ไม่มีการเปลี่ยนแปลง
+journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = เลิกซ่อนวันนั้นไม่ได้ ไม่มีการเปลี่ยนแปลง
 
 journal.window.body.hide.copy.unhide.unhide = เลิกซ่อน
 
@@ -720,7 +720,7 @@ journal.window.body.import.again.dexcom = ตอนนี้ไม่มีต�
 
 journal.window.body.import.again.oura = นำเข้าจากบัญชี Oura ของคุณอีกครั้งเพื่อเพิ่มข้อมูล
 
-journal.window.body.import.old.day = รายการนำเข้า{ $slot1 }{$source}{ $slot2 }ครั้งก่อนเก็บข้อมูลร่างกายวันนี้ไว้ ที่นี่ไม่อ่านข้อมูลนั้น{ $slot3 }{$action}
+journal.window.body.import.old.day = การนำเข้า{ $slot1 }{$source}{ $slot2 }ครั้งก่อนเก็บข้อมูลร่างกายวันนั้นไว้ ที่นี่ไม่อ่านข้อมูลนั้น{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }จาก{ $slot2 }{$span} เก็บไว้แต่หน้านี้ไม่อ่าน{ $slot3 }{$action}
 
@@ -792,7 +792,7 @@ journal.window.body.section.heading.earlier.imports.kept.but.not.read = รา�
 
 journal.window.body.section.heading.every.day.held = ทุกวันที่เก็บไว้
 
-journal.window.body.section.heading.for.this.date = สำหรับวันนี้
+journal.window.body.section.heading.for.this.date = สำหรับวันที่นี้
 
 journal.window.body.section.heading.imports = รายการนำเข้า
 
@@ -806,7 +806,7 @@ journal.window.body.section.heading.strava = Strava
 
 journal.window.body.sleep.stage = ระยะการนอนหลับ{ $slot1 }{$stage}
 
-journal.window.body.status.text.couldn.t.load.body.day = โหลดข้อมูลร่างกายของวันนี้ไม่ได้
+journal.window.body.status.text.couldn.t.load.body.day = โหลดข้อมูลร่างกายของวันนั้นไม่ได้
 
 journal.window.body.status.text.couldn.t.load.your.body.data = โหลดข้อมูลร่างกายของคุณไม่ได้
 
@@ -864,9 +864,9 @@ journal.window.body.title.workout.recovered = กู้คืนการออ�
 
 journal.window.body.title.your.journal.didn.t.answer = journal ของคุณไม่ตอบกลับ
 
-journal.window.body.visible.text.nothing.for.this.day = วันนี้ไม่มีข้อมูล
+journal.window.body.visible.text.nothing.for.this.day = วันนั้นไม่มีข้อมูล
 
-journal.window.body.visible.text.part.of.this.day.couldn.t = อ่านข้อมูลบางส่วนของวันนี้ไม่ได้
+journal.window.body.visible.text.part.of.this.day.couldn.t = อ่านข้อมูลบางส่วนของวันนั้นไม่ได้
 
 journal.window.body.visible.text.strava = · Strava
 
@@ -1008,9 +1008,9 @@ journal.window.chrome.console.tab.info = ข้อมูล
 
 journal.window.chrome.console.tab.warnings = คำเตือน
 
-journal.window.chrome.day.zones.all = เวลาทั้งหมดในวันนี้อ้างอิง { $zones }
+journal.window.chrome.day.zones.all = เวลาทั้งหมดในวันนั้นอ้างอิง { $zones }
 
-journal.window.chrome.day.zones.part = เวลาบางส่วนในวันนี้อ้างอิง { $zones }
+journal.window.chrome.day.zones.part = เวลาบางส่วนในวันนั้นอ้างอิง { $zones }
 
 journal.window.chrome.log.read.failed = อ่านบันทึกระบบนั้นไม่ได้ โหลดใหม่เพื่อลองอีกครั้ง
 
@@ -1617,7 +1617,7 @@ journal.window.home.device.last.added.week = { $quantity ->
 
 journal.window.home.device.paired = แอป solstone บน{ $slot1 }{ $name }{ $slot2 }จับคู่แล้ว
 
-journal.window.home.device.paired.awaiting = แอป solstone บน{ $slot1 }{ $name }{ $slot2 }จับคู่แล้ว สิ่งที่คุณแชร์กับแอปจะส่งถึง journal ของคุณทุกประมาณ 5 นาที
+journal.window.home.device.paired.awaiting = แอป solstone บน{ $slot1 }{ $name }{ $slot2 }จับคู่แล้ว สิ่งที่คุณแชร์กับแอปจะส่งถึง journal ของคุณประมาณทุก 5 นาที
 
 journal.window.home.disclosure.label.review.originals = ตรวจทานไฟล์ต้นฉบับ
 
@@ -2127,9 +2127,9 @@ journal.window.home.originals.selection.label = { $checkbox } เลือกร
 
 journal.window.home.response.briefing.invalid = คำตอบสำหรับสรุปมีรูปแบบไม่ถูกต้อง
 
-journal.window.home.response.pulse.failed = โหลด Pulse ไม่ได้
+journal.window.home.response.pulse.failed = โหลด pulse ไม่ได้
 
-journal.window.home.response.pulse.invalid = คำตอบสำหรับ Pulse มีรูปแบบไม่ถูกต้อง
+journal.window.home.response.pulse.invalid = คำตอบสำหรับ pulse มีรูปแบบไม่ถูกต้อง
 
 journal.window.home.response.yesterday.failed = โหลดข้อมูลเมื่อวานไม่ได้
 
@@ -2415,7 +2415,7 @@ journal.window.home.week.card.unchecked = ตรวจสอบสัปดา�
 
 journal.window.home.week.cell.accessible.left.out = { $weekday } { $day } มีข้อมูลใน journal ของคุณ แต่ไม่มีความทรงจำในหน้านี้
 
-journal.window.home.week.cell.accessible.memory = { $weekday } { $day } มีความทรงจำจากวันนี้
+journal.window.home.week.cell.accessible.memory = { $weekday } { $day } มีความทรงจำจากวันนั้น
 
 journal.window.home.week.cell.accessible.not.ready = { $weekday } { $day } พร้อมไม่ทันเวลา
 
@@ -2427,7 +2427,7 @@ journal.window.home.week.cell.accessible.unreadable = { $weekday } { $day } อ�
 
 journal.window.home.week.cell.left.out = มีข้อมูลใน journal ของคุณ แต่ไม่มีความทรงจำในหน้านี้
 
-journal.window.home.week.cell.memory = ความทรงจำจากวันนี้
+journal.window.home.week.cell.memory = ความทรงจำจากวันนั้น
 
 journal.window.home.week.cell.not.ready = พร้อมไม่ทันเวลา
 
@@ -2965,7 +2965,7 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
    *[other] { $shown_quantity ->
-       *[other] แสดง { $shown_count } รายการแรกจากผลการค้นหา { $match_count } รายการของวันนี้
+       *[other] แสดง { $shown_count } รายการแรกจากผลการค้นหา { $match_count } รายการของวันนั้น
     }
 }
 
@@ -3023,7 +3023,7 @@ journal.window.search.message.you = คุณ
 
 journal.window.search.paging.accessible.name = หน้าผลการค้นหา
 
-journal.window.search.paging.day = แสดงเพิ่มเติมจากวันนี้
+journal.window.search.paging.day = แสดงเพิ่มเติมจากวันนั้น
 
 journal.window.search.paging.first = กลับไปยังผลการค้นหาหน้าแรก
 
@@ -3737,7 +3737,7 @@ journal.window.shared.websocket.label.connecting = กำลังเชื่�
 
 journal.window.shared.websocket.label.disconnected = ขาดการเชื่อมต่อ
 
-journal.window.shared.websocket.label.going.in = กำลังส่งข้อมูลเข้า
+journal.window.shared.websocket.label.going.in = กำลังรับข้อมูลเข้า
 
 journal.window.shared.websocket.label.no.devices.connected = ไม่มีอุปกรณ์เชื่อมต่ออยู่
 
@@ -3977,7 +3977,7 @@ journal.window.view.map.source = จากแอป solstone บนโทรศ�
 
 journal.window.view.more.label = เพิ่มเติม
 
-journal.window.view.network.description = จับคู่โทรศัพท์หรือคอมพิวเตอร์ และดูว่าอุปกรณ์ติดต่อ journal ของคุณอย่างไร
+journal.window.view.network.description = จับคู่โทรศัพท์หรือคอมพิวเตอร์ และดูว่าอุปกรณ์เชื่อมต่อกับ journal ของคุณอย่างไร
 
 journal.window.view.network.label = เครือข่าย
 
