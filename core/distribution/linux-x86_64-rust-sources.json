@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "6d6b7406b72fda22a6f93282fde873bd4d93cc70badb5ddfadf75be0fd5c930e",
+  "cargo_lock_sha256": "2d75220addbf452dd4cc65354f8a0dfa95511cbc4e6e42ec22d4ab1a5c6dc045",
   "filter_platform": "x86_64-unknown-linux-gnu",
   "notice_texts": [
     {
@@ -7093,6 +7093,38 @@
             "kind": "cargo-registry-archive",
             "member": "LICENSE",
             "source_url": "https://static.crates.io/crates/icu_locale_core/icu_locale_core-2.3.0.crate"
+          }
+        }
+      ]
+    },
+    {
+      "identity": "icu_locale_fallback@2.3.0 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "Unicode-3.0",
+      "notice_references": [
+        {
+          "bytes": 2195,
+          "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
+          "source": {
+            "archive_sha256": "251af8e57c9400e3eb58242fe5b8b1152b2a64fdf4cf632f923c38ccee6f2fa9",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/icu_locale_fallback/icu_locale_fallback-2.3.0.crate"
+          }
+        }
+      ]
+    },
+    {
+      "identity": "icu_locale_fallback_data@2.3.0 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "Unicode-3.0",
+      "notice_references": [
+        {
+          "bytes": 2195,
+          "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2",
+          "source": {
+            "archive_sha256": "decf2a22ec8fa68f1a0c1129a3f8583f8f8bc24e8b9ccbe98ead99f62a4dc3a8",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE",
+            "source_url": "https://static.crates.io/crates/icu_locale_fallback_data/icu_locale_fallback_data-2.3.0.crate"
           }
         }
       ]

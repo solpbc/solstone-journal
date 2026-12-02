@@ -9,9 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- when this app checks for updates, it no longer sends its installed app version to the update server.
 - closing this app's window no longer stops your journal. it keeps running, and clicking the app in the Dock brings the window back. quitting the app still stops your journal.
 - quitting, restarting or updating this app now gives your journal time to stop on its own and ends anything it leaves running, so the next start no longer says "journal ports are still in use". quitting also no longer waits ten seconds before your journal starts to stop.
+
+## [2.0.98 (build 150)] - 2026-12-02
+
+### Changed
+
+- updated the bundled journal to [2.0.98](https://solstone.app/releases#v2.0.98) →
+
+### Fixed
+
+- when this app checks for updates, it no longer sends its installed app version to the update server.
 
 ## [2.0.97 (build 149)] - 2026-12-01
 
