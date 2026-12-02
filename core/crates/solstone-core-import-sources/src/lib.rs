@@ -11,6 +11,7 @@ pub mod apple_health;
 pub mod apple_health_run;
 pub mod apple_notes;
 pub mod archive;
+pub mod attached_note;
 pub mod attachment;
 pub mod body_placement;
 pub mod body_runs;

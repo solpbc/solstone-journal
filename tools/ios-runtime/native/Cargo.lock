@@ -6434,6 +6434,8 @@ dependencies = [
  "jiff 1.0.0",
  "md5",
  "nix 0.30.1",
+ "percent-encoding",
+ "pulldown-cmark",
  "quick-xml 0.41.0",
  "serde",
  "serde_json",
@@ -6457,6 +6459,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-window-catalog",
  "tempfile",
+ "unicode-normalization",
  "zip",
 ]
 

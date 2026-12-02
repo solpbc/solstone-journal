@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- open the note and its drawings together in your import history after sharing a Markdown export from Notes with the updated solstone app on iphone or ipad.
 - local speech-to-text now records low-memory holds on the desktop transcription path so the thinking page can show the free-memory banner and alternatives.
 - your journal now takes Apple Notes imports from an updated solstone app for mac. each note lands on the day it was last changed, with its folder and inline images, and unchanged notes from earlier imports are skipped.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.

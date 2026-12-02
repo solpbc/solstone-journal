@@ -153,6 +153,10 @@ fn router(
         get(content::detail),
     )
     .route("/app/import/api/{timestamp}/content", get(content::list))
+    .route(
+        "/app/import/api/note-asset/{day}/{segment}/{index}",
+        get(content::note_asset),
+    )
     .route("/app/import/api/imports/delete", post(delete::delete_set))
     .route(
         "/app/import/api/imports/{timestamp}/delete",

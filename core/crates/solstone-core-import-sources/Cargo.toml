@@ -31,6 +31,9 @@ path = "tests/source_planning_contracts.rs"
 unsafe_code = "deny"
 
 [dependencies]
+pulldown-cmark.workspace = true
+percent-encoding = "2.3"
+unicode-normalization.workspace = true
 solstone-core-cli-copy.workspace = true
 base64 = "0.22.1"
 getrandom.workspace = true
@@ -72,7 +75,6 @@ solstone-core-system.workspace = true
 
 [dev-dependencies]
 solstone-core-removals.workspace = true
-pulldown-cmark.workspace = true
 solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-journal-archive.workspace = true
 serde_json.workspace = true
