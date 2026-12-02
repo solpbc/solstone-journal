@@ -1,6 +1,6 @@
 journal.cli.about.os.release.unavailable = à propos : { $release_file } indisponible : { $error }
 
-journal.cli.about.resource.unavailable = impossible de lire les informations à propos du journal. Vérifie que ton journal fonctionne, puis réessaie.
+journal.cli.about.resource.unavailable = impossible de lire les informations à propos du journal. vérifie que ton journal fonctionne, puis réessaie.
 
 journal.cli.about.usage.journal = usage: { $syntax }
 
@@ -20,7 +20,7 @@ journal.cli.check.gpu.absent = aucun GPU utilisable trouvé. Les modèles locaux
 
 journal.cli.check.gpu.absent.linux = aucun GPU utilisable trouvé. Les modèles locaux fournis exigent un GPU matériel avec au moins 6 Go de mémoire
 
-journal.cli.check.gpu.cuda.integrity = échec du contrôle d’intégrité de l’environnement d’exécution CUDA
+journal.cli.check.gpu.cuda.integrity = échec d’intégrité de l’environnement d’exécution CUDA
 
 journal.cli.check.gpu.low.linux = le GPU { $gpu } dispose de { $gb } Go. Les modèles locaux fournis exigent au moins 6 Go
 
@@ -42,7 +42,7 @@ journal.cli.check.gpu.unified = GPU NVIDIA avec { $gb } Go (mémoire unifiée)
 
 journal.cli.check.gpu.unified.cpu = GPU NVIDIA avec { $gb } Go (mémoire unifiée) ; sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.check.gpu.unknown = impossible de lire la mémoire GPU. La réflexion locale exige au moins 6 Go
+journal.cli.check.gpu.unknown = impossible de lire la mémoire GPU. la réflexion locale exige au moins 6 Go
 
 journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } avec { $gb } Go
 
@@ -80,19 +80,19 @@ journal.cli.check.memory.minimum = Apple Silicon exige au moins 16 Go de mémoir
 
 journal.cli.check.memory.unknown = impossible de vérifier la mémoire disponible
 
-journal.cli.check.overall.blocked = Configuration insuffisante : cet ordinateur ne peut pas encore exécuter les modèles locaux fournis.
+journal.cli.check.overall.blocked = Pas prêt : cet ordinateur ne peut pas encore exécuter les modèles locaux fournis.
 
 journal.cli.check.overall.ready = Configuration prête. Installe maintenant le journal en suivant { $file }
 
-journal.cli.check.overall.warning = Configuration suffisante (voir les avertissements ci-dessus). Tu peux installer le journal en suivant { $file }
+journal.cli.check.overall.warning = Presque prêt (voir les avertissements ci-dessus). tu peux installer le journal : voir { $file }
 
 journal.cli.check.platform.apple = macOS Apple Silicon (arm64)
 
-journal.cli.check.platform.intel = Les Mac Intel ne sont pas pris en charge. Utilise un Mac Apple Silicon ou exécute le journal sur une version de Linux prise en charge.
+journal.cli.check.platform.intel = Les Mac Intel ne sont pas pris en charge. Utilise un Mac Apple Silicon, ou exécute le journal sous Linux pris en charge.
 
 journal.cli.check.platform.linux = Linux ({ $arch })
 
-journal.cli.check.platform.unsupported = { $os }/{ $arch } ne peut pas encore exécuter les modèles locaux fournis. Plateformes prises en charge : macos Apple Silicon, linux x86_64/aarch64 et windows x86_64/aarch64.
+journal.cli.check.platform.unsupported = { $os }/{ $arch } ne peut pas encore exécuter les modèles locaux fournis. plateformes prises en charge : macos apple silicon, linux x86_64/aarch64 et windows x86_64/aarch64.
 
 journal.cli.check.platform.windows = Windows ({ $arch })
 
@@ -200,9 +200,9 @@ journal.cli.doctor.backlog.deferred = { $name } s’est arrêté sur { $location
 
 journal.cli.doctor.backlog.deferred.reason = { $name } s’est arrêté sur { $location } (motif : { $reason }) ; une nouvelle tentative est possible après le changement de jour local
 
-journal.cli.doctor.backlog.eligible = { $name } s’est arrêté sur { $location } ; une nouvelle tentative est possible à la prochaine exécution admissible
+journal.cli.doctor.backlog.eligible = { $name } s’est arrêté sur { $location } ; nouvel essai possible à la prochaine exécution admissible
 
-journal.cli.doctor.backlog.eligible.reason = { $name } s’est arrêté sur { $location } (motif : { $reason }) ; une nouvelle tentative est possible à la prochaine exécution admissible
+journal.cli.doctor.backlog.eligible.reason = { $name } s’est arrêté sur { $location } (motif : { $reason }) ; nouvel essai possible à la prochaine exécution admissible
 
 journal.cli.doctor.backlog.empty.date = aucune
 
@@ -306,7 +306,7 @@ journal.cli.doctor.backlog.retry = { $name } s’est arrêté sur { $location }�
 
 journal.cli.doctor.backlog.retry.reason = { $name } s’est arrêté sur { $location } (motif : { $reason }) ; exécute { $command }
 
-journal.cli.doctor.backlog.review.started = { $name } a peut-être commencé une modification lors de la vérification d’une entité sur { $location } sans en confirmer la fin ; règle cette modification avant de relancer le traitement
+journal.cli.doctor.backlog.review.started = { $name } a peut-être commencé une modification lors de la vérification d’une entité sur { $location } sans en confirmer la fin ; règle-la avant de relancer le traitement
 
 journal.cli.doctor.backlog.stuck = bloqué : { $days }
 
@@ -331,9 +331,9 @@ journal.cli.doctor.backlog.unfinished = { $activity_count ->
 journal.cli.doctor.backlog.unknown = inconnu : { $days }
 
 journal.cli.doctor.backlog.unknown.count = { $quantity ->
-    [one] résultat incomplet ; { $days } jour inconnu
-    [many] résultat incomplet ; { $days } de jours inconnus
-   *[other] résultat incomplet ; { $days } jours inconnus
+    [one] impossible de tout déterminer ; { $days } jour inconnu
+    [many] impossible de tout déterminer ; { $days } de jours inconnus
+   *[other] impossible de tout déterminer ; { $days } jours inconnus
 }
 
 journal.cli.doctor.backup.association = { $association ->
@@ -390,7 +390,7 @@ journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] dernière copie réussie (historique) : instantané { $snapshot } du { $date }, il y a { $seconds } secondes ; copie incomplète, certains fichiers n’ont pas été copiés ; couverture et vérification actuelles inconnues
 }
 
-journal.cli.doctor.backup.history.incomplete.undated = dernière copie réussie (historique) : instantané { $snapshot } du { $date }, ancienneté inconnue ; copie incomplète, certains fichiers n’ont pas été copiés ; couverture et vérification actuelles inconnues
+journal.cli.doctor.backup.history.incomplete.undated = dernière copie réussie (historique) : instantané { $snapshot } du { $date }, âge inconnu ; copie incomplète, certains fichiers n’ont pas été copiés ; couverture et vérification actuelles inconnues
 
 journal.cli.doctor.backup.history.success.dated = { $quantity ->
     [one] dernière copie réussie (historique) : instantané { $snapshot } du { $date }, il y a { $seconds } seconde ; couverture et vérification actuelles inconnues
@@ -404,7 +404,7 @@ journal.cli.doctor.backup.history.unknown = dernière copie réussie inconnue
 
 journal.cli.doctor.backup.invalid.history = sauvegarde activée ; état consigné indisponible ; { $history }
 
-journal.cli.doctor.backup.paused.history = tu as mis la sauvegarde en pause le { $date } ; { $history }
+journal.cli.doctor.backup.paused.history = tu as mis la sauvegarde en pause depuis le { $date } ; { $history }
 
 journal.cli.doctor.backup.snapshot.unknown = inconnu
 
@@ -442,7 +442,7 @@ journal.cli.doctor.capture.health.inspect = ouvre { $health_path } pour examiner
 
 journal.cli.doctor.capture.health.no.senders = { $rollup } ; l’app { $brand } n’a encore rien ajouté à ton journal
 
-journal.cli.doctor.capture.health.quiet = { $rollup } ; aucun envoi refusé dans les logs ; consulte les appareils pour connaître les derniers envois reçus
+journal.cli.doctor.capture.health.quiet = { $rollup } ; aucun envoi refusé consigné ; consulte les appareils pour les heures des derniers envois
 
 journal.cli.doctor.capture.health.registry.unavailable = { $rollup } ; liste des appareils indisponible
 
@@ -478,7 +478,7 @@ journal.cli.doctor.client.delivery.stall.list.unavailable = liste des appareils 
 
 journal.cli.doctor.client.delivery.stall.no.senders = l’app { $brand } n’a encore rien ajouté à ton journal
 
-journal.cli.doctor.client.delivery.stall.quiet = aucun envoi refusé dans les logs ; consulte les appareils pour connaître les derniers envois reçus
+journal.cli.doctor.client.delivery.stall.quiet = aucun envoi refusé consigné ; consulte les appareils pour les heures des derniers envois
 
 journal.cli.doctor.client.ingest.health.healthy = aucun échec de réception depuis les appareils
 
@@ -494,9 +494,9 @@ journal.cli.doctor.clients.ledger.unavailable = registre des clients autorisés 
 
 journal.cli.doctor.config.dir.readable.config.unwritable = écriture impossible dans le répertoire de configuration du service : { $path }
 
-journal.cli.doctor.config.dir.readable.config.will.create = écriture possible dans le répertoire personnel ; l’installation créera { $path }
+journal.cli.doctor.config.dir.readable.config.will.create = répertoire personnel accessible en écriture ; l’installation créera { $path }
 
-journal.cli.doctor.config.dir.readable.config.writable = écriture possible dans le répertoire personnel et celui de la configuration du service ({ $path })
+journal.cli.doctor.config.dir.readable.config.writable = écriture possible dans les répertoires personnel et de config du service ({ $path })
 
 journal.cli.doctor.config.dir.readable.home.missing = le répertoire personnel n’existe pas : { $path }
 
@@ -516,7 +516,7 @@ journal.cli.doctor.default.stt.ready.download = le modèle parakeet { $coreml } 
 
 journal.cli.doctor.default.stt.ready.other.model.ready = modèle parakeet prêt dans { $path }
 
-journal.cli.doctor.default.stt.ready.unsupported = parakeet indisponible sur cette plateforme
+journal.cli.doctor.default.stt.ready.unsupported = parakeet non pris en charge sur cette plateforme
 
 journal.cli.doctor.delivery.rejected = le journal a refusé un envoi de { $client }
 
@@ -530,7 +530,7 @@ journal.cli.doctor.device.day.listing.chronicle.error = flux des appareils indis
 
 journal.cli.doctor.device.day.listing.continuity.error = flux des appareils indisponibles : continuité des flux illisible : { $error }
 
-journal.cli.doctor.device.day.listing.continuity.malformed = flux des appareils indisponibles : enregistrement de continuité mal formé ou non pris en charge
+journal.cli.doctor.device.day.listing.continuity.malformed = flux des appareils indisponibles : continuité des flux illisible : enregistrement de continuité mal formé ou non pris en charge
 
 journal.cli.doctor.device.day.listing.fault = jour { $day }, flux { $stream }, appareil { $device } : { $reason }
 
@@ -542,7 +542,7 @@ journal.cli.doctor.device.day.listing.record.malformed = flux des appareils indi
 
 journal.cli.doctor.device.day.listing.registry.error = flux des appareils indisponibles : registre illisible : { $error }
 
-journal.cli.doctor.device.day.listing.repair = le journal indique à l’appareil qui synchronise ce jour qu’il ne peut pas le lire ; une app { $brand } antérieure au correctif de 2026-09 le présente comme hors ligne. Examine les segments du répertoire du flux indiqué et leurs fichiers { $events_file }
+journal.cli.doctor.device.day.listing.repair = l’appareil qui synchronise ce jour est informé que le journal ne peut pas le lire ; une app { $brand } antérieure au correctif 2026-09 l’affiche hors ligne ; examine les segments du répertoire du flux nommé et leur { $events_file }
 
 journal.cli.doctor.device.day.listing.streams.unbound = aucun flux d’appareil associé
 
@@ -558,21 +558,21 @@ journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } de plus
 
 journal.cli.doctor.devices.unavailable = fiches des appareils indisponibles : { $error }
 
-journal.cli.doctor.disk.space.layout.unsupported = la racine détectée ne contient pas l’arborescence d’une installation structurée
+journal.cli.doctor.disk.space.layout.unsupported = la racine d’installation déterminée n’est pas une arborescence d’installation au format prévu
 
 journal.cli.doctor.disk.space.package.install = une installation par paquet est remplacée sur place lors d’une mise à jour, sans deuxième copie
 
 journal.cli.doctor.disk.space.root.unresolved = impossible de déterminer la racine de l’installation à partir du répertoire des binaires : { $path }
 
-journal.cli.doctor.disk.space.size.overflow = dépassement lors du calcul de la taille de l’arborescence d’installation dans { $path }
+journal.cli.doctor.disk.space.size.overflow = dépassement lors du calcul de l’arborescence d’installation dans { $path }
 
 journal.cli.doctor.disk.space.size.unreadable = impossible de mesurer l’arborescence d’installation dans { $path } : { $error }
 
-journal.cli.doctor.disk.space.space.available = { $free_gib } { $gib } libres sur le système de fichiers qui contient { $path } ({ $required_gib } { $gib } pour une deuxième copie de cette installation avec une marge)
+journal.cli.doctor.disk.space.space.available = { $free_gib } { $gib } libres sur le système de fichiers de { $path } ({ $required_gib } { $gib } pour une deuxième copie de cette installation avec une marge)
 
 journal.cli.doctor.disk.space.space.inspect = impossible de vérifier l’espace libre dans { $path } : { $error }
 
-journal.cli.doctor.disk.space.space.low = seulement { $free_gib } { $gib } libres sur le système de fichiers qui contient { $path } ; { $required_gib } { $gib } pour une deuxième copie de cette installation avec une marge
+journal.cli.doctor.disk.space.space.low = seulement { $free_gib } { $gib } libres sur le système de fichiers de { $path } ; { $required_gib } { $gib } pour une deuxième copie de l’installation avec une marge
 
 journal.cli.doctor.disk.space.space.unreadable = impossible de lire l’espace libre dans { $path }
 
@@ -589,7 +589,7 @@ journal.cli.doctor.durability.admission.helper = { $finding ->
     [unacknowledged] génération { $generation }, admission { $admission } : programme auxiliaire { $identity }, jamais confirmé
     [spawn] génération { $generation }, admission { $admission } : programme auxiliaire { $identity }, échec du lancement
     [unidentified] génération { $generation }, admission { $admission } : programme auxiliaire { $identity }, non identifié
-    [rejected] génération { $generation }, admission { $admission } : programme auxiliaire { $identity }, refusé et récupéré
+    [rejected] génération { $generation }, admission { $admission } : programme auxiliaire { $identity }, refusé et récolté
    *[reused] génération { $generation }, admission { $admission } : programme auxiliaire { $identity }, PID réutilisé par un autre compte
 }
 
@@ -600,7 +600,7 @@ journal.cli.doctor.durability.admission.service = { $finding ->
     [unacknowledged] génération { $generation }, admission { $admission } : service { $identity }, jamais confirmé
     [spawn] génération { $generation }, admission { $admission } : service { $identity }, échec du lancement
     [unidentified] génération { $generation }, admission { $admission } : service { $identity }, non identifié
-    [rejected] génération { $generation }, admission { $admission } : service { $identity }, refusé et récupéré
+    [rejected] génération { $generation }, admission { $admission } : service { $identity }, refusé et récolté
    *[reused] génération { $generation }, admission { $admission } : service { $identity }, PID réutilisé par un autre compte
 }
 
@@ -632,7 +632,7 @@ journal.cli.doctor.durability.heading.refused = démarrages refusés ({ $count }
 
 journal.cli.doctor.durability.heading.unreadable = examen impossible ({ $count }) :
 
-journal.cli.doctor.durability.heading.unresolved = exécutions interrompues sans arrêt normal ({ $count }) :
+journal.cli.doctor.durability.heading.unresolved = exécutions qui ne se sont pas arrêtées proprement ({ $count }) :
 
 journal.cli.doctor.durability.more = ... et { $count } de plus
 
@@ -642,9 +642,9 @@ journal.cli.doctor.durability.outstanding = { $quantity ->
    *[other] il reste { $launches } lancements pour la dernière exécution (génération { $generation })
 }
 
-journal.cli.doctor.durability.refusal.restart = génération { $generation } : la liste des processus lancés par une opération de retrait est perdue. Le journal refuse de démarrer jusqu’au prochain redémarrage de l’ordinateur
+journal.cli.doctor.durability.refusal.restart = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. Le journal refuse de démarrer jusqu’au prochain redémarrage de l’ordinateur
 
-journal.cli.doctor.durability.refusal.support = génération { $generation } : la liste des processus lancés par une opération de retrait est perdue. Le journal refuse de démarrer. Il faut l’aide de l’assistance
+journal.cli.doctor.durability.refusal.support = génération { $generation } : la liste des processus qu’un arrêt a lancés est perdue. Le journal refuse de démarrer. Cela ne s’efface pas tout seul et il faut l’aide de l’assistance
 
 journal.cli.doctor.durability.unresolved = génération { $generation } : { $reason }
 
@@ -686,31 +686,31 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
     } dans aucune facette
 }
 
-journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }Exécuter les diagnostics { $brand }.{ $line_break }{ $line_break }options :{ $line_break }{ $indent }{ $help_option }{ $help_gap }afficher cette aide et quitter{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }afficher le résultat de chaque vérification{ $line_break }{ $indent }{ $json_option }{ $json_gap }produire du JSON au lieu de texte{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }produire un événement JSON par ligne au lieu de texte{ $line_break }{ $indent }{ $port_option }{ $port_gap }port à tester (par défaut : { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }effectuer les vérifications préalables à la configuration{ $line_break }{ $line_break }Si "{ $command }" est indisponible, compile l’outil de diagnostic natif depuis cette copie de travail :{ $line_break }{ $build_command }
+journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }Exécute les diagnostics { $brand }.{ $line_break }{ $line_break }options :{ $line_break }{ $indent }{ $help_option }{ $help_gap }afficher l’aide et quitter{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }afficher chaque résultat{ $line_break }{ $indent }{ $json_option }{ $json_gap }émettre du JSON, pas du texte{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }un événement JSON par ligne, pas du texte{ $line_break }{ $indent }{ $port_option }{ $port_gap }port à sonder (défaut : { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }batterie de préparation de la configuration{ $line_break }{ $line_break }Si "{ $command }" est indisponible, compile le doctor natif depuis cette copie de travail :{ $line_break }{ $build_command }
 
-journal.cli.doctor.holds.partition = partition { $partition } suspendue
+journal.cli.doctor.holds.partition = partition { $partition } retenue
 
-journal.cli.doctor.holds.partition.stopped = la partition { $partition } était en cours d’exécution à l’arrêt du journal ; au prochain démarrage, le journal la garde en suspens jusqu’à la fin de ses processus
+journal.cli.doctor.holds.partition.stopped = la partition { $partition } s’exécutait à l’arrêt du journal ; au prochain démarrage, le journal la retient jusqu’à la fin de ses processus
 
-journal.cli.doctor.holds.record.empty = le fichier d’enregistrement est vide
+journal.cli.doctor.holds.record.empty = le fichier de l’élément est vide
 
-journal.cli.doctor.holds.record.filename = nom de fichier de partition invalide dans le répertoire de périmètre ; le journal le lit quand même comme un enregistrement de tâche
+journal.cli.doctor.holds.record.filename = nom de fichier de partition invalide dans le répertoire de périmètre ; le journal le lit quand même comme élément de tâche
 
-journal.cli.doctor.holds.record.invalid = impossible d’analyser l’enregistrement : { $error }
+journal.cli.doctor.holds.record.invalid = impossible d’analyser l’élément : { $error }
 
-journal.cli.doctor.holds.record.stray = élément autre qu’un enregistrement dans le répertoire de périmètre
+journal.cli.doctor.holds.record.stray = entrée autre qu’un élément dans le répertoire de périmètre
 
-journal.cli.doctor.holds.record.unreadable = impossible de lire l’enregistrement : { $error }
+journal.cli.doctor.holds.record.unreadable = impossible de lire l’élément : { $error }
 
-journal.cli.doctor.holds.remove = retire { $path } : il ne suspend rien
+journal.cli.doctor.holds.remove = retire { $path } : il ne contient rien
 
-journal.cli.doctor.holds.scope.unknown = format de répertoire de périmètre non reconnu ; le journal maintient quand même en suspens les tâches qui y sont consignées
+journal.cli.doctor.holds.scope.unknown = format de répertoire de périmètre non reconnu ; le journal retient quand même les tâches qui y sont consignées
 
 journal.cli.doctor.holds.scope.unreadable = impossible de lister le contenu du répertoire de périmètre : { $error }
 
 journal.cli.doctor.holds.stray = élément inattendu autre qu’un répertoire dans le chemin des tâches en cours
 
-journal.cli.doctor.holds.unreadable = impossible de lister le répertoire des suspensions en cours : { $error }
+journal.cli.doctor.holds.unreadable = impossible de lister le répertoire des retenues en cours : { $error }
 
 journal.cli.doctor.index.fix.checking = la recherche vérifie elle-même et reconstruit son index si les dégâts sont confirmés ; exécute { $command } pour en savoir plus
 
@@ -718,7 +718,7 @@ journal.cli.doctor.index.fix.deletions = la recherche continue de retenter ces s
 
 journal.cli.doctor.index.fix.errors = exécute { $command } et vérifie les erreurs
 
-journal.cli.doctor.index.fix.failed.files = la recherche retente ces mises à jour lors de sa vérification quotidienne ; exécute { $command } pour en savoir plus
+journal.cli.doctor.index.fix.failed.files = la recherche retente ces mises à jour à sa vérification quotidienne ; exécute { $command } pour le détail
 
 journal.cli.doctor.index.fix.failed.work = la recherche retente ce travail toutes les heures ; exécute { $command } pour en savoir plus
 
@@ -750,7 +750,7 @@ journal.cli.doctor.journal.caught.up.facets.day.unavailable = résultat incomple
 
 journal.cli.doctor.journal.caught.up.facets.unavailable = résultat incomplet ; échec de la lecture des facettes : { $error }
 
-journal.cli.doctor.journal.caught.up.inspect = ouvre la page d’état pour voir le travail en attente et toute demande de confirmation de dépense ; relance le traitement d’un jour passé pour lui donner la priorité après aujourd’hui
+journal.cli.doctor.journal.caught.up.inspect = ouvre l’état pour voir le travail en attente et toute confirmation de dépense ; relance le traitement d’un jour passé, priorisé après aujourd’hui
 
 journal.cli.doctor.journal.caught.up.inventory.fix = ouvre la page d’état pour voir le travail en attente et la prochaine étape
 
@@ -780,7 +780,7 @@ journal.cli.doctor.journal.dir.writable.not.directory = le chemin du journal exi
 
 journal.cli.doctor.journal.dir.writable.parent.unwritable = répertoire du journal absent ; écriture impossible dans le répertoire de niveau supérieur existant le plus proche : { $path }
 
-journal.cli.doctor.journal.dir.writable.parent.writable = répertoire du journal absent ; écriture possible dans le répertoire parent { $path }
+journal.cli.doctor.journal.dir.writable.parent.writable = répertoire du journal absent ; écriture possible dans le parent { $path }
 
 journal.cli.doctor.journal.dir.writable.unwritable = écriture impossible dans le répertoire du journal : { $path }
 
@@ -824,7 +824,7 @@ journal.cli.doctor.local.bin.solstone.reachable.path.ready = { $wrapper_path } f
 
 journal.cli.doctor.local.bin.solstone.reachable.path.repair = avance { $bin_dir } dans { $path_variable } ou exécute { $setup_command } pour changer la cible du script d’encapsulation géré
 
-journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path } est un lien symbolique vers { $brand } dans { $path_variable }, à l’emplacement { $path }
+journal.cli.doctor.local.bin.solstone.reachable.symlink.ready = { $wrapper_path } est un lien symbolique vers { $brand } dans { $path_variable } à { $path }
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.path.priority = place { $install_dir } avant { $other_dir } dans ton { $path_variable }
 
@@ -850,17 +850,17 @@ journal.cli.doctor.orphan.segment.pdf.repair = ajoute un fichier { $transcript_f
 
 journal.cli.doctor.package.executable.parent = l’exécutable n’a pas de répertoire parent
 
-journal.cli.doctor.package.layout = impossible de trouver les racines des talents livrés depuis le répertoire de l’exécutable { $directory }{ $newline }répertoire supérieur parcouru : { $ancestor }{ $newline }candidat site-packages : { $site }{ $newline }copie de travail candidate ({ $pyproject } + { $git_dir }) : { $checkout }{ $newline }points d’ancrage des ressources partagées { $bundle }, { $layout }, { $template } : { $install }{ $newline }candidat { $journal_payload } du paquet Apple : { $embedded }
+journal.cli.doctor.package.layout = impossible de trouver les racines du talent livré depuis le répertoire de l’exécutable { $directory }{ $newline }ancêtre parcouru : { $ancestor }{ $newline }candidat site-packages : { $site }{ $newline }copie de travail candidate ({ $pyproject } + { $git_dir }) : { $checkout }{ $newline }ancres share { $bundle }, { $layout }, { $template } : { $install }{ $newline }candidat { $journal_payload } du bundle Apple : { $embedded }
 
 journal.cli.doctor.package.missing = le répertoire { $path } manque dans la racine de l’installation { $root }
 
 journal.cli.doctor.package.none = aucun
 
-journal.cli.doctor.package.target = { $newline }le répertoire cible Cargo { $target } est hors de toute copie de travail : un binaire compilé là ne peut pas trouver le contenu livré. Garde { $target_env } dans la copie de travail
+journal.cli.doctor.package.target = { $newline }le répertoire cible Cargo { $target } est hors de toute copie de travail : un binaire compilé là ne peut pas trouver la charge utile. Garde { $target_env } dans la copie de travail
 
 journal.cli.doctor.package.unavailable = impossible de trouver les racines des talents livrés depuis le répertoire de l’exécutable { $directory }
 
-journal.cli.doctor.parakeet.coreml.configured = échec de la vérification de parakeet : le cache installé { $installed } ne correspond pas à { $configured } dans la configuration
+journal.cli.doctor.parakeet.coreml.configured = échec de la vérification de parakeet : cache installé { $installed } ne correspond pas à { $configured } dans la configuration
 
 journal.cli.doctor.parakeet.coreml.digest = échec de la vérification de parakeet : empreinte de la ressource { $file } incorrecte : { $expected } attendu, { $found } trouvé
 
@@ -938,41 +938,41 @@ journal.cli.doctor.search.log.unavailable = état de l’index de recherche indi
 
 journal.cli.doctor.search.log.work = impossible de lire la liste des tâches de recherche : { $error }
 
-journal.cli.doctor.sense.dispatch.capped.reason = au moins 99 erreurs de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
+journal.cli.doctor.sense.dispatch.capped.reason = au moins 99 erreurs de répartition Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
 
-journal.cli.doctor.sense.dispatch.capped.unknown = au moins 99 erreurs de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
+journal.cli.doctor.sense.dispatch.capped.unknown = au moins 99 erreurs de répartition Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
 
-journal.cli.doctor.sense.dispatch.clear = aucune erreur de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires
+journal.cli.doctor.sense.dispatch.clear = aucune erreur de répartition Sense depuis la dernière synchronisation réussie des gestionnaires
 
-journal.cli.doctor.sense.dispatch.count.invalid = état de Sense incomplet : aucun nombre entier non négatif valide pour les erreurs de transmission
+journal.cli.doctor.sense.dispatch.count.invalid = état de Sense incomplet : aucun nombre entier non négatif valide pour les erreurs de répartition
 
-journal.cli.doctor.sense.dispatch.count.out.of.range = état de Sense incomplet : le nombre d’erreurs de transmission dépasse la plage prise en charge
+journal.cli.doctor.sense.dispatch.count.out.of.range = état de Sense incomplet : le nombre d’erreurs de répartition dépasse la plage prise en charge
 
 journal.cli.doctor.sense.dispatch.errors.reason = { $quantity ->
-    [one] { $count } erreur de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
-    [many] { $count } d’erreurs de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
-   *[other] { $count } erreurs de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
+    [one] { $count } erreur de répartition de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
+    [many] { $count } d’erreurs de répartition de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
+   *[other] { $count } erreurs de répartition de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif : { $reason }
 }
 
 journal.cli.doctor.sense.dispatch.errors.unknown = { $quantity ->
-    [one] { $count } erreur de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
-    [many] { $count } d’erreurs de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
-   *[other] { $count } erreurs de transmission de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
+    [one] { $count } erreur de répartition de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
+    [many] { $count } d’erreurs de répartition de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
+   *[other] { $count } erreurs de répartition de Sense depuis la dernière synchronisation réussie des gestionnaires ; dernier motif indisponible
 }
 
 journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
-    [absent] impossible de confirmer l’état des transmissions de Sense : rien n’est à l’écoute
-    [unknown] impossible de confirmer l’état des transmissions de Sense : impossible de savoir si quelque chose est à l’écoute
-    [runtime] impossible de confirmer l’état des transmissions de Sense : aucune réponse
-    [timeout] impossible de confirmer l’état des transmissions de Sense : délai de réponse dépassé
-   *[transport] impossible de confirmer l’état des transmissions de Sense : la connexion a été interrompue
+    [absent] impossible de confirmer l’état de la répartition de Sense : rien n’est à l’écoute
+    [unknown] impossible de confirmer l’état de la répartition de Sense : impossible de savoir si quelque chose est à l’écoute
+    [runtime] impossible de confirmer l’état de la répartition de Sense : aucune réponse
+    [timeout] impossible de confirmer l’état de la répartition de Sense : délai de réponse dépassé
+   *[transport] impossible de confirmer l’état de la répartition de Sense : la connexion a été interrompue
 }
 
 journal.cli.doctor.service.absent = aucun service de journal local
 
 journal.cli.doctor.service.conflict.warning = résous l’avertissement sur la configuration des superviseurs macOS avant de modifier le service du journal
 
-journal.cli.doctor.service.crash.list = arrêts en boucle : { $services }
+journal.cli.doctor.service.crash.list = plantages en boucle : { $services }
 
 journal.cli.doctor.service.identity.repair = exécute { $setup_command } pour réinstaller le service
 
@@ -998,7 +998,7 @@ journal.cli.doctor.service.restart.attempts = { $quantity ->
 
 journal.cli.doctor.service.running.logs = exécute { $logs_command }
 
-journal.cli.doctor.service.running.pid.invalid = le PID du processus enfant de vérification ne peut pas servir d’identifiant de groupe de processus
+journal.cli.doctor.service.running.pid.invalid = le PID enfant de la sonde ne tient pas dans un ID de groupe de processus
 
 journal.cli.doctor.service.running.registration.no.reader = aucun lecteur pour l’enregistrement du service
 
@@ -1020,7 +1020,7 @@ journal.cli.doctor.service.running.unreachable = { $cause ->
    *[transport] impossible d’obtenir l’état : la connexion a été interrompue
 }
 
-journal.cli.doctor.skill.state.checkout.required = l’état des skills de routage est disponible uniquement depuis une copie de travail du code source
+journal.cli.doctor.skill.state.checkout.required = l’état des skills de routage est disponible seulement depuis une copie de travail source
 
 journal.cli.doctor.skill.state.directories.missing = répertoires des skills de routage indisponibles
 
@@ -1088,7 +1088,7 @@ journal.cli.doctor.status.warn = WARN
 
 journal.cli.doctor.storage.inspection.log = confidentialité du stockage : { $error }
 
-journal.cli.doctor.storage.privacy.choice = d’autres comptes sur cet ordinateur pourraient lire ton journal. Son dossier n’a pas pu être rendu privé sur ce disque. Tu peux le garder ici ou le déplacer vers un disque qui garde les dossiers privés. Pour le garder ici, choisis cette option sur la page d’état de ton journal.
+journal.cli.doctor.storage.privacy.choice = d’autres comptes sur cet ordinateur pourraient lire ton journal. impossible de rendre son dossier privé sur ce disque. tu peux le garder ici ou le déplacer vers un disque qui garde les dossiers privés. pour le garder ici, choisis cette option sur la page d’état de ton journal.
 
 journal.cli.doctor.summary = { $total_quantity ->
     [one] diagnostic : { $total } vérification, { $failed } en échec, { $warnings } { $warning_quantity ->
@@ -1152,15 +1152,15 @@ journal.cli.doctor.sync.entry.replaced = modification ou disparition pendant l�
 
 journal.cli.doctor.sync.entry.unsafe = Installation : à vérifier{ $newline }ton journal contient un élément qui ne peut pas être vérifié en toute sécurité.{ $newline }déplace l’élément indiqué dans les détails hors du dossier `{ $sync_folder }` de ton journal, puis réessaie.{ $newline }{ $newline }détails :{ $newline }chemin : { $path }{ $newline }type : { $entry_type }{ $newline }motif : { $reason }
 
-journal.cli.doctor.sync.entry.unsafe.bytes = Installation : à vérifier{ $newline }ton journal contient un élément qui ne peut pas être vérifié en toute sécurité.{ $newline }déplace l’élément indiqué dans les détails hors du dossier `{ $sync_folder }` de ton journal, puis réessaie.{ $newline }{ $newline }détails :{ $newline }chemin : { $path }{ $newline }type : { $entry_type }{ $newline }motif : { $reason }{ $newline }octets du nom : { $bytes }
+journal.cli.doctor.sync.entry.unsafe.bytes = Installation : à vérifier{ $newline }ton journal contient un élément qui ne peut pas être vérifié sans risque.{ $newline }déplace l’élément indiqué dans les détails hors du dossier `{ $sync_folder }` de ton journal, puis réessaie.{ $newline }{ $newline }détails :{ $newline }chemin : { $path }{ $newline }type : { $entry_type }{ $newline }motif : { $reason }{ $newline }octets du nom : { $bytes }
 
 journal.cli.doctor.sync.entry.vanished = un élément du répertoire à structure plate a disparu pendant l’énumération : { $path }
 
 journal.cli.doctor.sync.file.required = l’élément du répertoire à structure plate n’est pas un fichier ordinaire : { $path }
 
-journal.cli.doctor.sync.folder.full = Installation : à vérifier{ $newline }ton journal contient trop d’éléments pour une vérification sûre.{ $newline }examine les éléments du dossier `{ $sync_folder }` de ton journal. Déplace uniquement les éléments dont tu sais qu’ils n’ont pas leur place ici, jusqu’à ce qu’il en reste au plus 256, puis réessaie.{ $newline }{ $newline }détails :{ $newline }dossier : { $folder }{ $newline }éléments trouvés : plus de 256{ $newline }maximum vérifié : 256
+journal.cli.doctor.sync.folder.full = Installation : à vérifier{ $newline }ton journal a trop d’éléments pour un contrôle sûr.{ $newline }examine les éléments du dossier `{ $sync_folder }` de ton journal. ne déplace que ceux dont tu sais qu’ils n’y ont pas leur place, pour en laisser au plus 256, puis réessaie.{ $newline }{ $newline }détails :{ $newline }dossier : { $folder }{ $newline }éléments trouvés : plus de 256{ $newline }maximum vérifié : 256
 
-journal.cli.doctor.sync.folder.unsafe = Installation : à vérifier{ $newline }une partie de ton journal ne peut pas être vérifiée en toute sécurité.{ $newline }vérifie le chemin indiqué dans les détails. Il doit mener à un dossier ordinaire dans ton journal, que tu peux ouvrir avant de réessayer.{ $newline }{ $newline }détails :{ $newline }chemin : { $path }{ $newline }motif : { $reason }
+journal.cli.doctor.sync.folder.unsafe = Installation : à vérifier{ $newline }une partie de ton journal ne peut pas être vérifiée sans risque.{ $newline }vérifie le chemin indiqué dans les détails. il doit mener à un dossier ordinaire dans ton journal, que tu peux ouvrir avant de réessayer.{ $newline }{ $newline }détails :{ $newline }chemin : { $path }{ $newline }motif : { $reason }
 
 journal.cli.doctor.sync.heartbeat = Installation : à vérifier{ $newline }un signal de présence récent d’une autre exécution est présent.{ $newline }attends un instant, puis réessaie.
 
@@ -1190,9 +1190,9 @@ journal.cli.doctor.sync.path.invalid = chemin { $path } invalide dans le répert
 
 journal.cli.doctor.sync.peer.legacy = cet ordinateur uniquement ({ $host }){ $newline }  dernière autre instance à avoir écrit : { $writer } (ancienne machine { $prefix }...)
 
-journal.cli.doctor.sync.peer.unknown = cet ordinateur uniquement ({ $host }){ $newline }  dernière autre instance à avoir écrit : { $writer } (signal de présence non identifié)
+journal.cli.doctor.sync.peer.unknown = cet ordinateur seul ({ $host }){ $newline }  dernière autre instance à avoir écrit : { $writer } (signal de présence non identifié)
 
-journal.cli.doctor.sync.peer.writer = cet ordinateur uniquement ({ $host }){ $newline }  dernière autre instance à avoir écrit : { $writer } (instance { $prefix }... exécution { $run })
+journal.cli.doctor.sync.peer.writer = cet ordinateur seul ({ $host }){ $newline }  dernière autre instance à avoir écrit : { $writer } (instance { $prefix }... exécution { $run })
 
 journal.cli.doctor.sync.reason.disappeared = l’élément a disparu pendant l’observation
 
@@ -1202,7 +1202,7 @@ journal.cli.doctor.sync.reason.oversized = le fichier ordinaire fait { $size } o
 
 journal.cli.doctor.sync.reason.read = impossible de lire le fichier observé
 
-journal.cli.doctor.sync.size = l’élément du répertoire à structure plate dépasse la limite de lecture : { $path } est de type { $kind }, { $size } octets dépassent { $limit }
+journal.cli.doctor.sync.size = l’élément du répertoire à structure plate dépasse la limite de lecture : { $path } est { $kind }, { $size } octets dépassent { $limit }
 
 journal.cli.doctor.sync.symlink = le descendant du répertoire à structure plate est un lien symbolique : { $path }
 
@@ -1210,9 +1210,9 @@ journal.cli.doctor.sync.unsupported = Installation : à vérifier{ $newline }le
 
 journal.cli.doctor.sync.unverifiable = Installation : à vérifier{ $newline }impossible de vérifier l’état du démarrage.{ $newline }attends un instant, puis réessaie.
 
-journal.cli.doctor.sync.waiting = Installation : en attente{ $newline }un signal de présence récent d’une autre exécution a été trouvé.{ $newline }l’app { $brand } attend de savoir si cette activité se poursuit. Elle vérifiera à nouveau sous peu.
+journal.cli.doctor.sync.waiting = Installation : en attente{ $newline }un signal de présence récent d’une autre exécution a été trouvé.{ $newline }l’app { $brand } attend de savoir si cette activité se poursuit. elle vérifiera à nouveau sous peu.
 
-journal.cli.doctor.task.pace.about.cap = une tâche dure plus longtemps que prévu. Elle s’arrêtera automatiquement si elle dépasse sa limite. Interviens uniquement si le problème persiste
+journal.cli.doctor.task.pace.about.cap = une tâche dure plus longtemps que prévu. elle s’arrêtera automatiquement si elle dépasse sa limite. interviens uniquement si le problème persiste
 
 journal.cli.doctor.task.pace.healthy = les tâches avancent dans les temps
 
@@ -1254,7 +1254,7 @@ journal.cli.doctor.unretryable.transcribe.input.row.json = la première ligne de
 
 journal.cli.doctor.unretryable.transcribe.input.row.large = la première ligne de { $path } dépasse la limite en octets
 
-journal.cli.doctor.unretryable.transcribe.input.row.unavailable = la première ligne de { $path } est introuvable ou dépasse la limite en octets
+journal.cli.doctor.unretryable.transcribe.input.row.unavailable = la première ligne de { $path } ne peut pas être établie ou dépasse la limite en octets
 
 journal.cli.doctor.unretryable.transcribe.input.scan.failed = impossible de compter les enregistrements que le journal ne retentera pas de lui-même ({ $reason })
 
@@ -1266,11 +1266,11 @@ journal.cli.doctor.usage.formats = usage: { $syntax }{ $line_break }{ $command }
 
 journal.cli.doctor.usage.port = usage: { $syntax }{ $line_break }{ $command } : erreur : { $port_flag } exige un entier
 
-journal.cli.doctor.vad.contract = le programme auxiliaire { $vad } s’est exécuté sans afficher l’aide attendue avec stdin fermé (code de sortie { $exit_code }) : { $stderr }
+journal.cli.doctor.vad.contract = l’auxiliaire { $vad } s’est exécuté sans signaler le contrat d’usage à stdin fermé (sortie { $exit_code }) : { $stderr }
 
 journal.cli.doctor.vad.executable = impossible de déterminer l’exécutable actuel pour le programme auxiliaire { $vad } : { $error }
 
-journal.cli.doctor.vad.layout = la recherche du programme auxiliaire { $vad } sort du charge utile signée de l’app en cours d’exécution
+journal.cli.doctor.vad.layout = la recherche de l’auxiliaire { $vad } sort de la charge utile signée de l’app qui tourne
 
 journal.cli.doctor.vad.loader = le programme auxiliaire { $vad } n’a pas pu charger { $library }
 
@@ -1280,7 +1280,7 @@ journal.cli.doctor.vad.parent = l’exécutable actuel n’a pas de répertoire 
 
 journal.cli.doctor.vad.probe.log = échec du test du programme auxiliaire { $vad } : { $error }
 
-journal.cli.doctor.vad.ready = le programme auxiliaire { $vad } démarre (aide attendue avec stdin fermé)
+journal.cli.doctor.vad.ready = le programme auxiliaire { $vad } peut être lancé (contrat d’usage, stdin fermé)
 
 journal.cli.doctor.vad.repair.install = réinstalle le journal, puis relance { $doctor_command }
 
@@ -1292,23 +1292,23 @@ journal.cli.doctor.vad.repair.restart.app = redémarre l’app journal, puis rel
 
 journal.cli.doctor.vad.spawn = impossible d’exécuter le programme auxiliaire { $vad } : { $cause }
 
-journal.cli.doctor.vad.timeout = le programme auxiliaire { $vad } ne s’est pas arrêté dans le délai { $timeout }
+journal.cli.doctor.vad.timeout = le programme auxiliaire { $vad } ne s’est pas terminé sous { $timeout }
 
 journal.cli.doctor.vad.unresolved = impossible de déterminer le chemin du programme auxiliaire { $vad } : { $cause }
 
-journal.cli.doctor.windows.onnx.helper = le programme auxiliaire { $onnx } ne correspond pas au composant déclaré du charge utile signée de l’app
+journal.cli.doctor.windows.onnx.helper = le programme auxiliaire { $onnx } n’est pas le membre déclaré de la charge utile signée de l’app
 
-journal.cli.doctor.windows.onnx.member = le charge utile signée de l’app { $onnx } refuse { $member } : { $error }
+journal.cli.doctor.windows.onnx.member = la charge utile signée de l’app { $onnx } refuse { $member } : { $error }
 
 journal.cli.doctor.windows.onnx.platform = la vérification du paquet { $windows } { $onnx } exige un environnement d’exécution { $windows }
 
-journal.cli.doctor.windows.onnx.verification = impossible de vérifier le charge utile signée de l’app { $onnx } : { $error }
+journal.cli.doctor.windows.onnx.verification = impossible de vérifier la charge utile signée de l’app { $onnx } : { $error }
 
 journal.cli.doctor.windows.parakeet.executable = impossible de déterminer l’exécutable du journal en cours d’exécution : { $error }
 
 journal.cli.doctor.windows.parakeet.layout = l’exécutable du journal en cours d’exécution n’est pas dans le répertoire bin du paquet : { $path }
 
-journal.cli.doctor.windows.parakeet.member = le charge utile signée de l’app { $parakeet_name } refuse { $member } : { $error }
+journal.cli.doctor.windows.parakeet.member = la charge utile signée de l’app { $parakeet_name } refuse { $member } : { $error }
 
 journal.cli.doctor.windows.parakeet.parent = l’exécutable du journal en cours d’exécution n’a pas de répertoire parent : { $path }
 
@@ -1316,7 +1316,7 @@ journal.cli.doctor.windows.parakeet.platform = la vérification du paquet Window
 
 journal.cli.doctor.windows.parakeet.root = le répertoire bin n’a pas de racine de paquet : { $path }
 
-journal.cli.doctor.windows.parakeet.verification = impossible de vérifier le charge utile signée de l’app { $parakeet_name } : { $error }
+journal.cli.doctor.windows.parakeet.verification = impossible de vérifier la charge utile signée de l’app { $parakeet_name } : { $error }
 
 journal.cli.host.arguments.invalid = { $command } : erreur : arguments invalides
 
@@ -1374,7 +1374,7 @@ journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: r
 
 journal.cli.host.config.admit.rewrite.path = solstone journal config: chemin du journal refusé : { $error }
 
-journal.cli.host.config.corrupt.settings.file.at.path.couldn = impossible de lire ton fichier de paramètres dans { $path }. Tes paramètres n’ont pas changé. Répare le fichier ou restaure { $literal_1 } depuis une sauvegarde, puis réessaie.
+journal.cli.host.config.corrupt.settings.file.at.path.couldn = impossible de lire ton fichier de paramètres dans { $path }. tes paramètres n’ont pas changé. répare le fichier ou restaure { $literal_1 } depuis une sauvegarde, puis réessaie.
 
 journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: refus : impossible de déplacer le journal entre deux systèmes de fichiers (identifiants { $source_device } et { $target_device }) ; arrête ton journal avec "{ $literal_1 }", copie son dossier vers le nouveau chemin, utilise { $literal_3 }, puis redémarre-le avec "{ $literal_2 }"
 
@@ -1404,7 +1404,7 @@ journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone jo
 
 journal.cli.host.config.plan.action.action = action :  { $action }
 
-journal.cli.host.config.plan.current.left.intact.re.adopt = le journal actuel reste intact. Pour l’adopter à nouveau plus tard : { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.plan.current.left.intact.re.adopt = le journal actuel reste intact. pour l’adopter à nouveau plus tard : { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.plan.current.path.state = actuel : { $path } ({ $state })
 
@@ -1552,7 +1552,7 @@ journal.cli.host.contract.format.errors.invalid.json.schema = schéma { $literal
 
 journal.cli.host.contract.from.root.package.tree.not.found.path = contract: arborescence du paquet solstone introuvable : { $path }
 
-journal.cli.host.contract.help = usage: { $syntax }{ $line_break }{ $line_break }Construire et valider le paquet de contrats du journal.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }Construire le paquet de contrats.{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }Vérifier le paquet et les fichiers du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }
+journal.cli.host.contract.help = usage: { $syntax }{ $line_break }{ $line_break }Construire et valider l’ensemble de contrats du journal.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }Construire l’ensemble de contrats.{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }Vérifier l’ensemble et les fichiers du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }
 
 journal.cli.host.contract.load.json.invalid.json.in.path = contract: { $literal_1 } invalide dans { $path } : { $error }
 
@@ -1566,7 +1566,7 @@ journal.cli.host.contract.resolve.could.not.inspect.current.executable = contrac
 
 journal.cli.host.contract.resolve.from.executable.could.not.locate.installed.package = contract: impossible de trouver le paquet solstone installé ou la copie de travail du code source à partir de { $path }
 
-journal.cli.host.contract.run.build.cannot.create.bundle.directory = contract: impossible de créer le répertoire du paquet : { $error }
+journal.cli.host.contract.run.build.cannot.create.bundle.directory = contract: impossible de créer le répertoire de l’ensemble : { $error }
 
 journal.cli.host.contract.run.build.cannot.write.path = contract: impossible d’écrire dans { $path } : { $error }
 
@@ -1574,7 +1574,7 @@ journal.cli.host.contract.run.build.path.stale.run.build = { $path } n’est plu
 
 journal.cli.host.contract.run.build.wrote.path = écriture de { $path } terminée
 
-journal.cli.host.contract.run.check.bundle.artifact.missing.path = contract: artefact du paquet manquant : { $path }
+journal.cli.host.contract.run.check.bundle.artifact.missing.path = contract: artefact de l’ensemble manquant : { $path }
 
 journal.cli.host.contract.run.check.no.covered.files.found.under = contract: aucun fichier couvert par le contrat trouvé sous { $path }
 
@@ -1610,7 +1610,7 @@ journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }I
 
 journal.cli.host.convey.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.cortex.help = usage: { $syntax }{ $line_break }{ $line_break }Gestionnaire de talents { $term_4 } de { $term }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
+journal.cli.host.cortex.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } { $term_4 }, gestionnaire de talent{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
 
 journal.cli.host.cortex.service.cortex.service.failed = échec du service cortex : { $error }
 
@@ -1618,12 +1618,12 @@ journal.cli.host.cortex.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.down.help = usage: { $syntax }{ $line_break }{ $line_break }Arrêter le service du journal.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
-journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Consigner les éléments récurrents à examiner pour les facettes.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
+journal.cli.host.facet.candidates.help = usage: { $syntax }{ $line_break }{ $line_break }Enregistrer les candidats récurrents à l’examen des facettes.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
 
 journal.cli.host.facet.candidates.recorded = { $quantity ->
-    [one] Ajout ou mise à jour de { $display_count } candidat à une facette.
-    [many] Ajout ou mise à jour de { $display_count } de candidats à une facette.
-   *[other] Ajout ou mise à jour de { $display_count } candidats à une facette.
+    [one] Enregistrement ou mise à jour de { $display_count } candidat de facette.
+    [many] Enregistrement ou mise à jour de { $display_count } de candidats de facette.
+   *[other] Enregistrement ou mise à jour de { $display_count } candidats de facette.
 }
 
 journal.cli.host.facet.candidates.run.facet.candidates = solstone journal facet-candidates: erreur : { $error }
@@ -1632,7 +1632,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }Parcourir les images de l’écran et, si demandé, les enregistrer.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Éléments du chemin : { $path_tokens }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Enregistrer l’image sélectionnée ici ({ $extension }, { $extension_12 }, { $extension_13 } ou{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Remplacer un chemin de sortie existant.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Produire du { $term } au lieu d’un tableau ou de texte brut.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
+journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }Parcourir les images de l’écran observées et, si demandé, les enregistrer.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }Éléments du chemin : { $path_tokens }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }Enregistrer l’image sélectionnée ici ({ $extension }, { $extension_12 }, { $extension_13 } ou{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }Remplacer un chemin de sortie existant.{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }Produire du { $term } au lieu d’un tableau ou de texte brut.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }Activer les logs de débogage{ $line_break }
 
 journal.cli.host.grab.usage = usage: { $syntax }{ $line_break }
 
@@ -1664,7 +1664,7 @@ journal.cli.host.health.heartbeat.ok = Signal de présence : ok{ $line_break }
 
 journal.cli.host.health.heartbeat.stale = { $line_break }Signal de présence : PÉRIMÉ ({ $stale })
 
-journal.cli.host.health.held = { $space_2 }en suspens { $partition } { $reason }
+journal.cli.host.health.held = { $space_2 }retenu { $partition } { $reason }
 
 journal.cli.host.health.help = usage: { $syntax }{ $line_break }{ $line_break }Afficher l’état des services gérés par le superviseur.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }activer la sortie de débogage{ $line_break }
 
@@ -1750,7 +1750,7 @@ journal.cli.host.health.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.heartbeat.error = { $command } : { $detail }
 
-journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }Exécuter la réparation déterministe des problèmes de fonctionnement{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Tout vérifier, même si la dernière vérification est récente{ $line_break }
+journal.cli.host.heartbeat.help = usage: { $syntax }{ $line_break }{ $line_break }Exécuter la passe de réparation déterministe de l’état du système{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_5 }Tout vérifier, même si la dernière vérification est récente{ $line_break }
 
 journal.cli.host.heartbeat.oplog = impossible de créer le log de fonctionnement du signal de présence : { $detail }
 
@@ -1762,9 +1762,9 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = impos
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = impossible d’afficher la taille de l’importation : { $error }{ $line_break }
 
-journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = ressources parakeet : téléchargement du modèle { $model } { $literal_4 } ({ $literal_3 }) depuis { $literal_2 }. Consulte { $literal_1 }.
+journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = ressources parakeet : téléchargement du modèle { $model } { $literal_4 } ({ $literal_3 }) depuis { $literal_2 }. consulte { $literal_1 }.
 
-journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }installer et vérifier les modèles { $argument } fournis avec { $term } ({ $argument_8 } local et{ $line_break }ressources { $term_9 }{ $path } incluses). Par défaut, la commande vérifie les artefacts{ $line_break }{ $argument_8 } locaux et télécharge ceux qui manquent. { $flag } les télécharge à nouveau.{ $line_break }{ $flag_12 } vérifie uniquement et renvoie un code non nul en cas de problème.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }vérifier les ressources incluses et les artefacts { $argument_8 } locaux sans{ $line_break }{ $spaces_24 }les télécharger.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignorer l’état de préparation et télécharger à nouveau{ $path_20 } les{ $line_break }{ $spaces_24 }artefacts { $argument_8 } locaux.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }installer ou vérifier uniquement les modèles inclus requis pour que{ $line_break }{ $spaces_24 }le journal soit prêt ; ignorer les fournisseurs facultatifs.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }variante du journal à installer ou vérifier. { $literal } suit{ $line_break }{ $spaces_24 }{ $argument_26 } sur { $literal_27 }{ $path_28 }, puis détecte la variante automatiquement ({ $literal }).{ $line_break }
+journal.cli.host.install.models.help = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }installer et vérifier les modèles { $argument } fournis avec { $term } ({ $argument_8 } local et{ $line_break }ressources { $term_9 }{ $path } incluses). par défaut, la commande vérifie les artefacts{ $line_break }{ $argument_8 } locaux et télécharge ceux qui manquent. { $flag } les télécharge à nouveau.{ $line_break }{ $flag_12 } vérifie uniquement et renvoie un code non nul en cas de problème.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }vérifier les ressources incluses et les artefacts { $argument_8 } locaux sans{ $line_break }{ $spaces_24 }les télécharger.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignorer l’état de préparation et télécharger à nouveau{ $path_20 } les{ $line_break }{ $spaces_24 }artefacts { $argument_8 } locaux.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }installer ou vérifier uniquement les modèles inclus requis pour que{ $line_break }{ $spaces_24 }le journal soit prêt ; ne pas télécharger les fournisseurs facultatifs.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }variante du journal à installer ou vérifier. { $literal } suit{ $line_break }{ $spaces_24 }{ $argument_26 } sur { $literal_27 }{ $path_28 }, puis { $literal }détecte.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = installation de { $literal_1 } : plateforme { $os }/{ $arch } non prise en charge ; ressources de détection d’objets { $literal_1 } ignorées
 
@@ -1780,9 +1780,9 @@ journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.sp
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = échec de la vérification de { $literal_1 } : modèle absent de { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = échec de la vérification de { $literal_1 } : { $name } manque dans { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = échec de la vérification de { $literal_1 } : { $name } absent de { $path }
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = échec de la vérification de { $literal_1 } : { $name } n’est pas exécutable dans { $path }
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = échec de la vérification de { $literal_1 } : { $name } n’est pas exécutable à { $path }
 
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = chemin du modèle parakeet manquant
 
@@ -1810,9 +1810,9 @@ journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on = 
 
 journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on.supported.on.os.arch = variante { $literal_1 } non prise en charge sur { $os }/{ $arch }
 
-journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = ressources rf-detr : vérification du moteur { $literal_2 } { $version } fourni ({ $literal_3 }) et des poids { $literal_4 } nano { $literal_5 } ({ $literal_3 }). Consulte { $literal_1 }.
+journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = ressources rf-detr : vérification du moteur { $literal_2 } { $version } fourni ({ $literal_3 }) et des poids { $literal_4 } nano { $literal_5 } ({ $literal_3 }). consulte { $literal_1 }.
 
-journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = détection d’objets indisponible. Répare ou réinstalle ton journal. { $error }
+journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = détection d’objets indisponible. répare ou réinstalle ton journal. { $error }
 
 journal.cli.host.install.models.run.inner.speech.install.already.running.wait = l’installation de la reconnaissance vocale est déjà en cours ; attends qu’elle se termine
 
@@ -1830,17 +1830,17 @@ journal.cli.host.install.models.usage = usage: { $syntax }{ $line_break }{ $spac
 
 journal.cli.host.install.provider.dispatch.message.provider.install.failed = échec de l’installation de { $provider }
 
-journal.cli.host.install.provider.global.local.model.assets.downloading.llama = ressources du modèle local : téléchargement de l’environnement d’exécution { $literal_4 } ({ $literal_7 } ; la version { $literal_6 } contient aussi des composants d’exécution sous licence { $literal_5 }) et du modèle ({ $literal_3 }) depuis { $literal_2 }. Consulte { $literal_1 }.
+journal.cli.host.install.provider.global.local.model.assets.downloading.llama = ressources du modèle local : téléchargement de l’environnement d’exécution { $literal_4 } ({ $literal_7 } ; la version { $literal_6 } contient aussi des composants d’exécution sous licence { $literal_5 }) et du modèle ({ $literal_3 }) depuis { $literal_2 }. consulte { $literal_1 }.
 
-journal.cli.host.install.provider.global.local.thinking.downloads.model.and = la réflexion locale télécharge le modèle et le projecteur visuel ({ $literal_3 }) depuis { $literal_2 } si nécessaire. L’environnement d’exécution est fourni avec le journal. Consulte { $literal_1 }.
+journal.cli.host.install.provider.global.local.thinking.downloads.model.and = la réflexion locale télécharge le modèle et le projecteur visuel ({ $literal_3 }) depuis { $literal_2 } si nécessaire. l’environnement d’exécution est fourni avec le journal. consulte { $literal_1 }.
 
-journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = la réflexion locale télécharge le modèle ({ $literal_3 }) depuis { $literal_2 }. L’environnement d’exécution { $literal_4 } est fourni avec le journal. Consulte { $literal_1 }.
+journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = la réflexion locale télécharge le modèle ({ $literal_3 }) depuis { $literal_2 }. l’environnement d’exécution { $literal_4 } est fourni avec le journal. consulte { $literal_1 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } et son modèle vocal sont fournis avec le journal sous windows. Il n’y a donc rien à installer. Consulte { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } et son modèle vocal sont fournis avec le journal sous windows. il n’y a donc rien à installer. consulte { $literal_1 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ne fonctionne pas sur un mac. Un mac utilise son modèle { $literal_2 } pour transcrire.
+journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ne fonctionne pas sur un mac. un mac transcrit plutôt avec son modèle { $literal_2 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } télécharge deux artefacts depuis { $literal_2 } dans le cache des fournisseurs de ce journal avant de pouvoir s’exécuter : le binaire du serveur { $literal_3 } ({ $literal_6 }) et le modèle vocal ({ $literal_5 }). Consulte { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } télécharge deux artefacts depuis { $literal_2 } dans le cache des fournisseurs de ce journal avant de pouvoir s’exécuter : le binaire du serveur { $literal_3 } ({ $literal_6 }) et le modèle vocal ({ $literal_5 }). consulte { $literal_1 }.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Installer l’environnement d’exécution d’un fournisseur ou retenter son installation.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Fournisseur à installer : "{ $literal }" ou "{ $literal_7 }".{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
@@ -1866,7 +1866,7 @@ journal.cli.host.installation.executable = impossible de déterminer l’exécut
 
 journal.cli.host.installation.executable.parent = l’exécutable actuel n’a pas de répertoire parent
 
-journal.cli.host.installation.recovery = impossible de vérifier cette installation.{ $line_break }exécute "{ $setup }" pour la vérifier. Si la configuration aboutit, réessaie.{ $line_break }détails : { $detail }
+journal.cli.host.installation.recovery = impossible de vérifier cette installation.{ $line_break }exécute "{ $setup }" pour la vérifier. si la configuration aboutit, réessaie.{ $line_break }détails : { $detail }
 
 journal.cli.host.installation.root = impossible de déterminer la racine de l’identité d’installation à partir de { $directory }
 
@@ -1902,7 +1902,7 @@ journal.cli.host.logs.service.operation = échec de { $operation } : { $source 
 
 journal.cli.host.logs.service.unsupported = Erreur : plateforme "{ $platform }" non prise en charge
 
-journal.cli.host.logs.since.invalid = Heure invalide : "{ $input }". Utilise par exemple { $examples }
+journal.cli.host.logs.since.invalid = Temps invalide : "{ $input }". Utilise par exemple { $examples }
 
 journal.cli.host.logs.since.overflow = entier Python trop grand pour être converti en entier C
 
@@ -1912,7 +1912,7 @@ journal.cli.host.malformed.jsonl.warning.solstone.observe.utils.invalid.json.at.
 
 journal.cli.host.mcp.activity.activity = { $command_solstone_journal_mcp_activity } : { $error }
 
-journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } n’est pas inclus dans cette version
+journal.cli.host.mcp.activity.activity.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_activity } n’est pas compilé dans cette version
 
 journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_journal_mcp_activity } : résultat inconnu { $value }
 
@@ -1922,7 +1922,7 @@ journal.cli.host.mcp.activity.bytes = { $space_4 }octets :{ $space_3 }{ $byte_c
 
 journal.cli.host.mcp.activity.created = { $space_4 }création : { $created }
 
-journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Afficher les demandes des connexions et l’issue de chaque requête.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }seulement une connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }seulement une connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }seulement les requêtes à cet outil{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }seulement les requêtes avec cette issue{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }à partir de ce jour{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }jusqu’à ce jour inclus{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }au plus N requêtes, de 1 à 1000 (par défaut : 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }produire du { $term_25 }{ $line_break }
+journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Afficher les demandes des connexions et l’issue de chaque requête.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }seulement une connexion par jeton porteur, désignée par son libellé{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }seulement une connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }avec { $flag }, quelle autorisation, quand un identifiant client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }seulement les requêtes à cet outil{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }seulement les requêtes avec cette issue{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }à partir de ce jour{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }jusqu’à ce jour inclus{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }au plus N requêtes, de 1 à 1000 (par défaut : 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }produire du { $term_25 }{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
     [one] Aucune correspondance dans { $examined } enregistrement examiné ; il peut y en avoir d’autres plus anciens.
@@ -1942,7 +1942,7 @@ journal.cli.host.mcp.activity.record = { $space_4 }enregistrement :{ $space_2 }
 
 journal.cli.host.mcp.activity.request = { $space_4 }requête : { $rendered }
 
-journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }requête : (arguments non conservés, car ils dépassaient la limite de l’enregistrement)
+journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }requête : (les arguments dépassaient la limite de l’enregistrement et n’ont pas été stockés)
 
 journal.cli.host.mcp.activity.request.legacy = { $space_4 }requête : (schéma 1 : non consignée)
 
@@ -1967,15 +1967,15 @@ journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
 journal.cli.host.mcp.activity.schema.connection = (schéma 1 : aucune connexion consignée)
 
 journal.cli.host.mcp.activity.shown.complete = { $shown_quantity ->
-    [one] Affichage de { $shown } enregistrement sur un total de { $examined }. { $counts }
-    [many] Affichage de { $shown } d’enregistrements sur un total de { $examined }. { $counts }
-   *[other] Affichage de { $shown } enregistrements sur un total de { $examined }. { $counts }
+    [one] Affichage de { $shown } enregistrement après examen de { $examined }. { $counts }
+    [many] Affichage de { $shown } d’enregistrements après examen de { $examined }. { $counts }
+   *[other] Affichage de { $shown } enregistrements après examen de { $examined }. { $counts }
 }
 
 journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
-    [one] Affichage de { $shown } enregistrement sur un total de { $examined } (il peut y en avoir d’autres plus anciens). { $counts }
-    [many] Affichage de { $shown } d’enregistrements sur un total de { $examined } (il peut y en avoir d’autres plus anciens). { $counts }
-   *[other] Affichage de { $shown } enregistrements sur un total de { $examined } (il peut y en avoir d’autres plus anciens). { $counts }
+    [one] Affichage de { $shown } enregistrement après examen de { $examined } (il peut y en avoir d’autres plus anciens). { $counts }
+    [many] Affichage de { $shown } d’enregistrements après examen de { $examined } (il peut y en avoir d’autres plus anciens). { $counts }
+   *[other] Affichage de { $shown } enregistrements après examen de { $examined } (il peut y en avoir d’autres plus anciens). { $counts }
 }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
@@ -1984,9 +1984,9 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] Impossible d’analyser { $count } enregistrements de la période, exclus du total ci-dessus.
 }
 
-journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Ouvrir le point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Ouvrir la connexion pour les agents sur cet ordinateur{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Afficher l’état du point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }Gérer les jetons porteurs { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Gérer le code d’association de l’agent{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Gérer les clients { $term_16 } enregistrés{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Gérer les autorisations de lecture des connexions{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Afficher les demandes des connexions et l’issue de chaque requête{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Effectuer une lecture { $term } sans ouvrir de port{ $line_break }
+journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Lancer le point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }Lancer la connexion pour les agents sur cet ordinateur{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }Afficher l’état du point de terminaison { $term }{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }Gérer les jetons porteurs { $term }{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }Gérer le code d’association de l’agent{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }Gérer les clients { $term_16 } enregistrés{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }Gérer les autorisations de lecture des connexions{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }Afficher les demandes des connexions et l’issue de chaque requête{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }Effectuer une lecture { $term } sans ouvrir de port{ $line_break }
 
-journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }Ouvrir la connexion pour les agents sur cet ordinateur.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
+journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }Lancer la connexion pour les agents sur cet ordinateur.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
 journal.cli.host.mcp.local.door.local.door.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_local_door } n’est pas inclus dans cette version
 
@@ -2018,7 +2018,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = Le 
 
 journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = Le code fonctionne uniquement via { $literal_solstone_me }.
 
-journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate } : aucun nom d’hôte n’est configuré pour ce journal. Configure-en d’abord un dans l’app des agents.
+journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate } : aucun nom d’hôte n’est configuré pour ce journal. configure-en d’abord un dans l’app des agents.
 
 journal.cli.host.mcp.pairing.at.pairing.generate.this.journal.s.config.could.not.be.read = { $command_solstone_journal_mcp_pairing_generate } : impossible de lire la configuration de ce journal.
 
@@ -2028,7 +2028,7 @@ journal.cli.host.mcp.pairing.at.revoked.the.active.pairing.code = Code d’assoc
 
 journal.cli.host.mcp.pairing.at.save.this.now.it.will.not.be.shown.again.and = Enregistre ce code maintenant. Il ne s’affichera plus et ne pourra pas être récupéré :
 
-journal.cli.host.mcp.pairing.generate.help = usage: { $syntax }{ $line_break }{ $line_break }Générer un code d’association pour un agent, valable 10 minutes et une fois. Il s’affiche une seule fois.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }où le code fonctionne (par défaut : { $literal }, un agent sur cet ordinateur){ $line_break }
+journal.cli.host.mcp.pairing.generate.help = usage: { $syntax }{ $line_break }{ $line_break }Générer un code d’association pour un agent, valable 10 minutes et utilisable une seule fois. Il s’affiche une seule fois.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }où le code fonctionne (par défaut : { $literal }, un agent sur cet ordinateur){ $line_break }
 
 journal.cli.host.mcp.pairing.generated = Code d’association généré, valable 10 minutes et utilisable une seule fois.
 
@@ -2052,13 +2052,13 @@ journal.cli.host.mcp.permission.generation = Génération : { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }Gérer les autorisations de lecture des connexions.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Afficher les autorisations de lecture de toutes les connexions ou d’une seule{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }Définir ce qu’une connexion peut lire{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }Supprimer l’autorisation de lecture d’une connexion{ $line_break }
 
-journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Aucune autorisation de connexion { $literal_mcp } configurée.
+journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Aucune autorisation configurée pour les connexions { $literal_mcp }.
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = Aucune autorisation n’était configurée pour la connexion { $connection }.
 
 journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_mcp_permission_clear } : { $error }
 
-journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = La gestion des autorisations { $command_solstone_journal_mcp_permission } n’est pas incluse dans cette version.
+journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_permission } : la gestion des autorisations n’est pas incluse dans cette version
 
 journal.cli.host.mcp.permission.permission.no.permission.configured = Autorisation : aucune autorisation configurée
 
@@ -2076,7 +2076,7 @@ journal.cli.host.mcp.permission.places.precision = Détail des lieux : { $preci
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }niveau de détail de la localisation avec { $flag } : { $values } (par défaut : { $default }){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Définir ce qu’une connexion peut lire.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }type de données que la connexion peut lire (répéter pour chaque type){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }cette facette seulement, désignée par son nom. Répéter pour en ajouter (par défaut : le journal entier){ $line_break }
+journal.cli.host.mcp.permission.set.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }Définir ce qu’une connexion peut lire.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }connexion { $term }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }avec { $flag }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }type de données que la connexion peut lire (répéter pour chaque type){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }cette facette seulement, désignée par son nom ; répéter pour en ajouter (par défaut : le journal entier){ $line_break }
 
 journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = Autorisation de lecture { $literal_mcp } définie pour la connexion { $connection } (génération { $generation }).
 
@@ -2084,7 +2084,7 @@ journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $
 
 journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }Effectuer une lecture { $term_8 } en tant que connexion, sans ouvrir de port.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }connexion par jeton porteur, désignée par son nom{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }connexion { $term_16 }, désignée par son identifiant client{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }avec { $flag_18 }, précise l’autorisation si le client en a plusieurs{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }outil à appeler{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }arguments de l’outil sous forme d’objet { $term }{ $line_break }
 
-journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }Ouvrir le point de terminaison { $term }.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
+journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }Lancer le point de terminaison { $term }.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
 journal.cli.host.mcp.service.mcp.service.failed = échec de mcp service : { $class }
 
@@ -2108,7 +2108,7 @@ journal.cli.host.mcp.status.local.disabled = connexion locale : désactivée à
 
 journal.cli.host.mcp.status.local.enabled = connexion locale : activée à { $resource }
 
-journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = État de la fonctionnalité et de la configuration { $literal_mcp } uniquement. Ce résultat n’indique pas si le service répond.
+journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = État de la fonctionnalité et de la configuration { $literal_mcp } uniquement ; cela n’indique pas si le service tourne.
 
 journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status } : impossible de lire le registre des jetons porteurs : { $error }
 
@@ -2138,7 +2138,7 @@ journal.cli.host.mcp.token.revoked.bearer.token.for.label = Jeton porteur révoq
 
 journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = Enregistre ce jeton maintenant. Il ne s’affichera plus et ne pourra pas être récupéré :
 
-journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = La gestion des jetons { $command_solstone_journal_mcp_token } n’est pas incluse dans cette version.
+journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_token } : la gestion des jetons n’est pas incluse dans cette version
 
 journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = Tant que tu ne lui accordes pas d’accès en lecture, un agent qui utilise ce jeton voit uniquement { $literal_save_memory } et { $literal_recall_memory }. Pour lui permettre de lire tout ton journal (ajoute { $literal_facet } NAME pour limiter l’accès à cette seule facette) :
 
@@ -2146,7 +2146,7 @@ journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command } : erreur : { $option } n’est plus pris en charge. Indique la facette dans l’{ $term } de destination, par exemple { $path }
 
-journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }Ouvrir un chemin dans le navigateur.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }Chemin de l’{ $term } à ouvrir.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }
+journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }Naviguer vers un chemin dans le navigateur.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }Chemin d’{ $term } où naviguer.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }
 
 journal.cli.host.navigate.print.navigation.navigate.path = Navigation : { $path }
 
@@ -2160,27 +2160,27 @@ journal.cli.host.open.help = usage: { $syntax }{ $line_break }{ $line_break }ouv
 
 journal.cli.host.open.mint.could.not.make.link = ton journal n’a pas pu créer de lien : { $error }
 
-journal.cli.host.open.mint.could.not.make.link.try = ton journal n’a pas pu créer de lien. Réessaie.
+journal.cli.host.open.mint.could.not.make.link.try = ton journal n’a pas pu créer de lien. réessaie.
 
-journal.cli.host.open.mint.response.from.could.not.be = impossible de lire la réponse de ton journal. Réessaie.
+journal.cli.host.open.mint.response.from.could.not.be = impossible de lire la réponse de ton journal. réessaie.
 
-journal.cli.host.open.run.browser.could.not.be.opened = impossible d’ouvrir un navigateur ici. Relance cette commande avec { $literal_1 }, puis ouvre le lien affiché dans la minute.
+journal.cli.host.open.run.browser.could.not.be.opened = impossible d’ouvrir un navigateur ici. relance cette commande avec { $literal_1 }, puis ouvre le lien affiché dans la minute.
 
 journal.cli.host.open.run.open.it.from.another.computer = pour l’ouvrir depuis un autre ordinateur, redirige d’abord les ports du journal via { $literal_1 } et garde ce terminal ouvert :
 
 journal.cli.host.open.run.open.url.path = ouvre ton journal : { $url }{ $path }
 
-journal.cli.host.open.socket.linux.down.isn.t.running.for.this = ton journal est à l’arrêt pour ce compte sur cet ordinateur, donc il n’y a rien à ouvrir. Démarre-le avec { $literal_1 }.
+journal.cli.host.open.socket.linux.down.isn.t.running.for.this = ton journal est à l’arrêt pour ce compte sur cet ordinateur, donc il n’y a rien à ouvrir. démarre-le avec { $literal_1 }.
 
-journal.cli.host.open.socket.linux.old.running.older.than.this.command = ton journal en cours d’exécution est antérieur à cette commande. Redémarre-le avec { $literal_1 }, puis { $literal_2 }, et réessaie.
+journal.cli.host.open.socket.linux.old.running.older.than.this.command = ton journal en cours d’exécution est antérieur à cette commande. redémarre-le avec { $literal_1 }, puis { $literal_2 }, et réessaie.
 
-journal.cli.host.open.socket.mac.down.isn.t.running.for.this = ton journal est à l’arrêt pour ce compte sur cet ordinateur, donc il n’y a rien à ouvrir. Ouvre l’app journal pour le démarrer.
+journal.cli.host.open.socket.mac.down.isn.t.running.for.this = ton journal est à l’arrêt pour ce compte sur cet ordinateur, donc il n’y a rien à ouvrir. ouvre l’app journal pour le démarrer.
 
-journal.cli.host.open.socket.mac.old.running.older.than.this.command = ton journal en cours d’exécution est antérieur à cette commande. Quitte l’app journal, rouvre-la et réessaie.
+journal.cli.host.open.socket.mac.old.running.older.than.this.command = ton journal en cours d’exécution est antérieur à cette commande. quitte l’app journal, rouvre-la et réessaie.
 
-journal.cli.host.open.socket.windows.down.isn.t.running.for.this = ton journal est à l’arrêt pour ce compte sur cet ordinateur, donc il n’y a rien à ouvrir. Démarre-le depuis l’app journal, puis réessaie.
+journal.cli.host.open.socket.windows.down.isn.t.running.for.this = ton journal est à l’arrêt pour ce compte sur cet ordinateur, donc il n’y a rien à ouvrir. démarre-le depuis l’app journal, puis réessaie.
 
-journal.cli.host.open.socket.windows.old.running.older.than.this.command = ton journal en cours d’exécution est antérieur à cette commande. Redémarre-le depuis l’app journal, puis réessaie.
+journal.cli.host.open.socket.windows.old.running.older.than.this.command = ton journal en cours d’exécution est antérieur à cette commande. redémarre-le depuis l’app journal, puis réessaie.
 
 journal.cli.host.open.usage = usage: { $syntax }{ $line_break }
 
@@ -2236,7 +2236,7 @@ journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $comma
 
 journal.cli.host.parser.mcp.pairing.the.following.arguments.are.required.generate.revoke = { $command } : erreur : arguments requis : { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command } : erreur : mode de connexion inconnu. Choisis parmi { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
+journal.cli.host.parser.mcp.pairing.unknown.door.choose.one.of.local.lan.solstone.me.hostname = { $command } : erreur : mode de connexion inconnu, choisis parmi { $literal }, { $literal_2 }, { $literal_3 }, { $literal_4 }
 
 journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { $command } : erreur : commande { $term } permission invalide : { $value }
 
@@ -2290,7 +2290,7 @@ journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.none
 
 journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command } : erreur : { $flag } ou { $flag_2 } est requis
 
-journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command } : erreur : indique soit { $flag }, soit { $flag_2 }
+journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command } : erreur : indique soit { $flag }, soit { $flag_2 }, pas les deux
 
 journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command } : erreur : le nom du jeton ne peut pas être vide
 
@@ -2364,7 +2364,7 @@ journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $
 
 journal.cli.host.sense.sense.batch.failed = échec du traitement par lot de sense : { $error }
 
-journal.cli.host.sense.sense.parent.loss.admission.failed = échec de l’admission de sense après la perte du processus parent : { $error }
+journal.cli.host.sense.sense.parent.loss.admission.failed = échec de l’admission de sense liée à la perte du parent : { $error }
 
 journal.cli.host.sense.service.sense.service.failed = échec du service sense : { $class }
 
@@ -2392,7 +2392,7 @@ journal.cli.host.service.could.not.verify.the.solstone.installation = impossible
 
 journal.cli.host.service.could.not.verify.the.solstone.setup.storage = impossible de vérifier le stockage de la configuration de { $solstone } : { $error }
 
-journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = impossible de confirmer que le service utilise ce journal. Exécute "{ $setup }" pour mettre à jour l’emplacement enregistré.
+journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = impossible de confirmer que le service utilise ce journal. exécute "{ $setup }" pour mettre à jour l’emplacement enregistré.
 
 journal.cli.host.service.create.service.directory = création du répertoire du service : { $source }
 
@@ -2468,7 +2468,7 @@ journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is 
 
 journal.cli.host.service.launchd.directory.is.not.a.real.directory = le répertoire { $launchd } n’est pas un répertoire ordinaire
 
-journal.cli.host.service.launchd.observation.was.not.utf = le résultat de la vérification de { $launchd } n’était pas en UTF-8
+journal.cli.host.service.launchd.observation.was.not.utf = l’observation de { $launchd } n’était pas en UTF-8
 
 journal.cli.host.service.launchd.omitted.or.malformed.arguments = { $launchd } a omis les arguments ou les a fournis sous une forme invalide
 
@@ -2535,101 +2535,101 @@ journal.cli.host.service.ready.timeout = le service n’était pas prêt au bout
 journal.cli.host.service.recheck.stale.launchd.unit = nouvelle vérification de l’unité { $launchd } périmée : { $error }
 
 journal.cli.host.service.registration.a.different.unit.answers.to.this.name = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. une unité différente répond à ce nom. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. une unité différente répond à ce nom. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.launch.agent.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. le LaunchAgent diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. le LaunchAgent diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.launch.agent.s.program.is.not.a.journal = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. le programme du LaunchAgent n’est pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. le programme du LaunchAgent n’est pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.carries.a.drop.in.journal.did.not = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. l’unité contient un fichier de surcharge que le journal n’a pas écrit. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.file.is.not.the.one.journal.manages = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. le fichier d’unité diffère de celui que le journal gère. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. le fichier d’unité diffère de celui que le journal gère. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.is.in.an.unexpected.state = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. l’unité est dans un état inattendu. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. l’unité est dans un état inattendu. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.the.unit.s.execstart.is.not.a.journal.launcher = { $operation ->
-    [change-journal-folder] service, changement du dossier du journal : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [install] service, installation : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [operate] service, action : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [status] service, lecture de l’état : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [stop] service, arrêt : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [uninstall] service, désinstallation : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [up] service, mise en route : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-    [verify-service-stop] service, vérification de l’arrêt du service : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
-   *[verify-unload] service, vérification du déchargement : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. Le journal n’écrasera pas cet enregistrement. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [change-journal-folder] service, changement du dossier du journal : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le changement du dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [clean-stale-launchd-service] service, nettoyage du service launchd périmé : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le nettoyage du service launchd périmé toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [install] service, installation : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’installation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [operate] service, action : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’action toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [start-after-changing-journal-folder] service, démarrage après le changement de dossier du journal : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine le démarrage après le changement de dossier du journal toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [status] service, lecture de l’état : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la lecture de l’état toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [stop] service, arrêt : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine l’arrêt toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [uninstall] service, désinstallation : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la désinstallation toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [up] service, mise en route : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la mise en route toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+    [verify-service-stop] service, vérification de l’arrêt du service : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification de l’arrêt du service toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
+   *[verify-unload] service, vérification du déchargement : refus. la directive ExecStart de l’unité ne désigne pas un lanceur du journal. le journal ne l’écrasera pas. Si c’est volontaire, termine la vérification du déchargement toi-même. Sous Linux, exécute `{ $restart_command }`, puis vérifie la version en cours d’exécution avec `{ $inspect_command }`
 }
 
 journal.cli.host.service.registration.unknown = { $operation ->
@@ -2720,7 +2720,7 @@ journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac =
 
 journal.cli.host.service.service.not.installed = service : non installé
 
-journal.cli.host.service.service.not.installed.run.solstone.journal.service.install.first = service non installé. Exécute d’abord "{ $install }".
+journal.cli.host.service.service.not.installed.run.solstone.journal.service.install.first = service non installé. exécute d’abord "{ $install }".
 
 journal.cli.host.service.service.path.is.not.utf = le chemin du service n’est pas en UTF-8
 
@@ -2746,11 +2746,11 @@ journal.cli.host.service.service.runtime.state.was.unexpected = { $operation ->
 
 journal.cli.host.service.service.started = service démarré
 
-journal.cli.host.service.service.stderr.reader.panicked = arrêt inattendu du lecteur de stderr du service
+journal.cli.host.service.service.stderr.reader.panicked = panique du lecteur de stderr du service
 
 journal.cli.host.service.service.stderr.unavailable = stderr du service indisponible
 
-journal.cli.host.service.service.stdout.reader.panicked = arrêt inattendu du lecteur de stdout du service
+journal.cli.host.service.service.stdout.reader.panicked = panique du lecteur de stdout du service
 
 journal.cli.host.service.service.stdout.unavailable = stdout du service indisponible
 
@@ -2764,7 +2764,7 @@ journal.cli.host.service.service.unit.changed.during.operation.preserved.replace
 
 journal.cli.host.service.service.unit.has.no.parent = l’unité de service n’a pas de répertoire parent
 
-journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = aucun répertoire supérieur de confiance dans le répertoire personnel pour l’unité de service
+journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = l’unité de service n’a aucun répertoire personnel de confiance parmi ses répertoires de niveau supérieur
 
 journal.cli.host.service.service.unit.publication.failed = échec de la publication de l’unité de service : { $error }
 
@@ -2794,7 +2794,7 @@ journal.cli.host.service.state.stopped = état : arrêté
 
 journal.cli.host.service.subcommand.unknown = sous-commande inconnue : { $value } ; sous-commandes disponibles : { $literal }
 
-journal.cli.host.service.systemd.observation.was.not.utf = le résultat de la vérification de { $systemd } n’était pas en UTF-8
+journal.cli.host.service.systemd.observation.was.not.utf = l’observation de { $systemd } n’était pas en UTF-8
 
 journal.cli.host.service.the.previous.service.did.not.stop.before.replacement = le service précédent ne s’est pas arrêté avant son remplacement
 
@@ -2802,7 +2802,7 @@ journal.cli.host.service.the.solstone.executable.has.no.containing.directory = l
 
 journal.cli.host.service.unit.exceeds.mib = l’unité dépasse 1 MiB
 
-journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = aucun répertoire supérieur de confiance dans le répertoire personnel pour le chemin de l’unité
+journal.cli.host.service.unit.path.has.no.trusted.home.ancestor = le chemin de l’unité n’a aucun répertoire personnel de confiance parmi ses répertoires de niveau supérieur
 
 journal.cli.host.service.unrecognized.systemd.active.substate.pair = combinaison active/substate de { $systemd } inconnue
 
@@ -2858,7 +2858,7 @@ journal.cli.host.supervisor.admission.wait.terminal = un signal de présence ré
 
 journal.cli.host.supervisor.admission.wait.unverifiable = impossible de vérifier l’état du démarrage.{ $break_line }attends un instant, puis réessaie.
 
-journal.cli.host.supervisor.already.running = ton journal est déjà en cours d’exécution.{ $break_line }{ $break_line }cette tentative s’est arrêtée pour laisser tourner le journal. Tu n’as rien à faire.{ $break_line }
+journal.cli.host.supervisor.already.running = ton journal est déjà en cours d’exécution.{ $break_line }{ $break_line }cette tentative s’est arrêtée pour laisser tourner le journal. tu n’as rien à faire.{ $break_line }
 
 journal.cli.host.supervisor.binding.home = répertoire personnel : { $error }
 
@@ -2876,13 +2876,13 @@ journal.cli.host.supervisor.binding.unreadable = impossible de charger l’assoc
 
 journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Suivre l’état du système du journal{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Port de { $term } (0 = choix automatique d’un port libre){ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Désactiver le traitement quotidien à minuit{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Ne pas démarrer le serveur { $term_17 } (lance-le manuellement pour{ $line_break }{ $spaces_21 }le déboguer){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Ne pas démarrer le relais du réseau privé{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Ne pas démarrer l’app web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Ne pas initialiser ni exécuter le moteur de planification{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Utiliser ce chemin comme racine du journal au lieu de{ $line_break }{ $spaces_21 }rechercher son emplacement habituel.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Port de connexion des appareils associés (par défaut : 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Activer la sortie détaillée{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Activer les logs de débogage{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = Une réinstallation ou une désinstallation supprime ce dossier du programme. Choisis un emplacement pour ton journal en dehors de ce dossier. Si ton journal s’y trouve déjà, quitte l’app journal. Si la configuration est terminée, exécute "{ $stop }", puis "{ $uninstall }", et attends la fin de la désinstallation. Déplace le dossier entier du journal hors du dossier du programme avant de réinstaller ou de désinstaller, puis sélectionne son nouvel emplacement avec "{ $setup }" en remplaçant { $path } par le nouveau chemin.
+journal.cli.host.supervisor.journal.program.folder = Une réinstallation ou une désinstallation supprime ce dossier du programme. Choisis un emplacement pour ton journal en dehors de ce dossier. Si ton journal s’y trouve déjà, quitte l’app journal. Si la configuration est terminée, exécute "{ $stop }", puis "{ $uninstall }", et attends que la désinstallation réussisse. Déplace le dossier entier du journal hors du dossier du programme avant de réinstaller ou de désinstaller, puis sélectionne son nouvel emplacement avec "{ $setup }" en remplaçant { $path } par le nouveau chemin.
 
-journal.cli.host.supervisor.journal.token.mismatch = impossible de vérifier cette installation.{ $line_break }exécute "{ $setup }" pour la vérifier. Si la configuration aboutit, réessaie.{ $line_break }détails : l’association d’installation enregistrée correspond à un autre journal
+journal.cli.host.supervisor.journal.token.mismatch = impossible de vérifier cette installation.{ $line_break }exécute "{ $setup }" pour la vérifier. si la configuration aboutit, réessaie.{ $line_break }détails : l’association d’installation enregistrée correspond à un autre journal
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } est la commande de démarrage du serveur (elle accepte un port). Pour gérer le service, utilise : { $service_verb }. Tu voulais dire { $requested } ?
 
-journal.cli.host.supervisor.recovery.closing = cette tentative de démarrage n’a pas pu continuer.{ $line_break }{ $line_break }la dernière exécution est encore en cours d’arrêt. Attends un instant, puis réessaie.{ $line_break }{ $line_break }tes souvenirs sont intacts.{ $line_break }
+journal.cli.host.supervisor.recovery.closing = cette tentative de démarrage n’a pas pu continuer.{ $line_break }{ $line_break }la dernière exécution est encore en cours d’arrêt. attends un instant, puis réessaie.{ $line_break }{ $line_break }tes souvenirs sont intacts.{ $line_break }
 
 journal.cli.host.supervisor.recovery.coordinator.retirement.unverified = détails : impossible de confirmer l’arrêt d’un programme auxiliaire
 
@@ -2898,13 +2898,13 @@ journal.cli.host.supervisor.recovery.retry = cette tentative de démarrage n’a
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = environnement d’exécution du superviseur indisponible : { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = réception par le service du superviseur indisponible : { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = capture du service du superviseur indisponible : { $error }
 
 journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
-journal.cli.host.supervisor.your.journal.can.t.start.because.another.account.on.this = ton journal ne peut pas démarrer, car un autre compte exécute son journal sur cet ordinateur. Un seul journal peut fonctionner à la fois sur un ordinateur. Le tien pourra démarrer quand l’autre compte aura arrêté son journal ou fermé sa session.
+journal.cli.host.supervisor.your.journal.can.t.start.because.another.account.on.this = ton journal ne peut pas démarrer, car un autre compte exécute son journal sur cet ordinateur. un seul journal peut fonctionner à la fois sur un ordinateur. le tien pourra démarrer quand l’autre compte aura arrêté son journal ou fermé sa session.
 
-journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = ton journal ne peut pas démarrer, car le port { $port } est déjà utilisé sur cet ordinateur, généralement par un journal en cours d’exécution sous un autre compte. Un seul journal peut fonctionner à la fois sur cet ordinateur.
+journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = ton journal ne peut pas démarrer, car le port { $port } est déjà utilisé sur cet ordinateur, généralement par un journal en cours d’exécution sous un autre compte. un seul journal peut fonctionner à la fois sur cet ordinateur.
 
 journal.cli.host.thinking.chatgpt.help = usage: { $syntax }{ $line_break }{ $line_break }Gérer la connexion à { $term }, les jetons et le catalogue des modèles.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_14 }Se connecter à { $term } via { $term_9 } dans le navigateur{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_13 }Se déconnecter et révoquer les identifiants { $term } actifs{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_15 }Afficher l’état actuel de l’authentification à { $term }{ $line_break }{ $spaces_4 }{ $subcommand_14 }{ $spaces_15 }Lister les modèles { $term } disponibles{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }
 
@@ -2916,7 +2916,7 @@ journal.cli.host.thinking.chatgpt.sign.in.help = usage: { $syntax }{ $line_break
 
 journal.cli.host.thinking.chatgpt.sign.in.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.chatgpt.sign.out.help = usage: { $syntax }{ $line_break }{ $line_break }Se déconnecter et révoquer les identifiants { $term } actifs.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }Racine du journal{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_14 }Supprimer le fichier d’identifiants enregistré et l’enregistrement de la connexion{ $line_break }
+journal.cli.host.thinking.chatgpt.sign.out.help = usage: { $syntax }{ $line_break }{ $line_break }Se déconnecter et révoquer les identifiants { $term } actifs.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_8 }Racine du journal{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_14 }Supprimer le fichier d’identifiants enregistré et l’enregistrement{ $line_break }
 
 journal.cli.host.thinking.chatgpt.sign.out.usage = usage: { $syntax }{ $line_break }
 
@@ -2938,7 +2938,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = le serveur { $literal_1 } a renvoyé des données mal formées
 
-journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = autorisation de jeton { $literal_1 } reçue du serveur, mais impossible à enregistrer sur disque
+journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = octroi de jeton { $literal_1 } reçu du serveur, mais impossible de l’enregistrer sur disque
 
 journal.cli.host.thinking.credential.i.o.during.credential.operation = erreur d’entrée-sortie pendant l’opération sur les identifiants : { $msg }
 
@@ -2962,13 +2962,13 @@ journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = déconnexion
 
 journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = déconnexion de { $literal_1 } terminée.{ $line_break }Pour la finaliser, dissocie solstone dans les paramètres de ton compte { $literal_1 }.
 
-journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = utilisation de l’abonnement : refusée
+journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = utilisation du plan : refusée
 
 journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = état : aucune connexion
 
 journal.cli.host.thinking.run.chatgpt.status.status.signed.in = état : connexion active
 
-journal.cli.host.thinking.set.lane.help = usage: { $syntax }{ $line_break }{ $line_break }Définir le mode de réflexion utilisé par { $literal }.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }Mode de réflexion à activer.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }Fournisseur { $argument } : { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } ou { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Nom du modèle { $argument } dans le cloud{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }Racine du journal{ $line_break }
+journal.cli.host.thinking.set.lane.help = usage: { $syntax }{ $line_break }{ $line_break }Définir le mode de réflexion utilisé par { $literal }.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_24 }Mode de réflexion à activer.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }afficher cette aide et quitter{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_3 }fournisseur { $argument } : { $literal_12 }, { $literal_13 }, { $literal_14 }, { $literal_15 } ou { $literal_16 }{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }Nom du modèle { $argument } dans le cloud{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_8 }Racine du journal{ $line_break }
 
 journal.cli.host.thinking.set.lane.usage = usage: { $syntax }{ $line_break }
 
@@ -2986,7 +2986,7 @@ journal.cli.host.usage.commands = Usage:{ $line_break }{ $commands }
 
 journal.cli.host.warm.development = Un binaire MANQUANT EN DÉVELOPPEMENT est un binaire voisin qui n’a été ni compilé ni testé dans l’arborescence de développement. warm indique son nom sans échouer.
 
-journal.cli.host.warm.inventory = Warm vérifie les { $count } binaires natifs déclarés par les entrées de paquetage maturin { $bindings } de l’hôte.
+journal.cli.host.warm.inventory = Warm vérifie les { $count } binaires natifs déclarés par les feuilles de paquetage maturin { $bindings } de l’hôte.
 
 journal.cli.host.warm.linux.dynamic = Sous Linux, { $solstone_core_speakers_analyze } et { $solstone_core_vad_analyze } chargent dynamiquement { $onnx }, qui est fourni. { $solstone_core_vulkan_probe } charge dynamiquement le chargeur { $vulkan } de l’hôte. Warm vérifie la résolution par le chargeur et le démarrage. Le type de liaison de { $solstone_core_describe } n’est pas vérifié ici ; la validation du paquet wheel interdit seulement la liaison dynamique à { $ffmpeg }.
 
@@ -2998,9 +2998,9 @@ journal.cli.host.warm.platforms = Lignes de warm réservées à certaines platef
 
 journal.cli.host.warm.repair.development = { $space_2 }réparation : compile cette crate dans un environnement de développement configuré.
 
-journal.cli.host.warm.repair.execution = { $space_2 }réparation : corrige l’échec d’exécution signalé sur l’hôte, puis réinstalle l’outil hôte dont dépend ce binaire si nécessaire.
+journal.cli.host.warm.repair.execution = { $space_2 }réparation : corrige l’échec d’exécution signalé sur l’hôte, puis réinstalle l’outil hôte qui possède ce binaire si nécessaire.
 
-journal.cli.host.warm.repair.missing = { $space_2 }réparation : réinstalle ou mets à jour l’outil hôte dont dépend ce binaire avec la famille d’installateurs qui a créé cet environnement.
+journal.cli.host.warm.repair.missing = { $space_2 }réparation : réinstalle ou mets à jour l’outil hôte qui possède ce binaire avec la famille d’installateurs qui a créé cet environnement.
 
 journal.cli.host.warm.repair.platform = { $space_2 }réparation : aucune sur cette plateforme.
 
@@ -3038,7 +3038,7 @@ journal.cli.host.windows.service.background.service.stopped = service d’arriè
 
 journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = impossible de modifier le fonctionnement en arrière-plan de ton journal.{ $break_line }exécute "{ $command_solstone_journal_service_status }" pour le vérifier.{ $break_line }détails : { $reason }
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = impossible de vérifier le fonctionnement en arrière-plan de ton journal.{ $break_line }réessaie dans un instant. Si le problème persiste, inclus les détails ci-dessous dans une demande d’assistance.{ $break_line }détails : { $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = impossible de vérifier le fonctionnement en arrière-plan de ton journal.{ $break_line }réessaie dans un instant. si le problème persiste, inclus les détails ci-dessous dans une demande d’assistance.{ $break_line }détails : { $reason }
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = le délai avant désinstallation est hors limites
 
@@ -3052,7 +3052,7 @@ journal.cli.host.windows.service.could.not.clear.prior.update.intent = impossibl
 
 journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = impossible d’effacer la reprise à l’ouverture de session { $literal_windows } : { $error }
 
-journal.cli.host.windows.service.could.not.consume.update.intent = impossible de prendre en compte l’intention de mise à jour : { $error }
+journal.cli.host.windows.service.could.not.consume.update.intent = impossible de consommer l’intention de mise à jour : { $error }
 
 journal.cli.host.windows.service.could.not.inspect.current.executable = impossible d’examiner l’exécutable actuel : { $error }
 
@@ -3118,7 +3118,7 @@ journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unver
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = l’admission du processus de transfert du service est invalide
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = la protection de l’installation du service diffère de l’association enregistrée
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = les champs de garde de l’installation du service diffèrent de l’association enregistrée
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = l’état de préparation du service n’indique aucune identité native exacte
 
@@ -3180,7 +3180,7 @@ journal.cli.host.windows.service.task.control.spawn.failed = échec du lancement
 
 journal.cli.host.windows.service.task.control.stdio.missing = flux d’entrée-sortie standard du contrôle de la tâche planifiée absents
 
-journal.cli.host.windows.service.task.control.worker.exited = le processus de contrôle de la tâche planifiée s’est arrêté
+journal.cli.host.windows.service.task.control.worker.exited = le processus de travail du contrôle de la tâche planifiée s’est arrêté
 
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = l’opération sur la tâche planifiée a produit des éléments de preuve incohérents
 
@@ -3188,9 +3188,9 @@ journal.cli.host.windows.service.task.operation.returned.invalid.json = l’opé
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = la requête de tâche planifiée n’est pas un objet { $literal_json }
 
-journal.cli.host.windows.service.task.xml.readback.missing = relecture du XML de la tâche planifiée manquante
+journal.cli.host.windows.service.task.xml.readback.missing = relecture manquante du XML de la tâche planifiée
 
-journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = l’interface solstone.exe installée est indisponible
+journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable = la façade solstone.exe installée est indisponible
 
 journal.cli.host.windows.service.the.registered.task.has.no.readable.definition = la tâche planifiée enregistrée n’a pas de définition lisible
 
@@ -3210,7 +3210,7 @@ journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = �
 
 journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = la relecture du registre pour la reprise à l’ouverture de session { $literal_windows } a donné une valeur différente
 
-journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = ton journal n’a pas signalé qu’il était prêt, donc son démarrage n’a pas pu être confirmé. Exécute "{ $command_solstone_journal_service } logs" pour savoir pourquoi
+journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = ton journal n’a pas signalé qu’il était prêt, donc son démarrage ne peut pas être confirmé. exécute "{ $command_solstone_journal_service } logs" pour savoir pourquoi
 
 journal.cli.host.windows.service.your.journal.is.ready = ton journal est prêt
 
@@ -3232,7 +3232,7 @@ journal.cli.install.archive.scheme = schéma de téléchargement refusé pour { 
 
 journal.cli.install.archive.size = { $quantity ->
     [one] taille du téléchargement incorrecte : { $expected } octet attendu, { $actual } reçu
-    [many] taille du téléchargement incorrecte : { $expected } d’octets attendus, { $actual } reçus
+    [many] taille du téléchargement incorrecte : { $expected } octets attendus, { $actual } reçus
    *[other] taille du téléchargement incorrecte : { $expected } octets attendus, { $actual } reçus
 }
 
@@ -3242,9 +3242,9 @@ journal.cli.install.backend.metal = le moteur doit être "metal" s’il est indi
 
 journal.cli.install.backend.unavailable = le moteur local demandé est indisponible sur cette plateforme
 
-journal.cli.install.component.packaged = défaut de compilation : ce composant est livré dans le paquet. Réessayer ne résoudra rien
+journal.cli.install.component.packaged = défaut de construction : ce composant est livré dans le paquet. Réessayer ne résoudra rien
 
-journal.cli.install.component.unfetched = défaut de compilation : cette version ne télécharge pas ce composant. Réessayer ne résoudra rien
+journal.cli.install.component.unfetched = défaut de construction : cette version ne télécharge pas ce composant. Réessayer ne résoudra rien
 
 journal.cli.install.coreml.asset.digest = empreinte de la ressource parakeet { $coreml } incorrecte pour { $file } : { $expected } attendu, { $found } trouvé
 
@@ -3284,9 +3284,9 @@ journal.cli.install.fingerprint.artifact = { $field } manque
 
 journal.cli.install.fingerprint.backend = moteur manquant
 
-journal.cli.install.fingerprint.missing = empreinte de la tentative manquante
+journal.cli.install.fingerprint.missing = empreinte manquante de la tentative
 
-journal.cli.install.fingerprint.runtime = clé de l’artefact d’exécution manquante
+journal.cli.install.fingerprint.runtime = clé manquante de l’artefact d’exécution
 
 journal.cli.install.fit.artifact.local = artefacts du fournisseur local
 
@@ -3346,31 +3346,31 @@ journal.cli.install.fit.disk.unavailable.unknown = impossible de vérifier l’e
 
 journal.cli.install.fit.disk.unsupported = la vérification de l’espace disque n’est pas prise en charge sur cette plateforme
 
-journal.cli.install.fit.gpu.cuda.memory.unknown = moteur détecté : { $backend } : { $reason } ; mémoire GPU inconnue
+journal.cli.install.fit.gpu.cuda.memory.unknown = moteur retenu : { $backend } : { $reason } ; mémoire GPU inconnue
 
 journal.cli.install.fit.gpu.cuda.ok = moteur CUDA sélectionné : { $reason }
 
 journal.cli.install.fit.gpu.cuda.ok.cpu = moteur CUDA sélectionné : { $reason } ; sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.install.fit.gpu.cuda.ok.unified = moteur CUDA sélectionné : { $reason } ; le niveau de mémoire GPU est calculé d’après MemAvailable du système
+journal.cli.install.fit.gpu.cuda.ok.unified = moteur CUDA sélectionné : { $reason } ; la mémoire de palier du GPU utilise MemAvailable du système
 
-journal.cli.install.fit.gpu.cuda.ok.unified.cpu = moteur CUDA sélectionné : { $reason } ; le niveau de mémoire GPU est calculé d’après MemAvailable du système. Sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
+journal.cli.install.fit.gpu.cuda.ok.unified.cpu = moteur CUDA sélectionné : { $reason } ; la mémoire de palier du GPU utilise MemAvailable du système. Sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.install.fit.gpu.cuda.probe.unavailable = vérification du GPU NVIDIA indisponible ; moteur détecté : { $backend } : { $reason }
+journal.cli.install.fit.gpu.cuda.probe.unavailable = vérification du GPU NVIDIA indisponible ; moteur retenu : { $backend } : { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar = le GPU { $name } dispose de { $available } Go. Les modèles locaux fournis exigent au moins 6 Go. Moteur détecté : { $backend } : { $reason }
+journal.cli.install.fit.gpu.vulkan.below.bar = le GPU { $name } dispose de { $available } Go. Les modèles locaux fournis exigent au moins 6 Go. Moteur retenu : { $backend } : { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar.cpu = le GPU { $name } dispose de { $available } Go. Les modèles locaux fournis exigent au moins 6 Go. Moteur détecté : { $backend } : { $reason }. Sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
+journal.cli.install.fit.gpu.vulkan.below.bar.cpu = le GPU { $name } dispose de { $available } Go. Les modèles locaux fournis exigent au moins 6 Go. Moteur retenu : { $backend } : { $reason }. Sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.install.fit.gpu.vulkan.eligible = GPU Vulkan sélectionné : { $name } ; moteur détecté : { $backend } : { $reason }
+journal.cli.install.fit.gpu.vulkan.eligible = GPU Vulkan sélectionné : { $name } ; moteur retenu : { $backend } : { $reason }
 
-journal.cli.install.fit.gpu.vulkan.eligible.cpu = GPU Vulkan sélectionné : { $name } ; moteur détecté : { $backend } : { $reason }. Sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
+journal.cli.install.fit.gpu.vulkan.eligible.cpu = GPU Vulkan sélectionné : { $name } ; moteur retenu : { $backend } : { $reason }. Sur cet ordinateur, un modèle s’exécute sur ton GPU et la transcription s’exécute sur ton CPU
 
-journal.cli.install.fit.gpu.vulkan.memory.unknown = impossible de lire la mémoire GPU ; moteur détecté : { $backend } : { $reason }
+journal.cli.install.fit.gpu.vulkan.memory.unknown = impossible de lire la mémoire GPU ; moteur retenu : { $backend } : { $reason }
 
-journal.cli.install.fit.gpu.vulkan.no.hardware = aucun GPU Vulkan matériel sélectionné ; moteur détecté : { $backend } : { $reason }
+journal.cli.install.fit.gpu.vulkan.no.hardware = aucun GPU Vulkan matériel sélectionné ; moteur retenu : { $backend } : { $reason }
 
-journal.cli.install.fit.gpu.vulkan.probe.incomplete = la vérification du GPU Vulkan n’a pas abouti ; moteur détecté : { $backend } : { $reason }
+journal.cli.install.fit.gpu.vulkan.probe.incomplete = la vérification du GPU Vulkan n’a pas abouti ; moteur retenu : { $backend } : { $reason }
 
 journal.cli.install.fit.header = compatibilité de { $artifact } : { $overall }
 
@@ -3417,9 +3417,9 @@ journal.cli.install.fit.severity.warning = avertissement
 journal.cli.install.hardware.apple.memory = la réflexion locale nécessite au moins { $minimum } de mémoire
 
 journal.cli.install.hardware.memory.minimum = { $available_bytes ->
-    [one] { $vram } dédiée sous le minimum de { $minimum } : { $available_bytes } octet
-    [many] { $vram } dédiée sous le minimum de { $minimum } : { $available_bytes } d’octets
-   *[other] { $vram } dédiée sous le minimum de { $minimum } : { $available_bytes } octets
+    [one] { $vram } locale à l’appareil sous le minimum de { $minimum } : { $available_bytes } octet
+    [many] { $vram } locale à l’appareil sous le minimum de { $minimum } : { $available_bytes } d’octets
+   *[other] { $vram } locale à l’appareil sous le minimum de { $minimum } : { $available_bytes } octets
 }
 
 journal.cli.install.hardware.memory.unknown = la vérification { $vulkan } n’a pas indiqué la mémoire
@@ -3480,7 +3480,7 @@ journal.cli.install.mlx.file.digest = empreinte sha256 incorrecte pour { $file }
 
 journal.cli.install.mlx.file.missing = fichier requis manquant : { $file }
 
-journal.cli.install.mlx.file.regular = fichier non ordinaire : { $file }
+journal.cli.install.mlx.file.regular = pas un fichier ordinaire : { $file }
 
 journal.cli.install.mlx.file.size = taille incorrecte pour { $file } : { $expected } attendu, { $actual } obtenu
 
@@ -3624,7 +3624,7 @@ journal.cli.install.status.malformed.state = état de l’installation mal form�
 
 journal.cli.install.terminal.write = échec de l’installation native et de l’écriture de son état
 
-journal.cli.install.windows.digest.absent = le manifeste du charge utile signée ne déclare pas d’empreinte pour { $path }
+journal.cli.install.windows.digest.absent = le manifeste de la charge utile signée ne déclare pas d’empreinte pour { $path }
 
 journal.cli.install.windows.executable.location = l’exécutable du journal en cours d’exécution n’est pas dans le répertoire bin du paquet : { $path }
 
@@ -3672,9 +3672,9 @@ journal.cli.install.windows.payload.unsorted.or.duplicate = unsorted-or-duplicat
 
 journal.cli.install.windows.platform = plateforme Windows non prise en charge : { $key }
 
-journal.cli.install.windows.target.different = la cible du charge utile signée diffère de { $key }
+journal.cli.install.windows.target.different = la cible de la charge utile signée diffère de { $key }
 
-journal.cli.install.windows.target.unsupported = la cible du charge utile signée n’est pas prise en charge
+journal.cli.install.windows.target.unsupported = la cible de la charge utile signée n’est pas prise en charge
 
 journal.cli.path.create = impossible de créer le répertoire du journal ({ $source }) : { $path } : { $error }
 
