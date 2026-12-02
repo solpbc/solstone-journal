@@ -568,7 +568,21 @@ fn discovery_members(
         ));
     }
     match canonical_members(raw_members) {
-        Ok(members) => Ok(Ok(members)),
+        // A cache written before the retired-model check can still hold old
+        // lines; they can't be compared with the voice, so they aren't named.
+        Ok(members) => Ok(Ok(members
+            .into_iter()
+            .filter(|member| {
+                !crate::retired_model::located_source_from_retired_model(
+                    &request.journal_root,
+                    &member.day,
+                    &member.stream,
+                    &member.segment_key,
+                    member.stream_layout,
+                    &member.source,
+                )
+            })
+            .collect())),
         Err(_) => Ok(Err(
             json!({"error":"Invalid discovery cache. Run scan again."}),
         )),
@@ -1703,6 +1717,17 @@ mod tests {
         archive
             .write_all(&write_npy("<i4", "(1,)", &ints(&[7])))
             .unwrap();
+        archive.start_file("encoder.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
+            .unwrap();
         fs::write(
             segment.join("audio.npz"),
             archive.finish().unwrap().into_inner(),
@@ -1825,6 +1850,17 @@ mod tests {
                 &ints(&rows.iter().map(|(id, _)| *id).collect::<Vec<_>>()),
             ))
             .unwrap();
+        archive.start_file("encoder.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
+            .unwrap();
         fs::write(
             segment.join(format!("{source}.npz")),
             archive.finish().unwrap().into_inner(),
@@ -1915,6 +1951,90 @@ mod tests {
             .push(voice_source("101000_300", "audio", &[1, 2]));
         fs::write(&path, pool.to_string()).unwrap();
         c
+    }
+
+    /// Adds a recording to voice 5 whose voice data came from the retired
+    /// speaker model: its file has no encoder member. Its vectors sit on the
+    /// voice's centre, so only the model check can keep it out.
+    fn add_retired_recording(root: &Path) -> PathBuf {
+        let c = segment_path(root, "20260808", "102000_300", "mic", true).unwrap();
+        fs::create_dir_all(c.join("talents")).unwrap();
+        write_npz(&c, "audio", &[(1, unit(1)), (2, unit(1))]);
+        let path = c.join("audio.npz");
+        let current = fs::read(&path).unwrap();
+        let mut reader = zip::ZipArchive::new(Cursor::new(current)).unwrap();
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        for index in 0..reader.len() {
+            let mut member = reader.by_index(index).unwrap();
+            let name = member.name().unwrap().into_owned();
+            if name == "encoder.npy" {
+                continue;
+            }
+            let mut bytes = Vec::new();
+            std::io::Read::read_to_end(&mut member, &mut bytes).unwrap();
+            writer.start_file(name, options).unwrap();
+            writer.write_all(&bytes).unwrap();
+        }
+        fs::write(&path, writer.finish().unwrap().into_inner()).unwrap();
+        let pool_path = root.join("awareness/speaker_candidates.json");
+        let mut pool: Value = serde_json::from_slice(&fs::read(&pool_path).unwrap()).unwrap();
+        let voice = pool["candidates"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|row| row["cand_id"] == json!(5))
+            .unwrap();
+        voice["source_segments"]
+            .as_array_mut()
+            .unwrap()
+            .push(voice_source("102000_300", "audio", &[1, 2]));
+        fs::write(&pool_path, pool.to_string()).unwrap();
+        c
+    }
+
+    #[test]
+    fn naming_a_voice_leaves_other_retired_model_recordings_unnamed() {
+        let (temporary, a, b) = voice_journal();
+        let root = temporary.path();
+        let c = add_retired_recording(root);
+        let result =
+            identify_voice(&request(root, "retired-1", "ryan"), 5, None, &encoder()).unwrap();
+        assert_eq!(result["status"], "identified", "{result}");
+        assert!(
+            labels_of(&c).is_empty(),
+            "an old-model recording the owner did not tap keeps no name"
+        );
+        assert_eq!(labels_of(&a)[&1]["speaker"], "ryan");
+        assert_eq!(labels_of(&b)[&1]["speaker"], "ryan");
+        let saved = crate::identify_forward_phases::voiceprint_metadata(root, "ryan");
+        assert!(
+            saved.keys().all(|key| key.segment_key != "102000_300"),
+            "no voiceprint from an old-model recording the owner did not tap"
+        );
+    }
+
+    #[test]
+    fn naming_a_voice_from_a_retired_model_line_still_names_that_recording() {
+        let (temporary, _a, _b) = voice_journal();
+        let root = temporary.path();
+        let c = add_retired_recording(root);
+        let tapped = crate::voice_members::VoiceAnchor {
+            day: "20260808".into(),
+            stream: "mic".into(),
+            segment_key: "102000_300".into(),
+            source: "audio".into(),
+            sentence_id: 1,
+        };
+        let result = identify_voice(
+            &request(root, "retired-2", "ryan"),
+            5,
+            Some(&tapped),
+            &encoder(),
+        )
+        .unwrap();
+        assert_eq!(result["status"], "identified", "{result}");
+        assert_eq!(labels_of(&c)[&1]["speaker"], "ryan");
     }
 
     #[test]
@@ -3474,6 +3594,17 @@ mod tests {
         archive.start_file("statement_ids.npy", options).unwrap();
         archive
             .write_all(&write_npy("<i4", "(1,)", &ints(&[7])))
+            .unwrap();
+        archive.start_file("encoder.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
             .unwrap();
         fs::write(
             sib_a.join("audio.npz"),

@@ -407,13 +407,21 @@ impl ExistingVoiceprints {
             .filter_map(|metadata| serde_json::from_str::<Value>(metadata).ok())
             .filter_map(|value| strict_metadata_key(&value))
             .collect();
+        // Every row keeps its key, so a line is never stored twice; only rows
+        // from current recordings count toward the outlier gate.
         let normalized = archive
             .embeddings
             .chunks_exact(256)
-            .filter_map(normalize_embedding)
+            .zip(archive.metadata.iter())
+            .filter(|(_, metadata)| {
+                serde_json::from_str::<Value>(metadata).map_or(true, |metadata| {
+                    !crate::retired_model::row_from_retired_model(journal_root, &metadata)
+                })
+            })
+            .filter_map(|(embedding, _)| normalize_embedding(embedding))
             .collect::<Vec<_>>();
         Self {
-            count: archive.rows,
+            count: normalized.len(),
             keys,
             centroid: plain_mean_normalized(&normalized),
         }

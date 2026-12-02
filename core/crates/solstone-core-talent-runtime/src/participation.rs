@@ -3258,6 +3258,16 @@ mod tests {
         zip.start_file("statement_ids.npy", options).unwrap();
         zip.write_all(&write_npy("<i4", &format!("({},)", lines.len()), &ids))
             .unwrap();
+        zip.start_file("encoder.npy", options).unwrap();
+        zip.write_all(&write_npy(
+            "<U22",
+            "()",
+            &"wespeaker-resnet34-256"
+                .chars()
+                .flat_map(|c| u32::from(c).to_le_bytes())
+                .collect::<Vec<_>>(),
+        ))
+        .unwrap();
         zip.finish().unwrap();
     }
 

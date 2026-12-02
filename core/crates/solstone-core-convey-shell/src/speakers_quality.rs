@@ -558,6 +558,11 @@ fn manual_owner_tag_stream(
             return ManualOwnerTagResolution::LookupError;
         }
     };
+    // Marks on recordings from the retired speaker model don't build the
+    // voice, so they don't count toward it either.
+    if solstone_core_speaker_resolve::retired_model::source_from_retired_model(&segment, source) {
+        return ManualOwnerTagResolution::NotTagged;
+    }
     let labels = reads
         .labels
         .entry(segment.join("talents/speaker_labels.json"))

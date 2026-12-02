@@ -409,6 +409,17 @@ pub(crate) fn write_embeddings_npz(path: &Path, count: usize, durations: bool, o
             write_npy("<i4", &format!("({count},)"), &statement_ids),
         ),
     ];
+    members.push((
+        "encoder.npy",
+        solstone_core_npy::write_npy(
+            "<U22",
+            "()",
+            &"wespeaker-resnet34-256"
+                .chars()
+                .flat_map(|c| u32::from(c).to_le_bytes())
+                .collect::<Vec<_>>(),
+        ),
+    ));
     if durations {
         members.push((
             "durations_s.npy",

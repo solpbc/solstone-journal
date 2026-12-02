@@ -273,6 +273,25 @@ pub fn write_stub_labels_checked(
     reason: &str,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), LabelsError> {
+    write_stub_labels_inner(segment_dir, reason, checkpoint, false)
+}
+
+/// Like [`write_stub_labels_checked`], but refuses to write when existing labels
+/// cannot be read, so hand-set labels are never lost to an unreadable file.
+pub fn write_stub_labels_strict_checked(
+    segment_dir: &Path,
+    reason: &str,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), LabelsError> {
+    write_stub_labels_inner(segment_dir, reason, checkpoint, true)
+}
+
+fn write_stub_labels_inner(
+    segment_dir: &Path,
+    reason: &str,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+    strict: bool,
+) -> Result<(), LabelsError> {
     checkpoint().map_err(LabelsError::PublicationRefused)?;
     let path = labels_path(segment_dir);
     std::fs::create_dir_all(path.parent().expect("labels have a parent"))
@@ -287,7 +306,12 @@ pub fn write_stub_labels_checked(
     let _lock = hold_lock(&path, LockOptions::default()).map_err(LabelsError::Lock)?;
     admitted().map_err(LabelsError::PublicationRefused)?;
 
-    let user_labels = read_current_labels(&path)
+    let current = if strict {
+        Some(read_patch_base(&path)?)
+    } else {
+        read_current_labels(&path)
+    };
+    let user_labels = current
         .and_then(|current| current.get("labels").and_then(Value::as_array).cloned())
         .unwrap_or_default()
         .into_iter()

@@ -114,7 +114,14 @@ pub fn detect_owner_candidate_checked(
     let pool_exists = root.join("awareness/speaker_candidates.json").exists();
     let candidates = CandidateTracker::new(root).candidates();
     let rejected = rejected_voices(&state);
-    let candidate = match select_candidate(pool_exists, candidates, Some(&principal), &rejected) {
+    let retired = |candidate: &CandidateProfile| all_sources_retired(root, candidate);
+    let candidate = match select_candidate(
+        pool_exists,
+        candidates,
+        Some(&principal),
+        &rejected,
+        &retired,
+    ) {
         Ok(candidate) => candidate,
         Err(reason) => return no_cluster(root, reason, 0, 0, 0, checkpoint),
     };
@@ -262,6 +269,7 @@ fn select_candidate(
     candidates: Vec<CandidateProfile>,
     principal: Option<&str>,
     rejected: &[RejectedVoice],
+    retired: &dyn Fn(&CandidateProfile) -> bool,
 ) -> Result<CandidateProfile, &'static str> {
     if !pool_exists {
         return Err("pool_missing");
@@ -276,6 +284,7 @@ fn select_candidate(
                 && (candidate.confirmed_entity.is_none()
                     || candidate.confirmed_entity.as_deref() == principal)
                 && !is_rejected(candidate, rejected)
+                && !retired(candidate)
         })
         .max_by(|left, right| {
             left.n_intervals
@@ -284,6 +293,38 @@ fn select_candidate(
                 .then_with(|| right.cand_id.cmp(&left.cand_id))
         })
         .ok_or("no_eligible_candidate")
+}
+
+/// Whether every recording a pool voice came from was made with the retired
+/// speaker model. Its centre can't be compared with current voices.
+fn all_sources_retired(root: &Path, candidate: &CandidateProfile) -> bool {
+    !candidate.source_segments.is_empty()
+        && candidate
+            .source_segments
+            .iter()
+            .all(|source| source_retired(root, source))
+}
+
+fn source_retired(root: &Path, source: &Value) -> bool {
+    let (Some(day), Some(stream), Some(segment_key), Some(name)) = (
+        source.get("day").and_then(Value::as_str),
+        source.get("stream").and_then(Value::as_str),
+        source.get("segment_key").and_then(Value::as_str),
+        source.get("source").and_then(Value::as_str),
+    ) else {
+        return false;
+    };
+    let Ok(layout) = decode_stream_layout_value(source.get("stream_layout")) else {
+        return false;
+    };
+    crate::retired_model::located_source_from_retired_model(
+        root,
+        day,
+        stream,
+        segment_key,
+        layout,
+        name,
+    )
 }
 
 struct CandidateRow {
@@ -361,6 +402,9 @@ fn expand_candidate(
                 continue;
             }
             let embeddings_path = segment.join(format!("{source}.npz"));
+            if solstone_core_speaker_id::embeddings::from_retired_model(&embeddings_path) {
+                continue;
+            }
             let file = match solstone_core_speaker_id::embeddings::load_embeddings_file(
                 &embeddings_path,
             ) {
@@ -817,6 +861,92 @@ mod tests {
     use crate::owner_centroid::{OwnerCentroidWriteInput, write_owner_centroid};
     use crate::owner_voice::update_voiceprint_state;
     use std::path::PathBuf;
+
+    fn pool_voice(cand_id: i64, n_intervals: usize, day: &str) -> CandidateProfile {
+        CandidateProfile {
+            cand_id,
+            centroid: vec![0.0; 256],
+            n_segments: 1,
+            n_intervals,
+            total_duration_s: n_intervals as f64,
+            source_segments: vec![serde_json::json!({
+                "day": day, "stream": "mic", "stream_layout": "named",
+                "segment_key": "100000_300", "source": "audio",
+                "cluster_label": 0, "sentence_ids": [1],
+            })],
+            confirmed_entity: None,
+            status: "pending".to_owned(),
+            merge_events: Vec::new(),
+        }
+    }
+
+    fn pool_recording(root: &Path, day: &str, current: bool) {
+        use std::io::Write;
+        let dir = root.join(format!("chronicle/{day}/mic/100000_300"));
+        fs::create_dir_all(&dir).unwrap();
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        let floats = vec![0.0_f32; 256]
+            .iter()
+            .flat_map(|value| value.to_le_bytes())
+            .collect::<Vec<_>>();
+        zip.start_file("embeddings.npy", options).unwrap();
+        zip.write_all(&solstone_core_npy::write_npy("<f4", "(1, 256)", &floats))
+            .unwrap();
+        zip.start_file("statement_ids.npy", options).unwrap();
+        zip.write_all(&solstone_core_npy::write_npy(
+            "<i4",
+            "(1,)",
+            &1_i32.to_le_bytes(),
+        ))
+        .unwrap();
+        if current {
+            zip.start_file("encoder.npy", options).unwrap();
+            zip.write_all(&solstone_core_npy::write_npy(
+                "<U4",
+                "()",
+                &"test"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
+            .unwrap();
+        }
+        fs::write(dir.join("audio.npz"), zip.finish().unwrap().into_inner()).unwrap();
+    }
+
+    #[test]
+    fn detection_offers_a_current_voice_over_a_larger_retired_model_one() {
+        let root = PathBuf::from("/var/tmp").join(format!(
+            "solstone-owner-detect-retired-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        pool_recording(&root, "20260410", false);
+        pool_recording(&root, "20261020", true);
+        let retired = |candidate: &CandidateProfile| all_sources_retired(&root, candidate);
+        let chosen = select_candidate(
+            true,
+            vec![pool_voice(1, 80, "20260410"), pool_voice(2, 35, "20261020")],
+            Some("owner"),
+            &[],
+            &retired,
+        )
+        .unwrap();
+        assert_eq!(chosen.cand_id, 2);
+        assert_eq!(
+            select_candidate(
+                true,
+                vec![pool_voice(1, 80, "20260410")],
+                Some("owner"),
+                &[],
+                &retired,
+            )
+            .unwrap_err(),
+            "no_eligible_candidate"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
 
     #[test]
     fn detect_reports_the_confirmed_voice_streams_saved_at_confirmation() {

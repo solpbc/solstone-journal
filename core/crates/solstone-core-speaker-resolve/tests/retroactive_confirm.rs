@@ -357,3 +357,48 @@ fn playback_admission_covers_retroactive_plan_and_prepared_plan_apply() {
         );
     }
 }
+
+/// Rows taken from a recording whose voice data came from the retired speaker
+/// model (no encoder member) can't be compared with current vectors, so they
+/// don't make a current line an outlier.
+#[test]
+fn retroactive_plan_outlier_gate_ignores_rows_from_retired_model_recordings() {
+    let t = Temp::new();
+    entity(t.path(), "principal", "Person", true);
+    entity(t.path(), "target", "Person", false);
+    owner(t.path());
+    embeddings(t.path());
+    let old = t.path().join("chronicle/20260410/mic/100000_300");
+    fs::create_dir_all(&old).unwrap();
+    let mut z = ZipWriter::new(Cursor::new(Vec::new()));
+    let o = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+    z.start_file("embeddings.npy", o).unwrap();
+    z.write_all(&write_npy("<f4", "(1, 256)", &flat(&vector(1., 0.))))
+        .unwrap();
+    z.start_file("statement_ids.npy", o).unwrap();
+    z.write_all(&write_npy("<i4", "(1,)", &ints(&[1]))).unwrap();
+    fs::write(old.join("audio.npz"), z.finish().unwrap().into_inner()).unwrap();
+    let existing = (0..600)
+        .map(|id| VoiceprintItem {
+            embedding: vector(1., 0.),
+            metadata: retroactive_voiceprint_metadata(
+                "20260410",
+                solstone_core_journal_io::SegmentLayout::Named,
+                "mic",
+                "100000_300",
+                "audio",
+                id,
+                1,
+                1,
+            ),
+        })
+        .collect::<Vec<_>>();
+    save_voiceprints_batch(t.path(), "target", &existing, &encoder()).unwrap();
+    let before = load_entity_voiceprints_file(t.path(), "target").unwrap();
+    let plan =
+        plan_retroactive_confirm(t.path(), &candidate(), &vector(0., 1.), "target", 1).unwrap();
+    assert_eq!(plan.items.len(), 1, "a current line is not an outlier");
+    let after = load_entity_voiceprints_file(t.path(), "target").unwrap();
+    assert_eq!(before.embeddings, after.embeddings);
+    assert_eq!(before.metadata, after.metadata);
+}

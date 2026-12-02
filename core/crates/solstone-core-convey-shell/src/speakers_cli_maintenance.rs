@@ -960,6 +960,9 @@ fn resolve_value(outcome: &solstone_core_speaker_resolve::resolve::ResolveOutcom
         solstone_core_speaker_resolve::resolve::ResolveOutcome::Empty { source } => {
             json!({"status":"skipped","source":source,"skip_reason":"no_embeddings"})
         }
+        solstone_core_speaker_resolve::resolve::ResolveOutcome::RetiredVoiceModel { source } => {
+            json!({"status":"skipped","source":source,"skip_reason":solstone_core_speaker_resolve::resolve::RETIRED_VOICE_MODEL_REASON})
+        }
         solstone_core_speaker_resolve::resolve::ResolveOutcome::Resolved(output) => {
             json!({"labels":labels(output),"unmatched":output.unmatched,"unmatched_texts":output.unmatched_texts,"source":output.source,"candidates":output.candidates,"metadata":metadata(output)})
         }

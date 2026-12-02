@@ -217,6 +217,10 @@ pub fn discovery_candidates(root: &std::path::Path) -> Result<DiscoveryCandidate
             if path.extension().and_then(|ext| ext.to_str()) != Some("npz") {
                 continue;
             }
+            // Old-model vectors can't cluster with current ones.
+            if solstone_core_speaker_id::embeddings::from_retired_model(&path) {
+                continue;
+            }
             let Some(file) = solstone_core_speaker_id::embeddings::load_embeddings_file(&path)
                 .map_err(|error| format!("failed to load {}: {error}", path.display()))?
             else {

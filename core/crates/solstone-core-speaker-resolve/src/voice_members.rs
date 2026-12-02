@@ -200,6 +200,11 @@ pub fn voice_members(
                 && anchor.source == source_name
                 && ids.contains(&anchor.sentence_id)
         });
+        // A recording from the retired speaker model can't be compared with
+        // the voice, so only the one the owner tapped is named.
+        if !tapped && crate::retired_model::source_from_retired_model(&segment, source_name) {
+            continue;
+        }
         if !tapped
             && recording_similarity(&segment, source_name, &ids, &centroid)
                 .is_none_or(|similarity| similarity < NAME_EVERYWHERE_MIN_SIMILARITY)

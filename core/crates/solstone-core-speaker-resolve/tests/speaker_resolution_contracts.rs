@@ -11,3 +11,5 @@ mod layer2;
 mod layer3;
 #[path = "resolve.rs"]
 mod resolve;
+#[path = "retired_voice_model.rs"]
+mod retired_voice_model;

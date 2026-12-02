@@ -119,7 +119,19 @@ pub fn detect_name_variant_candidates(
         if archive.rows == 0 {
             continue;
         }
-        let Some(values) = plain_mean_centroid(&archive.embeddings) else {
+        // Only rows from current recordings describe the voice comparably.
+        let current = archive
+            .embeddings
+            .chunks_exact(EMBEDDING_WIDTH)
+            .zip(archive.metadata.iter())
+            .filter(|(_, raw)| {
+                serde_json::from_str::<serde_json::Value>(raw).map_or(true, |metadata| {
+                    !crate::retired_model::row_from_retired_model(journal_root, &metadata)
+                })
+            })
+            .flat_map(|(row, _)| row.iter().copied())
+            .collect::<Vec<_>>();
+        let Some(values) = plain_mean_centroid(&current) else {
             continue;
         };
         centroids.push(Centroid {

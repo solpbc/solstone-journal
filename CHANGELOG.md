@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal could put the wrong names on recordings from before April 24, 2026, because their voice data came from an earlier speaker model. it no longer names anyone on those recordings, and its daily catch-up removes the names it set there on its own while keeping the names you set by hand. names you set on those recordings also no longer shape how your journal recognizes anyone, so lines you marked as you there no longer count toward saving your voice.
 - the banner on the thinking page now explains when the GPU didn't have enough available memory to start the local model, instead of saying recent thinking runs didn't finish.
 - Oura syncs no longer get stuck on future runs after a sync where Oura can't bring in any data.
 - email sync now reports mail server errors (`NO [SERVERBUG]`) as an incomplete sync rather than saying the server couldn't be reached.

@@ -26,7 +26,7 @@ use crate::layer3::{Layer3Inputs, apply_acoustic_matching};
 use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
 use crate::owner_centroid::{OwnerCentroidError, load_owner_centroid};
 use crate::voiceprint_centroid::{VoiceprintCentroidCache, VoiceprintLoadGap};
-use solstone_core_speaker_id::embeddings::load_embeddings_file;
+use solstone_core_speaker_id::embeddings::{from_retired_model, load_embeddings_file};
 use solstone_core_speaker_id::transcript::{TranscriptError, read_transcript_rows};
 
 /// Completed attribution output in the same statement order as the embedding sidecar.
@@ -54,13 +54,24 @@ pub struct ResolveMetadata {
     pub voiceprint_gaps: Option<Vec<VoiceprintLoadGap>>,
 }
 
+/// The skipped-labels reason written for a recording whose voice data came
+/// from the retired speaker model.
+pub const RETIRED_VOICE_MODEL_REASON: &str = "retired_voice_model";
+
 /// A terminal result that did not reach the attribution layers.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ResolveOutcome {
     SegmentMissing,
     IdentityInvalid,
     NoOwnerCentroid,
-    Empty { source: Option<String> },
+    Empty {
+        source: Option<String>,
+    },
+    /// The recording's voice data came from the speaker model retired on
+    /// 2026-04-24. Its vectors can't be compared with current voices.
+    RetiredVoiceModel {
+        source: String,
+    },
     Resolved(Box<ResolveOutput>),
 }
 
@@ -150,6 +161,12 @@ pub fn resolve(
     };
     if read_only && !segment_dir.is_dir() {
         return Ok(ResolveOutcome::SegmentMissing);
+    }
+    if segment_dir.is_dir()
+        && let Some((source, path)) = embeddings_path(&segment_dir)?
+        && from_retired_model(&path)
+    {
+        return Ok(ResolveOutcome::RetiredVoiceModel { source });
     }
     let owner_entity_id = match admitted_owner_id(journal_root) {
         OwnerAdmission::Admitted(id) => id,
@@ -306,7 +323,9 @@ pub fn resolve(
     })))
 }
 
-fn embeddings_path(segment_dir: &Path) -> Result<Option<(String, PathBuf)>, ResolveError> {
+pub(crate) fn embeddings_path(
+    segment_dir: &Path,
+) -> Result<Option<(String, PathBuf)>, ResolveError> {
     let entries = fs::read_dir(segment_dir).map_err(|error| ResolveError::Io {
         path: segment_dir.to_path_buf(),
         detail: error.to_string(),

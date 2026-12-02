@@ -263,6 +263,17 @@ fn embeddings(path: &Path, ids: &[i32], values: &[Vec<f32>]) {
             "statement_ids.npy",
             write_npy("<i4", &format!("({},)", ids.len()), &i32_bytes(ids)),
         ),
+        (
+            "encoder.npy",
+            solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ),
+        ),
     ]);
     fs::write(path, bytes).expect("embeddings");
 }

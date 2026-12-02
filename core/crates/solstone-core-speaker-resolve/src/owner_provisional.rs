@@ -200,6 +200,11 @@ pub fn collect_manual_owner_embeddings(
         collect_manual_tag_rows(journal_root, principal_id, &archive)
             .into_iter()
             .filter_map(|row| {
+                // A line marked on a recording from the retired speaker model
+                // can't be compared with current lines, so it doesn't build the voice.
+                if crate::retired_model::source_from_retired_model(&row.segment_dir, &row.source) {
+                    return None;
+                }
                 let path = row.segment_dir.join(format!("{}.npz", row.source));
                 let embeddings = cache
                     .entry(path.clone())

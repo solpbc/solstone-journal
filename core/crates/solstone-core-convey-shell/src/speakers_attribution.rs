@@ -743,6 +743,9 @@ fn propagate_speaker_correction(
             }
             solstone_core_speaker_resolve::resolve::ResolveOutcome::Resolved(_)
             | solstone_core_speaker_resolve::resolve::ResolveOutcome::Empty { .. }
+            | solstone_core_speaker_resolve::resolve::ResolveOutcome::RetiredVoiceModel {
+                ..
+            }
             | solstone_core_speaker_resolve::resolve::ResolveOutcome::NoOwnerCentroid
             | solstone_core_speaker_resolve::resolve::ResolveOutcome::SegmentMissing => {}
         }
@@ -816,6 +819,11 @@ fn propagate_speaker_correction(
             }
             solstone_core_speaker_resolve::resolve::ResolveOutcome::Empty { source } => {
                 results.push(json!({"status":"skipped","day":segment.day,"stream_layout":layout_name(segment.layout),"stream":segment.stream,"segment_key":segment.name,"source":source,"changes":[],"changed_count":0,"accumulated":{},"error":Value::Null,"skip_reason":"no_embeddings"}));
+            }
+            solstone_core_speaker_resolve::resolve::ResolveOutcome::RetiredVoiceModel {
+                source,
+            } => {
+                results.push(json!({"status":"skipped","day":segment.day,"stream_layout":layout_name(segment.layout),"stream":segment.stream,"segment_key":segment.name,"source":source,"changes":[],"changed_count":0,"accumulated":{},"error":Value::Null,"skip_reason":solstone_core_speaker_resolve::resolve::RETIRED_VOICE_MODEL_REASON}));
             }
             solstone_core_speaker_resolve::resolve::ResolveOutcome::IdentityInvalid => {
                 return Err(PropagationError::OwnerIdentityInvalid);

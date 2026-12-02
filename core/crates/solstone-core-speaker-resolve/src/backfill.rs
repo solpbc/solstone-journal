@@ -10,14 +10,16 @@ use serde_json::{Map, Value};
 use solstone_core_entity::{
     hold_entity_trust_lock, is_admissible_person, load_all_journal_entities,
 };
-use solstone_core_speaker_id::labels::{write_full_labels_checked, write_stub_labels_checked};
+use solstone_core_speaker_id::labels::{
+    write_full_labels_checked, write_stub_labels_checked, write_stub_labels_strict_checked,
+};
 use thiserror::Error;
 
 use crate::backfill_operations::{BackfillCheckpointOutcome, BackfillSegmentKey};
 use crate::bootstrap::scan_segments;
 use crate::owner_admission::{OWNER_IDENTITY_INVALID_REASON, OwnerAdmission, admitted_owner_id};
 use crate::owner_centroid::owner_centroid_file;
-use crate::resolve::{ResolveError, ResolveOutcome, resolve};
+use crate::resolve::{RETIRED_VOICE_MODEL_REASON, ResolveError, ResolveOutcome, resolve};
 use crate::voiceprint_accumulation::{
     AccumulationEmbedding, AccumulationLabel, AccumulationOutcome, AccumulationRequest,
     accumulate_voiceprints_checked,
@@ -57,6 +59,9 @@ pub struct BackfillPlan {
     /// Placeholder labels left as they are because the owner still has no
     /// saved voice, so walking them again could only write the same placeholder.
     pub stub_skipped: usize,
+    /// Recordings from the retired speaker model with no automatic names left
+    /// to clear. They have nothing to attribute.
+    pub retired_skipped: usize,
     pub to_process: Vec<BackfillSegmentKey>,
 }
 
@@ -132,6 +137,7 @@ pub fn plan_backfill_segments(
     let mut protected_skipped = 0;
     let mut gap_skipped = 0;
     let mut stub_skipped = 0;
+    let mut retired_skipped = 0;
     let mut to_process = Vec::new();
     let mut first_gap: Option<PathBuf> = None;
     let owner_absent = owner_voice_absent(journal_root);
@@ -144,6 +150,24 @@ pub fn plan_backfill_segments(
         }
         let labels_path = segment.path.join("talents/speaker_labels.json");
         let class = classify_speaker_labels_file(&labels_path);
+        if crate::retired_model::recording_from_retired_model(&segment.path) {
+            match class {
+                SpeakerLabelsClass::Gap => {
+                    gap_skipped += 1;
+                    first_gap.get_or_insert(labels_path);
+                }
+                _ if holds_automatic_label(&labels_path) => {
+                    to_process.push(BackfillSegmentKey {
+                        day: segment.day,
+                        stream_layout: segment.layout,
+                        stream: segment.stream,
+                        segment_key: segment.name,
+                    });
+                }
+                _ => retired_skipped += 1,
+            }
+            continue;
+        }
         match class {
             SpeakerLabelsClass::Gap => {
                 gap_skipped += 1;
@@ -188,8 +212,24 @@ pub fn plan_backfill_segments(
         skipped_no_embeddings,
         gap_skipped,
         stub_skipped,
+        retired_skipped,
         to_process,
     })
+}
+
+/// Whether a readable labels file holds a label the owner didn't set by hand.
+fn holds_automatic_label(labels_path: &Path) -> bool {
+    std::fs::read_to_string(labels_path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|payload| payload.get("labels").and_then(Value::as_array).cloned())
+        .is_some_and(|labels| {
+            labels.iter().any(|label| {
+                label
+                    .as_object()
+                    .is_some_and(|label| !solstone_core_speaker_id::labels::is_user_label(label))
+            })
+        })
 }
 
 /// Inspect embeddings in the segment directory without throwing non-resumable errors.
@@ -325,9 +365,24 @@ pub fn execute_backfill_member(
                 Err(err) => (BackfillCheckpointOutcome::Error, Some(err.to_string())),
             }
         }
-        ResolveOutcome::NoOwnerCentroid | ResolveOutcome::SegmentMissing => {
-            (BackfillCheckpointOutcome::Skipped, None)
+        // The recording's voice data can't be compared with current voices:
+        // clear the names the speaker step wrote and keep the owner's own.
+        ResolveOutcome::RetiredVoiceModel { .. } if commit => {
+            if let Err(error) = crate::backfill_operations::admit_backfill_task() {
+                return (BackfillCheckpointOutcome::Error, Some(error.to_string()));
+            }
+            match write_stub_labels_strict_checked(
+                segment_path,
+                RETIRED_VOICE_MODEL_REASON,
+                &backfill_checkpoint,
+            ) {
+                Ok(()) => (BackfillCheckpointOutcome::Processed, None),
+                Err(err) => (BackfillCheckpointOutcome::Error, Some(err.to_string())),
+            }
         }
+        ResolveOutcome::NoOwnerCentroid
+        | ResolveOutcome::SegmentMissing
+        | ResolveOutcome::RetiredVoiceModel { .. } => (BackfillCheckpointOutcome::Skipped, None),
         ResolveOutcome::Empty { source: Some(src) } => (
             BackfillCheckpointOutcome::Error,
             Some(format!("empty statements with declared source: {src}")),
@@ -1119,6 +1174,17 @@ mod tests {
                 "<i4",
                 "(1,)",
                 &1_i32.to_le_bytes(),
+            ))
+            .unwrap();
+        archive.start_file("encoder.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
             ))
             .unwrap();
         fs::write(

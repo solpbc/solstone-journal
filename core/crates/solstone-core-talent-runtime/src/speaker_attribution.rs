@@ -11,7 +11,9 @@ use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_resolve::admission::{
     admissible_person_pool, admissible_resolution_entities, saved_choice_excluded_by_admission,
 };
-use solstone_core_speaker_resolve::resolve::{ResolveMetadata, ResolveOutcome, ResolveOutput};
+use solstone_core_speaker_resolve::resolve::{
+    RETIRED_VOICE_MODEL_REASON, ResolveMetadata, ResolveOutcome, ResolveOutput,
+};
 use solstone_core_speaker_resolve::voiceprint_accumulation::{
     AccumulationEmbedding, AccumulationLabel, AccumulationRequest,
 };
@@ -551,15 +553,27 @@ pub(crate) fn build_cancellable(
                 ResolveOutcome::IdentityInvalid => "identity_invalid",
                 ResolveOutcome::NoOwnerCentroid => "no_owner_centroid",
                 ResolveOutcome::Empty { .. } => "no_embeddings",
+                ResolveOutcome::RetiredVoiceModel { .. } => RETIRED_VOICE_MODEL_REASON,
                 ResolveOutcome::Resolved(_) => unreachable!("matched above"),
             };
             if !dry_run && has_embeddings(&segment_dir) {
-                solstone_core_speaker_id::labels::write_stub_labels_checked(
-                    &segment_dir,
-                    reason,
-                    &|| crate::writers::check_cancellation(cancellation),
-                )
-                .map_err(|error| skipped(prepared, error.to_string()))?;
+                let checkpoint = || crate::writers::check_cancellation(cancellation);
+                // A retired-model clear must never write hand labels away
+                // because the current file could not be read.
+                let written = if reason == RETIRED_VOICE_MODEL_REASON {
+                    solstone_core_speaker_id::labels::write_stub_labels_strict_checked(
+                        &segment_dir,
+                        reason,
+                        &checkpoint,
+                    )
+                } else {
+                    solstone_core_speaker_id::labels::write_stub_labels_checked(
+                        &segment_dir,
+                        reason,
+                        &checkpoint,
+                    )
+                };
+                written.map_err(|error| skipped(prepared, error.to_string()))?;
             }
             return Err(skipped(prepared, reason));
         }
@@ -1421,6 +1435,17 @@ pub(crate) mod tests {
         writer
             .write_all(&write_npy("<i4", &format!("({},)", ids.len()), &i32_bytes))
             .expect("ids");
+        writer.start_file("encoder.npy", options).expect("member");
+        writer
+            .write_all(&solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
+            .expect("encoder");
         std::fs::write(path, writer.finish().expect("archive").into_inner()).expect("npz");
     }
 

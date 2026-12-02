@@ -42,6 +42,46 @@ impl Error for EmbeddingsError {}
 /// The statement-ids member's name in embeddings files written before 2026-01-16.
 pub const LEGACY_STATEMENT_IDS: &str = "segment_ids.npy";
 
+/// The member every embeddings file has carried since the speaker model changed on 2026-04-24.
+const ENCODER_MEMBER: &str = "encoder.npy";
+
+/// Whether a recording's embeddings file was written by the speaker model the
+/// journal retired on 2026-04-24.
+///
+/// Every writer since then records the model in an `encoder` member; files
+/// from before it have none. The two models' vectors live in unrelated spaces,
+/// so a vector from such a file is never compared with a current one. An absent
+/// or unreadable file is not called retired: its readers already handle it.
+/// The answer is remembered per file until the file changes.
+pub fn from_retired_model(path: &Path) -> bool {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::SystemTime;
+
+    type Stamp = (Option<SystemTime>, u64);
+    static SEEN: OnceLock<Mutex<HashMap<PathBuf, (Stamp, bool)>>> = OnceLock::new();
+
+    let Ok(metadata) = std::fs::metadata(path) else {
+        return false;
+    };
+    let stamp = (metadata.modified().ok(), metadata.len());
+    let seen = SEEN.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some((known, retired)) = seen.lock().ok().and_then(|seen| seen.get(path).copied())
+        && known == stamp
+    {
+        return retired;
+    }
+    let retired = File::open(path)
+        .ok()
+        .and_then(|file| ZipArchive::new(file).ok())
+        .and_then(|archive| crate::zip_names::prove_open_zip(archive).ok())
+        .is_some_and(|(_, names)| !names.iter().any(|name| name == ENCODER_MEMBER));
+    if let Ok(mut seen) = seen.lock() {
+        seen.insert(path.to_path_buf(), (stamp, retired));
+    }
+    retired
+}
+
 /// Load one embeddings sidecar, treating an absent file or required member as absent data.
 pub fn load_embeddings_file(path: &Path) -> Result<Option<EmbeddingsFile>, EmbeddingsError> {
     if !path.exists() {
@@ -398,6 +438,43 @@ mod tests {
         let file = load_embeddings_file(&custom_path).unwrap().expect("loaded");
         assert_eq!(file.statements.len(), 2);
         assert_eq!(file.durations_s, vec![0.0, 0.0]);
+    }
+
+    #[test]
+    fn a_file_without_an_encoder_member_is_from_the_retired_model() {
+        let dir = TempTestDir::new();
+        let current = write_test_npz(&dir, None);
+        assert!(!from_retired_model(&current));
+
+        let legacy = dir.path().join("legacy.npz");
+        let mut writer = ZipWriter::new(fs::File::create(&legacy).unwrap());
+        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        for (name, bytes) in [
+            (
+                "embeddings.npy",
+                solstone_core_npy::write_npy("<f4", "(1, 256)", &[0_u8; 1024]),
+            ),
+            (
+                "statement_ids.npy",
+                solstone_core_npy::write_npy("<i4", "(1,)", &1_i32.to_le_bytes()),
+            ),
+        ] {
+            writer.start_file(name, options).unwrap();
+            writer.write_all(&bytes).unwrap();
+        }
+        writer.finish().unwrap();
+        assert!(from_retired_model(&legacy));
+        // The file still loads for every reader that only needs its lines.
+        assert!(load_embeddings_file(&legacy).unwrap().is_some());
+
+        // A file rewritten in place by the current model is read again.
+        fs::copy(&current, &legacy).unwrap();
+        assert!(!from_retired_model(&legacy));
+
+        assert!(!from_retired_model(&dir.path().join("absent.npz")));
+        let broken = dir.path().join("broken.npz");
+        fs::write(&broken, b"not a zip").unwrap();
+        assert!(!from_retired_model(&broken));
     }
 
     #[test]

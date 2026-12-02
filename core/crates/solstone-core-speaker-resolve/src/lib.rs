@@ -45,6 +45,7 @@ pub mod repair_coordinator;
 pub mod repair_inventory;
 pub mod repair_operations;
 pub mod resolve;
+pub mod retired_model;
 pub mod retroactive_confirm;
 pub mod segment_catalog;
 pub mod speaker_candidate_pair_review_candidates;

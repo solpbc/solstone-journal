@@ -1842,7 +1842,10 @@ fn discover_segment_sources(segment_path: &Path) -> std::io::Result<Vec<String>>
         {
             let stem = &file_name[..file_name.len() - 6];
             let npz_path = segment_path.join(format!("{stem}.npz"));
-            if npz_path.exists() {
+            // Old-model vectors can't join the pool of current voices.
+            if npz_path.exists()
+                && !solstone_core_speaker_id::embeddings::from_retired_model(&npz_path)
+            {
                 sources.push(stem.to_owned());
             }
         }

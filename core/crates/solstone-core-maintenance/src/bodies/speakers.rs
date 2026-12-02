@@ -53,7 +53,8 @@ pub(crate) fn backfill_pool(copy: Output<'_>, args: &[String], journal: &Path) -
 /// Resolve speakers, without the model, in every segment with voice embeddings that has
 /// no speaker labels yet or only a stub: segments thought before speakers were resolved
 /// everywhere, and any a live run missed. Labelled segments are never touched again here,
-/// and no voiceprint learns from this pass.
+/// except that a recording whose voice data came from the retired speaker model loses the
+/// names the speaker step gave it and keeps the owner's own. No voiceprint learns from this pass.
 pub(crate) fn backfill_labels(copy: Output<'_>, args: &[String], journal: &Path) -> CliRun {
     if !args.is_empty() {
         return CliRun {

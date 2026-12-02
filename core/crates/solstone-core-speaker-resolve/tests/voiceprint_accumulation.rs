@@ -515,3 +515,97 @@ fn playback_admission_covers_automatic_accumulation() {
         );
     }
 }
+
+fn axis(index: usize) -> Vec<f32> {
+    let mut values = vec![0.0; 256];
+    values[index] = 1.0;
+    values
+}
+
+/// Writes a recording whose voice data came from the retired speaker model:
+/// its embeddings file has no encoder member.
+fn retired_recording(t: &TempDir, day: &str, segment_key: &str) {
+    use std::io::Write;
+    let dir = t.path().join(format!("chronicle/{day}/main/{segment_key}"));
+    fs::create_dir_all(&dir).unwrap();
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    let floats = axis(2)
+        .iter()
+        .flat_map(|value| value.to_le_bytes())
+        .collect::<Vec<_>>();
+    zip.start_file("embeddings.npy", options).unwrap();
+    zip.write_all(&solstone_core_npy::write_npy("<f4", "(1, 256)", &floats))
+        .unwrap();
+    zip.start_file("statement_ids.npy", options).unwrap();
+    zip.write_all(&solstone_core_npy::write_npy(
+        "<i4",
+        "(1,)",
+        &1_i32.to_le_bytes(),
+    ))
+    .unwrap();
+    fs::write(
+        dir.join("transcript.npz"),
+        zip.finish().unwrap().into_inner(),
+    )
+    .unwrap();
+}
+
+#[test]
+fn outlier_gate_ignores_rows_from_retired_model_recordings_and_keeps_them() {
+    let t = TempDir::new();
+    owner(&t);
+    entity(&t, "alice", "Person", false);
+    retired_recording(&t, "20260410", "100000_300");
+    let old_rows = (0..600)
+        .map(|id| VoiceprintItem {
+            embedding: axis(2),
+            metadata: json!({"day":"20260410","stream":"main","stream_layout":"named",
+                             "segment_key":"100000_300","source":"transcript",
+                             "sentence_id":id,"added_at":0}),
+        })
+        .collect::<Vec<_>>();
+    save_voiceprints_batch(t.path(), "alice", &old_rows, &encoder()).unwrap();
+    let before = load_entity_voiceprints_file(t.path(), "alice").unwrap();
+    let result = accumulate_voiceprints(&request(
+        &t,
+        vec![label(1, "alice")],
+        vec![embedding(1, vector(0.0, 1.0))],
+        vec!["alice"],
+    ))
+    .unwrap();
+    assert_eq!(skip(&result, AccumulationSkipReason::Outlier), 0);
+    let after = load_entity_voiceprints_file(t.path(), "alice").unwrap();
+    assert_eq!(after.rows, 601, "the current line is added");
+    assert_eq!(
+        &after.embeddings[..600 * 256],
+        &before.embeddings[..],
+        "rows from old recordings stay"
+    );
+    assert_eq!(&after.metadata[..600], &before.metadata[..]);
+}
+
+#[test]
+fn outlier_gate_still_refuses_a_true_outlier_among_current_rows() {
+    let t = TempDir::new();
+    owner(&t);
+    entity(&t, "bob", "Person", false);
+    let rows = (0..10)
+        .map(|id| VoiceprintItem {
+            embedding: axis(2),
+            metadata: json!({"day":"20260807","stream":"main","stream_layout":"named",
+                             "segment_key":"110000_300","source":"transcript",
+                             "sentence_id":id,"added_at":0}),
+        })
+        .collect::<Vec<_>>();
+    save_voiceprints_batch(t.path(), "bob", &rows, &encoder()).unwrap();
+    let result = accumulate_voiceprints(&request(
+        &t,
+        vec![label(1, "bob")],
+        vec![embedding(1, vector(0.0, 1.0))],
+        vec!["bob"],
+    ))
+    .unwrap();
+    assert_eq!(skip(&result, AccumulationSkipReason::Outlier), 1);
+}

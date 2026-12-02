@@ -120,6 +120,15 @@ impl VoiceprintCentroidCache {
                         (embedding.to_vec(), metadata)
                     })
                     .collect::<Vec<_>>();
+                // Rows from the retired speaker model can't be compared with
+                // current recordings, so they don't shape the voice.
+                let rows = rows
+                    .into_iter()
+                    .filter(|(_, metadata)| {
+                        !crate::retired_model::row_from_retired_model(journal_root, metadata)
+                    })
+                    .collect::<Vec<_>>();
+                let embedding_count = rows.len();
                 let rows = match self.evidence.as_mut() {
                     Some(evidence) => rows
                         .into_iter()
@@ -141,7 +150,7 @@ impl VoiceprintCentroidCache {
                 VoiceprintCentroidEntry {
                     usable: centroid.is_some(),
                     centroid,
-                    embedding_count: archive.rows,
+                    embedding_count,
                 }
             }
             Err(_) => {

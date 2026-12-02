@@ -15,3 +15,5 @@ mod speakers_cli_mutations;
 mod speakers_cli_routes;
 #[path = "speakers_discovery_write_routes.rs"]
 mod speakers_discovery_write_routes;
+#[path = "speakers_retired_voice_model.rs"]
+mod speakers_retired_voice_model;

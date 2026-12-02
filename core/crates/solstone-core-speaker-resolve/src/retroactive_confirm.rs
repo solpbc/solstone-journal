@@ -240,13 +240,20 @@ fn voiceprint_snapshot(
         .filter_map(|value| key_for_metadata(&value))
         .collect::<HashSet<_>>();
     let width = archive.envelope.encoder.as_ref().map_or(256, |e| e.width);
+    // Keys cover every row; the count and centre use current recordings only.
     let rows = archive
         .embeddings
         .chunks(width)
-        .filter_map(solstone_core_entity::normalize_embedding)
+        .zip(archive.metadata.iter())
+        .filter(|(_, raw)| {
+            serde_json::from_str::<Value>(raw).map_or(true, |metadata| {
+                !crate::retired_model::row_from_retired_model(journal, &metadata)
+            })
+        })
+        .filter_map(|(embedding, _)| solstone_core_entity::normalize_embedding(embedding))
         .collect::<Vec<_>>();
     let center = centroid(&rows);
-    (keys, archive.rows, center)
+    (keys, rows.len(), center)
 }
 fn key_for_metadata(value: &Value) -> Option<VoiceprintKey> {
     if let Some(key) = metadata_key(value) {
