@@ -54,7 +54,7 @@ journal.window.agents.activity.reason.missing.entities = การเชื่�
 
 journal.window.agents.activity.reason.missing.facets = การเชื่อมต่อนี้ไม่มีหมวด facet
 
-journal.window.agents.activity.reason.missing.search = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียง ข้อความ screen_text ข้อมูลร่างกาย facet โน้ต เอกสาร ปฏิทิน สถานที่ หรือรูปภาพ
+journal.window.agents.activity.reason.missing.search = การเชื่อมต่อนี้ไม่มีหมวดข้อความถอดเสียง ข้อความ ข้อความบนหน้าจอ ข้อมูลร่างกาย facet โน้ต เอกสาร ปฏิทิน สถานที่ หรือรูปภาพ
 
 journal.window.agents.activity.reason.missing.segment = การเชื่อมต่อนี้ไม่มีหมวดภาพหน้าจอ ข้อความถอดเสียง ข้อความ ข้อมูลร่างกาย โน้ต เอกสาร ปฏิทิน หรือรูปภาพ
 
@@ -410,7 +410,7 @@ journal.window.agents.disclosure.label.certificate.fingerprint = ลายนิ
 
 journal.window.agents.disclosure.label.forward.port.yourself.instead = ส่งต่อพอร์ต 443 เองแทน
 
-journal.window.agents.disclosure.label.how.this.is.protected = วิธีป้องกันการเข้าถึงนี้
+journal.window.agents.disclosure.label.how.this.is.protected = วิธีปกป้องการเชื่อมต่อนี้
 
 journal.window.agents.disclosure.label.let.an.agent.on.your.network = ให้เอเจนต์บนเครือข่ายของคุณตรวจสอบที่อยู่เหล่านี้
 
@@ -628,7 +628,7 @@ journal.window.agents.pair.again.replaces.current = เอเจนต์จะ�
 
 journal.window.agents.pair.chatgpt.add.server = บน chatgpt.com ให้เปิด { $plugins_start }Plugins{ $plugins_end } เลือก { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } วางที่อยู่ เลือก { $authorization_start }OAuth{ $authorization_end } แล้วเลือก { $create_plugin_start }Create as a plugin{ $create_plugin_end }
 
-journal.window.agents.pair.chatgpt.availability = จากนั้นจะใช้ได้ในแชทของคุณและใน dot หากคุณใช้ เซิร์ฟเวอร์ MCP ที่เพิ่มในการตั้งค่าแอปเดสก์ท็อปของ ChatGPT จะใช้ได้ใน Codex เท่านั้น
+journal.window.agents.pair.chatgpt.availability = จากนั้นจะใช้ได้ในแชตของคุณและใน dot หากคุณใช้อยู่ เซิร์ฟเวอร์ MCP ที่เพิ่มในการตั้งค่าแอปเดสก์ท็อปของ ChatGPT จะใช้ได้ใน Codex เท่านั้น
 
 journal.window.agents.pair.claude.code.configure = เรียกใช้ { $command } { $copy_button } จากนั้นพิมพ์ { $menu_command } ใน Claude Code เลือก { $server } แล้วยืนยันตัวตน
 
@@ -656,7 +656,7 @@ journal.window.agents.pair.open.code.for.route = { $route ->
     *[other] รหัสที่เปิดอยู่ใช้กับที่อยู่อื่น สร้างรหัสใหม่สำหรับเอเจนต์นี้ รหัสใหม่จะแทนที่รหัสเดิม
     }
 
-journal.window.agents.pair.tiles.authenticate = เมื่อติดตั้งปลั๊กอิน solstone แล้ว Tiles มีที่อยู่อยู่แล้ว พิมพ์ { $command } { $copy_button } ในแชท Tiles
+journal.window.agents.pair.tiles.authenticate = เมื่อติดตั้งปลั๊กอิน solstone แล้ว Tiles มีที่อยู่อยู่แล้ว พิมพ์ { $command } { $copy_button } ในแชต Tiles
 
 journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }ถูกหยุดชั่วคราวเมื่อ{ $slot2 }{ $pause_day }{ $slot3 }เพราะไม่ได้ใช้ journal ของคุณเป็นเวลา 30 วัน
 
@@ -690,7 +690,7 @@ journal.window.agents.permission.kind.facets.description = คำอธิบา
 
 journal.window.agents.permission.kind.facets.label = สรุป
 
-journal.window.agents.permission.kind.messages.description = ข้อความที่เขียนและส่งในแชทและแชท AI ที่นำเข้า รวมถึงอีเมลที่คุณเลือกเก็บและรายละเอียดจากข้อความเหล่านั้น ที่นี่แสดงเฉพาะชื่อไฟล์แนบอีเมล ไม่รวมเนื้อหา หาก journal แยกไม่ได้ว่าบทสนทนาเป็นการพูดหรือการเขียน เอเจนต์ต้องมีสิทธิ์ทั้งข้อความถอดเสียงและข้อความจึงจะอ่านได้
+journal.window.agents.permission.kind.messages.description = ข้อความที่เขียนและส่งในแชตและแชต AI ที่นำเข้า รวมถึงอีเมลที่คุณเลือกเก็บและรายละเอียดจากข้อความเหล่านั้น ที่นี่แสดงเฉพาะชื่อไฟล์แนบอีเมล ไม่รวมเนื้อหา หาก journal แยกไม่ได้ว่าบทสนทนาเป็นการพูดหรือการเขียน เอเจนต์ต้องมีสิทธิ์ทั้งข้อความถอดเสียงและข้อความจึงจะอ่านได้
 
 journal.window.agents.permission.kind.messages.label = ข้อความ
 
@@ -1018,7 +1018,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = เอเจ�
 
 journal.window.agents.visible.text.and = และ
 
-journal.window.agents.visible.text.any.device.on.a.network.this = อุปกรณ์ใดก็ตามที่อยู่บนเครือข่ายเดียวกับอุปกรณ์นี้เข้าถึงได้ รวมถึงคนอื่นบน wifi ของร้านกาแฟหรือโรงแรม หรือผู้ใช้บริการ VPN รายอื่น แต่เข้าถึงจากอินเทอร์เน็ตทั่วไปไม่ได้
+journal.window.agents.visible.text.any.device.on.a.network.this = อุปกรณ์ใดก็ตามที่อยู่บนเครือข่ายเดียวกับอุปกรณ์นี้เข้าถึงได้ รวมถึงคนอื่นบน wifi ของร้านกาแฟหรือโรงแรม หรือลูกค้าบริการ VPN รายอื่น แต่เข้าถึงจากอินเทอร์เน็ตทั่วไปไม่ได้
 
 journal.window.agents.visible.text.both.records.found = พบทั้งสองระเบียนแล้ว
 
@@ -1216,7 +1216,7 @@ journal.window.agents.visible.text.your.solstone.me.address.stays.yours = ที
 
 journal.window.agents.visible.text.your.whole.journal.includes.everything.now = journal ของคุณทั้งหมดรวมข้อมูลที่มีตอนนี้และที่จะเพิ่มภายหลัง รวมถึง facet ที่จะสร้างใหม่ ถ้าเลือกเฉพาะบาง facet ข้อมูลที่เพิ่มใน facet เหล่านั้นจะรวมด้วย แต่ facet ที่สร้างใหม่จะไม่รวม
 
-journal.window.agents.window.explanation.a.key.you.created.anyone.holding = คีย์ที่คุณสร้าง ใครก็ตามที่ถือคีย์จะอ่านข้อมูลตามสิทธิ์ของคีย์ได้จนกว่าคุณจะพักหรือเพิกถอนคีย์
+journal.window.agents.window.explanation.a.key.you.created.anyone.holding = คีย์ที่คุณสร้าง ใครก็ตามที่ถือคีย์จะอ่านข้อมูลตามสิทธิ์ของคีย์ได้จนกว่าคุณจะหยุดชั่วคราวหรือเพิกถอนคีย์
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = มีการสร้างรหัสใหม่กว่าแล้ว รหัสนี้จึงใช้ไม่ได้ สร้างรหัสใหม่ที่นี่ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
@@ -1284,7 +1284,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = เปิดอย
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = ดำเนินการโดย { $slot1 }
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = จับคู่ในเบราว์เซอร์แล้ว เอเจนต์อ่านข้อมูลตามสิทธิ์ได้จนกว่าคุณจะพักหรือตัดการเชื่อมต่อ หากไม่ใช้ journal เป็นเวลา 30 วัน เอเจนต์จะหยุดชั่วคราวจนกว่าคุณจะให้ทำงานต่อ
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = จับคู่ในเบราว์เซอร์แล้ว เอเจนต์อ่านข้อมูลตามสิทธิ์ได้จนกว่าคุณจะหยุดชั่วคราวหรือตัดการเชื่อมต่อ หากไม่ใช้ journal เป็นเวลา 30 วัน เอเจนต์จะหยุดชั่วคราวจนกว่าคุณจะให้ทำงานต่อ
 
 journal.window.agents.window.explanation.paused.after.days.unused = หยุดชั่วคราวหลังไม่ได้ใช้ 30 วัน
 
@@ -1404,7 +1404,7 @@ journal.window.briefing.gap.location = { $count ->
     *[other] ไม่ได้รวมข้อมูลตำแหน่ง { $count } รายการ
 }
 
-journal.window.briefing.gap.pulse = Pulse ล่าสุด
+journal.window.briefing.gap.pulse = pulse ล่าสุด
 
 journal.window.briefing.gap.stories = { $count ->
     *[other] ไม่ได้รวมเรื่องราวกิจกรรม { $count } รายการ
@@ -1448,7 +1448,7 @@ journal.window.mcp.owner.diagnostic.label.too.long = ป้ายกำกับ
 
 journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = คำขอ { $literal_oauth } ไม่ตรงกับธุรกรรมที่ผูกไว้
 
-journal.window.mcp.owner.diagnostic.oauth.client.not.found = ไม่พบไคลเอ็นต์ { $literal_oauth }
+journal.window.mcp.owner.diagnostic.oauth.client.not.found = ไม่พบไคลเอนต์ { $literal_oauth }
 
 journal.window.mcp.owner.diagnostic.oauth.code.expired = รหัสอนุญาต { $literal_oauth } หมดอายุแล้ว
 
@@ -1482,7 +1482,7 @@ journal.window.mcp.owner.diagnostic.oauth.refresh.reused = โทเค็นร
 
 journal.window.mcp.owner.diagnostic.oauth.state.too.large = ที่เก็บ { $literal_oauth } มีขนาดเกินขีดจำกัด
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = ธุรกรรมการอนุญาต { $literal_oauth } ใช้สิทธิ์ดำเนินการจนครบแล้ว
+journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = ธุรกรรมการอนุญาต { $literal_oauth } ลองไม่สำเร็จครบจำนวนครั้งแล้ว
 
 journal.window.mcp.owner.diagnostic.oauth.transaction.expired = ธุรกรรมการอนุญาต { $literal_oauth } หมดอายุแล้ว
 
@@ -1544,7 +1544,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = ว
 
 journal.window.network.address.home.address.hostname.unsupported = ต้องใช้ที่อยู่ ip หากต้องการเข้าถึง journal ด้วยชื่อจากที่ไหนก็ได้ ให้เปิดเครือข่ายส่วนตัว
 
-journal.window.network.address.home.invalid.port = ใช้ที่อยู่ที่เข้าถึง journal ของคุณได้พร้อมพอร์ต { $port } ใช้ที่อยู่ในเครือข่ายของคุณ เช่น 192.168.1.44:{ $port } หรือที่อยู่สาธารณะที่คุณส่งออกไว้
+journal.window.network.address.home.invalid.port = ใช้ที่อยู่ที่เชื่อมต่อกับ journal ของคุณได้พร้อมพอร์ต { $port } ใช้ที่อยู่ในเครือข่ายของคุณ เช่น 192.168.1.44:{ $port } หรือที่อยู่สาธารณะที่คุณเปิดไว้
 
 journal.window.network.app.onoff.label = เครือข่าย
 
@@ -1664,13 +1664,13 @@ journal.window.network.disclosure.label.device.details = รายละเอ�
 
 journal.window.network.error.access.basis.required = ต้องระบุที่มาของสิทธิ์เข้าถึง
 
-journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = รายการไคลเอ็นต์ที่ได้รับอนุญาตมีตัวระบุไคลเอ็นต์ซ้ำ
+journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = รายการไคลเอนต์ที่ได้รับอนุญาตมีตัวระบุไคลเอนต์ซ้ำ
 
-journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = รายการไคลเอ็นต์ที่ได้รับอนุญาตไม่ถูกต้อง
+journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = รายการไคลเอนต์ที่ได้รับอนุญาตไม่ถูกต้อง
 
-journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not = อ่านรายการไคลเอ็นต์ที่ได้รับอนุญาตไม่ได้
+journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not = อ่านรายการไคลเอนต์ที่ได้รับอนุญาตไม่ได้
 
-journal.window.network.error.client.description.unreadable.client.description.store.could.not = อ่านที่เก็บคำอธิบายไคลเอ็นต์ไม่ได้
+journal.window.network.error.client.description.unreadable.client.description.store.could.not = อ่านที่เก็บคำอธิบายไคลเอนต์ไม่ได้
 
 journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = อ่านบันทึกการส่งข้อมูลของอุปกรณ์นี้ไม่ได้ จึงยังนำอุปกรณ์ออกจากรายการไม่ได้
 
@@ -1686,7 +1686,7 @@ journal.window.network.error.invalid.operation.for.state.device.label.matches.mo
 
 journal.window.network.error.linked.device.access.required = ต้องมีสิทธิ์เข้าถึงอุปกรณ์ที่ลิงก์ไว้
 
-journal.window.network.error.linked.device.revoked.or.unlisted = เพิกถอนอุปกรณ์ที่ลิงก์ไว้แล้ว หรือไม่มีในรายการ
+journal.window.network.error.linked.device.revoked.or.unlisted = อุปกรณ์ที่ลิงก์ถูกเพิกถอน หรือไม่มีในรายการ
 
 journal.window.network.error.local.network.closed.your.journal.is.closed.to = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ เปิดการเข้าถึงเพื่อจับคู่อุปกรณ์อื่นโดยตรง หรือเปิดเครือข่ายส่วนตัวเพื่อจับคู่ผ่านรีเลย์
 
@@ -1760,7 +1760,7 @@ journal.window.network.local.network.firewall.blocked = windows กำลัง�
 
 journal.window.network.local.network.firewall.blocked.note = windows มีกฎ Block สำหรับการเชื่อมต่อขาเข้าของ journal กฎนี้อาจคงอยู่หลังเลือก "ยกเลิก" ให้ผู้ดูแลระบบเปิด { $windowsRules } ลบกฎ Block ของ { $executable } สำหรับ journal นี้ แล้วอนุญาตให้ journal ผ่านไฟร์วอลล์ จากนั้นโหลดหน้านี้ใหม่
 
-journal.window.network.local.network.firewall.note = หาก windows ไม่ได้ถามและอุปกรณ์ยังเข้าถึง journal ไม่ได้ การตั้งค่าก่อนหน้าใน windows อาจกำลังบล็อกอยู่ ผู้ดูแลระบบอนุญาตให้ journal เข้าถึงได้ใน { $windowsSecurity } ที่ { $windowsPath }
+journal.window.network.local.network.firewall.note = หาก windows ไม่ได้ถามและอุปกรณ์ยังเชื่อมต่อกับ journal ของคุณไม่ได้ การตั้งค่าก่อนหน้าใน windows อาจกำลังบล็อก journal อยู่ ผู้ดูแลระบบอนุญาตได้ใน { $windowsSecurity } ที่ { $windowsPath }
 
 journal.window.network.local.network.not.reachable = ตอนนี้อุปกรณ์เข้าถึง journal ของคุณไม่ได้
 
@@ -2006,7 +2006,7 @@ journal.window.network.unpair.action = เลิกจับคู่อุป�
 
 journal.window.network.unpair.body = อุปกรณ์นี้จะเสียสิทธิ์เข้าถึงทันที และการซิงก์คลังรูปภาพหรือการแจ้งเตือนสำหรับอุปกรณ์นี้จะหยุดจนกว่าจะจับคู่ใหม่ ทุกอย่างบนอุปกรณ์ที่ยังไม่ถึง journal จะอยู่บนอุปกรณ์เท่านั้น ความทรงจำที่อยู่ใน journal แล้วจะยังปลอดภัย
 
-journal.window.network.unpair.body.named = { $device_name } จะเสียสิทธิ์เข้าถึงทันที การซิงก์คลังรูปภาพหรือการแจ้งเตือนจะหยุดจนกว่าจะจับคู่ใหม่ สิ่งที่ยังไม่ถึง journal จะอยู่บนอุปกรณ์เท่านั้น ความทรงจำที่ถึง journal แล้วจะยังปลอดภัย
+journal.window.network.unpair.body.named = { $device_name } จะเสียสิทธิ์เข้าถึงทันที การซิงก์คลังรูปภาพหรือการแจ้งเตือนจะหยุดจนกว่าจะจับคู่ใหม่ สิ่งที่ยังไม่ถึง journal จะอยู่บนอุปกรณ์เท่านั้น ความทรงจำที่อยู่ใน journal แล้วจะยังปลอดภัย
 
 journal.window.network.unpair.cancel = จับคู่ไว้
 
@@ -2202,7 +2202,7 @@ journal.window.sol.link.fit.tight.mac.gb = mac เครื่องนี้ม
 
 journal.window.stats.accessible.name.day.token.activity.rollup = สรุปการใช้โทเค็น 30 วัน
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = เปรียบเทียบ generate กับ cogitate
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = เปรียบเทียบการสร้างและการไตร่ตรอง
 
 journal.window.stats.accessible.name.model.token.activity.table = ตารางการใช้โทเค็นแยกตามโมเดล
 
@@ -2242,7 +2242,7 @@ journal.window.stats.backlog.reason.unattempted = ยังไม่ได้ต
 
 journal.window.stats.backlog.redo.cancel = คงไว้ตามเดิม
 
-journal.window.stats.backlog.redo.confirm = เขียนสรุปของวันนี้ใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุป และสรุปประจำวันของวันนั้นใหม่
+journal.window.stats.backlog.redo.confirm = เขียนสรุปของวันนั้นใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุป และสรุปประจำวันของวันนั้นใหม่
 
 journal.window.stats.backlog.redo.confirm.day = เขียนสรุปสำหรับ { $day } ใหม่ไหม? รายการบันทึกเสียง ข้อความถอดเสียง ป้ายกำกับผู้พูด และการแก้ไขที่บันทึกไว้จะคงเดิม ระบบจะใช้โมเดลที่คุณเลือกเขียนกิจกรรม ประสบการณ์ สรุป และสรุปประจำวันของวันนั้นใหม่
 
@@ -2376,7 +2376,7 @@ journal.window.stats.read.failure.retry = โหลดสถิติไม่�
 
 journal.window.stats.refresh = รีเฟรช
 
-journal.window.stats.repair.detail = จำนวนนี้รวมทุกขั้นตอนการประมวลผล รวมถึงงานเสียงที่ค้างอยู่ด้านบน
+journal.window.stats.repair.detail = จำนวนนี้รวมทุกขั้นตอนการประมวลผล ไม่ใช่แค่งานเสียงที่ค้างอยู่ด้านบน
 
 journal.window.stats.repair.heading = รายการที่ต้องประมวลผล
 
@@ -2416,33 +2416,33 @@ journal.window.stats.tokens.cached.count = { $quantity ->
     *[other] อยู่ในแคช { $count } โทเค็น
     }
 
-journal.window.stats.tokens.day.error = ไม่มีข้อมูลการใช้โทเค็นสำหรับวันนี้
+journal.window.stats.tokens.day.error = ไม่มีข้อมูลการใช้โทเค็นสำหรับวันนั้น
 
-journal.window.stats.tokens.empty = วันนี้ไม่มีการใช้โทเค็น
+journal.window.stats.tokens.empty = วันนั้นไม่มีการใช้โทเค็น
 
 journal.window.stats.tokens.exact.ids = ID ของโมเดลแบบเต็ม
 
 journal.window.stats.tokens.index.error = ประวัติ 30 วันไม่พร้อมใช้งาน ยังดูวันที่เลือกได้
 
-journal.window.stats.tokens.kind.cogitate = cogitate
+journal.window.stats.tokens.kind.cogitate = การไตร่ตรอง
 
-journal.window.stats.tokens.kind.generate = generate
+journal.window.stats.tokens.kind.generate = การสร้าง
 
-journal.window.stats.tokens.model.single = วันนี้ใช้โมเดลเดียว{ $slot1 }{ $model }
+journal.window.stats.tokens.model.single = วันนั้นใช้โมเดลเดียว{ $slot1 }{ $model }
 
-journal.window.stats.tokens.model.single.unnamed = วันนี้ใช้โมเดลเดียวโดยไม่ระบุชื่อ
+journal.window.stats.tokens.model.single.unnamed = วันนั้นใช้โมเดลเดียวโดยไม่ระบุชื่อ
 
-journal.window.stats.tokens.model.single.with.provider = วันนี้ใช้โมเดลเดียว{ $slot1 }{ $model } ผ่าน{ $slot2 }{ $provider }
+journal.window.stats.tokens.model.single.with.provider = วันนั้นใช้โมเดลเดียว{ $slot1 }{ $model } ผ่าน{ $slot2 }{ $provider }
 
-journal.window.stats.tokens.models.empty = วันนี้ไม่มีโมเดล
+journal.window.stats.tokens.models.empty = วันนั้นไม่มีโมเดล
 
-journal.window.stats.tokens.provider.single = วันนี้ใช้ผู้ให้บริการรายเดียว{ $slot1 }{ $provider }
+journal.window.stats.tokens.provider.single = วันนั้นใช้ผู้ให้บริการรายเดียว{ $slot1 }{ $provider }
 
-journal.window.stats.tokens.provider.single.unnamed = วันนี้ใช้ผู้ให้บริการรายเดียวโดยไม่ระบุชื่อ
+journal.window.stats.tokens.provider.single.unnamed = วันนั้นใช้ผู้ให้บริการรายเดียวโดยไม่ระบุชื่อ
 
 journal.window.stats.tokens.provider.unnamed = ไม่ระบุชื่อผู้ให้บริการ
 
-journal.window.stats.tokens.providers.empty = วันนี้ไม่มีผู้ให้บริการ
+journal.window.stats.tokens.providers.empty = วันนั้นไม่มีผู้ให้บริการ
 
 journal.window.stats.tokens.request.count = { $quantity ->
     *[other] คำขอ { $count } รายการ
@@ -2506,7 +2506,7 @@ journal.window.talent.pulse.gap.awareness.current = อ่านข้อมู�
 
 journal.window.talent.pulse.gap.awareness.import = อ่านข้อมูลบริบทการนำเข้าไม่ได้: { $error }
 
-journal.window.talent.pulse.gap.day = หน่วยที่ประมวลผลเสร็จแล้วไม่มีวันที่ต้นทาง
+journal.window.talent.pulse.gap.day = งานที่ประมวลผลเสร็จแล้วไม่มีวันที่ต้นทาง
 
 journal.window.talent.pulse.gap.recent = อ่านข้อมูลเอนทิตีล่าสุดไม่ได้: { $error }
 
@@ -2638,7 +2638,7 @@ journal.window.thinking.button.label.turn.on.local = เปิดการคิ
 
 journal.window.thinking.byo.clear.key.confirm.action = ล้างคีย์
 
-journal.window.thinking.byo.clear.key.confirm.body = ลบคีย์ { $provider } ที่บันทึกไว้จาก journal และพักการคิดใหม่จนกว่าจะเพิ่มคีย์หรือเลือกการตั้งค่าอื่น สิ่งที่อยู่ใน journal แล้วจะคงเดิม และคีย์ที่ { $provider } จะไม่ถูกเพิกถอน
+journal.window.thinking.byo.clear.key.confirm.body = ลบคีย์ { $provider } ที่บันทึกไว้ออกจาก journal ถาวร และพักการคิดใหม่จนกว่าจะเพิ่มคีย์หรือเลือกการตั้งค่าอื่น สิ่งที่อยู่ใน journal แล้วจะคงเดิม และคีย์ที่ { $provider } จะไม่ถูกเพิกถอน
 
 journal.window.thinking.byo.clear.key.confirm.cancel = เก็บคีย์ไว้
 
@@ -3146,7 +3146,7 @@ journal.window.thinking.copy.while.this.is.off.processing.asks = เมื่อ
 
 journal.window.thinking.copy.you.can.try.setup.again.when = คุณลองตั้งค่าอีกครั้งได้เมื่อพร้อม
 
-journal.window.thinking.copy.your.audio.is.transcribed.on.the = บริการถอดเสียงของคุณโดยส่งผ่านช่องทางที่ยืนยันแล้ว ประมวลผล และไม่เก็บเสียงไว้ ตัวเลือกนี้เปิดขณะใช้ confidential processing
+journal.window.thinking.copy.your.audio.is.transcribed.on.the = เสียงของคุณได้รับการถอดเสียงบนบริการ โดยส่งผ่านช่องทางที่ยืนยันแล้ว ประมวลผล และไม่เก็บเสียงไว้ ตัวเลือกนี้เปิดขณะใช้ confidential processing
 
 journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = เบราว์เซอร์บล็อกแท็บ ChatGPT อนุญาตป๊อปอัปสำหรับหน้านี้แล้วลองอีกครั้ง
 
@@ -3176,7 +3176,7 @@ journal.window.thinking.copy.your.own.model = โมเดลของคุณ�
 
 journal.window.thinking.copy.your.sign.in.doesn.t.have = ข้อมูลการลงชื่อเข้าใช้ของคุณไม่มี confidential processing ดูวิธีเปิดใช้ในหน้าบริการ
 
-journal.window.thinking.copy.your.sign.in.s.confidential.processing = confidential processing ในข้อมูลการลงชื่อเข้าใช้ของคุณใช้กับ journal อื่นอยู่แล้ว และใช้ได้กับ journal เดียว หากต้องการใช้ที่นี่ ให้ยกเลิกการผูกกับ journal อีกอันในหน้าบริการ แล้วเปิดใช้ที่นี่อีกครั้ง
+journal.window.thinking.copy.your.sign.in.s.confidential.processing = confidential processing ในข้อมูลการลงชื่อเข้าใช้ของคุณใช้กับ journal อื่นอยู่แล้ว และใช้ได้กับ journal เดียว หากต้องการใช้ที่นี่ ให้ยกเลิกการผูกกับ journal อื่นในหน้าบริการ แล้วเปิดใช้ที่นี่อีกครั้ง
 
 journal.window.thinking.disclosure.label.current.template = เทมเพลตปัจจุบัน
 
@@ -3527,7 +3527,7 @@ journal.window.thinking.response.error.key.check.status = ตรวจสอบ�
 journal.window.thinking.response.error.log.unconfirmed.status = บันทึกการเปลี่ยนแปลงแล้ว แต่ journal ยืนยันรายการในบันทึกการทำงานไม่ได้ ให้ตรวจสอบสถานะ journal
 
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
-    *[other] การทำงานของวันนี้เสร็จครบ { $runs_count } รอบ
+    *[other] การทำงานของวันนั้นเสร็จครบ { $runs_count } รอบ
     }
 
 journal.window.thinking.runs.column.facet = facet
@@ -3545,11 +3545,11 @@ journal.window.thinking.runs.column.status = สถานะ
 journal.window.thinking.runs.confirmation.time = ยืนยันล่าสุดเมื่อ { $confirmation_time }
 
 journal.window.thinking.runs.day.none.in.facet = { $runs_quantity ->
-    *[other] วันนี้ทำงาน { $runs_count } รอบ ไม่มีรอบใดใน { $facet_name }
+    *[other] วันนั้นทำงาน { $runs_count } รอบ ไม่มีรอบใดใน { $facet_name }
     }
 
 journal.window.thinking.runs.facet.all.completed = { $runs_quantity ->
-    *[other] การทำงานใน { $facet_name } ของวันนี้เสร็จครบ { $runs_count } รอบ
+    *[other] การทำงานใน { $facet_name } ของวันนั้นเสร็จครบ { $runs_count } รอบ
     }
 
 journal.window.thinking.runs.failed.total = { $failed_quantity ->
@@ -3588,7 +3588,7 @@ journal.window.thinking.runs.group.total.and.failed = { $runs_quantity ->
     }
     }
 
-journal.window.thinking.runs.none.for.facet = วันนี้ไม่มีรอบการทำงานที่มี { $facet_name }
+journal.window.thinking.runs.none.for.facet = วันนั้นไม่มีรอบการทำงานที่มี { $facet_name }
 
 journal.window.thinking.runs.show.more = { $next_quantity ->
     *[other] แสดงอีก { $next_count } รอบ · { $remaining_quantity ->
@@ -3606,9 +3606,9 @@ journal.window.thinking.runs.total = { $runs_quantity ->
     *[other] { $runs_count } รอบ
     }
 
-journal.window.thinking.schedule.awake.mac.desktop = journal จะประมวลผลเฉพาะในช่วงนี้ขณะที่ mac ไม่ได้พักเครื่อง เปิดการตั้งค่าระบบ เลือก "พลังงาน" แล้วเปิด "ป้องกันการพักเครื่องโดยอัตโนมัติเมื่อจอภาพปิดอยู่" journal จะพักงานของโมเดลระหว่างที่เครื่องตื่นขึ้นเบื้องหลังช่วงสั้น ๆ
+journal.window.thinking.schedule.awake.mac.desktop = journal จะประมวลผลเฉพาะในช่วงนี้ขณะที่ mac ไม่ได้พักเครื่อง เปิดการตั้งค่าระบบ เลือก "พลังงาน" แล้วเปิด "ป้องกันไม่ให้พักเครื่องโดยอัตโนมัติเมื่อจอภาพปิดอยู่" journal จะพักงานของโมเดลระหว่างที่เครื่องตื่นขึ้นเบื้องหลังช่วงสั้น ๆ
 
-journal.window.thinking.schedule.awake.mac.laptop = journal จะประมวลผลเฉพาะในช่วงนี้ขณะที่ mac ไม่ได้พักเครื่อง เปิดการตั้งค่าระบบ เลือก "แบตเตอรี่" แล้วเลือก "ตัวเลือก" เปิด "ป้องกันการพักเครื่องโดยอัตโนมัติเมื่อใช้อะแดปเตอร์แปลงไฟและจอภาพปิดอยู่" ตัวเลือกนี้ทำงานเมื่อเสียบปลั๊กและเปิดฝาไว้ journal จะพักงานของโมเดลระหว่างที่เครื่องตื่นขึ้นเบื้องหลังช่วงสั้น ๆ
+journal.window.thinking.schedule.awake.mac.laptop = journal จะประมวลผลเฉพาะในช่วงนี้ขณะที่ mac ไม่ได้พักเครื่อง เปิดการตั้งค่าระบบ เลือก "แบตเตอรี่" แล้วเลือก "ตัวเลือก" เปิด "ป้องกันไม่ให้พักเครื่องโดยอัตโนมัติเมื่อจอภาพปิดอยู่ขณะใช้อะแดปเตอร์แปลงไฟ" ตัวเลือกนี้ทำงานเมื่อเสียบปลั๊กและเปิดฝาไว้ journal จะพักงานของโมเดลระหว่างที่เครื่องตื่นขึ้นเบื้องหลังช่วงสั้น ๆ
 
 journal.window.thinking.schedule.awake.other = journal จะประมวลผลเฉพาะในช่วงนี้ขณะที่เครื่องที่เปิด journal ไม่ได้พักเครื่อง
 
@@ -3670,7 +3670,7 @@ journal.window.thinking.section.heading.saved.request = คำขอที่บ
 
 journal.window.thinking.section.heading.thoughts.per.hour = ความคิดต่อชั่วโมง
 
-journal.window.thinking.section.heading.where.the.thinking.happens = สถานที่ที่การคิดทำงาน
+journal.window.thinking.section.heading.where.the.thinking.happens = ที่ที่การคิดทำงาน
 
 journal.window.thinking.section.heading.your.journal.s.computer.can.t = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการคิดบนเครื่อง
 
@@ -3958,7 +3958,7 @@ journal.window.thinking.visible.text.active = ใช้งานอยู่
 
 journal.window.thinking.visible.text.all = ทั้งหมด
 
-journal.window.thinking.visible.text.all.runs.for.this.day = รอบการทำงานทั้งหมดของวันนี้
+journal.window.thinking.visible.text.all.runs.for.this.day = รอบการทำงานทั้งหมดของวันนั้น
 
 journal.window.thinking.visible.text.busiest.hour = ชั่วโมงที่มีกิจกรรมมากที่สุด
 
@@ -4002,13 +4002,13 @@ journal.window.thinking.visible.text.no.failed.runs.match.this.view = ไม่�
 
 journal.window.thinking.visible.text.no.request.text.was.saved.for = ไม่มีข้อความคำขอที่บันทึกไว้สำหรับรอบนี้
 
-journal.window.thinking.visible.text.no.runs.in.this.facet.on = วันนี้ไม่มีรอบการทำงานใน facet นี้
+journal.window.thinking.visible.text.no.runs.in.this.facet.on = วันนั้นไม่มีรอบการทำงานใน facet นี้
 
-journal.window.thinking.visible.text.no.runs.of.this.kind.on = วันนี้ไม่มีรอบการทำงานประเภทนี้
+journal.window.thinking.visible.text.no.runs.of.this.kind.on = วันนั้นไม่มีรอบการทำงานประเภทนี้
 
-journal.window.thinking.visible.text.no.runs.on.this.day = วันนี้ไม่มีรอบการทำงาน
+journal.window.thinking.visible.text.no.runs.on.this.day = วันนั้นไม่มีรอบการทำงาน
 
-journal.window.thinking.visible.text.no.runs.on.this.day.match = วันนี้ไม่มีรอบการทำงานที่ตรงกับมุมมองนี้ ลองแสดงทุกรอบหรือเลือกวันอื่น
+journal.window.thinking.visible.text.no.runs.on.this.day.match = วันนั้นไม่มีรอบการทำงานที่ตรงกับมุมมองนี้ ลองแสดงทุกรอบหรือเลือกวันอื่น
 
 journal.window.thinking.visible.text.off = ปิดอยู่
 
