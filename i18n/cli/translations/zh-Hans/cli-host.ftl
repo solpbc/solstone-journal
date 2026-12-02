@@ -1624,7 +1624,7 @@ journal.cli.host.install.provider.dispatch.message.provider.install.failed = { $
 
 journal.cli.host.install.provider.global.local.model.assets.downloading.llama = 本地模型资源：正在下载 { $literal_4 } 运行时（{ $literal_7 }；{ $literal_6 } 构建还带有 { $literal_5 }-许可的运行时组件）以及模型（{ $literal_3 }）来自 { $literal_2 }。见 { $literal_1 }。
 
-journal.cli.host.install.provider.global.local.thinking.downloads.model.and = 本地思考会下载模型和视觉投影器（{ $literal_3 }）来自 { $literal_2 } 需要时再用。运行时随 journal 提供。见 { $literal_1 }。
+journal.cli.host.install.provider.global.local.thinking.downloads.model.and = 本地思考会下载模型和视觉投影器（{ $literal_3 }）来自 { $literal_2 }，需要时再用。运行时随 journal 提供。见 { $literal_1 }。
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = 本地思考会下载模型（{ $literal_3 }）来自 { $literal_2 }。{ $literal_4 } 运行时随 journal 提供。见 { $literal_1 }。
 
@@ -1801,7 +1801,7 @@ journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.this.computer.to =
 
 journal.cli.host.mcp.pairing.at.it.works.only.for.an.agent.on.your.network = 它只对你网络上的智能体有效。
 
-journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = 它只通过以下方式有效 { $literal_solstone_me }。
+journal.cli.host.mcp.pairing.at.it.works.only.through.solstone.me = 它只通过 { $literal_solstone_me }。
 
 journal.cli.host.mcp.pairing.at.pairing.generate.no.hostname.is.set.up.for.this.journal = { $command_solstone_journal_mcp_pairing_generate }: 此 journal 还没有设置主机名。请先在智能体应用里设置一个。
 
