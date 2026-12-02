@@ -18,7 +18,7 @@ journal.cli.journal.archive.encode.source = source de l’archive : { $detail }
 
 journal.cli.journal.archive.encode.write = écriture de l’archive : { $detail }
 
-journal.cli.journal.archive.encode.writer = outil d’écriture de l’archive non valide : { $reason }
+journal.cli.journal.archive.encode.writer = processus d’écriture de l’archive non valide : { $reason }
 
 journal.cli.journal.archive.export.help = Usage: { $syntax }{ $line_break }{ $line_break }crée une archive { $token_zip } de ton journal, avec ses paramètres et ses identifiants.{ $line_break }les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont exclus.{ $line_break }avec un filtre de dates, seuls les jours sélectionnés sont inclus.
 
@@ -94,7 +94,7 @@ journal.cli.journal.archive.from.invalid = { $token_from } doit être une date v
 
 journal.cli.journal.archive.from.required = { $from_flag } exige { $token_yyyymmdd }
 
-journal.cli.journal.archive.import.ambiguities = type différent dans { $token_entities_ambiguities_jsonl }
+journal.cli.journal.archive.import.ambiguities = type différent à { $token_entities_ambiguities_jsonl }
 
 journal.cli.journal.archive.import.appeared = { $relative } est apparu pendant l’importation
 
@@ -130,16 +130,16 @@ journal.cli.journal.archive.import.facet = impossible de fusionner la facette { 
 
 journal.cli.journal.archive.import.handling = pendant le traitement de { $path } : { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = impossible de lire quels jours de données du corps sont masqués dans cette archive. L’importation ne peut pas continuer.
+journal.cli.journal.archive.import.hidden.archive = impossible de lire les jours de données du corps masqués dans cette archive. Cette archive ne peut pas être importée.
 
 journal.cli.journal.archive.import.hidden.details = { $detail } ; { $warning }
 
-journal.cli.journal.archive.import.hidden.target = ce journal ne peut pas lire quels jours de données du corps tu as masqués. L’importation de l’archive ne peut pas continuer.
+journal.cli.journal.archive.import.hidden.target = ce journal ne peut pas lire quels jours de données du corps tu as masqués. Cette archive ne peut pas être importée.
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-    [one] 1 jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher depuis la page corps.
-    [many] { $days } de jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher depuis la page corps.
-   *[other] { $days } jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher depuis la page corps.
+    [one] 1 jour de données du corps était masqué dans l’archive. Il l’est donc aussi dans ce journal. Tu peux l’afficher à nouveau sur la page corps.
+    [many] { $days } de jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher à nouveau sur la page corps.
+   *[other] { $days } jours de données du corps étaient masqués dans l’archive. Ils le sont donc aussi dans ce journal. Tu peux les afficher à nouveau sur la page corps.
 }
 
 journal.cli.journal.archive.import.invalid = archive non valide { $path } : { $detail }
@@ -164,7 +164,7 @@ journal.cli.journal.archive.import.missing = archive introuvable : { $path }
 
 journal.cli.journal.archive.import.name = nom de chemin manquant ou non codé en { $token_utf_8 }
 
-journal.cli.journal.archive.import.owner = attends que le verrou se libère, ou inspecte les métadonnées de son détenteur à { $path } et ne les retire que si tu as vérifié qu’elles sont obsolètes
+journal.cli.journal.archive.import.owner = attends le détenteur, ou n’inspecte et ne retire à { $path } que des métadonnées de propriétaire périmées vérifiées
 
 journal.cli.journal.archive.import.path.encoding = { $path } n’est pas en { $token_utf_8 }
 
@@ -206,7 +206,7 @@ journal.cli.journal.archive.import.undo.restore = restauration de { $relative }�
 
 journal.cli.journal.archive.import.undo.rewrite = réécriture de la table des identités : { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = suppression du lien { $relative } : { $detail }
+journal.cli.journal.archive.import.undo.unlink = dissocier { $relative } : { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: non implémenté : { $module }
 
@@ -214,7 +214,7 @@ journal.cli.journal.archive.import.unsafe.extraction = entrée d’archive non s
 
 journal.cli.journal.archive.import.unsafe.validation = entrée d’archive non sûre lors de la validation : { $entry } : { $detail }
 
-journal.cli.journal.archive.incomplete = écritures : { $committed }, éléments ignorés : { $skipped }, échecs : { $failed }
+journal.cli.journal.archive.incomplete = intégrés : { $committed }, éléments ignorés : { $skipped }, échecs : { $failed }
 
 journal.cli.journal.archive.ios = indisponible sur { $token_ios }
 
@@ -268,7 +268,7 @@ journal.cli.journal.archive.output.parent = la sortie de l’archive n’a pas d
 
 journal.cli.journal.archive.output.tree = la sortie se trouve dans l’arborescence { $family } exportée
 
-journal.cli.journal.archive.preview = Fusion d’archive (jours : { $days }) : 0 écritures, { $skipped } éléments ignorés, 0 échecs.
+journal.cli.journal.archive.preview = Fusion d’archive (jours : { $days }) : 0 intégrés, { $skipped } éléments ignorés, 0 échecs.
 
 journal.cli.journal.archive.publish.cleanup = nettoyage du fichier temporaire d’archive : { $detail }
 
@@ -396,9 +396,9 @@ journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.ev
 
 journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = création de l’évènement du suivi récursif des changements de noms { $member } : { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = vidage des évènements du suivi récursif des changements de noms : { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = vidage du suivi récursif des changements de noms : { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = vidage des évènements du suivi récursif des changements de noms { $member } : { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = vidage du suivi récursif des changements de noms { $member } : { $detail }
 
 journal.cli.journal.archive.source.windows.list.retained.directory = lecture du contenu du répertoire conservé : { $detail }
 
@@ -450,7 +450,7 @@ journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespac
 
 journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = racine du journal non prise en charge { $path } : vérification du suivi récursif des changements de noms
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = racine du journal non prise en charge { $path } : vidage des évènements du suivi récursif des changements de noms
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = racine du journal non prise en charge { $path } : vidage du suivi récursif des changements de noms
 
 journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = racine du journal non prise en charge { $path } : attente du suivi récursif des changements de noms
 
@@ -462,7 +462,7 @@ journal.cli.journal.archive.space.overflow = dépassement lors du calcul de l’
 
 journal.cli.journal.archive.space.platform = la vérification de l’espace disque n’est pas prise en charge sur cette plateforme
 
-journal.cli.journal.archive.summary = Fusion d’archive : { $committed } écritures, { $skipped } éléments ignorés, { $failed } échecs.
+journal.cli.journal.archive.summary = Fusion d’archive : { $committed } intégrés, { $skipped } éléments ignorés, { $failed } échecs.
 
 journal.cli.journal.archive.target.changed = le chemin de sortie de l’archive a changé pendant l’exportation : { $path }
 
@@ -640,7 +640,7 @@ journal.cli.journal.facet.doctor.references.command = Pour rétablir l’accès 
 
 journal.cli.journal.facet.doctor.references.failed = impossible de rechercher les références : { $error }
 
-journal.cli.journal.facet.doctor.references.missing = Des segments nomment ces facettes, qui n’existent pas et ne sont pas consignées comme retirées. Les agents limités à certaines facettes n’ont pas accès à ce contenu. Les autres accès restent possibles :
+journal.cli.journal.facet.doctor.references.missing = Segments nomment ces facettes, qui n’existent pas et ne sont pas consignées comme retirées. Les agents limités aux facettes choisies ne voient pas ce contenu. Tout le reste peut le voir :
 
 journal.cli.journal.facet.doctor.registered.none = Aucune facette orpheline n’a été inscrite.
 
@@ -702,7 +702,7 @@ journal.cli.journal.facet.doctor.retired.reserved = Ces noms n’ont pas pu êtr
 
 journal.cli.journal.facet.doctor.retired.unreadable = Impossible de lire { $retired_path } ({ $detail }). Vérifie ses autorisations. Le fichier est resté tel quel.
 
-journal.cli.journal.facet.doctor.search.failed = impossible de planifier la mise à jour de la recherche : { $error }
+journal.cli.journal.facet.doctor.search.failed = mise à jour de la recherche non mise en file d’attente : { $error }
 
 journal.cli.journal.facet.doctor.search.queued = l’index de recherche se met à jour avec les changements de facettes.
 
@@ -710,7 +710,7 @@ journal.cli.journal.facet.doctor.search.skipped = La recherche n’a pas été m
 
 journal.cli.journal.facet.doctor.twins.heading = Dossiers portant un nom proche d’une de tes facettes :
 
-journal.cli.journal.facet.doctor.twins.merge = Ces dossiers ne sont jamais inscrits comme des facettes distinctes. Relance avec { $adopt_flag } { $merge_flag } pour les fusionner dans la facette existante. La fusion est définitive. Si un fichier existe aux deux endroits, la copie de la facette est conservée.
+journal.cli.journal.facet.doctor.twins.merge = Ces dossiers ne sont jamais inscrits à côté d’elle. Relance avec { $adopt_flag } { $merge_flag } pour les y fusionner. Fusion définitive. Un fichier des deux côtés garde la copie de la facette.
 
 journal.cli.journal.facet.doctor.twins.preview = Pour voir d’abord ce qu’un dossier apporterait : { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
@@ -750,7 +750,7 @@ journal.cli.journal.facet.link.ids.exhausted = plus aucun identifiant numérique
 
 journal.cli.journal.facet.link.invalid.name = "{ $name }" ne peut pas servir d’identifiant d’entité
 
-journal.cli.journal.facet.link.not.file = { $path } est un dossier ou un lien. Il faut un fichier pour que le regroupement ait lieu
+journal.cli.journal.facet.link.not.file = { $path } est un dossier ou un lien, pas un fichier. Aucun regroupement n’a eu lieu
 
 journal.cli.journal.facet.link.observation.corrupt = observation corrompue dans { $source } : { $detail }
 
@@ -764,11 +764,11 @@ journal.cli.journal.facet.link.repair.named = le dossier de "{ $id }" dans la fa
 
 journal.cli.journal.facet.link.successor.missing = impossible de trouver l’entité dans laquelle elle a fusionné
 
-journal.cli.journal.facet.log.action.queue = impossible de planifier la mise à jour des logs d’actions dans la recherche : { $error }
+journal.cli.journal.facet.log.action.queue = mise à jour de recherche pour les logs d’actions non mise en file d’attente : { $error }
 
 journal.cli.journal.facet.log.detections.queue = détections de facette non ajoutées à la file de recherche facet={ $facet } cause={ $error }
 
-journal.cli.journal.facet.log.trash.unfinished = élément { $id } déplacé dans la corbeille. L’opération se terminera plus tard : { $error }
+journal.cli.journal.facet.log.trash.unfinished = élément { $id } : déplacé dans la corbeille, finira plus tard : { $error }
 
 journal.cli.journal.facet.merge.argument.confirm = une fusion est définitive. Vérifie ce qu’elle ferait avec { $dry_run_flag }, puis relance avec { $yes_flag }
 
@@ -794,7 +794,7 @@ journal.cli.journal.facet.merge.destination.id = "{ $destination }" n’a pas en
 
 journal.cli.journal.facet.merge.destination.retired = "{ $destination }" est consigné comme nom de facette retiré. Lance "{ $doctor_command }" pour en savoir plus
 
-journal.cli.journal.facet.merge.detections.failed = la mise à jour de ses détections n’a pas été mise en file d’attente
+journal.cli.journal.facet.merge.detections.failed = ses détections n’ont pas été mises en file d’attente
 
 journal.cli.journal.facet.merge.failed = impossible de fusionner la facette
 
@@ -842,7 +842,7 @@ journal.cli.journal.facet.name.encoding = le nom de facette n’est pas en { $en
 
 journal.cli.journal.facet.name.unsafe = déclaration de facette non sûre pour { $slug }
 
-journal.cli.journal.facet.notify.queue = impossible de planifier la mise à jour de la recherche : { $error }
+journal.cli.journal.facet.notify.queue = mise à jour de la recherche non mise en file d’attente : { $error }
 
 journal.cli.journal.facet.notify.search = la recherche n’a pas été mise à jour : { $reason }
 
@@ -872,7 +872,7 @@ journal.cli.journal.facet.record.malformed.activity = impossible de lire les dé
 
 journal.cli.journal.facet.record.malformed.observation = observation mal formée dans { $source }, ligne { $line } : { $reason }
 
-journal.cli.journal.facet.record.marker.invalid = le marqueur de fin de réparation du lien vers une entité est vide ou mal formé : { $path }
+journal.cli.journal.facet.record.marker.invalid = le repère de fin de réparation du lien vers une entité est vide ou mal formé : { $path }
 
 journal.cli.journal.facet.record.minimum = la facette "{ $facet }" est la seule active. Le journal en garde au moins une
 
@@ -892,7 +892,7 @@ journal.cli.journal.facet.record.reason.json = { $json_format } non valide
 
 journal.cli.journal.facet.record.reason.object = objet attendu
 
-journal.cli.journal.facet.record.reason.relation = objet attendu avec du contenu ou une relation sous forme de texte non vide
+journal.cli.journal.facet.record.reason.relation = objet attendu avec un contenu sous forme de chaîne non vide ou une relation
 
 journal.cli.journal.facet.record.reason.retired = champ { $retired_field } non valide
 
@@ -928,7 +928,7 @@ journal.cli.journal.facet.trash.busy = cet élément est déjà en cours de réc
 
 journal.cli.journal.facet.trash.io = impossible de modifier ta corbeille : { $error }
 
-journal.cli.journal.facet.trash.missing = ton journal ne contient pas d’élément correspondant à "{ $item }"
+journal.cli.journal.facet.trash.missing = il n’y a pas de tel { $item } dans ton journal
 
 journal.cli.journal.facet.trash.unfinished = l’élément est dans la corbeille. sa mise de côté est en cours.
 
@@ -1098,7 +1098,7 @@ journal.cli.journal.indexer.calendar.validation.start.is.missing = { $start_fiel
 
 journal.cli.journal.indexer.calendar.validation.version = { $v_field } doit valoir 1
 
-journal.cli.journal.indexer.chunker.activity = version de l’activité à l’écran non prise en charge
+journal.cli.journal.indexer.chunker.activity = version de l’activité du bureau non prise en charge
 
 journal.cli.journal.indexer.chunker.calendar = note de calendrier ignorée : { $reason }
 
@@ -1132,7 +1132,7 @@ journal.cli.journal.indexer.classification.unready = classifications : pas prê
 
 journal.cli.journal.indexer.database.absent = index : absent
 
-journal.cli.journal.indexer.database.files = fichiers : { $discovered } sur le disque, { $indexed } indexés, { $current } à jour, { $stale } obsolètes, { $missing } manquants, { $failed } en échec, { $orphaned } orphelins, { $retained } gardés jusqu’au prochain réexamen complet, { $ineligible_rows } non indexables mais encore cherchables, { $unreadable } illisibles, { $ineligible } non indexables
+journal.cli.journal.indexer.database.files = fichiers : { $discovered } sur le disque, { $indexed } indexés, { $current } à jour, { $stale } obsolètes, { $missing } manquants, { $failed } en échec, { $orphaned } orphelins, { $retained } gardés jusqu’au réexamen complet, { $ineligible_rows } non indexables mais encore cherchables, { $unreadable } illisibles, { $ineligible } non indexables
 
 journal.cli.journal.indexer.database.present = index : présent
 
@@ -1264,7 +1264,7 @@ journal.cli.journal.indexer.help.status = Usage: { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = impossible de savoir si cette activité est masquée : { $rel } est illisible : { $error }
 
-journal.cli.journal.indexer.hidden.damaged = impossible de savoir si cette activité est masquée : dans { $path }, une ligne ne contient pas d’élément valide
+journal.cli.journal.indexer.hidden.damaged = impossible de savoir si cette activité est masquée : { $path } a une ligne qui n’est pas un élément
 
 journal.cli.journal.indexer.hidden.days = impossible de savoir quels jours de données du corps sont masqués : { $path } est illisible
 
@@ -1282,7 +1282,7 @@ journal.cli.journal.indexer.merge.start = l’index est correct et a seulement b
 
 journal.cli.journal.indexer.migration.child = la migration des données agrégées du segment a conservé { $rel_segment } : fichier enfant obsolète { $rel }
 
-journal.cli.journal.indexer.migration.discovery = la migration des données agrégées du segment a conservé { $rel_segment } : impossible de trouver les talents : { $error }
+journal.cli.journal.indexer.migration.discovery = la migration des données agrégées du segment a conservé { $rel_segment } : échec de la découverte des talents : { $error }
 
 journal.cli.journal.indexer.migration.files = des fichiers d’index subsistent après la migration : { $paths }
 
@@ -1304,7 +1304,7 @@ journal.cli.journal.indexer.original.state.deleted = supprimé
 
 journal.cli.journal.indexer.original.state.ready = prêt
 
-journal.cli.journal.indexer.original.state.staged = en zone de préparation
+journal.cli.journal.indexer.original.state.staged = préparé
 
 journal.cli.journal.indexer.original.state.unavailable = indisponible ({ $detail })
 
@@ -1344,7 +1344,7 @@ journal.cli.journal.indexer.query.none = Aucun résultat
 
 journal.cli.journal.indexer.query.output = impossible d’écrire sur la sortie standard : { $error }
 
-journal.cli.journal.indexer.query.owner = la recherche de connexions exige l’accès du propriétaire
+journal.cli.journal.indexer.query.owner = la requête de connexion exige le propriétaire
 
 journal.cli.journal.indexer.query.prompt = recherche>
 
@@ -1366,7 +1366,7 @@ journal.cli.journal.indexer.receipt.light.finished = dernière analyse : légè
 
 journal.cli.journal.indexer.receipt.light.stopped = dernière analyse : légère à { $time } ms, puis arrêt : { $error }
 
-journal.cli.journal.indexer.rel.absolute = { $rel } doit être journal-{ $rel }atif
+journal.cli.journal.indexer.rel.absolute = { $rel } doit être { $rel }atif au journal
 
 journal.cli.journal.indexer.rel.backslash = les séparateurs de { $rel } doivent suivre le format { $posix }
 
@@ -1403,9 +1403,9 @@ journal.cli.journal.indexer.scan.invalid.segment = Extraction des liens ignorée
 journal.cli.journal.indexer.scan.mtime = impossible de lire la date de modification de { $rel } : { $error }
 
 journal.cli.journal.indexer.scan.retained = { $count ->
-    [one] l’analyse légère a gardé { $count } ligne obsolète pour le jour { $day } : aucun fichier trouvé ce jour-là. Relance avec { $full_flag } pour la supprimer
-    [many] l’analyse légère a gardé { $count } de lignes obsolètes pour le jour { $day } : aucun fichier trouvé ce jour-là. Relance avec { $full_flag } pour les supprimer
-   *[other] l’analyse légère a gardé { $count } lignes obsolètes pour le jour { $day } : aucun fichier trouvé ce jour-là. Relance avec { $full_flag } pour les supprimer
+    [one] l’analyse légère a gardé { $count } ligne obsolète pour le jour { $day } : aucun fichier trouvé ce jour-là. Relance avec { $full_flag } pour la retirer
+    [many] l’analyse légère a gardé { $count } de lignes obsolètes pour le jour { $day } : aucun fichier trouvé ce jour-là. Relance avec { $full_flag } pour les retirer
+   *[other] l’analyse légère a gardé { $count } lignes obsolètes pour le jour { $day } : aucun fichier trouvé ce jour-là. Relance avec { $full_flag } pour les retirer
 }
 
 journal.cli.journal.indexer.scan.summary = { $indexed ->
@@ -1432,15 +1432,15 @@ journal.cli.journal.indexer.status.health = état : { $state } ({ $description 
 
 journal.cli.journal.indexer.status.queued = en file d’attente : { $queued }
 
-journal.cli.journal.indexer.status.removals = suppressions encore en attente : { $removals }
+journal.cli.journal.indexer.status.removals = retraits encore en attente : { $removals }
 
-journal.cli.journal.indexer.status.wait.days = plus ancien élément en attente : { $days } j { $hours } h
+journal.cli.journal.indexer.status.wait.days = plus ancien en attente : { $days } j { $hours } h
 
-journal.cli.journal.indexer.status.wait.hours = plus ancien élément en attente : { $hours } h { $minutes } min
+journal.cli.journal.indexer.status.wait.hours = plus ancien en attente : { $hours } h { $minutes } min
 
-journal.cli.journal.indexer.status.wait.minutes = plus ancien élément en attente : { $minutes } min
+journal.cli.journal.indexer.status.wait.minutes = plus ancien en attente : { $minutes } min
 
-journal.cli.journal.indexer.status.wait.seconds = plus ancien élément en attente : { $seconds } s
+journal.cli.journal.indexer.status.wait.seconds = plus ancien en attente : { $seconds } s
 
 journal.cli.journal.indexer.store.admission = impossible d’obtenir l’accès en écriture à l’index pour { $operation } : { $cause }
 
@@ -1612,7 +1612,7 @@ journal.cli.sol.call.thinking.lane = voie active : { $lane }
 
 journal.cli.sol.call.thinking.next = étape suivante : { $literal_1 }
 
-journal.cli.sol.call.thinking.not.ready = pas encore disponible
+journal.cli.sol.call.thinking.not.ready = pas prêt
 
 journal.cli.sol.call.thinking.operation = opération : { $operation_phase }
 
@@ -1790,7 +1790,7 @@ journal.cli.sol.entities.list.no.entities.found = Aucune entité trouvée.
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }) : { $description }
 
-journal.cli.sol.entities.merge.approval = Une fusion est définitive. Simule-la sans { $option_commit }, puis, une fois l’autorisation du propriétaire obtenue, relance avec { $option_commit } { $option_yes }.
+journal.cli.sol.entities.merge.approval = Une fusion ne peut pas être annulée. Prévisualise-la sans { $option_commit }, puis, une fois l’autorisation du propriétaire obtenue, relance avec { $option_commit } { $option_yes }.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
@@ -1812,19 +1812,19 @@ journal.cli.sol.entities.merge.preview.segment.update.errors = { $spacing_2 }err
 
 journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections = { $quantity ->
     [one] { $corrections_quantity ->
-        [one] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellé, { $corrections } correction
-        [many] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellé, { $corrections } de corrections
-       *[other] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellé, { $corrections } corrections
+        [one] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } libellé, { $corrections } correction
+        [many] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } libellé, { $corrections } de corrections
+       *[other] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } libellé, { $corrections } corrections
     }
     [many] { $corrections_quantity ->
-        [one] { $spacing_2 }mise à jour des libellés de voix : { $labels } de libellés, { $corrections } correction
-        [many] { $spacing_2 }mise à jour des libellés de voix : { $labels } de libellés, { $corrections } de corrections
-       *[other] { $spacing_2 }mise à jour des libellés de voix : { $labels } de libellés, { $corrections } corrections
+        [one] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } de libellés, { $corrections } correction
+        [many] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } de libellés, { $corrections } de corrections
+       *[other] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } de libellés, { $corrections } corrections
     }
    *[other] { $corrections_quantity ->
-        [one] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellés, { $corrections } correction
-        [many] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellés, { $corrections } de corrections
-       *[other] { $spacing_2 }mise à jour des libellés de voix : { $labels } libellés, { $corrections } corrections
+        [one] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } libellés, { $corrections } correction
+        [many] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } libellés, { $corrections } de corrections
+       *[other] { $spacing_2 }mise à jour des libellés de locuteurs : { $labels } libellés, { $corrections } corrections
     }
 }
 
@@ -1898,19 +1898,19 @@ journal.cli.sol.entities.observe.your.journal.already.holds.that = ton journal c
 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
-        [one] Vue d’ensemble du réseau : { $edges } lien pour { $entities } entité :
-        [many] Vue d’ensemble du réseau : { $edges } lien pour { $entities } d’entités :
-       *[other] Vue d’ensemble du réseau : { $edges } lien pour { $entities } entités :
+        [one] Vue d’ensemble du réseau : { $edges } lien sur { $entities } entité :
+        [many] Vue d’ensemble du réseau : { $edges } lien sur { $entities } d’entités :
+       *[other] Vue d’ensemble du réseau : { $edges } lien sur { $entities } entités :
     }
     [many] { $entities_quantity ->
-        [one] Vue d’ensemble du réseau : { $edges } de liens pour { $entities } entité :
-        [many] Vue d’ensemble du réseau : { $edges } de liens pour { $entities } d’entités :
-       *[other] Vue d’ensemble du réseau : { $edges } de liens pour { $entities } entités :
+        [one] Vue d’ensemble du réseau : { $edges } de liens sur { $entities } entité :
+        [many] Vue d’ensemble du réseau : { $edges } de liens sur { $entities } d’entités :
+       *[other] Vue d’ensemble du réseau : { $edges } de liens sur { $entities } entités :
     }
    *[other] { $entities_quantity ->
-        [one] Vue d’ensemble du réseau : { $edges } liens pour { $entities } entité :
-        [many] Vue d’ensemble du réseau : { $edges } liens pour { $entities } d’entités :
-       *[other] Vue d’ensemble du réseau : { $edges } liens pour { $entities } entités :
+        [one] Vue d’ensemble du réseau : { $edges } liens sur { $entities } entité :
+        [many] Vue d’ensemble du réseau : { $edges } liens sur { $entities } d’entités :
+       *[other] Vue d’ensemble du réseau : { $edges } liens sur { $entities } entités :
     }
 }
 
@@ -1918,19 +1918,19 @@ journal.cli.sol.entities.overview.kinds = Types : { $kinds }
 
 journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities = { $quantity ->
     [one] { $entities_quantity ->
-        [one] Vue d’ensemble du réseau : { $edges } lien pour { $entities } entité (affichés : { $shown }) :
-        [many] Vue d’ensemble du réseau : { $edges } lien pour { $entities } d’entités (affichés : { $shown }) :
-       *[other] Vue d’ensemble du réseau : { $edges } lien pour { $entities } entités (affichés : { $shown }) :
+        [one] Vue d’ensemble du réseau : { $edges } lien sur { $entities } entité (affichées : { $shown }) :
+        [many] Vue d’ensemble du réseau : { $edges } lien sur { $entities } d’entités (affichées : { $shown }) :
+       *[other] Vue d’ensemble du réseau : { $edges } lien sur { $entities } entités (affichées : { $shown }) :
     }
     [many] { $entities_quantity ->
-        [one] Vue d’ensemble du réseau : { $edges } de liens pour { $entities } entité (affichés : { $shown }) :
-        [many] Vue d’ensemble du réseau : { $edges } de liens pour { $entities } d’entités (affichés : { $shown }) :
-       *[other] Vue d’ensemble du réseau : { $edges } de liens pour { $entities } entités (affichés : { $shown }) :
+        [one] Vue d’ensemble du réseau : { $edges } de liens sur { $entities } entité (affichées : { $shown }) :
+        [many] Vue d’ensemble du réseau : { $edges } de liens sur { $entities } d’entités (affichées : { $shown }) :
+       *[other] Vue d’ensemble du réseau : { $edges } de liens sur { $entities } entités (affichées : { $shown }) :
     }
    *[other] { $entities_quantity ->
-        [one] Vue d’ensemble du réseau : { $edges } liens pour { $entities } entité (affichés : { $shown }) :
-        [many] Vue d’ensemble du réseau : { $edges } liens pour { $entities } d’entités (affichés : { $shown }) :
-       *[other] Vue d’ensemble du réseau : { $edges } liens pour { $entities } entités (affichés : { $shown }) :
+        [one] Vue d’ensemble du réseau : { $edges } liens sur { $entities } entité (affichées : { $shown }) :
+        [many] Vue d’ensemble du réseau : { $edges } liens sur { $entities } d’entités (affichées : { $shown }) :
+       *[other] Vue d’ensemble du réseau : { $edges } liens sur { $entities } entités (affichées : { $shown }) :
     }
 }
 
@@ -1946,17 +1946,17 @@ journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.m
 
 journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.revision = Erreur : option obligatoire manquante { $option_revision }
 
-journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = Impossible de résoudre ce groupe d’ambiguïtés sans { $option_yes }.
+journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = Refus de résoudre ce groupe d’ambiguïtés sans { $option_yes }.
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
-    [one] { $count } ambiguïté résolue par l’association à { $entity_id }.
-    [many] { $count } d’ambiguïtés résolues par l’association à { $entity_id }.
-   *[other] { $count } ambiguïtés résolues par l’association à { $entity_id }.
+    [one] { $count } ambiguïté résolue vers { $entity_id }.
+    [many] { $count } d’ambiguïtés résolues vers { $entity_id }.
+   *[other] { $count } ambiguïtés résolues vers { $entity_id }.
 }
 
-journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = Impossible de résoudre cette ambiguïté sans { $option_yes }.
+journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = Refus de résoudre cette ambiguïté sans { $option_yes }.
 
-journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = Ambiguïté { $ambiguity_id } résolue par l’association à { $entity_id } le { $resolved_at }.
+journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = Ambiguïté { $ambiguity_id } résolue vers { $entity_id } le { $resolved_at }.
 
 journal.cli.sol.entities.resolve.day.error.day.is.required.pass = Erreur : jour obligatoire (passe-le en argument ou définis { $literal_sol_day }).
 
@@ -1978,11 +1978,11 @@ journal.cli.sol.entities.restore.review.error.missing.required.option.target = E
 
 journal.cli.sol.entities.restore.review.error.target.must.be.ambiguity = Erreur : { $literal_target } doit valoir ambiguity ou merge_candidate
 
-journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = Impossible de restaurer cet élément de vérification sans { $option_yes }.
+journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = Refus de restaurer cet élément à vérifier sans { $option_yes }.
 
-journal.cli.sol.entities.restore.review.restored.review.item = Élément de vérification { $target } restauré.
+journal.cli.sol.entities.restore.review.restored.review.item = Élément à vérifier { $target } restauré.
 
-journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = Impossible de restaurer cette version de l’identité sans { $option_yes }.
+journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = Refus de restaurer cette version de l’identité sans { $option_yes }.
 
 journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $entity_id } a été restaurée depuis { $version_id } ; nouvelle version dans l’historique : { $version }.
 
@@ -2040,7 +2040,7 @@ journal.cli.sol.entities.review.review.items.ambiguity.card.s = { $quantity ->
     }
 }
 
-journal.cli.sol.entities.search.activity.unreadable = Impossible de lire l’activité de détection des entités. Lance `{ $command }`, répare l’élément signalé, puis réessaie.
+journal.cli.sol.entities.search.activity.unreadable = Impossible de lire l’activité des entités détectées. Lance `{ $command }`, répare l’élément signalé, puis réessaie.
 
 journal.cli.sol.entities.search.entities = { $quantity ->
     [one] { $count } entité :
@@ -2058,7 +2058,7 @@ journal.cli.sol.entities.search.index.unavailable = L’index de recherche des e
 
 journal.cli.sol.entities.sweep.review.completed.entity.review.sweep = Vérification des entités terminée.
 
-journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = Impossible de lancer la vérification sans { $option_yes }.
+journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = Refus de lancer le balayage de vérification sans { $option_yes }.
 
 journal.cli.sol.entities.update.entity.updated = Entité "{ $resolved_name }" mise à jour.
 
@@ -2288,7 +2288,7 @@ journal.cli.sol.health.intake = Réception
 
 journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
-journal.cli.sol.health.none = { $space_2 }aucun
+journal.cli.sol.health.none = { $space_2 }aucune
 
 journal.cli.sol.health.notes = Notes
 
@@ -2342,7 +2342,7 @@ journal.cli.sol.help.command.entities.ambiguities = Lister les ambiguïtés de r
 
 journal.cli.sol.help.command.entities.attach = Associer définitivement une entité à une facette.
 
-journal.cli.sol.help.command.entities.delete = Mettre une entité et ses liens vers les facettes à la corbeille. { $erase_flag } l’efface aussitôt. Avec { $erase_flag }, { $from_backups_flag } la retire aussi de tes sauvegardes et { $not_from_backups_flag } l’y laisse. Sans l’une de ces options, le paramètre de la corbeille s’applique.
+journal.cli.sol.help.command.entities.delete = Mettre une entité et ses liens vers les facettes à la corbeille. { $erase_flag } l’efface aussitôt. Avec { $erase_flag }, { $from_backups_flag } la retire aussi de tes sauvegardes et { $not_from_backups_flag } l’y laisse. Sans l’une ni l’autre, le paramètre de la corbeille s’applique.
 
 journal.cli.sol.help.command.entities.detect = Consigner une entité détectée pour un jour dans une facette.
 
@@ -2370,7 +2370,7 @@ journal.cli.sol.help.command.entities.overview = Afficher une vue d’ensemble d
 
 journal.cli.sol.help.command.entities.record.merge.candidate = Consigner une proposition de fusion d’entités (variante source -> cible canonique).
 
-journal.cli.sol.help.command.entities.resolve.ambiguity = Résoudre une ambiguïté consignée ou remplacer le choix effectué.
+journal.cli.sol.help.command.entities.resolve.ambiguity = Résoudre ou remplacer un choix d’ambiguïté consigné.
 
 journal.cli.sol.help.command.entities.resolve.ambiguity.group = Résoudre un groupe de cartes d’ambiguïté pour une entité candidate.
 
@@ -2382,7 +2382,7 @@ journal.cli.sol.help.command.entities.review = Lister les cartes d’entités à
 
 journal.cli.sol.help.command.entities.search = Rechercher des entités par texte, type, facette ou activité.
 
-journal.cli.sol.help.command.entities.sweep.review = Appliquer les règles de vérification à l’ensemble des entités.
+journal.cli.sol.help.command.entities.sweep.review = Lancer le balayage de la politique de vérification des entités.
 
 journal.cli.sol.help.command.entities.update = Mettre à jour la description d’une entité.
 
@@ -2428,7 +2428,7 @@ journal.cli.sol.help.command.journal.read = Lire le contenu complet d’un résu
 
 journal.cli.sol.help.command.journal.retention.config = Afficher ou modifier les paramètres de conservation.
 
-journal.cli.sol.help.command.journal.retention.list = Lister les médias d’origine qui peuvent être supprimés.
+journal.cli.sol.help.command.journal.retention.list = Lister les médias d’origine prêts à être supprimés.
 
 journal.cli.sol.help.command.journal.search = Rechercher dans l’index du journal.{ $line_break }{ $line_break }Utilise 2 à 4 mots-clés plutôt qu’une question en langage naturel. Les mots{ $line_break }comme { $example_terms } ajoutent du bruit dans cet index par mots-clés/{ $bm25 }. Syntaxe : { $or_operator }{ $line_break }pour l’un des termes, guillemets pour une expression exacte et { $wildcard } pour un préfixe.{ $line_break }{ $n_flag }/{ $limit_flag } limite le nombre de résultats par jour. Les résultats sont regroupés{ $line_break }par jour, du plus récent au plus ancien, jusqu’à 20 jours par page. { $offset_flag } saute des jours. { $d_flag }/{ $day_flag }{ $line_break }désigne un jour précis et ne se combine pas avec { $day_from_flag } ni { $day_to_flag }. Si rien{ $line_break }ne correspond à tous les termes et aux autres filtres (facette, agent, flux, intervalle{ $line_break }horaire) dans l’ensemble du journal, la réponse porte la mention { $relaxed } et les résultats{ $line_break }sont moins proches. Ce jugement précède le filtre de date. Une plage ou un jour vide{ $line_break }peut donc tout de même contenir les termes. Pour élargir, retire des termes, puis essaie{ $line_break }{ $or_operator }, puis { $wildcard }. { $json_flag } ne change pas le résultat,{ $line_break }toujours au format { $json }.{ $line_break }Lis un résultat tel qu’il a été indexé avec `{ $command }`. Copie les trois champs du même résultat. N’utilise pas son identifiant d’affichage comme chemin de fichier.
 
@@ -2468,7 +2468,7 @@ journal.cli.sol.help.command.link.top.level.status = afficher l’état du lien 
 
 journal.cli.sol.help.command.link.unpair = Révoquer un appareil associé. Sa prochaine connexion échouera à la négociation { $tls }.
 
-journal.cli.sol.help.command.moved.navigate = Désormais disponible via `{ $command }`.
+journal.cli.sol.help.command.moved.navigate = Déplacée vers `{ $command }`.
 
 journal.cli.sol.help.command.settings.convey.status = Afficher l’état du réseau { $convey } et de l’URL du tableau de bord.
 
@@ -2494,7 +2494,7 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = Définir le moteu
 
 journal.cli.sol.help.command.settings.transcribe.show = Afficher la configuration du moteur de transcription.
 
-journal.cli.sol.help.command.speakers.attribute.segment = Attribuer les voix (couches 1 à 3) dans un segment.{ $line_break }{ $line_break }Classe chaque phrase en s’appuyant sur la détection de la voix du propriétaire,{ $line_break }des indices de structure et la comparaison des empreintes vocales. Peut écrire{ $line_break }{ $labels_file } et accumuler les empreintes vocales les plus fiables.
+journal.cli.sol.help.command.speakers.attribute.segment = Attribuer les voix (couches 1 à 3) dans un segment.{ $line_break }{ $line_break }Classe chaque phrase en s’appuyant sur la détection de la voix du propriétaire,{ $line_break }des indices de structure et la comparaison des empreintes vocales. Peut écrire{ $line_break }{ $labels_file } et accumuler les empreintes vocales de haute confiance.
 
 journal.cli.sol.help.command.speakers.backfill = Attribuer les voix sur tous les segments avec des plongements vectoriels.{ $line_break }{ $line_break }Traite les plus anciens d’abord pour construire peu à peu les empreintes vocales.{ $line_break }Ignore les segments qui ont déjà { $labels_file }. Tu peux relancer la commande.
 
@@ -2504,7 +2504,7 @@ journal.cli.sol.help.command.speakers.backfill.resume = Reprendre le traitement 
 
 journal.cli.sol.help.command.speakers.backfill.status = Afficher l’état d’un traitement rétroactif de l’attribution des voix.
 
-journal.cli.sol.help.command.speakers.bootstrap = Initialiser les empreintes vocales à partir des segments avec une seule voix.{ $line_break }{ $line_break }Parcourt tout le journal pour trouver les segments où { $speakers_file } désigne{ $line_break }une seule personne. Dans ces segments, tous les plongements vectoriels hors{ $line_break }voix du propriétaire appartiennent à cette personne. Les enregistre comme{ $line_break }empreintes vocales en s’appuyant sur le centroïde pour soustraire la voix du propriétaire.
+journal.cli.sol.help.command.speakers.bootstrap = Initialiser les empreintes vocales à partir des segments avec une seule voix.{ $line_break }{ $line_break }Parcourt tout le journal pour trouver les segments où { $speakers_file } désigne{ $line_break }une seule personne. Dans ces segments, tous les plongements vectoriels hors{ $line_break }voix du propriétaire appartiennent à cette personne. Les enregistre comme{ $line_break }empreintes vocales en s’appuyant sur le centroïde du propriétaire pour soustraire la voix du propriétaire.
 
 journal.cli.sol.help.command.speakers.build.from.tags = Construire le centroïde de la voix du propriétaire à partir des annotations manuelles validées.
 
@@ -2522,7 +2522,7 @@ journal.cli.sol.help.command.speakers.dismiss.cluster = Retirer un groupe de voi
 
 journal.cli.sol.help.command.speakers.dismissals = Lister les rejets de groupes de voix après consolidation.
 
-journal.cli.sol.help.command.speakers.identify = Identifier un groupe de voix inconnues détecté.
+journal.cli.sol.help.command.speakers.identify = Identifier un groupe de voix inconnue détecté.
 
 journal.cli.sol.help.command.speakers.identify.operation = Afficher une opération d’identification de voix dont les détails sensibles sont masqués.
 
@@ -2538,7 +2538,7 @@ journal.cli.sol.help.command.speakers.merge.names = Fusionner une variante du no
 
 journal.cli.sol.help.command.speakers.owner.ready = Vérifier s’il faut montrer au propriétaire le résultat de la détection de sa voix.
 
-journal.cli.sol.help.command.speakers.presence = Indiquer qui était présent autour du groupe de voix inconnues.
+journal.cli.sol.help.command.speakers.presence = Indiquer qui était présent autour du groupe de voix inconnue.
 
 journal.cli.sol.help.command.speakers.propagate.correction = Prévisualiser ou appliquer une propagation ciblée de la correction.{ $line_break }{ $line_break }Pour l’inverser, utilise la même commande en permutant les deux identifiants de voix.
 
@@ -2546,7 +2546,7 @@ journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruire le centroïde
 
 journal.cli.sol.help.command.speakers.reject.owner = Rejeter la génération proposée pour la voix du propriétaire.
 
-journal.cli.sol.help.command.speakers.repair = Éliminer la contamination des voix par des entités hors du type { $person_type }, sans s’en servir pour l’apprentissage.{ $line_break }{ $line_break }Examine les identités et les empreintes vocales, écarte les empreintes provenant d’entités hors du type { $person_type },{ $line_break }puis met à jour les libellés de segments en réattribuant les voix selon l’état actuel.
+journal.cli.sol.help.command.speakers.repair = Réparer la contamination des voix par des entités hors du type { $person_type }, sans s’en servir pour l’apprentissage.{ $line_break }{ $line_break }Examine les identités et les empreintes vocales, écarte les empreintes provenant d’entités hors du type { $person_type },{ $line_break }puis met à jour les libellés de segments en réattribuant les voix selon l’état actuel.
 
 journal.cli.sol.help.command.speakers.repair.resume = Reprendre la réparation des voix après une interruption ou un échec.
 
@@ -2560,11 +2560,11 @@ journal.cli.sol.help.command.speakers.sentences = Lister les identifiants de phr
 
 journal.cli.sol.help.command.speakers.status = Afficher l’état du système d’attribution des voix au format { $json }.
 
-journal.cli.sol.help.command.speakers.suggest = Suggérer des regroupements ou des corrections de voix.
+journal.cli.sol.help.command.speakers.suggest = Suggérer des occasions de sélection des voix.
 
 journal.cli.sol.help.command.speakers.tag.owner = Marquer une phrase comme dite par le propriétaire.
 
-journal.cli.sol.help.command.speakers.wipe = Mettre tous les fichiers vocaux du journal à la corbeille.{ $line_break }{ $line_break }Sans { $commit_flag }, affiche le rapport de ce qui serait déplacé. Avec{ $line_break }{ $commit_flag }, met à la corbeille les NPZ de plongements vectoriels des segments, les libellés et corrections de voix,{ $line_break }les empreintes vocales de chaque entité, les centroïdes du propriétaire, l’instantané de sa voix proposée{ $line_break }et l’ensemble des candidats. Ils restent récupérables jusqu’à leur effacement.{ $line_break }{ $erase_flag } les efface aussitôt.{ $line_break }{ $line_break }Avec { $erase_flag }, { $from_backups_flag } les retire aussi de tes sauvegardes et{ $line_break }{ $not_from_backups_flag } les y laisse. Sans l’une de ces options, le paramètre{ $line_break }de la corbeille s’applique.
+journal.cli.sol.help.command.speakers.wipe = Mettre tous les fichiers vocaux du journal à la corbeille.{ $line_break }{ $line_break }Sans { $commit_flag }, affiche le rapport de ce qui serait déplacé. Avec{ $line_break }{ $commit_flag }, met à la corbeille les NPZ de plongements vectoriels des segments, les libellés et corrections de voix,{ $line_break }les empreintes vocales de chaque entité, les centroïdes du propriétaire, l’instantané de sa voix proposée{ $line_break }et l’ensemble des candidats. Ils restent récupérables jusqu’à leur effacement.{ $line_break }{ $erase_flag } les efface aussitôt.{ $line_break }{ $line_break }Avec { $erase_flag }, { $from_backups_flag } les retire aussi de tes sauvegardes et{ $line_break }{ $not_from_backups_flag } les y laisse. Sans aucune des deux, le paramètre{ $line_break }de la corbeille s’applique.
 
 journal.cli.sol.help.command.status.top.level = Afficher l’état du réseau du journal.
 
@@ -2715,7 +2715,7 @@ journal.cli.sol.import.help = usage: { $solstone_import_h_timestamp_ti }{ $line_
 
 journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` exige l’ordinateur qui héberge le journal. Utilise `{ $timestamp }` ici ou lance `{ $solstone_journal_importer }`.
 
-journal.cli.sol.import.host.option = `{ $option }` exige l’ordinateur qui héberge le journal. Lance cette option sur cet ordinateur avec `{ $solstone_journal_importer }`.
+journal.cli.sol.import.host.option = `{ $option }` exige l’ordinateur qui héberge le journal. Lance la commande sur ce dernier avec `{ $solstone_journal_importer }`.
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import } : impossible de joindre le journal. Démarre-le avec "{ $solstone_journal_up }" et réessaie.{ $line_break }
 
@@ -2727,7 +2727,7 @@ journal.cli.sol.import.response.malformed = { $solstone_import } : impossible d
 
 journal.cli.sol.import.size.failed = impossible d’afficher la taille de l’importation : { $error }
 
-journal.cli.sol.import.size.skipped = éléments ignorés : { $skipped }{ $line_break }
+journal.cli.sol.import.size.skipped = { $skipped } ignorés{ $line_break }
 
 journal.cli.sol.import.size.total = { $recordings_quantity ->
     [one] { $days_quantity ->
@@ -2749,15 +2749,15 @@ journal.cli.sol.import.size.total = { $recordings_quantity ->
 
 journal.cli.sol.import.stage.failed = { $solstone_import } : impossible de préparer l’importation : { $error }{ $line_break }
 
-journal.cli.sol.import.staged.failed = { $solstone_import } : { $staged_path } est prêt, mais le traitement n’a pas été mis en file d’attente : { $error }{ $line_break }
+journal.cli.sol.import.staged.failed = { $solstone_import } : { $staged_path } a été préparé, mais le traitement n’a pas été mis en file d’attente : { $error }{ $line_break }
 
-journal.cli.sol.import.staged.malformed = { $solstone_import } : { $staged_path } est prêt, mais le traitement n’a pas été mis en file d’attente : impossible de lire la réponse du journal{ $line_break }
+journal.cli.sol.import.staged.malformed = { $solstone_import } : { $staged_path } a été préparé, mais le traitement n’a pas été mis en file d’attente : impossible de lire la réponse du journal{ $line_break }
 
 journal.cli.sol.import.staged.path = préparation terminée pour { $path }{ $line_break }
 
 journal.cli.sol.import.staged.timestamp = horodatage { $timestamp }{ $line_break }
 
-journal.cli.sol.import.staged.unreachable = { $solstone_import } : { $staged_path } est prêt, mais le traitement n’a pas été mis en file d’attente : impossible de joindre le journal{ $line_break }
+journal.cli.sol.import.staged.unreachable = { $solstone_import } : { $staged_path } a été préparé, mais le traitement n’a pas été mis en file d’attente : impossible de joindre le journal{ $line_break }
 
 journal.cli.sol.import.task.queued = tâche de traitement { $task_id } ajoutée à la file d’attente{ $line_break }
 
@@ -2829,7 +2829,7 @@ journal.cli.sol.link.confirm.success = association réussie.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm } : erreur : { $error }{ $line_break }
 
-journal.cli.sol.link.held = en attente de ta confirmation de la marque de ton journal. Rien de ce qui est en attente n’ira dans ton journal d’ici là.{ $line_break }quand tu veux continuer, lance : { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
+journal.cli.sol.link.held = en attente de ta confirmation de la marque de ton journal. Rien de ce qui est en attente n’ira dans ton journal d’ici là.{ $line_break }quand tu veux, lance : { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
 journal.cli.sol.link.join.code.invalid = Le code d’association n’a pas un format reconnu. Utilise un lien d’association comme { $https_go_solstone_app_p }..., fourni par "{ $solstone_call_link_pair }".
 
@@ -2869,11 +2869,11 @@ journal.cli.sol.link.label.start = { $label } ne doit pas commencer par "."
 
 journal.cli.sol.link.label.traversal = { $label } ne doit pas contenir ".."
 
-journal.cli.sol.link.mark.ask.identified = est-ce la marque de ton journal ? Tape { $yes } ou { $no } :
+journal.cli.sol.link.mark.ask.identified = est-ce que ça correspond à ton journal ? tape { $yes } ou { $no } :
 
-journal.cli.sol.link.mark.ask.unavailable = tape { $continue } pour associer quand même cet appareil, ou { $cancel } pour arrêter :
+journal.cli.sol.link.mark.ask.unavailable = tape { $continue } pour associer quand même, ou { $cancel } pour arrêter :
 
-journal.cli.sol.link.mark.confirm.cancel = association annulée. Récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join } quand tu veux continuer.{ $line_break }
+journal.cli.sol.link.mark.confirm.cancel = association annulée. Récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join } quand tu veux.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.mismatch = aucune association.{ $line_break }tu as indiqué que cette marque ne correspond pas à celle affichée par ton journal. Cet ordinateur n’a donc pas été associé. Tu as peut-être collé le mauvais lien, ou quelque chose ne va pas. Récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join }, ou écris à { $support_solstone_app } et on t’aidera.{ $line_break }
 
@@ -2883,7 +2883,7 @@ journal.cli.sol.link.mark.confirm.unavailable = cet ordinateur n’a pas pu dét
 
 journal.cli.sol.link.mark.confirm.wrong = aucune association.{ $line_break }les mots que tu as indiqués ne correspondent pas à la marque du journal. Cet ordinateur n’a donc pas été associé. Vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = association annulée. Rien de ce que cet ordinateur a conservé n’a été transmis à ce journal via ce lien. Récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join } quand tu veux continuer.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = association annulée. Rien de ce que cet ordinateur a conservé n’a été transmis à ce journal via ce lien. Récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join } quand tu veux.{ $line_break }
 
 journal.cli.sol.link.mark.join.mismatch = aucune association.{ $line_break }tu as indiqué que cette marque ne correspond pas à celle affichée par ton journal. Cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Tu as peut-être collé le mauvais lien, ou quelque chose ne va pas. Récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join }, ou écris à { $support_solstone_app } et on t’aidera.{ $line_break }
 
@@ -2891,13 +2891,13 @@ journal.cli.sol.link.mark.join.unverifiable = vérification impossible.{ $line_b
 
 journal.cli.sol.link.mark.join.wrong = aucune association.{ $line_break }les mots que tu as indiqués ne correspondent pas à la marque du journal. Cet ordinateur n’a donc pas été associé, et rien de ce qu’il a conservé n’a été transmis à ce journal via ce lien. Vérifie les mots, récupère un nouveau lien d’association dans ton journal et relance { $solstone_link_join }.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : { $spoken }{ $line_break }{ $line_break }ton journal affiche cette même marque dans son app réseau. Elle doit correspondre exactement.{ $line_break }est-ce la marque de ton journal ? Tape { $yes } ou { $no } :{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : { $spoken }{ $line_break }{ $line_break }ton journal affiche cette même marque dans son app réseau. Elle doit correspondre exactement.{ $line_break }est-ce que ça correspond à ton journal ? tape { $yes } ou { $no } :{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : indisponible pour l’instant{ $line_break }{ $line_break }vérification impossible.{ $line_break }cet ordinateur n’a pas pu déterminer la marque de ton journal. Il n’y a donc rien à comparer. Tape { $continue } seulement si tu as la certitude que le lien provient de ton journal.{ $line_break }tape { $continue } pour associer quand même cet appareil, ou { $cancel } pour arrêter :{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = encore une étape : vérifie la marque de ton journal.{ $line_break }{ $line_break }{ $space_2 }marque de ton journal : indisponible pour l’instant{ $line_break }{ $line_break }vérification impossible.{ $line_break }cet ordinateur n’a pas pu déterminer la marque de ton journal. Il n’y a donc rien à comparer. Tape { $continue } seulement si tu as la certitude que le lien provient de ton journal.{ $line_break }tape { $continue } pour associer quand même, ou { $cancel } pour arrêter :{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = { $solstone_link_join } ne peut pas te demander la marque de ton journal ici. Lance la commande dans un terminal ou indique les deux mots de la marque avec { $mark_word_word }.{ $line_break }
 
-journal.cli.sol.link.mark.usage = indique les deux mots de la marque de ton journal, comme dans { $mark_bramble_quokka }.{ $line_break }
+journal.cli.sol.link.mark.usage = indique les deux mots de la marque de ton journal, comme { $mark_bramble_quokka }.{ $line_break }
 
 journal.cli.sol.link.pair.closed = Échec de l’association : la période d’association est fermée ou a expiré. Génère un nouveau code d’association et réessaie.
 
@@ -2939,9 +2939,9 @@ journal.cli.sol.link.response.instance = Il manque { $instance_id } dans la rép
 
 journal.cli.sol.link.response.key = Il manque la clé client générée dans la réponse d’association
 
-journal.cli.sol.link.serve.bind.failed = impossible d’écouter sur { $value_127_0_0_1 }{ $port } : échec de la liaison à l’adresse
+journal.cli.sol.link.serve.bind.failed = impossible de lier { $value_127_0_0_1 }{ $port } : échec de la liaison
 
-journal.cli.sol.link.serve.bind.in.use = impossible d’écouter sur { $value_127_0_0_1 }{ $port } : adresse déjà utilisée. Une autre instance de `{ $solstone_link_serve }` ou Convey utilise peut-être déjà ce port.
+journal.cli.sol.link.serve.bind.in.use = impossible de lier { $value_127_0_0_1 }{ $port } : adresse déjà utilisée. Une autre instance de `{ $solstone_link_serve }` ou Convey utilise peut-être déjà ce port.
 
 journal.cli.sol.link.serve.bridge.failed = Impossible de configurer le pont de liaison natif avant sa mise en service. Réinstalle { $solstone_core } et réessaie.
 
@@ -2961,7 +2961,7 @@ journal.cli.sol.link.serve.forward.relay.unnamed = acheminement de { $value_127_
 
 journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }options :{ $line_break }{ $h_help }{ $space_12 }afficher cette aide et quitter{ $line_break }{ $label_label }{ $space_9 }libellé du jeu d’identifiants d’association{ $line_break }{ $port_port }{ $space_11 }port d’écoute sur l’interface de bouclage (par défaut : 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }remplacer l’{ $url } du relais{ $line_break }{ $direct }{ $space_14 }Connexion directe uniquement : joindre le journal par une{ $line_break }{ $space_24 }connexion directe, sans relais. Utilise cette option quand{ $line_break }{ $space_24 }ton journal est joignable en direct (même réseau ou VPN){ $line_break }{ $space_24 }pour éviter de dépendre du relais.{ $line_break }{ $relay_only }{ $space_10 }Relais uniquement : joindre le journal par le relais,{ $line_break }{ $space_24 }sans connexion directe. Utilise cette option si aucune{ $line_break }{ $space_24 }connexion directe ne doit être tentée, même si ton journal{ $line_break }{ $space_24 }est joignable localement.{ $line_break }
 
-journal.cli.sol.link.serve.mark.unnamed = il manque l’identifiant du journal dans ce jeu d’identifiants. Impossible de nommer le journal. Relance { $solstone_link_join }.{ $line_break }
+journal.cli.sol.link.serve.mark.unnamed = il manque l’identifiant du journal dans ce jeu d’identifiants, donc impossible de nommer ce jeu. Relance { $solstone_link_join }.{ $line_break }
 
 journal.cli.sol.link.serve.policy.conflict = l’argument { $direct } est incompatible avec { $relay_only }
 
@@ -2971,7 +2971,7 @@ journal.cli.sol.link.serve.port.range = { $port } doit être compris entre 1 et 
 
 journal.cli.sol.link.serve.runtime.unavailable = L’environnement d’exécution natif de la liaison est indisponible. Réinstalle { $solstone_core } et réessaie.
 
-journal.cli.sol.link.serve.unavailable = La mise en service de la liaison est indisponible.{ $line_break }
+journal.cli.sol.link.serve.unavailable = Le mécanisme de link serve est indisponible.{ $line_break }
 
 journal.cli.sol.link.serve.usage.error = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve } : erreur : { $error }{ $line_break }
 
@@ -2979,15 +2979,15 @@ journal.cli.sol.link.serve.warning = avertissement : pour le développement, su
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ce résultat est moins certain qu’avec une connexion directe.
 
-journal.cli.sol.link.sighting.claim.unshown = réponse reçue :{ $space_2 }impossible d’afficher l’identité déclarée (déclarée, non vérifiée)
+journal.cli.sol.link.sighting.claim.unshown = ce qui a répondu :{ $space_2 }impossible d’afficher l’identité déclarée (déclarée, non vérifiée)
 
-journal.cli.sol.link.sighting.claimed = réponse reçue :{ $space_2 }{ $spoken } (identité déclarée, non vérifiée)
+journal.cli.sol.link.sighting.claimed = ce qui a répondu :{ $space_2 }{ $spoken } (identité déclarée, non vérifiée)
 
 journal.cli.sol.link.sighting.direct = journal inconnu détecté à l’adresse { $addr } :
 
 journal.cli.sol.link.sighting.journal = ton journal :{ $space_3 }{ $spoken }
 
-journal.cli.sol.link.sighting.no.identity = réponse reçue :{ $space_2 }aucune identité présentée
+journal.cli.sol.link.sighting.no.identity = ce qui a répondu :{ $space_2 }aucune identité présentée
 
 journal.cli.sol.link.sighting.relay = journal inconnu détecté via le relais :
 
@@ -3027,7 +3027,7 @@ journal.cli.sol.link.transport.io = Échec des entrées-sorties de la liaison. V
 
 journal.cli.sol.link.transport.json = Impossible d’analyser le { $json } du relais ou du pont. Vérifie l’{ $url } du relais et réessaie.
 
-journal.cli.sol.link.transport.no.endpoint = Aucun point de terminaison au journal n’est disponible. Relance { $solstone_link_join } ou passe { $relay_url }, sauf si tu veux utiliser { $direct }.
+journal.cli.sol.link.transport.no.endpoint = Aucun point de terminaison du journal n’est disponible. Relance { $solstone_link_join } ou passe { $relay_url }, sauf si tu veux utiliser { $direct }.
 
 journal.cli.sol.link.transport.not.paired = Les identifiants d’association sont manquants. Lance { $solstone_link_join } avant { $solstone_link_serve }.
 
@@ -3083,7 +3083,7 @@ journal.cli.sol.resident.platform = les signaux d’arrêt sont indisponibles su
 
 journal.cli.sol.resident.signal = impossible de configurer les signaux du processus natif résident { $solstone_name } : { $error }
 
-journal.cli.sol.resident.startup = impossible de vider la file au démarrage du processus natif résident { $solstone_name } : { $error }
+journal.cli.sol.resident.startup = échec du vidage au démarrage du résident natif { $solstone_name } : { $error }
 
 journal.cli.sol.root.inspect = impossible de résoudre la racine du projet natif { $solstone_name } : impossible d’inspecter l’exécutable actuel : { $error }
 
@@ -3097,15 +3097,15 @@ journal.cli.sol.skills.argument.invalid = { $skill_command } : erreur : argume
 
 journal.cli.sol.skills.bundle.linked = le skill fourni contient des liens ou des entrées spéciales
 
-journal.cli.sol.skills.cleanup.failed = actualisation des skills : { $path } installé. Impossible de nettoyer l’ancien skill à { $backup } : { $error }
+journal.cli.sol.skills.cleanup.failed = actualisation des skills utilisateur : { $path } installé. Impossible de nettoyer l’ancien skill à { $backup } : { $error }
 
 journal.cli.sol.skills.config.decode = erreur de décodage de la configuration du journal : { $kind }
 
 journal.cli.sol.skills.config.not.directory = { $path } n’est pas un répertoire
 
-journal.cli.sol.skills.copy.special = les fichiers spéciaux sont interdits dans les arborescences des skills
+journal.cli.sol.skills.copy.special = les fichiers spéciaux sont interdits dans tes arborescences de skills
 
-journal.cli.sol.skills.copy.symlink = les liens symboliques sont interdits dans les arborescences des skills
+journal.cli.sol.skills.copy.symlink = les liens symboliques sont interdits dans tes arborescences de skills
 
 journal.cli.sol.skills.cwd.failed = { $solstone } : le répertoire courant est indisponible pour la commande native de skills : { $error }. Lance cette commande depuis un répertoire accessible.
 
@@ -3179,9 +3179,9 @@ journal.cli.sol.skills.path.canonical = impossible de résoudre le chemin canoni
 
 journal.cli.sol.skills.path.inspect = impossible d’inspecter le répertoire de niveau supérieur { $path } : { $error }
 
-journal.cli.sol.skills.path.overlap = le chemin { $path } chevauche le répertoire protégé du journal
+journal.cli.sol.skills.path.overlap = le chemin { $path } chevauche le journal protégé
 
-journal.cli.sol.skills.path.resolved.overlap = le chemin résolu du répertoire de niveau supérieur { $path } chevauche le répertoire protégé du journal
+journal.cli.sol.skills.path.resolved.overlap = le chemin résolu du répertoire de niveau supérieur { $path } chevauche le journal protégé
 
 journal.cli.sol.skills.payload.failed = { $solstone } : la racine des fichiers de skills natifs est indisponible : { $detail }. Réinstalle { $solstone } et { $core }.
 
@@ -3211,7 +3211,7 @@ journal.cli.sol.skills.replace.done = { $agent } { $skill } remplacé -> { $path
 
 journal.cli.sol.skills.skip.absent = { $agent } { $skill } ignoré (rien à supprimer)
 
-journal.cli.sol.skills.skip.all = aucun répertoire de configuration d’agent de programmation par IA trouvé. Enregistrement des skills ignoré
+journal.cli.sol.skills.skip.all = aucun répertoire de configuration d’agent de programmation IA trouvé. Enregistrement des skills ignoré
 
 journal.cli.sol.skills.skip.config = { $agent } ignoré (pas de répertoire de configuration à { $path })
 
@@ -3231,15 +3231,15 @@ journal.cli.sol.skills.target.ineligible = la cible ne peut pas recevoir l’ins
 
 journal.cli.sol.skills.target.parent = la cible n’a pas de répertoire parent
 
-journal.cli.sol.skills.target.preserved = le chemin cible chevauche le journal protégé ou doit être conservé
+journal.cli.sol.skills.target.preserved = le chemin cible chevauche le journal protégé ou est conservé
 
 journal.cli.sol.skills.tree.directory = l’arborescence du skill exige un répertoire ordinaire
 
-journal.cli.sol.skills.tree.linked = les entrées liées sont interdites dans les arborescences des skills
+journal.cli.sol.skills.tree.linked = les entrées liées sont interdites dans tes arborescences de skills
 
 journal.cli.sol.skills.tree.reference = la référence au skill fourni exige un répertoire avec un fichier ordinaire { $skill_file }
 
-journal.cli.sol.skills.tree.special = les entrées spéciales sont interdites dans les arborescences des skills
+journal.cli.sol.skills.tree.special = les entrées spéciales sont interdites dans tes arborescences de skills
 
 journal.cli.sol.skills.usage = Usage: { $syntax }
 
@@ -3317,7 +3317,7 @@ journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = Plongements vectorie
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = Plongements vectoriels ignorés (doublons) : { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Plongements vectoriels ignorés (voix du propriétaire) : { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Plongements vectoriels ignorés (propriétaire) : { $count }
 
 journal.cli.sol.speakers.bootstrap.stats.entities.created = Entités créées : { $count }
 
@@ -3349,7 +3349,7 @@ journal.cli.sol.speakers.build.from.tags.reason = Motif : { $reason }
 
 journal.cli.sol.speakers.build.from.tags.threshold = Seuil : { $threshold }
 
-journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = erreur : la voix proposée pour le propriétaire doit être confirmée dans le navigateur.{ $line_break }Vérifie et confirme à { $review_entry }
+journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = erreur : les voix candidates du propriétaire doivent être confirmées dans le navigateur.{ $line_break }Vérifie et confirme à { $review_entry }
 
 journal.cli.sol.speakers.correct.already.correct = Déjà correct : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
@@ -3379,7 +3379,7 @@ journal.cli.sol.speakers.correct.propagation.nothing.else.would.change = Propaga
 
 journal.cli.sol.speakers.correct.unassigned.unassigned = sans attribution
 
-journal.cli.sol.speakers.correct.voiceprint.removal = Suppression de l’empreinte vocale : { $outcome }
+journal.cli.sol.speakers.correct.voiceprint.removal = Retrait de l’empreinte vocale : { $outcome }
 
 journal.cli.sol.speakers.day.segments.showing.of.segments.limit = { $quantity ->
     [one] Affichage de { $shown } sur { $total } segment (limite : { $limit })
@@ -3406,14 +3406,14 @@ journal.cli.sol.speakers.discover.cluster.samples.across.segments = { $quantity 
 }
 
 journal.cli.sol.speakers.discover.found.unknown.speaker.cluster.s = { $quantity ->
-    [one] { $clusters } groupe de voix inconnues trouvé :{ $line_break }
-    [many] { $clusters } de groupes de voix inconnues trouvés :{ $line_break }
-   *[other] { $clusters } groupes de voix inconnues trouvés :{ $line_break }
+    [one] { $clusters } groupe de voix inconnue trouvé :{ $line_break }
+    [many] { $clusters } de groupes de voix inconnue trouvés :{ $line_break }
+   *[other] { $clusters } groupes de voix inconnue trouvés :{ $line_break }
 }
 
 journal.cli.sol.speakers.discover.no.recurring.unknown.speakers.found = Aucune voix inconnue récurrente trouvée.
 
-journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id } : { $text }
+journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id }: { $text }
 
 journal.cli.sol.speakers.discovery.error.try.again = réessayer
 
@@ -3435,9 +3435,9 @@ journal.cli.sol.speakers.identify.error.inspect.operations.with.solstone.call = 
 
 journal.cli.sol.speakers.identify.error.inspect.this.operation.with.solstone = Examine cette opération avec : { $command } { $operation_id }
 
-journal.cli.sol.speakers.identify.error.retry.with.the.same.request = Réessaie avec le même identifiant { $option_request_id } { $request_id }.
+journal.cli.sol.speakers.identify.error.retry.with.the.same.request = Réessaie avec le même { $option_request_id } { $request_id }.
 
-journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }Essaie "{ $help_command }" pour afficher l’aide.{ $line_break }{ $box_left } Erreur { $box_top }{ $line_break }{ $box_edge } Valeur non valide : indique un nom ou { $entity_option }{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
+journal.cli.sol.speakers.identify.name.required.usage = Usage: { $command } { $syntax }{ $line_break }Essaie "{ $help_command }" pour afficher l’aide.{ $line_break }{ $box_left } Erreur { $box_top }{ $line_break }{ $box_edge } Valeur non valide : nom ou { $entity_option } obligatoire{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = Erreur : valeur non valide pour { $option_stream_layout }
 
@@ -3579,9 +3579,9 @@ journal.cli.sol.speakers.repair.check.status.advice.to.check.status.solstone.cal
 
 journal.cli.sol.speakers.repair.dry.run.complete = Terminé :{ $spacing_2 }{ $complete }
 
-journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { $line_break }Entités dont les empreintes vocales sont à supprimer : { $entities }
+journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { $line_break }Entités dont les empreintes vocales sont à retirer : { $entities }
 
-journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }Intervalles manquants détectés ({ $gaps }) :
+journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }Lacunes détectées ({ $gaps }) :
 
 journal.cli.sol.speakers.repair.dry.run.mode.dry.run = Mode :{ $spacing_6 }simulation
 
@@ -3595,7 +3595,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }La réparation est peut-être encore en cours dans le journal. N’en lance pas d’autre.{ $line_break }Pour vérifier l’état :{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Démarrage de la réparation des empreintes vocales contaminées...
+journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Démarrage de la réparation de la contamination des voix...
 
 journal.cli.sol.speakers.repair.status.clean = Sans contamination :{ $spacing_5 }{ $clean }
 
@@ -3637,7 +3637,7 @@ journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Phrase déjà
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Phrase marquée comme dite par le propriétaire : { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = impossible d’effacer maintenant. L’élément reste dans la corbeille
+journal.cli.sol.speakers.wipe.couldn.t.erase.now.it = impossible d’effacer maintenant. L’élément attend dans la corbeille
 
 journal.cli.sol.speakers.wipe.erase.needs.commit = { $option_erase } exige { $option_commit }
 
@@ -3673,7 +3673,7 @@ journal.cli.sol.update.automatic.linux = { $automatic_command } fonctionne sur l
 
 journal.cli.sol.update.automatic.off = les mises à jour automatiques sont désactivées. Lance { $update_command } pour mettre à jour.
 
-journal.cli.sol.update.automatic.on = les mises à jour automatiques sont activées. Ton journal ne redémarre jamais de lui-même. La nouvelle version démarre au prochain redémarrage.
+journal.cli.sol.update.automatic.on = les mises à jour automatiques sont activées. Ton journal ne redémarre jamais tout seul. La nouvelle version démarre au prochain redémarrage.
 
 journal.cli.sol.update.automatic.package.add = installé à partir d’un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
 
@@ -3694,7 +3694,7 @@ journal.cli.sol.update.automatic.run = { $result ->
    *[failed] mise à jour automatique : échec de la mise à jour ({ $code })
 }
 
-journal.cli.sol.update.automatic.session = impossible de configurer la vérification quotidienne des mises à jour. Ta session utilisateur systemd n’est peut-être pas en cours.
+journal.cli.sol.update.automatic.session = impossible de configurer le contrôle quotidien des mises à jour. Session utilisateur systemd ne tourne peut-être pas.
 
 journal.cli.sol.update.automatic.status = { $choice ->
     [on] mises à jour automatiques : activées
@@ -3868,7 +3868,7 @@ journal.cli.sol.update.catalogue.signature = la vérification de la signature du
 
 journal.cli.sol.update.catalogue.version = la version de plateforme demandée est non valide.
 
-journal.cli.sol.update.receipt.claimed.twice = le composant { $component } est déclaré à la fois dans le reçu d’installation autonome et dans celui du paquet
+journal.cli.sol.update.receipt.claimed.twice = le composant { $component } est revendiqué par le reçu d’arborescence et par celui du paquet
 
 journal.cli.sol.update.receipt.duplicate.roles = les composants journal et cli sont tous deux consignés
 
@@ -3904,7 +3904,7 @@ journal.cli.sol.update.receipt.section.unclosed = en-tête de section non fermé
 
 journal.cli.sol.update.receipt.section.unknown = section inconnue dans { $config_file } : { $section }
 
-journal.cli.sol.update.receipt.unrecorded = ce journal a été installé depuis un paquet sans le programme d’installation { $brand }. { $update_command } ne peut donc pas encore le mettre à jour. Lance { $install_command } une fois. Cette commande vérifie les fichiers installés par rapport à la version signée. Ensuite, { $update_command } peut mettre ton journal à jour.
+journal.cli.sol.update.receipt.unrecorded = ce journal a été installé depuis un paquet sans le programme d’installation { $brand }. { $update_command } ne peut donc pas encore le mettre à jour. Lance { $install_command } une fois. Cette commande vérifie les fichiers installés par rapport à la version signée. Ensuite, { $update_command } le met à jour.
 
 journal.cli.sol.update.receipt.user.file = le fichier utilisateur { $config_file } n’est pas un fichier ordinaire
 
@@ -3912,17 +3912,17 @@ journal.cli.sol.update.receipt.user.malformed = fichier utilisateur { $config_fi
 
 journal.cli.sol.update.report.available = une mise à jour est disponible.
 
-journal.cli.sol.update.report.available.package.add = une mise à jour est disponible. Cette version a été installée depuis un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
+journal.cli.sol.update.report.available.package.add = une mise à jour est disponible. Installé depuis un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
 
 journal.cli.sol.update.report.available.package.configured = une mise à jour est disponible. Cette version a été installée depuis un paquet. Les mises à jour passent par ton système.
 
 journal.cli.sol.update.report.catalogue.invalid = les métadonnées de la version choisie ne sont pas valides.
 
-journal.cli.sol.update.report.checkout = cette copie vient du dépôt source. Installe une version publiée du journal pour bénéficier des mises à jour.
+journal.cli.sol.update.report.checkout = cette copie vient du dépôt source. Installe le journal publié pour le mettre à jour.
 
 journal.cli.sol.update.report.current = ton journal est à jour.
 
-journal.cli.sol.update.report.current.package.add = ton journal est à jour. Cette version a été installée depuis un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
+journal.cli.sol.update.report.current.package.add = ton journal est à jour. Installé depuis un paquet. Pour recevoir les mises à jour par ton système, ajoute le dépôt { $brand } : { $package_url }
 
 journal.cli.sol.update.report.current.package.configured = ton journal est à jour. Cette version a été installée depuis un paquet. Les mises à jour passent par ton système.
 
@@ -3956,7 +3956,7 @@ journal.cli.sol.update.report.linux = { $update_command } est disponible sur lin
 
 journal.cli.sol.update.report.mode = ce mode n’effectue pas de mise à jour.
 
-journal.cli.sol.update.report.owner.unknown = impossible de déterminer comment cette copie de { $brand } a été installée. Pour la mettre à jour, reprends le programme qui l’a installée.
+journal.cli.sol.update.report.owner.unknown = impossible de déterminer comment cette copie de { $brand } a été installée. Pour la mettre à jour, utilise le programme qui l’a installée.
 
 journal.cli.sol.update.report.platform.older = impossible d’associer cette ancienne version à une version de plateforme. Choisis une version de plateforme avec { $version_flag }.
 
@@ -3964,7 +3964,7 @@ journal.cli.sol.update.report.rollback.package = ce mode d’installation par pa
 
 journal.cli.sol.update.report.unknown = l’état de la mise à jour est inconnu.
 
-journal.cli.sol.update.rollback.epoch = installe la version actuelle ou une autre version du même cycle de mise à niveau
+journal.cli.sol.update.rollback.epoch = installe la version actuelle ou une autre version de cette génération de mise à niveau
 
 journal.cli.sol.update.rollback.link = le lien vers la version actuelle est manquant ou illisible
 
@@ -3976,7 +3976,7 @@ journal.cli.sol.update.rollback.policy = la version actuelle n’a pas de règle
 
 journal.cli.sol.update.rollback.range.absent = la version installée ne déclare aucune plage de versions capables de lire le journal. Aucun changement.
 
-journal.cli.sol.update.rollback.range.outside = la version sélectionnée est hors de la plage déclarée de versions capables de lire le journal. Aucun changement.
+journal.cli.sol.update.rollback.range.outside = la version choisie est hors de la plage déclarée de versions capables de lire le journal. Aucun changement.
 
 journal.cli.sol.update.rollback.retained = cette version n’est pas conservée. Réinstalle la version actuelle
 
