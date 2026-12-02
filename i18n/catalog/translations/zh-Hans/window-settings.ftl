@@ -1,0 +1,5277 @@
+journal.window.automatic.update.notice.paused.body = 你的 journal 连续两次未能安装更新，所以停止了尝试。你现有的版本会继续运行。
+
+journal.window.automatic.update.notice.paused.title = 自动更新已停止
+
+journal.window.host.disk.back.title = 你的 journal 的磁盘又有空间了
+
+journal.window.host.disk.low.message = 在上面腾出一些空间。
+
+journal.window.host.disk.low.title = 你的 journal 的磁盘空间不足
+
+journal.window.local.access.consent.needed = 打开本机访问后，这台电脑上的任何账户，以及在这里运行的任何程序，都可以不用询问就打开你的 journal。确认后才会打开。
+
+journal.window.local.access.heading = 打开你的 journal
+
+journal.window.local.access.instruction.other = 在 mac 上从 journal 应用打开你的 journal，或在终端里运行 { $open_command }。
+
+journal.window.local.access.instruction.windows = 如果这个 journal 是你的，从 journal 应用打开它，或在终端里运行 { $open_command }。
+
+journal.window.local.access.invalid.open = 说明本机访问是否打开：{ $slot1 } 或 { $slot2 }。
+
+journal.window.local.access.link.expired = 这个链接已被使用，或已经过期。
+
+journal.window.local.access.save.failed = 未能保存你的选择。请重试。
+
+journal.window.local.access.unavailable = 这项选择需要你的 journal 在这台电脑上的专用连接，而它现在没有在运行。在它运行之前，本机访问保持打开。
+
+journal.window.not.found.detail = 服务器上找不到请求的 URL。如果这个 URL 是你手动输入的，请检查拼写后再试一次。
+
+journal.window.not.found.heading = 未找到
+
+journal.window.not.found.title = 404 未找到
+
+journal.window.security.notice.device.body = 那边的 solstone 应用缺少一项安全修复。把它更新到 { $version } 或更高版本。
+
+journal.window.security.notice.device.named.title = “{ $device_name }”上的 solstone 应用有一项安全更新可用
+
+journal.window.security.notice.device.unnamed.title = 你的其中一台设备上的 solstone 应用有一项安全更新可用
+
+journal.window.security.notice.journal.title = 你的 journal 有一项安全更新可用
+
+journal.window.security.notice.restart.title = 重新启动以完成安全更新
+
+journal.window.settings.accessible.name.close = 关闭
+
+journal.window.settings.accessible.name.close.add.custom.activity = 关闭添加自定义活动
+
+journal.window.settings.accessible.name.close.add.facet = 关闭添加分面
+
+journal.window.settings.accessible.name.facet.settings = 分面设置
+
+journal.window.settings.accessible.name.icon.picker.tabs = 图标类型
+
+journal.window.settings.accessible.name.settings.section = 设置部分
+
+journal.window.settings.accessible.name.settings.sections = 各个设置部分
+
+journal.window.settings.activities.detail.either.id.or.name.is.required = 必须提供 id 或 name
+
+journal.window.settings.activities.detail.icon.must.be.a.lucide.name = 图标必须是 { $slot1 } 名称；表情符号请放在 emoji 里
+
+journal.window.settings.activities.detail.invalid.priority = 优先级无效
+
+journal.window.settings.activities.detail.name.is.required.for.custom.activities = 自定义活动必须有名称
+
+journal.window.settings.activity.default.add = 点按添加
+
+journal.window.settings.activity.default.ai.conversation.description = 与 ChatGPT、Claude 和 Gemini 这类 AI 助手的对话
+
+journal.window.settings.activity.default.ai.conversation.name = AI 对话
+
+journal.window.settings.activity.default.appointment.description = 日历上的一项预约
+
+journal.window.settings.activity.default.appointment.name = 预约
+
+journal.window.settings.activity.default.browsing.description = 网页浏览、查阅和在线阅读
+
+journal.window.settings.activity.default.browsing.name = 浏览
+
+journal.window.settings.activity.default.call.description = 你计划中的一通通话
+
+journal.window.settings.activity.default.call.name = 通话
+
+journal.window.settings.activity.default.celebration.description = 日历上的一次庆祝
+
+journal.window.settings.activity.default.celebration.name = 庆祝
+
+journal.window.settings.activity.default.coding.description = 编程、代码检查和调试
+
+journal.window.settings.activity.default.coding.name = 编程
+
+journal.window.settings.activity.default.deadline.description = 你正在赶的一个截止日期
+
+journal.window.settings.activity.default.deadline.name = 截止日期
+
+journal.window.settings.activity.default.design.description = 设计工具和图像编辑
+
+journal.window.settings.activity.default.design.name = 设计
+
+journal.window.settings.activity.default.doctor.appointment.description = 日历上的一次就诊预约
+
+journal.window.settings.activity.default.doctor.appointment.name = 就诊预约
+
+journal.window.settings.activity.default.email.description = 阅读和撰写电子邮件
+
+journal.window.settings.activity.default.email.name = 电子邮件
+
+journal.window.settings.activity.default.errand.description = 你打算办的一件事
+
+journal.window.settings.activity.default.errand.name = 办事
+
+journal.window.settings.activity.default.event.description = 你打算参加的一项日程
+
+journal.window.settings.activity.default.event.name = 日程
+
+journal.window.settings.activity.default.gaming.description = 游戏和娱乐
+
+journal.window.settings.activity.default.gaming.name = 游戏
+
+journal.window.settings.activity.default.media.description = 观看或收听节目、播客和影音
+
+journal.window.settings.activity.default.media.name = 媒体
+
+journal.window.settings.activity.default.meeting.description = 视频通话、当面会议和大会
+
+journal.window.settings.activity.default.meeting.name = 会议
+
+journal.window.settings.activity.default.messaging.description = 聊天、Slack、Discord 和短信
+
+journal.window.settings.activity.default.messaging.name = 消息
+
+journal.window.settings.activity.default.music.description = 听音乐和音频
+
+journal.window.settings.activity.default.music.name = 音乐
+
+journal.window.settings.activity.default.planning.description = 安排时间、管理日历、准备会议和设定议程
+
+journal.window.settings.activity.default.planning.name = 规划
+
+journal.window.settings.activity.default.productivity.description = 电子表格、幻灯片和任务管理
+
+journal.window.settings.activity.default.productivity.name = 效率
+
+journal.window.settings.activity.default.reading.description = 书籍、PDF、文章、高亮摘录和文档
+
+journal.window.settings.activity.default.reading.name = 阅读
+
+journal.window.settings.activity.default.reminder.description = 一件即将到来的事的提醒
+
+journal.window.settings.activity.default.reminder.name = 提醒
+
+journal.window.settings.activity.default.social.description = 浏览社交媒体并与之互动
+
+journal.window.settings.activity.default.social.name = 社交媒体
+
+journal.window.settings.activity.default.terminal.description = 命令行和 shell 会话
+
+journal.window.settings.activity.default.terminal.name = 终端
+
+journal.window.settings.activity.default.travel.description = 你已计划的出行
+
+journal.window.settings.activity.default.travel.name = 出行
+
+journal.window.settings.activity.default.video.description = 在屏幕上观看视频和流媒体内容
+
+journal.window.settings.activity.default.video.name = 视频
+
+journal.window.settings.activity.default.writing.description = 文档、笔记和长文写作
+
+journal.window.settings.activity.default.writing.name = 写作
+
+journal.window.settings.activity.icon.placeholder = 例如 🔬
+
+journal.window.settings.button.label.about = 关于
+
+journal.window.settings.button.label.activities = 活动
+
+journal.window.settings.button.label.activity.log = 活动日志
+
+journal.window.settings.button.label.add = + 添加
+
+journal.window.settings.button.label.add.activity = 添加活动
+
+journal.window.settings.button.label.add.custom.activity = + 添加自定义活动
+
+journal.window.settings.button.label.add.variant2 = 添加
+
+journal.window.settings.button.label.appearance = 外观
+
+journal.window.settings.button.label.apply = 应用
+
+journal.window.settings.button.label.apply.color = 应用颜色
+
+journal.window.settings.button.label.apply.icon = 应用图标
+
+journal.window.settings.button.label.build.the.list = 列出待检查的原始文件
+
+journal.window.settings.button.label.cancel = 取消
+
+journal.window.settings.button.label.change = 更改
+
+journal.window.settings.button.label.check.now = 立即检查
+
+journal.window.settings.button.label.clean.up.logs = 抹掉较早的日志
+
+journal.window.settings.button.label.connect = 连接
+
+journal.window.settings.button.label.copy = 复制
+
+journal.window.settings.button.label.delete.logs = 抹掉较早的日志
+
+journal.window.settings.button.label.disconnect = 断开连接
+
+journal.window.settings.button.label.done = 完成
+
+journal.window.settings.button.label.emoji = 表情符号
+
+journal.window.settings.button.label.erase.face.data = 抹掉人脸数据…
+
+journal.window.settings.button.label.erase.face.data.variant2 = 抹掉人脸数据
+
+journal.window.settings.button.label.facets = 分面
+
+journal.window.settings.button.label.guide = 指南
+
+journal.window.settings.button.label.icons = 图标
+
+journal.window.settings.button.label.load.older = 加载更早的
+
+journal.window.settings.button.label.local.access = 本机访问
+
+journal.window.settings.button.label.mute = 静音分面
+
+journal.window.settings.button.label.no.icon = 无图标
+
+journal.window.settings.button.label.no.icon.dot.only = 无图标（仅圆点）
+
+journal.window.settings.button.label.preview = 预览
+
+journal.window.settings.button.label.profile = 资料
+
+journal.window.settings.button.label.show.older = 显示更早的
+
+journal.window.settings.button.label.storage = 存储空间
+
+journal.window.settings.button.label.sync = 同步
+
+journal.window.settings.button.label.transcription = 转写
+
+journal.window.settings.button.label.trash = 回收站
+
+journal.window.settings.button.label.try.again = 重试
+
+journal.window.settings.button.label.turn.on = 打开
+
+journal.window.settings.button.label.use.a.new.key = 使用新密钥
+
+journal.window.settings.button.label.use.emoji.instead = 改用表情符号
+
+journal.window.settings.button.label.vision = 视觉
+
+journal.window.settings.clues.add.add.back = 加回来
+
+journal.window.settings.clues.add.already.here = 已在 { $facet_name } 中
+
+journal.window.settings.clues.add.also.add = 也添加到 { $facet_name }
+
+journal.window.settings.clues.add.button = + 添加名称
+
+journal.window.settings.clues.add.create = 把“{ $name }”添加到 { $facet_name }
+
+journal.window.settings.clues.add.hint = 只属于 { $facet_name } 的名称，即使还没有笔记，也可以马上当作线索。
+
+journal.window.settings.clues.add.in.other.notes = { $quantity ->
+   *[other] { $name } 目前在 { $other_facet }（{ $count } 条笔记）。
+}
+
+journal.window.settings.clues.add.in.other.plain = { $name } 目前在 { $other_facet }。
+
+journal.window.settings.clues.add.kept.out.here = 已排除在 { $facet_name } 之外
+
+journal.window.settings.clues.add.move.here = 移到这里
+
+journal.window.settings.clues.add.placeholder = 搜索已有名称，或输入一个新名称
+
+journal.window.settings.clues.add.type.label = 种类
+
+journal.window.settings.clues.appearance.bridge.add = 添加线索
+
+journal.window.settings.clues.appearance.bridge.empty = 还没有名称关联到这个分面。
+
+journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
+   *[other] 你的 journal 在放入时刻时，会读取这段说明，以及这个分面里的 { $count } 个名称，并把它们当作线索。
+}
+
+journal.window.settings.clues.appearance.bridge.review = 检查线索
+
+journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
+   *[other] 这个分面的名称还没有被用作线索，因为这些共享名称在各个启用的分面里，放在这里的笔记都没有超过一半。
+}
+
+journal.window.settings.clues.appearance.bridge.why = 查看原因
+
+journal.window.settings.clues.banner.added = 已把 { $entity_name } 添加到 { $facet_name }。
+
+journal.window.settings.clues.banner.dismiss = 关闭
+
+journal.window.settings.clues.banner.kept.out.many = 已把 { $count } 个名称排除在 { $facet_name } 之外。
+
+journal.window.settings.clues.banner.kept.out.one = 已把 { $entity_name } 排除在 { $facet_name } 之外。
+
+journal.window.settings.clues.banner.moved.many = 已把 { $count } 个名称移到 { $to_facet }，并排除在 { $from_facet } 之外。
+
+journal.window.settings.clues.banner.moved.one = 已把 { $entity_name } 移到 { $to_facet }，并排除在 { $from_facet } 之外。
+
+journal.window.settings.clues.banner.moved.up = { $quantity ->
+   *[other] { $count } 个上移进入了前 { $cap } 个。
+}
+
+journal.window.settings.clues.banner.neighbor = { $quantity ->
+   *[other] 现在有 { $count } 个名称出现在 { $other_facet } 的线索里。
+}
+
+journal.window.settings.clues.banner.partial = 已更新 { $facet_name } 中 { $total } 个里的 { $done } 个。有 { $failed } 个未能更改，仍保持选中，方便你重试。
+
+journal.window.settings.clues.banner.review = 检查 { $facet_name }
+
+journal.window.settings.clues.card.add.desc = 添加说明
+
+journal.window.settings.clues.card.edit.desc = 编辑说明
+
+journal.window.settings.clues.card.manage = 检查线索
+
+journal.window.settings.clues.card.meta.empty = 还没有名称
+
+journal.window.settings.clues.card.meta.listed = { $quantity ->
+   *[other] { $listed } / { $cap } 个线索
+}
+
+journal.window.settings.clues.card.meta.listed.waiting = { $listed } / { $cap } 个线索 · { $waiting } 个等待中
+
+journal.window.settings.clues.card.meta.none.shared = 0 / { $cap } 个线索 · { $shared } 个共享
+
+journal.window.settings.clues.card.shift.added = +{ $count } 现已列出
+
+journal.window.settings.clues.detail.desc.edit = 编辑
+
+journal.window.settings.clues.detail.desc.empty = 还没有说明。加一段，帮助你的 journal 把“{ $facet_name }”和其他分面区分开。
+
+journal.window.settings.clues.detail.desc.label = 与这些线索一起读取的说明
+
+journal.window.settings.clues.detail.heading = 线索
+
+journal.window.settings.clues.detail.intro = 你的 journal 把时刻放进分面时，会读取这个分面的说明，以及下面最多 20 个名称。添加属于 { $facet_name } 的名称，把放错的名称移到正确的分面，或把不属于这里的排除出去。
+
+journal.window.settings.clues.filter.placeholder = 过滤 { $facet_name } 中的名称
+
+journal.window.settings.clues.keepout.body.many.none = 它们仍留在你的 journal 里，你的 journal 也不会自行把它们加回 { $facet_name }。你可以以后从它的实体页把任何一个名称加回来。
+
+journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
+   *[other] 它们仍留在你的 journal 里，你的 journal 也不会自行把它们加回 { $facet_name }。它们在 { $facet_name } 的 { $notes } 条笔记不会出现在 { $facet_name } 或其线索里；如果你以后加回来，这些笔记仍然保存着。
+}
+
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把它加回 { $facet_name }。你可以随时从它的实体页把它加回来。
+
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+   *[other] { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把它加回 { $facet_name }。它在 { $facet_name } 的 { $count } 条笔记不会出现在 { $facet_name } 或其线索里；如果你以后加回来，这些笔记仍然保存着。
+}
+
+journal.window.settings.clues.keepout.heading.many = 把 { $count } 个名称排除在 { $facet_name } 之外？
+
+journal.window.settings.clues.keepout.heading.one = 把 { $entity_name } 排除在 { $facet_name } 之外？
+
+journal.window.settings.clues.keepout.rescue.button = 把笔记移到另一个分面
+
+journal.window.settings.clues.keepout.rescue.prompt = 要改为把这些笔记留在另一个分面里吗？
+
+journal.window.settings.clues.keepout.submit = 排除在 { $facet_name } 之外
+
+journal.window.settings.clues.list.count = { $listed } / { $cap }
+
+journal.window.settings.clues.list.heading = 用作线索的名称
+
+journal.window.settings.clues.list.sub = 当这些出现在你的一天里时，它们会帮助把时刻放进 { $facet_name }。
+
+journal.window.settings.clues.move.dest.label = 从 { $from_facet } 移到
+
+journal.window.settings.clues.move.effect.many.none = 会把 { $entities } 个名称移入 { $to_facet }，并在之后排除在 { $from_facet } 之外。
+
+journal.window.settings.clues.move.effect.many.notes = { $quantity ->
+   *[other] 会把 { $entities } 个名称，以及它们在 { $from_facet } 的 { $notes } 条笔记，移入 { $to_facet }，并在之后把这些名称排除在 { $from_facet } 之外。
+}
+
+journal.window.settings.clues.move.effect.one.none = 会把 { $entity_name } 移入 { $to_facet }，并在之后把它排除在 { $from_facet } 之外。
+
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+   *[other] 会把 { $entity_name } 以及它在 { $from_facet } 的 { $count } 条笔记移入 { $to_facet }，并在之后把它排除在 { $from_facet } 之外。
+}
+
+journal.window.settings.clues.move.heading.many = 把 { $count } 个名称移到另一个分面
+
+journal.window.settings.clues.move.heading.one = 把 { $entity_name } 移到另一个分面
+
+journal.window.settings.clues.move.submit = 移到 { $to_facet }
+
+journal.window.settings.clues.overview.heading = 你的 journal 如何区分你的分面
+
+journal.window.settings.clues.overview.intro = 你的 journal 把时刻放进分面时，会读取每个启用的分面的说明，以及最多 20 个主要属于该分面的名称。在各个分面之间没有明确归属的名称会被排除，这样共享的工具和人就不会把时刻放进错误的分面。
+
+journal.window.settings.clues.owner.footnote = 这里永远不会列出你自己的名称，因为它无助于把一个分面和另一个区分开。
+
+journal.window.settings.clues.ripple.enters.many = 进入 { $other_facet } 的前 { $cap } 个：{ $names }
+
+journal.window.settings.clues.ripple.enters.one = 进入 { $other_facet } 的前 { $cap } 个：{ $name }（{ $reason }）
+
+journal.window.settings.clues.ripple.heading = 你的线索会有什么变化
+
+journal.window.settings.clues.ripple.hint.many = 如果其中有不属于 { $other_facet } 的，你可以紧接着检查 { $other_facet }。
+
+journal.window.settings.clues.ripple.hint.one = 如果它不属于 { $other_facet }，你可以紧接着检查 { $other_facet }。
+
+journal.window.settings.clues.ripple.leaves = 离开 { $facet_name } 的前 { $cap } 个：{ $names }
+
+journal.window.settings.clues.ripple.moves.up = 上移进入 { $facet_name } 的前 { $cap } 个：{ $names }
+
+journal.window.settings.clues.ripple.none = 没有任何分面的前 { $cap } 个线索发生变化。
+
+journal.window.settings.clues.ripple.reason.majority = 在其余启用的分面里，{ $other_facet } 将持有它的 { $remaining_total } 条笔记中的 { $other_notes } 条
+
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } 将成为它仅剩的启用分面
+
+journal.window.settings.clues.ripple.reason.only.note = 在其余启用的分面里，{ $other_facet } 将持有它仅有的那条笔记
+
+journal.window.settings.clues.ripple.waiting = 进入 { $other_facet } 的等待名单（排在第 { $cap } 个之后）：{ $names }
+
+journal.window.settings.clues.row.hide.split = 隐藏分布
+
+journal.window.settings.clues.row.keep.out = 排除
+
+journal.window.settings.clues.row.majority.notes = { $quantity ->
+   *[other] 这里 { $total } 条笔记中的 { $here } 条
+}
+
+journal.window.settings.clues.row.move = 移动
+
+journal.window.settings.clues.row.only.here.none = 只在这里 · 还没有笔记
+
+journal.window.settings.clues.row.only.here.notes = { $quantity ->
+   *[other] 只在这里 · { $count } 条笔记
+}
+
+journal.window.settings.clues.row.see.split = 查看分布
+
+journal.window.settings.clues.rules.actions = 移动或排除一个名称：移动名称时，会把它在这个分面的笔记带到你选的分面，并把它排除在这个分面之外。排除一个名称时，会把它从这个分面及其线索中去掉，但不删除它的历史，并且你的 journal 不会再自行把它加回这里。
+
+journal.window.settings.clues.rules.excluded = 永远不会列出：你自己的名称、已隐藏的名称、你从一个分面排除的名称，以及已静音的分面。已静音的分面也不计入共享笔记的合计。
+
+journal.window.settings.clues.rules.multi = 在不止一个启用的分面里：只有当某个分面持有它在各个启用的分面中已保存笔记的一半以上时，才会列在那个分面下。持平的，以及还没有笔记的共享名称，不会进入任何分面的线索。
+
+journal.window.settings.clues.rules.mute = 这个分面以后的新日子不再使用了？将它静音会保留它的历史，不再把新的时刻放进去，也不再让它的笔记妨碍其他启用分面里的共享名称。
+
+journal.window.settings.clues.rules.order = 顺序：在该分面里已保存笔记最多的在前，然后是最近的笔记，然后是名称。只列出前 20 个；其余的只计数。
+
+journal.window.settings.clues.rules.single = 只在一个启用的分面里：始终符合条件，即使还没有笔记。
+
+journal.window.settings.clues.rules.trigger = 你的 journal 如何挑选这 20 个线索
+
+journal.window.settings.clues.section.desc = 分面把你生活的不同部分分开。你的 journal 会用每个分面的说明，以及最多 20 个用作线索的名称，把每一天的时刻放进你启用的分面。
+
+journal.window.settings.clues.select.all = 全选当前显示的
+
+journal.window.settings.clues.select.button = 选择
+
+journal.window.settings.clues.select.count = { $quantity ->
+   *[other] 已选择 { $count } 个
+}
+
+journal.window.settings.clues.select.done = 完成
+
+journal.window.settings.clues.select.keep.out = 排除
+
+journal.window.settings.clues.select.move = 移到…
+
+journal.window.settings.clues.shared.listed.in = { $quantity ->
+   *[other] { $other_facet } 的线索（那里 { $total } 条中的 { $other_notes } 条 · 这里 { $here } 条）
+}
+
+journal.window.settings.clues.shared.none = 与 { $facets } 共享 · 还没有笔记
+
+journal.window.settings.clues.shared.open = 打开 { $other_facet }
+
+journal.window.settings.clues.shared.summary = { $quantity ->
+   *[other] { $facet_name } 中的 { $count } 个名称，这里不用作线索
+}
+
+journal.window.settings.clues.shared.tied = 分布在 { $facets } · 不在任何地方用作线索
+
+journal.window.settings.clues.shared.waiting.in = { $quantity ->
+   *[other] 在 { $other_facet } 中排在第 { $cap } 个之后（那里 { $total } 条中的 { $other_notes } 条 · 这里 { $here } 条）
+}
+
+journal.window.settings.clues.state.empty = { $facet_name } 里还没有名称。在上方添加关键的人、项目或工具，马上引导这个分面，也可以等它们出现在你的日常里时，让你的 journal 再添加。
+
+journal.window.settings.clues.state.error.body = 无法从你的 journal 加载线索列表。重试。
+
+journal.window.settings.clues.state.error.heading = 无法加载线索
+
+journal.window.settings.clues.state.loading = 正在读取你的 journal 用作线索的名称…
+
+journal.window.settings.clues.state.muted = { $facet_name } 已静音。你的 journal 不会把新的时刻放进已静音的分面，也不会在为其他分面挑选线索时计入它们的笔记。在上方取消静音，即可重新启用。
+
+journal.window.settings.clues.state.no.match = 没有与“{ $query }”匹配的名称。
+
+journal.window.settings.clues.state.retry = 重试
+
+journal.window.settings.clues.state.shared.only = 这里还没有名称被用作线索。{ $facet_name } 里的共享名称，在各个启用的分面中，放在这里的笔记都没有超过一半。添加一个 { $facet_name } 独有的名称，或把放错的名称从其他分面移到这里。
+
+journal.window.settings.clues.state.single.facet = 你目前只有一个启用的分面。如果再添加一个分面，你的 journal 会读取每个分面的说明，以及最多 20 个线索名称，来区分它们。
+
+journal.window.settings.clues.tab.clues = 线索
+
+journal.window.settings.clues.tab.telling.apart = 区分分面
+
+journal.window.settings.clues.tab.your.facets = 你的分面
+
+journal.window.settings.clues.waiting.next = 如果上面腾出位置，接下来是：{ $names }
+
+journal.window.settings.clues.waiting.note = 你的 journal 只把前 { $cap } 个名称当作线索读取。在这里移动或排除放错的名称，可以避免你清理前 { $cap } 个时，不想要的名称上移。
+
+journal.window.settings.clues.waiting.summary = { $quantity ->
+   *[other] 还有 { $count } 个排在第 { $cap } 个之后等待
+}
+
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = 是否同时从备份中移除已抹掉的内容
+
+journal.window.settings.config.detail.backend = 后端无效：{ $slot1 }{ $backend }。必须是以下之一：{ $slot2 }{ $allowed }
+
+journal.window.settings.config.detail.erase.window.days = 回收站抹掉前的天数必须是整数，从{ $slot1 }{ $min }{ $slot2 }到{ $slot3 }{ $max }
+
+journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled 必须是布尔值
+
+journal.window.settings.config.detail.home.timezone.must.be.a.name = 家所在时区必须是类似 { $slot1 } 的名称
+
+journal.window.settings.config.detail.macos.backend = 后端无效：{ $slot1 } 无法在 mac 上运行。改用 { $slot2 }。
+
+journal.window.settings.config.detail.no.section.specified = 未指定部分
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = 拥有者名称不能是路径
+
+journal.window.settings.config.detail.photo.suggestions.run.only.in.a = 头像建议只在电脑上的 journal 里运行
+
+journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled 必须是布尔值
+
+journal.window.settings.config.detail.processing.condition.not.object = { $name } 必须是对象
+
+journal.window.settings.config.detail.processing.gate.not.object = processing gate 必须是对象
+
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed 必须是布尔值
+
+journal.window.settings.config.detail.processing.mode.invalid = processing mode 必须是 realtime 或 deferred
+
+journal.window.settings.config.detail.processing.not.object = processing 必须是对象
+
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery 必须是布尔值
+
+journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } 必须是 HH:MM
+
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle 必须是布尔值
+
+journal.window.settings.config.detail.providers.byo.thinking.budget.must.be = providers.byo_thinking_budget 必须是以下之一：0、8192、16384、32768
+
+journal.window.settings.config.detail.request.must.be.an.object = request 必须是对象
+
+journal.window.settings.config.detail.section.must.be.an.object = section 必须是对象
+
+journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }必须是布尔值
+
+journal.window.settings.config.detail.transcribe.parakeet.cpp.device.must.be = transcribe.parakeet-cpp.device 必须是以下之一：auto、cpu
+
+journal.window.settings.config.detail.unknown.section = 未知的部分：{ $slot1 }{ $section }
+
+journal.window.settings.consent.facet.delete.copy.back.back = 返回
+
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。过一分钟再试。
+
+journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = 删除这个分面
+
+journal.window.settings.consent.facet.delete.copy.cancel.cancel = 取消
+
+journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = 立即抹掉
+
+journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = 它已经不在你的 journal 里。
+
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = 你的 journal 至少需要一个未静音的分面。
+
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = 你的 journal 至少需要一个未静音的分面。要删除这个，先取消静音或添加另一个分面。
+
+journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = 这将抹掉这个分面里的全部内容：
+
+journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.the.facet = 这将移走这个分面里的全部内容：
+
+journal.window.settings.consent.facet.delete.copy.list.its.activity.log = 它的活动日志
+
+journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = 它的设置，以及它寻找的活动
+
+journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = 它找到的活动，以及写下的关于它们的内容
+
+journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = 它为其实体保存的笔记
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里。重新加载以查看。
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = 它可能已经被抹掉。重新加载以查看。
+
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = 它可能已经在回收站里。重新加载以查看。
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = 它已回到你的 journal 里。
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = 它在回收站里。你可以从那里重试。
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = 它仍在回收站里。你可以从那里重试。
+
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = 它仍在你的 journal 里。
+
+journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = 移到回收站
+
+journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = 你用这个名称新建的分面将容纳这些段。
+
+journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = 打开回收站
+
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = 它现在离开你的 journal，而且无法恢复。
+
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在离开你的 journal，先留在回收站里，然后被抹掉。在那之前你可以恢复它。
+
+journal.window.settings.consent.facet.delete.copy.recover.recover = 恢复
+
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = 如果你恢复它，它在回收站期间进入你的 journal 的内容不会被归入它，而且它与另一个分面共享的段可能不会回到它这里。
+
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = 归入它的段，以及关联到它的实体，仍留在你的 journal 里。你的 journal 其他地方的摘要不会被抹掉，而且仍可能提到它。
+
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = 归入它的段，以及关联到它的实体，仍留在你的 journal 里。你的 journal 其他地方的摘要留在原处，而且仍可能提到它。
+
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = 未能把它移到回收站
+
+journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = 删除这个分面？
+
+journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = 立即抹掉这个分面？
+
+journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = 已移到回收站
+
+journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = 你的 journal 没有响应
+
+journal.window.settings.consent.settings.feedback.close.local.access = 关闭本机访问
+
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = 关闭这台电脑上的本机访问？
+
+journal.window.settings.consent.settings.feedback.keep.it.closed = 保持关闭
+
+journal.window.settings.consent.settings.feedback.keep.it.open = 保持打开
+
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = 向这台电脑上的所有人打开你的 journal？
+
+journal.window.settings.consent.settings.feedback.yes.open.it = 是，打开
+
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = 智能体已经读过的内容会留在它们那里。
+
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = 智能体已经读过的内容会留在它那里。
+
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = 恢复进行到一半时停住了。你的 journal 会继续尝试把它放回去。
+
+journal.window.settings.consent.trash.copy.audio.audio = 音频
+
+journal.window.settings.consent.trash.copy.backuplink.backup = 备份 →
+
+journal.window.settings.consent.trash.copy.body.body.data = 身体数据
+
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = 此后将无法恢复它们。
+
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = 此后将无法恢复它。
+
+journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = 现在有别的操作正在更改这个。过一分钟再试。
+
+journal.window.settings.consent.trash.copy.cancel.cancel = 取消
+
+journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = 清空回收站？
+
+journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = 它在移入回收站的过程中停住了。你的 journal 会继续尝试完成移动。
+
+journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it = 你的 journal 在另一个文件夹里时做的备份保持原样。
+
+journal.window.settings.consent.trash.copy.emptyfailed.couldn.t.empty.the.trash.what = 未能清空回收站。这里列出的内容仍在里面。重试。
+
+journal.window.settings.consent.trash.copy.emptytrash.empty.trash = 清空回收站
+
+journal.window.settings.consent.trash.copy.entityhidden.hidden = 已隐藏
+
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = 恢复后它会以隐藏状态回来。
+
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = 你的 journal 里现在另有一个同名实体。恢复会把这个放回它旁边。
+
+journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = 未能抹掉那些，所以它们仍在回收站里。重试。
+
+journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = 未能抹掉那个，所以它仍在回收站里。重试。
+
+journal.window.settings.consent.trash.copy.erasenow.erase.now = 立即抹掉
+
+journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = 即将抹掉
+
+journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = 无法加载你的回收站。重新加载页面后再试。
+
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = 你的 journal 里现在另有一个同名分面。恢复会抹掉那个分面及其全部内容，并把这个放回去。
+
+journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = 那些已经不在回收站里。
+
+journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = 又有 1 个已经不在回收站里。
+
+journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = 那个已经不在回收站里。
+
+journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = 你的 journal 用于 B2 的密钥无法删除文件，所以 B2 改为隐藏了这些副本。它们会留在你的存储桶里，直到你在那里删除它们，或生命周期规则移除隐藏文件。
+
+journal.window.settings.consent.trash.copy.imported.things.you.imported = 你导入的内容
+
+journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = 它的导入已经不在你的 journal 里，所以这个无法恢复。
+
+journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = 先从回收站恢复它的导入，再恢复这个。
+
+journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = 它的导入在回收站里。先恢复导入，再恢复这个。
+
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = 你的 journal 在记下每个文件的位置之前归档的媒体，无法安全地从那个归档里取出，所以那个归档会留着它。
+
+journal.window.settings.consent.trash.copy.location.location = 位置
+
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = 你的存储桶可以把文件锁定为不可删除，所以这些副本会留在那里，直到锁定结束，并且你删除那些版本，或由提供商自己的规则移除它们。
+
+journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = 你的 journal 其他地方根据它们生成的一些内容，仍可能提到它们。
+
+journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = 你的 journal 其他地方根据它生成的一些内容，仍可能提到它。
+
+journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = 你的 journal 其他地方提到它们的内容不会被抹掉。
+
+journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = 你的 journal 其他地方提到它的内容不会被抹掉。
+
+journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = 它们被合并进去的那个分面已经不在你的 journal 里，所以它们无法恢复。
+
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = 恢复会把它们放回合并后所在的位置，不在任何分面里。
+
+journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = 当段里的这个位置上是另一个文件时，这个无法恢复。
+
+journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = 它们在回收站里的原始媒体会和它们一起被抹掉。
+
+journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
+
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次那个列表重建时，它会回到主页的列表上。
+
+journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 它的段已经不在你的 journal 里，所以这个无法恢复。
+
+journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = 它的段在回收站里。先恢复这个段，再恢复这个。
+
+journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = 它们的段，以及根据它们生成的全部内容，不会和它们一起被抹掉。
+
+journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = 它的段，以及根据它生成的全部内容，不会和它一起被抹掉。
+
+journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = 你的 journal 里的其他内容
+
+journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 选择一个从 1 到 30 的数字。
+
+journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = 先从回收站恢复它的段，再恢复这个。
+
+journal.window.settings.consent.trash.copy.recover.recover = 恢复
+
+journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = 未能恢复那些，所以它们仍在回收站里。重试。
+
+journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = 未能恢复那个，所以它仍在回收站里。重试。
+
+journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = 未能恢复那些，所以它们仍在回收站里。
+
+journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = 未能恢复那个，所以它仍在回收站里。
+
+journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = 这个分面的名称现在指向另一个分面，所以它无法恢复。
+
+journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 恢复并替换
+
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = 你的 journal 里现在另有一个同名分面。恢复会抹掉那个分面及其全部内容，并把这个放回去。
+
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 你选中的 1 个分面，在你的 journal 里现在另有一个同名分面。恢复会抹掉那个分面及其全部内容，并把这个放回去。
+
+journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = 恢复并替换？
+
+journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = 同一个段已经回到你的 journal 里。恢复会替换那个副本。
+
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = 它带进来的一部分已经回到你的 journal 里。恢复会替换那些副本。
+
+journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = 同一次体能训练已经回到你的 journal 里。恢复会替换那个副本。
+
+journal.window.settings.consent.trash.copy.screen.screen = 屏幕
+
+journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.things.from.your = 同时从你的备份中移除已抹掉的内容
+
+journal.window.settings.consent.trash.copy.settingmore.how.this.works = 这是如何运作的
+
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = 每一份含有它的备份都会被改写为不含它，然后在你的存储允许的情况下清掉它占用的空间。没有任何备份丢失，你仍然可以把你的 journal 恢复到其中任意一份。
+
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = 在你的 journal 里，抹掉总是按时发生。如果备份已暂停，或连不上你的存储，你的备份会在可以的时候跟上。
+
+journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = 如果你留下的内容与你抹掉的内容相同，例如同一个文件的副本，那一部分会留下，作为你留下的内容的一部分。
+
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 它到不了这些地方：你的备份以前所在的位置、你的 journal 在另一个文件夹里时做的备份、你的 journal 在记下每个文件位置之前归档的媒体、你的其他设备做的副本，以及你的 journal 还没法这样做之前就被抹掉的内容。
+
+journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 你的 journal 把它写进你所留内容里的文字，例如一个人的详细信息，可以留在抹掉之前的备份里。
+
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = 这涵盖你的备份现在所在位置的备份，包括你恢复这个 journal 之前保留下来的备份，以及媒体归档。媒体归档会留着你仍然拥有的媒体。
+
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = 每次“立即抹掉”都会显示为未勾选。回收站在到期日抹掉的内容会留在你的备份里。
+
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = “立即抹掉”开始时是勾选的，回收站在到期日抹掉的内容也会从你的备份中移除。
+
+journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = 归入它们的段仍留在你的 journal 里。
+
+journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = 归入它的段仍留在你的 journal 里。
+
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = 清空时已经在回收站里的人和段，保留了各自的那一份。
+
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = 恢复会放回被清掉的内容，并替换此后为相同的段和人重做的内容，包括你命名的说话人。
+
+journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = 在你的 journal 其他地方根据它们生成的摘要不会被抹掉，而且仍可能提到它们。
+
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = 在你的 journal 其他地方根据它生成的摘要不会被抹掉，而且仍可能提到它。
+
+journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = 从你的备份中移除已抹掉内容的过程进行到一半停住了。你的 journal 会自行再继续。
+
+journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = 它的一部分来自回收站里的一个导入。先恢复那个导入，再恢复这个。
+
+journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = 它所持有的导入，以及它留下的文件，会和它一起被抹掉。
+
+journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = 它所持有的导入会和它一起被抹掉。
+
+journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = 这个还在移入回收站。完成后再试。
+
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = 它在移入回收站的过程中停住了。你的 journal 会继续尝试完成移动，完成后你可以恢复或抹掉它。
+
+journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = 它还持有一个导入。
+
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = 先恢复它来源中的导入部分。那个导入在回收站里。
+
+journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = 这个无法恢复，因为你的 journal 里另一个实体占着它的位置。
+
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = 检查你的存储桶的版本控制、生命周期和锁定设置，确认这些副本已经消失。
+
+journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = 你的存储会保留已删除文件的较早版本，所以这些副本会留在你的存储桶里，直到你删除那些版本，或由提供商自己的规则移除它们。
+
+journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = 这个会在当前正在进行的备份结束后开始。
+
+journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits = 它们当中单独等在回收站里的那个段，会和它们一起被抹掉。
+
+journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = 它当中单独等在回收站里的那个段，会和它一起被抹掉。
+
+journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = 你的 journal 现在连不上你的备份存储。它会继续尝试。
+
+journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = 备份已暂停，所以这会在你继续备份后发生。
+
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = 先恢复它清除了声音数据的那些段和导入。它们在回收站里。
+
+journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = 原因，以及你可以做什么
+
+journal.window.settings.consent.trash.copy.whyonly.why = 原因
+
+journal.window.settings.credentials.environment.unconfigured = { $environment_variable }{ $slot1 }未配置。
+
+journal.window.settings.disclosure.label.how.this.works = 这是如何运作的
+
+journal.window.settings.disclosure.label.how.to.find.it = 如何找到它
+
+journal.window.settings.disclosure.label.how.to.get.your.key = 如何获取你的密钥
+
+journal.window.settings.disclosure.label.installation.and.licenses = 安装和许可
+
+journal.window.settings.faces.state.off.note = 头像已隐藏，也不会再找出新的人脸。没有抹掉任何内容；你可以随时重新打开，再次显示它们。
+
+journal.window.settings.faces.state.on.note = 关闭后，会在你的整个 journal 里隐藏已选定的头像，并停止找出新的人脸。不会抹掉任何内容。
+
+journal.window.settings.facet.action.labels.activity.add.added.an.activity = 添加了一项活动
+
+journal.window.settings.facet.action.labels.activity.create.created.an.activity = 创建了一项活动
+
+journal.window.settings.facet.action.labels.activity.remove.removed.an.activity = 移除了一项活动
+
+journal.window.settings.facet.action.labels.activity.update.updated.an.activity = 更新了一项活动
+
+journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 添加了另一个名称
+
+journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = 关联了一个实体
+
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = 取消关联了一个实体
+
+journal.window.settings.facet.action.labels.entity.update.updated.an.entity = 更新了一个实体
+
+journal.window.settings.facet.action.labels.facet.create.created.this.facet = 创建了这个分面
+
+journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = 静音了这个分面
+
+journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = 重命名了这个分面
+
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = 取消静音了这个分面
+
+journal.window.settings.facet.action.labels.facet.update.updated.this.facet = 更新了这个分面
+
+journal.window.settings.facet.color.bronze = bronze
+
+journal.window.settings.facet.color.burnt.orange = burnt orange
+
+journal.window.settings.facet.color.dark = dark
+
+journal.window.settings.facet.color.forest = forest
+
+journal.window.settings.facet.color.gold.swatch = gold swatch
+
+journal.window.settings.facet.color.gold.warning = gold warning
+
+journal.window.settings.facet.color.olive.swatch = olive swatch
+
+journal.window.settings.facet.color.orange.gold = orange gold
+
+journal.window.settings.facet.color.orange.green = orange green
+
+journal.window.settings.facet.color.orange.swatch = orange swatch
+
+journal.window.settings.facet.color.success = success
+
+journal.window.settings.facet.color.warning = warning
+
+journal.window.settings.facet.mute = 静音
+
+journal.window.settings.facet.mute.name = 静音{ $slot1 }{ $title }
+
+journal.window.settings.facet.mute.scope.note = 保留过去的历史和笔记，停止把新的时刻放进这个分面，并把它从默认视图和线索中隐藏。
+
+journal.window.settings.facet.mute.toast = 已静音“{ $facet }”。过去的历史和笔记会留下，新的时刻不会放在这里。
+
+journal.window.settings.facet.mute.toast.unmute = 取消静音
+
+journal.window.settings.facet.receipt.erase.date = 将在 { $erase_day } 抹掉，除非你恢复它。
+
+journal.window.settings.facet.receipt.erase.failed = 未能抹掉那个分面
+
+journal.window.settings.facet.receipt.erased = 已从你的 journal 抹掉这个分面
+
+journal.window.settings.facet.receipt.recover.failed = 未能恢复那个分面
+
+journal.window.settings.facet.receipt.recovered = 已恢复这个分面
+
+journal.window.settings.facet.unmute = 取消静音
+
+journal.window.settings.facet.unmute.name = 取消静音{ $slot1 }{ $title }
+
+journal.window.settings.facets.detail.backups.must.be.true.or.false = backups 必须是 true 或 false
+
+journal.window.settings.facets.detail.consent.is.required = 必须提供 consent
+
+journal.window.settings.facets.detail.consent.must.be.boolean = consent 必须是布尔值
+
+journal.window.settings.facets.detail.consent.must.be.true = consent 必须为 true
+
+journal.window.settings.facets.detail.erase.must.be.true.or.false = erase 必须是 true 或 false
+
+journal.window.settings.facets.detail.invalid.or.existing.facet.title = 分面标题无效或已存在
+
+journal.window.settings.facets.detail.new.name.is.required = 必须提供 new_name
+
+journal.window.settings.facets.detail.title.is.required = 必须填写标题
+
+journal.window.settings.facets.detail.title.must.start.with.a.letter = 标题必须以字母开头。
+
+journal.window.settings.facets.detail.unknown.lucide.icon = 未知的 { $slot1 } 图标
+
+journal.window.settings.facets.response.delete.busy = 现在未能把那个分面移到回收站，所以没有删除任何内容。
+
+journal.window.settings.field.label.aliases = 别名
+
+journal.window.settings.field.label.audio.with.no.speech = 没有语音的音频
+
+journal.window.settings.field.label.backend = 后端
+
+journal.window.settings.field.label.bio = 简介
+
+journal.window.settings.field.label.color = 颜色
+
+journal.window.settings.field.label.custom.color = 自定义颜色:
+
+journal.window.settings.field.label.description = 说明
+
+journal.window.settings.field.label.device = 设备
+
+journal.window.settings.field.label.email.addresses = 电子邮件地址
+
+journal.window.settings.field.label.erase.after = 多久后抹掉
+
+journal.window.settings.field.label.frames.read.in.detail = 详细读取的帧
+
+journal.window.settings.field.label.full.name = 全名
+
+journal.window.settings.field.label.home.timezone = 家所在时区
+
+journal.window.settings.field.label.hourly.sync = 每小时同步
+
+journal.window.settings.field.label.icon = 图标
+
+journal.window.settings.field.label.icon.emoji = 图标（表情符号）
+
+journal.window.settings.field.label.instructions = 指示
+
+journal.window.settings.field.label.keep.audio.with.no.speech = 保留没有语音的音频
+
+journal.window.settings.field.label.keep.originals = 保留原始文件
+
+journal.window.settings.field.label.leave.out.other.voices = 排除其他人的声音
+
+journal.window.settings.field.label.log.retention = 日志保留期限
+
+journal.window.settings.field.label.lucide.icon = lucide 图标
+
+journal.window.settings.field.label.model.version = 模型版本
+
+journal.window.settings.field.label.name = 名称
+
+journal.window.settings.field.label.older.than = 早于
+
+journal.window.settings.field.label.open.to.this.computer = 对本机打开
+
+journal.window.settings.field.label.operational.logs = 运行日志
+
+journal.window.settings.field.label.or.paste.any.emoji = 或粘贴任意表情符号
+
+journal.window.settings.field.label.original.media = 原始媒体
+
+journal.window.settings.field.label.personal.api.key = 个人 API 密钥
+
+journal.window.settings.field.label.preferred.name = 首选名称
+
+journal.window.settings.field.label.pronouns = 代词
+
+journal.window.settings.field.label.search.emoji = 搜索表情符号
+
+journal.window.settings.field.label.search.icons = 搜索图标
+
+journal.window.settings.field.label.speech.processing = 语音处理
+
+journal.window.settings.field.label.stream.filter.optional = 数据流筛选（可选）
+
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = 来自会议和照片的头像
+
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = 来自你的会议的头像
+
+journal.window.settings.field.label.timeout.seconds = 超时（秒）
+
+journal.window.settings.field.or.control.label.days = 天
+
+journal.window.settings.field.or.control.label.detection.hints.and.level.guidance = 检测提示和级别指导
+
+journal.window.settings.field.or.control.label.key.available.from.system.environment = 可从系统环境取得密钥
+
+journal.window.settings.field.or.control.label.key.configured.enter.new.value.to = 已配置密钥（输入新值以替换）
+
+journal.window.settings.field.placeholder.add.a.redaction.rule = 添加遮盖规则…
+
+journal.window.settings.field.placeholder.brief.description.of.this.activity = 这项活动的简短描述
+
+journal.window.settings.field.placeholder.custom = 自定义
+
+journal.window.settings.field.placeholder.detection.hints.and.level.guidance.for = 给模型的检测提示和级别指导
+
+journal.window.settings.field.placeholder.e.g.a.software.engineer.interested = 例如，对 AI 感兴趣的软件工程师
+
+journal.window.settings.field.placeholder.e.g.america.new.york = 例如 { $slot1 }
+
+journal.window.settings.field.placeholder.e.g.nickname1.nickname2 = 例如 nickname1, nickname2
+
+journal.window.settings.field.placeholder.e.g.research = 例如，研究
+
+journal.window.settings.field.placeholder.e.g.work.company.com.personal = 例如 { $slot1 }, { $slot2 }
+
+journal.window.settings.field.placeholder.enter.access.token = 输入访问令牌
+
+journal.window.settings.field.placeholder.facet.description.example = 例如 acme 的客户工作：会议、代码评审、发票；不是个人电子邮件
+
+journal.window.settings.field.placeholder.paste.emoji = 粘贴表情符号
+
+journal.window.settings.field.placeholder.search.by.name.or.tag = 按名称或标签搜索
+
+journal.window.settings.field.placeholder.search.emoji.by.keyword = 按关键词搜索表情符号…
+
+journal.window.settings.field.placeholder.search.icons.by.name.or.topic = 按名称或主题搜索图标…
+
+journal.window.settings.field.placeholder.your.full.name = 你的全名
+
+journal.window.settings.field.placeholder.your.preferred.name = 你的首选名称
+
+journal.window.settings.garmin.attention.kept.days = { $quantity ->
+   *[other] 你的 journal 里仍有 { $days } 天的 { $garmin } 数据。
+}
+
+journal.window.settings.garmin.attention.kept.none = 你的 journal 里没有任何改动。
+
+journal.window.settings.garmin.attention.key.hint = { $garmin } 密钥会在 30、90 或 180 天，或 1 年后过期；如果你在别处新建密钥，这里的密钥也会失效，因为 { $garmin } 每个账户只允许一个有效密钥。
+
+journal.window.settings.garmin.description = 你的 { $garmin_connect } 体能训练、睡眠、HRV、心率、{ $body_battery }、压力、SpO2、体重、步数、饮水、周期和营养记录，会用你自己的个人 API 密钥自动进入你的 journal。
+
+journal.window.settings.garmin.disconnect.failed = 未能断开 { $garmin } 的连接。再试一次。
+
+journal.window.settings.garmin.disconnect.note = 断开连接后，新的 { $garmin } 数据不再进入。已经在你的 journal 里的内容都会留下。
+
+journal.window.settings.garmin.disconnected.days = { $quantity ->
+   *[other] 已断开连接。你的 journal 里仍留有 { $days } 天的 { $garmin } 数据。再次连接可继续同步；任何内容都不会进入两次。
+}
+
+journal.window.settings.garmin.expires.label = 到期日
+
+journal.window.settings.garmin.expires.note = 如果你填入在 { $garmin_connect } 上选择的日期，你的 journal 会在这里和来源里提前一周显示提醒。否则，它仍会在最后 24 小时内显示一次。
+
+journal.window.settings.garmin.expiring.on = 你的 { $garmin } 个人 API 密钥将于 { $date } 到期。在同步暂停前，到 { $link } 新建密钥，并在下方选择“使用新密钥”。
+
+journal.window.settings.garmin.expiring.soon = 你的 { $garmin } 个人 API 密钥即将到期。在同步暂停前，到 { $link } 新建密钥，并在下方选择“使用新密钥”。
+
+journal.window.settings.garmin.facet.one.time.note = 一次性选择。它为以后的 Garmin 身体数据和其他身体导入设置默认分面，之后不能在设置里更改。选择不使用分面时，新的身体数据只留在搜索和身体里，不进入活动，受分面限制的智能体也看不到。
+
+journal.window.settings.garmin.facet.use.named = 使用“{ $facet }”分面
+
+journal.window.settings.garmin.facet.use.none = 不使用分面
+
+journal.window.settings.garmin.facts.data.label = 在你的 journal 里
+
+journal.window.settings.garmin.facts.data.none = 还没有
+
+journal.window.settings.garmin.facts.days = { $quantity ->
+   *[other] { $days } 天
+}
+
+journal.window.settings.garmin.facts.days.and.workouts = { $days_text }、{ $workouts_text }
+
+journal.window.settings.garmin.facts.expires.label = 密钥到期
+
+journal.window.settings.garmin.facts.workouts = { $quantity ->
+   *[other] { $workouts } 次体能训练
+}
+
+journal.window.settings.garmin.guide.intro = { $garmin } 允许每个账户创建一个有效的个人 API 密钥。在别处新建密钥会使这里的密钥失效。{ $garmin } 只显示一次密钥，密钥会在 30、90 或 180 天，或 1 年后过期。
+
+journal.window.settings.garmin.guide.link.label = { $garmin_connect } 个人 API 设置
+
+journal.window.settings.garmin.guide.scope.note = { $garmin } 的个人 API 不包括 Training Readiness、Training Status 或皮肤温度，而且你的 journal 不下载原始 FIT 文件，所以这些都不会进入你的 journal。
+
+journal.window.settings.garmin.guide.step.create = 接受 { $garmin } 的个人 API 条款，选择有效期（最长 1 年），然后创建密钥。
+
+journal.window.settings.garmin.guide.step.open = 打开 { $link }，登录你的 { $garmin_connect } 账户。
+
+journal.window.settings.garmin.guide.step.paste = 马上复制以 { $key_prefix } 开头的密钥，并粘贴到下方。
+
+journal.window.settings.garmin.key.empty = 先粘贴来自 { $garmin_connect } 的个人 API 密钥。
+
+journal.window.settings.garmin.key.note = 你的 journal 保存这把密钥，并直接与 { $garmin_connect } 通信。
+
+journal.window.settings.garmin.key.save.failed = 未能保存密钥。再试一次。
+
+journal.window.settings.garmin.load.failed = 未能加载 { $garmin }。重新打开同步再试一次。
+
+journal.window.settings.garmin.paste.access = { $slot1 } 拒绝了那把密钥。在 { $slot2 } 里检查你的个人 API 密钥，或新建一把。
+
+journal.window.settings.garmin.paste.key = { $slot1 } 没有接受那把密钥。从 { $slot2 } 再复制一次，或新建一把。
+
+journal.window.settings.garmin.progress.days = { $quantity ->
+   *[other] 正在收下你的 { $garmin } 数据。目前你的 journal 里已有 { $days } 天。
+}
+
+journal.window.settings.garmin.progress.earlier = 正在收下更早的 { $garmin } 历史数据。
+
+journal.window.settings.garmin.progress.queued = 你的 journal 很快会开始收下你的 { $garmin } 数据。
+
+journal.window.settings.garmin.progress.reached = 正在收下更早的 { $garmin } 历史数据，一直到 { $day }。
+
+journal.window.settings.garmin.progress.starting = 正在收下你的 { $garmin } 数据，先从最近几周开始。
+
+journal.window.settings.garmin.replace.note = 更换密钥时，你的 { $garmin } 数据仍留在你的 journal 里。
+
+journal.window.settings.garmin.response.access = { $slot1 } 拒绝了这把密钥。在 { $slot2 } 里检查密钥，或添加一把新密钥以继续。
+
+journal.window.settings.garmin.response.busy = 你的 journal 正在检查 { $slot1 }。等它完成后再试。
+
+journal.window.settings.garmin.response.invalidexpiry = 把到期日填成 { $slot1 }，或留空。
+
+journal.window.settings.garmin.response.invalidkey = 这不是完整的 { $slot1 } 个人 API 密钥。它以 { $slot2 } 开头。
+
+journal.window.settings.garmin.response.invalidrange = 输入一个有效的日期范围，结束日为今天或更早。
+
+journal.window.settings.garmin.response.key = { $slot1 } 不再接受这把密钥。它可能已过期、已被撤销，或已被更新的密钥替换。添加一把新密钥以继续。
+
+journal.window.settings.garmin.response.keyexpiring = 你的 { $slot1 } 密钥即将到期。在 { $slot2 } 里新建密钥并添加到这里，以便持续同步、不留空档。
+
+journal.window.settings.garmin.response.limited = { $slot1 } 要求你的 journal 放慢速度。它会在下次检查时再试。
+
+journal.window.settings.garmin.response.mobileunavailable = { $slot1 } 的同步在电脑上运行，不在手机上运行。
+
+journal.window.settings.garmin.response.notconnected = { $slot1 } 未连接。
+
+journal.window.settings.garmin.response.response = { $slot1 } 发来了你的 journal 无法读取的内容。它会在下次检查时再试。
+
+journal.window.settings.garmin.response.stopped = 检查在完成前停止了。你的 journal 会在下次检查时接着处理。
+
+journal.window.settings.garmin.response.storage = 你的 journal 无法保存来自 { $slot1 } 的内容。检查这台电脑是否还有可用空间。
+
+journal.window.settings.garmin.response.unavailable = 无法连接到 { $slot1 }。你的 journal 会在下次检查时再试。
+
+journal.window.settings.garmin.run.deletefailed = 你的 journal 未能把那次同步记录移到回收站。
+
+journal.window.settings.garmin.run.deleteheld = 现在未能把那次同步记录移到回收站。等任何检查或移除完成后再试。
+
+journal.window.settings.garmin.run.invalidrequest = 未能把那次同步记录移到回收站。重新加载后再试一次。
+
+journal.window.settings.garmin.run.notfound = 你的 journal 里没有那次 { $slot1 } 同步记录。
+
+journal.window.settings.garmin.runs.modal.recovery = 在它被抹掉之前，你可以在设置的回收站里恢复它。常规的每小时检查不会自行把这些已移除的内容带回。
+
+journal.window.settings.garmin.runs.modal.scope = 这只会把这次同步记录自己引入的内容移到回收站。另一次同步记录或其他来源引入的内容仍留在你的 journal 里。
+
+journal.window.settings.garmin.runs.modal.shared = { $quantity ->
+   *[other] 这个范围内有 { $count } 天也含有另一次 { $garmin } 同步记录的数据；那些数据会留下。
+}
+
+journal.window.settings.garmin.runs.modal.title = 把这次同步记录移到回收站？
+
+journal.window.settings.garmin.runs.move.to.trash = 移到回收站
+
+journal.window.settings.garmin.runs.note = 每一行是一次添加或更新了 { $garmin } 数据的同步记录。把一次记录移到回收站，只会移除那一次单独引入的内容。
+
+journal.window.settings.garmin.runs.open.trash = 打开回收站
+
+journal.window.settings.garmin.runs.receipt.failed = 未能把那次同步记录移到回收站。再试一次。
+
+journal.window.settings.garmin.runs.receipt.moved = 已把那次 { $garmin } 同步记录移到回收站。
+
+journal.window.settings.garmin.runs.receipt.moved.erases = 已把那次 { $garmin } 同步记录移到回收站。除非你恢复它，否则它会在 { $date } 被抹掉。
+
+journal.window.settings.garmin.runs.receipt.recover.failed = 在这里未能恢复那次同步记录。打开回收站再试一次。
+
+journal.window.settings.garmin.runs.receipt.recovered = 已恢复那次 { $garmin } 同步记录。
+
+journal.window.settings.garmin.runs.rows = { $quantity ->
+   *[other] { $count } 条记录
+}
+
+journal.window.settings.garmin.runs.summary = { $quantity ->
+   *[other] 同步记录（{ $count }）
+}
+
+journal.window.settings.garmin.runs.synced.on = 同步于 { $day }
+
+journal.window.settings.granola.attention.meeting.count = { $quantity ->
+   *[other] 已在你的 journal 里的 { $meetings } 场会议会留下。
+}
+
+journal.window.settings.granola.checking.now = 正在检查…
+
+journal.window.settings.granola.clock.hours.ago = { $quantity ->
+   *[other] { $hours } 小时前
+}
+
+journal.window.settings.granola.clock.minutes.ago = { $quantity ->
+   *[other] { $minutes } 分钟前
+}
+
+journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
+   *[other] 来自 { $provider } 的 { $meetings } 场会议会留在你的 journal 里。
+}
+
+journal.window.settings.granola.disconnected.reconnect = 再次连接，以便保持更新；任何内容都不会进入两次。
+
+journal.window.settings.granola.disconnected.status = 已断开连接。
+
+journal.window.settings.granola.guide.connectors = 选择 { $connectors }，然后在 API 下选择 { $personal_keys }。
+
+journal.window.settings.granola.guide.create.key = 点按 { $create_key }，勾选 { $personal_notes }，再点按 { $generate_key }。
+
+journal.window.settings.granola.guide.paste.key = 复制以 { $key_prefix } 开头的密钥，并粘贴到下方。
+
+journal.window.settings.granola.guide.settings = 点按左下角的工作区名称，然后点按 { $settings }。
+
+journal.window.settings.granola.last.added = 上次添加
+
+journal.window.settings.granola.last.checked = 上次检查
+
+journal.window.settings.granola.meetings = 会议
+
+journal.window.settings.granola.meetings.in.journal = { $count }{ $slot1 }在你的 journal 里
+
+journal.window.settings.granola.meetings.none = 还没有
+
+journal.window.settings.granola.paste.access = { $slot1 } 拒绝了那把密钥。API 访问需要 { $slot2 } 或 Enterprise，在 Enterprise 上管理员可能需要允许它。
+
+journal.window.settings.granola.paste.key = { $slot1 } 没有接受那把密钥。从 { $slot2 } 再复制一次，或新建一把。
+
+journal.window.settings.granola.progress.intro = 正在从 { $source } 收下你的会议。
+
+journal.window.settings.granola.progress.meeting.count = { $quantity ->
+   *[other] 目前 { $meetings } 场会议。
+}
+
+journal.window.settings.granola.response.access = { $slot1 } 拒绝了这把密钥。API 访问需要 { $slot2 } 或 Enterprise，在 Enterprise 上管理员可以关闭它。
+
+journal.window.settings.granola.response.busy = 你的 journal 正在检查 { $slot1 }。等它完成后再试。
+
+journal.window.settings.granola.response.invalidkey = 这不是完整的 { $slot1 } 个人 API 密钥。它以 { $slot2 } 开头。
+
+journal.window.settings.granola.response.key = { $slot1 } 不再接受这把密钥。它可能已被撤销，或已到有效期。添加一把新密钥以继续。
+
+journal.window.settings.granola.response.limited = { $slot1 } 要求你的 journal 放慢速度。它会在下次检查时再试。
+
+journal.window.settings.granola.response.response = { $slot1 } 发来了你的 journal 无法读取的内容。它会在下次检查时再试。
+
+journal.window.settings.granola.response.stopped = 检查在完成前停止了。你的 journal 会在下次检查时接着处理。
+
+journal.window.settings.granola.response.storage = 你的 journal 无法保存来自 { $slot1 } 的内容。检查这台电脑是否还有可用空间。
+
+journal.window.settings.granola.response.transcript = { $slot1 } 没有包含一场会议的转写。你的 journal 会在下次检查时再试。
+
+journal.window.settings.granola.response.unavailable = 无法连接到 { $slot1 }。你的 journal 会在下次检查时再试。
+
+journal.window.settings.granola.state.words.attention.needs.attention = 需要处理
+
+journal.window.settings.granola.state.words.off.off = 关
+
+journal.window.settings.granola.state.words.on.on = 开
+
+journal.window.settings.granola.state.words.ready.ready.to.set.up = 可以开始设置了
+
+journal.window.settings.granola.state.words.setting.up.setting.up = 正在设置
+
+journal.window.settings.group.label.ai = AI
+
+journal.window.settings.group.label.data = 数据
+
+journal.window.settings.group.label.devices = 设备
+
+journal.window.settings.group.label.help = 帮助
+
+journal.window.settings.group.label.identity = 身份
+
+journal.window.settings.group.label.overview = 概览
+
+journal.window.settings.group.label.this.computer = 这台电脑
+
+journal.window.settings.http.activity.not.found.activity.not.found.in.facet = 分面中未找到活动
+
+journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = 这项活动不在这个分面里。
+
+journal.window.settings.http.activity.protected.cannot.remove.always.on.activity = 无法移除始终开启的活动
+
+journal.window.settings.http.activity.protected.that.activity.couldn.t.be.removed = 这项活动无法移除。
+
+journal.window.settings.http.activity.settings.unavailable.the.saved.settings.were.left.unchanged = 已保存的设置保持原样
+
+journal.window.settings.http.activity.settings.unavailable.those.activity.settings.couldn.t.be = 那些活动设置无法读取。
+
+journal.window.settings.http.config.busy.settings.configuration.is.busy = 设置配置正忙
+
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 这些设置现在无法保存，因为它们正忙。过一会儿再试。
+
+journal.window.settings.http.detail.something.went.wrong.try.again.and = 出了点问题。重试；如果持续出现，查看运行状况仪表盘。
+
+journal.window.settings.http.detail.status = 出了点问题。再试一次；如果反复出现，查看 journal 状态。
+
+journal.window.settings.http.facet.not.found.facet.not.found = 未找到分面
+
+journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = 你的 journal 里没有这个分面。
+
+journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = 这项设置无法保存，因为有一个值无效。
+
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = 其中一个值无法使用。
+
+journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = 先取消静音或添加另一个分面，然后再试。
+
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = 你的 journal 至少需要一个未静音的分面。
+
+journal.window.settings.http.missing.request.body.no.data.provided = 未提供数据
+
+journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 该请求里没有任何数据。
+
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = 缺少一个必填项。
+
+journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = 只有这个 journal 的拥有者可以打开它。
+
+journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = 在设置的转写里打开“排除其他人的声音”；它会要求确认。
+
+journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = 在你的 journal 所在的电脑上运行 `{ $slot1 }`，然后再试一次。
+
+journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = 你的 journal 里过去分面名称的记录无法读取，所以没有添加分面。
+
+journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = 这些设置无法保存。
+
+journal.window.settings.importance.labels.high.high.priority = 高优先级
+
+journal.window.settings.importance.labels.ignore.ignored = 已忽略
+
+journal.window.settings.importance.labels.low.low.priority = 低优先级
+
+journal.window.settings.importance.labels.normal.normal = 正常
+
+journal.window.settings.link.label.confidential.setup = confidential setup
+
+journal.window.settings.link.label.facets = 分面
+
+journal.window.settings.link.label.open.export = 打开导出
+
+journal.window.settings.link.label.set.up.your.voice.first = 先设置你的声音
+
+journal.window.settings.link.label.settings = 设置
+
+journal.window.settings.local.access.bookmark.address = 指向{ $slot1 }{ $journal_address }{ $slot2 }的书签会显示一个页面，让你从 journal 应用打开你的 journal，或在 solstone journal 打开时打开它。这个浏览器会保留访问，直到你的 journal 重启；其他任何浏览器都需要一个新的一次性链接。
+
+journal.window.settings.local.access.open.address = 打开：使用这台电脑的任何人，以及在这台电脑上运行的任何程序，都可以在{ $slot1 }{ $journal_address }打开你的 journal。
+
+journal.window.settings.logs.class.awareness = 后台活动日志
+
+journal.window.settings.logs.class.chronicle.health = journal 状态日志
+
+journal.window.settings.logs.class.chronicle.task.log = 每日任务日志
+
+journal.window.settings.logs.class.cogitate.history = 思考缓存
+
+journal.window.settings.logs.class.config.actions = 设置更改日志
+
+journal.window.settings.logs.class.facet = 分面活动日志
+
+journal.window.settings.logs.class.health.diagnostic = 诊断日志
+
+journal.window.settings.logs.class.local.inference = 本地模型日志
+
+journal.window.settings.logs.class.oplog.retention = 已完成的运行日志
+
+journal.window.settings.logs.class.pruning.runs = 较旧的清理日志
+
+journal.window.settings.logs.class.root.task.log = journal 任务日志
+
+journal.window.settings.logs.class.supervisor = 后台服务日志
+
+journal.window.settings.logs.class.talent.day.index = 每日思考日志
+
+journal.window.settings.logs.class.talent.run = 思考运行日志
+
+journal.window.settings.logs.class.tokens = 令牌用量日志
+
+journal.window.settings.logs.directory.count = { $quantity ->
+   *[other] { $count } 个缓存目录
+}
+
+journal.window.settings.logs.file.count = { $quantity ->
+   *[other] { $count } 个文件
+}
+
+journal.window.settings.logs.fold.body = 诊断和服务日志、任务日志、分面活动日志、设置历史、令牌用量日志、思考日志和缓存，以及其他运行日志。
+
+journal.window.settings.logs.fold.summary = 随较旧日志一起抹掉的内容
+
+journal.window.settings.logs.no.deletions = 没有删除
+
+journal.window.settings.logs.preview = 预览
+
+journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
+   *[other] 将删除 { $files } 个运行日志文件和 { $directory_quantity ->
+      *[other] { $directories } 个缓存目录
+   }（{ $bytes } B）。
+}
+
+journal.window.settings.logs.preview.retention.compacted.count = { $quantity ->
+   *[other] 将压缩 { $lines } 行保留日志（{ $bytes } B）。
+}
+
+journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
+   *[other] 已删除 { $files } 个运行日志文件和 { $directory_quantity ->
+      *[other] { $directories } 个缓存目录
+   }（{ $bytes } B）。
+}
+
+journal.window.settings.logs.result.retention.compacted.count = { $quantity ->
+   *[other] 已压缩 { $lines } 行保留日志（{ $bytes } B）。
+}
+
+journal.window.settings.logs.skipped.count = { $quantity ->
+   *[other] 已跳过 { $count } 个
+}
+
+journal.window.settings.maintenance.time.invalid = 选择小时和分钟。
+
+journal.window.settings.maintenance.time.label = 每日维护时间
+
+journal.window.settings.maintenance.time.zone = 使用你的 journal 的时区。
+
+journal.window.settings.option.label.about = 关于
+
+journal.window.settings.option.label.all.streams = 全部数据流
+
+journal.window.settings.option.label.auto.detect.best.available.runtime = 自动 - 检测最佳可用运行时
+
+journal.window.settings.option.label.auto.use.gpu.if.available.else = 自动 - 可用时使用 { $slot1 }，否则使用 { $slot2 }
+
+journal.window.settings.option.label.confidential.processing = confidential processing
+
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - 强制处理器运行时
+
+journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - 强制 { $slot2 } 运行时
+
+journal.window.settings.option.label.facets = 分面
+
+journal.window.settings.option.label.guide = 指南
+
+journal.window.settings.option.label.high = 高
+
+journal.window.settings.option.label.journal.default = journal 默认
+
+journal.window.settings.option.label.keep.everything = 全部保留
+
+journal.window.settings.option.label.list.originals.for.removal.after.n = N 天后列出待移除的原始文件
+
+journal.window.settings.option.label.list.originals.for.removal.after.processing = 处理后列出待移除的原始文件
+
+journal.window.settings.option.label.local.access = 本机访问
+
+journal.window.settings.option.label.local.model = 本地模型
+
+journal.window.settings.option.label.low = 低
+
+journal.window.settings.option.label.normal = 正常
+
+journal.window.settings.option.label.profile = 资料
+
+journal.window.settings.option.label.select.pronouns = 选择代词…
+
+journal.window.settings.option.label.storage = 存储空间
+
+journal.window.settings.option.label.support = 支持
+
+journal.window.settings.option.label.sync = 同步
+
+journal.window.settings.option.label.transcription = 转写
+
+journal.window.settings.option.label.trash = 回收站
+
+journal.window.settings.option.label.use.global.default = 使用全局默认
+
+journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
+
+journal.window.settings.option.label.vision = 视觉
+
+journal.window.settings.plaud.action.finish = 完成登录
+
+journal.window.settings.plaud.action.open.again = 再次打开 { $provider } 登录
+
+journal.window.settings.plaud.action.paste.link = 改为粘贴登录地址
+
+journal.window.settings.plaud.action.sign.in = 使用 { $provider } 登录
+
+journal.window.settings.plaud.action.sign.in.again = 再次登录
+
+journal.window.settings.plaud.attention.recordings = { $quantity ->
+   *[other] 已在你的 journal 里的 { $count } 个录音文件会留下。
+}
+
+journal.window.settings.plaud.check.failed = 未能开始一次 { $provider } 检查。再试一次。
+
+journal.window.settings.plaud.check.started = 正在检查 { $provider } 是否有新的录音文件…
+
+journal.window.settings.plaud.description = 你的 { $provider } 录音文件会按发生的时间作为音频进入你的 journal。开启每小时同步后，新的录音文件会在一小时内随后进入。
+
+journal.window.settings.plaud.disconnect.failed = 未能断开 { $provider } 的连接。再试一次。
+
+journal.window.settings.plaud.disconnect.note = 断开连接会停止以后的检查，并清除这个 journal 上保存的登录。已经导入的录音文件会留在你的 journal 里。
+
+journal.window.settings.plaud.disconnected.reconnect = 再次登录以引入新的录音文件；任何内容都不会进入两次。
+
+journal.window.settings.plaud.disconnected.recordings = { $quantity ->
+   *[other] 来自 { $provider } 的 { $count } 个录音文件会留在你的 journal 里。
+}
+
+journal.window.settings.plaud.fact.account = 账户
+
+journal.window.settings.plaud.fact.recordings = 录音文件
+
+journal.window.settings.plaud.load.failed = 未能加载 { $provider }。重新打开同步设置再试一次。
+
+journal.window.settings.plaud.recordings.in.journal = 你的 journal 里有 { $count } 个
+
+journal.window.settings.plaud.recordings.none = 还没有
+
+journal.window.settings.plaud.response.attempt.expired = 那次登录尝试已超时。重新开始登录。
+
+journal.window.settings.plaud.response.audio.not.ready = { $provider } 里有一个录音文件还不能下载。稍后再查，或者在开启每小时同步时，你的 journal 会重试。
+
+journal.window.settings.plaud.response.auth = { $provider } 不再接受这次登录。再次登录以继续。
+
+journal.window.settings.plaud.response.busy = 你的 journal 正在检查 { $provider }。等它完成后再试。
+
+journal.window.settings.plaud.response.callback.invalid = 那不是来自 { $provider } 的登录地址。从浏览器地址栏复制完整地址后再试一次。
+
+journal.window.settings.plaud.response.download = 未能从 { $provider } 下载一个录音文件。稍后再查，或者在开启每小时同步时，你的 journal 会重试。
+
+journal.window.settings.plaud.response.not.connected = 检查录音文件之前，先使用 { $provider } 登录。
+
+journal.window.settings.plaud.response.signin.denied = { $provider } 没有批准登录。再试一次。
+
+journal.window.settings.plaud.response.signin.unavailable = 现在未能开始 { $provider } 登录。检查你的互联网连接后再试一次。
+
+journal.window.settings.plaud.response.storage = 你的 journal 无法保存来自 { $provider } 的内容。检查这台电脑是否还有可用空间。
+
+journal.window.settings.plaud.response.unavailable = 无法连接到 { $provider }。稍后再查，或者在开启每小时同步时，你的 journal 会重试。
+
+journal.window.settings.plaud.signin.cancelled = 已取消登录。
+
+journal.window.settings.plaud.signin.failed = 未能完成使用 { $provider } 的登录。再试一次。
+
+journal.window.settings.plaud.signin.paste.empty = 先粘贴浏览器地址栏里的地址。
+
+journal.window.settings.plaud.signin.paste.help = 在 { $provider } 里批准之后，从浏览器地址栏复制完整地址，粘贴到这里。
+
+journal.window.settings.plaud.signin.paste.placeholder = 粘贴浏览器地址栏里的地址
+
+journal.window.settings.plaud.signin.waiting = 在浏览器里完成使用 { $provider } 的登录。
+
+journal.window.settings.plaud.state.connected = 已连接
+
+journal.window.settings.plaud.state.signing.in = 正在登录
+
+journal.window.settings.redaction.many = { $count }{ $slot1 }条规则
+
+journal.window.settings.redaction.one = { $count }{ $slot1 }条规则
+
+journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } 运营的存储
+
+journal.window.settings.removal.backup.own.your.own.storage = 你自己的存储
+
+journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = 你的 journal 开始保留这段历史以来，没有移除过任何内容。在那之前移除的内容不会列在这里。
+
+journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = 无法加载你的移除历史。重新加载页面后再试一次。
+
+journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = 在你的 journal 开始保留这段历史之前移除的内容不会列在这里。
+
+journal.window.settings.removal.copy.namenotkept.its.name.isn.t.kept = 不保留它的名称
+
+journal.window.settings.removal.detail.the.selection.couldn.t.be.read = 无法读取这项选择
+
+journal.window.settings.removal.history.action.backup.erase = { $presentation ->
+   *[none-plain] 已从你的备份中移除
+    [none-erasing] 已从你的备份中移除，并抹掉碍事的内容
+    [none-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已从你的备份中移除
+    [transcripts-erasing] 在转写中已从你的备份中移除，并抹掉碍事的内容
+    [transcripts-except] 在转写中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已从你的备份中移除
+    [body-erasing] 在身体中已从你的备份中移除，并抹掉碍事的内容
+    [body-except] 在身体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已从你的备份中移除
+    [import-erasing] 在导入中已从你的备份中移除，并抹掉碍事的内容
+    [import-except] 在导入中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已从你的备份中移除
+    [entities-erasing] 在实体中已从你的备份中移除，并抹掉碍事的内容
+    [entities-except] 在实体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已从你的备份中移除
+    [settings-erasing] 在设置中已从你的备份中移除，并抹掉碍事的内容
+    [settings-except] 在设置中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已从你的备份中移除
+    [home-erasing] 在主页中已从你的备份中移除，并抹掉碍事的内容
+    [home-except] 在主页中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 已从你的备份中移除
+    [backup-erasing] 已从你的备份中移除，并抹掉碍事的内容
+    [backup-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已从你的备份中移除
+    [agents-erasing] 在智能体中已从你的备份中移除，并抹掉碍事的内容
+    [agents-except] 在智能体中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已从你的备份中移除
+    [activities-erasing] 在活动中已从你的备份中移除，并抹掉碍事的内容
+    [activities-except] 在活动中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已从你的备份中移除
+    [speakers-erasing] 在说话人中已从你的备份中移除，并抹掉碍事的内容
+    [speakers-except] 在说话人中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已从你的备份中移除
+    [cli-erasing] 从命令行已从你的备份中移除，并抹掉碍事的内容
+    [cli-except] 从命令行已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
+   *[none-plain] 已从你的备份中移除，但仍有一些较旧的备份留着它
+    [none-erasing] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [none-except] 已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [transcripts-erasing] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [transcripts-except] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [body-erasing] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [body-except] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [import-erasing] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [import-except] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [entities-erasing] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [entities-except] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [settings-erasing] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [settings-except] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [home-erasing] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [home-except] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 已从你的备份中移除，但仍有一些较旧的备份留着它
+    [backup-erasing] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [backup-except] 已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [agents-erasing] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [agents-except] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [activities-erasing] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [activities-except] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [speakers-erasing] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [speakers-except] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它
+    [cli-erasing] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [cli-except] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
+   *[none-plain] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [none-erasing] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [none-except] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [none-both] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [transcripts-plain] 在转写中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [transcripts-erasing] 在转写中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [transcripts-except] 在转写中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [transcripts-both] 在转写中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [body-plain] 在身体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [body-erasing] 在身体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [body-except] 在身体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [body-both] 在身体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [import-plain] 在导入中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [import-erasing] 在导入中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [import-except] 在导入中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [import-both] 在导入中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [entities-plain] 在实体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [entities-erasing] 在实体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [entities-except] 在实体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [entities-both] 在实体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [settings-plain] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [settings-erasing] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [settings-except] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [settings-both] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [home-plain] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [home-erasing] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [home-except] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [home-both] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [backup-plain] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [backup-erasing] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [backup-except] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [backup-both] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [agents-plain] 在智能体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [agents-erasing] 在智能体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [agents-except] 在智能体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [agents-both] 在智能体中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [activities-plain] 在活动中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [activities-erasing] 在活动中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [activities-except] 在活动中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [activities-both] 在活动中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [speakers-plain] 在说话人中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [speakers-erasing] 在说话人中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [speakers-except] 在说话人中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [speakers-both] 在说话人中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [cli-plain] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [cli-erasing] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [cli-except] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [cli-both] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+}
+
+journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
+   *[none-plain] 已从你的备份中移除，但副本可能仍留在存储中
+    [none-erasing] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [none-except] 已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已从你的备份中移除，但副本可能仍留在存储中
+    [transcripts-erasing] 在转写中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [transcripts-except] 在转写中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已从你的备份中移除，但副本可能仍留在存储中
+    [body-erasing] 在身体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [body-except] 在身体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已从你的备份中移除，但副本可能仍留在存储中
+    [import-erasing] 在导入中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [import-except] 在导入中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已从你的备份中移除，但副本可能仍留在存储中
+    [entities-erasing] 在实体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [entities-except] 在实体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已从你的备份中移除，但副本可能仍留在存储中
+    [settings-erasing] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [settings-except] 在设置中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已从你的备份中移除，但副本可能仍留在存储中
+    [home-erasing] 在主页中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [home-except] 在主页中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 已从你的备份中移除，但副本可能仍留在存储中
+    [backup-erasing] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [backup-except] 已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已从你的备份中移除，但副本可能仍留在存储中
+    [agents-erasing] 在智能体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [agents-except] 在智能体中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已从你的备份中移除，但副本可能仍留在存储中
+    [activities-erasing] 在活动中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [activities-except] 在活动中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已从你的备份中移除，但副本可能仍留在存储中
+    [speakers-erasing] 在说话人中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [speakers-except] 在说话人中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已从你的备份中移除，但副本可能仍留在存储中
+    [cli-erasing] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [cli-except] 从命令行已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.backup.off = { $presentation ->
+   *[none-plain] 你关闭备份时删除了
+    [none-erasing] 你关闭备份时删除了，并抹掉碍事的内容
+    [none-except] 你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中你关闭备份时删除了
+    [transcripts-erasing] 在转写中你关闭备份时删除了，并抹掉碍事的内容
+    [transcripts-except] 在转写中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中你关闭备份时删除了
+    [body-erasing] 在身体中你关闭备份时删除了，并抹掉碍事的内容
+    [body-except] 在身体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中你关闭备份时删除了
+    [import-erasing] 在导入中你关闭备份时删除了，并抹掉碍事的内容
+    [import-except] 在导入中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中你关闭备份时删除了
+    [entities-erasing] 在实体中你关闭备份时删除了，并抹掉碍事的内容
+    [entities-except] 在实体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中你关闭备份时删除了
+    [settings-erasing] 在设置中你关闭备份时删除了，并抹掉碍事的内容
+    [settings-except] 在设置中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中你关闭备份时删除了
+    [home-erasing] 在主页中你关闭备份时删除了，并抹掉碍事的内容
+    [home-except] 在主页中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 你关闭备份时删除了
+    [backup-erasing] 你关闭备份时删除了，并抹掉碍事的内容
+    [backup-except] 你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中你关闭备份时删除了
+    [agents-erasing] 在智能体中你关闭备份时删除了，并抹掉碍事的内容
+    [agents-except] 在智能体中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中你关闭备份时删除了
+    [activities-erasing] 在活动中你关闭备份时删除了，并抹掉碍事的内容
+    [activities-except] 在活动中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中你关闭备份时删除了
+    [speakers-erasing] 在说话人中你关闭备份时删除了，并抹掉碍事的内容
+    [speakers-except] 在说话人中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行你关闭备份时删除了
+    [cli-erasing] 从命令行你关闭备份时删除了，并抹掉碍事的内容
+    [cli-except] 从命令行你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.facet.merge = { $presentation ->
+   *[none-plain] 已并入另一个分面
+    [none-erasing] 已并入另一个分面，并抹掉碍事的内容
+    [none-except] 已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已并入另一个分面
+    [transcripts-erasing] 在转写中已并入另一个分面，并抹掉碍事的内容
+    [transcripts-except] 在转写中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已并入另一个分面
+    [body-erasing] 在身体中已并入另一个分面，并抹掉碍事的内容
+    [body-except] 在身体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已并入另一个分面
+    [import-erasing] 在导入中已并入另一个分面，并抹掉碍事的内容
+    [import-except] 在导入中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已并入另一个分面
+    [entities-erasing] 在实体中已并入另一个分面，并抹掉碍事的内容
+    [entities-except] 在实体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已并入另一个分面
+    [settings-erasing] 在设置中已并入另一个分面，并抹掉碍事的内容
+    [settings-except] 在设置中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已并入另一个分面
+    [home-erasing] 在主页中已并入另一个分面，并抹掉碍事的内容
+    [home-except] 在主页中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已并入另一个分面
+    [backup-erasing] 在备份中已并入另一个分面，并抹掉碍事的内容
+    [backup-except] 在备份中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已并入另一个分面
+    [agents-erasing] 在智能体中已并入另一个分面，并抹掉碍事的内容
+    [agents-except] 在智能体中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已并入另一个分面
+    [activities-erasing] 在活动中已并入另一个分面，并抹掉碍事的内容
+    [activities-except] 在活动中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已并入另一个分面
+    [speakers-erasing] 在说话人中已并入另一个分面，并抹掉碍事的内容
+    [speakers-except] 在说话人中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已并入另一个分面
+    [cli-erasing] 从命令行已并入另一个分面，并抹掉碍事的内容
+    [cli-except] 从命令行已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
+   *[none-plain] 已完成删除
+    [none-erasing] 已完成删除，并抹掉碍事的内容
+    [none-except] 已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已完成删除
+    [transcripts-erasing] 在转写中已完成删除，并抹掉碍事的内容
+    [transcripts-except] 在转写中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已完成删除
+    [body-erasing] 在身体中已完成删除，并抹掉碍事的内容
+    [body-except] 在身体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已完成删除
+    [import-erasing] 在导入中已完成删除，并抹掉碍事的内容
+    [import-except] 在导入中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已完成删除
+    [entities-erasing] 在实体中已完成删除，并抹掉碍事的内容
+    [entities-except] 在实体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已完成删除
+    [settings-erasing] 在设置中已完成删除，并抹掉碍事的内容
+    [settings-except] 在设置中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已完成删除
+    [home-erasing] 在主页中已完成删除，并抹掉碍事的内容
+    [home-except] 在主页中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已完成删除
+    [backup-erasing] 在备份中已完成删除，并抹掉碍事的内容
+    [backup-except] 在备份中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已完成删除
+    [agents-erasing] 在智能体中已完成删除，并抹掉碍事的内容
+    [agents-except] 在智能体中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已完成删除
+    [activities-erasing] 在活动中已完成删除，并抹掉碍事的内容
+    [activities-except] 在活动中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已完成删除
+    [speakers-erasing] 在说话人中已完成删除，并抹掉碍事的内容
+    [speakers-except] 在说话人中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已完成删除
+    [cli-erasing] 从命令行已完成删除，并抹掉碍事的内容
+    [cli-except] 从命令行已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
+   *[other] 因为已在你的邮箱里删除而移除了
+}
+
+journal.window.settings.removal.history.action.originals.release = { $presentation ->
+   *[none-plain] 在你批准之后移除了
+    [none-erasing] 在你批准之后移除了，并抹掉碍事的内容
+    [none-except] 在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中在你批准之后移除了
+    [transcripts-erasing] 在转写中在你批准之后移除了，并抹掉碍事的内容
+    [transcripts-except] 在转写中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中在你批准之后移除了
+    [body-erasing] 在身体中在你批准之后移除了，并抹掉碍事的内容
+    [body-except] 在身体中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中在你批准之后移除了
+    [import-erasing] 在导入中在你批准之后移除了，并抹掉碍事的内容
+    [import-except] 在导入中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中在你批准之后移除了
+    [entities-erasing] 在实体中在你批准之后移除了，并抹掉碍事的内容
+    [entities-except] 在实体中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中在你批准之后移除了
+    [settings-erasing] 在设置中在你批准之后移除了，并抹掉碍事的内容
+    [settings-except] 在设置中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中在你批准之后移除了
+    [home-erasing] 在主页中在你批准之后移除了，并抹掉碍事的内容
+    [home-except] 在主页中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中在你批准之后移除了
+    [backup-erasing] 在备份中在你批准之后移除了，并抹掉碍事的内容
+    [backup-except] 在备份中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中在你批准之后移除了
+    [agents-erasing] 在智能体中在你批准之后移除了，并抹掉碍事的内容
+    [agents-except] 在智能体中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中在你批准之后移除了
+    [activities-erasing] 在活动中在你批准之后移除了，并抹掉碍事的内容
+    [activities-except] 在活动中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中在你批准之后移除了
+    [speakers-erasing] 在说话人中在你批准之后移除了，并抹掉碍事的内容
+    [speakers-except] 在说话人中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行在你批准之后移除了
+    [cli-erasing] 从命令行在你批准之后移除了，并抹掉碍事的内容
+    [cli-except] 从命令行在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.other = { $presentation ->
+   *[none-plain] 已移除
+    [none-erasing] 已移除，并抹掉碍事的内容
+    [none-except] 已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已移除
+    [transcripts-erasing] 在转写中已移除，并抹掉碍事的内容
+    [transcripts-except] 在转写中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已移除
+    [body-erasing] 在身体中已移除，并抹掉碍事的内容
+    [body-except] 在身体中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已移除
+    [import-erasing] 在导入中已移除，并抹掉碍事的内容
+    [import-except] 在导入中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已移除
+    [entities-erasing] 在实体中已移除，并抹掉碍事的内容
+    [entities-except] 在实体中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已移除
+    [settings-erasing] 在设置中已移除，并抹掉碍事的内容
+    [settings-except] 在设置中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已移除
+    [home-erasing] 在主页中已移除，并抹掉碍事的内容
+    [home-except] 在主页中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已移除
+    [backup-erasing] 在备份中已移除，并抹掉碍事的内容
+    [backup-except] 在备份中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已移除
+    [agents-erasing] 在智能体中已移除，并抹掉碍事的内容
+    [agents-except] 在智能体中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已移除
+    [activities-erasing] 在活动中已移除，并抹掉碍事的内容
+    [activities-except] 在活动中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已移除
+    [speakers-erasing] 在说话人中已移除，并抹掉碍事的内容
+    [speakers-except] 在说话人中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已移除
+    [cli-erasing] 从命令行已移除，并抹掉碍事的内容
+    [cli-except] 从命令行已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.segment.delete = { $presentation ->
+   *[none-plain] 已删除
+    [none-erasing] 已删除，并抹掉碍事的内容
+    [none-except] 已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已删除
+    [transcripts-erasing] 在转写中已删除，并抹掉碍事的内容
+    [transcripts-except] 在转写中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已删除
+    [body-erasing] 在身体中已删除，并抹掉碍事的内容
+    [body-except] 在身体中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已删除
+    [import-erasing] 在导入中已删除，并抹掉碍事的内容
+    [import-except] 在导入中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已删除
+    [entities-erasing] 在实体中已删除，并抹掉碍事的内容
+    [entities-except] 在实体中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已删除
+    [settings-erasing] 在设置中已删除，并抹掉碍事的内容
+    [settings-except] 在设置中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已删除
+    [home-erasing] 在主页中已删除，并抹掉碍事的内容
+    [home-except] 在主页中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已删除
+    [backup-erasing] 在备份中已删除，并抹掉碍事的内容
+    [backup-except] 在备份中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已删除
+    [agents-erasing] 在智能体中已删除，并抹掉碍事的内容
+    [agents-except] 在智能体中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已删除
+    [activities-erasing] 在活动中已删除，并抹掉碍事的内容
+    [activities-except] 在活动中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已删除
+    [speakers-erasing] 在说话人中已删除，并抹掉碍事的内容
+    [speakers-except] 在说话人中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已删除
+    [cli-erasing] 从命令行已删除，并抹掉碍事的内容
+    [cli-except] 从命令行已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
+   *[none-plain] 已清除
+    [none-erasing] 已清除，并抹掉碍事的内容
+    [none-except] 已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已清除
+    [transcripts-erasing] 在转写中已清除，并抹掉碍事的内容
+    [transcripts-except] 在转写中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已清除
+    [body-erasing] 在身体中已清除，并抹掉碍事的内容
+    [body-except] 在身体中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已清除
+    [import-erasing] 在导入中已清除，并抹掉碍事的内容
+    [import-except] 在导入中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已清除
+    [entities-erasing] 在实体中已清除，并抹掉碍事的内容
+    [entities-except] 在实体中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已清除
+    [settings-erasing] 在设置中已清除，并抹掉碍事的内容
+    [settings-except] 在设置中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已清除
+    [home-erasing] 在主页中已清除，并抹掉碍事的内容
+    [home-except] 在主页中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已清除
+    [backup-erasing] 在备份中已清除，并抹掉碍事的内容
+    [backup-except] 在备份中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已清除
+    [agents-erasing] 在智能体中已清除，并抹掉碍事的内容
+    [agents-except] 在智能体中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已清除
+    [activities-erasing] 在活动中已清除，并抹掉碍事的内容
+    [activities-except] 在活动中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已清除
+    [speakers-erasing] 在说话人中已清除，并抹掉碍事的内容
+    [speakers-except] 在说话人中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已清除
+    [cli-erasing] 从命令行已清除，并抹掉碍事的内容
+    [cli-except] 从命令行已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
+   *[none-plain] 因为当时开着“排除其他人的声音”而移除了
+    [none-erasing] 因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [none-except] 因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中因为当时开着“排除其他人的声音”而移除了
+    [transcripts-erasing] 在转写中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [transcripts-except] 在转写中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中因为当时开着“排除其他人的声音”而移除了
+    [body-erasing] 在身体中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [body-except] 在身体中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中因为当时开着“排除其他人的声音”而移除了
+    [import-erasing] 在导入中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [import-except] 在导入中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中因为当时开着“排除其他人的声音”而移除了
+    [entities-erasing] 在实体中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [entities-except] 在实体中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中因为当时开着“排除其他人的声音”而移除了
+    [settings-erasing] 在设置中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [settings-except] 在设置中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中因为当时开着“排除其他人的声音”而移除了
+    [home-erasing] 在主页中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [home-except] 在主页中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中因为当时开着“排除其他人的声音”而移除了
+    [backup-erasing] 在备份中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [backup-except] 在备份中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中因为当时开着“排除其他人的声音”而移除了
+    [agents-erasing] 在智能体中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [agents-except] 在智能体中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中因为当时开着“排除其他人的声音”而移除了
+    [activities-erasing] 在活动中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [activities-except] 在活动中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中因为当时开着“排除其他人的声音”而移除了
+    [speakers-erasing] 在说话人中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [speakers-except] 在说话人中因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行因为当时开着“排除其他人的声音”而移除了
+    [cli-erasing] 从命令行因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容
+    [cli-except] 从命令行因为当时开着“排除其他人的声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行因为当时开着“排除其他人的声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.event.erased = { $presentation ->
+   *[none-plain] 已抹掉
+    [none-erasing] 已抹掉，并抹掉碍事的内容
+    [none-except] 已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已抹掉
+    [transcripts-erasing] 在转写中已抹掉，并抹掉碍事的内容
+    [transcripts-except] 在转写中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已抹掉
+    [body-erasing] 在身体中已抹掉，并抹掉碍事的内容
+    [body-except] 在身体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已抹掉
+    [import-erasing] 在导入中已抹掉，并抹掉碍事的内容
+    [import-except] 在导入中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已抹掉
+    [entities-erasing] 在实体中已抹掉，并抹掉碍事的内容
+    [entities-except] 在实体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已抹掉
+    [settings-erasing] 在设置中已抹掉，并抹掉碍事的内容
+    [settings-except] 在设置中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已抹掉
+    [home-erasing] 在主页中已抹掉，并抹掉碍事的内容
+    [home-except] 在主页中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已抹掉
+    [backup-erasing] 在备份中已抹掉，并抹掉碍事的内容
+    [backup-except] 在备份中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已抹掉
+    [agents-erasing] 在智能体中已抹掉，并抹掉碍事的内容
+    [agents-except] 在智能体中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已抹掉
+    [activities-erasing] 在活动中已抹掉，并抹掉碍事的内容
+    [activities-except] 在活动中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已抹掉
+    [speakers-erasing] 在说话人中已抹掉，并抹掉碍事的内容
+    [speakers-except] 在说话人中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已抹掉
+    [cli-erasing] 从命令行已抹掉，并抹掉碍事的内容
+    [cli-except] 从命令行已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
+   *[none-plain] 已按其日期抹掉
+    [none-erasing] 已按其日期抹掉，并抹掉碍事的内容
+    [none-except] 已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已按其日期抹掉
+    [transcripts-erasing] 在转写中已按其日期抹掉，并抹掉碍事的内容
+    [transcripts-except] 在转写中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已按其日期抹掉
+    [body-erasing] 在身体中已按其日期抹掉，并抹掉碍事的内容
+    [body-except] 在身体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已按其日期抹掉
+    [import-erasing] 在导入中已按其日期抹掉，并抹掉碍事的内容
+    [import-except] 在导入中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已按其日期抹掉
+    [entities-erasing] 在实体中已按其日期抹掉，并抹掉碍事的内容
+    [entities-except] 在实体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已按其日期抹掉
+    [settings-erasing] 在设置中已按其日期抹掉，并抹掉碍事的内容
+    [settings-except] 在设置中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已按其日期抹掉
+    [home-erasing] 在主页中已按其日期抹掉，并抹掉碍事的内容
+    [home-except] 在主页中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已按其日期抹掉
+    [backup-erasing] 在备份中已按其日期抹掉，并抹掉碍事的内容
+    [backup-except] 在备份中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已按其日期抹掉
+    [agents-erasing] 在智能体中已按其日期抹掉，并抹掉碍事的内容
+    [agents-except] 在智能体中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已按其日期抹掉
+    [activities-erasing] 在活动中已按其日期抹掉，并抹掉碍事的内容
+    [activities-except] 在活动中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已按其日期抹掉
+    [speakers-erasing] 在说话人中已按其日期抹掉，并抹掉碍事的内容
+    [speakers-except] 在说话人中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已按其日期抹掉
+    [cli-erasing] 从命令行已按其日期抹掉，并抹掉碍事的内容
+    [cli-except] 从命令行已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.event.recovered = { $presentation ->
+   *[none-plain] 已恢复
+    [none-erasing] 已恢复，并抹掉碍事的内容
+    [none-except] 已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已恢复
+    [transcripts-erasing] 在转写中已恢复，并抹掉碍事的内容
+    [transcripts-except] 在转写中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已恢复
+    [body-erasing] 在身体中已恢复，并抹掉碍事的内容
+    [body-except] 在身体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已恢复
+    [import-erasing] 在导入中已恢复，并抹掉碍事的内容
+    [import-except] 在导入中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已恢复
+    [entities-erasing] 在实体中已恢复，并抹掉碍事的内容
+    [entities-except] 在实体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已恢复
+    [settings-erasing] 在设置中已恢复，并抹掉碍事的内容
+    [settings-except] 在设置中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已恢复
+    [home-erasing] 在主页中已恢复，并抹掉碍事的内容
+    [home-except] 在主页中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已恢复
+    [backup-erasing] 在备份中已恢复，并抹掉碍事的内容
+    [backup-except] 在备份中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已恢复
+    [agents-erasing] 在智能体中已恢复，并抹掉碍事的内容
+    [agents-except] 在智能体中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已恢复
+    [activities-erasing] 在活动中已恢复，并抹掉碍事的内容
+    [activities-except] 在活动中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已恢复
+    [speakers-erasing] 在说话人中已恢复，并抹掉碍事的内容
+    [speakers-except] 在说话人中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已恢复
+    [cli-erasing] 从命令行已恢复，并抹掉碍事的内容
+    [cli-except] 从命令行已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.event.trashed = { $presentation ->
+   *[none-plain] 已移到回收站
+    [none-erasing] 已移到回收站，并抹掉碍事的内容
+    [none-except] 已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在转写中已移到回收站
+    [transcripts-erasing] 在转写中已移到回收站，并抹掉碍事的内容
+    [transcripts-except] 在转写中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在转写中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体中已移到回收站
+    [body-erasing] 在身体中已移到回收站，并抹掉碍事的内容
+    [body-except] 在身体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入中已移到回收站
+    [import-erasing] 在导入中已移到回收站，并抹掉碍事的内容
+    [import-except] 在导入中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体中已移到回收站
+    [entities-erasing] 在实体中已移到回收站，并抹掉碍事的内容
+    [entities-except] 在实体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已移到回收站
+    [settings-erasing] 在设置中已移到回收站，并抹掉碍事的内容
+    [settings-except] 在设置中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在主页中已移到回收站
+    [home-erasing] 在主页中已移到回收站，并抹掉碍事的内容
+    [home-except] 在主页中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在主页中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份中已移到回收站
+    [backup-erasing] 在备份中已移到回收站，并抹掉碍事的内容
+    [backup-except] 在备份中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体中已移到回收站
+    [agents-erasing] 在智能体中已移到回收站，并抹掉碍事的内容
+    [agents-except] 在智能体中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动中已移到回收站
+    [activities-erasing] 在活动中已移到回收站，并抹掉碍事的内容
+    [activities-except] 在活动中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人中已移到回收站
+    [speakers-erasing] 在说话人中已移到回收站，并抹掉碍事的内容
+    [speakers-except] 在说话人中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 从命令行已移到回收站
+    [cli-erasing] 从命令行已移到回收站，并抹掉碍事的内容
+    [cli-except] 从命令行已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 从命令行已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+}
+
+journal.window.settings.removal.history.group.backup.count = { $quantity ->
+   *[other] { $count } 份备份副本
+}
+
+journal.window.settings.removal.history.group.detected.entities.count = { $quantity ->
+   *[other] { $count } 个检测出的实体
+}
+
+journal.window.settings.removal.history.group.email.attachment.count = { $quantity ->
+   *[other] { $count } 个附件
+}
+
+journal.window.settings.removal.history.group.email.count = { $quantity ->
+   *[other] { $count } 封电子邮件
+}
+
+journal.window.settings.removal.history.group.email.with.attachments.count = { $quantity ->
+   *[other] { $files_quantity ->
+      *[other] { $count } 封电子邮件和 { $files } 个附件
+   }
+}
+
+journal.window.settings.removal.history.group.entity.count = { $quantity ->
+   *[other] { $count } 个实体
+}
+
+journal.window.settings.removal.history.group.facet.count = { $quantity ->
+   *[other] { $count } 个分面
+}
+
+journal.window.settings.removal.history.group.facet.file.count = { $quantity ->
+   *[other] { $count } 个来自分面合并的文件
+}
+
+journal.window.settings.removal.history.group.import.count = { $quantity ->
+   *[other] { $count } 项导入
+}
+
+journal.window.settings.removal.history.group.memory.count = { $quantity ->
+   *[other] { $count } 条智能体保存的记忆
+}
+
+journal.window.settings.removal.history.group.mixed.count = { $quantity ->
+   *[other] { $count } 项
+}
+
+journal.window.settings.removal.history.group.original.count = { $quantity ->
+   *[other] { $count } 个原始文件
+}
+
+journal.window.settings.removal.history.group.originals.count = { $quantity ->
+   *[other] 来自 { $count } 个段的原始媒体
+}
+
+journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
+   *[other] { $count } 个先搁置的传入文件
+}
+
+journal.window.settings.removal.history.group.segment.count = { $quantity ->
+   *[other] { $count } 个段
+}
+
+journal.window.settings.removal.history.group.speakers.count = { $quantity ->
+   *[other] { $count } 项关于声音的保留内容
+}
+
+journal.window.settings.removal.history.group.unknown.count = { $quantity ->
+   *[other] { $count } 项其他内容
+}
+
+journal.window.settings.removal.history.group.workout.count = { $quantity ->
+   *[other] { $count } 次体能训练
+}
+
+journal.window.settings.removal.history.imported.day = 导入于 { $imported_day }
+
+journal.window.settings.removal.history.visible.count = 显示最新的 { $shown } 项，共 { $total } 项。
+
+journal.window.settings.removal.kind.backup.backup.copies = 备份副本
+
+journal.window.settings.removal.kind.detected.entities.detected.entity = 检测出的实体
+
+journal.window.settings.removal.kind.email = 电子邮件
+
+journal.window.settings.removal.kind.email.attachment = 附件
+
+journal.window.settings.removal.kind.entity.entity = 实体
+
+journal.window.settings.removal.kind.facet.facet = 分面
+
+journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = 来自分面合并的文件
+
+journal.window.settings.removal.kind.fallback.label.something.else = 其他
+
+journal.window.settings.removal.kind.import.import = 导入
+
+journal.window.settings.removal.kind.memory.memory.an.agent.saved = 智能体保存的记忆
+
+journal.window.settings.removal.kind.original.original.media = 原始媒体
+
+journal.window.settings.removal.kind.originals.original.media = 原始媒体
+
+journal.window.settings.removal.kind.quarantined.ingest = 先搁置的传入文件
+
+journal.window.settings.removal.kind.segment.segment = 段
+
+journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = 你的 journal 所保留的关于声音的内容
+
+journal.window.settings.removal.kind.workout.workout = 体能训练
+
+journal.window.settings.removal.response.action.failure = 你的 journal 未能完成。重新加载回收站以查看。
+
+journal.window.settings.removal.response.busy = 那个正在恢复或抹掉
+
+journal.window.settings.removal.response.finishing = 它在回收站里，回收站会把它放好
+
+journal.window.settings.removal.response.gone = 那个已经不在回收站里
+
+journal.window.settings.removal.response.missing = 你的 journal 里没有这样的{ $slot1 }{ $kind }{ $slot2 }
+
+journal.window.settings.removal.response.unavailable = 无法更改你的回收站
+
+journal.window.settings.removal.response.unreadable = 无法读取你的回收站。
+
+journal.window.settings.removal.source.audio.archive.audio.archive = 音频归档
+
+journal.window.settings.removal.source.audio.audio = 音频
+
+journal.window.settings.removal.source.document.document = 文档
+
+journal.window.settings.removal.source.ics.calendar = 日历
+
+journal.window.settings.removal.source.image.image = 图像
+
+journal.window.settings.removal.source.journal.archive.journal = journal
+
+journal.window.settings.removal.source.quick.quick.import = 快速导入
+
+journal.window.settings.removal.source.recording.meeting.audio = 会议音频
+
+journal.window.settings.removal.source.text.text = 文本
+
+journal.window.settings.retention.detail.days.must.be.a.positive.integer = 天数必须是正整数
+
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled 必须是布尔值
+
+journal.window.settings.retention.detail.invalid.days = 天数无效：{ $slot1 }{ $name }
+
+journal.window.settings.retention.detail.invalid.mode = 模式无效：{ $slot1 }{ $mode }
+
+journal.window.settings.retention.detail.invalid.stream.mode = { $slot1 }{ $name } 的模式无效：{ $slot2 }{ $mode }
+
+journal.window.settings.retention.detail.journal.logs.must.be.an.object = journal_logs 必须是对象
+
+journal.window.settings.retention.detail.mark.failure = 无法生成这份列表：{ $slot1 }{ $detail }
+
+journal.window.settings.retention.detail.per.stream.must.be.an.object = per_stream 必须是对象
+
+journal.window.settings.retention.detail.request.body.must.be.an.object = request body 必须是对象
+
+journal.window.settings.retention.executor.could.not.run = 保留工具无法运行：{ $slot1 }{ $detail }。
+
+journal.window.settings.retention.executor.excess.output = 保留工具产生的输出过多。
+
+journal.window.settings.retention.executor.join.failed = 保留工具无法运行：任务汇合失败。
+
+journal.window.settings.retention.executor.no.stderr = { $slot1 }无{ $slot2 }{ $slot3 }
+
+journal.window.settings.retention.executor.override = { $variable }{ $slot1 }指向{ $slot2 }{ $path }，它不是可执行文件
+
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }不在{ $slot2 }上。拥有者媒体的每一次移除都经过它，所以没有它就不会删除任何内容。安装核心二进制文件，或把{ $slot3 }{ $variable }{ $slot4 }设为一个绝对路径。
+
+journal.window.settings.retention.executor.receipt.not.object = 保留工具的回执不是对象。
+
+journal.window.settings.retention.executor.receipt.rejected = 保留工具被拒绝（退出码{ $slot1 }{ $code }）：{ $slot2 }{ $receipt }
+
+journal.window.settings.retention.executor.receipt.unreadable = 保留工具没有产生可读的回执（退出码{ $slot1 }{ $code }）：{ $slot2 }{ $detail }。
+
+journal.window.settings.retention.executor.refused.without.entry = 保留工具拒绝了，而且没有指出条目。
+
+journal.window.settings.retention.executor.stderr.failed = 保留工具无法运行：{ $slot1 } 读取失败。
+
+journal.window.settings.retention.executor.stderr.unavailable = 保留工具无法运行：{ $slot1 } 不可用。
+
+journal.window.settings.retention.executor.stdout.failed = 保留工具无法运行：{ $slot1 } 读取失败。
+
+journal.window.settings.retention.executor.stdout.unavailable = 保留工具无法运行：{ $slot1 } 不可用。
+
+journal.window.settings.retention.executor.timeout = 保留工具没有在 60 秒内完成。
+
+journal.window.settings.retention.logs.keep.days = { $quantity ->
+   *[other] 当前：运行日志保留 { $days } 天
+}
+
+journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
+   *[other] 当前：{ $days } 天后列出待移除的原始文件，但没有语音的音频除外。
+}
+
+journal.window.settings.retention.originals.after.days.include.silent.audio = { $quantity ->
+   *[other] 当前：{ $days } 天后列出待移除的原始文件，处理后也列出没有语音的音频。
+}
+
+journal.window.settings.retention.unknown.error = 未知错误
+
+journal.window.settings.save.failed = 保存失败
+
+journal.window.settings.save.not.saved = 未保存
+
+journal.window.settings.section.heading.about = 关于
+
+journal.window.settings.section.heading.activities = 活动
+
+journal.window.settings.section.heading.activity.log = 活动日志
+
+journal.window.settings.section.heading.add.a.facet = 添加分面
+
+journal.window.settings.section.heading.add.custom.activity = 添加自定义活动
+
+journal.window.settings.section.heading.appearance = 外观
+
+journal.window.settings.section.heading.build.the.list = 列出待检查的原始文件
+
+journal.window.settings.section.heading.choose.an.icon = 选择图标
+
+journal.window.settings.section.heading.choose.lucide.icon = 选择 lucide 图标
+
+journal.window.settings.section.heading.choose.theme.color = 选择主题颜色
+
+journal.window.settings.section.heading.clean.up.logs = 抹掉较早的日志
+
+journal.window.settings.section.heading.devices = 设备
+
+journal.window.settings.section.heading.erase.all.face.data = 抹掉全部人脸数据？
+
+journal.window.settings.section.heading.facets = 分面
+
+journal.window.settings.section.heading.guide = 指南
+
+journal.window.settings.section.heading.local.access = 本机访问
+
+journal.window.settings.section.heading.profile = 资料
+
+journal.window.settings.section.heading.removal.history = 移除历史
+
+journal.window.settings.section.heading.sync = 同步
+
+journal.window.settings.section.heading.transcription = 转写
+
+journal.window.settings.section.heading.trash = 回收站
+
+journal.window.settings.section.heading.turn.on.leave.out.other.voices = 打开“排除其他人的声音”？
+
+journal.window.settings.section.heading.vision = 视觉
+
+journal.window.settings.section.heading.your.original.media.audio.video.screen = 你的原始媒体（音频、视频、屏幕帧）
+
+journal.window.settings.settings.action.failure.failed.to.add.facet = 未能添加分面
+
+journal.window.settings.settings.action.failure.failed.to.load.facets = 未能加载分面
+
+journal.window.settings.settings.action.failure.speech.processing.was.not.confirmed = 语音处理未确认
+
+journal.window.settings.settings.content.cleanup.complete = 清理完成
+
+journal.window.settings.settings.content.no.description = 没有说明
+
+journal.window.settings.settings.content.no.description.set = 未设置说明
+
+journal.window.settings.settings.content.no.instructions = 没有指示
+
+journal.window.settings.settings.content.save.failed = 保存失败
+
+journal.window.settings.settings.content.unknown.error = 未知错误
+
+journal.window.settings.settings.copy.heading.couldn.t.load.settings = 无法加载设置
+
+journal.window.settings.settings.copy.heading.couldn.t.load.storage.settings = 无法加载存储设置
+
+journal.window.settings.settings.copy.heading.couldn.t.load.sync.settings = 无法加载同步设置
+
+journal.window.settings.settings.copy.heading.couldn.t.load.transcription.settings = 无法加载转写设置
+
+journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings = 无法加载视觉设置
+
+journal.window.settings.settings.copy.message.click.to.update.facet.bar = 点按以更新分面栏
+
+journal.window.settings.settings.copy.statustext.currently.keep.everything = 当前：全部保留。
+
+journal.window.settings.settings.copy.statustext.currently.keep.everything.except.audio.with = 当前：全部保留，但没有语音的音频除外。
+
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after = 当前：处理后列出待移除的原始文件。
+
+journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = 当前：处理后列出待移除的原始文件，但没有语音的音频除外。
+
+journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = 未能抹掉人脸数据。
+
+journal.window.settings.settings.copy.text.loading.settings = 正在加载设置…
+
+journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = 头像建议开着，所以没有抹掉任何内容。先把它们关掉。
+
+journal.window.settings.settings.copy.text.your.journal.is.using.face.data = 你的 journal 正在使用人脸数据，所以没有抹掉任何内容。过一分钟再试。
+
+journal.window.settings.settings.copy.title.reload.to.apply = 重新加载以应用
+
+journal.window.settings.settings.description.face.data.erased = 已抹掉人脸数据。
+
+journal.window.settings.settings.description.just.now = 刚刚
+
+journal.window.settings.settings.description.there.was.no.face.data.to = 没有可抹掉的人脸数据。
+
+journal.window.settings.settings.feedback.add.a.facet = 添加分面
+
+journal.window.settings.settings.feedback.add.a.facet.variant2 = + 添加分面
+
+journal.window.settings.settings.feedback.add.failed = 添加失败
+
+journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = 正在从 { $slot1 } 收下你的会议…
+
+journal.window.settings.settings.feedback.check.now = 立即检查
+
+journal.window.settings.settings.feedback.checking = 正在检查…
+
+journal.window.settings.settings.feedback.checking.the.key = 正在检查密钥…
+
+journal.window.settings.settings.feedback.cleanup.failed = 清理失败
+
+journal.window.settings.settings.feedback.connect = 连接
+
+journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = 未能确认这项更改。显示的是已保存的选择。
+
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = 未能加载已保存的选择。重新加载设置后再试一次。
+
+journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = 未能刷新存储设置。显示的是上次已知的状态。
+
+journal.window.settings.settings.feedback.couldn.t.save.the.key.try = 未能保存密钥。再试一次。
+
+journal.window.settings.settings.feedback.creation.failed = 创建失败
+
+journal.window.settings.settings.feedback.emoji.search.failed = 无法加载表情符号
+
+journal.window.settings.settings.feedback.enter.a.positive.number.of.days = 输入一个正数作为天数。
+
+journal.window.settings.settings.feedback.error.loading.configuration = 加载配置出错
+
+journal.window.settings.settings.feedback.icon.search.failed = 图标搜索失败
+
+journal.window.settings.settings.feedback.invalid.input = 输入无效
+
+journal.window.settings.settings.feedback.load.failed = 加载失败
+
+journal.window.settings.settings.feedback.loading.emoji = 正在加载表情符号…
+
+journal.window.settings.settings.feedback.loading.icons = 正在加载图标…
+
+journal.window.settings.settings.feedback.maximum.of.rules.allowed = 最多允许 50 条规则
+
+journal.window.settings.settings.feedback.name.is.required = 必须填写名称
+
+journal.window.settings.settings.feedback.new.personal.api.key = 新的个人 API 密钥
+
+journal.window.settings.settings.feedback.no.emoji.available = 没有可用的表情符号
+
+journal.window.settings.settings.feedback.no.emoji.match = 没有匹配的表情符号
+
+journal.window.settings.settings.feedback.no.icons.available = 没有可用的图标
+
+journal.window.settings.settings.feedback.no.icons.match = 没有匹配的图标
+
+journal.window.settings.settings.feedback.not.one.emoji = 这不是单个表情符号，所以没有保存
+
+journal.window.settings.settings.feedback.nothing.in.your.journal.was.changed = 你的 journal 里没有任何改动。
+
+journal.window.settings.settings.feedback.paste.your.personal.api.key.from = 先粘贴来自 { $slot1 } 的个人 API 密钥。
+
+journal.window.settings.settings.feedback.personal.api.key = 个人 API 密钥
+
+journal.window.settings.settings.feedback.remove.failed = 移除失败
+
+journal.window.settings.settings.feedback.rule.must.be.characters.or.less = 规则不能超过 200 个字符
+
+journal.window.settings.settings.feedback.save.failed = 保存失败
+
+journal.window.settings.settings.feedback.update.failed = 更新失败
+
+journal.window.settings.settings.feedback.use.this.key = 使用这把密钥
+
+journal.window.settings.settings.feedback.validation.error = 校验错误
+
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = 你的 journal 会在一小时内从 { $slot1 } 收下你的会议。
+
+journal.window.settings.speech.left.out.recording.count = { $quantity ->
+   *[other] 今天排除的语音：{ $duration }，涉及 { $recordings } 个录音文件
+}
+
+journal.window.settings.state.local.endpoint.disclosure = 推理在你配置的端点上运行；你的请求，包括用于视觉的屏幕内容，都会发到那里。
+
+journal.window.settings.state.stt.detected.memory.template = 在这台电脑上检测到 { $slot1 } { $slot2 } 可用内存。
+
+journal.window.settings.state.stt.detected.memory.unknown = 无法检测这台电脑上的可用内存。
+
+journal.window.settings.state.stt.explicit.local.low.template = 可用内存低于 { $slot1 } { $slot2 }。本地转写仍可运行，但这台电脑在运行时可能变慢或不稳定。
+
+journal.window.settings.state.stt.local.requirements.template = 本地转写大约需要 { $slot1 } { $slot2 } 可用内存，供设备上的模型使用（转写、说话人标注和重叠检测）。
+
+journal.window.settings.state.stt.local.unsupported = 此平台不提供本地转写。
+
+journal.window.settings.state.stt.no.local.stt.recovery = 在这台电脑上腾出内存，或使用支持的平台在本地转写。启用 confidential processing 后，转写改在这项服务上运行。
+
+journal.window.settings.storage.day = 天
+
+journal.window.settings.storage.days = 天
+
+journal.window.settings.storage.history.read = 无法读取移除历史。
+
+journal.window.settings.storage.mark.blocked.count = { $quantity ->
+   *[other] { $count } 个段被挡住。
+}
+
+journal.window.settings.storage.mark.days = 无法读取的 chronicle 天数：{ $slot1 }{ $days }。
+
+journal.window.settings.storage.mark.failure = 错误:{ $slot1 }{ $detail }
+
+journal.window.settings.storage.mark.new = 新项:{ $slot1 }{ $count }。
+
+journal.window.settings.storage.mark.no.media.count = { $quantity ->
+   *[other] { $count } 个没有原始媒体的段。
+}
+
+journal.window.settings.storage.mark.not.ready.count = { $quantity ->
+   *[other] { $count } 个尚未就绪的段。
+}
+
+journal.window.settings.storage.mark.review.link = { $count_quantity ->
+   *[other] 复查 { $count } 个原始文件
+}
+
+journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+   *[other] 已添加 { $added } 项。{ $total_quantity ->
+      *[other] { $total } 个原始文件可在原始文件页面复查。
+   }
+}
+
+journal.window.settings.storage.mark.total = 在移除列表上:{ $slot1 }{ $count }。
+
+journal.window.settings.storage.mark.unchanged.total = 没有新内容可加入列表。移除列表上：{ $listed_originals }。
+
+journal.window.settings.storage.media.summary = { $quantity ->
+   *[other] { $raw_segments } 含有原始媒体 · { $purged_quantity ->
+      *[other] { $purged_segments } 已清除
+   }
+}
+
+journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
+   *[other] { $missing } 项缺失，且没有删除记录
+}
+
+journal.window.settings.storage.originals.summary = { $quantity ->
+   *[other] { $raw } 含有原始文件 · { $purged_quantity ->
+      *[other] { $purged } 已移除原始文件
+   }
+}
+
+journal.window.settings.storage.originals.zero.byte.link = 打开状态
+
+journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
+   *[other] { $count } 个段在磁盘上有 0 字节的原始文件。
+}
+
+journal.window.settings.storage.retention.keep.all = 全部保留
+
+journal.window.settings.storage.retention.safe.note = 转写、屏幕描述、活动、摘要和记忆都会保留。在你于原始文件页面批准之前，不会从这台电脑移除任何内容。
+
+journal.window.settings.storage.storage.config = 无法读取存储设置。
+
+journal.window.settings.storage.storage.measure = 无法测量存储空间用量。你的保留设置仍然可用。
+
+journal.window.settings.storage.warning.disk = 磁盘已使用{ $slot1 }{ $current }%（阈值:{ $slot2 }{ $threshold }%）。你可以调整保留设置，或选择“列出待检查的原始文件”来查看哪些原始媒体可以移除。
+
+journal.window.settings.storage.warning.media = 原始媒体占用{ $slot1 }{ $current }{ $slot2 }{ $slot3 }（阈值:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }）。你可以调整保留设置，或选择“列出待检查的原始文件”来查看哪些原始媒体可以移除。
+
+journal.window.settings.storage.warning.no.automatic.removal = 你的 journal 已设为始终保留原始媒体，因此不会自动向列表中添加任何内容。
+
+journal.window.settings.stream.override.description = 为单个数据流改写全局保留模式。
+
+journal.window.settings.stream.override.label = 按数据流改写
+
+journal.window.settings.stream.override.many = { $count }{ $slot1 }项改写
+
+journal.window.settings.stream.override.one = { $count }{ $slot1 }项改写
+
+journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled 必须是布尔值
+
+journal.window.settings.sync.detail.plaud.must.be.an.object = plaud 必须是对象
+
+journal.window.settings.sync.email.description = 在来源中连接和管理电子邮件。
+
+journal.window.settings.sync.email.open = 在来源中打开
+
+journal.window.settings.sync.email.title = 电子邮件
+
+journal.window.settings.timezone.save.action = 保存时区
+
+journal.window.settings.timezone.saved.receipt = 家所在时区已设为 { $tz }。正在后台更新日程日期和搜索时间。
+
+journal.window.settings.timezone.scope.generic = 保存后会把你的 journal 中已有日程的日期和搜索时间更新为你所选的时区，并调整每日维护的运行时间。不会移除任何内容。
+
+journal.window.settings.timezone.scope.named = 保存后会把你的 journal 中已有日程的日期和搜索时间更新为 { $tz }，并调整每日维护的运行时间。不会移除任何内容。
+
+journal.window.settings.tooltip.double.click.to.edit = 双击即可编辑
+
+journal.window.settings.tooltip.double.click.to.edit.instructions = 双击即可编辑说明
+
+journal.window.settings.tooltip.remove = 移除
+
+journal.window.settings.tooltip.show.token = 显示令牌
+
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = 通过 { $slot1 } 在本机进行语音识别：在 mac 上使用 { $slot2 } 辅助程序，在 linux 和 windows 上使用 { $slot3 } 服务器。
+
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = 在 linux 和 windows 上通过 { $slot1 } 服务器（mudler/{ $slot2 }）在本机进行语音识别。在 linux 上运行 `{ $slot3 }` 会下载它及其语音模型；在 windows 上它们随 journal 一同附带。
+
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 在这台设备上运行，使用应用中附带的语音模型。
+
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - 本地处理
+
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - 本地处理（linux 和 windows）
+
+journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - 本地处理
+
+journal.window.settings.transcribe.memory.detected = 在这台电脑上检测到 { $available }{ $slot1 }{ $slot2 } 可用内存。
+
+journal.window.settings.transcribe.memory.requirement = 本地转写大约需要{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } 可用内存。
+
+journal.window.settings.transcribe.memory.unknown = 无法检测这台电脑上的可用内存。
+
+journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.transcribe.runtime.macos.coreml.helper = { $slot1 } { $slot2 } 辅助程序
+
+journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = 本机 { $slot1 }
+
+journal.window.settings.transcribe.runtime.unsupported = 不支持
+
+journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.trash.backup.failed.count = { $quantity ->
+    *[other] 这次未能从你的备份中移除 { $erased } 项已抹掉的内容。
+}
+
+journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
+    *[other] 已从你的备份中移除 { $erased } 项已抹掉的内容，但一些较早的备份仍留着它们。
+}
+
+journal.window.settings.trash.backup.refused.count = { $quantity ->
+    *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容，但你的存储空间没有删除它们的副本。
+}
+
+journal.window.settings.trash.backup.retry.clock = 你的 journal 将在 { $time } 重试。
+
+journal.window.settings.trash.backup.retry.later = 你的 journal 将稍后重试。
+
+journal.window.settings.trash.backup.running.count = { $quantity ->
+    *[other] 正在从你的备份中移除 { $erased } 项已抹掉的内容…
+}
+
+journal.window.settings.trash.backup.stays.count = { $quantity ->
+    *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容，但它们的副本仍留在你的存储桶里。
+}
+
+journal.window.settings.trash.backup.storage.refused = 你的存储空间拒绝了删除，或回应已删除却仍保留了它们。如果你的 journal 使用的密钥无法删除文件，请为它授予该权限。
+
+journal.window.settings.trash.backup.unknown.count = { $quantity ->
+    *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容。你的 journal 无法确认它们的副本是否已从你的存储桶中删除。
+}
+
+journal.window.settings.trash.backup.waiting.count = { $quantity ->
+    *[other] 有 { $waiting } 项已抹掉的内容正在等待从你的备份中移除。
+}
+
+journal.window.settings.trash.body.span = { $first_day } 至 { $last_day }
+
+journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 个实体。
+}
+
+journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 个分面。
+}
+
+journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 项内容。
+}
+
+journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 个导入。
+}
+
+journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 条记忆。
+}
+
+journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 段。
+}
+
+journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 段时间。
+}
+
+journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
+    *[other] 此后将无法恢复这 { $count } 次体能训练。
+}
+
+journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 个实体？
+}
+
+journal.window.settings.trash.confirm.erase.facet.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 个分面？
+}
+
+journal.window.settings.trash.confirm.erase.generic.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 项内容？
+}
+
+journal.window.settings.trash.confirm.erase.import.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 个导入？
+}
+
+journal.window.settings.trash.confirm.erase.memory.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 条记忆？
+}
+
+journal.window.settings.trash.confirm.erase.segment.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 段？
+}
+
+journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 段时间？
+}
+
+journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
+    *[other] 立即抹掉这 { $count } 次体能训练？
+}
+
+journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
+    *[other] 你选中的 { $facets } 个分面在你的 journal 里现在已有同名分面。恢复会抹掉现有同名分面及其中全部内容，再放回选中的分面。
+}
+
+journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
+    *[other] 它包含的 { $imports } 个导入以及它们留着的文件也会一同被抹掉。
+}
+
+journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
+    *[other] 它包含的 { $imports } 个导入也会一同被抹掉。
+}
+
+journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
+    *[other] 它们当中单独留在回收站里的 { $segments } 段也会一同被抹掉。
+}
+
+journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
+    *[other] 它当中单独留在回收站里的 { $segments } 段也会一同被抹掉。
+}
+
+journal.window.settings.trash.copy.empty.the.trash.is.empty = 回收站是空的。
+
+journal.window.settings.trash.copy.loading.loading = 正在加载…
+
+journal.window.settings.trash.copy.selectall.select.all = 全选
+
+journal.window.settings.trash.erase.day = 将于 { $erase_day } 抹掉
+
+journal.window.settings.trash.erase.entity.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 个实体。
+}
+
+journal.window.settings.trash.erase.facet.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 个分面。
+}
+
+journal.window.settings.trash.erase.generic.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 项内容。
+}
+
+journal.window.settings.trash.erase.import.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 个导入。
+}
+
+journal.window.settings.trash.erase.memory.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 条记忆。
+}
+
+journal.window.settings.trash.erase.segment.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 段。
+}
+
+journal.window.settings.trash.erase.stretch.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 段时间。
+}
+
+journal.window.settings.trash.erase.workout.count = { $quantity ->
+    *[other] 已从你的 journal 中抹掉 { $count } 次体能训练。
+}
+
+journal.window.settings.trash.kind.label.entity.entity = 实体
+
+journal.window.settings.trash.kind.label.facet.facet = 分面
+
+journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out = 合并分面时未留下的文件
+
+journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = 未完成的分面合并中的文件
+
+journal.window.settings.trash.kind.label.import.import = 导入
+
+journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = 智能体保存的记忆
+
+journal.window.settings.trash.kind.label.originals.audio.original.audio = 原始音频
+
+journal.window.settings.trash.kind.label.originals.original.media = 原始媒体
+
+journal.window.settings.trash.kind.label.originals.screen.original.screen.media = 原始屏幕媒体
+
+journal.window.settings.trash.kind.label.quarantined.ingest = 先搁置的传入文件
+
+journal.window.settings.trash.kind.label.segment.segment = 段
+
+journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = 你的 journal 所保留的关于声音的内容
+
+journal.window.settings.trash.kind.label.stretch.stretch.of.time = 一段时间
+
+journal.window.settings.trash.kind.label.workout.workout = 体能训练
+
+journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
+    *[other] 在 { $selected_quantity ->
+        *[other] { $selected }
+    } 项中已抹掉 { $erased } 项。其余项未能抹掉，仍留在回收站里。
+}
+
+journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
+    *[other] 在 { $selected_quantity ->
+        *[other] { $selected }
+    } 项中已抹掉 { $erased } 项。另一项未能抹掉，仍留在回收站里。
+}
+
+journal.window.settings.trash.receipt.gone.additional = { $quantity ->
+    *[other] 另有 { $gone } 项已不在回收站里。
+}
+
+journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
+    *[other] 在 { $selected_quantity ->
+        *[other] { $selected }
+    } 项中已恢复 { $recovered } 项。其余项未能恢复，仍留在回收站里。
+}
+
+journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
+    *[other] 在 { $selected_quantity ->
+        *[other] { $selected }
+    } 项中已恢复 { $recovered } 项。另一项未能恢复，仍留在回收站里。
+}
+
+journal.window.settings.trash.recover.entity.count = { $quantity ->
+    *[other] 已恢复 { $count } 个实体。
+}
+
+journal.window.settings.trash.recover.facet.count = { $quantity ->
+    *[other] 已恢复 { $count } 个分面。
+}
+
+journal.window.settings.trash.recover.generic.count = { $quantity ->
+    *[other] 已恢复 { $count } 项内容。
+}
+
+journal.window.settings.trash.recover.import.count = { $quantity ->
+    *[other] 已恢复 { $count } 个导入。
+}
+
+journal.window.settings.trash.recover.memory.count = { $quantity ->
+    *[other] 已恢复 { $count } 条记忆。
+}
+
+journal.window.settings.trash.recover.segment.count = { $quantity ->
+    *[other] 已恢复 { $count } 段。
+}
+
+journal.window.settings.trash.recover.stretch.count = { $quantity ->
+    *[other] 已恢复 { $count } 段时间。
+}
+
+journal.window.settings.trash.recover.workout.count = { $quantity ->
+    *[other] 已恢复 { $count } 次体能训练。
+}
+
+journal.window.settings.trash.refusal.facets.named = 请先从回收站恢复 { $facet_name }，再恢复这一项。
+
+journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
+    *[other] 请先从回收站恢复 { $facet_name } 以及另外 { $other_facets } 个分面，再恢复这一项。
+}
+
+journal.window.settings.trash.refusal.facets.named.one.other = 请先从回收站恢复 { $facet_name } 以及另外 1 个分面，再恢复这一项。
+
+journal.window.settings.trash.refusal.imports.count = { $quantity ->
+    *[other] 请先恢复它清除过声音数据的那 { $imports } 个导入。它们目前在回收站里。
+}
+
+journal.window.settings.trash.refusal.people.named = 请先从回收站恢复 { $person_name }，再恢复这一项。
+
+journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
+    *[other] 请先从回收站恢复 { $person_name } 以及另外 { $other_people } 人，再恢复这一项。
+}
+
+journal.window.settings.trash.refusal.people.named.one.other = 请先从回收站恢复 { $person_name } 以及另外 1 人，再恢复这一项。
+
+journal.window.settings.trash.refusal.segments.count = { $quantity ->
+    *[other] 请先恢复它清除过声音数据的那 { $segments } 段。它们目前在回收站里。
+}
+
+journal.window.settings.trash.replace.item.body.dated = 这会永久抹掉你的 journal 中现有的副本，并放回于 { $day } 移入回收站的副本。此后所做的更改将会丢失。
+
+journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
+    *[other] 恢复会永久替换你的 journal 中已有的 { $count } 份副本。此后所做的更改将会丢失。
+}
+
+journal.window.settings.trash.replace.item.body.undated = 这会永久抹掉你的 journal 中现有的副本，并放回回收站中的副本。此后所做的更改将会丢失。
+
+journal.window.settings.trash.replace.item.title.many = 替换你的 journal 中的副本？
+
+journal.window.settings.trash.replace.item.title.one = 替换你的 journal 中的副本？
+
+journal.window.settings.trash.replace.keep.newer = 保留你的 journal 中现有的内容
+
+journal.window.settings.trash.row.cleared.day = 已于 { $cleared_day } 清除
+
+journal.window.settings.trash.row.facets.count = { $quantity ->
+    *[other] 位于 { $facets } 个分面中
+}
+
+journal.window.settings.trash.row.import.source.trashed = 它所属的导入 { $import_label } 在回收站里。先恢复那个，再恢复这一项。
+
+journal.window.settings.trash.row.merge.destination = 已合并至 { $destination }
+
+journal.window.settings.trash.row.merge.destination.live = 如果两个分面有同名文件，合并时保留了 { $destination } 的文件。恢复会抹掉 { $destination } 的文件，并放回另一个分面的文件。
+
+journal.window.settings.trash.row.merge.destination.trashed = 这些文件合并到的分面 { $destination } 在回收站里。先恢复那个，再恢复这一项。
+
+journal.window.settings.trash.row.segment.count = { $quantity ->
+    *[other] { $segments } 段
+}
+
+journal.window.settings.trash.row.stretch.blocked.by.import = 它的一部分来自回收站中的导入 { $import_label }。先恢复那个，再恢复这一项。
+
+journal.window.settings.trash.row.stretch.held.import.label = 它还包含 { $import_label }，以及它留着的文件。
+
+journal.window.settings.trash.row.stretch.held.imports = { $quantity ->
+    *[other] 它还包含 { $imports } 个导入，以及它们留着的文件。
+}
+
+journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity ->
+    *[other] 它还包含 { $imports } 个导入。
+}
+
+journal.window.settings.trash.selection.count = { $quantity ->
+    *[other] 已选择 { $selected } 项
+}
+
+journal.window.settings.validation.invalid = 无效
+
+journal.window.settings.visible.text.a.line.when.you.remove.something = 每当你移除某项内容、从回收站恢复或抹掉它时记下一行：是什么、何时以及何处。这份历史从不保留其中的内容。
+
+journal.window.settings.visible.text.abort.parakeet.model.work.if.it = 如果 { $slot1 } 模型处理超过此时限则中止
+
+journal.window.settings.visible.text.about.this.many.for.each.screen = 每块屏幕在每段 5 分钟的录下内容中大约取这么多帧。帧数越多，细节越丰富，消耗的 token 也越多。
+
+journal.window.settings.visible.text.action.log = 操作日志
+
+journal.window.settings.visible.text.add.activity = 添加活动
+
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = 你连接到你的 journal 的智能体可以收到一个人的头像，系统建议的头像会标注为“建议”。你可以为每个智能体关闭头像。只能看到部分分面的已连接智能体，只有在头像来自其中某个分面的会议时才会收到它。
+
+journal.window.settings.visible.text.ai = AI
+
+journal.window.settings.visible.text.all.default.activities.attached = 所有默认活动都已关联
+
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = 任何使用这台电脑的人以及在其上运行的任何程序，无需你提供链接就能打开、读取和更改你的 journal。
+
+journal.window.settings.visible.text.api.access.comes.with.granola.business = { $slot1 } 和 Enterprise 包含 API 访问权限。{ $slot2 } 不包含此项。
+
+journal.window.settings.visible.text.apps.that.have.their.own.settings = 拥有各自设置的应用。打开其中一个即可进行设置或更改其运行方式。
+
+journal.window.settings.visible.text.attached.activities = 已关联的活动
+
+journal.window.settings.visible.text.audio.is.waiting.set.up.your = 有音频正在等待。重新设置你的声音，或关闭此模式以进行处理。
+
+journal.window.settings.visible.text.automatically.sync.and.import.material.from = 每小时自动从 { $slot1 } 同步你的录音文件。
+
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = 未以通知形式显示的后台错误。
+
+journal.window.settings.visible.text.backup = 备份
+
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = 用于 AI 模板中对你的简短介绍
+
+journal.window.settings.visible.text.build.the.list.of.original.media = 根据你的保留设置列出可以移除的原始媒体。在你在原始文件页批准之前，不会移除任何内容。
+
+journal.window.settings.visible.text.building.the.list = 正在列出待检查的原始文件…
+
+journal.window.settings.visible.text.by.class = 按类别
+
+journal.window.settings.visible.text.by.day = 按天
+
+journal.window.settings.visible.text.categories = 类别
+
+journal.window.settings.visible.text.checking = 正在检查…
+
+journal.window.settings.visible.text.choose.a.lucide.override.or.keep = 选择 { $slot1 } 图标来改用，或继续使用表情符号
+
+journal.window.settings.visible.text.choose.whether.to.keep.your.original = 选择保留原始音频、视频和屏幕帧，还是在处理后将其列入待移除列表。
+
+journal.window.settings.visible.text.clean.up.operational.logs.older.than = 清理早于指定天数的运行日志。这不会影响你的原始媒体或你的 journal。
+
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = 永久抹掉较早的运行日志和历史，不经过回收站。你的录下的文件、转写、活动、摘要和移除历史保持不变。
+
+journal.window.settings.visible.text.click.to.change.emoji = 点按以更改表情符号
+
+journal.window.settings.visible.text.click.to.choose.a.color = 点按以选择颜色
+
+journal.window.settings.visible.text.closed.only.your.account.on.this = 已关闭：只有你在这台电脑上的账户可以打开你的 journal。其他账户只会看到一个不显示任何内容的页面。作为服务、其他账户或在 WSL 中运行的程序无法访问它。你已连接的智能体和已配对的设备仍保留各自的访问权限。这台电脑上的管理员仍可访问你的 journal 文件夹。
+
+journal.window.settings.visible.text.closed.to.open.your.journal.in = 已关闭：要在浏览器中打开你的 journal，请使用 mac 上的 journal 应用或 solstone journal open 生成的一次性链接。这台电脑上的其他账户只会看到一个不显示你的 journal 内容的页面。
+
+journal.window.settings.visible.text.color = 颜色
+
+journal.window.settings.visible.text.comma.separated.alternative.names.that.may = 可能出现在转写中的其他名称，用逗号分隔
+
+journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = 用于参与者检测的电子邮件地址，用逗号分隔
+
+journal.window.settings.visible.text.confidential.processing.needs = confidential processing 需要
+
+journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = 配置从外部设备自动同步内容。
+
+journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = 配置用于导入的服务令牌。令牌保存在你的 journal 配置中。
+
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = 配置此分面要识别哪些活动。
+
+journal.window.settings.visible.text.copied = 已复制
+
+journal.window.settings.visible.text.copy = 复制
+
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = 无法确认已保存哪项选择。重新加载页面以检查。
+
+journal.window.settings.visible.text.couldn.t.copy.select.the.text = 无法复制。选中文本再复制。
+
+journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = 无法断开与 { $slot1 } 的连接。请重试。
+
+journal.window.settings.visible.text.couldn.t.load.devices.try.again = 无法加载设备。请重试。
+
+journal.window.settings.visible.text.couldn.t.load.granola.reopen.sync = 未能加载 { $slot1 }。重新打开同步设置再试一次。
+
+journal.window.settings.visible.text.couldn.t.load.your.versions.try = 无法加载你的版本。请重试。
+
+journal.window.settings.visible.text.currently.keep.audio.with.no.speech = 当前：保留无语音的音频。
+
+journal.window.settings.visible.text.currently.keep.everything = 当前：全部保留。
+
+journal.window.settings.visible.text.currently.keep.operational.logs.days = 当前：运行日志保留 30 天
+
+journal.window.settings.visible.text.currently.keep.operational.logs.indefinitely = 当前：无限期保留运行日志。
+
+journal.window.settings.visible.text.currently.list.audio.with.no.speech = 当前：处理后将无语音的音频列入待移除列表。
+
+journal.window.settings.visible.text.currently.list.audio.with.no.speech.variant2 = 当前：处理后将无语音的音频列入待移除列表。
+
+journal.window.settings.visible.text.customize.how.this.facet.appears.in = 自定义此分面在界面中的显示方式。
+
+journal.window.settings.visible.text.data = 数据
+
+journal.window.settings.visible.text.days = 天
+
+journal.window.settings.visible.text.deleting = 正在删除…
+
+journal.window.settings.visible.text.derived.content = 衍生内容
+
+journal.window.settings.visible.text.devices = 设备
+
+journal.window.settings.visible.text.devices.already.paired.and.agents.already = 已配对的设备和已连接的智能体仍会保留各自的访问权限，因此请检查你的设备和智能体，以防其他账户添加了新的条目。
+
+journal.window.settings.visible.text.disabled.for.ignored.categories = 已忽略的类别中已停用
+
+journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 断开连接会停止接收新会议。已经在你的 journal 里的会议会保留。
+
+journal.window.settings.visible.text.double.click.or.press.enter.to = 双击或按 Enter 键编辑
+
+journal.window.settings.visible.text.emoji = 表情符号
+
+journal.window.settings.visible.text.error = 错误
+
+journal.window.settings.visible.text.error.loading.activities = 加载活动时出错
+
+journal.window.settings.visible.text.error.loading.categories = 加载类别时出错
+
+journal.window.settings.visible.text.error.loading.logs = 加载日志时出错
+
+journal.window.settings.visible.text.error.variant2 = 错误
+
+journal.window.settings.visible.text.errors = 错误
+
+journal.window.settings.visible.text.export = 导出
+
+journal.window.settings.visible.text.faces.photos.clear.body = 这会抹掉你的 journal 在会议录下的文件和照片中找到的所有人脸数据、你为他人选择的头像、你关于人脸的回答，以及基于人脸生成的合并建议，包括回收站中的任何副本。此操作无法撤销。
+
+journal.window.settings.visible.text.faces.photos.clear.stays = 你的人、他们的名字、你录下的文件和你的照片都会保留。此前创建的备份中可能仍保留着人脸数据。
+
+journal.window.settings.visible.text.faces.photos.description = 你的 journal 会在你的会议录下的文件和照片中查找人脸，把从会议中认出的人关联到这些照片，并为他们建议头像。是否选用图片由你决定。
+
+journal.window.settings.visible.text.faces.photos.how.agents = 你连接到你的 journal 的智能体可以收到一个人的头像，系统建议的头像会标注为“建议”。你可以为每个智能体关闭头像。只能看到部分分面的已连接智能体，只有在头像来自其中某个分面的会议或照片时才会收到它。
+
+journal.window.settings.visible.text.faces.photos.how.matching = 在会议中，只有当人脸位于对方姓名旁或单独出现在对方视频画面中时，它才会把人脸与人匹配。在照片中，它只与你的 journal 已从会议中认识的人匹配。开启照片后，它还会检查他人在你所在时刻附近拍摄的已保存或共享照片，以决定是否导入。只有当你选中某张图片后，它才会成为对方的头像。
+
+journal.window.settings.visible.text.faces.photos.how.pace = 你过去的会议录下的文件在仍留在你的 journal 中时，会在后台一点一点读取；照片则在传入时检查。
+
+journal.window.settings.visible.text.faces.photos.how.runs = 它在你的 journal 所在之处运行，处理对象是你会议录下的文件中的帧，以及你的 journal 检查或留着的照片。
+
+journal.window.settings.visible.text.facet = 分面
+
+journal.window.settings.visible.text.facet.description.appearance.hint = 告诉你的 journal 哪些内容属于这里、哪些不属于，以便它在分面之间为你的每一天分类。双击或按 Enter 键编辑。
+
+journal.window.settings.visible.text.facet.description.hint = 告诉你的 journal 哪些内容属于这里、哪些不属于，以便它在分面之间为你的每一天分类。
+
+journal.window.settings.visible.text.facet.icon.hint = 显示在设置、活动、主页、实体和智能体中。
+
+journal.window.settings.visible.text.facet.no.description.detail.note = 添加说明以帮助你的 journal 将“{ $facet_name }”与其他分面区分开。
+
+journal.window.settings.visible.text.facet.no.description.list.hint = 还没有说明。添加一条以帮助你的 journal 区分此分面。
+
+journal.window.settings.visible.text.facets.keep.parts.of.your.life = 分面在一个 journal 内将你生活的不同部分区分开。
+
+journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = 分面在一个 journal 内将你生活的不同部分区分开，比如工作和家，而无需两个 journal。
+
+journal.window.settings.visible.text.failed.to.load.facets = 加载分面失败。
+
+journal.window.settings.visible.text.from.now.on.after.each.recording = 从现在起，每段录下的文件处理完成后，你的 journal 都会永久删除其原始音频。你说过的话、说的时间以及说话人会保留。你的一部分话可能会被漏掉，而且无法找回。
+
+journal.window.settings.visible.text.how.long.things.wait.in.the = 内容在被抹掉前会在回收站里停留多久。已在回收站里的内容保留原有日期。
+
+journal.window.settings.visible.text.how.much.each.kind.of.screen = 每种屏幕的重要程度，以及模型查看屏幕时遵循的说明。双击一条说明即可编辑。
+
+journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } 时区标识符
+
+journal.window.settings.visible.text.identity = 身份
+
+journal.window.settings.visible.text.installed.parakeet.model.version.for.local = 已安装用于本地转写的 { $slot1 } 模型版本
+
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = 模型描述你的屏幕时遵循的说明。这些规则不适用于屏幕文字。屏幕文字会遮盖部分密码和其他机密，但可能会遗漏。双击一条规则即可编辑。
+
+journal.window.settings.visible.text.it.matches.a.face.to.a = 只有当人脸位于对方姓名旁或单独出现在对方视频画面中时，它才会把人脸与人匹配。只有当你选中某张图片后，它才会成为对方的头像。
+
+journal.window.settings.visible.text.it.runs.on.this.computer.on = 它在这台电脑上运行，处理对象是你会议录下的文件中的帧。
+
+journal.window.settings.visible.text.keeps.your.words.in.your.journal = 把你说过的话留在你的 journal 里，并排除只有其他人说话的时段。其他人的声音仍可能留存，你的一部分话也可能会被漏掉。
+
+journal.window.settings.visible.text.leave.out.other.voices.is.on = “排除其他人的声音”已开启，因此从现在起每段录下的文件处理完成后，你的 journal 都会删除其原始音频，这些设置不会改变这一点。
+
+journal.window.settings.visible.text.list.originals.for.removal.after.processing = 处理后列出待移除的原始文件
+
+journal.window.settings.visible.text.lists.original.media.ready.for.removal = 根据你的保留设置列出可以移除的原始媒体。
+
+journal.window.settings.visible.text.loading = 正在加载…
+
+journal.window.settings.visible.text.loading.settings = 正在加载设置…
+
+journal.window.settings.visible.text.loading.storage.settings = 正在加载存储空间设置…
+
+journal.window.settings.visible.text.loading.your.facets = 正在加载你的分面…
+
+journal.window.settings.visible.text.loading.your.versions = 正在加载你的版本…
+
+journal.window.settings.visible.text.local.access.is.closed = 本机访问已关闭。
+
+journal.window.settings.visible.text.local.access.is.open = 本机访问已打开。
+
+journal.window.settings.visible.text.local.speech.uses.parakeet = 本地语音识别使用 { $slot1 }。
+
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = 日志保留期限已关闭。运行日志将无限期保留。
+
+journal.window.settings.visible.text.make.an.encrypted.copy.only.you = 创建只有你能读取的加密副本
+
+journal.window.settings.visible.text.manage.original.media.retention.and.view = 管理原始媒体保留期限并查看存储空间用量。
+
+journal.window.settings.visible.text.manage.what.ai.models.your.journal = 管理你的 journal 使用哪些 AI 模型
+
+journal.window.settings.visible.text.manually.clean.up.operational.logs.older = 预览并抹掉早于你所选天数的运行日志。
+
+journal.window.settings.visible.text.measuring.storage.use.you.can.edit = 正在测量存储空间用量…运行期间你可以编辑保留设置。
+
+journal.window.settings.visible.text.muted = 已静音
+
+journal.window.settings.visible.text.network = 网络
+
+journal.window.settings.visible.text.newest.first = 最新优先
+
+journal.window.settings.visible.text.no.actions.logged = 暂无操作记录
+
+journal.window.settings.visible.text.no.activities.attached.yet = 还没有关联活动
+
+journal.window.settings.visible.text.no.activities.attached.yet.add.activities = 还没有关联活动。在下方添加活动。
+
+journal.window.settings.visible.text.no.categories = 没有类别
+
+journal.window.settings.visible.text.no.description = 没有说明
+
+journal.window.settings.visible.text.no.description.set = 未设置说明
+
+journal.window.settings.visible.text.no.description.set.variant2 = 未设置说明
+
+journal.window.settings.visible.text.no.extraction.guidance = 没有提取指引
+
+journal.window.settings.visible.text.no.facets.yet = 还没有分面。
+
+journal.window.settings.visible.text.no.icon = 无图标
+
+journal.window.settings.visible.text.no.instructions = 没有指示
+
+journal.window.settings.visible.text.no.operational.logs.to.clean.up = 没有需要清理的运行日志。
+
+journal.window.settings.visible.text.no.paired.devices = 没有已配对的设备。
+
+journal.window.settings.visible.text.no.redaction.rules.configured = 未配置遮盖规则
+
+journal.window.settings.visible.text.no.speech.left.out.today = 今天没有排除的语音
+
+journal.window.settings.visible.text.nothing.new.to.add.to.the = 列表中没有新内容可添加。
+
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = 自启动以来，这台电脑上没有任何程序在未通过浏览器的情况下连上你的 journal。
+
+journal.window.settings.visible.text.notifications = 通知
+
+journal.window.settings.visible.text.open = 打开 ›
+
+journal.window.settings.visible.text.open.the.granola.app.on.your = 在你的电脑上打开 { $slot1 } 应用。
+
+journal.window.settings.visible.text.optional = （可选）
+
+journal.window.settings.visible.text.overview = 概览
+
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 及其语音模型随 journal 一同附带，在你的电脑处理器上运行，因此无需安装。详见{ $slot2 }{ $slot3 }{ $slot4 }。
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 无法在 mac 上运行。请选择“{ $slot2 } - 本地处理”以在这台{ $slot3 }{ $slot4 }mac 上转写。
+
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } 在运行前会从{ $slot2 }{ $slot3 }{ $slot4 } 获取两个产物到此 journal 的提供商缓存中：{ $slot5 } 服务器二进制文件（{ $slot6 }）和语音模型（{ $slot9 }）。详见{ $slot7 }{ $slot8 }{ $slot10 }。安装命令：
+
+journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 在这台设备上运行。其语音模型随应用一同附带。
+
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = 个人笔记涵盖你拥有的笔记以及分享给你的笔记。在 { $slot1 } 上，可能需要管理员先允许 API 访问。
+
+journal.window.settings.visible.text.platform.default = 平台默认:
+
+journal.window.settings.visible.text.preferred.name.or.nickname.to.be = 称呼你时使用的首选名称或昵称
+
+journal.window.settings.visible.text.preview = 预览
+
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = 模板中使用的代词（主格/宾格/所有格/反身代词）
+
+journal.window.settings.visible.text.raw.media = 原始媒体
+
+journal.window.settings.visible.text.reach.your.journal.from.your.other = 从你的其他设备连上你的 journal
+
+journal.window.settings.visible.text.recent.actions.and.changes.to.this = 对此分面的近期操作和更改。
+
+journal.window.settings.visible.text.redaction.rules = 遮盖规则
+
+journal.window.settings.visible.text.results = 结果
+
+journal.window.settings.visible.text.retry = 重试
+
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = 这台主机上 { $slot1 } 的运行时偏好
+
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = 这台主机上 { $slot1 } 服务器的运行时偏好
+
+journal.window.settings.visible.text.saved = 已保存
+
+journal.window.settings.visible.text.see.in.health = 在运行状况中查看 ›
+
+journal.window.settings.visible.text.see.in.status = 在状态中查看 ›
+
+journal.window.settings.visible.text.segments = 段
+
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = 语音转文本后端与处理设置。
+
+journal.window.settings.visible.text.speech.to.text.engine.to.use = 用于转写的语音转文本引擎
+
+journal.window.settings.visible.text.storage.use.couldn.t.be.measured = 无法测量存储空间用量。你的保留设置仍然可用。{ $slot1 }
+
+journal.window.settings.visible.text.sync.and.import.plaud.material.every = 每小时同步 { $slot1 } 录音文件
+
+journal.window.settings.visible.text.system = { $slot1 }（系统）
+
+journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = 带走你的 journal 的便携副本，或将其移至另一台电脑
+
+journal.window.settings.visible.text.the.face.details.it.uses.to = 它用于区分不同人的人脸特征留在你的 journal 里，从不发送给你连接的智能体；只会发送头像。
+
+journal.window.settings.visible.text.the.words.are.saved.but.the = 你说过的话已保存，但原始音频尚未删除。你的 journal 会重试。
+
+journal.window.settings.visible.text.these.programs.reached.your.journal.without = 自启动以来，以下程序在未通过浏览器的情况下连上过你的 journal，在更新之前将无法继续使用：
+
+journal.window.settings.visible.text.things.you.delete.wait.here.until = 你删除的内容会停留在这里，直到旁边的日期后被抹掉。恢复其中一项会将其放回你的 journal。
+
+journal.window.settings.visible.text.thinking = 思考
+
+journal.window.settings.visible.text.this.computer = 这台电脑
+
+journal.window.settings.visible.text.this.device.hasn.t.reported.versions = 这台设备尚未报告版本。
+
+journal.window.settings.visible.text.this.erases.every.face.your.journal = 这会抹掉你的 journal 在会议录下的文件中找到的所有人脸、你为他人选择的头像、你关于人脸的回答，以及基于人脸生成的合并建议，包括回收站中的任何副本。此操作无法撤销。
+
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 这会在音频进入你的 journal 后运行。每段录下的文件处理完成后，你的 journal 都会删除其原始音频，包括含有你声音的部分。在你打开此设置前已处理过的音频以及现有备份不受影响。处理前创建的备份中可能仍留着原始音频。
+
+journal.window.settings.visible.text.this.setting.could.not.be.read = 无法读取此设置项。请稍后重试。
+
+journal.window.settings.visible.text.to.erase.the.face.data.your = 要永久抹掉人脸数据，请先关闭此项，再选择“抹掉人脸数据”。
+
+journal.window.settings.visible.text.try.again = 重试
+
+journal.window.settings.visible.text.turn.this.on.if.you.want = 如果你想在你的 journal 里保留原始文件的本机副本，请打开此项。
+
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = 关闭此项会停止新的读取。
+
+journal.window.settings.visible.text.unavailable = 不可用
+
+journal.window.settings.visible.text.unsupported = 不支持
+
+journal.window.settings.visible.text.use.emoji = 使用表情符号
+
+journal.window.settings.visible.text.valid = { $slot1 }✓ 有效
+
+journal.window.settings.visible.text.want.a.copy.before.trimming.original.media = 在精简原始媒体前想要留一份副本吗？
+
+journal.window.settings.visible.text.what.happens.to.the.audio = 音频的处理方式
+
+journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone 应用从你的屏幕提取的内容、精细程度，以及哪些内容会进入你的 journal。
+
+journal.window.settings.visible.text.when.no.speech.is.found.in = 当一段音频中未发现语音时，无论你为原始媒体选择了什么设置（包括按数据流改写），此设置项都会决定是保留它，还是在处理后将其列入待移除列表。在你同意之前不会删除任何内容。
+
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = 这台电脑上的其他账户和程序是否可以在没有你提供链接的情况下打开你的 journal。
+
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = 这台电脑上的其他账户和程序是否可以打开你的 journal。
+
+journal.window.settings.visible.text.you.can.change.all.of.these.later = 这些都可以稍后更改。
+
+journal.window.settings.visible.text.you.can.change.both.later = 这两项都可以稍后更改。
+
+journal.window.settings.visible.text.your.browser.your.programs.and.the = 你的浏览器、你的程序以及你连接的智能体都可以继续正常工作。作为服务、其他账户或在 WSL 中运行的程序将无法连上你的 journal。
+
+journal.window.settings.visible.text.your.choice.could.not.be.saved = 未能保存你的选择。请重试。
+
+journal.window.settings.visible.text.your.full.legal.or.formal.name = 你的法定全名或正式姓名
+
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = 你的 { $slot1 } 会议会按发生时间进入你的 journal，并附带转写和笔记。新增和编辑过的会议会在一小时内同步进来。
+
+journal.window.settings.visible.text.your.identity.information.used.in.ai = 用于 AI 模板和转写的个人身份信息。
+
+journal.window.settings.visible.text.your.journal.keeps.the.key.and = 你的 journal 会保存该密钥，且仅用于从 { $slot1 } 读取你的笔记。
+
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = 你的 journal 会在你的会议录下的文件中查找人脸，并为其中的人建议头像。是否选用图片由你决定。
+
+journal.window.settings.visible.text.your.meetings.stay.in.your.journal = 你的会议会留在你的 journal 里，不会重复导入。
+
+journal.window.settings.visible.text.your.past.meeting.recordings.are.read = 你过去的会议录下的文件在仍留在你的 journal 中时，会在后台一点一点读取。
+
+journal.window.settings.visible.text.your.people.their.names.and.your = 你的人、他们的名字以及你录下的文件都会保留。此前创建的备份中可能仍保留着人脸数据。
+
+journal.window.settings.vision.category.label.browsing = 浏览
+
+journal.window.settings.vision.category.label.calendar = 日历
+
+journal.window.settings.vision.category.label.code = 代码
+
+journal.window.settings.vision.category.label.gaming = 游戏
+
+journal.window.settings.vision.category.label.media = 媒体
+
+journal.window.settings.vision.category.label.meeting = 会议
+
+journal.window.settings.vision.category.label.messaging = 即时通讯
+
+journal.window.settings.vision.category.label.productivity = 效率
+
+journal.window.settings.vision.category.label.reading = 阅读
+
+journal.window.settings.vision.category.label.social = 社交
+
+journal.window.settings.vision.category.label.terminal = 终端
+
+journal.window.settings.vision.category.lower = 调低{ $slot1 }{ $label }
+
+journal.window.settings.vision.category.many = { $count }{ $slot1 }个类别
+
+journal.window.settings.vision.category.one = { $count }{ $slot1 }个类别
+
+journal.window.settings.vision.category.raise = 调高{ $slot1 }{ $label }
+
+journal.window.settings.vision.category.reset = 将{ $slot1 }{ $label }{ $slot2 }重置为默认
+
+journal.window.settings.vision.detail.categories.must.be.an.object = categories 必须是对象
+
+journal.window.settings.vision.detail.category.config.must.be.an.object = 类别配置必须是对象
+
+journal.window.settings.vision.detail.each.redact.rule.must.be.characters = 每条遮盖规则不得超过 200 个字符
+
+journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }的提取说明必须是字符串
+
+journal.window.settings.vision.detail.importance = { $slot1 }{ $name } 的重要程度无效:{ $slot2 }{ $importance }。必须是以下之一: { $slot3 }
+
+journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions 必须是 5 到 100 之间的整数
+
+journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 最多可包含 50 条规则
+
+journal.window.settings.vision.detail.redact.must.be.a.list.of = redact 必须是字符串列表
+
+journal.window.settings.vision.detail.unknown.category = 未知类别:{ $slot1 }{ $name }
+
+journal.window.sources.copy.empty.no.devices.are.paired.yet = 还没有已配对的设备。
+
+journal.window.sources.copy.error.this.didn.t.load = 未能加载。
+
+journal.window.sources.copy.import.import.files.from.other.apps = 从其他应用导入文件
+
+journal.window.sources.copy.manage.manage.devices = 管理设备
+
+journal.window.sources.copy.nothing.nothing.added.yet = 还没有添加任何内容
+
+journal.window.sources.copy.pair.pair.a.device = 配对设备
+
+journal.window.sources.copy.retry.try.again = 重试
+
+journal.window.sources.copy.title.sources = 来源
+
+journal.window.sources.email.attention.password.alert = Gmail 已停止接受此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。请在 Google 中创建新的应用专用密码并保存在这里以继续同步；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.attention.password.field = 新应用专用密码
+
+journal.window.sources.email.attention.password.save = 保存新密码
+
+journal.window.sources.email.attention.password.saved = 新应用专用密码已保存。
+
+journal.window.sources.email.choose.confirm = { $quantity ->
+    *[other] 导入 { $count } 封邮件
+}
+
+journal.window.sources.email.choose.estimate.gloss1 = 发送时间相近的邮件会共用一段。
+
+journal.window.sources.email.choose.estimate.gloss2.before = 较早的邮件会按从新到旧的顺序处理，排在今天的活动之后。你可以随时暂停或继续，入口在
+
+journal.window.sources.email.choose.estimate.gloss2.link = 状态
+
+journal.window.sources.email.choose.estimate.zero = 0 段较早内容 · 0 天历史 · 0 次待跟上的思考
+
+journal.window.sources.email.choose.folder.cap = Gmail 返回了一个整数邮件数，这可能反映了 IMAP 文件夹上限。如果较早的已发送邮件看起来缺失，请检查 Gmail 设置中的 "Forwarding and POP/IMAP"。
+
+journal.window.sources.email.choose.heading = 选择要导入的内容
+
+journal.window.sources.email.choose.left.out.note = 这些邮件会被自动跳过，不会保留任何邮件内容。
+
+journal.window.sources.email.choose.left.out.summary = 已自动排除 { $count } 封
+
+journal.window.sources.email.choose.range.count = { $quantity ->
+    *[other] { $count } 封邮件
+}
+
+journal.window.sources.email.choose.range.delta = { $quantity ->
+    *[other] 新增 { $count } 封邮件
+}
+
+journal.window.sources.email.choose.range.helper = 开始后，你所选类型的新发送邮件会自动同步进来。你可以稍后更改。
+
+journal.window.sources.email.choose.range.none.count = 0 封较早邮件
+
+journal.window.sources.email.choose.summary = 已扫描你邮箱中的 { $scanned } 封邮件。从 { $earliest } 到今天共有 { $eligible } 封已发送邮件可以导入，另有 { $left_out } 封已排除。
+
+journal.window.sources.email.choose.summary.no.leftout = 已扫描你邮箱中的 { $scanned } 封邮件。从 { $earliest } 到今天共有 { $eligible } 封已发送邮件可以导入。
+
+journal.window.sources.email.choose.summary.no.sent = 已扫描你邮箱中的 { $scanned } 封邮件。没有可导入的已发送邮件。
+
+journal.window.sources.email.choose.types.heading = 邮件类型
+
+journal.window.sources.email.choose.types.validation = 请至少选择一种邮件类型。
+
+journal.window.sources.email.connect.field.email = Gmail 地址
+
+journal.window.sources.email.connect.field.password = 应用专用密码
+
+journal.window.sources.email.connect.guide.heading = 创建 Google 应用专用密码
+
+journal.window.sources.email.connect.guide.step1.after = 并登录你的 Google 账户。
+
+journal.window.sources.email.connect.guide.step1.link = 打开 Google 应用专用密码页面
+
+journal.window.sources.email.connect.guide.step2 = 输入一个名称（如 "solstone"），然后选择创建。
+
+journal.window.sources.email.connect.guide.step3 = 复制 16 位密码并粘贴到下方。带有空格也可以。
+
+journal.window.sources.email.connect.help.body = Google 要求先开启两步验证才能创建应用专用密码。对于仅使用安全密钥的账户、加入高级保护的账户，以及部分由 Google Workspace 管理的工作或学校账户，Google 也会关闭应用专用密码。通过 IMAP 连接 Gmail 需要应用专用密码。
+
+journal.window.sources.email.connect.help.body.offer = Google 要求先开启两步验证才能创建应用专用密码。对于仅使用安全密钥的账户、加入高级保护的账户，以及部分由 Google Workspace 管理的工作或学校账户，Google 也会关闭应用专用密码。通过 IMAP 连接需要应用专用密码；请改用上方使用 Google 登录（高级保护和部分 Google Workspace 账户仍可能阻止第三方应用）。
+
+journal.window.sources.email.connect.help.summary = 在 Google 中找不到应用专用密码？
+
+journal.window.sources.email.connect.imap.advanced.summary = 可选服务器设置
+
+journal.window.sources.email.connect.imap.cert.fingerprint = 证书 SHA-256: { $fingerprint }
+
+journal.window.sources.email.connect.imap.cert.notice = 此本机 IMAP 服务器出示了一张默认不受信任的证书。在信任它之前，请将下方的 SHA-256 指纹与你的本机桥接程序或邮件服务器核对。
+
+journal.window.sources.email.connect.imap.cert.trust = 信任此本机证书并连接
+
+journal.window.sources.email.connect.imap.field.aliases = 你用来发信的其他地址
+
+journal.window.sources.email.connect.imap.field.email = 电子邮件地址
+
+journal.window.sources.email.connect.imap.field.host = IMAP 服务器
+
+journal.window.sources.email.connect.imap.field.password = 密码或应用专用密码
+
+journal.window.sources.email.connect.imap.field.port = 端口
+
+journal.window.sources.email.connect.imap.field.sent = 已发送文件夹名称（若未自动检测到）
+
+journal.window.sources.email.connect.imap.field.tls = 连接安全性
+
+journal.window.sources.email.connect.imap.field.username = IMAP 登录名（如与电子邮件地址不同）
+
+journal.window.sources.email.connect.imap.placeholder.aliases = 用逗号分隔的电子邮件地址
+
+journal.window.sources.email.connect.imap.placeholder.email = you@example.com
+
+journal.window.sources.email.connect.imap.placeholder.host = imap.example.com
+
+journal.window.sources.email.connect.imap.placeholder.password = 输入你的 IMAP 密码
+
+journal.window.sources.email.connect.imap.placeholder.sent = 留空以自动检测
+
+journal.window.sources.email.connect.imap.placeholder.username = 留空以使用你的电子邮件地址
+
+journal.window.sources.email.connect.imap.tls.implicit = TLS（端口 993）
+
+journal.window.sources.email.connect.imap.tls.starttls = STARTTLS（端口 143）
+
+journal.window.sources.email.connect.imap.trust.bullet1 = 你的 journal 使用只读 IMAP 命令，先扫描各邮件文件夹中的邮件头，之后只读取你选择的邮件。
+
+journal.window.sources.email.connect.imap.trust.bullet2 = 它会自动跳过草稿、垃圾箱和垃圾邮件文件夹。它会保留你写下的内容、回复所针对的那封邮件、你转发邮件的正文（每封均有大小上限）以及附件名称，还有它从你选择导入的附件中读取的内容（仅在你打开对应选项时保留原始文件）。
+
+journal.window.sources.email.connect.imap.trust.bullet3 = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。断开连接会移除你保存的密码并停止同步；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.connect.imap.trust.bullet4 = 如果你的提供商支持应用专用密码，请为你的 journal 创建一个专用密码，以便随时在邮件提供商的账户设置中撤销它。
+
+journal.window.sources.email.connect.imap.trust.surface = IMAP 密码或应用专用密码通常会授予对你邮箱的完整访问权限，包括发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、移动或删除邮件。你的 journal 直接连接你的邮件服务器，sol pbc 不参与登录和同步。
+
+journal.window.sources.email.connect.lede = 导入你写过的电子邮件，以及每封回复所针对的邮件。你的 journal 会先扫描邮箱，再让你在同步前选择要导入的内容。
+
+journal.window.sources.email.connect.placeholder.email = you@gmail.com
+
+journal.window.sources.email.connect.placeholder.password = xxxx xxxx xxxx xxxx
+
+journal.window.sources.email.connect.provider.label = 邮件提供商
+
+journal.window.sources.email.connect.provider.note = 选择 Gmail 进行引导式 Google 设置，或选择 IMAP 连接任何支持密码或应用专用密码的 IMAP 提供商。
+
+journal.window.sources.email.connect.reassurance = 扫描期间不会同步任何内容。在任何邮件导入之前，你都可以先检查扫描结果。
+
+journal.window.sources.email.connect.submit = 连接并扫描邮件头
+
+journal.window.sources.email.connect.submitting = 正在连接…
+
+journal.window.sources.email.connect.trust.bullet1 = 你的 journal 使用只读 IMAP 命令，先扫描邮件头，之后只读取你选择的邮件。
+
+journal.window.sources.email.connect.trust.bullet2 = 它会保留你写下的内容、回复所针对的那封邮件、你转发邮件的正文（每封均有大小上限）以及附件名称，还有它从你选择导入的附件中读取的内容（仅在你打开对应选项时保留原始文件）。它不保留原始邮件、完整邮件头或 HTML。
+
+journal.window.sources.email.connect.trust.bullet3 = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。断开连接会移除你的应用专用密码并停止同步；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.connect.trust.bullet4 = 你可以随时在你的 Google 账户中撤销此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。
+
+journal.window.sources.email.connect.trust.summary = 它的工作方式以及如何撤销
+
+journal.window.sources.email.connect.trust.surface = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、添加标签、移动或删除邮件。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。
+
+journal.window.sources.email.disconnect.modal.body = 这会移除你的应用专用密码并停止同步新邮件。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.disconnect.modal.title = 断开 Gmail？
+
+journal.window.sources.email.disconnected.note = { $quantity ->
+    *[other] Gmail 已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+}
+
+journal.window.sources.email.disconnected.note.none = Gmail 已断开连接。
+
+journal.window.sources.email.disconnected.reconnect = 重新连接 Gmail
+
+journal.window.sources.email.discover.action = 查找设置
+
+journal.window.sources.email.discover.checking = 正在检查…
+
+journal.window.sources.email.discover.detected = { $provider }（{ $host }:{ $port }）
+
+journal.window.sources.email.discover.error = 现在无法查找该地址的设置。你可以在下方输入你的 IMAP 服务器详细信息。
+
+journal.window.sources.email.discover.forwarder = { $provider } 只会将邮件转发到另一个邮箱，不通过 IMAP 存储邮件。请改输入实际接收邮件的电子邮件地址。
+
+journal.window.sources.email.discover.gmail.notice = { $provider } 使用引导式 Gmail 设置。
+
+journal.window.sources.email.discover.gmail.switch = 使用 Gmail 设置
+
+journal.window.sources.email.discover.help.bridge = 打开 Proton Mail Bridge 页面
+
+journal.window.sources.email.discover.help.generic = 打开提供商设置帮助
+
+journal.window.sources.email.discover.help.link = 打开 { $provider } 设置帮助
+
+journal.window.sources.email.discover.hint.aol.app.password = 请在 AOL Account Security 中创建应用专用密码。如果 AOL 提示应用专用密码不可用，请在你平时使用 AOL 的浏览器上登录后重试。
+
+journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail 需要使用 Secure Mail Key 而非常规密码。请在你的 AT&T 资料设置中创建一个并粘贴到下方。
+
+journal.window.sources.email.discover.hint.comcast.split = 部分 comcast.net 邮箱留在 Xfinity Mail，另一些已迁至 Yahoo Mail。请选择你登录的那一个。
+
+journal.window.sources.email.discover.hint.comcast.xfinity = 在 Xfinity Email 设置中打开第三方访问，然后使用你的完整 comcast.net 地址和 Xfinity 密码登录。
+
+journal.window.sources.email.discover.hint.fastmail.custom = 在下方直接通过 Fastmail 登录。如果改用应用专用密码，请在可选服务器设置的 IMAP 登录名中输入你的主 Fastmail 账户电子邮件地址。
+
+journal.window.sources.email.discover.hint.fastmail.plan = 在下方直接通过 Fastmail 登录，或使用 Fastmail 应用专用密码。Fastmail Basic 不包含第三方 IMAP。
+
+journal.window.sources.email.discover.hint.forwardemail.paid = 请使用在你的 ForwardEmail 别名设置中生成的 IMAP 密码。
+
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail 同时提供免费邮件转发和付费 IMAP 邮箱。请选择你使用的那一种。
+
+journal.window.sources.email.discover.hint.generic.app.pw = 请在你的邮件提供商安全设置中创建用于 IMAP 的应用专用密码，并粘贴到下方。
+
+journal.window.sources.email.discover.hint.gmx.webde = 请先在你的提供商邮件设置中打开 POP3 和 IMAP 访问。如果你启用了 2FA，请使用应用专用密码。
+
+journal.window.sources.email.discover.hint.icloud.app.password = 请在你的 Apple Account 设置的 Sign-In and Security 中创建应用专用密码，然后粘贴到下方。
+
+journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+ 自定义域名通过你的主 @icloud.com 地址和 Apple 应用专用密码登录 IMAP。请在下方 IMAP 登录名中输入你的主 @icloud.com 地址。
+
+journal.window.sources.email.discover.hint.imap.toggle.app.pw = 请在网页邮箱设置中打开 IMAP，并使用应用专用密码或授权码替代常规密码。
+
+journal.window.sources.email.discover.hint.infomaniak = 请在你的 Infomaniak 安全设置中创建应用专用密码并粘贴到下方。
+
+journal.window.sources.email.discover.hint.mail.com = mail.com 的 IMAP 访问需要付费的 mail.com 方案，并在设置中打开 POP3 和 IMAP。
+
+journal.window.sources.email.discover.hint.open.oauth = 在下方直接登录，或手动输入 IMAP 密码。
+
+journal.window.sources.email.discover.hint.optional.twofa = 使用你的邮箱密码；如果开启了 2FA，请在提供商设置中创建应用专用密码。
+
+journal.window.sources.email.discover.hint.paid.imap = 该提供商的 IMAP 访问需要付费邮箱。
+
+journal.window.sources.email.discover.hint.per.device = 请在你的提供商安全设置中创建单设备 IMAP 密码并粘贴到下方。
+
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail 通过这台电脑上的 Proton Mail Bridge 在本机连接（127.0.0.1:1143，使用 STARTTLS），需要付费版 Proton Mail。请将 Bridge 的 IMAP 密码粘贴到下方并信任其本机证书。免费 Proton 账户可以使用 Proton Mail Export Tool 导出邮件。
+
+journal.window.sources.email.discover.hint.titan = 如果登录被拒，请在你的 Titan 网页邮箱设置中打开第三方邮件应用。
+
+journal.window.sources.email.discover.hint.yahoo.app.password = 请在 Yahoo Account Security 中创建应用专用密码。如果 Yahoo 提示应用专用密码不可用，请在你平时使用 Yahoo 的浏览器上登录后重试。
+
+journal.window.sources.email.discover.hint.yandex = 请在 Yandex Mail 设置中打开两个 IMAP 选项，然后创建应用专用密码。Yandex 可能需要 2 到 3 小时才会使新应用专用密码生效。
+
+journal.window.sources.email.discover.hint.zoho = Zoho Mail 的 IMAP 需要 Mail Lite 或其他付费 Zoho 邮箱，并在 Zoho 设置中打开 IMAP。如果你需要较早的归档邮件，请同时打开 "Include Archived emails"；如果开启了 2FA，请使用 Zoho 应用专用密码。
+
+journal.window.sources.email.discover.manual = 未能找到 { $domain } 的自动 IMAP 设置。请在下方输入你的邮件服务器详细信息。
+
+journal.window.sources.email.discover.primary.username.note = 请在下方 IMAP 登录名字段中输入你的主 @icloud.com 地址，而不是自定义域名地址。
+
+journal.window.sources.email.discover.unsupported.hey = HEY 不提供 IMAP 访问，因此无法直接连接此邮箱。
+
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft 已停用 Outlook、Hotmail、Live 和 Microsoft 365 邮箱的 IMAP 密码。这里暂不支持 Microsoft 登录。
+
+journal.window.sources.email.discover.unsupported.rediffmail = 免费 Rediffmail 邮箱不包含 IMAP 访问。如果你使用 Rediffmail Pro，请在下方输入服务器设置。
+
+journal.window.sources.email.discover.unsupported.rogers = Rogers 已停止为第三方 IMAP 应用提供应用专用密码，因此此邮箱无法通过 IMAP 连接。
+
+journal.window.sources.email.discover.unsupported.spectrum = Spectrum 的 IMAP 服务器使用了较旧的 TLS 配置，出于安全原因你的 journal 会拒绝连接，因此无法直接连接此邮箱。
+
+journal.window.sources.email.discover.unsupported.tuta = Tuta 不提供 IMAP 访问。你可以从 Tuta 桌面应用导出邮件。
+
+journal.window.sources.email.error.action = 现在无法完成此操作。请重试。
+
+journal.window.sources.email.error.app.password.required = 该提供商要求 IMAP 使用应用专用密码，而不是常规账户密码。请在你的邮件提供商设置中创建一个后重试。
+
+journal.window.sources.email.error.auth = Gmail 未接受此电子邮件地址和应用专用密码。请检查你使用的是 16 位应用专用密码而非常规 Google 密码，然后重试。
+
+journal.window.sources.email.error.busy = 邮件扫描或同步已在运行。请稍候片刻再重试。
+
+journal.window.sources.email.error.imap = 无法通过 IMAP 读取 All Mail。请在 Gmail 设置的 Labels 下为 All Mail 打开 "Show in IMAP"，或在 IMAP 关闭时联系你的 Google Workspace 管理员，然后重试。
+
+journal.window.sources.email.error.imap.auth = 你的邮件服务器未接受此次登录。请检查地址、登录名以及密码或应用专用密码，然后重试。
+
+journal.window.sources.email.error.imap.disabled = 此邮箱的 IMAP 访问似乎处于关闭状态。请在你的邮件提供商设置中打开 IMAP，然后重试。
+
+journal.window.sources.email.error.imap.missing.email = 请输入你的电子邮件地址。
+
+journal.window.sources.email.error.imap.missing.host = 请输入你的 IMAP 服务器地址。
+
+journal.window.sources.email.error.imap.missing.password = 请输入你的 IMAP 密码或应用专用密码。
+
+journal.window.sources.email.error.imap.unreachable = 现在连不上你的邮件服务器。请检查服务器地址、端口和网络连接，然后重试。
+
+journal.window.sources.email.error.invalid.input = 请检查你输入的内容并重试。
+
+journal.window.sources.email.error.load = 无法加载电子邮件状态。请重试。
+
+journal.window.sources.email.error.missing.email = 请输入你的 Gmail 地址。
+
+journal.window.sources.email.error.missing.password = 请输入你的 16 位 Google 应用专用密码。
+
+journal.window.sources.email.error.oauth.required = 此邮件服务器只接受 OAuth 登录，不允许使用 IMAP 密码。
+
+journal.window.sources.email.error.password.expired = 你的邮箱密码已过期。请先在你的邮件提供商处更新密码，然后在此输入新密码。
+
+journal.window.sources.email.error.preview = 无法更新邮件数量。请重试。
+
+journal.window.sources.email.error.rate.limited = 你的邮件服务器要求你的 journal 降低频率。请等待几分钟后重试。
+
+journal.window.sources.email.error.sync.incomplete = 最近几次电子邮件同步在完成前停止了。你的 journal 会自行继续尝试，你也可以立即重试；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.error.tls.failed = 无法与此邮件服务器建立安全的 TLS 连接。请检查服务器地址、端口和连接安全性，然后重试。
+
+journal.window.sources.email.error.tls.untrusted = 你的本机邮件服务器出示的证书与你之前信任的不同。请断开连接并重新连接，以检查并信任新指纹。
+
+journal.window.sources.email.error.unreachable = 现在连不上 Gmail。请检查你的 journal 的网络连接后重试。
+
+journal.window.sources.email.error.web.login.required = 你的邮件提供商要求你先在网页上登录，再允许 IMAP 访问。请先在网页上登录，然后重试。
+
+journal.window.sources.email.fetch.explanation = 你的 journal 会按从新到旧的顺序获取所选邮件，并在今天的活动之后处理较早的日期。
+
+journal.window.sources.email.fetch.heading = 正在导入你选择的邮件
+
+journal.window.sources.email.fetch.progress = 已有 { $done } / { $total } 封邮件进入你的 journal
+
+journal.window.sources.email.fetch.status.link = 在状态中查看并暂停较早历史
+
+journal.window.sources.email.file.action.bring.in = 导入此文件
+
+journal.window.sources.email.file.action.download = 下载原始文件
+
+journal.window.sources.email.file.state.ambiguous = 位于邮件正文中，仅保留文件名
+
+journal.window.sources.email.file.state.decorative = 属于签名或较早邮件，仅保留文件名
+
+journal.window.sources.email.file.state.encrypted = 已加密，因此无法读取
+
+journal.window.sources.email.file.state.failed = 你的 journal 无法读取此文件
+
+journal.window.sources.email.file.state.names.only = 仅保留文件名
+
+journal.window.sources.email.file.state.over.limit = 文件过大，你的 journal 无法读取
+
+journal.window.sources.email.file.state.partial = 此文件仅能读取部分内容
+
+journal.window.sources.email.file.state.pending = 等待读取
+
+journal.window.sources.email.file.state.reader.unavailable = 在你的 journal 能读取 PDF 之前仅保留文件名
+
+journal.window.sources.email.file.state.removed = 已从你的 journal 中移除
+
+journal.window.sources.email.file.state.too.large = 文件过大，无法自动导入
+
+journal.window.sources.email.file.state.unavailable = 已不在你的邮箱中
+
+journal.window.sources.email.file.state.unsupported = 你的 journal 不读取这种文件
+
+journal.window.sources.email.files.already.synced = 以上文件中，属于已在你 journal 中邮件的
+
+journal.window.sources.email.files.confirm = 导入这些文件
+
+journal.window.sources.email.files.estimate.files = { $quantity ->
+    *[other] 约 { $count } 个文件
+}
+
+journal.window.sources.email.files.estimate.gloss = 每张图像最多消耗 1 次思考。截图和扫描版 PDF 页面由你的 journal 自行读取，不消耗思考。导入完成后，此页面会显示实际消耗量。
+
+journal.window.sources.email.files.estimate.heading = 这些文件将增加的处理量
+
+journal.window.sources.email.files.estimate.thoughts = { $quantity ->
+    *[other] 最多 { $count } 次思考
+}
+
+journal.window.sources.email.files.estimate.zero = 没有需要读取的新文件
+
+journal.window.sources.email.files.found = { $quantity ->
+    *[other] { $count } 个附件，最多 { $size }
+}
+
+journal.window.sources.email.files.found.note = 位于邮件正文中的文件，或因过大而无法自动导入的文件，都可以在对应邮件中手动导入。超出你 journal 读取上限的文件仅保留文件名。数量是在读取任何内容前根据邮件头统计的，因此实际导入的可能有所不同。
+
+journal.window.sources.email.files.heading = 附件
+
+journal.window.sources.email.files.names.too.large = 仅保留文件名：过大而无法自动导入
+
+journal.window.sources.email.files.names.uncertain = 位于邮件正文中的文件，部分可能只是装饰
+
+journal.window.sources.email.files.names.unsupported = 仅保留文件名：你的 journal 不读取的文件类型
+
+journal.window.sources.email.files.narrow.note = 已在你的 journal 中的文件会保留。尚未读取的文件将按你的新选择处理。
+
+journal.window.sources.email.files.option.both = 双方的附件
+
+journal.window.sources.email.files.option.both.desc = 同时包含你所回复的每封邮件上的附件。
+
+journal.window.sources.email.files.option.count = { $quantity ->
+    *[other] { $count } 个文件
+}
+
+journal.window.sources.email.files.option.names = 仅保留文件名
+
+journal.window.sources.email.files.option.names.desc = 每个文件的名称保留在对应邮件上。不会读取其中的任何内容。
+
+journal.window.sources.email.files.option.sent = 你发送邮件上的附件
+
+journal.window.sources.email.files.option.sent.desc = 你附加的 PDF、文本文件和图像。
+
+journal.window.sources.email.files.originals.desc = 你的 journal 始终会保留从每个文件中读取的内容。打开此项还会保留文件本身。
+
+journal.window.sources.email.files.originals.label = 同时保留原始文件
+
+journal.window.sources.email.files.originals.later = 已在你的 journal 中的文件仍只保留从中读取的内容。
+
+journal.window.sources.email.files.pdfs.deferred = 仅保留文件名：PDF，待你的 journal 能读取时再导入
+
+journal.window.sources.email.gmail.disconnect.modal.body = 这会移除你保存的 Google 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.error.denied = 已在 Google 中取消登录。请重试，或在下方使用 Google 应用专用密码。
+
+journal.window.sources.email.gmail.error.exchange = 无法完成使用 Google 登录。请重试，或在下方使用 Google 应用专用密码。
+
+journal.window.sources.email.gmail.error.expired = 此次 Google 登录尝试已过期。请重新尝试登录。
+
+journal.window.sources.email.gmail.error.network = 现在连不上 Google。请检查你的 journal 的网络连接后重试。
+
+journal.window.sources.email.gmail.error.scope = Google 返回的权限不是仅查看邮件，因此你的 journal 没有保留此次登录。请重试并允许仅查看邮件，或在下方使用 Google 应用专用密码。
+
+journal.window.sources.email.gmail.error.unavailable = 此 journal 无法保存 Google 登录。请改在下方使用 Google 应用专用密码连接。
+
+journal.window.sources.email.gmail.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或登录失效，已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.fold.provider = 如果你为你的 journal 选择了外部模型提供商，你 journal 发送给该提供商的内容受其条款约束。
+
+journal.window.sources.email.gmail.fold.revoke = 断开连接会移除你保存的 Google 登录并停止同步。你也可以随时在 Google 账户的第三方访问设置中移除 solstone；更改你的 Google 密码同样会停止此登录。
+
+journal.window.sources.email.gmail.fold.scan = 你的 journal 通过 Google 的邮件接口检查邮箱，先为邮件头建立索引，再只保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
+
+journal.window.sources.email.gmail.fold.storage.hardware = 你的 Google 登录使用运行你 journal 的电脑内置密钥封存，因此只能在该电脑上打开，并且不包含在备份中。如果你移动或恢复你的 journal，只需重新登录，已在你的 journal 中的邮件不会丢失。
+
+journal.window.sources.email.gmail.fold.storage.memory = 在运行你 journal 的电脑上，它只在运行期间保存你的 Google 登录，从不写入磁盘，因此每次重启（包括更新）后你都需要重新登录。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.fold.storage.osstore = 你的 Google 登录受操作系统为你账户提供的保护机制保存，并且不包含在备份中。如果你移动或恢复你的 journal，可能需要重新登录；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.needed.alert = 此 journal 需要重新进行 Google 登录。移动或恢复你的 journal，或者运行你 journal 的电脑重置了保存登录信息的保护机制，都可能导致此情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.needed.alert.nooffer = 此 journal 需要重新建立 Gmail 连接。移动或恢复你的 journal，或者运行你 journal 的电脑重置了保存登录信息的保护机制，都可能导致此情况。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请在下方使用 Google 应用专用密码连接。
+
+journal.window.sources.email.gmail.needed.memory.alert = 此 journal 需要重新进行 Google 登录。在运行你 journal 的电脑上，它只在运行期间保存你的 Google 登录，因此每次重启（包括更新）后都需要重新登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.needed.memory.alert.nooffer = 此 journal 需要重新建立 Gmail 连接。在运行你 journal 的电脑上，它只在运行期间保存你的 Google 登录，因此你的 journal 重启后登录便结束了。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请在下方使用 Google 应用专用密码连接。
+
+journal.window.sources.email.gmail.needed.memory.password.intro = 应用专用密码保存在你的 journal 设置中，因此在重启后仍可继续使用。你已有的邮件和选择保持不变。
+
+journal.window.sources.email.gmail.needed.memory.row = 此 journal 每次重启后都需要重新进行 Google 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请再次登录或使用应用专用密码。
+
+journal.window.sources.email.gmail.needed.memory.row.nooffer = 此 journal 需要重新建立 Gmail 连接。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请使用应用专用密码连接。
+
+journal.window.sources.email.gmail.needed.row = 此 journal 需要重新进行 Google 登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请再次登录或使用应用专用密码。
+
+journal.window.sources.email.gmail.needed.row.nooffer = 此 journal 需要重新建立 Gmail 连接。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请使用应用专用密码连接。
+
+journal.window.sources.email.gmail.password.fold.index = 你的 journal 会保存一份本机邮件头索引以保持扫描快速。在 Gmail 中删除邮件后，邮箱同步时也会将其从你的 journal 中移除；如果你断开连接或应用专用密码失效，已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.password.fold.revoke = 断开连接会移除你的应用专用密码并停止同步。你也可以随时在你的 Google 账户中撤销此应用专用密码；更改你的 Google 密码会自动撤销所有应用专用密码。
+
+journal.window.sources.email.gmail.password.fold.scan = 你的 journal 使用只读 IMAP 命令，先扫描邮件头，之后只读取你选择的邮件。
+
+journal.window.sources.email.gmail.password.fold.summary = 应用专用密码的工作方式以及如何撤销
+
+journal.window.sources.email.gmail.password.route = 改用 Google 应用专用密码
+
+journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
+
+journal.window.sources.email.gmail.reassure = 将在你的浏览器中打开 Google。在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。
+
+journal.window.sources.email.gmail.reassure.memory = 将在你的浏览器中打开 Google。在你检查扫描结果并选择要导入的内容之前，不会同步任何内容。你的 journal 每次重启后，你都需要重新登录。
+
+journal.window.sources.email.gmail.reconnect.error.account = 你登录的是 { $actual }，而不是 { $expected }。请使用 { $expected } 登录以恢复此邮箱，或先断开连接再连接另一个邮箱。
+
+journal.window.sources.email.gmail.recover.heading = 或使用 Google 应用专用密码连接
+
+journal.window.sources.email.gmail.recover.heading.nooffer = 使用 Google 应用专用密码连接
+
+journal.window.sources.email.gmail.recover.intro = 如果 Google 不允许你登录，你可以使用应用专用密码恢复同步。你已有的邮件和选择保持不变。
+
+journal.window.sources.email.gmail.recover.intro.nooffer = 你已有的邮件和选择保持不变。
+
+journal.window.sources.email.gmail.recover.saved = 已使用应用专用密码连接。
+
+journal.window.sources.email.gmail.recover.scope = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件，不过你的 journal 只读取邮件。
+
+journal.window.sources.email.gmail.recover.submit = 使用应用专用密码连接
+
+journal.window.sources.email.gmail.sign.in = 使用 Google 登录
+
+journal.window.sources.email.gmail.signin.starting = 正在打开 Google 登录…
+
+journal.window.sources.email.gmail.stopped.alert = Google 已停止此登录，因此目前没有新邮件进来。如果你更改了 Google 密码、在 Google 中移除了访问权限，或 Google 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.gmail.stopped.alert.nooffer = Google 已停止此登录，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。请在下方使用 Google 应用专用密码连接以恢复同步。
+
+journal.window.sources.email.gmail.stopped.hint = 如果你更改了 Google 密码或在 Google 中移除了访问权限，请先尝试此项。
+
+journal.window.sources.email.gmail.stopped.row = Google 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请再次登录或使用应用专用密码。
+
+journal.window.sources.email.gmail.stopped.row.nooffer = Google 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。请使用应用专用密码连接。
+
+journal.window.sources.email.gmail.stopped.signin = 再次使用 Google 登录
+
+journal.window.sources.email.gmail.switch.action = 切换为使用 Google 登录
+
+journal.window.sources.email.gmail.switch.body = 将 { $account } 从应用专用密码切换为仅查看邮件的 Google 登录。你的 journal 会移除已保存的应用专用密码，已在你的 journal 中的邮件和当前选择保持不变。你的 journal 会使用你选择的模型为你导入的邮件生成摘要。
+
+journal.window.sources.email.gmail.switch.error.account = 你登录的是 { $actual }，而不是 { $expected }。你的应用专用密码仍然有效。请使用 { $expected } 登录以切换此邮箱，或先断开连接再连接另一个邮箱。
+
+journal.window.sources.email.gmail.switch.error.denied = 已在 Google 中取消登录。你的应用专用密码仍然有效。
+
+journal.window.sources.email.gmail.switch.error.failed = 无法完成切换至 Google 登录。你的应用专用密码仍然有效。请重试。
+
+journal.window.sources.email.gmail.switch.error.scope = Google 返回的权限不是仅查看邮件，因此你的 journal 保留了你的应用专用密码。请重试并允许仅查看邮件。
+
+journal.window.sources.email.gmail.switch.heading = 切换为使用 Google 登录
+
+journal.window.sources.email.gmail.switch.receipt = 已切换为使用 Google 登录。已从你的 journal 中移除应用专用密码，你的邮件和选择保持不变。如果不再需要，你可以在 Google 中删除旧的应用专用密码。
+
+journal.window.sources.email.gmail.trust.surface = 你的 journal 仅向 Google 请求查看你的邮件和设置，从不在 Gmail 中发送、更改或删除任何内容。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。你的 journal 会使用你选择的模型为你导入的邮件生成摘要。
+
+journal.window.sources.email.imap.attention.password.alert = 你的邮件服务器已停止接受此密码。请在你的邮件提供商设置中更新或创建新密码，并保存在这里以恢复同步；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.imap.attention.password.field = 新密码
+
+journal.window.sources.email.imap.attention.password.saved = 新密码已保存。
+
+journal.window.sources.email.imap.disconnect.modal.body = 这会移除你保存的密码并停止同步新邮件。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.imap.disconnect.modal.title = 断开电子邮件？
+
+journal.window.sources.email.imap.disconnected.note = { $quantity ->
+    *[other] 电子邮件已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+}
+
+journal.window.sources.email.imap.disconnected.note.none = 电子邮件已断开连接。
+
+journal.window.sources.email.imap.disconnected.reconnect = 重新连接电子邮件
+
+journal.window.sources.email.imap.row.attention.general = 电子邮件需要处理才能恢复同步。目前没有新邮件进来。
+
+journal.window.sources.email.imap.row.attention.imap = 你的邮件服务器当前不允许 IMAP 访问。目前没有新邮件进来。
+
+journal.window.sources.email.imap.row.attention.needed = 此 journal 需要重新进行邮箱登录。目前没有新邮件进来。
+
+journal.window.sources.email.imap.row.attention.needed.memory = 此 journal 每次重启后都需要重新进行邮箱登录。目前没有新邮件进来。
+
+journal.window.sources.email.imap.row.attention.oauth = 你的邮箱登录需要续期。目前没有新邮件进来。
+
+journal.window.sources.email.imap.row.attention.password = 你的邮件服务器已停止接受此密码。目前没有新邮件进来。
+
+journal.window.sources.email.imap.row.attention.unreachable = 现在连不上你的邮件服务器。目前没有新邮件进来。
+
+journal.window.sources.email.imap.runs.modal.body = { $quantity ->
+    *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。你邮件服务器上的内容不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
+}
+
+journal.window.sources.email.imap.steady.boundary1 = 如果在你的邮件服务器上删除了已在你 journal 中的邮件，邮箱同步时会直接从你的 journal 中将其移除，不经过 journal 回收站。在服务器仍保留它时从那里恢复即可重新导入。
+
+journal.window.sources.email.imap.steady.check.started = 正在检查你的邮箱是否有新邮件。
+
+journal.window.sources.email.oauth.attention.alert = 你的邮箱登录需要续期。请再次登录以恢复同步；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.oauth.attention.signin = 再次登录
+
+journal.window.sources.email.oauth.cancel = 取消登录
+
+journal.window.sources.email.oauth.disconnect.modal.body = 这会移除你保存的登录并停止同步新邮件。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.oauth.error.callback = 该地址与此次登录尝试不匹配。请从浏览器复制完整地址后重试。
+
+journal.window.sources.email.oauth.error.denied = 已在你的邮件提供商处取消登录。
+
+journal.window.sources.email.oauth.error.exchange = 无法在你的邮件提供商处完成登录。请重试。
+
+journal.window.sources.email.oauth.error.expired = 此次登录尝试已过期。请重新尝试登录。
+
+journal.window.sources.email.oauth.error.imap = 登录成功，但你的 journal 无法通过 IMAP 连接。请检查邮件提供商处是否已打开 IMAP，然后重试。
+
+journal.window.sources.email.oauth.error.unavailable = 现在无法向此邮件提供商发起登录。请重试。
+
+journal.window.sources.email.oauth.needed.alert = 此 journal 需要重新进行邮箱登录。移动或恢复你的 journal，或者运行你 journal 的电脑重置了保存登录信息的保护机制，都可能导致此情况。请再次登录以恢复同步；已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.oauth.needed.memory.alert = 此 journal 需要重新进行邮箱登录。在运行你 journal 的电脑上，它只在运行期间保存你的邮箱登录，因此每次重启（包括更新）后都需要重新登录。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.email.oauth.open.again = 再次打开登录页面
+
+journal.window.sources.email.oauth.or.password = 或在下方使用应用专用密码或密码连接。
+
+journal.window.sources.email.oauth.paste.label = 来自你浏览器的登录地址
+
+journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... 或 app.solstone:/callback?...
+
+journal.window.sources.email.oauth.paste.submit = 完成登录
+
+journal.window.sources.email.oauth.paste.summary = 没有自动跳转回来？粘贴登录地址
+
+journal.window.sources.email.oauth.scope.disclosure = { $provider } 的登录权限涵盖读取、发送和管理邮件。你的 journal 只读取邮件，从不发送、标记已读、移动或删除邮件。你的 journal 直接连接 { $provider }，没有任何邮件或登录令牌经过 sol pbc。
+
+journal.window.sources.email.oauth.signin = 使用 { $provider } 登录
+
+journal.window.sources.email.oauth.signin.starting = 正在打开登录…
+
+journal.window.sources.email.oauth.waiting = 请在浏览器中完成使用 { $provider } 登录，然后回到这里。
+
+journal.window.sources.email.provider.auth.kind = 应用专用密码
+
+journal.window.sources.email.provider.auth.kind.offer = Google 登录或应用专用密码
+
+journal.window.sources.email.provider.gmail = Gmail
+
+journal.window.sources.email.provider.imap = IMAP
+
+journal.window.sources.email.provider.imap.kind = 任何 IMAP 服务器
+
+journal.window.sources.email.reason.auto = 自动回复
+
+journal.window.sources.email.reason.bounces = 投递报告
+
+journal.window.sources.email.reason.calendar = 日历回复
+
+journal.window.sources.email.reason.drafts = 草稿
+
+journal.window.sources.email.row.attention.general = Gmail 需要处理才能恢复同步。目前没有新邮件进来。
+
+journal.window.sources.email.row.attention.imap = Gmail 未允许你的 journal 通过 IMAP 读取 All Mail。目前没有新邮件进来。
+
+journal.window.sources.email.row.attention.incomplete = 最近几次电子邮件同步未能完成。你的 journal 会继续尝试。
+
+journal.window.sources.email.row.attention.password = Gmail 已停止接受此应用专用密码。目前没有新邮件进来。
+
+journal.window.sources.email.row.attention.unreachable = 现在连不上 Gmail。目前没有新邮件进来。
+
+journal.window.sources.email.row.bringing.in = 正在导入 { $done } / { $total } 封邮件
+
+journal.window.sources.email.row.choose = 选择要导入的内容
+
+journal.window.sources.email.row.connect = 连接电子邮件
+
+journal.window.sources.email.row.disconnected = { $quantity ->
+    *[other] 已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+}
+
+journal.window.sources.email.row.disconnected.none = 已断开连接。
+
+journal.window.sources.email.row.fix = 在电子邮件中修复
+
+journal.window.sources.email.row.follow.status = 在状态中查看较早邮件
+
+journal.window.sources.email.row.in.journal = 你的 journal 里有 { $count } 封
+
+journal.window.sources.email.row.left.out.note = 已排除的邮件不会保留任何邮件内容。
+
+journal.window.sources.email.row.left.out.summary = 已排除 { $count } 封
+
+journal.window.sources.email.row.manage = 管理电子邮件
+
+journal.window.sources.email.row.open = 打开电子邮件
+
+journal.window.sources.email.row.ready = 连接邮箱以导入你发送的邮件。
+
+journal.window.sources.email.row.reconnect = 重新连接电子邮件
+
+journal.window.sources.email.row.scan.done = { $quantity ->
+    *[other] 扫描完成。共有 { $count } 封已发送邮件可供选择。
+}
+
+journal.window.sources.email.row.scanning = 正在扫描邮件头：{ $checked } / { $total } 封邮件。尚未读取任何邮件正文。
+
+journal.window.sources.email.row.scanning.empty = 正在扫描邮件头。尚未读取任何邮件正文。
+
+journal.window.sources.email.runs.modal.body = { $quantity ->
+    *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。Gmail 中不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
+}
+
+journal.window.sources.email.runs.modal.confirm = { $quantity ->
+    *[other] 将 { $count } 封邮件移到回收站
+}
+
+journal.window.sources.email.runs.modal.title = 将此次同步的邮件移到回收站？
+
+journal.window.sources.email.runs.move.to.trash = 移到回收站
+
+journal.window.sources.email.runs.receipt.moved = { $quantity ->
+    *[other] 已将 { $count } 封邮件移到回收站。
+}
+
+journal.window.sources.email.runs.receipt.open.trash = 打开回收站
+
+journal.window.sources.email.runs.receipt.recover = 恢复
+
+journal.window.sources.email.runs.receipt.recover.failed = 无法在此恢复这些邮件。请打开回收站重试。
+
+journal.window.sources.email.runs.receipt.recovered = 已从回收站恢复邮件。
+
+journal.window.sources.email.runs.summary = 过往同步
+
+journal.window.sources.email.scan.cancel = 取消扫描
+
+journal.window.sources.email.scan.heading = 正在扫描你的邮箱邮件头
+
+journal.window.sources.email.scan.paused.notice = 扫描已在 { $checked } / { $total } 封邮件处暂停。已扫描的结果已保存。
+
+journal.window.sources.email.scan.progress = 已检查 { $checked } / { $total } 封邮件
+
+journal.window.sources.email.scan.reassurance = 扫描运行时你可以离开此页面。在你回来并做出选择之前，不会同步任何内容。
+
+journal.window.sources.email.scan.resume = 继续扫描
+
+journal.window.sources.email.scan.stat.bodies = 已读取邮件正文
+
+journal.window.sources.email.scan.stat.earliest = 目前已找到的最早发送邮件
+
+journal.window.sources.email.scan.stat.sent = 目前已找到的已发送邮件
+
+journal.window.sources.email.steady.action.change = 更改要导入的内容
+
+journal.window.sources.email.steady.action.check = 立即检查
+
+journal.window.sources.email.steady.action.password = 使用新密码
+
+journal.window.sources.email.steady.boundary.fold.body = 如果你在邮箱中删除了一封你回复过的邮件，你的回复仍会保留，只是不再附带已删除的那封邮件。仅属于已删除邮件的附件会随之移除。
+
+journal.window.sources.email.steady.boundary.fold.summary = 回复和附件会怎样
+
+journal.window.sources.email.steady.boundary1 = 如果在 Gmail 中删除了已在你 journal 中的邮件，邮箱同步时会直接从你的 journal 中将其移除，不经过 journal 回收站。在 Gmail 仍保留它时从那里恢复即可重新导入。
+
+journal.window.sources.email.steady.boundary2 = 你在你的 journal 内删除的邮件会进入 journal 回收站，不会在后续同步中再次出现。
+
+journal.window.sources.email.steady.boundary3 = 要将邮件移到回收站，请在转写中打开它并删除。
+
+journal.window.sources.email.steady.check.started = 正在检查 Gmail 是否有新邮件。
+
+journal.window.sources.email.steady.fact.choice = 选项
+
+journal.window.sources.email.steady.fact.connected = 连接方式
+
+journal.window.sources.email.steady.fact.connected.google = 使用 Google 登录
+
+journal.window.sources.email.steady.fact.connected.google.sub = 仅查看邮件权限
+
+journal.window.sources.email.steady.fact.connected.password = 应用专用密码
+
+journal.window.sources.email.steady.fact.connected.password.sub = 完整 Google 账户访问权限（你的 journal 只读取）
+
+journal.window.sources.email.steady.fact.deleted = 你已删除
+
+journal.window.sources.email.steady.fact.files = 附件
+
+journal.window.sources.email.steady.fact.files.history = 较早邮件上的附件
+
+journal.window.sources.email.steady.fact.files.history.sub = 最新优先，排在今天的活动之后
+
+journal.window.sources.email.steady.fact.files.history.value = 已检查 { $done } / { $total } 封邮件
+
+journal.window.sources.email.steady.fact.files.originals.kept = 保留原始文件
+
+journal.window.sources.email.steady.fact.files.originals.not.kept = 不保留原始文件
+
+journal.window.sources.email.steady.fact.files.thoughts = 文件所用思考
+
+journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
+    *[other] 比预估少 { $count } 次
+}
+
+journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
+    *[other] 比预估多 { $count } 次
+}
+
+journal.window.sources.email.steady.fact.files.thoughts.same = 与预估一致
+
+journal.window.sources.email.steady.fact.files.thoughts.value = 已用 { $actual } 次 · 预估 { $estimated } 次
+
+journal.window.sources.email.steady.fact.in.journal = 在你的 journal 里
+
+journal.window.sources.email.steady.fact.last.added = 上次添加
+
+journal.window.sources.email.steady.fact.last.checked = 上次检查
+
+journal.window.sources.email.steady.fact.left.out = 已排除
+
+journal.window.sources.email.steady.fact.outside = 超出你的选择范围
+
+journal.window.sources.email.steady.fact.outside.none = 早于开始时间
+
+journal.window.sources.email.steady.fact.outside.one.year = 早于过去一年
+
+journal.window.sources.email.steady.fact.outside.six.months = 早于过去 6 个月
+
+journal.window.sources.email.steady.fact.outside.thirty.days = 早于过去 30 天
+
+journal.window.sources.email.steady.fact.sent = 找到的已发送邮件
+
+journal.window.sources.email.steady.fact.sent.span = { $earliest } 至今天
+
+journal.window.sources.email.title = 电子邮件
+
+journal.window.sources.email.type.forwards = 转发
+
+journal.window.sources.email.type.forwards.desc = 你转发的邮件，包含你的附言和被转发的正文。
+
+journal.window.sources.email.type.new = 新邮件
+
+journal.window.sources.email.type.new.desc = 你发起的邮件，包含主题。
+
+journal.window.sources.email.type.replies = 回复
+
+journal.window.sources.email.type.replies.desc = 你回复他人的邮件，并在你的回复旁附上所回复的那封邮件。
+
+journal.window.sources.email.widen.confirm = { $quantity ->
+    *[other] 再导入 { $count } 封邮件
+}
+
+journal.window.sources.email.widen.heading = 更改要导入的内容
+
+journal.window.sources.email.widen.intro = 你可以将时间范围向前扩大，或更改要导入的邮件类型。已在你的 journal 中的邮件不会重复导入。
+
+journal.window.sources.email.widen.untick.note = 取消勾选某一类型会停止导入该类型的后续邮件。已在你的 journal 中的邮件会保留。
+
+journal.window.sources.folders.attention = 在 { $device } 上打开 solstone 应用以修复此文件夹。
+
+journal.window.sources.folders.backfill.link = 正在导入较早的文件 · 在状态中查看进度
+
+journal.window.sources.folders.heading = 文件夹
+
+journal.window.sources.folders.items = { $quantity ->
+    *[other] { $count } 项
+}
+
+journal.window.sources.folders.kind.documents = 文档
+
+journal.window.sources.folders.kind.notes = 笔记
+
+journal.window.sources.folders.kind.other = 其他文件
+
+journal.window.sources.folders.kind.photos = 照片
+
+journal.window.sources.folders.kind.screenshots = 截图
+
+journal.window.sources.folders.kind.transcripts = 转写
+
+journal.window.sources.folders.lede = 每个文件夹都在其所在设备的 solstone 应用中设置。
+
+journal.window.sources.folders.segments = { $quantity ->
+    *[other] { $count } 段
+}
+
+journal.window.sources.lede.when.your.devices.last.added.something = 你的设备上次向你的 journal 添加内容的时间。
+
+journal.window.sources.months.label.april = 4月
+
+journal.window.sources.months.label.august = 8月
+
+journal.window.sources.months.label.december = 12月
+
+journal.window.sources.months.label.february = 2月
+
+journal.window.sources.months.label.january = 1月
+
+journal.window.sources.months.label.july = 7月
+
+journal.window.sources.months.label.june = 6月
+
+journal.window.sources.months.label.march = 3月
+
+journal.window.sources.months.label.may = 5月
+
+journal.window.sources.months.label.november = 11月
+
+journal.window.sources.months.label.october = 10月
+
+journal.window.sources.months.label.september = 9月
+
+journal.window.sources.photos.action.pause = 暂停
+
+journal.window.sources.photos.action.resume = 继续
+
+journal.window.sources.photos.action.turn.off = 关闭照片
+
+journal.window.sources.photos.action.widen = 扩大范围
+
+journal.window.sources.photos.attention.access = { $device } 上的照片权限受限或已关闭，因此无法导入新照片。请在 { $device } 的“设置”中允许完全访问。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.attention.access.nodevice = 你的 iphone 或 ipad 上的照片权限受限或已关闭，因此无法导入新照片。请在你的 iphone 或 ipad 的“设置”中允许完全访问。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.attention.album = 你的 journal 无法确认哪些照片是你在 { $device } 上拍摄的，因此已停止照片同步以免遗漏你的照片。请检查是否有 solstone 更新。
+
+journal.window.sources.photos.attention.album.nodevice = 你的 journal 无法确认哪些照片是你拍摄的，因此已停止照片同步以免遗漏你的照片。请检查是否有 solstone 更新。
+
+journal.window.sources.photos.attention.restricted = { $device } 上的照片权限已被设备限制关闭，因此无法导入新照片。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.attention.restricted.nodevice = 你的 iphone 或 ipad 上的照片权限已被设备限制关闭，因此无法导入新照片。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.boundary.stays = 如果你在“照片”中删除了某张照片，已在你的 journal 中的该照片仍会保留。
+
+journal.window.sources.photos.bringing.heading = 正在导入你选择的照片
+
+journal.window.sources.photos.bringing.honesty = 照片会在 solstone 应用打开时送到你的 journal，因此大批照片会随着你打开应用陆续到达。
+
+journal.window.sources.photos.bringing.icloud = { $quantity ->
+    *[other] { $device } 上有 { $count } 张照片正在等待从 iCloud 下载。
+}
+
+journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
+    *[other] 有 { $count } 张照片正在等待从 iCloud 下载。
+}
+
+journal.window.sources.photos.bringing.offline = { $quantity ->
+    *[other] 正在等待 { $device } 重新连接。那里还有 { $waiting } 张照片在等待。
+}
+
+journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
+    *[other] 正在等待你的设备重新连接。那里还有 { $waiting } 张照片在等待。
+}
+
+journal.window.sources.photos.bringing.pause.caption = 暂停后会停止向 { $device } 请求照片，直到你继续。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.bringing.pause.caption.nodevice = 暂停后会停止向你的 iphone 或 ipad 请求照片，直到你继续。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.bringing.progress = { $quantity ->
+    *[other] 已检查来自 { $device } 的 { $done } / { $total } 张照片。
+}
+
+journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
+    *[other] 已检查 { $done } / { $total } 张照片。
+}
+
+journal.window.sources.photos.bringing.status.active = 较早日期的处理会排在近期日期之后运行。
+
+journal.window.sources.photos.bringing.status.active.link = 在状态中查看或暂停较早历史
+
+journal.window.sources.photos.bringing.status.paused = 较早历史的处理已在状态中暂停。来自 { $device } 的照片到达时仍会被描述；较早的日期会等待处理。
+
+journal.window.sources.photos.bringing.status.paused.link = 打开状态
+
+journal.window.sources.photos.bringing.status.paused.nodevice = 较早历史的处理已在状态中暂停。到达的照片仍会被描述；较早的日期会等待处理。
+
+journal.window.sources.photos.choose.confirm = { $quantity ->
+    *[other] 导入 { $count } 张照片
+}
+
+journal.window.sources.photos.choose.heading = 选择要导入的内容
+
+journal.window.sources.photos.choose.range.count = { $quantity ->
+    *[other] { $count } 张照片
+}
+
+journal.window.sources.photos.choose.range.helper = 开始后，符合条件的新照片会在你打开 solstone 应用时导入。你可以稍后扩大此范围。
+
+journal.window.sources.photos.choose.range.none.count = 0 张较早照片
+
+journal.window.sources.photos.choose.rules = 你的 journal 会挑选你拍摄的照片、你标记过的照片（如收藏、编辑过或加入自有相簿的照片），以及在开启头像建议时，他人在你所在时刻附近拍摄且包含你 journal 从会议中认出的人的照片。原始文件留在你的照片图库中；你的 journal 只会从你选择的范围内请求小尺寸副本。
+
+journal.window.sources.photos.choose.summary = 已在 { $device } 上扫描了追溯至 { $earliest } 的 { $total } 项内容。在你选择之前不会导入任何照片。
+
+journal.window.sources.photos.choose.summary.bare = 扫描完成。在你选择之前不会导入任何照片。
+
+journal.window.sources.photos.choose.summary.nodevice = 已扫描追溯至 { $earliest } 的 { $total } 项内容。在你选择之前不会导入任何照片。
+
+journal.window.sources.photos.choose.summary.noearliest = 已在 { $device } 上扫描了 { $total } 项内容。在你选择之前不会导入任何照片。
+
+journal.window.sources.photos.devices.multi = { $devices } · 自动跳过重复项
+
+journal.window.sources.photos.error.action = 未能完成操作。请重试。
+
+journal.window.sources.photos.error.load = 未能加载。
+
+journal.window.sources.photos.estimate.gloss1 = 每张照片会被描述一次，以便你搜索。
+
+journal.window.sources.photos.estimate.gloss2.after = 。
+
+journal.window.sources.photos.estimate.gloss2.before = 较早的日期会按从新到旧的顺序处理，排在近期日期之后。你可以随时暂停或继续较早历史，入口在
+
+journal.window.sources.photos.estimate.gloss2.link = 状态
+
+journal.window.sources.photos.estimate.more.photos = { $quantity ->
+    *[other] 新增 { $count } 张照片
+}
+
+journal.window.sources.photos.estimate.no.thinking = 思考尚未设置。你的照片仍可立即导入，并等待描述。
+
+journal.window.sources.photos.estimate.photos = { $quantity ->
+    *[other] { $count } 张照片
+}
+
+journal.window.sources.photos.estimate.zero.days = 0 天历史
+
+journal.window.sources.photos.estimate.zero.photos = 0 张较早照片
+
+journal.window.sources.photos.estimate.zero.thoughts = 0 次待跟上的思考
+
+journal.window.sources.photos.fact.device = 设备
+
+journal.window.sources.photos.fact.devices = 设备
+
+journal.window.sources.photos.fact.in.journal = 在你的 journal 里
+
+journal.window.sources.photos.fact.in.journal.value = { $quantity ->
+    *[other] { $count } 张照片
+}
+
+journal.window.sources.photos.fact.last.added = 上次添加照片
+
+journal.window.sources.photos.fact.last.scan = 上次扫描图库
+
+journal.window.sources.photos.fact.range = 范围
+
+journal.window.sources.photos.fact.range.since = { $start } 至今天
+
+journal.window.sources.photos.fact.range.today = 自开始起
+
+journal.window.sources.photos.fact.trashed = 你已移到回收站
+
+journal.window.sources.photos.leftout.choose.summary = { $quantity ->
+    *[other] 在{ $range }内已排除 { $count } 项
+}
+
+journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
+    *[other] 整个图库中已排除 { $count } 项
+}
+
+journal.window.sources.photos.leftout.none.body.faces = 以下内容会自动排除：视频、截图、近似重复照片、密集时刻中的多余拍摄，以及未经你标记且在你所在时刻附近不包含你 journal 从会议中认出的人的已保存或共享图像。
+
+journal.window.sources.photos.leftout.none.body.nofaces = 以下内容会自动排除：视频、截图、近似重复照片、密集时刻中的多余拍摄，以及未经你标记的已保存或共享图像。
+
+journal.window.sources.photos.leftout.none.footer = 已隐藏的照片绝不会被读取。任何被排除的内容都不会保留照片内容。
+
+journal.window.sources.photos.leftout.none.summary = 自动排除的内容
+
+journal.window.sources.photos.leftout.note.choose.faces = 已保存和共享的图像：未经你标记的已保存或共享图像（你所在时刻附近的图像会在开始后进行检查，仅当其中包含你 journal 从会议中认出的人时才保留）。截图：截图有自己的来源。已隐藏的照片绝不会被读取。任何被排除的内容都不会保留照片内容。
+
+journal.window.sources.photos.leftout.note.choose.nofaces = 已保存和共享的图像：未经你标记的已保存或共享图像。截图：截图有自己的来源。已隐藏的照片绝不会被读取。任何被排除的内容都不会保留照片内容。
+
+journal.window.sources.photos.leftout.note.steady.faces = 已保存和共享的图像：未经你标记且在你所在时刻附近不包含你 journal 从会议中认出的人的已保存或共享图像。截图：截图有自己的来源。作为杂项排除：描述时排除的模糊、误拍或空白画面。任何被排除的内容都不会保留照片内容。已隐藏的照片绝不会被读取。
+
+journal.window.sources.photos.leftout.note.steady.nofaces = 已保存和共享的图像：未经你标记的已保存或共享图像。截图：截图有自己的来源。作为杂项排除：描述时排除的模糊、误拍或空白画面。任何被排除的内容都不会保留照片内容。已隐藏的照片绝不会被读取。
+
+journal.window.sources.photos.leftout.steady.summary = { $quantity ->
+    *[other] 已排除 { $count } 项
+}
+
+journal.window.sources.photos.off.note.none = 照片已关闭，已扫描的图库详细信息已移除。
+
+journal.window.sources.photos.off.note.stay = { $quantity ->
+    *[other] 照片已关闭，已扫描的图库详细信息已移除。已在你的 journal 中的 { $count } 张照片会保留。
+}
+
+journal.window.sources.photos.off.reentry = 要重新打开它，请在 { $device } 的 solstone 应用中打开照片。
+
+journal.window.sources.photos.off.reentry.nodevice = 要重新打开它，请在你的 iphone 或 ipad 的 solstone 应用中打开照片。
+
+journal.window.sources.photos.paused.backfill = { $quantity ->
+    *[other] 已在检查 { $done } / { $total } 张照片时暂停。在你继续之前，不会导入更多照片。
+}
+
+journal.window.sources.photos.paused.heading = 照片同步已暂停
+
+journal.window.sources.photos.paused.steady = 暂停期间不会导入新照片。已在你的 journal 中的照片会保留。
+
+journal.window.sources.photos.picker.bar.clear = 清除
+
+journal.window.sources.photos.picker.bar.empty = 选择照片以将其移到回收站。
+
+journal.window.sources.photos.picker.bar.move = { $quantity ->
+    *[other] 将 { $count } 张照片移到回收站
+}
+
+journal.window.sources.photos.picker.bar.selected = 已选择 { $count } 张
+
+journal.window.sources.photos.picker.empty = 这个月没有照片。
+
+journal.window.sources.photos.picker.heading = 你的 journal 中的照片
+
+journal.window.sources.photos.picker.intro = 选择一张或多张照片将其移到你的 journal 回收站中。你也可以在转写中从某张照片所属的日期将其删除。
+
+journal.window.sources.photos.picker.load.more = 加载更多
+
+journal.window.sources.photos.picker.month.all = 全部月份
+
+journal.window.sources.photos.picker.month.label = 月份
+
+journal.window.sources.photos.picker.open.day = 打开该日
+
+journal.window.sources.photos.picker.select.aria = 选择来自 { $when } 的照片
+
+journal.window.sources.photos.ready.lede = 在你的 iphone 或 ipad 的 solstone 应用中打开照片以扫描你的图库。在你回到这里并选择追溯范围之前，不会导入任何照片。
+
+journal.window.sources.photos.ready.note = 原始文件留在你的照片图库中，已隐藏的照片绝不会被读取。
+
+journal.window.sources.photos.reason.busy.moments = 密集时刻中的多余拍摄
+
+journal.window.sources.photos.reason.near.duplicates = 近似重复照片
+
+journal.window.sources.photos.reason.noise = 作为杂项排除
+
+journal.window.sources.photos.reason.saved.shared = 已保存和共享的图像
+
+journal.window.sources.photos.reason.screenshots = 截图
+
+journal.window.sources.photos.reason.videos = 视频
+
+journal.window.sources.photos.row.attention.access = { $device } 上的照片权限受限或已关闭。目前没有新照片进来。
+
+journal.window.sources.photos.row.attention.access.nodevice = 你的 iphone 或 ipad 上的照片权限受限或已关闭。目前没有新照片进来。
+
+journal.window.sources.photos.row.attention.album = 你的 journal 无法确认哪些照片是你拍摄的，因此照片同步已停止。请检查是否有 solstone 更新。
+
+journal.window.sources.photos.row.bringing.in = { $quantity ->
+    *[other] 已检查 { $done } / { $total } 张照片
+}
+
+journal.window.sources.photos.row.choose = 选择要导入的内容
+
+journal.window.sources.photos.row.follow.status = 在状态中查看较早日期
+
+journal.window.sources.photos.row.in.journal = { $quantity ->
+    *[other] 你的 journal 里有 { $count } 张照片
+}
+
+journal.window.sources.photos.row.last.scan = 上次扫描于 { $when }
+
+journal.window.sources.photos.row.left.out.note = 任何被排除的内容都不会保留照片内容。
+
+journal.window.sources.photos.row.left.out.summary = 已排除 { $count } 项
+
+journal.window.sources.photos.row.manage = 管理照片
+
+journal.window.sources.photos.row.off.none = 已关闭。
+
+journal.window.sources.photos.row.off.stay = { $quantity ->
+    *[other] 已关闭。已在你的 journal 中的 { $count } 张照片会保留。
+}
+
+journal.window.sources.photos.row.open = 打开照片
+
+journal.window.sources.photos.row.paused.backfill = { $quantity ->
+    *[other] 已在检查 { $done } / { $total } 张照片时暂停。目前没有更多照片进来。
+}
+
+journal.window.sources.photos.row.paused.steady = 已暂停。目前没有新照片进来。
+
+journal.window.sources.photos.row.ready = 在你的 iphone 或 ipad 的 solstone 应用中打开照片以扫描你的图库。
+
+journal.window.sources.photos.row.ready.device = 在你的 { $device_kind } 的 solstone 应用中打开照片以扫描你的图库。
+
+journal.window.sources.photos.row.scan.done = { $quantity ->
+    *[other] 扫描完成。过去一年有 { $count } 张照片可供导入。请选择要导入的内容。
+}
+
+journal.window.sources.photos.row.scan.done.generic = 扫描完成。请选择要导入的内容。
+
+journal.window.sources.photos.row.scan.paused = 扫描已在 { $checked } / { $total } 项处暂停。请重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
+
+journal.window.sources.photos.row.scan.paused.nodevice = 扫描已在 { $checked } / { $total } 项处暂停。请重新打开你的 iphone 或 ipad 上的 solstone 应用以再次扫描你的图库。
+
+journal.window.sources.photos.row.scanning = 正在扫描你的图库：已检查 { $checked } / { $total } 项。尚未导入任何照片。
+
+journal.window.sources.photos.row.scanning.empty = 正在扫描你的图库。尚未导入任何照片。
+
+journal.window.sources.photos.row.scanning.rescan = 正在扫描你的图库：已检查 { $checked } / { $total } 项。
+
+journal.window.sources.photos.row.scanning.rescan.empty = 正在扫描你的图库。
+
+journal.window.sources.photos.scan.heading = 正在扫描你的照片图库
+
+journal.window.sources.photos.scan.note = 已隐藏的照片绝不会被读取。扫描运行时你可以离开此页面。在你回来并做出选择之前，不会导入任何照片。
+
+journal.window.sources.photos.scan.note.rescan = 已隐藏的照片绝不会被读取。扫描运行时你可以离开此页面。
+
+journal.window.sources.photos.scan.paused = 扫描已在 { $checked } / { $total } 项处暂停。请重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
+
+journal.window.sources.photos.scan.paused.empty = 扫描已暂停。请重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
+
+journal.window.sources.photos.scan.paused.empty.nodevice = 扫描已暂停。请重新打开你的 iphone 或 ipad 上的 solstone 应用以再次扫描你的图库。
+
+journal.window.sources.photos.scan.paused.nodevice = 扫描已在 { $checked } / { $total } 项处暂停。请重新打开你的 iphone 或 ipad 上的 solstone 应用以再次扫描你的图库。
+
+journal.window.sources.photos.scan.progress = 已在 { $device } 上检查 { $checked } / { $total } 项
+
+journal.window.sources.photos.scan.progress.empty = 正在 { $device } 上扫描你的照片图库
+
+journal.window.sources.photos.scan.progress.empty.nodevice = 正在扫描你的照片图库
+
+journal.window.sources.photos.scan.progress.nodevice = 已检查 { $checked } / { $total } 项
+
+journal.window.sources.photos.scan.stat.brought = 目前已导入的照片
+
+journal.window.sources.photos.scan.stat.brought.zero = 0（仅详细信息）
+
+journal.window.sources.photos.scan.stat.checked = 已检查的项
+
+journal.window.sources.photos.scan.stat.earliest = 目前已检查的最早一项
+
+journal.window.sources.photos.title = 照片
+
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+    *[other] 这些照片现在会离开你的 journal 并停留在回收站中，之后被抹掉。在此之前你可以恢复它们。这会移走每张照片、它的分析结果以及它的位置（如果有）。由它们生成的活动会立即去掉它们，对应天和周的文字总结也会移出搜索。之后你的 journal 会用你选择的思考方式，根据留下的内容重新写出这些总结。你照管的实体会保留，而你的 journal 为它们写下的内容仍可能提到这些照片。你的照片图库不会有任何更改。已删除的照片不会在后续同步中再次出现。
+}
+
+journal.window.sources.photos.trash.modal.confirm = 移到回收站
+
+journal.window.sources.photos.trash.modal.title = { $quantity ->
+    *[other] 将 { $count } 张照片移到回收站？
+}
+
+journal.window.sources.photos.trash.receipt = { $quantity ->
+    *[other] 已将 { $count } 张照片移到回收站。
+}
+
+journal.window.sources.photos.trash.receipt.open = 打开回收站
+
+journal.window.sources.photos.turnoff.modal.body = 这会停止从 { $device } 同步，并移除已扫描的图库详细信息（照片时间、地点和排除数量）。已在你的 journal 中的照片会保留，你的照片图库不会有任何更改。
+
+journal.window.sources.photos.turnoff.modal.body.nodevice = 这会停止同步照片，并移除已扫描的图库详细信息（照片时间、地点和排除数量）。已在你的 journal 中的照片会保留，你的照片图库不会有任何更改。
+
+journal.window.sources.photos.turnoff.modal.title = 关闭照片？
+
+journal.window.sources.photos.unavailable.lede = 此 journal 未启用照片功能。
+
+journal.window.sources.photos.widen.confirm = { $quantity ->
+    *[other] 再导入 { $count } 张照片
+}
+
+journal.window.sources.photos.widen.delta = { $quantity ->
+    *[other] 新增 { $count } 张照片
+}
+
+journal.window.sources.photos.widen.estimate.gloss = 每张照片会被描述一次，以便你搜索。较早的日期会按从新到旧的顺序处理，排在近期日期之后。
+
+journal.window.sources.photos.widen.estimate.heading = 新增范围将处理的内容
+
+journal.window.sources.photos.widen.heading = 扩大追溯范围
+
+journal.window.sources.photos.widen.intro = 在你的图库中向更早的时间追溯。已在你的 journal 中的照片不会重复导入。
+
+journal.window.sources.photos.widen.total = 共 { $count } 张
+
+journal.window.sources.selective.action.cancel = 取消
+
+journal.window.sources.selective.action.disconnect = 断开连接
+
+journal.window.sources.selective.action.hide = 隐藏
+
+journal.window.sources.selective.action.save.choice = 保存选择
+
+journal.window.sources.selective.action.show = 显示
+
+journal.window.sources.selective.action.start.from.today = 从今天开始
+
+journal.window.sources.selective.action.try.again = 重试
+
+journal.window.sources.selective.back.sources = 来源
+
+journal.window.sources.selective.estimate.days = { $quantity ->
+    *[other] { $count } 天
+}
+
+journal.window.sources.selective.estimate.delta.heading = 新增选择将处理的内容
+
+journal.window.sources.selective.estimate.heading = 此选择将处理的内容
+
+journal.window.sources.selective.estimate.more.days = { $quantity ->
+    *[other] 新增 { $count } 天
+}
+
+journal.window.sources.selective.estimate.new.segments = { $quantity ->
+    *[other] 约 { $count } 个新段
+}
+
+journal.window.sources.selective.estimate.segments = { $quantity ->
+    *[other] 约 { $count } 段
+}
+
+journal.window.sources.selective.estimate.thoughts = { $quantity ->
+    *[other] 约 { $count } 次思考
+}
+
+journal.window.sources.selective.range.all = 全部内容
+
+journal.window.sources.selective.range.all.since = 自 { $month } 起
+
+journal.window.sources.selective.range.already.brought.in = 已导入
+
+journal.window.sources.selective.range.heading = 今天之前的内容
+
+journal.window.sources.selective.range.none = 不导入今天之前的内容
+
+journal.window.sources.selective.range.one.year = 过去一年
+
+journal.window.sources.selective.range.six.months = 过去 6 个月
+
+journal.window.sources.selective.range.thirty.days = 过去 30 天
+
+journal.window.sources.selective.state.needs.attention = 需要处理
+
+journal.window.sources.selective.state.off = 关
+
+journal.window.sources.selective.state.on = 开
+
+journal.window.sources.selective.state.paused = 已暂停
+
+journal.window.sources.selective.state.ready = 可以开始设置了
+
+journal.window.sources.selective.state.setting.up = 正在设置
+
+journal.window.sources.selective.state.unavailable = 不可用
+
+journal.window.sources.source.or.date.unit.label.audio = 音频
+
+journal.window.sources.source.or.date.unit.label.browsers = 浏览器
+
+journal.window.sources.source.or.date.unit.label.calendar = 日历
+
+journal.window.sources.source.or.date.unit.label.camera = 相机
+
+journal.window.sources.source.or.date.unit.label.folders = 文件夹
+
+journal.window.sources.source.or.date.unit.label.location = 位置
+
+journal.window.sources.source.or.date.unit.label.obsidian = Obsidian
+
+journal.window.sources.source.or.date.unit.label.photos = 照片
+
+journal.window.sources.source.or.date.unit.label.screen = 屏幕
+
+journal.window.sources.source.or.date.unit.label.screenshots = 截图
+
+journal.window.sources.source.or.date.unit.label.terminal = 终端
+
+journal.window.sources.source.or.date.unit.label.watch = 手表
+
+journal.window.sources.switcher.aria.label = 来源和导入
+
+journal.window.sources.switcher.lede = 你的设备和同步服务上次向你的 journal 添加内容的时间。
+
+journal.window.sources.switcher.tab.imports = 导入
+
+journal.window.sources.syncs.empty.hint = { $plaud } 和 { $granola } 在设置中连接后会显示在这里。
+
+journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }、{ $granola } 和 { $garmin } 在设置中连接后会显示在这里。
+
+journal.window.sources.syncs.garmin.expiring = 密钥即将过期
+
+journal.window.sources.syncs.heading = 同步
+
+journal.window.sources.syncs.last.added = 上次添加于 { $when }
+
+journal.window.sources.syncs.last.checked = 上次检查于 { $when }
+
+journal.window.sources.syncs.manage = 在设置中管理同步
+
+journal.window.sources.syncs.provider.garmin = { $provider }
+
+journal.window.sources.syncs.provider.granola = { $provider }
+
+journal.window.sources.syncs.provider.plaud = { $provider }
+
+journal.window.sources.syncs.state.paused = 每小时同步已关闭
+
+journal.window.sources.syncs.state.syncing = 正在同步
+
+journal.window.sources.syncs.unavailable = 无法加载状态
+
+journal.window.support.report.automatic.disclosure = journal 不会自行发送报告，也不会自行在支持服务中为你登记。
+
+journal.window.support.report.open = 提交报告
+
+journal.window.support.report.review.disclosure = 在这里提交报告，或使用任意错误旁的“报告此问题”。在 journal 打开支持网站之前，你会检查所有内容。
+
+journal.window.support.requests.link = 查看请求进度
+
+journal.window.system.health.backlog.age.day = { $quantity ->
+    *[other] { $count } 天
+}
+
+journal.window.system.health.backlog.age.hour = { $quantity ->
+    *[other] { $count } 小时
+}
+
+journal.window.system.health.backlog.age.minute = { $quantity ->
+    *[other] { $count } 分钟
+}
+
+journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = 已达到 ChatGPT 使用上限。请在 ChatGPT 设置中检查用量和应用限制
+
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = 某个处理步骤持续失败。请重试
+
+journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = 缺少某项设置。请检查你的 journal 的设置
+
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = confidential processing 未对此 journal 启用。打开思考应用以查看原因。
+
+journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = 原始媒体缺失或已损坏。请重新导入
+
+journal.window.system.health.backlog.day.repair.has.stalled.try.again = 修复已停滞。请重试
+
+journal.window.system.health.backlog.day.repair.is.having.trouble.keeping.up.may.need.a.hand = 修复难以跟上进度。可能需要协助
+
+journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = 目前修复状态不明确
+
+journal.window.system.health.backlog.day.repairing.itself.check.back.soon = 正在自行修复。请稍后再回来查看
+
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = 已退出登录 ChatGPT。请在思考页再次登录
+
+journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI 模型把整个回复都花在了思考上。请在思考页尝试其他模型
+
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = AI 提供商拒绝了请求。重试没有用；这是一个需要报告的缺陷。
+
+journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = 连不上 AI 提供商。请重试
+
+journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = 此 ChatGPT 账户无法用于思考。请在思考页另选一个提供商
+
+journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = 这一天剩余的内容在精简后仍超出本机模型的承载范围。它将继续重试
+
+journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = 正在等待自动重试。暂不需要操作
+
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = 你的 AI 提供商拒绝了你的密钥。请在思考页检查它
+
+journal.window.system.health.backlog.verdict.age.unknown = 由于上次状态更新没有可靠的时间，你的 journal 无法判断是否已跟上。
+
+journal.window.system.health.backlog.verdict.all.caught.up = 你的 journal 已全部跟上。
+
+journal.window.system.health.backlog.verdict.caught.up = 你的 journal 已跟上。
+
+journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
+    *[other] 有 { $stuck_days } 天需要协助。{ $pending_quantity ->
+        *[other] 另有 { $pending_days } 天仍在跟上进度。
+    }
+}
+
+journal.window.system.health.backlog.verdict.pending = { $quantity ->
+    *[other] 还有 { $count } 天仍在跟上进度。
+}
+
+journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
+    *[other] 不确定你的 journal 是否已跟上；上次更新在 { $count } 天前。
+}
+
+journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
+    *[other] 不确定你的 journal 是否已跟上；上次更新在 { $count } 小时前。
+}
+
+journal.window.system.health.backlog.verdict.stale.unknown = 由于上次状态更新没有可靠的时间，你的 journal 无法判断是否已跟上。
+
+journal.window.system.health.backlog.verdict.stuck = { $quantity ->
+    *[other] 除 { $count } 天需要协助外，其余均已跟上。
+}
+
+journal.window.system.health.backlog.verdict.unclear.now = 目前不确定你的 journal 是否已跟上。
+
+journal.window.system.health.index.behind.count = { $quantity ->
+    *[other] 搜索正在跟上你的 journal 中的 { $count } 项更改。
+}
+
+journal.window.system.health.index.building = 搜索仍在构建中。
+
+journal.window.system.health.index.catching.up = 搜索正在跟上你的 journal。
+
+journal.window.system.health.index.check.overdue = 搜索的每日检查已超过两天未完成，因此部分更改可能尚未进入搜索。
+
+journal.window.system.health.index.classification.stalled = 搜索停止将部分较早的条目归入你的分面，需要修复。
+
+journal.window.system.health.index.damage.check = 搜索发现其索引存在问题，正在检查。
+
+journal.window.system.health.index.failed.deletions = 部分已移除的条目未能从搜索中移除。
+
+journal.window.system.health.index.failed.files = 部分 journal 更新未能添加到搜索中。
+
+journal.window.system.health.index.newer.generation = 较新版本的 solstone 最近更新过搜索，因此此版本不会向其中添加新更改。
+
+journal.window.system.health.index.ok = 搜索已与你的 journal 保持同步。
+
+journal.window.system.health.index.queued.unavailable = 搜索目前无法检查已排队的更新。
+
+journal.window.system.health.index.repair = 搜索已停止更新，需要修复。
+
+journal.window.system.health.index.repeated.rebuild = 搜索本周已不得不多次重新构建，这可能意味着磁盘即将损坏。
+
+journal.window.system.health.index.retained.count = { $quantity ->
+    *[other] 搜索中仍显示 { $count } 条已不在你的 journal 中的条目。
+}
+
+journal.window.system.health.index.unreadable = 搜索目前无法读取其索引。
+
+journal.window.system.health.not.yet.engine = 选择思考运行的位置后，你的 journal 就会开始跟上进度。
+
+journal.window.system.health.not.yet.engine.byo = 设置好你自己的模型后，你的 journal 就会开始跟上进度。
+
+journal.window.system.health.not.yet.engine.local = 设置好本地思考后，你的 journal 就会开始跟上进度。
+
+journal.window.system.health.not.yet.engine.spp = 设置好 confidential processing 后，你的 journal 就会开始跟上进度。
+
+journal.window.system.health.not.yet.first.night = 第一晚过后，你就能看到你的 journal 是否已跟上。
+
+journal.window.system.health.not.yet.search = 搜索会在夜间跟上进度。
+
+journal.window.system.health.unfinished.template.many.days = 有 { $slot1 } 项活动未能完成处理。最早日期: { $slot2 }
+
+journal.window.system.health.unfinished.template.many.one.day = { $slot2 } 有 { $slot1 } 项活动未能完成处理
+
+journal.window.system.health.unfinished.template.one = { $slot1 } 有一项活动未能完成处理
