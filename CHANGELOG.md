@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the speakers page you can now correct a line your journal gave to you when someone else was speaking. the page used to refuse with "that voice couldn't be saved because it sounds too much like yours". the name you set now stays, and because the line sounds close to your voice, it isn't used to learn the other person's voice.
 - your journal could put the wrong names on recordings from before April 24, 2026, because their voice data came from an earlier speaker model. it no longer names anyone on those recordings, and its daily catch-up removes the names it set there on its own while keeping the names you set by hand. names you set on those recordings also no longer shape how your journal recognizes anyone, so lines you marked as you there no longer count toward saving your voice.
 - the banner on the thinking page now explains when the GPU didn't have enough available memory to start the local model, instead of saying recent thinking runs didn't finish.
 - Oura syncs no longer get stuck on future runs after a sync where Oura can't bring in any data.

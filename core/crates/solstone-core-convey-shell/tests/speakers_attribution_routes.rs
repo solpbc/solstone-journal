@@ -1068,12 +1068,29 @@ async fn owner_ready_and_detect_refuse_during_rejection_cooldown() {
 }
 
 #[tokio::test]
-async fn validation_and_owner_contamination_refuse_before_writing_voiceprints() {
+async fn a_hand_label_on_a_line_in_the_owners_voice_saves_without_joining_the_persons_voice() {
     let journal = Journal::new();
     journal.entity("owner", true);
     journal.entity("target", false);
     journal.owner_centroid();
-    journal.segment(json!({"labels":[{"sentence_id":1}]}));
+    let segment = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join(SEGMENT);
+    let target_voice = journal.0.join("entities/target/voiceprints.npz");
+    let line = |labels: &Path| -> Value {
+        let value: Value = serde_json::from_slice(&fs::read(labels).expect("labels")).unwrap();
+        value["labels"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["sentence_id"] == 1)
+            .cloned()
+            .expect("sentence 1")
+    };
+    let labels_path = segment.join("talents/speaker_labels.json");
 
     let (status, missing) = call(
         router(journal.0.clone()),
@@ -1084,17 +1101,90 @@ async fn validation_and_owner_contamination_refuse_before_writing_voiceprints() 
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(missing["reason_code"], "missing_required_field");
 
-    let mut body = request();
-    body["speaker"] = json!("target");
-    let (status, refused) = call(
+    // Correcting a line the owner's voice claimed, the owner's own report.
+    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"owner","confidence":"high","method":"owner_centroid"}]}));
+    let mut correct = request();
+    correct["new_speaker"] = json!("target");
+    let (status, corrected) = call(
         router(journal.0.clone()),
-        "/app/speakers/api/assign-attribution",
-        body,
+        "/app/speakers/api/correct-attribution",
+        correct,
     )
     .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "{refused}");
-    assert_eq!(refused["reason_code"], "speaker_owner_voice_too_close");
-    assert!(!journal.0.join("entities/target/voiceprints.npz").exists());
+    assert_eq!(status, StatusCode::OK, "{corrected}");
+    assert_eq!(corrected["status"], "corrected");
+    assert_eq!(corrected["voiceprint"], "withheld_owner_voice");
+    assert_eq!(corrected["propagation_offer"]["available"], false);
+    assert_eq!(corrected["propagation_offer"]["reason"], "voice_not_taught");
+    let row = line(&labels_path);
+    assert_eq!(row["speaker"], "target", "{row}");
+    assert_eq!(row["method"], "user_corrected", "{row}");
+    assert!(segment.join("talents/speaker_corrections.json").exists());
+    assert!(
+        !target_voice.exists(),
+        "the owner's line never joins another voice"
+    );
+
+    // Naming an unnamed line in the owner's voice.
+    journal.segment(json!({"labels":[{"sentence_id":1}]}));
+    let mut assign = request();
+    assign["speaker"] = json!("target");
+    let (status, assigned) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/assign-attribution",
+        assign.clone(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{assigned}");
+    assert_eq!(assigned["status"], "assigned");
+    assert_eq!(assigned["voiceprint"], "withheld_owner_voice");
+    assert_eq!(line(&labels_path)["speaker"], "target");
+    assert!(!target_voice.exists());
+
+    // Confirming a guess in the owner's voice.
+    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"target","confidence":"medium","method":"acoustic"}]}));
+    let (status, confirmed) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/confirm-attribution",
+        request(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{confirmed}");
+    assert_eq!(confirmed["voiceprint"], "withheld_owner_voice");
+    assert_eq!(line(&labels_path)["method"], "user_confirmed");
+    assert!(!target_voice.exists());
+
+    // The twin: a line clear of the owner's voice still teaches the person's.
+    journal.segment_at(
+        SEGMENT,
+        json!({"labels":[{"sentence_id":1}]}),
+        unit(0.0, 1.0),
+    );
+    let (status, assigned) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/assign-attribution",
+        assign,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{assigned}");
+    assert_eq!(assigned["voiceprint"], "added");
+    assert!(target_voice.exists());
+
+    // An earlier row of the same line leaves the person's voice when the line,
+    // now in the owner's voice, is hand-labelled: the label would let it count.
+    journal.segment(json!({"labels":[{"sentence_id":1,"speaker":"target","confidence":"medium","method":"acoustic"}]}));
+    let (status, confirmed) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/confirm-attribution",
+        request(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{confirmed}");
+    assert_eq!(confirmed["voiceprint"], "withheld_owner_voice");
+    assert!(
+        !target_voice.exists(),
+        "an earlier row of an owner-voiced line stays out of another voice"
+    );
 }
 
 #[tokio::test]
@@ -1591,7 +1681,6 @@ async fn indeterminate_owner_screen_refuses_assign_confirm_and_correct_without_w
             refused["reason_code"], "speaker_owner_identity_invalid",
             "{path}: {refused}"
         );
-        assert_ne!(refused["reason_code"], "speaker_owner_voice_too_close");
         assert!(!journal.0.join("entities/target/voiceprints.npz").exists());
     }
 }
