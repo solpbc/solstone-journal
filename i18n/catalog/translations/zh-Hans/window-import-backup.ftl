@@ -111,11 +111,11 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] 这会永久抹掉你的备份，包括只保存在那里的 { $days } 天（{ $backup_size }）较早原始文件。如果想保存它们，先恢复。
+       *[other] 这会永久抹掉你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] 这会永久抹掉你的备份，包括只保存在那里的 { $days } 天（{ $backup_size }）较早原始文件。如果想保存它们，先恢复。在这里抹掉这份备份，不会改变服务门户里的任何内容。
+       *[other] 这会永久抹掉你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。在这里抹掉这份备份，不会改变服务门户里的任何内容。
     }
 
 journal.window.backup.copy.action.labels.backup.now = 立即备份
@@ -138,9 +138,9 @@ journal.window.backup.copy.action.labels.confirm.rotated.key = 确认新密钥
 
 journal.window.backup.copy.action.labels.enable = 打开备份
 
-journal.window.backup.copy.action.labels.finish.cleanup = 把备份停完
+journal.window.backup.copy.action.labels.finish.cleanup = 完成备份停止操作
 
-journal.window.backup.copy.action.labels.finish.task = 把任务停完
+journal.window.backup.copy.action.labels.finish.task = 完成任务停止操作
 
 journal.window.backup.copy.action.labels.finishing.cleanup = 正在停止备份…
 
@@ -156,7 +156,7 @@ journal.window.backup.copy.action.labels.rotate.key = 替换恢复密钥
 
 journal.window.backup.copy.action.labels.save.destination = 保存目的地
 
-journal.window.backup.copy.action.labels.save.retention = 保存保留
+journal.window.backup.copy.action.labels.save.retention = 保存保留设置
 
 journal.window.backup.copy.action.labels.start = 开始使用
 
@@ -178,7 +178,7 @@ journal.window.backup.copy.destination.edit.checking = 正在检查目的地…
 
 journal.window.backup.copy.destination.edit.confirm.action = 使用新目的地
 
-journal.window.backup.copy.destination.edit.confirm.days.unavailable = 现在无法查看你的 journal 有多少天只存在于那份备份中。
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = 现在无法查看有多少天的 journal 内容只存在于那份备份中。
 
 journal.window.backup.copy.destination.edit.confirm.lead = 你现有的备份会留在原处，不会被改动。一旦切换，你的 journal 就不会再备份到那里，也不会从那里恢复。
 
@@ -226,15 +226,15 @@ journal.window.backup.copy.destination.field.labels.secret.access.key = 秘密�
 
 journal.window.backup.copy.destination.modes.byo.desc = 你的存储桶，你的凭据。默认。
 
-journal.window.backup.copy.destination.modes.byo.note = { $slot1 } 始终不在路径中。
+journal.window.backup.copy.destination.modes.byo.note = 备份始终不经过 { $slot1 }。
 
 journal.window.backup.copy.destination.modes.byo.title = 你自己的
 
 journal.window.backup.copy.destination.modes.hosted.cta = 设置备份 →
 
-journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } 为你运行设备之外的部分。
+journal.window.backup.copy.destination.modes.hosted.desc = { $slot1 } 为你运营备份在设备之外的部分。
 
-journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } 始终只留着一份加密副本，而且这份副本在离开你的设备之前，已经在你的设备上加密。
+journal.window.backup.copy.destination.modes.hosted.note = { $slot1 } 只会留存加密副本。副本会先在你的设备上加密，再发出去。
 
 journal.window.backup.copy.destination.modes.hosted.title = 由 { $slot1 } 运营
 
@@ -242,7 +242,7 @@ journal.window.backup.copy.destination.object.lock.summary = 存储桶设置说�
 
 journal.window.backup.copy.destination.object.lock.warning = 不要在存储桶上启用 Compliance 模式的 Object Lock。它与备份清理和锁清理冲突。如果需要不可变，使用 Governance 模式。
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = 目的地拒绝了密钥或凭据。检查恢复密钥和目的地详情。
+journal.window.backup.copy.destination.reason.labels.auth.failed = 目的地拒绝了密钥或凭据。检查恢复密钥和目的地详细信息。
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = 这些凭据无法按这个名称打开存储桶。检查备份库用的是存储桶名称，而不是存储密钥的名称。如果存储桶还不存在，先到你的存储提供商那里创建。
 
@@ -258,9 +258,9 @@ journal.window.backup.copy.destination.reason.labels.unreachable = 连不上目�
 
 journal.window.backup.copy.destination.repository.hint = 你的存储桶所用的 restic 备份库，例如 { $slot1 }
 
-journal.window.backup.copy.educate.stakes = 恢复需要两样东西：你的恢复密钥，以及你的存储详情或登录服务门户。如果丢失恢复密钥，没有人能恢复你的备份。就连 { $slot1 } 也不能。
+journal.window.backup.copy.educate.stakes = 恢复需要两样东西：你的恢复密钥，以及你的存储详细信息或登录服务门户。如果丢失恢复密钥，没有人能恢复你的备份。就连 { $slot1 } 也不能。
 
-journal.window.backup.copy.error.intro = 先从恢复密钥开始。如果仍然失败，检查目的地详情。
+journal.window.backup.copy.error.intro = 先从恢复密钥开始。如果仍然失败，检查目的地详细信息。
 
 journal.window.backup.copy.hosted.location.detail.summary = 确切的存储位置
 
@@ -280,7 +280,7 @@ journal.window.backup.copy.intro.bullets.item3 = 随时删除
 
 journal.window.backup.copy.intro.optional = 你的 journal 在你的设备上；备份是可选的。
 
-journal.window.backup.copy.intro.steps = 你将保存恢复密钥，然后选择加密备份存放的位置。恢复需要这把密钥，再加一样：你的存储详情，或在 { $slot1 } 运营你的存储时登录服务门户。
+journal.window.backup.copy.intro.steps = 你将保存恢复密钥，然后选择加密备份存放的位置。恢复需要这把密钥，再加一样：你的存储详细信息，或在 { $slot1 } 运营你的存储时登录服务门户。
 
 journal.window.backup.copy.intro.subtitle = 在安全的地方为你的 journal 制作一份加密副本。只有你能读取它。
 
@@ -362,7 +362,7 @@ journal.window.backup.copy.management.status.labels.not.available = 还不可用
 
 journal.window.backup.copy.management.status.labels.not.yet = 还没有
 
-journal.window.backup.copy.management.status.labels.retention = 保留
+journal.window.backup.copy.management.status.labels.retention = 保留设置
 
 journal.window.backup.copy.management.status.labels.setup = 设置你的恢复密钥
 
@@ -388,7 +388,7 @@ journal.window.backup.copy.management.teardown.restore.first.action = 先恢复�
 
 journal.window.backup.copy.offload.action.error = 媒体移出本机未能完成。检查备份设置，然后重试。
 
-journal.window.backup.copy.offload.actions.check.preparation = 检查准备
+journal.window.backup.copy.offload.actions.check.preparation = 检查准备情况
 
 journal.window.backup.copy.offload.actions.disable = 关闭媒体移出本机
 
@@ -420,7 +420,7 @@ journal.window.backup.copy.offload.labels.device.free = 可用空间
 
 journal.window.backup.copy.offload.labels.device.total = 总空间
 
-journal.window.backup.copy.offload.labels.eligible = 可以离开这台电脑
+journal.window.backup.copy.offload.labels.eligible = 可以从这台电脑移出
 
 journal.window.backup.copy.offload.labels.floor.gb = 可用空间下限
 
@@ -436,9 +436,9 @@ journal.window.backup.copy.offload.labels.last.restore = 上次恢复
 
 journal.window.backup.copy.offload.labels.last.verify = 上次验证
 
-journal.window.backup.copy.offload.labels.projected = 移除后在这台电脑上
+journal.window.backup.copy.offload.labels.projected = 移除后本机用量
 
-journal.window.backup.copy.offload.labels.proposed = 建议离开这台电脑
+journal.window.backup.copy.offload.labels.proposed = 建议从这台电脑移出
 
 journal.window.backup.copy.offload.labels.raw.media = 在这台电脑上
 
@@ -458,7 +458,7 @@ journal.window.backup.copy.offload.paused.enable.note = 继续备份才能打开
 
 journal.window.backup.copy.offload.paused.note = 媒体移出本机已随备份一起暂停。在你继续之前，不会有媒体离开这台电脑。
 
-journal.window.backup.copy.offload.preparation.checking = 正在检查准备…
+journal.window.backup.copy.offload.preparation.checking = 正在检查准备情况…
 
 journal.window.backup.copy.offload.preparation.failed = 准备需要处理。查看最近一次移出本机的结果。
 
@@ -508,7 +508,7 @@ journal.window.backup.copy.offload.restore.reason.labels.segment.missing = 那�
 
 journal.window.backup.copy.offload.restore.reason.labels.timeout = 媒体恢复耗时过长。稍后重试。
 
-journal.window.backup.copy.offload.restore.reason.labels.verification.failed = 恢复的媒体与备份校验和不一致。
+journal.window.backup.copy.offload.restore.reason.labels.verification.failed = 恢复的媒体校验和与备份中的校验和不一致。
 
 journal.window.backup.copy.offload.restore.report.dispositions.already.present = 已在这台电脑上
 
@@ -578,7 +578,7 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = 打开
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = 你的备份留着你的一部分媒体的唯一副本，所以没有做任何备份更改。先恢复全部内容，然后重试。
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = 你的备份留着一些较旧媒体的唯一副本，这些媒体对不上这台电脑上的录下的文件，所以无法恢复，也没有做任何备份更改。如果你的 journal 被移动或复制过，把缺失的那些天放回去，然后重试。
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = 你的备份留着一些较旧媒体的唯一副本，这些媒体无法与这台电脑上的录制文件匹配，所以无法恢复，也没有做任何备份更改。如果你的 journal 被移动或复制过，把缺失的那些天放回去，然后重试。
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = 这次备份操作未能完成。先检查恢复密钥和目的地，然后重试。
 
@@ -586,7 +586,7 @@ journal.window.backup.copy.operation.reason.labels.backup.paused = 备份已暂�
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = 连不上备份服务。先启动它，然后重试。
 
-journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = 你的 journal 已恢复，但未能从中重建你的身体历史。这次恢复没有完成收尾。
+journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = 你的 journal 已恢复，但未能从中重建你的身体数据历史。这次恢复没有完成收尾。
 
 journal.window.backup.copy.operation.reason.labels.broker.error = 加密备份没有返回可用的设置。稍后重试。
 
@@ -624,7 +624,7 @@ journal.window.backup.copy.operation.reason.labels.missing.required.field = 先�
 
 journal.window.backup.copy.operation.reason.labels.network.error = 连不上服务门户。先检查你的连接，然后重试。
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = 媒体移出本机放进你的备份的那份记录缺失或无法读取，所以没有做任何备份更改。如果你的 journal 被移动或复制过，把 health 文件夹放回去，然后重试。
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = 关于哪些媒体已移出本机并存入备份的记录缺失或无法读取，所以没有做任何备份更改。如果你的 journal 被移动或复制过，把 health 文件夹放回去，然后重试。
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = 这和你的恢复密钥不一致。从你保存的副本重新输入密钥。
 
@@ -664,7 +664,7 @@ journal.window.backup.copy.phase.labels.tearing.down = 正在关闭…
 
 journal.window.backup.copy.restore.expectation = 大规模恢复可能需要一段时间。恢复进行时，你可以让这个页面保持打开。
 
-journal.window.backup.copy.restore.hosted.byo.desc = 你自己带来的存储空间，用你提供的凭据连上。
+journal.window.backup.copy.restore.hosted.byo.desc = 你自己带来的存储空间，用你提供的凭据访问。
 
 journal.window.backup.copy.restore.hosted.choose.lane = 你要恢复的加密副本在哪里？
 
@@ -682,13 +682,13 @@ journal.window.backup.copy.restore.hosted.lane.intro = 输入你的恢复密钥�
 
 journal.window.backup.copy.restore.hosted.lane.title = 从 { $slot1 } 恢复
 
-journal.window.backup.copy.restore.hosted.operated.desc = 由 { $slot1 } 运营的存储空间，通过服务门户连上。
+journal.window.backup.copy.restore.hosted.operated.desc = 由 { $slot1 } 运营的存储空间，通过服务门户访问。
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = 登录窗口没有打开。重试，并检查浏览器是否拦截了它。
 
 journal.window.backup.copy.restore.hosted.primary = 登录以恢复 →
 
-journal.window.backup.copy.restore.hosted.reopen = 再次打开登录
+journal.window.backup.copy.restore.hosted.reopen = 重新打开登录窗口
 
 journal.window.backup.copy.restore.hosted.state.b = 正在等待你在服务门户里批准恢复…
 
@@ -711,11 +711,11 @@ journal.window.backup.detail.package.root = 未找到安装包的根目录
 journal.window.backup.detail.path.line.break = journal 路径含有换行
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
-       *[other] { $things } 个已抹掉的项会等待从你的备份中移除，直到你继续。
+       *[other] { $things } 项已抹掉的内容会等待从你的备份中移除，直到你继续。
     }
 
 journal.window.backup.erasure.running.count = { $things_quantity ->
-       *[other] 正在从你的备份中移除 { $things } 个已抹掉的项…
+       *[other] 正在从你的备份中移除 { $things } 项已抹掉的内容…
     }
 
 journal.window.backup.link.label.backup.details.in.health = 运行状况中的备份详细信息 →
@@ -754,7 +754,7 @@ journal.window.backup.notice.title.cleared = 备份已恢复正常
 
 journal.window.backup.notice.title.raised = 备份一直失败
 
-journal.window.backup.offload.capacity.suggested = 建议: { $suggested_size }
+journal.window.backup.offload.capacity.suggested = 建议：{ $suggested_size }
 
 journal.window.backup.offload.days.show.all = { $days_quantity ->
        *[other] 显示全部 { $days } 天
@@ -762,10 +762,10 @@ journal.window.backup.offload.days.show.all = { $days_quantity ->
 
 journal.window.backup.offload.restore.capacity.expectation = 正在从你的备份恢复 { $restore_size }。大规模恢复可能需要一段时间。
 
-journal.window.backup.offload.restore.day.accessible.name = 恢复这一天: { $day }
+journal.window.backup.offload.restore.day.accessible.name = 恢复这一天：{ $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-       *[other] 恢复的文件: { $files } · 添加到这台电脑: { $size }
+       *[other] 恢复的文件：{ $files } · 添加到这台电脑：{ $size }
     }
 
 journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = 备份无法开始，因为你的 journal 的后台服务没有运行。先启动它，然后重试。
@@ -796,7 +796,7 @@ journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = 还�
 
 journal.window.backup.response.backup.refusal.detail.nothing.was.saved = 没有保存任何内容
 
-journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = 你自己的存储备份未开启
+journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = 备份到你自己的存储空间的功能未开启
 
 journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = 备份库必须以存储类型的名称开头
 
@@ -1028,21 +1028,21 @@ journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
     }
 
 journal.window.backup.status.activity.subscription.label = { $operation_kind ->
-    [setup] 设置备份要在服务门户里完成
-    [rotate] 更改恢复密钥要在服务门户里完成
-    [stop] 关闭备份要在服务门户里完成
-    [restore] 恢复要在服务门户里完成
-    [prepare] 准备副本要在服务门户里完成
-   *[approve] 批准归档要在服务门户里完成
+    [setup] 设置备份等待在服务门户完成
+    [rotate] 更改恢复密钥等待在服务门户完成
+    [stop] 关闭备份等待在服务门户完成
+    [restore] 恢复等待在服务门户完成
+    [prepare] 准备副本等待在服务门户完成
+   *[approve] 批准归档等待在服务门户完成
     }
 
 journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
-    [setup] 设置备份要在服务门户里完成。
-    [rotate] 更改恢复密钥要在服务门户里完成。
-    [stop] 关闭备份要在服务门户里完成。
-    [restore] 恢复要在服务门户里完成。
-    [prepare] 准备副本要在服务门户里完成。
-   *[approve] 批准归档要在服务门户里完成。
+    [setup] 设置备份等待在服务门户完成。
+    [rotate] 更改恢复密钥等待在服务门户完成。
+    [stop] 关闭备份等待在服务门户完成。
+    [restore] 恢复等待在服务门户完成。
+    [prepare] 准备副本等待在服务门户完成。
+   *[approve] 批准归档等待在服务门户完成。
     }
 
 journal.window.backup.status.attempt.earlier.setup = 最近一次已保存的尝试使用了不同的目的地或不同的凭据来保存备份。
@@ -1080,8 +1080,8 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
     }
 
 journal.window.backup.status.copy.setup = { $state ->
-    [current] 这份副本保存备份时使用了你当前的目的地和凭据。
-    [earlier] 这份副本保存备份时使用了不同的目的地或不同的凭据。
+    [current] 制作这份备份副本时使用了你当前的目的地和凭据。
+    [earlier] 制作这份备份副本时使用了不同的目的地或不同的凭据。
    *[unknown] 你的 journal 无法判断这份副本是否使用了你当前的目的地和凭据。
     }
 
@@ -1139,7 +1139,7 @@ journal.window.backup.status.window.explanation.paused.by.you.date.isn.t = 由�
 
 journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 你的 journal 有一部分无法读取，所以已保存的副本不完整。
 
-journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = 备份密钥无法打开目的地。
+journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = 备份密钥无法打开目的地中的备份。
 
 journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = 备份锁已被占用。
 
@@ -1147,9 +1147,9 @@ journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = 
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 备份工具因错误停止。
 
-journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = 最近一次已保存的备份抽查失败。
+journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = 最近一次有记录的备份抽查失败。
 
-journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = 最近一次已保存的备份尝试失败。
+journal.window.backup.status.window.explanation.the.latest.recorded.backup.attempt.failed = 最近一次有记录的备份尝试失败。
 
 journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.is = 最近一次已保存的备份副本不完整。
 
@@ -1185,7 +1185,7 @@ journal.window.backup.visible.text.need.a.one.time.portable.zip = 需要一次�
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = 较旧的文件已移出这台电脑。你的完整备份也包括仍在这里的文件。
 
-journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = 备份会一直等到这个完成。你可以离开这个页面。
+journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = 当前操作完成后，备份才会开始。你可以离开这个页面。
 
 journal.window.export.action.prepare.full = 准备完整副本
 
@@ -1203,7 +1203,7 @@ journal.window.export.breakdown.counting = 正在计数…
 
 journal.window.export.breakdown.external.note = 你选择不保留原始文件的来源，包含你的 journal 提取的内容以及引用。
 
-journal.window.export.breakdown.intro = 这份明细使用与媒体移出本机相同的处理检查。仍在处理的、已失败的，或没有已确认处理结果（转写、描述，或已确认的空录下的文件）的内容，都不会被排除。
+journal.window.export.breakdown.intro = 这份明细使用与媒体移出本机相同的处理检查。仍在处理的、已失败的，或没有已确认处理结果（转写、描述，或确认没有内容的录制文件）的内容，都不会被排除。
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1259,9 +1259,9 @@ journal.window.export.days.count = { $count ->
 
 journal.window.export.disambig.backup = 备份：按计划持续进行的加密副本。在备份页设置或恢复。
 
-journal.window.export.disambig.export = 导出：这个 journal 的一次性便携 ZIP，包括你的设置和凭据。
+journal.window.export.disambig.export = 导出：这个 journal 的一次性可转移的 ZIP 文件，包括你的设置和凭据。
 
-journal.window.export.disambig.merge = 合并：把另一个 journal 的各天、实体、分面和导入并入这一个，且不更改这个 journal 的设置和连接。从导入页开始。
+journal.window.export.disambig.merge = 合并：把另一个 journal 的按日保存的内容、实体、分面和导入记录并入这一个，且不更改这个 journal 的设置和连接。从导入页开始。
 
 journal.window.export.disambig.summary = 导出、备份，还是合并？
 
@@ -1277,7 +1277,7 @@ journal.window.export.err.checksum.action = 再次保存
 
 journal.window.export.err.checksum.body = 下载的文件校验和不符，所以该位置已有的文件未改动。再次保存。
 
-journal.window.export.err.checksum.title = 保存的文件与你的 journal 不一致
+journal.window.export.err.checksum.title = 保存的文件未通过 journal 的校验
 
 journal.window.export.err.copy.unconfirmed.action = 检查当前副本
 
@@ -1289,7 +1289,7 @@ journal.window.export.err.dest.write.body = 磁盘已断开或拒绝写入。进
 
 journal.window.export.err.dest.write.title = 未能完成写入所选磁盘
 
-journal.window.export.err.erased.body = 有项目已从回收站永久抹掉，所以较早准备的副本已移除。准备好后再准备一份新副本。
+journal.window.export.err.erased.body = 有些内容已从回收站永久抹掉，所以较早准备的副本已移除。准备好后再准备一份新副本。
 
 journal.window.export.err.erased.title = 从回收站抹掉之后，准备好的副本已移除
 
@@ -1315,7 +1315,7 @@ journal.window.export.err.no.space.other.light = 已移除不完整的副本，�
 
 journal.window.export.err.no.space.title = { $drive } 空间已用完
 
-journal.window.export.err.revoked.body = 你的 journal 已停止接受这台设备，所以传输停止了，准备好的副本也已移除。重新配对这台设备，然后准备一份新副本。
+journal.window.export.err.revoked.body = 你的 journal 已不再允许这台设备连接，所以传输停止了，准备好的副本也已移除。重新配对这台设备，然后准备一份新副本。
 
 journal.window.export.err.revoked.title = 这台设备连不上你的 journal
 
@@ -1329,17 +1329,17 @@ journal.window.export.files.count = { $count ->
    *[other] { $count } 个文件
     }
 
-journal.window.export.measure.failed = 未能完成测量你的 journal。准备副本之前再次检查。
+journal.window.export.measure.failed = 未能完成统计你的 journal 所占空间。准备副本之前再次检查。
 
-journal.window.export.measuring.initial = 正在测量你的 journal…
+journal.window.export.measuring.initial = 正在统计你的 journal 所占空间…
 
-journal.window.export.measuring.partial = 正在测量你的 journal：目前已计入 { $size }，跨 { $days }…
+journal.window.export.measuring.partial = 正在统计你的 journal 所占空间：目前已计入 { $size }，跨 { $days }…
 
 journal.window.export.mode.full.label = 完整副本
 
 journal.window.export.mode.full.restore = 恢复这份副本会让你的 journal 回到现在的样子，包括播放和重新处理这个 journal 里录下的文件。
 
-journal.window.export.mode.full.summary = 目前这个 journal 里的全部内容：你的每一天、摘要、实体、分面、转写、原始音频和视频、照片、导入、设置和凭据。
+journal.window.export.mode.full.summary = 目前这个 journal 里的全部内容：按日保存的内容、摘要、实体、分面、转写、原始音频和视频、照片、导入记录、设置和凭据。
 
 journal.window.export.mode.group.label = 副本模式
 
@@ -1367,23 +1367,23 @@ journal.window.export.move.step4 = 新 journal 运行正常之后，删除临时
 
 journal.window.export.move.summary = 要把你的 journal 迁到一台新电脑？
 
-journal.window.export.offload.degraded.body = 有些较旧的录下的文件可能只在你的备份里，也可能不在这个 ZIP 里。在迁移或退役这个 journal 之前，先检查备份。
+journal.window.export.offload.degraded.body = 有些较早的录制文件可能只在你的备份里，也可能不在这个 ZIP 里。在迁移或退役这个 journal 之前，先检查备份。
 
 journal.window.export.offload.degraded.title = 无法读取完整的移出本机记录
 
-journal.window.export.offload.healthy.body = { $size } 的已移出本机的录下的文件不在这个 journal 里，也不会在这个 ZIP 里。你的备份设置和移出本机记录会包含在内，所以只要你有备份和恢复密钥，恢复后的 journal 仍能取回那些天。
+journal.window.export.offload.healthy.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的备份设置和移出本机记录会包含在内，所以只要你有备份和恢复密钥，恢复后的 journal 仍能取回那些天。
 
 journal.window.export.offload.healthy.link = 先从备份恢复这些天
 
-journal.window.export.offload.healthy.title = { $days } 的较旧录下的文件只在你的备份里
+journal.window.export.offload.healthy.title = { $days } 的较早录制文件只在你的备份里
 
-journal.window.export.offload.paused.body = { $size } 的已移出本机的录下的文件不在这个 journal 里，也不会在这个 ZIP 里。你的备份目前已暂停，所以在退役这个 journal 之前，先继续或检查备份。
+journal.window.export.offload.paused.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的备份目前已暂停，所以在退役这个 journal 之前，先继续或检查备份。
 
-journal.window.export.offload.paused.title = { $days } 的较旧录下的文件只在你已暂停的备份里
+journal.window.export.offload.paused.title = { $days } 的较早录制文件只在你已暂停的备份里
 
-journal.window.export.offload.unreachable.body = { $size } 的已移出本机的录下的文件不在这个 journal 里，也不会在这个 ZIP 里。因为现在连不上你的备份，在退役这个 journal 之前先检查备份。
+journal.window.export.offload.unreachable.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。因为现在连不上你的备份，在退役这个 journal 之前先检查备份。
 
-journal.window.export.offload.unreachable.title = { $days } 的较旧录下的文件只在你连不上的备份里
+journal.window.export.offload.unreachable.title = { $days } 的较早录制文件只在你连不上的备份里
 
 journal.window.export.open.backup = 打开备份
 
@@ -1427,7 +1427,7 @@ journal.window.export.ready.discard.keep = 保留
 
 journal.window.export.ready.discard.prompt = 丢弃这份准备好的副本，并释放 { $size }（在 { $drive } 上）？
 
-journal.window.export.ready.discarded.body = 已释放 { $size }，在 { $drive } 上。
+journal.window.export.ready.discarded.body = 已在 { $drive } 上释放 { $size }。
 
 journal.window.export.ready.discarded.title = 已丢弃准备好的副本
 
@@ -1469,21 +1469,21 @@ journal.window.export.space.device.mobile.body.light = 这份副本是 { $needed
 
 journal.window.export.space.device.mobile.title = 这台设备可用空间不足
 
-journal.window.export.space.ok = { $drive }: 可用 { $free } · 准备这份副本大约需要 { $needed }
+journal.window.export.space.ok = { $drive }：可用 { $free } · 准备这份副本大约需要 { $needed }
 
 journal.window.export.space.switch.light = 改用不含已处理媒体
 
-journal.window.export.space.tight.macos = 准备完整副本大约需要 { $needed }，在 { $drive } 上，可用的是 { $free }。你可以在这里准备一份不含已处理媒体的副本（{ $light }），或从你的 mac 上的 journal 应用的管理员终端把完整副本直接写到外置磁盘。
+journal.window.export.space.tight.macos = 准备完整副本需要 { $drive } 上约 { $needed } 的空间，目前可用 { $free }。你可以在这里准备一份不含已处理媒体的副本（{ $light }），或从你的 mac 上的 journal 应用的管理员终端把完整副本直接写到外置磁盘。
 
-journal.window.export.space.tight.other = 准备完整副本大约需要 { $needed }，在 { $drive } 上，可用的是 { $free }。你可以在这里准备一份不含已处理媒体的副本（{ $light }），或从你的 journal 所在电脑的终端把完整副本直接写到外置磁盘。
+journal.window.export.space.tight.other = 准备完整副本需要 { $drive } 上约 { $needed } 的空间，目前可用 { $free }。你可以在这里准备一份不含已处理媒体的副本（{ $light }），或从你的 journal 所在电脑的终端把完整副本直接写到外置磁盘。
 
 journal.window.export.space.tight.title = { $drive } 的可用空间不足以准备完整副本
 
-journal.window.export.subtitle = 准备一份你的 journal 的便携 ZIP，以便留着或迁到另一台电脑。
+journal.window.export.subtitle = 准备一份你的 journal 的可转移的 ZIP 文件，以便留着或迁到另一台电脑。
 
 journal.window.export.title = 导出
 
-journal.window.export.transfer.awake = 保存期间保持这台电脑唤醒。
+journal.window.export.transfer.awake = 保存期间，这台电脑会保持唤醒状态。
 
 journal.window.export.transfer.cancel = 取消保存
 
@@ -1495,7 +1495,7 @@ journal.window.export.transfer.cleanup.keep = 保留 24 小时
 
 journal.window.export.transfer.cleanup.title = 现在释放 { $size }（在 { $drive } 上）？
 
-journal.window.export.transfer.destination = 目的地: { $dest }
+journal.window.export.transfer.destination = 目的地：{ $dest }
 
 journal.window.export.transfer.handed.body = 到“文件”应用里确认已经保存完成，然后在这里丢弃准备好的副本以释放空间。
 
@@ -1579,7 +1579,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = 这个 
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = 专用网络服务现在不可用。过一会儿重试。
 
-journal.window.handoff.spl.outcome.guidance.revoked = 未授予同意。准备好后重新开始一次启用流程。
+journal.window.handoff.spl.outcome.guidance.revoked = 尚未获得同意。准备好后重新开始一次启用流程。
 
 journal.window.handoff.spl.private.link.already.enabled.detail = 你的专用网络已开启
 
@@ -1623,9 +1623,9 @@ journal.window.import.body.facet.apple.ask.make.body = 为你的体能训练、�
 
 journal.window.import.body.facet.apple.ask.named = 把你的体能训练、睡眠和其他身体数据归入你命名为 { $facet_name } 的分面？
 
-journal.window.import.body.facet.apple.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据重新打开它？
+journal.window.import.body.facet.apple.ask.unmute = 你的身体分面已静音。为你的体能训练、睡眠和其他身体数据取消静音？
 
-journal.window.import.body.facet.apple.files.named = 这会把此导出里的全部内容归入 { $facet_name }，包括活动页上已经列出的。预览会说明其中最多有多少可以移动。
+journal.window.import.body.facet.apple.files.named = 这会把此导出里的全部内容归入 { $facet_name }，包括活动页上已经列出的。预览会显示其中最多会有多少项移到这个分面。
 
 journal.window.import.body.facet.apple.no.means = 如果你选否，新的体能训练和睡眠不会列在活动页上，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
@@ -1637,7 +1637,7 @@ journal.window.import.body.facet.shared.ask.make.body = 为你的体能训练建
 
 journal.window.import.body.facet.shared.ask.named = 把你的体能训练归入你命名为 { $facet_name } 的分面？
 
-journal.window.import.body.facet.shared.ask.unmute = 你的身体分面已静音。为你的体能训练重新打开它？
+journal.window.import.body.facet.shared.ask.unmute = 你的身体分面已静音。为你的体能训练取消静音？
 
 journal.window.import.body.facet.shared.files.named = 这会把此次下载里的每项体能训练归入 { $facet_name }，包括活动页上已经列出的。预览会说明其中有多少会移动。
 
@@ -1645,9 +1645,9 @@ journal.window.import.body.facet.shared.heading = 分面
 
 journal.window.import.body.facet.shared.no = 否
 
-journal.window.import.body.facet.shared.no.means = 如果你选否，新的体能训练不会列在活动页上，也不会从中得到人或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.window.import.body.facet.shared.no.means = 如果你选否，新的体能训练不会列在活动页上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
-journal.window.import.body.facet.shared.none.hint = 此次导入里的新体能训练不会列在活动页上，也不会从中得到人或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
+journal.window.import.body.facet.shared.none.hint = 此次导入里的新体能训练不会列在活动页上，也不会从中识别出人物或事物，仅限某些分面的智能体也看不到它们。搜索和身体应用仍会显示它们。
 
 journal.window.import.body.facet.shared.none.option = 无分面
 
@@ -1677,11 +1677,11 @@ journal.window.import.body.history.partly.saved.unknown = 你的 journal 有些�
 
 journal.window.import.body.history.stopped.default = 它在完成前停止了。再次导入该导出以完成。
 
-journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day },{ $slot2 }{ $clock }
+journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day }日，{ $slot2 }{ $clock }
 
 journal.window.import.body.label.didnt.start = 未能开始
 
-journal.window.import.body.label.failed = 未迁入
+journal.window.import.body.label.failed = 未导入
 
 journal.window.import.body.label.partly.saved = 部分已保存
 
@@ -1709,23 +1709,23 @@ journal.window.import.body.status.reason.export.too.large = 这个导出解压�
 
 journal.window.import.body.status.reason.export.unreadable = 无法读取这个导出。从 { $slot1 } 重新导出，再导入新副本。
 
-journal.window.import.body.status.reason.facet = 为它选择的分面已静音或不在了，所以没有迁入任何内容。
+journal.window.import.body.status.reason.facet = 为它选择的分面已静音或不在了，所以没有导入任何内容。
 
-journal.window.import.body.status.reason.go.ahead = 没有你的允许，所以没有迁入任何内容。
+journal.window.import.body.status.reason.go.ahead = 没有你的允许，所以没有导入任何内容。
 
-journal.window.import.body.status.reason.no.room = 运行你的 journal 的电脑没有足够的可用空间来启动它，所以没有迁入任何内容。腾出空间，然后再次导入这份导出。
+journal.window.import.body.status.reason.no.room = 运行你的 journal 的电脑没有足够的可用空间来启动它，所以没有导入任何内容。腾出空间，然后再次导入这份导出。
 
-journal.window.import.body.status.reason.not.started = 它没有启动，所以没有迁入任何内容。
+journal.window.import.body.status.reason.not.started = 它没有启动，所以没有导入任何内容。
 
-journal.window.import.body.status.reason.not.this.import = 这次导入没有留着那份导出，所以没有迁入任何内容。
+journal.window.import.body.status.reason.not.this.import = 这次导入没有留着那份导出，所以没有导入任何内容。
 
 journal.window.import.body.status.reason.other = 它在完成前停止了。
 
 journal.window.import.body.status.reason.permission = journal 未被允许打开这份导出。
 
-journal.window.import.body.status.reason.preview.again = 分面、时区或导出在预览之后变了，所以没有迁入任何内容。从 { $slot1 } 卡片再次导入这份导出。
+journal.window.import.body.status.reason.preview.again = 分面、时区或导出在预览之后变了，所以没有导入任何内容。从 { $slot1 } 卡片再次导入这份导出。
 
-journal.window.import.body.status.reason.whole.export = 一次 { $slot1 } 导入总会读取整份导出，所以没有迁入任何内容。
+journal.window.import.body.status.reason.whole.export = 一次 { $slot1 } 导入总会读取整份导出，所以没有导入任何内容。
 
 journal.window.import.body.status.reason.windows.not.saving = 你的 journal 连续有太多部分无法保存，所以它停止了。
 
@@ -1733,9 +1733,9 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }腾出空间�
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }再次导入这份导出以完成。
 
-journal.window.import.body.status.upload.limit.mac = 这份导出大于 4.3 { $slot1 }，这是此页面能上传的最大值。改为在 journal 应用的 journal 菜单里选择打开管理员终端，然后运行: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = 这份导出大于 4.3 { $slot1 }，这是此页面能上传的最大值。改为在 journal 应用的 journal 菜单里选择打开管理员终端，然后运行：{ $slot2 }
 
-journal.window.import.body.status.upload.limit.other = 这份导出大于 4.3 { $slot1 }，这是此页面能上传的最大值。改为在运行你的 journal 的电脑的终端里运行: { $slot2 }
+journal.window.import.body.status.upload.limit.other = 这份导出大于 4.3 { $slot1 }，这是此页面能上传的最大值。改为在运行你的 journal 的电脑的终端里运行：{ $slot2 }
 
 journal.window.import.button.label.check.status = 检查状态
 
@@ -1771,15 +1771,15 @@ journal.window.import.consent.import.removal.foundmany.detected.entities.drop.th
 
 journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = 识别出的实体也会去掉它们，来自它们的任何声音样本都会离开你的已知声音。你正在照管的实体不会被抹掉，你的 journal 写下的关于它们的内容仍可能提到它们。
 
-journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = 这会抹掉这次导入自己的：
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = 这会抹掉仅归这次导入的内容：
 
-journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = 这会移走这次导入自己的：
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = 这会移走仅归这次导入的内容：
 
 journal.window.import.consent.import.removal.movetotrash.move.to.trash = 移到回收站
 
-journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = 这会抹掉每次导入自己的段、它留着的任何原始文件，以及它在你的导入历史里的那一行。
+journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = 这会抹掉每次导入专有的内容段、保留下来的原始文件，以及导入历史中对应的记录。
 
-journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = 这会移走每次导入自己的段、它留着的任何原始文件，以及它在你的导入历史里的那一行。
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = 这会移走每次导入专有的内容段、保留下来的原始文件，以及导入历史中对应的记录。
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
 
@@ -1797,7 +1797,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 它迁入的一部分内容可能会留下，而且不会被抹掉，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 由它生成的活动现在会去掉它，它的日与周的写成文字会离开搜索。然后你的 journal 会用你选择的思考，根据剩下的内容重新写它们。
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 由这次导入生成的活动会立即去掉这次导入的内容，相关日期和周的文字总结也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些总结。
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = 在你的 journal 的其他地方，由它生成的活动、摘要和实体不会被抹掉，而且仍可能提到它。
 
@@ -1807,7 +1807,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = 在你的 journal 的其他地方，由它们生成的活动、摘要和实体会留在原地，而且仍可能提到它们。
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = 由它们生成的活动现在会去掉它们，它们的日与周的写成文字会离开搜索。然后你的 journal 会用你选择的思考，根据剩下的内容重新写它们。
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = 由这些导入生成的活动会立即去掉这些导入的内容，相关日期和周的文字总结也会从搜索结果中移除。接下来，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些总结。
 
 journal.window.import.consent.import.removal.title.delete.this.import = 删除这次导入？
 
@@ -1821,23 +1821,23 @@ journal.window.import.consent.removal.again.apple.health.erase = 每份 Apple He
 
 journal.window.import.consent.removal.again.apple.health.move = 每份 Apple Health 导出都留着你的全部历史，所以再次导入一份会把这次删除的内容带回来。
 
-journal.window.import.consent.removal.again.oura.erase = 一次 Oura 同步会排除这次抹掉的内容。你为它所涵盖的那些天再要一次，就会把它带回来。
+journal.window.import.consent.removal.again.oura.erase = Oura 同步会跳过这次抹掉的内容。重新请求同步这些内容原先涵盖的日期，就能把它们带回来。
 
-journal.window.import.consent.removal.again.oura.move = 一次 Oura 同步会排除这次删除的内容。你为它所涵盖的那些天再要一次，就会把它带回来。
+journal.window.import.consent.removal.again.oura.move = Oura 同步会跳过这次删除的内容。重新请求同步这些内容原先涵盖的日期，就能把它们带回来。
 
 journal.window.import.consent.removal.again.strava.erase = 再次导入一份 Strava 下载会把这次抹掉的体能训练带回来。
 
 journal.window.import.consent.removal.again.strava.move = 再次导入一份 Strava 下载会把这次删除的体能训练带回来。
 
 journal.window.import.consent.removal.multiple.erase = { $quantity ->
-   *[other] 立即抹掉 { $import_count } 个导入？
+   *[other] 立即抹掉 { $import_count } 次导入？
     }
 
 journal.window.import.consent.removal.multiple.move = { $quantity ->
-   *[other] 删除 { $import_count } 个导入？
+   *[other] 删除 { $import_count } 次导入？
     }
 
-journal.window.import.consent.removal.storage.total = 总大小: { $storage }
+journal.window.import.consent.removal.storage.total = 总大小：{ $storage }
 
 journal.window.import.content.fallback.activity.numbered = 活动 { $number }
 
@@ -1854,7 +1854,7 @@ journal.window.import.content.fallback.image = 图像导入
 journal.window.import.content.fallback.note = 笔记
 
 journal.window.import.content.month.heading.count = { $quantity ->
-   *[other] { $month } { $year }，{ $count } 项
+   *[other] { $year }年{ $month }，{ $count } 项
     }
 
 journal.window.import.content.speaker.assistant = 助手
@@ -1912,18 +1912,18 @@ journal.window.import.detail.count.files = { $quantity ->
     }
 
 journal.window.import.detail.duration.completed.day = { $quantity ->
-   *[other] 在 { $count } 天内完成
+   *[other] 用时 { $count } 天
     }
 
 journal.window.import.detail.duration.completed.hour = { $quantity ->
-   *[other] 在 { $count } 小时内完成
+   *[other] 用时 { $count } 小时
     }
 
 journal.window.import.detail.duration.completed.minute = { $quantity ->
-   *[other] 在 { $count } 分钟内完成
+   *[other] 用时 { $count } 分钟
     }
 
-journal.window.import.detail.duration.completed.short = 在不到 1 分钟内完成
+journal.window.import.detail.duration.completed.short = 不到 1 分钟就完成了
 
 journal.window.import.detail.duration.elapsed.day = { $quantity ->
    *[other] { $count } 天
@@ -1939,17 +1939,17 @@ journal.window.import.detail.duration.elapsed.minute = { $quantity ->
 
 journal.window.import.detail.duration.elapsed.short = 不到一分钟
 
-journal.window.import.detail.heading.timestamp = 导入: { $date } · { $clock_time }
+journal.window.import.detail.heading.timestamp = 导入：{ $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
    *[other] 归档文件里有 { $count } 天的身体数据已隐藏，所以在这个 journal 里也已隐藏。
     }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
-   *[other] { $count } 小时的 { $source } 可能会显示成错误的时间：它们的保存时区与这个 journal 为 { $source } 留着的时区不同。
+   *[other] { $count } 小时的 { $source } 可能会显示在错误的时间：它们的保存时区与这个 journal 为 { $source } 留着的时区不同。
     }
 
-journal.window.import.detail.merge.clock.under.hour = 不到 1 小时的 { $source } 可能会显示成错误的时间：它的保存时区与这个 journal 为 { $source } 留着的时区不同。
+journal.window.import.detail.merge.clock.under.hour = 不到 1 小时的 { $source } 可能会显示在错误的时间：它的保存时区与这个 journal 为 { $source } 留着的时区不同。
 
 journal.window.import.detail.merge.copied = { $quantity ->
    *[other] { $count } 项已复制
@@ -2001,7 +2001,7 @@ journal.window.import.detail.preview.recordings = { $recording_quantity ->
 
 journal.window.import.detail.provenance.importer = { $source_type } 导入器
 
-journal.window.import.detail.provenance.processed = 已处理 { $finished_at }
+journal.window.import.detail.provenance.processed = 处理完成时间：{ $finished_at }
 
 journal.window.import.field.label.context = 上下文
 
@@ -2029,7 +2029,7 @@ journal.window.import.guide.apple.health.line1 = 获取你的 { $slot1 } 导出
 
 journal.window.import.guide.apple.health.line11 = 导入之前
 
-journal.window.import.guide.apple.health.line13 = 这次导入会读取体能训练、睡眠、正念时间、心率和其他读数，步数和距离之类的每日合计，以及食物和症状之类的已记下条目。导出里的其他内容都会被排除，摘要会写明它跳过的其他种类的记录。这些内容保存在你的 journal 文件夹里，所以这个文件夹复制到哪里，它们就到哪里，而且如果你使用加密备份，其中也会包含它们。导出本身在导入之后不会被保留。
+journal.window.import.guide.apple.health.line13 = 这次导入会读取体能训练、睡眠、正念时间、心率和其他读数，步数和距离之类的每日合计，以及食物和症状之类的已保存的条目。导出里的其他内容都会被排除，摘要会写明它跳过的其他种类的记录。这些内容保存在你的 journal 文件夹里，所以这个文件夹复制到哪里，它们就到哪里，而且如果你使用加密备份，其中也会包含它们。导出本身在导入之后不会被保留。
 
 journal.window.import.guide.apple.health.line15 = 再次导入同一份导出，只会带回你删除的内容，更新的导出还会加上新的内容。你在身体页隐藏过的某一天会保持隐藏。
 
@@ -2039,7 +2039,7 @@ journal.window.import.guide.apple.health.line4 = 轻点 { $slot1 }，然后轻�
 
 journal.window.import.guide.apple.health.line5 = 轻点 { $slot1 }，然后轻点 { $slot2 }。很长的历史可能要等一会儿，所以让应用保持打开，直到它完成
 
-journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到这台电脑。用 { $slot2 } 发到 mac，或保存到 Files 再复制过来，两种都可以
+journal.window.import.guide.apple.health.line6 = 把 { $slot1 } 发送到这台电脑。用 { $slot2 } 发到 mac，或保存到“文件” 再复制过来，两种都可以
 
 journal.window.import.guide.apple.health.line7 = 在这里上传
 
@@ -2051,13 +2051,13 @@ journal.window.import.guide.chatgpt.line10 = 在这里上传 { $slot1 } 文件
 
 journal.window.import.guide.chatgpt.line3 = 打开 [{ $slot1 }]({ $slot2 })
 
-journal.window.import.guide.chatgpt.line4 = 点击左下角的头像图标
+journal.window.import.guide.chatgpt.line4 = 点按左下角的头像图标
 
 journal.window.import.guide.chatgpt.line5 = 选择 { $slot1 }
 
 journal.window.import.guide.chatgpt.line6 = 前往 { $slot1 }
 
-journal.window.import.guide.chatgpt.line7 = 点击 { $slot1 }
+journal.window.import.guide.chatgpt.line7 = 点按 { $slot1 }
 
 journal.window.import.guide.chatgpt.line8 = 你会收到一封带下载链接的电子邮件。这可能需要几分钟
 
@@ -2069,13 +2069,13 @@ journal.window.import.guide.claude.line10 = 在这里上传 { $slot1 } 文件
 
 journal.window.import.guide.claude.line3 = 打开 [{ $slot1 }]({ $slot2 })
 
-journal.window.import.guide.claude.line4 = 点击左下角的头像图标
+journal.window.import.guide.claude.line4 = 点按左下角的头像图标
 
 journal.window.import.guide.claude.line5 = 选择 { $slot1 }
 
 journal.window.import.guide.claude.line6 = 在边栏里选择 { $slot1 }，然后滚动到 { $slot2 } 部分
 
-journal.window.import.guide.claude.line7 = 点击 { $slot1 }
+journal.window.import.guide.claude.line7 = 点按 { $slot1 }
 
 journal.window.import.guide.claude.line8 = 你会收到一封带下载链接的电子邮件
 
@@ -2089,17 +2089,17 @@ journal.window.import.guide.gemini.line11 = 在这里上传 { $slot1 } 文件
 
 journal.window.import.guide.gemini.line3 = 前往 [{ $slot1 }]({ $slot2 })
 
-journal.window.import.guide.gemini.line4 = 点击 { $slot1 }
+journal.window.import.guide.gemini.line4 = 点按 { $slot1 }
 
 journal.window.import.guide.gemini.line5 = 向下滚动，只选择 { $slot1 }
 
-journal.window.import.guide.gemini.line6 = 点击 { $slot1 }，然后取消选择除 { $slot2 } 以外的全部内容
+journal.window.import.guide.gemini.line6 = 点按 { $slot1 }，然后取消选择除 { $slot2 } 以外的全部内容
 
-journal.window.import.guide.gemini.line7 = 点击 { $slot1 }，然后向下滚动并点击 { $slot2 }
+journal.window.import.guide.gemini.line7 = 点按 { $slot1 }，然后向下滚动并点按 { $slot2 }
 
 journal.window.import.guide.gemini.line8 = 选择 { $slot1 }，文件类型 { $slot2 }，以及你偏好的大小
 
-journal.window.import.guide.gemini.line9 = 点击 { $slot1 }。这可能需要几分钟到几小时，取决于你的历史
+journal.window.import.guide.gemini.line9 = 点按 { $slot1 }。这可能需要几分钟到几小时，取决于你的历史
 
 journal.window.import.guide.ics.line1 = { $slot1 }
 
@@ -2121,13 +2121,13 @@ journal.window.import.guide.ics.line19 = 选择 { $slot1 }
 
 journal.window.import.guide.ics.line20 = 在 { $slot1 } 下，选择日历并选择 { $slot2 }
 
-journal.window.import.guide.ics.line21 = 点击 { $slot1 } 链接以下载
+journal.window.import.guide.ics.line21 = 点按 { $slot1 } 链接以下载
 
 journal.window.import.guide.ics.line22 = 在这里上传 { $slot1 } 文件
 
 journal.window.import.guide.ics.line3 = 打开 [{ $slot1 } 设置]({ $slot2 })
 
-journal.window.import.guide.ics.line4 = 点击 { $slot1 }。这会下载一个 { $slot2 } 文件，里面是每个日历的 { $slot3 } 文件
+journal.window.import.guide.ics.line4 = 点按 { $slot1 }。这会下载一个 { $slot2 } 文件，里面是每个日历的 { $slot3 } 文件
 
 journal.window.import.guide.ics.line5 = 在这里上传 { $slot1 } 文件
 
@@ -2143,15 +2143,15 @@ journal.window.import.guide.journal.archive.line4 = 选择 { $slot1 }，然后�
 
 journal.window.import.guide.journal.archive.line5 = 把下载的 { $slot1 } 带到这个 journal。
 
-journal.window.import.guide.journal.archive.line6 = 在这里上传 { $slot1 }，选择 { $slot2 } 以检查它包含的那些天，然后选择 { $slot3 } 来合并它。
+journal.window.import.guide.journal.archive.line6 = 在这里上传 { $slot1 }，选择 { $slot2 } 以检查其中包含哪些日期的内容，然后选择 { $slot3 } 来合并它。
 
 journal.window.import.guide.journal.archive.line8 = 如果另一个 journal 在另一台电脑上，先从那个 journal 的导入屏幕下载它的 { $slot1 }，再在这里上传。
 
 journal.window.import.guide.journal.archive.v2.heading = 合并另一个 journal 的导出
 
-journal.window.import.guide.journal.archive.v2.intro = 合并会加进这个 journal；不能回退任何内容。
+journal.window.import.guide.journal.archive.v2.intro = 合并会向这个 journal 添加内容，无法撤销这次合并。
 
-journal.window.import.guide.journal.archive.v2.note = 这份 .zip 是你的 journal 的一份可读副本。合并完成后，从你的下载里移除它。
+journal.window.import.guide.journal.archive.v2.note = 这个 .zip 文件是你的 journal 的可读副本。合并完成后，从“下载”文件夹移除这个文件。
 
 journal.window.import.guide.journal.archive.v2.step1 = 在另一个 journal 上打开导出，准备一份完整的 .zip 副本。
 
@@ -2191,7 +2191,7 @@ journal.window.import.handoff.delivered = { $name } 已送到你的 journal
 
 journal.window.import.handoff.device = 来自 { $device }
 
-journal.window.import.handoff.health.expiry = 在一小时内检查这份导出，在你的 journal 移除等待中的副本之前。
+journal.window.import.handoff.health.expiry = 在一小时内检查这份导出，赶在你的 journal 移除待处理副本之前。
 
 journal.window.import.handoff.health.review = 检查 Apple Health 导入
 
@@ -2248,12 +2248,12 @@ journal.window.import.history.archive.unavailable = { $quantity ->
     }
 
 journal.window.import.history.count.entries.unknown = { $import_quantity ->
-   *[other] { $imports } 个导入，—。
+   *[other] { $imports } 次导入，—。
     }
 
 journal.window.import.history.count.summary = { $import_quantity ->
    *[other] { $entry_quantity ->
-       *[other] { $imports } 个导入，{ $entries } 个条目。
+       *[other] { $imports } 次导入，{ $entries } 个条目。
     }
 }
 
@@ -2263,13 +2263,13 @@ journal.window.import.history.load.more.count = { $total_quantity ->
     }
 }
 
-journal.window.import.history.stalled.import = 已停滞：10 分钟内没有更新。导入 id: { $import_id }。
+journal.window.import.history.stalled.import = 已停滞：10 分钟内没有更新。导入 ID：{ $import_id }。
 
 journal.window.import.import.delete.copy.back.back = 返回
 
-journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = 它迁入的身体数据
+journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = 它导入的身体数据
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = 这已经在被移动或抹掉。过一分钟重新加载以检查。
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = 正在移到回收站或抹掉。等一分钟，再重新加载查看。
 
 journal.window.import.import.delete.copy.cancel.cancel = 取消
 
@@ -2309,7 +2309,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = 它们仍在回收站里。你可以从那里重试。
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = 它单独在回收站里等待的任何段都会随它一起被抹掉。
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = 这次导入中已单独移到回收站的内容段，也会随这次导入一起抹掉。
 
 journal.window.import.import.delete.copy.opentrash.open.trash = 打开回收站
 
@@ -2319,9 +2319,9 @@ journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 这
 
 journal.window.import.import.delete.copy.recover.recover = 恢复
 
-journal.window.import.import.delete.copy.row.its.row.in.your.import.history = 它在你的导入历史里的那一行
+journal.window.import.import.delete.copy.row.its.row.in.your.import.history = 导入历史中对应的记录
 
-journal.window.import.import.delete.copy.segmentsunknown.the.segments.it.brought.in = 它迁入的段
+journal.window.import.import.delete.copy.segmentsunknown.the.segments.it.brought.in = 它导入的段
 
 journal.window.import.import.delete.copy.select.select = 选择
 
@@ -2339,7 +2339,7 @@ journal.window.import.import.delete.copy.title.moved.to.the.trash = 已移到回
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = 你的 journal 没有响应
 
-journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = 它迁入的体能训练
+journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = 它导入的体能训练
 
 journal.window.import.import.source.names.audio.archive.audio.archive = 音频存档
 
@@ -2359,7 +2359,7 @@ journal.window.import.import.source.names.recording.meeting.audio = 会议音频
 
 journal.window.import.import.source.names.text.text = 文本
 
-journal.window.import.import.view.choose.the.time.zone.in.the = 选择录下的文件名里的时区，或输入清单文件名。
+journal.window.import.import.view.choose.the.time.zone.in.the = 选择录音文件名里的时区，或输入清单文件名。
 
 journal.window.import.import.view.could.not.read.the.archive.size = 无法读取归档文件的大小
 
@@ -2381,17 +2381,17 @@ journal.window.import.import.view.please.select.a.file.to.import = 请选择要�
 
 journal.window.import.import.view.recordings.saved = 导入已保存
 
-journal.window.import.import.view.recordings.saved.processing.continues = 录下的文件已保存；处理仍在继续
+journal.window.import.import.view.recordings.saved.processing.continues = 录音文件已保存；处理仍在继续
 
 journal.window.import.import.view.validation.failed = 验证失败
 
 journal.window.import.journal.archive.confirm.action = 合并到 journal
 
 journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
-   *[other] 会把 { $days } 天、人、分面和导入加入这个 journal。这次合并不能撤销，也不能作为一次导入移除，而且这个 journal 的设置、连接和备份保持原样。
+   *[other] 会把 { $days } 天的内容、人员、分面和导入记录加入这个 journal。这次合并不能撤销，也不能作为一次导入移除，而且这个 journal 的设置、连接和备份保持原样。
     }
 
-journal.window.import.journal.archive.confirm.body.generic = 会把天、人、分面和导入加入这个 journal。这次合并不能撤销，也不能作为一次导入移除，而且这个 journal 的设置、连接和备份保持原样。
+journal.window.import.journal.archive.confirm.body.generic = 会把按日保存的内容、人员、分面和导入记录加入这个 journal。这次合并不能撤销，也不能作为一次导入移除，而且这个 journal 的设置、连接和备份保持原样。
 
 journal.window.import.journal.archive.confirm.cancel = 保持分开
 
@@ -2451,7 +2451,7 @@ journal.window.import.ox.detail.context.hint = 简短说明这是什么，以便
 
 journal.window.import.ox.detail.context.label = 上下文（可选）
 
-journal.window.import.ox.detail.discard.body = 这会从你的 journal 移除尚未开始的文件。还没有导入任何内容。
+journal.window.import.ox.detail.discard.body = 这会从你的 journal 移除尚未开始导入的文件。还没有导入任何内容。
 
 journal.window.import.ox.detail.discard.button = 丢弃等待中的副本
 
@@ -2477,11 +2477,11 @@ journal.window.import.ox.detail.keep.originals.hint = 适用于这次导入以�
 
 journal.window.import.ox.detail.no.facet = 无分面
 
-journal.window.import.ox.detail.nothing.new = 这个文件没有新内容可迁入。
+journal.window.import.ox.detail.nothing.new = 这个文件没有新内容可导入。
 
 journal.window.import.ox.detail.space.available = 大约需要 { $need } · 你的 journal 所在位置有 { $free } 可用
 
-journal.window.import.ox.detail.space.insufficient = 你的 journal 所在位置没有足够的可用空间来迁入。在那里腾出空间，然后重试。
+journal.window.import.ox.detail.space.insufficient = 你的 journal 所在位置没有足够的可用空间来导入。在那里腾出空间，然后重试。
 
 journal.window.import.ox.detail.try.preview.again = 再次预览
 
@@ -2503,9 +2503,9 @@ journal.window.import.ox.status.ready.to.review = 可以检查了
 
 journal.window.import.ox.tray.attention.badge = 需要处理
 
-journal.window.import.ox.tray.attention.remove = 在 solstone 应用里打开导入以移除它。
+journal.window.import.ox.tray.attention.remove = 在 solstone 应用里打开“导入”以移除它。
 
-journal.window.import.ox.tray.attention.retryable = 在 solstone 应用里打开导入以重试或移除。
+journal.window.import.ox.tray.attention.retryable = 在 solstone 应用里打开“导入”以重试或移除。
 
 journal.window.import.ox.tray.completed.summary = 已完成 · { $summary }
 
@@ -2538,15 +2538,15 @@ journal.window.import.preview.apple.daily.totals.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.left.out = { $quantity ->
-   *[other] { $count } 种其他种类已排除，名称见摘要
+   *[other] { $count } 种其他数据已排除，名称见摘要
     }
 
 journal.window.import.preview.apple.logged = { $quantity ->
-   *[other] { $count } 条已记下条目
+   *[other] { $count } 条已保存的条目
     }
 
 journal.window.import.preview.apple.logged.label = { $quantity ->
-   *[other] 已记下条目
+   *[other] 已保存的条目
     }
 
 journal.window.import.preview.apple.mindful = { $quantity ->
@@ -2562,11 +2562,11 @@ journal.window.import.preview.apple.move.listed = { $quantity ->
     }
 
 journal.window.import.preview.apple.nights = { $quantity ->
-   *[other] { $count } 个由睡眠阶段拼成的夜晚
+   *[other] { $count } 晚睡眠记录（根据各睡眠阶段整理）
     }
 
 journal.window.import.preview.apple.nights.label = { $quantity ->
-   *[other] 由睡眠阶段拼成的夜晚
+   *[other] 睡眠记录（根据各睡眠阶段整理）
     }
 
 journal.window.import.preview.apple.readings = { $quantity ->
@@ -2594,7 +2594,7 @@ journal.window.import.preview.archive.left.out = { $quantity ->
     }
 
 journal.window.import.preview.archive.recording.bytes = { $quantity ->
-   *[other] 录下的 { $count } 字节
+   *[other] { $count } 字节的录音数据
     }
 
 journal.window.import.preview.archive.saved = { $quantity ->
@@ -2674,7 +2674,7 @@ journal.window.import.progress.repeat.image = 导入另一张图像
 journal.window.import.progress.stage.saving = 正在保存…
 
 journal.window.import.progress.thinking.held = { $quantity ->
-   *[other] { $count } 项暂留 — { $health_link_start }在运行状况里检查{ $health_link_end }
+   *[other] { $count } 项暂留，{ $health_link_start }在运行状况里检查{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.held.status = { $quantity ->
@@ -2693,7 +2693,7 @@ journal.window.import.progress.thinking.waiting = { $quantity ->
    *[other] { $count } 项等待中
     }
 
-journal.window.import.progress.time.elapsed = { $elapsed_time } 已过
+journal.window.import.progress.time.elapsed = 已用时 { $elapsed_time }
 
 journal.window.import.progress.time.hours.minutes = { $hours } 小时 { $minutes } 分钟
 
@@ -2729,14 +2729,14 @@ journal.window.import.removal.items.workout.span = { $quantity ->
    *[other] { $workout_count } 次体能训练，从 { $first_day } 到 { $last_day }
     }
 
-journal.window.import.removal.receipt.erase.date.many = 它们会在 { $scheduled_erase_day } 被抹掉，除非你恢复它们。
+journal.window.import.removal.receipt.erase.date.many = 如果不恢复，这些内容会在 { $scheduled_erase_day } 抹掉。
 
-journal.window.import.removal.receipt.erase.date.one = 会在 { $scheduled_erase_day } 被抹掉，除非你恢复它。
+journal.window.import.removal.receipt.erase.date.one = 如果不恢复，这项内容会在 { $scheduled_erase_day } 抹掉。
 
 journal.window.import.removal.receipt.erased.import = 导入已从你的 journal 抹掉
 
 journal.window.import.removal.receipt.erased.imports = { $quantity ->
-   *[other] 已从你的 journal 抹掉 { $import_count } 个导入
+   *[other] 已从你的 journal 抹掉 { $import_count } 次导入
     }
 
 journal.window.import.removal.receipt.gone.more = { $quantity ->
@@ -2752,7 +2752,7 @@ journal.window.import.removal.receipt.marked = { $quantity ->
     }
 
 journal.window.import.removal.receipt.moved.imports = { $quantity ->
-   *[other] 已把 { $import_count } 个导入移到回收站
+   *[other] 已把 { $import_count } 次导入移到回收站
     }
 
 journal.window.import.removal.receipt.none.erased.note = { $quantity ->
@@ -2800,7 +2800,7 @@ journal.window.import.removal.receipt.partial.recover = { $quantity ->
 journal.window.import.removal.receipt.recovered.import = 导入已恢复
 
 journal.window.import.removal.receipt.recovered.imports = { $quantity ->
-   *[other] 已恢复 { $import_count } 个导入
+   *[other] 已恢复 { $import_count } 次导入
     }
 
 journal.window.import.removal.receipt.still = { $quantity ->
@@ -2808,19 +2808,19 @@ journal.window.import.removal.receipt.still = { $quantity ->
     }
 
 journal.window.import.removal.shared.erase = { $quantity ->
-   *[other] 在 { $shared_days } 天里，它迁入的一部分内容会留下，而且不会被抹掉，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+   *[other] 有 { $shared_days } 天的内容会保留其中一部分，不会抹掉：你的 journal 先前已通过另一次导入收到这部分内容，所以它仍归那次导入。
     }
 
 journal.window.import.removal.shared.move = { $quantity ->
-   *[other] 在 { $shared_days } 天里，它迁入的一部分内容会留下，因为你的 journal 里更早的一次导入先迁入了它。它跟着那次导入。
+   *[other] 有 { $shared_days } 天的内容会保留其中一部分：你的 journal 先前已通过另一次导入收到这部分内容，所以它仍归那次导入。
     }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
-   *[other] 它们单独在回收站里等待的 { $waiting_segments } 段会随它们一起被抹掉。
+   *[other] 来自这些导入、已单独移到回收站的 { $waiting_segments } 段内容，也会随这些导入一起抹掉。
     }
 
 journal.window.import.removal.waiting.one.import = { $quantity ->
-   *[other] 它单独在回收站里等待的 { $waiting_segments } 段会随它一起被抹掉。
+   *[other] 来自这次导入、已单独移到回收站的 { $waiting_segments } 段内容，也会随这次导入一起抹掉。
     }
 
 journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这张磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
@@ -2839,7 +2839,7 @@ journal.window.import.response.error.that.archive.couldn.t.be.previewed = 无法
 
 journal.window.import.response.error.that.delete.couldn.t.be.read = 无法读取那次删除，所以没有删除任何内容。
 
-journal.window.import.response.error.that.file.is.too.large.to = 那个文件太大，无法迁入。
+journal.window.import.response.error.that.file.is.too.large.to = 那个文件太大，无法导入。
 
 journal.window.import.response.error.that.file.isn.t.available = 那个文件不可用。
 
@@ -2857,7 +2857,7 @@ journal.window.import.response.error.that.imported.content.couldn.t.be = 无法�
 
 journal.window.import.response.error.the.import.could.not.be.prepared = 未能准备这次导入。
 
-journal.window.import.response.error.there.are.no.files.to.bring = 没有可迁入的文件。
+journal.window.import.response.error.there.are.no.files.to.bring = 没有可导入的文件。
 
 journal.window.import.response.error.there.is.nothing.new.in.this = 这个来源里没有新内容可导入。
 
@@ -2895,26 +2895,26 @@ journal.window.import.response.evernote.count.note = { $quantity ->
 
 journal.window.import.response.evernote.empty = 这份导出没有笔记。
 
-journal.window.import.response.evernote.ended.empty = 这份导出提前结束。迁入了 0 条笔记。
+journal.window.import.response.evernote.ended.empty = 这份导出提前结束。导入了 0 条笔记。
 
 journal.window.import.response.evernote.finish.already.in.journal = 这些笔记已经在你的 journal 里。
 
 journal.window.import.response.evernote.finish.attachments = { $quantity ->
-   *[other] { $count } 个附件随它们一起迁入。
+   *[other] { $count } 个附件随它们一起导入。
     }
 
 journal.window.import.response.evernote.finish.attachments.single.note = { $quantity ->
-   *[other] { $count } 个附件随它一起迁入。
+   *[other] { $count } 个附件随它一起导入。
     }
 
 journal.window.import.response.evernote.finish.brought.in = { $quantity ->
-   *[other] 迁入了 { $count } 条笔记。
+   *[other] 导入了 { $count } 条笔记。
     }
 
 journal.window.import.response.evernote.finish.brought.in.both = { $new_part } { $changed_part }
 
 journal.window.import.response.evernote.finish.brought.in.changed = { $quantity ->
-   *[other] 为已经在这里的 { $count } 条笔记迁入了更改。
+   *[other] 已导入 { $count } 条现有笔记的更改。
     }
 
 journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
@@ -2922,7 +2922,7 @@ journal.window.import.response.evernote.finish.dated.after.today = { $quantity -
     }
 
 journal.window.import.response.evernote.finish.ended.early = { $quantity ->
-   *[other] 这份导出提前结束。迁入了 { $count } 条笔记。
+   *[other] 这份导出提前结束。导入了 { $count } 条笔记。
     }
 
 journal.window.import.response.evernote.finish.no.date = { $quantity ->
@@ -2934,7 +2934,7 @@ journal.window.import.response.evernote.notebook = 同名的笔记会留在一�
 journal.window.import.response.evernote.preview.dated = { $notes }，从 { $first } 到 { $last }。{ $attachments }。
 
 journal.window.import.response.evernote.preview.encrypted = { $quantity ->
-   *[other] 有 { $count } 条笔记含有加密部分，将会被排除。
+   *[other] 有 { $count } 条笔记含有加密部分，只有这些加密部分会跳过。
     }
 
 journal.window.import.response.evernote.preview.undated = { $notes }。{ $attachments }。
@@ -2947,13 +2947,13 @@ journal.window.import.response.originals.unknown.source = 未知导入来源
 
 journal.window.import.response.originals.write = 未能保存这个选项。重试。
 
-journal.window.import.response.preview.apple.go.ahead = 保存 { $slot1 } 导出需要你的确认，所以没有迁入其中的任何内容。{ $slot2 }{ $where }: { $slot3 }{ $slot4 }
+journal.window.import.response.preview.apple.go.ahead = 保存 { $slot1 } 导出需要你的确认，所以没有导入其中的任何内容。{ $slot2 }{ $where }：{ $slot3 }{ $slot4 }
 
 journal.window.import.response.preview.apple.other.records = { $slot1 } 记录
 
 journal.window.import.response.preview.archive.other.files = 其他归档文件
 
-journal.window.import.response.preview.embedded.body = { $slot1 } 导出和 { $slot2 } 数据要由电脑上的 journal 迁入，所以没有迁入任何内容。
+journal.window.import.response.preview.embedded.body = { $slot1 } 导出和 { $slot2 } 数据要由电脑上的 journal 导入，所以没有导入任何内容。
 
 journal.window.import.response.preview.force.day = 注意：这个文件的日期是{ $slot1 }{ $fileday }，上一次导入用的是{ $slot2 }{ $previous }。这次 { $slot3 } 导入将使用{ $slot4 }{ $planned }。不会移动现有的段。{ $slot5 }
 
@@ -2987,9 +2987,9 @@ journal.window.import.source.apple.health.description = 从 { $slot1 } 导出导
 
 journal.window.import.source.apple.health.name = { $slot1 }
 
-journal.window.import.source.apple.health.upload.prompt = 从你的 iphone 上的 Health 应用上传 export.zip
+journal.window.import.source.apple.health.upload.prompt = 从你的 iphone 上的 “健康” App上传 export.zip
 
-journal.window.import.source.audio.archive.description = 迁入 { $slot1 } 录音文件，并带上原来的录制时间
+journal.window.import.source.audio.archive.description = 导入 { $slot1 } 录音文件，并带上原来的录制时间
 
 journal.window.import.source.audio.archive.name = 音频存档
 
@@ -3013,7 +3013,7 @@ journal.window.import.source.document.name = 文档
 
 journal.window.import.source.document.upload.prompt = 上传 { $slot1 } 文件
 
-journal.window.import.source.evernote.description = 从 { $slot1 } 导出迁入笔记
+journal.window.import.source.evernote.description = 从 { $slot1 } 导出导入笔记
 
 journal.window.import.source.evernote.name = { $slot1 }
 
@@ -3055,7 +3055,7 @@ journal.window.import.source.recording.name = 会议音频
 
 journal.window.import.source.recording.upload.prompt = 上传音频、视频或图像文件
 
-journal.window.import.source.strava.description = 从一次 { $slot1 } 下载导入你的体能训练
+journal.window.import.source.strava.description = 从 { $slot1 } 下载文件中导入你的体能训练
 
 journal.window.import.source.strava.name = { $slot1 }
 
@@ -3157,7 +3157,7 @@ journal.window.import.strings.artifact.paths.artifact.paths = 产物路径
 
 journal.window.import.strings.body.didnt.start.didn.t.start = 未能开始
 
-journal.window.import.strings.body.failed.not.brought.in = 未迁入
+journal.window.import.strings.body.failed.not.brought.in = 未导入
 
 journal.window.import.strings.body.partly.saved.partly.saved = 部分已保存
 
@@ -3191,7 +3191,7 @@ journal.window.import.strings.delete.import.delete.this.import = 删除这次导
 
 journal.window.import.strings.detected.time.detected.time = 检测到的时间
 
-journal.window.import.strings.drawer.label.bookkeeping = 导入记账
+journal.window.import.strings.drawer.label.bookkeeping = 导入记录
 
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = 详情面板不可用
 
@@ -3229,7 +3229,7 @@ journal.window.import.strings.import.time.import.time = 导入时间
 
 journal.window.import.strings.imports.imports = 导入
 
-journal.window.import.strings.leads.title.where.this.landed = 落到了哪里
+journal.window.import.strings.leads.title.where.this.landed = 导入到哪里
 
 journal.window.import.strings.merge.highlights.merge.highlights = 合并要点
 
@@ -3255,7 +3255,7 @@ journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = �
 
 journal.window.import.strings.preview.import.preview.import = 预览导入
 
-journal.window.import.strings.processing.facts.processing.facts = 处理事实
+journal.window.import.strings.processing.facts.processing.facts = 处理信息
 
 journal.window.import.strings.processing.processing = 正在处理…
 
@@ -3309,13 +3309,13 @@ journal.window.import.strings.untimed.ask.ask.us.to.add.it = 让我们加上
 
 journal.window.import.strings.untimed.notice.no.turn.times.found.in.this = 这个文件里没有找到各轮发言的时间，所以它按导入的开始时间归为一段，每一行都按原文保留。如果你的转写用 journal 还不能读取的方式标记时间，
 
-journal.window.import.strings.upload.facts.upload.facts = 上传事实
+journal.window.import.strings.upload.facts.upload.facts = 上传信息
 
 journal.window.import.strings.uploaded.at.uploaded.at = 上传时间
 
 journal.window.import.strings.view.day.view.that.day = 查看那一天
 
-journal.window.import.switcher.lede = 你选择迁入的文件和导出。
+journal.window.import.switcher.lede = 你选择导入的文件和导出。
 
 journal.window.import.switcher.review.sr = （{ $count } 项可以检查了）
 
@@ -3329,11 +3329,11 @@ journal.window.import.transfer.detail.progress = { $filename } · { $sent } / { 
 
 journal.window.import.transfer.discard.action = 丢弃上传
 
-journal.window.import.transfer.discard.body.device = 这会丢弃目前已上传到你的 journal 的 { $sent }，因此你需要重新开始上传。你的 { $device } 上不会有任何更改。
+journal.window.import.transfer.discard.body.device = 这会丢弃已上传到你的 journal 的 { $sent } 数据，因此你需要重新开始上传。你的 { $device } 上不会有任何更改。
 
 journal.window.import.transfer.discard.body.empty = 这会停止这次上传，因此你需要重新开始。你的设备上不会有任何更改。
 
-journal.window.import.transfer.discard.body.generic = 这会丢弃目前已上传到你的 journal 的 { $sent }，因此你需要重新开始上传。你的设备上不会有任何更改。
+journal.window.import.transfer.discard.body.generic = 这会丢弃已上传到你的 journal 的 { $sent } 数据，因此你需要重新开始上传。你的设备上不会有任何更改。
 
 journal.window.import.transfer.discard.keep.paused = 保留已暂停的上传
 
@@ -3387,9 +3387,9 @@ journal.window.import.upload.duplicate.saved = 这个文件已暂存。
 
 journal.window.import.upload.duplicate.saved.named = 这个文件已暂存，标识为 { $import_id }。
 
-journal.window.import.upload.saved.named = { $name }: 已保存
+journal.window.import.upload.saved.named = { $name }：已保存
 
-journal.window.import.upload.saved.setup.unconfirmed = { $name }: 已保存，但未能确认导入设置。再次选择它之前，先检查你的导入。
+journal.window.import.upload.saved.setup.unconfirmed = { $name }：已保存，但未能确认导入是否已准备好。再次选择它之前，先检查你的导入。
 
 journal.window.import.visible.text.a.short.note.about.what.this = 简短说明这是什么，以便以后更容易找到
 
@@ -3413,25 +3413,25 @@ journal.window.import.visible.text.couldn.t.load.this.choice.reopen = 未能加�
 
 journal.window.import.visible.text.couldn.t.save.this.choice.try = 未能保存这个选项。重试。
 
-journal.window.import.visible.text.date.range = 日期范围:
+journal.window.import.visible.text.date.range = 日期范围：
 
 journal.window.import.visible.text.drop.a.file.here.or.choose = 拖放文件到这里，或选择文件
 
-journal.window.import.visible.text.duration = 用时:
+journal.window.import.visible.text.duration = 用时：
 
-journal.window.import.visible.text.entities.seeded = 已写入实体:
+journal.window.import.visible.text.entities.seeded = 已写入实体：
 
-journal.window.import.visible.text.entries.written = 已写入条目:
+journal.window.import.visible.text.entries.written = 已写入条目：
 
-journal.window.import.visible.text.error = 错误:
+journal.window.import.visible.text.error = 错误：
 
 journal.window.import.visible.text.error.loading.content = 加载内容出错
 
 journal.window.import.visible.text.error.loading.content.variant2 = 加载内容出错
 
-journal.window.import.visible.text.folder.saved.but.import.setup.could = 文件夹已保存，但未能确认导入设置。再次选择它之前，先检查你的导入。
+journal.window.import.visible.text.folder.saved.but.import.setup.could = 文件夹已保存，但未能确认导入是否已准备好。再次选择它之前，先检查你的导入。
 
-journal.window.import.visible.text.import.id = 导入 ID:
+journal.window.import.visible.text.import.id = 导入 ID：
 
 journal.window.import.visible.text.leave.this.empty.to.use.recording = 留空则使用录音文件名。清单和它的录音文件必须一起放在所选文件夹里。清单可以指定自己的时间。
 
@@ -3461,7 +3461,7 @@ journal.window.import.visible.text.preparing.preview = 正在准备预览…
 
 journal.window.import.visible.text.preview.import = 预览导入
 
-journal.window.import.visible.text.preview.then.merge.your.archive = 先预览，再合并你的存档
+journal.window.import.visible.text.preview.then.merge.your.archive = 先预览，再合并你的归档文件
 
 journal.window.import.visible.text.preview.your.recordings = 预览你的录音
 
@@ -3475,7 +3475,7 @@ journal.window.import.visible.text.select.this.tab.to.browse.imported = 选择�
 
 journal.window.import.visible.text.stalled = 已停滞
 
-journal.window.import.visible.text.stalled.no.updates.in.minutes = 已停滞: 10 分钟内没有更新。
+journal.window.import.visible.text.stalled.no.updates.in.minutes = 已停滞：10 分钟内没有更新。
 
 journal.window.import.visible.text.start.import = 开始导入
 
@@ -3519,7 +3519,7 @@ journal.window.import.window.explanation.failed.to.start.import = 开始导入�
 
 journal.window.import.window.explanation.malformed.import.history.response = 导入历史响应格式错误
 
-journal.window.import.window.explanation.stalled.no.updates.in.minutes = 已停滞: 10 分钟内没有更新
+journal.window.import.window.explanation.stalled.no.updates.in.minutes = 已停滞：10 分钟内没有更新
 
 journal.window.import.window.explanation.thinking.progress.is.unavailable = 思考进度不可用
 
@@ -3545,7 +3545,7 @@ journal.window.link.back = ← 返回
 
 journal.window.link.heading = 无法打开这个来源
 
-journal.window.link.invalid = 你的 journal 不会跟随这个链接。
+journal.window.link.invalid = 你的 journal 不会打开这个链接。
 
 journal.window.link.open.journal = 打开你的 journal
 
@@ -3564,7 +3564,7 @@ journal.window.stored.body.summary.activities.no.facet = { $quantity ->
 }
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
-   *[other] 其中 { $count } 项体能训练、夜间睡眠和正念练习在这次导入中更改了时间或类型，现在显示新的时间和类型。
+   *[other] 其中 { $count } 项体能训练、夜间睡眠和正念练习在这次导入中更改了时间或类型，现在按更新后的时间或类型显示。
 }
 
 journal.window.stored.body.summary.activities.refused = 有些体能训练、夜间睡眠或正念练习无法显示在 { $facets } 下。下次导入会重试。
@@ -3578,7 +3578,7 @@ journal.window.stored.body.summary.counts.base = { $written } 已写入，{ $unc
 journal.window.stored.body.summary.counts.stayed = { $written } 已写入，{ $unchanged } 未更改，{ $stayed_deleted } 仍为已删除，{ $unreadable } 无法读取并保持原样。
 
 journal.window.stored.body.summary.deferred = { $quantity ->
-   *[other] { $source } 把 { $count } 个条目移到了午夜的另一侧；你的 journal 保留最初保存的那些时间。
+   *[other] { $source } 把 { $count } 个条目改到了午夜前后的另一天；你的 journal 保留最初保存的那些时间。
 }
 
 journal.window.stored.body.summary.earlier.waiting = { $quantity ->
@@ -3609,17 +3609,17 @@ journal.window.stored.body.summary.held.back.reading = { $quantity ->
    *[other] 未添加 { $count } 项读数，因为无法读取它们所属的 journal 部分。
 }
 
-journal.window.stored.body.summary.hole.converging = - { $endpoint }，{ $place }: 此后在 Oura 中已有更改，journal 尚未把它移到新的时间；再次请求这一天的导入会完成这次移动
+journal.window.stored.body.summary.hole.converging = - { $endpoint }，{ $place }：此后在 Oura 中已有更改，journal 尚未把它移到新的时间；再次请求这一天的导入会完成这次移动
 
-journal.window.stored.body.summary.hole.deferred = - { $endpoint }，{ $place }: Oura 把此项移到了午夜的另一侧；你的 journal 保留最初保存的时间
+journal.window.stored.body.summary.hole.deferred = - { $endpoint }，{ $place }：Oura 把此项改到了午夜前后的另一天；你的 journal 保留最初保存的时间
 
-journal.window.stored.body.summary.hole.held.back = - { $endpoint }，{ $place }: 尚未添加: 它可能已经在无法读取的 journal 部分里；再次请求这一天的导入会重试
+journal.window.stored.body.summary.hole.held.back = - { $endpoint }，{ $place }：尚未添加：它可能已经在无法读取的 journal 部分里；再次请求这一天的导入会重试
 
-journal.window.stored.body.summary.hole.moved.far = - { $endpoint }，{ $place }: Oura 把此项移动了超过一天；你的 journal 把它留在最初保存的位置
+journal.window.stored.body.summary.hole.moved.far = - { $endpoint }，{ $place }：Oura 把此项移动了超过一天；你的 journal 把它留在最初保存的位置
 
-journal.window.stored.body.summary.hole.record.refused = - { $endpoint }，{ $place }: 无法在它的那一天显示；再次请求这一天的导入会重试
+journal.window.stored.body.summary.hole.record.refused = - { $endpoint }，{ $place }：无法在它的那一天显示；再次请求这一天的导入会重试
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }，{ $place }: 无法读取它所属的 journal 部分；再次请求这一天的导入会重试
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }，{ $place }：无法读取它所属的 journal 部分；再次请求这一天的导入会重试
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
    *[other] { $count } 条记录并入了你已隐藏的体能训练，因此它们也被隐藏。
@@ -3669,7 +3669,7 @@ journal.window.stored.body.summary.metric.heartrate = 心率
 
 journal.window.stored.body.summary.metric.rest.mode.period = 休息时段
 
-journal.window.stored.body.summary.metric.ring.configuration = 戒指详情
+journal.window.stored.body.summary.metric.ring.configuration = 戒指详细信息
 
 journal.window.stored.body.summary.metric.session = 练习
 
@@ -3693,18 +3693,18 @@ journal.window.stored.body.summary.oura.days.heartrate = { $from } 至 { $to }
 
 journal.window.stored.body.summary.oura.days.other = Oura 的日期 { $from } 至 { $to }
 
-journal.window.stored.body.summary.oura.empty = - { $endpoint }: 空: { $days } 没有内容
+journal.window.stored.body.summary.oura.empty = - { $endpoint }：空：{ $days } 没有内容
 
-journal.window.stored.body.summary.oura.failed = - { $endpoint }: 失败: { $error }
+journal.window.stored.body.summary.oura.failed = - { $endpoint }：失败：{ $error }
 
-journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }: 中途失败: 已完整读取到 { $through }，然后 { $error }
+journal.window.stored.body.summary.oura.failed.part.way = - { $endpoint }：中途失败：已完整读取到 { $through }，然后 { $error }
 
 journal.window.stored.body.summary.oura.read.entries = { $quantity ->
-   *[other] - { $endpoint }: 已读取: { $count } 个条目，{ $days }
+   *[other] - { $endpoint }：已读取：{ $count } 个条目，{ $days }
 }
 
 journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
-   *[other] - { $endpoint }: 已读取: { $count } 项读数，{ $days }
+   *[other] - { $endpoint }：已读取：{ $count } 项读数，{ $days }
 }
 
 journal.window.stored.body.summary.oura.refusal.documented = 这需要 "{ $scope }" 权限；要把它导入，重新连接 Oura 并允许该权限
@@ -3713,17 +3713,17 @@ journal.window.stored.body.summary.oura.refusal.named = Oura 表示这需要 { $
 
 journal.window.stored.body.summary.oura.refusal.not.named = Oura 没有说明这需要哪项权限
 
-journal.window.stored.body.summary.oura.refusal.said = Oura 说: { $detail }
+journal.window.stored.body.summary.oura.refusal.said = Oura 说：{ $detail }
 
-journal.window.stored.body.summary.oura.refused = - { $endpoint }: 已拒绝: { $why }
+journal.window.stored.body.summary.oura.refused = - { $endpoint }：已拒绝：{ $why }
 
-journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: 中途拒绝: 已完整读取到 { $through }，然后 { $why }
+journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }：中途拒绝：已完整读取到 { $through }，然后 { $why }
 
 journal.window.stored.body.summary.oura.through.day = Oura 的日期 { $day }
 
 journal.window.stored.body.summary.overlapping.nights = 这次导入里有 { $count } 个 Oura 夜间睡眠与另一晚重叠。每一晚都按 Oura 给出的样子保留，所以如果 Oura 把改过的一晚另记为一晚新的，两晚都会显示。
 
-journal.window.stored.body.summary.placed.zone = 日期和时间按 { $zone } 放置。
+journal.window.stored.body.summary.placed.zone = 日期和时间按时区 { $zone } 确定。
 
 journal.window.stored.body.summary.refiled = { $quantity ->
    *[other] 你的 journal 有 { $count } 个部分原先已有记录，这些记录现在改归这个分面，而不再归它们原来的分面。
@@ -3912,7 +3912,7 @@ journal.window.stored.body.summary.took.facet = { $quantity ->
 }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-   *[other] - { $endpoint }: { $count } 项未添加；journal 无法判断它们是否在你从 { $days } 删除的内容里
+   *[other] - { $endpoint }：{ $count } 项未添加；journal 无法判断它们是否在你从 { $days } 删除的内容里
 }
 
 journal.window.stored.body.summary.windows.count = { $quantity ->
@@ -3923,17 +3923,17 @@ journal.window.stored.document.calls.count = { $quantity ->
    *[other] { $count } 次模型调用
 }
 
-journal.window.stored.document.date = **日期:** { $date }（{ $source }）
+journal.window.stored.document.date = **日期：** { $date }（{ $source }）
 
 journal.window.stored.document.engine.unknown = 未知
 
-journal.window.stored.document.extraction = **提取:** { $engine } — { $text_layer } 文字层，{ $model_extracted } 模型提取，{ $unavailable } 不可用，出自 { $pages }；{ $image_described } 图片已描述；{ $model_calls }
+journal.window.stored.document.extraction = **提取：** { $engine } — { $text_layer } 文字层，{ $model_extracted } 模型提取，{ $unavailable } 页不可用（共 { $pages }）；{ $image_described } 图片已描述；{ $model_calls }
 
-journal.window.stored.document.extraction.recognized = **提取:** { $engine } — { $text_layer } 文字层，{ $recognized } 文字已识别，{ $model_extracted } 模型提取，{ $unavailable } 不可用，出自 { $pages }；{ $image_described } 图片已描述；{ $model_calls }
+journal.window.stored.document.extraction.recognized = **提取：** { $engine } — { $text_layer } 文字层，{ $recognized } 文字已识别，{ $model_extracted } 模型提取，{ $unavailable } 页不可用（共 { $pages }）；{ $image_described } 图片已描述；{ $model_calls }
 
 journal.window.stored.document.marker.image.description = > [图片描述 — 由模型生成]
 
-journal.window.stored.document.marker.image.description.raster = > [图片描述 — 由模型生成；原始文件: { $path }]
+journal.window.stored.document.marker.image.description.raster = > [图片描述 — 由模型生成；原始文件：{ $path }]
 
 journal.window.stored.document.marker.image.description.unavailable.no.raster = > [图片描述不可用 — { $reason }；无法生成页面图片]
 
@@ -3943,7 +3943,7 @@ journal.window.stored.document.marker.image.description.unavailable.stripped = >
 
 journal.window.stored.document.marker.model.extracted = > [模型从页面图片提取 — 可能包含错误]
 
-journal.window.stored.document.marker.model.extracted.raster = > [模型从页面图片提取 — 可能包含错误；原始文件: { $path }]
+journal.window.stored.document.marker.model.extracted.raster = > [模型从页面图片提取 — 可能包含错误；原始文件：{ $path }]
 
 journal.window.stored.document.marker.page.text.unavailable.no.raster = > [页面文字不可用 — { $reason }；无法生成页面图片]
 
@@ -3953,15 +3953,15 @@ journal.window.stored.document.marker.page.text.unavailable.stripped = > [页面
 
 journal.window.stored.document.page.heading = ## 第 { $page } 页
 
-journal.window.stored.document.pages = **页数:** { $count }
+journal.window.stored.document.pages = **页数：** { $count }
 
 journal.window.stored.document.pages.count = { $quantity ->
    *[other] { $count } 页
 }
 
-journal.window.stored.document.type = **类型:** 文档
+journal.window.stored.document.type = **类型：** 文档
 
-journal.window.stored.document.worker.warnings = **工作进程警告:**
+journal.window.stored.document.worker.warnings = **工作进程警告：**
 
 journal.window.stored.event.all.day.multi = { $quantity ->
    *[other] **{ $date }**（{ $days } 天）
@@ -3975,7 +3975,7 @@ journal.window.stored.event.preview.days = { $quantity ->
    *[other] { $days } 天
 }
 
-journal.window.stored.event.repeats = 重复: { $rule }
+journal.window.stored.event.repeats = 重复：{ $rule }
 
 journal.window.stored.event.rrule.count = { $quantity ->
    *[other] { $base }，{ $count } 次
@@ -4009,7 +4009,7 @@ journal.window.stored.event.rrule.month.jun = 6月
 
 journal.window.stored.event.rrule.month.mar = 3月
 
-journal.window.stored.event.rrule.month.may = 5 月
+journal.window.stored.event.rrule.month.may = 5月
 
 journal.window.stored.event.rrule.month.nov = 11月
 
@@ -4045,9 +4045,9 @@ journal.window.stored.event.rrule.yearly = 每年
 
 journal.window.stored.event.timed.duration = **{ $when }**（{ $minutes } 分钟）
 
-journal.window.stored.event.where = 地点: { $location }
+journal.window.stored.event.where = 地点：{ $location }
 
-journal.window.stored.event.with = 参与人: { $names }
+journal.window.stored.event.with = 参与人：{ $names }
 
 journal.window.stored.evernote.attachment.missing = 此导出中缺少一个附件。
 
@@ -4055,15 +4055,15 @@ journal.window.stored.evernote.attachment.oversized = 有一个附件超过 25 M
 
 journal.window.stored.evernote.attachment.unmatched = 有一个附件与这条笔记不符，因此未包含在内。
 
-journal.window.stored.evernote.author = 作者: { $author }
+journal.window.stored.evernote.author = 作者：{ $author }
 
-journal.window.stored.evernote.encrypted = 这条笔记有一部分在 Evernote 中是加密的。它没有被导入。
+journal.window.stored.evernote.encrypted = 这条笔记中在 Evernote 里加密的部分没有导入。
 
-journal.window.stored.evernote.tags = 标签: { $tags }
+journal.window.stored.evernote.tags = 标签：{ $tags }
 
 journal.window.stored.evernote.task.due = { $title }，到期 { $due }
 
-journal.window.stored.evernote.url = 链接: { $url }
+journal.window.stored.evernote.url = 链接：{ $url }
 
 journal.window.stored.image.caption = **图注:**
 
