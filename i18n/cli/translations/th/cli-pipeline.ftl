@@ -42,13 +42,13 @@ journal.cli.backup.config.recovery.parse = หลังตัดส่วนเ�
 
 journal.cli.backup.config.stored.keys = หากมีคีย์สำรองข้อมูล คีย์ต้องเป็นสตริง
 
-journal.cli.backup.config.teardown.recovery.corrupt = บันทึกการกู้คืนหลังเลิกใช้เสียหายหรือไม่ถูกต้อง
+journal.cli.backup.config.teardown.recovery.corrupt = บันทึกการกู้คืนการปิดและลบข้อมูลสำรองเสียหายหรือไม่ถูกต้อง
 
-journal.cli.backup.config.teardown.recovery.delete = ลบบันทึกการกู้คืนหลังเลิกใช้ไม่ได้
+journal.cli.backup.config.teardown.recovery.delete = ลบบันทึกการกู้คืนการปิดและลบข้อมูลสำรองไม่ได้
 
-journal.cli.backup.config.teardown.recovery.read = อ่านบันทึกการกู้คืนหลังเลิกใช้ไม่ได้
+journal.cli.backup.config.teardown.recovery.read = อ่านบันทึกการกู้คืนการปิดและลบข้อมูลสำรองไม่ได้
 
-journal.cli.backup.config.teardown.recovery.write = บันทึกข้อมูลการกู้คืนหลังเลิกใช้ไม่ได้
+journal.cli.backup.config.teardown.recovery.write = บันทึกข้อมูลการกู้คืนการปิดและลบข้อมูลสำรองไม่ได้
 
 journal.cli.backup.config.unsupported.backend = ไม่รองรับแบ็กเอนด์สำรองข้อมูล
 
@@ -74,7 +74,7 @@ journal.cli.backup.destination.setup.failed = ตั้งค่าการส�
 
 journal.cli.backup.destination.switch.confirm = หากต้องการเปลี่ยน ให้รันอีกครั้งพร้อม { $confirm_new_repository_flag }
 
-journal.cli.backup.destination.switch.lead = นี่เป็นคนละคลัง ข้อมูลสำรองเดิมยังอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง journal ของคุณจะไม่สำรองไปที่นั่นหรือกู้คืนจากที่นั่น
+journal.cli.backup.destination.switch.lead = นี่เป็นคนละคลัง ข้อมูลสำรองเดิมยังอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง journal ของคุณจะไม่สำรองไปยังคลังใหม่นั้นหรือกู้คืนจากคลังใหม่นั้น
 
 journal.cli.backup.enable.complete = เปิดใช้การสำรองข้อมูลแล้ว
 
@@ -122,7 +122,7 @@ journal.cli.backup.offload.preview.held = ดูตัวอย่างกา�
 
 journal.cli.backup.offload.restore.day.invalid = วันไม่ถูกต้อง
 
-journal.cli.backup.offload.restore.day.or.all = เลือกใช้อย่างใดอย่างหนึ่งระหว่างวันกับ { $all_flag }
+journal.cli.backup.offload.restore.day.or.all = ระบุได้เฉพาะวันหรือ { $all_flag } อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่
 
 journal.cli.backup.offload.restore.day.required = ระบุวันหรือ { $all_flag }
 
@@ -132,7 +132,7 @@ journal.cli.backup.offload.restore.reason.archive.unbound = บันทึก�
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = คุณยังไม่ได้ตั้งค่าการสำรองข้อมูล จึงเรียกไฟล์ที่ย้ายออกกลับมาไม่ได้
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = ติดต่อปลายทางของข้อมูลสำรองไม่ได้
+journal.cli.backup.offload.restore.reason.destination.admission.failed = เชื่อมต่อกับปลายทางของข้อมูลสำรองไม่ได้
 
 journal.cli.backup.offload.restore.reason.failed = กู้คืนไม่สำเร็จโดยไม่ระบุสาเหตุ
 
@@ -218,11 +218,11 @@ journal.cli.backup.prune.failure.auth.failed = ตัดส่วนเกิน
 
 journal.cli.backup.prune.failure.binding.invalid = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลของ journal ของคุณใช้ไม่ได้แล้ว
 
-journal.cli.backup.prune.failure.binding.superseded = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การตั้งค่าการสำรองข้อมูลชุดใหม่แทนที่ชุดนี้แล้ว
+journal.cli.backup.prune.failure.binding.superseded = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การตั้งค่าสำรองข้อมูลชุดใหม่แทนที่ชุดนี้แล้ว
 
 journal.cli.backup.prune.failure.broker.error = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: บริการสำรองข้อมูลที่ { $company } ดูแลทำตามคำขอไม่สำเร็จ
 
-journal.cli.backup.prune.failure.broker.unreachable = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ติดต่อบริการสำรองข้อมูลที่ { $company } ดูแลไม่ได้
+journal.cli.backup.prune.failure.broker.unreachable = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: เชื่อมต่อกับบริการสำรองข้อมูลที่ { $company } ดูแลไม่ได้
 
 journal.cli.backup.prune.failure.bucket.not.found = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
@@ -248,7 +248,7 @@ journal.cli.backup.prune.failure.timeout = ตัดส่วนเกินข�
 
 journal.cli.backup.prune.failure.unknown.code = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: หยุดโดยไม่ระบุสาเหตุ ({ $code })
 
-journal.cli.backup.prune.failure.unreachable = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ติดต่อปลายทางไม่ได้
+journal.cli.backup.prune.failure.unreachable = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: เชื่อมต่อกับปลายทางไม่ได้
 
 journal.cli.backup.prune.skipped = ข้ามการตัดส่วนเกินของข้อมูลสำรองออก (ยังไม่ได้เปิดใช้หรือตั้งค่า)
 
@@ -270,7 +270,7 @@ journal.cli.backup.restore.failed.counters = กู้คืนไม่สำ�
 
 journal.cli.backup.restore.failure.body.rebuild.failed = กู้คืนไม่สำเร็จ: สร้าง journal ของคุณใหม่จากไฟล์ที่กู้คืนไม่ได้; { $counters }
 
-journal.cli.backup.restore.failure.destination.admission.failed = กู้คืนไม่สำเร็จ: ติดต่อปลายทางของข้อมูลสำรองไม่ได้; { $counters }
+journal.cli.backup.restore.failure.destination.admission.failed = กู้คืนไม่สำเร็จ: เชื่อมต่อกับปลายทางของข้อมูลสำรองไม่ได้; { $counters }
 
 journal.cli.backup.restore.failure.destination.invalid = กู้คืนไม่สำเร็จ: ปลายทางของข้อมูลสำรองไม่ถูกต้อง; { $counters }
 
@@ -318,7 +318,7 @@ journal.cli.backup.restore.failure.unknown.code = กู้คืนไม่ส
 
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = บันทึกผลไม่สำเร็จด้วย: สร้าง journal ของคุณใหม่จากไฟล์ที่กู้คืนไม่ได้
 
-journal.cli.backup.restore.recording.failure.destination.admission.failed = บันทึกผลไม่สำเร็จด้วย: ติดต่อปลายทางของข้อมูลสำรองไม่ได้
+journal.cli.backup.restore.recording.failure.destination.admission.failed = บันทึกผลไม่สำเร็จด้วย: เชื่อมต่อกับปลายทางของข้อมูลสำรองไม่ได้
 
 journal.cli.backup.restore.recording.failure.destination.invalid = บันทึกผลไม่สำเร็จด้วย: ปลายทางของข้อมูลสำรองไม่ถูกต้อง
 
@@ -382,7 +382,7 @@ journal.cli.backup.rotation.failure.binding.superseded = เปลี่ยน�
 
 journal.cli.backup.rotation.failure.broker.error = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: บริการสำรองข้อมูลที่ { $company } ดูแลทำตามคำขอไม่สำเร็จ
 
-journal.cli.backup.rotation.failure.broker.unreachable = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ติดต่อบริการสำรองข้อมูลที่ { $company } ดูแลไม่ได้
+journal.cli.backup.rotation.failure.broker.unreachable = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: เชื่อมต่อกับบริการสำรองข้อมูลที่ { $company } ดูแลไม่ได้
 
 journal.cli.backup.rotation.failure.bucket.not.found = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
@@ -408,7 +408,7 @@ journal.cli.backup.rotation.failure.timeout = เปลี่ยนคีย์�
 
 journal.cli.backup.rotation.failure.unknown.code = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: หยุดโดยไม่ระบุสาเหตุ ({ $code })
 
-journal.cli.backup.rotation.failure.unreachable = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ติดต่อปลายทางไม่ได้
+journal.cli.backup.rotation.failure.unreachable = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: เชื่อมต่อกับปลายทางไม่ได้
 
 journal.cli.backup.rotation.key = คีย์กู้คืนใหม่ (จดไว้):{ $line_break }{ $key_grid }
 
@@ -426,7 +426,7 @@ journal.cli.backup.run.failure.binding.superseded = สำรองข้อม�
 
 journal.cli.backup.run.failure.broker.error = สำรองข้อมูลไม่สำเร็จ: บริการสำรองข้อมูลที่ { $company } ดูแลทำตามคำขอไม่สำเร็จ
 
-journal.cli.backup.run.failure.broker.unreachable = สำรองข้อมูลไม่สำเร็จ: ติดต่อบริการสำรองข้อมูลที่ { $company } ดูแลไม่ได้
+journal.cli.backup.run.failure.broker.unreachable = สำรองข้อมูลไม่สำเร็จ: เชื่อมต่อกับบริการสำรองข้อมูลที่ { $company } ดูแลไม่ได้
 
 journal.cli.backup.run.failure.bucket.not.found = สำรองข้อมูลไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
@@ -452,7 +452,7 @@ journal.cli.backup.run.failure.timeout = สำรองข้อมูลไม
 
 journal.cli.backup.run.failure.unknown.code = สำรองข้อมูลไม่สำเร็จ: หยุดโดยไม่ระบุสาเหตุ ({ $code })
 
-journal.cli.backup.run.failure.unreachable = สำรองข้อมูลไม่สำเร็จ: ติดต่อปลายทางไม่ได้
+journal.cli.backup.run.failure.unreachable = สำรองข้อมูลไม่สำเร็จ: เชื่อมต่อกับปลายทางไม่ได้
 
 journal.cli.backup.run.partial.snapshot.count = { $quantity ->
    *[other] สำรองข้อมูลได้บางส่วน (สแนปช็อต { $snapshot }) อ่านไฟล์ { $count } ไฟล์ไม่ได้ จึงไม่รวมในข้อมูลสำรอง แก้ปัญหาแล้วรัน `{ $command }` อีกครั้ง
@@ -478,11 +478,11 @@ journal.cli.backup.run.skipped = ข้ามการสำรองข้อ�
 
 journal.cli.backup.teardown.backup.only.held = ข้อมูลสำรองเก็บสำเนาเพียงชุดเดียวของสื่อบางส่วนของคุณ จึงไม่ได้เปลี่ยนแปลงข้อมูลสำรอง กู้คืนทุกอย่างจากหน้าข้อมูลสำรองก่อน แล้วลองอีกครั้ง
 
-journal.cli.backup.teardown.confirm = ต้องระบุ { $yes_flag } เพื่อเลิกใช้การสำรองข้อมูล การดำเนินการนี้จะนำสแนปช็อตทั้งหมดออกจากรายการ
+journal.cli.backup.teardown.confirm = ต้องระบุ { $yes_flag } เพื่อปิดและลบข้อมูลสำรอง การดำเนินการนี้จะนำสแนปช็อตทั้งหมดออกจากรายการ
 
 journal.cli.backup.teardown.not.started = เริ่มปิดและลบข้อมูลสำรองของคุณไม่ได้ ไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
 
-journal.cli.backup.teardown.partial = เลิกใช้การสำรองข้อมูลไม่เสร็จ เก็บไฟล์กู้คืนไว้และตรวจสอบผลที่บันทึกไว้ก่อนลองอีกครั้ง
+journal.cli.backup.teardown.partial = การปิดและลบข้อมูลสำรองยังไม่เสร็จสิ้น เก็บไฟล์กู้คืนไว้และตรวจสอบผลที่บันทึกไว้ก่อนลองอีกครั้ง
 
 journal.cli.backup.teardown.prelaunch.held = ปิดและลบข้อมูลสำรองของคุณจากที่นี่ไม่ได้ ไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
 
@@ -506,7 +506,7 @@ journal.cli.client.date.short = { $weekday } { $day } { $month }
 
 journal.cli.client.date.short.year = { $weekday } { $day } { $month } '{ $year }
 
-journal.cli.client.erase.backups.conflict = ข้อผิดพลาด: เลือกใช้อย่างใดอย่างหนึ่งระหว่าง { $from_backups } กับ { $skip_backups }
+journal.cli.client.erase.backups.conflict = ข้อผิดพลาด: เลือกใช้ { $from_backups } หรือ { $skip_backups } อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่
 
 journal.cli.client.erase.backups.missing = ข้อผิดพลาด: ยังไม่ได้ตั้งค่าการสำรองข้อมูล จึงไม่มีข้อมูลสำรองให้ลบรายการนี้ออก
 
@@ -526,7 +526,7 @@ journal.cli.client.error.not.set.up = journal ของคุณยังตั�
 
 journal.cli.client.error.timeout = journal ตอบกลับไม่ทันเวลา
 
-journal.cli.client.error.unreachable = ติดต่อ journal ของคุณผ่าน { $http } ไม่ได้
+journal.cli.client.error.unreachable = เชื่อมต่อกับ journal ของคุณผ่าน { $http } ไม่ได้
 
 journal.cli.client.error.unreadable = journal ส่งข้อผิดพลาดที่อ่านไม่ได้กลับมา
 
@@ -540,7 +540,7 @@ journal.cli.client.network.cli.pair.join.hint = เชื่อมโยงอ�
 
 journal.cli.client.network.cli.pair.local.network.closed = เริ่มจับคู่ไม่ได้ journal ของคุณปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ รัน `{ $call_open }` เพื่อจับคู่อีกอุปกรณ์ผ่านเครือข่าย หรือเปิดเครือข่ายส่วนตัวเพื่อจับคู่ผ่านรีเลย์
 
-journal.cli.client.network.cli.pair.no.lan.address = เริ่มจับคู่ไม่ได้ ยังติดต่อ journal ของคุณผ่านที่อยู่เครือข่ายไม่ได้ เปิดเครือข่ายส่วนตัวเพื่อจับคู่จากที่ใดก็ได้ หรือเชื่อมต่ออุปกรณ์นี้กับเครือข่ายที่บ้าน
+journal.cli.client.network.cli.pair.no.lan.address = เริ่มจับคู่ไม่ได้ ยังเชื่อมต่อกับ journal ของคุณผ่านที่อยู่เครือข่ายไม่ได้ เปิดเครือข่ายส่วนตัวเพื่อจับคู่จากที่ใดก็ได้ หรือเชื่อมต่ออุปกรณ์นี้กับเครือข่ายที่บ้าน
 
 journal.cli.client.network.clients.empty = ไม่มีไคลเอนต์ที่ได้รับอนุญาต
 
@@ -572,9 +572,9 @@ journal.cli.client.network.local.network.open = journal ของคุณเป
 
 journal.cli.client.network.local.network.this.pc = journal ของคุณปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ แอป { $brand } บนคอมพิวเตอร์เครื่องนี้ยังจับคู่ได้ และอุปกรณ์อื่นยังจับคู่ผ่านรีเลย์ได้เมื่อเปิดเครือข่ายส่วนตัว
 
-journal.cli.client.network.local.network.windows.asks = windows อาจถามว่าจะให้ journal ใช้เครือข่ายของคุณหรือไม่ หากใช้บัญชีมาตรฐาน ผู้ดูแลระบบต้องอนุญาต หาก windows ไม่ถามและอุปกรณ์ยังติดต่อ journal ของคุณไม่ได้ การตั้งค่าก่อนหน้าใน windows อาจบล็อก journal อยู่ ผู้ดูแลระบบอนุญาตได้ใน { $security } ที่ { $firewall }
+journal.cli.client.network.local.network.windows.asks = windows อาจถามว่าจะให้ journal ใช้เครือข่ายของคุณหรือไม่ หากใช้บัญชีมาตรฐาน ผู้ดูแลระบบต้องอนุญาต หาก windows ไม่ถามและอุปกรณ์ยังเชื่อมต่อกับ journal ของคุณไม่ได้ การตั้งค่าก่อนหน้าใน windows อาจบล็อก journal อยู่ ผู้ดูแลระบบอนุญาตได้ใน { $security } ที่ { $firewall }
 
-journal.cli.client.network.mark.none = ข้อมูลระบุตัว journal ของคุณจะถูกสร้างเมื่อยืนยันเครื่องหมายระหว่างการตั้งค่าครั้งแรก
+journal.cli.client.network.mark.none = ระบบจะสร้างข้อมูลระบุตัว journal ของคุณเมื่อยืนยันเครื่องหมายระหว่างการตั้งค่าครั้งแรก
 
 journal.cli.client.network.mark.unavailable = เครื่องหมายของ journal ของคุณ: ตอนนี้ยังแสดงไม่ได้
 
@@ -610,11 +610,11 @@ journal.cli.client.network.posture.private = รูปแบบการเช�
 
 journal.cli.client.network.private.enrolled = ลงทะเบียนแล้ว: ใช่
 
-journal.cli.client.network.private.link.needs.subscription = เครือข่ายส่วนตัวของคุณยังไม่เปิด บันทึกความยินยอมของคุณแล้ว เปิดให้เสร็จในหน้าบริการ แล้วกลับมาเปิดที่นี่อีกครั้ง:
+journal.cli.client.network.private.link.needs.subscription = เครือข่ายส่วนตัวของคุณยังไม่เปิด และระบบบันทึกความยินยอมของคุณไว้แล้ว เปิดให้เสร็จในหน้าบริการ แล้วกลับมาเปิดที่นี่อีกครั้ง:
 
 journal.cli.client.network.private.link.setting.up = กำลังตั้งค่าเครือข่ายส่วนตัวของคุณ...
 
-journal.cli.client.network.private.link.subscribing = เครือข่ายส่วนตัวของคุณยังไม่เปิด บันทึกความยินยอมของคุณแล้ว เปิดให้เสร็จในหน้าบริการภายในหนึ่งชั่วโมง แล้ว journal ของคุณจะรับการตั้งค่าเอง:
+journal.cli.client.network.private.link.subscribing = เครือข่ายส่วนตัวของคุณยังไม่เปิด และระบบบันทึกความยินยอมของคุณไว้แล้ว เปิดให้เสร็จในหน้าบริการภายในหนึ่งชั่วโมง แล้ว journal ของคุณจะรับการตั้งค่าเอง:
 
 journal.cli.client.network.private.state.enabled = สถานะ: เปิดใช้งาน
 
@@ -628,9 +628,9 @@ journal.cli.client.network.private.state.unknown = สถานะ: ไม่ท
 
 journal.cli.client.network.private.unenrolled = ลงทะเบียนแล้ว: ไม่
 
-journal.cli.client.network.reach.direct = รูปแบบการเข้าถึง: โดยตรง
+journal.cli.client.network.reach.direct = รูปแบบการเชื่อมต่อ: โดยตรง
 
-journal.cli.client.network.reach.private = รูปแบบการเข้าถึง: เครือข่ายส่วนตัว
+journal.cli.client.network.reach.private = รูปแบบการเชื่อมต่อ: เครือข่ายส่วนตัว
 
 journal.cli.client.network.relay.url = URL ของรีเลย์: { $url }
 
@@ -696,11 +696,11 @@ journal.cli.client.transport.timeout.open = { $method } { $path } เกิน�
 
 journal.cli.client.trash.moved = ย้าย "{ $name }" ไปที่ถังขยะแล้ว
 
-journal.cli.client.trash.moved.day = ย้าย "{ $name }" ไปที่ถังขยะแล้ว ระบบจะลบในวันที่ { $day } หากไม่มีการกู้คืน
+journal.cli.client.trash.moved.day = ย้าย "{ $name }" ไปที่ถังขยะแล้ว ระบบจะลบถาวรเมื่อถึง { $day } หากไม่มีการกู้คืน
 
 journal.cli.client.trash.moved.failed = ย้าย "{ $name }" ไปที่ถังขยะแล้ว แต่ลบถาวรตอนนี้ไม่ได้
 
-journal.cli.client.trash.moved.failed.day = ย้าย "{ $name }" ไปที่ถังขยะแล้ว แต่ลบถาวรตอนนี้ไม่ได้ ระบบจะลบในวันที่ { $day } หากไม่มีการกู้คืน
+journal.cli.client.trash.moved.failed.day = ย้าย "{ $name }" ไปที่ถังขยะแล้ว แต่ลบถาวรตอนนี้ไม่ได้ ระบบจะลบถาวรเมื่อถึง { $day } หากไม่มีการกู้คืน
 
 journal.cli.importer.arg.archive.conflict.commands = ไม่รู้จักอาร์กิวเมนต์: คำสั่งสำหรับคลังไฟล์เสียงขัดกัน
 
@@ -736,7 +736,7 @@ journal.cli.importer.audio.archive.changed = ไฟล์เก็บถาว�
 
 journal.cli.importer.audio.archive.complete.line1 = คลังไฟล์เสียง { $operation }: { $run_id }
 
-journal.cli.importer.audio.archive.complete.line2 = บันทึก { $parts } ใน { $tiles }; รอประมวลผล { $pending } รายการ, ประมวลผลแล้ว { $processed } รายการ, ใช้ไม่ได้ { $unavailable } รายการ, ถูกปฏิเสธ { $rejected } รายการ
+journal.cli.importer.audio.archive.complete.line2 = บันทึก { $parts } ใน { $tiles }; รอประมวลผล { $pending } รายการ ประมวลผลแล้ว { $processed } รายการ ใช้ไม่ได้ { $unavailable } รายการ ถูกปฏิเสธ { $rejected } รายการ
 
 journal.cli.importer.audio.archive.dry.run.resume = ใช้ --audio-archive-status เพื่อตรวจสอบการรันที่เริ่มได้แล้ว
 
@@ -796,7 +796,7 @@ journal.cli.importer.body.apple.preview.moves = { $quantity ->
    *[other] ถ้าตอบใช่ ระบบอาจย้ายข้อมูลที่แสดงอยู่ใน facet อื่นได้สูงสุด { $count } รายการ
 }
 
-journal.cli.importer.body.apple.preview.span = ข้อมูลครอบคลุมตั้งแต่ { $first } ถึง { $last }: { $workouts }, การนอน { $nights } ที่รวมจากระยะการนอน, { $mindful }, { $readings }, { $daily } และ { $logged }
+journal.cli.importer.body.apple.preview.span = ข้อมูลครอบคลุมตั้งแต่ { $first } ถึง { $last }: { $workouts } การนอนหลับ { $nights } ที่รวมจากระยะการนอนหลับ { $mindful } { $readings } { $daily } และ { $logged }
 
 journal.cli.importer.body.apple.reads.daily = ยอดรวมรายวัน เช่น จำนวนก้าวและระยะทาง
 
@@ -817,21 +817,21 @@ journal.cli.importer.body.apple.whole = การนำเข้าจาก App
 journal.cli.importer.body.apple.wrong.export = การนำเข้าที่ระบุไม่มีไฟล์ส่งออกนี้ จึงไม่ได้นำข้อมูลเข้า
 
 journal.cli.importer.body.days.hidden = { $quantity ->
-   *[other] ข้อมูลร่างกาย { $count } วันถูกซ่อนไว้ในไฟล์เก็บถาวร จึงถูกซ่อนใน journal นี้ด้วย
+   *[other] ข้อมูลร่างกาย { $count } วันซ่อนอยู่ในไฟล์เก็บถาวร จึงซ่อนอยู่ใน journal นี้ด้วย
 }
 
-journal.cli.importer.body.facet.ask.existing = จัดเก็บการออกกำลังกาย การนอน และข้อมูลร่างกายอื่นๆ ของคุณไว้ใน facet ที่คุณตั้งชื่อว่า { $facet } หรือไม่?
+journal.cli.importer.body.facet.ask.existing = จัดเก็บการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่นๆ ของคุณไว้ใน facet ที่คุณตั้งชื่อว่า { $facet } หรือไม่?
 
 journal.cli.importer.body.facet.ask.make.body = สร้าง facet ร่างกายสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
 journal.cli.importer.body.facet.ask.unmute = facet ร่างกายของคุณปิดเสียงอยู่ เปิดอีกครั้งสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
-   *[other] ถ้าตอบใช่ ระบบอาจย้ายข้อมูลที่แสดงในหน้ากิจกรรมอยู่แล้วออกจาก { $from } ได้สูงสุด { $count } รายการ
+   *[other] ถ้าตอบใช่ ระบบอาจย้ายข้อมูลที่แสดงในหน้ากิจกรรมอยู่แล้วได้สูงสุด { $count } รายการ โดยย้ายจาก { $from }
 }
 
 journal.cli.importer.body.facet.moves.strava = { $quantity ->
-   *[other] ถ้าตอบใช่ ระบบจะย้ายการออกกำลังกาย { $count } ครั้งที่จัดไว้แล้วออกจาก { $from }
+   *[other] ถ้าตอบใช่ ระบบจะย้ายรายการออกกำลังกายที่จัดเก็บไว้แล้ว { $count } รายการ โดยย้ายจาก { $from }
 }
 
 journal.cli.importer.body.facet.no.means.body = หากเลือก "ไม่" กิจกรรมออกกำลังกายใหม่และข้อมูลการนอนหลับใหม่จะไม่แสดงในหน้ากิจกรรม และเอเจนต์ที่เข้าถึงได้เฉพาะบาง facet จะไม่เห็น แต่ยังดูได้จากการค้นหาและแอปร่างกาย
@@ -848,7 +848,7 @@ journal.cli.importer.body.oura.date.to.needs.from = --date-to ต้องใช
 
 journal.cli.importer.body.oura.range.future = ช่วงนี้เลยวันนี้ และ Oura ยังไม่มีข้อมูลในช่วงนั้น ไม่ได้อ่านข้อมูล
 
-journal.cli.importer.body.oura.window.conflict = เลือกใช้ --window-days หรือระบุวันที่อย่างใดอย่างหนึ่ง ไม่ได้อ่านข้อมูล
+journal.cli.importer.body.oura.window.conflict = ใช้ --window-days หรือระบุวันที่อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่ ไม่ได้อ่านข้อมูล
 
 journal.cli.importer.body.oura.window.zero = --window-days ต้องระบุอย่างน้อย 1 วัน ไม่ได้อ่านข้อมูล
 
@@ -968,7 +968,7 @@ journal.cli.importer.embedded.body.refusal = การนำเข้าไฟ�
 
 journal.cli.importer.error.apple.inspect = ตรวจสอบไฟล์ส่งออก Apple Health ไม่ได้ ลองใหม่ด้วยไฟล์ส่งออกที่ถูกต้อง
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" ไม่ใช่ facet ที่เปิดเสียงอยู่ของคุณ จึงไม่ได้นำเข้าข้อมูล facet ที่เปิดเสียงอยู่: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" ไม่ใช่ facet ที่ไม่ได้ปิดเสียงของคุณ จึงไม่ได้นำเข้าข้อมูล facet ที่ไม่ได้ปิดเสียง: { $enabled }
 
 journal.cli.importer.error.facet.scope = --facet ใช้ได้เฉพาะกับไฟล์เสียง ไฟล์ข้อความธรรมดา หรือการนำเข้าข้อมูลร่างกาย จึงไม่ได้นำเข้าข้อมูล ให้นำเข้ารายการนี้โดยไม่ใช้ตัวเลือกดังกล่าว
 
@@ -990,9 +990,9 @@ journal.cli.importer.error.unknown.source = ไม่รู้จักแหล
 
 journal.cli.importer.error.zone.changed.preview = เขตเวลาเปลี่ยนหลังดูตัวอย่าง ให้ดูตัวอย่างอีกครั้งก่อนนำเข้า
 
-journal.cli.importer.force.day.notice = โปรดทราบ: ไฟล์นี้ลงวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } การนำเข้าด้วย --force ครั้งนี้จะใช้ { $planned } ช่วงที่มีอยู่จะไม่ถูกย้าย
+journal.cli.importer.force.day.notice = หมายเหตุ: ไฟล์นี้ลงวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } การนำเข้าด้วย --force ครั้งนี้จะใช้ { $planned } ระบบจะไม่ย้ายช่วงที่มีอยู่
 
-journal.cli.importer.force.pdf.day.notice = โปรดทราบ: ชื่อไฟล์ระบุวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } วันที่ใน PDF อาจทำให้เลือกวันอื่น ใช้ --timestamp เพื่อกำหนดวันที่ ช่วงที่มีอยู่จะไม่ถูกย้าย
+journal.cli.importer.force.pdf.day.notice = หมายเหตุ: ชื่อไฟล์ระบุวันที่ { $fresh } แต่การนำเข้าก่อนหน้าใช้ { $stored } วันที่ใน PDF อาจทำให้เลือกวันอื่น ใช้ --timestamp เพื่อกำหนดวันที่ ระบบจะไม่ย้ายช่วงที่มีอยู่
 
 journal.cli.importer.generic.text.complete = นำเข้าข้อความทั่วไปเสร็จแล้ว: segments={ $segments }
 
@@ -1062,7 +1062,7 @@ journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    บั�
 
 journal.cli.importer.help.opt.save = { $indent }--save                เมื่อใช้กับ --sync: ดาวน์โหลดและนำเข้าไฟล์ใหม่ (ค่าเริ่มต้นคือจำลองการทำงาน)
 
-journal.cli.importer.help.opt.source = { $indent }--source SOURCE       ต้องระบุสำหรับรูปแบบที่มีการจำแนกประเภท (ics, ไฟล์ส่งออกแชท, รูปภาพ, PDF)
+journal.cli.importer.help.opt.source = { $indent }--source SOURCE       จำเป็นสำหรับรูปแบบที่ต้องระบุแหล่งที่มา (ics, ไฟล์ส่งออกแชต, รูปภาพ, PDF)
 
 journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    เขตเวลาของโฟลเดอร์ไฟล์เสียงหรือเวลาท้องถิ่น (เช่น America/New_York)
 
@@ -1084,7 +1084,7 @@ journal.cli.importer.list.desc.apple.health = ดูตัวอย่างข�
 
 journal.cli.importer.list.desc.chatgpt = นำเข้าบทสนทนาจากไฟล์ส่งออกของ ChatGPT
 
-journal.cli.importer.list.desc.claude = นำเข้าบทสนทนาจากไฟล์ส่งออกแชทของ Claude
+journal.cli.importer.list.desc.claude = นำเข้าบทสนทนาจากไฟล์ส่งออกแชตของ Claude
 
 journal.cli.importer.list.desc.document = นำเข้าเอกสารโดยใช้โปรเซสช่วยแยกข้อความและภาพแรสเตอร์
 
@@ -1192,7 +1192,7 @@ journal.cli.importer.plaud.sync.state.failed = บันทึกสถานะ
 
 journal.cli.importer.preview.chatgpt = { $messages } จากไฟล์ส่งออก ChatGPT
 
-journal.cli.importer.preview.claude = { $messages } จากไฟล์ส่งออกแชท Claude
+journal.cli.importer.preview.claude = { $messages } จากไฟล์ส่งออกแชต Claude
 
 journal.cli.importer.preview.document.counts = { $documents }, { $pages }
 
@@ -1238,7 +1238,7 @@ journal.cli.importer.registry.originals.keep.failed = เก็บสำเน�
 
 journal.cli.importer.registry.preview.failed = ดูตัวอย่างการนำเข้าไม่สำเร็จ: { $error }
 
-journal.cli.importer.registry.strava.discard.failed = นำไฟล์ดาวน์โหลด Strava ที่พักไว้ไปลบไม่ได้: { $error }
+journal.cli.importer.registry.strava.discard.failed = ลบไฟล์ดาวน์โหลด Strava ที่พักไว้ไม่ได้: { $error }
 
 journal.cli.importer.registry.strava.filing.failed = นำเข้า { $source } ไม่สำเร็จ: จัดรายการออกกำลังกายไม่ได้: { $error }
 
@@ -1386,7 +1386,7 @@ journal.cli.setup.clean.outcome.already.complete = ถอนการติด�
 
 journal.cli.setup.clean.outcome.cancelled = ยกเลิกแล้ว
 
-journal.cli.setup.clean.outcome.complete = ถอนการติดตั้งแบบหมดจดเสร็จแล้ว: นำออก { $removed } รายการ, ไม่มีอยู่แล้ว { $already_absent } รายการ, เก็บไว้ { $preserved } รายการ, ข้าม { $skipped } รายการ, ล้มเหลว { $failed } รายการ
+journal.cli.setup.clean.outcome.complete = ถอนการติดตั้งแบบหมดจดเสร็จแล้ว: นำออก { $removed } รายการ ไม่มีอยู่แล้ว { $already_absent } รายการ เก็บไว้ { $preserved } รายการ ข้าม { $skipped } รายการ ล้มเหลว { $failed } รายการ
 
 journal.cli.setup.clean.outcome.no.eligible = ไม่มีไฟล์การตั้งค่าครั้งแรกที่เข้าเงื่อนไขให้นำออก
 
@@ -1738,15 +1738,15 @@ journal.cli.think.argument.value = อาร์กิวเมนต์ { $optio
 
 journal.cli.think.cancelled = ยกเลิกการคิดแล้ว
 
-journal.cli.think.daily.blockers.more = { $names }, และอีก { $count } รายการ
+journal.cli.think.daily.blockers.more = { $names } และอีก { $count } รายการ
 
 journal.cli.think.daily.incomplete = { $units ->
    *[other] { $blockers ->
-       *[other] { $phase } (งานรายวันยังไม่สิ้นสุด { $units } งาน; เหตุขัดขวางช่วงเหลือ { $blockers } รายการ{ $details })
+       *[other] { $phase } (งานรายวันยังไม่สิ้นสุด { $units } งาน ยังมีเหตุขัดขวางของช่วงอยู่ { $blockers } รายการ{ $details })
     }
 }
 
-journal.cli.think.daily.incomplete.record = { $phase } (งานรายวันยังไม่สิ้นสุด { $units } งาน; เหตุขัดขวางช่วงเหลือ { $blockers } รายการ{ $details })
+journal.cli.think.daily.incomplete.record = { $phase } (งานรายวันยังไม่สิ้นสุด { $units } งาน ยังมีเหตุขัดขวางของช่วงอยู่ { $blockers } รายการ{ $details })
 
 journal.cli.think.daily.inputs.changed = อินพุตดิบเปลี่ยนไประหว่างประมวลผลทั้งวัน
 
@@ -1800,13 +1800,13 @@ journal.cli.think.host.sense.missing = ใช้งานตัวรัน Sens
 
 journal.cli.think.intent.gone = คำขอที่ทำให้ข้อมูลสูญหายไม่ได้รออยู่แล้ว
 
-journal.cli.think.log.activity.join = { $command }: ช่วง { $day }/{ $segment } ที่มาช้าถูกเพิ่มเข้ากิจกรรมที่ยังเปิดอยู่
+journal.cli.think.log.activity.join = { $command }: เพิ่มช่วง { $day }/{ $segment } ที่มาช้าเข้ากิจกรรมที่ยังเปิดอยู่แล้ว
 
 journal.cli.think.log.activity.no.advance = { $command }: { $day }/{ $segment } ไม่ทำให้สถานะกิจกรรมปัจจุบันเดินหน้าต่อ
 
 journal.cli.think.log.activity.replay = { $command }: ประมวลผลช่วง { $day }/{ $segment } ที่มาช้าซ้ำพร้อมข้อมูลวันเดียวกันในสตรีมนั้น
 
-journal.cli.think.log.activity.turn = กำลังอัปเดตสถานะกิจกรรมของ { $stream } โดยไม่รอรอบของสตรีม: { $error }
+journal.cli.think.log.activity.turn = กำลังอัปเดตสถานะกิจกรรมของ { $stream } โดยไม่ได้รับสิทธิ์ล็อก: { $error }
 
 journal.cli.think.log.budget = ผลการคิดเกินขีดจำกัดรายการในบันทึกการทำงาน
 
@@ -1830,7 +1830,7 @@ journal.cli.think.log.held.release = ปล่อย { $name } ที่ระ�
 
 journal.cli.think.log.lock = ล็อกบันทึกการรันการคิดอยู่ในสถานะเสียหาย
 
-journal.cli.think.log.name.answers = คำตอบเรื่องชื่อ: เปลี่ยน { $answers } รายการ, ประเมินกิจกรรมใหม่ { $judged } รายการ, เปลี่ยน { $changed } รายการ, รออยู่ { $waiting } รายการ
+journal.cli.think.log.name.answers = คำตอบเรื่องชื่อ: คำตอบเปลี่ยน { $answers } รายการ ประเมินกิจกรรมใหม่ { $judged } รายการ ผลเปลี่ยน { $changed } รายการ รออยู่ { $waiting } รายการ
 
 journal.cli.think.log.provider = { $left ->
    *[other] ใช้งานผู้ให้บริการการคิดไม่ได้ ช่วง { $left } ช่วงจะรอการรันครั้งถัดไป
@@ -1840,7 +1840,7 @@ journal.cli.think.log.provider.record = ใช้งานผู้ให้บ�
 
 journal.cli.think.log.reconciliation = ปรับสถานะการลองอีกครั้งให้ตรงกันไม่สำเร็จ: { $error }
 
-journal.cli.think.log.segment.turn = กำลังคิดช่วง { $day }/{ $segment } โดยไม่รอรอบของช่วง: { $error }
+journal.cli.think.log.segment.turn = กำลังคิดช่วง { $day }/{ $segment } โดยไม่ได้รับสิทธิ์ล็อก: { $error }
 
 journal.cli.think.markdown.entities = เอนทิตีจาก Sense
 
@@ -1927,11 +1927,11 @@ journal.cli.think.plan.cadence = วันที่ { $day } — เอเจน
 
 journal.cli.think.plan.cadence.fire = { $segments ->
    *[other] { $activities ->
-       *[other] เรียก  { $name } — ช่วงเวลา: { $segments } ช่วง, { $activities } กิจกรรม
+       *[other] เรียก  { $name } — ช่วงเวลา: { $segments } ช่วง { $activities } กิจกรรม
     }
 }
 
-journal.cli.think.plan.cadence.fire.record = เรียก  { $name } — ช่วงเวลา: { $segments } ช่วง, { $activities } กิจกรรม
+journal.cli.think.plan.cadence.fire.record = เรียก  { $name } — ช่วงเวลา: { $segments } ช่วง { $activities } กิจกรรม
 
 journal.cli.think.plan.cadence.idle = ไม่ต้องทำ  { $name } — ไม่มีงานใหม่นับจากรอบการทำงานล่าสุด
 
@@ -2056,7 +2056,7 @@ journal.cli.think.reprocess.record = บันทึกผลการประ�
 
 journal.cli.think.retry.activity.changed = สิทธิ์สำหรับลองทำกิจกรรมอีกครั้งเปลี่ยนไป
 
-journal.cli.think.retry.activity.released = กิจกรรมไม่ได้ถูกพักไว้อีกต่อไป
+journal.cli.think.retry.activity.released = ไม่ได้พักกิจกรรมไว้แล้ว
 
 journal.cli.think.retry.daily.changed = สิทธิ์สำหรับลองงานรายวันอีกครั้งเปลี่ยนไป
 
@@ -2156,7 +2156,7 @@ journal.cli.think.sense.dry.would.process = { $quantity ->
 
 journal.cli.think.sense.error.delete = ลบ { $path } ไม่ได้: { $error }
 
-journal.cli.think.sense.error.deleted.dirty = การประมวลผลซ้ำลบ { $path } แล้ว แต่บันทึกสถานะว่าต้องประมวลผลวันที่ { $day } ใหม่แบบถาวรไม่ได้: { $detail }
+journal.cli.think.sense.error.deleted.dirty = การประมวลผลซ้ำลบ { $path } แล้ว แต่บันทึกสถานะลงดิสก์ถาวรไม่ได้ว่าต้องประมวลผลวันที่ { $day } ใหม่: { $detail }
 
 journal.cli.think.sense.error.failed = ไม่สำเร็จ { $failed } จาก { $ran } งานที่รัน
 
@@ -2266,7 +2266,7 @@ journal.cli.think.sense.worker.termination = sense: ระบบหยุดโ�
 
 journal.cli.think.sense.worker.timeout = { $handler } watchdog_timeout หลัง { $seconds } วินาที
 
-journal.cli.think.sense.worker.watchdog = ตัวเฝ้าระวังหรือการรอโปรเซสล้มเหลว
+journal.cli.think.sense.worker.watchdog = ตัวเฝ้าระวังระบบหรือการรอโปรเซสล้มเหลว
 
 journal.cli.think.settle.save = ไม่ได้บันทึกสถานะการสรุปกิจกรรม: { $error }
 
@@ -2602,13 +2602,13 @@ journal.cli.transcribe.error.publish.sibling = ค่า raw สำหรับ�
 
 journal.cli.transcribe.error.speaker.analysis = วิเคราะห์ผู้พูดไม่สำเร็จ: { $stage }/{ $reason }
 
-journal.cli.transcribe.error.statement.field = คำประกาศข้อความถอดเสียงฉบับเต็มไม่มี { $field } ที่ถูกต้อง
+journal.cli.transcribe.error.statement.field = ข้อความย่อยในการถอดเสียงฉบับเต็มไม่มี { $field } ที่ถูกต้อง
 
-journal.cli.transcribe.error.terminal.payload = เตรียมข้อมูลสำหรับเทอร์มินัลไม่ได้: { $detail }
+journal.cli.transcribe.error.terminal.payload = เตรียมข้อมูลผลถอดเสียงสถานะสิ้นสุดไม่ได้: { $detail }
 
-journal.cli.transcribe.error.terminal.payload.path = เตรียมหรือลบข้อมูลสำหรับเทอร์มินัล { $path } ไม่ได้: { $detail }
+journal.cli.transcribe.error.terminal.payload.path = เตรียมหรือลบข้อมูลผลถอดเสียงสถานะสิ้นสุด { $path } ไม่ได้: { $detail }
 
-journal.cli.transcribe.error.terminal.request = แปลงคำขอของตัวเขียนข้อมูลเทอร์มินัลให้อยู่ในรูปแบบส่งต่อไม่ได้: { $detail }
+journal.cli.transcribe.error.terminal.request = แปลงคำขอของตัวเขียนผลถอดเสียงสถานะสิ้นสุดไม่ได้: { $detail }
 
 journal.cli.transcribe.error.transcript.payload = เตรียมข้อมูลข้อความถอดเสียงไม่ได้: { $detail }
 
@@ -2686,7 +2686,7 @@ journal.cli.transcribe.error.vad.wait.failed = รอโปรแกรมช่
 
 journal.cli.transcribe.error.vad.write = เขียนอินพุตของ { $code_vad } ไม่ได้: { $detail }
 
-journal.cli.transcribe.error.voice.wait = การถอดเฉพาะเสียงพูดกำลังรอ: { $detail }
+journal.cli.transcribe.error.voice.wait = การถอดเสียงแบบกรองเฉพาะเสียงกำลังรอ: { $detail }
 
 journal.cli.transcribe.error.windows.admission.deadline.exceeded = ตรวจเงื่อนไขเริ่มโปรแกรมช่วยแบบมีขีดจำกัดไม่เสร็จทันกำหนด
 
@@ -2950,7 +2950,7 @@ journal.cli.transcribe.feed.pool.lock = ล็อกกลุ่มผู้พ�
 
 journal.cli.transcribe.feed.pool.read = อ่านกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $detail }
 
-journal.cli.transcribe.feed.pool.width = จำนวนมิติของจุดศูนย์กลางในชุดตัวเลือกไม่ตรงกัน
+journal.cli.transcribe.feed.pool.width = จำนวนมิติของจุดศูนย์กลางในกลุ่มผู้พูดที่อาจตรงกันไม่ตรงกัน
 
 journal.cli.transcribe.feed.pool.write = เขียนกลุ่มผู้พูดที่อาจตรงกันไม่สำเร็จ: { $detail }
 
@@ -3084,22 +3084,22 @@ journal.cli.transcribe.stage.embedded.scratch = สร้างพื้นท�
 
 journal.cli.transcribe.stage.output.parent = พาธข้อความถอดเสียงไม่มีไดเรกทอรีระดับบน
 
-journal.cli.transcribe.stage.owner.deleted.unrecorded = ลบไฟล์ต้นฉบับของงานที่กรองเฉพาะเสียงของคุณแล้ว แต่ไม่ได้บันทึกเหตุการณ์ลบ
+journal.cli.transcribe.stage.owner.deleted.unrecorded = ลบไฟล์ต้นฉบับของโหมดกรองเฉพาะเสียงแล้ว แต่ไม่ได้บันทึกเหตุการณ์ลบ
 
 journal.cli.transcribe.stage.owner.helper.outdated = โปรแกรมช่วยวิเคราะห์ผู้พูดเป็นรุ่นก่อนรองรับช่วงเสียงซ้อนหรือช่วงการพูด
 
-journal.cli.transcribe.stage.owner.not.deleted = ยังไม่ได้ลบไฟล์ต้นฉบับของงานที่กรองเฉพาะเสียงของคุณครั้งนี้: { $outcome }
+journal.cli.transcribe.stage.owner.not.deleted = ยังไม่ได้ลบไฟล์ต้นฉบับของโหมดกรองเฉพาะเสียงครั้งนี้: { $outcome }
 
 journal.cli.transcribe.stage.owner.save.or.disable = บันทึกเสียงใน "ผู้พูด" หรือปิด { $setting }
 
 journal.cli.transcribe.stage.owner.save.to.finish = บันทึกเสียงใน "ผู้พูด" เพื่อประมวลผลไฟล์ที่กรองเสียงนี้ให้เสร็จ
 
-journal.cli.transcribe.summary = ประมวลผล { $processed } รายการ, ข้าม { $skipped } รายการ (ถอดเสียงแล้ว)
+journal.cli.transcribe.summary = ประมวลผล { $processed } รายการ ข้าม { $skipped } รายการ (ถอดเสียงแล้ว)
 
-journal.cli.transcribe.summary.deferred = ประมวลผล { $processed } รายการ, ข้าม { $skipped } รายการ (ถอดเสียงแล้ว), เลื่อน { $deferred } รายการ (ผู้ให้บริการยังไม่พร้อม จะลองอีกครั้ง)
+journal.cli.transcribe.summary.deferred = ประมวลผล { $processed } รายการ ข้าม { $skipped } รายการ (ถอดเสียงแล้ว) เลื่อน { $deferred } รายการ (ผู้ให้บริการยังไม่พร้อม จะลองอีกครั้ง)
 
-journal.cli.transcribe.summary.deferred.failed = ประมวลผล { $processed } รายการ, ข้าม { $skipped } รายการ (ถอดเสียงแล้ว), เลื่อน { $deferred } รายการ (ผู้ให้บริการยังไม่พร้อม จะลองอีกครั้ง), ไม่สำเร็จ { $failed } รายการ
+journal.cli.transcribe.summary.deferred.failed = ประมวลผล { $processed } รายการ ข้าม { $skipped } รายการ (ถอดเสียงแล้ว) เลื่อน { $deferred } รายการ (ผู้ให้บริการยังไม่พร้อม จะลองอีกครั้ง) ไม่สำเร็จ { $failed } รายการ
 
-journal.cli.transcribe.summary.failed = ประมวลผล { $processed } รายการ, ข้าม { $skipped } รายการ (ถอดเสียงแล้ว), ไม่สำเร็จ { $failed } รายการ
+journal.cli.transcribe.summary.failed = ประมวลผล { $processed } รายการ ข้าม { $skipped } รายการ (ถอดเสียงแล้ว) ไม่สำเร็จ { $failed } รายการ
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: ข้อผิดพลาด: { $message }
