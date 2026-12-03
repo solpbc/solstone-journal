@@ -1377,6 +1377,17 @@ test('the import band gets its own calm row with a pause that only covers older 
     child.setAttribute('data-work-backfill-' + key, '');
     block.appendChild(child);
   }
+  // Use the shipped labels and destinations when constructing this fixture.
+  const template = fs.readFileSync(path.join(crateDir, 'assets/workspace.html'), 'utf8');
+  for (const [, key, html] of template.matchAll(/<p [^>]*data-backfill-wait="([^"]+)" hidden>(.*?)<\/p>/g)) {
+    const row = doc.createElement('p');
+    row.setAttribute('data-backfill-wait', key);
+    const href = /href="([^"]+)"/.exec(html);
+    const label = href ? doc.createElement('a') : row;
+    if (href) { label.href = href[1]; row.appendChild(label); }
+    label.textContent = context.window.JournalI18n.render(/\{\{([^}]+)\}\}/.exec(html)[1]);
+    block.appendChild(row);
+  }
   section.appendChild(block);
   doc.body.appendChild(section);
   const now = 1800000000000;
@@ -1402,6 +1413,39 @@ test('the import band gets its own calm row with a pause that only covers older 
   assert.strictEqual(block.classList.contains('is-paused'), false);
   const running = line.textContent;
   const pauseLabel = toggle.textContent;
+
+  const visibleWaits = () => block.querySelectorAll('[data-backfill-wait]')
+    .filter(node => !node.hidden).map(node => node.getAttribute('data-backfill-wait'));
+  const exercise = (changes, expected) => {
+    context.work.backfill = { ...backfill, ...changes };
+    vm.runInContext('renderWorkProgress(work)', context);
+    assert.deepStrictEqual(visibleWaits(), expected);
+  };
+  const mixed = {
+    segment_waits: {daily: 1, retry: 1, thinking_unavailable: 1}, model_missing: true,
+    email_exchanges_done: 0, email_exchanges_total: 2, email_needs_owner: true,
+  };
+  exercise(mixed, ['daily', 'retry', 'model', 'emailaction']);
+  for (const [key, destination] of Object.entries({
+    model: '/app/thinking/', schedule: '/app/thinking/#local-setup', emailaction: '/app/sources/email',
+  })) {
+    assert.strictEqual(block.querySelector('[data-backfill-wait="' + key + '"]').querySelector('a').href, destination);
+  }
+  for (const [gate, reason] of Object.entries({needs_schedule: 'schedule', off_hours: 'offhours',
+    battery: 'battery', restore: 'restore', sleep: 'sleep', unreadable: 'unreadable'})) {
+    exercise({segment_waits: {photo: 1}, processing_wait: gate}, [reason]);
+    if (reason !== 'schedule') assert.strictEqual(block.querySelector('[data-backfill-wait="' + reason + '"]').querySelector('a'), null);
+  }
+  for (const reason of ['daily', 'retry', 'email']) {
+    assert.strictEqual(block.querySelector('[data-backfill-wait="' + reason + '"]').querySelector('a'), null);
+  }
+  inventory.as_of_ms = now - 200000;
+  exercise(mixed, ['emailaction']);
+  inventory.as_of_ms = now;
+  exercise({...mixed, paused: true}, ['emailaction']);
+  exercise({...mixed, owed_segments: 0, email_needs_owner: false}, ['email']);
+  exercise({...mixed, email_exchanges_done: 2, model_missing: false}, ['daily', 'retry']);
+  exercise({}, []);
 
   // Pausing posts the flip and refreshes; a refused save says so and keeps the button.
   let posted;

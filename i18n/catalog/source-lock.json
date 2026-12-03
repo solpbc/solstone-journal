@@ -264457,6 +264457,83 @@
       ]
     },
     {
+      "id": "journal.window.health.work.backfill.wait.battery",
+      "source": "1ed05cacbb37b350d89ad2fe3455d8f1cdac64145ac89f6c90ae22a132a57b48",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.daily",
+      "source": "b18a6eb6e1e67efe5ee9659e08d82491c06c5e6bf7d8e8756600c405f4170c38",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.email",
+      "source": "81d1f32cc803aaef27217690e423de82eba89609af20f9b0948821d682b042f6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.emailaction",
+      "source": "38cfd90f8e01b57a187e9c6f380f68bccbe7c070195ae99cc39e65690b25d27d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.model",
+      "source": "6fb6c993109a379b99612e098bf7801edbb45313a135daa594b84944e00ea52a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.offhours",
+      "source": "d609f4507293f41a87d929a7113d570303f5822ade8dd8b38b062085b0423b6e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.restore",
+      "source": "5c2365632efe72174673962af227dd944f5db5f43833ccaf520ce2a41127c467",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.retry",
+      "source": "5aa080e36b8a71e45cb5ee84632dcea44ba800cf77dde3b7c2a8dc5e38ab325c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.schedule",
+      "source": "a62862575c55db5dcef07585f9e7b21995da082ea40c449711773a3edd52a4c1",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.sleep",
+      "source": "31eb53bf9f4c24c47332958cf3509374fff43457181c91f00a2b4deadb2db058",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.work.backfill.wait.unreadable",
+      "source": "46e620642828518fb2ec83225938fd9438432a2fdd5e1ffd47176b6211d7ad24",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.health.work.band.activities",
       "source": "5b487f4c224a0a53201ca2a64e27133818fa24b1f6296ec25c27d1a745c93865",
       "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",

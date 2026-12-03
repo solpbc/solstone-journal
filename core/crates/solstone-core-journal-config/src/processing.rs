@@ -53,6 +53,15 @@ pub struct GateState {
     pub display_powersave: ConditionState,
 }
 
+impl ProcessingSettings {
+    /// Whether an off-hours rule can ever open on this host.
+    pub fn has_usable_rule(self, display_supported: bool) -> bool {
+        let window = self.gate.time_window;
+        (window.enabled && window.start != window.end)
+            || (self.gate.display_powersave.enabled && display_supported)
+    }
+}
+
 pub fn evaluate_time_window(settings: TimeWindowSettings, now: Time) -> ConditionState {
     let open = if settings.start < settings.end {
         now >= settings.start && now < settings.end
@@ -287,6 +296,20 @@ pub fn validate_processing(value: Option<&Value>) -> Result<(), String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn an_off_hours_rule_must_be_able_to_open_on_this_host() {
+        let mut settings = processing_settings(&Map::new()).unwrap();
+        settings.gate.display_powersave.enabled = false;
+        settings.gate.time_window.enabled = true;
+        settings.gate.time_window.end = settings.gate.time_window.start;
+        assert!(!settings.has_usable_rule(true));
+        settings.gate.display_powersave.enabled = true;
+        assert!(!settings.has_usable_rule(false));
+        assert!(settings.has_usable_rule(true));
+        settings.gate.time_window.end = jiff::civil::time(12, 0, 0, 0);
+        assert!(settings.has_usable_rule(false));
+    }
 
     #[test]
     fn processing_windows_are_half_open_wrap_midnight_and_equal_means_closed() {

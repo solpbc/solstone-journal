@@ -1280,7 +1280,12 @@ fn inspect_day(
                     } else {
                         p.band
                     };
-                    report.band(band).segments_owed += 1;
+                    let reason = if policy.backfill_paused && band >= WorkBand::Import {
+                        "backfill_paused"
+                    } else {
+                        "photo"
+                    };
+                    report.band(band).count_owed_segment(reason);
                     if held {
                         report.band(band).permission_held += 1;
                     } else {
@@ -1435,9 +1440,9 @@ fn inspect_day(
         queued && p.band != WorkBand::Remake
     };
     for (segment, p, readiness) in owed_segments {
-        report.band(p.band).segments_owed += 1;
         // The day's daily work publishes the segments only owed publication.
         if closes_day && readiness == SegmentReadiness::Unpublished {
+            report.band(p.band).count_owed_segment("daily");
             continue;
         }
         let coordinate = Coordinate {
@@ -1447,6 +1452,7 @@ fn inspect_day(
         };
         if segment.stream == "import.archive" && !sources.archive_coordinates.contains(&coordinate)
         {
+            report.band(p.band).count_owed_segment("archive_frontier");
             continue;
         }
         // A segment that just failed rests, unless the owner is asking for it.
@@ -1462,20 +1468,24 @@ fn inspect_day(
                     left > 0 && left <= solstone_core_system_health::LONGEST_REST_MS
                 })
         {
+            report.band(p.band).count_owed_segment("retry");
             continue;
         }
         if policy.permits(p.band) {
+            report.band(p.band).count_owed_segment("queued");
             report.band(p.band).eligible += 1;
             work.candidates
                 .push(task(day, Some((&segment.key, &segment.stream)), p, None));
         } else {
+            let reason = policy.hold_reason(p.band);
+            report.band(p.band).count_owed_segment(reason);
             report.band(p.band).permission_held += 1;
             held(
                 report,
                 day,
                 Some((&segment.key, &segment.stream)),
                 p.band,
-                policy.hold_reason(p.band),
+                reason,
             );
         }
     }
@@ -3561,6 +3571,47 @@ mod tests {
 
     #[cfg(feature = "full-tests")]
     #[test]
+    fn an_independent_raw_hold_does_not_hide_the_import_segments_model_wait() {
+        let root = fixture("openai");
+        let day = "19990101";
+        let key = "120000_60";
+        let dir = root
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("import.email")
+            .join(key);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("audio.wav"), "failed source").unwrap();
+        std::fs::write(dir.join("audio.jsonl"), concat!(
+            r#"{"raw":"audio.wav","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","reason_code":"analysis_failed","attempts":3}}"#, "\n"
+        )).unwrap();
+        let (inv, _) = inventory_after_a_pass(root.path());
+        assert_eq!(inv.bands[3].segments_owed, 1, "{inv:?}");
+        assert!(
+            inv.holds
+                .iter()
+                .any(|h| h.retry_unit.is_some() && h.segment.as_deref() == Some(key)),
+            "{inv:?}"
+        );
+        assert_eq!(inv.bands[3].segment_waits.get("queued"), Some(&1));
+        std::fs::write(
+            dir.join("audio.jsonl"),
+            "{}\n{\"start\":0,\"text\":\"garden meeting\"}\n",
+        )
+        .unwrap();
+        std::fs::write(root.path().join("config/journal.json"), "{}").unwrap();
+        let (inv, _) = inventory_after_a_pass(root.path());
+        assert_eq!(inv.bands[3].segments_owed, 1, "{inv:?}");
+        assert_eq!(inv.bands[3].eligible, 0, "{inv:?}");
+        assert_eq!(
+            inv.bands[3].segment_waits.get("thinking_unavailable"),
+            Some(&1)
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
     fn history_excepts_only_permanently_held_input_and_its_blocked_outputs() {
         let root = fixture("local");
         let day = "19990101";
@@ -5551,6 +5602,7 @@ mod tests {
                 1,
                 "still owed while it rests"
             );
+            assert_eq!(report.bands[4].segment_waits.get("retry"), Some(&1));
             work_intent::register(root.path(), "19990101", false).unwrap();
             reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
             assert!(queue.contains_reference(repair), "{reason}");

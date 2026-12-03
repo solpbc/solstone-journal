@@ -58,6 +58,7 @@ pub(crate) fn backfill_summary(
         "indexed_segments": indexed_segments,
         "interpreted_segments": band.segments_complete,
         "owed_segments": band.segments_owed,
+        "segment_waits": band.segment_waits,
         "daily_units_complete": band.daily_units_complete,
         "daily_units_owed": band.daily_units_owed,
         "activities_owed": band.activities_owed,
@@ -66,6 +67,39 @@ pub(crate) fn backfill_summary(
         "oldest_held_day": oldest_held_day,
         "newest_held_day": newest_held_day,
     })
+}
+
+/// Only consult the execution gate for work actually sent to thinking or Sense.
+pub(crate) fn processing_wait(
+    root: &std::path::Path,
+    inventory: &WorkInventory,
+    now: jiff::Timestamp,
+) -> Option<&'static str> {
+    use solstone_core_system::processing::{self, ProcessingHoldReason};
+    let waits = &inventory.bands[3].segment_waits;
+    if !inventory.current_at(now.as_millisecond())
+        || !["queued", "photo", "daily"]
+            .iter()
+            .any(|key| waits.contains_key(*key))
+    {
+        return None;
+    }
+    match processing::processing_hold_reason(root)? {
+        ProcessingHoldReason::DeferredWindowClosed => {
+            let (settings, _) = processing::policy_at(root, now).ok()?;
+            Some(
+                if settings.has_usable_rule(processing::display_powersave_supported()) {
+                    "off_hours"
+                } else {
+                    "needs_schedule"
+                },
+            )
+        }
+        ProcessingHoldReason::PausedOnBattery => Some("battery"),
+        ProcessingHoldReason::Restore => Some("restore"),
+        ProcessingHoldReason::DarkWake => Some("sleep"),
+        ProcessingHoldReason::UnreadablePolicy => Some("unreadable"),
+    }
 }
 
 #[cfg(test)]

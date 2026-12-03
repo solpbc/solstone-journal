@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for sleep.",
+  "context": "Status page, under the count of completed older items. A short explanation of the work still pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "31eb53bf9f4c24c47332958cf3509374fff43457181c91f00a2b4deadb2db058",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

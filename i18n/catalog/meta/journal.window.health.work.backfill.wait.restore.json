@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for restore.",
+  "context": "Status page, under the count of completed older items. A short explanation of the work still pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c2365632efe72174673962af227dd944f5db5f43833ccaf520ce2a41127c467",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

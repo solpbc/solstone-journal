@@ -269,9 +269,6 @@ pub(crate) fn enrich(
     pdf_unavailable: bool,
     on_batch: Option<BatchPublishHook<'_>>,
 ) -> Result<()> {
-    if landed.is_empty() {
-        return Ok(());
-    }
     let db = open_db(root)?;
     let policy = format!(
         "v2-{:?}-{}-{pdf_unavailable}",

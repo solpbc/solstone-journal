@@ -19,6 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - on the status page, the link beside days that need a hand or are still catching up now opens the work that's waiting, instead of that day in transcripts. a day whose processing keeps failing names the step that failed and links to that run in the thinking app. a day waiting for permission to process older work offers "prioritize day" and "allow older work" side by side, and work that retrying can't help is listed last. thanks @dvanduzer for the report (#434).
+- the imports and older history bar now tells you when work is waiting for a retry or a day's write-up and links to settings when you need to act.
 - "couldn't finish processing" on the status page now opens that day's runs in the thinking app.
 - when two or more set-aside items can be tried again, the status page offers to try them all again, after you confirm.
 - with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.

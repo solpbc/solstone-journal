@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for email.",
+  "context": "Status page, under the count of completed older items. A short explanation of the work still pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "81d1f32cc803aaef27217690e423de82eba89609af20f9b0948821d682b042f6",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

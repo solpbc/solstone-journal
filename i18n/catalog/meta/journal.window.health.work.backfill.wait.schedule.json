@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for schedule.",
+  "context": "Status page, under the count of completed older items. A link opens the settings where the owner can act.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a62862575c55db5dcef07585f9e7b21995da082ea40c449711773a3edd52a4c1",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -13,6 +13,9 @@ pub struct BandProgress {
     pub owner_requests: u64,
     pub segments_complete: u64,
     pub segments_owed: u64,
+    /// Only counted segments. Other work in this band can have unrelated holds.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub segment_waits: std::collections::BTreeMap<String, u64>,
     pub daily_units_complete: u64,
     pub daily_units_owed: u64,
     #[serde(default)]
@@ -23,7 +26,15 @@ pub struct BandProgress {
 }
 
 impl BandProgress {
+    pub fn count_owed_segment(&mut self, reason: &str) {
+        self.segments_owed += 1;
+        *self.segment_waits.entry(reason.to_owned()).or_default() += 1;
+    }
+
     pub fn add(&mut self, other: &Self) {
+        for (reason, count) in &other.segment_waits {
+            *self.segment_waits.entry(reason.clone()).or_default() += count;
+        }
         self.owner_requests += other.owner_requests;
         self.segments_complete += other.segments_complete;
         self.segments_owed += other.segments_owed;
@@ -264,6 +275,21 @@ pub fn read(journal: &Path) -> Result<Option<WorkInventory>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn segment_waits_fold_by_cause_and_read_older_inventories() {
+        let before = serde_json::to_value(BandProgress::default()).unwrap();
+        assert!(before.get("segment_waits").is_none());
+        let mut total: BandProgress = serde_json::from_value(before).unwrap();
+        let mut day = BandProgress::default();
+        day.count_owed_segment("daily");
+        day.count_owed_segment("retry");
+        total.add(&day);
+        total.add(&day);
+        assert_eq!(total.segments_owed, 4);
+        assert_eq!(total.segment_waits["daily"], 2);
+        assert_eq!(total.segment_waits["retry"], 2);
+    }
 
     #[test]
     fn publication_refuses_root_replacement_after_caller_checkpoint() {

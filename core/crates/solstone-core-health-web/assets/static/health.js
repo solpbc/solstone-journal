@@ -906,10 +906,10 @@
     const rows = section.querySelector('[data-work-bands]');
     rows.replaceChildren();
     // The import band's own row says it once; the list doesn't repeat it.
-    const backfillShown = renderWorkBackfill(work);
     // A finished pass stays current until its next one is due, as on the journal.
     const fresh = inventory && Date.now() >= inventory.as_of_ms
       && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000;
+    const backfillShown = renderWorkBackfill(work, fresh);
     if (!inventory) {
       reach.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.journal.has.not.finished.checking');
     } else {
@@ -1046,7 +1046,7 @@
   // Imports and older history (the import band) get their own calm progress
   // row, apart from anything that needs a hand, and a pause that leaves
   // recent days running. Returns whether the row is showing.
-  function renderWorkBackfill(work) {
+  function renderWorkBackfill(work, fresh) {
     const block = document.getElementById('workProgress')?.querySelector('[data-work-backfill]');
     if (!block) return false;
     const backfill = work?.backfill;
@@ -1074,6 +1074,24 @@
     block.querySelector('[data-work-backfill-line]').textContent = paused && total === 0
       ? window.JournalI18n.render('journal.window.health.work.backfill.paused.empty')
       : window.JournalI18n.render(paused ? 'journal.window.health.work.backfill.paused' : 'journal.window.health.work.backfill.progress', args);
+    const waits = fresh && !paused && number(backfill.owed_segments) > 0 ? backfill.segment_waits : null;
+    const gate = waits ? backfill.processing_wait : null;
+    const visible = {
+      daily: waits?.daily > 0 && !gate,
+      retry: waits?.retry > 0,
+      model: waits?.thinking_unavailable > 0 && backfill.model_missing === true,
+      schedule: gate === 'needs_schedule',
+      offhours: gate === 'off_hours',
+      battery: gate === 'battery',
+      restore: gate === 'restore',
+      sleep: gate === 'sleep',
+      unreadable: gate === 'unreadable',
+      email: emailPending && !paused && !backfill.email_needs_owner,
+      emailaction: emailPending && backfill.email_needs_owner === true,
+    };
+    for (const node of block.querySelectorAll('[data-backfill-wait]')) {
+      node.hidden = !visible[node.getAttribute('data-backfill-wait')];
+    }
     const toggle = block.querySelector('[data-work-backfill-toggle]');
     toggle.textContent = window.JournalI18n.render(paused
       ? 'journal.window.health.work.backfill.resume' : 'journal.window.health.work.backfill.pause');

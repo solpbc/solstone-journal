@@ -24527,6 +24527,28 @@ journal.window.health.work.backfill.paused = { $quantity ->
 
 journal.window.health.work.backfill.paused.empty = paused. recent days keep going.
 
+journal.window.health.work.backfill.wait.daily = some items are waiting for their day's write-up.
+
+journal.window.health.work.backfill.wait.retry = your journal will try some items again after a short wait.
+
+journal.window.health.work.backfill.wait.model = choose a model in thinking to continue processing.
+
+journal.window.health.work.backfill.wait.schedule = choose when your journal can process older items.
+
+journal.window.health.work.backfill.wait.offhours = older items are waiting for off-hours processing.
+
+journal.window.health.work.backfill.wait.battery = the computer running your journal is on battery, so processing is paused.
+
+journal.window.health.work.backfill.wait.restore = processing is waiting for your journal to finish restoring.
+
+journal.window.health.work.backfill.wait.sleep = processing is waiting for the computer running your journal to wake.
+
+journal.window.health.work.backfill.wait.unreadable = your journal couldn't read its processing settings.
+
+journal.window.health.work.backfill.wait.email = your journal checks files in older email exchanges when email syncs.
+
+journal.window.health.work.backfill.wait.emailaction = open the email source to see what needs your attention.
+
 journal.window.health.work.backfill.pause = pause
 
 journal.window.health.work.backfill.resume = resume

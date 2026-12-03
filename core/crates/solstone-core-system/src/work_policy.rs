@@ -104,6 +104,8 @@ impl WorkPolicy {
     pub fn hold_reason(self, band: WorkBand) -> &'static str {
         if self.backfill_paused && band >= WorkBand::Import {
             "backfill_paused"
+        } else if self.lane == ThinkingLane::Unavailable {
+            "thinking_unavailable"
         } else {
             "spending_confirmation"
         }
