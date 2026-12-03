@@ -2210,7 +2210,7 @@ journal.window.facets.activities.hidden.footer.count = { $quantity ->
     }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
-    [one] { $count } छिपी गतिविधियाँ दिख रही हैं
+    [one] { $count } छिपी गतिविधि दिख रही है
     *[other] { $count } छिपी गतिविधियाँ दिख रही हैं
     }
 
@@ -2512,7 +2512,7 @@ journal.window.facets.awareness.response.detail.multiple.import.answers = { $slo
 
 journal.window.facets.awareness.response.detail.unknown.section = "{ $section_name }" नाम का कोई जानकारी अनुभाग नहीं है
 
-journal.window.facets.awareness.response.detail.unreadable.settings = { $settings_path } पर आपकी सेटिंग की फ़ाइल पढ़ी नहीं जा सकी। आपकी सेटिंग में कोई बदलाव नहीं हुआ। फ़ाइल ठीक करें या बैकअप से { $slot3 } बहाल करें, फिर कोशिश करें।
+journal.window.facets.awareness.response.detail.unreadable.settings = { $settings_path } पर आपकी सेटिंग की फ़ाइल पढ़ी नहीं जा सकी। आपकी सेटिंग में कोई बदलाव नहीं हुआ। फ़ाइल ठीक करें या बैकअप से { $slot3 } रीस्टोर करें, फिर कोशिश करें।
 
 journal.window.facets.awareness.response.error.detail.kind.is.required = kind आवश्यक है
 
@@ -2652,11 +2652,11 @@ journal.window.facets.curation.preview.speaker.segments = { $labels_quantity ->
     }
 
 journal.window.facets.curation.preview.voice.samples = { $added_quantity ->
-    [one] आवाज़ के नमूने भेजे गए: { $added } जुड़े, { $total_quantity ->
+    [one] दूसरी जगह गए आवाज़ के नमूने: { $added } जुड़े, { $total_quantity ->
         [one] कुल { $total }
         *[other] कुल { $total }
         }
-    *[other] आवाज़ के नमूने भेजे गए: { $added } जुड़े, { $total_quantity ->
+    *[other] दूसरी जगह गए आवाज़ के नमूने: { $added } जुड़े, { $total_quantity ->
         [one] कुल { $total }
         *[other] कुल { $total }
         }
@@ -2788,7 +2788,7 @@ journal.window.facets.curation.response.detail.missing.field = { $field_name } �
 
 journal.window.facets.curation.response.detail.unknown.group = सुझावों का समूह अज्ञात है: { $group }
 
-journal.window.facets.curation.response.detail.unreadable.settings = { $settings_path } पर आपकी सेटिंग की फ़ाइल पढ़ी नहीं जा सकी। आपकी सेटिंग में कोई बदलाव नहीं हुआ। फ़ाइल ठीक करें या बैकअप से { $slot3 } बहाल करें, फिर कोशिश करें।
+journal.window.facets.curation.response.detail.unreadable.settings = { $settings_path } पर आपकी सेटिंग की फ़ाइल पढ़ी नहीं जा सकी। आपकी सेटिंग में कोई बदलाव नहीं हुआ। फ़ाइल ठीक करें या बैकअप से { $slot3 } रीस्टोर करें, फिर कोशिश करें।
 
 journal.window.facets.curation.response.entity.busy.detail = इकाइयाँ मिलाने के सुझावों पर काम जारी है। फिर कोशिश करें।
 
@@ -2997,11 +2997,11 @@ journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
     *[other] आपका जर्नल इन { $count } गतिविधियों और { $affected_days } का फिर से विश्लेषण करेगा।
     }
 
-journal.window.facets.curation.suggestions.then.alias.name = आपका जर्नल इस व्यक्ति को { $new_name } नाम से भी दिखाएगा। पहले का संस्करण इतिहास में रहेगा, जहाँ से उसे बहाल कर सकते हैं।
+journal.window.facets.curation.suggestions.then.alias.name = आपका जर्नल इस व्यक्ति को { $new_name } नाम से भी दिखाएगा। पहले का वर्शन, वर्शन इतिहास में रहेगा, जहाँ से उसे रीस्टोर कर सकते हैं।
 
 journal.window.facets.curation.suggestions.then.merge.people = आपका जर्नल { $kept_name } नाम की एक व्यक्ति प्रविष्टि रखेगा, जिसका दूसरा नाम { $merged_name } होगा। { $merged_name } से जुड़ी हर चीज़ उसी प्रविष्टि से जुड़ जाएगी। मिलाने के बाद बदलाव वापस नहीं लिया जा सकता।
 
-journal.window.facets.curation.suggestions.then.retain.previous.name = आपका जर्नल अब इस व्यक्ति को { $new_name } नाम से दिखाएगा। { $former_name } इतिहास में रहेगा, जहाँ से उसे बहाल कर सकते हैं।
+journal.window.facets.curation.suggestions.then.retain.previous.name = आपका जर्नल अब इस व्यक्ति को { $new_name } नाम से दिखाएगा। { $former_name } वर्शन इतिहास में रहेगा, जहाँ से उसे रीस्टोर कर सकते हैं।
 
 journal.window.facets.curation.suggestions.undo = बदलाव वापस लें
 
