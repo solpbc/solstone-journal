@@ -238,9 +238,9 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] ไม่ได้ใช้งาน: { $seconds } วินาที
     }
 
-journal.window.health.device.capture.offline.adding = { $device } กำลังเพิ่มข้อมูลใน journal ของคุณ ขณะนี้ไม่มีการรายงานรายละเอียดแบบสด
+journal.window.health.device.capture.offline.adding = { $device } กำลังเพิ่มข้อมูลใน journal ของคุณ ขณะนี้ไม่มีการรายงานรายละเอียดแบบเรียลไทม์
 
-journal.window.health.device.capture.offline.last.added = { $device } เพิ่มข้อมูลใน journal ของคุณ { $age } ขณะนี้ไม่มีการรายงานรายละเอียดแบบสด
+journal.window.health.device.capture.offline.last.added = { $device } เพิ่มข้อมูลใน journal ของคุณ { $age } ขณะนี้ไม่มีการรายงานรายละเอียดแบบเรียลไทม์
 
 journal.window.health.device.delivery.last.known = สถานะล่าสุดที่ทราบ: { $status }
 
@@ -396,7 +396,7 @@ journal.window.health.heading.device.activity.is.unavailable.right.now = ขณ�
 
 journal.window.health.heading.health.state.couldn.t.be.loaded = โหลดสถานะระบบไม่ได้
 
-journal.window.health.heading.no.device.is.reporting.live.activity = ขณะนี้ไม่มีอุปกรณ์รายงานกิจกรรมแบบสด
+journal.window.health.heading.no.device.is.reporting.live.activity = ขณะนี้ไม่มีอุปกรณ์รายงานกิจกรรมแบบเรียลไทม์
 
 journal.window.health.heading.no.devices.are.linked.to.your = ยังไม่มีอุปกรณ์เชื่อมโยงกับ journal ของคุณ
 
@@ -2754,7 +2754,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนั้นจะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลนั้น
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนั้นออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก ระบบจะนำข้อมูลนั้นออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนั้นออกจากเสียงที่รู้จักของคุณ
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนั้นออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก ระบบจะนำข้อมูลนั้นออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนั้นออกจากเสียงที่รู้จักของคุณ
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ความทรงจำที่เอเจนต์ของคุณบันทึกเกี่ยวกับช่วงเวลานั้น
 
@@ -2800,7 +2800,7 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = ลบถา�
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = ระบบจะนำข้อมูลนั้นออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนั้นออกจากเสียงที่รู้จักของคุณ เอนทิตีที่คุณดูแลอยู่จะยังอยู่ และสิ่งที่ journal ของคุณเขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงข้อมูลนั้น
 
@@ -2832,7 +2832,7 @@ journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนแต่ละรายการได้ก่อนถึงตอนนั้น
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = ย้ายไปถังขยะ
 
@@ -2874,7 +2874,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = เฟร�
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = ภาพหน้าจอ
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนั้นออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกของวันและสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนั้นออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปของวันและสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = ลบช่วงไหม?
 

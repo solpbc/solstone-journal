@@ -866,9 +866,9 @@ journal.cli.doctor.service.running.unreachable = { $cause ->
    *[transport] อ่านสถานะไม่ได้: การเชื่อมต่อหลุด
 }
 
-journal.cli.doctor.skill.state.checkout.required = ดูสถานะสกิลกำหนดเส้นทางคำสั่งได้จากชุดซอร์สที่เช็กเอาต์เท่านั้น
+journal.cli.doctor.skill.state.checkout.required = ดูสถานะ skill กำหนดเส้นทางคำสั่งได้จากชุดซอร์สที่เช็กเอาต์เท่านั้น
 
-journal.cli.doctor.skill.state.directories.missing = เข้าใช้ไดเรกทอรีสกิลกำหนดเส้นทางคำสั่งไม่ได้
+journal.cli.doctor.skill.state.directories.missing = เข้าใช้ไดเรกทอรี skill กำหนดเส้นทางคำสั่งไม่ได้
 
 journal.cli.doctor.skill.state.install = รัน { $skills_command }
 
@@ -876,9 +876,9 @@ journal.cli.doctor.skill.state.link.foreign = { $skill } ชี้ไปยั�
 
 journal.cli.doctor.skill.state.link.missing = ไม่พบ { $skill } ที่ { $path }
 
-journal.cli.doctor.skill.state.link.stale = ลิงก์สกิลกำหนดเส้นทางคำสั่งที่ { $path } ล้าสมัย
+journal.cli.doctor.skill.state.link.stale = ลิงก์ skill กำหนดเส้นทางคำสั่งที่ { $path } ล้าสมัย
 
-journal.cli.doctor.skill.state.links.ready = ติดตั้งสกิลกำหนดเส้นทางคำสั่ง { $brand }, journal แล้วและเป็นเวอร์ชันล่าสุด
+journal.cli.doctor.skill.state.links.ready = ติดตั้ง skill กำหนดเส้นทางคำสั่ง { $brand }, journal แล้วและเป็นเวอร์ชันล่าสุด
 
 journal.cli.doctor.source.default = ค่าเริ่มต้น
 

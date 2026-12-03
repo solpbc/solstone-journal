@@ -804,7 +804,7 @@ journal.cli.importer.body.apple.reads.logged = รายการที่บั
 
 journal.cli.importer.body.apple.reads.mindful = เวลาฝึกสติ
 
-journal.cli.importer.body.apple.reads.readings = อัตราการเต้นของหัวใจและค่าอื่นๆ ที่วัดได้
+journal.cli.importer.body.apple.reads.readings = อัตราการเต้นของหัวใจและค่าอื่น ๆ ที่วัดได้
 
 journal.cli.importer.body.apple.reads.sleep = การนอนหลับ
 
@@ -820,7 +820,7 @@ journal.cli.importer.body.days.hidden = { $quantity ->
    *[other] ข้อมูลร่างกาย { $count } วันซ่อนอยู่ในไฟล์เก็บถาวร จึงซ่อนอยู่ใน journal นี้ด้วย
 }
 
-journal.cli.importer.body.facet.ask.existing = จัดเก็บการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่นๆ ของคุณไว้ใน facet ที่คุณตั้งชื่อว่า { $facet } หรือไม่?
+journal.cli.importer.body.facet.ask.existing = จัดเก็บการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ของคุณไว้ใน facet ที่คุณตั้งชื่อว่า { $facet } หรือไม่?
 
 journal.cli.importer.body.facet.ask.make.body = สร้าง facet ร่างกายสำหรับการออกกำลังกาย การนอนหลับ และข้อมูลร่างกายอื่น ๆ ไหม?
 
@@ -1896,7 +1896,7 @@ journal.cli.think.markdown.speaker = ผู้พูด { $number }
 
 journal.cli.think.markdown.terminal.clock = { $clock } · เทอร์มินัล
 
-journal.cli.think.markdown.terminal.notice = ข้อความที่แสดงในเทอร์มินัลของคุณ ข้อความนี้บอกสิ่งที่ปรากฏ โดยไม่บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร ระบบพยายามปิดบังรหัสผ่านและข้อมูลลับอื่นๆ เท่าที่ทำได้ และไม่ใช้กฎการปิดบังของคุณ
+journal.cli.think.markdown.terminal.notice = ข้อความที่แสดงในเทอร์มินัลของคุณ ข้อความนี้บอกสิ่งที่ปรากฏ โดยไม่บอกว่าคุณอ่าน พิมพ์ หรือทำอะไร ระบบพยายามปิดบังรหัสผ่านและข้อมูลลับอื่น ๆ เท่าที่ทำได้ และไม่ใช้กฎการปิดบังของคุณ
 
 journal.cli.think.markdown.topics = หัวข้อ
 

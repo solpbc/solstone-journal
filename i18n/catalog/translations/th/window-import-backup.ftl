@@ -508,7 +508,7 @@ journal.window.backup.copy.offload.restore.reason.labels.segment.missing = ว�
 
 journal.window.backup.copy.offload.restore.reason.labels.timeout = กู้คืนสื่อใช้เวลานานเกินไป ลองอีกครั้งภายหลัง
 
-journal.window.backup.copy.offload.restore.reason.labels.verification.failed = สื่อที่กู้คืนไม่ตรงกับค่าตรวจสอบของข้อมูลสำรอง
+journal.window.backup.copy.offload.restore.reason.labels.verification.failed = สื่อที่กู้คืนไม่ตรงกับเช็กซัมของข้อมูลสำรอง
 
 journal.window.backup.copy.offload.restore.report.dispositions.already.present = อยู่บนเครื่องนี้แล้ว
 
@@ -1357,7 +1357,7 @@ journal.window.export.mode.needs.space = ต้องการพื้นที
 
 journal.window.export.mode.savings = ไม่รวมเสียงและวิดีโอที่ประมวลผลแล้วขนาด { $size }
 
-journal.window.export.move.step1 = บันทึกหรือดาวน์โหลดสำเนานี้และตรวจว่าเสร็จแล้ว (แอป solstone รุ่นล่าสุดตรวจสอบให้เมื่อใช้ "บันทึกสำเนา" หากไม่ได้ใช้ ให้ตรวจค่าตรวจสอบ SHA-256)
+journal.window.export.move.step1 = บันทึกหรือดาวน์โหลดสำเนานี้และตรวจว่าเสร็จแล้ว (แอป solstone รุ่นล่าสุดตรวจสอบให้เมื่อใช้ "บันทึกสำเนา" หากไม่ได้ใช้ ให้ตรวจเช็กซัม SHA-256)
 
 journal.window.export.move.step2 = หยุด journal เดิมก่อนเริ่ม journal ใหม่ อย่าเปิดทั้งสองชุดพร้อมกัน
 
@@ -1409,7 +1409,7 @@ journal.window.export.ready.changed.title = journal ของคุณเปล�
 
 journal.window.export.ready.checksum.copied = คัดลอกแล้ว
 
-journal.window.export.ready.checksum.copy = คัดลอกค่าตรวจสอบ
+journal.window.export.ready.checksum.copy = คัดลอกเช็กซัม
 
 journal.window.export.ready.contents.full = รวม: { $days } { $files } เสียงและวิดีโอต้นฉบับใน journal นี้ รูปภาพ รายการนำเข้าที่เก็บไว้ การตั้งค่า และข้อมูลยืนยันตัวตน
 
@@ -1533,7 +1533,7 @@ journal.window.export.transfer.reveal.finder = แสดงใน Finder
 
 journal.window.export.transfer.rolling = สำเนานี้จะยังพร้อมใช้งานขณะถ่ายโอน
 
-journal.window.export.transfer.saved.body = บันทึก { $size } แล้วและตรวจเทียบกับค่าตรวจสอบของ journal แล้ว
+journal.window.export.transfer.saved.body = บันทึก { $size } แล้วและตรวจเทียบกับเช็กซัมของ journal แล้ว
 
 journal.window.export.transfer.saved.title = บันทึกและตรวจสอบสำเนาแล้ว
 

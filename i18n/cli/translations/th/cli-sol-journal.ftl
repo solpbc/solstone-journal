@@ -2699,7 +2699,7 @@ journal.cli.sol.moved = "{ $command }" ย้ายไปที่ "{ $journal_c
 
 journal.cli.sol.moved.navigate = ย้ายไปที่ "{ $solstone_journal_navigate }" แล้ว ให้รันคำสั่งนั้นแทน{ $line_break }
 
-journal.cli.sol.profile.cadence = รอบการทำงาน:
+journal.cli.sol.profile.cadence = ความถี่การติดต่อ:
 
 journal.cli.sol.profile.description = คำอธิบาย: { $value }
 

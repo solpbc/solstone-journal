@@ -3661,7 +3661,7 @@ journal.window.shared.status.pane.updated.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.version.current.up.to.date = v{ $current_version } · เป็นเวอร์ชันล่าสุด
 
-journal.window.shared.status.pane.version.package.repository.link = ติดตั้งจากแพ็กเกจ หากต้องการรับการอัปเดตผ่านตัวอัปเดตของระบบ ให้เพิ่มที่เก็บแพ็กเกจของ solstone: { $repository_link }
+journal.window.shared.status.pane.version.package.repository.link = ติดตั้งจากแพ็กเกจ หากต้องการรับการอัปเดตผ่านตัวอัปเดตของระบบ ให้เพิ่มคลังแพ็กเกจของ solstone: { $repository_link }
 
 journal.window.shared.status.pane.version.unknown.up.to.date = ไม่ทราบเวอร์ชัน · เป็นเวอร์ชันล่าสุด
 
@@ -3747,7 +3747,7 @@ journal.window.shared.websocket.label.show.details = แสดงรายละ
 
 journal.window.shared.websocket.message.last.reconnect.attempt.failed = การลองเชื่อมต่อใหม่ครั้งล่าสุดไม่สำเร็จ
 
-journal.window.shared.websocket.message.live.updates.connected = เชื่อมต่อการอัปเดตแบบสดแล้ว
+journal.window.shared.websocket.message.live.updates.connected = เชื่อมต่อการอัปเดตแบบเรียลไทม์แล้ว
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = กำลังเชื่อมต่อใหม่ บางฟีเจอร์อาจทำงานล่าช้า
 
