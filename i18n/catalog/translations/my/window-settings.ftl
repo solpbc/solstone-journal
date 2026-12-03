@@ -2600,9 +2600,9 @@ journal.window.settings.removal.response.busy = ၎င်းကို ပြန�
 
 journal.window.settings.removal.response.finishing = အမှိုက်ပုံးထဲ ရောက်နေပြီ။ အမှိုက်ပုံးသို့ ရွှေ့ခြင်း အပြီးသတ်မည်။
 
-journal.window.settings.removal.response.gone = ထိုအရာ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ
+journal.window.settings.removal.response.gone = ထိုအရာ အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ
 
-journal.window.settings.removal.response.missing = ထိုကဲ့သို့သော{ $slot1 }{ $kind }{ $slot2 }ဂျာနယ်ထဲမှာ မရှိပါ
+journal.window.settings.removal.response.missing = ထိုကဲ့သို့သော{ $slot1 }{ $kind }{ $slot2 }ဂျာနယ်ထဲတွင် မရှိပါ
 
 journal.window.settings.removal.response.unavailable = အမှိုက်ပုံးကို ပြောင်းလဲ၍ မရပါ
 
@@ -2628,7 +2628,7 @@ journal.window.settings.removal.source.text.text = စာသား
 
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = days သည် သုညထက်ကြီးသည့် ကိန်းပြည့် ဖြစ်ရမည်။
 
-journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.retention.detail.invalid.days = { $name }{ $slot1 }အတွက် ရက်အရေအတွက် မမှန်ပါ
 
@@ -2648,19 +2648,19 @@ journal.window.settings.retention.executor.could.not.run = သိမ်းထာ
 
 journal.window.settings.retention.executor.excess.output = သိမ်းထားမှု စီမံကိရိယာက ရလဒ် အလွန်များစွာ ထုတ်ပေးခဲ့သည်။
 
-journal.window.settings.retention.executor.join.failed = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ အလုပ်ပြီးသည်အထိ စောင့်ရာတွင် မအောင်မြင်ပါ။
+journal.window.settings.retention.executor.join.failed = သိမ်းထားမှု စီမံကိရိယာကို မလုပ်ဆောင်နိုင်ပါ။ အလုပ်စောင့်ဆိုင်းမှု မအောင်မြင်ပါ။
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }{ $slot2 } မရှိပါ{ $slot3 }
 
 journal.window.settings.retention.executor.override = { $variable }{ $slot1 }က လုပ်ဆောင်နိုင်သည့်ဖိုင် မဟုတ်သော{ $slot2 }{ $path } ကို ညွှန်းနေသည်
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }သည် { $slot2 } တွင် မရှိပါ။ ပိုင်ရှင်၏ မီဒီယာဖယ်ရှားမှုတိုင်း ၎င်းမှတစ်ဆင့် လုပ်ဆောင်သဖြင့် ၎င်းမရှိဘဲ ဘာမှ မဖျက်ပါ။ ပင်မပရိုဂရမ်ဖိုင်များကို ထည့်သွင်းပါ သို့မဟုတ်{ $slot3 }{ $variable }{ $slot4 }ကို လမ်းကြောင်းအပြည့်အစုံ သတ်မှတ်ပါ။
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }သည် { $slot2 } တွင် မရှိပါ။ ပိုင်ရှင်၏ မီဒီယာ ဖယ်ရှားမှုတိုင်း ၎င်းမှတစ်ဆင့် လုပ်ဆောင်၍ ၎င်းမရှိဘဲ မည်သည့်အရာမျှ မဖျက်ပါ။ ပင်မပရိုဂရမ်များ ထည့်ပါ သို့မဟုတ်{ $slot3 }{ $variable }{ $slot4 }ကို လမ်းကြောင်းအပြည့် သတ်မှတ်ပါ။
 
 journal.window.settings.retention.executor.receipt.not.object = သိမ်းထားမှု စီမံကိရိယာ၏ လက်ခံမှတ်တမ်းသည် object မဟုတ်ပါ။
 
 journal.window.settings.retention.executor.receipt.rejected = သိမ်းထားမှု စီမံကိရိယာကို ငြင်းပယ်ခဲ့သည် (exit{ $slot1 }{ $code })။{ $slot2 }{ $receipt }
 
-journal.window.settings.retention.executor.receipt.unreadable = သိမ်းထားမှု စီမံကိရိယာက ဖတ်နိုင်သည့် လက်ခံမှတ်တမ်း မထုတ်ပေးခဲ့ပါ (exit{ $slot1 }{ $code })။{ $slot2 }{ $detail }။
+journal.window.settings.retention.executor.receipt.unreadable = သိမ်းထားမှု စီမံကိရိယာက ဖတ်နိုင်သည့် လက်ခံမှတ်တမ်း မထုတ်ပါ (exit{ $slot1 }{ $code })။{ $slot2 }{ $detail }။
 
 journal.window.settings.retention.executor.refused.without.entry = သိမ်းထားမှု စီမံကိရိယာက ထည့်သွင်းချက်ကို မဖော်ပြဘဲ ငြင်းပယ်ခဲ့သည်။
 
@@ -2782,9 +2782,9 @@ journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = မျ
 
 journal.window.settings.settings.copy.text.loading.settings = ဆက်တင်များ ဖွင့်နေသည်…
 
-journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားသဖြင့် ဘာမှ အပြီးမဖျက်ခဲ့ပါ။ အရင် ပိတ်ပါ။
+journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားသဖြင့် မည်သည့်အရာမျှ အပြီးမဖျက်ခဲ့ပါ။ အရင် ပိတ်ပါ။
 
-journal.window.settings.settings.copy.text.your.journal.is.using.face.data = ယခု ဂျာနယ်က မျက်နှာဆိုင်ရာ အချက်အလက်ကို သုံးနေသဖြင့် ဘာမှ အပြီးမဖျက်ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.settings.settings.copy.text.your.journal.is.using.face.data = ယခု ဂျာနယ်က မျက်နှာဆိုင်ရာ အချက်အလက်ကို သုံးနေသဖြင့် မည်သည့်အရာမျှ အပြီးမဖျက်ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.settings.copy.title.reload.to.apply = သတ်မှတ်ချက် အသုံးပြုရန် ပြန်ဖွင့်
 
@@ -2792,7 +2792,7 @@ journal.window.settings.settings.description.face.data.erased = မျက်န�
 
 journal.window.settings.settings.description.just.now = ခုနက
 
-journal.window.settings.settings.description.there.was.no.face.data.to = အပြီးဖျက်စရာ မျက်နှာဆိုင်ရာ အချက်အလက် မရှိခဲ့ပါ။
+journal.window.settings.settings.description.there.was.no.face.data.to = အပြီးဖျက်ရန် မျက်နှာဆိုင်ရာ အချက်အလက် မရှိခဲ့ပါ။
 
 journal.window.settings.settings.feedback.add.a.facet = ကဏ္ဍ ထည့်
 
@@ -2802,7 +2802,7 @@ journal.window.settings.settings.feedback.add.failed = ထည့်၍ မရပ
 
 journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = { $slot1 } မှ အစည်းအဝေးများ ထည့်သွင်းနေသည်…
 
-journal.window.settings.settings.feedback.check.now = အခု စစ်ဆေးပါ
+journal.window.settings.settings.feedback.check.now = ယခု စစ်ဆေးပါ
 
 journal.window.settings.settings.feedback.checking = စစ်ဆေးနေသည်…
 
@@ -2868,29 +2868,29 @@ journal.window.settings.settings.feedback.save.failed = သိမ်းခြင
 
 journal.window.settings.settings.feedback.update.failed = အပ်ဒိတ်လုပ်၍ မရပါ
 
-journal.window.settings.settings.feedback.use.this.key = ဒီကီးကို သုံး
+journal.window.settings.settings.feedback.use.this.key = ဤကီးကို သုံး
 
 journal.window.settings.settings.feedback.validation.error = မှန်ကန်မှု စစ်ဆေးရာတွင် အမှား ဖြစ်သည်
 
 journal.window.settings.settings.feedback.your.journal.will.bring.in.your = ဂျာနယ်က { $slot1 } မှ အစည်းအဝေးများကို တစ်နာရီအတွင်း ထည့်သွင်းမည်။
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
-       *[other] ဒီနေ့ အသံဖိုင် { $recordings } ခုမှ ချန်ထားသည့် စကားသံ { $duration }
+       *[other] ယနေ့ အသံဖိုင် { $recordings } ခုမှ ချန်ထားသည့် စကားသံ { $duration }
     }
 
-journal.window.settings.state.local.endpoint.disclosure = သတ်မှတ်ထားသည့် ချိတ်ဆက်ရာလိပ်စာတွင် မော်ဒယ်က တွက်ချက်သည်။ ပုံဖော်သိရှိမှုအတွက် မျက်နှာပြင် အကြောင်းအရာအပါအဝင် တောင်းဆိုချက်များကို ထိုနေရာသို့ ပို့သည်။
+journal.window.settings.state.local.endpoint.disclosure = သတ်မှတ်သည့် ချိတ်ဆက်ရာလိပ်စာတွင် မော်ဒယ် တွက်ချက်ပြီး ပုံဖော်သိရှိမှုအတွက် မျက်နှာပြင်အကြောင်းအရာအပါအဝင် တောင်းဆိုချက်များ ထိုနေရာသို့ ပို့သည်။
 
-journal.window.settings.state.stt.detected.memory.template = ဒီစက်တွင် မမ်မိုရီ (RAM) { $slot1 } { $slot2 } လွတ်နေသည်ကို တွေ့သည်။
+journal.window.settings.state.stt.detected.memory.template = ဤစက်တွင် မမ်မိုရီ { $slot1 } { $slot2 } လွတ်နေသည်ကို တွေ့သည်။
 
-journal.window.settings.state.stt.detected.memory.unknown = ဒီစက်တွင် လွတ်နေသည့် မမ်မိုရီ (RAM) ပမာဏကို မသိနိုင်ပါ။
+journal.window.settings.state.stt.detected.memory.unknown = ဤစက်တွင် လွတ်နေသည့် မမ်မိုရီ ပမာဏကို မသိနိုင်ပါ။
 
-journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီ (RAM) သည် { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံကို စာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် ဒီစက် နှေးနိုင်သည် သို့မဟုတ် မတည်ငြိမ်နိုင်ပါ။
+journal.window.settings.state.stt.explicit.local.low.template = လွတ်နေသည့် မမ်မိုရီ { $slot1 } { $slot2 } အောက် နည်းနေသည်။ စက်တွင်း အသံစာသားပြောင်းခြင်း ဆက်လုပ်နိုင်သော်လည်း လုပ်နေစဉ် ဤစက် နှေးနိုင်၊ မတည်ငြိမ်နိုင်ပါ။
 
-journal.window.settings.state.stt.local.requirements.template = စက်တွင်း အသံကို စာသားပြောင်းရန် ဒီစက်ပေါ်ရှိ မော်ဒယ်အတွက် မမ်မိုရီ (RAM) { $slot1 } { $slot2 } ခန့် လွတ်ရန် လိုသည် (အသံကို စာသားပြောင်းခြင်း၊ ပြောသူ အညွှန်းများနှင့် စကားသံထပ်နေမှု ရှာဖွေခြင်း)။
+journal.window.settings.state.stt.local.requirements.template = စက်တွင်း အသံကို စာသားပြောင်းရန် စက်ပေါ်ရှိ မော်ဒယ်အတွက် မမ်မိုရီ { $slot1 } { $slot2 } ခန့် လွတ်ရန် လိုသည် (စာသားပြောင်းမှု၊ ပြောသူအညွှန်းနှင့် စကားသံထပ်မှု ရှာဖွေမှု)။
 
-journal.window.settings.state.stt.local.unsupported = ဒီပလက်ဖောင်းတွင် စက်တွင်း အသံကို စာသားပြောင်း၍ မရပါ။
+journal.window.settings.state.stt.local.unsupported = ဤပလက်ဖောင်းတွင် စက်တွင်း အသံကို စာသားပြောင်း၍ မရပါ။
 
-journal.window.settings.state.stt.no.local.stt.recovery = စက်တွင်း အသံကို စာသားပြောင်းရန် ဒီစက်တွင် မမ်မိုရီ (RAM) လွတ်အောင် လုပ်ပါ သို့မဟုတ် ပံ့ပိုးသည့် ပလက်ဖောင်းကို သုံးပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု ဖွင့်ထားလျှင် အသံကို စာသားပြောင်းခြင်းကို ဝန်ဆောင်မှုတွင် လုပ်ဆောင်သည်။
+journal.window.settings.state.stt.no.local.stt.recovery = စက်တွင်း အသံကို စာသားပြောင်းရန် ဤစက်တွင် မမ်မိုရီ ရှင်းပါ သို့မဟုတ် ပံ့ပိုးသည့် ပလက်ဖောင်းကို သုံးပါ။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှု ဖွင့်ထားလျှင် စာသားပြောင်းခြင်းကို ဝန်ဆောင်မှုတွင် လုပ်သည်။
 
 journal.window.settings.storage.day = ရက်
 
@@ -2928,7 +2928,7 @@ journal.window.settings.storage.mark.summary.added = { $added_quantity ->
 
 journal.window.settings.storage.mark.total = ဖယ်ရှားရန် စာရင်းထဲတွင်၊{ $slot1 }{ $count }။
 
-journal.window.settings.storage.mark.unchanged.total = စာရင်းထဲ ထည့်စရာ အသစ် မရှိပါ။ ဖယ်ရှားရန် စာရင်းထဲတွင် { $listed_originals }။
+journal.window.settings.storage.mark.unchanged.total = စာရင်းထဲ ထည့်ရန် အသစ် မရှိပါ။ ဖယ်ရှားရန် စာရင်းထဲတွင် { $listed_originals }။
 
 journal.window.settings.storage.media.summary = { $quantity ->
        *[other] မူရင်း မီဒီယာပါသည့် အပိုင်း { $raw_segments } ခု · { $purged_quantity ->
@@ -2954,7 +2954,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = အားလုံး သိမ်းထား
 
-journal.window.settings.storage.retention.safe.note = အသံမှ ကူးထားသည့်စာများ၊ မျက်နှာပြင် ဖော်ပြချက်များ၊ လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် အမှတ်တရများ မပျက်ပါ။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း ဒီကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။
+journal.window.settings.storage.retention.safe.note = အသံမှ ကူးထားသည့်စာများ၊ မျက်နှာပြင် ဖော်ပြချက်များ၊ လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် အမှတ်တရများ မပျက်ပါ။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း ဤကွန်ပျူတာမှ မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
 journal.window.settings.storage.storage.config = သိုလှောင်မှု ဆက်တင်များကို ဖတ်မရပါ။
 
@@ -2964,7 +2964,7 @@ journal.window.settings.storage.warning.disk = ဒစ်ခ်၏{ $slot1 }{ $cu
 
 journal.window.settings.storage.warning.media = မူရင်းမီဒီယာ ပမာဏမှာ{ $slot1 }{ $current }{ $slot2 }{ $slot3 } ဖြစ်သည် (သတ်မှတ်ချက်၊{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 })။ သိမ်းထားမှု ဆက်တင်ကို ပြောင်းနိုင်သည်။ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို ကြည့်ရန် "ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်" ကိုလည်း ရွေးနိုင်သည်။
 
-journal.window.settings.storage.warning.no.automatic.removal = ဂျာနယ်တွင် မူရင်းမီဒီယာကို အမြဲ သိမ်းထားရန် သတ်မှတ်ထားသဖြင့် စာရင်းထဲ ဘာမှ အလိုအလျောက် မထည့်ပါ။
+journal.window.settings.storage.warning.no.automatic.removal = ဂျာနယ်တွင် မူရင်းမီဒီယာကို အမြဲ သိမ်းထားရန် သတ်မှတ်ထားသဖြင့် စာရင်းထဲသို့ မည်သည့်အရာမျှ အလိုအလျောက် မထည့်ပါ။
 
 journal.window.settings.stream.override.description = စီးကြောင်းတစ်ခုစီအတွက် အများသုံး သိမ်းထားမှုမုဒ်ကို သီးခြား သတ်မှတ်ပါ။
 
@@ -2974,7 +2974,7 @@ journal.window.settings.stream.override.many = သီးခြားသတ်မ
 
 journal.window.settings.stream.override.one = သီးခြားသတ်မှတ်ချက် { $count }{ $slot1 }ခု
 
-journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaud သည် object ဖြစ်ရမည်။
 
@@ -2988,9 +2988,9 @@ journal.window.settings.timezone.save.action = စံတော်ချိန်
 
 journal.window.settings.timezone.saved.receipt = အိမ်စံတော်ချိန်ဇုန်ကို { $tz } ဟု သတ်မှတ်ပြီး။ ပြက္ခဒိန်ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို နောက်ကွယ်တွင် အပ်ဒိတ်လုပ်နေသည်။
 
-journal.window.settings.timezone.scope.generic = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို ရွေးထားသည့် စံတော်ချိန်ဇုန်အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ ဘာမှ မဖယ်ရှားပါ။
+journal.window.settings.timezone.scope.generic = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို ရွေးထားသည့် စံတော်ချိန်ဇုန်အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
-journal.window.settings.timezone.scope.named = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို { $tz } အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ ဘာမှ မဖယ်ရှားပါ။
+journal.window.settings.timezone.scope.named = သိမ်းလျှင် ဂျာနယ်ထဲရှိပြီးသား ပြက္ခဒိန်အစီအစဉ် ရက်စွဲများနှင့် ရှာဖွေမှုအချိန်များကို { $tz } အတိုင်း အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် ထိန်းသိမ်းချိန်လည်း ပြောင်းမည်။ မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
 journal.window.settings.tooltip.double.click.to.edit = တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ
 
@@ -3000,11 +3000,11 @@ journal.window.settings.tooltip.remove = ဖယ်ရှား
 
 journal.window.settings.tooltip.show.token = တိုကင် ပြ
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } ဖြင့် ဒီစက်ပေါ်မှာ စကားသံကို မှတ်မိသိရှိသည်။ mac တွင် { $slot2 } အကူပရိုဂရမ်၊ linux နှင့် windows တွင် { $slot3 } ဆာဗာ သုံးသည်။
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } ဖြင့် ဤစက်ပေါ်တွင် စကားသံကို မှတ်မိသိရှိသည်။ mac တွင် { $slot2 } အကူပရိုဂရမ်၊ linux နှင့် windows တွင် { $slot3 } ဆာဗာ သုံးသည်။
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux နှင့် windows တွင် { $slot1 } ဆာဗာ (mudler/{ $slot2 }) ဖြင့် ဒီစက်ပေါ်မှာ စကားသံကို မှတ်မိသိရှိသည်။ linux တွင် `{ $slot3 }` က ဆာဗာနှင့် စကားသံမော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်သည်။ windows တွင် ဂျာနယ်နှင့်အတူ ပါလာသည်။
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux နှင့် windows တွင် { $slot1 } ဆာဗာ (mudler/{ $slot2 }) ဖြင့် ဤစက်ပေါ်တွင် စကားသံကို မှတ်မိသိရှိသည်။ linux တွင် `{ $slot3 }` က ဆာဗာနှင့် စကားသံမော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်သည်။ windows တွင် ဂျာနယ်နှင့်အတူ ပါလာသည်။
 
-journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } သည် အက်ပ်တွင် ပါလာသည့် စကားသံမော်ဒယ်ဖြင့် ဒီစက်မှာ လည်ပတ်သည်။
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } သည် အက်ပ်တွင် ပါလာသည့် စကားသံမော်ဒယ်ဖြင့် ဤစက်တွင် လည်ပတ်သည်။
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
 
@@ -3012,24 +3012,24 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
 
-journal.window.settings.transcribe.memory.detected = ဒီစက်တွင် မမ်မိုရီ (RAM) { $available }{ $slot1 }{ $slot2 } လွတ်နေသည်ကို တွေ့သည်။
+journal.window.settings.transcribe.memory.detected = ဤစက်တွင် မမ်မိုရီ { $available }{ $slot1 }{ $slot2 } လွတ်နေသည်ကို တွေ့သည်။
 
-journal.window.settings.transcribe.memory.requirement = စက်တွင်း အသံကို စာသားပြောင်းရန် မမ်မိုရီ (RAM){ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ခန့် လွတ်ရန် လိုသည်။
+journal.window.settings.transcribe.memory.requirement = စက်တွင်း အသံကို စာသားပြောင်းရန် မမ်မိုရီ{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ခန့် လွတ်ရန် လိုသည်။
 
-journal.window.settings.transcribe.memory.unknown = ဒီစက်တွင် လွတ်နေသည့် မမ်မိုရီ (RAM) ပမာဏကို မသိနိုင်ပါ။
+journal.window.settings.transcribe.memory.unknown = ဤစက်တွင် လွတ်နေသည့် မမ်မိုရီ ပမာဏကို မသိနိုင်ပါ။
 
 journal.window.settings.transcribe.runtime.linux.parakeet.cpp = { $slot1 } { $slot2 }
 
 journal.window.settings.transcribe.runtime.macos.coreml.helper = { $slot1 } { $slot2 } အကူပရိုဂရမ်
 
-journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = ဒီစက်ပေါ်ရှိ { $slot1 }
+journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = ဤစက်ပေါ်ရှိ { $slot1 }
 
 journal.window.settings.transcribe.runtime.unsupported = မပံ့ပိုးပါ
 
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
-       *[other] အပြီးဖျက်ထားသည့် အရာ { $erased } ခုကို ဒီတစ်ကြိမ် အရန်မိတ္တူများမှ ဖယ်ရှားမရပါ။
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $erased } ခုကို ဤတစ်ကြိမ် အရန်မိတ္တူများမှ ဖယ်ရှားမရပါ။
     }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
@@ -3049,13 +3049,13 @@ journal.window.settings.trash.backup.running.count = { $quantity ->
     }
 
 journal.window.settings.trash.backup.stays.count = { $quantity ->
-       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ သို့သော် ၎င်းတို့၏ မိတ္တူများ bucket ထဲမှာ ဆက်ရှိသည်။
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ သို့သော် ၎င်းတို့၏ မိတ္တူများ bucket ထဲတွင် ဆက်ရှိသည်။
     }
 
 journal.window.settings.trash.backup.storage.refused = သိုလှောင်ရာက ငြင်းပယ်ခဲ့သည် သို့မဟုတ် လက်ခံခဲ့သော်လည်း ၎င်းတို့ကို ဆက်သိမ်းထားသည်။ ဂျာနယ်သုံးသည့် ကီးက ဖိုင်များ မဖျက်နိုင်လျှင် ထိုခွင့်ပြုချက်ကို ပေးပါ။
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
-       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ ၎င်းတို့၏ မိတ္တူများ bucket ထဲမှာ မရှိတော့ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+       *[other] အပြီးဖျက်ထားသည့် အရာ { $remaining } ခုကို မည်သည့်အရန်မိတ္တူမှ ပြန်ယူ၍ မရပါ။ ၎င်းတို့၏ မိတ္တူများ bucket ထဲတွင် မရှိတော့ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
     }
 
 journal.window.settings.trash.backup.waiting.count = { $quantity ->
@@ -3065,71 +3065,71 @@ journal.window.settings.trash.backup.waiting.count = { $quantity ->
 journal.window.settings.trash.body.span = { $first_day } မှ { $last_day } အထိ
 
 journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
-       *[other] ဒီနောက် မှတ်သားထားသည့် အရာ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် မှတ်သားထားသည့် အရာ { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
-       *[other] ဒီနောက် ကဏ္ဍ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် ကဏ္ဍ { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
-       *[other] ဒီနောက် အရာ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် အရာ { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
-       *[other] ဒီနောက် ထည့်သွင်းမှု { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် ထည့်သွင်းမှု { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
-       *[other] ဒီနောက် အမှတ်တရ { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် အမှတ်တရ { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
-       *[other] ဒီနောက် အပိုင်း { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် အပိုင်း { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
-       *[other] ဒီနောက် အချိန်တစ်ပိုင်း { $count } ခုကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် အချိန်တစ်ပိုင်း { $count } ခုကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
-       *[other] ဒီနောက် ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို ပြန်ယူ၍ မရပါ။
+       *[other] ယင်းနောက် ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို ပြန်ယူ၍ မရပါ။
     }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
-       *[other] မှတ်သားထားသည့် အရာ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] မှတ်သားထားသည့် အရာ { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.facet.count = { $quantity ->
-       *[other] ကဏ္ဍ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] ကဏ္ဍ { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.generic.count = { $quantity ->
-       *[other] အရာ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] အရာ { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.import.count = { $quantity ->
-       *[other] ထည့်သွင်းမှု { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] ထည့်သွင်းမှု { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.memory.count = { $quantity ->
-       *[other] အမှတ်တရ { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] အမှတ်တရ { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.segment.count = { $quantity ->
-       *[other] အပိုင်း { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] အပိုင်း { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
-       *[other] အချိန်တစ်ပိုင်း { $count } ခုကို အခု အပြီးဖျက်မည်လား။
+       *[other] အချိန်တစ်ပိုင်း { $count } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
-       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို အခု အပြီးဖျက်မည်လား။
+       *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
-       *[other] ရွေးထားသည့် ကဏ္ဍ { $facets } ခု တစ်ခုစီအတွက် အမည်တူ ကဏ္ဍတစ်ခုစီ ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် အမည်တူကဏ္ဍများနှင့် ၎င်းတို့ထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ရွေးထားသည်များကို ပြန်ထည့်မည်။
+       *[other] ရွေးထားသည့် ကဏ္ဍ { $facets } ခု တစ်ခုစီအတွက် အမည်တူ ကဏ္ဍတစ်ခုစီ ဂျာနယ်ထဲတွင် ရှိနေပြီ။ ပြန်ယူလျှင် အမည်တူကဏ္ဍများနှင့် ၎င်းတို့ထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ရွေးထားသည်များကို ပြန်ထည့်မည်။
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
@@ -3148,7 +3148,7 @@ journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity 
        *[other] ထိုအရာမှ ဖြစ်လာပြီး အမှိုက်ပုံးထဲ သီးခြားရှိနေသည့် အပိုင်း { $segments } ခုကိုလည်း အတူ အပြီးဖျက်မည်။
     }
 
-journal.window.settings.trash.copy.empty.the.trash.is.empty = အမှိုက်ပုံးထဲ ဘာမှမရှိပါ။
+journal.window.settings.trash.copy.empty.the.trash.is.empty = အမှိုက်ပုံးထဲတွင် မည်သည့်အရာမျှ မရှိပါ။
 
 journal.window.settings.trash.copy.loading.loading = ဖွင့်နေသည်…
 
@@ -3219,29 +3219,29 @@ journal.window.settings.trash.kind.label.workout.workout = ကိုယ်လက
 journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
        *[other] { $selected_quantity ->
            *[other] ရွေးထားသည့် { $selected } ခုအနက်
-        } { $erased } ခုကို အပြီးဖျက်ပြီး။ ကျန်သည်များကို အပြီးဖျက်၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+        } { $erased } ခုကို အပြီးဖျက်ပြီး။ ကျန်သည်များကို အပြီးဖျက်၍ မရသဖြင့် အမှိုက်ပုံးထဲတွင် ဆက်ရှိသည်။
     }
 
 journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
        *[other] { $selected_quantity ->
            *[other] ရွေးထားသည့် { $selected } ခုအနက်
-        } { $erased } ခုကို အပြီးဖျက်ပြီး။ ကျန်တစ်ခုကို အပြီးဖျက်၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+        } { $erased } ခုကို အပြီးဖျက်ပြီး။ ကျန်တစ်ခုကို အပြီးဖျက်၍ မရသဖြင့် အမှိုက်ပုံးထဲတွင် ဆက်ရှိသည်။
     }
 
 journal.window.settings.trash.receipt.gone.additional = { $quantity ->
-       *[other] နောက်ထပ် { $gone } ခု အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+       *[other] နောက်ထပ် { $gone } ခု အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ။
     }
 
 journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
        *[other] { $selected_quantity ->
            *[other] ရွေးထားသည့် { $selected } ခုအနက်
-        } { $recovered } ခုကို ပြန်ယူပြီး။ ကျန်သည်များကို ပြန်ယူ၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+        } { $recovered } ခုကို ပြန်ယူပြီး။ ကျန်သည်များကို ပြန်ယူ၍ မရသဖြင့် အမှိုက်ပုံးထဲတွင် ဆက်ရှိသည်။
     }
 
 journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
        *[other] { $selected_quantity ->
            *[other] ရွေးထားသည့် { $selected } ခုအနက်
-        } { $recovered } ခုကို ပြန်ယူပြီး။ ကျန်တစ်ခုကို ပြန်ယူ၍ မရသဖြင့် အမှိုက်ပုံးထဲမှာ ဆက်ရှိသည်။
+        } { $recovered } ခုကို ပြန်ယူပြီး။ ကျန်တစ်ခုကို ပြန်ယူ၍ မရသဖြင့် အမှိုက်ပုံးထဲတွင် ဆက်ရှိသည်။
     }
 
 journal.window.settings.trash.recover.entity.count = { $quantity ->
@@ -3276,28 +3276,28 @@ journal.window.settings.trash.recover.workout.count = { $quantity ->
        *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်စာ ပြန်ယူပြီး။
     }
 
-journal.window.settings.trash.refusal.facets.named = { $facet_name } ကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.refusal.facets.named = { $facet_name } ကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
-       *[other] { $facet_name } နှင့် အခြားကဏ္ဍ { $other_facets } ခုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+       *[other] { $facet_name } နှင့် အခြားကဏ္ဍ { $other_facets } ခုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
     }
 
-journal.window.settings.trash.refusal.facets.named.one.other = { $facet_name } နှင့် အခြားကဏ္ဍ 1 ခုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.refusal.facets.named.one.other = { $facet_name } နှင့် အခြားကဏ္ဍ 1 ခုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-       *[other] အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် ထည့်သွင်းမှု { $imports } ခုကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲမှာ ရှိသည်။
+       *[other] အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် ထည့်သွင်းမှု { $imports } ခုကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲတွင် ရှိသည်။
     }
 
-journal.window.settings.trash.refusal.people.named = { $person_name } ကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.refusal.people.named = { $person_name } ကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
-       *[other] { $person_name } နှင့် အခြားလူ { $other_people } ဦးကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+       *[other] { $person_name } နှင့် အခြားလူ { $other_people } ဦးကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
     }
 
-journal.window.settings.trash.refusal.people.named.one.other = { $person_name } နှင့် အခြားလူ 1 ဦးကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.refusal.people.named.one.other = { $person_name } နှင့် အခြားလူ 1 ဦးကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-       *[other] အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် အပိုင်း { $segments } ခုကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲမှာ ရှိသည်။
+       *[other] အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် အပိုင်း { $segments } ခုကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲတွင် ရှိသည်။
     }
 
 journal.window.settings.trash.replace.item.body.dated = ဂျာနယ်ထဲ ယခုရှိနေသည့် မိတ္တူကို အပြီးဖျက်ပြီး { $day } တွင် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည့် မိတ္တူကို အစားထိုး ပြန်ထည့်မည်။ ထိုအချိန်နောက်ပိုင်း ပြောင်းလဲခဲ့သည်များ ဆုံးရှုံးမည်။
@@ -3320,19 +3320,19 @@ journal.window.settings.trash.row.facets.count = { $quantity ->
        *[other] ကဏ္ဍ { $facets } ခုတွင် ရှိသည်
     }
 
-journal.window.settings.trash.row.import.source.trashed = ၎င်း၏ ထည့်သွင်းမှု { $import_label } သည် အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.row.import.source.trashed = ၎င်း၏ ထည့်သွင်းမှု { $import_label } သည် အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.row.merge.destination = { $destination } ထဲသို့ ပေါင်းစည်းပြီး
 
 journal.window.settings.trash.row.merge.destination.live = ကဏ္ဍနှစ်ခုစလုံးတွင် အမည်တူဖိုင် ရှိခဲ့ပါက ပေါင်းစည်းမှုက { $destination } ၏ ဖိုင်ကို ချန်ထားခဲ့သည်။ ပြန်ယူလျှင် { $destination } ၏ ဖိုင်ကို အပြီးဖျက်ပြီး အခြားကဏ္ဍ၏ ဖိုင်ဖြင့် အစားထိုးမည်။
 
-journal.window.settings.trash.row.merge.destination.trashed = ထိုအရာများကို ပေါင်းစည်းခဲ့သည့် ကဏ္ဍ { $destination } က အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုကဏ္ဍကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.row.merge.destination.trashed = ထိုအရာများကို ပေါင်းစည်းခဲ့သည့် ကဏ္ဍ { $destination } က အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုကဏ္ဍကို အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.row.segment.count = { $quantity ->
        *[other] အပိုင်း { $segments } ခု
     }
 
-journal.window.settings.trash.row.stretch.blocked.by.import = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှု { $import_label } မှ လာသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.trash.row.stretch.blocked.by.import = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှု { $import_label } မှ လာသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.trash.row.stretch.held.import.label = { $import_label } နှင့် ၎င်းသိမ်းထားသည့် ဖိုင်လည်း ပါဝင်သည်။
 
@@ -3350,23 +3350,23 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.validation.invalid = မမှန်ပါ
 
-journal.window.settings.visible.text.a.line.when.you.remove.something = အရာတစ်ခုကို ဖယ်ရှားချိန်တွင် စာကြောင်းတစ်ကြောင်း ထည့်သည်။ အမှိုက်ပုံးမှ ပြန်ယူလျှင် သို့မဟုတ် အပြီးဖျက်လျှင်လည်း ထပ်ထည့်သည်။ ဘာအရာ၊ ဘယ်ချိန်၊ ဘယ်နေရာက ဖြစ်သည်ကို ဖော်ပြပြီး ၎င်း၏ အကြောင်းအရာကို ဒီမှတ်တမ်းတွင် ဘယ်တော့မှ မသိမ်းပါ။
+journal.window.settings.visible.text.a.line.when.you.remove.something = အရာတစ်ခု ဖယ်ရှားချိန်နှင့် အမှိုက်ပုံးမှ ပြန်ယူ သို့မဟုတ် အပြီးဖျက်ချိန်တွင် စာကြောင်းတစ်ကြောင်းစီ ထည့်သည်- မည်သည့်အရာ၊ အချိန်၊ နေရာ။ ပါဝင်သည်ကို ဤမှတ်တမ်းတွင် မည်သည့်အခါမျှ မသိမ်းပါ။
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = သတ်မှတ် စောင့်ချိန် ကျော်လျှင် { $slot1 } မော်ဒယ် အလုပ်ကို ရပ်ပါ
 
-journal.window.settings.visible.text.about.this.many.for.each.screen = 5 မိနစ်စာ မှတ်တမ်းတစ်ခုစီတွင် မျက်နှာပြင်တစ်ခုစီအတွက် ဒီအရေအတွက်ခန့်။ မျက်နှာပြင်ပုံကွက် ပိုများလျှင် အသေးစိတ်နှင့် တိုကင် ပိုများမည်။
+journal.window.settings.visible.text.about.this.many.for.each.screen = 5 မိနစ်စာ မှတ်တမ်းတစ်ခုစီတွင် မျက်နှာပြင်တစ်ခုစီအတွက် ဤအရေအတွက်ခန့်။ မျက်နှာပြင်ပုံကွက် ပိုများလျှင် အသေးစိတ်နှင့် တိုကင် ပိုများမည်။
 
 journal.window.settings.visible.text.action.log = လုပ်ဆောင်မှုမှတ်တမ်း
 
 journal.window.settings.visible.text.add.activity = လုပ်ဆောင်ချက် ထည့်
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = ဂျာနယ်နှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက လူတစ်ဦး၏ ပရိုဖိုင်ပုံကို လက်ခံနိုင်သည်။ အကြံပြုထားသည့်ပုံဆိုလျှင် အကြံပြုပုံအဖြစ် အမှတ်အသား ပါလာသည်။ အေးဂျင့်တစ်ခုစီအတွက် ပရိုဖိုင်ပုံများကို ပိတ်နိုင်သည်။ ကဏ္ဍအချို့ကိုသာ ကြည့်နိုင်သည့် ချိတ်ဆက်ထားသော အေးဂျင့်သည် ထိုကဏ္ဍတစ်ခုရှိ အစည်းအဝေးမှ ရလာသည့်ပုံကိုသာ လက်ခံရရှိသည်။
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = ဂျာနယ်နှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက လူတစ်ဦး၏ ပရိုဖိုင်ပုံကို လက်ခံနိုင်သည်။ အကြံပြုပုံဆိုလျှင် အကြံပြုပုံအဖြစ် အမှတ်အသား ပါလာသည်။ အေးဂျင့်တစ်ခုစီအတွက် ပရိုဖိုင်ပုံများကို ပိတ်နိုင်သည်။ ကဏ္ဍအချို့ကိုသာ ကြည့်နိုင်သည့် ချိတ်ဆက်အေးဂျင့်သည် ထိုကဏ္ဍတစ်ခုရှိ အစည်းအဝေးမှ ရသည့်ပုံကိုသာ ရရှိသည်။
 
 journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = မူလ လုပ်ဆောင်ချက်အားလုံးကို ဆက်စပ်ထားပြီး
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = ဒီကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဒီမှာ လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်၊ ဖတ်၊ ပြောင်းနိုင်မည်။
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = ဤကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဤစက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်၊ ဖတ်၊ ပြောင်းနိုင်မည်။
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = API သုံးခွင့်ကို { $slot1 } နှင့် Enterprise တွင် ရနိုင်သည်။ { $slot2 } တွင် မပါဝင်ပါ။
 
@@ -3374,17 +3374,17 @@ journal.window.settings.visible.text.apps.that.have.their.own.settings = ကိ�
 
 journal.window.settings.visible.text.attached.activities = ဆက်စပ်ထားသည့် လုပ်ဆောင်ချက်များ
 
-journal.window.settings.visible.text.audio.is.waiting.set.up.your = အသံ စောင့်နေသည်။ စီမံလုပ်ဆောင်ရန် ကိုယ့်အသံကို ပြန်စီစဉ်သတ်မှတ်ပါ သို့မဟုတ် ဒီမုဒ်ကို ပိတ်ပါ။
+journal.window.settings.visible.text.audio.is.waiting.set.up.your = အသံ စောင့်နေသည်။ မိမိအသံကို ပြန်စီစဉ်သတ်မှတ်ပါ သို့မဟုတ် စီမံလုပ်ဆောင်ရန် ဤမုဒ်ကို ပိတ်ပါ။
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = { $slot1 } မှ အသံဖိုင်များကို နာရီတိုင်း အလိုအလျောက် ထပ်တူညှိသည်။
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = အသိပေးချက်အဖြစ် မပြခဲ့သည့် နောက်ကွယ်က အမှားများ။
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = အသိပေးချက်အဖြစ် မပြခဲ့သည့် နောက်ကွယ်မှ အမှားများ။
 
 journal.window.settings.visible.text.backup = အရန်မိတ္တူ
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI ပုံစံများတွင် သုံးသည့် ကိုယ်ရေးဖော်ပြချက် အကျဉ်း
 
-journal.window.settings.visible.text.build.the.list.of.original.media = သိမ်းထားမှု ဆက်တင်များအရ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို စာရင်းလုပ်သည်။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း ဘာမှ မဖယ်ရှားပါ။
+journal.window.settings.visible.text.build.the.list.of.original.media = သိမ်းထားမှု ဆက်တင်များအရ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို စာရင်းလုပ်သည်။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
 journal.window.settings.visible.text.building.the.list = ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်နေသည်…
 
@@ -3408,9 +3408,9 @@ journal.window.settings.visible.text.click.to.change.emoji = အီမိုဂ�
 
 journal.window.settings.visible.text.click.to.choose.a.color = အရောင်ရွေးရန် နှိပ်ပါ
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = ပိတ်ထားသည်။ ဒီကွန်ပျူတာပေါ်မှာ ပိုင်ရှင်အကောင့်ဖြင့်သာ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ အခြားအကောင့်များက ဂျာနယ်ထဲမှ ဘာမှမပြသည့် စာမျက်နှာကို မြင်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တွဲချိတ်ထားသည့် စက်များ၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိမည်။ ဒီကွန်ပျူတာ၏ စီမံသူက ဂျာနယ်ဖိုင်တွဲကို ဖွင့်နိုင်ဆဲ ဖြစ်သည်။
+journal.window.settings.visible.text.closed.only.your.account.on.this = ပိတ်ထားသည်။ ဤကွန်ပျူတာတွင် ပိုင်ရှင်အကောင့်ဖြင့်သာ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ အခြားအကောင့်များက ဂျာနယ်မှ မည်သည့်အရာမျှ မပြသည့် စာမျက်နှာကို မြင်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲ လည်ပတ်သည့် ပရိုဂရမ်များ ဖွင့်မရပါ။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များနှင့် တွဲချိတ်ထားသည့် စက်များ၏ ဝင်ခွင့် ဆက်ရှိမည်။ ဤကွန်ပျူတာ စီမံသူက ဂျာနယ်ဖိုင်တွဲကို ဖွင့်နိုင်ဆဲ ဖြစ်သည်။
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = ပိတ်ထားသည်။ ဘရောက်ဇာတွင် ဂျာနယ်ဖွင့်ရန် mac ပေါ်ရှိ ဂျာနယ်အက်ပ် သို့မဟုတ် solstone journal open မှ တစ်ကြိမ်သုံး လင့်ခ်ကို သုံးပါ။ ဒီကွန်ပျူတာ၏ အခြားအကောင့်များက ဂျာနယ်ထဲမှ ဘာမှမပြသည့် စာမျက်နှာကို မြင်မည်။
+journal.window.settings.visible.text.closed.to.open.your.journal.in = ပိတ်ထားသည်။ ဘရောက်ဇာတွင် ဂျာနယ်ဖွင့်ရန် mac ပေါ်ရှိ ဂျာနယ်အက်ပ် သို့မဟုတ် solstone journal open မှ တစ်ကြိမ်သုံး လင့်ခ်ကို သုံးပါ။ ဤကွန်ပျူတာ၏ အခြားအကောင့်များက ဂျာနယ်ထဲမှ မည်သည့်အရာမျှ မပြသည့် စာမျက်နှာကို မြင်မည်။
 
 journal.window.settings.visible.text.color = အရောင်
 
@@ -3422,9 +3422,9 @@ journal.window.settings.visible.text.confidential.processing.needs = လျှ�
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = ပြင်ပစက်များမှ အချက်အလက်ကို အလိုအလျောက် ထပ်တူညှိရန် စီစဉ်သတ်မှတ်ပါ။
 
-journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ထည့်သွင်းမှုများအတွက် ဝန်ဆောင်မှု တိုကင်များ သတ်မှတ်ပါ။ တိုကင်များကို ဂျာနယ်၏ သတ်မှတ်ချက်များထဲတွင် သိမ်းထားသည်။
+journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ထည့်သွင်းမှုများအတွက် ဝန်ဆောင်မှု တိုကင်များ သတ်မှတ်ပါ။ တိုကင်များကို ဂျာနယ် သတ်မှတ်ချက်များတွင် သိမ်းထားသည်။
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = ဒီကဏ္ဍအတွက် ရှာဖွေမည့် လုပ်ဆောင်ချက်များကို သတ်မှတ်ပါ။
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = ဤကဏ္ဍအတွက် ရှာဖွေမည့် လုပ်ဆောင်ချက်များကို သတ်မှတ်ပါ။
 
 journal.window.settings.visible.text.copied = ကူးယူပြီး
 
@@ -3454,7 +3454,7 @@ journal.window.settings.visible.text.currently.list.audio.with.no.speech = လ�
 
 journal.window.settings.visible.text.currently.list.audio.with.no.speech.variant2 = လက်ရှိတွင် စကားသံမပါသည့် အသံကို စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်သည်။
 
-journal.window.settings.visible.text.customize.how.this.facet.appears.in = အင်တာဖေ့စ်တွင် ဒီကဏ္ဍ ပေါ်ပုံကို စိတ်ကြိုက်သတ်မှတ်ပါ။
+journal.window.settings.visible.text.customize.how.this.facet.appears.in = အင်တာဖေ့စ်တွင် ဤကဏ္ဍ ပေါ်ပုံကို စိတ်ကြိုက်သတ်မှတ်ပါ။
 
 journal.window.settings.visible.text.data = အချက်အလက်
 
@@ -3466,7 +3466,7 @@ journal.window.settings.visible.text.derived.content = ဆင့်ပွား 
 
 journal.window.settings.visible.text.devices = စက်များ
 
-journal.window.settings.visible.text.devices.already.paired.and.agents.already = တွဲချိတ်ထားပြီးသည့် စက်များနှင့် ချိတ်ဆက်ထားပြီးသည့် အေးဂျင့်များ၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိမည်။ အခြားအကောင့်က ထည့်ထားသည်များ ရှိနိုင်သဖြင့် စက်များနှင့် အေးဂျင့်များကို ပြန်စစ်ပါ။
+journal.window.settings.visible.text.devices.already.paired.and.agents.already = တွဲချိတ်ပြီးသည့် စက်များနှင့် ချိတ်ဆက်ပြီးသည့် အေးဂျင့်များ၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိမည်။ အခြားအကောင့်က ထည့်ထားသည်များ ရှိနိုင်သဖြင့် စက်များနှင့် အေးဂျင့်များကို ပြန်စစ်ပါ။
 
 journal.window.settings.visible.text.disabled.for.ignored.categories = လျစ်လျူရှုထားသည့် အမျိုးအစားများအတွက် ပိတ်ထားသည်
 
@@ -3498,33 +3498,33 @@ journal.window.settings.visible.text.faces.photos.description = ဂျာနယ�
 
 journal.window.settings.visible.text.faces.photos.how.agents = ဂျာနယ်နှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက လူတစ်ဦး၏ ပရိုဖိုင်ပုံကို လက်ခံနိုင်သည်။ အကြံပြုထားသည့်ပုံဆိုလျှင် အကြံပြုပုံအဖြစ် အမှတ်အသား ပါလာသည်။ အေးဂျင့်တစ်ခုစီအတွက် ပရိုဖိုင်ပုံများကို ပိတ်နိုင်သည်။ ကဏ္ဍအချို့ကိုသာ ကြည့်နိုင်သည့် ချိတ်ဆက်ထားသော အေးဂျင့်သည် ထိုကဏ္ဍတစ်ခုရှိ အစည်းအဝေး သို့မဟုတ် ဓာတ်ပုံမှ ရလာသည့်ပုံကိုသာ လက်ခံရရှိသည်။
 
-journal.window.settings.visible.text.faces.photos.how.matching = အစည်းအဝေးများတွင် လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးမှာ ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ဓာတ်ပုံများတွင် ဂျာနယ်က အစည်းအဝေးများမှ သိပြီးသား လူများနှင့်သာ တိုက်ဆိုင်စစ်ဆေးသည်။ ဓာတ်ပုံများ ဖွင့်ထားလျှင် ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး သိမ်းထားသော သို့မဟုတ် မျှဝေထားသော ဓာတ်ပုံများကိုလည်း ထည့်သွင်းသင့်မသင့် စစ်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
+journal.window.settings.visible.text.faces.photos.how.matching = အစည်းအဝေးများတွင် လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးတွင် ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ဓာတ်ပုံများတွင် ဂျာနယ်က အစည်းအဝေးများမှ သိပြီးသား လူများနှင့်သာ တိုက်ဆိုင်စစ်ဆေးသည်။ ဓာတ်ပုံများ ဖွင့်ထားလျှင် သင့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး သိမ်းထားသော သို့မဟုတ် မျှဝေထားသော ဓာတ်ပုံများကိုလည်း ထည့်သွင်းသင့်မသင့် စစ်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
 
-journal.window.settings.visible.text.faces.photos.how.pace = ယခင် အစည်းအဝေး မှတ်တမ်းဖိုင်များ ဂျာနယ်ထဲမှာ ရှိနေစဉ် နောက်ကွယ်တွင် တစ်ကြိမ်လျှင် အနည်းငယ်စီ ဖတ်သည်။ ဓာတ်ပုံများကို ဝင်လာသည်နှင့် စစ်ဆေးသည်။
+journal.window.settings.visible.text.faces.photos.how.pace = ယခင် အစည်းအဝေး မှတ်တမ်းဖိုင်များ ဂျာနယ်ထဲတွင် ရှိနေစဉ် နောက်ကွယ်တွင် တစ်ကြိမ်လျှင် အနည်းငယ်စီ ဖတ်သည်။ ဓာတ်ပုံများကို ဝင်လာသည်နှင့် စစ်ဆေးသည်။
 
-journal.window.settings.visible.text.faces.photos.how.runs = ဂျာနယ်ရှိသည့် နေရာမှာ လုပ်ဆောင်သည်။ အစည်းအဝေး မှတ်တမ်းဖိုင်များ၏ ပုံကွက်များနှင့် ဂျာနယ် စစ်ဆေးသည့် သို့မဟုတ် သိမ်းထားသည့် ဓာတ်ပုံများကို သုံးသည်။
+journal.window.settings.visible.text.faces.photos.how.runs = ဂျာနယ်ရှိသည့် နေရာတွင် လုပ်ဆောင်သည်။ အစည်းအဝေး မှတ်တမ်းဖိုင်များ၏ ပုံကွက်များနှင့် ဂျာနယ် စစ်ဆေးသည့် သို့မဟုတ် သိမ်းထားသည့် ဓာတ်ပုံများကို သုံးသည်။
 
 journal.window.settings.visible.text.facet = ကဏ္ဍ
 
-journal.window.settings.visible.text.facet.description.appearance.hint = ဒီနေရာနှင့် မည်သည့်အရာ သက်ဆိုင်သည်၊ မည်သည့်အရာ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသည်။ ထို့ကြောင့် တစ်နေ့တာကို ကဏ္ဍများအလိုက် ခွဲထည့်နိုင်သည်။ တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ သို့မဟုတ် enter ကို နှိပ်ပါ။
+journal.window.settings.visible.text.facet.description.appearance.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။ တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ သို့မဟုတ် enter ကို နှိပ်ပါ။
 
-journal.window.settings.visible.text.facet.description.hint = ဒီနေရာနှင့် မည်သည့်အရာ သက်ဆိုင်သည်၊ မည်သည့်အရာ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသည်။ ထို့ကြောင့် တစ်နေ့တာကို ကဏ္ဍများအလိုက် ခွဲထည့်နိုင်သည်။
+journal.window.settings.visible.text.facet.description.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။
 
 journal.window.settings.visible.text.facet.icon.hint = ဆက်တင်များ၊ လုပ်ဆောင်ချက်များ၊ ပင်မ၊ မှတ်သားထားသည့် အရာများနှင့် အေးဂျင့်များတွင် ပြသည်။
 
 journal.window.settings.visible.text.facet.no.description.detail.note = ဂျာနယ်က "{ $facet_name }" ကို အခြားကဏ္ဍများနှင့် ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
 
-journal.window.settings.visible.text.facet.no.description.list.hint = ဖော်ပြချက် မရှိသေးပါ။ ဂျာနယ်က ဒီကဏ္ဍကို ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
+journal.window.settings.visible.text.facet.no.description.list.hint = ဖော်ပြချက် မရှိသေးပါ။ ဂျာနယ်က ဤကဏ္ဍကို ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
 
-journal.window.settings.visible.text.facets.keep.parts.of.your.life = ကဏ္ဍများက ဂျာနယ်တစ်ခုထဲမှာ ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။
+journal.window.settings.visible.text.facets.keep.parts.of.your.life = ကဏ္ဍများက ဂျာနယ်တစ်ခုထဲတွင် ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။
 
-journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = ကဏ္ဍများက ဂျာနယ်နှစ်ခု မလိုဘဲ ဂျာနယ်တစ်ခုထဲမှာ အလုပ်နှင့် အိမ်ကဲ့သို့ ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။
+journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = ကဏ္ဍများက ဂျာနယ်နှစ်ခု မလိုဘဲ ဂျာနယ်တစ်ခုထဲတွင် အလုပ်နှင့် အိမ်ကဲ့သို့ ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။
 
 journal.window.settings.visible.text.failed.to.load.facets = ကဏ္ဍများ ဖွင့်မရပါ။
 
 journal.window.settings.visible.text.from.now.on.after.each.recording = ယခုမှစ၍ မှတ်တမ်းဖိုင်တစ်ခုစီကို စီမံလုပ်ဆောင်ပြီးနောက် ၎င်း၏ မူရင်းအသံကို ဂျာနယ်က အပြီးဖျက်သည်။ ပြောခဲ့သည့် စကား၊ ပြောခဲ့သည့်အချိန်နှင့် ပြောသူ မည်သူဖြစ်ကြောင်းကို သိမ်းထားသည်။ စကားအချို့ လွတ်ကျန်နိုင်ပြီး ထိုစကားများကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.visible.text.how.long.things.wait.in.the = အပြီးမဖျက်မီ အရာများကို အမှိုက်ပုံးထဲမှာ ထားမည့် ကြာချိန်။ အမှိုက်ပုံးထဲ ရှိပြီးသား အရာများ၏ ရက်စွဲ မပြောင်းပါ။
+journal.window.settings.visible.text.how.long.things.wait.in.the = အပြီးမဖျက်မီ အရာများကို အမှိုက်ပုံးထဲတွင် ထားမည့် ကြာချိန်။ အမှိုက်ပုံးထဲ ရှိပြီးသား အရာများ၏ ရက်စွဲ မပြောင်းပါ။
 
 journal.window.settings.visible.text.how.much.each.kind.of.screen = မျက်နှာပြင်အမျိုးအစားတစ်ခုစီ မည်မျှအရေးပါသည်နှင့် မျက်နှာပြင်တစ်ခု ဖတ်ရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ တည်းဖြတ်ရန် ညွှန်ကြားချက်ကို နှစ်ချက်နှိပ်ပါ။
 
@@ -3534,9 +3534,9 @@ journal.window.settings.visible.text.identity = အထောက်အထား
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = စက်တွင်း အသံကို စာသားပြောင်းရန် ထည့်သွင်းထားသည့် { $slot1 } မော်ဒယ် ဗားရှင်း
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = မျက်နှာပြင်များအကြောင်း ဖော်ပြရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ ဒီစည်းမျဉ်းများသည် မျက်နှာပြင်ပေါ်က စာသားနှင့် မသက်ဆိုင်ပါ။ မျက်နှာပြင်ပေါ်က စာသားတွင် စကားဝှက်အချို့နှင့် အခြားလျှို့ဝှက်ချက်များကို ဖုံးထားသော်လည်း လွတ်ကျန်နိုင်သည်။ စည်းမျဉ်းကို တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ။
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = မျက်နှာပြင် ဖော်ပြရာတွင် မော်ဒယ် လိုက်နာမည့် ညွှန်ကြားချက်များ။ ဤစည်းမျဉ်းများသည် မျက်နှာပြင်ပေါ်ရှိ စာသားနှင့် မသက်ဆိုင်ပါ။ ၎င်းက စကားဝှက်အချို့နှင့် အခြားလျှို့ဝှက်ချက်များ ဖုံးသော်လည်း လွတ်ကျန်နိုင်သည်။ ပြင်ရန် နှစ်ချက်နှိပ်ပါ။
 
-journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးမှာ ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
+journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးတွင် ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
 
 journal.window.settings.visible.text.it.runs.on.this.computer.on = ဒီကွန်ပျူတာမှာ အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ပုံကွက်များကို သုံးပြီး လုပ်ဆောင်သည်။
 
