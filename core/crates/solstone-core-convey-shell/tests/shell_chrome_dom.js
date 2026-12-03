@@ -2678,6 +2678,7 @@ function dashboardLockHarness(cold = false, options = {}) {
   const policy = { enabled: true, journal_id: 'one', revision: 'new', timeout_seconds: 300 };
   Object.assign(policy, options.policy);
   window.solstoneJournalHost = options.host;
+  document.hidden = !!options.hidden;
   let clock = Date.now();
   context.Date = class extends Date { static now() { return clock; } };
   const verified = [];
@@ -2698,14 +2699,14 @@ function dashboardLockHarness(cold = false, options = {}) {
   return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted, advance: ms => { clock += ms; } };
 }
 
-function deviceHarness(pinEnabled, storage) {
+function deviceHarness(pinEnabled, storage, hidden = false) {
   const messages = [];
   const host = {
     version: 2, types: ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'],
     send(message) { messages.push(message); }
   };
   const policy = pinEnabled ? {} : { enabled: false, revision: 'off' };
-  const h = dashboardLockHarness(pinEnabled, { host, policy, storage });
+  const h = dashboardLockHarness(pinEnabled, { host, policy, storage, hidden });
   const gate = h.window.solDashboardLock;
   const state = (enabled, unlocked) => gate.deviceState({ version: 1, supported: true, enabled, unlocked });
   return { ...h, host, gate, state, messages };
@@ -2736,6 +2737,22 @@ asyncCase('PIN-free normal boot negotiates policy and device-only lock covers th
   assert.strictEqual(h.messages.filter(m => m.type === 'dashboardLock.lock').length, 2);
   h.state(false, false);
   assert.strictEqual(h.gate.covered, false);
+});
+
+asyncCase('an initially hidden WebView receives policy before it can present its native fallback', async () => {
+  const h = deviceHarness(true, mapStorage(), true);
+  await h.gate.refresh();
+  assert.deepStrictEqual(h.messages.map(m => m.type), ['dashboardLock.policy']);
+  assert.strictEqual(h.messages[0].pinEnabled, true);
+  h.state(true, true);
+  assert.ok(h.gate.covered && !h.booted());
+  h.document.hidden = false;
+  h.document.dispatchEvent(event('visibilitychange'));
+  await h.gate.refresh();
+  assert.strictEqual(h.messages.length, 2);
+  assert.ok(h.gate.covered && !h.booted());
+  h.state(false, false);
+  assert.ok(h.gate.covered && !h.form.hidden, 'host can hand the visible page back to the journal PIN');
 });
 
 asyncCase('device admission boots only its document and restores only after current host state', async () => {

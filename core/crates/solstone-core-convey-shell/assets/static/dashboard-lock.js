@@ -58,7 +58,7 @@
     } catch (_) { onFailure(); }
   }
   function publishPolicy() {
-    if (!deviceHost() || !policy || offline || suspended || document.hidden) return;
+    if (!deviceHost() || !policy || offline) return;
     if (sentPolicy?.enabled === policy.enabled && sentPolicy.timeout_seconds === policy.timeout_seconds) return;
     const sent = sentPolicy = policy;
     sendDevice('dashboardLock.policy', { pinEnabled: sent.enabled, timeoutSeconds: sent.timeout_seconds }, () => {
@@ -433,7 +433,9 @@
   function suspend() {
     if (suspended) return;
     suspended = true; clearTimeout(coldTimer); supersede();
-    if (deviceHost()) sentPolicy = null;
+    // A native veil can hide the WebView before the first policy read finishes.
+    // Complete discovery behind that veil; reveal() still requires visibility.
+    if (deviceHost() && !policy) refresh();
     if (deviceEnabled) { deviceActivity = null; cover(); return; }
     if (!policy?.enabled && !covered()) return;
     if (policy?.enabled && policy.timeout_seconds === 0 && !covered()) {
@@ -447,6 +449,7 @@
     if (document.hidden) return;
     const returning = suspended;
     suspended = false;
+    if (returning) sentPolicy = null;
     if (returning && !deviceEnabled && policy?.enabled) {
       cover();
       const value = grant();
@@ -535,6 +538,7 @@
       checked = now(); publishPolicy(); assess();
     }
   };
+  if (deviceHost() && document.hidden) suspended = true;
   if (covered()) { cover(); refresh(); scheduleColdCheck(); }
   else if (deviceHost()) refresh();
 })();
