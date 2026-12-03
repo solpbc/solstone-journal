@@ -815,6 +815,35 @@ class ShippedFeaturesAndPromotions(unittest.TestCase):
             with self.assertRaisesRegex(refresh.RefreshError, "source text"):
                 refresh.promote_notice_rows(archive, [row])
 
+    def test_named_promotion_elects_a_flat_disjunction_and_refuses_the_rest(self):
+        import io
+        import tarfile
+        text = b"CC0 1.0 Universal\n"
+
+        def attempt(expression):
+            row = {"name": "hasher", "version": "1.0.0", "source": SOURCE,
+                   "license_expression": expression, "windows_notice_population": False,
+                   "notice_references": [{"bytes": len(text), "sha256": refresh.sha256_bytes(text),
+                                          "source": {"kind": "cargo-registry-archive", "member": "LICENSE_CC0"}}]}
+            with tempfile.TemporaryDirectory() as scratch:
+                archive = Path(scratch) / "source.tar.gz"
+                manifest = f'[package]\nname="hasher"\nversion="1.0.0"\nlicense="{expression}"\n'.encode()
+                with tarfile.open(archive, "w:gz") as tar:
+                    for member, data in {"Cargo.toml": manifest, "LICENSE_CC0": text}.items():
+                        info = tarfile.TarInfo("vendor/hasher-1.0.0/" + member)
+                        info.size = len(data)
+                        tar.addfile(info, io.BytesIO(data))
+                return refresh.promote_notice_rows(archive, [row])
+
+        rows, texts = attempt("CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception")
+        self.assertTrue(rows[0]["windows_notice_population"])
+        self.assertEqual(texts, {refresh.sha256_bytes(text): text})
+        for expression in ("GPL-3.0", "MIT AND GPL-3.0", "(MIT OR GPL-3.0) AND Zlib",
+                           "Apache-2.0 WITH LLVM-exception", "GPL-3.0 WITH Classpath-exception-2.0 OR GPL-2.0"):
+            with self.subTest(expression=expression):
+                with self.assertRaisesRegex(refresh.RefreshError, "outside the permissive set"):
+                    attempt(expression)
+
 
 class CanonicalLicenceText(unittest.TestCase):
     key = ("emoji", "1.0.0")
@@ -1032,7 +1061,9 @@ class CanonicalLicenceText(unittest.TestCase):
                     refresh.refresh(missing, missing, None, missing, promotions=promotions,
                                     standard_apache=standard, canonical_texts={self.key: None})
 
-    def test_full_refresh_promotes_with_the_canonical_text(self):
+    def full_refresh(self, expression="MIT", crate_text=None, canonical=True):
+        """Promote emoji through `refresh()`: by the canonical text, or by
+        `crate_text`, a LICENSE its crate archive publishes."""
         checksum = "c" * 64
         emoji = {**package("emoji", source=SOURCE), "checksum": checksum}
         # A package no binary reaches keeps the selected population a proper subset.
@@ -1062,7 +1093,8 @@ class CanonicalLicenceText(unittest.TestCase):
             (root / refresh.LOCK_RELATIVE_PATH).write_bytes(lock(True))
             vcs = json.dumps({"git": {"sha1": self.revision}, "path_in_vcs": ""}).encode()
             for row, files in (
-                (emoji, {"Cargo.toml": self.manifest(), "src/lib.rs": b"source\n", ".cargo_vcs_info.json": vcs}),
+                (emoji, {"Cargo.toml": self.manifest(expression), "src/lib.rs": b"source\n", ".cargo_vcs_info.json": vcs,
+                         **({"LICENSE": crate_text} if crate_text is not None else {})}),
                 (kept, {"Cargo.toml": b'[package]\nname="kept"\nversion="1.0.0"\n', "LICENSE": b"kept licence\n"}),
             ):
                 directory = root / f"vendor/{row['name']}-1.0.0"
@@ -1072,7 +1104,7 @@ class CanonicalLicenceText(unittest.TestCase):
                 (directory / ".cargo-checksum.json").write_text(json.dumps(
                     {"package": row["checksum"], "files": {n: refresh.sha256_bytes(b) for n, b in files.items()}}))
             rows, members, _ = refresh.added_package_rows(
-                [emoji, kept], {self.key: {"license": "MIT", "repository": self.repository},
+                [emoji, kept], {self.key: {"license": expression, "repository": self.repository},
                                 ("kept", "1.0.0"): {"license": "MIT"}}, root / "vendor")
             notices, spans = refresh.render_notices({})
             (root / refresh.NOTICES_RELATIVE_PATH).write_bytes(notices)
@@ -1097,8 +1129,12 @@ class CanonicalLicenceText(unittest.TestCase):
                  patch.object(refresh, "promote_notice_rows",
                               side_effect=lambda *a, **kw: original(*a, fetch=self.upstream(), **kw)):
                 result = refresh.refresh(root, archive, None, root / "out", promotions=frozenset({self.key}),
-                                         canonical_texts={self.key: None})
-        row = next(row for row in result["new_index"]["packages"] if row["name"] == "emoji")
+                                         canonical_texts={self.key: None} if canonical else None)
+        return result, next(row for row in result["new_index"]["packages"] if row["name"] == "emoji")
+
+    def test_full_refresh_promotes_with_the_canonical_text(self):
+        result, row = self.full_refresh()
+        self.assertEqual(result["report"]["licence_elections"], [])
         (reference,) = row["notice_references"]
         self.assertTrue(row["windows_notice_population"])
         self.assertEqual(
@@ -1107,6 +1143,17 @@ class CanonicalLicenceText(unittest.TestCase):
         )
         _, expected = refresh.compose_canonical_licence_text("MIT", self.none_stated)
         self.assertEqual(result["new_notices"], refresh.render_notices({refresh.sha256_bytes(expected): expected})[0])
+
+    def test_full_refresh_reports_a_named_promotions_licence_election(self):
+        expression = "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
+        text = b"CC0 1.0 Universal\n"
+        result, row = self.full_refresh(expression, crate_text=text, canonical=False)
+        self.assertTrue(row["windows_notice_population"])
+        self.assertEqual(result["report"]["promoted_existing_packages"], [row["identity"]])
+        self.assertEqual(result["report"]["licence_elections"], [
+            {"identity": row["identity"], "license_expression": expression, "elected": "CC0-1.0"},
+        ])
+        self.assertEqual(result["new_notices"], refresh.render_notices({refresh.sha256_bytes(text): text})[0])
 
     def test_an_upgrade_of_a_crate_with_a_reviewed_text_refuses_cleanly(self):
         upgrade = RegistryUpgrade()
@@ -1271,6 +1318,28 @@ class InClosureNoticeTexts(unittest.TestCase):
         self.assertEqual(reference["source"]["member"], "LICENSE")
         self.assertEqual(reference["source"]["revision"], "a" * 40)
         self.assertEqual(reference["source"]["git_blob_sha1"], refresh.git_blob_sha1(self.mit))
+        self.assertEqual(texts, {refresh.sha256_bytes(self.mit): self.mit})
+
+    def test_upstream_licence_name_with_surrounding_space_is_found_and_quoted(self):
+        import json
+        import tempfile
+
+        blob = refresh.git_blob_sha1(self.mit)
+        tree = {"truncated": False, "tree": [
+            {"path": "crates/webview/Cargo.toml", "type": "blob", "sha": "1" * 40},
+            {"path": " LICENSE", "type": "blob", "sha": blob},
+        ]}
+        responses = {
+            "https://api.github.com/repos/upstream/webview-rs/git/trees/"
+            + "a" * 40 + "?recursive=1": json.dumps(tree).encode(),
+            "https://raw.githubusercontent.com/upstream/webview-rs/"
+            + "a" * 40 + "/%20LICENSE": self.mit,
+        }
+        with tempfile.TemporaryDirectory() as root:
+            rows, _, texts = self.rows(self.vendor(root), lambda url: (200, responses[url]))
+        (reference,) = rows[0]["notice_references"]
+        self.assertEqual(reference["source"]["member"], " LICENSE")
+        self.assertTrue(reference["source"]["source_url"].endswith("/%20LICENSE"))
         self.assertEqual(texts, {refresh.sha256_bytes(self.mit): self.mit})
 
     def test_upstream_text_that_does_not_match_its_blob_refuses(self):
