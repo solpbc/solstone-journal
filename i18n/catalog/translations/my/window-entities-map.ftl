@@ -12,7 +12,7 @@ journal.window.entities.accessible.name.search.entity.cards = မှတ်သာ
 
 journal.window.entities.accessible.name.sort.entities = မှတ်သားထားသည့် အရာများကို စီ
 
-journal.window.entities.aliases.other.names = အခြားခေါ်အမည် − { $aliases }
+journal.window.entities.aliases.other.names = အခြားခေါ်အမည် — { $aliases }
 
 journal.window.entities.button.detail.reattach = ပြန်ဆက်စပ်
 
@@ -64,7 +64,7 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
         } ခု
     }
 
-journal.window.entities.connections.you.calendar.latest = သင့်ပြက္ခဒိန်မှာသာ ရှိသည် · နောက်ဆုံး { $day }
+journal.window.entities.connections.you.calendar.latest = သင့်ပြက္ခဒိန်တွင်သာ ရှိသည် · နောက်ဆုံး { $day }
 
 journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
     *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အတူတက်ရောက်မှု ({ $day })
@@ -107,7 +107,7 @@ journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
     }
 
 journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အထက်လူကြီးဆက်နွယ်မှု ({ $day })
+    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး တင်ပြချက် ဆက်နွယ်မှု ({ $day })
     }
 
 journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
@@ -130,27 +130,27 @@ journal.window.entities.connections.you.latest.works.with = { $moments_quantity 
     *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အတူအလုပ်လုပ်မှု ({ $day })
     }
 
-journal.window.entities.copy.cards.empty = ဒီကဏ္ဍထဲမှာ မှတ်သားထားသည့် အရာ မရှိသေးပါ။ ဆက်ထားလိုသည့်အရာကို အောက်မှာ ကြယ်ပွင့်တပ်ပါ၊ သို့မဟုတ် ကိုယ်တိုင် တစ်ခု ထည့်ပါ။
+journal.window.entities.copy.cards.empty = ဤကဏ္ဍထဲတွင် မှတ်သားထားသည့် အရာ မရှိသေးပါ။ ဆက်ထားလိုသည်ကို အောက်တွင် ကြယ်ပွင့်တပ်ပါ သို့မဟုတ် ကိုယ်တိုင် တစ်ခု ထည့်ပါ။
 
-journal.window.entities.copy.conn.ambiguous = ဒီအချက်က မှတ်သားထားသည့် အရာ တစ်ခုထက်ပိုပြီး ကိုက်ညီနိုင်သည်။
+journal.window.entities.copy.conn.ambiguous = ဤအချက်က မှတ်သားထားသည့် အရာ တစ်ခုထက်ပိုပြီး ကိုက်ညီနိုင်သည်။
 
-journal.window.entities.copy.conn.calendar.only = ပြက္ခဒိန်မှာသာ
+journal.window.entities.copy.conn.calendar.only = ပြက္ခဒိန်တွင်သာ
 
-journal.window.entities.copy.conn.empty = ဆက်နွယ်ချက် မရှိသေးပါ။ ဒီမှတ်သားထားသည့် အရာကို တခြားသူ သို့မဟုတ် တခြားအရာတစ်ခုနှင့်အတူ တွေ့ရလျှင် ဆက်နွယ်ချက် ပေါ်လာမည်။
+journal.window.entities.copy.conn.empty = ဆက်နွယ်ချက် မရှိသေးပါ။ ဤမှတ်သားထားသည့် အရာကို အခြားသူ သို့မဟုတ် အခြားအရာတစ်ခုနှင့်အတူ တွေ့ရလျှင် ဆက်နွယ်ချက် ပေါ်လာမည်။
 
-journal.window.entities.copy.conn.events.only = အစီအစဉ်များမှာသာ
+journal.window.entities.copy.conn.events.only = အစီအစဉ်များတွင်သာ
 
-journal.window.entities.copy.conn.evidence.caption = နောက်ခံအခိုက်အတန့်များ − အထောက်အထားသာ ဖြစ်ပြီး ကောက်ချက်မဟုတ်ပါ
+journal.window.entities.copy.conn.evidence.caption = နောက်ခံအခိုက်အတန့်များ — အထောက်အထားသာ ဖြစ်ပြီး ကောက်ချက်မဟုတ်ပါ
 
-journal.window.entities.copy.conn.evidence.failed = ဒီအခိုက်အတန့်များကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.window.entities.copy.conn.evidence.failed = ဤအခိုက်အတန့်များကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.entities.copy.conn.evidence.more = { $slot2 } ခုအနက် { $slot1 } ခု ပြထားသည်။ ထပ်ကြည့်
 
 journal.window.entities.copy.conn.evidence.view.entity = မှတ်သားထားသည့် အရာကို ကြည့် →
 
-journal.window.entities.copy.conn.horizon = နေရာတစ်ခုတည်းမှာ ရှိခဲ့ချိန်မှ ဆက်နွယ်ချက်များက { $slot1 } အထိသာ ပြန်ကြည့်နိုင်သည်။ အရင် { $slot2 } ရက်က သင့်ဂျာနယ်ထဲ ရှိနေသေးသည်။ ထိုဆက်နွယ်ချက်များကို မဖန်တီးရသေးပါ။
+journal.window.entities.copy.conn.horizon = နေရာတစ်ခုတည်းတွင် ရှိခဲ့ချိန်မှ ဆက်နွယ်ချက်များက { $slot1 } အထိသာ ပြန်ကြည့်နိုင်သည်။ ယခင် { $slot2 } ရက်က သင့်ဂျာနယ်ထဲ ရှိနေသေးသည်။ ထိုဆက်နွယ်ချက်များကို မဖန်တီးရသေးပါ။
 
-journal.window.entities.copy.conn.horizon.one = နေရာတစ်ခုတည်းမှာ ရှိခဲ့ချိန်မှ ဆက်နွယ်ချက်များက { $slot1 } အထိသာ ပြန်ကြည့်နိုင်သည်။ အရင်ရက်တစ်ရက်က သင့်ဂျာနယ်ထဲ ရှိနေသေးသည်။ ထိုဆက်နွယ်ချက်များကို မဖန်တီးရသေးပါ။
+journal.window.entities.copy.conn.horizon.one = နေရာတစ်ခုတည်းတွင် ရှိခဲ့ချိန်မှ ဆက်နွယ်ချက်များက { $slot1 } အထိသာ ပြန်ကြည့်နိုင်သည်။ ယခင်ရက်တစ်ရက်က သင့်ဂျာနယ်ထဲ ရှိနေသေးသည်။ ထိုဆက်နွယ်ချက်များကို မဖန်တီးရသေးပါ။
 
 journal.window.entities.copy.conn.index.action = စနစ်ကျန်းမာရေး စစ်ဆေး →
 
@@ -178,7 +178,7 @@ journal.window.entities.copy.conn.kind.words.other = ဆက်နွယ်သည
 
 journal.window.entities.copy.conn.kind.words.party.of = ပါဝင်ပတ်သက်သည်
 
-journal.window.entities.copy.conn.kind.words.reports.to = အထက်လူကြီးထံ တင်ပြရသည်
+journal.window.entities.copy.conn.kind.words.reports.to = တင်ပြချက် ဆက်နွယ်မှု
 
 journal.window.entities.copy.conn.kind.words.scheduled.with = အချိန်သတ်မှတ်ထားသည်
 
@@ -190,9 +190,9 @@ journal.window.entities.copy.conn.kind.words.works.at = အလုပ်လုပ
 
 journal.window.entities.copy.conn.kind.words.works.with = အတူအလုပ်လုပ်သည်
 
-journal.window.entities.copy.conn.label.fallbacks.co.present = နေရာတစ်ခုတည်းမှာ ရှိခဲ့ချိန်
+journal.window.entities.copy.conn.label.fallbacks.co.present = နေရာတစ်ခုတည်းတွင် ရှိခဲ့ချိန်
 
-journal.window.entities.copy.conn.label.fallbacks.mentioned = စကားဝိုင်းမှာ ထည့်ပြောခဲ့သည်
+journal.window.entities.copy.conn.label.fallbacks.mentioned = စကားဝိုင်းတွင် ထည့်ပြောခဲ့သည်
 
 journal.window.entities.copy.conn.label.fallbacks.spoke.with = စကားဝိုင်းတစ်ခု
 
@@ -208,7 +208,7 @@ journal.window.entities.copy.conn.row.meta.one.attendance = အတူတက်�
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = ဂျာနယ်မှာ သိမ်းထားသည့်အရာ
+journal.window.entities.copy.conn.source.word.fallback = ဂျာနယ်တွင် သိမ်းထားသည့်အရာ
 
 journal.window.entities.copy.conn.source.words.calendar = ပြက္ခဒိန်အစီအစဉ်များ
 
@@ -222,71 +222,71 @@ journal.window.entities.copy.conn.source.words.mention = စကားဝို�
 
 journal.window.entities.copy.conn.source.words.messaging = မက်ဆေ့ချ်များ
 
-journal.window.entities.copy.conn.source.words.observation = ဂျာနယ်မှာ သိမ်းထားသည့်အရာ
+journal.window.entities.copy.conn.source.words.observation = ဂျာနယ်တွင် သိမ်းထားသည့်အရာ
 
 journal.window.entities.copy.conn.source.words.participation = လုပ်ဆောင်ချက်မှတ်တမ်းများ
 
-journal.window.entities.copy.conn.source.words.relation = ဂျာနယ်မှာ သိမ်းထားသည့်အရာ
+journal.window.entities.copy.conn.source.words.relation = ဂျာနယ်တွင် သိမ်းထားသည့်အရာ
 
 journal.window.entities.copy.conn.source.words.speaker = စကားဝိုင်း
 
-journal.window.entities.copy.conn.summary = တိုက်ရိုက်အထောက်အထားရှိသည် { $slot1 } ခု · အတူပါဝင်ခဲ့သည့် အစီအစဉ်များမှသာ { $slot2 } ခု
+journal.window.entities.copy.conn.summary = တိုက်ရိုက်အထောက်အထား { $slot1 } ခု · အတူပါဝင်သည့် အစီအစဉ်မှသာ { $slot2 } ခု
 
 journal.window.entities.copy.conn.summary.calendar = သင့်ပြက္ခဒိန်မှသာ { $slot1 } ခု
 
 journal.window.entities.copy.conn.with.you.eyebrow = သင်နှင့်အတူ
 
-journal.window.entities.copy.conn.with.you.failed = ဒီမှတ်သားထားသည့် အရာနှင့် ပတ်သက်သည့် ကိုယ်ပိုင်မှတ်တမ်းကို အခု စစ်ဆေးမရပါ။
+journal.window.entities.copy.conn.with.you.failed = ဤမှတ်သားထားသည့် အရာနှင့် ပတ်သက်သည့် ကိုယ်ပိုင်မှတ်တမ်းကို ယခု စစ်ဆေးမရပါ။
 
-journal.window.entities.copy.conn.with.you.summary = အတူရှိခဲ့သည့် အခိုက်အတန့် { $slot1 } ခု · နောက်ဆုံး { $slot2 } ({ $slot3 })
+journal.window.entities.copy.conn.with.you.summary = အတူရှိသည့် အခိုက်အတန့် { $slot1 } ခု · နောက်ဆုံး { $slot2 } ({ $slot3 })
 
 journal.window.entities.copy.conn.with.you.summary.one = အတူရှိခဲ့သည့် အခိုက်အတန့် 1 ခု · နောက်ဆုံး { $slot1 } ({ $slot2 })
 
-journal.window.entities.copy.conn.with.you.summary.scheduled = သင့်ပြက္ခဒိန်မှာသာ ရှိသည် · နောက်ဆုံး { $slot1 }
+journal.window.entities.copy.conn.with.you.summary.scheduled = သင့်ပြက္ခဒိန်တွင်သာ ရှိသည် · နောက်ဆုံး { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = နောက်ခံ အခိုက်အတန့်များ ›
 
-journal.window.entities.copy.detach.confirm = { $slot2 } နှင့် { $slot1 } ၏ ဆက်စပ်မှုကို ဖြုတ်မလား။ ဂျာနယ်ထဲ ဆက်ရှိမည်၊ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
+journal.window.entities.copy.detach.confirm = { $slot2 } နှင့် { $slot1 } ၏ ဆက်စပ်မှုကို ဖြုတ်မည်လား။ ဂျာနယ်ထဲ ဆက်ရှိမည်၊ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
 
 journal.window.entities.copy.detach.done = { $slot1 } နှင့် ဆက်စပ်မှု ဖြုတ်ပြီး။ { $slot2 } ဂျာနယ်ထဲ ရှိနေသေးသည်။
 
-journal.window.entities.copy.detach.find.action = ဂျာနယ်ထဲမှာ ပြန်ရှာ →
+journal.window.entities.copy.detach.find.action = ဂျာနယ်ထဲတွင် ပြန်ရှာ →
 
 journal.window.entities.copy.detach.reattach.action = ပြန်ဆက်စပ် →
 
-journal.window.entities.copy.detected.all.hidden = ဒီမှာ မကြာသေးမီက တွေ့ခဲ့သမျှကို ဖျောက်ထားသည်။
+journal.window.entities.copy.detected.all.hidden = ဤနေရာတွင် မကြာသေးမီက တွေ့ခဲ့သမျှကို ဖျောက်ထားသည်။
 
-journal.window.entities.copy.detected.empty = ဘာမှမရှိသေးပါ။ ဂျာနယ်ထဲ အကြောင်းအရာများ ထည့်လာသည်နှင့်အမျှ လူများ၊ နေရာများနှင့် အရာများ ဒီမှာ ပေါ်လာမည်။
+journal.window.entities.copy.detected.empty = ဘာမှမရှိသေးပါ။ ဂျာနယ်ထဲ အကြောင်းအရာများ ထည့်လာသည်နှင့်အမျှ လူများ၊ နေရာများနှင့် အရာများ ဤနေရာတွင် ပေါ်လာမည်။
 
 journal.window.entities.copy.detected.hidden.badge = ဖျောက်ထားသည်
 
-journal.window.entities.copy.detected.hidden.count = { $slot2 } ထဲမှာ အမည် { $slot1 } ခု ဖျောက်ထားသည်
+journal.window.entities.copy.detected.hidden.count = { $slot2 } ထဲတွင် အမည် { $slot1 } ခု ဖျောက်ထားသည်
 
-journal.window.entities.copy.detected.hidden.count.one = { $slot1 } ထဲမှာ အမည် 1 ခု ဖျောက်ထားသည်
+journal.window.entities.copy.detected.hidden.count.one = { $slot1 } ထဲတွင် အမည် 1 ခု ဖျောက်ထားသည်
 
-journal.window.entities.copy.detected.hidden.heading = { $slot1 } ထဲမှာ ဖျောက်ထားသည်
+journal.window.entities.copy.detected.hidden.heading = { $slot1 } ထဲတွင် ဖျောက်ထားသည်
 
 journal.window.entities.copy.detected.hidden.last = နောက်ဆုံး တွေ့ခဲ့ချိန် { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = ဖျောက်ထားသည့်အမည်သည် ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဘယ်နှကြိမ် ပြန်တွေ့တွေ့ ဖျောက်ထားမည်။ ဒီမှာ တွေ့ရှိချက်များကို ရှာဖွေမှုမှ ချန်ထားမည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များ ရယူမရပါ။ ဂျာနယ်က ဒီကဏ္ဍထဲသို့လည်း ထည့်မည်မဟုတ်ပါ။
+journal.window.entities.copy.detected.hidden.lede = ဖျောက်ထားသည့်အမည်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ အကြိမ်မည်မျှ ပြန်တွေ့စေကာမူ ဖျောက်ထားမည်။ ဤနေရာတွင် တွေ့ရှိချက်များကို ရှာဖွေမှုမှ ချန်ထားမည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များ ရယူမရပါ။ ဂျာနယ်က ဤကဏ္ဍထဲသို့လည်း ထည့်မည်မဟုတ်ပါ။
 
 journal.window.entities.copy.detected.hidden.show = ဖျောက်ထားသည်များ ပြ
 
 journal.window.entities.copy.detected.hidden.stop.show = ဖျောက်ထားသည်များ မပြတော့ပါ
 
-journal.window.entities.copy.detected.hide.action = { $slot2 } ထဲမှာ { $slot1 } ကို ဖျောက်
+journal.window.entities.copy.detected.hide.action = { $slot2 } ထဲတွင် { $slot1 } ကို ဖျောက်
 
-journal.window.entities.copy.detected.hide.done = { $slot2 } ထဲမှာ { $slot1 } ကို ဖျောက်ထားသည်။
+journal.window.entities.copy.detected.hide.done = { $slot2 } ထဲတွင် { $slot1 } ကို ဖျောက်ထားသည်။
 
-journal.window.entities.copy.detected.hide.done.detail = ဘယ်နှကြိမ် ပြန်တွေ့တွေ့ ဆက်ဖျောက်ထားမည်။
+journal.window.entities.copy.detected.hide.done.detail = အကြိမ်မည်မျှ ပြန်တွေ့စေကာမူ ဆက်ဖျောက်ထားမည်။
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 } ကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
-journal.window.entities.copy.detected.hide.no.search = ဒီမှာရှိသည့် တွေ့ရှိချက်များကို ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များက ရှာတွေ့နိုင်သေးသည်။
+journal.window.entities.copy.detected.hide.no.search = ဤနေရာမှ တွေ့ရှိချက်များကို ရှာဖွေမှုနှင့် ချိတ်ဆက်အေးဂျင့်များ ရှာတွေ့နိုင်သေးသည်။
 
 journal.window.entities.copy.detected.hide.try.again = ထပ်စမ်းပါ
 
-journal.window.entities.copy.detected.still.hidden = { $slot1 } သည် ဖျောက်ထားသည့် မှတ်သားထားသည့် အရာ { $slot2 } နှင့် ကိုက်ညီနေသေးသည်။
+journal.window.entities.copy.detected.still.hidden = { $slot1 } သည် ဖျောက်ထားသည့် မှတ်သားထားသည့် အရာ { $slot2 } နှင့် ကိုက်ညီဆဲ။
 
 journal.window.entities.copy.detected.still.hidden.open = { $slot1 } ကို ဖွင့်
 
@@ -294,27 +294,27 @@ journal.window.entities.copy.detected.unhide = ပြန်ပြ
 
 journal.window.entities.copy.detected.unhide.failed = { $slot1 } ကို ပြန်ပြမရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
-journal.window.entities.copy.detected.unreadable = တွေ့ရှိချက်များကို ဒီမှာ ပြမရပါ။ ဒီကဏ္ဍထဲ ဖျောက်ခဲ့သည့် အမည်များကို ဂျာနယ်က ဖတ်မရပါ။
+journal.window.entities.copy.detected.unreadable = တွေ့ရှိချက်များကို ဤနေရာတွင် ပြမရပါ။ ဤကဏ္ဍထဲ ဖျောက်ခဲ့သည့် အမည်များကို ဂျာနယ်က ဖတ်မရပါ။
 
 journal.window.entities.copy.faces.busy = ဂျာနယ်က မျက်နှာဆိုင်ရာ အချက်အလက်များကို စီမံလုပ်ဆောင်နေသဖြင့် ဘာမှ မပြောင်းလဲပါ။
 
 journal.window.entities.copy.faces.change = ပရိုဖိုင်ပုံ ပြောင်း
 
-journal.window.entities.copy.faces.changed = စာမျက်နှာဖွင့်ပြီးနောက် ဒီအချက် ပြောင်းသွားသဖြင့် ပြန်မရုပ်သိမ်းခဲ့ပါ။
+journal.window.entities.copy.faces.changed = စာမျက်နှာဖွင့်ပြီးနောက် ဤအချက် ပြောင်းသွားသဖြင့် ပြန်မရုပ်သိမ်းခဲ့ပါ။
 
 journal.window.entities.copy.faces.chosen.alt = { $slot1 } ၏ ပရိုဖိုင်ပုံ
 
-journal.window.entities.copy.faces.confirmed.lede = { $slot1 } အတွက် ဒီပရိုဖိုင်ပုံကို ရွေးထားသည်။
+journal.window.entities.copy.faces.confirmed.lede = { $slot1 } အတွက် ဤပရိုဖိုင်ပုံကို ရွေးထားသည်။
 
 journal.window.entities.copy.faces.disabled = ပရိုဖိုင်ပုံ အကြံပြုချက်များ ပိတ်ထားသဖြင့် ဘာမှ မပြောင်းလဲပါ။
 
-journal.window.entities.copy.faces.dismissed.lede = { $slot1 } အတွက် ပရိုဖိုင်ပုံ မရွေးထားပါ။ { $slot2 } ဖြစ်နိုင်သည့် အခြားမျက်နှာများ တွေ့လာလျှင် ဒီမှာ ပေါ်လာနိုင်သည်။
+journal.window.entities.copy.faces.dismissed.lede = { $slot1 } အတွက် ပရိုဖိုင်ပုံ မရွေးထားပါ။ { $slot2 } ဖြစ်နိုင်သည့် အခြားမျက်နှာများ တွေ့လာလျှင် ဤနေရာတွင် ပေါ်လာနိုင်သည်။
 
 journal.window.entities.copy.faces.done.chosen = { $slot1 } အတွက် ပရိုဖိုင်ပုံ သိမ်းပြီး။
 
 journal.window.entities.copy.faces.done.dismissed = { $slot1 } အတွက် ပရိုဖိုင်ပုံ မရှိပါ။
 
-journal.window.entities.copy.faces.done.rejected = အိုကေ၊ ဒီပုံက { $slot1 } မဟုတ်ပါ။
+journal.window.entities.copy.faces.done.rejected = အိုကေ၊ ဤပုံက { $slot1 } မဟုတ်ပါ။
 
 journal.window.entities.copy.faces.face.alt = { $slot1 } အစည်းအဝေးမှ { $slot2 } ဖြစ်နိုင်သည့် မျက်နှာ
 
@@ -324,19 +324,19 @@ journal.window.entities.copy.faces.failed = သိမ်းမရပါ။
 
 journal.window.entities.copy.faces.from.day = { $slot1 } အစည်းအဝေးမှ
 
-journal.window.entities.copy.faces.gone = ဒီမျက်နှာကို ရယူမရတော့ပါ။
+journal.window.entities.copy.faces.gone = ဤမျက်နှာကို ရယူမရတော့ပါ။
 
 journal.window.entities.copy.faces.heading = ပရိုဖိုင်ပုံ
 
-journal.window.entities.copy.faces.load.failed = ဒီမျက်နှာများကို ဖွင့်မရပါ။
+journal.window.entities.copy.faces.load.failed = ဤမျက်နှာများကို ဖွင့်မရပါ။
 
-journal.window.entities.copy.faces.merge.reason = အစည်းအဝေးများမှ မျက်နှာပုံများအရ ဒီလူများက တစ်ဦးတည်း ဖြစ်နိုင်သည်။
+journal.window.entities.copy.faces.merge.reason = အစည်းအဝေးများမှ မျက်နှာပုံများအရ ဤလူများက တစ်ဦးတည်း ဖြစ်နိုင်သည်။
 
-journal.window.entities.copy.faces.none = ဒီထဲမှာ မပါပါ
+journal.window.entities.copy.faces.none = ဤထဲတွင် မပါပါ
 
 journal.window.entities.copy.faces.not.them = { $slot1 } မဟုတ်
 
-journal.window.entities.copy.faces.possible.lede = သင့်အစည်းအဝေးများမှ ဒီမျက်နှာများက { $slot1 } ဖြစ်နိုင်သည်။ တစ်ပုံကို မရွေးမချင်း မည်သည့်ပုံကိုမျှ အသုံးမပြုပါ။
+journal.window.entities.copy.faces.possible.lede = သင့်အစည်းအဝေးများမှ ဤမျက်နှာများက { $slot1 } ဖြစ်နိုင်သည်။ တစ်ပုံမရွေးမချင်း မည်သည့်ပုံမျှ မသုံးပါ။
 
 journal.window.entities.copy.faces.possible.title = { $slot1 } အတွက် ပရိုဖိုင်ပုံ ရွေး
 
@@ -348,23 +348,23 @@ journal.window.entities.copy.faces.retry = ထပ်စမ်းပါ
 
 journal.window.entities.copy.faces.see.others = အခြားတစ်ခု ရွေး
 
-journal.window.entities.copy.faces.settings.link = ဆက်တင်များထဲမှာ ဖွင့်
+journal.window.entities.copy.faces.settings.link = ဆက်တင်များထဲတွင် ဖွင့်
 
 journal.window.entities.copy.faces.show.again = ပြန်ရုပ်သိမ်း
 
-journal.window.entities.copy.faces.source.anchored = အမည်၏ ဘေးမှာ
+journal.window.entities.copy.faces.source.anchored = အမည်၏ ဘေးတွင်
 
-journal.window.entities.copy.faces.source.box = ၎င်း၏ ဗီဒီယိုအကွက်ထဲမှာ
+journal.window.entities.copy.faces.source.box = ၎င်း၏ ဗီဒီယိုအကွက်ထဲတွင်
 
-journal.window.entities.copy.faces.stale = စာမျက်နှာဖွင့်ပြီးနောက် ဒီအချက် ပြောင်းသွားသဖြင့် ဘာမှ မသိမ်းခဲ့ပါ။
+journal.window.entities.copy.faces.stale = စာမျက်နှာဖွင့်ပြီးနောက် ဤအချက် ပြောင်းသွားသဖြင့် ဘာမှ မသိမ်းခဲ့ပါ။
 
 journal.window.entities.copy.faces.suggested.badge = အကြံပြုထားသည်
 
-journal.window.entities.copy.faces.suggested.lede = ဂျာနယ်က အစည်းအဝေးမှတ်တမ်းများမှ ဒီမျက်နှာကို ရွေးထားသည်။ အတည်မပြုမချင်း အကြံပြုချက်သာ ဖြစ်သည်။
+journal.window.entities.copy.faces.suggested.lede = ဂျာနယ်က အစည်းအဝေးမှတ်တမ်းများမှ ဤမျက်နှာကို ရွေးထားသည်။ အတည်မပြုမချင်း အကြံပြုချက်သာ ဖြစ်သည်။
 
-journal.window.entities.copy.faces.suggested.lede.photos = ဂျာနယ်က အစည်းအဝေးများမှ ဒီပရိုဖိုင်ပုံကို ရွေးထားသည်။ အတည်မပြုမချင်း အကြံပြုချက်သာ ဖြစ်သည်။
+journal.window.entities.copy.faces.suggested.lede.photos = ဂျာနယ်က အစည်းအဝေးများမှ ဤပရိုဖိုင်ပုံကို ရွေးထားသည်။ အတည်မပြုမချင်း အကြံပြုချက်သာ ဖြစ်သည်။
 
-journal.window.entities.copy.faces.suggested.title = ဒီပုံထဲကလူဟာ { $slot1 } ဖြစ်ပါသလား။
+journal.window.entities.copy.faces.suggested.title = ဤပုံထဲရှိသူသည် { $slot1 } ဖြစ်ပါသလား။
 
 journal.window.entities.copy.faces.unconfirmed.alt = အစည်းအဝေးတစ်ခုမှ { $slot1 } ဖြစ်နိုင်သည့် မျက်နှာ၊ အတည်မပြုရသေးပါ
 
@@ -374,9 +374,9 @@ journal.window.entities.copy.faces.undo = ပြန်ရုပ်သိမ်�
 
 journal.window.entities.copy.faces.undone = ပြန်ရုပ်သိမ်းပြီး။
 
-journal.window.entities.copy.faces.use = ဒီပရိုဖိုင်ပုံ သုံး
+journal.window.entities.copy.faces.use = ဤပရိုဖိုင်ပုံ သုံး
 
-journal.window.entities.copy.faces.yes = ဟုတ်သည်၊ ဒီပရိုဖိုင်ပုံ သုံး
+journal.window.entities.copy.faces.yes = ဟုတ်သည်၊ ဤပရိုဖိုင်ပုံ သုံး
 
 journal.window.entities.copy.grid.clear.range = အပိုင်းအခြား ဖယ်ရှား
 
@@ -384,7 +384,7 @@ journal.window.entities.copy.grid.day.one = ရက်
 
 journal.window.entities.copy.grid.day.other = ရက်
 
-journal.window.entities.copy.grid.default.day = နောက်ဆုံးရက် − { $slot1 }
+journal.window.entities.copy.grid.default.day = နောက်ဆုံးရက် — { $slot1 }
 
 journal.window.entities.copy.grid.lede = { $slot3 } { $slot4 } အတွင်း { $slot2 } { $slot1 } ခု
 
@@ -408,17 +408,17 @@ journal.window.entities.copy.obs.empty = { $slot1 } နှင့် ပတ်သ
 
 journal.window.entities.copy.obs.heading = အခိုက်အတန့်များ
 
-journal.window.entities.copy.obs.load.failed = ဒီအခိုက်အတန့်များကို ဖွင့်မရပါ။ ထပ်စမ်းပါ →
+journal.window.entities.copy.obs.load.failed = ဤအခိုက်အတန့်များကို ဖွင့်မရပါ။ ထပ်စမ်းပါ →
 
-journal.window.entities.copy.obs.source.link.title = ဒီရက်ကို ကြည့်
+journal.window.entities.copy.obs.source.link.title = ဤရက်ကို ကြည့်
 
 journal.window.entities.copy.scope.empty.action = ဂျာနယ် တစ်ခုလုံးကို ပြ
 
-journal.window.entities.copy.scope.empty.body = ဂျာနယ်က ဒီကဏ္ဍထဲမှာ လူများ၊ နေရာများနှင့် ပရောဂျက်များကို သိမ်းထားသည်နှင့်အမျှ မှတ်သားထားသည့် အရာများ ဒီမှာ ပေါ်လာမည်။
+journal.window.entities.copy.scope.empty.body = ဤကဏ္ဍထဲတွင် လူ၊ နေရာနှင့် ပရောဂျက်များ ဂျာနယ်၌ ရှိလာသည်နှင့် မှတ်သားထားသည့် အရာများ ပေါ်လာမည်။
 
-journal.window.entities.copy.scope.empty.title = { $slot1 } ထဲမှာ ဘာမှမရှိသေးပါ။
+journal.window.entities.copy.scope.empty.title = { $slot1 } ထဲတွင် ဘာမှမရှိသေးပါ။
 
-journal.window.entities.copy.scope.facet.missing = ထိုကဏ္ဍက ဂျာနယ်ထဲမှာ မရှိတော့လို့ အခု ဂျာနယ်တစ်ခုလုံးကို ပြထားသည်။
+journal.window.entities.copy.scope.facet.missing = ထိုကဏ္ဍက ဂျာနယ်ထဲတွင် မရှိတော့သဖြင့် ယခု ဂျာနယ်တစ်ခုလုံးကို ပြထားသည်။
 
 journal.window.entities.copy.scope.showing = ပြနေသည်
 
@@ -440,13 +440,13 @@ journal.window.entities.copy.trust.history.summary = { $slot1 } · { $slot2 } ·
 
 journal.window.entities.copy.trust.identity.none = ယခင်အထောက်အထား မရှိပါ
 
-journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · အခြားခေါ်အမည် − { $slot3 }
+journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · အခြားခေါ်အမည် — { $slot3 }
 
 journal.window.entities.copy.trust.load.failed = အထောက်အထား ယုံကြည်ရမှု အသေးစိတ်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.entities.copy.trust.merge.action = ပေါင်းစည်းမည့်ပုံ အစမ်းကြည့်
 
-journal.window.entities.copy.trust.merge.confirm = { $slot1 } ကို { $slot2 } ထဲ ပေါင်းစည်းမလား။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
+journal.window.entities.copy.trust.merge.confirm = { $slot1 } ကို { $slot2 } ထဲ ပေါင်းစည်းမည်လား။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
 journal.window.entities.copy.trust.merge.confirm.action = ပေါင်းစည်းရန် အတည်ပြု
 
@@ -454,23 +454,23 @@ journal.window.entities.copy.trust.merge.done = ပေါင်းစည်း�
 
 journal.window.entities.copy.trust.merge.label = ပေါင်းစည်းမည့် နေရာ
 
-journal.window.entities.copy.trust.preview.counts = ထည့်မည့် အသံနမူနာ − { $slot1 } · ပေါင်းစည်းပြီးနောက် နမူနာစုစုပေါင်း − { $slot2 } · ပေါင်းစည်းမည့်အမည်အောက်မှ မှတ်စု − { $slot3 } · ပြောင်းမည့် ပြောသူအညွှန်း − { $slot4 } · ပြောင်းမည့် လုပ်ဆောင်ချက်မှတ်တမ်း − { $slot5 }
+journal.window.entities.copy.trust.preview.counts = ထည့်မည့် အသံနမူနာ — { $slot1 } · ပေါင်းစည်းပြီး နမူနာ — { $slot2 } · ပေါင်းစည်းမည့်အမည်အောက်မှ မှတ်စု — { $slot3 } · ပြောင်းမည့် ပြောသူအညွှန်း — { $slot4 } · ပြောင်းမည့် လုပ်ဆောင်ချက်မှတ်တမ်း — { $slot5 }
 
-journal.window.entities.copy.trust.preview.summary = ထည့်မည့် အခြားခေါ်အမည် − { $slot1 } · ထည့်မည့် အီးမေးလ်လိပ်စာ − { $slot2 }
+journal.window.entities.copy.trust.preview.summary = ထည့်မည့် အခြားခေါ်အမည် — { $slot1 } · ထည့်မည့် အီးမေးလ်လိပ်စာ — { $slot2 }
 
-journal.window.entities.copy.trust.restore.action = ဒီဗားရှင်းကို ပြန်ယူ
+journal.window.entities.copy.trust.restore.action = ဤဗားရှင်းကို ပြန်ယူ
 
-journal.window.entities.copy.trust.restore.confirm = ဒီဗားရှင်းမှ အထောက်အထားကို ပြန်ယူမလား။ လက်ရှိအထောက်အထားက မှတ်တမ်းမှာ ဆက်ရှိမည်။
+journal.window.entities.copy.trust.restore.confirm = ဤဗားရှင်းမှ အထောက်အထားကို ပြန်ယူမည်လား။ လက်ရှိအထောက်အထားက မှတ်တမ်းတွင် ဆက်ရှိမည်။
 
 journal.window.entities.copy.trust.suggestion.summary = { $slot1 } → { $slot2 } · { $slot3 }
 
-journal.window.entities.copy.trust.suggestions.empty = ဒီမှတ်သားထားသည့် အရာအတွက် မဆုံးဖြတ်ရသေးသည့် ပေါင်းစည်းရန် အကြံပြုချက် မရှိပါ။
+journal.window.entities.copy.trust.suggestions.empty = ဤမှတ်သားထားသည့် အရာအတွက် မဆုံးဖြတ်ရသေးသော ပေါင်းစည်းအကြံပြုချက် မရှိပါ။
 
 journal.window.entities.copy.trust.suggestions.heading = မဆုံးဖြတ်ရသေးသည့် ပေါင်းစည်းရန် အကြံပြုချက်များ
 
 journal.window.entities.copy.voice.changed = ထိုနမူနာ ပြောင်းသွားပါပြီ။ မဖယ်ရှားမီ စာရင်းကို အသစ်ပြန်တင်ပါ။
 
-journal.window.entities.copy.voice.empty = ဒီလူအတွက် အသံနမူနာ သိမ်းထားခြင်း မရှိပါ။
+journal.window.entities.copy.voice.empty = ဤလူအတွက် အသံနမူနာ သိမ်းထားခြင်း မရှိပါ။
 
 journal.window.entities.copy.voice.error = ထိုအသံနမူနာများကို ဖတ်မရ သို့မဟုတ် ပြောင်းမရပါ။ ထပ်စမ်းပါ။
 
@@ -482,7 +482,7 @@ journal.window.entities.copy.voice.more = ထပ်ကြည့်
 
 journal.window.entities.copy.voice.open = အသံဖိုင် ဖွင့်
 
-journal.window.entities.copy.voice.owner.notice = သင့်အသံကို တခြားသူများ၏ အသံနမူနာများနှင့် သီးခြားစီ ပြောသူများ စာမျက်နှာမှာ စီမံနိုင်သည်။
+journal.window.entities.copy.voice.owner.notice = သင့်အသံကို အခြားသူများ၏ အသံနမူနာများနှင့် သီးခြားစီ ပြောသူများ စာမျက်နှာတွင် စီမံနိုင်သည်။
 
 journal.window.entities.copy.voice.owner.open.speakers = ပြောသူများ ဖွင့်
 
@@ -494,7 +494,7 @@ journal.window.entities.copy.voice.remove.confirm = နမူနာ ဖယ်ရ
 
 journal.window.entities.copy.voice.remove.last.confirm = နောက်ဆုံးနမူနာ ဖယ်ရှား
 
-journal.window.entities.copy.voice.remove.title = ဒီအသံနမူနာကို ဖယ်ရှားမလား။
+journal.window.entities.copy.voice.remove.title = ဤအသံနမူနာကို ဖယ်ရှားမည်လား။
 
 journal.window.entities.copy.voice.retry = ထပ်စမ်းပါ
 
@@ -502,10 +502,10 @@ journal.window.entities.copy.voice.sentence = ဝါကျ { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = သဲလွန်စများ ထည့်
 
-journal.window.entities.curation.browse.bridge.empty = { $facet_name } ထဲမှာ အမည် မရှိသေးပါ။
+journal.window.entities.curation.browse.bridge.empty = { $facet_name } ထဲတွင် အမည် မရှိသေးပါ။
 
 journal.window.entities.curation.browse.bridge.listed = { $quantity ->
-    *[other] ဒီအမည်များအနက် { $count } ခုက { $facet_name } ထဲ အခိုက်အတန့်များ နေရာချရာတွင် ကူညီသည့် သဲလွန်စများ ဖြစ်သည်။
+    *[other] ဤအမည်များအနက် { $count } ခုက { $facet_name } ထဲ အခိုက်အတန့်များ နေရာချရာတွင် ကူညီသည့် သဲလွန်စများ ဖြစ်သည်။
     }
 
 journal.window.entities.curation.browse.bridge.review = သဲလွန်စများ ပြန်စစ်
@@ -532,7 +532,7 @@ journal.window.entities.curation.facets.clue.pill = { $facet_name } အတွက
 
 journal.window.entities.curation.facets.clues.link = သဲလွန်စ စာရင်း
 
-journal.window.entities.curation.facets.context.placeholder = ဒီကဏ္ဍနှင့် { $entity_name } မည်သို့ ဆက်နွယ်ကြောင်း မှတ်စု (ထည့်လိုလျှင်)
+journal.window.entities.curation.facets.context.placeholder = ဤကဏ္ဍနှင့် { $entity_name } မည်သို့ ဆက်နွယ်ကြောင်း မှတ်စု (ထည့်လိုလျှင်)
 
 journal.window.entities.curation.facets.edit.context = ဆက်စပ်အကြောင်းအရာ ပြင်
 
@@ -542,13 +542,13 @@ journal.window.entities.curation.facets.kept.out.label = ချန်ထား�
 
 journal.window.entities.curation.facets.move = ရွှေ့မည့် နေရာ…
 
-journal.window.entities.curation.facets.none.active = လက်ရှိ ဘယ်ကဏ္ဍမှာမှ မပါဝင်ပါ။
+journal.window.entities.curation.facets.none.active = လက်ရှိ မည်သည့်ကဏ္ဍတွင်မျှ မပါဝင်ပါ။
 
-journal.window.entities.curation.facets.subtitle = ဂျာနယ်ထဲမှာ { $entity_name } နှင့် သက်ဆိုင်သည့် နေရာများ။ ကဏ္ဍတစ်ခုက { $entity_name } ကို ၎င်း၏ အရေးကြီးဆုံး သဲလွန်စ 20 ထဲမှ တစ်ခုအဖြစ် သုံးလျှင် အောက်မှာ အမှတ်ပြထားသည်။
+journal.window.entities.curation.facets.subtitle = ဂျာနယ်ထဲတွင် { $entity_name } နှင့် သက်ဆိုင်သည့် နေရာများ။ ကဏ္ဍတစ်ခုက { $entity_name } ကို ၎င်း၏ အရေးကြီးဆုံး သဲလွန်စ 20 ထဲမှ တစ်ခုအဖြစ် သုံးလျှင် အောက်တွင် အမှတ်ပြထားသည်။
 
 journal.window.entities.curation.lifecycle.delete.button = ဖျက်
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } နှင့် သိမ်းထားသည့် မှတ်စုများကို အမှိုက်ပုံးထဲ ရွှေ့မည်။ အပြီးမဖျက်မချင်း အဲဒီကနေ ပြန်လည်ရယူနိုင်သည်။ နောက်ရက်များမှာ { $entity_name } ပြန်ပေါ်လာလျှင် ဂျာနယ်က ပြန်တွေ့နိုင်သည်။ ဂျာနယ်မှာ ဆက်မပေါ်စေရန် ဖျောက်ခြင်းကို သုံးပါ။
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } နှင့် သိမ်းထားသည့် မှတ်စုများကို အမှိုက်ပုံးထဲ ရွှေ့မည်။ အပြီးမဖျက်မချင်း ထိုနေရာမှ ပြန်လည်ရယူနိုင်သည်။ နောက်ရက်များတွင် { $entity_name } ပြန်ပေါ်လာလျှင် ဂျာနယ်က ပြန်တွေ့နိုင်သည်။ ဂျာနယ်တွင် ဆက်မပေါ်စေရန် ဖျောက်ခြင်းကို သုံးပါ။
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = အစား ဖျောက်
 
@@ -556,11 +556,11 @@ journal.window.entities.curation.lifecycle.delete.title = ဖျက်ပြီ�
 
 journal.window.entities.curation.lifecycle.heading = ဖျောက် သို့မဟုတ် ဖျက်
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } ကို ဖျောက်ထားသည်။ ပြန်မပြမချင်း ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများမှ တွေ့ရှိချက်များကို ရှာဖွေမှု၊ သဲလွန်စများနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များမှာ မရနိုင်ပါ။
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } ကို ဖျောက်ထားသည်။ ပြန်မပြမချင်း ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများမှ တွေ့ရှိချက်များကို ရှာဖွေမှု၊ သဲလွန်စများနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များတွင် မရနိုင်ပါ။
 
 journal.window.entities.curation.lifecycle.hide.button = ဖျောက်
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } ကို ကဏ္ဍအားလုံးနှင့် သဲလွန်စများမှ ဖယ်မည်။ ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများမှ တွေ့ရှိချက်များကို ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များမှာ မရတော့ပါ။ ဂျာနယ်က ၎င်းကို ထိုကဏ္ဍများထဲ ပြန်ထည့်မည်၊ ပြမည် မဟုတ်ပါ။ ဖျောက်ထားသည့်စာရင်းမှာ အချိန်မရွေး ပြန်ပြနိုင်သည်။
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } ကို ကဏ္ဍအားလုံးနှင့် သဲလွန်စများမှ ဖယ်မည်။ ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများမှ တွေ့ရှိချက်များကို ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များတွင် မရတော့ပါ။ ဂျာနယ်က ၎င်းကို ထိုကဏ္ဍများထဲ ပြန်ထည့်မည်၊ ပြမည် မဟုတ်ပါ။ ဖျောက်ထားသည့်စာရင်းတွင် အချိန်မရွေး ပြန်ပြနိုင်သည်။
 
 journal.window.entities.curation.lifecycle.hide.title = ဂျာနယ်မှ ဖျောက်
 
@@ -598,7 +598,7 @@ journal.window.entities.curation.notes.hidden.summary = { $quantity ->
     *[other] ဖျောက်ထားသည့် မှတ်စု { $count } ခု
     }
 
-journal.window.entities.curation.notes.hide.toast = မှတ်စုများ၊ ရှာဖွေမှုနှင့် သဲလွန်စများမှာ မပေါ်အောင် မှတ်စုကို ဖျောက်ထားသည်။
+journal.window.entities.curation.notes.hide.toast = မှတ်စုများ၊ ရှာဖွေမှုနှင့် သဲလွန်စများတွင် မပေါ်အောင် မှတ်စုကို ဖျောက်ထားသည်။
 
 journal.window.entities.curation.notes.hide.undo = ပြန်ရုပ်သိမ်း
 
@@ -610,19 +610,19 @@ journal.window.entities.curation.notes.menu.label = မှတ်စုအတွ�
 
 journal.window.entities.curation.notes.menu.move = ရွှေ့မည့် နေရာ…
 
-journal.window.entities.curation.notes.move.effect = ဒီမှတ်စုကို { $to_facet } ထဲ ရွှေ့မည်။ { $entity_name } က { $to_facet } ထဲ မပါသေးလျှင် အဲဒီမှာ ၎င်းကိုပါ ထည့်မည်။
+journal.window.entities.curation.notes.move.effect = ဤမှတ်စုကို { $to_facet } ထဲ ရွှေ့မည်။ { $entity_name } က { $to_facet } ထဲ မပါသေးလျှင် ထိုနေရာတွင် ၎င်းကိုပါ ထည့်မည်။
 
-journal.window.entities.curation.notes.move.heading = ဒီမှတ်စုကို ရွှေ့မည့်နေရာ
+journal.window.entities.curation.notes.move.heading = ဤမှတ်စုကို ရွှေ့မည့်နေရာ
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
-    *[other] ဒီစာရင်းမှာ မရှိတော့ပါ။
+    *[other] ဤစာရင်းတွင် မရှိတော့ပါ။
     }
 
 journal.window.entities.delete.couldn.t.erase.that = ထိုမှတ်သားထားသည့် အရာကို အပြီးဖျက်မရပါ။
 
 journal.window.entities.delete.couldn.t.recover.that = ထိုမှတ်သားထားသည့် အရာကို ပြန်လည်ရယူမရပါ။
 
-journal.window.entities.delete.detail.action.help = { $action_start }ဖျက်{ $action_end } { $description_start }လိုက်လျှင် အမှိုက်ပုံးထဲ ရွှေ့သွားပြီး အပြီးမဖျက်မချင်း ပြန်လည်ရယူနိုင်သည်။{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }ဖျက်{ $action_end }{ $description_start }လိုက်လျှင် အမှိုက်ပုံးထဲ ရွှေ့သွားပြီး အပြီးမဖျက်မချင်း ပြန်လည်ရယူနိုင်သည်။{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     *[other] သင့်ဂျာနယ်မှ မှတ်သားထားသည့် အရာ { $total } ခု အပြီးဖျက်ပြီး
@@ -641,7 +641,7 @@ journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_qua
     }
 
 journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gone_quantity ->
-    *[other] နောက်ထပ် { $gone } ခု စာရင်းမှာ မရှိတော့ပါ။
+    *[other] နောက်ထပ် { $gone } ခု စာရင်းတွင် မရှိတော့ပါ။
     }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
@@ -649,15 +649,15 @@ journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quan
     }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
-    *[other] မှတ်သားထားသည့် အရာ { $total } ခုကို ဖျက်မလား။
+    *[other] မှတ်သားထားသည့် အရာ { $total } ခုကို ဖျက်မည်လား။
     }
 
 journal.window.entities.delete.many.erase.entities.now = { $total_quantity ->
-    *[other] မှတ်သားထားသည့် အရာ { $total } ခုကို အခု အပြီးဖျက်မလား။
+    *[other] မှတ်သားထားသည့် အရာ { $total } ခုကို ယခု အပြီးဖျက်မည်လား။
     }
 
 journal.window.entities.delete.marked.many.couldn.t.be.moved.and = { $remaining_quantity ->
-    *[other] { $remaining } ခု ရွှေ့မရပါ။ အောက်မှာ အမှတ်ပြထားသည်။
+    *[other] { $remaining } ခု ရွှေ့မရပါ။ အောက်တွင် အမှတ်ပြထားသည်။
     }
 
 journal.window.entities.delete.more.and.more = { $more_quantity ->
@@ -675,13 +675,13 @@ journal.window.entities.delete.moved.to.the.trash = { $total_quantity ->
     }
 
 journal.window.entities.delete.none.still.many.are.still.in.your.journal = { $remaining_quantity ->
-    *[other] { $remaining } ခု သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။ အောက်မှာ အမှတ်ပြထားသည်။
+    *[other] { $remaining } ခု သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ အောက်တွင် အမှတ်ပြထားသည်။
     }
 
 journal.window.entities.delete.noun.erased.from.your.journal = သင့်ဂျာနယ်မှ မှတ်သားထားသည့် အရာကို အပြီးဖျက်ပြီး
 
 journal.window.entities.delete.other.items.gone = { $other_quantity ->
-    *[other] ကျန်တာတွေ ဒီစာရင်းမှာ မရှိတော့ပါ။
+    *[other] ကျန်အရာများ ဤစာရင်းတွင် မရှိတော့ပါ။
     }
 
 journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
@@ -711,31 +711,31 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
     }
 
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
-    *[other] { $remaining } ခု ရွှေ့မရဘဲ သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။ အောက်မှာ အမှတ်ပြထားသည်။
+    *[other] { $remaining } ခု ရွှေ့မရဘဲ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ အောက်တွင် အမှတ်ပြထားသည်။
     }
 
 journal.window.entities.delete.they.erase.unless.you.recover = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
-journal.window.entities.detail.aliases.other.names = အခြားခေါ်အမည် − { $aliases }
+journal.window.entities.detail.aliases.other.names = အခြားခေါ်အမည် — { $aliases }
 
 journal.window.entities.detail.facets.count = { $facets_quantity ->
     *[other] ကဏ္ဍ { $facets } ခု
     }
 
-journal.window.entities.detail.id.description = ဒီအမည်က ID တစ်ခုနှင့် တူသည်။
+journal.window.entities.detail.id.description = ဤအမည်က ID တစ်ခုနှင့် တူသည်။
 
-journal.window.entities.detail.last.mentioned.date = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် − { $day }
+journal.window.entities.detail.last.mentioned.date = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် — { $day }
 
-journal.window.entities.detail.last.mentioned.full.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် − { $day }
+journal.window.entities.detail.last.mentioned.full.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် — { $day }
 
-journal.window.entities.detail.last.message.date = နောက်ဆုံး မက်ဆေ့ချ် − { $day }
+journal.window.entities.detail.last.message.date = နောက်ဆုံး မက်ဆေ့ချ် — { $day }
 
-journal.window.entities.detail.last.spoke.or.met.date = နောက်ဆုံး စကားပြောခဲ့ချိန် သို့မဟုတ် တွေ့ခဲ့ချိန် − { $day }
+journal.window.entities.detail.last.spoke.or.met.date = နောက်ဆုံး စကားပြောခဲ့ချိန် သို့မဟုတ် တွေ့ခဲ့ချိန် — { $day }
 
-journal.window.entities.detected.hidden.heading = { $facet_name } ထဲမှာ ဖျောက်ထားသည်
+journal.window.entities.detected.hidden.heading = { $facet_name } ထဲတွင် ဖျောက်ထားသည်
 
 journal.window.entities.detected.hidden.in.facet = { $hidden_quantity ->
-    *[other] { $facet_name } ထဲမှာ အမည် { $hidden } ခု ဖျောက်ထားသည်
+    *[other] { $facet_name } ထဲတွင် အမည် { $hidden } ခု ဖျောက်ထားသည်
     }
 
 journal.window.entities.detected.hidden.last.detected = နောက်ဆုံး တွေ့ခဲ့ချိန် { $day }
@@ -744,9 +744,9 @@ journal.window.entities.detected.hidden.reappeared = { $entity_name } သည် 
 
 journal.window.entities.detected.hidden.reappeared.open = { $matched_name } ကို ဖွင့်
 
-journal.window.entities.detected.hide.action = { $facet_name } ထဲမှာ { $entity_name } ကို ဖျောက်
+journal.window.entities.detected.hide.action = { $facet_name } ထဲတွင် { $entity_name } ကို ဖျောက်
 
-journal.window.entities.detected.hide.done = { $facet_name } ထဲမှာ { $entity_name } ကို ဖျောက်ထားသည်။
+journal.window.entities.detected.hide.done = { $facet_name } ထဲတွင် { $entity_name } ကို ဖျောက်ထားသည်။
 
 journal.window.entities.detected.hide.failed = { $entity_name } ကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
@@ -756,7 +756,7 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 
 journal.window.entities.detected.unhide.failed = { $entity_name } ကို ပြန်ပြမရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
-journal.window.entities.edit.type.leave.person.warning = လူအမျိုးအစားမှ ပြောင်းလျှင် ဒီထည့်သွင်းချက်အတွက် ပြောသူကို အလိုအလျောက် တိုက်ဆိုင်စစ်ဆေးမှုနှင့် ပရိုဖိုင်ပုံအတွက် မျက်နှာ တိုက်ဆိုင်စစ်ဆေးမှု ပိတ်သွားမည်။ လူအမျိုးအစားသို့ ပြန်ပြောင်းလျှင် သိမ်းထားသည့် နမူနာများက သင့်ဂျာနယ်ထဲမှာ ရှိနေမည်။
+journal.window.entities.edit.type.leave.person.warning = လူအမျိုးအစားမှ ပြောင်းလျှင် ဤထည့်သွင်းချက်အတွက် ပြောသူကို အလိုအလျောက် တိုက်ဆိုင်စစ်ဆေးမှုနှင့် ပရိုဖိုင်ပုံအတွက် မျက်နှာ တိုက်ဆိုင်စစ်ဆေးမှု ပိတ်သွားမည်။ လူအမျိုးအစားသို့ ပြန်ပြောင်းလျှင် သိမ်းထားသည့် နမူနာများက သင့်ဂျာနယ်ထဲတွင် ရှိနေမည်။
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = နောက်မှ ဂျာနယ်က ပြန်တွေ့လျှင် မှတ်သားထားသည့် အရာအသစ်အဖြစ် ထည့်မည်။
 
@@ -766,9 +766,9 @@ journal.window.entities.entity.delete.copy.back.back = နောက်သို�
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ငန်းတစ်ခုက ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = အခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေလို့ မရွှေ့ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = ယခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေသဖြင့် မရွှေ့ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = အခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေလို့ အပြီးမဖျက်ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = ယခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေသဖြင့် အပြီးမဖျက်ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.entities.entity.delete.copy.button.delete = ဖျက်
 
@@ -786,13 +786,13 @@ journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.face
 
 journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = ပါဝင်သည့် ကဏ္ဍတိုင်းထဲမှ ၎င်း၏နေရာနှင့် မှတ်စုများ
 
-journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲမှာ မရှိတော့ပါ။
+journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲတွင် မရှိတော့ပါ။
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ဒီမှတ်သားထားသည့် အရာနှင့် သက်ဆိုင်သည့် အောက်ပါအချက်များကို အပြီးဖျက်မည်
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ဤမှတ်သားထားသည့် အရာ၏ အောက်ပါအချက်များကို အပြီးဖျက်မည်
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ဒီမှတ်သားထားသည့် အရာနှင့် သက်ဆိုင်သည့် အောက်ပါအချက်များကို ရွှေ့မည်
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ဤမှတ်သားထားသည့် အရာ၏ အောက်ပါအချက်များကို ရွှေ့မည်
 
 journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -802,47 +802,47 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = မရွှေ့ခဲ့ပါ။ ထပ်စမ်းပါ။
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = တစ်ခုစီ၏ အသေးစိတ်၊ ဗားရှင်းမှတ်တမ်း၊ ကဏ္ဍတိုင်းရှိ နေရာနှင့် မှတ်စုများ၊ ဂျာနယ်မှာ ၎င်း၏ အသံအကြောင်း သိမ်းထားသမျှ ရှိလျှင် အပြီးဖျက်မည်။
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = တစ်ခုစီ၏ အသေးစိတ်၊ ဗားရှင်းမှတ်တမ်း၊ ကဏ္ဍတိုင်းရှိ နေရာနှင့် မှတ်စုများ၊ ဂျာနယ်တွင် ၎င်း၏ အသံအကြောင်း သိမ်းထားသမျှ ရှိလျှင် အပြီးဖျက်မည်။
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = တစ်ခုစီ၏ အသေးစိတ်၊ ဗားရှင်းမှတ်တမ်း၊ ကဏ္ဍတိုင်းရှိ နေရာနှင့် မှတ်စုများ၊ ဂျာနယ်မှာ ၎င်း၏ အသံအကြောင်း သိမ်းထားသမျှ ရှိလျှင် ရွှေ့မည်။
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = တစ်ခုစီ၏ အသေးစိတ်၊ ဗားရှင်းမှတ်တမ်း၊ ကဏ္ဍတိုင်းရှိ နေရာနှင့် မှတ်စုများ၊ ဂျာနယ်တွင် ၎င်း၏ အသံအကြောင်း သိမ်းထားသမျှ ရှိလျှင် ရွှေ့မည်။
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ဒီထည့်သွင်းချက်က သင့်ကိုယ်စားပြုတာမို့ ဖျက်မရပါ။
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ဤထည့်သွင်းချက်က သင့်ကိုယ်စားပြုသဖြင့် ဖျက်မရပါ။
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = အခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အဲဒီအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ယခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ ထိုအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = မှတ်သားထားသည့် အရာများစာရင်းကို ဂျာနယ်က အပ်ဒိတ်လုပ်မရပါ။ ဘာမှ မရွှေ့ခဲ့ပါ။
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = မှတ်သားထားသည့် အရာများစာရင်းကို ဂျာနယ်က အပ်ဒိတ်လုပ်မရပါ။ ဘာမှ အပြီးမဖျက်ခဲ့ပါ။
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = မှတ်သားထားသည့် အရာများစာရင်းကို ဂျာနယ်က အပ်ဒိတ်လုပ်မရလို့ ဒီအရာကို မရွှေ့ခဲ့ပါ။
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = မှတ်သားထားသည့် အရာများစာရင်းကို ဂျာနယ်က အပ်ဒိတ်လုပ်မရသဖြင့် ဤအရာကို မရွှေ့ခဲ့ပါ။
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = မှတ်သားထားသည့် အရာများစာရင်းကို ဂျာနယ်က အပ်ဒိတ်လုပ်မရလို့ ဒီအရာကို အပြီးမဖျက်ခဲ့ပါ။
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = မှတ်သားထားသည့် အရာများစာရင်းကို ဂျာနယ်က အပ်ဒိတ်လုပ်မရသဖြင့် ဤအရာကို အပြီးမဖျက်ခဲ့ပါ။
 
 journal.window.entities.entity.delete.copy.recover.recover = ပြန်လည်ရယူ
 
-journal.window.entities.entity.delete.copy.select.all.page.select.all.on.this.page = ဒီစာမျက်နှာပေါ်မှာ အားလုံး ရွေး
+journal.window.entities.entity.delete.copy.select.all.page.select.all.on.this.page = ဤစာမျက်နှာပေါ်တွင် အားလုံး ရွေး
 
 journal.window.entities.entity.delete.copy.select.all.select.all = အားလုံး ရွေး
 
 journal.window.entities.entity.delete.copy.select.select = ရွေး
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = ဂျာနယ်၏ အခြားနေရာများရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များနှင့် လုပ်ဆောင်ချက်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ပါနေနိုင်သေးသည်။
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = ဂျာနယ်အခြားနေရာရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်နှင့် လုပ်ဆောင်ချက်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ပါနေနိုင်သေးသည်။
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = ဂျာနယ်၏ အခြားနေရာများရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များနှင့် လုပ်ဆောင်ချက်များ မူလနေရာမှာ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ပါနေနိုင်သေးသည်။
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = ဂျာနယ်အခြားနေရာရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်နှင့် လုပ်ဆောင်ချက်များ မူလနေရာတွင် ရှိမည်။ ၎င်းတို့အကြောင်း ပါနေနိုင်သေးသည်။
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = ဂျာနယ်၏ အခြားနေရာများရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များနှင့် လုပ်ဆောင်ချက်များကို အပြီးမဖျက်ပါ။ ဒီအရာအကြောင်း ပါနေနိုင်သေးသည်။
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = ဂျာနယ်အခြားနေရာရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်နှင့် လုပ်ဆောင်ချက်များကို အပြီးမဖျက်ပါ။ ဤအရာအကြောင်း ပါနေနိုင်သေးသည်။
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = ဂျာနယ်၏ အခြားနေရာများရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များနှင့် လုပ်ဆောင်ချက်များ မူလနေရာမှာ ဆက်ရှိမည်။ ဒီအရာအကြောင်း ပါနေနိုင်သေးသည်။
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = ဂျာနယ်၏ အခြားနေရာများရှိ အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များနှင့် လုပ်ဆောင်ချက်များ မူလနေရာတွင် ဆက်ရှိမည်။ ဤအရာအကြောင်း ပါနေနိုင်သေးသည်။
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = ဂျာနယ်မှာ ၎င်း၏အသံအကြောင်း သိမ်းထားသမျှ၊ ရှိလျှင်
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = ဂျာနယ်တွင် ၎င်း၏အသံအကြောင်း သိမ်းထားသမျှ၊ ရှိလျှင်
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ဂျာနယ်မှာ ၎င်း၏အသံအကြောင်း သိမ်းထားသမျှ
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ဂျာနယ်တွင် ၎င်း၏အသံအကြောင်း သိမ်းထားသမျှ
 
 journal.window.entities.examples.first.and.second = ဥပမာ { $first_name } နှင့် { $second_name }
 
@@ -850,15 +850,15 @@ journal.window.entities.examples.names = ဥပမာ { $names }
 
 journal.window.entities.faces.chosen.alt = { $entity_name } ၏ ပရိုဖိုင်ပုံ
 
-journal.window.entities.faces.confirmed.lede = { $entity_name } အတွက် ဒီပရိုဖိုင်ပုံကို ရွေးထားသည်။
+journal.window.entities.faces.confirmed.lede = { $entity_name } အတွက် ဤပရိုဖိုင်ပုံကို ရွေးထားသည်။
 
-journal.window.entities.faces.dismissed.lede = { $entity_name } အတွက် ပရိုဖိုင်ပုံ မရွေးထားပါ။ { $entity_name } ဖြစ်နိုင်သည့် အခြားမျက်နှာများ တွေ့လာလျှင် ဒီမှာ ပေါ်လာနိုင်သည်။
+journal.window.entities.faces.dismissed.lede = { $entity_name } အတွက် ပရိုဖိုင်ပုံ မရွေးထားပါ။ { $entity_name } ဖြစ်နိုင်သည့် အခြားမျက်နှာများ တွေ့လာလျှင် ဤနေရာတွင် ပေါ်လာနိုင်သည်။
 
 journal.window.entities.faces.done.chosen = { $entity_name } အတွက် ပရိုဖိုင်ပုံ သိမ်းပြီး။
 
 journal.window.entities.faces.done.dismissed = { $entity_name } အတွက် ပရိုဖိုင်ပုံ မရှိပါ။
 
-journal.window.entities.faces.done.rejected = အိုကေ၊ ဒီပုံက { $entity_name } မဟုတ်ပါ။
+journal.window.entities.faces.done.rejected = အိုကေ၊ ဤပုံက { $entity_name } မဟုတ်ပါ။
 
 journal.window.entities.faces.face.alt = { $day } အစည်းအဝေးမှ { $entity_name } ဖြစ်နိုင်သည့် မျက်နှာ
 
@@ -874,28 +874,28 @@ journal.window.entities.faces.not.them = { $entity_name } မဟုတ်
 
 journal.window.entities.faces.photo.alt = { $day } ရက်က ဓာတ်ပုံမှ { $entity_name } ဖြစ်နိုင်သည့် ပရိုဖိုင်ပုံ
 
-journal.window.entities.faces.possible.lede = သင့်အစည်းအဝေးများမှ ဒီမျက်နှာများက { $entity_name } ဖြစ်နိုင်သည်။ တစ်ပုံကို မရွေးမချင်း မည်သည့်ပုံကိုမျှ အသုံးမပြုပါ။
+journal.window.entities.faces.possible.lede = သင့်အစည်းအဝေးများမှ ဤမျက်နှာများက { $entity_name } ဖြစ်နိုင်သည်။ တစ်ပုံကို မရွေးမချင်း မည်သည့်ပုံကိုမျှ အသုံးမပြုပါ။
 
-journal.window.entities.faces.possible.lede.photos = အစည်းအဝေးများ သို့မဟုတ် ဓာတ်ပုံများမှ ဒီပရိုဖိုင်ပုံများက { $entity_name } ဖြစ်နိုင်သည်။ တစ်ပုံကို မရွေးမချင်း မည်သည့်ပုံကိုမျှ အသုံးမပြုပါ။
+journal.window.entities.faces.possible.lede.photos = အစည်းအဝေးများ သို့မဟုတ် ဓာတ်ပုံများမှ ဤပရိုဖိုင်ပုံများက { $entity_name } ဖြစ်နိုင်သည်။ တစ်ပုံကို မရွေးမချင်း မည်သည့်ပုံကိုမျှ အသုံးမပြုပါ။
 
 journal.window.entities.faces.possible.title = { $entity_name } အတွက် ပရိုဖိုင်ပုံ ရွေး
 
-journal.window.entities.faces.suggested.title = ဒီပုံထဲကလူဟာ { $entity_name } ဖြစ်ပါသလား။
+journal.window.entities.faces.suggested.title = ဤပုံထဲရှိသူသည် { $entity_name } ဖြစ်ပါသလား။
 
 journal.window.entities.faces.unconfirmed.alt = အစည်းအဝေးတစ်ခုမှ { $entity_name } ဖြစ်နိုင်သည့် မျက်နှာ၊ အတည်မပြုရသေးပါ
 
 journal.window.entities.faces.unconfirmed.alt.photos = အစည်းအဝေး သို့မဟုတ် ဓာတ်ပုံမှ { $entity_name } ဖြစ်နိုင်သည့် ပရိုဖိုင်ပုံ၊ အတည်မပြုရသေးပါ
 
-journal.window.entities.facet.detach.confirm = { $facet_name } နှင့် { $entity_name } ၏ ဆက်စပ်မှုကို ဖြုတ်မလား။ သင့်ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
+journal.window.entities.facet.detach.confirm = { $facet_name } နှင့် { $entity_name } ၏ ဆက်စပ်မှုကို ဖြုတ်မည်လား။ သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-    *[other] { $facet_name } နှင့် မှတ်သားထားသည့် အရာ { $total } ခု၏ ဆက်စပ်မှုကို ဖြုတ်မလား။ သင့်ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
+    *[other] { $facet_name } နှင့် မှတ်သားထားသည့် အရာ { $total } ခု၏ ဆက်စပ်မှုကို ဖြုတ်မည်လား။ သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
     }
 
-journal.window.entities.facet.detach.done = { $facet_name } နှင့် ဆက်စပ်မှု ဖြုတ်ပြီး။ { $entity_name } သည် သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.entities.facet.detach.done = { $facet_name } နှင့် ဆက်စပ်မှု ဖြုတ်ပြီး။ { $entity_name } သည် သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-    *[other] { $facet_name } နှင့် မှတ်သားထားသည့် အရာ { $total } ခု၏ ဆက်စပ်မှု ဖြုတ်ပြီး။ သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+    *[other] { $facet_name } နှင့် မှတ်သားထားသည့် အရာ { $total } ခု၏ ဆက်စပ်မှု ဖြုတ်ပြီး။ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
     }
 
 journal.window.entities.facet.detach.set.none = { $facet_name } နှင့် ဆက်စပ်မှု တစ်ခုမျှ ဖြုတ်မရပါ။
@@ -905,14 +905,14 @@ journal.window.entities.facet.detach.set.part = { $total_quantity ->
     }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-    *[other] { $remaining } ခု၏ ဆက်စပ်မှု ဖြုတ်မရပါ။ ရွေးထားဆဲဖြစ်လို့ ထပ်စမ်းနိုင်သည်။
+    *[other] { $remaining } ခု၏ ဆက်စပ်မှု ဖြုတ်မရပါ။ ရွေးထားဆဲဖြစ်သဖြင့် ထပ်စမ်းနိုင်သည်။
     }
 
-journal.window.entities.facet.empty.heading = { $facet_name } ထဲမှာ ဘာမှမရှိသေးပါ။
+journal.window.entities.facet.empty.heading = { $facet_name } ထဲတွင် ဘာမှမရှိသေးပါ။
 
-journal.window.entities.facet.membership.list = { $leading_facets } နှင့် { $final_facet } ထဲမှာ
+journal.window.entities.facet.membership.list = { $leading_facets } နှင့် { $final_facet } ထဲတွင်
 
-journal.window.entities.facet.membership.single = { $facet_name } ထဲမှာ
+journal.window.entities.facet.membership.single = { $facet_name } ထဲတွင်
 
 journal.window.entities.field.label.alternative.names.akas = အခြားခေါ်အမည်များ (AKAs)
 
@@ -952,13 +952,13 @@ journal.window.entities.heading.couldn.t.load.entities = မှတ်သား�
 
 journal.window.entities.heading.that.search.couldn.t.be.run = ရှာဖွေမှု မလုပ်ဆောင်နိုင်ပါ
 
-journal.window.entities.heading.this.entity.couldn.t.be.loaded = ဒီမှတ်သားထားသည့် အရာကို ဖွင့်မရပါ
+journal.window.entities.heading.this.entity.couldn.t.be.loaded = ဤမှတ်သားထားသည့် အရာကို ဖွင့်မရပါ
 
 journal.window.entities.hide.already.absent.count = { $existing_quantity ->
     *[other] { $existing } ခု ဖျောက်ထားပြီးသား သို့မဟုတ် မရှိတော့ပါ။
     }
 
-journal.window.entities.hide.detail.action.help = { $action_start }ဖျောက်{ $action_end } { $description_start }လိုက်လျှင် ဖျောက်ထားသည့်စာရင်းထဲ ရွှေ့သွားပြီး ထိုနေရာမှ ပြန်ပြနိုင်သည်။ ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများထဲတွင် တွေ့ရှိထားသည့် အချက်များကို ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များလည်း ၎င်းတို့ကို ရယူမရတော့ပါ။{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }ဖျောက်{ $action_end }{ $description_start }လိုက်လျှင် ဖျောက်ထားသည့်စာရင်းထဲ ရွှေ့သွားပြီး ထိုနေရာမှ ပြန်ပြနိုင်သည်။ ၎င်း၏ မှတ်စုများနှင့် ကဏ္ဍများထဲတွင် တွေ့ရှိထားသည့် အချက်များကို ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များလည်း ၎င်းတို့ကို ရယူမရတော့ပါ။{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     *[other] မှတ်သားထားသည့် အရာ { $hidden } ခုကို ဖျောက်ပြီး။
@@ -969,11 +969,11 @@ journal.window.entities.hide.partial = { $remaining_quantity ->
         *[other] { $total }
         } ခုအနက် { $hidden_quantity ->
         *[other] { $hidden }
-        } ခုကို ဖျောက်ပြီး။ ကျန်တာတွေကို မဖျောက်ရသေးပါ။
+        } ခုကို ဖျောက်ပြီး။ ကျန်အရာများကို မဖျောက်ရသေးပါ။
     }
 
 journal.window.entities.hide.paused.records = { $records_quantity ->
-    *[other] သင့်ဂျာနယ်ထဲမှာ သိမ်းထားသည့် အချက်အလက် { $records } ခုကို ဖတ်မရလို့ ဖျောက်ခြင်းကို ခဏရပ်ထားသည် ({ $paths })။
+    *[other] သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည့် အချက်အလက် { $records } ခုကို ဖတ်မရသဖြင့် ဖျောက်ခြင်းကို ခဏရပ်ထားသည် ({ $paths })။
     }
 
 journal.window.entities.hide.progress = { $done_quantity ->
@@ -982,7 +982,7 @@ journal.window.entities.hide.progress = { $done_quantity ->
         } ခုအနက် { $done } ခု
     }
 
-journal.window.entities.hide.record.error = သင့်ဂျာနယ်ထဲမှာ သိမ်းထားသည့် အချက်အလက်တစ်ခုကို ဖတ်မရလို့ ဖျောက်မရပါ ({ $record_detail })။
+journal.window.entities.hide.record.error = သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည့် အချက်အလက်တစ်ခုကို ဖတ်မရသဖြင့် ဖျောက်မရပါ ({ $record_detail })။
 
 journal.window.entities.hide.selection.count = { $selected_quantity ->
     *[other] { $selected } ခု ဖျောက်
@@ -999,7 +999,7 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-    *[other] ပြန်ရုပ်သိမ်းလျှင် ကဏ္ဍများအပါအဝင် မူလအတိုင်း ပြန်ထားမည်။ လိုချင်သည့်အချိန်မှာ ဖျောက်ထားသည့်စာရင်းမှလည်း ရှာနိုင်သည်။
+    *[other] ပြန်ရုပ်သိမ်းလျှင် ကဏ္ဍများအပါအဝင် မူလအတိုင်း ပြန်ထားမည်။ လိုချင်သည့်အချိန်တွင် ဖျောက်ထားသည့်စာရင်းမှလည်း ရှာနိုင်သည်။
     }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -1007,7 +1007,7 @@ journal.window.entities.hide.undo.partial = { $failed_quantity ->
         *[other] { $total }
         } ခုအနက် { $restored_quantity ->
         *[other] { $restored }
-        } ခု ပြန်ထားပြီး။ { $failed } ခုကို ပြန်ထားမရပါ။ ဖျောက်ထားသည့်စာရင်းမှာ ရှိနေသေးသည်။
+        } ခု ပြန်ထားပြီး။ { $failed } ခုကို ပြန်ထားမရပါ။ ဖျောက်ထားသည့်စာရင်းတွင် ရှိနေသေးသည်။
     }
 
 journal.window.entities.hide.undo.progress = { $restored_quantity ->
@@ -1017,28 +1017,28 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-    *[other] သင့်ဂျာနယ်ထဲမှာ သိမ်းထားသည့် အချက်အလက် { $records } ခု ဖတ်မရလို့ ပြန်ပေါ်လာသည့်အခါ ကဏ္ဍအားလုံး မပါလာနိုင်ပါ ({ $paths })။
+    *[other] သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည့် အချက်အလက် { $records } ခု ဖတ်မရသဖြင့် ပြန်ပေါ်လာသည့်အခါ ကဏ္ဍအားလုံး မပါလာနိုင်ပါ ({ $paths })။
     }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
-    *[other] သင့်ဂျာနယ်ထဲမှာ သိမ်းထားသည့် အချက်အလက် { $records } ခု ဖတ်မရလို့ ပြန်ပေါ်လာသည့် အရာတချို့မှာ ကဏ္ဍအားလုံး မပါလာနိုင်ပါ ({ $paths })။
+    *[other] သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည့် အချက်အလက် { $records } ခု ဖတ်မရသဖြင့် ပြန်ပေါ်လာသည့် အရာအချို့တွင် ကဏ္ဍအားလုံး မပါလာနိုင်ပါ ({ $paths })။
     }
 
 journal.window.entities.hide.undo.stopped = { $restored_quantity ->
     *[other] { $total_quantity ->
         *[other] { $total }
-        } ခုအနက် { $restored } ခု ပြန်ထားပြီးမှ ပြန်ရုပ်သိမ်းမှု ရပ်သွားသည်။ ကျန်တာတွေ ဖျောက်ထားသည့်စာရင်းမှာ ရှိနေသေးသည်။
+        } ခုအနက် { $restored } ခု ပြန်ထားပြီးမှ ပြန်ရုပ်သိမ်းမှု ရပ်သွားသည်။ ကျန်အရာများ ဖျောက်ထားသည့်စာရင်းတွင် ရှိနေသေးသည်။
     }
 
 journal.window.entities.link.label.back.to.entities = ← မှတ်သားထားသည့် အရာများဆီ ပြန်သွား
 
 journal.window.entities.link.label.edit = ပြင်
 
-journal.window.entities.link.label.in.all.facets = ကဏ္ဍအားလုံးထဲမှာ →
+journal.window.entities.link.label.in.all.facets = ကဏ္ဍအားလုံးထဲတွင် →
 
 journal.window.entities.list.heading.facet = { $facet_name } ထဲမှ မှတ်သားထားသည့် အရာများ
 
-journal.window.entities.list.last.mentioned.short.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် − { $day }
+journal.window.entities.list.last.mentioned.short.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် — { $day }
 
 journal.window.entities.list.page.range = { $total } ခုအနက် { $first }–{ $last }
 
@@ -1068,7 +1068,7 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
     *[other] { $selected } ခု ပေါင်းစည်း
     }
 
-journal.window.entities.merge.evidence.meeting.photos = အစည်းအဝေး ဓာတ်ပုံများအရ ဒီလူများက တစ်ဦးတည်း ဖြစ်နိုင်သည်။
+journal.window.entities.merge.evidence.meeting.photos = အစည်းအဝေး ဓာတ်ပုံများအရ ဤလူများက တစ်ဦးတည်း ဖြစ်နိုင်သည်။
 
 journal.window.entities.merge.evidence.name.variant = အမည် ဆင်တူသည်
 
@@ -1085,7 +1085,7 @@ journal.window.entities.merge.keep.partial = { $failed_quantity ->
         *[other] { $total } တွဲ
         } အနက် { $processed_quantity ->
         *[other] { $processed }
-        } တွဲကို သီးခြားစီ ထားပြီး။ { $failed } တွဲ စာရင်းမှာ ရှိနေသေးသည်။
+        } တွဲကို သီးခြားစီ ထားပြီး။ { $failed } တွဲ စာရင်းတွင် ရှိနေသေးသည်။
     }
 
 journal.window.entities.merge.keep.selection = { $selected_quantity ->
@@ -1105,11 +1105,11 @@ journal.window.entities.merge.merge.partial = { $failed_quantity ->
     }
 
 journal.window.entities.merge.pair.confirm.aria = { $pairs_quantity ->
-    *[other] { $pairs } တွဲ ပေါင်းစည်းမလား။
+    *[other] { $pairs } တွဲ ပေါင်းစည်းမည်လား။
     }
 
 journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
-    *[other] { $pairs } တွဲ ပေါင်းစည်းမလား။
+    *[other] { $pairs } တွဲ ပေါင်းစည်းမည်လား။
     }
 
 journal.window.entities.merge.preview.direction = { $source_name } ကို { $target_name } ထဲ ပေါင်းစည်းမည်
@@ -1127,7 +1127,7 @@ journal.window.entities.merge.progress.initial = { $total_quantity ->
     }
 
 journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
-    *[other] နောက်ထပ် { $pairs } တွဲကို ပေါင်းစည်းခြင်းမရှိဘဲ စာရင်းမှ ဖယ်မည်။ တစ်တွဲစီမှာ အထက်က ပေါင်းစည်းရာတွင် ပါသွားသည့် မှတ်သားထားသည့် အရာတစ်ခုစီ ပါဝင်သည်။
+    *[other] နောက်ထပ် { $pairs } တွဲကို ပေါင်းစည်းခြင်းမရှိဘဲ စာရင်းမှ ဖယ်မည်။ တစ်တွဲစီတွင် အထက်တွင် ပေါင်းစည်းရာ၌ ပါသွားသည့် မှတ်သားထားသည့် အရာတစ်ခုစီ ပါဝင်သည်။
     }
 
 journal.window.entities.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
@@ -1138,11 +1138,11 @@ journal.window.entities.message.it.may.already.be.in.the = အမှိုက်
 
 journal.window.entities.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.entities.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.entities.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.entities.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.entities.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.entities.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.entities.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.entities.message.they.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
@@ -1152,7 +1152,7 @@ journal.window.entities.message.they.may.already.be.in.the = အမှိုက�
 
 journal.window.entities.message.they.re.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.entities.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.entities.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
 journal.window.entities.notes.count = { $notes_quantity ->
     *[other] မှတ်စု { $notes } ခု
@@ -1176,7 +1176,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
     *[other] အခိုက်အတန့် { $count } ခု
     }
 
-journal.window.entities.observation.latest.day = နောက်ဆုံးရက် − { $day }
+journal.window.entities.observation.latest.day = နောက်ဆုံးရက် — { $day }
 
 journal.window.entities.observation.none.with.entity = { $entity_name } နှင့် ပတ်သက်ပြီး ဘာမှမရှိသေးပါ။
 
@@ -1192,7 +1192,7 @@ journal.window.entities.response.alias.conflict.rename = အခြားခေ�
 
 journal.window.entities.response.ambiguity.dismiss.status = { $ambiguity_status } အခြေအနေဖြစ်နေသည့် မသေချာသော ကိုက်ညီချက်ကို ပိတ်မရပါ။
 
-journal.window.entities.response.ambiguity.file.corrupt = မသေချာသော ကိုက်ညီချက်ဖိုင် { $file_path } ထဲမှာ ပျက်စီးနေသည့် အတန်းတစ်ခု ပါသည်။
+journal.window.entities.response.ambiguity.file.corrupt = မသေချာသော ကိုက်ညီချက်ဖိုင် { $file_path } ထဲတွင် ပျက်စီးနေသည့် အချက်အလက်တစ်ကြောင်း ပါသည်။
 
 journal.window.entities.response.candidate.facet.already.exists = ကဏ္ဍ "{ $facet }" ရှိပြီးသား ဖြစ်သည်
 
@@ -1218,7 +1218,7 @@ journal.window.entities.response.candidate.status.dismiss = အခြေအန�
 
 journal.window.entities.response.candidate.status.preview = အခြေအနေ{ $slot1 }{ $status } ဖြစ်နေသည့် ရွေးစရာကို အစမ်းကြည့်မရပါ
 
-journal.window.entities.response.delete.refusal.ambiguities.unreadable = ဂျာနယ်ထဲက မသေချာသော ကိုက်ညီချက်များကို ဖတ်မရပါ
+journal.window.entities.response.delete.refusal.ambiguities.unreadable = ဂျာနယ်ထဲမှ မသေချာသော ကိုက်ညီချက်များကို ဖတ်မရပါ
 
 journal.window.entities.response.delete.refusal.bad.request = ထိုဖျက်ရန် တောင်းဆိုချက်ကို ဖတ်မရပါ
 
@@ -1226,13 +1226,13 @@ journal.window.entities.response.delete.refusal.busy = ဂျာနယ် အလ
 
 journal.window.entities.response.delete.refusal.failed = ဂျာနယ်က အမှိုက်ပုံးထဲ ရွှေ့မရပါ
 
-journal.window.entities.response.delete.refusal.gone = ထိုမှတ်သားထားသည့် အရာက ဂျာနယ်ထဲမှာ မရှိပါ
+journal.window.entities.response.delete.refusal.gone = ထိုမှတ်သားထားသည့် အရာက ဂျာနယ်ထဲတွင် မရှိပါ
 
 journal.window.entities.response.delete.refusal.link.unreadable = ကဏ္ဍဆက်စပ်မှုတစ်ခုကို ဖတ်မရပါ
 
 journal.window.entities.response.delete.refusal.principal = ကိုယ်တိုင်ကို ဖျက်မရပါ
 
-journal.window.entities.response.delete.refusal.record.damaged = ဂျာနယ်မှာ ဖျက်ထားသည့် မှတ်သားထားသည့် အရာများစာရင်းကို အပ်ဒိတ်လုပ်မရပါ
+journal.window.entities.response.delete.refusal.record.damaged = ဂျာနယ်တွင် ဖျက်ထားသည့် မှတ်သားထားသည့် အရာများစာရင်းကို အပ်ဒိတ်လုပ်မရပါ
 
 journal.window.entities.response.detail.access.denied = ဝင်ရောက်အသုံးပြုခွင့် မရှိပါ
 
@@ -1258,7 +1258,7 @@ journal.window.entities.response.detail.batch.unblock.failed = တစ်စု�
 
 journal.window.entities.response.detail.body.is.not.valid.json = အဓိကစာသားက တရားဝင် { $slot1 } မဟုတ်ပါ
 
-journal.window.entities.response.detail.body.must.be.a.json.object = တောင်းဆိုချက်ကို { $slot1 } အရာဝတ္ထု ပုံစံဖြင့် ပေးရမည်
+journal.window.entities.response.detail.body.must.be.a.json.object = တောင်းဆိုချက်ကို { $slot1 } object ပုံစံဖြင့် ပေးရမည်
 
 journal.window.entities.response.detail.candidate.read.failed = ရွေးစရာကို ဖတ်မရပါ
 
@@ -1282,19 +1282,19 @@ journal.window.entities.response.detail.detected.entity.update.failed = တွ�
 
 journal.window.entities.response.detail.detected.read.failed = တွေ့ရှိချက်ကို ဖတ်မရပါ
 
-journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = ဘယ်အမည်များ ဖျောက်ထားသလဲဆိုတာ ဖတ်မရသဖြင့် တွေ့ရှိချက်များကို ဒီမှာ ပြမရပါ
+journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = မည်သည့်အမည်များ ဖျောက်ထားသည်ကို ဖတ်မရသဖြင့် တွေ့ရှိချက်များကို ဤနေရာတွင် ပြမရပါ
 
 journal.window.entities.response.detail.entity.alias.update.failed = မှတ်သားထားသည့် အရာ၏ အခြားခေါ်အမည်ကို အပ်ဒိတ်လုပ်မရပါ
 
 journal.window.entities.response.detail.entity.already.exists = မှတ်သားထားသည့် အရာ ရှိပြီးသား ဖြစ်သည်
 
-journal.window.entities.response.detail.entity.already.exists.in.destination.facet.use.merge.to = မှတ်သားထားသည့် အရာက ရွှေ့မည့် ကဏ္ဍထဲမှာ ရှိပြီးသား ဖြစ်သည်။ ပေါင်းစည်းရန် { $slot1 } ကို သုံးပါ။
+journal.window.entities.response.detail.entity.already.exists.in.destination.facet.use.merge.to = မှတ်သားထားသည့် အရာသည် ရွှေ့မည့် ကဏ္ဍတွင် ရှိပြီးသား ဖြစ်သည်။ ပေါင်းရန် { $slot1 } သုံးပါ။
 
 journal.window.entities.response.detail.entity.busy = မှတ်သားထားသည့် အရာကို အခြားလုပ်ဆောင်မှုက ပြောင်းနေသည်
 
 journal.window.entities.response.detail.entity.create.failed = မှတ်သားထားသည့် အရာကို ဖန်တီးမရပါ
 
-journal.window.entities.response.detail.entity.data.directory.not.found.in.source.facet = မူလကဏ္ဍထဲမှာ မှတ်သားထားသည့် အရာ၏ ဒေတာဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ။
+journal.window.entities.response.detail.entity.data.directory.not.found.in.source.facet = မူလကဏ္ဍထဲတွင် မှတ်သားထားသည့် အရာ၏ ဒေတာဖိုင်လမ်းညွှန်ကို ရှာမတွေ့ပါ။
 
 journal.window.entities.response.detail.entity.description.update.failed = မှတ်သားထားသည့် အရာ၏ ဖော်ပြချက်ကို အပ်ဒိတ်လုပ်မရပါ
 
@@ -1312,7 +1312,7 @@ journal.window.entities.response.detail.entity.name.is.invalid = မှတ်သ
 
 journal.window.entities.response.detail.entity.not.found = မှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ
 
-journal.window.entities.response.detail.entity.not.found.in.facet = ကဏ္ဍထဲမှာ မှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ
+journal.window.entities.response.detail.entity.not.found.in.facet = ကဏ္ဍထဲတွင် မှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ
 
 journal.window.entities.response.detail.entity.not.found.variant2 = မှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ
 
@@ -1322,13 +1322,13 @@ journal.window.entities.response.detail.entity.restore.failed = မှတ်သ�
 
 journal.window.entities.response.detail.entity.search.index.is.busy = မှတ်သားထားသည့် အရာများ၏ ရှာဖွေမှုအညွှန်း အလုပ်များနေသည်
 
-journal.window.entities.response.detail.entity.search.index.is.stale = မှတ်သားထားသည့် အရာများ၏ ရှာဖွေမှုအညွှန်း အခြေအနေဟောင်း ဖြစ်နေသည်
+journal.window.entities.response.detail.entity.search.index.is.stale = မှတ်သားထားသည့် အရာများ၏ ရှာဖွေအညွှန်း ဟောင်းနေသည်
 
 journal.window.entities.response.detail.entity.search.index.is.unavailable = မှတ်သားထားသည့် အရာများ၏ ရှာဖွေမှုအညွှန်း မရနိုင်ပါ
 
 journal.window.entities.response.detail.entity.update.failed = မှတ်သားထားသည့် အရာကို အပ်ဒိတ်လုပ်မရပါ
 
-journal.window.entities.response.detail.entity.with.this.name.already.exists.in.facet = ဒီအမည်နှင့် မှတ်သားထားသည့် အရာ ကဏ္ဍထဲမှာ ရှိပြီးသား ဖြစ်သည်
+journal.window.entities.response.detail.entity.with.this.name.already.exists.in.facet = ဤအမည်နှင့် မှတ်သားထားသည့် အရာ ကဏ္ဍထဲတွင် ရှိပြီးသား ဖြစ်သည်
 
 journal.window.entities.response.detail.evidence.is.required = evidence လိုအပ်သည်
 
@@ -1350,13 +1350,13 @@ journal.window.entities.response.detail.hidden.must.be.include.exclude.or.only =
 
 journal.window.entities.response.detail.history.read.failed = မှတ်တမ်းကို ဖတ်မရပါ
 
-journal.window.entities.response.detail.history.version.was.not.found = မှတ်တမ်းထဲက ဗားရှင်းကို ရှာမတွေ့ပါ
+journal.window.entities.response.detail.history.version.was.not.found = မှတ်တမ်းထဲမှ ဗားရှင်းကို ရှာမတွေ့ပါ
 
 journal.window.entities.response.detail.ids.elements.must.be.strings = ids ထဲမှ တန်ဖိုးများက စာသား ဖြစ်ရမည်
 
 journal.window.entities.response.detail.ids.is.required = ids လိုအပ်သည်
 
-journal.window.entities.response.detail.ids.must.be.an.array = ids သည် အာရေး ဖြစ်ရမည်
+journal.window.entities.response.detail.ids.must.be.an.array = ids သည် array ဖြစ်ရမည်
 
 journal.window.entities.response.detail.index.plate.task.failed = အညွှန်းပြား အလုပ် မအောင်မြင်ပါ
 
@@ -1374,15 +1374,15 @@ journal.window.entities.response.detail.limit.must.be.an.integer = limit သည�
 
 journal.window.entities.response.detail.member.ids.is.required = { $slot1 } လိုအပ်သည်
 
-journal.window.entities.response.detail.member.ids.must.contain.only.strings = { $slot1 } ထဲမှာ စာသားများသာ ပါရမည်
+journal.window.entities.response.detail.member.ids.must.contain.only.strings = { $slot1 } ထဲတွင် စာသားများသာ ပါရမည်
 
-journal.window.entities.response.detail.member.ids.must.not.be.empty = { $slot1 } ထဲမှာ အနည်းဆုံး တစ်ခု ပါရမည်
+journal.window.entities.response.detail.member.ids.must.not.be.empty = { $slot1 } ထဲတွင် အနည်းဆုံး တစ်ခု ပါရမည်
 
 journal.window.entities.response.detail.merge.candidate.accept.failed = ပေါင်းစည်းရန် ရွေးစရာကို လက်ခံမရပါ
 
 journal.window.entities.response.detail.merge.candidate.dismiss.failed = ပေါင်းစည်းရန် ရွေးစရာကို ပိတ်မရပါ
 
-journal.window.entities.response.detail.merge.candidate.record.failed = ပေါင်းစည်းရန် ရွေးစရာကို မှတ်တမ်းတင်မရပါ
+journal.window.entities.response.detail.merge.candidate.record.failed = ပေါင်းစည်းရန် ရွေးစရာကို သိမ်းဆည်းမရပါ
 
 journal.window.entities.response.detail.merge.commit.failed = ပေါင်းစည်းမည့်ပုံကို အတည်ပြုမရပါ
 
@@ -1394,7 +1394,7 @@ journal.window.entities.response.detail.name.is.required = name လိုအပ�
 
 journal.window.entities.response.detail.no.data.provided = ဒေတာ မပေးထားပါ
 
-journal.window.entities.response.detail.observation.content.cannot.be.empty = တွေ့ရှိချက် အကြောင်းအရာမှာ အနည်းဆုံး တစ်ခုခု ပါရမည်
+journal.window.entities.response.detail.observation.content.cannot.be.empty = တွေ့ရှိချက် အကြောင်းအရာတွင် အနည်းဆုံး တစ်ခုခု ပါရမည်
 
 journal.window.entities.response.detail.observation.entity.lookup.failed = တွေ့ရှိချက်နှင့် ဆိုင်သော မှတ်သားထားသည့် အရာကို ရှာမရပါ
 
@@ -1408,9 +1408,9 @@ journal.window.entities.response.detail.operation.is.required = operation လိ
 
 journal.window.entities.response.detail.operation.must.be.a.string = operation သည် စာသား ဖြစ်ရမည်
 
-journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = မှတ်တမ်းထဲမှာ ရွေးထားသည့် မှတ်သားထားသည့် အရာက ဒီကဏ္ဍထဲမှာ မရှိပါ
+journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = မှတ်တမ်းထဲတွင် ရွေးထားသည့် မှတ်သားထားသည့် အရာက ဤကဏ္ဍထဲတွင် မရှိပါ
 
-journal.window.entities.response.detail.recorded.entity.choice.is.hidden = မှတ်တမ်းထဲမှာ ရွေးထားသည့် မှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်
+journal.window.entities.response.detail.recorded.entity.choice.is.hidden = မှတ်တမ်းထဲတွင် ရွေးထားသည့် မှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်
 
 journal.window.entities.response.detail.request.body.could.not.be.read = တောင်းဆိုချက်၏ အဓိကစာသားကို ဖတ်မရပါ
 
@@ -1448,11 +1448,11 @@ journal.window.entities.response.detail.target.slug.is.required = { $slot1 } လ
 
 journal.window.entities.response.detail.the.name.couldn.t.be.changed.so.nothing.changed = အမည် ပြောင်းမရသဖြင့် ဘာမှ မပြောင်းလဲပါ
 
-journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = ဒီကဏ္ဍထဲ ဖျောက်ထားသည့် အမည်များကို ဖတ်မရသဖြင့် ဘာမှ မပြောင်းလဲပါ
+journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = ဤကဏ္ဍထဲ ဖျောက်ထားသည့် အမည်များကို ဖတ်မရသဖြင့် ဘာမှ မပြောင်းလဲပါ
 
-journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = ဒီမှတ်သားထားသည့် အရာကို ဖျောက်ထားသဖြင့် ပြန်မပြမချင်း အမည်များကို ပြောင်းမရပါ
+journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = ဤမှတ်သားထားသည့် အရာကို ဖျောက်ထားသဖြင့် ပြန်မပြမချင်း အမည်များကို ပြောင်းမရပါ
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = ဒီမှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်။ မှတ်သားထားသည့် အရာများ အက်ပ်ထဲမှာ အရင် ပြန်ပြပါ။
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = ဤမှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်။ မှတ်သားထားသည့် အရာများ အက်ပ်ထဲတွင် ယခင် ပြန်ပြပါ။
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } လိုအပ်သည်
 
@@ -1472,13 +1472,13 @@ journal.window.entities.response.entity.missing = မှတ်သားထား
 
 journal.window.entities.response.entity.type.invalid = မှတ်သားထားသည့် အရာအမျိုးအစား { $entity_type } မမှန်ပါ
 
-journal.window.entities.response.entity.type.invalid.query = မှတ်သားထားသည့် အရာအမျိုးအစား မမှန်ပါ − { $entity_type }
+journal.window.entities.response.entity.type.invalid.query = မှတ်သားထားသည့် အရာအမျိုးအစား မမှန်ပါ — { $entity_type }
 
 journal.window.entities.response.entity.type.invalid.write = မှတ်သားထားသည့် အရာအမျိုးအစား "{ $entity_type }" မမှန်ပါ
 
-journal.window.entities.response.facet.entity.missing = "{ $entity_name }" က ဒီကဏ္ဍထဲမှာ မရှိပါ။ ဒီမှာ အရင်ထည့်ပြီးမှ ၎င်းနှင့်ပတ်သက်သည့် မှတ်စုများ ထည့်ပါ။
+journal.window.entities.response.facet.entity.missing = "{ $entity_name }" က ဤကဏ္ဍထဲတွင် မရှိပါ။ ဤနေရာတွင် ဦးစွာထည့်ပြီးမှ ၎င်းနှင့်ပတ်သက်သည့် မှတ်စုများ ထည့်ပါ။
 
-journal.window.entities.response.ids.count.invalid = ID အရေအတွက် မမှန်ပါ − { $id_count }
+journal.window.entities.response.ids.count.invalid = ID အရေအတွက် မမှန်ပါ — { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = နှစ်ခုလုံးကို သင်ဖြစ်ကြောင်း မှတ်ထားသဖြင့် ပေါင်းစည်းမရပါ။
 
@@ -1488,25 +1488,25 @@ journal.window.entities.response.merge.refusal.principal.type = သင့်က�
 
 journal.window.entities.response.merge.refusal.same.entity = မူလနှင့် ပစ်မှတ်သည် မတူသော မှတ်သားထားသည့် အရာများ ဖြစ်ရမည်။
 
-journal.window.entities.response.merge.refusal.source.hidden = ဖျောက်ထားသည့် အရာကို ပေါင်းစည်းမရပါ။ အရင် ပြန်ပြပါ။
+journal.window.entities.response.merge.refusal.source.hidden = ဖျောက်ထားသည့် အရာကို ပေါင်းစည်းမရပါ။ ယခင် ပြန်ပြပါ။
 
-journal.window.entities.response.merge.refusal.source.missing = မူလမှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ −{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.source.missing = မူလမှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ —{ $slot1 }{ $id }
 
-journal.window.entities.response.merge.refusal.target.hidden = ဖျောက်ထားသည့် အရာထဲ ပေါင်းစည်းမရပါ။ အရင် ပြန်ပြပါ။
+journal.window.entities.response.merge.refusal.target.hidden = ဖျောက်ထားသည့် အရာထဲ ပေါင်းစည်းမရပါ။ ယခင် ပြန်ပြပါ။
 
-journal.window.entities.response.merge.refusal.target.missing = ပစ်မှတ်မှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ −{ $slot1 }{ $id }
+journal.window.entities.response.merge.refusal.target.missing = ပစ်မှတ်မှတ်သားထားသည့် အရာကို ရှာမတွေ့ပါ —{ $slot1 }{ $id }
 
-journal.window.entities.response.merge.repair = ဒီပေါင်းစည်းမှုကို ပြုပြင်ရန် စနစ်တာဝန်ခံထံ ဆက်သွယ်ပါ။
+journal.window.entities.response.merge.repair = ဤပေါင်းစည်းမှုကို ပြုပြင်ရန် စနစ်လည်ပတ်သူထံ ဆက်သွယ်ပါ။
 
 journal.window.entities.response.operation.already.undone = လုပ်ဆောင်မှု { $operation_id } ကို ပြန်ရုပ်သိမ်းပြီးသားဖြစ်သည်
 
-journal.window.entities.response.operation.id.invalid = လုပ်ဆောင်မှု ID မမှန်ပါ − { $operation_id }
+journal.window.entities.response.operation.id.invalid = လုပ်ဆောင်မှု ID မမှန်ပါ — { $operation_id }
 
-journal.window.entities.response.operation.limit.invalid = ကန့်သတ်ချက် မမှန်ပါ − { $limit }
+journal.window.entities.response.operation.limit.invalid = ကန့်သတ်ချက် မမှန်ပါ — { $limit }
 
 journal.window.entities.response.photo.entity.not.found = ထိုသူကို ရှာမတွေ့ပါ။
 
-journal.window.entities.response.photo.face.action.changed = စာမျက်နှာဖွင့်ပြီးနောက် ဒီအချက် ပြောင်းသွားသည်။ စာမျက်နှာကို အသစ်ပြန်တင်ပါ။
+journal.window.entities.response.photo.face.action.changed = စာမျက်နှာဖွင့်ပြီးနောက် ဤအချက် ပြောင်းသွားသည်။ စာမျက်နှာကို အသစ်ပြန်တင်ပါ။
 
 journal.window.entities.response.photo.face.not.found = ထိုဓာတ်ပုံကို ရယူမရတော့ပါ။
 
@@ -1520,7 +1520,7 @@ journal.window.entities.response.photo.faces.read.failed = ထိုဓာတ်
 
 journal.window.entities.response.photo.request.invalid = ထိုဓာတ်ပုံ တောင်းဆိုချက်ကို ဖတ်မရပါ။
 
-journal.window.entities.response.principal.protected = ဒီလုပ်ဆောင်မှု မသက်ရောက်အောင် ပင်မမှတ်သားထားသည့် အရာကို ကာကွယ်ထားသည် − { $entity_id }
+journal.window.entities.response.principal.protected = ဤလုပ်ဆောင်မှု မသက်ရောက်အောင် ပင်မမှတ်သားထားသည့် အရာကို ကာကွယ်ထားသည် — { $entity_id }
 
 journal.window.entities.response.query.integer.bounded = { $parameter_name } သည် 0 နှင့် { $maximum } ကြား ဖြစ်ရမည်
 
@@ -1543,7 +1543,7 @@ journal.window.entities.search.finding.type.and.names = "{ $query }" နှင�
 journal.window.entities.search.none.match = "{ $query }" နှင့် ကိုက်ညီသော မှတ်သားထားသည့် အရာ မရှိပါ။
 
 journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
-    *[other] မှတ်သားထားသည့် အရာ { $total } ခုမှာ ရှာဖွေ
+    *[other] မှတ်သားထားသည့် အရာ { $total } ခုတွင် ရှာဖွေ
     }
 
 journal.window.entities.section.heading.detach = ဆက်စပ်မှု ဖြုတ်
@@ -1562,13 +1562,13 @@ journal.window.entities.text.loading = ဖွင့်နေသည်…
 
 journal.window.entities.text.loading.entities = မှတ်သားထားသည့် အရာများ ဖွင့်နေသည်…
 
-journal.window.entities.text.undo.stopped.before.putting.any.back = တစ်ခုမျှ ပြန်မပြမီ ပြန်ရုပ်သိမ်းမှု ရပ်သွားသည်။ ဖျောက်ထားသည့်စာရင်းမှာ ရှိနေသေးသည်။
+journal.window.entities.text.undo.stopped.before.putting.any.back = တစ်ခုမျှ ပြန်မပြမီ ပြန်ရုပ်သိမ်းမှု ရပ်သွားသည်။ ဖျောက်ထားသည့်စာရင်းတွင် ရှိနေသေးသည်။
 
 journal.window.entities.tidy.duplicate.count = { $pairs_quantity ->
     *[other] ထပ်နေသည့်အရာ ဖြစ်နိုင်ခြေ { $pairs } တွဲ
     }
 
-journal.window.entities.tidy.group.load.error = ဒီအုပ်စုကို ဖွင့်မရပါ။
+journal.window.entities.tidy.group.load.error = ဤအုပ်စုကို ဖွင့်မရပါ။
 
 journal.window.entities.tidy.id.count = { $entities_quantity ->
     *[other] ID နှင့် တူနေသည် { $entities } ခု
@@ -1582,9 +1582,9 @@ journal.window.entities.title.couldn.t.move.those.to.the = ထိုအရာမ
 
 journal.window.entities.title.couldn.t.recover.those = ထိုအရာများကို ပြန်လည်ရယူ၍မရပါ
 
-journal.window.entities.title.delete.this.entity = ဒီမှတ်သားထားသည့် အရာကို ဖျက်မလား။
+journal.window.entities.title.delete.this.entity = ဤမှတ်သားထားသည့် အရာကို ဖျက်မည်လား။
 
-journal.window.entities.title.erase.this.entity.now = ဒီမှတ်သားထားသည့် အရာကို အခု အပြီးဖျက်မလား။
+journal.window.entities.title.erase.this.entity.now = ဤမှတ်သားထားသည့် အရာကို ယခု အပြီးဖျက်မည်လား။
 
 journal.window.entities.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
@@ -1594,31 +1594,31 @@ journal.window.entities.tooltip.add.to.facet = ကဏ္ဍထဲ ထည့်
 
 journal.window.entities.tooltip.cannot.hide.yourself = ကိုယ်တိုင်ကို ဖျောက်မရပါ
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = မှတ်သားထားသည့် အရာကို ဖျောက်ပြီး ဒီကဏ္ဍနှင့် ဆက်စပ်မှု ဖြုတ်ထားသည်
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = မှတ်သားထားသည့် အရာကို ဖျောက်ပြီး ဤကဏ္ဍနှင့် ဆက်စပ်မှု ဖြုတ်ထားသည်
 
-journal.window.entities.tooltip.entity.type = အမျိုးအစား − { $entity_type }
+journal.window.entities.tooltip.entity.type = အမျိုးအစား — { $entity_type }
 
-journal.window.entities.tooltip.facet.name = ကဏ္ဍ − { $facet_name }
+journal.window.entities.tooltip.facet.name = ကဏ္ဍ — { $facet_name }
 
 journal.window.entities.tooltip.has.voiceprint = အသံလက္ခဏာ ရှိသည်
 
-journal.window.entities.tooltip.last.mentioned.full.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် − { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် — { $day }
 
-journal.window.entities.tooltip.last.mentioned.short.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် − { $day }
+journal.window.entities.tooltip.last.mentioned.short.day = နောက်ဆုံး ထည့်ပြောခဲ့ချိန် — { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-    *[other] ထည့်ပြောထားသည် { $mentions } ရက် − ပြီးခဲ့သည့် ရက် 30 အတွင်း တွေ့ရှိခဲ့သည့် ရက်အရေအတွက်
+    *[other] ထည့်ပြောထားသည် { $mentions } ရက် — ပြီးခဲ့သည့် ရက် 30 အတွင်း တွေ့ရှိခဲ့သည့် ရက်အရေအတွက်
     }
 
-journal.window.entities.tooltip.this.entity.is.hidden = ဒီမှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်
+journal.window.entities.tooltip.this.entity.is.hidden = ဤမှတ်သားထားသည့် အရာကို ဖျောက်ထားသည်
 
-journal.window.entities.tooltip.this.is.you = ဒါ သင်ပါ
+journal.window.entities.tooltip.this.is.you = ဤသူသည် သင်ဖြစ်သည်
 
-journal.window.entities.tooltip.this.is.your.entity.in.this = ဒီကဏ္ဍထဲမှာ သင့်ကို ကိုယ်စားပြုသည့် မှတ်သားထားသည့် အရာ
+journal.window.entities.tooltip.this.is.your.entity.in.this = ဤကဏ္ဍထဲတွင် သင့်ကို ကိုယ်စားပြုသည့် မှတ်သားထားသည့် အရာ
 
-journal.window.entities.tooltip.unhide.this.entity = ဒီမှတ်သားထားသည့် အရာကို ပြန်ပြ
+journal.window.entities.tooltip.unhide.this.entity = ဤမှတ်သားထားသည့် အရာကို ပြန်ပြ
 
-journal.window.entities.tooltip.view.in.facet = { $facet_name } ထဲမှာ ကြည့်ရန် နှိပ်ပါ
+journal.window.entities.tooltip.view.in.facet = { $facet_name } ထဲတွင် ကြည့်ရန် နှိပ်ပါ
 
 journal.window.entities.trust.history.change = { $previous_identity } → { $updated_identity }
 
@@ -1626,26 +1626,26 @@ journal.window.entities.trust.history.event = { $event_kind } · { $event_time }
 
 journal.window.entities.trust.history.suggested.by = { $agent_name } က အကြံပြုခဲ့သည်
 
-journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · အခြားခေါ်အမည် − { $aliases }
+journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · အခြားခေါ်အမည် — { $aliases }
 
 journal.window.entities.trust.merge.action.named = "{ $target_name }" ထဲ ပေါင်းစည်း
 
 journal.window.entities.trust.merge.cancel = သီးခြားစီ ထား
 
-journal.window.entities.trust.merge.confirm = { $source_name } ကို { $target_name } ထဲ ပေါင်းစည်းမလား။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
+journal.window.entities.trust.merge.confirm = { $source_name } ကို { $target_name } ထဲ ပေါင်းစည်းမည်လား။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
-journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" ကို "{ $target_name }" ထဲ ပေါင်းစည်းမလား။ ပြန်ရုပ်သိမ်းမရပါ။ "{ $target_name }" က အမည်အဖြစ် ကျန်မည်။ မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများကို "{ $target_name }" အောက်မှာ ပေါင်းထားပြီး "{ $source_name }" ကို အခြားခေါ်အမည်အဖြစ် ဆက်ထားမည်။
+journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }" ကို "{ $target_name }" ထဲ ပေါင်းစည်းမည်လား။ ပြန်ရုပ်သိမ်းမရပါ။ "{ $target_name }" က အမည်အဖြစ် ကျန်မည်။ မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများကို "{ $target_name }" အောက်တွင် ပေါင်းထားပြီး "{ $source_name }" ကို အခြားခေါ်အမည်အဖြစ် ဆက်ထားမည်။
 
-journal.window.entities.trust.merge.preview.also.joins = မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများကို "{ $target_name }" အောက်မှာ ပေါင်းထားပြီး "{ $source_name }" ကို အခြားခေါ်အမည်အဖြစ် ဆက်ထားမည်။
+journal.window.entities.trust.merge.preview.also.joins = မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများကို "{ $target_name }" အောက်တွင် ပေါင်းထားပြီး "{ $source_name }" ကို အခြားခေါ်အမည်အဖြစ် ဆက်ထားမည်။
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
-    *[other] ထည့်မည့် အသံနမူနာ − { $voice_samples } · ပေါင်းစည်းပြီးနောက် နမူနာစုစုပေါင်း − { $voice_total_quantity ->
+    *[other] ထည့်မည့် အသံနမူနာ — { $voice_samples } · ပေါင်းစည်းပြီးနောက် နမူနာစုစုပေါင်း — { $voice_total_quantity ->
         *[other] { $voice_total }
-        } · ပေါင်းစည်းမည့်အမည်အောက်မှ မှတ်စု − { $notes_quantity ->
+        } · ပေါင်းစည်းမည့်အမည်အောက်မှ မှတ်စု — { $notes_quantity ->
         *[other] { $notes }
-        } · ပြောင်းမည့် ပြောသူအညွှန်း − { $speaker_labels_quantity ->
+        } · ပြောင်းမည့် ပြောသူအညွှန်း — { $speaker_labels_quantity ->
         *[other] { $speaker_labels }
-        } · ပြောင်းမည့် လုပ်ဆောင်ချက်မှတ်တမ်း − { $activities_quantity ->
+        } · ပြောင်းမည့် လုပ်ဆောင်ချက်မှတ်တမ်း — { $activities_quantity ->
         *[other] { $activities }
         }
     }
@@ -1653,7 +1653,7 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
 journal.window.entities.trust.merge.preview.photo.conflict = နှစ်ခုလုံးအတွက် ပရိုဖိုင်ပုံ ရွေးထားသဖြင့် "{ $target_name }" ၏ ပုံကို ဆက်ထားမည်။
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
-    *[other] ထည့်မည့် အခြားခေါ်အမည် − { $aliases } · ထည့်မည့် အီးမေးလ်လိပ်စာ − { $emails_quantity ->
+    *[other] ထည့်မည့် အခြားခေါ်အမည် — { $aliases } · ထည့်မည့် အီးမေးလ်လိပ်စာ — { $emails_quantity ->
         *[other] { $emails }
         }
     }
@@ -1688,7 +1688,7 @@ journal.window.entities.visible.text.detected.entities = ရှာတွေ့�
 
 journal.window.entities.visible.text.dots.are.the.facets.a.name = အစက်များက အမည်ပေါ်သည့် ကဏ္ဍများကို ပြသည်။
 
-journal.window.entities.visible.text.each.pair.below.becomes.one.entity = အောက်က တစ်တွဲစီဟာ မှတ်သားထားသည့် အရာတစ်ခု ဖြစ်သွားမည်။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
+journal.window.entities.visible.text.each.pair.below.becomes.one.entity = အောက်ပါ တစ်တွဲစီ မှတ်သားထားသည့် အရာတစ်ခု ဖြစ်သွားမည်။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
 journal.window.entities.visible.text.edit.entity = မှတ်သားထားသည့် အရာကို ပြင်
 
@@ -1708,19 +1708,19 @@ journal.window.entities.visible.text.hide = ဖျောက်
 
 journal.window.entities.visible.text.hiding = ဖျောက်နေသည်…
 
-journal.window.entities.visible.text.how.does.this.entity.relate.to = (ဒီမှတ်သားထားသည့် အရာက ဒီကဏ္ဍနှင့် ဘယ်လို ဆက်နွယ်သလဲ။)
+journal.window.entities.visible.text.how.does.this.entity.relate.to = (ဤမှတ်သားထားသည့် အရာက ဤကဏ္ဍနှင့် မည်သို့ ဆက်နွယ်သနည်း။)
 
 journal.window.entities.visible.text.loading = ဖွင့်နေသည်…
 
 journal.window.entities.visible.text.loading.entities = မှတ်သားထားသည့် အရာများ ဖွင့်နေသည်…
 
-journal.window.entities.visible.text.loading.this.entity = ဒီမှတ်သားထားသည့် အရာကို ဖွင့်နေသည်…
+journal.window.entities.visible.text.loading.this.entity = ဤမှတ်သားထားသည့် အရာကို ဖွင့်နေသည်…
 
 journal.window.entities.visible.text.more.about.hidden = ဖျောက်ထားသည့်အရာများအကြောင်း ပိုသိရန်
 
 journal.window.entities.visible.text.name.is.required = အမည် လိုအပ်သည်
 
-journal.window.entities.visible.text.names.shaped.like.codes.file.names = ကုဒ်၊ ဖိုင်အမည် သို့မဟုတ် တောင်းဆိုချက်နံပါတ်နှင့် တူသည့် အမည်များ။ ဘယ်တစ်ခုမှာမှ မှတ်စု မရှိပါ။
+journal.window.entities.visible.text.names.shaped.like.codes.file.names = ကုဒ်၊ ဖိုင်အမည် သို့မဟုတ် တောင်းဆိုချက်နံပါတ်နှင့် တူသည့် အမည်များ။ မည်သည့်တစ်ခုတွင်မျှ မှတ်စု မရှိပါ။
 
 journal.window.entities.visible.text.no.description.click.to.add = ဖော်ပြချက် မရှိပါ။ ထည့်ရန် နှိပ်ပါ…
 
@@ -1732,9 +1732,9 @@ journal.window.entities.visible.text.not.attached = ဆက်စပ်မထာ�
 
 journal.window.entities.visible.text.not.attached.to.any.facets.yet = မည်သည့် ကဏ္ဍနှင့်မျှ ဆက်စပ်မထားသေးပါ။
 
-journal.window.entities.visible.text.not.now = အခု မလုပ်သေးပါ
+journal.window.entities.visible.text.not.now = ယခု မလုပ်သေးပါ
 
-journal.window.entities.visible.text.nothing.here = ဒီမှာ ဘာမှမရှိပါ။
+journal.window.entities.visible.text.nothing.here = ဤနေရာတွင် ဘာမှမရှိပါ။
 
 journal.window.entities.visible.text.only.in.facets.you.muted = အသံပိတ်ထားသည့် ကဏ္ဍများထဲတွင်သာ ရှိသည်။
 
@@ -1758,7 +1758,7 @@ journal.window.entities.visible.text.select.a.facet.to.add.entities = ဂျာ�
 
 journal.window.entities.visible.text.still.working = လုပ်ဆောင်နေဆဲ…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = ဖျောက်ထားသည့်စာရင်းထဲ ရွှေ့မည်။ ထိုနေရာမှ ပြန်ပြနိုင်သည်။ ချိတ်ဆက်ထားသော အေးဂျင့်များ ရယူမရပါ။ သင့်ကို ကိုယ်စားပြုသည့် မှတ်သားထားသည့် အရာ ဒီအုပ်စုထဲမှာ ဘယ်တော့မှ မပါပါ။
+journal.window.entities.visible.text.they.move.to.hidden.where.you = ဖျောက်ထားစာရင်းသို့ ရွှေ့ပြီး ပြန်ပြနိုင်သည်။ ချိတ်ဆက်အေးဂျင့်များ ရယူမရပါ။ သင့်ကိုယ်ပိုင် မှတ်သားထားသည့် အရာ ဤအုပ်စုတွင် မည်သည့်အခါမျှ မပါပါ။
 
 journal.window.entities.visible.text.try.again = ထပ်စမ်းပါ
 
@@ -1768,7 +1768,7 @@ journal.window.entities.visible.text.unhide = ပြန်ပြ
 
 journal.window.entities.visible.text.unhiding = ပြန်ပြနေသည်…
 
-journal.window.entities.visible.text.unticked.ones.stay.as.they.are = အမှန်မခြစ်ထားသည်များ အရင်အတိုင်း ဆက်ရှိမည်။
+journal.window.entities.visible.text.unticked.ones.stay.as.they.are = အမှန်မခြစ်ထားသည်များ ယခင်အတိုင်း ဆက်ရှိမည်။
 
 journal.window.entities.visible.text.worth.a.look = ကြည့်သင့်သည်
 
@@ -1780,27 +1780,27 @@ journal.window.entities.voice.heading.count = { $samples_quantity ->
 
 journal.window.entities.voice.invalid.key = အသံနမူနာ ကီး မမှန်ပါ
 
-journal.window.entities.voice.remove.body = ဒီနမူနာကို { $name } ၏ သိမ်းထားသည့်အသံမှ အပြီးဖယ်ရှားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။ နောက်ပိုင်း အသံဖိုင်များထဲမှာ { $name } ကို တိုက်ဆိုင်စစ်ဆေးရန် ဒီနမူနာကို မသုံးတော့ပါ။
+journal.window.entities.voice.remove.body = { $name } ၏ သိမ်းထားသည့်အသံမှ ဤနမူနာကို အပြီးဖယ်ရှားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။ နောက်ပိုင်း အသံဖိုင်များထဲတွင် { $name } ကို တိုက်ဆိုင်စစ်ဆေးရန် ဤနမူနာကို မသုံးတော့ပါ။
 
-journal.window.entities.voice.remove.body.unnamed = ဒီနမူနာကို ဒီလူ၏ သိမ်းထားသည့်အသံမှ အပြီးဖယ်ရှားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။ နောက်ပိုင်း အသံဖိုင်များထဲမှာ ဒီလူကို တိုက်ဆိုင်စစ်ဆေးရန် ဒီနမူနာကို မသုံးတော့ပါ။
+journal.window.entities.voice.remove.body.unnamed = ဤနမူနာကို ဤလူ၏ သိမ်းထားသည့်အသံမှ အပြီးဖယ်ရှားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။ နောက်ပိုင်း အသံဖိုင်များထဲတွင် ဤလူကို တိုက်ဆိုင်စစ်ဆေးရန် ဤနမူနာကို မသုံးတော့ပါ။
 
 journal.window.entities.voice.remove.last.body = { $name } ၏ နောက်ဆုံး အသံနမူနာကို အပြီးဖယ်ရှားမည်။ အသံကို အမည်ပြန်တပ်သည်အထိ { $name } ၏ အသံကို အလိုအလျောက် တိုက်ဆိုင်စစ်ဆေးမှု ရပ်သွားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။
 
-journal.window.entities.voice.remove.last.body.unnamed = ဒီလူ၏ နောက်ဆုံး အသံနမူနာကို အပြီးဖယ်ရှားမည်။ အသံကို အမည်ပြန်တပ်သည်အထိ ဒီလူ၏ အသံကို အလိုအလျောက် တိုက်ဆိုင်စစ်ဆေးမှု ရပ်သွားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။
+journal.window.entities.voice.remove.last.body.unnamed = ဤလူ၏ နောက်ဆုံး အသံနမူနာကို အပြီးဖယ်ရှားမည်။ အသံကို အမည်ပြန်တပ်သည်အထိ ဤလူ၏ အသံကို အလိုအလျောက် တိုက်ဆိုင်စစ်ဆေးမှု ရပ်သွားမည်။ ယခင် ပြောသူအညွှန်းများ မပြောင်းပါ။
 
-journal.window.entities.voice.remove.last.title = { $name } ၏ နောက်ဆုံး အသံနမူနာကို ဖယ်ရှားမလား။
+journal.window.entities.voice.remove.last.title = { $name } ၏ နောက်ဆုံး အသံနမူနာကို ဖယ်ရှားမည်လား။
 
-journal.window.entities.voice.remove.last.title.unnamed = ဒီလူ၏ နောက်ဆုံး အသံနမူနာကို ဖယ်ရှားမလား။
+journal.window.entities.voice.remove.last.title.unnamed = ဤလူ၏ နောက်ဆုံး အသံနမူနာကို ဖယ်ရှားမည်လား။
 
 journal.window.entities.voice.sample.sentence = ဝါကျ { $sentence_id }
 
-journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = သီးခြားစီ ထားမရပါ။ စာရင်းမှာ ရှိနေသေးသည်။
+journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = သီးခြားစီ ထားမရပါ။ စာရင်းတွင် ရှိနေသေးသည်။
 
-journal.window.entities.window.explanation.couldn.t.keep.them.separate.they = သီးခြားစီ ထားမရပါ။ စာရင်းမှာ ရှိနေသေးသည်။
+journal.window.entities.window.explanation.couldn.t.keep.them.separate.they = သီးခြားစီ ထားမရပါ။ စာရင်းတွင် ရှိနေသေးသည်။
 
-journal.window.entities.window.explanation.couldn.t.merge.it.it.s = ပေါင်းစည်းမရပါ။ စာရင်းမှာ ရှိနေသေးသည်။
+journal.window.entities.window.explanation.couldn.t.merge.it.it.s = ပေါင်းစည်းမရပါ။ စာရင်းတွင် ရှိနေသေးသည်။
 
-journal.window.entities.window.explanation.couldn.t.merge.them.they.re = ပေါင်းစည်းမရပါ။ စာရင်းမှာ ရှိနေသေးသည်။
+journal.window.entities.window.explanation.couldn.t.merge.them.they.re = ပေါင်းစည်းမရပါ။ စာရင်းတွင် ရှိနေသေးသည်။
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = ပေါင်းစည်းမည့် ပစ်မှတ်ကို ရှာဖွေမရပါ။
 
@@ -1808,7 +1808,7 @@ journal.window.entities.window.explanation.failed.to.load.observations = တွ�
 
 journal.window.entities.window.explanation.look.like.an.id = ID နှင့် တူနေသည်
 
-journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = ဒီမှတ်သားထားသည့် အရာကို ဖွင့်မရလို့ ပြင်မရပါ။
+journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = ဤမှတ်သားထားသည့် အရာကို ဖွင့်မရသဖြင့် ပြင်မရပါ။
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = မှတ်သားထားသည့် အရာကို ဆက်စပ်မရပါ
 
@@ -1834,25 +1834,25 @@ journal.window.entities.window.state.text.failed.to.save = သိမ်းမရ
 
 journal.window.entities.window.state.text.finding.entities = မှတ်သားထားသည့် အရာများ ရှာနေသည်…
 
-journal.window.entities.window.state.text.loading.this.entity = ဒီမှတ်သားထားသည့် အရာကို ဖွင့်နေသည်…
+journal.window.entities.window.state.text.loading.this.entity = ဤမှတ်သားထားသည့် အရာကို ဖွင့်နေသည်…
 
 journal.window.entities.window.state.text.next.page = ရှေ့စာမျက်နှာ
 
 journal.window.entities.window.state.text.not.set = မသတ်မှတ်ထားပါ
 
-journal.window.entities.window.state.text.previous.page = အရင်စာမျက်နှာ
+journal.window.entities.window.state.text.previous.page = ယခင်စာမျက်နှာ
 
 journal.window.entities.window.state.text.suggested.match = အကြံပြုထားသည့် ကိုက်ညီချက်
 
 journal.window.entities.window.state.text.try.again = ထပ်စမ်းပါ။
 
-journal.window.facets.activities.calendar.scheduled.title = အဲဒီအချိန်က သင့်ပြက္ခဒိန်ပေါ်မှာ ရှိခဲ့သည် − { $meeting_title }
+journal.window.facets.activities.calendar.scheduled.title = ထိုအချိန်က သင့်ပြက္ခဒိန်ပေါ်တွင် ရှိခဲ့သည် — { $meeting_title }
 
-journal.window.facets.activities.calendar.standalone.title = သင့်ပြက္ခဒိန်ပေါ်မှာ ရှိသည် − { $meeting_title }
+journal.window.facets.activities.calendar.standalone.title = သင့်ပြက္ခဒိန်ပေါ်တွင် ရှိသည် — { $meeting_title }
 
-journal.window.facets.activities.calendar.standalone.untitled = သင့်ပြက္ခဒိန်ပေါ်မှာ
+journal.window.facets.activities.calendar.standalone.untitled = သင့်ပြက္ခဒိန်ပေါ်တွင်
 
-journal.window.facets.activities.copy.action.correct = ဒီအချက် မမှန်ပါ
+journal.window.facets.activities.copy.action.correct = ဤအချက် မမှန်ပါ
 
 journal.window.facets.activities.copy.action.edit = ပြင်
 
@@ -1868,11 +1868,11 @@ journal.window.facets.activities.copy.back = နောက်သို့
 
 journal.window.facets.activities.copy.cancel = ပယ်ဖျက်
 
-journal.window.facets.activities.copy.correct.title = ဒီအချက် မမှန်ပါ
+journal.window.facets.activities.copy.correct.title = ဤအချက် မမှန်ပါ
 
 journal.window.facets.activities.copy.correct.what = တကယ် ဖြစ်ခဲ့သည့်အရာ
 
-journal.window.facets.activities.copy.correct.who = ဘယ်သူ ပြောခဲ့သလဲ
+journal.window.facets.activities.copy.correct.who = မည်သူ ပြောခဲ့သနည်း
 
 journal.window.facets.activities.copy.corrected.by.you = ကိုယ်တိုင် ပြင်ဆင်ထားသည်
 
@@ -1880,13 +1880,13 @@ journal.window.facets.activities.copy.cue.edited = ကိုယ်တိုင�
 
 journal.window.facets.activities.copy.empty.facet.show.all = ကဏ္ဍအားလုံး ပြ
 
-journal.window.facets.activities.copy.empty.today.heading = ဒီနေ့ ဘာမှမရှိသေးပါ
+journal.window.facets.activities.copy.empty.today.heading = ယနေ့ ဘာမှမရှိသေးပါ
 
 journal.window.facets.activities.copy.evidence.open = အသံမှ ကူးထားသည့်စာထဲ ဖွင့် ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = ဖွင့် ›
 
-journal.window.facets.activities.copy.heading.accounts = ဒီအချက်ကို မှတ်တမ်းတင်ထားသည့် ရင်းမြစ်
+journal.window.facets.activities.copy.heading.accounts = ဤအချက်ကို သိမ်းဆည်းထားသည့် ရင်းမြစ်
 
 journal.window.facets.activities.copy.heading.description = ဖော်ပြချက်
 
@@ -1904,7 +1904,7 @@ journal.window.facets.activities.copy.history.you.hid = ကိုယ်တို
 
 journal.window.facets.activities.copy.history.you.unhid = ကိုယ်တိုင် ပြန်ပြခဲ့သည်
 
-journal.window.facets.activities.copy.home.today.link = ဒီနေ့ လုပ်ဆောင်ချက်အားလုံး →
+journal.window.facets.activities.copy.home.today.link = ယနေ့ လုပ်ဆောင်ချက်အားလုံး →
 
 journal.window.facets.activities.copy.label.description = ဖော်ပြချက်
 
@@ -1912,7 +1912,7 @@ journal.window.facets.activities.copy.label.title = ခေါင်းစဉ်
 
 journal.window.facets.activities.copy.lines.loading = ပြောခဲ့သည့် စာကြောင်းများ ရှာနေသည်…
 
-journal.window.facets.activities.copy.lines.only = ဒီစာကြောင်းများသာ
+journal.window.facets.activities.copy.lines.only = ဤစာကြောင်းများသာ
 
 journal.window.facets.activities.copy.lines.others = ပြောခဲ့သည့် အခြားစာကြောင်းများ
 
@@ -1922,7 +1922,7 @@ journal.window.facets.activities.copy.loading = လုပ်ဆောင်ခ�
 
 journal.window.facets.activities.copy.now = ယခု
 
-journal.window.facets.activities.copy.people.loading = ဂျာနယ်ထဲက လူများကို ဖွင့်နေသည်…
+journal.window.facets.activities.copy.people.loading = ဂျာနယ်ထဲမှ လူများကို ဖွင့်နေသည်…
 
 journal.window.facets.activities.copy.person.search = လူတစ်ဦး ရှာ
 
@@ -1958,11 +1958,11 @@ journal.window.facets.activities.copy.untimed.heading = အချိန် မ�
 
 journal.window.facets.activities.copy.updating = အပ်ဒိတ်လုပ်နေသည်…
 
-journal.window.facets.activities.edit.scope.helper = ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။ အခြားကဏ္ဍများရှိ အချိန်ထပ်နေသည့် လုပ်ဆောင်ချက်များမှာလည်း သက်ရောက်မည်။ ထိုလုပ်ဆောင်ချက်များ၏ ရေးသားဖော်ပြချက်များနှင့် ဒီနေ့အတွက် နေ့စဉ်အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်မည်။
+journal.window.facets.activities.edit.scope.helper = ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။ အခြားကဏ္ဍများရှိ အချိန်ထပ်နေသည့် လုပ်ဆောင်ချက်များတွင်လည်း သက်ရောက်မည်။ ထိုလုပ်ဆောင်ချက်များ၏ ရေးသားဖော်ပြချက်များနှင့် ယနေ့အတွက် နေ့စဉ်အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်မည်။
 
 journal.window.facets.activities.edit.scope.helper.body = ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။
 
-journal.window.facets.activities.empty.facet.day = ဒီရက်မှာ { $facet_name } ထဲ ဘာမှမရှိပါ
+journal.window.facets.activities.empty.facet.day = ဤရက်တွင် { $facet_name } ထဲ ဘာမှမရှိပါ
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
     *[other] { $count } မိနစ်
@@ -1988,10 +1988,10 @@ journal.window.facets.activities.experiences.open = အတွေ့အကြု�
 
 journal.window.facets.activities.experiences.part.of = { $experience_title } ၏ တစ်စိတ်တစ်ပိုင်း
 
-journal.window.facets.activities.experiences.start = ဒီလုပ်ဆောင်ချက်မှ အတွေ့အကြုံတစ်ခု စတင်
+journal.window.facets.activities.experiences.start = ဤလုပ်ဆောင်ချက်မှ အတွေ့အကြုံတစ်ခု စတင်
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
-    *[other] ဒီရက်မှာ { $count } ခု ဖျောက်ထားသည်
+    *[other] ဤရက်တွင် { $count } ခု ဖျောက်ထားသည်
     }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
@@ -2001,18 +2001,18 @@ journal.window.facets.activities.hidden.showing.count = { $quantity ->
 journal.window.facets.activities.hide.group.confirm.action = { $count } ခုလုံး ဖျောက်
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
-    *[other] ဒီအချက်အလက်က { $days } ရက်အတွင်း အခြား { $others } ခုနှင့် ဆက်စပ်နေသည်။ ဖျောက်လိုက်လျှင် { $total } ခုလုံးကို မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များမှာ မတွေ့ရတော့ပါ။ ကိုယ်လက်လေ့ကျင့်ခန်း အချက်အလက် မပြောင်းပါ။ "ဖျောက်ထားသည်များ ပြ" ကို အချိန်မရွေး ဖွင့်နိုင်သည်။
+    *[other] ဤအချက်အလက်က { $days } ရက်အတွင်း အခြား { $others } ခုနှင့် ဆက်စပ်နေသည်။ ဖျောက်လိုက်လျှင် { $total } ခုလုံးကို မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များတွင် မတွေ့ရတော့ပါ။ ကိုယ်လက်လေ့ကျင့်ခန်း အချက်အလက် မပြောင်းပါ။ "ဖျောက်ထားသည်များ ပြ" ကို အချိန်မရွေး ဖွင့်နိုင်သည်။
     }
 
 journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
-    *[other] ဒီအချက်အလက်က အခြား { $others } ခုနှင့် ဆက်စပ်နေသည်။ ဖျောက်လိုက်လျှင် { $total } ခုလုံးကို မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များမှာ မတွေ့ရတော့ပါ။ ကိုယ်လက်လေ့ကျင့်ခန်း အချက်အလက် မပြောင်းပါ။ "ဖျောက်ထားသည်များ ပြ" ကို အချိန်မရွေး ဖွင့်နိုင်သည်။
+    *[other] ဤအချက်အလက်က အခြား { $others } ခုနှင့် ဆက်စပ်နေသည်။ ဖျောက်လိုက်လျှင် { $total } ခုလုံးကို မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များတွင် မတွေ့ရတော့ပါ။ ကိုယ်လက်လေ့ကျင့်ခန်း အချက်အလက် မပြောင်းပါ။ "ဖျောက်ထားသည်များ ပြ" ကို အချိန်မရွေး ဖွင့်နိုင်သည်။
     }
 
 journal.window.facets.activities.hide.group.confirm.cancel = ဆက်ပြထား
 
-journal.window.facets.activities.hide.group.confirm.title = ကိုယ်လက်လေ့ကျင့်ခန်းဆိုင်ရာ သိမ်းထားသည့် အချက်အလက် { $count } ခုလုံး ဖျောက်မလား။
+journal.window.facets.activities.hide.group.confirm.title = ကိုယ်လက်လေ့ကျင့်ခန်းဆိုင်ရာ သိမ်းထားသည့် အချက်အလက် { $count } ခုလုံး ဖျောက်မည်လား။
 
-journal.window.facets.activities.hide.single.receipt = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များမှာ မတွေ့ရအောင် ဖျောက်ထားသည်။
+journal.window.facets.activities.hide.single.receipt = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် အေးဂျင့်တောင်းဆိုမှု အသစ်များတွင် မတွေ့ရအောင် ဖျောက်ထားသည်။
 
 journal.window.facets.activities.hide.single.show.hidden = ဖျောက်ထားသည်များ ပြ
 
@@ -2029,16 +2029,16 @@ journal.window.facets.activities.history.changed.fields = { $field_group ->
 journal.window.facets.activities.history.changed.unclassified = ပြောင်းခဲ့သည်{ $slot1 }
 
 journal.window.facets.activities.history.corrected.lines = { $quantity ->
-    *[other] စာကြောင်း { $count } ကြောင်းကို ဘယ်သူပြောခဲ့ကြောင်း ပြင်ခဲ့သည်
+    *[other] စာကြောင်း { $count } ကြောင်းကို မည်သူပြောခဲ့ကြောင်း ပြင်ခဲ့သည်
     }
 
-journal.window.facets.activities.history.found.stream = { $stream_name } မှ အပိုင်းများထဲမှာ တွေ့ရှိခဲ့သည်
+journal.window.facets.activities.history.found.stream = { $stream_name } မှ အပိုင်းများထဲတွင် တွေ့ရှိခဲ့သည်
 
-journal.window.facets.activities.history.remove.description = ဖယ်ရှား − { $recorded_change }
+journal.window.facets.activities.history.remove.description = ဖယ်ရှား — { $recorded_change }
 
 journal.window.facets.activities.history.suggested.agent = { $agent } က အကြံပြုခဲ့သည်
 
-journal.window.facets.activities.history.undo.receipt = ပြင်ဆင်ချက်ကို ပြန်ရုပ်သိမ်းပြီး။ ဒီရက်အတွက် နေ့စဉ်အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်နေသည်။
+journal.window.facets.activities.history.undo.receipt = ပြင်ဆင်ချက်ကို ပြန်ရုပ်သိမ်းပြီး။ ဤရက်အတွက် နေ့စဉ်အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်နေသည်။
 
 journal.window.facets.activities.history.undo.receipt.body = ပြင်ဆင်ချက်ကို ပြန်ရုပ်သိမ်းပြီး။
 
@@ -2053,7 +2053,7 @@ journal.window.facets.activities.line.drawer.count = { $quantity ->
 journal.window.facets.activities.line.play.time = { $time } က ပြောခဲ့သည့် စာကြောင်းကို ဖွင့်
 
 journal.window.facets.activities.line.question.selected = { $quantity ->
-    *[other] အမှန်ခြစ်ထားသည့် စာကြောင်း { $count } ကြောင်းကို ဘယ်သူ ပြောခဲ့ပါသလဲ။
+    *[other] အမှန်ခြစ်ထားသည့် စာကြောင်း { $count } ကြောင်းကို မည်သူ ပြောခဲ့ပါသနည်း။
     }
 
 journal.window.facets.activities.months.short.apr = ဧပြီ
@@ -2090,21 +2090,21 @@ journal.window.facets.activities.people.recorded.two = { $first_person } နှ�
 
 journal.window.facets.activities.place.recorded.then = ထိုအချိန်က { $device_name } သည် { $place } တွင် ရှိခဲ့သည်
 
-journal.window.facets.activities.response.detail.disallowed.fields = ပြင်ဆင်ချက်မှာ ခွင့်မပြုသည့် အကွက်များ ပါသည် − { $field_list }
+journal.window.facets.activities.response.detail.disallowed.fields = ပြင်ဆင်ချက်တွင် ခွင့်မပြုသည့် အကွက်များ ပါသည် — { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = ဒီပြင်ဆင်ချက်ဖြင့် အစားထိုးခဲ့သည့် အဖြေကို ဖတ်မရပါ − { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = ဤပြင်ဆင်ချက်ဖြင့် အစားထိုးခဲ့သည့် အဖြေကို ဖတ်မရပါ — { $read_error }
 
-journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } သည် ဒီလုပ်ဆောင်ချက်၏ အပိုင်းတစ်ပိုင်း မဟုတ်ပါ
+journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } သည် ဤလုပ်ဆောင်ချက်၏ အပိုင်းတစ်ပိုင်း မဟုတ်ပါ
 
-journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = လုပ်ဆောင်ချက်များကို အခြားလုပ်ဆောင်မှုက သုံးနေသဖြင့် အခု အပ်ဒိတ်လုပ်မရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
+journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = လုပ်ဆောင်ချက်များကို အခြားလုပ်ဆောင်မှုက သုံးနေသဖြင့် ယခု အပ်ဒိတ်လုပ်မရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
 
-journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = day သည် ဒီနေ့ထက် နောက်မကျရပါ
+journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = day သည် ယနေ့ထက် နောက်မကျရပါ
 
 journal.window.facets.activities.response.error.detail.day.not.found = ရက်ကို ရှာမတွေ့ပါ
 
-journal.window.facets.activities.response.error.detail.each.line.names.its.stream.segment = စာကြောင်းတိုင်းမှာ stream၊ segment၊ source နှင့် sentence_id ပါရမည်
+journal.window.facets.activities.response.error.detail.each.line.names.its.stream.segment = စာကြောင်းတိုင်းတွင် stream၊ segment၊ source နှင့် sentence_id ပါရမည်
 
-journal.window.facets.activities.response.error.detail.facet.must.not.be.empty = facet ထဲမှာ တန်ဖိုးတစ်ခု ပါရမည်
+journal.window.facets.activities.response.error.detail.facet.must.not.be.empty = facet ထဲတွင် တန်ဖိုးတစ်ခု ပါရမည်
 
 journal.window.facets.activities.response.error.detail.invalid.month.format.expected.yyyymm = လပုံစံ မမှန်ပါ။ { $slot1 } ဖြစ်ရမည်
 
@@ -2112,9 +2112,9 @@ journal.window.facets.activities.response.error.detail.lines.must.be.a.list.of =
 
 journal.window.facets.activities.response.error.detail.only.a.record.in.a.group = အနည်းဆုံး နှစ်ခုပါသည့် အုပ်စုထဲမှ အချက်အလက်ကိုသာ ခွဲထုတ်နိုင်သည်
 
-journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = patch ကို အကွက်ပါသည့် အရာဝတ္ထု ပုံစံဖြင့် ပေးရမည်
+journal.window.facets.activities.response.error.detail.patch.must.be.a.non.empty = patch ကို အကွက်ပါသည့် object ပုံစံဖြင့် ပေးရမည်
 
-journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = patch ထဲမှာ အကွက်တစ်ခု အနည်းဆုံး ပါရမည်
+journal.window.facets.activities.response.error.detail.patch.must.not.be.empty = patch ထဲတွင် အကွက်တစ်ခု အနည်းဆုံး ပါရမည်
 
 journal.window.facets.activities.response.error.detail.playback.must.be.true.or.false = playback သည် true သို့မဟုတ် false ဖြစ်ရမည်
 
@@ -2122,7 +2122,7 @@ journal.window.facets.activities.response.error.detail.position.timestamp.and.ac
 
 journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = ပြင်ဆင်ချက်ကို ဖယ်ရှားရန် ပိုင်ရှင် လိုအပ်သည်
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = စာကြောင်းကို ဘယ်သူ ပြောကြောင်း သတ်မှတ်ရန် ဂျာနယ်ပိုင်ရှင် လိုသည်
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = စာကြောင်းကို မည်သူ ပြောကြောင်း သတ်မှတ်ရန် ဂျာနယ်ပိုင်ရှင် လိုသည်
 
 journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = အုပ်စုကို ခွဲထုတ်ရန် ပိုင်ရှင် လိုအပ်သည်
 
@@ -2130,19 +2130,19 @@ journal.window.facets.activities.response.error.detail.source.must.be.user = sou
 
 journal.window.facets.activities.response.error.detail.speaker.is.kind.owner.kind.person = speaker သည် { $slot1 }၊ { $slot2 } သို့မဟုတ် { $slot3 } ဖြစ်ရမည်
 
-journal.window.facets.activities.response.error.detail.title.must.not.be.empty = title ထဲမှာ တန်ဖိုးတစ်ခု ပါရမည်
+journal.window.facets.activities.response.error.detail.title.must.not.be.empty = title ထဲတွင် တန်ဖိုးတစ်ခု ပါရမည်
 
-journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = လုပ်ဆောင်ချက်များကို အခြားလုပ်ဆောင်မှုက သုံးနေသဖြင့် အခု အပ်ဒိတ်လုပ်မရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
+journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = လုပ်ဆောင်ချက်များကို အခြားလုပ်ဆောင်မှုက သုံးနေသဖြင့် ယခု အပ်ဒိတ်လုပ်မရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = သင်တစ်ဦးတည်းသာ ပြင်ထားသည့်အချက်ကို ဖယ်ရှားနိုင်သည်။
 
-journal.window.facets.activities.response.error.message.only.you.can.say.who.said = ဒီစာကြောင်းများကို ဘယ်သူပြောခဲ့ကြောင်း သင်တစ်ဦးတည်းသာ သတ်မှတ်နိုင်သည်။
+journal.window.facets.activities.response.error.message.only.you.can.say.who.said = ဤစာကြောင်းများကို မည်သူပြောခဲ့ကြောင်း သင်သာ သတ်မှတ်နိုင်သည်။
 
 journal.window.facets.activities.response.error.message.only.you.can.separate.a.group = သင်တစ်ဦးတည်းသာ အုပ်စုကို ခွဲထုတ်နိုင်သည်။
 
-journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ထိုလုပ်ဆောင်ချက် ရှိပြီးသားဖြစ်လို့ ဖန်တီးမရပါ။
+journal.window.facets.activities.response.error.message.that.activity.couldn.t.be.created = ထိုလုပ်ဆောင်ချက် ရှိပြီးသားဖြစ်သဖြင့် ဖန်တီးမရပါ။
 
-journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက် ကဏ္ဍထဲမှာ မရှိပါ။
+journal.window.facets.activities.response.error.message.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက် ကဏ္ဍထဲတွင် မရှိပါ။
 
 journal.window.facets.activities.response.error.message.that.activity.setting.couldn.t.be = ထိုလုပ်ဆောင်ချက် ဆက်တင်ကို သုံးမရပါ။
 
@@ -2154,23 +2154,23 @@ journal.window.facets.activities.response.error.message.that.month.couldn.t.be.u
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = ထိုတောင်းဆိုချက် မပြီးပါ။
 
-journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ဒီအချက်ကို ဘာနဲ့မှ အုပ်စုဖွဲ့မထားပါ။
+journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ဤအချက်ကို မည်သည့်အရာနှင့်မျှ အုပ်စုဖွဲ့မထားပါ။
 
-journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = ဒီအချက်အလက်ကို ရွှေ့နေသည်။ ရွှေ့ပြီးလျှင် ပြင်နိုင်သည်။
+journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = ဤအချက်အလက်ကို ရွှေ့နေသည်။ ရွှေ့ပြီးလျှင် ပြင်နိုင်သည်။
 
-journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = ထိုစာကြောင်းများကို ဘယ်သူပြောခဲ့ကြောင်း သိမ်းမရပါ။
+journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = ထိုစာကြောင်းများကို မည်သူပြောခဲ့ကြောင်း သိမ်းမရပါ။
 
 journal.window.facets.activities.scope.selected.facet = { $facet_name } ကို ပြနေသည်
 
-journal.window.facets.activities.timeline.item.hidden = { $time_range }၊ { $facet_name }၊ ဖျောက်ထားသည် − { $activity_title }
+journal.window.facets.activities.timeline.item.hidden = { $time_range }၊ { $facet_name }၊ ဖျောက်ထားသည် — { $activity_title }
 
-journal.window.facets.activities.timeline.item.hidden.source = { $time_range }၊ { $facet_name }၊ { $stream_name }၊ ဖျောက်ထားသည် − { $activity_title }
+journal.window.facets.activities.timeline.item.hidden.source = { $time_range }၊ { $facet_name }၊ { $stream_name }၊ ဖျောက်ထားသည် — { $activity_title }
 
-journal.window.facets.activities.timeline.item.visible = { $time_range }၊ { $facet_name } − { $activity_title }
+journal.window.facets.activities.timeline.item.visible = { $time_range }၊ { $facet_name } — { $activity_title }
 
-journal.window.facets.activities.timeline.item.visible.source = { $time_range }၊ { $facet_name }၊ { $stream_name } − { $activity_title }
+journal.window.facets.activities.timeline.item.visible.source = { $time_range }၊ { $facet_name }၊ { $stream_name } — { $activity_title }
 
-journal.window.facets.activities.tip.body = လုပ်ဆောင်ချက်များသည် အသံဖိုင်များ၊ မျက်နှာပြင်များ၊ မှတ်စုများနှင့် ဓာတ်ပုံများမှ ထုတ်ယူသည့် သီးခြား အချိန်ပိုင်းများ ဖြစ်သည်။ တစ်ခုစီက ကဏ္ဍတစ်ခုမှာ ပါသည်။ ပိုကျယ်သည့် ဖြစ်ရပ်တစ်ခုနှင့် ဆက်စပ်သည့် လုပ်ဆောင်ချက်များကို ဂျာနယ်က အတွေ့အကြုံများအဖြစ်လည်း စုစည်းသည်။
+journal.window.facets.activities.tip.body = လုပ်ဆောင်ချက်များသည် အသံဖိုင်များ၊ မျက်နှာပြင်များ၊ မှတ်စုများနှင့် ဓာတ်ပုံများမှ ထုတ်ယူသည့် သီးခြား အချိန်ပိုင်းများ ဖြစ်သည်။ တစ်ခုစီက ကဏ္ဍတစ်ခုတွင် ပါသည်။ ပိုကျယ်သည့် ဖြစ်ရပ်တစ်ခုနှင့် ဆက်စပ်သည့် လုပ်ဆောင်ချက်များကို ဂျာနယ်က အတွေ့အကြုံများအဖြစ်လည်း စုစည်းသည်။
 
 journal.window.facets.activities.tip.dismiss = သိပါပြီ
 
@@ -2178,101 +2178,101 @@ journal.window.facets.activities.tip.heading = လုပ်ဆောင်ချ
 
 journal.window.facets.activities.tip.schematic.activity = လုပ်ဆောင်ချက်တစ်ခု
 
-journal.window.facets.activities.tip.schematic.activity.sub = ကဏ္ဍတစ်ခုထဲမှာ အာရုံစိုက်ထားသည့် အချိန်ပိုင်း
+journal.window.facets.activities.tip.schematic.activity.sub = ကဏ္ဍတစ်ခုထဲတွင် အာရုံစိုက်ထားသည့် အချိန်ပိုင်း
 
 journal.window.facets.activities.tip.schematic.experience = အတွေ့အကြုံ
 
-journal.window.facets.activities.tip.schematic.experience.sub = ထင်ရှားသည့်အခါ ဒီမှာ စုစည်းသည်
+journal.window.facets.activities.tip.schematic.experience.sub = ထင်ရှားသည့်အခါ ဤနေရာတွင် စုစည်းသည်
 
 journal.window.facets.activities.tip.schematic.segments = အပိုင်းများ
 
 journal.window.facets.activities.tip.schematic.segments.sub = အသံဖိုင်များ၊ မျက်နှာပြင်များ၊ ဓာတ်ပုံများ
 
-journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = စာကြောင်းတစ်ကြောင်းမှာ ပြောသူ မှားနေသည်
+journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = စာကြောင်းတစ်ကြောင်းတွင် ပြောသူ မှားနေသည်
 
-journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = လုပ်ဆောင်ချက်များ ပြီးဆုံးပြီး သိပ်မကြာမီ ဒီမှာ ပေါ်လာမည်။ အကြောင်းအရာ ထပ်ဝင်လာလျှင် ထပ်တိုးနိုင်သည်။
+journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = လုပ်ဆောင်ချက်များ ပြီးဆုံးပြီး သိပ်မကြာမီ ဤနေရာတွင် ပေါ်လာမည်။ အကြောင်းအရာ ထပ်ဝင်လာလျှင် ထပ်တိုးနိုင်သည်။
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = solstone ကွန်မန်းဖြင့် ထည့်ခဲ့သည်
 
-journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = တစ်နေ့တာအတွင်း မျှဝေသည့် အကြောင်းအရာမှ လုပ်ဆောင်ချက်များ ဒီမှာ ပေါ်လာမည်။
+journal.window.facets.activities.window.explanation.as.the.day.goes.on.activities = တစ်နေ့တာအတွင်း မျှဝေသည့် အကြောင်းအရာမှ လုပ်ဆောင်ချက်များ ဤနေရာတွင် ပေါ်လာမည်။
 
-journal.window.facets.activities.window.explanation.can.t.be.read.right.now = အခု ဖတ်မရပါ
+journal.window.facets.activities.window.explanation.can.t.be.read.right.now = ယခု ဖတ်မရပါ
 
 journal.window.facets.activities.window.explanation.changed.with.the.solstone.command = solstone ကွန်မန်းဖြင့် ပြောင်းခဲ့သည်
 
-journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = ဂျာနယ်ထဲက လူများကို ဖွင့်မရပါ။
+journal.window.facets.activities.window.explanation.couldn.t.load.the.people.in = ဂျာနယ်ထဲမှ လူများကို ဖွင့်မရပါ။
 
 journal.window.facets.activities.window.explanation.couldn.t.remove.that.try.again = ထိုအရာကို ဖယ်ရှားမရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
 
 journal.window.facets.activities.window.explanation.couldn.t.save.that.try.again = ထိုအရာကို သိမ်းမရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
 
-journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = သိမ်းမရပါ။ ပြင်ဆင်ချက်များ ဒီမှာ ရှိနေသေးလို့ ထပ်စမ်းနိုင်သည်။
+journal.window.facets.activities.window.explanation.couldn.t.save.your.changes.are = သိမ်းမရပါ။ ပြင်ဆင်ချက်များ ဤနေရာတွင် ရှိနေသေးသဖြင့် ထပ်စမ်းနိုင်သည်။
 
-journal.window.facets.activities.window.explanation.found.in.segments.from.an.unknown = မသိရသေးသော ရင်းမြစ်မှ အပိုင်းများထဲမှာ တွေ့ရှိခဲ့သည်
+journal.window.facets.activities.window.explanation.found.in.segments.from.an.unknown = မသိရသေးသော ရင်းမြစ်မှ အပိုင်းများထဲတွင် တွေ့ရှိခဲ့သည်
 
-journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = ရင်းမြစ် တစ်ခုထက်ပိုမှ အပိုင်းများထဲမှာ တွေ့ရှိခဲ့သည်
+journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = ရင်းမြစ် တစ်ခုထက်ပိုမှ အပိုင်းများထဲတွင် တွေ့ရှိခဲ့သည်
 
 journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = အကြောင်းအရာ ထပ်ဝင်လာသဖြင့် တိုးလာသည်
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ဖျောက်ထားသည်။ သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = ဖျောက်ထားသည်။ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = solstone ကွန်မန်းဖြင့် ဖျောက်ခဲ့သည်
 
-journal.window.facets.activities.window.explanation.it.won.t.join.this.group = ဒီအုပ်စုထဲ ပြန်မပါဝင်တော့ပါ။ ဘာမှ မဖျက်ပါ။
+journal.window.facets.activities.window.explanation.it.won.t.join.this.group = ဤအုပ်စုထဲ ပြန်မပါဝင်တော့ပါ။ ဘာမှ မဖျက်ပါ။
 
 journal.window.facets.activities.window.explanation.lines.your.journal.credits.to.you = ဂျာနယ်က သင်ပြောခဲ့သည်ဟု သတ်မှတ်ထားသည့် စာကြောင်းများ
 
 journal.window.facets.activities.window.explanation.more.than.one.source = ရင်းမြစ် တစ်ခုထက်ပိုသည်
 
-journal.window.facets.activities.window.explanation.no.activities.on.this.day = ဒီရက်မှာ လုပ်ဆောင်ချက် မရှိပါ
+journal.window.facets.activities.window.explanation.no.activities.on.this.day = ဤရက်တွင် လုပ်ဆောင်ချက် မရှိပါ
 
-journal.window.facets.activities.window.explanation.no.longer.in.your.journal = ဂျာနယ်ထဲမှာ မရှိတော့ပါ
+journal.window.facets.activities.window.explanation.no.longer.in.your.journal = ဂျာနယ်ထဲတွင် မရှိတော့ပါ
 
-journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = ထိုအချက်နှင့် ကိုက်ညီသူ ဂျာနယ်ထဲမှာ မရှိပါ။
+journal.window.facets.activities.window.explanation.no.one.in.your.journal.matches = ထိုအချက်နှင့် ကိုက်ညီသူ ဂျာနယ်ထဲတွင် မရှိပါ။
 
-journal.window.facets.activities.window.explanation.on.your.calendar.then = အဲဒီအချိန်က သင့်ပြက္ခဒိန်ပေါ်မှာ ရှိခဲ့သည်
+journal.window.facets.activities.window.explanation.on.your.calendar.then = ထိုအချိန်က သင့်ပြက္ခဒိန်ပေါ်တွင် ရှိခဲ့သည်
 
-journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = ဒီရက်မှာ အခြားကဏ္ဍများထဲ လုပ်ဆောင်ချက်များ ရှိသည်။
+journal.window.facets.activities.window.explanation.other.facets.have.activities.on.this = ဤရက်တွင် အခြားကဏ္ဍများထဲ လုပ်ဆောင်ချက်များ ရှိသည်။
 
 journal.window.facets.activities.window.explanation.part.of.it.removed = တစ်စိတ်တစ်ပိုင်း ဖယ်ရှားပြီး
 
-journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = ဘာကို အခြေခံထားသလဲဆိုတာ ကြည့်ရန် လုပ်ဆောင်ချက်တစ်ခု ရွေးပါ။
+journal.window.facets.activities.window.explanation.pick.an.activity.to.see.what = မည်သည့်အရာကို အခြေခံထားကြောင်း ကြည့်ရန် လုပ်ဆောင်ချက်တစ်ခု ရွေးပါ။
 
-journal.window.facets.activities.window.explanation.say.it.the.way.you.d = သူငယ်ချင်းတစ်ယောက်ကို ပြောသလို ပြောပါ။ ဘယ်သူ ဘာလုပ်ခဲ့သလဲ၊ ဘာဆုံးဖြတ်ခဲ့သလဲ၊ ဘာတွေ ကျန်သေးသလဲ။
+journal.window.facets.activities.window.explanation.say.it.the.way.you.d = မိတ်ဆွေတစ်ဦးအား ပြောသကဲ့သို့ ပြောပါ — မည်သူ မည်သည်လုပ်ခဲ့သနည်း၊ မည်သည်ဆုံးဖြတ်ခဲ့သနည်း၊ မည်သည်တို့ ကျန်သေးသနည်း။
 
 journal.window.facets.activities.window.explanation.seen.as.cancelled.or.declined = ပယ်ဖျက်ထားသည် သို့မဟုတ် ငြင်းထားသည်ဟု တွေ့သည်
 
-journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = ထိုစာကြောင်းတချို့က ဒီလုပ်ဆောင်ချက်ထဲမှာ မပါပါ။
+journal.window.facets.activities.window.explanation.some.of.those.lines.aren.t = ထိုစာကြောင်းအချို့က ဤလုပ်ဆောင်ချက်ထဲတွင် မပါပါ။
 
 journal.window.facets.activities.window.explanation.someone.i.don.t.know = မသိသူတစ်ဦး
 
-journal.window.facets.activities.window.explanation.tell.your.journal.in.your.own = ကိုယ့်စကားနဲ့ ဂျာနယ်ကို ပြောပြပါ
+journal.window.facets.activities.window.explanation.tell.your.journal.in.your.own = ကိုယ့်စကားနှင့် ဂျာနယ်ကို ပြောပြပါ
 
-journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = ပြခဲ့ပြီးနောက် ထိုအချက် ပြောင်းသွားသည်။ အခု အခြေအနေက ဒီလိုပါ။
+journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = ပြခဲ့ပြီးနောက် ထိုအချက် ပြောင်းသွားသည်။ ယခု အခြေအနေက ဤသို့ပါ။
 
 journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = ထိုသူကို ရွေးမရပါ။ အခြားတစ်ဦး သို့မဟုတ် မသိသူတစ်ဦးကို ရွေးပါ။
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = မျှဝေထားသမျှကို စီမံလုပ်ဆောင်ရင်း ဂျာနယ်က လုပ်ဆောင်ချက်များ ထည့်သည်။
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = ဒီစာကြောင်းများကို ဘယ်သူပြောခဲ့ကြောင်း ဖြေဆို၍မရပါ။ ဖြစ်ခဲ့သည့်အကြောင်းကို ဂျာနယ်အား ပြောပြနိုင်သည်။
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = ဤစာကြောင်းများကို မည်သူပြောခဲ့ကြောင်း ဖြေဆို၍မရပါ။ ဖြစ်ခဲ့သည့်အကြောင်းကို ဂျာနယ်အား ပြောပြနိုင်သည်။
 
-journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = ဒီစာကြောင်းများ ပြခဲ့ပြီးနောက် ပြောင်းသွားသည်။ နောက်သို့ သွားပြီး ပြန်ဖွင့်ပါ။
+journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = ဤစာကြောင်းများ ပြခဲ့ပြီးနောက် ပြောင်းသွားသည်။ နောက်သို့ သွားပြီး ပြန်ဖွင့်ပါ။
 
 journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = အသံဖိုင် သို့မဟုတ် ဗီဒီယို ဖွင့်ထားခြင်း ဖြစ်သည်
 
-journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = ပြင်လိုသည့် စာကြောင်းများကို အရင် အမှန်ခြစ်ပါ။
+journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = ပြင်လိုသည့် စာကြောင်းများကို ယခင် အမှန်ခြစ်ပါ။
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = solstone ကွန်မန်းဖြင့် ပြန်ပြခဲ့သည်
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = ခန္ဓာကိုယ် စာမျက်နှာမှာ ထိုရက်ကို ပြန်ပြ
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = ခန္ဓာကိုယ် စာမျက်နှာတွင် ထိုရက်ကို ပြန်ပြ
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = အခြေခံထားသည့် အချက်များ
 
-journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = အမှန်ခြစ်ထားသည့် စာကြောင်းများကို ဘယ်သူ ပြောခဲ့ပါသလဲ။
+journal.window.facets.activities.window.explanation.who.said.the.lines.you.ticked = အမှန်ခြစ်ထားသည့် စာကြောင်းများကို မည်သူ ပြောခဲ့ပါသနည်း။
 
 journal.window.facets.activities.window.explanation.yes.it.was.playing = ဟုတ်သည်၊ ဖွင့်ထားခဲ့သည်
 
-journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = ဒီရက်၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
+journal.window.facets.activities.window.explanation.you.hid.this.day.s.body = ဤရက်၏ ခန္ဓာကိုယ် အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
 
 journal.window.facets.activities.window.explanation.you.said.this.was.a.recording = အသံဖိုင် သို့မဟုတ် ဗီဒီယို ဖွင့်ထားခဲ့ကြောင်း ပြောခဲ့သည်
 
@@ -2280,15 +2280,15 @@ journal.window.facets.activities.window.explanation.you.told.your.journal.what.h
 
 journal.window.facets.activities.window.explanation.your.account.of.it = ကိုယ်တိုင် ပြောပြထားသည့် အကြောင်း
 
-journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ဒီမှာ ဘယ်သူပြောခဲ့ကြောင်း အရင်ဖြေထားတာကို ဖတ်မရလို့ ဒီအဖြေကို မသိမ်းခဲ့ပါ။
+journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = ဤနေရာတွင် မည်သူပြောခဲ့ကြောင်း ယခင်ဖြေထားသည်ကို ဖတ်မရသဖြင့် ဤအဖြေကို မသိမ်းခဲ့ပါ။
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = ဂျာနယ်က ဘယ်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် ကိုယ်ပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = ဂျာနယ်က မည်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် သင်ပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = အခြားသူ မပါဝင်ဘဲ ကိုယ်တိုင် ကြည့်ခဲ့သည့် သို့မဟုတ် နားထောင်ခဲ့သည့် အကြောင်းအရာအဖြစ် ဂျာနယ်က ပြန်စဉ်းစားမည်။
 
 journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 } ထဲမှ တစ်ခုတည်းကို ပေးပါ။ ရရှိသည်မှာ { $answer_list } ဖြစ်သည်။
 
-journal.window.facets.awareness.response.detail.unknown.section = "{ $section_name }" အမည်ရှိ အသိပေးကဏ္ဍ မရှိပါ
+journal.window.facets.awareness.response.detail.unknown.section = "{ $section_name }" အမည်ရှိ သိရှိမှုကဏ္ဍ မရှိပါ
 
 journal.window.facets.awareness.response.detail.unreadable.settings = { $settings_path } မှ ဆက်တင်ဖိုင်ကို ဖတ်မရပါ။ ဆက်တင်များ မပြောင်းပါ။ ဖိုင်ကို ပြုပြင်ပါ သို့မဟုတ် { $slot3 } ကို အရန်မိတ္တူမှ ပြန်ယူပြီး ထပ်စမ်းပါ။
 
@@ -2296,7 +2296,7 @@ journal.window.facets.awareness.response.error.detail.kind.is.required = kind �
 
 journal.window.facets.awareness.response.error.detail.no.request.body = တောင်းဆိုချက်၏ အဓိကစာသား မပါပါ
 
-journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = တောင်းဆိုချက်ကို { $slot1 } အရာဝတ္ထု ပုံစံဖြင့် ပေးရမည်
+journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = တောင်းဆိုချက်ကို { $slot1 } object ပုံစံဖြင့် ပေးရမည်
 
 journal.window.facets.awareness.response.error.message.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
@@ -2310,7 +2310,7 @@ journal.window.facets.awareness.response.error.message.that.request.didn.t.finis
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = ထိုတောင်းဆိုချက်တွင် ဒေတာ မပါပါ။
 
-journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = အသိပေးမှုဆိုင်ရာ လုပ်ဆောင်မှု အလုပ်များနေသည်။
+journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = သိရှိမှုဆိုင်ရာ လုပ်ဆောင်မှု အလုပ်များနေသည်။
 
 journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = ဆက်တင်များကို ဖတ်မရပါ။
 
@@ -2328,7 +2328,7 @@ journal.window.facets.curation.ambiguity.occurrences = { $quantity ->
     *[other] တွေ့ရသည် { $count } ကြိမ်
     }
 
-journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" နှင့် ဘယ်ထည့်သွင်းချက် ကိုက်ညီသလဲ။
+journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }" နှင့် မည်သည့်ထည့်သွင်းချက် ကိုက်ညီသနည်း။
 
 journal.window.facets.curation.button.label.try.again = ထပ်စမ်းပါ
 
@@ -2354,9 +2354,9 @@ journal.window.facets.curation.evidence.total.pieces = { $quantity ->
 
 journal.window.facets.curation.facet.additional.names = { $alias_list } ဟုလည်း တွေ့ရသည်။
 
-journal.window.facets.curation.facet.create.question = ဂျာနယ်ထဲက လုပ်ဆောင်ချက်များက ရှိပြီးသား ကဏ္ဍများနှင့် ကောင်းကောင်း မကိုက်ညီပါ။ "{ $facet_name }" ကဏ္ဍကို ဖန်တီးမလား။
+journal.window.facets.curation.facet.create.question = ဂျာနယ်ထဲမှ လုပ်ဆောင်ချက်များက ရှိပြီးသား ကဏ္ဍများနှင့် ကောင်းကောင်း မကိုက်ညီပါ။ "{ $facet_name }" ကဏ္ဍကို ဖန်တီးမည်လား။
 
-journal.window.facets.curation.facet.create.scope = ကဏ္ဍအသစ်မှာ အစပိုင်း ဘာမှမရှိဘဲ နောက်ရက်များမှ အကြောင်းအရာများ ဝင်လာမည်။ ယခင်လုပ်ဆောင်ချက်များက မူလနေရာမှာ ဆက်ရှိမည်။ နောက်မှ ဆက်တင်များထဲမှာလည်း ဖန်တီးနိုင်သည်။
+journal.window.facets.curation.facet.create.scope = ကဏ္ဍအသစ်တွင် အစပိုင်း ဘာမှမရှိဘဲ နောက်ရက်များမှ အကြောင်းအရာများ ဝင်လာမည်။ ယခင်လုပ်ဆောင်ချက်များက မူလနေရာတွင် ဆက်ရှိမည်။ နောက်မှ ဆက်တင်များထဲတွင်လည်း ဖန်တီးနိုင်သည်။
 
 journal.window.facets.curation.list.items = { $preceding_items } နှင့် { $last_item }
 
@@ -2368,51 +2368,51 @@ journal.window.facets.curation.pair.confirm.body = သူတို့၏ အသ�
 
 journal.window.facets.curation.pair.confirm.cancel = သီးခြားစီ ထား
 
-journal.window.facets.curation.pair.confirm.title = ဒီအသံနှစ်သံကို ပေါင်းစည်းမလား။
+journal.window.facets.curation.pair.confirm.title = ဤအသံနှစ်သံကို ပေါင်းစည်းမည်လား။
 
-journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ဒါက ပြောသူအညွှန်း ဖြစ်သည်၊ အမည်မဟုတ်ပါ
+journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ဤအရာသည် ပြောသူအညွှန်း ဖြစ်သည်၊ အမည်မဟုတ်ပါ
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
-    *[other] ပြောင်းမည့် လုပ်ဆောင်ချက်မှတ်တမ်း − { $count }
+    *[other] ပြောင်းမည့် လုပ်ဆောင်ချက်မှတ်တမ်း — { $count }
     }
 
-journal.window.facets.curation.preview.aliases = ထည့်မည့် အခြားခေါ်အမည် − { $aliases }
+journal.window.facets.curation.preview.aliases = ထည့်မည့် အခြားခေါ်အမည် — { $aliases }
 
 journal.window.facets.curation.preview.emails.count = { $quantity ->
-    *[other] ထည့်မည့် အီးမေးလ်လိပ်စာ − { $count }
+    *[other] ထည့်မည့် အီးမေးလ်လိပ်စာ — { $count }
     }
 
 journal.window.facets.curation.preview.facet.links = { $moved_quantity ->
-    *[other] ကဏ္ဍဆက်စပ်မှုများ − { $moved } ခု ရွှေ့မည်၊ { $merged_quantity ->
+    *[other] ကဏ္ဍဆက်စပ်မှုများ — { $moved } ခု ရွှေ့မည်၊ { $merged_quantity ->
         *[other] { $merged } ခု ပေါင်းစည်းမည်
         }
     }
 
 journal.window.facets.curation.preview.notes.count = { $quantity ->
-    *[other] ပေါင်းစည်းမည့်အမည်အောက်မှ မှတ်စု − { $count }
+    *[other] ပေါင်းစည်းမည့်အမည်အောက်မှ မှတ်စု — { $count }
     }
 
 journal.window.facets.curation.preview.observations.count = { $quantity ->
-    *[other] ရွှေ့မည့် မှတ်စု − { $count }
+    *[other] ရွှေ့မည့် မှတ်စု — { $count }
     }
 
 journal.window.facets.curation.preview.speaker.labels.count = { $quantity ->
-    *[other] ပြောင်းမည့် ပြောသူအညွှန်း − { $count }
+    *[other] ပြောင်းမည့် ပြောသူအညွှန်း — { $count }
     }
 
 journal.window.facets.curation.preview.speaker.segments = { $labels_quantity ->
-    *[other] ပြောသူအညွှန်း အပ်ဒိတ်များ − အညွှန်း { $labels } ခု၊ { $corrections_quantity ->
+    *[other] ပြောသူအညွှန်း အပ်ဒိတ်များ — အညွှန်း { $labels } ခု၊ { $corrections_quantity ->
         *[other] ပြင်ဆင်ချက် { $corrections } ခု
         }
     }
 
 journal.window.facets.curation.preview.voice.samples = { $added_quantity ->
-    *[other] ရွှေ့မည့် အသံနမူနာများ − { $added } ခု ထည့်မည်၊ { $total_quantity ->
+    *[other] ရွှေ့မည့် အသံနမူနာများ — { $added } ခု ထည့်မည်၊ { $total_quantity ->
         *[other] စုစုပေါင်း { $total } ခု
         }
     }
 
-journal.window.facets.curation.response.batch.candidate.identity.missing = ရွေးစရာထဲမှာ facet၊ source_slug သို့မဟုတ် target_slug မပါပါ
+journal.window.facets.curation.response.batch.candidate.identity.missing = ရွေးစရာထဲတွင် facet၊ source_slug သို့မဟုတ် target_slug မပါပါ
 
 journal.window.facets.curation.response.candidate.absent = ရွေးစရာကို ရှာမတွေ့ပါ
 
@@ -2420,17 +2420,17 @@ journal.window.facets.curation.response.candidate.accept.status = အခြေ�
 
 journal.window.facets.curation.response.candidate.dismiss.status = အခြေအနေ{ $slot1 }{ $status } ဖြစ်နေသည့် ရွေးစရာကို ပိတ်မရပါ
 
-journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" ကို "{ $kept }" ထဲ ပေါင်းစည်းပြီးဖြစ်ပြီး မူလအမည်ကို မသိမ်းထားပါ။ မှတ်သားထားသည့် အရာများ စာမျက်နှာမှာ "{ $kept }" ၏ အခြားခေါ်အမည်များထဲ "{ $name }" ကို ထည့်ပြီး ပြန်လက်ခံပါ။
+journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" ကို "{ $kept }" ထဲ ပေါင်းစည်းပြီးဖြစ်ပြီး မူလအမည်ကို မသိမ်းထားပါ။ မှတ်သားထားသည့် အရာများ စာမျက်နှာတွင် "{ $kept }" ၏ အခြားခေါ်အမည်များထဲ "{ $name }" ကို ထည့်ပြီး ပြန်လက်ခံပါ။
 
 journal.window.facets.curation.response.candidate.preview.status = အခြေအနေ{ $slot1 }{ $status } ဖြစ်နေသည့် ရွေးစရာကို အစမ်းကြည့်မရပါ
 
 journal.window.facets.curation.response.copy.action.failed = မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
 
-journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" နှင့် ဘယ်ထည့်သွင်းချက် ကိုက်ညီသလဲ။
+journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }" နှင့် မည်သည့်ထည့်သွင်းချက် ကိုက်ညီသနည်း။
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 } ကို ရွေး
 
-journal.window.facets.curation.response.copy.ambiguity.dismiss.action = ဒီထဲမှာ မပါပါ
+journal.window.facets.curation.response.copy.ambiguity.dismiss.action = ဤထဲတွင် မပါပါ
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = တွေ့ရှိရာ
 
@@ -2442,19 +2442,19 @@ journal.window.facets.curation.response.copy.entity.batch.confirm.merge.action =
 
 journal.window.facets.curation.response.copy.entity.batch.dismiss.action = ရွေးထားသည်များကို သီးခြားစီ ထား
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = ဒီအတွဲများကို သီးခြားစီ ထားမည်
+journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = ဤအတွဲများကို သီးခြားစီ ထားမည်
 
 journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot2 } တွဲအနက် { $slot1 } တွဲကို သီးခြားစီ ထားပြီး။
 
-journal.window.facets.curation.response.copy.entity.batch.failed.note = အောက်မှာ { $slot1 } ခု စစ်ဆေးရန် ကျန်သေးသည်။
+journal.window.facets.curation.response.copy.entity.batch.failed.note = အောက်တွင် { $slot1 } ခု စစ်ဆေးရန် ကျန်သေးသည်။
 
 journal.window.facets.curation.response.copy.entity.batch.merge.action = ရွေးထားသည်များကို ပေါင်းစည်း
 
-journal.window.facets.curation.response.copy.entity.batch.merge.lead = ဒီအတွဲများကို ပေါင်းစည်းမည်။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
+journal.window.facets.curation.response.copy.entity.batch.merge.lead = ဤအတွဲများကို ပေါင်းစည်းမည်။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
 journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot2 } တွဲအနက် { $slot1 } တွဲ ပေါင်းစည်းပြီး။
 
-journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }" နှင့် "{ $slot2 }" တို့က မှတ်သားထားသည့် အရာတစ်ခုတည်းနှင့် တူသည်။ ပေါင်းစည်းမလား။
+journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }" နှင့် "{ $slot2 }" တို့သည် တစ်ခုတည်းနှင့် တူသည်။ ပေါင်းစည်းမည်လား။
 
 journal.window.facets.curation.response.copy.entity.cancel.action = ပယ်ဖျက်
 
@@ -2464,13 +2464,13 @@ journal.window.facets.curation.response.copy.entity.dismiss.action = သီး�
 
 journal.window.facets.curation.response.copy.entity.done.for.now.action = လောလောဆယ် ပြီးပြီ
 
-journal.window.facets.curation.response.copy.entity.facets.label = ({ $slot1 } ထဲမှာ)
+journal.window.facets.curation.response.copy.entity.facets.label = ({ $slot1 } ထဲတွင်)
 
-journal.window.facets.curation.response.copy.entity.group.lede = ဒီ { $slot1 } တွဲက ဆင်တူသည်။ အမည်များ ရှင်းလင်းစေရန် ပေါင်းစည်းနိုင်သည်။
+journal.window.facets.curation.response.copy.entity.group.lede = ဤ { $slot1 } တွဲက ဆင်တူသည်။ အမည်များ ရှင်းလင်းစေရန် ပေါင်းစည်းနိုင်သည်။
 
 journal.window.facets.curation.response.copy.entity.merge.action = ပေါင်းစည်း
 
-journal.window.facets.curation.response.copy.entity.preview.empty = ဒီပေါင်းစည်းမှုအတွက် ဂျာနယ်ကို ပြောင်းစရာ မလိုပါ။
+journal.window.facets.curation.response.copy.entity.preview.empty = ဤပေါင်းစည်းမှုအတွက် ဂျာနယ်ကို ပြောင်းစရာ မလိုပါ။
 
 journal.window.facets.curation.response.copy.entity.preview.errors = အပိုင်းအချို့၏ အပ်ဒိတ်များကို စစ်ဆေးရန် လိုနိုင်သည်။
 
@@ -2482,7 +2482,7 @@ journal.window.facets.curation.response.copy.entity.select.all.action = အာ�
 
 journal.window.facets.curation.response.copy.entity.show.rest.action = ကျန်သည်များ ပြ ({ $slot1 })
 
-journal.window.facets.curation.response.copy.facet.body = ဂျာနယ်ထဲက လုပ်ဆောင်ချက်များက ရှိပြီးသား ကဏ္ဍများနှင့် ကောင်းကောင်း မကိုက်ညီပါ။ "{ $slot1 }" ကဏ္ဍကို ဖန်တီးမလား။
+journal.window.facets.curation.response.copy.facet.body = ဂျာနယ် လုပ်ဆောင်ချက်များသည် ကဏ္ဍများနှင့် ကောင်းစွာ မကိုက်ညီပါ။ "{ $slot1 }" ကဏ္ဍ ဖန်တီးမည်လား။
 
 journal.window.facets.curation.response.copy.facet.create.action = ကဏ္ဍ ဖန်တီး
 
@@ -2514,9 +2514,9 @@ journal.window.facets.curation.response.copy.repair.required = { $slot1 } { $slo
 
 journal.window.facets.curation.response.copy.review.restore.action = ပြန်စစ်ရန် ပြန်ထား
 
-journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" နှင့် "{ $slot2 }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမလား။
+journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" နှင့် "{ $slot2 }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမည်လား။
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = ဂျာနယ်ထဲက အသံနှစ်သံ ဆင်တူသည်။ ပေါင်းစည်းမလား။
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = ဂျာနယ်ထဲမှ အသံနှစ်သံ ဆင်တူသည်။ ပေါင်းစည်းမည်လား။
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = သီးခြားစီ ထား
 
@@ -2536,11 +2536,11 @@ journal.window.facets.curation.response.copy.speaker.merge.action = ပေါင
 
 journal.window.facets.curation.response.detail.missing.field = { $field_name } မပါပါ
 
-journal.window.facets.curation.response.detail.unknown.group = ရွေးချယ်စီစဉ်မှု အုပ်စုကို မသိပါ − { $group }
+journal.window.facets.curation.response.detail.unknown.group = ရွေးချယ်စီစဉ်မှု အုပ်စုကို မသိပါ — { $group }
 
 journal.window.facets.curation.response.detail.unreadable.settings = { $settings_path } မှ ဆက်တင်ဖိုင်ကို ဖတ်မရပါ။ ဆက်တင်များ မပြောင်းပါ။ ဖိုင်ကို ပြုပြင်ပါ သို့မဟုတ် { $slot3 } ကို အရန်မိတ္တူမှ ပြန်ယူပြီး ထပ်စမ်းပါ။
 
-journal.window.facets.curation.response.entity.busy.detail = မှတ်သားထားသည့် အရာ ပေါင်းစည်းမည့် ရွေးစရာများကို လုပ်ဆောင်နေသည်။ ထပ်စမ်းပါ
+journal.window.facets.curation.response.entity.busy.detail = မှတ်သားထားသည့် အရာ ပေါင်းစည်းရွေးစရာများ အလုပ်များနေသည်။ ထပ်စမ်းပါ
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a = ကီးသည် { $slot1 } နှင့် မကိုက်ညီပါ
 
@@ -2552,7 +2552,7 @@ journal.window.facets.curation.response.error.message.one.of.those.values.couldn
 
 journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be = မှတ်သားထားသည့် အရာအတွက် ထိုလုပ်ဆောင်မှုကို အပြီးမလုပ်နိုင်ပါ။
 
-journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = ထိုစာရင်းကို ရွေးချယ်စီစဉ်မှုမှာ စာမျက်နှာအလိုက် ပြမရပါ။
+journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation = ထိုစာရင်းကို ရွေးချယ်စီစဉ်မှုတွင် စာမျက်နှာအလိုက် ပြမရပါ။
 
 journal.window.facets.curation.response.error.message.the.entity.operation.is.busy = မှတ်သားထားသည့် အရာအတွက် လုပ်ဆောင်မှု အလုပ်များနေသည်။
 
@@ -2574,7 +2574,7 @@ journal.window.facets.curation.review.total = { $quantity ->
     *[other] ပြန်စစ်ရန် အကြံပြုချက် { $count } ခု ရှိသည်။ စတင်ရန် အုပ်စုတစ်ခု ရွေးပါ။
     }
 
-journal.window.facets.curation.speaker.merge.question = "{ $source_name }" နှင့် "{ $target_name }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမလား။
+journal.window.facets.curation.speaker.merge.question = "{ $source_name }" နှင့် "{ $target_name }" တို့က ပြောသူတစ်ဦးတည်း ဖြစ်နိုင်သည်။ ပေါင်းစည်းမည်လား။
 
 journal.window.facets.curation.status.text.journal = ဂျာနယ်
 
@@ -2598,17 +2598,17 @@ journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices
 
 journal.window.facets.curation.suggestion.display.text.show.more = ထပ်ကြည့်
 
-journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = ဒီအကြံပြုချက် သို့မဟုတ် ၎င်းနှင့် ကိုက်ညီမှုတစ်ခု မရနိုင်တော့ပါ။ အကြံပြုချက်များကို အသစ်ပြန်တင်ပါ။
+journal.window.facets.curation.suggestion.display.text.this.suggestion.or.one.of.its = ဤအကြံပြုချက် သို့မဟုတ် ၎င်းနှင့် ကိုက်ညီမှုတစ်ခု မရနိုင်တော့ပါ။ အကြံပြုချက်များကို အသစ်ပြန်တင်ပါ။
 
 journal.window.facets.curation.suggestions.accept = လက်ခံ
 
 journal.window.facets.curation.suggestions.account.attributed.agent = { $agent_name } ရေးထားသည့် သင်၏ ပြောပြချက်
 
-journal.window.facets.curation.suggestions.basis.agent.journal.shows = သင့်ဂျာနယ်ထဲမှာ ဒီအချက်ကို တွေ့ခဲ့သည်ဟု { $agent_name } က ဆိုသည်
+journal.window.facets.curation.suggestions.basis.agent.journal.shows = သင့်ဂျာနယ်ထဲတွင် ဤအချက်ကို တွေ့ခဲ့သည်ဟု { $agent_name } က ဆိုသည်
 
 journal.window.facets.curation.suggestions.basis.agent.my.own.work = ကိုယ်တိုင် သိရှိသည်ဟု { $agent_name } က ဆိုသည်
 
-journal.window.facets.curation.suggestions.basis.agent.outside.source = သင့်ဂျာနယ် အပြင်ဘက်မှာ ဒီအချက်ကို တွေ့ခဲ့သည်ဟု { $agent_name } က ဆိုသည်
+journal.window.facets.curation.suggestions.basis.agent.outside.source = သင့်ဂျာနယ် အပြင်ဘက်တွင် ဤအချက်ကို တွေ့ခဲ့သည်ဟု { $agent_name } က ဆိုသည်
 
 journal.window.facets.curation.suggestions.basis.agent.owner.said = သင် ပြောခဲ့သည်ဟု { $agent_name } က ဆိုသည်
 
@@ -2622,7 +2622,7 @@ journal.window.facets.curation.suggestions.earlier.agent = ယခင် အေ�
 
 journal.window.facets.curation.suggestions.earlier.dismissed = ပိတ်ခဲ့သည်
 
-journal.window.facets.curation.suggestions.earlier.in.duplicates = ထပ်နေသည့်အရာ ဖြစ်နိုင်ခြေများမှာ
+journal.window.facets.curation.suggestions.earlier.in.duplicates = ထပ်နေသည့်အရာ ဖြစ်နိုင်ခြေများတွင်
 
 journal.window.facets.curation.suggestions.earlier.not.accepted = လက်မခံထားပါ
 
@@ -2646,27 +2646,27 @@ journal.window.facets.curation.suggestions.kind.same.person = လူတစ်ဦ
 
 journal.window.facets.curation.suggestions.kind.what.happened = တကယ် ဖြစ်ခဲ့သည့်အရာ
 
-journal.window.facets.curation.suggestions.kind.who.said.it = ဘယ်သူ ပြောခဲ့သလဲ
+journal.window.facets.curation.suggestions.kind.who.said.it = မည်သူ ပြောခဲ့သနည်း
 
 journal.window.facets.curation.suggestions.lines.assigned.named = { $quantity ->
-    *[other] ဒီစာကြောင်း { $count } ကြောင်းကို { $speaker } က ပြောခဲ့သည်
+    *[other] ဤစာကြောင်း { $count } ကြောင်းကို { $speaker } က ပြောခဲ့သည်
     }
 
 journal.window.facets.curation.suggestions.lines.assigned.owner = { $quantity ->
-    *[other] ဒီစာကြောင်း { $count } ကြောင်းကို { $speaker_start }သင်{ $speaker_end } ပြောခဲ့သည်
+    *[other] ဤစာကြောင်း { $count } ကြောင်းကို { $speaker_start }သင်{ $speaker_end } ပြောခဲ့သည်
     }
 
 journal.window.facets.curation.suggestions.lines.assigned.unknown = { $quantity ->
-    *[other] ဒီစာကြောင်း { $count } ကြောင်းကို { $speaker_start }သင် မသိသူတစ်ဦး{ $speaker_end }က ပြောခဲ့သည်
+    *[other] ဤစာကြောင်း { $count } ကြောင်းကို { $speaker_start }သင် မသိသူတစ်ဦး{ $speaker_end }က ပြောခဲ့သည်
     }
 
 journal.window.facets.curation.suggestions.name.alias = { $former_name }၊ { $new_name } ဟုလည်း ခေါ်သည်
 
 journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
-journal.window.facets.curation.suggestions.now = ဂျာနယ်မှာ ဖော်ပြထားသည်
+journal.window.facets.curation.suggestions.now = ဂျာနယ်တွင် ဖော်ပြထားသည်
 
-journal.window.facets.curation.suggestions.now.people = ဂျာနယ်မှာ ရှိသည်
+journal.window.facets.curation.suggestions.now.people = ဂျာနယ်တွင် ရှိသည်
 
 journal.window.facets.curation.suggestions.ok = အိုကေ
 
@@ -2680,7 +2680,7 @@ journal.window.facets.curation.suggestions.open.lines = စာကြောင်
 
 journal.window.facets.curation.suggestions.open.person.name = { $person_name } ကို ဖွင့်
 
-journal.window.facets.curation.suggestions.person.facet.membership = { $facet_list } ထဲမှာ
+journal.window.facets.curation.suggestions.person.facet.membership = { $facet_list } ထဲတွင်
 
 journal.window.facets.curation.suggestions.person.notes.count = { $quantity ->
     *[other] မှတ်စု { $count } ခု
@@ -2690,17 +2690,17 @@ journal.window.facets.curation.suggestions.person.voice.samples.count = { $quant
     *[other] အသံနမူနာ { $count } ခု
     }
 
-journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ { $former_name } ကို အခု { $new_name } ဟုလည်း ခေါ်သည်။
+journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ { $former_name } ကို ယခု { $new_name } ဟုလည်း ခေါ်သည်။
 
-journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ သင့်ဂျာနယ်က ဒီအကြောင်းကို ပြန်စဉ်းစားမည်။
+journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ သင့်ဂျာနယ်က ဤအကြောင်းကို ပြန်စဉ်းစားမည်။
 
 journal.window.facets.curation.suggestions.receipt.accepted.ask.unconfirmed = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး သိမ်းထားသည်။ သို့သော် ထပ်စဉ်းစားမည်ဖြစ်ကြောင်း သင့်ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.curation.suggestions.receipt.accepted.merged.people = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ { $merged_name } နှင့် { $kept_name } တို့ကို အခု { $kept_name } အမည်ဖြင့် တစ်ဦးတည်းအဖြစ် ပေါင်းထားသည်။
+journal.window.facets.curation.suggestions.receipt.accepted.merged.people = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ { $merged_name } နှင့် { $kept_name } တို့ကို ယခု { $kept_name } အမည်ဖြင့် တစ်ဦးတည်းအဖြစ် ပေါင်းထားသည်။
 
-journal.window.facets.curation.suggestions.receipt.accepted.partial = ဒီလုပ်ဆောင်ချက်အတွက် { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ အခြားလုပ်ဆောင်ချက် တချို့ကို အပ်ဒိတ်လုပ်မရပါ။
+journal.window.facets.curation.suggestions.receipt.accepted.partial = ဤလုပ်ဆောင်ချက်အတွက် { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ အခြားလုပ်ဆောင်ချက် အချို့ကို အပ်ဒိတ်လုပ်မရပါ။
 
-journal.window.facets.curation.suggestions.receipt.accepted.rename = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ { $former_name } သည် အခု { $new_name } ဖြစ်သည်။
+journal.window.facets.curation.suggestions.receipt.accepted.rename = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။ { $former_name } သည် ယခု { $new_name } ဖြစ်သည်။
 
 journal.window.facets.curation.suggestions.receipt.accepted.simple = { $agent_name } ၏ အကြံပြုချက်ကို လက်ခံပြီး။
 
@@ -2718,15 +2718,15 @@ journal.window.facets.curation.suggestions.show.all = အေးဂျင့်�
 
 journal.window.facets.curation.suggestions.show.more = ထပ်ကြည့်
 
-journal.window.facets.curation.suggestions.stale.changed.after.agent = { $agent_name } အကြံပြုပြီးမှ ဒီအချက် ပြောင်းသွားလို့ လက်ခံစရာ မရှိပါ။ အခု အခြေအနေက ဒီလိုပါ။
+journal.window.facets.curation.suggestions.stale.changed.after.agent = { $agent_name } အကြံပြုပြီးမှ ဤအချက် ပြောင်းသွားသဖြင့် လက်ခံစရာ မရှိပါ။ ယခု အခြေအနေသည် ဤသို့ဖြစ်သည် —
 
 journal.window.facets.curation.suggestions.stale.chip = ပြောင်းပြီးသား
 
-journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $agent_name } အကြံပြုပြီးမှ { $first_name } သို့မဟုတ် { $second_name } ပြောင်းသွားလို့ လက်ခံစရာ မရှိပါ။
+journal.window.facets.curation.suggestions.stale.pair.changed.after.agent = { $agent_name } အကြံပြုပြီးမှ { $first_name } သို့မဟုတ် { $second_name } ပြောင်းသွားသဖြင့် လက်ခံစရာ မရှိပါ။
 
-journal.window.facets.curation.suggestions.stale.pair.journal.candidate = { $first_name } နှင့် { $second_name } တို့ တစ်ဦးတည်း ဟုတ်မဟုတ် သင့်ဂျာနယ်က မေးထားပြီးသား ဖြစ်သည်။ ထပ်နေသည့်အရာ ဖြစ်နိုင်ခြေများမှာ ဖြေနိုင်သည်။
+journal.window.facets.curation.suggestions.stale.pair.journal.candidate = { $first_name } နှင့် { $second_name } တို့ တစ်ဦးတည်း ဟုတ်မဟုတ် သင့်ဂျာနယ်က မေးထားပြီးသား ဖြစ်သည်။ ထပ်နေသည့်အရာ ဖြစ်နိုင်ခြေများတွင် ဖြေနိုင်သည်။
 
-journal.window.facets.curation.suggestions.stale.pair.journal.question = { $first_name } နှင့် { $second_name } တို့အကြောင်း သင့်ဂျာနယ်မှာ မေးခွန်း ရှိပြီးသားမို့ ဒီမှာ လက်ခံစရာ မရှိပါ။
+journal.window.facets.curation.suggestions.stale.pair.journal.question = { $first_name } နှင့် { $second_name } တို့အကြောင်း သင့်ဂျာနယ်တွင် မေးခွန်း ရှိပြီးသားမို့ ဤနေရာတွင် လက်ခံစရာ မရှိပါ။
 
 journal.window.facets.curation.suggestions.stale.pair.owner.answered = { $first_name } နှင့် { $second_name } တို့ကို သီးခြားစီ ထားပြီးသားမို့ လက်ခံစရာ မရှိပါ။
 
@@ -2734,17 +2734,17 @@ journal.window.facets.curation.suggestions.suggested = အကြံပြုထ�
 
 journal.window.facets.curation.suggestions.then = လက်ခံလျှင်
 
-journal.window.facets.curation.suggestions.then.account.days = သင့်ဂျာနယ်က သင် ပြောပြထားသည့်အတိုင်း ဒီလုပ်ဆောင်ချက်အကြောင်းနှင့် { $affected_days } အကြောင်း ပြန်စဉ်းစားမည်။
+journal.window.facets.curation.suggestions.then.account.days = သင့်ဂျာနယ်က သင် ပြောပြထားသည့်အတိုင်း ဤလုပ်ဆောင်ချက်အကြောင်းနှင့် { $affected_days } အကြောင်း ပြန်စဉ်းစားမည်။
 
 journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
-    *[other] သင့်ဂျာနယ်က ဒီလုပ်ဆောင်ချက် { $count } ခုအကြောင်းနှင့် { $affected_days } အကြောင်း ပြန်စဉ်းစားမည်။
+    *[other] သင့်ဂျာနယ်က ဤလုပ်ဆောင်ချက် { $count } ခုအကြောင်းနှင့် { $affected_days } အကြောင်း ပြန်စဉ်းစားမည်။
     }
 
-journal.window.facets.curation.suggestions.then.alias.name = သင့်ဂျာနယ်က ဒီလူကို { $new_name } ဟုလည်း ခေါ်မည်။ ယခင်ဗားရှင်းကို ဗားရှင်းမှတ်တမ်းမှာ ဆက်သိမ်းထားမည်။ ထိုနေရာမှ ပြန်ယူနိုင်သည်။
+journal.window.facets.curation.suggestions.then.alias.name = သင့်ဂျာနယ်က ဤလူကို { $new_name } ဟုလည်း ခေါ်မည်။ ယခင်ဗားရှင်းကို ဗားရှင်းမှတ်တမ်းတွင် ဆက်သိမ်းထားမည်။ ထိုနေရာမှ ပြန်ယူနိုင်သည်။
 
 journal.window.facets.curation.suggestions.then.merge.people = သင့်ဂျာနယ်က { $kept_name } အမည်ဖြင့် လူတစ်ဦးကိုသာ ဆက်ထားမည်။ { $merged_name } ဟုလည်း ခေါ်ပြီး { $merged_name } နှင့် ဆက်စပ်သမျှကို ထိုလူထံ ရွှေ့မည်။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
-journal.window.facets.curation.suggestions.then.retain.previous.name = အခုကစပြီး သင့်ဂျာနယ်က ဒီလူကို { $new_name } ဟု ခေါ်မည်။ { $former_name } ကို ဗားရှင်းမှတ်တမ်းမှာ ဆက်သိမ်းထားမည်။ ထိုနေရာမှ ပြန်ယူနိုင်သည်။
+journal.window.facets.curation.suggestions.then.retain.previous.name = ယခုကစပြီး သင့်ဂျာနယ်က ဤလူကို { $new_name } ဟု ခေါ်မည်။ { $former_name } ကို ဗားရှင်းမှတ်တမ်းတွင် ဆက်သိမ်းထားမည်။ ထိုနေရာမှ ပြန်ယူနိုင်သည်။
 
 journal.window.facets.curation.suggestions.undo = ပြန်ရုပ်သိမ်း
 
@@ -2752,23 +2752,23 @@ journal.window.facets.curation.suggestions.undone.plain = ပြန်ရုပ�
 
 journal.window.facets.curation.suggestions.updating = အပ်ဒိတ်လုပ်နေသည်…
 
-journal.window.facets.curation.suggestions.why = ဘာကြောင့်လဲ
+journal.window.facets.curation.suggestions.why = မည်သည့်အကြောင်းကြောင့်နည်း
 
 journal.window.facets.curation.text.loading.suggestions = အကြံပြုချက်များ ဖွင့်နေသည်…
 
-journal.window.facets.curation.visible.text.cluster = အစု −
+journal.window.facets.curation.visible.text.cluster = အစု —
 
 journal.window.facets.curation.visible.text.could.not.load.suggestions = အကြံပြုချက်များကို ဖွင့်မရပါ။
 
-journal.window.facets.curation.visible.text.day = ရက် −
+journal.window.facets.curation.visible.text.day = ရက် —
 
 journal.window.facets.curation.visible.text.loading.suggestions = အကြံပြုချက်များ ဖွင့်နေသည်…
 
-journal.window.facets.curation.visible.text.segment = အပိုင်း −
+journal.window.facets.curation.visible.text.segment = အပိုင်း —
 
-journal.window.facets.curation.visible.text.source = ရင်းမြစ် −
+journal.window.facets.curation.visible.text.source = ရင်းမြစ် —
 
-journal.window.facets.curation.visible.text.stream = ဆက်တိုက်ဝင်လာသည့် ဒေတာ −
+journal.window.facets.curation.visible.text.stream = ဆက်တိုက်ဝင်လာသည့် ဒေတာ —
 
 journal.window.facets.curation.window.explanation.a.close.spelling.match.was.chosen = စာလုံးပေါင်း အနီးစပ်ဆုံး ကိုက်ညီချက်ကို အလိုအလျောက် ရွေးထားသည်
 
@@ -2776,7 +2776,7 @@ journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothin
 
 journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents = အေးဂျင့်များ အကြံပြုထားသည်များကို ဖွင့်မရပါ။
 
-journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = ထိုအချက်ကို နောက်ပိုင်းမှာ ပြောင်းထားလို့ ပြန်ရုပ်သိမ်းမရပါ။ ပြောင်းထားသည့်အတိုင်း ဆက်ရှိမည်။
+journal.window.facets.curation.window.explanation.couldn.t.undo.that.because.you = ထိုအချက်ကို နောက်ပိုင်းတွင် ပြောင်းထားသဖြင့် ပြန်ရုပ်သိမ်းမရပါ။ ပြောင်းထားသည့်အတိုင်း ဆက်ရှိမည်။
 
 journal.window.facets.curation.window.explanation.earlier.from.your.agents = သင့်အေးဂျင့်များမှ ယခင်အကြံပြုချက်
 
@@ -2784,23 +2784,23 @@ journal.window.facets.curation.window.explanation.merge.them.into.one.person = �
 
 journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names = ထပ်နေနိုင်သည့် ပြောသူအမည်များ
 
-journal.window.facets.curation.window.explanation.saved.for.some.activities = လုပ်ဆောင်ချက် တချို့အတွက် သိမ်းပြီး
+journal.window.facets.curation.window.explanation.saved.for.some.activities = လုပ်ဆောင်ချက် အချို့အတွက် သိမ်းပြီး
 
 journal.window.facets.curation.window.explanation.that.didn.t.go.through.try = မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
 
-journal.window.facets.curation.window.explanation.the.names.have.little.in.common = အမည်များမှာ တူညီသည့်အချက် အနည်းငယ်သာ ရှိသည်
+journal.window.facets.curation.window.explanation.the.names.have.little.in.common = အမည်များတွင် တူညီသည့်အချက် အနည်းငယ်သာ ရှိသည်
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = အကြံပြုထားသည့် မှတ်သားထားသည့် အရာ ဒီမှာ မရှိတော့ပါ
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = အကြံပြုထားသည့် မှတ်သားထားသည့် အရာ ဤနေရာတွင် မရှိတော့ပါ
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = အကြံပြုထားသည့် မှတ်သားထားသည့် အရာက လူ မဟုတ်ပါ
 
-journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ဒီအချက်ကို အခု လက်ခံမရပါ။
+journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ဤအချက်ကို ယခု လက်ခံမရပါ။
 
 journal.window.facets.curation.window.explanation.this.was.a.recording.or.video = အသံဖိုင် သို့မဟုတ် ဗီဒီယို ဖွင့်ထားခြင်း ဖြစ်သည်
 
 journal.window.facets.curation.window.explanation.undone.but.your.journal.couldn.t = ပြန်ရုပ်သိမ်းပြီး။ ထပ်စဉ်းစားမည်ဖြစ်ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = ပြန်ရုပ်သိမ်းပြီး။ ထိုပြောင်းလဲမှု မပါဘဲ ဂျာနယ်က ဒီအကြောင်းကို ပြန်စဉ်းစားမည်။
+journal.window.facets.curation.window.explanation.undone.your.journal.will.think.about = ပြန်ရုပ်သိမ်းပြီး။ ထိုပြောင်းလဲမှု မပါဘဲ ဂျာနယ်က ဤအကြောင်းကို ပြန်စဉ်းစားမည်။
 
 journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = လက်ခံသည့် အကြောင်းအရာကို ကိုယ်တိုင် ပြောပြချက်အဖြစ် သိမ်းထားမည်။
 
@@ -2810,9 +2810,9 @@ journal.window.facets.curation.window.explanation.you.kept.them.separate = သ�
 
 journal.window.facets.curation.window.explanation.your.account.of.it = ကိုယ်တိုင် ပြောပြထားသည့် အကြောင်း
 
-journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = ဂျာနယ်က မဖြေလို့ ဒီအချက် ပြီးနေပြီးသား ဖြစ်နိုင်သည်။ ထပ်စမ်းလျှင် နှစ်ကြိမ် လုပ်မည်မဟုတ်ပါ။
+journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so = ဂျာနယ်က မဖြေသဖြင့် ဤအချက် ပြီးနေပြီးသား ဖြစ်နိုင်သည်။ ထပ်စမ်းလျှင် နှစ်ကြိမ် လုပ်မည်မဟုတ်ပါ။
 
-journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = ဂျာနယ်က မဖြေလို့ ဒီအချက် လက်ခံပြီးသား ဖြစ်နိုင်သည်။ ထပ်စမ်းလျှင် နှစ်ကြိမ် လက်ခံမည်မဟုတ်ပါ။
+journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = ဂျာနယ်က မဖြေသဖြင့် ဤအချက် လက်ခံပြီးသား ဖြစ်နိုင်သည်။ ထပ်စမ်းလျှင် နှစ်ကြိမ် လက်ခံမည်မဟုတ်ပါ။
 
 journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = အခြားသူ မပါဝင်ဘဲ ကိုယ်တိုင် ကြည့်ခဲ့သည့် သို့မဟုတ် နားထောင်ခဲ့သည့် အကြောင်းအရာအဖြစ် ဂျာနယ်က ပြန်စဉ်းစားမည်။
 
@@ -2854,11 +2854,11 @@ journal.window.facets.experiences.action.undo = ပြန်ရုပ်သိ�
 
 journal.window.facets.experiences.action.unhide = ပြန်ပြ
 
-journal.window.facets.experiences.activities.cross.helper = အခြားကဏ္ဍများမှ အချိန်နီးသည့် လုပ်ဆောင်ချက်များကို ပြသည်။ ဒီအတွေ့အကြုံက { $facet_name } ထဲမှာ ဆက်ရှိမည်။
+journal.window.facets.experiences.activities.cross.helper = အခြားကဏ္ဍများမှ အချိန်နီးသည့် လုပ်ဆောင်ချက်များကို ပြသည်။ ဤအတွေ့အကြုံက { $facet_name } ထဲတွင် ဆက်ရှိမည်။
 
 journal.window.facets.experiences.activities.cross.toggle = အခြားကဏ္ဍများမှ လုပ်ဆောင်ချက်များ ထည့်
 
-journal.window.facets.experiences.activities.heading = ဒီအတွေ့အကြုံထဲက လုပ်ဆောင်ချက်များ
+journal.window.facets.experiences.activities.heading = ဤအတွေ့အကြုံထဲမှ လုပ်ဆောင်ချက်များ
 
 journal.window.facets.experiences.activities.included = ပါဝင်သည်
 
@@ -2866,7 +2866,7 @@ journal.window.facets.experiences.activities.nearby.cross = ကဏ္ဍမျ�
 
 journal.window.facets.experiences.activities.nearby.empty.cross = ကဏ္ဍများအနှံ့ အချိန်နီးသည့် အခြားလုပ်ဆောင်ချက် မရှိပါ။
 
-journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name } ထဲမှာ အချိန်နီးသည့် အခြားလုပ်ဆောင်ချက် မရှိပါ။
+journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name } ထဲတွင် အချိန်နီးသည့် အခြားလုပ်ဆောင်ချက် မရှိပါ။
 
 journal.window.facets.experiences.activities.nearby.facet = { $facet_name } ထဲမှ အချိန်နီးသည့် လုပ်ဆောင်ချက်များ
 
@@ -2876,7 +2876,7 @@ journal.window.facets.experiences.activities.update.error = လုပ်ဆေ�
 
 journal.window.facets.experiences.create.day = ရက်
 
-journal.window.facets.experiences.create.error = ဒီအတွေ့အကြုံကို ဖန်တီးမရပါ။ ဘာမှ မပြောင်းလဲပါ။
+journal.window.facets.experiences.create.error = ဤအတွေ့အကြုံကို ဖန်တီးမရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
 journal.window.facets.experiences.create.facet = ကဏ္ဍ
 
@@ -2886,7 +2886,7 @@ journal.window.facets.experiences.create.fold.summary = { $quantity ->
 
 journal.window.facets.experiences.create.heading = အတွေ့အကြုံ အသစ်
 
-journal.window.facets.experiences.create.no.activities = ဒီရက်မှာ လုပ်ဆောင်ချက် မတွေ့ပါ။
+journal.window.facets.experiences.create.no.activities = ဤရက်တွင် လုပ်ဆောင်ချက် မတွေ့ပါ။
 
 journal.window.facets.experiences.create.optional.placeholder = ဂျာနယ်က ရေးပေးစေလိုလျှင် ကွက်လပ်ထားပါ
 
@@ -2910,7 +2910,7 @@ journal.window.facets.experiences.day.show.all = ရက်အားလုံး 
 
 journal.window.facets.experiences.detail.placeholder = အခိုက်အတန့်များနှင့် အခြေခံထားသည့် လုပ်ဆောင်ချက်များကို ဖတ်ရန် အတွေ့အကြုံတစ်ခု ရွေးပါ။
 
-journal.window.facets.experiences.edit.helper = သက်ဆိုင်ရာ လုပ်ဆောင်ချက်များက ဒီအတွေ့အကြုံထဲမှာ ရှိနေသရွေ့ ပြင်ထားသည့် အကွက်များက ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။
+journal.window.facets.experiences.edit.helper = သက်ဆိုင်ရာ လုပ်ဆောင်ချက်များက ဤအတွေ့အကြုံထဲတွင် ရှိနေသရွေ့ ပြင်ထားသည့် အကွက်များက ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။
 
 journal.window.facets.experiences.edit.save.error = ပြောင်းလဲမှုများကို သိမ်းမရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
@@ -2918,43 +2918,43 @@ journal.window.facets.experiences.empty.all.body = တစ်နေ့တာ ပ�
 
 journal.window.facets.experiences.empty.all.heading = အတွေ့အကြုံ မရှိသေးပါ
 
-journal.window.facets.experiences.empty.day.create = ဒီရက်၏ လုပ်ဆောင်ချက်များမှ တစ်ခု ဖန်တီး
+journal.window.facets.experiences.empty.day.create = ဤရက်၏ လုပ်ဆောင်ချက်များမှ တစ်ခု ဖန်တီး
 
-journal.window.facets.experiences.empty.day.heading = ဒီရက်မှာ အတွေ့အကြုံ မရှိပါ
+journal.window.facets.experiences.empty.day.heading = ဤရက်တွင် အတွေ့အကြုံ မရှိပါ
 
-journal.window.facets.experiences.empty.day.none.body = ဒီရက်အတွက် လုပ်ဆောင်ချက်များ ဝင်လာသောအခါ ထင်ရှားသည့် ဖြစ်ရပ်များ ဒီမှာ ပေါ်လာမည်။
+journal.window.facets.experiences.empty.day.none.body = ဤရက်အတွက် လုပ်ဆောင်ချက်များ ဝင်လာသောအခါ ထင်ရှားသည့် ဖြစ်ရပ်များ ဤနေရာတွင် ပေါ်လာမည်။
 
-journal.window.facets.experiences.empty.day.none.heading = ဒီရက်မှာ အတွေ့အကြုံ သို့မဟုတ် လုပ်ဆောင်ချက် မရှိပါ
+journal.window.facets.experiences.empty.day.none.heading = ဤရက်တွင် အတွေ့အကြုံ သို့မဟုတ် လုပ်ဆောင်ချက် မရှိပါ
 
 journal.window.facets.experiences.empty.day.view.activities = လုပ်ဆောင်ချက်များ ကြည့်
 
 journal.window.facets.experiences.empty.day.with.activities = { $quantity ->
-    *[other] လုပ်ဆောင်ချက် { $count } ခုက လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ဆက်ရှိသည်။ ဂျာနယ်က ထင်ရှားသည့် ဖြစ်ရပ်များကိုသာ အတွေ့အကြုံအဖြစ် ပြောင်းပေးသည်။ ကိုယ်တိုင်လည်း စတင်နိုင်သည်။
+    *[other] လုပ်ဆောင်ချက် { $count } ခုက လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ဆက်ရှိသည်။ ဂျာနယ်က ထင်ရှားသည့် ဖြစ်ရပ်များကိုသာ အတွေ့အကြုံအဖြစ် ပြောင်းပေးသည်။ ကိုယ်တိုင်လည်း စတင်နိုင်သည်။
     }
 
-journal.window.facets.experiences.empty.facet.body = အခြားကဏ္ဍများထဲမှာ ကြည့်နိုင်သည့် အတွေ့အကြုံများ ရှိသည်။
+journal.window.facets.experiences.empty.facet.body = အခြားကဏ္ဍများထဲတွင် ကြည့်နိုင်သည့် အတွေ့အကြုံများ ရှိသည်။
 
-journal.window.facets.experiences.empty.facet.heading = { $facet_name } ထဲမှာ အတွေ့အကြုံ မရှိပါ
+journal.window.facets.experiences.empty.facet.heading = { $facet_name } ထဲတွင် အတွေ့အကြုံ မရှိပါ
 
 journal.window.facets.experiences.empty.facet.show.all = ကဏ္ဍအားလုံး ပြ
 
 journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = ထိုသူ၏ ဝင်ရောက်အသုံးပြုခွင့်ကို ဖယ်ရှားပြီး။ သူ မျှဝေထားသည့် အမှတ်တရများကို အုပ်စုမှ ဖယ်ရှားပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။ အပြီးသတ်ရန် ဖယ်ရှားကို ထပ်ရွေးပါ။
 
-journal.window.facets.experiences.error.account.cant.make.change.space = ဒီအကောင့်က ဒီမျှဝေရာနေရာမှာ ထိုပြောင်းလဲမှုကို မလုပ်နိုင်ပါ။
+journal.window.facets.experiences.error.account.cant.make.change.space = ဤအကောင့်က ဤမျှဝေရာနေရာတွင် ထိုပြောင်းလဲမှုကို မလုပ်နိုင်ပါ။
 
 journal.window.facets.experiences.error.account.host.returned.different.photo = Atmosphere အကောင့်၏ လက်ခံစက်နှင့် ဓာတ်ပုံကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.experiences.error.account.member.space = ဒီမျှဝေရာနေရာမှာ သင့်အကောင့်က အဖွဲ့ဝင် မဟုတ်ပါ။
+journal.window.facets.experiences.error.account.member.space = ဤမျှဝေရာနေရာတွင် သင့်အကောင့်က အဖွဲ့ဝင် မဟုတ်ပါ။
 
 journal.window.facets.experiences.error.another.sharing.change.still.progress = မျှဝေမှုဆိုင်ရာ အခြားပြောင်းလဲမှုတစ်ခု လုပ်ဆောင်နေဆဲ ဖြစ်သည်။
 
-journal.window.facets.experiences.error.check.experience.being.updated = အတွေ့အကြုံကို အပ်ဒိတ်လုပ်နေသလားဆိုတာ ဂျာနယ်က စစ်ဆေးမရပါ။
+journal.window.facets.experiences.error.check.experience.being.updated = အတွေ့အကြုံကို အပ်ဒိတ်လုပ်နေခြင်း ရှိမရှိကို ဂျာနယ်က စစ်ဆေးမရပါ။
 
 journal.window.facets.experiences.error.choose.between.one.people = လူ 1 ဦးမှ 100 ဦးအထိ ရွေးပါ။
 
 journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = စာလုံး 120 သို့မဟုတ် ထို့ထက်နည်းသည့် အုပ်စုအမည် ရွေးပါ။
 
-journal.window.facets.experiences.error.choose.much.experience.share = အတွေ့အကြုံထဲက ဘယ်လောက် မျှဝေမည်ကို ရွေးပါ။
+journal.window.facets.experiences.error.choose.much.experience.share = အတွေ့အကြုံထဲမှ မည်မျှ မျှဝေမည်ကို ရွေးပါ။
 
 journal.window.facets.experiences.error.choose.one.person.or.give.group.name = လူတစ်ဦး ရွေးပါ သို့မဟုတ် အုပ်စုကို အမည်ပေးပါ။
 
@@ -2962,19 +2962,19 @@ journal.window.facets.experiences.error.choose.someone.other.than.own.account = 
 
 journal.window.facets.experiences.error.choose.someone.remove = ဖယ်ရှားမည့်သူကို ရွေးပါ။
 
-journal.window.facets.experiences.error.confirm.access.space = ဒီမျှဝေရာနေရာကို ဘယ်သူ ဝင်ရောက်အသုံးပြုနိုင်သလဲဆိုတာ ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+journal.window.facets.experiences.error.confirm.access.space = ဤမျှဝေရာနေရာကို မည်သူ ဝင်ရောက်အသုံးပြုနိုင်ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
 journal.window.facets.experiences.error.confirm.change.account.host = အကောင့်၏ လက်ခံစက်နှင့် ထိုပြောင်းလဲမှုကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
 journal.window.facets.experiences.error.confirm.photo.reached.account.host = အကောင့်၏ လက်ခံစက်ထံ ဓာတ်ပုံ ရောက်ပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = မျှဝေထားသည့် အမှတ်တရများကို ဖယ်ရှားပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။ လင့်ခ်က ဒီမှာ ရှိနေသေးသည်။
+journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = မျှဝေထားသည့် အမှတ်တရများကို ဖယ်ရှားပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။ လင့်ခ်က ဤနေရာတွင် ရှိနေသေးသည်။
 
 journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = မျှဝေရာနေရာကို ဖန်တီးပြီး ဟုတ်မဟုတ် ဂျာနယ်က အတည်မပြုနိုင်ပါ။ ဆက်စပ်ခြင်း ပြီးစီးရန် ထပ်စမ်းပါ။
 
 journal.window.facets.experiences.error.experience.changed.being.shared = မျှဝေနေစဉ် အတွေ့အကြုံ ပြောင်းသွားသည်။
 
-journal.window.facets.experiences.error.experience.no.visible.activities.share = ဒီအတွေ့အကြုံမှာ မျှဝေရန် ပြထားသည့် လုပ်ဆောင်ချက် မရှိပါ။
+journal.window.facets.experiences.error.experience.no.visible.activities.share = ဤအတွေ့အကြုံတွင် မျှဝေရန် ပြထားသည့် လုပ်ဆောင်ချက် မရှိပါ။
 
 journal.window.facets.experiences.error.find.account = ထိုအကောင့်ကို ဂျာနယ်က ရှာမတွေ့ပါ။
 
@@ -2996,13 +2996,13 @@ journal.window.facets.experiences.error.invalid.experience.time = အတွေ�
 
 journal.window.facets.experiences.error.invalid.experience.time.range = အတွေ့အကြုံ၏ အချိန်အပိုင်းအခြား မမှန်ပါ။
 
-journal.window.facets.experiences.error.invite.name.shared.memory.space = ဒီဖိတ်စာမှာ အမှတ်တရမျှဝေရာ နေရာတစ်ခုကို မဖော်ပြထားပါ။
+journal.window.facets.experiences.error.invite.name.shared.memory.space = ဤဖိတ်စာတွင် အမှတ်တရမျှဝေရာ နေရာတစ်ခုကို မဖော်ပြထားပါ။
 
-journal.window.facets.experiences.error.invite.valid.space.address = ဒီဖိတ်စာမှာ မှန်ကန်သည့် မျှဝေရာနေရာ လိပ်စာ မပါပါ။
+journal.window.facets.experiences.error.invite.valid.space.address = ဤဖိတ်စာတွင် မှန်ကန်သည့် မျှဝေရာနေရာ လိပ်စာ မပါပါ။
 
-journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = ဒီအတွေ့အကြုံထဲမှ အရာတစ်ခု ပြောင်းသွားသည်။ မျှဝေမီနူးကို ပြန်ဖွင့်ပါ။
+journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = ဤအတွေ့အကြုံထဲမှ အရာတစ်ခု ပြောင်းသွားသည်။ မျှဝေမီနူးကို ပြန်ဖွင့်ပါ။
 
-journal.window.facets.experiences.error.link.sharing.access = ဒီလင့်ခ်မှာ မျှဝေခွင့် မရှိပါ။
+journal.window.facets.experiences.error.link.sharing.access = ဤလင့်ခ်တွင် မျှဝေခွင့် မရှိပါ။
 
 journal.window.facets.experiences.error.only.person.started.group.change.members = အုပ်စုကို စတင်ခဲ့သူကသာ အဖွဲ့ဝင်များကို ပြောင်းနိုင်သည်။
 
@@ -3012,11 +3012,11 @@ journal.window.facets.experiences.error.open.sharing.settings = မျှဝေ�
 
 journal.window.facets.experiences.error.open.sign.callback = လက်မှတ်ထိုးဝင်ခြင်းကို စတင်မရပါ။ ထပ်လက်မှတ်ထိုးဝင်ပါ။
 
-journal.window.facets.experiences.error.page.shared.memories.no.longer.available = မျှဝေထားသည့် အမှတ်တရများ၏ ဒီစာမျက်နှာကို ရယူမရတော့ပါ။
+journal.window.facets.experiences.error.page.shared.memories.no.longer.available = မျှဝေထားသည့် အမှတ်တရများ၏ ဤစာမျက်နှာကို ရယူမရတော့ပါ။
 
-journal.window.facets.experiences.error.photo.available = ဒီဓာတ်ပုံက ဂျာနယ်ထဲမှာ မရနိုင်ပါ။
+journal.window.facets.experiences.error.photo.available = ဤဓာတ်ပုံက ဂျာနယ်ထဲတွင် မရနိုင်ပါ။
 
-journal.window.facets.experiences.error.prepare.photo.sharing = ဒီဓာတ်ပုံကို မျှဝေရန် ဂျာနယ်က ပြင်ဆင်မရပါ။
+journal.window.facets.experiences.error.prepare.photo.sharing = ဤဓာတ်ပုံကို မျှဝေရန် ဂျာနယ်က ပြင်ဆင်မရပါ။
 
 journal.window.facets.experiences.error.read.experience = ထိုအတွေ့အကြုံကို ဂျာနယ်က ဖတ်မရပါ။
 
@@ -3042,19 +3042,19 @@ journal.window.facets.experiences.error.save.received.memory = လက်ခံ�
 
 journal.window.facets.experiences.error.save.received.photo = လက်ခံရရှိသည့် ဓာတ်ပုံတစ်ပုံကို ဂျာနယ်က သိမ်းမရပါ။
 
-journal.window.facets.experiences.error.sign.account.you.used.link = ဒီလင့်ခ်အတွက် သုံးခဲ့သည့် အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
+journal.window.facets.experiences.error.sign.account.you.used.link = ဤလင့်ခ်အတွက် သုံးခဲ့သည့် အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
 
-journal.window.facets.experiences.error.sign.atmosphere.account.make.change = ဒီပြောင်းလဲမှုကို လုပ်ရန် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
+journal.window.facets.experiences.error.sign.atmosphere.account.make.change = ဤပြောင်းလဲမှုကို လုပ်ရန် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
 
-journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = မျှဝေထားသည့် မိတ္တူကို ဂျာနယ်က အပြီးဖယ်ရှားနိုင်ရန် ဒီလင့်ခ်အတွက် သုံးခဲ့သည့် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
+journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = မျှဝေထားသည့် မိတ္တူကို ဂျာနယ်က အပြီးဖယ်ရှားနိုင်ရန် ဤလင့်ခ်အတွက် သုံးခဲ့သည့် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
 
-journal.window.facets.experiences.error.space.exists.confirm.access = မျှဝေရာနေရာ ရှိနေပြီ။ ဘယ်သူ ဝင်ရောက်အသုံးပြုခွင့် ရှိသလဲဆိုတာ ဂျာနယ်က အတည်မပြုနိုင်ပါ။ ဆက်စပ်ခြင်း ပြီးစီးရန် ယခင်လူများကိုပဲ ရွေးပြီး ထပ်စမ်းပါ။
+journal.window.facets.experiences.error.space.exists.confirm.access = မျှဝေရာနေရာ ရှိနေပြီ။ မည်သူ ဝင်ရောက်အသုံးပြုခွင့် ရှိကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။ ဆက်စပ်ခြင်း ပြီးစီးရန် ယခင်လူများကိုသာ ရွေးပြီး ထပ်စမ်းပါ။
 
-journal.window.facets.experiences.error.space.exists.confirm.group.name = မျှဝေရာနေရာ ရှိနေပြီ။ အုပ်စုအမည်ကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။ အုပ်စု စီစဉ်သတ်မှတ်မှု ပြီးစီးရန် ယခင်အမည်နှင့် လူများကိုပဲ သုံးပြီး ထပ်စမ်းပါ။
+journal.window.facets.experiences.error.space.exists.confirm.group.name = မျှဝေရာနေရာ ရှိနေပြီ။ အုပ်စုအမည်ကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။ အုပ်စု စီစဉ်သတ်မှတ်မှု ပြီးစီးရန် ယခင်အမည်နှင့် လူများကိုသာ သုံးပြီး ထပ်စမ်းပါ။
 
-journal.window.facets.experiences.error.space.host.different.access.settings = လက်ခံစက်ပေါ်ရှိ မျှဝေရာနေရာမှာ ဝင်ရောက်အသုံးပြုခွင့် ဆက်တင်များ ကွဲပြားနေသည်။
+journal.window.facets.experiences.error.space.host.different.access.settings = လက်ခံစက်ပေါ်ရှိ မျှဝေရာနေရာတွင် ဝင်ရောက်အသုံးပြုခွင့် ဆက်တင်များ ကွဲပြားနေသည်။
 
-journal.window.facets.experiences.error.space.publish.access.settings = ဒီမျှဝေရာနေရာက ၎င်း၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်တင်များကို မထုတ်ပြန်ပါ။
+journal.window.facets.experiences.error.space.publish.access.settings = ဤမျှဝေရာနေရာက ၎င်း၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်တင်များကို မထုတ်ပြန်ပါ။
 
 journal.window.facets.experiences.error.start.sign = လက်မှတ်ထိုးဝင်ခြင်းကို ဂျာနယ်က စတင်မရပါ။
 
@@ -3062,15 +3062,15 @@ journal.window.facets.experiences.error.start.sign.account.host = ထိုအ�
 
 journal.window.facets.experiences.error.verify.account = ထိုအကောင့်ကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.experiences.error.verify.member.space = ဒီမျှဝေရာနေရာ၏ အဖွဲ့ဝင်တစ်ဦးကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+journal.window.facets.experiences.error.verify.member.space = ဤမျှဝေရာနေရာ၏ အဖွဲ့ဝင်တစ်ဦးကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.experiences.error.verify.person.started.space = ဒီမျှဝေရာနေရာကို စတင်ခဲ့သူကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+journal.window.facets.experiences.error.verify.person.started.space = ဤမျှဝေရာနေရာကို စတင်ခဲ့သူကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.experiences.error.verify.read.space = ဒီမျှဝေရာနေရာကို ဘယ်သူ ဖတ်နိုင်သလဲဆိုတာ ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+journal.window.facets.experiences.error.verify.read.space = ဤမျှဝေရာနေရာကို မည်သူ ဖတ်နိုင်ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
 journal.window.facets.experiences.error.verify.senders.account.name = ပေးပို့သူ၏ အကောင့်အမည်ကို ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
-journal.window.facets.experiences.error.verify.shared.memory = ဒီအမှတ်တရကို ဘယ်သူ မျှဝေခဲ့သလဲဆိုတာ ဂျာနယ်က အတည်မပြုနိုင်ပါ။
+journal.window.facets.experiences.error.verify.shared.memory = ဤအမှတ်တရကို မည်သူ မျှဝေခဲ့ကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။
 
 journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = ဖယ်ရှားပြီးကြောင်း ဂျာနယ်က အတည်မပြုနိုင်ပါ။ ထပ်စမ်းမည်။
 
@@ -3090,9 +3090,9 @@ journal.window.facets.experiences.group.add = Atmosphere သုံးစွဲ�
 
 journal.window.facets.experiences.group.name = အုပ်စုအမည်
 
-journal.window.facets.experiences.group.name.help = အုပ်စုဝင်တိုင်း ဒီအမည်ကို မြင်နိုင်သည်။
+journal.window.facets.experiences.group.name.help = အုပ်စုဝင်တိုင်း ဤအမည်ကို မြင်နိုင်သည်။
 
-journal.window.facets.experiences.group.roster.note = အုပ်စုဝင်တိုင်း အခြားအဖွဲ့ဝင်များကို သိနိုင်ပြီး ကိုယ်ပိုင်အတွေ့အကြုံများကို ဒီမှာ မျှဝေနိုင်သည်။
+journal.window.facets.experiences.group.roster.note = အုပ်စုဝင်တိုင်း အခြားအဖွဲ့ဝင်များကို သိနိုင်ပြီး ကိုယ်ပိုင်အတွေ့အကြုံများကို ဤနေရာတွင် မျှဝေနိုင်သည်။
 
 journal.window.facets.experiences.group.submit = အုပ်စု စတင်
 
@@ -3102,7 +3102,7 @@ journal.window.facets.experiences.heading = အတွေ့အကြုံမျ
 
 journal.window.facets.experiences.heading.moments = အခိုက်အတန့်များ
 
-journal.window.facets.experiences.hidden.banner = ဒီအတွေ့အကြုံကို ဖျောက်ထားသည်။ ပြန်မပြမချင်း ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသော အေးဂျင့်များမှာ မရနိုင်ပါ။
+journal.window.facets.experiences.hidden.banner = ဤအတွေ့အကြုံကို ဖျောက်ထားသည်။ ပြန်မပြမချင်း ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသော အေးဂျင့်များတွင် မရနိုင်ပါ။
 
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     *[other] { $count } ခု ဖျောက်ထားသည်
@@ -3112,9 +3112,9 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
     *[other] ဖျောက်ထားသည့် { $count } ခုကို ပြနေသည်
     }
 
-journal.window.facets.experiences.hide.error = ဒီအတွေ့အကြုံကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းလဲပါ။
+journal.window.facets.experiences.hide.error = ဤအတွေ့အကြုံကို ဖျောက်မရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
-journal.window.facets.experiences.hide.receipt = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသော အေးဂျင့်များမှာ မတွေ့ရအောင် ဖျောက်ထားသည်။ အခြေခံလုပ်ဆောင်ချက်များက အရင်အတိုင်း ဆက်ရှိမည်။ ဒီအတွေ့အကြုံကို အချိန်မရွေး ပြန်ပြနိုင်သည်။
+journal.window.facets.experiences.hide.receipt = မြင်ကွင်းများ၊ ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသော အေးဂျင့်များတွင် မတွေ့ရအောင် ဖျောက်ထားသည်။ အခြေခံလုပ်ဆောင်ချက်များက ယခင်အတိုင်း ဆက်ရှိမည်။ ဤအတွေ့အကြုံကို အချိန်မရွေး ပြန်ပြနိုင်သည်။
 
 journal.window.facets.experiences.hold.kept = ရေးထားသည့်အတိုင်း သိမ်းထားသည်
 
@@ -3134,85 +3134,85 @@ journal.window.facets.experiences.hold.release.confirm.body.title = သိမ်
 
 journal.window.facets.experiences.hold.release.confirm.cancel = ရေးထားသည့်အတိုင်း ဆက်ထား
 
-journal.window.facets.experiences.hold.release.confirm.title.moment = ဒီအခိုက်အတန့်ကို သင့်ဂျာနယ်အား ပြန်ရေးခွင့် ပြုမလား။
+journal.window.facets.experiences.hold.release.confirm.title.moment = ဤအခိုက်အတန့်ကို သင့်ဂျာနယ်အား ပြန်ရေးခွင့် ပြုမည်လား။
 
-journal.window.facets.experiences.hold.release.confirm.title.summary = ဒီအနှစ်ချုပ်ကို သင့်ဂျာနယ်အား ပြန်ရေးခွင့် ပြုမလား။
+journal.window.facets.experiences.hold.release.confirm.title.summary = ဤအနှစ်ချုပ်ကို သင့်ဂျာနယ်အား ပြန်ရေးခွင့် ပြုမည်လား။
 
-journal.window.facets.experiences.hold.release.confirm.title.title = ဒီခေါင်းစဉ်ကို သင့်ဂျာနယ်အား ပြန်ရေးခွင့် ပြုမလား။
+journal.window.facets.experiences.hold.release.confirm.title.title = ဤခေါင်းစဉ်ကို သင့်ဂျာနယ်အား ပြန်ရေးခွင့် ပြုမည်လား။
 
-journal.window.facets.experiences.hold.release.receipt.moment = အခိုက်အတန့်ကို အသစ်ရေးရန် တန်းစီထားသည်။ နောက်ကွယ်မှာ အပ်ဒိတ်လုပ်မည်။
+journal.window.facets.experiences.hold.release.receipt.moment = အခိုက်အတန့်ကို အသစ်ရေးရန် တန်းစီထားသည်။ နောက်ကွယ်တွင် အပ်ဒိတ်လုပ်မည်။
 
-journal.window.facets.experiences.hold.release.receipt.summary = အနှစ်ချုပ်ကို အသစ်ရေးရန် တန်းစီထားသည်။ နောက်ကွယ်မှာ အပ်ဒိတ်လုပ်မည်။
+journal.window.facets.experiences.hold.release.receipt.summary = အနှစ်ချုပ်ကို အသစ်ရေးရန် တန်းစီထားသည်။ နောက်ကွယ်တွင် အပ်ဒိတ်လုပ်မည်။
 
-journal.window.facets.experiences.hold.release.receipt.title = ခေါင်းစဉ်ကို အသစ်ရေးရန် တန်းစီထားသည်။ နောက်ကွယ်မှာ အပ်ဒိတ်လုပ်မည်။
+journal.window.facets.experiences.hold.release.receipt.title = ခေါင်းစဉ်ကို အသစ်ရေးရန် တန်းစီထားသည်။ နောက်ကွယ်တွင် အပ်ဒိတ်လုပ်မည်။
 
 journal.window.facets.experiences.invite.back = { $title } ကို မျှဝေရာသို့ ပြန်သွား
 
-journal.window.facets.experiences.invite.body = နှစ်ဦးကြား ပုံမှန် ဆက်သွယ်သည့်နည်းဖြင့် ပို့ပါ။ လင့်ခ်ကို ထိုသူ၏ ဂျာနယ် သို့မဟုတ် မျှဝေထားသည့် အမှတ်တရများကို ဖတ်နိုင်သော အက်ပ်တစ်ခုခုမှာ ဖွင့်နိုင်သည်။
+journal.window.facets.experiences.invite.body = နှစ်ဦးကြား ပုံမှန် ဆက်သွယ်သည့်နည်းဖြင့် ပို့ပါ။ လင့်ခ်ကို ထိုသူ၏ ဂျာနယ် သို့မဟုတ် မျှဝေထားသည့် အမှတ်တရများကို ဖတ်နိုင်သော အက်ပ်တစ်ခုခုတွင် ဖွင့်နိုင်သည်။
 
 journal.window.facets.experiences.invite.copy = လင့်ခ် ကူးယူ
 
-journal.window.facets.experiences.invite.heading = ဒီလင့်ခ်ကို { $name } ထံ ပို့
+journal.window.facets.experiences.invite.heading = ဤလင့်ခ်ကို { $name } ထံ ပို့
 
 journal.window.facets.experiences.invite.more = ဖွင့်ရန် အခြားနည်းများ
 
-journal.window.facets.experiences.invite.more.body = ဒီလိပ်စာက မျှဝေရာနေရာ၏ ကိုယ်ပိုင်လိပ်စာ ဖြစ်သည်။ မျှဝေထားသည့် အမှတ်တရများကို ဖတ်နိုင်သော ဂျာနယ် သို့မဟုတ် အက်ပ်တိုင်း ဒီကနေ ဖွင့်နိုင်သည်။
+journal.window.facets.experiences.invite.more.body = ဤလိပ်စာက မျှဝေရာနေရာ၏ ကိုယ်ပိုင်လိပ်စာ ဖြစ်သည်။ မျှဝေထားသည့် အမှတ်တရများကို ဖတ်နိုင်သော ဂျာနယ် သို့မဟုတ် အက်ပ်တိုင်း ဤနေရာမှ ဖွင့်နိုင်သည်။
 
-journal.window.facets.experiences.invite.privacy = လင့်ခ်က solstone.app ပေါ်ရှိ စာမျက်နှာကို ဖွင့်သည်။ မျှဝေရာနေရာကို သတ်မှတ်ပေးသည့် အပိုင်းက လက်ခံသူ၏ ဘရောက်ဇာထဲမှာပဲ ရှိနေသဖြင့် sol pbc က ဘယ်တော့မှ မသိပါ။
+journal.window.facets.experiences.invite.privacy = လင့်ခ်က solstone.app ပေါ်ရှိ စာမျက်နှာကို ဖွင့်သည်။ မျှဝေရာနေရာကို သတ်မှတ်ပေးသည့် အပိုင်းက လက်ခံသူ၏ ဘရောက်ဇာထဲတွင်သာ ရှိနေသဖြင့် sol pbc က မည်သည့်အခါမျှ မသိပါ။
 
 journal.window.facets.experiences.join.action = ပါဝင်
 
-journal.window.facets.experiences.join.body = { $name } မျှဝေသည့် အရာများကို "သင့်ထံ မျှဝေထားသည်များ" မှာ တွေ့မည်။ ပါဝင်လိုက်ရုံဖြင့် ကိုယ်ပိုင်အတွေ့အကြုံများကို မမျှဝေပါ။
+journal.window.facets.experiences.join.body = { $name } မျှဝေသည့် အရာများကို "သင့်ထံ မျှဝေထားသည်များ" တွင် တွေ့မည်။ ပါဝင်လိုက်ရုံဖြင့် ကိုယ်ပိုင်အတွေ့အကြုံများကို မမျှဝေပါ။
 
-journal.window.facets.experiences.join.body.someone = သူ မျှဝေသည့် အရာများကို "သင့်ထံ မျှဝေထားသည်များ" မှာ တွေ့မည်။ ပါဝင်လိုက်ရုံဖြင့် ကိုယ်ပိုင်အတွေ့အကြုံများကို မမျှဝေပါ။
+journal.window.facets.experiences.join.body.someone = သူ မျှဝေသည့် အရာများကို "သင့်ထံ မျှဝေထားသည်များ" တွင် တွေ့မည်။ ပါဝင်လိုက်ရုံဖြင့် ကိုယ်ပိုင်အတွေ့အကြုံများကို မမျှဝေပါ။
 
-journal.window.facets.experiences.join.done = ပါဝင်ပြီး။ { $name } မျှဝေသည့် အရာများကို "သင့်ထံ မျှဝေထားသည်များ" မှာ တွေ့မည်။
+journal.window.facets.experiences.join.done = ပါဝင်ပြီး။ { $name } မျှဝေသည့် အရာများကို "သင့်ထံ မျှဝေထားသည်များ" တွင် တွေ့မည်။
 
-journal.window.facets.experiences.join.from = ဒီဖိတ်စာက { $account } ထံမှ ဖြစ်သည်။
+journal.window.facets.experiences.join.from = ဤဖိတ်စာက { $account } ထံမှ ဖြစ်သည်။
 
-journal.window.facets.experiences.join.later = အခု မလုပ်သေးပါ
+journal.window.facets.experiences.join.later = ယခု မလုပ်သေးပါ
 
 journal.window.facets.experiences.join.open = "သင့်ထံ မျှဝေထားသည်များ" ကို ဖွင့်
 
 journal.window.facets.experiences.join.paste.help = ပေးပို့ထားသည့် အရာကို ကူးထည့်ပါ။ { $invite_prefix } သို့မဟုတ် { $space_prefix } ဖြင့် စတင်သည်။
 
-journal.window.facets.experiences.join.paste.invalid = ဒါက ဖိတ်စာလင့်ခ် သို့မဟုတ် မျှဝေရာနေရာ လိပ်စာ မဟုတ်ပါ။ ပေးပို့ထားသည်ကို စစ်ဆေးပါ။
+journal.window.facets.experiences.join.paste.invalid = ဤအရာသည် ဖိတ်စာလင့်ခ် သို့မဟုတ် မျှဝေရာနေရာ လိပ်စာ မဟုတ်ပါ။ ပေးပို့ထားသည်ကို စစ်ဆေးပါ။
 
 journal.window.facets.experiences.join.paste.label = ဖိတ်စာလင့်ခ် သို့မဟုတ် မျှဝေရာနေရာ လိပ်စာ
 
 journal.window.facets.experiences.join.paste.open = ဖိတ်စာကို ဖွင့်
 
-journal.window.facets.experiences.join.shareback = မျှဝေလိုသည့်အချိန်မှာ ကိုယ်ပိုင်အတွေ့အကြုံများကို { $name } နှင့် ဒီမှာ မျှဝေနိုင်သည်။
+journal.window.facets.experiences.join.shareback = မျှဝေလိုသည့်အချိန်တွင် ကိုယ်ပိုင်အတွေ့အကြုံများကို { $name } နှင့် ဤနေရာတွင် မျှဝေနိုင်သည်။
 
-journal.window.facets.experiences.join.signin = ပါဝင်ရန် Atmosphere အကောင့်ဖြင့် အရင် လက်မှတ်ထိုးဝင်ပါ။
+journal.window.facets.experiences.join.signin = ပါဝင်ရန် Atmosphere အကောင့်ဖြင့် ယခင် လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.facets.experiences.join.title = { $name } က အတွေ့အကြုံများကို သင့်ထံ မျှဝေလိုသည်
 
 journal.window.facets.experiences.join.title.someone = တစ်စုံတစ်ယောက်က အတွေ့အကြုံများကို သင့်ထံ မျှဝေလိုသည်
 
-journal.window.facets.experiences.join.who = ဒီမျှဝေရာနေရာမှာ
+journal.window.facets.experiences.join.who = ဤမျှဝေရာနေရာတွင်
 
-journal.window.facets.experiences.link.close.group = ဒီအုပ်စုကို ပိတ်
+journal.window.facets.experiences.link.close.group = ဤအုပ်စုကို ပိတ်
 
-journal.window.facets.experiences.link.close.group.body = မျှဝေထားသမျှကို အုပ်စုမှ ဖယ်ရှားမည်။ ဘယ်သူမှ အုပ်စုထဲ ထပ်ထည့်မရတော့ပါ။ လူတစ်ဦးစီ ရထားပြီးသော မိတ္တူများက သူတို့ထံမှာ ဆက်ရှိမည်။
+journal.window.facets.experiences.link.close.group.body = မျှဝေထားသမျှကို အုပ်စုမှ ဖယ်ရှားမည်။ မည်သူမျှ အုပ်စုထဲ ထပ်ထည့်မရတော့ပါ။ လူတစ်ဦးစီ ရထားပြီးသော မိတ္တူများက သူတို့ထံတွင် ဆက်ရှိမည်။
 
-journal.window.facets.experiences.link.handle = Atmosphere ပေါ်က ထိုသူ၏ သုံးစွဲသူလိပ်စာ
+journal.window.facets.experiences.link.handle = Atmosphere ပေါ်ရှိ ထိုသူ၏ သုံးစွဲသူလိပ်စာ
 
 journal.window.facets.experiences.link.handle.help = ထိုသူထံ မေးပါ။ ဝဘ်လိပ်စာနှင့် တူသည်။
 
 journal.window.facets.experiences.link.handle.placeholder = ဥပမာ rosaline.verona.example
 
-journal.window.facets.experiences.link.leave.group = ဒီအုပ်စုမှ ထွက်
+journal.window.facets.experiences.link.leave.group = ဤအုပ်စုမှ ထွက်
 
-journal.window.facets.experiences.link.leave.group.body = ကိုယ်ပိုင်အတွေ့အကြုံများကို အုပ်စုမှ ဖယ်ရှားမည်။ သူတို့၏ အတွေ့အကြုံများလည်း ထပ်မရတော့ပါ။ လူတစ်ဦးစီ ရထားပြီးသော မိတ္တူများက သူတို့ထံမှာ ဆက်ရှိမည်။
+journal.window.facets.experiences.link.leave.group.body = ကိုယ်ပိုင်အတွေ့အကြုံများကို အုပ်စုမှ ဖယ်ရှားမည်။ သူတို့၏ အတွေ့အကြုံများလည်း ထပ်မရတော့ပါ။ လူတစ်ဦးစီ ရထားပြီးသော မိတ္တူများက သူတို့ထံတွင် ဆက်ရှိမည်။
 
 journal.window.facets.experiences.link.notfound = { $handle } ကို ရှာမတွေ့ပါ။ ထိုသူထံ စာလုံးပေါင်း စစ်ဆေးပါ။
 
-journal.window.facets.experiences.link.shareback = ထိုသူတို့၏ အတွေ့အကြုံများကိုလည်း ဒီမှာ မျှဝေခွင့်ပြု
+journal.window.facets.experiences.link.shareback = ထိုသူတို့၏ အတွေ့အကြုံများကိုလည်း ဤနေရာတွင် မျှဝေခွင့်ပြု
 
-journal.window.facets.experiences.link.shareback.help = ထိုသူ၏ ဂျာနယ် သို့မဟုတ် အက်ပ်က ဒီမျှဝေရာနေရာမှာ ထည့်နိုင်သဖြင့် သူ မျှဝေသည်များကို မြင်နိုင်သည်။
+journal.window.facets.experiences.link.shareback.help = ထိုသူ၏ ဂျာနယ် သို့မဟုတ် အက်ပ်က ဤမျှဝေရာနေရာတွင် ထည့်နိုင်သဖြင့် သူ မျှဝေသည်များကို မြင်နိုင်သည်။
 
-journal.window.facets.experiences.link.shared.list = ဒီမှာ မျှဝေထားသည့်အရာများ
+journal.window.facets.experiences.link.shared.list = ဤနေရာတွင် မျှဝေထားသည့်အရာများ
 
 journal.window.facets.experiences.link.shared.none = မရှိသေးပါ။
 
@@ -3220,7 +3220,7 @@ journal.window.facets.experiences.link.title = လူတစ်ဦးနှင့
 
 journal.window.facets.experiences.link.unlink = { $name } နှင့် ဆက်စပ်မှု ဖြုတ်
 
-journal.window.facets.experiences.link.unlink.body = { $name } နှင့် မျှဝေထားသမျှကို မျှဝေရာနေရာမှ ဖယ်ရှားမည်။ ထိုသူ ရထားပြီးသော မိတ္တူများက သူ့ထံမှာ ဆက်ရှိမည်။
+journal.window.facets.experiences.link.unlink.body = { $name } နှင့် မျှဝေထားသမျှကို မျှဝေရာနေရာမှ ဖယ်ရှားမည်။ ထိုသူ ရထားပြီးသော မိတ္တူများက သူ့ထံတွင် ဆက်ရှိမည်။
 
 journal.window.facets.experiences.load.error = အတွေ့အကြုံများကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ပြန်ဖွင့်ပါ။
 
@@ -3228,23 +3228,23 @@ journal.window.facets.experiences.loading = အတွေ့အကြုံမျ
 
 journal.window.facets.experiences.loading.more = ယခင် အတွေ့အကြုံများ ဖွင့်နေသည်...
 
-journal.window.facets.experiences.media.photo.alt = ဒီအခိုက်အတန့်မှ ဓာတ်ပုံ
+journal.window.facets.experiences.media.photo.alt = ဤအခိုက်အတန့်မှ ဓာတ်ပုံ
 
 journal.window.facets.experiences.member.add = လူတစ်ဦး ထည့်
 
-journal.window.facets.experiences.member.add.help = ထည့်လိုက်သည့် လူက ဒီမှာ မျှဝေထားပြီးသမျှကို မြင်နိုင်သည်။
+journal.window.facets.experiences.member.add.help = ထည့်လိုက်သည့် လူက ဤနေရာတွင် မျှဝေထားပြီးသမျှကို မြင်နိုင်သည်။
 
 journal.window.facets.experiences.member.can.see = ကြည့်နိုင်သည်
 
 journal.window.facets.experiences.member.can.share = ကြည့်နိုင်ပြီး မျှဝေနိုင်သည်
 
-journal.window.facets.experiences.member.heading = ဒီမျှဝေရာနေရာမှာ
+journal.window.facets.experiences.member.heading = ဤမျှဝေရာနေရာတွင်
 
 journal.window.facets.experiences.member.remove = ဖယ်ရှား
 
-journal.window.facets.experiences.member.remove.body = ထိုသူက ဒီအုပ်စုမှ အသစ်နှင့် အပ်ဒိတ်လုပ်ထားသည့် အတွေ့အကြုံများကို ထပ်မရတော့ပါ။ ရထားပြီးသော အရာများက သူ့ထံမှာ ဆက်ရှိမည်။
+journal.window.facets.experiences.member.remove.body = ထိုသူက ဤအုပ်စုမှ အသစ်နှင့် အပ်ဒိတ်လုပ်ထားသည့် အတွေ့အကြုံများကို ထပ်မရတော့ပါ။ ရထားပြီးသော အရာများက သူ့ထံတွင် ဆက်ရှိမည်။
 
-journal.window.facets.experiences.member.remove.title = { $group } မှ { $name } ကို ဖယ်ရှားမလား။
+journal.window.facets.experiences.member.remove.title = { $group } မှ { $name } ကို ဖယ်ရှားမည်လား။
 
 journal.window.facets.experiences.member.you = သင်
 
@@ -3270,15 +3270,15 @@ journal.window.facets.experiences.moment.photo.attach = တွဲထည့်
 
 journal.window.facets.experiences.moment.photo.attached = တွဲထည့်ထားသည်
 
-journal.window.facets.experiences.moment.photos.empty = ဒီအတွေ့အကြုံ၏ လုပ်ဆောင်ချက်များမှာ ဓာတ်ပုံ တွဲမထည့်ထားပါ။
+journal.window.facets.experiences.moment.photos.empty = ဤအတွေ့အကြုံ၏ လုပ်ဆောင်ချက်များတွင် ဓာတ်ပုံ တွဲမထည့်ထားပါ။
 
-journal.window.facets.experiences.moment.photos.label = ဒီအခိုက်အတန့်ထဲက ဓာတ်ပုံများ
+journal.window.facets.experiences.moment.photos.label = ဤအခိုက်အတန့်ထဲမှ ဓာတ်ပုံများ
 
 journal.window.facets.experiences.moment.remove = အခိုက်အတန့် ဖယ်ရှား
 
 journal.window.facets.experiences.people.account = သင့် Atmosphere အကောင့်
 
-journal.window.facets.experiences.people.account.none = မျှဝေရန် Atmosphere အကောင့်ကို သုံးသည်။ ဒီကနေ လက်မှတ်ထိုးဝင်ပါ။ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ်က သိမ်းထားမည်။
+journal.window.facets.experiences.people.account.none = မျှဝေရန် Atmosphere အကောင့်ကို သုံးသည်။ ဤနေရာမှ လက်မှတ်ထိုးဝင်ပါ။ ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ်က သိမ်းထားမည်။
 
 journal.window.facets.experiences.people.account.renew = ဆက်မျှဝေနိုင်ရန် { $date } အမီ ထပ်လက်မှတ်ထိုးဝင်ပါ။
 
@@ -3292,7 +3292,7 @@ journal.window.facets.experiences.people.detail.placeholder = မျှဝေထ
 
 journal.window.facets.experiences.people.empty.groups = အုပ်စု မရှိသေးပါ။
 
-journal.window.facets.experiences.people.empty.people = ဘယ်သူနှင့်မျှ မဆက်စပ်ရသေးပါ။
+journal.window.facets.experiences.people.empty.people = မည်သူနှင့်မျှ မဆက်စပ်ရသေးပါ။
 
 journal.window.facets.experiences.people.groups = အုပ်စုများ
 
@@ -3310,7 +3310,7 @@ journal.window.facets.experiences.people.row.invited = { $date } တွင် �
 
 journal.window.facets.experiences.people.start.group = အုပ်စု စတင်
 
-journal.window.facets.experiences.people.unbuilt = ဒီဘီလ်ဒ်မှာ လူများနှင့် အုပ်စုများ မပါသေးပါ။
+journal.window.facets.experiences.people.unbuilt = ဤဘီလ်ဒ်တွင် လူများနှင့် အုပ်စုများ မပါသေးပါ။
 
 journal.window.facets.experiences.preview.made.from = အခြေခံထားသည်များ
 
@@ -3344,27 +3344,27 @@ journal.window.facets.experiences.receipt.photos.omitted = { $count ->
 
 journal.window.facets.experiences.receipt.saved = သိမ်းပြီး။ { $name } က ဗားရှင်းအသစ်ကို ရမည်။
 
-journal.window.facets.experiences.receipt.shared = { $name } နှင့် မျှဝေပြီး။ ဒီအတွေ့အကြုံ ပြောင်းလျှင် ထိုသူ၏ မိတ္တူလည်း အပ်ဒိတ် ဖြစ်မည်။
+journal.window.facets.experiences.receipt.shared = { $name } နှင့် မျှဝေပြီး။ ဤအတွေ့အကြုံ ပြောင်းလျှင် ထိုသူ၏ မိတ္တူလည်း အပ်ဒိတ် ဖြစ်မည်။
 
 journal.window.facets.experiences.receipt.unshared = { $name } နှင့် မျှဝေခြင်း ရပ်ပြီး။
 
-journal.window.facets.experiences.received.empty.body = ဆက်စပ်ထားသူတစ်ဦးက အတွေ့အကြုံတစ်ခု မျှဝေသောအခါ ဘယ်သူ မျှဝေကြောင်းနှင့်အတူ ဒီမှာ ပေါ်လာမည်။
+journal.window.facets.experiences.received.empty.body = ဆက်စပ်ထားသူတစ်ဦးက အတွေ့အကြုံတစ်ခု မျှဝေသောအခါ မည်သူ မျှဝေကြောင်းနှင့်အတူ ဤနေရာတွင် ပေါ်လာမည်။
 
 journal.window.facets.experiences.received.empty.heading = သင့်ထံ မျှဝေထားသည်များ မရှိသေးပါ
 
-journal.window.facets.experiences.received.footer = { $name } က ဒီအရာကို မျှဝေခဲ့သည်။ ထိုသူက ပြောင်းလဲလျှင် အပ်ဒိတ် ဖြစ်မည်။
+journal.window.facets.experiences.received.footer = { $name } က ဤအရာကို မျှဝေခဲ့သည်။ ထိုသူက ပြောင်းလဲလျှင် အပ်ဒိတ် ဖြစ်မည်။
 
-journal.window.facets.experiences.received.from.group = { $group } ထဲမှာ
+journal.window.facets.experiences.received.from.group = { $group } ထဲတွင်
 
-journal.window.facets.experiences.received.lost = { $name } ၏ မျှဝေရာနေရာမှာ အဖွဲ့ဝင် မဟုတ်တော့ပါ။ ရထားပြီးသော အရာများက ဒီမှာ ဆက်ရှိသည်။
+journal.window.facets.experiences.received.lost = { $name } ၏ မျှဝေရာနေရာတွင် အဖွဲ့ဝင် မဟုတ်တော့ပါ။ ရထားပြီးသော အရာများက ဤနေရာတွင် ဆက်ရှိသည်။
 
-journal.window.facets.experiences.received.made.from.help = { $name } က ဒီအရာများ ဖြစ်ခဲ့သည့် အချိန်ကိုသာ မျှဝေခဲ့သည်။ ၎င်းတို့၏ စာသားကို မမျှဝေခဲ့ပါ။
+journal.window.facets.experiences.received.made.from.help = { $name } က ဤအရာများ ဖြစ်ခဲ့သည့် အချိန်ကိုသာ မျှဝေခဲ့သည်။ ၎င်းတို့၏ စာသားကို မမျှဝေခဲ့ပါ။
 
 journal.window.facets.experiences.received.no.reshare = သင့်ထံ မျှဝေထားသည့် အတွေ့အကြုံများကို သင့်ဂျာနယ်မှ ထပ်မျှဝေမရပါ။
 
 journal.window.facets.experiences.received.private = ကိုယ်ပိုင် အတွေ့အကြုံများထဲ မပါဝင်ပါ။
 
-journal.window.facets.experiences.received.unbuilt = သင့်ထံ မျှဝေထားသည့် အတွေ့အကြုံများ ဒီဘီလ်ဒ်မှာ မပါသေးပါ။
+journal.window.facets.experiences.received.unbuilt = သင့်ထံ မျှဝေထားသည့် အတွေ့အကြုံများ ဤဘီလ်ဒ်တွင် မပါသေးပါ။
 
 journal.window.facets.experiences.review.activities = { $quantity ->
    *[other] လုပ်ဆောင်ချက် { $count } ခု
@@ -3412,15 +3412,15 @@ journal.window.facets.experiences.shared.state.ok = နောက်ဆုံး�
 
 journal.window.facets.experiences.shared.state.review = ပြန်စစ်ရန် စောင့်နေသည်
 
-journal.window.facets.experiences.shared.state.review.body = ဂျာနယ်က ဒီအတွေ့အကြုံထဲမှာ { $parts } ထည့်ထားသည်။ မစစ်ဆေးမချင်း ၎င်းတို့ထဲမှ ဘာကိုမျှ { $name } ထံ မပို့ပါ။
+journal.window.facets.experiences.shared.state.review.body = ဂျာနယ်က ဤအတွေ့အကြုံထဲတွင် { $parts } ထည့်ထားသည်။ မစစ်ဆေးမချင်း ၎င်းတို့ထဲမှ မည်သည့်အရာကိုမျှ { $name } ထံ မပို့ပါ။
 
 journal.window.facets.experiences.shared.state.signin = ပြန်လည် လက်မှတ်ထိုးဝင်
 
-journal.window.facets.experiences.shared.state.signin.body = မျှဝေမှု ပြီးစီးရန် ဒီလင့်ခ်အတွက် အသုံးပြုခဲ့သည့် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
+journal.window.facets.experiences.shared.state.signin.body = မျှဝေမှု ပြီးစီးရန် ဤလင့်ခ်အတွက် အသုံးပြုခဲ့သည့် Atmosphere အကောင့်သို့ လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.facets.experiences.shared.state.updating = အပ်ဒိတ်လုပ်နေသည်
 
-journal.window.facets.experiences.shared.state.updating.body = ဂျာနယ်က ဒီအတွေ့အကြုံ၏ အစိတ်အပိုင်းများကို ပြန်ရေးနေသည်။ ပြီးလျှင် { $name } က ဗားရှင်းအသစ်ကို ရမည်။
+journal.window.facets.experiences.shared.state.updating.body = ဂျာနယ်က ဤအတွေ့အကြုံ၏ အစိတ်အပိုင်းများကို ပြန်ရေးနေသည်။ ပြီးလျှင် { $name } က ဗားရှင်းအသစ်ကို ရမည်။
 
 journal.window.facets.experiences.shared.state.waiting = ပို့ရန် စောင့်နေသည်
 
@@ -3446,23 +3446,23 @@ journal.window.facets.experiences.sheet.act.hide = ပို့မည့်အ�
 
 journal.window.facets.experiences.sheet.act.show = ပို့မည့်အရာများ ပြ
 
-journal.window.facets.experiences.sheet.act.stays = သင့်ဂျာနယ်ထဲမှာ ဆက်ရှိမည်
+journal.window.facets.experiences.sheet.act.stays = သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိမည်
 
 journal.window.facets.experiences.sheet.action.retry = ထပ်စမ်းပါ
 
-journal.window.facets.experiences.sheet.custody = သင့်ဂျာနယ်မှ သင့် Atmosphere အကောင့်ထဲသို့ ရောက်ပြီး ဝင်ခွင့်ပေးထားသူများအတွက် မျှဝေရာနေရာမှာ ရှိမည်။ sol pbc က ဒီအရာကို ဘယ်တော့မှ မမြင်ပါ။
+journal.window.facets.experiences.sheet.custody = သင့်ဂျာနယ်မှ သင့် Atmosphere အကောင့်ထဲသို့ ရောက်ပြီး ဝင်ခွင့်ပေးထားသူများအတွက် မျှဝေရာနေရာတွင် ရှိမည်။ sol pbc က ဤအရာကို မည်သည့်အခါမျှ မမြင်ပါ။
 
-journal.window.facets.experiences.sheet.custody.hosts = မျှဝေရာနေရာများမှာ အစမှအဆုံး ကုဒ်ဝှက်စနစ် မရှိပါ။ သင့် Atmosphere အကောင့်၏ လက်ခံစက်ကို လည်ပတ်သူနှင့် မျှဝေခံရသူများ၏ လက်ခံစက်များကို လည်ပတ်သူတို့က အဲဒီမှာ သိမ်းထားသည့်အရာကို သင့်ပို့စ်များကို ဖတ်နိုင်သလို ဖတ်နိုင်သည်။
+journal.window.facets.experiences.sheet.custody.hosts = မျှဝေရာနေရာများတွင် အစမှအဆုံး ကုဒ်ဝှက်စနစ် မရှိပါ။ သင့် Atmosphere အကောင့်၏ လက်ခံစက်ကို လည်ပတ်သူနှင့် မျှဝေခံရသူများ၏ လက်ခံစက်များကို လည်ပတ်သူတို့က ထိုနေရာတွင် သိမ်းထားသည့်အရာကို သင့်ပို့စ်များကို ဖတ်နိုင်သလို ဖတ်နိုင်သည်။
 
 journal.window.facets.experiences.sheet.custody.more = အလုပ်လုပ်ပုံ
 
-journal.window.facets.experiences.sheet.custody.signed = သင့်အဖြစ် လက်မှတ်ထိုးဝင်ထားပြီး ဂျာနယ်က အချက်အလက်ကို ကိုယ်တိုင် ရေးသွင်းသည်။ ပေးပို့ရာလမ်းမှာ sol pbc ကို ဘာမှ မဖြတ်သန်းပါ။
+journal.window.facets.experiences.sheet.custody.signed = သင့်အဖြစ် လက်မှတ်ထိုးဝင်ထားပြီး ဂျာနယ်က အချက်အလက်ကို ကိုယ်တိုင် ရေးသွင်းသည်။ ပေးပို့ရာလမ်းတွင် sol pbc ကို ဘာမှ မဖြတ်သန်းပါ။
 
-journal.window.facets.experiences.sheet.custody.unshare = မျှဝေခြင်း ရပ်လျှင် သိမ်းထားသည့် အချက်အလက်ကို မျှဝေရာနေရာမှ ဖယ်ရှားမည်။ လက်ခံသူတို့၏ အက်ပ်များ နောက်တစ်ကြိမ် စစ်ဆေးသောအခါ ၎င်းတို့မှလည်း ဖယ်ရှားမည်။ လူတစ်ဦး ရထားပြီးသော မိတ္တူက ထိုသူထံမှာ ဆက်ရှိနိုင်သည်။
+journal.window.facets.experiences.sheet.custody.unshare = မျှဝေခြင်း ရပ်လျှင် သိမ်းထားသည့် အချက်အလက်ကို မျှဝေရာနေရာမှ ဖယ်ရှားမည်။ လက်ခံသူတို့၏ အက်ပ်များ နောက်တစ်ကြိမ် စစ်ဆေးသောအခါ ၎င်းတို့ထံမှ ထိုအချက်အလက်ကို ဖယ်ရှားမည်။ လူတစ်ဦး ရထားပြီးသော မိတ္တူက ထိုသူထံတွင် ဆက်ရှိနိုင်သည်။
 
 journal.window.facets.experiences.sheet.edit.words = အခြားစကားလုံးများ သုံးလိုပါသလား။ { $edit_start }အတွေ့အကြုံကို ပြင်ပါ{ $edit_end }။ မျှဝေခံထားရသူတိုင်း ပြောင်းလဲမှုများကို ရမည်။
 
-journal.window.facets.experiences.sheet.error.send = ပြောင်းလဲမှုက Atmosphere အကောင့်သို့ ရောက်မရောက် အတည်မပြုနိုင်ပါ။ ရွေးထားသည်များ ဒီမှာ ရှိနေသေးသည်။ ထပ်စမ်းပါ။
+journal.window.facets.experiences.sheet.error.send = ပြောင်းလဲမှုက Atmosphere အကောင့်သို့ ရောက်မရောက် အတည်မပြုနိုင်ပါ။ ရွေးထားသည်များ ဤနေရာတွင် ရှိနေသေးသည်။ ထပ်စမ်းပါ။
 
 journal.window.facets.experiences.sheet.group.activities = လုပ်ဆောင်ချက်များ
 
@@ -3478,9 +3478,9 @@ journal.window.facets.experiences.sheet.group.photos = ဓာတ်ပုံမ�
 
 journal.window.facets.experiences.sheet.group.places = နေရာများ
 
-journal.window.facets.experiences.sheet.named = { $first } ၏ အမည်က { $where } ထဲမှာ ရှိနေသေးသည်။
+journal.window.facets.experiences.sheet.named = { $first } ၏ အမည်က { $where } ထဲတွင် ရှိနေသေးသည်။
 
-journal.window.facets.experiences.sheet.named.fix.activity = လုပ်ဆောင်ချက်များမှာ အမည် မပါစေရန် ထိုလုပ်ဆောင်ချက်ကို ချန်ထားပါ။
+journal.window.facets.experiences.sheet.named.fix.activity = လုပ်ဆောင်ချက်များတွင် အမည် မပါစေရန် ထိုလုပ်ဆောင်ချက်ကို ချန်ထားပါ။
 
 journal.window.facets.experiences.sheet.named.fix.words = စကားလုံးများ ပြောင်းရန် အတွေ့အကြုံကို ပြင်ပါ။
 
@@ -3488,15 +3488,15 @@ journal.window.facets.experiences.sheet.pane.choose = ရွေး
 
 journal.window.facets.experiences.sheet.pane.preview = အစမ်းကြည့်
 
-journal.window.facets.experiences.sheet.person.linked = Atmosphere ပေါ်က ထိုသူ၏ သုံးစွဲသူလိပ်စာပါ ပို့မည်။
+journal.window.facets.experiences.sheet.person.linked = Atmosphere ပေါ်ရှိ ထိုသူ၏ သုံးစွဲသူလိပ်စာပါ ပို့မည်။
 
 journal.window.facets.experiences.sheet.photo.help = ဓာတ်ပုံများကို တည်နေရာနှင့် ကင်မရာ အသေးစိတ်များ မပါဘဲ ပို့သည်။
 
-journal.window.facets.experiences.sheet.place.help = မြေပုံပေါ်ရှိ အမှတ်အစား နေရာအမည်ကိုသာ ပို့သည်။
+journal.window.facets.experiences.sheet.place.help = မြေပုံပေါ်ရှိ အမှတ်တစ်ခုအစား နေရာအမည်ကိုသာ ပို့သည်။
 
 journal.window.facets.experiences.sheet.preview = { $name } မြင်ရမည့်အရာ
 
-journal.window.facets.experiences.sheet.preview.help = ဒီအရာများအားလုံးကို { $name } ထံ ပို့မည်။ ဘယ်လို ပေါ်မည်ကို ထိုသူ၏ အက်ပ်က သတ်မှတ်သည်။
+journal.window.facets.experiences.sheet.preview.help = ဤအရာများအားလုံးကို { $name } ထံ ပို့မည်။ မည်သို့ ပေါ်မည်ကို ထိုသူ၏ အက်ပ်က သတ်မှတ်သည်။
 
 journal.window.facets.experiences.sheet.preview.none = လက်ခံသူတို့ မြင်ရမည့်အရာ
 
@@ -3504,7 +3504,7 @@ journal.window.facets.experiences.sheet.preview.record = သိမ်းထာ�
 
 journal.window.facets.experiences.sheet.review.heading = မျှဝေပြီးနောက် ထပ်တိုးလာသည်များ
 
-journal.window.facets.experiences.sheet.review.help = ဒီအရာများကို ဂျာနယ်က ထည့်ထားသည်။ { $name } ထံ ပို့မည့်အရာကို အမှန်ခြစ်ပါ။ အမှန်မခြစ်သည့် အရာအားလုံးကို ချန်ထားမည်။
+journal.window.facets.experiences.sheet.review.help = ဤအရာများကို ဂျာနယ်က ထည့်ထားသည်။ { $name } ထံ ပို့မည့်အရာကို အမှန်ခြစ်ပါ။ အမှန်မခြစ်သည့် အရာအားလုံးကို ချန်ထားမည်။
 
 journal.window.facets.experiences.sheet.scope = { $name } ထံ ခေါင်းစဉ်၊ အနှစ်ချုပ်၊ ဖြစ်ပျက်ခဲ့ချိန်နှင့် { $parts } ကို ပို့မည်။
 
@@ -3532,7 +3532,7 @@ journal.window.facets.experiences.sheet.tier = မျှဝေမည့် ပ�
 
 journal.window.facets.experiences.sheet.tier.full = အကျဉ်းမြင်ကွင်း၊ အခိုက်အတန့်များ၊ ဓာတ်ပုံများနှင့် လုပ်ဆောင်ချက်များ
 
-journal.window.facets.experiences.sheet.tier.full.help.times = ဖွဲ့စည်းထားသည့် လုပ်ဆောင်ချက်များ၏ ခေါင်းစဉ်၊ လုပ်ဆောင်ချက်နှင့် ၎င်း၏ အပိုင်းများ စတင်ချိန်နှင့် ဆုံးချိန်ကို ထပ်ထည့်မည်။ ၎င်းတို့၏ စာသားက ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.facets.experiences.sheet.tier.full.help.times = ဖွဲ့စည်းထားသည့် လုပ်ဆောင်ချက်များ၏ ခေါင်းစဉ်၊ လုပ်ဆောင်ချက်နှင့် ၎င်း၏ အပိုင်းများ စတင်ချိန်နှင့် ဆုံးချိန်ကို ထပ်ထည့်မည်။ ၎င်းတို့၏ စာသားက ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
 journal.window.facets.experiences.sheet.tier.moments = အကျဉ်းမြင်ကွင်း၊ အခိုက်အတန့်များနှင့် ဓာတ်ပုံများ
 
@@ -3542,39 +3542,39 @@ journal.window.facets.experiences.sheet.tier.overview = အကျဉ်းမြ
 
 journal.window.facets.experiences.sheet.tier.overview.help = ခေါင်းစဉ်၊ အနှစ်ချုပ်၊ ဖြစ်ပျက်ခဲ့ချိန်နှင့် ဆက်ထည့်ထားသည့် လူများ၊ နေရာများ။
 
-journal.window.facets.experiences.sheet.title = ဒီအတွေ့အကြုံကို မျှဝေ
+journal.window.facets.experiences.sheet.title = ဤအတွေ့အကြုံကို မျှဝေ
 
-journal.window.facets.experiences.sheet.validation.pick = ဘယ်သူနှင့် မျှဝေမည်ကို အရင် ရွေးပါ။
+journal.window.facets.experiences.sheet.validation.pick = မည်သူနှင့် မျှဝေမည်ကို ဦးစွာ ရွေးပါ။
 
 journal.window.facets.experiences.sheet.whats.in = ပါဝင်သည့် အရာများ
 
-journal.window.facets.experiences.sheet.whats.in.help = ဒီအတွေ့အကြုံကို အပ်ဒိတ်လုပ်လျှင်လည်း ချန်ထားသည့်အရာတိုင်း ဆက်ချန်ထားမည်။
+journal.window.facets.experiences.sheet.whats.in.help = ဤအတွေ့အကြုံကို အပ်ဒိတ်လုပ်လျှင်လည်း ချန်ထားသည့်အရာတိုင်း ဆက်ချန်ထားမည်။
 
 journal.window.facets.experiences.sheet.with = မျှဝေမည့်သူ
 
 journal.window.facets.experiences.sheet.with.already = မျှဝေထားပြီး
 
-journal.window.facets.experiences.sheet.with.empty = ဘယ်သူနှင့်မျှ မဆက်စပ်ရသေးပါ။ လူတစ်ဦးနှင့် ဆက်စပ်ပါ သို့မဟုတ် အုပ်စု စတင်ပါ။ ပြီးလျှင် သူတို့နှင့် ဒီမှာ မျှဝေပါ။
+journal.window.facets.experiences.sheet.with.empty = မည်သူနှင့်မျှ မဆက်စပ်ရသေးပါ။ လူတစ်ဦးနှင့် ဆက်စပ်ပါ သို့မဟုတ် အုပ်စု စတင်ပါ။ ပြီးလျှင် သူတို့နှင့် ဤနေရာတွင် မျှဝေပါ။
 
 journal.window.facets.experiences.sheet.with.link = လူတစ်ဦးနှင့် ဆက်စပ်
 
-journal.window.facets.experiences.sheet.with.unbuilt = လူများ၊ အုပ်စုများနှင့် ဆက်စပ်ခြင်း ဒီဘီလ်ဒ်မှာ မပါသေးပါ။ ပို့မည့်အရာကို ရွေးပြီး အစမ်းကြည့်နိုင်သေးသည်။
+journal.window.facets.experiences.sheet.with.unbuilt = လူများ၊ အုပ်စုများနှင့် ဆက်စပ်ခြင်း ဤဘီလ်ဒ်တွင် မပါသေးပါ။ ပို့မည့်အရာကို ရွေးပြီး အစမ်းကြည့်နိုင်သေးသည်။
 
 journal.window.facets.experiences.signin.failed = လက်မှတ်ထိုးဝင်ခြင်း မပြီးပါ။ ထပ်စမ်းပါ သို့မဟုတ် သုံးစွဲသူလိပ်စာ သို့မဟုတ် လက်ခံစက်ကို စစ်ဆေးပါ။
 
 journal.window.facets.experiences.signin.open = လက်မှတ်ထိုးဝင်ရန် စာမျက်နှာကို ပြန်ဖွင့်
 
-journal.window.facets.experiences.signin.paste.body = ဘရောက်ဇာက အခြားကွန်ပျူတာပေါ်မှာ ရှိလျှင် လက်မှတ်ထိုးဝင်ပြီးနောက် ရောက်သွားသည့် လိပ်စာကို ကူးယူပါ။ ထိုစာမျက်နှာ ဖွင့်မရလျှင်လည်း လိပ်စာကို ကူးယူပြီး ဒီမှာ ကူးထည့်ပါ။
+journal.window.facets.experiences.signin.paste.body = ဘရောက်ဇာက အခြားကွန်ပျူတာပေါ်တွင် ရှိလျှင် လက်မှတ်ထိုးဝင်ပြီးနောက် ရောက်သွားသည့် လိပ်စာကို ကူးယူပါ။ ထိုစာမျက်နှာ ဖွင့်မရလျှင်လည်း လိပ်စာကို ကူးယူပြီး ဤနေရာတွင် ကူးထည့်ပါ။
 
 journal.window.facets.experiences.signin.paste.label = ပြန်ပို့လိုက်သည့် လိပ်စာ
 
-journal.window.facets.experiences.signin.paste.more = ဘရောက်ဇာက အခြားကွန်ပျူတာပေါ်မှာ ရှိပါသလား။
+journal.window.facets.experiences.signin.paste.more = ဘရောက်ဇာက အခြားကွန်ပျူတာပေါ်တွင် ရှိပါသလား။
 
 journal.window.facets.experiences.signin.paste.submit = လက်မှတ်ထိုးဝင်ခြင်း အပြီးသတ်
 
-journal.window.facets.experiences.signin.waiting = ဖွင့်လာသည့် စာမျက်နှာမှာ လက်မှတ်ထိုးဝင်ခြင်းကို အပြီးသတ်ပါ။ ပြီးလျှင် ဒီမျက်နှာပြင်က အလိုအလျောက် ဆက်သွားမည်။
+journal.window.facets.experiences.signin.waiting = ဖွင့်လာသည့် စာမျက်နှာတွင် လက်မှတ်ထိုးဝင်ခြင်းကို အပြီးသတ်ပါ။ ပြီးလျှင် ဤမျက်နှာပြင်က အလိုအလျောက် ဆက်သွားမည်။
 
-journal.window.facets.experiences.signin.where.help = ဖြည့်လိုမှ ဖြည့်ပါ။ { $default_host } မှာ လက်မှတ်ထိုးဝင်ရန် ကွက်လပ်ထားပါ၊ သို့မဟုတ် သုံးစွဲသူလိပ်စာ၊ အကောင့် ID သို့မဟုတ် ကိုယ်ပိုင် လက်ခံစက်လိပ်စာ ထည့်ပါ။
+journal.window.facets.experiences.signin.where.help = ဖြည့်လိုမှ ဖြည့်ပါ။ { $default_host } တွင် လက်မှတ်ထိုးဝင်ရန် ကွက်လပ်ထားပါ၊ သို့မဟုတ် သုံးစွဲသူလိပ်စာ၊ အကောင့် ID သို့မဟုတ် ကိုယ်ပိုင် လက်ခံစက်လိပ်စာ ထည့်ပါ။
 
 journal.window.facets.experiences.signin.where.label = သင့် Atmosphere သုံးစွဲသူလိပ်စာ သို့မဟုတ် လက်ခံစက်
 
@@ -3588,7 +3588,7 @@ journal.window.facets.experiences.tab.received = သင့်ထံ မျှဝ
 
 journal.window.facets.experiences.tab.yours = သင့်အတွေ့အကြုံများ
 
-journal.window.facets.experiences.tip.body = အတွေ့အကြုံတစ်ခုက မှတ်သားဖွယ် စကားဝိုင်း၊ အပြင်သွားခဲ့မှု သို့မဟုတ် အလုပ်လုပ်ခဲ့သည့် အချိန်ပိုင်းမှ လုပ်ဆောင်ချက်တစ်ခု သို့မဟုတ် အများကို စုစည်းပေးသည်။ အခြားလုပ်ဆောင်ချက်များက လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ဆက်ရှိသည်။ ကိုယ်တိုင်လည်း ၎င်းတို့ကို အတွေ့အကြုံတစ်ခုအဖြစ် စုစည်းနိုင်သည်။
+journal.window.facets.experiences.tip.body = အတွေ့အကြုံတစ်ခုက မှတ်သားဖွယ် စကားဝိုင်း၊ အပြင်သွားခဲ့မှု သို့မဟုတ် အလုပ်လုပ်ခဲ့သည့် အချိန်ပိုင်းမှ လုပ်ဆောင်ချက်တစ်ခု သို့မဟုတ် အများကို စုစည်းပေးသည်။ အခြားလုပ်ဆောင်ချက်များက လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ဆက်ရှိသည်။ ကိုယ်တိုင်လည်း ၎င်းတို့ကို အတွေ့အကြုံတစ်ခုအဖြစ် စုစည်းနိုင်သည်။
 
 journal.window.facets.experiences.tip.dismiss = သိပါပြီ
 
@@ -3608,19 +3608,19 @@ journal.window.facets.experiences.tip.schematic.exp.title = အိမ်နီ�
 
 journal.window.facets.experiences.tip.schematic.experience = အတွေ့အကြုံ
 
-journal.window.facets.experiences.unhide.error = ဒီအတွေ့အကြုံကို ပြန်ပြမရပါ။ ဘာမှ မပြောင်းလဲပါ။
+journal.window.facets.experiences.unhide.error = ဤအတွေ့အကြုံကို ပြန်ပြမရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
-journal.window.facets.experiences.unshare.body = မျှဝေရာနေရာမှ ဖယ်ရှားမည်။ လက်ခံသူ၏ အက်ပ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်မှာလည်း ဖယ်ရှားမည်။ ရထားပြီးသော မိတ္တူတစ်ခုက ထိုသူထံ ဆက်ရှိနိုင်သည်။
+journal.window.facets.experiences.unshare.body = မျှဝေရာနေရာမှ ဖယ်ရှားမည်။ လက်ခံသူ၏ အက်ပ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ၎င်းကို ဖယ်ရှားမည်။ ရထားပြီးသော မိတ္တူတစ်ခုက ထိုသူထံ ဆက်ရှိနိုင်သည်။
 
 journal.window.facets.experiences.unshare.confirm = မျှဝေခြင်း ရပ်
 
 journal.window.facets.experiences.unshare.keep = ဆက်မျှဝေ
 
-journal.window.facets.experiences.unshare.title = { $name } နှင့် မျှဝေခြင်း ရပ်မလား။
+journal.window.facets.experiences.unshare.title = { $name } နှင့် မျှဝေခြင်း ရပ်မည်လား။
 
 journal.window.facets.experiences.updating.create = ရွေးထားသည့် လုပ်ဆောင်ချက်များမှ ပထမမူကြမ်း ရေးနေသည်။
 
-journal.window.facets.experiences.updating.plain = ဒီအတွေ့အကြုံကို ၎င်း၏ လုပ်ဆောင်ချက်များမှ အပ်ဒိတ်လုပ်နေသည်။
+journal.window.facets.experiences.updating.plain = ဤအတွေ့အကြုံကို ၎င်း၏ လုပ်ဆောင်ချက်များမှ အပ်ဒိတ်လုပ်နေသည်။
 
 journal.window.facets.experiences.updating.with.holds = မပြင်ရသေးသည့် အစိတ်အပိုင်းများကို လုပ်ဆောင်ချက်များမှ အပ်ဒိတ်လုပ်နေသည်။ သက်ဆိုင်ရာ လုပ်ဆောင်ချက်များ ရှိနေသရွေ့ ပြင်ထားသည်များ ဆက်ရှိမည်။
 
@@ -3632,7 +3632,7 @@ journal.window.facets.experiences.where.summary = အနှစ်ချုပ်
 
 journal.window.facets.experiences.where.title = ခေါင်းစဉ်
 
-journal.window.location.day.area.unnamed = အနီးမှာ အမည်သိ မြို့ မရှိပါ ({ $area })
+journal.window.location.day.area.unnamed = အနီးတွင် အမည်သိ မြို့ မရှိပါ ({ $area })
 
 journal.window.location.day.empty = တည်နေရာ သိမ်းထားသော်လည်း တိုင်းတာချက်တစ်ခုကိုမျှ အမည်မဖော်ပြနိုင်ပါ။
 
@@ -3646,47 +3646,47 @@ journal.window.location.day.nearby.list = { $leading } နှင့် { $last }
 
 journal.window.location.day.place.context = { $specific }၊ { $broader }
 
-journal.window.location.day.place.inside = { $inside } အတွင်းရှိ { $place } မှာ
+journal.window.location.day.place.inside = { $inside } အတွင်းရှိ { $place } တွင်
 
-journal.window.location.day.place.named = { $owner_name } မှာ (ကိုယ်တိုင် အမည်ပေးထားသည့် နေရာ)၊ { $location }
+journal.window.location.day.place.named = { $owner_name } တွင် (ကိုယ်တိုင် အမည်ပေးထားသည့် နေရာ)၊ { $location }
 
 journal.window.location.day.readings.area = { $quantity ->
-    *[other] { $area } မှ တိုင်းတာချက်များ၊ { $when } − { $device } မှ တိုင်းတာချက် { $count } ခု။
+    *[other] { $area } မှ တိုင်းတာချက်များ၊ { $when } — { $device } မှ တိုင်းတာချက် { $count } ခု။
     }
 
 journal.window.location.day.readings.area.approximate = { $quantity ->
-    *[other] { $area } မှ တိုင်းတာချက်များ၊ { $when } − { $device } မှ ခန့်မှန်း တိုင်းတာချက် { $count } ခု။
+    *[other] { $area } မှ တိုင်းတာချက်များ၊ { $when } — { $device } မှ ခန့်မှန်း တိုင်းတာချက် { $count } ခု။
     }
 
 journal.window.location.day.readings.unlocated = { $quantity ->
-    *[other] တိုင်းတာချက်များ၊ { $when } − { $device } မှ တိုင်းတာချက် { $count } ခု။
+    *[other] တိုင်းတာချက်များ၊ { $when } — { $device } မှ တိုင်းတာချက် { $count } ခု။
     }
 
 journal.window.location.day.readings.unlocated.approximate = { $quantity ->
-    *[other] တိုင်းတာချက်များ၊ { $when } − { $device } မှ ခန့်မှန်း တိုင်းတာချက် { $count } ခု။
+    *[other] တိုင်းတာချက်များ၊ { $when } — { $device } မှ ခန့်မှန်း တိုင်းတာချက် { $count } ခု။
     }
 
 journal.window.location.day.stay = { $location } တွင် ခဏနေခဲ့ကြောင်း { $device } မှ တိုင်းတာချက် { $count } ခုဖြင့် ဂျာနယ်က တွက်ထုတ်ထားသည်။ ပထမ တိုင်းတာချက် { $first }၊ နောက်ဆုံး { $last }။
 
 journal.window.location.day.visit = { $location } သို့ သွားရောက်ခဲ့ကြောင်း { $device } က ပေးပို့ထားသည်။ ရောက်ချိန် { $arrival }၊ ထွက်ချိန် { $departure }။
 
-journal.window.map.accessible.name.edit.this.place = ဒီနေရာကို ပြင်
+journal.window.map.accessible.name.edit.this.place = ဤနေရာကို ပြင်
 
 journal.window.map.accessible.name.location.accuracy = တည်နေရာတိကျမှု
 
 journal.window.map.accessible.name.map = မြေပုံ
 
-journal.window.map.accessible.name.map.of.the.records.listed.here = ဒီစာရင်းမှ အချက်အလက်များကို မြို့များ၊ နယ်နိမိတ်များနှင့်အတူ ပြသည့် မြေပုံ
+journal.window.map.accessible.name.map.of.the.records.listed.here = ဤစာရင်းမှ အချက်အလက်များကို မြို့များ၊ နယ်နိမိတ်များနှင့်အတူ ပြသည့် မြေပုံ
 
 journal.window.map.accessible.name.more.of.your.location = အခြား တည်နေရာများ
 
-journal.window.map.accessible.name.other.weeks.and.this.month = အခြားအပတ်များနှင့် ဒီလ
+journal.window.map.accessible.name.other.weeks.and.this.month = အခြားအပတ်များနှင့် ဤလ
 
-journal.window.map.accessible.name.the.day.in.order = ဒီရက်၏ အချိန်အစဉ်
+journal.window.map.accessible.name.the.day.in.order = ဤရက်၏ အချိန်အစဉ်
 
-journal.window.map.accessible.name.the.stops.across.the.day.shown = ဒီရက်အတွင်း နားခဲ့သည့် နေရာများကို အောက်က စာရင်းမှာ ပြထားသည်
+journal.window.map.accessible.name.the.stops.across.the.day.shown = ဤရက်အတွင်း နားခဲ့သည့် နေရာများကို အောက်ပါ စာရင်းတွင် ပြထားသည်
 
-journal.window.map.accessible.name.visits.and.stays.across.the.day = ဒီရက်အတွင်း သွားရောက်ခဲ့မှုများနှင့် ခဏနေခဲ့ရာများ
+journal.window.map.accessible.name.visits.and.stays.across.the.day = ဤရက်အတွင်း သွားရောက်ခဲ့မှုများနှင့် ခဏနေခဲ့ရာများ
 
 journal.window.map.accessible.name.zoom = ချဲ့/ချုံ့
 
@@ -3696,17 +3696,17 @@ journal.window.map.accessible.name.zoom.out = ချုံ့ကြည့်
 
 journal.window.map.accuracy.download.button = { $size } ဒေါင်းလုဒ်လုပ်
 
-journal.window.map.accuracy.download.explanation = အရွယ်အစား{ $slot1 }{ $size }။{ $slot2 }{ $slot3 } မှ လူတိုင်း တူညီသည့်ဖိုင်ကို ဒေါင်းလုဒ်လုပ်သဖြင့် ဘယ်ကို သွားခဲ့သည်ကို ဖော်ပြခြင်း မရှိပါ။ အမည်များကို ကွန်ပျူတာပေါ်မှာ ရှာဖော်သည်။
+journal.window.map.accuracy.download.explanation = အရွယ်အစား{ $slot1 }{ $size }။{ $slot2 }{ $slot3 } မှ လူတိုင်း တူညီသည့်ဖိုင်ကို ဒေါင်းလုဒ်လုပ်သဖြင့် မည်သည့်နေရာသို့ သွားခဲ့ကြောင်း ဖော်ပြခြင်း မရှိပါ။ အမည်များကို ကွန်ပျူတာပေါ်တွင် ရှာဖွေသည်။
 
-journal.window.map.accuracy.download.progress = တည်နေရာတိကျမှု ဒေါင်းလုဒ်လုပ်နေသည် −{ $slot1 }{ $total }{ $slot2 }အနက်{ $slot3 }{ $received }။ ဒေါင်းလုဒ်လုပ်နေစဉ် ဂျာနယ်ကို ဆက်သုံးနိုင်သည်။
+journal.window.map.accuracy.download.progress = တည်နေရာတိကျမှု ဒေါင်းလုဒ်လုပ်နေသည် —{ $slot1 }{ $total }{ $slot2 }အနက်{ $slot3 }{ $received }။ ဒေါင်းလုဒ်လုပ်နေစဉ် ဂျာနယ်ကို ဆက်သုံးနိုင်သည်။
 
-journal.window.map.accuracy.explanation.names = ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို ဖုန်းတည်နေရာ ခန့်မှန်းချက်၏ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည်။ ဥပမာ "{ $slot1 } အနီး"။
+journal.window.map.accuracy.explanation.names = ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည် — "{ $slot1 } အနီး"။
 
-journal.window.map.accuracy.explanation.outlines = ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို ရှိခဲ့သည့် အဆောက်အအုံ၊ ပန်းခြံ သို့မဟုတ် ဝင်းအမည်နှင့် ဖုန်းတည်နေရာ ခန့်မှန်းချက်၏ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည်။ ဥပမာ "{ $slot1 } မှာ"၊ "{ $slot2 } အနီး"။
+journal.window.map.accuracy.explanation.outlines = ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို ရှိခဲ့သည့် အဆောက်အအုံ၊ ပန်းခြံ သို့မဟုတ် ဝင်းအမည်နှင့် အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည် — "{ $slot1 } တွင်"၊ "{ $slot2 } အနီး"။
 
 journal.window.map.accuracy.offered.names = တည်နေရာတိကျမှုကို သုံးလျှင် ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို ဖုန်းတည်နေရာ ခန့်မှန်းချက်၏ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည်။ ဥပမာ "{ $slot1 } အနီး"။
 
-journal.window.map.accuracy.offered.outlines = တည်နေရာတိကျမှုကို သုံးလျှင် ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို ရှိခဲ့သည့် အဆောက်အအုံ၊ ပန်းခြံ သို့မဟုတ် ဝင်းအမည်နှင့် ဖုန်းတည်နေရာ ခန့်မှန်းချက်၏ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည်။ ဥပမာ "{ $slot1 } မှာ"၊ "{ $slot2 } အနီး"။
+journal.window.map.accuracy.offered.outlines = တည်နေရာတိကျမှုကို သုံးလျှင် ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုကို ရှိခဲ့သည့် အဆောက်အအုံ၊ ပန်းခြံ သို့မဟုတ် ဝင်းအမည်နှင့် ဖုန်းတည်နေရာ ခန့်မှန်းချက်၏ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအတွင်း နေရာများဖြင့် အမည်ပေးမည် — "{ $slot1 } တွင်"၊ "{ $slot2 } အနီး"။
 
 journal.window.map.accuracy.remove.effect = နေရာလွတ် { $storage } ပြန်ရမည်။ အမည်များကို အနီးအနားမြို့အမည်အဖြစ် ပြန်ပြမည်။
 
@@ -3716,11 +3716,11 @@ journal.window.map.accuracy.storage.insufficient = နေရာလွတ် မ�
 
 journal.window.map.accuracy.update.available = တည်နေရာတိကျမှု ဖွင့်ထားသည်။ updates.solstone.app မှ အသစ်တစ်ခုကို ဒေါင်းလုဒ်လုပ်နိုင်ပြီ။ အရွယ်အစား { $size } ဖြစ်သည်။
 
-journal.window.map.area.label.at.place = { $name }{ $slot1 }မှာ
+journal.window.map.area.label.at.place = { $name }{ $slot1 }တွင်
 
-journal.window.map.area.label.inside = { $place }{ $slot1 }ထဲမှာ
+journal.window.map.area.label.inside = { $place }{ $slot1 }ထဲတွင်
 
-journal.window.map.area.label.inside.qualified = { $place }{ $slot1 }ထဲမှာ{ $slot2 }{ $qualifier }
+journal.window.map.area.label.inside.qualified = { $place }{ $slot1 }ထဲတွင်{ $slot2 }{ $qualifier }
 
 journal.window.map.area.label.near = { $place }{ $slot1 }အနီး{ $slot2 }{ $qualifier }
 
@@ -3728,7 +3728,7 @@ journal.window.map.area.label.near.place = { $name }{ $slot1 }အနီး
 
 journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
-journal.window.map.area.no.town = အနီးမှာ အမည်သိ မြို့မရှိသည့် နေရာ
+journal.window.map.area.no.town = အနီးတွင် အမည်သိ မြို့မရှိသည့် နေရာ
 
 journal.window.map.area.size = { $size }{ $slot1 }ကီလိုမီတာ{ $slot2 }ခန့်
 
@@ -3748,13 +3748,13 @@ journal.window.map.button.label.remove.location.accuracy = တည်နေရာ
 
 journal.window.map.button.label.save = သိမ်း
 
-journal.window.map.button.label.show.on.the.map = မြေပုံမှာ ပြ
+journal.window.map.button.label.show.on.the.map = မြေပုံတွင် ပြ
 
 journal.window.map.button.label.update = အပ်ဒိတ်လုပ်
 
 journal.window.map.calendar.day.name = { $state ->
      [stops] { $date }၊ နားခဲ့သည့်နေရာ ရှိသည်
-     [elsewhere] { $date }၊ အခြားနေရာများမှာ နားခဲ့သည် − { $places }
+     [elsewhere] { $date }၊ အခြားနေရာများတွင် နားခဲ့သည် — { $places }
      [no-stops] { $date }၊ နားခဲ့သည့်နေရာ မရှိပါ
      [no-location] { $date }၊ တည်နေရာ သိမ်းထားခြင်း မရှိပါ
      [unreadable] { $date }၊ တည်နေရာ ဖတ်မရပါ
@@ -3763,13 +3763,13 @@ journal.window.map.calendar.day.name = { $state ->
     }
 
 journal.window.map.calendar.day.name.selected = { $state ->
-     [stops] { $date }၊ နားခဲ့သည့်နေရာ ရှိသည်၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
-     [elsewhere] { $date }၊ အခြားနေရာများမှာ နားခဲ့သည် − { $places }၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
-     [no-stops] { $date }၊ နားခဲ့သည့်နေရာ မရှိပါ၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
-     [no-location] { $date }၊ တည်နေရာ သိမ်းထားခြင်း မရှိပါ၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
-     [unreadable] { $date }၊ တည်နေရာ ဖတ်မရပါ၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
-     [kept] { $date }၊ တည်နေရာ သိမ်းထားသည်၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
-    *[unknown] { $date }၊ { $state_label }၊ ရွေးထားသည့် ဒေသထဲမှာ နားခဲ့သည့်နေရာ ရှိသည်
+     [stops] { $date }၊ နားခဲ့သည့်နေရာ ရှိသည်၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
+     [elsewhere] { $date }၊ အခြားနေရာများတွင် နားခဲ့သည် — { $places }၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
+     [no-stops] { $date }၊ နားခဲ့သည့်နေရာ မရှိပါ၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
+     [no-location] { $date }၊ တည်နေရာ သိမ်းထားခြင်း မရှိပါ၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
+     [unreadable] { $date }၊ တည်နေရာ ဖတ်မရပါ၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
+     [kept] { $date }၊ တည်နေရာ သိမ်းထားသည်၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
+    *[unknown] { $date }၊ { $state_label }၊ ရွေးထားသည့် ဒေသထဲတွင် နားခဲ့သည့်နေရာ ရှိသည်
     }
 
 journal.window.map.calendar.group.accessible.name = { $month }{ $slot1 }လ၏ ရက်များ။ ရက်တစ်ရက်မှ တစ်ရက်သို့ ရွှေ့ရန် မြားခလုတ်များ သုံးပါ။
@@ -3778,9 +3778,9 @@ journal.window.map.calendar.location.kept = တည်နေရာ သိမ်�
 
 journal.window.map.calendar.location.none = တည်နေရာ သိမ်းထားခြင်း မရှိပါ
 
-journal.window.map.calendar.stops.elsewhere = အခြားနေရာများမှာ နားခဲ့သည်
+journal.window.map.calendar.stops.elsewhere = အခြားနေရာများတွင် နားခဲ့သည်
 
-journal.window.map.calendar.stops.here = ဒီနေရာမှာ နားခဲ့သည်
+journal.window.map.calendar.stops.here = ဤနေရာတွင် နားခဲ့သည်
 
 journal.window.map.calendar.stops.none = နားခဲ့သည့်နေရာ မရှိပါ
 
@@ -3820,17 +3820,17 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }မှ{ $slot2 }{ $last } အထိ
 
-journal.window.map.day.location.none = { $date } မှ တည်နေရာအချက်အလက်ကို သင့်ဂျာနယ်မှာ မတွေ့ပါ။ တည်နေရာကို ခဏရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်းက သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခြင်း ဖြစ်နိုင်သည်။ ဘယ်အကြောင်းကြောင့်လဲဆိုတာ သင့်ဂျာနယ်က မသိနိုင်ပါ။
+journal.window.map.day.location.none = { $date } မှ တည်နေရာအချက်အလက်ကို သင့်ဂျာနယ်တွင် မတွေ့ပါ။ တည်နေရာကို ခဏရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်းက သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခြင်း ဖြစ်နိုင်သည်။ မည်သည့်အကြောင်းကြောင့် ဖြစ်သည်ကို သင့်ဂျာနယ်က မသိနိုင်ပါ။
 
 journal.window.map.device.android.phone = { $slot1 } ဖုန်း
 
 journal.window.map.device.android.tablet = { $slot1 } တက်ဘလက်
 
-journal.window.map.device.detail.tier.balanced = solstone အက်ပ်မှာ သတ်မှတ်ထားသည့် အသေးစိတ်အဆင့် − { $level_start }နေရာများ + သွားလာမှုများ{ $level_end }။
+journal.window.map.device.detail.tier.balanced = solstone အက်ပ်တွင် သတ်မှတ်ထားသည့် အသေးစိတ်အဆင့် — { $level_start }နေရာများ + သွားလာမှုများ{ $level_end }။
 
-journal.window.map.device.detail.tier.full = solstone အက်ပ်မှာ သတ်မှတ်ထားသည့် အသေးစိတ်အဆင့် − { $level_start }အပြည့်အစုံ{ $level_end }။
+journal.window.map.device.detail.tier.full = solstone အက်ပ်တွင် သတ်မှတ်ထားသည့် အသေးစိတ်အဆင့် — { $level_start }အပြည့်အစုံ{ $level_end }။
 
-journal.window.map.device.detail.tier.light = solstone အက်ပ်မှာ သတ်မှတ်ထားသည့် အသေးစိတ်အဆင့် − { $level_start }နေရာများသာ{ $level_end }။
+journal.window.map.device.detail.tier.light = solstone အက်ပ်တွင် သတ်မှတ်ထားသည့် အသေးစိတ်အဆင့် — { $level_start }နေရာများသာ{ $level_end }။
 
 journal.window.map.device.from = { $device }{ $slot1 }မှ
 
@@ -3863,52 +3863,52 @@ journal.window.map.device.from.watch = လက်ပတ်နာရီမှ
 journal.window.map.device.from.watch.named = လက်ပတ်နာရီ ({ $device_name }) မှ
 
 journal.window.map.device.interrupted.android.phone = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း android ဖုန်းက အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း android ဖုန်းက အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.android.phone.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း android ဖုန်းက အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.android.phone.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း android ဖုန်းက အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.android.tablet = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း android တက်ဘလက်က အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း android တက်ဘလက်က အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.android.tablet.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း android တက်ဘလက်က အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.android.tablet.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း android တက်ဘလက်က အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.ipad = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း ipad က အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း ipad က အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.ipad.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း ipad က အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.ipad.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း ipad က အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.iphone = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း iphone က အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း iphone က အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.iphone.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း iphone က အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.iphone.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း iphone က အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.phone = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း ဖုန်းက အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း ဖုန်းက အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.phone.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း ဖုန်းက အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.phone.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း ဖုန်းက အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.tablet = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း တက်ဘလက်က အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း တက်ဘလက်က အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.tablet.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း တက်ဘလက်က အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.tablet.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း တက်ဘလက်က အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.unknown = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း { $device } က အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း { $device } က အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.unknown.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း { $device } က အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.unknown.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း { $device } က အသိပေးခဲ့သည်။
 
 journal.window.map.device.interrupted.watch = { $quantity ->
-    *[other] ဒီရက်မှာ တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားမှာ ရပ်သွားကြောင်း လက်ပတ်နာရီက အသိပေးခဲ့သည်။
+    *[other] ဤရက်တွင် တည်နေရာပေးပို့မှု { $count } ကြိမ် ကြားတွင် ရပ်သွားကြောင်း လက်ပတ်နာရီက အသိပေးခဲ့သည်။
     }
 
-journal.window.map.device.interrupted.watch.twice = ဒီရက်မှာ တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားမှာ ရပ်သွားကြောင်း လက်ပတ်နာရီက အသိပေးခဲ့သည်။
+journal.window.map.device.interrupted.watch.twice = ဤရက်တွင် တည်နေရာပေးပို့မှု 2 ကြိမ် ကြားတွင် ရပ်သွားကြောင်း လက်ပတ်နာရီက အသိပေးခဲ့သည်။
 
 journal.window.map.device.phone = ဖုန်း
 
@@ -3916,21 +3916,21 @@ journal.window.map.device.possessive = သင့်{ $slot1 }{ $device }
 
 journal.window.map.device.possessive.named = သင့်{ $slot1 }{ $device }{ $slot2 }({ $name })
 
-journal.window.map.device.precision.off = { $device } ပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off = { $device } ပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.android.phone = android ဖုန်းပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.android.phone = android ဖုန်းပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.android.tablet = android တက်ဘလက်ပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.android.tablet = android တက်ဘလက်ပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.ipad = ipad ပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.ipad = ipad ပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.iphone = iphone ပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.iphone = iphone ပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.phone = ဖုန်းပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.phone = ဖုန်းပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.tablet = တက်ဘလက်ပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.tablet = တက်ဘလက်ပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
-journal.window.map.device.precision.off.watch = လက်ပတ်နာရီပေါ်က solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ဒါကြောင့် တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.device.precision.off.watch = လက်ပတ်နာရီပေါ်ရှိ solstone အတွက် တိကျသော တည်နေရာ ပိတ်ထားသည်။ ထို့ကြောင့် တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
 
 journal.window.map.device.stay.android.phone = android ဖုန်းမှ တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာ
 
@@ -3990,23 +3990,23 @@ journal.window.map.device.visit.watch = လက်ပတ်နာရီက ပေ
 
 journal.window.map.device.visit.watch.named = လက်ပတ်နာရီ ({ $device_name }) က ပေးပို့သည့် သွားရောက်မှု
 
-journal.window.map.disclosure.label.how.places.are.worked.out = နေရာများကို ဘယ်လို တွက်ထုတ်သလဲ
+journal.window.map.disclosure.label.how.places.are.worked.out = နေရာများကို မည်သို့ တွက်ထုတ်သနည်း
 
-journal.window.map.disclosure.label.how.the.month.is.drawn = လအလိုက် မြေပုံကို ဘယ်လို ရေးဆွဲသလဲ
+journal.window.map.disclosure.label.how.the.month.is.drawn = လအလိုက် မြေပုံကို မည်သို့ ရေးဆွဲသနည်း
 
-journal.window.map.disclosure.label.how.this.is.drawn = ဒီမြေပုံကို ဘယ်လို ရေးဆွဲသလဲ
+journal.window.map.disclosure.label.how.this.is.drawn = ဤမြေပုံကို မည်သို့ ရေးဆွဲသနည်း
 
 journal.window.map.disclosure.label.licences = လိုင်စင်များ
 
-journal.window.map.disclosure.label.why.these.words = ဒီစကားလုံးများကို ဘာကြောင့် သုံးသလဲ
+journal.window.map.disclosure.label.why.these.words = ဤစကားလုံးများကို မည်သည့်အကြောင်းကြောင့် သုံးသနည်း
 
-journal.window.map.entry.area.town.reason = ဒီဒေသကို အကောင်းဆုံး ကိုယ်စားပြုသည့်မြို့မှာ { $distance_km } ကီလိုမီတာ ကွာဝေးသော { $town } ဖြစ်သည်။
+journal.window.map.entry.area.town.reason = ဤဒေသကို အကောင်းဆုံး ကိုယ်စားပြုသည့်မြို့တွင် { $distance_km } ကီလိုမီတာ ကွာဝေးသော { $town } ဖြစ်သည်။
 
 journal.window.map.entry.lines.unreadable = { $quantity ->
     *[other] ဂျာနယ်က ဖတ်မရသည့် စာကြောင်း { $count } ကြောင်း
     }
 
-journal.window.map.entry.margin.within = ထိုဧရိယာတစ်ခုလုံးသည် { $area } အတွင်းမှာ ရှိသည်။
+journal.window.map.entry.margin.within = ထိုဧရိယာတစ်ခုလုံးသည် { $area } အတွင်းတွင် ရှိသည်။
 
 journal.window.map.entry.open.arrival = { $departure } အထိ၊ ရောက်ချိန် မသိရပါ
 
@@ -4014,23 +4014,23 @@ journal.window.map.entry.open.departure = { $arrival } မှစ၍၊ ထွက
 
 journal.window.map.entry.precision.approximate = ခန့်မှန်း
 
-journal.window.map.entry.readings.within = ဒီမှာရှိသည့် တိုင်းတာချက်တိုင်းသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းမှာ ရှိသည်။
+journal.window.map.entry.readings.within = ဤနေရာတွင်ရှိသည့် တိုင်းတာချက်တိုင်းသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }က ပေးပို့သည့်{ $slot2 }သွားရောက်မှု
 
-journal.window.map.entry.stay.margin.inside.place = ဒီတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းမှာ ရှိသည်။ အဲဒီဧရိယာတစ်ခုလုံးက { $place } ထဲမှာ ရှိသည်။
+journal.window.map.entry.stay.margin.inside.place = ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းတွင် ရှိသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
 
-journal.window.map.entry.stay.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဒီတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းမှာ ရှိသည်။
+journal.window.map.entry.stay.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းတွင် ရှိသည်။
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဒီတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းမှာ ရှိသည်။
+journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းတွင် ရှိသည်။
 
 journal.window.map.entry.stay.precise.reason = { $quantity ->
-    *[other] ဒီနေရာမှာ ခဏနေခဲ့မှုအတွက် တိကျသော တိုင်းတာချက် { $count } ခု ရှိသည်။ တိုင်းတာချက်တစ်ခုထက်ပိုလျှင် အနည်းဆုံး 5 မိနစ်ကြာ ပထမတိုင်းတာချက်မှ မီတာ 100 အတွင်း ရှိခဲ့သော တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ချက်ထားပြီး ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်များကို ရောက်ချိန်နှင့် ထွက်ချိန်အဖြစ် သုံးသည်။
+    *[other] ဤနေရာတွင် ခဏနေခဲ့မှုအတွက် တိကျသော တိုင်းတာချက် { $count } ခု ရှိသည်။ တိုင်းတာချက်တစ်ခုထက်ပိုလျှင် အနည်းဆုံး 5 မိနစ်ကြာ ပထမတိုင်းတာချက်မှ မီတာ 100 အတွင်း ရှိခဲ့သော တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ချက်ထားပြီး ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်များကို ရောက်ချိန်နှင့် ထွက်ချိန်အဖြစ် သုံးသည်။
     }
 
 journal.window.map.entry.stay.recorded.device = { $device } မှ တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာ
 
-journal.window.map.entry.stay.within = ဒီတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် { $area } အတွင်းမှာ ရှိသည်။
+journal.window.map.entry.stay.within = ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
 
 journal.window.map.entry.time.arrival = { $time }{ $slot1 }တွင် ရောက်ခဲ့သည်
 
@@ -4041,30 +4041,30 @@ journal.window.map.entry.time.missing.arrival = ရောက်ချိန် �
 journal.window.map.entry.time.missing.departure = ထွက်ခွာချိန် အချက်အလက် မရပါ
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    *[other] အသံမှ ကူးထားသည့်စာထဲ ဖွင့် − အပိုင်း { $count } ပိုင်း
+    *[other] အသံမှ ကူးထားသည့်စာထဲ ဖွင့် — အပိုင်း { $count } ပိုင်း
     }
 
-journal.window.map.entry.visit.margin.inside.place = ဖုန်းက { $margin_meters } မီတာအတွင်းမှာ ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အဲဒီဧရိယာတစ်ခုလုံးက { $place } ထဲမှာ ရှိသည်။
+journal.window.map.entry.visit.margin.inside.place = ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
 
-journal.window.map.entry.visit.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဖုန်းက { $margin_meters } မီတာအတွင်းမှာ ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
+journal.window.map.entry.visit.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဖုန်းက { $margin_meters } မီတာအတွင်းမှာ ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
 
-journal.window.map.entry.visit.margin.too.wide = ဖုန်းက { $margin_meters } မီတာအတွင်းမှာ ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အကွာအဝေး ကျယ်လွန်းသဖြင့် အဆောက်အအုံ သို့မဟုတ် အနီးအနားနေရာများကို အမည်မဖော်ပြနိုင်ပါ။
+journal.window.map.entry.visit.margin.too.wide = ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အကွာအဝေး ကျယ်လွန်းသဖြင့် အဆောက်အအုံ သို့မဟုတ် အနီးအနားနေရာများကို အမည်မဖော်ပြနိုင်ပါ။
 
-journal.window.map.entry.visit.within = ဖုန်း၏ တည်နေရာသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းမှာ ရှိသည်။
+journal.window.map.entry.visit.within = ဖုန်း၏ တည်နေရာသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
 
 journal.window.map.field.label.call.it = ခေါ်မည့်အမည်
 
-journal.window.map.field.label.hide.this.place = ဒီနေရာကို ဖျောက်
+journal.window.map.field.label.hide.this.place = ဤနေရာကို ဖျောက်
 
 journal.window.map.field.label.name = အမည်
 
-journal.window.map.heading.couldn.t.open.this.day.s = ဒီရက်၏ တည်နေရာကို ဖွင့်မရပါ။
+journal.window.map.heading.couldn.t.open.this.day.s = ဤရက်၏ တည်နေရာကို ဖွင့်မရပါ။
 
-journal.window.map.heading.no.location.in.your.journal.yet = ဂျာနယ်ထဲမှာ တည်နေရာ မရှိသေးပါ
+journal.window.map.heading.no.location.in.your.journal.yet = ဂျာနယ်ထဲတွင် တည်နေရာ မရှိသေးပါ
 
-journal.window.map.heading.no.location.kept.for.this.day = ဒီရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ
+journal.window.map.heading.no.location.kept.for.this.day = ဤရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ
 
 journal.window.map.label.about.km = ကီလိုမီတာ 1 ခန့်
 
@@ -4090,9 +4090,9 @@ journal.window.map.link.label.the.week.after = နောက်အပတ်
 
 journal.window.map.link.label.the.week.before = ယခင်အပတ်
 
-journal.window.map.link.label.this.month = ဒီလ
+journal.window.map.link.label.this.month = ဤလ
 
-journal.window.map.link.label.this.week = ဒီအပတ်
+journal.window.map.link.label.this.week = ဤအပတ်
 
 journal.window.map.list.conjunction = { $leading }{ $slot1 }နှင့်{ $slot2 }{ $last }
 
@@ -4101,7 +4101,7 @@ journal.window.map.month.area.around = { $name }{ $slot1 }ပတ်ဝန်း�
 journal.window.map.month.area.clipped = { $month } အတွင်း ကျရောက်သည့်အပိုင်းကိုသာ ထည့်တွက်သည်။
 
 journal.window.map.month.area.days.in.month = { $quantity ->
-    *[other] ဒီလထဲမှာ { $count } ရက်
+    *[other] ဤလထဲတွင် { $count } ရက်
     }
 
 journal.window.map.month.area.days.ratio = { $days_in_month } ရက်အနက် { $days_with_stops } ရက်
@@ -4111,14 +4111,14 @@ journal.window.map.month.area.days.show.all = { $quantity ->
     }
 
 journal.window.map.month.area.distance.first = { $direction ->
-    *[east] စာရင်းထဲက ပထမဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
-     [north-east] စာရင်းထဲက ပထမဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north] စာရင်းထဲက ပထမဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north-west] စာရင်းထဲက ပထမဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [west] စာရင်းထဲက ပထမဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
-     [south-west] စာရင်းထဲက ပထမဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south] စာရင်းထဲက ပထမဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south-east] စာရင်းထဲက ပထမဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
+    *[east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
+     [north-east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
+     [north] စာရင်းထဲမှ ပထမဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
+     [north-west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
+     [west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
+     [south-west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
+     [south] စာရင်းထဲမှ ပထမဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
+     [south-east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
     }
 
 journal.window.map.month.area.distance.month = { $direction ->
@@ -4133,48 +4133,48 @@ journal.window.map.month.area.distance.month = { $direction ->
     }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-    *[east] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
-     [north-east] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north-west] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [west] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
-     [south-west] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south-east] ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
+    *[east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
+     [north-east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
+     [north] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
+     [north-west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
+     [west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
+     [south-west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
+     [south] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
+     [south-east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
     }
 
 journal.window.map.month.area.live.days = { $quantity ->
-    *[other] { $name }၊ ဒီလထဲမှာ { $count } ရက်
+    *[other] { $name }၊ ဤလထဲတွင် { $count } ရက်
     }
 
 journal.window.map.month.area.open.stops = { $quantity ->
-    *[other] သွားရောက်မှု { $count } ကြိမ်မှာ ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိသဖြင့် ကုန်ဆုံးခဲ့သည့်အချိန်ကို နာရီနှင့် ည စုစုပေါင်းမှာ မထည့်တွက်ပါ။ ရက်များကိုတော့ ထည့်တွက်သည်။
+    *[other] သွားရောက်မှု { $count } ကြိမ်တွင် ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိသဖြင့် ကုန်ဆုံးခဲ့သည့်အချိန်ကို နာရီနှင့် ည စုစုပေါင်းတွင် မထည့်တွက်ပါ။ ရက်များကိုမူ ထည့်တွက်သည်။
     }
 
 journal.window.map.month.area.size = တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသော ဒေသ
 
 journal.window.map.month.areas.list.region = { $quantity ->
-    *[other] ဒေသ { $count } ခု { $area }၊ ရက်အများဆုံးကို အရင်ပြထားသည်။
+    *[other] ဒေသ { $count } ခု { $area }၊ ရက်အများဆုံးကို ဦးစွာပြထားသည်။
     }
 
 journal.window.map.month.areas.list.region.home = { $quantity ->
-    *[other] { $area } ပတ်ဝန်းကျင်မှ ဒေသ { $count } ခု၊ ရက်အများဆုံးကို အရင်ပြထားသည်။
+    *[other] { $area } ပတ်ဝန်းကျင်မှ ဒေသ { $count } ခု၊ ရက်အများဆုံးကို ဦးစွာပြထားသည်။
     }
 
 journal.window.map.month.areas.list.region.shared = { $quantity ->
-    *[other] ဒေသ { $count } ခု { $area }၊ အားလုံး { $region } အတွင်းမှာ ရှိပြီး ရက်အများဆုံးကို အရင်ပြထားသည်။
+    *[other] ဒေသ { $count } ခု { $area }၊ အားလုံး { $region } အတွင်းတွင် ရှိပြီး ရက်အများဆုံးကို ဦးစွာပြထားသည်။
     }
 
 journal.window.map.month.areas.list.region.shared.home = { $quantity ->
-    *[other] { $area } ပတ်ဝန်းကျင်မှ ဒေသ { $count } ခု၊ အားလုံး { $region } အတွင်းမှာ ရှိပြီး ရက်အများဆုံးကို အရင်ပြထားသည်။
+    *[other] { $area } ပတ်ဝန်းကျင်မှ ဒေသ { $count } ခု၊ အားလုံး { $region } အတွင်းတွင် ရှိပြီး ရက်အများဆုံးကို ဦးစွာပြထားသည်။
     }
 
 journal.window.map.month.areas.list.trip = { $quantity ->
-    *[other] { $date } ခရီးမှ ဒေသ { $count } ခု၊ ရက်အများဆုံးကို အရင်ပြထားသည်။
+    *[other] { $date } ခရီးမှ ဒေသ { $count } ခု၊ ရက်အများဆုံးကို ဦးစွာပြထားသည်။
     }
 
 journal.window.map.month.areas.list.trip.shared = { $quantity ->
-    *[other] { $date } ခရီးမှ ဒေသ { $count } ခု၊ အားလုံး { $region } အတွင်းမှာ ရှိပြီး ရက်အများဆုံးကို အရင်ပြထားသည်။
+    *[other] { $date } ခရီးမှ ဒေသ { $count } ခု၊ အားလုံး { $region } အတွင်းတွင် ရှိပြီး ရက်အများဆုံးကို ဦးစွာပြထားသည်။
     }
 
 journal.window.map.month.areas.live.zoom = { $quantity ->
@@ -4186,7 +4186,7 @@ journal.window.map.month.areas.outlined = { $quantity ->
     }
 
 journal.window.map.month.areas.outside.show.all = { $quantity ->
-    *[other] ဒေသ { $count } ခု မြေပုံမြင်ကွင်းအပြင်မှာ ရှိသည် · အားလုံး ပြ
+    *[other] ဒေသ { $count } ခု မြေပုံမြင်ကွင်းအပြင်တွင် ရှိသည် · အားလုံး ပြ
     }
 
 journal.window.map.month.areas.show.all = { $quantity ->
@@ -4195,15 +4195,15 @@ journal.window.map.month.areas.show.all = { $quantity ->
 
 journal.window.map.month.choice.trip = { $date }{ $slot1 }ခရီးစဉ်{ $slot2 }အတွင်း
 
-journal.window.map.month.day.location.none = { $date }{ $slot1 }မှ တည်နေရာအချက်အလက်ကို သင့်ဂျာနယ်မှာ မတွေ့ပါ။ တည်နေရာကို ခဏရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်းက သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခြင်း ဖြစ်နိုင်သည်။ ဘယ်အကြောင်းကြောင့်လဲဆိုတာ သင့်ဂျာနယ်က မသိနိုင်ပါ။
+journal.window.map.month.day.location.none = { $date }{ $slot1 }မှ တည်နေရာကို ဂျာနယ်တွင် မတွေ့ပါ။ တည်နေရာ ရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်း ချိတ်ဆက်မရခြင်း ဖြစ်နိုင်ပြီး ဂျာနယ်က မခွဲခြားနိုင်ပါ။
 
 journal.window.map.month.day.stay.readings = { $quantity ->
-    *[other] ဒီနေရာမှာ ခဏနေခဲ့မှုအတွက် ဖုန်းမှ တိုင်းတာချက် { $count } ခု ရှိသည်။ တိုင်းတာချက်တစ်ခုထက်ပိုလျှင် ဂျာနယ်က ၎င်းတို့ဖြင့် တွက်ချက်ထားသည်။
+    *[other] ဤနေရာတွင် ခဏနေခဲ့မှုအတွက် ဖုန်းမှ တိုင်းတာချက် { $count } ခု ရှိသည်။ တိုင်းတာချက်တစ်ခုထက်ပိုလျှင် ဂျာနယ်က ၎င်းတို့ဖြင့် တွက်ချက်ထားသည်။
     }
 
 journal.window.map.month.days.show.fewer = ရက်အနည်းငယ်သာ ပြ
 
-journal.window.map.month.explanation.midnight = { $month }{ $slot1 }ထဲမှ အချိန်ကိုသာ{ $slot2 }ထည့်တွက်သည်။ { $previous }{ $slot3 }{ $day } ရက်မှာ{ $slot4 }စခဲ့သည့် သွားရောက်မှုကို{ $slot5 }ညသန်းခေါင်မှ စတွက်သည်။
+journal.window.map.month.explanation.midnight = { $month }{ $slot1 }အတွင်း အချိန်သာ{ $slot2 }တွက်သည်။ { $previous }{ $slot3 }{ $day } ရက်တွင်{ $slot4 }စသည့် သွားရောက်မှုကို{ $slot5 }သန်းခေါင်မှ တွက်သည်။
 
 journal.window.map.month.heading = { $year }{ $slot1 }{ $month }
 
@@ -4224,47 +4224,47 @@ journal.window.map.month.location.gaps = { $quantity ->
     }
 
 journal.window.map.month.map.area.summary = { $shaded_quantity ->
-    *[other] { $area } မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဒီလ၏ဒေသများ စာရင်းထဲမှာလည်း ထိုဒေသများ ပါသည်။
+    *[other] { $area } မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဤလ၏ဒေသများ စာရင်းထဲတွင်လည်း ထိုဒေသများ ပါသည်။
     }
 
 journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
-    *[other] { $area } ပတ်ဝန်းကျင်၏ မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဒီလ၏ဒေသများ စာရင်းထဲမှာလည်း ထိုဒေသများ ပါသည်။
+    *[other] { $area } ပတ်ဝန်းကျင်၏ မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဤလ၏ဒေသများ စာရင်းထဲတွင်လည်း ထိုဒေသများ ပါသည်။
     }
 
 journal.window.map.month.map.group.summary = { $shaded_quantity ->
     *[other] { $area_quantity ->
-        *[other] { $area } မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဒီလ၏ဒေသများ စာရင်းထဲမှ ဒေသ { $areas } ခု ပါဝင်သည်။
+        *[other] { $area } မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဤလ၏ဒေသများ စာရင်းထဲမှ ဒေသ { $areas } ခု ပါဝင်သည်။
         }
     }
 
 journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
     *[other] { $area_quantity ->
-        *[other] { $area } ပတ်ဝန်းကျင်၏ မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဒီလ၏ဒေသများ စာရင်းထဲမှ ဒေသ { $areas } ခု ပါဝင်သည်။
+        *[other] { $area } ပတ်ဝန်းကျင်၏ မြေပုံ၊ အရောင်ခြယ်ထားသည့် ဒေသ { $shaded_areas } ခု၊ တစ်ခုစီက တစ်ဖက်မှ တစ်ဖက် { $size } ရှိသည်။ ဤလ၏ဒေသများ စာရင်းထဲမှ ဒေသ { $areas } ခု ပါဝင်သည်။
         }
     }
 
-journal.window.map.month.map.nothing.drawn = ဒီမှာ ဘာမှ ရေးဆွဲမထားပါ
+journal.window.map.month.map.nothing.drawn = ဤနေရာတွင် ဘာမှ ရေးဆွဲမထားပါ
 
 journal.window.map.month.readings.undrawn = { $quantity ->
-    *[other] မြေပုံမှာ မပြထားသည့် တိုင်းတာချက် { $count } ခု ရှိသည်။
+    *[other] မြေပုံတွင် မပြထားသည့် တိုင်းတာချက် { $count } ခု ရှိသည်။
     }
 
 journal.window.map.month.stops.calendar = { $stops_quantity ->
-    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်မှာ နားခဲ့သည့်နေရာ ရှိသည်
+    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်တွင် နားခဲ့သည့်နေရာ ရှိသည်
     }
 
 journal.window.map.month.stops.glance = { $stops_quantity ->
-    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်မှာ နားခဲ့သည့်နေရာ ရှိသည်။
+    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်တွင် နားခဲ့သည့်နေရာ ရှိသည်။
     }
 
 journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
-    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်မှာ နားခဲ့သည့်နေရာ ရှိသည်။ { $home_area } ပတ်ဝန်းကျင်မှာ { $home_days } ရက် ရှိသည်။
+    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်တွင် နားခဲ့သည့်နေရာ ရှိသည်။ { $home_area } ပတ်ဝန်းကျင်တွင် { $home_days } ရက် ရှိသည်။
     }
 
 journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
-    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်မှာ { $stops_quantity ->
+    *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်တွင် { $stops_quantity ->
         *[other] နားခဲ့သည့်နေရာ ရှိသည်
-        }။ { $home_area } ပတ်ဝန်းကျင်မှာ { $home_days } ရက်နှင့် ကီလိုမီတာ 50 ကျော် ဝေးသည့် ခရီး { $trips } ကြိမ် ရှိသည်။
+        }။ { $home_area } ပတ်ဝန်းကျင်တွင် { $home_days } ရက်နှင့် ကီလိုမီတာ 50 ကျော် ဝေးသည့် ခရီး { $trips } ကြိမ် ရှိသည်။
     }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
@@ -4275,9 +4275,9 @@ journal.window.map.month.stops.undrawn.wide = { $quantity ->
     *[other] ဖြစ်နိုင်သည့် အမှားအကွာအဝေး မီတာ 500 ကျော်သည့် သို့မဟုတ် အကွာအဝေး အချက်အလက်မရသည့် နားခဲ့ရာ { $count } ခု
     }
 
-journal.window.map.month.strip.faded.bar = ဖျော့သွားသည့် ဘားမှာ ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိပါ။
+journal.window.map.month.strip.faded.bar = ဖျော့သွားသည့် ဘားတွင် ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိပါ။
 
-journal.window.map.month.strip.visits.and.stays = အရောင်ဖြည့်ထားသည့် ဘားများက ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများ ဖြစ်သည်။ ဘောင်မျဉ်းသာ ပါသော ဘားများက ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ဖြစ်သည်။
+journal.window.map.month.strip.visits.and.stays = အရောင်ဖြည့် ဘားများက ဖုန်းပို့သည့် သွားရောက်မှု၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာများ ဖြစ်သည်။
 
 journal.window.map.month.time.all.day = တစ်နေ့လုံး
 
@@ -4323,22 +4323,22 @@ journal.window.map.option.label.work = အလုပ်
 
 journal.window.map.place.named.link = "{ $name }" ဟု အမည်ပေးထားသည့် နေရာ
 
-journal.window.map.place.named.reason = ဒီနေရာကို "{ $name }" ဟု အမည်ပေးခဲ့သည်။
+journal.window.map.place.named.reason = ဤနေရာကို "{ $name }" ဟု အမည်ပေးခဲ့သည်။
 
 journal.window.map.place.recorded.dates = { $quantity ->
-    *[other] ဒီနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်။
+    *[other] ဤနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်။
     }
 
 journal.window.map.place.recorded.dates.range = { $quantity ->
-    *[other] { $first } မှ { $last } အထိ ဒီနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်။
+    *[other] { $first } မှ { $last } အထိ ဤနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်။
     }
 
 journal.window.map.place.recorded.dates.single = { $quantity ->
-    *[other] ဒီနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်၊ { $date }။
+    *[other] ဤနေရာကို သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်မှာ { $count } ရက် ရှိသည်၊ { $date }။
     }
 
 journal.window.map.place.recorded.nights = { $quantity ->
-    *[other] ဒီနေရာကို သွားရောက်ခဲ့ခြင်း သို့မဟုတ် ခဏနေခဲ့ခြင်းက 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာခဲ့သည်မှာ { $count } ည ရှိသည်။
+    *[other] ဤနေရာကို သွားရောက်ခဲ့ခြင်း သို့မဟုတ် ခဏနေခဲ့ခြင်းက 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာခဲ့သည်မှာ { $count } ည ရှိသည်။
     }
 
 journal.window.map.place.visibility.hidden = · ဖျောက်ထားသည်
@@ -4349,13 +4349,13 @@ journal.window.map.response.accuracy.busy.detail = ဒေါင်းလုဒ�
 
 journal.window.map.response.accuracy.download.failed = တည်နေရာတိကျမှုကို ဒေါင်းလုဒ်လုပ်မရပါ။
 
-journal.window.map.response.accuracy.not.offered = ဒီဂျာနယ်ဗားရှင်းမှာ တည်နေရာတိကျမှု ဒေါင်းလုဒ် မရှိပါ။
+journal.window.map.response.accuracy.not.offered = ဤဂျာနယ်ဗားရှင်းတွင် တည်နေရာတိကျမှု ဒေါင်းလုဒ် မရှိပါ။
 
 journal.window.map.response.accuracy.not.offered.detail = ရယူစရာ မရှိပါ
 
 journal.window.map.response.accuracy.remove.failed = တည်နေရာတိကျမှုကို ဖယ်ရှားမရပါ။
 
-journal.window.map.response.area.unavailable = ဂျာနယ်နဲ့အတူ ပါလာသော နေရာအမည်များကို ဖတ်မရပါ။
+journal.window.map.response.area.unavailable = ဂျာနယ်နှင့်အတူ ပါလာသော နေရာအမည်များကို ဖတ်မရပါ။
 
 journal.window.map.response.day.invalid = ထိုရက်ကို သုံး၍မရပါ။
 
@@ -4363,7 +4363,7 @@ journal.window.map.response.day.invalid.detail = ရက်ကို ရှာမ
 
 journal.window.map.response.edit.alias = { $slot1 } သည် { $slot2 }၊ { $slot3 } သို့မဟုတ် { $slot4 } ဖြစ်ရမည်
 
-journal.window.map.response.edit.body = တောင်းဆိုချက်ကို { $slot1 } အရာဝတ္ထု ပုံစံဖြင့် ပေးရမည်
+journal.window.map.response.edit.body = တောင်းဆိုချက်ကို { $slot1 } object ပုံစံဖြင့် ပေးရမည်
 
 journal.window.map.response.edit.failed = ထိုပြောင်းလဲမှုကို သိမ်းမရပါ။
 
@@ -4377,71 +4377,71 @@ journal.window.map.response.month.invalid = ရွေးထားသည့်လ
 
 journal.window.map.response.month.invalid.detail = လသည် { $slot1 } ပုံစံ ဖြစ်ရမည်
 
-journal.window.map.response.place.unknown = ထိုနေရာက ဂျာနယ်ထဲမှာ မရှိပါ။
+journal.window.map.response.place.unknown = ထိုနေရာက ဂျာနယ်ထဲတွင် မရှိပါ။
 
 journal.window.map.response.place.unknown.detail = နေရာကို ရှာမတွေ့ပါ
 
-journal.window.map.section.heading.areas.this.month = ဒီလ၏ ဒေသများ
+journal.window.map.section.heading.areas.this.month = ဤလ၏ ဒေသများ
 
 journal.window.map.section.heading.day.by.day = ရက်အလိုက်
 
-journal.window.map.section.heading.deleting.any.of.this = ဒီအချက်များကို ဖျက်ခြင်း
+journal.window.map.section.heading.deleting.any.of.this = ဤအချက်များကို ဖျက်ခြင်း
 
-journal.window.map.section.heading.edit.this.place = ဒီနေရာကို ပြင်
+journal.window.map.section.heading.edit.this.place = ဤနေရာကို ပြင်
 
 journal.window.map.section.heading.location.accuracy = တည်နေရာတိကျမှု
 
-journal.window.map.section.heading.the.day.in.order = ဒီရက်၏ အချိန်အစဉ်
+journal.window.map.section.heading.the.day.in.order = ဤရက်၏ အချိန်အစဉ်
 
 journal.window.map.section.heading.the.map = မြေပုံ
 
-journal.window.map.section.heading.the.month.at.a.glance = ဒီလ အကျဉ်း
+journal.window.map.section.heading.the.month.at.a.glance = ဤလ အကျဉ်း
 
-journal.window.map.section.heading.visits.and.stays.here = ဒီနေရာသို့ သွားရောက်ခဲ့မှုများနှင့် ခဏနေခဲ့မှုများ
+journal.window.map.section.heading.visits.and.stays.here = ဤနေရာသို့ သွားရောက်ခဲ့မှုများနှင့် ခဏနေခဲ့မှုများ
 
-journal.window.map.status.text.couldn.t.open.this.month.s = ဒီလ၏ တည်နေရာကို ဖွင့်မရပါ။
+journal.window.map.status.text.couldn.t.open.this.month.s = ဤလ၏ တည်နေရာကို ဖွင့်မရပါ။
 
 journal.window.map.text.loading = ဖွင့်နေသည်…
 
-journal.window.map.text.loading.this.day.s.location = ဒီရက်၏ တည်နေရာကို ဖွင့်နေသည်…
+journal.window.map.text.loading.this.day.s.location = ဤရက်၏ တည်နေရာကို ဖွင့်နေသည်…
 
 journal.window.map.text.loading.your.journal.s.location = ဂျာနယ်၏ တည်နေရာအချက်အလက်ကို ဖွင့်နေသည်…
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = ဖျောက်ထားသည့် နေရာကို မြေပုံမှာ မပြပါ။ ရှာဖွေမှု၊ ချိတ်ဆက်ထားသော အေးဂျင့်များနှင့် လုပ်ဆောင်ချက်များအတွက် ဂျာနယ်က ရေးသည့် နေ့စဉ် တည်နေရာ ဖော်ပြချက်များမှာလည်း ချန်ထားသည်။ နေ့စဉ်အနှစ်ချုပ် အသစ်များမှာလည်း ချန်ထားသည်။
+journal.window.map.visible.text.a.hidden.place.is.off.the = ဖျောက်ထားသည့် နေရာကို မြေပုံတွင် မပြပါ။ ရှာဖွေမှု၊ ချိတ်ဆက်ထားသော အေးဂျင့်များနှင့် လုပ်ဆောင်ချက်များအတွက် ဂျာနယ်က ရေးသည့် နေ့စဉ် တည်နေရာ ဖော်ပြချက်များတွင်လည်း ချန်ထားသည်။ နေ့စဉ်အနှစ်ချုပ် အသစ်များတွင်လည်း ချန်ထားသည်။
 
-journal.window.map.visible.text.a.night.counts.in.an.area = ဒေသတစ်ခုကို သွားရောက်ခဲ့ချိန်က 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာလျှင် ထိုဒေသမှာ တစ်ညအဖြစ် ထည့်တွက်သည်။
+journal.window.map.visible.text.a.night.counts.in.an.area = ဒေသတစ်ခုကို သွားရောက်ခဲ့ချိန်က 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာလျှင် ထိုဒေသတွင် တစ်ညအဖြစ် ထည့်တွက်သည်။
 
-journal.window.map.visible.text.a.place.is.a.spot.your = ကွဲပြားသည့် ရက် 2 ရက်မှာ ဖုန်းက သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်ဟု ပေးပို့ခဲ့ပြီး နေရာတစ်ခုတည်းဟု သတ်မှတ်နိုင်အောင် နီးလျှင် နေရာတစ်ခု ဖြစ်သည်။ ခန့်မှန်းတည်နေရာမှ နေရာတစ်ခု မဖန်တီးပါ။
+journal.window.map.visible.text.a.place.is.a.spot.your = ကွဲပြားသည့် ရက် 2 ရက်တွင် ဖုန်းက သွားရောက်ခဲ့သည် သို့မဟုတ် ခဏနေခဲ့သည်ဟု ပေးပို့ခဲ့ပြီး နေရာတစ်ခုတည်းဟု သတ်မှတ်နိုင်အောင် နီးလျှင် နေရာတစ်ခု ဖြစ်သည်။ ခန့်မှန်းတည်နေရာမှ နေရာတစ်ခု မဖန်တီးပါ။
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = ဒီနေရာကို ဖော်ထုတ်ခဲ့သည့် အပိုင်း ရှိနေသရွေ့ နေရာက ဆက်ရှိမည်။ အသံမှ ကူးထားသည့်စာထဲမှာ ထိုအပိုင်းများကို ဖျက်လျှင် နေရာနှင့် ၎င်း၏ အမည်ပါ ပျောက်သွားမည်။
+journal.window.map.visible.text.a.place.lasts.as.long.as = ဤနေရာကို ဖော်ထုတ်ခဲ့သည့် အပိုင်း ရှိနေသရွေ့ နေရာက ဆက်ရှိမည်။ အသံမှ ကူးထားသည့်စာထဲတွင် ထိုအပိုင်းများကို ဖျက်လျှင် နေရာနှင့် ၎င်း၏ အမည်ပါ ပျောက်သွားမည်။
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = ရက် 2 ရက်နှင့်အထက်မှ သွားရောက်မှုများ သို့မဟုတ် ခဏနေခဲ့ရာများက တစ်ခုနှင့်တစ်ခု မီတာ 50 အတွင်း ရှိပြီး တခြားနေရာတိုင်းနှင့် မီတာ 100 ကျော် ကွာလျှင် နေရာတစ်ခု စတင်သည်။ နောက်ပိုင်း မီတာ 50 အတွင်းရှိသည်များ ပေါင်းဝင်သည်။ ဖြစ်နိုင်သည့် အမှားအကွာအဝေး မီတာ 50 ကျော်လျှင် နေရာအသစ် မဖြစ်သလို ရှိပြီးသားနေရာထဲလည်း မပေါင်းပါ။
+journal.window.map.visible.text.a.place.starts.from.visits.or = ရက် 2 ရက်နှင့်အထက်မှ သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာများ မီတာ 50 အတွင်းရှိပြီး အခြားနေရာနှင့် မီတာ 100 ကျော်ကွာလျှင် နေရာတစ်ခု စသည်။ မီတာ 50 အတွင်း နောက်အရာများ ပေါင်းဝင်သည်။ ဖြစ်နိုင်သည့် အမှားမီတာ 50 ကျော်လျှင် နေရာသစ် မဖြစ်သလို မပေါင်းပါ။
 
-journal.window.map.visible.text.a.place.you.hid.isn.t = ဖျောက်ထားသည့် နေရာကို မရေးဆွဲပါ။ ထိုနေရာသို့ သွားရောက်ခဲ့သည်များကို ရက်အလိုက် စာရင်းမှာ ဆက်ပြသည်။
+journal.window.map.visible.text.a.place.you.hid.isn.t = ဖျောက်ထားသည့် နေရာကို မရေးဆွဲပါ။ ထိုနေရာသို့ သွားရောက်ခဲ့သည်များကို ရက်အလိုက် စာရင်းတွင် ဆက်ပြသည်။
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = တိုင်းတာချက်များ တစ်ခုနှင့်တစ်ခု 5 မိနစ်ထက် မခြားဘဲ ပထမတိုင်းတာချက်မှ မီတာ 100 အတွင်း အနည်းဆုံး 5 မိနစ်ကြာ ရှိခဲ့လျှင် တိကျသော တိုင်းတာချက်များမှ ခဏနေခဲ့ရာကို တွက်ထုတ်သည်။ ခန့်မှန်း တိုင်းတာချက်များဖြင့် မတွက်ပါ။ ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်က ရောက်ချိန်နှင့် ထွက်ချိန် ဖြစ်သည်။
+journal.window.map.visible.text.a.stay.is.worked.out.from = တိကျသော တိုင်းတာချက်များ 5 မိနစ်ထက် မခြားဘဲ ပထမအမှတ်မှ မီတာ 100 အတွင်း အနည်းဆုံး 5 မိနစ်ကြာ ရှိလျှင် ခဏနေခဲ့ရာကို တွက်ထုတ်သည်။ ခန့်မှန်း တိုင်းတာချက်များဖြင့် မတွက်ပါ။ ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်က ရောက်ချိန်နှင့် ထွက်ချိန် ဖြစ်သည်။
 
-journal.window.map.visible.text.a.stop.at.one.of.your = နားခဲ့ရာကို သက်ဆိုင်သည့် နေရာပေါ်မှာပဲ ရေးဆွဲသဖြင့် နေရာတစ်ခုကို ဒေသနှစ်ခုအဖြစ် မခွဲပါ။ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးကို မသိရလျှင် သို့မဟုတ် မီတာ 500 ကျော်လျှင် နားခဲ့ရာကို မရေးဆွဲပါ။ တစ်နေရာနှင့်တစ်နေရာကြား အချိန်ကိုလည်း မရေးဆွဲပါ။
+journal.window.map.visible.text.a.stop.at.one.of.your = သင့်နေရာတစ်ခု၌ နားခဲ့ရာကို ထိုနေရာပေါ်တွင်သာ ရေးဆွဲသဖြင့် နေရာတစ်ခုကို ဒေသနှစ်ခုကြား မခွဲပါ။ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးကို မသိရလျှင် သို့မဟုတ် မီတာ 500 ကျော်လျှင် နားခဲ့ရာကို မရေးဆွဲပါ။ တစ်နေရာနှင့်တစ်နေရာကြား အချိန်ကိုလည်း မရေးဆွဲပါ။
 
-journal.window.map.visible.text.also.in.this.area = ဒီဒေသထဲမှာလည်း ရှိသည်
+journal.window.map.visible.text.also.in.this.area = ဤဒေသထဲတွင်လည်း ရှိသည်
 
 journal.window.map.visible.text.checking.location.accuracy.before.using.it = တည်နေရာတိကျမှုကို မသုံးမီ စစ်ဆေးနေသည်။ ဂျာနယ်ကို ဆက်သုံးနိုင်သည်။
 
-journal.window.map.visible.text.days.here = ဒီနေရာမှာ ရှိခဲ့သည့်ရက်
+journal.window.map.visible.text.days.here = ဤနေရာတွင် ရှိခဲ့သည့်ရက်
 
 journal.window.map.visible.text.days.with.a.stop = နားခဲ့သည့် ရက်များ
 
 journal.window.map.visible.text.each.area.is.about.km.across = ဒေသတစ်ခုစီ အကျယ် ကီလိုမီတာ 1 ခန့် ရှိသည်။ ထိုအတွင်း ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများနှင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ပါသည်။
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်က အချက်အလက်တိုင်းကို အသံမှ ကူးထားသည့်စာထဲ ဖွင့်နိုင်သည်။ ထိုနေရာမှာ အပိုင်းများကို ပုံမှန်အတိုင်း ဖျက်နိုင်သည်။ ဖျက်လိုက်သည့် အပိုင်းကို ဒီမြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားသည်။
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်ပါ အချက်တိုင်းကို အသံမှ ကူးထားသည့်စာတွင် ဖွင့်ပြီး ပုံမှန်အတိုင်း အပိုင်းများ ဖျက်နိုင်သည်။ ဖျက်သည့်အပိုင်းကို ဤမြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားသည်။
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့်ထားသည့် ဘားများက ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများ ဖြစ်သည်။ ဘောင်မျဉ်းသာ ပါသော ဘားများက ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ဖြစ်သည်။ တိုင်းတာချက်တိုင်းကို ရက်အလိုက် စာမျက်နှာမှာ ကြည့်နိုင်သည်။
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = အရောင်ဖြည့် ဘားများက ဖုန်းပို့သည့် သွားရောက်မှု၊ ဘောင်မျဉ်း ဘားများက ဂျာနယ်တွက် ခဏနေခဲ့ရာ ဖြစ်သည်။ တိုင်းတာချက်တိုင်း ရက်စာမျက်နှာတွင် ရှိသည်။
 
-journal.window.map.visible.text.for.readings.the.times.are.the = စာရင်းတစ်တန်းမှာ ပြထားသည့် အချိန်များက ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်၏ အချိန်များ ဖြစ်သည်။ ဘယ်နေရာမှာ ဘယ်လောက်ကြာခဲ့သည်ကို မဖော်ပြပါ။
+journal.window.map.visible.text.for.readings.the.times.are.the = စာရင်းတစ်တန်းတွင် ပြထားသည့် အချိန်များက ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်၏ အချိန်များ ဖြစ်သည်။ မည်သည့်နေရာတွင် မည်မျှကြာခဲ့သည်ကို မဖော်ပြပါ။
 
 journal.window.map.visible.text.hidden = ဖျောက်ထားသည်
 
-journal.window.map.visible.text.hours.are.shown.for.one.area = တစ်ကြိမ်မှာ ဒေသတစ်ခုအတွက်သာ နာရီများ ပြသည်။ အစနှင့်အဆုံးအချိန် နှစ်ခုလုံး သိမှ ပြသည်။ အစီရင်ခံချက် နှစ်ခုက တစ်နာရီတည်းကို ဒေသနှစ်ခုမှာ ပြနိုင်သဖြင့် ဒေသများကို စုပေါင်း မတွက်ပါ။
+journal.window.map.visible.text.hours.are.shown.for.one.area = တစ်ကြိမ်တွင် ဒေသတစ်ခုအတွက်သာ နာရီများ ပြသည်။ အစနှင့်အဆုံးအချိန် နှစ်ခုလုံး သိမှ ပြသည်။ အစီရင်ခံချက် နှစ်ခုက တစ်နာရီတည်းကို ဒေသနှစ်ခုတွင် ပြနိုင်သဖြင့် ဒေသများကို စုပေါင်း မတွက်ပါ။
 
 journal.window.map.visible.text.hours.with.both.ends.known = အစနှင့်အဆုံး အချိန်သိသည့် နာရီများ
 
@@ -4449,27 +4449,27 @@ journal.window.map.visible.text.location.accuracy.is.on = တည်နေရာ�
 
 journal.window.map.visible.text.location.accuracy.is.unavailable = တည်နေရာတိကျမှု မရနိုင်ပါ။
 
-journal.window.map.visible.text.location.may.have.been.paused.or = တည်နေရာကို ခဏရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်းက သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခြင်း ဖြစ်နိုင်သည်။ ဘယ်အကြောင်းကြောင့်လဲဆိုတာ သင့်ဂျာနယ်က မသိနိုင်ပါ။
+journal.window.map.visible.text.location.may.have.been.paused.or = တည်နေရာ ရပ်ထားခြင်း၊ ပိတ်ထားခြင်း သို့မဟုတ် ဖုန်း ဂျာနယ်သို့ မချိတ်နိုင်ခြင်း ဖြစ်နိုင်သည်။ မည်သည့်အကြောင်းကြောင့် ဖြစ်သည်ကို ဂျာနယ် မသိနိုင်ပါ။
 
-journal.window.map.visible.text.location.was.kept.this.day.but = ဒီရက်အတွက် တည်နေရာ သိမ်းထားသည်။ နားခဲ့သည့်နေရာ မရှိပါ။
+journal.window.map.visible.text.location.was.kept.this.day.but = ဤရက်အတွက် တည်နေရာ သိမ်းထားသည်။ နားခဲ့သည့်နေရာ မရှိပါ။
 
 journal.window.map.visible.text.named.features.only.streets.not.shown = အမည်ရှိ နေရာအင်္ဂါရပ်များကိုသာ ပြသည်။ လမ်းများကို မပြပါ။
 
 journal.window.map.visible.text.nights = ညများ
 
-journal.window.map.visible.text.no.location.kept.for.this.day = ဒီရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ။
+journal.window.map.visible.text.no.location.kept.for.this.day = ဤရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ။
 
-journal.window.map.visible.text.no.location.kept.for.this.month = ဒီလအတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ။
+journal.window.map.visible.text.no.location.kept.for.this.month = ဤလအတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ။
 
 journal.window.map.visible.text.no.places.yet = နေရာ မရှိသေးပါ။
 
-journal.window.map.visible.text.no.stops.to.draw.this.month = ဒီလမှာ မြေပုံပေါ် ပြစရာ နားခဲ့ရာ မရှိပါ။
+journal.window.map.visible.text.no.stops.to.draw.this.month = ဤလတွင် မြေပုံပေါ် ပြစရာ နားခဲ့ရာ မရှိပါ။
 
-journal.window.map.visible.text.not.drawn.here = ဒီမှာ မရေးဆွဲထားပါ −
+journal.window.map.visible.text.not.drawn.here = ဤနေရာတွင် မရေးဆွဲထားပါ —
 
-journal.window.map.visible.text.nothing.drawn.here = · ဒီမှာ ဘာမှ ရေးဆွဲမထားပါ
+journal.window.map.visible.text.nothing.drawn.here = · ဤနေရာတွင် ဘာမှ ရေးဆွဲမထားပါ
 
-journal.window.map.visible.text.on.the.map.a.run.of = မြေပုံပေါ်မှာ ဆက်တိုက်ရရှိသည့် တိကျသော တိုင်းတာချက်များကို အလယ်က တိုင်းတာချက်တည်နေရာမှာ အစက်တစ်ခုတည်း ပြသည်။ ဒါကြောင့် တစ်နေ့တာက သွားခဲ့သည့် လမ်းကြောင်းပုံစံ မဖြစ်ပါ။ စာရင်းမှာ တိုင်းတာချက်တိုင်းကို ထည့်တွက်သည်။
+journal.window.map.visible.text.on.the.map.a.run.of = မြေပုံတွင် ဆက်တိုက် တိကျသော တိုင်းတာချက်များကို အလယ်မှတ်၌ တစ်စက်တည်း ပြသဖြင့် လမ်းကြောင်းပုံ မပေါ်ပါ။ စာရင်းတွင် တိုင်းတာချက်တိုင်း ထည့်တွက်သည်။
 
 journal.window.map.visible.text.saved = သိမ်းပြီး။
 
@@ -4483,37 +4483,37 @@ journal.window.map.visible.text.stops.in.order = နားခဲ့ရာမျ�
 
 journal.window.map.visible.text.that.change.couldn.t.be.saved = ထိုပြောင်းလဲမှုကို သိမ်းမရပါ။
 
-journal.window.map.visible.text.the.shade.counts.days.not.hours = အရောင်အနုအရင့်က နာရီအရေအတွက်အစား ရက်အရေအတွက်ကို ပြသည်။ ဒေသတစ်ခုမှာ မှတ်တမ်း ဘယ်နှခုရှိရှိ ရက်တစ်ရက်ကို တစ်ကြိမ်သာ တွက်သည်။ သွားရောက်မှုတစ်ခုမှာ ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မသိလျှင်လည်း ထိုရက်အတွက် ထည့်တွက်သည်။
+journal.window.map.visible.text.the.shade.counts.days.not.hours = အရောင်အနုအရင့်က နာရီမဟုတ်ဘဲ ရက်ကို ပြသည်။ ဒေသတစ်ခုတွင် ပေးပို့ချက် မည်မျှရှိရှိ တစ်ရက် တစ်ကြိမ်သာ တွက်သည်။ ရောက်/ထွက်ချိန် မသိသော သွားရောက်မှုလည်း ထည့်တွက်သည်။
 
-journal.window.map.visible.text.the.stops.your.journal.holds.for = ဒီလအတွက် ဂျာနယ်မှာ သိမ်းထားသည့် နားခဲ့ရာများ။ ဒေသတစ်ခုစီမှာ နားခဲ့သည့် ရက်အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
+journal.window.map.visible.text.the.stops.your.journal.holds.for = ဤလအတွက် ဂျာနယ်တွင် သိမ်းထားသည့် နားခဲ့ရာများ။ ဒေသတစ်ခုစီတွင် နားခဲ့သည့် ရက်အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
 
-journal.window.map.visible.text.there.s.no.street.map.a = လမ်းပြမြေပုံ မပါပါ။ လမ်းပြမြေပုံကို မြေပုံဝန်ဆောင်မှုမှ တစ်ပိုင်းချင်း ရယူသည်။ လိုသည့်အပိုင်းကို တောင်းလိုက်လျှင် ဘယ်နေရာမှာ ရှိခဲ့သလဲဆိုတာ ထိုဝန်ဆောင်မှု သိသွားသည်။
+journal.window.map.visible.text.there.s.no.street.map.a = လမ်းပြမြေပုံ မပါပါ။ လမ်းပြမြေပုံကို မြေပုံဝန်ဆောင်မှုမှ တစ်ပိုင်းချင်း ရယူသည်။ လိုသည့်အပိုင်းကို တောင်းလိုက်လျှင် မည်သည့်နေရာတွင် ရှိခဲ့ကြောင်း ထိုဝန်ဆောင်မှု သိသွားသည်။
 
 journal.window.map.visible.text.there.s.no.street.map.the = လမ်းပြမြေပုံ မပါပါ။ ဂျာနယ်နှင့်အတူ ပါလာသည့် သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ထားသည့် အမည်များကို သုံးသည်။ မြေပုံဝန်ဆောင်မှုထံ ဘာမှ မတောင်းပါ။
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့မှုကို ဖယ်ရှားရန် ၎င်း၏ရက်ကို ဖွင့်ပြီး အသံမှ ကူးထားသည့်စာထဲမှာ သက်ဆိုင်ရာ အပိုင်းများကို ဖျက်ပါ။ နေရာကို ဖော်ထုတ်ခဲ့သည့် အပိုင်း ရှိနေသရွေ့ နေရာက ဆက်ရှိမည်။
+journal.window.map.visible.text.to.remove.a.visit.or.stay = သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့မှု ဖယ်ရန် ထိုရက်ကိုဖွင့်ပြီး အသံမှ ကူးထားသည့်စာတွင် အပိုင်းများဖျက်ပါ။ ထိုအပိုင်းရှိသရွေ့ နေရာ ဆက်ရှိမည်။
 
-journal.window.map.visible.text.what.you.call.a.place.a = နေရာကို ပေးထားသည့် အမည်၊ အိမ် သို့မဟုတ် အလုပ်ကို ရှာဖွေမှုနှင့် ဂျာနယ်၏ စဉ်းစားမှုမှာ သုံးသည်။ ဂျာနယ်တစ်ခုလုံးရှိ အသံမှ ကူးထားသည့်စာများကို ကြည့်ခွင့်ရှိသည့် အေးဂျင့်ကလည်း ဖတ်နိုင်သည်။
+journal.window.map.visible.text.what.you.call.a.place.a = နေရာကို ပေးထားသည့် အမည်၊ အိမ် သို့မဟုတ် အလုပ်ကို ရှာဖွေမှုနှင့် ဂျာနယ်၏ စဉ်းစားမှုတွင် သုံးသည်။ ဂျာနယ်တစ်ခုလုံးရှိ အသံမှ ကူးထားသည့်စာများကို ကြည့်ခွင့်ရှိသည့် အေးဂျင့်ကလည်း ဖတ်နိုင်သည်။
 
-journal.window.map.visible.text.where = ဘယ်နေရာမှာ
+journal.window.map.visible.text.where = မည်သည့်နေရာတွင်
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "ဘယ်နေရာမှာ" က နားခဲ့သည့် ရက်အများဆုံး ဒေသကို ဗဟိုထားသည်။ ကီလိုမီတာ 50 အတွင်း နားခဲ့ရာတိုင်း ပါဝင်သည်။ ထို့ထက် ဝေးရာတွင် နားခဲ့သည်မှာ ဆက်တိုက် ရက်များရှိလျှင် ခရီးတစ်ခုအဖြစ် သတ်မှတ်ပြီး ရက်စွဲများဖြင့် အမည်ပေးသည်။
+journal.window.map.visible.text.where.starts.around.the.area.with = "မည်သည့်နေရာတွင်" သည် နားခဲ့ရက် အများဆုံး ဒေသကို ဗဟိုထားပြီး 50 km အတွင်း နားခဲ့ရာတိုင်း ပါဝင်သည်။ ထို့ထက် ဝေးရာတွင် နားခဲ့သည့် ဆက်တိုက်ရက်များကို ရက်စွဲအမည်ဖြင့် ခရီးဟု သတ်မှတ်သည်။
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = တည်နေရာတိကျမှုဖြင့် သွားရောက်မှုကို ဖုန်း၏ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအတွင်းရှိ နေရာများ၏ "အနီး" ဟု ပြနိုင်သည်။ သိမ်းထားသည့် အချက်အလက်တိုင်းမှာ ဘာကြောင့် ဒီလို ဖော်ပြထားသည်ကို ပါရှိသည်။
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = တည်နေရာတိကျမှုဖြင့် အမှားအကွာအဝေးအတွင်း နေရာများ၏ "အနီး" ဟု သွားရောက်မှုကို ပြနိုင်သည်။ သိမ်းထားသည့် အချက်တိုင်းတွင် ဤသို့ဖော်ပြသည့် အကြောင်း ပါရှိသည်။
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = တည်နေရာတိကျမှုဖြင့် ဖုန်း၏ ဖြစ်နိုင်သည့် အမှားဧရိယာတစ်ခုလုံး နေရာတစ်ခု၏ အနားသတ်မျဉ်းအတွင်း ကျလျှင် ထိုနေရာ "မှာ" ဟု ဖော်ပြနိုင်သည်။ အမှားဧရိယာအတွင်းရှိ နေရာများအတွက် "အနီး" ဟု ဖော်ပြနိုင်သည်။ "ထဲမှာ" ဆိုသည်မှာ ဧရိယာတစ်ခုလုံးက ရပ်ကွက် သို့မဟုတ် မြို့လို ပိုကျယ်သည့် နယ်နိမိတ်ထဲမှာ ရှိသည်ဟု ဆိုလိုသည်။ အချက်အလက်တိုင်းမှာ ဒီလိုဖော်ပြထားသည့် အကြောင်း ပါရှိသည်။
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = တည်နေရာတိကျမှုဖြင့် ဖုန်း၏ အမှားဧရိယာတစ်ခုလုံး နေရာတစ်ခု၏ အနားသတ်မျဉ်းအတွင်း ကျလျှင် ထိုနေရာ "တွင်"၊ အမှားဧရိယာအတွင်းရှိ နေရာများအတွက် "အနီး" ဟု ပြနိုင်သည်။ "ထဲတွင်" သည် ဧရိယာတစ်ခုလုံး ရပ်ကွက် သို့မဟုတ် မြို့ကဲ့သို့ နယ်နိမိတ်ထဲ ရှိကြောင်း ဆိုလိုသည်။ အချက်အလက်တိုင်းတွင် ဤသို့ဖော်ပြသည့် အကြောင်း ပါရှိသည်။
 
-journal.window.map.visible.text.without.it.a.visit.is.named = ဒီလုပ်ဆောင်ချက် မရှိလျှင် သွားရောက်မှုကို အနီးအနား မြို့အမည်ဖြင့် ဖော်ပြသည်။
+journal.window.map.visible.text.without.it.a.visit.is.named = ဤလုပ်ဆောင်ချက် မရှိလျှင် သွားရောက်မှုကို အနီးအနား မြို့အမည်ဖြင့် ဖော်ပြသည်။
 
-journal.window.map.visible.text.without.location.accuracy.each.reading.is = တည်နေရာတိကျမှု မရှိလျှင် တိုင်းတာချက်တိုင်းကို သက်ဆိုင်ရာ ဒေသကို အကောင်းဆုံး ကိုယ်စားပြုသည့် မြို့အမည်ဖြင့် ဖော်ပြသည်။ ကိုယ်တိုင် ရှိခဲ့သည့် မြို့ အမြဲတမ်း မဖြစ်နိုင်ပါ။ ဒါကြောင့် "အနီး" ဟု ဖော်ပြသည်။
+journal.window.map.visible.text.without.location.accuracy.each.reading.is = တည်နေရာတိကျမှု မရှိလျှင် တိုင်းတာချက်တိုင်းကို ဒေသ ကိုယ်စားပြု မြို့အမည်ဖြင့် ပြသည်။ ကိုယ်တိုင် ရှိခဲ့သည့် မြို့ အမြဲ မဟုတ်နိုင်သဖြင့် "အနီး" ဟု ဖော်ပြသည်။
 
-journal.window.map.visible.text.you.can.name.a.place.call = နေရာတစ်ခုကို အမည်ပေးနိုင်သည်၊ အိမ် သို့မဟုတ် အလုပ်ဟု သတ်မှတ်နိုင်သည်၊ ဖျောက်နိုင်သည်။ ဖျောက်ထားလျှင် မီတာ 50 အတွင်းရှိ အရာအားလုံးကို မြေပုံမှာ မပြပါ။ ဂျာနယ်၏ နေ့စဉ် တည်နေရာ ဖော်ပြချက်များမှာလည်း ချန်ထားသည်။ ဒီမှာရှိသည့် ထိုရက်၏ စာရင်းမှာတော့ ဆက်ပြသည်။
+journal.window.map.visible.text.you.can.name.a.place.call = နေရာကို အမည်ပေး၊ အိမ်/အလုပ် သတ်မှတ် သို့မဟုတ် ဖျောက်နိုင်သည်။ ဖျောက်လျှင် မီတာ 50 အတွင်းကို မြေပုံတွင် မပြဘဲ နေ့စဉ် တည်နေရာ ဖော်ပြချက်များမှ ချန်ထားသည်။ ဤနေရာရှိ ထိုရက် စာရင်းတွင်မူ ဆက်ပြသည်။
 
-journal.window.map.visible.text.your.journal.couldn.t.read.the = ဒီရက်အတွက် သိမ်းထားသည့် တည်နေရာကို ဂျာနယ်က ဖတ်မရပါ။
+journal.window.map.visible.text.your.journal.couldn.t.read.the = ဤရက်အတွက် သိမ်းထားသည့် တည်နေရာကို ဂျာနယ်က ဖတ်မရပါ။
 
-journal.window.map.visible.text.your.journal.draws.this.from.the = ဖုန်းမှ ပေးပို့သည့် တိုင်းတာချက်များနှင့် ဂျာနယ်နှင့်အတူ ပါလာသည့် သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ထားသည့် အမည်များကို သုံးပြီး ဂျာနယ်က ဒီမြေပုံကို ရေးဆွဲသည်။ မြေပုံဝန်ဆောင်မှုထံ ဘာမှ မတောင်းပါ။
+journal.window.map.visible.text.your.journal.draws.this.from.the = ဖုန်းမှ ပေးပို့သည့် တိုင်းတာချက်များနှင့် ဂျာနယ်နှင့်အတူ ပါလာသည့် သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ထားသည့် အမည်များကို သုံးပြီး ဂျာနယ်က ဤမြေပုံကို ရေးဆွဲသည်။ မြေပုံဝန်ဆောင်မှုထံ ဘာမှ မတောင်းပါ။
 
-journal.window.map.visible.text.your.phone.often.reports.an.arrival = ဖုန်းက ရောက်ချိန်ကို အရင်ပေးပို့ပြီး နောက်မှ သွားရောက်မှုတစ်ခုလုံးကို ပေးပို့လေ့ရှိသည်။ ထိုအချက်နှစ်ခုက သွားရောက်မှုတစ်ကြိမ်တည်းကို ဆိုလိုသည်။
+journal.window.map.visible.text.your.phone.often.reports.an.arrival = ဖုန်းက ရောက်ချိန်ကို ဦးစွာပို့ပြီး နောက်မှ သွားရောက်မှုတစ်ခုလုံး ပို့လေ့ရှိသည်။ နှစ်ခုစလုံးသည် သွားရောက်မှုတစ်ကြိမ်တည်း ဖြစ်သည်။
 
 journal.window.map.week.heading = { $date }{ $slot1 }ပါဝင်သည့် အပတ်
 
@@ -4521,7 +4521,7 @@ journal.window.map.week.readings.without.stops = { $quantity ->
     *[other] တိုင်းတာချက် { $count } ခု၊ သွားရောက်ခဲ့ခြင်း သို့မဟုတ် ခဏနေခဲ့ခြင်း မရှိပါ
     }
 
-journal.window.map.window.explanation.a.place.in.your.journal = ဂျာနယ်ထဲက နေရာတစ်ခု
+journal.window.map.window.explanation.a.place.in.your.journal = ဂျာနယ်ထဲမှ နေရာတစ်ခု
 
 journal.window.map.window.explanation.a.segment.your.journal.couldn.t = ဂျာနယ်က ဖတ်မရသည့် အပိုင်းတစ်ပိုင်း
 
@@ -4529,9 +4529,9 @@ journal.window.map.window.explanation.a.stay.your.journal.worked.out = ဂျာ
 
 journal.window.map.window.explanation.a.visit.your.phone.reported = ဖုန်းက ပေးပို့သည့် သွားရောက်မှု
 
-journal.window.map.window.explanation.approximate.location.each.reading.is.only = ခန့်မှန်းတည်နေရာ − တိုင်းတာချက်တစ်ခုစီမှာ ကီလိုမီတာ အနည်းငယ်အတွင်းသာ တိကျသည်။ မြို့အမည် ပေးနိုင်ပြီး အဆောက်အအုံအမည် မပေးနိုင်ပါ။
+journal.window.map.window.explanation.approximate.location.each.reading.is.only = ခန့်မှန်းတည်နေရာ — တိုင်းတာချက်တစ်ခုစီတွင် ကီလိုမီတာ အနည်းငယ်အတွင်းသာ တိကျသည်။ မြို့အမည် ပေးနိုင်ပြီး အဆောက်အအုံအမည် မပေးနိုင်ပါ။
 
-journal.window.map.window.explanation.choose.a.day.in.the.calendar = ပြက္ခဒိန်ထဲမှာ ရက်တစ်ရက် ရွေးပါ။
+journal.window.map.window.explanation.choose.a.day.in.the.calendar = ပြက္ခဒိန်ထဲတွင် ရက်တစ်ရက် ရွေးပါ။
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = မြေပုံ သို့မဟုတ် စာရင်းမှ ဒေသတစ်ခု ရွေးပါ။ ပြက္ခဒိန်မှ ရက်တစ်ရက်ကိုလည်း ရွေးနိုင်သည်။
 
@@ -4539,7 +4539,7 @@ journal.window.map.window.explanation.each.bar.is.a.visit.your = ဘားတစ
 
 journal.window.map.window.explanation.hidden.from.the.map = မြေပုံမှ ဖျောက်ထားသည်
 
-journal.window.map.window.explanation.in.the.chosen.area = ရွေးထားသည့် ဒေသထဲမှာ
+journal.window.map.window.explanation.in.the.chosen.area = ရွေးထားသည့် ဒေသထဲတွင်
 
 journal.window.map.window.explanation.location.accuracy.couldn.t.be.downloaded = တည်နေရာတိကျမှုကို ဒေါင်းလုဒ်လုပ်မရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
 
@@ -4547,28 +4547,28 @@ journal.window.map.window.explanation.location.accuracy.couldn.t.be.saved = တ�
 
 journal.window.map.window.explanation.location.accuracy.failed.its.file.check = တည်နေရာတိကျမှု ဖိုင် စစ်ဆေးချက် မအောင်မြင်ပါ။ အသုံးမပြုမီ ထပ်ဒေါင်းလုဒ်လုပ်ပါ။
 
-journal.window.map.window.explanation.location.comes.from.the.solstone.app = ဖုန်းရှိ solstone အက်ပ်မှာ ဖွင့်လိုက်သည့်အခါ တည်နေရာအချက်အလက် အက်ပ်မှ ဝင်လာသည်။ အက်ပ် လက်ခံရရှိသမျှ ဂျာနယ်ထဲ ဝင်ပြီး ဒီမှာ ရက်အလိုက် ပေါ်လာသည်။
+journal.window.map.window.explanation.location.comes.from.the.solstone.app = ဖုန်းရှိ solstone အက်ပ်တွင် ဖွင့်လိုက်သည့်အခါ တည်နေရာအချက်အလက် အက်ပ်မှ ဝင်လာသည်။ အက်ပ် လက်ခံရရှိသမျှ ဂျာနယ်ထဲ ဝင်ပြီး ဤနေရာတွင် ရက်အလိုက် ပေါ်လာသည်။
 
 journal.window.map.window.explanation.location.couldn.t.be.read = တည်နေရာကို ဖတ်မရပါ
 
-journal.window.map.window.explanation.map.fitted.to.these.areas = မြေပုံကို ဒီဒေသများနှင့် အံဝင်အောင် ပြထားသည်
+journal.window.map.window.explanation.map.fitted.to.these.areas = မြေပုံကို ဤဒေသများနှင့် အံဝင်အောင် ပြထားသည်
 
 journal.window.map.window.explanation.margin.of.error.over.m.or = ဖြစ်နိုင်သည့် အမှားအကွာအဝေး မီတာ 500 ကျော် သို့မဟုတ် မသိရပါ
 
-journal.window.map.window.explanation.no.named.town.nearby = အနီးမှာ အမည်သိ မြို့ မရှိပါ
+journal.window.map.window.explanation.no.named.town.nearby = အနီးတွင် အမည်သိ မြို့ မရှိပါ
 
 journal.window.map.window.explanation.open.it.in.transcripts.to.see = ကြည့်ရန် သို့မဟုတ် ဖျက်ရန် အသံမှ ကူးထားသည့်စာထဲ ဖွင့်ပါ
 
 journal.window.map.window.explanation.the.area.with.the.most.days = ရက်အများဆုံး ဒေသ
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = ဒီခရီးမှာ သွားခဲ့သည့်ရက် အများဆုံးဒေသ
+journal.window.map.window.explanation.this.trip.s.busiest.area = ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ
 
-journal.window.map.window.explanation.this.version.of.your.journal.has = ဒီဂျာနယ်ဗားရှင်းမှာ တည်နေရာတိကျမှု ဒေါင်းလုဒ် မရှိပါ။
+journal.window.map.window.explanation.this.version.of.your.journal.has = ဤဂျာနယ်ဗားရှင်းတွင် တည်နေရာတိကျမှု ဒေါင်းလုဒ် မရှိပါ။
 
-journal.window.map.window.explanation.tied.for.the.most.days = ရက်အများဆုံး နေရာတွေနဲ့ အရေအတွက်တူသည်
+journal.window.map.window.explanation.tied.for.the.most.days = ရက်အများဆုံး နေရာများနှင့် အရေအတွက်တူသည်
 
-journal.window.map.window.explanation.where.two.reports.cover.the.same = ပေးပို့ချက်နှစ်ခုမှာ အချိန်ထပ်နေလျှင် ထပ်နေသည့်အချိန်ကို တစ်ကြိမ်သာ ထည့်တွက်သည်။
+journal.window.map.window.explanation.where.two.reports.cover.the.same = ပေးပို့ချက်နှစ်ခုတွင် အချိန်ထပ်နေလျှင် ထပ်နေသည့်အချိန်ကို တစ်ကြိမ်သာ ထည့်တွက်သည်။
 
-journal.window.map.window.explanation.your.journal.couldn.t.read.part = ဒီရက်၏ တည်နေရာ တစ်စိတ်တစ်ပိုင်းကို ဂျာနယ်က ဖတ်မရပါ။
+journal.window.map.window.explanation.your.journal.couldn.t.read.part = ဤရက်၏ တည်နေရာ တစ်စိတ်တစ်ပိုင်းကို ဂျာနယ်က ဖတ်မရပါ။
 
-journal.window.map.window.explanation.your.watch.gives.only.approximate.location = လက်ပတ်နာရီက ခန့်မှန်းတည်နေရာကိုသာ ပေးသဖြင့် ၎င်း၏ တိုင်းတာချက်များမှာ မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+journal.window.map.window.explanation.your.watch.gives.only.approximate.location = လက်ပတ်နာရီက ခန့်မှန်းတည်နေရာကိုသာ ပေးသဖြင့် ၎င်း၏ တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
