@@ -223,7 +223,8 @@ pub fn run_detect_day(
             continue;
         };
         let prompt = cfg_1a.body.replace("$facet_digest", &digest);
-        let raw = call_json_generate(generate, &prompt, &schema_1a, temp_1a, max_out_1a)?;
+        let raw = call_json_generate(generate, &prompt, &schema_1a, temp_1a, max_out_1a)
+            .map_err(|e| format!("experiences_detect_facet {facet}: {e}"))?;
         // Only a real answer counts as "found nothing": an empty answer
         // replaces the facet's untouched automatic Experiences.
         if !raw.get("experiences").is_some_and(Value::is_array) {
@@ -288,7 +289,8 @@ pub fn run_detect_day(
     let packet_1b =
         render_stage1b_arbitration_packet(&pool, &mut all_candidates, max_out_1b, overhead_1b);
     let prompt_1b = cfg_1b.body.replace("$candidates_packet", &packet_1b);
-    let raw_1b = call_json_generate(generate, &prompt_1b, &schema_1b, temp_1b, max_out_1b)?;
+    let raw_1b = call_json_generate(generate, &prompt_1b, &schema_1b, temp_1b, max_out_1b)
+        .map_err(|e| format!("experiences_detect: {e}"))?;
     if !raw_1b.get("verdicts").is_some_and(Value::is_array) {
         return Err("experiences_detect: answer has no verdicts array".to_owned());
     }
@@ -467,6 +469,33 @@ mod tests {
         }
     }
 
+    /// Answers from a fixed script in call order; past its end, refuses at the output ceiling.
+    struct Script(std::sync::atomic::AtomicUsize, &'static [&'static str]);
+
+    impl GenerateExecutor for Script {
+        fn execute(&self, req: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            let n = self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            match self.1.get(n) {
+                Some(text) => Answer(text).execute(req),
+                None => Ok(GenerateResponse::Refused(
+                    solstone_core_generate::RefusedResponse {
+                        id: None,
+                        reason: solstone_core_generate::RefusalReason::IncompleteJson,
+                        reason_code: Some(solstone_core_generate::ReasonCodeValue::Known(
+                            solstone_core_generate::ReasonCode::new("incomplete_json_length")
+                                .unwrap(),
+                        )),
+                        retryable: false,
+                        blocking: false,
+                        reset_at_ms: None,
+                        provider: None,
+                        detail: "the model reached its output ceiling".to_owned(),
+                    },
+                )),
+            }
+        }
+    }
+
     fn payload(part: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../payload/solstone")
@@ -551,5 +580,49 @@ mod tests {
         let (dir, whole_day) = journal_with_whole_day();
         assert!(detect(dir.path(), "{}").is_err());
         assert_eq!(ids(dir.path()), vec![whole_day]);
+    }
+
+    fn detect_with(
+        root: &Path,
+        script: &'static [&'static str],
+    ) -> Result<DetectDayResult, String> {
+        run_detect_day(
+            root,
+            DAY,
+            None,
+            false,
+            &Script(Default::default(), script),
+            &payload("talent"),
+            &payload("apps"),
+        )
+    }
+
+    #[test]
+    fn a_refused_call_names_the_stage_it_stopped_at() {
+        let (dir, whole_day) = journal_with_whole_day();
+        let root = dir.path();
+        solstone_core_facets::create_facet(root, "home", "Home", "", "", "", None).unwrap();
+        let row = json!({
+            "id": "dinner", "activity": "meal", "stream": "mobile",
+            "segments": ["190000_60"], "description": "Dinner at home.",
+        });
+        let activities = root.join("facets/home/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(activities.join(format!("{DAY}.jsonl")), format!("{row}\n")).unwrap();
+
+        // Facets run in name order: `home` answers, then `work` reaches the ceiling.
+        let err = detect_with(root, &[r#"{"experiences": []}"#]).unwrap_err();
+        assert!(err.contains("experiences_detect_facet work:"), "{err}");
+        assert!(!err.contains("home"), "{err}");
+        assert!(err.contains("incomplete_json_length"), "{err}");
+        assert_eq!(ids(root), vec![whole_day.clone()]);
+
+        // Both facets answer; the comparison across facets reaches the ceiling.
+        const FOUND: &str = r#"{"experiences": [{"topic_anchor": "quarterly plan", "title_hint": "Quarterly plan calls", "category": "meeting_or_call", "extends_experience_id": null, "activity_handles": ["WO01", "WO02", "WO03", "WO04"]}]}"#;
+        let err = detect_with(root, &[r#"{"experiences": []}"#, FOUND]).unwrap_err();
+        assert!(err.starts_with("experiences_detect:"), "{err}");
+        assert!(!err.contains("work") && !err.contains("home"), "{err}");
+        assert!(err.contains("incomplete_json_length"), "{err}");
+        assert_eq!(ids(root), vec![whole_day]);
     }
 }

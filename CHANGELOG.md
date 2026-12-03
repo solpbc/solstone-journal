@@ -28,6 +28,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- an experience your journal found just after midnight could take the id of the previous evening's experience without joining it. it now joins the evening before only when it includes that evening's activities, and otherwise stays its own experience on its own day.
+- when `solstone journal experiences detect` stops on a thinking error, the error now says whether it stopped on one facet, and which one, or on the step that compares facets.
 - when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
 - home's needs-a-hand notice no longer shows an internal code.

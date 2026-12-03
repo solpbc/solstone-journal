@@ -110,6 +110,10 @@ pub struct Stage1AAudit {
     pub d1_solo_dropped: usize,
     pub d2_splits: usize,
     pub standalone_media_dropped: usize,
+    /// Model-supplied `extends_experience_id` values not kept: the candidate does not
+    /// continue the previous evening, or the id is not an open experience of this facet.
+    #[serde(default)]
+    pub extends_dropped: usize,
 }
 
 /// Deterministic audit counts for Stage 1B arbitration.
@@ -1195,6 +1199,23 @@ pub fn postprocess_stage1a_facet(
             }
             let first = &sg[0];
             let last = &sg[sg.len() - 1];
+            // An id names a previous-day row, so it holds only for a candidate anchored
+            // there (its first item is from the previous evening) and only for an open
+            // experience of this facet the prompt listed. Otherwise the candidate would take
+            // that id on its own day without extending anything.
+            let extends = extends_experience_id.as_ref().filter(|_| sg_idx == 0);
+            let kept_extends = extends
+                .filter(|id| {
+                    first.is_prev_evening
+                        && pool
+                            .open_prev_experiences
+                            .iter()
+                            .any(|ex| ex.primary_facet == facet && ex.id == **id)
+                })
+                .cloned();
+            if extends.is_some() && kept_extends.is_none() {
+                audit.extends_dropped += 1;
+            }
             candidates.push(DetectedCandidate {
                 cand_id: String::new(),
                 primary_facet: facet.to_owned(),
@@ -1202,11 +1223,7 @@ pub fn postprocess_stage1a_facet(
                 topic_anchor: topic_anchor.clone(),
                 title_hint: effective_title,
                 category: category.clone(),
-                extends_experience_id: if sg_idx == 0 {
-                    extends_experience_id.clone()
-                } else {
-                    None
-                },
+                extends_experience_id: kept_extends,
                 started_at: format!("{}T{}:00", format_iso_day(&first.day), first.start_hm),
                 ended_at: format!("{}T{}:00", format_iso_day(&last.day), last.end_hm),
                 activities: sg
@@ -2124,6 +2141,108 @@ mod tests {
             description: desc.to_owned(),
             summary: desc.to_owned(),
         }
+    }
+
+    fn cross_midnight_pool() -> DayPool {
+        let mut late = sample_item(
+            "FA01",
+            "family",
+            "watch-audio",
+            "social",
+            23 * 3600 + 20 * 60,
+            23 * 3600 + 55 * 60,
+            vec!["Maya"],
+            "Dinner with Maya runs late.",
+        );
+        late.day = "20260303".to_owned();
+        late.is_prev_evening = true;
+        let after = sample_item(
+            "FA02",
+            "family",
+            "watch-audio",
+            "social",
+            5 * 60,
+            50 * 60,
+            vec!["Maya"],
+            "Still talking with Maya after midnight.",
+        );
+        DayPool {
+            day: "20260304".to_owned(),
+            prev_day: "20260303".to_owned(),
+            owner: super::super::prefilter::OwnerIdentity {
+                full_name: "Alex Rivera".to_owned(),
+                preferred: "Alex".to_owned(),
+                entity_id: "alex".to_owned(),
+                aliases: vec!["alex".to_owned()],
+            },
+            facets: BTreeMap::new(),
+            facet_prefixes: BTreeMap::new(),
+            items: vec![late, after],
+            excluded_keys: BTreeSet::new(),
+            open_prev_experiences: vec![super::super::prefilter::OpenPrevExperience {
+                id: "exp_20260303_aaaaaaaa".to_owned(),
+                primary_facet: "family".to_owned(),
+                title: "Dinner with Maya".to_owned(),
+                started_at: "2026-03-03T23:20:00".to_owned(),
+                ended_at: "2026-03-03T23:55:00".to_owned(),
+            }],
+        }
+    }
+
+    fn extending(handles: &[&str], id: &str) -> Value {
+        json!({"experiences": [{
+            "topic_anchor": "dinner with Maya",
+            "title_hint": "Dinner with Maya",
+            "category": "social_gathering",
+            "extends_experience_id": id,
+            "activity_handles": handles,
+        }]})
+    }
+
+    #[test]
+    fn an_extension_keeps_the_previous_day_id_only_when_it_continues_that_evening() {
+        let pool = cross_midnight_pool();
+        let one = |raw: Value| {
+            let (cands, _) = postprocess_stage1a_facet(&raw, &pool, "family");
+            assert_eq!(cands.len(), 1, "{raw}");
+            cands.into_iter().next().unwrap()
+        };
+
+        // Evening and after-midnight rows, naming a listed open experience: extends it.
+        let c = one(extending(&["FA01", "FA02"], "exp_20260303_aaaaaaaa"));
+        assert_eq!(c.anchor_day, "20260303");
+        assert_eq!(
+            c.extends_experience_id.as_deref(),
+            Some("exp_20260303_aaaaaaaa")
+        );
+
+        // Only the after-midnight row: its own experience on its own day, not the old id.
+        let c = one(extending(&["FA02"], "exp_20260303_aaaaaaaa"));
+        assert_eq!(c.anchor_day, "20260304");
+        assert_eq!(c.extends_experience_id, None);
+
+        // An id the prompt never listed is not taken.
+        let c = one(extending(&["FA01", "FA02"], "exp_20260303_bbbbbbbb"));
+        assert_eq!(c.anchor_day, "20260303");
+        assert_eq!(c.extends_experience_id, None);
+
+        // Nor is one open in another facet.
+        let mut other = cross_midnight_pool();
+        other.open_prev_experiences[0].primary_facet = "work".to_owned();
+        let (cands, audit) = postprocess_stage1a_facet(
+            &extending(&["FA01", "FA02"], "exp_20260303_aaaaaaaa"),
+            &other,
+            "family",
+        );
+        assert_eq!(cands[0].extends_experience_id, None);
+        assert_eq!(audit.extends_dropped, 1);
+
+        let (_, audit) = postprocess_stage1a_facet(
+            &extending(&["FA01", "FA02"], "exp_20260303_aaaaaaaa"),
+            &pool,
+            "family",
+        );
+        assert_eq!(audit.extends_dropped, 0, "a kept extension is not counted");
     }
 
     #[test]
