@@ -3309,7 +3309,7 @@ journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so
 
 journal.window.facets.experiences.error.space.exists.confirm.access = स्पेस मौजूद है। आपका जर्नल पुष्टि नहीं कर सका कि किसकी पहुँच है। जोड़ने का काम पूरा करने के लिए उन्हीं लोगों के साथ फिर कोशिश करें।
 
-journal.window.facets.experiences.error.space.exists.confirm.group.name = स्पेस मौजूद है। आपका जर्नल उसके समूह का नाम तय नहीं कर सका। समूह की सेटअप पूरी करने के लिए उसी नाम और उन्हीं लोगों के साथ फिर कोशिश करें।
+journal.window.facets.experiences.error.space.exists.confirm.group.name = स्पेस मौजूद है। आपका जर्नल उसके समूह का नाम तय नहीं कर सका। समूह का सेटअप पूरा करने के लिए उसी नाम और उन्हीं लोगों के साथ फिर कोशिश करें।
 
 journal.window.facets.experiences.error.space.host.different.access.settings = आपके होस्ट पर मौजूद स्पेस की पहुँच की सेटिंग्स अलग हैं।
 
@@ -3510,7 +3510,7 @@ journal.window.facets.experiences.member.remove.title = { $name } को { $grou
 journal.window.facets.experiences.member.you = आप
 
 journal.window.facets.experiences.meta.moments.count = { $quantity ->
-    [one] 1 पल
+    [one] { $count } पल
     *[other] { $count } पल
     }
 
@@ -3579,7 +3579,7 @@ journal.window.facets.experiences.people.unbuilt = इस बिल्ड मे
 journal.window.facets.experiences.preview.made.from = इनसे बना
 
 journal.window.facets.experiences.preview.parts = { $quantity ->
-    [one] 1 खंड
+    [one] { $count } खंड
     *[other] { $count } खंड
     }
 
@@ -3611,7 +3611,7 @@ journal.window.facets.experiences.receipt.photos.omitted = { $count ->
     *[other] आपकी चुनी हुई फ़ोटो में से { $count } के बिना { $name } के साथ साझा किया गया।
     }
 
-journal.window.facets.experiences.receipt.saved = सहेजा गया। { $name } को नया संस्करण मिलेगा।
+journal.window.facets.experiences.receipt.saved = सहेजा गया। { $name } को नया वर्शन मिलेगा।
 
 journal.window.facets.experiences.receipt.shared = { $name } के साथ साझा किया गया। इस अनुभव में बदलाव होने पर उनकी कॉपी भी अपडेट होती है।
 
@@ -3697,7 +3697,7 @@ journal.window.facets.experiences.shared.state.signin.body = साझा कर
 
 journal.window.facets.experiences.shared.state.updating = अपडेट हो रहा है
 
-journal.window.facets.experiences.shared.state.updating.body = आपका जर्नल इस अनुभव के कुछ हिस्से फिर से लिख रहा है। काम पूरा होने पर { $name } को नया संस्करण मिलेगा।
+journal.window.facets.experiences.shared.state.updating.body = आपका जर्नल इस अनुभव के कुछ हिस्से फिर से लिख रहा है। काम पूरा होने पर { $name } को नया वर्शन मिलेगा।
 
 journal.window.facets.experiences.shared.state.waiting = भेजने की प्रतीक्षा
 
@@ -3838,7 +3838,7 @@ journal.window.facets.experiences.sheet.with.empty = आपने अभी क�
 
 journal.window.facets.experiences.sheet.with.link = किसी को जोड़ें
 
-journal.window.facets.experiences.sheet.with.unbuilt = इस बिल्ड में लोगों और समूहों को जोड़ना अभी उपलब्ध नहीं है। फिर भी आप चुन सकते हैं कि क्या भेजना है और उसकी झलक देख सकते हैं।
+journal.window.facets.experiences.sheet.with.unbuilt = इस बिल्ड में लोगों और समूहों को जोड़ना अभी उपलब्ध नहीं है। फिर भी आप चुन सकते हैं कि क्या भेजना है और उसका प्रीव्यू देख सकते हैं।
 
 journal.window.facets.experiences.signin.failed = साइन इन पूरा नहीं हुआ। फिर कोशिश करें या अपना हैंडल या होस्ट जाँचें।
 
