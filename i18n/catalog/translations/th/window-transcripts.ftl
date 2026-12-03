@@ -94,7 +94,7 @@ journal.window.health.accessible.name.thinking.loading = การคิด: ก
 
 journal.window.health.action.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = การลองนำเข้าอีกครั้งจากขั้น{ $slot1 }{ $stage }{ $slot2 }จะใช้ได้ในการอัปเดตภายหน้า
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = การลองนำเข้าอีกครั้งจากขั้นตอน{ $slot1 }{ $stage }{ $slot2 }จะใช้ได้ในการอัปเดตภายหน้า
 
 journal.window.health.action.import.retry.will.be.available.in.a.future.update = การลองนำเข้าอีกครั้งจะใช้ได้ในการอัปเดตภายหน้า
 
@@ -122,13 +122,13 @@ journal.window.health.action.that.work.has.changed.since.this.list.was.checked =
 
 journal.window.health.action.that.work.is.no.longer.set.aside = งานนั้นไม่ได้อยู่ในรายการงานที่พักไว้อีกต่อไป
 
-journal.window.health.action.the.background.service.could.not.be.reached.the.safety = ติดต่อบริการเบื้องหลังไม่ได้ งานยังพักไว้เพื่อความปลอดภัย
+journal.window.health.action.the.background.service.could.not.be.reached.the.safety = เชื่อมต่อกับบริการเบื้องหลังไม่ได้ งานยังพักไว้เพื่อความปลอดภัย
 
 journal.window.health.action.the.retry.could.not.be.checked = ตรวจสอบการลองใหม่ไม่ได้
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = งานยังพักไว้เพื่อความปลอดภัย กำลังตรวจสอบสถานะของ journal อีกครั้ง
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = ยังอ่านข้อมูลจากต้นทางเป็นสื่อที่ใช้ได้ไม่ได้ เปลี่ยนต้นทางก่อนลองอีกครั้ง
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = ยังอ่านข้อมูลจากต้นทางเป็นสื่อที่ใช้งานได้ไม่สำเร็จ เปลี่ยนต้นทางก่อนลองอีกครั้ง
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = งานนี้ยังพักอยู่หลังตรวจสอบต้นทาง
 
@@ -144,9 +144,9 @@ journal.window.health.agent.errors.many = ข้อผิดพลาดวั�
 
 journal.window.health.agent.errors.one = ข้อผิดพลาดวันนี้
 
-journal.window.health.backlog.action.process.now = ให้วันที่เลือกมีลำดับก่อน
+journal.window.health.backlog.action.process.now = ประมวลผลวันนั้นก่อน
 
-journal.window.health.backlog.action.redo.scratch = ทำบันทึกใหม่
+journal.window.health.backlog.action.redo.scratch = เขียนสรุปใหม่
 
 journal.window.health.backlog.bucket.description = บางวันระบบจะลองอีกครั้งเอง บางวันต้องให้คุณช่วย แต่ละวันแสดงสถานะปัจจุบัน
 
@@ -154,7 +154,7 @@ journal.window.health.backlog.bucket.heading = วันที่ต้องใ
 
 journal.window.health.backlog.catching.up.day = { $day } ยังตามงานให้ทันอยู่ →
 
-journal.window.health.backlog.confirm.redo.scratch = ทำงานของวันที่เลือกใหม่ทั้งหมดตั้งแต่ต้นไหม? ระบบจะทำส่วนที่เสร็จแล้วอีกครั้ง จึงใช้เวลานานขึ้น
+journal.window.health.backlog.confirm.redo.scratch = ทำงานของวันนั้นใหม่ทั้งหมดตั้งแต่ต้นไหม? ระบบจะทำส่วนที่เสร็จแล้วอีกครั้ง จึงใช้เวลานานขึ้น
 
 journal.window.health.backlog.day.badge = ค้างอยู่
 
@@ -171,8 +171,8 @@ journal.window.health.backlog.scope = วันล่าสุด
 journal.window.health.backlog.search.edges.failed = อัปเดตความเชื่อมโยงสำหรับการค้นหาไม่เสร็จแม้ลองหลายครั้ง
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
-       *[other] ขณะนี้มี { $gone } วันจาก { $indexed } วันที่ทำดัชนีไว้ที่ไม่อยู่ใน journal ของคุณ การค้นหายังเก็บรายการของวันเหล่านั้นไว้
-    }
+   *[other] ขณะนี้มี { $gone } วันจาก { $indexed } วันที่ทำดัชนีไว้ที่ไม่อยู่ใน journal ของคุณ การค้นหายังเก็บรายการของวันดังกล่าวไว้
+}
 
 journal.window.health.backlog.search.prune.guarded.generic = การค้นหายังเก็บรายการของวันที่ไม่อยู่ใน journal ของคุณในขณะนี้
 
@@ -200,7 +200,7 @@ journal.window.health.button.label.clear = ล้าง
 
 journal.window.health.button.label.export = ส่งออก
 
-journal.window.health.button.label.follow = ติดตาม
+journal.window.health.button.label.follow = เลื่อนตามล่าสุด
 
 journal.window.health.button.label.next = ถัดไป
 
@@ -223,10 +223,10 @@ journal.window.health.capture.screen.displays = { $quantity ->
     }
 
 journal.window.health.capture.terminal.snapshots = { $quantity ->
-       *[other] กำลังเพิ่มภาพที่บันทึกไว้ { $count } ภาพ ประมาณ { $minute_quantity ->
-           *[other] { $minutes } นาที
-        }
+   *[other] กำลังเพิ่มสแนปช็อต { $count } รายการ ประมาณ { $minute_quantity ->
+       *[other] { $minutes } นาที
     }
+}
 
 journal.window.health.device.activity.last.added = เพิ่มล่าสุด { $age }
 
@@ -304,7 +304,7 @@ journal.window.health.disclosure.label.review.items.on.hold = ตรวจทา
 
 journal.window.health.errors.advice.import = นำเข้าไม่สำเร็จ ตรวจสอบไฟล์ต้นทางแล้วลองอีกครั้ง หรือ { $log_link_start }ดูบันทึกระบบของตัวนำเข้าไฟล์{ $log_link_end }
 
-journal.window.health.errors.advice.import.stage = นำเข้าไม่สำเร็จในขั้น { $stage } ตรวจสอบไฟล์ต้นทางแล้วลองอีกครั้ง หรือ { $log_link_start }ดูบันทึกระบบของตัวนำเข้าไฟล์{ $log_link_end }
+journal.window.health.errors.advice.import.stage = นำเข้าไม่สำเร็จในขั้นตอน { $stage } ตรวจสอบไฟล์ต้นทางแล้วลองอีกครั้ง หรือ { $log_link_start }ดูบันทึกระบบของตัวนำเข้าไฟล์{ $log_link_end }
 
 journal.window.health.errors.advice.service = พบข้อผิดพลาดของบริการ { $log_link_start }ดูบันทึกระบบของตัวจัดการระบบ{ $log_link_end } เพื่อดูรายละเอียด
 
@@ -356,15 +356,15 @@ journal.window.health.glance.devices.silent = { $quantity ->
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = กำลังตรวจสอบสถานะของ journal ของคุณ…
 
-journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = ช่วงนี้อุปกรณ์เครื่องหนึ่งของคุณยังไม่ได้ติดต่อ journal ของคุณ
+journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = ช่วงนี้อุปกรณ์เครื่องหนึ่งของคุณยังไม่ได้เชื่อมต่อกับ journal ของคุณ
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = ขณะนี้ยังไม่ทราบสถานะการส่งจากอุปกรณ์บางเครื่องของคุณ
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = ขณะนี้ไม่มีข้อมูลสถานะการส่งของอุปกรณ์ของคุณ
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = บริการสดและการประมวลผลของ journal กำลังทำงาน
+journal.window.health.glance.glance.ok.the.journal.s.live.services.and = บริการที่ทำงานอยู่และการประมวลผลของ journal ทำงานปกติ
 
-journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ติดต่อบริการของ journal ไม่ได้ ตรวจสอบว่า journal ของคุณกำลังทำงานอยู่
+journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = เชื่อมต่อกับบริการของ journal ไม่ได้ ตรวจสอบว่า journal ของคุณกำลังทำงานอยู่
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = ตอนนี้ไม่มีข้อมูลสถานะงานในคิว
 
@@ -446,7 +446,7 @@ journal.window.health.integrity.action.verifying.originals = กำลังต�
 
 journal.window.health.integrity.action.working = กำลังทำงาน…
 
-journal.window.health.integrity.badge.incomplete = ไม่ครบ
+journal.window.health.integrity.badge.incomplete = ยังไม่เสร็จ
 
 journal.window.health.integrity.badge.maintenance = การบำรุงรักษา
 
@@ -522,9 +522,9 @@ journal.window.health.integrity.finding.heal.recurrence.body = การซ่�
 
 journal.window.health.integrity.finding.heal.recurrence.title = journal ของคุณต้องซ่อมแซมตัวเองมากกว่า 1 ครั้งในสัปดาห์นี้
 
-journal.window.health.integrity.finding.low.disk.body = เหลือ { $free } (ใช้ไป { $used }%) หากไดรฟ์เต็ม การบันทึกใหม่และการอัปเดตการค้นหาอาจหยุดชะงัก
+journal.window.health.integrity.finding.low.disk.body = เหลือ { $free } (ใช้ไป { $used }%) หากไดรฟ์เต็ม ไฟล์ที่บันทึกใหม่และการอัปเดตการค้นหาอาจหยุดชะงัก
 
-journal.window.health.integrity.finding.low.disk.body.short = หากไดรฟ์เต็ม การบันทึกใหม่และการอัปเดตการค้นหาอาจหยุดชะงัก
+journal.window.health.integrity.finding.low.disk.body.short = หากไดรฟ์เต็ม ไฟล์ที่บันทึกใหม่และการอัปเดตการค้นหาอาจหยุดชะงัก
 
 journal.window.health.integrity.finding.low.disk.title = พื้นที่จัดเก็บ journal ของคุณกำลังจะเต็ม
 
@@ -584,11 +584,11 @@ journal.window.health.integrity.finding.search.title.edges.failed = อัปเ
 
 journal.window.health.integrity.finding.search.title.newer.generation = ดัชนีการค้นหาเขียนโดย journal เวอร์ชันใหม่กว่า
 
-journal.window.health.integrity.finding.search.title.prune.guarded = การค้นหายังเก็บรายการของวันที่ถูกนำออกไว้
+journal.window.health.integrity.finding.search.title.prune.guarded = การค้นหายังเก็บรายการของวันที่นำออกไปแล้ว
 
 journal.window.health.integrity.finding.search.title.rebuild = อัปเดตการค้นหาไม่เสร็จ
 
-journal.window.health.integrity.finding.search.title.repeated.rebuild = ระบบค้นหาต้องสร้างตัวเองใหม่มากกว่า 1 ครั้งในสัปดาห์นี้
+journal.window.health.integrity.finding.search.title.repeated.rebuild = ระบบค้นหาต้องสร้างดัชนีใหม่มากกว่า 1 ครั้งในสัปดาห์นี้
 
 journal.window.health.integrity.finding.trash.original.action = ย้ายไฟล์ต้นฉบับไปถังขยะ
 
@@ -715,8 +715,8 @@ journal.window.health.integrity.scope.checksums.full = { $quantity ->
     }
 
 journal.window.health.integrity.scope.checksums.incomplete = { $total_quantity ->
-       *[other] ตรวจสอบไฟล์ต้นฉบับที่เก็บไว้แล้ว { $verified } จาก { $total } ไฟล์ที่เข้าถึงได้ก่อนหยุด · { $when } ตรวจสอบไฟล์ต้นฉบับที่เก็บไว้ทั้งหมดให้เสร็จในครั้งเดียวไม่ได้
-    }
+   *[other] ตรวจสอบไฟล์ต้นฉบับที่เก็บไว้แล้ว { $verified } จาก { $total } ไฟล์ที่ตรวจถึงก่อนหยุด · { $when } ตรวจสอบไฟล์ต้นฉบับที่เก็บไว้ทั้งหมดให้เสร็จในครั้งเดียวไม่ได้
+}
 
 journal.window.health.integrity.scope.checksums.mismatches = { $total_quantity ->
        *[other] ไฟล์ต้นฉบับที่เก็บไว้ { $verified } จาก { $total } ไฟล์ตรงกับเช็กซัมที่บันทึกไว้ · { $when }
@@ -774,7 +774,7 @@ journal.window.health.logs.labels.logs.level.option.all.levels = ทุกระ
 
 journal.window.health.logs.labels.logs.level.option.errors.only = เฉพาะข้อผิดพลาด
 
-journal.window.health.logs.labels.logs.level.option.info.above = ข้อมูลขึ้นไป
+journal.window.health.logs.labels.logs.level.option.info.above = ระดับ info ขึ้นไป
 
 journal.window.health.logs.labels.logs.level.option.warnings.errors = คำเตือนและข้อผิดพลาด
 
@@ -881,18 +881,18 @@ journal.window.health.schedule.summary.next = { $quantity ->
     }
 
 journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-       *[other] ตรวจสอบการค้นหาล่าสุดเมื่อ { $hours } ชั่วโมงก่อน: { $updated_quantity ->
-           *[other] อัปเดตแล้ว { $updated } รายการ
-        }, { $removed_quantity ->
-           *[other] นำออกแล้ว { $removed } รายการ
-        }
+   *[other] ตรวจสอบการค้นหาล่าสุดเมื่อ { $hours } ชั่วโมงก่อน: { $updated_quantity ->
+       *[other] อัปเดตแล้ว { $updated } รายการ
+    } { $removed_quantity ->
+       *[other] นำออกแล้ว { $removed } รายการ
     }
+}
 
 journal.window.health.search.last.check.recent = { $updated_quantity ->
-       *[other] ตรวจสอบการค้นหาล่าสุดเมื่อไม่ถึงหนึ่งชั่วโมงก่อน: อัปเดตแล้ว { $updated } รายการ, { $removed_quantity ->
-           *[other] นำออกแล้ว { $removed } รายการ
-        }
+   *[other] ตรวจสอบการค้นหาล่าสุดเมื่อไม่ถึงหนึ่งชั่วโมงก่อน: อัปเดตแล้ว { $updated } รายการ { $removed_quantity ->
+       *[other] นำออกแล้ว { $removed } รายการ
     }
+}
 
 journal.window.health.search.queued = { $quantity ->
        *[other] รออัปเดต { $count } รายการ
@@ -1026,7 +1026,7 @@ journal.window.health.status.never.reported = ยังไม่เคยรา�
 
 journal.window.health.status.no.devices = ไม่มีอุปกรณ์
 
-journal.window.health.status.no.recorded.days = ยังไม่มีวัน
+journal.window.health.status.no.recorded.days = ยังไม่มีข้อมูลวัน
 
 journal.window.health.status.ok = ปกติ
 
