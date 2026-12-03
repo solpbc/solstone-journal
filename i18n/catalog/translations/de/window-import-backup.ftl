@@ -141,10 +141,9 @@ journal.window.backup.consent.teardown.backup.only.days =
        *[other] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. wenn du sie behalten willst, stell sie zuerst wieder her.
     }
 
-journal.window.backup.consent.teardown.hosted.backup.only.days =
-    { $days_quantity ->
-        [one] deine Sicherung wird endgültig gelöscht, einschließlich { $days } Tag ({ $backup_size }) mit älteren Originalen, die nur dort liegen. Stelle sie zuerst wieder her, wenn du sie behalten möchtest. Durch das Löschen hier ändert sich im Diensteportal nichts.
-       *[other] deine Sicherung wird endgültig gelöscht, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. Stelle sie zuerst wieder her, wenn du sie behalten möchtest. Durch das Löschen hier ändert sich im Diensteportal nichts.
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+        [one] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tag ({ $backup_size }) mit älteren Originalen, die nur dort liegen. stelle sie zuerst wieder her, wenn du sie behalten möchtest. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
+       *[other] damit löschst du deine Sicherung endgültig, einschließlich { $days } Tagen ({ $backup_size }) mit älteren Originalen, die nur dort liegen. stelle sie zuerst wieder her, wenn du sie behalten möchtest. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
     }
 
 journal.window.backup.copy.action.labels.backup.now = jetzt eine Sicherung anlegen
@@ -189,7 +188,7 @@ journal.window.backup.copy.action.labels.save.retention = Aufbewahrung speichern
 
 journal.window.backup.copy.action.labels.start = loslegen
 
-journal.window.backup.copy.action.labels.teardown = Sicherung ausschalten und endgültig löschen
+journal.window.backup.copy.action.labels.teardown = Sicherung ausschalten und löschen
 
 journal.window.backup.copy.action.labels.try.again = erneut versuchen
 
@@ -331,9 +330,9 @@ journal.window.backup.copy.key.save.key = Wiederherstellungsschlüssel speichern
 
 journal.window.backup.copy.key.theft.honesty = wer deinen Wiederherstellungsschlüssel hat, kann alles in deiner Sicherung lesen. bewahre ihn auf wie ein Hauptpasswort.
 
-journal.window.backup.copy.management.destructive.action = Sicherung ausschalten und endgültig löschen
+journal.window.backup.copy.management.destructive.action = Sicherung ausschalten und löschen
 
-journal.window.backup.copy.management.destructive.caption = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert.
+journal.window.backup.copy.management.destructive.caption = damit löschst du deine verschlüsselte Sicherung und stoppst neue Sicherungen. dein Journal bleibt unverändert.
 
 journal.window.backup.copy.management.pause.caption = stoppt Sicherungen, Stichproben, Aufräumen und Medienauslagerung, bis du fortsetzt. deine Sicherung, Schlüssel und Verlauf bleiben, wie sie sind.
 
@@ -397,21 +396,21 @@ journal.window.backup.copy.management.status.labels.setup = Wiederherstellungssc
 
 journal.window.backup.copy.management.teardown.cancel.action = Sicherung behalten
 
-journal.window.backup.copy.management.teardown.confirm.action = Sicherung endgültig löschen
+journal.window.backup.copy.management.teardown.confirm.action = Sicherung löschen
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = Sicherung trotzdem endgültig löschen
+journal.window.backup.copy.management.teardown.confirm.action.anyway = Sicherung trotzdem löschen
 
-journal.window.backup.copy.management.teardown.confirm.prompt = tippe zur Bestätigung erase ein
+journal.window.backup.copy.management.teardown.confirm.prompt = tippe zur Bestätigung delete ein
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung vorliegen. Falls es welche gibt, werden sie beim Löschen dieser Sicherung endgültig gelöscht. Durch das Löschen hier ändert sich im Diensteportal nichts.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. falls es welche gibt, werden sie beim Löschen dieser Sicherung endgültig gelöscht. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = deine verschlüsselte Sicherung wird endgültig gelöscht. Neue Sicherungen werden gestoppt. Dein Journal bleibt unverändert. Durch das Löschen hier ändert sich im Diensteportal nichts.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. dein Journal bleibt unverändert. durch das Löschen dieser Sicherung hier ändert sich im Diensteportal nichts.
 
 journal.window.backup.copy.management.teardown.gate.unavailable.lead = dein Journal konnte nicht prüfen, ob ältere Originale nur in dieser Sicherung liegen. wenn ja, werden sie beim Löschen der Sicherung endgültig gelöscht.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = damit löschst du deine verschlüsselte Sicherung endgültig und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
+journal.window.backup.copy.management.teardown.gate.zero.lead = damit löschst du deine verschlüsselte Sicherung und stoppst neue Sicherungen. ältere Versionen oder gesperrte Kopien können bei deinem Speicheranbieter bleiben, bis du sie dort entfernst. dein Journal bleibt unverändert.
 
-journal.window.backup.copy.management.teardown.hosted.done = die Sicherung ist ausgeschaltet und endgültig gelöscht. Verwalte die verschlüsselte Sicherung im Diensteportal.
+journal.window.backup.copy.management.teardown.hosted.done = die Sicherung ist ausgeschaltet und gelöscht. verwalte die verschlüsselte Sicherung im Diensteportal.
 
 journal.window.backup.copy.management.teardown.restore.first.action = zuerst ältere Originale wiederherstellen
 
