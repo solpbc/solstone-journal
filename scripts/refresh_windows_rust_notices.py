@@ -80,6 +80,19 @@ A reviewed promotion that declares an Apache-2.0 option but publishes no text
 can name `--admit-standard-apache-text NAME@VERSION`. This acquires the
 canonical Apache text at its reviewed digest; it cannot replace an existing
 crate notice or select a licence the package does not declare.
+A reviewed promotion that is its authors' own source, declares exactly one
+permissive licence, and publishes no text in its crate archive or upstream at
+the shipped revision can instead name `--admit-canonical-licence-text
+NAME@VERSION`. The script proves the absence with the upstream lookup above
+and uses the canonical text it holds for that licence (MIT only, for now),
+changing only the copyright line. That line is the one the authors state,
+given after review with `--canonical-copyright NAME@VERSION SOURCE LINE`, or,
+when `--canonical-copyright-none NAME@VERSION` says they state none,
+`Copyright (c) the <name> authors (<repository>)` built from the manifest's
+`repository`. One of the two is required. The index records the line and its
+source.
+A compound or non-permissive licence, a text found anywhere, or a prebuilt
+binary or vendored directory in the archive refuses.
 
 The fifth is a **checksummed registry removal**: the new lock drops registry
 packages and adds or re-pins nothing. Every surviving vendored member is
@@ -211,6 +224,10 @@ Usage:
         --prior-archive /path/to/windows-rust-dependencies-<oldhash>.tar.gz \\
         [--prior-metadata /path/to/old-cargo-metadata.json] \\
         [--admit-closure-addition NAME@VERSION ...] \\
+        [--admit-closure-promotion NAME@VERSION ...] \\
+        [--admit-canonical-licence-text NAME@VERSION ...] \\
+        [--canonical-copyright NAME@VERSION SOURCE LINE ...] \\
+        [--canonical-copyright-none NAME@VERSION ...] \\
         [--admit-closure-removal NAME@VERSION ...] \\
         [--admit-closure-departure NAME@VERSION ...] \\
         [--admit-notice-text-removal SHA256 ...] \\
@@ -269,6 +286,15 @@ FORBIDDEN_ID_PATTERN = re.compile(rb"(?<![a-z0-9])req[_-][a-z0-9]{4,}")
 
 class RefreshError(Exception):
     """A clear, actionable refusal -- never a bare assert with no message."""
+
+
+class NoUpstreamLicenceText(RefreshError):
+    """The upstream lookup found no licence text; carries what it searched."""
+
+    def __init__(self, message: str, revision: str, paths: list[str]) -> None:
+        super().__init__(message)
+        self.revision = revision
+        self.paths = paths
 
 
 def sha256_file(path: Path) -> str:
@@ -1692,9 +1718,10 @@ def pinned_upstream_licence_references(
             break
         directory = directory.rpartition("/")[0]
     if not members:
-        raise RefreshError(
+        raise NoUpstreamLicenceText(
             f"{name} publishes no licence text in its crate archive or in "
-            f"{owner}/{repo_name} at {revision}; it needs a reviewed text of its own"
+            f"{owner}/{repo_name} at {revision}; it needs a reviewed text of its own",
+            revision, sorted(blobs),
         )
     references = []
     for member in members:
@@ -1726,6 +1753,265 @@ def pinned_upstream_licence_references(
             )
         )
     return references
+
+
+# Canonical licence texts that may stand in for a crate publishing none
+# (`--admit-canonical-licence-text`). Each template is the licence's standard
+# text with its copyright line as the placeholder below; only that line is
+# ever replaced, and the template's digest is checked on every use.
+CANONICAL_COPYRIGHT_PLACEHOLDER = "Copyright (c) <year> <copyright holders>"
+CANONICAL_LICENCE_TEMPLATES = {
+    "MIT": {
+        "reference_url": "https://spdx.org/licenses/MIT.html",
+        "sha256": "24f09d6d1dc1534b8efcaca939ddec1969cac255471aae25d299ab8e81ada29f",
+        "text": b"""MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+""",
+    },
+}
+COPYRIGHT_NONE_STATED = "none stated"
+# Archive members that are not the authors' own source: prebuilt objects,
+# binaries or bundles by name or by leading bytes, and directories that
+# conventionally hold vendored third-party code.
+PREBUILT_SUFFIXES = (
+    ".a", ".lib", ".o", ".obj", ".so", ".dylib", ".dll", ".exe", ".wasm",
+    ".rlib", ".pdb", ".node", ".jar", ".class", ".pyd", ".zip", ".tar", ".gz",
+    ".bin", ".tgz", ".xz", ".bz2", ".zst", ".7z", ".rar", ".msi", ".deb", ".rpm",
+)
+PREBUILT_SIGNATURES = (
+    b"\x7fELF",  # ELF
+    b"MZ",  # PE
+    b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe",  # Mach-O 32-bit
+    b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe",  # Mach-O 64-bit
+    b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",  # Mach-O universal
+    b"\x00asm",  # WebAssembly
+    b"!<arch>",  # static library
+    b"PK\x03\x04",  # zip
+    b"\x1f\x8b",  # gzip
+    b"\xfd7zXZ",  # xz
+    b"7z\xbc\xaf",  # 7-Zip
+    b"\xd0\xcf\x11\xe0",  # compound document (msi)
+)
+PREBUILT_SIGNATURE_BYTES = max(len(signature) for signature in PREBUILT_SIGNATURES)
+VENDORED_DIRECTORIES = frozenset({
+    "vendor", "vendored", "third_party", "third-party", "thirdparty",
+    "3rdparty", "external", "extern", "deps",
+})
+PERMISSIVE_LICENSE_NAMES = frozenset(identifier.lower() for identifier in PERMISSIVE_LICENSE_IDS)
+LICENCE_NAME_WORDS = ("LICEN", "COPYING", "COPYRIGHT", "NOTICE", "EULA")
+NON_PERMISSIVE_LICENCE_NAME = re.compile(
+    r"(?:[al]?gpl|mpl|epl|cddl|eupl|osl|cc-by(?:-[a-z]+)*)(?:-?\d[\d.]*)?(?:-only|-or-later|\+)?",
+    re.IGNORECASE,
+)
+
+
+def canonical_guard_licence_member(path: str) -> bool:
+    """Whether a file may be a licence text, read broadly for the canonical
+    text admission only: any path component containing LICEN, COPYING,
+    COPYRIGHT, NOTICE or EULA (so `licenses/` in any case), or a file name,
+    whole or less its last suffix, that names a licence: a permissive
+    identifier (`MIT`, `mit.txt`, `Apache-2.0.md`) or a copyleft family
+    (`GPL-3.0.txt`, `gpl.txt`, `LGPL-2.1`, `MPL-2.0.txt`). Rust sources are
+    exempt from the file name rules only, so `src/zlib.rs` stays source."""
+    parts = Path(path).parts
+    lowered = parts[-1].lower()
+    suffix = Path(lowered).suffix
+    names = () if suffix == ".rs" else (lowered, lowered.removesuffix(suffix))
+    return any(word in part.upper() for part in parts for word in LICENCE_NAME_WORDS) or any(
+        name in PERMISSIVE_LICENSE_NAMES or NON_PERMISSIVE_LICENCE_NAME.fullmatch(name)
+        for name in names
+    )
+
+
+def check_single_printable_line(value: str, what: str) -> None:
+    if not value or value != value.strip() or not value.isprintable():
+        raise RefreshError(f"{what} {value!r} must be one printable line with no surrounding whitespace")
+
+
+def check_copyright_line(line: str) -> None:
+    check_single_printable_line(line, "copyright line")
+    if not line.startswith("Copyright "):
+        raise RefreshError(f"copyright line {line!r} must begin 'Copyright '")
+
+
+def compose_canonical_licence_text(identifier: str, copyright_line: str) -> tuple[dict[str, Any], bytes]:
+    """`(template, text)`: the held canonical text of `identifier` with only
+    its copyright line replaced."""
+    template = CANONICAL_LICENCE_TEMPLATES.get(identifier)
+    if template is None:
+        raise RefreshError(
+            f"this script holds no canonical text for {identifier!r} yet; "
+            f"it holds {sorted(CANONICAL_LICENCE_TEMPLATES)}"
+        )
+    if sha256_bytes(template["text"]) != template["sha256"]:
+        raise RefreshError(f"held canonical {identifier} template does not match its digest")
+    check_copyright_line(copyright_line)
+    placeholder = CANONICAL_COPYRIGHT_PLACEHOLDER.encode()
+    if template["text"].count(placeholder) != 1:
+        raise RefreshError(f"held canonical {identifier} template has no single copyright line")
+    return template, template["text"].replace(placeholder, copyright_line.encode())
+
+
+def canonical_licence_reference(
+    package: dict[str, Any],
+    members: dict[str, bytes],
+    vcs: dict[str, Any],
+    copyright: tuple[str, str] | None,
+    fetch: Any,
+) -> tuple[dict[str, Any], bytes]:
+    """The canonical text of a crate's one declared licence, for a reviewed
+    crate that publishes no licence text anywhere.
+
+    `members` maps each regular file in the crate archive, by path relative to
+    its root, to at least its first `PREBUILT_SIGNATURE_BYTES` bytes. The
+    crate must declare exactly one permissive identifier this script holds a
+    canonical text for; neither its archive nor the upstream revision's tree
+    may hold a file `canonical_guard_licence_member` reads as a licence text,
+    and the upstream lookup `pinned_upstream_licence_references` makes must
+    find none. The archive check for prebuilt objects, binaries and vendored
+    directories is a guard, not the whole review: the named admission is the
+    operator's statement that the crate is its authors' own source.
+
+    `copyright` is the operator's `(source, line)` for a copyright line the
+    authors state themselves, or None when the operator has said they state
+    none; the line is then built from the manifest `repository`, never from
+    `authors`, the repository owner or the commit log.
+    """
+    name, version = package["name"], package["version"]
+    declaration = package.get("license") or ""
+    if (not re.fullmatch(r"[A-Za-z0-9.+-]+", declaration)
+            or declaration.upper() in {"OR", "AND", "WITH"}):
+        raise RefreshError(
+            f"{name} {version} declares {declaration!r}; a canonical text stands in "
+            "only for a single licence identifier"
+        )
+    if declaration not in PERMISSIVE_LICENSE_IDS:
+        raise RefreshError(f"{name} {version} declares {declaration!r}, which is not permissive")
+    if package.get("license-file"):
+        raise RefreshError(f"{name} {version} declares a licence file; a canonical text is not needed")
+    for member, leading in sorted(members.items()):
+        parts = Path(member).parts
+        lowered = Path(member).name.lower()
+        if canonical_guard_licence_member(member):
+            raise RefreshError(
+                f"{name} {version} publishes licence material {member!r} in its crate "
+                "archive; a canonical text is not needed"
+            )
+        if (lowered.endswith(PREBUILT_SUFFIXES) or ".so." in lowered
+                or leading.startswith(PREBUILT_SIGNATURES)):
+            raise RefreshError(
+                f"{name} {version} ships prebuilt object or binary {member!r}; a "
+                "canonical text covers only the authors' own source"
+            )
+        if VENDORED_DIRECTORIES & {part.lower() for part in parts[:-1]}:
+            raise RefreshError(
+                f"{name} {version} ships a vendored directory ({member!r}); a "
+                "canonical text covers only the authors' own source"
+            )
+    repository = package.get("repository")
+    try:
+        found = pinned_upstream_licence_references(name, repository, vcs, fetch)
+    except NoUpstreamLicenceText as error:
+        elsewhere = [path for path in error.paths if canonical_guard_licence_member(path)]
+        if elsewhere:
+            raise RefreshError(
+                f"{name} {version} upstream holds licence material {elsewhere} at "
+                f"{error.revision}; review which applies rather than a canonical text"
+            ) from error
+        revision = error.revision
+    else:
+        raise RefreshError(
+            f"{name} {version} upstream publishes {[ref['source']['member'] for ref, _ in found]}; "
+            "a canonical text is not needed"
+        )
+    if copyright is None:
+        copyright_source = COPYRIGHT_NONE_STATED
+        copyright_line = f"Copyright (c) the {name} authors ({repository.removesuffix('/')})"
+    else:
+        copyright_source, copyright_line = copyright
+    template, data = compose_canonical_licence_text(declaration, copyright_line)
+    return {
+        "bytes": len(data),
+        "sha256": sha256_bytes(data),
+        "source": {
+            "copyright_line": copyright_line,
+            "copyright_source": copyright_source,
+            "declaration": declaration,
+            "kind": "canonical-license-text",
+            "license_identifier": declaration,
+            "repository": repository,
+            "template_reference_url": template["reference_url"],
+            "template_sha256": template["sha256"],
+            "upstream_revision_without_text": revision,
+        },
+    }, data
+
+
+def parse_canonical_admissions(
+    admissions: list[str], copyrights: list[list[str]], none_stated: list[str],
+) -> dict[tuple[str, str], tuple[str, str] | None]:
+    """`--admit-canonical-licence-text NAME@VERSION` operands, each mapped to
+    the `(source, line)` of its `--canonical-copyright NAME@VERSION SOURCE
+    LINE`, or to None when `--canonical-copyright-none NAME@VERSION` says the
+    authors state no copyright line. Each admission needs exactly one of the
+    two; neither is implied."""
+    result: dict[tuple[str, str], tuple[str, str] | None] = {}
+    for value in admissions:
+        (key,) = parse_admissions([value])
+        if key in result:
+            raise RefreshError(f"--admit-canonical-licence-text names {value!r} twice")
+        result[key] = None
+    decided: set[tuple[str, str]] = set()
+
+    def decide(flag: str, identity: str) -> tuple[str, str]:
+        (key,) = parse_admissions([identity])
+        if key not in result:
+            raise RefreshError(
+                f"{flag} names {identity!r}, which no --admit-canonical-licence-text admits"
+            )
+        if key in decided:
+            raise RefreshError(
+                f"{identity!r} is named more than once across --canonical-copyright "
+                "and --canonical-copyright-none"
+            )
+        decided.add(key)
+        return key
+
+    for identity, source, line in copyrights:
+        key = decide("--canonical-copyright", identity)
+        check_single_printable_line(source, "--canonical-copyright source")
+        if source == COPYRIGHT_NONE_STATED:
+            raise RefreshError("--canonical-copyright source must say where the authors state the line")
+        check_copyright_line(line)
+        result[key] = (source, line)
+    for identity in none_stated:
+        decide("--canonical-copyright-none", identity)
+    undecided = sorted(f"{name}@{version}" for name, version in set(result) - decided)
+    if undecided:
+        raise RefreshError(
+            f"canonical licence text admission(s) {undecided} need either "
+            "--canonical-copyright NAME@VERSION SOURCE LINE or --canonical-copyright-none NAME@VERSION"
+        )
+    return result
 
 
 def added_package_rows(
@@ -1901,7 +2187,7 @@ def reviewed_notice_source_removal(
     """Drop only reviewed, acquired sources whose indexed texts are absent."""
     references = row["notice_references"]
     for member in sorted(removed):
-        selected = [ref for ref in references if ref["source"]["member"] == member]
+        selected = [ref for ref in references if ref["source"].get("member") == member]
         if not selected or member not in old_files or member in new_files:
             raise RefreshError(f"removed notice source must be indexed and absent: {member}")
         raw = old_files[member]
@@ -1913,7 +2199,7 @@ def reviewed_notice_source_removal(
             if any(data in content for content in new_files.values()):
                 raise RefreshError(f"removed notice text survives in the new crate: {member}")
     return {**row, "notice_references": [
-        ref for ref in references if ref["source"]["member"] not in removed
+        ref for ref in references if ref["source"].get("member") not in removed
     ]}
 
 
@@ -1933,6 +2219,14 @@ def upgraded_package_rows(
             if len(matches) != 1 or matches[0]["archive_sha256"] != left["checksum"]:
                 raise RefreshError(f"prior index does not attest upgraded package {identity}")
             old_row = matches[0]
+            reviewed = sorted({ref["source"]["kind"] for ref in old_row["notice_references"]
+                               if not ref["source"].get("member")})
+            if reviewed:
+                raise RefreshError(
+                    f"upgraded package {identity} carries reviewed notice text(s) of kind "
+                    f"{reviewed} that no crate member backs; this mechanical upgrade cannot "
+                    f"carry them, and {right['name']}@{right['version']} needs its own licence review"
+                )
             prefix = f"vendor/{left['name']}-{left['version']}/"
             old_files = {m.name[len(prefix):]: archive.extractfile(m).read()
                          for m in archive.getmembers() if m.isfile() and m.name.startswith(prefix)}
@@ -1997,16 +2291,16 @@ def upgraded_package_rows(
                     if removed_sources else old_files,
                     new_files, right, check_copyrights=bool(removed_sources),
                 ),
-                key=lambda reference: reference["source"]["member"],
+                key=lambda reference: reference["source"].get("member", ""),
             )
             def references(package: dict[str, Any]) -> list[tuple[str, str, int]]:
-                return sorted((ref["source"]["member"], ref["sha256"], ref["bytes"])
+                return sorted((ref["source"].get("member", ""), ref["sha256"], ref["bytes"])
                               for ref in package["notice_references"])
             if not references(old_row) or references(old_row) != references(row):
                 raise RefreshError(f"upgraded package indexed notice texts changed or absent: {identity}")
             for reference in old_row["notice_references"]:
                 if reference["source"]["kind"] == "cargo-registry-archive" and "byte_end_exclusive" not in reference:
-                    raw = old_files.get(reference["source"]["member"])
+                    raw = old_files.get(reference["source"].get("member"))
                     if raw is None or len(raw) != reference["bytes"] or sha256_bytes(raw) != reference["sha256"]:
                         raise RefreshError(f"prior indexed notice does not match acquired source: {identity}")
             rows.append(row)
@@ -2018,7 +2312,9 @@ def promote_notice_rows(
     prior_archive: Path, rows: list[dict[str, Any]],
     standard_apache: frozenset[tuple[str, str]] = frozenset(),
     fetch: Any = http_fetch,
+    canonical: dict[tuple[str, str], tuple[str, str] | None] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, bytes]]:
+    canonical = canonical or {}
     promoted, texts = [], {}
     with tarfile.open(prior_archive, "r:gz") as archive:
         members = archive.getnames()
@@ -2059,6 +2355,21 @@ def promote_notice_rows(
                     "kind": "standard-license-text", "source_url": url,
                     "license_identifier": "Apache-2.0", "declaration": package["license"],
                 }}, data)]
+            elif (row["name"], row["version"]) in canonical:
+                if references:
+                    raise RefreshError(
+                        f"{row['name']} {row['version']} publishes a licence text; "
+                        "a canonical text is not needed"
+                    )
+                files = {
+                    member.name[len(prefix):]: archive.extractfile(member).read(PREBUILT_SIGNATURE_BYTES)
+                    for member in archive.getmembers()
+                    if member.isfile() and member.name.startswith(prefix)
+                }
+                references = [canonical_licence_reference(
+                    package, files, row.get("vcs", {}),
+                    canonical[(row["name"], row["version"])], fetch,
+                )]
             elif not references:
                 references = pinned_upstream_licence_references(
                     row["name"], package.get("repository"), row.get("vcs", {}), fetch
@@ -2361,7 +2672,18 @@ def refresh(
     departures: frozenset[tuple[str, str]] = frozenset(),
     path_tree_admissions: frozenset[tuple[str, str]] = frozenset(),
     licence_elections: frozenset[tuple[str, str]] = frozenset(),
+    canonical_texts: dict[tuple[str, str], tuple[str, str] | None] | None = None,
 ) -> dict[str, Any]:
+    canonical_texts = canonical_texts or {}
+    for name, version in sorted(canonical_texts):
+        if (name, version) not in promotions:
+            raise RefreshError(
+                f"canonical licence text admission {name}@{version} is not an admitted closure promotion"
+            )
+        if (name, version) in standard_apache:
+            raise RefreshError(
+                f"canonical licence text admission {name}@{version} is also named for the standard Apache text"
+            )
     old = load_index(repo)
     tree_moves = path_dependency_tree_moves(repo, old, path_tree_admissions)
 
@@ -2640,7 +2962,7 @@ def refresh(
             ref["sha256"] for row in old["packages"]
             if normalize_identity(row["identity"]) in upgraded_by_identity
             for ref in row["notice_references"]
-            if (row["name"], row["version"], ref["source"]["member"]) in reviewed_members
+            if (row["name"], row["version"], ref["source"].get("member")) in reviewed_members
         }
         retained_references = {
             ref["sha256"]
@@ -2729,7 +3051,9 @@ def refresh(
         raise RefreshError(f"path dependency tree members collide with substitutions: {collisions}")
     substitutions |= tree_substitutions
 
-    promoted_rows, promoted_texts = promote_notice_rows(prior_archive_path, promotion_rows, standard_apache)
+    promoted_rows, promoted_texts = promote_notice_rows(
+        prior_archive_path, promotion_rows, standard_apache, canonical=canonical_texts
+    )
     added_texts |= promoted_texts
 
     # A substitution whose bytes already match is not a change, and the
@@ -3050,7 +3374,7 @@ def refresh(
                 "notice_references": [
                     {
                         "kind": reference["source"]["kind"],
-                        "member": reference["source"]["member"],
+                        "member": reference["source"].get("member"),
                         "sha256": reference["sha256"],
                     }
                     for reference in row["notice_references"]
@@ -3183,6 +3507,29 @@ def main(argv: list[str] | None = None) -> int:
         help="reviewed promotion publishing an Apache-2.0 option but no text; acquire the canonical licence",
     )
     parser.add_argument(
+        "--admit-canonical-licence-text", action="append", default=[], metavar="NAME@VERSION",
+        help=(
+            "reviewed promotion declaring one permissive licence and publishing no text "
+            "in its archive or upstream; use the held canonical text of that licence"
+        ),
+    )
+    parser.add_argument(
+        "--canonical-copyright", action="append", default=[], nargs=3,
+        metavar=("NAME@VERSION", "SOURCE", "LINE"),
+        help=(
+            "the copyright LINE the authors state for a crate named in "
+            "--admit-canonical-licence-text, and the SOURCE it was read from; "
+            "each admission needs this or --canonical-copyright-none"
+        ),
+    )
+    parser.add_argument(
+        "--canonical-copyright-none", action="append", default=[], metavar="NAME@VERSION",
+        help=(
+            "the authors of a crate named in --admit-canonical-licence-text state no "
+            "copyright line; use 'Copyright (c) the <name> authors (<repository>)'"
+        ),
+    )
+    parser.add_argument(
         "--admit-closure-removal", action="append", default=[], metavar="NAME@VERSION",
         help=(
             "a registry package this lock removes from inside the Windows notice "
@@ -3251,6 +3598,10 @@ def main(argv: list[str] | None = None) -> int:
             parse_admissions(args.admit_closure_departure),
             parse_admissions(args.admit_path_dependency_tree),
             parse_admissions(args.admit_licence_election),
+            parse_canonical_admissions(
+                args.admit_canonical_licence_text, args.canonical_copyright,
+                args.canonical_copyright_none,
+            ),
         )
     except RefreshError as error:
         print(f"refresh refused: {error}", file=sys.stderr)

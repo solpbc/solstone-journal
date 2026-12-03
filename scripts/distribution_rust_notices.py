@@ -18,12 +18,22 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 import tarfile
 import tomllib
 import urllib.request
 from pathlib import Path
 
-from refresh_windows_rust_notices import SCREEN_OCR_PACKAGE, shipped_feature_arguments
+from refresh_windows_rust_notices import (
+    PREBUILT_SIGNATURE_BYTES,
+    SCREEN_OCR_PACKAGE,
+    RefreshError,
+    canonical_licence_reference,
+    compose_canonical_licence_text,
+    http_fetch,
+    parse_canonical_admissions,
+    shipped_feature_arguments,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "core/distribution"
@@ -276,7 +286,18 @@ def new_registry_row(
     lock_path: Path = LOCK,
     *,
     allow_source_declaration: bool = False,
+    canonical: dict[tuple[str, str], tuple[str, str] | None] | None = None,
+    fetch=http_fetch,
 ) -> dict:
+    """A notice row for a registry package absent from the Windows index.
+
+    A package with no licence text refuses unless the screen OCR profile
+    allows its source declaration, or it is named in `canonical` (the
+    `--admit-canonical-licence-text` review): it then takes the same canonical
+    text, proven the same way, as the Windows refresh builds.
+    """
+    canonical = canonical or {}
+    key = (package["name"], package["version"])
     if not package["source"].startswith("registry+"):
         raise RuntimeError(f"source provenance needs review for {identity}")
     source = registry_dir(package)
@@ -293,7 +314,9 @@ def new_registry_row(
             path for path in reuse.iterdir() if path.is_file() and not path.is_symlink()
         )
     license_material = "license-text"
-    if not files:
+    if not files and key in canonical:
+        license_material = "canonical-license-text"
+    elif not files:
         manifest = source / "Cargo.toml"
         readme = source / "README.md"
         if (not allow_source_declaration or not package.get("license")
@@ -321,13 +344,20 @@ def new_registry_row(
         raise RuntimeError(f"cached crate archive does not match Cargo.lock for {identity}")
     archive = matching_archives[0]
     url = f"https://static.crates.io/crates/{package['name']}/{package['name']}-{package['version']}.crate"
+    prefix = f"{package['name']}-{package['version']}/"
     with tarfile.open(archive) as source_archive:
         for path in files:
             name = path.relative_to(source).as_posix()
-            member = source_archive.extractfile(f"{package['name']}-{package['version']}/{name}")
+            member = source_archive.extractfile(prefix + name)
             if member is None or member.read() != path.read_bytes():
                 raise RuntimeError(f"cached source does not match crate archive for {identity}: {name}")
-    references = [
+        if license_material == "canonical-license-text":
+            # The absence of a text is read from the checksummed archive, not
+            # from the unpacked cache.
+            reference = canonical_registry_reference(
+                identity, package, source_archive, prefix, canonical[key], fetch
+            )
+    references = [reference] if license_material == "canonical-license-text" else [
         {
             "sha256": digest(path.read_bytes()),
             "bytes": path.stat().st_size,
@@ -349,6 +379,35 @@ def new_registry_row(
         "license_material": license_material,
         "notice_references": references,
     }
+
+
+def canonical_registry_reference(
+    identity: str,
+    package: dict,
+    source_archive: tarfile.TarFile,
+    prefix: str,
+    copyright: tuple[str, str] | None,
+    fetch,
+) -> dict:
+    members = {
+        member.name[len(prefix):]: source_archive.extractfile(member).read(PREBUILT_SIGNATURE_BYTES)
+        for member in source_archive.getmembers()
+        if member.isfile() and member.name.startswith(prefix)
+    }
+    if ".cargo_vcs_info.json" not in members or "Cargo.toml" not in members:
+        raise RuntimeError(f"no manifest or .cargo_vcs_info.json to pin the upstream of {identity}")
+    recorded = json.loads(source_archive.extractfile(prefix + ".cargo_vcs_info.json").read())
+    vcs = {name: recorded[name] for name in ("git", "path_in_vcs") if name in recorded}
+    manifest = tomllib.loads(source_archive.extractfile(prefix + "Cargo.toml").read().decode())["package"]
+    if (manifest.get("name"), manifest.get("version"), manifest.get("license")) != (
+        package["name"], package["version"], package.get("license")
+    ):
+        raise RuntimeError(f"crate manifest does not match Cargo metadata for {identity}")
+    try:
+        reference, _ = canonical_licence_reference(manifest, members, vcs, copyright, fetch)
+    except RefreshError as error:
+        raise RuntimeError(f"{identity}: {error}") from error
+    return reference
 
 
 REUSE_LICENSE_DIRECTORY = "LICENSES"
@@ -383,6 +442,17 @@ def source_text(reference: dict, package: dict) -> bytes:
         if Path(member).name != member:
             raise RuntimeError(f"invalid git notice member for {package['name']}: {member}")
         data = (checkout / member).read_bytes()
+    elif source["kind"] == "canonical-license-text":
+        try:
+            template, data = compose_canonical_licence_text(
+                source["license_identifier"], source["copyright_line"]
+            )
+        except RefreshError as error:
+            raise RuntimeError(f"{package['name']}: {error}") from error
+        if (source["template_sha256"] != template["sha256"]
+                or source["declaration"] != source["license_identifier"]
+                or package.get("license") != source["declaration"]):
+            raise RuntimeError(f"canonical licence reference does not match its package: {package['name']}")
     else:
         url = source.get("source_url")
         if not isinstance(url, str) or not url.startswith("https://"):
@@ -423,7 +493,13 @@ def paths(target: str) -> tuple[Path, Path]:
     )
 
 
-def write(target: str, triple: str, old_index: dict, known_texts: dict[str, bytes]) -> None:
+def render(
+    target: str, triple: str, old_index: dict, known_texts: dict[str, bytes],
+    canonical: dict[tuple[str, str], tuple[str, str] | None] | None = None,
+) -> tuple[bytes, bytes, set[tuple[str, str]]]:
+    """One target's notices and index, and the canonical text admissions
+    they used; nothing is written."""
+    used = set()
     identities, metadata = closure(target, triple)
     source_rows = {row["identity"]: row for row in old_index["packages"]}
     selected = []
@@ -433,7 +509,11 @@ def write(target: str, triple: str, old_index: dict, known_texts: dict[str, byte
         if identity == VELOPACK_IDENTITY:
             row = velopack_notice_row(prove_velopack_provenance())
         else:
-            row = source_rows.get(identity) or new_registry_row(identity, package)
+            row = source_rows.get(identity) or new_registry_row(
+                identity, package, canonical=canonical
+            )
+            if row.get("license_material") == "canonical-license-text":
+                used.add((package["name"], package["version"]))
         if row.get("notice_status") not in (None, "texts-acquired"):
             raise RuntimeError(f"licence text needs review for {identity}")
         references = row["notice_references"]
@@ -470,10 +550,26 @@ def write(target: str, triple: str, old_index: dict, known_texts: dict[str, byte
         "packages": selected,
         "notice_texts": text_index,
     }
+    index = json.dumps(source_index, indent=2, sort_keys=True).encode() + b"\n"
+    return bytes(notices), index, used
+
+
+def publish(target: str, notices: bytes, index: bytes) -> None:
     notice_path, index_path = paths(target)
     notice_path.write_bytes(notices)
-    index_path.write_text(json.dumps(source_index, indent=2, sort_keys=True) + "\n")
-    print(f"{target}: wrote {len(selected)} packages, {len(text_index)} notice texts")
+    index_path.write_bytes(index)
+    written = json.loads(index)
+    print(f"{target}: wrote {len(written['packages'])} packages, {len(written['notice_texts'])} notice texts")
+
+
+def write(
+    target: str, triple: str, old_index: dict, known_texts: dict[str, bytes],
+    canonical: dict[tuple[str, str], tuple[str, str] | None] | None = None,
+) -> set[tuple[str, str]]:
+    """Write one target's notices; return the canonical text admissions it used."""
+    notices, index, used = render(target, triple, old_index, known_texts, canonical)
+    publish(target, notices, index)
+    return used
 
 
 def check(target: str, triple: str) -> None:
@@ -775,7 +871,32 @@ def main() -> int:
         "--screen-ocr", action="store_true",
         help="process only the standalone OCR profile; the default processes both Cargo graphs",
     )
+    parser.add_argument(
+        "--admit-canonical-licence-text", action="append", default=[], metavar="NAME@VERSION",
+        help=(
+            "with --write: a reviewed package absent from the Windows index that declares "
+            "one permissive licence and publishes no text; use the held canonical text"
+        ),
+    )
+    parser.add_argument(
+        "--canonical-copyright", action="append", default=[], nargs=3,
+        metavar=("NAME@VERSION", "SOURCE", "LINE"),
+        help="with --write: the copyright line the authors state, and where, for an admitted package",
+    )
+    parser.add_argument(
+        "--canonical-copyright-none", action="append", default=[], metavar="NAME@VERSION",
+        help="with --write: the authors of an admitted package state no copyright line",
+    )
     args = parser.parse_args()
+    try:
+        canonical = parse_canonical_admissions(
+            args.admit_canonical_licence_text, args.canonical_copyright,
+            args.canonical_copyright_none,
+        )
+    except RefreshError as error:
+        parser.error(str(error))
+    if canonical and (not args.write or args.screen_ocr):
+        parser.error("canonical licence text admissions apply only to --write of the main workspace profile")
     if args.screen_ocr:
         if args.target:
             parser.error("--target applies only to the main workspace notice profile")
@@ -788,8 +909,24 @@ def main() -> int:
     if args.write:
         old_index = json.loads(INDEX.read_bytes())
         known_texts = prior_texts(old_index, NOTICES.read_bytes())
-        for target in targets:
-            write(target, TARGETS[target], old_index, known_texts)
+        # Every target renders before any file is written, so a refused
+        # admission leaves the tree as it was.
+        rendered = {
+            target: render(target, TARGETS[target], old_index, known_texts, canonical)
+            for target in targets
+        }
+        used = set().union(*(used for _, _, used in rendered.values()))
+        unused = sorted(f"{name}@{version}" for name, version in set(canonical) - used)
+        if unused:
+            print(
+                f"refused, nothing written: canonical licence text admission(s) {unused} "
+                "were not used by any target: the crate has its own texts, already has a "
+                "Windows index row, or no target reaches it",
+                file=sys.stderr,
+            )
+            return 1
+        for target, (notices, index, _) in rendered.items():
+            publish(target, notices, index)
         write_screen_ocr_notices()
     else:
         check_bundled_source_notices()

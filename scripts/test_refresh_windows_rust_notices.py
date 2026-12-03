@@ -816,6 +816,315 @@ class ShippedFeaturesAndPromotions(unittest.TestCase):
                 refresh.promote_notice_rows(archive, [row])
 
 
+class CanonicalLicenceText(unittest.TestCase):
+    key = ("emoji", "1.0.0")
+    revision = "e" * 40
+    repository = "https://github.com/upstream/emoji/"
+    none_stated = "Copyright (c) the emoji authors (https://github.com/upstream/emoji)"
+
+    def row(self, expression="MIT"):
+        return {"name": "emoji", "version": "1.0.0", "source": SOURCE,
+                "license_expression": expression, "windows_notice_population": False,
+                "notice_references": [],
+                "vcs": {"git": {"sha1": self.revision}, "path_in_vcs": ""}}
+
+    def manifest(self, expression="MIT"):
+        return (f'[package]\nname="emoji"\nversion="1.0.0"\nlicense="{expression}"\n'
+                f'authors=["Someone Else"]\nrepository="{self.repository}"\n').encode()
+
+    def archive(self, scratch, expression="MIT", extra=()):
+        """`extra` holds member names (with placeholder bytes) or (name, bytes) pairs."""
+        archive = Path(scratch) / "source.tar.gz"
+        members = {"Cargo.toml": self.manifest(expression), "README.md": b"source\n",
+                   "src/lib.rs": b"source\n"}
+        for item in extra:
+            name, data = item if isinstance(item, tuple) else (item, b"source\n")
+            members[name] = data
+        with tarfile.open(archive, "w:gz") as tar:
+            for member, data in members.items():
+                info = tarfile.TarInfo("vendor/emoji-1.0.0/" + member)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        return archive
+
+    def upstream(self, paths=("Cargo.toml", "README.md", "src/lib.rs"), texts=None):
+        texts = texts or {}
+        tree = {"truncated": False, "tree": [
+            {"path": path, "type": "blob",
+             "sha": refresh.git_blob_sha1(texts[path]) if path in texts else "1" * 40}
+            for path in paths
+        ]}
+        base = f"https://raw.githubusercontent.com/upstream/emoji/{self.revision}/"
+        responses = {
+            f"https://api.github.com/repos/upstream/emoji/git/trees/{self.revision}?recursive=1":
+                json.dumps(tree).encode(),
+            **{base + path: data for path, data in texts.items()},
+        }
+        return lambda url: (200, responses[url])
+
+    def promote(self, archive, canonical, fetch=None, row=None, **kwargs):
+        return refresh.promote_notice_rows(
+            archive, [row or self.row()], fetch=fetch or self.upstream(), canonical=canonical, **kwargs
+        )
+
+    def test_embedded_mit_template_matches_committed_mit_texts(self):
+        root = Path(refresh.__file__).resolve().parent.parent
+        index = json.loads((root / refresh.INDEX_RELATIVE_PATH).read_text())
+        notices = (root / refresh.NOTICES_RELATIVE_PATH).read_bytes()
+        template = refresh.CANONICAL_LICENCE_TEMPLATES["MIT"]["text"]
+        head, _, tail = template.partition(refresh.CANONICAL_COPYRIGHT_PLACEHOLDER.encode())
+        matches = []
+        for span in index["notice_texts"]:
+            text = notices[span["byte_start_inclusive"]:span["byte_end_exclusive"]]
+            if text.startswith(head) and text.endswith(tail):
+                line = text[len(head):len(text) - len(tail)]
+                if line.startswith(b"Copyright ") and b"\n" not in line:
+                    matches.append(line)
+        self.assertTrue(matches)
+
+    def test_none_stated_line_is_built_from_the_repository(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            archive = self.archive(scratch)
+            with self.assertRaisesRegex(refresh.RefreshError, "publishes no licence text"):
+                self.promote(archive, {})
+            rows, texts = self.promote(archive, {self.key: None})
+        (reference,) = rows[0]["notice_references"]
+        _, expected = refresh.compose_canonical_licence_text("MIT", self.none_stated)
+        self.assertEqual(texts, {refresh.sha256_bytes(expected): expected})
+        self.assertIn(b"\n\n" + self.none_stated.encode() + b"\n\n", expected)
+        self.assertTrue(expected.startswith(b"MIT License\n\n"))
+        self.assertEqual((reference["sha256"], reference["bytes"]), (refresh.sha256_bytes(expected), len(expected)))
+        self.assertEqual(reference["source"], {
+            "copyright_line": self.none_stated,
+            "copyright_source": "none stated",
+            "declaration": "MIT",
+            "kind": "canonical-license-text",
+            "license_identifier": "MIT",
+            "repository": self.repository,
+            "template_reference_url": "https://spdx.org/licenses/MIT.html",
+            "template_sha256": refresh.CANONICAL_LICENCE_TEMPLATES["MIT"]["sha256"],
+            "upstream_revision_without_text": self.revision,
+        })
+        self.assertTrue(rows[0]["windows_notice_population"])
+        self.assertEqual(rows[0]["notice_status"], "texts-acquired")
+
+    def test_stated_line_and_its_source_are_recorded(self):
+        stated = ("README.md line 3: (c) 2017 A. Author", "Copyright (c) 2017 A. Author")
+        with tempfile.TemporaryDirectory() as scratch:
+            rows, texts = self.promote(self.archive(scratch), {self.key: stated})
+        source = rows[0]["notice_references"][0]["source"]
+        self.assertEqual((source["copyright_source"], source["copyright_line"]), stated)
+        (text,) = texts.values()
+        self.assertIn(b"\n\nCopyright (c) 2017 A. Author\n\n", text)
+        self.assertNotIn(b"<copyright holders>", text)
+
+    def test_a_text_anywhere_refuses_the_admission(self):
+        licence = b"MIT License\n\nCopyright (c) upstream\n"
+        with tempfile.TemporaryDirectory() as scratch:
+            archive = self.archive(scratch)
+            with self.assertRaisesRegex(refresh.RefreshError, "not needed"):
+                self.promote(archive, {self.key: None},
+                             self.upstream(("Cargo.toml", "LICENSE"), {"LICENSE": licence}))
+            for path in ("other/LICENSE-MIT", "LICENSES/MIT.txt", "MIT-LICENSE.txt",
+                         "docs/mit.txt", "UNLICENSE", "Apache-2.0.md", "GPL-3.0.txt",
+                         "licenses/apache.txt"):
+                with self.subTest(upstream=path):
+                    with self.assertRaisesRegex(refresh.RefreshError, "upstream holds licence material"):
+                        self.promote(archive, {self.key: None}, self.upstream(("Cargo.toml", path)))
+            for member in ("COPYRIGHT", "MIT-LICENSE", "mit.txt", "UNLICENSE", "ISC",
+                           "Apache-2.0.txt", "docs/NOTICE.md", "LICENSES/extra.txt",
+                           "GPL-3.0.txt", "gpl.txt", "LGPL-2.1", "AGPL-3.0", "MPL-2.0.txt",
+                           "EULA.txt", "licenses/apache.txt", "GPL-2.0-or-later.txt",
+                           "CC-BY-SA-4.0.txt"):
+                with self.subTest(archive=member):
+                    with self.assertRaisesRegex(refresh.RefreshError, "in its crate archive"):
+                        self.promote(self.archive(scratch, extra=(member,)), {self.key: None})
+            row = self.row()
+            row["notice_references"] = [{"bytes": len(b"source\n"), "sha256": refresh.sha256_bytes(b"source\n"),
+                                         "source": {"kind": "cargo-registry-archive", "member": "README.md"}}]
+            with self.assertRaisesRegex(refresh.RefreshError, "not needed"):
+                self.promote(archive, {self.key: None}, row=row)
+        for source in ("src/zlib.rs", "src/gpl.rs", "README.md", "RELEASE.md", "tests/lib.rs"):
+            self.assertFalse(refresh.canonical_guard_licence_member(source), source)
+
+    def test_only_one_permissive_licence_with_a_held_text_is_admitted(self):
+        for expression, message in (
+            ("MIT OR Apache-2.0", "single licence identifier"),
+            ("MIT/Apache-2.0", "single licence identifier"),
+            ("MIT AND ISC", "single licence identifier"),
+            ("GPL-3.0-only", "not permissive"),
+            ("ISC", "no canonical text for 'ISC' yet"),
+        ):
+            with self.subTest(expression):
+                package = {"name": "emoji", "version": "1.0.0", "license": expression,
+                           "repository": self.repository}
+                with self.assertRaisesRegex(refresh.RefreshError, message):
+                    refresh.canonical_licence_reference(
+                        package, {"Cargo.toml": b"[package]", "src/lib.rs": b"source"},
+                        {"git": {"sha1": self.revision}}, None, self.upstream(),
+                    )
+        with tempfile.TemporaryDirectory() as scratch:
+            with self.assertRaisesRegex(refresh.RefreshError, "single licence identifier"):
+                self.promote(self.archive(scratch, "MIT OR Apache-2.0"), {self.key: None},
+                             row=self.row("MIT OR Apache-2.0"))
+
+    def test_binaries_and_vendored_trees_refuse(self):
+        for extra in ("prebuilt/libemoji.a", "lib/emoji.dll", "libemoji.so.1",
+                      "src/blob.wasm", "assets/data.zip", "assets/data.bin",
+                      "assets/data.tgz", "assets/data.xz", "assets/data.bz2", "assets/data.zst",
+                      "assets/data.7z", "assets/data.rar", "assets/setup.msi", "assets/pkg.deb",
+                      "assets/pkg.rpm", ("assets/zipped", b"PK\x03\x04"), ("assets/gzipped", b"\x1f\x8b\x08"),
+                      ("assets/xzipped", b"\xfd7zXZ\x00"), ("assets/sevenzip", b"7z\xbc\xaf\x27"),
+                      ("assets/installer", b"\xd0\xcf\x11\xe0\xa1"),
+                      "third_party/zlib/inflate.c", "vendor/other/lib.rs",
+                      ("assets/elf", b"\x7fELF\x02\x01"), ("assets/pe", b"MZ\x90\x00"),
+                      ("assets/macho", b"\xcf\xfa\xed\xfe\x07"), ("assets/macho-be", b"\xfe\xed\xfa\xce"),
+                      ("assets/fat", b"\xca\xfe\xba\xbe"), ("assets/module", b"\x00asm\x01"),
+                      ("assets/archive", b"!<arch>\n")):
+            with self.subTest(extra), tempfile.TemporaryDirectory() as scratch:
+                with self.assertRaisesRegex(refresh.RefreshError, "authors' own source"):
+                    self.promote(self.archive(scratch, extra=(extra,)), {self.key: None})
+
+    def test_operands_are_explicit_well_formed_unique_and_matched(self):
+        line = "Copyright (c) 2017 A. Author"
+        self.assertEqual(
+            refresh.parse_canonical_admissions(["emoji@1.0.0", "other@0.1.0"],
+                                               [["other@0.1.0", "README.md line 3", line]],
+                                               ["emoji@1.0.0"]),
+            {("emoji", "1.0.0"): None, ("other", "0.1.0"): ("README.md line 3", line)},
+        )
+        stated = [["emoji@1.0.0", "README.md", line]]
+        for admissions, copyrights, none, message in (
+            (["emoji"], [], [], "NAME@VERSION"),
+            (["emoji@1.0.0", "emoji@1.0.0"], [], ["emoji@1.0.0"], "twice"),
+            (["emoji@1.0.0"], [], [], "need either"),
+            ([], stated, [], "no --admit-canonical-licence-text"),
+            ([], [], ["emoji@1.0.0"], "no --admit-canonical-licence-text"),
+            (["emoji@1.0.0"], stated * 2, [], "more than once"),
+            (["emoji@1.0.0"], [], ["emoji@1.0.0"] * 2, "more than once"),
+            (["emoji@1.0.0"], stated, ["emoji@1.0.0"], "more than once"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "", line]], [], "source"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "none stated", line]], [], "source"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "README.md x", line]], [], "printable"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", line, "README.md"]], [], "begin 'Copyright '"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "README.md", line + "\nmore"]], [], "printable"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "README.md", line + " "]], [], "printable"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "README.md", line + "\x85"]], [], "printable"),
+            (["emoji@1.0.0"], [["emoji@1.0.0", "README.md", line + "\x7f"]], [], "printable"),
+        ):
+            with self.subTest(admissions=admissions, copyrights=copyrights, none=none):
+                with self.assertRaisesRegex(refresh.RefreshError, message):
+                    refresh.parse_canonical_admissions(admissions, copyrights, none)
+        self.assertEqual(refresh.main([
+            "--prior-archive", "unused.tar.gz",
+            "--canonical-copyright", "emoji@1.0.0", "README.md", line,
+        ]), 1)
+
+    def test_admission_must_be_a_promotion_without_the_apache_review(self):
+        missing = Path("/nonexistent")
+        for promotions, standard, message in (
+            (frozenset(), frozenset(), "emoji@1.0.0 is not an admitted closure promotion"),
+            (frozenset({self.key}), frozenset({self.key}),
+             "emoji@1.0.0 is also named for the standard Apache text"),
+        ):
+            with self.subTest(message):
+                with self.assertRaisesRegex(refresh.RefreshError, message):
+                    refresh.refresh(missing, missing, None, missing, promotions=promotions,
+                                    standard_apache=standard, canonical_texts={self.key: None})
+
+    def test_full_refresh_promotes_with_the_canonical_text(self):
+        checksum = "c" * 64
+        emoji = {**package("emoji", source=SOURCE), "checksum": checksum}
+        # A package no binary reaches keeps the selected population a proper subset.
+        kept = {**package("kept", source=SOURCE), "checksum": "d" * 64}
+
+        def lock(reached):
+            edge = 'dependencies=["emoji"]\n' if reached else ""
+            return ('version=4\n[[package]]\nname="app"\nversion="1.0.0"\n' + edge + "".join(
+                f'[[package]]\nname="{p["name"]}"\nversion="1.0.0"\nsource="{SOURCE}"\nchecksum="{p["checksum"]}"\n'
+                for p in (emoji, kept))).encode()
+
+        def metadata(reached):
+            edge = {"name": "emoji", "pkg": "emoji", "dep_kinds": [{"kind": None}]}
+            return {"packages": [{**package("app"), "id": "app", "source": None}, {**emoji, "id": "emoji"},
+                                 {**kept, "id": "kept"}],
+                    "resolve": {"nodes": [{"id": "app", "features": [], "deps": [edge] if reached else []},
+                                          {"id": "emoji", "features": [], "deps": []},
+                                          {"id": "kept", "features": [], "deps": []}]}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            distribution = root / "core/distribution"
+            distribution.mkdir(parents=True)
+            (root / "core/Cargo.toml").write_text("[workspace]\nmembers=[]\n")
+            (distribution / "shipped-core-features.txt").write_text("")
+            (distribution / "inventory.toml").write_text('[[entry]]\nkind="bin"\npackage="app"\ntargets=["windows-x86_64"]\n')
+            (root / refresh.LOCK_RELATIVE_PATH).write_bytes(lock(True))
+            vcs = json.dumps({"git": {"sha1": self.revision}, "path_in_vcs": ""}).encode()
+            for row, files in (
+                (emoji, {"Cargo.toml": self.manifest(), "src/lib.rs": b"source\n", ".cargo_vcs_info.json": vcs}),
+                (kept, {"Cargo.toml": b'[package]\nname="kept"\nversion="1.0.0"\n', "LICENSE": b"kept licence\n"}),
+            ):
+                directory = root / f"vendor/{row['name']}-1.0.0"
+                for name, content in files.items():
+                    (directory / name).parent.mkdir(parents=True, exist_ok=True)
+                    (directory / name).write_bytes(content)
+                (directory / ".cargo-checksum.json").write_text(json.dumps(
+                    {"package": row["checksum"], "files": {n: refresh.sha256_bytes(b) for n, b in files.items()}}))
+            rows, members, _ = refresh.added_package_rows(
+                [emoji, kept], {self.key: {"license": "MIT", "repository": self.repository},
+                                ("kept", "1.0.0"): {"license": "MIT"}}, root / "vendor")
+            notices, spans = refresh.render_notices({})
+            (root / refresh.NOTICES_RELATIVE_PATH).write_bytes(notices)
+            archive = root / "prior.tar.gz"
+            archive_members = {"Cargo.lock": lock(False), **members, refresh.GRAPH_MEMBER_NAME:
+                               json.dumps({"graph": refresh.normalize_graph(metadata(False))}).encode()}
+            with tarfile.open(archive, "w:gz") as tar:
+                for name, content in archive_members.items():
+                    info = tarfile.TarInfo(name)
+                    info.size = len(content)
+                    tar.addfile(info, io.BytesIO(content))
+            index = {"packages": rows, "notices_sha256": refresh.sha256_bytes(notices), "notice_texts": spans,
+                     "cargo_lock_sha256": refresh.sha256_bytes(lock(False)),
+                     "population": {"source_sha256": refresh.external_population_sha256([emoji, kept]),
+                                    "source_package_count": 2, "windows_notice_package_count": 0},
+                     "dependency_source_companion": {"filename": archive.name, "bytes": archive.stat().st_size,
+                                                     "sha256": refresh.sha256_file(archive)}}
+            (root / refresh.INDEX_RELATIVE_PATH).write_text(json.dumps(index))
+            original = refresh.promote_notice_rows
+            with patch.object(refresh, "query_cargo_metadata", return_value=metadata(True)), \
+                 patch.object(refresh, "run_cargo_vendor", side_effect=AssertionError("vendor forbidden")), \
+                 patch.object(refresh, "promote_notice_rows",
+                              side_effect=lambda *a, **kw: original(*a, fetch=self.upstream(), **kw)):
+                result = refresh.refresh(root, archive, None, root / "out", promotions=frozenset({self.key}),
+                                         canonical_texts={self.key: None})
+        row = next(row for row in result["new_index"]["packages"] if row["name"] == "emoji")
+        (reference,) = row["notice_references"]
+        self.assertTrue(row["windows_notice_population"])
+        self.assertEqual(
+            (reference["source"]["kind"], reference["source"]["copyright_line"], reference["source"]["copyright_source"]),
+            ("canonical-license-text", self.none_stated, "none stated"),
+        )
+        _, expected = refresh.compose_canonical_licence_text("MIT", self.none_stated)
+        self.assertEqual(result["new_notices"], refresh.render_notices({refresh.sha256_bytes(expected): expected})[0])
+
+    def test_an_upgrade_of_a_crate_with_a_reviewed_text_refuses_cleanly(self):
+        upgrade = RegistryUpgrade()
+        for kind in ("canonical-license-text", "upstream-declaration-linked-canonical-license"):
+            with self.subTest(kind), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                archive, metadata, data, _ = upgrade.fixture(root)
+                index_path = root / refresh.INDEX_RELATIVE_PATH
+                index = json.loads(index_path.read_text())
+                reference = index["packages"][0]["notice_references"][0]
+                reference["source"] = {"kind": kind, "source_url": "https://example.invalid/licence"}
+                index_path.write_text(json.dumps(index))
+                with patch.object(refresh, "query_cargo_metadata", return_value=metadata), \
+                     patch.object(refresh, "run_cargo_vendor", side_effect=AssertionError("vendor forbidden")):
+                    with self.assertRaisesRegex(refresh.RefreshError, r"digest@1\.0\.1 needs its own licence review"):
+                        refresh.refresh(root, archive, None, root / "out")
+
+
 class AddedWorkspaceCrate(unittest.TestCase):
     def locks(self):
         extra = package("webview", source=SOURCE)

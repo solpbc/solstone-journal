@@ -108,6 +108,8 @@ class NoticeProfileRoutingTests(unittest.TestCase):
             check.assert_called_once_with("linux-x86_64", "x86_64-unknown-linux-gnu")
 
     def test_default_write_updates_the_standalone_profile_too(self):
+        import io
+
         with tempfile.TemporaryDirectory() as temporary:
             index = Path(temporary) / "index.json"
             texts = Path(temporary) / "notices.txt"
@@ -116,11 +118,45 @@ class NoticeProfileRoutingTests(unittest.TestCase):
             with patch("sys.argv", ["notices", "--write", "--target", "linux-x86_64"]), \
                  patch.object(notices, "INDEX", index), patch.object(notices, "NOTICES", texts), \
                  patch.object(notices, "prior_texts", return_value={}), \
-                 patch.object(notices, "write") as write, \
+                 patch.object(notices, "render", return_value=(b"n", b"i", set())) as render, \
+                 patch.object(notices, "publish") as publish, \
                  patch.object(notices, "write_screen_ocr_notices") as helper:
                 self.assertEqual(notices.main(), 0)
-                write.assert_called_once()
+                render.assert_called_once()
+                publish.assert_called_once_with("linux-x86_64", b"n", b"i")
                 helper.assert_called_once_with()
+            admitted = ["--admit-canonical-licence-text", "emoji@1.0.0",
+                        "--canonical-copyright", "emoji@1.0.0", "README.md", "Copyright (c) 2017 A. Author",
+                        "--admit-canonical-licence-text", "other@1.0.0", "--canonical-copyright-none", "other@1.0.0"]
+            for used in ({("emoji", "1.0.0"), ("other", "1.0.0")}, {("emoji", "1.0.0")}):
+                with self.subTest(used=used), \
+                     patch("sys.argv", ["notices", "--write", "--target", "linux-x86_64", *admitted]), \
+                     patch.object(notices, "INDEX", index), patch.object(notices, "NOTICES", texts), \
+                     patch.object(notices, "prior_texts", return_value={}), \
+                     patch.object(notices, "render", return_value=(b"n", b"i", used)) as render, \
+                     patch.object(notices, "publish") as publish, \
+                     patch.object(notices, "write_screen_ocr_notices") as helper, \
+                     patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    if len(used) == 2:
+                        self.assertEqual(notices.main(), 0)
+                        publish.assert_called_once()
+                        helper.assert_called_once_with()
+                    else:
+                        # Refused before any target or the helper profile is written.
+                        self.assertEqual(notices.main(), 1)
+                        self.assertIn("nothing written", stderr.getvalue())
+                        self.assertIn("['other@1.0.0'] were not used", stderr.getvalue())
+                        publish.assert_not_called()
+                        helper.assert_not_called()
+                    self.assertEqual(render.call_args.args[-1], {
+                        ("emoji", "1.0.0"): ("README.md", "Copyright (c) 2017 A. Author"),
+                        ("other", "1.0.0"): None,
+                    })
+            for argv in (["--check", *admitted], ["--write", "--screen-ocr", *admitted],
+                         ["--write", *admitted[2:]], ["--write", *admitted[:2]]):
+                with self.subTest(argv), patch("sys.argv", ["notices", *argv]), \
+                     patch("sys.stderr"), self.assertRaises(SystemExit):
+                    notices.main()
 
 
 class ScreenOcrNoticeTests(unittest.TestCase):
@@ -192,6 +228,95 @@ class ScreenOcrNoticeTests(unittest.TestCase):
         self.assertTrue(notices.registry_notice_member("LICENSES/MIT.txt"))
         for bad in ("LICENSES/nested/Other.txt", "../LICENSE", "src/LICENSE", "LICENSES/..", ""):
             self.assertFalse(notices.registry_notice_member(bad), bad)
+
+    def test_canonical_licence_text_round_trips_through_source_text(self):
+        source_id = "registry+https://github.com/rust-lang/crates.io-index"
+        revision = "e" * 40
+        line = "Copyright (c) the emoji authors (https://github.com/upstream/emoji)"
+        files = {
+            "Cargo.toml": (
+                '[package]\nname="emoji"\nversion="1.0.0"\nlicense="MIT"\n'
+                'repository="https://github.com/upstream/emoji/"\n'
+            ).encode(),
+            ".cargo_vcs_info.json": json.dumps(
+                {"git": {"sha1": revision}, "path_in_vcs": ""}
+            ).encode(),
+            "src/lib.rs": b"source\n",
+        }
+
+        def upstream(paths):
+            tree = {"truncated": False, "tree": [
+                {"path": path, "type": "blob", "sha": "1" * 40} for path in paths
+            ]}
+            url = f"https://api.github.com/repos/upstream/emoji/git/trees/{revision}?recursive=1"
+            return lambda requested: (200, json.dumps(tree).encode()) if requested == url else (404, b"")
+
+        self.canonical_registry_case(files, upstream, line, source_id)
+        for name, data, message in (("mit.txt", b"MIT\n", "in its crate archive"),
+                                    ("assets/helper", b"\x7fELF\x02", "prebuilt object or binary")):
+            with self.subTest(name), self.assertRaisesRegex(RuntimeError, message):
+                self.canonical_registry_case({**files, name: data}, upstream, line, source_id)
+
+    def canonical_registry_case(self, files, upstream, line, source_id):
+        import hashlib
+        import io
+        import tarfile
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cargo_home = root / "cargo"
+            source = cargo_home / "registry/src/index-a/emoji-1.0.0"
+            for name, data in files.items():
+                (source / name).parent.mkdir(parents=True, exist_ok=True)
+                (source / name).write_bytes(data)
+            buffer = io.BytesIO()
+            with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+                for name, data in files.items():
+                    info = tarfile.TarInfo(f"emoji-1.0.0/{name}")
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+            crate = buffer.getvalue()
+            cache = cargo_home / "registry/cache/index-a"
+            cache.mkdir(parents=True)
+            (cache / "emoji-1.0.0.crate").write_bytes(crate)
+            lock = root / "Cargo.lock"
+            lock.write_text(
+                '[[package]]\nname = "emoji"\nversion = "1.0.0"\n'
+                f'source = "{source_id}"\nchecksum = "{hashlib.sha256(crate).hexdigest()}"\n'
+            )
+            package = {"name": "emoji", "version": "1.0.0", "source": source_id,
+                       "license": "MIT", "manifest_path": str(source / "Cargo.toml")}
+            identity = f"emoji@1.0.0 ({source_id})"
+            key = ("emoji", "1.0.0")
+            fetch = upstream(["Cargo.toml", "src/lib.rs"])
+            with patch.dict("os.environ", {"CARGO_HOME": str(cargo_home)}):
+                with self.assertRaisesRegex(RuntimeError, "no licence text found"):
+                    notices.new_registry_row(identity, package, lock, fetch=fetch)
+                row = notices.new_registry_row(identity, package, lock, canonical={key: None}, fetch=fetch)
+                (reference,) = row["notice_references"]
+                self.assertEqual(row["license_material"], "canonical-license-text")
+                self.assertEqual(reference["source"]["copyright_line"], line)
+                self.assertEqual(reference["source"]["copyright_source"], "none stated")
+                _, expected = notices.compose_canonical_licence_text("MIT", line)
+                self.assertEqual(notices.source_text(reference, package), expected)
+                self.assertEqual(reference["sha256"], notices.digest(expected))
+
+                stated = ("README.md line 3", "Copyright (c) 2017 A. Author")
+                row = notices.new_registry_row(identity, package, lock, canonical={key: stated}, fetch=fetch)
+                text = notices.source_text(row["notice_references"][0], package)
+                self.assertIn(b"\n\nCopyright (c) 2017 A. Author\n\n", text)
+
+                with self.assertRaisesRegex(RuntimeError, "upstream holds licence material"):
+                    notices.new_registry_row(identity, package, lock, canonical={key: None},
+                                             fetch=upstream(["Cargo.toml", "docs/MIT-LICENSE.txt"]))
+                tampered = json.loads(json.dumps(reference))
+                tampered["source"]["copyright_line"] = "Copyright (c) someone else"
+                with self.assertRaisesRegex(RuntimeError, "digest mismatch"):
+                    notices.source_text(tampered, package)
+                tampered = json.loads(json.dumps(reference))
+                tampered["source"]["template_sha256"] = "0" * 64
+                with self.assertRaisesRegex(RuntimeError, "does not match its package"):
+                    notices.source_text(tampered, package)
 
     def test_independent_closure_uses_helper_manifest_and_rejects_path_dependencies(self):
         with tempfile.TemporaryDirectory() as temporary:
