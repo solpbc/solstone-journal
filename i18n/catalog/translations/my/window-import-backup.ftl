@@ -160,7 +160,7 @@ journal.window.backup.copy.action.labels.save.retention = သိမ်းထာ�
 
 journal.window.backup.copy.action.labels.start = စတင်
 
-journal.window.backup.copy.action.labels.teardown = အရန်သိမ်းခြင်း ပိတ်ပြီး အရန်မိတ္တူ အပြီးဖျက်
+journal.window.backup.copy.action.labels.teardown = အရန်သိမ်းခြင်း ပိတ်ပြီး အရန်မိတ္တူ ဖျက်
 
 journal.window.backup.copy.action.labels.try.again = ထပ်စမ်းပါ
 
@@ -302,9 +302,9 @@ journal.window.backup.copy.key.save.key = ပြန်ရယူကီး သိ�
 
 journal.window.backup.copy.key.theft.honesty = ပြန်ရယူကီးရထားသူတိုင်း အရန်မိတ္တူတစ်ခုလုံးကို ဖတ်နိုင်သည်။ ပင်မစကားဝှက်ကဲ့သို့ သိမ်းပါ။
 
-journal.window.backup.copy.management.destructive.action = အရန်သိမ်းခြင်း ပိတ်ပြီး အရန်မိတ္တူ အပြီးဖျက်
+journal.window.backup.copy.management.destructive.action = အရန်သိမ်းခြင်း ပိတ်ပြီး အရန်မိတ္တူ ဖျက်
 
-journal.window.backup.copy.management.destructive.caption = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။
+journal.window.backup.copy.management.destructive.caption = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။
 
 journal.window.backup.copy.management.pause.caption = ပြန်စသည်အထိ အရန်သိမ်းခြင်း၊ နမူနာရွေးစစ်ခြင်း၊ ရှင်းလင်းခြင်းနှင့် မီဒီယာ ရွှေ့သိမ်းခြင်း ရပ်မည်။ အရန်မိတ္တူ၊ ကီးများနှင့် မှတ်တမ်း မပြောင်းပါ။
 
@@ -368,11 +368,11 @@ journal.window.backup.copy.management.status.labels.setup = ပြန်ရယ�
 
 journal.window.backup.copy.management.teardown.cancel.action = အရန်မိတ္တူ ဆက်သိမ်းထား
 
-journal.window.backup.copy.management.teardown.confirm.action = အရန်မိတ္တူ အပြီးဖျက်
+journal.window.backup.copy.management.teardown.confirm.action = အရန်မိတ္တူ ဖျက်
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = အရန်မိတ္တူကို ဆက်၍ အပြီးဖျက်
+journal.window.backup.copy.management.teardown.confirm.action.anyway = အရန်မိတ္တူကို ဆက်၍ ဖျက်
 
-journal.window.backup.copy.management.teardown.confirm.prompt = အတည်ပြုရန် erase ဟု ရိုက်ပါ။
+journal.window.backup.copy.management.teardown.confirm.prompt = အတည်ပြုရန် delete ဟု ရိုက်ပါ။
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
 
@@ -380,9 +380,9 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ကုဒ
 
 journal.window.backup.copy.management.teardown.gate.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
+journal.window.backup.copy.management.teardown.gate.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
 
-journal.window.backup.copy.management.teardown.hosted.done = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို အပြီးဖျက်ထားသည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဝန်ဆောင်မှုစာမျက်နှာတွင် စီမံပါ။
+journal.window.backup.copy.management.teardown.hosted.done = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်ထားသည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဝန်ဆောင်မှုစာမျက်နှာတွင် စီမံပါ။
 
 journal.window.backup.copy.management.teardown.restore.first.action = မူရင်းအဟောင်းများ ဦးစွာ ပြန်ယူ
 
