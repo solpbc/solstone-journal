@@ -3570,7 +3570,7 @@ mod tests {
 
     #[tokio::test]
     async fn folder_bound_stream_splits_real_pdfs_and_notes_with_internal_rules_and_h2s() {
-        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         solstone_core_facets::create_facet(root, "work", "Work", "", "#2E6F9E", "", None).unwrap();
         seed_folder_config(
@@ -3769,7 +3769,7 @@ mod tests {
 
     #[tokio::test]
     async fn deletion_markers_private_photos_future_days_and_symlinks_are_excluded() {
-        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         fs::create_dir_all(root.join("config")).unwrap();
         // Owner zone America/Denver (UTC-7 in Dec): 2026-12-02T03:00:00Z is still 2026-12-01 local!
@@ -3843,8 +3843,9 @@ mod tests {
 
         // Also seed a symlink segment escaping the journal root on Unix.
         #[cfg(unix)]
+        let outside = tempfile::tempdir().unwrap();
+        #[cfg(unix)]
         {
-            let outside = tempfile::TempDir::new_in("/var/tmp").unwrap();
             fs::write(
                 outside.path().join(DOCUMENT_TRANSCRIPT_FILE),
                 "# Escaped\n\nSecret\n",
@@ -3853,67 +3854,68 @@ mod tests {
             let sym_parent = root.join("chronicle/20261201/import.document");
             fs::create_dir_all(&sym_parent).unwrap();
             std::os::unix::fs::symlink(outside.path(), sym_parent.join("140000_300")).unwrap();
+        }
 
-            let (status, body) = get_json(
-                root,
-                "/app/items/api/list",
-                Some(AccessBasis::Localhost),
-                Some(fixed_now),
-            )
-            .await;
-            assert_eq!(status, StatusCode::OK);
-            assert_eq!(body["total_all"], 1);
-            assert_eq!(body["kind"], "photos");
-            let items = body["items"].as_array().unwrap();
-            assert_eq!(items.len(), 1);
-            assert_eq!(items[0]["filename"], "kept.jpg");
-            assert!(
-                !items[0]["media_url"]
-                    .as_str()
-                    .unwrap()
-                    .contains(LIBRARY_PHOTO_RAW)
-            );
-            // Standalone photo segment omits /image tab suffix.
-            assert_eq!(
-                items[0]["day_href"],
-                "/app/transcripts/20261201?stream=phone_photos#130000_300"
-            );
+        let (status, body) = get_json(
+            root,
+            "/app/items/api/list",
+            Some(AccessBasis::Localhost),
+            Some(fixed_now),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["total_all"], 1);
+        assert_eq!(body["kind"], "photos");
+        let items = body["items"].as_array().unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["filename"], "kept.jpg");
+        assert!(
+            !items[0]["media_url"]
+                .as_str()
+                .unwrap()
+                .contains(LIBRARY_PHOTO_RAW)
+        );
+        // Standalone photo segment omits /image tab suffix.
+        assert_eq!(
+            items[0]["day_href"],
+            "/app/transcripts/20261201?stream=phone_photos#130000_300"
+        );
 
-            // Direct item reads on excluded segments return 404.
-            for hidden_id in [
-                "20261201|import.document|100000_300|doc:0",
-                "20261201|import.document|110000_300|doc:0",
-                "20261201|import.document|140000_300|doc:0",
-                "20261202|import.document|090000_300|doc:0",
-                "20261201|phone_photos|120000_300|img:visible.jpg",
-            ] {
-                let (st, _) = get_json(
-                    root,
-                    &format!(
-                        "/app/items/api/item?id={}",
-                        percent_encode_query_value(hidden_id)
-                    ),
-                    Some(AccessBasis::Localhost),
-                    Some(fixed_now),
-                )
-                .await;
-                assert_eq!(st, StatusCode::NOT_FOUND, "must hide {hidden_id}");
-            }
-            // Internal library_photo.jpg rejected at syntax validation as 400.
+        // Direct item reads on excluded segments return 404.
+        for hidden_id in [
+            "20261201|import.document|100000_300|doc:0",
+            "20261201|import.document|110000_300|doc:0",
+            #[cfg(unix)]
+            "20261201|import.document|140000_300|doc:0",
+            "20261202|import.document|090000_300|doc:0",
+            "20261201|phone_photos|120000_300|img:visible.jpg",
+        ] {
             let (st, _) = get_json(
                 root,
-                "/app/items/api/item?id=20261201%7Cphone_photos%7C130000_300%7Cimg%3Alibrary_photo.jpg",
+                &format!(
+                    "/app/items/api/item?id={}",
+                    percent_encode_query_value(hidden_id)
+                ),
                 Some(AccessBasis::Localhost),
                 Some(fixed_now),
             )
             .await;
-            assert_eq!(st, StatusCode::BAD_REQUEST);
+            assert_eq!(st, StatusCode::NOT_FOUND, "must hide {hidden_id}");
         }
+        // Internal library_photo.jpg rejected at syntax validation as 400.
+        let (st, _) = get_json(
+            root,
+            "/app/items/api/item?id=20261201%7Cphone_photos%7C130000_300%7Cimg%3Alibrary_photo.jpg",
+            Some(AccessBasis::Localhost),
+            Some(fixed_now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
     }
 
     #[tokio::test]
     async fn default_stream_granola_multistream_import_and_email_preview_work() {
-        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let now: jiff::Timestamp = "2026-12-02T12:00:00Z".parse().unwrap();
 
@@ -4051,7 +4053,7 @@ mod tests {
 
     #[tokio::test]
     async fn access_validation_partial_failure_and_truncation_behave_honestly() {
-        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let now: jiff::Timestamp = "2026-12-02T12:00:00Z".parse().unwrap();
 

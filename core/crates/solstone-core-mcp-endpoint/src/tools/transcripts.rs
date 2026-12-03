@@ -41,6 +41,7 @@ pub(crate) struct ValidatedListTranscripts {
     pub(crate) kind: Option<String>,
     pub(crate) speaker: Option<String>,
     pub(crate) summary: bool,
+    pub(crate) group_by_speaker: bool,
 }
 
 use solstone_core_observe_audio::{MAX_CLIP_DURATION_MS, MIN_CLIP_DURATION_MS};
@@ -124,6 +125,7 @@ struct ListParams {
     speaker: Option<String>,
     #[serde(default)]
     summary: bool,
+    group_by: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -194,7 +196,12 @@ pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListTrans
     let params = params.cloned().unwrap_or_else(|| serde_json::json!({}));
     let params =
         serde_json::from_value::<ListParams>(params).map_err(|_| ToolError::InvalidInput)?;
-    if params.summary
+    let group_by_speaker = match params.group_by.as_deref() {
+        None => false,
+        Some("speaker") if !params.summary => true,
+        _ => return Err(ToolError::InvalidInput),
+    };
+    if (params.summary || group_by_speaker)
         && (params.limit.is_some()
             || params.cursor.is_some()
             || params.time_from.is_some()
@@ -233,6 +240,25 @@ pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListTrans
         || matches!((&day_from, &day_to), (Some(from), Some(to)) if to < from)
     {
         return Err(ToolError::ActivityDayArguments);
+    }
+    if group_by_speaker && normalized_day.is_none() {
+        use solstone_core_home::weekly::week_day;
+        let from = day_from
+            .as_deref()
+            .and_then(week_day)
+            .ok_or(ToolError::InvalidInput)?;
+        let to = day_to
+            .as_deref()
+            .and_then(week_day)
+            .ok_or(ToolError::InvalidInput)?;
+        if from
+            .until(to)
+            .map_err(|_| ToolError::InvalidInput)?
+            .get_days()
+            >= super::week::MAX_RANGE_DAYS as i32
+        {
+            return Err(ToolError::InvalidInput);
+        }
     }
     if params.entry_kind.is_some()
         && (params.source.is_none()
@@ -274,6 +300,7 @@ pub(crate) fn validate_list(params: Option<&Value>) -> Result<ValidatedListTrans
         kind: params.entry_kind,
         speaker: params.speaker,
         summary: params.summary,
+        group_by_speaker,
     })
 }
 

@@ -47,7 +47,7 @@ pub(crate) enum WeekQuery {
 pub(crate) struct ValidatedGetWeek {
     pub(crate) query: WeekQuery,
     pub(crate) include: BTreeSet<AdmittedCategory>,
-    /// A compact date-range series: `include` is exactly `body` or `places`.
+    /// A compact date-range projection for body, places, or entities.
     pub(crate) compact: bool,
 }
 
@@ -142,8 +142,13 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedGetWeek, ToolE
         .collect::<Result<_, _>>()?;
     let compact_kind_ok = include.len() == 1
         && (include.contains(&AdmittedCategory::Body)
-            || include.contains(&AdmittedCategory::Places));
+            || include.contains(&AdmittedCategory::Places)
+            || include.contains(&AdmittedCategory::Entities));
     if params.compact && (!compact_kind_ok || day_from.is_none() || day_to.is_none()) {
+        return Err(ToolError::InvalidInput);
+    }
+
+    if params.compact && include.contains(&AdmittedCategory::Entities) && cursor.is_some() {
         return Err(ToolError::InvalidInput);
     }
 
@@ -1503,6 +1508,97 @@ pub(crate) fn project_range_with_limits(
     )
 }
 
+fn compact_people(
+    journal: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    from: &str,
+    requested_end: &str,
+    visible_end: Option<&str>,
+    max_bytes: usize,
+) -> Result<WeekRead, ToolError> {
+    let mut value = json!({"range":{"start":from,"end":visible_end.unwrap_or(requested_end)},"next_cursor":null});
+    for kind in [AdmittedCategory::Entities, AdmittedCategory::Facets] {
+        if !snapshot.categories.contains(&kind) {
+            value["unavailable_kind"] = json!(category_token(&kind));
+            return Ok(WeekRead {
+                value,
+                count: 0,
+                targets: vec![],
+            });
+        }
+    }
+    let Some(to) = visible_end else {
+        value["people"] = json!([]);
+        value["co_occurrence"] = json!([]);
+        return Ok(WeekRead {
+            value,
+            count: 0,
+            targets: Vec::new(),
+        });
+    };
+    let facets = available_facets(journal, snapshot)
+        .map_err(|_| ToolError::FileUnreadable)?
+        .into_iter()
+        .map(|(id, dir, _)| (id, dir))
+        .collect::<Vec<_>>();
+    let mut summary = crate::people_view::build_people_range_summary(
+        journal,
+        principal,
+        snapshot,
+        &facets,
+        from,
+        to,
+        &crate::people_view::OwnerIdentity::load(journal),
+        &mut BTreeMap::new(),
+    )?;
+    // Budget the envelope with both flags before allocating space to ranked rows.
+    value["people"] = json!([]);
+    value["co_occurrence"] = json!([]);
+    value["people_truncated"] = json!(true);
+    value["co_occurrence_truncated"] = json!(true);
+    let mut remaining = max_bytes.saturating_sub(value.to_string().len());
+    let length = summary
+        .people
+        .iter()
+        .take_while(|row| super::take_json_row(row, &mut remaining))
+        .count();
+    summary.people_truncated |= length < summary.people.len();
+    summary.people.truncate(length);
+    let ids: BTreeSet<_> = summary
+        .people
+        .iter()
+        .filter_map(|p| p["id"].as_str())
+        .collect();
+    let initial_edges = summary.co_occurrence.len();
+    summary.co_occurrence.retain(|edge| {
+        ["a", "b"]
+            .iter()
+            .all(|key| edge[*key].as_str().is_some_and(|id| ids.contains(id)))
+    });
+    let edges = summary
+        .co_occurrence
+        .iter()
+        .take_while(|row| super::take_json_row(row, &mut remaining))
+        .count();
+    summary.co_occurrence_truncated |= edges < initial_edges;
+    summary.co_occurrence.truncate(edges);
+    value["people"] = Value::Array(summary.people);
+    value["co_occurrence"] = Value::Array(summary.co_occurrence);
+    let object = value.as_object_mut().expect("roster is an object");
+    if !summary.people_truncated {
+        object.remove("people_truncated");
+    }
+    if !summary.co_occurrence_truncated {
+        object.remove("co_occurrence_truncated");
+    }
+    Ok(WeekRead {
+        value,
+        count: length,
+        targets: summary.targets,
+    })
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn project_range(
     journal: &Path,
@@ -1561,6 +1657,18 @@ pub(crate) fn project_range(
 
     let owner_zone = solstone_core_journal_config::owner_zone(journal);
     let today = jiff::Timestamp::now().to_zoned_datetime(owner_zone).date();
+    if compact && include.contains(&AdmittedCategory::Entities) {
+        let end = solstone_core_time::day_key(end_date.min(today));
+        return compact_people(
+            journal,
+            principal,
+            snapshot,
+            day_from,
+            day_to,
+            (start_date <= today).then_some(end.as_str()),
+            max_bytes,
+        );
+    }
     if start_date > today {
         return Ok(WeekRead {
             value: json!({
@@ -4719,6 +4827,33 @@ mod tests {
         )
         .unwrap();
 
+        let compact = super::compact_people(
+            root.path(),
+            principal,
+            &snapshot,
+            "20250309",
+            "20250311",
+            Some("20250311"),
+            2200,
+        )
+        .unwrap();
+        let compact = compact.value;
+        assert!(compact.to_string().len() <= 2200);
+        assert!(compact.get("days").is_none());
+        assert_eq!(compact["people_truncated"], true);
+        assert_eq!(compact["co_occurrence_truncated"], true);
+        let ids: BTreeSet<_> = compact["people"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["id"].as_str().unwrap())
+            .collect();
+        for edge in compact["co_occurrence"].as_array().unwrap() {
+            for field in ["a", "b"] {
+                assert!(ids.contains(edge[field].as_str().unwrap()));
+            }
+        }
+
         // Day 20250309: Owner excluded, Alice + Bob present (count 2).
         let d09 = &p1.value["days"][0]["summary"]["entities"];
         assert_eq!(d09["count"], 2);
@@ -4874,6 +5009,9 @@ mod tests {
             json!({"day_from": "20250309", "day_to": "20250309", "include": ["entities"]}),
         )
         .unwrap();
+        let unavailable = probe(root.path(),json!({"day_from":"20250309","day_to":"20250311","include":["entities"],"compact":true})).unwrap();
+        assert_eq!(unavailable["unavailable_kind"], "entities");
+        assert!(unavailable.get("people").is_none());
         assert!(no_ent.get("people").is_none());
         assert!(no_ent.get("co_occurrence").is_none());
         assert!(no_ent["days"][0]["summary"]["entities"]["note"].is_string());

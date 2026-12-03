@@ -23730,6 +23730,19 @@ fn list_activities_native_activity_type_filtering_and_compact_projection() {
     );
 }
 
+fn ordinary_activity_link(journal: &tempfile::TempDir, day: &str, title: &str) -> String {
+    let rows = probe(journal, "list_activities", json!({"day":day})).unwrap();
+    rows["activities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["title"] == title)
+        .expect("matching activity")["link"]
+        .as_str()
+        .expect("activity link")
+        .to_owned()
+}
+
 #[test]
 fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     let journal = base_activity_journal();
@@ -23874,6 +23887,10 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
         "{mf}"
     );
 
+    let meeting_link = ordinary_activity_link(&journal, "20260115", "Planning sync");
+    let photo_link = ordinary_activity_link(&journal, "20260210", "Snow photo");
+    let mail_link = ordinary_activity_link(&journal, "20260210", "Reply to Carol");
+
     // 2. Group by person without roles defaults to attendee + heard; total still counts each distinct activity once.
     let by_person = probe(
         &journal,
@@ -23889,8 +23906,8 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(
         by_person["groups"],
         json!([
-            {"person": "Alice", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
-            {"person": "Bob", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115"},
+            {"person": "Alice", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115", "link": meeting_link},
+            {"person": "Bob", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 600, "days": 1, "first_day": "20260115", "last_day": "20260115", "link": meeting_link},
         ]),
         "{by_person}"
     );
@@ -23905,7 +23922,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     assert_eq!(by_photo["roles"], json!(["in_photo"]));
     assert_eq!(
         by_photo["groups"],
-        json!([{"person": "Alice", "count": 1, "start_time_count": 1, "timed_count": 0, "duration_sec": 0, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
+        json!([{"person": "Alice", "count": 1, "start_time_count": 1, "timed_count": 0, "duration_sec": 0, "days": 1, "first_day": "20260210", "last_day": "20260210", "link": photo_link}])
     );
 
     let by_corr = probe(
@@ -23916,7 +23933,7 @@ fn list_activities_group_by_rollup_boundaries_and_zero_duration() {
     .unwrap();
     assert_eq!(
         by_corr["groups"],
-        json!([{"person": "Carol", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210"}])
+        json!([{"person": "Carol", "count": 1, "start_time_count": 1, "timed_count": 1, "duration_sec": 180, "days": 1, "first_day": "20260210", "last_day": "20260210", "link": mail_link}])
     );
 
     // 4. Solo day with group_by: ["person"] emits empty groups with truthful people-empty note, non-zero total.
@@ -24060,6 +24077,9 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
         }),
     );
 
+    let dinner = ordinary_activity_link(&journal, "20260205", "Dinner");
+    let walk = ordinary_activity_link(&journal, "20260125", "Design walk");
+
     // 1. group_by: ["person"] tracks first_day, last_day, and distinct days across months.
     let by_person = probe(
         &journal,
@@ -24078,7 +24098,8 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "duration_sec": 3000,
                 "days": 3,
                 "first_day": "20260110",
-                "last_day": "20260205"
+                "last_day": "20260205",
+                "link": dinner
             },
             {
                 "person": "Bob",
@@ -24088,7 +24109,8 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "duration_sec": 900,
                 "days": 1,
                 "first_day": "20260125",
-                "last_day": "20260125"
+                "last_day": "20260125",
+                "link": walk
             }
         ]),
         "{by_person}"
@@ -24113,7 +24135,8 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "duration_sec": 1800,
                 "days": 2,
                 "first_day": "20260110",
-                "last_day": "20260125"
+                "last_day": "20260125",
+                "link": walk
             },
             {
                 "person": "Alice",
@@ -24124,7 +24147,8 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "duration_sec": 1200,
                 "days": 1,
                 "first_day": "20260205",
-                "last_day": "20260205"
+                "last_day": "20260205",
+                "link": dinner
             },
             {
                 "person": "Bob",
@@ -24135,7 +24159,8 @@ fn list_activities_group_by_emits_first_day_last_day_and_distinct_days() {
                 "duration_sec": 900,
                 "days": 1,
                 "first_day": "20260125",
-                "last_day": "20260125"
+                "last_day": "20260125",
+                "link": walk
             }
         ]),
         "{by_person_month}"
