@@ -1,0 +1,21 @@
+{
+  "description": "Blog export import and review.",
+  "context": "Shown when choosing or reviewing a blog export for the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "317ad6ac41bd383f1a4d92e2d533bda7de7fd5f8260664afa59f58acff1a3834",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

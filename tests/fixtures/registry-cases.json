@@ -685,6 +685,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/import.old_blogs/120000_60/note_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.old_blogs/*/note_transcript.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/import.apple_journal/120000_60/note_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.apple_journal/*/note_transcript.md",
     "condition": "Path"

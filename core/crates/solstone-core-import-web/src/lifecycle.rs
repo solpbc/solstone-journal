@@ -1259,7 +1259,13 @@ pub(crate) fn stage_verified_upload_file(
         .get("source_hint")
         .and_then(Value::as_str)
         .filter(|s| !s.trim().is_empty());
+    // Someone choosing the blog card may bring a full Takeout ZIP. Start
+    // review with Blogger selected and leave the other product switch available.
+    let via_blog_card = selected == Some("old_blogs")
+        && solstone_core_import_sources::takeout::Archive::open(&stage_target)
+            .is_ok_and(|mut zip| solstone_core_import_sources::old_blogs::claims_blogger(&mut zip));
     let bulk_source = match selected {
+        Some("old_blogs") if via_blog_card => Some("google_takeout"),
         None | Some("quick") => crate::bulk::detect(&stage_target),
         Some(name) if crate::bulk::supported(Some(name)) => Some(name),
         _ => None,
@@ -1379,6 +1385,12 @@ pub(crate) fn stage_verified_upload_file(
         if let Some(source) = bulk_source {
             metadata.insert("source_hint".into(), json!(source));
             metadata.insert("confirmation_required".into(), json!(true));
+            if via_blog_card {
+                metadata.insert(
+                    "bulk_selection".into(),
+                    json!({"product":"no", "blog_product":"yes"}),
+                );
+            }
         } else if source_hint(&metadata).is_none() && infer_apple {
             metadata.insert("source_hint".to_owned(), json!(APPLE_SOURCE));
             metadata.insert("source_inference".to_owned(), json!(APPLE_SOURCE));
@@ -6003,6 +6015,40 @@ mod tests {
             multipart_upload_bytes(client_item_id, "export.zip", "application/zip", bytes);
         body.extend_from_slice(&upload);
         (boundary.to_owned(), body)
+    }
+
+    #[tokio::test]
+    async fn old_blogs_card_routes_a_blogger_takeout_to_product_review() {
+        let root = TempDir::new().unwrap();
+        let xml=br#"<feed xmlns="http://www.w3.org/2005/Atom" xmlns:b="http://schemas.google.com/blogger/2018"><id>diary</id><entry><id>1</id><b:type>POST</b:type><published>2010-01-01T00:00:00Z</published><content>first entry</content></entry></feed>"#;
+        let zip = make_zip_bytes("Takeout/Blogger/Blogs/diary/feed.atom", xml);
+        let (boundary, upload) =
+            multipart_upload_bytes("blog-upload", "takeout.zip", "application/zip", &zip);
+        let mut body=format!("--{boundary}\r\nContent-Disposition: form-data; name=\"source_hint\"\r\n\r\nold_blogs\r\n").into_bytes();
+        body.extend(upload);
+        let response = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, reply) = response_json(response).await;
+        assert_eq!(status, StatusCode::OK, "{reply}");
+        let id = reply["timestamp"].as_str().unwrap();
+        let meta = read_import_metadata(root.path(), id).unwrap();
+        assert_eq!(meta["source_hint"], "google_takeout");
+        assert_eq!(meta["confirmation_required"], true);
+        assert_eq!(
+            meta["bulk_selection"],
+            json!({"product":"no","blog_product":"yes"})
+        );
+        assert!(!root.path().join("chronicle").exists());
     }
 
     #[tokio::test]

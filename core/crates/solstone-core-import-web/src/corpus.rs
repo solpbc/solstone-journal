@@ -346,6 +346,7 @@ pub(crate) mod tests {
             "evernote",
             "google_takeout",
             "apple_journal",
+            "old_blogs",
             "quick",
         ];
         assert_eq!(body["total"], expected.len());

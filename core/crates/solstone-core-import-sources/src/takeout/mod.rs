@@ -158,7 +158,7 @@ pub fn claims_path(path: &Path) -> bool {
     let Ok(mut archive) = Archive::open(path) else {
         return false;
     };
-    keep::claims(&mut archive)
+    keep::claims(&mut archive) || crate::old_blogs::claims_blogger(&mut archive)
 }
 
 /// Only names in the export are passed to a handler; there is no filesystem join.

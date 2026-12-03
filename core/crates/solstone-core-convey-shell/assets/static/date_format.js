@@ -144,6 +144,7 @@
     obsidian: 'journal.window.shared.date.format.import.obsidian',
     evernote: 'Evernote',
     apple_notes: 'Apple Notes',
+    old_blogs: 'old blogs',
     apple_journal: 'Apple Journal',
   };
 

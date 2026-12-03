@@ -1828,6 +1828,22 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
+  await test('each blog export guide opens independently of choosing a file', async () => {
+    const blog = { name: 'old_blogs', display_name: 'old blogs', description: 'posts', input_type: 'file', has_guide: false, accept: '.xml,.atom,.csv,.zip' };
+    const p = await bootList('/app/import/', {
+      'GET /app/import/api/sources': () => ({ items: [blog] }),
+    });
+    const links = p.qa('.import-blog-guides a');
+    assert.deepStrictEqual(links.map(a => a.textContent), ['WordPress', 'Blogger', 'Tumblr', 'LiveJournal', 'Dreamwidth']);
+    const slugs = ['export-your-wordpress-blog', 'export-your-blogger-blog', 'export-your-tumblr-blog', 'export-your-livejournal', 'export-your-dreamwidth-journal'];
+    for (const [index, link] of links.entries()) {
+      assert.strictEqual(link.getAttribute('href'), 'https://support.solstone.app/kb/' + slugs[index]);
+      assert.strictEqual(link.closest('[data-import-source]'), null);
+      assert.strictEqual(link.getAttribute('target'), '_blank');
+    }
+    assert.ok(p.q('button[data-import-source="old_blogs"]'));
+  });
+
   await test("a facet answer: the pressed one busy and its pair held while out, no second answer, then the facet's select", async () => {
     const strava = { name: 'strava', display_name: 'Strava', description: 'workouts', has_guide: false, input_type: 'file', accept: '.zip' };
     const facet = { offer: { state: 'ask_new', facet: 'fitness' }, facets: [{ name: 'fitness', title: 'fitness' }],

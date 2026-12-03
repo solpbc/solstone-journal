@@ -514,6 +514,7 @@ impl DashboardImportItem {
             | ("import.image", Kind::Screen | Kind::Photos, _) => "imported",
             ("import.obsidian", Kind::Notes, _) => "obsidian",
             ("import.evernote", Kind::Notes, _) => "evernote",
+            ("import.old_blogs", Kind::Notes, _) => "old_blogs",
             ("import.apple_notes", Kind::Notes, _) => "apple_notes",
             ("import.google_keep", Kind::Notes, _) => "google_keep",
             ("import.apple_journal", Kind::Notes, _) => "apple_journal",
@@ -622,7 +623,9 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
     use AdmittedCategory as C;
     Some(match manifest["source_type"].as_str()? {
         "apple_health" | "oura" | "garmin" | "strava" => C::Body,
-        "obsidian" | "evernote" | "apple_notes" | "apple_journal" | "kindle" => C::Notes,
+        "obsidian" | "evernote" | "old_blogs" | "apple_notes" | "apple_journal" | "kindle" => {
+            C::Notes
+        }
         "document" => C::Documents,
         "ics" => C::Calendar,
         "image" => C::Photos,
@@ -744,6 +747,12 @@ mod tests {
                 "note_transcript.md",
                 AdmittedCategory::Notes,
                 "apple_notes",
+            ),
+            (
+                "import.old_blogs",
+                "note_transcript.md",
+                AdmittedCategory::Notes,
+                "old_blogs",
             ),
             (
                 "import.apple_journal",

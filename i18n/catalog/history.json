@@ -110635,6 +110635,42 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.source.blog.description",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e626c6f672e6465736372697074696f6e",
+      "namespace": "journal.window.import.source.blog",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.blog.name",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e626c6f672e6e616d65",
+      "namespace": "journal.window.import.source.blog",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.blog.upload.prompt",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e626c6f672e75706c6f61642e70726f6d7074",
+      "namespace": "journal.window.import.source.blog.upload",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.source.chatgpt.description",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e636861746770742e6465736372697074696f6e",
       "namespace": "journal.window.import.source.chatgpt",

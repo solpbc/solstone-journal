@@ -181,6 +181,16 @@ const SOURCES: &[SourceMetadata] = &[
         accept: ".zip",
     },
     SourceMetadata {
+        name: "old_blogs",
+        display_name: "journal.window.import.source.blog.name",
+        icon: "book-open",
+        description: "journal.window.import.source.blog.description",
+        input_type: "file",
+        upload_prompt: "journal.window.import.source.blog.upload.prompt",
+        has_guide: false,
+        accept: ".xml,.atom,.csv,.zip",
+    },
+    SourceMetadata {
         name: "quick",
         display_name: "journal.window.import.source.quick.name",
         icon: "zap",

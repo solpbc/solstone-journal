@@ -215,7 +215,14 @@ pub fn reimport_brings_back(journal: &Path, manifest: &Path) -> bool {
     let source = source_of(journal, id);
     if !matches!(
         source.as_str(),
-        "ics" | "chatgpt" | "claude" | "gemini" | "evernote" | "apple_notes" | "apple_journal"
+        "ics"
+            | "chatgpt"
+            | "claude"
+            | "gemini"
+            | "evernote"
+            | "apple_notes"
+            | "apple_journal"
+            | "old_blogs"
     ) {
         return false;
     }

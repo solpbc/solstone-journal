@@ -84,6 +84,22 @@ pub(crate) fn run_with_seams(
     if dispatch.source == RegistrySource::GoogleTakeout {
         return bulk_product::dispatch_products(dispatch, journal, seams, bulk_product::takeout);
     }
+    if dispatch.source == RegistrySource::OldBlogs {
+        return bulk_product::dispatch_products(dispatch, journal, seams, |dispatch, journal| {
+            let zone = solstone_core_journal_config::owner_zone(journal);
+            let today = jiff::Timestamp::now()
+                .to_zoned_datetime(zone.clone())
+                .date();
+            solstone_core_import_sources::old_blogs::plan_standalone(
+                &dispatch.media,
+                journal,
+                &dispatch.bulk_selection,
+                &zone,
+                today,
+            )
+            .map_err(|error| error.to_string())
+        });
+    }
     if dispatch.dry_run {
         if dispatch.source == RegistrySource::Evernote {
             return (
@@ -128,6 +144,7 @@ pub(crate) fn run_with_seams(
         RegistrySource::AppleNotes => run_apple_notes(dispatch, journal, &mut selected, seams),
         RegistrySource::AppleJournal => run_apple_journal(dispatch, journal, &mut selected, seams),
         RegistrySource::GoogleTakeout => unreachable!("handled by reviewed dispatch"),
+        RegistrySource::OldBlogs => unreachable!("handled by reviewed blog dispatch"),
         RegistrySource::AppleHealth | RegistrySource::Oura => {
             unreachable!("resolver preempts body")
         }
@@ -3331,7 +3348,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
             };
             run_with_seams(dispatch, journal, &seams)
         }
-        RegistrySource::Image | RegistrySource::GoogleTakeout => {
+        RegistrySource::Image | RegistrySource::GoogleTakeout | RegistrySource::OldBlogs => {
             let pdf = solstone_core_import_sources::NullPdfWorker;
             let model = solstone_core_import_sources::NullDocumentModelClient;
             let image = image::SystemWireClient;
@@ -3369,6 +3386,10 @@ mod evernote_run_tests;
 #[cfg(test)]
 #[path = "apple_notes_run_tests.rs"]
 mod apple_notes_run_tests;
+
+#[cfg(test)]
+#[path = "old_blogs_run_tests.rs"]
+mod old_blogs_run_tests;
 
 #[cfg(test)]
 #[path = "apple_journal_run_tests.rs"]

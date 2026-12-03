@@ -27,7 +27,8 @@
       "strava",
       "evernote",
       "apple_notes",
-      "apple_journal"
+      "apple_journal",
+      "old_blogs"
     ],
     "why_it_matters": "six importers claim *.zip, so insertion order decides which one receives an owner's archive. A hash-ordered native registry routes zips nondeterministically.",
     "patterns_claimed_by_more_than_one": {
@@ -115,6 +116,10 @@
     ],
     [
       "apple_journal",
+      "native"
+    ],
+    [
+      "old_blogs",
       "native"
     ]
   ],
@@ -235,6 +240,17 @@
         "*.zip"
       ],
       "description": "entries from an Apple Journal export"
+    },
+    {
+      "name": "old_blogs",
+      "display_name": "old blogs",
+      "file_patterns": [
+        "*.xml",
+        "*.atom",
+        "*.csv",
+        "*.zip"
+      ],
+      "description": "bring posts and comments from an old blog into your journal"
     }
   ],
   "syncable_registry_ordered": [

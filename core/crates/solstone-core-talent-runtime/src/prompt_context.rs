@@ -537,6 +537,7 @@ fn stream_content_description(
             "import.obsidian" => return "an imported note from Obsidian".to_owned(),
             "import.evernote" => return "an imported note from Evernote".to_owned(),
             "import.apple_notes" => return "an imported note from Apple Notes".to_owned(),
+            "import.old_blogs" => return "imported blog writing".to_owned(),
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
             "import.kindle" => return "imported Kindle reading highlights".to_owned(),
@@ -633,6 +634,7 @@ fn stream_import_guidance(
             "import.obsidian"
             | "import.evernote"
             | "import.apple_notes"
+            | "import.old_blogs"
             | "import.apple_journal" => {
                 return concat!(
                     "## Content Guidance\n\n",

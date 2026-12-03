@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can bring old posts from WordPress, Blogger, Tumblr, LiveJournal and Dreamwidth into your journal on their original blog dates. if your export includes comments, you can choose whether to bring them along. before you import, you can see how many days it covers and about how many thoughts it adds. each blog name on the import card opens a guide to getting your export.
 - bring Google Keep notes and checklists into your journal from a Takeout ZIP. see how many days your notes span and about how many thoughts they’ll take.
 
 - if thinking runs on your own endpoint, you can now set the sampling the journal sends it under `providers.local.sampling` in your journal's config: `top_p`, `top_k`, `min_p`, `presence_penalty` and `presence_context_size`. nothing changes until you set it, and the bundled model and confidential processing keep their own sampling. the provider docs list the values the bundled Qwen model uses, and the extra setting MLX servers may need.

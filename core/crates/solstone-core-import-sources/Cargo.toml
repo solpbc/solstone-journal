@@ -31,6 +31,7 @@ path = "tests/source_planning_contracts.rs"
 unsafe_code = "deny"
 
 [dependencies]
+html2text.workspace = true
 pulldown-cmark.workspace = true
 percent-encoding = "2.3"
 unicode-normalization.workspace = true

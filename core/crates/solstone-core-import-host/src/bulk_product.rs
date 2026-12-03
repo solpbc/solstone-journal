@@ -28,6 +28,9 @@ use std::{
     time::Duration,
 };
 
+#[path = "blog_original.rs"]
+mod blog_original;
+
 type Outcome<T> = Result<T, String>;
 fn message(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -61,7 +64,21 @@ pub(super) fn takeout(
             .map_err(message)?,
         );
     }
-    let others = takeout::other_products(&archive, &["Keep"]);
+    let mut supported = vec!["Keep"];
+    if solstone_core_import_sources::old_blogs::claims_blogger(&mut archive) {
+        supported.push("Blogger");
+        plans.push(
+            solstone_core_import_sources::old_blogs::plan_blogger_group(
+                &mut archive,
+                journal,
+                &dispatch.bulk_selection,
+                &zone,
+                today,
+            )
+            .map_err(message)?,
+        );
+    }
+    let others = takeout::other_products(&archive, &supported);
     if !others.is_empty() {
         if others.contains("Calendar") {
             container.lines.push(keep_plan::copy("calendar"));
@@ -149,6 +166,7 @@ fn speech_input(path: &Path) -> Outcome<PathBuf> {
     Ok(out)
 }
 struct Review {
+    keep_container: bool,
     size: Value,
     placements: BTreeSet<Recording>,
     // Keep each verified file in a private directory until the transaction has been prepared.
@@ -276,7 +294,6 @@ fn review(
     value["entries"] = json!(entries);
     value["bulk_choices"] = json!(choices);
     value["review_lines"] = json!(lines);
-    value["ready"] = json!(available && any && plans.iter().all(|p| p.ready));
     if available {
         value["estimated_thoughts"] = json!(work.estimated_thoughts());
     }
@@ -289,6 +306,14 @@ fn review(
     } else {
         false
     };
+    let needs_original = if keep_container {
+        let hash = solstone_core_import::hash_source(&d.media).map_err(message)?;
+        !blog_original::already_kept(journal, hash.as_str())?
+    } else {
+        false
+    };
+    let retention_only = needs_original && plans.iter().any(|p| p.skipped > 0);
+    value["ready"] = json!(available && (any || retention_only) && plans.iter().all(|p| p.ready));
     let thinking = solstone_core_import::size::thinking_settings(journal)?;
     value["plan_digest"] = json!(format!(
         "{:x}",
@@ -299,6 +324,7 @@ fn review(
                 extra,
                 available,
                 keep_container,
+                needs_original,
                 thinking.digest,
                 &omitted
             ))
@@ -306,6 +332,7 @@ fn review(
         )
     ));
     Ok(Review {
+        keep_container,
         size: value,
         placements: size.recordings,
         inputs,
@@ -814,6 +841,11 @@ fn prepare(
     lines.insert(0, keep_plan::detail("added", &format!("{entries}")));
     if !retained.is_empty() {
         lines.push(keep_plan::detail("retained", &retained.len().to_string()));
+    }
+    if review.keep_container {
+        lines.push(solstone_core_cli_copy::text(
+            "journal.cli.importer.blog.kept",
+        ));
     }
     let summary = lines.join("\n");
     put(&receipt_dir.join("finish.txt"), summary.as_bytes())?;

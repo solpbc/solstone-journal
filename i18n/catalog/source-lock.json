@@ -331965,6 +331965,27 @@
       ]
     },
     {
+      "id": "journal.window.import.source.blog.description",
+      "source": "47956c4707209f1d41a93c3a12f0df5d4aef6a9447378c369c82765509a6afc8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.source.blog.name",
+      "source": "b42dfde5d28be7306760f0b6ca4c836105545a295ebdd4a013e7d1cdabaae7a3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.import.source.blog.upload.prompt",
+      "source": "a5e750338b78e1296953961ddda2dccf23db223c3d64df2ece239e17585e00c5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.import.source.chatgpt.description",
       "source": "80303875c64c72c53552487290e398c026a33b0b15794cbfff5e0c011587fd08",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

@@ -2166,6 +2166,7 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
             | "import.evernote"
             | "import.apple_notes"
             | "import.google_keep"
+            | "import.old_blogs"
             | "import.apple_journal"
             | "import.kindle"
             | "import.quick"
@@ -2918,6 +2919,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
         "import.obsidian" => "Obsidian".to_owned(),
         "import.evernote" => "Evernote".to_owned(),
         "import.apple_notes" => "Apple Notes".to_owned(),
+        "import.old_blogs" => "old blogs".to_owned(),
         "import.apple_journal" => "Apple Journal".to_owned(),
         "import.kindle" => "Kindle".to_owned(),
         "import.plaud" => "Plaud".to_owned(),

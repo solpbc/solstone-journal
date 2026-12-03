@@ -105,6 +105,12 @@ pub const IMPORTERS: &[ImporterRow] = &[
         file_patterns: &["AppleJournalEntries/", "*.zip"],
         description: "entries from an Apple Journal export",
     },
+    ImporterRow {
+        name: "old_blogs",
+        display_name: "old blogs",
+        file_patterns: &["*.xml", "*.atom", "*.csv", "*.zip"],
+        description: "bring posts and comments from an old blog into your journal",
+    },
 ];
 
 const BACKENDS: &[&str] = &["plaud", "oura", "granola", "garmin", "email"];
@@ -318,6 +324,7 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "strava" => Some("journal.cli.importer.list.desc.strava"),
         "evernote" => Some("journal.cli.importer.list.desc.evernote"),
         "google_takeout" => Some("journal.cli.importer.keep.description"),
+        "old_blogs" => Some("journal.cli.importer.blog.description"),
         "apple_journal" => Some("journal.cli.importer.list.desc.apple.journal"),
         _ => None,
     }

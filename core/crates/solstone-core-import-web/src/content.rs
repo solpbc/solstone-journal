@@ -509,6 +509,13 @@ pub(crate) async fn list(
                 summary.remove("body");
                 summary.remove("keep");
             }
+            if item.get("blog_text").is_some()
+                && let Some(summary) = item.as_object_mut()
+            {
+                summary.remove("entry");
+                summary.remove("blog_text");
+                summary.remove("media_digests");
+            }
             project_manifest_item(&mut item, locale);
             item
         })
@@ -858,9 +865,12 @@ fn read_item_content(
                 ),
             ));
         }
-        if stream_name == "import.google_keep"
-            && let Some(body) = item.get("body").and_then(Value::as_str)
-        {
+        let individual = match stream_name.as_str() {
+            "import.google_keep" => item.get("body"),
+            "import.old_blogs" => item.get("blog_text"),
+            _ => None,
+        };
+        if let Some(body) = individual.and_then(Value::as_str) {
             let transcript = contained_file(root, &directory.join("note_transcript.md"))?;
             if transcript.is_file() {
                 content.push(json!({"type":"markdown","content":body}));
@@ -904,6 +914,23 @@ fn read_item_content(
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    #[test]
+    fn old_blogs_detail_shows_only_the_selected_post_in_a_shared_window() {
+        let root = tempdir().unwrap();
+        let dir = root
+            .path()
+            .join("chronicle/20060402/import.old_blogs/120000_300");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("note_transcript.md"), "first post and second post").unwrap();
+        let item = json!({"blog_text":"first post","segments":[
+            {"day":"20060402","stream":"import.old_blogs","key":"120000_300"}
+        ]});
+        assert_eq!(
+            read_item_content(root.path(), "google_takeout", &item, ENGLISH).unwrap(),
+            vec![json!({"type":"markdown","content":"first post"})]
+        );
+    }
 
     #[cfg(feature = "full-tests")]
     #[test]
