@@ -972,9 +972,9 @@ journal.window.settings.facet.mute.toast.unmute = म्यूट हटाए�
 
 journal.window.settings.facet.receipt.erase.date = अगर इसे वापस नहीं पाया, तो { $erase_day } को पूरी तरह मिट जाएगा।
 
-journal.window.settings.facet.receipt.erase.failed = वह पहलू मिटाया नहीं जा सका
+journal.window.settings.facet.receipt.erase.failed = वह पहलू पूरी तरह मिटाया नहीं जा सका
 
-journal.window.settings.facet.receipt.erased = आपके जर्नल से पहलू मिटा दिया गया
+journal.window.settings.facet.receipt.erased = आपके जर्नल से पहलू पूरी तरह मिटा दिया गया
 
 journal.window.settings.facet.receipt.recover.failed = वह पहलू वापस नहीं लाया जा सका
 
@@ -986,7 +986,7 @@ journal.window.settings.facet.unmute.name = म्यूट हटाएँ:{ $s
 
 journal.window.settings.facets.detail.backups.must.be.true.or.false = backups का मान true या false होना चाहिए
 
-journal.window.settings.facets.detail.consent.is.required = सहमति ज़रूरी है
+journal.window.settings.facets.detail.consent.is.required = consent देना ज़रूरी है
 
 journal.window.settings.facets.detail.consent.must.be.boolean = consent का मान बूलियन होना चाहिए
 
@@ -1156,7 +1156,7 @@ journal.window.settings.garmin.expiring.on = आपकी { $garmin } की व
 
 journal.window.settings.garmin.expiring.soon = आपकी { $garmin } की व्यक्तिगत API कुंजी की अवधि जल्द खत्म होगी। सिंक रुकने से पहले { $link } पर नई कुंजी बनाएँ और नीचे "नई कुंजी इस्तेमाल करें" चुनें।
 
-journal.window.settings.garmin.facet.one.time.note = यह चुनाव एक बार होता है। इससे Garmin के आगे आने वाले शरीर से जुड़े डेटा और शरीर से जुड़े अन्य इंपोर्ट का डिफ़ॉल्ट पहलू तय होता है। बाद में इसे सेटिंग में बदल नहीं सकते। कोई पहलू न चुनने पर नया डेटा सिर्फ़ खोज और शरीर वाले पेज में दिखेगा। वह गतिविधियों या किसी पहलू तक सीमित एजेंटों को नहीं मिलेगा।
+journal.window.settings.garmin.facet.one.time.note = यह एक बार का विकल्प है। इससे Garmin के आगे आने वाले शरीर के डेटा और शरीर के अन्य इंपोर्ट का डिफ़ॉल्ट पहलू तय होता है। बाद में इसे सेटिंग्स में बदल नहीं सकते। कोई पहलू न चुनने पर शरीर का नया डेटा सिर्फ़ खोज और शरीर वाले पेज में दिखेगा। वह गतिविधियों या किसी पहलू तक सीमित एजेंटों को नहीं मिलेगा।
 
 journal.window.settings.garmin.facet.use.named = "{ $facet }" पहलू इस्तेमाल करें
 
@@ -1254,7 +1254,7 @@ journal.window.settings.garmin.run.deletefailed = आपका जर्नल �
 
 journal.window.settings.garmin.run.deleteheld = उस सिंक को अभी ट्रैश में नहीं भेज सके। चल रही जाँच या हटाने का काम पूरा होने पर फिर कोशिश करें।
 
-journal.window.settings.garmin.run.invalidrequest = उस सिंक को ट्रैश में नहीं भेज सके। फिर लोड करें और दोबारा कोशिश करें।
+journal.window.settings.garmin.run.invalidrequest = उस सिंक को ट्रैश में नहीं भेज सके। फिर लोड करें और फिर कोशिश करें।
 
 journal.window.settings.garmin.run.notfound = { $slot1 } का वह सिंक आपके जर्नल में नहीं है।
 
@@ -1482,7 +1482,7 @@ journal.window.settings.logs.class.chronicle.task.log = रोज़ के क�
 
 journal.window.settings.logs.class.cogitate.history = विश्लेषण का कैश
 
-journal.window.settings.logs.class.config.actions = सेटिंग में बदलाव के लॉग
+journal.window.settings.logs.class.config.actions = सेटिंग्स में बदलाव के लॉग
 
 journal.window.settings.logs.class.facet = पहलू की गतिविधि के लॉग
 
@@ -1522,7 +1522,7 @@ journal.window.settings.logs.fold.summary = पुराने लॉग के 
 
 journal.window.settings.logs.no.deletions = कुछ नहीं मिटाया गया
 
-journal.window.settings.logs.preview = प्रीव्यू देखें
+journal.window.settings.logs.preview = प्रीव्यू
 
 journal.window.settings.logs.preview.file.and.directory.count =
     { $quantity ->
@@ -1590,7 +1590,7 @@ journal.window.settings.option.label.facets = पहलू
 
 journal.window.settings.option.label.guide = गाइड
 
-journal.window.settings.option.label.high = ऊँचा
+journal.window.settings.option.label.high = उच्च
 
 journal.window.settings.option.label.journal.default = जर्नल की डिफ़ॉल्ट सेटिंग
 
