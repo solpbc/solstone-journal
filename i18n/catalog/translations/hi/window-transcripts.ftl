@@ -1250,7 +1250,7 @@ journal.window.health.storage.privacy.save.failed = आपका विकल्
 
 journal.window.health.storage.privacy.unavailable = आपके जर्नल के फ़ोल्डर की निजता जाँची नहीं जा सकी।
 
-journal.window.health.storage.privacy.warning = इस कंप्यूटर के दूसरे खातों से आपका जर्नल पढ़ पाना संभव हो सकता है। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखें या किसी ऐसी ड्राइव पर ले जाएँ जो फ़ोल्डर निजी रखती हो।
+journal.window.health.storage.privacy.warning = इस कंप्यूटर के दूसरे खातों से आपका जर्नल पढ़ पाना संभव हो सकता है। इस ड्राइव पर इसका फ़ोल्डर निजी नहीं बनाया जा सका। इसे इसी ड्राइव पर रखा जा सकता है या किसी ऐसी ड्राइव पर ले जाया जा सकता है जो फ़ोल्डर निजी रखती हो।
 
 journal.window.health.talent.names.entities.detection.entity.detection = इकाइयों की पहचान
 
@@ -1266,7 +1266,7 @@ journal.window.health.thinking.brain.checked = { $lane }, जाँच: { $age }
 
 journal.window.health.thinking.brain.reason = { $lane }: { $reason }
 
-journal.window.health.thinking.check.progress.runs = बार चला: { $completed } / { $total }
+journal.window.health.thinking.check.progress.runs = रन: { $completed } / { $total }
 
 journal.window.health.thinking.check.progress.segments = खंड: { $completed } / { $total }
 
@@ -1276,8 +1276,8 @@ journal.window.health.thinking.last.run.finished = आखिरी बार प
 
 journal.window.health.thinking.recent.errors =
     { $quantity ->
-        [one] हाल की { $count } गड़बड़ी
-       *[other] हाल की { $count } गड़बड़ियाँ
+        [one] हाल की { $count } त्रुटि
+       *[other] हाल की { $count } त्रुटियाँ
     }
 
 journal.window.health.thinking.tokens.today =
@@ -1316,7 +1316,7 @@ journal.window.health.visible.text.clear = साफ़ करें
 
 journal.window.health.visible.text.clock.skew = घड़ियों के समय में अंतर
 
-journal.window.health.visible.text.couldn.t.check.thinking.errors.today = आज की विश्लेषण गड़बड़ियाँ जाँची नहीं जा सकीं।
+journal.window.health.visible.text.couldn.t.check.thinking.errors.today = आज की विश्लेषण त्रुटियाँ जाँची नहीं जा सकीं।
 
 journal.window.health.visible.text.default = डिफ़ॉल्ट
 
@@ -1324,9 +1324,9 @@ journal.window.health.visible.text.dismiss = बंद करें
 
 journal.window.health.visible.text.error = त्रुटि
 
-journal.window.health.visible.text.error.today = आज की गड़बड़ी
+journal.window.health.visible.text.error.today = आज की त्रुटि
 
-journal.window.health.visible.text.errors.today = आज की गड़बड़ियाँ
+journal.window.health.visible.text.errors.today = आज की त्रुटियाँ
 
 journal.window.health.visible.text.everything.is.idle = सभी काम निष्क्रिय हैं
 
@@ -1346,11 +1346,11 @@ journal.window.health.visible.text.log.file = लॉग फ़ाइल
 
 journal.window.health.visible.text.log.updates.may.be.delayed = लॉग के अपडेट में देर हो सकती है
 
-journal.window.health.visible.text.no.matching.recent.errors.yet = हाल की कोई मेल खाती गड़बड़ी अभी नहीं मिली।
+journal.window.health.visible.text.no.matching.recent.errors.yet = हाल की कोई मेल खाती त्रुटि अभी नहीं मिली।
 
-journal.window.health.visible.text.no.recent.errors = हाल की कोई गड़बड़ी नहीं
+journal.window.health.visible.text.no.recent.errors = हाल की कोई त्रुटि नहीं
 
-journal.window.health.visible.text.no.recent.errors.variant2 = हाल की कोई गड़बड़ी नहीं है।
+journal.window.health.visible.text.no.recent.errors.variant2 = हाल की कोई त्रुटि नहीं है।
 
 journal.window.health.visible.text.none.since.this.journal.started = इस जर्नल के शुरू होने के बाद से कोई नहीं।
 
@@ -1370,7 +1370,7 @@ journal.window.health.visible.text.queued.work.status.is.unavailable = कता
 
 journal.window.health.visible.text.queues = कतारें
 
-journal.window.health.visible.text.recent.errors = हाल की गड़बड़ियाँ
+journal.window.health.visible.text.recent.errors = हाल की त्रुटियाँ
 
 journal.window.health.visible.text.retry = फिर कोशिश करें
 
@@ -1384,7 +1384,7 @@ journal.window.health.visible.text.run.id = रन ID
 
 journal.window.health.visible.text.running = चल रहा है
 
-journal.window.health.visible.text.saving.your.choice = आपकी पसंद सहेजी जा रही है…
+journal.window.health.visible.text.saving.your.choice = आपका विकल्प सहेजा जा रहा है…
 
 journal.window.health.visible.text.scene.analysis = दृश्य का विश्लेषण
 
@@ -1454,7 +1454,7 @@ journal.window.health.visible.text.warning = चेतावनी
 
 journal.window.health.visible.text.what.s.going.into.your.journal = आपके जर्नल में क्या आ रहा है
 
-journal.window.health.visible.text.your.choice.could.not.be.saved = आपकी पसंद सहेजी नहीं जा सकी। फिर कोशिश करें।
+journal.window.health.visible.text.your.choice.could.not.be.saved = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
 journal.window.health.visible.text.your.choice.could.not.be.saved.variant2 = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
@@ -1470,14 +1470,14 @@ journal.window.health.vitals.health.accessible = सिस्टम की स�
 
 journal.window.health.vitals.heartbeat.stopped =
     { $quantity ->
-        [one] { $warning_start }चल रहे { $count } जर्नल से नियमित सूचना मिलनी बंद हुई:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
-       *[other] { $warning_start }चल रहे { $count } जर्नल से नियमित सूचना मिलनी बंद हुई:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+        [one] { $warning_start }{ $count } जर्नल रन से नियमित सूचना मिलनी बंद हुई:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
+       *[other] { $warning_start }{ $count } जर्नल रन से नियमित सूचना मिलनी बंद हुई:{ $warning_end }{ $runs_start } { $run_names }{ $runs_end }
     }
 
 journal.window.health.vitals.heartbeat.warning =
     { $quantity ->
-        [one] चेतावनी, चल रहे 1 जर्नल से नियमित सूचना मिलनी बंद हुई
-       *[other] चेतावनी, चल रहे { $count } जर्नल से नियमित सूचना मिलनी बंद हुई
+        [one] चेतावनी, 1 जर्नल रन से नियमित सूचना मिलनी बंद हुई
+       *[other] चेतावनी, { $count } जर्नल रन से नियमित सूचना मिलनी बंद हुई
     }
 
 journal.window.health.vitals.queues.accessible = कतारें: { $status }
@@ -1486,13 +1486,13 @@ journal.window.health.vitals.schedules.accessible = शेड्यूल: { $st
 
 journal.window.health.vitals.schedules.count =
     { $quantity ->
-        [one] { $count } तय हैं
+        [one] { $count } तय है
        *[other] { $count } तय हैं
     }
 
 journal.window.health.vitals.service.active = { $service }: सक्रिय
 
-journal.window.health.vitals.service.crashed = { $service }: अचानक बंद हुआ
+journal.window.health.vitals.service.crashed = { $service }: क्रैश हो गया
 
 journal.window.health.vitals.service.retrying = { $service }: फिर कोशिश जारी है (फिर कोशिश जारी है)
 
@@ -1540,7 +1540,7 @@ journal.window.health.window.explanation.analysis.has.failed.repeatedly = वि
 
 journal.window.health.window.explanation.choose.a.model.in.thinking.before = यह काम चलाने से पहले विश्लेषण पेज पर मॉडल चुनें।
 
-journal.window.health.window.explanation.error.services.need.attention = गड़बड़ी, सेवाओं पर ध्यान देने की ज़रूरत है
+journal.window.health.window.explanation.error.services.need.attention = त्रुटि, सेवाओं पर ध्यान देने की ज़रूरत है
 
 journal.window.health.window.explanation.in.under.a.minute = एक मिनट से कम में
 
@@ -1548,7 +1548,7 @@ journal.window.health.window.explanation.last.added.from.future = आखिर�
 
 journal.window.health.window.explanation.last.seen.from.future = आखिरी बार दिखने का समय भविष्य का है
 
-journal.window.health.window.explanation.network.error.loading.log.file = लॉग फ़ाइल लोड करते समय नेटवर्क में गड़बड़ी हुई
+journal.window.health.window.explanation.network.error.loading.log.file = लॉग फ़ाइल लोड करते समय नेटवर्क में त्रुटि हुई
 
 journal.window.health.window.explanation.no.finished.search.check.yet = खोज की कोई जाँच अभी पूरी नहीं हुई
 
@@ -1582,7 +1582,7 @@ journal.window.health.window.explanation.your.requests.and.yesterday = आपक
 
 journal.window.health.work.allow.confirm.body.counted =
     { $recording_quantity ->
-        [one] इससे { $recordings } पुराने खंड और { $output_quantity ->
+        [one] इससे { $recordings } पुराना खंड और { $output_quantity ->
             [one] दिन का { $day_outputs } लिखा हुआ विवरण
            *[other] दिन के { $day_outputs } लिखे हुए विवरण
         } आपके चुने हुए मॉडल से प्रोसेस होंगे। आपका प्रदाता इसके लिए अतिरिक्त शुल्क ले सकता है। आज का काम पहले होगा। आपसे फिर नहीं पूछा जाएगा।
@@ -1604,8 +1604,8 @@ journal.window.health.work.backfill.pause = रोकें
 
 journal.window.health.work.backfill.paused =
     { $quantity ->
-        [one] { $total } में से { $done } आइटम के बाद रुका है। हाल के दिनों का काम जारी है।
-       *[other] { $total } में से { $done } आइटम के बाद रुका है। हाल के दिनों का काम जारी है।
+        [one] { $total } में से { $done } आइटम पर रुका है। हाल के दिनों का काम जारी है।
+       *[other] { $total } में से { $done } आइटम पर रुका है। हाल के दिनों का काम जारी है।
     }
 
 journal.window.health.work.backfill.paused.empty = रुका है। हाल के दिनों का काम जारी है।
@@ -1900,7 +1900,7 @@ journal.window.speakers.button.label.show.sentences.and.details = वाक्�
 
 journal.window.speakers.cli.owner.candidate.guidance = अगर यह आपकी आवाज़ है, तो इस सुझाव की पुष्टि करें।
 
-journal.window.speakers.cli.suggest.candidate.pair = सुझाई गई वक्ताओं की जोड़ी: समानता { $similarity } ({ $source_intervals } बनाम { $target_intervals } दर्ज समयावधियाँ)
+journal.window.speakers.cli.suggest.candidate.pair = वक्ताओं की संभावित जोड़ी: समानता { $similarity } ({ $source_intervals } बनाम { $target_intervals } दर्ज समयावधियाँ)
 
 journal.window.speakers.cli.suggest.empty = वक्ताओं को व्यवस्थित करने के कोई सुझाव नहीं मिले।
 
@@ -1994,7 +1994,7 @@ journal.window.speakers.copy.overview.card.segments.label = खंड
 
 journal.window.speakers.copy.overview.card.streams.prefix = डेटा स्ट्रीम
 
-journal.window.speakers.copy.overview.cohesion.labels.item1 = पहचान सीख रहा है
+journal.window.speakers.copy.overview.cohesion.labels.item1 = पहचान सीखी जा रही है
 
 journal.window.speakers.copy.overview.cohesion.labels.item2 = शुरुआती
 
@@ -2060,7 +2060,7 @@ journal.window.speakers.copy.overview.quality.missing.label = खंड जि�
 
 journal.window.speakers.copy.overview.quality.prebootstrap = आपकी आवाज़ की पहचान अभी सीखी जा रही है
 
-journal.window.speakers.copy.overview.quality.skipped.label = अभी के लिए अलग रखी गई
+journal.window.speakers.copy.overview.quality.skipped.label = अभी के लिए अलग रखे गए
 
 journal.window.speakers.copy.overview.quality.teaching.zero = हाल में सिखाने से कोई बदलाव नहीं हुआ
 
