@@ -36,7 +36,7 @@ mod tests {
 
     impl Journal {
         fn new(config: Option<&[u8]>) -> Self {
-            let dir = tempfile::TempDir::new_in("/var/tmp").expect("temporary journal creates");
+            let dir = tempfile::tempdir().expect("temporary journal creates");
             if let Some(config) = config {
                 fs::create_dir(dir.path().join("config")).expect("config directory creates");
                 fs::write(dir.path().join("config/journal.json"), config)

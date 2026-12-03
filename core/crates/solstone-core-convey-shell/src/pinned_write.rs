@@ -227,7 +227,7 @@ mod tests {
 
     impl Journal {
         fn new(body: &[u8]) -> Self {
-            let dir = tempfile::TempDir::new_in("/var/tmp").expect("journal root");
+            let dir = tempfile::tempdir().expect("journal root");
             fs::create_dir(dir.path().join("config")).expect("config directory");
             fs::write(dir.path().join("config/journal.json"), body).expect("journal config");
             Self(dir)
