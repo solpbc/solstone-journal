@@ -27,7 +27,7 @@ use tokio::{
     time::timeout,
 };
 use tokio_tungstenite::{
-    MaybeTlsStream, WebSocketStream, connect_async_with_config,
+    MaybeTlsStream, WebSocketStream, connect_async_tls_with_config,
     tungstenite::{
         Message,
         client::IntoClientRequest,
@@ -494,7 +494,12 @@ fn authenticated_request(
 }
 
 async fn connect(request: Request<()>) -> Result<RelayStream, PairWindowClientError> {
-    let dial = connect_async_with_config(request, Some(unbounded_config()), false);
+    let dial = connect_async_tls_with_config(
+        request,
+        Some(unbounded_config()),
+        false,
+        Some(crate::relay_websocket::relay_tls_connector()),
+    );
     match timeout(PAIR_WINDOW_DIAL_TIMEOUT, dial).await {
         Err(_) => Err(PairWindowClientError::TimedOut),
         Ok(Ok((socket, _))) => Ok(socket),

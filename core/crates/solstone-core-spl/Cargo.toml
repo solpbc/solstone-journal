@@ -10,6 +10,9 @@ license.workspace = true
 publish = false
 
 [dependencies]
+rustls.workspace = true
+webpki-roots.workspace = true
+solstone-core-https.workspace = true
 bytes = { workspace = true }
 futures-util = { version = "0.3.33", default-features = false, features = ["sink", "std"] }
 log = { workspace = true }
@@ -26,7 +29,7 @@ thiserror = { workspace = true }
 time = { version = "0.3.54", features = ["parsing", "formatting"] }
 tokio = { workspace = true, features = ["io-util", "rt", "rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
 tokio-tungstenite = { version = "0.26.2", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [features]
 test-hooks = [

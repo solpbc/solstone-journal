@@ -31,6 +31,7 @@ path = "tests/import_text.rs"
 unsafe_code = "deny"
 
 [dependencies]
+solstone-core-https.workspace = true
 solstone-core-entity.workspace = true
 jiff.workspace = true
 log.workspace = true
@@ -67,7 +68,7 @@ solstone-core-time.workspace = true
 tokio = { workspace = true, features = ["macros", "rt", "time"] }
 
 tempfile = "3.24.0"
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [dev-dependencies]
 solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }

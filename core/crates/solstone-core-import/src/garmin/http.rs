@@ -71,7 +71,7 @@ impl LiveGarminHttp {
         timeout: Duration,
         pace: Duration,
     ) -> Self {
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .max_redirects(0)
             .timeout_global(Some(timeout))

@@ -22,7 +22,7 @@ impl LiveApi {
         Self::build(None, key)
     }
     fn build(root: Option<std::path::PathBuf>, key: String) -> Self {
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .max_redirects(0)
             // A key check waits for the owner, so it gives up sooner than a sync.

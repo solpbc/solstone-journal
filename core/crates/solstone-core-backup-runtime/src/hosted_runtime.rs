@@ -112,12 +112,13 @@ impl HttpTransport for UreqHttpTransport {
             }
         };
         remaining()?;
+        let agent = solstone_core_https::agent_config().build().new_agent();
         let response = match request.method.as_str() {
             "POST" | "PUT" => {
                 let mut builder = if request.method == "POST" {
-                    ureq::post(&request.url)
+                    agent.post(&request.url)
                 } else {
-                    ureq::put(&request.url)
+                    agent.put(&request.url)
                 };
                 for (name, value) in &request.headers {
                     builder = builder.header(name, value);
@@ -130,7 +131,7 @@ impl HttpTransport for UreqHttpTransport {
                     .send(&request.body)
             }
             _ => {
-                let mut builder = ureq::get(&request.url);
+                let mut builder = agent.get(&request.url);
                 for (name, value) in &request.headers {
                     builder = builder.header(name, value);
                 }

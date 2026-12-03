@@ -80,7 +80,7 @@ tokio = { workspace = true, features = [
     "io-util",
     "sync",
 ] }
-tokio-rustls = { version = "0.26.4", default-features = false, features = ["ring"] }
+tokio-rustls = { version = "0.26.4", default-features = false, features = ["aws_lc_rs"] }
 ureq = { workspace = true, optional = true }
 x509-parser = { version = "0.16.0", optional = true }
 

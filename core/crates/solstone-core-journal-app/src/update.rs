@@ -71,7 +71,9 @@ pub(crate) struct FirstPartyFeed {
 pub(crate) fn request_without_redirects(
     url: &str,
 ) -> Result<ureq::http::Response<ureq::Body>, Error> {
-    let response = ureq::agent()
+    let response = solstone_core_https::agent_config()
+        .build()
+        .new_agent()
         .get(url)
         .config()
         .max_redirects(0)

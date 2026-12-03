@@ -30,7 +30,7 @@ pub enum RelayAccessError {
 }
 
 pub(crate) fn build_isolated_ureq_agent(timeout: Duration) -> ureq::Agent {
-    let config = ureq::Agent::config_builder()
+    let config = solstone_core_https::agent_config()
         .http_status_as_error(false)
         .max_redirects(0)
         .proxy(None)

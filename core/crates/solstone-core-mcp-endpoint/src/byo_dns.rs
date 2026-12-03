@@ -221,6 +221,7 @@ pub static TEST_VERDICT_OVERRIDE: std::sync::RwLock<Option<(DnsVerdict, Vec<Stri
 
 #[cfg(all(test, feature = "test-hooks"))]
 pub struct ByoTestSeam {
+    pub negotiated_ssh_kex: std::sync::Mutex<Option<russh::kex::Name>>,
     pub tick_hold: std::sync::atomic::AtomicBool,
     pub tick_notify: tokio::sync::Notify,
     pub outside_check_addr_override: std::sync::RwLock<Option<std::net::SocketAddr>>,
@@ -240,6 +241,7 @@ pub struct ByoTestSeam {
 
 #[cfg(all(test, feature = "test-hooks"))]
 pub static BYO_TEST_SEAM: ByoTestSeam = ByoTestSeam {
+    negotiated_ssh_kex: std::sync::Mutex::new(None),
     tick_hold: std::sync::atomic::AtomicBool::new(false),
     tick_notify: tokio::sync::Notify::const_new(),
     outside_check_addr_override: std::sync::RwLock::new(None),

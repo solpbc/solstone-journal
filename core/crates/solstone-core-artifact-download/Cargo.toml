@@ -17,6 +17,7 @@ runtime-fetch-test = ["solstone-core-assets/runtime-fetch-test"]
 full-tests = []
 
 [dependencies]
+solstone-core-https.workspace = true
 log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -24,7 +25,7 @@ sha2.workspace = true
 solstone-core-assets.workspace = true
 solstone-core-journal-io.workspace = true
 thiserror.workspace = true
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [dev-dependencies]
 tempfile = "3.24.0"

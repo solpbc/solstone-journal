@@ -350,7 +350,7 @@ fn loopback_browser_sign_in_flow() {
     let callback_handle = thread::spawn(move || {
         thread::sleep(Duration::from_millis(50));
         let ureq_agent = ureq::Agent::new_with_config(
-            ureq::Agent::config_builder()
+            solstone_core_https::agent_config()
                 .http_status_as_error(false)
                 .build(),
         );

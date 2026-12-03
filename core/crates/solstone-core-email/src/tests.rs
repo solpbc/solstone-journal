@@ -124,10 +124,10 @@ impl MockServerConfig {
     }
 }
 
-fn serve_mock_imap(stream: ChannelStream, cfg: MockServerConfig) -> Vec<String> {
+fn serve_mock_imap<S: Read + Write>(stream: S, cfg: MockServerConfig) -> Vec<String> {
     let mut reader = BufReader::new(stream);
     let mut commands = Vec::new();
-    let send = |r: &mut BufReader<ChannelStream>, s: &[u8]| {
+    let send = |r: &mut BufReader<S>, s: &[u8]| {
         let _ = r.get_mut().write_all(s);
         let _ = r.get_mut().flush();
     };
@@ -555,6 +555,58 @@ fn now_ts() -> Timestamp {
 
 fn denver_tz() -> TimeZone {
     TimeZone::get("America/Denver").unwrap()
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod network_tests {
+    use super::*;
+
+    #[test]
+    fn imap_connect_authenticates_over_hybrid_and_classical_tls() {
+        use rustls::pki_types::PrivatePkcs8KeyDer;
+        use std::net::TcpListener;
+        use std::sync::Arc;
+        use std::time::Duration;
+
+        let identity = rcgen::generate_simple_self_signed(vec!["127.0.0.1".into()]).unwrap();
+        for group in [
+            rustls::NamedGroup::X25519MLKEM768,
+            rustls::NamedGroup::X25519,
+        ] {
+            let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+            if group == rustls::NamedGroup::X25519 {
+                provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+            }
+            let key = PrivatePkcs8KeyDer::from(identity.key_pair.serialize_der());
+            let server = rustls::ServerConfig::builder_with_provider(Arc::new(provider))
+                .with_protocol_versions(&[&rustls::version::TLS13])
+                .unwrap()
+                .with_no_client_auth()
+                .with_single_cert(vec![identity.cert.der().clone()], key.into())
+                .unwrap();
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let mock = mock_server(Vec::new());
+            let mut cfg =
+                store::ImapConnectionConfig::gmail(&mock.expected_user, &mock.expected_pass)
+                    .unwrap();
+            cfg.host = "127.0.0.1".into();
+            cfg.port = listener.local_addr().unwrap().port();
+            cfg.ca_cert_pem = Some(identity.cert.pem());
+            let worker = thread::spawn(move || {
+                let (socket, _) = listener.accept().unwrap();
+                socket
+                    .set_read_timeout(Some(Duration::from_secs(10)))
+                    .unwrap();
+                let conn = rustls::ServerConnection::new(Arc::new(server)).unwrap();
+                let mut tls = rustls::StreamOwned::new(conn, socket);
+                let commands = serve_mock_imap(&mut tls, mock);
+                assert!(commands.iter().any(|command| command.contains("LOGIN")));
+                tls.conn.negotiated_key_exchange_group().unwrap().name()
+            });
+            drop(ImapClient::connect_config(&cfg).unwrap());
+            assert_eq!(worker.join().unwrap(), group);
+        }
+    }
 }
 
 #[test]

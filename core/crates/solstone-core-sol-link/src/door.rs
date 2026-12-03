@@ -219,7 +219,7 @@ pub fn build_device_door_server_config(
     client_ca: CertificateDer<'static>,
     authorization: watch::Receiver<DeviceDoorAuthorization>,
 ) -> Result<Arc<ServerConfig>, DeviceDoorConfigError> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let mut roots = RootCertStore::empty();
     roots
         .add(client_ca)
@@ -442,7 +442,7 @@ mod tests {
         roots.add(ca).unwrap();
         rustls::server::WebPkiClientVerifier::builder_with_provider(
             Arc::new(roots),
-            Arc::new(rustls::crypto::ring::default_provider()),
+            Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
         )
         .build()
         .unwrap()
@@ -595,7 +595,7 @@ mod tests {
                 &client_certificate,
             )])),
         ));
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let server_config = Arc::new(
             ServerConfig::builder_with_provider(provider.clone())
                 .with_protocol_versions(&[version])
