@@ -198,7 +198,7 @@ journal.windows.mark.placeholder.words = သင့်·ဂျာနယ်
 
 journal.windows.mark.unavailable.name = ဂျာနယ်အမှတ်အသား၊ ယခု မရနိုင်ပါ
 
-journal.windows.mark.unavailable.words = အမှတ်အသား·မရနိုင်ပါ
+journal.windows.mark.unavailable.words = အမှတ်အသား·မရနိုင်
 
 journal.windows.models.downloading = ဒေါင်းလုဒ်လုပ်နေသည်…
 
