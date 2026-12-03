@@ -22,7 +22,7 @@ journal.window.local.access.link.expired = यह लिंक पहले इ�
 
 journal.window.local.access.save.failed = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
-journal.window.local.access.unavailable = इस चुनाव के लिए इस कंप्यूटर पर आपके जर्नल का निजी कनेक्शन चाहिए, जो अभी नहीं चल रहा है। उसके चलने तक स्थानीय पहुँच खुली रहेगी।
+journal.window.local.access.unavailable = इस विकल्प के लिए इस कंप्यूटर पर आपके जर्नल का निजी कनेक्शन चाहिए, जो अभी नहीं चल रहा है। उसके चलने तक स्थानीय पहुँच खुली रहेगी।
 
 journal.window.not.found.detail = माँगा गया URL सर्वर पर नहीं मिला। अगर आपने URL खुद लिखा था, तो उसकी वर्तनी जाँचें और फिर कोशिश करें।
 
@@ -292,8 +292,8 @@ journal.window.settings.clues.appearance.bridge.empty = अभी इस पह�
 
 journal.window.settings.clues.appearance.bridge.listed =
     { $quantity ->
-        [one] पल रखते समय आपका जर्नल इस विवरण और इस पहलू से 1 नाम को संकेत के तौर पर पढ़ता है।
-       *[other] पल रखते समय आपका जर्नल इस विवरण और इस पहलू से { $count } नामों को संकेत के तौर पर पढ़ता है।
+        [one] पलों को पहलुओं में रखते समय आपका जर्नल इस विवरण और इस पहलू से 1 नाम को संकेत के तौर पर पढ़ता है।
+       *[other] पलों को पहलुओं में रखते समय आपका जर्नल इस विवरण और इस पहलू से { $count } नामों को संकेत के तौर पर पढ़ता है।
     }
 
 journal.window.settings.clues.appearance.bridge.review = संकेतों की समीक्षा करें
@@ -484,7 +484,7 @@ journal.window.settings.clues.rules.mute = किसी पहलू में �
 
 journal.window.settings.clues.rules.order = क्रम: पहले उस पहलू में सबसे ज़्यादा सहेजे गए नोट, फिर सबसे नया नोट, फिर नाम। सूची में सिर्फ़ पहले 20 दिखते हैं। बाकी सिर्फ़ गिने जाते हैं।
 
-journal.window.settings.clues.rules.single = सिर्फ़ एक सक्रिय पहलू में: हमेशा चुने जा सकते हैं, भले ही अभी कोई नोट न हो।
+journal.window.settings.clues.rules.single = सिर्फ़ एक सक्रिय पहलू में: नाम हमेशा चुना जा सकता है, भले ही अभी कोई नोट न हो।
 
 journal.window.settings.clues.rules.trigger = आपका जर्नल ये 20 संकेत कैसे चुनता है
 
@@ -540,7 +540,7 @@ journal.window.settings.clues.state.loading = जर्नल जिन ना�
 
 journal.window.settings.clues.state.muted = { $facet_name } म्यूट है। जर्नल म्यूट किए पहलुओं में नए पल नहीं रखता और दूसरे पहलुओं के संकेत चुनते समय उनके नोट नहीं गिनता। फिर सक्रिय करने के लिए ऊपर म्यूट हटाएँ।
 
-journal.window.settings.clues.state.no.match = "{ $query }" से कोई नाम मेल नहीं खाता
+journal.window.settings.clues.state.no.match = "{ $query }" से कोई नाम मेल नहीं खाता।
 
 journal.window.settings.clues.state.retry = फिर कोशिश करें
 
@@ -564,7 +564,7 @@ journal.window.settings.clues.waiting.summary =
        *[other] और { $count } नाम #{ $cap } के बाद प्रतीक्षा में
     }
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = पूरी तरह मिटाई गई चीज़ें बैकअप से भी हटाने की सेटिंग चालू या बंद हो सकती है
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = पूरी तरह मिटाई गई चीज़ें बैकअप से भी हटाने की सेटिंग चालू या बंद होनी चाहिए
 
 journal.window.settings.config.detail.backend = अमान्य बैकएंड:{ $slot1 }{ $backend }। इनमें से एक होना चाहिए:{ $slot2 }{ $allowed }
 
@@ -668,7 +668,7 @@ journal.window.settings.consent.facet.delete.copy.recover.recover = वापस
 
 journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = इसे वापस पाने पर, इसके ट्रैश में रहते हुए आपके जर्नल में जो आया था, वह इस पहलू में नहीं रखा जाता। दूसरे पहलू के साथ साझा खंड भी शायद इसमें वापस न आए।
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = इसमें रखे खंड और इससे जुड़ी पहचानी गई इकाइयाँ आपके जर्नल में बनी रहती हैं। जर्नल में दूसरी जगहों के सार पूरी तरह नहीं मिटते और उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = इसमें रखे खंड और इससे जुड़ी पहचानी गई इकाइयाँ आपके जर्नल में बनी रहती हैं। जर्नल में दूसरी जगहों के सार नहीं मिटते और उनमें इसका ज़िक्र अब भी हो सकता है।
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = इसमें रखे खंड और इससे जुड़ी पहचानी गई इकाइयाँ आपके जर्नल में बनी रहती हैं। जर्नल में दूसरी जगहों के सार वहीं बने रहते हैं और उनमें इसका ज़िक्र अब भी हो सकता है।
 
@@ -768,9 +768,9 @@ journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from =
 
 journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = आपके जर्नल में दूसरी जगह इससे बनी कुछ चीज़ों में इसका ज़िक्र अब भी हो सकता है।
 
-journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = आपके जर्नल में दूसरी जगह जहाँ भी इनका ज़िक्र है, वह सामग्री पूरी तरह नहीं मिटती।
+journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = आपके जर्नल में दूसरी जगह जहाँ भी इनका ज़िक्र है, वह सामग्री नहीं मिटती।
 
-journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = आपके जर्नल में दूसरी जगह जहाँ भी इसका ज़िक्र है, वह सामग्री पूरी तरह नहीं मिटती।
+journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = आपके जर्नल में दूसरी जगह जहाँ भी इसका ज़िक्र है, वह सामग्री नहीं मिटती।
 
 journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = जिस पहलू में इन्हें मिलाया गया था, वह अब आपके जर्नल में नहीं है, इसलिए इन्हें वापस नहीं पा सकते।
 
@@ -788,9 +788,9 @@ journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.n
 
 journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = इसका खंड ट्रैश में है। पहले खंड वापस पाएँ, फिर इसे।
 
-journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = उनके खंड और उनसे बनी चीज़ें उनके साथ पूरी तरह नहीं मिटतीं।
+journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = उनके खंड और उनसे बनी चीज़ें उनके साथ नहीं मिटतीं।
 
-journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = इसका खंड और इससे बनी चीज़ें इसके साथ पूरी तरह नहीं मिटतीं।
+journal.window.settings.consent.trash.copy.originalsstaysone.its.segment.and.everything.made.from = इसका खंड और इससे बनी चीज़ें इसके साथ नहीं मिटतीं।
 
 journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = आपके जर्नल के दूसरे आइटम
 
@@ -830,21 +830,21 @@ journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.thing
 
 journal.window.settings.consent.trash.copy.settingmore.how.this.works = यह कैसे काम करता है
 
-journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = जिस बैकअप में यह है, उसे इसके बिना फिर बनाया जाता है। जहाँ आपका स्टोरेज अनुमति देता है, इसकी घिरी हुई जगह भी खाली कर दी जाती है। कोई बैकअप नहीं खोता। किसी भी बैकअप से अपना जर्नल वापस पा सकते हैं।
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = जिस बैकअप में यह है, उसे इसके बिना फिर बनाया जाता है। जहाँ आपका स्टोरेज अनुमति देता है, इसकी घिरी हुई जगह भी खाली कर दी जाती है। कोई बैकअप नहीं खोता। किसी भी बैकअप से अपना जर्नल रीस्टोर कर सकते हैं।
 
 journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = आपके जर्नल में चीज़ें हमेशा समय पर पूरी तरह मिटती हैं। अगर बैकअप रुका है या स्टोरेज तक पहुँच नहीं है, तो बैकअप में यह काम जब मुमकिन होगा तब होगा।
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = अगर आपकी रखी कोई चीज़ पूरी तरह मिटाई गई चीज़ से हूबहू मेल खाती है, जैसे उसी फ़ाइल की प्रति, तो वह हिस्सा रखी हुई चीज़ के हिस्से के रूप में बना रहता है।
 
-journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = यह पुराने बैकअप स्थान, जर्नल के दूसरे फ़ोल्डर में रहते हुए बने बैकअप, हर फ़ाइल की जगह दर्ज होने से पहले आर्काइव किया गया मीडिया, दूसरे डिवाइस की प्रतियाँ, या इस सुविधा से पहले पूरी तरह मिटाई गई चीज़ों तक नहीं पहुँचता।
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = यह पुराने बैकअप स्थान, जर्नल के दूसरे फ़ोल्डर में रहते हुए बने बैकअप, हर फ़ाइल की जगह दर्ज होने से पहले आर्काइव किया गया मीडिया, आपके दूसरे डिवाइसों की बनाई प्रतियाँ, या इस सुविधा से पहले पूरी तरह मिटाई गई चीज़ों तक नहीं पहुँचता।
 
 journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = आपका जर्नल उसके बारे में आपकी रखी हुई चीज़ों में जो पंक्तियाँ लिखता है, जैसे किसी व्यक्ति की जानकारी में, वे मिटाने से पहले के बैकअप में रह सकती हैं।
 
-journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = इसमें बैकअप की मौजूदा जगह पर रखे बैकअप शामिल हैं, यहाँ तक कि इस जर्नल को वापस पाने से पहले के बैकअप और मीडिया आर्काइव भी। मीडिया आर्काइव आपका बचा हुआ मीडिया रखता है।
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = इसमें बैकअप की मौजूदा जगह पर रखे बैकअप शामिल हैं, यहाँ तक कि इस जर्नल को रीस्टोर करने से पहले के बैकअप और मीडिया आर्काइव भी। मीडिया आर्काइव आपका बचा हुआ मीडिया रखता है।
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "अभी पूरी तरह मिटाएँ" में विकल्प हर बार बिना निशान के दिखता है। तय तारीख़ को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप में रहता है।
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "अभी पूरी तरह मिटाएँ" में विकल्प हर बार बिना निशान दिखता है। तय तारीख़ को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप में रहता है।
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "अभी पूरी तरह मिटाएँ" में शुरू से निशान लगा होता है, और तय तारीख़ को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप से भी हटता है।
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "अभी पूरी तरह मिटाएँ" में शुरू से निशान होता है और तय तारीख़ को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप से भी हटता है।
 
 journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = इनमें रखे खंड आपके जर्नल में रहते हैं।
 
@@ -854,7 +854,7 @@ journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that
 
 journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = वापस पाने पर साफ़ किया गया डेटा लौट आता है। उन्हीं खंडों और लोगों के लिए उसके बाद फिर बनाया गया डेटा बदल जाता है, जिसमें आपके नाम दिए वक्ता शामिल हैं।
 
-journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = आपके जर्नल में दूसरी जगह इनसे बने सार पूरी तरह नहीं मिटते और उनमें इनका ज़िक्र अब भी हो सकता है।
+journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = आपके जर्नल में दूसरी जगह इनसे बने सार नहीं मिटते और उनमें इनका ज़िक्र अब भी हो सकता है।
 
 journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = आपके जर्नल में दूसरी जगह इससे बने सार नहीं मिटते और उनमें इसका ज़िक्र अब भी हो सकता है।
 
