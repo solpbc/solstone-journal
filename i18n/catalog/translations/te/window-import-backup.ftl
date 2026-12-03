@@ -154,10 +154,9 @@ journal.window.backup.consent.destination.backup.only.days =
        *[other] మీ జర్నల్‌లో { $days } రోజులు ({ $backup_size }) ఆ బ్యాకప్‌లో మాత్రమే ఉన్నాయి.
     }
 
-journal.window.backup.consent.teardown.backup.only.days =
-    { $days_quantity ->
-        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
-       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
+journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
+        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
+       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
     }
 
 journal.window.backup.copy.action.labels.backup.now = ఇప్పుడే బ్యాకప్ చేయండి
@@ -200,7 +199,7 @@ journal.window.backup.copy.action.labels.save.retention = నిలుపుద�
 
 journal.window.backup.copy.action.labels.start = మొదలుపెట్టండి
 
-journal.window.backup.copy.action.labels.teardown = బ్యాకప్‌ను ఆఫ్ చేసి తుడిచివేయండి
+journal.window.backup.copy.action.labels.teardown = బ్యాకప్‌ను ఆఫ్ చేసి తొలగించండి
 
 journal.window.backup.copy.action.labels.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -340,9 +339,9 @@ journal.window.backup.copy.key.save.key = రికవరీ కీ సేవ్
 
 journal.window.backup.copy.key.theft.honesty = మీ రికవరీ కీ ఉన్న ఎవరైనా మీ బ్యాకప్‌లోని అంతా చదవగలరు. దాన్ని మాస్టర్ పాస్‌వర్డ్ లాగా ఉంచండి.
 
-journal.window.backup.copy.management.destructive.action = బ్యాకప్‌ను ఆఫ్ చేసి తుడిచివేయండి
+journal.window.backup.copy.management.destructive.action = బ్యాకప్‌ను ఆఫ్ చేసి తొలగించండి
 
-journal.window.backup.copy.management.destructive.caption = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తుడిచివేస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. మీ జర్నల్‌లో ఏమీ మారదు.
+journal.window.backup.copy.management.destructive.caption = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. మీ జర్నల్‌లో ఏమీ మారదు.
 
 journal.window.backup.copy.management.pause.caption = మీరు కొనసాగించే వరకు బ్యాకప్‌లు, నమూనా సరిచూపులు, క్లీనప్, మీడియా బయటికి తరలింపు ఆగుతాయి. మీ బ్యాకప్, కీలు, చరిత్ర అలాగే ఉంటాయి.
 
@@ -396,11 +395,11 @@ journal.window.backup.copy.management.status.labels.retention = నిలుప�
 
 journal.window.backup.copy.management.status.labels.setup = మీ రికవరీ కీ సెటప్ చేయండి
 
-journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి erase అని టైప్ చేయండి
+journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి delete అని టైప్ చేయండి
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ సరిచూడలేకపోయింది. అలా ఏవైనా ఉంటే, బ్యాకప్‌ను తుడిచివేస్తే అవి శాశ్వతంగా పోతాయి.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ సరిచూడలేకపోయింది. అలా ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తొలగిస్తే అవి శాశ్వతంగా పోతాయి.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తుడిచివేస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ స్టోరేజ్ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
+journal.window.backup.copy.management.teardown.gate.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ స్టోరేజ్ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
 
 journal.window.backup.copy.management.teardown.restore.first.action = ముందుగా పాత అసలు ప్రతులను రీస్టోర్ చేయండి
 
@@ -3992,10 +3991,9 @@ journal.window.stored.image.format = **ఫార్మాట్:** { $format }
 
 journal.window.stored.image.type = **రకం:** చిత్రం
 
-journal.window.backup.consent.teardown.hosted.backup.only.days =
-    { $days_quantity ->
-        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తుడిచివేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తుడిచివేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
     }
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = కొత్త కీని నిర్ధారించండి
@@ -4012,15 +4010,15 @@ journal.window.backup.copy.management.rotate.confirm.title = మీ రికవ
 
 journal.window.backup.copy.management.teardown.cancel.action = బ్యాకప్‌ను ఉంచండి
 
-journal.window.backup.copy.management.teardown.confirm.action = బ్యాకప్‌ను తుడిచివేయండి
+journal.window.backup.copy.management.teardown.confirm.action = బ్యాకప్‌ను తొలగించండి
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = అయినా బ్యాకప్‌ను తుడిచివేయండి
+journal.window.backup.copy.management.teardown.confirm.action.anyway = అయినా బ్యాకప్‌ను తొలగించండి
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ సరిచూడలేకపోయింది. ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తుడిచివేస్తే అవీ శాశ్వతంగా పోతాయి. ఈ బ్యాకప్‌ను ఇక్కడ తుడిచివేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ సరిచూడలేకపోయింది. ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తొలగిస్తే అవీ శాశ్వతంగా పోతాయి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తుడిచివేస్తుంది. కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తుడిచివేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-journal.window.backup.copy.management.teardown.hosted.done = బ్యాకప్ ఆఫ్ అయింది, తుడిచివేయబడింది. సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను నిర్వహించండి.
+journal.window.backup.copy.management.teardown.hosted.done = బ్యాకప్ ఆఫ్ అయింది, తొలగించబడింది. సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను నిర్వహించండి.
 
 journal.window.backup.copy.offload.stakes.v2 = మీడియాను బయటికి తరలించడం ముందు మీ బ్యాకప్‌ను ధృవీకరిస్తుంది, ఆపై అసలు ప్రతుల పేజీలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు ఈ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లో ఉంటుంది. దాన్ని మీ రికవరీ కీతోనే తెరవగలరు.
 
