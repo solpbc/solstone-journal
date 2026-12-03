@@ -1219,9 +1219,14 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(button.hidden, true);
 
     // Load failure: sol-dashboard-policy must not overwrite loaderror or reveal controls.
-    const failed = await boot(env, '/app/settings/#lock', { answers: journal({
-      '/api/dashboard-lock': { status: 503, body: { error: 'unavailable' } },
+    const failed = makePage(env, '/app/settings/#lock', { answers: journal({
+      '/api/dashboard-lock': { error: 'unavailable' },
     }) });
+    failed.statuses.push([(call) => call.url === '/api/dashboard-lock', 503]);
+    failed.loadScripts();
+    failed.place();
+    await failed.mount();
+    await settle();
     assert.strictEqual(failed.byId('pinState').textContent, render('loaderror'));
     assert.strictEqual(failed.byId('pinControls').hidden, true);
     failed.window.solDashboardLock = { deviceSupported: true, deviceEnabled: true };
