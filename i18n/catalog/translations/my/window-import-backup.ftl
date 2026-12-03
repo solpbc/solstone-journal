@@ -107,15 +107,15 @@ journal.window.backup.capacity.gib = { $amount } { $unit }
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
 journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
-    *[other] ဂျာနယ်ထဲက { $days } ရက်စာ ({ $backup_size }) ကို အဲဒီအရန်မိတ္တူမှာပဲ သိမ်းထားသည်။
+    *[other] ဂျာနယ်ထဲမှ { $days } ရက်စာ ({ $backup_size }) ကို ထိုအရန်မိတ္တူတွင်သာ သိမ်းထားသည်။
 }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-    *[other] အရန်မိတ္တူကို အပြီးဖျက်မည်။ အဲဒီမှာပဲ သိမ်းထားသည့် { $days } ရက်စာ မူရင်းအဟောင်းများ ({ $backup_size }) လည်း ပါသည်။ ဆက်သိမ်းထားလိုပါက အရင်ပြန်ယူပါ။
+    *[other] အရန်မိတ္တူကို အပြီးဖျက်မည်။ ထိုနေရာတွင်သာ သိမ်းထားသည့် { $days } ရက်စာ မူရင်းအဟောင်းများ ({ $backup_size }) လည်း ပါသည်။ ဆက်သိမ်းထားလိုပါက ဦးစွာ ပြန်ယူပါ။
 }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-    *[other] အရန်မိတ္တူကို အပြီးဖျက်မည်။ အဲဒီမှာပဲ သိမ်းထားသည့် { $days } ရက်စာ မူရင်းအဟောင်းများ ({ $backup_size }) လည်း ပါသည်။ ဆက်သိမ်းထားလိုပါက အရင်ပြန်ယူပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+    *[other] အရန်မိတ္တူကို အပြီးဖျက်မည်။ ထိုနေရာတွင်သာ သိမ်းထားသည့် { $days } ရက်စာ မူရင်းအဟောင်းများ ({ $backup_size }) လည်း ပါသည်။ ဆက်သိမ်းထားလိုပါက ဦးစွာ ပြန်ယူပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
 }
 
 journal.window.backup.copy.action.labels.backup.now = ယခု အရန်သိမ်း
@@ -130,7 +130,7 @@ journal.window.backup.copy.action.labels.cleanup.blocked = ဂျာနယ်လ
 
 journal.window.backup.copy.action.labels.cleanup.checking = အရန်သိမ်းနိုင်မနိုင် စစ်နေသည်
 
-journal.window.backup.copy.action.labels.cleanup.contended = ခဏနေ ထပ်စစ်ပါ။
+journal.window.backup.copy.action.labels.cleanup.contended = ခဏနေ ပြန်စစ်ပါ။
 
 journal.window.backup.copy.action.labels.cleanup.waiting = အရန်သိမ်းခြင်း ဆက်လုပ်ရန် စောင့်နေသည်
 
@@ -168,7 +168,7 @@ journal.window.backup.copy.action.labels.understand = နားလည်ပါ�
 
 journal.window.backup.copy.action.labels.view.key = ပြန်ရယူကီး ကြည့်
 
-journal.window.backup.copy.brand.lock = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင်ပါတယ်။
+journal.window.backup.copy.brand.lock = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင် ဖြစ်ပါသည်။
 
 journal.window.backup.copy.confirm.escape = ကီး ပြန်ကြည့်
 
@@ -178,17 +178,17 @@ journal.window.backup.copy.destination.edit.checking = သိုလှောင�
 
 journal.window.backup.copy.destination.edit.confirm.action = သိုလှောင်ရာအသစ် သုံး
 
-journal.window.backup.copy.destination.edit.confirm.days.unavailable = ဂျာနယ်၏ ရက်ဘယ်လောက်စာကို ထိုအရန်မိတ္တူမှာပဲ သိမ်းထားသည်ကို ယခု မစစ်နိုင်ပါ။
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = ဂျာနယ်၏ ရက်မည်မျှစာကို ထိုအရန်မိတ္တူတွင်သာ သိမ်းထားသည်ကို ယခု မစစ်နိုင်ပါ။
 
 journal.window.backup.copy.destination.edit.confirm.lead = ရှိပြီးသား အရန်မိတ္တူကို မပြောင်းဘဲ နေရာတွင်ပင် ထားမည်။ ပြောင်းပြီးလျှင် ဂျာနယ်က ထိုနေရာတွင် အရန်သိမ်းခြင်း၊ ပြန်ယူခြင်း မလုပ်တော့ပါ။
 
-journal.window.backup.copy.destination.edit.confirm.title = နေရာအသစ်မှာ အရန်သိမ်းမည်လား။
+journal.window.backup.copy.destination.edit.confirm.title = နေရာအသစ်တွင် အရန်သိမ်းမည်လား။
 
 journal.window.backup.copy.destination.edit.keep.hint = လက်ရှိ အထောက်အထားများကို ဆက်သုံးရန် အကွက်နှစ်ခုလုံး ချန်ထားပါ။
 
 journal.window.backup.copy.destination.edit.lead = သိုလှောင်ရာ၊ အထောက်အထားများ သို့မဟုတ် နှစ်ခုလုံးကို ပြောင်းပါ။ ပြန်ရယူကီး မပြောင်းပါ။
 
-journal.window.backup.copy.destination.edit.no.change = ဒါက လက်ရှိ သိုလှောင်ရာပါ။
+journal.window.backup.copy.destination.edit.no.change = ဤသည်မှာ လက်ရှိ သိုလှောင်ရာ ဖြစ်သည်။
 
 journal.window.backup.copy.destination.edit.partial.credentials = နှစ်ခုလုံး ထည့်ပါ။ လက်ရှိ အထောက်အထားများ ဆက်သုံးရန် နှစ်ခုလုံး ချန်ထားပါ။
 
@@ -196,7 +196,7 @@ journal.window.backup.copy.destination.edit.refusals.auth.failed = သိုလ�
 
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို မဖွင့်နိုင်၍ ဘာမှ မသိမ်းခဲ့ပါ။ သိုလှောင်ရာရှိ ဘတ်ကတ်အမည်ကို စစ်ပါ။
 
-journal.window.backup.copy.destination.edit.refusals.destination.unchanged = ဒါက လက်ရှိ သိုလှောင်ရာပါ။
+journal.window.backup.copy.destination.edit.refusals.destination.unchanged = ဤသည်မှာ လက်ရှိ သိုလှောင်ရာ ဖြစ်သည်။
 
 journal.window.backup.copy.destination.edit.refusals.locked = ထိုနေရာရှိ အရန်မိတ္တူကို သုံးနေ၍ ဘာမှ မသိမ်းခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
 
@@ -234,7 +234,7 @@ journal.window.backup.copy.destination.modes.hosted.cta = အရန်သိမ�
 
 journal.window.backup.copy.destination.modes.hosted.desc = စက်ပြင်ပ အပိုင်းကို { $slot1 } က လည်ပတ်ပေးသည်။
 
-journal.window.backup.copy.destination.modes.hosted.note = စက်မှ မထွက်ခင် စက်ပေါ်မှာ ကုဒ်ဝှက်ထားသည့် မိတ္တူကိုသာ { $slot1 } က သိမ်းထားသည်။
+journal.window.backup.copy.destination.modes.hosted.note = စက်မှ မထွက်မီ စက်ပေါ်တွင် ကုဒ်ဝှက်ထားသည့် မိတ္တူကိုသာ { $slot1 } က သိမ်းထားသည်။
 
 journal.window.backup.copy.destination.modes.hosted.title = { $slot1 } လည်ပတ်ပေးသော
 
@@ -244,7 +244,7 @@ journal.window.backup.copy.destination.object.lock.warning = ဘတ်ကတ်�
 
 journal.window.backup.copy.destination.reason.labels.auth.failed = သိုလှောင်ရာက ကီး သို့မဟုတ် အထောက်အထားများကို လက်မခံပါ။ ပြန်ရယူကီးနှင့် သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
 
-journal.window.backup.copy.destination.reason.labels.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို မဖွင့်နိုင်ပါ။ သိုလှောင်ရာတွင် သိုလှောင်မှုကီးအမည်အစား ဘတ်ကတ်အမည် သုံးထားကြောင်း စစ်ပါ။ ဘတ်ကတ်မရှိသေးလျှင် သိုလှောင်မှုဝန်ဆောင်မှုတွင် အရင် ဖန်တီးပါ။
+journal.window.backup.copy.destination.reason.labels.bucket.not.found = ဤအထောက်အထားများဖြင့် ထိုအမည်ရှိ ဘတ်ကတ်ကို မဖွင့်နိုင်ပါ။ သိုလှောင်ရာတွင် သိုလှောင်မှုကီးအမည်အစား ဘတ်ကတ်အမည် သုံးထားကြောင်း စစ်ပါ။ ဘတ်ကတ်မရှိသေးလျှင် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ဦးစွာ ဖန်တီးပါ။
 
 journal.window.backup.copy.destination.reason.labels.locked = သိုလှောင်ရာကို သုံးနေသည်။ ခဏနေ ထပ်စမ်းပါ။
 
@@ -260,25 +260,25 @@ journal.window.backup.copy.destination.repository.hint = ဘတ်ကတ်အ�
 
 journal.window.backup.copy.educate.stakes = ပြန်ယူရန် ပြန်ရယူကီး လိုသည်။ ထို့အပြင် သိုလှောင်ရာ အသေးစိတ် သို့မဟုတ် ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်ရန် လိုသည်။ ကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ အရန်မိတ္တူကို ပြန်ယူမပေးနိုင်ပါ။
 
-journal.window.backup.copy.error.intro = ပြန်ရယူကီးကို အရင်စစ်ပါ။ မရသေးလျှင် သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
+journal.window.backup.copy.error.intro = ပြန်ရယူကီးကို ဦးစွာ စစ်ပါ။ မရသေးလျှင် သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
 
 journal.window.backup.copy.hosted.location.detail.summary = သိုလှောင်ရာ လိပ်စာအတိအကျ
 
 journal.window.backup.copy.hosted.location.label = { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာ
 
-journal.window.backup.copy.hosted.manage.label = ဝန်ဆောင်မှုစာမျက်နှာမှာ အရန်မိတ္တူ စီမံ →
+journal.window.backup.copy.hosted.manage.label = ဝန်ဆောင်မှုစာမျက်နှာတွင် အရန်မိတ္တူ စီမံ →
 
 journal.window.backup.copy.hosted.open.portal = ဝန်ဆောင်မှုစာမျက်နှာ ဖွင့်
 
-journal.window.backup.copy.hosted.setup.hint = { $slot1 } လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ပြင်ဆင်မည်။ ပွင့်လာသည့် ဝန်ဆောင်မှုစာမျက်နှာမှာ ဖွင့်ပြီးမှ ပြန်လာပါ။ ဂျာနယ်က စက်မှာပဲ ရှိမည်။ { $slot2 } လည်ပတ်သည့် သိုလှောင်ရာသို့ ကုဒ်ဝှက်မိတ္တူသာ ရောက်ပြီး { $slot3 } က လုံးဝ ဖတ်မရပါ။
+journal.window.backup.copy.hosted.setup.hint = { $slot1 } လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ပြင်ဆင်မည်။ ပွင့်လာသည့် ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးဖွင့်ပြီးမှ ပြန်လာပါ။ ဂျာနယ်က စက်တွင်သာ ရှိမည်။ { $slot2 } လည်ပတ်သည့် သိုလှောင်ရာသို့ ကုဒ်ဝှက်မိတ္တူသာ ရောက်ပြီး { $slot3 } က လုံးဝ ဖတ်မရပါ။
 
-journal.window.backup.copy.intro.bullets.item1 = စက်မှ မထွက်ခင် စက်ပေါ်မှာ ကုဒ်ဝှက်ထားသည်
+journal.window.backup.copy.intro.bullets.item1 = စက်မှ မထွက်မီ စက်ပေါ်တွင် ကုဒ်ဝှက်ထားသည်
 
 journal.window.backup.copy.intro.bullets.item2 = အချိန်မရွေး ရွေးချယ်နိုင်
 
 journal.window.backup.copy.intro.bullets.item3 = အချိန်မရွေး ဖျက်နိုင်
 
-journal.window.backup.copy.intro.optional = ဂျာနယ်က စက်မှာပဲ ရှိသည်။ အရန်သိမ်းရန် စိတ်ကြိုက် ရွေးချယ်နိုင်သည်။
+journal.window.backup.copy.intro.optional = ဂျာနယ်က စက်တွင်သာ ရှိသည်။ အရန်သိမ်းရန် စိတ်ကြိုက် ရွေးချယ်နိုင်သည်။
 
 journal.window.backup.copy.intro.steps = ပြန်ရယူကီးကို သိမ်းပြီး ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ထားမည့်နေရာ ရွေးပါ။ ပြန်ယူရန် ထိုကီးအပြင် သိုလှောင်ရာ အသေးစိတ် လိုသည်။ { $slot1 } လည်ပတ်သည့် သိုလှောင်ရာဆိုလျှင် အသေးစိတ်အစား ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်နိုင်သည်။
 
@@ -294,7 +294,7 @@ journal.window.backup.copy.key.copy.failed = ပြန်ရယူကီးက�
 
 journal.window.backup.copy.key.copy.label = ကူးယူ
 
-journal.window.backup.copy.key.pm.caution = ယုံကြည်သည့် စကားဝှက် စီမံကိရိယာထဲမှာသာ ပြန်ရယူကီးကို သိမ်းပါ။ { $slot1 } က မည်သည့်ကိရိယာကိုမျှ အထူးအကြံမပြုပါ။
+journal.window.backup.copy.key.pm.caution = ယုံကြည်သည့် စကားဝှက် စီမံကိရိယာထဲတွင်သာ ပြန်ရယူကီးကို သိမ်းပါ။ { $slot1 } က မည်သည့်ကိရိယာကိုမျှ အထူးအကြံမပြုပါ။
 
 journal.window.backup.copy.key.save.failed = ပြန်ရယူကီးကို မသိမ်းနိုင်ခဲ့ပါ။ ဆက်မလုပ်မီ ကူးယူပါ သို့မဟုတ် ချရေးပါ။
 
@@ -340,7 +340,7 @@ journal.window.backup.copy.management.rotate.key.summary = ပြန်ရယူ
 
 journal.window.backup.copy.management.status.labels.backup.attempt.unknown = နောက်ဆုံး အရန်သိမ်းရန် ကြိုးစားမှုကို မသိရသေးပါ။
 
-journal.window.backup.copy.management.status.labels.backup.history.note = ဒါက အရင်ရလဒ်ပါ။ လက်ရှိ သိုလှောင်ရာမှာ ဘာသိမ်းထားသည်၊ စစ်ဆေးပြီး မပြီးဆိုသည်ကို အတည်မပြုနိုင်ပါ။
+journal.window.backup.copy.management.status.labels.backup.history.note = ဤသည်မှာ ယခင်ရလဒ် ဖြစ်သည်။ လက်ရှိ သိုလှောင်ရာတွင် မည်သည့်အရာ သိမ်းထားကြောင်း သို့မဟုတ် စစ်ဆေးထားခြင်း ရှိမရှိကို အတည်မပြုနိုင်ပါ။
 
 journal.window.backup.copy.management.status.labels.backup.history.unknown = နောက်ဆုံး အောင်မြင်ခဲ့သည့် အရန်သိမ်းမှုကို မသိရသေးပါ။
 
@@ -374,17 +374,17 @@ journal.window.backup.copy.management.teardown.confirm.action.anyway = အရန
 
 journal.window.backup.copy.management.teardown.confirm.prompt = အတည်ပြုရန် erase ဟု ရိုက်ပါ။
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူမှာသာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။ ဤနေရာတွင် အရန်မိတ္တူဖျက်ခြင်းကြောင့် ဝန်ဆောင်မှုစာမျက်နှာတွင် တစ်စုံတစ်ရာ ပြောင်းလဲမည်မဟုတ်ပါ။
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူမှာသာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = မူရင်းအဟောင်းများကို ဤအရန်မိတ္တူတွင်သာ သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ ရှိပါက ဤအရန်မိတ္တူကို ဖျက်ချိန်တွင် ၎င်းတို့ပါ အပြီးပျက်မည်။
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို အပြီးဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဗားရှင်းအဟောင်း သို့မဟုတ် သော့ခတ်ထားသည့် မိတ္တူများသည် သိုလှောင်မှုဝန်ဆောင်မှုတွင် ရှင်းမချင်း ကျန်နေနိုင်သည်။ ဂျာနယ်ကို မထိပါ။
 
 journal.window.backup.copy.management.teardown.hosted.done = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို အပြီးဖျက်ထားသည်။ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဝန်ဆောင်မှုစာမျက်နှာတွင် စီမံပါ။
 
-journal.window.backup.copy.management.teardown.restore.first.action = မူရင်းအဟောင်းများ အရင်ပြန်ယူ
+journal.window.backup.copy.management.teardown.restore.first.action = မူရင်းအဟောင်းများ ဦးစွာ ပြန်ယူ
 
 journal.window.backup.copy.offload.action.error = မီဒီယာ ရွှေ့သိမ်းမှု မပြီးနိုင်ခဲ့ပါ။ အရန်သိမ်း ဆက်တင်များကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -402,9 +402,9 @@ journal.window.backup.copy.offload.actions.review.originals = မူရင်း
 
 journal.window.backup.copy.offload.actions.save = ကန့်သတ်ချက်များ သိမ်း
 
-journal.window.backup.copy.offload.backup.only.label = အရန်မိတ္တူမှာသာ သိမ်းထားသည်
+journal.window.backup.copy.offload.backup.only.label = အရန်မိတ္တူတွင်သာ သိမ်းထားသည်
 
-journal.window.backup.copy.offload.disable.note = ဖယ်ရှားနိုင်သည့် မူရင်းအဟောင်းများကို စာရင်းမပြတော့ပါ။ အရန်မိတ္တူမှာသာ ရှိပြီးသား မူရင်းအဟောင်းများသည် ကုဒ်ဝှက်ထားလျက် ထိုနေရာမှာ ဆက်ရှိပြီး အချိန်မရွေး ပြန်ယူနိုင်သည်။
+journal.window.backup.copy.offload.disable.note = ဖယ်ရှားနိုင်သည့် မူရင်းအဟောင်းများကို စာရင်းမပြတော့ပါ။ အရန်မိတ္တူတွင်သာ ရှိပြီးသား မူရင်းအဟောင်းများသည် ကုဒ်ဝှက်ထားလျက် ထိုနေရာတွင် ဆက်ရှိပြီး အချိန်မရွေး ပြန်ယူနိုင်သည်။
 
 journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူကို စစ်ပြီးလျှင် ဤကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့နိုင်မည်ကို ရွေးပါ။
 
@@ -436,11 +436,11 @@ journal.window.backup.copy.offload.labels.last.restore = နောက်ဆု�
 
 journal.window.backup.copy.offload.labels.last.verify = နောက်ဆုံး စစ်ဆေးမှု
 
-journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် ဤကွန်ပျူတာမှာ ကျန်မည့်ပမာဏ
+journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် ဤကွန်ပျူတာတွင် ကျန်မည့်ပမာဏ
 
 journal.window.backup.copy.offload.labels.proposed = ဤကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
 
-journal.window.backup.copy.offload.labels.raw.media = ဤကွန်ပျူတာမှာ
+journal.window.backup.copy.offload.labels.raw.media = ဤကွန်ပျူတာတွင်
 
 journal.window.backup.copy.offload.labels.under.one.mib = 1 { $slot1 } အောက်
 
@@ -464,11 +464,11 @@ journal.window.backup.copy.offload.preparation.failed = ပြင်ဆင်မ
 
 journal.window.backup.copy.offload.preparation.finished = နောက်ဆုံး ရွှေ့သိမ်းမှုရလဒ်နှင့် အကြံပြုထားသည့် မူရင်းများကို ကြည့်ပါ။
 
-journal.window.backup.copy.offload.preparation.pending = နောက်ဆုံးရလဒ် မရနိုင်သေးပါ။ ထပ်စစ်ပါ။
+journal.window.backup.copy.offload.preparation.pending = နောက်ဆုံးရလဒ် မရနိုင်သေးပါ။ ပြန်စစ်ပါ။
 
-journal.window.backup.copy.offload.preparation.unavailable = ပြင်ဆင်မှုကို ယခု အတည်မပြုနိုင်ပါ။ နောက်တစ်ခု မစမီ ထပ်စစ်ပါ။
+journal.window.backup.copy.offload.preparation.unavailable = ပြင်ဆင်မှုကို ယခု အတည်မပြုနိုင်ပါ။ နောက်တစ်ခု မစမီ ပြန်စစ်ပါ။
 
-journal.window.backup.copy.offload.prepare.hint = စစ်ဆေးရန် ကုဒ်ဝှက် မိတ္တူများကို ပြင်ဆင်ပါ။ ဖယ်ရှားမည့် မူရင်းများကို မူရင်းများစာမျက်နှာမှာ ရွေးပါ။
+journal.window.backup.copy.offload.prepare.hint = စစ်ဆေးရန် ကုဒ်ဝှက် မိတ္တူများကို ပြင်ဆင်ပါ။ ဖယ်ရှားမည့် မူရင်းများကို မူရင်းများစာမျက်နှာတွင် ရွေးပါ။
 
 journal.window.backup.copy.offload.reason.unavailable = အကြောင်းရင်းကို ဤနေရာတွင် မကြည့်နိုင်ပါ။
 
@@ -480,7 +480,7 @@ journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = က�
 
 journal.window.backup.copy.offload.restore.reason.labels.failed = မီဒီယာ ပြန်ယူမှု မပြီးနိုင်ခဲ့ပါ။
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = မီဒီယာ ပြန်ယူရန် ဤကွန်ပျူတာမှာ နေရာလွတ် ပိုလိုသည်။
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = မီဒီယာ ပြန်ယူရန် ဤကွန်ပျူတာတွင် နေရာလွတ် ပိုလိုသည်။
 
 journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = အရန်မိတ္တူထဲရှိ အချက်အလက်စာရင်းကို အပြည့်အစုံ မဖတ်နိုင်ပါ။ အကုန် ပြန်ယူနိုင်ကြောင်း အာမမခံနိုင်ပါ။ နောက်တစ်ကြိမ် အရန်သိမ်းပြီးမှ ထပ်စမ်းပါ။
 
@@ -510,7 +510,7 @@ journal.window.backup.copy.offload.restore.reason.labels.timeout = မီဒီ�
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = ပြန်ယူသည့် မီဒီယာသည် အရန်မိတ္တူ၏ စစ်ဆေးတန်ဖိုးနှင့် မကိုက်ပါ။
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = ဤကွန်ပျူတာမှာ ရှိပြီးသား
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = ဤကွန်ပျူတာတွင် ရှိပြီးသား
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = ရှိပြီးသား ဖိုင်ကို ဆက်သိမ်းထားသည်
 
@@ -536,13 +536,13 @@ journal.window.backup.copy.offload.result.labels.stalled = မပြီးနိ
 
 journal.window.backup.copy.offload.result.labels.unknown = ရလဒ် မရနိုင်ပါ
 
-journal.window.backup.copy.offload.stakes = ထို့နောက် ရက်ဟောင်းများ၏ မိတ္တူကို အရန်မိတ္တူမှာသာ သိမ်းထားမည်။ ပြန်ရယူကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ ပြန်မယူပေးနိုင်ပါ။
+journal.window.backup.copy.offload.stakes = ထို့နောက် ရက်ဟောင်းများ၏ မိတ္တူကို အရန်မိတ္တူတွင်သာ သိမ်းထားမည်။ ပြန်ရယူကီးပျောက်လျှင် { $slot1 } အပါအဝင် မည်သူမျှ ပြန်မယူပေးနိုင်ပါ။
 
-journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းရာတွင် အရန်မိတ္တူကို စစ်ပြီး မူရင်းအဟောင်းများကို မူရင်းများစာမျက်နှာတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ ဤကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှာသာ ကျန်ပြီး ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
+journal.window.backup.copy.offload.stakes.v2 = မီဒီယာ ရွှေ့သိမ်းရာတွင် အရန်မိတ္တူကို စစ်ပြီး မူရင်းအဟောင်းများကို မူရင်းများစာမျက်နှာတွင် စာရင်းပြသည်။ ထိုနေရာတွင် အတည်ပြုသည်အထိ ဤကွန်ပျူတာမှ ဘာမှ မဖယ်ရှားပါ။ ထို့နောက် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူတွင်သာ ကျန်ပြီး ပြန်ရယူကီးဖြင့်သာ ဖွင့်နိုင်သည်။
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = မီဒီယာအဟောင်းများကို ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူထဲ မထည့်နိုင်ခဲ့ပါ။
 
-journal.window.backup.copy.offload.stall.reason.labels.backup.failing = မီဒီယာ မရွှေ့သိမ်းမီ မကြာသေးခင်က အောင်မြင်စွာ ကုဒ်ဝှက် အရန်သိမ်းထားရန် လိုသည်။
+journal.window.backup.copy.offload.stall.reason.labels.backup.failing = မီဒီယာ မရွှေ့သိမ်းမီ မကြာသေးမီက အောင်မြင်စွာ ကုဒ်ဝှက် အရန်သိမ်းထားရန် လိုသည်။
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.not.ready = မီဒီယာ မရွှေ့သိမ်းမီ ကုဒ်ဝှက် အရန်သိမ်းခြင်းကို အပြီးပြင်ဆင်ရန် လိုသည်။
 
@@ -558,7 +558,7 @@ journal.window.backup.copy.offload.stall.reason.labels.verification.failed = အ
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.missing = မီဒီယာ မရွှေ့သိမ်းမီ အရန်မိတ္တူကို စစ်ရန် လိုသည်။
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = အရန်မိတ္တူ စစ်ဆေးရမည့်အချိန် ကျော်သွားသည်။ ထပ်စစ်ပြီးမှ မီဒီယာ ရွှေ့သိမ်းမည်။
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = အရန်မိတ္တူ စစ်ဆေးရမည့်အချိန် ကျော်သွားသည်။ ပြန်စစ်ပြီးမှ မီဒီယာ ရွှေ့သိမ်းမည်။
 
 journal.window.backup.copy.offload.stalled.lead = ရွှေ့သိမ်းမှု မပြီးနိုင်ခဲ့ပါ။
 
@@ -570,15 +570,15 @@ journal.window.backup.copy.offload.unsupported = ဤစက်တွင် မီ
 
 journal.window.backup.copy.offload.verification.integrity.failed = အရန်မိတ္တူ၏ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက် မအောင်မြင်ပါ။ မိတ္တူ ပျက်စီးနေနိုင်သည်။
 
-journal.window.backup.copy.operation.reason.labels.auth.failed = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ ကီးကို အရင်စစ်ပြီးမှ သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
+journal.window.backup.copy.operation.reason.labels.auth.failed = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ ကီးကို ဦးစွာ စစ်ပြီးမှ သိုလှောင်ရာ အသေးစိတ်ကို စစ်ပါ။
 
 journal.window.backup.copy.operation.reason.labels.backup.busy = အခြား အရန်သိမ်းလုပ်ငန်း လုပ်နေပြီးဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
 
 journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = အရန်သိမ်းခြင်း မဖွင့်မီ ပြန်ရယူကီးကို အတည်ပြုပါ။
 
-journal.window.backup.copy.operation.reason.labels.backup.only.held = မီဒီယာအချို့ကို အရန်မိတ္တူမှာသာ သိမ်းထား၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ အကုန်ပြန်ယူပြီးမှ ထပ်စမ်းပါ။
+journal.window.backup.copy.operation.reason.labels.backup.only.held = မီဒီယာအချို့ကို အရန်မိတ္တူတွင်သာ သိမ်းထား၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ အကုန်ပြန်ယူပြီးမှ ထပ်စမ်းပါ။
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = အရန်မိတ္တူမှာသာ ရှိသည့် မီဒီယာအဟောင်းအချို့ကို ဤကွန်ပျူတာရှိ မှတ်တမ်းနှင့် မတွဲနိုင်၍ ပြန်ယူမရပါ။ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ ဂျာနယ်ကို ရွှေ့ခဲ့လျှင် သို့မဟုတ် မိတ္တူကူးခဲ့လျှင် လိုနေသည့်ရက်များကို ပြန်ထည့်ပြီး ထပ်စမ်းပါ။
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = အရန်မိတ္တူတွင်သာ ရှိသည့် မီဒီယာအဟောင်းအချို့ကို ဤကွန်ပျူတာရှိ မှတ်တမ်းနှင့် မတွဲနိုင်၍ ပြန်ယူမရပါ။ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ ဂျာနယ်ကို ရွှေ့ခဲ့လျှင် သို့မဟုတ် မိတ္တူကူးခဲ့လျှင် လိုနေသည့်ရက်များကို ပြန်ထည့်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = အရန်သိမ်းလုပ်ဆောင်ချက် မပြီးနိုင်ခဲ့ပါ။ ပြန်ရယူကီးနှင့် သိုလှောင်ရာကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -610,7 +610,7 @@ journal.window.backup.copy.operation.reason.labels.integrity.unverified = ဤက
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = သုည သို့မဟုတ် အပေါင်းကိန်းပြည့်များ ထည့်ပြီး ပြန်သိမ်းပါ။
 
-journal.window.backup.copy.operation.reason.labels.invalid.key = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ သိမ်းထားသည့် မိတ္တူထဲက ကီးကို ပြန်ထည့်ပါ။
+journal.window.backup.copy.operation.reason.labels.invalid.key = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ သိမ်းထားသည့် မိတ္တူထဲမှ ကီးကို ပြန်ထည့်ပါ။
 
 journal.window.backup.copy.operation.reason.labels.invalid.operation.for.state = အရန်သိမ်းစနစ် ပြင်ဆင်နေသည့် အဆင့်ကို ပြီးအောင်လုပ်ပြီး ထပ်စမ်းပါ။
 
@@ -626,7 +626,7 @@ journal.window.backup.copy.operation.reason.labels.network.error = ဝန်ဆ�
 
 journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = အရန်မိတ္တူသို့ ရွှေ့သိမ်းခဲ့သည့် မီဒီယာမှတ်တမ်းကို မတွေ့ပါ သို့မဟုတ် ဖတ်မရပါ။ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။ ဂျာနယ်ကို ရွှေ့ခဲ့လျှင် သို့မဟုတ် မိတ္တူကူးခဲ့လျှင် ၎င်း၏ health ဖိုင်တွဲကို ပြန်ထည့်ပြီး ထပ်စမ်းပါ။
 
-journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = ပြန်ရယူကီးနှင့် မကိုက်ပါ။ သိမ်းထားသည့် မိတ္တူထဲက ကီးကို ပြန်ထည့်ပါ။
+journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = ပြန်ရယူကီးနှင့် မကိုက်ပါ။ သိမ်းထားသည့် မိတ္တူထဲမှ ကီးကို ပြန်ထည့်ပါ။
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = ထိုနေရာတွင် အရန်မိတ္တူ သိုလှောင်ရာကို မတွေ့ပါ။
 
@@ -634,7 +634,7 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = သ�
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = အတည်ပြုမှု အချိန်ကြာလွန်းသည်။ ထပ်စမ်းပါ။
 
-journal.window.backup.copy.operation.reason.labels.storage.unreached = အရန်သိမ်းခြင်း ပိတ်ပြီး ဖျက်နေစဉ် ဘာမှ မဖျက်ရခင် ရပ်သွားသည်။ စိတ်ချစွာ ထပ်စမ်းနိုင်သည်။
+journal.window.backup.copy.operation.reason.labels.storage.unreached = အရန်သိမ်းခြင်း ပိတ်ပြီး ဖျက်နေစဉ် ဘာမှ မဖျက်ရမီ ရပ်သွားသည်။ စိတ်ချစွာ ထပ်စမ်းနိုင်သည်။
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ဂျာနယ်နှင့်ပါသည့် အရန်သိမ်းပရိုဂရမ် မရှိ၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။
 
@@ -666,7 +666,7 @@ journal.window.backup.copy.restore.expectation = ပမာဏများလျ�
 
 journal.window.backup.copy.restore.hosted.byo.desc = ကိုယ်ပိုင်သိုလှောင်ရာကို ပေးထားသည့် အထောက်အထားများဖြင့် ချိတ်ဆက်သည်။
 
-journal.window.backup.copy.restore.hosted.choose.lane = ပြန်ယူမည့် ကုဒ်ဝှက်ထားသည့် မိတ္တူက ဘယ်မှာလဲ။
+journal.window.backup.copy.restore.hosted.choose.lane = ပြန်ယူမည့် ကုဒ်ဝှက်ထားသည့် မိတ္တူသည် မည်သည့်နေရာတွင် ရှိသနည်း။
 
 journal.window.backup.copy.restore.hosted.errors.auth.failed = ထိုပြန်ရယူကီးဖြင့် အရန်မိတ္တူ ဖွင့်မရပါ။ ကီးကို စစ်ပြီး ထပ်ဝင်ပါ။
 
@@ -674,7 +674,7 @@ journal.window.backup.copy.restore.hosted.errors.cancelled = ပြန်ယူ�
 
 journal.window.backup.copy.restore.hosted.key.label = ပြန်ရယူကီး
 
-journal.window.backup.copy.restore.hosted.key.reassurance = ဤဂျာနယ်က ကီးကို သုံးပြီး { $slot1 } သို့ ဘယ်တော့မှ မပို့ပါ။
+journal.window.backup.copy.restore.hosted.key.reassurance = ဤဂျာနယ်က ကီးကို သုံးပြီး { $slot1 } သို့ လုံးဝ မပို့ပါ။
 
 journal.window.backup.copy.restore.hosted.key.required = ဆက်မလုပ်မီ ပြန်ရယူကီးကို ထည့်ပါ။
 
@@ -684,7 +684,7 @@ journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } မှ ပြ�
 
 journal.window.backup.copy.restore.hosted.operated.desc = ဝန်ဆောင်မှုစာမျက်နှာမှတစ်ဆင့် { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာသို့ ချိတ်ဆက်သည်။
 
-journal.window.backup.copy.restore.hosted.popup.preflight.failed = ဝင်ရောက်ရန် ဝင်းဒိုး မပွင့်ပါ။ ဘရောက်ဇာက ပိတ်ဆို့ထားသလား စစ်ပြီး ထပ်စမ်းပါ။
+journal.window.backup.copy.restore.hosted.popup.preflight.failed = ဝင်ရောက်ရန် ဝင်းဒိုး မပွင့်ပါ။ ဘရောက်ဇာက ပိတ်ဆို့ထားခြင်း ရှိမရှိ စစ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.copy.restore.hosted.primary = ပြန်ယူရန် ဝင် →
 
@@ -694,15 +694,15 @@ journal.window.backup.copy.restore.hosted.state.b = ဝန်ဆောင်မ�
 
 journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = ကုဒ်ဝှက် အရန်သိမ်းခြင်း ရပ်ပြီး ရက် 30 ပြည့်ချိန်တွင် ထိုမိတ္တူကို { $slot1 } က ဖျက်ခဲ့သည်။
 
-journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = ဝင်ထားသည့် အကောင့်အတွက် ကုဒ်ဝှက်မိတ္တူကို { $slot1 } က သိမ်းမထားပါ။
+journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = သုံးထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုအတွက် ကုဒ်ဝှက်မိတ္တူကို { $slot1 } က သိမ်းမထားပါ။
 
-journal.window.backup.copy.restore.hosted.status.retryable = အမှားတစ်ခု ဖြစ်ခဲ့သည်။ ထပ်စမ်းနိုင်သည်။
+journal.window.backup.copy.restore.hosted.status.retryable = ပြဿနာတစ်ခု ဖြစ်သွားသည်။ ထပ်စမ်းနိုင်သည်။
 
 journal.window.backup.copy.service.name = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ
 
 journal.window.backup.copy.status.last.backup.never.run = ဤကွန်ပျူတာတွင် အရန်သိမ်းပြီးကြောင်း မှတ်တမ်းမရှိပါ
 
-journal.window.backup.detail.bin.directory = လက်ရှိ ပရိုဂရမ်ဖိုင်သည် { $bin_directory } ဖိုင်လမ်းညွှန်ထဲမှာ မရှိပါ
+journal.window.backup.detail.bin.directory = လက်ရှိ ပရိုဂရမ်ဖိုင်သည် { $bin_directory } ဖိုင်လမ်းညွှန်ထဲတွင် မရှိပါ
 
 journal.window.backup.detail.bin.parent = လက်ရှိ ပရိုဂရမ်ဖိုင်တွင် အပေါ်ဆင့် ဖိုင်လမ်းညွှန် မရှိပါ
 
@@ -732,11 +732,11 @@ journal.window.backup.notice.failure.broker.unreachable = ကုဒ်ဝှက�
 
 journal.window.backup.notice.failure.hosted.entitlement.inactive = ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
 
-journal.window.backup.notice.failure.locked = အရန်သိမ်းရာမှာ ထိန်းသိမ်းမှု လုပ်နေသည်။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+journal.window.backup.notice.failure.locked = အရန်သိမ်းရာတွင် ထိန်းသိမ်းမှု လုပ်နေသည်။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
 
 journal.window.backup.notice.failure.rclone.unavailable = ဂျာနယ်ရှိရာတွင် ကုဒ်ဝှက် အရန်သိမ်းစနစ်အတွက် လိုသည့် အစိတ်အပိုင်းတစ်ခု မရှိပါ။ အသေးစိတ်ကြည့်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
 
-journal.window.backup.notice.failure.repo.missing = သိုလှောင်ရာမှာ အရန်မိတ္တူ မတွေ့ပါ။ စစ်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
+journal.window.backup.notice.failure.repo.missing = သိုလှောင်ရာတွင် အရန်မိတ္တူ မတွေ့ပါ။ စစ်ရန် အရန်မိတ္တူကို ဖွင့်ပါ။
 
 journal.window.backup.notice.failure.repository.unsupported = အရန်သိမ်း ဆက်တင်များရှိ သိုလှောင်ရာက သိုလှောင်မှုနှင့် မကိုက်ပါ။ ပြောင်းရန် အရန်မိတ္တူကို ဖွင့်ပါ။
 
@@ -765,7 +765,7 @@ journal.window.backup.offload.restore.capacity.expectation = အရန်မိ�
 journal.window.backup.offload.restore.day.accessible.name = { $day } ရက်စာ ပြန်ယူ
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-    *[other] ပြန်ယူသည့်ဖိုင် { $files } ဖိုင် · ဤကွန်ပျူတာမှာ တိုးလာသည့်ပမာဏ { $size }
+    *[other] ပြန်ယူသည့်ဖိုင် { $files } ဖိုင် · ဤကွန်ပျူတာတွင် တိုးလာသည့်ပမာဏ { $size }
 }
 
 journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = ဂျာနယ်၏ နောက်ကွယ်ဝန်ဆောင်မှု မလည်ပတ်၍ အရန်သိမ်းခြင်း မစနိုင်ပါ။ ဝန်ဆောင်မှုကို စတင်ပြီး ထပ်စမ်းပါ။
@@ -784,9 +784,9 @@ journal.window.backup.response.backup.refusal.detail.backup.is.paused = အရ�
 
 journal.window.backup.response.backup.refusal.detail.backup.keys.are.missing = အရန်သိမ်းကီးများ မရှိပါ
 
-journal.window.backup.response.backup.refusal.detail.configure.a.destination.first = သိုလှောင်ရာကို အရင် ပြင်ဆင်ပါ
+journal.window.backup.response.backup.refusal.detail.configure.a.destination.first = သိုလှောင်ရာကို ဦးစွာ ပြင်ဆင်ပါ
 
-journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destination.to = ဝန်ဆောင်မှုပေါ်မှာ အရန်သိမ်းရာတွင် ပြောင်းနိုင်သည့် သိုလှောင်ရာ မရှိပါ
+journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destination.to = ဝန်ဆောင်မှုပေါ်ရှိ အရန်သိမ်းရာတွင် ပြောင်းနိုင်သည့် သိုလှောင်ရာ မရှိပါ
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = ဒေသ မမှန်ပါ
 
@@ -818,7 +818,7 @@ journal.window.backup.response.backup.refusal.that.request.didn.t.finish = ထ�
 
 journal.window.backup.response.backup.refusal.that.s.a.different.repository.confirm = အခြား သိုလှောင်ရာ ဖြစ်သည်။ ၎င်းကို သုံးရန် ပြောင်းလဲမှုကို အတည်ပြုပါ။
 
-journal.window.backup.response.backup.refusal.that.s.already.your.destination = ဒါက လက်ရှိ သိုလှောင်ရာပါ။
+journal.window.backup.response.backup.refusal.that.s.already.your.destination = ဤသည်မှာ လက်ရှိ သိုလှောင်ရာ ဖြစ်သည်။
 
 journal.window.backup.response.backup.refusal.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်သောကြောင့် ထိုဆက်တင်ကို မသိမ်းနိုင်ပါ။
 
@@ -828,7 +828,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ဤဂျာနယ်ကို ဝန်ဆောင်မှုပေါ်ရှိ အရန်မိတ္တူနှင့် ချိတ်ထားပြီးဖြစ်သည်။
 
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ဤဂျာနယ်က ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို အရင် စရမည်။
+journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ဤဂျာနယ်က ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို ဦးစွာ စရမည်။
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = ထိုနေရာရှိ အရန်မိတ္တူကို ဤဂျာနယ်၏ ကီးဖြင့် ဖွင့်မရပါ
 
@@ -862,15 +862,15 @@ journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.
 
 journal.window.backup.response.offload.change.partial = မီဒီယာ ရွှေ့သိမ်းမှု အပြောင်းအလဲ မပြီးနိုင်ခဲ့ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီးမှ ထပ်စမ်းပါ။
 
-journal.window.backup.response.pause.message = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ အရင်ပြန်စပါ။
+journal.window.backup.response.pause.message = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဦးစွာ ပြန်စပါ။
 
-journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = B2 ဘတ်ကတ်က ဘတ်ကတ်တစ်ခုလုံးအတွက် ဖိုင်သက်တမ်းစည်းမျဉ်းဖြင့် မဖယ်ရှားလျှင် ဖျက်ထားသည့် ဖိုင်များကို ဖျောက်ထားရုံသာ ဖြစ်သည်။ စည်းမျဉ်းထည့်သည်အထိ သို့မဟုတ် ကိုယ်တိုင်ဖျက်သည်အထိ အရန်မိတ္တူများ ထိုမှာ ကျန်မည်။
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = B2 ဘတ်ကတ်က ဘတ်ကတ်တစ်ခုလုံးအတွက် ဖိုင်သက်တမ်းစည်းမျဉ်းဖြင့် မဖယ်ရှားလျှင် ဖျက်ထားသည့် ဖိုင်များကို ဖျောက်ထားရုံသာ ဖြစ်သည်။ စည်းမျဉ်းထည့်သည်အထိ သို့မဟုတ် ကိုယ်တိုင်ဖျက်သည်အထိ အရန်မိတ္တူများ ထိုနေရာ၌ ကျန်မည်။
 
 journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = ဘတ်ကတ်က ဖိုင်များကို ဖျက်မရအောင် သော့ခတ်နိုင်သည်။ သော့ခတ်မှု ကုန်ဆုံးပြီး ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှု၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ အရန်မိတ္တူများ ကျန်မည်။
 
-journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များကို ဆက်သိမ်းထားသလား ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ အရန်မိတ္တူ မကျန်ကြောင်း သေချာစေရန် ဘတ်ကတ်၏ ဗားရှင်းသိမ်းမှု၊ ဖိုင်သက်တမ်းနှင့် သော့ခတ်မှု ဆက်တင်များကို စစ်ပါ။
+journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များကို ဆက်သိမ်းထားခြင်းရှိမရှိ ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။ အရန်မိတ္တူ မကျန်ကြောင်း သေချာစေရန် ဘတ်ကတ်၏ ဗားရှင်းသိမ်းမှု၊ ဖိုင်သက်တမ်းနှင့် သော့ခတ်မှု ဆက်တင်များကို စစ်ပါ။
 
-journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များ၏ ဗားရှင်းအဟောင်းများကို သိမ်းထားသည်။ ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှု၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ အရန်မိတ္တူများ ဘတ်ကတ်ထဲမှာ ကျန်မည်။
+journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များ၏ ဗားရှင်းအဟောင်းများကို သိမ်းထားသည်။ ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှု၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ အရန်မိတ္တူများ ဘတ်ကတ်ထဲတွင် ကျန်မည်။
 
 journal.window.backup.response.tool.manifest.invalid = ထည့်သွင်းထားသည့် ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခု ပျက်စီးနေသည်။ ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
 
@@ -1028,21 +1028,21 @@ journal.window.backup.status.activity.refused.sentence = { $operation_kind ->
 }
 
 journal.window.backup.status.activity.subscription.label = { $operation_kind ->
-    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
-    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
-    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
-    [restore] ပြန်ယူမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
-    [prepare] မိတ္တူ ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
-    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်
+    [restore] ပြန်ယူမှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်
 }
 
 journal.window.backup.status.activity.subscription.sentence = { $operation_kind ->
-    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
-    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
-    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
-    [restore] ပြန်ယူမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
-    [prepare] မိတ္တူ ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
-    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ဝန်ဆောင်မှုစာမျက်နှာမှာ အပြီးသတ်ရန် စောင့်နေသည်။
+    [setup] အရန်သိမ်းရန် ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်။
+    [rotate] ပြန်ရယူကီး ပြောင်းမှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်။
+    [stop] အရန်သိမ်းခြင်း ပိတ်မှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်။
+    [restore] ပြန်ယူမှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်။
+    [prepare] မိတ္တူ ပြင်ဆင်မှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်။
+    *[approve] စုစည်းဖိုင် အတည်ပြုမှု · ဝန်ဆောင်မှုစာမျက်နှာတွင် အပြီးသတ်ရန် စောင့်နေသည်။
 }
 
 journal.window.backup.status.attempt.earlier.setup = မှတ်ထားသည့် နောက်ဆုံး အရန်သိမ်းမှုက အခြား သိုလှောင်ရာ သို့မဟုတ် အထောက်အထားများ သုံးခဲ့သည်။
