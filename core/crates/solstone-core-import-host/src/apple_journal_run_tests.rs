@@ -372,6 +372,9 @@ fn apple_journal_preview_run_audio_image_and_trash_companions_round_trip() {
         .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()))
         .collect();
     assert_eq!(image_segs.len(), 1);
+    // The photo is listed under its name from the export, not a temporary file's.
+    let photo_doc = fs::read_to_string(image_segs[0].path().join("image_transcript.md")).unwrap();
+    assert_eq!(photo_doc.lines().next(), Some("# PHOTO-42"), "{photo_doc}");
 
     // Verify real FFmpeg remuxed .m4a segment created under import.audio.
     let audio_day = journal.path().join("chronicle/20261118/import.audio");

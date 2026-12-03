@@ -944,7 +944,7 @@ fn install_apple_notes_images(
     zone: &jiff::tz::TimeZone,
     seams: &SourceSeams<'_>,
     plan: &apple_notes::Plan,
-    held: &mut Vec<tempfile::NamedTempFile>,
+    held: &mut Vec<tempfile::TempDir>,
     container_authoritative: bool,
 ) -> Result<(Vec<solstone_core_import::CreatedSegment>, Vec<PathBuf>), String> {
     let mut segments = Vec::new();
@@ -1750,7 +1750,7 @@ fn install_evernote_attachments(
     zone: &jiff::tz::TimeZone,
     seams: &SourceSeams<'_>,
     plan: &evernote::Plan,
-    held: &mut Vec<tempfile::NamedTempFile>,
+    held: &mut Vec<tempfile::TempDir>,
     container_authoritative: bool,
 ) -> Result<(Vec<solstone_core_import::CreatedSegment>, Vec<PathBuf>), String> {
     let mut segments = Vec::new();
@@ -1852,24 +1852,74 @@ fn install_evernote_attachments(
     Ok((segments, files))
 }
 
+/// Holds a file embedded in an export under its own name, in a private temporary
+/// directory. The importers title what they bring in after the file's name, so
+/// the owner sees the name from the export rather than a temporary one.
 fn hold_bytes(
-    held: &mut Vec<tempfile::NamedTempFile>,
+    held: &mut Vec<tempfile::TempDir>,
     file_name: &str,
     bytes: &[u8],
 ) -> Result<PathBuf, String> {
-    let suffix = Path::new(file_name)
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .map(|ext| format!(".{ext}"))
-        .unwrap_or_else(|| ".bin".to_owned());
-    let mut temporary = tempfile::Builder::new()
-        .suffix(&suffix)
-        .tempfile()
-        .map_err(|error| error.to_string())?;
-    std::io::Write::write_all(&mut temporary, bytes).map_err(|error| error.to_string())?;
-    let path = temporary.path().to_path_buf();
-    held.push(temporary);
+    let directory = tempfile::tempdir().map_err(|error| error.to_string())?;
+    let path = directory.path().join(held_file_name(file_name));
+    std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
+    held.push(directory);
     Ok(path)
+}
+
+/// Longest held file name, in bytes: under every supported file system's limit.
+const HELD_NAME_MAX_BYTES: usize = 200;
+
+/// The export's file name as one portable file name, the same on every platform:
+/// the last path component, with characters Windows refuses replaced, a reserved
+/// device name escaped, the length bounded, and an extension always present.
+fn held_file_name(file_name: &str) -> String {
+    let leaf = file_name
+        .rsplit(['/', '\\'])
+        .find(|part| !part.trim().is_empty())
+        .unwrap_or_default();
+    let leaf: String = leaf
+        .chars()
+        .map(|c| {
+            if c.is_control() || matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*') {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let leaf = leaf.trim_end_matches(['.', ' ']);
+    let (stem, extension) = match leaf.rsplit_once('.') {
+        Some((stem, extension))
+            if !stem.is_empty() && !extension.is_empty() && extension.len() <= 16 =>
+        {
+            (stem, extension)
+        }
+        _ => (leaf, "bin"),
+    };
+    let mut end = stem.len().min(HELD_NAME_MAX_BYTES - extension.len() - 1);
+    while !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    let mut stem = stem[..end].to_owned();
+    if stem.is_empty() {
+        stem.push('_');
+    }
+    let device = stem.split('.').next().unwrap_or_default().trim_end();
+    let reserved = ["CON", "PRN", "AUX", "NUL"]
+        .iter()
+        .any(|name| device.eq_ignore_ascii_case(name))
+        || (device.len() == 4
+            && ["COM", "LPT"].iter().any(|name| {
+                device
+                    .get(..3)
+                    .is_some_and(|p| p.eq_ignore_ascii_case(name))
+            })
+            && device.as_bytes()[3].is_ascii_digit());
+    if reserved {
+        stem.insert(0, '_');
+    }
+    format!("{stem}.{extension}")
 }
 
 pub(crate) fn now_ms() -> u64 {
@@ -3302,6 +3352,42 @@ mod tests {
 
     fn image_time(timestamp: &str) -> (String, String) {
         (timestamp[..8].to_owned(), format!("{}_0", &timestamp[9..]))
+    }
+
+    #[test]
+    fn an_embedded_file_is_held_under_its_own_name_on_every_platform() {
+        let stem = |name: &str| {
+            let held = held_file_name(name);
+            assert!(Path::new(&held).extension().is_some(), "{held}");
+            Path::new(&held)
+                .file_stem()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        };
+        assert_eq!(stem("Resources/PHOTO-42.png"), "PHOTO-42");
+        assert_eq!(stem("scans\\page.pdf"), "page");
+        assert_eq!(stem("scans/"), "scans");
+        assert_eq!(stem("notes"), "notes");
+        assert_eq!(stem("10:30 <draft>?.jpg"), "10_30 _draft__");
+        assert_eq!(stem("con.png"), "_con");
+        assert_eq!(stem("LPT1.jpg"), "_LPT1");
+        assert_eq!(stem("Concert.jpg"), "Concert");
+        assert_eq!(stem("a€.jpg"), "a€");
+        assert_eq!(stem("  "), "_");
+
+        let long = format!("{}.png", "é".repeat(150));
+        let held = held_file_name(&long);
+        assert!(held.len() <= HELD_NAME_MAX_BYTES && held.ends_with(".png"));
+        assert!(held.starts_with("éé"));
+
+        let mut kept = Vec::new();
+        for name in [long.as_str(), "", "nul.png"] {
+            let path = hold_bytes(&mut kept, name, b"bytes").unwrap();
+            assert_eq!(fs::read(&path).unwrap(), b"bytes", "{name:?}");
+            let file = path.file_name().unwrap().to_string_lossy().into_owned();
+            assert!(!file.starts_with(".tmp"), "{file}");
+        }
     }
 
     #[test]

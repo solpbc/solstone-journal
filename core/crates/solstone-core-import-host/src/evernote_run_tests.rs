@@ -305,6 +305,10 @@ fn an_image_and_a_pdf_come_in_with_the_note_and_open_no_second_import() {
         .map(|path| fs::read_to_string(path).unwrap())
         .collect::<String>();
     assert!(doc_text.contains("long enough"), "{doc_text}");
+    // The image and the PDF are listed under their names from the export, not a temporary file's.
+    let day = root.path().join("chronicle/20200101");
+    assert_eq!(headings(&day, "image_transcript.md"), ["# dot"]);
+    assert_eq!(headings(&day, "document_transcript.md"), ["# page"]);
 
     for (id, day, created, keep) in [
         ("20200102_120500", "20200102", "20200102T120500Z", false),
@@ -347,7 +351,33 @@ fn an_image_and_a_pdf_come_in_with_the_note_and_open_no_second_import() {
                 .iter()
                 .all(|file| !file.ends_with("original.png") && !file.ends_with("original.pdf"))
         );
+        let day = root.path().join("chronicle").join(day);
+        assert_eq!(
+            headings(&day, "image_transcript.md"),
+            ["# dot"],
+            "keep={keep}"
+        );
+        assert_eq!(
+            headings(&day, "document_transcript.md"),
+            ["# page"],
+            "keep={keep}"
+        );
     }
+}
+
+fn headings(day: &Path, name: &str) -> Vec<String> {
+    files_under(day)
+        .into_iter()
+        .filter(|path| path.ends_with(name))
+        .map(|path| {
+            fs::read_to_string(path)
+                .unwrap()
+                .lines()
+                .next()
+                .unwrap_or("")
+                .to_owned()
+        })
+        .collect()
 }
 
 fn files_under(dir: &Path) -> Vec<PathBuf> {

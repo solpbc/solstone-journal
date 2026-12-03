@@ -233,6 +233,22 @@ fn apple_notes_preview_run_and_trash_companions_round_trip() {
             .join("streams/import.apple_notes.json")
             .is_file()
     );
+    // The note's image is listed under its name from the export, not a temporary file's.
+    let image_docs: Vec<String> =
+        fs::read_dir(journal.path().join("chronicle/20261118/import.image"))
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter_map(|segment| {
+                fs::read_to_string(segment.path().join("image_transcript.md")).ok()
+            })
+            .collect();
+    assert_eq!(image_docs.len(), 1);
+    assert_eq!(
+        image_docs[0].lines().next(),
+        Some("# sketch"),
+        "{}",
+        image_docs[0]
+    );
     let dedup_dir = journal.path().join("config/apple-notes-imports/notes");
     let dedup_count = fs::read_dir(&dedup_dir).unwrap().count();
     assert_eq!(dedup_count, 1);
