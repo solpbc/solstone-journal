@@ -20,6 +20,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- your agent can ask for the topics, description and entity names on your activities. when it browses notes, it can see which ones an agent saved. notes, photos, documents and transcript segments can also show which facets they belong to when you share those facets.
+
 - your agent can read a year of activities in fewer calls by asking for just the details it needs, including local times, people, places and links. activity summaries now say how many activities have a start time, including moments like photos that have no duration.
 
 - with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.

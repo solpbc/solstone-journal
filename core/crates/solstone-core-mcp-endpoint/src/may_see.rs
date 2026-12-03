@@ -281,6 +281,7 @@ pub(crate) fn segment_shown(
         name,
         segment,
     )
+    .map(|(left_out, _)| left_out)
 }
 
 /// What of one segment this connection may read as an activity source: `None`
@@ -311,6 +312,7 @@ pub(crate) fn activity_segment_shown(
         name,
         segment,
     )
+    .map(|(left_out, _)| left_out)
 }
 
 /// Whether a segment is inside this connection's scope and categories, decided
@@ -414,7 +416,7 @@ pub(crate) fn segment_shown_within(
     stream: &str,
     name: &str,
     segment: &Segment,
-) -> Option<BTreeSet<String>> {
+) -> Option<(BTreeSet<String>, Vec<String>)> {
     let classification = classify_source(
         journal_root,
         &segment_assignment_probe_path(day, stream, name),
@@ -439,7 +441,8 @@ pub(crate) fn segment_shown_within(
     let include_womens_health = boundary
         .categories()
         .contains(&solstone_core_indexer_query::AdmittedCategory::WomensHealth);
-    hides.shown(journal_root, day, stream, segment, include_womens_health)
+    let left_out = hides.shown(journal_root, day, stream, segment, include_womens_health)?;
+    Some((left_out, classification.facet_ids))
 }
 
 /// Largest `talents/sense.json` file read during fallback activity-entity resolution.

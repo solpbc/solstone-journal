@@ -2623,6 +2623,9 @@ fn search(
         && matches!(snapshot.scope, ConnectionScope::WholeJournal);
     let mut results = Vec::new();
     let mut owner_links = crate::journal_links::Recordings::default();
+    let listable_facets = std::cell::LazyCell::new(|| {
+        source_facet_ids(journal_root, snapshot, request.facet_id.as_deref())
+    });
     let mut screen_text_checks = std::collections::BTreeMap::new();
     let mut response_checks = 0;
     // The owner's coordinates for each hit released. ⚠ These never enter
@@ -2838,23 +2841,24 @@ fn search(
             } else {
                 None
             };
-            let allowed_classification = facet_declarations.as_ref().is_some_and(|declarations| {
-                let classification = classify_source(
+            let classification = facet_declarations.as_ref().map(|declarations| {
+                classify_source(
                     journal_root,
                     &hit.metadata.path,
                     Some(&hit.metadata.stream),
                     declarations,
-                );
-                if topic.is_some() {
-                    boundary.allows_scope(&classification)
-                } else {
-                    boundary.allows_classification(journal_root, &classification)
-                }
+                )
             });
-            if !allowed_classification {
+            let Some(classification) = classification.filter(|classification| {
+                if topic.is_some() {
+                    boundary.allows_scope(classification)
+                } else {
+                    boundary.allows_classification(journal_root, classification)
+                }
+            }) else {
                 live_dropped |= !probing_more;
                 continue;
-            }
+            };
             let (served_text, activity_proof, hidden, record, record_identity) =
                 match admit_activity(
                     journal_root,
@@ -3474,7 +3478,7 @@ fn search(
             } else {
                 insert_indexed_kind(&mut value, &hit.metadata.path, hit_kind);
             }
-            if !request.compact
+            if (!request.compact || memory_origin.is_some())
                 && let Some(stream) =
                     indexed_hit_stream(&hit.metadata.stream, &hit.metadata.path, record.as_ref())
             {
@@ -3572,9 +3576,20 @@ fn search(
                 if let Some(hidden) = hidden {
                     value["hidden"] = Value::Bool(hidden);
                 }
-                if let Some(origin) = memory_origin {
-                    value["origin"] = public_memory_origin(&origin);
-                }
+            }
+            if let Some(origin) = memory_origin {
+                value["origin"] = public_memory_origin(&origin);
+            }
+            if matches!(
+                category,
+                AdmittedCategory::Photos
+                    | AdmittedCategory::Documents
+                    | AdmittedCategory::Notes
+                    | AdmittedCategory::Transcripts
+                    | AdmittedCategory::ScreenText
+                    | AdmittedCategory::Screenshots
+            ) {
+                attach_source_facets(&mut value, classification.facet_ids, &listable_facets);
             }
             // A calendar result says whether it is the latest version of the
             // event or a change recorded on its date, and when it was recorded.
@@ -7092,6 +7107,9 @@ fn list_transcripts(
 
     let sources = source_labels(journal_root);
     let mut owner_links = crate::journal_links::Recordings::default();
+    let listable_facets = std::cell::LazyCell::new(|| {
+        source_facet_ids(journal_root, snapshot, request.facet_id.as_deref())
+    });
     let mut segments = Vec::new();
     let mut targets = Vec::new();
     let mut unreadable = 0;
@@ -7220,7 +7238,7 @@ fn list_transcripts(
             // Scope comes first: a segment this connection may not read neither
             // fills the page nor earns a `next_cursor`. The test is the one a
             // read of this segment makes again.
-            let Some(left_out) = segments_boundary.as_ref().and_then(|boundary| {
+            let Some((left_out, facet_ids)) = segments_boundary.as_ref().and_then(|boundary| {
                 crate::may_see::segment_shown_within(
                     journal_root,
                     boundary,
@@ -7329,6 +7347,7 @@ fn list_transcripts(
                     "reference": reference,
                     "lines": matched_lines,
                 });
+                attach_source_facets(&mut seg_val, facet_ids, &listable_facets);
                 owner_links.attach(journal_root, &mut seg_val, day, &stream, &name);
                 if let Some(clock) = &clock {
                     seg_val["seconds"] = json!(
@@ -7456,6 +7475,7 @@ fn list_transcripts(
             if page.unresolved_conversation {
                 seg_val["conversation_state"] = json!("unresolved");
             }
+            attach_source_facets(&mut seg_val, facet_ids, &listable_facets);
             owner_links.attach(journal_root, &mut seg_val, day, &stream, &name);
             if let Some(clock) = &clock {
                 seg_val["seconds"] = json!(
@@ -8063,6 +8083,31 @@ pub(crate) fn differing_capture_zone(
         "utc_offset_seconds": view.utc_offset_seconds,
         "label": view.label,
     }))
+}
+
+/// Restrict source assignments to IDs the connection can discover with list_facets.
+fn source_facet_ids(
+    journal_root: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    requested: Option<&str>,
+) -> BTreeSet<String> {
+    if !snapshot.categories.contains(&AdmittedCategory::Facets) {
+        return BTreeSet::new();
+    }
+    available_facets(journal_root, snapshot)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(id, _, _)| id)
+        .filter(|id| requested.is_none_or(|facet| id == facet))
+        .collect()
+}
+
+/// The live classification that admitted this source supplies its assignments.
+fn attach_source_facets(row: &mut Value, mut ids: Vec<String>, listable: &BTreeSet<String>) {
+    ids.retain(|id| listable.contains(id));
+    if !ids.is_empty() {
+        row["facets"] = json!(ids);
+    }
 }
 
 /// An admitted segment-derived path used only to classify the segment's live

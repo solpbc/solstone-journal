@@ -47,6 +47,9 @@ pub(crate) const ACTIVITY_FIELDS: &[&str] = &[
     "participants",
     "heard",
     "place_words",
+    "entities",
+    "topics",
+    "description",
     "link",
 ];
 
@@ -1553,6 +1556,7 @@ fn project_activity(
                         s % 60
                     ))
                 }),
+            "description" => row["description"].as_str().map(Value::from),
             "place_words" => row.pointer("/place/words").cloned(),
             _ => row.get(field).cloned(),
         };
@@ -2343,6 +2347,9 @@ pub(crate) fn execute_list(
             solstone_core_journal_config::zone_label(Some(&owner_zone), now.offset().seconds());
 
         let projected = !request.fields.is_empty();
+        let wants_field = |field: &str| request.fields.iter().any(|f| f == field);
+        let project_entities =
+            wants_field("entities") && snapshot.categories.contains(&AdmittedCategory::Entities);
         let mut array_bytes = 2; // '[' and ']'
         let mut append = |row| -> Result<bool, DispatchError> {
             if projected {
@@ -2464,18 +2471,6 @@ pub(crate) fn execute_list(
                     owner.as_ref(),
                 ),
             };
-            let entities = if projected {
-                Vec::new()
-            } else {
-                match &item.resolved_entities {
-                    Some(resolved) => resolved.clone(),
-                    None => entity_resolver.resolve_moment(
-                        &item.day,
-                        std::iter::once((item.facet_dir.as_str(), &item.record))
-                            .chain(item.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
-                    ),
-                }
-            };
             let title = activity_title(&item.record);
 
             let activity_content_kind =
@@ -2497,10 +2492,35 @@ pub(crate) fn execute_list(
                 "in_photo": people.in_photo,
                 "mentioned": people.mentioned,
                 "on_screen": people.on_screen,
-                "entities": entities,
                 "reference": reference,
                 "zone": zone_str,
             });
+            if !projected || project_entities {
+                let entities = match &item.resolved_entities {
+                    Some(resolved) => resolved.clone(),
+                    None => entity_resolver.resolve_moment(
+                        &item.day,
+                        std::iter::once((item.facet_dir.as_str(), &item.record))
+                            .chain(item.copies.iter().map(|(dir, rec)| (dir.as_str(), rec))),
+                    ),
+                };
+                activity["entities"] = json!(entities);
+            }
+            if wants_field("description")
+                && let Some(description) = item.record.get("description").and_then(Value::as_str)
+            {
+                activity["description"] = json!(description);
+            }
+            if wants_field("topics")
+                && let Some(topics) = item
+                    .record
+                    .get("story")
+                    .and_then(|story| story.get("topics"))
+                    .and_then(Value::as_array)
+            {
+                activity["topics"] =
+                    json!(topics.iter().filter_map(Value::as_str).collect::<Vec<_>>());
+            }
             if !people.corresponded.is_empty() {
                 activity["corresponded"] = json!(people.corresponded);
             }
@@ -3869,6 +3889,9 @@ mod tests {
             json!({
                 "id": "a3",
                 "title": "Coffee chat",
+                "description": "A conversation about the orchard",
+                "story": {"topics": ["orchard", "fruit"]},
+                "active_entities": ["Garden"],
                 "activity": "meeting",
                 "start": "2025-07-04T13:45:00Z",
                 "created_at": 3
@@ -3958,16 +3981,17 @@ mod tests {
             root,
             conn,
             "list_activities",
-            &json!({"day": "20250704", "facet":"work", "fields":["title", "local_start"]}),
+            &json!({"day": "20250704", "facet":"work", "fields":["title", "local_start", "topics", "description", "entities"]}),
         )
         .unwrap();
         assert_eq!(
             projected["activities"][2],
-            json!({"title":"Coffee chat","local_start":"06:45:00"})
+            json!({"title":"Coffee chat","local_start":"06:45:00","topics":["orchard","fruit"],
+                   "description":"A conversation about the orchard","entities":["Garden"]})
         );
         assert_eq!(
             projected["activities"][3],
-            json!({"title":"Untimed reflection"})
+            json!({"title":"Untimed reflection","entities":[]})
         );
 
         // 2. Composable multi-axis: ["activity", "hour"] and ["person", "hour"].

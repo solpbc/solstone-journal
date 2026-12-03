@@ -347,6 +347,15 @@ fn ordinary_reads_keep_cross_source_memory_grants_and_own_recall_stays_scoped() 
     assert_eq!(results[0]["origin"]["creation_label"], "other writer");
     assert!(results[0]["origin"].get("stream").is_none());
     assert!(results[0]["origin"].get("segment").is_none());
+    let compact = probe(
+        &journal,
+        "search",
+        json!({"query":"crossmemoryneedle", "compact":true}),
+    )
+    .unwrap();
+    assert_eq!(compact["results"][0]["origin"], results[0]["origin"]);
+    assert_eq!(compact["results"][0]["source"], results[0]["source"]);
+    assert!(compact["results"][0].get("snippet").is_none());
     let fetched = probe(
         &journal,
         "fetch",
@@ -3068,6 +3077,10 @@ fn chosen_facets_withhold_links_to_segments_partly_outside_scope() {
         )
         .unwrap();
 
+    let listed = probe(&journal, "list_transcripts", json!({"day":"20261010"})).unwrap();
+    let visible = listed["transcripts"].as_array().unwrap();
+    assert!(!visible.is_empty());
+    assert!(visible.iter().all(|row| row["facets"] == json!([FACET_A])));
     let search = probe(
         &journal,
         "search",
