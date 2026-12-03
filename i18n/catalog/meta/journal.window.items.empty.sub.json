@@ -1,0 +1,21 @@
+{
+  "description": "Empty state message when a non-all sub-tab has zero items.",
+  "context": "Journal window, items view. Sub-tab empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sub",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e29d33d6c7d39f3b68d45a87c1a952528bb9f8174e12843e657aa7b2168935da",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

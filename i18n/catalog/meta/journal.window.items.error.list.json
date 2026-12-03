@@ -1,0 +1,16 @@
+{
+  "description": "Error message when fetching the items list fails.",
+  "context": "Journal window, items view. Error banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0a09e8dea26b33f9ba3bb01e515b1b68ed3d6706f005cfc6760f7e31c3c3b480",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

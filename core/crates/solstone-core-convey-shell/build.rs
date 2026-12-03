@@ -142,6 +142,8 @@ fn main() {
     let sources_photos_static = manifest.join("assets/sources/photos_source.js");
     let year_workspace = manifest.join("assets/year/workspace.html");
     let year_static = manifest.join("assets/year/year.js");
+    let items_workspace = manifest.join("assets/items/workspace.html");
+    let items_static = manifest.join("assets/items/items.js");
     let export_workspace = manifest.join("assets/export/workspace.html");
     let export_static = manifest.join("assets/export/export.js");
 
@@ -170,6 +172,8 @@ fn main() {
         &sources_photos_static,
         &year_workspace,
         &year_static,
+        &items_workspace,
+        &items_static,
         &export_workspace,
         &export_static,
     ] {
@@ -236,6 +240,8 @@ fn main() {
     ));
     assets.push(("/app/year/workspace".to_owned(), year_workspace));
     assets.push(("/app/year/static/year.js".to_owned(), year_static));
+    assets.push(("/app/items/workspace".to_owned(), items_workspace));
+    assets.push(("/app/items/static/items.js".to_owned(), items_static));
     assets.push(("/app/export/workspace".to_owned(), export_workspace));
     assets.push(("/app/export/static/export.js".to_owned(), export_static));
     for (route, filename) in [

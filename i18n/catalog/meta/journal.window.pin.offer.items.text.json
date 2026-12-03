@@ -1,0 +1,16 @@
+{
+  "description": "One-time pin offer prompt shown on the items view once the journal has at least one item.",
+  "context": "Journal window, items view. One-time pin offer prompt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e010b4609f6cc55591f00383a974da544928a879070fd00c826792d332f1148",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

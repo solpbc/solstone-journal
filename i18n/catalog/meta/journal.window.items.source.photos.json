@@ -1,0 +1,16 @@
+{
+  "description": "Source label for pictures brought in from Photos.",
+  "context": "Journal window, items view. Item source label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5b7be380128968ae4cfc9aeaa4bc71124a3cd7aa2d9cf7c2cc41737eecfc359c",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

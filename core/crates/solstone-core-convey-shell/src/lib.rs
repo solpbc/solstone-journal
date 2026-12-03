@@ -150,6 +150,7 @@ mod entities;
 mod export;
 pub use export::prepared_export_path;
 mod form_body_guard;
+mod items;
 #[cfg(feature = "host")]
 mod link_health_cache;
 #[cfg(feature = "host")]
@@ -2538,6 +2539,7 @@ fn router_with_roots_and_options(
         .route("/app/body/workspace", get(body::workspace))
         .route("/app/body/background", get(body::background))
         .merge(solstone_core_convey_body::api_router(journal_root.clone()))
+        .merge(items::router_with_clock(journal_root.clone(), fixed_now))
         .merge(year::router_with_clock(journal_root.clone(), fixed_now))
         .merge(export::router(
             journal_root.clone(),

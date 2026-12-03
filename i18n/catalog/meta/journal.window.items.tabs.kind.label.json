@@ -1,0 +1,16 @@
+{
+  "description": "Accessible aria-label for the primary item kind tab bar.",
+  "context": "Journal window, items view. Tab list aria-label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "458619f8019925fd1c8f4dd05dc6263eccc1e5b3d25beb437e5e76c999e83024",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder text inside the items filter input.",
+  "context": "Journal window, items view. Search input placeholder.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4a98872f77a66fdd1aa7fd08f0e68cb20f8b96fd7783fba784f08f1e7066355f",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

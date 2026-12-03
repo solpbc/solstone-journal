@@ -1,0 +1,16 @@
+{
+  "description": "Accessible aria-label for the audio player in the transcript reader.",
+  "context": "Journal window, items view. Audio player aria-label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "42b4ba9fbd8e5848c9753836e9b9784fe8af298579862839008e71811fbbf3ea",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

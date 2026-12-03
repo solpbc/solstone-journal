@@ -82,6 +82,8 @@ pub enum OwnerReadRole {
     ActivitiesMonthStats,
     YearView,
     ShellBadges,
+    ItemsList,
+    ItemsRead,
 }
 
 impl OwnerReadRole {
@@ -151,6 +153,8 @@ impl OwnerReadRole {
         Self::ActivitiesMonthStats,
         Self::YearView,
         Self::ShellBadges,
+        Self::ItemsList,
+        Self::ItemsRead,
     ];
 
     /// The paired-device sync roles. Kept separate from [`Self::ALL`] because
@@ -236,6 +240,10 @@ impl OwnerReadRole {
             Self::ActivitiesMonthStats => "/app/activities/api/stats/202609",
             Self::YearView => "/app/year/api/view",
             Self::ShellBadges => "/api/shell/badges",
+            Self::ItemsList => "/app/items/api/list",
+            Self::ItemsRead => {
+                "/app/items/api/item?id=20260901%7C_default%7C000000_000100%7Cdoc%3A0"
+            }
         }
     }
 }

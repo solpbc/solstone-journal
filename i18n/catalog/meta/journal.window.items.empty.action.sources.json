@@ -1,0 +1,16 @@
+{
+  "description": "Link button in the empty state leading to the sources view.",
+  "context": "Journal window, items view. Empty state action.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4501f1f374dbc1635a57b7bc454a37d729d2d744ab3a2cbc7d29e3bf61faadc1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

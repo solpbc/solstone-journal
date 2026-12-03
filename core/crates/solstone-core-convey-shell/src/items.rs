@@ -1,0 +1,4145 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! The items app: browse documents, notes, transcripts, photos, and screenshots
+//! by kind across the journal, optionally scoped to a watched folder or import.
+//!
+//! Strictly read-only. Respects owner deletion markers (tombstones and sibling
+//! staged removals), private Photos library stills, owner timezone `today`,
+//! and symlink containment.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::{self, File};
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use axum::extract::{Extension, Path as RoutePath, Query, State};
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+use axum::{Json, Router};
+use serde::Serialize;
+use serde_json::{Value, json};
+use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_convey_http::identity::AccessBasis;
+use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
+use solstone_core_format::audio_archive::{
+    AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
+};
+use solstone_core_format::content::{
+    LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ, LIBRARY_PHOTO_RESULT, segment_items,
+};
+use solstone_core_format::folder::{
+    DOCUMENT_TRANSCRIPT_FILE, FOLDER_ACTIVITY_FILE, FOLDER_TRANSCRIPT_FILE, FolderEventKind,
+    StoredFolderActivity, StoredFolderEvent, folder_stream_source, is_folder_source_name,
+    is_valid_folder_id,
+};
+use solstone_core_format::obsidian::{
+    NOTE_TRANSCRIPT_FILE, OBSIDIAN_SOURCE, is_obsidian_stream_name,
+};
+use solstone_core_format::segment::{is_date_key, segment_key};
+use solstone_core_ingest::folder::{FolderState, list_synced_folders};
+use solstone_core_journal_io::paths::{
+    DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments_skipping_unreadable_streams,
+};
+use solstone_core_segment::photo_observation::library_photo_is_private;
+use solstone_core_segment::{
+    OwnerDeletionState, PHOTOS_SOURCE, is_safe_stream_component, list_stream_bindings,
+    owner_deletion_state,
+};
+
+use crate::asset_response;
+
+/// Maximum bytes read when serving a single item's markdown or JSONL body.
+const MAX_DETAIL_BYTES: usize = 2 * 1024 * 1024;
+/// Maximum bytes read per segment markdown file during list scanning.
+const MAX_SCAN_FILE_BYTES: usize = 4 * 1024 * 1024;
+/// Default page size on `GET /app/items/api/list`.
+const DEFAULT_LIMIT: usize = 200;
+/// Hard ceiling on `GET /app/items/api/list` page size.
+const MAX_LIMIT: usize = 500;
+/// Canonical display order of the five item kinds.
+const KINDS: [&str; 5] = ["documents", "notes", "transcripts", "photos", "screenshots"];
+
+const AUDIO_EXTENSIONS: [&str; 6] = ["m4a", "mp3", "wav", "ogg", "opus", "flac"];
+const IMAGE_EXTENSIONS: [&str; 5] = ["jpg", "jpeg", "png", "webp", "gif"];
+const INTERNAL_LIBRARY_PHOTO_FILES: [&str; 4] = [
+    LIBRARY_PHOTO_RAW,
+    LIBRARY_PHOTO_INPUT,
+    LIBRARY_PHOTO_READ,
+    LIBRARY_PHOTO_RESULT,
+];
+
+#[derive(Clone)]
+struct ItemsState {
+    journal_root: PathBuf,
+    fixed_now: Option<jiff::Timestamp>,
+}
+
+/// The items app's pages and read-only JSON routes, with an optional fixed clock.
+pub fn router_with_clock(journal_root: PathBuf, fixed_now: Option<jiff::Timestamp>) -> Router {
+    Router::new()
+        .route("/app/items/", get(shell))
+        .route("/app/items/workspace", get(workspace))
+        .route("/app/items/static/{*rest}", get(static_file))
+        .route("/app/items/api/list", get(list_route))
+        .route("/app/items/api/item", get(item_route))
+        .with_state(Arc::new(ItemsState {
+            journal_root,
+            fixed_now,
+        }))
+}
+
+async fn shell() -> Response {
+    asset_response("/static/shell.html")
+}
+
+async fn workspace() -> Response {
+    asset_response("/app/items/workspace")
+}
+
+async fn static_file(RoutePath(rest): RoutePath<String>) -> Response {
+    asset_response(&format!("/app/items/static/{rest}"))
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum ScopeQuery {
+    All,
+    Folder(String),
+    Import(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum ItemSlot {
+    Doc(usize),
+    Note(usize),
+    Transcript,
+    Image(String),
+    Email(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ItemId {
+    day: String,
+    stream: String,
+    segment: String,
+    slot: ItemSlot,
+}
+
+impl ItemId {
+    fn encode(&self) -> String {
+        let slot = match &self.slot {
+            ItemSlot::Doc(i) => format!("doc:{i}"),
+            ItemSlot::Note(i) => format!("note:{i}"),
+            ItemSlot::Transcript => "tr:0".to_owned(),
+            ItemSlot::Image(name) => format!("img:{name}"),
+            ItemSlot::Email(id) => format!("email:{id}"),
+        };
+        format!("{}|{}|{}|{}", self.day, self.stream, self.segment, slot)
+    }
+
+    fn parse(raw: &str) -> Option<Self> {
+        let mut parts = raw.splitn(4, '|');
+        let day = parts.next()?;
+        let stream = parts.next()?;
+        let segment = parts.next()?;
+        let slot_raw = parts.next()?;
+        if !is_date_key(day) {
+            return None;
+        }
+        if stream != DEFAULT_STREAM && !is_safe_stream_component(stream) {
+            return None;
+        }
+        if segment_key(segment).as_deref() != Some(segment) {
+            return None;
+        }
+        let slot = if let Some(rest) = slot_raw.strip_prefix("doc:") {
+            ItemSlot::Doc(rest.parse().ok()?)
+        } else if let Some(rest) = slot_raw.strip_prefix("note:") {
+            ItemSlot::Note(rest.parse().ok()?)
+        } else if slot_raw == "tr:0" {
+            ItemSlot::Transcript
+        } else if let Some(rest) = slot_raw.strip_prefix("img:") {
+            if !is_safe_media_filename(rest) {
+                return None;
+            }
+            ItemSlot::Image(rest.to_owned())
+        } else {
+            let rest = slot_raw.strip_prefix("email:")?;
+            if !segment_items::valid_id(rest) {
+                return None;
+            }
+            ItemSlot::Email(rest.to_owned())
+        };
+        Some(Self {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: segment.to_owned(),
+            slot,
+        })
+    }
+}
+
+fn is_safe_media_filename(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 255
+        && !name.starts_with('.')
+        && !name.contains(['/', '\\', '\0'])
+        && name != ".."
+        && !name.chars().any(char::is_control)
+        && !is_internal_library_photo_file(name)
+}
+
+fn is_internal_library_photo_file(name: &str) -> bool {
+    INTERNAL_LIBRARY_PHOTO_FILES
+        .iter()
+        .any(|internal| name.eq_ignore_ascii_case(internal))
+}
+
+fn is_valid_import_id(raw: &str) -> bool {
+    !raw.is_empty()
+        && raw.len() <= 64
+        && !raw.starts_with('.')
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+fn parse_scope(raw: Option<&str>) -> Result<ScopeQuery, ()> {
+    match raw.map(str::trim).filter(|v| !v.is_empty()) {
+        None | Some("all") => Ok(ScopeQuery::All),
+        Some(other) => {
+            if let Some(id) = other.strip_prefix("folder:") {
+                if is_valid_folder_id(id) {
+                    Ok(ScopeQuery::Folder(id.to_owned()))
+                } else {
+                    Err(())
+                }
+            } else if let Some(ts) = other.strip_prefix("import:") {
+                if is_valid_import_id(ts) {
+                    Ok(ScopeQuery::Import(ts.to_owned()))
+                } else {
+                    Err(())
+                }
+            } else {
+                Err(())
+            }
+        }
+    }
+}
+
+fn parse_kind(raw: Option<&str>) -> Result<Option<&'static str>, ()> {
+    match raw.map(str::trim).filter(|v| !v.is_empty()) {
+        None => Ok(None),
+        Some(value) => KINDS
+            .iter()
+            .copied()
+            .find(|known| *known == value)
+            .map(Some)
+            .ok_or(()),
+    }
+}
+
+fn normalize_sub(kind: &str, raw: Option<&str>) -> &'static str {
+    let candidate = raw.map(str::trim).unwrap_or("all");
+    let allowed: &[&str] = match kind {
+        "documents" => &["all", "pdf", "word-other", "text"],
+        "notes" => &["all", "folders", "obsidian", "imported"],
+        "transcripts" => &["all", "audio", "text"],
+        "photos" | "screenshots" => &["all", "devices", "folders", "imported"],
+        _ => &["all"],
+    };
+    allowed
+        .iter()
+        .copied()
+        .find(|sub| *sub == candidate)
+        .unwrap_or("all")
+}
+
+fn sub_keys_for(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "documents" => &["all", "pdf", "word-other", "text"],
+        "notes" => &["all", "folders", "obsidian", "imported"],
+        "transcripts" => &["all", "audio", "text"],
+        "photos" | "screenshots" => &["all", "devices", "folders", "imported"],
+        _ => &["all"],
+    }
+}
+
+fn check_owner_access(basis: Option<&Extension<AccessBasis>>, locale: &str) -> Option<Response> {
+    if matches!(basis, Some(Extension(AccessBasis::PairingPeer { .. }))) {
+        return Some(
+            error_envelope(
+                "owner_required",
+                crate::window_catalog::text(
+                    locale,
+                    "journal.window.items.response.error.owner.required",
+                ),
+                "",
+                StatusCode::FORBIDDEN,
+            )
+            .into_response(),
+        );
+    }
+    None
+}
+
+async fn list_route(
+    State(state): State<Arc<ItemsState>>,
+    basis: Option<Extension<AccessBasis>>,
+    Query(query): Query<BTreeMap<String, String>>,
+    headers: HeaderMap,
+) -> Response {
+    let locale = crate::window_catalog::request_locale(&headers);
+    if let Some(refusal) = check_owner_access(basis.as_ref(), locale) {
+        return refusal;
+    }
+    let scope = match parse_scope(query.get("scope").map(String::as_str)) {
+        Ok(scope) => scope,
+        Err(()) => {
+            return error_envelope(
+                "invalid_scope",
+                crate::window_catalog::text(
+                    locale,
+                    "journal.window.items.response.error.invalid.scope",
+                ),
+                "",
+                StatusCode::BAD_REQUEST,
+            )
+            .into_response();
+        }
+    };
+    let kind = match parse_kind(query.get("kind").map(String::as_str)) {
+        Ok(kind) => kind,
+        Err(()) => {
+            return error_envelope(
+                "invalid_kind",
+                crate::window_catalog::text(
+                    locale,
+                    "journal.window.items.response.error.invalid.kind",
+                ),
+                "",
+                StatusCode::BAD_REQUEST,
+            )
+            .into_response();
+        }
+    };
+    let sub_raw = query.get("sub").cloned();
+    let q = query
+        .get("q")
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    let limit = query
+        .get("limit")
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(DEFAULT_LIMIT)
+        .min(MAX_LIMIT);
+    let offset = query
+        .get("offset")
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(0);
+    let locale_owned = locale.to_owned();
+
+    spawn_blocking_response(OwnerReadRole::ItemsList, move || {
+        let root = &state.journal_root;
+        let today = current_owner_day(root, state.fixed_now);
+        let payload = build_list_response(
+            root,
+            &today,
+            &scope,
+            kind,
+            sub_raw.as_deref(),
+            q.as_deref(),
+            limit,
+            offset,
+            &locale_owned,
+        );
+        Json(payload).into_response()
+    })
+    .await
+}
+
+async fn item_route(
+    State(state): State<Arc<ItemsState>>,
+    basis: Option<Extension<AccessBasis>>,
+    Query(query): Query<BTreeMap<String, String>>,
+    headers: HeaderMap,
+) -> Response {
+    let locale = crate::window_catalog::request_locale(&headers);
+    if let Some(refusal) = check_owner_access(basis.as_ref(), locale) {
+        return refusal;
+    }
+    let Some(item_id) = query.get("id").map(String::as_str).and_then(ItemId::parse) else {
+        return error_envelope(
+            "invalid_item",
+            crate::window_catalog::text(locale, "journal.window.items.response.error.invalid.item"),
+            "",
+            StatusCode::BAD_REQUEST,
+        )
+        .into_response();
+    };
+    let locale_owned = locale.to_owned();
+
+    spawn_blocking_response(OwnerReadRole::ItemsRead, move || {
+        let root = &state.journal_root;
+        let today = current_owner_day(root, state.fixed_now);
+        match read_item_detail(root, &today, &item_id, &locale_owned) {
+            Some(detail) => Json(detail).into_response(),
+            None => error_envelope(
+                "item_not_found",
+                crate::window_catalog::text(
+                    &locale_owned,
+                    "journal.window.items.response.error.item.not.found",
+                ),
+                "",
+                StatusCode::NOT_FOUND,
+            )
+            .into_response(),
+        }
+    })
+    .await
+}
+
+fn current_owner_day(root: &Path, fixed_now: Option<jiff::Timestamp>) -> String {
+    let zone = solstone_core_journal_config::owner_zone(root);
+    let now = fixed_now.unwrap_or_else(jiff::Timestamp::now);
+    solstone_core_time::day_key(now.to_zoned_datetime(zone).date())
+}
+
+#[derive(Clone, Debug, Serialize)]
+struct FacetBadge {
+    name: String,
+    title: String,
+    color: Option<String>,
+    icon: Option<String>,
+    emoji: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+struct ItemRow {
+    id: String,
+    kind: &'static str,
+    sub: &'static str,
+    title: String,
+    filename: Option<String>,
+    source_kind: &'static str,
+    source_id: Option<String>,
+    source_label: String,
+    day: String,
+    time: String,
+    sort_key: String,
+    stream: String,
+    segment: String,
+    facet: Option<FacetBadge>,
+    format_label: Option<String>,
+    pages: Option<u64>,
+    size_bytes: Option<u64>,
+    snippet: String,
+    media_url: Option<String>,
+    audio_url: Option<String>,
+    day_href: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+struct TurnRow {
+    speaker: String,
+    time: String,
+    text: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+struct ItemDetail {
+    id: String,
+    kind: &'static str,
+    sub: &'static str,
+    title: String,
+    filename: Option<String>,
+    source_kind: &'static str,
+    source_id: Option<String>,
+    source_label: String,
+    day: String,
+    time: String,
+    stream: String,
+    segment: String,
+    facet: Option<FacetBadge>,
+    format_label: Option<String>,
+    pages: Option<u64>,
+    size_bytes: Option<u64>,
+    origin_url: Option<String>,
+    downloaded_by: Option<String>,
+    day_href: String,
+    markdown: Option<String>,
+    turns: Vec<TurnRow>,
+    audio_url: Option<String>,
+    media_url: Option<String>,
+    caption_markdown: Option<String>,
+    caption_source: Option<&'static str>,
+    truncated: bool,
+    merged_fallback: bool,
+}
+
+#[derive(Clone, Debug)]
+struct FolderInfo {
+    id: String,
+    name: String,
+    kinds: Vec<String>,
+    facet: Option<String>,
+}
+
+#[derive(Clone, Debug)]
+struct ImportInfo {
+    id: String,
+    label: String,
+    source_type: String,
+}
+
+struct ScanContext {
+    stream_sources: HashMap<String, String>,
+    folders_by_id: BTreeMap<String, FolderInfo>,
+    folder_id_by_source: HashMap<String, String>,
+    imports_by_id: BTreeMap<String, ImportInfo>,
+    import_by_segment: HashMap<(String, String, String), String>,
+    facets_cache: HashMap<String, Option<FacetBadge>>,
+    degraded: bool,
+}
+
+impl ScanContext {
+    fn load(root: &Path, include_imports: bool) -> Self {
+        let mut degraded = false;
+        let mut stream_sources = HashMap::new();
+        match list_stream_bindings(root) {
+            Ok(bindings) => {
+                for b in bindings {
+                    stream_sources.insert(b.name, b.source);
+                }
+            }
+            Err(_) => {
+                // Missing streams directory is normal for an empty journal; only unreadable registries degrade.
+                if root.join("streams").exists() {
+                    degraded = true;
+                }
+            }
+        }
+
+        let mut folders_by_id = BTreeMap::new();
+        let mut folder_id_by_source = HashMap::new();
+        match list_synced_folders(root) {
+            Ok(states) => {
+                for state in states {
+                    insert_folder_state(&mut folders_by_id, &mut folder_id_by_source, state);
+                }
+            }
+            Err(_) => {
+                if root.join("config/folders").exists() {
+                    degraded = true;
+                }
+            }
+        }
+
+        let mut imports_by_id = BTreeMap::new();
+        let mut import_by_segment = HashMap::new();
+        if include_imports {
+            load_imports(
+                root,
+                &mut imports_by_id,
+                &mut import_by_segment,
+                &mut degraded,
+            );
+        }
+
+        Self {
+            stream_sources,
+            folders_by_id,
+            folder_id_by_source,
+            imports_by_id,
+            import_by_segment,
+            facets_cache: HashMap::new(),
+            degraded,
+        }
+    }
+
+    fn bound_source(&self, stream: &str) -> Option<&str> {
+        self.stream_sources.get(stream).map(String::as_str)
+    }
+
+    fn is_photos_stream(&self, stream: &str) -> bool {
+        stream == PHOTOS_SOURCE || self.bound_source(stream) == Some(PHOTOS_SOURCE)
+    }
+
+    fn is_screenshots_stream(&self, stream: &str) -> bool {
+        stream == "phone_screenshots"
+            || stream == "screenshots"
+            || self.bound_source(stream) == Some("screenshots")
+    }
+
+    fn is_obsidian_stream(&self, stream: &str) -> bool {
+        self.bound_source(stream) == Some(OBSIDIAN_SOURCE) || is_obsidian_stream_name(stream)
+    }
+
+    fn folder_id_for_stream(&self, stream: &str) -> Option<&str> {
+        if let Some(source) = self.bound_source(stream)
+            && is_folder_source_name(source)
+            && let Some(id) = self.folder_id_by_source.get(source)
+        {
+            return Some(id.as_str());
+        }
+        if is_folder_source_name(stream)
+            && let Some(id) = self.folder_id_by_source.get(stream)
+        {
+            return Some(id.as_str());
+        }
+        None
+    }
+
+    fn facet_badge(&mut self, root: &Path, slug: &str) -> Option<FacetBadge> {
+        if let Some(cached) = self.facets_cache.get(slug) {
+            return cached.clone();
+        }
+        let badge = read_facet_badge(root, slug);
+        self.facets_cache.insert(slug.to_owned(), badge.clone());
+        badge
+    }
+
+    fn segment_facet(
+        &mut self,
+        root: &Path,
+        seg_dir: &Path,
+        owner_facet: Option<&str>,
+    ) -> Option<FacetBadge> {
+        if let Some(slug) = owner_facet
+            && let Some(badge) = self.facet_badge(root, slug)
+        {
+            return Some(badge);
+        }
+        let facets_path = seg_dir.join("talents/facets.json");
+        if !is_regular_file(&facets_path) {
+            return None;
+        }
+        let raw = read_bounded_string(&facets_path, 64 * 1024).ok()?.0;
+        let parsed: Value = serde_json::from_str(&raw).ok()?;
+        let slug = parsed.as_array()?.iter().find_map(|row| {
+            row.get("facet")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+        })?;
+        self.facet_badge(root, slug)
+    }
+}
+
+fn insert_folder_state(
+    folders_by_id: &mut BTreeMap<String, FolderInfo>,
+    folder_id_by_source: &mut HashMap<String, String>,
+    state: FolderState,
+) {
+    let source = folder_stream_source(&state.id);
+    folder_id_by_source.insert(source, state.id.clone());
+    folders_by_id.insert(
+        state.id.clone(),
+        FolderInfo {
+            id: state.id,
+            name: state.name,
+            kinds: state.kinds,
+            facet: state.facet,
+        },
+    );
+}
+
+fn read_facet_badge(root: &Path, slug: &str) -> Option<FacetBadge> {
+    let declaration = solstone_core_facets::observe_facet_declaration(root, slug)
+        .ok()
+        .flatten()?;
+    let obj = declaration.value().as_object()?;
+    if obj.contains_key("id")
+        && !obj
+            .get("id")
+            .and_then(Value::as_str)
+            .is_some_and(solstone_core_facets::is_well_formed_facet_id)
+    {
+        return None;
+    }
+    let title = obj
+        .get("title")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .unwrap_or_else(|| slug.to_owned());
+    Some(FacetBadge {
+        name: slug.to_owned(),
+        title,
+        color: obj.get("color").and_then(Value::as_str).map(str::to_owned),
+        icon: obj.get("icon").and_then(Value::as_str).map(str::to_owned),
+        emoji: obj.get("emoji").and_then(Value::as_str).map(str::to_owned),
+    })
+}
+
+fn is_regular_file(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_file())
+}
+
+fn is_real_dir(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_dir())
+}
+
+fn read_bounded_string(path: &Path, max_bytes: usize) -> Result<(String, bool), std::io::Error> {
+    let meta = fs::symlink_metadata(path)?;
+    if !meta.file_type().is_file() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "not a regular file",
+        ));
+    }
+    let mut file = File::open(path)?;
+    let mut buf = Vec::with_capacity((meta.len() as usize).min(max_bytes + 1));
+    let mut handle = (&mut file).take((max_bytes + 1) as u64);
+    handle.read_to_end(&mut buf)?;
+    let truncated = buf.len() > max_bytes;
+    if truncated {
+        buf.truncate(max_bytes);
+        while !buf.is_empty() && std::str::from_utf8(&buf).is_err() {
+            buf.pop();
+        }
+    }
+    let text = String::from_utf8_lossy(&buf).into_owned();
+    Ok((text, truncated))
+}
+
+fn excluded_import_source_type(source_type: &str) -> bool {
+    matches!(
+        source_type,
+        "apple_health"
+            | "audio_archive"
+            | "oura"
+            | "garmin"
+            | "strava"
+            | "ics"
+            | "journal_archive"
+            | "video"
+    )
+}
+
+fn excluded_import_stream(stream: &str) -> bool {
+    matches!(
+        stream,
+        "import.apple_health"
+            | "import.oura"
+            | "import.garmin"
+            | "import.strava"
+            | "import.ics"
+            | "import.video"
+    )
+}
+
+fn load_imports(
+    root: &Path,
+    imports_by_id: &mut BTreeMap<String, ImportInfo>,
+    import_by_segment: &mut HashMap<(String, String, String), String>,
+    degraded: &mut bool,
+) {
+    let imports_dir = root.join("imports");
+    if !is_real_dir(&imports_dir) {
+        return;
+    }
+    let Ok(entries) = fs::read_dir(&imports_dir) else {
+        *degraded = true;
+        return;
+    };
+    for entry in entries {
+        let Ok(entry) = entry else {
+            *degraded = true;
+            continue;
+        };
+        let ts = entry.file_name().to_string_lossy().into_owned();
+        if !is_valid_import_id(&ts) {
+            continue;
+        }
+        let dir = entry.path();
+        if !is_real_dir(&dir) {
+            continue;
+        }
+        let mut import_json: Option<Value> = None;
+        let import_json_path = dir.join("import.json");
+        if import_json_path.exists() {
+            match read_bounded_string(&import_json_path, 256 * 1024)
+                .ok()
+                .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
+            {
+                Some(v) => import_json = Some(v),
+                None => *degraded = true,
+            }
+        }
+        let mut imported_json: Option<Value> = None;
+        let imported_json_path = dir.join("imported.json");
+        if imported_json_path.exists() {
+            match read_bounded_string(&imported_json_path, 512 * 1024)
+                .ok()
+                .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
+            {
+                Some(v) => imported_json = Some(v),
+                None => *degraded = true,
+            }
+        }
+        let mut manifest_json: Option<Value> = None;
+        let manifest_json_path = dir.join("manifest.json");
+        if manifest_json_path.exists() {
+            match read_bounded_string(&manifest_json_path, 256 * 1024)
+                .ok()
+                .and_then(|(raw, _)| serde_json::from_str::<Value>(&raw).ok())
+            {
+                Some(v) => manifest_json = Some(v),
+                None => *degraded = true,
+            }
+        }
+
+        let source_type = imported_json
+            .as_ref()
+            .and_then(|v| {
+                v.get("source_type")
+                    .or_else(|| v.get("importer"))
+                    .and_then(Value::as_str)
+            })
+            .or_else(|| {
+                manifest_json
+                    .as_ref()
+                    .and_then(|v| v.get("source_type").and_then(Value::as_str))
+            })
+            .or_else(|| {
+                import_json.as_ref().and_then(|v| {
+                    v.get("source_type")
+                        .or_else(|| v.get("source"))
+                        .and_then(Value::as_str)
+                })
+            })
+            .unwrap_or("")
+            .to_owned();
+
+        if excluded_import_source_type(&source_type) {
+            continue;
+        }
+
+        let default_stream = if source_type.is_empty() {
+            String::new()
+        } else {
+            format!("import.{source_type}")
+        };
+
+        let mut segments = BTreeSet::new();
+        if let Some(imported) = imported_json.as_ref() {
+            collect_segments_from_imported_json(imported, &default_stream, &mut segments);
+        }
+        let manifest_jsonl = dir.join("content_manifest.jsonl");
+        if is_regular_file(&manifest_jsonl) {
+            match read_bounded_string(&manifest_jsonl, 2 * 1024 * 1024) {
+                Ok((raw, _)) => {
+                    for line in raw.lines() {
+                        let trimmed = line.trim();
+                        if trimmed.is_empty() {
+                            continue;
+                        }
+                        match serde_json::from_str::<Value>(trimmed) {
+                            Ok(val) => collect_segments_from_manifest_row(
+                                &val,
+                                &default_stream,
+                                &mut segments,
+                            ),
+                            Err(_) => *degraded = true,
+                        }
+                    }
+                }
+                Err(_) => *degraded = true,
+            }
+        }
+
+        if segments.is_empty() {
+            continue;
+        }
+
+        let filename = import_json
+            .as_ref()
+            .and_then(|v| v.get("original_filename").and_then(Value::as_str))
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let label = match (filename, source_type.as_str()) {
+            (Some(name), _) => name.to_owned(),
+            (None, "") => ts.clone(),
+            (None, st) => format!("{st} · {}", format_import_date(&ts)),
+        };
+
+        for coord in segments {
+            import_by_segment.insert(coord, ts.clone());
+        }
+        imports_by_id.insert(
+            ts.clone(),
+            ImportInfo {
+                id: ts,
+                label,
+                source_type,
+            },
+        );
+    }
+}
+
+fn format_import_date(ts: &str) -> String {
+    if ts.len() >= 8 && is_date_key(&ts[..8]) {
+        format!("{}-{}-{}", &ts[..4], &ts[4..6], &ts[6..8])
+    } else {
+        ts.to_owned()
+    }
+}
+
+fn collect_segments_from_imported_json(
+    imported: &Value,
+    default_stream: &str,
+    out: &mut BTreeSet<(String, String, String)>,
+) {
+    if let Some(arr) = imported.get("segments").and_then(Value::as_array) {
+        for seg in arr {
+            let day = seg.get("day").and_then(Value::as_str).unwrap_or("");
+            let key = seg
+                .get("segment")
+                .or_else(|| seg.get("key"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let stream = seg
+                .get("stream")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(default_stream);
+            if is_date_key(day)
+                && segment_key(key).as_deref() == Some(key)
+                && !stream.is_empty()
+                && (stream == DEFAULT_STREAM || is_safe_stream_component(stream))
+            {
+                out.insert((day.to_owned(), stream.to_owned(), key.to_owned()));
+            }
+        }
+    }
+    if let Some(files) = imported.get("all_created_files").and_then(Value::as_array) {
+        for raw in files.iter().filter_map(Value::as_str) {
+            if let Some(coord) = parse_chronicle_coord_from_path(raw) {
+                out.insert(coord);
+            }
+        }
+    }
+}
+
+fn collect_segments_from_manifest_row(
+    row: &Value,
+    default_stream: &str,
+    out: &mut BTreeSet<(String, String, String)>,
+) {
+    let row_stream = row
+        .get("stream")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(default_stream);
+    if let Some(segs) = row.get("segments").and_then(Value::as_array) {
+        for seg in segs {
+            let day = seg.get("day").and_then(Value::as_str).unwrap_or("");
+            let key = seg
+                .get("key")
+                .or_else(|| seg.get("segment"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let stream = seg
+                .get("stream")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(row_stream);
+            if is_date_key(day)
+                && segment_key(key).as_deref() == Some(key)
+                && !stream.is_empty()
+                && (stream == DEFAULT_STREAM || is_safe_stream_component(stream))
+            {
+                out.insert((day.to_owned(), stream.to_owned(), key.to_owned()));
+            }
+        }
+    }
+}
+
+fn parse_chronicle_coord_from_path(raw: &str) -> Option<(String, String, String)> {
+    let normalized = raw.replace('\\', "/");
+    let rest = normalized
+        .split_once("chronicle/")
+        .map(|(_, tail)| tail)
+        .unwrap_or(&normalized);
+    let parts: Vec<&str> = rest.split('/').filter(|p| !p.is_empty()).collect();
+    if parts.len() >= 3 && is_date_key(parts[0]) {
+        if segment_key(parts[1]).as_deref() == Some(parts[1]) {
+            return Some((
+                parts[0].to_owned(),
+                DEFAULT_STREAM.to_owned(),
+                parts[1].to_owned(),
+            ));
+        }
+        if is_safe_stream_component(parts[1]) && segment_key(parts[2]).as_deref() == Some(parts[2])
+        {
+            return Some((
+                parts[0].to_owned(),
+                parts[1].to_owned(),
+                parts[2].to_owned(),
+            ));
+        }
+    }
+    None
+}
+
+fn list_live_days(root: &Path, today: &str, degraded: &mut bool) -> Vec<String> {
+    let chronicle = root.join("chronicle");
+    if !is_real_dir(&chronicle) {
+        return Vec::new();
+    }
+    let Ok(entries) = fs::read_dir(&chronicle) else {
+        *degraded = true;
+        return Vec::new();
+    };
+    let mut days = Vec::new();
+    for entry in entries {
+        let Ok(entry) = entry else {
+            *degraded = true;
+            continue;
+        };
+        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if !is_date_key(&name) || name.as_str() > today {
+            continue;
+        }
+        if !is_real_dir(&entry.path()) {
+            continue;
+        }
+        days.push(name);
+    }
+    days.sort_by(|a, b| b.cmp(a));
+    days
+}
+
+fn segment_is_live(seg_dir: &Path) -> bool {
+    if !is_real_dir(seg_dir) {
+        return false;
+    }
+    matches!(owner_deletion_state(seg_dir), Ok(OwnerDeletionState::Live))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_list_response(
+    root: &Path,
+    today: &str,
+    scope: &ScopeQuery,
+    requested_kind: Option<&'static str>,
+    requested_sub: Option<&str>,
+    query_text: Option<&str>,
+    limit: usize,
+    offset: usize,
+    locale: &str,
+) -> Value {
+    let count_only = limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none();
+    let mut ctx = ScanContext::load(root, !count_only);
+
+    let days = list_live_days(root, today, &mut ctx.degraded);
+    if count_only {
+        let mut counts = BTreeMap::from([
+            ("documents", 0usize),
+            ("notes", 0usize),
+            ("transcripts", 0usize),
+            ("photos", 0usize),
+            ("screenshots", 0usize),
+        ]);
+        for day in &days {
+            let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
+            else {
+                ctx.degraded = true;
+                continue;
+            };
+            for seg in segments {
+                let stream = stream_name_of(seg.stream());
+                if !segment_is_live(seg.path()) {
+                    continue;
+                }
+                count_segment_items(&ctx, day, &stream, seg.key(), seg.path(), &mut counts);
+            }
+        }
+        let total_all: usize = counts.values().sum();
+        let active_kind = requested_kind.unwrap_or("documents");
+        return json!({
+            "kind": active_kind,
+            "sub": "all",
+            "scope": {
+                "kind": "all",
+                "id": Value::Null,
+                "label": crate::window_catalog::text(locale, "journal.window.items.scope.all"),
+                "enabled_kinds": Value::Null,
+                "missing": false,
+            },
+            "scopes": { "folders": [], "imports": [] },
+            "counts": counts,
+            "sub_counts": {},
+            "total_all": total_all,
+            "total_matching": 0,
+            "has_more": false,
+            "degraded": ctx.degraded,
+            "items": [],
+        });
+    }
+
+    let mut all_items: Vec<ItemRow> = Vec::new();
+    let mut folder_item_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut import_item_counts: BTreeMap<String, usize> = BTreeMap::new();
+
+    for day in &days {
+        let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
+        else {
+            ctx.degraded = true;
+            continue;
+        };
+        for seg in segments {
+            let stream = stream_name_of(seg.stream());
+            if !segment_is_live(seg.path()) {
+                continue;
+            }
+            let extracted =
+                extract_segment_items(root, &mut ctx, day, &stream, seg.key(), seg.path(), locale);
+            for item in extracted {
+                if item.source_kind == "folder"
+                    && let Some(fid) = &item.source_id
+                {
+                    *folder_item_counts.entry(fid.clone()).or_insert(0) += 1;
+                } else if item.source_kind == "import"
+                    && let Some(iid) = &item.source_id
+                {
+                    *import_item_counts.entry(iid.clone()).or_insert(0) += 1;
+                }
+                all_items.push(item);
+            }
+        }
+    }
+
+    // Build scope metadata & filter by scope.
+    let (scope_meta, scoped_items): (Value, Vec<ItemRow>) = match scope {
+        ScopeQuery::All => (
+            json!({
+                "kind": "all",
+                "id": Value::Null,
+                "label": crate::window_catalog::text(locale, "journal.window.items.scope.all"),
+                "enabled_kinds": Value::Null,
+                "missing": false,
+            }),
+            all_items,
+        ),
+        ScopeQuery::Folder(folder_id) => {
+            if let Some(folder) = ctx.folders_by_id.get(folder_id) {
+                let filtered = all_items
+                    .into_iter()
+                    .filter(|item| {
+                        item.source_kind == "folder"
+                            && item.source_id.as_deref() == Some(folder_id.as_str())
+                    })
+                    .collect();
+                (
+                    json!({
+                        "kind": "folder",
+                        "id": folder.id,
+                        "label": folder.name,
+                        "enabled_kinds": folder.kinds,
+                        "missing": false,
+                    }),
+                    filtered,
+                )
+            } else {
+                // Folder might still exist in historical segments even if config/folders entry was removed.
+                let filtered: Vec<ItemRow> = all_items
+                    .into_iter()
+                    .filter(|item| {
+                        item.source_kind == "folder"
+                            && item.source_id.as_deref() == Some(folder_id.as_str())
+                    })
+                    .collect();
+                let missing = filtered.is_empty();
+                let label = filtered
+                    .first()
+                    .map(|i| i.source_label.clone())
+                    .unwrap_or_else(|| folder_id.clone());
+                (
+                    json!({
+                        "kind": "folder",
+                        "id": folder_id,
+                        "label": label,
+                        "enabled_kinds": Value::Null,
+                        "missing": missing,
+                    }),
+                    filtered,
+                )
+            }
+        }
+        ScopeQuery::Import(import_id) => {
+            if let Some(info) = ctx.imports_by_id.get(import_id) {
+                let filtered = all_items
+                    .into_iter()
+                    .filter(|item| {
+                        item.source_kind == "import"
+                            && item.source_id.as_deref() == Some(import_id.as_str())
+                    })
+                    .collect();
+                (
+                    json!({
+                        "kind": "import",
+                        "id": info.id,
+                        "label": info.label,
+                        "enabled_kinds": Value::Null,
+                        "missing": false,
+                    }),
+                    filtered,
+                )
+            } else {
+                (
+                    json!({
+                        "kind": "import",
+                        "id": import_id,
+                        "label": import_id,
+                        "enabled_kinds": Value::Null,
+                        "missing": true,
+                    }),
+                    Vec::new(),
+                )
+            }
+        }
+    };
+
+    // Apply search query across scoped items so kind counts reflect live search.
+    let q_lower = query_text.map(|s| s.to_lowercase());
+    let matched_scope: Vec<ItemRow> = match q_lower.as_deref() {
+        None => scoped_items,
+        Some(needle) => scoped_items
+            .into_iter()
+            .filter(|item| matches_query(item, needle))
+            .collect(),
+    };
+
+    let mut counts = BTreeMap::from([
+        ("documents", 0usize),
+        ("notes", 0usize),
+        ("transcripts", 0usize),
+        ("photos", 0usize),
+        ("screenshots", 0usize),
+    ]);
+    for item in &matched_scope {
+        *counts.entry(item.kind).or_insert(0) += 1;
+    }
+    let total_all: usize = counts.values().sum();
+
+    let active_kind = requested_kind.unwrap_or_else(|| {
+        KINDS
+            .iter()
+            .copied()
+            .find(|k| counts.get(k).copied().unwrap_or(0) > 0)
+            .unwrap_or("documents")
+    });
+    let active_sub = normalize_sub(active_kind, requested_sub);
+
+    let mut sub_counts: BTreeMap<&'static str, usize> = sub_keys_for(active_kind)
+        .iter()
+        .map(|k| (*k, 0usize))
+        .collect();
+    let mut kind_items: Vec<ItemRow> = Vec::new();
+    for item in matched_scope {
+        if item.kind != active_kind {
+            continue;
+        }
+        *sub_counts.entry("all").or_insert(0) += 1;
+        *sub_counts.entry(item.sub).or_insert(0) += 1;
+        if active_sub == "all" || item.sub == active_sub {
+            kind_items.push(item);
+        }
+    }
+
+    // Newest first, deterministic tie-breaking by id.
+    kind_items.sort_by(|a, b| b.sort_key.cmp(&a.sort_key).then_with(|| a.id.cmp(&b.id)));
+    let total_matching = kind_items.len();
+    let page_items: Vec<ItemRow> = kind_items.into_iter().skip(offset).take(limit).collect();
+    let has_more = offset.saturating_add(page_items.len()) < total_matching;
+
+    let mut folder_scopes: Vec<Value> = ctx
+        .folders_by_id
+        .values()
+        .map(|folder| {
+            json!({
+                "id": folder.id,
+                "name": folder.name,
+                "kinds": folder.kinds,
+                "count": folder_item_counts.get(&folder.id).copied().unwrap_or(0),
+            })
+        })
+        .collect();
+    folder_scopes.sort_by(|a, b| {
+        a["name"]
+            .as_str()
+            .unwrap_or("")
+            .to_lowercase()
+            .cmp(&b["name"].as_str().unwrap_or("").to_lowercase())
+    });
+
+    let mut import_scopes: Vec<Value> = ctx
+        .imports_by_id
+        .values()
+        .filter(|info| import_item_counts.get(&info.id).copied().unwrap_or(0) > 0)
+        .map(|info| {
+            json!({
+                "id": info.id,
+                "label": info.label,
+                "source_type": info.source_type,
+                "count": import_item_counts.get(&info.id).copied().unwrap_or(0),
+            })
+        })
+        .collect();
+    import_scopes.sort_by(|a, b| b["id"].as_str().cmp(&a["id"].as_str()));
+
+    json!({
+        "kind": active_kind,
+        "sub": active_sub,
+        "scope": scope_meta,
+        "scopes": {
+            "folders": folder_scopes,
+            "imports": import_scopes,
+        },
+        "counts": counts,
+        "sub_counts": sub_counts,
+        "total_all": total_all,
+        "total_matching": total_matching,
+        "has_more": has_more,
+        "degraded": ctx.degraded,
+        "items": page_items,
+    })
+}
+
+fn matches_query(item: &ItemRow, needle: &str) -> bool {
+    item.title.to_lowercase().contains(needle)
+        || item.source_label.to_lowercase().contains(needle)
+        || item
+            .filename
+            .as_deref()
+            .is_some_and(|f| f.to_lowercase().contains(needle))
+        || item
+            .format_label
+            .as_deref()
+            .is_some_and(|f| f.to_lowercase().contains(needle))
+        || item
+            .facet
+            .as_ref()
+            .is_some_and(|f| f.title.to_lowercase().contains(needle))
+        || item.snippet.to_lowercase().contains(needle)
+}
+
+fn stream_name_of(loc: &StreamLocation) -> String {
+    match loc {
+        StreamLocation::Direct => DEFAULT_STREAM.to_owned(),
+        StreamLocation::Named(name) => name.to_string_lossy().into_owned(),
+    }
+}
+
+fn segment_time_hm(seg_key: &str) -> String {
+    if seg_key.len() >= 4 && seg_key.as_bytes()[..4].iter().all(u8::is_ascii_digit) {
+        format!("{}:{}", &seg_key[0..2], &seg_key[2..4])
+    } else {
+        String::new()
+    }
+}
+
+fn segment_sort_key(day: &str, seg_key: &str, event_at: Option<&str>) -> String {
+    if let Some(at) = event_at
+        && at.len() >= 19
+    {
+        return at.to_owned();
+    }
+    let hhmmss = seg_key.split('_').next().unwrap_or("000000");
+    let padded = if hhmmss.len() == 6 && hhmmss.bytes().all(|b| b.is_ascii_digit()) {
+        hhmmss
+    } else {
+        "000000"
+    };
+    format!("{day}T{padded}")
+}
+
+fn percent_encode_query_value(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(byte as char);
+            }
+            _ => {
+                out.push('%');
+                let hi = (byte >> 4) & 0x0f;
+                let lo = byte & 0x0f;
+                out.push(
+                    char::from_digit(u32::from(hi), 16)
+                        .unwrap()
+                        .to_ascii_uppercase(),
+                );
+                out.push(
+                    char::from_digit(u32::from(lo), 16)
+                        .unwrap()
+                        .to_ascii_uppercase(),
+                );
+            }
+        }
+    }
+    out
+}
+
+fn segment_rel(day: &str, stream: &str, seg_key: &str) -> String {
+    if stream == DEFAULT_STREAM {
+        format!("{day}/{seg_key}")
+    } else {
+        format!("{day}/{stream}/{seg_key}")
+    }
+}
+
+fn serve_file_url(day: &str, stream: &str, seg_key: &str, filename: &str) -> String {
+    format!(
+        "/app/transcripts/api/serve_file/{}/{}",
+        segment_rel(day, stream, seg_key),
+        percent_encode_query_value(filename)
+    )
+}
+
+fn day_href_for(day: &str, stream: &str, seg_key: &str, tab: Option<&str>) -> String {
+    let stream_q = format!("?stream={}", percent_encode_query_value(stream));
+    match tab {
+        Some(tab_id) => format!("/app/transcripts/{day}{stream_q}#{seg_key}/{tab_id}"),
+        None => format!("/app/transcripts/{day}{stream_q}#{seg_key}"),
+    }
+}
+
+fn email_item_day_href(day: &str, seg_key: &str, item_id: &str) -> String {
+    format!("/app/transcripts/{day}?stream=import.email&item={item_id}#{seg_key}/transcript")
+}
+
+fn email_item_preview_url(day: &str, seg_key: &str, item_id: &str) -> String {
+    format!("/app/transcripts/api/segment/{day}/import.email/{seg_key}/items/{item_id}/preview")
+}
+
+// ── Splitters for multi-file watched-folder and Obsidian markdown ───────────
+
+#[derive(Clone, Debug)]
+struct SplitDoc {
+    title: String,
+    source_path: Option<String>,
+    format: Option<String>,
+    pages: Option<u64>,
+    markdown: String,
+}
+
+/// Split `document_transcript.md` along real document preambles (`# <title>`
+/// followed by `**Type:** Document`), never splitting on internal header `---`
+/// or body horizontal rules.
+fn split_document_markdown(raw: &str) -> Vec<SplitDoc> {
+    let lines: Vec<&str> = raw.lines().collect();
+    if lines.is_empty() {
+        return Vec::new();
+    }
+    let mut starts: Vec<usize> = Vec::new();
+    let mut in_fence = false;
+    for idx in 0..lines.len() {
+        let trimmed = lines[idx].trim_start();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if in_fence {
+            continue;
+        }
+        if lines[idx].starts_with("# ")
+            && next_non_empty_line(&lines, idx + 1) == Some("**Type:** Document")
+        {
+            starts.push(idx);
+        }
+    }
+
+    if starts.is_empty() {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Vec::new();
+        }
+        return vec![parse_single_doc_chunk(trimmed)];
+    }
+
+    let mut out = Vec::with_capacity(starts.len());
+    for (pos, &start) in starts.iter().enumerate() {
+        let mut end = if pos + 1 < starts.len() {
+            starts[pos + 1]
+        } else {
+            lines.len()
+        };
+        // Trim trailing inter-document `---` separator and blank lines belonging to the join.
+        while end > start && lines[end - 1].trim().is_empty() {
+            end -= 1;
+        }
+        if pos + 1 < starts.len() && end > start && lines[end - 1].trim() == "---" {
+            end -= 1;
+            while end > start && lines[end - 1].trim().is_empty() {
+                end -= 1;
+            }
+        }
+        let chunk = lines[start..end].join("\n");
+        if !chunk.trim().is_empty() {
+            out.push(parse_single_doc_chunk(&chunk));
+        }
+    }
+    out
+}
+
+fn next_non_empty_line<'a>(lines: &'a [&'a str], mut idx: usize) -> Option<&'a str> {
+    while idx < lines.len() {
+        let trimmed = lines[idx].trim();
+        if !trimmed.is_empty() {
+            return Some(trimmed);
+        }
+        idx += 1;
+    }
+    None
+}
+
+fn parse_single_doc_chunk(chunk: &str) -> SplitDoc {
+    let lines: Vec<&str> = chunk.lines().collect();
+    let mut title = String::new();
+    let mut source_path = None;
+    let mut format = None;
+    let mut pages = None;
+    let mut saw_doc_type = false;
+    let mut header_sep_idx = None;
+    for (idx, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        if idx == 0
+            && let Some(h) = trimmed.strip_prefix("# ")
+        {
+            title = h.trim().to_owned();
+            continue;
+        }
+        if idx > 12 {
+            break;
+        }
+        if trimmed == "---" {
+            header_sep_idx = Some(idx);
+            break;
+        }
+        if trimmed == "**Type:** Document" {
+            saw_doc_type = true;
+        } else if let Some(rest) = trimmed
+            .strip_prefix("**Source:**")
+            .or_else(|| trimmed.strip_prefix("**File:**"))
+        {
+            let val = rest.trim();
+            if !val.is_empty() {
+                source_path = Some(val.to_owned());
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("**Format:**") {
+            let val = rest.trim();
+            if !val.is_empty() {
+                format = Some(val.to_owned());
+            }
+        } else if let Some(rest) = trimmed.strip_prefix("**Pages:**") {
+            pages = rest.trim().parse::<u64>().ok();
+        }
+    }
+    if title.is_empty() {
+        title = source_path
+            .as_deref()
+            .map(basename_of)
+            .unwrap_or("document")
+            .to_owned();
+    }
+    let body_markdown = if saw_doc_type
+        && let Some(sep_idx) = header_sep_idx
+        && sep_idx + 1 < lines.len()
+    {
+        let tail = lines[sep_idx + 1..].join("\n");
+        let trimmed_tail = tail.trim();
+        if trimmed_tail.is_empty() {
+            chunk.to_owned()
+        } else {
+            trimmed_tail.to_owned()
+        }
+    } else {
+        chunk.to_owned()
+    };
+    SplitDoc {
+        title,
+        source_path,
+        format,
+        pages,
+        markdown: body_markdown,
+    }
+}
+
+#[derive(Clone, Debug)]
+struct SplitNote {
+    title: String,
+    source_path: Option<String>,
+    markdown: String,
+}
+
+/// Split `note_transcript.md` written by `obsidian::render_transcript_document`:
+/// each note begins with `## <title>` immediately followed by `Source: <path>`.
+/// Internal `## Subheading` lines inside a note body are preserved intact.
+fn split_note_markdown(raw: &str) -> Vec<SplitNote> {
+    let lines: Vec<&str> = raw.lines().collect();
+    if lines.is_empty() {
+        return Vec::new();
+    }
+    let mut starts: Vec<usize> = Vec::new();
+    let mut in_fence = false;
+    for idx in 0..lines.len() {
+        let trimmed = lines[idx].trim_start();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if in_fence {
+            continue;
+        }
+        if lines[idx].starts_with("## ")
+            && lines
+                .get(idx + 1)
+                .is_some_and(|next| next.starts_with("Source: "))
+        {
+            starts.push(idx);
+        }
+    }
+
+    if starts.is_empty() {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Vec::new();
+        }
+        let title = first_heading_or_line(trimmed).unwrap_or_else(|| "note".to_owned());
+        return vec![SplitNote {
+            title,
+            source_path: None,
+            markdown: trimmed.to_owned(),
+        }];
+    }
+
+    let mut out = Vec::with_capacity(starts.len());
+    for (pos, &start) in starts.iter().enumerate() {
+        let mut end = if pos + 1 < starts.len() {
+            starts[pos + 1]
+        } else {
+            lines.len()
+        };
+        while end > start && lines[end - 1].trim().is_empty() {
+            end -= 1;
+        }
+        let title = lines[start]
+            .strip_prefix("## ")
+            .unwrap_or("")
+            .trim()
+            .to_owned();
+        let source_path = lines
+            .get(start + 1)
+            .and_then(|l| l.strip_prefix("Source: "))
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+        let markdown = lines[start..end].join("\n");
+        out.push(SplitNote {
+            title: if title.is_empty() {
+                source_path
+                    .as_deref()
+                    .map(basename_of)
+                    .unwrap_or("note")
+                    .to_owned()
+            } else {
+                title
+            },
+            source_path,
+            markdown,
+        });
+    }
+    out
+}
+
+fn count_split_docs_fast(path: &Path) -> usize {
+    let Ok((raw, _)) = read_bounded_string(path, MAX_SCAN_FILE_BYTES) else {
+        return 0;
+    };
+    let lines: Vec<&str> = raw.lines().collect();
+    let mut count = 0usize;
+    let mut in_fence = false;
+    for idx in 0..lines.len() {
+        let trimmed = lines[idx].trim_start();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if !in_fence
+            && lines[idx].starts_with("# ")
+            && next_non_empty_line(&lines, idx + 1) == Some("**Type:** Document")
+        {
+            count += 1;
+        }
+    }
+    if count > 0 {
+        count
+    } else if raw.trim().is_empty() {
+        0
+    } else {
+        1
+    }
+}
+
+fn count_split_notes_fast(path: &Path) -> usize {
+    let Ok((raw, _)) = read_bounded_string(path, MAX_SCAN_FILE_BYTES) else {
+        return 0;
+    };
+    let lines: Vec<&str> = raw.lines().collect();
+    let mut count = 0usize;
+    let mut in_fence = false;
+    for idx in 0..lines.len() {
+        let trimmed = lines[idx].trim_start();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if !in_fence
+            && lines[idx].starts_with("## ")
+            && lines
+                .get(idx + 1)
+                .is_some_and(|next| next.starts_with("Source: "))
+        {
+            count += 1;
+        }
+    }
+    if count > 0 {
+        count
+    } else if raw.trim().is_empty() {
+        0
+    } else {
+        1
+    }
+}
+
+fn basename_of(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+fn first_heading_or_line(markdown: &str) -> Option<String> {
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed == "---" {
+            continue;
+        }
+        let cleaned = trimmed.trim_start_matches('#').trim();
+        if !cleaned.is_empty() {
+            return Some(cleaned.chars().take(100).collect());
+        }
+    }
+    None
+}
+
+fn extract_snippet(markdown: &str) -> String {
+    let mut parts: Vec<&str> = Vec::new();
+    let mut past_preamble = false;
+    let mut saw_type_header = false;
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed == "**Type:** Document" {
+            saw_type_header = true;
+            continue;
+        }
+        if saw_type_header && !past_preamble {
+            if trimmed == "---" {
+                past_preamble = true;
+            }
+            continue;
+        }
+        if trimmed.starts_with('#')
+            || trimmed.starts_with("Source: ")
+            || trimmed.starts_with("**Source:**")
+            || trimmed.starts_with("**Format:**")
+            || trimmed.starts_with("**Pages:**")
+            || trimmed == "---"
+        {
+            continue;
+        }
+        parts.push(trimmed);
+        if parts.iter().map(|s| s.len()).sum::<usize>() >= 160 {
+            break;
+        }
+    }
+    parts.join(" ").chars().take(160).collect()
+}
+
+fn classify_doc_sub_and_format(
+    filename: Option<&str>,
+    format: Option<&str>,
+    pages: Option<u64>,
+) -> (&'static str, String) {
+    if let Some(fmt) = format {
+        let lower = fmt.to_lowercase();
+        if lower.contains("pdf") {
+            return ("pdf", "PDF".to_owned());
+        }
+        if lower.contains("plain")
+            || lower.contains("text")
+            || lower.contains("csv")
+            || lower.contains("tsv")
+            || lower.contains("html")
+        {
+            return ("text", fmt.to_owned());
+        }
+        return ("word-other", fmt.to_owned());
+    }
+    if let Some(name) = filename {
+        let ext = name.rsplit('.').next().unwrap_or("").to_lowercase();
+        match ext.as_str() {
+            "pdf" => return ("pdf", "PDF".to_owned()),
+            "docx" | "doc" | "docm" => return ("word-other", "DOCX".to_owned()),
+            "xlsx" | "xls" | "xlsm" | "xlsb" | "ods" => {
+                return ("word-other", ext.to_uppercase());
+            }
+            "pptx" | "ppt" | "pptm" | "ppsx" | "odp" => {
+                return ("word-other", ext.to_uppercase());
+            }
+            "odt" | "epub" | "rtf" | "eml" => return ("word-other", ext.to_uppercase()),
+            "txt" | "csv" | "tsv" | "html" | "htm" | "md" => return ("text", ext.to_uppercase()),
+            _ => {}
+        }
+    }
+    if pages.is_some() {
+        return ("pdf", "PDF".to_owned());
+    }
+    ("text", "text".to_owned())
+}
+
+fn is_audio_file(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    !lower.ends_with(".lock")
+        && lower
+            .rsplit('.')
+            .next()
+            .is_some_and(|ext| AUDIO_EXTENSIONS.contains(&ext))
+}
+
+fn is_image_file(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    !lower.ends_with(".lock")
+        && !is_internal_library_photo_file(&lower)
+        && lower
+            .rsplit('.')
+            .next()
+            .is_some_and(|ext| IMAGE_EXTENSIONS.contains(&ext))
+}
+
+fn find_audio_file(seg_dir: &Path, day: &str, stream: &str, seg_key: &str) -> Option<String> {
+    let mut candidates = Vec::new();
+    if let Ok(entries) = fs::read_dir(seg_dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if is_audio_file(&name) && is_regular_file(&entry.path()) {
+                candidates.push(name);
+            }
+        }
+    }
+    candidates.sort();
+    if let Some(name) = candidates.into_iter().next() {
+        return Some(serve_file_url(day, stream, seg_key, &name));
+    }
+    // Check retained/archived original audio placement (served by serve_file via retained_playback).
+    let placement_path = seg_dir.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME);
+    if is_regular_file(&placement_path)
+        && let Ok((raw, _)) = read_bounded_string(&placement_path, 256 * 1024)
+        && let Ok(placement) = serde_json::from_str::<AudioArchivePlacement>(&raw)
+        && let Some(first) = placement.parts.first()
+        && is_safe_media_filename(&first.stored_name)
+    {
+        return Some(serve_file_url(day, stream, seg_key, &first.stored_name));
+    }
+    None
+}
+
+fn find_jsonl_transcript_file(seg_dir: &Path) -> Option<PathBuf> {
+    let preferred = [
+        FOLDER_TRANSCRIPT_FILE,
+        "conversation_transcript.jsonl",
+        "audio.jsonl",
+        "mic_audio.jsonl",
+    ];
+    for name in preferred {
+        let candidate = seg_dir.join(name);
+        if is_regular_file(&candidate) {
+            return Some(candidate);
+        }
+    }
+    let mut other = Vec::new();
+    if let Ok(entries) = fs::read_dir(seg_dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if (name.ends_with("_audio.jsonl") || name.ends_with("_transcript.jsonl"))
+                && is_regular_file(&entry.path())
+            {
+                other.push(entry.path());
+            }
+        }
+    }
+    other.sort();
+    other.into_iter().next()
+}
+
+fn parse_jsonl_turns(
+    path: &Path,
+    max_bytes: usize,
+) -> Option<(Option<String>, Vec<TurnRow>, bool)> {
+    let (raw, truncated) = read_bounded_string(path, max_bytes).ok()?;
+    let mut header_topic: Option<String> = None;
+    let mut turns = Vec::new();
+    for (idx, line) in raw.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let Ok(val) = serde_json::from_str::<Value>(trimmed) else {
+            continue;
+        };
+        if idx == 0 && val.get("text").is_none() {
+            header_topic = val
+                .get("title")
+                .or_else(|| val.get("topics"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned);
+            continue;
+        }
+        let text = val
+            .get("text")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("");
+        if text.is_empty() {
+            continue;
+        }
+        let speaker = val
+            .get("speaker")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("")
+            .to_owned();
+        let time = val
+            .get("time")
+            .or_else(|| val.get("start"))
+            .and_then(|v| {
+                v.as_str().map(str::to_owned).or_else(|| {
+                    v.as_f64().map(|secs| {
+                        let s = secs.max(0.0) as u64;
+                        format!("{:02}:{:02}", s / 60, s % 60)
+                    })
+                })
+            })
+            .unwrap_or_default();
+        turns.push(TurnRow {
+            speaker,
+            time,
+            text: text.to_owned(),
+        });
+    }
+    if turns.is_empty() {
+        None
+    } else {
+        Some((header_topic, turns, truncated))
+    }
+}
+
+fn jsonl_has_spoken_lines(path: &Path) -> bool {
+    let Ok((raw, _)) = read_bounded_string(path, 64 * 1024) else {
+        return false;
+    };
+    for (idx, line) in raw.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let Ok(val) = serde_json::from_str::<Value>(trimmed) else {
+            continue;
+        };
+        if idx == 0 && val.get("text").is_none() {
+            continue;
+        }
+        if val
+            .get("text")
+            .and_then(Value::as_str)
+            .is_some_and(|t| !t.trim().is_empty())
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn read_folder_activity(seg_dir: &Path, degraded: &mut bool) -> Option<StoredFolderActivity> {
+    let path = seg_dir.join("talents").join(FOLDER_ACTIVITY_FILE);
+    if !path.exists() {
+        return None;
+    }
+    match read_bounded_string(&path, 2 * 1024 * 1024)
+        .ok()
+        .and_then(|(raw, _)| serde_json::from_str::<StoredFolderActivity>(&raw).ok())
+    {
+        Some(act) => Some(act),
+        None => {
+            *degraded = true;
+            None
+        }
+    }
+}
+
+fn read_import_kind_hint(seg_dir: &Path) -> Option<String> {
+    let path = seg_dir.join("import_kind.json");
+    if !is_regular_file(&path) {
+        return None;
+    }
+    let (raw, _) = read_bounded_string(&path, 16 * 1024).ok()?;
+    let val: Value = serde_json::from_str(&raw).ok()?;
+    val.get("kind")
+        .or_else(|| val.get("content_kind"))
+        .and_then(Value::as_str)
+        .map(|s| s.trim().to_lowercase())
+}
+
+fn list_segment_images(seg_dir: &Path) -> Vec<String> {
+    let mut files = Vec::new();
+    let Ok(entries) = fs::read_dir(seg_dir) else {
+        return files;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if is_image_file(&name) && is_regular_file(&entry.path()) {
+            files.push(name);
+        }
+    }
+    files.sort();
+    files
+}
+
+fn is_screenshot_filename(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    lower.starts_with("screenshot") || lower.contains("_screen.")
+}
+
+fn count_segment_items(
+    ctx: &ScanContext,
+    _day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    counts: &mut BTreeMap<&'static str, usize>,
+) {
+    if seg_key.starts_with(".library-photo-") {
+        return;
+    }
+    if excluded_import_stream(stream) {
+        return;
+    }
+    if ctx.is_photos_stream(stream) && library_photo_is_private(seg_dir) {
+        return;
+    }
+
+    let is_folder = ctx.folder_id_for_stream(stream).is_some()
+        || seg_dir.join("talents").join(FOLDER_ACTIVITY_FILE).exists();
+    if is_folder {
+        let doc_path = seg_dir.join(DOCUMENT_TRANSCRIPT_FILE);
+        if is_regular_file(&doc_path) {
+            *counts.entry("documents").or_insert(0) += count_split_docs_fast(&doc_path);
+        }
+        let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
+        if is_regular_file(&note_path) {
+            *counts.entry("notes").or_insert(0) += count_split_notes_fast(&note_path);
+        }
+        let tr_path = seg_dir.join(FOLDER_TRANSCRIPT_FILE);
+        if is_regular_file(&tr_path) && jsonl_has_spoken_lines(&tr_path) {
+            *counts.entry("transcripts").or_insert(0) += 1;
+        }
+        for name in list_segment_images(seg_dir) {
+            if is_screenshot_filename(&name) {
+                *counts.entry("screenshots").or_insert(0) += 1;
+            } else {
+                *counts.entry("photos").or_insert(0) += 1;
+            }
+        }
+        return;
+    }
+
+    if stream == "import.email" {
+        if let Ok(paths) = segment_items::list(seg_dir) {
+            for p in paths {
+                if let Some(kind) = email_item_kind(&p) {
+                    *counts.entry(kind).or_insert(0) += 1;
+                }
+            }
+        }
+        return;
+    }
+
+    if stream.starts_with("import.") {
+        if let Some(kind) = classify_import_segment_kind(stream, seg_dir) {
+            *counts.entry(kind).or_insert(0) += 1;
+        }
+        return;
+    }
+
+    if ctx.is_obsidian_stream(stream) {
+        let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
+        if is_regular_file(&note_path) {
+            *counts.entry("notes").or_insert(0) += count_split_notes_fast(&note_path);
+        }
+        return;
+    }
+
+    if ctx.is_photos_stream(stream) {
+        let images = list_segment_images(seg_dir);
+        if !images.is_empty() {
+            *counts.entry("photos").or_insert(0) += images.len();
+        } else if is_regular_file(&seg_dir.join("image_transcript.md")) {
+            *counts.entry("photos").or_insert(0) += 1;
+        }
+        return;
+    }
+
+    if ctx.is_screenshots_stream(stream) {
+        let images = list_segment_images(seg_dir);
+        if !images.is_empty() {
+            *counts.entry("screenshots").or_insert(0) += images.len();
+        } else if is_regular_file(&seg_dir.join("screenshot_transcript.md")) {
+            *counts.entry("screenshots").or_insert(0) += 1;
+        }
+        return;
+    }
+
+    // Live audio / generic segment with spoken transcript or standalone screenshots.
+    if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
+        && jsonl_has_spoken_lines(&tr_path)
+    {
+        *counts.entry("transcripts").or_insert(0) += 1;
+    }
+    for name in list_segment_images(seg_dir) {
+        if is_screenshot_filename(&name) {
+            *counts.entry("screenshots").or_insert(0) += 1;
+        }
+    }
+}
+
+fn email_item_kind(path: &Path) -> Option<&'static str> {
+    match path.file_name().and_then(|n| n.to_str())? {
+        "document_transcript.md" => Some("documents"),
+        "note_transcript.md" => Some("notes"),
+        "image_transcript.md" => Some("photos"),
+        "screenshot_transcript.md" => Some("screenshots"),
+        _ => None,
+    }
+}
+
+fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static str> {
+    if stream == "import.document" {
+        return is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE)).then_some("documents");
+    }
+    if stream == "import.text" {
+        let hint = read_import_kind_hint(seg_dir);
+        if is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE))
+            || hint.as_deref() == Some("documents")
+        {
+            return Some("documents");
+        }
+        if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE)) || hint.as_deref() == Some("notes")
+        {
+            return Some("notes");
+        }
+        if find_jsonl_transcript_file(seg_dir).is_some() || hint.as_deref() == Some("transcripts") {
+            return Some("transcripts");
+        }
+        return None;
+    }
+    if matches!(
+        stream,
+        "import.obsidian"
+            | "import.evernote"
+            | "import.apple_notes"
+            | "import.apple_journal"
+            | "import.kindle"
+            | "import.quick"
+    ) {
+        if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE))
+            || is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE))
+            || find_jsonl_transcript_file(seg_dir).is_some()
+        {
+            return Some("notes");
+        }
+        return None;
+    }
+    if stream == "import.image" {
+        let hint = read_import_kind_hint(seg_dir);
+        if is_regular_file(&seg_dir.join("screenshot_transcript.md"))
+            || matches!(
+                hint.as_deref(),
+                Some("screen" | "screen_text" | "screenshots")
+            )
+        {
+            return Some("screenshots");
+        }
+        if is_regular_file(&seg_dir.join("image_transcript.md"))
+            || !list_segment_images(seg_dir).is_empty()
+        {
+            return Some("photos");
+        }
+        return None;
+    }
+    if matches!(
+        stream,
+        "import.audio"
+            | "import.recording"
+            | "import.plaud"
+            | "import.limitless"
+            | "import.archive"
+            | "import.chatgpt"
+            | "import.claude"
+            | "import.gemini"
+            | "import.granola"
+    ) || stream.starts_with("import.granola.")
+    {
+        if find_jsonl_transcript_file(seg_dir).is_some()
+            || is_regular_file(&seg_dir.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME))
+            || is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE))
+        {
+            return Some("transcripts");
+        }
+        return None;
+    }
+    None
+}
+
+#[allow(clippy::too_many_arguments)]
+fn extract_segment_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    if seg_key.starts_with(".library-photo-") || excluded_import_stream(stream) {
+        return Vec::new();
+    }
+    if ctx.is_photos_stream(stream) && library_photo_is_private(seg_dir) {
+        return Vec::new();
+    }
+
+    let bound_folder_id = ctx.folder_id_for_stream(stream).map(str::to_owned);
+    let activity = read_folder_activity(seg_dir, &mut ctx.degraded);
+
+    if bound_folder_id.is_some() || activity.is_some() {
+        return extract_folder_segment_items(
+            root,
+            ctx,
+            day,
+            stream,
+            seg_key,
+            seg_dir,
+            bound_folder_id.as_deref(),
+            activity.as_ref(),
+        );
+    }
+
+    if stream == "import.email" {
+        return extract_email_segment_items(root, ctx, day, seg_key, seg_dir, locale);
+    }
+
+    if stream.starts_with("import.") {
+        return extract_import_segment_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+    }
+
+    if ctx.is_obsidian_stream(stream) {
+        return extract_obsidian_segment_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+    }
+
+    if ctx.is_photos_stream(stream) {
+        return extract_device_photo_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+    }
+
+    if ctx.is_screenshots_stream(stream) {
+        return extract_device_screenshot_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+    }
+
+    extract_live_generic_items(root, ctx, day, stream, seg_key, seg_dir, locale)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn extract_folder_segment_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    bound_folder_id: Option<&str>,
+    activity: Option<&StoredFolderActivity>,
+) -> Vec<ItemRow> {
+    let mut items = Vec::new();
+    let folder_id = activity
+        .map(|a| a.folder_id.clone())
+        .or_else(|| bound_folder_id.map(str::to_owned));
+    let folder_name = folder_id
+        .as_deref()
+        .and_then(|id| ctx.folders_by_id.get(id))
+        .map(|f| f.name.clone())
+        .or_else(|| activity.map(|a| a.folder_name.clone()))
+        .or_else(|| folder_id.clone())
+        .unwrap_or_else(|| stream.to_owned());
+    let owner_facet = activity.and_then(|a| a.owner_facet.clone()).or_else(|| {
+        folder_id
+            .as_deref()
+            .and_then(|id| ctx.folders_by_id.get(id))
+            .and_then(|f| f.facet.clone())
+    });
+    let facet = ctx.segment_facet(root, seg_dir, owner_facet.as_deref());
+    let events: &[StoredFolderEvent] = activity.map(|a| a.events.as_slice()).unwrap_or(&[]);
+    let time = segment_time_hm(seg_key);
+
+    // 1. Documents (`document_transcript.md`)
+    let doc_path = seg_dir.join(DOCUMENT_TRANSCRIPT_FILE);
+    if is_regular_file(&doc_path)
+        && let Ok((raw, _)) = read_bounded_string(&doc_path, MAX_SCAN_FILE_BYTES)
+    {
+        for (idx, doc) in split_document_markdown(&raw).into_iter().enumerate() {
+            let matched_ev = doc.source_path.as_deref().and_then(|sp| {
+                events
+                    .iter()
+                    .find(|ev| ev.path == sp && ev.event != FolderEventKind::Removed)
+            });
+            let (sub, format_label) = classify_doc_sub_and_format(
+                doc.source_path.as_deref(),
+                doc.format.as_deref(),
+                doc.pages,
+            );
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Doc(idx),
+            }
+            .encode();
+            items.push(ItemRow {
+                id,
+                kind: "documents",
+                sub,
+                title: doc.title,
+                filename: doc.source_path,
+                source_kind: "folder",
+                source_id: folder_id.clone(),
+                source_label: folder_name.clone(),
+                day: day.to_owned(),
+                time: time.clone(),
+                sort_key: segment_sort_key(day, seg_key, matched_ev.map(|e| e.at.as_str())),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet: facet.clone(),
+                format_label: Some(format_label),
+                pages: doc.pages,
+                size_bytes: matched_ev.and_then(|e| e.size),
+                snippet: extract_snippet(&doc.markdown),
+                media_url: None,
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+            });
+        }
+    }
+
+    // 2. Notes (`note_transcript.md`)
+    let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
+    if is_regular_file(&note_path)
+        && let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES)
+    {
+        for (idx, note) in split_note_markdown(&raw).into_iter().enumerate() {
+            let matched_ev = note.source_path.as_deref().and_then(|sp| {
+                events
+                    .iter()
+                    .find(|ev| ev.path == sp && ev.event != FolderEventKind::Removed)
+            });
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Note(idx),
+            }
+            .encode();
+            items.push(ItemRow {
+                id,
+                kind: "notes",
+                sub: "folders",
+                title: note.title,
+                filename: note.source_path,
+                source_kind: "folder",
+                source_id: folder_id.clone(),
+                source_label: folder_name.clone(),
+                day: day.to_owned(),
+                time: time.clone(),
+                sort_key: segment_sort_key(day, seg_key, matched_ev.map(|e| e.at.as_str())),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet: facet.clone(),
+                format_label: Some("Markdown".to_owned()),
+                pages: None,
+                size_bytes: matched_ev.and_then(|e| e.size),
+                snippet: extract_snippet(&note.markdown),
+                media_url: None,
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+            });
+        }
+    }
+
+    // 3. Text transcripts (`folder_transcript.jsonl`)
+    let tr_path = seg_dir.join(FOLDER_TRANSCRIPT_FILE);
+    if is_regular_file(&tr_path)
+        && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
+    {
+        let matched_ev = events.iter().find(|ev| {
+            ev.kind.as_deref() == Some("transcripts") && ev.event != FolderEventKind::Removed
+        });
+        let filename = matched_ev.map(|e| e.path.clone());
+        let title = filename
+            .as_deref()
+            .map(basename_of)
+            .map(str::to_owned)
+            .or(topic)
+            .unwrap_or_else(|| format!("{folder_name} · {time}"));
+        let snippet: String = turns
+            .iter()
+            .take(3)
+            .map(|t| t.text.as_str())
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(160)
+            .collect();
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Transcript,
+        }
+        .encode();
+        items.push(ItemRow {
+            id,
+            kind: "transcripts",
+            sub: "text",
+            title,
+            filename,
+            source_kind: "folder",
+            source_id: folder_id.clone(),
+            source_label: folder_name.clone(),
+            day: day.to_owned(),
+            time: time.clone(),
+            sort_key: segment_sort_key(day, seg_key, matched_ev.map(|e| e.at.as_str())),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            facet: facet.clone(),
+            format_label: Some("transcript".to_owned()),
+            pages: None,
+            size_bytes: matched_ev.and_then(|e| e.size),
+            snippet,
+            media_url: None,
+            audio_url: None,
+            day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+        });
+    }
+
+    // 4. Photos & screenshots landed in the folder segment
+    for img_name in list_segment_images(seg_dir) {
+        let matched_ev = events
+            .iter()
+            .find(|ev| ev.landed_file.as_deref() == Some(img_name.as_str()));
+        let is_screen = matched_ev
+            .and_then(|ev| ev.kind.as_deref())
+            .map(|k| k == "screenshots")
+            .unwrap_or_else(|| is_screenshot_filename(&img_name));
+        let kind = if is_screen { "screenshots" } else { "photos" };
+        let tab = if is_screen { "screen" } else { "image" };
+        let filename = matched_ev.map(|ev| ev.path.clone());
+        let title = filename
+            .as_deref()
+            .map(basename_of)
+            .unwrap_or(&img_name)
+            .to_owned();
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Image(img_name.clone()),
+        }
+        .encode();
+        items.push(ItemRow {
+            id,
+            kind,
+            sub: "folders",
+            title,
+            filename,
+            source_kind: "folder",
+            source_id: folder_id.clone(),
+            source_label: folder_name.clone(),
+            day: day.to_owned(),
+            time: time.clone(),
+            sort_key: segment_sort_key(day, seg_key, matched_ev.map(|e| e.at.as_str())),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            facet: facet.clone(),
+            format_label: img_name.rsplit('.').next().map(str::to_uppercase),
+            pages: None,
+            size_bytes: matched_ev.and_then(|e| e.size).or_else(|| {
+                fs::symlink_metadata(seg_dir.join(&img_name))
+                    .ok()
+                    .map(|m| m.len())
+            }),
+            snippet: String::new(),
+            media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
+            audio_url: None,
+            day_href: day_href_for(day, stream, seg_key, Some(tab)),
+        });
+    }
+
+    items
+}
+
+fn extract_email_segment_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let Ok(paths) = segment_items::list(seg_dir) else {
+        return Vec::new();
+    };
+    if paths.is_empty() {
+        return Vec::new();
+    }
+    let facet = ctx.segment_facet(root, seg_dir, None);
+    let time = segment_time_hm(seg_key);
+    let source_label = crate::window_catalog::text(locale, "journal.window.items.source.email");
+    let import_id = ctx
+        .import_by_segment
+        .get(&(
+            day.to_owned(),
+            "import.email".to_owned(),
+            seg_key.to_owned(),
+        ))
+        .cloned();
+    let mut out = Vec::new();
+    for path in paths {
+        let Some(kind) = email_item_kind(&path) else {
+            continue;
+        };
+        let Some(item_dir) = path.parent() else {
+            continue;
+        };
+        let Some(email_id) = item_dir.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if !segment_items::valid_id(email_id) {
+            continue;
+        }
+        let Ok((raw, _)) = read_bounded_string(&path, 512 * 1024) else {
+            continue;
+        };
+        let doc = parse_single_doc_chunk(&raw);
+        let (sub, format_label) = if kind == "documents" {
+            let (s, f) = classify_doc_sub_and_format(
+                doc.source_path.as_deref(),
+                doc.format.as_deref(),
+                doc.pages,
+            );
+            (s, Some(f))
+        } else {
+            ("imported", None)
+        };
+        let preview_path = item_dir.join("preview.jpg");
+        let media_url =
+            if matches!(kind, "photos" | "screenshots") && is_regular_file(&preview_path) {
+                Some(email_item_preview_url(day, seg_key, email_id))
+            } else {
+                None
+            };
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: "import.email".to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Email(email_id.to_owned()),
+        }
+        .encode();
+        out.push(ItemRow {
+            id,
+            kind,
+            sub,
+            title: doc.title,
+            filename: doc.source_path,
+            source_kind: if import_id.is_some() {
+                "import"
+            } else {
+                "device"
+            },
+            source_id: import_id.clone(),
+            source_label: source_label.clone(),
+            day: day.to_owned(),
+            time: time.clone(),
+            sort_key: segment_sort_key(day, seg_key, None),
+            stream: "import.email".to_owned(),
+            segment: seg_key.to_owned(),
+            facet: facet.clone(),
+            format_label,
+            pages: doc.pages,
+            size_bytes: None,
+            snippet: extract_snippet(&raw),
+            media_url,
+            audio_url: None,
+            day_href: email_item_day_href(day, seg_key, email_id),
+        });
+    }
+    out
+}
+
+fn extract_import_segment_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let Some(kind) = classify_import_segment_kind(stream, seg_dir) else {
+        return Vec::new();
+    };
+    let coord = (day.to_owned(), stream.to_owned(), seg_key.to_owned());
+    let import_id = ctx.import_by_segment.get(&coord).cloned();
+    let import_label = import_id
+        .as_deref()
+        .and_then(|id| ctx.imports_by_id.get(id))
+        .map(|info| info.label.clone())
+        .unwrap_or_else(|| friendly_import_stream_label(stream, locale));
+    let facet = ctx.segment_facet(root, seg_dir, None);
+    let time = segment_time_hm(seg_key);
+
+    match kind {
+        "documents" => {
+            let doc_path = seg_dir.join(DOCUMENT_TRANSCRIPT_FILE);
+            let Ok((raw, _)) = read_bounded_string(&doc_path, MAX_SCAN_FILE_BYTES) else {
+                return Vec::new();
+            };
+            let docs = split_document_markdown(&raw);
+            docs.into_iter()
+                .enumerate()
+                .map(|(idx, doc)| {
+                    let (sub, fmt) = classify_doc_sub_and_format(
+                        doc.source_path.as_deref(),
+                        doc.format.as_deref(),
+                        doc.pages,
+                    );
+                    let id = ItemId {
+                        day: day.to_owned(),
+                        stream: stream.to_owned(),
+                        segment: seg_key.to_owned(),
+                        slot: ItemSlot::Doc(idx),
+                    }
+                    .encode();
+                    ItemRow {
+                        id,
+                        kind: "documents",
+                        sub,
+                        title: doc.title,
+                        filename: doc.source_path,
+                        source_kind: "import",
+                        source_id: import_id.clone(),
+                        source_label: import_label.clone(),
+                        day: day.to_owned(),
+                        time: time.clone(),
+                        sort_key: segment_sort_key(day, seg_key, None),
+                        stream: stream.to_owned(),
+                        segment: seg_key.to_owned(),
+                        facet: facet.clone(),
+                        format_label: Some(fmt),
+                        pages: doc.pages,
+                        size_bytes: None,
+                        snippet: extract_snippet(&doc.markdown),
+                        media_url: None,
+                        audio_url: None,
+                        day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+                    }
+                })
+                .collect()
+        }
+        "notes" => {
+            let sub = if stream == "import.obsidian" {
+                "obsidian"
+            } else {
+                "imported"
+            };
+            let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
+            if is_regular_file(&note_path)
+                && let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES)
+            {
+                return split_note_markdown(&raw)
+                    .into_iter()
+                    .enumerate()
+                    .map(|(idx, note)| {
+                        let id = ItemId {
+                            day: day.to_owned(),
+                            stream: stream.to_owned(),
+                            segment: seg_key.to_owned(),
+                            slot: ItemSlot::Note(idx),
+                        }
+                        .encode();
+                        ItemRow {
+                            id,
+                            kind: "notes",
+                            sub,
+                            title: note.title,
+                            filename: note.source_path,
+                            source_kind: "import",
+                            source_id: import_id.clone(),
+                            source_label: import_label.clone(),
+                            day: day.to_owned(),
+                            time: time.clone(),
+                            sort_key: segment_sort_key(day, seg_key, None),
+                            stream: stream.to_owned(),
+                            segment: seg_key.to_owned(),
+                            facet: facet.clone(),
+                            format_label: None,
+                            pages: None,
+                            size_bytes: None,
+                            snippet: extract_snippet(&note.markdown),
+                            media_url: None,
+                            audio_url: None,
+                            day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+                        }
+                    })
+                    .collect();
+            }
+            // Fallback for notes stored in JSONL or document_transcript.md.
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Note(0),
+            }
+            .encode();
+            vec![ItemRow {
+                id,
+                kind: "notes",
+                sub,
+                title: import_label.clone(),
+                filename: None,
+                source_kind: "import",
+                source_id: import_id,
+                source_label: import_label,
+                day: day.to_owned(),
+                time,
+                sort_key: segment_sort_key(day, seg_key, None),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet,
+                format_label: None,
+                pages: None,
+                size_bytes: None,
+                snippet: String::new(),
+                media_url: None,
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+            }]
+        }
+        "photos" | "screenshots" => {
+            let images = list_segment_images(seg_dir);
+            let preferred_image = images
+                .iter()
+                .find(|name| name.starts_with("original."))
+                .or_else(|| images.first())
+                .cloned();
+            let md_file = if kind == "screenshots" {
+                "screenshot_transcript.md"
+            } else {
+                "image_transcript.md"
+            };
+            let caption_raw = read_bounded_string(&seg_dir.join(md_file), 128 * 1024)
+                .ok()
+                .map(|(s, _)| s);
+            let title = caption_raw
+                .as_deref()
+                .and_then(first_heading_or_line)
+                .unwrap_or_else(|| import_label.clone());
+            let slot = match &preferred_image {
+                Some(name) => ItemSlot::Image(name.clone()),
+                None => ItemSlot::Doc(0),
+            };
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot,
+            }
+            .encode();
+            let tab = if kind == "screenshots" {
+                Some("screen")
+            } else if preferred_image.is_some() {
+                Some("image")
+            } else {
+                Some("transcript")
+            };
+            vec![ItemRow {
+                id,
+                kind,
+                sub: "imported",
+                title,
+                filename: preferred_image.clone(),
+                source_kind: "import",
+                source_id: import_id,
+                source_label: import_label,
+                day: day.to_owned(),
+                time,
+                sort_key: segment_sort_key(day, seg_key, None),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet,
+                format_label: preferred_image
+                    .as_deref()
+                    .and_then(|n| n.rsplit('.').next())
+                    .map(str::to_uppercase),
+                pages: None,
+                size_bytes: preferred_image
+                    .as_deref()
+                    .and_then(|n| fs::symlink_metadata(seg_dir.join(n)).ok().map(|m| m.len())),
+                snippet: caption_raw
+                    .as_deref()
+                    .map(extract_snippet)
+                    .unwrap_or_default(),
+                media_url: preferred_image
+                    .as_deref()
+                    .map(|n| serve_file_url(day, stream, seg_key, n)),
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, tab),
+            }]
+        }
+        "transcripts" => {
+            let audio_url = find_audio_file(seg_dir, day, stream, seg_key);
+            let is_audio_stream = matches!(
+                stream,
+                "import.audio"
+                    | "import.recording"
+                    | "import.plaud"
+                    | "import.limitless"
+                    | "import.archive"
+            ) || audio_url.is_some();
+            let sub = if is_audio_stream { "audio" } else { "text" };
+            let (title, snippet) = if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
+                && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
+            {
+                let snippet: String = turns
+                    .iter()
+                    .take(3)
+                    .map(|t| t.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" ")
+                    .chars()
+                    .take(160)
+                    .collect();
+                (topic.unwrap_or_else(|| import_label.clone()), snippet)
+            } else if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE))
+                && let Ok((raw, _)) =
+                    read_bounded_string(&seg_dir.join(NOTE_TRANSCRIPT_FILE), 256 * 1024)
+            {
+                (
+                    first_heading_or_line(&raw).unwrap_or_else(|| import_label.clone()),
+                    extract_snippet(&raw),
+                )
+            } else {
+                (import_label.clone(), String::new())
+            };
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Transcript,
+            }
+            .encode();
+            vec![ItemRow {
+                id,
+                kind: "transcripts",
+                sub,
+                title,
+                filename: None,
+                source_kind: "import",
+                source_id: import_id,
+                source_label: import_label,
+                day: day.to_owned(),
+                time,
+                sort_key: segment_sort_key(day, seg_key, None),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet,
+                format_label: Some(
+                    if is_audio_stream {
+                        "audio"
+                    } else {
+                        "transcript"
+                    }
+                    .to_owned(),
+                ),
+                pages: None,
+                size_bytes: None,
+                snippet,
+                media_url: None,
+                audio_url,
+                day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+            }]
+        }
+        _ => Vec::new(),
+    }
+}
+
+fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
+    if stream == "import.granola" || stream.starts_with("import.granola.") {
+        return "Granola".to_owned();
+    }
+    match stream {
+        "import.chatgpt" => "ChatGPT".to_owned(),
+        "import.claude" => "Claude".to_owned(),
+        "import.gemini" => "Gemini".to_owned(),
+        "import.obsidian" => "Obsidian".to_owned(),
+        "import.evernote" => "Evernote".to_owned(),
+        "import.apple_notes" => "Apple Notes".to_owned(),
+        "import.apple_journal" => "Apple Journal".to_owned(),
+        "import.kindle" => "Kindle".to_owned(),
+        "import.plaud" => "Plaud".to_owned(),
+        "import.limitless" => "Limitless".to_owned(),
+        _ => crate::window_catalog::text(locale, "journal.window.items.source.import"),
+    }
+}
+
+fn extract_obsidian_segment_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
+    if !is_regular_file(&note_path) {
+        return Vec::new();
+    }
+    let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES) else {
+        return Vec::new();
+    };
+    let facet = ctx.segment_facet(root, seg_dir, None);
+    let time = segment_time_hm(seg_key);
+    let source_label = crate::window_catalog::text(locale, "journal.window.items.source.obsidian");
+    split_note_markdown(&raw)
+        .into_iter()
+        .enumerate()
+        .map(|(idx, note)| {
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Note(idx),
+            }
+            .encode();
+            ItemRow {
+                id,
+                kind: "notes",
+                sub: "obsidian",
+                title: note.title,
+                filename: note.source_path,
+                source_kind: "device",
+                source_id: None,
+                source_label: source_label.clone(),
+                day: day.to_owned(),
+                time: time.clone(),
+                sort_key: segment_sort_key(day, seg_key, None),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet: facet.clone(),
+                format_label: Some("Markdown".to_owned()),
+                pages: None,
+                size_bytes: None,
+                snippet: extract_snippet(&note.markdown),
+                media_url: None,
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+            }
+        })
+        .collect()
+}
+
+fn extract_device_photo_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let images = list_segment_images(seg_dir);
+    let caption_raw = read_bounded_string(&seg_dir.join("image_transcript.md"), 128 * 1024)
+        .ok()
+        .map(|(s, _)| s);
+    let facet = ctx.segment_facet(root, seg_dir, None);
+    let time = segment_time_hm(seg_key);
+    let source_label = crate::window_catalog::text(locale, "journal.window.items.source.photos");
+    // Standalone photo segments hide tabs in /app/transcripts/{day}.
+    let standalone = find_audio_file(seg_dir, day, stream, seg_key).is_none()
+        && !is_regular_file(&seg_dir.join("screen.jsonl"))
+        && !is_regular_file(&seg_dir.join("talents/screen_text.md"));
+    let tab = if standalone { None } else { Some("image") };
+
+    if images.is_empty() {
+        let Some(caption) = caption_raw else {
+            return Vec::new();
+        };
+        let title =
+            first_heading_or_line(&caption).unwrap_or_else(|| format!("{source_label} · {time}"));
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Doc(0),
+        }
+        .encode();
+        return vec![ItemRow {
+            id,
+            kind: "photos",
+            sub: "devices",
+            title,
+            filename: None,
+            source_kind: "device",
+            source_id: None,
+            source_label,
+            day: day.to_owned(),
+            time,
+            sort_key: segment_sort_key(day, seg_key, None),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            facet,
+            format_label: None,
+            pages: None,
+            size_bytes: None,
+            snippet: extract_snippet(&caption),
+            media_url: None,
+            audio_url: None,
+            day_href: day_href_for(day, stream, seg_key, tab),
+        }];
+    }
+
+    images
+        .into_iter()
+        .map(|img_name| {
+            let title = caption_raw
+                .as_deref()
+                .and_then(first_heading_or_line)
+                .unwrap_or_else(|| img_name.clone());
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Image(img_name.clone()),
+            }
+            .encode();
+            ItemRow {
+                id,
+                kind: "photos",
+                sub: "devices",
+                title,
+                filename: Some(img_name.clone()),
+                source_kind: "device",
+                source_id: None,
+                source_label: source_label.clone(),
+                day: day.to_owned(),
+                time: time.clone(),
+                sort_key: segment_sort_key(day, seg_key, None),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet: facet.clone(),
+                format_label: img_name.rsplit('.').next().map(str::to_uppercase),
+                pages: None,
+                size_bytes: fs::symlink_metadata(seg_dir.join(&img_name))
+                    .ok()
+                    .map(|m| m.len()),
+                snippet: caption_raw
+                    .as_deref()
+                    .map(extract_snippet)
+                    .unwrap_or_default(),
+                media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, tab),
+            }
+        })
+        .collect()
+}
+
+fn extract_device_screenshot_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let images = list_segment_images(seg_dir);
+    let caption_raw = read_bounded_string(&seg_dir.join("screenshot_transcript.md"), 128 * 1024)
+        .ok()
+        .or_else(|| read_bounded_string(&seg_dir.join("talents/screen_text.md"), 128 * 1024).ok())
+        .map(|(s, _)| s);
+    let facet = ctx.segment_facet(root, seg_dir, None);
+    let time = segment_time_hm(seg_key);
+    let source_label =
+        crate::window_catalog::text(locale, "journal.window.items.source.screenshots");
+
+    if images.is_empty() {
+        let Some(caption) = caption_raw else {
+            return Vec::new();
+        };
+        let title =
+            first_heading_or_line(&caption).unwrap_or_else(|| format!("{source_label} · {time}"));
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Doc(0),
+        }
+        .encode();
+        return vec![ItemRow {
+            id,
+            kind: "screenshots",
+            sub: "devices",
+            title,
+            filename: None,
+            source_kind: "device",
+            source_id: None,
+            source_label,
+            day: day.to_owned(),
+            time,
+            sort_key: segment_sort_key(day, seg_key, None),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            facet,
+            format_label: None,
+            pages: None,
+            size_bytes: None,
+            snippet: extract_snippet(&caption),
+            media_url: None,
+            audio_url: None,
+            day_href: day_href_for(day, stream, seg_key, Some("screen")),
+        }];
+    }
+
+    images
+        .into_iter()
+        .map(|img_name| {
+            let title = caption_raw
+                .as_deref()
+                .and_then(first_heading_or_line)
+                .unwrap_or_else(|| img_name.clone());
+            let id = ItemId {
+                day: day.to_owned(),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                slot: ItemSlot::Image(img_name.clone()),
+            }
+            .encode();
+            ItemRow {
+                id,
+                kind: "screenshots",
+                sub: "devices",
+                title,
+                filename: Some(img_name.clone()),
+                source_kind: "device",
+                source_id: None,
+                source_label: source_label.clone(),
+                day: day.to_owned(),
+                time: time.clone(),
+                sort_key: segment_sort_key(day, seg_key, None),
+                stream: stream.to_owned(),
+                segment: seg_key.to_owned(),
+                facet: facet.clone(),
+                format_label: img_name.rsplit('.').next().map(str::to_uppercase),
+                pages: None,
+                size_bytes: fs::symlink_metadata(seg_dir.join(&img_name))
+                    .ok()
+                    .map(|m| m.len()),
+                snippet: caption_raw
+                    .as_deref()
+                    .map(extract_snippet)
+                    .unwrap_or_default(),
+                media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
+                audio_url: None,
+                day_href: day_href_for(day, stream, seg_key, Some("screen")),
+            }
+        })
+        .collect()
+}
+
+fn extract_live_generic_items(
+    root: &Path,
+    ctx: &mut ScanContext,
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let mut out = Vec::new();
+    let facet = ctx.segment_facet(root, seg_dir, None);
+    let time = segment_time_hm(seg_key);
+
+    if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
+        && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
+    {
+        let audio_url = find_audio_file(seg_dir, day, stream, seg_key);
+        let source_label =
+            crate::window_catalog::text(locale, "journal.window.items.source.recording");
+        let title = topic.unwrap_or_else(|| {
+            turns
+                .first()
+                .map(|t| t.text.chars().take(72).collect())
+                .unwrap_or_else(|| format!("{source_label} · {time}"))
+        });
+        let snippet: String = turns
+            .iter()
+            .take(3)
+            .map(|t| t.text.as_str())
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(160)
+            .collect();
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Transcript,
+        }
+        .encode();
+        out.push(ItemRow {
+            id,
+            kind: "transcripts",
+            sub: "audio",
+            title,
+            filename: None,
+            source_kind: "device",
+            source_id: None,
+            source_label,
+            day: day.to_owned(),
+            time: time.clone(),
+            sort_key: segment_sort_key(day, seg_key, None),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            facet: facet.clone(),
+            format_label: Some("audio".to_owned()),
+            pages: None,
+            size_bytes: None,
+            snippet,
+            media_url: None,
+            audio_url,
+            day_href: day_href_for(day, stream, seg_key, Some("transcript")),
+        });
+    }
+
+    let screen_label =
+        crate::window_catalog::text(locale, "journal.window.items.source.screenshots");
+    for img_name in list_segment_images(seg_dir) {
+        if !is_screenshot_filename(&img_name) {
+            continue;
+        }
+        let id = ItemId {
+            day: day.to_owned(),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            slot: ItemSlot::Image(img_name.clone()),
+        }
+        .encode();
+        out.push(ItemRow {
+            id,
+            kind: "screenshots",
+            sub: "devices",
+            title: img_name.clone(),
+            filename: Some(img_name.clone()),
+            source_kind: "device",
+            source_id: None,
+            source_label: screen_label.clone(),
+            day: day.to_owned(),
+            time: time.clone(),
+            sort_key: segment_sort_key(day, seg_key, None),
+            stream: stream.to_owned(),
+            segment: seg_key.to_owned(),
+            facet: facet.clone(),
+            format_label: img_name.rsplit('.').next().map(str::to_uppercase),
+            pages: None,
+            size_bytes: fs::symlink_metadata(seg_dir.join(&img_name))
+                .ok()
+                .map(|m| m.len()),
+            snippet: String::new(),
+            media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
+            audio_url: None,
+            day_href: day_href_for(day, stream, seg_key, Some("screen")),
+        });
+    }
+
+    out
+}
+
+// ── Detail reader (`GET /app/items/api/item`) ───────────────────────────────
+
+fn read_item_detail(
+    root: &Path,
+    today: &str,
+    item_id: &ItemId,
+    locale: &str,
+) -> Option<ItemDetail> {
+    if item_id.day.as_str() > today || item_id.segment.starts_with(".library-photo-") {
+        return None;
+    }
+    if excluded_import_stream(&item_id.stream) {
+        return None;
+    }
+
+    let day_dir = root.join("chronicle").join(&item_id.day);
+    if !is_real_dir(&day_dir) {
+        return None;
+    }
+    let seg_dir = if item_id.stream == DEFAULT_STREAM {
+        day_dir.join(&item_id.segment)
+    } else {
+        let stream_dir = day_dir.join(&item_id.stream);
+        if !is_real_dir(&stream_dir) {
+            return None;
+        }
+        stream_dir.join(&item_id.segment)
+    };
+    if !segment_is_live(&seg_dir) {
+        return None;
+    }
+
+    let mut ctx = ScanContext::load(root, item_id.stream.starts_with("import."));
+    if ctx.is_photos_stream(&item_id.stream) && library_photo_is_private(&seg_dir) {
+        return None;
+    }
+
+    let rows = extract_segment_items(
+        root,
+        &mut ctx,
+        &item_id.day,
+        &item_id.stream,
+        &item_id.segment,
+        &seg_dir,
+        locale,
+    );
+    let wanted_id = item_id.encode();
+    let row = rows.into_iter().find(|r| r.id == wanted_id)?;
+
+    let activity = read_folder_activity(&seg_dir, &mut ctx.degraded);
+    let matched_event = activity.as_ref().and_then(|act| {
+        row.filename.as_deref().and_then(|name| {
+            act.events
+                .iter()
+                .find(|ev| ev.path == name && ev.event != FolderEventKind::Removed)
+        })
+    });
+
+    let mut markdown = None;
+    let mut turns = Vec::new();
+    let mut caption_markdown = None;
+    let mut caption_source = None;
+    let mut truncated = false;
+    let mut merged_fallback = false;
+
+    match &item_id.slot {
+        ItemSlot::Doc(idx) => {
+            if matches!(row.kind, "photos" | "screenshots") {
+                let md_name = if row.kind == "screenshots" {
+                    "screenshot_transcript.md"
+                } else {
+                    "image_transcript.md"
+                };
+                if let Ok((raw, trunc)) =
+                    read_bounded_string(&seg_dir.join(md_name), MAX_DETAIL_BYTES)
+                {
+                    caption_markdown = Some(raw);
+                    caption_source = Some("ai_description");
+                    truncated = trunc;
+                }
+            } else {
+                let (raw, trunc) =
+                    read_bounded_string(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE), MAX_DETAIL_BYTES)
+                        .ok()?;
+                truncated = trunc;
+                let chunks = split_document_markdown(&raw);
+                let doc = chunks.get(*idx)?;
+                if chunks.len() == 1
+                    && activity.as_ref().is_some_and(|a| {
+                        a.events
+                            .iter()
+                            .filter(|e| {
+                                e.kind.as_deref() == Some("documents")
+                                    && e.event != FolderEventKind::Removed
+                            })
+                            .count()
+                            > 1
+                    })
+                {
+                    merged_fallback = true;
+                }
+                markdown = Some(doc.markdown.clone());
+            }
+        }
+        ItemSlot::Note(idx) => {
+            let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
+            if is_regular_file(&note_path) {
+                let (raw, trunc) = read_bounded_string(&note_path, MAX_DETAIL_BYTES).ok()?;
+                truncated = trunc;
+                let chunks = split_note_markdown(&raw);
+                let note = chunks.get(*idx)?;
+                if chunks.len() == 1
+                    && activity.as_ref().is_some_and(|a| {
+                        a.events
+                            .iter()
+                            .filter(|e| {
+                                e.kind.as_deref() == Some("notes")
+                                    && e.event != FolderEventKind::Removed
+                            })
+                            .count()
+                            > 1
+                    })
+                {
+                    merged_fallback = true;
+                }
+                markdown = Some(note.markdown.clone());
+            } else if is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE)) {
+                let (raw, trunc) =
+                    read_bounded_string(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE), MAX_DETAIL_BYTES)
+                        .ok()?;
+                truncated = trunc;
+                markdown = Some(raw);
+            } else if let Some(tr_path) = find_jsonl_transcript_file(&seg_dir)
+                && let Some((_, parsed_turns, trunc)) =
+                    parse_jsonl_turns(&tr_path, MAX_DETAIL_BYTES)
+            {
+                truncated = trunc;
+                turns = parsed_turns;
+            }
+        }
+        ItemSlot::Transcript => {
+            if let Some(tr_path) = find_jsonl_transcript_file(&seg_dir)
+                && let Some((_, parsed_turns, trunc)) =
+                    parse_jsonl_turns(&tr_path, MAX_DETAIL_BYTES)
+            {
+                truncated = trunc;
+                turns = parsed_turns;
+            } else if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE)) {
+                let (raw, trunc) =
+                    read_bounded_string(&seg_dir.join(NOTE_TRANSCRIPT_FILE), MAX_DETAIL_BYTES)
+                        .ok()?;
+                truncated = trunc;
+                markdown = Some(raw);
+            }
+        }
+        ItemSlot::Image(_) => {
+            let candidate_caption = if row.kind == "screenshots" {
+                let p = seg_dir.join("screenshot_transcript.md");
+                if is_regular_file(&p) {
+                    Some((p, "ai_description"))
+                } else {
+                    let s = seg_dir.join("talents/screen_text.md");
+                    is_regular_file(&s).then_some((s, "screen_text"))
+                }
+            } else {
+                let p = seg_dir.join("image_transcript.md");
+                is_regular_file(&p).then_some((p, "ai_description"))
+            };
+            if let Some((p, source_tag)) = candidate_caption
+                && let Ok((raw, trunc)) = read_bounded_string(&p, MAX_DETAIL_BYTES)
+                && !raw.trim().is_empty()
+            {
+                caption_markdown = Some(raw);
+                caption_source = Some(source_tag);
+                truncated = trunc;
+            }
+        }
+        ItemSlot::Email(email_id) => {
+            let published = segment_items::published_item(&seg_dir, email_id)?;
+            let (raw, trunc) = read_bounded_string(&published, MAX_DETAIL_BYTES).ok()?;
+            truncated = trunc;
+            if matches!(row.kind, "photos" | "screenshots") {
+                caption_markdown = Some(raw);
+                caption_source = Some("ai_description");
+            } else {
+                markdown = Some(raw);
+            }
+        }
+    }
+
+    Some(ItemDetail {
+        id: row.id,
+        kind: row.kind,
+        sub: row.sub,
+        title: row.title,
+        filename: row.filename,
+        source_kind: row.source_kind,
+        source_id: row.source_id,
+        source_label: row.source_label,
+        day: row.day,
+        time: row.time,
+        stream: row.stream,
+        segment: row.segment,
+        facet: row.facet,
+        format_label: row.format_label,
+        pages: row.pages,
+        size_bytes: row.size_bytes,
+        origin_url: matched_event.and_then(|e| e.origin_url.clone()),
+        downloaded_by: matched_event
+            .and_then(|e| e.downloaded_by.clone().or_else(|| e.source_app.clone())),
+        day_href: row.day_href,
+        markdown,
+        turns,
+        audio_url: row.audio_url,
+        media_url: row.media_url,
+        caption_markdown,
+        caption_source,
+        truncated,
+        merged_fallback,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::{Body, to_bytes};
+    use axum::http::Request;
+    use solstone_core_format::obsidian::{NoteEntry, render_transcript};
+    use tower::ServiceExt;
+
+    async fn get_json(
+        root: &Path,
+        uri: &str,
+        basis: Option<AccessBasis>,
+        fixed_now: Option<jiff::Timestamp>,
+    ) -> (StatusCode, Value) {
+        let app = router_with_clock(root.to_path_buf(), fixed_now);
+        let mut req = Request::get(uri);
+        if let Some(b) = basis {
+            req = req.extension(b);
+        }
+        let resp = app.oneshot(req.body(Body::empty()).unwrap()).await.unwrap();
+        let status = resp.status();
+        let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let val = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        (status, val)
+    }
+
+    fn seed_folder_config(root: &Path, id: &str, name: &str, kinds: &[&str], facet: Option<&str>) {
+        let dir = root.join("config/folders").join(format!("dir_{id}"));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("folder.json"),
+            serde_json::json!({
+                "v": 1,
+                "id": id,
+                "name": name,
+                "facet": facet,
+                "kinds": kinds,
+                "devices": {},
+                "last_synced_at": "2026-12-01T14:00:00Z",
+                "event_count": 5
+            })
+            .to_string(),
+        )
+        .unwrap();
+    }
+
+    #[tokio::test]
+    async fn folder_bound_stream_splits_real_pdfs_and_notes_with_internal_rules_and_h2s() {
+        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let root = tmp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "#2E6F9E", "", None).unwrap();
+        seed_folder_config(
+            root,
+            "cedar-1",
+            "Cedar Creek",
+            &["documents", "notes", "transcripts", "photos"],
+            Some("work"),
+        );
+
+        let bound = solstone_core_segment::bind_named_stream(
+            root,
+            "20261201",
+            "140000_300",
+            "laptop_dl",
+            "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            &folder_stream_source("cedar-1"),
+            &Default::default(),
+        )
+        .unwrap();
+        assert_eq!(bound.stream, "laptop_dl");
+
+        let seg = root.join("chronicle/20261201/laptop_dl/140000_300");
+        fs::create_dir_all(seg.join("talents")).unwrap();
+
+        // Two PDFs concatenated in exact folder.rs format, including internal --- and body --- rules.
+        let pdf1 = "# Trail Map\n\n**Type:** Document\n**Pages:** 2\n**Source:** maps/trail.pdf\n\n---\n\n## Page 1\n\nNorth loop overview.\n\n---\n\nFooter line.\n";
+        let pdf2 = "# Budget\n\n**Type:** Document\n**Pages:** 1\n**Source:** finance/budget.pdf\n\n---\n\n## Page 1\n\nTotals and notes.\n";
+        fs::write(
+            seg.join(DOCUMENT_TRANSCRIPT_FILE),
+            format!("{pdf1}\n---\n\n{pdf2}"),
+        )
+        .unwrap();
+
+        // Two nested notes written by obsidian::render_transcript with internal ## Subheading.
+        let notes_md = render_transcript(&[
+            NoteEntry {
+                path: "trips/packing.md".to_owned(),
+                status: None,
+                body: "First line.\n\n## Gear list\n\nTent and stove.".to_owned(),
+            },
+            NoteEntry {
+                path: "trips/menu.md".to_owned(),
+                status: None,
+                body: "## Breakfast\n\nOatmeal.".to_owned(),
+            },
+        ]);
+        fs::write(seg.join(NOTE_TRANSCRIPT_FILE), notes_md).unwrap();
+
+        // One transcript JSONL + two photos + one activity-only/refused event.
+        fs::write(
+            seg.join(FOLDER_TRANSCRIPT_FILE),
+            "{\"title\":\"Standup\"}\n{\"speaker\":\"Alex\",\"time\":\"00:02\",\"text\":\"Welcome everyone.\"}\n",
+        )
+        .unwrap();
+        fs::write(seg.join("photo_aabbccddeeff.jpg"), b"\xff\xd8\xff\xe0img1").unwrap();
+        fs::write(seg.join("photo_112233445566.jpg"), b"\xff\xd8\xff\xe0img2").unwrap();
+
+        fs::write(
+            seg.join("talents").join(FOLDER_ACTIVITY_FILE),
+            serde_json::json!({
+                "v": 1,
+                "folder_id": "cedar-1",
+                "folder_name": "Cedar Creek",
+                "owner_facet": "work",
+                "events": [
+                    {"key":"e1","event":"added","path":"maps/trail.pdf","at":"2026-12-01T14:01:00Z","at_ms":1,"offset_ms":60000,"size":2048,"kind":"documents"},
+                    {"key":"e2","event":"added","path":"finance/budget.pdf","at":"2026-12-01T14:02:00Z","at_ms":2,"offset_ms":120000,"size":1024,"kind":"documents"},
+                    {"key":"e3","event":"added","path":"trips/packing.md","at":"2026-12-01T14:03:00Z","at_ms":3,"offset_ms":180000,"size":300,"kind":"notes"},
+                    {"key":"e4","event":"added","path":"trips/menu.md","at":"2026-12-01T14:04:00Z","at_ms":4,"offset_ms":240000,"size":120,"kind":"notes"},
+                    {"key":"e5","event":"added","path":"calls/standup.vtt","at":"2026-12-01T14:04:10Z","at_ms":5,"offset_ms":250000,"size":500,"kind":"transcripts"},
+                    {"key":"e6","event":"added","path":"pics/bridge.jpg","at":"2026-12-01T14:04:20Z","at_ms":6,"offset_ms":260000,"size":900,"kind":"photos","landed_file":"photo_aabbccddeeff.jpg"},
+                    {"key":"e7","event":"added","path":"pics/creek.jpg","at":"2026-12-01T14:04:30Z","at_ms":7,"offset_ms":270000,"size":950,"kind":"photos","landed_file":"photo_112233445566.jpg"},
+                    {"key":"e8","event":"added","path":"broken/corrupt.pdf","at":"2026-12-01T14:04:40Z","at_ms":8,"offset_ms":280000,"size":10,"kind":"other"}
+                ]
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let now = "2026-12-02T12:00:00Z".parse().unwrap();
+        let (status, body) = get_json(
+            root,
+            "/app/items/api/list?scope=folder:cedar-1&kind=documents",
+            Some(AccessBasis::Localhost),
+            Some(now),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["counts"]["documents"], 2);
+        assert_eq!(body["counts"]["notes"], 2);
+        assert_eq!(body["counts"]["transcripts"], 1);
+        assert_eq!(body["counts"]["photos"], 2);
+        assert_eq!(body["counts"]["screenshots"], 0);
+        assert_eq!(body["total_all"], 7);
+        assert_eq!(
+            body["scope"]["enabled_kinds"],
+            json!(["documents", "notes", "transcripts", "photos"])
+        );
+
+        let docs = body["items"].as_array().unwrap();
+        assert_eq!(docs.len(), 2);
+        let doc_files: BTreeSet<&str> =
+            docs.iter().filter_map(|d| d["filename"].as_str()).collect();
+        assert_eq!(
+            doc_files,
+            BTreeSet::from(["maps/trail.pdf", "finance/budget.pdf"])
+        );
+
+        // Fetch individual doc detail and verify internal horizontal rule stayed intact.
+        let trail_id = docs
+            .iter()
+            .find(|d| d["filename"] == "maps/trail.pdf")
+            .unwrap()["id"]
+            .as_str()
+            .unwrap();
+        let (d_status, detail) = get_json(
+            root,
+            &format!(
+                "/app/items/api/item?id={}",
+                percent_encode_query_value(trail_id)
+            ),
+            Some(AccessBasis::Localhost),
+            Some(now),
+        )
+        .await;
+        assert_eq!(d_status, StatusCode::OK);
+        assert!(
+            detail["markdown"]
+                .as_str()
+                .unwrap()
+                .contains("Footer line.")
+        );
+        assert_eq!(detail["pages"], 2);
+        assert_eq!(detail["merged_fallback"], false);
+        assert!(
+            !detail["markdown"]
+                .as_str()
+                .unwrap()
+                .contains("**Type:** Document")
+        );
+
+        // A DOCX with a page count must classify under word-other / DOCX, never PDF.
+        assert_eq!(
+            classify_doc_sub_and_format(Some("lease.docx"), Some("DOCX"), Some(3)),
+            ("word-other", "DOCX".to_owned())
+        );
+
+        // Verify notes kept their internal ## Subheading without splitting into phantom items.
+        let (n_status, notes_body) = get_json(
+            root,
+            "/app/items/api/list?scope=folder:cedar-1&kind=notes",
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(n_status, StatusCode::OK);
+        let notes = notes_body["items"].as_array().unwrap();
+        assert_eq!(notes.len(), 2);
+        let packing = notes
+            .iter()
+            .find(|n| n["filename"] == "trips/packing.md")
+            .unwrap();
+        let (nd_status, nd_body) = get_json(
+            root,
+            &format!(
+                "/app/items/api/item?id={}",
+                percent_encode_query_value(packing["id"].as_str().unwrap())
+            ),
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(nd_status, StatusCode::OK);
+        assert!(
+            nd_body["markdown"]
+                .as_str()
+                .unwrap()
+                .contains("## Gear list")
+        );
+
+        // Verify photo day_href uses #key/image (transcripts.js tab ID).
+        let (p_status, photos_body) = get_json(
+            root,
+            "/app/items/api/list?scope=folder:cedar-1&kind=photos",
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(p_status, StatusCode::OK);
+        assert_eq!(
+            photos_body["items"][0]["day_href"],
+            "/app/transcripts/20261201?stream=laptop_dl#140000_300/image"
+        );
+    }
+
+    #[tokio::test]
+    async fn deletion_markers_private_photos_future_days_and_symlinks_are_excluded() {
+        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        // Owner zone America/Denver (UTC-7 in Dec): 2026-12-02T03:00:00Z is still 2026-12-01 local!
+        fs::write(
+            root.join("config/journal.json"),
+            r#"{"timezone":"America/Denver"}"#,
+        )
+        .unwrap();
+        let fixed_now: jiff::Timestamp = "2026-12-02T03:00:00Z".parse().unwrap();
+
+        // (a) Live-named segment with sibling .removing_ staged marker.
+        let staged = root.join("chronicle/20261201/import.document/100000_300");
+        fs::create_dir_all(&staged).unwrap();
+        fs::write(staged.join(DOCUMENT_TRANSCRIPT_FILE), "# Staged\n\nBody\n").unwrap();
+        fs::create_dir_all(root.join("chronicle/20261201/import.document/.removing_100000_300"))
+            .unwrap();
+
+        // (b) Tombstoned segment.
+        let tomb = root.join("chronicle/20261201/import.document/110000_300");
+        fs::create_dir_all(&tomb).unwrap();
+        fs::write(tomb.join(DOCUMENT_TRANSCRIPT_FILE), "# Tomb\n\nBody\n").unwrap();
+        fs::write(tomb.join("tombstone.json"), r#"{"reason":"deleted"}"#).unwrap();
+
+        // (c) Private library photo on a device-named stream bound to PHOTOS_SOURCE.
+        let photo_stream = solstone_core_segment::bind_named_stream(
+            root,
+            "20261201",
+            "120000_300",
+            "phone_photos",
+            "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            PHOTOS_SOURCE,
+            &Default::default(),
+        )
+        .unwrap();
+        let priv_dir = root
+            .join("chronicle/20261201")
+            .join(&photo_stream.stream)
+            .join("120000_300");
+        fs::create_dir_all(&priv_dir).unwrap();
+        fs::write(priv_dir.join(LIBRARY_PHOTO_RAW), b"\xff\xd8\xff\xe0raw").unwrap();
+        fs::write(priv_dir.join("visible.jpg"), b"\xff\xd8\xff\xe0priv").unwrap();
+        // Private still has library_photo.jpg without completed description/visibility marker.
+
+        // (d) Future day in owner_zone (20261202 is tomorrow in America/Denver even though UTC is Dec 2).
+        let future = root.join("chronicle/20261202/import.document/090000_300");
+        fs::create_dir_all(&future).unwrap();
+        fs::write(future.join(DOCUMENT_TRANSCRIPT_FILE), "# Future\n\nBody\n").unwrap();
+
+        // (e) Live kept photo on today (20261201) + internal library_photo.jpg must never surface.
+        let live_photo = root
+            .join("chronicle/20261201")
+            .join(&photo_stream.stream)
+            .join("130000_300");
+        fs::create_dir_all(&live_photo).unwrap();
+        fs::write(live_photo.join("kept.jpg"), b"\xff\xd8\xff\xe0kept").unwrap();
+        fs::write(
+            live_photo.join(LIBRARY_PHOTO_RAW),
+            b"\xff\xd8\xff\xe0internal",
+        )
+        .unwrap();
+        fs::write(
+            live_photo.join(LIBRARY_PHOTO_RESULT),
+            r#"{"status":"kept"}"#,
+        )
+        .unwrap();
+        fs::write(
+            live_photo.join("image_transcript.md"),
+            "# Sunny porch\n\nA warm afternoon.\n",
+        )
+        .unwrap();
+
+        // Also seed a symlink segment escaping the journal root on Unix.
+        #[cfg(unix)]
+        {
+            let outside = tempfile::TempDir::new_in("/var/tmp").unwrap();
+            fs::write(
+                outside.path().join(DOCUMENT_TRANSCRIPT_FILE),
+                "# Escaped\n\nSecret\n",
+            )
+            .unwrap();
+            let sym_parent = root.join("chronicle/20261201/import.document");
+            fs::create_dir_all(&sym_parent).unwrap();
+            std::os::unix::fs::symlink(outside.path(), sym_parent.join("140000_300")).unwrap();
+
+            let (status, body) = get_json(
+                root,
+                "/app/items/api/list",
+                Some(AccessBasis::Localhost),
+                Some(fixed_now),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(body["total_all"], 1);
+            assert_eq!(body["kind"], "photos");
+            let items = body["items"].as_array().unwrap();
+            assert_eq!(items.len(), 1);
+            assert_eq!(items[0]["filename"], "kept.jpg");
+            assert!(
+                !items[0]["media_url"]
+                    .as_str()
+                    .unwrap()
+                    .contains(LIBRARY_PHOTO_RAW)
+            );
+            // Standalone photo segment omits /image tab suffix.
+            assert_eq!(
+                items[0]["day_href"],
+                "/app/transcripts/20261201?stream=phone_photos#130000_300"
+            );
+
+            // Direct item reads on excluded segments return 404.
+            for hidden_id in [
+                "20261201|import.document|100000_300|doc:0",
+                "20261201|import.document|110000_300|doc:0",
+                "20261201|import.document|140000_300|doc:0",
+                "20261202|import.document|090000_300|doc:0",
+                "20261201|phone_photos|120000_300|img:visible.jpg",
+            ] {
+                let (st, _) = get_json(
+                    root,
+                    &format!(
+                        "/app/items/api/item?id={}",
+                        percent_encode_query_value(hidden_id)
+                    ),
+                    Some(AccessBasis::Localhost),
+                    Some(fixed_now),
+                )
+                .await;
+                assert_eq!(st, StatusCode::NOT_FOUND, "must hide {hidden_id}");
+            }
+            // Internal library_photo.jpg rejected at syntax validation as 400.
+            let (st, _) = get_json(
+                root,
+                "/app/items/api/item?id=20261201%7Cphone_photos%7C130000_300%7Cimg%3Alibrary_photo.jpg",
+                Some(AccessBasis::Localhost),
+                Some(fixed_now),
+            )
+            .await;
+            assert_eq!(st, StatusCode::BAD_REQUEST);
+        }
+    }
+
+    #[tokio::test]
+    async fn default_stream_granola_multistream_import_and_email_preview_work() {
+        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let root = tmp.path();
+        let now: jiff::Timestamp = "2026-12-02T12:00:00Z".parse().unwrap();
+
+        // 1. Direct-layout (_default) audio segment.
+        let direct = root.join("chronicle/20261201/090000_300");
+        fs::create_dir_all(&direct).unwrap();
+        fs::write(
+            direct.join("audio.jsonl"),
+            "{\"title\":\"Morning walk\"}\n{\"speaker\":\"You\",\"time\":\"00:01\",\"text\":\"Testing direct stream.\"}\n",
+        )
+        .unwrap();
+        fs::write(direct.join("audio.m4a"), b"fake-audio").unwrap();
+
+        // 2. Granola meeting under import.granola.<id>.
+        let granola = root.join("chronicle/20261201/import.granola.abc123/100000_300");
+        fs::create_dir_all(&granola).unwrap();
+        fs::write(
+            granola.join("conversation_transcript.jsonl"),
+            "{\"title\":\"Design sync\"}\n{\"speaker\":\"Sam\",\"time\":\"00:00\",\"text\":\"Let us ship.\"}\n",
+        )
+        .unwrap();
+
+        // 3. Multi-stream Apple Journal import (note + image + tombstoned audio).
+        let imp_dir = root.join("imports/20261201_120000");
+        fs::create_dir_all(&imp_dir).unwrap();
+        fs::write(
+            imp_dir.join("import.json"),
+            r#"{"source_type":"apple_journal","original_filename":"AppleJournalEntries.zip"}"#,
+        )
+        .unwrap();
+        fs::write(
+            imp_dir.join("content_manifest.jsonl"),
+            concat!(
+                "{\"segments\":[{\"day\":\"20261201\",\"stream\":\"import.apple_journal\",\"key\":\"110000_300\"}]}\n",
+                "{\"segments\":[{\"day\":\"20261201\",\"stream\":\"import.image\",\"key\":\"110000_300\"}]}\n",
+                "{\"segments\":[{\"day\":\"20261201\",\"stream\":\"import.audio\",\"key\":\"110000_300\"}]}\n"
+            ),
+        )
+        .unwrap();
+        let aj_note = root.join("chronicle/20261201/import.apple_journal/110000_300");
+        fs::create_dir_all(&aj_note).unwrap();
+        fs::write(
+            aj_note.join(NOTE_TRANSCRIPT_FILE),
+            "# Journal Entry\n\nGood day.\n",
+        )
+        .unwrap();
+        let aj_img = root.join("chronicle/20261201/import.image/110000_300");
+        fs::create_dir_all(&aj_img).unwrap();
+        fs::write(aj_img.join("original.jpg"), b"\xff\xd8\xff\xe0pic").unwrap();
+        fs::write(
+            aj_img.join("image_transcript.md"),
+            "# Lake\n\nCalm water.\n",
+        )
+        .unwrap();
+        let aj_aud = root.join("chronicle/20261201/import.audio/110000_300");
+        fs::create_dir_all(&aj_aud).unwrap();
+        fs::write(aj_aud.join("tombstone.json"), r#"{"reason":"deleted"}"#).unwrap();
+
+        // 4. import.email published image attachment with preview.jpg.
+        let email_seg = root.join("chronicle/20261201/import.email/120000_300");
+        let email_item_id = "a".repeat(64);
+        let email_item_dir = email_seg.join("items").join(&email_item_id);
+        fs::create_dir_all(&email_item_dir).unwrap();
+        fs::write(
+            email_seg.join("conversation_transcript.jsonl"),
+            "{}\n{\"speaker\":\"Pat\",\"text\":\"See attached.\"}\n",
+        )
+        .unwrap();
+        fs::write(
+            email_item_dir.join("image_transcript.md"),
+            "# Receipt photo\n\nCoffee shop.\n",
+        )
+        .unwrap();
+        fs::write(email_item_dir.join("preview.jpg"), b"\xff\xd8\xff\xe0prev").unwrap();
+
+        // Check transcripts include both _default audio and Granola meeting.
+        let (st, tr_body) = get_json(
+            root,
+            "/app/items/api/list?kind=transcripts",
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let trs = tr_body["items"].as_array().unwrap();
+        assert_eq!(trs.len(), 2);
+        let direct_row = trs.iter().find(|r| r["stream"] == DEFAULT_STREAM).unwrap();
+        assert_eq!(
+            direct_row["audio_url"],
+            "/app/transcripts/api/serve_file/20261201/090000_300/audio.m4a"
+        );
+        assert_eq!(
+            direct_row["day_href"],
+            "/app/transcripts/20261201?stream=_default#090000_300/transcript"
+        );
+        assert!(trs.iter().any(|r| r["source_label"] == "Granola"));
+
+        // Check multi-stream import scope spans note + image and skips tombstoned audio.
+        let (st, imp_body) = get_json(
+            root,
+            "/app/items/api/list?scope=import:20261201_120000",
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(imp_body["counts"]["notes"], 1);
+        assert_eq!(imp_body["counts"]["photos"], 1);
+        assert_eq!(imp_body["counts"]["transcripts"], 0);
+        assert_eq!(imp_body["total_all"], 2);
+
+        // Check email attachment uses typed preview route and ?item=<id> deep-link.
+        let (st, photos_body) =
+            get_json(root, "/app/items/api/list?kind=photos", None, Some(now)).await;
+        assert_eq!(st, StatusCode::OK);
+        let email_photo = photos_body["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["stream"] == "import.email")
+            .unwrap();
+        assert_eq!(
+            email_photo["media_url"],
+            format!(
+                "/app/transcripts/api/segment/20261201/import.email/120000_300/items/{email_item_id}/preview"
+            )
+        );
+        assert_eq!(
+            email_photo["day_href"],
+            format!(
+                "/app/transcripts/20261201?stream=import.email&item={email_item_id}#120000_300/transcript"
+            )
+        );
+    }
+
+    #[tokio::test]
+    async fn access_validation_partial_failure_and_truncation_behave_honestly() {
+        let tmp = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let root = tmp.path();
+        let now: jiff::Timestamp = "2026-12-02T12:00:00Z".parse().unwrap();
+
+        // PairingPeer refused 403 owner_required on both APIs.
+        let peer = AccessBasis::PairingPeer {
+            carrier: solstone_core_convey_http::identity::Carrier::Direct,
+        };
+        let (st, body) = get_json(root, "/app/items/api/list", Some(peer.clone()), Some(now)).await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "owner_required");
+
+        let (st, body) = get_json(
+            root,
+            "/app/items/api/item?id=20261201%7C_default%7C090000_300%7Cdoc%3A0",
+            Some(peer),
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "owner_required");
+
+        // Malformed query params return 400.
+        let (st, body) = get_json(
+            root,
+            "/app/items/api/list?scope=folder:../bad",
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["reason_code"], "invalid_scope");
+
+        let (st, body) = get_json(root, "/app/items/api/list?kind=bogus", None, Some(now)).await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["reason_code"], "invalid_kind");
+
+        let (st, body) = get_json(root, "/app/items/api/item?id=bad", None, Some(now)).await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["reason_code"], "invalid_item");
+
+        // Well-formed missing folder scope degrades gracefully with scope.missing = true.
+        let (st, body) = get_json(
+            root,
+            "/app/items/api/list?scope=folder:gone-1",
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["scope"]["missing"], true);
+        assert_eq!(body["total_all"], 0);
+
+        // Corrupt folder_activity.json sets degraded = true while still returning readable items.
+        let corrupt_seg = root.join("chronicle/20261201/folder_aabbccddeeff/100000_300");
+        fs::create_dir_all(corrupt_seg.join("talents")).unwrap();
+        fs::write(
+            corrupt_seg.join("talents/folder_activity.json"),
+            "{not-json",
+        )
+        .unwrap();
+        let good_seg = root.join("chronicle/20261201/import.document/110000_300");
+        fs::create_dir_all(&good_seg).unwrap();
+        let huge = format!("# Big Doc\n\n{}", "a".repeat(MAX_DETAIL_BYTES + 1024));
+        fs::write(good_seg.join(DOCUMENT_TRANSCRIPT_FILE), huge).unwrap();
+
+        let (st, body) = get_json(root, "/app/items/api/list", None, Some(now)).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["degraded"], true);
+        assert_eq!(body["total_all"], 1);
+        let doc_id = body["items"][0]["id"].as_str().unwrap();
+
+        let (st, detail) = get_json(
+            root,
+            &format!(
+                "/app/items/api/item?id={}",
+                percent_encode_query_value(doc_id)
+            ),
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["truncated"], true);
+
+        // limit=0 fast count path works cleanly.
+        let (st, count_body) = get_json(root, "/app/items/api/list?limit=0", None, Some(now)).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(count_body["total_all"], 1);
+        assert_eq!(count_body["items"], json!([]));
+    }
+}

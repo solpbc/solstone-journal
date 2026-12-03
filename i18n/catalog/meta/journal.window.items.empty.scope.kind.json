@@ -1,0 +1,25 @@
+{
+  "description": "Empty state message when a selected folder or import scope has no items of the active kind.",
+  "context": "Journal window, items view. Scoped kind empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    },
+    {
+      "name": "scope",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "eb50b6fa59eeded403216000ea7af2c3dc66ee641be3a1597a05ddfe262e5e2f",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

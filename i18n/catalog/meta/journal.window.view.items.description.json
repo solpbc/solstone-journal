@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the items view shown on the more directory page.",
+  "context": "Journal window, more view. View description.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "44b8fab66c050ad030a5d2a5ceb4de2df6222cf5002540973c242839da7c69c8",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

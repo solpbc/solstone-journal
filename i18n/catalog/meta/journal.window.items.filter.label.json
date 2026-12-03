@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the items search filter input.",
+  "context": "Journal window, items view. Form field label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "556f18fd1df02cda7c2d98b84985c607751f0d1417175492b20f43c4bb54e1b2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

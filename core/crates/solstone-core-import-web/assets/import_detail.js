@@ -445,8 +445,30 @@
       || data?.source_type || importedJson.source_type;
   }
 
+  const ITEMS_EXCLUDED_IMPORT_SOURCES = new Set([
+    'apple_health',
+    'audio_archive',
+    'oura',
+    'garmin',
+    'strava',
+    'ics',
+    'journal_archive',
+    'video',
+  ]);
+
+  function canBrowseImportByKind(data, importedJson, importJson, derived) {
+    if (!derived || derived.code !== 'success') return false;
+    if (!hasValue(data?.timestamp)) return false;
+    const rawType = String(
+      data?.source_type || importedJson?.source_type || importedJson?.importer
+      || importJson?.source_type || importJson?.source || ''
+    ).trim().toLowerCase();
+    return rawType !== '' && !ITEMS_EXCLUDED_IMPORT_SOURCES.has(rawType);
+  }
+
   function renderLeadsCard(data) {
     const importedJson = asObject(data?.imported_json) || {};
+    const importJson = asObject(data?.import_json) || {};
     const derived = deriveStatus(data);
     const day = resolveDay(data);
     const source = displaySource(data, importedJson);
@@ -459,14 +481,22 @@
       formatCount(importedJson.total_files_created ?? data?.total_files_created, 'journal.window.import.detail.count.files')
     ].filter(hasValue);
     const encodedDay = day ? encodeURIComponent(day) : '';
-    const links = day
-      ? `<div class="import-leads-links"><a href="#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.imported.content')}</a><a href="/app/transcripts/${escapeHtml(encodedDay)}">${escapeHtml(strings.view_day)}</a></div>`
+    const linkParts = [];
+    if (day) {
+      linkParts.push(`<a href="#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.imported.content')}</a>`);
+      linkParts.push(`<a href="/app/transcripts/${escapeHtml(encodedDay)}">${escapeHtml(strings.view_day)}</a>`);
+    }
+    if (canBrowseImportByKind(data, importedJson, importJson, derived)) {
+      const encodedTs = encodeURIComponent(String(data.timestamp));
+      linkParts.push(`<a href="/app/items/?scope=import:${escapeHtml(encodedTs)}">${window.JournalI18n.renderHtml('journal.window.import.link.label.browse.by.kind')}</a>`);
+    }
+    const links = linkParts.length > 0
+      ? `<div class="import-leads-links">${linkParts.join('')}</div>`
       : '';
 
     const untimed = data?.untimed_transcript === true
       ? `<p class="import-leads-notice">${escapeHtml(strings.untimed_notice)} <a href="${escapeHtml(UNTIMED_TRANSCRIPT_SUPPORT_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(strings.untimed_ask)}</a>.</p>`
       : '';
-    const importJson = asObject(data?.import_json) || {};
     const photoFallback = photoDateSource(importJson) === 'date_source_fallback'
       ? `<p class="import-leads-notice" data-photo-date-source="upload_fallback">${escapeHtml(strings.photo_fallback_notice)}</p>`
       : '';

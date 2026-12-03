@@ -5028,6 +5028,58 @@ function runPhotoFallbackNoticeRendersOnLeadsCard() {
   cases += 1;
 }
 
+function runLeadsCardBrowseByKindLinkRules() {
+  const ImportDetail = loadImportDetailModule();
+
+  const doneDoc = ImportDetail.renderDetail({
+    timestamp: '20261201_140000',
+    status: 'success',
+    source_type: 'document',
+    imported_json: { source_type: 'document', entries_written: 1, segments: [{ day: '20261201', segment: '140000_300' }] },
+    import_json: { source_type: 'document', original_filename: 'report.pdf' },
+  });
+  assert.ok(
+    doneDoc.includes('href="/app/items/?scope=import:20261201_140000"'),
+    'completed supported import renders browse-by-kind link'
+  );
+
+  const failedDoc = ImportDetail.renderDetail({
+    timestamp: '20261201_140500',
+    status: 'failed',
+    source_type: 'document',
+    import_json: { source_type: 'document', original_filename: 'broken.pdf' },
+  });
+  assert.ok(
+    !failedDoc.includes('/app/items/?scope=import:'),
+    'failed import does not render browse-by-kind link'
+  );
+
+  const doneHealth = ImportDetail.renderDetail({
+    timestamp: '20261201_141000',
+    status: 'success',
+    source_type: 'apple_health',
+    imported_json: { source_type: 'apple_health', entries_written: 10 },
+    import_json: { source_type: 'apple_health' },
+  });
+  assert.ok(
+    !doneHealth.includes('/app/items/?scope=import:'),
+    'excluded body import does not render browse-by-kind link'
+  );
+
+  const doneArchive = ImportDetail.renderDetail({
+    timestamp: '20261201_141500',
+    status: 'success',
+    source_type: 'audio_archive',
+    imported_json: { source_type: 'audio_archive', entries_written: 3 },
+    import_json: { source_type: 'audio_archive' },
+  });
+  assert.ok(
+    !doneArchive.includes('/app/items/?scope=import:'),
+    'excluded audio_archive import does not render browse-by-kind link'
+  );
+  cases += 1;
+}
+
 Promise.resolve()
   .then(runArchivePreviewUsesMemberMetrics)
   .then(runArchiveCountsKeepSavedAndProcessedDistinct)
@@ -5118,6 +5170,7 @@ Promise.resolve()
   .then(runAlreadyImportedCopyNamesOnlyALiveImport)
   .then(runAppleImportEndsInItsOwnWords)
   .then(runPhotoFallbackNoticeRendersOnLeadsCard)
+  .then(runLeadsCardBrowseByKindLinkRules)
   .then(() => console.log(`DOM CASES: ${cases} passed`))
   .catch((error) => {
     console.error(error.stack || error);

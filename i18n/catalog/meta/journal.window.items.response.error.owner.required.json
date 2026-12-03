@@ -1,0 +1,16 @@
+{
+  "description": "HTTP 403 error message when a non-owner tries to read the items API.",
+  "context": "Journal window, items API. Error message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3891e9dfa231785e5db2d599d2884c3fdfdec884565f5edc839f45e74b9aa027",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

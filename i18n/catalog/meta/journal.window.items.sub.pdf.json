@@ -1,0 +1,16 @@
+{
+  "description": "Sub-tab label under documents for PDF files.",
+  "context": "Journal window, items view. Sub-tab label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71b568bc9d8dd4826ba1fc3244b1052421eda5b4ef561baa58888896b540c921",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

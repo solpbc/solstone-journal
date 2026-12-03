@@ -1,0 +1,16 @@
+{
+  "description": "HTTP 400 error message when the scope query parameter is invalid.",
+  "context": "Journal window, items API. Error message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6537748d9202638872692fd9239f56fae58b4ecff13c0c4320f14cc113217a9b",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -232,6 +232,7 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/",
         "/api/shell",
         "/app/transcripts/",
+        "/app/items/api/list",
         "/app/import/api/sources",
         "/app/export/api/state",
     ] {
@@ -424,6 +425,8 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/app/entities/api/journal/entity/alice/faces",
         "/app/entities/api/journal/entity/alice/photo",
         "/app/year/api/view?year=2026",
+        "/app/items/api/list",
+        "/app/items/api/list?limit=0",
     ] {
         let resp = ro_app
             .clone()

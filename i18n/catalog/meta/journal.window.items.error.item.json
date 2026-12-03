@@ -1,0 +1,16 @@
+{
+  "description": "Error message when fetching a single item's detail fails.",
+  "context": "Journal window, items view. Reader error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "672190161cd14791b368ae496d9ace464bee08a7f1325d0adead55ecc0f3f385",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

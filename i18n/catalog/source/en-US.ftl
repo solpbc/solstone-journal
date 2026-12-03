@@ -27956,3 +27956,159 @@ journal.window.settings.pin.wrong = that wasn't your current PIN.
 journal.window.settings.pin.zero = right away
 
 journal.window.dashboard.lock.demo = to publish this dashboard, prepare a separate journal copy without a PIN.
+
+journal.window.view.items.label = items
+
+journal.window.view.items.description = documents, notes, transcripts, photos and screenshots across your journal
+
+journal.window.view.items.source = from your folders, imports and devices
+
+journal.window.pin.offer.items.text = your journal now has items to browse by kind.
+
+journal.window.more.items.count = {
+        $quantity ->
+        [one] 1 item
+       *[other] { $count } items
+    }
+
+journal.window.sources.folders.browse.link = browse items
+
+journal.window.import.link.label.browse.by.kind = browse by kind
+
+journal.window.items.scope.all = everything
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Photos
+
+journal.window.items.source.screenshots = screenshots
+
+journal.window.items.source.recording = recording
+
+journal.window.items.source.import = import
+
+journal.window.items.source.email = email
+
+journal.window.items.response.error.owner.required = this view is only available to the journal owner.
+
+journal.window.items.response.error.invalid.scope = that source filter wasn't recognized.
+
+journal.window.items.response.error.invalid.kind = that item kind wasn't recognized.
+
+journal.window.items.response.error.invalid.item = that item address wasn't recognized.
+
+journal.window.items.response.error.item.not.found = that item isn't in your journal anymore.
+
+journal.window.items.title = items
+
+journal.window.items.subtitle = documents, notes, transcripts, photos and screenshots across your journal.
+
+journal.window.items.scope.label = source
+
+journal.window.items.scope.group.folders = folders
+
+journal.window.items.scope.group.imports = imports
+
+journal.window.items.filter.label = filter items
+
+journal.window.items.filter.placeholder = filter by title, file or preview
+
+journal.window.items.tabs.kind.label = item kind
+
+journal.window.items.tabs.sub.label = filter within kind
+
+journal.window.items.kind.documents = documents
+
+journal.window.items.kind.notes = notes
+
+journal.window.items.kind.transcripts = transcripts
+
+journal.window.items.kind.photos = photos
+
+journal.window.items.kind.screenshots = screenshots
+
+journal.window.items.sub.all = all
+
+journal.window.items.sub.pdf = PDFs
+
+journal.window.items.sub.word.other = Word and other
+
+journal.window.items.sub.text = text
+
+journal.window.items.sub.text.transcripts = text transcripts
+
+journal.window.items.sub.folders = folders
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.imported = imported
+
+journal.window.items.sub.audio = audio
+
+journal.window.items.sub.devices = devices
+
+journal.window.items.list.label = items list
+
+journal.window.items.loading = loading items…
+
+journal.window.items.loading.detail = loading item…
+
+journal.window.items.show.more = show more ({ $remaining } left)
+
+journal.window.items.reader.open.day = open in transcripts
+
+journal.window.items.reader.jump.to = jump to
+
+journal.window.items.reader.choose = choose an item to read it here.
+
+journal.window.items.reader.ai.description = generated description
+
+journal.window.items.reader.screen.text = screen text
+
+journal.window.items.reader.no.description = no description saved for this image yet.
+
+journal.window.items.reader.truncated = this item is large, so only the first part is shown here. open it in transcripts to see the rest.
+
+journal.window.items.reader.merged.fallback = multiple items from this entry couldn't be split apart, so they're shown together here.
+
+journal.window.items.reader.close = close
+
+journal.window.items.audio.player.label = recording audio
+
+journal.window.items.count.pages = {
+        $quantity ->
+        [one] 1 page
+       *[other] { $count } pages
+    }
+
+journal.window.items.notice.degraded = some items couldn't be read right now, so this list may be incomplete.
+
+journal.window.items.notice.scope.missing = that folder or import isn't listed anymore.
+
+journal.window.items.action.show.all = show everything
+
+journal.window.items.empty.journal.heading = nothing to browse by kind yet
+
+journal.window.items.empty.journal.body = documents, notes, transcripts, photos and screenshots from your folders, imports and devices show up here once they're in your journal.
+
+journal.window.items.empty.action.sources = open sources
+
+journal.window.items.empty.action.import = open import
+
+journal.window.items.empty.kind = no { $kind } in your journal yet.
+
+journal.window.items.empty.scope.kind = no { $kind } from { $scope } yet.
+
+journal.window.items.empty.sub = nothing under { $sub } yet.
+
+journal.window.items.empty.folder.kind.off = { $kind } are turned off for { $folder }. turn them on for this folder in the solstone app on that device.
+
+journal.window.items.empty.filter = nothing here matches that filter.
+
+journal.window.items.action.clear.filter = clear filter
+
+journal.window.items.error.list = couldn't load items.
+
+journal.window.items.error.item = couldn't load that item.
+
+journal.window.items.retry = try again

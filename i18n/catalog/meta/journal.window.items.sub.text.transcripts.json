@@ -1,0 +1,16 @@
+{
+  "description": "Sub-tab label under transcripts for text-only transcript files.",
+  "context": "Journal window, items view. Sub-tab label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dcbcb45d291bf12fde87aeba299d72520bbcb24d7f78d7f3fc74711a5b4f4be2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

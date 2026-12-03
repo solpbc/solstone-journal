@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder text in the reader pane before an item is selected.",
+  "context": "Journal window, items view. Empty reader prompt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "faf355eb138b14224ef180d40a8e3e1c32bcdf6425b8c7a9551fbd436c498491",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

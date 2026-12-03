@@ -1,0 +1,16 @@
+{
+  "description": "Accessible aria-label for the secondary sub-tab bar.",
+  "context": "Journal window, items view. Sub-tab list aria-label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3445bad9e83f26d96426cbb4dff819ca9d06ae8e863c65fdd9ce0d856e1359f9",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

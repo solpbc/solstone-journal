@@ -1,0 +1,25 @@
+{
+  "description": "Empty state message when a selected folder has the active kind disabled in its device settings.",
+  "context": "Journal window, items view. Disabled folder kind empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    },
+    {
+      "name": "folder",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d14206c103255715dd09301c18dd425a192dfc22ee1c40b3c71a56d8738f5c7e",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when an item's body exceeded the preview size cap and was truncated.",
+  "context": "Journal window, items view. Reader truncation notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b19e215c4d33347424c991603a006d7f8a221f1637dc8d411879160b08915640",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

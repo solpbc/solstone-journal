@@ -1,0 +1,16 @@
+{
+  "description": "Label before section heading jump links in a long document or note.",
+  "context": "Journal window, items view. Outline strip label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f376e0d4e6e5b6724f51c9099f11c38268e83302ce247fa8352c6c070d081ea6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

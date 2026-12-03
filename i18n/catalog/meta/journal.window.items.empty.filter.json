@@ -1,0 +1,16 @@
+{
+  "description": "Empty state message when the search filter matches zero items in the current tab.",
+  "context": "Journal window, items view. Filter empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e9129c5ffd8eeb2b8e5d5bc7d982f6745048c99938027496056d595e5c69142",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

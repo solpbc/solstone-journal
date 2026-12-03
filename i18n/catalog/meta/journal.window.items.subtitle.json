@@ -1,0 +1,16 @@
+{
+  "description": "Subtitle under the items page heading.",
+  "context": "Journal window, items view. Page subtitle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f45ca1ffe18681813c0c77f1f4b27da1b119fbae768315a61ed33d951f81056",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

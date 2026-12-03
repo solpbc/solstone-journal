@@ -1226,7 +1226,14 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  .sources-folder-status {
+  .sources-folder-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+  }
+  .sources-folder-status,
+  .sources-folder-browse {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
@@ -1237,7 +1244,8 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-  .sources-folder-status:focus-visible {
+  .sources-folder-status:focus-visible,
+  .sources-folder-browse:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
     border-radius: 4px;

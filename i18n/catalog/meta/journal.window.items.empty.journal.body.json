@@ -1,0 +1,16 @@
+{
+  "description": "Empty state body explaining where items come from when the journal has none yet.",
+  "context": "Journal window, items view. Empty state body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0320307af1b7c2e6a332bd1e02e82a4ba6f277e03d1d9c06b75a7c97588723b5",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

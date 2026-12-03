@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a deep-linked folder or import scope is no longer present.",
+  "context": "Journal window, items view. Missing scope fallback notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c7add5c0a5eab5d5b75824ac8e7e12c492b2ce29e6fb64d4104d0407e8820004",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

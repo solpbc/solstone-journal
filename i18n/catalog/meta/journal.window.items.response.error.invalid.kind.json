@@ -1,0 +1,16 @@
+{
+  "description": "HTTP 400 error message when the kind query parameter is invalid.",
+  "context": "Journal window, items API. Error message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1c5daa6a8ad9fd0858178521a5c84489350272fd8520b8dc35355c7465aa7f87",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

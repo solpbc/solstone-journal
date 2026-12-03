@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when one or more parts of the journal could not be read while building the items list.",
+  "context": "Journal window, items view. Partial read notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3c9f67b77e7547f59d62e71741d9ade2f70b763beac320fc1aacedecd031381e",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

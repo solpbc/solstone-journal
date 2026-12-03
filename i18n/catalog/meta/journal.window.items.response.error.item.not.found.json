@@ -1,0 +1,16 @@
+{
+  "description": "HTTP 404 error message when a requested item cannot be found.",
+  "context": "Journal window, items API. Error message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "637732f03829132f35942d85ffeb2b241d9b947ba35a83be8b88c39c9b898e6e",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

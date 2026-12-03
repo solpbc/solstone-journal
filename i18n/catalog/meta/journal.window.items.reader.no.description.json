@@ -1,0 +1,16 @@
+{
+  "description": "Fallback note in the image inspector when a photo or screenshot has no description text.",
+  "context": "Journal window, items view. Image inspector empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fc0f8678b19265324fa291972c095981ac22a370f2c4334e6a7360d50bef35b1",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

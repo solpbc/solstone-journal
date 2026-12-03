@@ -7,6 +7,7 @@ const MORE_STATE_FIELDS = [
   {"view":"transcripts","url":"/app/transcripts/api/index","path":["coverage"]},
   {"view":"map","url":"/app/map/api/index","path":["coverage"]},
   {"view":"body","url":"/app/body/api/index","path":["coverage"]},
+  {"view":"items","url":"/app/items/api/list?limit=0","path":["total_all"]},
   {"view":"speakers","url":"/app/speakers/api/index","path":["coverage"]},
   {"view":"entities","url":"/app/entities/api/journal/summary","path":["folder_counts","all"]},
   {"view":"import","url":"/app/import/api/list","path":["total"]},
@@ -72,6 +73,12 @@ const MORE_STATE_FIELDS = [
       if (count > 0) return { text: window.JournalI18n.render('journal.window.more.entities.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]), action: false };
       if (count === 0) return { text: window.JournalI18n.render('journal.window.more.text.nothing.yet'), action: false };
       return null;
+    }
+    if (view === 'items') {
+      const count = body.total_all;
+      if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return null;
+      if (count > 0) return { text: window.JournalI18n.render('journal.window.more.items.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]), action: false };
+      return { text: window.JournalI18n.render('journal.window.more.text.nothing.yet'), action: false };
     }
     if (view === 'import') {
       if (typeof body.total !== 'number') return null;

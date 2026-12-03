@@ -1,0 +1,16 @@
+{
+  "description": "Button in the missing-scope notice that clears the stale scope from the URL.",
+  "context": "Journal window, items view. Action button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0a0dcfe32ca8dfee2408388b17f2aae1864d17ee6f4228400cfe04e0d19f8b96",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

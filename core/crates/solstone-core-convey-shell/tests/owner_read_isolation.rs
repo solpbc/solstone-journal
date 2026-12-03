@@ -461,6 +461,23 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/year/api/view",
             RouteClassification::Moved(OwnerReadRole::YearView),
         ),
+        ("/app/items/", RouteClassification::NoQualifyingWork),
+        (
+            "/app/items/workspace",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/items/static/{*rest}",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/items/api/list",
+            RouteClassification::Moved(OwnerReadRole::ItemsList),
+        ),
+        (
+            "/app/items/api/item",
+            RouteClassification::Moved(OwnerReadRole::ItemsRead),
+        ),
         ("/app/export/", RouteClassification::NoQualifyingWork),
         (
             "/app/export/workspace",
@@ -488,7 +505,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 112, "Must classify all 112 live GET routes");
+    assert_eq!(table.len(), 117, "Must classify all 117 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -511,7 +528,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         moved_roles, all_roles,
         "Moved roles must equal OwnerReadRole::ALL exactly"
     );
-    assert_eq!(moved_roles.len(), 65);
+    assert_eq!(moved_roles.len(), 67);
 
     let ten_measured = [
         OwnerReadRole::SpeakersKnown,
@@ -554,8 +571,8 @@ fn owner_read_role_classification_table_exhaustiveness() {
         .collect();
     assert_eq!(
         no_qualifying.len(),
-        44,
-        "NoQualifyingWork must have exactly 44 routes"
+        47,
+        "NoQualifyingWork must have exactly 47 routes"
     );
 }
 

@@ -1,0 +1,16 @@
+{
+  "description": "Link button in the empty state leading to the import view.",
+  "context": "Journal window, items view. Empty state action.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a5cf61523eaa49563815771265145ff781fa11b025f53bf9e6a11f3c3dc50605",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

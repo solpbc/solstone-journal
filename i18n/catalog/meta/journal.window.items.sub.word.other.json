@@ -1,0 +1,16 @@
+{
+  "description": "Sub-tab label under documents for Word and other document formats.",
+  "context": "Journal window, items view. Sub-tab label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e876bf69655b8cea76c413a4715cfe2fff8c6679f2415d7ef7388ca42e35b898",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

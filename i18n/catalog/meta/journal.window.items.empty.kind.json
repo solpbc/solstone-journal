@@ -1,0 +1,21 @@
+{
+  "description": "Empty state message when the journal has items overall but none of the selected kind.",
+  "context": "Journal window, items view. Kind empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4180325589e25fb67ff9df3260df6db564f31e3fb599477bddcac33c485951f3",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

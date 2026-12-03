@@ -1,0 +1,16 @@
+{
+  "description": "Empty state heading when the journal has no items in any kind.",
+  "context": "Journal window, items view. Empty state heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fd6e36f254e78a0c6714ea5a177c0a368d79d3b43caaa350cdfcca7fefd05564",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

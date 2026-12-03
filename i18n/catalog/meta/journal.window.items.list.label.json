@@ -1,0 +1,16 @@
+{
+  "description": "Accessible aria-label for the list of items in the left column.",
+  "context": "Journal window, items view. List aria-label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c652d89dede4f9796296aeccaf88253d0f299e483f666571a0ff01d9723511aa",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

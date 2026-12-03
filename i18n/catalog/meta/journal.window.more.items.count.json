@@ -1,0 +1,30 @@
+{
+  "description": "Count of browsable items shown on the more directory card for items.",
+  "context": "Journal window, more view. Items count state line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "23432c0007d955299fc48037dfd62184edd44b46b519e56708fb9cde33f3ed61",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

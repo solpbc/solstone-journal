@@ -1,0 +1,16 @@
+{
+  "description": "Link on a completed import detail card that opens the items view scoped to that import.",
+  "context": "Journal window, import detail view. Action link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc3a5d6e9a83cb5a9c65af6ec8f7f82135f19a3b41d48d670250771ce01ccbef",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

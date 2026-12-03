@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a bundled multi-item entry could not be split into individual items.",
+  "context": "Journal window, items view. Reader fallback notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ac55b1dd505ed4ac834e454ffb6a4fb688dd0cc16094a5e29625ede038e888ed",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

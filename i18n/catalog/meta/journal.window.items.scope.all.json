@@ -1,0 +1,16 @@
+{
+  "description": "Default scope option label showing items from all sources.",
+  "context": "Journal window, items view. Scope dropdown option.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cd8964b2c791177055a6cda1cca90320261abdff2bd86367053aba22a22c8aad",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

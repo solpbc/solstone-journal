@@ -1,0 +1,16 @@
+{
+  "description": "Optgroup label for folder scopes in the source dropdown.",
+  "context": "Journal window, items view. Dropdown optgroup label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c7beae075ebd340fbe1649b9a37361ed2a5743b8f21533e98d9c3654789daea1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

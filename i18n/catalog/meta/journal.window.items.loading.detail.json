@@ -1,0 +1,16 @@
+{
+  "description": "Status text while fetching the selected item's full content.",
+  "context": "Journal window, items view. Detail loading indicator.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "251a497c3b7a32eb54fd09041d506aae0772519e0b384cb532b703a3f7029439",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

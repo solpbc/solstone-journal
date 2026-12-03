@@ -1170,11 +1170,42 @@ test('folders band hides when empty or 404 and renders active, backfill, and att
   const statusLink = rows[0].querySelector('.sources-folder-status');
   assert.notStrictEqual(statusLink, null);
   assert.strictEqual(statusLink.getAttribute('href'), '/app/health/');
+  const browseLink = rows[0].querySelector('.sources-folder-browse');
+  assert.notStrictEqual(browseLink, null);
+  assert.strictEqual(browseLink.getAttribute('href'), '/app/items/?scope=folder:dl-1');
   assert.strictEqual(rows[0].querySelector('.sources-folder-attn'), null);
 
   assert.ok(rows[1].className.includes('is-attention'));
   assert.strictEqual(rows[1].querySelector('.sources-folder-status'), null);
+  const attnBrowse = rows[1].querySelector('.sources-folder-browse');
+  assert.notStrictEqual(attnBrowse, null);
+  assert.strictEqual(attnBrowse.getAttribute('href'), '/app/items/?scope=folder:docs-2');
   assert.notStrictEqual(rows[1].querySelector('.sources-folder-attn'), null);
+
+  const zeroFolder = render({
+    clients: ok([client('work laptop')]),
+    folders: {
+      status: 200,
+      body: {
+        folders: [
+          {
+            id: 'empty-3',
+            name: 'Empty',
+            device_id: 'dev-1',
+            device_label: 'work laptop',
+            state: 'on',
+            facet: null,
+            kinds: ['documents'],
+            items_count: 0,
+            segments_count: 0,
+            last_added_at: null,
+            backfill_active: false,
+          },
+        ],
+      },
+    },
+  });
+  assert.strictEqual(zeroFolder.querySelector('.sources-folder-browse'), null);
 });
 
 (async () => {

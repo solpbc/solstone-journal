@@ -714,6 +714,7 @@ mod tests {
                 "transcripts",
                 "map",
                 "body",
+                "items",
                 "speakers",
                 "entities",
                 "import",

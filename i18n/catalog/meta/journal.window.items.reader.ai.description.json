@@ -1,0 +1,16 @@
+{
+  "description": "Provenance label above a model-generated photo or screenshot description.",
+  "context": "Journal window, items view. Image inspector provenance label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e57a7598c6b9c54606c9296beb4076a6558d3bd7773d68974446c957f7ef58b6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

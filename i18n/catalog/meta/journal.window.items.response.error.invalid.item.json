@@ -1,0 +1,16 @@
+{
+  "description": "HTTP 400 error message when the item id query parameter is malformed.",
+  "context": "Journal window, items API. Error message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "63b44f5d0e1df8da5d7a566dc4cbccd11ae9fc6c47dc45e553006843773d8750",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

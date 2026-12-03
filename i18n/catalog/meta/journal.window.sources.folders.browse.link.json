@@ -1,0 +1,16 @@
+{
+  "description": "Link on a folder row in sources that opens the items view scoped to that folder.",
+  "context": "Journal window, sources view, folders band. Action link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "700a809f4ead3b32f2b2f5b49d8328e9c4f0922111ad1470253bf91dbb0d6702",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status text while fetching the items list.",
+  "context": "Journal window, items view. Loading indicator.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a337798325375252b383174d384d699367673319de38847cb1a2ebb91676d7a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

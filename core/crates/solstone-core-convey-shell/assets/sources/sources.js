@@ -1189,8 +1189,22 @@
       }
       item.appendChild(text(doc, 'p', 'sources-folder-counts', countLine));
 
-      if (folder.backfill_active === true) {
-        item.appendChild(link(doc, 'sources-folder-status', t('journal.window.sources.folders.backfill.link'), HEALTH_HREF));
+      const hasBrowse = Boolean(folder.id) && (itemsCount > 0 || segmentsCount > 0);
+      const hasBackfill = folder.backfill_active === true;
+      if (hasBrowse || hasBackfill) {
+        const linksRow = el(doc, 'div', 'sources-folder-links');
+        if (hasBrowse) {
+          linksRow.appendChild(link(
+            doc,
+            'sources-folder-browse',
+            t('journal.window.sources.folders.browse.link'),
+            `/app/items/?scope=folder:${encodeURIComponent(String(folder.id))}`,
+          ));
+        }
+        if (hasBackfill) {
+          linksRow.appendChild(link(doc, 'sources-folder-status', t('journal.window.sources.folders.backfill.link'), HEALTH_HREF));
+        }
+        item.appendChild(linksRow);
       }
 
       if (state === 'needs_attention') {
@@ -1212,6 +1226,7 @@
     'sources-pair',
     'sources-current',
     'sources-import',
+    'sources-folder-browse',
     'sources-folder-status',
     'sources-syncs-manage',
     'sources-sync-action-photos',
