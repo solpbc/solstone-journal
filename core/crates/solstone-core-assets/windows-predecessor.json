@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "candidate_release": "2.0.98",
+  "candidate_release": "2.0.99",
   "predecessor": {
-    "windows_release": "2.0.97",
-    "source_commit": "39d5c9a67bc29ae9b016fdb943e98aafe5e52dc6",
+    "windows_release": "2.0.98",
+    "source_commit": "ba234ada18644b32dee4fa9e19de624e82c9ce00",
     "groups": [
       {
         "unit": "local-model",
@@ -24,14 +24,14 @@
         "unit": "location-accuracy",
         "assets": [
           {
-            "origin_key": "assets/location-accuracy/overture-2026-09-23.1-r2/containment.slpk",
-            "sha256": "0f8f4c7270c5938ebd395e1a879a9b23ce265db10af952a0af1f79682f319063",
-            "size_bytes": 993757214
+            "origin_key": "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
+            "sha256": "3e9333969fe1fd8ef1b7d5658492f22b071bf67abc5b6cf89c6e4dfea5738f5f",
+            "size_bytes": 1003331168
           },
           {
-            "origin_key": "assets/location-accuracy/overture-2026-09-23.1-r2/venues.slpk",
-            "sha256": "7bac3fd446c7d17c0c2811ccba04579b5210c69afccabaf046075437a901316e",
-            "size_bytes": 887002648
+            "origin_key": "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+            "sha256": "05319fe158bfcd3541d12f886d2905b3a303bf79f1d7091e69b89ae12f64e319",
+            "size_bytes": 898920965
           }
         ]
       }
