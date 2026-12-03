@@ -791,3 +791,100 @@ async fn attached_note_mobile_receipt_content_and_trash_restore() {
     );
     slot.retire().unwrap();
 }
+
+#[tokio::test]
+async fn keep_upload_review_selection_and_confirm_reach_one_publication() {
+    use std::io::{Cursor, Write};
+    let root = tempfile::tempdir().unwrap();
+    let route = LiveRoute::new(root.path().into());
+    let slot = Arc::new(ImportRouteSlot::new());
+    slot.install(route.clone()).unwrap();
+    let app = routes_with_embedded(root.path().into(), slot.clone());
+
+    let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let opts = zip::write::SimpleFileOptions::default();
+    for (key, at, archived) in [
+        ("first", 1_500_000_000_000_000_i64, false),
+        ("later", 1_500_086_400_000_000_i64, true),
+    ] {
+        archive
+            .start_file(format!("Takeout/Keep/{key}.json"), opts)
+            .unwrap();
+        let fields = json!({"title":key,"textContent":"saved words","createdTimestampUsec":at,"isArchived":archived});
+        archive
+            .write_all(&serde_json::to_vec(&fields).unwrap())
+            .unwrap();
+    }
+    archive
+        .start_file("Takeout/Calendar/calendar.ics", opts)
+        .unwrap();
+    archive.write_all(CALENDAR).unwrap();
+    let zip = archive.finish().unwrap().into_inner();
+    let mut body=b"--keep-upload\r\nContent-Disposition: form-data; name=\"client_item_id\"\r\n\r\nkeep-mobile-upload\r\n--keep-upload\r\nContent-Disposition: form-data; name=\"file\"; filename=\"Takeout.zip\"\r\nContent-Type: application/zip\r\n\r\n".to_vec();
+    body.extend(zip);
+    body.extend_from_slice(b"\r\n--keep-upload--\r\n");
+    let uploaded = app
+        .clone()
+        .oneshot(
+            Request::post("/app/import/api/save")
+                .header("content-type", "multipart/form-data; boundary=keep-upload")
+                .body(Body::from(body))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let status = uploaded.status();
+    let saved = json_body(uploaded).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    let id = saved["timestamp"].as_str().unwrap();
+    let meta = read_import_metadata(root.path(), id).unwrap();
+    assert_eq!(meta["source_hint"], "google_takeout");
+    let data = json!({"import_id":id,"timestamp":id,"path":meta["file_path"]});
+    let post = |path, data: Value| {
+        let future = app.clone().oneshot(post_json(path, &data));
+        async move {
+            let response = future.await.unwrap();
+            (response.status(), json_body(response).await)
+        }
+    };
+    assert_eq!(
+        post(mobile_import_contract::START_PATH, data.clone())
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+    let (status, first) = post("/app/import/api/preview", data.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{first}");
+    assert_eq!(first["size"]["days"], 2);
+    let mut edit = data.clone();
+    edit["bulk_selection"] = json!({"archived":"no"});
+    let (status, saved) = post("/app/import/api/meta", edit).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    let (status, second) = post("/app/import/api/preview", data.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{second}");
+    assert_eq!(second["size"]["days"], 1);
+    assert_eq!(second["size"]["estimated_thoughts"], 1);
+    let mut start = data;
+    start["preview_token"] = first["preview_token"].clone();
+    assert_ne!(
+        post(mobile_import_contract::START_PATH, start.clone())
+            .await
+            .0,
+        StatusCode::OK
+    );
+    assert!(!root.path().join("chronicle").exists());
+    start["preview_token"] = second["preview_token"].clone();
+    let (status, started) = post(mobile_import_contract::START_PATH, start).await;
+    assert_eq!(status, StatusCode::OK, "{started}");
+    let run = route.wait_run();
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    assert!(
+        root.path()
+            .join("imports")
+            .join(id)
+            .join("imported.json")
+            .is_file()
+    );
+    assert!(!Path::new(meta["file_path"].as_str().unwrap()).exists());
+    slot.retire().unwrap();
+}

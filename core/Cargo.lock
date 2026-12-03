@@ -5943,6 +5943,7 @@ dependencies = [
  "solstone-core-location",
  "solstone-core-mcp-endpoint",
  "solstone-core-oauth",
+ "solstone-core-observe-audio",
  "solstone-core-pdf",
  "solstone-core-processing-record",
  "solstone-core-removals",

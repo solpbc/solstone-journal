@@ -161,6 +161,16 @@ const SOURCES: &[SourceMetadata] = &[
         accept: ".enex",
     },
     SourceMetadata {
+        name: "google_takeout",
+        display_name: "journal.window.import.keep.name",
+        icon: "book-open",
+        description: "journal.window.import.keep.description",
+        input_type: "file",
+        upload_prompt: "journal.window.import.keep.pick",
+        has_guide: true,
+        accept: ".zip",
+    },
+    SourceMetadata {
         name: "apple_journal",
         display_name: "journal.window.import.source.apple.journal.name",
         icon: "book-open",

@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "807a94a574388fb1d52cbb882d45e7e879bc2b1a4b2de902477092c5b63aadfc",
+        "body_sha256": "8e8f3d84379f8c8f7bf71f1fd5a088307729bb7a090d32e029eff0c026fd0d1f",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1186,6 +1186,17 @@
             },
             {
               "accept": ".zip",
+              "description": "bring in your Google Keep notes, checklists and attachments",
+              "display_name": "Google Takeout",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "google_takeout",
+              "upload_prompt": "choose your Google Takeout ZIP"
+            },
+            {
+              "accept": ".zip",
               "description": "bring in entries, photos and voice recordings from an Apple Journal export",
               "display_name": "Apple Journal",
               "has_guide": true,
@@ -1207,7 +1218,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 14
+          "total": 15
         },
         "method": "GET",
         "normalized_fields": [],
@@ -1510,7 +1521,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "807a94a574388fb1d52cbb882d45e7e879bc2b1a4b2de902477092c5b63aadfc",
+        "body_sha256": "8e8f3d84379f8c8f7bf71f1fd5a088307729bb7a090d32e029eff0c026fd0d1f",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2248,6 +2259,17 @@
             },
             {
               "accept": ".zip",
+              "description": "bring in your Google Keep notes, checklists and attachments",
+              "display_name": "Google Takeout",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "google_takeout",
+              "upload_prompt": "choose your Google Takeout ZIP"
+            },
+            {
+              "accept": ".zip",
               "description": "bring in entries, photos and voice recordings from an Apple Journal export",
               "display_name": "Apple Journal",
               "has_guide": true,
@@ -2269,7 +2291,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 14
+          "total": 15
         },
         "method": "GET",
         "normalized_fields": [],

@@ -9,6 +9,7 @@
   "routing_contract": {
     "rule": "detect_file_importer iterates the registry in insertion order and returns the FIRST importer whose detect() returns True",
     "detection_order": [
+      "google_takeout",
       "ics",
       "claude",
       "chatgpt",

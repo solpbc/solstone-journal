@@ -104,16 +104,35 @@ pub fn kept_originals(journal: &Path, things: &ImportThings) -> usize {
 pub fn kept_uploads(journal: &Path, things: &ImportThings) -> usize {
     std::iter::once(&things.record)
         .chain(&things.companions)
-        .filter(|rel| {
+        .map(|rel| {
             let dir = journal.join(rel);
-            read_json(&dir.join("import.json"))
-                .and_then(|metadata| {
-                    let path = journal.join(str_of(&metadata, "file_path")?);
+            let staged = read_json(&dir.join("import.json"))
+                .and_then(|meta| {
+                    let path = journal.join(str_of(&meta, "file_path")?);
                     Some(path.starts_with(&dir) && path.is_file())
                 })
-                .unwrap_or(false)
+                .unwrap_or(false);
+            let mut retained = BTreeSet::new();
+            for product in ["google_keep", "old_blogs"] {
+                let Some(rows) = read_json(&dir.join(format!("takeout-media-{product}.json")))
+                else {
+                    continue;
+                };
+                for row in rows.as_array().into_iter().flatten() {
+                    let Some(name) = str_of(row, "original") else {
+                        continue;
+                    };
+                    if name.starts_with("originals/")
+                        && let Ok(file) = solstone_core_journal_io::contained_path(&dir, name)
+                        && file.is_file()
+                    {
+                        retained.insert(file);
+                    }
+                }
+            }
+            usize::from(staged) + retained.len()
         })
-        .count()
+        .sum()
 }
 
 /// What one import holds, journal-relative: what its trash item moves.
@@ -416,6 +435,31 @@ pub(crate) fn listed_segments(journal: &Path, id: &str, source: &str) -> BTreeSe
                     let stream = str_of(segment, "stream").unwrap_or(&default_stream);
                     add(day, stream, key);
                 }
+            }
+        }
+    }
+    // An interrupted reviewed import can already own some segment directories.
+    // A possible future placement belongs to the import only after its private
+    // stage was installed with this import's ownership marker.
+    if let Some(intent) = read_json(&dir.join(".takeout-commit.json")) {
+        for output in array(&intent, "outputs") {
+            if let (Some(day), Some(stream), Some(key)) = (
+                str_of(output, "day"),
+                str_of(output, "stream"),
+                str_of(output, "segment"),
+            ) && valid_part(day)
+                && valid_part(stream)
+                && valid_part(key)
+                && std::fs::read(
+                    journal
+                        .join(segment_rel(day, stream, key))
+                        .join(".takeout-owner"),
+                )
+                .ok()
+                .as_deref()
+                    == Some(id.as_bytes())
+            {
+                add(day, stream, key);
             }
         }
     }

@@ -3219,17 +3219,37 @@ mod tests {
     }
 
     #[test]
-    fn windows_arm_release_admits_the_native_audio_capture_and_refuses_substitution() {
+    fn windows_arm_capture_needs_the_current_audio_components_and_refuses_substitution() {
         let original = include_str!("../tests/fixtures/ffmpeg-windows-arm64-audio-configure.v2");
-        let args = original
+        let mut args = original
             .lines()
             .filter_map(|line| line.strip_prefix("arg=").map(str::to_owned))
             .collect::<Vec<_>>();
-        let components = original
+        let mut components = original
             .lines()
             .filter_map(|line| line.strip_prefix("component=").map(str::to_owned))
             .collect::<Vec<_>>();
         let target = "aarch64-pc-windows-msvc";
+        // The native toolchain fixture predates Keep voice support. Preserve the
+        // original capture and require the new components in a release receipt.
+        assert!(validate_release_configure_args(&args, &components, target).is_err());
+        args.extend(
+            [
+                "--enable-demuxer=amr",
+                "--enable-decoder=amrnb",
+                "--enable-decoder=amrwb",
+            ]
+            .map(str::to_owned),
+        );
+        components.extend(
+            [
+                "CONFIG_AMR_DEMUXER",
+                "CONFIG_AMRNB_DECODER",
+                "CONFIG_AMRWB_DECODER",
+            ]
+            .map(str::to_owned),
+        );
+        components.sort();
         validate_release_configure_args(&args, &components, target).unwrap();
         assert!(
             validate_release_configure_args(&args, &components, "x86_64-pc-windows-msvc").is_err()

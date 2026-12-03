@@ -344,6 +344,7 @@ pub(crate) mod tests {
             "strava",
             "apple_health",
             "evernote",
+            "google_takeout",
             "apple_journal",
             "quick",
         ];

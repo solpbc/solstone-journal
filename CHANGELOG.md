@@ -8,6 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- bring Google Keep notes and checklists into your journal from a Takeout ZIP. see how many days your notes span and about how many thoughts they’ll take.
+
 - if thinking runs on your own endpoint, you can now set the sampling the journal sends it under `providers.local.sampling` in your journal's config: `top_p`, `top_k`, `min_p`, `presence_penalty` and `presence_context_size`. nothing changes until you set it, and the bundled model and confidential processing keep their own sampling. the provider docs list the values the bundled Qwen model uses, and the extra setting MLX servers may need.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.

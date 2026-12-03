@@ -276,8 +276,11 @@ pub async fn import_audio(request: AudioImportRequest) -> Result<AudioImportOutc
 /// Staged result of synchronously installing one embedded audio attachment.
 /// Call [`finalize_embedded_audio`] after the enclosing import commits to advance
 /// stream health markers and emit `observe.observing` for background transcription.
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(crate) struct EmbeddedAudioInstall {
+    #[serde(skip)]
     pub created: Vec<CreatedSegment>,
+    #[serde(skip)]
     pub files_created: Vec<PathBuf>,
     touched_days: BTreeSet<String>,
     observing: Vec<ObservingSegment>,

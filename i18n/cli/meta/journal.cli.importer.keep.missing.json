@@ -1,0 +1,21 @@
+{
+  "description": "Google Takeout import, missing.",
+  "context": "Google Takeout import, missing.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dfb9f5c7d3ea067a59287e53f523336f2b559fd1d8d189bb3a19f8f89e4847af",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

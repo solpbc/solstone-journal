@@ -14,6 +14,7 @@ use crate::timestamp::{
 };
 
 pub const ORDERED_FILE_IMPORTER_NAMES: &[&str] = &[
+    "google_takeout",
     "ics",
     "claude",
     "chatgpt",
@@ -58,6 +59,7 @@ pub fn is_admitted_structured_export(path: &Path) -> bool {
 /// A compiled-in file importer selection.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RegistrySource {
+    GoogleTakeout,
     Ics,
     Claude,
     Chatgpt,
@@ -77,6 +79,7 @@ impl RegistrySource {
     #[must_use]
     pub fn from_name(name: &str) -> Option<Self> {
         Some(match name {
+            "google_takeout" => Self::GoogleTakeout,
             "ics" => Self::Ics,
             "claude" => Self::Claude,
             "chatgpt" => Self::Chatgpt,
@@ -97,6 +100,7 @@ impl RegistrySource {
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
+            Self::GoogleTakeout => "google_takeout",
             Self::Ics => "ics",
             Self::Claude => "claude",
             Self::Chatgpt => "chatgpt",

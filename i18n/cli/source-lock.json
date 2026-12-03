@@ -146590,6 +146590,174 @@
       ]
     },
     {
+      "id": "journal.cli.importer.keep.added",
+      "source": "9a88314ae5132af6086154a4e25b8df242106b3d71f017d17a1f31c306a32a75",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.additional",
+      "source": "0362fcb58f655d60a6b204b151ca57271eb34c83bdcb1b915b98ca17ed362f76",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.already",
+      "source": "d83643bf2b984a2ec8c6a5cc10c7ff59458674a0f81cf85b5a409a64f03b031a",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.archived",
+      "source": "0fd46bf0e1db8a38abc06cfc31f296ca977c4bab048b86d9e0f0f171a577306f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.calendar",
+      "source": "16079d4cb9ce5d597312cbb90d8fbc55d55ebd253a1f804ee0c0256b11f2e15c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.description",
+      "source": "9c581aa791228f92d5d8b2d847e01d17d757356484634943ecad63f0d35337f7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.keep.attachments",
+      "source": "8dc0160c0e4531f8b00e453b26088a5f046741495c29f7fdcbf5b1aeee547f99",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.labels",
+      "source": "5007fb29c54a47841810de112f030676e7045bfda95fbf709f2a0f3bd609d6f1",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.match",
+      "source": "4f16426d09d6a18ec9dbce6dcbb7404f453b1dda5b4199305879ab6be781fceb",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.media.failed",
+      "source": "2d4e7e0c21f159656b495097e2130eddebd378e63ba0b6407ab85f692e2ff6a5",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.missing",
+      "source": "dfb9f5c7d3ea067a59287e53f523336f2b559fd1d8d189bb3a19f8f89e4847af",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.no",
+      "source": "f8dbceb8ebdc7b8420d0634a2f68c24f3a6780ba66dbd31a1d3dcd42e8a39510",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.other",
+      "source": "fde102fe4e1da12776222f2fb18a225daa3724e53f966efdf19bd7de20dcbf4e",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.partial",
+      "source": "2f9b7ada3fa62f1e7d55a06311c25ee74d234d5dc3a90a20f1ae6695a09f267c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.pending",
+      "source": "d051bd64713596dc8b084f50272da345da923d66dfbe6052d256305de0a0aeca",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.product",
+      "source": "84824ae89b80322b0f51d9df811733f7ee680a1dc911eb2c63b13656feba67dd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.retained",
+      "source": "21ce34d1ae98185af11b8c794cf92735f61251e1c89b31b626c7db273fb8c77b",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.retention",
+      "source": "be6998c364ee9afe7faad9e3f9b732d12e28fc7cea5146d0083fbf675f34d080",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.revision.of",
+      "source": "d5555a392a81cf0f672ac5b7fff0e432f4fc8b4160a340e4c1e064baa7107bf9",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.separate",
+      "source": "9c7609d7db6c127c00145dd6bede1fc13bdf291f33684f3cb9196d62383f61c7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.stale",
+      "source": "36ca98708593c5393e72cc04e4903a6916edb6d82691fa87a1e7396d2958243e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.trash",
+      "source": "030ad73af086665e392ec61d0b3272b48a191cbc0ee47b8bd0c926fd33c330f2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.untitled",
+      "source": "ca38bae759665b665a42294225e9208c73bd6c40d63094848035d0610152db30",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.keep.yes",
+      "source": "6e8d36790df3cc0a5d94def72ba8b63d19fc93a8f14172ca34057f678a41cc83",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.importer.list.desc.apple.health",
       "source": "ce953f7534b4d7fc335ab93f8496ef755b68b89ad7ce79953211673a6b2fd96d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

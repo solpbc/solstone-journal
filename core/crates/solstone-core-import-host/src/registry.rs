@@ -7,6 +7,9 @@ use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+#[path = "bulk_product.rs"]
+pub(crate) mod bulk_product;
+
 use crate::cli_argv::RegistryDispatch;
 use crate::import_publication::{
     ImportFinish, ImportTerminalInput, ImportTerminalSeams, finish_import_attempt,
@@ -78,6 +81,9 @@ pub(crate) fn run_with_seams(
             None,
         );
     }
+    if dispatch.source == RegistrySource::GoogleTakeout {
+        return bulk_product::dispatch_products(dispatch, journal, seams, bulk_product::takeout);
+    }
     if dispatch.dry_run {
         if dispatch.source == RegistrySource::Evernote {
             return (
@@ -121,6 +127,7 @@ pub(crate) fn run_with_seams(
         RegistrySource::Evernote => run_evernote(dispatch, journal, &mut selected, seams),
         RegistrySource::AppleNotes => run_apple_notes(dispatch, journal, &mut selected, seams),
         RegistrySource::AppleJournal => run_apple_journal(dispatch, journal, &mut selected, seams),
+        RegistrySource::GoogleTakeout => unreachable!("handled by reviewed dispatch"),
         RegistrySource::AppleHealth | RegistrySource::Oura => {
             unreachable!("resolver preempts body")
         }
@@ -3324,7 +3331,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
             };
             run_with_seams(dispatch, journal, &seams)
         }
-        RegistrySource::Image => {
+        RegistrySource::Image | RegistrySource::GoogleTakeout => {
             let pdf = solstone_core_import_sources::NullPdfWorker;
             let model = solstone_core_import_sources::NullDocumentModelClient;
             let image = image::SystemWireClient;

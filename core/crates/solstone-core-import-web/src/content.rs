@@ -503,6 +503,12 @@ pub(crate) async fn list(
         .skip((page - 1) * per_page)
         .take(per_page)
         .map(|mut item| {
+            if item.get("keep").is_some()
+                && let Some(summary) = item.as_object_mut()
+            {
+                summary.remove("body");
+                summary.remove("keep");
+            }
             project_manifest_item(&mut item, locale);
             item
         })
@@ -851,6 +857,15 @@ fn read_item_content(
                     directory.display()
                 ),
             ));
+        }
+        if stream_name == "import.google_keep"
+            && let Some(body) = item.get("body").and_then(Value::as_str)
+        {
+            let transcript = contained_file(root, &directory.join("note_transcript.md"))?;
+            if transcript.is_file() {
+                content.push(json!({"type":"markdown","content":body}));
+            }
+            continue;
         }
         let transcript = directory.join("conversation_transcript.jsonl");
         if transcript.exists() {

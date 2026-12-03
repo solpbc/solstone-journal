@@ -1,0 +1,21 @@
+{
+  "description": "Google Takeout import, media.failed.",
+  "context": "Google Takeout import, media.failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2d4e7e0c21f159656b495097e2130eddebd378e63ba0b6407ab85f692e2ff6a5",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -28183,3 +28183,7 @@ journal.window.import.bulk.keep.file = keep a copy of this file
 journal.window.import.bulk.thoughts.zero = 0 thoughts
 
 journal.window.import.bulk.paused = processing older days is paused. those days will wait until you resume it.
+journal.window.import.keep.name = Google Takeout
+journal.window.import.keep.description = bring in your Google Keep notes, checklists and attachments
+journal.window.import.keep.pick = choose your Google Takeout ZIP
+journal.window.import.keep.guide = in Google Takeout, select Keep and export it as a ZIP. choose the ZIP here. you can review which notes will come in and choose whether to keep copies of their attachments.

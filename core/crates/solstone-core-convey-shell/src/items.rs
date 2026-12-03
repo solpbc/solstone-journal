@@ -2165,6 +2165,7 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
         "import.obsidian"
             | "import.evernote"
             | "import.apple_notes"
+            | "import.google_keep"
             | "import.apple_journal"
             | "import.kindle"
             | "import.quick"

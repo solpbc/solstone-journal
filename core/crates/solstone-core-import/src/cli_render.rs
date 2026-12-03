@@ -28,6 +28,12 @@ pub struct ImporterRow {
 
 pub const IMPORTERS: &[ImporterRow] = &[
     ImporterRow {
+        name: "google_takeout",
+        display_name: "Google Takeout",
+        file_patterns: &["*.zip"],
+        description: "Notes from a Google Keep export",
+    },
+    ImporterRow {
         name: "ics",
         display_name: "Google Calendar (ICS)",
         file_patterns: &["*.ics", "*.zip"],
@@ -311,6 +317,7 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "oura" => Some("journal.cli.importer.list.desc.oura"),
         "strava" => Some("journal.cli.importer.list.desc.strava"),
         "evernote" => Some("journal.cli.importer.list.desc.evernote"),
+        "google_takeout" => Some("journal.cli.importer.keep.description"),
         "apple_journal" => Some("journal.cli.importer.list.desc.apple.journal"),
         _ => None,
     }

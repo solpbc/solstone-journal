@@ -1,0 +1,531 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+use crate::registry::{
+    IndexScan,
+    apple_journal_run_tests::{DescribedImage, TINY_PNG},
+};
+use solstone_core_import::RegistrySource;
+use solstone_core_import_sources::{NullDocumentModelClient, NullPdfWorker};
+use std::io::Write;
+const ID: &str = "20261202_010000";
+const NEXT: &str = "20261202_010001";
+
+fn note(title: &str, words: &str, at: i64) -> Value {
+    json!({"title":title,"textContent":words,"createdTimestampUsec":at,"userEditedTimestampUsec":at})
+}
+fn export(path: &Path, notes: &[Value], media: &[(&str, &[u8])]) {
+    let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+    let opts =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    for (n, note) in notes.iter().enumerate() {
+        zip.start_file(format!("Takeout/Keep/{n}.json"), opts)
+            .unwrap();
+        zip.write_all(&serde_json::to_vec(note).unwrap()).unwrap();
+        zip.start_file(format!("Takeout/Keep/{n}.html"), opts)
+            .unwrap();
+        zip.write_all(b"mirror").unwrap();
+    }
+    for (name, data) in media {
+        zip.start_file(format!("Takeout/Keep/{name}"), opts)
+            .unwrap();
+        zip.write_all(data).unwrap();
+    }
+    zip.start_file("Takeout/Calendar/other.ics", opts).unwrap();
+    zip.write_all(b"calendar").unwrap();
+    zip.finish().unwrap();
+}
+fn dispatch(file: &Path, id: &str, choices: &[(&str, &str)], dry: bool) -> RegistryDispatch {
+    RegistryDispatch {
+        timestamp: id.into(),
+        media: file.into(),
+        source: RegistrySource::GoogleTakeout,
+        dry_run: dry,
+        json: true,
+        force: false,
+        owner_timestamp: None,
+        fallback_timestamp: None,
+        facet: Default::default(),
+        listed_moves_shown: None,
+        bulk_selection: choices
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect(),
+    }
+}
+fn invoke(journal: &Path, file: &Path, id: &str, choices: &[(&str, &str)], dry: bool) -> CliRun {
+    let reindex = IndexScan {
+        journal: journal.into(),
+    };
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &reindex,
+    };
+    let d = dispatch(file, id, choices, dry);
+    super::super::run_with_seams(d, journal, &seams).0
+}
+fn preview(journal: &Path, file: &Path, id: &str, choices: &[(&str, &str)]) -> Value {
+    let run = invoke(journal, file, id, choices, true);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    serde_json::from_str(&run.stdout).unwrap()
+}
+fn confirm(journal: &Path, file: &Path, id: &str, size: &Value) {
+    let digest = solstone_core_import::hash_source(file).unwrap();
+    put(&journal.join("imports").join(id).join("import.json"),&serde_json::to_vec(&json!({
+        "timestamp":id,"source_type":"google_takeout","file_path":file,"source_hash":digest.as_str(),
+        "confirmation_required":true,"preview":{"size":size}
+    })).unwrap()).unwrap();
+}
+#[test]
+fn review_counts_and_stale_selection_match_durable_publication() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("upload.part");
+    put(
+        &journal.join("config/journal.json"),
+        br#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    let at = 1_500_000_000_000_000;
+    let a = note("a", "one", at);
+    let b = note("b", "two", at);
+    let mut c = note("c", "three", at + 86_400_000_000);
+    c["isArchived"] = json!(true);
+    export(&file, &[a, b, c], &[]);
+    assert!(takeout::claims_path(&file));
+    let reviewed = preview(&journal, &file, ID, &[]);
+    assert_eq!(reviewed["entries"], 3);
+    assert_eq!(reviewed["days"], 2);
+    assert_eq!(reviewed["estimated_thoughts"], 2);
+    assert!(reviewed["review_lines"].to_string().contains("calendar"));
+    assert!(!journal.join("chronicle").exists());
+    assert_ne!(invoke(&journal, &file, ID, &[], false).exit_code, 0);
+    confirm(&journal, &file, ID, &reviewed);
+    assert_ne!(
+        invoke(&journal, &file, ID, &[("archived", "no")], false).exit_code,
+        0
+    );
+    assert!(!journal.join("chronicle").exists());
+    let run = invoke(&journal, &file, ID, &[], false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let dir = journal.join("imports").join(ID);
+    assert!(dir.join("imported.json").is_file());
+    assert_eq!(
+        fs::read_to_string(dir.join("content_manifest.jsonl"))
+            .unwrap()
+            .lines()
+            .count(),
+        3
+    );
+    assert!(
+        fs::read_to_string(dir.join("finish.txt"))
+            .unwrap()
+            .contains('3')
+    );
+    let again = preview(&journal, &file, NEXT, &[]);
+    assert_eq!(again["entries"], 0);
+    assert_eq!(again["days"], 0);
+    assert_eq!(again["estimated_thoughts"], 0);
+    assert_eq!(again["ready"], false);
+}
+#[test]
+fn selected_attachment_retention_after_processing_costs_no_thoughts() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("export.zip");
+    let mut a = note("drawing", "blue square", 1_500_000_000_000_000);
+    a["attachments"] = json!([{"filePath":"picture.png","mimetype":"image/png"}]);
+    export(&file, &[a], &[("picture.png", TINY_PNG)]);
+    let first = preview(&journal, &file, ID, &[]);
+    assert_eq!(first["ready"], true);
+    confirm(&journal, &file, ID, &first);
+    let run = invoke(&journal, &file, ID, &[], false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    assert!(!journal.join("imports").join(ID).join("originals").exists());
+    let choice = [("keep_attachments", "yes")];
+    let second = preview(&journal, &file, NEXT, &choice);
+    assert_eq!(second["ready"], true);
+    assert_eq!(second["entries"], 0);
+    assert_eq!(second["days"], 0);
+    assert_eq!(second["estimated_thoughts"], 0);
+    confirm(&journal, &file, NEXT, &second);
+    let run = invoke(&journal, &file, NEXT, &choice, false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let digest = format!("{:x}", Sha256::digest(TINY_PNG));
+    assert_eq!(
+        fs::read(
+            journal
+                .join("imports")
+                .join(NEXT)
+                .join("originals")
+                .join(digest)
+                .join("picture.png")
+        )
+        .unwrap(),
+        TINY_PNG
+    );
+    assert_eq!(
+        preview(&journal, &file, "20261202_010002", &choice)["ready"],
+        false
+    );
+}
+
+#[test]
+fn keep_voice_in_both_export_containers_decodes_and_keeps_originals_only_on_request() {
+    let mut raw = b"#!AMR\n".to_vec();
+    for _ in 0..25 {
+        raw.push(4);
+        raw.extend([0; 12]);
+    }
+    // Same 25 silent AMR-NB frames, wrapped by a 3GPP muxer.
+    let mobile = include_bytes!("../../../fixtures/keep_voice.3gp");
+    for (filename, mime, bytes) in [
+        ("speech.amr", "audio/amr", raw.as_slice()),
+        ("speech.3gp", "audio/3gp", mobile.as_slice()),
+    ] {
+        let tmp = tempfile::tempdir().unwrap();
+        let journal = tmp.path().join("journal");
+        let file = tmp.path().join("takeout.zip");
+        let mut a = note("voice", "the words saved by Keep", 1_500_000_000_000_000);
+        a["attachments"] = json!([{"filePath":filename,"mimetype":mime}]);
+        export(&file, &[a], &[(filename, bytes)]);
+        let choice = [("keep_attachments", "yes")];
+        let size = preview(&journal, &file, ID, &choice);
+        assert_eq!(size["ready"], true, "{filename}: {size}");
+        assert_eq!(size["recordings"], 2);
+        assert_eq!(size["days"], 1);
+        confirm(&journal, &file, ID, &size);
+        let run = invoke(&journal, &file, ID, &choice, false);
+        assert_eq!(run.exit_code, 0, "{filename}: {}", run.stderr);
+        let dir = journal.join("imports").join(ID);
+        let digest = format!("{:x}", Sha256::digest(bytes));
+        assert_eq!(
+            fs::read(dir.join("originals").join(digest).join(filename)).unwrap(),
+            bytes
+        );
+        let manifest: Value =
+            serde_json::from_slice(&fs::read(dir.join("manifest.json")).unwrap()).unwrap();
+        let audio = manifest["files_created"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .find(|p| p.ends_with("imported_audio.wav"))
+            .unwrap();
+        assert!(
+            !solstone_core_observe_audio::decode_f32_mono_bounded(Path::new(audio), 16_000)
+                .unwrap()
+                .is_empty()
+        );
+    }
+}
+
+#[test]
+fn identical_notes_have_multiplicity_and_an_edit_needs_an_explicit_match() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("notes.zip");
+    put(
+        &journal.join("config/journal.json"),
+        br#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    let at = 1_500_000_000_000_000;
+    let a = note("Kitchen", "green", at);
+    export(&file, &[a.clone(), a.clone()], &[]);
+    let first = preview(&journal, &file, ID, &[]);
+    assert_eq!(first["entries"], 2);
+    confirm(&journal, &file, ID, &first);
+    let run = invoke(&journal, &file, ID, &[], false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    export(&file, &[a.clone(), a.clone(), a.clone()], &[]);
+    assert_eq!(preview(&journal, &file, NEXT, &[])["entries"], 1);
+    let mut changed = a.clone();
+    changed["textContent"] = json!("blue");
+    changed["userEditedTimestampUsec"] = json!(at + 86_400_000_000);
+    export(&file, &[changed], &[]);
+    let separate = preview(&journal, &file, NEXT, &[]);
+    let choose = separate["bulk_choices"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["key"].as_str().unwrap().starts_with("match_"))
+        .unwrap();
+    assert_eq!(choose["selected"], "separate");
+    assert_eq!(choose["options"].as_array().unwrap().len(), 3);
+    let selected = [(
+        choose["key"].as_str().unwrap(),
+        choose["options"][1]["value"].as_str().unwrap(),
+    )];
+    let linked = preview(&journal, &file, NEXT, &selected);
+    assert_eq!(linked["entries"], separate["entries"]);
+    assert_eq!(linked["days"], separate["days"]);
+    assert_ne!(linked["plan_digest"], separate["plan_digest"]);
+    confirm(&journal, &file, NEXT, &linked);
+    let run = invoke(&journal, &file, NEXT, &selected, false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let manifest: Value = serde_json::from_str(
+        fs::read_to_string(
+            journal
+                .join("imports")
+                .join(NEXT)
+                .join("content_manifest.jsonl"),
+        )
+        .unwrap()
+        .trim(),
+    )
+    .unwrap();
+    assert_eq!(manifest["date"], "20170715");
+    export(&file, &[a], &[]);
+    assert_eq!(
+        preview(&journal, &file, "20261202_010002", &[])["entries"],
+        0
+    );
+}
+
+#[test]
+fn a_missing_attachment_can_be_omitted_or_excluded_with_its_note() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("notes.zip");
+    let at = 1_500_000_000_000_000;
+    let mut a = note("missing", "some words", at);
+    a["isArchived"] = json!(true);
+    a["attachments"] = json!([{"filePath":"missing.png","mimetype":"image/png"}]);
+    export(&file, &[a, note("available", "here", at)], &[]);
+    let first = preview(&journal, &file, ID, &[]);
+    assert_eq!(first["ready"], false);
+    assert!(first["review_lines"].to_string().contains("missing.png"));
+    let exclude = preview(&journal, &file, ID, &[("archived", "no")]);
+    assert_eq!(exclude["ready"], true);
+    assert_eq!(exclude["entries"], 1);
+    assert!(!exclude["review_lines"].to_string().contains("missing.png"));
+    let partial = preview(&journal, &file, ID, &[("partial", "yes")]);
+    assert_eq!(partial["ready"], true);
+    assert_eq!(partial["entries"], 2);
+}
+
+#[test]
+fn import_trash_restore_and_erasure_follow_note_and_attachment_receipts() {
+    use solstone_core_removals::{Action, Page, Surface};
+    use solstone_core_retention::{NoIndex, made_from::NothingMade};
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("takeout.zip");
+    let mut a = note("drawing", "a blue square", 1_500_000_000_000_000);
+    a["attachments"] = json!([{"filePath":"a.png","mimetype":"image/png"}]);
+    export(&file, &[a], &[("a.png", TINY_PNG)]);
+    let choice = [("keep_attachments", "yes")];
+    let size = preview(&journal, &file, ID, &choice);
+    confirm(&journal, &file, ID, &size);
+    let run = invoke(&journal, &file, ID, &choice, false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let imports = solstone_core_import::import_trash::Imports::new(&NoIndex, &NothingMade);
+    let surface = Surface::Web { page: Page::Import };
+    let receipt = journal
+        .join("imports")
+        .join(ID)
+        .join("takeout-google_keep.json");
+    let removed = imports
+        .trash(&journal, ID, Action::ImportDelete, surface)
+        .unwrap();
+    assert!(!receipt.exists());
+    assert_eq!(preview(&journal, &file, NEXT, &choice)["entries"], 1);
+    solstone_core_import::trash_kinds::with_kinds(&journal, |k| {
+        solstone_core_trash::attach(&journal, k, &removed.id, Action::Recover, surface)
+    })
+    .unwrap();
+    assert!(receipt.exists());
+    assert_eq!(preview(&journal, &file, NEXT, &choice)["ready"], false);
+    let removed = imports
+        .trash(&journal, ID, Action::ImportDelete, surface)
+        .unwrap();
+    solstone_core_import::trash_kinds::with_kinds(&journal, |k| {
+        solstone_core_trash::erase(&journal, k, &removed.id, Action::Erase, surface)
+    })
+    .unwrap();
+    assert!(!receipt.exists());
+    assert_eq!(preview(&journal, &file, NEXT, &choice)["entries"], 1);
+}
+
+#[test]
+fn interrupted_publication_recovers_and_collision_preserves_the_other_import() {
+    for collision in [false, true] {
+        let tmp = tempfile::tempdir().unwrap();
+        let journal = tmp.path().join("journal");
+        let file = tmp.path().join("keep.zip");
+        let at = 1_500_000_000_000_000;
+        export(
+            &file,
+            &[
+                note("first", "one", at),
+                note("second", "two", at + 86_400_000_000),
+            ],
+            &[],
+        );
+        let d = dispatch(&file, ID, &[], false);
+        let (plans, read) = takeout(&d, &journal).unwrap();
+        let reviewed = review(&d, &journal, &plans, read).unwrap();
+        confirm(&journal, &file, ID, &reviewed.size);
+        let facts =
+            solstone_core_import::admit_running_attempt(&journal, ID, 1, Some("google_takeout"))
+                .unwrap();
+        let reindex = IndexScan {
+            journal: journal.clone(),
+        };
+        let seams = SourceSeams {
+            pdf: &NullPdfWorker,
+            model: &NullDocumentModelClient,
+            image: &DescribedImage,
+            reindex: &reindex,
+        };
+        let intent = prepare(&d, &journal, &seams, &plans, &reviewed, facts.generation).unwrap();
+        assert_eq!(intent.outputs.len(), 2);
+        let stage = payload(&journal, &intent).unwrap();
+        let first = coordinate(&intent.outputs[0]).unwrap();
+        let second = coordinate(&intent.outputs[1]).unwrap();
+        fs::create_dir_all(journal.join(&first).parent().unwrap()).unwrap();
+        fs::rename(stage.join(&first), journal.join(&first)).unwrap();
+        solstone_core_import::release_attempt(&journal, ID);
+        if collision {
+            put(&journal.join(&second).join("other.txt"), b"other import").unwrap();
+            assert_ne!(invoke(&journal, &file, ID, &[], false).exit_code, 0);
+            assert_eq!(
+                fs::read(journal.join(&second).join("other.txt")).unwrap(),
+                b"other import"
+            );
+            assert!(!journal.join(&first).exists());
+            assert!(file.is_file());
+            assert!(!journal.join("imports").join(ID).join(INTENT).exists());
+            let next = preview(&journal, &file, ID, &[]);
+            assert_ne!(next["plan_digest"], reviewed.size["plan_digest"]);
+            confirm(&journal, &file, ID, &next);
+        }
+        let run = invoke(&journal, &file, ID, &[], false);
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        assert_eq!(preview(&journal, &file, NEXT, &[])["entries"], 0);
+    }
+}
+
+#[test]
+fn staged_mixed_zip_requires_the_reviewed_token_and_releases_only_its_allocated_upload() {
+    use crate::cli_argv::{CliOutcome, run_cli_with};
+    use solstone_core_import::{originals, snapshot};
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let dir = journal.join("imports").join(NEXT);
+    fs::create_dir_all(&dir).unwrap();
+    let upload = dir.join("takeout.zip");
+    export(
+        &upload,
+        &[note("real intake", "journal words", 1_500_000_000_000_000)],
+        &[],
+    );
+    let other = journal.join("imports").join(ID).join("takeout.zip");
+    fs::create_dir_all(other.parent().unwrap()).unwrap();
+    fs::copy(&upload, &other).unwrap();
+    let initial = json!({"file_path":upload, "source_hint":"google_takeout"});
+    solstone_core_import::write_import_metadata(journal, NEXT, initial.as_object().unwrap())
+        .unwrap();
+    let snapshot = snapshot::create(journal, NEXT, &upload).unwrap();
+    let media = dir.join(&snapshot.relative);
+    let reviewed = preview(journal, &media, ID, &[]);
+    let options = json!({"timestamp":ID,"source":"google_takeout","force":false,
+        "zone":solstone_core_journal_config::owner_zone(journal).iana_name(),"keep_original":false,
+        "thinking_digest":solstone_core_import::size::thinking_settings(journal).unwrap().digest});
+    let hash = solstone_core_import::hash_source(&upload).unwrap();
+    let mut record = json!({"source_hint":"google_takeout","file_path":upload,"source_hash":hash.as_str(),
+        "preview":{"token":"test-reviewed-token","options":options,"relative":snapshot.relative,"digest":snapshot.digest,
+        "size":reviewed}});
+    originals::record_staged_upload(record.as_object_mut().unwrap(), &upload);
+    solstone_core_import::write_import_metadata(journal, NEXT, record.as_object().unwrap())
+        .unwrap();
+    snapshot.persist();
+    let start = |token: bool| {
+        let mut args = vec![
+            media.display().to_string(),
+            ID.into(),
+            "--source".into(),
+            "google_takeout".into(),
+        ];
+        if token {
+            args.extend(["--preview-token".into(), "test-reviewed-token".into()]);
+        }
+        run_cli_with(
+            &args,
+            journal,
+            |k| (k == "SOL_SKIP_SUPERVISOR_CHECK").then(|| "1".into()),
+            || false,
+        )
+    };
+    let CliOutcome::Rendered(refusal) = start(false) else {
+        panic!("unreviewed start reached importer")
+    };
+    assert_ne!(refusal.exit_code, 0);
+    assert!(!journal.join("chronicle").exists());
+    let outcome = start(true);
+    let CliOutcome::Registry(dispatch) = outcome else {
+        panic!("reviewed start refused: {outcome:?}")
+    };
+    let (run, id) = super::super::run_bound(dispatch, journal);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    assert_eq!(id.as_deref(), Some(NEXT));
+    assert!(dir.join("imported.json").is_file());
+    assert!(other.is_file());
+    assert!(!upload.exists() && !media.exists());
+}
+
+#[test]
+fn shared_attachment_and_a_later_replacement_have_distinct_reviewed_work() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let file = tmp.path().join("takeout.zip");
+    let at = 1_500_000_000_000_000;
+    let mut a = note("ink", "one", at);
+    a["attachments"] = json!([{"filePath":"ink.png","mimetype":"image/png"}]);
+    let mut b = a.clone();
+    b["title"] = json!("second");
+    export(&file, &[a.clone(), b], &[("ink.png", TINY_PNG)]);
+    let first = preview(&journal, &file, ID, &[]);
+    assert_eq!(first["entries"], 2);
+    assert_eq!(first["recordings"], 2);
+    confirm(&journal, &file, ID, &first);
+    let run = invoke(&journal, &file, ID, &[], false);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let mut changed = TINY_PNG.to_vec();
+    changed.extend_from_slice(b"different exported bytes");
+    export(&file, &[a], &[("ink.png", &changed)]);
+    let edited = preview(&journal, &file, NEXT, &[]);
+    assert_eq!(edited["entries"], 1);
+    assert!(
+        edited["bulk_choices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["key"].as_str().unwrap().starts_with("match_"))
+    );
+}
+
+#[test]
+fn one_usable_keep_date_is_enough_and_two_unusable_dates_need_review() {
+    let tmp = tempfile::tempdir().unwrap();
+    let file = tmp.path().join("takeout.zip");
+    let journal = tmp.path().join("journal");
+    let mut a = note("saved", "words", 1_500_000_000_000_000);
+    a["createdTimestampUsec"] = json!("unknown");
+    let mut b = a.clone();
+    b["userEditedTimestampUsec"] = json!(8_000_000_000_000_000_i64);
+    b["isArchived"] = json!(false);
+    export(&file, &[a, b], &[]);
+    let size = preview(&journal, &file, ID, &[]);
+    assert_eq!(size["entries"], 1);
+    assert_eq!(size["days"], 1);
+    assert_eq!(size["ready"], false);
+    assert_eq!(
+        preview(&journal, &file, ID, &[("partial", "yes")])["ready"],
+        true
+    );
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Google Takeout import, keep.attachments.",
+  "context": "Google Takeout import, keep.attachments.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8dc0160c0e4531f8b00e453b26088a5f046741495c29f7fdcbf5b1aeee547f99",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

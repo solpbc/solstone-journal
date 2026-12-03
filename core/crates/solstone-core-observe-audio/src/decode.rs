@@ -16,7 +16,7 @@ const FLUSH_OUTPUT_PADDING: i64 = 3;
 const MAX_FLUSH_ITERATIONS: usize = 16;
 
 /// Demuxers this call site reads; every other demuxer compiled into FFmpeg is refused.
-const INPUT_FORMATS: &str = "flac,matroska,mov,mp3,ogg,wav";
+const INPUT_FORMATS: &str = "amr,flac,matroska,mov,mp3,ogg,wav";
 
 /// Maximum file size scanned when checking whether a container open failure is
 /// a header-only ISO-BMFF stub with zero media payload bytes.

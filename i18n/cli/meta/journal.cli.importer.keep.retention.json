@@ -1,0 +1,16 @@
+{
+  "description": "Google Takeout import, retention.",
+  "context": "Google Takeout import, retention.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be6998c364ee9afe7faad9e3f9b732d12e28fc7cea5146d0083fbf675f34d080",
+  "max_length": 228,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

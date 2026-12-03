@@ -515,6 +515,7 @@ impl DashboardImportItem {
             ("import.obsidian", Kind::Notes, _) => "obsidian",
             ("import.evernote", Kind::Notes, _) => "evernote",
             ("import.apple_notes", Kind::Notes, _) => "apple_notes",
+            ("import.google_keep", Kind::Notes, _) => "google_keep",
             ("import.apple_journal", Kind::Notes, _) => "apple_journal",
             // The document importer writes this row for PDF imports.
             ("import.document", Kind::Documents, _) => "pdf",

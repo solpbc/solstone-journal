@@ -99,7 +99,7 @@ pub struct ObservedSegment {
     pub stream: String,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct ObservingMeta {
     pub import_id: String,
     pub stream: String,
@@ -107,7 +107,7 @@ pub struct ObservingMeta {
     pub setting: Option<String>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct ObservingSegment {
     pub segment: String,
     pub day: String,

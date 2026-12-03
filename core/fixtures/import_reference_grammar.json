@@ -14,6 +14,7 @@
   "routing_contract": {
     "rule": "detect_file_importer iterates the registry in insertion order and returns the FIRST importer whose detect() matches",
     "detection_order": [
+      "google_takeout",
       "ics",
       "claude",
       "chatgpt",
@@ -60,6 +61,10 @@
     }
   },
   "file_importer_registry_ordered": [
+    [
+      "google_takeout",
+      "native"
+    ],
     [
       "ics",
       "solstone.think.importers.ics"
@@ -114,6 +119,14 @@
     ]
   ],
   "importers": [
+    {
+      "name": "google_takeout",
+      "display_name": "Google Takeout",
+      "file_patterns": [
+        "*.zip"
+      ],
+      "description": "Notes from a Google Keep export"
+    },
     {
       "name": "ics",
       "display_name": "Google Calendar (ICS)",

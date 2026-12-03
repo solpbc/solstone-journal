@@ -1,0 +1,21 @@
+{
+  "description": "Additional metadata in a Google Keep export.",
+  "context": "Technical field names saved with the note on import.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0362fcb58f655d60a6b204b151ca57271eb34c83bdcb1b915b98ca17ed362f76",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

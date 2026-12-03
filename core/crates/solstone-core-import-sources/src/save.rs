@@ -603,7 +603,7 @@ fn prune_calendar_files(
     Ok(pruned)
 }
 
-fn write_segment_private(
+pub fn write_segment_private(
     path: &Path,
     contents: &[u8],
     display_receipt: Option<&[u8]>,

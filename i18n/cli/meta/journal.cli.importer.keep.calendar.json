@@ -1,0 +1,16 @@
+{
+  "description": "Google Takeout import, calendar.",
+  "context": "Google Takeout import, calendar.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "16079d4cb9ce5d597312cbb90d8fbc55d55ebd253a1f804ee0c0256b11f2e15c",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
