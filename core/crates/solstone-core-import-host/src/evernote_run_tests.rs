@@ -81,6 +81,7 @@ fn dispatch(path: &Path, stamp: &str, force: bool, dry_run: bool) -> RegistryDis
         fallback_timestamp: None,
         facet: ImportFacet::Unattended,
         listed_moves_shown: None,
+        bulk_selection: Default::default(),
     }
 }
 

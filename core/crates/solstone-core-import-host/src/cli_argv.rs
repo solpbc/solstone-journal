@@ -62,6 +62,7 @@ pub struct RegistryDispatch {
     /// How many already-listed workouts the owner was shown would move, when
     /// they were shown a count before the run. It moves no more than that.
     pub listed_moves_shown: Option<usize>,
+    pub bulk_selection: solstone_core_import::size::BulkSelection,
 }
 
 /// The facet one Strava import files its workouts under.
@@ -367,6 +368,10 @@ fn revoke_saved_for_parsed(parsed: &ParsedCommand, journal: &Path) -> Result<(),
     let Some(media) = options.media.as_deref() else {
         return Ok(());
     };
+    if let Some(id) = verify_staged_bulk_start(&options, journal, Path::new(media))? {
+        return solstone_core_import::saved_start::revoke_saved_start(journal, &id)
+            .map_err(|e| e.to_string());
+    }
     // Use the same source/time resolution and read-only record lookup as the
     // eventual binder, including collision-shifted ids and preview snapshots.
     let outcome = resolve(options_ref(&options, media), journal)?;
@@ -826,6 +831,76 @@ fn run_import(options: Options, journal_path: &Path, dispatch: Dispatch<'_>) -> 
     outcome
 }
 
+/// Bind direct CLI and embedded starts to the same confirmed snapshot as the web route.
+fn verify_staged_bulk_start(
+    options: &Options,
+    journal: &Path,
+    media: &Path,
+) -> Result<Option<String>, String> {
+    use solstone_core_import::{size, snapshot};
+    if options.dry_run {
+        return Ok(None);
+    }
+    let Some(id) = snapshot::staged_id(journal, media) else {
+        return Ok(None);
+    };
+    let meta =
+        solstone_core_import::read_import_metadata(journal, &id).map_err(|e| e.to_string())?;
+    let stored = meta.get("source_hint").and_then(serde_json::Value::as_str);
+    let selected = options.source.as_deref();
+    if !(size::is_bulk_review_source(stored)
+        || size::is_bulk_review_source(selected)
+        || (matches!(stored, None | Some("quick"))
+            && matches!(selected, None | Some("quick"))
+            && size::BULK_REVIEW_SOURCES
+                .iter()
+                .filter_map(|s| RegistrySource::from_name(s))
+                .any(|s| {
+                    solstone_core_import_sources::registry::claims(s, media).unwrap_or(false)
+                })))
+    {
+        return Ok(None);
+    }
+    let error = "review the saved import before starting it";
+    let token = options
+        .preview_token
+        .as_deref()
+        .filter(|v| !v.is_empty())
+        .ok_or(error)?;
+    let record = meta.get("preview").ok_or(error)?;
+    let bound = &record["options"];
+    let selection = match meta.get("bulk_selection") {
+        Some(value) => size::bulk_selection(value).ok_or(error)?,
+        None => Default::default(),
+    };
+    if record["token"].as_str() != Some(token)
+        || record["size"]["ready"] == false
+        || record["size"]["plan_digest"].as_str().is_none()
+        || selected != stored
+        || !size::is_bulk_review_source(stored)
+        || bound["bulk_selection"] != serde_json::json!(meta.get("bulk_selection"))
+        || selection != options.bulk_selection
+        || bound["keep_original"].as_bool()
+            != Some(
+                meta.get("bulk_keep_original")
+                    .and_then(serde_json::Value::as_bool)
+                    .unwrap_or(false),
+            )
+        || bound["thinking_digest"].as_str()
+            != Some(size::thinking_settings(journal)?.digest.as_str())
+    {
+        return Err(error.to_owned());
+    }
+    let relative = record["relative"].as_str().ok_or(error)?;
+    let reviewed =
+        solstone_core_journal_io::contained_path(&journal.join("imports").join(&id), relative)
+            .map_err(|e| e.to_string())?;
+    if reviewed != media {
+        return Err(error.to_owned());
+    }
+    Ok(Some(id))
+}
+
 fn run_import_accepted(
     mut options: Options,
     journal_path: &Path,
@@ -843,6 +918,12 @@ fn run_import_accepted(
             None,
         );
     };
+    if let Err(error) = verify_staged_bulk_start(&options, journal_path, Path::new(media)) {
+        return (
+            rendered(failure("", &format!("{error}\n"), 1)),
+            Some("preview_again"),
+        );
+    }
     if options.preview_zone.as_deref().is_some_and(|zone| {
         Some(zone) != solstone_core_journal_config::owner_zone(journal_path).iana_name()
     }) {
@@ -1072,6 +1153,7 @@ fn run_import_resolved(
                 fallback_timestamp: options.fallback_timestamp.clone(),
                 facet,
                 listed_moves_shown,
+                bulk_selection: options.bulk_selection.clone(),
             };
             match dispatch.seams() {
                 None => CliOutcome::Registry(registry_dispatch),
@@ -2434,6 +2516,7 @@ struct Options {
     facet: Option<String>,
     no_facet: bool,
     listed_moves_shown: Option<usize>,
+    bulk_selection: solstone_core_import::size::BulkSelection,
     /// The import a page start runs under; only an Apple Health card sends it.
     import_id: Option<String>,
     setting: Option<String>,
@@ -2692,6 +2775,7 @@ fn takes_value(argument: &str) -> bool {
             | "--snapshot-digest"
             | "--timestamp"
             | "--facet"
+            | "--bulk-selection"
             | "--listed-moves-shown"
             | "--import-id"
             | "--setting"
@@ -2738,6 +2822,12 @@ fn assign_value(options: &mut Options, name: &str, value: &str) -> Result<(), St
             })?)
         }
         "--facet" => options.facet = Some(value.to_owned()),
+        "--bulk-selection" => {
+            options.bulk_selection = serde_json::from_str(value)
+                .ok()
+                .and_then(|value| solstone_core_import::size::bulk_selection(&value))
+                .ok_or_else(|| "invalid bulk import selection".to_owned())?;
+        }
         "--listed-moves-shown" => {
             options.listed_moves_shown = Some(value.parse().map_err(|_| {
                 solstone_core_cli_copy::display(
@@ -2997,6 +3087,75 @@ mod tests {
         .unwrap_err();
         assert_eq!(refused.exit_code, 75);
         assert!(refused.stdout.is_empty() && refused.stderr.is_empty());
+    }
+
+    #[test]
+    fn staged_bulk_cli_needs_the_reviewed_token_and_selection() {
+        let root = tempfile::tempdir().unwrap();
+        let id = "20261011_120000";
+        let dir = root.path().join("imports").join(id);
+        fs::create_dir_all(dir.join("preview-test")).unwrap();
+        let snapshot = dir.join("preview-test/export.zip");
+        fs::write(&snapshot, b"background-checked export").unwrap();
+        let zone = solstone_core_journal_config::owner_zone(root.path());
+        let meta = serde_json::json!({"source_hint":"google_takeout", "bulk_selection":{"keep":"yes"},
+            "preview":{"token":"confirmed", "relative":"preview-test/export.zip",
+            "digest":solstone_core_import::snapshot::fingerprint(&snapshot).unwrap(),
+            "size":{"ready":true,"plan_digest":"test"}, "options":{"timestamp":id,
+            "source":"google_takeout","force":false,"zone":zone.iana_name(),
+            "keep_original":false,"bulk_selection":{"keep":"yes"},
+            "thinking_digest":solstone_core_import::size::thinking_settings(root.path()).unwrap().digest}}});
+        solstone_core_import::write_import_metadata(root.path(), id, meta.as_object().unwrap())
+            .unwrap();
+        let base = vec![
+            snapshot.display().to_string(),
+            id.into(),
+            "--source".into(),
+            "google_takeout".into(),
+        ];
+        for extra in [
+            vec![],
+            vec!["--preview-token", "wrong"],
+            vec![
+                "--preview-token",
+                "confirmed",
+                "--bulk-selection",
+                r#"{"keep":"no"}"#,
+            ],
+        ] {
+            let mut args = base.clone();
+            args.extend(extra.into_iter().map(str::to_owned));
+            let call = run_cli_with(
+                &args,
+                root.path(),
+                |s| (s == "SOL_SKIP_SUPERVISOR_CHECK").then(|| "1".into()),
+                || false,
+            );
+            let CliOutcome::Rendered(run) = call else {
+                panic!("staged start reached a producer");
+            };
+            assert_ne!(run.exit_code, 0);
+            assert!(
+                run.stderr.contains("review the saved import"),
+                "{}",
+                run.stderr
+            );
+        }
+        let mut accepted = base;
+        accepted.extend(
+            [
+                "--preview-token",
+                "confirmed",
+                "--bulk-selection",
+                r#"{"keep":"yes"}"#,
+            ]
+            .map(str::to_owned),
+        );
+        let Ok(ParsedCommand::Import(options)) = parse_arguments(&accepted) else {
+            panic!("import")
+        };
+        verify_staged_bulk_start(&options, root.path(), &snapshot).unwrap();
+        assert!(!root.path().join("chronicle").exists());
     }
 
     #[test]

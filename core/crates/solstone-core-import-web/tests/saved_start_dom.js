@@ -307,6 +307,12 @@ module.exports = async function savedStartCases(crateDir) {
           if (this._html.includes('data-review-facet-select')) {
             this.children.set('data-review-facet-select', makeEl('select'));
           }
+          if (this._html.includes('data-bulk-choice="journal"')) {
+            const input = makeEl('input');
+            input.dataset = { bulkChoice: 'journal' };
+            input.setAttribute('data-bulk-choice', 'journal');
+            this.children.set('data-bulk-choice', input);
+          }
           if (this._html.includes('data-review-context')) {
             this.children.set('data-review-context', makeEl('input'));
           }
@@ -357,6 +363,34 @@ module.exports = async function savedStartCases(crateDir) {
       return html;
     }
     return { calls, root, document, window, render, q: slotQuery, setRefresh(fn) { refresh = fn; } };
+  }
+
+  // A blocked preview still offers the source's choices. Only its replacement token can start.
+  {
+    const file = saved();
+    Object.assign(file.import_json, { source_hint: 'google_takeout', confirmation_required: true });
+    const projection = {
+      schema: 'solstone.import.size.v1', ready: false, entries: 0, days: 0, recordings: 0,
+      plan_digest: 'first', review_lines: ['Choose the journal first.'],
+      bulk_choices: [{ key: 'journal', label: 'Journal', type: 'text', selected: '' }],
+    };
+    file.import_json.preview = { token: 'background', size: projection };
+    const h = richHarness(async url => url.endsWith('/preview')
+      ? { preview_token: 'revised', size: { ...projection, plan_digest: 'second', ready: true, estimated_thoughts: 0 } }
+      : { import_id: file.timestamp });
+    h.render(file);
+    assert.strictEqual(h.q('data-saved-start-action').getAttribute('aria-disabled'), 'true');
+    assert.ok(h.q('data-saved-start-preview').innerHTML.includes('Choose the journal first.'));
+    assert.ok(!h.q('data-saved-start-options').innerHTML.includes('data-bulk-original'));
+    const choice = h.q('data-bulk-choice');
+    choice.value = 'selected';
+    await choice.onchange();
+    assert.deepStrictEqual(h.calls.find(c => c.url.endsWith('/meta')).body.bulk_selection, { journal: 'selected' });
+    assert.strictEqual(h.q('data-saved-start-action').getAttribute('aria-disabled'), 'false');
+    assert.match(h.q('data-saved-start-preview').innerHTML, /0 thoughts/);
+    await h.q('data-saved-start-action').onclick();
+    assert.strictEqual(h.calls.find(c => c.url.endsWith('/start')).body.preview_token, 'revised');
+    cases += 1;
   }
 
   // Case: Auto-preview on Apple Health sends body_confirmed on start, supports listed_moves & space check.

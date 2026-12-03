@@ -1,0 +1,16 @@
+{
+  "description": "Day One import review text.",
+  "context": "The owner is reviewing a staged file import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "691f43805c58249a1c3ce999389743ae5fb3700f4f89b32ac673295e1c9d48c1",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

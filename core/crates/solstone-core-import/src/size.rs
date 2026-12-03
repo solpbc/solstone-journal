@@ -6,6 +6,77 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+/// Project work after the importer has applied the owner's choices and removed duplicates.
+/// Text uses the same rounded backfill allowance as email. Attachment work is supplied by
+/// the reader because only it knows which descriptions or other talent runs are needed.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct BulkReviewWork {
+    pub changed_segments: usize,
+    pub attachment_thoughts: usize,
+}
+
+impl BulkReviewWork {
+    pub fn estimated_thoughts(self) -> usize {
+        let allowance = self.changed_segments / 10 + usize::from(self.changed_segments % 10 >= 5);
+        self.changed_segments
+            .saturating_add(allowance)
+            .saturating_add(self.attachment_thoughts)
+    }
+}
+
+/// Sources whose saved imports require an owner-reviewed plan.
+pub const BULK_REVIEW_SOURCES: &[&str] = &["day_one", "daylio", "google_takeout", "old_blogs"];
+
+pub fn is_bulk_review_source(source: Option<&str>) -> bool {
+    source.is_some_and(|s| BULK_REVIEW_SOURCES.contains(&s))
+}
+
+pub struct ThinkingSettings {
+    pub digest: String,
+    pub backfill_paused: bool,
+}
+
+pub fn thinking_settings(root: &std::path::Path) -> Result<ThinkingSettings, String> {
+    use sha2::{Digest, Sha256};
+    let config = solstone_core_journal_config::read_journal_config(root)
+        .map_err(|e| e.to_string())?
+        .config
+        .unwrap_or_default();
+    let policy = solstone_core_system::work_policy::WorkPolicy::from_config(&config)?;
+    let settings = serde_json::json!([
+        config.get("thinking"),
+        config.get("talents"),
+        config.get("setup"),
+        config.get("providers"),
+        config.get("processing"),
+        config.get("services").and_then(|s| s.get("confidential"))
+    ]);
+    Ok(ThinkingSettings {
+        digest: format!("{:x}", Sha256::digest(settings.to_string().as_bytes())),
+        backfill_paused: policy.backfill_paused,
+    })
+}
+
+pub type BulkSelection = std::collections::BTreeMap<String, String>;
+
+/// Selection keys and values are opaque to the shared UI. The source verifies each
+/// value against its own plan before it can change a placement.
+pub fn bulk_selection(value: &serde_json::Value) -> Option<BulkSelection> {
+    let fields = value.as_object()?;
+    if fields.len() > 256 || value.to_string().len() > 16 * 1024 {
+        return None;
+    }
+    fields
+        .iter()
+        .map(|(key, value)| {
+            if key.is_empty() || key.len() > 128 {
+                return None;
+            }
+            Some((key.clone(), value.as_str()?.to_owned()))
+        })
+        .collect()
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub struct Recording {
     pub day: String,
@@ -186,6 +257,29 @@ mod tests {
             other_units: other_units.map(|(unit, count)| (unit.to_owned(), count)),
             listed_moves: None,
         }
+    }
+
+    #[test]
+    fn bulk_work_counts_placements_and_attachment_runs_after_selection() {
+        use super::{BulkReviewWork, bulk_selection};
+        for (changed_segments, attachment_thoughts, expected) in [
+            (0, 0, 0),
+            (0, 3, 3),
+            (4, 0, 4),
+            (5, 2, 8),
+            (usize::MAX, 1, usize::MAX),
+        ] {
+            assert_eq!(
+                BulkReviewWork {
+                    changed_segments,
+                    attachment_thoughts
+                }
+                .estimated_thoughts(),
+                expected
+            );
+        }
+        assert!(bulk_selection(&serde_json::json!({"range":"january"})).is_some());
+        assert!(bulk_selection(&serde_json::json!({"range":5})).is_none());
     }
 
     #[test]

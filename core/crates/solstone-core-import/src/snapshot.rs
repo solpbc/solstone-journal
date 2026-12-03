@@ -279,6 +279,21 @@ fn preview_metadata(
     Ok((id.to_owned(), metadata, relative.to_path_buf()))
 }
 
+/// Find the actual allocated import directory containing an existing local file.
+pub fn staged_id(journal: &Path, source: &Path) -> Option<String> {
+    let imports = journal.join("imports").canonicalize().ok()?;
+    let source = source.canonicalize().ok()?;
+    let id = source
+        .strip_prefix(imports)
+        .ok()?
+        .components()
+        .next()?
+        .as_os_str()
+        .to_str()?;
+    crate::validate_timestamp(id).ok()?;
+    Some(id.to_owned())
+}
+
 /// Recheck the captured options at the consuming boundary as well as HTTP start.
 /// The queued command must not silently adopt a new owner time zone or new settings.
 pub fn verify_preview(

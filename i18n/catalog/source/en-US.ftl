@@ -28175,3 +28175,11 @@ journal.window.items.error.list = couldn't load items.
 journal.window.items.error.item = couldn't load that item.
 
 journal.window.items.retry = try again
+
+journal.window.import.bulk.keep.zip = keep a copy of the whole { $slot1 }
+
+journal.window.import.bulk.keep.file = keep a copy of this file
+
+journal.window.import.bulk.thoughts.zero = 0 thoughts
+
+journal.window.import.bulk.paused = processing older days is paused. those days will wait until you resume it.

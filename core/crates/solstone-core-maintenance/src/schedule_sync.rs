@@ -350,6 +350,7 @@ fn importer_args_select_audio_sync(args: &[String]) -> bool {
                 | "--snapshot-digest"
                 | "--timestamp"
                 | "--facet"
+                | "--bulk-selection"
                 | "--listed-moves-shown"
                 | "--import-id"
                 | "--setting"

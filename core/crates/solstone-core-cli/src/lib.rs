@@ -1711,6 +1711,7 @@ fn parser_locale_with(args: &[OsString], terminal: Option<&'static str>) -> &'st
             "--snapshot-digest",
             "--timestamp",
             "--facet",
+            "--bulk-selection",
             "--listed-moves-shown",
             "--import-id",
             "--setting",

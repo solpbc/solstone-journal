@@ -237,6 +237,54 @@ fn preview_size(
 fn bind_dispatch(journal: &Path, dispatch: &RegistryDispatch) -> Result<BoundImport, String> {
     let requested = solstone_core_import::validate_timestamp(&dispatch.timestamp)
         .map_err(|error| error.to_string())?;
+    if solstone_core_import::size::is_bulk_review_source(Some(dispatch.source.name())) {
+        let imports = journal.join("imports");
+        if let Some(ref id) = solstone_core_import::snapshot::staged_id(journal, &dispatch.media) {
+            let id = id.as_str();
+            let import_id =
+                solstone_core_import::validate_timestamp(id).map_err(|e| e.to_string())?;
+            let meta = solstone_core_import::read_import_metadata(journal, id)
+                .map_err(|e| e.to_string())?;
+            let preview = meta
+                .get("preview")
+                .ok_or("review the staged export again")?;
+            let relative = preview["relative"]
+                .as_str()
+                .ok_or("missing reviewed file")?;
+            let file = solstone_core_journal_io::contained_path(&imports.join(id), relative)
+                .map_err(|e| e.to_string())?;
+            if file != dispatch.media
+                || !preview["token"].is_string()
+                || meta.get("source_hint").and_then(serde_json::Value::as_str)
+                    != Some(dispatch.source.name())
+            {
+                return Err("review the staged export again".into());
+            }
+            solstone_core_import::snapshot::verify(
+                &file,
+                preview["digest"]
+                    .as_str()
+                    .ok_or("missing reviewed file digest")?,
+            )?;
+            let source_timestamp = solstone_core_import::validate_timestamp(
+                meta.get("source_timestamp")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or(requested.as_str()),
+            )
+            .map_err(|e| e.to_string())?;
+            return Ok(BoundImport {
+                import_id,
+                source_timestamp,
+            });
+        }
+        return solstone_core_import::bind_import_record_where(
+            journal,
+            &requested,
+            Some(dispatch.media.as_path()),
+            &|_| false,
+        )
+        .map_err(|e| e.to_string());
+    }
     // An archive timestamp is the attempt id. A second run of that id, including
     // one whose zip bytes differ, is a new generation of the stored record.
     if dispatch.source == RegistrySource::JournalArchive
@@ -3347,6 +3395,7 @@ mod tests {
             fallback_timestamp: None,
             facet: Default::default(),
             listed_moves_shown: None,
+            bulk_selection: Default::default(),
         }
     }
 
@@ -3735,6 +3784,7 @@ mod tests {
             fallback_timestamp: None,
             facet: Default::default(),
             listed_moves_shown: None,
+            bulk_selection: Default::default(),
         }
     }
 
@@ -4506,6 +4556,7 @@ mod tests {
             fallback_timestamp: None,
             facet: Default::default(),
             listed_moves_shown: None,
+            bulk_selection: Default::default(),
         };
         let req = cli_producer_request(root, &dispatch, 1);
         assert_eq!(req.heartbeat_interval, None);
@@ -4885,6 +4936,7 @@ mod tests {
                     fallback_timestamp: None,
                     facet: Default::default(),
                     listed_moves_shown: None,
+                    bulk_selection: Default::default(),
                 },
                 &root,
             );
@@ -4975,6 +5027,7 @@ mod tests {
                     fallback_timestamp: None,
                     facet: Default::default(),
                     listed_moves_shown: None,
+                    bulk_selection: Default::default(),
                 },
                 &root,
             );
@@ -5073,6 +5126,7 @@ mod tests {
             fallback_timestamp: None,
             facet: Default::default(),
             listed_moves_shown: None,
+            bulk_selection: Default::default(),
         };
 
         // Run 1
@@ -5228,6 +5282,7 @@ mod tests {
             fallback_timestamp: None,
             facet: Default::default(),
             listed_moves_shown: None,
+            bulk_selection: Default::default(),
         }
     }
 
@@ -7302,6 +7357,7 @@ mod tests {
             force: false,
             facet: crate::cli_argv::ImportFacet::None,
             listed_moves_shown: None,
+            bulk_selection: Default::default(),
         };
         let pdf = document::UnavailablePdfWorker::new("missing solstone-core-pdf");
         let model = BrokenModel;

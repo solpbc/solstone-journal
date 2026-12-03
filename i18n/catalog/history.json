@@ -97264,6 +97264,60 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.bulk.keep.file",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e6b6565702e66696c65",
+      "namespace": "journal.window.import.bulk.keep",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.bulk.keep.zip",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e6b6565702e7a6970",
+      "namespace": "journal.window.import.bulk.keep",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.bulk.paused",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e706175736564",
+      "namespace": "journal.window.import.bulk",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.bulk.thoughts.zero",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e62756c6b2e74686f75676874732e7a65726f",
+      "namespace": "journal.window.import.bulk.thoughts",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.button.label.change.folder",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e627574746f6e2e6c6162656c2e6368616e67652e666f6c646572",
       "namespace": "journal.window.import.button.label.change",

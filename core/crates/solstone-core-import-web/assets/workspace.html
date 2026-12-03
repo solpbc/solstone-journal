@@ -2379,7 +2379,11 @@ function renderImportRow(imp, picking = false) {
     statusText = window.JournalI18n.render('journal.window.import.status.running');
   } else if (needsReview) {
     statusClass = 'review';
-    statusText = window.JournalI18n.render('journal.window.import.ox.status.ready.to.review');
+    statusText = window.JournalI18n.render(imp.bulk_review_state === 'checking'
+      ? 'journal.window.import.visible.text.preparing.preview'
+      : imp.bulk_review_state === 'failed'
+        ? 'journal.window.import.ox.detail.try.preview.again'
+        : 'journal.window.import.ox.status.ready.to.review');
   } else {
     statusClass = 'pending';
     statusText = window.JournalI18n.render('journal.window.import.status.pending');
@@ -6046,6 +6050,10 @@ async function prepareImportPreview(kind, payload, setting, button, sourceName =
   if (!response.ok) throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.window.explanation.could.not.preview.this.import')));
   if (revision !== previewRevisions[kind]) return null;
   const size = data.size;
+  if (size?.plan_digest && /^[0-9]{8}_[0-9]{6}$/.test(data.import_id || payload.import_id)) {
+    location.assign(`/app/import/${encodeURIComponent(data.import_id || payload.import_id)}`);
+    return null;
+  }
   if (size?.schema === 'solstone.import.evernote.preview.v1') {
     const ready = size.ready === true;
     importPreviews[kind] = { key, token: data.preview_token, ready };

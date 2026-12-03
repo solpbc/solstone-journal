@@ -328,6 +328,11 @@
       return { code: 'running', status: strings.running, chipText: '', chipTone: '', open: false };
     }
     if (data?.saved_start?.state === 'eligible' && !savedFlows.get(data?.timestamp)?.revoked) {
+      const m = data.import_json;
+      if (m?.confirmation_required && !m.preview?.token && !savedFlows.get(data.timestamp)?.preview) {
+        const status = m.bulk_check_error ? strings.preview_failed : strings.preparing_preview;
+        return { code: 'review', status, chipText: status, chipTone: m.bulk_check_error ? 'warn' : '', open: false };
+      }
       return { code: 'review', status: strings.ready_to_review, chipText: strings.ready_to_review, chipTone: '', open: false };
     }
     if (data?.saved_start?.active === true) {
@@ -344,7 +349,8 @@
     const derived = deriveStatus(data);
 
     if (derived.body) return data?.body_words || derived.status;
-    if (derived.code === 'saved' || derived.code === 'review') return strings.ready_to_review;
+    if (derived.code === 'review') return derived.status;
+    if (derived.code === 'saved') return strings.ready_to_review;
     if (derived.code === 'start_unknown') return strings.start_unknown_detail;
     if (data?.saved_start?.active === true && data?.status !== 'running') return strings.starting;
 
@@ -789,7 +795,7 @@
     const metadata = data?.import_json || {};
     return JSON.stringify([data?.timestamp, metadata.import_id, metadata.file_path,
       metadata.source_hash, metadata.file_size, metadata.folder_snapshot,
-      metadata.source_timestamp, metadata.setting, metadata.body_facet, metadata.notebook]);
+      metadata.source_timestamp, metadata.setting, metadata.body_facet, metadata.notebook, metadata.bulk_selection, metadata.bulk_keep_original]);
   }
 
   // A saved file has its size; a copied folder has none, but its own copied tree and snapshot.
@@ -893,6 +899,29 @@
         spaceLine: '',
         stats: [],
         extraLines: [],
+      };
+    }
+
+    if (typeof size.plan_digest === 'string' && size.schema === 'solstone.import.size.v1') {
+      if (![size.entries, size.days, ...(size.ready === false && size.estimated_thoughts == null ? [] : [size.estimated_thoughts])].every(n => Number.isSafeInteger(n) && n >= 0)) {
+        throw new Error('incomplete review');
+      }
+      const count = (key, n) => window.JournalI18n.render(key, quantityArgs(n, 'count', 'quantity', n.toLocaleString()));
+      const summary = [
+        count('journal.window.body.count.entry', size.entries),
+        count('journal.window.sources.selective.estimate.days', size.days),
+        ...(size.estimated_thoughts == null ? [] : [(size.estimated_thoughts === 0 ? window.JournalI18n.render('journal.window.import.bulk.thoughts.zero', []) : count('journal.window.sources.selective.estimate.thoughts', size.estimated_thoughts))]),
+      ].join(' · ');
+      const choices = size.bulk_choices || [];
+      if (!Array.isArray(choices) || !choices.every(c => c && typeof c.key === 'string'
+        && typeof c.label === 'string' && (['text','date'].includes(c.type) ? typeof c.selected === 'string' : (Array.isArray(c.options)
+        && c.options.every(o => o && typeof o.value === 'string' && typeof o.label === 'string')
+        && c.options.some(o => o.value === c.selected))))) throw new Error('invalid choices');
+      return {
+        kind: 'bulk', ready: (size.ready ?? (size.entries > 0 || size.recordings > 0)) === true && space?.fits !== false,
+        choices, summary, extraLines: [...(size.review_lines || []).filter(line => typeof line === 'string'),
+          ...(replyOrSize.backfill_paused && size.estimated_thoughts > 0 ? [window.JournalI18n.render('journal.window.import.bulk.paused', [])] : [])],
+        spaceFits: space?.fits !== false, spaceLine: space?.fits === false ? strings.space_insufficient : '',
       };
     }
 
@@ -1025,6 +1054,8 @@
       flow.controller?.abort?.();
       flow.controller = null;
       flow.binding = binding;
+      flow.draftSelection = null;
+      flow.choices = [];
       flow.token = null;
       flow.preview = null;
       flow.summary = '';
@@ -1075,7 +1106,8 @@
           + p.stats.map(s => `<div class="import-preview-stat"><b>${escapeHtml(s.value)}</b><span>${escapeHtml(s.label)}</span></div>`).join('')
           + '</div>';
       } else if (p.summary) {
-        html += `<p class="import-preview-summary">${escapeHtml(p.summary)}</p>`;
+        const live = p.kind === 'bulk' ? ' aria-live="polite"' : '';
+        html += `<p class="import-preview-summary"${live}>${escapeHtml(p.summary)}</p>`;
       }
       if (p.extraLines && p.extraLines.length) {
         html += p.extraLines.map(line => `<p class="import-preview-extra">${escapeHtml(line)}</p>`).join('');
@@ -1101,7 +1133,9 @@
 
       // Build facet / notebook / context controls without clobbering focused inputs.
       const focusInside = typeof document !== 'undefined' && box.contains && box.contains(document.activeElement);
-      if (focusInside) return;
+      const focusKey = focusInside ? document.activeElement.getAttribute?.('data-bulk-choice') : null;
+      const focusOriginal = focusInside && document.activeElement.hasAttribute?.('data-bulk-original');
+      if (focusInside && ((!focusKey && !focusOriginal) || flow.phase !== 'ready')) return;
 
       const pieces = [];
       if (isBodySource && flow.facetState?.offer) {
@@ -1141,6 +1175,24 @@
         }
       }
 
+      if (flow.data.import_json?.confirmation_required && hint !== 'google_takeout') {
+        const checked = flow.data.import_json.bulk_keep_original ? ' checked' : '';
+        pieces.push(`<label class="import-option-group"><input type="checkbox" data-bulk-original${checked}> `
+          + escapeHtml(window.JournalI18n.render('journal.window.import.bulk.keep.file', [])) + '</label>');
+      }
+      for (const choice of flow.choices || []) {
+        if (choice.type === 'text' || choice.type === 'date') {
+          pieces.push(`<label class="import-option-group">${escapeHtml(choice.label)}`
+            + `<input type="${choice.type}" data-bulk-choice="${escapeHtml(choice.key)}" value="${escapeHtml(choice.selected)}"></label>`);
+          continue;
+        }
+        const opts = choice.options.map(o =>
+          `<option value="${escapeHtml(o.value)}"${o.value === choice.selected ? ' selected' : ''}>${escapeHtml(o.label)}</option>`
+        ).join('');
+        pieces.push(`<label class="import-option-group">${escapeHtml(choice.label)}`
+          + `<select data-bulk-choice="${escapeHtml(choice.key)}">${opts}</select></label>`);
+      }
+
       if (isEvernote) {
         const nbVal = flow.notebookDraft || flow.preview?.notebook || '';
         pieces.push(
@@ -1171,6 +1223,17 @@
         box.querySelectorAll?.('[data-review-facet-answer]')?.forEach(btn => {
           btn.onclick = () => answerFacet(btn.getAttribute('data-review-facet-answer'));
         });
+        const original = box.querySelector?.('[data-bulk-original]');
+        if (original) original.onchange = () => updateMetaAndRepreview({ bulk_keep_original: original.checked });
+        box.querySelectorAll?.('[data-bulk-choice]')?.forEach(select => {
+          select.onchange = () => {
+            const selection = { ...(flow.draftSelection ?? flow.data.import_json.bulk_selection), [select.dataset.bulkChoice]: select.value };
+            return updateMetaAndRepreview({ bulk_selection: selection });
+          };
+        });
+        if (focusKey) {
+          [...(box.querySelectorAll?.('[data-bulk-choice]') || [])].find(node => node.dataset.bulkChoice === focusKey)?.focus();
+        } else if (focusOriginal) original?.focus();
         const sel = box.querySelector?.('[data-review-facet-select]');
         if (sel) {
           sel.onchange = () => updateMetaAndRepreview({
@@ -1245,26 +1308,39 @@
     async function updateMetaAndRepreview(patch) {
       if (!savedEligible(flow.data) || !current()) return;
       const metadata = flow.data.import_json;
+      if (patch.bulk_selection) flow.draftSelection = patch.bulk_selection;
       const metaRev = ++flow.metaRevision;
+      flow.activePreview = null;
+      ++flow.revision;
+      flow.phase = 'previewing';
+      flow.inFlight = false;
       flow.controller?.abort?.();
       flow.controller = null;
       flow.token = null;
+      flow.preview = null;
+      flow.summary = '';
       flow.error = '';
+      draw();
       const metaBody = {
         import_id: id,
         path: metadata.file_path,
         ...patch,
       };
       try {
-        await window.apiJson('/app/import/api/meta', {
+        const write = () => window.apiJson('/app/import/api/meta', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(metaBody),
         });
-        if (!current() || metaRev !== flow.metaRevision) return;
+        flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
+        await flow.pendingMeta;
+        if (!current()) return;
+        if ('bulk_keep_original' in patch) metadata.bulk_keep_original = patch.bulk_keep_original;
+        if ('bulk_selection' in patch) metadata.bulk_selection = patch.bulk_selection;
         if ('setting' in patch) metadata.setting = patch.setting;
         if ('body_facet' in patch) metadata.body_facet = patch.body_facet;
         if ('notebook' in patch) metadata.notebook = patch.notebook;
+        if (metaRev !== flow.metaRevision) return;
         flow.binding = savedBinding(flow.data);
         flow.phase = 'idle';
         await runPreview();
@@ -1370,7 +1446,7 @@
 
     function draw() {
       if (!current()) return;
-      const focused = restoreFocus || flow.slot.contains(document.activeElement);
+      const focused = restoreFocus || document.activeElement === flow.slot.querySelector('[data-saved-start-action]');
       restoreFocus = false;
       const busy = flow.inFlight || ['previewing', 'starting', 'checking'].includes(flow.phase);
       const unknown = flow.phase === 'unknown';
@@ -1411,7 +1487,7 @@
           + '<div data-saved-start-discard></div>'
           + '<div role="alert" data-saved-start-error></div></section>';
         const source = flow.data.import_json?.source_hint || flow.data.import_json?.source;
-        originals?.render?.(flow.slot.querySelector('[data-saved-start-originals]'), source);
+        if (!flow.data.import_json?.confirmation_required) originals?.render?.(flow.slot.querySelector('[data-saved-start-originals]'), source);
       }
 
       // The primary button is drawn once and kept, so its focus stays on the same node.
@@ -1442,7 +1518,7 @@
         ? checkingText
         : busy
           ? label
-          : (flow.preview && flow.preview.stats && flow.preview.stats.length ? '' : flow.summary);
+          : (flow.preview?.kind === 'bulk' || flow.preview?.stats?.length ? '' : flow.summary);
       writeText(flow.slot.querySelector('[data-saved-start-status]'), statusText);
       const previewEl = querySlot('[data-saved-start-preview]');
       if (previewEl) {
@@ -1471,6 +1547,8 @@
       flow.controller?.abort?.();
       flow.controller = typeof AbortController === 'function' ? new AbortController() : null;
       const signal = flow.controller ? flow.controller.signal : undefined;
+      const request = Symbol();
+      flow.activePreview = request;
       flow.inFlight = true;
       flow.phase = 'previewing';
       flow.error = '';
@@ -1486,10 +1564,11 @@
         const preview = previewSummary(reply);
         if (typeof reply.preview_token !== 'string' || !reply.preview_token) throw new Error('invalid Preview');
         flow.preview = preview;
+        flow.choices = preview.choices || [];
         flow.summary = preview.summary;
         if (isEvernote && preview.notebook && !flow.notebookDraft) flow.notebookDraft = preview.notebook;
         flow.token = preview.ready ? reply.preview_token : null;
-        flow.phase = preview.ready ? 'ready' : 'idle';
+        flow.phase = preview.ready || preview.kind === 'bulk' ? 'ready' : 'idle';
       } catch (err) {
         if (revision !== flow.revision || !current()) return;
         if (err?.name === 'AbortError') return;
@@ -1498,8 +1577,11 @@
         flow.phase = 'failed';
         flow.error = errorTextFrom(err, strings.preview_failed);
       } finally {
-        flow.inFlight = false;
-        draw();
+        if (flow.activePreview === request) {
+          flow.activePreview = null;
+          flow.inFlight = false;
+          draw();
+        }
       }
     }
 
@@ -1517,7 +1599,7 @@
       }
       if (!savedEligible(flow.data)) return;
       if (originals?.pending?.(flow.slot.querySelector('[data-saved-start-originals]'))) return;
-      if (facetBlocking()) return;
+      if (facetBlocking() || (flow.phase === 'ready' && flow.preview && !flow.preview.ready)) return;
       const starting = flow.phase === 'ready' && Boolean(flow.token) && Boolean(flow.preview?.ready) && flow.preview?.spaceFits !== false;
       if (!starting) {
         await runPreview();
@@ -1590,6 +1672,20 @@
       }
     }
 
+    const saved = flow.data.import_json?.preview;
+    if (flow.phase === 'idle' && !flow.autoAttempted && flow.data.import_json?.confirmation_required && saved?.token) {
+      try {
+        const reviewed = previewSummary({size: saved.size, backfill_paused: saved.options?.backfill_paused});
+        if (reviewed.kind === 'bulk') {
+          flow.preview = reviewed;
+          flow.choices = reviewed.choices;
+          flow.summary = reviewed.summary;
+          flow.token = reviewed.ready ? saved.token : null;
+          flow.phase = 'ready';
+          flow.autoAttempted = true;
+        }
+      } catch (_) { /* Refresh unreadable or older saved previews. */ }
+    }
     draw();
     if (isBodySource && bodyFacetApi && !flow.facetLoaded) {
       loadFacetIfNeeded();

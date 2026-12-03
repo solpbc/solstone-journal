@@ -707,7 +707,8 @@ fn manifest_exists(root: &Path, hash: &SourceHash) -> bool {
 
 pub(crate) fn imported_manifest(root: &Path, hash: &SourceHash) -> Option<ManifestMatch> {
     find_manifest_by_hash_where(root, hash, |found| {
-        !is_failed_original_import(root, found)
+        !crate::bulk::supported(found.manifest.get("source_type").and_then(Value::as_str))
+            && !is_failed_original_import(root, found)
             && !solstone_core_import::import_trash::reimport_brings_back(root, &found.path)
     })
     .ok()
@@ -869,6 +870,7 @@ pub(crate) fn staged_by_client_item(root: &Path, client_item_id: &str) -> Option
 pub(crate) fn staged_by_source_hash(
     root: &Path,
     source_hash: &SourceHash,
+    requested: Option<&str>,
 ) -> Option<ImportMetadata> {
     std::fs::read_dir(root.join("imports"))
         .ok()?
@@ -876,11 +878,21 @@ pub(crate) fn staged_by_source_hash(
         .filter_map(|entry| entry.file_name().into_string().ok())
         .find_map(|timestamp| {
             let metadata = read_import_metadata(root, &timestamp).ok()?;
+            let previous = metadata.get("source_hint").and_then(Value::as_str);
+            // Content identity alone cannot select a parser for a mixed archive.
+            if (crate::bulk::supported(previous) || crate::bulk::supported(requested))
+                && previous != requested
+            {
+                return None;
+            }
             // An Apple Health import that has run isn't offered again: the same
             // export uploaded now is a new import.
             (metadata.get("source_hash").and_then(Value::as_str) == Some(source_hash.as_str())
-                && !apple_card_already_ran(root, &timestamp, false))
-            .then_some(metadata)
+                && !apple_card_already_ran(root, &timestamp, false)
+                && (!crate::bulk::requires_review(&metadata)
+                    || solstone_core_import::saved_start::saved_start_state(&metadata, &timestamp)
+                        == solstone_core_import::saved_start::SavedStartState::Eligible))
+                .then_some(metadata)
         })
 }
 
@@ -1030,6 +1042,14 @@ pub(crate) fn fail_next_commit_metadata_write_for_root(root: &Path) {
 static FAIL_COMMIT_METADATA_ROOTS: OnceLock<Mutex<std::collections::BTreeSet<PathBuf>>> =
     OnceLock::new();
 
+async fn stage_saved_file(state: AppState, input: VerifiedFileStageInput) -> Response {
+    // Hashing, archive recognition and installation may read the entire delivery.
+    match tokio::task::spawn_blocking(move || stage_verified_upload_file(&state, input)).await {
+        Ok(outcome) => outcome.response,
+        Err(error) => metadata_failed(error.to_string()),
+    }
+}
+
 /// Shared staging pipeline for both `/app/import/api/save` (`Incoming::File`) and
 /// `/app/import/api/uploads/{id}/commit`, ensuring identical refusal order, deduplication,
 /// source detection, timestamp placement, and `import.json` creation.
@@ -1128,51 +1148,6 @@ pub(crate) fn stage_verified_upload_file(
                 Some(ImportErrorKind::ClientItemConflict),
             ),
             import_id: None,
-        };
-    }
-    let apple_upload = text_value(&data, "source_hint").trim() == APPLE_SOURCE
-        || (text_value(&data, "source_hint").trim().is_empty()
-            && state.route.is_none()
-            && solstone_core_import_sources::apple_export::detect_apple_zip_any_name(&source_path));
-    if !strava_card
-        && !apple_upload
-        && let Some(found) = imported_manifest(&state.root, &source_hash)
-    {
-        let mut response = invalid_state_body(
-            "content already imported",
-            Some(ImportErrorKind::AlreadyImported),
-        );
-        if let Some(id) = found
-            .path
-            .parent()
-            .and_then(Path::file_name)
-            .and_then(|name| name.to_str())
-            .filter(|id| validate_timestamp(id).is_ok())
-        {
-            response["import_id"] = json!(id);
-        }
-        return StagedCommitOutcome {
-            response: crate::http::refusal(
-                StatusCode::BAD_REQUEST,
-                response,
-                "journal.window.import.response.error.that.action.isn.t.available.in",
-            ),
-            import_id: None,
-        };
-    }
-    if let Some(existing) = staged_by_source_hash(&state.root, &source_hash) {
-        let existing_id = recorded_directory_id(&existing).as_str().map(str::to_owned);
-        return StagedCommitOutcome {
-            response: json_response(
-                StatusCode::OK,
-                resolved_summary(
-                    summary(&existing),
-                    &source_path,
-                    Some(original_filename.as_str()),
-                    &solstone_core_journal_config::owner_zone(&state.root),
-                ),
-            ),
-            import_id: existing_id,
         };
     }
     let detected_source = source_for(&original_filename, mime_type.as_deref());
@@ -1280,6 +1255,84 @@ pub(crate) fn stage_verified_upload_file(
             restore_upload_part_to = Some(part_path);
         }
     }
+    let selected = data
+        .get("source_hint")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty());
+    let bulk_source = match selected {
+        None | Some("quick") => crate::bulk::detect(&stage_target),
+        Some(name) if crate::bulk::supported(Some(name)) => Some(name),
+        _ => None,
+    };
+    let apple_upload = selected == Some(APPLE_SOURCE)
+        || (selected.is_none()
+            && state.route.is_none()
+            && solstone_core_import_sources::apple_export::detect_apple_zip_any_name(
+                &stage_target,
+            ));
+    // Wait for the verified, correctly named file to identify what this delivery reads.
+    let replay = (|| {
+        if !strava_card
+            && !apple_upload
+            && bulk_source.is_none()
+            && let Some(found) = imported_manifest(&state.root, &source_hash)
+        {
+            let mut response = invalid_state_body(
+                "content already imported",
+                Some(ImportErrorKind::AlreadyImported),
+            );
+            if let Some(id) = found
+                .path
+                .parent()
+                .and_then(Path::file_name)
+                .and_then(|name| name.to_str())
+                .filter(|id| validate_timestamp(id).is_ok())
+            {
+                response["import_id"] = json!(id);
+            }
+            return Some(StagedCommitOutcome {
+                response: crate::http::refusal(
+                    StatusCode::BAD_REQUEST,
+                    response,
+                    "journal.window.import.response.error.that.action.isn.t.available.in",
+                ),
+                import_id: None,
+            });
+        }
+        if let Some(existing) =
+            staged_by_source_hash(&state.root, &source_hash, bulk_source.or(selected))
+        {
+            let existing_id = recorded_directory_id(&existing).as_str().map(str::to_owned);
+            return Some(StagedCommitOutcome {
+                response: json_response(
+                    StatusCode::OK,
+                    resolved_summary(
+                        summary(&existing),
+                        &stage_target,
+                        Some(original_filename.as_str()),
+                        &solstone_core_journal_config::owner_zone(&state.root),
+                    ),
+                ),
+                import_id: existing_id,
+            });
+        }
+        None
+    })();
+    if let Some(outcome) = replay {
+        if let Some(part) = restore_upload_part_to.as_ref()
+            && let Err(error) = install_retained_file(
+                &stage_target,
+                part,
+                AtomicWriteOptions { mode: Some(0o600) },
+            )
+        {
+            return StagedCommitOutcome {
+                response: metadata_failed(error.to_string()),
+                import_id: None,
+            };
+        }
+        return outcome;
+    }
     let infer_apple = state.route.is_none()
         && solstone_core_import_sources::apple_export::detect_apple_source(&stage_target)
             .is_ok_and(|apple| apple);
@@ -1323,7 +1376,10 @@ pub(crate) fn stage_verified_upload_file(
             metadata.insert("device_noun".to_owned(), json!(device_noun));
         }
         metadata.insert("file_size".to_owned(), json!(file_size));
-        if source_hint(&metadata).is_none() && infer_apple {
+        if let Some(source) = bulk_source {
+            metadata.insert("source_hint".into(), json!(source));
+            metadata.insert("confirmation_required".into(), json!(true));
+        } else if source_hint(&metadata).is_none() && infer_apple {
             metadata.insert("source_hint".to_owned(), json!(APPLE_SOURCE));
             metadata.insert("source_inference".to_owned(), json!(APPLE_SOURCE));
         }
@@ -1375,10 +1431,16 @@ pub(crate) fn stage_verified_upload_file(
         Ok(metadata)
     });
     match published {
-        Ok((allocated, metadata)) => StagedCommitOutcome {
-            response: json_response(StatusCode::OK, summary(&metadata)),
-            import_id: Some(allocated.import_id.as_str().to_owned()),
-        },
+        Ok((allocated, metadata)) => {
+            let id = allocated.import_id.as_str().to_owned();
+            if crate::bulk::requires_review(&metadata) {
+                crate::bulk::begin_check(state.clone(), id.clone());
+            }
+            StagedCommitOutcome {
+                response: json_response(StatusCode::OK, summary(&metadata)),
+                import_id: Some(id),
+            }
+        }
         Err(error) => {
             if let Some(ref part_path) = restore_upload_part_to {
                 let _ = install_retained_file(
@@ -1677,8 +1739,8 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
             );
         };
         let file_size = counted.bytes();
-        return stage_verified_upload_file(
-            &state,
+        return stage_saved_file(
+            state,
             VerifiedFileStageInput {
                 filename,
                 original_filename: original,
@@ -1691,7 +1753,7 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
                 context,
             },
         )
-        .response;
+        .await;
     }
     if text.is_empty() {
         return failure(
@@ -1775,7 +1837,9 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
             "journal.window.import.response.error.that.action.isn.t.available.in",
         );
     }
-    if let Some(existing) = staged_by_source_hash(&state.root, &source_hash) {
+    if let Some(existing) =
+        staged_by_source_hash(&state.root, &source_hash, data["source_hint"].as_str())
+    {
         return json_response(
             StatusCode::OK,
             resolved_summary(
@@ -1919,6 +1983,50 @@ pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Va
             None,
         );
     }
+    if crate::bulk::supported(data["source_hint"].as_str())
+        || (matches!(data["source_hint"].as_str(), None | Some("" | "quick"))
+            && crate::bulk::detect(local).is_some())
+    {
+        let Some(original) = local
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(str::to_owned)
+        else {
+            return missing("missing filename");
+        };
+        let Some(filename) = safe_filename(&original) else {
+            return missing("invalid filename");
+        };
+        let directory = match ensure_save_tmp(&state.root) {
+            Ok(directory) => directory,
+            Err(error) => return metadata_failed(error),
+        };
+        let owned = local.to_owned();
+        let counted = match tokio::task::spawn_blocking(move || {
+            save_stream::CountedTemp::copy_local(&owned, &directory)
+        })
+        .await
+        {
+            Ok(Ok(counted)) => counted,
+            Ok(Err(error)) => return metadata_failed(error.to_string()),
+            Err(error) => return metadata_failed(error.to_string()),
+        };
+        return stage_saved_file(
+            state,
+            VerifiedFileStageInput {
+                filename,
+                original_filename: original,
+                file_size: counted.bytes(),
+                mime_type: None,
+                precomputed_hash: None,
+                source_file: VerifiedSourceFile::SaveTemp(counted),
+                client_item_id,
+                data,
+                context: None,
+            },
+        )
+        .await;
+    }
     let source_hash = match hash_source(local) {
         Ok(hash) => hash,
         Err(error) => return metadata_failed(error.to_string()),
@@ -1946,7 +2054,9 @@ pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Va
             Some(ImportErrorKind::AlreadyImported),
         );
     }
-    if let Some(existing) = staged_by_source_hash(&state.root, &source_hash) {
+    if let Some(existing) =
+        staged_by_source_hash(&state.root, &source_hash, data["source_hint"].as_str())
+    {
         return json_response(
             StatusCode::OK,
             resolved_summary(
@@ -2069,6 +2179,7 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
     if contained_import_file(&state.root, timestamp, "import.json").is_err() {
         return import_not_found("Import metadata not found");
     }
+    let _guard = crate::start_lock::acquire(&state.root, timestamp).await;
     let mut metadata = match read_import_metadata(&state.root, timestamp) {
         Ok(metadata) => metadata,
         Err(_) => return import_not_found("Import metadata not found"),
@@ -2084,14 +2195,44 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
     if !matches!(
         source_hint(&metadata).as_deref(),
         Some(STRAVA_SOURCE | APPLE_SOURCE)
-    ) && metadata
-        .get("source_hash")
-        .and_then(Value::as_str)
-        .is_some_and(|hash| manifest_exists(&state.root, &SourceHash::new(hash.to_owned())))
+    ) && !crate::bulk::requires_review(&metadata)
+        && metadata
+            .get("source_hash")
+            .and_then(Value::as_str)
+            .is_some_and(|hash| manifest_exists(&state.root, &SourceHash::new(hash.to_owned())))
     {
         return invalid_state("content already imported", None);
     }
     let mut changed = Map::new();
+    if crate::bulk::requires_review(&metadata)
+        && let Some(hint) = data.get("source_hint")
+        && Some(hint) != metadata.get("source_hint")
+    {
+        return invalid_state("choose a new export to change its source", None);
+    }
+    if let Some(choice) = data.get("bulk_keep_original") {
+        if !crate::bulk::requires_review(&metadata)
+            || source_hint(&metadata).as_deref() == Some("google_takeout")
+            || !choice.is_boolean()
+        {
+            return invalid_state("invalid originals choice", None);
+        }
+        if metadata.get("bulk_keep_original") != Some(choice) {
+            metadata.insert("bulk_keep_original".into(), choice.clone());
+            changed.insert("bulk_keep_original".into(), choice.clone());
+        }
+    }
+    if let Some(selection) = data.get("bulk_selection") {
+        if !crate::bulk::requires_review(&metadata)
+            || solstone_core_import::size::bulk_selection(selection).is_none()
+        {
+            return invalid_state("invalid bulk import selection", None);
+        }
+        if metadata.get("bulk_selection") != Some(selection) {
+            metadata.insert("bulk_selection".into(), selection.clone());
+            changed.insert("bulk_selection".into(), selection.clone());
+        }
+    }
     for key in [
         "setting",
         "original_filename",
@@ -2161,6 +2302,13 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
             }
             changed.insert(key.to_owned(), value.clone());
         }
+    }
+    if crate::bulk::requires_review(&metadata) && !changed.is_empty() {
+        // The bytes still match. Reuse their immutable snapshot on the next preview.
+        if let Some(record) = metadata.get_mut("preview").and_then(Value::as_object_mut) {
+            record.remove("token");
+        }
+        metadata.remove("bulk_check_error");
     }
     if !changed.is_empty()
         && let Err(error) = write_import_metadata(&state.root, timestamp, &metadata)
@@ -2256,6 +2404,9 @@ pub(crate) fn command(
     {
         cmd.extend(["--setting".to_owned(), setting.to_owned()]);
     }
+    if let Some(selection) = metadata.get("bulk_selection") {
+        cmd.extend(["--bulk-selection".to_owned(), selection.to_string()]);
+    }
     if let Some(source_hint) = source_hint(metadata) {
         cmd.extend(["--source".to_owned(), source_hint]);
     }
@@ -2344,6 +2495,27 @@ pub(crate) async fn run_start(
         seams,
     )
     .await
+}
+
+fn bulk_confirmation_required(locale: &str, root: &Path, data: &Value) -> Option<Response> {
+    if data.get("preview_token").and_then(Value::as_str).is_some() {
+        return None;
+    }
+    let id = resolve_import_id(root, data)?;
+    let metadata = read_import_metadata(root, &id).ok()?;
+    if !crate::bulk::requires_review(&metadata)
+        || solstone_core_import::saved_start::saved_start_state(&metadata, &id)
+            != solstone_core_import::saved_start::SavedStartState::Eligible
+    {
+        return None;
+    }
+    Some(json_response(
+        StatusCode::CONFLICT,
+        json!({
+            "reason_code":"import_preview_required","kind":"confirmation_required","import_id":id,
+            "error":solstone_core_convey_http::window_catalog::text(locale,"journal.window.import.ox.status.ready.to.review"),
+        }),
+    ))
 }
 
 async fn run_start_localized(
@@ -2435,6 +2607,9 @@ async fn run_start_localized(
         && apple_card_already_ran(root, id, false)
     {
         return already_ran();
+    }
+    if let Some(response) = bulk_confirmation_required(locale, root, &data) {
+        return response;
     }
     // An unattended sender can stage this export. Only an owner who saw
     // this staged file's preview can start it.
@@ -2573,6 +2748,9 @@ pub(crate) async fn start(
         solstone_core_convey_http::window_catalog::ENGLISH,
         |axum::Extension(locale)| locale.0,
     );
+    if let Some(response) = bulk_confirmation_required(locale, &state.root, &data) {
+        return response;
+    }
     if let Some(slot) = state.route.clone() {
         return run_start_localized(
             locale,
@@ -3003,10 +3181,11 @@ where
     if !matches!(
         source_hint(&metadata).as_deref(),
         Some(STRAVA_SOURCE | APPLE_SOURCE)
-    ) && metadata
-        .get("source_hash")
-        .and_then(Value::as_str)
-        .is_some_and(|hash| manifest_exists(root, &SourceHash::new(hash.to_owned())))
+    ) && !crate::bulk::requires_review(&metadata)
+        && metadata
+            .get("source_hash")
+            .and_then(Value::as_str)
+            .is_some_and(|hash| manifest_exists(root, &SourceHash::new(hash.to_owned())))
     {
         return invalid_state(
             "content already imported; will not start",
@@ -3625,6 +3804,34 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn identical_bytes_keep_the_reviewed_source_and_explicit_calendar_separate() {
+        use super::staged_by_source_hash;
+        let root = tempfile::tempdir().unwrap();
+        let hash = SourceHash::new("a".repeat(64));
+        for (id, hint) in [
+            ("20261011_120000", "google_takeout"),
+            ("20261011_120001", "ics"),
+        ] {
+            let dir = root.path().join("imports").join(id);
+            std::fs::create_dir_all(&dir).unwrap();
+            let file = dir.join("mixed.zip");
+            std::fs::write(&file, b"mixed").unwrap();
+            let mut m = json!({"import_id":id,"timestamp":id,"file_path":file,"source_hint":hint,
+                "source_hash":hash.as_str()})
+            .as_object()
+            .unwrap()
+            .clone();
+            solstone_core_import::saved_start::initialize_saved_start(&mut m, id).unwrap();
+            write_import_metadata(root.path(), id, &m).unwrap();
+        }
+        for hint in ["ics", "google_takeout"] {
+            let found = staged_by_source_hash(root.path(), &hash, Some(hint)).unwrap();
+            assert_eq!(found["source_hint"], hint);
+        }
+        assert!(staged_by_source_hash(root.path(), &hash, Some("old_blogs")).is_none());
     }
 
     #[test]
@@ -6513,6 +6720,49 @@ mod tests {
             send: Some(mock_send(|_r, _t, _c| Ok(()))),
             ..Default::default()
         }
+    }
+
+    #[tokio::test]
+    async fn bulk_start_requires_review_and_rejects_a_different_plan_with_equal_counts() {
+        let (root, mut request) = composition_fixture();
+        let id = request["import_id"].as_str().unwrap().to_owned();
+        let mut metadata = read_import_metadata(root.path(), &id).unwrap();
+        metadata.insert("confirmation_required".into(), json!(true));
+        metadata.insert("source_hint".into(), json!("day_one"));
+        write_import_metadata(root.path(), &id, &metadata).unwrap();
+        let planner = |digit: char| {
+            crate::preview::PreviewPlan::Stub(std::sync::Arc::new(move |_, _, _| {
+                Box::pin(async move {
+                    Ok(
+                        json!({"schema":"solstone.import.size.v1","entries":1,"recordings":1,"days":1,"estimated_thoughts":1,"plan_digest":digit.to_string().repeat(64)}),
+                    )
+                })
+            }))
+        };
+        let result = run_start(
+            root.path(),
+            request.clone(),
+            planner('a'),
+            noop_send_seams(),
+        )
+        .await;
+        let (status, body) = response_json(result).await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(body["kind"], "confirmation_required");
+        assert_eq!(body["import_id"], id);
+        assert!(
+            !read_import_metadata(root.path(), &id)
+                .unwrap()
+                .contains_key("preview")
+        );
+        let mut reviewed =
+            crate::preview::validate_start(root.path(), request.clone(), planner('a'))
+                .await
+                .unwrap();
+        request["preview_token"] = reviewed["preview_token"].take();
+        let stale = run_start(root.path(), request, planner('b'), noop_send_seams()).await;
+        assert_eq!(stale.status(), StatusCode::CONFLICT);
+        assert!(!root.path().join("chronicle").exists());
     }
 
     #[tokio::test]

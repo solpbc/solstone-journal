@@ -1203,17 +1203,32 @@ fn create_sync(
 
     // 2. Pre-upload deduplication by whole-file SHA-256 when provided on create.
     let source_hint = clean_trimmed(data.get("source_hint"));
-    if let Some(ref hash_hex) = sha256 {
+    // A shared export can be read by more than one importer. Wait for its bytes
+    // before reusing a previous result when the owner used the generic picker.
+    let needs_detection = matches!(source_hint.as_deref(), None | Some("quick"))
+        && Path::new(&original_filename)
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| {
+                matches!(
+                    ext.to_ascii_lowercase().as_str(),
+                    "zip" | "json" | "csv" | "xml" | "html" | "htm" | "daylio"
+                )
+            });
+    if !needs_detection && let Some(ref hash_hex) = sha256 {
         let source_hash = SourceHash::new(hash_hex.clone());
         let repeat_allowed_hint =
-            matches!(source_hint.as_deref(), Some(STRAVA_SOURCE | APPLE_SOURCE));
+            matches!(source_hint.as_deref(), Some(STRAVA_SOURCE | APPLE_SOURCE))
+                || crate::bulk::supported(source_hint.as_deref());
         if !repeat_allowed_hint && let Some(found) = imported_manifest(root, &source_hash) {
             let manifest_source = found
                 .manifest
                 .get("source_type")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            if !matches!(manifest_source, STRAVA_SOURCE | APPLE_SOURCE | "body") {
+            if !matches!(manifest_source, STRAVA_SOURCE | APPLE_SOURCE | "body")
+                && !crate::bulk::supported(Some(manifest_source))
+            {
                 let import_id = found
                     .path
                     .parent()
@@ -1232,7 +1247,7 @@ fn create_sync(
                 ));
             }
         }
-        if let Some(existing) = staged_by_source_hash(root, &source_hash) {
+        if let Some(existing) = staged_by_source_hash(root, &source_hash, source_hint.as_deref()) {
             return CreateSyncOutcome::Done(json_response(
                 StatusCode::OK,
                 json!({

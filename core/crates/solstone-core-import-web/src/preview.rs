@@ -196,6 +196,19 @@ fn input(root: &Path, data: &Value) -> Result<Input, PreviewError> {
     if let Some(facet) = metadata.get(solstone_core_import::BODY_FACET_METADATA) {
         options[solstone_core_import::BODY_FACET_METADATA] = facet.clone();
     }
+    if crate::bulk::requires_review(&metadata) {
+        let settings = solstone_core_import::size::thinking_settings(root)
+            .map_err(PreviewError::PlanFailed)?;
+        options["thinking_digest"] = json!(settings.digest);
+        options["backfill_paused"] = json!(settings.backfill_paused);
+        options["bulk_selection"] = json!(metadata.get("bulk_selection"));
+        options["keep_original"] = json!(
+            metadata
+                .get("bulk_keep_original")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+        );
+    }
     crate::audio_archive::configure_options(root, data, &mut metadata, &mut options)?;
     Ok(Input {
         id,
@@ -750,16 +763,7 @@ pub(crate) async fn preview(
         None
     };
     let root = state.root.clone();
-    let previewed = if let Some(slot) = state.route.clone() {
-        create_preview(locale, state.root, data, PreviewPlan::Embedded(slot)).await
-    } else {
-        match planner() {
-            Ok(program) => {
-                create_preview(locale, state.root, data, PreviewPlan::Program(&program)).await
-            }
-            Err(error) => Err(error),
-        }
-    };
+    let previewed = prepare_for_review(&state, locale, data).await;
     match previewed {
         Ok(mut preview) => {
             if let Some(id) = resolved_id.as_deref() {
@@ -770,6 +774,31 @@ pub(crate) async fn preview(
         Err(error) => {
             preview_error_response(StatusCode::BAD_REQUEST, "import_preview_failed", &error)
         }
+    }
+}
+
+pub(crate) async fn prepare_for_review(
+    state: &AppState,
+    locale: &str,
+    data: Value,
+) -> Result<Value, PreviewError> {
+    if let Some(slot) = state.route.clone() {
+        create_preview(
+            locale,
+            state.root.clone(),
+            data,
+            PreviewPlan::Embedded(slot),
+        )
+        .await
+    } else {
+        let program = planner()?;
+        create_preview(
+            locale,
+            state.root.clone(),
+            data,
+            PreviewPlan::Program(&program),
+        )
+        .await
     }
 }
 
@@ -813,6 +842,7 @@ pub(crate) fn commit_pending_preview(
                 "the import settings changed; preview again".to_owned(),
             ));
         }
+        metadata.remove("bulk_check_error");
         metadata.insert("preview".to_owned(), pending.record.clone());
         write_import_metadata(root, &pending.id, &metadata)
             .map_err(|error| PreviewError::PlanFailed(error.to_string()))?;
@@ -880,6 +910,22 @@ async fn assemble_preview(
             }
         }
     };
+    if crate::bulk::requires_review(&input.metadata)
+        && (prepared.size["entries"].as_u64().is_none()
+            || prepared.size["days"].as_u64().is_none()
+            || (prepared.size["estimated_thoughts"].as_u64().is_none()
+                && !(prepared.size["ready"] == false
+                    && prepared.size["review_lines"]
+                        .as_array()
+                        .is_some_and(|lines| !lines.is_empty())))
+            || !prepared.size["plan_digest"]
+                .as_str()
+                .is_some_and(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())))
+    {
+        return Err(PreviewError::PlanFailed(
+            "the source did not supply a complete bulk review".into(),
+        ));
+    }
     let record = json!({"source": input.source, "relative": prepared.relative, "digest": prepared.digest, "options": input.options, "size": prepared.size});
     let token = format!("{:x}", Sha256::digest(record.to_string().as_bytes()));
     let mut record = record;
@@ -946,7 +992,10 @@ async fn assemble_preview(
             }
         }
     }
-    let response = json!({"preview_token": token, "import_id": input.id, "size": size, "force_notice": notice});
+    let mut response = json!({"preview_token": token, "import_id": input.id, "size": size, "force_notice": notice});
+    if let Some(paused) = input.options.get("backfill_paused") {
+        response["backfill_paused"] = paused.clone();
+    }
     Ok(AssembledPreview {
         response,
         pending: PendingPreview {
@@ -1022,6 +1071,15 @@ fn accept_record(
 }
 
 fn reject_empty(size: &Value) -> Result<(), PreviewError> {
+    if size.get("plan_digest").is_some()
+        && let Some(ready) = size["ready"].as_bool()
+    {
+        return if ready {
+            Ok(())
+        } else {
+            Err(PreviewError::NothingToImport)
+        };
+    }
     if size["schema"] == crate::audio_archive::SIZE_SCHEMA && size["tiles"].as_u64() == Some(0) {
         return Err(PreviewError::NothingToImport);
     }

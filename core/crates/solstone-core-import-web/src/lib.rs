@@ -17,6 +17,7 @@ mod assets;
 mod audio_archive;
 mod body_facet;
 mod body_state;
+mod bulk;
 mod callosum;
 mod content;
 mod delete;

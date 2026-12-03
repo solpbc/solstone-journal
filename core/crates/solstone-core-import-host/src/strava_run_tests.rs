@@ -147,6 +147,7 @@ fn import_shown(
         fallback_timestamp: None,
         facet,
         listed_moves_shown: shown,
+        bulk_selection: Default::default(),
     };
     let hook = StravaRunHook {
         names_model: Some(model),
@@ -177,6 +178,7 @@ fn import_stopping(
         fallback_timestamp: None,
         facet,
         listed_moves_shown: None,
+        bulk_selection: Default::default(),
     };
     let hook = StravaRunHook {
         names_model: Some(model),

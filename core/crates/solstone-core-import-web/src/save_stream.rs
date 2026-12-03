@@ -65,6 +65,26 @@ pub(crate) struct CountedTemp {
 }
 
 impl CountedTemp {
+    pub(crate) fn copy_local(path: &Path, directory: &Path) -> io::Result<Self> {
+        let mut temp = tempfile::NamedTempFile::new_in(directory)?;
+        let active = register_active_save_path(temp.path());
+        let input = std::fs::File::open(path)?;
+        let limit = crate::uploads::MAX_UPLOAD_FILE_BYTES;
+        if !input.metadata()?.is_file() || input.metadata()?.len() > limit {
+            return Err(io::Error::other("choose a regular file up to 4 GiB"));
+        }
+        let bytes = io::copy(&mut io::Read::take(input, limit + 1), &mut temp)?;
+        if bytes > limit {
+            return Err(io::Error::other("the file grew beyond 4 GiB while saving"));
+        }
+        temp.as_file().sync_all()?;
+        Ok(Self {
+            bytes,
+            temp: temp.into_temp_path(),
+            active,
+        })
+    }
+
     pub(crate) fn path(&self) -> &Path {
         &self.temp
     }

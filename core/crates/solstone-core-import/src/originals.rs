@@ -22,6 +22,10 @@ pub const SOURCES: &[&str] = &[
     "audio_archive",
     "chatgpt",
     "claude",
+    "day_one",
+    "daylio",
+    "google_takeout",
+    "old_blogs",
     "document",
     "evernote",
     "gemini",
@@ -94,10 +98,19 @@ pub fn capture_choice(journal: &Path, id: &str, source: &str) -> Result<(), Stri
     let mut metadata =
         crate::read_import_metadata(journal, id).map_err(|error| error.to_string())?;
     if is_new_import(&metadata) && metadata.get(CHOICE).is_none() {
-        let keep = preferences(journal)?
-            .get(source)
-            .and_then(Value::as_bool)
-            .unwrap_or_default();
+        let keep = if source == "google_takeout" {
+            false
+        } else if metadata.get("confirmation_required") == Some(&Value::Bool(true)) {
+            metadata
+                .get("bulk_keep_original")
+                .and_then(Value::as_bool)
+                .unwrap_or(false)
+        } else {
+            preferences(journal)?
+                .get(source)
+                .and_then(Value::as_bool)
+                .unwrap_or_default()
+        };
         metadata.insert(CHOICE.to_owned(), json!(keep));
         crate::metadata::write_import_metadata_unlocked(journal, id, &metadata)
             .map_err(|error| error.to_string())?;

@@ -315,6 +315,19 @@ pub(crate) fn load_import_info_for_locale(
                 metadata.get(key).cloned().unwrap_or(Value::Null),
             );
         }
+        if crate::bulk::requires_review(&metadata) {
+            let phase = if metadata
+                .get("preview")
+                .is_some_and(|p| p["token"].is_string())
+            {
+                "ready"
+            } else if metadata.contains_key("bulk_check_error") {
+                "failed"
+            } else {
+                "checking"
+            };
+            values.insert("bulk_review_state".into(), json!(phase));
+        }
         if let Some(hint) = metadata.get("source_hint").filter(|hint| hint.is_string()) {
             values.insert("source_hint".into(), hint.clone());
         }
