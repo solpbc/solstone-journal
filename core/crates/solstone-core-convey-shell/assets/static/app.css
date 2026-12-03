@@ -2273,7 +2273,7 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
 .dashboard-lock-keys { display:grid; grid-template-columns:repeat(3, 1fr); gap:.4rem; }
 .dashboard-lock-keys button, #dashboard-lock-now { color:inherit; background:var(--paper, Canvas); border:1px solid var(--ink-faint, GrayText); border-radius:.5rem; cursor:pointer; font:inherit; }
 #dashboard-lock-mark { display:flex; justify-content:center; gap:.35rem; }
-#dashboard-lock-mark img { width:2rem; height:2rem; }
+#dashboard-lock-mark svg { width:2rem; height:2rem; }
 .dashboard-lock-action { display:none; }
 html:is([data-dashboard-pin], [data-dashboard-device]) .dashboard-lock-action {
   display:block; min-height:44px; color:var(--ink); border:0; background:none; font:inherit; cursor:pointer;

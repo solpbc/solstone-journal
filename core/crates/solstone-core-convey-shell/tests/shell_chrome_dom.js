@@ -2712,6 +2712,23 @@ function deviceHarness(pinEnabled, storage, hidden = false) {
   return { ...h, host, gate, state, messages };
 }
 
+asyncCase('the lock card draws the journal mark inline, never as a data: image the CSP refuses', async () => {
+  const mark = {
+    words: ['amber', 'river'],
+    icon1: { svg: '<path d="M4 4h16v16H4z"/>', rot: 0, color: { name: 'amber', hex: '#d97706' } },
+    icon2: { svg: '<circle cx="12" cy="12" r="8"/>', rot: 45, color: { name: 'teal', hex: '#0d9488' } }
+  };
+  const h = dashboardLockHarness(false, { policy: { mark } });
+  await h.window.solDashboardLock.refresh();
+  const holder = h.document.getElementById('dashboard-lock-mark');
+  assert.deepStrictEqual(holder.children.map(child => child.tagName), ['SVG', 'SVG']);
+  assert.strictEqual(holder.querySelectorAll('img').length, 0);
+  assert.strictEqual(holder.children[0].getAttribute('stroke'), '#d97706');
+  assert.strictEqual(holder.children[0].children[0].tagName, 'PATH');
+  assert.strictEqual(holder.children[1].style.transform, 'rotate(45deg)');
+  assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent, 'amber·river');
+});
+
 asyncCase('PIN-free normal boot negotiates policy and device-only lock covers the existing view', async () => {
   const h = deviceHarness(false);
   await Promise.resolve();

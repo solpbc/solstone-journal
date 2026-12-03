@@ -208,10 +208,11 @@
     const icons = [];
     for (const icon of [mark?.icon1, mark?.icon2]) {
       if (!icon?.svg || !/^#[a-f0-9]{6}$/i.test(icon.color?.hex)) continue;
-      const image = document.createElement('img');
-      image.alt = '';
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + icon.color.hex + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon.svg + '</svg>';
-      image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      // Inline, as the workspace's identity mark draws it: the dashboard's CSP refuses data: images.
+      const holder = document.createElement('span');
+      holder.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + icon.color.hex + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon.svg + '</svg>';
+      const image = holder.firstElementChild;
+      if (!image) continue;
       if (icon.rot === 45) image.style.transform = 'rotate(45deg)';
       icons.push(image);
     }
