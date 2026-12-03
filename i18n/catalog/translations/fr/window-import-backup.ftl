@@ -161,15 +161,15 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-    [one] cela efface définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
-    [many] cela efface définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
-    *[other] cela efface définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
+        [one] cela supprime définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
+        [many] cela supprime définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
+       *[other] cela supprime définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-    [one] cela efface définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. effacer cette sauvegarde ici ne change rien dans le portail des services.
-    [many] cela efface définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. effacer cette sauvegarde ici ne change rien dans le portail des services.
-    *[other] cela efface définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. effacer cette sauvegarde ici ne change rien dans le portail des services.
+        [one] cela supprime définitivement ta sauvegarde, dont { $days } jour de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+        [many] cela supprime définitivement ta sauvegarde, dont { $days } de jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
+       *[other] cela supprime définitivement ta sauvegarde, dont { $days } jours de fichiers d’origine plus anciens ({ $backup_size }) conservés uniquement là. restaure-les d’abord si tu veux les garder. supprimer cette sauvegarde ici ne change rien dans le portail des services.
     }
 
 journal.window.backup.copy.action.labels.backup.now = sauvegarder maintenant
@@ -214,7 +214,7 @@ journal.window.backup.copy.action.labels.save.retention = enregistrer la conserv
 
 journal.window.backup.copy.action.labels.start = commencer
 
-journal.window.backup.copy.action.labels.teardown = désactiver et effacer la sauvegarde
+journal.window.backup.copy.action.labels.teardown = désactiver et supprimer la sauvegarde
 
 journal.window.backup.copy.action.labels.try.again = réessayer
 
@@ -356,9 +356,9 @@ journal.window.backup.copy.key.save.key = enregistrer la clé de récupération
 
 journal.window.backup.copy.key.theft.honesty = ta clé de récupération permet à quiconque la possède de lire toute ta sauvegarde. garde-la comme un mot de passe principal.
 
-journal.window.backup.copy.management.destructive.action = désactiver et effacer la sauvegarde
+journal.window.backup.copy.management.destructive.action = désactiver et supprimer la sauvegarde
 
-journal.window.backup.copy.management.destructive.caption = cela efface ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact.
+journal.window.backup.copy.management.destructive.caption = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact.
 
 journal.window.backup.copy.management.pause.caption = suspend sauvegardes, vérifications par échantillonnage, nettoyage, libération d’espace jusqu’à reprise. sauvegarde, clés et historique restent ainsi.
 
@@ -422,21 +422,21 @@ journal.window.backup.copy.management.status.labels.setup = configurer ta clé d
 
 journal.window.backup.copy.management.teardown.cancel.action = conserver la sauvegarde
 
-journal.window.backup.copy.management.teardown.confirm.action = effacer la sauvegarde
+journal.window.backup.copy.management.teardown.confirm.action = supprimer la sauvegarde
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = effacer quand même la sauvegarde
+journal.window.backup.copy.management.teardown.confirm.action.anyway = supprimer quand même la sauvegarde
 
-journal.window.backup.copy.management.teardown.confirm.prompt = saisis "erase" pour confirmer
+journal.window.backup.copy.management.teardown.confirm.prompt = saisis "delete" pour confirmer
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, effacer cette sauvegarde les efface définitivement. effacer cette sauvegarde ici ne change rien dans le portail des services.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = cela efface définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. effacer cette sauvegarde ici ne change rien dans le portail des services.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, effacer cette sauvegarde les efface définitivement.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si des fichiers d’origine plus anciens existent uniquement dans cette sauvegarde. si c’est le cas, supprimer cette sauvegarde les supprime définitivement.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = cela efface ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
+journal.window.backup.copy.management.teardown.gate.zero.lead = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
-journal.window.backup.copy.management.teardown.hosted.done = sauvegarde désactivée et effacée. gère la sauvegarde chiffrée dans le portail des services.
+journal.window.backup.copy.management.teardown.hosted.done = sauvegarde désactivée et supprimée. gère la sauvegarde chiffrée dans le portail des services.
 
 journal.window.backup.copy.management.teardown.restore.first.action = restaurer d’abord les fichiers d’origine plus anciens
 
