@@ -200,13 +200,13 @@ journal.window.settings.button.label.change = เปลี่ยน
 
 journal.window.settings.button.label.check.now = ตรวจสอบตอนนี้
 
-journal.window.settings.button.label.clean.up.logs = ลบบันทึกการทำงานเก่า
+journal.window.settings.button.label.clean.up.logs = ลบบันทึกการทำงานเก่าถาวร
 
 journal.window.settings.button.label.connect = เชื่อมต่อ
 
 journal.window.settings.button.label.copy = คัดลอก
 
-journal.window.settings.button.label.delete.logs = ลบบันทึกการทำงานเก่า
+journal.window.settings.button.label.delete.logs = ลบบันทึกการทำงานเก่าถาวร
 
 journal.window.settings.button.label.disconnect = ยกเลิกการเชื่อมต่อ
 
@@ -214,9 +214,9 @@ journal.window.settings.button.label.done = เสร็จสิ้น
 
 journal.window.settings.button.label.emoji = อีโมจิ
 
-journal.window.settings.button.label.erase.face.data = ลบข้อมูลใบหน้า…
+journal.window.settings.button.label.erase.face.data = ลบข้อมูลใบหน้าถาวร…
 
-journal.window.settings.button.label.erase.face.data.variant2 = ลบข้อมูลใบหน้า
+journal.window.settings.button.label.erase.face.data.variant2 = ลบข้อมูลใบหน้าถาวร
 
 journal.window.settings.button.label.facets = facet
 
@@ -295,7 +295,7 @@ journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
 journal.window.settings.clues.appearance.bridge.review = ตรวจทานเบาะแส
 
 journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
-       *[other] ยังไม่ได้ใช้ชื่อจาก facet นี้เป็นเบาะแส เพราะโน้ตของชื่อที่อยู่หลาย facet มีอยู่ที่นี่ไม่เกินครึ่งของโน้ตทั้งหมดใน facet ที่ใช้งาน
+       *[other] ยังไม่ได้ใช้ชื่อจาก facet นี้เป็นเบาะแส เพราะโน้ตของชื่อที่อยู่หลาย facet มีอยู่ที่นี่ไม่เกินครึ่งของโน้ตทั้งหมดของชื่อนั้นใน facet ที่ใช้งาน
     }
 
 journal.window.settings.clues.appearance.bridge.why = ดูเหตุผล
@@ -450,7 +450,7 @@ journal.window.settings.clues.row.only.here.notes = { $quantity ->
 
 journal.window.settings.clues.row.see.split = ดูการกระจายโน้ต
 
-journal.window.settings.clues.rules.actions = การย้ายหรือเว้นชื่อไว้: การย้ายชื่อจะย้ายโน้ตของชื่อนั้นจาก facet นี้ไปยัง facet ที่คุณเลือกและเว้นชื่อไว้จากที่นี่ การเว้นชื่อจะนำชื่อออกจาก facet นี้และเบาะแสของมันโดยไม่ลบประวัติ และ journal ของคุณจะไม่เพิ่มชื่อนั้นกลับมาที่นี่เอง
+journal.window.settings.clues.rules.actions = การย้ายหรือเว้นชื่อไว้: การย้ายชื่อจะย้ายโน้ตของชื่อนั้นจาก facet นี้ไปยัง facet ที่คุณเลือกและเว้นชื่อไว้จากที่นี่ การเว้นชื่อจะนำชื่อออกจาก facet นี้และเบาะแสของ facet นี้โดยไม่ลบประวัติ และ journal ของคุณจะไม่เพิ่มชื่อนั้นกลับมาที่นี่เอง
 
 journal.window.settings.clues.rules.excluded = ไม่แสดงชื่อของคุณ ชื่อที่ซ่อน ชื่อที่คุณเว้นไว้จาก facet และ facet ที่ปิดเสียง และจะไม่นับโน้ตของ facet ที่ปิดเสียงในยอดรวมของชื่อที่อยู่หลาย facet
 
@@ -512,7 +512,7 @@ journal.window.settings.clues.state.no.match = ไม่พบชื่อที
 
 journal.window.settings.clues.state.retry = ลองอีกครั้ง
 
-journal.window.settings.clues.state.shared.only = ยังไม่มีชื่อที่ใช้เป็นเบาะแสที่นี่ เพราะโน้ตของชื่อที่กระจายหลาย facet ใน { $facet_name } มีอยู่ที่นี่ไม่เกินครึ่งของโน้ตใน facet ที่ใช้งาน เพิ่มชื่อที่อยู่เฉพาะใน { $facet_name } หรือย้ายชื่อที่อยู่ผิดจาก facet อื่นมาที่นี่
+journal.window.settings.clues.state.shared.only = ยังไม่มีชื่อที่ใช้เป็นเบาะแสที่นี่ เพราะโน้ตของชื่อที่กระจายหลาย facet ใน { $facet_name } มีอยู่ที่นี่ไม่เกินครึ่งของโน้ตทั้งหมดของชื่อนั้นใน facet ที่ใช้งาน เพิ่มชื่อที่อยู่เฉพาะใน { $facet_name } หรือย้ายชื่อที่อยู่ผิดจาก facet อื่นมาที่นี่
 
 journal.window.settings.clues.state.single.facet = ตอนนี้คุณมี facet ที่ใช้งานเพียงแห่งเดียว หากเพิ่มอีก facet journal ของคุณจะอ่านคำอธิบายและชื่อที่เป็นเบาะแสไม่เกิน 20 ชื่อของแต่ละ facet เพื่อแยกออกจากกัน
 
@@ -534,7 +534,7 @@ journal.window.settings.config.detail.also.removing.erased.things.from.backups =
 
 journal.window.settings.config.detail.backend = แบ็กเอนด์ไม่ถูกต้อง:{ $slot1 }{ $backend } ต้องเป็นค่าใดค่าหนึ่งใน:{ $slot2 }{ $allowed }
 
-journal.window.settings.config.detail.erase.window.days = จำนวนวันก่อนลบจากถังขยะต้องเป็นจำนวนเต็มในช่วง{ $slot1 }{ $min }{ $slot2 }ถึง{ $slot3 }{ $max }
+journal.window.settings.config.detail.erase.window.days = จำนวนวันก่อนลบออกจากถังขยะถาวรต้องเป็นจำนวนเต็มในช่วง{ $slot1 }{ $min }{ $slot2 }ถึง{ $slot3 }{ $max }
 
 journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled ต้องเป็นค่าบูลีน
 
@@ -634,9 +634,9 @@ journal.window.settings.consent.facet.delete.copy.recover.recover = กู้ค
 
 journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = หากกู้คืน ข้อมูลที่เข้ามาใน journal ของคุณระหว่างที่ facet นี้อยู่ในถังขยะจะไม่ถูกจัดเข้า facet นี้ และช่วงที่เคยอยู่ร่วมกับ facet อื่นอาจไม่กลับมา
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ช่วงที่จัดเข้า facet นี้และเอนทิตีที่เชื่อมโยงกับมันยังอยู่ใน journal ของคุณ สรุปส่วนอื่นใน journal จะไม่ถูกลบถาวรและอาจยังกล่าวถึง facet นี้
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ช่วงที่จัดเข้า facet นี้และเอนทิตีที่เชื่อมโยงกับ facet นี้ยังอยู่ใน journal ของคุณ สรุปส่วนอื่นใน journal จะไม่ถูกลบถาวรและอาจยังกล่าวถึง facet นี้
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ช่วงที่จัดเข้า facet นี้และเอนทิตีที่เชื่อมโยงกับมันยังอยู่ใน journal ของคุณ สรุปส่วนอื่นใน journal ยังอยู่ที่เดิมและอาจยังกล่าวถึง facet นี้
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ช่วงที่จัดเข้า facet นี้และเอนทิตีที่เชื่อมโยงกับ facet นี้ยังอยู่ใน journal ของคุณ สรุปส่วนอื่นใน journal ยังอยู่ที่เดิมและอาจยังกล่าวถึง facet นี้
 
 journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = ย้ายรายการนั้นไปถังขยะไม่ได้
 
@@ -692,7 +692,7 @@ journal.window.settings.consent.trash.copy.emptytrash.empty.trash = ล้าง
 
 journal.window.settings.consent.trash.copy.entityhidden.hidden = ซ่อนอยู่
 
-journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = เมื่อกู้คืน รายการนี้จะยังซ่อนอยู่
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = การกู้คืนจะนำรายการนี้กลับไปในสถานะซ่อน
 
 journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = ตอนนี้มีเอนทิตีชื่อเดียวกันใน journal ของคุณแล้ว เมื่อกู้คืน รายการนี้จะกลับมาอยู่คู่กับรายการนั้น
 
@@ -724,11 +724,11 @@ journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from
 
 journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = ชุดนำเข้าของรายการนี้อยู่ในถังขยะ กู้คืนชุดนำเข้าก่อน แล้วจึงกู้คืนรายการนี้
 
-journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = สื่อที่ journal ของคุณเก็บถาวรก่อนเริ่มระบุตำแหน่งของแต่ละไฟล์ไม่สามารถนำออกจากไฟล์เก็บถาวรได้อย่างปลอดภัย จึงยังเก็บอยู่ในนั้น
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = สื่อที่ journal ของคุณเก็บถาวรก่อนเริ่มระบุตำแหน่งของแต่ละไฟล์ นำออกจากไฟล์เก็บถาวรนั้นอย่างปลอดภัยไม่ได้ จึงยังเก็บอยู่ในนั้น
 
 journal.window.settings.consent.trash.copy.location.location = ตำแหน่ง
 
-journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = บักเก็ตของคุณอาจล็อกไฟล์ให้ลบไม่ได้ สำเนาจึงยังอยู่จนกว่าล็อกจะสิ้นสุดและคุณลบเวอร์ชันเหล่านั้น หรือกฎของผู้ให้บริการนำออก
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = บักเก็ตของคุณอาจล็อกไฟล์ให้ลบไม่ได้ สำเนาจึงยังอยู่จนกว่าล็อกจะสิ้นสุดและคุณลบรุ่นไฟล์เหล่านั้น หรือกฎของผู้ให้บริการนำออก
 
 journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = สิ่งที่สร้างจากรายการเหล่านั้นในส่วนอื่นของ journal ของคุณบางส่วนอาจยังกล่าวถึงรายการเหล่านั้น
 
@@ -798,7 +798,7 @@ journal.window.settings.consent.trash.copy.settingmore.how.this.works = วิ�
 
 journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ระบบจะเขียนข้อมูลสำรองแต่ละชุดที่มีรายการนี้ขึ้นใหม่โดยไม่นำรายการนี้ไปด้วย จากนั้นจะคืนพื้นที่ที่รายการนี้ใช้หากพื้นที่จัดเก็บรองรับ ข้อมูลสำรองทุกชุดยังอยู่ และคุณยังกู้คืน journal เป็นชุดใดก็ได้
 
-journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = การลบถาวรใน journal ของคุณเกิดขึ้นตรงเวลาเสมอ หากพักการสำรองข้อมูลไว้หรือเข้าถึงพื้นที่จัดเก็บไม่ได้ ข้อมูลสำรองจะได้รับการจัดการตามเมื่อทำได้
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = การลบถาวรใน journal ของคุณเกิดขึ้นตรงเวลาเสมอ หากพักการสำรองข้อมูลไว้หรือเชื่อมต่อกับพื้นที่จัดเก็บไม่ได้ ข้อมูลสำรองจะได้รับการจัดการตามเมื่อทำได้
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = ถ้าคุณเก็บสิ่งที่เหมือนกับที่ลบถาวรไว้ เช่น สำเนาของไฟล์เดียวกัน ส่วนนั้นยังอยู่ในสิ่งที่คุณเก็บ
 
@@ -842,9 +842,9 @@ journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.impo
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = กู้คืนรายการนี้ไม่ได้ เพราะมีเอนทิตีอื่นใน journal ของคุณอยู่แทนที่
 
-journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = ตรวจสอบการเก็บเวอร์ชัน วงจรชีวิต และการล็อกของบักเก็ตเพื่อให้แน่ใจว่าสำเนาถูกลบแล้ว
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = ตรวจสอบการเก็บรุ่นไฟล์ วงจรชีวิต และการล็อกของบักเก็ตเพื่อให้แน่ใจว่าสำเนาถูกลบแล้ว
 
-journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = พื้นที่จัดเก็บของคุณเก็บไฟล์ที่ลบแล้วในเวอร์ชันก่อนหน้า สำเนาจึงยังอยู่ในบักเก็ตจนกว่าคุณจะลบเวอร์ชันเหล่านั้นหรือกฎของผู้ให้บริการนำออก
+journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = พื้นที่จัดเก็บของคุณเก็บไฟล์ที่ลบแล้วในรุ่นไฟล์ก่อนหน้า สำเนาจึงยังอยู่ในบักเก็ตจนกว่าคุณจะลบรุ่นไฟล์เหล่านั้นหรือกฎของผู้ให้บริการนำออก
 
 journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = การดำเนินการนี้จะเริ่มเมื่อสำรองข้อมูลรอบปัจจุบันเสร็จ
 
@@ -852,7 +852,7 @@ journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.th
 
 journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = ช่วงจากรายการนี้ที่อยู่แยกในถังขยะจะถูกลบถาวรพร้อมรายการนี้
 
-journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = ตอนนี้ journal ของคุณเข้าถึงพื้นที่เก็บข้อมูลสำรองไม่ได้ จะลองต่อไป
+journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = ตอนนี้ journal ของคุณเชื่อมต่อกับพื้นที่เก็บข้อมูลสำรองไม่ได้ จะลองต่อไป
 
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = พักการสำรองข้อมูลอยู่ การดำเนินการนี้จะเกิดขึ้นเมื่อคุณเริ่มสำรองข้อมูลต่อ
 
@@ -1010,7 +1010,7 @@ journal.window.settings.field.label.keep.audio.with.no.speech = เก็บเ�
 
 journal.window.settings.field.label.keep.originals = เก็บไฟล์ต้นฉบับ
 
-journal.window.settings.field.label.leave.out.other.voices = เว้นเสียงของคนอื่นไว้
+journal.window.settings.field.label.leave.out.other.voices = เว้นเสียงของคนอื่น
 
 journal.window.settings.field.label.log.retention = การเก็บรักษาบันทึกการทำงาน
 
@@ -1076,7 +1076,7 @@ journal.window.settings.field.placeholder.e.g.research = เช่น งาน�
 
 journal.window.settings.field.placeholder.e.g.work.company.com.personal = เช่น { $slot1 }, { $slot2 }
 
-journal.window.settings.field.placeholder.enter.access.token = ป้อนโทเคนเข้าถึง
+journal.window.settings.field.placeholder.enter.access.token = ป้อนโทเค็นเข้าถึง
 
 journal.window.settings.field.placeholder.facet.description.example = เช่น งานลูกค้า acme: ประชุม ตรวจทานโค้ด ออกใบแจ้งหนี้ ไม่นับอีเมลส่วนตัว
 
@@ -1084,9 +1084,9 @@ journal.window.settings.field.placeholder.paste.emoji = วางอีโมจ
 
 journal.window.settings.field.placeholder.search.by.name.or.tag = ค้นหาด้วยชื่อหรือแท็ก
 
-journal.window.settings.field.placeholder.search.emoji.by.keyword = ค้นหาอีโมจิด้วยคำสำคัญ...
+journal.window.settings.field.placeholder.search.emoji.by.keyword = ค้นหาอีโมจิด้วยคำสำคัญ…
 
-journal.window.settings.field.placeholder.search.icons.by.name.or.topic = ค้นหาไอคอนด้วยชื่อหรือหัวข้อ...
+journal.window.settings.field.placeholder.search.icons.by.name.or.topic = ค้นหาไอคอนด้วยชื่อหรือหัวข้อ…
 
 journal.window.settings.field.placeholder.your.full.name = ชื่อเต็มของคุณ
 
@@ -1204,7 +1204,7 @@ journal.window.settings.garmin.response.stopped = การตรวจสอบ
 
 journal.window.settings.garmin.response.storage = journal ของคุณบันทึกข้อมูลจาก { $slot1 } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
 
-journal.window.settings.garmin.response.unavailable = เข้าถึง { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+journal.window.settings.garmin.response.unavailable = เชื่อมต่อกับ { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
 
 journal.window.settings.garmin.run.deletefailed = journal ของคุณย้ายการซิงก์รอบนั้นไปถังขยะไม่ได้
 
@@ -1318,7 +1318,7 @@ journal.window.settings.granola.response.storage = journal ของคุณบ
 
 journal.window.settings.granola.response.transcript = { $slot1 } ไม่ได้ส่งข้อความถอดเสียงของการประชุมหนึ่งรายการ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
 
-journal.window.settings.granola.response.unavailable = เข้าถึง { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
+journal.window.settings.granola.response.unavailable = เชื่อมต่อกับ { $slot1 } ไม่ได้ journal ของคุณจะลองอีกครั้งเมื่อตรวจสอบรอบถัดไป
 
 journal.window.settings.granola.state.words.attention.needs.attention = ต้องตรวจสอบ
 
@@ -1400,7 +1400,7 @@ journal.window.settings.importance.labels.low.low.priority = ความสำ�
 
 journal.window.settings.importance.labels.normal.normal = ปกติ
 
-journal.window.settings.link.label.confidential.setup = ตั้งค่า confidential processing
+journal.window.settings.link.label.confidential.setup = การตั้งค่า confidential processing
 
 journal.window.settings.link.label.facets = facet
 
@@ -1442,7 +1442,7 @@ journal.window.settings.logs.class.talent.day.index = บันทึกกา�
 
 journal.window.settings.logs.class.talent.run = บันทึกการคิดแต่ละรอบ
 
-journal.window.settings.logs.class.tokens = บันทึกการใช้โทเคน
+journal.window.settings.logs.class.tokens = บันทึกการใช้โทเค็น
 
 journal.window.settings.logs.directory.count = { $quantity ->
        *[other] โฟลเดอร์แคช { $count } โฟลเดอร์
@@ -1452,7 +1452,7 @@ journal.window.settings.logs.file.count = { $quantity ->
        *[other] { $count } ไฟล์
     }
 
-journal.window.settings.logs.fold.body = บันทึกการวินิจฉัยและบริการ บันทึกงาน บันทึกกิจกรรมของ facet ประวัติการตั้งค่า บันทึกการใช้โทเคน บันทึกและแคชการคิด และบันทึกการทำงานอื่น ๆ
+journal.window.settings.logs.fold.body = บันทึกการวินิจฉัยและบริการ บันทึกงาน บันทึกกิจกรรมของ facet ประวัติการตั้งค่า บันทึกการใช้โทเค็น บันทึกและแคชการคิด และบันทึกการทำงานอื่น ๆ
 
 journal.window.settings.logs.fold.summary = สิ่งที่จะถูกลบถาวรพร้อมบันทึกเก่า
 
@@ -1562,7 +1562,7 @@ journal.window.settings.plaud.attention.recordings = { $quantity ->
 
 journal.window.settings.plaud.check.failed = เริ่มตรวจสอบ { $provider } ไม่ได้ ลองอีกครั้ง
 
-journal.window.settings.plaud.check.started = กำลังตรวจสอบไฟล์เสียงใหม่ใน { $provider }...
+journal.window.settings.plaud.check.started = กำลังตรวจสอบไฟล์เสียงใหม่ใน { $provider }…
 
 journal.window.settings.plaud.description = ไฟล์ที่คุณบันทึกใน { $provider } จะเข้ามาใน journal ของคุณเป็นไฟล์เสียงตามเวลาที่บันทึก เมื่อเปิดซิงก์ทุกชั่วโมง ไฟล์ใหม่จะตามมาภายในหนึ่งชั่วโมง
 
@@ -1606,7 +1606,7 @@ journal.window.settings.plaud.response.signin.unavailable = ตอนนี้�
 
 journal.window.settings.plaud.response.storage = journal ของคุณบันทึกข้อมูลจาก { $provider } ไม่ได้ ตรวจสอบว่าคอมพิวเตอร์เครื่องนี้มีพื้นที่ว่าง
 
-journal.window.settings.plaud.response.unavailable = เข้าถึง { $provider } ไม่ได้ ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
+journal.window.settings.plaud.response.unavailable = เชื่อมต่อกับ { $provider } ไม่ได้ ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
 
 journal.window.settings.plaud.signin.cancelled = ยกเลิกการลงชื่อเข้าใช้แล้ว
 
@@ -2690,7 +2690,7 @@ journal.window.settings.section.heading.choose.lucide.icon = เลือกไ�
 
 journal.window.settings.section.heading.choose.theme.color = เลือกสีธีม
 
-journal.window.settings.section.heading.clean.up.logs = ลบบันทึกการทำงานเก่า
+journal.window.settings.section.heading.clean.up.logs = ลบบันทึกการทำงานเก่าถาวร
 
 journal.window.settings.section.heading.devices = อุปกรณ์
 
@@ -2812,7 +2812,7 @@ journal.window.settings.settings.feedback.invalid.input = ข้อมูลท�
 
 journal.window.settings.settings.feedback.load.failed = โหลดไม่สำเร็จ
 
-journal.window.settings.settings.feedback.loading.emoji = กำลังโหลดอีโมจิ...
+journal.window.settings.settings.feedback.loading.emoji = กำลังโหลดอีโมจิ…
 
 journal.window.settings.settings.feedback.loading.icons = กำลังโหลดไอคอน…
 
@@ -2880,7 +2880,7 @@ journal.window.settings.storage.mark.blocked.count = { $quantity ->
        *[other] ดำเนินการไม่ได้ { $count } ช่วง
     }
 
-journal.window.settings.storage.mark.days = วันที่ในบันทึกที่อ่านไม่ได้:{ $slot1 }{ $days }
+journal.window.settings.storage.mark.days = วันที่ใน chronicle ที่อ่านไม่ได้:{ $slot1 }{ $days }
 
 journal.window.settings.storage.mark.failure = ข้อผิดพลาด:{ $slot1 }{ $detail }
 
@@ -2976,7 +2976,7 @@ journal.window.settings.tooltip.double.click.to.edit.instructions = ดับเ
 
 journal.window.settings.tooltip.remove = นำออก
 
-journal.window.settings.tooltip.show.token = แสดงโทเคน
+journal.window.settings.tooltip.show.token = แสดงโทเค็น
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = รู้จำคำพูดบนเครื่องผ่าน { $slot1 }: ใช้โปรแกรมช่วย { $slot2 } บน mac และเซิร์ฟเวอร์ { $slot3 } บน linux และ windows
 
@@ -3011,7 +3011,7 @@ journal.window.settings.trash.backup.failed.count = { $quantity ->
     }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
-       *[other] นำสิ่งที่ลบถาวรแล้ว { $erased } รายการออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการเหล่านั้น
+       *[other] นำสิ่งที่ลบถาวรแล้ว { $erased } รายการออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการดังกล่าวไว้
     }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
@@ -3111,7 +3111,7 @@ journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
-       *[other] ชุดนำเข้า { $imports } ชุดที่รายการนี้เก็บและไฟล์ที่ชุดเหล่านั้นเก็บไว้จะถูกลบถาวรพร้อมรายการนี้
+       *[other] ชุดนำเข้า { $imports } ชุดที่รายการนี้เก็บและไฟล์ที่ชุดนำเข้าเก็บไว้จะถูกลบถาวรพร้อมรายการนี้
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
@@ -3263,7 +3263,7 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = กู้คืน { $facet_name } และอีก 1 รายการจากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-       *[other] กู้คืนชุดนำเข้า { $imports } ชุดที่ถูกล้างข้อมูลเสียงก่อน ชุดนำเข้าเหล่านั้นอยู่ในถังขยะ
+       *[other] กู้คืนชุดนำเข้า { $imports } ชุดที่ถูกล้างข้อมูลเสียงก่อน ชุดนำเข้าดังกล่าวอยู่ในถังขยะ
     }
 
 journal.window.settings.trash.refusal.people.named = กู้คืน { $person_name } จากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
@@ -3275,7 +3275,7 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = กู้คืน { $person_name } และอีก 1 คนจากถังขยะก่อน แล้วจึงกู้คืนรายการนี้
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-       *[other] กู้คืน { $segments } ช่วงที่ถูกล้างข้อมูลเสียงก่อน ช่วงเหล่านั้นอยู่ในถังขยะ
+       *[other] กู้คืน { $segments } ช่วงที่ถูกล้างข้อมูลเสียงก่อน ช่วงดังกล่าวอยู่ในถังขยะ
     }
 
 journal.window.settings.trash.replace.item.body.dated = ระบบจะลบสำเนาที่อยู่ใน journal ของคุณตอนนี้ถาวร แล้วนำสำเนาที่ลงถังขยะเมื่อ { $day } มาแทน การเปลี่ยนแปลงตั้งแต่นั้นจะหายไป
@@ -3315,7 +3315,7 @@ journal.window.settings.trash.row.stretch.blocked.by.import = รายการ
 journal.window.settings.trash.row.stretch.held.import.label = รายการนี้เก็บ { $import_label } และไฟล์ที่ชุดนำเข้านั้นเก็บไว้ด้วย
 
 journal.window.settings.trash.row.stretch.held.imports = { $quantity ->
-       *[other] รายการนี้เก็บชุดนำเข้า { $imports } ชุดและไฟล์ที่ชุดเหล่านั้นเก็บไว้ด้วย
+       *[other] รายการนี้เก็บชุดนำเข้า { $imports } ชุดและไฟล์ที่ชุดนำเข้าเก็บไว้ด้วย
     }
 
 journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity ->
@@ -3332,7 +3332,7 @@ journal.window.settings.visible.text.a.line.when.you.remove.something = แส�
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = หยุดการทำงานของโมเดล { $slot1 } หากเกินเวลาที่กำหนด
 
-journal.window.settings.visible.text.about.this.many.for.each.screen = ประมาณเท่านี้ต่อหน้าจอในการบันทึกแต่ละครั้งที่ยาว 5 นาที เฟรมมากขึ้นให้รายละเอียดและใช้โทเคนมากขึ้น
+journal.window.settings.visible.text.about.this.many.for.each.screen = ประมาณเท่านี้ต่อหน้าจอในการบันทึกแต่ละครั้งที่ยาว 5 นาที เฟรมมากขึ้นให้รายละเอียดและใช้โทเค็นมากขึ้น
 
 journal.window.settings.visible.text.action.log = บันทึกการดำเนินการ
 
@@ -3396,11 +3396,11 @@ journal.window.settings.visible.text.comma.separated.alternative.names.that.may 
 
 journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = ที่อยู่อีเมลสำหรับตรวจหาผู้เข้าร่วม คั่นด้วยจุลภาค
 
-journal.window.settings.visible.text.confidential.processing.needs = สิ่งที่ confidential processing ต้องใช้
+journal.window.settings.visible.text.confidential.processing.needs = confidential processing ต้องใช้
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = ตั้งค่าให้ซิงก์ข้อมูลจากอุปกรณ์ภายนอกโดยอัตโนมัติ
 
-journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ตั้งค่าโทเคนบริการสำหรับการนำเข้า ระบบเก็บโทเคนไว้ในการกำหนดค่าของ journal ของคุณ
+journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = ตั้งค่าโทเค็นบริการสำหรับการนำเข้า ระบบเก็บโทเค็นไว้ในการกำหนดค่าของ journal ของคุณ
 
 journal.window.settings.visible.text.configure.which.activities.are.observed.for = กำหนดกิจกรรมที่จะตรวจหาสำหรับ facet นี้
 
@@ -3468,7 +3468,7 @@ journal.window.settings.visible.text.errors = ข้อผิดพลาด
 
 journal.window.settings.visible.text.export = ส่งออก
 
-journal.window.settings.visible.text.faces.photos.clear.body = ระบบจะลบข้อมูลใบหน้าทั้งหมดที่ journal ของคุณพบในไฟล์บันทึกการประชุมและรูปภาพ รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วย การลบนี้ย้อนกลับไม่ได้
+journal.window.settings.visible.text.faces.photos.clear.body = ระบบจะลบข้อมูลใบหน้าทั้งหมดที่ journal ของคุณพบในไฟล์บันทึกการประชุมและรูปภาพ รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วยอย่างถาวร การลบนี้ย้อนกลับไม่ได้
 
 journal.window.settings.visible.text.faces.photos.clear.stays = บุคคลและชื่อของบุคคลเหล่านั้น ไฟล์ที่บันทึกไว้ และรูปภาพของคุณจะยังอยู่ ข้อมูลสำรองที่ทำไว้ก่อนหน้านี้อาจยังมีข้อมูลใบหน้า
 
@@ -3534,7 +3534,7 @@ journal.window.settings.visible.text.loading.storage.settings = กำลัง�
 
 journal.window.settings.visible.text.loading.your.facets = กำลังโหลด facet ของคุณ…
 
-journal.window.settings.visible.text.loading.your.versions = กำลังโหลดรายการเวอร์ชันของคุณ...
+journal.window.settings.visible.text.loading.your.versions = กำลังโหลดรายการเวอร์ชันของคุณ…
 
 journal.window.settings.visible.text.local.access.is.closed = ปิดการเข้าถึงภายในเครื่องอยู่
 
@@ -3592,7 +3592,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = วันนี�
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = ไม่มีรายการใหม่ให้เพิ่ม
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = นับตั้งแต่ journal ของคุณเริ่มทำงาน ยังไม่มีสิ่งใดบนคอมพิวเตอร์เครื่องนี้เข้าถึงได้โดยไม่ผ่านเบราว์เซอร์
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = นับตั้งแต่ journal ของคุณเริ่มทำงาน ยังไม่มีสิ่งใดบนคอมพิวเตอร์เครื่องนี้เข้าถึง journal ได้โดยไม่ผ่านเบราว์เซอร์
 
 journal.window.settings.visible.text.notifications = การแจ้งเตือน
 
@@ -3608,7 +3608,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ใช้บน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบน mac เครื่องนี้
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = ก่อน{ $slot2 }{ $slot3 }ทำงาน { $slot1 } จะดาวน์โหลดไฟล์สองรายการจาก { $slot4 } มาไว้ในแคชของผู้ให้บริการใน journal นี้ ได้แก่ ไบนารีเซิร์ฟเวอร์ { $slot5 } ({ $slot6 }){ $slot7 }{ $slot8 }และโมเดลคำพูด ({ $slot9 }) ดู { $slot10 } ติดตั้งด้วย
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = ก่อน{ $slot2 }{ $slot3 }ทำงาน { $slot1 } จะดาวน์โหลดไฟล์สองรายการจาก { $slot4 } มาไว้ในแคชของผู้ให้บริการใน journal นี้ ได้แก่ ไบนารีเซิร์ฟเวอร์ { $slot5 } ({ $slot6 }){ $slot7 }{ $slot8 }และโมเดลคำพูด ({ $slot9 }) ดู { $slot10 } ติดตั้งด้วยคำสั่ง
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ทำงานบนอุปกรณ์นี้ โมเดลคำพูดมาพร้อมแอป
 
@@ -3672,13 +3672,13 @@ journal.window.settings.visible.text.this.computer = คอมพิวเตอ
 
 journal.window.settings.visible.text.this.device.hasn.t.reported.versions = อุปกรณ์นี้ยังไม่ได้รายงานเวอร์ชัน
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = ระบบจะลบข้อมูลทุกใบหน้าที่ journal ของคุณพบในไฟล์บันทึกการประชุม รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วย การลบนี้ย้อนกลับไม่ได้
+journal.window.settings.visible.text.this.erases.every.face.your.journal = ระบบจะลบข้อมูลทุกใบหน้าที่ journal ของคุณพบในไฟล์บันทึกการประชุม รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วยอย่างถาวร การลบนี้ย้อนกลับไม่ได้
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = โหมดนี้ทำงานหลังเสียงมาถึง journal ของคุณ เมื่อประมวลผลไฟล์เสร็จ journal จะลบเสียงต้นฉบับรวมถึงส่วนที่มีเสียงคุณ เสียงที่ประมวลผลก่อนเปิดโหมดและข้อมูลสำรองที่มีอยู่จะคงเดิม ข้อมูลสำรองที่สร้างก่อนประมวลผลอาจยังมีเสียงต้นฉบับ
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = อ่านการตั้งค่านี้ไม่ได้ ลองอีกครั้งในอีกสักครู่
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = หากต้องการลบข้อมูลใบหน้าถาวร ให้ปิดตัวเลือกนี้ก่อน แล้วเลือก "ลบข้อมูลใบหน้า"
+journal.window.settings.visible.text.to.erase.the.face.data.your = หากต้องการลบข้อมูลใบหน้าถาวร ให้ปิดตัวเลือกนี้ก่อน แล้วเลือก "ลบข้อมูลใบหน้าถาวร"
 
 journal.window.settings.visible.text.try.again = ลองอีกครั้ง
 
@@ -3888,7 +3888,7 @@ journal.window.sources.email.connect.imap.field.sent = ชื่อโฟลเ�
 
 journal.window.sources.email.connect.imap.field.tls = ความปลอดภัยของการเชื่อมต่อ
 
-journal.window.sources.email.connect.imap.field.username = ชื่อที่ใช้ลงชื่อเข้า IMAP (หากต่างจากอีเมล)
+journal.window.sources.email.connect.imap.field.username = ชื่อที่ใช้ลงชื่อเข้าใช้ IMAP (หากต่างจากอีเมล)
 
 journal.window.sources.email.connect.imap.placeholder.aliases = ที่อยู่อีเมลคั่นด้วยจุลภาค
 
@@ -3938,9 +3938,9 @@ journal.window.sources.email.connect.trust.bullet2 = ระบบเก็บค
 
 journal.window.sources.email.connect.trust.bullet3 = journal ของคุณเก็บดัชนีส่วนหัวไว้บนเครื่องเพื่อให้สแกนได้เร็ว การตัดการเชื่อมต่อจะลบรหัสผ่านแอปและหยุดซิงก์ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.email.connect.trust.bullet4 = วิธีการทำงานและวิธีเพิกถอน
+journal.window.sources.email.connect.trust.bullet4 = คุณเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
 
-journal.window.sources.email.connect.trust.summary = คุณเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
+journal.window.sources.email.connect.trust.summary = วิธีการทำงานและวิธีเพิกถอน
 
 journal.window.sources.email.connect.trust.surface = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ติดป้ายกำกับ ย้าย หรือลบอีเมล journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
 
@@ -3958,7 +3958,7 @@ journal.window.sources.email.disconnected.reconnect = เชื่อมต่�
 
 journal.window.sources.email.discover.action = ค้นหาการตั้งค่า
 
-journal.window.sources.email.discover.checking = กำลังตรวจสอบ...
+journal.window.sources.email.discover.checking = กำลังตรวจสอบ…
 
 journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
 
@@ -3980,11 +3980,11 @@ journal.window.sources.email.discover.hint.aol.app.password = สร้างร
 
 journal.window.sources.email.discover.hint.att.secure.mail.key = AT&T Mail ต้องใช้ Secure Mail Key แทนรหัสผ่านปกติ สร้างคีย์ในการตั้งค่าโปรไฟล์ AT&T ของคุณแล้ววางด้านล่าง
 
-journal.window.sources.email.discover.hint.comcast.split = กล่องจดหมาย comcast.net บางกล่องยังอยู่ใน Xfinity Mail และบางกล่องย้ายไป Yahoo Mail เลือกบริการที่คุณใช้ลงชื่อเข้า
+journal.window.sources.email.discover.hint.comcast.split = กล่องจดหมาย comcast.net บางกล่องยังอยู่ใน Xfinity Mail และบางกล่องย้ายไป Yahoo Mail เลือกบริการที่คุณใช้ลงชื่อเข้าใช้
 
 journal.window.sources.email.discover.hint.comcast.xfinity = เปิดการเข้าถึงจากบุคคลที่สามในการตั้งค่า Xfinity Email แล้วลงชื่อเข้าใช้ด้วยที่อยู่ comcast.net แบบเต็มและรหัสผ่าน Xfinity
 
-journal.window.sources.email.discover.hint.fastmail.custom = ลงชื่อเข้าใช้กับ Fastmail โดยตรงด้านล่าง หากใช้รหัสผ่านแอปแทน ให้ป้อนอีเมลหลักของบัญชี Fastmail ในช่องชื่อที่ใช้ลงชื่อเข้า IMAP ภายใต้การตั้งค่าเซิร์ฟเวอร์เพิ่มเติม
+journal.window.sources.email.discover.hint.fastmail.custom = ลงชื่อเข้าใช้กับ Fastmail โดยตรงด้านล่าง หากใช้รหัสผ่านแอปแทน ให้ป้อนอีเมลหลักของบัญชี Fastmail ในช่องชื่อที่ใช้ลงชื่อเข้าใช้ IMAP ภายใต้การตั้งค่าเซิร์ฟเวอร์เพิ่มเติม
 
 journal.window.sources.email.discover.hint.fastmail.plan = ลงชื่อเข้าใช้กับ Fastmail โดยตรงด้านล่าง หรือใช้รหัสผ่านแอป Fastmail แพ็กเกจ Fastmail Basic ไม่รวมการใช้ IMAP จากแอปบุคคลที่สาม
 
@@ -3998,7 +3998,7 @@ journal.window.sources.email.discover.hint.gmx.webde = เปิดการเ�
 
 journal.window.sources.email.discover.hint.icloud.app.password = สร้างรหัสผ่านเฉพาะแอปในการตั้งค่าบัญชี Apple ใต้ "การลงชื่อเข้าและความปลอดภัย" แล้ววางด้านล่าง
 
-journal.window.sources.email.discover.hint.icloud.custom.domain = หากใช้โดเมนแบบกำหนดเองของ iCloud+ ให้ลงชื่อเข้าใช้ IMAP ด้วยที่อยู่ @icloud.com หลักและรหัสผ่านเฉพาะแอปของ Apple ป้อนที่อยู่ @icloud.com หลักในช่องชื่อที่ใช้ลงชื่อเข้า IMAP ด้านล่าง
+journal.window.sources.email.discover.hint.icloud.custom.domain = หากใช้โดเมนแบบกำหนดเองของ iCloud+ ให้ลงชื่อเข้าใช้ IMAP ด้วยที่อยู่ @icloud.com หลักและรหัสผ่านเฉพาะแอปของ Apple ป้อนที่อยู่ @icloud.com หลักในช่องชื่อที่ใช้ลงชื่อเข้าใช้ IMAP ด้านล่าง
 
 journal.window.sources.email.discover.hint.imap.toggle.app.pw = เปิด IMAP ในการตั้งค่าเว็บเมลและใช้รหัสผ่านแอปหรือรหัสอนุญาตแทนรหัสผ่านปกติ
 
@@ -4026,7 +4026,7 @@ journal.window.sources.email.discover.hint.zoho = IMAP ของ Zoho Mail ต�
 
 journal.window.sources.email.discover.manual = ค้นหาการตั้งค่า IMAP อัตโนมัติสำหรับ { $domain } ไม่ได้ ป้อนรายละเอียดเซิร์ฟเวอร์อีเมลด้านล่าง
 
-journal.window.sources.email.discover.primary.username.note = ป้อนที่อยู่ @icloud.com หลักในช่องชื่อที่ใช้ลงชื่อเข้า IMAP ด้านล่าง โดยไม่ใช้ที่อยู่โดเมนที่คุณกำหนดเอง
+journal.window.sources.email.discover.primary.username.note = ป้อนที่อยู่ @icloud.com หลักในช่องชื่อที่ใช้ลงชื่อเข้าใช้ IMAP ด้านล่าง โดยไม่ใช้ที่อยู่โดเมนที่คุณกำหนดเอง
 
 journal.window.sources.email.discover.unsupported.hey = HEY ไม่มีการเข้าถึงผ่าน IMAP กล่องจดหมายนี้จึงเชื่อมต่อโดยตรงไม่ได้
 
@@ -4048,7 +4048,7 @@ journal.window.sources.email.error.auth = Gmail ไม่ยอมรับอ�
 
 journal.window.sources.email.error.busy = กำลังสแกนหรือซิงก์อีเมลอยู่ รอสักครู่แล้วลองอีกครั้ง
 
-journal.window.sources.email.error.imap = อ่าน "จดหมายทั้งหมด" ผ่าน IMAP ไม่ได้ ในการตั้งค่า Gmail ส่วน "ป้ายกำกับ" ให้เปิด "แสดงใน IMAP" สำหรับ "จดหมายทั้งหมด" หรือสอบถามผู้ดูแล Google Workspace หาก IMAP ปิดอยู่ แล้วลองอีกครั้ง
+journal.window.sources.email.error.imap = อ่าน "อีเมลทั้งหมด" ผ่าน IMAP ไม่ได้ ในการตั้งค่า Gmail ส่วน "ป้ายกำกับ" ให้เปิด "แสดงใน IMAP" สำหรับ "อีเมลทั้งหมด" หรือสอบถามผู้ดูแล Google Workspace หาก IMAP ปิดอยู่ แล้วลองอีกครั้ง
 
 journal.window.sources.email.error.imap.auth = เซิร์ฟเวอร์อีเมลไม่ยอมรับการลงชื่อเข้าใช้นี้ ตรวจสอบที่อยู่ ชื่อลงชื่อเข้าใช้ และรหัสผ่านหรือรหัสผ่านแอป แล้วลองอีกครั้ง
 
@@ -4084,7 +4084,7 @@ journal.window.sources.email.error.tls.failed = เชื่อมต่อ TLS 
 
 journal.window.sources.email.error.tls.untrusted = เซิร์ฟเวอร์อีเมลในเครื่องแสดงใบรับรองที่ต่างจากใบรับรองที่คุณเชื่อถือ ตัดการเชื่อมต่อแล้วเชื่อมต่อใหม่เพื่อตรวจทานและเชื่อถือลายนิ้วมือใหม่
 
-journal.window.sources.email.error.unreachable = ตอนนี้เข้าถึง Gmail ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+journal.window.sources.email.error.unreachable = ตอนนี้เชื่อมต่อกับ Gmail ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
 
 journal.window.sources.email.error.web.login.required = ผู้ให้บริการอีเมลขอให้คุณลงชื่อเข้าใช้บนเว็บก่อนอนุญาตให้เข้าถึง IMAP ลงชื่อเข้าใช้ที่นั่นแล้วลองอีกครั้ง
 
@@ -4134,7 +4134,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] ประมาณ { $count } ไฟล์
     }
 
-journal.window.sources.email.files.estimate.gloss = รูปภาพแต่ละรูปอาจใช้การคิดหนึ่งครั้ง journal ของคุณอ่านภาพหน้าจอและหน้า PDF ที่สแกนเองโดยไม่ใช้งานคิด เมื่อนำเข้าแล้ว หน้านี้จะแสดงงานคิดที่ใช้จริง
+journal.window.sources.email.files.estimate.gloss = รูปภาพแต่ละรูปอาจใช้ 1 งานคิด journal ของคุณอ่านภาพหน้าจอและหน้า PDF ที่สแกนเองโดยไม่ใช้งานคิด เมื่อนำเข้าแล้ว หน้านี้จะแสดงงานคิดที่ใช้จริง
 
 journal.window.sources.email.files.estimate.heading = งานที่เพิ่มจากไฟล์
 
@@ -4192,7 +4192,7 @@ journal.window.sources.email.gmail.error.exchange = ลงชื่อเข้�
 
 journal.window.sources.email.gmail.error.expired = การลงชื่อเข้าใช้ Google ครั้งนั้นหมดอายุ ลองลงชื่อเข้าใช้อีกครั้ง
 
-journal.window.sources.email.gmail.error.network = ตอนนี้เข้าถึง Google ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
+journal.window.sources.email.gmail.error.network = ตอนนี้เชื่อมต่อกับ Google ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของ journal ของคุณแล้วลองอีกครั้ง
 
 journal.window.sources.email.gmail.error.scope = Google ให้สิทธิ์ต่างจากสิทธิ์ดูอีเมลอย่างเดียว journal ของคุณจึงไม่ได้เก็บข้อมูลการลงชื่อเข้าใช้ ลองอีกครั้งและอนุญาตให้ดูอีเมลอย่างเดียว หรือใช้รหัสผ่านแอป Google ด้านล่าง
 
@@ -4264,7 +4264,7 @@ journal.window.sources.email.gmail.recover.submit = เชื่อมต่อ�
 
 journal.window.sources.email.gmail.sign.in = ลงชื่อเข้าใช้ด้วย Google
 
-journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google...
+journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google…
 
 journal.window.sources.email.gmail.stopped.alert = Google หยุดการลงชื่อเข้าใช้นี้ จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณเปลี่ยนรหัสผ่าน Google นำสิทธิ์เข้าถึงออกใน Google หรือ Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
@@ -4326,7 +4326,7 @@ journal.window.sources.email.imap.row.attention.oauth = ต้องต่ออ
 
 journal.window.sources.email.imap.row.attention.password = เซิร์ฟเวอร์อีเมลไม่ยอมรับรหัสผ่านนี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
-journal.window.sources.email.imap.row.attention.unreachable = ตอนนี้เข้าถึงเซิร์ฟเวอร์อีเมลของคุณไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
+journal.window.sources.email.imap.row.attention.unreachable = ตอนนี้เชื่อมต่อกับเซิร์ฟเวอร์อีเมลของคุณไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
        *[other] ระบบจะย้ายอีเมล { $count } ฉบับจากรอบซิงก์วันที่ { $date } ไปยังถังขยะใน journal ของคุณ ไม่มีอะไรเปลี่ยนแปลงบนเซิร์ฟเวอร์อีเมล ข้อความจะอยู่ในถังขยะจนถูกลบถาวร คุณกู้คืนได้ก่อนถึงตอนนั้น ข้อความที่ลบจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
@@ -4372,11 +4372,11 @@ journal.window.sources.email.oauth.paste.submit = ลงชื่อเข้า
 
 journal.window.sources.email.oauth.paste.summary = เบราว์เซอร์ไม่พากลับมาหรือ? วางที่อยู่สำหรับลงชื่อเข้าใช้
 
-journal.window.sources.email.oauth.scope.disclosure = สิทธิ์ลงชื่อเข้าใช้ของ { $provider } ครอบคลุมการอ่าน ส่ง และจัดการอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ย้าย หรือลบอีเมล journal เชื่อมต่อกับ { $provider } โดยตรง โดยไม่มีอีเมลหรือโทเคนการลงชื่อเข้าใช้ผ่าน sol pbc
+journal.window.sources.email.oauth.scope.disclosure = สิทธิ์ลงชื่อเข้าใช้ของ { $provider } ครอบคลุมการอ่าน ส่ง และจัดการอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ย้าย หรือลบอีเมล journal เชื่อมต่อกับ { $provider } โดยตรง โดยไม่มีอีเมลหรือโทเค็นการลงชื่อเข้าใช้ผ่าน sol pbc
 
 journal.window.sources.email.oauth.signin = ลงชื่อเข้าใช้ด้วย { $provider }
 
-journal.window.sources.email.oauth.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้...
+journal.window.sources.email.oauth.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้…
 
 journal.window.sources.email.oauth.waiting = ลงชื่อเข้าใช้ด้วย { $provider } ในเบราว์เซอร์ให้เสร็จ แล้วกลับมาที่นี่
 
@@ -4400,13 +4400,13 @@ journal.window.sources.email.reason.drafts = ฉบับร่าง
 
 journal.window.sources.email.row.attention.general = ต้องตรวจสอบ Gmail ก่อนจึงจะซิงก์ต่อได้ ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
-journal.window.sources.email.row.attention.imap = Gmail ไม่อนุญาตให้ journal ของคุณอ่าน "จดหมายทั้งหมด" ผ่าน IMAP ตอนนี้ไม่มีข้อความใหม่เข้ามา
+journal.window.sources.email.row.attention.imap = Gmail ไม่อนุญาตให้ journal ของคุณอ่าน "อีเมลทั้งหมด" ผ่าน IMAP ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
 journal.window.sources.email.row.attention.incomplete = การซิงก์อีเมลช่วงหลังไม่เสร็จ journal ของคุณจะลองต่อไป
 
 journal.window.sources.email.row.attention.password = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
-journal.window.sources.email.row.attention.unreachable = ตอนนี้เข้าถึง Gmail ไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
+journal.window.sources.email.row.attention.unreachable = ตอนนี้เชื่อมต่อกับ Gmail ไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
 
 journal.window.sources.email.row.bringing.in = กำลังนำเข้าข้อความ { $done } จาก { $total } ข้อความ
 
@@ -4656,9 +4656,9 @@ journal.window.sources.photos.action.turn.off = ปิดรูปภาพ
 
 journal.window.sources.photos.action.widen = ขยายช่วง
 
-journal.window.sources.photos.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาตให้เข้าถึงได้เต็มที่ในการตั้งค่าบน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาต "การเข้าถึงแบบเต็ม" ในการตั้งค่าบน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.photos.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาตให้เข้าถึงได้เต็มที่ในการตั้งค่าบน iphone หรือ ipad ของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาต "การเข้าถึงแบบเต็ม" ในการตั้งค่าบน iphone หรือ ipad ของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.photos.attention.album = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใดบน { $device } จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
 
@@ -4796,7 +4796,7 @@ journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
        *[other] เว้นไว้ { $count } รายการจากคลังรูปภาพทั้งหมดของคุณ
     }
 
-journal.window.sources.photos.leftout.none.body.faces = ระบบจะเว้นรายการเหล่านี้โดยอัตโนมัติ: วิดีโอ ภาพหน้าจอ รูปที่เกือบซ้ำกัน รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น และรูปที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมายและไม่มีคนที่ journal รู้จักจากการประชุมใกล้ช่วงเวลาของคุณ
+journal.window.sources.photos.leftout.none.body.faces = ระบบจะเว้นรายการเหล่านี้โดยอัตโนมัติ: วิดีโอ ภาพหน้าจอ รูปที่เกือบซ้ำกัน รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น และรูปใกล้ช่วงเวลาของคุณที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมายและไม่มีคนที่ journal รู้จักจากการประชุม
 
 journal.window.sources.photos.leftout.none.body.nofaces = ระบบจะเว้นรายการเหล่านี้โดยอัตโนมัติ: วิดีโอ ภาพหน้าจอ รูปที่เกือบซ้ำกัน รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น และรูปที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมาย
 
@@ -4808,7 +4808,7 @@ journal.window.sources.photos.leftout.note.choose.faces = รูปที่บ�
 
 journal.window.sources.photos.leftout.note.choose.nofaces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้แต่คุณไม่ได้ทำเครื่องหมาย ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง ระบบจะไม่อ่านรูปที่ซ่อนและไม่เก็บเนื้อหารูปที่เว้นไว้
 
-journal.window.sources.photos.leftout.note.steady.faces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมายและไม่มีคนที่ journal รู้จักจากการประชุมใกล้ช่วงเวลาของคุณ ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง รูปที่เว้นไว้เพราะไม่มีประโยชน์: รูปเบลอ รูปที่ถ่ายโดยไม่ตั้งใจ หรือรูปเปล่าที่เว้นไว้ตอนสร้างคำอธิบาย ระบบจะไม่เก็บเนื้อหารูปที่เว้นไว้และจะไม่อ่านรูปที่ซ่อน
+journal.window.sources.photos.leftout.note.steady.faces = รูปที่บันทึกและแชร์: รูปใกล้ช่วงเวลาของคุณที่บันทึกหรือแชร์ไว้ซึ่งคุณไม่ได้ทำเครื่องหมายและไม่มีคนที่ journal รู้จักจากการประชุม ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง รูปที่เว้นไว้เพราะไม่มีประโยชน์: รูปเบลอ รูปที่ถ่ายโดยไม่ตั้งใจ หรือรูปเปล่าที่เว้นไว้ตอนสร้างคำอธิบาย ระบบจะไม่เก็บเนื้อหารูปที่เว้นไว้และจะไม่อ่านรูปที่ซ่อน
 
 journal.window.sources.photos.leftout.note.steady.nofaces = รูปที่บันทึกและแชร์: รูปที่บันทึกหรือแชร์ไว้แต่คุณไม่ได้ทำเครื่องหมาย ภาพหน้าจอ: มีแหล่งข้อมูลของตัวเอง รูปที่เว้นไว้เพราะไม่มีประโยชน์: รูปเบลอ รูปที่ถ่ายโดยไม่ตั้งใจ หรือรูปเปล่าที่เว้นไว้ตอนสร้างคำอธิบาย ระบบจะไม่เก็บเนื้อหารูปที่เว้นไว้และจะไม่อ่านรูปที่ซ่อน
 
@@ -4827,7 +4827,7 @@ journal.window.sources.photos.off.reentry = หากจะเปิดอีก
 journal.window.sources.photos.off.reentry.nodevice = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน iphone หรือ ipad ของคุณ
 
 journal.window.sources.photos.paused.backfill = { $quantity ->
-       *[other] พักหลังตรวจสอบ { $done } จาก { $total } รูป จะไม่นำเข้ารูปเพิ่มจนกว่าคุณจะทำต่อ
+       *[other] พักอยู่ที่ตรวจสอบ { $done } จาก { $total } รูป จะไม่นำเข้ารูปเพิ่มจนกว่าคุณจะทำต่อ
     }
 
 journal.window.sources.photos.paused.heading = พักการซิงก์รูปภาพอยู่
@@ -4911,7 +4911,7 @@ journal.window.sources.photos.row.off.stay = { $quantity ->
 journal.window.sources.photos.row.open = เปิดรูปภาพ
 
 journal.window.sources.photos.row.paused.backfill = { $quantity ->
-       *[other] พักหลังตรวจสอบ { $done } จาก { $total } รูป ตอนนี้จะไม่มีรูปเพิ่ม
+       *[other] พักอยู่ที่ตรวจสอบ { $done } จาก { $total } รูป ตอนนี้จะไม่มีรูปเพิ่ม
     }
 
 journal.window.sources.photos.row.paused.steady = พักอยู่ ไม่มีรูปภาพเข้ามา
@@ -4971,7 +4971,7 @@ journal.window.sources.photos.scan.stat.earliest = รายการเก่�
 journal.window.sources.photos.title = รูปภาพ
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-       *[other] รูปภาพเหล่านี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น ระบบจะย้ายรูปแต่ละรูป ผลการวิเคราะห์ และตำแหน่ง (ถ้ามี) กิจกรรมที่สร้างจากรูปเหล่านี้จะไม่นำรูปมารวมอีก สรุปวันและสัปดาห์ของรูปจะหายจากการค้นหา journal ของคุณจะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก เอนทิตีที่คุณดูแลจะยังอยู่ และสิ่งที่ journal เขียนเกี่ยวกับเอนทิตีเหล่านั้นอาจยังกล่าวถึงรูปเหล่านี้ คลังรูปภาพของคุณจะคงเดิม รูปที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+       *[other] รูปภาพที่เลือกจะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น ระบบจะย้ายรูป ผลการวิเคราะห์ และตำแหน่ง (ถ้ามี) กิจกรรมที่สร้างจากรูปที่เลือกจะไม่นำรูปมารวมอีก สรุปวันและสัปดาห์ของรูปจะหายจากการค้นหา journal ของคุณจะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก เอนทิตีที่คุณดูแลจะยังอยู่ และสิ่งที่ journal เขียนเกี่ยวกับเอนทิตีเหล่านั้นอาจยังกล่าวถึงรูปที่เลือก คลังรูปภาพของคุณจะคงเดิม รูปที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
     }
 
 journal.window.sources.photos.trash.modal.confirm = ย้ายไปถังขยะ
@@ -5162,7 +5162,7 @@ journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check
 
 journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ขั้นตอนการประมวลผลล้มเหลวซ้ำ ลองอีกครั้ง
 
-journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ขาดการตั้งค่าหนึ่งรายการ ตรวจสอบการตั้งค่าครั้งแรกของ journal ของคุณ
+journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ขาดการตั้งค่าหนึ่งรายการ ตรวจสอบการตั้งค่าของ journal ของคุณ
 
 journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ยังไม่ได้เปิดใช้ confidential processing สำหรับ journal นี้ เปิดหน้าการคิดเพื่อดูเหตุผล
 
@@ -5182,11 +5182,11 @@ journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thin
 
 journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = ผู้ให้บริการ AI ปฏิเสธคำขอ การลองอีกครั้งจะไม่ช่วย ควรรายงานข้อบกพร่องนี้
 
-journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = เข้าถึงผู้ให้บริการ AI ไม่ได้ ลองอีกครั้ง
+journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = เชื่อมต่อกับผู้ให้บริการ AI ไม่ได้ ลองอีกครั้ง
 
 journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ใช้บัญชี ChatGPT นี้สำหรับการคิดไม่ได้ เลือกผู้ให้บริการอื่นในหน้าการคิด
 
-journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = เนื้อหาที่เหลือของวันนี้ยังเกินขนาดที่โมเดลบนเครื่องรับได้แม้ตัดทอนแล้ว ระบบจะลองต่อไป
+journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = เนื้อหาที่เหลือของวันนั้นยังเกินขนาดที่โมเดลบนเครื่องรับได้แม้ตัดทอนแล้ว ระบบจะลองต่อไป
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = รอลองใหม่โดยอัตโนมัติ ตอนนี้คุณยังไม่ต้องทำอะไร
 
