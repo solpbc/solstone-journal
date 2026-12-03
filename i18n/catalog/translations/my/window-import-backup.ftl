@@ -3095,7 +3095,7 @@ journal.window.import.stage.names.writing.writing.to.journal = ဂျာနယ�
 
 journal.window.import.status.completed = ပြီးပြီ
 
-journal.window.import.status.conflict.already.imported = ဒီဖိုင်ကို ထည့်သွင်းထားပြီးဖြစ်သည်။ အစိတ်အပိုင်းတစ်ခု ဖျက်ထားလျှင် အမှိုက်ပုံးမှ ပြန်လည်ရယူပါ။ သို့မဟုတ် ထည့်သွင်းမှုတစ်ခုလုံး ဖျက်ပြီး ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+journal.window.import.status.conflict.already.imported = ဤဖိုင်ကို ထည့်သွင်းထားပြီးဖြစ်သည်။ အစိတ်အပိုင်းတစ်ခု ဖျက်ထားလျှင် အမှိုက်ပုံးမှ ပြန်လည်ရယူပါ။ သို့မဟုတ် ထည့်သွင်းမှုတစ်ခုလုံး ဖျက်ပြီး ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
 
 journal.window.import.status.conflict.already.started = ဤထည့်သွင်းမှု စတင်ပြီးဖြစ်သည်။ ထည့်သွင်းမှုများတွင် ပြီးစီးမှုအခြေအနေကို စစ်ပါ။
 
@@ -3121,9 +3121,9 @@ journal.window.import.status.stage.execution = လုပ်ဆောင်မှ
 
 journal.window.import.status.stage.finalization = အပြီးသတ်ခြင်း
 
-journal.window.import.status.stage.interrupted = ကြားမှာ ရပ်သွားသည်
+journal.window.import.status.stage.interrupted = ကြားတွင် ရပ်သွားသည်
 
-journal.window.import.status.stage.publication = ထုတ်ပြမှု
+journal.window.import.status.stage.publication = ထုတ်ပြန်မှု
 
 journal.window.import.status.stage.storage = သိုလှောင်မှု
 
@@ -3279,7 +3279,7 @@ journal.window.import.strings.staging.staging = ကြိုတင်ပြင�
 
 journal.window.import.strings.start.import.start.import = ထည့်သွင်းခြင်း စတင်
 
-journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import = ထည့်သွင်းမှု စ မစကို အတည်မပြုနိုင်ပါ။ တခြားဘာမှ မလုပ်မီ အခြေအနေကို စစ်ပါ။
+journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import = ထည့်သွင်းမှု စ မစကို အတည်မပြုနိုင်ပါ။ အခြားဘာမှ မလုပ်မီ အခြေအနေကို စစ်ပါ။
 
 journal.window.import.strings.start.unknown.detail.this.file.is.saved.but.its = ဖိုင်ကို သိမ်းထားသည်။ ထည့်သွင်းမှု စ မစကို မှတ်တမ်းက အတည်မပြုပါ။
 
@@ -3287,7 +3287,7 @@ journal.window.import.strings.start.unknown.start.status.unknown = စတင်�
 
 journal.window.import.strings.starting.starting = စတင်နေသည်…
 
-journal.window.import.strings.status.failed.couldn.t.load.the.import.s = ထည့်သွင်းမှု အခြေအနေကို ဖွင့်မရပါ။ ထပ်စစ်ပါ။
+journal.window.import.strings.status.failed.couldn.t.load.the.import.s = ထည့်သွင်းမှု အခြေအနေကို ဖွင့်မရပါ။ ပြန်စစ်ပါ။
 
 journal.window.import.strings.status.status = အခြေအနေ
 
@@ -3335,7 +3335,7 @@ journal.window.import.transfer.discard.body.empty = ဤအပ်လုဒ်က�
 
 journal.window.import.transfer.discard.body.generic = ဂျာနယ်သို့ တင်ထားပြီးသည့် { $sent } ကို စွန့်ပစ်မည်။ အပ်လုဒ်ကို အစမှ ပြန်တင်ရမည်။ စက်ပေါ်တွင် ဘာမှ မပြောင်းပါ။
 
-journal.window.import.transfer.discard.keep.paused = အပ်လုဒ်ကို ခေတ္တရပ်ထား
+journal.window.import.transfer.discard.keep.paused = ခေတ္တရပ်ထားသည့် အပ်လုဒ်ကို ဆက်သိမ်းထား
 
 journal.window.import.transfer.discard.keep.uploading = အပ်လုဒ် ဆက်တင်
 
@@ -3345,7 +3345,7 @@ journal.window.import.transfer.error.expired = မပြီးသေးသည့
 
 journal.window.import.transfer.error.integrity = ဖိုင် အပြည့်အစုံ မရောက်ခဲ့ပါ။ ပြန်ပို့ကြည့်ပါ။
 
-journal.window.import.transfer.error.no.space = { $total } ရှိသည့် ဖိုင်အတွက် ယခု နေရာမလောက်ပါ။ ဂျာနယ်ရှိရာမှာ နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် မပြီးသေးသည့် ထည့်သွင်းမှုများ ပယ်ဖျက်ပြီး ထပ်စမ်းပါ။
+journal.window.import.transfer.error.no.space = { $total } ရှိသည့် ဖိုင်အတွက် ယခု နေရာမလောက်ပါ။ ဂျာနယ်ရှိရာတွင် နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် မပြီးသေးသည့် ထည့်သွင်းမှုများ ပယ်ဖျက်ပြီး ထပ်စမ်းပါ။
 
 journal.window.import.transfer.paused.device.detail = { $filename } · { $total } အနက် { $sent } · { $device } မှ ပြန်ပို့လျှင် ဤနေရာမှ ဆက်မည်
 
@@ -3433,7 +3433,7 @@ journal.window.import.visible.text.folder.saved.but.import.setup.could = ဖိ�
 
 journal.window.import.visible.text.import.id = ထည့်သွင်းမှု ID —
 
-journal.window.import.visible.text.leave.this.empty.to.use.recording = အသံဖိုင်အမည်များကို သုံးရန် ဤအကွက်ကို ချန်ထားပါ။ ဖိုင်စာရင်းနှင့် အသံဖိုင်များ ရွေးထားသည့် ဖိုင်တွဲထဲမှာ အတူရှိရမည်။ ဖိုင်စာရင်းတွင် သီးသန့်အချိန် သတ်မှတ်နိုင်သည်။
+journal.window.import.visible.text.leave.this.empty.to.use.recording = အသံဖိုင်အမည်များကို သုံးရန် ဤအကွက်ကို ချန်ထားပါ။ ဖိုင်စာရင်းနှင့် အသံဖိုင်များ ရွေးထားသည့် ဖိုင်တွဲထဲတွင် အတူရှိရမည်။ ဖိုင်စာရင်းတွင် သီးသန့်အချိန် သတ်မှတ်နိုင်သည်။
 
 journal.window.import.visible.text.loading = ဖွင့်နေသည်…
 
@@ -3495,7 +3495,7 @@ journal.window.import.visible.text.this.pdf.uses.its.own.dates = ဤ { $slot1 } 
 
 journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = ဤဂျာနယ်မှ မိတ္တူထုတ်ယူရန် ထုတ်ယူရာ စာမျက်နှာတွင် ပြင်ဆင်ပါ။
 
-journal.window.import.visible.text.turn.this.on.if.you.want = ဤထည့်သွင်းမှုနှင့် နောက်ပိုင်း ဤအမျိုးအစား ထည့်သွင်းမှုများအတွက် အကျုံးဝင်သည်။ ပိတ်ထားလျှင် အပ်လုဒ်တင်ထားသည့် မိတ္တူများကို ဖတ်ပြီးနောက် ဂျာနယ်မှ ဖယ်ရှားမည်။ အရင် ထည့်သွင်းမှုများ ယခင်အတိုင်း ရှိမည်။
+journal.window.import.visible.text.turn.this.on.if.you.want = ဤထည့်သွင်းမှုနှင့် နောက်ပိုင်း ဤအမျိုးအစား ထည့်သွင်းမှုများအတွက် အကျုံးဝင်သည်။ ပိတ်ထားလျှင် အပ်လုဒ်တင်ထားသည့် မိတ္တူများကို ဖတ်ပြီးနောက် ဂျာနယ်မှ ဖယ်ရှားမည်။ ယခင် ထည့်သွင်းမှုများ ယခင်အတိုင်း ရှိမည်။
 
 journal.window.import.visible.text.unconfirmed = အတည်မပြုရသေးပါ
 
@@ -3525,7 +3525,7 @@ journal.window.import.window.explanation.thinking.progress.is.unavailable = စ�
 
 journal.window.ingest.notice.app.newer = ထိုစက်ရှိ solstone အက်ပ်က ဂျာနယ်ထက် ပိုသစ်သည်။ ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.ingest.notice.app.older = ထိုစက်ရှိ solstone အက်ပ်က ဂျာနယ်အတွက် ဟောင်းလွန်းသည်။ ထိုစက်မှာ solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
+journal.window.ingest.notice.app.older = ထိုစက်ရှိ solstone အက်ပ်က ဂျာနယ်အတွက် ဟောင်းလွန်းသည်။ ထိုစက်တွင် solstone အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။
 
 journal.window.ingest.notice.cleared.named = ဂျာနယ်က { $device_name } မှ အပ်လုဒ်များကို ပြန်လက်ခံနေသည်
 
@@ -3539,7 +3539,7 @@ journal.window.ingest.notice.tmux.newer = ထိုစက်ရှိ tmux အ�
 
 journal.window.ingest.notice.tmux.older = ထိုစက်ရှိ tmux အတွက် solstone က ဂျာနယ်အတွက် ဟောင်းလွန်းသည်။ tmux အတွက် solstone ကို အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.link.absent = ဂျာနယ်ထဲမှာ မရှိပါ။
+journal.window.link.absent = ဂျာနယ်ထဲတွင် မရှိပါ။
 
 journal.window.link.back = ← နောက်သို့
 
@@ -3557,10 +3557,10 @@ journal.window.link.unsupported = ဤရင်းမြစ် အမျိုး
 
 journal.window.link.wrong.journal.detail = အခြားဂျာနယ်အတွက် ဖြစ်နိုင်သည်၊ သို့မဟုတ် လင့်ခ် ပြောင်းသွားနိုင်သည်။
 
-journal.window.link.wrong.journal.heading = ဤလင့်ခ်ကို ဒီမှာ ဖွင့်မရပါ။
+journal.window.link.wrong.journal.heading = ဤလင့်ခ်ကို ဤနေရာတွင် ဖွင့်မရပါ။
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ မပြပါ။ သက်ဆိုင်ရာ ဂျာနယ် အပိုင်းများတွင် ကဏ္ဍမရှိပါ။
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ သက်ဆိုင်ရာ ဂျာနယ် အပိုင်းများတွင် ကဏ္ဍမရှိပါ။
 }
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
@@ -3570,7 +3570,7 @@ journal.window.stored.body.summary.activities.refreshed = { $quantity ->
 journal.window.stored.body.summary.activities.refused = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ည သို့မဟုတ် သတိပဋ္ဌာန် လေ့ကျင့်မှုအချို့ကို { $facets } အောက်တွင် မပြနိုင်ခဲ့ပါ။ နောက်ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်။
 
 journal.window.stored.body.summary.activities.shown = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို သက်ဆိုင်ရာရက်များမှာ ယခု ပြသည်။
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိပဋ္ဌာန် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို သက်ဆိုင်ရာရက်များတွင် ယခု ပြသည်။
 }
 
 journal.window.stored.body.summary.counts.base = { $written } ရေးပြီး၊ { $unchanged } မပြောင်းပါ၊ { $unreadable } ကို ဖတ်မရ၍ မပြောင်းခဲ့ပါ။
@@ -3595,13 +3595,13 @@ journal.window.stored.body.summary.facet.none = ဤထည့်သွင်း�
 
 journal.window.stored.body.summary.facets.another = အခြားကဏ္ဍ
 
-journal.window.stored.body.summary.facets.earlier.only = အရင်က သိမ်းထားသည့်နေရာ
+journal.window.stored.body.summary.facets.earlier.only = ယခင်က သိမ်းထားသည့်နေရာ
 
 journal.window.stored.body.summary.facets.many = { $rest } နှင့် { $last } ကဏ္ဍများ
 
 journal.window.stored.body.summary.facets.one = { $facet } ကဏ္ဍ
 
-journal.window.stored.body.summary.facets.with.earlier = { $named } နှင့် အရင်က သိမ်းထားသည့်နေရာ
+journal.window.stored.body.summary.facets.with.earlier = { $named } နှင့် ယခင်က သိမ်းထားသည့်နေရာ
 
 journal.window.stored.body.summary.heading = # { $source } ထည့်သွင်းမှု
 
@@ -3609,24 +3609,24 @@ journal.window.stored.body.summary.held.back.reading = { $quantity ->
     *[other] တိုင်းတာချက် { $count } ခု ထည့်ရမည့် ဂျာနယ် အပိုင်းကို ဖတ်မရ၍ မထည့်ခဲ့ပါ။
 }
 
-journal.window.stored.body.summary.hole.converging = - { $endpoint }၊ { $place }: Oura မှာ ပြောင်းထား၍ ဂျာနယ်က အချိန်အသစ်သို့ အပြီးမရွှေ့ရသေးပါ။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် အပြီးရွှေ့မည်
+journal.window.stored.body.summary.hole.converging = - { $endpoint }၊ { $place }: Oura တွင် ပြောင်းထား၍ ဂျာနယ်က အချိန်အသစ်သို့ အပြီးမရွှေ့ရသေးပါ။ ဤရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် အပြီးရွှေ့မည်
 
 journal.window.stored.body.summary.hole.deferred = - { $endpoint }၊ { $place }: Oura က သန်းခေါင်ချိန် တစ်ဖက်သို့ ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် အချိန်ကို ဆက်သုံးသည်
 
-journal.window.stored.body.summary.hole.held.back = - { $endpoint }၊ { $place }: မထည့်ရသေးပါ။ ဖတ်မရခဲ့သည့် ဂျာနယ် အပိုင်းတွင် ရှိပြီးသား ဖြစ်နိုင်သည်။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
+journal.window.stored.body.summary.hole.held.back = - { $endpoint }၊ { $place }: မထည့်ရသေးပါ။ ဖတ်မရခဲ့သည့် ဂျာနယ် အပိုင်းတွင် ရှိပြီးသား ဖြစ်နိုင်သည်။ ဤရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
 
-journal.window.stored.body.summary.hole.moved.far = - { $endpoint }၊ { $place }: Oura က တစ်ရက်ထက်ပို ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် နေရာမှာပဲ ဆက်ထားသည်
+journal.window.stored.body.summary.hole.moved.far = - { $endpoint }၊ { $place }: Oura က တစ်ရက်ထက်ပို ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် နေရာတွင်သာ ဆက်ထားသည်
 
-journal.window.stored.body.summary.hole.record.refused = - { $endpoint }၊ { $place }: သက်ဆိုင်သည့်ရက်တွင် မပြနိုင်ခဲ့ပါ။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
+journal.window.stored.body.summary.hole.record.refused = - { $endpoint }၊ { $place }: သက်ဆိုင်သည့်ရက်တွင် မပြနိုင်ခဲ့ပါ။ ဤရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }၊ { $place }: ထည့်ရမည့် ဂျာနယ် အပိုင်းကို ဖတ်မရပါ။ ဒီရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }၊ { $place }: ထည့်ရမည့် ဂျာနယ် အပိုင်းကို ဖတ်မရပါ။ ဤရက်ကို ထပ်တောင်းသည့် ထည့်သွင်းမှုတွင် ထပ်စမ်းမည်
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
     *[other] ဖျောက်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းနှင့် အချက်အလက် { $count } ခု ပေါင်းသွား၍ ၎င်းတို့ကိုပါ ဖျောက်ထားသည်။
 }
 
 journal.window.stored.body.summary.kept.facet = { $quantity ->
-    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုတွင် ယခင်ထည့်သွင်းမှုမှ ကဏ္ဍရှိပြီးသားဖြစ်၍ ဤထည့်သွင်းမှုမှ အချက်အလက်ကို ထိုကဏ္ဍအောက်မှာလည်း ဖတ်နိုင်သည်။
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုတွင် ယခင်ထည့်သွင်းမှုမှ ကဏ္ဍရှိပြီးသားဖြစ်၍ ဤထည့်သွင်းမှုမှ အချက်အလက်ကို ထိုကဏ္ဍအောက်တွင်လည်း ဖတ်နိုင်သည်။
 }
 
 journal.window.stored.body.summary.kept.unfiled = ယခင်ထည့်သွင်းချက်အချို့မှာ ကဏ္ဍ မရှိသေးပါ။ ဂျာနယ်တစ်ခုလုံး ဖတ်ခွင့်ရှိသည့် အေးဂျင့်ကသာ ၎င်းတို့ကို ဖတ်နိုင်သည်။
@@ -3636,19 +3636,19 @@ journal.window.stored.body.summary.listed.moved = { $quantity ->
 }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
-    *[other] စာရင်းထဲက ဘာမှ မရွှေ့ခဲ့ပါ။ အချက်အလက် { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က တစ်ခုမျှ ပြမထားပါ။
+    *[other] စာရင်းထဲမှ ဘာမှ မရွှေ့ခဲ့ပါ။ အချက်အလက် { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး ယခင်က တစ်ခုမျှ ပြမထားပါ။
 }
 
 journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
-    *[other] စာရင်းထဲက ဘာမှ မရွှေ့ခဲ့ပါ။ အချက်အလက် { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က { $shown } ဟု ပြခဲ့သည်။
+    *[other] စာရင်းထဲမှ ဘာမှ မရွှေ့ခဲ့ပါ။ အချက်အလက် { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး ယခင်က { $shown } ဟု ပြခဲ့သည်။
 }
 
 journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
-    *[other] စာရင်းထဲက ကျန်အချက်အလက်များက ယခင်နေရာမှာပဲ ရှိသည်။ စုစုပေါင်း { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က တစ်ခုမျှ ပြမထားပါ။
+    *[other] စာရင်းထဲမှ ကျန်အချက်အလက်များက ယခင်နေရာတွင်သာ ရှိသည်။ စုစုပေါင်း { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး ယခင်က တစ်ခုမျှ ပြမထားပါ။
 }
 
 journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
-    *[other] စာရင်းထဲက ကျန်အချက်အလက်များက ယခင်နေရာမှာပဲ ရှိသည်။ စုစုပေါင်း { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး အရင်က { $shown } ဟု ပြခဲ့သည်။
+    *[other] စာရင်းထဲမှ ကျန်အချက်အလက်များက ယခင်နေရာတွင်သာ ရှိသည်။ စုစုပေါင်း { $count } ခု ရွှေ့ရမည်ဖြစ်ပြီး ယခင်က { $shown } ဟု ပြခဲ့သည်။
 }
 
 journal.window.stored.body.summary.metric.daily.activity = နေ့စဉ် လှုပ်ရှားမှု
@@ -3686,7 +3686,7 @@ journal.window.stored.body.summary.moved = { $quantity ->
 }
 
 journal.window.stored.body.summary.moved.far = { $quantity ->
-    *[other] { $source } က ထည့်သွင်းချက် { $count } ခုကို တစ်ရက်ထက်ပို ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် နေရာမှာပဲ ဆက်ထားသည်။
+    *[other] { $source } က ထည့်သွင်းချက် { $count } ခုကို တစ်ရက်ထက်ပို ရွှေ့ခဲ့သည်။ ဂျာနယ်က ပထမ သိမ်းခဲ့သည့် နေရာတွင်သာ ဆက်ထားသည်။
 }
 
 journal.window.stored.body.summary.oura.days.heartrate = { $from } မှ { $to } အထိ
@@ -3721,18 +3721,18 @@ journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: လ�
 
 journal.window.stored.body.summary.oura.through.day = Oura ရက် { $day }
 
-journal.window.stored.body.summary.overlapping.nights = ဤထည့်သွင်းမှုထဲက Oura ၏ ညမှတ်တမ်း { $count } ခုသည် အခြားညနှင့် အချိန်ထပ်နေသည်။ တစ်ခုစီကို Oura ပေးသည့်အတိုင်း သိမ်းထားသည်။ ပြောင်းသွားသည့်ညကို Oura က အသစ်တစ်ခုအဖြစ် မှတ်ထားလျှင် နှစ်ညလုံး ပေါ်မည်။
+journal.window.stored.body.summary.overlapping.nights = ဤထည့်သွင်းမှုထဲမှ Oura ၏ ညမှတ်တမ်း { $count } ခုသည် အခြားညနှင့် အချိန်ထပ်နေသည်။ တစ်ခုစီကို Oura ပေးသည့်အတိုင်း သိမ်းထားသည်။ ပြောင်းသွားသည့်ညကို Oura က အသစ်တစ်ခုအဖြစ် မှတ်ထားလျှင် နှစ်ညလုံး ပေါ်မည်။
 
 journal.window.stored.body.summary.placed.zone = { $zone } ဖြင့် ရက်နှင့် အချိန်များကို သတ်မှတ်ထားသည်။
 
 journal.window.stored.body.summary.refiled = { $quantity ->
-    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုမှာ အချက်အလက် ရှိပြီးသားဖြစ်သည်။ ယခု ထိုအချက်အလက်ကို ယခင်ကဏ္ဍအစား ဤကဏ္ဍမှာ သိမ်းထားသည်။
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုတွင် အချက်အလက် ရှိပြီးသားဖြစ်သည်။ ယခု ထိုအချက်အလက်ကို ယခင်ကဏ္ဍအစား ဤကဏ္ဍတွင် သိမ်းထားသည်။
 }
 
 journal.window.stored.body.summary.replaced = ဤထည့်သွင်းမှု မပြီးမီ နောက်ထည့်သွင်းမှုတစ်ခုက အစားထိုးခဲ့သည်။
 
 journal.window.stored.body.summary.retained.revisions = { $quantity ->
-    *[other] အပ်ဒိတ်လုပ်ထားသည့် ထည့်သွင်းချက် { $count } ခုကို ယခင်အတိုင်း { $facets } အောက်မှာ ဆက်သိမ်းထားသည်။
+    *[other] အပ်ဒိတ်လုပ်ထားသည့် ထည့်သွင်းချက် { $count } ခုကို ယခင်အတိုင်း { $facets } အောက်တွင် ဆက်သိမ်းထားသည်။
 }
 
 journal.window.stored.body.summary.section.couldnt.be.read = ## ဖတ်မရခဲ့ပါ
@@ -3814,11 +3814,11 @@ journal.window.stored.body.summary.strava.kept.filed = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားပြီးဖြစ်၍ ယခင်နေရာမှာပဲ ဆက်ထားသည်။
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားပြီးဖြစ်၍ ယခင်နေရာတွင်သာ ဆက်ထားသည်။
 }
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်နေရာမှာပဲ ဆက်ထားသည်။ သက်ဆိုင်ရာ နေ့၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားသည်များကို ဂျာနယ်က မဖတ်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို ယခင်နေရာတွင်သာ ဆက်ထားသည်။ သက်ဆိုင်ရာ နေ့၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ပြထားသည်များကို ဂျာနယ်က မဖတ်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
 }
 
 journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
@@ -3826,11 +3826,11 @@ journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
-    *[other] သိမ်းထားပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်းများကို မရွှေ့ခဲ့ပါ။ { $count } ကြိမ် ရွှေ့မည်ဖြစ်သော်လည်း အရင်က တစ်ခုမျှ ပြမထားပါ။
+    *[other] သိမ်းထားပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်းများကို မရွှေ့ခဲ့ပါ။ { $count } ကြိမ် ရွှေ့မည်ဖြစ်သော်လည်း ယခင်က တစ်ခုမျှ ပြမထားပါ။
 }
 
 journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
-    *[other] သိမ်းထားပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်းများကို မရွှေ့ခဲ့ပါ။ { $count } ကြိမ် ရွှေ့မည်ဖြစ်ပြီး အရင်က { $shown } ဟု ပြခဲ့သည်။
+    *[other] သိမ်းထားပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်းများကို မရွှေ့ခဲ့ပါ။ { $count } ကြိမ် ရွှေ့မည်ဖြစ်ပြီး ယခင်က { $shown } ဟု ပြခဲ့သည်။
 }
 
 journal.window.stored.body.summary.strava.names.cached = { $quantity ->
@@ -3858,10 +3858,10 @@ journal.window.stored.body.summary.strava.names.read = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို မဖတ်ခဲ့ပါ။ အသံပိတ်ထားသည့် သို့မဟုတ် မရှိတော့သည့် ကဏ္ဍမှာ သိမ်းထားသည်။ ထိုကဏ္ဍ ပြန်ဖွင့်လျှင် သို့မဟုတ် အခြားကဏ္ဍသို့ ထည့်သွင်းလျှင် ဖတ်မည်။
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို မဖတ်ခဲ့ပါ။ အသံပိတ်ထားသည့် သို့မဟုတ် မရှိတော့သည့် ကဏ္ဍတွင် သိမ်းထားသည်။ ထိုကဏ္ဍ ပြန်ဖွင့်လျှင် သို့မဟုတ် အခြားကဏ္ဍသို့ ထည့်သွင်းလျှင် ဖတ်မည်။
 }
 
-journal.window.stored.body.summary.strava.names.store.unavailable = ကိုယ်လက်လေ့ကျင့်ခန်းများမှ မှတ်သားခဲ့သည်များကို ဂျာနယ်က ဖွင့်ခြင်း သို့မဟုတ် သိမ်းခြင်း မလုပ်နိုင်ခဲ့ပါ။ ထိုထဲက လူများ၊ ကိရိယာများ အားလုံးကို ဤတစ်ကြိမ်တွင် မဖတ်နိုင်ခဲ့ပါ သို့မဟုတ် မထည့်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+journal.window.stored.body.summary.strava.names.store.unavailable = ကိုယ်လက်လေ့ကျင့်ခန်းများမှ မှတ်သားခဲ့သည်များကို ဂျာနယ်က ဖွင့်ခြင်း သို့မဟုတ် သိမ်းခြင်း မလုပ်နိုင်ခဲ့ပါ။ ထိုထဲမှ လူများ၊ ကိရိယာများ အားလုံးကို ဤတစ်ကြိမ်တွင် မဖတ်နိုင်ခဲ့ပါ သို့မဟုတ် မထည့်နိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
 
 journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
     *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်၏ စာသားကို ဤတစ်ကြိမ် မဖတ်ခဲ့ပါ။ ထိုစာသားကို ဖတ်ခွင့်ရှိသည့် စဉ်းစားမှုကို မပြင်ဆင်ရသေးပါ။ ပြင်ဆင်ပြီး ထပ်ထည့်သွင်းလျှင် ဖတ်မည်။
@@ -3884,10 +3884,10 @@ journal.window.stored.body.summary.strava.names.waiting.window = { $quantity ->
 }
 
 journal.window.stored.body.summary.strava.records.no.facet = { $quantity ->
-    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်တွင် ကဏ္ဍမရှိ၍ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ မပြပါ။
+    *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်တွင် ကဏ္ဍမရှိ၍ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။
 }
 
-journal.window.stored.body.summary.strava.records.refused = ဒီတစ်ကြိမ်တွင် ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ မပြနိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
+journal.window.stored.body.summary.strava.records.refused = ဤတစ်ကြိမ်တွင် ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြနိုင်ခဲ့ပါ။ ထပ်ထည့်သွင်းလျှင် ထပ်စမ်းမည်။
 
 journal.window.stored.body.summary.strava.records.written = { $quantity ->
     *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို သက်ဆိုင်ရာရက်၏ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် အသစ် ပြထားသည်။
@@ -3908,11 +3908,11 @@ journal.window.stored.body.summary.strava.updated.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.took.facet = { $quantity ->
-    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုက Oura ရွှေ့ထည့်လိုက်သည့် ထည့်သွင်းချက်၏ ကဏ္ဍကို အသီးသီး ရရှိခဲ့သည်။ ထိုအပိုင်းများထဲက အချက်အလက်ကို ထိုကဏ္ဍအောက်တွင် ဖတ်နိုင်သည်။
+    *[other] ဂျာနယ်၏ အပိုင်း { $count } ခုက Oura ရွှေ့ထည့်လိုက်သည့် ထည့်သွင်းချက်၏ ကဏ္ဍကို အသီးသီး ရရှိခဲ့သည်။ ထိုအပိုင်းများထဲမှ အချက်အလက်ကို ထိုကဏ္ဍအောက်တွင် ဖတ်နိုင်သည်။
 }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-    *[other] - { $endpoint }: { $count } ခု မထည့်ခဲ့ပါ။ { $days } မှ ဖျက်ထားသည့် အချက်အလက်တွင် ပါခဲ့သလားကို ဂျာနယ်က မသိနိုင်ပါ
+    *[other] - { $endpoint }: { $count } ခု မထည့်ခဲ့ပါ။ { $days } မှ ဖျက်ထားသည့် အချက်အလက်တွင် ပါခဲ့ခြင်းရှိမရှိကို ဂျာနယ်က မသိနိုင်ပါ
 }
 
 journal.window.stored.body.summary.windows.count = { $quantity ->
@@ -4057,7 +4057,7 @@ journal.window.stored.evernote.attachment.unmatched = ပူးတွဲဖိ�
 
 journal.window.stored.evernote.author = ရေးသူ: { $author }
 
-journal.window.stored.evernote.encrypted = ဤမှတ်စု၏ အပိုင်းတစ်ခုကို Evernote မှာ ကုဒ်ဝှက်ထားသည်။ ထိုအပိုင်းကို မထည့်ခဲ့ပါ။
+journal.window.stored.evernote.encrypted = ဤမှတ်စု၏ အပိုင်းတစ်ခုကို Evernote တွင် ကုဒ်ဝှက်ထားသည်။ ထိုအပိုင်းကို မထည့်ခဲ့ပါ။
 
 journal.window.stored.evernote.tags = အမှတ်တပ်စာများ: { $tags }
 
