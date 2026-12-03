@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): receive failed.",
-  "context": "Journal social memory command (development builds): receive failed.",
+  "description": "Journal social memory command: receive failed.",
+  "context": "Journal social memory command: receive failed.",
   "bundles": [
     "journal-cli"
   ],

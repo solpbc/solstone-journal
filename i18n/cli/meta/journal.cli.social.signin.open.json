@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): signin open.",
-  "context": "Journal social memory command (development builds): signin open.",
+  "description": "Journal social memory command: signin open.",
+  "context": "Journal social memory command: signin open.",
   "bundles": [
     "journal-cli"
   ],

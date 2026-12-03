@@ -13,7 +13,8 @@ publish = false
 workspace = true
 
 [features]
-# The development-build command and rehearsal rig. No shipped build enables it.
+# The `__social` command and the sharing screens' sign-in, sharing and sync.
+# Shipped journals enable it through solstone-core's `social-memory-dev`.
 dev-command = [
     "dep:blake3",
     "dep:bs58",
@@ -21,11 +22,14 @@ dev-command = [
     "dep:hmac",
     "dep:image",
     "dep:p256",
-    "dep:rustls",
     "dep:solstone-core-cli-copy",
     "dep:solstone-core-system",
     "dep:solstone-core-window-catalog",
 ]
+# The rehearsal rig transport, selected by `SOLSTONE_SOCIAL_RIG`. For local
+# rehearsals only; no shipped feature list names it, so shipped journals
+# read no rig variable.
+rig = ["dev-command", "dep:rustls"]
 
 [dependencies]
 image = { workspace = true, optional = true }

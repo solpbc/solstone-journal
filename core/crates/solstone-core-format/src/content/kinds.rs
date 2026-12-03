@@ -689,7 +689,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shared_memories_are_opt_in_only_in_development_builds() {
+    fn shared_memories_are_opt_in_only_in_builds_with_social_memory() {
         let enabled = cfg!(feature = "social-memory-dev");
         assert_eq!(permission_words().any(|word| word == "shared"), enabled);
         assert_eq!(

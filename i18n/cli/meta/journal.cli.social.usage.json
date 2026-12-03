@@ -1,12 +1,12 @@
 {
-  "description": "Journal social memory command (development builds): usage.",
-  "context": "Journal social memory command (development builds): usage.",
+  "description": "Journal social memory command: usage.",
+  "context": "Journal social memory command: usage.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "fb51ec73e632679dd9e57f640d5ab2181912147986ebd1d37e211027a32a1513",
+  "source_revision": "b02ec02110689aae5b5314387a90deb96b4197264ac5a729808c78da58eab5f6",
   "max_length": 364,
   "risk": "routine",
   "auto_merge": true,

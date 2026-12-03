@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): status spaces.",
-  "context": "Journal social memory command (development builds): status spaces.",
+  "description": "Journal social memory command: status spaces.",
+  "context": "Journal social memory command: status spaces.",
   "bundles": [
     "journal-cli"
   ],

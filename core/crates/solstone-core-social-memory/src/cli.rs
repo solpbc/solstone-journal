@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! The development-build command: sign in to the owner's atproto account
-//! with the loopback client, share an activity into a space on that account,
-//! keep shared copies in step, follow a space someone shared, and bring what
-//! it holds into this journal.
+//! The `__social` command: sign in to the owner's atproto account with the
+//! loopback client, share an activity into a space on that account, keep
+//! shared copies in step, follow a space someone shared, and bring what it
+//! holds into this journal. The sharing screens' sign-in lives here too.
 //!
-//! Compiled only into development builds. With `SOLSTONE_SOCIAL_RIG` naming
-//! a rig file, every request goes to that rehearsal rig and nowhere else.
+//! Compiled into every build with `dev-command`, shipped journals included.
+//! A rehearsal build also needs the `rig` feature (solstone-core's
+//! `social-memory-rig`): with it, `SOLSTONE_SOCIAL_RIG` naming a rig file
+//! sends every request to that rig and nowhere else. Without it the variable
+//! is never read, and requests go to the owner's real hosts.
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -40,6 +43,7 @@ use solstone_core_oauth::store::{
 
 use crate::dns::SystemHandleDns;
 use crate::record::ActivityRef;
+#[cfg(feature = "rig")]
 use crate::rig::{RigConfig, RigDns, RigHttp};
 use crate::sign_in_scope;
 use crate::space::{Session, add_readers, create_space, space_authority};
@@ -53,6 +57,7 @@ const CALLBACK_PATH: &str = "/callback";
 const SIGN_IN_WAIT: Duration = Duration::from_secs(600);
 
 /// The environment variable naming a rehearsal rig file.
+#[cfg(feature = "rig")]
 pub const RIG_ENV: &str = "SOLSTONE_SOCIAL_RIG";
 
 const EXIT_USAGE: i32 = 64;
@@ -75,41 +80,49 @@ pub(crate) struct Net {
 impl Net {
     #[cfg(test)]
     pub(crate) fn for_test(http: Arc<dyn OAuthHttpClient>) -> Self {
+        /// No TXT records anywhere, so handles resolve by the well-known file.
+        struct NoTxt;
+        impl HandleDns for NoTxt {
+            fn txt(&self, _name: &str) -> Option<Vec<String>> {
+                Some(Vec::new())
+            }
+        }
         Self {
             http,
-            dns: Box::new(RigDns),
+            dns: Box::new(NoTxt),
             plc: "https://plc.test".into(),
             entryway: "https://auth.test".into(),
             rig_mode: true,
         }
     }
 
+    /// The owner's real hosts; with the `rig` feature, the rehearsal rig
+    /// `SOLSTONE_SOCIAL_RIG` names instead, when it is set.
     pub(crate) fn from_env() -> Result<Self, String> {
-        match std::env::var_os(RIG_ENV) {
-            Some(path) => {
-                let config = RigConfig::load(Path::new(&path))?;
-                let entryway = config
-                    .entryway
-                    .clone()
-                    .unwrap_or_else(|| format!("https://pds.{}", config.domain));
-                let rig = RigHttp::new(config)?;
-                let plc = rig.plc().to_owned();
-                Ok(Self {
-                    http: Arc::new(rig),
-                    dns: Box::new(RigDns),
-                    plc,
-                    entryway,
-                    rig_mode: true,
-                })
-            }
-            None => Ok(Self {
-                http: Arc::new(SsrfHttpsClient::new()),
-                dns: Box::new(SystemHandleDns),
-                plc: DEFAULT_PLC_DIRECTORY.to_owned(),
-                entryway: "https://bsky.social".to_owned(),
-                rig_mode: false,
-            }),
+        #[cfg(feature = "rig")]
+        if let Some(path) = std::env::var_os(RIG_ENV) {
+            let config = RigConfig::load(Path::new(&path))?;
+            let entryway = config
+                .entryway
+                .clone()
+                .unwrap_or_else(|| format!("https://pds.{}", config.domain));
+            let rig = RigHttp::new(config)?;
+            let plc = rig.plc().to_owned();
+            return Ok(Self {
+                http: Arc::new(rig),
+                dns: Box::new(RigDns),
+                plc,
+                entryway,
+                rig_mode: true,
+            });
         }
+        Ok(Self {
+            http: Arc::new(SsrfHttpsClient::new()),
+            dns: Box::new(SystemHandleDns),
+            plc: DEFAULT_PLC_DIRECTORY.to_owned(),
+            entryway: "https://bsky.social".to_owned(),
+            rig_mode: false,
+        })
     }
 }
 

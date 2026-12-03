@@ -1,6 +1,6 @@
 {
-  "description": "Tab on the experiences page (development builds with sharing) (tab.people).",
-  "context": "Journal window. Tab on the experiences page (development builds with sharing) (tab.people).",
+  "description": "Tab on the experiences page (tab.people).",
+  "context": "Journal window. Tab on the experiences page (tab.people).",
   "bundles": [
     "journal-window"
   ],

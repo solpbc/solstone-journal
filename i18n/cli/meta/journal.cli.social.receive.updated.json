@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): receive updated.",
-  "context": "Journal social memory command (development builds): receive updated.",
+  "description": "Journal social memory command: receive updated.",
+  "context": "Journal social memory command: receive updated.",
   "bundles": [
     "journal-cli"
   ],

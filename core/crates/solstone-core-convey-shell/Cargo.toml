@@ -192,8 +192,8 @@ workspace = true
 
 [features]
 full-tests = ["solstone-core-thinking/test-hooks", "solstone-core-sol-link/test-hooks"]
-# The experiences sharing screens, for development builds only. No shipped
-# feature list names it.
+# The experiences sharing screens. Shipped journals enable it through
+# solstone-core's `social-memory-dev`.
 social-memory-dev = ["solstone-core-facets-web/social-memory-dev"]
 default = ["host"]
 test-hooks = [

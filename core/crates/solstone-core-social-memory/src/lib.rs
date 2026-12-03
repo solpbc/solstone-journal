@@ -30,7 +30,7 @@ mod photo;
 pub mod received;
 pub mod record;
 mod record_content;
-#[cfg(feature = "dev-command")]
+#[cfg(feature = "rig")]
 pub mod rig;
 #[cfg(feature = "dev-command")]
 pub mod shares;
@@ -88,7 +88,7 @@ pub fn experience_sign_in_scope() -> String {
     )
 }
 
-/// Wildcard scope used only against local rehearsal rigs (`SOLSTONE_SOCIAL_RIG`)
+/// Wildcard scope used only against local rehearsal rigs (the `rig` feature)
 /// that do not resolve public `_lexicon` DNS records or hosted client metadata.
 pub fn experience_loopback_scope() -> String {
     format!(

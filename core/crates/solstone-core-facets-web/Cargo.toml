@@ -14,8 +14,8 @@ workspace = true
 [features]
 # Tests that wait on the wall clock; the package suite in core/ci/suites.toml enables it.
 full-tests = []
-# The experiences sharing screens and their placeholder routes, for
-# development builds only. No shipped feature list names it.
+# The experiences sharing screens and their routes. Shipped journals enable
+# it through solstone-core's `social-memory-dev`.
 social-memory-dev = ["dep:solstone-core-social-memory"]
 
 [dependencies]

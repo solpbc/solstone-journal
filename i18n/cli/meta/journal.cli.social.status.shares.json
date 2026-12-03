@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): status shares.",
-  "context": "Journal social memory command (development builds): status shares.",
+  "description": "Journal social memory command: status shares.",
+  "context": "Journal social memory command: status shares.",
   "bundles": [
     "journal-cli"
   ],

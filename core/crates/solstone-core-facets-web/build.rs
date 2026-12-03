@@ -22,7 +22,7 @@ fn main() {
             &["workspace.html"],
         );
     if std::env::var_os("CARGO_FEATURE_SOCIAL_MEMORY_DEV").is_some() {
-        // Development builds carry the sharing screens: the experiences page
+        // Builds with sharing carry the sharing screens: the experiences page
         // loads their script ahead of its own, and the script is served.
         let page = experiences_page_with_sharing();
         records

@@ -9696,7 +9696,7 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] total{ $spacing_14 }: { $files } files ({ $bytes } B)
     }
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }share an activity from your journal with people you choose, through a space on your own atproto account, and follow spaces others share with you. your journal keeps what they share apart from your own memories. development builds only.
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }share an activity from your journal with people you choose, through a space on your own Atmosphere account, and follow spaces others share with you. your journal keeps what they share apart from your own memories.
 
 journal.cli.social.signin.open = to sign in, open this address in your browser:{ $line_break }{ $address }
 

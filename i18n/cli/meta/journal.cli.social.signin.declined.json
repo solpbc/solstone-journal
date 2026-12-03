@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): signin declined.",
-  "context": "Journal social memory command (development builds): signin declined.",
+  "description": "Journal social memory command: signin declined.",
+  "context": "Journal social memory command: signin declined.",
   "bundles": [
     "journal-cli"
   ],

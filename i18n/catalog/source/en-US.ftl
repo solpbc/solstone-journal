@@ -27641,11 +27641,11 @@ journal.window.facets.experiences.join.later = not now
 
 journal.window.facets.experiences.join.open = open shared with you
 
-journal.window.facets.experiences.join.paste.help = paste what you were sent. it starts with { $invite_prefix } or { $space_prefix }.
+journal.window.facets.experiences.join.paste.help = paste what you were sent: an invite link starting with { $invite_prefix }, a space address starting with { $space_prefix }, or a group's handle or DID.
 
-journal.window.facets.experiences.join.paste.invalid = that isn't an invite link or a space address. check what you were sent.
+journal.window.facets.experiences.join.paste.invalid = that isn't an invite link, a space address, or a group's handle or DID. check what you were sent.
 
-journal.window.facets.experiences.join.paste.label = the invite link or space address
+journal.window.facets.experiences.join.paste.label = the invite link, space address, or group's handle
 
 journal.window.facets.experiences.join.paste.open = open the invite
 

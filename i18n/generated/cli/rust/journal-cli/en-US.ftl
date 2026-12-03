@@ -9143,7 +9143,7 @@ m6a6f75726e616c2e636c692e736f6369616c2e756e73686172652e646f6e65 = stopped sharin
 
 m6a6f75726e616c2e636c692e736f6369616c2e756e73686172652e756e6b6e6f776e = that activity isn't shared.
 
-m6a6f75726e616c2e636c692e736f6369616c2e7573616765 = usage: { "solstone journal __social {resolve HANDLE | sign-in HANDLE | status | share FACET DAY ACTIVITY --with HANDLE [--with HANDLE ...] | sync | unshare FACET DAY ACTIVITY | follow SPACE | receive}" }{ "\u000a" }{ "\u000a" }share an activity from your journal with people you choose, through a space on your own atproto account, and follow spaces others share with you. your journal keeps what they share apart from your own memories. development builds only.
+m6a6f75726e616c2e636c692e736f6369616c2e7573616765 = usage: { "solstone journal __social {resolve HANDLE | sign-in HANDLE | status | share FACET DAY ACTIVITY --with HANDLE [--with HANDLE ...] | sync | unshare FACET DAY ACTIVITY | follow SPACE | receive}" }{ "\u000a" }{ "\u000a" }share an activity from your journal with people you choose, through a space on your own Atmosphere account, and follow spaces others share with you. your journal keeps what they share apart from your own memories.
 
 m6a6f75726e616c2e636c692e736f6c2e63616c6c2e616374697669746965732e6461792e696e76616c6964 = Error: invalid day '{ $value }'
 

@@ -2191,7 +2191,8 @@ fn run_talent(args: Vec<OsString>) -> ExitCode {
 
 /// `journal share`: read-only matching and packaging. Talents run in process
 /// through the installed talent tree and the sibling generate client.
-/// `__social`: social memory's sign-in and share, in development builds only.
+/// `__social`: social memory's sign-in and share, in builds with
+/// `social-memory-dev` (shipped journals included).
 #[cfg(feature = "social-memory-dev")]
 fn run_social_dev(args: &[OsString]) -> ExitCode {
     use solstone_core_cli_copy::{ENGLISH, terminal_locale};

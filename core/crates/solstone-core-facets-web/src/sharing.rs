@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! The experiences sharing screens' routes, in development builds only.
+//! The experiences sharing screens' routes, in builds with `social-memory-dev`
+//! (shipped journals included).
 use axum::extract::{Path, Query};
 use axum::routing::{delete, post, put};
 use axum::{

@@ -360,8 +360,9 @@ pub fn evaluate_args(args: &[OsString]) -> JournalCommand {
     let Some(value) = first.to_str() else {
         return JournalCommand::Unknown;
     };
-    // `__social` reaches social memory's command, which only development
-    // builds of the native binary carry; other builds refuse it as unknown.
+    // `__social` reaches social memory's command, which native binaries built
+    // with `social-memory-dev` carry (shipped journals included); other
+    // builds refuse it as unknown.
     if matches!(
         value,
         "__journal-route-inspect" | "__journal-route-repair" | "__social"

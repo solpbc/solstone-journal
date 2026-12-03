@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): unshare done.",
-  "context": "Journal social memory command (development builds): unshare done.",
+  "description": "Journal social memory command: unshare done.",
+  "context": "Journal social memory command: unshare done.",
   "bundles": [
     "journal-cli"
   ],

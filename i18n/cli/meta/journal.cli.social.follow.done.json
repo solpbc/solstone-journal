@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): follow done.",
-  "context": "Journal social memory command (development builds): follow done.",
+  "description": "Journal social memory command: follow done.",
+  "context": "Journal social memory command: follow done.",
   "bundles": [
     "journal-cli"
   ],

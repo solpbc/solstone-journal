@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): sync removed.",
-  "context": "Journal social memory command (development builds): sync removed.",
+  "description": "Journal social memory command: sync removed.",
+  "context": "Journal social memory command: sync removed.",
   "bundles": [
     "journal-cli"
   ],

@@ -1,6 +1,6 @@
 {
-  "description": "Journal social memory command (development builds): signed out.",
-  "context": "Journal social memory command (development builds): signed out.",
+  "description": "Journal social memory command: signed out.",
+  "context": "Journal social memory command: signed out.",
   "bundles": [
     "journal-cli"
   ],

@@ -19,6 +19,9 @@ journal-mcp-endpoint = ["dep:solstone-core-mcp-endpoint"]
 # Social memory's sign-in, sharing, group, and experiences sharing screens.
 # Shipped journals compile it through core/distribution/shipped-core-features.txt.
 social-memory-dev = ["solstone-core-system/social-memory-dev", "solstone-core-facets/social-memory-dev", "solstone-core-mcp-endpoint?/social-memory-dev", "dep:solstone-core-social-memory", "solstone-core-social-memory/dev-command", "solstone-core-convey-shell/social-memory-dev"]
+# Social memory against a local rehearsal rig named by SOLSTONE_SOCIAL_RIG.
+# For rehearsals only; never add it to shipped-core-features.txt.
+social-memory-rig = ["social-memory-dev", "solstone-core-social-memory/rig"]
 
 [lib]
 path = "src/lib.rs"
