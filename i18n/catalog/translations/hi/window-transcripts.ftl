@@ -3610,7 +3610,7 @@ journal.window.transcripts.granola.copy.calendar.calendar.event = कैले�
 
 journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = इस मीटिंग पर { $slot1 } के नोट
 
-journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } में इस मीटिंग का बातचीत वाला टेक्स्ट नहीं है।
+journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } में इस मीटिंग की बातचीत का टेक्स्ट नहीं है।
 
 journal.window.transcripts.granola.copy.open.open.in.granola = { $slot1 } में खोलें
 
@@ -3694,13 +3694,13 @@ journal.window.transcripts.media.removal.missing.unrecorded.audio = इस ख�
 
 journal.window.transcripts.media.removal.missing.unrecorded.screen = इस खंड का मूल स्क्रीन मीडिया गुम है और उसे मिटाने का कोई रिकॉर्ड नहीं है।
 
-journal.window.transcripts.media.removal.offload = आपने{ $slot1 }{ $what }{ $slot2 }को बैकअप में उसकी कॉपी बनने के बाद मिटाया
+journal.window.transcripts.media.removal.offload = आपने{ $slot1 }{ $what }{ $slot2 }बैकअप में उसकी कॉपी बनने के बाद मिटाया
 
-journal.window.transcripts.media.removal.owner = आपने{ $slot1 }{ $what } को मिटाया
+journal.window.transcripts.media.removal.owner = आपने{ $slot1 }{ $what } मिटाया
 
-journal.window.transcripts.media.removal.owner.voice = आपके जर्नल ने{ $slot1 }{ $what }{ $slot2 }को आपके शब्द सहेजने के बाद मिटाया
+journal.window.transcripts.media.removal.owner.voice = आपके जर्नल ने{ $slot1 }{ $what }{ $slot2 }आपके शब्द सहेजने के बाद मिटाया
 
-journal.window.transcripts.media.removal.policy = आपने{ $slot1 }{ $what }{ $slot2 }को तब मिटाया जब डेटा रखने की सेटिंग्स ने उस पर निशान लगाया
+journal.window.transcripts.media.removal.policy = आपने{ $slot1 }{ $what }{ $slot2 }तब मिटाया जब डेटा रखने की सेटिंग्स ने उस पर निशान लगाया
 
 journal.window.transcripts.media.removal.unavailable = { $what }{ $slot1 }अब आपके जर्नल में नहीं है
 
@@ -3987,7 +3987,7 @@ journal.window.transcripts.show.label = दिखाएँ
 journal.window.transcripts.show.left.out =
     { $conversations_quantity ->
         [one] { $conversations } बातचीत सिर्फ़ { $everything_start }सब कुछ{ $everything_end } में दिखती है। आपका जर्नल नहीं बता सकता कि यह बोलकर हुई थी या लिखकर।
-       *[other] { $conversations } बातचीतें सिर्फ़ { $everything_start }सब कुछ{ $everything_end } में दिखती हैं। आपका जर्नल नहीं बता सकता कि ये बोलकर हुई थीं या लिखकर।
+       *[other] { $conversations } बातचीत सिर्फ़ { $everything_start }सब कुछ{ $everything_end } में दिखती हैं। आपका जर्नल नहीं बता सकता कि ये बोलकर हुई थीं या लिखकर।
     }
 
 journal.window.transcripts.show.messages = संदेश
@@ -3996,8 +3996,8 @@ journal.window.transcripts.show.transcripts = बातचीत का टे�
 
 journal.window.transcripts.signals.calendar.hidden.count =
     { $quantity ->
-        [one] इस संक्षिप्त दृश्य में डुप्लिकेट हटाने के बाद का { $count } और कैलेंडर इवेंट छिपा है
-       *[other] इस संक्षिप्त दृश्य में डुप्लिकेट हटाने के बाद के { $count } और कैलेंडर इवेंट छिपे हैं
+        [one] इस संक्षिप्त दृश्य में डुप्लिकेट समेटने के बाद का { $count } और कैलेंडर इवेंट छिपा है
+       *[other] इस संक्षिप्त दृश्य में डुप्लिकेट समेटने के बाद के { $count } और कैलेंडर इवेंट छिपे हैं
     }
 
 journal.window.transcripts.signals.calendar.repeated =
@@ -4138,7 +4138,7 @@ journal.window.transcripts.speaker.copy.voice.assistive = जहाँ भी �
 
 journal.window.transcripts.speaker.copy.voice.chip = आवाज़ { $slot1 }
 
-journal.window.transcripts.speaker.copy.voice.named.assistive = आपके नाम दी हुई आवाज़ से मेल खाती है
+journal.window.transcripts.speaker.copy.voice.named.assistive = जिस आवाज़ को आपने नाम दिया है, उससे मेल खाती है
 
 journal.window.transcripts.speaker.copy.voice.named.count = अब { $slot1 } वाक्यों में यह नाम दिखता है
 
@@ -4152,7 +4152,7 @@ journal.window.transcripts.speaker.line.only.help = आपका जवाब �
 
 journal.window.transcripts.speaker.named.sentences =
     { $sentences_quantity ->
-        [one] अब 1 वाक्य में यह नाम दिखता है
+        [one] अब { $sentences } वाक्य में यह नाम दिखता है
        *[other] अब { $sentences } वाक्यों में यह नाम दिखता है
     }
 
@@ -4182,7 +4182,7 @@ journal.window.transcripts.speaker.offer.title = इस पंक्ति क�
 
 journal.window.transcripts.speaker.voice.named.receipt =
     { $quantity ->
-        [one] 1 पंक्ति को "{ $person_name }" नाम दिया गया और यह आवाज़ सहेजी गई। पिछले 7 दिनों की कोई भी गतिविधि अपडेट हो रही है।
+        [one] { $count } पंक्ति को "{ $person_name }" नाम दिया गया और यह आवाज़ सहेजी गई। पिछले 7 दिनों की कोई भी गतिविधि अपडेट हो रही है।
        *[other] { $count } पंक्तियों को "{ $person_name }" नाम दिया गया और यह आवाज़ सहेजी गई। पिछले 7 दिनों की कोई भी गतिविधि अपडेट हो रही है।
     }
 
@@ -4440,7 +4440,7 @@ journal.window.transcripts.trash.receipt.partial.erase =
         [one] { $segments_quantity ->
             [one] { $segments }
            *[other] { $segments }
-        } में से { $processed } पूरी तरह मिटाए गए
+        } में से { $processed } पूरी तरह मिटाया गया
        *[other] { $segments_quantity ->
             [one] { $segments }
            *[other] { $segments }
@@ -4452,7 +4452,7 @@ journal.window.transcripts.trash.receipt.partial.move =
         [one] { $segments_quantity ->
             [one] { $segments }
            *[other] { $segments }
-        } में से { $processed } ट्रैश में भेजे गए
+        } में से { $processed } ट्रैश में भेजा गया
        *[other] { $segments_quantity ->
             [one] { $segments }
            *[other] { $segments }
@@ -4464,7 +4464,7 @@ journal.window.transcripts.trash.receipt.partial.recovery =
         [one] { $segments_quantity ->
             [one] { $segments }
            *[other] { $segments }
-        } में से { $processed } वापस आ गए
+        } में से { $processed } वापस आ गया
        *[other] { $segments_quantity ->
             [one] { $segments }
            *[other] { $segments }
@@ -4508,8 +4508,8 @@ journal.window.transcripts.trash.receipt.segments.recovered =
 
 journal.window.transcripts.trash.selection.count =
     { $segments_quantity ->
-        [one] { $segments } चुने गए
-       *[other] { $segments } चुने गए
+        [one] चुने गए: { $segments }
+       *[other] चुने गए: { $segments }
     }
 
 journal.window.transcripts.trash.selection.range = { $start_time } – { $end_time }
