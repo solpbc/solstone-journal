@@ -1942,7 +1942,7 @@ journal.window.import.detail.duration.elapsed.short = ไม่ถึง 1 น�
 journal.window.import.detail.heading.timestamp = การนำเข้า: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-    *[other] ข้อมูลร่างกาย { $count } วันถูกซ่อนไว้ในไฟล์เก็บถาวร จึงถูกซ่อนใน journal นี้ด้วย
+    *[other] ข้อมูลร่างกาย { $count } วันซ่อนอยู่ในไฟล์เก็บถาวร จึงซ่อนอยู่ใน journal นี้ด้วย
     }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
