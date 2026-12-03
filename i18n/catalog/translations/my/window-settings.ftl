@@ -3538,11 +3538,11 @@ journal.window.settings.visible.text.instructions.the.model.follows.when.describ
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = လူတစ်ဦး၏ မျက်နှာက ၎င်း၏ အမည်ဘေးတွင် ရှိလျှင် သို့မဟုတ် ၎င်း၏ ဗီဒီယိုကွက်ထဲ တစ်ဦးတည်း ရှိလျှင်သာ ထိုလူနှင့် တွဲဖက်သည်။ ရွေးပြီးမှသာ ပုံသည် ထိုလူ၏ ပုံ ဖြစ်လာသည်။
 
-journal.window.settings.visible.text.it.runs.on.this.computer.on = ဒီကွန်ပျူတာမှာ အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ပုံကွက်များကို သုံးပြီး လုပ်ဆောင်သည်။
+journal.window.settings.visible.text.it.runs.on.this.computer.on = ဤကွန်ပျူတာတွင် အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ပုံကွက်များကို သုံးပြီး လုပ်ဆောင်သည်။
 
-journal.window.settings.visible.text.keeps.your.words.in.your.journal = ကိုယ်ပြောသည့် စကားများ ဂျာနယ်ထဲမှာ သိမ်းထားပြီး အခြားသူများသာ ပြောသည့် အချိန်ပိုင်းများကို ချန်ထားသည်။ အခြားသူများ၏ အသံများ ကျန်နိုင်ပြီး ကိုယ်ပြောသည့် စကားအချို့ လွတ်ကျန်နိုင်သည်။
+journal.window.settings.visible.text.keeps.your.words.in.your.journal = မိမိပြောသည့် စကားများ ဂျာနယ်ထဲတွင် သိမ်းထားပြီး အခြားသူများသာ ပြောသည့် အချိန်ပိုင်းများကို ချန်ထားသည်။ အခြားသူများ၏ အသံများ ကျန်နိုင်ပြီး မိမိပြောသည့် စကားအချို့ လွတ်ကျန်နိုင်သည်။
 
-journal.window.settings.visible.text.leave.out.other.voices.is.on = "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသဖြင့် ယခုမှစ၍ မှတ်တမ်းဖိုင်တစ်ခုစီ စီမံလုပ်ဆောင်ပြီးလျှင် ဂျာနယ်က မူရင်းအသံကို ဖျက်သည်။ ဒီဆက်တင်များက ထိုအပြုအမူကို မပြောင်းလဲပါ။
+journal.window.settings.visible.text.leave.out.other.voices.is.on = "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသဖြင့် ယခုမှစ၍ မှတ်တမ်းဖိုင်တစ်ခုစီ စီမံလုပ်ဆောင်ပြီးလျှင် ဂျာနယ်က မူရင်းအသံကို ဖျက်သည်။ ဤဆက်တင်များက ထိုအပြုအမူကို မပြောင်းလဲပါ။
 
 journal.window.settings.visible.text.list.originals.for.removal.after.processing = စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် မူရင်းများ စာရင်းလုပ်
 
@@ -3564,7 +3564,7 @@ journal.window.settings.visible.text.local.access.is.open = စက်တွင�
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = စက်တွင်း စကားသံအတွက် { $slot1 } ကို သုံးသည်။
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = လုပ်ဆောင်မှုမှတ်တမ်း သိမ်းထားမှု ပိတ်ထားသည်။ လည်ပတ်မှုမှတ်တမ်းများကို အချိန်အကန့်အသတ်မရှိ သိမ်းထားသည်။
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = လုပ်ဆောင်မှုမှတ်တမ်း သိမ်းမှု ပိတ်ထားသည်။ လည်ပတ်မှုမှတ်တမ်းများ အကန့်အသတ်မရှိ သိမ်းထားသည်။
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = ပိုင်ရှင်သာ ဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသော မိတ္တူ ပြုလုပ်ပါ
 
@@ -3610,11 +3610,11 @@ journal.window.settings.visible.text.no.paired.devices = တွဲချိတ�
 
 journal.window.settings.visible.text.no.redaction.rules.configured = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်း မသတ်မှတ်ထားပါ
 
-journal.window.settings.visible.text.no.speech.left.out.today = ဒီနေ့ ချန်ထားသည့် စကားသံ မရှိပါ
+journal.window.settings.visible.text.no.speech.left.out.today = ယနေ့ ချန်ထားသည့် စကားသံ မရှိပါ
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = စာရင်းထဲ ထည့်စရာ အသစ် မရှိပါ။
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဒီကွန်ပျူတာမှ ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို ရောက်ရှိခဲ့သည် မရှိပါ။
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = ဂျာနယ် စတင်ချိန်မှစ၍ ဤကွန်ပျူတာမှ ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို ရောက်ရှိခဲ့သည် မရှိပါ။
 
 journal.window.settings.visible.text.notifications = အသိပေးချက်များ
 
@@ -3628,13 +3628,13 @@ journal.window.settings.visible.text.overview = အကျဉ်းမြင်�
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } နှင့် ၎င်း၏ စကားသံမော်ဒယ်သည် ဂျာနယ်နှင့်အတူ ပါလာပြီး{ $slot2 }{ $slot3 }ကွန်ပျူတာ၏ ပရိုဆက်ဆာပေါ်တွင် လည်ပတ်သည်။ ထည့်သွင်းစရာ မလိုပါ။ { $slot4 } ကို ကြည့်ပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ ဒီ mac မှာ{ $slot3 }{ $slot4 }အသံကို စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ကို ရွေးပါ။
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ ဤ mac တွင်{ $slot3 }{ $slot4 }စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ရွေးပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } သည် မလည်ပတ်မီ{ $slot2 }{ $slot3 }ဒီဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ်ထဲသို့ { $slot4 } မှ ဖိုင်နှစ်ခု ရယူသည်။ { $slot5 } ဆာဗာ ပရိုဂရမ်ဖိုင် ({ $slot6 }){ $slot7 }{ $slot8 }နှင့် စကားသံမော်ဒယ် ({ $slot9 }) ဖြစ်သည်။ { $slot10 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် သုံးရမည့် ကွန်မန်း
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } သည် မလည်ပတ်မီ{ $slot2 }{ $slot3 }ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ်ထဲသို့ { $slot4 } မှ ဖိုင်နှစ်ခု ရယူသည်။ { $slot5 } ဆာဗာ ပရိုဂရမ်ဖိုင် ({ $slot6 }){ $slot7 }{ $slot8 }နှင့် စကားသံမော်ဒယ် ({ $slot9 }) ဖြစ်သည်။ { $slot10 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် သုံးရမည့် ကွန်မန်း
 
-journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } သည် ဒီစက်မှာ လည်ပတ်သည်။ ၎င်း၏ စကားသံမော်ဒယ်က အက်ပ်နှင့်အတူ ပါလာသည်။
+journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } သည် ဤစက်တွင် လည်ပတ်သည်။ ၎င်း၏ စကားသံမော်ဒယ်က အက်ပ်နှင့်အတူ ပါလာသည်။
 
-journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" တွင် ကိုယ်ပိုင်မှတ်စုများနှင့် ကိုယ့်ထံ မျှဝေထားသည်များ အကျုံးဝင်သည်။ { $slot1 } တွင် စီမံသူက API သုံးခွင့် အရင် ပေးရန် လိုနိုင်သည်။
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" တွင် ကိုယ်ပိုင်မှတ်စုများနှင့် မိမိထံ မျှဝေထားသည်များ အကျုံးဝင်သည်။ { $slot1 } တွင် စီမံသူက API သုံးခွင့် အရင် ပေးရန် လိုနိုင်သည်။
 
 journal.window.settings.visible.text.platform.default = ပလက်ဖောင်း၏ မူလသတ်မှတ်ချက်
 
@@ -3648,7 +3648,7 @@ journal.window.settings.visible.text.raw.media = မူရင်း မီဒီ
 
 journal.window.settings.visible.text.reach.your.journal.from.your.other = အခြားစက်များမှ ဂျာနယ်ကို ဖွင့်သုံးပါ
 
-journal.window.settings.visible.text.recent.actions.and.changes.to.this = ဒီကဏ္ဍအတွက် မကြာမီက လုပ်ဆောင်ခဲ့သည်များနှင့် ပြောင်းလဲမှုများ။
+journal.window.settings.visible.text.recent.actions.and.changes.to.this = ဤကဏ္ဍအတွက် မကြာမီက လုပ်ဆောင်ခဲ့သည်များနှင့် ပြောင်းလဲမှုများ။
 
 journal.window.settings.visible.text.redaction.rules = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်းများ
 
@@ -3656,9 +3656,9 @@ journal.window.settings.visible.text.results = ရလဒ်များ
 
 journal.window.settings.visible.text.retry = ထပ်စမ်း
 
-journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ဒီစက်ပေါ်ရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
+journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ဤစက်ပေါ်ရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ဒီစက်ပေါ်ရှိ { $slot1 } ဆာဗာအတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ဤစက်ပေါ်ရှိ { $slot1 } ဆာဗာအတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
 
 journal.window.settings.visible.text.saved = သိမ်းပြီး
 
@@ -3668,7 +3668,7 @@ journal.window.settings.visible.text.see.in.status = အခြေအနေတွ
 
 journal.window.settings.visible.text.segments = အပိုင်းများ
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = အသံကို စာသားပြောင်းသည့် နောက်ခံလုပ်ဆောင်စနစ်နှင့် စီမံလုပ်ဆောင်မှု ဆက်တင်များ။
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = အသံကို စာသားပြောင်း နောက်ခံလုပ်ဆောင်စနစ်နှင့် စီမံလုပ်ဆောင်မှု ဆက်တင်များ။
 
 journal.window.settings.visible.text.speech.to.text.engine.to.use = အသံကို စာသားပြောင်းရန် သုံးမည့် စနစ်
 
@@ -3680,31 +3680,31 @@ journal.window.settings.visible.text.system = { $slot1 }(စနစ်)
 
 journal.window.settings.visible.text.take.a.portable.copy.of.your.journal = သယ်ယူနိုင်သည့် ဂျာနယ်မိတ္တူ ရယူပါ သို့မဟုတ် ဂျာနယ်ကို အခြားကွန်ပျူတာသို့ ရွှေ့ပါ
 
-journal.window.settings.visible.text.the.face.details.it.uses.to = လူများကို ခွဲခြားသိရန် သုံးသည့် မျက်နှာ အသေးစိတ်အချက်အလက်များ ဂျာနယ်ထဲမှာ ဆက်ရှိသည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များထံ ဘယ်တော့မှ မပို့ပါ။ ပရိုဖိုင်ပုံကိုသာ ပို့သည်။
+journal.window.settings.visible.text.the.face.details.it.uses.to = လူများကို ခွဲခြားသိရန် သုံးသည့် မျက်နှာ အသေးစိတ်အချက်အလက်များ ဂျာနယ်ထဲတွင် ဆက်ရှိသည်။ ချိတ်ဆက်ထားသည့် အေးဂျင့်များထံ မည်သည့်အခါမျှ မပို့ပါ။ ပရိုဖိုင်ပုံကိုသာ ပို့သည်။
 
 journal.window.settings.visible.text.the.words.are.saved.but.the = စကားများကို သိမ်းပြီးသော်လည်း မူရင်းအသံကို မဖျက်ရသေးပါ။ ဂျာနယ်က ထပ်စမ်းမည်။
 
 journal.window.settings.visible.text.these.programs.reached.your.journal.without = ဂျာနယ် စတင်ချိန်မှစ၍ ဘရောက်ဇာမသုံးဘဲ ဂျာနယ်ကို ရောက်ခဲ့သည့် အောက်ပါပရိုဂရမ်များသည် အပ်ဒိတ်လုပ်သည်အထိ အလုပ်မလုပ်တော့ပါ။
 
-journal.window.settings.visible.text.things.you.delete.wait.here.until = ဖျက်သည့် အရာများသည် ဘေးတွင် ဖော်ပြထားသည့်ရက်အထိ ဒီမှာ ရှိနေမည်။ ထိုရက်တွင် အပြီးဖျက်မည်။ ပြန်ယူလျှင် ဂျာနယ်ထဲ ပြန်ထည့်မည်။
+journal.window.settings.visible.text.things.you.delete.wait.here.until = ဖျက်သည့် အရာများသည် ဘေးတွင် ဖော်ပြထားသည့်ရက်အထိ ဤနေရာတွင် ရှိနေမည်။ ထိုရက်တွင် အပြီးဖျက်မည်။ ပြန်ယူလျှင် ဂျာနယ်ထဲ ပြန်ထည့်မည်။
 
 journal.window.settings.visible.text.thinking = စဉ်းစားမှု
 
-journal.window.settings.visible.text.this.computer = ဒီကွန်ပျူတာ
+journal.window.settings.visible.text.this.computer = ဤကွန်ပျူတာ
 
-journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ဒီစက်က ဗားရှင်းများကို မပေးပို့ရသေးပါ။
+journal.window.settings.visible.text.this.device.hasn.t.reported.versions = ဤစက်က ဗားရှင်းများကို မပေးပို့ရသေးပါ။
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = အစည်းအဝေး မှတ်တမ်းဖိုင်များထဲမှ ဂျာနယ် ရှာတွေ့သည့် မျက်နှာတိုင်း၊ လူများအတွက် ရွေးထားသည့် ပရိုဖိုင်ပုံများ၊ မျက်နှာများအကြောင်း ဖြေထားသည်များနှင့် မျက်နှာများမှ ရရှိသည့် ပေါင်းစည်းရန် အကြံပြုချက်များကို အပြီးဖျက်မည်။ အမှိုက်ပုံးထဲရှိ မိတ္တူများလည်း ပါဝင်သည်။ ပြန်ပြင်၍ မရပါ။
+journal.window.settings.visible.text.this.erases.every.face.your.journal = အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ဂျာနယ် ရှာတွေ့သည့် မျက်နှာတိုင်း၊ လူများအတွက် ရွေးထားသည့် ပရိုဖိုင်ပုံများ၊ မျက်နှာများအကြောင်း ဖြေထားသည်များနှင့် မျက်နှာများမှ ရသည့် ပေါင်းစည်းရန် အကြံပြုချက်များကို အပြီးဖျက်မည်။ အမှိုက်ပုံးထဲရှိ မိတ္တူများလည်း ပါဝင်သည်။ ပြန်ပြင်၍ မရပါ။
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = အသံ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဒီလုပ်ဆောင်ချက် လည်ပတ်သည်။ မှတ်တမ်းဖိုင်တစ်ခု စီမံလုပ်ဆောင်ပြီးလျှင် ကိုယ့်အသံပါသည့် အပိုင်းများ အပါအဝင် ၎င်း၏ မူရင်းအသံကို ဂျာနယ်က ဖျက်သည်။ ဒါကို မဖွင့်မီ စီမံလုပ်ဆောင်ပြီးသား အသံနှင့် ရှိပြီးသား အရန်မိတ္တူများ မပြောင်းပါ။ စီမံမလုပ်ဆောင်မီ ပြုလုပ်သည့် အရန်မိတ္တူတွင် မူရင်းအသံ ကျန်နေနိုင်သည်။
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = အသံ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဤလုပ်ဆောင်ချက် လည်ပတ်သည်။ မှတ်တမ်းဖိုင်တစ်ခု စီမံလုပ်ဆောင်ပြီးလျှင် မိမိအသံပါသည့် အပိုင်းများ အပါအဝင် ၎င်း၏ မူရင်းအသံကို ဂျာနယ်က ဖျက်သည်။ ၎င်းကို မဖွင့်မီ စီမံလုပ်ဆောင်ပြီးသား အသံနှင့် ရှိပြီးသား အရန်မိတ္တူများ မပြောင်းပါ။ စီမံမလုပ်ဆောင်မီ ပြုလုပ်သည့် အရန်မိတ္တူတွင် မူရင်းအသံ ကျန်နေနိုင်သည်။
 
-journal.window.settings.visible.text.this.setting.could.not.be.read = ဒီဆက်တင်ကို ဖတ်မရပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
+journal.window.settings.visible.text.this.setting.could.not.be.read = ဤဆက်တင်ကို ဖတ်မရပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.visible.text.to.erase.the.face.data.your = မျက်နှာဆိုင်ရာ အချက်အလက်ကို အပြီးဖျက်ရန် အရင် ပိတ်ပြီး "မျက်နှာဆိုင်ရာ အချက်အလက် အပြီးဖျက်" ကို ရွေးပါ။
 
 journal.window.settings.visible.text.try.again = ထပ်စမ်းပါ
 
-journal.window.settings.visible.text.turn.this.on.if.you.want = ဂျာနယ်ထဲမှာ မူရင်းများ၏ စက်တွင်းမိတ္တူကို သိမ်းထားလိုလျှင် ဒါကို ဖွင့်ပါ။
+journal.window.settings.visible.text.turn.this.on.if.you.want = ဂျာနယ်ထဲတွင် မူရင်းများ၏ စက်တွင်းမိတ္တူကို သိမ်းထားလိုလျှင် ၎င်းကို ဖွင့်ပါ။
 
 journal.window.settings.visible.text.turning.this.off.stops.new.reading = ပိတ်လျှင် နောက်ထပ် ဖတ်ရှုမှုများ ရပ်သွားမည်။
 
@@ -3718,21 +3718,21 @@ journal.window.settings.visible.text.valid = { $slot1 }✓ မှန်ကန်
 
 journal.window.settings.visible.text.want.a.copy.before.trimming.original.media = မူရင်းမီဒီယာ မလျှော့မီ မိတ္တူတစ်ခု လိုပါသလား။
 
-journal.window.settings.visible.text.what.happens.to.the.audio = အသံကို ဘယ်လို ကိုင်တွယ်သည်
+journal.window.settings.visible.text.what.happens.to.the.audio = အသံကို မည်သို့ ကိုင်တွယ်သည်
 
-journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone အက်ပ်က မျက်နှာပြင်မှ ဘာဖတ်သည်၊ မည်မျှ အသေးစိတ် ဖတ်သည်နှင့် ဂျာနယ်ထဲ ဘာရောက်သည်။
+journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone အက်ပ်က မျက်နှာပြင်မှ မည်သည့်အရာ ဖတ်သည်၊ မည်မျှ အသေးစိတ် ဖတ်သည်နှင့် ဂျာနယ်ထဲ မည်သည့်အရာ ရောက်သည်။
 
-journal.window.settings.visible.text.when.no.speech.is.found.in = အသံတစ်ခုတွင် စကားသံ မတွေ့လျှင် ဒီဆက်တင်က ၎င်းကို သိမ်းမည် သို့မဟုတ် စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်မည်ကို ဆုံးဖြတ်သည်။ မူရင်းမီဒီယာအတွက် ရွေးထားသည်များနှင့် စီးကြောင်းအလိုက် သီးခြားသတ်မှတ်ချက်များ မည်သို့ပင် ရှိစေကာမူ ဒီအတိုင်း လုပ်ဆောင်သည်။ ခွင့်မပြုမချင်း ဘာမှ မဖျက်ပါ။
+journal.window.settings.visible.text.when.no.speech.is.found.in = အသံတွင် စကားသံ မတွေ့လျှင် ဤဆက်တင်က သိမ်းမည် သို့မဟုတ် စီမံလုပ်ဆောင်ပြီးလျှင် ဖယ်ရှားရန် စာရင်းလုပ်မည်ကို ဆုံးဖြတ်သည်။ မူရင်းမီဒီယာ ရွေးမှုနှင့် စီးကြောင်းအလိုက် သီးခြားသတ်မှတ်ချက်များ မည်သို့ပင်ရှိစေ ဤသို့ လုပ်ဆောင်သည်။ ခွင့်မပြုမချင်း မည်သည့်အရာမျှ မဖျက်ပါ။
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ဒီကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on = ဤကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ပိုင်ရှင်ထံမှ လင့်ခ်မလိုဘဲ ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
 
-journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ဒီကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
+journal.window.settings.visible.text.whether.other.accounts.and.programs.on.variant2 = ဤကွန်ပျူတာရှိ အခြားအကောင့်များနှင့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်နိုင်မနိုင် သတ်မှတ်သည်။
 
-journal.window.settings.visible.text.you.can.change.all.of.these.later = ဒါတွေအားလုံးကို နောက်မှ ပြောင်းနိုင်သည်။
+journal.window.settings.visible.text.you.can.change.all.of.these.later = ဤအရာအားလုံးကို နောက်မှ ပြောင်းနိုင်သည်။
 
 journal.window.settings.visible.text.you.can.change.both.later = နှစ်ခုလုံးကို နောက်မှ ပြောင်းနိုင်သည်။
 
-journal.window.settings.visible.text.your.browser.your.programs.and.the = ကိုယ်သုံးသည့် ဘရောက်ဇာ၊ ပရိုဂရမ်များနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များ အလုပ်ဆက်လုပ်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်မရပါ။
+journal.window.settings.visible.text.your.browser.your.programs.and.the = မိမိသုံးသည့် ဘရောက်ဇာ၊ ပရိုဂရမ်များနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များ အလုပ်ဆက်လုပ်မည်။ ဝန်ဆောင်မှုအဖြစ်၊ အခြားအကောင့်ဖြင့် သို့မဟုတ် WSL ထဲတွင် လည်ပတ်နေသည့် ပရိုဂရမ်များက ဂျာနယ်ကို ဖွင့်မရပါ။
 
 journal.window.settings.visible.text.your.choice.could.not.be.saved = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
@@ -3746,11 +3746,11 @@ journal.window.settings.visible.text.your.journal.keeps.the.key.and = ဂျာ�
 
 journal.window.settings.visible.text.your.journal.looks.for.faces.in = ဂျာနယ်က အစည်းအဝေး မှတ်တမ်းဖိုင်များထဲမှ မျက်နှာများကို ရှာပြီး ထိုလူများအတွက် ပရိုဖိုင်ပုံ အကြံပြုသည်။ ပုံတစ်ပုံကို ရွေးနိုင်သည် သို့မဟုတ် မရွေးဘဲ ထားနိုင်သည်။
 
-journal.window.settings.visible.text.your.meetings.stay.in.your.journal = အစည်းအဝေးများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
+journal.window.settings.visible.text.your.meetings.stay.in.your.journal = အစည်းအဝေးများ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
 
-journal.window.settings.visible.text.your.past.meeting.recordings.are.read = ယခင် အစည်းအဝေး မှတ်တမ်းဖိုင်များကို ဂျာနယ်ထဲမှာ ရှိနေစဉ် နောက်ကွယ်တွင် တစ်ကြိမ်လျှင် အနည်းငယ်စီ ဖတ်သည်။
+journal.window.settings.visible.text.your.past.meeting.recordings.are.read = ယခင် အစည်းအဝေး မှတ်တမ်းဖိုင်များကို ဂျာနယ်ထဲတွင် ရှိနေစဉ် နောက်ကွယ်တွင် တစ်ကြိမ်လျှင် အနည်းငယ်စီ ဖတ်သည်။
 
-journal.window.settings.visible.text.your.people.their.names.and.your = လူများ၊ ၎င်းတို့၏ အမည်များနှင့် မှတ်တမ်းဖိုင်များ ကျန်ရှိမည်။ ယခုမတိုင်မီ ပြုလုပ်ထားသော အရန်မိတ္တူတွင် မျက်နှာဆိုင်ရာ အချက်အလက် ရှိနေနိုင်သည်။
+journal.window.settings.visible.text.your.people.their.names.and.your = လူများ၊ ၎င်းတို့၏ အမည်များနှင့် မှတ်တမ်းဖိုင်များ ကျန်ရှိမည်။ ယခုမတိုင်မီ အရန်မိတ္တူတွင် မျက်နှာဆိုင်ရာ အချက်အလက် ရှိနေနိုင်သည်။
 
 journal.window.settings.vision.category.label.browsing = ဝဘ်ကြည့်ခြင်း
 
@@ -3804,13 +3804,13 @@ journal.window.settings.vision.detail.unknown.category = မသိသော အ�
 
 journal.window.sources.copy.empty.no.devices.are.paired.yet = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
-journal.window.sources.copy.error.this.didn.t.load = ဒါကို ဖွင့်၍ မရပါ။
+journal.window.sources.copy.error.this.didn.t.load = ၎င်းကို ဖွင့်၍ မရပါ။
 
 journal.window.sources.copy.import.import.files.from.other.apps = အခြားအက်ပ်များမှ ဖိုင်များ ထည့်သွင်း
 
 journal.window.sources.copy.manage.manage.devices = စက်များ စီမံ
 
-journal.window.sources.copy.nothing.nothing.added.yet = ဘာမှ မထည့်ရသေးပါ
+journal.window.sources.copy.nothing.nothing.added.yet = မည်သည့်အရာမျှ မထည့်ရသေးပါ
 
 journal.window.sources.copy.pair.pair.a.device = စက် တွဲချိတ်
 
@@ -3818,7 +3818,7 @@ journal.window.sources.copy.retry.try.again = ထပ်စမ်းပါ
 
 journal.window.sources.copy.title.sources = ရင်းမြစ်များ
 
-journal.window.sources.email.attention.password.alert = Gmail က ဒီအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်များကို အလိုအလျောက် ရုပ်သိမ်းသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် Google တွင် အက်ပ်သုံး စကားဝှက်အသစ် ဖန်တီးပြီး ဒီမှာ သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.attention.password.alert = Gmail က ဤအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်များကို အလိုအလျောက် ရုပ်သိမ်းသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် Google တွင် အက်ပ်သုံး စကားဝှက်အသစ် ဖန်တီးပြီး ဤနေရာတွင် သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.attention.password.field = အက်ပ်သုံး စကားဝှက်အသစ်
 
@@ -3832,7 +3832,7 @@ journal.window.sources.email.choose.confirm = { $quantity ->
 
 journal.window.sources.email.choose.estimate.gloss1 = အချိန်နီးနီးတွင် ပို့ခဲ့သည့် စာများကို အပိုင်းတစ်ခုတည်းတွင် ထားသည်။
 
-journal.window.sources.email.choose.estimate.gloss2.before = အီးမေးလ်အဟောင်းများကို ဒီနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
+journal.window.sources.email.choose.estimate.gloss2.before = အီးမေးလ်အဟောင်းများကို ယနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
 
 journal.window.sources.email.choose.estimate.gloss2.link = အခြေအနေ
 
@@ -3842,7 +3842,7 @@ journal.window.sources.email.choose.folder.cap = Gmail က အဝိုင်း
 
 journal.window.sources.email.choose.heading = လက်ခံမည့်အရာ ရွေး
 
-journal.window.sources.email.choose.left.out.note = ဒါတွေကို အလိုအလျောက် ကျော်ပြီး စာ၏ အကြောင်းအရာကို မသိမ်းပါ။
+journal.window.sources.email.choose.left.out.note = ၎င်းတို့ကို အလိုအလျောက် ကျော်ပြီး စာ၏ အကြောင်းအရာကို မသိမ်းပါ။
 
 journal.window.sources.email.choose.left.out.summary = { $count } ခု အလိုအလျောက် ချန်ထားသည်
 
@@ -3858,9 +3858,9 @@ journal.window.sources.email.choose.range.helper = စတင်ပြီးန�
 
 journal.window.sources.email.choose.range.none.count = အဟောင်း 0 စောင်
 
-journal.window.sources.email.choose.summary = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ { $earliest } မှ ဒီနေ့အထိ ပို့ခဲ့သည့် စာ { $eligible } စောင် ထည့်သွင်းနိုင်ပြီး နောက်ထပ် { $left_out } စောင် ချန်ထားသည်။
+journal.window.sources.email.choose.summary = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ { $earliest } မှ ယနေ့အထိ ပို့ခဲ့သည့် စာ { $eligible } စောင် ထည့်သွင်းနိုင်ပြီး နောက်ထပ် { $left_out } စောင် ချန်ထားသည်။
 
-journal.window.sources.email.choose.summary.no.leftout = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ { $earliest } မှ ဒီနေ့အထိ ပို့ခဲ့သည့် စာ { $eligible } စောင် ထည့်သွင်းနိုင်သည်။
+journal.window.sources.email.choose.summary.no.leftout = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ { $earliest } မှ ယနေ့အထိ ပို့ခဲ့သည့် စာ { $eligible } စောင် ထည့်သွင်းနိုင်သည်။
 
 journal.window.sources.email.choose.summary.no.sent = အီးမေးလ်စာတိုက်ပုံးထဲမှ စာ { $scanned } စောင် စကင်ဖတ်ပြီး။ ထည့်သွင်းရန် အသင့်ဖြစ်သည့် ပို့ပြီးစာ မရှိပါ။
 
@@ -3886,15 +3886,15 @@ journal.window.sources.email.connect.help.body = အက်ပ်သုံး စ
 
 journal.window.sources.email.connect.help.body.offer = အက်ပ်သုံး စကားဝှက် မဖန်တီးမီ Google က 2-Step Verification ဖွင့်ထားရန် လိုသည်။ လုံခြုံရေးကီးများဖြင့်သာ ဝင်သည့် အကောင့်များ၊ Advanced Protection သုံးသည့် အကောင့်များနှင့် Google Workspace စီမံသည့် အလုပ် သို့မဟုတ် ကျောင်းအကောင့်အချို့အတွက် Google က အက်ပ်သုံး စကားဝှက်များကို ပိတ်ထားသည်။ IMAP ဖြင့် ချိတ်ဆက်ရန် အက်ပ်သုံး စကားဝှက် လိုသည်။ အစားထိုးအဖြစ် အပေါ်တွင် Google ဖြင့် လက်မှတ်ထိုးဝင်ကြည့်ပါ (Advanced Protection နှင့် Google Workspace အကောင့်အချို့က ပြင်ပအက်ပ်များကို ဆက်တားနိုင်သည်)။
 
-journal.window.sources.email.connect.help.summary = Google တွင် App passwords မတွေ့ဘူးလား။
+journal.window.sources.email.connect.help.summary = Google တွင် App passwords မတွေ့ပါသလား။
 
 journal.window.sources.email.connect.imap.advanced.summary = ဆာဗာ ဆက်တင်များ (မသတ်မှတ်လည်းရ)
 
 journal.window.sources.email.connect.imap.cert.fingerprint = လက်မှတ်၏ SHA-256 လက်ဗွေ၊ { $fingerprint }
 
-journal.window.sources.email.connect.imap.cert.notice = ဒီစက်တွင်း IMAP ဆာဗာက မူလအတိုင်း ယုံကြည်မထားသည့် လက်မှတ်တစ်ခု ပေးခဲ့သည်။ လက်မှတ်ကို မယုံကြည်မီ အောက်ရှိ SHA-256 လက်ဗွေကို စက်တွင်း ကြားခံ သို့မဟုတ် အီးမေးလ်ဆာဗာရှိ လက်ဗွေနှင့် တိုက်စစ်ပါ။
+journal.window.sources.email.connect.imap.cert.notice = ဤစက်တွင်း IMAP ဆာဗာက မူလအတိုင်း ယုံကြည်မထားသည့် လက်မှတ်တစ်ခု ပေးခဲ့သည်။ လက်မှတ်ကို မယုံကြည်မီ အောက်ရှိ SHA-256 လက်ဗွေကို စက်တွင်း ကြားခံ သို့မဟုတ် အီးမေးလ်ဆာဗာရှိ လက်ဗွေနှင့် တိုက်စစ်ပါ။
 
-journal.window.sources.email.connect.imap.cert.trust = ဒီစက်တွင်း လက်မှတ်ကို ယုံကြည်ပြီး ချိတ်ဆက်
+journal.window.sources.email.connect.imap.cert.trust = ဤစက်တွင်း လက်မှတ်ကို ယုံကြည်ပြီး ချိတ်ဆက်
 
 journal.window.sources.email.connect.imap.field.aliases = စာပို့ရန် သုံးသည့် အခြားလိပ်စာများ
 
@@ -3930,15 +3930,15 @@ journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (ပေါ့�
 
 journal.window.sources.email.connect.imap.trust.bullet1 = ဂျာနယ်က ဖတ်ရုံသာရသည့် IMAP ကွန်မန်းများဖြင့် အီးမေးလ်ဖိုင်တွဲများရှိ စာခေါင်းစီးများကို အရင် စကင်ဖတ်သည်။ ထို့နောက် ရွေးထားသည့် စာများကိုသာ ဖတ်သည်။
 
-journal.window.sources.email.connect.imap.trust.bullet2 = မူကြမ်း၊ အမှိုက်ပုံးနှင့် မလိုလားအပ်သော စာများ၏ ဖိုင်တွဲများကို အလိုအလျောက် ကျော်သည်။ ကိုယ်ရေးခဲ့သည့် စကား၊ ပြန်စာက ဖြေထားသည့် မူရင်းစာ၊ ဆင့်ပို့ခဲ့သည့် စာ၏ စာသား (တစ်ခုစီ သတ်မှတ်ပမာဏအထိ) နှင့် ပူးတွဲဖိုင်အမည်များကို သိမ်းထားသည်။ ထည့်သွင်းရန် ရွေးထားသည့် ပူးတွဲဖိုင်များမှ ဖတ်ရသည့် အကြောင်းအရာကိုလည်း သိမ်းထားသည်။ ဖွင့်ထားမှသာ မူရင်းဖိုင်များကို သိမ်းသည်။
+journal.window.sources.email.connect.imap.trust.bullet2 = မူကြမ်း၊ အမှိုက်ပုံးနှင့် မလိုလားအပ်သော စာများ၏ ဖိုင်တွဲများကို အလိုအလျောက် ကျော်သည်။ မိမိရေးခဲ့သည့် စကား၊ ပြန်စာက ဖြေထားသည့် မူရင်းစာ၊ ဆင့်ပို့ခဲ့သည့် စာ၏ စာသား (တစ်ခုစီ သတ်မှတ်ပမာဏအထိ) နှင့် ပူးတွဲဖိုင်အမည်များကို သိမ်းထားသည်။ ထည့်သွင်းရန် ရွေးထားသည့် ပူးတွဲဖိုင်များမှ ဖတ်ရသည့် အကြောင်းအရာကိုလည်း သိမ်းထားသည်။ ဖွင့်ထားမှသာ မူရင်းဖိုင်များကို သိမ်းသည်။
 
 journal.window.sources.email.connect.imap.trust.bullet3 = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.connect.imap.trust.bullet4 = အီးမေးလ်ဝန်ဆောင်မှုပေးသူက အက်ပ်သုံး စကားဝှက်များကို ပံ့ပိုးလျှင် ဂျာနယ်အတွက် သီးသန့်တစ်ခု ဖန်တီးပါ။ ထိုသို့လုပ်လျှင် ဝန်ဆောင်မှုပေးသူ၏ အကောင့်ဆက်တင်များတွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။
 
-journal.window.sources.email.connect.imap.trust.surface = IMAP စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်က ပုံမှန်အားဖြင့် စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် အီးမေးလ်စာတိုက်ပုံးကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို ဘယ်တော့မှ မလုပ်ပါ။ ဂျာနယ်က အီးမေးလ်ဆာဗာနှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
+journal.window.sources.email.connect.imap.trust.surface = IMAP စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်က ပုံမှန်အားဖြင့် စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် အီးမေးလ်စာတိုက်ပုံးကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို မည်သည့်အခါမျှ မလုပ်ပါ။ ဂျာနယ်က အီးမေးလ်ဆာဗာနှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
 
-journal.window.sources.email.connect.lede = ကိုယ်ရေးခဲ့သည့် အီးမေးလ်နှင့် ပြန်စာတစ်စောင်စီက ဖြေထားသည့် မူရင်းစာကို ထည့်သွင်းပါ။ ဂျာနယ်က အီးမေးလ်စာတိုက်ပုံးကို အရင် စကင်ဖတ်သည်။ ဘာမှ ထပ်တူမညှိမီ ဘာထည့်သွင်းမည်ကို ရွေးနိုင်သည်။
+journal.window.sources.email.connect.lede = မိမိရေးခဲ့သည့် အီးမေးလ်နှင့် ပြန်စာတစ်စောင်စီက ဖြေထားသည့် မူရင်းစာကို ထည့်သွင်းပါ။ ဂျာနယ်က အီးမေးလ်စာတိုက်ပုံးကို အရင် စကင်ဖတ်သည်။ မည်သည့်အရာမျှ ထပ်တူမညှိမီ ထည့်သွင်းမည့်အရာကို ရွေးနိုင်သည်။
 
 journal.window.sources.email.connect.placeholder.email = you@gmail.com
 
@@ -3948,7 +3948,7 @@ journal.window.sources.email.connect.provider.label = အီးမေးလ် �
 
 journal.window.sources.email.connect.provider.note = လမ်းညွှန်ဖြင့် Google စီစဉ်သတ်မှတ်ရန် Gmail ကို ရွေးပါ။ စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ဖြင့် IMAP သုံးနိုင်သည့် ဝန်ဆောင်မှုအတွက် IMAP ကို ရွေးပါ။
 
-journal.window.sources.email.connect.reassurance = စကင်ဖတ်နေစဉ် ဘာမှ ထပ်တူမညှိပါ။ မည်သည့်စာမျှ မဝင်မီ တွေ့ရှိသည်များကို ပြန်စစ်နိုင်မည်။
+journal.window.sources.email.connect.reassurance = စကင်ဖတ်နေစဉ် မည်သည့်အရာမျှ ထပ်တူမညှိပါ။ မည်သည့်စာမျှ မဝင်မီ တွေ့ရှိသည်များကို ပြန်စစ်နိုင်မည်။
 
 journal.window.sources.email.connect.submit = ချိတ်ဆက်ပြီး စာခေါင်းစီးများ စကင်ဖတ်
 
@@ -3956,17 +3956,17 @@ journal.window.sources.email.connect.submitting = ချိတ်ဆက်နေ
 
 journal.window.sources.email.connect.trust.bullet1 = ဂျာနယ်က ဖတ်ရုံသာရသည့် IMAP ကွန်မန်းများဖြင့် စာခေါင်းစီးများကို အရင် စကင်ဖတ်သည်။ ထို့နောက် ရွေးထားသည့် စာများကိုသာ ဖတ်သည်။
 
-journal.window.sources.email.connect.trust.bullet2 = ကိုယ်ရေးခဲ့သည့် စကား၊ ပြန်စာက ဖြေထားသည့် မူရင်းစာ၊ ဆင့်ပို့ခဲ့သည့် စာ၏ စာသား (တစ်ခုစီ သတ်မှတ်ပမာဏအထိ) နှင့် ပူးတွဲဖိုင်အမည်များကို သိမ်းထားသည်။ ထည့်သွင်းရန် ရွေးထားသည့် ပူးတွဲဖိုင်များမှ ဖတ်ရသည့် အကြောင်းအရာကိုလည်း သိမ်းထားသည်။ ဖွင့်ထားမှသာ မူရင်းဖိုင်များကို သိမ်းသည်။ မူရင်းစာများ၊ စာခေါင်းစီးအပြည့်အစုံနှင့် HTML ကို မသိမ်းပါ။
+journal.window.sources.email.connect.trust.bullet2 = မိမိရေးခဲ့သည့် စကား၊ ပြန်စာက ဖြေထားသည့် မူရင်းစာ၊ ဆင့်ပို့ခဲ့သည့် စာ၏ စာသား (တစ်ခုစီ သတ်မှတ်ပမာဏအထိ) နှင့် ပူးတွဲဖိုင်အမည်များကို သိမ်းထားသည်။ ထည့်သွင်းရန် ရွေးထားသည့် ပူးတွဲဖိုင်များမှ ဖတ်ရသည့် အကြောင်းအရာကိုလည်း သိမ်းထားသည်။ ဖွင့်ထားမှသာ မူရင်းဖိုင်များကို သိမ်းသည်။ မူရင်းစာများ၊ စာခေါင်းစီးအပြည့်အစုံနှင့် HTML ကို မသိမ်းပါ။
 
 journal.window.sources.email.connect.trust.bullet3 = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.connect.trust.bullet4 = ဒီအက်ပ်သုံး စကားဝှက်ကို Google အကောင့်တွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်အားလုံးကို အလိုအလျောက် ရုပ်သိမ်းသည်။
+journal.window.sources.email.connect.trust.bullet4 = ဤအက်ပ်သုံး စကားဝှက်ကို Google အကောင့်တွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်အားလုံးကို အလိုအလျောက် ရုပ်သိမ်းသည်။
 
 journal.window.sources.email.connect.trust.summary = အလုပ်လုပ်ပုံနှင့် ခွင့်ပြုချက် ရုပ်သိမ်းနည်း
 
-journal.window.sources.email.connect.trust.surface = Google အက်ပ်သုံး စကားဝှက်က စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် Google အကောင့်ကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ အညွှန်းတပ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို ဘယ်တော့မှ မလုပ်ပါ။ ဂျာနယ်က Google နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
+journal.window.sources.email.connect.trust.surface = Google အက်ပ်သုံး စကားဝှက်က စာပို့ခြင်းနှင့် ဖျက်ခြင်း အပါအဝင် Google အကောင့်ကို အပြည့်အဝ သုံးခွင့်ပေးသည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ အညွှန်းတပ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို မည်သည့်အခါမျှ မလုပ်ပါ။ ဂျာနယ်က Google နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
 
-journal.window.sources.email.disconnect.modal.body = ဒါက အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.disconnect.modal.body = ၎င်းက အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.disconnect.modal.title = Gmail နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
 
@@ -4032,11 +4032,11 @@ journal.window.sources.email.discover.hint.open.oauth = အောက်တွင
 
 journal.window.sources.email.discover.hint.optional.twofa = အီးမေးလ် စကားဝှက်ကို သုံးပါ။ 2FA ဖွင့်ထားလျှင် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် အက်ပ်သုံး စကားဝှက် ဖန်တီးပါ။
 
-journal.window.sources.email.discover.hint.paid.imap = ဒီဝန်ဆောင်မှုတွင် IMAP သုံးရန် အခပေး စာတိုက်ပုံး လိုသည်။
+journal.window.sources.email.discover.hint.paid.imap = ဤဝန်ဆောင်မှုတွင် IMAP သုံးရန် အခပေး စာတိုက်ပုံး လိုသည်။
 
 journal.window.sources.email.discover.hint.per.device = ဝန်ဆောင်မှုပေးသူ၏ လုံခြုံရေး ဆက်တင်များတွင် စက်တစ်လုံးအတွက် သီးသန့် IMAP စကားဝှက် ဖန်တီးပြီး အောက်တွင် ကူးထည့်ပါ။
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail သည် ဒီကွန်ပျူတာပေါ်ရှိ Proton Mail Bridge မှတစ်ဆင့် စက်တွင်း ချိတ်ဆက်သည် (127.0.0.1:1143၊ STARTTLS ဖြင့်)။ အခပေး Proton Mail လိုသည်။ Bridge IMAP စကားဝှက်ကို အောက်တွင် ကူးထည့်ပြီး ၎င်း၏ စက်တွင်းလက်မှတ်ကို ယုံကြည်ပါ။ အခမဲ့ Proton အကောင့်များသည် Proton Mail Export Tool ဖြင့် စာများ ထုတ်ယူနိုင်သည်။
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail သည် ဤကွန်ပျူတာပေါ်ရှိ Proton Mail Bridge မှတစ်ဆင့် စက်တွင်း ချိတ်ဆက်သည် (127.0.0.1:1143၊ STARTTLS ဖြင့်)။ အခပေး Proton Mail လိုသည်။ Bridge IMAP စကားဝှက်ကို အောက်တွင် ကူးထည့်ပြီး ၎င်း၏ စက်တွင်းလက်မှတ်ကို ယုံကြည်ပါ။ အခမဲ့ Proton အကောင့်များသည် Proton Mail Export Tool ဖြင့် စာများ ထုတ်ယူနိုင်သည်။
 
 journal.window.sources.email.discover.hint.titan = လက်မှတ်ထိုးဝင်မှု ငြင်းပယ်ခံရပါက Titan ဝဘ်အီးမေးလ် ဆက်တင်များတွင် ပြင်ပအီးမေးလ်အက်ပ်များကို ဖွင့်ပါ။
 
@@ -4050,31 +4050,31 @@ journal.window.sources.email.discover.manual = { $domain } အတွက် IMAP 
 
 journal.window.sources.email.discover.primary.username.note = အောက်ရှိ IMAP ဝင်ရောက်အသုံးပြုမည့် အမည်အကွက်တွင် ကိုယ်ပိုင်ဒိုမိန်း လိပ်စာအစား အဓိက @icloud.com လိပ်စာကို ထည့်ပါ။
 
-journal.window.sources.email.discover.unsupported.hey = HEY က IMAP သုံးခွင့် မပေးသဖြင့် ဒီစာတိုက်ပုံးကို တိုက်ရိုက် ချိတ်ဆက်မရပါ။
+journal.window.sources.email.discover.unsupported.hey = HEY က IMAP သုံးခွင့် မပေးသဖြင့် ဤစာတိုက်ပုံးကို တိုက်ရိုက် ချိတ်ဆက်မရပါ။
 
-journal.window.sources.email.discover.unsupported.microsoft = Microsoft က Outlook၊ Hotmail၊ Live နှင့် Microsoft 365 စာတိုက်ပုံးများအတွက် IMAP စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သည်။ ဒီမှာ Microsoft ဖြင့် လက်မှတ်ထိုးဝင်မှု မရသေးပါ။
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft က Outlook၊ Hotmail၊ Live နှင့် Microsoft 365 စာတိုက်ပုံးများအတွက် IMAP စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သည်။ ဤနေရာတွင် Microsoft ဖြင့် လက်မှတ်ထိုးဝင်မှု မရသေးပါ။
 
 journal.window.sources.email.discover.unsupported.rediffmail = အခမဲ့ Rediffmail စာတိုက်ပုံးများတွင် IMAP သုံးခွင့် မပါဝင်ပါ။ Rediffmail Pro ရှိလျှင် ဆာဗာ ဆက်တင်များကို အောက်တွင် ထည့်ပါ။
 
-journal.window.sources.email.discover.unsupported.rogers = Rogers က ပြင်ပ IMAP အက်ပ်များအတွက် အက်ပ်သုံး စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သဖြင့် ဒီစာတိုက်ပုံးကို IMAP ဖြင့် ချိတ်ဆက်မရပါ။
+journal.window.sources.email.discover.unsupported.rogers = Rogers က ပြင်ပ IMAP အက်ပ်များအတွက် အက်ပ်သုံး စကားဝှက်များကို ရပ်ဆိုင်းခဲ့သဖြင့် ဤစာတိုက်ပုံးကို IMAP ဖြင့် ချိတ်ဆက်မရပါ။
 
-journal.window.sources.email.discover.unsupported.spectrum = Spectrum IMAP ဆာဗာက ဂျာနယ်သည် လုံခြုံရေးအရ လက်မခံသော TLS အဟောင်း စီစဉ်သတ်မှတ်မှုကို သုံးသည်။ ထို့ကြောင့် ဒီစာတိုက်ပုံးကို တိုက်ရိုက် ချိတ်ဆက်မရပါ။
+journal.window.sources.email.discover.unsupported.spectrum = Spectrum IMAP ဆာဗာသည် ဂျာနယ်က လုံခြုံရေးအရ လက်မခံသော TLS အဟောင်း စီစဉ်သတ်မှတ်မှုကို သုံးသည်။ ထို့ကြောင့် ဤစာတိုက်ပုံးကို တိုက်ရိုက် ချိတ်ဆက်မရပါ။
 
 journal.window.sources.email.discover.unsupported.tuta = Tuta က IMAP သုံးခွင့် မပေးပါ။ Tuta ဒက်စတော့အက်ပ်မှ စာများ ထုတ်ယူနိုင်သည်။
 
-journal.window.sources.email.error.action = လောလောဆယ် ဒါကို အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
+journal.window.sources.email.error.action = လောလောဆယ် ၎င်းကို အပြီးမလုပ်နိုင်ပါ။ ထပ်စမ်းပါ။
 
-journal.window.sources.email.error.app.password.required = ဒီဝန်ဆောင်မှုပေးသူက IMAP အတွက် ပုံမှန် အကောင့်စကားဝှက်အစား အက်ပ်သီးသန့် စကားဝှက် တောင်းသည်။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် ဖန်တီးပြီး ထပ်စမ်းပါ။
+journal.window.sources.email.error.app.password.required = ဤဝန်ဆောင်မှုပေးသူက IMAP အတွက် ပုံမှန် အကောင့်စကားဝှက်အစား အက်ပ်သီးသန့် စကားဝှက် တောင်းသည်။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် ဖန်တီးပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.email.error.auth = Gmail က ဒီအီးမေးလ်နှင့် အက်ပ်သုံး စကားဝှက်ကို လက်မခံပါ။ ပုံမှန် Google စကားဝှက်အစား စာလုံး 16 လုံးပါ အက်ပ်သုံး စကားဝှက် သုံးထားကြောင်း စစ်ပြီး ထပ်စမ်းပါ။
+journal.window.sources.email.error.auth = Gmail က ဤအီးမေးလ်နှင့် အက်ပ်သုံး စကားဝှက်ကို လက်မခံပါ။ ပုံမှန် Google စကားဝှက်အစား စာလုံး 16 လုံးပါ အက်ပ်သုံး စကားဝှက် သုံးထားကြောင်း စစ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.sources.email.error.busy = အီးမေးလ် စကင်ဖတ်မှု သို့မဟုတ် ထပ်တူညှိမှု လုပ်ဆောင်နေပြီးသား ဖြစ်သည်။ ခဏစောင့်ပြီး ထပ်စမ်းပါ။
 
 journal.window.sources.email.error.imap = IMAP ဖြင့် All Mail ကို ဖတ်မရပါ။ Gmail ဆက်တင်များရှိ Labels အောက်တွင် All Mail အတွက် "Show in IMAP" ကို ဖွင့်ပါ။ IMAP ပိတ်ထားလျှင် Google Workspace စီမံသူနှင့် တိုင်ပင်ပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.email.error.imap.auth = အီးမေးလ်ဆာဗာက ဒီဝင်ရောက်မှုကို လက်မခံပါ။ လိပ်စာ၊ ဝင်ရောက်အသုံးပြုမည့် အမည်နှင့် စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ကို စစ်ပြီး ထပ်စမ်းပါ။
+journal.window.sources.email.error.imap.auth = အီးမေးလ်ဆာဗာက ဤဝင်ရောက်မှုကို လက်မခံပါ။ လိပ်စာ၊ ဝင်ရောက်အသုံးပြုမည့် အမည်နှင့် စကားဝှက် သို့မဟုတ် အက်ပ်သုံး စကားဝှက်ကို စစ်ပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.email.error.imap.disabled = ဒီစာတိုက်ပုံးအတွက် IMAP သုံးခွင့် ပိတ်ထားပုံရသည်။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် IMAP ဖွင့်ပြီး ထပ်စမ်းပါ။
+journal.window.sources.email.error.imap.disabled = ဤစာတိုက်ပုံးအတွက် IMAP သုံးခွင့် ပိတ်ထားပုံရသည်။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် IMAP ဖွင့်ပြီး ထပ်စမ်းပါ။
 
 journal.window.sources.email.error.imap.missing.email = အီးမေးလ်လိပ်စာ ထည့်ပါ။
 
@@ -4092,17 +4092,17 @@ journal.window.sources.email.error.missing.email = Gmail လိပ်စာ ထ�
 
 journal.window.sources.email.error.missing.password = စာလုံး 16 လုံးပါ Google အက်ပ်သုံး စကားဝှက် ထည့်ပါ။
 
-journal.window.sources.email.error.oauth.required = ဒီအီးမေးလ်ဆာဗာက OAuth ဖြင့် လက်မှတ်ထိုးဝင်မှုကိုသာ လက်ခံပြီး IMAP စကားဝှက်များကို ခွင့်မပြုပါ။
+journal.window.sources.email.error.oauth.required = ဤအီးမေးလ်ဆာဗာက OAuth ဖြင့် လက်မှတ်ထိုးဝင်မှုကိုသာ လက်ခံပြီး IMAP စကားဝှက်များကို ခွင့်မပြုပါ။
 
-journal.window.sources.email.error.password.expired = အီးမေးလ် စကားဝှက် သက်တမ်းကုန်သွားပြီ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ အပ်ဒိတ်လုပ်ပြီး စကားဝှက်အသစ်ကို ဒီမှာ ထည့်ပါ။
+journal.window.sources.email.error.password.expired = အီးမေးလ် စကားဝှက် သက်တမ်းကုန်သွားပြီ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ အပ်ဒိတ်လုပ်ပြီး စကားဝှက်အသစ်ကို ဤနေရာတွင် ထည့်ပါ။
 
 journal.window.sources.email.error.preview = စာအရေအတွက်များကို အပ်ဒိတ်လုပ်၍ မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.sources.email.error.rate.limited = အီးမေးလ်ဆာဗာက ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ မိနစ်အနည်းငယ် စောင့်ပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.email.error.sync.incomplete = နောက်ဆုံး အီးမေးလ် ထပ်တူညှိမှုများ မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ထပ်စမ်းမည်။ အခုလည်း ထပ်စမ်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.error.sync.incomplete = နောက်ဆုံး အီးမေးလ် ထပ်တူညှိမှုများ မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ထပ်စမ်းမည်။ ယခုလည်း ထပ်စမ်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.error.tls.failed = ဒီအီးမေးလ်ဆာဗာနှင့် လုံခြုံသော TLS ချိတ်ဆက်မှု မဖွင့်နိုင်ပါ။ ဆာဗာလိပ်စာ၊ ပေါ့တ်နှင့် ချိတ်ဆက်မှု လုံခြုံရေးကို စစ်ပြီး ထပ်စမ်းပါ။
+journal.window.sources.email.error.tls.failed = ဤအီးမေးလ်ဆာဗာနှင့် လုံခြုံသော TLS ချိတ်ဆက်မှု မဖွင့်နိုင်ပါ။ ဆာဗာလိပ်စာ၊ ပေါ့တ်နှင့် ချိတ်ဆက်မှု လုံခြုံရေးကို စစ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.sources.email.error.tls.untrusted = စက်တွင်း အီးမေးလ်ဆာဗာက ယုံကြည်ထားသည့် လက်မှတ်နှင့် မတူသော လက်မှတ်တစ်ခု ပေးခဲ့သည်။ လက်ဗွေအသစ်ကို ပြန်စစ်ပြီး ယုံကြည်ရန် ချိတ်ဆက်မှု ဖြတ်၍ ပြန်ချိတ်ပါ။
 
@@ -4110,11 +4110,11 @@ journal.window.sources.email.error.unreachable = လောလောဆယ် Gma
 
 journal.window.sources.email.error.web.login.required = အီးမေးလ် ဝန်ဆောင်မှုပေးသူက IMAP သုံးခွင့် မပေးမီ ဝဘ်ပေါ်တွင် လက်မှတ်ထိုးဝင်ရန် တောင်းသည်။ ထိုနေရာတွင် လက်မှတ်ထိုးဝင်ပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.email.fetch.explanation = ဂျာနယ်က ရွေးထားသည့် စာများကို အသစ်ဆုံးမှ စ၍ ရယူသည်။ ထို့နောက် ဒီနေ့ လုပ်ဆောင်ချက်ပြီးမှ ယခင်ရက်များကို စီမံလုပ်ဆောင်သည်။
+journal.window.sources.email.fetch.explanation = ဂျာနယ်က ရွေးထားသည့် စာများကို အသစ်ဆုံးမှ စ၍ ရယူသည်။ ထို့နောက် ယနေ့ လုပ်ဆောင်ချက်ပြီးမှ ယခင်ရက်များကို စီမံလုပ်ဆောင်သည်။
 
 journal.window.sources.email.fetch.heading = ရွေးထားသည့် စာများ ထည့်သွင်းနေသည်
 
-journal.window.sources.email.fetch.progress = စာ { $total } စောင်အနက် { $done } စောင် ဂျာနယ်ထဲမှာ ရှိသည်
+journal.window.sources.email.fetch.progress = စာ { $total } စောင်အနက် { $done } စောင် ဂျာနယ်ထဲတွင် ရှိသည်
 
 journal.window.sources.email.fetch.status.link = အစောပိုင်းမှတ်တမ်း တိုးတက်မှုကို အခြေအနေတွင် ကြည့်ပြီး ခဏရပ်နိုင်သည်
 
@@ -4122,19 +4122,19 @@ journal.window.sources.email.file.action.bring.in = ထည့်သွင်း
 
 journal.window.sources.email.file.action.download = မူရင်း ဒေါင်းလုဒ်လုပ်
 
-journal.window.sources.email.file.state.ambiguous = စာကိုယ်ထဲမှာ ပါသည်၊ အမည်သာ သိမ်းထားသည်
+journal.window.sources.email.file.state.ambiguous = စာကိုယ်ထဲတွင် ပါသည်၊ အမည်သာ သိမ်းထားသည်
 
 journal.window.sources.email.file.state.decorative = လက်မှတ် သို့မဟုတ် အစောပိုင်းစာ၏ အစိတ်အပိုင်း၊ အမည်သာ သိမ်းထားသည်
 
 journal.window.sources.email.file.state.encrypted = ကုဒ်ဝှက်ထားသဖြင့် ဖတ်မရပါ
 
-journal.window.sources.email.file.state.failed = ဒီဖိုင်ကို ဂျာနယ် ဖတ်မရပါ
+journal.window.sources.email.file.state.failed = ဤဖိုင်ကို ဂျာနယ် ဖတ်မရပါ
 
 journal.window.sources.email.file.state.names.only = အမည်သာ
 
 journal.window.sources.email.file.state.over.limit = ဂျာနယ် ဖတ်ရန် အရွယ်အစား အလွန်ကြီးသည်
 
-journal.window.sources.email.file.state.partial = ဒီဖိုင်၏ အစိတ်အပိုင်းတစ်ခုသာ ဖတ်နိုင်ခဲ့သည်
+journal.window.sources.email.file.state.partial = ဤဖိုင်၏ အစိတ်အပိုင်းတစ်ခုသာ ဖတ်နိုင်ခဲ့သည်
 
 journal.window.sources.email.file.state.pending = ဖတ်ရန် စောင့်နေသည်
 
@@ -4148,7 +4148,7 @@ journal.window.sources.email.file.state.unavailable = အီးမေးလ်�
 
 journal.window.sources.email.file.state.unsupported = ဂျာနယ် မဖတ်သည့် ဖိုင်အမျိုးအစား
 
-journal.window.sources.email.files.already.synced = ဒီဖိုင်များအားလုံးထဲမှ ဂျာနယ်ထဲရှိပြီးသား စာများတွင် ပါသည့်ဖိုင်များ
+journal.window.sources.email.files.already.synced = ဤဖိုင်များအားလုံးထဲမှ ဂျာနယ်ထဲရှိပြီးသား စာများတွင် ပါသည့်ဖိုင်များ
 
 journal.window.sources.email.files.confirm = ဖိုင်များ ထည့်သွင်း
 
@@ -4156,7 +4156,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] ဖိုင် { $count } ခုခန့်
     }
 
-journal.window.sources.email.files.estimate.gloss = ပုံတစ်ပုံစီအတွက် စဉ်းစားမှု တစ်ခု လိုနိုင်သည်။ မျက်နှာပြင်ပုံများနှင့် စကင်ဖတ်ထားသည့် PDF စာမျက်နှာများကို စဉ်းစားမှုမသုံးဘဲ ဂျာနယ်ကိုယ်တိုင် ဖတ်သည်။ ထည့်သွင်းပြီးလျှင် အမှန်တကယ် ဘယ်လောက်သုံးခဲ့သည်ကို ဒီစာမျက်နှာတွင် ပြသည်။
+journal.window.sources.email.files.estimate.gloss = ပုံတစ်ပုံစီအတွက် စဉ်းစားမှု တစ်ခု လိုနိုင်သည်။ မျက်နှာပြင်ပုံများနှင့် စကင်ဖတ်ထားသည့် PDF စာမျက်နှာများကို စဉ်းစားမှုမသုံးဘဲ ဂျာနယ်ကိုယ်တိုင် ဖတ်သည်။ ထည့်သွင်းပြီးလျှင် အမှန်တကယ် မည်မျှသုံးခဲ့သည်ကို ဤစာမျက်နှာတွင် ပြသည်။
 
 journal.window.sources.email.files.estimate.heading = ဖိုင်များ ထည့်လျှင် တိုးလာမည့် အလုပ်
 
@@ -4170,7 +4170,7 @@ journal.window.sources.email.files.found = { $quantity ->
        *[other] ပူးတွဲဖိုင် { $count } ခု၊ { $size } အထိ
     }
 
-journal.window.sources.email.files.found.note = စာကိုယ်ထဲရှိ ဖိုင် သို့မဟုတ် အလိုအလျောက် ထည့်သွင်းရန် အရွယ်ကြီးသည့်ဖိုင်ကို သက်ဆိုင်ရာ စာမှ ထည့်နိုင်သည်။ ဂျာနယ် ဖတ်ရန် အရွယ်ကြီးလွန်းသည့် ဖိုင်ကို အမည်သာ သိမ်းထားသည်။ ဘာမှ မဖတ်မီ စာခေါင်းစီးများမှ ရေတွက်ထားသဖြင့် အမှန်တကယ် ဝင်လာသည်များ ကွဲနိုင်သည်။
+journal.window.sources.email.files.found.note = စာကိုယ်ထဲရှိ ဖိုင် သို့မဟုတ် အလိုအလျောက် ထည့်ရန် ကြီးသည့်ဖိုင်ကို သက်ဆိုင်ရာစာမှ ထည့်နိုင်သည်။ ဂျာနယ်ဖတ်ရန် ကြီးလွန်းသည့်ဖိုင်ကို အမည်သာ သိမ်းထားသည်။ မည်သည့်အရာမျှ မဖတ်မီ စာခေါင်းစီးများမှ ရေတွက်ထား၍ ဝင်လာသည်များ ကွဲနိုင်သည်။
 
 journal.window.sources.email.files.heading = ပူးတွဲဖိုင်များ
 
@@ -4192,13 +4192,13 @@ journal.window.sources.email.files.option.count = { $quantity ->
 
 journal.window.sources.email.files.option.names = အမည်များသာ
 
-journal.window.sources.email.files.option.names.desc = ဖိုင်တစ်ခုစီ၏ အမည်ကို သက်ဆိုင်ရာ စာတွင် သိမ်းထားသည်။ ဖိုင်ထဲက ဘာမှ မဖတ်ပါ။
+journal.window.sources.email.files.option.names.desc = ဖိုင်တစ်ခုစီ၏ အမည်ကို သက်ဆိုင်ရာ စာတွင် သိမ်းထားသည်။ ဖိုင်ထဲရှိ မည်သည့်အရာကိုမျှ မဖတ်ပါ။
 
-journal.window.sources.email.files.option.sent = ကိုယ်ပို့ခဲ့သည့် စာများရှိ ဖိုင်များ
+journal.window.sources.email.files.option.sent = မိမိပို့ခဲ့သည့် စာများရှိ ဖိုင်များ
 
 journal.window.sources.email.files.option.sent.desc = ပူးတွဲပို့ခဲ့သည့် PDF များ၊ စာသားဖိုင်များနှင့် ပုံများ။
 
-journal.window.sources.email.files.originals.desc = ဂျာနယ်က ဖိုင်တစ်ခုစီမှ ဖတ်ခဲ့သည့် အကြောင်းအရာကို အမြဲ သိမ်းထားသည်။ ဒါကို ရွေးလျှင် ဖိုင်ကိုယ်တိုင်လည်း သိမ်းထားမည်။
+journal.window.sources.email.files.originals.desc = ဂျာနယ်က ဖိုင်တစ်ခုစီမှ ဖတ်ခဲ့သည့် အကြောင်းအရာကို အမြဲ သိမ်းထားသည်။ ၎င်းကို ရွေးလျှင် ဖိုင်ကိုယ်တိုင်လည်း သိမ်းထားမည်။
 
 journal.window.sources.email.files.originals.label = မူရင်းဖိုင်များကိုလည်း သိမ်းထား
 
@@ -4206,7 +4206,7 @@ journal.window.sources.email.files.originals.later = ဂျာနယ်ထဲ �
 
 journal.window.sources.email.files.pdfs.deferred = အမည်သာ၊ ဂျာနယ်က PDF များကို ဖတ်နိုင်သည်အထိ
 
-journal.window.sources.email.gmail.disconnect.modal.body = ဒါက သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.gmail.disconnect.modal.body = ၎င်းက သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.gmail.error.denied = Google တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ ထပ်စမ်းပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
 
@@ -4218,43 +4218,43 @@ journal.window.sources.email.gmail.error.network = လောလောဆယ် G
 
 journal.window.sources.email.gmail.error.scope = Google က အီးမေးလ်ကြည့်ရုံသာ ခွင့်ပြုချက်နှင့် မတူသည့် ခွင့်ပြုချက် ပေးသဖြင့် ဂျာနယ်က ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းခဲ့ပါ။ ထပ်စမ်းပြီး အီးမေးလ်ကြည့်ရုံသာ ခွင့်ပြုပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
 
-journal.window.sources.email.gmail.error.unavailable = ဒီဂျာနယ်က Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းထားပါ။ အစားထိုးအဖြစ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.error.unavailable = ဤဂျာနယ်က Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို မသိမ်းထားပါ။ အစားထိုးအဖြစ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
 journal.window.sources.email.gmail.fold.index = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ Gmail တွင် စာတစ်စောင် ဖျက်လျှင် စာတိုက်ပုံးကို ထပ်တူညှိချိန်တွင် ဂျာနယ်မှလည်း ဖယ်ရှားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သို့မဟုတ် လက်မှတ်ထိုးဝင်မှု ရပ်လျှင် ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.gmail.fold.provider = ဂျာနယ်အတွက် ပြင်ပ မော်ဒယ် ဝန်ဆောင်မှုပေးသူကို ရွေးထားလျှင် ဂျာနယ်က ထိုဝန်ဆောင်မှုပေးသူထံ ပို့သည့် အချက်အလက်အပေါ် ၎င်း၏ စည်းကမ်းချက်များ သက်ရောက်သည်။
 
-journal.window.sources.email.gmail.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Google အကောင့်၏ ပြင်ပအက်ပ် သုံးခွင့် ဆက်တင်များတွင် solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင်လည်း ဒီလက်မှတ်ထိုးဝင်မှု ရပ်မည်။
+journal.window.sources.email.gmail.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Google အကောင့်၏ ပြင်ပအက်ပ် သုံးခွင့် ဆက်တင်များတွင် solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင်လည်း ဤလက်မှတ်ထိုးဝင်မှု ရပ်မည်။
 
-journal.window.sources.email.gmail.fold.scan = ဂျာနယ်က Google ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာတိုက်ပုံးကို စစ်ပြီး စာခေါင်းစီးများကို အရင် အညွှန်းလုပ်သည်။ ရွေးထားသည့်စာများကိုသာ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ ဘာမှ မရောက်ပါ။
+journal.window.sources.email.gmail.fold.scan = ဂျာနယ်က Google ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာတိုက်ပုံးကို စစ်ပြီး စာခေါင်းစီးများကို အရင် အညွှန်းလုပ်သည်။ ရွေးထားသည့်စာများကိုသာ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ မည်သည့်အရာမျှ မရောက်ပါ။
 
-journal.window.sources.email.gmail.fold.storage.hardware = Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ပါပြီးသား ကီးဖြင့် အလုံပိတ်ထားသဖြင့် ထိုနေရာမှာပဲ ဖွင့်နိုင်သည်။ အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ မဆုံးရှုံးပါ။
+journal.window.sources.email.gmail.fold.storage.hardware = Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ပါပြီးသား ကီးဖြင့် အလုံပိတ်ထားသဖြင့် ထိုနေရာတွင်သာ ဖွင့်နိုင်သည်။ အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ မဆုံးရှုံးပါ။
 
-journal.window.sources.email.gmail.fold.storage.memory = ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားပြီး ဒစ်ခ်သို့ ဘယ်တော့မှ မရေးပါ။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.gmail.fold.storage.memory = ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားပြီး ဒစ်ခ်သို့ မည်သည့်အခါမျှ မရေးပါ။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.gmail.fold.storage.osstore = Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို အကောင့်အတွက် လည်ပတ်စနစ်၏ ကာကွယ်မှုဖြင့် သိမ်းထားပြီး အရန်မိတ္တူများတွင် မထည့်ပါ။ ဂျာနယ်ကို ရွှေ့လျှင် သို့မဟုတ် ပြန်ယူလျှင် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.gmail.needed.alert = ဒီဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.gmail.needed.alert = ဤဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.gmail.needed.alert.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.needed.alert.nooffer = ဤဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
-journal.window.sources.email.gmail.needed.memory.alert = ဒီဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.gmail.needed.memory.alert = ဤဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်း အပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.gmail.needed.memory.alert.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားခဲ့ပြီး ဂျာနယ် ပြန်စချိန်တွင် ဝင်ရောက်မှု ပြီးဆုံးခဲ့သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.needed.memory.alert.nooffer = ဤဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားခဲ့ပြီး ဂျာနယ် ပြန်စချိန်တွင် ဝင်ရောက်မှု ပြီးဆုံးခဲ့သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
 journal.window.sources.email.gmail.needed.memory.password.intro = အက်ပ်သုံး စကားဝှက်ကို ဂျာနယ် ဆက်တင်များတွင် သိမ်းထားသဖြင့် ပြန်စပြီးနောက် အလုပ်ဆက်လုပ်သည်။ စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေမည်။
 
 journal.window.sources.email.gmail.needed.memory.row = ဂျာနယ် ပြန်စတိုင်း Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
 
-journal.window.sources.email.gmail.needed.memory.row.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.needed.memory.row.nooffer = ဤဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
-journal.window.sources.email.gmail.needed.row = ဒီဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
+journal.window.sources.email.gmail.needed.row = ဤဂျာနယ်အတွက် Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
 
-journal.window.sources.email.gmail.needed.row.nooffer = ဒီဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.needed.row.nooffer = ဤဂျာနယ်အတွက် Gmail နှင့် အသစ်ပြန်ချိတ်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
 journal.window.sources.email.gmail.password.fold.index = စကင်ဖတ်မှု မြန်စေရန် ဂျာနယ်က စာခေါင်းစီး အညွှန်းကို စက်တွင်း သိမ်းထားသည်။ Gmail တွင် စာတစ်စောင် ဖျက်လျှင် စာတိုက်ပုံးကို ထပ်တူညှိချိန်တွင် ဂျာနယ်မှလည်း ဖယ်ရှားသည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် သို့မဟုတ် အက်ပ်သုံး စကားဝှက် အလုပ်မလုပ်တော့လျှင် ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.gmail.password.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဒီအက်ပ်သုံး စကားဝှက်ကို Google အကောင့်တွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်အားလုံးကို အလိုအလျောက် ရုပ်သိမ်းသည်။
+journal.window.sources.email.gmail.password.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ ဤအက်ပ်သုံး စကားဝှက်ကို Google အကောင့်တွင် အချိန်မရွေး ရုပ်သိမ်းနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်အားလုံးကို အလိုအလျောက် ရုပ်သိမ်းသည်။
 
 journal.window.sources.email.gmail.password.fold.scan = ဂျာနယ်က ဖတ်ရုံသာရသည့် IMAP ကွန်မန်းများဖြင့် စာခေါင်းစီးများကို အရင် စကင်ဖတ်သည်။ ထို့နောက် ရွေးထားသည့် စာများကိုသာ ဖတ်သည်။
 
@@ -4264,11 +4264,11 @@ journal.window.sources.email.gmail.password.route = Google အက်ပ်သု
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
-journal.window.sources.email.gmail.reassure = ဘရောက်ဇာတွင် Google ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ဘာထည့်သွင်းမည်ကို မရွေးမချင်း ဘာမှ ထပ်တူမညှိပါ။
+journal.window.sources.email.gmail.reassure = ဘရောက်ဇာတွင် Google ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ထည့်သွင်းမည့်အရာကို မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။
 
-journal.window.sources.email.gmail.reassure.memory = ဘရောက်ဇာတွင် Google ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ဘာထည့်သွင်းမည်ကို မရွေးမချင်း ဘာမှ ထပ်တူမညှိပါ။ ဂျာနယ် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။
+journal.window.sources.email.gmail.reassure.memory = ဘရောက်ဇာတွင် Google ကို ဖွင့်သည်။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး ထည့်သွင်းမည့်အရာကို မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။ ဂျာနယ် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။
 
-journal.window.sources.email.gmail.reconnect.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ ဒီစာတိုက်ပုံးကို ဆက်သုံးရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် အရင် ချိတ်ဆက်မှု ဖြတ်ပါ။
+journal.window.sources.email.gmail.reconnect.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ ဤစာတိုက်ပုံးကို ဆက်သုံးရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် အရင် ချိတ်ဆက်မှု ဖြတ်ပါ။
 
 journal.window.sources.email.gmail.recover.heading = သို့မဟုတ် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်
 
@@ -4288,15 +4288,15 @@ journal.window.sources.email.gmail.sign.in = Google ဖြင့် လက်မ
 
 journal.window.sources.email.gmail.signin.starting = Google လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
 
-journal.window.sources.email.gmail.stopped.alert = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ Google စကားဝှက် ပြောင်းလျှင်၊ Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားလျှင် သို့မဟုတ် Google က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.gmail.stopped.alert = Google က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ Google စကားဝှက် ပြောင်းလျှင်၊ Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားလျှင် သို့မဟုတ် Google က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.stopped.alert.nooffer = Google က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
-journal.window.sources.email.gmail.stopped.hint = Google စကားဝှက် ပြောင်းခဲ့လျှင် သို့မဟုတ် Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားခဲ့လျှင် ဒါကို အရင် စမ်းပါ။
+journal.window.sources.email.gmail.stopped.hint = Google စကားဝှက် ပြောင်းခဲ့လျှင် သို့မဟုတ် Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားခဲ့လျှင် ၎င်းကို အရင် စမ်းပါ။
 
-journal.window.sources.email.gmail.stopped.row = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
+journal.window.sources.email.gmail.stopped.row = Google က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ သို့မဟုတ် အက်ပ်သုံး စကားဝှက် သုံးပါ။
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google က ဒီလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
+journal.window.sources.email.gmail.stopped.row.nooffer = Google က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သည်။ စာအသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်ပါ။
 
 journal.window.sources.email.gmail.stopped.signin = Google ဖြင့် ပြန်လည် လက်မှတ်ထိုးဝင်
 
@@ -4304,7 +4304,7 @@ journal.window.sources.email.gmail.switch.action = Google ဖြင့် လက
 
 journal.window.sources.email.gmail.switch.body = { $account } ကို အက်ပ်သုံး စကားဝှက်မှ ကြည့်ရုံသာ ခွင့်ပြုသည့် Google လက်မှတ်ထိုးဝင်မှုသို့ ပြောင်းပါ။ ဂျာနယ်က သိမ်းထားသည့် အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများနှင့် လက်ရှိ ရွေးချယ်မှု မူလအတိုင်း ရှိမည်။ ဂျာနယ်က ရွေးထားသည့် မော်ဒယ်ဖြင့် ထည့်သွင်းသည့် အီးမေးလ်များကို အနှစ်ချုပ်သည်။
 
-journal.window.sources.email.gmail.switch.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ဆဲ ဖြစ်သည်။ ဒီစာတိုက်ပုံးကို ပြောင်းရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် အရင် ချိတ်ဆက်မှု ဖြတ်ပါ။
+journal.window.sources.email.gmail.switch.error.account = { $expected } အစား { $actual } သို့ လက်မှတ်ထိုးဝင်ခဲ့သည်။ အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ဆဲ ဖြစ်သည်။ ဤစာတိုက်ပုံးကို ပြောင်းရန် { $expected } ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ အခြားစာတိုက်ပုံး ချိတ်ဆက်ရန် အရင် ချိတ်ဆက်မှု ဖြတ်ပါ။
 
 journal.window.sources.email.gmail.switch.error.denied = Google တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ အက်ပ်သုံး စကားဝှက် အလုပ်လုပ်ဆဲ ဖြစ်သည်။
 
@@ -4316,15 +4316,15 @@ journal.window.sources.email.gmail.switch.heading = Google ဖြင့် လ�
 
 journal.window.sources.email.gmail.switch.receipt = Google ဖြင့် လက်မှတ်ထိုးဝင်မှုသို့ ပြောင်းပြီး။ ဂျာနယ်မှ အက်ပ်သုံး စကားဝှက်ကို ဖယ်ရှားခဲ့ပြီး စာများနှင့် ရွေးချယ်မှု မူလအတိုင်း ရှိနေသည်။ အက်ပ်သုံး စကားဝှက်အဟောင်း မလိုတော့လျှင် Google တွင် ဖျက်နိုင်သည်။
 
-journal.window.sources.email.gmail.trust.surface = ဂျာနယ်က အီးမေးလ်စာများနှင့် ဆက်တင်များကို ကြည့်ရုံသာ Google ထံ ခွင့်တောင်းသည်။ Gmail တွင် ဘာကိုမျှ ပို့ခြင်း၊ ပြောင်းခြင်း သို့မဟုတ် ဖျက်ခြင်း မလုပ်ပါ။ ဂျာနယ်က Google နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။ ဂျာနယ်က ရွေးထားသည့် မော်ဒယ်ဖြင့် ထည့်သွင်းသည့် အီးမေးလ်များကို အနှစ်ချုပ်သည်။
+journal.window.sources.email.gmail.trust.surface = ဂျာနယ်က အီးမေးလ်စာများနှင့် ဆက်တင်များကို ကြည့်ရုံသာ Google ထံ ခွင့်တောင်းသည်။ Gmail တွင် မည်သည့်အရာကိုမျှ ပို့ခြင်း၊ ပြောင်းခြင်း သို့မဟုတ် ဖျက်ခြင်း မလုပ်ပါ။ ဂျာနယ်က Google နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။ ဂျာနယ်က ရွေးထားသည့် မော်ဒယ်ဖြင့် ထည့်သွင်းသည့် အီးမေးလ်များကို အနှစ်ချုပ်သည်။
 
-journal.window.sources.email.imap.attention.password.alert = အီးမေးလ်ဆာဗာက ဒီစကားဝှက်ကို လက်မခံတော့ပါ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် စကားဝှက်ကို အပ်ဒိတ်လုပ်ပါ သို့မဟုတ် အသစ် ဖန်တီးပါ။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ဒီမှာ သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.imap.attention.password.alert = အီးမေးလ်ဆာဗာက ဤစကားဝှက်ကို လက်မခံတော့ပါ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူ၏ ဆက်တင်များတွင် စကားဝှက်ကို အပ်ဒိတ်လုပ်ပါ သို့မဟုတ် အသစ် ဖန်တီးပါ။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ဤနေရာတွင် သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.imap.attention.password.field = စကားဝှက်အသစ်
 
 journal.window.sources.email.imap.attention.password.saved = စကားဝှက်အသစ် သိမ်းပြီး။
 
-journal.window.sources.email.imap.disconnect.modal.body = ဒါက သိမ်းထားသည့် စကားဝှက်ကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.imap.disconnect.modal.body = ၎င်းက သိမ်းထားသည့် စကားဝှက်ကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.imap.disconnect.modal.title = အီးမေးလ်နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
 
@@ -4340,21 +4340,21 @@ journal.window.sources.email.imap.row.attention.general = အီးမေးလ�
 
 journal.window.sources.email.imap.row.attention.imap = လောလောဆယ် အီးမေးလ်ဆာဗာက IMAP သုံးခွင့် မပေးပါ။ စာအသစ် မဝင်ပါ။
 
-journal.window.sources.email.imap.row.attention.needed = ဒီဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။
+journal.window.sources.email.imap.row.attention.needed = ဤဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။
 
 journal.window.sources.email.imap.row.attention.needed.memory = ဂျာနယ် ပြန်စတိုင်း အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ စာအသစ် မဝင်ပါ။
 
 journal.window.sources.email.imap.row.attention.oauth = အီးမေးလ် ဝင်ရောက်မှုကို သက်တမ်းတိုးရန် လိုသည်။ စာအသစ် မဝင်ပါ။
 
-journal.window.sources.email.imap.row.attention.password = အီးမေးလ်ဆာဗာက ဒီစကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
+journal.window.sources.email.imap.row.attention.password = အီးမေးလ်ဆာဗာက ဤစကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
 
 journal.window.sources.email.imap.row.attention.unreachable = လောလောဆယ် အီးမေးလ်ဆာဗာကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ အီးမေးလ်ဆာဗာပေါ်မှာ ဘာမှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲမှာ ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ အီးမေးလ်ဆာဗာပေါ်တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
     }
 
-journal.window.sources.email.imap.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို အီးမေးလ်ဆာဗာတွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် ဆာဗာတွင် စာရှိနေစဉ် ထိုနေရာမှာ ပြန်ယူပါ။
+journal.window.sources.email.imap.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို အီးမေးလ်ဆာဗာတွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် ဆာဗာတွင် စာရှိနေစဉ် ထိုနေရာတွင် ပြန်ယူပါ။
 
 journal.window.sources.email.imap.steady.check.started = စာအသစ်များ ရှိမရှိ အီးမေးလ်စာတိုက်ပုံးကို စစ်ဆေးနေသည်။
 
@@ -4364,9 +4364,9 @@ journal.window.sources.email.oauth.attention.signin = ပြန်လည် လ�
 
 journal.window.sources.email.oauth.cancel = လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်
 
-journal.window.sources.email.oauth.disconnect.modal.body = ဒါက သိမ်းထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.oauth.disconnect.modal.body = ၎င်းက သိမ်းထားသည့် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.oauth.error.callback = ထိုလိပ်စာက ဒီလက်မှတ်ထိုးဝင်မှုနှင့် မကိုက်ညီပါ။ ဘရောက်ဇာမှ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ထပ်စမ်းပါ။
+journal.window.sources.email.oauth.error.callback = ထိုလိပ်စာက ဤလက်မှတ်ထိုးဝင်မှုနှင့် မကိုက်ညီပါ။ ဘရောက်ဇာမှ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ထပ်စမ်းပါ။
 
 journal.window.sources.email.oauth.error.denied = အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။
 
