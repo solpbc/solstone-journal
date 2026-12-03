@@ -111,11 +111,11 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] 这会永久抹掉你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。
+       *[other] 这会永久删除你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] 这会永久抹掉你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。在这里抹掉这份备份，不会改变服务门户里的任何内容。
+       *[other] 这会永久删除你的备份，包括只保存在这份备份里的较早原始文件（{ $days } 天，{ $backup_size }）。如果想保存它们，先恢复。在这里删除这份备份，不会改变服务门户里的任何内容。
     }
 
 journal.window.backup.copy.action.labels.backup.now = 立即备份
@@ -160,7 +160,7 @@ journal.window.backup.copy.action.labels.save.retention = 保存保留设置
 
 journal.window.backup.copy.action.labels.start = 开始使用
 
-journal.window.backup.copy.action.labels.teardown = 关闭并抹掉备份
+journal.window.backup.copy.action.labels.teardown = 关闭并删除备份
 
 journal.window.backup.copy.action.labels.try.again = 重试
 
@@ -302,9 +302,9 @@ journal.window.backup.copy.key.save.key = 保存恢复密钥
 
 journal.window.backup.copy.key.theft.honesty = 任何持有你的恢复密钥的人都能读取备份里的全部内容。像主密码一样保管它。
 
-journal.window.backup.copy.management.destructive.action = 关闭并抹掉备份
+journal.window.backup.copy.management.destructive.action = 关闭并删除备份
 
-journal.window.backup.copy.management.destructive.caption = 这会抹掉你的加密备份，并停止新的备份。你的 journal 保持原样。
+journal.window.backup.copy.management.destructive.caption = 这会删除你的加密备份，并停止新的备份。你的 journal 保持原样。
 
 journal.window.backup.copy.management.pause.caption = 这会停止备份、抽查、清理和媒体移出本机，直到你继续。你的备份、密钥和历史保持原样。
 
@@ -368,21 +368,21 @@ journal.window.backup.copy.management.status.labels.setup = 设置你的恢复�
 
 journal.window.backup.copy.management.teardown.cancel.action = 保留备份
 
-journal.window.backup.copy.management.teardown.confirm.action = 抹掉备份
+journal.window.backup.copy.management.teardown.confirm.action = 删除备份
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = 仍要抹掉备份
+journal.window.backup.copy.management.teardown.confirm.action.anyway = 仍要删除备份
 
-journal.window.backup.copy.management.teardown.confirm.prompt = 输入 erase 以确认
+journal.window.backup.copy.management.teardown.confirm.prompt = 输入 delete 以确认
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，抹掉这份备份就会把它们永久抹掉。在这里抹掉这份备份，不会改变服务门户里的任何内容。
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，删除这份备份就会把它们永久删除。在这里删除这份备份，不会改变服务门户里的任何内容。
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = 这会永久抹掉你的加密备份，并停止新的备份。你的 journal 保持原样。在这里抹掉这份备份，不会改变服务门户里的任何内容。
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = 这会永久删除你的加密备份，并停止新的备份。你的 journal 保持原样。在这里删除这份备份，不会改变服务门户里的任何内容。
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，抹掉这份备份就会把它们永久抹掉。
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = 你的 journal 未能检查是否有较早的原始文件只存在于这份备份里。如果有，删除这份备份就会把它们永久删除。
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = 这会抹掉你的加密备份，并停止新的备份，但较早的版本或已锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
+journal.window.backup.copy.management.teardown.gate.zero.lead = 这会删除你的加密备份，并停止新的备份，但较早的版本或已锁定的副本可能会留在你的存储提供商那里，直到你在那里清除它们。你的 journal 保持原样。
 
-journal.window.backup.copy.management.teardown.hosted.done = 备份已关闭并已抹掉。在服务门户里管理加密备份。
+journal.window.backup.copy.management.teardown.hosted.done = 备份已关闭并已删除。在服务门户里管理加密备份。
 
 journal.window.backup.copy.management.teardown.restore.first.action = 先恢复较早的原始文件
 
