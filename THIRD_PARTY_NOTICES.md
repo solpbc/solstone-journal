@@ -59,7 +59,7 @@ FireRedVAD attribution and source details ship in `share/licenses/models/NOTICE.
 ## bundled place names (area tier)
 
 `lib/solstone_journal_models/assets/geo/area-tier.bin` (SHA-256
-`1baf0cde64bfda4ff5f8ccd3950d5c81a09fbbe0d8a24b243ecf6395d583188c`) names a
+`fc0e32f9227dfc55d636989d0ef6e572ce0c2dab3d9c2460ac1421bd12927694`) names a
 location reading after a nearby town, and gives the map app its country and
 state borders. The journal reads it on the owner's own computer; nothing is
 looked up anywhere. It is built by `scripts/build_location_area_tier.py` from
