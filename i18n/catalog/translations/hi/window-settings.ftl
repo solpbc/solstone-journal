@@ -2724,7 +2724,7 @@ journal.window.settings.removal.response.finishing = यह ट्रैश म�
 
 journal.window.settings.removal.response.gone = वह अब ट्रैश में नहीं है
 
-journal.window.settings.removal.response.missing = आपके जर्नल में नहीं मिला:{ $slot1 }{ $kind }{ $slot2 }
+journal.window.settings.removal.response.missing = ऐसा कोई{ $slot1 }{ $kind }{ $slot2 }आपके जर्नल में नहीं मिला
 
 journal.window.settings.removal.response.unavailable = आपके ट्रैश में बदलाव नहीं हो सका
 
@@ -2774,9 +2774,9 @@ journal.window.settings.retention.executor.join.failed = डेटा रखन�
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }कोई { $slot2 } नहीं{ $slot3 }
 
-journal.window.settings.retention.executor.override = { $variable }{ $slot1 }इस पाथ की ओर इशारा करता है:{ $slot2 }{ $path }। यह चलने योग्य फ़ाइल नहीं है
+journal.window.settings.retention.executor.override = { $variable }{ $slot1 }पाथ{ $slot2 }{ $path } की ओर संकेत करता है, जो चलने योग्य फ़ाइल नहीं है
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }{ $slot2 } में नहीं है। मालिक का मीडिया इसी के ज़रिए हटता है, इसलिए इसके बिना कुछ नहीं मिटता। कोर बाइनरी इंस्टॉल करें या{ $slot3 }{ $variable }{ $slot4 }में पूरा पाथ दें।
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }{ $slot2 } में नहीं है। जर्नल के मालिक का मीडिया इसी के ज़रिए हटता है, इसलिए इसके बिना कुछ नहीं मिटता। कोर बाइनरी इंस्टॉल करें या{ $slot3 }{ $variable }{ $slot4 }में पूरा पाथ दें।
 
 journal.window.settings.retention.executor.receipt.not.object = डेटा रखने के टूल की रसीद एक ऑब्जेक्ट नहीं थी।
 
@@ -2906,7 +2906,7 @@ journal.window.settings.settings.copy.statustext.currently.list.originals.for.re
 
 journal.window.settings.settings.copy.statustext.currently.list.originals.for.removal.after.variant2 = फ़िलहाल: प्रोसेसिंग के बाद मूल प्रतियाँ हटाने की सूची में डालें। बोली रहित ऑडियो इसमें शामिल नहीं है।
 
-journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = चेहरों का डेटा पूरी तरह नहीं मिट सका।
+journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = चेहरों का डेटा पूरी तरह मिटाया नहीं जा सका।
 
 journal.window.settings.settings.copy.text.loading.settings = सेटिंग्स लोड हो रही हैं…
 
@@ -2940,9 +2940,9 @@ journal.window.settings.settings.feedback.cleanup.failed = सफ़ाई प�
 
 journal.window.settings.settings.feedback.connect = कनेक्ट करें
 
-journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = बदलाव की पुष्टि नहीं हो सकी। सहेजा हुआ चुनाव दिख रहा है।
+journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the = बदलाव की पुष्टि नहीं हो सकी। सहेजा हुआ विकल्प दिख रहा है।
 
-journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = सहेजा हुआ चुनाव लोड नहीं हुआ। फिर कोशिश करने के लिए सेटिंग्स दोबारा लोड करें।
+journal.window.settings.settings.feedback.couldn.t.load.the.stored.choice = सहेजा हुआ विकल्प लोड नहीं हुआ। फिर कोशिश करने के लिए सेटिंग्स दोबारा लोड करें।
 
 journal.window.settings.settings.feedback.couldn.t.refresh.storage.settings.showing = स्टोरेज की सेटिंग्स रीफ़्रेश नहीं हो सकीं। आखिरी ज्ञात स्थिति दिख रही है।
 
@@ -2956,7 +2956,7 @@ journal.window.settings.settings.feedback.enter.a.positive.number.of.days = द�
 
 journal.window.settings.settings.feedback.error.loading.configuration = कॉन्फ़िगरेशन लोड करने में गड़बड़ी
 
-journal.window.settings.settings.feedback.icon.search.failed = आइकन खोज नहीं हो सकी
+journal.window.settings.settings.feedback.icon.search.failed = आइकन की खोज नहीं हो सकी
 
 journal.window.settings.settings.feedback.invalid.input = अमान्य इनपुट
 
@@ -3174,7 +3174,7 @@ journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $
 
 journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } खाली मेमोरी इस मशीन पर मिली।
 
-journal.window.settings.transcribe.memory.requirement = बोली को स्थानीय रूप से टेक्स्ट में बदलने के लिए करीब{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } खाली मेमोरी चाहिए।
+journal.window.settings.transcribe.memory.requirement = स्थानीय ट्रांसक्रिप्शन को करीब{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } खाली मेमोरी चाहिए।
 
 journal.window.settings.transcribe.memory.unknown = इस मशीन पर खाली मेमोरी का पता नहीं चला।
 
@@ -3202,8 +3202,8 @@ journal.window.settings.trash.backup.partly.erased.count =
 
 journal.window.settings.trash.backup.refused.count =
     { $quantity ->
-        [one] पूरी तरह मिटाई गई 1 चीज़ किसी भी बैकअप से वापस नहीं पाई जा सकती, लेकिन आपके स्टोरेज ने इसकी प्रतियाँ नहीं मिटाईं।
-       *[other] पूरी तरह मिटाई गई { $remaining } चीज़ें किसी भी बैकअप से वापस नहीं पाई जा सकतीं, लेकिन आपके स्टोरेज ने इनकी प्रतियाँ नहीं मिटाईं।
+        [one] पूरी तरह मिटाई गई 1 चीज़ किसी भी बैकअप से रीस्टोर नहीं की जा सकती, लेकिन आपके स्टोरेज ने इसकी प्रतियाँ नहीं मिटाईं।
+       *[other] पूरी तरह मिटाई गई { $remaining } चीज़ें किसी भी बैकअप से रीस्टोर नहीं की जा सकतीं, लेकिन आपके स्टोरेज ने इनकी प्रतियाँ नहीं मिटाईं।
     }
 
 journal.window.settings.trash.backup.retry.clock = आपका जर्नल { $time } पर फिर कोशिश करेगा।
@@ -3218,16 +3218,16 @@ journal.window.settings.trash.backup.running.count =
 
 journal.window.settings.trash.backup.stays.count =
     { $quantity ->
-        [one] पूरी तरह मिटाई गई 1 चीज़ किसी भी बैकअप से वापस नहीं पाई जा सकती, लेकिन उसकी प्रतियाँ आपके बकेट में बनी रहती हैं।
-       *[other] पूरी तरह मिटाई गई { $remaining } चीज़ें किसी भी बैकअप से वापस नहीं पाई जा सकतीं, लेकिन उनकी प्रतियाँ आपके बकेट में बनी रहती हैं।
+        [one] पूरी तरह मिटाई गई 1 चीज़ किसी भी बैकअप से रीस्टोर नहीं की जा सकती, लेकिन उसकी प्रतियाँ आपके बकेट में बनी रहती हैं।
+       *[other] पूरी तरह मिटाई गई { $remaining } चीज़ें किसी भी बैकअप से रीस्टोर नहीं की जा सकतीं, लेकिन उनकी प्रतियाँ आपके बकेट में बनी रहती हैं।
     }
 
 journal.window.settings.trash.backup.storage.refused = आपके स्टोरेज ने मना कर दिया, या हाँ कहकर प्रतियाँ अपने पास रखीं। अगर आपके जर्नल की कुंजी को फ़ाइलें मिटाने की अनुमति नहीं है, तो उसे वह अनुमति दें।
 
 journal.window.settings.trash.backup.unknown.count =
     { $quantity ->
-        [one] पूरी तरह मिटाई गई 1 चीज़ किसी भी बैकअप से वापस नहीं पाई जा सकती। आपका जर्नल पुष्टि नहीं कर सका कि उसकी प्रतियाँ आपके बकेट से हट गई हैं।
-       *[other] पूरी तरह मिटाई गई { $remaining } चीज़ें किसी भी बैकअप से वापस नहीं पाई जा सकतीं। आपका जर्नल पुष्टि नहीं कर सका कि उनकी प्रतियाँ आपके बकेट से हट गई हैं।
+        [one] पूरी तरह मिटाई गई 1 चीज़ किसी भी बैकअप से रीस्टोर नहीं की जा सकती। आपका जर्नल पुष्टि नहीं कर सका कि उसकी प्रतियाँ आपके बकेट से हट गई हैं।
+       *[other] पूरी तरह मिटाई गई { $remaining } चीज़ें किसी भी बैकअप से रीस्टोर नहीं की जा सकतीं। आपका जर्नल पुष्टि नहीं कर सका कि उनकी प्रतियाँ आपके बकेट से हट गई हैं।
     }
 
 journal.window.settings.trash.backup.waiting.count =
@@ -3648,7 +3648,7 @@ journal.window.settings.visible.text.a.line.when.you.remove.something = कु�
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = इस समय सीमा से ज़्यादा लगने पर { $slot1 } मॉडल का काम रोकें
 
-journal.window.settings.visible.text.about.this.many.for.each.screen = हर 5 मिनट की रिकॉर्डिंग में हर स्क्रीन के लिए करीब इतने फ़्रेम। ज़्यादा फ़्रेम में ज़्यादा बारीकी और ज़्यादा टोकन लगते हैं।
+journal.window.settings.visible.text.about.this.many.for.each.screen = हर 5 मिनट की रिकॉर्डिंग में हर स्क्रीन के लिए करीब इतने फ़्रेम। ज़्यादा फ़्रेम से ज़्यादा बारीकी मिलती है और ज़्यादा टोकन लगते हैं।
 
 journal.window.settings.visible.text.action.log = कार्रवाइयों का लॉग
 
@@ -3718,13 +3718,13 @@ journal.window.settings.visible.text.configure.automatic.syncing.of.material.fro
 
 journal.window.settings.visible.text.configure.service.tokens.for.imports.tokens = इंपोर्ट के लिए सेवा के टोकन कॉन्फ़िगर करें। टोकन आपके जर्नल के कॉन्फ़िगरेशन में रखे जाते हैं।
 
-journal.window.settings.visible.text.configure.which.activities.are.observed.for = तय करें कि इस पहलू के लिए किन गतिविधियों पर पहचाना जाए।
+journal.window.settings.visible.text.configure.which.activities.are.observed.for = तय करें कि इस पहलू के लिए किन गतिविधियों को देखा जाए।
 
 journal.window.settings.visible.text.copied = कॉपी हो गया
 
 journal.window.settings.visible.text.copy = कॉपी करें
 
-journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = कौन-सा चुनाव सहेजा है, इसकी पुष्टि नहीं हो सकी। जाँचने के लिए पेज दोबारा लोड करें।
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = कौन-सा विकल्प सहेजा है, इसकी पुष्टि नहीं हो सकी। जाँचने के लिए पेज दोबारा लोड करें।
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = कॉपी नहीं हो सकी। टेक्स्ट चुनें और कॉपी करें।
 
@@ -3826,11 +3826,11 @@ journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } स�
 
 journal.window.settings.visible.text.identity = पहचान
 
-journal.window.settings.visible.text.installed.parakeet.model.version.for.local = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इंस्टॉल किए गए { $slot1 } मॉडल का वर्शन
+journal.window.settings.visible.text.installed.parakeet.model.version.for.local = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इंस्टॉल { $slot1 } मॉडल का वर्शन
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = आपकी स्क्रीन का विवरण देते समय मॉडल इन निर्देशों का पालन करता है। ये नियम स्क्रीन के टेक्स्ट पर लागू नहीं होते। स्क्रीन के टेक्स्ट में कुछ पासवर्ड और दूसरी गोपनीय जानकारियाँ छिपती हैं, लेकिन कुछ छूट सकती हैं। नियम बदलने के लिए उस पर डबल-क्लिक करें।
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = आपकी स्क्रीन का विवरण देते समय मॉडल इन निर्देशों का पालन करता है। ये नियम स्क्रीन के टेक्स्ट पर लागू नहीं होते। स्क्रीन टेक्स्ट कुछ पासवर्ड और अन्य गोपनीय बातें छिपाता है, पर चूक भी सकता है। नियम बदलने के लिए उस पर डबल-क्लिक करें।
 
-journal.window.settings.visible.text.it.matches.a.face.to.a = यह किसी चेहरे को किसी व्यक्ति से तभी मिलाता है जब चेहरा उसके नाम के पास या उसकी वीडियो टाइल में अकेला हो। किसी तस्वीर को उस व्यक्ति की तस्वीर का दर्जा तभी मिलता है जब आप उसे चुनें।
+journal.window.settings.visible.text.it.matches.a.face.to.a = यह किसी चेहरे को किसी व्यक्ति से तभी मिलाता है जब चेहरा उसके नाम के पास या उसकी वीडियो टाइल में अकेला हो। फ़ोटो किसी व्यक्ति की तभी मानी जाती है जब आप उसे चुनें।
 
 journal.window.settings.visible.text.it.runs.on.this.computer.on = यह इस कंप्यूटर पर आपकी मीटिंग की रिकॉर्डिंग के फ़्रेम पर चलता है।
 
