@@ -3931,13 +3931,13 @@ journal.window.location.day.place.inside = { $inside } में { $place } प�
 journal.window.location.day.place.named = { $owner_name } पर (आपकी नाम दी हुई जगह), { $location }
 
 journal.window.location.day.readings.area = { $quantity ->
-    [one] { $area } की रीडिंग, { $when }: { $device } से { $count } रीडिंग।
-    *[other] { $area } की रीडिंग, { $when }: { $device } से { $count } रीडिंग।
+    [one] रीडिंग, { $area }, { $when }: { $device } से { $count } रीडिंग।
+    *[other] रीडिंग, { $area }, { $when }: { $device } से { $count } रीडिंग।
     }
 
 journal.window.location.day.readings.area.approximate = { $quantity ->
-    [one] { $area } की रीडिंग, { $when }: { $device } से { $count } अनुमानित रीडिंग।
-    *[other] { $area } की रीडिंग, { $when }: { $device } से { $count } अनुमानित रीडिंग।
+    [one] रीडिंग, { $area }, { $when }: { $device } से { $count } अनुमानित रीडिंग।
+    *[other] रीडिंग, { $area }, { $when }: { $device } से { $count } अनुमानित रीडिंग।
     }
 
 journal.window.location.day.readings.unlocated = { $quantity ->
@@ -3982,7 +3982,7 @@ journal.window.map.accuracy.download.button = { $size } डाउनलोड �
 
 journal.window.map.accuracy.download.explanation = { $slot3 } से{ $slot1 }{ $size }{ $slot2 }का डाउनलोड सबके लिए एक जैसा है। इससे पता नहीं चलता कि आप कहाँ गए थे। जगहों के नाम आपके कंप्यूटर पर खोजे जाते हैं।
 
-journal.window.map.accuracy.download.progress = सटीकता पैक डाउनलोड हो रहा है:{ $slot1 }{ $total }{ $slot2 }में से{ $slot3 }{ $received }। इस दौरान जर्नल इस्तेमाल कर सकते हैं।
+journal.window.map.accuracy.download.progress = स्थान की सटीकता डाउनलोड हो रही है:{ $slot1 }{ $total }{ $slot2 }में से{ $slot3 }{ $received }। इस दौरान जर्नल इस्तेमाल कर सकते हैं।
 
 journal.window.map.accuracy.explanation.names = आपका फ़ोन जिस जगह जाने की रिपोर्ट देता है, उसका नाम फ़ोन की अनुमानित त्रुटि की सीमा में आने वाली जगहों से तय होता है: "{ $slot1 } के पास"।
 
@@ -4195,11 +4195,11 @@ journal.window.map.device.interrupted.tablet = { $quantity ->
 journal.window.map.device.interrupted.tablet.twice = आपके टैबलेट ने बताया कि इस दिन स्थान का डेटा आना दो बार रुका।
 
 journal.window.map.device.interrupted.unknown = { $quantity ->
-    [one] आपके { $device } से सूचना मिली कि इस दिन स्थान का डेटा आना एक बार रुका।
-    *[other] आपके { $device } से सूचना मिली कि इस दिन स्थान का डेटा आना { $count } बार रुका।
+    [one] आपके डिवाइस ({ $device }) से सूचना मिली कि इस दिन स्थान का डेटा आना एक बार रुका।
+    *[other] आपके डिवाइस ({ $device }) से सूचना मिली कि इस दिन स्थान का डेटा आना { $count } बार रुका।
     }
 
-journal.window.map.device.interrupted.unknown.twice = आपके { $device } से सूचना मिली कि इस दिन स्थान का डेटा आना दो बार रुका।
+journal.window.map.device.interrupted.unknown.twice = आपके डिवाइस ({ $device }) से सूचना मिली कि इस दिन स्थान का डेटा आना दो बार रुका।
 
 journal.window.map.device.interrupted.watch = { $quantity ->
     [one] आपकी घड़ी ने बताया कि इस दिन स्थान का डेटा आना एक बार रुका।
@@ -4210,11 +4210,11 @@ journal.window.map.device.interrupted.watch.twice = आपकी घड़ी �
 
 journal.window.map.device.phone = फ़ोन
 
-journal.window.map.device.possessive = आपका{ $slot1 }{ $device }
+journal.window.map.device.possessive = आपके{ $slot1 }डिवाइस ({ $device })
 
-journal.window.map.device.possessive.named = आपका{ $slot1 }{ $device }{ $slot2 }({ $name })
+journal.window.map.device.possessive.named = आपके{ $slot1 }डिवाइस ({ $device },{ $slot2 }{ $name })
 
-journal.window.map.device.precision.off = आपके { $device } पर solstone के लिए सटीक स्थान बंद है, इसलिए उसकी रीडिंग इमारत की जगह कस्बे का नाम बताती हैं।
+journal.window.map.device.precision.off = आपके डिवाइस ({ $device }) पर solstone के लिए सटीक स्थान बंद है, इसलिए उसकी रीडिंग इमारत की जगह कस्बे का नाम बताती हैं।
 
 journal.window.map.device.precision.off.android.phone = आपके android फ़ोन पर solstone के लिए सटीक स्थान बंद है, इसलिए उसकी रीडिंग इमारत की जगह कस्बे का नाम बताती हैं।
 
@@ -4519,7 +4519,7 @@ journal.window.map.month.day.stay.readings = { $quantity ->
 
 journal.window.map.month.days.show.fewer = कम दिन दिखाएँ
 
-journal.window.map.month.explanation.midnight = सिर्फ़{ $slot1 }{ $month }{ $slot2 }का समय गिना जाता है।{ $slot3 }{ $previous }{ $slot4 }{ $day }{ $slot5 }का पड़ाव आधी रात से गिना जाता है।
+journal.window.map.month.explanation.midnight = सिर्फ़{ $slot1 }{ $month }{ $slot2 }का समय गिना जाता है।{ $slot3 }{ $previous }{ $slot4 }{ $day }{ $slot5 }को शुरू हुआ किसी जगह जाने का रिकॉर्ड आधी रात से गिना जाता है।
 
 journal.window.map.month.heading = { $month }{ $slot1 }{ $year }
 
@@ -4617,7 +4617,7 @@ journal.window.map.month.stops.undrawn.wide = { $quantity ->
 
 journal.window.map.month.strip.faded.bar = फीकी होती पट्टी का आने या जाने का समय नहीं है।
 
-journal.window.map.month.strip.visits.and.stays = भरी पट्टियाँ फ़ोन की रिपोर्ट वाले पड़ाव हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं।
+journal.window.map.month.strip.visits.and.stays = भरी पट्टियाँ फ़ोन से दर्ज किसी जगह जाने की रिपोर्ट हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं।
 
 journal.window.map.month.time.all.day = पूरे दिन
 
@@ -4693,7 +4693,7 @@ journal.window.map.response.accuracy.busy.detail = एक डाउनलोड 
 
 journal.window.map.response.accuracy.download.failed = स्थान की सटीकता के लिए डाउनलोड नहीं हो सका।
 
-journal.window.map.response.accuracy.not.offered = आपके जर्नल के इस संस्करण में स्थान की सटीकता के लिए डाउनलोड उपलब्ध नहीं है।
+journal.window.map.response.accuracy.not.offered = आपके जर्नल के इस वर्शन में स्थान की सटीकता के लिए डाउनलोड उपलब्ध नहीं है।
 
 journal.window.map.response.accuracy.not.offered.detail = कोई विकल्प उपलब्ध नहीं
 
@@ -4779,7 +4779,7 @@ journal.window.map.visible.text.each.area.is.about.km.across = हर इला�
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = ऊपर का हर रिकॉर्ड बातचीत के टेक्स्ट में खुलता है। वहाँ इसके खंड बाकी खंडों की तरह मिटा सकते हैं। मिटाया गया खंड इस व्यू और खोज से हट जाता है।
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरी पट्टियाँ फ़ोन की रिपोर्ट वाले पड़ाव हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं। हर रीडिंग उस दिन के पेज पर है।
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = भरी पट्टियाँ फ़ोन से दर्ज किसी जगह जाने की रिपोर्ट हैं। सिर्फ़ रूपरेखा वाली पट्टियाँ आपके जर्नल के निकाले ठहराव हैं। हर रीडिंग उस दिन के पेज पर है।
 
 journal.window.map.visible.text.for.readings.the.times.are.the = रीडिंग के लिए दिए गए समय पंक्ति की पहली और आखिरी रीडिंग के हैं। इनसे किसी जगह बिताए गए समय का पता नहीं चलता।
 
@@ -4908,7 +4908,7 @@ journal.window.map.window.explanation.the.area.with.the.most.days = सबसे
 
 journal.window.map.window.explanation.this.trip.s.busiest.area = इस यात्रा में सबसे ज़्यादा दिनों वाला इलाका
 
-journal.window.map.window.explanation.this.version.of.your.journal.has = आपके जर्नल के इस संस्करण में स्थान की सटीकता के लिए डाउनलोड उपलब्ध नहीं है।
+journal.window.map.window.explanation.this.version.of.your.journal.has = आपके जर्नल के इस वर्शन में स्थान की सटीकता के लिए डाउनलोड उपलब्ध नहीं है।
 
 journal.window.map.window.explanation.tied.for.the.most.days = सबसे ज़्यादा दिनों की बराबर गिनती
 
