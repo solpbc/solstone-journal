@@ -2648,4 +2648,546 @@ mod tests {
             .expect_err("corrupt received receipt must fail lease_wanted closed");
         assert!(lease_err.contains("photos received ledger"));
     }
+
+    #[test]
+    fn kept_library_photo_retries_are_bounded_preserve_thinking_off_and_fence_retirement() {
+        use solstone_core_format::content::{
+            LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT, PHOTO_OBSERVATION_FILENAME,
+        };
+        use solstone_core_generate::{GenerateResponse, RefusalReason, RefusedResponse};
+        use solstone_core_segment::photo_observation::{
+            PhotoObservationState, library_photo_has_outcome, library_photo_is_pending,
+            read_photo_observation, write_photo_observation,
+        };
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        struct CountingFailDetector(AtomicUsize);
+        impl PhotoFaceDetector for CountingFailDetector {
+            fn detect_photo(
+                &self,
+                _image_path: &Path,
+                _journal: Option<&Path>,
+                _with_crops: bool,
+            ) -> Result<DetectedPhotoFaces, String> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                Err("face detector unavailable".into())
+            }
+        }
+        struct CountingWire<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> {
+            calls: AtomicUsize,
+            f: F,
+        }
+        impl<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> WireClient
+            for CountingWire<F>
+        {
+            fn execute(&self, _request: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                (self.f)()
+            }
+        }
+
+        let transient = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::AttestationStale,
+                reason_code: None,
+                retryable: true,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "incomplete-json: unexpected eof".into(),
+            }))
+        };
+        let thinking_off = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::NoEngineConfigured,
+                reason_code: None,
+                retryable: false,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "no-engine-configured".into(),
+            }))
+        };
+        let ready = |desc: &str| {
+            Ok(generated(&format!(
+                r#"{{"description":"{desc}","visible_text":null,"belonging_class":"lived_moment"}}"#
+            )))
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let _encoder = seed_meeting_person(journal, "ent-alice", "Alice", 3);
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"photos_library":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+        )
+        .unwrap();
+
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let asset_specs: Vec<(&str, &str)> = vec![
+            ("exhaust", "2026-11-01T10:00:00Z"),
+            ("upgraded", "2026-11-02T10:00:00Z"),
+            ("thinking-off", "2026-11-03T10:00:00Z"),
+            ("thinking-off-upgraded", "2026-11-03T11:00:00Z"),
+            ("missing-pixels", "2026-11-04T10:00:00Z"),
+            ("corrupt-pixels", "2026-11-04T11:00:00Z"),
+            ("replaced-same-rev", "2026-11-04T12:00:00Z"),
+            ("replaced-new-rev", "2026-11-04T13:00:00Z"),
+            ("retire-midflight", "2026-11-05T10:00:00Z"),
+            ("retire-postlock", "2026-11-05T11:00:00Z"),
+            ("recover-in-budget", "2026-11-06T10:00:00Z"),
+        ];
+        let rows: Vec<_> = asset_specs
+            .iter()
+            .enumerate()
+            .map(|(idx, (id, ts))| {
+                let mut row = make_row(id, ts, &[SMART_CAPTURED_BY_ME]);
+                row.favorite = true;
+                row.cloud_id = Some(format!("cloud-{idx}"));
+                row
+            })
+            .collect();
+        scan_batch(journal, "phone", 0, rows, None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        assert_eq!(
+            lease_wanted(journal, "phone", asset_specs.len(), None)
+                .unwrap()
+                .wanted
+                .len(),
+            asset_specs.len()
+        );
+
+        let land_kept =
+            |asset: &str, seed: u8, initial_resp: Result<GenerateResponse, ClientError>| {
+                let jpeg = distinct_jpeg(seed);
+                let CopyIngestOutcome::Received {
+                    day,
+                    segment,
+                    duplicate: false,
+                    ..
+                } = receive_photo_copy(journal, "phone", asset, None, &jpeg, None).unwrap()
+                else {
+                    panic!("missing receipt for {asset}");
+                };
+                let dir = journal
+                    .join("chronicle")
+                    .join(&day)
+                    .join(PHOTOS_SOURCE)
+                    .join(&segment);
+                let fail_det = CountingFailDetector(AtomicUsize::new(0));
+                assert!(
+                    process_raw_photo_with(
+                        journal,
+                        &dir.join(LIBRARY_PHOTO_RAW),
+                        &SeqWire::new(vec![initial_resp]),
+                        &fail_det,
+                        &|| false,
+                    )
+                    .unwrap()
+                );
+                (day, dir)
+            };
+
+        let make_due = |dir: &Path, retry_faces: Option<bool>| -> serde_json::Value {
+            let mut val: serde_json::Value =
+                serde_json::from_slice(&fs::read(dir.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+            val["retry_after"] = serde_json::json!(1);
+            if let Some(rf) = retry_faces {
+                val["retry_faces"] = serde_json::json!(rf);
+            }
+            fs::write(
+                dir.join(LIBRARY_PHOTO_RESULT),
+                serde_json::to_vec(&val).unwrap(),
+            )
+            .unwrap();
+            val
+        };
+
+        let assert_meta_preserved = |before: &serde_json::Value, after: &serde_json::Value| {
+            for field in [
+                "receipt_id",
+                "ingest_cid",
+                "original_file",
+                "input_received_at",
+            ] {
+                assert_eq!(
+                    after[field], before[field],
+                    "metadata field {field} must stay intact"
+                );
+            }
+        };
+
+        // 1. Bounded failure exhaustion (starting with retry_faces: true and failing detector).
+        let (_, dir1) = land_kept("exhaust", 1, transient());
+        let initial_meta1: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir1.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(initial_meta1["retry_faces"], true);
+        assert!(initial_meta1["retry_after"].as_i64().is_some());
+        for attempt in 1..=6u32 {
+            make_due(&dir1, None);
+            let fail_det = CountingFailDetector(AtomicUsize::new(0));
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &dir1.join(LIBRARY_PHOTO_RAW),
+                    &SeqWire::new(vec![transient()]),
+                    &fail_det,
+                    &|| false,
+                )
+                .unwrap()
+            );
+            let after: serde_json::Value =
+                serde_json::from_slice(&fs::read(dir1.join(LIBRARY_PHOTO_RESULT)).unwrap())
+                    .unwrap();
+            assert_eq!(after["status"], "kept");
+            assert_meta_preserved(&initial_meta1, &after);
+            let obs = read_photo_observation(&dir1).unwrap();
+            assert_eq!(obs.state, PhotoObservationState::TransientFailure);
+            assert_eq!(obs.retry_count, attempt);
+            if attempt < 6 {
+                assert!(after.get("retry_after").and_then(|v| v.as_i64()).is_some());
+                assert_eq!(after["retry_faces"], true);
+            } else {
+                assert!(
+                    after.get("retry_after").is_none(),
+                    "retry_after must clear at cap"
+                );
+                assert_eq!(
+                    after["retry_faces"], false,
+                    "retry_faces must flip true -> false"
+                );
+                assert!(!library_photo_is_pending(&dir1));
+                assert!(library_photo_has_outcome(&dir1));
+            }
+        }
+
+        // 2. Upgraded already-exhausted photo (retry_count >= 6, stale retry_after, retry_faces: true):
+        //    clears in one pass with ZERO wire calls and ZERO face-detector calls, leaving transcript untouched.
+        let (_, dir2) = land_kept("upgraded", 2, transient());
+        let mut obs2 = read_photo_observation(&dir2).unwrap();
+        obs2.retry_count = 9;
+        write_photo_observation(&dir2, &obs2).unwrap();
+        let before2 = make_due(&dir2, Some(true));
+        let tx2 = dir2.join("image_transcript.md");
+        let tx2_before = fs::read(&tx2).unwrap();
+        let wire2 = CountingWire {
+            calls: AtomicUsize::new(0),
+            f: transient,
+        };
+        let det2 = CountingFailDetector(AtomicUsize::new(0));
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir2.join(LIBRARY_PHOTO_RAW),
+                &wire2,
+                &det2,
+                &|| false
+            )
+            .unwrap()
+        );
+        assert_eq!(wire2.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(det2.0.load(Ordering::SeqCst), 0);
+        assert_eq!(fs::read(&tx2).unwrap(), tx2_before);
+        let after2: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir2.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(after2["status"], "kept");
+        assert!(after2.get("retry_after").is_none());
+        assert_eq!(after2["retry_faces"], false);
+        assert_meta_preserved(&before2, &after2);
+        assert!(!library_photo_is_pending(&dir2));
+        assert!(library_photo_has_outcome(&dir2));
+
+        // 3a. ThinkingOff preservation with seeded face index & photo_faces_active == true:
+        //     retry_faces: false -> 0 detector calls, retry_count stays 0, ~64m retry_after;
+        //     then turning Thinking on (Ready) recovers transcript and clears retry_after.
+        let (_, dir3a) = land_kept("thinking-off", 3, thinking_off());
+        for _ in 0..3 {
+            make_due(&dir3a, Some(false));
+            let det3a = CountingFailDetector(AtomicUsize::new(0));
+            let before_ts = jiff::Timestamp::now().as_second();
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &dir3a.join(LIBRARY_PHOTO_RAW),
+                    &SeqWire::new(vec![thinking_off()]),
+                    &det3a,
+                    &|| false,
+                )
+                .unwrap()
+            );
+            assert_eq!(det3a.0.load(Ordering::SeqCst), 0);
+            let obs = read_photo_observation(&dir3a).unwrap();
+            assert_eq!(obs.state, PhotoObservationState::ThinkingOff);
+            assert!(!obs.faces_checked);
+            assert_eq!(obs.retry_count, 0);
+            let res: serde_json::Value =
+                serde_json::from_slice(&fs::read(dir3a.join(LIBRARY_PHOTO_RESULT)).unwrap())
+                    .unwrap();
+            let next_at = res["retry_after"]
+                .as_i64()
+                .expect("ThinkingOff keeps retry_after");
+            assert!(
+                next_at >= before_ts + 3_800,
+                "calm 64m backoff expected, got {next_at}"
+            );
+            assert_eq!(res["retry_faces"], false);
+        }
+        // Later recovery when Thinking turns on.
+        make_due(&dir3a, Some(false));
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir3a.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![ready("Snowy pines after Thinking enabled.")]),
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert!(
+            fs::read_to_string(dir3a.join("image_transcript.md"))
+                .unwrap()
+                .contains("Snowy pines after Thinking enabled")
+        );
+        let after3a: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir3a.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert!(after3a.get("retry_after").is_none());
+
+        // 3b. Upgraded ThinkingOff photo with retry_count == 6 and retry_faces: true:
+        //     does not invoke face detector, does not increment retry_count, clears retry_faces,
+        //     and retains ~64m retry_after.
+        let (_, dir3b) = land_kept("thinking-off-upgraded", 4, thinking_off());
+        let mut obs3b = read_photo_observation(&dir3b).unwrap();
+        obs3b.retry_count = 6;
+        write_photo_observation(&dir3b, &obs3b).unwrap();
+        make_due(&dir3b, Some(true));
+        let det3b = CountingFailDetector(AtomicUsize::new(0));
+        let before_ts = jiff::Timestamp::now().as_second();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir3b.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![thinking_off()]),
+                &det3b,
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(det3b.0.load(Ordering::SeqCst), 0);
+        let obs3b_after = read_photo_observation(&dir3b).unwrap();
+        assert_eq!(obs3b_after.retry_count, 6);
+        assert!(!obs3b_after.faces_checked);
+        let res3b: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir3b.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(res3b["retry_faces"], false);
+        assert!(res3b["retry_after"].as_i64().unwrap() >= before_ts + 3_800);
+
+        // 4a. Missing pixels (retried: false) clears retry_after & retry_faces.
+        let (_, dir4a) = land_kept("missing-pixels", 5, transient());
+        let before4a = make_due(&dir4a, Some(true));
+        fs::remove_file(dir4a.join("original.jpg")).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir4a.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![transient()]),
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        let after4a: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir4a.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert!(after4a.get("retry_after").is_none());
+        assert_eq!(after4a["retry_faces"], false);
+        assert_meta_preserved(&before4a, &after4a);
+
+        // 4b. Undecodable/corrupt pixels clears retry_after & retry_faces.
+        let (_, dir4b) = land_kept("corrupt-pixels", 6, transient());
+        let before4b = make_due(&dir4b, Some(true));
+        fs::write(dir4b.join("original.jpg"), b"not-a-valid-jpeg").unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir4b.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![transient()]),
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        let after4b: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir4b.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert!(after4b.get("retry_after").is_none());
+        assert_eq!(after4b["retry_faces"], false);
+        assert_meta_preserved(&before4b, &after4b);
+
+        // 4c. Replaced pixels with unchanged observation_revision clears retry_after & retry_faces.
+        let (_, dir4c) = land_kept("replaced-same-rev", 7, transient());
+        let before4c = make_due(&dir4c, Some(true));
+        fs::write(dir4c.join("original.jpg"), distinct_jpeg(77)).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir4c.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![transient()]),
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        let after4c: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir4c.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert!(after4c.get("retry_after").is_none());
+        assert_eq!(after4c["retry_faces"], false);
+        assert_meta_preserved(&before4c, &after4c);
+
+        // 4d. Negative twin: mid-flight pixel replace + observation_revision advance + fresh retry_after
+        //     must return Ok(false) and preserve the new revision's retry_after.
+        let (_, dir4d) = land_kept("replaced-new-rev", 8, transient());
+        make_due(&dir4d, Some(false));
+        let replace_dir = dir4d.clone();
+        let wire4d = CountingWire {
+            calls: AtomicUsize::new(0),
+            f: move || {
+                fs::write(replace_dir.join("original.jpg"), distinct_jpeg(88)).unwrap();
+                let mut newer = read_photo_observation(&replace_dir).unwrap();
+                newer.observation_revision += 1;
+                write_photo_observation(&replace_dir, &newer).unwrap();
+                let mut res: serde_json::Value = serde_json::from_slice(
+                    &fs::read(replace_dir.join(LIBRARY_PHOTO_RESULT)).unwrap(),
+                )
+                .unwrap();
+                res["retry_after"] = serde_json::json!(9_999_999_999i64);
+                fs::write(
+                    replace_dir.join(LIBRARY_PHOTO_RESULT),
+                    serde_json::to_vec(&res).unwrap(),
+                )
+                .unwrap();
+                transient()
+            },
+        };
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir4d.join(LIBRARY_PHOTO_RAW),
+                &wire4d,
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        let after4d: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir4d.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(after4d["retry_after"], 9_999_999_999i64);
+
+        // 5a. Mid-flight concurrent copy_unavailable retirement leaves verdict, transcript,
+        //     observation, and stream.updated completely untouched and returns Ok(false).
+        let (day5a, dir5a) = land_kept("retire-midflight", 9, transient());
+        make_due(&dir5a, Some(false));
+        let marker5a = journal
+            .join("chronicle")
+            .join(&day5a)
+            .join("health/stream.updated");
+        if marker5a.is_file() {
+            fs::remove_file(&marker5a).unwrap();
+        }
+        let tx5a_before = fs::read(dir5a.join("image_transcript.md")).unwrap();
+        let obs5a_before = fs::read(dir5a.join(PHOTO_OBSERVATION_FILENAME)).unwrap();
+        let retire_dir5a = dir5a.clone();
+        let wire5a = CountingWire {
+            calls: AtomicUsize::new(0),
+            f: move || {
+                fs::write(
+                    retire_dir5a.join(LIBRARY_PHOTO_RESULT),
+                    br#"{"status":"copy_unavailable"}"#,
+                )
+                .unwrap();
+                ready("Must not publish after mid-flight retirement.")
+            },
+        };
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir5a.join(LIBRARY_PHOTO_RAW),
+                &wire5a,
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        let after5a: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir5a.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(after5a["status"], "copy_unavailable");
+        assert_eq!(
+            fs::read(dir5a.join("image_transcript.md")).unwrap(),
+            tx5a_before
+        );
+        assert_eq!(
+            fs::read(dir5a.join(PHOTO_OBSERVATION_FILENAME)).unwrap(),
+            obs5a_before
+        );
+        assert!(!marker5a.exists());
+
+        // 5b. Pre-existing copy_unavailable verdict returns Ok(false) (never Ok(true)).
+        let (_, dir5b) = land_kept("retire-postlock", 10, transient());
+        fs::write(
+            dir5b.join(LIBRARY_PHOTO_RESULT),
+            br#"{"status":"copy_unavailable"}"#,
+        )
+        .unwrap();
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir5b.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![ready("unreachable")]),
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+
+        // 6. In-budget recovery updates transcript, bumps stream.updated, and clears retry_after.
+        let (day6, dir6) = land_kept("recover-in-budget", 11, transient());
+        make_due(&dir6, Some(false));
+        let marker6 = journal
+            .join("chronicle")
+            .join(&day6)
+            .join("health/stream.updated");
+        if marker6.is_file() {
+            fs::remove_file(&marker6).unwrap();
+        }
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir6.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![ready("Recovered lakeside sunset.")]),
+                &CountingFailDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert!(
+            fs::read_to_string(dir6.join("image_transcript.md"))
+                .unwrap()
+                .contains("Recovered lakeside sunset")
+        );
+        assert!(marker6.is_file());
+        let after6: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir6.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert!(after6.get("retry_after").is_none());
+    }
 }

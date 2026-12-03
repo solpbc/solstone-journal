@@ -41,6 +41,12 @@ pub struct SegmentState {
     /// Why some of this segment's files were held rather than dispatched,
     /// carried onto its `observed` event when the dispatched rest completes.
     pub hold_note: Option<&'static str>,
+    /// True when every file in the observing announcement is a journal library
+    /// photo (`chronicle/<day>/photos/<segment>/library_photo.jpg`). The
+    /// library-photo handler itself advances `stream.updated` whenever visible
+    /// photo state changes, so Sense completion does not unconditionally bump
+    /// the day marker on no-op retries or holds.
+    pub library_photo_only: bool,
 }
 
 impl SegmentState {
@@ -51,6 +57,7 @@ impl SegmentState {
             started_at: Instant::now(),
             errors: Vec::new(),
             hold_note: None,
+            library_photo_only: false,
         }
     }
 }

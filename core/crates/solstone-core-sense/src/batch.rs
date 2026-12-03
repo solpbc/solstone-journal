@@ -1342,7 +1342,7 @@ fn run_batch_dispatcher(
             return Err(BatchError::Runtime);
         }
     };
-    let (_, workers_joined) = runtime.block_on(crate::service::run_until_checked(
+    let (_, workers_joined) = runtime.block_on(crate::service::run_batch_until_checked(
         connection,
         dispatcher,
         receiver,

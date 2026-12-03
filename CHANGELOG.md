@@ -28,6 +28,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- while your journal works through a single day's repair or catch-up, it no longer picks up new recordings arriving at the same time and processes them a second time.
+- photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
 - an experience your journal found just after midnight could take the id of the previous evening's experience without joining it. it now joins the evening before only when it includes that evening's activities, and otherwise stays its own experience on its own day.
 - when `solstone journal experiences detect` stops on a thinking error, the error now says whether it stopped on one facet, and which one, or on the step that compares facets.
 - when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.

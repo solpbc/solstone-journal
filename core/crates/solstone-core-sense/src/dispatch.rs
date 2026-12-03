@@ -696,9 +696,10 @@ impl SenseDispatcher {
                     }
                 }
             }
-            state
-                .segments
-                .insert(context.key.clone(), SegmentState::new(context.clone()));
+            state.segments.insert(
+                context.key.clone(),
+                segment_state_for_paths(&self.journal, context.clone(), &paths),
+            );
         }
         self.admit_after_lease(context, paths);
     }
@@ -971,7 +972,11 @@ impl SenseDispatcher {
                 } else {
                     state.segments.insert(
                         pending.context.key.clone(),
-                        SegmentState::new(pending.context.clone()),
+                        segment_state_for_paths(
+                            &self.journal,
+                            pending.context.clone(),
+                            &pending.paths,
+                        ),
                     );
                     false
                 }
@@ -1000,7 +1005,7 @@ impl SenseDispatcher {
             if !state.segments.contains_key(&pending.context.key) {
                 state.segments.insert(
                     pending.context.key.clone(),
-                    SegmentState::new(pending.context.clone()),
+                    segment_state_for_paths(&self.journal, pending.context.clone(), &pending.paths),
                 );
             }
             state.health.failure("lease_timeout");
@@ -1238,6 +1243,19 @@ impl Drop for PhotoCompanions<'_> {
                 .append(&mut self.jobs);
         }
     }
+}
+
+fn segment_state_for_paths(
+    journal: &Path,
+    context: SegmentContext,
+    paths: &[PathBuf],
+) -> SegmentState {
+    let mut segment = SegmentState::new(context);
+    segment.library_photo_only = !paths.is_empty()
+        && paths
+            .iter()
+            .all(|path| crate::registry::is_journal_library_photo(journal, path));
+    segment
 }
 
 pub(crate) fn reserve_pending_file(
@@ -2307,6 +2325,7 @@ fn complete_checked(
         }
         if marker_policy == BatchMarkerPolicy::AdvanceStream
             && segment.hold_note != Some("handler_deferred")
+            && !segment.library_photo_only
             && let Err(error) = solstone_core_journal_io::health_marker::bump_stream_marker_checked(
                 journal,
                 &segment.context.key.day,
@@ -4190,5 +4209,120 @@ mod tests {
         assert_eq!(failed, 0);
         assert_eq!(ran, 1);
         assert_eq!(tally.deferred(), 0);
+    }
+
+    #[test]
+    fn library_photo_only_segments_delegate_stream_marker_while_other_segments_advance_it() {
+        struct UnlimitedMemory;
+        impl crate::memory::MemoryProbe for UnlimitedMemory {
+            fn available_bytes(&self) -> Option<u64> {
+                Some(u64::MAX)
+            }
+            fn total_bytes(&self) -> Option<u64> {
+                Some(u64::MAX)
+            }
+            fn unified_memory(&self) -> bool {
+                false
+            }
+        }
+        struct OkExecutor;
+        impl SenseExecutor for OkExecutor {
+            fn execute(
+                &self,
+                _handler: &str,
+                path: &Path,
+                _context: &SegmentContext,
+                _attempt: Option<&solstone_core_system::work_retry::Attempt>,
+                _cancel: &std::sync::atomic::AtomicBool,
+            ) -> SenseJobResult {
+                if crate::registry::is_library_photo_raw(path) {
+                    let dir = path.parent().expect("photo segment");
+                    std::fs::write(
+                        dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+                        br#"{"status":"kept"}"#,
+                    )
+                    .unwrap();
+                } else {
+                    std::fs::write(
+                        path.with_extension("jsonl"),
+                        "{}\n{\"start\":0,\"text\":\"ok\"}\n",
+                    )
+                    .unwrap();
+                }
+                SenseJobResult::Finished(0)
+            }
+        }
+
+        let run_case = |config_json: &str, stream: &str, seg: &str, files: &[&str]| -> bool {
+            let temp = tempfile::tempdir().expect("journal");
+            std::fs::create_dir_all(temp.path().join("config")).unwrap();
+            std::fs::write(temp.path().join("config/journal.json"), config_json).unwrap();
+            let dir = temp
+                .path()
+                .join("chronicle/20260812")
+                .join(stream)
+                .join(seg);
+            std::fs::create_dir_all(&dir).unwrap();
+            for file in files {
+                std::fs::write(dir.join(file), b"payload").unwrap();
+            }
+            let (outbound, receiver) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_inner(
+                temp.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                Admission::new(Arc::new(UnlimitedMemory)),
+                Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                BatchContext::default(),
+                None,
+                Some(Arc::new(OkExecutor)),
+            );
+            let mut message = observing(stream, seg);
+            message.extra.insert("files".into(), json!(files));
+            dispatcher.handle(&message);
+            loop {
+                let event = receiver
+                    .recv_timeout(Duration::from_secs(5))
+                    .unwrap_or_else(|err| {
+                        panic!("expected observed event for {stream}/{seg}: {err}")
+                    });
+                if event.event == "observed" {
+                    break;
+                }
+            }
+            assert!(dispatcher.stop_and_wait());
+            temp.path()
+                .join("chronicle/20260812/health/stream.updated")
+                .is_file()
+        };
+
+        let active_cfg = r#"{"providers":{"active":{"provider":"openai"}}}"#;
+        let deferred_cfg = r#"{"processing":{"mode":"deferred"}}"#;
+        let battery_cfg = r#"{"processing":{"pause_on_battery":true},"power":{"on_battery":true}}"#;
+        let raw = solstone_core_format::content::LIBRARY_PHOTO_RAW;
+
+        // Library-photo-only segments (executed, deferred, or battery-held) never
+        // advance stream.updated through Sense completion; the photo handler owns it.
+        assert!(!run_case(active_cfg, "photos", "120000_0", &[raw]));
+        assert!(!run_case(deferred_cfg, "photos", "120001_0", &[raw]));
+        assert!(!run_case(battery_cfg, "photos", "120002_0", &[raw]));
+
+        // Ordinary segments, mixed segments, and mixed unhandled-file segments still advance it.
+        assert!(run_case(active_cfg, "default", "120003_0", &["audio.flac"]));
+        assert!(run_case(
+            active_cfg,
+            "photos",
+            "120004_0",
+            &[raw, "audio.flac"]
+        ));
+        assert!(run_case(
+            active_cfg,
+            "photos",
+            "120005_0",
+            &[raw, "unhandled.txt"]
+        ));
     }
 }

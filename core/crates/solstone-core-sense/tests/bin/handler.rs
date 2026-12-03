@@ -55,6 +55,13 @@ fn main() {
     if file.contains("fail") {
         std::process::exit(7);
     }
+    if file.contains("gate") {
+        let release = std::path::PathBuf::from(format!("{file}.release"));
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while !release.is_file() && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
     if file.contains("sleep") {
         std::thread::sleep(Duration::from_secs(30));
     }

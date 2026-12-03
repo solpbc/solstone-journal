@@ -24,29 +24,49 @@ use solstone_core_format::content::{
 };
 use solstone_core_import::publish::{NativePublicationOperations, PublicationOperations};
 use solstone_core_import_sources::image::{
-    SystemWireClient, WireClient, finish_library_photo, prepare_library_photo,
+    ImageImportError, SystemWireClient, WireClient, finish_library_photo, prepare_library_photo,
 };
 use solstone_core_import_sources::photo_faces::{
     DetectedPhotoFaces, PhotoFaceDetector, SystemPhotoFaceDetector, match_detected_photo_faces,
 };
 use solstone_core_journal_io::locking::{LockOptions, hold_lock};
 use solstone_core_journal_io::{contained_path, create_directory_with_mode, same_directory};
-use solstone_core_segment::photo_observation::BelongingClass;
+use solstone_core_segment::photo_observation::{
+    BelongingClass, PhotoObservationResolution, PhotoObservationState, resolve_photo_observation,
+};
 use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+/// Maximum automatic failure retries for a kept library photo before clearing
+/// `retry_after` (matches the 6-step exponential backoff 1m..32m = 63m span).
+const MAX_LIBRARY_PHOTO_RETRIES: u32 = 6;
+/// Calm poll interval (64 minutes) while a kept photo waits on `ThinkingOff`.
+const THINKING_OFF_RETRY_DELAY_SECS: i64 = 60 << 6;
+
 fn kept(
     observation: &solstone_core_segment::photo_observation::PhotoObservation,
     failed_faces: bool,
 ) -> Disposition {
-    let retry = observation.state.is_retryable() || failed_faces;
-    let delay = 60i64.saturating_mul(1i64 << observation.retry_count.min(6));
+    let retry_vision = match observation.state {
+        PhotoObservationState::ThinkingOff => true,
+        PhotoObservationState::Pending | PhotoObservationState::TransientFailure => {
+            observation.retry_count < MAX_LIBRARY_PHOTO_RETRIES
+        }
+        PhotoObservationState::Ready | PhotoObservationState::AnalysisUnavailable => false,
+    };
+    let retry_faces = failed_faces && observation.retry_count < MAX_LIBRARY_PHOTO_RETRIES;
+    let retry = retry_vision || retry_faces;
+    let delay = if observation.state == PhotoObservationState::ThinkingOff && !retry_faces {
+        THINKING_OFF_RETRY_DELAY_SECS
+    } else {
+        60i64.saturating_mul(1i64 << observation.retry_count.min(6))
+    };
     Disposition::Kept {
         retry_after: retry.then(|| Timestamp::now().as_second().saturating_add(delay)),
-        retry_faces: failed_faces,
+        retry_faces,
     }
 }
 
@@ -524,6 +544,45 @@ fn complete_kept_faces(
     Ok(())
 }
 
+fn write_kept_result_checked(
+    dir: &Path,
+    disposition: &Disposition,
+    expected_revision: Option<u64>,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<bool, String> {
+    // Under the same segment deletion fence used for publishing observation
+    // files, so a torn-down or concurrently retired segment can never acquire a
+    // fresh kept verdict or retry marker.
+    let guard = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    if !eligible_directory(dir) || cancelled() {
+        return Ok(false);
+    }
+    let Some(previous) = read_json::<serde_json::Value>(dir, LIBRARY_PHOTO_RESULT)? else {
+        return Ok(false);
+    };
+    if previous["status"] != "kept" {
+        return Ok(false);
+    }
+    if let Some(expected) = expected_revision
+        && !solstone_core_segment::photo_observation::read_photo_observation(dir)
+            .is_some_and(|live| live.observation_revision == expected)
+    {
+        return Ok(false);
+    }
+    let mut result = serde_json::to_value(disposition).map_err(|e| e.to_string())?;
+    result["receipt_id"] = previous["receipt_id"].clone();
+    result["ingest_cid"] = previous["ingest_cid"].clone();
+    result["original_file"] = previous["original_file"].clone();
+    result["input_received_at"] = previous["input_received_at"].clone();
+    write_json(dir, LIBRARY_PHOTO_RESULT, &result)?;
+    drop(guard);
+    Ok(true)
+}
+
 fn repair_kept(
     journal: &Path,
     dir: &Path,
@@ -552,12 +611,18 @@ fn repair_kept(
             .as_deref()
             .ok_or("missing library photo id")?,
     )?;
-    let Some(Disposition::Kept {
-        retry_after: Some(at),
-        retry_faces,
-    }) = read_json(dir, LIBRARY_PHOTO_RESULT)?
-    else {
-        return Ok(true);
+    let (at, retry_faces) = match read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)? {
+        Some(Disposition::Kept {
+            retry_after: Some(at),
+            retry_faces,
+        }) => (at, retry_faces),
+        Some(
+            Disposition::Kept {
+                retry_after: None, ..
+            }
+            | Disposition::LeftOut { .. },
+        ) => return Ok(true),
+        Some(Disposition::Pending | Disposition::CopyUnavailable) | None => return Ok(false),
     };
     if Timestamp::now().as_second() < at {
         return Ok(true);
@@ -565,8 +630,32 @@ fn repair_kept(
     if cancelled() || crate::holding::load_holding_state(journal)?.paused {
         return Ok(false);
     }
-    let retry_faces = retry_faces && photo_faces_active(journal)?;
-    let Some(outcome) = solstone_core_import_sources::image::retry_photo_observation_checked(
+    let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
+        return Ok(false);
+    };
+    let cleared = Disposition::Kept {
+        retry_after: None,
+        retry_faces: false,
+    };
+    if obs.state != PhotoObservationState::ThinkingOff
+        && obs.retry_count >= MAX_LIBRARY_PHOTO_RETRIES
+    {
+        let updated =
+            write_kept_result_checked(dir, &cleared, Some(obs.observation_revision), cancelled)?;
+        if updated {
+            log::warn!(
+                "library photo automatic retry limit already reached: day={} segment={} state={:?} retries={}",
+                obs.source.day,
+                obs.source.segment,
+                obs.state,
+                obs.retry_count
+            );
+        }
+        return Ok(updated);
+    }
+    let retry_faces =
+        retry_faces && obs.retry_count < MAX_LIBRARY_PHOTO_RETRIES && photo_faces_active(journal)?;
+    let outcome = match solstone_core_import_sources::image::retry_photo_observation_checked(
         journal,
         &obs.source.day,
         PHOTOS_SOURCE,
@@ -575,35 +664,91 @@ fn repair_kept(
         detector,
         retry_faces,
         cancelled,
-    )
-    .map_err(|e| e.to_string())?
-    else {
-        return Ok(false);
+    ) {
+        Ok(Some(outcome)) => outcome,
+        Ok(None) => {
+            if !cancelled()
+                && matches!(
+                    resolve_photo_observation(journal, &obs.reference()),
+                    PhotoObservationResolution::Replaced
+                )
+            {
+                let updated = write_kept_result_checked(
+                    dir,
+                    &cleared,
+                    Some(obs.observation_revision),
+                    cancelled,
+                )?;
+                if updated {
+                    log::warn!(
+                        "library photo automatic retry stopped after pixel replacement: day={} segment={} state={:?} retries={}",
+                        obs.source.day,
+                        obs.source.segment,
+                        obs.state,
+                        obs.retry_count
+                    );
+                }
+                return Ok(updated);
+            }
+            return Ok(false);
+        }
+        Err(ImageImportError::UndecodableSource { .. }) => {
+            let updated = write_kept_result_checked(
+                dir,
+                &cleared,
+                Some(obs.observation_revision),
+                cancelled,
+            )?;
+            if updated {
+                log::warn!(
+                    "library photo automatic retry stopped on undecodable pixels: day={} segment={} state={:?} retries={}",
+                    obs.source.day,
+                    obs.source.segment,
+                    obs.state,
+                    obs.retry_count
+                );
+            }
+            return Ok(updated);
+        }
+        Err(error) => return Err(error.to_string()),
     };
-    // Under the same segment deletion fence used for publishing observation
-    // files, so a torn-down segment can never acquire a fresh retry marker.
-    let guard = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+    let (next, stop_reason) = if !outcome.retried {
+        let stop_reason = (outcome.observation.state.is_retryable()
+            || (retry_faces && !outcome.observation.faces_checked))
+            .then_some("without retryable pixels");
+        (cleared, stop_reason)
+    } else {
+        let next = kept(
+            &outcome.observation,
+            retry_faces && !outcome.observation.faces_checked,
+        );
+        let stop_reason = (matches!(
+            next,
+            Disposition::Kept {
+                retry_after: None,
+                ..
+            }
+        ) && (outcome.observation.state.is_retryable()
+            || (retry_faces && !outcome.observation.faces_checked)))
+            .then_some("at retry limit");
+        (next, stop_reason)
+    };
+    let updated = write_kept_result_checked(
         dir,
-        LockOptions::default(),
-    )
-    .map_err(|e| e.to_string())?;
-    if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_RESULT).is_file() || cancelled() {
-        return Ok(false);
+        &next,
+        Some(outcome.observation.observation_revision),
+        cancelled,
+    )?;
+    if updated && let Some(reason) = stop_reason {
+        log::warn!(
+            "library photo automatic retry stopped ({reason}): day={} segment={} state={:?} retries={}",
+            outcome.observation.source.day,
+            outcome.observation.source.segment,
+            outcome.observation.state,
+            outcome.observation.retry_count
+        );
     }
-    let mut result = serde_json::to_value(kept(
-        &outcome.observation,
-        retry_faces && !outcome.observation.faces_checked,
-    ))
-    .map_err(|e| e.to_string())?;
-    if let Some(previous) = read_json::<serde_json::Value>(dir, LIBRARY_PHOTO_RESULT)? {
-        result["receipt_id"] = previous["receipt_id"].clone();
-        result["ingest_cid"] = previous["ingest_cid"].clone();
-        result["original_file"] = previous["original_file"].clone();
-        result["input_received_at"] = previous["input_received_at"].clone();
-    }
-    write_json(dir, LIBRARY_PHOTO_RESULT, &result)?;
-    drop(guard);
-    Ok(true)
+    Ok(updated)
 }
 
 pub(crate) fn process_with(

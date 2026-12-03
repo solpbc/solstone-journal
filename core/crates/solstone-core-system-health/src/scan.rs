@@ -828,11 +828,13 @@ fn has_raw_media(files: &[PathBuf], kind: MediaKind) -> bool {
 ///
 /// Input is every regular file directly in the segment directory except what
 /// thinking itself writes there (`events.jsonl`), the ingest manifest
-/// (`ingest.json`), and transient lock sidecars and dot-named temporaries.  The
-/// manifest only records the content files beside it, which carry their own
-/// times, and a duplicate upload rewrites it without changing them.  Talent
-/// output lives under `talents/` and is not read.  `None` when the segment
-/// holds no input file.
+/// (`ingest.json`), non-content photo and import bookkeeping sidecars, and
+/// transient lock sidecars and dot-named temporaries.  The manifest and photo
+/// bookkeeping files only record processing or metadata beside the content
+/// files, which carry their own times, so duplicate uploads or deferred photo
+/// maintenance rewrite them without changing segment input time.  Talent output
+/// lives under `talents/` and is not read.  `None` when the segment holds no
+/// input file.
 pub fn newest_segment_input_ms(segment_path: &Path) -> Result<Option<i64>, HealthError> {
     let files = segment_files(segment_path)?;
     let inputs = files
@@ -843,6 +845,13 @@ pub fn newest_segment_input_ms(segment_path: &Path) -> Result<Option<i64>, Healt
                 .is_some_and(|name| {
                     name != "events.jsonl"
                         && name != "ingest.json"
+                        && name != solstone_core_format::content::LIBRARY_PHOTO_RESULT
+                        && name != solstone_core_format::content::LIBRARY_PHOTO_INPUT
+                        && name != solstone_core_format::content::LIBRARY_PHOTO_READ
+                        && name != solstone_core_format::content::LIBRARY_PHOTO_RAW
+                        && name != solstone_core_format::content::PHOTO_OBSERVATION_FILENAME
+                        && name != solstone_core_format::content::IMAGE_META_FILENAME
+                        && name != solstone_core_format::content::IMPORT_KIND_FILENAME
                         && !name.ends_with(".lock")
                         && !name.starts_with('.')
                 })
@@ -999,6 +1008,57 @@ mod tests {
         assert_eq!(
             newest_segment_input_ms(segment.path()).unwrap(),
             Some(300_000)
+        );
+    }
+
+    #[test]
+    fn photo_bookkeeping_sidecars_do_not_advance_segment_input_time() {
+        let segment = TempDir::new().unwrap();
+        let at = |seconds: u64| std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
+        let place = |name: &str, seconds: u64| {
+            let path = segment.path().join(name);
+            fs::write(&path, "x").unwrap();
+            fs::File::options()
+                .write(true)
+                .open(&path)
+                .unwrap()
+                .set_modified(at(seconds))
+                .unwrap();
+        };
+
+        place("original.jpg", 100);
+        place("image_transcript.md", 200);
+        place(
+            solstone_core_format::content::PHOTO_OBSERVATION_FILENAME,
+            900,
+        );
+        place(solstone_core_format::content::LIBRARY_PHOTO_RESULT, 900);
+        place(solstone_core_format::content::LIBRARY_PHOTO_INPUT, 900);
+        place(solstone_core_format::content::LIBRARY_PHOTO_READ, 900);
+        place(solstone_core_format::content::LIBRARY_PHOTO_RAW, 900);
+        place(solstone_core_format::content::IMAGE_META_FILENAME, 900);
+        place(solstone_core_format::content::IMPORT_KIND_FILENAME, 900);
+        assert_eq!(
+            newest_segment_input_ms(segment.path()).unwrap(),
+            Some(200_000)
+        );
+
+        // Positive bounds: actual content inputs (including images and genuine
+        // content JSON files) still advance segment input time.
+        place("original.jpg", 1_000);
+        assert_eq!(
+            newest_segment_input_ms(segment.path()).unwrap(),
+            Some(1_000_000)
+        );
+        place("image_transcript.md", 1_100);
+        assert_eq!(
+            newest_segment_input_ms(segment.path()).unwrap(),
+            Some(1_100_000)
+        );
+        place("workout.json", 1_200);
+        assert_eq!(
+            newest_segment_input_ms(segment.path()).unwrap(),
+            Some(1_200_000)
         );
     }
 

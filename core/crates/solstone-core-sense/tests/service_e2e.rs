@@ -179,6 +179,246 @@ async fn batch_processing_publishes_observed_to_a_real_callosum_socket() {
 }
 
 #[tokio::test]
+async fn batch_isolates_from_live_callosum_traffic_status_ticks_and_archive_admission() {
+    let root = tempfile::tempdir().expect("journal");
+    let batch_seg = root.path().join("chronicle/20260812/default/120000_2");
+    let live_seg = root.path().join("chronicle/20260813/default/130000_2");
+    std::fs::create_dir_all(&batch_seg).expect("batch segment");
+    std::fs::create_dir_all(&live_seg).expect("live segment");
+    let gate_file = batch_seg.join("gate.flac");
+    std::fs::write(&gate_file, b"batch audio").expect("batch audio");
+    std::fs::write(live_seg.join("live.flac"), b"live audio").expect("live audio");
+
+    let socket = root.path().join("health/callosum.sock");
+    let server = CallosumSocketServer::bind(&socket).await.expect("server");
+    // Register an orphan pending archive tile on another day: if the batch loop
+    // wrongly spawns archive admission, its immediate tick retires this row.
+    std::fs::create_dir_all(root.path().join("imports")).expect("imports dir");
+    solstone_core_import::audio_archive::claims::register_pending_tile(
+        root.path(),
+        "orphan-archive-run",
+        "20260814",
+        "140000_300",
+    )
+    .expect("register pending archive tile");
+    assert!(
+        solstone_core_import::audio_archive::archive_day_has_pending(root.path(), "20260814")
+            .expect("pending check")
+    );
+
+    let mut peer = CallosumSocketConnection::new(&socket, Map::new());
+    peer.start();
+    wait_for_client_count(&server, 1).await;
+
+    let request = BatchRequest {
+        day: "20260812".into(),
+        jobs: 1,
+        reprocess: None,
+        segment: Some("120000_2".into()),
+        stream: Some("default".into()),
+        dry_run: false,
+        verbose: false,
+        debug: false,
+    };
+    let journal = root.path().to_path_buf();
+    let handler = PathBuf::from(env!("CARGO_BIN_EXE_solstone-core-sense-test-handler"));
+    let batch_task = tokio::task::spawn_blocking(move || {
+        process_day_with_fixture_program(&journal, &request, None, handler)
+    });
+
+    // Wait for observe/detected BEFORE releasing the gate: proves the batch
+    // consumed PriorityLatch::Connected mid-flight and rejects status beacons.
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let message = peer.next_message().await.expect("peer");
+            assert!(
+                !(message.tract == "observe" && message.event == "status"),
+                "finite batch must not emit observe/status: {message:?}"
+            );
+            if message.tract == "observe"
+                && message.event == "detected"
+                && message.extra["segment"] == "120000_2"
+            {
+                break;
+            }
+        }
+    })
+    .await
+    .expect("batch observe/detected before release");
+
+    // Broadcast a live observe/observing for another day while the batch is mid-flight.
+    assert!(peer.emit(
+        "observe",
+        "observing",
+        Map::from_iter([
+            ("day".into(), json!("20260813")),
+            ("stream".into(), json!("default")),
+            ("segment".into(), json!("130000_2")),
+            ("files".into(), json!(["live.flac"])),
+        ]),
+    ));
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let message = peer.next_message().await.expect("peer");
+            assert!(
+                !(message.tract == "observe" && message.event == "status"),
+                "finite batch must not emit observe/status: {message:?}"
+            );
+            assert!(
+                !(message.tract == "observe"
+                    && matches!(message.event.as_str(), "detected" | "observed")
+                    && message.extra["segment"] == "130000_2"),
+                "finite batch must not hijack concurrent live segment: {message:?}"
+            );
+            if message.tract == "observe"
+                && message.event == "observing"
+                && message.extra["segment"] == "130000_2"
+            {
+                break;
+            }
+        }
+    })
+    .await
+    .expect("peer reflected live observing");
+
+    // Release the batch gate and confirm only 120000_2 completed.
+    std::fs::write(batch_seg.join("gate.flac.release"), b"go").expect("release gate");
+    batch_task
+        .await
+        .expect("batch join")
+        .expect("batch succeeded");
+
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let message = peer.next_message().await.expect("peer");
+            assert!(
+                !(message.tract == "observe" && message.event == "status"),
+                "finite batch must not emit observe/status: {message:?}"
+            );
+            assert!(
+                !(message.tract == "observe"
+                    && matches!(message.event.as_str(), "detected" | "observed")
+                    && message.extra["segment"] == "130000_2"),
+                "finite batch must not emit events for live segment: {message:?}"
+            );
+            if message.tract == "observe"
+                && message.event == "observed"
+                && message.extra["segment"] == "120000_2"
+            {
+                break;
+            }
+        }
+    })
+    .await
+    .expect("batch observe/observed");
+
+    // Confirm no straggling status or live-segment events arrive after batch exit.
+    let _ = tokio::time::timeout(Duration::from_millis(200), async {
+        loop {
+            let Some(message) = peer.next_message().await else {
+                break;
+            };
+            assert!(
+                !(message.tract == "observe" && message.event == "status"),
+                "unexpected observe/status: {message:?}"
+            );
+            assert!(
+                !(message.tract == "observe"
+                    && matches!(message.event.as_str(), "detected" | "observed")
+                    && message.extra["segment"] == "130000_2"),
+                "unexpected live-segment event: {message:?}"
+            );
+        }
+    })
+    .await;
+
+    assert!(batch_seg.join("gate.flac.handler").is_file());
+    assert!(batch_seg.join("gate.jsonl").is_file());
+    assert!(!live_seg.join("live.flac.handler").exists());
+    assert!(!live_seg.join("live.jsonl").exists());
+    assert!(
+        solstone_core_import::audio_archive::archive_day_has_pending(root.path(), "20260814")
+            .expect("pending check after batch"),
+        "finite batch must not start archive admission"
+    );
+
+    peer.stop().await;
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn batch_completes_segment_work_when_callosum_is_offline_or_disconnects_mid_batch() {
+    let handler = PathBuf::from(env!("CARGO_BIN_EXE_solstone-core-sense-test-handler"));
+
+    // (a) Offline Callosum: no server listening on health/callosum.sock.
+    let offline_root = tempfile::tempdir().expect("offline journal");
+    let offline_seg = offline_root
+        .path()
+        .join("chronicle/20260812/default/120000_2");
+    std::fs::create_dir_all(&offline_seg).expect("offline segment");
+    std::fs::write(offline_seg.join("audio.flac"), b"audio").expect("offline audio");
+    let offline_request = BatchRequest {
+        day: "20260812".into(),
+        jobs: 1,
+        reprocess: None,
+        segment: Some("120000_2".into()),
+        stream: Some("default".into()),
+        dry_run: false,
+        verbose: false,
+        debug: false,
+    };
+    let offline_journal = offline_root.path().to_path_buf();
+    let offline_handler = handler.clone();
+    tokio::task::spawn_blocking(move || {
+        process_day_with_fixture_program(&offline_journal, &offline_request, None, offline_handler)
+    })
+    .await
+    .expect("offline batch join")
+    .expect("offline batch succeeds");
+    assert!(offline_seg.join("audio.flac.handler").is_file());
+    assert!(offline_seg.join("audio.jsonl").is_file());
+
+    // (b) Mid-batch disconnect: Callosum server stops after observe/detected while handler is active.
+    let drop_root = tempfile::tempdir().expect("disconnect journal");
+    let drop_seg = drop_root.path().join("chronicle/20260812/default/120000_2");
+    std::fs::create_dir_all(&drop_seg).expect("disconnect segment");
+    std::fs::write(drop_seg.join("gate.flac"), b"audio").expect("disconnect audio");
+    let socket = drop_root.path().join("health/callosum.sock");
+    let server = CallosumSocketServer::bind(&socket).await.expect("server");
+    let mut peer = CallosumSocketConnection::new(&socket, Map::new());
+    peer.start();
+    wait_for_client_count(&server, 1).await;
+
+    let drop_request = BatchRequest {
+        day: "20260812".into(),
+        jobs: 1,
+        reprocess: None,
+        segment: Some("120000_2".into()),
+        stream: Some("default".into()),
+        dry_run: false,
+        verbose: false,
+        debug: false,
+    };
+    let drop_journal = drop_root.path().to_path_buf();
+    let batch_task = tokio::task::spawn_blocking(move || {
+        process_day_with_fixture_program(&drop_journal, &drop_request, None, handler)
+    });
+    let detected = next_event(&mut peer, "observe", "detected").await;
+    assert_eq!(detected.extra["segment"], "120000_2");
+
+    // Stop the server mid-batch, then release the fixture handler.
+    peer.stop().await;
+    server.stop().await;
+    std::fs::write(drop_seg.join("gate.flac.release"), b"go").expect("release gate");
+    batch_task
+        .await
+        .expect("disconnect batch join")
+        .expect("batch survives mid-run callosum disconnect");
+    assert!(drop_seg.join("gate.flac.handler").is_file());
+    assert!(drop_seg.join("gate.jsonl").is_file());
+}
+
+#[tokio::test]
 async fn standalone_batch_completion_dirties_a_previously_completed_day() {
     let root = tempfile::tempdir().expect("journal");
     let segment = root.path().join("chronicle/20260812/default/120000_2");
