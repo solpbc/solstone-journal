@@ -58,13 +58,32 @@ pub fn byte_count(count: u16) -> String {
     )
 }
 
+fn is_rtl_locale(tag: &str) -> bool {
+    let Ok(id) = tag.parse::<LanguageIdentifier>() else {
+        return false;
+    };
+    if let Some(script) = id.script {
+        return matches!(
+            script.as_str(),
+            "Arab" | "Hebr" | "Syrc" | "Thaa" | "Nkoo" | "Adlm" | "Rohg" | "Mand" | "Samr"
+        );
+    }
+    matches!(
+        id.language.as_str(),
+        "ar" | "ckb" | "dv" | "fa" | "he" | "iw" | "ji" | "ps" | "sd" | "ug" | "ur" | "yi"
+    )
+}
+
 fn render(key: &str, values: &[(&str, compiled::Value<'_>)]) -> String {
-    let tag = locale();
+    render_for_locale(locale(), key, values)
+}
+
+fn render_for_locale(tag: &str, key: &str, values: &[(&str, compiled::Value<'_>)]) -> String {
     compiled::render_dotted_with_options(
         tag,
         &format!("journal.windows.{key}"),
         values,
-        tag != ENGLISH,
+        is_rtl_locale(tag),
     )
     .unwrap_or_else(|error| panic!("Windows journal app catalog {key}: {error:?}"))
 }
@@ -118,4 +137,66 @@ fn preferred_languages() -> Vec<String> {
 #[cfg(not(windows))]
 fn preferred_languages() -> Vec<String> {
     Vec::new()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ENGLISH, compiled, is_rtl_locale, non_english_locale_for, render_for_locale};
+
+    #[test]
+    fn non_english_locale_for_omits_english_and_keeps_other_tags() {
+        assert_eq!(non_english_locale_for(ENGLISH), None);
+        assert_eq!(non_english_locale_for("en-XA"), Some("en-XA"));
+        assert_eq!(non_english_locale_for("es-419"), Some("es-419"));
+        assert_eq!(non_english_locale_for("te"), Some("te"));
+    }
+
+    #[test]
+    fn ltr_and_rtl_locales_control_bidi_isolation() {
+        for ltr in [
+            "en-US", "en-XA", "es-419", "de", "fr", "hi", "it", "my", "te", "te-IN", "th",
+            "zh-Hans", "ja", "ar-Latn", "sd-Deva", "sd-DEVA", "ug-Latn", "pa-Guru", "", "bad_tag",
+        ] {
+            assert!(!is_rtl_locale(ltr), "expected LTR for {ltr:?}");
+        }
+        for rtl in [
+            "ar", "ar-SA", "ar_EG", "ckb", "dv", "fa", "he", "HE-il", "iw", "ji", "ps", "sd", "ug",
+            "ur", "yi", "pa-Arab", "pa-arab", "pa-ARAB", "ms-Arab", "und-Arab", "en-Hebr",
+            "en-hebr", "und-Syrc", "und-Thaa", "und-Nkoo", "und-Adlm", "und-Rohg", "und-Mand",
+            "und-Samr",
+        ] {
+            assert!(is_rtl_locale(rtl), "expected RTL for {rtl:?}");
+        }
+    }
+
+    #[test]
+    fn compiled_bundle_isolating_matches_locale_direction() {
+        const KEY: &str = "error.journal.response";
+        const FULL_ID: &str = "journal.windows.error.journal.response";
+        let args = &[("status", compiled::Value::String("502"))];
+        let expected_plain = compiled::render_dotted_with_options(ENGLISH, FULL_ID, args, false)
+            .expect("plain en-US render");
+        let rendered = render_for_locale(ENGLISH, KEY, args);
+        assert_eq!(rendered, expected_plain);
+        assert!(!rendered.contains('\u{2068}') && !rendered.contains('\u{2069}'));
+
+        for ltr in ["te", "es-419", "en-XA", "sd-Deva"] {
+            let out =
+                compiled::render_dotted_with_options(ENGLISH, FULL_ID, args, is_rtl_locale(ltr))
+                    .expect("LTR render");
+            assert!(
+                !out.contains('\u{2068}') && !out.contains('\u{2069}'),
+                "LTR locale {ltr:?} emitted bidi isolate marks: {out:?}"
+            );
+        }
+        for rtl in ["ar", "HE-il", "pa-Arab"] {
+            let out =
+                compiled::render_dotted_with_options(ENGLISH, FULL_ID, args, is_rtl_locale(rtl))
+                    .expect("RTL render");
+            assert!(
+                out.contains('\u{2068}') && out.contains('\u{2069}'),
+                "RTL locale {rtl:?} omitted bidi isolate marks: {out:?}"
+            );
+        }
+    }
 }
