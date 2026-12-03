@@ -94,9 +94,9 @@ journal.window.health.accessible.name.thinking.loading = စဉ်းစား�
 
 journal.window.health.action.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = အဆင့်{ $slot1 }{ $stage }{ $slot2 }မှ ထည့်သွင်းမှု ပြန်စနိုင်မည့် အင်္ဂါရပ်ကို နောင်မွမ်းမံချက်တွင် ရရှိမည်
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = အဆင့်{ $slot1 }{ $stage }{ $slot2 }မှ ထည့်သွင်းမှု ပြန်စခြင်းကို နောင်အပ်ဒိတ်တွင် ရရှိမည်
 
-journal.window.health.action.import.retry.will.be.available.in.a.future.update = ထည့်သွင်းမှု ပြန်စနိုင်မည့် အင်္ဂါရပ်ကို နောင်မွမ်းမံချက်တွင် ရရှိမည်
+journal.window.health.action.import.retry.will.be.available.in.a.future.update = ထည့်သွင်းမှု ပြန်စခြင်းကို နောင်အပ်ဒိတ်တွင် ရရှိမည်
 
 journal.window.health.action.missing.day = { $slot1 } မပါပါ
 
@@ -120,7 +120,7 @@ journal.window.health.action.that.day.couldn.t.be.used = ထိုရက်က�
 
 journal.window.health.action.that.work.has.changed.since.this.list.was.checked = ဤစာရင်းကို စစ်ပြီးနောက် ထိုအလုပ် ပြောင်းသွားသည်။ အခြေအနေကို အသစ်ပြန်တင်နေသည်။
 
-journal.window.health.action.that.work.is.no.longer.set.aside = ထိုအလုပ်ကို သီးသန့် ထားမထားတော့ပါ
+journal.window.health.action.that.work.is.no.longer.set.aside = ထိုအလုပ်ကို သီးသန့် မထားတော့ပါ
 
 journal.window.health.action.the.background.service.could.not.be.reached.the.safety = နောက်ခံဝန်ဆောင်မှုကို ဆက်သွယ်၍မရပါ။ ဘေးကင်းရေးအတွက် ဆိုင်းငံ့ထားဆဲဖြစ်သည်။
 
@@ -164,11 +164,11 @@ journal.window.health.backlog.media.segments = { $quantity ->
        *[other] မီဒီယာ စီမံလုပ်ဆောင်ရန် စောင့်နေသော အပိုင်း { $count } ပိုင်း
     }
 
-journal.window.health.backlog.queued.feedback = တောင်းဆိုချက်ကို သိမ်းထားသည်။ ယနေ့အလုပ်ကို အရင်လုပ်မည်
+journal.window.health.backlog.queued.feedback = တောင်းဆိုချက်ကို သိမ်းထားသည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်
 
 journal.window.health.backlog.scope = မကြာသေးသည့်ရက်များ
 
-journal.window.health.backlog.search.edges.failed = ရှာဖွေရန် ဆက်စပ်မှုများကို အကြိမ်ကြိမ် ကြိုးစားသော်လည်း အပြီး မွမ်းမံ၍မရပါ။
+journal.window.health.backlog.search.edges.failed = ရှာဖွေမှုအတွက် ဆက်စပ်မှုများ အပ်ဒိတ်လုပ်ခြင်းကို အကြိမ်ကြိမ် ကြိုးစားသော်လည်း မပြီးနိုင်ပါ။
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
        *[other] ရှာဖွေမှုအတွက် စာရင်းသွင်းထားသည့် ရက် { $indexed } ရက်အနက် { $gone } ရက်စာ ဂျာနယ်တွင် ယခု မရှိပါ။ ထိုရက်များ၏ စာရင်းဝင်အချက်အလက်ကို ရှာဖွေမှုစနစ်တွင် ဆက်ထားသည်။
@@ -190,7 +190,7 @@ journal.window.health.brain.thinking.status.unavailable = စဉ်းစား�
 
 journal.window.health.brain.unknown = မသိရသေးပါ
 
-journal.window.health.button.label.allow.older.work = အရင်ရက်များ၏ အလုပ်ကို ခွင့်ပြု
+journal.window.health.button.label.allow.older.work = ယခင်ရက်များ၏ အလုပ်ကို ခွင့်ပြု
 
 journal.window.health.button.label.back.to.dashboard = ← ဒက်ရှ်ဘုတ်သို့ ပြန်သွား
 
@@ -223,7 +223,7 @@ journal.window.health.capture.screen.displays = { $quantity ->
     }
 
 journal.window.health.capture.terminal.snapshots = { $quantity ->
-       *[other] တာမီနယ် ရိုက်ထားသည့်ပုံ { $count } ခု ထည့်နေသည်၊ ~{ $minute_quantity ->
+       *[other] တာမီနယ် အခြေအနေမိတ္တူ { $count } ခု ထည့်နေသည်၊ ~{ $minute_quantity ->
            *[other] { $minutes } မိနစ်
         }
     }
@@ -319,7 +319,7 @@ journal.window.health.errors.filter.today = ယနေ့ အမှားမျ�
 journal.window.health.errors.filter.today.talent = { $talent } အတွက် ယနေ့ အမှားများကို ပြနေသည်
 
 journal.window.health.glance.catching.up = { $quantity ->
-       *[other] ကျန်နေသည့် အလုပ် { $count } ခုကို နောက်ခံတွင် ဆက်လုပ်နေသည်။ နောက်ဆုံး မွမ်းမံခဲ့သည်မှာ { $age } ဖြစ်သည်။
+       *[other] ကျန်နေသည့် အလုပ် { $count } ခုကို နောက်ခံတွင် ဆက်လုပ်နေသည်။ နောက်ဆုံး အပ်ဒိတ်လုပ်ခဲ့သည်မှာ { $age } ဖြစ်သည်။
     }
 
 journal.window.health.glance.checkin.stale = { $run } ပေါ်ရှိ ဂျာနယ် လုပ်ငန်းစဉ်တစ်ခုက ဂျာနယ်ထံ အခြေအနေ ပေးပို့ခြင်း ရပ်သွားသည်။
@@ -332,7 +332,7 @@ journal.window.health.glance.device.failing = { $device } မှ ပေးပိ
 
 journal.window.health.glance.device.silent = လွန်ခဲ့သည့် { $age } အတွင်း { $device } မှ ဂျာနယ်ထဲသို့ မထည့်ခဲ့ပါ။
 
-journal.window.health.glance.device.silent.no.age = { $device } မှ ဂျာနယ်ထဲသို့ မကြာသေးမီက ဘာမှ မထည့်ခဲ့ပါ။
+journal.window.health.glance.device.silent.no.age = { $device } မှ ဂျာနယ်ထဲသို့ မကြာသေးမီက မထည့်ခဲ့ပါ။
 
 journal.window.health.glance.devices.count.many = { $quantity ->
        *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ ထည့်နေသည်။
@@ -351,7 +351,7 @@ journal.window.health.glance.devices.pair.pair.a.device = စက် တွဲခ
 journal.window.health.glance.devices.see.see.your.devices.in.network = ကွန်ရက်တွင် စက်များကို ကြည့် →
 
 journal.window.health.glance.devices.silent = { $quantity ->
-       *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက ဘာမှ မထည့်ခဲ့ပါ: { $devices }။
+       *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက မထည့်ခဲ့ပါ: { $devices }။
     }
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = ဂျာနယ် အခြေအနေကို စစ်ဆေးနေသည်…
@@ -404,7 +404,7 @@ journal.window.health.heading.status.state.couldn.t.be.loaded = အခြေအ�
 
 journal.window.health.history.caught.up.since = { $day } အထိ နောက်ကြောင်းပြန်၍ ကျန်အလုပ်များ ပြီးပြီ
 
-journal.window.health.history.cost.consent = အရင် အပိုင်း { $recordings } ပိုင်း၊ နေ့စဉ်ရလဒ် { $day_outputs } ခုနှင့် လုပ်ဆောင်ချက် { $activities } ခုကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို အရင်လုပ်မည်။
+journal.window.health.history.cost.consent = ယခင် အပိုင်း { $recordings } ပိုင်း၊ နေ့စဉ်ရလဒ် { $day_outputs } ခုနှင့် လုပ်ဆောင်ချက် { $activities } ခုကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
 journal.window.health.history.counts = { $recording_quantity ->
        *[other] အပိုင်း { $recordings } ပိုင်းနှင့် { $output_quantity ->
@@ -430,7 +430,7 @@ journal.window.health.importer.open.import = ထည့်သွင်းထာ�
 
 journal.window.health.integrity.action.check.from.start = အစမှ စစ်
 
-journal.window.health.integrity.action.check.now = အခု စစ်ဆေးပါ
+journal.window.health.integrity.action.check.now = ယခု စစ်ဆေးပါ
 
 journal.window.health.integrity.action.checking = စစ်ဆေးနေသည်…
 
@@ -460,7 +460,7 @@ journal.window.health.integrity.badge.unavailable = မရနိုင်ပါ
 
 journal.window.health.integrity.check.failed = ပြည့်စုံမှန်ကန်မှုကို ယခု စစ်၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.health.integrity.coverage.body = ဆက်တင်များ၊ အသုံးမပြုတော့သည့် မှတ်သားထားသည့် အရာများနှင့် ကဏ္ဍများ၏ မှတ်တမ်းများ၊ ကဏ္ဍ သတ်မှတ်ချက်များ၊ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာနှင့် လုပ်ဆောင်မှုမှတ်တမ်းဖိုင်များကို တစ်ကြောင်းချင်း၊ ရှာဖွေမှု အညွှန်း အခြေအနေ၊ သီးသန့်ထားသည့် ဝင်လာသော ဖိုင်များ၊ ဒစ်ခ် နေရာလွတ်နှင့် ရှိသင့်သည့် မူရင်းဖိုင်များ ရှိပြီး အလွတ်မဟုတ်ကြောင်းကို စစ်ဆေးသည်။ ဒစ်ခ်ပေါ်ရှိ သိမ်းထားသည့် checksum များ စစ်ရန် "မူရင်းဖိုင်များကို အတည်ပြုစစ်ဆေး" ကို သုံးပါ။
+journal.window.health.integrity.coverage.body = ဆက်တင်များ၊ အသုံးမပြုတော့သည့် မှတ်သားထားသည့် အရာများနှင့် ကဏ္ဍများ၏ မှတ်တမ်းများ၊ ကဏ္ဍ သတ်မှတ်ချက်များ၊ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာနှင့် လုပ်ဆောင်မှုမှတ်တမ်းဖိုင်များကို တစ်ကြောင်းချင်း၊ ရှာဖွေမှု အညွှန်း အခြေအနေ၊ သီးသန့်ထားသည့် ဝင်လာသော ဖိုင်များ၊ ဒစ်ခ် နေရာလွတ်နှင့် ရှိသင့်သည့် မူရင်းဖိုင်များ ရှိပြီး ဗလာမဟုတ်ကြောင်းကို စစ်ဆေးသည်။ ဒစ်ခ်ပေါ်ရှိ သိမ်းထားသည့် checksum များ စစ်ရန် "မူရင်းဖိုင်များကို အတည်ပြုစစ်ဆေး" ကို သုံးပါ။
 
 journal.window.health.integrity.coverage.trigger = ဤစစ်ဆေးချက်တွင် ပါဝင်သည့်အရာများ
 
@@ -522,9 +522,9 @@ journal.window.health.integrity.finding.heal.recurrence.body = ထပ်တလ�
 
 journal.window.health.integrity.finding.heal.recurrence.title = ယခုအပတ် ဂျာနယ်ကိုယ်တိုင် တစ်ကြိမ်ထက်ပို၍ ပြုပြင်ခဲ့ရသည်
 
-journal.window.health.integrity.finding.low.disk.body = နေရာလွတ် { $free } ({ $used }% ပြည့်)။ ဒရိုက်ဗ် ပြည့်သွားလျှင် အသံဖိုင်အသစ်များနှင့် ရှာဖွေမှု မွမ်းမံချက်များ ရပ်တန့်နိုင်သည်။
+journal.window.health.integrity.finding.low.disk.body = နေရာလွတ် { $free } ({ $used }% ပြည့်)။ ဒရိုက်ဗ် ပြည့်သွားလျှင် အသံဖိုင်အသစ်များနှင့် ရှာဖွေမှု အပ်ဒိတ်များ ရပ်တန့်နိုင်သည်။
 
-journal.window.health.integrity.finding.low.disk.body.short = ဒရိုက်ဗ် ပြည့်သွားလျှင် အသံဖိုင်အသစ်များနှင့် ရှာဖွေမှု မွမ်းမံချက်များ ရပ်တန့်နိုင်သည်။
+journal.window.health.integrity.finding.low.disk.body.short = ဒရိုက်ဗ် ပြည့်သွားလျှင် အသံဖိုင်အသစ်များနှင့် ရှာဖွေမှု အပ်ဒိတ်များ ရပ်တန့်နိုင်သည်။
 
 journal.window.health.integrity.finding.low.disk.title = ဂျာနယ် ရှိသည့်နေရာတွင် နေရာလွတ် နည်းလာသည်
 
@@ -560,13 +560,13 @@ journal.window.health.integrity.finding.search.action.clear.removed = ဖယ်�
 
 journal.window.health.integrity.finding.search.action.rebuild = ရှာဖွေမှု ပြန်တည်ဆောက်
 
-journal.window.health.integrity.finding.search.action.update = ရှာဖွေမှု ယခု မွမ်းမံ
+journal.window.health.integrity.finding.search.action.update = ရှာဖွေမှု ယခု အပ်ဒိတ်လုပ်
 
-journal.window.health.integrity.finding.search.body.check.overdue = မကြာသေးမီက ပြောင်းလဲချက်များနှင့် ဖယ်ရှားချက်များ အကျုံးဝင်စေရန် ရှာဖွေမှု မွမ်းမံပါ။
+journal.window.health.integrity.finding.search.body.check.overdue = မကြာသေးမီက ပြောင်းလဲချက်များနှင့် ဖယ်ရှားချက်များ အကျုံးဝင်စေရန် ရှာဖွေမှု အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.health.integrity.finding.search.body.edges.failed = စာသားအပြည့်အစုံ ရှာဖွေနိုင်ဆဲဖြစ်သော်လည်း ဆက်စပ်မှုများကို အကြိမ်ကြိမ် မွမ်းမံ၍မရပါ။
+journal.window.health.integrity.finding.search.body.edges.failed = စာသားအပြည့်အစုံ ရှာဖွေနိုင်ဆဲဖြစ်သော်လည်း ဆက်စပ်မှုများကို အကြိမ်ကြိမ် အပ်ဒိတ်လုပ်၍မရပါ။
 
-journal.window.health.integrity.finding.search.body.newer.generation = ရှာဖွေမှုစနစ်က ဤအညွှန်းကို ဆက်မွမ်းမံနိုင်ရန် ဂျာနယ်ကို မွမ်းမံပါ။
+journal.window.health.integrity.finding.search.body.newer.generation = ရှာဖွေမှုစနစ်က ဤအညွှန်းကို ဆက်လက် အပ်ဒိတ်လုပ်နိုင်ရန် ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပါ။
 
 journal.window.health.integrity.finding.search.body.prune.guarded = ရက်အများအပြား တစ်ပြိုင်နက် ပျောက်သွားသောကြောင့် ဒရိုက်ဗ်တစ်ခု မချိတ်ထားခြင်း ဖြစ်နိုင်သည်ဟု ယူဆပြီး ထိုရက်များ၏ စာရင်းဝင်အချက်အလက်များကို ရှာဖွေမှုစနစ်က ဆက်ထားသည်။ ထိုရက်များကို တမင် ဖယ်ရှားထားကြောင်း သေချာလျှင် ရှင်းပါ။
 
@@ -576,17 +576,17 @@ journal.window.health.integrity.finding.search.body.repeated.rebuild = ထပ်
 
 journal.window.health.integrity.finding.search.queued = ရှာဖွေမှုကို နောက်ခံတွင် ပြန်တည်ဆောက်နေသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
-journal.window.health.integrity.finding.search.running = ရှာဖွေမှု မွမ်းမံချက်တစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်။
+journal.window.health.integrity.finding.search.running = ရှာဖွေမှု အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်။
 
 journal.window.health.integrity.finding.search.title.check.overdue = ရှာဖွေမှုကို နေ့စဉ်စစ်ဆေးခြင်း မကြာသေးမီက မပြီးခဲ့ပါ
 
-journal.window.health.integrity.finding.search.title.edges.failed = ရှာဖွေရန် ဆက်စပ်မှုများကို အပြီး မွမ်းမံ၍မရပါ
+journal.window.health.integrity.finding.search.title.edges.failed = ရှာဖွေရန် ဆက်စပ်မှုများကို အပြီး အပ်ဒိတ်လုပ်၍မရပါ
 
 journal.window.health.integrity.finding.search.title.newer.generation = ဂျာနယ် ဗားရှင်းအသစ်က ရှာဖွေမှု အညွှန်းကို ရေးထားသည်
 
 journal.window.health.integrity.finding.search.title.prune.guarded = ဖယ်ရှားထားသော ရက်များ၏ စာရင်းဝင်အချက်အလက်ကို ရှာဖွေမှုစနစ်တွင် ဆက်ထားသည်
 
-journal.window.health.integrity.finding.search.title.rebuild = ရှာဖွေမှု အပြီး မွမ်းမံ၍မရပါ
+journal.window.health.integrity.finding.search.title.rebuild = ရှာဖွေမှု အပြီး အပ်ဒိတ်လုပ်၍မရပါ
 
 journal.window.health.integrity.finding.search.title.repeated.rebuild = ယခုအပတ် ရှာဖွေမှုကို တစ်ကြိမ်ထက်ပို၍ ပြန်တည်ဆောက်ခဲ့ရသည်
 
@@ -618,7 +618,7 @@ journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" 
 
 journal.window.health.integrity.finding.zero.byte.body = ဤမူရင်းဖိုင်သည် ဒစ်ခ်ပေါ်တွင် 0 ဘိုက်ရှိပြီး ဖွင့်၍ဖြစ်စေ ဖွင့်ပြ၍ဖြစ်စေ မရပါ။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် အပိုင်း၏ ကျန်အရာများ မပြောင်းလဲပါ။
 
-journal.window.health.integrity.finding.zero.byte.title = အလွတ်ဖြစ်နေသည့် မူရင်း မီဒီယာဖိုင်
+journal.window.health.integrity.finding.zero.byte.title = ဗလာဖြစ်နေသည့် မူရင်း မီဒီယာဖိုင်
 
 journal.window.health.integrity.heading = ဂျာနယ် ပြည့်စုံမှန်ကန်မှု
 
@@ -694,21 +694,21 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = အားလုံး ပျောက်နေကြောင်း မှတ်သား
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = အရင်က ပျောက်သွားသည့် ဤမူရင်းဖိုင်များကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်များအဖြစ် ဆက်ရေတွက်မည်။
+journal.window.health.integrity.older.missing.bulk.confirm.body = ယခင် ပျောက်နေသည့် ဤမူရင်းဖိုင်များကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်များအဖြစ် ဆက်ရေတွက်မည်။
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
-       *[other] အရင် မူရင်းဖိုင် { $count } ခုလုံး ပျောက်နေကြောင်း မှတ်သားမည်လား။
+       *[other] ယခင် မူရင်းဖိုင် { $count } ခုလုံး ပျောက်နေကြောင်း မှတ်သားမည်လား။
     }
 
-journal.window.health.integrity.older.missing.bulk.done = အရင် မူရင်းဖိုင်များ ပျောက်နေကြောင်း မှတ်သားပြီးပါပြီ။
+journal.window.health.integrity.older.missing.bulk.done = ယခင် မူရင်းဖိုင်များ ပျောက်နေကြောင်း မှတ်သားပြီးပါပြီ။
 
-journal.window.health.integrity.older.missing.one.confirm.body = အရင်က ပျောက်သွားသည့် ဤမူရင်းဖိုင်ကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်အဖြစ် ဆက်ရေတွက်မည်။
+journal.window.health.integrity.older.missing.one.confirm.body = ယခင် ပျောက်နေသည့် ဤမူရင်းဖိုင်ကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်အဖြစ် ဆက်ရေတွက်မည်။
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
        *[other] ဖျက်ထားကြောင်း မှတ်တမ်း မထားမီက အပိုင်း { $count } ပိုင်း၏ မူရင်းဖိုင်များ ပျောက်နေသည်။
     }
 
-journal.window.health.integrity.older.missing.trigger = အရင်စာရင်း ပြန်စစ်
+journal.window.health.integrity.older.missing.trigger = ယခင်စာရင်း ပြန်စစ်
 
 journal.window.health.integrity.scope.checksums.full = { $quantity ->
        *[other] ဆက်သိမ်းထားသည့် မူရင်းဖိုင် { $verified } ဖိုင်အတွက် checksum ကို အတည်ပြုစစ်ဆေးပြီး · { $when }။
@@ -726,13 +726,13 @@ journal.window.health.integrity.scope.checksums.none = အတည်ပြုစ�
 
 journal.window.health.integrity.scope.checksums.partial = { $total_quantity ->
        *[other] ဆက်သိမ်းထားသည့် မူရင်းဖိုင် { $total } ခုအနက် { $verified } ခုကို အတည်ပြုစစ်ဆေးပြီး · { $when }။ { $quantity ->
-           *[other] အရင်ဖိုင် { $older } ခုတွင် သိမ်းထားသည့် checksum မရှိ၍ အတည်ပြုမစစ်ခဲ့ပါ။
+           *[other] ယခင်ဖိုင် { $older } ခုတွင် သိမ်းထားသည့် checksum မရှိ၍ အတည်ပြုမစစ်ခဲ့ပါ။
         }
     }
 
 journal.window.health.integrity.scope.not.checked = ဂျာနယ်က ၎င်း၏ မှတ်တမ်းများကို တစ်နေ့တစ်ကြိမ် အလိုအလျောက် စစ်ဆေးသည်။ ယခုလည်း စစ်ဆေးနိုင်သည်။
 
-journal.window.health.integrity.scope.routine = ဤစစ်ဆေးချက်သည် မှတ်တမ်းဖွဲ့စည်းပုံ၊ ကိုးကားချက်များနှင့် ရှိသင့်သည့် မူရင်းဖိုင်များ ရှိပြီး အလွတ်မဟုတ်ကြောင်း ဖတ်၍ စစ်ဆေးသည်။ မူရင်းဖိုင် အကြောင်းအရာကို ထပ်မစစ်ပါ။
+journal.window.health.integrity.scope.routine = ဤစစ်ဆေးချက်သည် မှတ်တမ်းဖွဲ့စည်းပုံ၊ ကိုးကားချက်များနှင့် ရှိသင့်သည့် မူရင်းဖိုင်များ ရှိပြီး ဗလာမဟုတ်ကြောင်း ဖတ်၍ စစ်ဆေးသည်။ မူရင်းဖိုင် အကြောင်းအရာကို ထပ်မစစ်ပါ။
 
 journal.window.health.integrity.scope.unavailable = သိမ်းထားသည့် စစ်ဆေးချက်မှတ်တမ်းကို ဖွင့်၍မရသောကြောင့် မှတ်တမ်းများ ကောင်းမွန်ကြောင်း ဂျာနယ်က ယခု အတည်မပြုနိုင်ပါ။
 
@@ -780,7 +780,7 @@ journal.window.health.logs.labels.logs.level.option.warnings.errors = သတိ�
 
 journal.window.health.logs.labels.logs.service.filter.service = ဝန်ဆောင်မှု
 
-journal.window.health.logs.labels.logs.stream.filter.stream = ဆက်တိုက်ဝင်လာသည့် ဒေတာ
+journal.window.health.logs.labels.logs.stream.filter.stream = စီးကြောင်း
 
 journal.window.health.logs.lines.count = { $quantity ->
     *[other] စာကြောင်း { $count } ကြောင်း
@@ -808,7 +808,7 @@ journal.window.health.observe.unknown.reporting = ဂျာနယ် ရှိ�
 
 journal.window.health.option.label.all.services = ဝန်ဆောင်မှု အားလုံး
 
-journal.window.health.option.label.all.streams = ဆက်တိုက်ဝင်လာသည့် ဒေတာ အားလုံး
+journal.window.health.option.label.all.streams = စီးကြောင်း အားလုံး
 
 journal.window.health.option.label.log = လုပ်ဆောင်မှုမှတ်တမ်း
 
@@ -882,20 +882,20 @@ journal.window.health.schedule.summary.next = { $quantity ->
 
 journal.window.health.search.last.check.elapsed = { $hour_quantity ->
        *[other] နောက်ဆုံး ရှာဖွေမှု စစ်ခဲ့သည်မှာ { $hours } နာရီကြာပြီ: { $updated_quantity ->
-           *[other] မွမ်းမံ { $updated } ခု
+           *[other] အပ်ဒိတ်လုပ် { $updated } ခု
         }၊ { $removed_quantity ->
            *[other] ဖယ်ရှား { $removed } ခု
         }
     }
 
 journal.window.health.search.last.check.recent = { $updated_quantity ->
-       *[other] နောက်ဆုံး ရှာဖွေမှု စစ်ခဲ့သည်မှာ တစ်နာရီ မပြည့်သေးပါ: မွမ်းမံ { $updated } ခု၊ { $removed_quantity ->
+       *[other] နောက်ဆုံး ရှာဖွေမှု စစ်ခဲ့သည်မှာ တစ်နာရီ မပြည့်သေးပါ: အပ်ဒိတ်လုပ် { $updated } ခု၊ { $removed_quantity ->
            *[other] ဖယ်ရှား { $removed } ခု
         }
     }
 
 journal.window.health.search.queued = { $quantity ->
-       *[other] မွမ်းမံရန် { $count } ခု တန်းစီ စောင့်နေသည်
+       *[other] အပ်ဒိတ်လုပ်ရန် { $count } ခု တန်းစီ စောင့်နေသည်
     }
 
 journal.window.health.search.removals = { $quantity ->
@@ -1006,7 +1006,7 @@ journal.window.health.status.facet = ကဏ္ဍ
 
 journal.window.health.status.finishing.activities = လုပ်ဆောင်ချက်များကို အပြီးလုပ်နေသည်
 
-journal.window.health.status.finishing.older.days = အရင်ရက်များ၏ အလုပ်ကို အပြီးလုပ်နေသည်
+journal.window.health.status.finishing.older.days = ယခင်ရက်များ၏ အလုပ်ကို အပြီးလုပ်နေသည်
 
 journal.window.health.status.idle = အလုပ်မရှိပါ
 
