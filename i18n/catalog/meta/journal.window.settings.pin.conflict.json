@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. conflict.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9e715eb22220af36a7f65b52be241dbd8c6e31962e30cfe2f8b6ae3826fbeeaa",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

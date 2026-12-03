@@ -452,3 +452,15 @@ journal.mac.window.model.stopped = stopped
 journal.mac.window.model.unknown = unknown
 
 journal.mac.window.model.updates = updates
+
+journal.mac.lock.action = clear dashboard PIN
+
+journal.mac.lock.title = clear dashboard PIN?
+
+journal.mac.lock.body = your memories stay in your journal. the dashboard will open without a PIN on every device.
+
+journal.mac.lock.clear = clear PIN
+
+journal.mac.lock.off = dashboard PIN is off.
+
+journal.mac.lock.failed = couldn't clear the dashboard PIN. try again.

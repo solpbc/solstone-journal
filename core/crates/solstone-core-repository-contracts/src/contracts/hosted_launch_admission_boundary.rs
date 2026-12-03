@@ -347,6 +347,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "dashboard_lock",
+        include_str!("../../../solstone-core-convey-shell/src/dashboard_lock.rs"),
+    ),
+    (
+        "convey",
         "device_migration",
         include_str!("../../../solstone-core-convey-shell/src/device_migration.rs"),
     ),

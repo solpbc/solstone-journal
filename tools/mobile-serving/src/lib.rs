@@ -58,6 +58,56 @@ mod screen_ocr;
 #[cfg(feature = "processing")]
 mod verification;
 
+/// Called by a confirmed native owner action on the host device.
+pub fn clear_local_dashboard_pin(
+    requested: &std::path::Path,
+    active_root: Option<&Arc<JournalRoot>>,
+) -> Result<Value, String> {
+    let root = if let Some(active) = active_root {
+        active
+            .revalidate_canonical_binding()
+            .map_err(|e| e.to_string())?;
+        if std::fs::canonicalize(requested).map_err(|e| e.to_string())? != active.canonical_path() {
+            return Err("journal selection changed".into());
+        }
+        Arc::clone(active)
+    } else {
+        Arc::new(JournalRoot::open(requested).map_err(|e| e.to_string())?)
+    };
+    let _restore_use =
+        solstone_core_journal_io::whole_journal_restore::begin_target_use_bound(Arc::clone(&root))
+            .map_err(|_| {
+                solstone_core_journal_io::whole_journal_restore::WHOLE_JOURNAL_RESTORE_NOT_READY
+                    .to_owned()
+            })?;
+    solstone_core_journal_config_write::dashboard_lock::reset_local_bound(&root)?;
+    Ok(json!({"pin_off": true}))
+}
+
+#[cfg(test)]
+#[test]
+fn owner_pin_recovery_checks_the_running_root_and_also_works_while_stopped() {
+    let selected = tempfile::tempdir().unwrap();
+    let other = tempfile::tempdir().unwrap();
+    std::fs::create_dir(selected.path().join("config")).unwrap();
+    let settings = selected.path().join("config/journal.json");
+    let record = br#"{"dashboard_lock":{"damaged":true},"keep":"mine"}"#;
+    std::fs::write(&settings, record).unwrap();
+    let active = Arc::new(JournalRoot::open(other.path()).unwrap());
+    assert!(clear_local_dashboard_pin(selected.path(), Some(&active)).is_err());
+    assert_eq!(std::fs::read(&settings).unwrap(), record);
+    let selected_root = Arc::new(JournalRoot::open(selected.path()).unwrap());
+    for target in [Some(&selected_root), None] {
+        std::fs::write(&settings, record).unwrap();
+        assert_eq!(
+            clear_local_dashboard_pin(selected.path(), target).unwrap(),
+            json!({"pin_off": true})
+        );
+        let value: Value = serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+        assert_eq!(value, json!({"keep": "mine"}));
+    }
+}
+
 pub struct OwnerResponse {
     pub status: u16,
     pub body: String,

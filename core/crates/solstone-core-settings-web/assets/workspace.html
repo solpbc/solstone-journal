@@ -139,6 +139,9 @@
   to { opacity: 1; }
 }
 
+#section-lock [hidden] { display: none !important; }
+#section-lock .pin-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-block: 1rem; }
+#section-lock input, #section-lock select { max-width: 100%; min-height: 44px; }
 .settings-section h2 {
   font-size: 1.5em;
   font-weight: 600;
@@ -3145,6 +3148,9 @@ button:focus:not(:focus-visible) {
         <option value="trash">{{journal.window.settings.option.label.trash}}</option>
         <option value="facets">{{journal.window.settings.option.label.facets}}</option>
       </optgroup>
+      <optgroup label="{{journal.window.settings.pin.group}}">
+        <option value="lock">{{journal.window.settings.pin.title}}</option>
+      </optgroup>
       <optgroup label="{{journal.window.settings.group.label.this.computer}}" id="navSelectLocalAccess" hidden>
         <option value="localaccess">{{journal.window.settings.option.label.local.access}}</option>
       </optgroup>
@@ -3179,6 +3185,10 @@ button:focus:not(:focus-visible) {
       <button class="settings-nav-item" data-section="storage" id="tab-storage" role="tab" aria-selected="false" aria-controls="section-storage" tabindex="-1">{{journal.window.settings.button.label.storage}}</button>
       <button class="settings-nav-item" data-section="trash" id="tab-trash" role="tab" aria-selected="false" aria-controls="section-trash" tabindex="-1">{{journal.window.settings.button.label.trash}}</button>
       <button class="settings-nav-item" data-section="facets" id="tab-facets" role="tab" aria-selected="false" aria-controls="section-facets" tabindex="-1">{{journal.window.settings.button.label.facets}}</button>
+    </div>
+    <div class="settings-nav-group">
+      <div class="settings-nav-label">{{journal.window.settings.pin.group}}</div>
+      <button class="settings-nav-item" data-section="lock" id="tab-lock" role="tab" aria-selected="false" aria-controls="section-lock" tabindex="-1">{{journal.window.settings.pin.title}}</button>
     </div>
     <div class="settings-nav-group" id="navGroupLocalAccess" hidden>
       <div class="settings-nav-label">{{journal.window.settings.visible.text.this.computer}}</div>
@@ -3765,6 +3775,51 @@ button:focus:not(:focus-visible) {
     </section>
 
     <!-- Local access Section (hidden unless the journal answers) -->
+    <section class="settings-section" id="section-lock" role="tabpanel" aria-labelledby="tab-lock">
+      <h2>{{journal.window.settings.pin.title}}</h2>
+      <p class="settings-section-desc">{{journal.window.settings.pin.purpose}}</p>
+      <p>{{journal.window.settings.pin.boundary}}</p>
+      <p id="pinState" role="status"></p>
+      <button type="button" id="pinRetry" class="btn-secondary" hidden>{{journal.window.settings.visible.text.retry}}</button>
+      <div id="pinControls" class="settings-form" hidden>
+        <div class="pin-actions">
+          <button type="button" id="pinSet" class="btn">{{journal.window.settings.pin.set}}</button>
+          <button type="button" id="pinChange" class="btn-secondary">{{journal.window.settings.pin.change}}</button>
+          <button type="button" id="pinDisable" class="btn-secondary">{{journal.window.settings.pin.disable}}</button>
+        </div>
+        <div id="pinTiming" class="field-group">
+          <label for="pinDelay">{{journal.window.settings.pin.time}}</label>
+          <p>{{journal.window.settings.pin.timing}}</p>
+          <select id="pinDelay">
+            <option value="0">{{journal.window.settings.pin.zero}}</option><option value="60">{{journal.window.settings.pin.one}}</option>
+            <option value="300">{{journal.window.settings.pin.five}}</option><option value="900">{{journal.window.settings.pin.fifteen}}</option>
+          </select>
+        </div>
+      </div>
+      <form id="pinEdit" class="settings-form" autocomplete="off" hidden>
+        <h3 id="pinEditTitle"></h3>
+        <p id="pinEditInfo"></p>
+        <p id="pinOldTab" hidden>{{journal.window.settings.pin.oldtab}}</p>
+        <div class="field-group" id="pinCurrentRow">
+          <label for="pinCurrent">{{journal.window.settings.pin.current}}</label>
+          <input type="password" id="pinCurrent" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required>
+        </div>
+        <div class="field-group" id="pinNewRow">
+          <label for="pinNew">{{journal.window.settings.pin.new}}</label>
+          <input type="password" id="pinNew" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required>
+        </div>
+        <div class="field-group" id="pinConfirmRow">
+          <label for="pinConfirm">{{journal.window.settings.pin.confirm}}</label>
+          <input type="password" id="pinConfirm" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required>
+        </div>
+        <div class="pin-actions">
+          <button type="submit" id="pinSubmit" class="btn"></button>
+          <button type="button" id="pinCancel" class="btn-secondary">{{journal.window.settings.button.label.cancel}}</button>
+        </div>
+      </form>
+      <p id="pinResult" aria-live="polite" role="status"></p>
+    </section>
+
     <section class="settings-section" id="section-localaccess" role="tabpanel" aria-labelledby="tab-localaccess">
       <h2>{{journal.window.settings.section.heading.local.access}}</h2>
       <p class="settings-section-desc" id="localAccessDesc">{{journal.window.settings.visible.text.whether.other.accounts.and.programs.on}}</p>
@@ -4878,7 +4933,7 @@ setupModalAccessibility('facetCluesMoveModal');
 setupModalAccessibility('facetCluesKeepOutModal');
 
 // ========== NAVIGATION ==========
-const VALID_SECTIONS = ['about', 'guide', 'profile', 'transcription', 'vision', 'sync', 'storage', 'trash', 'support', 'facets', 'localaccess'];
+const VALID_SECTIONS = ['about', 'guide', 'profile', 'transcription', 'vision', 'sync', 'storage', 'trash', 'support', 'facets', 'lock', 'localaccess'];
 
 let settingsAbout = '';
 let settingsAboutLoad = null;
@@ -4988,6 +5043,8 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   });
 
 
+  if (sectionId === 'lock') loadDashboardPin();
+  else leaveDashboardPin();
   if (loadSection && sectionId === 'about') loadAbout();
   if (loadSection && sectionId === 'trash') loadTrash();
   if (loadSection && sectionId === 'facets') {
@@ -12564,6 +12621,167 @@ async function initSettingsWorkspace() {
 // ========== LOCAL ACCESS ==========
 // macOS and Linux only: the journal answers this route where its browser port
 // can be closed. Elsewhere it is absent and the section stays hidden.
+// This view edits dashboard policy. Its requests use ordinary journal admission.
+const pinNode = name => document.getElementById('pin' + name);
+const pinMessage = name => window.JournalI18n.render('journal.window.settings.pin.' + name);
+let pinPolicy = null;
+let pinEditMode = null;
+let pinGeneration = 0;
+let pinSaving = false;
+
+function clearPinFields() {
+  for (const field of ['Current', 'New', 'Confirm']) pinNode(field).value = '';
+}
+function leaveDashboardPin() {
+  pinGeneration++;
+  pinPolicy = null;
+  pinEditMode = null;
+  pinSaving = false;
+  clearPinFields();
+  pinNode('Edit').hidden = true;
+  pinNode('Controls').hidden = true;
+  pinNode('Result').textContent = '';
+}
+function showPinControls(policy) {
+  pinPolicy = policy;
+  pinEditMode = null;
+  clearPinFields();
+  pinNode('Edit').hidden = true;
+  pinNode('Retry').hidden = true;
+  pinNode('Controls').hidden = false;
+  pinNode('Set').hidden = policy.enabled;
+  for (const name of ['Change', 'Disable', 'Timing']) pinNode(name).hidden = !policy.enabled;
+  pinNode('Delay').value = String(policy.timeout_seconds);
+  pinNode('State').textContent = pinMessage(policy.enabled ? 'on' : 'off');
+}
+async function loadDashboardPin() {
+  leaveDashboardPin();
+  const generation = pinGeneration;
+  pinNode('State').textContent = window.JournalI18n.render('journal.window.settings.visible.text.loading');
+  pinNode('Retry').hidden = true;
+  try {
+    const response = await settingsFetch('/api/dashboard-lock', { cache: 'no-store' });
+    if (!response.ok) throw new Error();
+    const policy = await response.json();
+    if (generation === pinGeneration) showPinControls(policy);
+  } catch (_) {
+    if (generation !== pinGeneration) return;
+    pinNode('State').textContent = pinMessage('loaderror');
+    pinNode('Retry').hidden = false;
+  }
+}
+const pinForms = {
+  set: ['settitle', 'choose', 'turnon'],
+  change: ['changetitle', 'choose', 'save'],
+  disable: ['disabletitle', 'disableinfo', 'disable'],
+  timeout: ['timetitle', 'timedesc', 'savetime'],
+};
+function openPinForm(mode) {
+  if (!pinPolicy || pinSaving) return;
+  clearPinFields();
+  pinEditMode = mode;
+  const [title, info, submit] = pinForms[mode];
+  pinNode('Result').textContent = '';
+  pinNode('EditTitle').textContent = pinMessage(title);
+  pinNode('EditInfo').textContent = pinMessage(info);
+  pinNode('Submit').textContent = pinMessage(submit);
+  pinNode('OldTab').hidden = mode !== 'set';
+  const editsNew = mode === 'set' || mode === 'change';
+  for (const [field, visible] of [['Current', mode !== 'set'], ['New', editsNew], ['Confirm', editsNew]]) {
+    pinNode(field + 'Row').hidden = !visible;
+    pinNode(field).disabled = !visible;
+  }
+  pinNode('Edit').hidden = false;
+  pinNode('Controls').hidden = true;
+  pinNode(mode === 'set' ? 'New' : 'Current').focus();
+}
+async function saveDashboardPin(mode) {
+  if (!pinPolicy || pinSaving) return;
+  const generation = pinGeneration;
+  const data = { revision: pinPolicy.revision };
+  if (mode === 'set' || mode === 'change') {
+    data.pin = pinNode('New').value;
+    if (!/^[0-9]+$/.test(data.pin)) {
+      pinNode('Result').textContent = pinMessage('digits');
+      return;
+    }
+    if (data.pin !== pinNode('Confirm').value) {
+      pinNode('Result').textContent = pinMessage('mismatch');
+      pinNode('Confirm').focus();
+      return;
+    }
+  }
+  if (mode !== 'set') data.current_pin = pinNode('Current').value;
+  if (mode === 'timeout') data.timeout_seconds = Number(pinNode('Delay').value);
+  const write = window.solDashboardLock.beginSettingsWrite();
+  if (!write) return;
+  pinSaving = true;
+  pinNode('Submit').disabled = true;
+  pinNode('Cancel').disabled = true;
+  pinNode('Delay').disabled = true;
+  try {
+    const response = await settingsFetch('/api/dashboard-lock/' + mode, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: write.signal,
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const result = await response.json();
+    if (generation !== pinGeneration) return;
+    if (response.ok) {
+      showPinControls(result);
+      window.solDashboardLock.changed(result);
+      pinNode(result.enabled ? 'Change' : 'Set').focus();
+      pinNode('Result').textContent = '';
+    } else if (response.status === 409) {
+      await loadDashboardPin();
+      if (!ctx.disposed && pinPolicy) pinNode('Result').textContent = pinMessage('conflict');
+    } else {
+      if (mode === 'timeout' && !pinEditMode) pinNode('Delay').value = String(pinPolicy.timeout_seconds);
+      const wait = Number(response.headers.get('Retry-After') || result.retry_after || 0);
+      if (response.status === 429 && wait > 0) {
+        pinNode('Result').textContent = window.JournalI18n.render('journal.window.settings.pin.wait', [['seconds', wait]]);
+      } else {
+        pinNode('Result').textContent = pinMessage(response.status === 401 ? 'wrong' : 'failed');
+      }
+      if (response.status === 401) {
+        pinNode('Current').value = '';
+        pinNode('Current').focus();
+      }
+    }
+  } catch (_) {
+    if (generation === pinGeneration) pinNode('Result').textContent = pinMessage('failed');
+  } finally {
+    write.finish();
+    if (generation === pinGeneration) pinSaving = false;
+    if (!ctx.disposed && !pinSaving) {
+      for (const name of ['Submit', 'Cancel', 'Delay']) pinNode(name).disabled = false;
+    }
+  }
+}
+pinNode('Retry').addEventListener('click', loadDashboardPin);
+for (const [name, mode] of [['Set','set'], ['Change','change'], ['Disable','disable']]) {
+  pinNode(name).addEventListener('click', () => openPinForm(mode));
+}
+pinNode('Cancel').addEventListener('click', () => {
+  if (!pinPolicy || pinSaving) return;
+  const enabled = pinPolicy.enabled;
+  showPinControls(pinPolicy);
+  pinNode('Result').textContent = '';
+  pinNode(enabled ? 'Change' : 'Set').focus();
+});
+pinNode('Edit').addEventListener('submit', event => {
+  event.preventDefault();
+  if (pinEditMode) void saveDashboardPin(pinEditMode);
+});
+pinNode('Delay').addEventListener('change', () => {
+  if (!pinPolicy || pinSaving) return;
+  if (Number(pinNode('Delay').value) > pinPolicy.timeout_seconds) openPinForm('timeout');
+  else void saveDashboardPin('timeout');
+});
+ctx.on(window, 'sol-dashboard-locked', leaveDashboardPin);
+ctx.on(window, 'sol-dashboard-unlocked', () => {
+  if (window.location.hash === '#lock') void loadDashboardPin();
+});
+
 const LOCAL_ACCESS_ROUTE = '/app/settings/api/local-access';
 let localAccess = null;
 // While a choice is being saved, the group stays as it is.

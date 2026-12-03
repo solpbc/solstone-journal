@@ -1521,6 +1521,7 @@ mod tests {
                 "archive merge",
                 "facet doctor",
                 "facet merge",
+                "lock reset",
             ])
         {
             errors.push("journal planned local command boundary drifted".to_owned());

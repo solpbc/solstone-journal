@@ -23,6 +23,11 @@ pub(crate) struct LocalPath {
 
 pub(crate) const LOCAL_PATHS: &[LocalPath] = &[
     LocalPath {
+        group: "lock",
+        leaf: "reset",
+        token: "lock reset",
+    },
+    LocalPath {
         group: "archive",
         leaf: "export",
         token: "archive export",

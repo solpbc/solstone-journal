@@ -229,6 +229,18 @@
 	<string>switch to the journal in %1$@?</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c</key>
 	<string>switch to this journal</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e616374696f6e</key>
+	<string>clear dashboard PIN</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e626f6479</key>
+	<string>your memories stay in your journal. the dashboard will open without a PIN on every device.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e636c656172</key>
+	<string>clear PIN</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6661696c6564</key>
+	<string>couldn't clear the dashboard PIN. try again.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e6f6666</key>
+	<string>dashboard PIN is off.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636b2e7469746c65</key>
+	<string>clear dashboard PIN?</string>
 	<key>m6a6f75726e616c2e6d61632e726573746172742e6a6f75726e616c2e706174682e756e7265616461626c65</key>
 	<string>restart failed: journal path could not be read</string>
 	<key>m6a6f75726e616c2e6d61632e726573746172742e726573746172742e6661696c65642e6a6f75726e616c2e6469642e6e6f742e636f6d652e6261636b</key>

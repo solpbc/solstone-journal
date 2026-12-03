@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. timedesc.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8ccac15bc16f6f1c47c452596dc6195a0757672b315ceb92daff86beb45f29e2",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

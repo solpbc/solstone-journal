@@ -250,6 +250,21 @@ final class JournalWindowModel {
         config.journalRoot
     }
 
+    func resetDashboardPIN(for confirmedRoot: URL, using runner: any SubprocessRunning = SubprocessRunner()) async -> Bool {
+        guard confirmedRoot == journalRoot, let executable = versionExecutableURL() else { return false }
+        var environment = ProcessInfo.processInfo.environment
+        environment["SOLSTONE_JOURNAL"] = confirmedRoot.path
+        let result = try? await runner.run(
+            executable: JournalCommandLine.commandLineURL(executableURL: executable),
+            arguments: ["journal", "lock", "reset"],
+            environment: environment,
+            timeout: .seconds(30),
+            stdoutHandler: { _ in },
+            stderrHandler: { _ in }
+        )
+        return result?.exitCode == 0
+    }
+
     var journalRootPath: String {
         config.journalRoot?.path ?? JournalCopy.windowModelNotSet()
     }

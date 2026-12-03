@@ -458,6 +458,30 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c", [])
     }
 
+    public static func lockAction() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636b2e616374696f6e", [])
+    }
+
+    public static func lockBody() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636b2e626f6479", [])
+    }
+
+    public static func lockClear() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636b2e636c656172", [])
+    }
+
+    public static func lockFailed() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636b2e6661696c6564", [])
+    }
+
+    public static func lockOff() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636b2e6f6666", [])
+    }
+
+    public static func lockTitle() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636b2e7469746c65", [])
+    }
+
     public static func restartJournalPathUnreadable() -> String {
         render("m6a6f75726e616c2e6d61632e726573746172742e6a6f75726e616c2e706174682e756e7265616461626c65", [])
     }

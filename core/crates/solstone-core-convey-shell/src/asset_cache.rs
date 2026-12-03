@@ -125,7 +125,11 @@ pub(crate) async fn refuse_unknown_hash(request: Request, next: Next) -> Respons
 
 /// The layer that applies the rule. It sits outside every dashboard route, so
 /// its header is the only `Cache-Control` a dashboard response carries.
-pub(crate) async fn apply(mut request: Request, next: Next) -> Response {
+pub(crate) async fn apply(
+    axum::extract::State((root, read_only)): axum::extract::State<(std::path::PathBuf, bool)>,
+    mut request: Request,
+    next: Next,
+) -> Response {
     let readable = matches!(*request.method(), Method::GET | Method::HEAD);
     let head = *request.method() == Method::HEAD;
     let path = request.uri().path().to_owned();
@@ -154,6 +158,42 @@ pub(crate) async fn apply(mut request: Request, next: Next) -> Response {
     }
     if !readable || response.status() != StatusCode::OK {
         return classed(response, CacheClass::Personal);
+    }
+    // Only the human document selects a PIN bootstrap. Workspace fragments,
+    // files, API calls and both transports retain their normal contracts.
+    if !head
+        && is_html(response.headers())
+        && let Some(shell) = assets::lookup("/static/shell.html")
+        && exact_length(&response) == Some(shell.bytes.len())
+    {
+        let (parts, bytes) = body_bytes(response).await;
+        let Some(bytes) = bytes else {
+            return failed(parts);
+        };
+        if bytes == shell.bytes
+            && tokio::task::spawn_blocking(move || {
+                solstone_core_journal_config::dashboard_lock::enabled(&root).unwrap_or(true)
+            })
+            .await
+            .unwrap_or(true)
+        {
+            if read_only {
+                let refusal = solstone_core_convey_http::cant_open::cant_open_response_for(
+                    locale,
+                    StatusCode::FORBIDDEN,
+                    &window_catalog::text(locale, "journal.window.dashboard.lock.demo"),
+                );
+                return classed(refusal, CacheClass::Personal);
+            }
+            let (_, page) = assets::PROTECTED_SHELL_PAGES
+                .iter()
+                .find(|(language, _)| language.eq_ignore_ascii_case(locale))
+                .expect("negotiated language has a lock page");
+            let mut response = with_body(parts, Bytes::from_static(page));
+            response.headers_mut().remove(ETAG);
+            return classed(response, CacheClass::Personal);
+        }
+        response = with_body(parts, bytes);
     }
     if let Some(record) = hashed {
         let response = served(record, head, response).await;

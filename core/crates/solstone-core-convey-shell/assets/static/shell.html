@@ -123,21 +123,35 @@
           return true;
         });
       }
-      var early = newTable();
-      window.__solEarly = early;
-      ask(early, '/api/shell', 'json');
-      ask(early, '/api/streams/labels', 'json');
-      startView(early, window.location, { code: true });
-      // A move to another view inside the page starts that view's first reads
-      // the same way, at the move, in a table of their own.
-      window.__solEarlyRoute = function (href, opts) {
-        var next = newTable();
-        startView(next, new URL(href, window.location.href), opts || {});
-        window.__solEarly = next;
-        return next;
-      };
+      function beginEntry() {
+        var early = newTable();
+        window.__solEarly = early;
+        ask(early, '/api/shell', 'json');
+        ask(early, '/api/streams/labels', 'json');
+        startView(early, window.location, { code: true });
+        // A move to another view inside the page starts that view's first reads
+        // the same way, at the move, in a table of their own.
+        window.__solEarlyRoute = function (href, opts) {
+          var next = newTable();
+          startView(next, new URL(href, window.location.href), opts || {});
+          window.__solEarly = next;
+          return next;
+        };
+      }
+      if (document.documentElement.hasAttribute('data-dashboard-covered')) {
+        window.solDeferredDashboardEntry = beginEntry;
+      } else {
+        beginEntry();
+      }
     })();
   </script>
+  <style>
+    html[data-dashboard-covered] body > :not(#dashboard-lock-screen) { display:none !important }
+    html[data-dashboard-covered] body::after { display:none !important }
+    html[data-dashboard-covered]::view-transition-group(*) { display:none !important }
+    html[data-dashboard-covered] #dashboard-lock-screen { display:grid }
+    #dashboard-lock-screen, #dashboard-lock-now { display:none }
+  </style>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <title>{{journal.window.shell.title}}</title>
@@ -151,6 +165,7 @@
   <link rel="icon" href="/favicon.ico">
 
   <script src="/static/journal-catalog.js" defer data-shell-part="boot"></script>
+  <script src="/static/dashboard-lock.js" defer data-shell-part="boot"></script>
   <script src="/static/convey_copy.js" defer data-shell-part="boot"></script>
   <script src="/static/error-handler.js" defer data-shell-part="boot"></script>
   <script src="/static/sunarc.js" defer data-shell-part="rest"></script>
@@ -208,6 +223,44 @@
 <div id="sunarc" class="sunarc" aria-hidden="true"></div>
 <a href="#main-content" class="skip-link">{{journal.window.shell.skip.to.workspace}}</a>
 
+<dialog id="dashboard-lock-screen" aria-labelledby="dashboard-lock-heading">
+  <div class="dashboard-lock-card">
+    <div id="dashboard-lock-mark" aria-hidden="true"></div>
+    <p id="dashboard-lock-words"></p>
+    <h1 id="dashboard-lock-heading" tabindex="-1">{{journal.window.dashboard.lock.heading}}</h1>
+    <p id="dashboard-lock-import" hidden>{{journal.window.dashboard.lock.import.hint}}</p>
+    <form id="dashboard-lock-form" hidden autocomplete="off">
+      <label for="dashboard-lock-pin">{{journal.window.dashboard.lock.prompt}}</label>
+      <input id="dashboard-lock-pin" type="password" inputmode="none" pattern="[0-9]+" required autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="dashboard-lock-keys">
+        <button type="button" data-lock-digit="1">1</button>
+        <button type="button" data-lock-digit="2">2</button>
+        <button type="button" data-lock-digit="3">3</button>
+        <button type="button" data-lock-digit="4">4</button>
+        <button type="button" data-lock-digit="5">5</button>
+        <button type="button" data-lock-digit="6">6</button>
+        <button type="button" data-lock-digit="7">7</button>
+        <button type="button" data-lock-digit="8">8</button>
+        <button type="button" data-lock-digit="9">9</button>
+        <button type="button" id="dashboard-lock-delete">{{journal.window.dashboard.lock.delete}}</button>
+        <button type="button" data-lock-digit="0">0</button>
+        <button type="submit">{{journal.window.dashboard.lock.enter}}</button>
+      </div>
+    </form>
+    <p role="alert" id="dashboard-lock-error" data-wrong="{{journal.window.dashboard.lock.wrong}}" data-wait="{{journal.window.dashboard.lock.wait}}"></p>
+    <output id="dashboard-lock-seconds" aria-live="off"></output>
+    <details id="dashboard-lock-forgot"><summary>{{journal.window.dashboard.lock.forgot}}</summary>
+      <p>{{journal.window.dashboard.lock.recover}}</p><code>solstone journal lock reset</code>
+      <p>{{journal.window.dashboard.lock.memories}}</p>
+    </details>
+    <div id="dashboard-lock-offline" hidden>
+      <h2>{{journal.window.dashboard.lock.unavailable}}</h2>
+      <p>{{journal.window.dashboard.lock.retry.detail}}</p>
+      <button type="button" id="dashboard-lock-retry">{{journal.window.dashboard.lock.retry}}</button>
+    </div>
+  </div>
+</dialog>
+<button type="button" id="dashboard-lock-now" title="{{journal.window.dashboard.lock.now.hint}}" aria-label="{{journal.window.dashboard.lock.now.hint}}">{{journal.window.dashboard.lock.now}}</button>
 <nav id="app-rail" class="app-rail" aria-label="{{journal.window.shell.views}}"></nav>
 <nav id="app-dock" class="app-dock" aria-label="{{journal.window.shell.views}}"></nav>
 <span id="status-live-region" role="status" class="visually-hidden"></span>

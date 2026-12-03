@@ -940,6 +940,35 @@ fn inventory(
         generated.push_str(&format!("    ({locale:?}, include_bytes!({file:?})),\n"));
     }
     generated.push_str("];\n");
+    // A protected page runs the data-only host declarations before the native
+    // DOMContentLoaded handshake, then the lock controller. Its regular shell
+    // bundle (including the live stream) starts after local admission.
+    let boot_js = hashed_of(SHELL_SCRIPT_BUNDLE, &hashes);
+    let lock_js = hashed_of("/static/dashboard-lock.js", &hashes);
+    let host_js = hashed_of("/static/journal-web-host.js", &hashes);
+    let boot = format!(r#"<script src="{boot_js}" defer data-shell-part="boot"></script>"#);
+    let guarded = format!(
+        r#"<script src="{host_js}" defer></script><script src="{lock_js}" defer></script><script data-dashboard-boot="{boot_js}"></script>"#
+    );
+    generated.push_str("pub(super) static PROTECTED_SHELL_PAGES: &[(&str, &[u8])] = &[\n");
+    for locale in locales {
+        let page = String::from_utf8(served_of(shell, &hashes, locale)).expect("shell is UTF-8");
+        assert!(page.contains(&boot));
+        let page = page
+            .replace(&boot, &guarded)
+            .replace(
+                "data-solstone-shell=\"spa\"",
+                "data-solstone-shell=\"spa\" data-dashboard-covered",
+            )
+            .replace(
+                "@view-transition { navigation: auto; }",
+                "@view-transition { navigation: none; }",
+            );
+        let file = output.join(format!("protected-shell-{locale}.html"));
+        fs::write(&file, page).expect("protected shell writes");
+        generated.push_str(&format!("    ({locale:?}, include_bytes!({file:?})),\n"));
+    }
+    generated.push_str("];\n");
     generated
 }
 

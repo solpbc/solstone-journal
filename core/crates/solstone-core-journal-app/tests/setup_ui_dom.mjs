@@ -1047,6 +1047,28 @@ await flush();
 click('home');
 await flush();
 
+click('location');
+await flush();
+const diskRequest = inbox.shift();
+if (diskRequest?.cmd !== 'diskUsage') throw new Error('location did not load');
+send(diskRequest.id, true, { value: 64 });
+await flush();
+click('clear dashboard PIN');
+click('cancel');
+if (calls.some(call => call.cmd === 'resetDashboardPin')) throw new Error('cancel cleared the PIN');
+click('clear dashboard PIN');
+click('clear PIN');
+const pinReset = inbox.shift();
+if (pinReset?.cmd !== 'resetDashboardPin' || pinReset.args.expectedRoot !== 'C:\\journal') {
+  throw new Error('confirmation did not bind the reset to the displayed local journal');
+}
+send(pinReset.id, true, { value: null });
+await flush();
+if (!$('pane').textContent.includes('dashboard PIN is off.')) throw new Error('missing PIN reset result');
+click('home');
+await flush();
+pass('dashboard PIN recovery confirms the local journal');
+
 // 1. unsaved capable thinking shows the local line and continue saves local
 paint(view({
   phase: 'thinking',

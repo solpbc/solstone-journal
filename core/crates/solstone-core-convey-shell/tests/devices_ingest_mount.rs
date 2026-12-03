@@ -225,6 +225,28 @@ async fn native_ingest_posts_through_the_composed_shell() {
         .await
         .expect("Callosum server");
     let app = router(journal.path().to_path_buf());
+    let (status, _, bytes) = call(
+        &app,
+        "POST",
+        "/api/dashboard-lock/set",
+        json!({"revision":"off","pin":"0"}).to_string().into_bytes(),
+        Some("application/json".into()),
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "{}",
+        String::from_utf8_lossy(&bytes)
+    );
+    let (status, _, page) = call(&app, "GET", "/", vec![], None, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        String::from_utf8_lossy(&page)
+            .contains(r#"data-solstone-shell="spa" data-dashboard-covered"#)
+    );
+    // A paired client can still upload with its existing identity, without entering the PIN.
     let (content_type, body) = fresh_upload();
     let (status, _, bytes) = call(
         &app,

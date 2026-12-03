@@ -13,6 +13,27 @@ import Testing
 @MainActor
 @Suite("JournalWindowModel")
 struct JournalWindowModelTests {
+    @Test func dashboardPINResetUsesTheBundledCommandAndConfirmedJournal() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let root = try #require(fixture.config.journalRoot)
+        let executable = URL(fileURLWithPath: "/fixture/Journal.app/Contents/MacOS/journal")
+        let runner = FakeSubprocessRunner()
+        let model = makeModel(config: fixture.config, supervisor: try makeSupervisor(), versionExecutableURL: { executable })
+        let stale = await model.resetDashboardPIN(for: root.appendingPathComponent("other"), using: runner)
+        #expect(!stale)
+        #expect(runner.invocations.isEmpty)
+        let cleared = await model.resetDashboardPIN(for: root, using: runner)
+        #expect(cleared)
+        let call = try #require(runner.invocations.first)
+        #expect(call.executable == JournalCommandLine.commandLineURL(executableURL: executable))
+        #expect(call.arguments == ["journal", "lock", "reset"])
+        #expect(call.environment?["SOLSTONE_JOURNAL"] == root.path)
+        runner.enqueue("lock", .success(exitCode: 74))
+        let failed = await model.resetDashboardPIN(for: root, using: runner)
+        #expect(!failed)
+    }
+
     @Test func aDifferentJournalCannotSupplyTheMarkOrHomeDoor() async throws {
         let fixture = try makeConfiguredFixture()
         defer { fixture.clear() }

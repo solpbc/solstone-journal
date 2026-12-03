@@ -136,6 +136,8 @@ pub mod authorization_gate;
 mod badges;
 mod body;
 mod clients;
+#[cfg(feature = "host")]
+mod dashboard_lock;
 mod device_migration;
 #[cfg(test)]
 mod devices_source_retired;
@@ -2106,6 +2108,7 @@ fn router_with_roots_and_options(
     read_only: bool,
 ) -> Router {
     let include_agents = agents_routes.is_some();
+    let dashboard_lock_changed = Arc::new(tokio::sync::Notify::new());
     let shell = Arc::new(if include_agents {
         shell_payload_with_agents(true)
     } else {
@@ -2178,6 +2181,7 @@ fn router_with_roots_and_options(
     #[cfg(feature = "host")]
     {
         routes = routes
+            .merge(dashboard_lock::routes(dashboard_lock_changed.clone()))
             .route("/api/shell/pins", put(pinned_write::put_pins))
             .route("/api/shell/pin-offers", put(pinned_write::put_pin_offers));
     }
@@ -2203,12 +2207,14 @@ fn router_with_roots_and_options(
             "/sse/events",
             get({
                 let journal_root = journal_root.clone();
+                let policy_changed = dashboard_lock_changed.clone();
                 move |capture: Option<
                     Extension<Arc<solstone_core_callosum::BrainStartupCapture>>,
                 >| {
                     sse::events(
                         journal_root.clone(),
                         capture.map(|Extension(capture)| capture),
+                        policy_changed.clone(),
                     )
                 }
             }),
@@ -2617,12 +2623,16 @@ fn router_with_roots_and_options(
         .merge(asset_cache::hashed_routes(routes))
         .route_layer(axum::middleware::from_fn(asset_cache::refuse_unknown_hash));
     let track_journal_root = journal_root.clone();
+    let document_root = journal_root.clone();
     let routes =
         session_gate::apply_layer_with_owner(routes, journal_root, include_agents, target_use);
     shared_sources::track_requests(form_body_guard::apply_layer(routes), track_journal_root)
         .fallback(not_found)
         .layer(axum::middleware::from_fn(timing::measure))
-        .layer(axum::middleware::from_fn(asset_cache::apply))
+        .layer(axum::middleware::from_fn_with_state(
+            (document_root, read_only),
+            asset_cache::apply,
+        ))
 }
 
 pub(crate) fn asset_response(path: &str) -> Response {

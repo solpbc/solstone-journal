@@ -412,6 +412,10 @@ fn run(v: Value) -> Result<Value, String> {
         // Selection and model provisioning still belong to the shared owner path.
         register_packaged_qwen()?;
     }
+    if op == "dashboard-pin-reset" {
+        let requested = Path::new(v["root"].as_str().ok_or("missing helper-owned root")?);
+        return journal_mobile_serving::clear_local_dashboard_pin(requested, guard.as_ref());
+    }
     if matches!(op, "open" | "creator-recovery") {
         let requested = PathBuf::from(v["root"].as_str().ok_or("missing helper-owned root")?);
         if let Some(current) = guard.as_ref() {

@@ -66,6 +66,7 @@ const EXIT_TEMPFAIL: u8 = 75;
 
 pub(crate) fn dispatch(token: &str, args: &[OsString]) -> Outcome {
     match token {
+        "lock reset" => lock_reset(args),
         "indexer" => indexer(args),
         "archive export" => archive_export(args),
         "archive merge" => archive_merge(args),
@@ -80,6 +81,25 @@ pub(crate) fn dispatch(token: &str, args: &[OsString]) -> Outcome {
             ),
             EXIT_USAGE,
         ),
+    }
+}
+
+fn lock_reset(args: &[OsString]) -> Outcome {
+    const TOKEN: &str = "lock reset";
+    let copy = |id| cli_copy::render_for(crate::terminal_language(), id, &[]);
+    if crate::host::is_help_only(args) {
+        return success(format!("{}\n", copy("journal.cli.journal.lock.help")));
+    }
+    if !args.is_empty() {
+        return usage(TOKEN, &copy("journal.cli.journal.lock.argument"));
+    }
+    let root = match journal_root(TOKEN) {
+        Ok(root) => root,
+        Err(outcome) => return outcome,
+    };
+    match solstone_core_journal_config_write::dashboard_lock::reset_local(&root) {
+        Ok(_) => success(format!("{}\n", copy("journal.cli.journal.lock.off"))),
+        Err(_) => failure(TOKEN, &copy("journal.cli.journal.lock.failed"), EXIT_IO),
     }
 }
 

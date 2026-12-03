@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. memories.",
+  "context": "Dashboard PIN screen in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1f503ad62b4147885487853e894be8a1bf778ce4196354752b9f5d1ec29cf6cc",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

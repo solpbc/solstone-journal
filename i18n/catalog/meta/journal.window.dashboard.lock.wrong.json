@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. wrong.",
+  "context": "Dashboard PIN screen in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c3558116a74c5f66272ba5703df4737a66fcbb6d052b838e9c40622a23e63fc",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

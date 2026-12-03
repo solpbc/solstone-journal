@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. boundary.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eb5b430b32538b05ffe14520ccc780e55fa8453e81430e66e973ced7c48f1a12",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

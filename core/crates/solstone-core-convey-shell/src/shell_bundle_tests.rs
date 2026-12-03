@@ -184,6 +184,107 @@ fn the_served_shell_page_loads_the_two_bundles_and_keeps_its_inline_scripts() {
     assert!(page.find(script).unwrap() < page.find("</head>").unwrap());
 }
 
+#[tokio::test]
+async fn dashboard_documents_recheck_pin_policy_before_using_any_cached_shell() {
+    let journal = established_journal();
+    let config = journal.path().join("config/journal.json");
+    let app = served(journal.path());
+    let (_, previous, _) = get(&app, "/", &[("x-solstone-locale", "en-US")]).await;
+    let old_tag = previous[header::ETAG].to_str().unwrap();
+    // Check every packaged language and the existing fallback for an
+    // unbundled preference. Only English is packaged in the source build.
+    let mut languages: BTreeSet<&str> = assets::PROTECTED_SHELL_PAGES
+        .iter()
+        .map(|(language, _)| *language)
+        .collect();
+    languages.insert("fr");
+    assert_eq!(assets::record("/static/shell.html").unwrap().hashed, None);
+
+    // A valid policy shape with a synthetic verifier. No identifying data.
+    let mut settings = serde_json::json!({
+        "setup": {"completed_at": 1},
+        "dashboard_lock": {
+            "revision": "0123456789abcdef0123456789abcdef",
+            "timeout_seconds": 300,
+            "verifier": format!("$argon2id$v=19$m=19456,t=2,p=1${}${}", "A".repeat(22), "A".repeat(43)),
+        }
+    });
+    std::fs::write(&config, settings.to_string()).unwrap();
+    for path in [
+        "/",
+        "/app/import/?selected=one",
+        "/app/settings/",
+        "/static/shell.html",
+    ] {
+        for locale in &languages {
+            let (status, headers, bytes) = get(
+                &app,
+                path,
+                &[("if-none-match", old_tag), ("x-solstone-locale", *locale)],
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{path}");
+            assert!(
+                headers[header::CACHE_CONTROL]
+                    .to_str()
+                    .unwrap()
+                    .contains("no-store")
+            );
+            assert!(!headers.contains_key(header::ETAG));
+            let page = std::str::from_utf8(&bytes).unwrap();
+            assert!(page.contains(r#"data-solstone-shell="spa" data-dashboard-covered"#));
+            assert!(page.contains("<script data-dashboard-boot="));
+            assert!(
+                page.find("/journal-web-host.js").unwrap()
+                    < page.find("/dashboard-lock.js").unwrap()
+            );
+            assert!(!page.contains(r#"defer data-shell-part="boot""#));
+        }
+    }
+    let demo = crate::read_only_router(journal.path().to_owned(), None, vec![]);
+    assert_eq!(
+        get(&demo, "/", &[("host", "localhost")]).await.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        get(&demo, "/api/shell", &[("host", "localhost")]).await.0,
+        StatusCode::OK
+    );
+    let write = demo
+        .oneshot(
+            Request::post("/api/shell/pins")
+                .header(header::HOST, "localhost")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(write.status(), StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(write.headers()[header::ALLOW], "GET, HEAD");
+    let reason: Value = serde_json::from_slice(
+        &axum::body::to_bytes(write.into_body(), usize::MAX)
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(reason["reason_code"], "read_only");
+    // A malformed private section stays behind the cover and can be reset locally.
+    settings["dashboard_lock"] = Value::Null;
+    std::fs::write(&config, settings.to_string()).unwrap();
+    let (_, _, bytes) = get(&app, "/", &[]).await;
+    assert!(
+        std::str::from_utf8(&bytes)
+            .unwrap()
+            .contains("<script data-dashboard-boot=")
+    );
+    settings.as_object_mut().unwrap().remove("dashboard_lock");
+    std::fs::write(&config, settings.to_string()).unwrap();
+    assert_eq!(
+        get(&app, "/", &[("if-none-match", old_tag)]).await.0,
+        StatusCode::NOT_MODIFIED
+    );
+}
+
 #[test]
 fn the_bundles_and_their_maps_are_files_of_the_shell_tree() {
     // Their bytes are in the tree's hash, so a changed bundle changes it.

@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. savetime.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cab1726ad59df7f2a8b17f52ec1bf668d805bb5b77f46cd2e98a4c6f9c57b63a",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

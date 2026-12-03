@@ -13699,3 +13699,11 @@ journal.cli.doctor.backlog.backfill.consolidation.unreadable = older history ent
 journal.cli.doctor.backlog.backfill.consolidation.fix = fix the cause of the error above, remove { $path } if present, and restart your journal to try again
 
 journal.cli.importer.list.desc.apple.journal = entries from an Apple Journal export
+
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }Clear the dashboard PIN for this journal.
+
+journal.cli.journal.lock.off = dashboard PIN is off.
+
+journal.cli.journal.lock.failed = couldn't clear the dashboard PIN. try again.
+
+journal.cli.journal.lock.argument = unexpected argument

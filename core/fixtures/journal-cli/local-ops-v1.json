@@ -2,7 +2,7 @@
   "schema": "journal-local-ops-v1",
   "source": "P-CLI",
   "approval_reference": "fixture-local-no-external-approval",
-  "leaf_count": 4,
+  "leaf_count": 5,
   "exit_codes": {
     "success": 0,
     "operation_failed": 1,
@@ -21,6 +21,19 @@
     "usage errors write one diagnostic to stderr and exit 64 before journal resolution or mutation"
   ],
   "commands": [
+    {
+      "path": ["lock", "reset"],
+      "owner": "journal-direct",
+      "grammar": "journal lock reset",
+      "reads_stdin": false,
+      "introduced_local": true,
+      "retired_spellings": [],
+      "capabilities": ["remove the selected journal's dashboard PIN locally, including while stopped"],
+      "cases": [
+        {"name": "missing_pin", "argv": ["lock", "reset"], "stdin": "", "fixture": "minimal_journal", "expected_exit": 0},
+        {"name": "extra_argument", "argv": ["lock", "reset", "--force"], "stdin": "", "fixture": "minimal_journal", "expected_exit": 64}
+      ]
+    },
     {
       "path": ["archive", "export"],
       "owner": "journal-direct",

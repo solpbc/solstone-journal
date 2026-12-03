@@ -70,6 +70,11 @@ NativeProcessSpec {
 `core/crates/solstone-core-journal-cli/src/processes.rs` maps retained
 services to sibling native binaries. Owner arguments are forwarded only after
 fixed positions. Local writers (`archive`, `facet`, and `news`) are Rust.
+On the computer that stores the journal, `solstone journal lock reset` clears a
+forgotten dashboard PIN, including while the journal is stopped. This uses the
+configured journal directory. Set `SOLSTONE_JOURNAL` to select a different
+local journal. The dashboard opens without a PIN on every device afterward.
+
 Fixed aliases provide `solstone journal up` and `solstone journal down`. There
 are no retained Python services.
 

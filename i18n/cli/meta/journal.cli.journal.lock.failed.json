@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN recovery failed.",
+  "context": "Local journal host dashboard PIN recovery.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88def6810111b8c0859e43765f3de252459dc57bb0f511942437f2543c82113f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

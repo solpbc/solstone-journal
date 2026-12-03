@@ -5754,6 +5754,7 @@ dependencies = [
 name = "solstone-core-convey-shell"
 version = "2.0.98"
 dependencies = [
+ "argon2 0.5.3",
  "axum",
  "brotli",
  "flate2",
@@ -6698,6 +6699,7 @@ dependencies = [
  "solstone-core-journal",
  "solstone-core-journal-archive",
  "solstone-core-journal-config",
+ "solstone-core-journal-config-write",
  "solstone-core-journal-io",
  "solstone-core-removals",
  "solstone-core-service-unit",
@@ -6715,6 +6717,7 @@ dependencies = [
 name = "solstone-core-journal-config"
 version = "2.0.98"
 dependencies = [
+ "base64 0.23.1",
  "iana-time-zone",
  "jiff 1.0.0",
  "serde",

@@ -2256,3 +2256,31 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
     border-color: color-mix(in srgb, var(--fc, var(--orange)) 52%, var(--hairline-2));
   }
 }
+
+/* This cover is a sibling of every workspace, drawer and live region. */
+#dashboard-lock-screen {
+  width:100%; height:100%; max-width:none; max-height:none; border:0; margin:0;
+  position: fixed; inset: 0; z-index: 2147483647; overflow: auto;
+  align-items: safe center; justify-items: center;
+  box-sizing: border-box; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--paper, Canvas); color: var(--ink, CanvasText);
+}
+.dashboard-lock-card { width: min(100%, 22rem); text-align: center; }
+.dashboard-lock-card h1 { font-size: 1.5rem; }
+.dashboard-lock-card details { text-align: start; margin-block: 1.25rem; }
+.dashboard-lock-card input { display:block; width:100%; box-sizing:border-box; font-size:1.25rem; text-align:center; margin:.5rem 0; }
+.dashboard-lock-card button, .dashboard-lock-card input { min-height:44px; }
+.dashboard-lock-keys { display:grid; grid-template-columns:repeat(3, 1fr); gap:.4rem; }
+.dashboard-lock-keys button, #dashboard-lock-now { color:inherit; background:var(--paper, Canvas); border:1px solid var(--ink-faint, GrayText); border-radius:.5rem; cursor:pointer; font:inherit; }
+#dashboard-lock-mark { display:flex; justify-content:center; gap:.35rem; }
+#dashboard-lock-mark img { width:2rem; height:2rem; }
+.dashboard-lock-action { display:none; }
+html[data-dashboard-pin] .dashboard-lock-action {
+  display:block; min-height:44px; color:var(--ink); border:0; background:none; font:inherit; cursor:pointer;
+}
+html[data-dashboard-pin]:not([data-dashboard-covered]) .presentation-mode #dashboard-lock-now {
+  display:block; position:fixed; inset-block-start:max(.5rem, env(safe-area-inset-top)); inset-inline-end:max(.5rem, env(safe-area-inset-right));
+  min-height:44px; min-width:44px; padding-inline:.7rem; z-index:100;
+}
+#dashboard-lock-photo { border:0; padding:.75rem; background:var(--paper, Canvas); color:var(--ink, CanvasText); max-width:95vw; }
+#dashboard-lock-photo img { display:block; max-width:90vw; max-height:80vh; object-fit:contain; }

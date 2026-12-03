@@ -1824,6 +1824,14 @@
     return `<button type="button" class="exp-btn exp-btn--sm exp-back-btn" data-exp-back>← ${esc(t('action.back.to.list'))}</button>`;
   }
 
+  function photoLink(url, classes) {
+    const label = esc(t('action.open.photo'));
+    if (window.solDashboardLock?.enabled && url.startsWith('/app/transcripts/api/serve_file/')) {
+      return `<button type="button" class="${classes}" data-exp-protected-photo="${esc(url)}">${label}</button>`;
+    }
+    return `<a class="${classes}" data-exp-open-photo href="${esc(url)}" target="_blank" rel="noreferrer">${label}</a>`;
+  }
+
   function renderMomentMediaHtml(moment, mediaByRef) {
     const refs = Array.isArray(moment.media_refs) ? moment.media_refs : [];
     const items = refs
@@ -1840,7 +1848,7 @@
         html += `<span class="exp-media-caption">${esc(m.caption)}</span>`;
       }
       if (m.image_url) {
-        html += `<a class="exp-media-link" href="${esc(m.image_url)}" target="_blank" rel="noreferrer">${esc(t('action.open.photo'))}</a>`;
+        html += photoLink(m.image_url, 'exp-media-link');
       } else if (m.transcript_url) {
         html += `<a class="exp-media-link" href="${esc(m.transcript_url)}">${esc(t('action.open.transcripts'))}</a>`;
       }
@@ -1998,7 +2006,7 @@
           const evLabel = [formatSegmentTime(ev.segment), formatStream(ev.stream)].filter(Boolean).join(' · ');
           html += `<li class="exp-ev-row"><div class="exp-ev-row-top"><span>${esc(evLabel)}</span><span class="exp-ev-links">`
             + (ev.transcript_url ? `<a class="exp-inline-link" href="${esc(ev.transcript_url)}">${esc(t('action.open.transcripts'))}</a>` : '')
-            + (ev.photo_url ? `<a class="exp-inline-link" href="${esc(ev.photo_url)}" target="_blank" rel="noreferrer">${esc(t('action.open.photo'))}</a>` : '')
+            + (ev.photo_url ? photoLink(ev.photo_url, 'exp-inline-link') : '')
             + `</span></div>`
             + (ev.summary ? `<p class="exp-ev-summary">${esc(ev.summary)}</p>` : '')
             + `</li>`;
@@ -2874,10 +2882,35 @@
       tipEl.hidden = dismissed;
     }
 
+    ctx.on(window, 'sol-dashboard-policy', () => {
+      root.querySelectorAll('[data-exp-open-photo], [data-exp-protected-photo]').forEach(link => {
+        const url = link.getAttribute('href') || link.dataset.expProtectedPhoto;
+        if (url) link.outerHTML = photoLink(url, link.className);
+      });
+    });
     ctx.on(window, 'resize', fitDetailPane);
 
     ctx.on(root, 'click', (e) => {
       const target = e.target;
+
+      const photoButton = target.closest('[data-exp-protected-photo]');
+      if (photoButton) {
+        const viewer = document.createElement('dialog');
+        viewer.id = 'dashboard-lock-photo';
+        viewer.setAttribute('aria-label', photoButton.textContent);
+        const image = document.createElement('img');
+        image.src = photoButton.dataset.expProtectedPhoto;
+        image.alt = photoButton.textContent;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = window.JournalI18n.render('journal.window.chrome.console.action.close');
+        close.addEventListener('click', () => viewer.close());
+        viewer.addEventListener('close', () => viewer.remove(), { once: true });
+        viewer.append(image, close);
+        root.appendChild(viewer);
+        viewer.showModal();
+        return;
+      }
 
       // Dismiss orientation tip
       if (target.closest('[data-experiences-tip-dismiss]')) {

@@ -248,7 +248,45 @@ window.journalApp = {
 
 // --- state ---------------------------------------------------------------
 
+function journalPinRecovery(journalPath) {
+  const confirm = state.pinResetTarget === journalPath;
+  const result = state.pinResetResult;
+  return el('div', {},
+    confirm ? el('div', { class: 'notice' },
+      el('h2', {}, t('lock.title')),
+      el('p', {}, t('lock.body')),
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', on: { click: () => {
+          state.pinResetTarget = null;
+          render();
+        } } }, t('cancel')),
+        el('button', { type: 'button', on: { click: async () => {
+          state.pinResetTarget = null;
+          state.pinResetBusy = true;
+          render();
+          let text;
+          try {
+            await call('resetDashboardPin', { expectedRoot: journalPath });
+            text = t('lock.off');
+          } catch {
+            text = t('lock.failed');
+          }
+          state.pinResetResult = { path: journalPath, text };
+          state.pinResetBusy = false;
+          render();
+        } } }, t('lock.clear'))))
+      : el('button', { type: 'button', disabled: state.pinResetBusy, on: { click: () => {
+        state.pinResetResult = null;
+        state.pinResetTarget = journalPath;
+        render();
+      } } }, t('lock.action')),
+    result?.path === journalPath ? el('p', { role: 'status' }, result.text) : null);
+}
+
 const state = {
+  pinResetTarget: null,
+  pinResetBusy: false,
+  pinResetResult: null,
   init: null,
   status: null,
   pending: null,
@@ -1469,6 +1507,7 @@ function renderSidebar() {
 }
 
 function openPane(key) {
+  if (key !== 'journal') state.pinResetTarget = null;
   if (key !== 'devices') closePairing();
   state.pane = key;
   state.message = key === 'home' ? state.message : null;
@@ -1681,6 +1720,7 @@ const panes = {
         el('button', { type: 'button', on: { click: () =>
           call('open', { target: 'folder', path: journalPath }).catch(() => {}) } }, COPY.showInExplorer)),
       info(COPY.diskUsed, state.diskBytes == null ? COPY.unknown : formatBytes(state.diskBytes)),
+      journalPath && journalPinRecovery(journalPath),
     ];
   },
 

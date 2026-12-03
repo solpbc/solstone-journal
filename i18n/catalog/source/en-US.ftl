@@ -27845,3 +27845,110 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
     [one] 1 HEIC photo was left out. import through the solstone app on a mac to include HEIC photos.
    *[other] { $count } HEIC photos were left out. import through the solstone app on a mac to include HEIC photos.
 }
+
+journal.window.dashboard.lock.delete = delete
+
+journal.window.dashboard.lock.enter = enter
+
+journal.window.dashboard.lock.forgot = forgot your PIN?
+
+journal.window.dashboard.lock.heading = your journal dashboard is locked
+
+journal.window.dashboard.lock.import.hint = your import page opens after you unlock.
+
+journal.window.dashboard.lock.memories = your memories stay in your journal.
+
+journal.window.dashboard.lock.now = lock
+
+journal.window.dashboard.lock.now.hint = lock the dashboard now
+
+journal.window.dashboard.lock.prompt = enter your journal PIN
+
+journal.window.dashboard.lock.recover = on the device where your journal lives, choose 'clear dashboard PIN' in the journal app. if your journal lives on a computer, you can run this command there.
+
+journal.window.dashboard.lock.retry = try again
+
+journal.window.dashboard.lock.retry.detail = check the connection to your journal and try again.
+
+journal.window.dashboard.lock.unavailable = can't reach your journal
+
+journal.window.dashboard.lock.wait = too many wrong tries. wait before trying again.
+
+journal.window.dashboard.lock.wrong = wrong PIN. try again.
+
+journal.window.settings.pin.boundary = this lock adds no encryption. what you share still goes into your journal. paired devices keep syncing, and connected agents keep working.
+
+journal.window.settings.pin.change = change PIN
+
+journal.window.settings.pin.changetitle = change journal PIN
+
+journal.window.settings.pin.choose = choose a PIN using digits only.
+
+journal.window.settings.pin.confirm = enter the new PIN again
+
+journal.window.settings.pin.conflict = your lock settings changed. check them and try again.
+
+journal.window.settings.pin.current = current PIN
+
+journal.window.settings.pin.digits = enter a PIN using digits only.
+
+journal.window.settings.pin.disable = turn off PIN
+
+journal.window.settings.pin.disableinfo = your memories stay in your journal. the dashboard will open without a PIN on every device.
+
+journal.window.settings.pin.disabletitle = turn off journal PIN?
+
+journal.window.settings.pin.failed = couldn't save this change. try again.
+
+journal.window.settings.pin.fifteen = after 15 minutes
+
+journal.window.settings.pin.five = after 5 minutes
+
+journal.window.settings.pin.group = access
+
+journal.window.settings.pin.loaderror = couldn't read your dashboard lock settings. try again.
+
+journal.window.settings.pin.mismatch = those two PINs didn't match. try again.
+
+journal.window.settings.pin.new = new PIN
+
+journal.window.settings.pin.off = off. your dashboard opens without a PIN.
+
+journal.window.settings.pin.oldtab = if a dashboard was open before the update that added PINs, reload it once on that device.
+
+journal.window.settings.pin.on = on. your dashboard asks for a PIN in browsers and apps.
+
+journal.window.settings.pin.one = after 1 minute
+
+journal.window.settings.pin.purpose = a PIN discourages someone using your unlocked device from opening your dashboard.
+
+journal.window.settings.pin.save = save new PIN
+
+journal.window.settings.pin.savetime = save lock time
+
+journal.window.settings.pin.set = set a PIN
+
+journal.window.settings.pin.settitle = set a journal PIN
+
+journal.window.settings.pin.time = lock again
+
+journal.window.settings.pin.timedesc = enter your current PIN to leave the dashboard open longer.
+
+journal.window.settings.pin.timetitle = change lock time
+
+journal.window.settings.pin.timing = the timer runs when you leave the dashboard or stop using it. with "right away", it locks when you leave, or after one minute without activity here.
+
+journal.window.settings.pin.title = dashboard lock
+
+journal.window.settings.pin.turnon = turn on PIN
+
+journal.window.settings.pin.wait = { $seconds ->
+        [one] too many wrong tries. wait 1 second and try again.
+       *[other] too many wrong tries. wait { $seconds } seconds and try again.
+    }
+
+journal.window.settings.pin.wrong = that wasn't your current PIN.
+
+journal.window.settings.pin.zero = right away
+
+journal.window.dashboard.lock.demo = to publish this dashboard, prepare a separate journal copy without a PIN.

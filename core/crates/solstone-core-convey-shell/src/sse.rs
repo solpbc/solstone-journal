@@ -166,14 +166,21 @@ pub const RECONNECT_DELAY: Duration = Duration::from_secs(2);
 struct Heartbeating<S> {
     hello: Option<Event>,
     inner: S,
-    tick: tokio::time::Interval,
+    heartbeat: Pin<Box<dyn Future<Output = Event> + Send>>,
+    period: Duration,
+    changed: Arc<tokio::sync::Notify>,
     done: bool,
+    journal: Option<PathBuf>,
 }
 
 impl<S> Heartbeating<S> {
-    fn new(inner: S, build: &str, period: Duration) -> Self {
-        let mut tick = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
-        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    fn new(
+        inner: S,
+        build: &str,
+        period: Duration,
+        journal: Option<PathBuf>,
+        changed: Arc<tokio::sync::Notify>,
+    ) -> Self {
         let hello = Event::default()
             .event("hello")
             .retry(RECONNECT_DELAY)
@@ -182,13 +189,44 @@ impl<S> Heartbeating<S> {
         Self {
             hello: Some(hello),
             inner,
-            tick,
+            heartbeat: next_heartbeat(period, journal.clone(), changed.clone()),
+            period,
+            changed,
             done: false,
+            journal,
         }
     }
 }
 
-fn heartbeat_event() -> Event {
+fn next_heartbeat(
+    period: Duration,
+    journal: Option<PathBuf>,
+    changed: Arc<tokio::sync::Notify>,
+) -> Pin<Box<dyn Future<Output = Event> + Send>> {
+    let tick = tokio::time::sleep(period);
+    let notification = changed.notified_owned();
+    Box::pin(async move {
+        tokio::select! { _ = tick => {}, _ = notification => {} }
+        // A host CLI reset never passes through Convey. Each heartbeat reads
+        // the authoritative policy; file I/O never runs in the stream poll.
+        let revision = match journal {
+            Some(journal) => tokio::task::spawn_blocking(move || {
+                let policy = solstone_core_journal_config::dashboard_lock::read(&journal).ok()?;
+                Some(
+                    solstone_core_journal_config::dashboard_lock::revision(policy.as_ref())
+                        .to_owned(),
+                )
+            })
+            .await
+            .ok()
+            .flatten(),
+            None => None,
+        };
+        heartbeat_event(revision)
+    })
+}
+
+fn heartbeat_event(revision: Option<String>) -> Event {
     let at = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis() as u64)
@@ -196,7 +234,7 @@ fn heartbeat_event() -> Event {
     Event::default()
         .comment("heartbeat")
         .event("heartbeat")
-        .json_data(json!({ "at": at }))
+        .json_data(json!({ "at": at, "dashboard_lock_revision": revision }))
         .expect("JSON heartbeat")
 }
 
@@ -215,8 +253,10 @@ where
         }
         // The tick first: it is ready at most once a period, so a busy
         // stream still beats, and the live events are never starved.
-        if self.tick.poll_tick(cx).is_ready() {
-            return Poll::Ready(Some(Ok(heartbeat_event())));
+        if let Poll::Ready(event) = self.heartbeat.as_mut().poll(cx) {
+            self.heartbeat =
+                next_heartbeat(self.period, self.journal.clone(), self.changed.clone());
+            return Poll::Ready(Some(Ok(event)));
         }
         match Pin::new(&mut self.inner).poll_next(cx) {
             Poll::Ready(None) => {
@@ -231,21 +271,25 @@ where
 pub async fn events(
     journal_root: PathBuf,
     capture: Option<Arc<BrainStartupCapture>>,
+    changed: Arc<tokio::sync::Notify>,
 ) -> axum::response::Response {
     let connection =
         CallosumSocketConnection::new(journal_root.join("health/callosum.sock"), Map::new());
-    let live = LiveEvents::new(connection, capture, Some(journal_root));
-    let mut response = Sse::new(Heartbeating::new(
+    let live = LiveEvents::new(connection, capture, Some(journal_root.clone()));
+    let stream = Heartbeating::new(
         live,
         crate::assets::server_build(),
         HEARTBEAT_INTERVAL,
-    ))
-    .keep_alive(
-        KeepAlive::new()
-            .interval(Duration::from_secs(15))
-            .text("heartbeat"),
-    )
-    .into_response();
+        Some(journal_root),
+        changed,
+    );
+    let mut response = Sse::new(stream)
+        .keep_alive(
+            KeepAlive::new()
+                .interval(Duration::from_secs(15))
+                .text("heartbeat"),
+        )
+        .into_response();
     response.headers_mut().insert(
         axum::http::header::CACHE_CONTROL,
         axum::http::HeaderValue::from_static("no-cache"),
@@ -293,7 +337,13 @@ mod tests {
 
     #[tokio::test]
     async fn stream_opens_with_its_build_and_reconnect_delay() {
-        let stream = Heartbeating::new(quiet_live_events(), "0123456789abcdef", HEARTBEAT_INTERVAL);
+        let stream = Heartbeating::new(
+            quiet_live_events(),
+            "0123456789abcdef",
+            HEARTBEAT_INTERVAL,
+            None,
+            Arc::new(tokio::sync::Notify::new()),
+        );
         let response = Sse::new(stream).into_response();
         let mut body = response.into_body().into_data_stream();
         let wire = read_wire(&mut body, "\n\n").await;
@@ -308,7 +358,13 @@ mod tests {
 
     #[tokio::test]
     async fn quiet_stream_sends_a_named_heartbeat_beside_the_comment() {
-        let stream = Heartbeating::new(quiet_live_events(), "build", Duration::from_millis(30));
+        let stream = Heartbeating::new(
+            quiet_live_events(),
+            "build",
+            Duration::from_millis(30),
+            None,
+            Arc::new(tokio::sync::Notify::new()),
+        );
         let response = Sse::new(stream).into_response();
         let mut body = response.into_body().into_data_stream();
         let wire = read_wire(&mut body, "\"at\":").await;
@@ -318,11 +374,45 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn dashboard_lock_heartbeat_rereads_disk_on_notification_and_periodically() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("config")).unwrap();
+        let path = dir.path().join("config/journal.json");
+        std::fs::write(&path, "{}").unwrap();
+        let changes = Arc::new(tokio::sync::Notify::new());
+        let stream = Heartbeating::new(
+            quiet_live_events(),
+            "build",
+            Duration::from_millis(50),
+            Some(dir.path().to_owned()),
+            changes.clone(),
+        );
+        let mut body = Sse::new(stream)
+            .into_response()
+            .into_body()
+            .into_data_stream();
+        read_wire(&mut body, "event: hello").await;
+        changes.notify_waiters();
+        let wire = read_wire(&mut body, "dashboard_lock_revision").await;
+        assert!(wire.contains(r#""dashboard_lock_revision":"off""#));
+        // A local reset or an edit outside Convey emits no notification.
+        std::fs::write(&path, r#"{"dashboard_lock":null}"#).unwrap();
+        let wire = read_wire(&mut body, "dashboard_lock_revision").await;
+        assert!(wire.contains(r#""dashboard_lock_revision":null"#));
+    }
+
+    #[tokio::test]
     async fn heartbeats_keep_coming_while_events_flow_and_stop_with_the_stream() {
         let (sender, receiver) =
             tokio::sync::mpsc::unbounded_channel::<Result<Event, Infallible>>();
         let live = tokio_stream_from(receiver);
-        let mut stream = Heartbeating::new(live, "build", Duration::from_millis(20));
+        let mut stream = Heartbeating::new(
+            live,
+            "build",
+            Duration::from_millis(20),
+            None,
+            Arc::new(tokio::sync::Notify::new()),
+        );
         let hello = stream.next().await.unwrap().unwrap();
         let _ = hello;
         let mut beats = 0;

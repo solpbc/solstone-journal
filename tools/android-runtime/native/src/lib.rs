@@ -262,6 +262,10 @@ fn serving(root: &Path, command: &str) -> Result<Value, String> {
     creator_recovery_tests::before_serving_wait(operation);
     let mut server = SERVING.lock().map_err(|_| "serving lock poisoned")?;
     match operation {
+        "dashboard-pin-reset" => journal_mobile_serving::clear_local_dashboard_pin(
+            root,
+            server.as_ref().map(|s| &s.root),
+        ),
         "creator-recovery" => {
             if generation & 1 == 0 || server.is_some() {
                 return Err("creator recovery requires the stopped journal".into());

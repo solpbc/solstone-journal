@@ -405,6 +405,11 @@
   }
 
   async function go(url, mode) {
+    if (window.solDashboardLock && !(await window.solDashboardLock.beforeNavigation())) {
+      // Reload at the requested address. Its own protected bootstrap resumes
+      // this exact destination after admission, also for a history traversal.
+      return fullLoad(url, null, mode);
+    }
     const name = viewOf(url.pathname);
     // A page that has learned the journal is another build, or that doesn't
     // know the view's app, has the old code: it loads the new page instead.

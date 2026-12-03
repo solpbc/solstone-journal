@@ -159,6 +159,11 @@ public class JournalService extends Service {
                     try { operation = new JSONObject(op.substring(6)).optString("op"); }
                     catch (JSONException e) { /* Native boundary returns the parse refusal. */ }
                 }
+                if ("dashboard-pin-reset".equals(operation) && (m.sendingUid != Process.myUid()
+                        || !new File(getFilesDir(), "synthetic-serving-journal").toString().equals(root))) {
+                    respond(reply,id,"{\"ok\":false,\"error\":\"local journal required\"}",0);
+                    return;
+                }
                 if (!CreatorRecoveryState.genericAllowed(operation)) {
                     respond(reply,id,"{\"ok\":false,\"error\":\"use review storage recovery while your journal is stopped\"}",0);return;
                 }

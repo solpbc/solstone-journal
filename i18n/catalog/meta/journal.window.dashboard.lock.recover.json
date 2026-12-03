@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. recover.",
+  "context": "Dashboard PIN screen in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5fd15cec945e02724dc830d2f5d73e84b80a6594671d1a46564db9c170f0a63f",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

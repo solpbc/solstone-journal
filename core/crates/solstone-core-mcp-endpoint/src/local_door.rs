@@ -1118,6 +1118,25 @@ mod full_tests {
             .trim()
             .to_owned();
 
+        // The owner enabled a dashboard PIN after connecting this agent. Its
+        // existing session can still list tools and read the seeded memory.
+        let policy = solstone_core_journal_config::dashboard_lock::Policy {
+            revision: "ab".repeat(16),
+            timeout_seconds: 300,
+            verifier: concat!(
+                "$argon2id$v=19$m=19456,t=2,p=1$",
+                "YWdlbnQtZG9vci1maXh0cg$",
+                "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            )
+            .into(),
+        };
+        let root = Arc::new(JournalRoot::open(&journal_root).unwrap());
+        assert!(
+            solstone_core_journal_config_write::dashboard_lock::replace(&root, None, Some(&policy))
+                .is_ok()
+        );
+        assert!(solstone_core_journal_config::dashboard_lock::enabled(&journal_root).unwrap());
+
         // 10. POST /mcp tools/list -> verify readOnlyHint
         let list_payload = serde_json::to_vec(&json!({
             "jsonrpc": "2.0",

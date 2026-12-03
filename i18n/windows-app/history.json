@@ -1363,6 +1363,78 @@
       "selector": null
     },
     {
+      "id": "journal.windows.lock.action",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636b2e616374696f6e",
+      "namespace": "journal.windows.lock",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.lock.body",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636b2e626f6479",
+      "namespace": "journal.windows.lock",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.lock.clear",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172",
+      "namespace": "journal.windows.lock",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.lock.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564",
+      "namespace": "journal.windows.lock",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.lock.off",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666",
+      "namespace": "journal.windows.lock",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.lock.title",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65",
+      "namespace": "journal.windows.lock",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.mark.empty.name",
       "resource": "m6a6f75726e616c2e77696e646f77732e6d61726b2e656d7074792e6e616d65",
       "namespace": "journal.windows.mark.empty",

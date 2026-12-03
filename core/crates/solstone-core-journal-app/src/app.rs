@@ -684,6 +684,12 @@ fn handle(context: &Context, window: &Window, message: &str) {
             let nonce = text("nonce").unwrap_or_default();
             context.spawn_convey(id, move || Convey::new(port).pairing_status(&nonce));
         }
+        "resetDashboardPin" => {
+            let expected_root = text("expectedRoot").unwrap_or_default();
+            context.spawn(id, move || {
+                journal::reset_dashboard_pin(&expected_root).map(|()| Value::Null)
+            });
+        }
         "diskUsage" => {
             let path = PathBuf::from(text("path").unwrap_or_default());
             context.spawn(id, move || Ok(json!(disk_usage(&path))));

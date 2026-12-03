@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN recovery clear.",
+  "context": "Local journal host dashboard PIN recovery.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 240,
+  "source_revision": "5412ad178f796f5643c6686d76b8bbed64f2d86183023a6dc9a808353f9c65ed",
+  "risk": "routine",
+  "auto_merge": true
+}

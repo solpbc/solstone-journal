@@ -546,6 +546,7 @@ pub async fn update(
 /// Top-level `config/journal.json` sections that hold credentials or private
 /// service state and must never appear in public settings responses.
 const REDACTED_CONFIG_SECTIONS: &[&str] = &[
+    solstone_core_journal_config::dashboard_lock::SECTION,
     "service_key_validation",
     "support",
     "email",
@@ -1732,12 +1733,14 @@ mod tests {
             "env-google-key-SECRET",
             "convey-secret-SECRET",
             "convey-password-hash-SECRET",
+            "dashboard-pin-verifier-SECRET",
             "convey-password-SECRET",
         ];
         let value = json!({
             "setup": { "completed_at": 1_700_000_000_000_i64 },
             "identity": { "name": "Ada Lovelace", "preferred": "Ada", "bio": "mathematician" },
             "some_future_section": { "kept": true },
+            "dashboard_lock": { "verifier": "dashboard-pin-verifier-SECRET" },
             "service_key_validation": {
                 "plaud": { "valid": true },
                 "other": { "valid": false }
@@ -1836,6 +1839,7 @@ mod tests {
         }
         assert!(!serialized.contains("SECRET"));
         for section in [
+            "dashboard_lock",
             "oura",
             "backup",
             "services",
@@ -2010,6 +2014,7 @@ mod tests {
             serde_json::from_slice(&std::fs::read(&config_path).expect("disk config"))
                 .expect("disk JSON");
         for section in [
+            "dashboard_lock",
             "oura",
             "backup",
             "services",

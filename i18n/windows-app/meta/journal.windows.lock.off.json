@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN recovery off.",
+  "context": "Local journal host dashboard PIN recovery.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 240,
+  "source_revision": "b5f644c8d033d8ea288b8b4e16a81dd8118796048cf9dc68c1ddee010776b509",
+  "risk": "routine",
+  "auto_merge": true
+}

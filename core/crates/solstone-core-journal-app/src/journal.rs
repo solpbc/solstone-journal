@@ -82,6 +82,29 @@ pub fn status() -> Result<ServiceStatus, String> {
     ServiceStatus::parse(&run(&["service", "__app-status"])?)
 }
 
+fn pin_reset_command(current_root: Option<&str>, expected_root: &str) -> Option<Command> {
+    let root = current_root.filter(|root| !root.is_empty() && *root == expected_root)?;
+    let mut cmd = command(&["lock", "reset"]);
+    cmd.env("SOLSTONE_JOURNAL", root)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    Some(cmd)
+}
+
+pub fn reset_dashboard_pin(expected_root: &str) -> Result<(), String> {
+    let failed = || crate::i18n::text("lock.failed");
+    let current = status().map_err(|_| failed())?;
+    let status = pin_reset_command(current.journal.as_deref(), expected_root)
+        .ok_or_else(failed)?
+        .status()
+        .map_err(|_| failed())?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(failed())
+    }
+}
+
 pub fn start() -> Result<(), String> {
     run(&["service", "start"]).map(drop)
 }
@@ -203,7 +226,27 @@ pub fn holds_a_journal(folder: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::child_locale;
+    use super::{child_locale, pin_reset_command, solstone_exe};
+
+    #[test]
+    fn reset_runs_only_the_sibling_cli_for_the_confirmed_journal() {
+        use std::ffi::OsStr;
+
+        let root = r"C:\fixture journal";
+        assert!(pin_reset_command(None, root).is_none());
+        assert!(pin_reset_command(Some(""), "").is_none());
+        assert!(pin_reset_command(Some(root), r"C:\other").is_none());
+        let cmd = pin_reset_command(Some(root), root).unwrap();
+        assert_eq!(cmd.get_program(), solstone_exe().as_os_str());
+        assert_eq!(
+            cmd.get_args().collect::<Vec<_>>(),
+            ["journal", "lock", "reset"]
+        );
+        assert!(
+            cmd.get_envs()
+                .any(|(name, value)| name == "SOLSTONE_JOURNAL" && value == Some(OsStr::new(root)))
+        );
+    }
 
     #[test]
     fn child_locale_tags_owner_stderr_commands_only_outside_english() {

@@ -199,6 +199,7 @@ test-hooks = [
     "solstone-core-thinking/test-hooks",
 ]
 host = [
+    "dep:argon2",
     "dep:percent-encoding",
     "dep:solstone-core-callosum",
     "solstone-core-callosum/wire",
@@ -218,6 +219,7 @@ host = [
 ]
 
 [dependencies]
+argon2 = { workspace = true, optional = true }
 solstone-core-cli-copy = { workspace = true }
 solstone-core-removals.workspace = true
 solstone-core-about.workspace = true

@@ -59,7 +59,7 @@ public final class OwnerActivity extends ServingActivity {
     final ConcurrentHashMap<String,StreamPump> pumps = new ConcurrentHashMap<>();
     final OwnerUploadBoard uploadBoard = new OwnerUploadBoard();
     final OwnerFolderPicker folderPicker = new OwnerFolderPicker();
-    final OwnerDownloads downloads = new OwnerDownloads(this);
+    OwnerDownloads downloads;
     volatile int folderGeneration;
     volatile FolderOperation folderOperation;
     final SetupBrowser setupBrowser = new SetupBrowser();
@@ -172,6 +172,7 @@ public final class OwnerActivity extends ServingActivity {
         });
     }
     void buildControls() {
+        downloads=new OwnerDownloads(this);
         if (getActionBar() != null) getActionBar().hide();
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         layout=new LinearLayout(this); layout.setOrientation(LinearLayout.VERTICAL);
@@ -181,6 +182,11 @@ public final class OwnerActivity extends ServingActivity {
         barActions=new LinearLayout(this);
         bar.addView(status,new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1));
         bar.addView(barActions); layout.addView(bar);
+        pinResetButton=new Button(this,null,android.R.attr.borderlessButtonStyle);
+        pinResetButton.setText("clear dashboard PIN");
+        pinResetButton.setOnClickListener(v->confirmPinReset());
+        pinResetButton.setVisibility(View.GONE);
+        layout.addView(pinResetButton);
         createWebView();
         display=new FrameLayout(this);
         display.addView(layout,new FrameLayout.LayoutParams(-1,-1));
@@ -357,6 +363,38 @@ public final class OwnerActivity extends ServingActivity {
         Button button=primary ? new Button(this) : new Button(this,null,android.R.attr.borderlessButtonStyle);
         button.setText(label); button.setOnClickListener(v->callback.run()); barActions.addView(button);
     }
+    boolean resettingPIN;
+    Button pinResetButton;
+    void confirmPinReset() {
+        final Messenger target=worker;
+        final long generation=connectionGeneration.get();
+        new android.app.AlertDialog.Builder(this).setTitle("clear dashboard PIN?")
+            .setMessage("your memories stay in your journal. the dashboard will open without a PIN on every device.")
+            .setNegativeButton("cancel", null)
+            .setPositiveButton("clear PIN", (dialog, which)->{
+                if (resettingPIN || target == null || !currentConnection(generation,target)) return;
+                resettingPIN=true;
+                renderBar();
+                control.execute(()->{
+                    boolean cleared=false;
+                    try {
+                        if (currentConnection(generation,target)) {
+                            JSONObject reply=call(target,MainActivity.obj("op","dashboard-pin-reset"));
+                            JSONObject nativeReply=reply.getJSONObject("native");
+                            cleared=nativeReply.optBoolean("ok") && nativeReply.getJSONObject("value").optBoolean("pin_off");
+                        }
+                    } catch (Exception error) { /* Report an unconfirmed reset below. */ }
+                    final boolean success=cleared;
+                    ui.post(()->{
+                        resettingPIN=false;
+                        if (destroyed) return;
+                        android.widget.Toast.makeText(this, success ? "dashboard PIN is off." :
+                            "couldn't clear the dashboard PIN. try again.", android.widget.Toast.LENGTH_LONG).show();
+                        renderBar();
+                    });
+                });
+            }).show();
+    }
     void stopAction() {
         action("stop",()->new android.app.AlertDialog.Builder(this).setTitle("stop your journal?")
             .setMessage("until you start your journal again, your devices can't reach it and nothing new is processed.")
@@ -408,6 +446,10 @@ public final class OwnerActivity extends ServingActivity {
                 action("check again",()->stopJournal(false),false);break;
             default: text="starting your journal…";stopAction();
         }
+        boolean canResetPIN=worker != null && !storageRecovery.busy
+            && ("running".equals(runState) || "stopped".equals(runState));
+        pinResetButton.setVisibility(canResetPIN ? View.VISIBLE : View.GONE);
+        pinResetButton.setEnabled(!resettingPIN);
         if (pageLost && !ownerStopped) text+="\nthe page closed unexpectedly. reopen it to continue. check any interrupted action before trying again.";
         if (!reason.isEmpty()) text+="\n"+reason;
         if (stopChoiceUnsaved) text+="\ncouldn't save stop · keep this app open";

@@ -2656,6 +2656,118 @@ asyncCase('status_pane publishes sol:shell-badges and honors uncertain Home live
   assert.strictEqual(harness.chrome.getBadge('home'), null);
 });
 
+function dashboardLockHarness(cold = false) {
+  const timers = new Map();
+  let clockId = 0;
+  const h = createHarness({
+    localStorage: mapStorage(), sessionStorage: mapStorage(),
+    setTimeout(fn, ms) { timers.set(++clockId, { fn, ms }); return clockId; },
+    clearTimeout(id) { timers.delete(id); }
+  });
+  const { document, window, context } = h;
+  const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
+  const fixture = addStaticElement(document, 'section');
+  parseHtml(page.match(/<dialog id="dashboard-lock-screen"[\s\S]*?<\/dialog>/)[0], fixture);
+  const form = document.getElementById('dashboard-lock-form');
+  const pin = document.getElementById('dashboard-lock-pin');
+  form.elements = form.querySelectorAll('button').concat(pin);
+  document.documentElement.toggleAttribute = (name, on) => on
+    ? document.documentElement.setAttribute(name, '') : document.documentElement.removeAttribute(name);
+  context.Event = window.CustomEvent;
+  context.clearInterval = () => {};
+  const policy = { enabled: true, journal_id: 'one', revision: 'new', timeout_seconds: 300 };
+  const verified = [];
+  const requests = [];
+  context.location.host = 'localhost:8123';
+  context.fetch = async (url, options) => {
+    requests.push(url);
+    if (url.endsWith('/verify')) verified.push(JSON.parse(options.body).pin);
+    return { status: 200, json: async () => ({ ...policy }) };
+  };
+  let booted = false;
+  if (cold) {
+    document.documentElement.setAttribute('data-dashboard-covered', '');
+    window.solDeferredDashboardEntry = () => { booted = true; };
+    addStaticElement(document, 'script', { 'data-dashboard-boot': '/static/test-boot.js' });
+  }
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/dashboard-lock.js'), 'utf8'), context);
+  return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted };
+}
+
+asyncCase('dashboard keypad preserves leading zeroes and submits only on explicit form submission', async () => {
+  const { window, policy, pin, form, verified } = dashboardLockHarness();
+  window.solDashboardLock.changed(policy);
+  assert.strictEqual(pin.hasAttribute('maxlength'), false);
+  assert.ok(form.querySelector('button[type="submit"]'), 'hardware Enter and the keypad use native form submission');
+  for (const digits of ['0', '0000000012345678901234567890']) {
+    window.solDashboardLock.lock();
+    const before = verified.length;
+    for (const digit of digits) {
+      pin.value += digit;
+      pin.dispatchEvent(event('input'));
+    }
+    assert.strictEqual(verified.length, before, 'typing alone never submits');
+    await form.listeners.submit[0](event('submit'));
+    assert.strictEqual(verified.at(-1), digits);
+    assert.strictEqual(window.solDashboardLock.covered, false);
+  }
+});
+
+asyncCase('a cold lock screen notices a local reset without starting the workspace or disturbing PIN entry', async () => {
+  const h = dashboardLockHarness(true);
+  await h.window.solDashboardLock.refresh();
+  h.pin.value = '001';
+  const poll = () => [...h.timers.values()].find(row => row.ms === 5000).fn();
+  await poll();
+  assert.strictEqual(h.pin.value, '001');
+  assert.strictEqual(h.window.solDashboardLock.covered, true);
+  assert.strictEqual(h.booted(), false);
+  h.policy.enabled = false;
+  h.policy.revision = 'off';
+  await poll();
+  assert.strictEqual(h.booted(), true);
+  assert.strictEqual(h.window.solDashboardLock.covered, false);
+});
+
+asyncCase('the saving tab keeps its admission when the journal broadcasts the new revision before its receipt arrives', async () => {
+  const h = dashboardLockHarness();
+  const gate = h.window.solDashboardLock;
+  gate.changed({ ...h.policy, enabled: false, revision: 'off' });
+  const write = gate.beginSettingsWrite();
+  gate.heartbeat(h.policy.revision);
+  assert.strictEqual(gate.covered, false, 'the heartbeat cannot clear the saving form');
+  gate.changed(h.policy);
+  write.finish();
+  await gate.refresh();
+  assert.strictEqual(gate.enabled, true);
+  assert.strictEqual(gate.covered, false, 'the writing tab remains admitted');
+  assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent, 'localhost:8123');
+});
+
+asyncCase('a failed Settings write rechecks a revision broadcast while its receipt was pending', async () => {
+  const h = dashboardLockHarness();
+  const gate = h.window.solDashboardLock;
+  gate.changed({ ...h.policy, enabled: false, revision: 'off' });
+  const write = gate.beginSettingsWrite();
+  gate.heartbeat(h.policy.revision);
+  write.finish();
+  assert.deepStrictEqual(h.requests, ['/api/dashboard-lock']);
+  await gate.refresh();
+  assert.strictEqual(gate.covered, true, 'a failed write grants no admission');
+});
+
+asyncCase('a Settings write deadline aborts its request and independently rechecks the journal', async () => {
+  const h = dashboardLockHarness();
+  const gate = h.window.solDashboardLock;
+  gate.changed({ ...h.policy, enabled: false, revision: 'off' });
+  const write = gate.beginSettingsWrite();
+  [...h.timers.values()].find(row => row.ms === 8000).fn();
+  assert.strictEqual(write.signal.aborted, true);
+  assert.deepStrictEqual(h.requests, ['/api/dashboard-lock']);
+  await gate.refresh();
+  assert.strictEqual(gate.covered, true);
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) {
     await runCase();

@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. turnon.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "07ab28351becf98531fa89f0b75c4a8a9d3a203da2342738616e8b2e774ec3da",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

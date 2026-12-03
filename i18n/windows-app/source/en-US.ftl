@@ -250,3 +250,15 @@ journal.windows.updates.up.to.date = the journal is up to date
 journal.windows.updates.week = every week
 journal.windows.what.happened = what happened
 journal.windows.your.devices = your devices
+
+journal.windows.lock.action = clear dashboard PIN
+
+journal.windows.lock.title = clear dashboard PIN?
+
+journal.windows.lock.body = your memories stay in your journal. the dashboard will open without a PIN on every device.
+
+journal.windows.lock.clear = clear PIN
+
+journal.windows.lock.off = dashboard PIN is off.
+
+journal.windows.lock.failed = couldn't clear the dashboard PIN. try again.

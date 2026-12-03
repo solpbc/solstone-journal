@@ -1312,6 +1312,7 @@ dependencies = [
 name = "solstone-core-journal-config"
 version = "2.0.98"
 dependencies = [
+ "base64",
  "iana-time-zone",
  "jiff",
  "serde",

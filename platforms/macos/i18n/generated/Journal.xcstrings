@@ -1163,6 +1163,66 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e6c6f636b2e616374696f6e": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "clear dashboard PIN"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e6c6f636b2e626f6479": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your memories stay in your journal. the dashboard will open without a PIN on every device."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e6c6f636b2e636c656172": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "clear PIN"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e6c6f636b2e6661696c6564": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't clear the dashboard PIN. try again."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e6c6f636b2e6f6666": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dashboard PIN is off."
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e6c6f636b2e7469746c65": {
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "clear dashboard PIN?"
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e726573746172742e6a6f75726e616c2e706174682e756e7265616461626c65": {
       "localizations": {
         "en-US": {

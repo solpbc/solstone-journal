@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. confirm.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "69bb33cd2bec84daf9768c2c25ac04aef82ab9ff82383885d880a52148410a7d",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

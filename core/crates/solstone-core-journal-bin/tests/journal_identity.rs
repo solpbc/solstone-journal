@@ -17,7 +17,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 const LOCAL_OPS_JSON: &str = include_str!("../../../fixtures/journal-cli/local-ops-v1.json");
-const LOCAL_OPS_SHA256: &str = "e13ada7eb0bb5437af720db3748b4712c6ccf1c480157b9c3242a4285b8e21d7";
+const LOCAL_OPS_SHA256: &str = "107021e204451838845312975ac3c11ec346f87bde4cb9d4b8fc2f0d8ca93889";
 const CLI_BOUNDARY_JSON: &str = include_str!("../../../fixtures/native-sol/cli-boundary-v1.json");
 
 struct TempDir {
@@ -337,6 +337,28 @@ fn journal_binary_cannot_switch_to_the_sol_identity() {
 }
 
 #[test]
+fn lock_reset_clears_only_the_selected_journal_without_a_running_service() {
+    let temp = TempDir::new("dashboard-lock-reset");
+    let (path, sentinel) = poison_path(&temp);
+    let config = temp.path.join("config/journal.json");
+    fs::create_dir(config.parent().unwrap()).unwrap();
+    let record = br#"{"dashboard_lock":{"damaged":true},"kept":"owner setting"}"#;
+    fs::write(&config, record).unwrap();
+    let invoke = |args: &[&str]| run_journal_with_journal(args, Some(&path), &temp.path);
+    assert_eq!(
+        invoke(&["lock", "reset", "--force"]).status.code(),
+        Some(64)
+    );
+    assert_eq!(fs::read(&config).unwrap(), record);
+    for _ in 0..2 {
+        assert!(invoke(&["lock", "reset"]).status.success());
+        let value: Value = serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
+        assert_eq!(value, serde_json::json!({"kept": "owner setting"}));
+    }
+    assert_sentinel_untouched(&sentinel);
+}
+
+#[test]
 fn journal_identity_runs_every_local_leaf_natively_without_spawning() {
     let temp = TempDir::new("journal-known-tokens");
     let (path, sentinel) = poison_path(&temp);
@@ -344,6 +366,7 @@ fn journal_identity_runs_every_local_leaf_natively_without_spawning() {
     let local_paths = local_op_paths(&fixture);
 
     for token in [
+        "lock reset",
         "archive export",
         "archive merge",
         "facet doctor",
@@ -853,7 +876,7 @@ fn journal_local_operations_fixture_is_the_boundary_census() {
         8
     );
     let local_paths = local_op_paths(&fixture);
-    assert_eq!(local_paths.len(), 4);
+    assert_eq!(local_paths.len(), 5);
     assert_eq!(fixture["leaf_count"], local_paths.len());
     let unique = local_paths
         .iter()
@@ -935,6 +958,7 @@ fn journal_local_operations_fixture_is_the_boundary_census() {
         .map(|path| path.as_str().expect("retired invocation must be a string"))
         .collect::<Vec<_>>();
     for path in [
+        "lock reset",
         "archive export",
         "archive merge",
         "facet doctor",

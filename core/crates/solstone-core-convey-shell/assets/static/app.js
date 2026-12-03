@@ -954,7 +954,7 @@ window.AppServices = {
       this._render();
 
       // Browser notification if permitted
-      if ('Notification' in window && Notification.permission === 'granted') {
+      if (!window.solDashboardLock?.covered && 'Notification' in window && Notification.permission === 'granted') {
         const display = this._windowCopy(notif);
         new Notification(display.title, {
           body: display.message,

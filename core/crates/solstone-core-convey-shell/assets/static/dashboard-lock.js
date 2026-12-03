@@ -1,0 +1,442 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// The protected HTML runs this file alone, then loads the normal boot bundle
+// after admission. The same file in that bundle also serves PIN-free pages.
+(function () {
+  if (window.solDashboardLock) return;
+  const root = document.documentElement;
+  const screen = document.getElementById('dashboard-lock-screen');
+  if (!screen) return;
+  const node = name => document.getElementById('dashboard-lock-' + name);
+  const pin = node('pin');
+  const form = node('form');
+  const error = node('error');
+  const tab = Math.random().toString(36).slice(2);
+  const freshness = 15000;
+  let policy = null;
+  let checked = 0;
+  let lastClock = Date.now();
+  let sequence = 0;
+  let pending = null;
+  let timer = null;
+  let coldTimer = null;
+  let cooldownTimer = null;
+  let verifying = false;
+  let policyWrite = null;
+  let suspended = false;
+  let offline = false;
+  let localGrant = null;
+  let storageBlocked = false;
+  let title = null;
+  let focusBefore = null;
+  let focusPinOnPrompt = false;
+
+  const covered = () => root.hasAttribute('data-dashboard-covered');
+  const now = () => Date.now();
+  const grantKey = () => 'solstone:dashboard-grant:' + policy.journal_id;
+  const signalKey = 'solstone:dashboard-policy';
+
+  function stored(key) {
+    try { return JSON.parse(localStorage.getItem(key)); }
+    catch (_) { return null; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (_) { return false; }
+  }
+  function announce(action) {
+    if (policy) write(signalKey, { journal: policy.journal_id, revision: policy.revision, action, event: Math.random() });
+  }
+  function grant() {
+    if (storageBlocked) return localGrant;
+    const shared = stored(grantKey());
+    if (!shared?.privateId) return shared;
+    // A successful settings write keeps only this tab admitted. Preserve
+    // that across full-document navigation without granting its siblings.
+    try {
+      const session = JSON.parse(sessionStorage.getItem(grantKey()));
+      return session?.privateId === shared.privateId ? session : null;
+    } catch (_) { return localGrant?.privateId === shared.privateId ? localGrant : null; }
+  }
+  function saveGrant(value) {
+    localGrant = value;
+    if (storageBlocked) return;
+    if (value?.privateId) {
+      try { sessionStorage.setItem(grantKey(), JSON.stringify(value)); } catch (_) {}
+      return;
+    }
+    if (!write(grantKey(), value)) { storageBlocked = true; }
+  }
+  function lifetime() { return (policy.timeout_seconds || 60) * 1000; }
+  function valid(value, time) {
+    return value && value.revision === policy.revision && Number.isFinite(value.activity)
+      && time >= value.activity && time - value.activity < lifetime()
+      && (!value.leaving || (value.leaving.tab !== tab && time >= value.leaving.at && time - value.leaving.at < 250));
+  }
+
+  function pauseMedia() {
+    for (const el of document.querySelectorAll('audio,video')) {
+      if (!el.paused) el.pause();
+      if (el.webkitDisplayingFullscreen) el.webkitExitFullscreen?.();
+    }
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
+  function cover() {
+    if (!covered()) {
+      title = document.title;
+      focusBefore = document.activeElement;
+      focusPinOnPrompt = true;
+      root.setAttribute('data-dashboard-covered', '');
+      pauseMedia();
+      window.ConveyModalLayer?.reconcile({ restore: false });
+      window.dispatchEvent(new Event('sol-dashboard-locked'));
+    }
+    document.title = node('heading').textContent;
+    if (!screen.open && typeof screen.showModal === 'function') screen.showModal();
+    if (!document.hidden && focusPinOnPrompt && !form.hidden && !pin.disabled) {
+      pin.focus({ preventScroll: true });
+      focusPinOnPrompt = false;
+    } else if (!document.hidden && !screen.contains(document.activeElement)) {
+      node('heading').focus({ preventScroll: true });
+    }
+  }
+  function reveal() {
+    if (document.hidden || suspended || !covered()) return;
+    // Set the class synchronously. The deferred bundle is loaded exactly once;
+    // subsequent covers keep the in-progress view and its native picker alive.
+    root.removeAttribute('data-dashboard-covered');
+    if (screen.open) screen.close();
+    window.ConveyModalLayer?.reconcile({ restore: false });
+    if (title !== null) document.title = title;
+    if (window.solDeferredDashboardEntry) {
+      clearTimeout(coldTimer);
+      window.solDeferredDashboardEntry();
+      delete window.solDeferredDashboardEntry;
+      const tag = document.querySelector('script[data-dashboard-boot]');
+      const script = document.createElement('script');
+      script.src = tag.dataset.dashboardBoot;
+      script.onerror = () => { cover(); offline = true; render(); node('retry').onclick = () => location.reload(); };
+      document.head.appendChild(script);
+    } else {
+      if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true });
+      window.dispatchEvent(new Event('sol-dashboard-unlocked'));
+    }
+  }
+  function clearEntry() {
+    verifying = false;
+    pin.value = '';
+    error.textContent = '';
+    clearInterval(cooldownTimer);
+    cooldownTimer = null;
+    node('seconds').textContent = '';
+    setFormEnabled(true);
+  }
+  function setFormEnabled(enabled) {
+    for (const control of form.elements) control.disabled = !enabled;
+  }
+  function render() {
+    form.hidden = !policy?.enabled || offline;
+    node('offline').hidden = !offline;
+    node('import').hidden = !location.pathname.startsWith('/app/import/') || !location.hash;
+    const mark = policy?.mark;
+    node('words').textContent = Array.isArray(mark?.words) && mark.words.length ? mark.words.join('·') : location.host;
+    const icons = [];
+    for (const icon of [mark?.icon1, mark?.icon2]) {
+      if (!icon?.svg || !/^#[a-f0-9]{6}$/i.test(icon.color?.hex)) continue;
+      const image = document.createElement('img');
+      image.alt = '';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + icon.color.hex + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icon.svg + '</svg>';
+      image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      if (icon.rot === 45) image.style.transform = 'rotate(45deg)';
+      icons.push(image);
+    }
+    node('mark').replaceChildren(...icons);
+  }
+
+  function assess() {
+    clearTimeout(timer);
+    const time = now();
+    const backwards = time < lastClock;
+    lastClock = time;
+    if (!policy || (pending && covered())) return;
+    if (!policy.enabled) { if (!offline) reveal(); return; }
+    if (offline || backwards || (checked && (time < checked || time - checked >= freshness))) {
+      if (backwards) saveGrant(null);
+      cover();
+      if (!offline && !document.hidden && !suspended) refresh();
+      return;
+    }
+    if (document.hidden || suspended) { cover(); return; }
+    const value = grant();
+    if (valid(value, time)) {
+      if (value.leaving) saveGrant({ ...value, leaving: null });
+      reveal();
+      timer = setTimeout(assess, Math.max(1, Math.min(value.activity + lifetime(), checked + freshness) - time));
+    } else {
+      cover();
+    }
+  }
+
+  function accept(next) {
+    if (typeof next?.enabled !== 'boolean' || typeof next.revision !== 'string'
+        || (next.enabled && (!next.journal_id || ![0, 60, 300, 900].includes(next.timeout_seconds)))) {
+      throw new Error('dashboard policy unavailable');
+    }
+    if (policy?.enabled && now() < lastClock) saveGrant(null);
+    if (policy?.revision !== next.revision || policy?.journal_id !== next.journal_id) {
+      localGrant = null; clearEntry();
+      node('forgot').open = false;
+    }
+    const toggled = policy?.enabled !== next.enabled;
+    if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
+    policy = next;
+    if (toggled) window.dispatchEvent(new Event('sol-dashboard-policy'));
+    root.toggleAttribute('data-dashboard-pin', next.enabled);
+    checked = lastClock = now();
+    offline = false;
+    render();
+  }
+  // Read only the owner's dashboard policy. No error path prints request bodies.
+  async function request(path, options) {
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 8000);
+    try {
+      const headers = { Accept: 'application/json' };
+      if (options) headers['Content-Type'] = 'application/json';
+      if (root.lang) headers['X-Solstone-Locale'] = root.lang;
+      const response = await fetch('/api/dashboard-lock' + path, {
+        method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
+        redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined
+      });
+      return { status: response.status, data: await response.json() };
+    } finally { clearTimeout(deadline); }
+  }
+  function failed(invalid) {
+    offline = true;
+    cover(); clearEntry(); render();
+    if (invalid) { node('forgot').open = true; node('offline').hidden = true; }
+  }
+  function refresh() {
+    if (policyWrite && !covered() && !suspended) {
+      policyWrite.recheck = true;
+      return;
+    }
+    if (verifying) return;
+    if (pending) return pending;
+    const ticket = ++sequence;
+    const job = (async () => {
+      try {
+        const answer = await request('');
+        if (ticket !== sequence) return;
+        pending = null;
+        if (answer.status !== 200) {
+          const invalid = answer.data?.reason_code === 'dashboard_lock_invalid';
+          if (invalid || policy?.enabled || covered()) failed(invalid);
+          return;
+        }
+        accept(answer.data); assess();
+      } catch (_) {
+        if (ticket === sequence && (policy?.enabled || covered())) failed(false);
+      } finally {
+        if (ticket === sequence) pending = null;
+      }
+    })();
+    pending = job;
+    return job;
+  }
+  // Until first admission the regular dashboard event stream has never
+  // started. Watch only the public policy, so a host reset/repair opens a
+  // visible lock screen without another PIN attempt or page reload.
+  function scheduleColdCheck() {
+    clearTimeout(coldTimer);
+    if (!window.solDeferredDashboardEntry || document.hidden || suspended) return;
+    coldTimer = setTimeout(async () => {
+      if (!document.hidden && !suspended && window.solDeferredDashboardEntry) await refresh();
+      scheduleColdCheck();
+    }, 5000);
+  }
+  function supersede() { sequence++; pending = null; clearEntry(); }
+  function lock() {
+    if (!policy?.enabled) return;
+    supersede();
+    saveGrant(null);
+    announce('lock'); cover(); render();
+  }
+  // The journal can broadcast its commit before the Settings POST returns.
+  // Let the saving tab apply its own receipt first. Other tabs react as usual.
+  // Manual locks and hidden pages still cover immediately. A lost receipt
+  // releases the hold and re-reads the journal, even if Settings was unmounted.
+  function beginSettingsWrite() {
+    if (policyWrite || covered() || document.hidden) return null;
+    ++sequence;
+    pending = null;
+    const controller = new AbortController();
+    const write = { recheck: false };
+    policyWrite = write;
+    const deadline = setTimeout(() => { controller.abort(); finish(); }, 8000);
+    function finish() {
+      if (policyWrite !== write) return;
+      clearTimeout(deadline);
+      policyWrite = null;
+      if (write.recheck || controller.signal.aborted) refresh();
+    }
+    return { signal: controller.signal, finish };
+  }
+  function changed(next) {
+    supersede(); accept(next);
+    if (policy.enabled) {
+      // The setting-changing page alone remains admitted under the new revision.
+      const privateId = tab + ':' + Math.random().toString(36).slice(2);
+      storageBlocked = !write(grantKey(), { privateId });
+      saveGrant({ revision: policy.revision, activity: now(), privateId });
+    }
+    announce('changed'); assess();
+  }
+  function cooldown(seconds) {
+    clearEntry(); setFormEnabled(false);
+    error.textContent = error.dataset.wait;
+    const ends = now() + Math.max(1, Number(seconds) || 1) * 1000;
+    function tick() {
+      const left = Math.max(0, Math.ceil((ends - now()) / 1000));
+      node('seconds').textContent = left ? String(left) : '';
+      if (!left) { clearEntry(); pin.focus({ preventScroll: true }); }
+    }
+    cooldownTimer = setInterval(tick, 250); tick();
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!covered() || document.hidden || verifying || cooldownTimer !== null || !policy?.enabled || offline || !/^[0-9]+$/.test(pin.value)) return;
+    const ticket = ++sequence;
+    pending = null;
+    verifying = true; setFormEnabled(false);
+    const value = pin.value; pin.value = '';
+    try {
+      const { status, data } = await request('/verify', { pin: value, revision: policy.revision });
+      if (ticket !== sequence || document.hidden || suspended) return;
+      if (status === 429) { cooldown(data.retry_after); return; }
+      if (status === 401) { error.textContent = error.dataset.wrong; return; }
+      if (status === 409) { clearEntry(); await refresh(); return; }
+      if (status !== 200 || data.revision !== policy.revision || data.journal_id !== policy.journal_id) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
+      accept(data); clearEntry();
+      storageBlocked = false;
+      saveGrant({ revision: policy.revision, activity: now() });
+      assess();
+    } catch (_) { if (ticket === sequence) failed(false); }
+    finally {
+      if (ticket === sequence && cooldownTimer === null) {
+        verifying = false; setFormEnabled(true);
+        if (covered() && !offline) pin.focus({ preventScroll: true });
+      }
+    }
+  });
+  form.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button?.hasAttribute('data-lock-digit')) pin.value += button.dataset.lockDigit;
+    else if (button === node('delete')) pin.value = pin.value.slice(0, -1);
+    else return;
+    pin.focus({ preventScroll: true });
+  });
+  pin.addEventListener('input', () => { pin.value = pin.value.replace(/[^0-9]/g, ''); });
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('#dashboard-lock-now, [data-sol-lock-now]')) lock();
+  });
+  node('retry').addEventListener('click', refresh);
+  screen.addEventListener('cancel', event => event.preventDefault());
+  screen.addEventListener('keydown', event => event.stopPropagation());
+
+  function suspend() {
+    if (suspended) return;
+    suspended = true; clearTimeout(coldTimer); supersede();
+    if (!policy?.enabled && !covered()) return;
+    if (policy?.enabled && policy.timeout_seconds === 0 && !covered()) {
+      const value = grant();
+      if (valid(value, now())) saveGrant({ ...value, leaving: { tab, at: now() } });
+    }
+    if (storageBlocked) localGrant = null;
+    cover();
+  }
+  function resume() {
+    if (document.hidden) return;
+    const returning = suspended;
+    suspended = false;
+    if (returning && policy?.enabled) {
+      cover();
+      const value = grant();
+      if (value?.leaving && valid(value, now())) saveGrant({ ...value, leaving: null });
+    }
+    if (returning || covered()) refresh();
+    scheduleColdCheck();
+  }
+  function activity(event) {
+    if (!policy?.enabled) return;
+    const wasOpen = !covered();
+    assess();
+    if (covered()) {
+      if (wasOpen || !screen.contains(event.target)) {
+        event.preventDefault(); event.stopImmediatePropagation();
+      }
+      return;
+    }
+    if (!event.isTrusted || document.hidden) return;
+    const value = grant();
+    if (value && now() - value.activity >= 500) {
+      saveGrant({ ...value, activity: now() });
+      assess();
+    }
+  }
+  for (const kind of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'click']) {
+    window.addEventListener(kind, activity, { capture: true, passive: false });
+  }
+  document.addEventListener('play', event => { if (covered()) event.target.pause?.(); }, true);
+  window.addEventListener('storage', event => {
+    if (event.key === signalKey) {
+      const notice = stored(signalKey);
+      if (!notice || (policy?.journal_id && policy.journal_id !== notice.journal)) return;
+      if (notice.action === 'lock' && policy?.enabled) { supersede(); localGrant = null; assess(); }
+      else if (notice.action === 'changed') { supersede(); cover(); refresh(); }
+    } else if (policy?.enabled && event.key === grantKey()) {
+      const value = grant();
+      if (!value) supersede();
+      assess();
+    }
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? suspend() : resume());
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
+  window.addEventListener('online', refresh);
+  new MutationObserver(() => {
+    if (covered() && document.title !== node('heading').textContent) {
+      title = document.title;
+      document.title = node('heading').textContent;
+    }
+  }).observe(document.querySelector('title'), { childList: true, subtree: true, characterData: true });
+
+  // The settings view calls changed only with the journal's successful write
+  // response. No admission flag is accepted from a URL or host bridge.
+  window.solDashboardLock = {
+    changed, lock, refresh, beginSettingsWrite,
+    async beforeNavigation() {
+      if (!policy?.enabled && !covered()) { refresh(); return true; }
+      cover();
+      await refresh();
+      return !covered();
+    },
+    get enabled() { return !!policy?.enabled; },
+    get covered() { return covered(); },
+    heartbeat(revision) {
+      if (document.hidden || suspended || verifying) return;
+      if (policyWrite && !covered() && revision !== policy?.revision) {
+        policyWrite.recheck = true;
+        return;
+      }
+      if (revision === 'off' && !policy && !covered()) return;
+      if (typeof revision !== 'string' || revision !== policy?.revision || offline) {
+        if (policy?.enabled || (revision && revision !== 'off')) cover();
+        refresh(); return;
+      }
+      checked = now(); assess();
+    }
+  };
+  if (covered()) { cover(); refresh(); scheduleColdCheck(); }
+})();

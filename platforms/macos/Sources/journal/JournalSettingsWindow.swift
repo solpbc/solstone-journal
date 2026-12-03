@@ -23,6 +23,9 @@ struct JournalSettingsWindow: View {
     @State private var aboutCopyState: AboutCopyState?
     @State private var confirmingNewJournal = false
     @State private var switchTarget: URL?
+    @State private var pinResetTarget: URL?
+    @State private var pinResetPending = false
+    @State private var pinResetResult: (root: URL, message: String)?
 
     init(
         model: JournalWindowModel,
@@ -208,6 +211,34 @@ struct JournalSettingsWindow: View {
                 value: String(model.diskUsageBytes ?? 0)
             )
 
+            if let root = model.journalRoot {
+                Button(JournalCopy.lockAction()) {
+                    pinResetResult = nil
+                    pinResetTarget = root
+                }
+                .disabled(pinResetPending)
+                .accessibilityIdentifier("journal.pin.reset")
+                .alert(
+                    JournalCopy.lockTitle(),
+                    isPresented: Binding(get: { pinResetTarget != nil }, set: { if !$0 { pinResetTarget = nil } }),
+                    presenting: pinResetTarget
+                ) { target in
+                    Button(JournalLocationCopy.cancel, role: .cancel) {}
+                    Button(JournalCopy.lockClear(), role: .destructive) {
+                        pinResetPending = true
+                        Task {
+                            let cleared = await model.resetDashboardPIN(for: target)
+                            pinResetResult = (target, cleared ? JournalCopy.lockOff() : JournalCopy.lockFailed())
+                            pinResetPending = false
+                        }
+                    }
+                } message: { _ in
+                    Text(JournalCopy.lockBody())
+                }
+                if let result = pinResetResult, result.root == root {
+                    Text(result.message).font(.callout)
+                }
+            }
             if let firstRunModel, let current = model.journalRoot {
                 anotherJournalSection(firstRunModel, current: current)
             }

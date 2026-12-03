@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. forgot.",
+  "context": "Dashboard PIN screen in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c0fad0150eb04c897fdd4a034054668441e24a79d5dbbc5388c0319e6ac1df68",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

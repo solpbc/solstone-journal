@@ -9,6 +9,7 @@ pub const GENERATE_API_KEY_OVERRIDE_ENV: &str = "SOLSTONE_GENERATE_API_KEY_OVERR
 
 mod body_facet;
 mod capture_zone;
+pub mod dashboard_lock;
 mod defaults;
 mod direct_port;
 mod mcp_endpoint;

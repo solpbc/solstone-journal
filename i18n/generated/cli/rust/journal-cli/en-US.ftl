@@ -7567,6 +7567,14 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f63616c2e7265736f6c7574696f6e2e686f6
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f63616c2e756e6b6e6f776e = unknown local operation
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e617267756d656e74 = unexpected argument
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e6661696c6564 = couldn't clear the dashboard PIN. try again.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e68656c70 = Usage: { "solstone journal lock reset" }{ "\u000a" }{ "\u000a" }Clear the dashboard PIN for this journal.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f636b2e6f6666 = dashboard PIN is off.
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e6661636574 = { "solstone journal notify" }: error: { $option } is no longer supported. Put facet selection in { "--action" }; for example, { "--action" } { "/app/entities?facet=work" }.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6e6f746966792e6572726f722e696e7465676572 = { "solstone journal notify" }: error: argument { "--auto-dismiss" }: invalid int value: '{ $value }'

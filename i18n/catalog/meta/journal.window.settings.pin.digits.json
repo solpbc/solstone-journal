@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. digits.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b6a2dfbce09007f464a13f85662ef39d90c840ddeead5e210c6b223232f1251",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

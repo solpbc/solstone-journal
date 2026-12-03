@@ -20,6 +20,7 @@ mod commit;
 mod config;
 #[cfg(any(unix, windows))]
 mod credential_interlock;
+pub mod dashboard_lock;
 mod direct_port;
 
 #[cfg(test)]

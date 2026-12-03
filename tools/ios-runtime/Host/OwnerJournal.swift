@@ -15,6 +15,8 @@ import UIKit
   @Published var recoveryBusy = false
   @Published var recoveryReview: OwnerCreatorRecovery.Review?
   @Published var showRecoveryReview = false
+  @Published var resettingPIN = false
+  @Published var pinResult = ""
   @Published var recoveryDetail = ""
   @Published private(set) var recoveryHeld = true
   private var recoveryInvalid = false
@@ -62,6 +64,27 @@ import UIKit
   var canReviewRecovery: Bool {
     loaded && choiceSaved && ownerStopped && !retained && foreground && !recoveryBusy
       && !recoveryInvalid && (phase == .stopped || phase == .unavailable)
+  }
+  var canResetPIN: Bool {
+    loaded && foreground && !resettingPIN && !recoveryBusy && (phase == .running || phase == .stopped)
+  }
+  func resetDashboardPIN() {
+    guard canResetPIN else { return }
+    resettingPIN = true
+    pinResult = ""
+    enqueue { [self] in
+      defer { resettingPIN = false }
+      do {
+        let reply = try await runner.servingCall(runner.request("dashboard-pin-reset"), "owner.dashboard-pin-reset")
+        let native = reply["journal"] as? [String: Any]
+        let result = native?["result"] as? [String: Any]
+        let value = result?["value"] as? [String: Any]
+        guard value?["pin_off"] as? Bool == true else { throw CocoaError(.fileWriteUnknown) }
+        pinResult = "dashboard PIN is off."
+      } catch {
+        pinResult = "couldn't clear the dashboard PIN. try again."
+      }
+    }
   }
   var hasOwnerPage: Bool { retained && (phase == .running || phase == .unavailable) }
 
@@ -395,6 +418,7 @@ import UIKit
 struct OwnerJournalView: View {
   @Environment(\.scenePhase) private var scenePhase
   @ObservedObject var owner: OwnerJournal
+  @State private var confirmPinReset = false
   var body: some View {
     ZStack {
       VStack(spacing: 0) {
@@ -409,6 +433,17 @@ struct OwnerJournalView: View {
             }
           }
           if !owner.detail.isEmpty { Text(owner.detail).font(.caption).foregroundStyle(.secondary) }
+          if owner.canResetPIN || owner.resettingPIN {
+            Button("clear dashboard PIN") { confirmPinReset = true }
+              .disabled(owner.resettingPIN).accessibilityIdentifier("owner-pin-reset")
+              .alert("clear dashboard PIN?", isPresented: $confirmPinReset) {
+                Button("cancel", role: .cancel) {}
+                Button("clear PIN", role: .destructive) { owner.resetDashboardPIN() }
+              } message: {
+                Text("your memories stay in your journal. the dashboard will open without a PIN on every device.")
+              }
+          }
+          if !owner.pinResult.isEmpty { Text(owner.pinResult).font(.caption) }
           if owner.canReviewRecovery || owner.recoveryBusy {
             HStack {
               Button("review storage recovery") { owner.reviewRecovery() }

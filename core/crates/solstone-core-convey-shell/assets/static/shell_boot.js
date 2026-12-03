@@ -230,6 +230,13 @@
     );
   }
 
+  function dashboardLockAction() {
+    if (!window.solDashboardLock?.enabled) return '';
+    return '<button type="button" data-sol-lock-now class="dashboard-lock-action" aria-label="'
+      + window.JournalI18n.renderHtml('journal.window.dashboard.lock.now.hint') + '">'
+      + window.JournalI18n.renderHtml('journal.window.dashboard.lock.now') + '</button>';
+  }
+
   function renderAppRail(shell, currentAppName) {
     const rail = document.getElementById('app-rail');
     const currentApp = findApp(shell, currentAppName);
@@ -258,6 +265,7 @@
     const runsItems = [
       ...runsPins.map((app) => appLink(app, currentAppName, 'app-rail-link')),
       ...management.map((app) => appLink(app, currentAppName, 'app-rail-link')),
+      dashboardLockAction(),
       aboutLink(shell)
     ];
 
@@ -280,7 +288,8 @@
     const top = home ? [home, ...pins] : pins;
     dock.innerHTML = [
       ...top.map((app) => appLink(app, currentAppName, 'app-dock-link')),
-      moreLink(shell, currentAppName, top, 'app-dock-link')
+      moreLink(shell, currentAppName, top, 'app-dock-link'),
+      dashboardLockAction()
     ].join('');
   }
 
@@ -296,6 +305,8 @@
     renderAppRail(shell, name);
     renderAppDock(shell, name);
   }
+
+  window.addEventListener('sol-dashboard-policy', () => markCurrent(pathContext().appName));
 
   function updatePinnedViews(shell, pinnedList) {
     shell.pinned = Array.isArray(pinnedList) ? pinnedList.slice() : [];

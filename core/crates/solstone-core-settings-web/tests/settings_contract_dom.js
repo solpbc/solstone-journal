@@ -1130,8 +1130,44 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(forms.length === 6, `the six form guards: ${forms.length}`);
   });
 
+  await test('a dashboard PIN stays a digit string of the chosen length and saves only on submit', async () => {
+    const off = { enabled: false, revision: 'off', timeout_seconds: 300 };
+    const on = { enabled: true, revision: 'rev1', timeout_seconds: 300 };
+    const page = await boot(env, '/app/settings/#lock', { answers: journal({
+      '/api/dashboard-lock': off,
+      '/api/dashboard-lock/set#POST': on,
+      '/api/dashboard-lock/change#POST': { ...on, revision: 'rev2' },
+    }) });
+    const revisions = [];
+    page.window.solDashboardLock = {
+      changed: policy => revisions.push(policy.revision),
+      beginSettingsWrite: () => ({ signal: new AbortController().signal, finish() {} }),
+    };
+    page.press(page.byId('pinSet'));
+    page.byId('pinNew').value = '0';
+    page.byId('pinConfirm').value = '0';
+    page.doc.dispatch(page.byId('pinConfirm'), { type: 'input' });
+    assert.strictEqual(page.writes().length, 0);
+    page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
+    await settle();
+    assert.deepStrictEqual(JSON.parse(page.writes()[0].body), { revision: 'off', pin: '0' });
+    page.press(page.byId('pinChange'));
+    const longPin = '000123456789'.repeat(8);
+    page.byId('pinCurrent').value = '0';
+    page.byId('pinNew').value = longPin;
+    page.byId('pinConfirm').value = '1';
+    page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
+    assert.strictEqual(page.writes().length, 1);
+    page.byId('pinConfirm').value = longPin;
+    page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
+    await settle();
+    assert.deepStrictEqual(JSON.parse(page.writes()[1].body), { revision: 'rev1', pin: longPin, current_pin: '0' });
+    assert.deepStrictEqual(revisions, ['rev1', 'rev2']);
+    assert.strictEqual(page.byId('pinNew').value, '');
+  });
+
   await test('each section is an arrival by its hash, the bare path takes the slashed address, and ?facet= shows the index', async () => {
-    const sections = ['about', 'guide', 'profile', 'transcription', 'vision', 'sync', 'storage', 'trash', 'facets', 'localaccess'];
+    const sections = ['about', 'guide', 'profile', 'transcription', 'vision', 'sync', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
     for (const section of sections) {
       const p = await boot(env, `/app/settings/#${section}`);
       assert.strictEqual(activeSection(p), `section-${section}`, section);

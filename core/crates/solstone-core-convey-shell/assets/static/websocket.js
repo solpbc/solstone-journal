@@ -683,6 +683,7 @@
     }
 
     eventSource.onopen = () => {
+      window.solDashboardLock?.refresh();
       lastEventAt = Date.now();
       updateStatusIcon('connecting');
     };
@@ -744,7 +745,12 @@
       }
     });
 
-    eventSource.addEventListener('heartbeat', () => {
+    eventSource.addEventListener('heartbeat', event => {
+      if (window.solDashboardLock) {
+        let revision = null;
+        try { revision = JSON.parse(event.data).dashboard_lock_revision; } catch (_) {}
+        window.solDashboardLock.heartbeat(revision);
+      }
       heardFromStream();
       if (busConnected && connectionState !== 'connected') connected();
     });

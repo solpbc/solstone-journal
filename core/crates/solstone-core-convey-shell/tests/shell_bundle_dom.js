@@ -282,6 +282,7 @@ check('a view that is not ready by three seconds still gets the rest file', () =
     },
   });
   sandbox.window = sandbox;
+  sandbox.addEventListener = function () {};
   sandbox.location = { pathname: '/app/journal/' };
   sandbox.document = {
     currentScript: null,

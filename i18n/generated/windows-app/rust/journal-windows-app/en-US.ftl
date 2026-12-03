@@ -190,6 +190,18 @@ m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e = location
 
 m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7469746c65 = let's create your journal on this PC
 
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e616374696f6e = clear dashboard PIN
+
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e626f6479 = your memories stay in your journal. the dashboard will open without a PIN on every device.
+
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172 = clear PIN
+
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564 = couldn't clear the dashboard PIN. try again.
+
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666 = dashboard PIN is off.
+
+m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65 = clear dashboard PIN?
+
 m6a6f75726e616c2e77696e646f77732e6d61726b2e656d7074792e6e616d65 = your journal, not set up yet
 
 m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65 = { $first }, { $second } · { $words }

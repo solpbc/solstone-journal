@@ -1,0 +1,26 @@
+{
+  "description": "Dashboard lock settings. wait.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "seconds",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "bb64d7e40a88b9e24d818bcda361473bbc47d10d28cc1c009fb5e4bb20988964",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "seconds",
+    "type": "cardinal"
+  }
+}

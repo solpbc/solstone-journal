@@ -1,0 +1,28 @@
+{
+  "description": "Dashboard PIN recovery help.",
+  "context": "Local journal host dashboard PIN recovery.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d800c8b9f6fb7f40d2da105e5d2864a4d48eee1eedeb9c8fe552113b97a6178a",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "syntax",
+      "kind": "command",
+      "value": "solstone journal lock reset"
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

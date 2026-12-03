@@ -234,6 +234,7 @@
         "notify"
       ],
       "planned_local_paths": [
+        "lock reset",
         "archive export",
         "archive merge",
         "facet doctor",

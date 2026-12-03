@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. oldtab.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7474a230401efc522c9de07c2f31535b60db9d9612b018c5fa75223183fed44b",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
