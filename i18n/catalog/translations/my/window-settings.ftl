@@ -140,7 +140,7 @@ journal.window.settings.activity.default.productivity.description = စာရင
 
 journal.window.settings.activity.default.productivity.name = အလုပ်စီမံခြင်း
 
-journal.window.settings.activity.default.reading.description = စာအုပ်များ၊ PDF များ၊ ဆောင်းပါးများ၊ မှတ်သားစာပိုဒ်များနှင့် လမ်းညွှန်စာတမ်းများ
+journal.window.settings.activity.default.reading.description = စာအုပ်များ၊ PDF များ၊ ဆောင်းပါးများ၊ အထူးမှတ်ချက်များနှင့် လမ်းညွှန်စာတမ်းများ
 
 journal.window.settings.activity.default.reading.name = စာဖတ်ခြင်း
 
@@ -228,7 +228,7 @@ journal.window.settings.button.label.load.older = အဟောင်းမျာ
 
 journal.window.settings.button.label.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်
 
-journal.window.settings.button.label.mute = ကဏ္ဍကို အသံပိတ်
+journal.window.settings.button.label.mute = ကဏ္ဍကို ရပ်နား
 
 journal.window.settings.button.label.no.icon = အိုင်ကွန် မထား
 
@@ -452,11 +452,11 @@ journal.window.settings.clues.row.see.split = ကဏ္ဍအလိုက် ခ
 
 journal.window.settings.clues.rules.actions = အမည် ရွှေ့ခြင်း သို့မဟုတ် ချန်ထားခြင်း။ အမည်တစ်ခုကို ရွှေ့လျှင် ၎င်း၏ မှတ်စုများကို ဤကဏ္ဍမှ ရွေးထားသည့်ကဏ္ဍသို့ ရွှေ့ပြီး ဤကဏ္ဍမှ ချန်ထားမည်။ အမည်တစ်ခုကို ချန်ထားလျှင် ၎င်း၏ ယခင်မှတ်တမ်းကို မဖျက်ဘဲ ဤကဏ္ဍနှင့် ၎င်း၏ သဲလွန်စများမှ ဖယ်ရှားမည်။ ဂျာနယ်ကလည်း ဤကဏ္ဍသို့ အလိုအလျောက် ပြန်မထည့်တော့ပါ။
 
-journal.window.settings.clues.rules.excluded = စာရင်းတွင် မပါဝင်သည်များမှာ မိမိအမည်၊ ဖျောက်ထားသည့် အမည်များ၊ ကဏ္ဍတစ်ခုမှ ချန်ထားသည့် အမည်များနှင့် အသံပိတ်ထားသည့် ကဏ္ဍများ ဖြစ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်သည့် မှတ်စု စုစုပေါင်းကို တွက်ရာတွင် အသံပိတ်ထားသည့် ကဏ္ဍများကိုလည်း မထည့်တွက်ပါ။
+journal.window.settings.clues.rules.excluded = စာရင်းတွင် မပါဝင်သည်များမှာ မိမိအမည်၊ ဖျောက်ထားသည့် အမည်များ၊ ကဏ္ဍတစ်ခုမှ ချန်ထားသည့် အမည်များနှင့် ရပ်နားထားသည့် ကဏ္ဍများ ဖြစ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်သည့် မှတ်စု စုစုပေါင်းကို တွက်ရာတွင် ရပ်နားထားသည့် ကဏ္ဍများကိုလည်း မထည့်တွက်ပါ။
 
 journal.window.settings.clues.rules.multi = အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုထက်ပို၍ ပါဝင်သောအမည်ကို အသုံးပြုနေသည့် ကဏ္ဍအားလုံးရှိ ထိုအမည်၏ သိမ်းထားသော မှတ်စုများထဲမှ ထက်ဝက်ကျော် ရှိသည့် ကဏ္ဍအောက်တွင်သာ ဖော်ပြသည်။ အရေအတွက်တူနေသော အမည်များနှင့် မှတ်စုမရှိသေးသော မျှဝေထားသည့် အမည်များကို မည်သည့်ကဏ္ဍတွင်မျှ သဲလွန်စအဖြစ် မသုံးပါ။
 
-journal.window.settings.clues.rules.mute = ကဏ္ဍတစ်ခုကို နောက်ရက်များအတွက် ဆက်မသုံးတော့ပါသလား။ အသံပိတ်ထားလျှင် ယခင်မှတ်တမ်း မပျက်ပါ။ ထိုကဏ္ဍထဲသို့ အခိုက်အတန့်အသစ်များ မထည့်တော့ဘဲ ၎င်း၏ မှတ်စုများကြောင့် အသုံးပြုနေဆဲ အခြားကဏ္ဍများနှင့် ဆက်စပ်သည့် အမည်များ စာရင်းဝင်ရန်လည်း အတားအဆီး မဖြစ်တော့ပါ။
+journal.window.settings.clues.rules.mute = ကဏ္ဍတစ်ခုကို နောက်ရက်များအတွက် ဆက်မသုံးတော့ပါသလား။ ရပ်နားထားလျှင် ယခင်မှတ်တမ်း မပျက်ပါ။ ထိုကဏ္ဍထဲသို့ အခိုက်အတန့်အသစ်များ မထည့်တော့ဘဲ ၎င်း၏ မှတ်စုများကြောင့် အသုံးပြုနေဆဲ အခြားကဏ္ဍများနှင့် ဆက်စပ်သည့် အမည်များ စာရင်းဝင်ရန်လည်း အတားအဆီး မဖြစ်တော့ပါ။
 
 journal.window.settings.clues.rules.order = ထိုကဏ္ဍတွင် သိမ်းထားသည့် မှတ်စုအများဆုံးကို အရင်၊ ထို့နောက် နောက်ဆုံးမှတ်စု ရက်စွဲ၊ ထို့နောက် အမည်အလိုက် စီသည်။ ပထမ 20 ခုကိုသာ ဖော်ပြပြီး ကျန်သည်များကို ရေတွက်ရုံသာ ရေတွက်သည်။
 
@@ -506,7 +506,7 @@ journal.window.settings.clues.state.error.heading = သဲလွန်စမျ�
 
 journal.window.settings.clues.state.loading = ဂျာနယ်က သဲလွန်စအဖြစ် သုံးသည့် အမည်များကို ဖတ်နေသည်…
 
-journal.window.settings.clues.state.muted = { $facet_name } ကို အသံပိတ်ထားသည်။ ဂျာနယ်က အသံပိတ်ထားသည့် ကဏ္ဍများထဲ အခိုက်အတန့်အသစ်များ မထည့်ပါ။ အခြားကဏ္ဍများအတွက် သဲလွန်စရွေးရာတွင်လည်း ၎င်းတို့၏ မှတ်စုများကို မရေတွက်ပါ။ ပြန်အသုံးပြုရန် အပေါ်တွင် အသံပြန်ဖွင့်ပါ။
+journal.window.settings.clues.state.muted = { $facet_name } ကို ရပ်နားထားသည်။ ဂျာနယ်က ရပ်နားထားသည့် ကဏ္ဍများထဲ အခိုက်အတန့်အသစ်များ မထည့်ပါ။ အခြားကဏ္ဍများအတွက် သဲလွန်စရွေးရာတွင်လည်း ၎င်းတို့၏ မှတ်စုများကို မရေတွက်ပါ။ ပြန်အသုံးပြုရန် အပေါ်တွင် ပြန်ဖွင့်ပါ။
 
 journal.window.settings.clues.state.no.match = "{ $query }" နှင့် ကိုက်ညီသည့် အမည် မရှိပါ။
 
@@ -536,7 +536,7 @@ journal.window.settings.config.detail.backend = နောက်ခံလုပ�
 
 journal.window.settings.config.detail.erase.window.days = အမှိုက်ပုံး အပြီးမဖျက်မီ ရက်သည်{ $slot1 }{ $min }{ $slot2 }မှ{ $slot3 }{ $max } အထိ ကိန်းပြည့် ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.home.timezone.must.be.a.name = အိမ်စံတော်ချိန်ဇုန်သည် { $slot1 } ကဲ့သို့ အမည်တစ်ခု ဖြစ်ရမည်။
 
@@ -548,23 +548,23 @@ journal.window.settings.config.detail.owner.name.must.not.be.a = ပိုင်
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ပရိုဖိုင်ပုံ အကြံပြုချက်များသည် ကွန်ပျူတာပေါ်ရှိ ဂျာနယ်တွင်သာ လည်ပတ်သည်။
 
-journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.condition.not.object = { $name } သည် object ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.gate.not.object = processing gate သည် object ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.mode.invalid = processing mode သည် realtime သို့မဟုတ် deferred ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.not.object = processing သည် object ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } ကို HH:MM ပုံစံဖြင့် ရေးရမည်။
 
-journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.providers.byo.thinking.budget.must.be = providers.byo_thinking_budget သည် 0, 8192, 16384, 32768 ထဲမှ တစ်ခု ဖြစ်ရမည်။
 
@@ -572,7 +572,7 @@ journal.window.settings.config.detail.request.must.be.an.object = တောင�
 
 journal.window.settings.config.detail.section.must.be.an.object = အပိုင်းသည် object ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.transcribe.parakeet.cpp.device.must.be = transcribe.parakeet-cpp.device သည် auto, cpu ထဲမှ တစ်ခု ဖြစ်ရမည်။
 
@@ -590,9 +590,9 @@ journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ယခု
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲတွင် မရှိတော့ပါ။
 
-journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် ရပ်မနားထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
-journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။ ဤကဏ္ဍကို ဖျက်ရန် အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ။
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ဂျာနယ်တွင် ရပ်မနားထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။ ဤကဏ္ဍကို ဖျက်ရန် အခြားကဏ္ဍတစ်ခုကို ဦးစွာ ပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ။
 
 journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = ဤကဏ္ဍထဲရှိ အရာအားလုံးကို အပြီးဖျက်မည်။
 
@@ -894,11 +894,11 @@ journal.window.settings.facet.action.labels.entity.update.updated.an.entity = �
 
 journal.window.settings.facet.action.labels.facet.create.created.this.facet = ဤကဏ္ဍကို ဖန်တီးပြီး
 
-journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ဤကဏ္ဍကို အသံပိတ်ပြီး
+journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ဤကဏ္ဍကို ရပ်နားပြီး
 
 journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = ဤကဏ္ဍအမည် ပြောင်းပြီး
 
-journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ဤကဏ္ဍကို အသံပြန်ဖွင့်ပြီး
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ဤကဏ္ဍကို ပြန်ဖွင့်ပြီး
 
 journal.window.settings.facet.action.labels.facet.update.updated.this.facet = ဤကဏ္ဍကို အပ်ဒိတ်လုပ်ပြီး
 
@@ -926,15 +926,15 @@ journal.window.settings.facet.color.success = အောင်မြင်မှ�
 
 journal.window.settings.facet.color.warning = သတိပေးချက်
 
-journal.window.settings.facet.mute = အသံပိတ်
+journal.window.settings.facet.mute = ရပ်နား
 
-journal.window.settings.facet.mute.name = { $title }{ $slot1 }ကို အသံပိတ်
+journal.window.settings.facet.mute.name = { $title }{ $slot1 }ကို ရပ်နား
 
 journal.window.settings.facet.mute.scope.note = ယခင်မှတ်တမ်းနှင့် မှတ်စုများ မပျက်ပါ။ ဤကဏ္ဍထဲ အခိုက်အတန့်အသစ်များ ဆက်မထည့်တော့ဘဲ ပုံမှန်မြင်ကွင်းများနှင့် သဲလွန်စများမှ ဖျောက်ထားမည်။
 
-journal.window.settings.facet.mute.toast = "{ $facet }" ကို အသံပိတ်ပြီး။ ယခင်မှတ်တမ်းနှင့် မှတ်စုများ ကျန်ရှိမည်။ ဤနေရာတွင် အခိုက်အတန့်အသစ်များ မထည့်တော့ပါ။
+journal.window.settings.facet.mute.toast = "{ $facet }" ကို ရပ်နားပြီး။ ယခင်မှတ်တမ်းနှင့် မှတ်စုများ ကျန်ရှိမည်။ ဤနေရာတွင် အခိုက်အတန့်အသစ်များ မထည့်တော့ပါ။
 
-journal.window.settings.facet.mute.toast.unmute = အသံပြန်ဖွင့်
+journal.window.settings.facet.mute.toast.unmute = ပြန်ဖွင့်
 
 journal.window.settings.facet.receipt.erase.date = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
@@ -946,15 +946,15 @@ journal.window.settings.facet.receipt.recover.failed = ထိုကဏ္ဍက�
 
 journal.window.settings.facet.receipt.recovered = ကဏ္ဍကို ပြန်ယူပြီး
 
-journal.window.settings.facet.unmute = အသံပြန်ဖွင့်
+journal.window.settings.facet.unmute = ပြန်ဖွင့်
 
-journal.window.settings.facet.unmute.name = { $title }{ $slot1 }ကို အသံပြန်ဖွင့်
+journal.window.settings.facet.unmute.name = { $title }{ $slot1 }ကို ပြန်ဖွင့်
 
 journal.window.settings.facets.detail.backups.must.be.true.or.false = backups သည် true သို့မဟုတ် false ဖြစ်ရမည်။
 
 journal.window.settings.facets.detail.consent.is.required = သဘောတူခွင့်ပြုချက် လိုအပ်သည်။
 
-journal.window.settings.facets.detail.consent.must.be.boolean = consent သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.facets.detail.consent.must.be.boolean = consent သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.facets.detail.consent.must.be.true = consent သည် true ဖြစ်ရမည်။
 
@@ -1376,9 +1376,9 @@ journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved
 
 journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
-journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ၊ ပြီးလျှင် ထပ်စမ်းပါ
+journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = အခြားကဏ္ဍတစ်ခုကို ဦးစွာ ပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ၊ ပြီးလျှင် ထပ်စမ်းပါ
 
-journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် ရပ်မနားထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
 journal.window.settings.http.missing.request.body.no.data.provided = ဒေတာ မပေးထားပါ
 
@@ -1496,7 +1496,7 @@ journal.window.settings.maintenance.time.zone = ဂျာနယ်၏ စံတ�
 
 journal.window.settings.option.label.about = အကြောင်း
 
-journal.window.settings.option.label.all.streams = ဆက်တိုက်ဝင်လာသည့် ဒေတာ အားလုံး
+journal.window.settings.option.label.all.streams = စီးကြောင်း အားလုံး
 
 journal.window.settings.option.label.auto.detect.best.available.runtime = အလိုအလျောက် — ရနိုင်သည့် အကောင်းဆုံး လည်ပတ်ပတ်ဝန်းကျင် ရှာဖွေ
 
@@ -2628,7 +2628,7 @@ journal.window.settings.removal.source.text.text = စာသား
 
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = days သည် သုညထက်ကြီးသည့် ကိန်းပြည့် ဖြစ်ရမည်။
 
-journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.retention.detail.invalid.days = { $name }{ $slot1 }အတွက် ရက်အရေအတွက် မမှန်ပါ
 
@@ -2974,7 +2974,7 @@ journal.window.settings.stream.override.many = သီးခြားသတ်မ
 
 journal.window.settings.stream.override.one = သီးခြားသတ်မှတ်ချက် { $count }{ $slot1 }ခု
 
-journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled သည် boolean ဖြစ်ရမည်။
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaud သည် object ဖြစ်ရမည်။
 
@@ -3576,7 +3576,7 @@ journal.window.settings.visible.text.manually.clean.up.operational.logs.older = 
 
 journal.window.settings.visible.text.measuring.storage.use.you.can.edit = သိုလှောင်မှု အသုံးပြုပမာဏ တိုင်းနေသည်… တိုင်းနေစဉ် သိမ်းထားမှု ဆက်တင်များကို တည်းဖြတ်နိုင်သည်။
 
-journal.window.settings.visible.text.muted = အသံပိတ်ထားသည်
+journal.window.settings.visible.text.muted = ရပ်နားထားသည်
 
 journal.window.settings.visible.text.network = ကွန်ရက်
 
@@ -3836,7 +3836,7 @@ journal.window.sources.email.choose.estimate.gloss2.before = အီးမေး�
 
 journal.window.sources.email.choose.estimate.gloss2.link = အခြေအနေ
 
-journal.window.sources.email.choose.estimate.zero = အပိုင်းအဟောင်း 0 ခု · ယခင်ရက် 0 ရက် · အမီလိုက် စဉ်းစားမှု 0 ခု
+journal.window.sources.email.choose.estimate.zero = အပိုင်းအဟောင်း 0 ခု · ယခင်ရက် 0 ရက် · အမီလိုက် စဉ်းစားချက် 0 ခု
 
 journal.window.sources.email.choose.folder.cap = Gmail က အဝိုင်းကိန်း အတိအကျ ပြန်ပေးခဲ့သည်။ IMAP ဖိုင်တွဲ ကန့်သတ်ချက်ကြောင့် ဖြစ်နိုင်သည်။ ပို့ခဲ့သည့် စာအဟောင်းများ ပျောက်နေသလို ထင်ရလျှင် Gmail ဆက်တင်များရှိ Forwarding and POP/IMAP ကို စစ်ဆေးပါ။
 
@@ -4156,12 +4156,12 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] ဖိုင် { $count } ခုခန့်
     }
 
-journal.window.sources.email.files.estimate.gloss = ပုံတစ်ပုံစီအတွက် စဉ်းစားမှု တစ်ခု လိုနိုင်သည်။ မျက်နှာပြင်ပုံများနှင့် စကင်ဖတ်ထားသည့် PDF စာမျက်နှာများကို စဉ်းစားမှုမသုံးဘဲ ဂျာနယ်ကိုယ်တိုင် ဖတ်သည်။ ထည့်သွင်းပြီးလျှင် အမှန်တကယ် မည်မျှသုံးခဲ့သည်ကို ဤစာမျက်နှာတွင် ပြသည်။
+journal.window.sources.email.files.estimate.gloss = ပုံတစ်ပုံစီအတွက် စဉ်းစားချက် တစ်ခု လိုနိုင်သည်။ မျက်နှာပြင်ပုံများနှင့် စကင်ဖတ်ထားသည့် PDF စာမျက်နှာများကို စဉ်းစားချက်မသုံးဘဲ ဂျာနယ်ကိုယ်တိုင် ဖတ်သည်။ ထည့်သွင်းပြီးလျှင် အမှန်တကယ် မည်မျှသုံးခဲ့သည်ကို ဤစာမျက်နှာတွင် ပြသည်။
 
 journal.window.sources.email.files.estimate.heading = ဖိုင်များ ထည့်လျှင် တိုးလာမည့် အလုပ်
 
 journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-       *[other] စဉ်းစားမှု { $count } ခုအထိ
+       *[other] စဉ်းစားချက် { $count } ခုအထိ
     }
 
 journal.window.sources.email.files.estimate.zero = ဖတ်ရန် ဖိုင်အသစ် မရှိပါ
@@ -4556,7 +4556,7 @@ journal.window.sources.email.steady.fact.files.originals.kept = မူရင်�
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = မူရင်းဖိုင်များ မသိမ်းထားပါ
 
-journal.window.sources.email.steady.fact.files.thoughts = ဖိုင်များအတွက် စဉ်းစားမှု
+journal.window.sources.email.steady.fact.files.thoughts = ဖိုင်များအတွက် စဉ်းစားချက်များ
 
 journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
        *[other] ခန့်မှန်းထားသည်ထက် { $count } ခု ပိုနည်း
@@ -4786,7 +4786,7 @@ journal.window.sources.photos.estimate.zero.days = ယခင်ရက် 0 ရ�
 
 journal.window.sources.photos.estimate.zero.photos = ဓာတ်ပုံအဟောင်း 0 ပုံ
 
-journal.window.sources.photos.estimate.zero.thoughts = အမီလိုက် စဉ်းစားမှု 0 ခု
+journal.window.sources.photos.estimate.zero.thoughts = အမီလိုက် စဉ်းစားချက် 0 ခု
 
 journal.window.sources.photos.fact.device = စက်
 
@@ -5071,7 +5071,7 @@ journal.window.sources.selective.estimate.segments = { $quantity ->
     }
 
 journal.window.sources.selective.estimate.thoughts = { $quantity ->
-       *[other] စဉ်းစားမှု { $count } ခုခန့်
+       *[other] စဉ်းစားချက် { $count } ခုခန့်
     }
 
 journal.window.sources.selective.range.all = အားလုံး

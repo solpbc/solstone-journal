@@ -772,7 +772,7 @@ journal.cli.journal.facet.merge.source.absent = '{ $source }' သည် ကဏ�
 
 journal.cli.journal.facet.merge.source.declared = '{ $source }' သည် သတ်မှတ်ထားသည့် ကဏ္ဍ ဖြစ်ပြီး စာရင်းမသွင်းထားသည့် ဖိုင်တွဲ မဟုတ်ပါ
 
-journal.cli.journal.facet.merge.source.only = '{ $source }' သည် မဝှက်ထားသည့် တစ်ခုတည်းသော ကဏ္ဍ ဖြစ်သည်။ ဂျာနယ်တွင် အနည်းဆုံးတစ်ခု ထားရသဖြင့် '{ $destination }' ကို ဦးစွာ ပြန်ဖော်ပါ။
+journal.cli.journal.facet.merge.source.only = '{ $source }' သည် ရပ်မနားထားသည့် တစ်ခုတည်းသော ကဏ္ဍ ဖြစ်သည်။ ဂျာနယ်တွင် အနည်းဆုံးတစ်ခု ထားရသဖြင့် '{ $destination }' ကို ဦးစွာ ပြန်ဖွင့်ပါ။
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' သည် သုံးစွဲမှုရပ်ထားသည့် ကဏ္ဍအမည် ဖြစ်သည်
 
@@ -1974,13 +1974,13 @@ journal.cli.sol.help.command.journal.facet.create = ကဏ္ဍအသစ် ဖ
 
 journal.cli.sol.help.command.journal.facet.delete = ကဏ္ဍနှင့် အထဲရှိ အရာအားလုံးကို အမှိုက်ပုံးသို့ ရွှေ့ပါ။ အပြီးမဖျက်မီ ပြန်လည်ရယူနိုင်သည်။{ $line_break }{ $line_break }{ $yes_flag } လိုသည်။ မပါလျှင် အမိန့်ကို လက်မခံပါ။ ဖျက်မှုတိုင်းကို{ $line_break }ပိုင်ရှင် ခွင့်ပြုကြောင်း ဂျာနယ်၏ လုပ်ဆောင်ချက်မှတ်တမ်းတွင် ရေးသည်။ { $consent_flag } ကို လက်ခံသော်လည်း{ $line_break }ဘာမှ မပြောင်းလဲပါ။
 
-journal.cli.sol.help.command.journal.facet.mute = ကဏ္ဍကို ဝှက်ပါ (ပုံမှန်စာရင်းများတွင် မပြပါ)။
+journal.cli.sol.help.command.journal.facet.mute = ကဏ္ဍကို ရပ်နားပါ (ပုံမှန်စာရင်းများတွင် မပြပါ)။
 
 journal.cli.sol.help.command.journal.facet.rename = ကဏ္ဍအမည်ကို ပြောင်းပါ။{ $line_break }{ $line_break }{ $consent_flag } သည် ပိုင်ရှင်က ခွင့်ပြုခဲ့ကြောင်း ကဏ္ဍ၏ စစ်ဆေးမှုမှတ်တမ်းတွင် ရေးသည်။{ $line_break }အေးဂျင့် အဆိုပြုသည့် ပြောင်းလဲမှုကို ပိုင်ရှင် ခွင့်ပြုပြီးမှ အေးဂျင့်က ဤဖလက်ဂ်ကို သုံးသည်။{ $line_break }ပိုင်ရှင်က တောင်းဆိုသည့် ပြောင်းလဲမှုအတွက် မသုံးပါ။ အမည်ပြောင်းပုံကို မပြောင်းလဲပါ။
 
 journal.cli.sol.help.command.journal.facet.show = ကဏ္ဍ အနှစ်ချုပ်ကို ပြပါ။
 
-journal.cli.sol.help.command.journal.facet.unmute = ကဏ္ဍကို ပြန်ဖော်ပါ (ပုံမှန်စာရင်းများတွင် ပြပါ)။
+journal.cli.sol.help.command.journal.facet.unmute = ကဏ္ဍကို ပြန်ဖွင့်ပါ (ပုံမှန်စာရင်းများတွင် ပြပါ)။
 
 journal.cli.sol.help.command.journal.facet.update = ကဏ္ဍ ဖွဲ့စည်းမှုကို အပ်ဒိတ်လုပ်ပါ။
 

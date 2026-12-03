@@ -246,7 +246,7 @@ journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.ha
 
 journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = လိပ်စာက ဆာဗာမှတစ်ဆင့် ဂျာနယ်ကို ချိတ်ဆက်ပေးသည်။ ဤစက်မှ စစ်ထားခြင်းဖြစ်သည်။ အေးဂျင့် ချိတ်မရသေးလျှင် ဆာဗာ၏ firewall ကို စစ်ပါ။
 
-journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = ဤလိပ်စာက ဂျာနယ်ကို မရောက်သေးပါ။ ဆာဗာနှင့် ဝန်ဆောင်မှုပေးသူ၏ firewall တွင် ပေါက် 443 ဖွင့်ထားကြောင်း စစ်ပါ။
+journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = ဤလိပ်စာက ဂျာနယ်ကို မရောက်သေးပါ။ ဆာဗာနှင့် ဝန်ဆောင်မှုပေးသူ၏ firewall တွင် ပေါ့တ် 443 ဖွင့်ထားကြောင်း စစ်ပါ။
 
 journal.window.agents.byo.outside.copy.outside.wrong.certificate.something.else.answered.at.your.address = ဤလိပ်စာတွင် ဂျာနယ်အစား အခြားအရာက ပြန်ဖြေခဲ့သည်။ A မှတ်တမ်းက ဆာဗာကို ညွှန်းနေကြောင်းနှင့် ရှေ့တွင် proxy သို့မဟုတ် CDN မရှိကြောင်း စစ်ပါ။
 
@@ -254,7 +254,7 @@ journal.window.agents.byo.relay.copy.relay.auth.refused.your.server.didn.t.accep
 
 journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server = ဆာဗာကို ချိတ်ဆက်နေသည်…
 
-journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = ဆာဗာက ဂျာနယ်ကို ပေါက် 443 သုံးခွင့် မပေးခဲ့ပါ။ အခြားတစ်ခုက ထိုပေါက်ကို သုံးနေနိုင်သည်၊ သို့မဟုတ် ကွန်မန်း လုပ်ဆောင်မပြီးခဲ့ပါ။
+journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = ဆာဗာက ဂျာနယ်ကို ပေါ့တ် 443 သုံးခွင့် မပေးခဲ့ပါ။ အခြားတစ်ခုက ထိုပေါ့တ်ကို သုံးနေနိုင်သည်၊ သို့မဟုတ် ကွန်မန်း လုပ်ဆောင်မပြီးခဲ့ပါ။
 
 journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = ဂျာနယ် နောက်ဆုံးချိတ်ဆက်ပြီးကတည်းက ဆာဗာ၏ အထောက်အထား ပြောင်းသွားသည်။ ဆာဗာကို ပြန်တည်ဆောက်ထားလျှင် "ပြန်ယုံကြည်" ကို ရွေးပါ။ မတည်ဆောက်ခဲ့လျှင် လိပ်စာက ဆာဗာ၏ လိပ်စာဟုတ်မဟုတ် စစ်ပါ။
 
@@ -406,7 +406,7 @@ journal.window.agents.disclosure.label.about.this.address = ဤလိပ်စ�
 
 journal.window.agents.disclosure.label.certificate.fingerprint = လက်မှတ်လက်ဗွေ
 
-journal.window.agents.disclosure.label.forward.port.yourself.instead = ပေါက် 443 ကို ကိုယ်တိုင် လွှဲပို့
+journal.window.agents.disclosure.label.forward.port.yourself.instead = ပေါ့တ် 443 ကို ကိုယ်တိုင် လွှဲပို့
 
 journal.window.agents.disclosure.label.how.this.is.protected = ကာကွယ်ထားပုံ
 
@@ -414,7 +414,7 @@ journal.window.agents.disclosure.label.let.an.agent.on.your.network = လိပ�
 
 journal.window.agents.disclosure.label.your.server.and.dns.records = ဆာဗာနှင့် DNS မှတ်တမ်းများ
 
-journal.window.agents.disclosure.label.your.server.uses.another.ssh.port = ဆာဗာက အခြား SSH ပေါက် သုံးသည်
+journal.window.agents.disclosure.label.your.server.uses.another.ssh.port = ဆာဗာက အခြား SSH ပေါ့တ် သုံးသည်
 
 journal.window.agents.field.label.agent = အေးဂျင့်
 
@@ -422,7 +422,7 @@ journal.window.agents.field.label.from = မှ
 
 journal.window.agents.field.label.how.it.ended = မည်သို့ ပြီးဆုံးခဲ့သနည်း
 
-journal.window.agents.field.label.ssh.port = SSH ပေါက်
+journal.window.agents.field.label.ssh.port = SSH ပေါ့တ်
 
 journal.window.agents.field.label.to = သို့
 
@@ -692,7 +692,7 @@ journal.window.agents.permission.kind.messages.description = ထည့်သွ�
 
 journal.window.agents.permission.kind.messages.label = မက်ဆေ့ချ်များ
 
-journal.window.agents.permission.kind.notes.description = ထည့်သွင်းထားသည့် မှတ်စု၊ အသားပေးချက်နှင့် အခြားအေးဂျင့်များ သိမ်းထားသည့် မှတ်စုများ။
+journal.window.agents.permission.kind.notes.description = ထည့်သွင်းထားသည့် မှတ်စု၊ အထူးမှတ်ချက်နှင့် အခြားအေးဂျင့်များ သိမ်းထားသည့် မှတ်စုများ။
 
 journal.window.agents.permission.kind.notes.label = မှတ်စုများ
 
@@ -978,7 +978,7 @@ journal.window.agents.visible.text.a.domain.or.subdomain.whose.dns = A နှင
 
 journal.window.agents.visible.text.a.key.you.created.doesn.t = ဖန်တီးထားသည့် ကီးကို ဤလိပ်စာများတွင် သုံး၍ မရပါ။ သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်ကို ထိုကီး မပေးပါနှင့်။
 
-journal.window.agents.visible.text.a.linux.server.on.the.internet = အင်တာနက်ပေါ်ရှိ Linux ဆာဗာ၊ အများသုံး IPv4 လိပ်စာ၊ စီမံခန့်ခွဲခွင့်ပါသည့် SSH အကောင့်နှင့် ဖွင့်ထားသည့် ပေါက် 443 လိုသည်။ မည်သည့် ဝန်ဆောင်မှုပေးသူမဆို ရသည်။
+journal.window.agents.visible.text.a.linux.server.on.the.internet = အင်တာနက်ပေါ်ရှိ Linux ဆာဗာ၊ အများသုံး IPv4 လိပ်စာ၊ စီမံခန့်ခွဲခွင့်ပါသည့် SSH အကောင့်နှင့် ဖွင့်ထားသည့် ပေါ့တ် 443 လိုသည်။ မည်သည့် ဝန်ဆောင်မှုပေးသူမဆို ရသည်။
 
 journal.window.agents.visible.text.a.record.points.at.your.server = A မှတ်တမ်းက ဆာဗာကို ညွှန်းသည်
 
@@ -1016,7 +1016,7 @@ journal.window.agents.visible.text.an.agent.that.uses.it.reaches = ဤလိပ�
 
 journal.window.agents.visible.text.and = နှင့်
 
-journal.window.agents.visible.text.any.device.on.a.network.this = ဤစက်နှင့် ကွန်ရက်တူသည့် စက်တိုင်း ဤလိပ်စာများကို ချိတ်ဆက်နိုင်သည်။ ကော်ဖီဆိုင်၊ ဟိုတယ် wifi သုံးသူများနှင့် VPN ဝန်ဆောင်မှု၏ အခြားသုံးစွဲသူများပါ ပါဝင်သည်။ အပြင်ဘက် အင်တာနက်မှ မချိတ်နိုင်ပါ။
+journal.window.agents.visible.text.any.device.on.a.network.this = ဤစက်နှင့် ကွန်ရက်တူသည့် စက်တိုင်း ဤလိပ်စာများကို ချိတ်ဆက်နိုင်သည်။ ကော်ဖီဆိုင်၊ ဟိုတယ် wifi သုံးသူများနှင့် VPN ဝန်ဆောင်မှု၏ အခြားဖောက်သည်များပါ ပါဝင်သည်။ အပြင်ဘက် အင်တာနက်မှ မချိတ်နိုင်ပါ။
 
 journal.window.agents.visible.text.both.records.found = မှတ်တမ်း နှစ်ခုလုံး တွေ့သည်
 
@@ -1048,7 +1048,7 @@ journal.window.agents.visible.text.how.your.agents.reach.your.journal = အေ�
 
 journal.window.agents.visible.text.if.another.device.can.t.reach = အခြားစက်က ဤလိပ်စာများကို ချိတ်မရလျှင် ဤစက်၏ firewall က အဝင်ချိတ်ဆက်မှုများကို ပိတ်ထားသည်လား စစ်ပါ။
 
-journal.window.agents.visible.text.if.the.device.running.your.journal = ဂျာနယ်ဖွင့်ထားသည့် စက်တွင် OpenSSH ကိုပါ သုံးနိုင်လျှင် ကိုယ်တိုင်ထိန်းချုပ်သည့် အများသုံးဆာဗာမှ TCP ပေါက် 443 ကို ဤလိပ်စာဆီ လွှဲပို့ပါ။ ကုဒ်ဝှက်ထားသည့် ဘိုက်များကို မပြောင်းပါနှင့်။
+journal.window.agents.visible.text.if.the.device.running.your.journal = ဂျာနယ်ဖွင့်ထားသည့် စက်တွင် OpenSSH ကိုပါ သုံးနိုင်လျှင် ကိုယ်တိုင်ထိန်းချုပ်သည့် အများသုံးဆာဗာမှ TCP ပေါ့တ် 443 ကို ဤလိပ်စာဆီ လွှဲပို့ပါ။ ကုဒ်ဝှက်ထားသည့် ဘိုက်များကို မပြောင်းပါနှင့်။
 
 journal.window.agents.visible.text.if.you.haven.t.allowed.solstone = ဤဂျာနယ်အတွက် solstone.me ကို ခွင့်မပြုရသေးလျှင် ပိတ်ပြီး ပြန်ဖွင့်၍ ခွင့်ပြုပါ။ ဂျာနယ်က 5 မိနစ်ခန့်တစ်ကြိမ် အလိုအလျောက် ဆက်စမ်းနေသည်။
 
@@ -1080,11 +1080,11 @@ journal.window.agents.visible.text.narrow.or.widen.at.any.time = အချိန
 
 journal.window.agents.visible.text.none.of.the.ways.an.agent = ဂျာနယ်ကို အေးဂျင့် ချိတ်ဆက်နိုင်မည့် လမ်းကြောင်းတစ်ခုမျှ ယခု အဆင်သင့်မဖြစ်သေးပါ။
 
-journal.window.agents.visible.text.on.a.public.server.you.control = ကိုယ်တိုင်ထိန်းချုပ်သည့် အများသုံးဆာဗာမှ TCP ပေါက် 443 ကို OpenSSH မှတစ်ဆင့် ဂျာနယ်ဖွင့်ထားသည့် စက်ပေါ်ရှိ ဤဆော့ကက် သို့ လွှဲပို့ပါ။ ကုဒ်ဝှက်ထားသည့် ဘိုက်များကို မပြောင်းပါနှင့်။ SSH ကို ဂျာနယ်နှင့် တူညီသည့် အကောင့်အောက်တွင် ဖွင့်ရမည်။
+journal.window.agents.visible.text.on.a.public.server.you.control = ကိုယ်တိုင်ထိန်းချုပ်သည့် အများသုံးဆာဗာမှ TCP ပေါ့တ် 443 ကို OpenSSH မှတစ်ဆင့် ဂျာနယ်ဖွင့်ထားသည့် စက်ပေါ်ရှိ ဤဆော့ကက် သို့ လွှဲပို့ပါ။ ကုဒ်ဝှက်ထားသည့် ဘိုက်များကို မပြောင်းပါနှင့်။ SSH ကို ဂျာနယ်နှင့် တူညီသည့် အကောင့်အောက်တွင် ဖွင့်ရမည်။
 
 journal.window.agents.visible.text.on.your.server.paste.this.as = သတ်မှတ်ထားမှုကို ပြန်ဖြုတ်ရန် ဆာဗာတွင် စီမံခန့်ခွဲခွင့်ဖြင့် ဤကွန်မန်းကို ကူးထည့်ပါ။
 
-journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = ဆာဗာတွင် စီမံခန့်ခွဲခွင့်ဖြင့် ဤကွန်မန်းကို ကူးထည့်ပါ။ ဂျာနယ်ချိတ်ဆက်မှုများ ဖြတ်သန်းပေးရုံသာ ရသည့် အကောင့်တစ်ခု ထည့်မည်။ ဆာဗာရှိ ပရိုဂရမ်များကို စီမံခန့်ခွဲခွင့်မလိုဘဲ ပေါက် 443 နှင့်အထက် သုံးခွင့်ပေးမည်။
+journal.window.agents.visible.text.on.your.server.paste.this.as.variant2 = ဆာဗာတွင် စီမံခန့်ခွဲခွင့်ဖြင့် ဤကွန်မန်းကို ကူးထည့်ပါ။ ဂျာနယ်ချိတ်ဆက်မှုများ ဖြတ်သန်းပေးရုံသာ ရသည့် အကောင့်တစ်ခု ထည့်မည်။ ဆာဗာရှိ ပရိုဂရမ်များကို စီမံခန့်ခွဲခွင့်မလိုဘဲ ပေါ့တ် 443 နှင့်အထက် သုံးခွင့်ပေးမည်။
 
 journal.window.agents.visible.text.only.an.agent.on.the.device = ဂျာနယ်ဖွင့်ထားသည့် စက်ပေါ်ရှိ အေးဂျင့်သာ ဤလိပ်စာကို သုံးနိုင်သည်။ တွဲချိတ်ကုဒ်ဖြင့် ချိတ်ဆက်ပြီး ကြည့်နိုင်သည့်အရာ မရွေးမချင်း ၎င်းက ဘာမှ မဖတ်ပါ။
 
@@ -1126,7 +1126,7 @@ journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = အ�
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = { $slot1 } လည်ပတ်ပေးသည့် ရီလေးက နှစ်ဖက်စလုံး၏ ကွန်ရက်လိပ်စာများ၊ ချိတ်ဆက်သည့်အချိန်နှင့် ဖြတ်သန်းသည့် ဒေတာပမာဏကို မြင်ရသည်။ လိပ်စာအတွက် ထုတ်ပြန်ထားသည့် စည်းမျဉ်းအရ ရီလေးက လက်မှတ်ရခွင့်မရှိဘဲ ဂျာနယ်ကသာ ရနိုင်သည်။ solstone.me အမည်ကို ထိန်းချုပ်သူများဖြစ်သည့် ယနေ့ { $slot2 } နှင့် Cloudflare က ထိုစည်းမျဉ်းကို ပြောင်းပြီး ကိုယ်ပိုင်လက်မှတ် ထုတ်ယူကာ အေးဂျင့်များ ဖတ်သည့်အရာကို ဖတ်နိုင်သည်။ { $slot3 } က ထိုသို့ မလုပ်ပါ။ ပုံမှန်အားဖြင့် လက်မှတ်အသစ်က အများကြည့်နိုင်သည့် လက်မှတ်မှတ်တမ်းထဲတွင် ပေါ်မည်။ ထိုနည်းဖြင့် မြင်ရသည့် အထောက်အထားကို သုံးပြီး အေးဂျင့်၏ ချိတ်ဆက်မှု မဖြတ်မချင်း ဂျာနယ်ကို ချိတ်ဆက်နိုင်မည်။ ကိုယ်တိုင် ဖန်တီးထားသည့် ကီးဖြစ်လျှင် ၎င်းကို မရုပ်သိမ်းမချင်း ချိတ်ဆက်နိုင်မည်။
 
-journal.window.agents.visible.text.the.server.s.openssh.must.let = ဆာဗာပေါ်ရှိ OpenSSH က ဤလွှဲပို့မှုကို အများသုံး ပေါက် 443 တွင် လက်ခံခွင့်ပြုရမည်။ GatewayPorts ကို yes သတ်မှတ်ပြီး ထိုပေါက်တွင် လက်ခံခွင့်ရှိသည့် အကောင့်ကို သုံးပါ။
+journal.window.agents.visible.text.the.server.s.openssh.must.let = ဆာဗာပေါ်ရှိ OpenSSH က ဤလွှဲပို့မှုကို အများသုံး ပေါ့တ် 443 တွင် လက်ခံခွင့်ပြုရမည်။ GatewayPorts ကို yes သတ်မှတ်ပြီး ထိုပေါ့တ်တွင် လက်ခံခွင့်ရှိသည့် အကောင့်ကို သုံးပါ။
 
 journal.window.agents.visible.text.these.addresses.can.change.when.this = ဤစက် ကွန်ရက်ကို ပြန်ဝင်လျှင် ဤလိပ်စာများ ပြောင်းနိုင်သည်။ တစ်ခုပြောင်းလျှင် အေးဂျင့်ကို လိပ်စာအသစ် ပေးပါ။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ရန် လိုနိုင်သည်။
 
@@ -1542,7 +1542,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = စ
 
 journal.window.network.address.home.address.hostname.unsupported = IP လိပ်စာ လိုသည်။ မည်သည့်နေရာမှမဆို အမည်ဖြင့် ဂျာနယ်ကို ချိတ်ဆက်ရန် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
 
-journal.window.network.address.home.invalid.port = ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည့် လိပ်စာကို ပေါက် { $port } နှင့် သုံးပါ။ 192.168.1.44:{ $port } ကဲ့သို့ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ သို့မဟုတ် ထုတ်ထားသည့် အများသုံးလိပ်စာကို သုံးပါ။
+journal.window.network.address.home.invalid.port = ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည့် လိပ်စာကို ပေါ့တ် { $port } နှင့် သုံးပါ။ 192.168.1.44:{ $port } ကဲ့သို့ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ သို့မဟုတ် ထုတ်ထားသည့် အများသုံးလိပ်စာကို သုံးပါ။
 
 journal.window.network.app.onoff.label = ကွန်ရက်
 
@@ -1918,7 +1918,7 @@ journal.window.network.reach.host.address.clear.label = ရှင်း
 
 journal.window.network.reach.host.address.disclosure = အခြားလိပ်စာ သုံး
 
-journal.window.network.reach.host.address.note = ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ၊ VPN လိပ်စာ သို့မဟုတ် ကိုယ်တိုင် ထုတ်ထားသည့် အများသုံးလိပ်စာ ဖြစ်နိုင်သည်။ ဥပမာ ရောက်တာတွင် ပေါက်တစ်ခု လွှဲပို့ထားနိုင်သည်။
+journal.window.network.reach.host.address.note = ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ၊ VPN လိပ်စာ သို့မဟုတ် ကိုယ်တိုင် ထုတ်ထားသည့် အများသုံးလိပ်စာ ဖြစ်နိုင်သည်။ ဥပမာ ရောက်တာတွင် ပေါ့တ်တစ်ခု လွှဲပို့ထားနိုင်သည်။
 
 journal.window.network.reach.selector.hint = ကြိုက်ရာရွေးပြီး အချိန်မရွေး ပြောင်းနိုင်သည်။ နှစ်နည်းလုံးတွင် ထပ်တူညှိသည့် အချက်အလက်ကို အစမှအဆုံး ကုဒ်ဝှက်ထားပြီး ကိုယ်ပိုင်စက်များကသာ ဖတ်နိုင်သည်။
 
@@ -2002,9 +2002,9 @@ journal.window.network.title.pair.qr = တွဲချိတ်ရန် QR
 
 journal.window.network.unpair.action = စက် တွဲဖြုတ်
 
-journal.window.network.unpair.body = ဤစက်က ဝင်ရောက်ခွင့် ချက်ချင်း ဆုံးရှုံးမည်။ ထပ်မတွဲချိတ်မချင်း ဓာတ်ပုံစာကြည့်တိုက် ထပ်တူညှိမှုနှင့် အသိပေးချက်များ ရပ်မည်။ ဂျာနယ်ထဲ မရောက်သေးသည့် အရာများက စက်ပေါ်တွင်သာ ရှိနေမည်။ ဂျာနယ်ထဲ ရောက်ပြီးသား အမှတ်တရများ ဘေးကင်းစွာ ကျန်မည်။
+journal.window.network.unpair.body = ဤစက်က ဝင်ရောက်ခွင့် ချက်ချင်း ဆုံးရှုံးမည်။ ထပ်မတွဲချိတ်မချင်း ဓာတ်ပုံစု ထပ်တူညှိမှုနှင့် အသိပေးချက်များ ရပ်မည်။ ဂျာနယ်ထဲ မရောက်သေးသည့် အရာများက စက်ပေါ်တွင်သာ ရှိနေမည်။ ဂျာနယ်ထဲ ရောက်ပြီးသား အမှတ်တရများ ဘေးကင်းစွာ ကျန်မည်။
 
-journal.window.network.unpair.body.named = { $device_name } က ဝင်ရောက်ခွင့် ချက်ချင်း ဆုံးရှုံးမည်။ ထပ်မတွဲချိတ်မချင်း ဓာတ်ပုံစာကြည့်တိုက် ထပ်တူညှိမှုနှင့် အသိပေးချက်များ ရပ်မည်။ ဂျာနယ်ထဲ မရောက်သေးသည့် စက်ပေါ်ရှိ အရာများက စက်ပေါ်တွင်သာ ရှိနေမည်။ ဂျာနယ်ထဲ ရောက်ပြီးသား အမှတ်တရများ ဘေးကင်းစွာ ကျန်မည်။
+journal.window.network.unpair.body.named = { $device_name } က ဝင်ရောက်ခွင့် ချက်ချင်း ဆုံးရှုံးမည်။ ထပ်မတွဲချိတ်မချင်း ဓာတ်ပုံစု ထပ်တူညှိမှုနှင့် အသိပေးချက်များ ရပ်မည်။ ဂျာနယ်ထဲ မရောက်သေးသည့် စက်ပေါ်ရှိ အရာများက စက်ပေါ်တွင်သာ ရှိနေမည်။ ဂျာနယ်ထဲ ရောက်ပြီးသား အမှတ်တရများ ဘေးကင်းစွာ ကျန်မည်။
 
 journal.window.network.unpair.cancel = ဆက်တွဲထား
 
@@ -2500,9 +2500,9 @@ journal.window.talent.pulse.gap.activity.id = ပြီးဆုံးသော 
 
 journal.window.talent.pulse.gap.activity.missing = လုပ်ဆောင်ချက် အချက်အလက်ကို မတွေ့ပါ။ { $facet }/{ $activity }
 
-journal.window.talent.pulse.gap.awareness.current = လတ်တလော အခြေအနေ အချက်အလက်ကို ဖတ်မရပါ။ { $error }
+journal.window.talent.pulse.gap.awareness.current = လက်ရှိ သိရှိမှု အချက်အလက်ကို ဖတ်မရပါ။ { $error }
 
-journal.window.talent.pulse.gap.awareness.import = ထည့်သွင်းမှု အခြေအနေ အချက်အလက်ကို ဖတ်မရပါ။ { $error }
+journal.window.talent.pulse.gap.awareness.import = ထည့်သွင်းမှု သိရှိမှု အချက်အလက်ကို ဖတ်မရပါ။ { $error }
 
 journal.window.talent.pulse.gap.day = ပြီးဆုံးသော လုပ်ဆောင်မှုယူနစ်တွင် ရင်းမြစ်ရက် မပါပါ
 

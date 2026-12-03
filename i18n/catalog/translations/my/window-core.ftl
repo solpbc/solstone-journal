@@ -1,16 +1,16 @@
-journal.setup.cancel.admission = ထည့်သွင်းပရိုဂရမ်ကို စတင်ခွင့်မရပါ
+journal.setup.cancel.admission = ထည့်သွင်းရေးပရိုဂရမ်ကို စတင်ခွင့်မရပါ
 
 journal.setup.cancel.attempt = ထည့်သွင်းရန် ကြိုးပမ်းမှုကို မရနိုင်ပါ
 
-journal.setup.cancel.busy = ထည့်သွင်းပရိုဂရမ်က သီးသန့်သော့ခတ်ခွင့် ရထားဆဲ
+journal.setup.cancel.busy = ထည့်သွင်းရေးပရိုဂရမ်က သီးသန့်သော့ခတ်ခွင့် ရထားဆဲ
 
 journal.setup.cancel.changed = ထည့်သွင်းရန် ကြိုးပမ်းမှု ပြောင်းသွားသည်
 
 journal.setup.cancel.failed = ပယ်ဖျက်၍ မရပါ
 
-journal.setup.cancel.identity = ထည့်သွင်းပရိုဂရမ်၏ အထောက်အထား မရနိုင်ပါ
+journal.setup.cancel.identity = ထည့်သွင်းရေးပရိုဂရမ်၏ အထောက်အထား မရနိုင်ပါ
 
-journal.setup.cancel.owner = ထည့်သွင်းပရိုဂရမ်၏ ပိုင်ရှင် အချက်အလက်မရပါ
+journal.setup.cancel.owner = ထည့်သွင်းရေးပရိုဂရမ်၏ ပိုင်ရှင် အချက်အလက်မရပါ
 
 journal.setup.cleanup.legacy.log = မှတ်တမ်းဟောင်း၏ အမည်ပွားများကို ရှင်းလင်းမရပါ။ { $error }
 
@@ -134,37 +134,37 @@ journal.setup.identity.uncertain = ဤထည့်သွင်းမှုကိ
 
 journal.setup.identity.windows = ဤထည့်သွင်းမှုကို အတည်မပြုနိုင်ပါ။{ $paragraph }အသေးစိတ် — { $error }{ $paragraph }ပြန်ရယူရန် `{ $uninstall }` ကို ဦးစွာ လုပ်ဆောင်ပါ။ မအောင်မြင်လျှင် ဤတွင် ရပ်ပြီး အကူအညီ တောင်းရာတွင် ဤအသေးစိတ်များ ထည့်ပေးပါ။ အောင်မြင်လျှင် { $shell } တွင် ဤကွန်မန်းများ လုပ်ဆောင်ပြီး `{ $setup }` ကို ထပ်လုပ်ပါ။{ $commands }{ $paragraph }ဂျာနယ်ကိုယ်တိုင်ကို မထိပါ။ ယင်းတို့တွင် အမှတ်တရ မပါဝင်ပါ။
 
-journal.setup.installer.cleanup.failed = ထည့်သွင်းပရိုဂရမ် စတင်ခွင့်အတွက် ကျန်ခဲ့သည့် ဒေတာကို ရှင်းလင်းမရပါ။ { $error }
+journal.setup.installer.cleanup.failed = ထည့်သွင်းရေးပရိုဂရမ် စတင်ခွင့်အတွက် ကျန်ခဲ့သည့် ဒေတာကို ရှင်းလင်းမရပါ။ { $error }
 
-journal.setup.installer.control.timed.out = ထည့်သွင်းပရိုဂရမ်ကို ထိန်းချုပ်ရန် စောင့်ဆိုင်းချိန် ကုန်သွားသည်
+journal.setup.installer.control.timed.out = ထည့်သွင်းရေးပရိုဂရမ်ကို ထိန်းချုပ်ရန် စောင့်ဆိုင်းချိန် ကုန်သွားသည်
 
-journal.setup.installer.control.unavailable = ထည့်သွင်းပရိုဂရမ်ကို ထိန်းချုပ်မရပါ
+journal.setup.installer.control.unavailable = ထည့်သွင်းရေးပရိုဂရမ်ကို ထိန်းချုပ်မရပါ
 
-journal.setup.installer.directory.unavailable = ထည့်သွင်းပရိုဂရမ်၏ ဖိုင်လမ်းညွှန် မရနိုင်ပါ
+journal.setup.installer.directory.unavailable = ထည့်သွင်းရေးပရိုဂရမ်၏ ဖိုင်လမ်းညွှန် မရနိုင်ပါ
 
-journal.setup.installer.exited = စတင်ခွင့်မရမီ ထည့်သွင်းပရိုဂရမ် ထွက်သွားသည် ({ $code })
+journal.setup.installer.exited = စတင်ခွင့်မရမီ ထည့်သွင်းရေးပရိုဂရမ် ထွက်သွားသည် ({ $code })
 
-journal.setup.installer.identity.unavailable = ထည့်သွင်းပရိုဂရမ်၏ အထောက်အထား မရနိုင်ပါ
+journal.setup.installer.identity.unavailable = ထည့်သွင်းရေးပရိုဂရမ်၏ အထောက်အထား မရနိုင်ပါ
 
-journal.setup.installer.job.authority = ထည့်သွင်းပရိုဂရမ်၏ Job ထိန်းချုပ်ခွင့် မရပါ
+journal.setup.installer.job.authority = ထည့်သွင်းရေးပရိုဂရမ်၏ Job ထိန်းချုပ်ခွင့် မရပါ
 
-journal.setup.installer.job.cleanup = ထည့်သွင်းပရိုဂရမ်၏ Job ကို ရှင်းလင်းမရပါ။ { $error }
+journal.setup.installer.job.cleanup = ထည့်သွင်းရေးပရိုဂရမ်၏ Job ကို ရှင်းလင်းမရပါ။ { $error }
 
-journal.setup.installer.lease.busy = ထည့်သွင်းပရိုဂရမ်၏ သီးသန့်သော့ခတ်ခွင့်ကို သုံးနေဆဲ
+journal.setup.installer.lease.busy = ထည့်သွင်းရေးပရိုဂရမ်၏ သီးသန့်သော့ခတ်ခွင့်ကို သုံးနေဆဲ
 
-journal.setup.installer.process.identity.invalid = ထည့်သွင်းပရိုဂရမ်၏ လုပ်ငန်းစဉ် အထောက်အထား မမှန်ပါ
+journal.setup.installer.process.identity.invalid = ထည့်သွင်းရေးပရိုဂရမ်၏ လုပ်ငန်းစဉ် အထောက်အထား မမှန်ပါ
 
-journal.setup.installer.process.identity.unavailable = ထည့်သွင်းပရိုဂရမ်၏ လုပ်ငန်းစဉ် အထောက်အထား မရနိုင်ပါ
+journal.setup.installer.process.identity.unavailable = ထည့်သွင်းရေးပရိုဂရမ်၏ လုပ်ငန်းစဉ် အထောက်အထား မရနိုင်ပါ
 
-journal.setup.installer.process.observation.unavailable = ထည့်သွင်းပရိုဂရမ်၏ လုပ်ငန်းစဉ်ကို စစ်ကြည့်မရပါ
+journal.setup.installer.process.observation.unavailable = ထည့်သွင်းရေးပရိုဂရမ်၏ လုပ်ငန်းစဉ်ကို စစ်ကြည့်မရပါ
 
-journal.setup.installer.registry.unavailable = ထည့်သွင်းပရိုဂရမ်၏ မှတ်ပုံတင်စာရင်း မရနိုင်ပါ
+journal.setup.installer.registry.unavailable = ထည့်သွင်းရေးပရိုဂရမ်၏ မှတ်ပုံတင်စာရင်း မရနိုင်ပါ
 
-journal.setup.installer.still.running = ထည့်သွင်းပရိုဂရမ် လည်ပတ်နေဆဲ
+journal.setup.installer.still.running = ထည့်သွင်းရေးပရိုဂရမ် လည်ပတ်နေဆဲ
 
-journal.setup.installer.stopped = ထည့်သွင်းပရိုဂရမ် ရပ်ထားသည်
+journal.setup.installer.stopped = ထည့်သွင်းရေးပရိုဂရမ် ရပ်ထားသည်
 
-journal.setup.installer.timed.out = ထည့်သွင်းပရိုဂရမ်ကို စတင်ခွင့်ရရန် စောင့်ဆိုင်းချိန် ကုန်သွားသည်
+journal.setup.installer.timed.out = ထည့်သွင်းရေးပရိုဂရမ်ကို စတင်ခွင့်ရရန် စောင့်ဆိုင်းချိန် ကုန်သွားသည်
 
 journal.setup.installer.tree.not.reaped = ဆင့်ပွားလုပ်ငန်းစဉ်များကို ရှင်းလင်းမရပါ။ { $reason }; survivors={ $survivors }
 
@@ -1028,7 +1028,7 @@ journal.window.chrome.report.default.subject = မျက်နှာပြင်
 
 journal.window.chrome.report.error.code.label = အမှားကုဒ်
 
-journal.window.chrome.report.privacy.note = အကူအညီဝဘ်ဆိုက်က ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲက ဘာမှ အပြင်ကို မပို့ပါ။
+journal.window.chrome.report.privacy.note = ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ရှိ ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲမှ မည်သည့်အရာမျှ အပြင်သို့ မပို့ပါ။
 
 journal.window.chrome.report.recent.label = လတ်တလော အမှားမှတ်တမ်းများ
 
@@ -1062,12 +1062,12 @@ journal.window.chrome.view.document.title = { $view ->
     [sources] ရင်းမြစ်များ - journal
     [speakers] ပြောသူများ - journal
     [stats] စာရင်းအင်း - journal
-    [support] အကူအညီ - journal
+    [support] ပံ့ပိုးကူညီမှု - journal
     [thinking] စဉ်းစားမှု - journal
     [transcripts] အသံမှ ကူးထားသည့်စာ - journal
     [year] နှစ် - journal
    *[other] { $fallback_label } - journal
-}
+    }
 
 journal.window.chrome.view.status.document.title = { $view ->
     [agents] အေးဂျင့်များ - journal
@@ -1087,12 +1087,12 @@ journal.window.chrome.view.status.document.title = { $view ->
     [sources] ရင်းမြစ်များ - journal
     [speakers] ပြောသူများ - journal
     [stats] စာရင်းအင်း - journal
-    [support] အကူအညီ - journal
+    [support] ပံ့ပိုးကူညီမှု - journal
     [thinking] စဉ်းစားမှု - journal
     [transcripts] အသံမှ ကူးထားသည့်စာ - journal
     [year] နှစ် - journal
    *[other] { $fallback_label } - journal
-}
+    }
 
 journal.window.chrome.zone.time = { $label } အချိန်
 
@@ -2695,12 +2695,12 @@ journal.window.more.pin.action.pin = { $view ->
     [sources] ရင်းမြစ်များကို ဘေးဘားတွင် တွယ်ထား
     [speakers] ပြောသူများကို ဘေးဘားတွင် တွယ်ထား
     [stats] စာရင်းအင်းကို ဘေးဘားတွင် တွယ်ထား
-    [support] အကူအညီကို ဘေးဘားတွင် တွယ်ထား
+    [support] ပံ့ပိုးကူညီမှုကို ဘေးဘားတွင် တွယ်ထား
     [thinking] စဉ်းစားမှုကို ဘေးဘားတွင် တွယ်ထား
     [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားတွင် တွယ်ထား
     [year] နှစ်ကို ဘေးဘားတွင် တွယ်ထား
    *[other] { $view_name } ကို ဘေးဘားတွင် တွယ်ထား
-}
+    }
 
 journal.window.more.pin.action.unpin = { $view ->
     [agents] အေးဂျင့်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
@@ -2720,12 +2720,12 @@ journal.window.more.pin.action.unpin = { $view ->
     [sources] ရင်းမြစ်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [speakers] ပြောသူများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [stats] စာရင်းအင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [support] အကူအညီကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [support] ပံ့ပိုးကူညီမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [thinking] စဉ်းစားမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [year] နှစ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
    *[other] { $view_name } ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-}
+    }
 
 journal.window.more.pin.status.action.pin = { $view ->
     [agents] အေးဂျင့်များကို ဘေးဘားတွင် တွယ်ထား
@@ -2745,12 +2745,12 @@ journal.window.more.pin.status.action.pin = { $view ->
     [sources] ရင်းမြစ်များကို ဘေးဘားတွင် တွယ်ထား
     [speakers] ပြောသူများကို ဘေးဘားတွင် တွယ်ထား
     [stats] စာရင်းအင်းကို ဘေးဘားတွင် တွယ်ထား
-    [support] အကူအညီကို ဘေးဘားတွင် တွယ်ထား
+    [support] ပံ့ပိုးကူညီမှုကို ဘေးဘားတွင် တွယ်ထား
     [thinking] စဉ်းစားမှုကို ဘေးဘားတွင် တွယ်ထား
     [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားတွင် တွယ်ထား
     [year] နှစ်ကို ဘေးဘားတွင် တွယ်ထား
    *[other] { $view_name } ကို ဘေးဘားတွင် တွယ်ထား
-}
+    }
 
 journal.window.more.pin.status.action.unpin = { $view ->
     [agents] အေးဂျင့်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
@@ -2770,12 +2770,12 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [sources] ရင်းမြစ်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [speakers] ပြောသူများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [stats] စာရင်းအင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [support] အကူအညီကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [support] ပံ့ပိုးကူညီမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [thinking] စဉ်းစားမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [year] နှစ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
    *[other] { $view_name } ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-}
+    }
 
 journal.window.more.review.count = { $quantity ->
    *[other] ပြန်စစ်ရန် { $count } ခု
@@ -2911,7 +2911,7 @@ journal.window.search.agent.reflection = ပြန်သုံးသပ်ချ
 
 journal.window.search.agent.screen = မျက်နှာပြင်
 
-journal.window.search.agent.screen.text = မျက်နှာပြင်ပေါ်က စာသား
+journal.window.search.agent.screen.text = မျက်နှာပြင်ပေါ်ရှိ စာသား
 
 journal.window.search.agent.screenshot.transcript = မျက်နှာပြင်ပုံမှ ကူးထားသည့်စာ
 
@@ -3487,7 +3487,7 @@ journal.window.shared.report.error.journal.version = ဂျာနယ်{ $slot1 
 
 journal.window.shared.report.error.status.text.your.versions = သုံးနေသည့် ဗားရှင်းများ
 
-journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = အကူအညီဝဘ်ဆိုက်က ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲက ဘာမှ အပြင်ကို မပို့ပါ။
+journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ရှိ ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲမှ မည်သည့်အရာမျှ အပြင်သို့ မပို့ပါ။
 
 journal.window.shared.shell.boot.accessible.name.about = အကြောင်း
 
@@ -3767,7 +3767,7 @@ journal.window.shell.badge.uncertain = (အခြေအနေ အတည်မပ
 
 journal.window.shell.connecting = ချိတ်ဆက်နေသည်…
 
-journal.window.shell.error.pinned.must.be.a.boolean = pinned သည် ဘူလီယန်တန်ဖိုး ဖြစ်ရမည်
+journal.window.shell.error.pinned.must.be.a.boolean = pinned သည် boolean ဖြစ်ရမည်
 
 journal.window.shell.error.pins.request.must.be.an.object = pins တောင်းဆိုချက်သည် object ဖြစ်ရမည်
 
@@ -3787,7 +3787,7 @@ journal.window.shell.guard.authorization.revoked.detail = တွဲချိတ�
 
 journal.window.shell.guard.authorization.unavailable.detail = တွဲချိတ်ထားသည့် စက်၏ ခွင့်ပြုချက်ကို မသိရပါ
 
-journal.window.shell.guard.authorization.unavailable.mac = မည်သည့်စက်များ တွဲချိတ်ထားသည်ကို ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် mac တွင် ဂျာနယ်အက်ပ်၏ journal မီနူးမှ စီမံသူ တာမီနယ်ကို ဖွင့်ပြီး `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
+journal.window.shell.guard.authorization.unavailable.mac = မည်သည့်စက်များ တွဲချိတ်ထားသည်ကို ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် mac တွင် ဂျာနယ်အက်ပ်၏ journal မီနူးမှ စီမံခန့်ခွဲရေး တာမီနယ်ကို ဖွင့်ပြီး `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
 
 journal.window.shell.guard.authorization.unavailable.other = မည်သည့်စက်များ တွဲချိတ်ထားသည်ကို ဂျာနယ်က စစ်မရပါ။ ထပ်ဖြစ်နေလျှင် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် `{ $slot1 }` ကို လုပ်ဆောင်ပါ။
 
@@ -3935,7 +3935,7 @@ journal.window.view.experiences.label = အတွေ့အကြုံမျာ�
 
 journal.window.view.experiences.source = လုပ်ဆောင်ချက်များမှ ဂျာနယ်က စုစည်းထားခြင်း သို့မဟုတ် ကိုယ်တိုင် စထားခြင်း
 
-journal.window.view.export.description = သိမ်းထားရန် သို့မဟုတ် အခြား ကွန်ပျူတာသို့ ရွှေ့ရန် သယ်သွားနိုင်သည့် ဂျာနယ် ZIP ဖိုင် ပြင်ဆင်ပါ
+journal.window.view.export.description = သိမ်းထားရန် သို့မဟုတ် အခြား ကွန်ပျူတာသို့ ရွှေ့ရန် သယ်ယူနိုင်သည့် ဂျာနယ် ZIP ဖိုင် ပြင်ဆင်ပါ
 
 journal.window.view.export.label = ထုတ်ယူခြင်း
 
@@ -4025,7 +4025,7 @@ journal.window.view.status.label = အခြေအနေ
 
 journal.window.view.support.description = ပြဿနာ တင်ပြပါ သို့မဟုတ် တင်ပြထားသည်ကို ကြည့်ပါ
 
-journal.window.view.support.label = အကူအညီ
+journal.window.view.support.label = ပံ့ပိုးကူညီမှု
 
 journal.window.view.thinking.description = စဉ်းစားမှု လုပ်ဆောင်ရာ နေရာနှင့် လုပ်ဆောင်မှုတိုင်း
 

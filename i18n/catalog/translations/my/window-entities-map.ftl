@@ -788,7 +788,7 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲတွင် မရှိတော့ပါ။
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် ရပ်မနားထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
 journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ဤမှတ်သားထားသည့် အရာ၏ အောက်ပါအချက်များကို အပြီးဖျက်မည်
 
@@ -1736,7 +1736,7 @@ journal.window.entities.visible.text.not.now = ယခု မလုပ်သေ�
 
 journal.window.entities.visible.text.nothing.here = ဤနေရာတွင် ဘာမှမရှိပါ။
 
-journal.window.entities.visible.text.only.in.facets.you.muted = အသံပိတ်ထားသည့် ကဏ္ဍများထဲတွင်သာ ရှိသည်။
+journal.window.entities.visible.text.only.in.facets.you.muted = ရပ်နားထားသည့် ကဏ္ဍများထဲတွင်သာ ရှိသည်။
 
 journal.window.entities.visible.text.pairs.that.might.be.the.same = လူ သို့မဟုတ် အရာတစ်ခုတည်း ဖြစ်နိုင်သည့် အတွဲများ။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
@@ -3310,7 +3310,7 @@ journal.window.facets.experiences.people.row.invited = { $date } တွင် �
 
 journal.window.facets.experiences.people.start.group = အုပ်စု စတင်
 
-journal.window.facets.experiences.people.unbuilt = ဤဘီလ်ဒ်တွင် လူများနှင့် အုပ်စုများ မပါသေးပါ။
+journal.window.facets.experiences.people.unbuilt = ဤဗားရှင်းတွင် လူများနှင့် အုပ်စုများ မပါသေးပါ။
 
 journal.window.facets.experiences.preview.made.from = အခြေခံထားသည်များ
 
@@ -3364,7 +3364,7 @@ journal.window.facets.experiences.received.no.reshare = သင့်ထံ မ�
 
 journal.window.facets.experiences.received.private = ကိုယ်ပိုင် အတွေ့အကြုံများထဲ မပါဝင်ပါ။
 
-journal.window.facets.experiences.received.unbuilt = သင့်ထံ မျှဝေထားသည့် အတွေ့အကြုံများ ဤဘီလ်ဒ်တွင် မပါသေးပါ။
+journal.window.facets.experiences.received.unbuilt = သင့်ထံ မျှဝေထားသည့် အတွေ့အကြုံများ ဤဗားရှင်းတွင် မပါသေးပါ။
 
 journal.window.facets.experiences.review.activities = { $quantity ->
    *[other] လုပ်ဆောင်ချက် { $count } ခု
@@ -3452,7 +3452,7 @@ journal.window.facets.experiences.sheet.action.retry = ထပ်စမ်းပ�
 
 journal.window.facets.experiences.sheet.custody = သင့်ဂျာနယ်မှ သင့် Atmosphere အကောင့်ထဲသို့ ရောက်ပြီး ဝင်ခွင့်ပေးထားသူများအတွက် မျှဝေရာနေရာတွင် ရှိမည်။ sol pbc က ဤအရာကို မည်သည့်အခါမျှ မမြင်ပါ။
 
-journal.window.facets.experiences.sheet.custody.hosts = မျှဝေရာနေရာများတွင် အစမှအဆုံး ကုဒ်ဝှက်စနစ် မရှိပါ။ သင့် Atmosphere အကောင့်၏ လက်ခံစက်ကို လည်ပတ်သူနှင့် မျှဝေခံရသူများ၏ လက်ခံစက်များကို လည်ပတ်သူတို့က ထိုနေရာတွင် သိမ်းထားသည့်အရာကို သင့်ပို့စ်များကို ဖတ်နိုင်သလို ဖတ်နိုင်သည်။
+journal.window.facets.experiences.sheet.custody.hosts = မျှဝေရာနေရာများတွင် အစမှအဆုံး ကုဒ်ဝှက်စနစ် မရှိပါ။ သင့် Atmosphere အကောင့်၏ လက်ခံစက်ကို လည်ပတ်သူနှင့် သင်မျှဝေထားသူများ၏ လက်ခံစက်များကို လည်ပတ်သူတို့က ထိုနေရာတွင် သိမ်းထားသည့်အရာကို သင့်ပို့စ်များကို ဖတ်နိုင်သလို ဖတ်နိုင်သည်။
 
 journal.window.facets.experiences.sheet.custody.more = အလုပ်လုပ်ပုံ
 
@@ -3558,7 +3558,7 @@ journal.window.facets.experiences.sheet.with.empty = မည်သူနှင့
 
 journal.window.facets.experiences.sheet.with.link = လူတစ်ဦးနှင့် ဆက်စပ်
 
-journal.window.facets.experiences.sheet.with.unbuilt = လူများ၊ အုပ်စုများနှင့် ဆက်စပ်ခြင်း ဤဘီလ်ဒ်တွင် မပါသေးပါ။ ပို့မည့်အရာကို ရွေးပြီး အစမ်းကြည့်နိုင်သေးသည်။
+journal.window.facets.experiences.sheet.with.unbuilt = လူများ၊ အုပ်စုများနှင့် ဆက်စပ်ခြင်း ဤဗားရှင်းတွင် မပါသေးပါ။ ပို့မည့်အရာကို ရွေးပြီး အစမ်းကြည့်နိုင်သေးသည်။
 
 journal.window.facets.experiences.signin.failed = လက်မှတ်ထိုးဝင်ခြင်း မပြီးပါ။ ထပ်စမ်းပါ သို့မဟုတ် သုံးစွဲသူလိပ်စာ သို့မဟုတ် လက်ခံစက်ကို စစ်ဆေးပါ။
 

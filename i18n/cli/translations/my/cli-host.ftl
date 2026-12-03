@@ -104,7 +104,7 @@ journal.cli.check.ram.unknown = စနစ် မမ်မိုရီကို �
 
 journal.cli.check.title = { $command } — ဤကွန်ပျူတာတွင် ဂျာနယ်ကို ပါလာသော စက်တွင်း မော်ဒယ်များနှင့် လုပ်ဆောင်နိုင်ပါသလား။
 
-journal.cli.doctor.backlog.backfill.consolidation.failed = ယခင် မှတ်တမ်းများမှ မှတ်သားထားသည့် အရာများကို မွမ်းမံ၍မရပါ။ { $error }
+journal.cli.doctor.backlog.backfill.consolidation.failed = ယခင် မှတ်တမ်းများမှ မှတ်သားထားသည့် အရာများကို အပ်ဒိတ်လုပ်၍မရပါ။ { $error }
 
 journal.cli.doctor.backlog.backfill.consolidation.fix = အထက်ပါ အမှား၏ အကြောင်းရင်းကို ပြင်ပါ။ { $path } ရှိလျှင် ဖယ်ပါ။ ထပ်စမ်းရန် ဂျာနယ်ကို ပြန်စပါ။
 
@@ -540,7 +540,7 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
     } မည်သည့် ကဏ္ဍအောက်တွင်မျှ မထည့်ထားပါ။
 }
 
-journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } စစ်ဆေးချက်များကို လုပ်ဆောင်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $indent }{ $help_option }{ $help_gap }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }စစ်ဆေးချက်ရလဒ် အားလုံးပြသည်{ $line_break }{ $indent }{ $json_option }{ $json_gap }သာမန်စာသားအစား JSON ထုတ်သည်{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }စာသားအစား တစ်ကြောင်းချင်း JSON ဖြစ်ရပ် ထုတ်သည်{ $line_break }{ $indent }{ $port_option }{ $port_gap }စမ်းသပ်မည့် ပေါက်နံပါတ် (မူလ { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }ကနဦး စီစဉ်မှု အသင့်ဖြစ်မဖြစ် စစ်သည်{ $line_break }{ $line_break }'{ $command }' မရှိလျှင် ဤကုဒ်မှ စက်သုံး doctor တည်ဆောက်ပါ။{ $line_break }{ $build_command }
+journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }{ $brand } စစ်ဆေးချက်များကို လုပ်ဆောင်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $indent }{ $help_option }{ $help_gap }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }စစ်ဆေးချက်ရလဒ် အားလုံးပြသည်{ $line_break }{ $indent }{ $json_option }{ $json_gap }သာမန်စာသားအစား JSON ထုတ်သည်{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }စာသားအစား တစ်ကြောင်းချင်း JSON ဖြစ်ရပ် ထုတ်သည်{ $line_break }{ $indent }{ $port_option }{ $port_gap }စမ်းသပ်မည့် ပေါ့တ် (မူလ { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }ကနဦး စီစဉ်မှု အသင့်ဖြစ်မဖြစ် စစ်သည်{ $line_break }{ $line_break }'{ $command }' မရှိလျှင် ဤကုဒ်မှ စက်သုံး doctor တည်ဆောက်ပါ။{ $line_break }{ $build_command }
 
 journal.cli.doctor.holds.partition = ဆိုင်းငံ့ထားသော အလုပ်အုပ်စုခွဲ { $partition }
 
@@ -1126,7 +1126,7 @@ journal.cli.doctor.windows.parakeet.root = ပက်ကေ့ချ်၏ bin �
 
 journal.cli.doctor.windows.parakeet.verification = လက်မှတ်ထိုးထားသော { $parakeet_name } အက်ပ်၏ ဖိုင်အစုကို အတည်ပြု၍မရပါ။ { $error }
 
-journal.cli.host.arguments.invalid = { $command }: အမှား: အဝင်တန်ဖိုးများ မမှန်ပါ
+journal.cli.host.arguments.invalid = { $command }: အမှား: ပေးသွင်းတန်ဖိုးများ မမှန်ပါ
 
 journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break }ကဏ္ဍ သတ်မှတ်ချက်အားလုံးတွင် ပျောက်နေသော { $term } အထောက်အထားများကို ဖြည့်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }ဖြည့်ထားသော ကဏ္ဍ ID များကို ဒစ်ခ်ထဲ ရေးသည် (မူလမှာ အစမ်းလုပ်ဆောင်မှု){ $line_break }
 
@@ -1254,7 +1254,7 @@ journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.swit
 
 journal.cli.host.config.run.switch.could.not.stop.service.before = ဂျာနယ် ဖိုင်လမ်းညွှန် မပြောင်းမီ ဝန်ဆောင်မှုကို ရပ်၍မရပါ။
 
-journal.cli.host.config.run.switch.now.at.target.could.not = ယခု ဂျာနယ်သည် { $target } တွင် ရှိသည်။ ဝန်ဆောင်မှုကို မွမ်းမံ၍မရပါ။ { $error }၊ ထပ်စမ်းရန် { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.now.at.target.could.not = ယခု ဂျာနယ်သည် { $target } တွင် ရှိသည်။ ဝန်ဆောင်မှုကို အပ်ဒိတ်လုပ်၍မရပါ။ { $error }၊ ထပ်စမ်းရန် { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.switch.service.installed.but.not.running = ဝန်ဆောင်မှု ထည့်သွင်းပြီးသော်လည်း မလည်ပတ်ပါ။ ကြားခံပရိုဂရမ် မွမ်းမံပြီး ဖြစ်သည်။
 
@@ -1388,7 +1388,7 @@ journal.cli.host.contract.walk.schema.files.cannot.read.path = contract: { $path
 
 journal.cli.host.contract.walk.schema.files.cannot.read.schema.entry = contract: schema ထည့်သွင်းချက်ကို ဖတ်၍မရပါ။ { $error }
 
-journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } ဝဘ် မျက်နှာပြင်{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }ဝန်ဆောင်မှုပေးမည့် ပေါက်နံပါတ်{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }အသေးစိတ် ရလဒ်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ $line_break }
+journal.cli.host.convey.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } ဝဘ် မျက်နှာပြင်{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }ဝန်ဆောင်မှုပေးမည့် ပေါ့တ်{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_2 }အသေးစိတ် ရလဒ်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_4 }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ $line_break }
 
 journal.cli.host.convey.usage = usage: { $syntax }{ $line_break }
 
@@ -1742,7 +1742,7 @@ journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] ရက်အပိုင်းအခြားအတွင်းမှ မှတ်တမ်း { $count } ခုကို ခွဲဖတ်၍မရသဖြင့် အထက်ပါ အရေအတွက်တွင် မပါပါ။
 }
 
-journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $line_break }ကွန်မန်းခွဲများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } ချိတ်ဆက်ရာ အခြေအနေကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer တိုကင်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }အေးဂျင့် တွဲချိတ်ကုဒ်ကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }စာရင်းသွင်းထားသော { $term_16 } ချိတ်ဆက်ပရိုဂရမ်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }ချိတ်ဆက်မှု၏ ဖတ်ခွင့်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }ချိတ်ဆက်မှုများက မည်သည့်အရာ တောင်းဆိုခဲ့သည်နှင့် တောင်းဆိုချက်တစ်ခုစီ မည်သို့ အဆုံးသတ်သည်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }ပေါက် မဖွင့်ဘဲ { $term } ဖတ်မှုတစ်ခုကို ခေါ်သည်{ $line_break }
+journal.cli.host.mcp.help = usage: { $syntax }{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $line_break }ကွန်မန်းခွဲများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_12 }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်သည်{ $line_break }{ $spaces_2 }{ $subcommand_10 }{ $spaces_16 }{ $term } ချိတ်ဆက်ရာ အခြေအနေကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_12 }{ $spaces_17 }{ $term } bearer တိုကင်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_14 }{ $spaces_15 }အေးဂျင့် တွဲချိတ်ကုဒ်ကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_15 }{ $spaces_17 }စာရင်းသွင်းထားသော { $term_16 } ချိတ်ဆက်ပရိုဂရမ်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_17 }{ $spaces_12 }ချိတ်ဆက်မှု၏ ဖတ်ခွင့်များကို စီမံသည်{ $line_break }{ $spaces_2 }{ $subcommand_18 }{ $spaces_14 }ချိတ်ဆက်မှုများက မည်သည့်အရာ တောင်းဆိုခဲ့သည်နှင့် တောင်းဆိုချက်တစ်ခုစီ မည်သို့ အဆုံးသတ်သည်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_20 }{ $spaces_17 }ပေါ့တ် မဖွင့်ဘဲ { $term } ဖတ်မှုတစ်ခုကို ခေါ်သည်{ $line_break }
 
 journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_break }ဤကွန်ပျူတာရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာကို လုပ်ဆောင်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
@@ -1840,7 +1840,7 @@ journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generatio
 
 journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }ချိတ်ဆက်မှုအားလုံး သို့မဟုတ် တစ်ခု၏ ဖတ်ခွင့်ကို ပြပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer တိုကင် ချိတ်ဆက်မှုကို အမည်ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } ချိတ်ဆက်မှုကို ချိတ်ဆက်ပရိုဂရမ် ID ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } နှင့်အတူ၊ ID တစ်ခုတွင် ခွင့်ပြုချက် အများအပြားရှိလျှင် တစ်ခုရွေးသည်{ $line_break }
 
-journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }ပေါက် မဖွင့်ဘဲ ချိတ်ဆက်မှုတစ်ခုအဖြစ် { $term_8 } ဖတ်မှုတစ်ခုကို ခေါ်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }bearer တိုကင် ချိတ်ဆက်မှုကို အမည်ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 } ချိတ်ဆက်မှုကို ချိတ်ဆက်ပရိုဂရမ် ID ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }{ $flag_18 } နှင့်အတူ၊ ID တစ်ခုတွင် ခွင့်ပြုချက် အများအပြားရှိလျှင် တစ်ခုရွေးသည်{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }ခေါ်မည့် ကိရိယာ{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }ကိရိယာ၏ ပေးသွင်းတန်ဖိုးများကို { $term } object ဖြင့် ပေးသည်{ $line_break }
+journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }ပေါ့တ် မဖွင့်ဘဲ ချိတ်ဆက်မှုတစ်ခုအဖြစ် { $term_8 } ဖတ်မှုတစ်ခုကို ခေါ်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }bearer တိုကင် ချိတ်ဆက်မှုကို အမည်ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 } ချိတ်ဆက်မှုကို ချိတ်ဆက်ပရိုဂရမ် ID ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }{ $flag_18 } နှင့်အတူ၊ ID တစ်ခုတွင် ခွင့်ပြုချက် အများအပြားရှိလျှင် တစ်ခုရွေးသည်{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }ခေါ်မည့် ကိရိယာ{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }ကိရိယာ၏ ပေးသွင်းတန်ဖိုးများကို { $term } object ဖြင့် ပေးသည်{ $line_break }
 
 journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } ချိတ်ဆက်ရာကို လုပ်ဆောင်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
@@ -1858,9 +1858,9 @@ journal.cli.host.mcp.status.capability.error = capability: အမှား
 
 journal.cli.host.mcp.status.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } ချိတ်ဆက်ရာ အခြေအနေကို ပြပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
-journal.cli.host.mcp.status.lan.disabled = lan door: ပေါက် { $port } တွင် ပိတ်ထားသည်။
+journal.cli.host.mcp.status.lan.disabled = lan door: ပေါ့တ် { $port } တွင် ပိတ်ထားသည်။
 
-journal.cli.host.mcp.status.lan.enabled = lan door: ပေါက် { $port } တွင် ဖွင့်ထားသည်။
+journal.cli.host.mcp.status.lan.enabled = lan door: ပေါ့တ် { $port } တွင် ဖွင့်ထားသည်။
 
 journal.cli.host.mcp.status.local.disabled = local door: { $resource } တွင် မဖွင့်ထားပါ။
 
@@ -1924,7 +1924,7 @@ journal.cli.host.open.mint.response.from.could.not.be = ဂျာနယ်မှ
 
 journal.cli.host.open.run.browser.could.not.be.opened = ဤနေရာတွင် ဘရောက်ဇာ ဖွင့်၍မရပါ။ { $literal_1 } ဖြင့် ဤကွန်မန်းကို ပြန်လုပ်ဆောင်ပြီး ထွက်လာသည့် လင့်ခ်ကို တစ်မိနစ်အတွင်း ဖွင့်ပါ။
 
-journal.cli.host.open.run.open.it.from.another.computer = အခြား ကွန်ပျူတာမှ ဖွင့်ရန် ဂျာနယ်၏ ပေါက်များကို { $literal_1 } ဖြင့် ဦးစွာ လွှဲပို့ပြီး ထိုတာမီနယ်ကို ဖွင့်ထားပါ။
+journal.cli.host.open.run.open.it.from.another.computer = အခြား ကွန်ပျူတာမှ ဖွင့်ရန် ဂျာနယ်၏ ပေါ့တ်များကို { $literal_1 } ဖြင့် ဦးစွာ လွှဲပို့ပြီး ထိုတာမီနယ်ကို ဖွင့်ထားပါ။
 
 journal.cli.host.open.run.open.url.path = ဂျာနယ်ကို ဖွင့်ရန် { $url }{ $path }
 
@@ -2128,11 +2128,11 @@ journal.cli.host.sense.service.sense.service.failed = sense ဝန်ဆော�
 
 journal.cli.host.sense.usage = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
 
-journal.cli.host.service.argument.port = အမှား။ ပေးသွင်းတန်ဖိုး '{ $text }' ကို မမျှော်လင့်ထားပါ။ ပေါက်နံပါတ်ကို { $flag } { $port } ဖြင့် ပေးပါ။
+journal.cli.host.service.argument.port = အမှား။ ပေးသွင်းတန်ဖိုး '{ $text }' ကို မမျှော်လင့်ထားပါ။ ပေါ့တ်ကို { $flag } { $port } ဖြင့် ပေးပါ။
 
-journal.cli.host.service.argument.range = အမှား။ ပေးသွင်းတန်ဖိုး '{ $text }' ကို မမျှော်လင့်ထားပါ။ 1 မှ 65535 အတွင်း ပေါက်နံပါတ်ကို { $flag } { $argument } ဖြင့် ပေးပါ။
+journal.cli.host.service.argument.range = အမှား။ ပေးသွင်းတန်ဖိုး '{ $text }' ကို မမျှော်လင့်ထားပါ။ 1 မှ 65535 အတွင်း ပေါ့တ်ကို { $flag } { $argument } ဖြင့် ပေးပါ။
 
-journal.cli.host.service.argument.unexpected = အမှား။ ပေးသွင်းတန်ဖိုး '{ $text }' ကို မမျှော်လင့်ထားပါ။ ပေါက်နံပါတ်ကို { $flag } { $argument } ဖြင့် ပေးပါ။
+journal.cli.host.service.argument.unexpected = အမှား။ ပေးသွင်းတန်ဖိုး '{ $text }' ကို မမျှော်လင့်ထားပါ။ ပေါ့တ်ကို { $flag } { $argument } ဖြင့် ပေးပါ။
 
 journal.cli.host.service.conflicting.absent.systemd.state = { $systemd } မရှိဟု ပြသော အခြေအနေ အချင်းချင်း မကိုက်ပါ။
 
@@ -2282,7 +2282,7 @@ journal.cli.host.service.open.your.journal.solstone.journal.open = ဂျာန�
 
 journal.cli.host.service.parse.stale.launchd.unit = ဟောင်းနေသော { $launchd } ယူနစ်ကို ခွဲဖတ်ခြင်း။ { $error }
 
-journal.cli.host.service.port.invalid = အမှား။ ပေါက်နံပါတ် '{ $value }' မမှန်ပါ။
+journal.cli.host.service.port.invalid = အမှား။ ပေါ့တ် '{ $value }' မမှန်ပါ။
 
 journal.cli.host.service.preserved.service.unit = ဝန်ဆောင်မှု ယူနစ် { $path } ကို မပြောင်းဘဲ ထားခဲ့သည်။
 
@@ -2484,7 +2484,7 @@ journal.cli.host.service.service.path.is.not.utf = ဝန်ဆောင်မ�
 
 journal.cli.host.service.service.registration.has.no.matching.managed.file = ဝန်ဆောင်မှု မှတ်ပုံတင်ချက်နှင့် ကိုက်ညီသော စီမံထားသည့်ဖိုင် မရှိပါ။
 
-journal.cli.host.service.service.registration.has.no.valid.port = ဝန်ဆောင်မှု မှတ်ပုံတင်ချက်တွင် မှန်ကန်သော ပေါက်နံပါတ် မရှိပါ။
+journal.cli.host.service.service.registration.has.no.valid.port = ဝန်ဆောင်မှု မှတ်ပုံတင်ချက်တွင် မှန်ကန်သော ပေါ့တ် မရှိပါ။
 
 journal.cli.host.service.service.restarted = ဝန်ဆောင်မှု ပြန်စပြီး
 
@@ -2606,7 +2606,7 @@ journal.cli.host.spl.service.spl.service.failed = spl ဝန်ဆောင်�
 
 journal.cli.host.spl.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }ဂျာနယ် စနစ်ကျန်းမာရေးကို စစ်ဆေးပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ပေါက်နံပါတ် (0 = လွတ်သော ပေါက်ကို အလိုအလျောက် ရွေးသည်){ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }သန်းခေါင်ယံ နေ့စဉ် စီမံခြင်းကို ပိတ်သည်{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 } ဆာဗာကို မစတင်ပါ ({ $line_break }{ $spaces_21 }အမှားရှာရန် ကိုယ်တိုင် စတင်ပါ){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }သီးသန့် ကွန်ရက် ရီလေးကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }{ $term } ဝဘ်အက်ပ်ကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }အချိန်ဇယားစနစ်ကို မပြင်ဆင်ပါ၊ မလုပ်ဆောင်ပါ{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }တိုက်ရိုက် အထက်ပရိုဆက်စ် ဆက်လည်ပတ်နေရမည်{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }ပုံမှန် ရှာဖွေသတ်မှတ်သည့် ဂျာနယ်နေရာအစား{ $line_break }{ $spaces_21 }ဤလမ်းကြောင်းကို ဂျာနယ် အမြစ်နေရာအဖြစ် သုံးသည်{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }တွဲချိတ်ထားသော စက်များအတွက် ပေါက်နံပါတ် (မူလ 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }အသေးစိတ် ရလဒ်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ $line_break }
+journal.cli.host.start.help = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }ဂျာနယ် စနစ်ကျန်းမာရေးကို စစ်ဆေးပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ပေါ့တ် (0 = လွတ်သော ပေါ့တ်ကို အလိုအလျောက် ရွေးသည်){ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }သန်းခေါင်ယံ နေ့စဉ် စီမံခြင်းကို ပိတ်သည်{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 } ဆာဗာကို မစတင်ပါ ({ $line_break }{ $spaces_21 }အမှားရှာရန် ကိုယ်တိုင် စတင်ပါ){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }သီးသန့် ကွန်ရက် ရီလေးကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }{ $term } ဝဘ်အက်ပ်ကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }အချိန်ဇယားစနစ်ကို မပြင်ဆင်ပါ၊ မလုပ်ဆောင်ပါ{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }တိုက်ရိုက် အထက်ပရိုဆက်စ် ဆက်လည်ပတ်နေရမည်{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }ပုံမှန် ရှာဖွေသတ်မှတ်သည့် ဂျာနယ်နေရာအစား{ $line_break }{ $spaces_21 }ဤလမ်းကြောင်းကို ဂျာနယ် အမြစ်နေရာအဖြစ် သုံးသည်{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }တွဲချိတ်ထားသော စက်များအတွက် ပေါ့တ် (မူလ 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }အသေးစိတ် ရလဒ်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ $line_break }
 
 journal.cli.host.start.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
@@ -2632,13 +2632,13 @@ journal.cli.host.supervisor.binding.saved.binding = သိမ်းထားသ�
 
 journal.cli.host.supervisor.binding.unreadable = သိမ်းထားသော ထည့်သွင်းမှု တွဲချိတ်သတ်မှတ်ချက်ကို မတင်နိုင်ပါ။
 
-journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }ဂျာနယ် စနစ်ကျန်းမာရေးကို စစ်ဆေးပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ပေါက်နံပါတ် (0 = လွတ်သော ပေါက်ကို အလိုအလျောက် ရွေးသည်){ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }သန်းခေါင်ယံ နေ့စဉ် စီမံခြင်းကို ပိတ်သည်{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 } ဆာဗာကို မစတင်ပါ ({ $line_break }{ $spaces_21 }အမှားရှာရန် ကိုယ်တိုင် စတင်ပါ){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }သီးသန့် ကွန်ရက် ရီလေးကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }{ $term } ဝဘ်အက်ပ်ကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }အချိန်ဇယားစနစ်ကို မပြင်ဆင်ပါ၊ မလုပ်ဆောင်ပါ{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }ပုံမှန် ရှာဖွေသတ်မှတ်သည့် ဂျာနယ်နေရာအစား{ $line_break }{ $spaces_21 }ဤလမ်းကြောင်းကို ဂျာနယ် အမြစ်နေရာအဖြစ် သုံးသည်{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }တွဲချိတ်ထားသော စက်များအတွက် ပေါက်နံပါတ် (မူလ 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }အသေးစိတ် ရလဒ်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ $line_break }
+journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }ဂျာနယ် စနစ်ကျန်းမာရေးကို စစ်ဆေးပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term } ပေါ့တ် (0 = လွတ်သော ပေါ့တ်ကို အလိုအလျောက် ရွေးသည်){ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }သန်းခေါင်ယံ နေ့စဉ် စီမံခြင်းကို ပိတ်သည်{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 } ဆာဗာကို မစတင်ပါ ({ $line_break }{ $spaces_21 }အမှားရှာရန် ကိုယ်တိုင် စတင်ပါ){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }သီးသန့် ကွန်ရက် ရီလေးကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }{ $term } ဝဘ်အက်ပ်ကို မစတင်ပါ{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }အချိန်ဇယားစနစ်ကို မပြင်ဆင်ပါ၊ မလုပ်ဆောင်ပါ{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }ပုံမှန် ရှာဖွေသတ်မှတ်သည့် ဂျာနယ်နေရာအစား{ $line_break }{ $spaces_21 }ဤလမ်းကြောင်းကို ဂျာနယ် အမြစ်နေရာအဖြစ် သုံးသည်{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }တွဲချိတ်ထားသော စက်များအတွက် ပေါ့တ် (မူလ 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }အသေးစိတ် ရလဒ်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ $line_break }
 
 journal.cli.host.supervisor.journal.program.folder = ပြန်ထည့်သွင်းခြင်း သို့မဟုတ် ဖြုတ်ခြင်းက ဤပရိုဂရမ် ဖိုင်လမ်းညွှန်ကို ဖယ်ရှားသည်။ ဂျာနယ်အတွက် ဖိုင်လမ်းညွှန် အပြင်ဘက်ရှိ နေရာကို ရွေးပါ။ ဂျာနယ်က ထိုနေရာတွင် ရှိပြီးသားဆိုလျှင် ဂျာနယ်အက်ပ်မှ ထွက်ပါ။ ကနဦး စီစဉ်သတ်မှတ်မှု ပြီးခဲ့လျှင် `{ $stop }`၊ ထို့နောက် `{ $uninstall }` ကို လုပ်ဆောင်ပြီး အောင်မြင်သည်အထိ စောင့်ပါ။ ပြန်မထည့်သွင်းမီ သို့မဟုတ် မဖြုတ်မီ ဂျာနယ် ဖိုင်လမ်းညွှန်တစ်ခုလုံးကို ပရိုဂရမ် ဖိုင်လမ်းညွှန် အပြင်ဘက်သို့ ရွှေ့ပါ။ ထို့နောက် { $path } အစား နေရာအသစ်ကို ထည့်ပြီး `{ $setup }` ဖြင့် ရွေးပါ။
 
 journal.cli.host.supervisor.journal.token.mismatch = ဤထည့်သွင်းမှုကို အတည်ပြု၍မရပါ။{ $line_break }စစ်ရန် `{ $setup }` ကို လုပ်ဆောင်ပါ။ ကနဦး စီစဉ်သတ်မှတ်မှု အောင်မြင်စွာ ပြီးလျှင် ထပ်စမ်းပါ။{ $line_break }details: သိမ်းထားသည့် ထည့်သွင်းမှု တွဲချိတ်သတ်မှတ်ချက်က အခြားဂျာနယ်အတွက် ဖြစ်သည်။
 
-journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } သည် ဆာဗာ စတင်သည့် ကွန်မန်း ဖြစ်သည် (ပေါက်နံပါတ် လက်ခံသည်)။ စတင်ခြင်းနှင့် ရပ်ခြင်းအတွက် { $service_verb } ကို သုံးပါ။ { $requested } ကို သုံးရန် ရည်ရွယ်ပါသလား။
+journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } သည် ဆာဗာ စတင်သည့် ကွန်မန်း ဖြစ်သည် (ပေါ့တ် လက်ခံသည်)။ စတင်ခြင်းနှင့် ရပ်ခြင်းအတွက် { $service_verb } ကို သုံးပါ။ { $requested } ကို သုံးရန် ရည်ရွယ်ပါသလား။
 
 journal.cli.host.supervisor.recovery.closing = ဤစတင်မှု ဆက်မလုပ်နိုင်ပါ။{ $line_break }{ $line_break }ယခင် လုပ်ဆောင်မှု ပိတ်နေဆဲ ဖြစ်သည်။ ခဏစောင့်ပြီး ထပ်စမ်းပါ။{ $line_break }{ $line_break }အမှတ်တရများကို မပြောင်းပါ။{ $line_break }
 
@@ -2662,7 +2662,7 @@ journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_2
 
 journal.cli.host.supervisor.your.journal.can.t.start.because.another.account.on.this = ဤကွန်ပျူတာရှိ အခြားအကောင့်တစ်ခုက ၎င်း၏ ဂျာနယ်ကို လည်ပတ်နေသဖြင့် ဂျာနယ် စတင်၍မရပါ။ ကွန်ပျူတာတွင် တစ်ချိန်တည်း ဂျာနယ်တစ်ခုသာ လည်ပတ်နိုင်သဖြင့် ထိုအကောင့်က ဂျာနယ် ရပ်လိုက်လျှင် သို့မဟုတ် အကောင့်မှ ထွက်လိုက်လျှင် စတင်နိုင်သည်။
 
-journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = ဤကွန်ပျူတာရှိ ပေါက် { $port } ကို သုံးနေပြီးဖြစ်၍ ဂျာနယ် စတင်၍မရပါ။ အများအားဖြင့် အခြားအကောင့်အောက်တွင် လည်ပတ်နေသော ဂျာနယ်က သုံးနေသည်။ ဤကွန်ပျူတာတွင် တစ်ချိန်တည်း ဂျာနယ်တစ်ခုသာ လည်ပတ်နိုင်သည်။
+journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = ဤကွန်ပျူတာရှိ ပေါ့တ် { $port } ကို သုံးနေပြီးဖြစ်၍ ဂျာနယ် စတင်၍မရပါ။ အများအားဖြင့် အခြားအကောင့်အောက်တွင် လည်ပတ်နေသော ဂျာနယ်က သုံးနေသည်။ ဤကွန်ပျူတာတွင် တစ်ချိန်တည်း ဂျာနယ်တစ်ခုသာ လည်ပတ်နိုင်သည်။
 
 journal.cli.host.thinking.chatgpt.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } လက်မှတ်ထိုးဝင်ခြင်း၊ တိုကင်များနှင့် မော်ဒယ် ကတ်တလောက်ကို စီမံပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_14 }ဘရောက်ဇာ { $term_9 } ဖြင့် { $term } သို့ ဝင်ရောက်သည်{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_13 }{ $term } မှ ထွက်ပြီး အသုံးပြုနေသော အထောက်အထားများကို ရုပ်သိမ်းသည်{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_15 }လက်ရှိ { $term } အထောက်အထား အခြေအနေကို ပြသည်{ $line_break }{ $spaces_4 }{ $subcommand_14 }{ $spaces_15 }ရနိုင်သော { $term } မော်ဒယ်များကို စာရင်းပြသည်{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
@@ -2758,7 +2758,7 @@ journal.cli.host.warm.repair.development = { $space_2 }repair: သတ်မှ�
 
 journal.cli.host.warm.repair.execution = { $space_2 }repair: ဖော်ပြထားသော စက်ပေါ် လုပ်ဆောင်မှုအမှားကို ပြင်ပါ။ လိုအပ်လျှင် သက်ဆိုင်ရာ စက်သုံးကိရိယာကို ပြန်ထည့်သွင်းပါ။
 
-journal.cli.host.warm.repair.missing = { $space_2 }repair: ဤပတ်ဝန်းကျင်ကို ဖန်တီးခဲ့သည့် ထည့်သွင်းပရိုဂရမ် အမျိုးအစားဖြင့် သက်ဆိုင်ရာ စက်သုံးကိရိယာကို ပြန်ထည့်သွင်း သို့မဟုတ် အပ်ဒိတ်လုပ်ပါ။
+journal.cli.host.warm.repair.missing = { $space_2 }repair: ဤပတ်ဝန်းကျင်ကို ဖန်တီးခဲ့သည့် ထည့်သွင်းရေးပရိုဂရမ် အမျိုးအစားဖြင့် သက်ဆိုင်ရာ စက်သုံးကိရိယာကို ပြန်ထည့်သွင်း သို့မဟုတ် အပ်ဒိတ်လုပ်ပါ။
 
 journal.cli.host.warm.repair.platform = { $space_2 }repair: ဤပလက်ဖောင်းတွင် ပြုပြင်ရန် မလိုပါ။
 
@@ -2832,7 +2832,7 @@ journal.cli.host.windows.service.could.not.write.update.intent.record = အပ�
 
 journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = direct-worker ရပ်ရန် တောင်းဆိုချက်။ { $termination }၊ direct-worker စစ်ဆေးတွေ့ရှိချက်။ { $observed }
 
-journal.cli.host.windows.service.error.invalid.port = အမှား။ ပေါက်နံပါတ် '{ $port }' မမှန်ပါ။
+journal.cli.host.windows.service.error.invalid.port = အမှား။ ပေါ့တ် '{ $port }' မမှန်ပါ။
 
 journal.cli.host.windows.service.installation.identity.census.is.unreadable = ထည့်သွင်းမှု အထောက်အထား စာရင်းကို ဖတ်၍မရပါ။
 

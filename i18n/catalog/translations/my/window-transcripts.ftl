@@ -1580,7 +1580,7 @@ journal.window.speakers.attribution.attribution.response.detail.pick.a.sentence.
 
 journal.window.speakers.attribution.attribution.response.detail.regex.input.was.not.a.string = regex သို့ ထည့်ပေးသည့် တန်ဖိုးသည် စာသား မဟုတ်ပါ
 
-journal.window.speakers.attribution.attribution.response.detail.request.body.must.be.a.json = တောင်းဆိုချက်၏ ကိုယ်ထည်သည် JSON အရာဝတ္ထု ဖြစ်ရမည်
+journal.window.speakers.attribution.attribution.response.detail.request.body.must.be.a.json = တောင်းဆိုချက်၏ ကိုယ်ထည်သည် JSON object ဖြစ်ရမည်
 
 journal.window.speakers.attribution.attribution.response.detail.sentence.embedding.not.found = စာကြောင်း၏ embedding မတွေ့ပါ
 
@@ -2283,7 +2283,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.s
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = ဂျာနယ်ပိုင်ရှင် အသံကို ဖန်တီး၍မရပါ
 
-journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.be.a.json = တောင်းဆိုချက်၏ ကိုယ်ထည်သည် JSON အရာဝတ္ထု ဖြစ်ရမည်
+journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.be.a.json = တောင်းဆိုချက်၏ ကိုယ်ထည်သည် JSON object ဖြစ်ရမည်
 
 journal.window.speakers.owner.write.owner.voice.error.detail.sample.hash.verification.failed = နမူနာ၏ hash ကို အတည်ပြု၍မရပါ
 

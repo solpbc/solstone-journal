@@ -10,7 +10,7 @@ journal.cli.backup.config.hosted.read = ဝန်ဆောင်မှုပေ�
 
 journal.cli.backup.config.hosted.write = ဝန်ဆောင်မှုပေါ်တွင် အရန်သိမ်းရန် ချိတ်ဆက်ထားမှုကို သိမ်း၍မရပါ။
 
-journal.cli.backup.config.invalid.destination.shape = အရန်သိမ်းရာနေရာသည် { $JSON } အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.backup.config.invalid.destination.shape = အရန်သိမ်းရာနေရာသည် { $JSON } object ဖြစ်ရမည်
 
 journal.cli.backup.config.invalid.mode = အရန်သိမ်းမုဒ်သည် { $byo } သို့မဟုတ် { $operated } ဖြစ်ရမည်
 
@@ -112,7 +112,7 @@ journal.cli.backup.input.json = { $stdin_stream } မှရသည့် { $json_
 
 journal.cli.backup.input.limit = { $stdin_stream } တောင်းဆိုချက်က { $json_format } အဝင်ကန့်သတ်ချက်ကို ကျော်နေသည်။
 
-journal.cli.backup.input.object = { $stdin_stream } မှ { $json_format } အော့ဘ်ဂျက်တစ်ခု လိုသည်။
+journal.cli.backup.input.object = { $stdin_stream } မှ { $json_format } object တစ်ခု လိုသည်။
 
 journal.cli.backup.offload.media.byte.overflow = မီဒီယာ ဘိုက်စုစုပေါင်းက ကန့်သတ်ချက် ကျော်နေသည်
 
@@ -168,7 +168,7 @@ journal.cli.backup.offload.restore.reason.segment.identity = ဂျာနယ်�
 
 journal.cli.backup.offload.restore.reason.segment.missing = ဤဖိုင်များ ထားရမည့် ဂျာနယ်နေရာသည် ဤကွန်ပျူတာတွင် မရှိတော့ပါ
 
-journal.cli.backup.offload.restore.reason.stream.marker.failed = ဖိုင်များ ပြန်ယူပြီးဖြစ်သော်လည်း နောက်ဆက်တွဲ ဂျာနယ်မှတ်တမ်းများကို မွမ်းမံ၍မရပါ
+journal.cli.backup.offload.restore.reason.stream.marker.failed = ဖိုင်များ ပြန်ယူပြီးဖြစ်သော်လည်း နောက်ဆက်တွဲ ဂျာနယ်မှတ်တမ်းများကို အပ်ဒိတ်လုပ်၍မရပါ
 
 journal.cli.backup.offload.restore.reason.timeout = ကြာလွန်းသဖြင့် ရပ်သွားသည်
 
@@ -824,7 +824,7 @@ journal.cli.importer.body.facet.ask.existing = ကိုယ်လက်လေ့
 
 journal.cli.importer.body.facet.ask.make.body = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် ခန္ဓာကိုယ်ကဏ္ဍ ဖန်တီးမည်လား။
 
-journal.cli.importer.body.facet.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍ အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် အသံပြန်ဖွင့်မည်လား။
+journal.cli.importer.body.facet.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍကို ရပ်နားထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် ပြန်ဖွင့်မည်လား။
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] ခွင့်ပြုပါက လုပ်ဆောင်ချက်စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက် အများဆုံး { $count } ခုကို { $from } မှ ရွှေ့နိုင်သည်။
@@ -968,7 +968,7 @@ journal.cli.importer.embedded.body.refusal = Apple Health မှ ထုတ်ယ
 
 journal.cli.importer.error.apple.inspect = Apple Health ထုတ်ယူဖိုင်ကို စစ်၍မရပါ။ မှန်ကန်သည့် ထုတ်ယူဖိုင်ဖြင့် ထပ်စမ်းပါ
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" သည် အသံမပိတ်ထားသော ကဏ္ဍတစ်ခု မဟုတ်သဖြင့် ဘာမှ မထည့်သွင်းခဲ့ပါ။ အသံမပိတ်ထားသော ကဏ္ဍများ: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" သည် ရပ်မနားထားသော ကဏ္ဍတစ်ခု မဟုတ်သဖြင့် ဘာမှ မထည့်သွင်းခဲ့ပါ။ ရပ်မနားထားသော ကဏ္ဍများ: { $enabled }
 
 journal.cli.importer.error.facet.scope = --facet သည် အသံဖိုင်၊ ရိုးရိုးစာသားဖိုင် သို့မဟုတ် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းမှုအတွက်သာ ဖြစ်သဖြင့် ဘာမှ မထည့်သွင်းခဲ့ပါ။ ဤအရာကို ၎င်းမပါဘဲ ထည့်သွင်းပါ
 
@@ -1036,7 +1036,7 @@ journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             ဂျ�
 
 journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ဤအသံဖိုင်၊ စာသားဖိုင် သို့မဟုတ် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဂျာနယ်က ရွေးပေးမည့်အစား
 
-journal.cli.importer.help.opt.facet.line2 = { $indent }FACET (အသံမပိတ်ထားသည့် ကဏ္ဍတစ်ခု) အောက်တွင် ထည့်ပါ
+journal.cli.importer.help.opt.facet.line2 = { $indent }FACET (ရပ်မနားထားသည့် ကဏ္ဍတစ်ခု) အောက်တွင် ထည့်ပါ
 
 journal.cli.importer.help.opt.facet.line3 = { $indent }(ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းရာတွင် မှတ်ထားသည့် ကဏ္ဍ သို့မဟုတ် မည်သည့်ကဏ္ဍမှ မသုံးပါ)
 
@@ -1044,9 +1044,9 @@ journal.cli.importer.help.opt.force = { $indent }--force               ထပ်
 
 journal.cli.importer.help.opt.help = { $indent }-h, --help            ဤအကူအညီစာကို ပြပြီး ထွက်မည်
 
-journal.cli.importer.help.opt.json.line1 = { $indent }--json                ရလဒ်များကို JSON ဖြင့် ထုတ်ပါ။ အသံမှတ်တမ်းစု သိမ်းရာတွင် တိုးတက်မှု အော့ဘ်ဂျက်များ
+journal.cli.importer.help.opt.json.line1 = { $indent }--json                ရလဒ်များကို JSON ဖြင့် ထုတ်ပါ။ အသံမှတ်တမ်းစု သိမ်းရာတွင် တိုးတက်မှု objectများ
 
-journal.cli.importer.help.opt.json.line2 = { $indent }နှင့် နောက်ဆုံးရလဒ်ကို တစ်ကြောင်းလျှင် JSON အော့ဘ်ဂျက် တစ်ခုစီ ထုတ်မည်။
+journal.cli.importer.help.opt.json.line2 = { $indent }နှင့် နောက်ဆုံးရလဒ်ကို တစ်ကြောင်းလျှင် JSON object တစ်ခုစီ ထုတ်မည်။
 
 journal.cli.importer.help.opt.limit = { $indent }--limit LIMIT         စာရင်းပြမည့် ထဲပါဖိုင် အများဆုံး (ပုံမှန် 100၊ အများဆုံး 1000)
 
@@ -1124,7 +1124,7 @@ journal.cli.importer.oura.app.prompt.step3 = { $indent }3. အက်ပ်၏ cl
 
 journal.cli.importer.oura.connect.failed.browser = ဤနေရာတွင် ဘရောက်ဇာကို ဖွင့်၍မရပါ။ အဝေးမှ ဆက်ရှင်ကို မသုံးဘဲ ဂျာနယ်ရှိ ကွန်ပျူတာတွင် ဤကွန်မန်းကို ခေါ်သုံးပါ။
 
-journal.cli.importer.oura.connect.failed.callback = Oura လက်မှတ်ထိုးဝင်မှုက ဤကွန်ပျူတာ၏ ပို့တ် 8765 သို့ ပြန်လာသည်။ ထိုပို့တ်ကို အခြားအရာတစ်ခုက သုံးနေသည်။ ၎င်းကို ပိတ်ပြီး ထပ်ခေါ်သုံးပါ။
+journal.cli.importer.oura.connect.failed.callback = Oura လက်မှတ်ထိုးဝင်မှုက ဤကွန်ပျူတာ၏ ပေါ့တ် 8765 သို့ ပြန်လာသည်။ ထိုပေါ့တ်ကို အခြားအရာတစ်ခုက သုံးနေသည်။ ၎င်းကို ပိတ်ပြီး ထပ်ခေါ်သုံးပါ။
 
 journal.cli.importer.oura.connect.failed.declined = Oura မချိတ်ဆက်ခဲ့သဖြင့် ဘာမှ မသိမ်းထားပါ။
 
@@ -1634,7 +1634,7 @@ journal.cli.setup.plan.mode = { $indent }မုဒ်: { $mode }
 
 journal.cli.setup.plan.model.download.default = { $indent }မော်ဒယ် ဒေါင်းလုဒ်: ကနဦး စီစဉ်သတ်မှတ်မှု အချိန်ကန့်သတ်ချက် မရှိပါ (မူလသတ်မှတ်ချက်)
 
-journal.cli.setup.plan.port = { $indent }ပို့တ်: { $value } ({ $source })
+journal.cli.setup.plan.port = { $indent }ပေါ့တ်: { $value } ({ $source })
 
 journal.cli.setup.plan.service = ဂျာနယ် ဝန်ဆောင်မှုကို ထည့်သွင်းပြီး စတင်မည်
 
@@ -1686,9 +1686,9 @@ journal.cli.think.activity.malformed = ကဏ္ဍသတ်မှတ်ချ�
 
 journal.cli.think.activity.missing = လက်ခံမည့် ကဏ္ဍ မရှိပါ။ ၎င်း၏ သတ်မှတ်ချက်ကို ပြန်ယူပြီး { $reactivate_flag } ဖြင့် ထပ်စမ်းပါ။ သို့မဟုတ် မူရင်းအပိုင်းကို အမျိုးအစား ပြန်ခွဲပါ။
 
-journal.cli.think.activity.muted.blocked = လက်ခံမည့် ကဏ္ဍကို အသံပိတ်ထားသည်။ အသံပြန်ဖွင့်ပြီး ပိတ်ဆို့ထားသည့် လုပ်ဆောင်ချက်ကို { $reactivate_flag } ဖြင့် ထပ်စမ်းပါ။
+journal.cli.think.activity.muted.blocked = လက်ခံမည့် ကဏ္ဍကို ရပ်နားထားသည်။ ပြန်ဖွင့်ပြီး ပိတ်ဆို့ထားသည့် လုပ်ဆောင်ချက်ကို { $reactivate_flag } ဖြင့် ထပ်စမ်းပါ။
 
-journal.cli.think.activity.muted.retry = လက်ခံမည့် ကဏ္ဍကို အသံပိတ်ထားသည်။ မပြီးသေးသော လုပ်ဆောင်ချက်ကို ဆက်လုပ်ရန် အသံပြန်ဖွင့်ပါ။
+journal.cli.think.activity.muted.retry = လက်ခံမည့် ကဏ္ဍကို ရပ်နားထားသည်။ မပြီးသေးသော လုပ်ဆောင်ချက်ကို ဆက်လုပ်ရန် ပြန်ဖွင့်ပါ။
 
 journal.cli.think.activity.owner.field.held = လုပ်ဆောင်ချက်ရလဒ်ကို ပိုင်ရှင်က ဆိုင်းထားသည်
 
@@ -1708,7 +1708,7 @@ journal.cli.think.activity.retry.identity = လုပ်ဆောင်ချက
 
 journal.cli.think.activity.retry.kind = လုပ်ဆောင်ချက်ဆိုင်ရာ အလုပ် မဟုတ်ပါ
 
-journal.cli.think.activity.retry.muted = လုပ်ဆောင်ချက်၏ ကဏ္ဍကို အသံပိတ်ထားသည်
+journal.cli.think.activity.retry.muted = လုပ်ဆောင်ချက်၏ ကဏ္ဍကို ရပ်နားထားသည်
 
 journal.cli.think.activity.routing = သတ်မှတ်ချက် ပြင်ပြီး ဤမူရင်းအပိုင်းကို ပြန်လုပ်ဆောင်ပါ။
 
@@ -2086,7 +2086,7 @@ journal.cli.think.retry.raw.handler.missing = စက်စနစ်သုံး 
 
 journal.cli.think.retry.raw.header.incomplete = စက်စနစ်သုံး လုပ်ဆောင်မှု ခေါင်းစီး မပြည့်စုံပါ
 
-journal.cli.think.retry.raw.header.kind = စက်စနစ်သုံး လုပ်ဆောင်မှု ခေါင်းစီးသည် အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.think.retry.raw.header.kind = စက်စနစ်သုံး လုပ်ဆောင်မှု ခေါင်းစီးသည် object မဟုတ်ပါ
 
 journal.cli.think.retry.raw.kind = စက်စနစ်သုံးဖြင့် ဆန်းစစ်မှု မဟုတ်ပါ
 
@@ -2476,15 +2476,15 @@ journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.start = 
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.word = စကားလုံး ထည့်သွင်းချက်တစ်ခုတွင် `word` မပါပါ
 
-journal.cli.transcribe.error.confidential.word.a.word.entry.was.not.an.object = စကားလုံး ထည့်သွင်းချက်တစ်ခုမှာ အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.transcribe.error.confidential.word.a.word.entry.was.not.an.object = စကားလုံး ထည့်သွင်းချက်တစ်ခုမှာ object မဟုတ်ပါ
 
 journal.cli.transcribe.error.confidential.word.contract = ဝန်ဆောင်မှုပေါ်တွင် ထားရှိသည့် { $code_stt } အဖြေက အသေးစိတ် { $code_json } ပုံစံ သတ်မှတ်ချက်ကို မလိုက်နာပါ: { $detail }
 
-journal.cli.transcribe.error.confidential.word.response.had.no.words.array = အဖြေတွင် စကားလုံး အစီအစဉ်စု မပါပါ
+journal.cli.transcribe.error.confidential.word.response.had.no.words.array = အဖြေတွင် words array မပါပါ
 
 journal.cli.transcribe.error.confidential.word.response.had.text.but.no.word.timings = အဖြေတွင် စာသားပါသော်လည်း စကားလုံးအချိန်များ မပါပါ
 
-journal.cli.transcribe.error.confidential.word.response.was.not.an.object = အဖြေမှာ အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.transcribe.error.confidential.word.response.was.not.an.object = အဖြေမှာ object မဟုတ်ပါ
 
 journal.cli.transcribe.error.confidential.word.response.was.not.json = အဖြေမှာ { $code_json } မဟုတ်ပါ
 
@@ -2492,7 +2492,7 @@ journal.cli.transcribe.error.confidential.word.word.key.was.not.a.finite.number.
 
 journal.cli.transcribe.error.coreml.failure = { $code_parakeet } { $code_coreml } { $reason }: { $detail }
 
-journal.cli.transcribe.error.coreml.helper.json.was.not.an.object = အကူပရိုဂရမ်၏ { $code_json } မှာ အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.transcribe.error.coreml.helper.json.was.not.an.object = အကူပရိုဂရမ်၏ { $code_json } မှာ object မဟုတ်ပါ
 
 journal.cli.transcribe.error.coreml.helper.response.has.invalid.key = အကူပရိုဂရမ် အဖြေတွင် { $key } မမှန်ပါ
 
@@ -2504,7 +2504,7 @@ journal.cli.transcribe.error.coreml.helper.returned.transcript.text.without.toke
 
 journal.cli.transcribe.error.coreml.helper.token.timings.collapsed.to.no.words = အကူပရိုဂရမ်၏ စကားလုံးအစိတ်အပိုင်း အချိန်များကို စုပြီးနောက် စကားလုံး တစ်လုံးမျှ မရပါ
 
-journal.cli.transcribe.error.coreml.helper.version.json.was.not.an.object = အကူပရိုဂရမ် ဗားရှင်း၏ { $code_json } မှာ အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.transcribe.error.coreml.helper.version.json.was.not.an.object = အကူပရိုဂရမ် ဗားရှင်း၏ { $code_json } မှာ object မဟုတ်ပါ
 
 journal.cli.transcribe.error.coreml.helper.version.response.missing.field = အကူပရိုဂရမ် ဗားရှင်းအဖြေတွင် { $field } မပါပါ
 
@@ -2530,7 +2530,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = 
 
 journal.cli.transcribe.error.coreml.publication.busy = ရလဒ်ထုတ်ရန် { $code_parakeet } { $code_coreml } သော့ကို သုံးနေဆဲ ဖြစ်သည်
 
-journal.cli.transcribe.error.coreml.token.timing.must.be.an.object = စကားလုံးအစိတ်အပိုင်း အချိန်သည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.coreml.token.timing.must.be.an.object = စကားလုံးအစိတ်အပိုင်း အချိန်သည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = စက်သည် ဤထဲမှ တစ်ခုဖြစ်ရမည်: { $code_auto_cpu }
 
@@ -2548,7 +2548,7 @@ journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = အဖ�
 
 journal.cli.transcribe.error.cpp.response.json.was.invalid.error = အဖြေ၏ { $code_json } မမှန်ပါ: { $error }
 
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = အဖြေ၏ { $code_json } မှာ အော့ဘ်ဂျက် မဟုတ်ပါ
+journal.cli.transcribe.error.cpp.response.json.was.not.an.object = အဖြေ၏ { $code_json } မှာ object မဟုတ်ပါ
 
 journal.cli.transcribe.error.cpp.response.missing.top.level.words = အဖြေတွင် အပေါ်ဆုံးအဆင့် { $code_words } မပါပါ
 
@@ -2558,7 +2558,7 @@ journal.cli.transcribe.error.cpp.transcription.request.timed.out = အသံက�
 
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = စကားလုံးအချိန်တွင် မမှန်သည့် ကိန်းတန်ဖိုး ပါသည်
 
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = စကားလုံးအချိန် အချက်အလက်သည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = စကားလုံးအချိန် အချက်အလက်သည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.cpp.word.timing.missing.key.key = စကားလုံးအချိန်တွင် ကီး မပါပါ: { $key }
 
@@ -2652,7 +2652,7 @@ journal.cli.transcribe.error.vad.response.utf8 = { $code_vad } အဖြေသ�
 
 journal.cli.transcribe.error.vad.vad.error.response.lacks.schema.reason.or.detail = { $code_vad } အမှားအဖြေတွင် schema၊ reason သို့မဟုတ် detail မပါပါ
 
-journal.cli.transcribe.error.vad.vad.error.response.must.be.an.object = { $code_vad } အမှားအဖြေသည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.vad.vad.error.response.must.be.an.object = { $code_vad } အမှားအဖြေသည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.vad.vad.error.response.violates.its.schema = { $code_vad } အမှားအဖြေသည် သတ်မှတ်ဒေတာပုံစံနှင့် မကိုက်ညီပါ
 
@@ -2670,9 +2670,9 @@ journal.cli.transcribe.error.vad.vad.response.has.no.non.empty.field = { $code_v
 
 journal.cli.transcribe.error.vad.vad.response.has.no.non.negative.finite.field = { $code_vad } အဖြေတွင် အနုတ်မဟုတ်ဘဲ အဆုံးရှိသည့် ကိန်း { $field } မပါပါ
 
-journal.cli.transcribe.error.vad.vad.response.has.no.speech.array = { $code_vad } အဖြေတွင် speech အစီအစဉ်စု မပါပါ
+journal.cli.transcribe.error.vad.vad.response.has.no.speech.array = { $code_vad } အဖြေတွင် speech array မပါပါ
 
-journal.cli.transcribe.error.vad.vad.response.must.be.an.object = { $code_vad } အဖြေသည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.vad.vad.response.must.be.an.object = { $code_vad } အဖြေသည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.vad.vad.response.was.not.json.error = { $code_vad } အဖြေသည် { $code_json } မဟုတ်ပါ: { $error }
 
@@ -2680,7 +2680,7 @@ journal.cli.transcribe.error.vad.vad.speech.entry.ends.before.it.starts = { $cod
 
 journal.cli.transcribe.error.vad.vad.speech.entry.has.no.valid.field.sample.index = { $code_vad } စကားသံ ထည့်သွင်းချက်တွင် မှန်ကန်သည့် { $field } နမူနာ အညွှန်းကိန်း မပါပါ
 
-journal.cli.transcribe.error.vad.vad.speech.entry.must.be.an.object = { $code_vad } စကားသံ ထည့်သွင်းချက်သည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.vad.vad.speech.entry.must.be.an.object = { $code_vad } စကားသံ ထည့်သွင်းချက်သည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.vad.wait.failed = { $code_vad } အကူပရိုဂရမ်ကို စောင့်၍မရပါ: { $detail }
 
@@ -2772,7 +2772,7 @@ journal.cli.transcribe.error.writer.field.must.be.a.finite.number = { $field } �
 
 journal.cli.transcribe.error.writer.field.must.be.a.string = { $field } သည် စာသားတန်ဖိုး ဖြစ်ရမည်
 
-journal.cli.transcribe.error.writer.field.must.be.an.array = { $field } သည် အစီအစဉ်စု ဖြစ်ရမည်
+journal.cli.transcribe.error.writer.field.must.be.an.array = { $field } သည် array ဖြစ်ရမည်
 
 journal.cli.transcribe.error.writer.field.must.be.an.integer = { $field } သည် ကိန်းပြည့် ဖြစ်ရမည်
 
@@ -2828,7 +2828,7 @@ journal.cli.transcribe.error.writer.rounded.header.number.is.not.json.representa
 
 journal.cli.transcribe.error.writer.schema = မသိသည့် ဒေတာပုံစံ: { $schema }
 
-journal.cli.transcribe.error.writer.segment.meta.must.be.an.object = { $code_segment_meta } သည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.writer.segment.meta.must.be.an.object = { $code_segment_meta } သည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.writer.shape.byte.count.overflows = ဒေတာပုံစံ၏ ဘိုက်အရေအတွက်က ကန့်သတ်ချက် ကျော်နေသည်
 
@@ -2892,17 +2892,17 @@ journal.cli.transcribe.error.writer.turn.range.index.is.an.exact.duplicate = က
 
 journal.cli.transcribe.error.writer.turn.range.index.is.inverted.start.s.start.s = ကြားကာလ { $index } ပြောင်းပြန် ဖြစ်နေသည်: { $code_start_s } { $start_s } > { $code_end_s } { $end_s }
 
-journal.cli.transcribe.error.writer.turn.range.index.must.be.an.object = ကြားကာလ { $index } သည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.writer.turn.range.index.must.be.an.object = ကြားကာလ { $index } သည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.writer.turn.range.index.start.s.must.be.non.negative = ကြားကာလ { $index } အတွက် { $code_start_s } သည် အနုတ်မဖြစ်ရပါ
 
-journal.cli.transcribe.error.writer.turn.ranges.must.be.an.array = ranges သည် အစီအစဉ်စု ဖြစ်ရမည်
+journal.cli.transcribe.error.writer.turn.ranges.must.be.an.array = ranges သည် array ဖြစ်ရမည်
 
 journal.cli.transcribe.error.writer.turn.ranges.must.be.sorted.range.index.is.out = ကြားကာလများ အစဉ်လိုက် ဖြစ်ရမည်: ကြားကာလ { $index } က အစဉ်မမှန်ပါ
 
 journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.has.unexpected.keys = ပြောသူအလှည့်များ၏ အထောက်အထားတွင် မပါသင့်သည့် ကီးများ ပါသည်
 
-journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.object = ပြောသူအလှည့်များ၏ အထောက်အထားသည် အော့ဘ်ဂျက် ဖြစ်ရမည်
+journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.object = ပြောသူအလှည့်များ၏ အထောက်အထားသည် object ဖြစ်ရမည်
 
 journal.cli.transcribe.error.writer.turn.version.must.be.a.string = version သည် စာသားတန်ဖိုး ဖြစ်ရမည်
 
