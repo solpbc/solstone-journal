@@ -1762,7 +1762,7 @@ journal.window.network.local.network.firewall.blocked.note = windows มีก�
 
 journal.window.network.local.network.firewall.note = หาก windows ไม่ได้ถามและอุปกรณ์ยังเชื่อมต่อกับ journal ของคุณไม่ได้ การตั้งค่าก่อนหน้าใน windows อาจกำลังบล็อก journal อยู่ ผู้ดูแลระบบอนุญาตได้ใน { $windowsSecurity } ที่ { $windowsPath }
 
-journal.window.network.local.network.not.reachable = ตอนนี้อุปกรณ์เข้าถึง journal ของคุณไม่ได้
+journal.window.network.local.network.not.reachable = ตอนนี้อุปกรณ์เชื่อมต่อกับ journal ของคุณไม่ได้
 
 journal.window.network.local.network.open = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงได้
 
@@ -1978,7 +1978,7 @@ journal.window.network.status.text.time.unavailable = ไม่มีข้อ�
 
 journal.window.network.status.text.try.again = ลองอีกครั้ง
 
-journal.window.network.success.done = เสร็จแล้ว
+journal.window.network.success.done = เสร็จสิ้น
 
 journal.window.network.success.heading.unnamed = อุปกรณ์ใหม่เข้าถึง journal ของคุณได้แล้ว
 
@@ -3596,7 +3596,7 @@ journal.window.thinking.runs.show.more = { $next_quantity ->
     }
     }
 
-journal.window.thinking.runs.status.failed = ล้มเหลว
+journal.window.thinking.runs.status.failed = ไม่สำเร็จ
 
 journal.window.thinking.runs.status.unknown = ไม่ทราบ
 
@@ -3686,7 +3686,7 @@ journal.window.thinking.spare.heading = เปิด journal ของคุณ�
 
 journal.window.thinking.spare.intro = journal ของคุณอยู่บนคอมพิวเตอร์ตั้งโต๊ะรุ่นเก่าหรือเครื่องที่เปิดตลอดที่บ้านได้ เครื่องที่ใช้ทุกวันจึงเบาลงและเชื่อมต่อผ่านเครือข่ายของคุณ journal ยังคงเป็นส่วนตัวและเป็นของคุณคนเดียว
 
-journal.window.thinking.spare.step1.action = เปิดการสำรองข้อมูล
+journal.window.thinking.spare.step1.action = เปิดหน้าสำรองข้อมูล
 
 journal.window.thinking.spare.step1.body = เปิดใช้ข้อมูลสำรองที่เข้ารหัสและเก็บคีย์กู้คืนไว้เพื่อย้ายประวัติได้ครบ
 

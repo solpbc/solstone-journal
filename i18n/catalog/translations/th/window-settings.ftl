@@ -186,7 +186,7 @@ journal.window.settings.button.label.add.variant2 = เพิ่ม
 
 journal.window.settings.button.label.appearance = รูปลักษณ์
 
-journal.window.settings.button.label.apply = ใช้
+journal.window.settings.button.label.apply = นำไปใช้
 
 journal.window.settings.button.label.apply.color = ใช้สี
 
