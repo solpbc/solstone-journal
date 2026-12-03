@@ -128,21 +128,21 @@ journal.window.health.action.the.retry.could.not.be.checked = दोबारा
 
 journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = सुरक्षा के लिए लगी रोक अब भी जारी है। जर्नल की स्थिति फिर जाँची जा रही है।
 
-journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = मीडिया अब भी इस्तेमाल करने लायक नहीं पढ़ा जा सका। फिर कोशिश से पहले उसका डेटा स्रोत बदलें
+journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = डेटा स्रोत को अब भी इस्तेमाल करने लायक मीडिया के रूप में पढ़ा नहीं जा सका। फिर कोशिश करने से पहले इसे बदलें
 
 journal.window.health.action.this.work.is.still.held.after.checking.its.source = डेटा स्रोत की जाँच के बाद भी इस काम पर रोक जारी है
 
 journal.window.health.action.unknown.reprocess.flavor = दोबारा प्रोसेस करने का तरीका अज्ञात है
 
-journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = सिर्फ़ पिछले दिनों को दोबारा प्रोसेस कर सकते हैं। आज और आने वाले दिन अभी तैयार नहीं हैं।
+journal.window.health.action.you.can.only.reprocess.past.days.today.and.future = सिर्फ़ पिछले दिनों को दोबारा प्रोसेस किया जा सकता है। आज और आने वाले दिन अभी तैयार नहीं हैं।
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = आपका अनुरोध सहेज लिया गया है। आपके जर्नल की बैकग्राउंड सेवा शुरू होने पर यह चलेगा।
 
 journal.window.health.action.your.retry.request.is.saved.the.journal.will.check = दोबारा कोशिश का अनुरोध सहेज लिया गया है। जर्नल फिर कोशिश करने से पहले इस काम की जाँच करेगा।
 
-journal.window.health.agent.errors.many = आज की गड़बड़ियाँ
+journal.window.health.agent.errors.many = आज की त्रुटियाँ
 
-journal.window.health.agent.errors.one = आज की गड़बड़ी
+journal.window.health.agent.errors.one = आज की त्रुटि
 
 journal.window.health.backlog.action.process.now = दिन को प्राथमिकता दें
 
@@ -172,11 +172,10 @@ journal.window.health.backlog.scope = हाल के दिन
 
 journal.window.health.backlog.search.edges.failed = खोज के लिए संबंधों के अपडेट कई कोशिशों के बाद भी पूरे नहीं हो सके।
 
-journal.window.health.backlog.search.prune.guarded =
-    { $quantity ->
-        [one] इंडेक्स में दर्ज { $indexed } दिनों में से { $gone } अभी आपके जर्नल में मौजूद नहीं। खोज में उनकी प्रविष्टियाँ अब भी हैं।
-       *[other] इंडेक्स में दर्ज { $indexed } दिनों में से { $gone } अभी आपके जर्नल में मौजूद नहीं। खोज में उनकी प्रविष्टियाँ अब भी हैं।
-    }
+journal.window.health.backlog.search.prune.guarded = { $quantity ->
+    [one] इंडेक्स में दर्ज { $indexed } दिन में से { $gone } अभी आपके जर्नल में मौजूद नहीं। खोज में उसकी प्रविष्टियाँ अब भी हैं।
+   *[other] इंडेक्स में दर्ज { $indexed } दिनों में से { $gone } अभी आपके जर्नल में मौजूद नहीं। खोज में उनकी प्रविष्टियाँ अब भी हैं।
+}
 
 journal.window.health.backlog.search.prune.guarded.generic = खोज में उन दिनों की प्रविष्टियाँ अब भी हैं जो अभी आपके जर्नल में मौजूद नहीं हैं।
 
@@ -306,29 +305,25 @@ journal.window.health.device.processing.running.with.queue =
 
 journal.window.health.device.source.technical.details = तकनीकी विवरण: { $source }
 
-journal.window.health.device.upload.count =
-    { $quantity ->
-        [one] 1 अपलोड स्वीकार नहीं हुआ
-       *[other] { $count } अपलोड स्वीकार नहीं हुए
-    }
+journal.window.health.device.upload.count = { $quantity ->
+    [one] { $count } अपलोड स्वीकार नहीं हुआ
+   *[other] { $count } अपलोड स्वीकार नहीं हुए
+}
 
-journal.window.health.device.upload.count.since =
-    { $quantity ->
-        [one] { $day } से 1 अपलोड स्वीकार नहीं हुआ
-       *[other] { $day } से { $count } अपलोड स्वीकार नहीं हुए
-    }
+journal.window.health.device.upload.count.since = { $quantity ->
+    [one] { $day } से { $count } अपलोड स्वीकार नहीं हुआ
+   *[other] { $day } से { $count } अपलोड स्वीकार नहीं हुए
+}
 
-journal.window.health.device.upload.count.source =
-    { $quantity ->
-        [one] { $source }: 1 अपलोड स्वीकार नहीं हुआ
-       *[other] { $source }: { $count } अपलोड स्वीकार नहीं हुए
-    }
+journal.window.health.device.upload.count.source = { $quantity ->
+    [one] { $source }: { $count } अपलोड स्वीकार नहीं हुआ
+   *[other] { $source }: { $count } अपलोड स्वीकार नहीं हुए
+}
 
-journal.window.health.device.upload.count.source.since =
-    { $quantity ->
-        [one] { $source }: { $day } से 1 अपलोड स्वीकार नहीं हुआ
-       *[other] { $source }: { $day } से { $count } अपलोड स्वीकार नहीं हुए
-    }
+journal.window.health.device.upload.count.source.since = { $quantity ->
+    [one] { $source }: { $day } से { $count } अपलोड स्वीकार नहीं हुआ
+   *[other] { $source }: { $day } से { $count } अपलोड स्वीकार नहीं हुए
+}
 
 journal.window.health.device.upload.reason.code = कारण का कोड: { $code }
 
@@ -348,17 +343,17 @@ journal.window.health.errors.advice.import = इंपोर्ट नहीं 
 
 journal.window.health.errors.advice.import.stage = { $stage } पर इंपोर्ट नहीं हो सका। मूल फ़ाइल जाँचें और फिर कोशिश करें, या { $log_link_start }फ़ाइल इंपोर्टर के लॉग देखें{ $log_link_end }।
 
-journal.window.health.errors.advice.service = सेवा में गड़बड़ी मिली। विवरण के लिए { $log_link_start }सिस्टम मैनेजर के लॉग देखें{ $log_link_end }।
+journal.window.health.errors.advice.service = सेवा में त्रुटि मिली। विवरण के लिए { $log_link_start }सिस्टम मैनेजर के लॉग देखें{ $log_link_end }।
 
-journal.window.health.errors.advice.thinking = विश्लेषण की गड़बड़ियाँ आम तौर पर अगली बार दूर हो जाती हैं। विवरण के लिए { $log_link_start }मॉडल रनटाइम के लॉग देखें{ $log_link_end }।
+journal.window.health.errors.advice.thinking = विश्लेषण की त्रुटियाँ आम तौर पर अगली बार दूर हो जाती हैं। विवरण के लिए { $log_link_start }मॉडल रनटाइम के लॉग देखें{ $log_link_end }।
 
-journal.window.health.errors.filter.day = { $day } की गड़बड़ियाँ दिखाई जा रही हैं
+journal.window.health.errors.filter.day = { $day } की त्रुटियाँ दिखाई जा रही हैं
 
-journal.window.health.errors.filter.day.talent = { $day } के लिए { $talent } की गड़बड़ियाँ दिखाई जा रही हैं
+journal.window.health.errors.filter.day.talent = { $day } के लिए { $talent } की त्रुटियाँ दिखाई जा रही हैं
 
-journal.window.health.errors.filter.today = आज की गड़बड़ियाँ दिखाई जा रही हैं
+journal.window.health.errors.filter.today = आज की त्रुटियाँ दिखाई जा रही हैं
 
-journal.window.health.errors.filter.today.talent = आज के लिए { $talent } की गड़बड़ियाँ दिखाई जा रही हैं
+journal.window.health.errors.filter.today.talent = आज के लिए { $talent } की त्रुटियाँ दिखाई जा रही हैं
 
 journal.window.health.glance.catching.up =
     { $quantity ->
@@ -368,11 +363,10 @@ journal.window.health.glance.catching.up =
 
 journal.window.health.glance.checkin.stale = { $run } पर चल रहे जर्नल से आपके जर्नल को नियमित सूचना मिलनी बंद हो गई।
 
-journal.window.health.glance.checkins.stale =
-    { $quantity ->
-        [one] { $runs } पर चल रहे जर्नल से आपके जर्नल को नियमित सूचना मिलनी बंद हो गई।
-       *[other] चल रहे { $count } जर्नल से आपके जर्नल को नियमित सूचना मिलनी बंद हो गई: { $runs }।
-    }
+journal.window.health.glance.checkins.stale = { $quantity ->
+    [one] { $runs } पर चल रहे जर्नल से आपके जर्नल को नियमित सूचना मिलनी बंद हो गई।
+   *[other] { $count } जर्नल रन से आपके जर्नल को नियमित सूचना मिलनी बंद हो गई: { $runs }।
+}
 
 journal.window.health.glance.device.failing = आपका जर्नल { $device } से अपलोड स्वीकार नहीं कर सका।
 
@@ -388,11 +382,10 @@ journal.window.health.glance.devices.count.many =
 
 journal.window.health.glance.devices.empty.no.devices.are.paired.yet = अभी तक किसी डिवाइस की जोड़ी नहीं बनी है।
 
-journal.window.health.glance.devices.failing =
-    { $quantity ->
-        [one] आपका जर्नल { $count } डिवाइस से अपलोड स्वीकार नहीं कर सका: { $devices }।
-       *[other] आपका जर्नल { $count } डिवाइस से अपलोड स्वीकार नहीं कर सका: { $devices }।
-    }
+journal.window.health.glance.devices.failing = { $quantity ->
+    [one] आपका जर्नल { $count } डिवाइस से अपलोड स्वीकार नहीं कर सका: { $devices }।
+   *[other] आपका जर्नल { $count } डिवाइसों से अपलोड स्वीकार नहीं कर सका: { $devices }।
+}
 
 journal.window.health.glance.devices.manage.manage.in.network = नेटवर्क में प्रबंधित करें →
 
@@ -400,11 +393,10 @@ journal.window.health.glance.devices.pair.pair.a.device = डिवाइस क
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = नेटवर्क में अपने डिवाइस देखें →
 
-journal.window.health.glance.devices.silent =
-    { $quantity ->
-        [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
-       *[other] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
-    }
+journal.window.health.glance.devices.silent = { $quantity ->
+    [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
+   *[other] { $count } डिवाइसों ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
+}
 
 journal.window.health.glance.glance.checking.checking.where.your.journal.stands = आपके जर्नल की स्थिति जाँची जा रही है…
 
@@ -474,11 +466,10 @@ journal.window.health.history.counts =
         }
     }
 
-journal.window.health.history.held.count =
-    { $quantity ->
-        [one] { $count } आइटम अलग रखे गए
-       *[other] { $count } आइटम अलग रखे गए
-    }
+journal.window.health.history.held.count = { $quantity ->
+    [one] { $count } आइटम अलग रखा गया
+   *[other] { $count } आइटम अलग रखे गए
+}
 
 journal.window.health.history.rate.hourly = घंटे में लगभग { $rate }
 
@@ -598,7 +589,7 @@ journal.window.health.integrity.finding.damaged.transcript.title =
        *[other] बातचीत के सहेजे गए टेक्स्ट या लॉग फ़ाइल में { $count } खराब पंक्तियाँ
     }
 
-journal.window.health.integrity.finding.heal.recurrence.body = बार-बार मरम्मत की ज़रूरत का मतलब हो सकता है कि आपके जर्नल वाली ड्राइव खराब हो रही है या कोई दूसरा प्रोग्राम उसी फ़ोल्डर को सिंक कर रहा है। ड्राइव में गड़बड़ियाँ जाँचें और पक्का करें कि आपके जर्नल का फ़ोल्डर किसी क्लाउड-सिंक फ़ोल्डर के अंदर नहीं है।
+journal.window.health.integrity.finding.heal.recurrence.body = बार-बार मरम्मत की ज़रूरत का मतलब हो सकता है कि आपके जर्नल वाली ड्राइव खराब हो रही है या कोई दूसरा प्रोग्राम उसी फ़ोल्डर को सिंक कर रहा है। ड्राइव में त्रुटियाँ जाँचें और पक्का करें कि आपके जर्नल का फ़ोल्डर किसी क्लाउड-सिंक फ़ोल्डर के अंदर नहीं है।
 
 journal.window.health.integrity.finding.heal.recurrence.title = आपके जर्नल को इस हफ़्ते एक से ज़्यादा बार अपनी मरम्मत करनी पड़ी
 
@@ -652,7 +643,7 @@ journal.window.health.integrity.finding.search.body.prune.guarded = कई द�
 
 journal.window.health.integrity.finding.search.body.rebuild = यह बैकग्राउंड में आपके जर्नल से खोज इंडेक्स फिर बनाता है। पूरा होने तक खोज अधूरी रहेगी। आपके जर्नल में कुछ नहीं बदलेगा।
 
-journal.window.health.integrity.finding.search.body.repeated.rebuild = इंडेक्स बार-बार बनाने की ज़रूरत का मतलब हो सकता है कि आपके जर्नल वाली ड्राइव खराब हो रही है या कोई दूसरा प्रोग्राम उसी फ़ोल्डर को सिंक कर रहा है। ड्राइव में गड़बड़ियाँ जाँचें और पक्का करें कि आपके जर्नल का फ़ोल्डर किसी क्लाउड-सिंक फ़ोल्डर के अंदर नहीं है।
+journal.window.health.integrity.finding.search.body.repeated.rebuild = इंडेक्स बार-बार बनाने की ज़रूरत का मतलब हो सकता है कि आपके जर्नल वाली ड्राइव खराब हो रही है या कोई दूसरा प्रोग्राम उसी फ़ोल्डर को सिंक कर रहा है। ड्राइव में त्रुटियाँ जाँचें और पक्का करें कि आपके जर्नल का फ़ोल्डर किसी क्लाउड-सिंक फ़ोल्डर के अंदर नहीं है।
 
 journal.window.health.integrity.finding.search.queued = बैकग्राउंड में खोज इंडेक्स फिर बन रहा है। आप यह पेज छोड़ सकते हैं।
 
@@ -772,17 +763,16 @@ journal.window.health.integrity.meta.checked.none = अभी जाँचने
 
 journal.window.health.integrity.meta.disk.live = डिस्क की मौजूदा जाँच में कम जगह मिली। अखंडता की जाँच का नतीजा अभी उपलब्ध नहीं है।
 
-journal.window.health.integrity.meta.incomplete.both =
-    { $total_quantity ->
-        [one] रुकने से पहले { $total } दिन में से { $checked } की जाँच हुई। { $quantity ->
-            [one] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
-           *[other] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़े नहीं जा सके।
-        }
-       *[other] रुकने से पहले { $total } दिनों में से { $checked } की जाँच हुई। { $quantity ->
-            [one] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
-           *[other] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़े नहीं जा सके।
-        }
+journal.window.health.integrity.meta.incomplete.both = { $total_quantity ->
+    [one] रुकने से पहले { $total } दिन में से { $checked } की जाँच हुई। { $quantity ->
+        [one] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
+       *[other] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़े नहीं जा सके।
     }
+   *[other] रुकने से पहले { $total } दिनों में से { $checked } की जाँच हुई। { $quantity ->
+        [one] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
+       *[other] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़े नहीं जा सके।
+    }
+}
 
 journal.window.health.integrity.meta.incomplete.budget =
     { $total_quantity ->
@@ -796,17 +786,16 @@ journal.window.health.integrity.meta.incomplete.budget =
         }
     }
 
-journal.window.health.integrity.meta.incomplete.unreadable =
-    { $total_quantity ->
-        [one] { $total } दिन में से { $checked } की जाँच हुई। { $quantity ->
-            [one] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
-           *[other] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़े नहीं जा सके।
-        }
-       *[other] { $total } दिनों में से { $checked } की जाँच हुई। { $quantity ->
-            [one] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
-           *[other] डिस्क या अनुमति की गड़बड़ी के कारण { $unreadable } दिन पढ़े नहीं जा सके।
-        }
+journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity ->
+    [one] { $total } दिन में से { $checked } की जाँच हुई। { $quantity ->
+        [one] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
+       *[other] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़े नहीं जा सके।
     }
+   *[other] { $total } दिनों में से { $checked } की जाँच हुई। { $quantity ->
+        [one] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़ा नहीं जा सका।
+       *[other] डिस्क या अनुमति की त्रुटि के कारण { $unreadable } दिन पढ़े नहीं जा सके।
+    }
+}
 
 journal.window.health.integrity.older.missing.bulk.action = सभी को गुम के तौर पर दर्ज करें
 
@@ -862,7 +851,7 @@ journal.window.health.integrity.scope.checksums.partial =
         }
     }
 
-journal.window.health.integrity.scope.not.checked = आपका जर्नल दिन में एक बार अपने रिकॉर्ड अपने आप जाँचता है। आप अभी भी जाँच चला सकते हैं।
+journal.window.health.integrity.scope.not.checked = आपका जर्नल दिन में एक बार अपने रिकॉर्ड अपने आप जाँचता है, या अभी एक जाँच चलाई जा सकती है।
 
 journal.window.health.integrity.scope.routine = इस जाँच में रिकॉर्ड की संरचना, संदर्भ, और अपेक्षित मूल फ़ाइलें मौजूद हैं या नहीं और खाली हैं या नहीं, देखा जाता है। मूल फ़ाइलों में मौजूद डेटा फिर नहीं जाँचा जाता।
 
@@ -894,11 +883,10 @@ journal.window.health.local.program.requests =
 
 journal.window.health.logs.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
-journal.window.health.logs.errors.count =
-    { $quantity ->
-        [one] { $count } गड़बड़ी
-       *[other] { $count } गड़बड़ियाँ
-    }
+journal.window.health.logs.errors.count = { $quantity ->
+    [one] { $count } त्रुटि
+   *[other] { $count } त्रुटियाँ
+}
 
 journal.window.health.logs.failed.to.read.log.file = लॉग फ़ाइल पढ़ी नहीं जा सकी
 
@@ -908,36 +896,35 @@ journal.window.health.logs.labels.logs.level.filter.level = स्तर
 
 journal.window.health.logs.labels.logs.level.option.all.levels = सभी स्तर
 
-journal.window.health.logs.labels.logs.level.option.errors.only = सिर्फ़ गड़बड़ियाँ
+journal.window.health.logs.labels.logs.level.option.errors.only = सिर्फ़ त्रुटियाँ
 
 journal.window.health.logs.labels.logs.level.option.info.above = जानकारी और उससे ऊपर
 
-journal.window.health.logs.labels.logs.level.option.warnings.errors = चेतावनियाँ और गड़बड़ियाँ
+journal.window.health.logs.labels.logs.level.option.warnings.errors = चेतावनियाँ और त्रुटियाँ
 
 journal.window.health.logs.labels.logs.service.filter.service = सेवा
 
 journal.window.health.logs.labels.logs.stream.filter.stream = डेटा स्ट्रीम
 
 journal.window.health.logs.lines.count = { $quantity ->
-    [one] 1 पंक्ति
-    *[other] { $count } पंक्तियाँ
-    }
+    [one] { $count } पंक्ति
+   *[other] { $count } पंक्तियाँ
+}
 
 journal.window.health.logs.log.file.not.found = लॉग फ़ाइल नहीं मिली
 
 journal.window.health.logs.missing.path.parameter = { $slot1 } पैरामीटर मौजूद नहीं है
 
-journal.window.health.logs.service.collapsed =
-    { $line_quantity ->
-        [one] ── { $service } ── ({ $lines } पंक्ति, ★ { $error_quantity ->
-            [one] { $errors } गड़बड़ी
-           *[other] { $errors } गड़बड़ियाँ
-        })
-       *[other] ── { $service } ── ({ $lines } पंक्तियाँ, ★ { $error_quantity ->
-            [one] { $errors } गड़बड़ी
-           *[other] { $errors } गड़बड़ियाँ
-        })
-    }
+journal.window.health.logs.service.collapsed = { $line_quantity ->
+    [one] ── { $service } ── ({ $lines } पंक्ति, ★ { $error_quantity ->
+        [one] { $errors } त्रुटि
+       *[other] { $errors } त्रुटियाँ
+    })
+   *[other] ── { $service } ── ({ $lines } पंक्तियाँ, ★ { $error_quantity ->
+        [one] { $errors } त्रुटि
+       *[other] { $errors } त्रुटियाँ
+    })
+}
 
 journal.window.health.logs.that.file.couldn.t.be.read = वह फ़ाइल पढ़ी नहीं जा सकी।
 
@@ -1009,29 +996,26 @@ journal.window.health.schedule.next.named = आगे: { $name } { $when }
 
 journal.window.health.schedule.next.unnamed = अगली तय बार: { $when }
 
-journal.window.health.schedule.summary.due =
-    { $due_quantity ->
-        [one] { $scheduled_quantity ->
-            [one] { $count } तय हैं
-           *[other] { $count } तय हैं
-        } · एक की बारी अभी है
-       *[other] { $scheduled_quantity ->
-            [one] { $count } तय हैं
-           *[other] { $count } तय हैं
-        } · { $due } की बारी अभी है
-    }
-
-journal.window.health.schedule.summary.idle =
-    { $quantity ->
-        [one] { $count } तय हैं
+journal.window.health.schedule.summary.due = { $due_quantity ->
+    [one] { $scheduled_quantity ->
+        [one] { $count } तय है
        *[other] { $count } तय हैं
-    }
+    } · एक की बारी अभी है
+   *[other] { $scheduled_quantity ->
+        [one] { $count } तय है
+       *[other] { $count } तय हैं
+    } · { $due } की बारी अभी है
+}
 
-journal.window.health.schedule.summary.next =
-    { $quantity ->
-        [one] { $count } तय हैं · अगली बारी { $when }
-       *[other] { $count } तय हैं · अगली बारी { $when }
-    }
+journal.window.health.schedule.summary.idle = { $quantity ->
+    [one] { $count } तय है
+   *[other] { $count } तय हैं
+}
+
+journal.window.health.schedule.summary.next = { $quantity ->
+    [one] { $count } तय है · अगली बारी { $when }
+   *[other] { $count } तय हैं · अगली बारी { $when }
+}
 
 journal.window.health.search.last.check.elapsed =
     { $hour_quantity ->
@@ -1069,11 +1053,10 @@ journal.window.health.search.queued =
        *[other] { $count } अपडेट कतार में
     }
 
-journal.window.health.search.removals =
-    { $quantity ->
-        [one] { $count } आइटम अभी हटाए जाने बाकी हैं
-       *[other] { $count } आइटम अभी हटाए जाने बाकी हैं
-    }
+journal.window.health.search.removals = { $quantity ->
+    [one] { $count } आइटम अभी हटाया जाना बाकी है
+   *[other] { $count } आइटम अभी हटाए जाने बाकी हैं
+}
 
 journal.window.health.search.summary.details = { $status } { $details }।
 
@@ -1159,7 +1142,7 @@ journal.window.health.status.audio.muted = ऑडियो म्यूट ह�
 
 journal.window.health.status.checking = जाँच जारी है
 
-journal.window.health.status.crashed = अचानक बंद हुआ
+journal.window.health.status.crashed = क्रैश हो गया
 
 journal.window.health.status.daily.processing = दैनिक प्रोसेसिंग
 
