@@ -32,6 +32,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
 - editing speakers on a large journal no longer stalls other pages in your journal while speaker changes finish.
 - stopping your journal now finishes within a few seconds even if a page is still finishing work in the background, instead of leaving it running until forced to quit.

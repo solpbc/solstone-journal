@@ -224,6 +224,13 @@ pub fn run_detect_day(
         };
         let prompt = cfg_1a.body.replace("$facet_digest", &digest);
         let raw = call_json_generate(generate, &prompt, &schema_1a, temp_1a, max_out_1a)?;
+        // Only a real answer counts as "found nothing": an empty answer
+        // replaces the facet's untouched automatic Experiences.
+        if !raw.get("experiences").is_some_and(Value::is_array) {
+            return Err(format!(
+                "experiences_detect_facet {facet}: answer has no experiences array"
+            ));
+        }
         let (cands, audit) = postprocess_stage1a_facet(&raw, &pool, facet);
 
         // Persist Stage 1A intermediate artifact under chronicle/<day>/health/experience-candidates/<facet>.json.
@@ -248,7 +255,18 @@ pub fn run_detect_day(
     }
 
     let stage1a_candidates = all_candidates.len();
+    let examined_facets: Vec<String> = stage1a_audits.iter().map(|(f, _)| f.clone()).collect();
     if all_candidates.is_empty() {
+        // Stage 1A examined these facets and found nothing: that result
+        // replaces their untouched automatic Experiences, as an all-rejecting
+        // Stage 1B does below.
+        if !examined_facets.is_empty() {
+            let now_iso = solstone_core_time::utc_z(
+                jiff::Timestamp::now(),
+                solstone_core_time::Precision::Secs,
+            );
+            apply_detected_experiences(journal, day, &examined_facets, &[], &now_iso)?;
+        }
         return Ok(DetectDayResult {
             day: day.to_owned(),
             facets_scanned,
@@ -271,12 +289,14 @@ pub fn run_detect_day(
         render_stage1b_arbitration_packet(&pool, &mut all_candidates, max_out_1b, overhead_1b);
     let prompt_1b = cfg_1b.body.replace("$candidates_packet", &packet_1b);
     let raw_1b = call_json_generate(generate, &prompt_1b, &schema_1b, temp_1b, max_out_1b)?;
+    if !raw_1b.get("verdicts").is_some_and(Value::is_array) {
+        return Err("experiences_detect: answer has no verdicts array".to_owned());
+    }
     let (accepted, stage1b_audit) = postprocess_stage1b_verdicts(&raw_1b, &all_candidates);
 
     let now_iso =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
     let upsert_inputs = candidates_to_upsert_inputs(&accepted);
-    let examined_facets: Vec<String> = stage1a_audits.iter().map(|(f, _)| f.clone()).collect();
     let committed_tuples =
         apply_detected_experiences(journal, day, &examined_facets, &upsert_inputs, &now_iso)?;
     let committed: Vec<CommittedExperienceRef> = committed_tuples
@@ -416,4 +436,120 @@ pub fn run_compose_experience(
         audit,
         experience: updated,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solstone_core_format::content::experiences::ActivityRef;
+    use solstone_core_generate::{ClientError, GeneratedResponse};
+    use std::path::PathBuf;
+
+    const DAY: &str = "20260704";
+
+    struct Answer(&'static str);
+
+    impl GenerateExecutor for Answer {
+        fn execute(&self, _: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+                id: None,
+                text: self.0.to_owned(),
+                model: "invented-model".to_owned(),
+                usage: json!({}),
+                finish_reason: "stop".to_owned(),
+                thinking: None,
+                schema_validation: None,
+                input_budget: None,
+                request_budget: None,
+                inference: None,
+                hints_applied: Vec::new(),
+            })))
+        }
+    }
+
+    fn payload(part: &str) -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../payload/solstone")
+            .join(part)
+    }
+
+    /// One facet with four calls, all held by one untouched automatic Experience.
+    fn journal_with_whole_day() -> (tempfile::TempDir, String) {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let mut lines = String::new();
+        for i in 0..4 {
+            let row = json!({
+                "id": format!("call-{i}"), "activity": "call", "stream": "mobile",
+                "segments": [format!("12{i:02}00_60")],
+                "description": "A call about the quarterly plan.",
+            });
+            lines.push_str(&row.to_string());
+            lines.push('\n');
+        }
+        let activities = root.join("facets/work/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(activities.join(format!("{DAY}.jsonl")), lines).unwrap();
+        let id = solstone_core_facets::upsert_detected_experience(
+            root,
+            "work",
+            DAY,
+            None,
+            "Whole day",
+            None,
+            (0..4)
+                .map(|i| ActivityRef {
+                    day: DAY.to_owned(),
+                    stream: "mobile".to_owned(),
+                    id: format!("call-{i}"),
+                    facet: None,
+                })
+                .collect(),
+            "2026-07-04T12:00:00",
+            "2026-07-04T12:04:00",
+            "2026-07-04T23:00:00Z",
+        )
+        .unwrap()
+        .unwrap()
+        .id;
+        (dir, id)
+    }
+
+    fn detect(root: &Path, answer: &'static str) -> Result<DetectDayResult, String> {
+        run_detect_day(
+            root,
+            DAY,
+            None,
+            false,
+            &Answer(answer),
+            &payload("talent"),
+            &payload("apps"),
+        )
+    }
+
+    fn ids(root: &Path) -> Vec<String> {
+        solstone_core_facets::load_experiences(root, "work", DAY, true)
+            .unwrap()
+            .into_iter()
+            .map(|row| row.id)
+            .collect()
+    }
+
+    #[test]
+    fn an_empty_answer_replaces_the_untouched_whole_day() {
+        let (dir, whole_day) = journal_with_whole_day();
+        assert_eq!(ids(dir.path()), vec![whole_day]);
+        let result = detect(dir.path(), r#"{"experiences": []}"#).unwrap();
+        assert_eq!(result.stage1a_candidates, 0);
+        assert_eq!(result.stage1a_audits.len(), 1, "the facet was examined");
+        assert!(ids(dir.path()).is_empty());
+    }
+
+    #[test]
+    fn a_malformed_answer_is_an_error_and_changes_nothing() {
+        let (dir, whole_day) = journal_with_whole_day();
+        assert!(detect(dir.path(), "{}").is_err());
+        assert_eq!(ids(dir.path()), vec![whole_day]);
+    }
 }

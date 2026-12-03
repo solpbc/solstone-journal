@@ -1848,12 +1848,25 @@ pub fn build_stage1b(
         load_stage1a_candidates(&context.journal, &day, &pool.facets).map_err(|e| {
             RuntimeOutcome::StageFailed(stage_error("build", "experiences_detect", prepared, e))
         })?;
+    let examined_facets = examined_stage1a_facets(&context.journal, &day, &pool.facets);
     if candidates.is_empty() {
-        return Err(RuntimeOutcome::Skipped {
-            stage: "build".to_owned(),
-            talent: prepared.name.clone(),
-            reason: "no_candidates".to_owned(),
-        });
+        if examined_facets.is_empty() {
+            return Err(RuntimeOutcome::Skipped {
+                stage: "build".to_owned(),
+                talent: prepared.name.clone(),
+                reason: "no_candidates".to_owned(),
+            });
+        }
+        // Stage 1A examined these facets and proposed nothing. That is a
+        // result, and it replaces their untouched automatic Experiences just
+        // as a Stage 1B that rejects every candidate does. It is published by
+        // `unavailable_commit_stage1b`, without a Generate call.
+        return Ok(PrePostState::ExperiencesDetect(Box::new(Stage1BPreState {
+            day,
+            candidates_packet: String::new(),
+            candidates,
+            examined_facets,
+        })));
     }
     let max_output = prepared
         .config
@@ -1863,13 +1876,38 @@ pub fn build_stage1b(
         .unwrap_or(1536);
     let overhead = estimate_prompt_overhead(&prepared.config);
     let packet = render_stage1b_arbitration_packet(&pool, &mut candidates, max_output, overhead);
-    let examined_facets = examined_stage1a_facets(&context.journal, &day, &pool.facets);
     Ok(PrePostState::ExperiencesDetect(Box::new(Stage1BPreState {
         day,
         candidates_packet: packet,
         candidates,
         examined_facets,
     })))
+}
+
+/// Stage 1B has nothing to arbitrate when Stage 1A proposed no candidates.
+pub fn unavailable_before_generate_stage1b(state: &PrePostState) -> Option<&'static str> {
+    match state {
+        PrePostState::ExperiencesDetect(st) if st.candidates.is_empty() => Some("no_candidates"),
+        _ => None,
+    }
+}
+
+/// Publish an empty detection for the examined facets: the same commit a
+/// Stage 1B that rejected every candidate makes.
+pub fn unavailable_commit_stage1b(
+    reason: &str,
+    prepared: &PreparedTalent,
+    state: &PrePostState,
+) -> Result<CommitPlan, StageError> {
+    if reason != "no_candidates" {
+        return Err(stage_error(
+            "commit",
+            "experiences_detect",
+            prepared,
+            format!("unexpected unavailable reason: {reason}"),
+        ));
+    }
+    commit_stage1b(ParsedOutput::Json(json!({"verdicts": []})), prepared, state)
 }
 
 pub fn apply_prompt_override_stage1b(
@@ -2426,5 +2464,203 @@ mod tests {
         d2.location_hints = vec!["near Breckenridge, Colorado".to_owned()];
         let town_groups = split_experience_by_d2_gap_and_shift(&[d1, d2]);
         assert_eq!(town_groups.len(), 2);
+    }
+
+    // ---- An all-empty Stage 1A replaces the day's untouched automatic rows.
+
+    const EMPTY_DAY: &str = "20260304";
+
+    fn empty_day_ref(id: &str) -> ActivityRef {
+        ActivityRef {
+            day: EMPTY_DAY.to_owned(),
+            stream: "watch".to_owned(),
+            id: id.to_owned(),
+            facet: None,
+        }
+    }
+
+    /// `personal`: an untouched automatic whole day and a hidden one.
+    /// `work`: an untouched automatic one.
+    fn empty_day_journal() -> (tempfile::TempDir, String, String, String) {
+        let dir = tempfile::tempdir().unwrap();
+        for (slug, title) in [("personal", "Personal"), ("work", "Work")] {
+            solstone_core_facets::create_facet(dir.path(), slug, title, "", "", "", None).unwrap();
+        }
+        let upsert = |facet: &str, ids: &[&str], start: &str, end: &str| {
+            solstone_core_facets::upsert_detected_experience(
+                dir.path(),
+                facet,
+                EMPTY_DAY,
+                None,
+                "Detected",
+                None,
+                ids.iter().map(|id| empty_day_ref(id)).collect(),
+                start,
+                end,
+                "2026-03-04T23:00:00Z",
+            )
+            .unwrap()
+            .unwrap()
+            .id
+        };
+        let blob = upsert(
+            "personal",
+            &["a1", "a2", "a3", "a4"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T22:00:00",
+        );
+        let hidden = upsert(
+            "personal",
+            &["h1"],
+            "2026-03-04T23:00:00",
+            "2026-03-04T23:30:00",
+        );
+        solstone_core_facets::set_experience_hidden(
+            dir.path(),
+            "personal",
+            EMPTY_DAY,
+            &hidden,
+            true,
+            "owner",
+            None,
+            "2026-03-04T23:40:00Z",
+        )
+        .unwrap();
+        let work = upsert(
+            "work",
+            &["w1"],
+            "2026-03-04T09:00:00",
+            "2026-03-04T10:00:00",
+        );
+        (dir, blob, hidden, work)
+    }
+
+    fn write_stage1a_file(journal: &Path, facet: &str, candidates: Vec<DetectedCandidate>) {
+        let path = stage1a_candidate_path(journal, EMPTY_DAY, facet).unwrap();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let file = Stage1ACandidateFile {
+            version: 1,
+            day: EMPTY_DAY.to_owned(),
+            facet: facet.to_owned(),
+            candidates,
+        };
+        fs::write(path, serde_json::to_vec(&file).unwrap()).unwrap();
+    }
+
+    fn row_ids(journal: &Path, facet: &str) -> BTreeSet<String> {
+        solstone_core_facets::load_experiences(journal, facet, EMPTY_DAY, true)
+            .unwrap()
+            .into_iter()
+            .map(|row| row.id)
+            .collect()
+    }
+
+    fn experience_bytes(journal: &Path) -> Vec<Vec<u8>> {
+        ["personal", "work"]
+            .iter()
+            .map(|facet| {
+                fs::read(journal.join(format!("facets/{facet}/experiences/{EMPTY_DAY}.jsonl")))
+                    .unwrap()
+            })
+            .collect()
+    }
+
+    fn stage1b_talent() -> PreparedTalent {
+        PreparedTalent::new(
+            "experiences_detect".into(),
+            json!({"day": EMPTY_DAY}).as_object().unwrap().clone(),
+        )
+    }
+
+    fn build_on(journal: &Path) -> Result<PrePostState, RuntimeOutcome> {
+        let context = ExecutionContext {
+            journal: journal.to_path_buf(),
+        };
+        build_stage1b(&mut stage1b_talent(), &context)
+    }
+
+    fn publish(journal: &Path, plan: CommitPlan) {
+        let context = ExecutionContext {
+            journal: journal.to_path_buf(),
+        };
+        crate::writers::apply(plan, &context).unwrap();
+    }
+
+    #[test]
+    fn an_all_empty_stage1a_replaces_untouched_rows_only_when_published() {
+        let (dir, blob, hidden, work) = empty_day_journal();
+        write_stage1a_file(dir.path(), "personal", Vec::new());
+        let before = experience_bytes(dir.path());
+
+        // Building the packet decides nothing and writes nothing.
+        let state = build_on(dir.path()).expect("an examined empty facet is a result");
+        assert_eq!(experience_bytes(dir.path()), before);
+
+        // No Generate call: the empty result is published as Stage 1B's commit.
+        assert_eq!(
+            unavailable_before_generate_stage1b(&state),
+            Some("no_candidates")
+        );
+        let plan = unavailable_commit_stage1b("no_candidates", &stage1b_talent(), &state).unwrap();
+        publish(dir.path(), plan);
+
+        // Only the examined facet changes, and only its untouched row goes.
+        assert!(!row_ids(dir.path(), "personal").contains(&blob));
+        assert!(row_ids(dir.path(), "personal").contains(&hidden));
+        assert_eq!(row_ids(dir.path(), "work"), BTreeSet::from([work]));
+    }
+
+    #[test]
+    fn with_no_stage1a_result_the_day_stage_still_skips() {
+        let (dir, ..) = empty_day_journal();
+        let before = experience_bytes(dir.path());
+        assert!(matches!(
+            build_on(dir.path()),
+            Err(RuntimeOutcome::Skipped { ref reason, .. }) if reason == "no_candidates"
+        ));
+        assert_eq!(experience_bytes(dir.path()), before);
+    }
+
+    #[test]
+    fn empty_stage1a_and_an_all_rejecting_stage1b_leave_the_same_rows() {
+        let (empty, ..) = empty_day_journal();
+        write_stage1a_file(empty.path(), "personal", Vec::new());
+        let state = build_on(empty.path()).unwrap();
+        let plan = unavailable_commit_stage1b("no_candidates", &stage1b_talent(), &state).unwrap();
+        publish(empty.path(), plan);
+
+        let (rejected, ..) = empty_day_journal();
+        let candidate = DetectedCandidate {
+            cand_id: "C1".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: EMPTY_DAY.to_owned(),
+            topic_anchor: "desk work".to_owned(),
+            title_hint: "Desk work".to_owned(),
+            category: "solo_milestone".to_owned(),
+            extends_experience_id: None,
+            started_at: "2026-03-04T08:00:00".to_owned(),
+            ended_at: "2026-03-04T09:00:00".to_owned(),
+            activities: vec![empty_day_ref("a1")],
+            handles: vec!["PE01".to_owned()],
+            items: Vec::new(),
+        };
+        write_stage1a_file(rejected.path(), "personal", vec![candidate]);
+        let state = build_on(rejected.path()).unwrap();
+        assert_eq!(unavailable_before_generate_stage1b(&state), None);
+        let PrePostState::ExperiencesDetect(st) = &state else {
+            panic!("Stage 1B state")
+        };
+        let cand_id = st.candidates[0].cand_id.clone();
+        let verdicts =
+            json!({"verdicts": [{"cand_id": cand_id, "decision": "drop_routine_or_trivial"}]});
+        let plan = commit_stage1b(ParsedOutput::Json(verdicts), &stage1b_talent(), &state).unwrap();
+        publish(rejected.path(), plan);
+
+        for facet in ["personal", "work"] {
+            assert_eq!(
+                row_ids(empty.path(), facet),
+                row_ids(rejected.path(), facet)
+            );
+        }
     }
 }

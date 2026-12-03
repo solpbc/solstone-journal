@@ -405,7 +405,10 @@ pub static EXPERIENCES_DETECT: StageSpec = StageSpec {
         commit: crate::experiences::detect::commit_stage1b,
     }),
     unavailable_commit: None,
-    unavailable_before_generate: None,
+    unavailable_before_generate: Some(BeforeGenerateUnavailable {
+        select: crate::experiences::detect::unavailable_before_generate_stage1b,
+        commit: crate::experiences::detect::unavailable_commit_stage1b,
+    }),
     writes_as_intent: Some(crate::writers::apply_prepared),
     output_override: None,
 };
