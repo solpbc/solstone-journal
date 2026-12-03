@@ -27892,6 +27892,8 @@ journal.window.settings.pin.current = current PIN
 
 journal.window.settings.pin.deviceon = PIN on. in this app, you use device unlock.
 
+journal.window.settings.pin.deviceonly = PIN is off. your dashboard uses device unlock in this app. in browsers and other apps, it opens without a PIN.
+
 journal.window.settings.pin.devicesettings = open device unlock settings
 
 journal.window.settings.pin.digits = enter a PIN using digits only.
@@ -27916,7 +27918,7 @@ journal.window.settings.pin.mismatch = those two PINs didn't match. try again.
 
 journal.window.settings.pin.new = new PIN
 
-journal.window.settings.pin.off = off. your dashboard opens without a PIN.
+journal.window.settings.pin.off = PIN is off. your dashboard opens without a PIN.
 
 journal.window.settings.pin.oldtab = if a dashboard was open before the update that added PINs, reload it once on that device.
 

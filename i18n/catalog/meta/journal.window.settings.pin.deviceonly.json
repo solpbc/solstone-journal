@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard lock settings. PIN off with device unlock on in this app.",
+  "context": "Dashboard lock settings in the journal window when no journal PIN is set and app device unlock is active.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e0f1c73059e32d6a24611072595369a0f4a74236b0442fb9279ccb7ddb0906a9",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -12659,7 +12659,7 @@ function updatePinDeviceControls() {
   if (!pinPolicy) return;
   const gate = window.solDashboardLock;
   pinNode('Device').hidden = !gate?.deviceSupported;
-  pinNode('State').textContent = pinMessage(!pinPolicy.enabled ? 'off' : gate?.deviceEnabled ? 'deviceon' : 'on');
+  pinNode('State').textContent = pinMessage(pinPolicy.enabled ? (gate?.deviceEnabled ? 'deviceon' : 'on') : (gate?.deviceEnabled ? 'deviceonly' : 'off'));
 }
 async function loadDashboardPin() {
   leaveDashboardPin();

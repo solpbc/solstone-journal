@@ -2810,6 +2810,39 @@ asyncCase('an import-only v2 adapter keeps ordinary PIN admission', async () => 
   assert.ok(h.window.solDashboardLock.covered);
 });
 
+asyncCase('deviceState updates deviceSupported and deviceEnabled and fires sol-dashboard-policy on pause and clamp', async () => {
+  const h = deviceHarness(false);
+  await h.gate.refresh();
+  let events = 0;
+  h.window.addEventListener('sol-dashboard-policy', () => { events++; });
+  h.gate.deviceState({ version: 1, supported: true, enabled: true, unlocked: true });
+  assert.strictEqual(h.gate.deviceSupported, true);
+  assert.strictEqual(h.gate.deviceEnabled, true);
+  assert.strictEqual(h.gate.covered, false);
+  assert.strictEqual(events, 1);
+
+  // Device lock lost while switch stays on (paused): supported stays true, enabled becomes false.
+  h.gate.deviceState({ version: 1, supported: true, enabled: false, unlocked: false });
+  assert.strictEqual(h.gate.deviceSupported, true);
+  assert.strictEqual(h.gate.deviceEnabled, false);
+  assert.strictEqual(h.gate.covered, false);
+  assert.strictEqual(events, 2);
+
+  // Clamping: supported: false forces deviceEnabled: false even if enabled: true is passed.
+  h.gate.deviceState({ version: 1, supported: false, enabled: true, unlocked: true });
+  assert.strictEqual(h.gate.deviceSupported, false);
+  assert.strictEqual(h.gate.deviceEnabled, false);
+  assert.strictEqual(events, 3);
+
+  // No-PIN host pause sequence with deviceScreenLocked() followed by deviceState ends uncovered.
+  h.gate.deviceState({ version: 1, supported: true, enabled: true, unlocked: true });
+  h.gate.deviceScreenLocked();
+  h.gate.deviceState({ version: 1, supported: true, enabled: false, unlocked: false });
+  assert.strictEqual(h.gate.covered, false);
+  assert.strictEqual(h.gate.deviceSupported, true);
+  assert.strictEqual(h.gate.deviceEnabled, false);
+});
+
 asyncCase('dashboard keypad preserves leading zeroes and submits only on explicit form submission', async () => {
   const { window, policy, pin, form, verified } = dashboardLockHarness();
   window.solDashboardLock.changed(policy);

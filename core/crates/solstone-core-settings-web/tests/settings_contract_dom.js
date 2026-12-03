@@ -1145,6 +1145,91 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.deepStrictEqual(page.writes(), []);
   });
 
+  await test('dashboard lock settings state tracks PIN policy, device unlock, and live transitions', async () => {
+    const off = { enabled: false, revision: 'off', timeout_seconds: 300 };
+    const on = { enabled: true, revision: 'rev1', timeout_seconds: 300 };
+    const page = await boot(env, '/app/settings/#lock', { answers: journal({
+      '/api/dashboard-lock': off,
+      '/api/dashboard-lock/set#POST': on,
+      '/api/dashboard-lock/disable#POST': off,
+    }) });
+    const render = key => page.window.JournalI18n.render('journal.window.settings.pin.' + key);
+    const state = page.byId('pinState');
+    const button = page.byId('pinDevice');
+    assert.ok(render('deviceonly').length > 0 && render('off').length > 0);
+    assert.notStrictEqual(render('deviceonly'), render('off'));
+
+    // Browser (no solDashboardLock): PIN off, device button hidden.
+    assert.strictEqual(state.textContent, render('off'));
+    assert.strictEqual(button.hidden, true);
+
+    // Unsupported host (e.g. Windows 10 with switch off): PIN off, device button hidden.
+    page.window.solDashboardLock = {
+      deviceSupported: false,
+      deviceEnabled: false,
+      changed() {},
+      beginSettingsWrite: () => ({ signal: new AbortController().signal, finish() {} }),
+    };
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(state.textContent, render('off'));
+    assert.strictEqual(button.hidden, true);
+
+    // Supported host, device unlock off or paused: PIN off, device button visible.
+    page.window.solDashboardLock.deviceSupported = true;
+    page.window.solDashboardLock.deviceEnabled = false;
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(state.textContent, render('off'));
+    assert.strictEqual(button.hidden, false);
+
+    // Live transition: device unlock turned on while no PIN is set -> deviceonly.
+    page.window.solDashboardLock.deviceEnabled = true;
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(state.textContent, render('deviceonly'));
+    assert.strictEqual(button.hidden, false);
+
+    // Live transition: device unlock paused/turned off -> back to off, button still visible.
+    page.window.solDashboardLock.deviceEnabled = false;
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(state.textContent, render('off'));
+    assert.strictEqual(button.hidden, false);
+
+    // Set PIN while device unlock is off -> on; then turn device unlock on -> deviceon.
+    page.press(page.byId('pinSet'));
+    page.byId('pinNew').value = '1234';
+    page.byId('pinConfirm').value = '1234';
+    page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
+    await settle();
+    assert.strictEqual(state.textContent, render('on'));
+    page.window.solDashboardLock.deviceEnabled = true;
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(state.textContent, render('deviceon'));
+
+    // Disable PIN while device unlock stays on -> deviceonly (not off).
+    page.press(page.byId('pinDisable'));
+    page.byId('pinCurrent').value = '1234';
+    page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
+    await settle();
+    assert.strictEqual(state.textContent, render('deviceonly'));
+
+    // Host becomes unsupported -> device button hides again.
+    page.window.solDashboardLock.deviceSupported = false;
+    page.window.solDashboardLock.deviceEnabled = false;
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(state.textContent, render('off'));
+    assert.strictEqual(button.hidden, true);
+
+    // Load failure: sol-dashboard-policy must not overwrite loaderror or reveal controls.
+    const failed = await boot(env, '/app/settings/#lock', { answers: journal({
+      '/api/dashboard-lock': { status: 503, body: { error: 'unavailable' } },
+    }) });
+    assert.strictEqual(failed.byId('pinState').textContent, render('loaderror'));
+    assert.strictEqual(failed.byId('pinControls').hidden, true);
+    failed.window.solDashboardLock = { deviceSupported: true, deviceEnabled: true };
+    failed.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(failed.byId('pinState').textContent, render('loaderror'));
+    assert.strictEqual(failed.byId('pinControls').hidden, true);
+  });
+
   await test('a dashboard PIN stays a digit string of the chosen length and saves only on submit', async () => {
     const off = { enabled: false, revision: 'off', timeout_seconds: 300 };
     const on = { enabled: true, revision: 'rev1', timeout_seconds: 300 };
