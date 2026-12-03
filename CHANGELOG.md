@@ -9,11 +9,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - if thinking runs on your own endpoint, you can now set the sampling the journal sends it under `providers.local.sampling` in your journal's config: `top_p`, `top_k`, `min_p`, `presence_penalty` and `presence_context_size`. nothing changes until you set it, and the bundled model and confidential processing keep their own sampling. the provider docs list the values the bundled Qwen model uses, and the extra setting MLX servers may need.
-- you can now share experiences from your journal with a person or a group over Atmosphere, or join a shared space with an invite link or group handle. before sharing, choose an overview, moments, or the full experience, leave out specific people, places, moments, photos, or activities, and preview what goes out. edits you make stay in sync, while new activities your journal adds and any words it rewrites wait for your review before going out. experiences others share with you stay separate from your own memories and can't be shared on, and connected agents can read them only when you turn on the shared memories permission. you can remove a share, leave a group, or close a space you started anytime. shared records go straight between your journal and the Atmosphere hosts involved, never through sol pbc.
-- your agent can count spoken lines by person over a date range, see who appeared together, and link to a recent activity for each person. it can name speakers when you share both transcripts and entities with it.
-- your journal now has an items view under more (and pinnable to the side rail) for browsing documents, notes, transcripts, photos and screenshots across your journal. you can filter by title, file or preview, read documents with section outlines, play recordings that kept audio, browse photos and screenshots in a gallery, and open any item in transcripts. you can also open items narrowed to a single folder from sources, or to a completed document, note, transcript, photo or audio file import from import.
-- you can set a PIN in settings → dashboard lock. in a browser, enter it to open the dashboard. if the solstone app on your device supports device unlock, you can turn it on in the app and use it there instead of the PIN. it locks again after five minutes away by default. what you share still goes into your journal, and paired devices and connected agents keep working.
-- your journal can now import Apple Journal exports (an `AppleJournalEntries.zip` archive or an unzipped `AppleJournalEntries` folder). each entry lands on its local date with its title, prompts, text, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background, and importing again skips what is already in your journal and adds what changed or is new. direct uploads skip HEIC photos and say how many were left out; importing through an updated solstone app on your mac converts HEIC photos to JPEG first so they come in too.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
@@ -23,10 +18,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- your agent can ask for the topics, description and entity names on your activities. when it browses notes, it can see which ones an agent saved. notes, photos, documents and transcript segments can also show which facets they belong to when you share those facets.
-
-- your agent can read a year of activities in fewer calls by asking for just the details it needs, including local times, people, places and links. activity summaries now say how many activities have a start time, including moments like photos that have no duration.
-
 - with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
@@ -34,10 +25,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
-- editing speakers on a large journal no longer stalls other pages in your journal while speaker changes finish.
-- stopping your journal now finishes within a few seconds even if a page is still finishing work in the background, instead of leaving it running until forced to quit.
-- when your journal groups activities into experiences, it now skips participant entries linked to people you've hidden or deleted.
-- on the speakers page you can now correct a line your journal gave to you when someone else was speaking. the page used to refuse with "that voice couldn't be saved because it sounds too much like yours". the name you set now stays, and because the line sounds close to your voice, it isn't used to learn the other person's voice.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.
@@ -75,6 +62,30 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
+
+## [2.0.99] - 2026-12-03
+
+### Added
+
+- you can now share experiences from your journal with a person or a group over Atmosphere, or join a shared space with an invite link or group handle. before sharing, choose the overview only, add moments and photos, or add the headings and times of the activities it came from, leave out specific people, places, moments, photos, or activities, and preview what goes out. edits you make stay in sync, while new activities your journal adds and any words it rewrites on its own wait for your review before going out. experiences others share with you stay separate from your own memories and can't be shared on, and connected agents can read them only when you turn on the shared memories permission. you can unshare an experience, unlink a person, leave a group, or close a group you started anytime. shared records go straight between your journal and the Atmosphere hosts involved, never through sol pbc.
+- your agent can count spoken lines by person over a date range, see who appeared together, and link to a recent activity for each person. it can name speakers when you share both transcripts and entities with it.
+- your journal now has an items view under more (and pinnable to the side rail) for browsing documents, notes, transcripts, photos and screenshots across your journal. you can filter by title, file or preview, read documents with section outlines, play recordings that kept audio, browse photos and screenshots in a gallery, and open any item in transcripts. you can also open items narrowed to a single folder from sources, or to a completed document, note, transcript, photo or audio file import from import.
+- you can set a PIN in settings → dashboard lock. in a browser, enter it to open the dashboard. it locks again after five minutes away by default. what you share still goes into your journal, and paired devices and connected agents keep working.
+- your journal can now import Apple Journal exports (an `AppleJournalEntries.zip` archive or an unzipped `AppleJournalEntries` folder). each entry lands on its local date with its title, prompts, text, moods, places, workout cards, photos and voice recordings. voice recordings are transcribed in the background, and importing again skips what is already in your journal and adds what changed or is new. HEIC photos are left out, and your journal says how many.
+
+### Changed
+
+- your agent can ask for the topics, description and entity names on your activities. when it browses notes, it can see which ones an agent saved. when you share summaries with it, notes, photos, documents and transcript segments can also show which facets they belong to.
+- your agent can read a year of activities in fewer calls by asking for just the details it needs, including local times, people, places and links. its results now say how many activities have a start time, including moments like photos that have no duration.
+
+### Fixed
+
+- editing speakers on a large journal no longer stalls other pages in your journal while speaker changes finish.
+- stopping your journal now finishes within a few seconds even if a page is still finishing work in the background, instead of leaving it running until forced to quit.
+- when your journal groups activities into experiences, it now skips participant entries linked to people you've hidden or deleted.
+- on the speakers page you can now correct a line your journal gave to you when someone else was speaking. the page used to refuse with "that voice couldn't be saved because it sounds too much like yours". the name you set now stays, and because the line sounds close to your voice, it isn't used to learn the other person's voice.
+- running `solstone journal transcribe` on a recording from outside your journal while your journal is running once again tells you that your journal transcribes recordings itself and to bring the recording in with import instead.
+- your journal no longer marks a thinking run as failed, saying it "exited with code 0 before it finished", when the run had finished and its last output was still being saved.
 
 ## [2.0.98] - 2026-12-02
 

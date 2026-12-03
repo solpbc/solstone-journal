@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.99 (build 151)] - 2026-12-03
+
+### Changed
+
+- updated the bundled journal to [2.0.99](https://solstone.app/releases#v2.0.99) →
+
 ### Fixed
 
 - closing this app's window no longer stops your journal. it keeps running, and clicking the app in the Dock brings the window back. quitting the app still stops your journal.

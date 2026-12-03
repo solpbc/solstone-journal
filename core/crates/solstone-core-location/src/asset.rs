@@ -23,7 +23,7 @@ use crate::area::{AreaTier, AreaTierError};
 pub const AREA_TIER_ASSET: &str = "geo/area-tier.bin";
 /// sha256 of the bundled area tier (GeoNames cities500 and Natural Earth).
 pub const AREA_TIER_SHA256: &str =
-    "1baf0cde64bfda4ff5f8ccd3950d5c81a09fbbe0d8a24b243ecf6395d583188c";
+    "fc0e32f9227dfc55d636989d0ef6e572ce0c2dab3d9c2460ac1421bd12927694";
 
 const SOURCE_ASSETS_RELATIVE: &str = "core/models/assets";
 const INSTALLED_ASSETS_RELATIVE: &str = "lib/solstone_journal_models/assets";
