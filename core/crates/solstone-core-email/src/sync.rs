@@ -220,6 +220,18 @@ pub fn needs_attention(root: &Path) -> bool {
         .is_some_and(|s| s.attention_reason.is_some() || sync_fault_attention(&s).is_some())
 }
 
+/// Whether checking older email files needs an action on the email source.
+pub fn file_history_needs_owner(root: &Path, state: &SourceState) -> bool {
+    state.file_history_done < state.file_history_total
+        && store::read_credentials(root)
+            .ok()
+            .flatten()
+            .is_some_and(|creds| {
+                state.attention_reason.is_some()
+                    || sign_in_attention(root, creds.auth_mode).is_some()
+            })
+}
+
 /// Syncs in a row that must stop on a fault before status says so. One sync
 /// that a blip stopped, and the next one finishes, never shows.
 const FAILED_SYNCS_BEFORE_ATTENTION: u32 = 2;

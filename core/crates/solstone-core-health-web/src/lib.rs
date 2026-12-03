@@ -199,6 +199,9 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         }
         let work = solstone_core_system::work_inventory::read(&root);
         let policy = solstone_core_system::work_policy::WorkPolicy::read(&root);
+        let model_missing = policy.as_ref().is_ok_and(|policy| {
+            matches!(policy.lane, solstone_core_system::work_policy::ThinkingLane::Unavailable)
+        });
         let work_error = work.as_ref().err().cloned();
         let (retry_records, retry_errors) = solstone_core_system::work_retry::list(&root);
         let (history_confirmed, confirmation_available, backfill_paused, thinking_available) =
@@ -222,6 +225,10 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         let index_pending = search_index.index.pending as u64;
         let mut backfill_view =
             work_view::backfill_summary(work_ok.as_ref(), backfill_paused, index_pending);
+        backfill_view["model_missing"] = json!(model_missing);
+        if !backfill_paused && let Some(inv) = work_ok.as_ref() {
+            backfill_view["processing_wait"] = json!(work_view::processing_wait(&root, inv, now));
+        }
         match solstone_core_system::backfill_span_state::read_failure(&root) {
             Ok(Some(err)) => {
                 backfill_view["consolidation_error"] = json!(err);
@@ -236,6 +243,8 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         if let Ok(Some(email)) = solstone_core_email::store::read_state_optional(&root)
             && email.phase != "disconnected"
         {
+            backfill_view["email_needs_owner"] =
+                json!(solstone_core_email::sync::file_history_needs_owner(&root, &email));
             backfill_view["email_exchanges_done"] = json!(email.file_history_done);
             backfill_view["email_exchanges_total"] = json!(email.file_history_total);
         }

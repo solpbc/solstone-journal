@@ -2303,8 +2303,24 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     mail.headers.push(live);
     assert_eq!(run(&mut mail).landed_messages, 1);
     assert_eq!(mail.downloads, vec![("gm:4".into(), vec![2])]);
-    assert_eq!(store::read_state(root).unwrap().file_history_done, 0);
+    let history = || store::read_state(root).unwrap();
+    assert_eq!(
+        (history().file_history_done, history().file_history_total),
+        (0, 2)
+    );
     set_paused(false);
+    sync::record_sync_failure(root, &crate::error::EmailError::AuthFailed).unwrap();
+    assert!(sync::file_history_needs_owner(root, &history()));
+    sync::update_password(root, "abcd1234efgh5678", &mut mail).unwrap();
+    for _ in 0..2 {
+        sync::record_sync_failure(
+            root,
+            &crate::error::EmailError::Unreachable("offline".into()),
+        )
+        .unwrap();
+    }
+    assert!(sync::needs_attention(root));
+    assert!(!sync::file_history_needs_owner(root, &history()));
     let mut inventory = solstone_core_system::work_inventory::WorkInventory::default();
     inventory.bands[0].eligible = 1;
     inventory.publish(root).unwrap();
@@ -2465,6 +2481,23 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         b"contents for gm:2 [6]"
     );
     assert!(retrieved.join("document_transcript.md").is_file());
+    // A mailbox deletion can remove the last landed exchange.
+    crate::attachment_sync::enrich(
+        root,
+        &mut mail,
+        "maya@example.com",
+        &store::read_choice(root).unwrap().unwrap(),
+        &[],
+        &[],
+        &prepare,
+        false,
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        (history().file_history_done, history().file_history_total),
+        (0, 0)
+    );
 }
 
 #[test]

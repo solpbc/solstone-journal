@@ -4435,11 +4435,13 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function renderLocalSchedule() {
     const card = $('localScheduleCard');
     if (!card) return;
-    const show = !bundledLocalUnavailable()
+    const localAvailable = !bundledLocalUnavailable()
       && !localCapabilityBlocked()
       && !localCapabilityRefusedUnknown()
-      && !localEndpointConfigured()
-      && Boolean(state.schedule && typeof state.schedule.mode === 'string' && state.scheduleDraft);
+      && !localEndpointConfigured();
+    // A saved off-hours schedule still gates work after switching engines.
+    const show = state.scheduleDraft && typeof state.schedule?.mode === 'string'
+      && (localAvailable || state.schedule.mode === 'deferred');
     writeHidden(card, !show);
     if (!show) return;
 

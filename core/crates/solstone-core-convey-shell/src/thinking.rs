@@ -711,9 +711,7 @@ fn build_schedule_payload(journal: &Path, config: &Map<String, Value>, locale: &
     let no_engine = solstone_core_journal_config::no_thinking_engine_chosen(journal);
     let drain_state =
         solstone_core_journal_config::processing::derive_drain_state(settings, &gate, no_engine);
-    let no_active_condition = settings.deferred
-        && !settings.gate.time_window.enabled
-        && !(settings.gate.display_powersave.enabled && display_supported);
+    let no_active_condition = settings.deferred && !settings.has_usable_rule(display_supported);
     let is_laptop_mac = cfg!(target_os = "macos") && battery.has_battery;
     let awake_note = if cfg!(target_os = "macos") {
         if is_laptop_mac {

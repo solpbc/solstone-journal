@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for unreadable.",
+  "context": "Status page, under the count of completed older items. A short explanation of the work still pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "46e620642828518fb2ec83225938fd9438432a2fdd5e1ffd47176b6211d7ad24",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

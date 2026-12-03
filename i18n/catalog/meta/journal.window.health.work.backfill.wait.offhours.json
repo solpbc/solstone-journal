@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for offhours.",
+  "context": "Status page, under the count of completed older items. A short explanation of the work still pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d609f4507293f41a87d929a7113d570303f5822ade8dd8b38b062085b0423b6e",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

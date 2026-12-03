@@ -2129,6 +2129,32 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.strictEqual(savedBody.data.unload_when_idle, true);
   });
 
+  await test('a saved deferred schedule remains editable on an own endpoint without a local model', async () => {
+    let saved;
+    const p = await boot(env, '/app/thinking/#local-setup', {
+      phase: 'byo_endpoint',
+      overrides: {
+        'GET /app/thinking/api/local/availability': { available: false },
+        'GET /app/thinking/api/schedule': {
+          mode: 'deferred', gate: {time_window: {enabled: false, start: '02:00', end: '06:00'}},
+          host: {display_powersave_supported: false},
+        },
+        'PUT /app/settings/api/config': (_url, options) => {
+          saved = JSON.parse(options.body);
+          return {ok: true};
+        },
+      },
+    });
+    assert.ok(!p.q('[data-view="local-setup"]').hidden);
+    assert.ok(!p.byId('localScheduleCard').hidden);
+    const window = p.byId('localScheduleWindowEnabled');
+    window.checked = true;
+    p.doc.dispatch(window, {type: 'change'});
+    await pressFrom(p, 'localScheduleSave', 200);
+    assert.strictEqual(saved.section, 'processing');
+    assert.strictEqual(saved.data.gate.time_window.enabled, true);
+  });
+
   await test('passive pressure recovery banner renders, dismisses per fingerprint, and opens spare-computer guide without local /app/network link', async () => {
     const baseState = clone(env.answers('bundled_local').get('/app/thinking/api/state'));
     baseState.pressure = {

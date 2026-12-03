@@ -1992,6 +1992,17 @@ h2.card-title {
       <h3 class="work-backfill-title" id="workBackfillTitle">{{journal.window.health.work.backfill.heading}}</h3>
       <div class="work-backfill-track" data-work-backfill-bar role="progressbar" aria-labelledby="workBackfillTitle" aria-valuemin="0"><div class="work-backfill-fill" data-work-backfill-fill></div></div>
       <p class="work-backfill-line" data-work-backfill-line></p>
+      <p class="work-backfill-line" data-backfill-wait="daily" hidden>{{journal.window.health.work.backfill.wait.daily}}</p>
+      <p class="work-backfill-line" data-backfill-wait="retry" hidden>{{journal.window.health.work.backfill.wait.retry}}</p>
+      <p class="work-backfill-line" data-backfill-wait="model" hidden><a href="/app/thinking/">{{journal.window.health.work.backfill.wait.model}}</a></p>
+      <p class="work-backfill-line" data-backfill-wait="schedule" hidden><a href="/app/thinking/#local-setup">{{journal.window.health.work.backfill.wait.schedule}}</a></p>
+      <p class="work-backfill-line" data-backfill-wait="offhours" hidden>{{journal.window.health.work.backfill.wait.offhours}}</p>
+      <p class="work-backfill-line" data-backfill-wait="battery" hidden>{{journal.window.health.work.backfill.wait.battery}}</p>
+      <p class="work-backfill-line" data-backfill-wait="restore" hidden>{{journal.window.health.work.backfill.wait.restore}}</p>
+      <p class="work-backfill-line" data-backfill-wait="sleep" hidden>{{journal.window.health.work.backfill.wait.sleep}}</p>
+      <p class="work-backfill-line" data-backfill-wait="unreadable" hidden>{{journal.window.health.work.backfill.wait.unreadable}}</p>
+      <p class="work-backfill-line" data-backfill-wait="email" hidden>{{journal.window.health.work.backfill.wait.email}}</p>
+      <p class="work-backfill-line" data-backfill-wait="emailaction" hidden><a href="/app/sources/email">{{journal.window.health.work.backfill.wait.emailaction}}</a></p>
       <button type="button" class="action-btn" data-work-backfill-toggle></button>
       <p data-work-backfill-result role="status" hidden></p>
     </div>

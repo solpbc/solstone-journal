@@ -1,0 +1,16 @@
+{
+  "description": "Imports and older history progress detail for retry.",
+  "context": "Status page, under the count of completed older items. A short explanation of the work still pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5aa080e36b8a71e45cb5ee84632dcea44ba800cf77dde3b7c2a8dc5e38ab325c",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
