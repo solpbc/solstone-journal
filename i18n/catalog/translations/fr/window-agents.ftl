@@ -1460,7 +1460,7 @@ journal.window.briefing.gap.location = { $count ->
    *[other] entrées de localisation omises : { $count }.
     }
 
-journal.window.briefing.gap.pulse = le dernier résumé évolutif
+journal.window.briefing.gap.pulse = le dernier pouls
 
 journal.window.briefing.gap.stories = { $count ->
     [one] récit d’activité omis : { $count }.

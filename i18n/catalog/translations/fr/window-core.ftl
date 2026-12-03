@@ -714,7 +714,7 @@ journal.window.body.document.words.owner = selon les mots du propriétaire : { 
 
 journal.window.body.document.words.source = selon les mots de la source : { $words }
 
-journal.window.body.empty.workouts.import = rien pour l’instant. importe tes séances d’entraînement depuis un téléchargement Strava sur la { $import_link_start }page d’importation{ $import_link_end }.
+journal.window.body.empty.workouts.import = rien pour l’instant. importe tes entraînements depuis un téléchargement Strava sur la { $import_link_start }page d’importation{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = si ton journal fonctionne sur un ordinateur, tu peux aussi importer un export d’Apple Health sur la page d’importation, ou des données Oura depuis la ligne de commande de cet ordinateur. { $docs_link_start }en savoir plus sur l’importation de données du corps{ $docs_link_end }.
 
@@ -822,7 +822,7 @@ journal.window.body.hide.data.from.day = masquer les données du corps du { $day
 
 journal.window.body.hide.data.receipt = les données du corps du { $day } sont masquées.
 
-journal.window.body.hide.previous.day.carryover = le reste d’une nuit ou d’une séance d’entraînement du { $hidden_day_link }, un jour que tu as masqué, est aussi masqué ici.
+journal.window.body.hide.previous.day.carryover = le reste d’une nuit ou d’un entraînement du { $hidden_day_link }, un jour que tu as masqué, est aussi masqué ici.
 
 journal.window.body.import.again.apple.health = importe de nouveau les données à partir d’un nouvel export d’Apple Health.
 
@@ -986,23 +986,23 @@ journal.window.body.strava.power.average = puissance moy.{ $slot1 }{$value}{ $sl
 
 journal.window.body.strava.power.weighted = puissance pondérée{ $slot1 }{$value}{ $slot2 }W
 
-journal.window.body.strava.workout = séance d’entraînement
+journal.window.body.strava.workout = entraînement
 
-journal.window.body.title.couldn.t.erase.that.workout = impossible d’effacer cette séance d’entraînement
+journal.window.body.title.couldn.t.erase.that.workout = impossible d’effacer cet entraînement
 
 journal.window.body.title.couldn.t.move.that.to.the = impossible de mettre cet élément à la corbeille
 
-journal.window.body.title.couldn.t.recover.that.workout = impossible de récupérer cette séance d’entraînement
+journal.window.body.title.couldn.t.recover.that.workout = impossible de récupérer cet entraînement
 
-journal.window.body.title.delete.this.workout = supprimer cette séance d’entraînement ?
+journal.window.body.title.delete.this.workout = supprimer cet entraînement ?
 
-journal.window.body.title.erase.this.workout.now = effacer cette séance d’entraînement maintenant ?
+journal.window.body.title.erase.this.workout.now = effacer cet entraînement maintenant ?
 
 journal.window.body.title.moved.to.the.trash = mise à la corbeille
 
-journal.window.body.title.workout.erased.from.your.journal = séance d’entraînement effacée de ton journal
+journal.window.body.title.workout.erased.from.your.journal = entraînement effacé de ton journal
 
-journal.window.body.title.workout.recovered = séance d’entraînement récupérée
+journal.window.body.title.workout.recovered = entraînement récupéré
 
 journal.window.body.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 
@@ -1020,7 +1020,7 @@ journal.window.body.window.state.text.loading.body.data = chargement des donnée
 
 journal.window.body.window.state.text.loading.body.day = chargement des données du corps pour ce jour…
 
-journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = importer de nouveau un téléchargement Strava ramène cette séance d’entraînement. un jour que tu masques reste masqué quand tu le réimportes.
+journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = importer de nouveau un téléchargement Strava ramène cet entraînement. un jour que tu masques reste masqué quand tu le réimportes.
 
 journal.window.body.workout.copy.back.back = retour
 
@@ -1032,9 +1032,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = mettre à la corb
 
 journal.window.body.workout.copy.open.trash.open.trash = ouvrir la corbeille
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = la séance d’entraînement quitte ton journal maintenant et ne pourra plus être récupérée.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = l’entraînement quitte ton journal maintenant et ne pourra plus être récupéré.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = la séance d’entraînement quitte ton journal maintenant, reste dans la corbeille, puis est effacée. tu peux la récupérer d’ici là.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = l’entraînement quitte ton journal maintenant, reste dans la corbeille, puis est effacé. tu peux le récupérer d’ici là.
 
 journal.window.body.workout.copy.recover.recover = récupérer
 
@@ -1054,9 +1054,9 @@ journal.window.body.workout.strava.figures = chiffres de Strava : { $figures }
 
 journal.window.body.workout.trash.recovers.until.day = effacement le { $erase_day }, sauf si tu la récupères.
 
-journal.window.calendar.note.added = Événement de calendrier ajouté
+journal.window.calendar.note.added = Évènement de calendrier ajouté
 
-journal.window.calendar.note.added.titled = Événement de calendrier ajouté : { $title }
+journal.window.calendar.note.added.titled = Évènement de calendrier ajouté : { $title }
 
 journal.window.calendar.note.attendee.owner = { $name }, toi
 
@@ -1068,9 +1068,9 @@ journal.window.calendar.note.calendar = Calendrier : { $calendar }
 
 journal.window.calendar.note.calendar.account = Calendrier : { $calendar } ({ $account })
 
-journal.window.calendar.note.changed = Événement de calendrier modifié
+journal.window.calendar.note.changed = Évènement de calendrier modifié
 
-journal.window.calendar.note.changed.titled = Événement de calendrier modifié : { $title }
+journal.window.calendar.note.changed.titled = Évènement de calendrier modifié : { $title }
 
 journal.window.calendar.note.date = { $weekday } { $day } { $month } { $year }
 
@@ -1086,9 +1086,9 @@ journal.window.calendar.note.notes = Notes : { $notes }
 
 journal.window.calendar.note.recorded = Enregistré le { $date } à { $time } ({ $offset })
 
-journal.window.calendar.note.removed = Événement de calendrier retiré
+journal.window.calendar.note.removed = Évènement de calendrier retiré
 
-journal.window.calendar.note.removed.titled = Événement de calendrier retiré : { $title }
+journal.window.calendar.note.removed.titled = Évènement de calendrier retiré : { $title }
 
 journal.window.calendar.note.repeats = Répétition : { $repeats }
 
@@ -1436,7 +1436,7 @@ journal.window.content.event.time.scheduled = **Heure prévue :** { $start }
 
 journal.window.content.event.time.scheduled.range = **Horaire prévu :** { $start } - { $end }
 
-journal.window.content.event.type.default = Événement
+journal.window.content.event.type.default = Évènement
 
 journal.window.content.import.attendees = Participants : { $attendees }
 
@@ -1446,7 +1446,7 @@ journal.window.content.import.book.unknown = Livre inconnu
 
 journal.window.content.import.duration.min = { $minutes } min
 
-journal.window.content.import.event.untitled = Événement sans titre
+journal.window.content.import.event.untitled = Évènement sans titre
 
 journal.window.content.import.links = Liens : { $links }
 
@@ -1547,7 +1547,7 @@ journal.window.content.workout.flag.commute = trajet domicile-travail
 
 journal.window.content.workout.flag.manual = saisie manuelle
 
-journal.window.content.workout.heading = ## Séance d’entraînement Strava : { $name }
+journal.window.content.workout.heading = ## Entraînement Strava : { $name }
 
 journal.window.content.workout.hr.avg = fréquence cardiaque moyenne de { $avg } bpm
 
@@ -1559,7 +1559,7 @@ journal.window.content.workout.more = plus venant de Strava :
 
 journal.window.content.workout.moving = { $duration } en mouvement
 
-journal.window.content.workout.name.default = séance d’entraînement
+journal.window.content.workout.name.default = entraînement
 
 journal.window.content.workout.power.avg = puissance moyenne de { $avg } W
 
@@ -1721,9 +1721,9 @@ journal.window.home.button.label.show.all = tout afficher →
 journal.window.home.button.label.try.again = Réessayer
 
 journal.window.home.connections.events.count = { $quantity ->
-    [one] { $count } événement
-    [many] { $count } d’événements
-   *[other] { $count } événements
+    [one] { $count } évènement
+    [many] { $count } d’évènements
+   *[other] { $count } évènements
 }
 
 journal.window.home.connections.evidence.transcription = transcrit ainsi : "{ $label }"
@@ -2516,7 +2516,7 @@ journal.window.home.status.device.awaiting = { $device } · en attente du premie
 
 journal.window.home.status.device.quiet = { $device } · calme depuis { $age }
 
-journal.window.home.status.device.turned.away = { $device } · téléversements refusés
+journal.window.home.status.device.turned.away = { $device } · envois refusés
 
 journal.window.home.status.devices.none = aucun appareil n’est encore associé.
 
@@ -2536,11 +2536,11 @@ journal.window.home.status.import.more.count = { $quantity ->
    *[other] { $count } de plus
 }
 
-journal.window.home.status.import.ready = { $source } · à vérifier
+journal.window.home.status.import.ready = { $source } · à examiner
 
 journal.window.home.status.import.swept.note = ton journal retire la copie en attente une heure après son arrivée.
 
-journal.window.home.status.import.waiting.note = à vérifier avant de commencer.
+journal.window.home.status.import.waiting.note = à examiner avant de commencer.
 
 journal.window.home.status.search.attention = la recherche est à vérifier.
 
@@ -2696,7 +2696,7 @@ journal.window.home.visible.text.nothing.from.yesterday.was.written.up = rien de
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = aucun contenu sonore n’est encore arrivé dans ton journal. active le microphone dans l’app solstone pour essayer.
 
-journal.window.home.visible.text.often.around.events.only = souvent autour de toi, événements seuls
+journal.window.home.visible.text.often.around.events.only = souvent autour de toi, évènements seuls
 
 journal.window.home.visible.text.on.your.calendar.only = uniquement dans ton calendrier
 
@@ -3254,9 +3254,9 @@ journal.window.search.agent.entity.attached = entité attachée
 
 journal.window.search.agent.entity.detected = entité détectée
 
-journal.window.search.agent.event = événement
+journal.window.search.agent.event = évènement
 
-journal.window.search.agent.event.transcript = transcription d’événement
+journal.window.search.agent.event.transcript = transcription d’évènement
 
 journal.window.search.agent.flow = déroulement
 
@@ -4039,9 +4039,9 @@ journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
 }
 
 journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    [one] { $count } téléversement refusé.
-    [many] { $count } de téléversements refusés.
-   *[other] { $count } téléversements refusés.
+    [one] { $count } envoi refusé.
+    [many] { $count } d’envois refusés.
+   *[other] { $count } envois refusés.
 }
 
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
@@ -4428,7 +4428,7 @@ journal.window.view.body.date.one = mesure
 
 journal.window.view.body.date.other = mesures
 
-journal.window.view.body.description = sommeil, séances d’entraînement et mesures cardiaques
+journal.window.view.body.description = sommeil, entraînements et mesures cardiaques
 
 journal.window.view.body.label = corps
 
@@ -4476,7 +4476,7 @@ journal.window.view.home.label = accueil
 
 journal.window.view.home.source = rédigé par ton journal à partir de tout ce qu’il contient
 
-journal.window.view.import.description = importe des conversations, calendriers, notes, audio et séances d’entraînement
+journal.window.view.import.description = importe des conversations, calendriers, notes, audio et entraînements
 
 journal.window.view.import.label = importation
 

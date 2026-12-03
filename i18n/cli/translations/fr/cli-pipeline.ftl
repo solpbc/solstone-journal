@@ -824,7 +824,7 @@ journal.cli.importer.body.apple.reads.daily = totaux quotidiens, comme les pas e
 
 journal.cli.importer.body.apple.reads.logged = entrées consignées, comme les repas et les symptômes
 
-journal.cli.importer.body.apple.reads.mindful = temps de pleine conscience
+journal.cli.importer.body.apple.reads.mindful = minutes de pleine conscience
 
 journal.cli.importer.body.apple.reads.readings = fréquence cardiaque et autres mesures
 
@@ -848,7 +848,7 @@ journal.cli.importer.body.facet.ask.existing = classer tes entraînements, ton s
 
 journal.cli.importer.body.facet.ask.make.body = créer une facette corps pour tes entraînements, ton sommeil et tes autres données du corps ?
 
-journal.cli.importer.body.facet.ask.unmute = ta facette corps est en sourdine. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
+journal.cli.importer.body.facet.ask.unmute = ta facette corps est en pause. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
     [one] si tu réponds oui, jusqu’à { $count } élément déjà listé sur la page des activités pourrait être déplacé depuis { $from }.
@@ -1044,7 +1044,7 @@ journal.cli.importer.embedded.body.refusal = Les exports Apple Health et les don
 
 journal.cli.importer.error.apple.inspect = impossible d’examiner l’export Apple Health ; réessaie avec un export valide
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" ne fait pas partie de tes facettes non mises en sourdine. rien n’a été importé. facettes non mises en sourdine : { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" ne fait pas partie de tes facettes actives. rien n’a été importé. facettes actives : { $enabled }
 
 journal.cli.importer.error.facet.scope = --facet s’applique uniquement à un fichier audio, à un fichier texte brut ou à une importation de données du corps. rien n’a été importé ; relance sans cette option
 
@@ -1112,7 +1112,7 @@ journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Affiche
 
 journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Classer ce fichier audio ou texte ou cet import de données du corps dans FACET,
 
-journal.cli.importer.help.opt.facet.line2 = { $indent }une de tes facettes non mises en sourdine, au lieu de laisser ton journal choisir
+journal.cli.importer.help.opt.facet.line2 = { $indent }une de tes facettes actives, au lieu de laisser ton journal choisir
 
 journal.cli.importer.help.opt.facet.line3 = { $indent }(pour un import de données du corps : ta facette mémorisée ou aucune)
 
@@ -1768,9 +1768,9 @@ journal.cli.think.activity.malformed = la déclaration de la facette est mal for
 
 journal.cli.think.activity.missing = la facette de destination est absente. rétablis sa déclaration avant de réessayer avec { $reactivate_flag } ; sinon, reclasse le segment d’origine.
 
-journal.cli.think.activity.muted.blocked = la facette de destination est en sourdine. retire la sourdine, puis relance l’activité bloquée avec { $reactivate_flag }.
+journal.cli.think.activity.muted.blocked = la facette de destination est en pause. réactive-la, puis relance l’activité bloquée avec { $reactivate_flag }.
 
-journal.cli.think.activity.muted.retry = la facette de destination est en sourdine. retire la sourdine pour reprendre le traitement inachevé de l’activité.
+journal.cli.think.activity.muted.retry = la facette de destination est en pause. réactive-la pour reprendre le traitement inachevé de l’activité.
 
 journal.cli.think.activity.owner.field.held = résultat de l’activité retenu par le propriétaire
 
@@ -1790,7 +1790,7 @@ journal.cli.think.activity.retry.identity = l’identifiant du traitement de l�
 
 journal.cli.think.activity.retry.kind = ce traitement ne concerne pas une activité
 
-journal.cli.think.activity.retry.muted = la facette de l’activité est en sourdine
+journal.cli.think.activity.retry.muted = la facette de l’activité est en pause
 
 journal.cli.think.activity.routing = corrige la déclaration, puis retraite ce segment d’origine.
 
@@ -2091,7 +2091,7 @@ journal.cli.think.plan.empty.weekly = Aucun prompt pour la planification : { $w
 
 journal.cli.think.plan.flush = Jour { $day } { $flush_flag } segment { $segment }
 
-journal.cli.think.plan.flush.empty = Aucun agent éligible au vidage
+journal.cli.think.plan.flush.empty = Aucun agent éligible à la clôture de segment
 
 journal.cli.think.plan.flush.talent = { $kind ->
     [generate] gén.  { $name }
@@ -2900,7 +2900,7 @@ journal.cli.transcribe.error.windows.input.limit.exceeded = l’entrée du progr
 
 journal.cli.transcribe.error.windows.input.write.failed = échec de l’écriture de l’entrée du programme auxiliaire à limites imposées
 
-journal.cli.transcribe.error.windows.io.worker.start.failed = impossible de démarrer le processus { $code_i_o } pour { $stream } du programme auxiliaire à limites imposées
+journal.cli.transcribe.error.windows.io.worker.start.failed = impossible de démarrer le fil d’exécution { $code_i_o } pour { $stream } du programme auxiliaire à limites imposées
 
 journal.cli.transcribe.error.windows.job.not.quiescent = la fin du programme auxiliaire à limites imposées n’a pas établi le repos du Job
 

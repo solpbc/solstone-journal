@@ -1691,7 +1691,7 @@ journal.window.import.body.facet.apple.ask.make.body = créer une facette corps 
 
 journal.window.import.body.facet.apple.ask.named = classer tes entraînements, ton sommeil et tes autres données du corps dans la facette { $facet_name } que tu as nommée ?
 
-journal.window.import.body.facet.apple.ask.unmute = ta facette corps est en sourdine. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
+journal.window.import.body.facet.apple.ask.unmute = ta facette corps est en pause. la réactiver pour tes entraînements, ton sommeil et tes autres données du corps ?
 
 journal.window.import.body.facet.apple.files.named = tout cet export sera classé dans { $facet_name }, y compris ce qui figure déjà sur la page des activités. l’aperçu donne le nombre maximal d’éléments qui pourraient changer de facette.
 
@@ -1705,7 +1705,7 @@ journal.window.import.body.facet.shared.ask.make.body = créer une facette corps
 
 journal.window.import.body.facet.shared.ask.named = classer tes entraînements dans la facette { $facet_name } que tu as nommée ?
 
-journal.window.import.body.facet.shared.ask.unmute = ta facette corps est désactivée. la réactiver pour tes entraînements ?
+journal.window.import.body.facet.shared.ask.unmute = ta facette corps est en pause. la réactiver pour tes entraînements ?
 
 journal.window.import.body.facet.shared.files.named = tous les entraînements de ce téléchargement seront classés dans { $facet_name }, même ceux déjà affichés sur la page des activités. l’aperçu indique combien changeraient de facette.
 
@@ -1777,7 +1777,7 @@ journal.window.import.body.status.reason.export.too.large = une fois décompress
 
 journal.window.import.body.status.reason.export.unreadable = impossible de lire cet export. exporte-le à nouveau depuis { $slot1 } et importe la nouvelle copie.
 
-journal.window.import.body.status.reason.facet = la facette choisie est désactivée ou a disparu. rien n’a été importé.
+journal.window.import.body.status.reason.facet = la facette choisie est en pause ou a disparu. rien n’a été importé.
 
 journal.window.import.body.status.reason.go.ahead = tu n’avais pas donné ton accord. rien n’a été importé.
 
@@ -1919,7 +1919,7 @@ journal.window.import.content.fallback.conversation.numbered = Conversation { $n
 
 journal.window.import.content.fallback.conversation.segment = Segment de conversation
 
-journal.window.import.content.fallback.event.untitled = Événement sans titre
+journal.window.import.content.fallback.event.untitled = Évènement sans titre
 
 journal.window.import.content.fallback.image = Importation d’image
 
@@ -1945,7 +1945,7 @@ journal.window.import.content.type.conversation = conversation
 
 journal.window.import.content.type.document = document
 
-journal.window.import.content.type.event = événement
+journal.window.import.content.type.event = évènement
 
 journal.window.import.content.type.highlight.group = passages surlignés
 
@@ -2673,7 +2673,7 @@ journal.window.import.ox.discard.not.waiting = l’importation n’est plus en a
 
 journal.window.import.ox.history.review.link = vérifier et confirmer
 
-journal.window.import.ox.status.ready.to.review = à vérifier
+journal.window.import.ox.status.ready.to.review = à examiner
 
 journal.window.import.ox.tray.attention.badge = attention requise
 
@@ -3375,7 +3375,7 @@ journal.window.import.source.gemini.name = { $slot1 }
 
 journal.window.import.source.gemini.upload.prompt = téléverse ton fichier { $slot1 } au format { $slot2 }
 
-journal.window.import.source.ics.description = importe les événements depuis { $slot1 }, { $slot2 } ou { $slot3 }
+journal.window.import.source.ics.description = importe les évènements depuis { $slot1 }, { $slot2 } ou { $slot3 }
 
 journal.window.import.source.ics.name = calendrier
 
@@ -3667,7 +3667,7 @@ journal.window.import.strings.view.day.view.that.day = voir cette journée
 
 journal.window.import.switcher.lede = les fichiers et les exportations que tu as choisi d’importer.
 
-journal.window.import.switcher.review.sr = ({ $count } à vérifier)
+journal.window.import.switcher.review.sr = ({ $count } à examiner)
 
 journal.window.import.transfer.action.cancel = annuler
 
@@ -4033,7 +4033,7 @@ journal.window.stored.body.summary.metric.daily.activity = activité quotidienne
 
 journal.window.stored.body.summary.metric.daily.cardiovascular.age = âge cardiovasculaire
 
-journal.window.stored.body.summary.metric.daily.readiness = état de préparation
+journal.window.stored.body.summary.metric.daily.readiness = préparation
 
 journal.window.stored.body.summary.metric.daily.resilience = résilience
 
@@ -4199,7 +4199,7 @@ journal.window.stored.body.summary.strava.facet.chosen.none = tu n’as choisi a
 
 journal.window.stored.body.summary.strava.facet.default = les nouveaux entraînements sont classés dans la facette { $facet }, celle que tu as choisie pour les importations Strava.
 
-journal.window.stored.body.summary.strava.facet.unset = les nouveaux entraînements n’ont pas de facette, parce qu’aucune n’a été choisie pour cette importation et qu’aucune n’est définie pour les importations Strava, ou parce que la facette définie est désactivée ou a disparu. un entraînement sans facette n’apparaît pas sur la page des activités. aucune personne ni aucun objet n’en sont extraits et les agents limités à certaines facettes ne le voient pas. la recherche et l’app corps l’affichent toujours.
+journal.window.stored.body.summary.strava.facet.unset = les nouveaux entraînements n’ont pas de facette, parce qu’aucune n’a été choisie pour cette importation et qu’aucune n’est définie pour les importations Strava, ou parce que la facette définie est en pause ou a disparu. un entraînement sans facette n’apparaît pas sur la page des activités. aucune personne ni aucun objet n’en sont extraits et les agents limités à certaines facettes ne le voient pas. la recherche et l’app corps l’affichent toujours.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
     [one] { $count } entraînement est désormais classé dans { $facet }.
@@ -4286,9 +4286,9 @@ journal.window.stored.body.summary.strava.names.read = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
-    [one] le texte de { $count } entraînement n’a pas été lu, car sa facette est désactivée ou a disparu. il sera lu si cette facette est réactivée, ou si une importation le classe dans une autre facette.
-    [many] le texte de { $count } d’entraînements n’a pas été lu, car leur facette est désactivée ou a disparu. il sera lu si cette facette est réactivée, ou si une importation le classe dans une autre facette.
-    *[other] le texte de { $count } entraînements n’a pas été lu, car leur facette est désactivée ou a disparu. il sera lu si cette facette est réactivée, ou si une importation le classe dans une autre facette.
+    [one] le texte de { $count } entraînement n’a pas été lu, car sa facette est en pause ou a disparu. il sera lu si cette facette est réactivée, ou si une importation le classe dans une autre facette.
+    [many] le texte de { $count } d’entraînements n’a pas été lu, car leur facette est en pause ou a disparu. il sera lu si cette facette est réactivée, ou si une importation le classe dans une autre facette.
+    *[other] le texte de { $count } entraînements n’a pas été lu, car leur facette est en pause ou a disparu. il sera lu si cette facette est réactivée, ou si une importation le classe dans une autre facette.
     }
 
 journal.window.stored.body.summary.strava.names.store.unavailable = ton journal n’a pas pu ouvrir ou enregistrer ses notes sur tes entraînements. certaines personnes ou certains équipements n’ont donc pas été lus ou ajoutés. il réessaiera à la prochaine importation.

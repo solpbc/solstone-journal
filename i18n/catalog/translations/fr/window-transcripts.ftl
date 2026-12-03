@@ -1250,7 +1250,7 @@ journal.window.health.status.audio.muted = son coupé
 
 journal.window.health.status.checking = vérification en cours
 
-journal.window.health.status.crashed = arrêt brutal
+journal.window.health.status.crashed = arrêt inattendu
 
 journal.window.health.status.daily.processing = traitement quotidien
 
@@ -1600,7 +1600,7 @@ journal.window.health.vitals.schedules.count = { $quantity ->
 
 journal.window.health.vitals.service.active = { $service } : en service
 
-journal.window.health.vitals.service.crashed = { $service } : s’est arrêté de façon inattendue
+journal.window.health.vitals.service.crashed = { $service } : arrêt inattendu
 
 journal.window.health.vitals.service.retrying = { $service } : nouvelle tentative en cours (nouvelle tentative en cours)
 
@@ -2895,7 +2895,7 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 
 journal.window.speakers.sample.ordinal = échantillon { $sample_number }
 
-journal.window.speakers.section.heading.ready.to.review = à vérifier
+journal.window.speakers.section.heading.ready.to.review = à examiner
 
 journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
     [one] { $attributed }/{ $total_quantity ->
@@ -3249,7 +3249,7 @@ journal.window.transcripts.accessible.label.current.time = heure actuelle
 
 journal.window.transcripts.accessible.label.screenshot.viewer = visionneuse de captures d’écran
 
-journal.window.transcripts.accessible.name.body.context.events = événements liés aux données du corps
+journal.window.transcripts.accessible.name.body.context.events = évènements liés aux données du corps
 
 journal.window.transcripts.accessible.name.close = fermer
 
@@ -3365,7 +3365,7 @@ journal.window.transcripts.body.panel.more.count = { $quantity ->
 
 journal.window.transcripts.body.section.brief = résumé
 
-journal.window.transcripts.body.section.events = événements
+journal.window.transcripts.body.section.events = évènements
 
 journal.window.transcripts.body.section.sources = sources
 
@@ -3376,9 +3376,9 @@ journal.window.transcripts.body.sleep.count = { $sessions_quantity ->
     }
 
 journal.window.transcripts.body.workout.count = { $workouts_quantity ->
-    [one] { $workouts } séance d’entraînement
-    [many] { $workouts } de séances d’entraînement
-   *[other] { $workouts } séances d’entraînement
+    [one] { $workouts } entraînement
+    [many] { $workouts } d’entraînements
+   *[other] { $workouts } entraînements
     }
 
 journal.window.transcripts.btn.label.failed.label.try.again = réessayer
@@ -3443,7 +3443,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = effacer cette période maintenant ?
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = les données du corps d’une journée entière, comme un score de sommeil ou d’état de préparation, pour un jour non couvert en entier
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = les données du corps d’une journée entière, comme un score de sommeil ou de préparation, pour un jour non couvert en entier
 
 journal.window.transcripts.consent.stretch.erase.range = cela efface tout dans ton journal de { $start_time } à { $end_time }.
 
@@ -3885,7 +3885,7 @@ journal.window.transcripts.folder.verb.revised = révision
 
 journal.window.transcripts.granola.copy.attendees.attendees = participants
 
-journal.window.transcripts.granola.copy.calendar.calendar.event = événement du calendrier
+journal.window.transcripts.granola.copy.calendar.calendar.event = évènement du calendrier
 
 journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = notes de { $slot1 } sur cette réunion
 
@@ -4185,7 +4185,7 @@ journal.window.transcripts.response.detail.the.stretch.task.stopped = la tâche 
 
 journal.window.transcripts.response.detail.unregistered.media.extension = Extension de média non reconnue
 
-journal.window.transcripts.response.detail.workout.not.found = Séance d’entraînement introuvable
+journal.window.transcripts.response.detail.workout.not.found = Entraînement introuvable
 
 journal.window.transcripts.response.error.analysis.couldn.t.run.because.the = impossible de lancer l’analyse. le média brut n’est plus disponible.
 
@@ -4219,7 +4219,7 @@ journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = ce s
 
 journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = impossible de lire cette période. rien n’a été supprimé.
 
-journal.window.transcripts.response.error.that.workout.isn.t.in.your = cette séance d’entraînement n’est pas dans ton journal.
+journal.window.transcripts.response.error.that.workout.isn.t.in.your = cet entraînement n’est pas dans ton journal.
 
 journal.window.transcripts.response.error.the.end.has.to.be.after = la fin doit être postérieure au début.
 
@@ -4280,9 +4280,9 @@ journal.window.transcripts.show.messages = messages
 journal.window.transcripts.show.transcripts = transcriptions
 
 journal.window.transcripts.signals.calendar.hidden.count = { $quantity ->
-    [one] { $count } autre événement de calendrier dédoublonné est masqué dans cette vue compacte
-    [many] { $count } d’autres événements de calendrier dédoublonnés sont masqués dans cette vue compacte
-   *[other] { $count } autres événements de calendrier dédoublonnés sont masqués dans cette vue compacte
+    [one] { $count } autre évènement de calendrier dédoublonné est masqué dans cette vue compacte
+    [many] { $count } d’autres évènements de calendrier dédoublonnés sont masqués dans cette vue compacte
+   *[other] { $count } autres évènements de calendrier dédoublonnés sont masqués dans cette vue compacte
     }
 
 journal.window.transcripts.signals.calendar.repeated = { $visits_quantity ->
@@ -4317,7 +4317,7 @@ journal.window.transcripts.signals.row.raw.rows = lignes brutes
 
 journal.window.transcripts.signals.row.speaker = haut-parleur
 
-journal.window.transcripts.signals.row.unique.events = événements uniques
+journal.window.transcripts.signals.row.unique.events = évènements uniques
 
 journal.window.transcripts.signals.row.updates = mises à jour
 
@@ -4537,7 +4537,7 @@ journal.window.transcripts.status.text.raw.json = { $slot1 } brut
 
 journal.window.transcripts.status.text.screen.image = image de l’écran
 
-journal.window.transcripts.status.text.untitled.event = Événement sans titre
+journal.window.transcripts.status.text.untitled.event = Évènement sans titre
 
 journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = la fin doit être postérieure au début.
 
@@ -4877,7 +4877,7 @@ journal.window.transcripts.visible.text.transcripts = transcriptions
 
 journal.window.transcripts.visible.text.warning.details.unavailable = détails de l’avertissement indisponibles
 
-journal.window.transcripts.visible.text.workout = séance d’entraînement
+journal.window.transcripts.visible.text.workout = entraînement
 
 journal.window.transcripts.visible.text.your.browser.does.not.support.audio = Ton navigateur ne prend pas en charge l’audio.
 

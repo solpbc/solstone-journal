@@ -46,7 +46,7 @@ journal.cli.journal.archive.fact.archive.parent.component.is.invalid = composant
 
 journal.cli.journal.archive.fact.block.device = périphérique bloc
 
-journal.cli.journal.archive.fact.character.device = périphérique à caractères
+journal.cli.journal.archive.fact.character.device = périphérique de caractères
 
 journal.cli.journal.archive.fact.could.not.determine.writer.position = impossible de déterminer la position d’écriture
 
@@ -2408,13 +2408,13 @@ journal.cli.sol.help.command.journal.facet.create = Créer une facette.{ $line_b
 
 journal.cli.sol.help.command.journal.facet.delete = Mettre une facette et tout son contenu à la corbeille. Elle reste récupérable jusqu’à son effacement.{ $line_break }{ $line_break }{ $yes_flag } est obligatoire. Sans cette option, la commande refuse d’agir.{ $line_break }Le log d’actions du journal consigne chaque suppression comme autorisée par le propriétaire.{ $line_break }{ $consent_flag } est accepté et ne modifie rien.
 
-journal.cli.sol.help.command.journal.facet.mute = Masquer une facette dans les listes par défaut.
+journal.cli.sol.help.command.journal.facet.mute = Mettre une facette en pause (la masquer dans les listes par défaut).
 
 journal.cli.sol.help.command.journal.facet.rename = Renommer une facette.{ $line_break }{ $line_break }{ $consent_flag } consigne l’autorisation du propriétaire dans le log d’audit de la facette.{ $line_break }Un agent passe cette option après autorisation d’une modification qu’il a proposée.{ $line_break }Il ne la passe pas si le propriétaire a demandé la modification. Le changement de nom est le même.
 
 journal.cli.sol.help.command.journal.facet.show = Afficher le résumé de la facette.
 
-journal.cli.sol.help.command.journal.facet.unmute = Réafficher une facette dans les listes par défaut.
+journal.cli.sol.help.command.journal.facet.unmute = Réactiver une facette (la réafficher dans les listes par défaut).
 
 journal.cli.sol.help.command.journal.facet.update = Mettre à jour les paramètres d’une facette.
 

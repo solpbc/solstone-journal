@@ -686,7 +686,7 @@ journal.cli.doctor.facet.unrouted = { $active_quantity ->
     } dans aucune facette
 }
 
-journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }Exécute les diagnostics { $brand }.{ $line_break }{ $line_break }options :{ $line_break }{ $indent }{ $help_option }{ $help_gap }afficher l’aide et quitter{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }afficher chaque résultat{ $line_break }{ $indent }{ $json_option }{ $json_gap }émettre du JSON, pas du texte{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }un événement JSON par ligne, pas du texte{ $line_break }{ $indent }{ $port_option }{ $port_gap }port à sonder (défaut : { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }batterie de préparation de la configuration{ $line_break }{ $line_break }Si "{ $command }" est indisponible, compile le doctor natif depuis cette copie de travail :{ $line_break }{ $build_command }
+journal.cli.doctor.help = usage: { $syntax }{ $line_break }{ $line_break }Exécute les diagnostics { $brand }.{ $line_break }{ $line_break }options :{ $line_break }{ $indent }{ $help_option }{ $help_gap }afficher l’aide et quitter{ $line_break }{ $indent }{ $verbose_option }{ $verbose_gap }afficher chaque résultat{ $line_break }{ $indent }{ $json_option }{ $json_gap }émettre du JSON, pas du texte{ $line_break }{ $indent }{ $jsonl_option }{ $jsonl_gap }un évènement JSON par ligne, pas du texte{ $line_break }{ $indent }{ $port_option }{ $port_gap }port à sonder (défaut : { $port }){ $line_break }{ $indent }{ $readiness_option }{ $readiness_gap }batterie de préparation de la configuration{ $line_break }{ $line_break }Si "{ $command }" est indisponible, compile le doctor natif depuis cette copie de travail :{ $line_break }{ $build_command }
 
 journal.cli.doctor.holds.partition = partition { $partition } retenue
 
@@ -1170,7 +1170,7 @@ journal.cli.doctor.sync.io = échec de { $operation } pour { $path } : { $reaso
 
 journal.cli.doctor.sync.kind.blockdevice = périphérique bloc
 
-journal.cli.doctor.sync.kind.characterdevice = périphérique à caractères
+journal.cli.doctor.sync.kind.characterdevice = périphérique de caractères
 
 journal.cli.doctor.sync.kind.directory = répertoire
 

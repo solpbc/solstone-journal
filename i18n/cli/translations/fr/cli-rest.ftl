@@ -2134,9 +2134,9 @@ journal.cli.share.startup.sibling.parent = échec de { $command } : l’exécut
 
 journal.cli.share.transport.child.inspect = examen du processus enfant avant son arrêt : { $detail }
 
-journal.cli.share.transport.child.reap = récupération de l’état de sortie du processus enfant : { $detail }
+journal.cli.share.transport.child.reap = récolte du processus enfant : { $detail }
 
-journal.cli.share.transport.child.retry = nouvelle tentative de collecte du processus enfant : { $detail }
+journal.cli.share.transport.child.retry = nouvelle tentative de récolte du processus enfant : { $detail }
 
 journal.cli.share.transport.child.terminate = arrêt du processus enfant : { $detail }
 
@@ -2170,11 +2170,11 @@ journal.cli.share.transport.stdout.limit = { $stdout } tronqué à { $limit } oc
 
 journal.cli.share.transport.usage = { $usage } est requis
 
-journal.cli.share.transport.worker.channel = canal de fin du processus de travail du tube : { $detail }
+journal.cli.share.transport.worker.channel = canal de fin du fil d’exécution du tube : { $detail }
 
-journal.cli.share.transport.worker.join = attente du processus de travail { $pipe } : panique du thread
+journal.cli.share.transport.worker.join = attente du fil d’exécution { $pipe } : panique du fil d’exécution
 
-journal.cli.share.transport.worker.start = démarrage du processus de travail { $pipe } : { $detail }
+journal.cli.share.transport.worker.start = démarrage du fil d’exécution { $pipe } : { $detail }
 
 journal.cli.share.transport.writer = processus d’écriture { $stdin } : { $detail }
 

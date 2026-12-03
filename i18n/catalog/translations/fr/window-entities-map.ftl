@@ -55,9 +55,9 @@ journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
     }
 
 journal.window.entities.connections.row.attendance = { $total_quantity ->
-        [one] { $total } événement en commun · { $day }
-        [many] { $total } d’événements en commun · { $day }
-       *[other] { $total } événements en commun · { $day }
+        [one] { $total } évènement en commun · { $day }
+        [many] { $total } d’évènements en commun · { $day }
+       *[other] { $total } évènements en commun · { $day }
     }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
@@ -71,17 +71,17 @@ journal.window.entities.connections.summary = { $direct_quantity ->
             [one] { $shared }
             [many] { $shared }
            *[other] { $shared }
-        } d’après les événements en commun uniquement
+        } d’après les évènements en commun uniquement
         [many] { $direct } avec des éléments de preuve directs · { $shared_quantity ->
             [one] { $shared }
             [many] { $shared }
            *[other] { $shared }
-        } d’après les événements en commun uniquement
+        } d’après les évènements en commun uniquement
        *[other] { $direct } avec des éléments de preuve directs · { $shared_quantity ->
             [one] { $shared }
             [many] { $shared }
            *[other] { $shared }
-        } d’après les événements en commun uniquement
+        } d’après les évènements en commun uniquement
     }
 
 journal.window.entities.connections.summary.with.calendar = { $direct_quantity ->
@@ -89,7 +89,7 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
             [one] { $shared }
             [many] { $shared }
            *[other] { $shared }
-        } d’après les événements en commun uniquement · { $calendar_quantity ->
+        } d’après les évènements en commun uniquement · { $calendar_quantity ->
             [one] { $calendar }
             [many] { $calendar }
            *[other] { $calendar }
@@ -98,7 +98,7 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
             [one] { $shared }
             [many] { $shared }
            *[other] { $shared }
-        } d’après les événements en commun uniquement · { $calendar_quantity ->
+        } d’après les évènements en commun uniquement · { $calendar_quantity ->
             [one] { $calendar }
             [many] { $calendar }
            *[other] { $calendar }
@@ -107,7 +107,7 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
             [one] { $shared }
             [many] { $shared }
            *[other] { $shared }
-        } d’après les événements en commun uniquement · { $calendar_quantity ->
+        } d’après les évènements en commun uniquement · { $calendar_quantity ->
             [one] { $calendar }
             [many] { $calendar }
            *[other] { $calendar }
@@ -117,9 +117,9 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 journal.window.entities.connections.you.calendar.latest = uniquement dans ton calendrier · date la plus récente : { $day }
 
 journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-        [one] { $moments } moment ensemble · derniers événements ({ $day })
-        [many] { $moments } de moments ensemble · derniers événements ({ $day })
-       *[other] { $moments } moments ensemble · derniers événements ({ $day })
+        [one] { $moments } moment ensemble · derniers évènements ({ $day })
+        [many] { $moments } de moments ensemble · derniers évènements ({ $day })
+       *[other] { $moments } moments ensemble · derniers évènements ({ $day })
     }
 
 journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
@@ -220,7 +220,7 @@ journal.window.entities.copy.conn.calendar.only = calendrier uniquement
 
 journal.window.entities.copy.conn.empty = aucun lien pour l’instant. un lien apparaît quand cette entité figure avec quelqu’un ou quelque chose d’autre.
 
-journal.window.entities.copy.conn.events.only = événements uniquement
+journal.window.entities.copy.conn.events.only = évènements uniquement
 
 journal.window.entities.copy.conn.evidence.caption = moments à l’origine de ce lien : éléments de preuve, pas une conclusion
 
@@ -242,7 +242,7 @@ journal.window.entities.copy.conn.index.unavailable = les liens sont indisponibl
 
 journal.window.entities.copy.conn.kind.chip.words.mentioned = mentions
 
-journal.window.entities.copy.conn.kind.words.attended.with = événements
+journal.window.entities.copy.conn.kind.words.attended.with = évènements
 
 journal.window.entities.copy.conn.kind.words.co.present = présence au même endroit
 
@@ -282,23 +282,23 @@ journal.window.entities.copy.conn.load.failed = impossible de charger les liens.
 
 journal.window.entities.copy.conn.row.meta = { $slot1 } moments · { $slot2 }
 
-journal.window.entities.copy.conn.row.meta.attendance = { $slot1 } événements en commun · { $slot2 }
+journal.window.entities.copy.conn.row.meta.attendance = { $slot1 } évènements en commun · { $slot2 }
 
 journal.window.entities.copy.conn.row.meta.one = 1 moment · { $slot1 }
 
-journal.window.entities.copy.conn.row.meta.one.attendance = 1 événement en commun · { $slot1 }
+journal.window.entities.copy.conn.row.meta.one.attendance = 1 évènement en commun · { $slot1 }
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
 journal.window.entities.copy.conn.source.word.fallback = ce que contient ton journal
 
-journal.window.entities.copy.conn.source.words.calendar = événements du calendrier
+journal.window.entities.copy.conn.source.words.calendar = évènements du calendrier
 
 journal.window.entities.copy.conn.source.words.co.presence = moments partagés
 
 journal.window.entities.copy.conn.source.words.document = documents
 
-journal.window.entities.copy.conn.source.words.event.legacy = anciens événements du calendrier
+journal.window.entities.copy.conn.source.words.event.legacy = anciens évènements du calendrier
 
 journal.window.entities.copy.conn.source.words.mention = conversation
 
@@ -312,7 +312,7 @@ journal.window.entities.copy.conn.source.words.relation = ce que contient ton jo
 
 journal.window.entities.copy.conn.source.words.speaker = conversation
 
-journal.window.entities.copy.conn.summary = éléments de preuve directs : { $slot1 } · événements communs seulement : { $slot2 }
+journal.window.entities.copy.conn.summary = éléments de preuve directs : { $slot1 } · évènements communs seulement : { $slot2 }
 
 journal.window.entities.copy.conn.summary.calendar = { $slot1 } d’après ton calendrier uniquement
 

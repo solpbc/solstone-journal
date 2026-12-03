@@ -138,7 +138,7 @@ journal.mac.events.failed = échec de la configuration
 
 journal.mac.events.failed.step = échec de la configuration à l’étape { $failed_step }
 
-journal.mac.events.malformed = [événement mal formé] { $raw }
+journal.mac.events.malformed = [évènement mal formé] { $raw }
 
 journal.mac.events.ok = ok
 
@@ -162,7 +162,7 @@ journal.mac.events.unknown = inconnu
 
 journal.mac.events.unparseable = [ligne non analysable] { $raw }
 
-journal.mac.events.unrecognized = [événement non reconnu] { $raw }
+journal.mac.events.unrecognized = [évènement non reconnu] { $raw }
 
 journal.mac.events.warn = avertissement
 

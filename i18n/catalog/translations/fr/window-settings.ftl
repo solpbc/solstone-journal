@@ -108,9 +108,9 @@ journal.window.settings.activity.default.errand.description = une course que tu 
 
 journal.window.settings.activity.default.errand.name = course
 
-journal.window.settings.activity.default.event.description = un événement auquel tu comptes assister
+journal.window.settings.activity.default.event.description = un évènement auquel tu comptes assister
 
-journal.window.settings.activity.default.event.name = événement
+journal.window.settings.activity.default.event.name = évènement
 
 journal.window.settings.activity.default.gaming.description = Jeux et divertissement
 
@@ -822,7 +822,7 @@ journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in 
 
 journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = une partie de cet import est de retour dans ton journal. la récupération remplace ces copies.
 
-journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = la même séance est de retour dans ton journal. la récupération remplace cette copie.
+journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = le même entraînement est de retour dans ton journal. la récupération remplace cette copie.
 
 journal.window.settings.consent.trash.copy.screen.screen = écran
 
@@ -1177,9 +1177,9 @@ journal.window.settings.garmin.facts.days.and.workouts = { $days_text }, { $work
 journal.window.settings.garmin.facts.expires.label = expiration de la clé
 
 journal.window.settings.garmin.facts.workouts = { $quantity ->
-        [one] { $workouts } séance d’entraînement
-        [many] { $workouts } de séances d’entraînement
-       *[other] { $workouts } séances d’entraînement
+        [one] { $workouts } entraînement
+        [many] { $workouts } d’entraînements
+       *[other] { $workouts } entraînements
     }
 
 journal.window.settings.garmin.guide.intro = { $garmin } permet de créer une seule clé API personnelle active par compte. créer une clé ailleurs rend celle-ci inutilisable. { $garmin } affiche la clé une seule fois. les clés expirent après 30, 90 ou 180 jours, ou 1 an.
@@ -2677,9 +2677,9 @@ journal.window.settings.removal.history.group.unknown.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.workout.count = { $quantity ->
-        [one] { $count } séance d’entraînement
-        [many] { $count } de séances d’entraînement
-       *[other] { $count } séances d’entraînement
+        [one] { $count } entraînement
+        [many] { $count } d’entraînements
+       *[other] { $count } entraînements
     }
 
 journal.window.settings.removal.history.imported.day = importé le { $imported_day }
@@ -2716,7 +2716,7 @@ journal.window.settings.removal.kind.segment.segment = segment
 
 journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = ce que ton journal conserve sur les voix
 
-journal.window.settings.removal.kind.workout.workout = séance d’entraînement
+journal.window.settings.removal.kind.workout.workout = entraînement
 
 journal.window.settings.removal.response.action.failure = ton journal n’a pas pu terminer. recharge la corbeille pour vérifier.
 
@@ -3062,19 +3062,19 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
 
 journal.window.settings.storage.mark.summary.added = { $added_quantity ->
         [one] { $added } élément ajouté. { $total_quantity ->
-        [one] { $total } fichier d’origine à vérifier sur la page des fichiers d’origine.
-        [many] { $total } de fichiers d’origine à vérifier sur la page des fichiers d’origine.
-       *[other] { $total } fichiers d’origine à vérifier sur la page des fichiers d’origine.
+        [one] { $total } fichier d’origine à examiner sur la page des fichiers d’origine.
+        [many] { $total } de fichiers d’origine à examiner sur la page des fichiers d’origine.
+       *[other] { $total } fichiers d’origine à examiner sur la page des fichiers d’origine.
     }
         [many] { $added } d’éléments ajoutés. { $total_quantity ->
-        [one] { $total } fichier d’origine à vérifier sur la page des fichiers d’origine.
-        [many] { $total } de fichiers d’origine à vérifier sur la page des fichiers d’origine.
-       *[other] { $total } fichiers d’origine à vérifier sur la page des fichiers d’origine.
+        [one] { $total } fichier d’origine à examiner sur la page des fichiers d’origine.
+        [many] { $total } de fichiers d’origine à examiner sur la page des fichiers d’origine.
+       *[other] { $total } fichiers d’origine à examiner sur la page des fichiers d’origine.
     }
        *[other] { $added } éléments ajoutés. { $total_quantity ->
-        [one] { $total } fichier d’origine à vérifier sur la page des fichiers d’origine.
-        [many] { $total } de fichiers d’origine à vérifier sur la page des fichiers d’origine.
-       *[other] { $total } fichiers d’origine à vérifier sur la page des fichiers d’origine.
+        [one] { $total } fichier d’origine à examiner sur la page des fichiers d’origine.
+        [many] { $total } de fichiers d’origine à examiner sur la page des fichiers d’origine.
+       *[other] { $total } fichiers d’origine à examiner sur la page des fichiers d’origine.
     }
     }
 
@@ -3168,9 +3168,9 @@ journal.window.settings.timezone.save.action = enregistrer le fuseau horaire
 
 journal.window.settings.timezone.saved.receipt = fuseau horaire de référence défini sur { $tz }. actualisation en arrière-plan des dates du calendrier et des heures de recherche.
 
-journal.window.settings.timezone.scope.generic = l’enregistrement adapte les dates des événements du calendrier déjà dans ton journal et les heures de recherche au fuseau choisi, et décale la maintenance quotidienne. rien n’est retiré.
+journal.window.settings.timezone.scope.generic = l’enregistrement adapte les dates des évènements du calendrier déjà dans ton journal et les heures de recherche au fuseau choisi, et décale la maintenance quotidienne. rien n’est retiré.
 
-journal.window.settings.timezone.scope.named = l’enregistrement adapte les dates des événements du calendrier déjà dans ton journal et les heures de recherche à { $tz }, et décale la maintenance quotidienne. rien n’est retiré.
+journal.window.settings.timezone.scope.named = l’enregistrement adapte les dates des évènements du calendrier déjà dans ton journal et les heures de recherche à { $tz }, et décale la maintenance quotidienne. rien n’est retiré.
 
 journal.window.settings.tooltip.double.click.to.edit = double-clique pour modifier
 
@@ -3301,9 +3301,9 @@ journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
-        [one] { $count } séance d’entraînement ne pourra plus être récupérée.
-        [many] impossible de récupérer ensuite { $count } de séances d’entraînement.
-       *[other] impossible de récupérer ensuite { $count } séances d’entraînement.
+        [one] { $count } entraînement ne pourra plus être récupéré.
+        [many] impossible de récupérer ensuite { $count } d’entraînements.
+       *[other] impossible de récupérer ensuite { $count } entraînements.
     }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
@@ -3349,9 +3349,9 @@ journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
-        [one] effacer cette séance d’entraînement maintenant ?
-        [many] effacer { $count } de séances d’entraînement maintenant ?
-       *[other] effacer { $count } séances d’entraînement maintenant ?
+        [one] effacer cet entraînement maintenant ?
+        [many] effacer { $count } d’entraînements maintenant ?
+       *[other] effacer { $count } entraînements maintenant ?
     }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
@@ -3435,9 +3435,9 @@ journal.window.settings.trash.erase.stretch.count = { $quantity ->
     }
 
 journal.window.settings.trash.erase.workout.count = { $quantity ->
-        [one] effacement de { $count } séance d’entraînement dans ton journal.
-        [many] effacement de { $count } de séances d’entraînement dans ton journal.
-       *[other] effacement de { $count } séances d’entraînement dans ton journal.
+        [one] effacement de { $count } entraînement dans ton journal.
+        [many] effacement de { $count } d’entraînements dans ton journal.
+       *[other] effacement de { $count } entraînements dans ton journal.
     }
 
 journal.window.settings.trash.kind.label.entity.entity = entité
@@ -3466,7 +3466,7 @@ journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.
 
 journal.window.settings.trash.kind.label.stretch.stretch.of.time = période
 
-journal.window.settings.trash.kind.label.workout.workout = séance d’entraînement
+journal.window.settings.trash.kind.label.workout.workout = entraînement
 
 journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity ->
         [one] effacement de { $erased } sur { $selected_quantity ->
@@ -3589,9 +3589,9 @@ journal.window.settings.trash.recover.stretch.count = { $quantity ->
     }
 
 journal.window.settings.trash.recover.workout.count = { $quantity ->
-        [one] récupération de { $count } séance d’entraînement.
-        [many] récupération de { $count } de séances d’entraînement.
-       *[other] récupération de { $count } séances d’entraînement.
+        [one] récupération de { $count } entraînement.
+        [many] récupération de { $count } d’entraînements.
+       *[other] récupération de { $count } entraînements.
     }
 
 journal.window.settings.trash.refusal.facets.named = récupère d’abord { $facet_name } dans la corbeille, puis récupère cet élément.
@@ -3836,7 +3836,7 @@ journal.window.settings.visible.text.faces.photos.description = ton journal rech
 
 journal.window.settings.visible.text.faces.photos.how.agents = les agents que tu connectes à ton journal peuvent recevoir la photo de profil d’une personne. une suggestion est signalée comme telle. tu peux désactiver les photos de profil par agent. un agent limité à certaines facettes ne reçoit une photo que si elle vient d’une réunion ou d’une photo dans l’une de ses facettes.
 
-journal.window.settings.visible.text.faces.photos.how.matching = en réunion, ton journal associe un visage à une personne seulement s’il apparaît à côté de son nom ou seul dans sa vignette vidéo. dans les photos, il compare seulement avec les personnes déjà connues grâce aux réunions. si les photos sont activées, il examine aussi les photos enregistrées ou partagées que d’autres ont prises près de tes moments pour décider s’il les reçoit. la photo devient celle de la personne seulement quand tu la choisis.
+journal.window.settings.visible.text.faces.photos.how.matching = en réunion, ton journal associe un visage à une personne seulement s’il apparaît à côté de son nom ou seul dans sa tuile vidéo. dans les photos, il compare seulement avec les personnes déjà connues grâce aux réunions. si les photos sont activées, il examine aussi les photos enregistrées ou partagées que d’autres ont prises près de tes moments pour décider s’il les reçoit. la photo devient celle de la personne seulement quand tu la choisis.
 
 journal.window.settings.visible.text.faces.photos.how.pace = tes anciens enregistrements de réunions sont lus petit à petit en arrière-plan tant qu’ils sont dans ton journal. les photos sont examinées à leur arrivée.
 
@@ -3874,7 +3874,7 @@ journal.window.settings.visible.text.installed.parakeet.model.version.for.local 
 
 journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instructions du modèle pour décrire tes écrans. elles ne s’appliquent pas au texte à l’écran, qui masque certains mots de passe et autres secrets mais peut en manquer. double-clique sur une règle pour la modifier.
 
-journal.window.settings.visible.text.it.matches.a.face.to.a = ton journal associe un visage à une personne seulement s’il est à côté de son nom ou seul dans sa vignette vidéo. la photo devient la sienne seulement quand tu la choisis.
+journal.window.settings.visible.text.it.matches.a.face.to.a = ton journal associe un visage à une personne seulement s’il est à côté de son nom ou seul dans sa tuile vidéo. la photo devient la sienne seulement quand tu la choisis.
 
 journal.window.settings.visible.text.it.runs.on.this.computer.on = la recherche se fait sur cet ordinateur, sur les images de tes enregistrements de réunions.
 
