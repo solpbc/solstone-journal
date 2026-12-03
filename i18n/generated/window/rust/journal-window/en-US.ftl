@@ -18025,7 +18025,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e636f6e666c696374 = your
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e63757272656e74 = current PIN
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e = PIN on. in this app, you use device unlock.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e = PIN is on. in this app, your dashboard uses device unlock instead.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e6c79 = PIN is off. your dashboard uses device unlock in this app. in browsers and other apps, it opens without a PIN.
 
@@ -18057,7 +18057,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6666 = PIN is off. yo
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6c64746162 = if a dashboard was open before the update that added PINs, reload it once on that device.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6e = on. your dashboard asks for a PIN in browsers and apps.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6e = PIN is on. your dashboard asks for a PIN in browsers and apps.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6f6e65 = after 1 minute
 

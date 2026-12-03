@@ -27951,7 +27951,7 @@ journal.window.settings.pin.conflict = your lock settings changed. check them an
 
 journal.window.settings.pin.current = current PIN
 
-journal.window.settings.pin.deviceon = PIN on. in this app, you use device unlock.
+journal.window.settings.pin.deviceon = PIN is on. in this app, your dashboard uses device unlock instead.
 
 journal.window.settings.pin.deviceonly = PIN is off. your dashboard uses device unlock in this app. in browsers and other apps, it opens without a PIN.
 
@@ -27983,7 +27983,7 @@ journal.window.settings.pin.off = PIN is off. your dashboard opens without a PIN
 
 journal.window.settings.pin.oldtab = if a dashboard was open before the update that added PINs, reload it once on that device.
 
-journal.window.settings.pin.on = on. your dashboard asks for a PIN in browsers and apps.
+journal.window.settings.pin.on = PIN is on. your dashboard asks for a PIN in browsers and apps.
 
 journal.window.settings.pin.one = after 1 minute
 

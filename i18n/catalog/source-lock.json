@@ -455326,7 +455326,7 @@
     },
     {
       "id": "journal.window.settings.pin.deviceon",
-      "source": "055239ec1e208c186effd22e57ce2bf2409b04cca8e61f9b6956d4514865f82e",
+      "source": "9bc20aa3e4a351b2dad4ea8690feb1e0e12b84d21bbde0003d5c6edb41106c38",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
@@ -455438,7 +455438,7 @@
     },
     {
       "id": "journal.window.settings.pin.on",
-      "source": "e15c85e59f23f5923803c9cc8dedfd5668867909d07ff0d477f5ffb08d470c50",
+      "source": "e5b78ef903fb41e5625a1d7323320cc57714bca321d445d9beb880892896e809",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []
