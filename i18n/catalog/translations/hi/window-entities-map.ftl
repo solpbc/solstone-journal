@@ -1052,16 +1052,16 @@ journal.window.entities.hide.partial = { $remaining_quantity ->
         [one] { $total }
         *[other] { $total }
         } में से { $hidden_quantity ->
-        [one] { $hidden }
-        *[other] { $hidden }
-        } छिपाई गईं। बाकी एक छिपाई नहीं गई।
+        [one] { $hidden } छिपाई गई
+        *[other] { $hidden } छिपाई गईं
+        }। बाकी एक छिपाई नहीं गई।
     *[other] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
         } में से { $hidden_quantity ->
-        [one] { $hidden }
-        *[other] { $hidden }
-        } छिपाई गईं। बाकी छिपाई नहीं गईं।
+        [one] { $hidden } छिपाई गई
+        *[other] { $hidden } छिपाई गईं
+        }। बाकी छिपाई नहीं गईं।
     }
 
 journal.window.entities.hide.paused.records = { $records_quantity ->
@@ -1113,16 +1113,16 @@ journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] { $total }
         *[other] { $total }
         } में से { $restored_quantity ->
-        [one] { $restored }
-        *[other] { $restored }
-        } वापस रखी गईं। 1 वापस नहीं रखी जा सकी और अब भी छिपी सूची में है।
+        [one] { $restored } वापस रखी गई
+        *[other] { $restored } वापस रखी गईं
+        }। 1 वापस नहीं रखी जा सकी और अब भी छिपी सूची में है।
     *[other] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
         } में से { $restored_quantity ->
-        [one] { $restored }
-        *[other] { $restored }
-        } वापस रखी गईं। { $failed } वापस नहीं रखी जा सकीं और अब भी छिपी सूची में हैं।
+        [one] { $restored } वापस रखी गई
+        *[other] { $restored } वापस रखी गईं
+        }। { $failed } वापस नहीं रखी जा सकीं और अब भी छिपी सूची में हैं।
     }
 
 journal.window.entities.hide.undo.progress = { $restored_quantity ->
@@ -1225,16 +1225,16 @@ journal.window.entities.merge.keep.partial = { $failed_quantity ->
         [one] { $total } जोड़ी
         *[other] { $total } जोड़ियों
         } में से { $processed_quantity ->
-        [one] { $processed }
-        *[other] { $processed }
-        } अलग रखी गईं। 1 अब भी सूची में है।
+        [one] { $processed } अलग रखी गई
+        *[other] { $processed } अलग रखी गईं
+        }। 1 अब भी सूची में है।
     *[other] { $total_quantity ->
         [one] { $total } जोड़ी
         *[other] { $total } जोड़ियों
         } में से { $processed_quantity ->
-        [one] { $processed }
-        *[other] { $processed }
-        } अलग रखी गईं। { $failed } अब भी सूची में हैं।
+        [one] { $processed } अलग रखी गई
+        *[other] { $processed } अलग रखी गईं
+        }। { $failed } अब भी सूची में हैं।
     }
 
 journal.window.entities.merge.keep.selection = { $selected_quantity ->
@@ -1252,16 +1252,16 @@ journal.window.entities.merge.merge.partial = { $failed_quantity ->
         [one] { $total } जोड़ी
         *[other] { $total } जोड़ियों
         } में से { $processed_quantity ->
-        [one] { $processed }
-        *[other] { $processed }
-        } मिलाई गईं। 1 मिलाई नहीं जा सकी।
+        [one] { $processed } मिलाई गई
+        *[other] { $processed } मिलाई गईं
+        }। 1 मिलाई नहीं जा सकी।
     *[other] { $total_quantity ->
         [one] { $total } जोड़ी
         *[other] { $total } जोड़ियों
         } में से { $processed_quantity ->
-        [one] { $processed }
-        *[other] { $processed }
-        } मिलाई गईं। { $failed } मिलाई नहीं जा सकीं।
+        [one] { $processed } मिलाई गई
+        *[other] { $processed } मिलाई गईं
+        }। { $failed } मिलाई नहीं जा सकीं।
     }
 
 journal.window.entities.merge.pair.confirm.aria = { $pairs_quantity ->
@@ -1299,13 +1299,13 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
     *[other] { $pairs } और जोड़ियाँ बिना मिले सूची से हट जाएँगी: हर जोड़ी में शामिल एक पहचानी गई इकाई ऊपर किसी और में मिला दी गई।
     }
 
-journal.window.entities.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
+journal.window.entities.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गई हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.entities.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
+journal.window.entities.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गई हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.entities.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.entities.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
+journal.window.entities.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गई है।
 
 journal.window.entities.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
@@ -1313,13 +1313,13 @@ journal.window.entities.message.it.s.still.in.the.trash = यह अब भी �
 
 journal.window.entities.message.it.s.still.in.your.journal = यह अब भी आपके जर्नल में है।
 
-journal.window.entities.message.they.may.already.be.back.in = हो सकता है ये पहले ही आपके जर्नल में वापस आ गए हों। जाँचने के लिए फिर से लोड करें।
+journal.window.entities.message.they.may.already.be.back.in = हो सकता है ये पहले ही आपके जर्नल में वापस आ गई हों। जाँचने के लिए फिर से लोड करें।
 
-journal.window.entities.message.they.may.already.be.erased.reload = हो सकता है ये पहले ही पूरी तरह मिट गए हों। जाँचने के लिए फिर लोड करें।
+journal.window.entities.message.they.may.already.be.erased.reload = हो सकता है ये पहले ही पूरी तरह मिट गई हों। जाँचने के लिए फिर लोड करें।
 
 journal.window.entities.message.they.may.already.be.in.the = हो सकता है ये पहले ही ट्रैश में हों। जाँचने के लिए फिर लोड करें।
 
-journal.window.entities.message.they.re.back.in.your.journal = ये आपके जर्नल में वापस आ गए हैं।
+journal.window.entities.message.they.re.back.in.your.journal = ये आपके जर्नल में वापस आ गई हैं।
 
 journal.window.entities.message.they.re.still.in.the.trash = ये अब भी ट्रैश में हैं। वहाँ से फिर कोशिश कर सकते हैं।
 
@@ -1345,7 +1345,7 @@ journal.window.entities.observation.disclosure = { $visible_quantity ->
     [one] { $total_quantity ->
         [one] { $total } पल
         *[other] { $total } पलों
-        } में से सबसे हाल के { $visible } दिख रहे हैं
+        } में से सबसे हाल का { $visible } दिख रहा है
     *[other] { $total_quantity ->
         [one] { $total } पल
         *[other] { $total } पलों
@@ -1500,7 +1500,7 @@ journal.window.entities.response.detail.entity.not.found.variant2 = पहचा
 
 journal.window.entities.response.detail.entity.read.failed = पहचानी गई इकाई पढ़ी नहीं जा सकी
 
-journal.window.entities.response.detail.entity.restore.failed = पहचानी गई इकाई बहाल नहीं हो सकी
+journal.window.entities.response.detail.entity.restore.failed = पहचानी गई इकाई रीस्टोर नहीं हो सकी
 
 journal.window.entities.response.detail.entity.search.index.is.busy = पहचानी गई इकाइयों का खोज इंडेक्स व्यस्त है
 
@@ -1532,7 +1532,7 @@ journal.window.entities.response.detail.hidden.must.be.include.exclude.or.only =
 
 journal.window.entities.response.detail.history.read.failed = इतिहास पढ़ा नहीं जा सका
 
-journal.window.entities.response.detail.history.version.was.not.found = इतिहास का संस्करण नहीं मिला
+journal.window.entities.response.detail.history.version.was.not.found = इतिहास का वर्शन नहीं मिला
 
 journal.window.entities.response.detail.ids.elements.must.be.strings = ids में सभी मान स्ट्रिंग होने चाहिए
 
@@ -1598,7 +1598,7 @@ journal.window.entities.response.detail.request.body.could.not.be.read = अन�
 
 journal.window.entities.response.detail.resolution.task.failed = मेल तय करने का काम पूरा नहीं हुआ
 
-journal.window.entities.response.detail.restore.is.not.available = बहाल करने का विकल्प उपलब्ध नहीं है
+journal.window.entities.response.detail.restore.is.not.available = रीस्टोर करने का विकल्प उपलब्ध नहीं है
 
 journal.window.entities.response.detail.review.item.not.found = समीक्षा का आइटम नहीं मिला
 
@@ -1666,7 +1666,7 @@ journal.window.entities.response.merge.refusal.both.principal = इन्हे�
 
 journal.window.entities.response.merge.refusal.person.type = किसी व्यक्ति की प्रविष्टि को ऐसी प्रविष्टि में नहीं मिला सकते जो व्यक्ति की न हो।
 
-journal.window.entities.response.merge.refusal.principal.type = आपकी अपनी प्रविष्टि सिर्फ़ किसी व्यक्ति की प्रविष्टि में मिल सकती है।
+journal.window.entities.response.merge.refusal.principal.type = आपकी अपनी प्रविष्टि को ऐसी प्रविष्टि में नहीं मिला सकते जो व्यक्ति की न हो।
 
 journal.window.entities.response.merge.refusal.same.entity = मूल और लक्ष्य अलग-अलग पहचानी गई इकाइयाँ होनी चाहिए।
 
