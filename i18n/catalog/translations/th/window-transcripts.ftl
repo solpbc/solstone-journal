@@ -3116,13 +3116,13 @@ journal.window.transcripts.granola.copy.attendees.attendees = ผู้เข้
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = เหตุการณ์ในปฏิทิน
 
-journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = บันทึกของ { $slot1 } เกี่ยวกับการประชุมนี้
+journal.window.transcripts.granola.copy.heading.granola.s.notes.on.this.meeting = โน้ตของ { $slot1 } เกี่ยวกับการประชุมนี้
 
 journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.for.this = { $slot1 } ไม่มีข้อความถอดเสียงสำหรับการประชุมนี้
 
 journal.window.transcripts.granola.copy.open.open.in.granola = เปิดใน { $slot1 }
 
-journal.window.transcripts.granola.copy.privatenotes.your.notes = บันทึกของคุณ
+journal.window.transcripts.granola.copy.privatenotes.your.notes = โน้ตของคุณ
 
 journal.window.transcripts.granola.copy.speakerassistive.as.granola.labelled.the.speaker = ตามที่ { $slot1 } ระบุผู้พูด
 
@@ -3143,11 +3143,11 @@ journal.window.transcripts.kind.photos = รูปภาพ
 journal.window.transcripts.link.label.open.full.body.day = เปิดข้อมูลร่างกายทั้งวัน
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
-       *[other] ช่วงนี้เก็บเฉพาะข้อมูลตำแหน่ง { $readings } รายการ
+       *[other] ช่วงนี้เก็บเฉพาะข้อมูลตำแหน่ง: ค่าที่วัดได้ { $readings } ค่า
     }
 
 journal.window.transcripts.location.row.readings = { $readings_quantity ->
-       *[other] { $start_time } · ข้อมูลที่อ่านได้ { $readings } รายการ
+       *[other] { $start_time } · ค่าที่วัดได้ { $readings } ค่า
     }
 
 journal.window.transcripts.location.show.count = { $segments_quantity ->
@@ -3264,7 +3264,7 @@ journal.window.transcripts.notice.age.minutes = { $count } นาที
 
 journal.window.transcripts.option.label.choose.a.segment = เลือกช่วง
 
-journal.window.transcripts.owner.desc.no.observations.were.found.for.this = ไม่พบข้อมูลที่รับเข้ามาสำหรับวันนี้
+journal.window.transcripts.owner.desc.no.observations.were.found.for.this = ไม่มีข้อมูลที่พบสำหรับวันนี้
 
 journal.window.transcripts.owner.desc.now.pick.a.block.in.the = เลือกชุดข้อมูลในคอลัมน์รายละเอียดเพื่ออ่าน
 
@@ -3288,7 +3288,7 @@ journal.window.transcripts.owner.desc.this.segment.has.no.screen.observations = 
 
 journal.window.transcripts.owner.desc.this.segment.has.no.transcript.content = ช่วงนี้ไม่มีเนื้อหาข้อความถอดเสียง
 
-journal.window.transcripts.owner.desc.try.again.in.a.moment = อีกสักครู่ให้ลองอีกครั้ง
+journal.window.transcripts.owner.desc.try.again.in.a.moment = ลองอีกครั้งในอีกสักครู่
 
 journal.window.transcripts.owner.heading.couldn.t.load.body.context = โหลดข้อมูลประกอบเกี่ยวกับร่างกายไม่ได้
 
@@ -3302,9 +3302,9 @@ journal.window.transcripts.owner.heading.no.page.entries = ไม่มีรา
 
 journal.window.transcripts.owner.heading.no.photos = ไม่มีรูปภาพ
 
-journal.window.transcripts.owner.heading.no.screen.entries = ไม่มีข้อมูลประกอบจากสัญญาณ
+journal.window.transcripts.owner.heading.no.screen.entries = ไม่มีรายการหน้าจอ
 
-journal.window.transcripts.owner.heading.no.signal.context = ไม่มีรายการหน้าจอ
+journal.window.transcripts.owner.heading.no.signal.context = ไม่มีข้อมูลประกอบจากสัญญาณ
 
 journal.window.transcripts.owner.heading.no.transcript.entries = ไม่มีรายการข้อความถอดเสียง
 
@@ -3318,7 +3318,7 @@ journal.window.transcripts.owner.status.or.action.couldn.t.copy.stream.id = ค�
 
 journal.window.transcripts.owner.status.or.action.stream.id.copied = คัดลอกรหัสสตรีมข้อมูลแล้ว
 
-journal.window.transcripts.photo.copy.captionlabel.your.note = บันทึกของคุณ
+journal.window.transcripts.photo.copy.captionlabel.your.note = โน้ตของคุณ
 
 journal.window.transcripts.photo.copy.descriptionlabel.generated.description = คำอธิบายที่สร้างขึ้น
 
@@ -3336,7 +3336,7 @@ journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at 
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = ตัวดูรูปภาพ
 
-journal.window.transcripts.raw.json.summary = { $json_label } ดิบ, { $summary }
+journal.window.transcripts.raw.json.summary = { $json_label } ดิบ · { $summary }
 
 journal.window.transcripts.response.detail.day.not.found = ไม่พบวันที่
 
@@ -3570,7 +3570,7 @@ journal.window.transcripts.speaker.copy.line.only.body = คำตอบขอ�
 
 journal.window.transcripts.speaker.copy.line.only.link = ผู้พูด
 
-journal.window.transcripts.speaker.copy.line.owner = journal ของคุณยังไม่รู้ว่าคนไหนคือคุณ จึงยังระบุไม่ได้ว่าข้อความไหนที่คุณพูด
+journal.window.transcripts.speaker.copy.line.owner = journal ของคุณยังไม่รู้ว่าคนไหนคือคุณ จึงยังระบุไม่ได้ว่าข้อความไหนเป็นของคุณ
 
 journal.window.transcripts.speaker.copy.line.person = เลือกบุคคลนั้นไม่ได้ เลือกคนอื่นหรือคนที่คุณไม่รู้จัก
 
