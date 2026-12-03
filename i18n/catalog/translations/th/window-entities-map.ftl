@@ -2282,7 +2282,7 @@ journal.window.facets.activities.window.explanation.your.account.of.it = เร�
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = อ่านคำตอบก่อนหน้าของคุณว่าใครพูดที่นี่ไม่ได้ จึงไม่ได้บันทึกคำตอบนี้
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = journal ของคุณยังไม่รู้ว่าคนไหนคือคุณ จึงยังระบุไม่ได้ว่าข้อความไหนที่คุณพูด
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = journal ของคุณยังไม่รู้ว่าคนไหนคือคุณ จึงยังระบุไม่ได้ว่าข้อความไหนเป็นของคุณ
 
 journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = journal ของคุณจะคิดทบทวนเรื่องนี้ใหม่ในฐานะสิ่งที่คุณดูหรือฟังโดยไม่มีผู้อื่นร่วมด้วย
 
