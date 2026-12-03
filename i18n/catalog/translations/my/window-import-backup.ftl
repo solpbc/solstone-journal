@@ -1082,7 +1082,7 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
 journal.window.backup.status.copy.setup = { $state ->
     [current] ဤမိတ္တူကို လက်ရှိ သိုလှောင်ရာနှင့် အထောက်အထားများ သုံးပြီး အရန်သိမ်းခဲ့သည်။
     [earlier] ဤမိတ္တူကို အခြား သိုလှောင်ရာ သို့မဟုတ် အထောက်အထားများ သုံးပြီး အရန်သိမ်းခဲ့သည်။
-    *[unknown] ဤမိတ္တူကို လက်ရှိ သိုလှောင်ရာနှင့် အထောက်အထားများ သုံးခဲ့သလား ဂျာနယ်က မသိနိုင်ပါ။
+    *[unknown] ဤမိတ္တူကို လက်ရှိ သိုလှောင်ရာနှင့် အထောက်အထားများ သုံးခဲ့ခြင်းရှိမရှိ ဂျာနယ်က မသိနိုင်ပါ။
 }
 
 journal.window.backup.status.fact.last.check = နောက်ဆုံး နမူနာရွေးစစ်မှု
@@ -1157,7 +1157,7 @@ journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = အ
 
 journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = သိုလှောင်ရာသည် ၎င်း၏အမျိုးအစားအလိုက် { $slot1 } သို့မဟုတ် { $slot2 } ဖြင့် မစ၍ အရန်သိမ်းခြင်း ရပ်သွားသည်။ သိုလှောင်ရာကို { $slot3 } သို့မဟုတ် { $slot4 } ဖြင့် စသော နေရာသို့ ပြောင်းပါ
 
-journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ဤရလဒ်များက မှတ်ထားခဲ့သည့် ရလဒ်များပါ။ လက်ရှိ သိုလှောင်ရာမှာ ဘာရှိသည်၊ စစ်ပြီး မပြီးဆိုသည်ကို အတည်မပြုနိုင်ပါ။
+journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = ဤရလဒ်များသည် မှတ်ထားခဲ့သည့် ရလဒ်များ ဖြစ်သည်။ လက်ရှိ သိုလှောင်ရာတွင် မည်သည့်အရာ ရှိကြောင်းနှင့် စစ်ပြီးမပြီးကို အတည်မပြုနိုင်ပါ။
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ဤကွန်ပျူတာတွင် ကုဒ်ဝှက် အရန်သိမ်းစနစ်ကို ပြင်ဆင်ခြင်း၊ ပြန်ယူခြင်း မလုပ်နိုင်ပါ။
 
@@ -1183,9 +1183,9 @@ journal.window.backup.visible.text.loading.backup.settings = အရန်သိ�
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = ဆက်တိုက် အရန်သိမ်းမည့်အစား တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင် လိုပါသလား။
 
-journal.window.backup.visible.text.older.files.moved.off.this.computer = ဖိုင်အဟောင်းများကို ဤကွန်ပျူတာမှ ရွှေ့ထားသည်။ ဤမှာ ရှိနေသေးသည့် ဖိုင်များလည်း အရန်မိတ္တူအပြည့်တွင် ပါသည်။
+journal.window.backup.visible.text.older.files.moved.off.this.computer = ဖိုင်အဟောင်းများကို ဤကွန်ပျူတာမှ ရွှေ့ထားသည်။ ဤနေရာတွင် ရှိနေသေးသည့် ဖိုင်များလည်း အရန်မိတ္တူအပြည့်တွင် ပါသည်။
 
-journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = ဒါပြီးသည်အထိ အရန်သိမ်းခြင်းကို ဆိုင်းထားသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
+journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = ယင်းပြီးသည်အထိ အရန်သိမ်းခြင်းကို ဆိုင်းထားသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
 journal.window.export.action.prepare.full = မိတ္တူအပြည့် ပြင်ဆင်
 
@@ -1197,7 +1197,7 @@ journal.window.export.breakdown.col.category = အမျိုးအစား
 
 journal.window.export.breakdown.col.size = အရွယ်အစား
 
-journal.window.export.breakdown.col.status = ဤမိတ္တူထဲမှာ
+journal.window.export.breakdown.col.status = ဤမိတ္တူထဲတွင်
 
 journal.window.export.breakdown.counting = ရေတွက်နေသည်…
 
@@ -1207,9 +1207,9 @@ journal.window.export.breakdown.intro = ဤစာရင်းတွင် မီ
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
-journal.window.export.breakdown.offloaded.note = ဤဂျာနယ်မှာ မသိမ်းထားပါ။ ရွှေ့သိမ်းမှုမှတ်တမ်းနှင့် အရန်သိမ်း ဆက်တင်များကို ZIP ဖိုင်ထဲမှာ ထည့်ထားမည်။
+journal.window.export.breakdown.offloaded.note = ဤဂျာနယ်တွင် မသိမ်းထားပါ။ ရွှေ့သိမ်းမှုမှတ်တမ်းနှင့် အရန်သိမ်း ဆက်တင်များကို ZIP ဖိုင်ထဲတွင် ထည့်ထားမည်။
 
-journal.window.export.breakdown.offloaded.title = အရန်မိတ္တူမှာသာ ရှိပြီးသား
+journal.window.export.breakdown.offloaded.title = အရန်မိတ္တူတွင်သာ ရှိပြီးသား
 
 journal.window.export.breakdown.processed.note = { $files } · အသံမှ ကူးထားသည့်စာနှင့် ဖော်ပြချက်များ အမြဲ ပါသည်
 
@@ -1219,7 +1219,7 @@ journal.window.export.breakdown.rest.note = { $files } · လုံးဝ မခ
 
 journal.window.export.breakdown.rest.title = အခြားအရာအားလုံး — အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များ၊ ဓာတ်ပုံများ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်းများ၊ ဆက်တင်များနှင့် အထောက်အထားများ
 
-journal.window.export.breakdown.status.backup = အရန်မိတ္တူမှာသာ ရှိသည်
+journal.window.export.breakdown.status.backup = အရန်မိတ္တူတွင်သာ ရှိသည်
 
 journal.window.export.breakdown.status.included = ပါဝင်သည်
 
@@ -1241,13 +1241,13 @@ journal.window.export.browser.hint = ဤမိတ္တူကို သိမ်
 
 journal.window.export.browser.hint.measuring = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် မိတ္တူပမာဏခန့် နေရာလွတ်ရန် လိုသည်။
 
-journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာမှာ ပြန်စပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
+journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာတွင် ပြန်စပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
 
 journal.window.export.browser.started.title = ဒေါင်းလုဒ် စတင်ပြီး
 
 journal.window.export.busy.other = အခြားစက်တစ်လုံးက ဂျာနယ်မိတ္တူကို ပြင်ဆင်နေသည် သို့မဟုတ် ဒေါင်းလုဒ်လုပ်နေသည်။ ပြီးမှ ထပ်စမ်းပါ။
 
-journal.window.export.cancelled.body = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှားပြီး { $drive } မှာ နေရာလွတ်သွားသည်။
+journal.window.export.cancelled.body = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှားပြီး { $drive } တွင် နေရာလွတ်သွားသည်။
 
 journal.window.export.cancelled.title = ပြင်ဆင်မှု ပယ်ဖျက်ပြီး
 
@@ -1261,9 +1261,9 @@ journal.window.export.disambig.backup = အရန်သိမ်းခြင်�
 
 journal.window.export.disambig.export = ထုတ်ယူခြင်း — ဤဂျာနယ်၏ တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင်။ ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။
 
-journal.window.export.disambig.merge = ပေါင်းစည်းခြင်း — အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်ထဲ ပေါင်းထည့်ပါ။ ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများ မပြောင်းပါ။ ထည့်သွင်းမှုစာမျက်နှာမှာ စတင်ပါ။
+journal.window.export.disambig.merge = ပေါင်းစည်းခြင်း — အခြားဂျာနယ်မှ ရက်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများနှင့် ထည့်သွင်းမှုများကို ဤဂျာနယ်ထဲ ပေါင်းထည့်ပါ။ ဤဂျာနယ်၏ ဆက်တင်များနှင့် ချိတ်ဆက်မှုများ မပြောင်းပါ။ ထည့်သွင်းမှုစာမျက်နှာတွင် စတင်ပါ။
 
-journal.window.export.disambig.summary = ထုတ်ယူမလား၊ အရန်သိမ်းမလား၊ ပေါင်းစည်းမလား။
+journal.window.export.disambig.summary = ထုတ်ယူမည်လား၊ အရန်သိမ်းမည်လား၊ ပေါင်းစည်းမည်လား။
 
 journal.window.export.drive.journal = ဂျာနယ်ရှိရာ ဒရိုက်ဗ်
 
@@ -1281,15 +1281,15 @@ journal.window.export.err.checksum.title = သိမ်းထားသည့်�
 
 journal.window.export.err.copy.unconfirmed.action = လက်ရှိမိတ္တူ စစ်
 
-journal.window.export.err.copy.unconfirmed.body = ပြင်ဆင်ထားသည့် မိတ္တူတူပဲ ဖြစ်ကြောင်း အတည်မပြုနိုင်၍ မပြီးသေးသည့် သိမ်းဆည်းမှုကို ရှင်းလိုက်သည်။ ထိုနေရာ ရှိပြီးသား ဖိုင်များကို ယခင်အတိုင်း ထားခဲ့သည်။ ထပ်မသိမ်းမီ လက်ရှိမိတ္တူကို စစ်ပါ။
+journal.window.export.err.copy.unconfirmed.body = ပြင်ဆင်ထားသည့် မိတ္တူတူပင် ဖြစ်ကြောင်း အတည်မပြုနိုင်၍ မပြီးသေးသည့် သိမ်းဆည်းမှုကို ရှင်းလိုက်သည်။ ထိုနေရာတွင် ရှိပြီးသား ဖိုင်များကို ယခင်အတိုင်း ထားခဲ့သည်။ ထပ်မသိမ်းမီ လက်ရှိမိတ္တူကို စစ်ပါ။
 
 journal.window.export.err.copy.unconfirmed.title = ပြင်ဆင်ထားသည့် ဤမိတ္တူကို အတည်မပြုနိုင်ခဲ့ပါ
 
-journal.window.export.err.dest.write.body = ဒရိုက်ဗ်နှင့် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည် သို့မဟုတ် ရေးရန် လက်မခံပါ။ လုပ်ပြီးသမျှကို ထိုနေရာမှာ မသိမ်းနိုင်ခဲ့ပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ပါ သို့မဟုတ် အခြားနေရာ ရွေးပါ။
+journal.window.export.err.dest.write.body = ဒရိုက်ဗ်နှင့် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည် သို့မဟုတ် ရေးရန် လက်မခံပါ။ လုပ်ပြီးသမျှကို ထိုနေရာတွင် မသိမ်းနိုင်ခဲ့ပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ပါ သို့မဟုတ် အခြားနေရာ ရွေးပါ။
 
 journal.window.export.err.dest.write.title = ရွေးထားသည့် ဒရိုက်ဗ်သို့ အပြီး မရေးနိုင်ခဲ့ပါ
 
-journal.window.export.err.erased.body = အမှိုက်ပုံးထဲက အရာများကို အပြီးဖျက်ခဲ့၍ အရင် ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်။ အဆင်သင့်ဖြစ်လျှင် မိတ္တူအသစ် ပြင်ဆင်ပါ။
+journal.window.export.err.erased.body = အမှိုက်ပုံးထဲမှ အရာများကို အပြီးဖျက်ခဲ့၍ ယခင် ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်။ အဆင်သင့်ဖြစ်လျှင် မိတ္တူအသစ် ပြင်ဆင်ပါ။
 
 journal.window.export.err.erased.title = အမှိုက်ပုံးမှ အပြီးဖျက်ပြီးနောက် ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်
 
@@ -1305,15 +1305,15 @@ journal.window.export.err.generic.title = ဤမိတ္တူကို မပ�
 
 journal.window.export.err.no.space.action = စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ရွေး
 
-journal.window.export.err.no.space.macos = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူကို စမ်းပါ၊ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+journal.window.export.err.no.space.macos = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူကို စမ်းပါ၊ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံခန့်ခွဲရေး တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 
-journal.window.export.err.no.space.macos.light = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+journal.window.export.err.no.space.macos.light = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ { $drive } တွင် နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံခန့်ခွဲရေး တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 
 journal.window.export.err.no.space.other = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူကို စမ်းပါ၊ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 
-journal.window.export.err.no.space.other.light = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+journal.window.export.err.no.space.other.light = မပြီးသေးသည့် မိတ္တူကို ဖယ်ရှား၍ နေရာလွတ်သွားသည်။ { $drive } တွင် နေရာလွတ်အောင်လုပ်ပါ၊ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 
-journal.window.export.err.no.space.title = { $drive } မှာ နေရာကုန်သွားသည်
+journal.window.export.err.no.space.title = { $drive } တွင် နေရာကုန်သွားသည်
 
 journal.window.export.err.revoked.body = ဂျာနယ်က ဤစက်ကို လက်မခံတော့၍ လွှဲပြောင်းမှု ရပ်သွားပြီး ပြင်ဆင်ထားသည့် မိတ္တူကို ဖယ်ရှားခဲ့သည်။ ဤစက်ကို ပြန်တွဲချိတ်ပြီး မိတ္တူအသစ် ပြင်ဆင်ပါ။
 
@@ -1321,7 +1321,7 @@ journal.window.export.err.revoked.title = ဤစက်က ဂျာနယ်က�
 
 journal.window.export.err.source.changed.action = ထပ်ပြင်ဆင်
 
-journal.window.export.err.source.changed.body = ချုံ့၍ မပြီးခင် ဂျာနယ်ထဲမှာ အပြောင်းအလဲ ဖြစ်ခဲ့၍ မပြီးသေးသည့် ZIP ဖိုင်ကို မသိမ်းခဲ့ပါ။ ထပ်ပြင်ဆင်ကြည့်ပါ။
+journal.window.export.err.source.changed.body = ချုံ့၍ မပြီးမီ ဂျာနယ်ထဲတွင် အပြောင်းအလဲ ဖြစ်ခဲ့၍ မပြီးသေးသည့် ZIP ဖိုင်ကို မသိမ်းခဲ့ပါ။ ထပ်ပြင်ဆင်ကြည့်ပါ။
 
 journal.window.export.err.source.changed.title = ချုံ့နေစဉ် ဂျာနယ် ပြောင်းသွားသည်
 
@@ -1329,7 +1329,7 @@ journal.window.export.files.count = { $count ->
     *[other] ဖိုင် { $count } ဖိုင်
 }
 
-journal.window.export.measure.failed = ဂျာနယ်၏ ပမာဏကို အပြီး မတိုင်းနိုင်ခဲ့ပါ။ မိတ္တူ မပြင်ဆင်မီ ထပ်စစ်ပါ။
+journal.window.export.measure.failed = ဂျာနယ်၏ ပမာဏကို အပြီး မတိုင်းနိုင်ခဲ့ပါ။ မိတ္တူ မပြင်ဆင်မီ ပြန်စစ်ပါ။
 
 journal.window.export.measuring.initial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်…
 
@@ -1337,15 +1337,15 @@ journal.window.export.measuring.partial = ဂျာနယ်၏ ပမာဏက�
 
 journal.window.export.mode.full.label = မိတ္တူအပြည့်
 
-journal.window.export.mode.full.restore = ဤမိတ္တူမှ ပြန်ယူလျှင် ဂျာနယ်ကို ယခုအတိုင်း ပြန်ရမည်။ ဤဂျာနယ်ထဲက အသံဖိုင်များကို ဖွင့်ခြင်းနှင့် ပြန်စီမံလုပ်ဆောင်ခြင်းလည်း ပါသည်။
+journal.window.export.mode.full.restore = ဤမိတ္တူမှ ပြန်ယူလျှင် ဂျာနယ်ကို ယခုအတိုင်း ပြန်ရမည်။ ဤဂျာနယ်ထဲရှိ အသံဖိုင်များကို ဖွင့်ခြင်းနှင့် ပြန်စီမံလုပ်ဆောင်ခြင်းလည်း ပါသည်။
 
-journal.window.export.mode.full.summary = ဤဂျာနယ်မှာ လက်ရှိရှိသမျှ — ရက်များ၊ အနှစ်ချုပ်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများ၊ အသံမှ ကူးထားသည့်စာများ၊ မူရင်း အသံနှင့် ဗီဒီယို၊ ဓာတ်ပုံများ၊ ထည့်သွင်းမှုများ၊ ဆက်တင်များနှင့် အထောက်အထားများ။
+journal.window.export.mode.full.summary = ဤဂျာနယ်တွင် လက်ရှိရှိသမျှ — ရက်များ၊ အနှစ်ချုပ်များ၊ မှတ်သားထားသည့် အရာများ၊ ကဏ္ဍများ၊ အသံမှ ကူးထားသည့်စာများ၊ မူရင်း အသံနှင့် ဗီဒီယို၊ ဓာတ်ပုံများ၊ ထည့်သွင်းမှုများ၊ ဆက်တင်များနှင့် အထောက်အထားများ။
 
 journal.window.export.mode.group.label = မိတ္တူ အမျိုးအစား
 
 journal.window.export.mode.light.label = စီမံပြီး မီဒီယာ မပါ
 
-journal.window.export.mode.light.restore = ချန်ထားသည့် အသံနှင့် ဗီဒီယိုများကို အရန်မိတ္တူမှာပါ သိမ်းထားမှ ဖွင့်နိုင်မည် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
+journal.window.export.mode.light.restore = ချန်ထားသည့် အသံနှင့် ဗီဒီယိုများကို အရန်မိတ္တူတွင်ပါ သိမ်းထားမှ ဖွင့်နိုင်မည် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
 
 journal.window.export.mode.light.summary = အသံမှ ကူးထားသည့်စာ၊ အနှစ်ချုပ်၊ မှတ်သားထားသည့် အရာ၊ ကဏ္ဍ၊ ဓာတ်ပုံ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်း၊ မီဒီယာမဟုတ်သည့် ထည့်သွင်းမှု၊ မစီမံရသေးသည့် သို့မဟုတ် မအောင်မြင်သည့် အသံဖိုင်၊ ဆက်တင်နှင့် အထောက်အထား အားလုံး ပါသည်။
 
@@ -1357,37 +1357,37 @@ journal.window.export.mode.needs.space = နေရာ ပိုလိုသည�
 
 journal.window.export.mode.savings = စီမံလုပ်ဆောင်ပြီးသည့် အသံနှင့် ဗီဒီယို { $size } ကို ချန်ထားမည်
 
-journal.window.export.move.step1 = ဤမိတ္တူကို သိမ်းပါ သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ပါ။ ပြီးကြောင်း အတည်ပြုပါ။ အပ်ဒိတ်လုပ်ထားသည့် solstone အက်ပ်များမှာ "မိတ္တူ သိမ်း…" ကို သုံးလျှင် အက်ပ်က စစ်ပေးသည်။ အခြားနည်းဖြင့် သိမ်းထားလျှင် SHA-256 စစ်ဆေးတန်ဖိုးကို စစ်ပါ။
+journal.window.export.move.step1 = ဤမိတ္တူကို သိမ်းပါ သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ပါ။ ပြီးကြောင်း အတည်ပြုပါ။ အပ်ဒိတ်လုပ်ထားသည့် solstone အက်ပ်များတွင် "မိတ္တူ သိမ်း…" ကို သုံးလျှင် အက်ပ်က စစ်ပေးသည်။ အခြားနည်းဖြင့် သိမ်းထားလျှင် SHA-256 စစ်ဆေးတန်ဖိုးကို စစ်ပါ။
 
 journal.window.export.move.step2 = ဂျာနယ်အသစ် မစမီ ဂျာနယ်အဟောင်းကို ရပ်ပါ။ နှစ်ခုလုံးကို တစ်ချိန်တည်း မလည်ပတ်ပါနှင့်။
 
-journal.window.export.move.step3 = ကွန်ပျူတာအသစ်မှာ ZIP ဖိုင်ကို ဖြည်ပါ။ ဂျာနယ် ပြင်ဆင်ချိန်တွင် ထိုဖိုင်တွဲကို ရွေးပါ။ မကြာသေးသည့် ရက်အချို့နှင့် ကွန်ရက်၊ အရန်သိမ်းမှု အခြေအနေကို စစ်ပါ။
+journal.window.export.move.step3 = ကွန်ပျူတာအသစ်တွင် ZIP ဖိုင်ကို ဖြည်ပါ။ ဂျာနယ် ပြင်ဆင်ချိန်တွင် ထိုဖိုင်တွဲကို ရွေးပါ။ မကြာသေးသည့် ရက်အချို့နှင့် ကွန်ရက်၊ အရန်သိမ်းမှု အခြေအနေကို စစ်ပါ။
 
 journal.window.export.move.step4 = ဂျာနယ်အသစ် ပုံမှန်လည်ပတ်လာလျှင် ယာယီ ZIP ဖိုင်ကို ဖျက်ပြီး မိတ္တူအဟောင်းကို အသုံးရပ်ပါ။
 
 journal.window.export.move.summary = ဂျာနယ်ကို ကွန်ပျူတာအသစ်သို့ ရွှေ့မည်လား။
 
-journal.window.export.offload.degraded.body = အသံဖိုင်အဟောင်းအချို့က အရန်မိတ္တူမှာသာ ရှိနိုင်ပြီး ဤ ZIP ဖိုင်မှာ မပါနိုင်ပါ။ ဤဂျာနယ်ကို မရွှေ့မီ သို့မဟုတ် အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.degraded.body = အသံဖိုင်အဟောင်းအချို့က အရန်မိတ္တူတွင်သာ ရှိနိုင်ပြီး ဤ ZIP ဖိုင်တွင် မပါနိုင်ပါ။ ဤဂျာနယ်ကို မရွှေ့မီ သို့မဟုတ် အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
 
 journal.window.export.offload.degraded.title = ရွှေ့သိမ်းမှုမှတ်တမ်း အပြည့်အစုံကို ဖတ်မရပါ
 
-journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲမှာ မရှိသလို ဤ ZIP ဖိုင်မှာလည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
+journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
 
-journal.window.export.offload.healthy.link = အရန်မိတ္တူမှ ရက်များကို အရင်ပြန်ယူ
+journal.window.export.offload.healthy.link = အရန်မိတ္တူမှ ရက်များကို ဦးစွာ ပြန်ယူ
 
-journal.window.export.offload.healthy.title = အသံဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူမှာသာ ရှိသည်
+journal.window.export.offload.healthy.title = အသံဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲမှာ မရှိသလို ဤ ZIP ဖိုင်မှာလည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
 
-journal.window.export.offload.paused.title = အသံဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူမှာသာ ရှိသည်
+journal.window.export.offload.paused.title = အသံဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲမှာ မရှိသလို ဤ ZIP ဖိုင်မှာလည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
 
-journal.window.export.offload.unreachable.title = အသံဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူမှာသာ ရှိသည်
+journal.window.export.offload.unreachable.title = အသံဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
 journal.window.export.open.backup = အရန်မိတ္တူ ဖွင့်
 
-journal.window.export.preparing.background = ဂျာနယ်က ဤမိတ္တူကို နောက်ကွယ်မှာ ပြင်ဆင်နေသည်။ ဤဝင်းဒိုးကို ပိတ်နိုင်သည်၊ သို့မဟုတ် ဤစာမျက်နှာမှ ထွက်ပြီး အသင့်ဖြစ်ချိန် ပြန်လာနိုင်သည်။
+journal.window.export.preparing.background = ဂျာနယ်က ဤမိတ္တူကို နောက်ကွယ်တွင် ပြင်ဆင်နေသည်။ ဤဝင်းဒိုးကို ပိတ်နိုင်သည်၊ သို့မဟုတ် ဤစာမျက်နှာမှ ထွက်ပြီး အသင့်ဖြစ်ချိန် ပြန်လာနိုင်သည်။
 
 journal.window.export.preparing.cancel = ပြင်ဆင်မှု ပယ်ဖျက်
 
@@ -1421,11 +1421,11 @@ journal.window.export.ready.credentials = ဤမိတ္တူတွင် ဆ�
 
 journal.window.export.ready.discard = မိတ္တူ စွန့်ပစ်
 
-journal.window.export.ready.discard.active = ဒေါင်းလုဒ်လုပ်နေဆဲ ဖြစ်သည်။ မစွန့်ပစ်မီ လွှဲပြောင်းမှုကို အရင်ရပ်ပါ သို့မဟုတ် ပြီးသည်အထိ စောင့်ပါ။
+journal.window.export.ready.discard.active = ဒေါင်းလုဒ်လုပ်နေဆဲ ဖြစ်သည်။ မစွန့်ပစ်မီ လွှဲပြောင်းမှုကို ဦးစွာ ရပ်ပါ သို့မဟုတ် ပြီးသည်အထိ စောင့်ပါ။
 
 journal.window.export.ready.discard.keep = ဆက်သိမ်းထား
 
-journal.window.export.ready.discard.prompt = ပြင်ဆင်ထားသည့် ဤမိတ္တူကို စွန့်ပစ်ပြီး { $drive } မှာ { $size } လွတ်အောင် လုပ်မည်လား။
+journal.window.export.ready.discard.prompt = ပြင်ဆင်ထားသည့် ဤမိတ္တူကို စွန့်ပစ်ပြီး { $drive } တွင် { $size } လွတ်အောင် လုပ်မည်လား။
 
 journal.window.export.ready.discarded.body = { $drive } တွင် { $size } လွတ်သွားသည်။
 
@@ -1441,41 +1441,41 @@ journal.window.export.ready.title = မိတ္တူ အသင့်ဖြစ�
 
 journal.window.export.sized.ago = { $minutes } မိနစ်က တိုင်းထားသည် · { $days } · { $files }
 
-journal.window.export.sized.just.now = ခုလေးတင် တိုင်းထားသည် · { $days } · { $files }
+journal.window.export.sized.just.now = ခုနက တိုင်းထားသည် · { $days } · { $files }
 
-journal.window.export.space.both.macos = { $drive } မှာ { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+journal.window.export.space.both.macos = { $drive } တွင် { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } တွင် နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံခန့်ခွဲရေး တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 
-journal.window.export.space.both.other = { $drive } မှာ { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } မှာ နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
+journal.window.export.space.both.other = { $drive } တွင် { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } တွင် နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 
 journal.window.export.space.both.title = { $drive } တွင် နေရာလွတ် မလောက်ပါ
 
 journal.window.export.space.choose.another = အခြားနေရာ ရွေး
 
-journal.window.export.space.cli.macos = ဂျာနယ် လည်ပတ်နေသည့် mac ပေါ်က ဂျာနယ်အက်ပ်၏ ဂျာနယ်မီနူးတွင် "စီမံခန့်ခွဲရေး တာမီနယ် ဖွင့်" ကို ရွေးပြီး ဤအမိန့်ကို သုံးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာမှာ ဒုတိယမိတ္တူ မပြင်ဆင်ဘဲ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးပေးမည်။
+journal.window.export.space.cli.macos = ဂျာနယ် လည်ပတ်နေသည့် mac ပေါ်ရှိ ဂျာနယ်အက်ပ်၏ ဂျာနယ်မီနူးတွင် "စီမံခန့်ခွဲရေး တာမီနယ် ဖွင့်" ကို ရွေးပြီး ဤအမိန့်ကို သုံးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာတွင် ဒုတိယမိတ္တူ မပြင်ဆင်ဘဲ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးပေးမည်။
 
-journal.window.export.space.cli.other = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်တွင် ဤအမိန့်ကို သုံးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာမှာ ဒုတိယမိတ္တူ မပြင်ဆင်ဘဲ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးပေးမည်။
+journal.window.export.space.cli.other = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်တွင် ဤအမိန့်ကို သုံးပါ။ ဂျာနယ်ရှိ ကွန်ပျူတာတွင် ဒုတိယမိတ္တူ မပြင်ဆင်ဘဲ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးပေးမည်။
 
 journal.window.export.space.cli.summary = ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူ
 
-journal.window.export.space.device.desktop.body = ဤမိတ္တူမှာ { $needed } ရှိပြီး ထိုဒရိုက်ဗ်မှာ { $free } လွတ်နေသည်။ အခြားဒရိုက်ဗ် ရွေးပါ၊ သို့မဟုတ် စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်ပါ။
+journal.window.export.space.device.desktop.body = ဤမိတ္တူသည် { $needed } ရှိပြီး ထိုဒရိုက်ဗ်တွင် { $free } လွတ်နေသည်။ အခြားဒရိုက်ဗ် ရွေးပါ၊ သို့မဟုတ် စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်ပါ။
 
-journal.window.export.space.device.desktop.body.light = ဤမိတ္တူမှာ { $needed } ရှိပြီး ထိုဒရိုက်ဗ်မှာ { $free } လွတ်နေသည်။ နေရာပိုလွတ်သည့် အခြားဒရိုက်ဗ်ကို ရွေးပါ။
+journal.window.export.space.device.desktop.body.light = ဤမိတ္တူသည် { $needed } ရှိပြီး ထိုဒရိုက်ဗ်တွင် { $free } လွတ်နေသည်။ နေရာပိုလွတ်သည့် အခြားဒရိုက်ဗ်ကို ရွေးပါ။
 
-journal.window.export.space.device.desktop.title = ရွေးထားသည့် ဒရိုက်ဗ်မှာ နေရာလွတ် မလောက်ပါ
+journal.window.export.space.device.desktop.title = ရွေးထားသည့် ဒရိုက်ဗ်တွင် နေရာလွတ် မလောက်ပါ
 
-journal.window.export.space.device.mobile.body = ဤမိတ္တူမှာ { $needed } ရှိပြီး ဤစက်မှာ { $free } လွတ်နေသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ရွေးပါ၊ ပြင်ပဒရိုက်ဗ်သို့ သိမ်းပါ သို့မဟုတ် ကွန်ပျူတာမှ ဒေါင်းလုဒ်လုပ်ပါ။
+journal.window.export.space.device.mobile.body = ဤမိတ္တူသည် { $needed } ရှိပြီး ဤစက်တွင် { $free } လွတ်နေသည်။ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ရွေးပါ၊ ပြင်ပဒရိုက်ဗ်သို့ သိမ်းပါ သို့မဟုတ် ကွန်ပျူတာမှ ဒေါင်းလုဒ်လုပ်ပါ။
 
-journal.window.export.space.device.mobile.body.light = ဤမိတ္တူမှာ { $needed } ရှိပြီး ဤစက်မှာ { $free } လွတ်နေသည်။ နေရာလွတ်အောင်လုပ်ပါ၊ ပြင်ပဒရိုက်ဗ်သို့ သိမ်းပါ သို့မဟုတ် ကွန်ပျူတာမှ ဒေါင်းလုဒ်လုပ်ပါ။
+journal.window.export.space.device.mobile.body.light = ဤမိတ္တူသည် { $needed } ရှိပြီး ဤစက်တွင် { $free } လွတ်နေသည်။ နေရာလွတ်အောင်လုပ်ပါ၊ ပြင်ပဒရိုက်ဗ်သို့ သိမ်းပါ သို့မဟုတ် ကွန်ပျူတာမှ ဒေါင်းလုဒ်လုပ်ပါ။
 
-journal.window.export.space.device.mobile.title = ဤစက်မှာ နေရာလွတ် မလောက်ပါ
+journal.window.export.space.device.mobile.title = ဤစက်တွင် နေရာလွတ် မလောက်ပါ
 
 journal.window.export.space.ok = { $drive } တွင် { $free } လွတ်သည် · မိတ္တူပြင်ဆင်ရန် { $needed } ခန့် လိုသည်
 
 journal.window.export.space.switch.light = စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ရွေး
 
-journal.window.export.space.tight.macos = မိတ္တူအပြည့် ပြင်ဆင်ရန် { $drive } တွင် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်။ ဤနေရာမှာ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်နိုင်သည်။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံသူ တာမီနယ်မှ မိတ္တူအပြည့်ကို ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးနိုင်သည်။
+journal.window.export.space.tight.macos = မိတ္တူအပြည့် ပြင်ဆင်ရန် { $drive } တွင် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်။ ဤနေရာတွင် စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်နိုင်သည်။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံခန့်ခွဲရေး တာမီနယ်မှ မိတ္တူအပြည့်ကို ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးနိုင်သည်။
 
-journal.window.export.space.tight.other = မိတ္တူအပြည့် ပြင်ဆင်ရန် { $drive } တွင် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်။ ဤနေရာမှာ စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်နိုင်သည်။ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ မိတ္တူအပြည့်ကို ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးနိုင်သည်။
+journal.window.export.space.tight.other = မိတ္တူအပြည့် ပြင်ဆင်ရန် { $drive } တွင် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်။ ဤနေရာတွင် စီမံပြီး မီဒီယာမပါသည့် မိတ္တူ ({ $light }) ပြင်ဆင်နိုင်သည်။ သို့မဟုတ် ဂျာနယ်ရှိ ကွန်ပျူတာ၏ တာမီနယ်မှ မိတ္တူအပြည့်ကို ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ရေးနိုင်သည်။
 
 journal.window.export.space.tight.title = မိတ္တူအပြည့်အတွက် { $drive } တွင် နေရာလွတ် မလောက်ပါ
 
@@ -1497,9 +1497,9 @@ journal.window.export.transfer.cleanup.title = { $drive } တွင် { $size }
 
 journal.window.export.transfer.destination = သိမ်းမည့်နေရာ — { $dest }
 
-journal.window.export.transfer.handed.body = သိမ်းပြီးကြောင်း Files အက်ပ်တွင် စစ်ပါ။ နေရာလွတ်ရန် ပြင်ဆင်ထားသည့် မိတ္တူကို ဤနေရာမှာ စွန့်ပစ်ပါ။
+journal.window.export.transfer.handed.body = သိမ်းပြီးကြောင်း Files အက်ပ်တွင် စစ်ပါ။ နေရာလွတ်ရန် ပြင်ဆင်ထားသည့် မိတ္တူကို ဤနေရာတွင် စွန့်ပစ်ပါ။
 
-journal.window.export.transfer.handed.provider.body = သိမ်းပြီးကြောင်း ထိုနေရာမှာ စစ်ပါ။ နေရာလွတ်ရန် ပြင်ဆင်ထားသည့် မိတ္တူကို ဤနေရာမှာ စွန့်ပစ်ပါ။
+journal.window.export.transfer.handed.provider.body = သိမ်းပြီးကြောင်း ထိုနေရာတွင် စစ်ပါ။ နေရာလွတ်ရန် ပြင်ဆင်ထားသည့် မိတ္တူကို ဤနေရာတွင် စွန့်ပစ်ပါ။
 
 journal.window.export.transfer.handed.provider.title = မိတ္တူကို ရွေးထားသည့်နေရာသို့ လွှဲပေးပြီး
 
@@ -1509,7 +1509,7 @@ journal.window.export.transfer.mobile.keep.open = ပမာဏများစွ
 
 journal.window.export.transfer.pause = ခဏရပ်
 
-journal.window.export.transfer.paused.body = { $total } အနက် { $done } ကို ယခုထိ သိမ်းပြီးပါပြီ။ ဤစက်မှာ လုပ်ပြီးသမျှကို သိမ်းထားပြီး ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်မည်။
+journal.window.export.transfer.paused.body = { $total } အနက် { $done } ကို ယခုထိ သိမ်းပြီးပါပြီ။ ဤစက်တွင် လုပ်ပြီးသမျှကို သိမ်းထားပြီး ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်မည်။
 
 journal.window.export.transfer.paused.disconnected = ဂျာနယ်နှင့် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်သည်နှင့် ဆက်လုပ်မည်။
 
@@ -1587,7 +1587,7 @@ journal.window.handoff.spl.private.link.consent.link.prepare.failed.detail = သ
 
 journal.window.handoff.spl.relay.rejected.with.status = ရီလေးက သီးသန့်ကွန်ရက်ကို အပြီးသတ် မပြင်ဆင်နိုင်ခဲ့ပါ (အမှား { $http_status })။
 
-journal.window.handoff.spp.expired = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဘရောက်ဇာမှာ အပြီးမလုပ်မီ ဖွင့်ရန်လင့်ခ် သက်တမ်းကုန်သွားသည်။ အစမှစရန် ထပ်ဖွင့်ပါ။
+journal.window.handoff.spp.expired = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဘရောက်ဇာတွင် အပြီးမလုပ်မီ ဖွင့်ရန်လင့်ခ် သက်တမ်းကုန်သွားသည်။ အစမှစရန် ထပ်ဖွင့်ပါ။
 
 journal.window.handoff.spp.local.error = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ ဂျာနယ်က ဆက်တင်ကို မသိမ်းနိုင်ခဲ့ပါ။ ထပ်ဖွင့်ပါ။
 
@@ -1597,7 +1597,7 @@ journal.window.handoff.spp.network.error = လျှို့ဝှက် စီ
 
 journal.window.handoff.spp.not.verified = ဟာ့ဒ်ဝဲ မှန်ကန်ကြောင်း သက်သေပြချက်ကို မစစ်ဆေးရသေးပါ။ စစ်ဆေးပြီးမှ စဉ်းစားမှု လုပ်ဆောင်နိုင်မည်။
 
-journal.window.handoff.spp.pending = ဘရောက်ဇာမှာ ဖွင့်ခြင်းကို အပြီးသတ်ပါ။
+journal.window.handoff.spp.pending = ဘရောက်ဇာတွင် ဖွင့်ခြင်းကို အပြီးသတ်ပါ။
 
 journal.window.handoff.spp.revoked = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ရသေးပါ။ အဆင်သင့်ဖြစ်လျှင် ထပ်ဖွင့်ပါ။
 
@@ -1625,7 +1625,7 @@ journal.window.import.body.facet.apple.ask.named = ကိုယ်လက်လ�
 
 journal.window.import.body.facet.apple.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍ အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှုနှင့် အခြား ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်များအတွက် အသံပြန်ဖွင့်မည်လား။
 
-journal.window.import.body.facet.apple.files.named = ဤထုတ်ယူထားသည့်ဖိုင်ထဲက အားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသား အချက်အလက်များလည်း ပါသည်။ ထိုအထဲမှ အများဆုံး မည်မျှ ရွှေ့နိုင်သည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
+journal.window.import.body.facet.apple.files.named = ဤထုတ်ယူထားသည့်ဖိုင်ထဲရှိ အားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက်များလည်း ပါသည်။ ထိုအထဲမှ အများဆုံး မည်မျှ ရွှေ့နိုင်သည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
 
 journal.window.import.body.facet.apple.no.means = ခွင့်မပြုပါက ကိုယ်လက်လေ့ကျင့်ခန်းအသစ်များနှင့် အိပ်စက်မှုအသစ်များကို လုပ်ဆောင်ချက်စာမျက်နှာတွင် မဖော်ပြသလို အချို့ကဏ္ဍများကိုသာ ကြည့်ခွင့်ရှိသည့် အေးဂျင့်များလည်း မမြင်ရပါ။ ရှာဖွေမှုနှင့် ခန္ဓာကိုယ်အက်ပ်တွင် ဆက်မြင်ရမည်။
 
@@ -1639,7 +1639,7 @@ journal.window.import.body.facet.shared.ask.named = ကိုယ်လက်လ�
 
 journal.window.import.body.facet.shared.ask.unmute = ခန္ဓာကိုယ်ကဏ္ဍကို အသံပိတ်ထားသည်။ ကိုယ်လက်လေ့ကျင့်ခန်းများအတွက် အသံပြန်ဖွင့်မည်လား။
 
-journal.window.import.body.facet.shared.files.named = ဤဒေါင်းလုဒ်ထဲက ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသားများလည်း ပါသည်။ ထိုအထဲမှ မည်မျှ ရွှေ့မည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
+journal.window.import.body.facet.shared.files.named = ဤဒေါင်းလုဒ်ထဲရှိ ကိုယ်လက်လေ့ကျင့်ခန်းအားလုံးကို { $facet_name } အောက်တွင် သိမ်းမည်။ လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသားများလည်း ပါသည်။ ထိုအထဲမှ မည်မျှ ရွှေ့မည်ကို အစမ်းကြည့်ရာတွင် ပြထားသည်။
 
 journal.window.import.body.facet.shared.heading = ကဏ္ဍ
 
@@ -1655,19 +1655,19 @@ journal.window.import.body.facet.shared.offer.changed = ကြည့်ပြီ
 
 journal.window.import.body.facet.shared.this.import = ဤထည့်သွင်းမှုအတွက် ကဏ္ဍ
 
-journal.window.import.body.facet.shared.unanswered = ကဏ္ဍမေးခွန်းကို အရင်ဖြေပြီး အစမ်းပြန်ကြည့်ပါ။
+journal.window.import.body.facet.shared.unanswered = ကဏ္ဍမေးခွန်းကို ဦးစွာ ဖြေပြီး အစမ်းပြန်ကြည့်ပါ။
 
 journal.window.import.body.facet.shared.yes = ဟုတ်ကဲ့
 
 journal.window.import.body.history.busy = { $reason }{ $slot1 }ပြီးလျှင် ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
 
-journal.window.import.body.history.carried = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက ဆက်လုပ်ခဲ့သည်။
+journal.window.import.body.history.carried = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } မှ ထည့်သွင်းမှုက ဆက်လုပ်ခဲ့သည်။
 
-journal.window.import.body.history.carried.running = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက ဆက်လုပ်နေသည်။
+journal.window.import.body.history.carried.running = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } မှ ထည့်သွင်းမှုက ဆက်လုပ်နေသည်။
 
-journal.window.import.body.history.followed.done = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက{ $slot2 }နောက်မှ လုပ်ဆောင်ခဲ့သည်။
+journal.window.import.body.history.followed.done = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } မှ ထည့်သွင်းမှုက{ $slot2 }နောက်မှ လုပ်ဆောင်ခဲ့သည်။
 
-journal.window.import.body.history.followed.running = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } က ထည့်သွင်းမှုက{ $slot2 }ယခု လုပ်ဆောင်နေသည်။
+journal.window.import.body.history.followed.running = မပြီးမီ ရပ်သွားသည်။{ $slot1 }{ $time } မှ ထည့်သွင်းမှုက{ $slot2 }ယခု လုပ်ဆောင်နေသည်။
 
 journal.window.import.body.history.partly.saved.many = ဂျာနယ်၏ အပိုင်း { $count }{ $slot1 }ခုကို အပြီးမသိမ်းနိုင်ခဲ့ပါ။ { $slot2 } မှ ထုတ်ယူထားသည့် ဖိုင်တစ်ခုခုကို ထပ်ထည့်သွင်းလျှင် ၎င်းတို့ကို ထပ်စမ်းမည်။
 
@@ -1691,7 +1691,7 @@ journal.window.import.body.label.stopped = ရပ်သွားသည်
 
 journal.window.import.body.phase.words.place.sorting.what.it.read = ဖတ်ခဲ့သည့် အချက်အလက်ကို စီနေသည်
 
-journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = အရင်ထည့်သွင်းမှုမှ ကျန်ခဲ့သည့် အချက်အလက်ကို စစ်နေသည်
+journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = ယခင် ထည့်သွင်းမှုမှ ကျန်ခဲ့သည့် အချက်အလက်ကို စစ်နေသည်
 
 journal.window.import.body.phase.words.retry.trying.again.what.didn.t.save = မသိမ်းနိုင်ခဲ့သည့် အချက်အလက်ကို ထပ်သိမ်းနေသည်
 
@@ -1713,7 +1713,7 @@ journal.window.import.body.status.reason.facet = ရွေးထားသည့�
 
 journal.window.import.body.status.reason.go.ahead = သဘောတူခွင့်ပြုချက် မရ၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
 
-journal.window.import.body.status.reason.no.room = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာမှာ စရန် နေရာမလောက်၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။ နေရာလွတ်အောင်လုပ်ပြီး ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
+journal.window.import.body.status.reason.no.room = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် စရန် နေရာမလုံလောက်၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။ နေရာလွတ်အောင်လုပ်ပြီး ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
 
 journal.window.import.body.status.reason.not.started = မစခဲ့၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
 
@@ -1727,7 +1727,7 @@ journal.window.import.body.status.reason.preview.again = အစမ်းကြ�
 
 journal.window.import.body.status.reason.whole.export = { $slot1 } ထည့်သွင်းမှုက ထုတ်ယူထားသည့်ဖိုင် တစ်ခုလုံးကို အမြဲဖတ်သည်။ ဘာမှ မထည့်သွင်းခဲ့ပါ။
 
-journal.window.import.body.status.reason.windows.not.saving = ဂျာနယ်၏ အပိုင်းများကို ဆက်တိုက် မသိမ်းနိုင်တာ များလွန်း၍ ရပ်သွားသည်။
+journal.window.import.body.status.reason.windows.not.saving = ဂျာနယ်၏ အပိုင်းများကို ဆက်တိုက် မသိမ်းနိုင်ခြင်း များလွန်း၍ ရပ်သွားသည်။
 
 journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }နေရာလွတ်အောင်လုပ်ပြီး ထုတ်ယူထားသည့်ဖိုင်ကို ထပ်ထည့်သွင်းပါ။
 
@@ -1735,7 +1735,7 @@ journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }အပြ�
 
 journal.window.import.body.status.upload.limit.mac = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဂျာနယ်အက်ပ်၏ ဂျာနယ်မီနူးတွင် "စီမံခန့်ခွဲရေး တာမီနယ် ဖွင့်" ကို ရွေးပြီး ဤအမိန့်ကို သုံးပါ။ { $slot2 }
 
-journal.window.import.body.status.upload.limit.other = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်မှာ ဤအမိန့်ကို သုံးပါ။ { $slot2 }
+journal.window.import.body.status.upload.limit.other = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်တွင် ဤအမိန့်ကို သုံးပါ။ { $slot2 }
 
 journal.window.import.button.label.check.status = အခြေအနေ စစ်ဆေး
 
@@ -1783,29 +1783,29 @@ journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.ow
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
 journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = အခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အဲဒီအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = ယခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ ထိုအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = ယခုထည့်သွင်းမှုများမှ အချက်အလက်အချို့ ကျန်နိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = ယခုထည့်သွင်းမှုများမှ အချက်အလက်အချို့ ကျန်နိုင်သည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = ယခုထည့်သွင်းမှုများမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = ယခုထည့်သွင်းမှုများမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ ကျန်နိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ ကျန်နိုင်သည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ဆက်စပ်လုပ်ဆောင်ချက်များမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ ရက်နှင့် ပတ်အလိုက် ရေးထားသည့်စာများကို ရှာဖွေမှုမှာ မပြတော့ပါ။ ဂျာနယ်က ကျန်သည့်အချက်အလက်ကို ရွေးထားသည့် စဉ်းစားမှုဖြင့် သုံးပြီး ပြန်ရေးမည်။
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ဆက်စပ်လုပ်ဆောင်ချက်များမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ ရက်နှင့် ပတ်အလိုက် ရေးထားသည့်စာများကို ရှာဖွေမှုတွင် မပြတော့ပါ။ ဂျာနယ်က ကျန်သည့်အချက်အလက်ကို ရွေးထားသည့် စဉ်းစားမှုဖြင့် ပြန်ရေးမည်။
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = ဤထည့်သွင်းမှုမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများကို ဂျာနယ်၏ အခြားနေရာများမှ အပြီးမဖျက်ပါ။ ၎င်းကို ဖော်ပြထားနိုင်သေးသည်။
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲက မူလနေရာမှာ ဆက်ရှိမည်။ ၎င်းကို ဖော်ပြထားနိုင်သေးသည်။
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲရှိ မူလနေရာတွင် ဆက်ရှိမည်။ ၎င်းကို ဖော်ပြထားနိုင်သေးသည်။
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများကို ဂျာနယ်၏ အခြားနေရာများမှ အပြီးမဖျက်ပါ။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
 
-journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲက မူလနေရာမှာ ဆက်ရှိမည်။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲရှိ မူလနေရာတွင် ဆက်ရှိမည်။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
 
 journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ယင်းတို့မှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များထဲမှ ယင်းတို့ကို ယခု ဖယ်ရှားမည်။ သက်ဆိုင်ရာ ရက်နှင့် အပတ်များ၏ ဖော်ပြချက်များကိုလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ထို့နောက် ကျန်သည့်အချက်အလက်ကို သုံးပြီး ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ထိုဖော်ပြချက်များကို ပြန်ရေးမည်။
 
@@ -1813,9 +1813,9 @@ journal.window.import.consent.import.removal.title.delete.this.import = ဤထ�
 
 journal.window.import.consent.import.removal.title.erase.this.import.now = ဤထည့်သွင်းမှုကို ယခု အပြီးဖျက်မည်လား။
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = ယခုထည့်သွင်းခဲ့သမျှကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားမည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = ယခုထည့်သွင်းခဲ့သမျှကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားမည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = ယခုထည့်သွင်းခဲ့သမျှ ဆက်ကျန်မည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = ယခုထည့်သွင်းခဲ့သမျှ ဆက်ကျန်မည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
 journal.window.import.consent.removal.again.apple.health.erase = Apple Health မှ ထုတ်ယူထားသည့် ဖိုင်တိုင်းတွင် မှတ်တမ်းအပြည့်အစုံ ပါသည်။ တစ်ဖိုင် ထပ်ထည့်သွင်းလျှင် ယခု အပြီးဖျက်လိုက်သည့် အချက်အလက်များ ပြန်ပါလာမည်။
 
@@ -2017,11 +2017,11 @@ journal.window.import.field.label.time.zone.in.recording.filenames = အသံ�
 
 journal.window.import.field.placeholder.e.g.paste.from.notes.app = ဥပမာ မှတ်စုအက်ပ်မှ ကူးထည့်ပါ
 
-journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ဥပမာ rae က joe နဲ့ နေ့လယ်စာစား
+journal.window.import.field.placeholder.e.g.rae.lunch.with.joe = ဥပမာ rae က joe နှင့် နေ့လယ်စာစား
 
 journal.window.import.field.placeholder.e.g.weekly.planning = ဥပမာ အပတ်စဉ် အစီအစဉ်
 
-journal.window.import.field.placeholder.paste.text.here = ဤနေရာမှာ စာသား ကူးထည့်ပါ…
+journal.window.import.field.placeholder.paste.text.here = ဤနေရာတွင် စာသား ကူးထည့်ပါ…
 
 journal.window.import.field.placeholder.search.items = အရာများ ရှာပါ…
 
@@ -2029,7 +2029,7 @@ journal.window.import.guide.apple.health.line1 = { $slot1 } မှ ဖိုင�
 
 journal.window.import.guide.apple.health.line11 = မထည့်သွင်းမီ
 
-journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိပဋ္ဌာန် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်ထားပြီး အမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဂျာနယ်ဖိုင်တွဲမှာ သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူမှာလည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
+journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိပဋ္ဌာန် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်ထားပြီး ကျော်သွားသည့် အခြားမှတ်တမ်းအမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဂျာနယ်ဖိုင်တွဲတွင် သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူတွင်လည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
 
 journal.window.import.guide.apple.health.line15 = ယခင်ဖိုင်ကို ထပ်ထည့်သွင်းလျှင် ဖျက်ထားသည်များသာ ပြန်ပါမည်။ ဖိုင်အသစ်ထည့်လျှင် အသစ်များပါ ထပ်ဝင်မည်။ ခန္ဓာကိုယ်စာမျက်နှာမှာ ဖျောက်ထားသည့် ရက်များ ဆက်ဖျောက်ထားမည်။
 
