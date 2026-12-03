@@ -128318,17 +128318,12 @@
             "value": "sample"
           },
           {
-            "name": "oldest_link_start",
+            "name": "waiting_link_start",
             "type": "string",
             "value": "sample"
           },
           {
-            "name": "oldest_link_end",
-            "type": "string",
-            "value": "sample"
-          },
-          {
-            "name": "day",
+            "name": "waiting_link_end",
             "type": "string",
             "value": "sample"
           }
@@ -128337,12 +128332,12 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
-        "gettext_lookup_key": "journal.window.health.backlog.verdict.with.link\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b_plural",
+        "gettext_lookup_key": "journal.window.health.backlog.verdict.with.waiting.link\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b_plural",
         "gettext_unsigned_quantity": null,
         "locale": "en-US",
-        "message_id": "journal.window.health.backlog.verdict.with.link",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b",
+        "message_id": "journal.window.health.backlog.verdict.with.waiting.link",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
         "signed_quantity": null
       },
       "cardinal": "en",
@@ -128350,18 +128345,17 @@
       "expected": null,
       "folder": null,
       "inputs": {
-        "day": "sample",
-        "oldest_link_end": "sample",
-        "oldest_link_start": "sample",
-        "verdict": "sample"
+        "verdict": "sample",
+        "waiting_link_end": "sample",
+        "waiting_link_start": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "⁨sample⁩ ⁨sample⁩oldest: ⁨sample⁩ →⁨sample⁩",
-      "message_id": "journal.window.health.backlog.verdict.with.link",
+      "logical_expected": "⁨sample⁩ ⁨sample⁩see what's waiting →⁨sample⁩",
+      "message_id": "journal.window.health.backlog.verdict.with.waiting.link",
       "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.health.backlog.verdict.with.link\", [[\"day\", \"sample\"], [\"oldest_link_end\", \"sample\"], [\"oldest_link_start\", \"sample\"], [\"verdict\", \"sample\"]])",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.backlog.verdict.with.waiting.link\", [[\"verdict\", \"sample\"], [\"waiting_link_end\", \"sample\"], [\"waiting_link_start\", \"sample\"]])",
       "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
       "target": "classic"
     },
     {
@@ -149568,6 +149562,36 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.allow.older.work\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.allow.older.work",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "allow older work →",
+      "message_id": "journal.window.health.work.hold.allow.older.work",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.allow.older.work\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.health.work.hold.backfill.consolidation.failed\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564_plural",
         "gettext_unsigned_quantity": null,
@@ -149822,6 +149846,446 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.reason.count\", [[\"count\", \"sample\"], [\"item\", \"sample\"], [\"quantity\", 0], [\"reason\", \"sample\"]])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e726561736f6e2e636f756e74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.body\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ set-aside items will be tried again. any that still can't run stay set aside.",
+      "message_id": "journal.window.health.work.hold.retry.all.body",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.body\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.cancel\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.cancel",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "keep them set aside",
+      "message_id": "journal.window.health.work.hold.retry.all.cancel",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.cancel\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.charge\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.charge",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your provider may charge for each one that runs.",
+      "message_id": "journal.window.health.work.hold.retry.all.charge",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.charge\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.confirm\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.confirm",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "try ⁨sample⁩ again",
+      "message_id": "journal.window.health.work.hold.retry.all.confirm",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.confirm\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.open\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.open",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "try all ⁨sample⁩ again",
+      "message_id": "journal.window.health.work.hold.retry.all.open",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.open\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "done",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.progress\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.progress",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "done": "sample",
+        "quantity": 0,
+        "total": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "checking ⁨sample⁩ of ⁨sample⁩…",
+      "message_id": "journal.window.health.work.hold.retry.all.progress",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.progress\", [[\"done\", \"sample\"], [\"quantity\", 0], [\"total\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "saved",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "saved_quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.result\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.result",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "saved": "sample",
+        "saved_quantity": 0,
+        "total": "sample",
+        "total_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "message_id": "journal.window.health.work.hold.retry.all.result",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.result\", [[\"saved\", \"sample\"], [\"saved_quantity\", 0], [\"total\", \"sample\"], [\"total_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "saved",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "saved_quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.result\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.result",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "saved": "sample",
+        "saved_quantity": 0,
+        "total": "sample",
+        "total_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "message_id": "journal.window.health.work.hold.retry.all.result",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.result\", [[\"saved\", \"sample\"], [\"saved_quantity\", 0], [\"total\", \"sample\"], [\"total_quantity\", 1]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "saved",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "saved_quantity",
+            "type": "cardinal",
+            "value": 1
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.result\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.result",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "saved": "sample",
+        "saved_quantity": 1,
+        "total": "sample",
+        "total_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "message_id": "journal.window.health.work.hold.retry.all.result",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.result\", [[\"saved\", \"sample\"], [\"saved_quantity\", 1], [\"total\", \"sample\"], [\"total_quantity\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.see.what.went.wrong\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.see.what.went.wrong",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "see what went wrong →",
+      "message_id": "journal.window.health.work.hold.see.what.went.wrong",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.see.what.went.wrong\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
       "target": "classic"
     },
     {
@@ -523962,17 +524426,12 @@
             "value": "sample"
           },
           {
-            "name": "oldest_link_start",
+            "name": "waiting_link_start",
             "type": "string",
             "value": "sample"
           },
           {
-            "name": "oldest_link_end",
-            "type": "string",
-            "value": "sample"
-          },
-          {
-            "name": "day",
+            "name": "waiting_link_end",
             "type": "string",
             "value": "sample"
           }
@@ -523981,31 +524440,30 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
-        "gettext_lookup_key": "journal.window.health.backlog.verdict.with.link\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b_plural",
+        "gettext_lookup_key": "journal.window.health.backlog.verdict.with.waiting.link\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b_plural",
         "gettext_unsigned_quantity": null,
         "locale": "en-US",
-        "message_id": "journal.window.health.backlog.verdict.with.link",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b",
+        "message_id": "journal.window.health.backlog.verdict.with.waiting.link",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
         "signed_quantity": null
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩ ⁨sample⁩oldest: ⁨sample⁩ →⁨sample⁩",
+      "expected": "⁨sample⁩ ⁨sample⁩see what's waiting →⁨sample⁩",
       "folder": null,
       "inputs": {
-        "day": "sample",
-        "oldest_link_end": "sample",
-        "oldest_link_start": "sample",
-        "verdict": "sample"
+        "verdict": "sample",
+        "waiting_link_end": "sample",
+        "waiting_link_start": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "⁨sample⁩ ⁨sample⁩oldest: ⁨sample⁩ →⁨sample⁩",
-      "message_id": "journal.window.health.backlog.verdict.with.link",
+      "logical_expected": "⁨sample⁩ ⁨sample⁩see what's waiting →⁨sample⁩",
+      "message_id": "journal.window.health.backlog.verdict.with.waiting.link",
       "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.health.backlog.verdict.with.link\", &[(\"day\", Value::String(\"sample\")), (\"oldest_link_end\", Value::String(\"sample\")), (\"oldest_link_start\", Value::String(\"sample\")), (\"verdict\", Value::String(\"sample\"))])",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.backlog.verdict.with.waiting.link\", &[(\"verdict\", Value::String(\"sample\")), (\"waiting_link_end\", Value::String(\"sample\")), (\"waiting_link_start\", Value::String(\"sample\"))])",
       "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
       "target": "rust"
     },
     {
@@ -545212,6 +545670,36 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.allow.older.work\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.allow.older.work",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "allow older work →",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "allow older work →",
+      "message_id": "journal.window.health.work.hold.allow.older.work",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.allow.older.work\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.health.work.hold.backfill.consolidation.failed\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564_plural",
         "gettext_unsigned_quantity": null,
@@ -545466,6 +545954,446 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.reason.count\", &[(\"count\", Value::String(\"sample\")), (\"item\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0)), (\"reason\", Value::String(\"sample\"))])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e726561736f6e2e636f756e74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.body\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.body",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ set-aside items will be tried again. any that still can't run stay set aside.",
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ set-aside items will be tried again. any that still can't run stay set aside.",
+      "message_id": "journal.window.health.work.hold.retry.all.body",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.body\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.cancel\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.cancel",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "keep them set aside",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "keep them set aside",
+      "message_id": "journal.window.health.work.hold.retry.all.cancel",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.cancel\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.charge\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.charge",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "your provider may charge for each one that runs.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "your provider may charge for each one that runs.",
+      "message_id": "journal.window.health.work.hold.retry.all.charge",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.charge\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.confirm\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.confirm",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "try ⁨sample⁩ again",
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "try ⁨sample⁩ again",
+      "message_id": "journal.window.health.work.hold.retry.all.confirm",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.confirm\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.open\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.open",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "try all ⁨sample⁩ again",
+      "folder": null,
+      "inputs": {
+        "count": "sample",
+        "quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "try all ⁨sample⁩ again",
+      "message_id": "journal.window.health.work.hold.retry.all.open",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.open\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "done",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.progress\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.progress",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "checking ⁨sample⁩ of ⁨sample⁩…",
+      "folder": null,
+      "inputs": {
+        "done": "sample",
+        "quantity": 0,
+        "total": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "checking ⁨sample⁩ of ⁨sample⁩…",
+      "message_id": "journal.window.health.work.hold.retry.all.progress",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.progress\", &[(\"done\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0)), (\"total\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "saved",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "saved_quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.result\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.result",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "folder": null,
+      "inputs": {
+        "saved": "sample",
+        "saved_quantity": 0,
+        "total": "sample",
+        "total_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "message_id": "journal.window.health.work.hold.retry.all.result",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.result\", &[(\"saved\", Value::String(\"sample\")), (\"saved_quantity\", Value::Cardinal(0)), (\"total\", Value::String(\"sample\")), (\"total_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "saved",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total_quantity",
+            "type": "cardinal",
+            "value": 1
+          },
+          {
+            "name": "saved_quantity",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.result\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74_plural",
+        "gettext_unsigned_quantity": 1,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.result",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "signed_quantity": 1
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "folder": null,
+      "inputs": {
+        "saved": "sample",
+        "saved_quantity": 0,
+        "total": "sample",
+        "total_quantity": 1
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "message_id": "journal.window.health.work.hold.retry.all.result",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.result\", &[(\"saved\", Value::String(\"sample\")), (\"saved_quantity\", Value::Cardinal(0)), (\"total\", Value::String(\"sample\")), (\"total_quantity\", Value::Cardinal(1))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "saved",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "total_quantity",
+            "type": "cardinal",
+            "value": 0
+          },
+          {
+            "name": "saved_quantity",
+            "type": "cardinal",
+            "value": 1
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.retry.all.result\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.retry.all.result",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "folder": null,
+      "inputs": {
+        "saved": "sample",
+        "saved_quantity": 1,
+        "total": "sample",
+        "total_quantity": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ of ⁨sample⁩ saved to try again.",
+      "message_id": "journal.window.health.work.hold.retry.all.result",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.retry.all.result\", &[(\"saved\", Value::String(\"sample\")), (\"saved_quantity\", Value::Cardinal(1)), (\"total\", Value::String(\"sample\")), (\"total_quantity\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.health.work.hold.see.what.went.wrong\u0004m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.health.work.hold.see.what.went.wrong",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "see what went wrong →",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "see what went wrong →",
+      "message_id": "journal.window.health.work.hold.see.what.went.wrong",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.health.work.hold.see.what.went.wrong\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
       "target": "rust"
     },
     {

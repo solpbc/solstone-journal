@@ -18,6 +18,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the status page, the link beside days that need a hand or are still catching up now opens the work that's waiting, instead of that day in transcripts. a day whose processing keeps failing names the step that failed and links to that run in the thinking app. a day waiting for permission to process older work offers "prioritize day" and "allow older work" side by side, and work that retrying can't help is listed last. thanks @dvanduzer for the report (#434).
+- "couldn't finish processing" on the status page now opens that day's runs in the thinking app.
+- when two or more set-aside items can be tried again, the status page offers to try them all again, after you confirm.
 - with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
@@ -25,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
+- home's needs-a-hand notice no longer shows an internal code.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.

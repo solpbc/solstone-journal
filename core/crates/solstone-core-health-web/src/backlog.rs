@@ -88,6 +88,9 @@ pub fn stuck_rows(backlog: Option<&Map<String, Value>>, locale: &str) -> Vec<Val
                     Value::Null
                 },
             );
+            if let Some(talent) = solstone_core_system_health::backlog_day_reason_talent(day) {
+                row.insert("talent".to_owned(), Value::String(talent));
+            }
             for key in ["reason_code", "provider", "model"] {
                 if day.get(key).is_some_and(truthy) {
                     row.insert(key.to_owned(), day[key].clone());
@@ -118,6 +121,20 @@ mod tests {
     use super::{count, stuck_rows};
     use serde_json::json;
     use solstone_core_convey_http::window_catalog::ENGLISH;
+
+    #[test]
+    fn a_stuck_day_names_the_talent_behind_its_reason() {
+        let backlog = json!({"days": [
+            {"day": "20261201", "state": "stuck", "reason": null, "reason_code": "incomplete_json_length",
+             "why": [{"mode": "daily", "name": "morning_briefing", "why": "failed",
+                      "reason_code": "incomplete_json_length", "stuck": true}]},
+            {"day": "20261130", "state": "stuck", "reason": "corrupt_raw",
+             "why": [{"mode": "segment", "name": "audio", "why": "corrupt_raw", "stuck": true}]}
+        ]});
+        let rows = stuck_rows(backlog.as_object(), ENGLISH);
+        assert_eq!(rows[0]["talent"], "morning_briefing");
+        assert!(rows[1].get("talent").is_none());
+    }
 
     #[test]
     fn retry_and_repair_states_keep_their_distinct_recovery_guidance() {

@@ -183,8 +183,6 @@ journal.window.health.backlog.search.review.integrity = जर्नल की �
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }सबसे पुराना दिन: { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = विश्लेषण का रिकॉर्ड उपलब्ध नहीं
 
 journal.window.health.brain.check.again = फिर जाँचें

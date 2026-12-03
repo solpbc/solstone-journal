@@ -1,0 +1,16 @@
+{
+  "description": "Status view, set-aside work. Sentence added to the try-all confirmation when the owner's own provider key or endpoint does the processing.",
+  "context": "Journal window. Status view, set-aside work. Sentence added to the try-all confirmation when the owner's own provider key or endpoint does the processing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7df19cdf78a8b85d100f448022f5e53bdc8d2f962d0e8340ce6b3fd40d668312",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

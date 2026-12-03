@@ -2188,7 +2188,7 @@ journal.window.health.backlog.media.segments = { $quantity ->
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }oldest: { $day } →{ $oldest_link_end }
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }see what's waiting →{ $waiting_link_end }
 
 journal.window.health.capture.audio.sounds = { $quantity ->
         [one] 1 sound detected
@@ -23995,6 +23995,45 @@ journal.window.health.importer.open.import = open import
 journal.window.health.work.hold.unretryable.note = this file couldn't be read as usable media, so retrying won't fix it.
 
 journal.window.health.work.hold.open.transcripts = open in transcripts
+
+journal.window.health.work.hold.see.what.went.wrong = see what went wrong →
+
+journal.window.health.work.hold.allow.older.work = allow older work →
+
+journal.window.health.work.hold.retry.all.open = { $quantity ->
+        [one] try { $count } again
+       *[other] try all { $count } again
+    }
+
+journal.window.health.work.hold.retry.all.body = { $quantity ->
+        [one] { $count } set-aside item will be tried again. if it still can't run, it stays set aside.
+       *[other] { $count } set-aside items will be tried again. any that still can't run stay set aside.
+    }
+
+journal.window.health.work.hold.retry.all.charge = your provider may charge for each one that runs.
+
+journal.window.health.work.hold.retry.all.confirm = { $quantity ->
+        [one] try { $count } again
+       *[other] try { $count } again
+    }
+
+journal.window.health.work.hold.retry.all.cancel = keep them set aside
+
+journal.window.health.work.hold.retry.all.progress = { $quantity ->
+        [one] checking { $done } of { $total }…
+       *[other] checking { $done } of { $total }…
+    }
+
+journal.window.health.work.hold.retry.all.result = { $total_quantity ->
+        [one] { $saved_quantity ->
+            [one] { $saved } of { $total } saved to try again.
+           *[other] { $saved } of { $total } saved to try again.
+        }
+       *[other] { $saved_quantity ->
+            [one] { $saved } of { $total } saved to try again.
+           *[other] { $saved } of { $total } saved to try again.
+        }
+    }
 
 journal.window.health.backlog.search.prune.guarded = { $quantity ->
         [one] { $gone } of { $indexed } indexed day isn't in your journal right now, and search is still holding its entries.

@@ -1,0 +1,39 @@
+{
+  "description": "Status view, set-aside work. Status line after try all finishes. saved is how many were saved to try again, total is how many were tried.",
+  "context": "Journal window. Status view, set-aside work. Status line after try all finishes. saved is how many were saved to try again, total is how many were tried.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "saved",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "total_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "saved_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "55f244cf865dff6ceb6c04d0d7b5d4ada757db3a80ec6530683635054183ef2c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "total_quantity",
+    "type": "cardinal"
+  }
+}

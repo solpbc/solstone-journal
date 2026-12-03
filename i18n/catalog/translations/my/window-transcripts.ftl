@@ -180,8 +180,6 @@ journal.window.health.backlog.search.review.integrity = ဂျာနယ် ပ�
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }အစောဆုံးရက်: { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = ခွဲခြမ်းစိတ်ဖြာမှု မှတ်တမ်း မရနိုင်ပါ
 
 journal.window.health.brain.check.again = ပြန်စစ်

@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Link on a set-aside day that opens the failed run behind it in Thinking.",
+  "context": "Journal window. Status view. Link on a set-aside day that opens the failed run behind it in Thinking.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aeb80e9f4666ff73a628fc9ebf934b9515ed869b804258482421a31ff8e5fdb7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

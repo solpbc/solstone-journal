@@ -1,0 +1,16 @@
+{
+  "description": "Status view, set-aside work. Button in the try-all confirmation that closes it without changing anything.",
+  "context": "Journal window. Status view, set-aside work. Button in the try-all confirmation that closes it without changing anything.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8ad012b5c5baff8453d2a86c70f2606bf28d51e591f0466b17d6065c3a09d124",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "description": "Status view, set-aside work. Status line while items are being saved to try again, one at a time. done is the item being saved, total is how many.",
+  "context": "Journal window. Status view, set-aside work. Status line while items are being saved to try again, one at a time. done is the item being saved, total is how many.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8c614460b1e5c3c882b7a562c3cd372c484561247456019f1c93875491e30324",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

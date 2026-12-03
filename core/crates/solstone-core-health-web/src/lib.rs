@@ -201,18 +201,23 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         let policy = solstone_core_system::work_policy::WorkPolicy::read(&root);
         let work_error = work.as_ref().err().cloned();
         let (retry_records, retry_errors) = solstone_core_system::work_retry::list(&root);
-        let (history_confirmed, confirmation_available, backfill_paused) = policy
-            .map(|p| {
-                (
-                    p.history_confirmed,
-                    matches!(
-                        p.lane,
-                        solstone_core_system::work_policy::ThinkingLane::OwnKeys
-                    ),
-                    p.backfill_paused,
-                )
-            })
-            .unwrap_or((false, false, false));
+        let (history_confirmed, confirmation_available, backfill_paused, thinking_available) =
+            policy
+                .map(|p| {
+                    (
+                        p.history_confirmed,
+                        matches!(
+                            p.lane,
+                            solstone_core_system::work_policy::ThinkingLane::OwnKeys
+                        ),
+                        p.backfill_paused,
+                        !matches!(
+                            p.lane,
+                            solstone_core_system::work_policy::ThinkingLane::Unavailable
+                        ),
+                    )
+                })
+                .unwrap_or((false, false, false, false));
         let work_ok = work.ok().flatten();
         let index_pending = search_index.index.pending as u64;
         let mut backfill_view =
@@ -253,6 +258,7 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
                 "retry_errors": retry_errors,
                 "history_confirmed": history_confirmed,
                 "confirmation_available": confirmation_available,
+                "thinking_available": thinking_available,
                 "backfill": backfill_view,
             },
             "backlog": {

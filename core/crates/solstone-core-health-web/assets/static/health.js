@@ -687,16 +687,29 @@
       line.textContent = data.scope ? window.JournalI18n.render('journal.window.health.backlog.verdict.scoped', [['scope', data.scope], ['verdict', data.verdict || '']]) : data.verdict || '';
       return;
     }
+    // The link leads to what is holding the work, chosen when it is clicked:
+    // the held-work list arrives over the status stream after this renders.
     const link = document.createElement('a');
     link.className = 'backlog-verdict-day';
-    link.href = `/app/transcripts/${encodeURIComponent(day)}`;
+    link.href = '#processingHolds';
+    link.addEventListener('click', goToWaitingWork);
     if (pending === 1 && stuckCount === 0) {
       line.textContent = '';
       link.textContent = window.JournalI18n.render('journal.window.health.backlog.catching.up.day', [['day', String(label.replace(/^(Today|Yesterday|Tomorrow)$/, (word) => word.toLowerCase()))]]);
       line.appendChild(link);
       return;
     }
-    line.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.health.backlog.verdict.with.link', [['verdict', data.verdict || ''], ['day', label]], {elements: { oldest_link: link }}));
+    line.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.health.backlog.verdict.with.waiting.link', [['verdict', data.verdict || '']], {elements: { waiting_link: link }}));
+  }
+
+  function goToWaitingWork(event) {
+    event?.preventDefault?.();
+    const held = document.getElementById('processingHolds');
+    if (held && !held.hidden) {
+      openHeldWork();
+      return;
+    }
+    document.getElementById('workProgress')?.scrollIntoView?.({ block: 'start' });
   }
 
   function renderBacklogState(backlogState, searchIndex) {
@@ -734,7 +747,8 @@
           ]);
           const link = document.createElement('a');
           link.className = 'backlog-verdict-day';
-          link.href = `/app/transcripts/${encodeURIComponent(oldestDay)}`;
+          // The failed activity runs are in Thinking, not on the day's timeline.
+          link.href = `/app/thinking/#runs/${encodeURIComponent(oldestDay)}`;
           link.textContent = text;
           unfinishedLine.replaceChildren(link);
           unfinishedLine.hidden = false;
@@ -1002,10 +1016,7 @@
       }
     };
     if (confirmBox && confirmBtn && cancelBtn) {
-      button.onclick = () => {
-        confirmBox.hidden = false;
-        cancelBtn.focus?.();
-      };
+      button.onclick = () => openAllowConfirm({ scroll: false });
       cancelBtn.onclick = () => {
         confirmBox.hidden = true;
         button.focus?.();
@@ -1013,6 +1024,22 @@
       confirmBtn.onclick = submitAllowOlder;
     } else {
       button.onclick = submitAllowOlder;
+    }
+  }
+
+  // Shows the allow-older-work confirm; never saves on its own. Without the
+  // confirm markup it only brings the button into view.
+  function openAllowConfirm({ scroll = true } = {}) {
+    const section = document.getElementById('workProgress');
+    if (!section) return;
+    if (scroll) section.scrollIntoView?.({ block: 'start' });
+    const confirmBox = section.querySelector('[data-work-allow-confirm]');
+    const cancelBtn = section.querySelector('[data-work-allow-cancel-btn]');
+    if (confirmBox && cancelBtn && section.querySelector('[data-work-allow-confirm-btn]')) {
+      confirmBox.hidden = false;
+      cancelBtn.focus?.();
+    } else {
+      section.querySelector('[data-work-allow]')?.focus?.();
     }
   }
 
@@ -2585,7 +2612,8 @@
     const days = new Set(holds.map(hold => hold.day));
     for (const row of state.legacyHolds || []) {
       if (!days.has(row.day)) holds.push({ key: 'day:' + row.day, day: row.day,
-        displayReason: row.reason, label: row.day, evidence: row });
+        displayReason: row.reason, talent: typeof row.talent === 'string' ? row.talent : '',
+        label: [row.day, row.talent && talentName(row.talent)].filter(Boolean).join(' · '), evidence: row });
     }
     const backfillError = state.work?.backfill?.consolidation_error;
     if (typeof backfillError === 'string' && backfillError.trim()) {
@@ -2602,7 +2630,15 @@
         evidence: { error: backfillError },
       });
     }
-    return [...new Map(holds.map(hold => [hold.key, hold])).values()];
+    // Work an owner can act on comes first; work no retry can help sits apart
+    // at the end, so the two never read as one list.
+    const rows = [...new Map(holds.map(hold => [hold.key, hold])).values()];
+    return [...rows.filter(hold => !unretryableHold(hold)), ...rows.filter(unretryableHold)];
+  }
+
+  function unretryableHold(hold) {
+    return hold.reason === 'corrupt_input' || hold.reason === 'no_audio_stream'
+      || hold.reason === 'backfill_consolidation_failed';
   }
 
   function heldReason(reason) {
@@ -2748,9 +2784,32 @@
         }
       } else {
         retry.hidden = false;
+        // A day held only for permission can still be run on its own; the one
+        // choice that lets all older work run sits beside it.
+        const allowOffered = hold.reason === 'spending_confirmation' && !hold.unit
+          && state.work?.confirmation_available === true && state.work?.history_confirmed !== true;
+        retry.textContent = window.JournalI18n.render(allowOffered
+          ? 'journal.window.health.backlog.action.process.now' : 'journal.window.health.visible.text.try.again');
         if (guidance) {
-          guidance.hidden = true;
-          guidance.replaceChildren();
+          const links = [];
+          if (hold.talent && typeof hold.day === 'string' && /^\d{8}$/.test(hold.day)) {
+            const link = document.createElement('a');
+            link.href = `/app/thinking/#runs/${encodeURIComponent(hold.day)}/${encodeURIComponent(hold.talent)}`;
+            link.textContent = window.JournalI18n.render('journal.window.health.work.hold.see.what.went.wrong');
+            links.push(link);
+          }
+          if (allowOffered) {
+            const link = document.createElement('a');
+            link.href = '#workProgress';
+            link.textContent = window.JournalI18n.render('journal.window.health.work.hold.allow.older.work');
+            link.addEventListener('click', (event) => {
+              event?.preventDefault?.();
+              openAllowConfirm();
+            });
+            links.push(link);
+          }
+          guidance.replaceChildren(...links);
+          guidance.hidden = links.length === 0;
         }
         retry.onclick = async () => {
           const feedback = row.querySelector('[data-retry-feedback]');
@@ -2769,13 +2828,113 @@
         };
       }
     }
+    renderRetryAll(section, holds);
     section.querySelector('[data-held-work-support]').hidden = holds.length === 0;
     if (!section.hidden && !heldWorkDeepLinkScrolled && window.location.hash === '#processingHolds') {
-      heldWorkDeepLinkScrolled = true;
-      const list = section.querySelector('[data-held-work-list]');
-      if (list) list.open = true;
-      requestAnimationFrame(() => section.scrollIntoView({ block: 'start' }));
+      openHeldWork();
     }
+  }
+
+  // "Try all" for set-aside retries. The set is the one the owner confirmed:
+  // it is captured when the confirm opens, and renders leave it alone until
+  // the loop has finished.
+  let retryAll = null;
+
+  function retryAllUnits(holds) {
+    return holds.filter(hold => hold.unit && !unretryableHold(hold)).map(hold => hold.unit);
+  }
+
+  function retryAllCount(id, count) {
+    return window.JournalI18n.render(id, [['count', String(count)], ['quantity', window.JournalI18n.cardinalQuantity(count)]]);
+  }
+
+  function renderRetryAll(section, holds) {
+    const block = section.querySelector('[data-held-retry-all]');
+    if (!block) return;
+    const open = block.querySelector('[data-held-retry-all-open]');
+    const confirm = block.querySelector('[data-held-retry-all-confirm]');
+    const confirmButton = block.querySelector('[data-held-retry-all-confirm-button]');
+    const cancel = block.querySelector('[data-held-retry-all-cancel]');
+    const result = section.querySelector('[data-held-retry-all-result]');
+    if (retryAll) return;
+    const units = retryAllUnits(setAsideHolds());
+    // A saved retry runs only when thinking is available.
+    block.hidden = units.length < 2 || state.work?.thinking_available !== true;
+    confirm.hidden = true;
+    if (block.hidden) return;
+    open.textContent = retryAllCount('journal.window.health.work.hold.retry.all.open', units.length);
+    open.disabled = false;
+    open.onclick = () => {
+      const chosen = retryAllUnits(setAsideHolds());
+      if (chosen.length < 2) return;
+      retryAll = { units: chosen, running: false };
+      result.hidden = true;
+      result.textContent = '';
+      const body = block.querySelector('[data-held-retry-all-body]');
+      body.textContent = [retryAllCount('journal.window.health.work.hold.retry.all.body', chosen.length),
+        state.work?.confirmation_available === true ? window.JournalI18n.render('journal.window.health.work.hold.retry.all.charge') : '']
+        .filter(Boolean).join(' ');
+      confirmButton.textContent = retryAllCount('journal.window.health.work.hold.retry.all.confirm', chosen.length);
+      confirmButton.disabled = false;
+      cancel.disabled = false;
+      confirm.hidden = false;
+      cancel.focus?.();
+    };
+    cancel.onclick = () => {
+      if (retryAll?.running) return;
+      retryAll = null;
+      confirm.hidden = true;
+      open.focus?.();
+      renderHeldWork();
+    };
+    confirmButton.onclick = async () => {
+      if (!retryAll || retryAll.running) return;
+      const units = retryAll.units;
+      retryAll.running = true;
+      open.disabled = true;
+      confirmButton.disabled = true;
+      cancel.disabled = true;
+      result.hidden = false;
+      let saved = 0;
+      for (const [index, unit] of units.entries()) {
+        result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
+          ['done', String(index + 1)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
+        let message = null;
+        try {
+          const response = await fetch('/app/health/api/retry-work', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ unit }) });
+          const answer = await response.json();
+          if (answer?.status === 'saved') saved += 1;
+          else message = typeof answer?.message === 'string' && answer.message
+            ? answer.message : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried');
+        } catch {
+          message = window.JournalI18n.render('journal.window.health.visible.text.the.retry.could.not.be.saved');
+        }
+        if (message !== null) {
+          // A unit not saved says why on its own row, when that row is shown.
+          const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.dataset.key === 'unit:' + unit);
+          const feedback = row?.querySelector('[data-retry-feedback]');
+          if (feedback) feedback.textContent = message;
+        }
+      }
+      result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
+        ['saved', String(saved)], ['total', String(units.length)],
+        ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
+      retryAll = null;
+      confirm.hidden = true;
+      result.focus?.();
+      try { await loadHealthState(); } catch { /* the next status event reloads */ }
+    };
+  }
+
+  // Opens the held-work list and brings it into view. Consumes the load-time
+  // deep link too, so a later render never scrolls the owner back here.
+  function openHeldWork() {
+    heldWorkDeepLinkScrolled = true;
+    const section = document.getElementById('processingHolds');
+    if (!section) return;
+    const list = section.querySelector('[data-held-work-list]');
+    if (list) list.open = true;
+    requestAnimationFrame(() => section.scrollIntoView({ block: 'start' }));
   }
 
   function selectIntegrityGlance(currentState) {

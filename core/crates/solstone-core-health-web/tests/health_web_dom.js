@@ -392,7 +392,7 @@ test('unfinished activities renders single day with template_one', async () => {
   const link = unfinishedLine.querySelector('a');
   assert.ok(link, 'link is rendered');
   assert.strictEqual(link.textContent, "an activity from Apr 3, 2026 couldn't finish processing →");
-  assert.strictEqual(link.getAttribute('href'), '/app/transcripts/20260403');
+  assert.strictEqual(link.getAttribute('href'), '/app/thinking/#runs/20260403');
 });
 
 test('unfinished activities with missing template renders nothing', async () => {
@@ -2890,6 +2890,180 @@ test('importer card renders open-import link instead of dead retry-import POST',
   assert.ok(source.includes('data-action", "open-import"') || source.includes("setAttribute('data-action', 'open-import')"), 'failed import card renders open-import link');
 });
 
+
+// The set-aside list with the real holds code, plus the verdict and the
+// allow-older-work confirm it leads to.
+function createSetAsideEnvironment(work = {}) {
+  const source = loadHealthSource();
+  const doc = new Document();
+  const section = doc.createElement('section'); section.id = 'processingHolds';
+  const notice = doc.createElement('p'); notice.setAttribute('data-held-work-notice', '');
+  const list = doc.createElement('details'); list.setAttribute('data-held-work-list', '');
+  const rows = doc.createElement('div'); rows.setAttribute('data-held-work-rows', '');
+  const support = doc.createElement('p'); support.setAttribute('data-held-work-support', '');
+  list.append(rows);
+  const retryAll = doc.createElement('div'); retryAll.setAttribute('data-held-retry-all', ''); retryAll.hidden = true;
+  const retryConfirm = doc.createElement('div'); retryConfirm.setAttribute('data-held-retry-all-confirm', ''); retryConfirm.hidden = true;
+  const retryBody = doc.createElement('p'); retryBody.setAttribute('data-held-retry-all-body', '');
+  const retryOpen = doc.createElement('button'); retryOpen.setAttribute('data-held-retry-all-open', '');
+  const retryGo = doc.createElement('button'); retryGo.setAttribute('data-held-retry-all-confirm-button', '');
+  const retryCancel = doc.createElement('button'); retryCancel.setAttribute('data-held-retry-all-cancel', '');
+  retryConfirm.append(retryBody, retryGo, retryCancel);
+  retryAll.append(retryOpen, retryConfirm);
+  const retryResult = doc.createElement('p'); retryResult.setAttribute('data-held-retry-all-result', ''); retryResult.hidden = true;
+  section.append(notice, list, retryAll, retryResult, support);
+  const progress = doc.createElement('section'); progress.id = 'workProgress';
+  for (const key of ['allow', 'allow-confirm', 'allow-confirm-btn', 'allow-cancel-btn']) {
+    const child = doc.createElement(key === 'allow-confirm' ? 'div' : 'button');
+    child.setAttribute('data-work-' + key, '');
+    if (key === 'allow-confirm') child.hidden = true;
+    progress.appendChild(child);
+  }
+  const verdictLine = doc.createElement('p');
+  doc.body.append(verdictLine, progress, section);
+  const fetches = [];
+  const reloads = [];
+  let respond = null;
+  const context = vm.createContext({
+    document: doc,
+    window: { location: { hash: '' } },
+    state: { work: { inventory: { as_of_ms: Date.now(), holds: [] }, retry_records: [], ...work },
+      legacyHolds: [], heldWorkSnapshot: null, heldWorkCurrent: true },
+    talentName: (name) => name,
+    scheduleName: (s) => s,
+    loadHealthState: async () => { reloads.push(fetches.length); },
+    requestAnimationFrame: (fn) => fn(),
+    fetch: async (route, options) => {
+      fetches.push({ route, body: options && JSON.parse(options.body) });
+      if (respond) return respond(route, options && JSON.parse(options.body), fetches.length);
+      return { ok: true, json: async () => ({}) };
+    },
+    Date, JSON, Array, Set, Map, Number, String, Math, encodeURIComponent, verdictLine,
+  });
+  loadHealthCatalog(context);
+  vm.runInContext(dateFormatSource, context);
+  vm.runInContext([
+    sourceBlock(source, 'function renderBacklogVerdict(', 'function renderBacklogState('),
+    sourceBlock(source, 'function openAllowConfirm(', 'function renderWorkBackfill('),
+    sourceBlock(source, 'function queuedWorkHolds(', 'function selectIntegrityGlance('),
+  ].join('\n'), context);
+  const render = () => vm.runInContext('renderHeldWork();', context);
+  const text = (id) => context.window.JournalI18n.render(id);
+  const click = (element) => element.dispatchEvent({ type: 'click', preventDefault() { this.defaultPrevented = true; } });
+  const retry = { block: retryAll, confirm: retryConfirm, body: retryBody, open: retryOpen, go: retryGo, cancel: retryCancel, result: retryResult };
+  const setRespond = (fn) => { respond = fn; };
+  return { doc, context, section, list, progress, verdictLine, fetches, reloads, setRespond, retry, render, text, click };
+}
+
+test('verdict link leads to the waiting work, chosen when clicked, and never scrolls back', async () => {
+  const env = createSetAsideEnvironment();
+  env.context.data = { verdict: '2 days are still catching up.', oldest_pending_day: '20261129', pending_days: 2 };
+  vm.runInContext('renderBacklogVerdict(verdictLine, data, 0)', env.context);
+  const link = env.verdictLine.querySelector('a');
+  assert.strictEqual(link.getAttribute('href'), '#processingHolds');
+  assert.ok(env.verdictLine.textContent.endsWith("see what's waiting →"), env.verdictLine.textContent);
+  assert.ok(!env.verdictLine.textContent.includes('oldest'), 'the link no longer names a day it does not open');
+
+  // Nothing held yet: the click goes to the work in progress.
+  env.render();
+  assert.strictEqual(env.section.hidden, true);
+  env.click(link);
+  assert.strictEqual(env.progress.scrolledIntoView, true);
+  assert.notStrictEqual(env.list.open, true);
+
+  // Held work arrives after the verdict rendered: the same link now opens it.
+  env.context.state.work.inventory.holds = [{ day: '20261129', reason: 'thinking_unavailable', count: 2 }];
+  env.render();
+  assert.strictEqual(env.section.hidden, false);
+  env.click(link);
+  assert.strictEqual(env.list.open, true);
+  assert.strictEqual(env.section.scrolledIntoView, true);
+
+  // The owner closes the list; a later status render leaves it closed and still.
+  env.list.open = false;
+  env.section.scrolledIntoView = false;
+  env.context.window.location.hash = '#processingHolds';
+  env.render();
+  assert.strictEqual(env.list.open, false);
+  assert.strictEqual(env.section.scrolledIntoView, false);
+
+  // One pending day follows the same rule.
+  env.context.data = { verdict: '1 day is still catching up.', oldest_pending_day: '20261129', pending_days: 1 };
+  vm.runInContext('renderBacklogVerdict(verdictLine, data, 0)', env.context);
+  const single = env.verdictLine.querySelector('a');
+  assert.strictEqual(single.getAttribute('href'), '#processingHolds');
+  env.click(single);
+  assert.strictEqual(env.list.open, true);
+});
+
+test('a stuck day names its failing step and links to that run', async () => {
+  const env = createSetAsideEnvironment();
+  env.context.state.legacyHolds = [{ day: '20261201', reason: 'a processing step keeps failing. try again', talent: 'entities:detection' }];
+  env.render();
+  const row = env.doc.querySelector('.held-work-row');
+  assert.ok(row.querySelector('p').textContent.includes('20261201 · entities:detection'));
+  const link = row.querySelector('[data-hold-guidance] a');
+  assert.strictEqual(link.getAttribute('href'), '/app/thinking/#runs/20261201/entities%3Adetection');
+  assert.strictEqual(link.textContent, env.text('journal.window.health.work.hold.see.what.went.wrong'));
+  assert.strictEqual(row.querySelector('[data-hold-guidance]').hidden, false);
+  env.context.state.legacyHolds = [{ day: '20261201', reason: 'a processing step keeps failing. try again' }];
+  env.render();
+  assert.strictEqual(row.querySelector('[data-hold-guidance] a'), null);
+  assert.strictEqual(row.querySelector('[data-hold-guidance]').hidden, true);
+});
+
+test('a day held for permission offers its own run and the one allow, which only opens the confirm', async () => {
+  const env = createSetAsideEnvironment({ confirmation_available: true, history_confirmed: false });
+  env.context.state.work.inventory.holds = [{ day: '20261104', reason: 'spending_confirmation', count: 3 }];
+  env.render();
+  const row = env.doc.querySelector('.held-work-row');
+  const button = row.querySelector('button');
+  assert.strictEqual(button.hidden, false);
+  assert.strictEqual(button.textContent, env.text('journal.window.health.backlog.action.process.now'));
+  const allow = row.querySelector('[data-hold-guidance] a');
+  assert.strictEqual(allow.getAttribute('href'), '#workProgress');
+  assert.strictEqual(allow.textContent, env.text('journal.window.health.work.hold.allow.older.work'));
+  env.click(allow);
+  assert.strictEqual(env.progress.querySelector('[data-work-allow-confirm]').hidden, false);
+  assert.strictEqual(env.progress.scrolledIntoView, true);
+  assert.deepStrictEqual(env.fetches, [], 'opening the confirm saves nothing');
+  await button.onclick();
+  assert.deepStrictEqual(env.fetches[0], { route: '/app/health/api/reprocess', body: { day: '20261104', flavor: 'process-now' } });
+
+  // Once older work is allowed, the same row is back to its ordinary action.
+  env.context.state.work.history_confirmed = true;
+  env.render();
+  assert.strictEqual(button.textContent, env.text('journal.window.health.visible.text.try.again'));
+  assert.strictEqual(row.querySelector('[data-hold-guidance] a'), null);
+});
+
+test('without the confirm markup the allow link never saves on its own', async () => {
+  const env = createSetAsideEnvironment({ confirmation_available: true, history_confirmed: false });
+  for (const key of ['allow-confirm', 'allow-confirm-btn', 'allow-cancel-btn']) {
+    env.progress.removeChild(env.progress.querySelector('[data-work-' + key + ']'));
+  }
+  env.context.state.work.inventory.holds = [{ day: '20261104', reason: 'spending_confirmation', count: 1 }];
+  env.render();
+  env.click(env.doc.querySelector('.held-work-row [data-hold-guidance] a'));
+  assert.deepStrictEqual(env.fetches, []);
+  assert.strictEqual(env.doc.activeElement, env.progress.querySelector('[data-work-allow]'));
+});
+
+test('work no retry can help is listed after the work an owner can act on', async () => {
+  const env = createSetAsideEnvironment();
+  env.context.state.work.inventory.holds = [
+    { retry_unit: 'u1', day: '20261120', reason: 'corrupt_input', count: 1 },
+    { retry_unit: 'u2', day: '20261121', reason: 'no_audio_stream', count: 1 },
+    { retry_unit: 'u3', day: '20261122', reason: 'analysis_failed', count: 1 },
+  ];
+  env.context.state.legacyHolds = [{ day: '20261123', reason: 'a processing step keeps failing. try again' }];
+  env.context.state.heldWorkSnapshot = { held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 }, observedAt: Date.now() };
+  env.render();
+  const keys = env.doc.querySelectorAll('.held-work-row').map((row) => row.dataset.key);
+  assert.strictEqual(keys[0], 'partition:daily', keys.join());
+  assert.deepStrictEqual(keys.slice(-4), ['unit:u3', 'day:20261123', 'unit:u1', 'unit:u2']);
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();
   console.log('DOM CASES: ' + cases + ' passed');
@@ -2898,4 +3072,117 @@ async function runAsyncCases() {
 runAsyncCases().catch((error) => {
   console.error(error.stack || error);
   process.exitCode = 1;
+});
+
+// "Try all": unit holds a retry can help, two of them at least.
+function retryAllWork(units, extra = []) {
+  return {
+    thinking_available: true,
+    inventory: { as_of_ms: Date.now(), holds: [
+      ...units.map((unit, i) => ({ day: '2026112' + i, segment: 'seg' + i, reason: 'analysis_failed', retry_unit: unit })),
+      ...extra,
+    ] },
+  };
+}
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const retryAllText = (env, id, count) => env.context.window.JournalI18n.render(id, [['count', String(count)], ['quantity', env.context.window.JournalI18n.cardinalQuantity(count)]]);
+
+test('try all is offered only for two or more retryable units while thinking is available', () => {
+  let env = createSetAsideEnvironment(retryAllWork([]));
+  env.context.state.legacyHolds = [{ day: '20261101', reason: 'a processing step keeps failing. try again' },
+    { day: '20261102', reason: 'a processing step keeps failing. try again' }];
+  env.render();
+  assert.strictEqual(env.retry.block.hidden, true, 'two day rows are not units');
+  env = createSetAsideEnvironment(retryAllWork(['u1']));
+  env.context.state.legacyHolds = [{ day: '20261101', reason: 'a processing step keeps failing. try again' }];
+  env.render();
+  assert.strictEqual(env.retry.block.hidden, true, 'one unit plus one day row');
+  env = createSetAsideEnvironment({ ...retryAllWork(['u1', 'u2']), thinking_available: false });
+  env.render();
+  assert.strictEqual(env.retry.block.hidden, true, 'a saved retry would never run');
+  env = createSetAsideEnvironment(retryAllWork(['u1', 'u2']));
+  env.render();
+  assert.strictEqual(env.retry.block.hidden, false);
+});
+
+test('try all counts only retryable units and asks before anything is sent', () => {
+  const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2'],
+    [{ day: '20261119', segment: 'bad', reason: 'corrupt_input', retry_unit: 'u-corrupt' }]));
+  env.context.state.legacyHolds = [{ day: '20261101', reason: 'a processing step keeps failing. try again' },
+    { day: '20261102', reason: 'a processing step keeps failing. try again' }];
+  env.render();
+  assert.strictEqual(env.retry.open.textContent, retryAllText(env, 'journal.window.health.work.hold.retry.all.open', 2));
+  env.retry.open.onclick();
+  assert.strictEqual(env.retry.confirm.hidden, false);
+  assert.strictEqual(env.retry.go.textContent, retryAllText(env, 'journal.window.health.work.hold.retry.all.confirm', 2));
+  assert.strictEqual(env.retry.body.textContent, retryAllText(env, 'journal.window.health.work.hold.retry.all.body', 2));
+  assert.strictEqual(env.fetches.length, 0);
+  env.retry.cancel.onclick();
+  assert.strictEqual(env.retry.confirm.hidden, true);
+  assert.strictEqual(env.fetches.length, 0);
+});
+
+test('try all names the provider charge on the owner\'s own keys', () => {
+  const env = createSetAsideEnvironment({ ...retryAllWork(['u1', 'u2']), confirmation_available: true });
+  env.render();
+  env.retry.open.onclick();
+  assert.ok(env.retry.body.textContent.endsWith(env.text('journal.window.health.work.hold.retry.all.charge')));
+});
+
+test('try all sends one unit at a time, counts only saved, and reloads once', async () => {
+  const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2', 'u3', 'u4']));
+  let release;
+  const first = new Promise(resolve => { release = resolve; });
+  env.setRespond(async (route, body, n) => {
+    if (n === 1) { await first; return { ok: true, json: async () => ({ status: 'saved' }) }; }
+    if (n === 2) return { ok: true, json: async () => ({ status: 'changed', message: 'that work has changed' }) };
+    if (n === 3) return { ok: false, status: 409, json: async () => ({ status: 'held', message: 'still held' }) };
+    throw new Error('offline');
+  });
+  env.render();
+  env.retry.open.onclick();
+  // Work that arrives while the confirm is open is not part of what was confirmed.
+  env.context.state.work.inventory.holds.push({ day: '20261130', segment: 'late', reason: 'analysis_failed', retry_unit: 'u5' });
+  env.retry.go.onclick();
+  env.retry.go.onclick();
+  await flush();
+  assert.strictEqual(env.fetches.length, 1, 'no second POST before the first answers');
+  assert.ok(env.retry.result.textContent.includes('1') && env.retry.result.hidden === false, 'progress shows while running');
+  // A status render mid-loop leaves the confirm and its buttons alone.
+  env.render();
+  assert.strictEqual(env.retry.confirm.hidden, false);
+  assert.strictEqual(env.retry.go.disabled, true);
+  assert.strictEqual(env.retry.cancel.disabled, true);
+  release();
+  for (let i = 0; i < 10; i += 1) await flush();
+  assert.deepStrictEqual(env.fetches.map(f => f.body.unit), ['u1', 'u2', 'u3', 'u4'], 'the confirmed set, each once');
+  assert.ok(env.fetches.every(f => f.route === '/app/health/api/retry-work'));
+  assert.deepStrictEqual(env.reloads, [4], 'one reload, after the last POST');
+  assert.strictEqual(env.retry.result.textContent, env.context.window.JournalI18n.render('journal.window.health.work.hold.retry.all.result',
+    [['saved', '1'], ['total', '4'], ['saved_quantity', env.context.window.JournalI18n.cardinalQuantity(1)], ['total_quantity', env.context.window.JournalI18n.cardinalQuantity(4)]]));
+  const row = (unit) => env.doc.querySelectorAll('.held-work-row').find(r => r.dataset.key === 'unit:' + unit);
+  assert.strictEqual(row('u2').querySelector('[data-retry-feedback]').textContent, 'that work has changed');
+  assert.strictEqual(row('u3').querySelector('[data-retry-feedback]').textContent, 'still held');
+  assert.strictEqual(env.retry.confirm.hidden, true);
+});
+
+test('the try-all receipt stays after the list shrinks', async () => {
+  const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2']));
+  env.setRespond(async () => ({ ok: true, json: async () => ({ status: 'saved' }) }));
+  env.render();
+  env.retry.open.onclick();
+  env.retry.go.onclick();
+  for (let i = 0; i < 10; i += 1) await flush();
+  env.context.state.work.inventory.holds = env.context.state.work.inventory.holds.slice(0, 1);
+  env.render();
+  assert.strictEqual(env.retry.block.hidden, true);
+  assert.strictEqual(env.retry.result.hidden, false);
+  assert.ok(env.retry.result.textContent.length > 0);
+});
+
+test('try all reaches units on later pages', () => {
+  const units = Array.from({ length: 31 }, (_, i) => 'u' + i);
+  const env = createSetAsideEnvironment(retryAllWork(units));
+  env.render();
+  assert.strictEqual(env.retry.open.textContent, retryAllText(env, 'journal.window.health.work.hold.retry.all.open', 31));
 });

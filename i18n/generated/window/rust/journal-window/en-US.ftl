@@ -8826,7 +8826,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e7365617263682e72657
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e73636f706564 = { $scope }: { $verdict }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e6c696e6b = { $verdict } { $oldest_link_start }oldest: { $day } →{ $oldest_link_end }
+m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b = { $verdict } { $waiting_link_start }see what's waiting →{ $waiting_link_end }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e627261696e2e627261696e2e7265636f72642e756e617661696c61626c65 = brain record unavailable
 
@@ -10278,6 +10278,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e62616e642e7265636f7264696
    *[other] { $count } waiting for segments
 }
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b = allow older work →
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564 = some updates couldn't finish.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6c6162656c = older history entities
@@ -10294,6 +10296,43 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e726561736f6e2e6
     [one] { $item } · { $count } item: { $reason }
    *[other] { $item } · { $count } items: { $reason }
 }
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479 = { $i18nCategory ->
+    [one] { $count } set-aside item will be tried again. if it still can't run, it stays set aside.
+   *[other] { $count } set-aside items will be tried again. any that still can't run stay set aside.
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c = keep them set aside
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765 = your provider may charge for each one that runs.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d = { $i18nCategory ->
+    [one] try { $count } again
+   *[other] try { $count } again
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e = { $i18nCategory ->
+    [one] try { $count } again
+   *[other] try all { $count } again
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373 = { $i18nCategory ->
+    [one] checking { $done } of { $total }…
+   *[other] checking { $done } of { $total }…
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74 = { $i18nCategory ->
+    [one] { $i18nCategory-saved_quantity ->
+        [one] { $saved } of { $total } saved to try again.
+       *[other] { $saved } of { $total } saved to try again.
+    }
+   *[other] { $i18nCategory-saved_quantity ->
+        [one] { $saved } of { $total } saved to try again.
+       *[other] { $saved } of { $total } saved to try again.
+    }
+}
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67 = see what went wrong →
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7374616c65 = set-aside work was last checked { $checked_at }. checking its status again.
 

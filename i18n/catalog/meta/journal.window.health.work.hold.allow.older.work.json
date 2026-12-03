@@ -1,0 +1,16 @@
+{
+  "description": "Status view. Link on a day waiting for permission that opens the allow older work confirmation.",
+  "context": "Journal window. Status view. Link on a day waiting for permission that opens the allow older work confirmation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4124d4f45b87cc6201604370c9ae21d30602a7b33e61221bc1bc5bad191b0832",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

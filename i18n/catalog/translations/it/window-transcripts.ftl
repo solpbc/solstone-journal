@@ -166,8 +166,6 @@ journal.window.health.backlog.scope = giorni recenti
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }giorno meno recente: { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = registro del ragionamento non disponibile
 
 journal.window.health.brain.check.again = controlla di nuovo

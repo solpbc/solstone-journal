@@ -14,6 +14,39 @@ pub fn backlog_day_reason_copy_in(day: &Map<String, Value>, locale: &str) -> Str
     text(locale, backlog_day_reason_id(day))
 }
 
+/// The talent behind a backlog day's reason sentence, when that sentence comes
+/// from a failed unit's code. Chosen as the reason unit is chosen (the least
+/// failed unit carrying the code), so the sentence and the run it points at
+/// describe the same work. Repair, media and catch-up reasons name no talent.
+pub fn backlog_day_reason_talent(day: &Map<String, Value>) -> Option<String> {
+    let code = day
+        .get("reason_code")
+        .and_then(Value::as_str)
+        .filter(|code| !code.is_empty())?;
+    if day_reason_marker(day) != Some(code) {
+        return None;
+    }
+    let field = |unit: &Map<String, Value>, key: &str| {
+        unit.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned()
+    };
+    day.get("why")
+        .and_then(Value::as_array)?
+        .iter()
+        .filter_map(Value::as_object)
+        .filter(|unit| {
+            unit.get("why").and_then(Value::as_str) == Some("failed")
+                && unit.get("reason_code").and_then(Value::as_str) == Some(code)
+                && !field(unit, "name").is_empty()
+        })
+        .min_by_key(|unit| {
+            ["mode", "name", "facet", "stream", "segment"].map(|key| field(unit, key))
+        })
+        .map(|unit| field(unit, "name"))
+}
+
 fn backlog_day_reason_id(day: &Map<String, Value>) -> &'static str {
     let marker = day_reason_marker(day);
     match marker {
@@ -159,7 +192,7 @@ fn category(reason: Option<&str>) -> &'static str {
 
 #[cfg(test)]
 mod tests {
-    use super::{category, day_reason_marker};
+    use super::{backlog_day_reason_talent, category, day_reason_marker};
     use serde_json::json;
 
     #[test]
@@ -214,5 +247,61 @@ mod tests {
             "runtime"
         );
         assert_eq!(category(Some("unknown")), "generic");
+    }
+
+    fn talent(day: serde_json::Value) -> Option<String> {
+        backlog_day_reason_talent(day.as_object().unwrap())
+    }
+
+    #[test]
+    fn reason_talent_is_the_unit_behind_the_reason_sentence() {
+        let failed = |mode: &str, name: &str, code: &str| json!({"mode": mode, "name": name, "why": "failed", "reason_code": code, "stuck": true});
+        // A complete day stuck on its daily write-up carries no `reason`.
+        assert_eq!(
+            talent(
+                json!({"reason": null, "state": "stuck", "reason_code": "incomplete_json_length",
+                "why": [failed("daily", "morning_briefing", "incomplete_json_length")]})
+            ),
+            Some("morning_briefing".to_owned())
+        );
+        // Units sharing the code: the least one, not the first listed.
+        assert_eq!(
+            talent(
+                json!({"reason": "failing_step", "reason_code": "provider_unavailable",
+                "why": [failed("segment", "screen", "provider_unavailable"),
+                        failed("activity", "story", "provider_unavailable")]})
+            ),
+            Some("story".to_owned())
+        );
+        // A unit failing with another code is not the one the sentence names.
+        assert_eq!(
+            talent(json!({"reason": "failing_step", "reason_code": "no_output",
+                "why": [failed("activity", "story", "provider_unavailable"),
+                        failed("daily", "morning_briefing", "no_output")]})),
+            Some("morning_briefing".to_owned())
+        );
+    }
+
+    #[test]
+    fn reason_talent_is_absent_when_the_sentence_is_not_a_units_code() {
+        let unit = json!({"mode": "daily", "name": "morning_briefing", "why": "failed",
+            "reason_code": "provider_unavailable", "stuck": true});
+        for day in [
+            json!({"reason": "corrupt_raw", "reason_code": "provider_unavailable", "why": [unit.clone(),
+                {"mode": "segment", "name": "audio", "why": "corrupt_raw", "stuck": true}]}),
+            json!({"reason": "catchup_backoff", "reason_code": "provider_unavailable", "why": [unit.clone()]}),
+            json!({"reason": "failing_step", "reason_code": "provider_unavailable",
+                "segment_repair_status": "stuck", "why": [unit.clone()]}),
+            json!({"reason": "failing_step", "reason_code": "provider_unavailable",
+                "segment_repair_status": "unknown", "why": [unit.clone()]}),
+            json!({"reason": "failing_step", "reason_code": "no_output", "why": [unit.clone()]}),
+            json!({"reason": "failing_step", "reason_code": "provider_unavailable",
+                "why": [{"mode": "daily", "name": "morning_briefing", "why": "pending",
+                    "reason_code": "provider_unavailable"}]}),
+            json!({"reason": "failing_step", "reason_code": "provider_unavailable", "why": []}),
+            json!({"reason": "failing_step", "why": [unit.clone()]}),
+        ] {
+            assert_eq!(talent(day.clone()), None, "{day}");
+        }
     }
 }

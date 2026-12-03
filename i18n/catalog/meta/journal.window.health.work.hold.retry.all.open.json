@@ -1,0 +1,30 @@
+{
+  "description": "Status view, set-aside work. Button that opens a confirmation to try every retryable set-aside item again. count is how many.",
+  "context": "Journal window. Status view, set-aside work. Button that opens a confirmation to try every retryable set-aside item again. count is how many.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "20efd3e63353698373eba1b515bc47525b2484a58a07ffa29731367ad5b45e05",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

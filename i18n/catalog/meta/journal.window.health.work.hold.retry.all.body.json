@@ -1,0 +1,30 @@
+{
+  "description": "Status view, set-aside work. Confirmation text before trying every retryable set-aside item again. count is how many.",
+  "context": "Journal window. Status view, set-aside work. Confirmation text before trying every retryable set-aside item again. count is how many.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cf59beb46b9171830b3786a1218f98a43451a30b696014015a64a512856247df",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -26,24 +26,33 @@ fn corpus() -> Value {
 #[cfg(feature = "full-tests")]
 #[tokio::test(flavor = "current_thread")]
 async fn history_confirmation_is_offered_only_for_the_owners_provider() {
-    for (providers, services, available) in [
-        (json!({"active":{"provider":"local"}}), json!({}), false),
+    for (providers, services, available, thinking) in [
+        (
+            json!({"active":{"provider":"local"}}),
+            json!({}),
+            false,
+            true,
+        ),
         (
             json!({"active":{"provider":"openai","model":"model"}}),
             json!({}),
+            true,
             true,
         ),
         (
             json!({"active":{"provider":"local"},"local":{"endpoint_url":"https://example.test","served_model_id":"model"}}),
             json!({}),
             true,
+            true,
         ),
         (
             json!({"active":{"provider":"local"},"local":{"endpoint_url":"https://example.test/v1","served_model_id":"model","credential":"test"}}),
             json!({"confidential":{"endpoint_url":"https://example.test","served_model_id":"model","credential_fingerprint_sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}}),
             false,
+            true,
         ),
-        (json!({}), json!({}), false),
+        // No thinking chosen: a saved retry would never run.
+        (json!({}), json!({}), false, false),
     ] {
         let root = crate::test_support::root();
         std::fs::write(
@@ -71,6 +80,7 @@ async fn history_confirmation_is_offered_only_for_the_owners_provider() {
                 .unwrap();
         assert_eq!(body["work"]["confirmation_available"], available);
         assert_eq!(body["work"]["history_confirmed"], false);
+        assert_eq!(body["work"]["thinking_available"], thinking);
     }
 }
 

@@ -2018,6 +2018,17 @@ h2.card-title {
     <details data-held-work-list><summary>{{journal.window.health.disclosure.label.review.items.on.hold}}</summary>
     <div data-held-work-rows></div>
     <nav data-held-work-pages aria-label="{{journal.window.health.accessible.name.set.aside.work.pages}}" hidden><button type="button" data-held-previous>{{journal.window.health.button.label.previous}}</button> <span></span> <button type="button" data-held-next>{{journal.window.health.button.label.next}}</button></nav></details>
+    <div class="held-retry-all" data-held-retry-all hidden>
+      <button type="button" class="action-btn" data-held-retry-all-open></button>
+      <div class="work-allow-confirm" data-held-retry-all-confirm hidden>
+        <p class="work-allow-confirm-body" data-held-retry-all-body></p>
+        <div class="work-allow-confirm-actions">
+          <button type="button" class="action-btn" data-held-retry-all-confirm-button></button>
+          <button type="button" class="action-btn" data-held-retry-all-cancel>{{journal.window.health.work.hold.retry.all.cancel}}</button>
+        </div>
+      </div>
+    </div>
+    <p data-held-retry-all-result role="status" tabindex="-1" hidden></p>
     <p data-held-work-support><a href="https://support.solstone.app/">{{journal.window.health.link.label.get.help}}</a></p>
   </section>
 
@@ -2035,6 +2046,9 @@ h2.card-title {
     .work-allow-confirm-title { margin: 0 0 0.35rem; font-weight: 700; color: var(--ink); }
     .work-allow-confirm-body { margin: 0 0 0.75rem; font-size: 0.92em; line-height: 1.48; color: var(--ink-soft); }
     .work-allow-confirm-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .held-retry-all { margin: 0.75rem 0; }
+    .held-retry-all[hidden], [data-held-retry-all-result][hidden] { display: none; }
+    .held-retry-all .action-btn { min-height: 44px; }
     @media (prefers-reduced-motion: reduce) { .work-backfill-fill { transition: none; } }
     .backup-health-card dl { margin: 1rem 0; }
     .backup-health-card dl > div { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 0.5rem 1rem; padding: 0.4rem 0; }

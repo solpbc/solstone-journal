@@ -1,0 +1,29 @@
+{
+  "description": "Backlog headline with a link to the work that is waiting. verdict is a complete status. Keep the markers around the link.",
+  "context": "Journal window. Backlog headline with a link to the work that is waiting. verdict is a complete status. Keep the markers around the link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "verdict",
+      "type": "string"
+    },
+    {
+      "name": "waiting_link_start",
+      "type": "string"
+    },
+    {
+      "name": "waiting_link_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ec1f113009dff0c43807633f071dda8769ab30c63c7d16a282f4a25da278d4cf",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

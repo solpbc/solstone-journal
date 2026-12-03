@@ -599,16 +599,9 @@ fn backlog_issues(source: &BacklogSource, now: Timestamp, locale: &str) -> Vec<V
         .unwrap_or(0)
         > 0
     {
-        let text = backlog
-            .get("days")
-            .and_then(Value::as_array)
-            .and_then(|rows| rows.first())
-            .and_then(|row| row.get("reason"))
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|text| !text.is_empty())
-            .map(str::to_owned)
-            .unwrap_or_else(|| text(locale, "journal.window.home.health.backlog.day.needs.help"));
+        // A day's `reason` is an internal code, never owner text. The status
+        // page this links to says why the day needs a hand, beside its action.
+        let text = text(locale, "journal.window.home.health.backlog.day.needs.help");
         issues.push(json!({"text":text,"severity":"red","href":"/app/health"}));
     }
     issues
@@ -815,6 +808,31 @@ mod tests {
 
     use super::*;
     use crate::model::{BacklogSource, BacklogValidity};
+
+    #[test]
+    fn stuck_day_issue_never_shows_a_days_internal_reason_code() {
+        let n = now();
+        let backlog = json!({"stuck_days":1,"days":[
+            {"day":"20261202","state":"pending","reason":"failing_step"},
+            {"day":"20261201","state":"stuck","reason":"failing_step","reason_code":"provider_request_rejected"}
+        ]});
+        let issues = backlog_issues(
+            &BacklogSource {
+                backlog: Some(backlog.as_object().unwrap().clone()),
+                validity: BacklogValidity::Valid,
+                generated_at: Some(solstone_core_time::utc_rfc3339(n)),
+                saved_lane: None,
+            },
+            n,
+            "en-US",
+        );
+        assert_eq!(issues.len(), 1);
+        assert_eq!(
+            issues[0]["text"],
+            text("en-US", "journal.window.home.health.backlog.day.needs.help")
+        );
+        assert_eq!(issues[0]["href"], "/app/health");
+    }
 
     #[test]
     fn future_generated_at_skew_handling() {

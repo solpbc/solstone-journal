@@ -184,8 +184,6 @@ journal.window.health.backlog.search.review.integrity = vérifier dans la sectio
 
 journal.window.health.backlog.verdict.scoped = { $scope } : { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }le plus ancien : { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = fiche de la réflexion indisponible
 
 journal.window.health.brain.check.again = vérifier de nouveau

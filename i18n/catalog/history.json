@@ -71294,6 +71294,40 @@
       "selector": null
     },
     {
+      "id": "journal.window.health.backlog.verdict.with.waiting.link",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e766572646963742e776974682e77616974696e672e6c696e6b",
+      "namespace": "journal.window.health.backlog.verdict.with.waiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "verdict",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "waiting_link_start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "waiting_link_end",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.health.brain.brain.record.unavailable",
       "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e627261696e2e627261696e2e7265636f72642e756e617661696c61626c65",
       "namespace": "journal.window.health.brain.brain.record",
@@ -83366,6 +83400,18 @@
       }
     },
     {
+      "id": "journal.window.health.work.hold.allow.older.work",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e616c6c6f772e6f6c6465722e776f726b",
+      "namespace": "journal.window.health.work.hold.allow.older",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.health.work.hold.backfill.consolidation.failed",
       "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e6261636b66696c6c2e636f6e736f6c69646174696f6e2e6661696c6564",
       "namespace": "journal.window.health.work.hold.backfill.consolidation",
@@ -83512,6 +83558,223 @@
         "enum_values": [],
         "enum_default": null
       }
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e626f6479",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.cancel",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e63616e63656c",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.charge",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636861726765",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e636f6e6669726d",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.open",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e6f70656e",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.progress",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e70726f6772657373",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.health.work.hold.retry.all.result",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e72657472792e616c6c2e726573756c74",
+      "namespace": "journal.window.health.work.hold.retry.all",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "saved",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "saved_quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "total_quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.health.work.hold.see.what.went.wrong",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7365652e776861742e77656e742e77726f6e67",
+      "namespace": "journal.window.health.work.hold.see.what.went",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
     },
     {
       "id": "journal.window.health.work.hold.stale",

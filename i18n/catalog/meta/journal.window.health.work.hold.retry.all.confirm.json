@@ -1,0 +1,30 @@
+{
+  "description": "Status view, set-aside work. Button in the confirmation that tries every listed item again. count is how many.",
+  "context": "Journal window. Status view, set-aside work. Button in the confirmation that tries every listed item again. count is how many.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "1f832761e4a205fa5e1addb12f48092299d7f425c24798cc425944bc14e8ac52",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

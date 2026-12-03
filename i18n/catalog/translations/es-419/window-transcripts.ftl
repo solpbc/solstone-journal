@@ -9,8 +9,6 @@ journal.window.health.backlog.media.segments =
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }el más antiguo: { $day } →{ $oldest_link_end }
-
 journal.window.health.capture.audio.sounds =
     { $quantity ->
         [one] 1 sonido detectado

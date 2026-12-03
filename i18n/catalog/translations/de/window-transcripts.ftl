@@ -183,8 +183,6 @@ journal.window.health.backlog.search.review.integrity = unter Journalintegrität
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }ältester Tag: { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = Datensatz zum Denken nicht verfügbar
 
 journal.window.health.brain.check.again = erneut prüfen

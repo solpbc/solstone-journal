@@ -165,8 +165,6 @@ journal.window.health.backlog.scope = ఇటీవలి రోజులు
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }అన్నిటికంటే పాతది: { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = ఆలోచన నమోదు అందుబాటులో లేదు
 
 journal.window.health.brain.check.again = మళ్ళీ సరిచూడండి

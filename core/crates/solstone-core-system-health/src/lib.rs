@@ -62,7 +62,9 @@ mod types;
 mod vocabulary;
 
 pub use backlog::{daily_failure_capped, read_backlog_view, read_backlog_view_with_roots};
-pub use backlog_copy::{backlog_day_reason_copy, backlog_day_reason_copy_in};
+pub use backlog_copy::{
+    backlog_day_reason_copy, backlog_day_reason_copy_in, backlog_day_reason_talent,
+};
 pub use catchup_state::{
     read_backoff_summary, read_daily_catchup_finished, read_segment_repair_attempted,
     read_segment_repair_summary,

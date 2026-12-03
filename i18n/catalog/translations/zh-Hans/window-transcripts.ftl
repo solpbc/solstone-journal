@@ -180,8 +180,6 @@ journal.window.health.backlog.search.review.integrity = 到 journal 完整性里
 
 journal.window.health.backlog.verdict.scoped = { $scope }：{ $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }最早：{ $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = brain 记录不可用
 
 journal.window.health.brain.check.again = 再次检查

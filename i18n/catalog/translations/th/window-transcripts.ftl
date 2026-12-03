@@ -180,8 +180,6 @@ journal.window.health.backlog.search.review.integrity = ตรวจทานใ
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.link = { $verdict } { $oldest_link_start }เก่าสุด: { $day } →{ $oldest_link_end }
-
 journal.window.health.brain.brain.record.unavailable = ไม่มีข้อมูลการทำงานของสมอง
 
 journal.window.health.brain.check.again = ตรวจสอบอีกครั้ง
