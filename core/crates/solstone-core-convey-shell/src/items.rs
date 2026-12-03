@@ -3772,13 +3772,15 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         fs::create_dir_all(root.join("config")).unwrap();
-        // Owner zone America/Denver (UTC-7 in Dec): 2026-12-02T03:00:00Z is still 2026-12-01 local!
+        // Owner zone Pacific/Honolulu (UTC-10): 2026-12-02T08:00:00Z is still
+        // 2026-12-01 there, while UTC and the Americas from Denver east are
+        // already on the 2nd, so a host zone in place of the owner's shows.
         fs::write(
             root.join("config/journal.json"),
-            r#"{"timezone":"America/Denver"}"#,
+            r#"{"identity":{"timezone":"Pacific/Honolulu"}}"#,
         )
         .unwrap();
-        let fixed_now: jiff::Timestamp = "2026-12-02T03:00:00Z".parse().unwrap();
+        let fixed_now: jiff::Timestamp = "2026-12-02T08:00:00Z".parse().unwrap();
 
         // (a) Live-named segment with sibling .removing_ staged marker.
         let staged = root.join("chronicle/20261201/import.document/100000_300");
@@ -3813,7 +3815,7 @@ mod tests {
         fs::write(priv_dir.join("visible.jpg"), b"\xff\xd8\xff\xe0priv").unwrap();
         // Private still has library_photo.jpg without completed description/visibility marker.
 
-        // (d) Future day in owner_zone (20261202 is tomorrow in America/Denver even though UTC is Dec 2).
+        // (d) Future day in owner_zone (20261202 is tomorrow in Honolulu even though UTC is Dec 2).
         let future = root.join("chronicle/20261202/import.document/090000_300");
         fs::create_dir_all(&future).unwrap();
         fs::write(future.join(DOCUMENT_TRANSCRIPT_FILE), "# Future\n\nBody\n").unwrap();

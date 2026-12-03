@@ -855,7 +855,7 @@ asyncCase('early: an adopted read belongs to the mount that used it', async () =
 });
 
 // The page's own head script, against a table like the one the build writes.
-function runHead({ pathname, search = '', hash = '', table }) {
+function runHead({ pathname, search = '', hash = '', table, covered = false }) {
   const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
   const script = page.match(/<script>\s*\/\/ The journal's front door[\s\S]*?<\/script>/)[0]
     .replace(/^<script>/, '').replace(/<\/script>$/, '')
@@ -876,7 +876,7 @@ function runHead({ pathname, search = '', hash = '', table }) {
   const context = {
     window,
     document: {
-      documentElement: { lang: 'en' },
+      documentElement: { lang: 'en', hasAttribute: (name) => covered && name === 'data-dashboard-covered' },
       createElement: () => ({}),
       head: { appendChild: (link) => links.push(link) },
     },
@@ -933,6 +933,21 @@ asyncCase('head: a query or a hash leaves the reads to the view; the code still 
 asyncCase('head: a route without a declaration, or an unknown view, starts no reads', async () => {
   assert.deepStrictEqual(runHead({ pathname: '/app/home/week/2026-W31/', table: HEAD_TABLE }).asked, [...SHELL_READS, '/app/home/workspace']);
   assert.deepStrictEqual(runHead({ pathname: '/app/constructor/', table: HEAD_TABLE }).asked, SHELL_READS);
+});
+
+asyncCase('head: a page under the dashboard lock asks for nothing until it is unlocked', async () => {
+  const { asked, links, window } = runHead({ pathname: '/', table: HEAD_TABLE, covered: true });
+  assert.deepStrictEqual(asked, []);
+  assert.deepStrictEqual(links, []);
+  window.solDeferredDashboardEntry();
+  assert.deepStrictEqual(asked, [...SHELL_READS, '/app/home/workspace', '/app/home/api/pulse', '/app/home/api/briefing']);
+  assert.deepStrictEqual(links.map((link) => [link.href, link.as]), [['/h/home.js', 'script'], ['/h/home.css', 'style']]);
+});
+
+asyncCase('head: an uncovered page leaves no entry waiting for the lock', async () => {
+  const { asked, window } = runHead({ pathname: '/', table: HEAD_TABLE });
+  assert.strictEqual(window.solDeferredDashboardEntry, undefined);
+  assert.deepStrictEqual(asked, [...SHELL_READS, '/app/home/workspace', '/app/home/api/pulse', '/app/home/api/briefing']);
 });
 
 function mountPage() {
