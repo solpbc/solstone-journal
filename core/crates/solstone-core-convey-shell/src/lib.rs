@@ -3703,7 +3703,7 @@ mod bounded_stop_tests {
     #[cfg(feature = "host")]
     use std::net::{IpAddr, Ipv4Addr, TcpStream};
     #[cfg(feature = "host")]
-    use std::sync::{Arc, Condvar, Mutex};
+    use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
     #[cfg(feature = "host")]
     use std::time::{Duration, Instant};
 
@@ -3730,18 +3730,28 @@ mod bounded_stop_tests {
             })
         }
 
+        // A failed wait panics while holding this lock. Recovering from the
+        // poison lets the drop guard still release the wedged workers, so the
+        // test fails on its own instead of aborting the whole test binary.
+        fn lock(&self) -> MutexGuard<'_, (usize, bool)> {
+            self.state.lock().unwrap_or_else(PoisonError::into_inner)
+        }
+
         fn enter_and_block(&self) {
-            let mut guard = self.state.lock().expect("wedge lock");
+            let mut guard = self.lock();
             guard.0 += 1;
             self.cvar.notify_all();
             while guard.1 {
-                guard = self.cvar.wait(guard).expect("wedge wait");
+                guard = self
+                    .cvar
+                    .wait(guard)
+                    .unwrap_or_else(PoisonError::into_inner);
             }
         }
 
         fn wait_entered(&self, count: usize, timeout: Duration) {
             let deadline = Instant::now() + timeout;
-            let mut guard = self.state.lock().expect("wedge lock");
+            let mut guard = self.lock();
             while guard.0 < count {
                 let remaining = deadline.saturating_duration_since(Instant::now());
                 assert!(
@@ -3752,13 +3762,13 @@ mod bounded_stop_tests {
                 let (next, _) = self
                     .cvar
                     .wait_timeout(guard, remaining)
-                    .expect("wedge wait_timeout");
+                    .unwrap_or_else(PoisonError::into_inner);
                 guard = next;
             }
         }
 
         fn release(&self) {
-            let mut guard = self.state.lock().expect("wedge lock");
+            let mut guard = self.lock();
             guard.1 = false;
             self.cvar.notify_all();
         }
@@ -3832,22 +3842,28 @@ mod bounded_stop_tests {
             .expect("bind");
         let addr = handle.addr();
 
-        let clients: Vec<_> = (0..2)
-            .map(|_| {
-                std::thread::spawn(move || {
-                    if let Ok(mut stream) = TcpStream::connect(addr) {
-                        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-                        let _ = stream.write_all(
-                            b"GET /wedge HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
-                        );
-                        let _ = stream.flush();
-                        let mut sink = [0u8; 16];
-                        let _ = stream.read(&mut sink);
-                    }
-                })
-            })
-            .collect();
-
+        // Wedge one worker with a request and the other with a task spawned
+        // from this thread. The worker that takes the request is the one
+        // polling the I/O driver, and once it blocks nothing polls the driver
+        // again, so a second request might never be accepted. A spawn from
+        // outside the runtime wakes the idle worker directly.
+        let client = std::thread::spawn(move || {
+            if let Ok(mut stream) = TcpStream::connect(addr) {
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                let _ = stream.write_all(
+                    b"GET /wedge HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+                );
+                let _ = stream.flush();
+                let mut sink = [0u8; 16];
+                let _ = stream.read(&mut sink);
+            }
+        });
+        gate.wait_entered(1, Duration::from_secs(5));
+        {
+            let _entered = runtime.enter();
+            let task_gate = Arc::clone(&gate);
+            drop(tokio::spawn(async move { task_gate.enter_and_block() }));
+        }
         gate.wait_entered(2, Duration::from_secs(5));
 
         // Prove the dedicated stop runtime's timer driver still advances while
@@ -3861,9 +3877,7 @@ mod bounded_stop_tests {
         let elapsed = started.elapsed();
 
         drop(release_guard);
-        for client in clients {
-            let _ = client.join();
-        }
+        let _ = client.join();
 
         assert!(
             elapsed >= Duration::from_millis(200),
