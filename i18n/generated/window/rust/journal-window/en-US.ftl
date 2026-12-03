@@ -1866,13 +1866,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e64657374696e6174696
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] this erases your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
-   *[other] this erases your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
+    [one] this deletes your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
+   *[other] this deletes your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f6e73656e742e74656172646f776e2e686f737465642e6261636b75702e6f6e6c792e64617973 = { $i18nCategory ->
-    [one] this erases your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. erasing this backup here changes nothing in the services portal.
-   *[other] this erases your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. erasing this backup here changes nothing in the services portal.
+    [one] this deletes your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. deleting this backup here changes nothing in the services portal.
+   *[other] this deletes your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. deleting this backup here changes nothing in the services portal.
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e6261636b75702e6e6f77 = back up now
@@ -1917,7 +1917,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e7374617274 = get started
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e74656172646f776e = turn off and erase backup
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e74656172646f776e = turn off and delete backup
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e7472792e616761696e = try again
 
@@ -2059,9 +2059,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6b65792e736176652e6b6579 
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6b65792e74686566742e686f6e65737479 = anyone with your recovery key can read everything in your backup. store it like a master password.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e64657374727563746976652e616374696f6e = turn off and erase backup
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e64657374727563746976652e616374696f6e = turn off and delete backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e64657374727563746976652e63617074696f6e = this erases your encrypted backup and stops new backups. your journal stays untouched.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e64657374727563746976652e63617074696f6e = this deletes your encrypted backup and stops new backups. your journal stays untouched.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e63617074696f6e = stops backups, spot-checks, cleanup and media offload until you resume. your backup, keys and history stay as they are.
 
@@ -2125,21 +2125,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e63616e63656c2e616374696f6e = keep backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e = erase backup
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e = delete backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e2e616e79776179 = erase backup anyway
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e616374696f6e2e616e79776179 = delete backup anyway
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = type erase to confirm
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = type delete to confirm
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. if any do, erasing this backup erases them for good. erasing this backup here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. if any do, deleting this backup deletes them for good. deleting this backup here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = this erases your encrypted backup for good and stops new backups. your journal stays untouched. erasing this backup here changes nothing in the services portal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. if any do, erasing this backup erases them for good.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = your journal couldn't check whether any older originals exist only in this backup. if any do, deleting this backup deletes them for good.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = this erases your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e686f737465642e646f6e65 = backup is off and erased. manage encrypted backup in the services portal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e686f737465642e646f6e65 = backup is off and deleted. manage encrypted backup in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e726573746f72652e66697273742e616374696f6e = restore older originals first
 

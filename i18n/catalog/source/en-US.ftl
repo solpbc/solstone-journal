@@ -466,13 +466,13 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-        [one] this erases your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
-       *[other] this erases your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
+        [one] this deletes your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
+       *[other] this deletes your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-        [one] this erases your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. erasing this backup here changes nothing in the services portal.
-       *[other] this erases your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. erasing this backup here changes nothing in the services portal.
+        [one] this deletes your backup for good, including { $days } day ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. deleting this backup here changes nothing in the services portal.
+       *[other] this deletes your backup for good, including { $days } days ({ $backup_size }) of older originals kept only there. restore them first if you want to keep them. deleting this backup here changes nothing in the services portal.
     }
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = confirm new key
@@ -489,15 +489,15 @@ journal.window.backup.copy.management.rotate.confirm.title = replace your recove
 
 journal.window.backup.copy.management.teardown.cancel.action = keep backup
 
-journal.window.backup.copy.management.teardown.confirm.action = erase backup
+journal.window.backup.copy.management.teardown.confirm.action = delete backup
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = erase backup anyway
+journal.window.backup.copy.management.teardown.confirm.action.anyway = delete backup anyway
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. if any do, erasing this backup erases them for good. erasing this backup here changes nothing in the services portal.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. if any do, deleting this backup deletes them for good. deleting this backup here changes nothing in the services portal.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this erases your encrypted backup for good and stops new backups. your journal stays untouched. erasing this backup here changes nothing in the services portal.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
-journal.window.backup.copy.management.teardown.hosted.done = backup is off and erased. manage encrypted backup in the services portal.
+journal.window.backup.copy.management.teardown.hosted.done = backup is off and deleted. manage encrypted backup in the services portal.
 
 journal.window.backup.copy.offload.stakes.v2 = media offload verifies your backup, then lists older originals on the originals page. nothing is removed from this computer until you approve it there. after that, your encrypted backup holds the only copy, and only your recovery key can open it.
 
@@ -7607,7 +7607,7 @@ journal.window.backup.copy.action.labels.save.retention = save retention
 
 journal.window.backup.copy.action.labels.start = get started
 
-journal.window.backup.copy.action.labels.teardown = turn off and erase backup
+journal.window.backup.copy.action.labels.teardown = turn off and delete backup
 
 journal.window.backup.copy.action.labels.try.again = try again
 
@@ -7747,9 +7747,9 @@ journal.window.backup.copy.key.save.key = save recovery key
 
 journal.window.backup.copy.key.theft.honesty = anyone with your recovery key can read everything in your backup. store it like a master password.
 
-journal.window.backup.copy.management.destructive.action = turn off and erase backup
+journal.window.backup.copy.management.destructive.action = turn off and delete backup
 
-journal.window.backup.copy.management.destructive.caption = this erases your encrypted backup and stops new backups. your journal stays untouched.
+journal.window.backup.copy.management.destructive.caption = this deletes your encrypted backup and stops new backups. your journal stays untouched.
 
 journal.window.backup.copy.management.pause.caption = stops backups, spot-checks, cleanup and media offload until you resume. your backup, keys and history stay as they are.
 
@@ -7803,11 +7803,11 @@ journal.window.backup.copy.management.status.labels.retention = retention
 
 journal.window.backup.copy.management.status.labels.setup = set up your recovery key
 
-journal.window.backup.copy.management.teardown.confirm.prompt = type erase to confirm
+journal.window.backup.copy.management.teardown.confirm.prompt = type delete to confirm
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. if any do, erasing this backup erases them for good.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. if any do, deleting this backup deletes them for good.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = this erases your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+journal.window.backup.copy.management.teardown.gate.zero.lead = this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 journal.window.backup.copy.management.teardown.restore.first.action = restore older originals first
 

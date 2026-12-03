@@ -1,12 +1,12 @@
 {
-  "description": "Post-teardown receipt shown on the off screen after erasing a hosted backup.",
-  "context": "Journal window. Post-teardown receipt shown on the off screen after erasing a hosted backup.",
+  "description": "Post-teardown receipt shown on the off screen after deleting a hosted backup.",
+  "context": "Journal window. Post-teardown receipt shown on the off screen after deleting a hosted backup.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "3d795b31f3bb8d3c1526049e05acde04a11a81ab85eae8a0017791890f31756d",
+  "source_revision": "018fceb12a9a64eeef97e367a72ce6e7bb9501c821f0f87444f7f81cb4dba037",
   "max_length": 300,
   "risk": "routine",
   "auto_merge": true,

@@ -1,12 +1,12 @@
 {
-  "description": "Backup teardown confirm prompt in the journal's backup view.",
-  "context": "Journal window, backup view. Backup teardown confirm prompt.",
+  "description": "Backup teardown confirm prompt in the journal's backup view. Keep the word delete verbatim in English; the UI requires that exact literal input to enable confirmation.",
+  "context": "Journal window, backup view. Backup teardown confirm prompt. Keep the word delete verbatim in English; the UI matches that exact literal input and does not accept a translated word.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "48ab52e6fc9b92be93e20b330e70ed3e6a206633796342fdc2317c96af7e8b5e",
+  "source_revision": "99bfd4bbbe9e22eb20e881c510b51450e77df9132a2c24bcb24bbe37fd5bff70",
   "max_length": 400,
   "risk": "routine",
   "auto_merge": true,

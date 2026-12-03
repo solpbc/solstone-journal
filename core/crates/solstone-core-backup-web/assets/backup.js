@@ -110,7 +110,7 @@
       "teardown_gate_zero_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.zero.lead'),
       "teardown_gate_hosted_unavailable_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead'),
       "teardown_gate_hosted_zero_lead": window.JournalI18n.render('journal.window.backup.copy.management.teardown.gate.hosted.zero.lead'),
-      "teardown_confirm_phrase": "erase",
+      "teardown_confirm_phrase": "delete",
       "teardown_confirm_prompt": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.prompt'),
       "teardown_confirm_action": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.action'),
       "teardown_confirm_action_anyway": window.JournalI18n.render('journal.window.backup.copy.management.teardown.confirm.action.anyway'),

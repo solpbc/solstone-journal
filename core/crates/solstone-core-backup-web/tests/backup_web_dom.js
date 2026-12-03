@@ -395,6 +395,7 @@ function fixture(document) {
   const teardownOpen = add(teardownSection, 'button', { 'data-action': 'teardown-open' });
   const teardownGate = add(teardownSection, 'div', { class: 'backup-teardown-gate', 'data-teardown-gate': '', hidden: '' });
   add(teardownGate, 'p', { class: 'backup-warning', 'data-teardown-stakes': '' });
+  const teardownPrompt = add(teardownGate, 'span', { 'data-copy': 'management.teardown_confirm_prompt' });
   const teardownInput = add(teardownGate, 'input', { 'data-teardown-input': '', name: 'teardown_confirm' });
   add(teardownGate, 'p', { class: 'backup-status-message', 'data-teardown-status': '' });
   add(teardownGate, 'button', { 'data-action': 'teardown-restore-first' });
@@ -449,7 +450,7 @@ function fixture(document) {
   add(byo, 'form', { 'data-restore-form': '' });
   const panelCancel = add(restore, 'button', { 'data-action': 'cancel-restore' });
   panelCancel.textContent = 'cancel';
-  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownInput, teardownConfirm };
+  return { pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, showRestore, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, restore, destinationByo, destinationHosted, byoLane, operatedLane, operated, byo, heading, keyControl, key, keyReassurance, outcome, primary, attemptCancel, reopen, panelCancel, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownPrompt, teardownInput, teardownConfirm };
 }
 
 function createHarness(options = {}) {
@@ -2029,18 +2030,19 @@ asyncCase('teardown confirmation gate requires exact phrase and POSTs with no bo
 
   assert.strictEqual(harness.teardownGate.hidden, false);
   assert.strictEqual(harness.teardownConfirm.disabled, true);
+  assert.match(
+    harness.teardownPrompt.textContent,
+    new RegExp(`\\b${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`),
+    'rendered teardown prompt must match teardown_confirm_phrase',
+  );
 
-  harness.teardownInput.value = '';
-  harness.teardownInput.dispatchEvent(event('input'));
-  assert.strictEqual(harness.teardownConfirm.disabled, true);
-  click(harness.teardownConfirm);
-  assert.strictEqual(teardownCalled, false);
-
-  harness.teardownInput.value = 'wrong';
-  harness.teardownInput.dispatchEvent(event('input'));
-  assert.strictEqual(harness.teardownConfirm.disabled, true);
-  click(harness.teardownConfirm);
-  assert.strictEqual(teardownCalled, false);
+  for (const invalid of ['', 'wrong', phrase === 'erase' ? 'delete' : 'erase']) {
+    harness.teardownInput.value = invalid;
+    harness.teardownInput.dispatchEvent(event('input'));
+    assert.strictEqual(harness.teardownConfirm.disabled, true);
+    click(harness.teardownConfirm);
+    assert.strictEqual(teardownCalled, false);
+  }
 
   harness.teardownInput.value = phrase;
   harness.teardownInput.dispatchEvent(event('input'));
