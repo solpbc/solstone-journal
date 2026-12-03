@@ -2308,7 +2308,7 @@ journal.window.home.setup.action.choose = चुनें →
 
 journal.window.home.setup.action.finish = पूरा करें →
 
-journal.window.home.setup.agent.choose.connector = { $agent }{ $slot1 }में चुनें
+journal.window.home.setup.agent.choose.connector = · { $agent }{ $slot1 }में यह चुनें:
 
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }या किसी दूसरे एजेंट को{ $slot2 }अपना जर्नल पढ़ने दें।
 
@@ -2353,7 +2353,7 @@ journal.window.home.status.devices.none = अभी तक किसी डि�
 
 journal.window.home.status.devices.pair = डिवाइस की जोड़ी बनाएँ
 
-journal.window.home.status.headline.quiet = अभी कोई गतिविधि नहीं
+journal.window.home.status.headline.quiet = फ़िलहाल सब शांत है
 
 journal.window.home.status.headline.ready.empty = आपका जर्नल तैयार है
 
@@ -2374,9 +2374,9 @@ journal.window.home.status.import.waiting.note = शुरू करने स�
 
 journal.window.home.status.search.attention = खोज पर ध्यान देने की ज़रूरत है।
 
-journal.window.home.status.service.restarting = { $service } बार-बार रुकती और दोबारा शुरू होती है।
+journal.window.home.status.service.restarting = { $service } बार-बार रुकता और दोबारा शुरू होता है।
 
-journal.window.home.status.service.stopped = { $service } रुक गई और अपने आप फिर शुरू नहीं हुई।
+journal.window.home.status.service.stopped = { $service } रुक गया और अपने आप फिर शुरू नहीं हुआ।
 
 journal.window.home.status.transcripts.today = आज की बातचीत का टेक्स्ट देखें
 
@@ -2433,7 +2433,7 @@ journal.window.home.today.activity.preview.count = { $quantity ->
 }
 
 journal.window.home.today.duration.hour.and.minute.count = { $quantity ->
-    [one] { $hours } घंटे { $minute_quantity ->
+    [one] { $hours } घंटा { $minute_quantity ->
         [one] { $minutes } मिनट
        *[other] { $minutes } मिनट
     }
@@ -2444,7 +2444,7 @@ journal.window.home.today.duration.hour.and.minute.count = { $quantity ->
 }
 
 journal.window.home.today.duration.hour.count = { $quantity ->
-    [one] { $hours } घंटे
+    [one] { $hours } घंटा
    *[other] { $hours } घंटे
 }
 
@@ -2508,7 +2508,7 @@ journal.window.home.visible.text.nothing.from.yesterday.was.written.up = बी�
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = अभी तक आवाज़ वाली कोई सामग्री आपके जर्नल में नहीं पहुँची है। आज़माने के लिए solstone ऐप में माइक्रोफ़ोन चालू करें।
 
-journal.window.home.visible.text.often.around.events.only = अकसर आस-पास, सिर्फ़ इवेंट
+journal.window.home.visible.text.often.around.events.only = अकसर साथ में, सिर्फ़ इवेंट
 
 journal.window.home.visible.text.on.your.calendar.only = सिर्फ़ आपके कैलेंडर में
 
@@ -2552,7 +2552,7 @@ journal.window.home.vitals.last.check.timestamp = पिछली जाँच: 
 
 journal.window.home.vitals.last.known = पिछली जानकारी:{ $slot1 }{ $issue }
 
-journal.window.home.vitals.last.reached.timestamp = आपके जर्नल तक आखिरी बार { $last_reached_at } पहुँचा
+journal.window.home.vitals.last.reached.timestamp = आपके जर्नल तक सामग्री आखिरी बार { $last_reached_at } पहुँची
 
 journal.window.home.week.card.empty = इस हफ़्ते से कुछ भी नहीं दिख रहा।
 
@@ -2651,7 +2651,7 @@ journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }और{ $slot2 }{ $last }
 
-journal.window.home.week.days.from = इन दिनों{ $slot1 }की सामग्री: { $days }।
+journal.window.home.week.days.from = { $days }{ $slot1 }की सामग्री।
 
 journal.window.home.week.days.heading = दिन-ब-दिन
 
@@ -2723,7 +2723,7 @@ journal.window.home.week.said.open = जहाँ आपने यह बात 
 
 journal.window.home.week.said.unreadable = "आपकी कही बातें" की सूची पढ़ी नहीं जा सकी।
 
-journal.window.home.week.source.link = डेटा स्रोत
+journal.window.home.week.source.link = स्रोत
 
 journal.window.home.week.title.current = { $day }{ $slot1 }{ $month }{ $slot2 }का हफ़्ता
 
@@ -2862,22 +2862,22 @@ journal.window.more.page.heading.more = और
 
 journal.window.more.pin.action.pin = { $view ->
     [agents] एजेंट को साइडबार में पिन करें
-    [activities] गतिविधियाँ को साइडबार में पिन करें
+    [activities] "गतिविधियाँ" को साइडबार में पिन करें
     [backup] बैकअप को साइडबार में पिन करें
-    [body] शरीर को साइडबार में पिन करें
+    [body] "शरीर" को साइडबार में पिन करें
     [curation] सुझाव को साइडबार में पिन करें
-    [entities] पहचानी गई इकाइयाँ को साइडबार में पिन करें
+    [entities] "पहचानी गई इकाइयाँ" को साइडबार में पिन करें
     [health] सिस्टम की स्थिति को साइडबार में पिन करें
     [home] होम को साइडबार में पिन करें
     [import] इंपोर्ट को साइडबार में पिन करें
     [map] मैप को साइडबार में पिन करें
-    [more] और को साइडबार में पिन करें
+    [more] "और" को साइडबार में पिन करें
     [network] नेटवर्क को साइडबार में पिन करें
     [search] खोज को साइडबार में पिन करें
     [settings] सेटिंग्स को साइडबार में पिन करें
     [sources] डेटा स्रोत को साइडबार में पिन करें
-    [speakers] वक्ता को साइडबार में पिन करें
-    [stats] आँकड़े को साइडबार में पिन करें
+    [speakers] "वक्ता" को साइडबार में पिन करें
+    [stats] "आँकड़े" को साइडबार में पिन करें
     [support] सहायता को साइडबार में पिन करें
     [thinking] विश्लेषण को साइडबार में पिन करें
     [transcripts] बातचीत का टेक्स्ट को साइडबार में पिन करें
@@ -2887,22 +2887,22 @@ journal.window.more.pin.action.pin = { $view ->
 
 journal.window.more.pin.action.unpin = { $view ->
     [agents] एजेंट को साइडबार से अनपिन करें
-    [activities] गतिविधियाँ को साइडबार से अनपिन करें
+    [activities] "गतिविधियाँ" को साइडबार से अनपिन करें
     [backup] बैकअप को साइडबार से अनपिन करें
-    [body] शरीर को साइडबार से अनपिन करें
+    [body] "शरीर" को साइडबार से अनपिन करें
     [curation] सुझाव को साइडबार से अनपिन करें
-    [entities] पहचानी गई इकाइयाँ को साइडबार से अनपिन करें
+    [entities] "पहचानी गई इकाइयाँ" को साइडबार से अनपिन करें
     [health] सिस्टम की स्थिति को साइडबार से अनपिन करें
     [home] होम को साइडबार से अनपिन करें
     [import] इंपोर्ट को साइडबार से अनपिन करें
     [map] मैप को साइडबार से अनपिन करें
-    [more] और को साइडबार से अनपिन करें
+    [more] "और" को साइडबार से अनपिन करें
     [network] नेटवर्क को साइडबार से अनपिन करें
     [search] खोज को साइडबार से अनपिन करें
     [settings] सेटिंग्स को साइडबार से अनपिन करें
     [sources] डेटा स्रोत को साइडबार से अनपिन करें
-    [speakers] वक्ता को साइडबार से अनपिन करें
-    [stats] आँकड़े को साइडबार से अनपिन करें
+    [speakers] "वक्ता" को साइडबार से अनपिन करें
+    [stats] "आँकड़े" को साइडबार से अनपिन करें
     [support] सहायता को साइडबार से अनपिन करें
     [thinking] विश्लेषण को साइडबार से अनपिन करें
     [transcripts] बातचीत का टेक्स्ट को साइडबार से अनपिन करें
@@ -2912,22 +2912,22 @@ journal.window.more.pin.action.unpin = { $view ->
 
 journal.window.more.pin.status.action.pin = { $view ->
     [agents] एजेंट को साइडबार में पिन करें
-    [activities] गतिविधियाँ को साइडबार में पिन करें
+    [activities] "गतिविधियाँ" को साइडबार में पिन करें
     [backup] बैकअप को साइडबार में पिन करें
-    [body] शरीर को साइडबार में पिन करें
+    [body] "शरीर" को साइडबार में पिन करें
     [curation] सुझाव को साइडबार में पिन करें
-    [entities] पहचानी गई इकाइयाँ को साइडबार में पिन करें
+    [entities] "पहचानी गई इकाइयाँ" को साइडबार में पिन करें
     [health] स्थिति को साइडबार में पिन करें
     [home] होम को साइडबार में पिन करें
     [import] इंपोर्ट को साइडबार में पिन करें
     [map] मैप को साइडबार में पिन करें
-    [more] और को साइडबार में पिन करें
+    [more] "और" को साइडबार में पिन करें
     [network] नेटवर्क को साइडबार में पिन करें
     [search] खोज को साइडबार में पिन करें
     [settings] सेटिंग्स को साइडबार में पिन करें
     [sources] डेटा स्रोत को साइडबार में पिन करें
-    [speakers] वक्ता को साइडबार में पिन करें
-    [stats] आँकड़े को साइडबार में पिन करें
+    [speakers] "वक्ता" को साइडबार में पिन करें
+    [stats] "आँकड़े" को साइडबार में पिन करें
     [support] सहायता को साइडबार में पिन करें
     [thinking] विश्लेषण को साइडबार में पिन करें
     [transcripts] बातचीत का टेक्स्ट को साइडबार में पिन करें
@@ -2937,22 +2937,22 @@ journal.window.more.pin.status.action.pin = { $view ->
 
 journal.window.more.pin.status.action.unpin = { $view ->
     [agents] एजेंट को साइडबार से अनपिन करें
-    [activities] गतिविधियाँ को साइडबार से अनपिन करें
+    [activities] "गतिविधियाँ" को साइडबार से अनपिन करें
     [backup] बैकअप को साइडबार से अनपिन करें
-    [body] शरीर को साइडबार से अनपिन करें
+    [body] "शरीर" को साइडबार से अनपिन करें
     [curation] सुझाव को साइडबार से अनपिन करें
-    [entities] पहचानी गई इकाइयाँ को साइडबार से अनपिन करें
+    [entities] "पहचानी गई इकाइयाँ" को साइडबार से अनपिन करें
     [health] स्थिति को साइडबार से अनपिन करें
     [home] होम को साइडबार से अनपिन करें
     [import] इंपोर्ट को साइडबार से अनपिन करें
     [map] मैप को साइडबार से अनपिन करें
-    [more] और को साइडबार से अनपिन करें
+    [more] "और" को साइडबार से अनपिन करें
     [network] नेटवर्क को साइडबार से अनपिन करें
     [search] खोज को साइडबार से अनपिन करें
     [settings] सेटिंग्स को साइडबार से अनपिन करें
     [sources] डेटा स्रोत को साइडबार से अनपिन करें
-    [speakers] वक्ता को साइडबार से अनपिन करें
-    [stats] आँकड़े को साइडबार से अनपिन करें
+    [speakers] "वक्ता" को साइडबार से अनपिन करें
+    [stats] "आँकड़े" को साइडबार से अनपिन करें
     [support] सहायता को साइडबार से अनपिन करें
     [thinking] विश्लेषण को साइडबार से अनपिन करें
     [transcripts] बातचीत का टेक्स्ट को साइडबार से अनपिन करें
