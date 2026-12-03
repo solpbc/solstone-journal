@@ -4376,11 +4376,11 @@ journal.window.sources.email.oauth.error.expired = ထိုလက်မှတ�
 
 journal.window.sources.email.oauth.error.imap = လက်မှတ်ထိုးဝင်မှု အောင်မြင်သော်လည်း ဂျာနယ်က IMAP ဖြင့် ချိတ်ဆက်မရပါ။ အီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ IMAP ဖွင့်ထားကြောင်း စစ်ပြီး ထပ်စမ်းပါ။
 
-journal.window.sources.email.oauth.error.unavailable = လောလောဆယ် ဒီအီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ ထပ်စမ်းပါ။
+journal.window.sources.email.oauth.error.unavailable = လောလောဆယ် ဤအီးမေးလ် ဝန်ဆောင်မှုပေးသူထံ စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.sources.email.oauth.needed.alert = ဒီဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.oauth.needed.alert = ဤဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်ကို ရွှေ့ပြီး သို့မဟုတ် ပြန်ယူပြီးနောက်၊ သို့မဟုတ် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာက သိမ်းထားသည့် ဝင်ရောက်မှု၏ ကာကွယ်မှုကို မူလအတိုင်း ပြန်ထားလျှင် ဖြစ်နိုင်သည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.email.oauth.needed.memory.alert = ဒီဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် အီးမေးလ် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်းအပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.oauth.needed.memory.alert = ဤဂျာနယ်အတွက် အီးမေးလ်သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ရန် လိုသည်။ ဂျာနယ်က ၎င်း လည်ပတ်နေသည့် ကွန်ပျူတာတွင် အီးမေးလ် ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လည်ပတ်နေစဉ်သာ သိမ်းထားသည်။ အပ်ဒိတ်လုပ်ပြီး ပြန်စခြင်းအပါအဝင် ပြန်စတိုင်း ပြန်လည် လက်မှတ်ထိုးဝင်ရမည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.oauth.open.again = လက်မှတ်ထိုးဝင်ရန် စာမျက်နှာ ပြန်ဖွင့်
 
@@ -4392,15 +4392,15 @@ journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... သ�
 
 journal.window.sources.email.oauth.paste.submit = လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်
 
-journal.window.sources.email.oauth.paste.summary = ဒီနေရာကို ပြန်မရောက်ဘူးလား။ လက်မှတ်ထိုးဝင်ရန် လိပ်စာ ကူးထည့်ပါ
+journal.window.sources.email.oauth.paste.summary = ဤနေရာသို့ ပြန်မရောက်ပါသလား။ လက်မှတ်ထိုးဝင်ရန် လိပ်စာ ကူးထည့်ပါ
 
-journal.window.sources.email.oauth.scope.disclosure = { $provider } ဝင်ရောက်ခွင့်တွင် စာဖတ်ခြင်း၊ ပို့ခြင်းနှင့် စီမံခြင်း ပါဝင်သည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို ဘယ်တော့မှ မလုပ်ပါ။ ဂျာနယ်က { $provider } နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ အီးမေးလ် သို့မဟုတ် ဝင်ရောက်ရန် တိုကင်များ sol pbc မှတစ်ဆင့် မဖြတ်သန်းပါ။
+journal.window.sources.email.oauth.scope.disclosure = { $provider } ဝင်ရောက်ခွင့်တွင် စာဖတ်ခြင်း၊ ပို့ခြင်းနှင့် စီမံခြင်း ပါဝင်သည်။ ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်။ စာပို့ခြင်း၊ ဖတ်ပြီးဟု မှတ်ခြင်း၊ ရွှေ့ခြင်း သို့မဟုတ် ဖျက်ခြင်းကို မည်သည့်အခါမျှ မလုပ်ပါ။ ဂျာနယ်က { $provider } နှင့် တိုက်ရိုက် ချိတ်ဆက်သည်။ အီးမေးလ် သို့မဟုတ် ဝင်ရောက်ရန် တိုကင်များ sol pbc မှတစ်ဆင့် မဖြတ်သန်းပါ။
 
 journal.window.sources.email.oauth.signin = { $provider } ဖြင့် လက်မှတ်ထိုးဝင်
 
 journal.window.sources.email.oauth.signin.starting = လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
 
-journal.window.sources.email.oauth.waiting = ဘရောက်ဇာတွင် { $provider } ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်ပြီး ဒီကို ပြန်လာပါ။
+journal.window.sources.email.oauth.waiting = ဘရောက်ဇာတွင် { $provider } ဖြင့် လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်ပြီး ဤနေရာသို့ ပြန်လာပါ။
 
 journal.window.sources.email.provider.auth.kind = အက်ပ်သုံး စကားဝှက်
 
@@ -4426,7 +4426,7 @@ journal.window.sources.email.row.attention.imap = Gmail က ဂျာနယ်�
 
 journal.window.sources.email.row.attention.incomplete = နောက်ဆုံး အီးမေးလ် ထပ်တူညှိမှုများ မပြီးခဲ့ပါ။ ဂျာနယ်က ဆက်ကြိုးစားနေသည်။
 
-journal.window.sources.email.row.attention.password = Gmail က ဒီအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
+journal.window.sources.email.row.attention.password = Gmail က ဤအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
 
 journal.window.sources.email.row.attention.unreachable = လောလောဆယ် Gmail ကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
 
@@ -4446,7 +4446,7 @@ journal.window.sources.email.row.fix = အီးမေးလ်တွင် ပ�
 
 journal.window.sources.email.row.follow.status = ယခင်စာများ၏ အခြေအနေကို ကြည့်
 
-journal.window.sources.email.row.in.journal = ဂျာနယ်ထဲမှာ { $count } ခု ရှိသည်
+journal.window.sources.email.row.in.journal = ဂျာနယ်ထဲတွင် { $count } ခု ရှိသည်
 
 journal.window.sources.email.row.left.out.note = ချန်ထားသည့် အီးမေးလ်များ၏ အကြောင်းအရာကို မသိမ်းပါ။
 
@@ -4469,14 +4469,14 @@ journal.window.sources.email.row.scanning = စာခေါင်းစီးမ
 journal.window.sources.email.row.scanning.empty = စာခေါင်းစီးများ စကင်ဖတ်နေသည်။ စာကိုယ်များကို မဖတ်ရသေးပါ။
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Gmail တွင် ဘာမှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲမှာ ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+       *[other] { $date } ထပ်တူညှိမှုမှ အီးမေးလ် { $count } စောင်ကို ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရွှေ့မည်။ Gmail တွင် မည်သည့်အရာမျှ မပြောင်းပါ။ အပြီးမဖျက်မီ စာများ အမှိုက်ပုံးထဲတွင် ရှိနေပြီး ထိုအချိန်အထိ ပြန်ယူနိုင်သည်။ ဖျက်ထားသော စာများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
     }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
        *[other] စာ { $count } စောင်ကို အမှိုက်ပုံးသို့ ရွှေ့
     }
 
-journal.window.sources.email.runs.modal.title = ဒီထပ်တူညှိမှုမှ စာများကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
+journal.window.sources.email.runs.modal.title = ဤထပ်တူညှိမှုမှ စာများကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
 
 journal.window.sources.email.runs.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -4488,7 +4488,7 @@ journal.window.sources.email.runs.receipt.open.trash = အမှိုက်ပ�
 
 journal.window.sources.email.runs.receipt.recover = ပြန်လည်ရယူ
 
-journal.window.sources.email.runs.receipt.recover.failed = ဒီနေရာမှ ထိုစာများကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
+journal.window.sources.email.runs.receipt.recover.failed = ဤနေရာမှ ထိုစာများကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
 
 journal.window.sources.email.runs.receipt.recovered = အမှိုက်ပုံးမှ စာများကို ပြန်ယူပြီး။
 
@@ -4502,7 +4502,7 @@ journal.window.sources.email.scan.paused.notice = စာ { $total } စောင
 
 journal.window.sources.email.scan.progress = စာ { $total } စောင်အနက် { $checked } စောင် စစ်ပြီး
 
-journal.window.sources.email.scan.reassurance = စကင်ဖတ်နေစဉ် ဒီစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း ဘာမှ ထပ်တူမညှိပါ။
+journal.window.sources.email.scan.reassurance = စကင်ဖတ်နေစဉ် ဤစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း မည်သည့်အရာမျှ ထပ်တူမညှိပါ။
 
 journal.window.sources.email.scan.resume = စကင်ဖတ်မှု ဆက်လုပ်
 
@@ -4514,15 +4514,15 @@ journal.window.sources.email.scan.stat.sent = ယခုအထိ တွေ့ထ
 
 journal.window.sources.email.steady.action.change = ထည့်သွင်းမည့်အရာ ပြောင်း
 
-journal.window.sources.email.steady.action.check = အခု စစ်ဆေးပါ
+journal.window.sources.email.steady.action.check = ယခု စစ်ဆေးပါ
 
 journal.window.sources.email.steady.action.password = စကားဝှက်အသစ် သုံး
 
-journal.window.sources.email.steady.boundary.fold.body = စာတိုက်ပုံးထဲတွင် ကိုယ်ပြန်စာပို့ခဲ့သည့် စာကို ဖျက်လျှင် ဖျက်ထားသည့် စာ မပါဘဲ ကိုယ့်ပြန်စာ ဆက်ရှိမည်။ ဖျက်သည့် စာတစ်စောင်တည်းနှင့် သက်ဆိုင်သည့် ပူးတွဲဖိုင်များ အတူ ဖယ်ရှားမည်။
+journal.window.sources.email.steady.boundary.fold.body = စာတိုက်ပုံးထဲတွင် မိမိပြန်စာပို့ခဲ့သည့် စာကို ဖျက်လျှင် ဖျက်ထားသည့် စာ မပါဘဲ မိမိ၏ ပြန်စာ ဆက်ရှိမည်။ ဖျက်သည့် စာတစ်စောင်တည်းနှင့် သက်ဆိုင်သည့် ပူးတွဲဖိုင်များ အတူ ဖယ်ရှားမည်။
 
-journal.window.sources.email.steady.boundary.fold.summary = ပြန်စာများနှင့် ပူးတွဲဖိုင်များကို ဘယ်လို ကိုင်တွယ်သည်
+journal.window.sources.email.steady.boundary.fold.summary = ပြန်စာများနှင့် ပူးတွဲဖိုင်များကို မည်သို့ ကိုင်တွယ်သည်
 
-journal.window.sources.email.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို Gmail တွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် Gmail တွင် စာရှိနေစဉ် ထိုနေရာမှာ ပြန်ယူပါ။
+journal.window.sources.email.steady.boundary1 = ဂျာနယ်ထဲ ရှိပြီးသား အီးမေးလ်တစ်စောင်ကို Gmail တွင် ဖျက်လျှင် စာတိုက်ပုံး ထပ်တူညှိချိန်တွင် ဂျာနယ်၏ အမှိုက်ပုံး မသုံးဘဲ ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်ထည့်ရန် Gmail တွင် စာရှိနေစဉ် ထိုနေရာတွင် ပြန်ယူပါ။
 
 journal.window.sources.email.steady.boundary2 = ဂျာနယ်ထဲတွင် ဖျက်သည့် စာများ ဂျာနယ်၏ အမှိုက်ပုံးသို့ ရောက်ပြီး နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
 
@@ -4542,13 +4542,13 @@ journal.window.sources.email.steady.fact.connected.password = အက်ပ်သ
 
 journal.window.sources.email.steady.fact.connected.password.sub = Google အကောင့်ကို အပြည့်အဝ သုံးခွင့် (ဂျာနယ်က ဖတ်ရုံသာ ဖတ်သည်)
 
-journal.window.sources.email.steady.fact.deleted = ကိုယ်ဖျက်ခဲ့သည့် စာများ
+journal.window.sources.email.steady.fact.deleted = မိမိဖျက်ခဲ့သည့် စာများ
 
 journal.window.sources.email.steady.fact.files = ပူးတွဲဖိုင်များ
 
 journal.window.sources.email.steady.fact.files.history = အီးမေးလ်အဟောင်းများရှိ ဖိုင်များ
 
-journal.window.sources.email.steady.fact.files.history.sub = ဒီနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင်
+journal.window.sources.email.steady.fact.files.history.sub = ယနေ့ လုပ်ဆောင်ချက်နောက်မှ အသစ်ဆုံး အရင်
 
 journal.window.sources.email.steady.fact.files.history.value = စာ { $total } စောင်အနက် { $done } စောင် စစ်ပြီး
 
@@ -4570,7 +4570,7 @@ journal.window.sources.email.steady.fact.files.thoughts.same = ခန့်မ�
 
 journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } ခု သုံးပြီး · { $estimated } ခု ခန့်မှန်းထား
 
-journal.window.sources.email.steady.fact.in.journal = ဂျာနယ်ထဲမှာ ရှိသည်
+journal.window.sources.email.steady.fact.in.journal = ဂျာနယ်ထဲတွင် ရှိသည်
 
 journal.window.sources.email.steady.fact.last.added = နောက်ဆုံး ထည့်ခဲ့ချိန်
 
@@ -4590,21 +4590,21 @@ journal.window.sources.email.steady.fact.outside.thirty.days = လွန်ခ�
 
 journal.window.sources.email.steady.fact.sent = တွေ့ရှိသည့် ပို့ပြီးစာများ
 
-journal.window.sources.email.steady.fact.sent.span = { $earliest } မှ ဒီနေ့အထိ
+journal.window.sources.email.steady.fact.sent.span = { $earliest } မှ ယနေ့အထိ
 
 journal.window.sources.email.title = အီးမေးလ်
 
 journal.window.sources.email.type.forwards = ဆင့်ပို့စာများ
 
-journal.window.sources.email.type.forwards.desc = ဆင့်ပို့ခဲ့သည့် စာများ၊ ကိုယ်ရေးသည့် မှတ်ချက်နှင့် ဆင့်ပို့စာသား အပါအဝင်။
+journal.window.sources.email.type.forwards.desc = ဆင့်ပို့ခဲ့သည့် စာများ၊ မိမိရေးသည့် မှတ်ချက်နှင့် ဆင့်ပို့စာသား အပါအဝင်။
 
 journal.window.sources.email.type.new = စာအသစ်များ
 
-journal.window.sources.email.type.new.desc = ကိုယ်စရေးခဲ့သည့် စာများ၊ အကြောင်းအရာ ခေါင်းစဉ် အပါအဝင်။
+journal.window.sources.email.type.new.desc = မိမိစရေးခဲ့သည့် စာများ၊ အကြောင်းအရာ ခေါင်းစဉ် အပါအဝင်။
 
 journal.window.sources.email.type.replies = ပြန်စာများ
 
-journal.window.sources.email.type.replies.desc = တစ်စုံတစ်ဦးအား ဖြေကြားရန် ပို့ခဲ့သည့် စာများ၊ ကိုယ့်စာဘေးတွင် ကိုယ်ဖြေခဲ့သည့် မူရင်းစာနှင့်အတူ။
+journal.window.sources.email.type.replies.desc = တစ်စုံတစ်ဦးအား ဖြေကြားရန် ပို့ခဲ့သည့် စာများ၊ မိမိစာဘေးတွင် မိမိဖြေခဲ့သည့် မူရင်းစာနှင့်အတူ။
 
 journal.window.sources.email.widen.confirm = { $quantity ->
        *[other] နောက်ထပ် စာ { $count } စောင် ထည့်သွင်း
@@ -4612,11 +4612,11 @@ journal.window.sources.email.widen.confirm = { $quantity ->
 
 journal.window.sources.email.widen.heading = ထည့်သွင်းမည့်အရာ ပြောင်း
 
-journal.window.sources.email.widen.intro = ဒီထက် ပိုစောသည့် ရက်များအထိ ရွေးနိုင်သည် သို့မဟုတ် ထည့်သွင်းမည့် စာအမျိုးအစားများကို ပြောင်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများကို ထပ်မထည့်ပါ။
+journal.window.sources.email.widen.intro = ဤထက် ပိုစောသည့် ရက်များအထိ ရွေးနိုင်သည် သို့မဟုတ် ထည့်သွင်းမည့် စာအမျိုးအစားများကို ပြောင်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများကို ထပ်မထည့်ပါ။
 
 journal.window.sources.email.widen.untick.note = အမျိုးအစားတစ်ခုကို အမှန်ခြစ် ဖြုတ်လျှင် နောက်ထပ် ထိုအမျိုးအစား စာများ မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
-journal.window.sources.folders.attention = ဒီဖိုင်တွဲကို ပြင်ဆင်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+journal.window.sources.folders.attention = ဤဖိုင်တွဲကို ပြင်ဆင်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
 journal.window.sources.folders.backfill.link = ယခင်ဖိုင်များ ထည့်သွင်းနေသည် · အခြေအနေတွင် ကြည့်
 
@@ -4682,15 +4682,15 @@ journal.window.sources.photos.attention.access = { $device } တွင် ဓာ
 
 journal.window.sources.photos.attention.access.nodevice = iphone သို့မဟုတ် ipad တွင် ဓာတ်ပုံ သုံးခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ iphone သို့မဟုတ် ipad ရှိ Settings တွင် အပြည့်အဝ သုံးခွင့်ပေးပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-journal.window.sources.photos.attention.album = { $device } တွင် ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.sources.photos.attention.album = { $device } တွင် မိမိရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
-journal.window.sources.photos.attention.album.nodevice = သင့်ဂျာနယ်က ဘယ်ပုံများကို ကိုယ်တိုင် ရိုက်ခဲ့ကြောင်း အတည်ပြုမရပါ။ ဓာတ်ပုံများ လွတ်မသွားစေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.sources.photos.attention.album.nodevice = သင့်ဂျာနယ်က မည်သည့်ပုံများကို ကိုယ်တိုင် ရိုက်ခဲ့ကြောင်း အတည်ပြုမရပါ။ ဓာတ်ပုံများ လွတ်မသွားစေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.sources.photos.attention.restricted = { $device } ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
 journal.window.sources.photos.attention.restricted.nodevice = iphone သို့မဟုတ် ipad ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-journal.window.sources.photos.boundary.stays = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို Photos မှ ဖျက်လျှင် ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.sources.photos.boundary.stays = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို Photos မှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
 journal.window.sources.photos.bringing.heading = ရွေးထားသည့် ဓာတ်ပုံများ ထည့်သွင်းနေသည်
 
@@ -4705,11 +4705,11 @@ journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
     }
 
 journal.window.sources.photos.bringing.offline = { $quantity ->
-       *[other] { $device } ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်မှာ ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
+       *[other] { $device } ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်တွင် ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
     }
 
 journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
-       *[other] စက် ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်မှာ ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
+       *[other] စက် ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်တွင် ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
     }
 
 journal.window.sources.photos.bringing.pause.caption = ခဏရပ်လျှင် ပြန်မဆက်မချင်း { $device } ထံမှ ဓာတ်ပုံများ မတောင်းတော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
@@ -4744,11 +4744,11 @@ journal.window.sources.photos.choose.range.count = { $quantity ->
     *[other] ဓာတ်ပုံ { $count } ပုံ
     }
 
-journal.window.sources.photos.choose.range.helper = စတင်ပြီးနောက် solstone အက်ပ်ကို ဖွင့်လျှင် ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဒီရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
+journal.window.sources.photos.choose.range.helper = စတင်ပြီးနောက် solstone အက်ပ်ကို ဖွင့်လျှင် ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဤရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
 
 journal.window.sources.photos.choose.range.none.count = ဓာတ်ပုံအဟောင်း 0 ပုံ
 
-journal.window.sources.photos.choose.rules = ဂျာနယ်က ကိုယ်ရိုက်ခဲ့သည့် ပုံများ၊ ကိုယ်အမှတ်အသားပြုသည့် ပုံများ (အကြိုက်ဆုံး၊ တည်းဖြတ်ထားသည့် ပုံများ သို့မဟုတ် ကိုယ်ပိုင်အယ်လ်ဘမ်များကဲ့သို့) နှင့် ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားလျှင် ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါသော ပုံများကို ရွေးသည်။ မူရင်းများ ဓာတ်ပုံစုထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်က ရွေးသည့် ရက်အပိုင်းအခြားမှ မိတ္တူအသေးများကိုသာ တောင်းသည်။
+journal.window.sources.photos.choose.rules = ဂျာနယ်က မိမိရိုက်ခဲ့သည့် ပုံများ၊ မိမိအမှတ်အသားပြုသည့် ပုံများ (အကြိုက်ဆုံး၊ တည်းဖြတ်ထားသည့် ပုံများ သို့မဟုတ် ကိုယ်ပိုင်အယ်လ်ဘမ်များကဲ့သို့) နှင့် ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားလျှင် မိမိ၏ အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါသော ပုံများကို ရွေးသည်။ မူရင်းများ ဓာတ်ပုံစုထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်က ရွေးသည့် ရက်အပိုင်းအခြားမှ မိတ္တူအသေးများကိုသာ တောင်းသည်။
 
 journal.window.sources.photos.choose.summary = { $device } တွင် { $earliest } အထိ နောက်ပြန် အရာ { $total } ခု စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
@@ -4762,7 +4762,7 @@ journal.window.sources.photos.devices.multi = { $devices } · ထပ်နေသ
 
 journal.window.sources.photos.error.action = မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
 
-journal.window.sources.photos.error.load = ဒါကို ဖွင့်၍ မရပါ။
+journal.window.sources.photos.error.load = ဤအရာကို ဖွင့်၍ မရပါ။
 
 journal.window.sources.photos.estimate.gloss1 = ရှာဖွေနိုင်ရန် ဓာတ်ပုံတစ်ပုံစီကို တစ်ကြိမ် ဖော်ပြသည်။
 
@@ -4792,7 +4792,7 @@ journal.window.sources.photos.fact.device = စက်
 
 journal.window.sources.photos.fact.devices = စက်များ
 
-journal.window.sources.photos.fact.in.journal = ဂျာနယ်ထဲမှာ ရှိသည်
+journal.window.sources.photos.fact.in.journal = ဂျာနယ်ထဲတွင် ရှိသည်
 
 journal.window.sources.photos.fact.in.journal.value = { $quantity ->
     *[other] ဓာတ်ပုံ { $count } ပုံ
@@ -4804,11 +4804,11 @@ journal.window.sources.photos.fact.last.scan = ဓာတ်ပုံစုကိ
 
 journal.window.sources.photos.fact.range = ရက်အပိုင်းအခြား
 
-journal.window.sources.photos.fact.range.since = { $start } မှ ဒီနေ့အထိ
+journal.window.sources.photos.fact.range.since = { $start } မှ ယနေ့အထိ
 
 journal.window.sources.photos.fact.range.today = စတင်ချိန်မှစ၍
 
-journal.window.sources.photos.fact.trashed = ကိုယ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်များ
+journal.window.sources.photos.fact.trashed = မိမိ အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်များ
 
 journal.window.sources.photos.leftout.choose.summary = { $quantity ->
        *[other] { $range } တွင် အရာ { $count } ခု ချန်ထားသည်
@@ -4818,21 +4818,21 @@ journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
        *[other] ဓာတ်ပုံစု တစ်ခုလုံးတွင် အရာ { $count } ခု ချန်ထားသည်
     }
 
-journal.window.sources.photos.leftout.none.body.faces = ဗီဒီယိုများ၊ မျက်နှာပြင်ပုံများ၊ ဆင်တူလွန်းသည့် ပုံများနှင့် အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများကို အလိုအလျောက် ချန်ထားသည်။ ကိုယ် အမှတ်အသားမပြုထားဘဲ ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများ မပါသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများကိုလည်း ချန်ထားသည်။
+journal.window.sources.photos.leftout.none.body.faces = ဗီဒီယိုများ၊ မျက်နှာပြင်ပုံများ၊ ဆင်တူလွန်းသည့် ပုံများနှင့် အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများကို အလိုအလျောက် ချန်ထားသည်။ မိမိ အမှတ်အသားမပြုထားဘဲ မိမိ၏ အခိုက်အတန့်များနှင့် နီးချိန်တွင် အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများ မပါသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများကိုလည်း ချန်ထားသည်။
 
-journal.window.sources.photos.leftout.none.body.nofaces = ဗီဒီယိုများ၊ မျက်နှာပြင်ပုံများ၊ ဆင်တူလွန်းသည့် ပုံများ၊ အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများနှင့် ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများကို အလိုအလျောက် ချန်ထားသည်။
+journal.window.sources.photos.leftout.none.body.nofaces = ဗီဒီယိုများ၊ မျက်နှာပြင်ပုံများ၊ ဆင်တူလွန်းသည့် ပုံများ၊ အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများနှင့် မိမိ အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများကို အလိုအလျောက် ချန်ထားသည်။
 
-journal.window.sources.photos.leftout.none.footer = ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+journal.window.sources.photos.leftout.none.footer = ဖျောက်ထားသော ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
 
 journal.window.sources.photos.leftout.none.summary = အလိုအလျောက် ချန်ထားမည့် အရာများ
 
-journal.window.sources.photos.leftout.note.choose.faces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ (စတင်ပြီးလျှင် ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်က ပုံများကို စစ်ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါမှသာ သိမ်းထားသည်)။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+journal.window.sources.photos.leftout.note.choose.faces = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ။ မိမိ အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ (စတင်ပြီးလျှင် မိမိ၏ အခိုက်အတန့်များနှင့် နီးချိန်က ပုံများကို စစ်ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါမှသာ သိမ်းထားသည်)။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ ဖျောက်ထားသော ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
 
-journal.window.sources.photos.leftout.note.choose.nofaces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
+journal.window.sources.photos.leftout.note.choose.nofaces = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ။ မိမိ အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ ဖျောက်ထားသော ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။
 
-journal.window.sources.photos.leftout.note.steady.faces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသားမပြုထားဘဲ ကိုယ့်အခိုက်အတန့်များနှင့် နီးချိန်တွင် အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများ မပါသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ မလိုအပ်သဖြင့် ချန်ထားသည်များ။ ဖော်ပြချိန်တွင် ချန်ထားသည့် မရှင်းသော၊ မတော်တဆရိုက်မိသော သို့မဟုတ် ဘာမှမပါသော ပုံများ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။
+journal.window.sources.photos.leftout.note.steady.faces = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ။ မိမိ အမှတ်အသားမပြုထားဘဲ မိမိ၏ အခိုက်အတန့်များနှင့် နီးချိန်၌ အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများ မပါသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ မလိုအပ်သဖြင့် ချန်ထားသည်များ။ ဖော်ပြချိန်၌ ချန်ထားသည့် မရှင်းသော၊ မတော်တဆရိုက်မိသော သို့မဟုတ် ဗလာပုံများ။ ချန်ထားသည့် ပုံအကြောင်းအရာကို မသိမ်းပါ။ ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။
 
-journal.window.sources.photos.leftout.note.steady.nofaces = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ။ ကိုယ် အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ မလိုအပ်သဖြင့် ချန်ထားသည်များ။ ဖော်ပြချိန်တွင် ချန်ထားသည့် မရှင်းသော၊ မတော်တဆရိုက်မိသော သို့မဟုတ် ဘာမှမပါသော ပုံများ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ဖျောက်ထားသော ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။
+journal.window.sources.photos.leftout.note.steady.nofaces = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ။ မိမိ အမှတ်အသား မပြုထားသော သိမ်းထားသည့် သို့မဟုတ် မျှဝေထားသည့် ပုံများ။ မျက်နှာပြင်ပုံများ။ ၎င်းတို့တွင် သီးခြား ရင်းမြစ်ရှိသည်။ မလိုအပ်သဖြင့် ချန်ထားသည်များ။ ဖော်ပြချိန်၌ ချန်ထားသည့် မရှင်းသော၊ မတော်တဆရိုက်မိသော သို့မဟုတ် ဗလာပုံများ။ ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
        *[other] အရာ { $count } ခု ချန်ထားသည်
@@ -4866,7 +4866,7 @@ journal.window.sources.photos.picker.bar.move = { $quantity ->
 
 journal.window.sources.photos.picker.bar.selected = { $count } ခု ရွေးထားသည်
 
-journal.window.sources.photos.picker.empty = ဒီလအတွက် ဓာတ်ပုံ မရှိပါ။
+journal.window.sources.photos.picker.empty = ဤလအတွက် ဓာတ်ပုံ မရှိပါ။
 
 journal.window.sources.photos.picker.heading = ဂျာနယ်ထဲရှိ ဓာတ်ပုံများ
 
@@ -4882,9 +4882,9 @@ journal.window.sources.photos.picker.open.day = ရက်ကို ဖွင့�
 
 journal.window.sources.photos.picker.select.aria = { $when } ရက်မှ ဓာတ်ပုံ ရွေး
 
-journal.window.sources.photos.ready.lede = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။ ဒီကို ပြန်လာပြီး ဘယ်လောက် နောက်ပြန်ယူမည်ကို မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+journal.window.sources.photos.ready.lede = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။ ဤနေရာသို့ ပြန်လာပြီး မည်မျှ နောက်ပြန်ယူမည်ကို မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-journal.window.sources.photos.ready.note = မူရင်းများ ဓာတ်ပုံစုထဲမှာ ဆက်ရှိပြီး ဖျောက်ထားသည့် ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။
+journal.window.sources.photos.ready.note = မူရင်းများ ဓာတ်ပုံစုထဲတွင် ဆက်ရှိပြီး ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။
 
 journal.window.sources.photos.reason.busy.moments = အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများ
 
@@ -4892,7 +4892,7 @@ journal.window.sources.photos.reason.near.duplicates = ဆင်တူလွန�
 
 journal.window.sources.photos.reason.noise = မလိုအပ်သဖြင့် ချန်ထားသည်များ
 
-journal.window.sources.photos.reason.saved.shared = သိမ်းထားသည့်နှင့် မျှဝေထားသည့် ပုံများ
+journal.window.sources.photos.reason.saved.shared = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ
 
 journal.window.sources.photos.reason.screenshots = မျက်နှာပြင်ပုံများ
 
@@ -4902,7 +4902,7 @@ journal.window.sources.photos.row.attention.access = { $device } တွင် �
 
 journal.window.sources.photos.row.attention.access.nodevice = iphone သို့မဟုတ် ipad တွင် ဓာတ်ပုံ သုံးခွင့်ကို ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ဓာတ်ပုံအသစ် မဝင်ပါ။
 
-journal.window.sources.photos.row.attention.album = ကိုယ်ရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်သဖြင့် ဓာတ်ပုံ ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.sources.photos.row.attention.album = မိမိရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်သဖြင့် ဓာတ်ပုံ ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.sources.photos.row.bringing.in = { $quantity ->
        *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး
@@ -4913,7 +4913,7 @@ journal.window.sources.photos.row.choose = လက်ခံမည့်အရာ 
 journal.window.sources.photos.row.follow.status = ယခင်ရက်များကို အခြေအနေတွင် ကြည့်
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
-       *[other] ဂျာနယ်ထဲမှာ ဓာတ်ပုံ { $count } ပုံ ရှိသည်
+       *[other] ဂျာနယ်ထဲတွင် ဓာတ်ပုံ { $count } ပုံ ရှိသည်
     }
 
 journal.window.sources.photos.row.last.scan = နောက်ဆုံး စကင်ဖတ်ချိန် { $when }
@@ -4962,9 +4962,9 @@ journal.window.sources.photos.row.scanning.rescan.empty = ဓာတ်ပုံ�
 
 journal.window.sources.photos.scan.heading = ဓာတ်ပုံစု စကင်ဖတ်နေသည်
 
-journal.window.sources.photos.scan.note = ဖျောက်ထားသည့် ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဒီစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+journal.window.sources.photos.scan.note = ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဤစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-journal.window.sources.photos.scan.note.rescan = ဖျောက်ထားသည့် ဓာတ်ပုံများကို ဘယ်တော့မှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဒီစာမျက်နှာမှ ထွက်သွားနိုင်သည်။
+journal.window.sources.photos.scan.note.rescan = ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဤစာမျက်နှာမှ ထွက်သွားနိုင်သည်။
 
 journal.window.sources.photos.scan.paused = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
 
@@ -4993,7 +4993,7 @@ journal.window.sources.photos.scan.stat.earliest = ယခုအထိ စစ်�
 journal.window.sources.photos.title = ဓာတ်ပုံများ
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-       *[other] ဒီဓာတ်ပုံများကို ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။ ပုံတစ်ပုံစီ၊ ၎င်း၏ သုံးသပ်ချက်နှင့် တည်နေရာရှိလျှင် ၎င်းကိုပါ ရွှေ့မည်။ ပုံများမှ ဖြစ်လာသည့် လုပ်ဆောင်ချက်များတွင် ယခု ထိုပုံများ မပါဝင်တော့ပါ။ သက်ဆိုင်ရာ နေ့နှင့် အပတ်အကြောင်း ရေးထားသည့်စာများလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ဂျာနယ်က ကျန်ရှိသည်များမှ ရွေးထားသည့် စဉ်းစားမှုကို သုံးပြီး ထိုစာများကို ပြန်ရေးမည်။ ထိန်းသိမ်းနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည့်စာတွင် ထိုပုံများအကြောင်း ပါနေနိုင်သည်။ ဓာတ်ပုံစုထဲတွင် ဘာမှ မပြောင်းပါ။ ဖျက်ထားသည့် ပုံများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+       *[other] ဤဓာတ်ပုံများကို ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။ ပုံတစ်ပုံစီ၊ ၎င်း၏ သုံးသပ်ချက်နှင့် တည်နေရာရှိလျှင် ၎င်းကိုပါ ရွှေ့မည်။ ပုံများမှ ဖြစ်လာသည့် လုပ်ဆောင်ချက်များတွင် ယခု ထိုပုံများ မပါဝင်တော့ပါ။ သက်ဆိုင်ရာ နေ့နှင့် အပတ်အကြောင်း ရေးထားသည့်စာများလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ဂျာနယ်က ကျန်ရှိသည်များမှ ရွေးထားသည့် စဉ်းစားမှုကို သုံးပြီး ထိုစာများကို ပြန်ရေးမည်။ ထိန်းသိမ်းနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည့်စာတွင် ထိုပုံများအကြောင်း ပါနေနိုင်သည်။ ဓာတ်ပုံစုထဲတွင် မည်သည့်အရာမျှ မပြောင်းပါ။ ဖျက်ထားသည့် ပုံများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
     }
 
 journal.window.sources.photos.trash.modal.confirm = အမှိုက်ပုံးသို့ ရွှေ့
@@ -5008,13 +5008,13 @@ journal.window.sources.photos.trash.receipt = { $quantity ->
 
 journal.window.sources.photos.trash.receipt.open = အမှိုက်ပုံး ဖွင့်
 
-journal.window.sources.photos.turnoff.modal.body = { $device } မှ ထပ်တူညှိမှုကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ် (ပုံရိုက်ချိန်၊ နေရာနှင့် ချန်ထားသည့် အရေအတွက်) ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဓာတ်ပုံစုထဲမှာ ဘာမှ မပြောင်းပါ။
+journal.window.sources.photos.turnoff.modal.body = { $device } မှ ထပ်တူညှိမှုကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ် (ပုံရိုက်ချိန်၊ နေရာနှင့် ချန်ထားသည့် အရေအတွက်) ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဓာတ်ပုံစုထဲတွင် မည်သည့်အရာမျှ မပြောင်းပါ။
 
-journal.window.sources.photos.turnoff.modal.body.nodevice = ဓာတ်ပုံ ထပ်တူညှိမှုကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ် (ပုံရိုက်ချိန်၊ နေရာနှင့် ချန်ထားသည့် အရေအတွက်) ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဓာတ်ပုံစုထဲမှာ ဘာမှ မပြောင်းပါ။
+journal.window.sources.photos.turnoff.modal.body.nodevice = ဓာတ်ပုံ ထပ်တူညှိမှုကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံစု အသေးစိတ် (ပုံရိုက်ချိန်၊ နေရာနှင့် ချန်ထားသည့် အရေအတွက်) ကို ဖယ်ရှားမည်။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဓာတ်ပုံစုထဲတွင် မည်သည့်အရာမျှ မပြောင်းပါ။
 
 journal.window.sources.photos.turnoff.modal.title = ဓာတ်ပုံများ ပိတ်မည်လား။
 
-journal.window.sources.photos.unavailable.lede = ဒီဂျာနယ်မှာ ဓာတ်ပုံများ မဖွင့်ထားပါ။
+journal.window.sources.photos.unavailable.lede = ဤဂျာနယ်တွင် ဓာတ်ပုံများ မဖွင့်ထားပါ။
 
 journal.window.sources.photos.widen.confirm = { $quantity ->
        *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
@@ -5044,7 +5044,7 @@ journal.window.sources.selective.action.save.choice = ရွေးချယ်�
 
 journal.window.sources.selective.action.show = ပြ
 
-journal.window.sources.selective.action.start.from.today = ဒီနေ့ကနေ စတင်
+journal.window.sources.selective.action.start.from.today = ယနေ့မှ စတင်
 
 journal.window.sources.selective.action.try.again = ထပ်စမ်းပါ
 
@@ -5056,7 +5056,7 @@ journal.window.sources.selective.estimate.days = { $quantity ->
 
 journal.window.sources.selective.estimate.delta.heading = တိုးထားသည့် ရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
 
-journal.window.sources.selective.estimate.heading = ဒီရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
+journal.window.sources.selective.estimate.heading = ဤရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
 
 journal.window.sources.selective.estimate.more.days = { $quantity ->
        *[other] နောက်ထပ် { $count } ရက်
@@ -5080,9 +5080,9 @@ journal.window.sources.selective.range.all.since = { $month } မှစ၍
 
 journal.window.sources.selective.range.already.brought.in = ထည့်သွင်းပြီးသား
 
-journal.window.sources.selective.range.heading = ဒီနေ့ မတိုင်မီက
+journal.window.sources.selective.range.heading = ယနေ့ မတိုင်မီက
 
-journal.window.sources.selective.range.none = ဒီနေ့ မတိုင်မီက ဘာမှမရှိပါ
+journal.window.sources.selective.range.none = ယနေ့ မတိုင်မီက မည်သည့်အရာမျှ မရှိပါ
 
 journal.window.sources.selective.range.one.year = လွန်ခဲ့သည့် တစ်နှစ်
 
@@ -5134,9 +5134,9 @@ journal.window.sources.switcher.lede = စက်များနှင့် ထ�
 
 journal.window.sources.switcher.tab.imports = ထည့်သွင်းမှုများ
 
-journal.window.sources.syncs.empty.hint = ဆက်တင်များတွင် ချိတ်ဆက်ပြီးလျှင် { $plaud } နှင့် { $granola } ကို ဒီမှာ ပြမည်။
+journal.window.sources.syncs.empty.hint = ဆက်တင်များတွင် ချိတ်ဆက်ပြီးလျှင် { $plaud } နှင့် { $granola } ကို ဤနေရာတွင် ပြမည်။
 
-journal.window.sources.syncs.empty.hint.with.garmin = ဆက်တင်များတွင် ချိတ်ဆက်ပြီးလျှင် { $plaud }၊ { $granola } နှင့် { $garmin } ကို ဒီမှာ ပြမည်။
+journal.window.sources.syncs.empty.hint.with.garmin = ဆက်တင်များတွင် ချိတ်ဆက်ပြီးလျှင် { $plaud }၊ { $granola } နှင့် { $garmin } ကို ဤနေရာတွင် ပြမည်။
 
 journal.window.sources.syncs.garmin.expiring = ကီး မကြာမီ သက်တမ်းကုန်မည်
 
@@ -5164,7 +5164,7 @@ journal.window.support.report.automatic.disclosure = ဂျာနယ်က အ�
 
 journal.window.support.report.open = အစီရင်ခံစာ ပြုလုပ်
 
-journal.window.support.report.review.disclosure = ဒီမှာ အစီရင်ခံစာ ပြုလုပ်ပါ သို့မဟုတ် အမှားတစ်ခု၏ ဘေးရှိ "ဒီအမှားကို တင်ပြ" ကို သုံးပါ။ ဂျာနယ်က ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ကို မဖွင့်မီ အားလုံးကို ပြန်စစ်ရမည်။
+journal.window.support.report.review.disclosure = ဤနေရာတွင် အစီရင်ခံစာ ပြုလုပ်ပါ သို့မဟုတ် အမှားတစ်ခု၏ ဘေးရှိ "ဤပြဿနာကို တင်ပြ" ကို သုံးပါ။ ဂျာနယ်က ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ကို မဖွင့်မီ အားလုံးကို ပြန်စစ်ရမည်။
 
 journal.window.support.requests.link = တောင်းဆိုချက်များ၏ အခြေအနေ ကြည့်
 
@@ -5180,13 +5180,13 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
        *[other] { $count } မိနစ်
     }
 
-journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT အသုံးပြုမှု အကန့်အသတ် ပြည့်သွားသည်။ ChatGPT ဆက်တင်များတွင် အသုံးပြုမှုနှင့် အက်ပ် ကန့်သတ်ချက်များကို စစ်ဆေးပါ
+journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = ChatGPT အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်ပြီ။ ChatGPT ဆက်တင်များတွင် အသုံးပြုမှုနှင့် အက်ပ် ကန့်သတ်ချက်များ စစ်ပါ
 
 journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = စီမံလုပ်ဆောင်မှု အဆင့်တစ်ခု ဆက်တိုက် မအောင်မြင်ပါ။ ထပ်စမ်းပါ
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ဆက်တင်တစ်ခု မရှိပါ။ ဂျာနယ်၏ စီစဉ်သတ်မှတ်မှုကို စစ်ဆေးပါ
 
-journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ဒီဂျာနယ်အတွက် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ထားပါ။ အကြောင်းရင်း သိရန် စဉ်းစားမှုအက်ပ်ကို ဖွင့်ပါ။
+journal.window.system.health.backlog.day.confidential.processing.isn.t.active.for.this.journal.open.the.thinking = ဤဂျာနယ်အတွက် လျှို့ဝှက် စီမံလုပ်ဆောင်မှု မဖွင့်ထားပါ။ အကြောင်းရင်း သိရန် စဉ်းစားမှုအက်ပ်ကို ဖွင့်ပါ။
 
 journal.window.system.health.backlog.day.original.raw.media.is.missing.or.damaged.re.import.it = မူရင်းမီဒီယာ မရှိပါ သို့မဟုတ် ပျက်စီးနေသည်။ ပြန်ထည့်သွင်းပါ
 
@@ -5198,27 +5198,27 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = �
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = အလိုအလျောက် ပြင်ဆင်နေသည်။ ခဏနေလျှင် ပြန်စစ်ပါ
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာမှာ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT မှ ထွက်ထားသည်။ စဉ်းစားမှုစာမျက်နှာတွင် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI မော်ဒယ်က ပြန်စာတစ်ခုလုံးကို စဉ်းစားရန် သုံးခဲ့သည်။ စဉ်းစားမှုစာမျက်နှာတွင် အခြားမော်ဒယ် စမ်းပါ
 
-journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = AI ဝန်ဆောင်မှုပေးသူက တောင်းဆိုချက်တစ်ခုကို ငြင်းပယ်ခဲ့သည်။ ထပ်စမ်းလည်း မထူးပါ။ ဒီချို့ယွင်းချက်ကို တင်ပြပါ။
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = AI ဝန်ဆောင်မှုပေးသူက တောင်းဆိုချက်တစ်ခုကို ငြင်းပယ်ခဲ့သည်။ ထပ်စမ်းလည်း မထူးပါ။ ဤချို့ယွင်းချက်ကို တင်ပြပါ။
 
 journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = AI ဝန်ဆောင်မှုပေးသူနှင့် ချိတ်ဆက်မရပါ။ ထပ်စမ်းပါ
 
-journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ဒီ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာမှာ အခြား ဝန်ဆောင်မှုပေးသူကို ရွေးပါ။
+journal.window.system.health.backlog.day.this.chatgpt.account.can.t.be.used.for.thinking.pick.another.provider.o = ဤ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာတွင် အခြား ဝန်ဆောင်မှုပေးသူကို ရွေးပါ။
 
-journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = ဒီရက်၏ ကျန်အကြောင်းအရာကို လျှော့ပြီးသော်လည်း ဒီစက်ပေါ်ရှိ မော်ဒယ်တွင် မဆံ့သေးပါ။ ဆက်ကြိုးစားမည်
+journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will.not.fit.the.on.device.model.aft = ဤရက်၏ ကျန်အကြောင်းအရာကို လျှော့ပြီးသော်လည်း ဤစက်ပေါ်ရှိ မော်ဒယ်တွင် မဆံ့သေးပါ။ ဆက်ကြိုးစားမည်
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = အလိုအလျောက် ထပ်စမ်းရန် စောင့်နေသည်။ လောလောဆယ် လုပ်စရာ မလိုသေးပါ
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = AI ဝန်ဆောင်မှုပေးသူက ကီးကို လက်မခံခဲ့ပါ။ စဉ်းစားမှုစာမျက်နှာမှာ စစ်ပါ။
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = AI ဝန်ဆောင်မှုပေးသူက ကီးကို လက်မခံခဲ့ပါ။ စဉ်းစားမှုစာမျက်နှာတွင် စစ်ပါ။
 
 journal.window.system.health.backlog.verdict.age.unknown = နောက်ဆုံး အခြေအနေ အပ်ဒိတ်လုပ်ချိန်ကို အတည်မပြုနိုင်သဖြင့် ဂျာနယ်က ကျန်အလုပ်များ ပြီးမပြီး မသိနိုင်ပါ။
 
-journal.window.system.health.backlog.verdict.all.caught.up = ဂျာနယ်မှာ လုပ်စရာကျန်တာ မရှိတော့ပါ။
+journal.window.system.health.backlog.verdict.all.caught.up = ဂျာနယ်တွင် လုပ်ဆောင်ရန် ကျန်ရှိသည်များ မရှိတော့ပါ။
 
-journal.window.system.health.backlog.verdict.caught.up = ဂျာနယ်မှာ ကျန်အလုပ် ပြီးပြီ။
+journal.window.system.health.backlog.verdict.caught.up = ဂျာနယ်တွင် ကျန်အလုပ် ပြီးပြီ။
 
 journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
        *[other] { $stuck_days } ရက်အတွက် အကူအညီ လိုသည်။ { $pending_quantity ->
@@ -5231,11 +5231,11 @@ journal.window.system.health.backlog.verdict.pending = { $quantity ->
     }
 
 journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
-       *[other] ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။ နောက်ဆုံး အပ်ဒိတ်က လွန်ခဲ့သည့် { $count } ရက်က ဖြစ်သည်။
+       *[other] ဂျာနယ်တွင် ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။ နောက်ဆုံး အပ်ဒိတ်က လွန်ခဲ့သည့် { $count } ရက်က ဖြစ်သည်။
     }
 
 journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
-       *[other] ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။ နောက်ဆုံး အပ်ဒိတ်က လွန်ခဲ့သည့် { $count } နာရီက ဖြစ်သည်။
+       *[other] ဂျာနယ်တွင် ကျန်အလုပ် ပြီးမပြီး မရှင်းပါ။ နောက်ဆုံး အပ်ဒိတ်က လွန်ခဲ့သည့် { $count } နာရီက ဖြစ်သည်။
     }
 
 journal.window.system.health.backlog.verdict.stale.unknown = နောက်ဆုံး အခြေအနေ အပ်ဒိတ်လုပ်ချိန်ကို အတည်မပြုနိုင်သဖြင့် ဂျာနယ်က ကျန်အလုပ်များ ပြီးမပြီး မသိနိုင်ပါ။
@@ -5244,7 +5244,7 @@ journal.window.system.health.backlog.verdict.stuck = { $quantity ->
        *[other] အကူအညီ လိုသည့် { $count } ရက်မှလွဲ၍ ကျန်အလုပ် ပြီးပြီ။
     }
 
-journal.window.system.health.backlog.verdict.unclear.now = ဂျာနယ်မှာ လုပ်စရာ ကျန်သေးသလား အခု မသေချာပါ။
+journal.window.system.health.backlog.verdict.unclear.now = ဂျာနယ်တွင် လုပ်စရာ ကျန်သေးသည်လား ယခု မသေချာပါ။
 
 journal.window.system.health.index.behind.count = { $quantity ->
        *[other] ရှာဖွေစနစ်က ဂျာနယ်၏ ပြောင်းလဲမှု { $count } ခုကို ထည့်နေသည်။
@@ -5264,7 +5264,7 @@ journal.window.system.health.index.failed.deletions = ဖယ်ရှားထ�
 
 journal.window.system.health.index.failed.files = ဂျာနယ် အပ်ဒိတ်အချို့ကို ရှာဖွေမှုထဲ ထည့်၍ မရခဲ့ပါ။
 
-journal.window.system.health.index.newer.generation = ရှာဖွေစနစ်ကို နောက်ဆုံး အပ်ဒိတ်လုပ်ခဲ့သည်မှာ solstone ၏ ပိုသစ်သည့် ဗားရှင်းဖြစ်သည်။ ဒီဗားရှင်းက ပြောင်းလဲမှုအသစ်များ ထပ်မထည့်ပါ။
+journal.window.system.health.index.newer.generation = solstone ၏ ပိုသစ်သည့် ဗားရှင်းက ရှာဖွေစနစ်ကို နောက်ဆုံး အပ်ဒိတ်လုပ်ခဲ့သဖြင့် ဤဗားရှင်းက ပြောင်းလဲမှုအသစ်များ ထပ်မထည့်ပါ။
 
 journal.window.system.health.index.ok = ရှာဖွေစနစ်က ဂျာနယ်၏ နောက်ဆုံးအခြေအနေနှင့် ကိုက်ညီသည်။
 
@@ -5272,7 +5272,7 @@ journal.window.system.health.index.queued.unavailable = ယခု ရှာဖ�
 
 journal.window.system.health.index.repair = ရှာဖွေစနစ် အပ်ဒိတ်လုပ်ခြင်း ရပ်သွားသည်။ ပြင်ဆင်ရန် လိုသည်။
 
-journal.window.system.health.index.repeated.rebuild = ဒီတစ်ပတ်တွင် ရှာဖွေစနစ်ကို တစ်ကြိမ်ထက်ပို၍ ပြန်တည်ဆောက်ခဲ့ရသည်။ ဒစ်ခ် ပျက်စီးနေခြင်း ဖြစ်နိုင်သည်။
+journal.window.system.health.index.repeated.rebuild = ဤတစ်ပတ်တွင် ရှာဖွေစနစ်ကို တစ်ကြိမ်ထက်ပို၍ ပြန်တည်ဆောက်ခဲ့ရသည်။ ဒစ်ခ် ပျက်စီးနေခြင်း ဖြစ်နိုင်သည်။
 
 journal.window.system.health.index.retained.count = { $quantity ->
        *[other] ဂျာနယ်ထဲ မရှိတော့သည့် ထည့်သွင်းချက် { $count } ခု ရှာဖွေမှုတွင် ဆက်ပေါ်နေသည်။
@@ -5288,7 +5288,7 @@ journal.window.system.health.not.yet.engine.local = စက်တွင်း စ
 
 journal.window.system.health.not.yet.engine.spp = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုကို စီစဉ်သတ်မှတ်ပြီးလျှင် ဂျာနယ်က ကျန်အလုပ်များ စလုပ်မည်။
 
-journal.window.system.health.not.yet.first.night = ပထမညပြီးလျှင် ဂျာနယ်မှာ ကျန်အလုပ် ပြီးမပြီး သိနိုင်မည်။
+journal.window.system.health.not.yet.first.night = ပထမညပြီးလျှင် ဂျာနယ်တွင် ကျန်အလုပ် ပြီးမပြီး သိနိုင်မည်။
 
 journal.window.system.health.not.yet.search = ရှာဖွေစနစ်က ညတွင်းချင်း ကျန်အလုပ်များ လုပ်ပြီးမည်။
 
