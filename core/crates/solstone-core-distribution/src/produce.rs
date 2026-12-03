@@ -3657,6 +3657,19 @@ mod tests {
             !musl_argv.iter().any(|s| s == "journal-mcp-endpoint"),
             "argv must never contain bare journal-mcp-endpoint token"
         );
+        let musl_social_matches: Vec<_> = musl_argv
+            .windows(2)
+            .filter(|pair| *pair == ["--features", "solstone-core/social-memory-dev"])
+            .collect();
+        assert_eq!(
+            musl_social_matches.len(),
+            1,
+            "musl-static argv must include solstone-core/social-memory-dev exactly once"
+        );
+        assert!(
+            !musl_argv.iter().any(|s| s == "social-memory-dev"),
+            "argv must never contain bare social-memory-dev token"
+        );
 
         let zig_bins = bins_for_resolved_lane(&inventory, target_linux, "zig-gnu-2.27");
         let zig_argv = cargo_argv(&target_linux.triple_gnu, &zig_bins);
@@ -3669,6 +3682,10 @@ mod tests {
         assert!(
             !zig_argv.iter().any(|s| s == "journal-mcp-endpoint"),
             "helper-only lane must not contain bare mcp feature"
+        );
+        assert!(
+            !zig_argv.iter().any(|s| s.contains("social-memory-dev")),
+            "helper-only lane must not contain social-memory feature"
         );
         assert!(
             !zig_argv.iter().any(|s| s == "--features"),
@@ -3707,6 +3724,15 @@ mod tests {
             1,
             "apple-native argv must include solstone-core/journal-mcp-endpoint exactly once"
         );
+        let macos_social_matches: Vec<_> = macos_argv
+            .windows(2)
+            .filter(|pair| *pair == ["--features", "solstone-core/social-memory-dev"])
+            .collect();
+        assert_eq!(
+            macos_social_matches.len(),
+            1,
+            "apple-native argv must include solstone-core/social-memory-dev exactly once"
+        );
 
         let synthetic_helpers = vec![
             (
@@ -3728,6 +3754,12 @@ mod tests {
                 .iter()
                 .any(|s| s.contains("journal-mcp-endpoint")),
             "synthetic helper list must not contain mcp feature"
+        );
+        assert!(
+            !synthetic_argv
+                .iter()
+                .any(|s| s.contains("social-memory-dev")),
+            "synthetic helper list must not contain social-memory feature"
         );
     }
 

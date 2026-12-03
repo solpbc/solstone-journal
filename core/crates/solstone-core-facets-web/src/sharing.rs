@@ -262,20 +262,26 @@ impl Counts {
     }
 
     fn view(&self, link: &Link) -> Value {
-        json!({"id":link.id,"kind":link.kind,"name":link.name,"handle":link.handle,"role":link.role,
+        let mut out = json!({"id":link.id,"kind":link.kind,"name":link.name,"handle":link.handle,"role":link.role,
             "members":link.members,"invited_at":link.invited_at,
             "sent":self.sent.get(&link.id).copied().unwrap_or_default(),
-            "received":self.received.get(&link.id).copied().unwrap_or_default()})
+            "received":self.received.get(&link.id).copied().unwrap_or_default()});
+        if link.role == "authority" {
+            out["invite"] = invite(link);
+        }
+        out
     }
 }
 
+fn invite(link: &Link) -> Value {
+    json!({"space_ref":link.space,"url":format!("https://solstone.app/join#{}",link.space)})
+}
 fn view(root: &FsPath, l: &Link) -> Result<Value, Error> {
     Ok(Counts::load(root)?.view(l))
 }
 fn created(root: &FsPath, l: Link) -> Result<Value, Error> {
-    Ok(
-        json!({"link":view(root,&l)?,"invite":{"space_ref":l.space,"url":format!("https://solstone.app/join#{}",l.space)}}),
-    )
+    let inv = invite(&l);
+    Ok(json!({"link":view(root,&l)?,"invite":inv}))
 }
 
 async fn all_links(State(root): State<PathBuf>) -> Response {
@@ -961,5 +967,59 @@ mod tests {
             .await
             .expect("response");
         assert_eq!(future_put.status(), StatusCode::CONFLICT);
+    }
+
+    #[tokio::test]
+    async fn links_route_includes_invite_for_authority_links_only() {
+        let (dir, router) = app();
+        let root = dir.path();
+        std::fs::create_dir_all(root.join("social")).unwrap();
+        let authority_space = "at:space/did:plc:owner/app.solstone.memory.shared/3n2wamhgx6k2a";
+        let member_space = "at:space/did:plc:other/app.solstone.memory.shared/3n2wamhgx6k2b";
+        std::fs::write(
+            root.join("social/links.json"),
+            serde_json::to_vec(&json!([
+                {
+                    "id": "link-auth",
+                    "account": "did:plc:owner",
+                    "space": authority_space,
+                    "kind": "group",
+                    "name": "Trail club",
+                    "handle": null,
+                    "role": "authority",
+                    "members": [],
+                    "invited_at": "2026-11-20T10:00:00Z",
+                    "pending": false
+                },
+                {
+                    "id": "link-member",
+                    "account": "did:plc:owner",
+                    "space": member_space,
+                    "kind": "person",
+                    "name": "bob.test",
+                    "handle": "bob.test",
+                    "role": "writer",
+                    "members": [],
+                    "invited_at": null,
+                    "pending": false
+                }
+            ]))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (status, _, body) = call(&router, "GET", &format!("{API}/links")).await;
+        assert_eq!(status, StatusCode::OK);
+        let parsed: Value = serde_json::from_slice(&body).unwrap();
+        let links = parsed["links"].as_array().unwrap();
+        assert_eq!(links.len(), 2);
+        let auth = links.iter().find(|l| l["id"] == "link-auth").unwrap();
+        assert_eq!(auth["invite"]["space_ref"], authority_space);
+        assert_eq!(
+            auth["invite"]["url"],
+            format!("https://solstone.app/join#{authority_space}")
+        );
+        let member = links.iter().find(|l| l["id"] == "link-member").unwrap();
+        assert!(member.get("invite").is_none());
     }
 }

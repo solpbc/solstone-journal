@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-// The experiences sharing screens, in development builds only. The
-// experiences page calls these hooks when this script is present; a build
-// without it has none of these screens or the routes they call.
+// The experiences sharing screens, when the journal is built with social
+// memory. The experiences page calls these hooks when this script is present;
+// a build without it has none of these screens or the routes they call.
 //
 // Every call goes to the social endpoints. One that answers 501 with
 // {"built": false} isn't built yet in this build, and the screen it feeds
@@ -24,6 +24,9 @@
   // A join waiting on sign-in survives a reload of this tab, and nothing else.
   const JOIN_PENDING_KEY = 'solstone.experiences.join';
   const SPACE_REF = /^at:space\/(did:[a-z0-9]+:[A-Za-z0-9._:%-]+)\/app\.solstone\.memory\.shared\/([A-Za-z0-9._~:-]{1,512})$/;
+  const ATGRP_SPACE_REF = /^at:space\/(did:(?:plc|web):[A-Za-z0-9._:%-]+)\/org\.atgrp\.(?:meta|members)\/self$/;
+  const ATPROTO_DID = /^did:(?:plc|web):[A-Za-z0-9._:%-]{1,2048}$/;
+  const HANDLE_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
   let app = null;
   let root = null;
@@ -39,6 +42,7 @@
     received: null, // { notBuilt } | { data: { items, access_lost } }
     recvSel: null,
     peopleSel: null,
+    inviteOpen: null, // link id whose invite disclosure should start open (e.g. after adding a group member)
     flow: null,
     invites: new Map(), // link id -> Invite, kept from when the link was made
     sheet: null,
@@ -1162,9 +1166,12 @@
     return `<div class="exp-share-split${open ? ' exp-share-split--open' : ''}"><div class="exp-share-list">${listHtml}</div><div class="exp-share-detail">${linkDetailHtml()}</div></div>`;
   }
 
-  function inviteHtml(l, invite) {
-    return `<section class="exp-share-invite" aria-labelledby="exp-share-invite-h">`
-      + `<h3 class="exp-share-sec-h" id="exp-share-invite-h">${app.esc(t('invite.heading', [['name', l.name || l.handle || '']]))}</h3>`
+  function inviteHtml(l, invite, headed = true) {
+    const heading = headed
+      ? `<h3 class="exp-share-sec-h" id="exp-share-invite-h">${app.esc(t('invite.heading', [['name', l.name || l.handle || '']]))}</h3>`
+      : '';
+    return `<section class="exp-share-invite"${headed ? ' aria-labelledby="exp-share-invite-h"' : ''}>`
+      + heading
       + `<p>${te('invite.body')}</p>`
       + `<div class="exp-share-invite-link"><code>${app.esc(invite.url || '')}</code><button type="button" class="exp-btn exp-btn--sm exp-share-target" data-share-copy="${app.esc(invite.url || '')}">${te('invite.copy')}</button></div>`
       + `<p class="exp-share-muted">${te('invite.privacy')}</p>`
@@ -1190,7 +1197,7 @@
       + `</li>`).join('');
     const sent = Number(l.sent) || 0;
     const got = Number(l.received) || 0;
-    const invite = S.invites.get(l.id);
+    const invite = l.invite || S.invites.get(l.id);
     let html = `<article class="exp-share-link" aria-labelledby="exp-share-link-h">`
       + `<button type="button" class="exp-btn exp-btn--sm exp-back-btn exp-share-target" data-share-link-back>← ${te('action.back.to.list')}</button>`
       + `<div class="exp-share-by">${avatar(l.name || l.handle, 'exp-share-av--lg')}<div><h2 class="exp-detail-title" id="exp-share-link-h">${app.esc(l.name || l.handle || '')}</h2>`
@@ -1204,7 +1211,10 @@
         + `<button type="submit" class="exp-btn">${te('member.add')}</button></div>`
         + `<p class="exp-share-muted">${te('member.add.help')}</p></form>`;
     }
-    if (l.invited_at && !sent && !got && invite) html += inviteHtml(l, invite);
+    if (invite) {
+      if (l.invited_at && !sent && !got) html += inviteHtml(l, invite);
+      else html += `<details class="exp-share-disclosure"${S.inviteOpen === l.id ? ' open' : ''}><summary>${app.esc(t('invite.heading', [['name', l.name || l.handle || '']]))}</summary>${inviteHtml(l, invite, false)}</details>`;
+    }
     if (!sent) {
       html += `<h3 class="exp-section-heading">${te('link.shared.list')}</h3><p class="exp-share-muted">${te('link.shared.none')}</p>`;
     }
@@ -1233,7 +1243,7 @@
     const f = S.flow;
     if (f.done) {
       const l = linkById(f.done) || f.link;
-      const invite = S.invites.get(f.done);
+      const invite = (l && l.invite) || S.invites.get(f.done);
       return `<article class="exp-share-link">`
         + `<div class="exp-share-by">${avatar(l.name || l.handle, 'exp-share-av--lg')}<div><h2 class="exp-detail-title">${app.esc(l.name || l.handle || '')}</h2>`
         + (l.handle ? `<p class="exp-share-muted">${app.esc(l.handle)}</p>` : '') + `</div></div>`
@@ -1365,7 +1375,10 @@
       showToast(failText(r, r.status === 404 ? t('link.notfound', [['handle', handle]]) : null));
       return;
     }
-    if (r.data && r.data.link) replaceLink(r.data.link);
+    if (r.data && r.data.link) {
+      replaceLink(r.data.link);
+      S.inviteOpen = r.data.link.id;
+    }
     renderPanel();
   }
 
@@ -1611,9 +1624,9 @@
   // ── joining someone's space ────────────────────────────────────────────
 
   // An invite as pasted or handed over: the solstone.app link, the app's
-  // own link, or the space's address itself. Only a well-formed address of a
-  // shared-memories space is ever sent anywhere.
-  function parseInvite(raw) {
+  // own link, or the space's address itself. Deep-link arrival only ever
+  // accepts a well-formed shared-memories space address.
+  function unwrapInviteText(raw) {
     let text = String(raw || '').trim();
     if (!text) return null;
     text = text.replace(/^https?:\/\/(?:www\.)?solstone\.app\/join\/?#/i, '');
@@ -1632,8 +1645,37 @@
       }
     }
     text = text.trim();
+    return text || null;
+  }
+
+  function parseInvite(raw) {
+    const text = unwrapInviteText(raw);
+    if (!text) return null;
     const m = SPACE_REF.exec(text);
     return m ? { ref: text, did: m[1] } : null;
+  }
+
+  function normalizeHandle(raw) {
+    const handle = String(raw || '').trim().replace(/^@+/, '').toLowerCase();
+    if (!handle || handle.length > 253) return null;
+    const labels = handle.split('.');
+    if (labels.length < 2) return null;
+    return labels.every((label) => HANDLE_LABEL.test(label)) ? handle : null;
+  }
+
+  // Manual paste in "Join with an invite": accepts everything parseInvite()
+  // does plus an Atmosphere Group space address, DID, or handle so the
+  // journal's org.atgrp.space discovery can resolve it.
+  function parseManualJoin(raw) {
+    const exact = parseInvite(raw);
+    if (exact) return exact;
+    const text = unwrapInviteText(raw);
+    if (!text) return null;
+    const grp = ATGRP_SPACE_REF.exec(text);
+    if (grp) return { ref: text, did: grp[1] };
+    if (ATPROTO_DID.test(text)) return { ref: text, did: text };
+    const handle = normalizeHandle(text);
+    return handle ? { ref: handle, did: handle } : null;
   }
 
   function rememberJoin(ref) {
@@ -1687,7 +1729,7 @@
     } catch (_) {
       raw = null;
     }
-    const invite = parseInvite(raw) || parseInvite(pendingJoin());
+    const invite = raw !== null ? parseInvite(raw) : parseManualJoin(pendingJoin());
     if (invite) openJoin(invite);
     else rememberJoin(null);
   }
@@ -1900,12 +1942,14 @@
     const linkRow = target.closest('[data-share-link]');
     if (linkRow) {
       S.peopleSel = linkRow.getAttribute('data-share-link');
+      S.inviteOpen = null;
       S.flow = null;
       renderPanel();
       return;
     }
     if (target.closest('[data-share-link-back]')) {
       S.peopleSel = null;
+      S.inviteOpen = null;
       renderPanel();
       return;
     }
@@ -2027,7 +2071,7 @@
       submitSigninPaste();
     } else if (form.matches('[data-share-join-form]')) {
       e.preventDefault();
-      const invite = parseInvite(S.flow && S.flow.ref);
+      const invite = parseManualJoin(S.flow && S.flow.ref);
       if (!invite) {
         S.flow.error = t('join.paste.invalid');
         renderPanel();

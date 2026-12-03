@@ -16,9 +16,8 @@ unsafe_code = "deny"
 full-tests = ["solstone-core-journal-io/test-hooks", "solstone-core-local/test-hooks", "solstone-core-chatgpt-auth/test-hooks", "solstone-core-indexer-store/test-hooks", "solstone-core-user-skill/test-hooks"]
 test-hooks = ["solstone-core-system/test-hooks", "solstone-core-local/test-hooks"]
 journal-mcp-endpoint = ["dep:solstone-core-mcp-endpoint"]
-# Social memory's sign-in and share command, and the experiences sharing
-# screens, for development builds and rehearsals only. No shipped feature list
-# names it.
+# Social memory's sign-in, sharing, group, and experiences sharing screens.
+# Shipped journals compile it through core/distribution/shipped-core-features.txt.
 social-memory-dev = ["solstone-core-system/social-memory-dev", "solstone-core-facets/social-memory-dev", "solstone-core-mcp-endpoint?/social-memory-dev", "dep:solstone-core-social-memory", "solstone-core-social-memory/dev-command", "solstone-core-convey-shell/social-memory-dev"]
 
 [lib]

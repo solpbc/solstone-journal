@@ -904,6 +904,13 @@ mod tests {
                 1,
                 "the agent connector is compiled into the Windows journal exactly once"
             );
+            assert_eq!(
+                argv.windows(2)
+                    .filter(|pair| *pair == ["--features", "solstone-core/social-memory-dev"])
+                    .count(),
+                1,
+                "social memory is compiled into the Windows journal exactly once"
+            );
             assert!(
                 !argv
                     .iter()

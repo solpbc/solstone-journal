@@ -3,3 +3,4 @@
 # `make build-shipped-features` both read this list, so a checkout built with
 # that target runs the same solstone-core an owner runs.
 journal-mcp-endpoint
+social-memory-dev
