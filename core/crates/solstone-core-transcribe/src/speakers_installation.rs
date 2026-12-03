@@ -924,32 +924,54 @@ fn process_started_at(instance: &ProcessInstance) -> Option<String> {
         .map(|value| solstone_core_time::utc_z(value, solstone_core_time::Precision::Nanos))
 }
 
+/// Choose guidance for an already rejected input. A child that may borrow
+/// the generation keeps its input error. This check never authorizes work.
+pub(super) fn standalone_supervisor_contention(
+    journal: &Path,
+) -> Option<(SpeakersAnalyzeOwnerView, CliError)> {
+    if env::var_os(GENERATION_ENV_KEY).is_some() {
+        return None;
+    }
+    let owner = read_speakers_analyze_owner(journal);
+    if matches!(
+        owner,
+        SpeakersAnalyzeOwnerView::Available {
+            role: SpeakersAnalyzeOwnerRole::Supervisor,
+            ..
+        }
+    ) {
+        let error = contention_error_for(&owner);
+        Some((owner, error))
+    } else {
+        None
+    }
+}
+
 /// The first token of every generation-contention refusal.
 pub(crate) const GENERATION_CONTENDED: &str = "generation-lease-contended";
 
 fn generation_contention_error(journal: &Path) -> CliError {
-    let diagnostic = match read_speakers_analyze_owner(journal) {
+    contention_error_for(&read_speakers_analyze_owner(journal))
+}
+
+fn contention_error_for(owner: &SpeakersAnalyzeOwnerView) -> CliError {
+    let diagnostic = match owner {
         SpeakersAnalyzeOwnerView::Available {
             role,
             pid,
             started_at,
             install_generation_id,
         } => {
-            let age = SpeakersAnalyzeOwnerView::Available {
-                role,
-                pid,
-                started_at: started_at.clone(),
-                install_generation_id: install_generation_id.clone(),
-            }
-            .age(Timestamp::now())
-            .map_or_else(|| "unavailable".to_owned(), |age| age.as_secs().to_string());
+            let age = owner
+                .age(Timestamp::now())
+                .map_or_else(|| "unavailable".to_owned(), |age| age.as_secs().to_string());
             solstone_core_cli_copy::Diagnostic::new(
                 "journal.cli.think.preflight.held",
                 [
                     ("role", &(role.as_str())),
-                    ("pid", &(pid)),
-                    ("started", &(started_at)),
-                    ("generation", &(install_generation_id)),
+                    ("pid", pid),
+                    ("started", started_at),
+                    ("generation", install_generation_id),
                     ("age", &(age)),
                 ],
             )
@@ -1033,6 +1055,73 @@ fn generation_lock_path(journal: &Path) -> PathBuf {
 
 fn owner_path(journal: &Path) -> PathBuf {
     journal.join("health/speakers-analyze/owner.json")
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod standalone_input_tests {
+    use super::*;
+
+    #[test]
+    fn outside_segment_wav_reports_running_owner_only_while_the_lease_is_held() {
+        let journal = tempfile::tempdir().unwrap();
+        let audio = journal.path().join("outside.wav");
+        fs::write(&audio, b"fixture").unwrap();
+        let invoke = || {
+            crate::run_cli_in_with_policy(
+                None,
+                [audio.to_string_lossy().into_owned()],
+                journal.path(),
+                &mut |_| panic!("rejected input must not dispatch"),
+                crate::CliHostPolicy {
+                    local_backend: None,
+                    available_bytes: None,
+                    floor_bytes: None,
+                    skip_supervisor_check: true,
+                },
+                #[cfg(windows)]
+                None,
+            )
+            .unwrap_err()
+        };
+        #[cfg(not(windows))]
+        let lease = enter_with_proof(
+            journal.path(),
+            SpeakersAnalyzeOwnerRole::Supervisor,
+            serde_json::json!({"fixture": true}),
+        )
+        .unwrap();
+        #[cfg(windows)]
+        let lease = {
+            use std::os::windows::fs::OpenOptionsExt;
+
+            let id = "fixture-generation";
+            let lock = generation_lock_path(journal.path());
+            fs::create_dir_all(lock.parent().unwrap()).unwrap();
+            let file = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .share_mode(0)
+                .open(lock)
+                .unwrap();
+            write_json(
+                generation_path(journal.path()),
+                &json!({"schema": INSTALL_GENERATION_SCHEMA, "id": id}),
+                OWNER_WRITE_OPTIONS,
+            )
+            .unwrap();
+            write_owner_record(journal.path(), SpeakersAnalyzeOwnerRole::Supervisor, id).unwrap();
+            file
+        };
+        let held = invoke();
+        assert_eq!(held.exit_code(), 78);
+        assert!(held.message().unwrap().contains("solstone import"));
+
+        drop(lease);
+        let free = invoke();
+        assert_eq!(free.exit_code(), 2);
+        assert!(free.message().unwrap().contains("segment directory"));
+        assert!(!journal.path().join("health/stt-memory-hold.json").exists());
+    }
 }
 
 #[cfg(all(test, not(windows)))]

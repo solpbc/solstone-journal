@@ -309,7 +309,12 @@ fn run_cli_in_with_policy(
                     .expect("selection was validated"),
                 journal_path,
             )
-            .map_err(CliRunError::Cli)?,
+            .map_err(|path_error| {
+                match speakers_installation::standalone_supervisor_contention(journal_path) {
+                    Some((owner, error)) => owner_route_when_contended_in(locale, owner, error),
+                    None => CliRunError::Cli(path_error),
+                }
+            })?,
         )
     };
     let config = config::read_transcribe_config(journal_path).map_err(|error| {
