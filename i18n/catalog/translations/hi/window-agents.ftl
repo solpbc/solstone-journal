@@ -159,7 +159,7 @@ journal.window.agents.button.label.copy = कॉपी करें
 
 journal.window.agents.button.label.delete = मिटाएँ
 
-journal.window.agents.button.label.dismiss = खारिज करें
+journal.window.agents.button.label.dismiss = बंद करें
 
 journal.window.agents.button.label.done = हो गया
 
@@ -567,7 +567,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
        *[other] यह अपनी { $count } यादें फिर ढूँढ सकता है।
     }
 
-journal.window.agents.memory.receipt.erase.day = अगर आप इसे वापस नहीं लाते, तो यह { $erase_day } को मिट जाएगी।
+journal.window.agents.memory.receipt.erase.day = अगर आप इसे वापस नहीं लाते, तो यह { $erase_day } को पूरी तरह मिट जाएगी।
 
 journal.window.agents.memory.receipt.erase.failed = वह याद मिटाई नहीं जा सकी
 
@@ -793,7 +793,7 @@ journal.window.agents.section.heading.nothing.matches.these.filters = इन फ
 
 journal.window.agents.section.heading.pause = रोकें
 
-journal.window.agents.section.heading.paused = रुका हुआ
+journal.window.agents.section.heading.paused = रुका है
 
 journal.window.agents.section.heading.suggestions = सुझाव
 
@@ -1118,7 +1118,7 @@ journal.window.agents.visible.text.only.on.the.device.running.your = सिर�
 
 journal.window.agents.visible.text.only.the.first.matching.requests.are = सिर्फ़ पहले 100 मेल खाते अनुरोध दिखते हैं। ये गिनतियाँ कम से कम इतनी हैं।
 
-journal.window.agents.visible.text.paused = रुका हुआ
+journal.window.agents.visible.text.paused = रुका है
 
 journal.window.agents.visible.text.pick.where.the.agent.is.first = पहले चुनें कि एजेंट कहाँ है। जोड़ी कोड सिर्फ़ आपके चुने विकल्प के लिए काम करता है।
 
@@ -1446,11 +1446,11 @@ journal.window.briefing.section.empty = बताने के लिए कु�
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = इस ChatGPT खाते से विश्लेषण नहीं हो सकता। विश्लेषण पेज पर कोई दूसरा प्रदाता चुनें।
 
-journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT से साइन आउट हो गया। विश्लेषण पेज पर फिर साइन इन करें
+journal.window.describe.notification.blocked.chatgpt.sign.in.required = ChatGPT से साइन आउट हो गया। विश्लेषण पेज पर फिर साइन इन करें।
 
 journal.window.describe.notification.blocked.confidential.access.ended = इस जर्नल के लिए गोपनीय प्रोसेसिंग सक्रिय नहीं है। वजह जानने के लिए विश्लेषण पेज खोलें
 
-journal.window.describe.notification.blocked.provider.key.invalid = आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। विश्लेषण पेज पर इसकी जाँच करें
+journal.window.describe.notification.blocked.provider.key.invalid = आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। विश्लेषण पेज पर इसकी जाँच करें।
 
 journal.window.describe.notification.blocked.provider.key.missing = आपके AI प्रदाता को कुंजी चाहिए। विश्लेषण पेज पर कुंजी जोड़ें
 
