@@ -74,7 +74,12 @@ script's view, and the named review has to account for them separately.
 An unchanged registry package newly reached by a shipped feature can instead
 be named with `--admit-closure-promotion NAME@VERSION`. The prior acquired
 source bytes stay unchanged; its licence texts are verified against that
-companion and added to NOTICES. Unnamed gains still refuse.
+companion and added to NOTICES. Unnamed gains still refuse. Naming a
+promotion is a licence review just as naming an in-closure addition is: a
+promotion may declare a flat disjunction with one wholly permissive
+alternative, which the named review elects and the refresh report records under
+`licence_elections` (the worked case is blake3 1.8.7, `CC0-1.0 OR Apache-2.0 OR
+Apache-2.0 WITH LLVM-exception`, entering the closure with `social-memory-dev`).
 Cargo metadata always includes the canonical shipped-core-features list.
 A reviewed promotion that declares an Apache-2.0 option but publishes no text
 can name `--admit-standard-apache-text NAME@VERSION`. This acquires the
@@ -252,6 +257,7 @@ import tarfile
 import tempfile
 import tomllib
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -1485,8 +1491,8 @@ def cargo_git_checkout(source: str, revision: str) -> Path:
 # Licence identifiers an added, promoted or upgraded registry package may carry.
 # Anything else, including a copyleft or unknown identifier anywhere in the
 # expression, refuses, except the elected flat disjunction of a named addition
-# (`--admit-closure-addition` or `--admit-licence-election`;
-# `elected_permissive_alternative`).
+# or promotion (`--admit-closure-addition`, `--admit-licence-election` or
+# `--admit-closure-promotion`; `elected_permissive_alternative`).
 PERMISSIVE_LICENSE_IDS = frozenset(
     {
         "0BSD",
@@ -1605,7 +1611,8 @@ def require_permissive_additions(
 
     Every identifier in the expression must be permissive, with one scoped
     exception: a package named in `elect_permissive` (a reviewed
-    `--admit-closure-addition` or `--admit-licence-election`) may declare a
+    `--admit-closure-addition`, `--admit-licence-election` or
+    `--admit-closure-promotion`) may declare a
     flat disjunction with one wholly permissive alternative, which that named
     review elects (an `id WITH LLVM-exception` alternative is well formed there
     but never elected). Unnamed packages, parentheses and any other WITH keep
@@ -1685,7 +1692,9 @@ def pinned_upstream_licence_references(
     parent up to the repository root; the first directory holding licence
     files supplies them all. Each text must hash to the blob id the revision's
     tree lists for it, so the bytes are the ones the revision holds and not
-    merely whatever the URL served.
+    merely whatever the URL served. A file name is matched with surrounding
+    whitespace ignored (mriise/smol-base-x keeps its MIT text as ` LICENSE`),
+    and the raw URL quotes the path.
     """
     owner, repo_name = github_repository(repository)
     revision = (vcs.get("git") or {}).get("sha1", "")
@@ -1712,7 +1721,7 @@ def pinned_upstream_licence_references(
             for path in blobs
             if path.startswith(prefix)
             and "/" not in path[len(prefix):]
-            and path[len(prefix):].upper().startswith(LICENSE_FILE_PREFIXES)
+            and path[len(prefix):].strip().upper().startswith(LICENSE_FILE_PREFIXES)
         )
         if members or not directory:
             break
@@ -1725,7 +1734,7 @@ def pinned_upstream_licence_references(
         )
     references = []
     for member in members:
-        url = f"https://raw.githubusercontent.com/{owner}/{repo_name}/{revision}/{member}"
+        url = f"https://raw.githubusercontent.com/{owner}/{repo_name}/{revision}/{urllib.parse.quote(member)}"
         status, data = fetch(url)
         if status != 200:
             raise RefreshError(f"{url} answered HTTP {status}")
@@ -2326,7 +2335,10 @@ def promote_notice_rows(
                 row["name"], row["version"], row["license_expression"]
             ):
                 raise RefreshError("promotion manifest does not match the acquired index row")
-            require_permissive_additions({"packages": [package]}, [row])
+            require_permissive_additions(
+                {"packages": [package]}, [row],
+                elect_permissive=frozenset({(row["name"], row["version"])}),
+            )
             references = []
             for reference in row["notice_references"]:
                 source = reference["source"]
@@ -3389,7 +3401,7 @@ def refresh(
                 "license_expression": row["license_expression"],
                 "elected": elected_permissive_alternative(row["license_expression"]),
             }
-            for row in added_rows
+            for row in added_rows + promoted_rows
             if (row["windows_notice_population"]
                 or (row["name"], row["version"]) in licence_elections)
             and not licence_ids(row["license_expression"]) <= PERMISSIVE_LICENSE_IDS
@@ -3500,7 +3512,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--admit-closure-promotion", action="append", default=[], metavar="NAME@VERSION",
-        help="reviewed unchanged registry package entering the shipped-feature notice closure",
+        help=(
+            "reviewed unchanged registry package entering the shipped-feature notice closure; "
+            "a flat disjunction with one wholly permissive alternative is elected and reported"
+        ),
     )
     parser.add_argument(
         "--admit-standard-apache-text", action="append", default=[], metavar="NAME@VERSION",
