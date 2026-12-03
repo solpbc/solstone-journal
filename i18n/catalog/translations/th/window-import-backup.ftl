@@ -160,7 +160,7 @@ journal.window.backup.copy.action.labels.save.retention = บันทึกร�
 
 journal.window.backup.copy.action.labels.start = เริ่มต้นใช้งาน
 
-journal.window.backup.copy.action.labels.teardown = ปิดการสำรองข้อมูลและลบข้อมูลสำรองถาวร
+journal.window.backup.copy.action.labels.teardown = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
 
 journal.window.backup.copy.action.labels.try.again = ลองอีกครั้ง
 
@@ -302,9 +302,9 @@ journal.window.backup.copy.key.save.key = บันทึกคีย์กู�
 
 journal.window.backup.copy.key.theft.honesty = ทุกคนที่มีคีย์กู้คืนของคุณอ่านข้อมูลทั้งหมดในข้อมูลสำรองได้ เก็บคีย์เหมือนรหัสผ่านหลัก
 
-journal.window.backup.copy.management.destructive.action = ปิดการสำรองข้อมูลและลบข้อมูลสำรองถาวร
+journal.window.backup.copy.management.destructive.action = ปิดการสำรองข้อมูลและลบข้อมูลสำรอง
 
-journal.window.backup.copy.management.destructive.caption = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ
+journal.window.backup.copy.management.destructive.caption = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ
 
 journal.window.backup.copy.management.pause.caption = หยุดสำรองข้อมูล สุ่มตรวจ ล้างข้อมูล และย้ายสื่อออกชั่วคราวจนกว่าจะทำต่อ ข้อมูลสำรอง คีย์ และประวัติจะยังอยู่เหมือนเดิม
 
@@ -368,11 +368,11 @@ journal.window.backup.copy.management.status.labels.setup = ตั้งค่�
 
 journal.window.backup.copy.management.teardown.cancel.action = เก็บข้อมูลสำรองไว้
 
-journal.window.backup.copy.management.teardown.confirm.action = ลบข้อมูลสำรองถาวร
+journal.window.backup.copy.management.teardown.confirm.action = ลบข้อมูลสำรอง
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = ลบข้อมูลสำรองถาวรอยู่ดี
+journal.window.backup.copy.management.teardown.confirm.action.anyway = ลบข้อมูลสำรองอยู่ดี
 
-journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ erase เพื่อยืนยัน
+journal.window.backup.copy.management.teardown.confirm.prompt = พิมพ์ delete เพื่อยืนยัน
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร การลบข้อมูลสำรองที่นี่จะไม่เปลี่ยนแปลงอะไรในหน้าบริการ
 
@@ -380,9 +380,9 @@ journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = การ
 
 journal.window.backup.copy.management.teardown.gate.unavailable.lead = journal ของคุณตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองชุดนี้เท่านั้นหรือไม่ หากมี การลบข้อมูลสำรองชุดนี้จะลบไฟล์เหล่านั้นอย่างถาวร
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสอย่างถาวรและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
+journal.window.backup.copy.management.teardown.gate.zero.lead = การดำเนินการนี้จะลบข้อมูลสำรองที่เข้ารหัสและหยุดการสำรองข้อมูลใหม่ โดยไม่เปลี่ยนแปลง journal ของคุณ แต่รุ่นก่อนหน้าหรือสำเนาที่ล็อกไว้อาจยังอยู่กับผู้ให้บริการพื้นที่จัดเก็บจนกว่าคุณจะลบที่นั่น
 
-journal.window.backup.copy.management.teardown.hosted.done = ปิดการสำรองข้อมูลและลบข้อมูลสำรองถาวรแล้ว จัดการข้อมูลสำรองที่เข้ารหัสได้ในหน้าบริการ
+journal.window.backup.copy.management.teardown.hosted.done = ปิดการสำรองข้อมูลและลบข้อมูลสำรองแล้ว จัดการข้อมูลสำรองที่เข้ารหัสได้ในหน้าบริการ
 
 journal.window.backup.copy.management.teardown.restore.first.action = กู้คืนไฟล์ต้นฉบับเก่าก่อน
 
