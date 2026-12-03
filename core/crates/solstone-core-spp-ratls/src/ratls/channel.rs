@@ -291,7 +291,7 @@ impl ServerCertVerifier for PermissiveServerVerifier {
 }
 
 fn tls_config() -> (Arc<ClientConfig>, PeerCertificate) {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let peer_certificate = Arc::new(Mutex::new(None));
     let mut config = ClientConfig::builder_with_provider(provider.clone())
         .with_protocol_versions(&[&rustls::version::TLS13])
@@ -2341,9 +2341,13 @@ mod tests {
 
     #[cfg(feature = "full-tests")]
     fn pending_tls_connection() -> ClientConnection {
-        let config = ClientConfig::builder()
-            .with_root_certificates(rustls::RootCertStore::empty())
-            .with_no_client_auth();
+        let config = ClientConfig::builder_with_provider(Arc::new(
+            rustls::crypto::aws_lc_rs::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(rustls::RootCertStore::empty())
+        .with_no_client_auth();
         ClientConnection::new(Arc::new(config), "localhost".try_into().unwrap()).unwrap()
     }
 

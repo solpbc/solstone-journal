@@ -38,6 +38,7 @@ members = [
     "crates/solstone-core-backup",
     "crates/solstone-core-backup-cli",
     "crates/solstone-core-artifact-download",
+    "crates/solstone-core-https",
     "crates/solstone-core-auth-flow",
     "crates/solstone-core-oauth",
     "crates/solstone-core-chatgpt-auth",
@@ -164,6 +165,7 @@ license = "AGPL-3.0-only"
 unsafe_code = "forbid"
 
 [workspace.dependencies]
+solstone-core-https = { path = "crates/solstone-core-https" }
 fluent-bundle = "=0.16.0"
 solstone-core-local-endpoint = { path = "crates/solstone-core-local-endpoint" }
 solstone-core-about = { path = "crates/solstone-core-about" }
@@ -423,7 +425,7 @@ rcgen = { version = "0.13", default-features = false, features = ["ring", "pem",
 ring = "0.17.14"
 rustix = { version = "1.1.4", features = ["fs", "termios"] }
 rusqlite = { version = "0.41.1", features = ["bundled", "trace"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls = { version = "0.23.47", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
 webpki-roots = "=1.0.10"
 # Email source parsing and extraction (solstone-core-email): RFC 5322/MIME
 # decoding (`mail-parser`), HTML quote/signature container walking (`html5ever`)
@@ -465,9 +467,9 @@ argon2 = "0.5.3"
 getrandom = "0.3.4"
 interprocess = { version = "=2.4.3", default-features = false }
 ryu = "1.0.23"
-spl-core = { git = "https://github.com/solpbc/spl-rust", tag = "v0.16.1" }
-spl-home = { git = "https://github.com/solpbc/spl-rust", tag = "v0.16.1" }
-spl-transport = { git = "https://github.com/solpbc/spl-rust", tag = "v0.16.1" }
+spl-core = { git = "https://github.com/solpbc/spl-rust", tag = "v0.17.0" }
+spl-home = { git = "https://github.com/solpbc/spl-rust", tag = "v0.17.0" }
+spl-transport = { git = "https://github.com/solpbc/spl-rust", tag = "v0.17.0" }
 tokio = { version = "1", default-features = false }
 thiserror = "2.0.19"
 toml_edit = { version = "0.22.27", default-features = false, features = ["parse"] }

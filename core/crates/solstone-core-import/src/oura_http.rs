@@ -63,7 +63,7 @@ pub struct LiveOuraHttp {
 impl LiveOuraHttp {
     fn new() -> Self {
         let timeout = Duration::from_secs(30);
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(timeout))
             .timeout_recv_response(Some(timeout))

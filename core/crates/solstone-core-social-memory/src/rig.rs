@@ -79,7 +79,7 @@ impl RigHttp {
         if roots.is_empty() {
             return Err("rig CA file holds no certificate".to_owned());
         }
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut tls = ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
             .map_err(|err| err.to_string())?

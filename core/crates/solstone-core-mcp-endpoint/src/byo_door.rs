@@ -190,6 +190,63 @@ mod tcp_ingress {
 use tcp_ingress as ingress;
 
 #[cfg(all(test, feature = "full-tests"))]
+#[cfg(any(windows, all(unix, not(any(target_os = "ios", target_os = "android")))))]
+mod ingress_tls_fixture {
+    use std::sync::Arc;
+    use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+    use tokio_rustls::TlsConnector;
+
+    pub(super) fn client(
+        certificate: &[u8],
+        expected: rustls::NamedGroup,
+    ) -> Arc<rustls::ClientConfig> {
+        let mut roots = rustls::RootCertStore::empty();
+        roots
+            .add(rustls::pki_types::CertificateDer::from(
+                certificate.to_vec(),
+            ))
+            .unwrap();
+        let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+        if expected == rustls::NamedGroup::X25519 {
+            provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+        }
+        let mut config = rustls::ClientConfig::builder_with_provider(Arc::new(provider))
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        config.alpn_protocols = vec![b"http/1.1".to_vec()];
+        Arc::new(config)
+    }
+
+    pub(super) async fn request<S: AsyncRead + AsyncWrite + Unpin>(
+        stream: S,
+        host: &'static str,
+        certificate: &[u8],
+        expected: rustls::NamedGroup,
+    ) {
+        let name = rustls::pki_types::ServerName::try_from(host).unwrap();
+        let mut tls = TlsConnector::from(client(certificate, expected))
+            .connect(name, stream)
+            .await
+            .unwrap();
+        assert_eq!(
+            tls.get_ref()
+                .1
+                .negotiated_key_exchange_group()
+                .unwrap()
+                .name(),
+            expected
+        );
+        tls.write_all(format!("GET /.well-known/oauth-protected-resource HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+        tls.flush().await.unwrap();
+        let mut status = String::new();
+        BufReader::new(tls).read_line(&mut status).await.unwrap();
+        assert!(status.starts_with("HTTP/1.1 200 "), "{status}");
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
 #[cfg(unix)]
 mod tcp_ingress_tests {
     use super::*;
@@ -1621,28 +1678,15 @@ mod full_tests {
         }
         assert!(socket_path.exists());
 
-        let mut roots = rustls::RootCertStore::empty();
-        roots
-            .add(rustls::pki_types::CertificateDer::from(cert_der))
-            .unwrap();
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
-        let mut client_config = rustls::ClientConfig::builder_with_provider(provider)
-            .with_protocol_versions(&[&rustls::version::TLS13])
-            .unwrap()
-            .with_root_certificates(roots)
-            .with_no_client_auth();
-        client_config.alpn_protocols = vec![b"http/1.1".to_vec()];
-        let client_config = Arc::new(client_config);
-
-        // 1. Direct TLS ClientHello over Unix socket -> handshake completes without PROXY preface
-        let stream = tokio::net::UnixStream::connect(&socket_path).await.unwrap();
-        let server_name =
-            rustls::pki_types::ServerName::try_from("mcp.example.com".to_string()).unwrap();
-        let mut tls_client = tokio_rustls::TlsConnector::from(client_config.clone())
-            .connect(server_name, stream)
-            .await
-            .expect("TLS handshake completes without PROXY preface");
-        tls_client.shutdown().await.unwrap();
+        for group in [
+            rustls::NamedGroup::X25519MLKEM768,
+            rustls::NamedGroup::X25519,
+        ] {
+            let stream = tokio::net::UnixStream::connect(&socket_path).await.unwrap();
+            super::ingress_tls_fixture::request(stream, "mcp.example.com", &cert_der, group).await;
+        }
+        let client_config =
+            super::ingress_tls_fixture::client(&cert_der, rustls::NamedGroup::X25519MLKEM768);
 
         // 2. Client that writes PROXY preface first does not complete a handshake
         let mut stream = tokio::net::UnixStream::connect(&socket_path).await.unwrap();
@@ -2060,27 +2104,16 @@ mod windows_full_tests {
             Some(format!("127.0.0.1:{MCP_BYO_INGRESS_PORT}").as_str())
         );
 
-        let mut roots = rustls::RootCertStore::empty();
-        roots
-            .add(rustls::pki_types::CertificateDer::from(cert_der))
-            .unwrap();
-        let mut client = rustls::ClientConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
-        ))
-        .with_protocol_versions(&[&rustls::version::TLS13])
-        .unwrap()
-        .with_root_certificates(roots)
-        .with_no_client_auth();
-        client.alpn_protocols = vec![b"http/1.1".to_vec()];
-        let client = Arc::new(client);
+        for group in [
+            rustls::NamedGroup::X25519MLKEM768,
+            rustls::NamedGroup::X25519,
+        ] {
+            let stream = tokio::net::TcpStream::connect(ingress()).await.unwrap();
+            super::ingress_tls_fixture::request(stream, HOST, &cert_der, group).await;
+        }
+        let client =
+            super::ingress_tls_fixture::client(&cert_der, rustls::NamedGroup::X25519MLKEM768);
         let name = rustls::pki_types::ServerName::try_from(HOST.to_string()).unwrap();
-        let stream = tokio::net::TcpStream::connect(ingress()).await.unwrap();
-        let mut tls = tokio_rustls::TlsConnector::from(Arc::clone(&client))
-            .connect(name.clone(), stream)
-            .await
-            .expect("TLS completes with no proxy preface");
-        tls.shutdown().await.unwrap();
-
         let mut stream = tokio::net::TcpStream::connect(ingress()).await.unwrap();
         stream
             .write_all(b"PROXY TCP4 198.51.100.12 127.0.0.1 4321 443\r\n")

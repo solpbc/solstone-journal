@@ -465,7 +465,7 @@ impl HttpTransport for UreqHttpTransport {
 
 fn agent_for(policy: TimeoutPolicy) -> ureq::Agent {
     let spec = policy.spec();
-    let config = ureq::Agent::config_builder();
+    let config = solstone_core_https::agent_config();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let config = config.user_agent(concat!("solstone/", env!("CARGO_PKG_VERSION")));
     let config = config

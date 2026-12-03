@@ -25,6 +25,7 @@ test-support = []
 ios-linked-bridge = ["solstone-core-backup/ios-linked-bridge"]
 
 [dependencies]
+solstone-core-https.workspace = true
 base64 = "0.22.1"
 hkdf = "0.12.4"
 ring.workspace = true
@@ -42,7 +43,7 @@ serde_json.workspace = true
 sha2.workspace = true
 thiserror.workspace = true
 tempfile = "3.24.0"
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 solstone-core-installed-payload.workspace = true
 solstone-core-backup.workspace = true
 solstone-core-callosum.workspace = true

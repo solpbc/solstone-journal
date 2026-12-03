@@ -10,6 +10,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+solstone-core-https.workspace = true
 base64 = "0.22.1"
 image.workspace = true
 jiff.workspace = true
@@ -30,7 +31,7 @@ solstone-core-local.workspace = true
 solstone-core-time.workspace = true
 solstone-core-tokens.workspace = true
 solstone-core-spp-ratls.workspace = true
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 solstone-core-callosum = { workspace = true }

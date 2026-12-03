@@ -34,6 +34,7 @@ required-features = ["full-tests"]
 unsafe_code = "allow"
 
 [dependencies]
+solstone-core-https.workspace = true
 fluent-bundle.workspace = true
 fluent-langneg = { version = "=0.13.1", features = ["cldr"] }
 unic-langid = "=0.9.6"

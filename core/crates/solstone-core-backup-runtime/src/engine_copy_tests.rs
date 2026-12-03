@@ -421,7 +421,7 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
 fn pinned_windows_restic(directory: &Path) -> std::path::PathBuf {
     // Explicit native proof only. Admission uses the same archive/member pins as
     // the Windows producer; the URL supplies bytes, never trust metadata.
-    let mut response = ureq::get("https://github.com/restic/restic/releases/download/v0.19.0/restic_0.19.0_windows_amd64.zip")
+    let mut response = solstone_core_https::agent_config().build().new_agent().get("https://github.com/restic/restic/releases/download/v0.19.0/restic_0.19.0_windows_amd64.zip")
         .call().expect("download native restic fixture");
     let bytes = response
         .body_mut()

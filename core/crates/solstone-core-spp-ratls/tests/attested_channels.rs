@@ -90,7 +90,7 @@ fn server_config(
     certificate: CertificateDer<'static>,
     private_key: PrivateKeyDer<'static>,
 ) -> ServerConfig {
-    let provider = rustls::crypto::ring::default_provider();
+    let provider = rustls::crypto::aws_lc_rs::default_provider();
     let signing_key = provider
         .key_provider
         .load_private_key(private_key)
@@ -302,6 +302,7 @@ struct GatewayPlan {
 
 #[derive(Default)]
 struct GatewayObservation {
+    group: Option<rustls::NamedGroup>,
     preface: Vec<u8>,
     exporter_request: Vec<u8>,
     application_requests: Vec<Vec<u8>>,
@@ -486,6 +487,10 @@ fn start_gateway_with_admission_timeout(
                 return;
             }
         }
+        observation.group = stream
+            .conn
+            .negotiated_key_exchange_group()
+            .map(|group| group.name());
         stream
             .sock
             .set_read_timeout(Some(admission_timeout))
@@ -821,13 +826,17 @@ fn tls_client_rejects_a_tls12_only_gateway() {
         .expect("params")
         .self_signed(&key)
         .expect("cert");
-    let config = ServerConfig::builder_with_protocol_versions(&[&rustls::version::TLS12])
-        .with_no_client_auth()
-        .with_single_cert(
-            vec![CertificateDer::from(certificate.der().to_vec())],
-            PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key.serialize_der())),
-        )
-        .expect("TLS 1.2 server config");
+    let config = ServerConfig::builder_with_provider(Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_protocol_versions(&[&rustls::version::TLS12])
+    .expect("TLS 1.2 provider")
+    .with_no_client_auth()
+    .with_single_cert(
+        vec![CertificateDer::from(certificate.der().to_vec())],
+        PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key.serialize_der())),
+    )
+    .expect("TLS 1.2 server config");
     let gateway = start_gateway(
         config,
         GatewayPlan {
@@ -1214,8 +1223,21 @@ fn certificate_evidence_nonce_spki_criticality_and_presence_are_enforced() {
 #[test]
 fn live_post_attestation_json_request_has_exact_framing_with_and_without_authorization() {
     let body = br#"{"model":"fixture","messages":[]}"#;
-    for credential in [None, Some("fixture-token")] {
-        let (config, evidence) = certificate_with_evidence(&[7; 32], true, false);
+    for (credential, expected_group) in [
+        (None, rustls::NamedGroup::X25519MLKEM768),
+        (Some("fixture-token"), rustls::NamedGroup::X25519MLKEM768),
+        (Some("fixture-token"), rustls::NamedGroup::X25519),
+    ] {
+        let (mut config, evidence) = certificate_with_evidence(&[7; 32], true, false);
+        if expected_group == rustls::NamedGroup::X25519 {
+            let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+            provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+            config = ServerConfig::builder_with_provider(Arc::new(provider))
+                .with_protocol_versions(&[&rustls::version::TLS13])
+                .expect("fixture protocol")
+                .with_no_client_auth()
+                .with_cert_resolver(config.cert_resolver);
+        }
         let response_body = br#"{"ok":true}"#;
         let gateway = start_gateway(
             config,
@@ -1241,6 +1263,7 @@ fn live_post_attestation_json_request_has_exact_framing_with_and_without_authori
         let observation = gateway.finish();
         assert_preface(&observation);
         assert_eq!(observation.exporter_request, exact_exporter_request());
+        assert_eq!(observation.group, Some(expected_group));
         let authorization = credential
             .map(|token| format!("Authorization: Bearer {token}\r\n"))
             .unwrap_or_default();

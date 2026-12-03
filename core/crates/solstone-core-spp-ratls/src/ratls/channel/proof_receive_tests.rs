@@ -251,7 +251,7 @@ fn actual_proof_parser_observation_preserves_results_and_io() {
 fn memory_tls() -> (ClientConnection, rustls::ServerConnection) {
     let cert = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
     let config = rustls::ServerConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_protocol_versions(&[&rustls::version::TLS13])
     .unwrap()
