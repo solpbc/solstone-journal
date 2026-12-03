@@ -854,9 +854,9 @@ journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.
 
 journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = ယခု ဂျာနယ်က အရန်မိတ္တူ သိုလှောင်ရာကို ချိတ်ဆက်မရပါ။ ဆက်ကြိုးစားနေသည်။
 
-journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = အရန်သိမ်းမှု ခဏရပ်ထားသဖြင့် ၎င်းကို ဆက်လုပ်ချိန်တွင် ဒီလုပ်ဆောင်ချက် ဆောင်ရွက်မည်။
+journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = အရန်သိမ်းမှု ခဏရပ်ထားသဖြင့် ၎င်းကို ဆက်လုပ်ချိန်တွင် ဤလုပ်ဆောင်ချက် ဆောင်ရွက်မည်။
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် အပိုင်းများနှင့် ထည့်သွင်းမှုများကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲမှာ ရှိသည်။
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = အသံအချက်အလက် ရှင်းလင်းခဲ့သည့် အပိုင်းများနှင့် ထည့်သွင်းမှုများကို အရင် ပြန်ယူပါ။ ၎င်းတို့ အမှိုက်ပုံးထဲတွင် ရှိသည်။
 
 journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = အကြောင်းရင်းနှင့် လုပ်နိုင်သည်များ
 
@@ -874,7 +874,7 @@ journal.window.settings.disclosure.label.installation.and.licenses = ထည့�
 
 journal.window.settings.faces.state.off.note = ပရိုဖိုင်ပုံများကို ဖျောက်ထားပြီး မျက်နှာအသစ်များကို မရှာပါ။ မည်သည့်အရာကိုမျှ အပြီးမဖျက်ခဲ့ပါ။ ပုံများ ပြန်ပြရန် အချိန်မရွေး ပြန်ဖွင့်နိုင်သည်။
 
-journal.window.settings.faces.state.on.note = ဒါကို ပိတ်လျှင် ရွေးထားသော ပရိုဖိုင်ပုံများကို ဂျာနယ်တစ်လျှောက် ဖျောက်ထားပြီး မျက်နှာအသစ်များကို ဆက်မရှာတော့ပါ။ မည်သည့်အရာကိုမျှ အပြီးမဖျက်ပါ။
+journal.window.settings.faces.state.on.note = ၎င်းကို ပိတ်လျှင် ရွေးထားသော ပရိုဖိုင်ပုံများကို ဂျာနယ်တစ်လျှောက် ဖျောက်ထားပြီး မျက်နှာအသစ်များကို ဆက်မရှာတော့ပါ။ မည်သည့်အရာကိုမျှ အပြီးမဖျက်ပါ။
 
 journal.window.settings.facet.action.labels.activity.add.added.an.activity = လုပ်ဆောင်ချက်တစ်ခု ထည့်ပြီး
 
@@ -892,15 +892,15 @@ journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = �
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = မှတ်သားထားသည့် အရာတစ်ခုကို အပ်ဒိတ်လုပ်ပြီး
 
-journal.window.settings.facet.action.labels.facet.create.created.this.facet = ဒီကဏ္ဍကို ဖန်တီးပြီး
+journal.window.settings.facet.action.labels.facet.create.created.this.facet = ဤကဏ္ဍကို ဖန်တီးပြီး
 
-journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ဒီကဏ္ဍကို အသံပိတ်ပြီး
+journal.window.settings.facet.action.labels.facet.mute.muted.this.facet = ဤကဏ္ဍကို အသံပိတ်ပြီး
 
-journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = ဒီကဏ္ဍအမည် ပြောင်းပြီး
+journal.window.settings.facet.action.labels.facet.rename.renamed.this.facet = ဤကဏ္ဍအမည် ပြောင်းပြီး
 
-journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ဒီကဏ္ဍကို အသံပြန်ဖွင့်ပြီး
+journal.window.settings.facet.action.labels.facet.unmute.unmuted.this.facet = ဤကဏ္ဍကို အသံပြန်ဖွင့်ပြီး
 
-journal.window.settings.facet.action.labels.facet.update.updated.this.facet = ဒီကဏ္ဍကို အပ်ဒိတ်လုပ်ပြီး
+journal.window.settings.facet.action.labels.facet.update.updated.this.facet = ဤကဏ္ဍကို အပ်ဒိတ်လုပ်ပြီး
 
 journal.window.settings.facet.color.bronze = ကြေးညိုရောင်
 
@@ -930,9 +930,9 @@ journal.window.settings.facet.mute = အသံပိတ်
 
 journal.window.settings.facet.mute.name = { $title }{ $slot1 }ကို အသံပိတ်
 
-journal.window.settings.facet.mute.scope.note = ယခင်မှတ်တမ်းနှင့် မှတ်စုများ မပျက်ပါ။ ဒီကဏ္ဍထဲ အခိုက်အတန့်အသစ်များ ဆက်မထည့်တော့ဘဲ ပုံမှန်မြင်ကွင်းများနှင့် သဲလွန်စများမှ ဖျောက်ထားမည်။
+journal.window.settings.facet.mute.scope.note = ယခင်မှတ်တမ်းနှင့် မှတ်စုများ မပျက်ပါ။ ဤကဏ္ဍထဲ အခိုက်အတန့်အသစ်များ ဆက်မထည့်တော့ဘဲ ပုံမှန်မြင်ကွင်းများနှင့် သဲလွန်စများမှ ဖျောက်ထားမည်။
 
-journal.window.settings.facet.mute.toast = "{ $facet }" ကို အသံပိတ်ပြီး။ ယခင်မှတ်တမ်းနှင့် မှတ်စုများ ကျန်ရှိမည်။ ဒီနေရာမှာ အခိုက်အတန့်အသစ်များ မထည့်တော့ပါ။
+journal.window.settings.facet.mute.toast = "{ $facet }" ကို အသံပိတ်ပြီး။ ယခင်မှတ်တမ်းနှင့် မှတ်စုများ ကျန်ရှိမည်။ ဤနေရာတွင် အခိုက်အတန့်အသစ်များ မထည့်တော့ပါ။
 
 journal.window.settings.facet.mute.toast.unmute = အသံပြန်ဖွင့်
 
@@ -954,7 +954,7 @@ journal.window.settings.facets.detail.backups.must.be.true.or.false = backups �
 
 journal.window.settings.facets.detail.consent.is.required = သဘောတူခွင့်ပြုချက် လိုအပ်သည်။
 
-journal.window.settings.facets.detail.consent.must.be.boolean = consent သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.facets.detail.consent.must.be.boolean = consent သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.facets.detail.consent.must.be.true = consent သည် true ဖြစ်ရမည်။
 
@@ -1020,9 +1020,9 @@ journal.window.settings.field.label.model.version = မော်ဒယ် ဗာ
 
 journal.window.settings.field.label.name = အမည်
 
-journal.window.settings.field.label.older.than = ဒီထက် ပိုဟောင်းသော
+journal.window.settings.field.label.older.than = ဤထက် ပိုဟောင်းသော
 
-journal.window.settings.field.label.open.to.this.computer = ဒီကွန်ပျူတာအတွက် ဖွင့်ထားသည်
+journal.window.settings.field.label.open.to.this.computer = ဤကွန်ပျူတာအတွက် ဖွင့်ထားသည်
 
 journal.window.settings.field.label.operational.logs = လည်ပတ်မှုမှတ်တမ်းများ
 
@@ -1042,7 +1042,7 @@ journal.window.settings.field.label.search.icons = အိုင်ကွန်�
 
 journal.window.settings.field.label.speech.processing = စကားသံ စီမံလုပ်ဆောင်မှု
 
-journal.window.settings.field.label.stream.filter.optional = စီးကြောင်း စစ်ထုတ်စရာ (မထည့်လည်းရ)
+journal.window.settings.field.label.stream.filter.optional = စီးကြောင်း စစ်ထုတ်ချက် (မဖြစ်မနေ မဟုတ်)
 
 journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = အစည်းအဝေးများနှင့် ဓာတ်ပုံများမှ ပရိုဖိုင်ပုံများ
 
@@ -1060,7 +1060,7 @@ journal.window.settings.field.or.control.label.key.configured.enter.new.value.to
 
 journal.window.settings.field.placeholder.add.a.redaction.rule = ဖုံးကွယ်ဖယ်ရှားမှု စည်းမျဉ်း ထည့်…
 
-journal.window.settings.field.placeholder.brief.description.of.this.activity = ဒီလုပ်ဆောင်ချက်၏ ဖော်ပြချက် အကျဉ်း
+journal.window.settings.field.placeholder.brief.description.of.this.activity = ဤလုပ်ဆောင်ချက်၏ ဖော်ပြချက် အကျဉ်း
 
 journal.window.settings.field.placeholder.custom = ကိုယ်တိုင်သတ်မှတ်
 
@@ -1078,7 +1078,7 @@ journal.window.settings.field.placeholder.e.g.work.company.com.personal = ဥပ
 
 journal.window.settings.field.placeholder.enter.access.token = ဝင်ရောက်အသုံးပြုခွင့် တိုကင် ထည့်ပါ
 
-journal.window.settings.field.placeholder.facet.description.example = ဥပမာ၊ acme အတွက် ဖောက်သည်အလုပ်များ၊ အစည်းအဝေးများ၊ ကုဒ်ပြန်စစ်ခြင်း၊ ငွေတောင်းခံလွှာများ။ ကိုယ်ရေးကိုယ်တာ အီးမေးလ် မပါပါ။
+journal.window.settings.field.placeholder.facet.description.example = ဥပမာ၊ acme အတွက် ဖောက်သည်အလုပ်၊ အစည်းအဝေး၊ ကုဒ်ပြန်စစ်ခြင်း၊ ငွေတောင်းခံလွှာများ။ ကိုယ်ရေးကိုယ်တာ အီးမေးလ် မပါပါ။
 
 journal.window.settings.field.placeholder.paste.emoji = အီမိုဂျီ ကူးထည့်
 
@@ -1093,7 +1093,7 @@ journal.window.settings.field.placeholder.your.full.name = အမည်အပြ
 journal.window.settings.field.placeholder.your.preferred.name = သုံးစေလိုသည့် အမည်
 
 journal.window.settings.garmin.attention.kept.days = { $quantity ->
-       *[other] { $garmin } အချက်အလက် { $days } ရက်စာ ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။
+       *[other] { $garmin } အချက်အလက် { $days } ရက်စာ ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်သည်။
     }
 
 journal.window.settings.garmin.attention.kept.none = ဂျာနယ်ထဲရှိ အရာတစ်ခုမျှ မပြောင်းလဲခဲ့ပါ။
@@ -1107,24 +1107,24 @@ journal.window.settings.garmin.disconnect.failed = { $garmin } နှင့် �
 journal.window.settings.garmin.disconnect.note = ချိတ်ဆက်မှု ဖြတ်လျှင် { $garmin } အချက်အလက်အသစ်များ ထပ်မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာအားလုံး ဆက်ရှိမည်။
 
 journal.window.settings.garmin.disconnected.days = { $quantity ->
-       *[other] ချိတ်ဆက်မှု ဖြတ်ထားသည်။ { $garmin } အချက်အလက် { $days } ရက်စာ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်ချိတ်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
+       *[other] ချိတ်ဆက်မှု ဖြတ်ထားသည်။ { $garmin } အချက်အလက် { $days } ရက်စာ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် ပြန်ချိတ်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
     }
 
 journal.window.settings.garmin.expires.label = သက်တမ်းကုန်မည့်ရက်
 
-journal.window.settings.garmin.expires.note = { $garmin_connect } တွင် ရွေးထားသည့် ရက်စွဲကို ထည့်လျှင် ဂျာနယ်က ဒီနေရာနှင့် ရင်းမြစ်များတွင် တစ်ပတ်ကြို အသိပေးချက် ပြသည်။ မထည့်လျှင်လည်း နောက်ဆုံး 24 နာရီအတွင်း အသိပေးချက် ပြမည်။
+journal.window.settings.garmin.expires.note = { $garmin_connect } တွင် ရွေးထားသည့် ရက်စွဲကို ထည့်လျှင် ဂျာနယ်က ဤနေရာနှင့် ရင်းမြစ်များတွင် တစ်ပတ်ကြို အသိပေးချက် ပြသည်။ မထည့်လျှင်လည်း နောက်ဆုံး 24 နာရီအတွင်း အသိပေးချက် ပြမည်။
 
 journal.window.settings.garmin.expiring.on = { $garmin } ကိုယ်ပိုင် API ကီးသည် { $date } တွင် သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မရပ်မီ { $link } တွင် ကီးအသစ် ဖန်တီးပြီး အောက်ရှိ "ကီးအသစ် သုံး" ကို ရွေးပါ။
 
 journal.window.settings.garmin.expiring.soon = { $garmin } ကိုယ်ပိုင် API ကီး မကြာမီ သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မရပ်မီ { $link } တွင် ကီးအသစ် ဖန်တီးပြီး အောက်ရှိ "ကီးအသစ် သုံး" ကို ရွေးပါ။
 
-journal.window.settings.garmin.facet.one.time.note = တစ်ကြိမ်သာ ရွေးနိုင်သည်။ အနာဂတ် Garmin ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်နှင့် အခြားခန္ဓာကိုယ်ဆိုင်ရာ ထည့်သွင်းမှုများအတွက် မူလကဏ္ဍ သတ်မှတ်ပေးသည်။ နောက်မှ ဆက်တင်များတွင် ပြောင်း၍ မရပါ။ ကဏ္ဍ မရွေးပါက ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်အသစ်များကို ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင်သာ တွေ့နိုင်မည်။ လုပ်ဆောင်ချက်များနှင့် သတ်မှတ်ထားသော ကဏ္ဍများကိုသာ ကြည့်နိုင်သည့် အေးဂျင့်များထံ မပေါ်ပါ။
+journal.window.settings.garmin.facet.one.time.note = တစ်ကြိမ်သာ ရွေးနိုင်သည်။ အနာဂတ် Garmin ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်နှင့် အခြားခန္ဓာကိုယ် ထည့်သွင်းမှုများအတွက် မူလကဏ္ဍ သတ်မှတ်ပေးပြီး နောက်မှ ဆက်တင်များတွင် ပြောင်း၍ မရပါ။ ကဏ္ဍ မရွေးပါက ခန္ဓာကိုယ် အချက်အလက်အသစ်များကို ရှာဖွေမှုနှင့် ခန္ဓာကိုယ် စာမျက်နှာတွင်သာ ရှိစေပြီး လုပ်ဆောင်ချက်များနှင့် ကဏ္ဍကန့်သတ် အေးဂျင့်များထံ မပေါ်ပါ။
 
 journal.window.settings.garmin.facet.use.named = "{ $facet }" ကဏ္ဍကို သုံး
 
 journal.window.settings.garmin.facet.use.none = ကဏ္ဍ မသုံး
 
-journal.window.settings.garmin.facts.data.label = ဂျာနယ်ထဲမှာ ရှိသည်
+journal.window.settings.garmin.facts.data.label = ဂျာနယ်ထဲတွင် ရှိသည်
 
 journal.window.settings.garmin.facts.data.none = မရှိသေးပါ
 
@@ -1140,7 +1140,7 @@ journal.window.settings.garmin.facts.workouts = { $quantity ->
        *[other] ကိုယ်လက်လေ့ကျင့်ခန်း { $workouts } ကြိမ်
     }
 
-journal.window.settings.garmin.guide.intro = { $garmin } က အကောင့်တစ်ခုလျှင် သုံးနိုင်သည့် ကိုယ်ပိုင် API ကီးတစ်ခု ဖန်တီးခွင့်ပေးသည်။ အခြားနေရာတွင် ကီးအသစ် ဖန်တီးလျှင် ဒီမှာရှိသည့် ကီး အလုပ်မလုပ်တော့ပါ။ { $garmin } က ကီးကို တစ်ကြိမ်သာ ပြသည်။ ကီးများသည် ရက် 30၊ 90 သို့မဟုတ် 180 ပြည့်လျှင်၊ သို့မဟုတ် 1 နှစ်ပြည့်လျှင် သက်တမ်းကုန်သည်။
+journal.window.settings.garmin.guide.intro = { $garmin } က အကောင့်တစ်ခုလျှင် သုံးနိုင်သည့် ကိုယ်ပိုင် API ကီးတစ်ခု ဖန်တီးခွင့်ပေးသည်။ အခြားနေရာတွင် ကီးအသစ် ဖန်တီးလျှင် ဤနေရာရှိ ကီး အလုပ်မလုပ်တော့ပါ။ { $garmin } က ကီးကို တစ်ကြိမ်သာ ပြသည်။ ကီးများသည် ရက် 30၊ 90 သို့မဟုတ် 180 ပြည့်လျှင်၊ သို့မဟုတ် 1 နှစ်ပြည့်လျှင် သက်တမ်းကုန်သည်။
 
 journal.window.settings.garmin.guide.link.label = { $garmin_connect } Personal API ဆက်တင်များ
 
@@ -1164,8 +1164,9 @@ journal.window.settings.garmin.paste.access = { $slot1 } က ထိုကီး�
 
 journal.window.settings.garmin.paste.key = { $slot1 } က ထိုကီးကို လက်မခံပါ။ { $slot2 } မှ ပြန်ကူးယူပါ သို့မဟုတ် ကီးအသစ် ဖန်တီးပါ။
 
-journal.window.settings.garmin.progress.days = { $quantity ->
-       *[other] { $garmin } အချက်အလက်များ ထည့်သွင်းနေသည်။ ဂျာနယ်ထဲမှာ ယခုအထိ { $days } ရက်စာ ရှိသည်။
+journal.window.settings.garmin.progress.days =
+    { $quantity ->
+       *[other] { $garmin } အချက်အလက်များ ထည့်သွင်းနေသည်။ ဂျာနယ်ထဲတွင် ယခုအထိ { $days } ရက်စာ ရှိသည်။
     }
 
 journal.window.settings.garmin.progress.earlier = ယခင် { $garmin } မှတ်တမ်းများ ထည့်သွင်းနေသည်။
@@ -1176,9 +1177,9 @@ journal.window.settings.garmin.progress.reached = ယခင် { $garmin } မ�
 
 journal.window.settings.garmin.progress.starting = { $garmin } အချက်အလက်များကို နောက်ဆုံး ရက်သတ္တပတ်များမှ စ၍ ထည့်သွင်းနေသည်။
 
-journal.window.settings.garmin.replace.note = ကီးပြောင်းနေစဉ် { $garmin } အချက်အလက်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.garmin.replace.note = ကီးပြောင်းနေစဉ် { $garmin } အချက်အလက်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
-journal.window.settings.garmin.response.access = { $slot1 } က ဒီကီးကို ငြင်းပယ်သည်။ { $slot2 } တွင် ကီးကို စစ်ဆေးပါ သို့မဟုတ် ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
+journal.window.settings.garmin.response.access = { $slot1 } က ဤကီးကို ငြင်းပယ်သည်။ { $slot2 } တွင် ကီးကို စစ်ဆေးပါ သို့မဟုတ် ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
 
 journal.window.settings.garmin.response.busy = ဂျာနယ်က { $slot1 } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
 
@@ -1186,11 +1187,11 @@ journal.window.settings.garmin.response.invalidexpiry = သက်တမ်းက
 
 journal.window.settings.garmin.response.invalidkey = ထို { $slot1 } ကိုယ်ပိုင် API ကီး မပြည့်စုံပါ။ ကီးသည် { $slot2 } ဖြင့် စသည်။
 
-journal.window.settings.garmin.response.invalidrange = ဒီနေ့တွင် သို့မဟုတ် ဒီနေ့မတိုင်မီ အဆုံးသတ်သည့် မှန်ကန်သော ရက်အပိုင်းအခြားကို ထည့်ပါ။
+journal.window.settings.garmin.response.invalidrange = ယနေ့တွင် သို့မဟုတ် ယနေ့မတိုင်မီ အဆုံးသတ်သည့် မှန်ကန်သော ရက်အပိုင်းအခြားကို ထည့်ပါ။
 
-journal.window.settings.garmin.response.key = { $slot1 } က ဒီကီးကို လက်မခံတော့ပါ။ သက်တမ်းကုန်၊ ရုပ်သိမ်း သို့မဟုတ် ကီးအသစ်ဖြင့် အစားထိုးထားခြင်း ဖြစ်နိုင်သည်။ ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
+journal.window.settings.garmin.response.key = { $slot1 } က ဤကီးကို လက်မခံတော့ပါ။ သက်တမ်းကုန်၊ ရုပ်သိမ်း သို့မဟုတ် ကီးအသစ်ဖြင့် အစားထိုးထားခြင်း ဖြစ်နိုင်သည်။ ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
 
-journal.window.settings.garmin.response.keyexpiring = { $slot1 } ကီး မကြာမီ သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မပြတ်စေရန် { $slot2 } တွင် ကီးအသစ် ဖန်တီးပြီး ဒီမှာ ထည့်ပါ။
+journal.window.settings.garmin.response.keyexpiring = { $slot1 } ကီး မကြာမီ သက်တမ်းကုန်မည်။ ထပ်တူညှိမှု မပြတ်စေရန် { $slot2 } တွင် ကီးအသစ် ဖန်တီးပြီး ဤနေရာတွင် ထည့်ပါ။
 
 journal.window.settings.garmin.response.limited = { $slot1 } က ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
 
@@ -1202,7 +1203,7 @@ journal.window.settings.garmin.response.response = { $slot1 } က ဂျာန�
 
 journal.window.settings.garmin.response.stopped = စစ်ဆေးမှု မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ဆက်လုပ်မည်။
 
-journal.window.settings.garmin.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဒီကွန်ပျူတာမှာ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.settings.garmin.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဤကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.settings.garmin.response.unavailable = { $slot1 } နှင့် ချိတ်ဆက်မရပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
 
@@ -1212,17 +1213,18 @@ journal.window.settings.garmin.run.deleteheld = ယခု ထိုထပ်တ�
 
 journal.window.settings.garmin.run.invalidrequest = ထိုထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။ ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
 
-journal.window.settings.garmin.run.notfound = ထို { $slot1 } ထပ်တူညှိမှု ဂျာနယ်ထဲမှာ မရှိပါ။
+journal.window.settings.garmin.run.notfound = ထို { $slot1 } ထပ်တူညှိမှု ဂျာနယ်ထဲတွင် မရှိပါ။
 
 journal.window.settings.garmin.runs.modal.recovery = အပြီးမဖျက်မီ ဆက်တင်များရှိ အမှိုက်ပုံးမှ ပြန်ယူနိုင်သည်။ ပုံမှန် နာရီတိုင်း စစ်ဆေးမှုများက ဖယ်ရှားထားသည့် အရာများကို အလိုအလျောက် ပြန်မထည့်ပါ။
 
-journal.window.settings.garmin.runs.modal.scope = ဒီထပ်တူညှိမှု တစ်ခုတည်းက ထည့်သွင်းခဲ့သည့် အရာများကိုသာ အမှိုက်ပုံးသို့ ရွှေ့သည်။ အခြားထပ်တူညှိမှု သို့မဟုတ် အခြားရင်းမြစ်မှ ထည့်သွင်းခဲ့သည်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.garmin.runs.modal.scope = ဤထပ်တူညှိမှု တစ်ခုတည်းက ထည့်သွင်းခဲ့သည့် အရာများကိုသာ အမှိုက်ပုံးသို့ ရွှေ့သည်။ အခြားထပ်တူညှိမှု သို့မဟုတ် အခြားရင်းမြစ်မှ ထည့်သွင်းခဲ့သည်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
-journal.window.settings.garmin.runs.modal.shared = { $quantity ->
-       *[other] ဒီရက်အပိုင်းအခြားထဲမှ { $count } ရက်စာတွင် အခြား { $garmin } ထပ်တူညှိမှုမှ အချက်အလက်များလည်း ရှိသည်။ ထိုအချက်အလက်များ ဆက်ရှိမည်။
+journal.window.settings.garmin.runs.modal.shared =
+    { $quantity ->
+       *[other] ဤရက်အပိုင်းအခြားထဲမှ { $count } ရက်စာတွင် အခြား { $garmin } ထပ်တူညှိမှုမှ အချက်အလက်များလည်း ရှိသည်။ ထိုအချက်အလက်များ ဆက်ရှိမည်။
     }
 
-journal.window.settings.garmin.runs.modal.title = ဒီထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
+journal.window.settings.garmin.runs.modal.title = ဤထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
 
 journal.window.settings.garmin.runs.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -1236,7 +1238,7 @@ journal.window.settings.garmin.runs.receipt.moved = ထို { $garmin } ထပ
 
 journal.window.settings.garmin.runs.receipt.moved.erases = ထို { $garmin } ထပ်တူညှိမှုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ပြန်မယူလျှင် { $date } တွင် အပြီးဖျက်မည်။
 
-journal.window.settings.garmin.runs.receipt.recover.failed = ဒီနေရာမှ ထိုထပ်တူညှိမှုကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
+journal.window.settings.garmin.runs.receipt.recover.failed = ဤနေရာမှ ထိုထပ်တူညှိမှုကို ပြန်ယူ၍ မရပါ။ ထပ်စမ်းရန် အမှိုက်ပုံးကို ဖွင့်ပါ။
 
 journal.window.settings.garmin.runs.receipt.recovered = ထို { $garmin } ထပ်တူညှိမှုကို ပြန်ယူပြီး။
 
@@ -1250,8 +1252,9 @@ journal.window.settings.garmin.runs.summary = { $quantity ->
 
 journal.window.settings.garmin.runs.synced.on = { $day } တွင် ထပ်တူညှိပြီး
 
-journal.window.settings.granola.attention.meeting.count = { $quantity ->
-       *[other] ဂျာနယ်ထဲမှာ ရှိပြီးသား အစည်းအဝေး { $meetings } ခု ဆက်ရှိမည်။
+journal.window.settings.granola.attention.meeting.count =
+    { $quantity ->
+       *[other] ဂျာနယ်ထဲတွင် ရှိပြီးသား အစည်းအဝေး { $meetings } ခု ဆက်ရှိမည်။
     }
 
 journal.window.settings.granola.checking.now = ယခု စစ်ဆေးနေသည်…
@@ -1264,8 +1267,9 @@ journal.window.settings.granola.clock.minutes.ago = { $quantity ->
        *[other] လွန်ခဲ့သည့် { $minutes } မိနစ်
     }
 
-journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
-       *[other] { $provider } မှ အစည်းအဝေး { $meetings } ခု ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.granola.disconnected.meeting.count =
+    { $quantity ->
+       *[other] { $provider } မှ အစည်းအဝေး { $meetings } ခု ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
     }
 
 journal.window.settings.granola.disconnected.reconnect = အပ်ဒိတ်များ ဆက်ရရန် ပြန်ချိတ်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
@@ -1286,7 +1290,7 @@ journal.window.settings.granola.last.checked = နောက်ဆုံး စ�
 
 journal.window.settings.granola.meetings = အစည်းအဝေးများ
 
-journal.window.settings.granola.meetings.in.journal = ဂျာနယ်ထဲမှာ { $count }{ $slot1 }ခု ရှိသည်
+journal.window.settings.granola.meetings.in.journal = ဂျာနယ်ထဲတွင် { $count }{ $slot1 }ခု ရှိသည်
 
 journal.window.settings.granola.meetings.none = မရှိသေးပါ
 
@@ -1300,13 +1304,13 @@ journal.window.settings.granola.progress.meeting.count = { $quantity ->
        *[other] ယခုအထိ အစည်းအဝေး { $meetings } ခု။
     }
 
-journal.window.settings.granola.response.access = { $slot1 } က ဒီကီးကို ငြင်းပယ်သည်။ API သုံးရန် { $slot2 } သို့မဟုတ် Enterprise လိုသည်။ Enterprise တွင် စီမံသူက API သုံးခွင့် ပိတ်နိုင်သည်။
+journal.window.settings.granola.response.access = { $slot1 } က ဤကီးကို ငြင်းပယ်သည်။ API သုံးရန် { $slot2 } သို့မဟုတ် Enterprise လိုသည်။ Enterprise တွင် စီမံသူက API သုံးခွင့် ပိတ်နိုင်သည်။
 
 journal.window.settings.granola.response.busy = ဂျာနယ်က { $slot1 } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.granola.response.invalidkey = ထို { $slot1 } ကိုယ်ပိုင် API ကီး မပြည့်စုံပါ။ ကီးသည် { $slot2 } ဖြင့် စသည်။
 
-journal.window.settings.granola.response.key = { $slot1 } က ဒီကီးကို လက်မခံတော့ပါ။ ရုပ်သိမ်းထားခြင်း သို့မဟုတ် သက်တမ်းကုန်ခြင်း ဖြစ်နိုင်သည်။ ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
+journal.window.settings.granola.response.key = { $slot1 } က ဤကီးကို လက်မခံတော့ပါ။ ရုပ်သိမ်းထားခြင်း သို့မဟုတ် သက်တမ်းကုန်ခြင်း ဖြစ်နိုင်သည်။ ဆက်လုပ်ရန် ကီးအသစ် ထည့်ပါ။
 
 journal.window.settings.granola.response.limited = { $slot1 } က ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
 
@@ -1314,7 +1318,7 @@ journal.window.settings.granola.response.response = { $slot1 } က ဂျာန�
 
 journal.window.settings.granola.response.stopped = စစ်ဆေးမှု မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ဆက်လုပ်မည်။
 
-journal.window.settings.granola.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဒီကွန်ပျူတာမှာ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.settings.granola.response.storage = { $slot1 } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဤကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.settings.granola.response.transcript = { $slot1 } က အစည်းအဝေးတစ်ခု၏ အသံမှ ကူးထားသည့်စာကို မထည့်ပေးခဲ့ပါ။ ဂျာနယ်က နောက်တစ်ကြိမ် စစ်ဆေးချိန်တွင် ထပ်စမ်းမည်။
 
@@ -1342,11 +1346,11 @@ journal.window.settings.group.label.identity = အထောက်အထား
 
 journal.window.settings.group.label.overview = အကျဉ်းမြင်ကွင်း
 
-journal.window.settings.group.label.this.computer = ဒီကွန်ပျူတာ
+journal.window.settings.group.label.this.computer = ဤကွန်ပျူတာ
 
 journal.window.settings.http.activity.not.found.activity.not.found.in.facet = ကဏ္ဍထဲတွင် လုပ်ဆောင်ချက် ရှာမတွေ့ပါ
 
-journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက် ကဏ္ဍထဲမှာ မရှိပါ။
+journal.window.settings.http.activity.not.found.that.activity.isn.t.in.the = ထိုလုပ်ဆောင်ချက် ကဏ္ဍထဲတွင် မရှိပါ။
 
 journal.window.settings.http.activity.protected.cannot.remove.always.on.activity = အမြဲဖွင့်ထားသည့် လုပ်ဆောင်ချက်ကို ဖယ်ရှားမရပါ
 
@@ -1366,7 +1370,7 @@ journal.window.settings.http.detail.status = ပြဿနာတစ်ခု ဖ�
 
 journal.window.settings.http.facet.not.found.facet.not.found = ကဏ္ဍ ရှာမတွေ့ပါ
 
-journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = ထိုကဏ္ဍ ဂျာနယ်ထဲမှာ မရှိပါ။
+journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = ထိုကဏ္ဍ ဂျာနယ်ထဲတွင် မရှိပါ။
 
 journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = တန်ဖိုးတစ်ခု မမှန်သောကြောင့် ထိုဆက်တင်ကို မသိမ်းနိုင်ပါ။
 
@@ -1382,11 +1386,11 @@ journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 
 
 journal.window.settings.http.missing.required.field.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
-journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = ဂျာနယ်ပိုင်ရှင်သာ ဒါကို ဖွင့်နိုင်သည်။
+journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = ဂျာနယ်ပိုင်ရှင်သာ ၎င်းကို ဖွင့်နိုင်သည်။
 
-journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = ဆက်တင်များရှိ အသံကို စာသားပြောင်းခြင်း အပိုင်းတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ပါ။ အတည်ပြုရန် တောင်းမည်။
+journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = ဆက်တင်များ၊ အသံကို စာသားပြောင်းခြင်းတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ပါ။ အတည်ပြုရန် တောင်းမည်။
 
-journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = ဂျာနယ်ရှိသည့် ကွန်ပျူတာမှာ `{ $slot1 }` ကို လုပ်ဆောင်ပြီး ထပ်စမ်းပါ
+journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = ဂျာနယ်ရှိသည့် ကွန်ပျူတာတွင် `{ $slot1 }` ကို လုပ်ဆောင်ပြီး ထပ်စမ်းပါ
 
 journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = ယခင်ကဏ္ဍအမည်များကို ဂျာနယ် သိမ်းထားသည့် မှတ်တမ်းကို ဖတ်မရသဖြင့် ကဏ္ဍ မထည့်ခဲ့ပါ။
 
@@ -1406,13 +1410,13 @@ journal.window.settings.link.label.facets = ကဏ္ဍများ
 
 journal.window.settings.link.label.open.export = ထုတ်ယူရာ စာမျက်နှာ ဖွင့်
 
-journal.window.settings.link.label.set.up.your.voice.first = ကိုယ့်အသံကို အရင် စီစဉ်သတ်မှတ်ပါ
+journal.window.settings.link.label.set.up.your.voice.first = မိမိအသံကို အရင် စီစဉ်သတ်မှတ်ပါ
 
 journal.window.settings.link.label.settings = ဆက်တင်များ
 
-journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 }သို့ ညွှန်းထားသည့် မှတ်သားလင့်ခ်က ဂျာနယ်အက်ပ်မှ သို့မဟုတ် solstone journal open ဖြင့် ဂျာနယ်ကို ဖွင့်ခိုင်းသည့် စာမျက်နှာ ပြသည်။ ဂျာနယ် ပြန်မစမချင်း ဒီဘရောက်ဇာက ဆက်ဖွင့်နိုင်သည်။ အခြားဘရောက်ဇာတိုင်းအတွက် တစ်ကြိမ်သုံး လင့်ခ်အသစ် လိုသည်။
+journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 }သို့ ညွှန်းထားသည့် မှတ်သားလင့်ခ်က ဂျာနယ်အက်ပ်မှ သို့မဟုတ် solstone journal open ဖြင့် ဂျာနယ်ကို ဖွင့်ခိုင်းသည့် စာမျက်နှာ ပြသည်။ ဂျာနယ် ပြန်မစမချင်း ဤဘရောက်ဇာက ဆက်ဖွင့်နိုင်သည်။ အခြားဘရောက်ဇာတိုင်းအတွက် တစ်ကြိမ်သုံး လင့်ခ်အသစ် လိုသည်။
 
-journal.window.settings.local.access.open.address = ဖွင့်ထားသည်။ ဒီကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဒီမှာ လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက{ $slot1 }{ $journal_address } တွင် ဂျာနယ်ကို ဖွင့်နိုင်သည်။
+journal.window.settings.local.access.open.address = ဖွင့်ထားသည်။ ဤကွန်ပျူတာကို သုံးသူတိုင်းနှင့် ဤစက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်းက{ $slot1 }{ $journal_address } တွင် ဂျာနယ်ကို ဖွင့်နိုင်သည်။
 
 journal.window.settings.logs.class.awareness = နောက်ကွယ် လုပ်ဆောင်မှုမှတ်တမ်းများ
 
@@ -1456,7 +1460,7 @@ journal.window.settings.logs.fold.body = ပြဿနာရှာဖွေမှ
 
 journal.window.settings.logs.fold.summary = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများနှင့်အတူ အပြီးဖျက်မည့် အရာများ
 
-journal.window.settings.logs.no.deletions = ဖျက်ထားသည် မရှိပါ
+journal.window.settings.logs.no.deletions = ဖျက်မှု မရှိပါ
 
 journal.window.settings.logs.preview = အစမ်းကြည့်
 
@@ -1556,8 +1560,9 @@ journal.window.settings.plaud.action.sign.in = { $provider } ဖြင့် လ
 
 journal.window.settings.plaud.action.sign.in.again = ပြန်လည် လက်မှတ်ထိုးဝင်
 
-journal.window.settings.plaud.attention.recordings = { $quantity ->
-       *[other] ဂျာနယ်ထဲမှာ ရှိပြီးသား အသံဖိုင် { $count } ခု ဆက်ရှိမည်။
+journal.window.settings.plaud.attention.recordings =
+    { $quantity ->
+       *[other] ဂျာနယ်ထဲတွင် ရှိပြီးသား အသံဖိုင် { $count } ခု ဆက်ရှိမည်။
     }
 
 journal.window.settings.plaud.check.failed = { $provider } ကို စတင်စစ်ဆေး၍ မရပါ။ ထပ်စမ်းပါ။
@@ -1568,12 +1573,13 @@ journal.window.settings.plaud.description = { $provider } အသံဖိုင�
 
 journal.window.settings.plaud.disconnect.failed = { $provider } နှင့် ချိတ်ဆက်မှု ဖြတ်၍ မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.settings.plaud.disconnect.note = ချိတ်ဆက်မှု ဖြတ်လျှင် နောက်ပိုင်း စစ်ဆေးမှုများ ရပ်သွားပြီး ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဒီဂျာနယ်မှ ရှင်းလင်းမည်။ ထည့်သွင်းထားပြီးသည့် အသံဖိုင်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.plaud.disconnect.note = ချိတ်ဆက်မှု ဖြတ်လျှင် နောက်ပိုင်း စစ်ဆေးမှုများ ရပ်သွားပြီး ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဤဂျာနယ်မှ ရှင်းလင်းမည်။ ထည့်သွင်းထားပြီးသည့် အသံဖိုင်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
 journal.window.settings.plaud.disconnected.reconnect = အသံဖိုင်အသစ်များ ထည့်သွင်းရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။ တူညီသည့် အချက်အလက် နှစ်ကြိမ် မဝင်ပါ။
 
-journal.window.settings.plaud.disconnected.recordings = { $quantity ->
-       *[other] { $provider } မှ အသံဖိုင် { $count } ခု ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.plaud.disconnected.recordings =
+    { $quantity ->
+       *[other] { $provider } မှ အသံဖိုင် { $count } ခု ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
     }
 
 journal.window.settings.plaud.fact.account = အကောင့်
@@ -1582,7 +1588,7 @@ journal.window.settings.plaud.fact.recordings = အသံဖိုင်မျ�
 
 journal.window.settings.plaud.load.failed = { $provider } ကို ဖွင့်မရပါ။ ထပ်စမ်းရန် ထပ်တူညှိမှု ဆက်တင်များကို ပြန်ဖွင့်ပါ။
 
-journal.window.settings.plaud.recordings.in.journal = ဂျာနယ်ထဲမှာ { $count } ခု ရှိသည်
+journal.window.settings.plaud.recordings.in.journal = ဂျာနယ်ထဲတွင် { $count } ခု ရှိသည်
 
 journal.window.settings.plaud.recordings.none = မရှိသေးပါ
 
@@ -1590,7 +1596,7 @@ journal.window.settings.plaud.response.attempt.expired = ထိုလက်မ�
 
 journal.window.settings.plaud.response.audio.not.ready = { $provider } ရှိ အသံဖိုင်တစ်ခု ဒေါင်းလုဒ်လုပ်ရန် အဆင်သင့်မဖြစ်သေးပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
 
-journal.window.settings.plaud.response.auth = { $provider } က ဒီဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လက်မခံတော့ပါ။ ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+journal.window.settings.plaud.response.auth = { $provider } က ဤဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို လက်မခံတော့ပါ။ ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.settings.plaud.response.busy = ဂျာနယ်က { $provider } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
 
@@ -1602,9 +1608,9 @@ journal.window.settings.plaud.response.not.connected = အသံဖိုင်�
 
 journal.window.settings.plaud.response.signin.denied = { $provider } က လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုပါ။ ထပ်စမ်းပါ။
 
-journal.window.settings.plaud.response.signin.unavailable = လောလောဆယ် { $provider } ဖြင့် စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
+journal.window.settings.plaud.response.signin.unavailable = ယခု { $provider } ဖြင့် စတင် လက်မှတ်ထိုးဝင်၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
 
-journal.window.settings.plaud.response.storage = { $provider } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဒီကွန်ပျူတာမှာ နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+journal.window.settings.plaud.response.storage = { $provider } မှ ရောက်လာသည့် အချက်အလက်ကို ဂျာနယ် မသိမ်းနိုင်ပါ။ ဤကွန်ပျူတာတွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.settings.plaud.response.unavailable = { $provider } နှင့် ချိတ်ဆက်မရပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
 
@@ -1614,7 +1620,7 @@ journal.window.settings.plaud.signin.failed = { $provider } ဖြင့် လ�
 
 journal.window.settings.plaud.signin.paste.empty = ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာကို အရင် ကူးထည့်ပါ။
 
-journal.window.settings.plaud.signin.paste.help = { $provider } တွင် ခွင့်ပြုပြီးလျှင် ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာအပြည့်အစုံကို ကူးယူ၍ ဒီမှာ ကူးထည့်ပါ။
+journal.window.settings.plaud.signin.paste.help = { $provider } တွင် ခွင့်ပြုပြီးလျှင် ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာအပြည့်အစုံကို ကူးယူ၍ ဤနေရာတွင် ကူးထည့်ပါ။
 
 journal.window.settings.plaud.signin.paste.placeholder = ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာကို ကူးထည့်ပါ
 
@@ -1630,836 +1636,852 @@ journal.window.settings.redaction.one = စည်းမျဉ်း { $count }{ 
 
 journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာ
 
-journal.window.settings.removal.backup.own.your.own.storage = ကိုယ့်သိုလှောင်ရာ
+journal.window.settings.removal.backup.own.your.own.storage = မိမိကိုယ်ပိုင် သိုလှောင်ရာ
 
-journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = ဂျာနယ်က ဒီမှတ်တမ်းကို စတင်သိမ်းထားချိန်မှစ၍ ဘာမှ မဖယ်ရှားခဲ့ပါ။ အရင်က ဖယ်ရှားခဲ့သည်များကို မဖော်ပြပါ။
+journal.window.settings.removal.copy.empty.nothing.has.been.removed.since.your = ဂျာနယ်က ဤမှတ်တမ်းကို စတင်သိမ်းထားချိန်မှစ၍ မည်သည့်အရာမျှ မဖယ်ရှားခဲ့ပါ။ ထိုမတိုင်မီက ဖယ်ရှားခဲ့သည်များကို မဖော်ပြပါ။
 
 journal.window.settings.removal.copy.error.couldn.t.load.your.removal.history = ဖယ်ရှားမှု မှတ်တမ်းကို ဖွင့်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။
 
-journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = ဂျာနယ်က ဒီမှတ်တမ်းကို စတင်မသိမ်းမီ ဖယ်ရှားခဲ့သည်များကို မဖော်ပြပါ။
+journal.window.settings.removal.copy.footall.anything.removed.before.your.journal.started = ဂျာနယ်က ဤမှတ်တမ်းကို စတင်မသိမ်းမီ ဖယ်ရှားခဲ့သည်များကို မဖော်ပြပါ။
 
 journal.window.settings.removal.copy.namenotkept.its.name.isn.t.kept = ၎င်း၏ အမည်ကို မသိမ်းထားပါ
 
 journal.window.settings.removal.detail.the.selection.couldn.t.be.read = ရွေးထားသည်ကို ဖတ်မရပါ
 
-journal.window.settings.removal.history.action.backup.erase = { $presentation ->
+journal.window.settings.removal.history.action.backup.erase =
+    { $presentation ->
        *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
+journal.window.settings.removal.history.action.backup.erase.partly =
+    { $presentation ->
        *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ
-        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ ၎င်းကို သိမ်းထားဆဲ အရန်မိတ္တူအဟောင်း အချို့ မပါဝင်ပါ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
+journal.window.settings.removal.history.action.backup.erase.shared =
+    { $presentation ->
        *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်
-        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး · ဆက်သိမ်းထားသည့် အရာတစ်ခုနှင့် တူညီသည့် အစိတ်အပိုင်းသည် ထိုအရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
+journal.window.settings.removal.history.action.backup.erase.stays =
+    { $presentation ->
        *[none-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-plain] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
+        [speakers-except] ပြောသူများတွင် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-plain] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်
-        [cli-except] ကွန်မန်းလိုင်းမှ အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှတစ်ဆင့် အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်မိတ္တူများမှ ဖယ်ရှားပြီး။ သိုလှောင်ရာ၌ မိတ္တူများ ကျန်နေနိုင်သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.backup.off = { $presentation ->
+journal.window.settings.removal.history.action.backup.off =
+    { $presentation ->
        *[none-plain] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [none-except] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [body-except] ခန္ဓာကိုယ်တွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [import-except] ထည့်သွင်းမှုတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [settings-except] ဆက်တင်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [home-except] ပင်မတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [backup-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [backup-except] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [agents-except] အေးဂျင့်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [speakers-except] ပြောသူများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်
-        [cli-except] ကွန်မန်းလိုင်းမှ အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အရန်သိမ်းခြင်း ပိတ်ချိန်တွင် ဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.facet.merge = { $presentation ->
+journal.window.settings.removal.history.action.facet.merge =
+    { $presentation ->
        *[none-plain] အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [none-except] အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [import-except] ထည့်သွင်းမှုတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [settings-except] ဆက်တင်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [home-except] ပင်မတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [backup-except] အရန်မိတ္တူတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [agents-except] အေးဂျင့်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [speakers-except] ပြောသူများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အခြားကဏ္ဍတစ်ခုထဲသို့ ပေါင်းစည်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
+journal.window.settings.removal.history.action.finish.stopped =
+    { $presentation ->
        *[none-plain] ဖျက်ပြီးစီးပြီ
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [none-except] ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီးစီးပြီ
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် ဖျက်ပြီးစီးပြီ
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [body-except] ခန္ဓာကိုယ်တွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် ဖျက်ပြီးစီးပြီ
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [import-except] ထည့်သွင်းမှုတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီးစီးပြီ
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် ဖျက်ပြီးစီးပြီ
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [settings-except] ဆက်တင်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် ဖျက်ပြီးစီးပြီ
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [home-except] ပင်မတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် ဖျက်ပြီးစီးပြီ
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [backup-except] အရန်မိတ္တူတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် ဖျက်ပြီးစီးပြီ
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [agents-except] အေးဂျင့်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီးစီးပြီ
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် ဖျက်ပြီးစီးပြီ
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [speakers-except] ပြောသူများတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ ဖျက်ပြီးစီးပြီ
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ
-        [cli-except] ကွန်မန်းလိုင်းမှ ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီးစီးပြီ။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
 journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
        *[other] အီးမေးလ်စာတိုက်ပုံးတွင် ဖျက်ထားသဖြင့် ဖယ်ရှားခဲ့သည်
     }
 
-journal.window.settings.removal.history.action.originals.release = { $presentation ->
+journal.window.settings.removal.history.action.originals.release =
+    { $presentation ->
        *[none-plain] ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [none-except] ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [body-except] ခန္ဓာကိုယ်တွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [import-except] ထည့်သွင်းမှုတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [settings-except] ဆက်တင်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [home-except] ပင်မတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [backup-except] အရန်မိတ္တူတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [agents-except] အေးဂျင့်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [activities-except] လုပ်ဆောင်ချက်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [speakers-except] ပြောသူများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်
-        [cli-except] ကွန်မန်းလိုင်းမှ ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ခွင့်ပြုပြီးနောက် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.other = { $presentation ->
+journal.window.settings.removal.history.action.other =
+    { $presentation ->
        *[none-plain] ဖယ်ရှားပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [none-except] ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ဖယ်ရှားပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် ဖယ်ရှားပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် ဖယ်ရှားပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [import-except] ထည့်သွင်းမှုတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် ဖယ်ရှားပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် ဖယ်ရှားပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [settings-except] ဆက်တင်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် ဖယ်ရှားပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [home-except] ပင်မတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် ဖယ်ရှားပြီး
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [backup-except] အရန်မိတ္တူတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် ဖယ်ရှားပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [agents-except] အေးဂျင့်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် ဖယ်ရှားပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် ဖယ်ရှားပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [speakers-except] ပြောသူများတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ ဖယ်ရှားပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖယ်ရှားပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.segment.delete = { $presentation ->
+journal.window.settings.removal.history.action.segment.delete =
+    { $presentation ->
        *[none-plain] ဖျက်ပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [none-except] ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် ဖျက်ပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် ဖျက်ပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [import-except] ထည့်သွင်းမှုတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် ဖျက်ပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [settings-except] ဆက်တင်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် ဖျက်ပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [home-except] ပင်မတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် ဖျက်ပြီး
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [backup-except] အရန်မိတ္တူတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် ဖျက်ပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [agents-except] အေးဂျင့်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် ဖျက်ပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [speakers-except] ပြောသူများတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ ဖျက်ပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
+journal.window.settings.removal.history.action.speakers.wipe =
+    { $presentation ->
        *[none-plain] ရှင်းလင်းပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [none-except] ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ရှင်းလင်းပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် ရှင်းလင်းပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် ရှင်းလင်းပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [import-except] ထည့်သွင်းမှုတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် ရှင်းလင်းပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် ရှင်းလင်းပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [settings-except] ဆက်တင်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် ရှင်းလင်းပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [home-except] ပင်မတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် ရှင်းလင်းပြီး
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [backup-except] အရန်မိတ္တူတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် ရှင်းလင်းပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [agents-except] အေးဂျင့်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် ရှင်းလင်းပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် ရှင်းလင်းပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [speakers-except] ပြောသူများတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ ရှင်းလင်းပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ရှင်းလင်းပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
+journal.window.settings.removal.history.action.voice.only.release =
+    { $presentation ->
        *[none-plain] "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [none-except] "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [body-except] ခန္ဓာကိုယ်တွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [import-except] ထည့်သွင်းမှုတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [settings-except] ဆက်တင်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [home-except] ပင်မတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [backup-except] အရန်မိတ္တူတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [agents-except] အေးဂျင့်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [activities-except] လုပ်ဆောင်ချက်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [speakers-except] ပြောသူများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်
-        [cli-except] ကွန်မန်းလိုင်းမှ "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး "အခြားသူများ၏ အသံများကို ချန်ထား" ကို ဖွင့်ထားသောကြောင့် ဖယ်ရှားခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.event.erased = { $presentation ->
+journal.window.settings.removal.history.event.erased =
+    { $presentation ->
        *[none-plain] အပြီးဖျက်ပြီး
-        [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [none-except] အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-erasing] အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [none-except] အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး
-        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး
-        [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-erasing] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [body-except] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး
-        [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [import-except] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-erasing] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [import-except] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး
-        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အပြီးဖျက်ပြီး
-        [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [settings-except] ဆက်တင်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-erasing] ဆက်တင်များတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [settings-except] ဆက်တင်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အပြီးဖျက်ပြီး
-        [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [home-except] ပင်မတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-erasing] ပင်မတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [home-except] ပင်မတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး
-        [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [backup-except] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-erasing] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [backup-except] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး
-        [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [agents-except] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-erasing] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [agents-except] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး
-        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-erasing] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အပြီးဖျက်ပြီး
-        [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [speakers-except] ပြောသူများတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-erasing] ပြောသူများတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [speakers-except] ပြောသူများတွင် အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး
-        [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-erasing] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်
+        [cli-except] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အပြီးဖျက်ပြီး၊ အတားအဆီးဖြစ်နေသည့် အရာကိုပါ အပြီးဖျက်လျက်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
        *[none-plain] သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [none-except] သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [body-except] ခန္ဓာကိုယ်တွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [import-except] ထည့်သွင်းမှုတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [settings-except] ဆက်တင်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [home-except] ပင်မတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [backup-except] အရန်မိတ္တူတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [agents-except] အေးဂျင့်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [activities-except] လုပ်ဆောင်ချက်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [speakers-except] ပြောသူများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်
-        [cli-except] ကွန်မန်းလိုင်းမှ သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး သတ်မှတ်ရက်တွင် အပြီးဖျက်ခဲ့သည်။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.event.recovered = { $presentation ->
+journal.window.settings.removal.history.event.recovered =
+    { $presentation ->
        *[none-plain] ပြန်ယူပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [none-except] ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် ပြန်ယူပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် ပြန်ယူပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် ပြန်ယူပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [import-except] ထည့်သွင်းမှုတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် ပြန်ယူပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် ပြန်ယူပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [settings-except] ဆက်တင်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် ပြန်ယူပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [home-except] ပင်မတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် ပြန်ယူပြီး
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [backup-except] အရန်မိတ္တူတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် ပြန်ယူပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [agents-except] အေးဂျင့်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် ပြန်ယူပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် ပြန်ယူပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [speakers-except] ပြောသူများတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ ပြန်ယူပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး ပြန်ယူပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
-journal.window.settings.removal.history.event.trashed = { $presentation ->
+journal.window.settings.removal.history.event.trashed =
+    { $presentation ->
        *[none-plain] အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [none-erasing] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [none-except] အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-except] အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [none-both] အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [transcripts-plain] အသံမှ ကူးထားသည့်စာတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [transcripts-erasing] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-except] အသံမှ ကူးထားသည့်စာတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [transcripts-both] အသံမှ ကူးထားသည့်စာတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [body-plain] ခန္ဓာကိုယ်တွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [body-erasing] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [body-except] ခန္ဓာကိုယ်တွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-except] ခန္ဓာကိုယ်တွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [body-both] ခန္ဓာကိုယ်တွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [import-plain] ထည့်သွင်းမှုတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [import-erasing] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [import-except] ထည့်သွင်းမှုတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-except] ထည့်သွင်းမှုတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [import-both] ထည့်သွင်းမှုတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [entities-plain] မှတ်သားထားသည့် အရာများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [entities-erasing] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [entities-except] မှတ်သားထားသည့် အရာများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-except] မှတ်သားထားသည့် အရာများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [entities-both] မှတ်သားထားသည့် အရာများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [settings-plain] ဆက်တင်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [settings-erasing] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [settings-except] ဆက်တင်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-except] ဆက်တင်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [settings-both] ဆက်တင်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [home-plain] ပင်မတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [home-erasing] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [home-except] ပင်မတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-except] ပင်မတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [home-both] ပင်မတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [backup-plain] အရန်မိတ္တူတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [backup-erasing] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [backup-except] အရန်မိတ္တူတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-except] အရန်မိတ္တူတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [backup-both] အရန်မိတ္တူတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [agents-plain] အေးဂျင့်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [agents-erasing] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [agents-except] အေးဂျင့်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-except] အေးဂျင့်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [agents-both] အေးဂျင့်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [activities-plain] လုပ်ဆောင်ချက်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [activities-erasing] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [activities-except] လုပ်ဆောင်ချက်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-except] လုပ်ဆောင်ချက်များတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [activities-both] လုပ်ဆောင်ချက်များတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [speakers-plain] ပြောသူများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [speakers-erasing] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [speakers-except] ပြောသူများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-except] ပြောသူများတွင် အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [speakers-both] ပြောသူများတွင် အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
         [cli-plain] ကွန်မန်းလိုင်းမှ အမှိုက်ပုံးသို့ ရွှေ့ပြီး
         [cli-erasing] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး
-        [cli-except] ကွန်မန်းလိုင်းမှ အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
-        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲမှာ မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-except] ကွန်မန်းလိုင်းမှ အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
+        [cli-both] ကွန်မန်းလိုင်းမှ အတားအဆီးဖြစ်နေသည့် အရာကို အပြီးဖျက်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပြီး။ ဂျာနယ်ထဲတွင် မရှိတော့သည့် ကဏ္ဍများ၏ မှတ်စုများ မပါဝင်ပါ
     }
 
 journal.window.settings.removal.history.group.backup.count = { $quantity ->
