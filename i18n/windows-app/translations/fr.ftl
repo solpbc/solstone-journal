@@ -46,7 +46,7 @@ journal.windows.devices.empty.title = aucun appareil pour l’instant
 
 journal.windows.devices.load.failed = impossible de charger tes appareils
 
-journal.windows.devices.loading = chargement des appareils en cours…
+journal.windows.devices.loading = chargement des appareils…
 
 journal.windows.devices.not.running.body = démarre le journal, puis réessaie.
 
@@ -216,7 +216,7 @@ journal.windows.network.closed.help.windows = l’app solstone sur ce PC peut to
 
 journal.windows.network.failed = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
 
-journal.windows.network.not.reachable = les appareils ne peuvent pas accéder à ton journal pour l’instant.
+journal.windows.network.not.reachable = les appareils ne peuvent pas joindre ton journal pour l’instant.
 
 journal.windows.network.open = ouvert aux appareils de ton réseau
 
@@ -256,7 +256,7 @@ journal.windows.paired.done = terminé
 
 journal.windows.paired.heading = "{ $label }" peut maintenant accéder à ton journal
 
-journal.windows.paired.heading.unnamed = un nouvel appareil peut maintenant accéder à ton journal
+journal.windows.paired.heading.unnamed = un nouvel appareil peut maintenant joindre ton journal
 
 journal.windows.paired.note = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. tu ne l’as pas associé ?
 

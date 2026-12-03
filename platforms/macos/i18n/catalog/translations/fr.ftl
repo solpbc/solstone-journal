@@ -68,7 +68,7 @@ journal.mac.devices.paired.done = terminé
 
 journal.mac.devices.paired.heading = "{ $label }" peut maintenant accéder à ton journal
 
-journal.mac.devices.paired.heading.unnamed = un nouvel appareil peut maintenant accéder à ton journal
+journal.mac.devices.paired.heading.unnamed = un nouvel appareil peut maintenant joindre ton journal
 
 journal.mac.devices.paired.note = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. tu ne l’as pas associé ?
 

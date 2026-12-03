@@ -930,7 +930,7 @@ journal.cli.journal.facet.trash.io = impossible de modifier ta corbeille : { $e
 
 journal.cli.journal.facet.trash.missing = il n’y a pas de tel { $item } dans ton journal
 
-journal.cli.journal.facet.trash.unfinished = l’élément est dans la corbeille. sa mise de côté est en cours.
+journal.cli.journal.facet.trash.unfinished = c’est dans la corbeille, qui finira de le ranger.
 
 journal.cli.journal.facet.trash.unknown = cette version ne peut pas récupérer cet élément
 

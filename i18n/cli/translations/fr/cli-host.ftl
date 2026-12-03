@@ -2400,7 +2400,7 @@ journal.cli.host.service.create.service.health.directory = création du réperto
 
 journal.cli.host.service.duplicate.systemd.property = propriété { $systemd } en double : { $key }
 
-journal.cli.host.service.entry.is.not.a.regular.file = l’élément n’est pas un fichier ordinaire
+journal.cli.host.service.entry.is.not.a.regular.file = l’entrée n’est pas un fichier ordinaire
 
 journal.cli.host.service.error.details = erreur : { $detail }
 

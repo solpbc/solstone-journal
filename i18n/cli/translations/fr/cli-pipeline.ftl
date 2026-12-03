@@ -34,7 +34,7 @@ journal.cli.backup.config.invalid.retention.value = les valeurs de conservation 
 
 journal.cli.backup.config.invalid.verification.status = l’état de la vérification de la sauvegarde doit être { $ok_value }, { $skipped_value } ou { $error_value }
 
-journal.cli.backup.config.lock.timeout = impossible d’obtenir le verrou pour { $path } en { $seconds }s
+journal.cli.backup.config.lock.timeout = impossible d’obtenir le verrou pour { $path } en { $seconds } s
 
 journal.cli.backup.config.missing.credential = identifiant de sauvegarde manquant : { $key }
 
@@ -1466,7 +1466,7 @@ journal.cli.setup.clean.no.owned.path = aucun chemin sous contrôle
 
 journal.cli.setup.clean.outcome.already.complete = la désinstallation complète est déjà terminée
 
-journal.cli.setup.clean.outcome.cancelled = annulation effectuée
+journal.cli.setup.clean.outcome.cancelled = annulé
 
 journal.cli.setup.clean.outcome.complete = désinstallation complète terminée : { $removed } supprimés, { $already_absent } déjà absents, { $preserved } conservés, { $skipped } ignorés, { $failed } en échec
 
@@ -1816,7 +1816,7 @@ journal.cli.think.argument.integer = argument { $option } : entier non valide
 
 journal.cli.think.argument.unknown = arguments non reconnus : { $argument }
 
-journal.cli.think.argument.value = argument { $option } : un argument attendu
+journal.cli.think.argument.value = l’option { $option } attend un argument
 
 journal.cli.think.cancelled = réflexion annulée
 
@@ -2970,7 +2970,7 @@ journal.cli.transcribe.error.writer.missing.required.field.key = champ obligatoi
 
 journal.cli.transcribe.error.writer.noisy.s.is.required.when.noisy.rms.is.present = { $code_noisy_s } est obligatoire si { $code_noisy_rms } est présent
 
-journal.cli.transcribe.error.writer.npz.cancelled = annulation effectuée
+journal.cli.transcribe.error.writer.npz.cancelled = annulé
 
 journal.cli.transcribe.error.writer.npz.count = { $code_npz } contient un nombre de membres inattendu
 

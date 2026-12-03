@@ -1432,7 +1432,7 @@ journal.window.briefing.coverage.location = { $count ->
 
 journal.window.briefing.coverage.note = Éléments absents de ce résumé : { $items }.
 
-journal.window.briefing.coverage.pulse = le dernier résumé évolutif
+journal.window.briefing.coverage.pulse = le dernier pouls
 
 journal.window.briefing.coverage.stories = { $count ->
     [one] le récit de { $count } activité
@@ -1824,7 +1824,7 @@ journal.window.network.local.network.close.confirm = fermer ton journal aux appa
 
 journal.window.network.local.network.close.cta = fermer aux appareils de ton réseau
 
-journal.window.network.local.network.failed = impossible de changer si ton journal est ouvert aux appareils de ton réseau. réessaie.
+journal.window.network.local.network.failed = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
 
 journal.window.network.local.network.firewall.blocked = windows empêche les appareils sur ton réseau de joindre ton journal.
 

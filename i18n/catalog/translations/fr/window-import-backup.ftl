@@ -1933,7 +1933,7 @@ journal.window.import.content.month.heading.count = { $quantity ->
 
 journal.window.import.content.speaker.assistant = Assistant
 
-journal.window.import.content.speaker.human = Personne
+journal.window.import.content.speaker.human = Humain
 
 journal.window.import.content.speaker.unknown = Inconnu
 
@@ -2507,7 +2507,7 @@ journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = impo
 
 journal.window.import.import.delete.copy.title.couldn.t.recover.those = impossible de récupérer ces importations
 
-journal.window.import.import.delete.copy.title.moved.to.the.trash = mise à la corbeille effectuée
+journal.window.import.import.delete.copy.title.moved.to.the.trash = mise à la corbeille
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 

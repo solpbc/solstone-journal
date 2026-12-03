@@ -998,7 +998,7 @@ journal.window.body.title.delete.this.workout = supprimer cet entraînement ?
 
 journal.window.body.title.erase.this.workout.now = effacer cet entraînement maintenant ?
 
-journal.window.body.title.moved.to.the.trash = mise à la corbeille
+journal.window.body.title.moved.to.the.trash = mis à la corbeille
 
 journal.window.body.title.workout.erased.from.your.journal = entraînement effacé de ton journal
 
@@ -1038,9 +1038,9 @@ journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 =
 
 journal.window.body.workout.copy.recover.recover = récupérer
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = les activités, résumés et entités qui en découlent ailleurs dans ton journal ne sont pas effacés et peuvent encore la mentionner.
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = les activités, résumés et entités qui en découlent ailleurs dans ton journal ne sont pas effacés et peuvent encore le mentionner.
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = les activités, résumés et entités qui en découlent ailleurs dans ton journal restent là où ils sont et peuvent encore la mentionner.
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = les activités, résumés et entités qui en découlent ailleurs dans ton journal restent là où ils sont et peuvent encore le mentionner.
 
 journal.window.body.workout.delete.name = supprimer { $workout_name }
 
@@ -1052,7 +1052,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = chiffres de Strava : { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = effacement le { $erase_day }, sauf si tu la récupères.
+journal.window.body.workout.trash.recovers.until.day = effacement le { $erase_day } si tu ne le récupères pas.
 
 journal.window.calendar.note.added = Évènement de calendrier ajouté
 
@@ -2998,7 +2998,7 @@ journal.window.loading.map = chargement de la carte…
 
 journal.window.loading.more = chargement de plus…
 
-journal.window.loading.network = chargement des appareils en cours…
+journal.window.loading.network = chargement des appareils…
 
 journal.window.loading.profile = chargement du profil…
 

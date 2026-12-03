@@ -678,7 +678,7 @@ journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = supp
 
 journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = effacer cette facette maintenant ?
 
-journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = mise à la corbeille effectuée
+journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = mise à la corbeille
 
 journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 
@@ -5322,7 +5322,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
        *[other] { $done } sur { $total } photos vérifiées
     }
 
-journal.window.sources.photos.row.choose = choisis ce qui entre dans ton journal
+journal.window.sources.photos.row.choose = choisir ce qui entre dans ton journal
 
 journal.window.sources.photos.row.follow.status = suivre les jours anciens dans l’état du journal
 

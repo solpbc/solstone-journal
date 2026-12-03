@@ -2537,7 +2537,7 @@ journal.window.speakers.error.change.recoverable = la modification de l’attrib
 
 journal.window.speakers.error.change.repair.required = la modification d’attribution s’est interrompue et ne peut pas encore se terminer.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas acceptée
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas admise
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Plongement vectoriel trop proche de ta voix ; impossible d’enregistrer
 
@@ -2805,9 +2805,9 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = L’état de reconnaissance n’est pas "candidate"
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = La version de la voix candidate diffère ou la génération est obsolète
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = La version de la voix candidate diffère ou la génération est périmée
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas acceptée
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = l’identité configurée pour le propriétaire du journal n’est pas admise
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Format de date non valide
 
@@ -3469,7 +3469,7 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = effacer maint
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = ils quittent ton journal maintenant et ne peuvent plus être récupérés.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et de ces semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = les entités détectées l’écartent aussi et ses échantillons vocaux quittent les voix connues. les entités dont tu t’occupes restent et ce que ton journal en a écrit peut encore le mentionner.
 
@@ -3501,7 +3501,7 @@ journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ils quittent ton journal et restent dans la corbeille jusqu’à leur effacement. tu peux récupérer chacun d’eux jusque-là.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et de ces semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = les activités qui en sont issues perdent ces références, et les résumés de ces jours et semaines quittent la recherche. ton journal les réécrit à partir de ce qui reste, avec la réflexion que tu as choisie.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = mettre à la corbeille
 
@@ -4693,7 +4693,7 @@ journal.window.transcripts.trash.copy.title.couldn.t.move.those.to.the = impossi
 
 journal.window.transcripts.trash.copy.title.couldn.t.recover.those = impossible de récupérer ces éléments
 
-journal.window.transcripts.trash.copy.title.moved.to.the.trash = mise à la corbeille effectuée
+journal.window.transcripts.trash.copy.title.moved.to.the.trash = mis à la corbeille
 
 journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = ton journal n’a pas répondu
 
