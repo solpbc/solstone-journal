@@ -2019,13 +2019,13 @@ journal.window.speakers.disclosure.label.why.not.yet = မည်သည့်အ�
 
 journal.window.speakers.discovery.invalid.embeddings = အသုံးပြု၍မရသည့် အသံနမူနာအချို့ကို ကျော်ခဲ့သည်။
 
-journal.window.speakers.discovery.labels.busy = အခြားမွမ်းမံမှု လုပ်နေသဖြင့် ပြောသူ အညွှန်းများကို မွမ်းမံ၍မရပါ။
+journal.window.speakers.discovery.labels.busy = အခြားအပ်ဒိတ် လုပ်နေသဖြင့် ပြောသူ အညွှန်းများကို အပ်ဒိတ်လုပ်၍မရပါ။
 
 journal.window.speakers.discovery.not.ran = အသံအသစ်များ မရှာရသေးပါ။ စတင်ရန် အပေါ်ရှိ "အသံအသစ်များ ရှာ" ကို သုံးပါ။
 
 journal.window.speakers.discovery.owner.identity.invalid = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် အသံအသစ်များ စမရှာနိုင်ပါ။
 
-journal.window.speakers.discovery.owner.voice.unavailable = အသံအသစ်များ စမရှာမီ ကိုယ့်အသံကို စီစဉ်သတ်မှတ်ရန် လိုသည်။
+journal.window.speakers.discovery.owner.voice.unavailable = အသံအသစ်များ စမရှာမီ မိမိအသံကို စီစဉ်သတ်မှတ်ရန် လိုသည်။
 
 journal.window.speakers.discovery.sample.count = { $count_quantity ->
        *[other] နမူနာ { $count } ခု
@@ -2047,11 +2047,11 @@ journal.window.speakers.discovery.voice.changed = ဤစာမျက်နှာ
 
 journal.window.speakers.discovery.voice.not.found = ထိုအသံကို မတွေ့ပါ။ စာမျက်နှာကို အသစ်ပြန်တင်ကြည့်ပါ။
 
-journal.window.speakers.discovery.voice.owner.unavailable = ကိုယ့်အသံကို အခြားသူ၏ အသံအဖြစ် အမည်မတပ်မိစေရန် အရင် စီစဉ်သတ်မှတ်ရန် လိုသည်။
+journal.window.speakers.discovery.voice.owner.unavailable = မိမိအသံကို အခြားသူ၏ အသံအဖြစ် အမည်မတပ်မိစေရန် ဦးစွာ စီစဉ်သတ်မှတ်ရန် လိုသည်။
 
-journal.window.speakers.discovery.voice.principal = ကိုယ့်အသံကို ဤနေရာတွင် မဟုတ်ဘဲ သီးခြား စီစဉ်သတ်မှတ်ရသည်။
+journal.window.speakers.discovery.voice.principal = မိမိအသံကို ဤနေရာတွင် မဟုတ်ဘဲ သီးခြား စီစဉ်သတ်မှတ်ရသည်။
 
-journal.window.speakers.discovery.voiceprint.busy = အခြားမွမ်းမံမှု လုပ်နေသောကြောင့် ထိုအသံကို မွမ်းမံ၍မရပါ။
+journal.window.speakers.discovery.voiceprint.busy = အခြားအပ်ဒိတ် လုပ်နေသောကြောင့် ထိုအသံကို အပ်ဒိတ်လုပ်၍မရပါ။
 
 journal.window.speakers.error.attribution.owner.identity.invalid = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် ထိုပြောသူ သတ်မှတ်ချက်ကို ပြောင်း၍မရပါ။
 
@@ -2119,7 +2119,7 @@ journal.window.speakers.error.wipe.busy = ဂျာနယ်က အသံဖိ�
 
 journal.window.speakers.error.wipe.held = အသံများကို ယခု ရှင်း၍မရသဖြင့် မည်သည့်အသံမျှ မရှင်းခဲ့ပါ။
 
-journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် ကိုယ့်အသံကို ဖွင့်၍မရပါ။
+journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထား စစ်ဆေးရန်လိုသောကြောင့် မိမိအသံကို ဖွင့်၍မရပါ။
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = အမည်ဖြင့် အသံရှာ
 
@@ -2171,7 +2171,7 @@ journal.window.speakers.option.label.assign = သတ်မှတ်…
 
 journal.window.speakers.option.label.correct = ပြင်…
 
-journal.window.speakers.owner.cooldown.until.day = ထိုအသံကို ထပ်မပြတော့ပါ။ ဂျာနယ်က { $retry_day } ပြီးနောက် ကိုယ့်အသံကို ပြန်ရှာမည်။ ယခုလည်း သင်ပေးနိုင်သည်။
+journal.window.speakers.owner.cooldown.until.day = ထိုအသံကို ထပ်မပြတော့ပါ။ ဂျာနယ်က { $retry_day } ပြီးနောက် မိမိအသံကို ပြန်ရှာမည်။ ယခုလည်း သင်ပေးနိုင်သည်။
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = ဂျာနယ်ရှိ မှတ်သားထားသည့် အရာများကို ဖတ်၍မရပါ: { $detail }
 
@@ -2185,7 +2185,7 @@ journal.window.speakers.owner.line.labels.error.lock = ဂျာနယ်ပိ�
 
 journal.window.speakers.owner.line.labels.error.merge.recovery.pending = ပြတ်တောက်သွားသည့် မှတ်သားထားသည့် အရာများ ပေါင်းစည်းမှုကို ပြန်လည်လုပ်ဆောင်ရန် စောင့်နေသည်
 
-journal.window.speakers.owner.line.labels.error.no.lines = မည်သည့်စာကြောင်းကိုမျှ အမည် မတပ်ခဲ့ပါ
+journal.window.speakers.owner.line.labels.error.no.lines = မည်သည့်စာကြောင်းကိုမျှ ဖော်ပြမထားပါ
 
 journal.window.speakers.owner.line.labels.error.not.a.person = { $id } သည် လူတစ်ဦး မဟုတ်ပါ
 
@@ -2210,15 +2210,15 @@ journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
     }
 
 journal.window.speakers.owner.redo.progress.note = { $required_quantity ->
-       *[other] ပိုရှည်သည့် စကား { $required } ခု ရောက်လျှင် "ကိုယ့်အသံ မွမ်းမံ" ကို ရွေးပါ။ စာကြောင်းအသစ်များ အလုံအလောက် ကိုက်ညီပြီး အရည်အသွေး စစ်ဆေးချက် အောင်မှသာ သိမ်းထားသည့် ကိုယ့်အသံ ပြောင်းမည်။
+       *[other] ပိုရှည်သည့် စကား { $required } ခု ရောက်လျှင် "မိမိအသံ အပ်ဒိတ်လုပ်" ကို ရွေးပါ။ စာကြောင်းအသစ်များ အလုံအလောက် ကိုက်ညီပြီး အရည်အသွေး စစ်ဆေးချက် အောင်မှသာ သိမ်းထားသည့် မိမိအသံ ပြောင်းမည်။
     }
 
 journal.window.speakers.owner.relabel.incomplete = { $count_quantity ->
-       *[other] မွမ်းမံ၍မရသည့် အသံဖိုင် { $count } ဖိုင်မှလွဲ၍ အရင်စကားဝိုင်းများကို မွမ်းမံပြီးပါပြီ။
+       *[other] အပ်ဒိတ်လုပ်၍မရသည့် အသံဖိုင် { $count } ဖိုင်မှလွဲ၍ ယခင်စကားဝိုင်းများကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။
     }
 
 journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
-       *[other] အရင်စကားဝိုင်းများကို မွမ်းမံနေသည်: { $total_quantity ->
+       *[other] ယခင်စကားဝိုင်းများကို အပ်ဒိတ်လုပ်နေသည်: { $total_quantity ->
            *[other] အသံဖိုင် { $total } ဖိုင်
         } အနက် { $completed } ဖိုင်
     }
@@ -2226,7 +2226,7 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
        *[other] အလိုအလျောက် ပြောသူ အညွှန်းများ ရှင်းနေသည်: { $total_quantity ->
            *[other] အသံဖိုင် { $total } ဖိုင်
-        } အနက် { $completed } ဖိုင် မွမ်းမံပြီး
+        } အနက် { $completed } ဖိုင် အပ်ဒိတ်လုပ်ပြီး
     }
 
 journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } အထောက်အထား
@@ -2238,7 +2238,7 @@ journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
 journal.window.speakers.owner.status.error = ဂျာနယ်ပိုင်ရှင် အခြေအနေကို ဖွင့်၍မရပါ: { $detail }
 
 journal.window.speakers.owner.teach.progress.note = { $required_quantity ->
-       *[other] ကိုယ်ပြောခဲ့သည့် ပိုရှည်သော စကား { $required } ခုကို အညွှန်းတပ်ပါ။ အရည်အသွေး စစ်ဆေးချက် အောင်လျှင် ကိုယ့်အသံကို အလိုအလျောက် သိမ်းပြီး လအားလုံးမှ အရင်စကားဝိုင်းများကို အညွှန်းပြန်တပ်မည်။
+       *[other] မိမိပြောခဲ့သည့် ပိုရှည်သော စကား { $required } ခုကို အညွှန်းတပ်ပါ။ အရည်အသွေး စစ်ဆေးချက် အောင်လျှင် မိမိအသံကို အလိုအလျောက် သိမ်းပြီး လအားလုံးမှ ယခင်စကားဝိုင်းများကို အညွှန်းပြန်တပ်မည်။
     }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
@@ -2291,7 +2291,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in
 
 journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a = ဖိုင်လမ်းကြောင်းမပါဘဲ ဖိုင်အမည်တစ်ခုသာ သုံးပါ
 
-journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = ဂျာနယ်ပိုင်ရှင် အသံ၏ ပျမ်းမျှ embedding ရှိပြီးသားဖြစ်သည်။ လက်ရှိ ကိုယ်တိုင်တပ်ထားသည့် အညွှန်းများဖြင့် အသစ်ပြန်တင်ရန် { $slot1 } ကို လုပ်ဆောင်ပါ။
+journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = ဂျာနယ်ပိုင်ရှင် အသံ၏ ပျမ်းမျှ embedding ရှိပြီးဖြစ်သည်။ လက်ရှိ ကိုယ်တိုင်တပ်အညွှန်းများမှ အသစ်ပြန်ထုတ်ရန် { $slot1 } ကို လုပ်ဆောင်ပါ။
 
 journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
@@ -2323,7 +2323,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = ထိုပြောသူ နမူနာသည် လက်ရှိ အတည်ပြုရန် အသံတွင် မပါပါ။
 
-journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = ထိုအသံကို သုံးနေသောကြောင့် ယခု မွမ်းမံ၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = ထိုအသံကို သုံးနေသောကြောင့် ယခု အပ်ဒိတ်လုပ်၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ပြန်ဖယ်ရှားရန် သိမ်းထားသည့် အသံ မရှိပါ။
 
@@ -2347,7 +2347,7 @@ journal.window.speakers.quality.window.days = { $days_quantity ->
 
 journal.window.speakers.sample.ordinal = နမူနာ { $sample_number }
 
-journal.window.speakers.section.heading.ready.to.review = ပြန်စစ်လို့ရပြီ
+journal.window.speakers.section.heading.ready.to.review = ပြန်စစ်နိုင်ပြီ
 
 journal.window.speakers.segment.attributed.total = { $attributed_quantity ->
        *[other] { $attributed }/{ $total_quantity ->
@@ -2415,7 +2415,7 @@ journal.window.speakers.text.loading.known.voices = သိထားသည့် 
 
 journal.window.speakers.text.loading.voice.quality = အသံ အရည်အသွေး တင်နေသည်…
 
-journal.window.speakers.text.loading.your.voice = ကိုယ့်အသံ တင်နေသည်…
+journal.window.speakers.text.loading.your.voice = မိမိအသံ တင်နေသည်…
 
 journal.window.speakers.tooltip.back.s = 5 စက္ကန့် နောက်ဆုတ်
 
@@ -2469,7 +2469,7 @@ journal.window.speakers.who.evidence.on.screen = { $count_quantity ->
        *[other] ဤစကားဝိုင်းများအနက် { $count } ခု၌ မျက်နှာပြင်ပေါ်တွင် ပါသည်
     }
 
-journal.window.speakers.who.identify.confirm.first.name = ဟုတ်သည်၊ ဒါ { $first_name } ပါ
+journal.window.speakers.who.identify.confirm.first.name = ဟုတ်သည်၊ ဤသူမှာ { $first_name } ဖြစ်သည်
 
 journal.window.speakers.who.identify.preview.existing.voice = { $person_name } ၏ အသံ ဂျာနယ်ထဲတွင် ရှိပြီးသားဖြစ်သည်။ ယခုအသံကို ထိုသူ၏ နောက်ထပ် အသံပုံစံတစ်မျိုးအဖြစ် သိမ်းမည်။
 
@@ -2479,11 +2479,11 @@ journal.window.speakers.who.identify.receipt.conversations = ဤအသံ ပါ
 
 journal.window.speakers.who.identify.receipt.heading = { $person_name } ၏ အသံ ဂျာနယ်ထဲတွင် ယခု ရှိနေသည်
 
-journal.window.speakers.who.keep.separate.decline = မဟုတ်ပါ၊ ဒါ { $person_name } ပါ
+journal.window.speakers.who.keep.separate.decline = မဟုတ်ပါ၊ ဤသူမှာ { $person_name } ဖြစ်သည်
 
 journal.window.speakers.who.keep.separate.heading = { $person_name } နှင့် မတူသူလား။
 
-journal.window.speakers.who.keep.separate.reason = { $person_name } ဂျာနယ်ထဲတွင် ရှိပြီးသားဖြစ်သည်။ ဒါ အခြားသူဖြစ်လျှင် နှစ်ဦးကို သီးခြားထားမည်၊ ရောမသွားပါ။
+journal.window.speakers.who.keep.separate.reason = { $person_name } ဂျာနယ်ထဲတွင် ရှိပြီးသားဖြစ်သည်။ ဤသူသည် အခြားသူ ဖြစ်လျှင် နှစ်ဦးကို သီးခြားထားမည်၊ ရောမသွားပါ။
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
        *[other] စကား { $statements } ခုကို { $conversations_quantity ->
@@ -2641,7 +2641,7 @@ journal.window.transcripts.analysis.state.empty.no.frames = မျက်နှ�
 
 journal.window.transcripts.analysis.state.empty.no.speech = စကားသံ မတွေ့ပါ
 
-journal.window.transcripts.analysis.state.empty.other = ဘာမှ မတွေ့ပါ
+journal.window.transcripts.analysis.state.empty.other = မည်သည့်အရာမျှ မတွေ့ပါ
 
 journal.window.transcripts.analysis.state.empty.screen = ဖော်ပြစရာ မရှိပါ
 
@@ -2661,7 +2661,7 @@ journal.window.transcripts.analyzing.label.label.analyzing = ခွဲခြမ�
 
 journal.window.transcripts.audio.warning.capture = ဤအပိုင်း၏ အသံ မပြည့်စုံနိုင်ပါ။{ $slot1 }{ $stage }:{ $slot2 }{ $domain }{ $slot3 }({ $code })
 
-journal.window.transcripts.audio.warning.history = အရင် အသံကူးယူမှုတွင် ပြဿနာ ဖြစ်ခဲ့သည်။ နောက်ဆုံး ကူးယူမှု ပြီးသွားပါပြီ။
+journal.window.transcripts.audio.warning.history = ယခင် အသံကူးယူမှုတွင် ပြဿနာ ဖြစ်ခဲ့သည်။ နောက်ဆုံး ကူးယူမှု ပြီးသွားပါပြီ။
 
 journal.window.transcripts.audio.warning.incomplete = ဤအပိုင်း၏ အသံ မပြည့်စုံနိုင်ပါ။
 
@@ -2745,15 +2745,15 @@ journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.th
 
 journal.window.transcripts.consent.stretch.copy.location.location = တည်နေရာ
 
-journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and = ကိုယ်တိုင် ပြုစုနေသည့် မှတ်သားထားသည့် အရာများနှင့် ၎င်းတို့အကြောင်း ဂျာနယ်က ရေးထားသည့် အချက်အလက်များတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်
+journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and = ပြုစုနေသည့် မှတ်သားသည့်အရာများနှင့် ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည်များတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်
 
-journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = ကိုယ်တိုင် ပြုစုနေသည့် မှတ်သားထားသည့် အရာများနှင့် ၎င်းတို့အကြောင်း ဂျာနယ်က ရေးထားသည့် အချက်အလက်များကို အပြီးမဖျက်ပါ။ ယင်းအကြောင်း ဆက်ပါနိုင်သည်
+journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = ပြုစုနေသည့် မှတ်သားသည့်အရာများနှင့် ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည်များကို အပြီးမဖျက်ပါ။ ယင်းအကြောင်း ဆက်ပါနိုင်သည်
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = ယင်းမှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် မှတ်သားထားသည့် အရာများတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = ယင်းမှ လုပ်ထားသည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားသည့်အရာများတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်
 
-journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = ယင်းမှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များ၊ အနှစ်ချုပ်များနှင့် မှတ်သားထားသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်
+journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = ယင်းမှ လုပ်ထားသည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားသည့်အရာများကို အပြီးမဖျက်ပါ။ ယင်းအကြောင်း ဆက်ပါနိုင်သည်
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ယင်းမှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များထဲမှ ယင်းကို ယခု ဖယ်ရှားမည်။ သက်ဆိုင်ရာ ရက်နှင့် အပတ်များ၏ ဖော်ပြချက်များကိုလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ထို့နောက် ကျန်သည့်အချက်အလက်ကို သုံးပြီး ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ထိုဖော်ပြချက်များကို ပြန်ရေးမည်။ ရှာတွေ့ထားသည့် မှတ်သားထားသည့် အရာများမှလည်း ယင်းကို ဖယ်ရှားပြီး ယင်းမှ အသံနမူနာများကို သိထားသည့် အသံများထဲမှ ဖယ်ရှားမည်။
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ပြန်ရေးမည်။ တွေ့ထားသည့် မှတ်သားသည့်အရာများမှလည်း ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ထိုအချိန်နှင့် ပတ်သက်ပြီး အေးဂျင့်များ သိမ်းထားသည့် အမှတ်တရများ
 
@@ -2787,11 +2787,11 @@ journal.window.transcripts.consent.trash.copy.audio.audio = အသံ
 
 journal.window.transcripts.consent.trash.copy.conversation.conversation = စကားဝိုင်း
 
-journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = ၎င်းသည် သက်ဆိုင်ရာ ထည့်သွင်းမှု၏ နောက်ဆုံးအပိုင်းဖြစ်လျှင် ထိုထည့်သွင်းမှု၊ ၎င်းမှ သိမ်းထားသည့် ဖိုင်များနှင့် အမှိုက်ပုံးရှိ ၎င်း၏ အပိုင်းများကိုပါ အပြီးဖျက်မည်။
+journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = ထည့်သွင်းမှု၏ နောက်ဆုံးအပိုင်းဖြစ်လျှင် ထိုထည့်သွင်းမှု၊ သိမ်းထားသမျှ ဖိုင်များနှင့် အမှိုက်ပုံးရှိ ၎င်း၏ အပိုင်းများကိုပါ အပြီးဖျက်မည်။
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = ဤအပိုင်းများတွင် ထည့်သွင်းမှုတစ်ခု၏ နောက်ဆုံးအပိုင်းများ ပါလျှင် ထိုထည့်သွင်းမှု၊ ၎င်းမှ သိမ်းထားသည့် ဖိုင်များနှင့် အမှိုက်ပုံးရှိ ၎င်း၏ အပိုင်းများကိုပါ အပြီးဖျက်မည်။
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = ရှာတွေ့ထားသည့် မှတ်သားထားသည့် အရာများမှ ယင်းတို့ကို ဖယ်ရှားပြီး ယင်းတို့မှ အသံနမူနာများကို သိထားသည့် အသံများထဲမှ ဖယ်ရှားမည်။ ကိုယ်တိုင် ပြုစုနေသည့် မှတ်သားထားသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ်က ရေးထားသည့် အချက်အလက်များတွင် ယင်းတို့အကြောင်း ဆက်ပါနိုင်သည်။
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းတို့ကို ဖယ်ပြီး ယင်းတို့မှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းတို့အကြောင်း ဆက်ပါနိုင်သည်။
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = အပိုင်းတစ်ခုစီ၏ အောက်ပါအရာများကို အပြီးဖျက်မည်:
 
@@ -2799,11 +2799,11 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = ယခု အ
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ယင်းတို့မှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များထဲမှ ယင်းတို့ကို ယခု ဖယ်ရှားမည်။ သက်ဆိုင်ရာ ရက်နှင့် အပတ်များ၏ ဖော်ပြချက်များကိုလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ထို့နောက် ကျန်သည့်အချက်အလက်ကို သုံးပြီး ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ထိုဖော်ပြချက်များကို ပြန်ရေးမည်။
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = ရှာတွေ့ထားသည့် မှတ်သားထားသည့် အရာများမှ ယင်းကို ဖယ်ရှားပြီး ယင်းမှ အသံနမူနာများကို သိထားသည့် အသံများထဲမှ ဖယ်ရှားမည်။ ကိုယ်တိုင် ပြုစုနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ဂျာနယ်က ရေးထားသည့် အချက်အလက်များတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = ရှာတွေ့ထားသည့် မှတ်သားထားသည့် အရာများမှ ယင်းကို ဖယ်ရှားပြီး ယင်းမှ အသံနမူနာများကို သိထားသည့် အသံများထဲမှ ဖယ်ရှားမည်။ ကိုယ်တိုင် ပြုစုနေသည့် မှတ်သားထားသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ်က ရေးထားသည့် အချက်အလက်များတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
 
 journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = အပိုင်း၏ အောက်ပါအရာများကို အပြီးဖျက်မည်:
 
@@ -2811,7 +2811,7 @@ journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own 
 
 journal.window.transcripts.consent.trash.copy.location.location = တည်နေရာ
 
-journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = အခြားအပိုင်းများလည်း ထိုဖိုင်များမှ ရရှိထားသဖြင့် ထည့်သွင်းမှုမှ သိမ်းထားသည့် ဖိုင်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ၎င်းတို့ကို ဖယ်ရှားရန် ထည့်သွင်းမှုကို ဖျက်ပါ။
+journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = အခြားအပိုင်းများလည်း ထိုဖိုင်များမှ ရရှိထားသဖြင့် ထည့်သွင်းမှုမှ သိမ်းထားသည့် ဖိုင်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှုကို ဖျက်ပါ။
 
 journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်းတို့၏ မူရင်းမီဒီယာများကိုလည်း အတူ အပြီးဖျက်မည်။
 
@@ -2821,17 +2821,17 @@ journal.window.transcripts.consent.trash.copy.messages.message = မက်ဆေ
 
 journal.window.transcripts.consent.trash.copy.messages.messages = မက်ဆေ့ချ်များ
 
-journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = ၎င်းသည် သက်ဆိုင်ရာ ထည့်သွင်းမှု၏ နောက်ဆုံးအပိုင်းဖြစ်လျှင် ထိုထည့်သွင်းမှုနှင့် ၎င်းမှ သိမ်းထားသည့် ဖိုင်များကိုပါ အမှိုက်ပုံးသို့ ရွှေ့မည်။
+journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = ထည့်သွင်းမှု၏ နောက်ဆုံးအပိုင်းဖြစ်လျှင် ထိုထည့်သွင်းမှုနှင့် သိမ်းထားသမျှ ဖိုင်များကိုပါ အမှိုက်ပုံးသို့ ရွှေ့မည်။
 
-journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = ဤအပိုင်းများတွင် ထည့်သွင်းမှုတစ်ခု၏ နောက်ဆုံးအပိုင်းများ ပါလျှင် ထိုထည့်သွင်းမှုနှင့် ၎င်းမှ သိမ်းထားသည့် ဖိုင်များကိုပါ အမှိုက်ပုံးသို့ ရွှေ့မည်။
+journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = ဤအပိုင်းများတွင် ထည့်သွင်းမှုတစ်ခု၏ နောက်ဆုံးအပိုင်းများ ပါလျှင် ထိုထည့်သွင်းမှုနှင့် သိမ်းထားသမျှ ဖိုင်များပါ အမှိုက်ပုံးသို့ ရွှေ့မည်။
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = ရှာတွေ့ထားသည့် မှတ်သားထားသည့် အရာများမှ ယင်းတို့ကို ဖယ်ရှားပြီး ယင်းတို့မှ အသံနမူနာများကို သိထားသည့် အသံများထဲမှ ဖယ်ရှားမည်။ ကိုယ်တိုင် ပြုစုနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ဂျာနယ်က ရေးထားသည့် အချက်အလက်များတွင် ယင်းတို့အကြောင်း ဆက်ပါနိုင်သည်။
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းတို့ကို ဖယ်ပြီး ယင်းတို့မှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းတို့အကြောင်း ဆက်ပါနိုင်သည်။
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = အပိုင်းတစ်ခုစီ၏ အောက်ပါအရာများကို ရွှေ့မည်:
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = အခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အဲဒီအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ယခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ ထိုအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ယင်းတို့မှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များထဲမှ ယင်းတို့ကို ယခု ဖယ်ရှားမည်။ သက်ဆိုင်ရာ ရက်နှင့် အပတ်များ၏ ဖော်ပြချက်များကိုလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ထို့နောက် ကျန်သည့်အချက်အလက်ကို သုံးပြီး ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ထိုဖော်ပြချက်များကို ပြန်ရေးမည်။
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -2845,19 +2845,19 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.var
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်း၏ မူရင်းမီဒီယာကိုလည်း အတူ အပြီးဖျက်မည်။
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ရရှိထားသဖြင့် ထည့်သွင်းမှု 1 ခုမှ သိမ်းထားသည့် ဖိုင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် ထိုထည့်သွင်းမှုကို ဖျက်ပါ။
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ရရှိထားသဖြင့် ထည့်သွင်းမှု 1 ခုမှ သိမ်းထားသည့် ဖိုင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် ယင်းကို ဖျက်ပါ။
 
 journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ရရှိထားသဖြင့် ယင်း၏ မူရင်းဖိုင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထိုထည့်သွင်းမှုကို ဖျက်ပါ။
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = ထိုထည့်သွင်းမှုမှ အမှိုက်ပုံးထဲရှိ အခြားအပိုင်းကိုပါ အပြီးဖျက်မည်။
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသောကြောင့် သိမ်းထားသည့် ဖိုင်နှင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ သက်ဆိုင်ရာ အတန်းကိုလည်း အပြီးဖျက်မည်။
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသဖြင့် သိမ်းထားသည့် ဖိုင်နှင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ ထိုအတန်းကိုလည်း အပြီးဖျက်မည်။
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသောကြောင့် သိမ်းထားသည့် ဖိုင်နှင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ သက်ဆိုင်ရာ အတန်းကိုလည်း အမှိုက်ပုံးသို့ ရွှေ့မည်။
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသဖြင့် သိမ်းထားသည့် ဖိုင်နှင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ ထိုအတန်းကိုလည်း အမှိုက်ပုံးသို့ ရွှေ့မည်။
 
 journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသောကြောင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ သက်ဆိုင်ရာ အတန်းကိုလည်း အပြီးဖျက်မည်။
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသောကြောင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ သက်ဆိုင်ရာ အတန်းကိုလည်း အမှိုက်ပုံးသို့ ရွှေ့မည်။
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = ဤအပိုင်းများတွင် ထည့်သွင်းမှု 1 ခု၏ နောက်ဆုံးအပိုင်းများ ပါသဖြင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ ထိုအတန်းကိုလည်း အမှိုက်ပုံးသို့ ရွှေ့မည်။
 
 journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in = ထိုထည့်သွင်းမှုမှ အမှိုက်ပုံးထဲရှိ အခြားအပိုင်း 1 ပိုင်းကိုလည်း အပြီးဖျက်မည်။
 
@@ -2867,13 +2867,13 @@ journal.window.transcripts.consent.trash.copy.photo.photo = ဓာတ်ပု�
 
 journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = မျက်နှာပြင်ပုံကွက်များ
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = မျက်နှာပြင်ပုံ
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ယင်းမှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များထဲမှ ယင်းကို ယခု ဖယ်ရှားမည်။ သက်ဆိုင်ရာ ရက်နှင့် အပတ်၏ ဖော်ပြချက်များကိုလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ထို့နောက် ကျန်သည့်အချက်အလက်ကို သုံးပြီး ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ထိုဖော်ပြချက်များကို ပြန်ရေးမည်။
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = အပိုင်းကို ဖျက်မည်လား။
 
@@ -2963,7 +2963,7 @@ journal.window.transcripts.conversation.reason.original.missing = မူရင�
 
 journal.window.transcripts.conversation.unresolved = ဤစကားဝိုင်းသည် ပြောထားခြင်းလား၊ ရေးထားခြင်းလား ဂျာနယ်က မခွဲခြားနိုင်ပါ။
 
-journal.window.transcripts.conversation.why = ဘာကြောင့်လဲ
+journal.window.transcripts.conversation.why = အဘယ်ကြောင့်နည်း
 
 journal.window.transcripts.damaged.body.kept = { $valid_quantity ->
        *[other] ဂျာနယ်က မှန်ကန်သည့် စာကြောင်း { $valid } ကြောင်းကို ဆက်သိမ်းထားသည်။ { $damaged_quantity ->
@@ -3041,7 +3041,7 @@ journal.window.transcripts.date.next.week = နောက်အပတ်
 
 journal.window.transcripts.date.previous.week = ယခင်အပတ်
 
-journal.window.transcripts.date.today = ဒီနေ့
+journal.window.transcripts.date.today = ယနေ့
 
 journal.window.transcripts.date.today.narrow = ယနေ့
 
