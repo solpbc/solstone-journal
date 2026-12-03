@@ -1523,6 +1523,7 @@ struct GroupBucket {
     duration_sec: u64,
     days: BTreeSet<String>,
     person_display: Option<String>,
+    last_day_items: Vec<usize>,
 }
 
 fn day_to_month(day: &str) -> String {
@@ -2019,7 +2020,7 @@ pub(crate) fn execute_list(
         let mut total_start_time_count = 0usize;
         let mut total_duration_sec = 0u64;
 
-        for item in &mut collected {
+        for (index, item) in collected.iter_mut().enumerate() {
             let (duration_opt, kind_opt, hour_opt) = if let Some((stretch, group)) = &item.group {
                 let face = body[*stretch].1.compose(journal_root, group);
                 crate::body_source::name_windows(
@@ -2097,6 +2098,12 @@ pub(crate) fn execute_list(
                         bucket.timed_count += 1;
                     }
                     bucket.duration_sec = bucket.duration_sec.saturating_add(dur_sec);
+                    if groups_by_person {
+                        if bucket.days.last() != Some(&item.day) {
+                            bucket.last_day_items.clear();
+                        }
+                        bucket.last_day_items.push(index);
+                    }
                     bucket.days.insert(item.day.clone());
                     if bucket.person_display.is_none() {
                         bucket.person_display = person_display;
@@ -2176,7 +2183,21 @@ pub(crate) fn execute_list(
                 if let Some(last_day) = bucket.days.last() {
                     row.insert("last_day".to_owned(), json!(last_day));
                 }
-                Value::Object(row)
+                let mut row = Value::Object(row);
+                for index in bucket.last_day_items.into_iter().rev() {
+                    let item = &collected[index];
+                    crate::journal_links::activity(
+                        journal_root,
+                        &mut row,
+                        &item.facet_dir,
+                        &item.day,
+                        &item.rec_identity,
+                    );
+                    if row.get("link").is_some() {
+                        break;
+                    }
+                }
+                row
             })
             .collect();
 
@@ -4004,6 +4025,19 @@ mod tests {
         assert_eq!(p_groups[1]["person"], json!("Alice"));
         assert_eq!(p_groups[1]["hour"], json!(6));
 
+        let ordinary = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day":"20250704","person":"Alice","compact":true}),
+        )
+        .unwrap();
+        let alice = ordinary["activities"].as_array().unwrap();
+        assert_eq!(alice.len(), 2);
+        for (group, activity) in p_groups.iter().zip(alice) {
+            assert!(activity["link"].is_string());
+            assert_eq!(group["link"], activity["link"]);
+        }
         // 3. Omitting "hour" stays unchanged (no "hour" key in groups).
         let no_hour = run_mcp_probe(
             root,
@@ -4043,6 +4077,22 @@ mod tests {
             .map(|g| g["hour"].clone())
             .collect();
         assert_eq!(scoped_hours, vec![json!(0), json!(6), Value::Null]);
+        let unsealable = json!({"id":"not a link","title":"Breakfast","activity":"meeting","created_at":9,
+            "start":"06:58:00","participation":[{"entity_id":"p1","name":"Alice","role":"attendee"}]});
+        fs::write(
+            root.join("facets/work/activities/20250704.jsonl"),
+            format!("{work_lines}\n{unsealable}\n"),
+        )
+        .unwrap();
+        let mixed = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"day":"20250704","group_by":["person","hour"]}),
+        )
+        .unwrap();
+        assert_eq!(mixed["groups"][1]["count"], 2);
+        assert_eq!(mixed["groups"][1]["link"], alice[1]["link"]);
     }
 
     #[test]

@@ -494,7 +494,7 @@ fn scope_refusal(
             Some(AdmittedCategory::Transcripts)
         }
         ValidatedTool::ListTranscripts(request)
-            if request.speaker.is_some()
+            if (request.group_by_speaker || request.speaker.is_some())
                 && !snapshot.categories.contains(&AdmittedCategory::Transcripts) =>
         {
             Some(AdmittedCategory::Transcripts)
@@ -807,7 +807,9 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             }
         }
         ValidatedTool::ListTranscripts(request) => {
-            if request.summary {
+            if request.group_by_speaker {
+                arguments.insert("group_by".into(), "speaker".into());
+            } else if request.summary {
                 arguments.insert("summary".to_owned(), Value::Bool(true));
             } else {
                 arguments.insert("limit".to_owned(), request.limit.into());
@@ -5445,7 +5447,7 @@ pub(crate) fn read_scoped_entities_resolved(
     Ok(entities)
 }
 
-fn owner_today_day_key(journal_root: &Path) -> String {
+pub(crate) fn owner_today_day_key(journal_root: &Path) -> String {
     solstone_core_time::day_key(
         Timestamp::now()
             .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
@@ -6952,6 +6954,9 @@ fn list_transcripts(
     snapshot: &ConnectionReadSnapshot,
     request: ValidatedListTranscripts,
 ) -> Result<Prepared, DispatchError> {
+    if request.group_by_speaker {
+        return crate::tools::speaker_counts::read(journal_root, snapshot, &request);
+    }
     if request.summary {
         return crate::tools::transcripts::execute_summary(journal_root, snapshot, &request);
     }

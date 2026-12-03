@@ -8,6 +8,7 @@ pub(crate) mod entities;
 pub(crate) mod facets;
 pub(crate) mod fetch;
 pub(crate) mod search;
+pub(crate) mod speaker_counts;
 pub(crate) mod transcripts;
 pub(crate) mod week;
 
@@ -183,6 +184,19 @@ pub(crate) fn execute_after_audit<A, T, E>(
 ) -> Result<(A, Result<T, E>), E> {
     let admitted = audit()?;
     Ok((admitted, executor()))
+}
+
+/// Charge the released UTF-8 JSON row and its array separator.
+pub(super) fn take_json_row(row: &serde_json::Value, remaining: &mut usize) -> bool {
+    let mut literal = row.clone();
+    crate::dispatch::literal_journal_values(&mut literal, &[]);
+    let bytes = literal.to_string().len() + 1;
+    if let Some(left) = remaining.checked_sub(bytes) {
+        *remaining = left;
+        true
+    } else {
+        false
+    }
 }
 
 #[cfg(all(test, not(feature = "full-tests")))]

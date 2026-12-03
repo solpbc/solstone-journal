@@ -1308,6 +1308,47 @@ fn list_transcripts_relaxes_non_body_source_and_supports_speaker_filter() {
 
     grant(journal.path(), &["transcripts"], ReadScope::WholeJournal);
 
+    let grouped = || {
+        probe(
+            journal.path(),
+            "list_transcripts",
+            json!({
+                "group_by":"speaker", "day_from":"20251001", "day_to":"20251010"
+            }),
+        )
+    };
+    let transcript_only = grouped().unwrap();
+    assert_eq!(transcript_only["speakers"], json!([]));
+    assert_eq!(transcript_only["owner_lines"], 2);
+    assert_eq!(transcript_only["unattributed_lines"], 1);
+    assert_eq!(transcript_only["total_lines"], 3);
+    grant(
+        journal.path(),
+        &["transcripts", "entities"],
+        ReadScope::WholeJournal,
+    );
+    let named = grouped().unwrap();
+    assert_eq!(
+        named["speakers"],
+        json!([{"id":"sam_patel","name":"Sam Patel","lines":1}])
+    );
+    assert_eq!(named["unattributed_lines"], 0);
+    grant(
+        journal.path(),
+        &["messages", "entities"],
+        ReadScope::WholeJournal,
+    );
+    assert!(grouped().is_err());
+    grant(
+        journal.path(),
+        &["transcripts", "entities"],
+        ReadScope::Facets {
+            ids: vec![FACET_B.to_owned()],
+        },
+    );
+    assert_eq!(grouped().unwrap()["total_lines"], 0);
+    grant(journal.path(), &["transcripts"], ReadScope::WholeJournal);
+
     // Non-body source across a multi-day range AND with facet works (passing the label shown on rows).
     let all = probe(
         journal.path(),
@@ -1352,6 +1393,12 @@ fn list_transcripts_relaxes_non_body_source_and_supports_speaker_filter() {
     assert_eq!(page2["transcripts"].as_array().unwrap().len(), 1, "{page2}");
     assert_eq!(page2["transcripts"][0]["date"], "20251001");
     assert!(page2.get("next_cursor").is_none());
+
+    fs::create_dir(seg3.join("imported_audio.jsonl")).unwrap();
+    assert!(
+        grouped().is_err(),
+        "a damaged inventory must not produce apparently complete totals"
+    );
 
     // Invalid combinations are rejected.
     assert!(
