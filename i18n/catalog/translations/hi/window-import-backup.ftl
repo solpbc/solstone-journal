@@ -137,13 +137,13 @@ journal.window.backup.consent.destination.backup.only.days =
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-    [one] इससे आपका बैकअप पूरी तरह मिट जाएगा। इसमें { $days } दिन ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें।
-   *[other] इससे आपका बैकअप पूरी तरह मिट जाएगा। इसमें { $days } दिनों ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें।
+        [one] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिन ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें।
+       *[other] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिनों ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें।
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-    [one] इससे आपका बैकअप पूरी तरह मिट जाएगा। इसमें { $days } दिन ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
-   *[other] इससे आपका बैकअप पूरी तरह मिट जाएगा। इसमें { $days } दिनों ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+        [one] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिन ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+       *[other] इससे आपका बैकअप हमेशा के लिए मिट जाएगा। इसमें { $days } दिनों ({ $backup_size }) की वे पुरानी मूल प्रतियाँ भी हैं जो सिर्फ़ वहीं हैं। उन्हें रखना हो, तो पहले रीस्टोर करें। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
     }
 
 journal.window.backup.copy.action.labels.backup.now = अभी बैकअप लें
@@ -188,7 +188,7 @@ journal.window.backup.copy.action.labels.save.retention = बैकअप रख
 
 journal.window.backup.copy.action.labels.start = शुरू करें
 
-journal.window.backup.copy.action.labels.teardown = बैकअप बंद करें और पूरी तरह मिटाएँ
+journal.window.backup.copy.action.labels.teardown = बैकअप बंद करें और मिटाएँ
 
 journal.window.backup.copy.action.labels.try.again = फिर कोशिश करें
 
@@ -330,9 +330,9 @@ journal.window.backup.copy.key.save.key = रिकवरी कुंजी स
 
 journal.window.backup.copy.key.theft.honesty = जिसके पास आपकी रिकवरी कुंजी है, वह बैकअप में सब कुछ पढ़ सकता है। इसे मास्टर पासवर्ड की तरह रखें।
 
-journal.window.backup.copy.management.destructive.action = बैकअप बंद करें और पूरी तरह मिटाएँ
+journal.window.backup.copy.management.destructive.action = बैकअप बंद करें और मिटाएँ
 
-journal.window.backup.copy.management.destructive.caption = इससे एन्क्रिप्टेड बैकअप पूरी तरह मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा।
+journal.window.backup.copy.management.destructive.caption = इससे आपका एन्क्रिप्टेड बैकअप मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा।
 
 journal.window.backup.copy.management.pause.caption = फिर शुरू करने तक बैकअप, नमूना जाँच, सफ़ाई और मीडिया दूसरी जगह ले जाने का काम रुक जाता है। बैकअप, कुंजियाँ और इतिहास वैसे ही रहते हैं।
 
@@ -396,21 +396,21 @@ journal.window.backup.copy.management.status.labels.setup = अपनी रि�
 
 journal.window.backup.copy.management.teardown.cancel.action = बैकअप रखें
 
-journal.window.backup.copy.management.teardown.confirm.action = बैकअप पूरी तरह मिटाएँ
+journal.window.backup.copy.management.teardown.confirm.action = बैकअप मिटाएँ
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = फिर भी बैकअप पूरी तरह मिटाएँ
+journal.window.backup.copy.management.teardown.confirm.action.anyway = फिर भी बैकअप मिटाएँ
 
-journal.window.backup.copy.management.teardown.confirm.prompt = पुष्टि करने के लिए erase टाइप करें
+journal.window.backup.copy.management.teardown.confirm.prompt = पुष्टि करने के लिए delete टाइप करें
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो बैकअप पूरी तरह मिटाने से वह भी हमेशा के लिए मिट जाएगी। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो यह बैकअप मिटाने से वह भी हमेशा के लिए मिट जाएगी। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = इससे आपका एन्क्रिप्टेड बैकअप पूरी तरह मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = इससे आपका एन्क्रिप्टेड बैकअप हमेशा के लिए मिट जाएगा और नए बैकअप लेना बंद होगा। आपका जर्नल जैसा है वैसा रहेगा। यहाँ बैकअप मिटाने से सेवा पोर्टल में कोई बदलाव नहीं होगा।
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो बैकअप पूरी तरह मिटाने से वह भी हमेशा के लिए मिट जाएगी।
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = आपका जर्नल यह नहीं जाँच सका कि कोई पुरानी मूल प्रति सिर्फ़ इसी बैकअप में है या नहीं। अगर है, तो यह बैकअप मिटाने से वह भी हमेशा के लिए मिट जाएगी।
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = इससे आपका एन्क्रिप्टेड बैकअप पूरी तरह मिट जाएगा और नए बैकअप लेना बंद होगा। पुराने वर्शन या लॉक की गई कॉपियाँ आपके स्टोरेज प्रदाता के पास तब तक रह सकती हैं जब तक आप उन्हें वहाँ से नहीं हटाते। आपका जर्नल जैसा है वैसा रहेगा।
+journal.window.backup.copy.management.teardown.gate.zero.lead = इससे आपका एन्क्रिप्टेड बैकअप मिट जाएगा और नए बैकअप लेना बंद होगा। पुराने वर्शन या लॉक की गई कॉपियाँ आपके स्टोरेज प्रदाता के पास तब तक रह सकती हैं जब तक आप उन्हें वहाँ से नहीं हटाते। आपका जर्नल जैसा है वैसा रहेगा।
 
-journal.window.backup.copy.management.teardown.hosted.done = बैकअप बंद है और पूरी तरह मिट गया है। एन्क्रिप्टेड बैकअप को सेवा पोर्टल में संभालें।
+journal.window.backup.copy.management.teardown.hosted.done = बैकअप बंद है और मिट गया है। एन्क्रिप्टेड बैकअप को सेवा पोर्टल में संभालें।
 
 journal.window.backup.copy.management.teardown.restore.first.action = पहले पुरानी मूल प्रतियाँ रीस्टोर करें
 
