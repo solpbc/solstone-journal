@@ -160,11 +160,10 @@ journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
    *[other] { $days } giorni del tuo diario ({ $backup_size }) esistono solo in quel backup.
 }
 
-journal.window.backup.consent.teardown.backup.only.days =
-    { $days_quantity ->
-        [one] questo cancella per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorno ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
-        [many] questo cancella per sempre il tuo backup, compresi gli originali meno recenti di { $days } di giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
-       *[other] questo cancella per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
+        [one] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorno ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+        [many] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } di giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
+       *[other] questo elimina per sempre il tuo backup, compresi gli originali meno recenti di { $days } giorni ({ $backup_size }) conservati solo lì. ripristinali prima se vuoi tenerli.
     }
 
 journal.window.backup.copy.action.labels.backup.now = fai il backup ora
@@ -207,7 +206,7 @@ journal.window.backup.copy.action.labels.save.retention = salva le impostazioni 
 
 journal.window.backup.copy.action.labels.start = inizia
 
-journal.window.backup.copy.action.labels.teardown = disattiva e cancella il backup
+journal.window.backup.copy.action.labels.teardown = disattiva ed elimina il backup
 
 journal.window.backup.copy.action.labels.try.again = riprova
 
@@ -347,9 +346,9 @@ journal.window.backup.copy.key.save.key = salva la chiave di ripristino
 
 journal.window.backup.copy.key.theft.honesty = chiunque abbia la tua chiave di ripristino può leggere tutto ciò che è nel tuo backup. conservala come una password principale.
 
-journal.window.backup.copy.management.destructive.action = disattiva e cancella il backup
+journal.window.backup.copy.management.destructive.action = disattiva ed elimina il backup
 
-journal.window.backup.copy.management.destructive.caption = questo cancella il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto.
+journal.window.backup.copy.management.destructive.caption = questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto.
 
 journal.window.backup.copy.management.pause.caption = interrompe backup, controlli a campione, pulizia e trasferimento dei contenuti multimediali finché non riprendi. il tuo backup, le chiavi e la cronologia restano come sono.
 
@@ -403,11 +402,11 @@ journal.window.backup.copy.management.status.labels.retention = conservazione
 
 journal.window.backup.copy.management.status.labels.setup = configura la tua chiave di ripristino
 
-journal.window.backup.copy.management.teardown.confirm.prompt = digita erase per confermare
+journal.window.backup.copy.management.teardown.confirm.prompt = digita delete per confermare
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. se ce ne sono, cancellare il backup li cancella per sempre.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. se ce ne sono, eliminare questo backup li elimina per sempre.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = questo cancella il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
+journal.window.backup.copy.management.teardown.gate.zero.lead = questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
 journal.window.backup.copy.management.teardown.restore.first.action = ripristina prima gli originali meno recenti
 
@@ -4031,9 +4030,9 @@ journal.window.stored.image.format = **Formato:** { $format }
 journal.window.stored.image.type = **Tipo:** Immagine
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-    [one] questa operazione cancella definitivamente il backup, compreso { $days } giorno ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. cancellare il backup qui non cambia nulla nel portale dei servizi.
-    [many] questa operazione cancella definitivamente il backup, compresi { $days } di giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. cancellare il backup qui non cambia nulla nel portale dei servizi.
-   *[other] questa operazione cancella definitivamente il backup, compresi { $days } giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. cancellare il backup qui non cambia nulla nel portale dei servizi.
+        [one] questa operazione elimina definitivamente il tuo backup, compreso { $days } giorno ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+        [many] questa operazione elimina definitivamente il tuo backup, compresi { $days } di giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+       *[other] questa operazione elimina definitivamente il tuo backup, compresi { $days } giorni ({ $backup_size }) di originali meno recenti conservati solo lì. ripristinali prima se vuoi tenerli. eliminare questo backup qui non cambia nulla nel portale dei servizi.
     }
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = conferma la nuova chiave
@@ -4050,15 +4049,15 @@ journal.window.backup.copy.management.rotate.confirm.title = vuoi sostituire la 
 
 journal.window.backup.copy.management.teardown.cancel.action = conserva il backup
 
-journal.window.backup.copy.management.teardown.confirm.action = cancella il backup
+journal.window.backup.copy.management.teardown.confirm.action = elimina il backup
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = cancella comunque il backup
+journal.window.backup.copy.management.teardown.confirm.action.anyway = elimina comunque il backup
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se nel backup si trovano gli unici esemplari di originali meno recenti. se ce ne sono, cancellando il backup li cancellerai definitivamente. cancellare il backup qui non cambia nulla nel portale dei servizi.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se nel backup si trovano gli unici esemplari di originali meno recenti. se ce ne sono, eliminando questo backup li eliminerai definitivamente. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = questa operazione cancella definitivamente il backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. cancellare il backup qui non cambia nulla nel portale dei servizi.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
-journal.window.backup.copy.management.teardown.hosted.done = il backup è disattivato e cancellato. gestisci il backup cifrato nel portale dei servizi.
+journal.window.backup.copy.management.teardown.hosted.done = il backup è disattivato ed eliminato. gestisci il backup cifrato nel portale dei servizi.
 
 journal.window.backup.copy.offload.stakes.v2 = il trasferimento dei contenuti multimediali verifica il backup, poi elenca gli originali meno recenti nella pagina originali. nulla viene rimosso da questo computer finché non lo approvi lì. dopo, il backup cifrato conserva l'unica copia, che si apre solo con la tua chiave di ripristino.
 
