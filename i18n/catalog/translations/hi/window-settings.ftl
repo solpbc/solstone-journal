@@ -4692,7 +4692,7 @@ journal.window.sources.email.oauth.error.imap = साइन इन हो ग�
 
 journal.window.sources.email.oauth.error.unavailable = इस मेल प्रदाता से अभी साइन इन शुरू नहीं हो सका। फिर कोशिश करें।
 
-journal.window.sources.email.oauth.needed.alert = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या वापस पाने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। सिंक फिर शुरू करने के लिए साइन इन करें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.oauth.needed.alert = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। सिंक फिर शुरू करने के लिए साइन इन करें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.oauth.needed.memory.alert = इस जर्नल के लिए मेल में फिर साइन इन करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ वह मेल साइन-इन सिर्फ़ चलते समय रखता है। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
@@ -4778,7 +4778,7 @@ journal.window.sources.email.row.reconnect = ईमेल फिर कनेक
 
 journal.window.sources.email.row.scan.done =
     { $quantity ->
-        [one] स्कैन पूरा हुआ। भेजा गया 1 संदेश चुनने के लिए तैयार है।
+        [one] स्कैन पूरा हुआ। भेजा गया { $count } संदेश चुनने के लिए तैयार है।
        *[other] स्कैन पूरा हुआ। भेजे गए { $count } संदेश चुनने के लिए तैयार हैं।
     }
 
@@ -4788,13 +4788,13 @@ journal.window.sources.email.row.scanning.empty = हेडर स्कैन �
 
 journal.window.sources.email.runs.modal.body =
     { $quantity ->
-        [one] इससे { $date } के सिंक का 1 ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। Gmail में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
+        [one] इससे { $date } के सिंक का { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। Gmail में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
        *[other] इससे { $date } के सिंक के { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाते हैं। Gmail में कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
     }
 
 journal.window.sources.email.runs.modal.confirm =
     { $quantity ->
-        [one] 1 संदेश ट्रैश में भेजें
+        [one] { $count } संदेश ट्रैश में भेजें
        *[other] { $count } संदेश ट्रैश में भेजें
     }
 
@@ -4804,7 +4804,7 @@ journal.window.sources.email.runs.move.to.trash = ट्रैश में भ�
 
 journal.window.sources.email.runs.receipt.moved =
     { $quantity ->
-        [one] 1 संदेश ट्रैश में भेजा गया।
+        [one] { $count } संदेश ट्रैश में भेजा गया।
        *[other] { $count } संदेश ट्रैश में भेजे गए।
     }
 
@@ -4854,11 +4854,11 @@ journal.window.sources.email.steady.boundary3 = किसी ईमेल को
 
 journal.window.sources.email.steady.check.started = Gmail में नए संदेशों की जाँच जारी है।
 
-journal.window.sources.email.steady.fact.choice = चुनाव
+journal.window.sources.email.steady.fact.choice = विकल्प
 
 journal.window.sources.email.steady.fact.connected = कनेक्शन का तरीका
 
-journal.window.sources.email.steady.fact.connected.google = Google से साइन इन करें
+journal.window.sources.email.steady.fact.connected.google = Google से साइन इन
 
 journal.window.sources.email.steady.fact.connected.google.sub = सिर्फ़ ईमेल देखने की अनुमति
 
@@ -4906,11 +4906,11 @@ journal.window.sources.email.steady.fact.last.checked = आख़िरी ज�
 
 journal.window.sources.email.steady.fact.left.out = शामिल नहीं
 
-journal.window.sources.email.steady.fact.outside = आपके चुनाव से बाहर
+journal.window.sources.email.steady.fact.outside = आपके विकल्प से बाहर
 
 journal.window.sources.email.steady.fact.outside.none = आपके शुरू करने से पहले के
 
-journal.window.sources.email.steady.fact.outside.one.year = पिछले साल से पुराने
+journal.window.sources.email.steady.fact.outside.one.year = बीते 12 महीनों से पुराने
 
 journal.window.sources.email.steady.fact.outside.six.months = पिछले 6 महीनों से पुराने
 
@@ -4954,7 +4954,7 @@ journal.window.sources.folders.heading = फ़ोल्डर
 
 journal.window.sources.folders.items =
     { $quantity ->
-        [one] 1 आइटम
+        [one] { $count } आइटम
        *[other] { $count } आइटम
     }
 
@@ -4974,7 +4974,7 @@ journal.window.sources.folders.lede = हर फ़ोल्डर अपने 
 
 journal.window.sources.folders.segments =
     { $quantity ->
-        [one] 1 खंड
+        [one] { $count } खंड
        *[other] { $count } खंड
     }
 
@@ -5090,7 +5090,7 @@ journal.window.sources.photos.choose.heading = चुनें कि क्य�
 
 journal.window.sources.photos.choose.range.count =
     { $quantity ->
-        [one] 1 फ़ोटो
+        [one] { $count } फ़ोटो
        *[other] { $count } फ़ोटो
     }
 
@@ -5118,13 +5118,13 @@ journal.window.sources.photos.estimate.gloss1 = हर फ़ोटो का �
 
 journal.window.sources.photos.estimate.gloss2.after = ।
 
-journal.window.sources.photos.estimate.gloss2.before = हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास की प्रोसेसिंग किसी भी समय रोकने या फिर शुरू करने के लिए देखें
+journal.window.sources.photos.estimate.gloss2.before = हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास की प्रोसेसिंग किसी भी समय रोकने या फिर शुरू करने के लिए देखें:
 
 journal.window.sources.photos.estimate.gloss2.link = स्थिति
 
 journal.window.sources.photos.estimate.more.photos =
     { $quantity ->
-        [one] 1 और फ़ोटो
+        [one] { $count } और फ़ोटो
        *[other] { $count } और फ़ोटो
     }
 
@@ -5132,7 +5132,7 @@ journal.window.sources.photos.estimate.no.thinking = विश्लेषण �
 
 journal.window.sources.photos.estimate.photos =
     { $quantity ->
-        [one] 1 फ़ोटो
+        [one] { $count } फ़ोटो
        *[other] { $count } फ़ोटो
     }
 
@@ -5150,7 +5150,7 @@ journal.window.sources.photos.fact.in.journal = आपके जर्नल म
 
 journal.window.sources.photos.fact.in.journal.value =
     { $quantity ->
-        [one] 1 फ़ोटो
+        [one] { $count } फ़ोटो
        *[other] { $count } फ़ोटो
     }
 
@@ -5284,7 +5284,7 @@ journal.window.sources.photos.row.follow.status = स्थिति में �
 
 journal.window.sources.photos.row.in.journal =
     { $quantity ->
-        [one] आपके जर्नल में 1 फ़ोटो
+        [one] आपके जर्नल में { $count } फ़ोटो
        *[other] आपके जर्नल में { $count } फ़ोटो
     }
 
@@ -5320,8 +5320,8 @@ journal.window.sources.photos.row.ready.device = लाइब्रेरी स
 
 journal.window.sources.photos.row.scan.done =
     { $quantity ->
-        [one] स्कैन पूरा हुआ। पिछले साल की 1 फ़ोटो तैयार है। चुनें क्या लाना है।
-       *[other] स्कैन पूरा हुआ। पिछले साल की { $count } फ़ोटो तैयार हैं। चुनें क्या लाना है।
+        [one] स्कैन पूरा हुआ। बीते 12 महीनों की 1 फ़ोटो तैयार है। चुनें क्या लाना है।
+       *[other] स्कैन पूरा हुआ। बीते 12 महीनों की { $count } फ़ोटो तैयार हैं। चुनें क्या लाना है।
     }
 
 journal.window.sources.photos.row.scan.done.generic = स्कैन पूरा हुआ। चुनें क्या लाना है।
@@ -5408,7 +5408,7 @@ journal.window.sources.photos.widen.confirm =
 
 journal.window.sources.photos.widen.delta =
     { $quantity ->
-        [one] +1 और फ़ोटो
+        [one] +{ $count } और फ़ोटो
        *[other] +{ $count } और फ़ोटो
     }
 
@@ -5428,7 +5428,7 @@ journal.window.sources.selective.action.disconnect = कनेक्शन त�
 
 journal.window.sources.selective.action.hide = छिपाएँ
 
-journal.window.sources.selective.action.save.choice = चुनाव सहेजें
+journal.window.sources.selective.action.save.choice = विकल्प सहेजें
 
 journal.window.sources.selective.action.show = दिखाएँ
 
@@ -5440,17 +5440,17 @@ journal.window.sources.selective.back.sources = डेटा स्रोत
 
 journal.window.sources.selective.estimate.days =
     { $quantity ->
-        [one] 1 दिन
+        [one] { $count } दिन
        *[other] { $count } दिन
     }
 
-journal.window.sources.selective.estimate.delta.heading = इस जोड़े गए चुनाव से किसकी प्रोसेसिंग होगी
+journal.window.sources.selective.estimate.delta.heading = इस जोड़े गए विकल्प से किसकी प्रोसेसिंग होगी
 
-journal.window.sources.selective.estimate.heading = इस चुनाव से किसकी प्रोसेसिंग होगी
+journal.window.sources.selective.estimate.heading = इस विकल्प से किसकी प्रोसेसिंग होगी
 
 journal.window.sources.selective.estimate.more.days =
     { $quantity ->
-        [one] 1 और दिन
+        [one] { $count } और दिन
        *[other] { $count } और दिन
     }
 
@@ -5468,7 +5468,7 @@ journal.window.sources.selective.estimate.segments =
 
 journal.window.sources.selective.estimate.thoughts =
     { $quantity ->
-        [one] ~1 विचार
+        [one] ~{ $count } विचार
        *[other] ~{ $count } विचार
     }
 
@@ -5602,7 +5602,7 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = �
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = अपने आप मरम्मत हो रही है। थोड़ी देर में फिर देखें।
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT से साइन आउट हो गया। विश्लेषण पेज पर फिर साइन इन करें
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = ChatGPT से साइन आउट हो गया। विश्लेषण पेज पर फिर साइन इन करें।
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = AI मॉडल का पूरा जवाब विश्लेषण में खर्च हो गया। विश्लेषण पेज पर कोई दूसरा मॉडल आज़माएँ।
 
@@ -5616,7 +5616,7 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = अपने आप फिर कोशिश होने तक प्रतीक्षा है। अभी कुछ करने की ज़रूरत नहीं है।
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। विश्लेषण पेज पर इसकी जाँच करें
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। विश्लेषण पेज पर इसकी जाँच करें।
 
 journal.window.system.health.backlog.verdict.age.unknown = आखिरी स्थिति अपडेट का भरोसेमंद समय न होने से आपका जर्नल नहीं बता सकता कि उसका बाकी काम पूरा हुआ या नहीं।
 
