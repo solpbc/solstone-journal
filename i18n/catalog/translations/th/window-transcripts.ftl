@@ -2050,7 +2050,7 @@ journal.window.speakers.discovery.voice.not.found = ไม่พบเสีย�
 
 journal.window.speakers.discovery.voice.owner.unavailable = ต้องตั้งค่าเสียงของคุณก่อน เพื่อให้ระบบไม่ระบุว่าเป็นคนอื่น
 
-journal.window.speakers.discovery.voice.principal = ตั้งค่าเสียงของคุณแยกต่างหากจากหน้านี้
+journal.window.speakers.discovery.voice.principal = เสียงของคุณตั้งค่าแยกต่างหาก ไม่ใช่ที่นี่
 
 journal.window.speakers.discovery.voiceprint.busy = อัปเดตเสียงนั้นไม่ได้ เพราะกำลังอัปเดตอีกรายการอยู่
 
@@ -2172,7 +2172,7 @@ journal.window.speakers.option.label.assign = ระบุ…
 
 journal.window.speakers.option.label.correct = แก้ไข…
 
-journal.window.speakers.owner.cooldown.until.day = ระบบจะไม่แนะนำเสียงนั้นอีก journal ของคุณจะค้นหาเสียงของคุณอีกครั้งหลังวันที่ { $retry_day } หรือคุณจะสอนให้รู้จักเสียงของคุณตอนนี้ก็ได้
+journal.window.speakers.owner.cooldown.until.day = ระบบจะไม่แนะนำเสียงนั้นอีก journal จะค้นหาเสียงของคุณอีกครั้งหลังวันที่ { $retry_day } หรือสอนให้รู้จักเสียงของคุณตอนนี้ก็ได้
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = อ่านเอนทิตีใน journal ไม่ได้: { $detail }
 
@@ -2200,7 +2200,7 @@ journal.window.speakers.owner.line.labels.error.person.not.found = ไม่พ�
 
 journal.window.speakers.owner.line.labels.error.segment.unavailable = ช่วงนี้รับป้ายกำกับผู้พูดจากเจ้าของไม่ได้: { $detail }
 
-journal.window.speakers.owner.line.labels.error.source.unsupported = มุมมองข้อความถอดเสียงของช่วงนี้ระบุแหล่งเสียงไม่ตรงกัน (ป้ายกำกับ: { $labelled }, หน้าข้อความถอดเสียง: { $transcript_page })
+journal.window.speakers.owner.line.labels.error.source.unsupported = มุมมองข้อความถอดเสียงของช่วงนี้ระบุแหล่งเสียงไม่ตรงกัน (ป้ายกำกับ: { $labelled } · หน้าข้อความถอดเสียง: { $transcript_page })
 
 journal.window.speakers.owner.line.labels.error.write = เขียนป้ายกำกับผู้พูดที่เจ้าของตั้งไว้ไม่ได้: { $detail }
 
@@ -2226,7 +2226,7 @@ journal.window.speakers.owner.relabel.progress = { $completed_quantity ->
 
 journal.window.speakers.owner.relabel.undo.progress = { $completed_quantity ->
        *[other] กำลังล้างป้ายกำกับผู้พูดอัตโนมัติ: อัปเดตแล้ว { $completed } จาก { $total_quantity ->
-           *[other] ไฟล์บันทึก { $total } ไฟล์
+           *[other] { $total } ไฟล์บันทึก
         }
     }
 
@@ -2292,7 +2292,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in
 
 journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a = ใช้ชื่อไฟล์ชื่อเดียว โดยไม่ระบุเส้นทาง
 
-journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = มี centroid ของเสียงเจ้าของอยู่แล้ว เรียกใช้ { $slot1 } เพื่ออัปเดตจากป้ายกำกับที่ตั้งเองในปัจจุบัน
+journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = มีเซนทรอยด์ของเสียงเจ้าของอยู่แล้ว เรียกใช้ { $slot1 } เพื่ออัปเดตจากป้ายกำกับที่ตั้งเองในปัจจุบัน
 
 journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
@@ -2369,11 +2369,11 @@ journal.window.speakers.segment.speaker.count = { $count_quantity ->
     }
 
 journal.window.speakers.segment.speakers = { $speakers_quantity ->
-       *[other] { $start_time } - { $end_time }, ผู้พูด { $speakers } คน
+       *[other] { $start_time } - { $end_time } · ผู้พูด { $speakers } คน
     }
 
 journal.window.speakers.segment.speakers.and.review = { $speakers_quantity ->
-       *[other] { $start_time } - { $end_time }, ผู้พูด { $speakers } คน, { $review_quantity ->
+       *[other] { $start_time } - { $end_time } · ผู้พูด { $speakers } คน · { $review_quantity ->
            *[other] ต้องตรวจทาน { $needs_review } รายการ
         }
     }
@@ -2487,8 +2487,8 @@ journal.window.speakers.who.keep.separate.heading = คนละคนกับ 
 journal.window.speakers.who.keep.separate.reason = มี { $person_name } อยู่ใน journal ของคุณแล้ว หากเป็นคนอื่น ระบบจะแยกไว้และจะไม่ปะปนกัน
 
 journal.window.speakers.who.preview.fact.count = { $statements_quantity ->
-       *[other] ข้อความ { $statements } ข้อความใน { $conversations_quantity ->
-           *[other] บทสนทนา { $conversations } รายการ
+       *[other] ข้อความ { $statements } ข้อความ{ $conversations_quantity ->
+           *[other] ในบทสนทนา { $conversations } รายการ
         } ทั้งหมดอยู่ใน journal ของคุณ คุณเลิกทำได้
     }
 
@@ -2604,7 +2604,7 @@ journal.window.transcripts.accessible.name.items = รายการ
 
 journal.window.transcripts.also.at.this.time = ในเวลาเดียวกัน:
 
-journal.window.transcripts.also.item = { $label }, { $span }
+journal.window.transcripts.also.item = { $label } ({ $span })
 
 journal.window.transcripts.analysis.analyzing.audio = รับเสียงแล้ว · กำลังวิเคราะห์…
 
@@ -2740,7 +2740,7 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = สิ่งที่คุณนำเข้า
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = สิ่งของช่วงนั้นที่อยู่ในถังขยะแล้ว ซึ่งจะยังใช้วันที่เดิมของแต่ละรายการ
+journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = สิ่งที่มาจากช่วงนั้นที่อยู่ในถังขยะแล้ว ซึ่งจะยังใช้วันที่เดิมของแต่ละรายการ
 
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = หากต้องการย้ายรายการเหล่านั้น ให้ลบช่วงเวลานี้อีกครั้งเมื่อทำเสร็จ
 
@@ -2754,7 +2754,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = กิจกรรม สรุป และเอนทิตีที่สร้างจากข้อมูลนั้นจะไม่ถูกลบถาวร และอาจยังกล่าวถึงข้อมูลนั้น
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนั้นออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนข้อมูลใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก ระบบจะนำข้อมูลนั้นออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนั้นออกจากเสียงที่รู้จักของคุณ
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ระบบจะนำข้อมูลนั้นออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำบันทึกรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนบันทึกใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก ระบบจะนำข้อมูลนั้นออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนั้นออกจากเสียงที่รู้จักของคุณ
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ความทรงจำที่เอเจนต์ของคุณบันทึกเกี่ยวกับช่วงเวลานั้น
 
