@@ -16,7 +16,7 @@ journal.setup.cleanup.legacy.log = पुराने लॉग के वैक
 
 journal.setup.cleanup.retired.support = बंद हो चुके सहायता पोर्टल की स्थिति की सफ़ाई में समस्या आई: { $error }
 
-journal.setup.doctor.blocked = सिस्टम की जाँच रोकने वाली शर्त विफल हुई
+journal.setup.doctor.blocked = सिस्टम जाँच की अनिवार्य शर्त विफल हुई
 
 journal.setup.doctor.failed.status = सिस्टम की जाँच { $status } स्थिति के साथ पूरी हुई
 
@@ -176,7 +176,7 @@ journal.setup.journal.existing.installer = { $setup }: बिना इंटर
 
 journal.setup.journal.path.file = { $path } पर डायरेक्टरी चाहिए थी। वहाँ एक सामान्य फ़ाइल है। { $option } के साथ फिर चलाएँ।
 
-journal.setup.login.help = आपके जर्नल के कंप्यूटर पर साइन इन करने के बाद अपने आप शुरू करें।
+journal.setup.login.help = आपके जर्नल के कंप्यूटर पर साइन इन करने के बाद अपने आप शुरू हो।
 
 journal.setup.login.label = साइन इन करते ही अपना जर्नल शुरू करें
 
@@ -218,7 +218,7 @@ journal.setup.refusal.journal.id.already.locked = जर्नल ID पहल�
 
 journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = सेटअप पूरा करने से पहले जर्नल ID लॉक करना ज़रूरी है
 
-journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = रास्ता इनमें से एक होना चाहिए: { $byo_value }, confidential, local
+journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = lane इनमें से एक होना चाहिए: { $byo_value }, confidential, local
 
 journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = आपके जर्नल के कंप्यूटर पर स्थानीय विश्लेषण उपलब्ध नहीं
 
@@ -246,7 +246,7 @@ journal.setup.refusal.settings.write.failed = सेटिंग्स लिख
 
 journal.setup.refusal.setup.routes.require.a.localhost.connection = सेटअप रूट के लिए localhost से कनेक्शन ज़रूरी है
 
-journal.setup.refusal.setup.target.use.was.refused = सेटअप की चुनी जगह की अनुमति नहीं मिली
+journal.setup.refusal.setup.target.use.was.refused = सेटअप लक्ष्य का इस्तेमाल अस्वीकार हुआ
 
 journal.setup.refusal.speech.recognition.needs.repair = बोली की पहचान ठीक करनी होगी
 
@@ -841,13 +841,13 @@ journal.window.body.logged.who.by = आपने, {$source}{ $slot1 }में
 
 journal.window.body.logged.who.you = आप
 
-journal.window.body.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गया हो। जाँचने के लिए फिर से लोड करें।
+journal.window.body.message.it.may.already.be.back.in = हो सकता है यह पहले ही आपके जर्नल में वापस आ गई हो। जाँचने के लिए फिर से लोड करें।
 
-journal.window.body.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गया हो। जाँचने के लिए फिर लोड करें।
+journal.window.body.message.it.may.already.be.erased.reload = हो सकता है यह पहले ही पूरी तरह मिट गई हो। जाँचने के लिए फिर लोड करें।
 
 journal.window.body.message.it.may.already.be.in.the = हो सकता है यह पहले ही ट्रैश में हो। जाँचने के लिए फिर लोड करें।
 
-journal.window.body.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गया है।
+journal.window.body.message.it.s.back.in.your.journal = यह आपके जर्नल में वापस आ गई है।
 
 journal.window.body.message.it.s.in.the.trash.you = यह ट्रैश में है। वहाँ से फिर कोशिश कर सकते हैं।
 
@@ -959,9 +959,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = ट्रैश �
 
 journal.window.body.workout.copy.open.trash.open.trash = ट्रैश खोलें
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगी और इसे वापस नहीं ला सकेंगे।
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगी, फिर पूरी तरह मिट जाएगी। तब तक इसे वापस ला सकते हैं।
 
 journal.window.body.workout.copy.recover.recover = वापस लाएँ
 
@@ -978,7 +978,7 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 
 journal.window.body.workout.strava.figures = Strava के आँकड़े: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = अगर आप इसे वापस नहीं लाते, तो यह { $erase_day } को पूरी तरह मिट जाएगा।
+journal.window.body.workout.trash.recovers.until.day = अगर आप इसे वापस नहीं लाते, तो यह { $erase_day } को पूरी तरह मिट जाएगी।
 
 journal.window.calendar.note.added = कैलेंडर इवेंट जोड़ा गया
 
@@ -1003,8 +1003,8 @@ journal.window.calendar.note.date = { $weekday }, { $day } { $month } { $year }
 journal.window.calendar.note.invited = आमंत्रित: { $attendees }
 
 journal.window.calendar.note.invited.more = { $remaining ->
-    [one] आमंत्रित: { $attendees }, और { $remaining } लोग
-   *[other] आमंत्रित: { $attendees }, और { $remaining } लोग
+    [one] आमंत्रित: { $attendees }, और { $remaining } अन्य
+   *[other] आमंत्रित: { $attendees }, और { $remaining } अन्य
 }
 
 journal.window.calendar.note.notes = नोट: { $notes }
