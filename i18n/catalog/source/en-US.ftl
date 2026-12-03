@@ -27890,6 +27890,10 @@ journal.window.settings.pin.conflict = your lock settings changed. check them an
 
 journal.window.settings.pin.current = current PIN
 
+journal.window.settings.pin.deviceon = PIN on. in this app, you use device unlock.
+
+journal.window.settings.pin.devicesettings = open device unlock settings
+
 journal.window.settings.pin.digits = enter a PIN using digits only.
 
 journal.window.settings.pin.disable = turn off PIN

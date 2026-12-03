@@ -37,6 +37,70 @@
   const grantKey = () => 'solstone:dashboard-grant:' + policy.journal_id;
   const signalKey = 'solstone:dashboard-policy';
 
+  const deviceTypes = ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'];
+  let deviceSupported = false;
+  let deviceEnabled = false;
+  let deviceActivity = null;
+  let pinRequiredHere = false;
+  let clearPinOnPolicy = false;
+  let sentPolicy = null;
+  let messageId = 0;
+
+  function deviceHost() {
+    const host = window.solstoneJournalHost;
+    return host?.version === 2 && typeof host.send === 'function' && Array.isArray(host.types)
+      && deviceTypes.every(type => host.types.includes(type)) ? host : null;
+  }
+  function sendDevice(type, fields = {}, onFailure = () => {}) {
+    try {
+      Promise.resolve(deviceHost().send({ type, version: 1, id: tab + ':' + ++messageId, ...fields }))
+        .catch(onFailure);
+    } catch (_) { onFailure(); }
+  }
+  function publishPolicy() {
+    if (!deviceHost() || !policy || offline || suspended || document.hidden) return;
+    if (sentPolicy?.enabled === policy.enabled && sentPolicy.timeout_seconds === policy.timeout_seconds) return;
+    const sent = sentPolicy = policy;
+    sendDevice('dashboardLock.policy', { pinEnabled: sent.enabled, timeoutSeconds: sent.timeout_seconds }, () => {
+      if (sentPolicy === sent) sentPolicy = null;
+    });
+  }
+  function deviceState(state) {
+    if (!deviceHost() || state?.version !== 1 ||
+        !['supported', 'enabled', 'unlocked'].every(key => typeof state[key] === 'boolean')) return;
+    const enabled = state.supported && state.enabled;
+    if (deviceEnabled !== enabled) {
+      pinRequiredHere = true;
+      if (verifying) supersede();
+    }
+    const changed = deviceSupported !== state.supported || deviceEnabled !== enabled;
+    deviceSupported = state.supported;
+    deviceEnabled = enabled;
+    if (enabled && state.unlocked && !document.hidden && !suspended) {
+      if (deviceActivity === null) deviceActivity = now();
+    } else {
+      deviceActivity = null;
+    }
+    if (changed) {
+      root.toggleAttribute('data-dashboard-device', enabled);
+      window.dispatchEvent(new Event('sol-dashboard-policy'));
+    }
+    if (enabled && deviceActivity === null) cover();
+    render(); assess();
+  }
+  function deviceScreenLocked() {
+    if (!deviceHost()) return;
+    pinRequiredHere = true;
+    // A reloaded document can otherwise reuse the PIN grant from before screen lock.
+    clearPinOnPolicy = !policy;
+    if (policy?.enabled) saveGrant(null);
+    deviceActivity = null;
+    supersede();
+    if (!policy || policy.enabled || deviceEnabled) cover();
+    if (!policy) refresh();
+    render(); assess();
+  }
+
   function stored(key) {
     try { return JSON.parse(localStorage.getItem(key)); }
     catch (_) { return null; }
@@ -136,7 +200,7 @@
     for (const control of form.elements) control.disabled = !enabled;
   }
   function render() {
-    form.hidden = !policy?.enabled || offline;
+    form.hidden = !policy?.enabled || deviceEnabled || offline;
     node('offline').hidden = !offline;
     node('import').hidden = !location.pathname.startsWith('/app/import/') || !location.hash;
     const mark = policy?.mark;
@@ -160,6 +224,14 @@
     const backwards = time < lastClock;
     lastClock = time;
     if (!policy || (pending && covered())) return;
+    if (deviceEnabled) {
+      if (offline || document.hidden || suspended || deviceActivity === null) { cover(); return; }
+      const deadline = deviceActivity + lifetime();
+      if (backwards || time < deviceActivity || time >= deadline) { lock(); return; }
+      reveal();
+      timer = setTimeout(assess, deadline - time);
+      return;
+    }
     if (!policy.enabled) { if (!offline) reveal(); return; }
     if (offline || backwards || (checked && (time < checked || time - checked >= freshness))) {
       if (backwards) saveGrant(null);
@@ -169,7 +241,7 @@
     }
     if (document.hidden || suspended) { cover(); return; }
     const value = grant();
-    if (valid(value, time)) {
+    if (!pinRequiredHere && valid(value, time)) {
       if (value.leaving) saveGrant({ ...value, leaving: null });
       reveal();
       timer = setTimeout(assess, Math.max(1, Math.min(value.activity + lifetime(), checked + freshness) - time));
@@ -191,11 +263,15 @@
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
+    if (clearPinOnPolicy) {
+      if (policy.enabled) saveGrant(null);
+      clearPinOnPolicy = false;
+    }
     if (toggled) window.dispatchEvent(new Event('sol-dashboard-policy'));
     root.toggleAttribute('data-dashboard-pin', next.enabled);
     checked = lastClock = now();
     offline = false;
-    render();
+    render(); publishPolicy();
   }
   // Read only the owner's dashboard policy. No error path prints request bodies.
   async function request(path, options) {
@@ -258,6 +334,13 @@
   }
   function supersede() { sequence++; pending = null; clearEntry(); }
   function lock() {
+    if (deviceEnabled) {
+      deviceActivity = null;
+      pinRequiredHere = true;
+      supersede(); cover(); render();
+      sendDevice('dashboardLock.lock');
+      return;
+    }
     if (!policy?.enabled) return;
     supersede();
     saveGrant(null);
@@ -285,7 +368,8 @@
   }
   function changed(next) {
     supersede(); accept(next);
-    if (policy.enabled) {
+    if (policy.enabled && !deviceEnabled) {
+      pinRequiredHere = false;
       // The setting-changing page alone remains admitted under the new revision.
       const privateId = tab + ':' + Math.random().toString(36).slice(2);
       storageBlocked = !write(grantKey(), { privateId });
@@ -306,7 +390,7 @@
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!covered() || document.hidden || verifying || cooldownTimer !== null || !policy?.enabled || offline || !/^[0-9]+$/.test(pin.value)) return;
+    if (!covered() || document.hidden || deviceEnabled || verifying || cooldownTimer !== null || !policy?.enabled || offline || !/^[0-9]+$/.test(pin.value)) return;
     const ticket = ++sequence;
     pending = null;
     verifying = true; setFormEnabled(false);
@@ -319,6 +403,7 @@
       if (status === 409) { clearEntry(); await refresh(); return; }
       if (status !== 200 || data.revision !== policy.revision || data.journal_id !== policy.journal_id) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
       accept(data); clearEntry();
+      pinRequiredHere = false;
       storageBlocked = false;
       saveGrant({ revision: policy.revision, activity: now() });
       assess();
@@ -348,6 +433,8 @@
   function suspend() {
     if (suspended) return;
     suspended = true; clearTimeout(coldTimer); supersede();
+    if (deviceHost()) sentPolicy = null;
+    if (deviceEnabled) { deviceActivity = null; cover(); return; }
     if (!policy?.enabled && !covered()) return;
     if (policy?.enabled && policy.timeout_seconds === 0 && !covered()) {
       const value = grant();
@@ -360,7 +447,7 @@
     if (document.hidden) return;
     const returning = suspended;
     suspended = false;
-    if (returning && policy?.enabled) {
+    if (returning && !deviceEnabled && policy?.enabled) {
       cover();
       const value = grant();
       if (value?.leaving && valid(value, now())) saveGrant({ ...value, leaving: null });
@@ -369,7 +456,7 @@
     scheduleColdCheck();
   }
   function activity(event) {
-    if (!policy?.enabled) return;
+    if (!policy?.enabled && !deviceEnabled) return;
     const wasOpen = !covered();
     assess();
     if (covered()) {
@@ -379,6 +466,10 @@
       return;
     }
     if (!event.isTrusted || document.hidden) return;
+    if (deviceEnabled) {
+      if (now() - deviceActivity >= 500) { deviceActivity = now(); assess(); }
+      return;
+    }
     const value = grant();
     if (value && now() - value.activity >= 500) {
       saveGrant({ ...value, activity: now() });
@@ -413,16 +504,22 @@
   }).observe(document.querySelector('title'), { childList: true, subtree: true, characterData: true });
 
   // The settings view calls changed only with the journal's successful write
-  // response. No admission flag is accepted from a URL or host bridge.
+  // response. Native admission belongs only to this document.
   window.solDashboardLock = {
-    changed, lock, refresh, beginSettingsWrite,
+    changed, lock, refresh, beginSettingsWrite, deviceState, deviceScreenLocked,
+    deviceUnlockVersion: 1,
+    get deviceSupported() { return deviceSupported; },
+    get deviceEnabled() { return deviceEnabled; },
+    openDeviceSettings() {
+      if (deviceSupported && !covered() && !document.hidden) sendDevice('dashboardLock.openSettings');
+    },
     async beforeNavigation() {
       if (!policy?.enabled && !covered()) { refresh(); return true; }
       cover();
       await refresh();
       return !covered();
     },
-    get enabled() { return !!policy?.enabled; },
+    get enabled() { return !!policy?.enabled || deviceEnabled; },
     get covered() { return covered(); },
     heartbeat(revision) {
       if (document.hidden || suspended || verifying) return;
@@ -430,13 +527,14 @@
         policyWrite.recheck = true;
         return;
       }
-      if (revision === 'off' && !policy && !covered()) return;
+      if (revision === 'off' && !policy && !covered() && !deviceHost()) return;
       if (typeof revision !== 'string' || revision !== policy?.revision || offline) {
         if (policy?.enabled || (revision && revision !== 'off')) cover();
         refresh(); return;
       }
-      checked = now(); assess();
+      checked = now(); publishPolicy(); assess();
     }
   };
   if (covered()) { cover(); refresh(); scheduleColdCheck(); }
+  else if (deviceHost()) refresh();
 })();

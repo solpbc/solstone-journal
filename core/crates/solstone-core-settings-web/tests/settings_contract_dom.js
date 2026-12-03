@@ -1130,6 +1130,21 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(forms.length === 6, `the six form guards: ${forms.length}`);
   });
 
+  await test('dashboard lock opens the supporting app setting even with no journal PIN', async () => {
+    const page = await boot(env, '/app/settings/#lock', { answers: journal({
+      '/api/dashboard-lock': { enabled: false, revision: 'off', timeout_seconds: 300 },
+    }) });
+    const button = page.byId('pinDevice');
+    assert.ok(button.hidden);
+    let opened = 0;
+    page.window.solDashboardLock = { deviceSupported: true, openDeviceSettings() { opened++; } };
+    page.window.fire({ type: 'sol-dashboard-policy' });
+    assert.strictEqual(button.hidden, false);
+    page.press(button);
+    assert.strictEqual(opened, 1);
+    assert.deepStrictEqual(page.writes(), []);
+  });
+
   await test('a dashboard PIN stays a digit string of the chosen length and saves only on submit', async () => {
     const off = { enabled: false, revision: 'off', timeout_seconds: 300 };
     const on = { enabled: true, revision: 'rev1', timeout_seconds: 300 };

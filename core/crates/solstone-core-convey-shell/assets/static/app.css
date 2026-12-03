@@ -2275,10 +2275,10 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
 #dashboard-lock-mark { display:flex; justify-content:center; gap:.35rem; }
 #dashboard-lock-mark img { width:2rem; height:2rem; }
 .dashboard-lock-action { display:none; }
-html[data-dashboard-pin] .dashboard-lock-action {
+html:is([data-dashboard-pin], [data-dashboard-device]) .dashboard-lock-action {
   display:block; min-height:44px; color:var(--ink); border:0; background:none; font:inherit; cursor:pointer;
 }
-html[data-dashboard-pin]:not([data-dashboard-covered]) .presentation-mode #dashboard-lock-now {
+html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-covered]) .presentation-mode #dashboard-lock-now {
   display:block; position:fixed; inset-block-start:max(.5rem, env(safe-area-inset-top)); inset-inline-end:max(.5rem, env(safe-area-inset-right));
   min-height:44px; min-width:44px; padding-inline:.7rem; z-index:100;
 }

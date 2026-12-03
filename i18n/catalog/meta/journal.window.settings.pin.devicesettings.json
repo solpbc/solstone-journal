@@ -1,0 +1,16 @@
+{
+  "description": "Button opening the app’s device unlock setting.",
+  "context": "Dashboard lock settings in the journal window.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "557bbf8c856d19b91ad8a5e0d05739916681237d761cfecb44e149518370f767",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

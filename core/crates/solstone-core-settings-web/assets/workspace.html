@@ -3787,6 +3787,7 @@ button:focus:not(:focus-visible) {
           <button type="button" id="pinChange" class="btn-secondary">{{journal.window.settings.pin.change}}</button>
           <button type="button" id="pinDisable" class="btn-secondary">{{journal.window.settings.pin.disable}}</button>
         </div>
+        <button type="button" id="pinDevice" class="btn-secondary" hidden>{{journal.window.settings.pin.devicesettings}}</button>
         <div id="pinTiming" class="field-group">
           <label for="pinDelay">{{journal.window.settings.pin.time}}</label>
           <p>{{journal.window.settings.pin.timing}}</p>
@@ -12652,7 +12653,13 @@ function showPinControls(policy) {
   pinNode('Set').hidden = policy.enabled;
   for (const name of ['Change', 'Disable', 'Timing']) pinNode(name).hidden = !policy.enabled;
   pinNode('Delay').value = String(policy.timeout_seconds);
-  pinNode('State').textContent = pinMessage(policy.enabled ? 'on' : 'off');
+  updatePinDeviceControls();
+}
+function updatePinDeviceControls() {
+  if (!pinPolicy) return;
+  const gate = window.solDashboardLock;
+  pinNode('Device').hidden = !gate?.deviceSupported;
+  pinNode('State').textContent = pinMessage(!pinPolicy.enabled ? 'off' : gate?.deviceEnabled ? 'deviceon' : 'on');
 }
 async function loadDashboardPin() {
   leaveDashboardPin();
@@ -12757,6 +12764,8 @@ async function saveDashboardPin(mode) {
     }
   }
 }
+ctx.on(window, 'sol-dashboard-policy', updatePinDeviceControls);
+pinNode('Device').addEventListener('click', () => window.solDashboardLock?.openDeviceSettings());
 pinNode('Retry').addEventListener('click', loadDashboardPin);
 for (const [name, mode] of [['Set','set'], ['Change','change'], ['Disable','disable']]) {
   pinNode(name).addEventListener('click', () => openPinForm(mode));

@@ -2656,11 +2656,11 @@ asyncCase('status_pane publishes sol:shell-badges and honors uncertain Home live
   assert.strictEqual(harness.chrome.getBadge('home'), null);
 });
 
-function dashboardLockHarness(cold = false) {
+function dashboardLockHarness(cold = false, options = {}) {
   const timers = new Map();
   let clockId = 0;
   const h = createHarness({
-    localStorage: mapStorage(), sessionStorage: mapStorage(),
+    localStorage: options.storage || mapStorage(), sessionStorage: mapStorage(),
     setTimeout(fn, ms) { timers.set(++clockId, { fn, ms }); return clockId; },
     clearTimeout(id) { timers.delete(id); }
   });
@@ -2676,6 +2676,10 @@ function dashboardLockHarness(cold = false) {
   context.Event = window.CustomEvent;
   context.clearInterval = () => {};
   const policy = { enabled: true, journal_id: 'one', revision: 'new', timeout_seconds: 300 };
+  Object.assign(policy, options.policy);
+  window.solstoneJournalHost = options.host;
+  let clock = Date.now();
+  context.Date = class extends Date { static now() { return clock; } };
   const verified = [];
   const requests = [];
   context.location.host = 'localhost:8123';
@@ -2691,8 +2695,103 @@ function dashboardLockHarness(cold = false) {
     addStaticElement(document, 'script', { 'data-dashboard-boot': '/static/test-boot.js' });
   }
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/dashboard-lock.js'), 'utf8'), context);
-  return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted };
+  return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted, advance: ms => { clock += ms; } };
 }
+
+function deviceHarness(pinEnabled, storage) {
+  const messages = [];
+  const host = {
+    version: 2, types: ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'],
+    send(message) { messages.push(message); }
+  };
+  const policy = pinEnabled ? {} : { enabled: false, revision: 'off' };
+  const h = dashboardLockHarness(pinEnabled, { host, policy, storage });
+  const gate = h.window.solDashboardLock;
+  const state = (enabled, unlocked) => gate.deviceState({ version: 1, supported: true, enabled, unlocked });
+  return { ...h, host, gate, state, messages };
+}
+
+asyncCase('PIN-free normal boot negotiates policy and device-only lock covers the existing view', async () => {
+  const h = deviceHarness(false);
+  await Promise.resolve();
+  await h.gate.refresh();
+  assert.strictEqual(h.messages.length, 1);
+  assert.deepStrictEqual([h.messages[0].type, h.messages[0].version, h.messages[0].pinEnabled,
+    h.messages[0].timeoutSeconds], ['dashboardLock.policy', 1, false, 300]);
+  h.state(false, false);
+  h.gate.openDeviceSettings();
+  assert.strictEqual(h.messages.at(-1).type, 'dashboardLock.openSettings');
+  h.state(true, false);
+  assert.ok(h.gate.covered);
+  h.state(true, true);
+  assert.ok(!h.gate.covered && h.gate.enabled);
+  const button = addStaticElement(h.document, 'button', { 'data-sol-lock-now': '' });
+  h.document.dispatchEvent(event('click', { target: button }));
+  assert.ok(h.gate.covered);
+  assert.strictEqual(h.messages.at(-1).type, 'dashboardLock.lock');
+  h.state(true, true);
+  h.advance(300000);
+  h.gate.heartbeat('off');
+  assert.ok(h.gate.covered);
+  assert.strictEqual(h.messages.filter(m => m.type === 'dashboardLock.lock').length, 2);
+  h.state(false, false);
+  assert.strictEqual(h.gate.covered, false);
+});
+
+asyncCase('device admission boots only its document and restores only after current host state', async () => {
+  const storage = mapStorage();
+  const h = deviceHarness(true, storage);
+  await h.gate.refresh();
+  h.state(true, true);
+  assert.ok(h.booted() && !h.gate.covered);
+  assert.strictEqual(storage.getItem('solstone:dashboard-grant:one'), null);
+  const sibling = dashboardLockHarness(true, { storage });
+  await sibling.window.solDashboardLock.refresh();
+  assert.ok(sibling.window.solDashboardLock.covered);
+  h.window.dispatchEvent(event('pagehide'));
+  h.window.dispatchEvent({ type: 'pageshow', persisted: true });
+  await h.gate.refresh();
+  assert.ok(h.gate.covered);
+  assert.strictEqual(h.messages.filter(m => m.type === 'dashboardLock.policy').length, 2);
+  h.state(true, false);
+  assert.ok(h.gate.covered);
+  h.state(true, true);
+  assert.strictEqual(h.gate.covered, false);
+  h.gate.deviceScreenLocked();
+  h.gate.heartbeat(h.policy.revision);
+  assert.ok(h.gate.covered);
+  assert.deepStrictEqual(h.verified, []);
+});
+
+asyncCase('screen lock supersedes a PIN receipt in flight and an earlier PIN admission', async () => {
+  const storage = mapStorage();
+  const h = deviceHarness(true, storage);
+  await h.gate.refresh();
+  h.state(false, false);
+  const enter = () => { h.pin.value = '06'; return h.form.listeners.submit[0](event('submit')); };
+  await enter();
+  assert.strictEqual(h.gate.covered, false);
+  h.gate.deviceScreenLocked();
+  h.gate.heartbeat(h.policy.revision);
+  assert.ok(h.gate.covered);
+  const reloaded = dashboardLockHarness(true, { storage });
+  await reloaded.window.solDashboardLock.refresh();
+  assert.ok(reloaded.window.solDashboardLock.covered);
+  const pending = enter();
+  h.gate.deviceScreenLocked();
+  await pending;
+  assert.ok(h.gate.covered);
+  await enter();
+  assert.strictEqual(h.gate.covered, false);
+});
+
+asyncCase('an import-only v2 adapter keeps ordinary PIN admission', async () => {
+  const host = { version: 2, types: ['import.pick'], send() { assert.fail('unexpected host message'); } };
+  const h = dashboardLockHarness(true, { host });
+  await h.window.solDashboardLock.refresh();
+  assert.strictEqual(h.window.solDashboardLock.deviceSupported, false);
+  assert.ok(h.window.solDashboardLock.covered);
+});
 
 asyncCase('dashboard keypad preserves leading zeroes and submits only on explicit form submission', async () => {
   const { window, policy, pin, form, verified } = dashboardLockHarness();

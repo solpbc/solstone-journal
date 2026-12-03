@@ -148316,6 +148316,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.pin.deviceon",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e6465766963656f6e",
+      "namespace": "journal.window.settings.pin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.pin.devicesettings",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e64657669636573657474696e6773",
+      "namespace": "journal.window.settings.pin",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.pin.digits",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e70696e2e646967697473",
       "namespace": "journal.window.settings.pin",
