@@ -325,8 +325,17 @@ pub(crate) fn endpoint_generate_internal_with_context<T: EndpointTransport>(
     } else {
         Vec::new()
     };
+    // Sampling the owner set for their own endpoint. Bundled and confidential
+    // never read it: while confidential is on, `providers.local` holds its
+    // endpoint, and that lane sends its own fixed controls.
+    let sampling = if owner_endpoint {
+        configured_endpoint_sampling(config)
+    } else {
+        Vec::new()
+    };
     if owner_endpoint {
         crate::thinking::set_endpoint_off(&mut prepared.body, &thinking_off);
+        set_endpoint_sampling(&mut prepared.body, &sampling);
     }
     let witness =
         gate.and_then(|gate| crate::credential_binding::capture_root_witness(gate.journal));
@@ -439,6 +448,7 @@ pub(crate) fn endpoint_generate_internal_with_context<T: EndpointTransport>(
             };
             if owner_endpoint {
                 crate::thinking::set_endpoint_off(&mut prepared.body, &thinking_off);
+                set_endpoint_sampling(&mut prepared.body, &sampling);
             }
         }
     };
@@ -833,6 +843,53 @@ pub(crate) fn configured_served_context_window(config: &Map<String, Value>) -> O
         .and_then(Value::as_u64)
         .and_then(|window| u32::try_from(window).ok())
         .filter(|window| *window >= SERVED_CONTEXT_WINDOW_MIN_TOKENS)
+}
+
+/// The sampling fields an owner set for their own endpoint under
+/// `providers.local.sampling`. Only these named fields are read, so a config
+/// value can never replace the model, messages, budget or temperature. Each
+/// keeps the owner's JSON value unchanged; a key the journal does not use, or a
+/// value of the wrong kind, is skipped with a warning that names the key only.
+pub(crate) fn configured_endpoint_sampling(config: &Map<String, Value>) -> Vec<(String, Value)> {
+    let Some(sampling) = config
+        .get("providers")
+        .and_then(Value::as_object)
+        .and_then(|providers| providers.get("local"))
+        .and_then(Value::as_object)
+        .and_then(|local| local.get("sampling"))
+    else {
+        return Vec::new();
+    };
+    let Some(sampling) = sampling.as_object() else {
+        log::warn!("providers.local.sampling is not an object; no sampling fields are sent");
+        return Vec::new();
+    };
+    let mut fields = Vec::new();
+    let mut ignored = Vec::new();
+    for (key, value) in sampling {
+        let usable = match key.as_str() {
+            "top_p" | "min_p" | "presence_penalty" => value.is_number(),
+            "top_k" | "presence_context_size" => value.is_u64(),
+            _ => false,
+        };
+        if usable {
+            fields.push((key.clone(), value.clone()));
+        } else {
+            ignored.push(key.as_str());
+        }
+    }
+    if !ignored.is_empty() {
+        log::warn!("providers.local.sampling ignored: {}", ignored.join(", "));
+    }
+    fields
+}
+
+fn set_endpoint_sampling(body: &mut Value, fields: &[(String, Value)]) {
+    if let Some(body) = body.as_object_mut() {
+        for (key, value) in fields {
+            body.insert(key.clone(), value.clone());
+        }
+    }
 }
 
 fn discover_served_window<T: EndpointTransport>(
@@ -1232,6 +1289,184 @@ mod tests {
             assert!(body.get("model").is_some(), "model is always present");
             let _ = std::fs::remove_dir_all(journal);
         }
+    }
+
+    fn sampling_config(sampling: Value) -> Map<String, Value> {
+        json!({"providers": {"local": {"served_context_window": 4096, "sampling": sampling}}})
+            .as_object()
+            .unwrap()
+            .clone()
+    }
+
+    fn posts_for(
+        endpoint: &ByoEndpoint,
+        config: &Map<String, Value>,
+        script: Vec<Result<HttpResponse, EndpointTransportError>>,
+    ) -> (EndpointResult, Vec<Value>) {
+        let journal = journal_path();
+        let mut transport = StubTransport {
+            post_script: script,
+            ..Default::default()
+        };
+        let result = endpoint_generate_with(
+            &request(None),
+            endpoint,
+            config,
+            &EndpointRuntime::default(),
+            &mut transport,
+            Instant::now(),
+        );
+        let _ = std::fs::remove_dir_all(journal);
+        (result, transport.posts)
+    }
+
+    const OWNER_SAMPLING_FIELDS: [&str; 5] = [
+        "top_p",
+        "top_k",
+        "min_p",
+        "presence_penalty",
+        "presence_context_size",
+    ];
+
+    #[test]
+    fn an_owner_endpoint_sends_the_sampling_its_owner_set() {
+        let sampling = json!({
+            "top_p": 0.8, "top_k": 20, "min_p": 0, "presence_penalty": 1.5,
+            "presence_context_size": 256,
+        });
+        let (result, posts) = posts_for(
+            &endpoint("http://endpoint"),
+            &sampling_config(sampling.clone()),
+            vec![Ok(response())],
+        );
+        assert!(matches!(result, EndpointResult::Generated(_)));
+        for field in OWNER_SAMPLING_FIELDS {
+            assert_eq!(posts[0][field], sampling[field], "{field}");
+        }
+        assert_eq!(
+            posts[0]["temperature"], 0.2,
+            "the talent keeps its temperature"
+        );
+    }
+
+    #[test]
+    fn an_empty_or_malformed_sampling_sends_nothing() {
+        for sampling in [json!({}), json!(true), json!([1, 2]), json!("top_p=0.8")] {
+            let (result, posts) = posts_for(
+                &endpoint("http://endpoint"),
+                &sampling_config(sampling.clone()),
+                vec![Ok(response())],
+            );
+            assert!(matches!(result, EndpointResult::Generated(_)), "{sampling}");
+            for field in OWNER_SAMPLING_FIELDS {
+                assert!(posts[0].get(field).is_none(), "{sampling}: {field}");
+            }
+        }
+    }
+
+    #[test]
+    fn bundled_and_confidential_never_take_the_owner_sampling() {
+        let config = sampling_config(json!({"top_p": 0.5, "presence_context_size": 256}));
+        for (is_confidential, is_bundled) in [(true, false), (false, true)] {
+            let mut endpoint = endpoint("http://endpoint");
+            endpoint.is_confidential = is_confidential;
+            endpoint.is_bundled = is_bundled;
+            let (_, posts) = posts_for(&endpoint, &config, vec![Ok(response())]);
+            assert_ne!(
+                posts[0]["top_p"],
+                json!(0.5),
+                "confidential={is_confidential}"
+            );
+            assert!(posts[0].get("presence_context_size").is_none());
+            if is_confidential {
+                assert_eq!(posts[0]["top_p"], json!(0.8), "confidential keeps its own");
+            }
+        }
+    }
+
+    #[test]
+    fn sampling_reads_only_the_named_fields_with_the_right_kind_of_value() {
+        let _guard = install_warn_capture();
+        let config = sampling_config(json!({
+            "top_k": -1, "top_p": "0.8", "presence_context_size": 20.0,
+            "model": "evil", "max_tokens": 1, "seed": 7, "top-p": 0.8,
+            "min_p": 0.05,
+        }));
+        let (_, posts) = posts_for(&endpoint("http://endpoint"), &config, vec![Ok(response())]);
+        let body = &posts[0];
+        for field in ["top_k", "top_p", "presence_context_size", "seed", "top-p"] {
+            assert!(body.get(field).is_none(), "{field}");
+        }
+        assert_eq!(body["min_p"], json!(0.05));
+        assert_eq!(body["model"], "served");
+        assert_eq!(body["max_tokens"], 64);
+        let warns = captured_warns();
+        let named: Vec<_> = warns
+            .iter()
+            .filter(|line| line.starts_with("providers.local.sampling ignored"))
+            .collect();
+        assert_eq!(named.len(), 1, "{warns:?}");
+        for key in [
+            "top_k",
+            "top_p",
+            "presence_context_size",
+            "model",
+            "max_tokens",
+            "seed",
+            "top-p",
+        ] {
+            assert!(named[0].contains(key), "{key} in {}", named[0]);
+        }
+        assert!(!named[0].contains("min_p"));
+        for value in ["evil", "0.8", "-1", "20"] {
+            assert!(
+                !named[0].contains(value),
+                "no value {value} in {}",
+                named[0]
+            );
+        }
+    }
+
+    #[test]
+    fn a_context_refit_resends_the_owner_sampling() {
+        let overflow = "maximum context length of 1000 tokens: 600 tokens from the input messages and 400 tokens for the completion";
+        let (result, posts) = posts_for(
+            &endpoint("http://endpoint"),
+            &sampling_config(json!({"top_k": 20, "presence_penalty": 1.5})),
+            vec![Ok(bad_request(overflow)), Ok(response())],
+        );
+        assert!(matches!(result, EndpointResult::Generated(_)));
+        assert_eq!(posts.len(), 2);
+        for post in &posts {
+            assert_eq!(post["top_k"], 20);
+            assert_eq!(post["presence_penalty"], 1.5);
+        }
+    }
+
+    #[test]
+    fn a_refused_owner_sampling_field_fails_the_request_without_dropping_it() {
+        let refusal =
+            json!({"error": {"message": "unsupported parameter: top_k", "param": "top_k"}})
+                .to_string();
+        let (result, posts) = posts_for(
+            &endpoint("http://endpoint"),
+            &sampling_config(json!({"top_k": 20})),
+            vec![Ok(bad_request(&refusal)), Ok(response())],
+        );
+        let EndpointResult::Failed(failure) = result else {
+            panic!("a refused owner field must fail the request");
+        };
+        assert_eq!(
+            failure.reason_code.as_deref(),
+            Some("provider_request_rejected")
+        );
+        assert_eq!(posts.len(), 1, "no retry without the owner's field");
+        assert_eq!(posts[0]["top_k"], 20);
+        assert_eq!(posts[0]["reasoning_effort"], "none");
+        assert_eq!(
+            posts[0]["chat_template_kwargs"],
+            json!({"enable_thinking": false})
+        );
     }
 
     fn request(timeout_s: Option<f64>) -> GenerateRequest {

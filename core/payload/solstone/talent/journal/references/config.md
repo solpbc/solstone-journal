@@ -249,6 +249,7 @@ is active only when both fields are present:
 
 Optional local endpoint fields:
 - `credential`
+- `sampling` – the sampling sent to the owner's own endpoint only: `top_p`, `min_p` and `presence_penalty` (numbers), `top_k` and `presence_context_size` (whole numbers). Other keys are ignored. Absent, the endpoint uses its server's defaults.
 
 ### Talent overrides
 

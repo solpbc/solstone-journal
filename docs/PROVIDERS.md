@@ -135,6 +135,8 @@ A configured endpoint uses:
 - `providers.local.credential` (optional)
 - `providers.local.served_context_window` (optional; see
   [Output and Context Budgets](#output-and-context-budgets))
+- `providers.local.sampling` (optional; see
+  [Sampling on your own endpoint](#sampling-on-your-own-endpoint))
 
 The configured logical provider remains `local`, so the same readiness and
 safety boundary applies without maintaining vendor-specific adapters. Native
@@ -161,6 +163,45 @@ Jinja template engine on (`--jinja`, the default) with the model's own chat
 template, so the journal's request not to think reaches the model. With
 `--no-jinja` or a generic template such as `--chat-template chatml`, a Qwen
 model can begin its replies with a `<think>` block.
+
+#### Sampling on your own endpoint
+
+The journal asks your own endpoint for the talent's own temperature and
+nothing else about sampling, so it otherwise samples at its server's
+defaults. A small model at those defaults can repeat itself until it reaches
+the reply's output ceiling, which ends the run as `incomplete_json_length`.
+`providers.local.sampling` sets the sampling the journal sends to your own
+endpoint:
+
+```json
+"sampling": {"top_p": 0.8, "top_k": 20, "min_p": 0, "presence_penalty": 1.5, "presence_context_size": 256}
+```
+
+Those are the values the bundled Qwen model runs with, plus the wider
+presence window MLX servers may need. The journal reads only these five keys. `top_k` and
+`presence_context_size` take whole numbers; the others take any number. A key
+it doesn't use, or a value of the wrong kind, is skipped and named in the
+journal's log. Set only the keys your model needs.
+
+- Only your own endpoint receives them. The bundled model and confidential
+  processing keep their own controls, and the talent's temperature always
+  stays the talent's.
+- `presence_context_size` is the number of recent tokens the presence penalty
+  looks back over on `mlx_lm.server` and `mlx_vlm.server`, 20 by default. Those
+  servers take it only in the request, so set it here. Other servers usually
+  ignore it.
+- A server's own defaults are the other way to set sampling, where the server
+  has them: `llama-server` takes `--top-p`, `--top-k`, `--min-p` and
+  `--presence-penalty` at launch.
+- The journal doesn't check the values, and not every server does. A value a
+  server refuses fails the request rather than being dropped, so processing
+  can start failing, and the save check can then say the endpoint doesn't
+  follow structured output. Remove `sampling` first if that happens after you
+  set it.
+- The setting stays when you change the endpoint or the model in thinking
+  settings. Review it when you switch to a different model.
+- `debug.log_talent_requests` logs the talent's request, not the request sent
+  to your endpoint, so sampling doesn't appear there.
 
 Bundled and configured local endpoints can use different JSON grammar engines.
 Shipped talent schemas therefore stay inside the measured regex subset shared
