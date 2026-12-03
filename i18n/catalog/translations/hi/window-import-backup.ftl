@@ -776,7 +776,7 @@ journal.window.backup.notice.failure.restic.unavailable = जहाँ जर्
 
 journal.window.backup.notice.failure.timeout = सबसे हाल की कोशिश की समय सीमा पूरी हो गई। विवरण के लिए बैकअप खोलें।
 
-journal.window.backup.notice.failure.unknown = सबसे हाल की कोशिश किसी गड़बड़ी के कारण रुक गई। विवरण के लिए बैकअप खोलें।
+journal.window.backup.notice.failure.unknown = सबसे हाल की कोशिश किसी त्रुटि के कारण रुक गई। विवरण के लिए बैकअप खोलें।
 
 journal.window.backup.notice.recovery.complete = बैकअप की सबसे हाल की कोशिश पूरी हुई। विवरण के लिए बैकअप खोलें।
 
@@ -1179,7 +1179,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बैकअप टूल रुक गया और उसने वजह नहीं बताई।
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = बैकअप टूल किसी गड़बड़ी के कारण रुक गया।
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = बैकअप टूल किसी त्रुटि के कारण रुक गया।
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = बैकअप की आखिरी दर्ज नमूना जाँच विफल रही।
 
@@ -2016,9 +2016,10 @@ journal.window.import.detail.merge.created = { $quantity ->
    *[other] { $count } बनाए गए
     }
 
-journal.window.import.detail.merge.errored = { $quantity ->
-    [one] { $count } में गड़बड़ी
-   *[other] { $count } में गड़बड़ी
+journal.window.import.detail.merge.errored =
+    { $quantity ->
+    [one] { $count } में त्रुटि
+   *[other] { $count } में त्रुटि
     }
 
 journal.window.import.detail.merge.links.left.out = { $quantity ->
@@ -2363,9 +2364,9 @@ journal.window.import.import.delete.copy.delete.delete = मिटाएँ
 
 journal.window.import.import.delete.copy.done.done = हो गया
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = इसे पूरी तरह नहीं मिटाया गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = इसे नहीं मिटाया गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
-journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = इसे पूरी तरह नहीं मिटाया गया। फिर कोशिश करें।
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = इसे नहीं मिटाया गया। फिर कोशिश करें।
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = शरीर पेज पर छिपाया गया दिन उसे फिर इंपोर्ट या सिंक करने पर छिपा रहता है।
 
@@ -2907,9 +2908,10 @@ journal.window.import.removal.receipt.others.gone = { $quantity ->
    *[other] बाकी अब यहाँ सूची में नहीं हैं।
     }
 
-journal.window.import.removal.receipt.part.erased.note = { $quantity ->
-    [one] दूसरा पूरी तरह नहीं मिटा। उसे नीचे या ट्रैश में ढूँढें।
-   *[other] बाकी पूरी तरह नहीं मिटे। उन्हें नीचे या ट्रैश में ढूँढें।
+journal.window.import.removal.receipt.part.erased.note =
+    { $quantity ->
+    [one] दूसरा नहीं मिटा। उसे नीचे या ट्रैश में ढूँढें।
+   *[other] बाकी नहीं मिटे। उन्हें नीचे या ट्रैश में ढूँढें।
     }
 
 journal.window.import.removal.receipt.part.recovered.note = { $quantity ->
@@ -2962,9 +2964,10 @@ journal.window.import.removal.receipt.still = { $quantity ->
    *[other] { $still_listed } को ट्रैश में नहीं भेज सके। ये अब भी आपके जर्नल में हैं और नीचे निशान लगे हैं।
     }
 
-journal.window.import.removal.shared.erase = { $quantity ->
-    [one] 1 दिन का कुछ डेटा रहता है और पूरी तरह नहीं मिटता, क्योंकि उसे जर्नल में पहले किसी पुराने इंपोर्ट ने लाया था। वह उसी पुराने इंपोर्ट के साथ रहता है।
-   *[other] { $shared_days } दिनों का कुछ डेटा रहता है और पूरी तरह नहीं मिटता, क्योंकि उसे जर्नल में पहले किसी पुराने इंपोर्ट ने लाया था। वह उसी पुराने इंपोर्ट के साथ रहता है।
+journal.window.import.removal.shared.erase =
+    { $quantity ->
+    [one] 1 दिन का कुछ डेटा रहता है और नहीं मिटता, क्योंकि उसे जर्नल में पहले किसी पुराने इंपोर्ट ने लाया था। वह उसी पुराने इंपोर्ट के साथ रहता है।
+   *[other] { $shared_days } दिनों का कुछ डेटा रहता है और नहीं मिटता, क्योंकि उसे जर्नल में पहले किसी पुराने इंपोर्ट ने लाया था। वह उसी पुराने इंपोर्ट के साथ रहता है।
     }
 
 journal.window.import.removal.shared.move = { $quantity ->
@@ -3421,7 +3424,7 @@ journal.window.import.strings.owner.identity.differs.owner.identity.differs = �
 
 journal.window.import.strings.pending.pending = प्रतीक्षा में
 
-journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फ़ोटो में तारीख़ नहीं है · इंपोर्ट के समय पर रखी गई
+journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = फ़ोटो में तारीख नहीं है · इंपोर्ट के समय पर रखी गई
 
 journal.window.import.strings.preparing.preview.preparing.preview = प्रीव्यू तैयार हो रहा है…
 
@@ -3599,9 +3602,9 @@ journal.window.import.visible.text.entries.written = लिखी गई प्�
 
 journal.window.import.visible.text.error = त्रुटि:
 
-journal.window.import.visible.text.error.loading.content = सामग्री लोड करने में गड़बड़ी
+journal.window.import.visible.text.error.loading.content = सामग्री लोड करने में त्रुटि
 
-journal.window.import.visible.text.error.loading.content.variant2 = सामग्री लोड करने में गड़बड़ी
+journal.window.import.visible.text.error.loading.content.variant2 = सामग्री लोड करने में त्रुटि
 
 journal.window.import.visible.text.folder.saved.but.import.setup.could = फ़ोल्डर सहेजा गया, लेकिन इंपोर्ट के सेटअप की पुष्टि नहीं हो सकी। फिर चुनने से पहले अपने इंपोर्ट जाँचें।
 

@@ -615,7 +615,7 @@ journal.window.health.integrity.finding.missing.original.title = मूल फ�
 
 journal.window.health.integrity.finding.quarantined.ingest.body = आपके जर्नल ने आने वाली इस फ़ाइल को अलग रख दिया क्योंकि उसे अपने आप सही जगह रखना संभव नहीं था। जाँचने के लिए एक कॉपी डाउनलोड करें, या इसे ट्रैश में भेजें।
 
-journal.window.health.integrity.finding.quarantined.ingest.confirm.body = इससे { $file } ट्रैश में जाएगी। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख़ तक वापस ला सकते हैं।
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = इससे { $file } ट्रैश में जाएगी। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं।
 
 journal.window.health.integrity.finding.quarantined.ingest.confirm.title = क्या अलग रखी गई फ़ाइल को ट्रैश में भेजें?
 
@@ -665,7 +665,7 @@ journal.window.health.integrity.finding.trash.original.action = मूल फ़
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ट्रैश में भेजें
 
-journal.window.health.integrity.finding.trash.original.confirm.body = इससे { $file } ट्रैश में जाएगी। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख़ तक वापस ला सकते हैं। खंड का बाकी हिस्सा जस का तस रहेगा।
+journal.window.health.integrity.finding.trash.original.confirm.body = इससे { $file } ट्रैश में जाएगी। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं। खंड का बाकी हिस्सा जस का तस रहेगा।
 
 journal.window.health.integrity.finding.trash.original.confirm.title = क्या मूल फ़ाइल ट्रैश में भेजें?
 
@@ -679,7 +679,7 @@ journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" �
 
 journal.window.health.integrity.finding.undeclared.facet.body = आपके जर्नल की पहलुओं वाली डायरेक्टरी में "{ $facet }" फ़ोल्डर मौजूद है, लेकिन सेटिंग्स की सूची में नहीं है।
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = इससे "{ $facet }" फ़ोल्डर ट्रैश में जाएगा। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख़ तक वापस ला सकते हैं।
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = इससे "{ $facet }" फ़ोल्डर ट्रैश में जाएगा। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं।
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = क्या पहलू का "{ $facet }" फ़ोल्डर ट्रैश में भेजें?
 
@@ -3160,7 +3160,7 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = आपके इंपोर्ट किए आइटम
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = उस समय का डेटा जो पहले से ट्रैश में है, जहाँ उसकी अपनी तारीख़ बनी रहती है
+journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = उस समय का डेटा जो पहले से ट्रैश में है, जहाँ उसकी अपनी तारीख बनी रहती है
 
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = उन्हें ट्रैश में भेजने के लिए उनका काम पूरा होने पर यह समयावधि फिर मिटाएँ।
 
@@ -3168,7 +3168,7 @@ journal.window.transcripts.consent.stretch.copy.location.location = जगह
 
 journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and = वे पहचानी गई इकाइयाँ जिन्हें आप सँभाल रहे हैं, और उनके बारे में आपके जर्नल का लिखा, जिसमें इसका ज़िक्र अब भी हो सकता है
 
-journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = आपकी सँभाली जा रही पहचानी गई इकाइयाँ और उनके बारे में जर्नल का लिखा। ये पूरी तरह नहीं मिटेंगे और इनमें इसका ज़िक्र अब भी हो सकता है
+journal.window.transcripts.consent.stretch.copy.made.the.entities.you.re.tending.and.variant2 = आपकी सँभाली जा रही पहचानी गई इकाइयाँ और उनके बारे में जर्नल का लिखा। ये नहीं मिटेंगे और इनमें इसका ज़िक्र अब भी हो सकता है
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from = इससे बनी गतिविधियाँ, सारांश और पहचानी गई इकाइयाँ, जिनमें इसका ज़िक्र अब भी हो सकता है
 
@@ -3842,7 +3842,7 @@ journal.window.transcripts.photo.copy.pending = इस फ़ोटो का �
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = इस फ़ोटो का विवरण नहीं बन सका। फ़ोटो आपके जर्नल में रहेगी।
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = फ़ोटो में तारीख़ नहीं है · इंपोर्ट के समय पर रखी गई
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = फ़ोटो में तारीख नहीं है · इंपोर्ट के समय पर रखी गई
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = फ़ोटो व्यूअर
 
@@ -3852,7 +3852,7 @@ journal.window.transcripts.response.detail.day.not.found = दिन नही�
 
 journal.window.transcripts.response.detail.day.stream.and.segment.name.one = day, stream और segment एक खंड की पहचान करते हैं
 
-journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = विश्लेषण का मार्कर नहीं बन सका:{ $slot1 }{ $detail }
+journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = विश्लेषण का संकेतक नहीं बन सका:{ $slot1 }{ $detail }
 
 journal.window.transcripts.response.detail.failed.to.start.analysis.detail = विश्लेषण शुरू नहीं हो सका:{ $slot1 }{ $detail }
 
@@ -4352,7 +4352,7 @@ journal.window.transcripts.tooltip.previous.frame.left.arrow = पिछला �
 
 journal.window.transcripts.trash.copy.back.back = वापस
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = इसे ट्रैश में भेजने या पूरी तरह मिटाने का काम पहले से जारी है। एक मिनट बाद दोबारा लोड करके जाँचें।
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = इसे ट्रैश में भेजने या पूरी तरह मिटाने का काम पहले से जारी है। एक मिनट बाद फिर लोड करके जाँचें।
 
 journal.window.transcripts.trash.copy.cancel.cancel = रद्द करें
 
@@ -4360,9 +4360,9 @@ journal.window.transcripts.trash.copy.delete.delete = मिटाएँ
 
 journal.window.transcripts.trash.copy.done.done = हो गया
 
-journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it = इसे पूरी तरह नहीं मिटाया गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
+journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it = इसे नहीं मिटाया गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
-journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = इसे पूरी तरह नहीं मिटाया गया। फिर कोशिश करें।
+journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = इसे नहीं मिटाया गया। फिर कोशिश करें।
 
 journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = इसे ट्रैश में नहीं भेजा गया क्योंकि इसका इंपोर्ट जारी है। इंपोर्ट पूरा होने पर फिर कोशिश करें।
 
@@ -4419,8 +4419,8 @@ journal.window.transcripts.trash.receipt.erase.none.help = { $remaining_quantity
 
 journal.window.transcripts.trash.receipt.erase.partial.help =
     { $remaining_quantity ->
-        [one] बाकी वाला पूरी तरह नहीं मिटा। उसे नीचे या ट्रैश में ढूँढें।
-       *[other] बाकी आइटम पूरी तरह नहीं मिटे। उन्हें नीचे या ट्रैश में ढूँढें।
+    [one] बाकी वाला नहीं मिटा। उसे नीचे या ट्रैश में ढूँढें।
+   *[other] बाकी आइटम नहीं मिटे। उन्हें नीचे या ट्रैश में ढूँढें।
     }
 
 journal.window.transcripts.trash.receipt.keep.remaining =
@@ -4478,7 +4478,7 @@ journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_qu
 
 journal.window.transcripts.trash.receipt.segment.erase.date = अगर इसे वापस नहीं लाते, तो यह { $erase_date } को पूरी तरह मिट जाएगा।
 
-journal.window.transcripts.trash.receipt.segment.erase.failed = वह खंड पूरी तरह नहीं मिट सका
+journal.window.transcripts.trash.receipt.segment.erase.failed = वह खंड नहीं मिट सका
 
 journal.window.transcripts.trash.receipt.segment.erased = खंड आपके जर्नल से पूरी तरह मिटा दिया गया
 
@@ -4516,7 +4516,7 @@ journal.window.transcripts.trash.selection.range = { $start_time } – { $end_ti
 
 journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = पहले ऑडियो कॉपी करते समय एक समस्या हुई थी।
 
-journal.window.transcripts.visible.text.analysis.errored.for.this.segment = इस खंड के विश्लेषण में गड़बड़ी हुई
+journal.window.transcripts.visible.text.analysis.errored.for.this.segment = इस खंड के विश्लेषण में त्रुटि हुई
 
 journal.window.transcripts.visible.text.analysis.request.failed = विश्लेषण का अनुरोध पूरा नहीं हो सका
 
@@ -4574,7 +4574,7 @@ journal.window.transcripts.visible.text.warning.details.unavailable = चेत�
 
 journal.window.transcripts.visible.text.workout = कसरत
 
-journal.window.transcripts.visible.text.your.browser.does.not.support.audio = आपका ब्राउज़र ऑडियो का समर्थन नहीं करता।
+journal.window.transcripts.visible.text.your.browser.does.not.support.audio = आपके ब्राउज़र में ऑडियो चलाने की सुविधा नहीं है।
 
 journal.window.transcripts.warning.age = { $age }{ $slot1 }पहले
 

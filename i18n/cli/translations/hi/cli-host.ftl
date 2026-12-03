@@ -748,7 +748,7 @@ journal.cli.doctor.local.bin.solstone.reachable.windows.path.priority = अप�
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.ready = { $brand }, { $path_variable } में { $path } पर है।
 
-journal.cli.doctor.local.bin.solstone.reachable.windows.repair = { $executable } बहाल करने के लिए जर्नल फिर से इंस्टॉल करें।
+journal.cli.doctor.local.bin.solstone.reachable.windows.repair = { $executable } वापस पाने के लिए जर्नल फिर से इंस्टॉल करें।
 
 journal.cli.doctor.local.bin.solstone.reachable.windows.terminal = नई टर्मिनल विंडो खोलें और फिर कोशिश करें। { $brand } तब भी न मिले तो जर्नल फिर से इंस्टॉल करें।
 
@@ -3134,7 +3134,7 @@ journal.cli.install.coreml.platform = parakeet { $coreml } सिर्फ़ { 
 
 journal.cli.install.coreml.publication.lock = प्रकाशित करने का लॉक नहीं मिला: { $error }
 
-journal.cli.install.coreml.publish.restore = { $error }। बहाल करना विफल रहा: { $restore }
+journal.cli.install.coreml.publish.restore = { $error }। रीस्टोर करना विफल रहा: { $restore }
 
 journal.cli.install.coreml.sentinel.not.ready = parakeet { $coreml } की तैयारी दर्शाने वाली फ़ाइल तैयार नहीं है: { $path }। इसे इंस्टॉल करें: { $install_command }
 

@@ -142,9 +142,9 @@ journal.windows.error.setup.wait = सेटअप पूरा नहीं ह
 
 journal.windows.error.shell.open = Windows { $target } नहीं खोल सका
 
-journal.windows.error.signin.open = साइन-इन सूची नहीं खुल सकी (Windows की गड़बड़ी { $opened })
+journal.windows.error.signin.open = साइन-इन सूची नहीं खुल सकी (Windows की त्रुटि { $opened })
 
-journal.windows.error.signin.write = साइन-इन सूची नहीं बदली जा सकी (Windows की गड़बड़ी { $result })
+journal.windows.error.signin.write = साइन-इन सूची नहीं बदली जा सकी (Windows की त्रुटि { $result })
 
 journal.windows.error.status.missing = जर्नल ने कोई स्थिति नहीं बताई
 
@@ -170,17 +170,17 @@ journal.windows.home.title = आपका जर्नल एक नज़र �
 
 journal.windows.journal.found = जर्नल मिला
 
-journal.windows.last.seen = आख़िरी बार { $relative } दिखा
+journal.windows.last.seen = आखिरी बार { $relative } दिखा
 
-journal.windows.last.seen.just.now = आख़िरी बार अभी दिखा
+journal.windows.last.seen.just.now = आखिरी बार अभी दिखा
 
-journal.windows.last.seen.just.now.paired = आख़िरी बार अभी दिखा · { $date } को जोड़ी बनी
+journal.windows.last.seen.just.now.paired = आखिरी बार अभी दिखा · { $date } को जोड़ी बनी
 
-journal.windows.last.seen.paired = आख़िरी बार { $relative } दिखा · { $date } को जोड़ी बनी
+journal.windows.last.seen.paired = आखिरी बार { $relative } दिखा · { $date } को जोड़ी बनी
 
-journal.windows.last.seen.unknown = आख़िरी बार कब दिखा, पता नहीं
+journal.windows.last.seen.unknown = आखिरी बार कब दिखा, पता नहीं
 
-journal.windows.last.seen.unknown.paired = आख़िरी बार कब दिखा, पता नहीं · { $date } को जोड़ी बनी
+journal.windows.last.seen.unknown.paired = आखिरी बार कब दिखा, पता नहीं · { $date } को जोड़ी बनी
 
 journal.windows.link.expired.body = डिवाइस की जोड़ी बनाने के लिए नया जोड़ी बनाने वाला लिंक खोलें।
 
@@ -473,7 +473,7 @@ journal.windows.updates.installing.title = { $downloaded } इंस्टॉल
 
 journal.windows.updates.just.now = अभी-अभी
 
-journal.windows.updates.last.checked = आख़िरी जाँच { $relative }
+journal.windows.updates.last.checked = आखिरी जाँच { $relative }
 
 journal.windows.updates.month = हर महीने
 

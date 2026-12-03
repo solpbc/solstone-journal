@@ -2,7 +2,7 @@ journal.cli.journal.archive.argument = अनपेक्षित आर्ग�
 
 journal.cli.journal.archive.day.exclusive = { $day_flag } के साथ { $from_flag } या { $to_flag } इस्तेमाल नहीं कर सकते
 
-journal.cli.journal.archive.day.invalid = { $token_day } में { $token_yyyymmdd } फ़ॉर्मैट की वास्तविक तारीख़ दें
+journal.cli.journal.archive.day.invalid = { $token_day } में { $token_yyyymmdd } फ़ॉर्मैट की वास्तविक तारीख दें
 
 journal.cli.journal.archive.day.required = { $day_flag } के लिए { $token_yyyymmdd } चाहिए
 
@@ -20,9 +20,9 @@ journal.cli.journal.archive.encode.write = आर्काइव लिखना
 
 journal.cli.journal.archive.encode.writer = आर्काइव लिखने का साधन अमान्य है: { $reason }
 
-journal.cli.journal.archive.export.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने जर्नल की { $token_zip } बनाएँ, जिसमें सेटिंग्स और क्रेडेंशियल भी हों।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनाए जा सकने वाले इंडेक्स और कैश, लॉक और अस्थायी फ़ाइलें शामिल नहीं होतीं।{ $line_break }तारीख़ का फ़िल्टर लगाने पर सिर्फ़ चुने गए दिन शामिल होते हैं।
+journal.cli.journal.archive.export.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने जर्नल की { $token_zip } बनाएँ, जिसमें सेटिंग्स और क्रेडेंशियल भी हों।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनाए जा सकने वाले इंडेक्स और कैश, लॉक और अस्थायी फ़ाइलें शामिल नहीं होतीं।{ $line_break }तारीख का फ़िल्टर लगाने पर सिर्फ़ चुने गए दिन शामिल होते हैं।
 
-journal.cli.journal.archive.export.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सेटिंग्स और क्रेडेंशियल सहित अपने जर्नल की ऐसी { $token_zip } बनाएँ जिसे दूसरी जगह ले जा सकें।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनने वाले खोज इंडेक्स, कैश, लॉक और अस्थायी फ़ाइलें बाहर रहती हैं।{ $line_break }{ $flag_without_processed_media } से प्रोसेस हुआ ऑडियो व वीडियो (इंपोर्ट ऑडियो सहित) बाहर रहते हैं, पर बातचीत का टेक्स्ट, सारांश, फ़ोटो, गैर-मीडिया इंपोर्ट, रखी गई इंपोर्ट की मूल प्रतियाँ और बिना प्रोसेस या विफल मीडिया शामिल रहते हैं।{ $line_break }तारीख़ फ़िल्टर से सिर्फ़ चुने दिन शामिल होते हैं (सेटिंग्स, क्रेडेंशियल, पहचानी गई इकाइयाँ, पहलू या इंपोर्ट नहीं)।
+journal.cli.journal.archive.export.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सेटिंग्स और क्रेडेंशियल सहित अपने जर्नल की ऐसी { $token_zip } बनाएँ जिसे दूसरी जगह ले जा सकें।{ $line_break }प्रोसेसिंग लॉग, दोबारा बनने वाले खोज इंडेक्स, कैश, लॉक और अस्थायी फ़ाइलें बाहर रहती हैं।{ $line_break }{ $flag_without_processed_media } से प्रोसेस हुआ ऑडियो व वीडियो (इंपोर्ट ऑडियो सहित) बाहर रहते हैं, पर बातचीत का टेक्स्ट, सारांश, फ़ोटो, गैर-मीडिया इंपोर्ट, रखी गई इंपोर्ट की मूल प्रतियाँ और बिना प्रोसेस या विफल मीडिया शामिल रहते हैं।{ $line_break }तारीख फ़िल्टर से सिर्फ़ चुने दिन शामिल होते हैं (सेटिंग्स, क्रेडेंशियल, पहचानी गई इकाइयाँ, पहलू या इंपोर्ट नहीं)।
 
 journal.cli.journal.archive.exports.unsafe = एक्सपोर्ट की डायरेक्टरी असुरक्षित है: { $path }
 
@@ -90,7 +90,7 @@ journal.cli.journal.archive.fact.symlink = सिमलिंक
 
 journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = आर्काइव की { $token_utf_8 } प्रविष्टि का पाथ { $token_zip } की { $token_u16 } बाइट सीमा से लंबा है
 
-journal.cli.journal.archive.from.invalid = { $token_from } में { $token_yyyymmdd } फ़ॉर्मैट की वास्तविक तारीख़ दें
+journal.cli.journal.archive.from.invalid = { $token_from } में { $token_yyyymmdd } फ़ॉर्मैट की वास्तविक तारीख दें
 
 journal.cli.journal.archive.from.required = { $from_flag } के लिए { $token_yyyymmdd } चाहिए
 
@@ -216,7 +216,7 @@ journal.cli.journal.archive.ios = { $token_ios } पर उपलब्ध न�
 
 journal.cli.journal.archive.merge.help = इस्तेमाल: { $syntax }
 
-journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = कैलेंडर की तारीख़ या समय अमान्य है
+journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = कैलेंडर की तारीख या समय अमान्य है
 
 journal.cli.journal.archive.metadata.reason.invalid.day = दिन अमान्य है
 
@@ -276,7 +276,7 @@ journal.cli.journal.archive.publish.syncdirectory = आर्काइव डा
 
 journal.cli.journal.archive.publish.synctemp = आर्काइव की अस्थायी फ़ाइल सिंक करना: { $detail }
 
-journal.cli.journal.archive.range = { $from_flag } की तारीख़ { $to_flag } के बाद की नहीं हो सकती
+journal.cli.journal.archive.range = { $from_flag } की तारीख { $to_flag } के बाद की नहीं हो सकती
 
 journal.cli.journal.archive.root.name = जर्नल के रूट में फ़ाइल का नाम नहीं है
 
@@ -496,7 +496,7 @@ journal.cli.journal.archive.target.windows.unsafe = आर्काइव आउ
 
 journal.cli.journal.archive.temp.name = आर्काइव के लिए अनोखा अस्थायी नाम तय नहीं हो सका
 
-journal.cli.journal.archive.to.invalid = { $token_to } में { $token_yyyymmdd } फ़ॉर्मैट की वास्तविक तारीख़ दें
+journal.cli.journal.archive.to.invalid = { $token_to } में { $token_yyyymmdd } फ़ॉर्मैट की वास्तविक तारीख दें
 
 journal.cli.journal.archive.to.required = { $to_flag } के लिए { $token_yyyymmdd } चाहिए
 
@@ -1026,7 +1026,7 @@ journal.cli.journal.indexer.calendar.validation.changed.at.must.be.a.time.with.a
 
 journal.cli.journal.indexer.calendar.validation.each.attendee.must.be.an.object = हर भाग लेने वाले के लिए ऑब्जेक्ट होना चाहिए
 
-journal.cli.journal.indexer.calendar.validation.end.cannot.be.read.as.a.date.or.time = { $end_field } को तारीख़ या समय के रूप में नहीं पढ़ सकते
+journal.cli.journal.indexer.calendar.validation.end.cannot.be.read.as.a.date.or.time = { $end_field } को तारीख या समय के रूप में नहीं पढ़ सकते
 
 journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_field }, start से पहले है
 
@@ -1060,7 +1060,7 @@ journal.cli.journal.indexer.calendar.validation.line.is.empty = लाइन ख
 
 journal.cli.journal.indexer.calendar.validation.line.is.not.a.json.object = लाइन { $json_key } ऑब्जेक्ट नहीं है
 
-journal.cli.journal.indexer.calendar.validation.occurrence.cannot.be.read.as.a.date.or.time = { $occurrence_field } को तारीख़ या समय के रूप में नहीं पढ़ सकते
+journal.cli.journal.indexer.calendar.validation.occurrence.cannot.be.read.as.a.date.or.time = { $occurrence_field } को तारीख या समय के रूप में नहीं पढ़ सकते
 
 journal.cli.journal.indexer.calendar.validation.occurrence.must.be.a.string.or.null = { $occurrence_field } स्ट्रिंग या { $null_key } होना चाहिए
 
@@ -1072,11 +1072,11 @@ journal.cli.journal.indexer.calendar.validation.segment.grid = खंड मे�
 
 journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = खंड में उसी दिन की एक समयावधि होनी चाहिए
 
-journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $start_field } और { $end_field } में सिर्फ़ तभी तारीख़ होनी चाहिए जब { $all_day_field } का मान { $true_key } हो
+journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $start_field } और { $end_field } में सिर्फ़ तभी तारीख होनी चाहिए जब { $all_day_field } का मान { $true_key } हो
 
 journal.cli.journal.indexer.calendar.validation.start.and.end.must.both.carry.an.offset.or.both.have.none = { $start_field } और { $end_field }, दोनों में ऑफ़सेट होना चाहिए या दोनों में नहीं होना चाहिए
 
-journal.cli.journal.indexer.calendar.validation.start.cannot.be.read.as.a.date.or.time = { $start_field } को तारीख़ या समय के रूप में नहीं पढ़ सकते
+journal.cli.journal.indexer.calendar.validation.start.cannot.be.read.as.a.date.or.time = { $start_field } को तारीख या समय के रूप में नहीं पढ़ सकते
 
 journal.cli.journal.indexer.calendar.validation.start.is.missing = { $start_field } मौजूद नहीं है
 
@@ -2198,7 +2198,7 @@ journal.cli.sol.help.command.journal.retention.config = डेटा रखन�
 
 journal.cli.sol.help.command.journal.retention.list = हटाने के लिए तैयार मूल मीडिया की सूची दिखाएँ।
 
-journal.cli.sol.help.command.journal.search = जर्नल इंडेक्स में खोजें।{ $line_break }{ $line_break }सवाल के बजाय सामग्री से जुड़े 2-4 शब्द लिखें; { $example_terms } जैसे सवालिया{ $line_break }शब्द इस कीवर्ड/{ $bm25 } इंडेक्स में शोर बढ़ाते हैं। सिंटैक्स: किसी एक शब्द के लिए { $or_operator },{ $line_break }सटीक टेक्स्ट के लिए कोट्स में वाक्यांश और उपसर्ग मेल के लिए { $wildcard }।{ $line_break }{ $n_flag }/{ $limit_flag } प्रतिदिन अधिकतम नतीजे हैं। नतीजे दिन के हिसाब से हैं,{ $line_break }नए पहले, हर पेज पर 20 दिन तक। { $offset_flag } दिन छोड़ता है। { $d_flag }/{ $day_flag } एक तय{ $line_break }दिन है, जिसे { $day_from_flag } या { $day_to_flag } के साथ नहीं दे सकते। अगर पूरे जर्नल में{ $line_break }बाकी फ़िल्टर (पहलू, एजेंट, डेटा स्ट्रीम, समय समूह) में सभी शब्दों से मेल न मिले, तो जवाब{ $line_break }{ $relaxed } चिह्नित होता है और नतीजे कमज़ोर होते हैं। यह जाँच तारीख़ फ़िल्टर से पहले होती है,{ $line_break }सो खाली दिन या सीमा का अर्थ यह नहीं कि वहाँ उन शब्दों का ज़िक्र नहीं। दायरा बढ़ाने को{ $line_break }पहले शब्द घटाएँ, फिर { $or_operator }, फिर { $wildcard }। { $json_flag } आउटपुट नहीं बदलता,{ $line_break }क्योंकि वह वैसे भी { $json } है।{ $line_break }किसी नतीजे का आखिरी इंडेक्स किया रूप `{ $command }` से पढ़ें। तीनों फ़ील्ड उसी से कॉपी करें;{ $line_break }दिखने वाली ID को फ़ाइल पाथ न मानें।
+journal.cli.sol.help.command.journal.search = जर्नल इंडेक्स में खोजें।{ $line_break }{ $line_break }सवाल के बजाय सामग्री से जुड़े 2-4 शब्द लिखें; { $example_terms } जैसे सवालिया{ $line_break }शब्द इस कीवर्ड/{ $bm25 } इंडेक्स में शोर बढ़ाते हैं। सिंटैक्स: किसी एक शब्द के लिए { $or_operator },{ $line_break }सटीक टेक्स्ट के लिए कोट्स में वाक्यांश और उपसर्ग मेल के लिए { $wildcard }।{ $line_break }{ $n_flag }/{ $limit_flag } प्रतिदिन अधिकतम नतीजे हैं। नतीजे दिन के हिसाब से हैं,{ $line_break }नए पहले, हर पेज पर 20 दिन तक। { $offset_flag } दिन छोड़ता है। { $d_flag }/{ $day_flag } एक तय{ $line_break }दिन है, जिसे { $day_from_flag } या { $day_to_flag } के साथ नहीं दे सकते। अगर पूरे जर्नल में{ $line_break }बाकी फ़िल्टर (पहलू, एजेंट, डेटा स्ट्रीम, समय समूह) में सभी शब्दों से मेल न मिले, तो जवाब{ $line_break }{ $relaxed } चिह्नित होता है और नतीजे कमज़ोर होते हैं। यह जाँच तारीख फ़िल्टर से पहले होती है,{ $line_break }सो खाली दिन या सीमा का अर्थ यह नहीं कि वहाँ उन शब्दों का ज़िक्र नहीं। दायरा बढ़ाने को{ $line_break }पहले शब्द घटाएँ, फिर { $or_operator }, फिर { $wildcard }। { $json_flag } आउटपुट नहीं बदलता,{ $line_break }क्योंकि वह वैसे भी { $json } है।{ $line_break }किसी नतीजे का आखिरी इंडेक्स किया रूप `{ $command }` से पढ़ें। तीनों फ़ील्ड उसी से कॉपी करें;{ $line_break }दिखने वाली ID को फ़ाइल पाथ न मानें।
 
 journal.cli.sol.help.command.journal.storage.summary = जर्नल के स्टोरेज का सार दिखाएँ।
 
@@ -2465,17 +2465,17 @@ journal.cli.sol.import.duplicate.entries =
 
 journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: { $date } को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टियाँ)। छोड़ा जा रहा है।{ $line_break }
 
-journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: अज्ञात तारीख़ को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टियाँ)। छोड़ा जा रहा है।{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: अज्ञात तारीख को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टियाँ)। छोड़ा जा रहा है।{ $line_break }
 
 journal.cli.sol.import.duplicate.entries.unknown =
     { $entries_quantity ->
-        [one] { $solstone_import }: अज्ञात तारीख़ को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टि)। छोड़ा जा रहा है।
-       *[other] { $solstone_import }: अज्ञात तारीख़ को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टियाँ)। छोड़ा जा रहा है।
+    [one] { $solstone_import }: अज्ञात तारीख को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टि)। छोड़ा जा रहा है।
+   *[other] { $solstone_import }: अज्ञात तारीख को पहले ही इंपोर्ट हुआ ({ $entries } प्रविष्टियाँ)। छोड़ा जा रहा है।
     }
 
 journal.cli.sol.import.duplicate.imported = { $solstone_import }: { $date } को पहले ही इंपोर्ट हुआ। छोड़ा जा रहा है।{ $line_break }
 
-journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: अज्ञात तारीख़ को पहले ही इंपोर्ट हुआ। छोड़ा जा रहा है।{ $line_break }
+journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: अज्ञात तारीख को पहले ही इंपोर्ट हुआ। छोड़ा जा रहा है।{ $line_break }
 
 journal.cli.sol.import.duplicate.skipping = { $solstone_import }: यह इंपोर्ट दोहराया गया है। छोड़ा जा रहा है।{ $line_break }
 
@@ -2775,7 +2775,7 @@ journal.cli.sol.link.status.usage.error = इस्तेमाल: { $solstone_
 
 journal.cli.sol.link.status.version.fresh = जर्नल वर्शन: { $version }{ $line_break }
 
-journal.cli.sol.link.status.version.last = जर्नल वर्शन: { $version } (आख़िरी ज्ञात){ $line_break }
+journal.cli.sol.link.status.version.last = जर्नल वर्शन: { $version } (आखिरी ज्ञात){ $line_break }
 
 journal.cli.sol.link.status.version.unknown = जर्नल वर्शन: अज्ञात{ $line_break }
 
@@ -2825,7 +2825,7 @@ journal.cli.sol.profile.not.found = प्रोफ़ाइल नहीं म
 
 journal.cli.sol.profile.type = प्रकार: { $value }
 
-journal.cli.sol.resident.platform = इस प्लैटफ़ॉर्म पर बंद करने के सिग्नल उपलब्ध नहीं हैं
+journal.cli.sol.resident.platform = इस प्लेटफ़ॉर्म पर बंद करने के सिग्नल उपलब्ध नहीं हैं
 
 journal.cli.sol.resident.signal = नेटिव { $solstone_name } की निवासी प्रोसेस के सिग्नल सेट नहीं हो सके: { $error }
 
@@ -3565,7 +3565,7 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = रिलीज़ 
 
 journal.cli.sol.update.catalogue.signature = रिलीज़ कैटलॉग की सिग्नेचर जाँच विफल रही।
 
-journal.cli.sol.update.catalogue.version = माँगा गया प्लैटफ़ॉर्म वर्शन अमान्य है।
+journal.cli.sol.update.catalogue.version = माँगा गया प्लेटफ़ॉर्म वर्शन अमान्य है।
 
 journal.cli.sol.update.receipt.claimed.twice = ट्री और पैकेज, दोनों की रसीदों में कंपोनेंट { $component } दर्ज है
 
@@ -3657,7 +3657,7 @@ journal.cli.sol.update.report.mode = यह मोड अपडेट करन�
 
 journal.cli.sol.update.report.owner.unknown = पता नहीं चला कि { $brand } की यह प्रति कैसे इंस्टॉल हुई थी। अपडेट के लिए वही इंस्टॉलर इस्तेमाल करें जिससे यह इंस्टॉल हुई थी।
 
-journal.cli.sol.update.report.platform.older = इस पुराने बिल्ड से मेल खाती प्लैटफ़ॉर्म रिलीज़ नहीं मिली। { $version_flag } से कोई प्लैटफ़ॉर्म वर्शन चुनें।
+journal.cli.sol.update.report.platform.older = इस पुराने बिल्ड से मेल खाती प्लेटफ़ॉर्म रिलीज़ नहीं मिली। { $version_flag } से कोई प्लेटफ़ॉर्म वर्शन चुनें।
 
 journal.cli.sol.update.report.rollback.package = इस पैकेज के रास्ते जर्नल का पुराना वर्शन इंस्टॉल नहीं हो सकता। कोई बदलाव नहीं हुआ।
 
@@ -3669,7 +3669,7 @@ journal.cli.sol.update.rollback.link = मौजूदा वर्शन का
 
 journal.cli.sol.update.rollback.metadata = इंस्टॉल की गई रिलीज़ का मेटाडेटा पढ़ा नहीं जा सका
 
-journal.cli.sol.update.rollback.no.older = कोई योग्य पुराना बिल्ड नहीं रखा गया है। { $version_flag } से प्लैटफ़ॉर्म वर्शन चुनें या मौजूदा रिलीज़ फिर इंस्टॉल करें।
+journal.cli.sol.update.rollback.no.older = कोई योग्य पुराना बिल्ड नहीं रखा गया है। { $version_flag } से प्लेटफ़ॉर्म वर्शन चुनें या मौजूदा रिलीज़ फिर इंस्टॉल करें।
 
 journal.cli.sol.update.rollback.policy = मौजूदा रिलीज़ में पुरानी रिलीज़ें रखने की कोई समर्थित नीति नहीं है
 
@@ -3693,7 +3693,7 @@ journal.cli.sol.update.summary.journal = जर्नल: { $value }
 
 journal.cli.sol.update.summary.lane = रास्ता: { $value }
 
-journal.cli.sol.update.summary.platform = प्लैटफ़ॉर्म: { $value }
+journal.cli.sol.update.summary.platform = प्लेटफ़ॉर्म: { $value }
 
 journal.cli.sol.update.summary.route = रास्ता: { $value }
 

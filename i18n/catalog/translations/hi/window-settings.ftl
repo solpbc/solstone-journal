@@ -730,9 +730,9 @@ journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.b
 
 journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = इस नाम की एक और पहचानी गई इकाई अभी आपके जर्नल में है। वापस पाने पर यह इकाई उसके साथ अलग से दिखेगी।
 
-journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = उन्हें पूरी तरह नहीं मिटा सके, इसलिए वे अब भी ट्रैश में हैं। फिर कोशिश करें।
+journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = उन्हें नहीं मिटा सके, इसलिए वे अब भी ट्रैश में हैं। फिर कोशिश करें।
 
-journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = उसे पूरी तरह नहीं मिटा सके, इसलिए वह अब भी ट्रैश में है। फिर कोशिश करें।
+journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = उसे नहीं मिटा सके, इसलिए वह अब भी ट्रैश में है। फिर कोशिश करें।
 
 journal.window.settings.consent.trash.copy.erasenow.erase.now = अभी पूरी तरह मिटाएँ
 
@@ -842,9 +842,9 @@ journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.w
 
 journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = इसमें बैकअप की मौजूदा जगह पर रखे बैकअप शामिल हैं, यहाँ तक कि इस जर्नल को रीस्टोर करने से पहले के बैकअप और मीडिया आर्काइव भी। मीडिया आर्काइव आपका बचा हुआ मीडिया रखता है।
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "अभी पूरी तरह मिटाएँ" में विकल्प हर बार बिना निशान दिखता है। तय तारीख़ को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप में रहता है।
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "अभी पूरी तरह मिटाएँ" में विकल्प हर बार बिना निशान दिखता है। तय तारीख को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप में रहता है।
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "अभी पूरी तरह मिटाएँ" में शुरू से निशान होता है और तय तारीख़ को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप से भी हटता है।
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "अभी पूरी तरह मिटाएँ" में शुरू से निशान होता है और तय तारीख को ट्रैश से जो पूरी तरह मिटता है, वह आपके बैकअप से भी हटता है।
 
 journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = इनमें रखे खंड आपके जर्नल में रहते हैं।
 
@@ -1148,9 +1148,9 @@ journal.window.settings.garmin.disconnected.days =
        *[other] कनेक्शन हटा दिया गया। { $garmin } का { $days } दिनों का डेटा आपके जर्नल में रहता है। सिंक जारी रखने के लिए फिर कनेक्ट करें। कोई भी चीज़ दो बार नहीं आती।
     }
 
-journal.window.settings.garmin.expires.label = खत्म होने की तारीख़
+journal.window.settings.garmin.expires.label = खत्म होने की तारीख
 
-journal.window.settings.garmin.expires.note = { $garmin_connect } पर चुनी तारीख़ दर्ज करें, तो आपका जर्नल एक हफ़्ते पहले यहाँ और "डेटा स्रोत" में सूचना दिखाता है। वरना भी वह आखिरी 24 घंटों में सूचना दिखाता है।
+journal.window.settings.garmin.expires.note = { $garmin_connect } पर चुनी तारीख दर्ज करें, तो आपका जर्नल एक हफ़्ते पहले यहाँ और "डेटा स्रोत" में सूचना दिखाता है। वरना भी वह आखिरी 24 घंटों में सूचना दिखाता है।
 
 journal.window.settings.garmin.expiring.on = आपकी { $garmin } की व्यक्तिगत API कुंजी की अवधि { $date } को खत्म होगी। सिंक रुकने से पहले { $link } पर नई कुंजी बनाएँ और नीचे "नई कुंजी इस्तेमाल करें" चुनें।
 
@@ -1226,11 +1226,11 @@ journal.window.settings.garmin.response.access = { $slot1 } ने यह कु
 
 journal.window.settings.garmin.response.busy = आपका जर्नल { $slot1 } की जाँच पहले से कर रहा है। जाँच पूरी होने पर फिर कोशिश करें।
 
-journal.window.settings.garmin.response.invalidexpiry = कुंजी खत्म होने की तारीख़ { $slot1 } के रूप में डालें या खाली छोड़ दें।
+journal.window.settings.garmin.response.invalidexpiry = कुंजी खत्म होने की तारीख { $slot1 } के रूप में डालें या खाली छोड़ दें।
 
 journal.window.settings.garmin.response.invalidkey = यह { $slot1 } की पूरी व्यक्तिगत API कुंजी नहीं है। यह { $slot2 } से शुरू होती है।
 
-journal.window.settings.garmin.response.invalidrange = ऐसी मान्य तारीख़ सीमा दर्ज करें जो आज या उससे पहले खत्म हो।
+journal.window.settings.garmin.response.invalidrange = ऐसी मान्य तारीख सीमा दर्ज करें जो आज या उससे पहले खत्म हो।
 
 journal.window.settings.garmin.response.key = { $slot1 } अब यह कुंजी स्वीकार नहीं करता। शायद इसकी अवधि खत्म हुई हो, इसे रद्द किया गया हो या नई कुंजी ने इसकी जगह ली हो। जारी रखने के लिए नई कुंजी जोड़ें।
 
@@ -1294,8 +1294,8 @@ journal.window.settings.garmin.runs.rows =
 
 journal.window.settings.garmin.runs.summary =
     { $quantity ->
-        [one] सिंक के रन ({ $count })
-       *[other] सिंक के रन ({ $count })
+    [one] सिंक रन ({ $count })
+   *[other] सिंक रन ({ $count })
     }
 
 journal.window.settings.garmin.runs.synced.on = { $day } को सिंक हुआ
@@ -1338,9 +1338,9 @@ journal.window.settings.granola.guide.paste.key = { $key_prefix } से शु�
 
 journal.window.settings.granola.guide.settings = नीचे बाईं ओर अपने वर्कस्पेस के नाम पर क्लिक करें, फिर { $settings } पर क्लिक करें।
 
-journal.window.settings.granola.last.added = आख़िरी बार जोड़ा गया
+journal.window.settings.granola.last.added = आखिरी बार जोड़ा गया
 
-journal.window.settings.granola.last.checked = आख़िरी जाँच
+journal.window.settings.granola.last.checked = आखिरी जाँच
 
 journal.window.settings.granola.meetings = मीटिंग
 
@@ -2412,54 +2412,54 @@ journal.window.settings.removal.history.event.erased =
 
 journal.window.settings.removal.history.event.erased.on.date =
     { $presentation ->
-        *[none-plain] तय तारीख़ को पूरी तरह मिटाया गया
-        [none-erasing] तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [none-except] तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [none-both] तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [transcripts-plain] बातचीत के टेक्स्ट में तय तारीख़ को पूरी तरह मिटाया गया
-        [transcripts-erasing] बातचीत के टेक्स्ट में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [transcripts-except] बातचीत के टेक्स्ट में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [transcripts-both] बातचीत के टेक्स्ट में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [body-plain] शरीर वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया
-        [body-erasing] शरीर वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [body-except] शरीर वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [body-both] शरीर वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [import-plain] इंपोर्ट में तय तारीख़ को पूरी तरह मिटाया गया
-        [import-erasing] इंपोर्ट में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [import-except] इंपोर्ट में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [import-both] इंपोर्ट में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [entities-plain] पहचानी गई इकाइयों में तय तारीख़ को पूरी तरह मिटाया गया
-        [entities-erasing] पहचानी गई इकाइयों में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [entities-except] पहचानी गई इकाइयों में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [entities-both] पहचानी गई इकाइयों में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [settings-plain] सेटिंग्स में तय तारीख़ को पूरी तरह मिटाया गया
-        [settings-erasing] सेटिंग्स में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [settings-except] सेटिंग्स में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [settings-both] सेटिंग्स में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [home-plain] होम में तय तारीख़ को पूरी तरह मिटाया गया
-        [home-erasing] होम में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [home-except] होम में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [home-both] होम में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [backup-plain] बैकअप में तय तारीख़ को पूरी तरह मिटाया गया
-        [backup-erasing] बैकअप में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [backup-except] बैकअप में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [backup-both] बैकअप में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [agents-plain] एजेंट वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया
-        [agents-erasing] एजेंट वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [agents-except] एजेंट वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [agents-both] एजेंट वाले पेज में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [activities-plain] गतिविधियों में तय तारीख़ को पूरी तरह मिटाया गया
-        [activities-erasing] गतिविधियों में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [activities-except] गतिविधियों में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [activities-both] गतिविधियों में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [speakers-plain] वक्ताओं में तय तारीख़ को पूरी तरह मिटाया गया
-        [speakers-erasing] वक्ताओं में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [speakers-except] वक्ताओं में तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [speakers-both] वक्ताओं में तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [cli-plain] कमांड लाइन से तय तारीख़ को पूरी तरह मिटाया गया
-        [cli-erasing] कमांड लाइन से तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
-        [cli-except] कमांड लाइन से तय तारीख़ को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
-        [cli-both] कमांड लाइन से तय तारीख़ को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    *[none-plain] तय तारीख को पूरी तरह मिटाया गया
+    [none-erasing] तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [none-except] तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [none-both] तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [transcripts-plain] बातचीत के टेक्स्ट में तय तारीख को पूरी तरह मिटाया गया
+    [transcripts-erasing] बातचीत के टेक्स्ट में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [transcripts-except] बातचीत के टेक्स्ट में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [transcripts-both] बातचीत के टेक्स्ट में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [body-plain] शरीर वाले पेज में तय तारीख को पूरी तरह मिटाया गया
+    [body-erasing] शरीर वाले पेज में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [body-except] शरीर वाले पेज में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [body-both] शरीर वाले पेज में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [import-plain] इंपोर्ट में तय तारीख को पूरी तरह मिटाया गया
+    [import-erasing] इंपोर्ट में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [import-except] इंपोर्ट में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [import-both] इंपोर्ट में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [entities-plain] पहचानी गई इकाइयों में तय तारीख को पूरी तरह मिटाया गया
+    [entities-erasing] पहचानी गई इकाइयों में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [entities-except] पहचानी गई इकाइयों में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [entities-both] पहचानी गई इकाइयों में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [settings-plain] सेटिंग्स में तय तारीख को पूरी तरह मिटाया गया
+    [settings-erasing] सेटिंग्स में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [settings-except] सेटिंग्स में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [settings-both] सेटिंग्स में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [home-plain] होम में तय तारीख को पूरी तरह मिटाया गया
+    [home-erasing] होम में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [home-except] होम में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [home-both] होम में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [backup-plain] बैकअप में तय तारीख को पूरी तरह मिटाया गया
+    [backup-erasing] बैकअप में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [backup-except] बैकअप में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [backup-both] बैकअप में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [agents-plain] एजेंट वाले पेज में तय तारीख को पूरी तरह मिटाया गया
+    [agents-erasing] एजेंट वाले पेज में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [agents-except] एजेंट वाले पेज में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [agents-both] एजेंट वाले पेज में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [activities-plain] गतिविधियों में तय तारीख को पूरी तरह मिटाया गया
+    [activities-erasing] गतिविधियों में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [activities-except] गतिविधियों में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [activities-both] गतिविधियों में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [speakers-plain] वक्ताओं में तय तारीख को पूरी तरह मिटाया गया
+    [speakers-erasing] वक्ताओं में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [speakers-except] वक्ताओं में तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [speakers-both] वक्ताओं में तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [cli-plain] कमांड लाइन से तय तारीख को पूरी तरह मिटाया गया
+    [cli-erasing] कमांड लाइन से तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया
+    [cli-except] कमांड लाइन से तय तारीख को पूरी तरह मिटाया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
+    [cli-both] कमांड लाइन से तय तारीख को पूरी तरह मिटाया गया। बीच में जो भी था, उसे पूरी तरह मिटा दिया गया। उन पहलुओं के नोट इसमें शामिल नहीं हैं जो अब आपके जर्नल में नहीं हैं
     }
 
 journal.window.settings.removal.history.event.recovered =
@@ -2716,7 +2716,7 @@ journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voic
 
 journal.window.settings.removal.kind.workout.workout = कसरत
 
-journal.window.settings.removal.response.action.failure = आपका जर्नल यह काम पूरा नहीं कर सका। जाँचने के लिए ट्रैश दोबारा लोड करें।
+journal.window.settings.removal.response.action.failure = आपका जर्नल यह काम पूरा नहीं कर सका। जाँचने के लिए ट्रैश फिर लोड करें।
 
 journal.window.settings.removal.response.busy = इसे वापस लाने या पूरी तरह मिटाने का काम पहले से जारी है
 
@@ -2954,7 +2954,7 @@ journal.window.settings.settings.feedback.emoji.search.failed = इमोजी 
 
 journal.window.settings.settings.feedback.enter.a.positive.number.of.days = दिनों की धनात्मक संख्या दर्ज करें।
 
-journal.window.settings.settings.feedback.error.loading.configuration = कॉन्फ़िगरेशन लोड करने में गड़बड़ी
+journal.window.settings.settings.feedback.error.loading.configuration = कॉन्फ़िगरेशन लोड करने में त्रुटि
 
 journal.window.settings.settings.feedback.icon.search.failed = आइकन की खोज नहीं हो सकी
 
@@ -2998,7 +2998,7 @@ journal.window.settings.settings.feedback.update.failed = अपडेट नह
 
 journal.window.settings.settings.feedback.use.this.key = यह कुंजी इस्तेमाल करें
 
-journal.window.settings.settings.feedback.validation.error = सत्यापन में गड़बड़ी
+journal.window.settings.settings.feedback.validation.error = सत्यापन में त्रुटि
 
 journal.window.settings.settings.feedback.your.journal.will.bring.in.your = आपका जर्नल घंटे भर के अंदर आपकी मीटिंग { $slot1 } से लाएगा।
 
@@ -3018,9 +3018,9 @@ journal.window.settings.state.stt.explicit.local.low.template = खाली म
 
 journal.window.settings.state.stt.local.requirements.template = डिवाइस के मॉडल को स्थानीय रूप से बोली को टेक्स्ट में बदलने, वक्ताओं को लेबल देने और एक साथ बोलने का पता लगाने के लिए करीब { $slot1 } { $slot2 } खाली मेमोरी चाहिए।
 
-journal.window.settings.state.stt.local.unsupported = इस प्लैटफ़ॉर्म पर बोली को स्थानीय रूप से टेक्स्ट में बदलने की सुविधा नहीं है।
+journal.window.settings.state.stt.local.unsupported = इस प्लेटफ़ॉर्म पर बोली को स्थानीय रूप से टेक्स्ट में बदलने की सुविधा नहीं है।
 
-journal.window.settings.state.stt.no.local.stt.recovery = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इस मशीन पर मेमोरी खाली करें या समर्थित प्लैटफ़ॉर्म इस्तेमाल करें। गोपनीय प्रोसेसिंग चालू होने पर यह काम उसकी सेवा पर होता है।
+journal.window.settings.state.stt.no.local.stt.recovery = स्थानीय रूप से बोली को टेक्स्ट में बदलने के लिए इस मशीन पर मेमोरी खाली करें या समर्थित प्लेटफ़ॉर्म इस्तेमाल करें। गोपनीय प्रोसेसिंग चालू होने पर यह काम उसकी सेवा पर होता है।
 
 journal.window.settings.storage.day = दिन
 
@@ -3036,7 +3036,7 @@ journal.window.settings.storage.mark.blocked.count =
 
 journal.window.settings.storage.mark.days = जर्नल के ये दिन पढ़ने लायक नहीं हैं:{ $slot1 }{ $days }।
 
-journal.window.settings.storage.mark.failure = गड़बड़ी:{ $slot1 }{ $detail }
+journal.window.settings.storage.mark.failure = त्रुटि:{ $slot1 }{ $detail }
 
 journal.window.settings.storage.mark.new = नए आइटम:{ $slot1 }{ $count }।
 
@@ -3146,11 +3146,11 @@ journal.window.settings.sync.email.title = ईमेल
 
 journal.window.settings.timezone.save.action = समय क्षेत्र सहेजें
 
-journal.window.settings.timezone.saved.receipt = घर का समय क्षेत्र { $tz } पर सेट है। कैलेंडर की तारीख़ें और खोज के समय बैकग्राउंड में अपडेट हो रहे हैं।
+journal.window.settings.timezone.saved.receipt = घर का समय क्षेत्र { $tz } पर सेट है। कैलेंडर की तारीखें और खोज के समय बैकग्राउंड में अपडेट हो रहे हैं।
 
-journal.window.settings.timezone.scope.generic = सहेजने पर आपके जर्नल में पहले से मौजूद कैलेंडर इवेंट की तारीख़ें और खोज के समय चुने हुए समय क्षेत्र के अनुसार बदलते हैं। रोज़ के रखरखाव का समय भी बदलता है। कुछ भी हटाया नहीं जाता।
+journal.window.settings.timezone.scope.generic = सहेजने पर आपके जर्नल में पहले से मौजूद कैलेंडर इवेंट की तारीखें और खोज के समय चुने हुए समय क्षेत्र के अनुसार बदलते हैं। रोज़ के रखरखाव का समय भी बदलता है। कुछ भी हटाया नहीं जाता।
 
-journal.window.settings.timezone.scope.named = सहेजने पर आपके जर्नल में पहले से मौजूद कैलेंडर इवेंट की तारीख़ें और खोज के समय { $tz } के अनुसार बदलते हैं। रोज़ के रखरखाव का समय भी बदलता है। कुछ भी हटाया नहीं जाता।
+journal.window.settings.timezone.scope.named = सहेजने पर आपके जर्नल में पहले से मौजूद कैलेंडर इवेंट की तारीखें और खोज के समय { $tz } के अनुसार बदलते हैं। रोज़ के रखरखाव का समय भी बदलता है। कुछ भी हटाया नहीं जाता।
 
 journal.window.settings.tooltip.double.click.to.edit = बदलने के लिए डबल-क्लिक करें
 
@@ -3672,7 +3672,7 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = ऑडिय
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = { $slot1 } से अपनी रिकॉर्डिंग हर घंटे अपने आप सिंक करें।
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = बैकग्राउंड की गड़बड़ियाँ जो सूचनाओं में नहीं दिखीं।
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = बैकग्राउंड की त्रुटियाँ जो सूचनाओं में नहीं दिखीं।
 
 journal.window.settings.visible.text.backup = बैकअप
 
@@ -3724,7 +3724,7 @@ journal.window.settings.visible.text.copied = कॉपी हो गया
 
 journal.window.settings.visible.text.copy = कॉपी करें
 
-journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = कौन-सा विकल्प सहेजा है, इसकी पुष्टि नहीं हो सकी। जाँचने के लिए पेज दोबारा लोड करें।
+journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = कौन-सा विकल्प सहेजा है, इसकी पुष्टि नहीं हो सकी। जाँचने के लिए पेज फिर लोड करें।
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = कॉपी नहीं हो सकी। टेक्स्ट चुनें और कॉपी करें।
 
@@ -3772,11 +3772,11 @@ journal.window.settings.visible.text.emoji = इमोजी
 
 journal.window.settings.visible.text.error = त्रुटि
 
-journal.window.settings.visible.text.error.loading.activities = गतिविधियाँ लोड करने में गड़बड़ी
+journal.window.settings.visible.text.error.loading.activities = गतिविधियाँ लोड करने में त्रुटि
 
-journal.window.settings.visible.text.error.loading.categories = श्रेणियाँ लोड करने में गड़बड़ी
+journal.window.settings.visible.text.error.loading.categories = श्रेणियाँ लोड करने में त्रुटि
 
-journal.window.settings.visible.text.error.loading.logs = लॉग लोड करने में गड़बड़ी
+journal.window.settings.visible.text.error.loading.logs = लॉग लोड करने में त्रुटि
 
 journal.window.settings.visible.text.error.variant2 = त्रुटि
 
@@ -3818,7 +3818,7 @@ journal.window.settings.visible.text.failed.to.load.facets = पहलू लो
 
 journal.window.settings.visible.text.from.now.on.after.each.recording = अब से हर रिकॉर्डिंग की प्रोसेसिंग के बाद आपका जर्नल उसका मूल ऑडियो हमेशा के लिए मिटा देता है। आपने क्या और कब कहा, और वक्ता कौन था, यह रखा जाता है। आपके कुछ शब्द छूट सकते हैं और उन्हें वापस नहीं ला सकते।
 
-journal.window.settings.visible.text.how.long.things.wait.in.the = पूरी तरह मिटने से पहले चीज़ें कितने समय तक ट्रैश में रहें। ट्रैश में पहले से मौजूद चीज़ों की तारीख़ वही रहती है।
+journal.window.settings.visible.text.how.long.things.wait.in.the = पूरी तरह मिटने से पहले चीज़ें कितने समय तक ट्रैश में रहें। ट्रैश में पहले से मौजूद चीज़ों की तारीख वही रहती है।
 
 journal.window.settings.visible.text.how.much.each.kind.of.screen = हर तरह की स्क्रीन कितनी अहम है और उसे पढ़ते समय मॉडल किन निर्देशों का पालन करता है। किसी निर्देश को बदलने के लिए उस पर डबल-क्लिक करें।
 
@@ -3930,7 +3930,7 @@ journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1
 
 journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" में आपके अपने नोट और आपके साथ साझा किए गए नोट शामिल हैं। { $slot1 } पर एडमिन को पहले API की पहुँच देनी पड़ सकती है।
 
-journal.window.settings.visible.text.platform.default = प्लैटफ़ॉर्म का डिफ़ॉल्ट:
+journal.window.settings.visible.text.platform.default = प्लेटफ़ॉर्म का डिफ़ॉल्ट:
 
 journal.window.settings.visible.text.preferred.name.or.nickname.to.be = आपको संबोधित करने के लिए आपकी पसंद का नाम या उपनाम
 
@@ -3980,7 +3980,7 @@ journal.window.settings.visible.text.the.words.are.saved.but.the = शब्द 
 
 journal.window.settings.visible.text.these.programs.reached.your.journal.without = जर्नल शुरू होने के बाद ये प्रोग्राम ब्राउज़र के बिना उस तक पहुँचे। अपडेट होने तक ये काम नहीं करेंगे:
 
-journal.window.settings.visible.text.things.you.delete.wait.here.until = आप जो मिटाते हैं, वह बगल में लिखी तारीख़ तक यहाँ रहता है, फिर पूरी तरह मिट जाता है। वापस पाने पर वह आपके जर्नल में लौटता है।
+journal.window.settings.visible.text.things.you.delete.wait.here.until = आप जो मिटाते हैं, वह बगल में लिखी तारीख तक यहाँ रहता है, फिर पूरी तरह मिट जाता है। वापस पाने पर वह आपके जर्नल में लौटता है।
 
 journal.window.settings.visible.text.thinking = विश्लेषण
 
@@ -4900,9 +4900,9 @@ journal.window.sources.email.steady.fact.files.thoughts.value = इस्ते�
 
 journal.window.sources.email.steady.fact.in.journal = आपके जर्नल में
 
-journal.window.sources.email.steady.fact.last.added = आख़िरी बार जोड़ा गया
+journal.window.sources.email.steady.fact.last.added = आखिरी बार जोड़ा गया
 
-journal.window.sources.email.steady.fact.last.checked = आख़िरी जाँच
+journal.window.sources.email.steady.fact.last.checked = आखिरी जाँच
 
 journal.window.sources.email.steady.fact.left.out = शामिल नहीं
 
@@ -4942,7 +4942,7 @@ journal.window.sources.email.widen.confirm =
 
 journal.window.sources.email.widen.heading = क्या आए, बदलें
 
-journal.window.sources.email.widen.intro = आप और पुरानी तारीख़ें चुन सकते हैं या बदल सकते हैं कि किस तरह के संदेश आएँ। जर्नल में पहले से मौजूद संदेश फिर नहीं आते।
+journal.window.sources.email.widen.intro = आप और पुरानी तारीखें चुन सकते हैं या बदल सकते हैं कि किस तरह के संदेश आएँ। जर्नल में पहले से मौजूद संदेश फिर नहीं आते।
 
 journal.window.sources.email.widen.untick.note = किसी प्रकार का निशान हटाने पर आगे उसके संदेश आना बंद हो जाते हैं। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
@@ -4978,7 +4978,7 @@ journal.window.sources.folders.segments =
        *[other] { $count } खंड
     }
 
-journal.window.sources.lede.when.your.devices.last.added.something = आपके डिवाइसों ने आपके जर्नल में आख़िरी बार कब कुछ जोड़ा।
+journal.window.sources.lede.when.your.devices.last.added.something = आपके डिवाइसों ने आपके जर्नल में आखिरी बार कब कुछ जोड़ा।
 
 journal.window.sources.months.label.april = अप्रैल
 
@@ -5258,7 +5258,7 @@ journal.window.sources.photos.reason.busy.moments = व्यस्त पलो
 
 journal.window.sources.photos.reason.near.duplicates = लगभग एक जैसी फ़ोटो
 
-journal.window.sources.photos.reason.noise = ग़ैरज़रूरी मानकर छोड़ा गया
+journal.window.sources.photos.reason.noise = गैरज़रूरी मानकर छोड़ा गया
 
 journal.window.sources.photos.reason.saved.shared = सहेजी और साझा तस्वीरें
 
@@ -5562,7 +5562,7 @@ journal.window.support.report.automatic.disclosure = जर्नल अपन�
 
 journal.window.support.report.open = रिपोर्ट तैयार करें
 
-journal.window.support.report.review.disclosure = यहाँ रिपोर्ट तैयार करें या किसी भी गड़बड़ी के पास "इसकी रिपोर्ट करें" चुनें। जर्नल सहायता वेबसाइट खोले, उससे पहले आप सब कुछ देख सकेंगे।
+journal.window.support.report.review.disclosure = यहाँ रिपोर्ट तैयार करें या किसी भी त्रुटि के पास "इसकी रिपोर्ट करें" चुनें। जर्नल सहायता वेबसाइट खोले, उससे पहले आप सब कुछ देख सकेंगे।
 
 journal.window.support.requests.link = अनुरोधों की स्थिति देखें
 

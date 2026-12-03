@@ -2060,9 +2060,9 @@ journal.window.network.visible.text.device.id = डिवाइस ID
 
 journal.window.network.visible.text.journal = जर्नल
 
-journal.window.network.visible.text.last.added = आख़िरी बार जोड़ा गया
+journal.window.network.visible.text.last.added = आखिरी बार जोड़ा गया
 
-journal.window.network.visible.text.last.check.in = आख़िरी बार संपर्क
+journal.window.network.visible.text.last.check.in = आखिरी बार संपर्क
 
 journal.window.network.visible.text.last.journal.segment = जर्नल का आखिरी खंड
 

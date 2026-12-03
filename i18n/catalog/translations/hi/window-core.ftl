@@ -1648,12 +1648,13 @@ journal.window.home.connections.events.count = { $quantity ->
 
 journal.window.home.connections.evidence.transcription = बातचीत के टेक्स्ट में "{ $label }" के रूप में दर्ज
 
-journal.window.home.connections.horizon.day = एक ही जगह पर बिताए समय के जुड़ाव केवल { $day } तक पीछे जाते हैं।
+journal.window.home.connections.horizon.day = एक ही जगह पर बिताए समय के संबंध केवल { $day } तक पीछे जाते हैं।
 
-journal.window.home.connections.horizon.earlier.days = { $quantity ->
-    [one] उससे पहले का एक दिन अभी भी आपके जर्नल में है। उस दिन के जुड़ाव अभी नहीं बने हैं।
-   *[other] उससे पहले के { $earlier_days } दिन अभी भी आपके जर्नल में हैं। उन दिनों के जुड़ाव अभी नहीं बने हैं।
-}
+journal.window.home.connections.horizon.earlier.days =
+    { $quantity ->
+    [one] उससे पहले का एक दिन अभी भी आपके जर्नल में है। उस दिन के संबंध अभी नहीं बने हैं।
+   *[other] उससे पहले के { $earlier_days } दिन अभी भी आपके जर्नल में हैं। उन दिनों के संबंध अभी नहीं बने हैं।
+    }
 
 journal.window.home.connections.mentions.count = { $quantity ->
     [one] आपके जर्नल में 1 नाम का ज़िक्र
@@ -1745,8 +1746,8 @@ journal.window.home.health.not.yet.active.headline = solstone ऐप आपक�
 
 journal.window.home.health.quiet.devices =
     { $quantity ->
-        [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
-       *[other] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
+    [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
+   *[other] { $count } डिवाइसों ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
     }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
@@ -1791,10 +1792,11 @@ journal.window.home.health.unavailable.headline = अभी आपके डि�
 
 journal.window.home.health.unnamed.idle.issue = हाल में आपके एक डिवाइस पर solstone ऐप ने आपके जर्नल में कुछ नहीं जोड़ा है।
 
-journal.window.home.health.upload.devices = { $quantity ->
+journal.window.home.health.upload.devices =
+    { $quantity ->
     [one] आपका जर्नल { $devices } से अपलोड स्वीकार नहीं कर सका।
-   *[other] आपका जर्नल { $count } डिवाइस से अपलोड स्वीकार नहीं कर सका: { $devices }।
-}
+   *[other] आपका जर्नल { $count } डिवाइसों से अपलोड स्वीकार नहीं कर सका: { $devices }।
+    }
 
 journal.window.home.held.activity.safety.check = सुरक्षा जाँच के लिए गतिविधियों की प्रोसेसिंग रोककर रखी गई है।
 
@@ -1855,7 +1857,7 @@ journal.window.home.integrity.issue.search = खोज का अपडेट �
 
 journal.window.home.integrity.issue.search.check.overdue = खोज की रोज़ की जाँच हाल में पूरी नहीं हुई है।
 
-journal.window.home.integrity.issue.search.edges.failed = खोज के लिए जुड़ावों का अपडेट पूरा नहीं हो सका।
+journal.window.home.integrity.issue.search.edges.failed = खोज के लिए संबंधों का अपडेट पूरा नहीं हो सका।
 
 journal.window.home.integrity.issue.search.newer.generation = खोज अपडेट करने के लिए जर्नल का नया वर्शन चाहिए।
 
@@ -1872,7 +1874,7 @@ journal.window.home.integrity.not.checked.yet = डेटा की अखंड
 
 journal.window.home.integrity.unavailable = डेटा की अखंडता की सबसे हाल की जाँच पढ़ी नहीं जा सकी।
 
-journal.window.home.link.label.all.connections = सभी जुड़ाव →
+journal.window.home.link.label.all.connections = सभी संबंध →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = विश्लेषण पेज पर रद्द करें →
 
@@ -1911,15 +1913,17 @@ journal.window.home.narrative.updated.timestamp = { $updated_at } पर अप�
 
 journal.window.home.needs.device.one = { $name }{ $slot1 }से आपके जर्नल का कनेक्शन नहीं बन रहा।
 
-journal.window.home.needs.devices.named = { $quantity ->
+journal.window.home.needs.devices.named =
+    { $quantity ->
     [one] { $count } डिवाइस से आपके जर्नल का कनेक्शन नहीं बन रहा: { $names }।
-   *[other] { $count } डिवाइस से आपके जर्नल का कनेक्शन नहीं बन रहा: { $names }।
-}
+   *[other] { $count } डिवाइसों से आपके जर्नल का कनेक्शन नहीं बन रहा: { $names }।
+    }
 
-journal.window.home.needs.devices.unnamed = { $quantity ->
+journal.window.home.needs.devices.unnamed =
+    { $quantity ->
     [one] { $count } डिवाइस से आपके जर्नल का कनेक्शन नहीं बन रहा।
-   *[other] { $count } डिवाइस से आपके जर्नल का कनेक्शन नहीं बन रहा।
-}
+   *[other] { $count } डिवाइसों से आपके जर्नल का कनेक्शन नहीं बन रहा।
+    }
 
 journal.window.home.needs.devices.unnamed.count = { $quantity ->
     [one] बिना नाम वाले डिवाइस: { $count }
@@ -2468,9 +2472,9 @@ journal.window.home.visible.text.choose.another.way.when.you.re = तैया�
 
 journal.window.home.visible.text.connect.an.agent = एजेंट कनेक्ट करें
 
-journal.window.home.visible.text.connections.are.unavailable.right.now = जुड़ाव अभी उपलब्ध नहीं हैं।
+journal.window.home.visible.text.connections.are.unavailable.right.now = संबंध अभी उपलब्ध नहीं हैं।
 
-journal.window.home.visible.text.connections.found.in.your.journal = आपके जर्नल में मिले जुड़ाव
+journal.window.home.visible.text.connections.found.in.your.journal = आपके जर्नल में मिले संबंध
 
 journal.window.home.visible.text.couldn.t.be.written.out = लिखा नहीं जा सका।
 
@@ -2494,9 +2498,9 @@ journal.window.home.visible.text.loading.your.week = आपका हफ़्�
 
 journal.window.home.visible.text.next = आगे
 
-journal.window.home.visible.text.no.direct.connections.yet = अभी कोई सीधा जुड़ाव नहीं है।
+journal.window.home.visible.text.no.direct.connections.yet = अभी कोई सीधा संबंध नहीं है।
 
-journal.window.home.visible.text.no.named.connections.yet = अभी किसी जुड़ाव का नाम नहीं है।
+journal.window.home.visible.text.no.named.connections.yet = अभी किसी संबंध का नाम नहीं है।
 
 journal.window.home.visible.text.no.recent.activity.yet.today = आज अभी कोई हाल की गतिविधि नहीं है।
 
@@ -3619,17 +3623,17 @@ journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
    *[other] आपने जो बातें सिखाईं: { $count }
 }
 
-journal.window.shared.gate.drawer.median.length = मध्यिका लंबाई
+journal.window.shared.gate.drawer.median.length = माध्यिका लंबाई
 
 journal.window.shared.gate.drawer.open.label = अभी तक क्यों नहीं?
 
-journal.window.shared.gate.drawer.statement.median.required.seconds = कही गई बातों की मध्यिका अवधि { $observed } सेकंड है, { $minimum } सेकंड चाहिए
+journal.window.shared.gate.drawer.statement.median.required.seconds = कही गई बातों की माध्यिका अवधि { $observed } सेकंड है, { $minimum } सेकंड चाहिए
 
-journal.window.shared.gate.drawer.statement.median.seconds = कही गई बातों की मध्यिका अवधि { $observed } सेकंड
+journal.window.shared.gate.drawer.statement.median.seconds = कही गई बातों की माध्यिका अवधि { $observed } सेकंड
 
-journal.window.shared.gate.drawer.statement.median.unavailable = कही गई बातों की मध्यिका अवधि उपलब्ध नहीं
+journal.window.shared.gate.drawer.statement.median.unavailable = कही गई बातों की माध्यिका अवधि उपलब्ध नहीं
 
-journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = कही गई बातों की मध्यिका अवधि उपलब्ध नहीं, { $minimum } सेकंड चाहिए
+journal.window.shared.gate.drawer.statement.median.unavailable.required.seconds = कही गई बातों की माध्यिका अवधि उपलब्ध नहीं, { $minimum } सेकंड चाहिए
 
 journal.window.shared.gate.drawer.statements.observed.and.required.count = { $quantity ->
     [one] अब तक { $observed } लंबी बात, ज़रूरत { $minimum_quantity ->
@@ -4182,7 +4186,7 @@ journal.window.view.experiences.date.count = { $quantity ->
    *[other] { $count } अनुभव
 }
 
-journal.window.view.experiences.description = आपकी गतिविधियों से समूहों में रखे गए ख़ास वाकये और पल
+journal.window.view.experiences.description = आपकी गतिविधियों से समूहों में रखे गए खास वाकये और पल
 
 journal.window.view.experiences.label = अनुभव
 
@@ -4247,7 +4251,7 @@ journal.window.view.settings.description = आपकी प्रोफ़ाइ
 
 journal.window.view.settings.label = सेटिंग्स
 
-journal.window.view.sources.description = आपके डिवाइसों ने आपके जर्नल में आख़िरी बार कब कुछ जोड़ा।
+journal.window.view.sources.description = आपके डिवाइसों ने आपके जर्नल में आखिरी बार कब कुछ जोड़ा।
 
 journal.window.view.sources.label = डेटा स्रोत
 

@@ -44,11 +44,11 @@ journal.mac.devices.link.expired.title = लिंक की समय सीम
 
 journal.mac.devices.loading = डिवाइस लोड हो रहे हैं…
 
-journal.mac.devices.model.last.seen = आख़िरी बार { $time } दिखा
+journal.mac.devices.model.last.seen = आखिरी बार { $time } दिखा
 
-journal.mac.devices.model.last.seen.just.now = आख़िरी बार अभी दिखा
+journal.mac.devices.model.last.seen.just.now = आखिरी बार अभी दिखा
 
-journal.mac.devices.model.last.seen.unknown = आख़िरी बार कब दिखा, पता नहीं
+journal.mac.devices.model.last.seen.unknown = आखिरी बार कब दिखा, पता नहीं
 
 journal.mac.devices.model.never.connected = कभी कनेक्ट नहीं हुआ
 

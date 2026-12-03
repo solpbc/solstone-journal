@@ -747,9 +747,10 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
     *[other] बाकी अब यहाँ सूची में नहीं हैं।
     }
 
-journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
-    [one] बाकी एक पूरी तरह नहीं मिटाई गई। उसे नीचे या ट्रैश में ढूँढें।
-    *[other] बाकी पूरी तरह नहीं मिटाई गईं। उन्हें नीचे या ट्रैश में ढूँढें।
+journal.window.entities.delete.partial.items.not.erased =
+    { $remaining_quantity ->
+    [one] बाकी एक नहीं मिटाई गई। उसे नीचे या ट्रैश में ढूँढें।
+    *[other] बाकी नहीं मिटाई गईं। उन्हें नीचे या ट्रैश में ढूँढें।
     }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
@@ -845,7 +846,7 @@ journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.ri
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = अभी किसी और काम से इसमें बदलाव हो रहा है, इसलिए इसे दूसरी जगह नहीं भेजा गया। एक मिनट बाद फिर कोशिश करें।
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = अभी किसी और काम से इसमें बदलाव हो रहा है, इसलिए इसे पूरी तरह नहीं मिटाया गया। एक मिनट बाद फिर कोशिश करें।
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = अभी किसी और काम से इसमें बदलाव हो रहा है, इसलिए इसे नहीं मिटाया गया। एक मिनट बाद फिर कोशिश करें।
 
 journal.window.entities.entity.delete.copy.button.delete = मिटाएँ
 
@@ -875,7 +876,7 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ट्�
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = ट्रैश खोलें
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = इसे पूरी तरह नहीं मिटाया गया। फिर कोशिश करें।
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = इसे नहीं मिटाया गया। फिर कोशिश करें।
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = इसे ट्रैश में नहीं भेजा गया। फिर कोशिश करें।
 
@@ -895,11 +896,11 @@ journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.no
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका। कुछ भी दूसरी जगह नहीं गया।
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका। कुछ भी पूरी तरह नहीं मिटा।
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका। कुछ भी नहीं मिटा।
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका, इसलिए यह दूसरी जगह नहीं गया।
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका, इसलिए यह पूरी तरह नहीं मिटा।
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका, इसलिए यह नहीं मिटा।
 
 journal.window.entities.entity.delete.copy.recover.recover = वापस लाएँ
 
@@ -909,11 +910,11 @@ journal.window.entities.entity.delete.copy.select.all.select.all = सभी च
 
 journal.window.entities.entity.delete.copy.select.select = चुनें
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ पूरी तरह नहीं मिटेंगी। उनमें इनका ज़िक्र अब भी हो सकता है।
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ नहीं मिटेंगी। उनमें इनका ज़िक्र अब भी हो सकता है।
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ वहीं रहेंगी। उनमें इनका ज़िक्र अब भी हो सकता है।
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ पूरी तरह नहीं मिटेंगी। उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ नहीं मिटेंगी। उनमें इसका ज़िक्र अब भी हो सकता है।
 
 journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ वहीं रहेंगी। उनमें इसका ज़िक्र अब भी हो सकता है।
 
@@ -1398,7 +1399,7 @@ journal.window.entities.response.candidate.status.accept = इस स्थि�
 
 journal.window.entities.response.candidate.status.dismiss = इस स्थिति में सुझाव खारिज नहीं कर सकते:{ $slot1 }{ $status }
 
-journal.window.entities.response.candidate.status.preview = इस स्थिति में सुझाव की झलक नहीं देख सकते:{ $slot1 }{ $status }
+journal.window.entities.response.candidate.status.preview = इस स्थिति में सुझाव का प्रीव्यू नहीं देख सकते:{ $slot1 }{ $status }
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = आपके जर्नल में मेल की अस्पष्टता के रिकॉर्ड पढ़े नहीं जा सके
 
@@ -1568,7 +1569,7 @@ journal.window.entities.response.detail.merge.candidate.record.failed = मि�
 
 journal.window.entities.response.detail.merge.commit.failed = मिलाने का बदलाव सहेजा नहीं जा सका
 
-journal.window.entities.response.detail.merge.preview.failed = मिलाने की झलक नहीं बन सकी
+journal.window.entities.response.detail.merge.preview.failed = मिलाने का प्रीव्यू नहीं बन सका
 
 journal.window.entities.response.detail.missing.name.key = { $slot1 } मौजूद नहीं है
 
@@ -2672,7 +2673,7 @@ journal.window.facets.curation.response.candidate.dismiss.status = इस स्
 
 journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" को अपना नाम रखे बिना पहले ही "{ $kept }" में मिला दिया गया है। पहचानी गई इकाइयों वाले पेज पर "{ $name }" को "{ $kept }" के दूसरे नामों में जोड़ें, फिर से स्वीकार करें।
 
-journal.window.facets.curation.response.candidate.preview.status = इस स्थिति में सुझाव की झलक नहीं देख सकते:{ $slot1 }{ $status }
+journal.window.facets.curation.response.candidate.preview.status = इस स्थिति में सुझाव का प्रीव्यू नहीं देख सकते:{ $slot1 }{ $status }
 
 journal.window.facets.curation.response.copy.action.failed = वह काम पूरा नहीं हुआ। फिर कोशिश करें।
 

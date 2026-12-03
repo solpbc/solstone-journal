@@ -50,7 +50,7 @@ journal.cli.backup.config.teardown.recovery.read = बैकअप हटान�
 
 journal.cli.backup.config.teardown.recovery.write = बैकअप हटाने से जुड़ा रिकवरी रिकॉर्ड सहेजा नहीं जा सका।
 
-journal.cli.backup.config.unsupported.backend = बैकअप के इस स्टोरेज प्रकार का समर्थन नहीं है।
+journal.cli.backup.config.unsupported.backend = बैकअप का यह स्टोरेज प्रकार समर्थित नहीं है।
 
 journal.cli.backup.destination.backend.prefix = रिपॉज़िटरी { $backend }: से शुरू होनी चाहिए (जैसे { $example })।
 
@@ -204,7 +204,7 @@ journal.cli.backup.payload.recovery.key = { $key_field } मौजूद नह�
 
 journal.cli.backup.payload.repository = रिपॉज़िटरी मौजूद नहीं है।
 
-journal.cli.backup.payload.unsupported = इस स्टोरेज प्रकार का समर्थन नहीं है।
+journal.cli.backup.payload.unsupported = यह स्टोरेज प्रकार समर्थित नहीं है।
 
 journal.cli.backup.prune.complete = रखने की नीति के अनुसार पुराने बैकअप हटाने का काम पूरा हुआ।
 
@@ -794,7 +794,7 @@ journal.cli.importer.audio.processing.stalled = इंपोर्टर ने 
 
 journal.cli.importer.audio.runtime.failed = ऑडियो इंपोर्ट के रनटाइम में त्रुटि: { $error }
 
-journal.cli.importer.backends.header = सिंक का समर्थन करने वाले बैकएंड:
+journal.cli.importer.backends.header = सिंक के लिए समर्थित बैकएंड:
 
 journal.cli.importer.body.apple.already.ran = यह इंपोर्ट पहले ही चल चुका है, इसलिए कोई डेटा नहीं लिया गया। Apple Health कार्ड से नया इंपोर्ट शुरू करें।
 
@@ -1455,7 +1455,7 @@ journal.cli.setup.clean.reason.manifest.preserved = जर्नल का म�
 
 journal.cli.setup.clean.reason.no.owned.path.known = इंस्टॉलेशन के स्वामित्व वाला कोई ज्ञात पाथ नहीं है
 
-journal.cli.setup.clean.reason.no.owned.path.platform = इस प्लैटफ़ॉर्म पर इंस्टॉलेशन के स्वामित्व वाला कोई पाथ नहीं है
+journal.cli.setup.clean.reason.no.owned.path.platform = इस प्लेटफ़ॉर्म पर इंस्टॉलेशन के स्वामित्व वाला कोई पाथ नहीं है
 
 journal.cli.setup.clean.reason.preserved.mark = बनाए रखा गया: { $mark }
 
@@ -1573,7 +1573,7 @@ journal.cli.setup.identity.uncertain.artifacts = फ़ाइल की बा�
 
 journal.cli.setup.identity.windows.path.odd = Windows पाथ में बाइट की संख्या विषम है
 
-journal.cli.setup.identity.windows.platform.mismatch = स्वामी का प्लैटफ़ॉर्म इस Windows बिल्ड से मेल नहीं खाता
+journal.cli.setup.identity.windows.platform.mismatch = स्वामी का प्लेटफ़ॉर्म इस Windows बिल्ड से मेल नहीं खाता
 
 journal.cli.setup.identity.wrapper.journal.unsafe = लागू जर्नल पाथ को प्रबंधित रैपर में सुरक्षित ढंग से दर्ज नहीं किया जा सकता
 
@@ -2348,7 +2348,7 @@ journal.cli.think.sense.worker.watchdog = वॉचडॉग या प्रो
 
 journal.cli.think.settle.save = गतिविधि की अंतिम स्थिति सहेजी नहीं गई: { $error }
 
-journal.cli.think.updated.capability = बाकी काम निपटाने की सुविधा इस प्लैटफ़ॉर्म पर उपलब्ध नहीं है
+journal.cli.think.updated.capability = बाकी काम निपटाने की सुविधा इस प्लेटफ़ॉर्म पर उपलब्ध नहीं है
 
 journal.cli.think.updated.conflict = { $updated_flag } को { $options } के साथ नहीं चला सकते
 
@@ -2525,7 +2525,7 @@ journal.cli.transcribe.error.audio.wav.size = { $samples ->
 
 journal.cli.transcribe.error.backend.memory = कोई उपयोग योग्य { $code_stt } बैकएंड नहीं है (उपलब्ध मेमोरी: { $available }, स्थानीय न्यूनतम: { $floor })
 
-journal.cli.transcribe.error.backend.platform = इस होस्ट प्लैटफ़ॉर्म पर { $code_stt } बैकएंड उपलब्ध नहीं है: { $backend }
+journal.cli.transcribe.error.backend.platform = इस होस्ट प्लेटफ़ॉर्म पर { $code_stt } बैकएंड उपलब्ध नहीं है: { $backend }
 
 journal.cli.transcribe.error.cancelled = प्रकाशित करने से पहले एम्बेडेड रनटाइम में बोली को टेक्स्ट में बदलने का काम रद्द हुआ
 
@@ -3051,7 +3051,7 @@ journal.cli.transcribe.installation.capability.mismatch = इंस्टॉल�
 
 journal.cli.transcribe.installation.coded = { $code }: { $detail }
 
-journal.cli.transcribe.installation.fd.platform = { $fd }: यह प्लैटफ़ॉर्म समर्थित नहीं है
+journal.cli.transcribe.installation.fd.platform = { $fd }: यह प्लेटफ़ॉर्म समर्थित नहीं है
 
 journal.cli.transcribe.installation.grant.kind = इंस्टॉलेशन पीढ़ी की अनुमति का अनपेक्षित प्रकार
 
@@ -3117,7 +3117,7 @@ journal.cli.transcribe.sound.helper.unresolved = ced का सहायक प�
 
 journal.cli.transcribe.sound.helper.windows = CED को Windows होस्ट से कॉल करना होगा
 
-journal.cli.transcribe.sound.package.platform = CED प्लैटफ़ॉर्म { $os }/{ $arch } समर्थित नहीं है
+journal.cli.transcribe.sound.package.platform = CED प्लेटफ़ॉर्म { $os }/{ $arch } समर्थित नहीं है
 
 journal.cli.transcribe.sound.package.windows.runtime = Windows के CED पैकेज के सत्यापन के लिए Windows रनटाइम चाहिए
 
@@ -3171,7 +3171,7 @@ journal.cli.transcribe.stage.output.parent = बातचीत के टेक
 
 journal.cli.transcribe.stage.owner.deleted.unrecorded = सिर्फ़ आपकी आवाज़ रखने की प्रक्रिया ने मूल फ़ाइल मिटा दी, लेकिन मिटाने का इवेंट दर्ज नहीं हुआ
 
-journal.cli.transcribe.stage.owner.helper.outdated = वक्ता विश्लेषण सहायक इतना पुराना है कि उसमें ओवरलैप रेंज या बोलने की बारियों का समर्थन नहीं है
+journal.cli.transcribe.stage.owner.helper.outdated = वक्ता विश्लेषण सहायक इतना पुराना है कि उसमें ओवरलैप रेंज या बोलने की बारियों की सुविधा नहीं है
 
 journal.cli.transcribe.stage.owner.not.deleted = सिर्फ़ आपकी आवाज़ रखने की प्रक्रिया में मूल फ़ाइल अभी नहीं मिटाई गई: { $outcome }
 
