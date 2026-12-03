@@ -3409,7 +3409,7 @@ journal.window.shared.console.snapshot.message.count = { $quantity ->
 }
 
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
-    [one] { $hours } घंटे { $minutes_quantity ->
+    [one] { $hours } घंटा { $minutes_quantity ->
         [one] { $minutes } मिनट
        *[other] { $minutes } मिनट
     }
@@ -3420,7 +3420,7 @@ journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity -
 }
 
 journal.window.shared.date.format.duration.hour.count = { $quantity ->
-    [one] { $hours } घंटे
+    [one] { $hours } घंटा
    *[other] { $hours } घंटे
 }
 
@@ -3561,7 +3561,7 @@ journal.window.shared.date.nav.visible.text.today = आज
 
 journal.window.shared.date.nav.visible.text.try.again = फिर कोशिश करें
 
-journal.window.shared.date.nav.week.current = इस हफ़्ते
+journal.window.shared.date.nav.week.current = यह हफ़्ता
 
 journal.window.shared.date.nav.week.headline.month.day = { $day }{ $slot1 }{ $month }{ $slot2 }का हफ़्ता
 
@@ -3581,7 +3581,7 @@ journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $
 
 journal.window.shared.day.grid.range.anchor = { $start_day }{ $slot1 }से शुरू हुई सीमा यहाँ पूरी होगी
 
-journal.window.shared.day.grid.range.cleared = समय सीमा हटा दी गई
+journal.window.shared.day.grid.range.cleared = सीमा हटा दी गई
 
 journal.window.shared.day.grid.range.start = सीमा { $start_day }{ $slot1 }से शुरू होती है। आखिरी दिन चुनें।
 
@@ -3979,7 +3979,7 @@ journal.window.shared.websocket.label.a.device.hasn.t.added.recently = हाल
 
 journal.window.shared.websocket.label.a.device.needs.attention = एक डिवाइस पर ध्यान देने की ज़रूरत है
 
-journal.window.shared.websocket.label.attention = ध्यान दें
+journal.window.shared.websocket.label.attention = ध्यान देने की ज़रूरत
 
 journal.window.shared.websocket.label.can.t.confirm = पुष्टि नहीं हो सकी
 
@@ -4037,7 +4037,7 @@ journal.window.shell.guard.authorization.revoked.detail = जोड़ी वा
 
 journal.window.shell.guard.authorization.unavailable.detail = जोड़ी वाले डिवाइस के लिए पहुँच की अनुमति उपलब्ध नहीं
 
-journal.window.shell.guard.authorization.unavailable.mac = आपका जर्नल यह जाँच नहीं सका कि किन डिवाइस की उससे जोड़ी बनी है। अगर यह बार-बार हो, तो जिस Mac पर आपका जर्नल चलता है, वहाँ जर्नल ऐप के Journal मेनू से व्यवस्थापक का टर्मिनल खोलें और `{ $slot1 }` चलाएँ।
+journal.window.shell.guard.authorization.unavailable.mac = आपका जर्नल यह जाँच नहीं सका कि किन डिवाइस की उससे जोड़ी बनी है। अगर यह बार-बार हो, तो जिस Mac पर आपका जर्नल चलता है, वहाँ जर्नल ऐप के Journal मेनू से एडमिन टर्मिनल खोलें और `{ $slot1 }` चलाएँ।
 
 journal.window.shell.guard.authorization.unavailable.other = आपका जर्नल यह जाँच नहीं सका कि किन डिवाइस की उससे जोड़ी बनी है। अगर यह बार-बार हो, तो जिस कंप्यूटर पर आपका जर्नल चलता है, वहाँ `{ $slot1 }` चलाएँ।
 
