@@ -252,7 +252,7 @@ journal.mac.runtime.journal.child.breaker.tripped = ဂျာနယ်သည် 
 
 journal.mac.runtime.journal.child.containment.unresolved = ဂျာနယ် ရပ်သွားသည်။ ၎င်း၏ ပရိုဆက်စ်အားလုံး ပိတ်သွားကြောင်း အတည်ပြုမရပါ။
 
-journal.mac.runtime.journal.drive.cannot.run = ဤဒရိုက်ဗ်က ဂျာနယ် လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များကို သိမ်းမပေးနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac သုံးဖော်မတ်ဖြင့် ပြင်ထားသည့် ဒရိုက်ဗ်ကို သုံးပါ။
+journal.mac.runtime.journal.drive.cannot.run = ဤဒရိုက်ဗ်သည် ဂျာနယ်လိုအပ်သည့်ပုံစံဖြင့် ဖိုင်များ မသိမ်းနိုင်သဖြင့် ဂျာနယ်ကို ဤဒရိုက်ဗ်တွင် လည်ပတ်မရပါ။ ဂျာနယ်အတွက် mac ဖော်မတ် ဒရိုက်ဗ်ကို သုံးပါ။
 
 journal.mac.runtime.journal.materialize.failed = ဂျာနယ် လည်ပတ်ပတ်ဝန်းကျင်ကို ပြင်ဆင်မရပါ။
 

@@ -218,13 +218,13 @@ journal.windows.network.failed = သင့်ကွန်ရက်ပေါ်�
 
 journal.windows.network.not.reachable = စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။
 
-journal.windows.network.open = ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်ထားသည်
+journal.windows.network.open = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်ထားသည်
 
-journal.windows.network.open.agents = "သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ" ကို ဖွင့်ထားစဉ် ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ် ဖွင့်ထားမည်။
+journal.windows.network.open.agents = "သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ" ဖွင့်ထားစဉ် ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဆက်ဖွင့်ထားမည်။
 
 journal.windows.network.open.agents.windows = "သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ" ကို ဖွင့်ထားစဉ် ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ် ဖွင့်ထားမည်။ windows က မမေးခဲ့ဘဲ စက်က ဂျာနယ်ကို ချိတ်ဆက်မရသေးလျှင် windows တွင် ယခင်က ရွေးထားသည့်အရာက journal ကို ပိတ်ဆို့ထားနိုင်သည်။ စီမံခန့်ခွဲသူက Windows Security ထဲရှိ Firewall & network protection › Allow an app through firewall တွင် ခွင့်ပြုနိုင်သည်။
 
-journal.windows.network.open.cta = ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်
+journal.windows.network.open.cta = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်
 
 journal.windows.network.open.direct = ကွန်ရက်တူပေါ်ရှိ စက်များက ဂျာနယ်နှင့် တိုက်ရိုက် တွဲချိတ်နိုင်သည်။
 
@@ -494,6 +494,6 @@ journal.windows.updates.up.to.date = ဂျာနယ်သည် နောက်
 
 journal.windows.updates.week = အပတ်တိုင်း
 
-journal.windows.what.happened = ဖြစ်ပျက်ခဲ့သည့်အရာ
+journal.windows.what.happened = ဖြစ်ခဲ့သည့်အရာ
 
 journal.windows.your.devices = သင့်စက်များ
