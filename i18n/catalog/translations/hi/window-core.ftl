@@ -1171,7 +1171,7 @@ journal.window.content.action.heading = ### { $actor } की कार्रव
 
 journal.window.content.action.parameters = **पैरामीटर:**
 
-journal.window.content.action.source = **डेटा स्रोत:** { $source }
+journal.window.content.action.source = **स्रोत:** { $source }
 
 journal.window.content.action.talent = **प्रोसेसिंग का काम:** [{ $id }](/app/thinking/#runs/run/{ $id })
 
@@ -1197,7 +1197,7 @@ journal.window.content.activity.field.time = - समय: { $value }
 
 journal.window.content.activity.hidden = - छिपा है: हाँ
 
-journal.window.content.activity.omitted = इस गतिविधि के साथ सहेजी गई सारी जानकारी इस प्रविष्टि में नहीं समा सकी। पूरा गतिविधि रिकॉर्ड यह सब रखता है।
+journal.window.content.activity.omitted = इस गतिविधि के साथ सहेजी गई सारी जानकारी इस प्रविष्टि में नहीं समा सकी। पूरे गतिविधि रिकॉर्ड में यह सब मौजूद है।
 
 journal.window.content.activity.role.attendee = - उपस्थित लोग: { $names }
 
@@ -1351,7 +1351,7 @@ journal.window.content.event.heading.planned = ### तय { $kind }: { $title }
 
 journal.window.content.event.participants.occurred = **भाग लेने वाले:** { $names }
 
-journal.window.content.event.participants.planned = **भाग लेने की उम्मीद:** { $names }
+journal.window.content.event.participants.planned = **अपेक्षित प्रतिभागी:** { $names }
 
 journal.window.content.event.time.occurred = **होने का समय:** { $start }
 
@@ -1540,11 +1540,11 @@ journal.window.home.activity.source.computer.named = आपके कंप्�
 
 journal.window.home.activity.source.ipad = आपके ipad से
 
-journal.window.home.activity.source.ipad.named = आपके iPad ({ $device }) से
+journal.window.home.activity.source.ipad.named = आपके ipad ({ $device }) से
 
 journal.window.home.activity.source.iphone = आपके iphone से
 
-journal.window.home.activity.source.iphone.named = आपके iPhone ({ $device }) से
+journal.window.home.activity.source.iphone.named = आपके iphone ({ $device }) से
 
 journal.window.home.activity.source.mac = आपके Mac से
 
@@ -1573,8 +1573,8 @@ journal.window.home.activity.source.watch.named = आपकी घड़ी ({ $
 journal.window.home.activity.title.fallback = बिना शीर्षक की गतिविधि
 
 journal.window.home.attention.agent.errors.count = { $quantity ->
-    [one] आज एजेंट की त्रुटियाँ: { $count }। पूछें कि क्या हुआ
-   *[other] आज एजेंट की त्रुटियाँ: { $count }। पूछें कि क्या हुआ
+    [one] आज एजेंट की { $count } त्रुटि। पूछें कि क्या हुआ
+   *[other] आज एजेंट की { $count } त्रुटियाँ। पूछें कि क्या हुआ
 }
 
 journal.window.home.attention.heading = आपकी कार्रवाई का इंतज़ार
@@ -1602,26 +1602,26 @@ journal.window.home.body.activity.line = { $arrangement ->
     [start-no-distance-no-source-part-removed] { $activity }, { $started_at } से। कुछ हिस्सा हटाया गया।
     [start-no-distance-logged-intact] { $activity }, { $started_at } से। आपने दर्ज किया।
     [start-no-distance-logged-part-removed] { $activity }, { $started_at } से। आपने दर्ज किया। कुछ हिस्सा हटाया गया।
-    [start-no-distance-recorded-intact] { $activity }, { $started_at } से। डेटा स्रोत: { $source_names }।
-    [start-no-distance-recorded-part-removed] { $activity }, { $started_at } से। डेटा स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
+    [start-no-distance-recorded-intact] { $activity }, { $started_at } से। स्रोत: { $source_names }।
+    [start-no-distance-recorded-part-removed] { $activity }, { $started_at } से। स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
     [start-distance-no-source-intact] { $activity }, { $started_at } से, { $distance }।
     [start-distance-no-source-part-removed] { $activity }, { $started_at } से, { $distance }। कुछ हिस्सा हटाया गया।
     [start-distance-logged-intact] { $activity }, { $started_at } से, { $distance }। आपने दर्ज किया।
     [start-distance-logged-part-removed] { $activity }, { $started_at } से, { $distance }। आपने दर्ज किया। कुछ हिस्सा हटाया गया।
-    [start-distance-recorded-intact] { $activity }, { $started_at } से, { $distance }। डेटा स्रोत: { $source_names }।
-    [start-distance-recorded-part-removed] { $activity }, { $started_at } से, { $distance }। डेटा स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
+    [start-distance-recorded-intact] { $activity }, { $started_at } से, { $distance }। स्रोत: { $source_names }।
+    [start-distance-recorded-part-removed] { $activity }, { $started_at } से, { $distance }। स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
     [range-no-distance-no-source-intact] { $activity }, { $started_at } से { $ended_at } तक।
     [range-no-distance-no-source-part-removed] { $activity }, { $started_at } से { $ended_at } तक। कुछ हिस्सा हटाया गया।
     [range-no-distance-logged-intact] { $activity }, { $started_at } से { $ended_at } तक। आपने दर्ज किया।
     [range-no-distance-logged-part-removed] { $activity }, { $started_at } से { $ended_at } तक। आपने दर्ज किया। कुछ हिस्सा हटाया गया।
-    [range-no-distance-recorded-intact] { $activity }, { $started_at } से { $ended_at } तक। डेटा स्रोत: { $source_names }।
-    [range-no-distance-recorded-part-removed] { $activity }, { $started_at } से { $ended_at } तक। डेटा स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
+    [range-no-distance-recorded-intact] { $activity }, { $started_at } से { $ended_at } तक। स्रोत: { $source_names }।
+    [range-no-distance-recorded-part-removed] { $activity }, { $started_at } से { $ended_at } तक। स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
     [range-distance-no-source-intact] { $activity }, { $started_at } से { $ended_at } तक, { $distance }।
     [range-distance-no-source-part-removed] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। कुछ हिस्सा हटाया गया।
     [range-distance-logged-intact] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। आपने दर्ज किया।
     [range-distance-logged-part-removed] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। आपने दर्ज किया। कुछ हिस्सा हटाया गया।
-    [range-distance-recorded-intact] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। डेटा स्रोत: { $source_names }।
-    [range-distance-recorded-part-removed] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। डेटा स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
+    [range-distance-recorded-intact] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। स्रोत: { $source_names }।
+    [range-distance-recorded-part-removed] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
 }
 
 journal.window.home.body.sources.and = { $start }{ $slot1 }और{ $slot2 }{ $last }
@@ -1666,7 +1666,7 @@ journal.window.home.connections.moments.count = { $quantity ->
     }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
-    [one] 1 पल · हाल में { $day }
+    [one] 1 पल · सबसे हाल में { $day }
    *[other] { $count } पल · सबसे हाल में { $day }
 }
 
@@ -1905,7 +1905,7 @@ journal.window.home.narrative.coverage.clock = यह प्रोसेसि�
 
 journal.window.home.narrative.coverage.overlap = प्रविष्टियों में एक ही समय का कुछ हिस्सा आ सकता है। यह पूरे दिन का सार नहीं है।
 
-journal.window.home.narrative.coverage.started = प्रोसेसिंग की समय सीमा { $start_time } से शुरू होती है।
+journal.window.home.narrative.coverage.started = प्रोसेसिंग की अवधि { $start_time } से शुरू होती है।
 
 journal.window.home.narrative.updated.timestamp = { $updated_at } पर अपडेट हुआ
 
@@ -1945,7 +1945,7 @@ journal.window.home.needs.voice.unusable = मौजूदा सामग्र
 journal.window.home.night.briefing.not.written = बीते कल का सार नहीं लिखा गया।
 
 journal.window.home.night.gap.additional = { $quantity ->
-    [one] …और { $count } रन पूरे नहीं हुए।
+    [one] …और { $count } रन पूरा नहीं हुआ।
    *[other] …और { $count } रन पूरे नहीं हुए।
 }
 
