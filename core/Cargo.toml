@@ -366,9 +366,8 @@ minisign = "0.9.1"
 # PORTING.md native-dependency proof does not apply. Package MSRV 1.63 is below
 # the workspace rust-version 1.95. MIT.
 crossterm = { version = "=0.29.0", default-features = false, features = ["events", "windows"] }
-# Pure-Rust SSH client for BYO remote port forwarding. Exact pin to prevent
-# unreviewed protocol changes. `ring` provides Ed25519 key exchange, signing,
-# and symmetric ciphers without pulling aws-lc-* or rsa. Default features
+# SSH client for BYO remote port forwarding. Exact pin to prevent unreviewed
+# protocol changes. russh uses its ring backend. Its default features
 # (flate2, aws-lc-rs, rsa) stay off. Package MSRV 1.89 is below workspace
 # rust-version 1.95. Apache-2.0 license is already allowed in deny.toml.
 # russh has no build script; ring 0.17.14 is already in the workspace graph.
