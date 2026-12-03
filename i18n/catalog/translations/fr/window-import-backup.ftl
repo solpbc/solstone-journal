@@ -184,7 +184,7 @@ journal.window.backup.copy.action.labels.cleanup.blocked = impossible de confirm
 
 journal.window.backup.copy.action.labels.cleanup.checking = vérification de la disponibilité de la sauvegarde
 
-journal.window.backup.copy.action.labels.cleanup.contended = réessaie dans un instant.
+journal.window.backup.copy.action.labels.cleanup.contended = réessaie la vérification dans un instant.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = opérations de sauvegarde en attente
 

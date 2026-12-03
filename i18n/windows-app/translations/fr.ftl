@@ -154,7 +154,7 @@ journal.windows.error.step.save = impossible d’enregistrer cette étape. rées
 
 journal.windows.error.terminal.open = impossible d’ouvrir un terminal : { $error }
 
-journal.windows.error.thinking.choice = mode de réflexion inconnu
+journal.windows.error.thinking.choice = choix de réflexion inconnu
 
 journal.windows.error.thinking.unavailable = la réflexion locale est indisponible sur cet appareil
 
@@ -260,13 +260,13 @@ journal.windows.paired.heading.unnamed = un nouvel appareil peut maintenant join
 
 journal.windows.paired.note = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. tu ne l’as pas associé ?
 
-journal.windows.paired.note.anywhere = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. il peut accéder à ton journal de n’importe où. tu ne l’as pas associé ?
+journal.windows.paired.note.anywhere = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. il peut joindre ton journal de n’importe où. tu ne l’as pas associé ?
 
 journal.windows.paired.note.this.pc = si l’app solstone te le demande, vérifie qu’elle affiche la même marque, puis réponds dans l’app. tu ne l’as pas associée ?
 
 journal.windows.paired.remove.failed = impossible de dissocier cet appareil. réessaie ou retire-le dans la section appareils.
 
-journal.windows.paired.removed = appareil dissocié. il ne peut plus accéder à ton journal tant qu’il n’est pas de nouveau associé.
+journal.windows.paired.removed = appareil dissocié. il ne peut plus joindre ton journal tant qu’il n’est pas de nouveau associé.
 
 journal.windows.paired.unpair = dissocier cet appareil
 

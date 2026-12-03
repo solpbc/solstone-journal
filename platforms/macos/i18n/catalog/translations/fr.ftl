@@ -72,11 +72,11 @@ journal.mac.devices.paired.heading.unnamed = un nouvel appareil peut maintenant 
 
 journal.mac.devices.paired.note = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. tu ne l’as pas associé ?
 
-journal.mac.devices.paired.note.anywhere = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. il peut accéder à ton journal de n’importe où. tu ne l’as pas associé ?
+journal.mac.devices.paired.note.anywhere = sur cet appareil, vérifie qu’il affiche la même marque, puis réponds-y. il peut joindre ton journal de n’importe où. tu ne l’as pas associé ?
 
 journal.mac.devices.paired.remove.failed = impossible de dissocier cet appareil. réessaie ou retire-le dans la section appareils.
 
-journal.mac.devices.paired.removed = appareil dissocié. il ne peut plus accéder à ton journal tant qu’il n’est pas de nouveau associé.
+journal.mac.devices.paired.removed = appareil dissocié. il ne peut plus joindre ton journal tant qu’il n’est pas de nouveau associé.
 
 journal.mac.devices.paired.unpair = dissocier cet appareil
 
@@ -254,7 +254,7 @@ journal.mac.runtime.journal.child.breaker.tripped = ton journal s’est arrêté
 
 journal.mac.runtime.journal.child.containment.unresolved = ton journal s’est arrêté et la fermeture de tous ses processus n’a pas pu être confirmée
 
-journal.mac.runtime.journal.drive.cannot.run = ton journal ne peut pas fonctionner sur ce disque, car il ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque formaté pour mac.
+journal.mac.runtime.journal.drive.cannot.run = ton journal ne peut pas fonctionner sur ce disque, car il ne permet pas d’enregistrer les fichiers comme ton journal en a besoin. utilise un disque au format mac.
 
 journal.mac.runtime.journal.materialize.failed = impossible de préparer l’environnement d’exécution du journal
 

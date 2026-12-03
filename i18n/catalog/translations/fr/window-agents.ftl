@@ -3030,7 +3030,7 @@ journal.window.thinking.copy.no.content.is.retained.no.human = aucun contenu n�
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = tu n’es pas sur l’ordinateur de ton journal ?
 
-journal.window.thinking.copy.not.ready = pas encore disponible
+journal.window.thinking.copy.not.ready = pas prêt
 
 journal.window.thinking.copy.not.thinking.yet = réflexion pas encore commencée
 
@@ -3530,7 +3530,7 @@ journal.window.thinking.notice.finish.local.setup.before.turning.on = termine la
 
 journal.window.thinking.notice.local.thinking.will.stay.in.your = la réflexion locale restera dans ton journal une fois le modèle prêt.
 
-journal.window.thinking.notice.try.checking.again.in.a.moment = réessaie dans un instant.
+journal.window.thinking.notice.try.checking.again.in.a.moment = réessaie la vérification dans un instant.
 
 journal.window.thinking.notice.you.re.pointed.at.your.own = ton propre point de terminaison est sélectionné. efface-le pour exécuter le modèle intégré
 
