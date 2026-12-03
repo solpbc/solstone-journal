@@ -1038,7 +1038,7 @@ journal.window.health.status.processing = စီမံလုပ်ဆောင�
 
 journal.window.health.status.queued.processing = စီမံလုပ်ဆောင်ရန် တန်းစီ စောင့်နေသည်
 
-journal.window.health.status.quiet = အသံ မကြားရပါ
+journal.window.health.status.quiet = ငြိမ်နေသည်
 
 journal.window.health.status.recent.days = မကြာသေးသည့်ရက်များ
 
@@ -1048,7 +1048,7 @@ journal.window.health.status.running.variant2 = လည်ပတ်နေသည�
 
 journal.window.health.status.screen.locked = မျက်နှာပြင် လော့ခ်ချထားသည်
 
-journal.window.health.status.search.updates = ရှာဖွေမှု မွမ်းမံချက်များ
+journal.window.health.status.search.updates = ရှာဖွေမှု အပ်ဒိတ်များ
 
 journal.window.health.status.segment = အပိုင်း
 
@@ -1058,7 +1058,7 @@ journal.window.health.status.setup.details = စီစဉ်သတ်မှတ�
 
 journal.window.health.status.starting = စတင်နေသည်…
 
-journal.window.health.status.today = ဒီနေ့
+journal.window.health.status.today = ယနေ့
 
 journal.window.health.status.transcribing.audio = အသံကို စာသားပြောင်းနေသည်…
 
@@ -1070,7 +1070,7 @@ journal.window.health.status.unknown = မသိရသေးပါ
 
 journal.window.health.status.unnamed = အမည်မရှိ
 
-journal.window.health.status.updating.older.days = အရင်ရက်များကို မွမ်းမံနေသည်
+journal.window.health.status.updating.older.days = ယခင်ရက်များကို အပ်ဒိတ်လုပ်နေသည်
 
 journal.window.health.status.uploads.rejected = ပေးပို့မှုများကို လက်မခံခဲ့ပါ
 
@@ -1170,7 +1170,7 @@ journal.window.health.visible.text.errors.today = ယနေ့ အမှား�
 
 journal.window.health.visible.text.everything.is.idle = လုပ်ဆောင်နေသည့် အလုပ် မရှိပါ
 
-journal.window.health.visible.text.finishing.older.recordings.and.day.updates = အရင် အပိုင်းများနှင့် ရက်အလိုက် မွမ်းမံချက်များကို အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို အရင်လုပ်မည်။
+journal.window.health.visible.text.finishing.older.recordings.and.day.updates = ယခင် အပိုင်းများနှင့် ရက်အလိုက် အပ်ဒိတ်များ အပြီးလုပ်ရန် ရွေးထားသည့် မော်ဒယ်ကို သုံးမည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
 journal.window.health.visible.text.health = စနစ်ကျန်းမာရေး
 
@@ -1184,7 +1184,7 @@ journal.window.health.visible.text.local.speech.recognition = စက်တွင
 
 journal.window.health.visible.text.log.file = လုပ်ဆောင်မှုမှတ်တမ်းဖိုင်
 
-journal.window.health.visible.text.log.updates.may.be.delayed = လုပ်ဆောင်မှုမှတ်တမ်း မွမ်းမံချက်များ နောက်ကျနိုင်သည်
+journal.window.health.visible.text.log.updates.may.be.delayed = လုပ်ဆောင်မှုမှတ်တမ်း အပ်ဒိတ်များ နောက်ကျနိုင်သည်
 
 journal.window.health.visible.text.no.matching.recent.errors.yet = မကြာသေးမီက ကိုက်ညီသည့် အမှား မရှိသေးပါ။
 
@@ -1196,7 +1196,7 @@ journal.window.health.visible.text.none.since.this.journal.started = ဤဂျ�
 
 journal.window.health.visible.text.ok = အိုကေ
 
-journal.window.health.visible.text.older.work.is.allowed.to.use = အရင်အလုပ်များအတွက် ရွေးထားသည့် မော်ဒယ်ကို သုံးခွင့်ပြုထားသည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို အရင်လုပ်မည်။
+journal.window.health.visible.text.older.work.is.allowed.to.use = ယခင်အလုပ်များအတွက် ရွေးထားသည့် မော်ဒယ်ကို သုံးခွင့်ပြုထားသည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။
 
 journal.window.health.visible.text.on.the.computer.running.your.journal = ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာပေါ်တွင်:
 
@@ -1262,7 +1262,7 @@ journal.window.health.visible.text.tasks.variant2 = အလုပ်များ
 
 journal.window.health.visible.text.technical.details = နည်းပညာ အသေးစိတ်
 
-journal.window.health.visible.text.terminal.sessions = တာမီနယ် အသုံးပြုချိန်များ
+journal.window.health.visible.text.terminal.sessions = တာမီနယ် ဆက်ရှင်များ
 
 journal.window.health.visible.text.the.journal.has.not.finished.checking = ဂျာနယ်က ၎င်း၏ အလုပ်ကို စစ်ဆေး၍ မပြီးသေးပါ။ တိုးတက်မှုကို ဤနေရာတွင် ကြည့်ရန် ဂျာနယ်ကို ဆက်လည်ပတ်ထားပါ။
 
@@ -1282,13 +1282,13 @@ journal.window.health.visible.text.unknown = မသိရသေးပါ
 
 journal.window.health.visible.text.unnamed.device = အမည်မရှိသည့် စက်
 
-journal.window.health.visible.text.updates.are.slow = မွမ်းမံချက်များ နှေးနေသည်
+journal.window.health.visible.text.updates.are.slow = အပ်ဒိတ်များ နှေးနေသည်
 
 journal.window.health.visible.text.view.logs = လုပ်ဆောင်မှုမှတ်တမ်းများကို ကြည့်
 
 journal.window.health.visible.text.waiting = စောင့်နေသည်…
 
-journal.window.health.visible.text.waiting.for.live.updates = လတ်တလော မွမ်းမံချက်များ စောင့်နေသည်
+journal.window.health.visible.text.waiting.for.live.updates = ချက်ချင်း အပ်ဒိတ်များ စောင့်နေသည်
 
 journal.window.health.visible.text.warning = သတိပေးချက်
 
@@ -1302,9 +1302,9 @@ journal.window.health.visible.text.your.devices = သင့်စက်မျာ
 
 journal.window.health.visible.text.your.request.is.saved = တောင်းဆိုချက်ကို သိမ်းထားသည်။
 
-journal.window.health.vitals.connection.quiet.since = လွန်ခဲ့သည့် { $duration } အတွင်း မွမ်းမံချက် မရှိပါ
+journal.window.health.vitals.connection.quiet.since = လွန်ခဲ့သည့် { $duration } အတွင်း အပ်ဒိတ် မရှိပါ
 
-journal.window.health.vitals.connection.updated = မွမ်းမံခဲ့သည်မှာ { $age }
+journal.window.health.vitals.connection.updated = အပ်ဒိတ်လုပ်ခဲ့သည်မှာ { $age }
 
 journal.window.health.vitals.health.accessible = စနစ်ကျန်းမာရေး: { $status }
 
@@ -1376,9 +1376,9 @@ journal.window.health.window.explanation.network.error.loading.log.file = လု
 
 journal.window.health.window.explanation.no.finished.search.check.yet = ရှာဖွေမှု စစ်ဆေးချက် မပြီးသေးပါ
 
-journal.window.health.window.explanation.no.older.history.to.check = စစ်ရန် အရင်ရက် မှတ်တမ်း မရှိပါ
+journal.window.health.window.explanation.no.older.history.to.check = စစ်ရန် ယခင်ရက် မှတ်တမ်း မရှိပါ
 
-journal.window.health.window.explanation.older.history.is.still.catching.up = အရင်ရက် မှတ်တမ်းများအတွက် ကျန်အလုပ်များ ဆက်လုပ်နေသည်
+journal.window.health.window.explanation.older.history.is.still.catching.up = ယခင်ရက် မှတ်တမ်းများအတွက် ကျန်အလုပ်များ ဆက်လုပ်နေသည်
 
 journal.window.health.window.explanation.ran.into.a.problem = ပြဿနာတစ်ခု ဖြစ်ခဲ့သည်
 
@@ -1398,25 +1398,25 @@ journal.window.health.window.explanation.this.recording.is.larger.than.the = ဤ
 
 journal.window.health.window.explanation.waiting.before.another.attempt = ထပ်မစမ်းမီ စောင့်နေသည်။
 
-journal.window.health.window.explanation.waiting.for.permission.to.process.older = အရင်အလုပ်များကို စီမံလုပ်ဆောင်ရန် ခွင့်ပြုချက် စောင့်နေသည်။
+journal.window.health.window.explanation.waiting.for.permission.to.process.older = ယခင်အလုပ်များကို စီမံလုပ်ဆောင်ရန် ခွင့်ပြုချက် စောင့်နေသည်။
 
 journal.window.health.window.explanation.waiting.for.the.recordings.on.this = ဤရက်၏ အပိုင်းများကို စောင့်နေသည်။
 
 journal.window.health.window.explanation.your.requests.and.yesterday = တောင်းဆိုချက်များနှင့် မနေ့က
 
 journal.window.health.work.allow.confirm.body.counted = { $recording_quantity ->
-       *[other] အရင် အပိုင်း { $recordings } ပိုင်းနှင့် { $output_quantity ->
-           *[other] နေ့စဉ် ရေးထားသည့် ဖော်ပြချက် { $day_outputs } ခုကို ရွေးထားသည့် မော်ဒယ်ဖြင့် စီမံလုပ်ဆောင်မည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို အရင်လုပ်မည်။ ထပ်မေးတော့မည် မဟုတ်ပါ။
+       *[other] ယခင် အပိုင်း { $recordings } ပိုင်းနှင့် { $output_quantity ->
+           *[other] နေ့စဉ် ရေးထားသည့် ဖော်ပြချက် { $day_outputs } ခုကို ရွေးထားသည့် မော်ဒယ်ဖြင့် စီမံလုပ်ဆောင်မည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။ ထပ်မေးတော့မည် မဟုတ်ပါ။
         }
     }
 
-journal.window.health.work.allow.confirm.body.generic = အရင် အပိုင်းများနှင့် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက်များကို ရွေးထားသည့် မော်ဒယ်ဖြင့် စီမံလုပ်ဆောင်မည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို အရင်လုပ်မည်။ ထပ်မေးတော့မည် မဟုတ်ပါ။
+journal.window.health.work.allow.confirm.body.generic = ယခင် အပိုင်းများနှင့် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက်များကို ရွေးထားသည့် မော်ဒယ်ဖြင့် စီမံလုပ်ဆောင်မည်။ ဝန်ဆောင်မှုပေးသူက အပိုငွေ ကောက်ခံနိုင်သည်။ ယနေ့အလုပ်ကို ဦးစွာ လုပ်မည်။ ထပ်မေးတော့မည် မဟုတ်ပါ။
 
 journal.window.health.work.allow.confirm.cancel = ဆက်စောင့်
 
-journal.window.health.work.allow.confirm.title = အရင်အလုပ်များကို ရွေးထားသည့် မော်ဒယ်ဖြင့် စီမံလုပ်ဆောင်ခွင့် ပြုမည်လား။
+journal.window.health.work.allow.confirm.title = ယခင်အလုပ်များကို ရွေးထားသည့် မော်ဒယ်ဖြင့် စီမံလုပ်ဆောင်ခွင့် ပြုမည်လား။
 
-journal.window.health.work.backfill.heading = ထည့်သွင်းမှုများနှင့် အရင်ရက် မှတ်တမ်းများ
+journal.window.health.work.backfill.heading = ထည့်သွင်းမှုများနှင့် ယခင်ရက် မှတ်တမ်းများ
 
 journal.window.health.work.backfill.pause = ခဏရပ်
 
@@ -1427,7 +1427,7 @@ journal.window.health.work.backfill.paused = { $quantity ->
 journal.window.health.work.backfill.paused.empty = ခဏရပ်ထားသည်။ မကြာသေးသည့်ရက်များအတွက် ဆက်လုပ်သည်။
 
 journal.window.health.work.backfill.progress = { $quantity ->
-       *[other] စုစုပေါင်း { $total } ခုအနက် { $done } ခု ပြီးပြီ။ မကြာသေးသည့်ရက်များကို အရင်လုပ်သည်။
+       *[other] စုစုပေါင်း { $total } ခုအနက် { $done } ခု ပြီးပြီ။ မကြာသေးသည့်ရက်များကို ဦးစွာ လုပ်သည်။
     }
 
 journal.window.health.work.backfill.resume = ဆက်လုပ်
@@ -1470,11 +1470,11 @@ journal.window.health.work.band.recordings = { $quantity ->
        *[other] အပိုင်းများကို စောင့်နေသည် { $count } ခု
     }
 
-journal.window.health.work.hold.backfill.consolidation.failed = အချို့မွမ်းမံချက်များ အပြီး မလုပ်နိုင်ခဲ့ပါ။
+journal.window.health.work.hold.backfill.consolidation.failed = အပ်ဒိတ်အချို့ အပြီး မလုပ်နိုင်ခဲ့ပါ။
 
-journal.window.health.work.hold.backfill.consolidation.label = အရင်မှတ်တမ်းများမှ မှတ်သားထားသည့် အရာများ
+journal.window.health.work.hold.backfill.consolidation.label = ယခင်မှတ်တမ်းများမှ မှတ်သားထားသည့် အရာများ
 
-journal.window.health.work.hold.backfill.consolidation.unreadable = မွမ်းမံမှု အခြေအနေကို ဖတ်၍မရပါ။
+journal.window.health.work.hold.backfill.consolidation.unreadable = အပ်ဒိတ် အခြေအနေကို ဖတ်၍မရပါ။
 
 journal.window.health.work.hold.open.transcripts = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
 
@@ -1628,13 +1628,13 @@ journal.window.speakers.attribution.attribution.response.that.speaker.couldn.t.b
 
 journal.window.speakers.attribution.attribution.response.that.speaker.review.couldn.t.be = ထိုပြောသူကို ပြန်စစ်ရန် အချက်အလက်ကို ဖွင့်၍မရပါ။
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = ထိုအသံသည် ကိုယ့်အသံနှင့် အလွန်ဆင်သောကြောင့် သိမ်း၍မရပါ။
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved = ထိုအသံသည် မိမိအသံနှင့် အလွန်ဆင်သောကြောင့် သိမ်း၍မရပါ။
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = ဂျာနယ်ပိုင်ရှင်၏ အသံကိုးကားချက် စစ်ဆေးရန်လိုသောကြောင့် ထိုအသံကို သိမ်း၍မရပါ။
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = ထိုအသံကို သုံးနေသောကြောင့် ယခု မွမ်းမံ၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = ထိုအသံကို သုံးနေသောကြောင့် ယခု အပ်ဒိတ်လုပ်၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
 
-journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = ထိုပြောသူ သတ်မှတ်ချက်များကို သုံးနေသောကြောင့် ယခု မွမ်းမံ၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = ထိုပြောသူ သတ်မှတ်ချက်များကို သုံးနေသောကြောင့် ယခု အပ်ဒိတ်လုပ်၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
 
 journal.window.speakers.button.label.all = အားလုံး
 
@@ -1650,7 +1650,7 @@ journal.window.speakers.button.label.needs.review = ပြန်စစ်ရန�
 
 journal.window.speakers.button.label.show.sentences.and.details = စာကြောင်းများနှင့် အသေးစိတ် ပြ
 
-journal.window.speakers.cli.owner.candidate.guidance = ကိုယ့်အသံ ဟုတ်လျှင် ဤအသံကို အတည်ပြုပါ။
+journal.window.speakers.cli.owner.candidate.guidance = မိမိအသံ ဟုတ်လျှင် ဤအသံကို အတည်ပြုပါ။
 
 journal.window.speakers.cli.suggest.candidate.pair = ဖြစ်နိုင်သည့် ပြောသူအတွဲ: ဆင်တူမှု { $similarity } (အချိန်ပိုင်း { $source_intervals } ခုနှင့် { $target_intervals } ခု)
 
@@ -1661,7 +1661,7 @@ journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
           ရက်များ: { $days }
     }
 
-journal.window.speakers.cli.suggest.low.confidence = ယုံကြည်ရမှု နည်းသည့်အပိုင်း ပြန်စစ်ရန်: { $day }/{ $segment_key } — အညွှန်း { $total } ခုအနက် { $medium } ခုသည် ယုံကြည်ရမှု အလယ်အလတ် သို့မဟုတ် မဆုံးဖြတ်ရသေးပါ
+journal.window.speakers.cli.suggest.low.confidence = ယုံကြည်ရမှု နည်းသည့်အပိုင်း ပြန်စစ်ရန်: { $day }/{ $segment_key } — အညွှန်း { $total } ခုအနက် { $medium } ခု အလယ်အလတ် သို့မဟုတ် မဆုံးဖြတ်ရသေးပါ
 
 journal.window.speakers.confidence.accessible = { $confidence ->
         [high] ယုံကြည်ရမှု မြင့်
@@ -1673,13 +1673,13 @@ journal.window.speakers.confidence.label = { $confidence ->
        *[medium] အလယ်အလတ်
     }
 
-journal.window.speakers.copy.action.not.now = အခု မလုပ်သေးပါ
+journal.window.speakers.copy.action.not.now = ယခု မလုပ်သေးပါ
 
 journal.window.speakers.copy.action.retry = ထပ်စမ်းပါ
 
 journal.window.speakers.copy.action.set.aside = သီးသန့်ထား
 
-journal.window.speakers.copy.action.who.is.this = ဒါ ဘယ်သူလဲ။
+journal.window.speakers.copy.action.who.is.this = ဤသူ မည်သူနည်း။
 
 journal.window.speakers.copy.anchor = ဂျာနယ်ထဲတွင် ရှိသည်
 
@@ -1699,7 +1699,7 @@ journal.window.speakers.copy.correct.scope = ဤစာကြောင်းက�
 
 journal.window.speakers.copy.discovery.error = ယခု အသံအသစ်များ ရှာ၍မရပါ။
 
-journal.window.speakers.copy.exit.not.now = အခု မလုပ်သေးပါ
+journal.window.speakers.copy.exit.not.now = ယခု မလုပ်သေးပါ
 
 journal.window.speakers.copy.exit.not.person = လူတစ်ဦး မဟုတ်ပါ
 
@@ -1707,9 +1707,9 @@ journal.window.speakers.copy.filter.by.prefix = စစ်ထုတ်နေသ�
 
 journal.window.speakers.copy.filter.no.segments.today = ယနေ့ ဤပြောသူကို သတ်မှတ်ထားသည့် အပိုင်း မရှိပါ
 
-journal.window.speakers.copy.grid.activity.one = ပိုင်း၊ အားလုံး အမည်တပ်ပြီး
+journal.window.speakers.copy.grid.activity.one = အပိုင်း၊ အားလုံး အမည်တပ်ပြီး
 
-journal.window.speakers.copy.grid.activity.other = ပိုင်း၊ အားလုံး အမည်တပ်ပြီး
+journal.window.speakers.copy.grid.activity.other = အပိုင်း၊ အားလုံး အမည်တပ်ပြီး
 
 journal.window.speakers.copy.grid.body = အမည်တပ်ရန် အပိုင်းများ ကျန်သည့်ရက်များ
 
@@ -1717,9 +1717,9 @@ journal.window.speakers.copy.grid.title = အမည်တပ်ရမည့် �
 
 journal.window.speakers.copy.grid.unit.none = တိတ်ဆိတ်သည့် ရက်
 
-journal.window.speakers.copy.grid.unit.one = ပိုင်း အမည်တပ်ရန်
+journal.window.speakers.copy.grid.unit.one = အပိုင်း အမည်တပ်ရန်
 
-journal.window.speakers.copy.grid.unit.other = ပိုင်း အမည်တပ်ရန်
+journal.window.speakers.copy.grid.unit.other = အပိုင်း အမည်တပ်ရန်
 
 journal.window.speakers.copy.keep.separate.confirm = ဟုတ်သည်၊ လူအသစ်တစ်ဦး
 
@@ -1767,7 +1767,7 @@ journal.window.speakers.copy.overview.known.voices.sorts.item3 = အက္ခရ
 
 journal.window.speakers.copy.overview.new.voices.header = အသံအသစ်များ
 
-journal.window.speakers.copy.overview.owner.build.from.tags.label = ကိုယ့်အသံ သိမ်း
+journal.window.speakers.copy.overview.owner.build.from.tags.label = မိမိအသံ သိမ်း
 
 journal.window.speakers.copy.overview.owner.built.prefix = ဖန်တီးခဲ့သည်မှာ
 
@@ -1775,7 +1775,7 @@ journal.window.speakers.copy.overview.owner.built.unknown = မသိရသေ�
 
 journal.window.speakers.copy.overview.owner.cohesion.label = တသမတ်တည်းရှိမှု
 
-journal.window.speakers.copy.overview.owner.help.label = ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေး
+journal.window.speakers.copy.overview.owner.help.label = မိမိအသံကို မှတ်မိအောင် သင်ပေး
 
 journal.window.speakers.copy.overview.owner.progress.unknown = သင်ယူမှု တိုးတက်ချက် မရနိုင်ပါ
 
@@ -1803,7 +1803,7 @@ journal.window.speakers.copy.overview.quality.medium.label = ကြည့်ရ�
 
 journal.window.speakers.copy.overview.quality.missing.label = စီမံမလုပ်ဆောင်ရသေးသည့် အပိုင်းများ
 
-journal.window.speakers.copy.overview.quality.prebootstrap = ကိုယ့်အသံကို မှတ်မိအောင် သင်ယူနေဆဲဖြစ်သည်
+journal.window.speakers.copy.overview.quality.prebootstrap = မိမိအသံကို မှတ်မိအောင် သင်ယူနေဆဲဖြစ်သည်
 
 journal.window.speakers.copy.overview.quality.skipped.label = ယခုအတွက် သီးသန့်ထားသည်
 
@@ -1817,89 +1817,89 @@ journal.window.speakers.copy.overview.today.link.label = ယနေ့ ပြန�
 
 journal.window.speakers.copy.overview.your.voice.confirmed = အတည်ပြုပြီး
 
-journal.window.speakers.copy.overview.your.voice.header = ကိုယ့်အသံ
+journal.window.speakers.copy.overview.your.voice.header = မိမိအသံ
 
 journal.window.speakers.copy.overview.your.voice.learning = အတည်မပြုရသေးပါ
 
-journal.window.speakers.copy.owner.build.failed = ကိုယ့်အသံကို သိမ်း၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.speakers.copy.owner.build.failed = မိမိအသံကို သိမ်း၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
 
-journal.window.speakers.copy.owner.candidate.effect = ကိုယ့်အသံ ဟုတ်လျှင် အရင်စကားဝိုင်းများတွင် ကိုယ်ပြောခဲ့သည့် စာကြောင်းများကို "သင်" ဟု ပြမည်။ ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက်များ၏ လူစာရင်းနှင့် ဖော်ပြချက်ကို လိုက်ဖက်အောင် ပြန်ရေးမည်။ ထို့ထက် စောသည့် လုပ်ဆောင်ချက်များကို ရေးထားသည့်အတိုင်း ဆက်ထားမည်။
+journal.window.speakers.copy.owner.candidate.effect = မိမိဖြစ်လျှင် ယခင်စကားဝိုင်းများ၌ မိမိစာကြောင်းများကို "သင်" ဟု ပြမည်။ ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက် လုပ်ဆောင်ချက်များ၏ လူနှင့် ဖော်ပြချက်ကို လိုက်ဖက်အောင် ပြန်ရေးပြီး ပိုစောသည်များကို ရေးထားသည့်အတိုင်း ထားမည်။
 
-journal.window.speakers.copy.owner.candidate.title = ဒါ ကိုယ့်အသံလား။
+journal.window.speakers.copy.owner.candidate.title = ဤသည်မှာ မိမိအသံ ဖြစ်ပါသလား။
 
-journal.window.speakers.copy.owner.choose.heading = သိမ်းထားသည့် ကိုယ့်အသံ မှားနေသလား။
+journal.window.speakers.copy.owner.choose.heading = သိမ်းထားသည့် မိမိအသံ မှားနေသလား။
 
-journal.window.speakers.copy.owner.confirm.label = ဟုတ်သည်၊ ကိုယ့်အသံပါ
+journal.window.speakers.copy.owner.confirm.label = ဟုတ်သည်၊ မိမိအသံ ဖြစ်သည်
 
-journal.window.speakers.copy.owner.confirmed.summary = ဂျာနယ်က သိမ်းထားသည့် ကိုယ့်အသံကို သုံးပြီး အရင်နှင့် အသစ် စကားဝိုင်းများတွင် ကိုယ်ပြောသည့် စာကြောင်းများကို အညွှန်းတပ်သည်။
+journal.window.speakers.copy.owner.confirmed.summary = ဂျာနယ်က သိမ်းထားသည့် မိမိအသံကို သုံးပြီး ယခင်နှင့် အသစ် စကားဝိုင်းများတွင် မိမိပြောသည့် စာကြောင်းများကို အညွှန်းတပ်သည်။
 
-journal.window.speakers.copy.owner.identity.needed = ဂျာနယ်က ဘယ်အသံသည် ကိုယ့်အသံဖြစ်ကြောင်း သိနိုင်ရန် ဆက်တင်များတွင် ကိုယ့်အမည် ထည့်ပါ။
+journal.window.speakers.copy.owner.identity.needed = ဂျာနယ်က မည်သည့်အသံသည် မိမိအသံဖြစ်ကြောင်း သိနိုင်ရန် ဆက်တင်များတွင် မိမိအမည် ထည့်ပါ။
 
-journal.window.speakers.copy.owner.identity.needed.label = ကိုယ့်အမည် ထည့်
+journal.window.speakers.copy.owner.identity.needed.label = မိမိအမည် ထည့်
 
-journal.window.speakers.copy.owner.not.ready.needs.more = ဂျာနယ်က ကိုယ့်အသံကို နေ့တိုင်း ရှာပြီး တွေ့ပါက မေးမည်။ ယခုလည်း ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေးနိုင်သည်။
+journal.window.speakers.copy.owner.not.ready.needs.more = ဂျာနယ်က မိမိအသံကို နေ့တိုင်း ရှာပြီး တွေ့ပါက မေးမည်။ ယခုလည်း မိမိအသံကို မှတ်မိအောင် သင်ပေးနိုင်သည်။
 
-journal.window.speakers.copy.owner.not.ready.short.or.mixed = ယခုအထိ ကိုယ်ပြောခဲ့သည့် စကားများသည် အများအားဖြင့် တိုသည်၊ သို့မဟုတ် အခြားအသံများနှင့် ရောနေသည်။ ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေးခြင်းက အထောက်အကူ အများဆုံး ဖြစ်မည်။
+journal.window.speakers.copy.owner.not.ready.short.or.mixed = ယခုအထိ မိမိစကားများ အများအားဖြင့် တိုနေသည် သို့မဟုတ် အခြားအသံများနှင့် ရောနေ၍ မိမိအသံကို သင်ပေးခြင်းက အထောက်အကူ အများဆုံး ဖြစ်မည်။
 
-journal.window.speakers.copy.owner.redo.body = ကိုယ်ပြောခဲ့သည့် ပိုရှည်သော စကားများကို မှတ်သားပြီး "ကိုယ့်အသံ မွမ်းမံ" ကို ရွေးပါ။ စာကြောင်းအသစ်များ အလုံအလောက် ကိုက်ညီပြီး အရည်အသွေး စစ်ဆေးချက် အောင်မှသာ သိမ်းထားသည့် ကိုယ့်အသံ ပြောင်းမည်။
+journal.window.speakers.copy.owner.redo.body = မိမိပြောခဲ့သည့် ပိုရှည်သော စကားများကို မှတ်သားပြီး "မိမိအသံ အပ်ဒိတ်လုပ်" ကို ရွေးပါ။ စာကြောင်းအသစ်များ အလုံအလောက် ကိုက်ညီပြီး အရည်အသွေး စစ်ဆေးချက် အောင်မှသာ သိမ်းထားသည့် မိမိအသံ ပြောင်းမည်။
 
-journal.window.speakers.copy.owner.redo.done = ကိုယ့်အသံကို မွမ်းမံပြီးပါပြီ
+journal.window.speakers.copy.owner.redo.done = မိမိအသံကို အပ်ဒိတ်လုပ်ပြီးပါပြီ
 
-journal.window.speakers.copy.owner.redo.label = ကိုယ့်အသံကို ထပ်သင်ပေး
+journal.window.speakers.copy.owner.redo.label = မိမိအသံကို ထပ်သင်ပေး
 
-journal.window.speakers.copy.owner.redo.not.enough = ပိုရှည်သည့် စကားအချို့ကို ထပ်သင်ပေးပြီးမှ ကိုယ့်အသံကို မွမ်းမံပါ။
+journal.window.speakers.copy.owner.redo.not.enough = ပိုရှည်သည့် စကားအချို့ကို ထပ်သင်ပေးပြီးမှ မိမိအသံကို အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.speakers.copy.owner.redo.refused = သင်ပေးခဲ့သည့် စာကြောင်းများသည် သိမ်းထားသည့် အသံနှင့် အလုံအလောက် မကိုက်ညီသောကြောင့် ဂျာနယ်က အရင်အသံကို ဆက်ထားသည်။ အခြားသူ၏ အသံကို သိမ်းထားခဲ့လျှင်၊ သို့မဟုတ် ကိုယ့်အသံ ပြောင်းသွားလျှင် သိမ်းထားသည့် အသံကို အရင်ဖယ်ရှားပြီး ပြန်သင်ပေးပါ။
+journal.window.speakers.copy.owner.redo.refused = သင်ပေးခဲ့သည့် စာကြောင်းများသည် သိမ်းထားသည့် အသံနှင့် အလုံအလောက် မကိုက်ညီသောကြောင့် ဂျာနယ်က ယခင်အသံကို ဆက်ထားသည်။ အခြားသူ၏ အသံကို သိမ်းထားခဲ့လျှင်၊ သို့မဟုတ် မိမိအသံ ပြောင်းသွားလျှင် သိမ်းထားသည့် အသံကို ဦးစွာ ဖယ်ရှားပြီး ပြန်သင်ပေးပါ။
 
-journal.window.speakers.copy.owner.redo.refused.quality = သင်ပေးခဲ့သည့် စာကြောင်းများသည် သိမ်းထားသည့် ကိုယ့်အသံကို အစားထိုးရန် အရည်အသွေး စစ်ဆေးချက် မအောင်သောကြောင့် ဂျာနယ်က အရင်အသံကို ဆက်ထားသည်။ ကိုယ်တစ်ဦးတည်း ပြောသည့် ပိုရှည်သော စာကြောင်းများ ထပ်သုံးပြီး စမ်းပါ။
+journal.window.speakers.copy.owner.redo.refused.quality = သင်ပေးခဲ့သည့် စာကြောင်းများသည် သိမ်းထားသည့် မိမိအသံကို အစားထိုးရန် အရည်အသွေး စစ်ဆေးချက် မအောင်သောကြောင့် ဂျာနယ်က ယခင်အသံကို ဆက်ထားသည်။ မိမိတစ်ဦးတည်း ပြောသည့် ပိုရှည်သော စာကြောင်းများ ထပ်သုံးပြီး စမ်းပါ။
 
-journal.window.speakers.copy.owner.redo.refused.title = သိမ်းထားသည့် ကိုယ့်အသံ မပြောင်းပါ
+journal.window.speakers.copy.owner.redo.refused.title = သိမ်းထားသည့် မိမိအသံ မပြောင်းပါ
 
-journal.window.speakers.copy.owner.redo.save.label = ကိုယ့်အသံ မွမ်းမံ
+journal.window.speakers.copy.owner.redo.save.label = မိမိအသံ အပ်ဒိတ်လုပ်
 
-journal.window.speakers.copy.owner.redo.title = ကိုယ့်အသံကို ထပ်သင်ပေး
+journal.window.speakers.copy.owner.redo.title = မိမိအသံကို ထပ်သင်ပေး
 
-journal.window.speakers.copy.owner.redo.unchanged = ကိုယ့်အသံက သင်ပေးခဲ့သည့် အသံနှင့် ကိုက်ညီပြီးသားဖြစ်၍ မည်သည့်အရာမျှ မပြောင်းပါ။
+journal.window.speakers.copy.owner.redo.unchanged = မိမိအသံက သင်ပေးခဲ့သည့် အသံနှင့် ကိုက်ညီပြီးသားဖြစ်၍ မည်သည့်အရာမျှ မပြောင်းပါ။
 
-journal.window.speakers.copy.owner.refine.desc = ထပ်သင်ပေးလျှင် အသံကို ပိုတိကျစွာ မှတ်မိလာမည်။ သင်ပေးသည့် အသံက အလုံအလောက် ကိုက်ညီပြီး အရည်အသွေး စစ်ဆေးချက် အောင်မှသာ သိမ်းထားသည့် ကိုယ့်အသံ ပြောင်းမည်။
+journal.window.speakers.copy.owner.refine.desc = ထပ်သင်ပေးလျှင် အသံကို ပိုတိကျစွာ မှတ်မိလာမည်။ သင်ပေးသည့် အသံက အလုံအလောက် ကိုက်ညီပြီး အရည်အသွေး စစ်ဆေးချက် အောင်မှသာ သိမ်းထားသည့် မိမိအသံ ပြောင်းမည်။
 
-journal.window.speakers.copy.owner.refine.title = သိမ်းထားသည်မှာ ကိုယ့်အသံဖြစ်သော်လည်း မကြာခဏ မမှတ်မိပါ
+journal.window.speakers.copy.owner.refine.title = သိမ်းထားသည်မှာ မိမိအသံဖြစ်သော်လည်း မကြာခဏ မမှတ်မိပါ
 
-journal.window.speakers.copy.owner.reject.label = မဟုတ်ပါ၊ ကိုယ့်အသံ မဟုတ်ပါ
+journal.window.speakers.copy.owner.reject.label = မဟုတ်ပါ၊ မိမိအသံ မဟုတ်ပါ
 
-journal.window.speakers.copy.owner.relabel.done = အရင် စကားဝိုင်းများတွင် ကိုယ်ပြောခဲ့သည့် စာကြောင်းများကို ယခု ပြထားသည်။
+journal.window.speakers.copy.owner.relabel.done = ယခင် စကားဝိုင်းများတွင် မိမိပြောခဲ့သည့် စာကြောင်းများကို ယခု ပြထားသည်။
 
-journal.window.speakers.copy.owner.relabel.scope = ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက်များ၏ လူစာရင်းနှင့် ဖော်ပြချက်ကို လိုက်ဖက်အောင် ပြန်ရေးမည်။ ထို့ထက် စောသည့် လုပ်ဆောင်ချက်များကို ရေးထားသည့်အတိုင်း ဆက်ထားမည်။ ယခုမှစ၍ စကားဝိုင်းအသစ်များတွင် ကိုယ်ပြောသည့် စာကြောင်းများကို "သင်" ဟု ပြမည်။
+journal.window.speakers.copy.owner.relabel.scope = ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက် လုပ်ဆောင်ချက်များ၏ လူနှင့် ဖော်ပြချက်ကို လိုက်ဖက်အောင် ပြန်ရေးပြီး ပိုစောသည်များကို ရေးထားသည့်အတိုင်း ထားမည်။ ယခုမှစ၍ စကားဝိုင်းအသစ်များ၌ မိမိစာကြောင်းများကို "သင်" ဟု ပြမည်။
 
-journal.window.speakers.copy.owner.relabel.started = ကိုယ့်အသံကို သိမ်းထားသည်။ ဂျာနယ်က လအားလုံးမှ အရင်စကားဝိုင်းများကို ယခု အညွှန်းပြန်တပ်နေသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
+journal.window.speakers.copy.owner.relabel.started = မိမိအသံကို သိမ်းထားသည်။ ဂျာနယ်က လအားလုံးမှ ယခင်စကားဝိုင်းများကို ယခု အညွှန်းပြန်တပ်နေသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
-journal.window.speakers.copy.owner.relabel.waiting = အရင်စကားဝိုင်းများကို တစ်ရက်အတွင်း မွမ်းမံမည်။
+journal.window.speakers.copy.owner.relabel.waiting = ယခင်စကားဝိုင်းများကို တစ်ရက်အတွင်း အပ်ဒိတ်လုပ်မည်။
 
-journal.window.speakers.copy.owner.replace.desc = သိမ်းထားသည့် အသံကို အရင်ဖယ်ရှားပြီး ကိုယ့်အသံကို သင်ပေးပါ။ အသံအသစ် မသင်ပေးမချင်း အလိုအလျောက် ပြောသူ အညွှန်းများ ရှင်းသွားမည်။
+journal.window.speakers.copy.owner.replace.desc = သိမ်းထားသည့် အသံကို ဦးစွာ ဖယ်ရှားပြီး မိမိအသံကို သင်ပေးပါ။ အသံအသစ် မသင်ပေးမချင်း အလိုအလျောက် ပြောသူ အညွှန်းများ ရှင်းသွားမည်။
 
 journal.window.speakers.copy.owner.replace.title = အခြားသူ၏ အသံကို သိမ်းထားမိသည် သို့မဟုတ် အစမှ ပြန်စလိုသည်
 
 journal.window.speakers.copy.owner.reveal.close.label = ဆက်လုပ်
 
-journal.window.speakers.copy.owner.reveal.title = ကိုယ့်အသံကို အတည်ပြုပြီးပါပြီ
+journal.window.speakers.copy.owner.reveal.title = မိမိအသံကို အတည်ပြုပြီးပါပြီ
 
-journal.window.speakers.copy.owner.teach.body = ကိုယ်ပြောခဲ့သည့် ပိုရှည်သော စကားများကို အညွှန်းတပ်ပါ။ အရည်အသွေး စစ်ဆေးချက် အောင်လျှင် ကိုယ့်အသံကို အလိုအလျောက် သိမ်းပြီး လအားလုံးမှ အရင်စကားဝိုင်းများကို အညွှန်းပြန်တပ်မည်။
+journal.window.speakers.copy.owner.teach.body = မိမိပြောခဲ့သည့် ပိုရှည်သော စကားများကို အညွှန်းတပ်ပါ။ အရည်အသွေး စစ်ဆေးချက် အောင်လျှင် မိမိအသံကို အလိုအလျောက် သိမ်းပြီး လအားလုံးမှ ယခင်စကားဝိုင်းများကို အညွှန်းပြန်တပ်မည်။
 
-journal.window.speakers.copy.owner.teach.busy = အသံ မွမ်းမံနေဆဲဖြစ်သည်။ ခဏနေ နောက်စကားတစ်ခုကို စမ်းပါ
+journal.window.speakers.copy.owner.teach.busy = အသံ အပ်ဒိတ်လုပ်နေဆဲဖြစ်သည်။ ခဏနေ နောက်စကားတစ်ခုကို စမ်းပါ
 
 journal.window.speakers.copy.owner.teach.empty = လွန်ခဲ့သည့် နှစ်ပတ်အတွင်းက စကားများထဲတွင် သင်ပေး၍ရမည့် စကား မရှိသေးပါ
 
-journal.window.speakers.copy.owner.teach.exhausted.title = လောလောဆယ် ဒီလောက်ပါပဲ
+journal.window.speakers.copy.owner.teach.exhausted.title = လောလောဆယ် ဤမျှသာ ဖြစ်သည်
 
-journal.window.speakers.copy.owner.teach.failed = အသံ မွမ်းမံမှု မပြီးပါ။ ခဏနေ နောက်စကားတစ်ခုကို စမ်းပါ
+journal.window.speakers.copy.owner.teach.failed = အသံ အပ်ဒိတ် မပြီးပါ။ ခဏနေ နောက်စကားတစ်ခုကို စမ်းပါ
 
-journal.window.speakers.copy.owner.teach.instead.label = အစား ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေး
+journal.window.speakers.copy.owner.teach.instead.label = အစား မိမိအသံကို မှတ်မိအောင် သင်ပေး
 
 journal.window.speakers.copy.owner.teach.loading = သင်ပေးနိုင်သည့် စကားများ ရှာနေသည်…
 
-journal.window.speakers.copy.owner.teach.mine.label = ကိုယ့်အသံပါ
+journal.window.speakers.copy.owner.teach.mine.label = မိမိအသံ ဖြစ်သည်
 
-journal.window.speakers.copy.owner.teach.not.me.label = ကိုယ့်အသံ မဟုတ်ပါ
+journal.window.speakers.copy.owner.teach.not.me.label = မိမိအသံ မဟုတ်ပါ
 
 journal.window.speakers.copy.owner.teach.not.me.response = ရပါပြီ၊ ဆက်သွားမည်
 
@@ -1915,33 +1915,33 @@ journal.window.speakers.copy.owner.teach.skip.label = ယခု ကျော်�
 
 journal.window.speakers.copy.owner.teach.start.label = စသင်ပေး
 
-journal.window.speakers.copy.owner.teach.title = ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေး
+journal.window.speakers.copy.owner.teach.title = မိမိအသံကို မှတ်မိအောင် သင်ပေး
 
 journal.window.speakers.copy.owner.undo.cancel.label = သိမ်းထားသည့် အသံ ဆက်ထား
 
-journal.window.speakers.copy.owner.undo.confirm.body = သိမ်းထားသည့် အသံကို အပြီး ဖယ်ရှားမည်။ အသံအသစ် မသင်ပေးမချင်း အခြားသူများအပါအဝင် အရင်စကားဝိုင်းများရှိ အလိုအလျောက် ပြောသူ အညွှန်းများကို ရှင်းမည်။
+journal.window.speakers.copy.owner.undo.confirm.body = သိမ်းထားသည့် အသံကို အပြီး ဖယ်ရှားမည်။ အသံအသစ် မသင်ပေးမချင်း အခြားသူများအပါအဝင် ယခင်စကားဝိုင်းများရှိ အလိုအလျောက် ပြောသူ အညွှန်းများကို ရှင်းမည်။
 
 journal.window.speakers.copy.owner.undo.confirm.label = သိမ်းထားသည့် အသံ ဖယ်ရှား
 
-journal.window.speakers.copy.owner.undo.confirm.safe = အသံဖိုင်များ၊ ကိုယ်တိုင်တပ်ထားသည့် အညွှန်းများနှင့် အခြားသူများ၏ သိမ်းထားသည့် အသံများ မပြောင်းလဲပါ။ ထို့နောက် ကိုယ့်အသံကို သင်ပေးလျှင် လအားလုံးမှ အသံကိုက်ညီသည့် စာကြောင်းများကို အလိုအလျောက် အညွှန်းပြန်တပ်မည်။
+journal.window.speakers.copy.owner.undo.confirm.safe = အသံဖိုင်များ၊ ကိုယ်တိုင်တပ်ထားသည့် အညွှန်းများနှင့် အခြားသူများ၏ သိမ်းထားသည့် အသံများ မပြောင်းလဲပါ။ ထို့နောက် မိမိအသံကို သင်ပေးလျှင် လအားလုံးမှ အသံကိုက်ညီသည့် စာကြောင်းများကို အလိုအလျောက် အညွှန်းပြန်တပ်မည်။
 
-journal.window.speakers.copy.owner.undo.confirm.title = သိမ်းထားသည့် ကိုယ့်အသံကို ဖယ်ရှားမည်လား။
+journal.window.speakers.copy.owner.undo.confirm.title = သိမ်းထားသည့် မိမိအသံကို ဖယ်ရှားမည်လား။
 
-journal.window.speakers.copy.owner.undo.done = သိမ်းထားသည့် အသံကို ဖယ်ရှားပြီးပါပြီ။ ယခု ကိုယ့်အသံကို သင်ပေးလျှင် ဂျာနယ်က လအားလုံးမှ အသံကိုက်ညီသည့် စာကြောင်းများကို အလိုအလျောက် အညွှန်းပြန်တပ်မည်။
+journal.window.speakers.copy.owner.undo.done = သိမ်းထားသည့် အသံကို ဖယ်ရှားပြီးပါပြီ။ ယခု မိမိအသံကို သင်ပေးလျှင် ဂျာနယ်က လအားလုံးမှ အသံကိုက်ညီသည့် စာကြောင်းများကို အလိုအလျောက် အညွှန်းပြန်တပ်မည်။
 
-journal.window.speakers.copy.owner.undo.failed = ကိုယ့်အသံကို ဖယ်ရှား၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.speakers.copy.owner.undo.failed = မိမိအသံကို ဖယ်ရှား၍မရပါ။ ခဏနေ ထပ်စမ်းပါ။
 
 journal.window.speakers.copy.owner.undo.fold.item1 = ဖယ်ရှားလိုက်သည့် အသံကို ဂျာနယ်က အလိုအလျောက် ထပ်အကြံပြုမည် မဟုတ်ပါ။
 
 journal.window.speakers.copy.owner.undo.fold.item2 = သိမ်းထားသည့် အသံကို မသုံးဘဲ ပြောခဲ့သည့် စကားမှ ခန့်မှန်းထားသည့် အမည်များသည် ထိုရက်များကို ပြန်မလုပ်မချင်း ရှင်းထားသည့်အတိုင်း ရှိနေမည်။
 
-journal.window.speakers.copy.owner.undo.fold.item3 = ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက် ဖော်ပြချက်များ အလိုအလျောက် မွမ်းမံမည်။ အရင်ရက်များကို ပြန်မလုပ်လျှင် ယခင် ဖော်ပြချက်များကို ရေးထားသည့်အတိုင်း ဆက်ထားမည်။
+journal.window.speakers.copy.owner.undo.fold.item3 = ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက် ဖော်ပြချက်များ အလိုအလျောက် အပ်ဒိတ်လုပ်မည်။ ယခင်ရက်များကို ပြန်မလုပ်လျှင် ၎င်းတို့ကို ရေးထားသည့်အတိုင်း ဆက်ထားမည်။
 
-journal.window.speakers.copy.owner.undo.fold.item4 = အရင် ထုတ်ယူရန် မလိုပါ။ ဤလုပ်ဆောင်မှုက အသံဖိုင်များ သို့မဟုတ် အသံမှ ကူးထားသည့်စာများကို မဖယ်ရှားပါ။ ထုတ်ယူထားသည့် အချက်အလက်ကို ပြန်ထည့်သွင်းခြင်းက ဂျာနယ်ထဲသို့ ထပ်ထည့်ပေးပြီး ယခင်အခြေအနေသို့ ပြန်မသွားစေပါ။
+journal.window.speakers.copy.owner.undo.fold.item4 = ဦးစွာ ထုတ်ယူရန် မလိုပါ။ ဤလုပ်ဆောင်မှုက အသံဖိုင်များ သို့မဟုတ် အသံမှ ကူးထားသည့်စာများကို မဖယ်ရှားပါ။ ထုတ်ယူထားသည့် အချက်အလက်ကို ပြန်ထည့်သွင်းခြင်းက ဂျာနယ်ထဲသို့ ထပ်ထည့်ပေးပြီး ယခင်အခြေအနေသို့ ပြန်မသွားစေပါ။
 
-journal.window.speakers.copy.owner.undo.fold.summary = အရင် ရေးထားသည့် ဖော်ပြချက်များ၊ ခန့်မှန်းထားသည့် အမည်များနှင့် ထုတ်ယူချက်များ
+journal.window.speakers.copy.owner.undo.fold.summary = ယခင် ရေးထားသည့် ဖော်ပြချက်များ၊ ခန့်မှန်းထားသည့် အမည်များနှင့် ထုတ်ယူချက်များ
 
-journal.window.speakers.copy.owner.undo.hold.note = ဤအလုပ် ပြီးသည့်အခါ "ကိုယ့်အသံကို မှတ်မိအောင် သင်ပေး" ကို ပြန်သုံးနိုင်မည်။ ရှင်းလင်းနေစဉ် ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
+journal.window.speakers.copy.owner.undo.hold.note = ဤအလုပ် ပြီးသည့်အခါ "မိမိအသံကို မှတ်မိအောင် သင်ပေး" ကို ပြန်သုံးနိုင်မည်။ ရှင်းလင်းနေစဉ် ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
 journal.window.speakers.copy.owner.undo.label = သိမ်းထားသည့် အသံ ဖယ်ရှား
 
@@ -1973,11 +1973,11 @@ journal.window.speakers.copy.shelf.mentions = ဤအသံအနီးတွင�
 
 journal.window.speakers.copy.shelf.no.evidence = ဤအသံကို တွေ့ရသည့်အခါ အနီးတွင် အခြားသူမရှိပါ။ ဂျာနယ်ထဲရှိ လူများကို ရှာပါ:
 
-journal.window.speakers.copy.this.is.me = ဒါ ကိုယ့်အသံပါ
+journal.window.speakers.copy.this.is.me = ဤသည်မှာ မိမိအသံ ဖြစ်သည်
 
-journal.window.speakers.copy.this.is.me.guidance = ဤစာမျက်နှာရှိ "ကိုယ့်အသံ" အကန့်တွင် အခြားသူများ၏ အသံများနှင့် သီးခြားစီ ကိုယ့်အသံကို သင်ပေးရသည်။
+journal.window.speakers.copy.this.is.me.guidance = ဤစာမျက်နှာရှိ "မိမိအသံ" အကန့်တွင် အခြားသူများ၏ အသံများနှင့် သီးခြားစီ မိမိအသံကို သင်ပေးရသည်။
 
-journal.window.speakers.copy.this.is.me.jump = ကိုယ့်အသံသို့ သွား
+journal.window.speakers.copy.this.is.me.jump = မိမိအသံသို့ သွား
 
 journal.window.speakers.copy.tr.not.in.new.voices = ဤအသံသည် အသံအသစ်များထဲတွင် မပါသေးပါ။ နောက်ထပ် အကြိမ်အချို့ တွေ့ရရန် လိုသည်။
 
@@ -1998,7 +1998,7 @@ journal.window.speakers.correct.propagate.done = { $lines_quantity ->
 journal.window.speakers.correct.propagate.offer.count = { $lines_quantity ->
        *[other] ဤစာကြောင်းကို ပြင်ပြီးပါပြီ။ { $recordings_quantity ->
            *[other] အသံဖိုင် { $recordings } ဖိုင်မှ
-        } နောက်ထပ် စာကြောင်း { $lines } ကြောင်းတွင်လည်း အလားတူ မှားနေပုံရသည်။
+        } နောက်ထပ် စာကြောင်း { $lines } ကြောင်းတွင်လည်း အလားတူ ရောထွေးထားပုံရသည်။
     }
 
 journal.window.speakers.correct.propagate.offer.named = { $lines_quantity ->
@@ -2015,7 +2015,7 @@ journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
        *[other] ဂျာနယ်တစ်ခုလုံးရှိ အမည်မတပ်ရသေးသည့် အသံများ ({ $count })
     }
 
-journal.window.speakers.disclosure.label.why.not.yet = ဘာကြောင့် မရသေးတာလဲ။
+journal.window.speakers.disclosure.label.why.not.yet = မည်သည့်အကြောင်းကြောင့် အဆင်သင့် မဖြစ်သေးသနည်း။
 
 journal.window.speakers.discovery.invalid.embeddings = အသုံးပြု၍မရသည့် အသံနမူနာအချို့ကို ကျော်ခဲ့သည်။
 
