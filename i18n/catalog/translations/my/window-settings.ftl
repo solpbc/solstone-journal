@@ -8,21 +8,21 @@ journal.window.host.disk.low.message = ဒစ်ခ်တွင် နေရာ�
 
 journal.window.host.disk.low.title = ဂျာနယ်သိမ်းထားသည့် ဒစ်ခ်တွင် နေရာလွတ် နည်းလာပြီ
 
-journal.window.local.access.consent.needed = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ဖွင့်လျှင် ဒီကွန်ပျူတာရှိ မည်သည့်အကောင့်မဆို၊ ဒီမှာ လည်ပတ်နေသည့် မည်သည့်ပရိုဂရမ်မဆို ခွင့်တောင်းစရာမလိုဘဲ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ ဖွင့်ရန် အတည်ပြုပါ။
+journal.window.local.access.consent.needed = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဖွင့်လျှင် ဤကွန်ပျူတာရှိ မည်သည့်အကောင့်မဆို၊ ဤစက်တွင် လည်ပတ်နေသည့် ပရိုဂရမ်တိုင်း ခွင့်မတောင်းဘဲ ဂျာနယ်ကို ဖွင့်နိုင်သည်။ ဖွင့်ရန် အတည်ပြုပါ။
 
 journal.window.local.access.heading = ဂျာနယ် ဖွင့်ပါ
 
 journal.window.local.access.instruction.other = mac တွင် ဂျာနယ်အက်ပ်မှ ဂျာနယ်ကို ဖွင့်ပါ၊ သို့မဟုတ် တာမီနယ်တွင် { $open_command } ကို လုပ်ဆောင်ပါ။
 
-journal.window.local.access.instruction.windows = ဒီဂျာနယ်ကို ပိုင်ဆိုင်ပါက ဂျာနယ်အက်ပ်မှ ဖွင့်ပါ၊ သို့မဟုတ် တာမီနယ်တွင် { $open_command } ကို လုပ်ဆောင်ပါ။
+journal.window.local.access.instruction.windows = ဤဂျာနယ်ကို ပိုင်ဆိုင်ပါက ဂျာနယ်အက်ပ်မှ ဖွင့်ပါ၊ သို့မဟုတ် တာမီနယ်တွင် { $open_command } ကို လုပ်ဆောင်ပါ။
 
 journal.window.local.access.invalid.open = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဖွင့်မဖွင့် ဖော်ပြပါ။ { $slot1 } သို့မဟုတ် { $slot2 }။
 
-journal.window.local.access.link.expired = ဒီလင့်ခ်ကို သုံးပြီးဖြစ်သည် သို့မဟုတ် သက်တမ်းကုန်သွားပြီ။
+journal.window.local.access.link.expired = ဤလင့်ခ်ကို သုံးပြီးဖြစ်သည် သို့မဟုတ် သက်တမ်းကုန်သွားပြီ။
 
 journal.window.local.access.save.failed = ရွေးချယ်မှုကို သိမ်း၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.window.local.access.unavailable = ဒီရွေးချယ်မှုအတွက် လိုအပ်သည့် ဒီကွန်ပျူတာရှိ ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု လောလောဆယ် မလည်ပတ်ပါ။ ၎င်း ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
+journal.window.local.access.unavailable = ဤရွေးချယ်မှုအတွက် လိုအပ်သည့် ဤကွန်ပျူတာရှိ ဂျာနယ်၏ သီးသန့်ချိတ်ဆက်မှု ယခု မလည်ပတ်ပါ။ ၎င်း ပြန်လည်ပတ်သည်အထိ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ဆက်ဖွင့်ထားမည်။
 
 journal.window.not.found.detail = တောင်းဆိုသည့် URL ကို ဆာဗာတွင် ရှာမတွေ့ပါ။ URL ကို ကိုယ်တိုင်ရိုက်ထည့်ခဲ့လျှင် စာလုံးပေါင်းကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -72,7 +72,7 @@ journal.window.settings.activity.default.appointment.description = ပြက္�
 
 journal.window.settings.activity.default.appointment.name = ချိန်းဆိုမှု
 
-journal.window.settings.activity.default.browsing.description = ဝဘ်ကြည့်ခြင်း၊ ရှာဖွေလေ့လာခြင်းနှင့် အွန်လိုင်းမှာ စာဖတ်ခြင်း
+journal.window.settings.activity.default.browsing.description = ဝဘ်ကြည့်ခြင်း၊ ရှာဖွေလေ့လာခြင်းနှင့် အွန်လိုင်းတွင် စာဖတ်ခြင်း
 
 journal.window.settings.activity.default.browsing.name = ဝဘ်ကြည့်ခြင်း
 
@@ -132,7 +132,7 @@ journal.window.settings.activity.default.music.description = တေးဂီတ�
 
 journal.window.settings.activity.default.music.name = တေးဂီတ
 
-journal.window.settings.activity.default.planning.description = အချိန်သတ်မှတ်ခြင်း၊ ပြက္ခဒိန်စီမံခြင်း၊ အစည်းအဝေးအတွက် ပြင်ဆင်ခြင်းနှင့် ဆွေးနွေးမည့် အစီအစဉ် သတ်မှတ်ခြင်း
+journal.window.settings.activity.default.planning.description = အချိန်သတ်မှတ်ခြင်း၊ ပြက္ခဒိန်စီမံခြင်း၊ အစည်းအဝေး ပြင်ဆင်ခြင်းနှင့် ဆွေးနွေးမည့် အစီအစဉ် သတ်မှတ်ခြင်း
 
 journal.window.settings.activity.default.planning.name = စီစဉ်ခြင်း
 
@@ -140,7 +140,7 @@ journal.window.settings.activity.default.productivity.description = စာရင
 
 journal.window.settings.activity.default.productivity.name = အလုပ်စီမံခြင်း
 
-journal.window.settings.activity.default.reading.description = စာအုပ်များ၊ PDF များ၊ ဆောင်းပါးများ၊ အမှတ်အသားပြုထားသည့် စာပိုဒ်များနှင့် လမ်းညွှန်စာတမ်းများ
+journal.window.settings.activity.default.reading.description = စာအုပ်များ၊ PDF များ၊ ဆောင်းပါးများ၊ မှတ်သားစာပိုဒ်များနှင့် လမ်းညွှန်စာတမ်းများ
 
 journal.window.settings.activity.default.reading.name = စာဖတ်ခြင်း
 
@@ -160,7 +160,7 @@ journal.window.settings.activity.default.travel.description = စီစဉ်ထ
 
 journal.window.settings.activity.default.travel.name = ခရီးသွားခြင်း
 
-journal.window.settings.activity.default.video.description = မျက်နှာပြင်ပေါ်တွင် ဗီဒီယိုများနှင့် တိုက်ရိုက်ထုတ်လွှင့်သည့် အကြောင်းအရာများ ကြည့်ခြင်း
+journal.window.settings.activity.default.video.description = မျက်နှာပြင်ပေါ်တွင် ဗီဒီယိုနှင့် တိုက်ရိုက်ထုတ်လွှင့်မှုများ ကြည့်ခြင်း
 
 journal.window.settings.activity.default.video.name = ဗီဒီယို
 
@@ -198,7 +198,7 @@ journal.window.settings.button.label.cancel = ပယ်ဖျက်
 
 journal.window.settings.button.label.change = ပြောင်း
 
-journal.window.settings.button.label.check.now = အခု စစ်ဆေးပါ
+journal.window.settings.button.label.check.now = ယခု စစ်ဆေးပါ
 
 journal.window.settings.button.label.clean.up.logs = လုပ်ဆောင်မှုမှတ်တမ်း အဟောင်းများ အပြီးဖျက်
 
@@ -271,14 +271,14 @@ journal.window.settings.clues.add.create = "{ $name }" ကို { $facet_name }
 journal.window.settings.clues.add.hint = { $facet_name } တစ်ခုတည်းနှင့် သက်ဆိုင်သည့် အမည်ကို မှတ်စုမရှိသေးသော်လည်း သဲလွန်စအဖြစ် ချက်ချင်း သုံးနိုင်သည်။
 
 journal.window.settings.clues.add.in.other.notes = { $quantity ->
-       *[other] { $name } သည် လောလောဆယ် { $other_facet } တွင် ရှိသည် (မှတ်စု { $count } ခု)။
+       *[other] { $name } သည် ယခု { $other_facet } တွင် ရှိသည် (မှတ်စု { $count } ခု)။
     }
 
-journal.window.settings.clues.add.in.other.plain = { $name } သည် လောလောဆယ် { $other_facet } တွင် ရှိသည်။
+journal.window.settings.clues.add.in.other.plain = { $name } သည် ယခု { $other_facet } တွင် ရှိသည်။
 
 journal.window.settings.clues.add.kept.out.here = { $facet_name } မှ ချန်ထားသည်
 
-journal.window.settings.clues.add.move.here = ဒီနေရာသို့ ရွှေ့
+journal.window.settings.clues.add.move.here = ဤနေရာသို့ ရွှေ့
 
 journal.window.settings.clues.add.placeholder = ရှိပြီးသား အမည်များကို ရှာပါ သို့မဟုတ် အမည်အသစ် ရိုက်ထည့်ပါ
 
@@ -286,16 +286,16 @@ journal.window.settings.clues.add.type.label = အမျိုးအစား
 
 journal.window.settings.clues.appearance.bridge.add = သဲလွန်စများ ထည့်
 
-journal.window.settings.clues.appearance.bridge.empty = ဒီကဏ္ဍနှင့် ဆက်စပ်ထားသည့် အမည် မရှိသေးပါ။
+journal.window.settings.clues.appearance.bridge.empty = ဤကဏ္ဍနှင့် ဆက်စပ်ထားသည့် အမည် မရှိသေးပါ။
 
 journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
-       *[other] ဂျာနယ်က အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဒီဖော်ပြချက်နှင့် ဒီကဏ္ဍရှိ အမည် { $count } ခုကို သဲလွန်စအဖြစ် ဖတ်သည်။
+       *[other] ဂျာနယ်က အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဤဖော်ပြချက်နှင့် ဤကဏ္ဍရှိ အမည် { $count } ခုကို သဲလွန်စအဖြစ် ဖတ်သည်။
     }
 
 journal.window.settings.clues.appearance.bridge.review = သဲလွန်စများ ပြန်စစ်
 
 journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
-       *[other] ဒီကဏ္ဍ၏ အမည်များကို သဲလွန်စအဖြစ် မသုံးသေးပါ။ အသုံးပြုနေသည့် ကဏ္ဍအားလုံးတွင် ရှိသော မျှဝေထားသည့် အမည်များ၏ မှတ်စုများထဲမှ ထက်ဝက်ကျော် ဒီကဏ္ဍတွင် မရှိသောကြောင့် ဖြစ်သည်။
+       *[other] ဤကဏ္ဍ၏ အမည်များကို သဲလွန်စအဖြစ် မသုံးသေးပါ။ အသုံးပြုနေသည့် ကဏ္ဍအားလုံးတွင် ရှိသော မျှဝေထားသည့် အမည်များ၏ မှတ်စုများထဲမှ ထက်ဝက်ကျော် ဤကဏ္ဍတွင် မရှိသောကြောင့် ဖြစ်သည်။
     }
 
 journal.window.settings.clues.appearance.bridge.why = အကြောင်းရင်း ကြည့်
@@ -346,25 +346,25 @@ journal.window.settings.clues.detail.desc.edit = ပြင်
 
 journal.window.settings.clues.detail.desc.empty = ဖော်ပြချက် မသတ်မှတ်ရသေးပါ။ ဂျာနယ်က "{ $facet_name }" ကို အခြားကဏ္ဍများနှင့် ခွဲခြားသိနိုင်ရန် ဖော်ပြချက် ထည့်ပါ။
 
-journal.window.settings.clues.detail.desc.label = ဒီသဲလွန်စများနှင့် တွဲဖတ်သည့် ဖော်ပြချက်
+journal.window.settings.clues.detail.desc.label = ဤသဲလွန်စများနှင့် တွဲဖတ်သည့် ဖော်ပြချက်
 
 journal.window.settings.clues.detail.heading = သဲလွန်စများ
 
-journal.window.settings.clues.detail.intro = ဂျာနယ်က အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဒီကဏ္ဍ၏ ဖော်ပြချက်နှင့် အောက်ပါအမည်များထဲမှ 20 အထိ ဖတ်သည်။ { $facet_name } နှင့် သက်ဆိုင်သည့် အမည်များ ထည့်ပါ၊ နေရာမှားနေသည့် အမည်များကို သက်ဆိုင်ရာကဏ္ဍသို့ ရွှေ့ပါ၊ သို့မဟုတ် ဒီကဏ္ဍနှင့် မသက်ဆိုင်သည်များကို ချန်ထားပါ။
+journal.window.settings.clues.detail.intro = ဂျာနယ်က အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဤကဏ္ဍ၏ ဖော်ပြချက်နှင့် အောက်ပါအမည်များထဲမှ 20 အထိ ဖတ်သည်။ { $facet_name } နှင့် သက်ဆိုင်သည့် အမည်များ ထည့်ပါ၊ နေရာမှားနေသည့် အမည်များကို သက်ဆိုင်ရာကဏ္ဍသို့ ရွှေ့ပါ၊ သို့မဟုတ် ဤကဏ္ဍနှင့် မသက်ဆိုင်သည်များကို ချန်ထားပါ။
 
 journal.window.settings.clues.filter.placeholder = { $facet_name } ရှိ အမည်များ စစ်ထုတ်
 
-journal.window.settings.clues.keepout.body.many.none = ထိုအမည်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ နောက်မှ အမည်တစ်ခုခုကို သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ ပြန်ထည့်နိုင်သည်။
+journal.window.settings.clues.keepout.body.many.none = ထိုအမည်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ နောက်မှ အမည်တစ်ခုခုကို သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ ပြန်ထည့်နိုင်သည်။
 
 journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
-       *[other] ထိုအမည်များ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ထိုအမည်များ၏ { $facet_name } မှတ်စု { $notes } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်များ ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
-    }
+   *[other] ထိုအမည်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ထိုအမည်များ၏ { $facet_name } မှတ်စု { $notes } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်များ ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
+}
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } ကို ဂျာနယ်ထဲမှာ ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ အချိန်မရွေး ပြန်ထည့်နိုင်သည်။
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } ကို ဂျာနယ်ထဲတွင် ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ အချိန်မရွေး ပြန်ထည့်နိုင်သည်။
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-       *[other] { $entity_name } ကို ဂျာနယ်ထဲမှာ ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ၎င်း၏ { $facet_name } မှတ်စု { $count } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်ကို ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
-    }
+   *[other] { $entity_name } ကို ဂျာနယ်ထဲတွင် ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ၎င်း၏ { $facet_name } မှတ်စု { $count } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်ကို ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
+}
 
 journal.window.settings.clues.keepout.heading.many = အမည် { $count } ခုကို { $facet_name } မှ ချန်ထားမည်လား။
 
@@ -380,7 +380,7 @@ journal.window.settings.clues.list.count = { $cap } ခုအနက် { $listed
 
 journal.window.settings.clues.list.heading = သဲလွန်စအဖြစ် သုံးသည့် အမည်များ
 
-journal.window.settings.clues.list.sub = တစ်နေ့တာအတွင်း ဒီအမည်များ ပါလာလျှင် အခိုက်အတန့်များကို { $facet_name } ထဲ ခွဲထည့်ရာတွင် အထောက်အကူဖြစ်သည်။
+journal.window.settings.clues.list.sub = တစ်နေ့တာအတွင်း ဤအမည်များ ပါလာလျှင် အခိုက်အတန့်များကို { $facet_name } ထဲ ခွဲထည့်ရာတွင် အထောက်အကူဖြစ်သည်။
 
 journal.window.settings.clues.move.dest.label = { $from_facet } မှ ရွှေ့မည့်နေရာ
 
@@ -406,7 +406,7 @@ journal.window.settings.clues.overview.heading = ဂျာနယ်က ကဏ္
 
 journal.window.settings.clues.overview.intro = အခိုက်အတန့်များကို ကဏ္ဍခွဲထည့်ရာတွင် ဂျာနယ်က အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် ထိုကဏ္ဍနှင့် အဓိက သက်ဆိုင်သည့် အမည် 20 အထိ ဖတ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်ပြီး အဓိကကဏ္ဍ မရှင်းသည့် အမည်များကို ချန်ထားသည်။ ထို့ကြောင့် ကဏ္ဍများတွင် တူညီစွာ ပါဝင်သည့် ကိရိယာများနှင့် လူများကြောင့် အခိုက်အတန့်များကို ကဏ္ဍမှား မထည့်မိပါ။
 
-journal.window.settings.clues.owner.footnote = ကိုယ့်အမည်က ကဏ္ဍတစ်ခုနှင့် တစ်ခုကို ခွဲခြားရာတွင် အထောက်အကူ မပြုသဖြင့် ဒီစာရင်းမှာ ဘယ်တော့မှ မပါဝင်ပါ။
+journal.window.settings.clues.owner.footnote = မိမိအမည်သည် ကဏ္ဍတစ်ခုနှင့် တစ်ခုကို ခွဲခြားရာတွင် အထောက်အကူ မပြုသဖြင့် ဤစာရင်းတွင် မည်သည့်အခါမျှ မပါဝင်ပါ။
 
 journal.window.settings.clues.ripple.enters.many = { $other_facet } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းဝင်မည့် အမည်များ၊ { $names }
 
@@ -414,9 +414,9 @@ journal.window.settings.clues.ripple.enters.one = { $other_facet } ၏ ထိပ
 
 journal.window.settings.clues.ripple.heading = သဲလွန်စများ ပြောင်းလဲပုံ
 
-journal.window.settings.clues.ripple.hint.many = ဒီအမည်များထဲမှ { $other_facet } နှင့် မသက်ဆိုင်သည်များ ရှိလျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
+journal.window.settings.clues.ripple.hint.many = ဤအမည်များထဲမှ { $other_facet } နှင့် မသက်ဆိုင်သည်များ ရှိလျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
 
-journal.window.settings.clues.ripple.hint.one = ဒီအမည်က { $other_facet } နှင့် မသက်ဆိုင်လျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
+journal.window.settings.clues.ripple.hint.one = ဤအမည်သည် { $other_facet } နှင့် မသက်ဆိုင်လျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
 
 journal.window.settings.clues.ripple.leaves = { $facet_name } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းမှ ထွက်မည့် အမည်များ၊ { $names }
 
@@ -437,32 +437,32 @@ journal.window.settings.clues.row.hide.split = ကဏ္ဍအလိုက် �
 journal.window.settings.clues.row.keep.out = ချန်ထား
 
 journal.window.settings.clues.row.majority.notes = { $quantity ->
-       *[other] မှတ်စု { $total } ခုအနက် { $here } ခု ဒီမှာရှိ
-    }
+   *[other] မှတ်စု { $total } ခုအနက် { $here } ခု ဤနေရာတွင်ရှိ
+}
 
 journal.window.settings.clues.row.move = ရွှေ့
 
-journal.window.settings.clues.row.only.here.none = ဒီမှာပဲရှိ · မှတ်စု မရှိသေး
+journal.window.settings.clues.row.only.here.none = ဤနေရာတွင်သာရှိ · မှတ်စု မရှိသေး
 
 journal.window.settings.clues.row.only.here.notes = { $quantity ->
-       *[other] ဒီမှာပဲရှိ · မှတ်စု { $count } ခု
-    }
+   *[other] ဤနေရာတွင်သာရှိ · မှတ်စု { $count } ခု
+}
 
 journal.window.settings.clues.row.see.split = ကဏ္ဍအလိုက် ခွဲပြထားမှု ကြည့်
 
-journal.window.settings.clues.rules.actions = အမည် ရွှေ့ခြင်း သို့မဟုတ် ချန်ထားခြင်း။ အမည်တစ်ခုကို ရွှေ့လျှင် ၎င်း၏ မှတ်စုများကို ဒီကဏ္ဍမှ ရွေးထားသည့်ကဏ္ဍသို့ ရွှေ့ပြီး ဒီကဏ္ဍတွင် ချန်ထားမည်။ အမည်တစ်ခုကို ချန်ထားလျှင် ၎င်း၏ ယခင်မှတ်တမ်းကို မဖျက်ဘဲ ဒီကဏ္ဍနှင့် ၎င်း၏ သဲလွန်စများမှ ဖယ်ရှားမည်။ ဂျာနယ်ကလည်း ဒီကဏ္ဍသို့ အလိုအလျောက် ပြန်မထည့်တော့ပါ။
+journal.window.settings.clues.rules.actions = အမည် ရွှေ့ခြင်း သို့မဟုတ် ချန်ထားခြင်း။ အမည်တစ်ခုကို ရွှေ့လျှင် ၎င်း၏ မှတ်စုများကို ဤကဏ္ဍမှ ရွေးထားသည့်ကဏ္ဍသို့ ရွှေ့ပြီး ဤကဏ္ဍမှ ချန်ထားမည်။ အမည်တစ်ခုကို ချန်ထားလျှင် ၎င်း၏ ယခင်မှတ်တမ်းကို မဖျက်ဘဲ ဤကဏ္ဍနှင့် ၎င်း၏ သဲလွန်စများမှ ဖယ်ရှားမည်။ ဂျာနယ်ကလည်း ဤကဏ္ဍသို့ အလိုအလျောက် ပြန်မထည့်တော့ပါ။
 
-journal.window.settings.clues.rules.excluded = စာရင်းတွင် မပါဝင်သည်များမှာ ကိုယ့်အမည်၊ ဖျောက်ထားသည့် အမည်များ၊ ကဏ္ဍတစ်ခုမှ ချန်ထားသည့် အမည်များနှင့် အသံပိတ်ထားသည့် ကဏ္ဍများ ဖြစ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်သည့် မှတ်စုစုစုပေါင်းကို တွက်ရာတွင် အသံပိတ်ထားသည့် ကဏ္ဍများကိုလည်း မထည့်တွက်ပါ။
+journal.window.settings.clues.rules.excluded = စာရင်းတွင် မပါဝင်သည်များမှာ မိမိအမည်၊ ဖျောက်ထားသည့် အမည်များ၊ ကဏ္ဍတစ်ခုမှ ချန်ထားသည့် အမည်များနှင့် အသံပိတ်ထားသည့် ကဏ္ဍများ ဖြစ်သည်။ ကဏ္ဍအများနှင့် ဆက်စပ်သည့် မှတ်စု စုစုပေါင်းကို တွက်ရာတွင် အသံပိတ်ထားသည့် ကဏ္ဍများကိုလည်း မထည့်တွက်ပါ။
 
 journal.window.settings.clues.rules.multi = အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုထက်ပို၍ ပါဝင်သောအမည်ကို အသုံးပြုနေသည့် ကဏ္ဍအားလုံးရှိ ထိုအမည်၏ သိမ်းထားသော မှတ်စုများထဲမှ ထက်ဝက်ကျော် ရှိသည့် ကဏ္ဍအောက်တွင်သာ ဖော်ပြသည်။ အရေအတွက်တူနေသော အမည်များနှင့် မှတ်စုမရှိသေးသော မျှဝေထားသည့် အမည်များကို မည်သည့်ကဏ္ဍတွင်မျှ သဲလွန်စအဖြစ် မသုံးပါ။
 
-journal.window.settings.clues.rules.mute = ကဏ္ဍတစ်ခုကို နောက်ရက်များအတွက် ဆက်မသုံးတော့ဘူးလား။ အသံပိတ်ထားလျှင် ယခင်မှတ်တမ်း မပျက်ပါ။ ထိုကဏ္ဍထဲသို့ အခိုက်အတန့်အသစ်များ မထည့်တော့ဘဲ ၎င်း၏ မှတ်စုများကြောင့် အသုံးပြုနေဆဲ အခြားကဏ္ဍများနှင့် ဆက်စပ်သည့် အမည်များ စာရင်းဝင်ရန်လည်း အတားအဆီး မဖြစ်တော့ပါ။
+journal.window.settings.clues.rules.mute = ကဏ္ဍတစ်ခုကို နောက်ရက်များအတွက် ဆက်မသုံးတော့ပါသလား။ အသံပိတ်ထားလျှင် ယခင်မှတ်တမ်း မပျက်ပါ။ ထိုကဏ္ဍထဲသို့ အခိုက်အတန့်အသစ်များ မထည့်တော့ဘဲ ၎င်း၏ မှတ်စုများကြောင့် အသုံးပြုနေဆဲ အခြားကဏ္ဍများနှင့် ဆက်စပ်သည့် အမည်များ စာရင်းဝင်ရန်လည်း အတားအဆီး မဖြစ်တော့ပါ။
 
 journal.window.settings.clues.rules.order = ထိုကဏ္ဍတွင် သိမ်းထားသည့် မှတ်စုအများဆုံးကို အရင်၊ ထို့နောက် နောက်ဆုံးမှတ်စု ရက်စွဲ၊ ထို့နောက် အမည်အလိုက် စီသည်။ ပထမ 20 ခုကိုသာ ဖော်ပြပြီး ကျန်သည်များကို ရေတွက်ရုံသာ ရေတွက်သည်။
 
 journal.window.settings.clues.rules.single = အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုတည်းတွင်သာ ရှိပါက မှတ်စုမရှိသေးလျှင်ပင် သဲလွန်စအဖြစ် သုံးနိုင်သည်။
 
-journal.window.settings.clues.rules.trigger = ဒီသဲလွန်စ 20 ကို ဂျာနယ် ရွေးပုံ
+journal.window.settings.clues.rules.trigger = ဤသဲလွန်စ 20 ကို ဂျာနယ် ရွေးပုံ
 
 journal.window.settings.clues.section.desc = ကဏ္ဍများက ဘဝ၏ အစိတ်အပိုင်းများကို ခွဲထားပေးသည်။ ဂျာနယ်က ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် သဲလွန်စအဖြစ် သုံးသည့် အမည် 20 အထိကို သုံးပြီး နေ့စဉ် အခိုက်အတန့်များကို အသုံးပြုနေသည့် ကဏ္ဍများထဲ ခွဲထည့်သည်။
 
@@ -481,24 +481,24 @@ journal.window.settings.clues.select.keep.out = ချန်ထား
 journal.window.settings.clues.select.move = ရွှေ့မည့် နေရာ…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
-       *[other] { $other_facet } အတွက် သဲလွန်စ (ဟိုမှာ မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဒီမှာ { $here } ခု)
-    }
+   *[other] { $other_facet } အတွက် သဲလွန်စ (ထိုနေရာတွင် မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဤနေရာတွင် { $here } ခု)
+}
 
 journal.window.settings.clues.shared.none = { $facets } နှင့် မျှဝေထားသည် · မှတ်စု မရှိသေး
 
 journal.window.settings.clues.shared.open = { $other_facet } ဖွင့်
 
 journal.window.settings.clues.shared.summary = { $quantity ->
-       *[other] { $facet_name } တွင် အမည် { $count } ခု၊ ဒီမှာ သဲလွန်စအဖြစ် မသုံးပါ
-    }
+   *[other] { $facet_name } တွင် အမည် { $count } ခု၊ ဤနေရာတွင် သဲလွန်စအဖြစ် မသုံးပါ
+}
 
-journal.window.settings.clues.shared.tied = { $facets } တွင် မျှဝေထားသည် · ဘယ်နေရာမှာမှ သဲလွန်စအဖြစ် မသုံးပါ
+journal.window.settings.clues.shared.tied = { $facets } တွင် မျှဝေထားသည် · မည်သည့်နေရာတွင်မျှ သဲလွန်စအဖြစ် မသုံးပါ
 
 journal.window.settings.clues.shared.waiting.in = { $quantity ->
-       *[other] { $other_facet } တွင် နံပါတ် { $cap } နောက်၌ စောင့်နေသည် (ဟိုမှာ မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဒီမှာ { $here } ခု)
-    }
+   *[other] { $other_facet } တွင် နံပါတ် { $cap } နောက်၌ စောင့်နေသည် (ထိုနေရာတွင် မှတ်စု { $total } ခုအနက် { $other_notes } ခု · ဤနေရာတွင် { $here } ခု)
+}
 
-journal.window.settings.clues.state.empty = { $facet_name } တွင် အမည် မရှိသေးပါ။ ဒီကဏ္ဍအတွက် အရေးပါသည့် လူ၊ ပရောဂျက် သို့မဟုတ် ကိရိယာများကို အပေါ်မှာ ထည့်ပါ။ သို့မဟုတ် တစ်နေ့တာအတွင်း ၎င်းတို့ ပါလာသည့်အခါ ဂျာနယ်က ထည့်ပေးမည်။
+journal.window.settings.clues.state.empty = { $facet_name } တွင် အမည် မရှိသေးပါ။ ဤကဏ္ဍအတွက် အရေးပါသည့် လူ၊ ပရောဂျက် သို့မဟုတ် ကိရိယာများကို အပေါ်တွင် ထည့်ပါ။ သို့မဟုတ် တစ်နေ့တာအတွင်း ၎င်းတို့ ပါလာသည့်အခါ ဂျာနယ်က ထည့်ပေးမည်။
 
 journal.window.settings.clues.state.error.body = ဂျာနယ်မှ သဲလွန်စစာရင်းကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
@@ -506,25 +506,25 @@ journal.window.settings.clues.state.error.heading = သဲလွန်စမျ�
 
 journal.window.settings.clues.state.loading = ဂျာနယ်က သဲလွန်စအဖြစ် သုံးသည့် အမည်များကို ဖတ်နေသည်…
 
-journal.window.settings.clues.state.muted = { $facet_name } ကို အသံပိတ်ထားသည်။ ဂျာနယ်က အသံပိတ်ထားသည့် ကဏ္ဍများထဲ အခိုက်အတန့်အသစ်များ မထည့်ပါ။ အခြားကဏ္ဍများအတွက် သဲလွန်စရွေးရာတွင်လည်း ၎င်းတို့၏ မှတ်စုများကို မရေတွက်ပါ။ ပြန်အသုံးပြုရန် အပေါ်မှာ အသံပြန်ဖွင့်ပါ။
+journal.window.settings.clues.state.muted = { $facet_name } ကို အသံပိတ်ထားသည်။ ဂျာနယ်က အသံပိတ်ထားသည့် ကဏ္ဍများထဲ အခိုက်အတန့်အသစ်များ မထည့်ပါ။ အခြားကဏ္ဍများအတွက် သဲလွန်စရွေးရာတွင်လည်း ၎င်းတို့၏ မှတ်စုများကို မရေတွက်ပါ။ ပြန်အသုံးပြုရန် အပေါ်တွင် အသံပြန်ဖွင့်ပါ။
 
 journal.window.settings.clues.state.no.match = "{ $query }" နှင့် ကိုက်ညီသည့် အမည် မရှိပါ။
 
 journal.window.settings.clues.state.retry = ထပ်စမ်းပါ
 
-journal.window.settings.clues.state.shared.only = ဒီမှာ သဲလွန်စအဖြစ် သုံးသည့် အမည် မရှိသေးပါ။ အသုံးပြုနေသည့် ကဏ္ဍများရှိ { $facet_name } နှင့် မျှဝေထားသော အမည်များ၏ မှတ်စုများထဲမှ ထက်ဝက်ကျော် ဒီမှာ မရှိပါ။ { $facet_name } တစ်ခုတည်းနှင့် သက်ဆိုင်သည့် အမည် ထည့်ပါ၊ သို့မဟုတ် နေရာမှားနေသည့် အမည်များကို အခြားကဏ္ဍများမှ ဒီနေရာသို့ ရွှေ့ပါ။
+journal.window.settings.clues.state.shared.only = ဤနေရာတွင် သဲလွန်စအဖြစ် သုံးသည့် အမည် မရှိသေးပါ။ အသုံးပြုနေသည့် ကဏ္ဍများရှိ { $facet_name } နှင့် မျှဝေထားသော အမည်များ၏ မှတ်စုများထဲမှ ထက်ဝက်ကျော် ဤနေရာတွင် မရှိပါ။ { $facet_name } တစ်ခုတည်းနှင့် သက်ဆိုင်သည့် အမည် ထည့်ပါ၊ သို့မဟုတ် နေရာမှားနေသည့် အမည်များကို အခြားကဏ္ဍများမှ ဤနေရာသို့ ရွှေ့ပါ။
 
-journal.window.settings.clues.state.single.facet = လောလောဆယ် အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုသာ ရှိသည်။ နောက်ကဏ္ဍတစ်ခု ထည့်လျှင် ဂျာနယ်က ၎င်းတို့ကို ခွဲခြားရန် ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် သဲလွန်စအမည် 20 အထိ ဖတ်မည်။
+journal.window.settings.clues.state.single.facet = ယခု အသုံးပြုနေသည့် ကဏ္ဍတစ်ခုသာ ရှိသည်။ နောက်ကဏ္ဍတစ်ခု ထည့်လျှင် ဂျာနယ်က ၎င်းတို့ကို ခွဲခြားရန် ကဏ္ဍတစ်ခုစီ၏ ဖော်ပြချက်နှင့် သဲလွန်စအမည် 20 အထိ ဖတ်မည်။
 
 journal.window.settings.clues.tab.clues = သဲလွန်စများ
 
 journal.window.settings.clues.tab.telling.apart = ကဏ္ဍများ ခွဲခြားခြင်း
 
-journal.window.settings.clues.tab.your.facets = ကိုယ့်ကဏ္ဍများ
+journal.window.settings.clues.tab.your.facets = သင့်ကဏ္ဍများ
 
-journal.window.settings.clues.waiting.next = အပေါ်မှာ နေရာလွတ်လာလျှင် နောက်ဝင်မည့် အမည်များ၊ { $names }
+journal.window.settings.clues.waiting.next = အပေါ်တွင် နေရာလွတ်လာလျှင် နောက်ဝင်မည့် အမည်များ၊ { $names }
 
-journal.window.settings.clues.waiting.note = ဂျာနယ်က ပထမဆုံး အမည် { $cap } ခုကိုသာ သဲလွန်စအဖြစ် ဖတ်သည်။ ဒီမှာ နေရာမှားနေသည့် အမည်များကို ရွှေ့ထားလျှင် သို့မဟုတ် ချန်ထားလျှင် ထိပ်ဆုံး { $cap } ခုကို ရှင်းလင်းချိန်တွင် မလိုသည့်အမည်များ စာရင်းထဲ တက်မလာပါ။
+journal.window.settings.clues.waiting.note = ဂျာနယ်က ပထမဆုံး အမည် { $cap } ခုကိုသာ သဲလွန်စအဖြစ် ဖတ်သည်။ ဤနေရာတွင် နေရာမှားနေသည့် အမည်များကို ရွှေ့ထားလျှင် သို့မဟုတ် ချန်ထားလျှင် ထိပ်ဆုံး { $cap } ခုကို ရှင်းလင်းချိန်တွင် မလိုသည့်အမည်များ စာရင်းထဲ တက်မလာပါ။
 
 journal.window.settings.clues.waiting.summary = { $quantity ->
        *[other] နံပါတ် { $cap } နောက်တွင် နောက်ထပ် { $count } ခု စောင့်နေသည်
@@ -534,9 +534,9 @@ journal.window.settings.config.detail.also.removing.erased.things.from.backups =
 
 journal.window.settings.config.detail.backend = နောက်ခံလုပ်ဆောင်စနစ် မမှန်ပါ။{ $slot1 }{ $backend }။ အောက်ပါတို့ထဲမှ တစ်ခု ဖြစ်ရမည်။{ $slot2 }{ $allowed }
 
-journal.window.settings.config.detail.erase.window.days = အမှိုက်ပုံးမှ အပြီးမဖျက်မီ ရက်အရေအတွက်သည်{ $slot1 }{ $min }{ $slot2 }မှ{ $slot3 }{ $max } အထိ ကိန်းပြည့် ဖြစ်ရမည်။
+journal.window.settings.config.detail.erase.window.days = အမှိုက်ပုံး အပြီးမဖျက်မီ ရက်သည်{ $slot1 }{ $min }{ $slot2 }မှ{ $slot3 }{ $max } အထိ ကိန်းပြည့် ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.home.timezone.must.be.a.name = အိမ်စံတော်ချိန်ဇုန်သည် { $slot1 } ကဲ့သို့ အမည်တစ်ခု ဖြစ်ရမည်။
 
@@ -548,23 +548,23 @@ journal.window.settings.config.detail.owner.name.must.not.be.a = ပိုင်
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ပရိုဖိုင်ပုံ အကြံပြုချက်များသည် ကွန်ပျူတာပေါ်ရှိ ဂျာနယ်တွင်သာ လည်ပတ်သည်။
 
-journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.condition.not.object = { $name } သည် object ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.gate.not.object = processing gate သည် object ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.history.confirmed.boolean = processing history_confirmed သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.mode.invalid = processing mode သည် realtime သို့မဟုတ် deferred ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.not.object = processing သည် object ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.processing.time.window.format = time_window.{ $key } ကို HH:MM ပုံစံဖြင့် ရေးရမည်။
 
-journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.providers.byo.thinking.budget.must.be = providers.byo_thinking_budget သည် 0, 8192, 16384, 32768 ထဲမှ တစ်ခု ဖြစ်ရမည်။
 
@@ -572,7 +572,7 @@ journal.window.settings.config.detail.request.must.be.an.object = တောင�
 
 journal.window.settings.config.detail.section.must.be.an.object = အပိုင်းသည် object ဖြစ်ရမည်။
 
-journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }သည် Boolean တန်ဖိုး ဖြစ်ရမည်။
+journal.window.settings.config.detail.transcribe.boolean = { $field }{ $slot1 }သည် မှန်/မှားတန်ဖိုး ဖြစ်ရမည်။
 
 journal.window.settings.config.detail.transcribe.parakeet.cpp.device.must.be = transcribe.parakeet-cpp.device သည် auto, cpu ထဲမှ တစ်ခု ဖြစ်ရမည်။
 
@@ -582,21 +582,21 @@ journal.window.settings.consent.facet.delete.copy.back.back = နောက်သ
 
 journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ငန်းတစ်ခုက ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
-journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ဒီကဏ္ဍကို ဖျက်
+journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ဤကဏ္ဍကို ဖျက်
 
 journal.window.settings.consent.facet.delete.copy.cancel.cancel = ပယ်ဖျက်
 
 journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = ယခု အပြီးဖျက်
 
-journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲမှာ မရှိတော့ပါ။
+journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ဂျာနယ်ထဲတွင် မရှိတော့ပါ။
 
 journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။
 
-journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။ ဒီကဏ္ဍကို ဖျက်ရန် အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ။
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ဂျာနယ်တွင် အသံမပိတ်ထားသည့် ကဏ္ဍ အနည်းဆုံးတစ်ခု လိုသည်။ ဤကဏ္ဍကို ဖျက်ရန် အခြားကဏ္ဍတစ်ခုကို အရင် အသံပြန်ဖွင့်ပါ သို့မဟုတ် ထည့်ပါ။
 
-journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = ဒီကဏ္ဍထဲရှိ အရာအားလုံးကို အပြီးဖျက်မည်။
+journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = ဤကဏ္ဍထဲရှိ အရာအားလုံးကို အပြီးဖျက်မည်။
 
-journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.the.facet = ဒီကဏ္ဍထဲရှိ အရာအားလုံးကို ရွှေ့မည်။
+journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.the.facet = ဤကဏ္ဍထဲရှိ အရာအားလုံးကို ရွှေ့မည်။
 
 journal.window.settings.consent.facet.delete.copy.list.its.activity.log = ၎င်း၏ လုပ်ဆောင်ချက် မှတ်တမ်း
 
@@ -604,7 +604,7 @@ journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.acti
 
 journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = ၎င်းတွေ့ရှိသည့် လုပ်ဆောင်ချက်များနှင့် ၎င်းတို့အကြောင်း ရေးထားသည့်စာ
 
-journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = ၎င်းနှင့်ဆက်စပ်သည့် မှတ်သားထားသည့် အရာများအကြောင်း သိမ်းထားသော မှတ်စုများ
+journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = ၎င်း၏ မှတ်သားထားသည့် အရာများအကြောင်း သိမ်းထားသည့် မှတ်စုများ
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
@@ -614,35 +614,35 @@ journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.t
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
-journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = ဒီအမည်ပေးထားသည့် ကဏ္ဍအသစ်တွင် ထိုအပိုင်းများကို သိမ်းထားမည်။
+journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = ဤအမည်ပေးထားသည့် ကဏ္ဍအသစ်တွင် ထိုအပိုင်းများကို သိမ်းထားမည်။
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = အမှိုက်ပုံး ဖွင့်
 
 journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = ယခု ဂျာနယ်မှ ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲမှာ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = ပြန်လည်ရယူ
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = ပြန်ယူလျှင် အမှိုက်ပုံးထဲတွင် ရှိနေစဉ်က ဂျာနယ်ထဲ ဝင်လာသည်များကို ဒီကဏ္ဍထဲ ခွဲမထည့်ပါ။ အခြားကဏ္ဍနှင့် မျှဝေထားသည့် အပိုင်းတစ်ခုလည်း ဒီကဏ္ဍထဲ ပြန်မရောက်နိုင်ပါ။
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = ပြန်ယူလျှင် အမှိုက်ပုံးထဲတွင် ရှိနေစဉ်က ဂျာနယ်ထဲ ဝင်လာသည်များကို ဤကဏ္ဍထဲ ခွဲမထည့်ပါ။ အခြားကဏ္ဍနှင့် မျှဝေထားသည့် အပိုင်းတစ်ခုလည်း ဤကဏ္ဍထဲ ပြန်မရောက်နိုင်ပါ။
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ဒီကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်ထားသည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်၏ အခြားနေရာများရှိ အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ဒီကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = ဤကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်သည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်အခြားနေရာရှိ အနှစ်ချုပ်များ အပြီးမဖျက်ပါ၊ ဤကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ဒီကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်ထားသည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။ ဂျာနယ်၏ အခြားနေရာများရှိ အနှစ်ချုပ်များလည်း မူလနေရာမှာ ဆက်ရှိပြီး ဒီကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = ဤကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများနှင့် ၎င်းနှင့် ဆက်စပ်သည့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်အခြားနေရာရှိ အနှစ်ချုပ်များ မူလနေရာ၌ ဆက်ရှိပြီး ဤကဏ္ဍအကြောင်း ပါနေနိုင်သည်။
 
 journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ
 
-journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = ဒီကဏ္ဍကို ဖျက်မည်လား။
+journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = ဤကဏ္ဍကို ဖျက်မည်လား။
 
-journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = ဒီကဏ္ဍကို အခု အပြီးဖျက်မည်လား။
+journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = ဤကဏ္ဍကို ယခု အပြီးဖျက်မည်လား။
 
 journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = အမှိုက်ပုံးသို့ ရွှေ့ပြီး
 
@@ -650,21 +650,21 @@ journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answ
 
 journal.window.settings.consent.settings.feedback.close.local.access = စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့် ပိတ်
 
-journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ဒီကွန်ပျူတာမှ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ပိတ်မည်လား။
+journal.window.settings.consent.settings.feedback.close.local.access.to.this.computer = ဤကွန်ပျူတာမှ စက်တွင်း ဝင်ရောက်အသုံးပြုခွင့်ကို ပိတ်မည်လား။
 
 journal.window.settings.consent.settings.feedback.keep.it.closed = ဆက်ပိတ်ထား
 
 journal.window.settings.consent.settings.feedback.keep.it.open = ဆက်ဖွင့်ထား
 
-journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ဒီကွန်ပျူတာပေါ်ရှိ လူတိုင်းကို ဂျာနယ် ဖွင့်သုံးခွင့်ပေးမည်လား။
+journal.window.settings.consent.settings.feedback.open.your.journal.to.everyone.on = ဤကွန်ပျူတာပေါ်ရှိ လူတိုင်းကို ဂျာနယ် ဖွင့်သုံးခွင့်ပေးမည်လား။
 
-journal.window.settings.consent.settings.feedback.yes.open.it = ဟုတ်ကဲ့၊ ဖွင့်
+journal.window.settings.consent.settings.feedback.yes.open.it = ဟုတ်ပါသည်၊ ဖွင့်
 
-journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ အေးဂျင့်များထံမှာ ဆက်ရှိမည်။
+journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ အေးဂျင့်များထံတွင် ဆက်ရှိမည်။
 
-journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ ထိုအေးဂျင့်ထံမှာ ဆက်ရှိမည်။
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = အေးဂျင့်တစ်ခုက ဖတ်ပြီးသား အချက်အလက်များ ထိုအေးဂျင့်ထံတွင် ဆက်ရှိမည်။
 
-journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = ပြန်ယူနေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က ပြန်ထည့်ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = ပြန်ယူနေစဉ် ကြားတွင် ရပ်သွားသည်။ ဂျာနယ်က ပြန်ထည့်ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။
 
 journal.window.settings.consent.trash.copy.audio.audio = အသံ
 
@@ -672,21 +672,21 @@ journal.window.settings.consent.trash.copy.backuplink.backup = အရန်မ�
 
 journal.window.settings.consent.trash.copy.body.body.data = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်
 
-journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = ဒီနောက် ထိုအရာများကို ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = ယင်းနောက် ထိုအရာများကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = ဒီနောက် ဒီအရာကို ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = ယင်းနောက် ဤအရာကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = အခြားလုပ်ငန်းတစ်ခုက ဒီအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = အခြားလုပ်ငန်းတစ်ခုက ဤအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.consent.trash.copy.cancel.cancel = ပယ်ဖျက်
 
 journal.window.settings.consent.trash.copy.confirmempty.empty.the.trash = အမှိုက်ပုံးကို ရှင်းမည်လား။
 
-journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = အမှိုက်ပုံးသို့ ရွှေ့နေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က ရွှေ့ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။
+journal.window.settings.consent.trash.copy.detaching.this.stopped.part.way.into.the = အမှိုက်ပုံးသို့ ရွှေ့နေစဉ် ကြားတွင် ရပ်သွားသည်။ ဂျာနယ်က ရွှေ့ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။
 
 journal.window.settings.consent.trash.copy.elsewhere.backups.your.journal.made.while.it = ဂျာနယ်က အခြားဖိုင်တွဲတွင် ရှိစဉ် ပြုလုပ်ခဲ့သည့် အရန်မိတ္တူများသည် မူလအတိုင်း ကျန်ရှိမည်။
 
-journal.window.settings.consent.trash.copy.emptyfailed.couldn.t.empty.the.trash.what = အမှိုက်ပုံး ရှင်းမရပါ။ ဒီစာရင်းရှိ အရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.emptyfailed.couldn.t.empty.the.trash.what = အမှိုက်ပုံး ရှင်းမရပါ။ ဤစာရင်းရှိ အရာများ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထပ်စမ်းပါ။
 
 journal.window.settings.consent.trash.copy.emptytrash.empty.trash = အမှိုက်ပုံး ရှင်း
 
@@ -694,11 +694,11 @@ journal.window.settings.consent.trash.copy.entityhidden.hidden = ဖျောက
 
 journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = ပြန်ယူသည့်အခါ ဖျောက်ထားလျက် ပြန်ရောက်မည်။
 
-journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = ဒီအမည်နှင့် အခြားမှတ်သားထားသည့် အရာတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် ဒီအရာကို ၎င်းနှင့်အတူ သီးခြား ပြန်ထည့်မည်။
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = ဤအမည်နှင့် အခြားမှတ်သားထားသည့် အရာတစ်ခု ဂျာနယ်ထဲတွင် ရှိနေပြီ။ ပြန်ယူလျှင် ဤအရာကို ၎င်းနှင့်အတူ သီးခြား ပြန်ထည့်မည်။
 
-journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = အပြီးဖျက်မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = အပြီးဖျက်မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲ။ ထပ်စမ်းပါ။
 
-journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = အပြီးဖျက်မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.erasefailedone.couldn.t.erase.that.so.it = အပြီးဖျက်မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲ။ ထပ်စမ်းပါ။
 
 journal.window.settings.consent.trash.copy.erasenow.erase.now = ယခု အပြီးဖျက်
 
@@ -706,29 +706,29 @@ journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = မကြ�
 
 journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = အမှိုက်ပုံးကို ဖွင့်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။
 
-journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = ဒီအမည်နှင့် အခြားကဏ္ဍတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ဒီကဏ္ဍကို ပြန်ထည့်မည်။
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = ဤအမည်နှင့် အခြားကဏ္ဍတစ်ခု ဂျာနယ်ထဲတွင် ရှိနေပြီ။ ပြန်ယူလျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ဤကဏ္ဍကို ပြန်ထည့်မည်။
 
-journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = ထိုအရာများ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = ထိုအရာများ အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ။
 
-journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = နောက်ထပ် 1 ခု အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the = နောက်ထပ် 1 ခု အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ။
 
-journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = ထိုအရာ အမှိုက်ပုံးထဲမှာ မရှိတော့ပါ။
+journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = ထိုအရာ အမှိုက်ပုံးထဲတွင် မရှိတော့ပါ။
 
-journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = ဂျာနယ်က B2 အတွက် သုံးသည့် ကီးသည် ဖိုင်များကို မဖျက်နိုင်သဖြင့် B2 က မိတ္တူများကို ဖျောက်ထားသည်။ bucket ထဲမှာ ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဖျောက်ထားသည့်ဖိုင်များကို lifecycle စည်းမျဉ်းက ဖယ်ရှားသည်အထိ ၎င်းတို့ ဆက်ရှိမည်။
+journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = B2 အတွက် ဂျာနယ် သုံးသည့် ကီးသည် ဖိုင်မဖျက်နိုင်၍ B2 က မိတ္တူများ ဖျောက်ထားသည်။ bucket ထဲတွင် ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် lifecycle စည်းမျဉ်းက ဖျောက်ထားသည့်ဖိုင်များ ဖယ်ရှားသည်အထိ ၎င်းတို့ ဆက်ရှိမည်။
 
 journal.window.settings.consent.trash.copy.imported.things.you.imported = ထည့်သွင်းခဲ့သည့် အရာများ
 
-journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှု ဂျာနယ်ထဲမှာ မရှိတော့သဖြင့် ဒီအရာကို ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှု ဂျာနယ်ထဲတွင် မရှိတော့သဖြင့် ဤအရာကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = ၎င်း၏ ထည့်သွင်းမှုကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
-journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = ၎င်းနှင့်ဆိုင်သည့် ထည့်သွင်းမှု အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = ၎င်း၏ ထည့်သွင်းမှု အမှိုက်ပုံးထဲတွင် ရှိသည်။ ၎င်းကို အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
-journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = ဖိုင်တစ်ဖိုင်စီ၏ တည်နေရာကို ဂျာနယ် မမှတ်သားမီ သိမ်းဆည်းခဲ့သည့် မီဒီယာကို မော်ကွန်းမှ ဘေးကင်းစွာ ထုတ်မရပါ။ ထို့ကြောင့် မော်ကွန်းထဲမှာ ဆက်သိမ်းထားသည်။
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = ဖိုင်တစ်ဖိုင်စီ၏ တည်နေရာကို ဂျာနယ် မမှတ်သားမီ သိမ်းဆည်းခဲ့သည့် မီဒီယာကို မော်ကွန်းမှ ဘေးကင်းစွာ ထုတ်မရပါ။ ထို့ကြောင့် မော်ကွန်းထဲတွင် ဆက်သိမ်းထားသည်။
 
 journal.window.settings.consent.trash.copy.location.location = တည်နေရာ
 
-journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = bucket က ဖိုင်များကို မဖျက်နိုင်အောင် သော့ခတ်ထားနိုင်သည်။ သော့ခတ်မှုများ ကုန်ဆုံးပြီး ထိုဗားရှင်းများကို ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှုပေးသူ၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ မိတ္တူများ ဆက်ရှိမည်။
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = bucket သည် ဖိုင်များ မဖျက်နိုင်ရန် သော့ခတ်ထားနိုင်သည်။ သော့ခတ်မှု ကုန်ဆုံးပြီး ထိုဗားရှင်းများ ကိုယ်တိုင်ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှုပေးသူ၏ စည်းမျဉ်းက ဖယ်ရှားသည်အထိ မိတ္တူများ ဆက်ရှိမည်။
 
 journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = ထိုအရာများမှ ဂျာနယ်၏ အခြားနေရာတွင် ဖန်တီးထားသည်များထဲမှ အချို့တွင် ထိုအရာများအကြောင်း ပါနေနိုင်သည်။
 
@@ -738,11 +738,11 @@ journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.yo
 
 journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = ထိုအရာအကြောင်း ပါသည့် ဂျာနယ်၏ အခြားနေရာရှိ အချက်အလက်များကို အပြီးမဖျက်ပါ။
 
-journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = ထိုအရာများ ပေါင်းစည်းထားခဲ့သည့် ကဏ္ဍ ဂျာနယ်ထဲမှာ မရှိတော့သဖြင့် ထိုအရာများကို ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = ထိုအရာများ ပေါင်းစည်းထားခဲ့သည့် ကဏ္ဍ ဂျာနယ်ထဲတွင် မရှိတော့သဖြင့် ထိုအရာများကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = ပြန်ယူလျှင် ပေါင်းစည်းပြီးနောက် ကျန်ခဲ့သည့် နေရာ၊ မည်သည့်ကဏ္ဍထဲမှာမှ မဟုတ်သည့်နေရာသို့ ပြန်ထည့်မည်။
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = ပြန်ယူလျှင် ပေါင်းစည်းပြီးနောက် ကျန်ခဲ့သည့် နေရာ၊ မည်သည့်ကဏ္ဍထဲတွင်မျှ မဟုတ်သည့်နေရာသို့ ပြန်ထည့်မည်။
 
-journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = အပိုင်းထဲတွင် ဒီဖိုင်၏ နေရာ၌ အခြားဖိုင်တစ်ခု ရှိနေသရွေ့ ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = အပိုင်းထဲတွင် ဤဖိုင်၏ နေရာ၌ အခြားဖိုင်တစ်ခု ရှိနေသရွေ့ ပြန်ယူ၍ မရပါ။
 
 journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်းတို့၏ မူရင်းမီဒီယာများကိုလည်း အတူ အပြီးဖျက်မည်။
 
@@ -750,9 +750,9 @@ journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.
 
 journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = ပြန်ယူလျှင် မူလအပိုင်းထဲ ပြန်ထည့်မည်။ သိမ်းထားမှု ဆက်တင်များအရ အမှတ်အသားပြုထားဆဲဆိုလျှင် ပင်မစာမျက်နှာ၏ စာရင်းကို နောက်တစ်ကြိမ် ပြန်လုပ်သည့်အခါ စာရင်းထဲ ပြန်ပါမည်။
 
-journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = ၎င်း၏ အပိုင်း ဂျာနယ်ထဲမှာ မရှိတော့သဖြင့် ဒီအရာကို ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = ၎င်း၏ အပိုင်း ဂျာနယ်ထဲတွင် မရှိတော့သဖြင့် ဤအရာကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = ၎င်း၏ အပိုင်း အမှိုက်ပုံးထဲမှာ ရှိသည်။ အပိုင်းကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = ၎င်း၏ အပိုင်း အမှိုက်ပုံးထဲတွင် ရှိသည်။ အပိုင်းကို အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = ၎င်းတို့၏ အပိုင်းများနှင့် ၎င်းတို့မှ ဖန်တီးထားသမျှကို အတူ အပြီးမဖျက်ပါ။
 
@@ -762,25 +762,25 @@ journal.window.settings.consent.trash.copy.other.other.things.in.your.journal = 
 
 journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 1 မှ 30 အထိ ကိန်းတစ်ခု ရွေးပါ။
 
-journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = ၎င်း၏ အပိုင်းကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = ၎င်း၏ အပိုင်းကို အမှိုက်ပုံးမှ အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.consent.trash.copy.recover.recover = ပြန်လည်ရယူ
 
-journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲ။ ထပ်စမ်းပါ။
 
-journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = ပြန်ယူ၍ မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။ ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = ပြန်ယူ၍ မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲ။ ထပ်စမ်းပါ။
 
-journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။
+journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = ပြန်ယူ၍ မရသဖြင့် ထိုအရာများ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲ။
 
-journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = ပြန်ယူ၍ မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲ။
+journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = ပြန်ယူ၍ မရသဖြင့် ထိုအရာ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲ။
 
-journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = ဒီကဏ္ဍအမည်က ယခု အခြားကဏ္ဍတစ်ခုကို ညွှန်းနေသဖြင့် ပြန်ယူ၍ မရပါ။
+journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = ဤကဏ္ဍအမည်သည် ယခု အခြားကဏ္ဍတစ်ခုကို ညွှန်းနေသဖြင့် ပြန်ယူ၍ မရပါ။
 
 journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = ပြန်ယူပြီး အစားထိုး
 
-journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = ဒီအမည်နှင့် အခြားကဏ္ဍတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ဒီကဏ္ဍကို ပြန်ထည့်မည်။
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = ဤအမည်နှင့် အခြားကဏ္ဍတစ်ခု ဂျာနယ်ထဲတွင် ရှိနေပြီ။ ပြန်ယူလျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ဤကဏ္ဍကို ပြန်ထည့်မည်။
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = ရွေးထားသည့် ကဏ္ဍ 1 ခုနှင့် အမည်တူသည့် ကဏ္ဍတစ်ခု ဂျာနယ်ထဲမှာ ရှိနေပြီ။ ပြန်ယူလျှင် အမည်တူကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ရွေးထားသည့်ကဏ္ဍကို ပြန်ထည့်မည်။
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = ရွေးထားသည့် ကဏ္ဍ 1 ခုနှင့် အမည်တူသည့် ကဏ္ဍတစ်ခု ဂျာနယ်ထဲတွင် ရှိနေပြီ။ ပြန်ယူလျှင် အမည်တူကဏ္ဍနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အပြီးဖျက်ပြီး ရွေးထားသည့်ကဏ္ဍကို ပြန်ထည့်မည်။
 
 journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = ပြန်ယူပြီး အစားထိုးမည်လား။
 
@@ -798,47 +798,47 @@ journal.window.settings.consent.trash.copy.settingmore.how.this.works = အလ�
 
 journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = ၎င်းပါဝင်သည့် အရန်မိတ္တူတစ်ခုစီကို ၎င်းမပါဘဲ ပြန်ရေးသည်။ ထို့နောက် သိုလှောင်ရာက ခွင့်ပြုသည့်နေရာတွင် ၎င်းယူထားသည့် နေရာကို ရှင်းသည်။ အရန်မိတ္တူတစ်ခုမျှ မပျောက်ပါ။ မည်သည့်အရန်မိတ္တူမှမဆို ဂျာနယ်ကို ပြန်ယူနိုင်ဆဲ ဖြစ်သည်။
 
-journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = ဂျာနယ်ထဲတွင် အပြီးဖျက်ခြင်းကို သတ်မှတ်ချိန်အတိုင်း အမြဲလုပ်သည်။ အရန်သိမ်းခြင်း ခဏရပ်ထားလျှင် သို့မဟုတ် သိုလှောင်ရာကို ချိတ်ဆက်မရလျှင် အရန်မိတ္တူများမှ တတ်နိုင်ချိန်တွင် ဆက်ဖယ်ရှားမည်။
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = ဂျာနယ်တွင် သတ်မှတ်ချိန်တိုင်း အမြဲအပြီးဖျက်သည်။ အရန်သိမ်းမှု ရပ်ထားလျှင် သို့မဟုတ် သိုလှောင်ရာ ချိတ်ဆက်မရလျှင် အရန်မိတ္တူများမှ တတ်နိုင်ချိန် ဆက်ဖယ်ရှားမည်။
 
-journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = ဆက်သိမ်းထားသည့် အရာတစ်ခုက အပြီးဖျက်ခဲ့သည့် အရာနှင့် တူညီလျှင်၊ ဥပမာ ဖိုင်တစ်ဖိုင်တည်း၏ မိတ္တူဖြစ်လျှင် ထိုအစိတ်အပိုင်းက ဆက်သိမ်းထားသည့်အရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။
+journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = ဆက်သိမ်းထားသည့် အရာတစ်ခုသည် အပြီးဖျက်ခဲ့သည့် အရာနှင့် တူညီလျှင်၊ ဥပမာ ဖိုင်တစ်ဖိုင်တည်း၏ မိတ္တူဖြစ်လျှင် ထိုအပိုင်းသည် ဆက်သိမ်းထားရာ၏ အစိတ်အပိုင်းအဖြစ် ကျန်မည်။
 
-journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = ယခင် အရန်သိမ်းရာနေရာ၊ ဂျာနယ်က အခြားဖိုင်တွဲတွင် ရှိစဉ် ပြုလုပ်ခဲ့သည့် အရန်မိတ္တူများ၊ ဖိုင်တစ်ခုစီ၏ တည်နေရာကို ဂျာနယ် မမှတ်သားမီ သိမ်းခဲ့သည့် မီဒီယာ၊ အခြားစက်များ ပြုလုပ်ခဲ့သည့် မိတ္တူများနှင့် ဂျာနယ်က ဒီလုပ်ဆောင်ချက်ကို မလုပ်နိုင်မီ အပြီးဖျက်ခဲ့သည့် အရာများ အကျုံးမဝင်ပါ။
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = ယခင် အရန်သိမ်းရာနေရာ၊ ဂျာနယ်က အခြားဖိုင်တွဲတွင် ရှိစဉ် ပြုလုပ်ခဲ့သည့် အရန်မိတ္တူများ၊ ဖိုင်တစ်ခုစီ၏ တည်နေရာကို ဂျာနယ် မမှတ်သားမီ သိမ်းခဲ့သည့် မီဒီယာ၊ အခြားစက်များ ပြုလုပ်ခဲ့သည့် မိတ္တူများနှင့် ဂျာနယ်က ဤလုပ်ဆောင်ချက်ကို မလုပ်နိုင်မီ အပြီးဖျက်ခဲ့သည့် အရာများ အကျုံးမဝင်ပါ။
 
-journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = ဆက်သိမ်းထားသည့် အချက်အလက်များ၊ ဥပမာ လူတစ်ဦး၏ အသေးစိတ်အချက်အလက်များထဲတွင် ဂျာနယ်က ၎င်းအကြောင်း ရေးခဲ့သည့် စာကြောင်းများသည် အပြီးမဖျက်မီက အရန်မိတ္တူများတွင် ကျန်နေနိုင်သည်။
+journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = ဆက်သိမ်းထားသည့် အရာများ၊ ဥပမာ လူတစ်ဦး၏ အသေးစိတ်များထဲတွင် ဂျာနယ်က ၎င်းအကြောင်း ရေးခဲ့သည့် စာကြောင်းများသည် အပြီးမဖျက်မီက အရန်မိတ္တူများတွင် ကျန်နေနိုင်သည်။
 
-journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = လက်ရှိ အရန်သိမ်းရာနေရာရှိ အရန်မိတ္တူများ၊ ဒီဂျာနယ်ကို ပြန်မယူမီက သိမ်းထားသော အရန်မိတ္တူများ အပါအဝင်နှင့် မီဒီယာမော်ကွန်းများ အကျုံးဝင်သည်။ မီဒီယာမော်ကွန်းတွင် ရှိနေဆဲ မီဒီယာကို သိမ်းထားသည်။
+journal.window.settings.consent.trash.copy.settingmorelines.this.covers.the.backups.at.the = လက်ရှိ အရန်သိမ်းရာနေရာရှိ အရန်မိတ္တူများ၊ ဤဂျာနယ်ကို ပြန်မယူမီက သိမ်းထားသော အရန်မိတ္တူများ အပါအဝင်နှင့် မီဒီယာမော်ကွန်းများ အကျုံးဝင်သည်။ မီဒီယာမော်ကွန်းတွင် ရှိနေဆဲ မီဒီယာကို သိမ်းထားသည်။
 
-journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "အခု အပြီးဖျက်" တွင် ဒီရွေးစရာကို တစ်ကြိမ်စီ အမှန်ခြစ်မထားဘဲ ပြသည်။ သတ်မှတ်ရက်တွင် အမှိုက်ပုံးက အပြီးဖျက်သည့်အရာများ အရန်မိတ္တူများမှာ ဆက်ရှိသည်။
+journal.window.settings.consent.trash.copy.settingnoteoff.erase.now.shows.the.choice.unticked = "ယခု အပြီးဖျက်" တွင် ရွေးချယ်မှု အခါတိုင်း အမှန်ခြစ်မထားဘဲ ပြသည်။ သတ်မှတ်ရက်၌ အမှိုက်ပုံး အပြီးဖျက်သည်များ အရန်မိတ္တူများ၌ ဆက်ရှိသည်။
 
-journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "အခု အပြီးဖျက်" တွင် အစကတည်းက အမှန်ခြစ်ထားသည်။ သတ်မှတ်ရက်တွင် အမှိုက်ပုံးက အပြီးဖျက်သည့်အရာများကို အရန်မိတ္တူများမှလည်း ဖယ်ရှားမည်။
+journal.window.settings.consent.trash.copy.settingnoteon.erase.now.starts.ticked.and.what = "ယခု အပြီးဖျက်" တွင် အစကတည်းက အမှန်ခြစ်ထားသည်။ သတ်မှတ်ရက်တွင် အမှိုက်ပုံးက အပြီးဖျက်သည်များကို အရန်မိတ္တူများမှပါ ဖယ်ရှားမည်။
 
-journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = ထိုကဏ္ဍများထဲ ခွဲထည့်ထားသည့် အပိုင်းများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.stay.in = ထိုကဏ္ဍများထဲ ခွဲထည့်ထားသည့် အပိုင်းများ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
-journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = ထိုကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများ ဂျာနယ်ထဲမှာ ဆက်ရှိမည်။
+journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = ထိုကဏ္ဍထဲ ခွဲထည့်ထားသည့် အပိုင်းများ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
 journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = ရှင်းလင်းချိန်တွင် အမှိုက်ပုံးထဲ ရှိခဲ့သည့် လူများနှင့် အပိုင်းများအတွက် ပြောသူအချက်အလက်များ ကျန်နေသည်။
 
 journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = ပြန်ယူလျှင် ရှင်းလင်းခဲ့သည်များကို ပြန်ထည့်မည်။ တူညီသော အပိုင်းများနှင့် လူများအတွက် နောက်ပိုင်း ပြန်လုပ်ထားသည်များကို အမည်ပေးထားသည့် ပြောသူများ အပါအဝင် အစားထိုးမည်။
 
-journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = ထိုအရာများမှ ဂျာနယ်၏ အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာများအကြောင်း ပါနေနိုင်သည်။
+journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = ထိုအရာများမှ ဂျာနယ်အခြားနေရာ၌ ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာများအကြောင်း ပါနေနိုင်သည်။
 
-journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ထိုအရာမှ ဂျာနယ်၏ အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ထိုအရာမှ ဂျာနယ်အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
 
-journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = အပြီးဖျက်ခဲ့သည်များကို အရန်မိတ္တူများမှ ဖယ်ရှားနေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ပြန်ဆက်လုပ်သည်။
+journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = အပြီးဖျက်ခဲ့သည်များကို အရန်မိတ္တူများမှ ဖယ်ရှားနေစဉ် ကြားတွင် ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ပြန်ဆက်လုပ်သည်။
 
-journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှုမှ လာသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဒီအရာကို ပြန်ယူပါ။
+journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှုမှ လာသည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်ယူပြီးမှ ဤအရာကို ပြန်ယူပါ။
 
 journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = ၎င်းထဲရှိ ထည့်သွင်းမှုနှင့် သိမ်းထားသည့်ဖိုင်ကိုလည်း အတူ အပြီးဖျက်မည်။
 
 journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.holds.is.erased = ၎င်းထဲရှိ ထည့်သွင်းမှုကိုလည်း အတူ အပြီးဖျက်မည်။
 
-journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = ဒီအရာကို အမှိုက်ပုံးသို့ ရွှေ့နေဆဲဖြစ်သည်။ ပြီးလျှင် ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = ဤအရာကို အမှိုက်ပုံးသို့ ရွှေ့နေဆဲဖြစ်သည်။ ပြီးလျှင် ထပ်စမ်းပါ။
 
-journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = အမှိုက်ပုံးသို့ ရွှေ့နေစဉ် ကြားမှာ ရပ်သွားသည်။ ဂျာနယ်က ရွှေ့ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။ ပြီးလျှင် ပြန်ယူနိုင်သည် သို့မဟုတ် အပြီးဖျက်နိုင်သည်။
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = အမှိုက်ပုံးသို့ ရွှေ့နေစဉ် ကြားတွင် ရပ်သွားသည်။ ဂျာနယ်က ရွှေ့ပြီးစီးရန် ဆက်ကြိုးစားနေသည်။ ပြီးလျှင် ပြန်ယူနိုင်သည် သို့မဟုတ် အပြီးဖျက်နိုင်သည်။
 
 journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = ၎င်းထဲတွင် ထည့်သွင်းမှုတစ်ခုလည်း ပါသည်။
 
-journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = ၎င်း၏ တစ်စိတ်တစ်ပိုင်း လာရာ ထည့်သွင်းမှုကို အရင် ပြန်ယူပါ။ ထိုထည့်သွင်းမှု အမှိုက်ပုံးထဲမှာ ရှိသည်။
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = ၎င်း၏ တစ်စိတ်တစ်ပိုင်း လာရာ ထည့်သွင်းမှုကို အရင် ပြန်ယူပါ။ ၎င်းသည် အမှိုက်ပုံးထဲတွင် ရှိသည်။
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = ဂျာနယ်ထဲတွင် အခြားမှတ်သားထားသည့် အရာတစ်ခုက ၎င်း၏နေရာ၌ ရှိနေ၍ ပြန်ယူ၍ မရပါ။
 
@@ -846,7 +846,7 @@ journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versionin
 
 journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = သိုလှောင်ရာက ဖျက်ထားသည့် ဖိုင်များ၏ ယခင်ဗားရှင်းများကို သိမ်းထားသည်။ ထိုဗားရှင်းများကို ဖျက်သည်အထိ သို့မဟုတ် ဝန်ဆောင်မှုပေးသူ၏ စည်းမျဉ်းများက ဖယ်ရှားသည်အထိ မိတ္တူများ bucket ထဲတွင် ရှိနေမည်။
 
-journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = ယခု လုပ်နေသည့် အရန်သိမ်းမှု ပြီးလျှင် ဒီလုပ်ဆောင်ချက် စမည်။
+journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = ယခု လုပ်နေသည့် အရန်သိမ်းမှု ပြီးလျှင် ဤလုပ်ဆောင်ချက် စမည်။
 
 journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits = ထိုအရာများမှ ဖြစ်လာပြီး အမှိုက်ပုံးထဲ သီးခြားရှိနေသည့် အပိုင်းကိုလည်း အတူ အပြီးဖျက်မည်။
 
