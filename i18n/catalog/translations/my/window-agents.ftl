@@ -1190,7 +1190,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = ဂျာ�
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = ဂျာနယ်က အလိုအလျောက် လုပ်ပေးသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။ ဖုန်းတွင် အက်ပ်ကို ဖွင့်ပြီး ရှေ့တွင် ထားပါ။
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင် ဖြစ်ပါသည်။
+journal.window.agents.visible.text.your.journal.is.always.private.only = သင့်ဂျာနယ်သည် အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းသာ ပိုင်ဆိုင်ပါသည်။
 
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = ဂျာနယ်က solstone.me ထံ လိပ်စာ ယခု တောင်းနေသည်။
 
@@ -1552,7 +1552,7 @@ journal.window.network.app.onoff.sub.byo.closed = ဖွင့်ထားသည
 
 journal.window.network.app.onoff.sub.hosted = ဖွင့်ထားသည်၊ မည်သည့်နေရာမှမဆို ချိတ်ဆက်နိုင်သည်
 
-journal.window.network.brandlock.line = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင် ဖြစ်ပါသည်။
+journal.window.network.brandlock.line = သင့်ဂျာနယ်သည် အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းသာ ပိုင်ဆိုင်ပါသည်။
 
 journal.window.network.button.label.cancel.edit = ပြင်ဆင်မှု ပယ်ဖျက်
 
@@ -1578,7 +1578,7 @@ journal.window.network.check.pairing.cta = တွဲချိတ်မှု စ
 
 journal.window.network.client.last.added.at = နောက်ဆုံး ထည့်ခဲ့ချိန် { $timestamp }
 
-journal.window.network.computer.linux.note = linux တွင်ဆိုလျှင် လင့်ခ်ကို { $filename } အဖြစ် သိမ်းပြီး အောက်ပါကွန်မန်းကိုလည်း သုံးနိုင်သည်။
+journal.window.network.computer.linux.note = linux တွင် လင့်ခ်ကို { $filename } အဖြစ်လည်း သိမ်းဆည်းပြီး အောက်ပါကွန်မန်းကို လုပ်ဆောင်နိုင်သည်:
 
 journal.window.network.computer.step.one = အောက်ရှိ တွဲချိတ်လင့်ခ်ကို ထိုကွန်ပျူတာဆီ ပို့ပြီး ထိုနေရာတွင် ဖွင့်ပါ
 
@@ -1762,7 +1762,7 @@ journal.window.network.local.network.firewall.note = windows က မမေးခ
 
 journal.window.network.local.network.not.reachable = စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။
 
-journal.window.network.local.network.open = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်
+journal.window.network.local.network.open = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်ထားသည်
 
 journal.window.network.local.network.open.cta = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်
 
@@ -1988,7 +1988,7 @@ journal.window.network.success.removed = တွဲဖြုတ်ပြီးပ
 
 journal.window.network.success.verify.note = ထိုစက်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုစက်တွင်ပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
-journal.window.network.success.verify.note.anywhere = ထိုစက်ပေါ်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ပြီး ထိုနေရာတွင် ဖြေပါ။ ထိုစက်က မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
+journal.window.network.success.verify.note.anywhere = ထိုစက်ပေါ်တွင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုနေရာတွင် ဖြေပါ။ ထိုစက်သည် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
 journal.window.network.success.verify.note.this.computer = solstone အက်ပ်က မေးလျှင် ဤအမှတ်အသားအတိုင်း ပြထားကြောင်း စစ်ဆေးပြီး ထိုအက်ပ်တွင်ပင် ဖြေပါ။ ကိုယ်တိုင် တွဲချိတ်ခဲ့ခြင်း မဟုတ်ပါသလား။
 
@@ -2076,7 +2076,7 @@ journal.window.network.window.state.text.device.type = စက်အမျို�
 
 journal.window.network.window.state.text.failed.to.unpair = တွဲဖြုတ်၍ မရခဲ့ပါ
 
-journal.window.network.window.state.text.nothing.yet = ဘာမှ မရှိသေးပါ
+journal.window.network.window.state.text.nothing.yet = မည်သည့်အရာမျှ မရှိသေးပါ
 
 journal.window.network.window.state.text.reported.name = စက်က ပေးသည့် အမည်
 
@@ -2086,7 +2086,7 @@ journal.window.network.window.state.text.this.device = ဤစက်
 
 journal.window.oauth.callback.failure = လက်မှတ်ထိုးဝင်မှု မပြီးပါ။ ဂျာနယ်သို့ ပြန်သွားပြီး ထပ်စမ်းပါ။
 
-journal.window.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဤတဘ်ကို ပိတ်ပြီး ဂျာနယ်ကို ပြန်သွားနိုင်သည်။
+journal.window.oauth.callback.success = လက်မှတ်ထိုးဝင်ပြီးပြီ။ ဤတဘ်ကို ပိတ်ပြီး ဂျာနယ်သို့ ပြန်သွားနိုင်သည်။
 
 journal.window.oauth.cancel.after.code = စိတ်ပြောင်းသွားသလား။ ဤတဘ်ကို ပိတ်ပါ။ ဘာမှ မချိတ်ဆက်ထားပါ။ ဤကုဒ်ကို ထပ်သုံး၍ မရတော့ပါ။
 
@@ -2986,7 +2986,7 @@ journal.window.thinking.copy.runs.right.on.your.journal.s = ဂျာနယ် �
 
 journal.window.thinking.copy.save.key = ကီး သိမ်း
 
-journal.window.thinking.copy.saved = သိမ်းပြီးပြီ
+journal.window.thinking.copy.saved = သိမ်းပြီး
 
 journal.window.thinking.copy.setting.up = စီစဉ်သတ်မှတ်နေသည်
 
@@ -3156,7 +3156,7 @@ journal.window.thinking.copy.your.journal.can.t.read.its = ဂျာနယ်က
 
 journal.window.thinking.copy.your.journal.is.here.choose.how = ဂျာနယ်က ဤနေရာတွင် ရှိသည်။ စီမံလုပ်ဆောင်ပုံကို အောက်တွင် ရွေးပါ။
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = ဘာမှ မပို့မီ ဂျာနယ်က ဝန်ဆောင်မှုကို အတည်ပြုရမည်။ အတည်ပြု၍ မရလျှင် မပို့ပါ။
+journal.window.thinking.copy.your.journal.must.verify.the.service = မည်သည့်အရာမျှ မပို့မီ ဂျာနယ်က ဝန်ဆောင်မှုကို အတည်ပြုရမည်။ အတည်ပြု၍ မရလျှင် မပို့ပါ။
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = မပို့မီ ဂျာနယ်က ဝန်ဆောင်မှုကို ပြန်စစ်ရန် လိုသည်။
 
@@ -3316,7 +3316,7 @@ journal.window.thinking.label.thinking.events = စဉ်းစားမှု �
 
 journal.window.thinking.label.tool.calls = ကိရိယာ ခေါ်သုံးမှုများ
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = ဘာမှ မပို့မီ ဂျာနယ်က ဝန်ဆောင်မှုကို အတည်ပြုရမည်။ အတည်ပြု၍ မရလျှင် မပို့ပါ။
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = မည်သည့်အရာမျှ မပို့မီ ဂျာနယ်က ဝန်ဆောင်မှုကို အတည်ပြုရမည်။ အတည်ပြု၍ မရလျှင် မပို့ပါ။
 
 journal.window.thinking.lane.check.failed.keep.active = စက်တွင်း သတ်မှတ်မှုကို စစ်၍ မရခဲ့ပါ။ { $active_lane } ကို သုံးနိုင်သေးသည်။
 

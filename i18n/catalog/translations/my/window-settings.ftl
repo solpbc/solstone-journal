@@ -238,7 +238,7 @@ journal.window.settings.button.label.preview = အစမ်းကြည့်
 
 journal.window.settings.button.label.profile = ပရိုဖိုင်
 
-journal.window.settings.button.label.show.older = အရင်က အရာများ ပြ
+journal.window.settings.button.label.show.older = ယခင်အရာများ ပြ
 
 journal.window.settings.button.label.storage = သိုလှောင်မှု
 
@@ -822,7 +822,7 @@ journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = ထိုအရာများမှ ဂျာနယ်အခြားနေရာ၌ ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာများအကြောင်း ပါနေနိုင်သည်။
 
-journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ထိုအရာမှ ဂျာနယ်အခြားနေရာတွင် ပြုလုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = ထိုအရာမှ ဂျာနယ်၏ အခြားနေရာတွင် လုပ်ထားသည့် အနှစ်ချုပ်များကို အပြီးမဖျက်ပါ။ ၎င်းတို့တွင် ထိုအရာအကြောင်း ပါနေနိုင်သည်။
 
 journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = အပြီးဖျက်ခဲ့သည်များကို အရန်မိတ္တူများမှ ဖယ်ရှားနေစဉ် ကြားတွင် ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ပြန်ဆက်လုပ်သည်။
 
@@ -3804,7 +3804,7 @@ journal.window.settings.vision.detail.unknown.category = မသိသော အ�
 
 journal.window.sources.copy.empty.no.devices.are.paired.yet = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
-journal.window.sources.copy.error.this.didn.t.load = ၎င်းကို ဖွင့်၍ မရပါ။
+journal.window.sources.copy.error.this.didn.t.load = ဤအရာကို ဖွင့်၍ မရပါ။
 
 journal.window.sources.copy.import.import.files.from.other.apps = အခြားအက်ပ်များမှ ဖိုင်များ ထည့်သွင်း
 

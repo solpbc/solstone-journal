@@ -3569,7 +3569,7 @@ journal.window.transcripts.speaker.copy.line.only.body = အဖြေသည် �
 
 journal.window.transcripts.speaker.copy.line.only.link = ပြောသူများ
 
-journal.window.transcripts.speaker.copy.line.owner = ဂျာနယ်က မည်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် မိမိပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
+journal.window.transcripts.speaker.copy.line.owner = ဂျာနယ်က မည်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် သင်ပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
 
 journal.window.transcripts.speaker.copy.line.person = ထိုသူကို ရွေးမရပါ။ အခြားတစ်ဦး သို့မဟုတ် မသိသူတစ်ဦးကို ရွေးပါ။
 

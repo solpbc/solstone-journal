@@ -168,7 +168,7 @@ journal.window.backup.copy.action.labels.understand = နားလည်ပါ�
 
 journal.window.backup.copy.action.labels.view.key = ပြန်ရယူကီး ကြည့်
 
-journal.window.backup.copy.brand.lock = သင့်ဂျာနယ်က အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းပိုင် ဖြစ်ပါသည်။
+journal.window.backup.copy.brand.lock = သင့်ဂျာနယ်သည် အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းသာ ပိုင်ဆိုင်ပါသည်။
 
 journal.window.backup.copy.confirm.escape = ကီး ပြန်ကြည့်
 
@@ -236,7 +236,7 @@ journal.window.backup.copy.destination.modes.hosted.desc = စက်ပြင်
 
 journal.window.backup.copy.destination.modes.hosted.note = စက်မှ မထွက်မီ စက်ပေါ်တွင် ကုဒ်ဝှက်ထားသည့် မိတ္တူကိုသာ { $slot1 } က သိမ်းထားသည်။
 
-journal.window.backup.copy.destination.modes.hosted.title = { $slot1 } လည်ပတ်ပေးသော
+journal.window.backup.copy.destination.modes.hosted.title = { $slot1 } လည်ပတ်ပေးသည်
 
 journal.window.backup.copy.destination.object.lock.summary = ဘတ်ကတ် ပြင်ဆင်ရန် မှတ်ချက်များ
 
@@ -2837,7 +2837,7 @@ journal.window.import.response.error.that.action.isn.t.available.in = လက်�
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = ထိုစုစည်းဖိုင်ကို အစမ်းကြည့်မရခဲ့ပါ။
 
-journal.window.import.response.error.that.delete.couldn.t.be.read = ဖျက်ရန် တောင်းဆိုမှုကို ဖတ်မရ၍ ဘာမှ မဖျက်ခဲ့ပါ။
+journal.window.import.response.error.that.delete.couldn.t.be.read = ဖျက်ရန် တောင်းဆိုမှုကို ဖတ်မရ၍ မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
 
 journal.window.import.response.error.that.file.is.too.large.to = ထိုဖိုင်က ထည့်သွင်းရန် ကြီးလွန်းသည်။
 
@@ -2881,7 +2881,7 @@ journal.window.import.response.error.your.journal.can.t.open.heic = ဂျာန
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = ဂျာနယ်က ဖျက်ခြင်းကို အပြီးမလုပ်နိုင်ခဲ့ပါ။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်၍ ဘာမှ မဖျက်ခဲ့ပါ။
+journal.window.import.response.error.your.journal.couldn.t.move.that = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်၍ မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
 
 journal.window.import.response.error.your.journal.s.background.service.isn = ဂျာနယ်၏ နောက်ကွယ်ဝန်ဆောင်မှု မလည်ပတ်ပါ။ စတင်ပြီး ထပ်စမ်းပါ။
 
@@ -3547,7 +3547,7 @@ journal.window.link.heading = ဤရင်းမြစ်ကို ဖွင့�
 
 journal.window.link.invalid = ဂျာနယ်က ဤလင့်ခ်ကို မဖွင့်ပါ။
 
-journal.window.link.open.journal = ဂျာနယ် ဖွင့်
+journal.window.link.open.journal = ဂျာနယ်ကို ဖွင့်
 
 journal.window.link.read.error = ဤရင်းမြစ်ကို ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။
 

@@ -394,7 +394,7 @@ journal.window.entities.copy.grid.show.all = { $slot2 } { $slot1 } ခုလု�
 
 journal.window.entities.copy.grid.title = အချိန်အလိုက် အခိုက်အတန့်များ
 
-journal.window.entities.copy.grid.unit.none = ဘာမှ မရှိသေးပါ
+journal.window.entities.copy.grid.unit.none = မည်သည့်အရာမျှ မရှိသေးပါ
 
 journal.window.entities.copy.grid.unit.one = အခိုက်အတန့်
 
@@ -2752,7 +2752,7 @@ journal.window.facets.curation.suggestions.undone.plain = ပြန်ရုပ�
 
 journal.window.facets.curation.suggestions.updating = အပ်ဒိတ်လုပ်နေသည်…
 
-journal.window.facets.curation.suggestions.why = မည်သည့်အကြောင်းကြောင့်နည်း
+journal.window.facets.curation.suggestions.why = အဘယ်ကြောင့်နည်း
 
 journal.window.facets.curation.text.loading.suggestions = အကြံပြုချက်များ ဖွင့်နေသည်…
 

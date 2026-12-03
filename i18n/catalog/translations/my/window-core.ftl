@@ -682,7 +682,7 @@ journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = ဤ�
 
 journal.window.body.hide.copy.hide.hide.this.day = ဤရက်ကို ဖျောက်
 
-journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဤရက် ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
+journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = ဤရက်၏ ခန္ဓာကိုယ် အချက်အလက်ကို ကိုယ်တိုင် ဖျောက်ခဲ့သည်
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်ပြီး ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
 
@@ -1658,8 +1658,8 @@ journal.window.home.health.no.eligible.headline = လောလောဆယ် �
 journal.window.home.health.not.yet.active.headline = solstone အက်ပ်က ဂျာနယ်ထဲ ထည့်နေသည်။
 
 journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက ဘာမှ မထည့်ခဲ့ပါ — { $devices }။
-}
+       *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက မထည့်ခဲ့ပါ: { $devices }။
+    }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
    *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } ရက် ရှိပြီ။
@@ -2791,7 +2791,7 @@ journal.window.more.text.not.set.up.yet = မပြင်ဆင်ရသေး�
 
 journal.window.more.text.nothing.to.review = ပြန်စစ်စရာ မရှိပါ
 
-journal.window.more.text.nothing.yet = ဘာမှ မရှိသေးပါ
+journal.window.more.text.nothing.yet = မည်သည့်အရာမျှ မရှိသေးပါ
 
 journal.window.more.tooltip.always.in.the.side.rail = ဘေးဘားတွင် အမြဲရှိသည်
 
@@ -3019,7 +3019,7 @@ journal.window.search.message.sender.subject = { $sender } · { $subject }
 
 journal.window.search.message.unknown = မသိရပါ
 
-journal.window.search.message.you = ကိုယ်တိုင်
+journal.window.search.message.you = သင်
 
 journal.window.search.paging.accessible.name = ရှာဖွေမှုရလဒ် စာမျက်နှာများ
 
