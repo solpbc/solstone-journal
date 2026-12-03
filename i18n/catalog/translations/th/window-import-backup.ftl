@@ -2275,7 +2275,7 @@ journal.window.import.import.delete.copy.cancel.cancel = ยกเลิก
 
 journal.window.import.import.delete.copy.delete.delete = ลบ
 
-journal.window.import.import.delete.copy.done.done = เสร็จแล้ว
+journal.window.import.import.delete.copy.done.done = เสร็จสิ้น
 
 journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = รายการนี้ยังไม่ถูกลบถาวร เพราะกำลังนำเข้า ลองอีกครั้งเมื่อนำเข้าเสร็จ
 

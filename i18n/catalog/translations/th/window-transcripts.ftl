@@ -2792,7 +2792,7 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = หากรายการเหล่านี้รวมช่วงสุดท้ายจากรายการนำเข้า รายการนำเข้า ไฟล์ที่เก็บไว้ และช่วงจากรายการนั้นที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = ระบบจะนำข้อมูลเหล่านี้ออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนี้ออกจากเสียงที่รู้จักของคุณ เอนทิตีที่คุณดูแลอยู่จะไม่ถูกลบถาวร และสิ่งที่ journal ของคุณเขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงข้อมูลนี้
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = ระบบจะนำข้อมูลเหล่านี้ออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลเหล่านี้ออกจากเสียงที่รู้จักของคุณ เอนทิตีที่คุณดูแลอยู่จะไม่ถูกลบถาวร และสิ่งที่ journal ของคุณเขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงข้อมูลเหล่านี้
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = ระบบจะลบสิ่งต่อไปนี้ในแต่ละช่วงอย่างถาวร:
 
@@ -2800,7 +2800,7 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = ลบถา�
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลเหล่านี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = ระบบจะนำข้อมูลนั้นออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนั้นออกจากเสียงที่รู้จักของคุณ เอนทิตีที่คุณดูแลอยู่จะยังอยู่ และสิ่งที่ journal ของคุณเขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงข้อมูลนั้น
 
@@ -2826,13 +2826,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = หากรายการเหล่านี้รวมช่วงสุดท้ายจากรายการนำเข้า รายการนำเข้าและไฟล์ที่เก็บไว้จะย้ายไปถังขยะด้วย
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = ระบบจะนำข้อมูลเหล่านี้ออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลนี้ออกจากเสียงที่รู้จักของคุณ เอนทิตีที่คุณดูแลอยู่จะยังอยู่ และสิ่งที่ journal ของคุณเขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงข้อมูลนี้
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = ระบบจะนำข้อมูลเหล่านี้ออกจากเอนทิตีที่ตรวจพบ และนำตัวอย่างเสียงจากข้อมูลเหล่านี้ออกจากเสียงที่รู้จักของคุณ เอนทิตีที่คุณดูแลอยู่จะยังอยู่ และสิ่งที่ journal ของคุณเขียนถึงเอนทิตีเหล่านั้นอาจยังกล่าวถึงข้อมูลเหล่านี้
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = ระบบจะย้ายสิ่งต่อไปนี้ในแต่ละช่วง:
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะก่อนถูกลบถาวร คุณกู้คืนแต่ละรายการได้ก่อนถึงตอนนั้น
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลนี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ระบบจะนำข้อมูลเหล่านี้ออกจากกิจกรรมที่สร้างจากข้อมูลเหล่านี้ทันที และนำสรุปรายวันและรายสัปดาห์ที่เกี่ยวข้องออกจากการค้นหา จากนั้น journal ของคุณจะเขียนสรุปใหม่จากสิ่งที่เหลือด้วยการคิดที่คุณเลือก
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = ย้ายไปถังขยะ
 

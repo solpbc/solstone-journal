@@ -1390,7 +1390,7 @@ journal.window.entities.response.detail.merge.preview.failed = แสดงต�
 
 journal.window.entities.response.detail.missing.name.key = ไม่มี { $slot1 }
 
-journal.window.entities.response.detail.name.is.required = ต้องระบุ name
+journal.window.entities.response.detail.name.is.required = ต้องระบุชื่อ
 
 journal.window.entities.response.detail.no.data.provided = ไม่ได้ส่งข้อมูล
 
