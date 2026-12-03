@@ -185,18 +185,17 @@ journal.window.backup.consent.destination.backup.only.days =
        *[other] { $days } días de tu diario ({ $backup_size }) existen solo en esa copia de seguridad.
     }
 
-journal.window.backup.consent.teardown.backup.only.days =
-    { $days_quantity ->
-        [one] se borra tu copia de seguridad para siempre. incluye { $days } día ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
-        [many] se borra tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
-       *[other] se borra tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
+journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
+        [one] se elimina tu copia de seguridad para siempre. incluye { $days } día ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
+        [many] se elimina tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
+       *[other] se elimina tu copia de seguridad para siempre. incluye { $days } días ({ $backup_size }) de originales antiguos que solo se guardan ahí. restáuralos primero si quieres conservarlos.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-    [one] esto borra tu copia de seguridad de forma definitiva, incluido { $days } día ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. borrar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-    [many] esto borra tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. borrar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-   *[other] esto borra tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. borrar esta copia de seguridad aquí no cambia nada en el portal de servicios.
-}
+        [one] esto elimina tu copia de seguridad de forma definitiva, incluido { $days } día ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+        [many] esto elimina tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+       *[other] esto elimina tu copia de seguridad de forma definitiva, incluidos { $days } días ({ $backup_size }) de originales anteriores que solo se conservan ahí. si quieres conservarlos, restáuralos primero. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+    }
 
 journal.window.backup.copy.action.labels.confirm.rotated.key = confirmar clave nueva
 
@@ -212,15 +211,15 @@ journal.window.backup.copy.management.rotate.confirm.title = ¿reemplazar tu cla
 
 journal.window.backup.copy.management.teardown.cancel.action = conservar copia de seguridad
 
-journal.window.backup.copy.management.teardown.confirm.action = borrar copia de seguridad
+journal.window.backup.copy.management.teardown.confirm.action = eliminar copia de seguridad
 
-journal.window.backup.copy.management.teardown.confirm.action.anyway = borrar copia de seguridad de todos modos
+journal.window.backup.copy.management.teardown.confirm.action.anyway = eliminar copia de seguridad de todos modos
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. si los hay, borrar esta copia los borra de forma definitiva. borrar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina de forma definitiva. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto borra tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. borrar esta copia de seguridad aquí no cambia nada en el portal de servicios.
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
-journal.window.backup.copy.management.teardown.hosted.done = se desactivó y borró la copia de seguridad. administra la copia de seguridad cifrada en el portal de servicios.
+journal.window.backup.copy.management.teardown.hosted.done = se desactivó y eliminó la copia de seguridad. administra la copia de seguridad cifrada en el portal de servicios.
 
 journal.window.backup.copy.offload.stakes.v2 = el traslado de contenido multimedia verifica tu copia de seguridad y luego muestra los originales anteriores en la página de originales. no se quita nada de esta computadora hasta que lo apruebes ahí. después, tu copia de seguridad cifrada guarda la única copia, que solo se abre con tu clave de recuperación.
 
@@ -1367,7 +1366,7 @@ journal.window.backup.copy.action.labels.save.retention = guardar la retención
 
 journal.window.backup.copy.action.labels.start = empezar
 
-journal.window.backup.copy.action.labels.teardown = desactivar y borrar la copia de seguridad
+journal.window.backup.copy.action.labels.teardown = desactivar y eliminar la copia de seguridad
 
 journal.window.backup.copy.action.labels.try.again = reintentar
 
@@ -1507,9 +1506,9 @@ journal.window.backup.copy.key.save.key = guardar la clave de recuperación
 
 journal.window.backup.copy.key.theft.honesty = cualquiera con tu clave de recuperación puede leer todo en tu copia de seguridad. guárdala como una contraseña maestra.
 
-journal.window.backup.copy.management.destructive.action = desactivar y borrar la copia de seguridad
+journal.window.backup.copy.management.destructive.action = desactivar y eliminar la copia de seguridad
 
-journal.window.backup.copy.management.destructive.caption = esto borra tu copia de seguridad cifrada y deja de crear copias nuevas. tu diario queda intacto.
+journal.window.backup.copy.management.destructive.caption = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. tu diario queda intacto.
 
 journal.window.backup.copy.management.pause.caption = hasta que reanudes, pausa las copias de seguridad, las revisiones por muestreo, la limpieza y el traslado de contenido multimedia. tu copia, tus claves y el historial quedan intactos.
 
@@ -1563,11 +1562,11 @@ journal.window.backup.copy.management.status.labels.retention = retención
 
 journal.window.backup.copy.management.status.labels.setup = configurar tu clave de recuperación
 
-journal.window.backup.copy.management.teardown.confirm.prompt = escribe erase para confirmar
+journal.window.backup.copy.management.teardown.confirm.prompt = escribe delete para confirmar
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales antiguos que solo existen en esta copia de seguridad. si los hay, borrar esta copia los borra para siempre.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales antiguos que solo existen en esta copia de seguridad. si los hay, eliminar esta copia los elimina para siempre.
 
-journal.window.backup.copy.management.teardown.gate.zero.lead = esto borra tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las borres allí. tu diario queda intacto.
+journal.window.backup.copy.management.teardown.gate.zero.lead = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las elimines allí. tu diario queda intacto.
 
 journal.window.backup.copy.management.teardown.restore.first.action = restaurar primero los originales antiguos
 
