@@ -1072,7 +1072,7 @@ journal.window.health.status.unnamed = ไม่มีชื่อ
 
 journal.window.health.status.updating.older.days = กำลังอัปเดตวันก่อน ๆ
 
-journal.window.health.status.uploads.rejected = การอัปโหลดที่ถูกปฏิเสธ
+journal.window.health.status.uploads.rejected = การอัปโหลดถูกปฏิเสธ
 
 journal.window.health.status.warning.services.retrying = คำเตือน บริการกำลังลองอีกครั้ง
 
@@ -1106,7 +1106,7 @@ journal.window.health.talent.names.screen.screen.descriptions = คำอธิ�
 
 journal.window.health.text.checking.backup.status = กำลังตรวจสอบสถานะการสำรองข้อมูล…
 
-journal.window.health.thinking.brain.checked = { $lane } ตรวจสอบ { $age }
+journal.window.health.thinking.brain.checked = { $lane } · ตรวจสอบ { $age }
 
 journal.window.health.thinking.brain.reason = { $lane }: { $reason }
 
@@ -1204,7 +1204,7 @@ journal.window.health.visible.text.processing.details = รายละเอี
 
 journal.window.health.visible.text.processing.status.unavailable = ไม่มีข้อมูลสถานะการประมวลผล
 
-journal.window.health.visible.text.programs.that.reach.your.journal.without = โปรแกรมที่เข้าถึง journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่ journal ของคุณเริ่มทำงาน รายการนี้เก็บอยู่บนคอมพิวเตอร์เครื่องนี้
+journal.window.health.visible.text.programs.that.reach.your.journal.without = โปรแกรมที่เชื่อมต่อกับ journal ของคุณโดยไม่ผ่านเบราว์เซอร์ตั้งแต่ journal ของคุณเริ่มทำงาน รายการนี้เก็บอยู่บนคอมพิวเตอร์เครื่องนี้
 
 journal.window.health.visible.text.queued.work.status.is.unavailable = ไม่มีข้อมูลสถานะงานในคิว
 
@@ -1264,7 +1264,7 @@ journal.window.health.visible.text.technical.details = รายละเอี�
 
 journal.window.health.visible.text.terminal.sessions = เซสชันเทอร์มินัล
 
-journal.window.health.visible.text.the.journal.has.not.finished.checking = journal ยังตรวจสอบงานไม่เสร็จ ให้ทำงานต่อไว้เพื่อดูความคืบหน้าที่นี่
+journal.window.health.visible.text.the.journal.has.not.finished.checking = journal ยังตรวจสอบงานไม่เสร็จ เปิดให้ทำงานต่อไปเพื่อดูความคืบหน้าที่นี่
 
 journal.window.health.visible.text.the.retry.could.not.be.saved = บันทึกการลองใหม่ไม่ได้ ลองอีกครั้ง
 
@@ -1288,7 +1288,7 @@ journal.window.health.visible.text.view.logs = ดูบันทึกระบ
 
 journal.window.health.visible.text.waiting = กำลังรอ…
 
-journal.window.health.visible.text.waiting.for.live.updates = กำลังรอการอัปเดตแบบสด
+journal.window.health.visible.text.waiting.for.live.updates = กำลังรอการอัปเดตแบบเรียลไทม์
 
 journal.window.health.visible.text.warning = คำเตือน
 
@@ -1400,7 +1400,7 @@ journal.window.health.window.explanation.waiting.before.another.attempt = กำ
 
 journal.window.health.window.explanation.waiting.for.permission.to.process.older = กำลังรอการอนุญาตให้ประมวลผลงานเก่า
 
-journal.window.health.window.explanation.waiting.for.the.recordings.on.this = กำลังรอช่วงของวันนี้
+journal.window.health.window.explanation.waiting.for.the.recordings.on.this = กำลังรอช่วงของวันนั้น
 
 journal.window.health.window.explanation.your.requests.and.yesterday = คำขอของคุณและเมื่อวาน
 
@@ -1662,7 +1662,7 @@ journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
           วันที่: { $days }
 }
 
-journal.window.speakers.cli.suggest.low.confidence = ตรวจทานความมั่นใจต่ำ: { $day }/{ $segment_key } — ป้ายกำกับ { $medium } จาก { $total } รายการมีความมั่นใจปานกลางหรือยังหาข้อสรุปไม่ได้
+journal.window.speakers.cli.suggest.low.confidence = ตรวจทานความมั่นใจต่ำ: { $day }/{ $segment_key } — ป้ายกำกับ { $medium } จาก { $total } รายการมีความมั่นใจปานกลางหรือยังไม่คลี่คลาย
 
 journal.window.speakers.confidence.accessible = { $confidence ->
     [high] ความมั่นใจสูง
@@ -1748,7 +1748,7 @@ journal.window.speakers.copy.overview.cohesion.labels.item3 = ดีขึ้น
 
 journal.window.speakers.copy.overview.cohesion.labels.item4 = ดี
 
-journal.window.speakers.copy.overview.cohesion.labels.item5 = หนักแน่น
+journal.window.speakers.copy.overview.cohesion.labels.item5 = ชัดเจน
 
 journal.window.speakers.copy.overview.cohesion.labels.item6 = คงที่แล้ว
 
@@ -1834,11 +1834,11 @@ journal.window.speakers.copy.owner.confirm.label = ใช่ นั่นคื�
 
 journal.window.speakers.copy.owner.confirmed.summary = journal ของคุณใช้เสียงที่บันทึกไว้ของคุณเพื่อระบุข้อความที่คุณพูดในบทสนทนาเก่าและใหม่
 
-journal.window.speakers.copy.owner.identity.needed = เพิ่มชื่อของคุณในการตั้งค่า เพื่อให้ journal ของคุณแยกได้ว่าเสียงไหนเป็นของคุณ
+journal.window.speakers.copy.owner.identity.needed = เพิ่มชื่อของคุณในการตั้งค่า เพื่อให้ journal แยกได้ว่าเสียงไหนเป็นของคุณ
 
 journal.window.speakers.copy.owner.identity.needed.label = เพิ่มชื่อของฉัน
 
-journal.window.speakers.copy.owner.not.ready.needs.more = journal ของคุณค้นหาเสียงของคุณทุกวันและถามคุณเมื่อพบ คุณสอนให้รู้จักเสียงของคุณตอนนี้ได้
+journal.window.speakers.copy.owner.not.ready.needs.more = journal ค้นหาเสียงของคุณทุกวันและถามคุณเมื่อพบ คุณสอนให้รู้จักเสียงของคุณตอนนี้ได้
 
 journal.window.speakers.copy.owner.not.ready.short.or.mixed = ตอนนี้ข้อความที่คุณพูดส่วนใหญ่สั้นหรือปนเสียงคนอื่น การสอนให้รู้จักเสียงของคุณจึงช่วยได้มากที่สุด
 
@@ -1924,11 +1924,11 @@ journal.window.speakers.copy.owner.undo.confirm.body = การทำเช่�
 
 journal.window.speakers.copy.owner.undo.confirm.label = นำเสียงที่บันทึกไว้ออก
 
-journal.window.speakers.copy.owner.undo.confirm.safe = ไฟล์บันทึก ป้ายกำกับที่คุณตั้งเอง และเสียงที่บันทึกไว้ของคนอื่นจะยังอยู่ครบ เมื่อสอนให้รู้จักเสียงของคุณ ระบบจะระบุข้อความที่ตรงกับเสียงใหม่โดยอัตโนมัติในทุกเดือน
+journal.window.speakers.copy.owner.undo.confirm.safe = ไฟล์บันทึก ป้ายกำกับที่คุณตั้งเอง และเสียงที่บันทึกไว้ของคนอื่นจะยังอยู่ครบ เมื่อสอนให้รู้จักเสียงของคุณ ระบบจะระบุผู้พูดใหม่สำหรับข้อความที่ตรงกับเสียงโดยอัตโนมัติในทุกเดือน
 
 journal.window.speakers.copy.owner.undo.confirm.title = นำเสียงที่บันทึกไว้ของคุณออกไหม?
 
-journal.window.speakers.copy.owner.undo.done = นำเสียงที่บันทึกไว้ออกแล้ว สอนให้รู้จักเสียงของคุณตอนนี้ แล้ว journal ของคุณจะระบุข้อความที่ตรงกับเสียงใหม่โดยอัตโนมัติในทุกเดือน
+journal.window.speakers.copy.owner.undo.done = นำเสียงที่บันทึกไว้ออกแล้ว สอนให้รู้จักเสียงของคุณตอนนี้ แล้ว journal ของคุณจะระบุผู้พูดใหม่สำหรับข้อความที่ตรงกับเสียงโดยอัตโนมัติในทุกเดือน
 
 journal.window.speakers.copy.owner.undo.failed = นำเสียงของคุณออกไม่ได้ ลองอีกครั้งในอีกสักครู่
 
@@ -1987,7 +1987,7 @@ journal.window.speakers.copy.undo.done = เลิกทำแล้ว เส�
 journal.window.speakers.copy.view.voice.samples = ดูตัวอย่างเสียง
 
 journal.window.speakers.correct.propagate.apply.count = { $lines_quantity ->
-       *[other] แก้ไขทั้ง { $lines } ข้อความ
+       *[other] แก้ไขอีก { $lines } ข้อความ
     }
 
 journal.window.speakers.correct.propagate.done = { $lines_quantity ->
