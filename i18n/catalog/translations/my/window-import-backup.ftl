@@ -2031,27 +2031,27 @@ journal.window.import.guide.apple.health.line11 = မထည့်သွင်း
 
 journal.window.import.guide.apple.health.line13 = ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်မှု၊ သတိပဋ္ဌာန် လေ့ကျင့်ချိန်၊ နှလုံးခုန်နှုန်းနှင့် အခြားတိုင်းတာချက်များ၊ ခြေလှမ်း၊ အကွာအဝေး စသည့် နေ့စဉ်စုစုပေါင်းများ၊ အစားအစာ၊ ရောဂါလက္ခဏာ စသည့် မှတ်တမ်းများကို ဖတ်သည်။ အခြားအရာအားလုံးကို ချန်ထားပြီး ကျော်သွားသည့် အခြားမှတ်တမ်းအမျိုးအစားများကို အနှစ်ချုပ်တွင် ဖော်ပြသည်။ ဂျာနယ်ဖိုင်တွဲတွင် သိမ်း၍ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ပါသွားမည်။ ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူတွင်လည်း ပါမည်။ ထုတ်ယူထားသည့်ဖိုင်ကို ထည့်သွင်းပြီးနောက် မသိမ်းပါ။
 
-journal.window.import.guide.apple.health.line15 = ယခင်ဖိုင်ကို ထပ်ထည့်သွင်းလျှင် ဖျက်ထားသည်များသာ ပြန်ပါမည်။ ဖိုင်အသစ်ထည့်လျှင် အသစ်များပါ ထပ်ဝင်မည်။ ခန္ဓာကိုယ်စာမျက်နှာမှာ ဖျောက်ထားသည့် ရက်များ ဆက်ဖျောက်ထားမည်။
+journal.window.import.guide.apple.health.line15 = ယခင်ဖိုင်ကို ထပ်ထည့်သွင်းလျှင် ဖျက်ထားသည်များသာ ပြန်ပါမည်။ ဖိုင်အသစ်ထည့်လျှင် အသစ်များပါ ထပ်ဝင်မည်။ ခန္ဓာကိုယ်စာမျက်နှာတွင် ဖျောက်ထားသည့် ရက်များ ဆက်ဖျောက်ထားမည်။
 
-journal.window.import.guide.apple.health.line3 = iphone မှာ { $slot1 } အက်ပ်ကို ဖွင့်ပါ
+journal.window.import.guide.apple.health.line3 = iphone တွင် { $slot1 } အက်ပ်ကို ဖွင့်ပါ
 
-journal.window.import.guide.apple.health.line4 = { $slot1 } ကို နှိပ်ပြီး ညာဘက်အပေါ်က ပုံ သို့မဟုတ် အမည်အတိုကို နှိပ်ပါ
+journal.window.import.guide.apple.health.line4 = { $slot1 } ကို နှိပ်ပြီး ညာဘက်အပေါ်ရှိ ပုံ သို့မဟုတ် အမည်အတိုကို နှိပ်ပါ
 
 journal.window.import.guide.apple.health.line5 = { $slot1 } ကို နှိပ်ပြီး { $slot2 } ကို နှိပ်ပါ။ မှတ်တမ်းရှည်လျှင် အချိန်ကြာနိုင်၍ ပြီးသည်အထိ အက်ပ်ကို ဖွင့်ထားပါ
 
-journal.window.import.guide.apple.health.line6 = { $slot1 } ကို ဤကွန်ပျူတာသို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files မှာ သိမ်းပြီး ကူးယူနိုင်သည်
+journal.window.import.guide.apple.health.line6 = { $slot1 } ကို ဤကွန်ပျူတာသို့ ပို့ပါ။ mac သို့ { $slot2 } ဖြင့် ပို့နိုင်သည်၊ သို့မဟုတ် Files တွင် သိမ်းပြီး ကူးယူနိုင်သည်
 
-journal.window.import.guide.apple.health.line7 = ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.apple.health.line7 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.apple.health.line9 = ချက်ချင်းနီးပါး ပြီးသွားပြီး ဖိုင် အလွန်သေးလျှင် ထုတ်ယူမှု မအောင်မြင်ပါ။ ထပ်ထုတ်ယူပါ။
 
 journal.window.import.guide.chatgpt.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
-journal.window.import.guide.chatgpt.line10 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.chatgpt.line10 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.chatgpt.line3 = [{ $slot1 }]({ $slot2 }) ကို ဖွင့်ပါ
 
-journal.window.import.guide.chatgpt.line4 = ဘယ်ဘက်အောက်ထောင့်က ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
+journal.window.import.guide.chatgpt.line4 = ဘယ်ဘက်အောက်ထောင့်ရှိ ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
 
 journal.window.import.guide.chatgpt.line5 = { $slot1 } ကို ရွေးပါ
 
@@ -2061,15 +2061,15 @@ journal.window.import.guide.chatgpt.line7 = { $slot1 } ကို နှိပ်
 
 journal.window.import.guide.chatgpt.line8 = ဒေါင်းလုဒ်လင့်ခ်ပါသည့် အီးမေးလ် ရောက်လာမည်။ မိနစ်အနည်းငယ် ကြာနိုင်သည်
 
-journal.window.import.guide.chatgpt.line9 = အီးမေးလ်ထဲက { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+journal.window.import.guide.chatgpt.line9 = အီးမေးလ်ထဲမှ { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
 
 journal.window.import.guide.claude.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
-journal.window.import.guide.claude.line10 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.claude.line10 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.claude.line3 = [{ $slot1 }]({ $slot2 }) ကို ဖွင့်ပါ
 
-journal.window.import.guide.claude.line4 = ဘယ်ဘက်အောက်ထောင့်က ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
+journal.window.import.guide.claude.line4 = ဘယ်ဘက်အောက်ထောင့်ရှိ ပရိုဖိုင် အိုင်ကွန်ကို နှိပ်ပါ
 
 journal.window.import.guide.claude.line5 = { $slot1 } ကို ရွေးပါ
 
@@ -2079,13 +2079,13 @@ journal.window.import.guide.claude.line7 = { $slot1 } ကို နှိပ်�
 
 journal.window.import.guide.claude.line8 = ဒေါင်းလုဒ်လင့်ခ်ပါသည့် အီးမေးလ် ရောက်လာမည်
 
-journal.window.import.guide.claude.line9 = အီးမေးလ်ထဲက { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+journal.window.import.guide.claude.line9 = အီးမေးလ်ထဲမှ { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
 
 journal.window.import.guide.gemini.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
 journal.window.import.guide.gemini.line10 = ရပြီဆိုလျှင် { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
 
-journal.window.import.guide.gemini.line11 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.gemini.line11 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.gemini.line3 = [{ $slot1 }]({ $slot2 }) သို့ သွားပါ
 
@@ -2103,13 +2103,13 @@ journal.window.import.guide.gemini.line9 = { $slot1 } ကို နှိပ်�
 
 journal.window.import.guide.ics.line1 = { $slot1 }
 
-journal.window.import.guide.ics.line10 = ထုတ်ယူလိုသည့် ပြက္ခဒိန်ကို ဘေးဘက်စာရင်းမှာ ရွေးပါ
+journal.window.import.guide.ics.line10 = ထုတ်ယူလိုသည့် ပြက္ခဒိန်ကို ဘေးဘက်စာရင်းတွင် ရွေးပါ
 
 journal.window.import.guide.ics.line11 = { $slot1 } သို့ သွားပါ
 
 journal.window.import.guide.ics.line12 = { $slot1 } ဖိုင်ကို သိမ်းပါ
 
-journal.window.import.guide.ics.line13 = ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.ics.line13 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.ics.line15 = { $slot1 }
 
@@ -2119,21 +2119,21 @@ journal.window.import.guide.ics.line18 = { $slot1 } သို့ သွားပ
 
 journal.window.import.guide.ics.line19 = { $slot1 } ကို ရွေးပါ
 
-journal.window.import.guide.ics.line20 = { $slot1 } အောက်မှာ ပြက္ခဒိန်ကို ရွေးပြီး { $slot2 } ကို ရွေးပါ
+journal.window.import.guide.ics.line20 = { $slot1 } အောက်တွင် ပြက္ခဒိန်ကို ရွေးပြီး { $slot2 } ကို ရွေးပါ
 
 journal.window.import.guide.ics.line21 = ဒေါင်းလုဒ်လုပ်ရန် { $slot1 } လင့်ခ်ကို နှိပ်ပါ
 
-journal.window.import.guide.ics.line22 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.ics.line22 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.ics.line3 = [{ $slot1 } ဆက်တင်များ]({ $slot2 }) ကို ဖွင့်ပါ
 
 journal.window.import.guide.ics.line4 = { $slot1 } ကို နှိပ်ပါ။ ပြက္ခဒိန်တစ်ခုစီအတွက် { $slot3 } ဖိုင်များပါသည့် { $slot2 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်မည်
 
-journal.window.import.guide.ics.line5 = { $slot1 } ဖိုင်ကို ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.ics.line5 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.guide.ics.line7 = { $slot1 }
 
-journal.window.import.guide.ics.line9 = Mac မှာ { $slot1 } အက်ပ်ကို ဖွင့်ပါ
+journal.window.import.guide.ics.line9 = Mac တွင် { $slot1 } အက်ပ်ကို ဖွင့်ပါ
 
 journal.window.import.guide.journal.archive.line1 = ဂျာနယ် ရွှေ့ခြင်း
 
@@ -2143,19 +2143,19 @@ journal.window.import.guide.journal.archive.line4 = { $slot1 } ကို ရွ�
 
 journal.window.import.guide.journal.archive.line5 = ဒေါင်းလုဒ်လုပ်ထားသည့် { $slot1 } ကို ဤဂျာနယ်သို့ ယူလာပါ။
 
-journal.window.import.guide.journal.archive.line6 = { $slot1 } ကို ဤနေရာမှာ တင်ပါ။ ပါဝင်သည့်ရက်များကို စစ်ရန် { $slot2 } ကို ရွေးပြီး ပေါင်းစည်းရန် { $slot3 } ကို ရွေးပါ။
+journal.window.import.guide.journal.archive.line6 = { $slot1 } ကို ဤနေရာတွင် တင်ပါ။ ပါဝင်သည့်ရက်များကို စစ်ရန် { $slot2 } ကို ရွေးပြီး ပေါင်းစည်းရန် { $slot3 } ကို ရွေးပါ။
 
-journal.window.import.guide.journal.archive.line8 = အခြားဂျာနယ်က အခြားကွန်ပျူတာမှာ ရှိလျှင် ထိုဂျာနယ်၏ ထည့်သွင်းမှုစာမျက်နှာမှ { $slot1 } ကို အရင် ဒေါင်းလုဒ်လုပ်ပြီး ဤနေရာမှာ တင်ပါ။
+journal.window.import.guide.journal.archive.line8 = အခြားဂျာနယ်က အခြားကွန်ပျူတာတွင် ရှိလျှင် ထိုဂျာနယ်၏ ထည့်သွင်းမှုစာမျက်နှာမှ { $slot1 } ကို ဦးစွာ ဒေါင်းလုဒ်လုပ်ပြီး ဤနေရာတွင် တင်ပါ။
 
 journal.window.import.guide.journal.archive.v2.heading = အခြားဂျာနယ်မှ ထုတ်ယူထားသည့်ဖိုင်ကို ပေါင်းစည်း
 
-journal.window.import.guide.journal.archive.v2.intro = ပေါင်းစည်းလျှင် ဤဂျာနယ်ထဲသို့ ထပ်ထည့်မည်။ ရှိပြီးသားကို အရင်အခြေအနေသို့ ပြန်မပြောင်းနိုင်ပါ။
+journal.window.import.guide.journal.archive.v2.intro = ပေါင်းစည်းလျှင် ဤဂျာနယ်ထဲသို့ ထပ်ထည့်မည်။ မည်သည့်အရာကိုမျှ ယခင်အခြေအနေသို့ ပြန်မပြောင်းနိုင်ပါ။
 
 journal.window.import.guide.journal.archive.v2.note = .zip ဖိုင်သည် ဖတ်နိုင်သည့် ဂျာနယ်မိတ္တူ ဖြစ်သည်။ ပေါင်းစည်းပြီးလျှင် ဒေါင်းလုဒ်များထဲမှ ဖယ်ရှားပါ။
 
 journal.window.import.guide.journal.archive.v2.step1 = အခြားဂျာနယ်တွင် .zip မိတ္တူအပြည့် ပြင်ဆင်ရန် ထုတ်ယူရာ စာမျက်နှာကို ဖွင့်ပါ။
 
-journal.window.import.guide.journal.archive.v2.step2 = အဲဒီ .zip ဖိုင်ကို ဤကွန်ပျူတာသို့ ယူလာပြီး အောက်တွင် အပ်လုဒ်တင်ပါ။
+journal.window.import.guide.journal.archive.v2.step2 = ထို .zip ဖိုင်ကို ဤကွန်ပျူတာသို့ ယူလာပြီး အောက်တွင် အပ်လုဒ်တင်ပါ။
 
 journal.window.import.guide.journal.archive.v2.step3 = ဖိုင်ထဲတွင် ပါသည့်အရာများကို စစ်ရန် အစမ်းကြည့်ကို ရွေးပါ။ ဤဂျာနယ်ထဲသို့ ပေါင်းစည်းရန် အတည်ပြုပါ။
 
@@ -2167,19 +2167,19 @@ journal.window.import.guide.strava.line10 = ဓာတ်ပုံနှင့်
 
 journal.window.import.guide.strava.line12 = မထည့်သွင်းမီ
 
-journal.window.import.guide.strava.line14 = ကိုယ်လက်လေ့ကျင့်ခန်းများကို ဂျာနယ်ဖိုင်တွဲမှာ သိမ်းသည်။ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ၎င်းတို့ပါပြီး ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူထဲမှာလည်း ပါသည်။ ထည့်သွင်းပြီးနောက် { $slot1 } ဒေါင်းလုဒ်ဖိုင်ကို မသိမ်းထားပါ။
+journal.window.import.guide.strava.line14 = ကိုယ်လက်လေ့ကျင့်ခန်းများကို ဂျာနယ်ဖိုင်တွဲတွင် သိမ်းသည်။ ဖိုင်တွဲကို မိတ္တူကူးလျှင် ၎င်းတို့ပါပြီး ကုဒ်ဝှက် အရန်သိမ်းပါက အရန်မိတ္တူထဲတွင်လည်း ပါသည်။ ထည့်သွင်းပြီးနောက် { $slot1 } ဒေါင်းလုဒ်ဖိုင်ကို မသိမ်းထားပါ။
 
-journal.window.import.guide.strava.line3 = ကွန်ပျူတာမှာ strava.com သို့ ဝင်ပါ။ { $slot1 } က ဝက်ဘ်ဆိုက်မှာသာ ဒေါင်းလုဒ်ပေးသည်။ အက်ပ်မှာ မရပါ
+journal.window.import.guide.strava.line3 = ကွန်ပျူတာတွင် strava.com သို့ ဝင်ပါ။ { $slot1 } က ဝက်ဘ်ဆိုက်တွင်သာ ဒေါင်းလုဒ်ပေးသည်။ အက်ပ်တွင် မရပါ
 
 journal.window.import.guide.strava.line4 = ညာဘက်အပေါ်ရှိ အမည်ပေါ်သို့ ညွှန်တံတင်ပြီး { $slot1 } ကို ရွေးပါ
 
-journal.window.import.guide.strava.line5 = { $slot1 } ကို ရွေးပြီး { $slot3 } အောက်မှာ { $slot2 } ကို ရွေးပါ
+journal.window.import.guide.strava.line5 = { $slot1 } ကို ရွေးပြီး { $slot3 } အောက်တွင် { $slot2 } ကို ရွေးပါ
 
 journal.window.import.guide.strava.line6 = { $slot1 } ကို ရွေးပါ
 
 journal.window.import.guide.strava.line7 = { $slot1 } က လင့်ခ်ကို အီးမေးလ်ဖြင့် ပို့မည်။ နာရီအနည်းငယ် ကြာနိုင်သည်။ { $slot2 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
 
-journal.window.import.guide.strava.line8 = ဤနေရာမှာ အပ်လုဒ်တင်ပါ
+journal.window.import.guide.strava.line8 = ဤနေရာတွင် အပ်လုဒ်တင်ပါ
 
 journal.window.import.handoff.busy = အက်ပ်က ဖိုင်များ ထည့်နေဆဲဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
 
@@ -2224,7 +2224,7 @@ journal.window.import.handoff.sending = { $name } ကို ပို့နေ�
 journal.window.import.handoff.waiting = { $name } ကို ပို့ရန် စောင့်နေသည်
 
 journal.window.import.history.archive.left.out = { $quantity ->
-    *[other] စုစည်းဖိုင်ထဲက { $count } ခု ချန်ထားခဲ့သည်
+    *[other] စုစည်းဖိုင်ထဲမှ { $count } ခု ချန်ထားခဲ့သည်
 }
 
 journal.window.import.history.archive.processing = { $quantity ->
@@ -2293,11 +2293,11 @@ journal.window.import.import.delete.copy.message.it.may.already.be.in.the = အ�
 
 journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.import.import.delete.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.import.import.delete.copy.message.they.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
@@ -2307,9 +2307,9 @@ journal.window.import.import.delete.copy.message.they.may.already.be.in.the = �
 
 journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = အမှိုက်ပုံးထဲမှာ သီးသန့် ရှိနေသည့် ၎င်း၏ အပိုင်းများကိုပါ တစ်ပါတည်း အပြီးဖျက်မည်။
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = အမှိုက်ပုံးထဲတွင် သီးသန့် ရှိနေသည့် ၎င်း၏ အပိုင်းများကိုပါ တစ်ပါတည်း အပြီးဖျက်မည်။
 
 journal.window.import.import.delete.copy.opentrash.open.trash = အမှိုက်ပုံး ဖွင့်
 
@@ -2419,7 +2419,7 @@ journal.window.import.link.label.import.another.source = နောက်ထပ�
 
 journal.window.import.link.label.open.export = ထုတ်ယူရာ စာမျက်နှာ ဖွင့်
 
-journal.window.import.link.label.see.it.in.the.body.app = ခန္ဓာကိုယ်အက်ပ်မှာ ကြည့် →
+journal.window.import.link.label.see.it.in.the.body.app = ခန္ဓာကိုယ်အက်ပ်တွင် ကြည့် →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = စက်များမှ နောက်ဆုံး ထည့်ခဲ့သည့်အချိန် ကြည့် →
 
@@ -2465,15 +2465,15 @@ journal.window.import.ox.detail.expired.badge = သက်တမ်းကုန�
 
 journal.window.import.ox.detail.expired.body = တစ်နာရီကြာအောင် မစခဲ့၍ ဆိုင်းထားသည့် ဤမိတ္တူကို ဖယ်ရှားခဲ့သည်။
 
-journal.window.import.ox.detail.expired.recovery = solstone အက်ပ်မှ ထည့်ခဲ့လျှင် ထပ်ပို့ရန် ထိုအက်ပ်မှာ ထည့်သွင်းမှုကို ဖွင့်ပါ။ သို့မဟုတ် ထည့်သွင်းမှုများသို့ ပြန်သွားပြီး ဖိုင်ပြန်ရွေးပါ။
+journal.window.import.ox.detail.expired.recovery = solstone အက်ပ်မှ ထည့်ခဲ့လျှင် ထပ်ပို့ရန် ထိုအက်ပ်တွင် ထည့်သွင်းမှုကို ဖွင့်ပါ။ သို့မဟုတ် ထည့်သွင်းမှုများသို့ ပြန်သွားပြီး ဖိုင်ပြန်ရွေးပါ။
 
 journal.window.import.ox.detail.expiry.note = မစဘဲ ထွက်သွားလျှင် ဂျာနယ်က ဆိုင်းထားသည့် မိတ္တူကို တစ်နာရီအကြာတွင် ဖယ်ရှားမည်။
 
-journal.window.import.ox.detail.facet.label = ဘယ်ကဏ္ဍမှာ ထည့်မလဲ။
+journal.window.import.ox.detail.facet.label = မည်သည့်ကဏ္ဍတွင် ထည့်မည်နည်း။
 
 journal.window.import.ox.detail.found.heading = ဂျာနယ်က တွေ့သည့်အရာများ
 
-journal.window.import.ox.detail.keep.originals.hint = ဤထည့်သွင်းမှုနှင့် နောက်ပိုင်း ဤအမျိုးအစား ထည့်သွင်းမှုများအတွက် အကျုံးဝင်သည်။ ပိတ်ထားလျှင် အပ်လုဒ်တင်ထားသည့် မိတ္တူများကို ဖတ်ပြီးနောက် ဂျာနယ်မှ ဖယ်ရှားမည်။ အရင် ထည့်သွင်းမှုများ ယခင်အတိုင်း ရှိမည်။
+journal.window.import.ox.detail.keep.originals.hint = ဤထည့်သွင်းမှုနှင့် နောက်ပိုင်း ဤအမျိုးအစား ထည့်သွင်းမှုများအတွက် အကျုံးဝင်သည်။ ပိတ်ထားလျှင် အပ်လုဒ်တင်ထားသည့် မိတ္တူများကို ဖတ်ပြီးနောက် ဂျာနယ်မှ ဖယ်ရှားမည်။ ယခင် ထည့်သွင်းမှုများ ယခင်အတိုင်း ရှိမည်။
 
 journal.window.import.ox.detail.no.facet = ကဏ္ဍ မထားပါ
 
@@ -2481,7 +2481,7 @@ journal.window.import.ox.detail.nothing.new = ဤဖိုင်မှ ထည့
 
 journal.window.import.ox.detail.space.available = { $need } ခန့် လိုသည် · ဂျာနယ်ရှိရာတွင် { $free } လွတ်နေသည်
 
-journal.window.import.ox.detail.space.insufficient = ဤဖိုင်ကို ထည့်သွင်းရန် ဂျာနယ်ရှိရာတွင် နေရာလွတ် မလောက်ပါ။ ထိုနေရာမှာ လွတ်အောင်လုပ်ပြီး ထပ်စမ်းပါ။
+journal.window.import.ox.detail.space.insufficient = ဤဖိုင်ကို ထည့်သွင်းရန် ဂျာနယ်ရှိရာတွင် နေရာလွတ် မလောက်ပါ။ ထိုနေရာတွင် လွတ်အောင်လုပ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.import.ox.detail.try.preview.again = အစမ်းပြန်ကြည့်
 
@@ -2499,7 +2499,7 @@ journal.window.import.ox.discard.not.waiting = ထည့်သွင်းမှ
 
 journal.window.import.ox.history.review.link = စစ်ဆေးပြီး အတည်ပြု
 
-journal.window.import.ox.status.ready.to.review = ပြန်စစ်လို့ရပြီ
+journal.window.import.ox.status.ready.to.review = ပြန်စစ်နိုင်ပြီ
 
 journal.window.import.ox.tray.attention.badge = စစ်ဆေးရန်လိုသည်
 
@@ -2511,13 +2511,13 @@ journal.window.import.ox.tray.completed.summary = ပြီးပြီ · { $su
 
 journal.window.import.ox.tray.heading = ဤစက်မှ
 
-journal.window.import.ox.tray.in.journal = သင့်ဂျာနယ်ထဲမှာ ရှိသည်
+journal.window.import.ox.tray.in.journal = သင့်ဂျာနယ်ထဲတွင် ရှိသည်
 
-journal.window.import.ox.tray.in.journal.stage = သင့်ဂျာနယ်ထဲမှာ ရှိသည် · { $stage }
+journal.window.import.ox.tray.in.journal.stage = သင့်ဂျာနယ်ထဲတွင် ရှိသည် · { $stage }
 
 journal.window.import.ox.tray.review.action = စစ်ဆေးပြီး အတည်ပြု
 
-journal.window.import.ox.tray.review.detail = ဂျာနယ်ထဲမှာ သိမ်းထားသည်။ စတင်ရန် အစမ်းကြည့်ပြီး အတည်ပြုပါ။
+journal.window.import.ox.tray.review.detail = ဂျာနယ်ထဲတွင် သိမ်းထားသည်။ စတင်ရန် အစမ်းကြည့်ပြီး အတည်ပြုပါ။
 
 journal.window.import.ox.tray.review.heading = ပြန်စစ်ရန် စောင့်နေသည်
 
@@ -2527,7 +2527,7 @@ journal.window.import.ox.tray.sending.generic = သင့်ဂျာနယ်�
 
 journal.window.import.ox.tray.view.import = ထည့်သွင်းမှု ကြည့်
 
-journal.window.import.ox.tray.waiting = solstone အက်ပ်ထဲမှာ စောင့်နေသည်
+journal.window.import.ox.tray.waiting = solstone အက်ပ်ထဲတွင် စောင့်နေသည်
 
 journal.window.import.preview.apple.daily.totals = { $quantity ->
     *[other] နေ့စဉ် စုစုပေါင်းစာရင်း { $count } ခု
@@ -2558,7 +2558,7 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-    *[other] သဘောတူလျှင် လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသား အချက်အလက် { $count } ခုအထိ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့နိုင်သည်
+    *[other] သဘောတူလျှင် လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား အချက်အလက် { $count } ခုအထိ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့နိုင်သည်
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -2614,7 +2614,7 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = နေရာလွတ် { $needed } ခန့် လိုပြီး { $free } လွတ်နေသည်
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-    *[other] လုပ်ဆောင်ချက်များ စာမျက်နှာမှာ ရှိပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို { $sources } မှ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့မည်
+    *[other] လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် ရှိပြီးသား ကိုယ်လက်လေ့ကျင့်ခန်း { $count } ကြိမ်ကို { $sources } မှ ယခုထည့်သွင်းမှု၏ ကဏ္ဍသို့ ရွှေ့မည်
 }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -2740,7 +2740,7 @@ journal.window.import.removal.receipt.erased.imports = { $quantity ->
 }
 
 journal.window.import.removal.receipt.gone.more = { $quantity ->
-    *[other] နောက်ထပ် { $no_longer_listed } ခု စာရင်းထဲမှာ မရှိတော့ပါ။
+    *[other] နောက်ထပ် { $no_longer_listed } ခု စာရင်းထဲတွင် မရှိတော့ပါ။
 }
 
 journal.window.import.removal.receipt.import.erase.failed = ထည့်သွင်းမှုကို အပြီးမဖျက်နိုင်ခဲ့ပါ
@@ -2756,27 +2756,27 @@ journal.window.import.removal.receipt.moved.imports = { $quantity ->
 }
 
 journal.window.import.removal.receipt.none.erased.note = { $quantity ->
-    *[other] အောက်မှာ သို့မဟုတ် အမှိုက်ပုံးထဲမှာ ရှာပါ။
+    *[other] အောက်တွင် သို့မဟုတ် အမှိုက်ပုံးထဲတွင် ရှာပါ။
 }
 
 journal.window.import.removal.receipt.none.gone = { $quantity ->
-    *[other] ဤစာရင်းထဲမှာ မရှိတော့ပါ။
+    *[other] ဤစာရင်းထဲတွင် မရှိတော့ပါ။
 }
 
 journal.window.import.removal.receipt.none.still = { $quantity ->
-    *[other] { $still_listed } ခု ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်ပြီး အောက်တွင် အမှတ်အသား ပြထားသည်။
+    *[other] { $still_listed } ခု ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်ပြီး အောက်တွင် အမှတ်အသား ပြထားသည်။
 }
 
 journal.window.import.removal.receipt.others.gone = { $quantity ->
-    *[other] ကျန်သည်များ ဤစာရင်းထဲမှာ မရှိတော့ပါ။
+    *[other] ကျန်သည်များ ဤစာရင်းထဲတွင် မရှိတော့ပါ။
 }
 
 journal.window.import.removal.receipt.part.erased.note = { $quantity ->
-    *[other] ကျန်သည်များကို အပြီးမဖျက်ခဲ့ပါ။ အောက်မှာ သို့မဟုတ် အမှိုက်ပုံးထဲမှာ ရှာပါ။
+    *[other] ကျန်သည်များကို အပြီးမဖျက်ခဲ့ပါ။ အောက်တွင် သို့မဟုတ် အမှိုက်ပုံးထဲတွင် ရှာပါ။
 }
 
 journal.window.import.removal.receipt.part.recovered.note = { $quantity ->
-    *[other] ကျန်သည်များ အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+    *[other] ကျန်သည်များ အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 }
 
 journal.window.import.removal.receipt.partial.erase = { $quantity ->
@@ -2804,15 +2804,15 @@ journal.window.import.removal.receipt.recovered.imports = { $quantity ->
 }
 
 journal.window.import.removal.receipt.still = { $quantity ->
-    *[other] { $still_listed } ခုကို မရွှေ့နိုင်ခဲ့၍ ဂျာနယ်ထဲမှာ ရှိနေဆဲဖြစ်သည်။ အောက်တွင် အမှတ်အသား ပြထားသည်။
+    *[other] { $still_listed } ခုကို မရွှေ့နိုင်ခဲ့၍ ဂျာနယ်ထဲတွင် ရှိနေဆဲဖြစ်သည်။ အောက်တွင် အမှတ်အသား ပြထားသည်။
 }
 
 journal.window.import.removal.shared.erase = { $quantity ->
-    *[other] { $shared_days } ရက်စာထဲမှ ထည့်သွင်းခဲ့သည့် အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားမည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့သောကြောင့် ထိုထည့်သွင်းမှုနှင့်အတူ ရှိနေမည်။
+    *[other] { $shared_days } ရက်စာထဲမှ ထည့်သွင်းခဲ့သည့် အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားမည်။ ဂျာနယ်ထဲသို့ ယခင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့သောကြောင့် ထိုထည့်သွင်းမှုနှင့်အတူ ရှိနေမည်။
 }
 
 journal.window.import.removal.shared.move = { $quantity ->
-    *[other] { $shared_days } ရက်စာထဲမှ ထည့်သွင်းခဲ့သည့် အချက်အလက်အချို့ ဆက်ကျန်မည်။ ဂျာနယ်ထဲသို့ အရင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့သောကြောင့် ထိုထည့်သွင်းမှုနှင့်အတူ ရှိနေမည်။
+    *[other] { $shared_days } ရက်စာထဲမှ ထည့်သွင်းခဲ့သည့် အချက်အလက်အချို့ ဆက်ကျန်မည်။ ဂျာနယ်ထဲသို့ ယခင်ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့သောကြောင့် ထိုထည့်သွင်းမှုနှင့်အတူ ရှိနေမည်။
 }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
@@ -2847,7 +2847,7 @@ journal.window.import.response.error.that.import.couldn.t.be.moved = ထို�
 
 journal.window.import.response.error.that.import.couldn.t.be.started = ထိုထည့်သွင်းမှု ရှိပြီးဖြစ်၍ မစနိုင်ခဲ့ပါ။
 
-journal.window.import.response.error.that.import.isn.t.in.your = ထိုထည့်သွင်းမှုကို ဂျာနယ်ထဲမှာ မတွေ့ပါ။
+journal.window.import.response.error.that.import.isn.t.in.your = ထိုထည့်သွင်းမှုကို ဂျာနယ်ထဲတွင် မတွေ့ပါ။
 
 journal.window.import.response.error.that.import.metadata.couldn.t.be = ထိုထည့်သွင်းမှု၏ မက်တာဒေတာကို အပ်ဒိတ်လုပ်၍ မရခဲ့ပါ။
 
@@ -2865,7 +2865,7 @@ journal.window.import.response.error.there.s.nothing.to.browse.for = ဤထည�
 
 journal.window.import.response.error.this.export.is.over.gb.in = ထုတ်ယူထားသည့်ဖိုင်က 2 { $slot1 } ကျော်သည်။ { $slot2 } တွင် အပိုင်းငယ်များခွဲပြီး ထပ်ထုတ်ယူပါ။
 
-journal.window.import.response.error.this.import.can.t.be.deleted = ဤထည့်သွင်းမှုကို ဤနေရာမှာ ဖျက်မရပါ။
+journal.window.import.response.error.this.import.can.t.be.deleted = ဤထည့်သွင်းမှုကို ဤနေရာတွင် ဖျက်မရပါ။
 
 journal.window.import.response.error.this.import.has.already.started = ဤထည့်သွင်းမှု စတင်ပြီးဖြစ်သည်။
 
@@ -2877,7 +2877,7 @@ journal.window.import.response.error.this.journal.couldn.t.be.exported = ဤဂ�
 
 journal.window.import.response.error.this.looks.like.a.strava.download = { $slot1 } ဒေါင်းလုဒ်ဖိုင်နှင့် တူ၍ ဂျာနယ်က မသိမ်းခဲ့ပါ။ ကိုယ်လက်လေ့ကျင့်ခန်းများကိုသာ ဖတ်ရန် { $slot2 } ကတ်ကို သုံးပါ။
 
-journal.window.import.response.error.your.journal.can.t.open.heic = ဂျာနယ်က { $slot1 } သို့မဟုတ် { $slot2 } ဓာတ်ပုံများကို တိုက်ရိုက် ဖွင့်မရပါ။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာရှိ solstone အက်ပ်မှ ထည့်ပါ၊ သို့မဟုတ် { $slot3 } သို့ အရင်ပြောင်းပါ။
+journal.window.import.response.error.your.journal.can.t.open.heic = ဂျာနယ်က { $slot1 } သို့မဟုတ် { $slot2 } ဓာတ်ပုံများကို တိုက်ရိုက် ဖွင့်မရပါ။ ဖုန်း သို့မဟုတ် ကွန်ပျူတာရှိ solstone အက်ပ်မှ ထည့်ပါ၊ သို့မဟုတ် { $slot3 } သို့ ဦးစွာ ပြောင်းပါ။
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = ဂျာနယ်က ဖျက်ခြင်းကို အပြီးမလုပ်နိုင်ခဲ့ပါ။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
@@ -2897,7 +2897,7 @@ journal.window.import.response.evernote.empty = ထုတ်ယူထားသ�
 
 journal.window.import.response.evernote.ended.empty = ဖိုင်က မပြီးမီ အဆုံးသတ်သွားသည်။ မှတ်စု 0 ခု ဝင်လာသည်။
 
-journal.window.import.response.evernote.finish.already.in.journal = ဒီမှတ်စုတွေ ဂျာနယ်ထဲမှာ ရှိပြီးသားပါ။
+journal.window.import.response.evernote.finish.already.in.journal = ဤမှတ်စုများ ဂျာနယ်ထဲတွင် ရှိပြီးသား ဖြစ်သည်။
 
 journal.window.import.response.evernote.finish.attachments = { $quantity ->
     *[other] ထိုမှတ်စုများနှင့်အတူ ပူးတွဲဖိုင် { $count } ဖိုင် ပါလာသည်။
@@ -2951,17 +2951,17 @@ journal.window.import.response.preview.apple.go.ahead = { $slot1 } မှ ထု
 
 journal.window.import.response.preview.apple.other.records = { $slot1 } မှတ်တမ်းများ
 
-journal.window.import.response.preview.archive.other.files = စုစည်းဖိုင်ထဲက အခြားဖိုင်များ
+journal.window.import.response.preview.archive.other.files = စုစည်းဖိုင်ထဲမှ အခြားဖိုင်များ
 
 journal.window.import.response.preview.embedded.body = { $slot1 } မှ ဖိုင်များနှင့် { $slot2 } ဒေတာကို ကွန်ပျူတာပေါ်ရှိ ဂျာနယ်က ထည့်သွင်းပေးရ၍ ဘာမှ မထည့်သွင်းခဲ့ပါ။
 
-journal.window.import.response.preview.force.day = သတိပေးချက်။ ဤဖိုင်၏ ရက်စွဲမှာ{ $slot1 }{ $fileday } ဖြစ်ပြီး အရင် ထည့်သွင်းမှုမှာ{ $slot2 }{ $previous } ကို သုံးခဲ့သည်။ ယခု { $slot3 } ထည့်သွင်းမှုမှာ{ $slot4 }{ $planned } ကို သုံးမည်။ ရှိပြီးသား အပိုင်းများကို မရွှေ့ပါ။{ $slot5 }
+journal.window.import.response.preview.force.day = သတိပေးချက်။ ဤဖိုင်၏ ရက်စွဲမှာ{ $slot1 }{ $fileday } ဖြစ်ပြီး ယခင် ထည့်သွင်းမှုတွင်{ $slot2 }{ $previous } ကို သုံးခဲ့သည်။ ယခု { $slot3 } ထည့်သွင်းမှုတွင်{ $slot4 }{ $planned } ကို သုံးမည်။ ရှိပြီးသား အပိုင်းများကို မရွှေ့ပါ။{ $slot5 }
 
 journal.window.import.response.removal.set.failed = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်ခဲ့ပါ။
 
 journal.window.import.response.removal.set.held = { $reason }။
 
-journal.window.import.response.removal.set.not.allowed = ဤထည့်သွင်းမှုကို ဤနေရာမှာ ဖျက်မရပါ။
+journal.window.import.response.removal.set.not.allowed = ဤထည့်သွင်းမှုကို ဤနေရာတွင် ဖျက်မရပါ။
 
 journal.window.import.response.removal.set.unreadable = ဤထည့်သွင်းမှု၏ အစိတ်အပိုင်းတစ်ခုကို ဖတ်မရ၍ ဘာမှ မဖျက်ခဲ့ပါ
 
