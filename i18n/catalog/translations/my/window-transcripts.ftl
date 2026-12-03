@@ -3121,7 +3121,7 @@ journal.window.transcripts.granola.copy.notranscript.granola.has.no.transcript.f
 
 journal.window.transcripts.granola.copy.open.open.in.granola = { $slot1 } တွင် ဖွင့်
 
-journal.window.transcripts.granola.copy.privatenotes.your.notes = ကိုယ့်မှတ်စုများ
+journal.window.transcripts.granola.copy.privatenotes.your.notes = မိမိမှတ်စုများ
 
 journal.window.transcripts.granola.copy.speakerassistive.as.granola.labelled.the.speaker = { $slot1 } က ပြောသူကို အညွှန်းတပ်ထားသည့်အတိုင်း
 
@@ -3187,13 +3187,13 @@ journal.window.transcripts.media.removal.missing.unrecorded.audio = ဤအပိ
 
 journal.window.transcripts.media.removal.missing.unrecorded.screen = ဤအပိုင်း၏ မူရင်း မျက်နှာပြင် မီဒီယာ ပျောက်နေပြီး ဖျက်ထားကြောင်း မှတ်တမ်းမရှိပါ။
 
-journal.window.transcripts.media.removal.offload = အရန်မိတ္တူတွင် ကူးယူပြီးနောက်{ $slot1 }{ $what }{ $slot2 }ကို ကိုယ်တိုင် ဖျက်ခဲ့သည်
+journal.window.transcripts.media.removal.offload = အရန်မိတ္တူက ကူးပြီးနောက်{ $slot1 }{ $what }ကို{ $slot2 }ကိုယ်တိုင် ဖျက်ခဲ့သည်
 
 journal.window.transcripts.media.removal.owner = { $what }{ $slot1 }ကို ကိုယ်တိုင် ဖျက်ခဲ့သည်
 
-journal.window.transcripts.media.removal.owner.voice = ကိုယ်ပြောသည့် စကားကို သိမ်းပြီးနောက်{ $slot1 }{ $what }{ $slot2 }ကို ဂျာနယ်က ဖျက်ခဲ့သည်
+journal.window.transcripts.media.removal.owner.voice = မိမိပြောသည့် စကား သိမ်းပြီးနောက်{ $slot1 }{ $what }ကို{ $slot2 }ဂျာနယ်က ဖျက်ခဲ့သည်
 
-journal.window.transcripts.media.removal.policy = သိမ်းထားမည့်ကာလ ဆက်တင်များအရ မှတ်သားထားပြီးနောက်{ $slot1 }{ $what }{ $slot2 }ကို ကိုယ်တိုင် ဖျက်ခဲ့သည်
+journal.window.transcripts.media.removal.policy = သိမ်းကာလဆက်တင်များက မှတ်သားပြီးနောက်{ $slot1 }{ $what }ကို{ $slot2 }ကိုယ်တိုင် ဖျက်ခဲ့သည်
 
 journal.window.transcripts.media.removal.unavailable = { $what }{ $slot1 }ဂျာနယ်ထဲတွင် မရှိတော့ပါ
 
@@ -3307,7 +3307,7 @@ journal.window.transcripts.owner.heading.no.signal.context = အချက်ပ�
 
 journal.window.transcripts.owner.heading.no.transcript.entries = အသံမှ ကူးထားသည့်စာ အချက်အလက် မရှိပါ
 
-journal.window.transcripts.owner.heading.nothing.here = ဤနေရာတွင် ဘာမှ မရှိပါ
+journal.window.transcripts.owner.heading.nothing.here = ဤနေရာတွင် မည်သည့်အရာမျှ မရှိပါ
 
 journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded = အသံမှ ကူးထားသည့်စာများကို တင်၍မရပါ။
 
@@ -3317,7 +3317,7 @@ journal.window.transcripts.owner.status.or.action.couldn.t.copy.stream.id = ဆ�
 
 journal.window.transcripts.owner.status.or.action.stream.id.copied = ဆက်တိုက်ဝင်လာသည့် ဒေတာ ID ကူးယူပြီး
 
-journal.window.transcripts.photo.copy.captionlabel.your.note = ကိုယ့်မှတ်စု
+journal.window.transcripts.photo.copy.captionlabel.your.note = မိမိမှတ်စု
 
 journal.window.transcripts.photo.copy.descriptionlabel.generated.description = ထုတ်ပေးထားသည့် ဖော်ပြချက်
 
@@ -3327,7 +3327,7 @@ journal.window.transcripts.photo.copy.noprocessing.thinking.isn.t.set.up.yet = �
 
 journal.window.transcripts.photo.copy.noprocessingaction.set.up.thinking = စဉ်းစားမှု စီစဉ်သတ်မှတ်
 
-journal.window.transcripts.photo.copy.pending = ဤဓာတ်ပုံကို မဖော်ပြရသေးပါ။ ယနေ့ဓာတ်ပုံများကို အရင်လုပ်ပြီးမှ ပိုစောသည့် ဓာတ်ပုံများကို လုပ်မည်။
+journal.window.transcripts.photo.copy.pending = ဤဓာတ်ပုံကို မဖော်ပြရသေးပါ။ ယနေ့ဓာတ်ပုံများကို ဦးစွာ လုပ်ပြီးမှ ပိုစောသည့် ဓာတ်ပုံများကို လုပ်မည်။
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = ဤဓာတ်ပုံကို ဖော်ပြ၍မရပါ။ ဓာတ်ပုံသည် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
@@ -3367,7 +3367,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = မူရင်းမီဒီယာ မရနိုင်တော့ပါ
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = စာကြောင်းကို ဘယ်သူ ပြောကြောင်း သတ်မှတ်ရန် ဂျာနယ်ပိုင်ရှင် လိုသည်
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = စာကြောင်းကို မည်သူ ပြောကြောင်း သတ်မှတ်ရန် ဂျာနယ်ပိုင်ရှင် လိုသည်
 
 journal.window.transcripts.response.detail.segment.directory.not.found = အပိုင်း ဖိုင်လမ်းညွှန် မတွေ့ပါ
 
@@ -3399,7 +3399,7 @@ journal.window.transcripts.response.error.nothing.from.that.time.could.go = ထ�
 
 journal.window.transcripts.response.error.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
-journal.window.transcripts.response.error.only.you.can.say.who.said = စာကြောင်းကို ဘယ်သူ ပြောကြောင်း ဂျာနယ်ပိုင်ရှင်သာ သတ်မှတ်နိုင်သည်။
+journal.window.transcripts.response.error.only.you.can.say.who.said = စာကြောင်းကို မည်သူ ပြောကြောင်း ပိုင်ရှင်သာ သတ်မှတ်နိုင်သည်။
 
 journal.window.transcripts.response.error.reason.nothing.was.deleted = { $reason }။ မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
 
@@ -3407,7 +3407,7 @@ journal.window.transcripts.response.error.that.action.isn.t.available.in = လ�
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = ထိုရက်ကို သုံး၍မရပါ။
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = ဖျက်ရန် တောင်းဆိုမှုကို ဖတ်မရ၍ ဘာမှ မဖျက်ခဲ့ပါ။
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = ဖျက်ရန် တောင်းဆိုမှုကို ဖတ်မရ၍ မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = ထိုဖိုင်ကို ဖတ်၍မရပါ။
 
@@ -3427,11 +3427,11 @@ journal.window.transcripts.response.error.that.workout.isn.t.in.your = ထို
 
 journal.window.transcripts.response.error.the.end.has.to.be.after = အဆုံးအချိန်သည် အစအချိန်နောက်တွင် ဖြစ်ရမည်။
 
-journal.window.transcripts.response.error.who.said.that.line.couldn.t = ထိုစာကြောင်းကို ဘယ်သူ ပြောကြောင်း သိမ်း၍မရပါ။
+journal.window.transcripts.response.error.who.said.that.line.couldn.t = ထိုစာကြောင်းကို မည်သူ ပြောကြောင်း သိမ်း၍မရပါ။
 
 journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = ဂျာနယ်က ဖျက်ခြင်းကို အပြီးမလုပ်နိုင်ခဲ့ပါ။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်၍ ဘာမှ မဖျက်ခဲ့ပါ။
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ဂျာနယ်က အမှိုက်ပုံးသို့ မရွှေ့နိုင်၍ မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = ဂျာနယ်က ထိုအရာကို အမှိုက်ပုံးသို့ ရွှေ့၍မရပါ။
 
@@ -3445,7 +3445,7 @@ journal.window.transcripts.response.set.member.missing = ထိုအပို�
 
 journal.window.transcripts.screenshot.copy.j1.screenshot = မျက်နှာပြင်ပုံ
 
-journal.window.transcripts.screenshot.copy.j3.the.text.in.this.screenshot.isn = ဤမျက်နှာပြင်ပုံရှိ စာသားကို ရှာ၍မရသေးပါ။ ယနေ့ပုံများကို အရင်လုပ်ပြီးမှ ပိုစောသည့်ပုံများကို လုပ်မည်။
+journal.window.transcripts.screenshot.copy.j3.the.text.in.this.screenshot.isn = ဤမျက်နှာပြင်ပုံရှိ စာသားကို ရှာ၍မရသေးပါ။ ယနေ့ပုံများကို ဦးစွာ လုပ်ပြီးမှ ပိုစောသည့်ပုံများကို လုပ်မည်။
 
 journal.window.transcripts.screenshot.copy.j4.screenshots = မျက်နှာပြင်ပုံများ
 
@@ -3515,13 +3515,13 @@ journal.window.transcripts.signals.row.speaker = စပီကာ
 
 journal.window.transcripts.signals.row.unique.events = မထပ်သည့် ဖြစ်ရပ်များ
 
-journal.window.transcripts.signals.row.updates = မွမ်းမံချက်များ
+journal.window.transcripts.signals.row.updates = အပ်ဒိတ်များ
 
 journal.window.transcripts.signals.row.video.recording = ဗီဒီယို မှတ်တမ်း
 
 journal.window.transcripts.signals.row.wifi = Wi-Fi
 
-journal.window.transcripts.signals.section.calendar.snapshot = ပြက္ခဒိန်၏ အဲဒီအချိန်က အခြေအနေမိတ္တူ
+journal.window.transcripts.signals.section.calendar.snapshot = ပြက္ခဒိန်၏ ထိုအချိန်က အခြေအနေမိတ္တူ
 
 journal.window.transcripts.signals.section.device.capabilities = စက်၏ လုပ်ဆောင်နိုင်စွမ်းများ
 
@@ -3565,19 +3565,19 @@ journal.window.transcripts.speaker.copy.line.changed = ဤစာကြောင�
 
 journal.window.transcripts.speaker.copy.line.only = ဤစာကြောင်းသာ
 
-journal.window.transcripts.speaker.copy.line.only.body = အဖြေသည် ဤစာကြောင်းအတွက်သာ သက်ရောက်သည်။ အသံအတွက် မသက်ရောက်ပါ။ ဂျာနယ်ကို အသံတစ်ခု မှတ်မိအောင် သင်ပေးရန် သို့မဟုတ် သိထားသည့် အသံများကို စီစဉ်ရန် { $slot1 } သို့ သွားပါ။
+journal.window.transcripts.speaker.copy.line.only.body = အဖြေသည် ဤစာကြောင်းအတွက်သာ ဖြစ်ပြီး အသံအတွက် မဟုတ်ပါ။ ဂျာနယ်ကို အသံ မှတ်မိအောင် သင်ပေးရန် သို့မဟုတ် သိထားသည့် အသံများ စီစဉ်ရန် { $slot1 } သို့ သွားပါ။
 
 journal.window.transcripts.speaker.copy.line.only.link = ပြောသူများ
 
-journal.window.transcripts.speaker.copy.line.owner = ဂျာနယ်က ဘယ်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် ကိုယ်ပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
+journal.window.transcripts.speaker.copy.line.owner = ဂျာနယ်က မည်သူသည် သင်ဖြစ်ကြောင်း မသိသေးသောကြောင့် မိမိပြောသည့် စာကြောင်းများအဖြစ် မမှတ်သားနိုင်ပါ။
 
 journal.window.transcripts.speaker.copy.line.person = ထိုသူကို ရွေးမရပါ။ အခြားတစ်ဦး သို့မဟုတ် မသိသူတစ်ဦးကို ရွေးပါ။
 
 journal.window.transcripts.speaker.copy.line.refused = ထိုအဖြေကို သိမ်း၍မရပါ
 
-journal.window.transcripts.speaker.copy.line.source = ဤစာကြောင်းတွင် ဘယ်သူ ပြောကြောင်း သတ်မှတ်၍မရပါ
+journal.window.transcripts.speaker.copy.line.source = ဤစာကြောင်းတွင် မည်သူ ပြောကြောင်း သတ်မှတ်၍မရပါ
 
-journal.window.transcripts.speaker.copy.line.unreadable = ဤနေရာတွင် ဘယ်သူ ပြောကြောင်း အရင်အဖြေများကို ဖတ်၍မရသောကြောင့် ယခုအဖြေကို မသိမ်းခဲ့ပါ
+journal.window.transcripts.speaker.copy.line.unreadable = ဤနေရာတွင် မည်သူ ပြောကြောင်း ယခင်အဖြေများကို ဖတ်၍မရသောကြောင့် ယခုအဖြေကို မသိမ်းခဲ့ပါ
 
 journal.window.transcripts.speaker.copy.margin.acoustic = အသံနှင့် နီးစပ်စွာ ကိုက်ညီမှု
 
@@ -3585,13 +3585,13 @@ journal.window.transcripts.speaker.copy.margin.owner = ဂျာနယ်ပိ�
 
 journal.window.transcripts.speaker.copy.no.embedding = အသံနမူနာ မရနိုင်ပါ
 
-journal.window.transcripts.speaker.copy.owner.identity.required = ကိုယ့်ကိုယ်ကို အညွှန်းမတပ်မီ ကိုယ့်အထောက်အထားကို သတ်မှတ်ပါ
+journal.window.transcripts.speaker.copy.owner.identity.required = မိမိကိုယ်ကို အညွှန်းမတပ်မီ မိမိအထောက်အထားကို သတ်မှတ်ပါ
 
 journal.window.transcripts.speaker.copy.owner.name = သင်
 
 journal.window.transcripts.speaker.copy.owner.set = ကိုယ်တိုင် ဖြေထားသည့်အဖြေ
 
-journal.window.transcripts.speaker.copy.owner.too.close = ထိုအသံသည် ကိုယ့်အသံနှင့် အလွန်ဆင်သောကြောင့် ထိုနေရာတွင် သိမ်း၍မရပါ
+journal.window.transcripts.speaker.copy.owner.too.close = ထိုအသံသည် မိမိအသံနှင့် အလွန်ဆင်သောကြောင့် ထိုနေရာတွင် သိမ်း၍မရပါ
 
 journal.window.transcripts.speaker.copy.owner.unknown.chip = မသိသူတစ်ဦး
 
@@ -3651,14 +3651,14 @@ journal.window.transcripts.speaker.offer.body.uncounted = ဂျာနယ်ထ�
 
 journal.window.transcripts.speaker.offer.dismiss = ဤစာကြောင်းသာ
 
-journal.window.transcripts.speaker.offer.fold.body = ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက် ဖော်ပြချက်များကို လိုက်ဖက်အောင် မွမ်းမံမည်။ အရင် ဖော်ပြချက်များကို ရေးထားသည့်အတိုင်း ဆက်ထားမည်။
+journal.window.transcripts.speaker.offer.fold.body = ယနေ့နှင့် လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက် ဖော်ပြချက်များကို လိုက်ဖက်အောင် အပ်ဒိတ်လုပ်မည်။ ယခင် ဖော်ပြချက်များကို ရေးထားသည့်အတိုင်း ဆက်ထားမည်။
 
 journal.window.transcripts.speaker.offer.fold.summary = လုပ်ဆောင်ချက် ဖော်ပြချက်များ မည်သို့ ပြောင်းမည်
 
 journal.window.transcripts.speaker.offer.title = ဤစာကြောင်းကို "{ $person_name }" ဟု အညွှန်းတပ်ပြီး
 
 journal.window.transcripts.speaker.voice.named.receipt = { $quantity ->
-       *[other] စာကြောင်း { $count } ကြောင်းကို "{ $person_name }" ဟု အမည်တပ်ပြီး ဤအသံကို သိမ်းထားသည်။ လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက်များကို မွမ်းမံနေသည်။
+       *[other] စာကြောင်း { $count } ကြောင်းကို "{ $person_name }" ဟု အမည်တပ်ပြီး ဤအသံကို သိမ်းထားသည်။ လွန်ခဲ့သည့် 7 ရက်အတွင်းက လုပ်ဆောင်ချက်များကို အပ်ဒိတ်လုပ်နေသည်။
     }
 
 journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
@@ -3687,7 +3687,7 @@ journal.window.transcripts.speaker.warning.ambiguous = ဤအပိုင်း�
 
 journal.window.transcripts.speaker.warning.unavailable = ဤအပိုင်းအတွက် ပြောသူ အညွှန်းများ မရနိုင်ပါ
 
-journal.window.transcripts.speaker.warning.unreadable = ဘယ်သူ ပြောကြောင်း ကိုယ်တိုင် ဖြေထားသည်များကို ဖတ်၍မရသဖြင့် ဤအပိုင်းတွင် မည်သူ့ကိုမျှ အမည် မတပ်ပါ
+journal.window.transcripts.speaker.warning.unreadable = မည်သူ ပြောကြောင်း ကိုယ်တိုင် ဖြေထားသည်များကို ဖတ်၍မရသဖြင့် ဤအပိုင်းတွင် မည်သူ့ကိုမျှ အမည် မတပ်ပါ
 
 journal.window.transcripts.state.action.move.to.trash = အပိုင်းကို အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -3727,13 +3727,13 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = အ�
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = အချိန်ပိုင်းတစ်ခု ဖျက်
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = ထိုအချိန်မှ ဂျာနယ်ထဲတွင် ဘာရှိကြောင်း စစ်နေသည်…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = ထိုအချိန်မှ ဂျာနယ်ထဲတွင် မည်သည့်အရာ ရှိကြောင်း စစ်နေသည်…
 
 journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = ထိုအချိန်မှ မည်သည့်အရာကိုမျှ အမှိုက်ပုံးသို့ ရွှေ့၍မရပါ။
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = ထိုအချိန်မှ အရာများ ဂျာနယ်ထဲတွင် မရှိပါ။
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = ထိုအချိန်မှ ဂျာနယ်ထဲတွင် ဘာရှိကြောင်း စစ်၍မရပါ။
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = ထိုအချိန်မှ ဂျာနယ်ထဲတွင် မည်သည့်အရာ ရှိကြောင်း စစ်၍မရပါ။
 
 journal.window.transcripts.stretch.copy.from.from = မှ
 
@@ -3745,7 +3745,7 @@ journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = အ
 
 journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = ထိုအချိန်မှ မည်သည့်အရာကိုမျှ အမှိုက်ပုံးသို့ ရွှေ့၍မရပါ။
 
-journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = ၎င်း၏ တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှုတစ်ခုမှ ဖြစ်သည်။ ထိုထည့်သွင်းမှုကို အရင် ပြန်လည်ရယူပါ။
+journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = တစ်စိတ်တစ်ပိုင်းသည် အမှိုက်ပုံးထဲရှိ ထည့်သွင်းမှုမှ ဖြစ်သည်။ ထိုထည့်သွင်းမှုကို ဦးစွာ ပြန်လည်ရယူပါ။
 
 journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = အချို့ကို ရွှေ့၍မရသဖြင့် ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ ကျန်သည်များကို ရွှေ့ရန် ဤအချိန်ပိုင်းကို ထပ်ဖျက်ပါ။
 
@@ -3777,7 +3777,7 @@ journal.window.transcripts.stretch.removed.range.and.date = { $date_range } အ�
 
 journal.window.transcripts.tab.names = အမည်များ
 
-journal.window.transcripts.tab.screen.text = မျက်နှာပြင်ပေါ်က စာသား
+journal.window.transcripts.tab.screen.text = မျက်နှာပြင်ပေါ်ရှိ စာသား
 
 journal.window.transcripts.tab.signals = အချက်ပြဒေတာ
 
@@ -3815,7 +3815,7 @@ journal.window.transcripts.tooltip.drag.to.adjust.start = အစအချိန�
 
 journal.window.transcripts.tooltip.next.frame.right.arrow = နောက်ဖရိမ် (ညာမြား)
 
-journal.window.transcripts.tooltip.previous.frame.left.arrow = အရင်ဖရိမ် (ဘယ်မြား)
+journal.window.transcripts.tooltip.previous.frame.left.arrow = ယခင်ဖရိမ် (ဘယ်မြား)
 
 journal.window.transcripts.trash.copy.back.back = နောက်သို့
 
@@ -3841,11 +3841,11 @@ journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = အမ�
 
 journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲမှာ ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = အမှိုက်ပုံးထဲတွင် ရှိသည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။
+journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = ဂျာနယ်ထဲ ပြန်ရောက်နေပြီ ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပြီး စစ်ဆေးပါ။
 
@@ -3855,7 +3855,7 @@ journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = အ�
 
 journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = ဂျာနယ်ထဲ ပြန်ရောက်ပြီ။
 
-journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲမှာ ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
+journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = အမှိုက်ပုံးထဲတွင် ရှိနေဆဲဖြစ်သည်။ ထိုနေရာမှ ထပ်စမ်းနိုင်သည်။
 
 journal.window.transcripts.trash.copy.opentrash.open.trash = အမှိုက်ပုံး ဖွင့်
 
@@ -3888,11 +3888,11 @@ journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quant
     }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
-    *[other] { $remaining } ခု သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။ အောက်မှာ အမှတ်ပြထားသည်။
+    *[other] { $remaining } ခု သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ အောက်တွင် အမှတ်ပြထားသည်။
     }
 
 journal.window.transcripts.trash.receipt.marked.remaining = { $remaining_quantity ->
-    *[other] { $remaining } ခု ရွှေ့မရဘဲ သင့်ဂျာနယ်ထဲမှာ ရှိနေသေးသည်။ အောက်မှာ အမှတ်ပြထားသည်။
+    *[other] { $remaining } ခု ရွှေ့မရဘဲ သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။ အောက်တွင် အမှတ်ပြထားသည်။
     }
 
 journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity ->
@@ -3947,7 +3947,7 @@ journal.window.transcripts.trash.selection.count = { $segments_quantity ->
 
 journal.window.transcripts.trash.selection.range = { $start_time } – { $end_time }
 
-journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = အရင် အသံကူးယူမှုတွင် ပြဿနာ ဖြစ်ခဲ့သည်။
+journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = ယခင် အသံကူးယူမှုတွင် ပြဿနာ ဖြစ်ခဲ့သည်။
 
 journal.window.transcripts.visible.text.analysis.errored.for.this.segment = ဤအပိုင်းကို ခွဲခြမ်းစိတ်ဖြာရာတွင် အမှား ဖြစ်ခဲ့သည်
 
@@ -3979,7 +3979,7 @@ journal.window.transcripts.visible.text.location.for.this.day.couldn.t = ဤရ�
 
 journal.window.transcripts.visible.text.no.body.context.in.this.window = ဤအချိန်အပိုင်းအခြားတွင် ခန္ဓာကိုယ် နောက်ခံအချက်အလက် မရှိပါ။
 
-journal.window.transcripts.visible.text.nothing.in.this.range = ဤအချိန်အပိုင်းအခြားတွင် ဘာမှ မရှိပါ
+journal.window.transcripts.visible.text.nothing.in.this.range = ဤအချိန်အပိုင်းအခြားတွင် မည်သည့်အရာမျှ မရှိပါ
 
 journal.window.transcripts.visible.text.now = ယခု
 
