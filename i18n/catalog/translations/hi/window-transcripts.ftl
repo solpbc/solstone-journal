@@ -2296,7 +2296,7 @@ journal.window.speakers.day.discovery.unnamed.count =
 
 journal.window.speakers.disclosure.label.why.not.yet = अभी तक क्यों नहीं?
 
-journal.window.speakers.discovery.invalid.embeddings = कुछ आवाज़ों के नमूने इस्तेमाल करने लायक नहीं थे, इसलिए छोड़ दिए गए।
+journal.window.speakers.discovery.invalid.embeddings = आवाज़ के कुछ नमूने इस्तेमाल करने लायक नहीं थे, इसलिए छोड़ दिए गए।
 
 journal.window.speakers.discovery.labels.busy = एक और अपडेट चल रहा है, इसलिए वक्ताओं के लेबल अपडेट नहीं हो सके।
 
@@ -2404,7 +2404,7 @@ journal.window.speakers.error.voice.sentence.id.must.be.an.integer = voice_sente
 
 journal.window.speakers.error.wipe.busy = आपका जर्नल अभी रिकॉर्डिंग पर काम कर रहा है। थोड़ी देर में फिर कोशिश करें।
 
-journal.window.speakers.error.wipe.held = आपकी आवाज़ें अभी पूरी तरह मिटाई नहीं जा सकीं, इसलिए कुछ भी नहीं मिटाया गया।
+journal.window.speakers.error.wipe.held = आपकी आवाज़ें अभी मिटाई नहीं जा सकीं, इसलिए कुछ भी नहीं मिटाया गया।
 
 journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = आपकी आवाज़ लोड नहीं हो सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
 
@@ -2474,7 +2474,7 @@ journal.window.speakers.owner.line.labels.error.file.unreadable = खंड म�
 
 journal.window.speakers.owner.line.labels.error.line.id.mismatch = { $audio_source } की पंक्ति { $sentence_id } को पंक्ति संख्या की जगह वाक्य ID { $stored } के साथ रखा गया है
 
-journal.window.speakers.owner.line.labels.error.line.not.found = पंक्ति { $sentence_id } इस { $audio_source } की पंक्ति नहीं है
+journal.window.speakers.owner.line.labels.error.line.not.found = पंक्ति { $sentence_id } { $audio_source } की पंक्ति नहीं है
 
 journal.window.speakers.owner.line.labels.error.lock = आपकी पंक्तियों के लेबल इस्तेमाल में हैं: { $detail }
 
@@ -2535,7 +2535,7 @@ journal.window.speakers.owner.relabel.undo.progress =
         [one] अपने आप लगे वक्ताओं के लेबल हट रहे हैं: { $total_quantity ->
             [one] { $total } रिकॉर्डिंग
            *[other] { $total } रिकॉर्डिंगों
-        } में से { $completed } अपडेट हो गईं
+        } में से { $completed } अपडेट हो गई
        *[other] अपने आप लगे वक्ताओं के लेबल हट रहे हैं: { $total_quantity ->
             [one] { $total } रिकॉर्डिंग
            *[other] { $total } रिकॉर्डिंगों
@@ -2546,7 +2546,7 @@ journal.window.speakers.owner.reveal.evidence.tier = { $evidence_tier } सा�
 
 journal.window.speakers.owner.reveal.stream.count =
     { $streams_quantity ->
-        [one] 1 जगह मिलती है
+        [one] { $streams } जगह मिलती है
        *[other] { $streams } जगहों पर मिलती है
     }
 
@@ -2563,7 +2563,7 @@ journal.window.speakers.owner.teaching.exhausted.progress =
         [one] { $required_quantity ->
             [one] { $required } लंबी बात
            *[other] { $required } लंबी बातों
-        } में से { $statements } सिखाई गईं
+        } में से { $statements } सिखाई गई
        *[other] { $required_quantity ->
             [one] { $required } लंबी बात
            *[other] { $required } लंबी बातों
@@ -2624,7 +2624,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in
 
 journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a = पाथ के बिना एक फ़ाइल नाम इस्तेमाल करें
 
-journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = आपकी आवाज़ का औसत एम्बेडिंग पहले से मौजूद है। मौजूदा हाथ से लगाए गए लेबल से इसे अपडेट करने के लिए { $slot1 } चलाएँ।
+journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = आपकी आवाज़ का सेंट्रॉइड पहले से मौजूद है। मौजूदा हाथ से लगाए गए लेबल से इसे अपडेट करने के लिए { $slot1 } चलाएँ।
 
 journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
@@ -2836,7 +2836,7 @@ journal.window.speakers.voice.analysis.error = आवाज़ के पैट�
 
 journal.window.speakers.who.conversations =
     { $count_quantity ->
-        [one] यह आवाज़ 1 बातचीत में मिली है, जो आपके जर्नल में रखी है। बताएँ यह कौन है, ताकि आगे से आवाज़ पहचानी जाए।
+        [one] यह आवाज़ { $count } बातचीत में मिली है, जो आपके जर्नल में रखी है। बताएँ यह कौन है, ताकि आगे से आवाज़ पहचानी जाए।
        *[other] यह आवाज़ { $count } बातचीतों में मिली है, जो आपके जर्नल में रखी हैं। बताएँ यह कौन है, ताकि आगे से आवाज़ पहचानी जाए।
     }
 
@@ -2956,7 +2956,7 @@ journal.window.speakers.window.state.text.you.identified = आपने पह�
 
 journal.window.speakers.wipe.error.not.utf8 = आपके जर्नल में एक नाम पढ़ा नहीं जा सकता: { $path }
 
-journal.window.speakers.wipe.error.path = आर्टिफ़ैक्ट के पाथ में गड़बड़ी: { $error }
+journal.window.speakers.wipe.error.path = आर्टिफ़ैक्ट के पाथ में त्रुटि: { $error }
 
 journal.window.speakers.wipe.error.read = { $path } पर आर्टिफ़ैक्ट की डायरेक्टरी पढ़ी नहीं जा सकी: { $source }
 
@@ -3451,11 +3451,11 @@ journal.window.transcripts.damaged.body.none.tail =
 journal.window.transcripts.damaged.details.row =
     { $damaged_quantity ->
         [one] { $file } · 1 खराब · { $valid_quantity ->
-            [one] 1 सही पंक्ति रखी गई
+            [one] { $valid } सही पंक्ति रखी गई
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
        *[other] { $file } · { $damaged } खराब · { $valid_quantity ->
-            [one] 1 सही पंक्ति रखी गई
+            [one] { $valid } सही पंक्ति रखी गई
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
     }
@@ -3463,11 +3463,11 @@ journal.window.transcripts.damaged.details.row =
 journal.window.transcripts.damaged.details.row.tail =
     { $damaged_quantity ->
         [one] { $file } · आखिर में 1 खराब · { $valid_quantity ->
-            [one] 1 सही पंक्ति रखी गई
+            [one] { $valid } सही पंक्ति रखी गई
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
        *[other] { $file } · आखिर में { $damaged } खराब · { $valid_quantity ->
-            [one] 1 सही पंक्ति रखी गई
+            [one] { $valid } सही पंक्ति रखी गई
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
     }
