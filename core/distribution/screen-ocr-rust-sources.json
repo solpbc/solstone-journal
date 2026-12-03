@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "d18461a75e83fda88a5f3a390704e85b635a553f65076516841914eb8afde13d",
+  "cargo_lock_sha256": "284de1d0d50848e84b33c4f80951ca34ea5de4c4aae04f38f1d664fcd7611171",
   "helper_manifest_sha256": "b0a7a5f0e016810f9ab02316e60f333978088d6b9845f7f4330ec184ea1c8ebc",
   "native_source_directions": {
     "eigen_git": "https://gitlab.com/libeigen/eigen",
@@ -4048,7 +4048,7 @@
       ]
     },
     {
-      "identity": "pin-project-lite@0.2.17 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "pin-project-lite@0.2.19 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0 OR MIT",
       "license_material": "license-text",
       "notice_references": [
@@ -4056,20 +4056,20 @@
           "bytes": 10174,
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
           "source": {
-            "archive_sha256": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+            "archive_sha256": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.17.crate"
+            "source_url": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate"
           }
         },
         {
           "bytes": 1023,
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
           "source": {
-            "archive_sha256": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+            "archive_sha256": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.17.crate"
+            "source_url": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate"
           }
         }
       ]
@@ -6711,7 +6711,7 @@
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
-        "pin-project-lite@0.2.17 (registry+https://github.com/rust-lang/crates.io-index)",
+        "pin-project-lite@0.2.19 (registry+https://github.com/rust-lang/crates.io-index)",
         "pkg-config@0.3.34 (registry+https://github.com/rust-lang/crates.io-index)",
         "png@0.18.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "portable-atomic@1.15.0 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -6940,7 +6940,7 @@
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
-        "pin-project-lite@0.2.17 (registry+https://github.com/rust-lang/crates.io-index)",
+        "pin-project-lite@0.2.19 (registry+https://github.com/rust-lang/crates.io-index)",
         "pkg-config@0.3.34 (registry+https://github.com/rust-lang/crates.io-index)",
         "png@0.18.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "portable-atomic@1.15.0 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7167,7 +7167,7 @@
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
-        "pin-project-lite@0.2.17 (registry+https://github.com/rust-lang/crates.io-index)",
+        "pin-project-lite@0.2.19 (registry+https://github.com/rust-lang/crates.io-index)",
         "pkg-config@0.3.34 (registry+https://github.com/rust-lang/crates.io-index)",
         "png@0.18.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "portable-atomic@1.15.0 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7396,7 +7396,7 @@
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
-        "pin-project-lite@0.2.17 (registry+https://github.com/rust-lang/crates.io-index)",
+        "pin-project-lite@0.2.19 (registry+https://github.com/rust-lang/crates.io-index)",
         "pkg-config@0.3.34 (registry+https://github.com/rust-lang/crates.io-index)",
         "png@0.18.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "portable-atomic@1.15.0 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7628,7 +7628,7 @@
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
-        "pin-project-lite@0.2.17 (registry+https://github.com/rust-lang/crates.io-index)",
+        "pin-project-lite@0.2.19 (registry+https://github.com/rust-lang/crates.io-index)",
         "pkg-config@0.3.34 (registry+https://github.com/rust-lang/crates.io-index)",
         "png@0.18.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "portable-atomic@1.15.0 (registry+https://github.com/rust-lang/crates.io-index)",
