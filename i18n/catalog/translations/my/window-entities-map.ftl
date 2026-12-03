@@ -1390,7 +1390,7 @@ journal.window.entities.response.detail.merge.preview.failed = ပေါင်�
 
 journal.window.entities.response.detail.missing.name.key = { $slot1 } မပါပါ
 
-journal.window.entities.response.detail.name.is.required = name လိုအပ်သည်
+journal.window.entities.response.detail.name.is.required = အမည် လိုအပ်သည်
 
 journal.window.entities.response.detail.no.data.provided = ဒေတာ မပေးထားပါ
 

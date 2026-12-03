@@ -644,7 +644,7 @@ journal.window.health.integrity.headline.needs.attention.unreadable = { $quantit
         }
     }
 
-journal.window.health.integrity.headline.not.checked = ဒေတာ ပြည့်စုံမှန်ကန်မှု မစစ်ရသေးပါ။
+journal.window.health.integrity.headline.not.checked = ဒေတာ ပြည့်စုံမှန်ကန်မှု မစစ်ဆေးရသေးပါ။
 
 journal.window.health.integrity.headline.ok.checksums.full = ဂျာနယ် မှတ်တမ်းများ ကောင်းမွန်ပုံရပြီး စစ်ဆေးခဲ့သည့် မူရင်းဖိုင်များ ကိုက်ညီသည်။
 
@@ -992,7 +992,7 @@ journal.window.health.status.daily.processing = နေ့စဉ် စီမံ�
 
 journal.window.health.status.day = ရက်
 
-journal.window.health.status.default = ပုံသေ
+journal.window.health.status.default = မူလသတ်မှတ်ချက်
 
 journal.window.health.status.delivery.unknown = ပေးပို့မှု အခြေအနေ မသိရ
 
@@ -1158,7 +1158,7 @@ journal.window.health.visible.text.clock.skew = နာရီချိန် လ�
 
 journal.window.health.visible.text.couldn.t.check.thinking.errors.today = ယနေ့ စဉ်းစားမှု အမှားများကို စစ်၍မရပါ။
 
-journal.window.health.visible.text.default = ပုံသေ
+journal.window.health.visible.text.default = မူလသတ်မှတ်ချက်
 
 journal.window.health.visible.text.dismiss = ပိတ်
 
@@ -2697,7 +2697,7 @@ journal.window.transcripts.body.panel.more.count = { $quantity ->
        *[other] ခန္ဓာကိုယ်တွင် နောက်ထပ် +{ $count } ခု
     }
 
-journal.window.transcripts.body.section.brief = အနှစ်ချုပ်
+journal.window.transcripts.body.section.brief = အကျဉ်းချုပ်
 
 journal.window.transcripts.body.section.events = ဖြစ်ရပ်များ
 

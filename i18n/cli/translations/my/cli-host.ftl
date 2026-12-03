@@ -2158,7 +2158,7 @@ journal.cli.host.service.create.service.health.directory = ဝန်ဆောင
 
 journal.cli.host.service.duplicate.systemd.property = { $systemd } ဂုဏ်သတ္တိ ထပ်နေသည်။ { $key }
 
-journal.cli.host.service.entry.is.not.a.regular.file = ထည့်သွင်းချက်သည် သာမန်ဖိုင် မဟုတ်ပါ။
+journal.cli.host.service.entry.is.not.a.regular.file = ထည့်သွင်းချက်သည် သာမန်ဖိုင် မဟုတ်ပါ
 
 journal.cli.host.service.error.details = အမှား။ { $detail }
 

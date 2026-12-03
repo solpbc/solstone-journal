@@ -1763,13 +1763,13 @@ journal.window.import.column.heading.status = အခြေအနေ
 
 journal.window.import.consent.import.removal.erasenow.erase.now = ယခု အပြီးဖျက်
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုများကို ဖယ်မည်။ ၎င်းတို့၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများ ဆက်ရှိမည်။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းတို့ကို ဖယ်ပြီး ယင်းတို့မှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းတို့အကြောင်း ဆက်ပါနိုင်သည်။
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = တွေ့ထားသည့် အရာများထဲမှ ထည့်သွင်းမှုများကို ဖယ်မည်။ ၎င်းတို့၏ အသံနမူနာများကို သိပြီးသားအသံများမှ ဖယ်မည်။ ကိုယ်တိုင် ထိန်းသိမ်းနေသည့် အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ်ရေးထားသည့်စာတွင် ဖော်ပြထားနိုင်သေးသည်။
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းတို့ကို ဖယ်ပြီး ယင်းတို့မှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများကို အပြီးမဖျက်ပါ။ ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းတို့အကြောင်း ဆက်ပါနိုင်သည်။
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = ဤထည့်သွင်းမှု၏ ကိုယ်ပိုင်အရာများကို အပြီးဖျက်မည်။
 
@@ -1807,7 +1807,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲရှိ မူလနေရာတွင် ဆက်ရှိမည်။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ယင်းတို့မှ ဖန်တီးခဲ့သည့် လုပ်ဆောင်ချက်များထဲမှ ယင်းတို့ကို ယခု ဖယ်ရှားမည်။ သက်ဆိုင်ရာ ရက်နှင့် အပတ်များ၏ ဖော်ပြချက်များကိုလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ထို့နောက် ကျန်သည့်အချက်အလက်ကို သုံးပြီး ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ထိုဖော်ပြချက်များကို ပြန်ရေးမည်။
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
 
 journal.window.import.consent.import.removal.title.delete.this.import = ဤထည့်သွင်းမှုကို ဖျက်မည်လား။
 
@@ -4045,7 +4045,7 @@ journal.window.stored.event.rrule.yearly = နှစ်စဉ်
 
 journal.window.stored.event.timed.duration = **{ $when }** ({ $minutes } မိနစ်)
 
-journal.window.stored.event.where = နေရာ: { $location }
+journal.window.stored.event.where = နေရာ — { $location }
 
 journal.window.stored.event.with = ပါဝင်သူ: { $names }
 

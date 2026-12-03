@@ -1196,7 +1196,7 @@ journal.window.content.chat.speaker.human = လူ
 
 journal.window.content.chat.speaker.unknown = မသိရပါ
 
-journal.window.content.chat.speaker.you = ကိုယ်တိုင်
+journal.window.content.chat.speaker.you = သင်
 
 journal.window.content.chat.turn = **{ $speaker } —** { $text }
 

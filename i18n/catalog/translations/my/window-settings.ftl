@@ -186,7 +186,7 @@ journal.window.settings.button.label.add.variant2 = ထည့်
 
 journal.window.settings.button.label.appearance = အပြင်အဆင်
 
-journal.window.settings.button.label.apply = သတ်မှတ်ချက် အသုံးပြု
+journal.window.settings.button.label.apply = အသုံးပြု
 
 journal.window.settings.button.label.apply.color = အရောင် သတ်မှတ်
 

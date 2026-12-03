@@ -158,7 +158,7 @@ journal.window.agents.button.label.copy = ကူးယူ
 
 journal.window.agents.button.label.delete = ဖျက်
 
-journal.window.agents.button.label.dismiss = ပယ်
+journal.window.agents.button.label.dismiss = ပိတ်
 
 journal.window.agents.button.label.done = ပြီးပြီ
 
@@ -168,7 +168,7 @@ journal.window.agents.button.label.make.a.new.code = ကုဒ်အသစ် �
 
 journal.window.agents.button.label.make.a.pairing.code = တွဲချိတ်ကုဒ် ဖန်တီး
 
-journal.window.agents.button.label.next = ဆက်ရန်
+journal.window.agents.button.label.next = ရှေ့သို့
 
 journal.window.agents.button.label.not.now = ယခု မလုပ်သေးပါ
 
@@ -1628,7 +1628,7 @@ journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now =
 
 journal.window.network.delivery.group.labels.failing.not.adding.right.now = ယခု မထည့်နေပါ
 
-journal.window.network.delivery.group.labels.never.nothing.added.yet = ဘာမှ မထည့်ရသေးပါ
+journal.window.network.delivery.group.labels.never.nothing.added.yet = မည်သည့်အရာမျှ မထည့်ရသေးပါ
 
 journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = ခဏကြာ ငြိမ်နေသည်
 
@@ -1636,7 +1636,7 @@ journal.window.network.delivery.group.labels.recent.added.recently = မကြ�
 
 journal.window.network.delivery.group.labels.unknown.delivery.unavailable = ပေးပို့မှု အခြေအနေ မရနိုင်ပါ
 
-journal.window.network.delivery.never = ဘာမှ မထည့်ရသေးပါ
+journal.window.network.delivery.never = မည်သည့်အရာမျှ မထည့်ရသေးပါ
 
 journal.window.network.delivery.pair.image = တွဲချိတ်ရန် QR
 
@@ -1748,7 +1748,7 @@ journal.window.network.local.network.agents.note = "သင့်ကွန်ရ�
 
 journal.window.network.local.network.agents.on = "သင့်ကွန်ရက်ပေါ်ရှိ အေးဂျင့်များ" ဖွင့်ထားစဉ် ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဆက်ဖွင့်ထားမည်။ အေးဂျင့်များတွင် ထိုဆက်တင် ပိတ်လျှင် ထိုစက်များအတွက် ပိတ်မည်။
 
-journal.window.network.local.network.close.confirm = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်မည်လား။ ယခု သင့်ကွန်ရက်မှ ချိတ်ထားသည့် စက်တိုင်း ချိတ်ဆက်မှုပြတ်မည်။
+journal.window.network.local.network.close.confirm = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်မည်လား။ ယခု သင့်ကွန်ရက်မှတစ်ဆင့် ချိတ်ထားသည့် စက်တိုင်း ချိတ်ဆက်မှုပြတ်မည်။
 
 journal.window.network.local.network.close.cta = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်
 
@@ -1978,7 +1978,7 @@ journal.window.network.status.text.try.again = ထပ်စမ်းပါ
 
 journal.window.network.success.done = ပြီးပြီ
 
-journal.window.network.success.heading.unnamed = စက်အသစ်တစ်လုံးက ယခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ
+journal.window.network.success.heading.unnamed = စက်အသစ်တစ်လုံးသည် ယခု ဂျာနယ်ကို ချိတ်ဆက်နိုင်ပြီ
 
 journal.window.network.success.remove.fail = ဤစက်ကို တွဲဖြုတ်၍ မရခဲ့ပါ။ ထပ်စမ်းပါ သို့မဟုတ် စက်များစာရင်းတွင် တွဲဖြုတ်ပါ။
 
@@ -2744,7 +2744,7 @@ journal.window.thinking.copy.a.provider = ဝန်ဆောင်မှုပ�
 
 journal.window.thinking.copy.a.saved.key = သိမ်းထားသည့် ကီးတစ်ခု
 
-journal.window.thinking.copy.active = သုံးနေသည်
+journal.window.thinking.copy.active = အသုံးပြုနေသည်
 
 journal.window.thinking.copy.another.sign.in.finished.first = အခြား လက်မှတ်ထိုးဝင်မှု တစ်ခုက ဦးစွာ ပြီးဆုံးခဲ့သည်။
 
@@ -2932,7 +2932,7 @@ journal.window.thinking.copy.model.id = မော်ဒယ် ID
 
 journal.window.thinking.copy.needs.attention = စစ်ဆေးရန်လိုသည်
 
-journal.window.thinking.copy.no.content.is.retained.no.human = အကြောင်းအရာကို သိမ်းမထားပါ · လူတစ်ဦးမျှ မစစ်ဆေးပါ · လေ့ကျင့်ရန် ဘာမှ မသုံးပါ
+journal.window.thinking.copy.no.content.is.retained.no.human = အကြောင်းအရာကို သိမ်းမထားပါ · လူတစ်ဦးမျှ မစစ်ဆေးပါ · လေ့ကျင့်ရန် မည်သည့်အရာမျှ မသုံးပါ
 
 journal.window.thinking.copy.not.on.your.journal.s.computer = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာပေါ်တွင် မဟုတ်ပါသလား။
 
@@ -3320,7 +3320,7 @@ journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 
 
 journal.window.thinking.lane.check.failed.keep.active = စက်တွင်း သတ်မှတ်မှုကို စစ်၍ မရခဲ့ပါ။ { $active_lane } ကို သုံးနိုင်သေးသည်။
 
-journal.window.thinking.lane.claims.no.content.is.retained.no.human = အကြောင်းအရာကို သိမ်းမထားပါ · လူတစ်ဦးမျှ မစစ်ဆေးပါ · လေ့ကျင့်ရန် ဘာမှ မသုံးပါ
+journal.window.thinking.lane.claims.no.content.is.retained.no.human = အကြောင်းအရာကို သိမ်းမထားပါ · လူတစ်ဦးမျှ မစစ်ဆေးပါ · လေ့ကျင့်ရန် မည်သည့်အရာမျှ မသုံးပါ
 
 journal.window.thinking.lane.current.can.continue = { $active_lane } ကို သုံးနိုင်သေးသည်။
 
@@ -3492,7 +3492,7 @@ journal.window.thinking.pace.typical.level = ပုံမှန် { $level }
 
 journal.window.thinking.pace.unfinished.share = ဂျာနယ် လုပ်ဆောင်ခဲ့သမျှ၏ { $share }
 
-journal.window.thinking.pressure.dismiss = ပယ်
+journal.window.thinking.pressure.dismiss = ပိတ်
 
 journal.window.thinking.pressure.local.body = မကြာသေးမီက စက်တွင်း စဉ်းစားမှု အချို့ မပြီးခဲ့ပါ။ နားချိန်သို့ စီမံလုပ်ဆောင်မှု ရွှေ့နိုင်သည်၊ ဤစက်အပြင်တွင် စဉ်းစားသည့် နည်းလမ်းတစ်ခုကို သုံးနိုင်သည်၊ သို့မဟုတ် အပိုကွန်ပျူတာတစ်လုံးတွင် ဂျာနယ်ကို ဖွင့်နိုင်သည်။
 
@@ -3700,7 +3700,7 @@ journal.window.thinking.spare.step3.body = အပိုကွန်ပျူတ�
 
 journal.window.thinking.spare.step3.heading = 3. နေ့စဉ်သုံး ကွန်ပျူတာကို တွဲချိတ်
 
-journal.window.thinking.status.active = သုံးနေသည်
+journal.window.thinking.status.active = အသုံးပြုနေသည်
 
 journal.window.thinking.status.off = ပိတ်ထားသည်
 
@@ -3952,7 +3952,7 @@ journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy
 
 journal.window.thinking.tooltip.this.run.left.no.log = ဤလုပ်ဆောင်မှုအတွက် မှတ်တမ်း မရှိပါ
 
-journal.window.thinking.visible.text.active = သုံးနေသည်
+journal.window.thinking.visible.text.active = အသုံးပြုနေသည်
 
 journal.window.thinking.visible.text.all = အားလုံး
 
