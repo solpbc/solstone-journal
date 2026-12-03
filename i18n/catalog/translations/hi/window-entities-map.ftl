@@ -40,7 +40,7 @@ journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
     [one] कुल { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $shown } दिख रहे हैं। और दिखाएँ
+        } में से { $shown } दिख रहा है। और दिखाएँ
     *[other] कुल { $total_quantity ->
         [one] { $total }
         *[other] { $total }
@@ -58,34 +58,34 @@ journal.window.entities.connections.row.direct = { $total_quantity ->
     }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
-    [one] सीधे साक्ष्य वाले { $direct } · सिर्फ़ साझा कार्यक्रमों से { $shared_quantity ->
+    [one] { $direct } संबंध सीधे साक्ष्य के साथ · { $shared_quantity ->
         [one] { $shared }
         *[other] { $shared }
-        }
-    *[other] सीधे साक्ष्य वाले { $direct } · सिर्फ़ साझा कार्यक्रमों से { $shared_quantity ->
+        } सिर्फ़ साझा कार्यक्रमों से
+    *[other] { $direct } संबंध सीधे साक्ष्य के साथ · { $shared_quantity ->
         [one] { $shared }
         *[other] { $shared }
-        }
+        } सिर्फ़ साझा कार्यक्रमों से
     }
 
 journal.window.entities.connections.summary.with.calendar = { $direct_quantity ->
-    [one] सीधे साक्ष्य वाले { $direct } · सिर्फ़ साझा कार्यक्रमों से { $shared_quantity ->
+    [one] { $direct } संबंध सीधे साक्ष्य के साथ · { $shared_quantity ->
         [one] { $shared }
         *[other] { $shared }
-        } · सिर्फ़ आपके कैलेंडर से { $calendar_quantity ->
+        } सिर्फ़ साझा कार्यक्रमों से · { $calendar_quantity ->
         [one] { $calendar }
         *[other] { $calendar }
-        }
-    *[other] सीधे साक्ष्य वाले { $direct } · सिर्फ़ साझा कार्यक्रमों से { $shared_quantity ->
+        } सिर्फ़ आपके कैलेंडर से
+    *[other] { $direct } संबंध सीधे साक्ष्य के साथ · { $shared_quantity ->
         [one] { $shared }
         *[other] { $shared }
-        } · सिर्फ़ आपके कैलेंडर से { $calendar_quantity ->
+        } सिर्फ़ साझा कार्यक्रमों से · { $calendar_quantity ->
         [one] { $calendar }
         *[other] { $calendar }
-        }
+        } सिर्फ़ आपके कैलेंडर से
     }
 
-journal.window.entities.connections.you.calendar.latest = सिर्फ़ आपके कैलेंडर में · सबसे हाल का { $day }
+journal.window.entities.connections.you.calendar.latest = सिर्फ़ आपके कैलेंडर में · सबसे हाल में { $day }
 
 journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
     [one] साथ का 1 पल · सबसे हाल के कार्यक्रम ({ $day })
@@ -103,8 +103,8 @@ journal.window.entities.connections.you.latest.created = { $moments_quantity ->
     }
 
 journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल का { $evidence_name } ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल का { $evidence_name } ({ $day })
+    [one] साथ का 1 पल · सबसे हाल में: { $evidence_name } ({ $day })
+    *[other] साथ के { $moments } पल · सबसे हाल में: { $evidence_name } ({ $day })
     }
 
 journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
@@ -133,8 +133,8 @@ journal.window.entities.connections.you.latest.other = { $moments_quantity ->
     }
 
 journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल की भागीदारी ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल की भागीदारी ({ $day })
+    [one] साथ का 1 पल · दस्तावेज़ में पक्ष होने का सबसे हाल का ज़िक्र ({ $day })
+    *[other] साथ के { $moments } पल · दस्तावेज़ में पक्ष होने का सबसे हाल का ज़िक्र ({ $day })
     }
 
 journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
@@ -213,7 +213,7 @@ journal.window.entities.copy.conn.kind.words.messaged.with = संदेश भ
 
 journal.window.entities.copy.conn.kind.words.other = संबंधित
 
-journal.window.entities.copy.conn.kind.words.party.of = भागीदारी
+journal.window.entities.copy.conn.kind.words.party.of = पक्ष
 
 journal.window.entities.copy.conn.kind.words.reports.to = इन्हें रिपोर्ट करते हैं
 
@@ -267,19 +267,19 @@ journal.window.entities.copy.conn.source.words.relation = आपके जर्
 
 journal.window.entities.copy.conn.source.words.speaker = बातचीत
 
-journal.window.entities.copy.conn.summary = सीधे साक्ष्य वाले { $slot1 } · सिर्फ़ साझा कार्यक्रमों से { $slot2 }
+journal.window.entities.copy.conn.summary = { $slot1 } संबंध सीधे साक्ष्य के साथ · { $slot2 } सिर्फ़ साझा कार्यक्रमों से
 
-journal.window.entities.copy.conn.summary.calendar = सिर्फ़ आपके कैलेंडर से { $slot1 }
+journal.window.entities.copy.conn.summary.calendar = { $slot1 } सिर्फ़ आपके कैलेंडर से
 
 journal.window.entities.copy.conn.with.you.eyebrow = आपके साथ
 
 journal.window.entities.copy.conn.with.you.failed = इस पहचानी गई इकाई के साथ आपका इतिहास अभी देखा नहीं जा सका।
 
-journal.window.entities.copy.conn.with.you.summary = साथ के { $slot1 } पल · सबसे हाल का { $slot2 } ({ $slot3 })
+journal.window.entities.copy.conn.with.you.summary = साथ के { $slot1 } पल · सबसे हाल में: { $slot2 } ({ $slot3 })
 
-journal.window.entities.copy.conn.with.you.summary.one = साथ का 1 पल · सबसे हाल का { $slot1 } ({ $slot2 })
+journal.window.entities.copy.conn.with.you.summary.one = साथ का 1 पल · सबसे हाल में: { $slot1 } ({ $slot2 })
 
-journal.window.entities.copy.conn.with.you.summary.scheduled = सिर्फ़ आपके कैलेंडर में · सबसे हाल का { $slot1 }
+journal.window.entities.copy.conn.with.you.summary.scheduled = सिर्फ़ आपके कैलेंडर में · सबसे हाल में { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = इससे जुड़े पल ›
 
@@ -319,7 +319,7 @@ journal.window.entities.copy.detected.hide.done.detail = फिर से कि
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 } छिपाया नहीं जा सका। कोई बदलाव नहीं हुआ।
 
-journal.window.entities.copy.detected.hide.no.search = खोज और जुड़े एजेंटों में यहाँ इस नाम के मिलने के रिकॉर्ड अब भी दिख सकते हैं।
+journal.window.entities.copy.detected.hide.no.search = खोज में और जुड़े एजेंटों को यहाँ इस नाम के मिलने के रिकॉर्ड अब भी मिल सकते हैं।
 
 journal.window.entities.copy.detected.hide.try.again = फिर कोशिश करें
 
@@ -345,7 +345,7 @@ journal.window.entities.copy.faces.confirmed.lede = आपने { $slot1 } क�
 
 journal.window.entities.copy.faces.disabled = प्रोफ़ाइल फ़ोटो के सुझाव बंद हैं। कोई बदलाव नहीं हुआ।
 
-journal.window.entities.copy.faces.dismissed.lede = आपने { $slot1 } के लिए कोई प्रोफ़ाइल फ़ोटो नहीं चुनी। अगर { $slot2 } से मिलते-जुलते दूसरे चेहरे मिलें, तो वे यहाँ दिख सकते हैं।
+journal.window.entities.copy.faces.dismissed.lede = आपने { $slot1 } के लिए कोई प्रोफ़ाइल फ़ोटो नहीं चुनी। अगर दूसरे चेहरे मिलें जो शायद { $slot2 } के हों, तो वे यहाँ दिख सकते हैं।
 
 journal.window.entities.copy.faces.done.chosen = { $slot1 } के लिए प्रोफ़ाइल फ़ोटो सहेजी गई।
 
@@ -469,7 +469,7 @@ journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
 journal.window.entities.copy.trust.history.empty = पहचान का इतिहास अभी उपलब्ध नहीं है।
 
-journal.window.entities.copy.trust.history.heading = संस्करणों का इतिहास
+journal.window.entities.copy.trust.history.heading = वर्शन इतिहास
 
 journal.window.entities.copy.trust.history.suggested.by = { $slot1 } का सुझाव
 
@@ -495,9 +495,9 @@ journal.window.entities.copy.trust.preview.counts = जोड़े गए आ�
 
 journal.window.entities.copy.trust.preview.summary = जोड़े गए दूसरे नाम: { $slot1 } · जोड़े गए ईमेल: { $slot2 }
 
-journal.window.entities.copy.trust.restore.action = यह संस्करण बहाल करें
+journal.window.entities.copy.trust.restore.action = यह वर्शन रीस्टोर करें
 
-journal.window.entities.copy.trust.restore.confirm = इस संस्करण की पहचान बहाल करें? मौजूदा पहचान इतिहास में रहेगी।
+journal.window.entities.copy.trust.restore.confirm = इस वर्शन की पहचान रीस्टोर करें? मौजूदा पहचान इतिहास में रहेगी।
 
 journal.window.entities.copy.trust.suggestion.summary = { $slot1 } → { $slot2 } · { $slot3 }
 
@@ -587,7 +587,7 @@ journal.window.entities.curation.facets.subtitle = आपके जर्नल 
 
 journal.window.entities.curation.lifecycle.delete.button = मिटाएँ
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } और उसके सहेजे गए नोट ट्रैश में जाते हैं। पूरी तरह मिटने से पहले इन्हें वहाँ से बहाल कर सकते हैं। अगर आने वाले दिनों में { $entity_name } फिर सामने आए, तो आपका जर्नल उसे फिर पहचान सकता है। जर्नल में इसे सामने आने से रोकने के लिए छिपाएँ।
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } और उसके सहेजे गए नोट ट्रैश में जाते हैं। पूरी तरह मिटने से पहले इन्हें वहाँ से वापस ला सकते हैं। अगर आने वाले दिनों में { $entity_name } फिर सामने आए, तो आपका जर्नल उसे फिर पहचान सकता है। जर्नल में इसे सामने आने से रोकने के लिए छिपाएँ।
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = इसकी जगह छिपाएँ
 
@@ -601,7 +601,7 @@ journal.window.entities.curation.lifecycle.hide.button = छिपाएँ
 
 journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } सभी पहलुओं और संकेतों से हट जाएगा। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड खोज से हट जाएँगे और जुड़े एजेंटों को नहीं मिलेंगे। आपका जर्नल इसे उन पहलुओं में फिर नहीं लाएगा या दिखाएगा। छिपी सूची से इसे कभी भी फिर दिखा सकते हैं।
 
-journal.window.entities.curation.lifecycle.hide.title = अपने जर्नल में छिपाएँ
+journal.window.entities.curation.lifecycle.hide.title = अपने जर्नल से छिपाएँ
 
 journal.window.entities.curation.lifecycle.unhide.button = फिर दिखाएँ
 
@@ -661,9 +661,9 @@ journal.window.entities.delete.all.items.gone = { $removed_quantity ->
 
 journal.window.entities.delete.couldn.t.erase.that = वह पहचानी गई इकाई पूरी तरह मिटाई नहीं जा सकी
 
-journal.window.entities.delete.couldn.t.recover.that = वह पहचानी गई इकाई बहाल नहीं हो सकी
+journal.window.entities.delete.couldn.t.recover.that = वह पहचानी गई इकाई वापस नहीं लाई जा सकी
 
-journal.window.entities.delete.detail.action.help = { $action_start }मिटाएँ{ $action_end } { $description_start }इसे ट्रैश में भेजता है। पूरी तरह मिटने तक इसे वहाँ से बहाल कर सकते हैं।{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }मिटाएँ{ $action_end } { $description_start }इसे ट्रैश में भेजता है। पूरी तरह मिटने तक इसे वहाँ से वापस ला सकते हैं।{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     [one] आपके जर्नल से { $total } पहचानी गई इकाई पूरी तरह मिटाई गई
@@ -674,14 +674,14 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     [one] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $processed } पूरी तरह मिटाए गए
+        } में से { $processed } पूरी तरह मिटाई गई
     *[other] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $processed } पूरी तरह मिटाए गए
+        } में से { $processed } पूरी तरह मिटाई गईं
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = बहाल करने पर यह बच जाएगी। वरना { $erase_day } को पूरी तरह मिट जाएगी।
+journal.window.entities.delete.erases.unless.you.recover.it = वापस लाने पर यह बच जाएगी। वरना { $erase_day } को पूरी तरह मिट जाएगी।
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
     [one] { $facets } पहलू में इसकी जगह और नोट
@@ -722,11 +722,11 @@ journal.window.entities.delete.moved.of.to.the = { $processed_quantity ->
     [one] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $processed } ट्रैश में भेजे गए
+        } में से { $processed } ट्रैश में भेजी गई
     *[other] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $processed } ट्रैश में भेजे गए
+        } में से { $processed } ट्रैश में भेजी गईं
     }
 
 journal.window.entities.delete.moved.to.the.trash = { $total_quantity ->
@@ -760,22 +760,22 @@ journal.window.entities.delete.partial.items.not.recovered = { $remaining_quanti
 journal.window.entities.delete.pick.label.select.name = { $entity_name } चुनें
 
 journal.window.entities.delete.recovered.count = { $total_quantity ->
-    [one] { $total } पहचानी गई इकाई बहाल हुई
-    *[other] { $total } पहचानी गई इकाइयाँ बहाल हुईं
+    [one] { $total } पहचानी गई इकाई वापस लाई गई
+    *[other] { $total } पहचानी गई इकाइयाँ वापस लाई गईं
     }
 
 journal.window.entities.delete.recovered.of = { $processed_quantity ->
     [one] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $processed } बहाल हुए
+        } में से { $processed } वापस लाई गई
     *[other] { $total_quantity ->
         [one] { $total }
         *[other] { $total }
-        } में से { $processed } बहाल हुए
+        } में से { $processed } वापस लाई गईं
     }
 
-journal.window.entities.delete.recovered.one = पहचानी गई इकाई बहाल हुई
+journal.window.entities.delete.recovered.one = पहचानी गई इकाई वापस लाई गई
 
 journal.window.entities.delete.selected.selected = { $selected_quantity ->
     [one] चुने गए: { $selected }
@@ -788,7 +788,7 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and =
        *[other] { $remaining } भेजे नहीं जा सके और अब भी आपके जर्नल में हैं। उन पर नीचे निशान लगा है।
     }
 
-journal.window.entities.delete.they.erase.unless.you.recover = बहाल करने पर ये बच जाएँगी। वरना { $erase_day } को पूरी तरह मिट जाएँगी।
+journal.window.entities.delete.they.erase.unless.you.recover = वापस लाने पर ये बच जाएँगी। वरना { $erase_day } को पूरी तरह मिट जाएँगी।
 
 journal.window.entities.detail.aliases.other.names = दूसरे नाम: { $aliases }
 
@@ -835,9 +835,9 @@ journal.window.entities.detected.unhide.failed = { $entity_name } फिर स�
 
 journal.window.entities.edit.type.leave.person.warning = व्यक्ति के अलावा कोई और प्रकार चुनने से इस प्रविष्टि के लिए अपने आप वक्ता मिलाना और प्रोफ़ाइल फ़ोटो के लिए चेहरा मिलाना बंद हो जाएगा। फिर से व्यक्ति चुनने पर सहेजे हुए नमूने आपके जर्नल में मिलेंगे।
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = अगर आपके जर्नल को यह बाद में फिर मिलता है, तो यह नई पहचानी गई इकाई के तौर पर जुड़ जाएगा।
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = अगर आपके जर्नल को यह बाद में फिर मिलती है, तो यह नई पहचानी गई इकाई के तौर पर जुड़ जाएगी।
 
-journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = इनमें से जो भी आपके जर्नल को बाद में फिर मिले, वह नई पहचानी गई इकाई के तौर पर जुड़ जाएगा।
+journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = इनमें से जो भी आपके जर्नल को बाद में फिर मिले, वह नई पहचानी गई इकाई के तौर पर जुड़ जाएगी।
 
 journal.window.entities.entity.delete.copy.back.back = वापस
 
@@ -853,7 +853,7 @@ journal.window.entities.entity.delete.copy.cancel.cancel = रद्द कर�
 
 journal.window.entities.entity.delete.copy.delete.delete = मिटाएँ
 
-journal.window.entities.entity.delete.copy.details.its.details.and.version.history = इसका विवरण और संस्करणों का इतिहास
+journal.window.entities.entity.delete.copy.details.its.details.and.version.history = इसका विवरण और वर्शन इतिहास
 
 journal.window.entities.entity.delete.copy.done.done = हो गया
 
@@ -879,19 +879,19 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = इसे ट्रैश में नहीं भेजा गया। फिर कोशिश करें।
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = इससे हर इकाई का अपना विवरण, संस्करणों का इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह पूरी तरह मिट जाएगा।
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = इससे हर इकाई का अपना विवरण, वर्शन इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह पूरी तरह मिट जाएगा।
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = इससे हर इकाई का अपना विवरण, संस्करणों का इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह दूसरी जगह चला जाएगा।
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = इससे हर इकाई का अपना विवरण, वर्शन इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह दूसरी जगह चला जाएगा।
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = यह आपकी अपनी प्रविष्टि है, इसलिए इसे मिटाया नहीं जा सकता।
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगा और इसे वापस नहीं ला सकेंगे।
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगी और इसे वापस नहीं ला सकेंगे।
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगा, फिर पूरी तरह मिट जाएगा। तब तक इसे वापस ला सकते हैं।
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगी, फिर पूरी तरह मिट जाएगी। तब तक इसे वापस ला सकते हैं।
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ये अभी आपके जर्नल से हट जाएँगे और वापस नहीं लाए जा सकेंगे।
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ये अभी आपके जर्नल से हट जाएँगी और वापस नहीं लाई जा सकेंगी।
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ये अभी आपके जर्नल से हटकर ट्रैश में रहेंगे, फिर पूरी तरह मिट जाएँगे। तब तक हर एक को वापस ला सकते हैं।
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = ये अभी आपके जर्नल से हटकर ट्रैश में रहेंगी, फिर पूरी तरह मिट जाएँगी। तब तक हर एक को वापस ला सकते हैं।
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = आपका जर्नल पहचानी गई इकाइयों का अपना रिकॉर्ड अपडेट नहीं कर सका। कुछ भी दूसरी जगह नहीं गया।
 
@@ -929,7 +929,7 @@ journal.window.entities.faces.chosen.alt = { $entity_name } की प्रो�
 
 journal.window.entities.faces.confirmed.lede = आपने { $entity_name } के लिए यह प्रोफ़ाइल फ़ोटो चुनी।
 
-journal.window.entities.faces.dismissed.lede = आपने { $entity_name } के लिए कोई प्रोफ़ाइल फ़ोटो नहीं चुनी। अगर { $entity_name } से मिलते-जुलते दूसरे चेहरे मिलें, तो वे यहाँ दिख सकते हैं।
+journal.window.entities.faces.dismissed.lede = आपने { $entity_name } के लिए कोई प्रोफ़ाइल फ़ोटो नहीं चुनी। अगर दूसरे चेहरे मिलें जो शायद { $entity_name } के हों, तो वे यहाँ दिख सकते हैं।
 
 journal.window.entities.faces.done.chosen = { $entity_name } के लिए प्रोफ़ाइल फ़ोटो सहेजी गई।
 
@@ -980,7 +980,7 @@ journal.window.entities.facet.detach.set.done = { $total_quantity ->
 journal.window.entities.facet.detach.set.none = { $facet_name } से कुछ भी अलग नहीं किया जा सका।
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-    [one] { $facet_name } से कुल { $total } पहचानी गई इकाई में से { $done } अलग की गईं।
+    [one] { $facet_name } से कुल { $total } पहचानी गई इकाई में से { $done } अलग की गई।
     *[other] { $facet_name } से कुल { $total } पहचानी गई इकाइयों में से { $done } अलग की गईं।
     }
 
