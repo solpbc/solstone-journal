@@ -3924,7 +3924,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } Mac पर नहीं चल सकता। इस Mac पर बोली को टेक्स्ट में बदलने के लिए{ $slot3 }{ $slot4 }"{ $slot2 } - स्थानीय प्रोसेसिंग" चुनें।
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = चलने से पहले { $slot1 } इस जर्नल के प्रदाता कैश में दो फ़ाइलें लाता है,{ $slot2 }{ $slot3 }दोनों { $slot4 } से: { $slot5 } सर्वर बाइनरी ({ $slot6 }){ $slot7 }{ $slot8 }और बोली मॉडल ({ $slot9 })। { $slot10 } देखें। इससे इंस्टॉल करें
+journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = चलने से पहले { $slot1 } इस जर्नल के प्रदाता कैश में दो फ़ाइलें लाता है,{ $slot2 }{ $slot3 }दोनों { $slot4 } से: { $slot5 } सर्वर बाइनरी ({ $slot6 }){ $slot7 }{ $slot8 }और बोली मॉडल ({ $slot9 })। { $slot10 } देखें। इस कमांड से इंस्टॉल करें:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } इस डिवाइस पर चलता है। इसका बोली मॉडल ऐप के साथ आता है।
 
@@ -3934,7 +3934,7 @@ journal.window.settings.visible.text.platform.default = प्लैटफ़ॉ
 
 journal.window.settings.visible.text.preferred.name.or.nickname.to.be = आपको संबोधित करने के लिए आपकी पसंद का नाम या उपनाम
 
-journal.window.settings.visible.text.preview = प्रीव्यू देखें
+journal.window.settings.visible.text.preview = प्रीव्यू
 
 journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = टेम्पलेट के लिए सर्वनाम (कर्ता/कर्म/संबंधसूचक/निजवाचक)
 
@@ -4000,7 +4000,7 @@ journal.window.settings.visible.text.try.again = फिर कोशिश क�
 
 journal.window.settings.visible.text.turn.this.on.if.you.want = अपने जर्नल में मूल प्रतियों की स्थानीय कॉपी रखने के लिए इसे चालू करें।
 
-journal.window.settings.visible.text.turning.this.off.stops.new.reading = इसे बंद करने से नई सामग्री पढ़ना रुकता है।
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = इसे बंद करने से आगे नया पढ़ना रुक जाता है।
 
 journal.window.settings.visible.text.unavailable = उपलब्ध नहीं
 
@@ -4026,7 +4026,7 @@ journal.window.settings.visible.text.you.can.change.all.of.these.later = यह 
 
 journal.window.settings.visible.text.you.can.change.both.later = दोनों को बाद में बदल सकते हैं।
 
-journal.window.settings.visible.text.your.browser.your.programs.and.the = आपका ब्राउज़र, आपके प्रोग्राम और जोड़े गए एजेंट काम करते रहते हैं। सेवा की तरह, दूसरे खाते से या WSL के अंदर चल रहे प्रोग्राम आपके जर्नल तक नहीं पहुँचेंगे।
+journal.window.settings.visible.text.your.browser.your.programs.and.the = आपका ब्राउज़र, आपके प्रोग्राम और जोड़े गए एजेंट काम करते रहते हैं। सेवा के तौर पर, दूसरे खाते से या WSL के अंदर चल रहे प्रोग्राम आपके जर्नल तक नहीं पहुँचेंगे।
 
 journal.window.settings.visible.text.your.choice.could.not.be.saved = आपका विकल्प सहेजा नहीं जा सका। फिर कोशिश करें।
 
@@ -4038,7 +4038,7 @@ journal.window.settings.visible.text.your.identity.information.used.in.ai = आ�
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = आपका जर्नल कुंजी रखता है और उसे सिर्फ़ { $slot1 } से आपके नोट पढ़ने के लिए इस्तेमाल करता है।
 
-journal.window.settings.visible.text.your.journal.looks.for.faces.in = आपका जर्नल मीटिंग की रिकॉर्डिंग में चेहरे ढूँढता है और उनमें मौजूद लोगों के लिए प्रोफ़ाइल फ़ोटो सुझाता है। आप कोई फ़ोटो चुन सकते हैं या कोई भी न चुनें।
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = आपका जर्नल मीटिंग की रिकॉर्डिंग में चेहरे ढूँढता है और उनमें मौजूद लोगों के लिए प्रोफ़ाइल फ़ोटो सुझाता है। आप कोई फ़ोटो चुनें या कोई भी न चुनें।
 
 journal.window.settings.visible.text.your.meetings.stay.in.your.journal = आपकी मीटिंग आपके जर्नल में रहती हैं, और कोई भी चीज़ दो बार नहीं आती।
 
@@ -4084,7 +4084,7 @@ journal.window.settings.vision.detail.category.config.must.be.an.object = श्
 
 journal.window.settings.vision.detail.each.redact.rule.must.be.characters = जानकारी ढकने का हर नियम 200 या कम अक्षरों का होना चाहिए
 
-journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }के लिए निकाली जाने वाली जानकारी एक स्ट्रिंग होनी चाहिए
+journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }के लिए extraction स्ट्रिंग होना चाहिए
 
 journal.window.settings.vision.detail.importance = { $slot1 }{ $name } की अहमियत अमान्य है:{ $slot2 }{ $importance }। इनमें से एक होना चाहिए: { $slot3 }
 
@@ -4128,7 +4128,7 @@ journal.window.sources.email.choose.confirm =
 
 journal.window.sources.email.choose.estimate.gloss1 = आस-पास के समय में भेजे संदेश एक ही खंड में रखे जाते हैं।
 
-journal.window.sources.email.choose.estimate.gloss2.before = आज की गतिविधि के बाद पुराने ईमेल की प्रोसेसिंग होती है, सबसे नए ईमेल से शुरू करके। किसी भी समय इसे रोकने या फिर शुरू करने के लिए देखें
+journal.window.sources.email.choose.estimate.gloss2.before = आज की गतिविधि के बाद पुराने ईमेल की प्रोसेसिंग होती है, सबसे नए ईमेल से शुरू करके। किसी भी समय इसे रोकने या फिर शुरू करने के लिए देखें:
 
 journal.window.sources.email.choose.estimate.gloss2.link = स्थिति
 
@@ -4144,7 +4144,7 @@ journal.window.sources.email.choose.left.out.summary = अपने आप श�
 
 journal.window.sources.email.choose.range.count =
     { $quantity ->
-        [one] 1 संदेश
+        [one] { $count } संदेश
        *[other] { $count } संदेश
     }
 
@@ -4456,7 +4456,7 @@ journal.window.sources.email.files.confirm = फ़ाइलें लाएँ
 
 journal.window.sources.email.files.estimate.files =
     { $quantity ->
-        [one] ~1 फ़ाइल
+        [one] ~{ $count } फ़ाइल
        *[other] ~{ $count } फ़ाइलें
     }
 
@@ -4466,7 +4466,7 @@ journal.window.sources.email.files.estimate.heading = इन फ़ाइलो�
 
 journal.window.sources.email.files.estimate.thoughts =
     { $quantity ->
-        [one] 1 विचार तक
+        [one] { $count } विचार तक
        *[other] { $count } विचार तक
     }
 
@@ -4478,7 +4478,7 @@ journal.window.sources.email.files.found =
        *[other] अटैच की गईं { $count } फ़ाइलें, { $size } तक
     }
 
-journal.window.sources.email.files.found.note = संदेश में ही शामिल या अपने आप लाने के लिए बहुत बड़ी फ़ाइल उसके संदेश से ला सकते हैं। जर्नल के पढ़ने के लिए बहुत बड़ी फ़ाइल का सिर्फ़ नाम रहता है। गिनती कुछ भी पढ़ने से पहले हेडर से होती है, इसलिए आने वाली फ़ाइलें अलग हो सकती हैं।
+journal.window.sources.email.files.found.note = संदेश में ही शामिल या अपने आप लाने के लिए बहुत बड़ी फ़ाइल उसके संदेश से ला सकते हैं। जर्नल के पढ़ने के लिए बहुत बड़ी फ़ाइल का सिर्फ़ नाम रहता है। गिनती कुछ भी पढ़ने से पहले हेडर से होती है, इसलिए जो आए, वह अलग हो सकता है।
 
 journal.window.sources.email.files.heading = अटैच की गई फ़ाइलें
 
@@ -4488,7 +4488,7 @@ journal.window.sources.email.files.names.uncertain = संदेश में �
 
 journal.window.sources.email.files.names.unsupported = सिर्फ़ नाम: वे फ़ाइल प्रकार जिन्हें आपका जर्नल नहीं पढ़ता
 
-journal.window.sources.email.files.narrow.note = जर्नल में पहले से मौजूद फ़ाइलें बनी रहती हैं। अभी तक न पढ़ी गई फ़ाइलों पर नया चुनाव लागू होता है।
+journal.window.sources.email.files.narrow.note = जर्नल में पहले से मौजूद फ़ाइलें बनी रहती हैं। अभी तक न पढ़ी गई फ़ाइलों पर नया विकल्प लागू होता है।
 
 journal.window.sources.email.files.option.both = दोनों तरफ़ की फ़ाइलें
 
@@ -4496,7 +4496,7 @@ journal.window.sources.email.files.option.both.desc = हर उस संदे
 
 journal.window.sources.email.files.option.count =
     { $quantity ->
-        [one] 1 फ़ाइल
+        [one] { $count } फ़ाइल
        *[other] { $count } फ़ाइलें
     }
 
@@ -4538,21 +4538,21 @@ journal.window.sources.email.gmail.fold.revoke = कनेक्शन हटा
 
 journal.window.sources.email.gmail.fold.scan = आपका जर्नल Google के मेल इंटरफ़ेस से पहले आपके मेलबॉक्स के हेडर का इंडेक्स बनाता है और सिर्फ़ आपके चुने संदेश सहेजता है। आपके चुनाव से पहले जर्नल में कुछ नहीं आता।
 
-journal.window.sources.email.gmail.fold.storage.hardware = आपका Google साइन-इन उस कंप्यूटर में बनी कुंजी से सील होता है जिस पर आपका जर्नल चल रहा है। इसलिए यह सिर्फ़ वहीं खुलता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या वापस पाने पर फिर साइन इन करें। जर्नल में मौजूद ईमेल बने रहते हैं।
+journal.window.sources.email.gmail.fold.storage.hardware = आपका Google साइन-इन उस कंप्यूटर में बनी कुंजी से सील होता है जिस पर आपका जर्नल चल रहा है। इसलिए यह सिर्फ़ वहीं खुलता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर फिर साइन इन करें। जर्नल में मौजूद ईमेल बने रहते हैं।
 
 journal.window.sources.email.gmail.fold.storage.memory = जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Google साइन-इन सिर्फ़ चलते समय रखता है और कभी डिस्क पर नहीं लिखता। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करना होगा। जर्नल में पहले से मौजूद ईमेल बने रहते हैं।
 
-journal.window.sources.email.gmail.fold.storage.osstore = आपका Google साइन-इन आपके खाते के लिए ऑपरेटिंग सिस्टम की सुरक्षा के साथ सहेजा जाता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या वापस पाने पर फिर साइन इन करना पड़ सकता है। पहले से मौजूद ईमेल जर्नल में रहते हैं।
+journal.window.sources.email.gmail.fold.storage.osstore = आपका Google साइन-इन आपके खाते के लिए ऑपरेटिंग सिस्टम की सुरक्षा के साथ सहेजा जाता है और बैकअप में शामिल नहीं होता। जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर फिर साइन इन करना पड़ सकता है। पहले से मौजूद ईमेल जर्नल में रहते हैं।
 
-journal.window.sources.email.gmail.needed.alert = इस जर्नल के लिए Google से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या वापस पाने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.needed.alert = इस जर्नल के लिए Google से फिर साइन इन करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.gmail.needed.alert.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या वापस पाने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
+journal.window.sources.email.gmail.needed.alert.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। ऐसा जर्नल को दूसरी जगह ले जाने या रीस्टोर करने पर, या जर्नल वाले कंप्यूटर पर साइन-इन की सुरक्षा रीसेट होने पर हो सकता है। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
 journal.window.sources.email.gmail.needed.memory.alert = इस जर्नल के लिए Google से फिर साइन इन करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ वह आपका Google साइन-इन सिर्फ़ चलते समय रखता है। इसलिए हर रीस्टार्ट के बाद, अपडेट के बाद भी, फिर साइन इन करें। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.gmail.needed.memory.alert.nooffer = इस जर्नल को Gmail से फिर कनेक्ट करना होगा। जर्नल जिस कंप्यूटर पर है, वहाँ उसने आपका Google साइन-इन सिर्फ़ चलते समय रखा था। जर्नल फिर शुरू होने पर साइन-इन खत्म हो गया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
-journal.window.sources.email.gmail.needed.memory.password.intro = ऐप पासवर्ड आपके जर्नल की सेटिंग्स में सहेजा जाता है, इसलिए वह रीस्टार्ट के बाद भी काम करता है। आपके संदेश और चुनाव जस के तस रहते हैं।
+journal.window.sources.email.gmail.needed.memory.password.intro = ऐप पासवर्ड आपके जर्नल की सेटिंग्स में सहेजा जाता है, इसलिए वह रीस्टार्ट के बाद भी काम करता है। आपके संदेश और विकल्प जस के तस रहते हैं।
 
 journal.window.sources.email.gmail.needed.memory.row = इस जर्नल के हर रीस्टार्ट के बाद Google से फिर साइन इन करना होगा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
 
@@ -4584,9 +4584,9 @@ journal.window.sources.email.gmail.recover.heading = या Google के ऐप
 
 journal.window.sources.email.gmail.recover.heading.nooffer = Google के ऐप पासवर्ड से कनेक्ट करें
 
-journal.window.sources.email.gmail.recover.intro = अगर Google साइन इन नहीं करने देता, तो ऐप पासवर्ड से सिंक फिर शुरू कर सकते हैं। आपके संदेश और चुनाव जस के तस रहते हैं।
+journal.window.sources.email.gmail.recover.intro = अगर Google साइन इन नहीं करने देता, तो ऐप पासवर्ड से सिंक फिर शुरू कर सकते हैं। आपके संदेश और विकल्प जस के तस रहते हैं।
 
-journal.window.sources.email.gmail.recover.intro.nooffer = आपके संदेश और चुनाव जस के तस रहते हैं।
+journal.window.sources.email.gmail.recover.intro.nooffer = आपके संदेश और विकल्प जस के तस रहते हैं।
 
 journal.window.sources.email.gmail.recover.saved = ऐप पासवर्ड से कनेक्शन बन गया।
 
@@ -4612,7 +4612,7 @@ journal.window.sources.email.gmail.stopped.signin = Google से फिर स�
 
 journal.window.sources.email.gmail.switch.action = Google से साइन इन पर जाएँ
 
-journal.window.sources.email.gmail.switch.body = { $account } के लिए ऐप पासवर्ड की जगह सिर्फ़ देखने की अनुमति वाले Google साइन-इन पर जाएँ। जर्नल सहेजा हुआ ऐप पासवर्ड हटा देता है। मौजूदा संदेश और आपका चुनाव जस के तस रहते हैं। आपके लाए ईमेल का सार जर्नल आपके चुने मॉडल से बनाता है।
+journal.window.sources.email.gmail.switch.body = { $account } के लिए ऐप पासवर्ड की जगह सिर्फ़ देखने की अनुमति वाले Google साइन-इन पर जाएँ। जर्नल सहेजा हुआ ऐप पासवर्ड हटा देता है। मौजूदा संदेश और आपका विकल्प जस के तस रहते हैं। आपके लाए ईमेल का सार जर्नल आपके चुने मॉडल से बनाता है।
 
 journal.window.sources.email.gmail.switch.error.account = आपने { $expected } की जगह { $actual } से साइन इन किया। आपका ऐप पासवर्ड अभी भी चालू है। इस मेलबॉक्स का तरीका बदलने के लिए { $expected } से साइन इन करें। दूसरा मेलबॉक्स जोड़ने के लिए पहले कनेक्शन हटाएँ।
 
@@ -4624,7 +4624,7 @@ journal.window.sources.email.gmail.switch.error.scope = Google ने सिर�
 
 journal.window.sources.email.gmail.switch.heading = Google से साइन इन पर जाएँ
 
-journal.window.sources.email.gmail.switch.receipt = Google साइन-इन पर बदलाव पूरा हुआ। आपका ऐप पासवर्ड जर्नल से हट गया और आपके ईमेल और आपका चुनाव जस के तस रहे। अगर पुराने ऐप पासवर्ड की ज़रूरत नहीं है, तो उसे Google में मिटा सकते हैं।
+journal.window.sources.email.gmail.switch.receipt = Google साइन-इन पर बदलाव पूरा हुआ। आपका ऐप पासवर्ड जर्नल से हट गया और आपके ईमेल और आपका विकल्प जस के तस रहे। अगर पुराने ऐप पासवर्ड की ज़रूरत नहीं है, तो उसे Google में मिटा सकते हैं।
 
 journal.window.sources.email.gmail.trust.surface = आपका जर्नल Google से सिर्फ़ ईमेल संदेश और सेटिंग्स देखने की अनुमति माँगता है। वह Gmail में कभी कुछ भेजता, बदलता या मिटाता नहीं है। आपका जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है। जर्नल आपके चुने मॉडल से उन ईमेल का सार बनाता है जिन्हें आप लाते हैं।
 
@@ -4664,7 +4664,7 @@ journal.window.sources.email.imap.row.attention.unreachable = आपके म�
 
 journal.window.sources.email.imap.runs.modal.body =
     { $quantity ->
-        [one] इससे { $date } के सिंक का 1 ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। मेल सर्वर पर कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
+        [one] इससे { $date } के सिंक का { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाता है। मेल सर्वर पर कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
        *[other] इससे { $date } के सिंक के { $count } ईमेल संदेश आपके जर्नल के ट्रैश में जाते हैं। मेल सर्वर पर कुछ नहीं बदलता। संदेश पूरी तरह मिटने तक ट्रैश में रहते हैं और तब तक उन्हें वापस पा सकते हैं। मिटाए गए संदेश बाद के सिंक में नहीं लौटते।
     }
 
