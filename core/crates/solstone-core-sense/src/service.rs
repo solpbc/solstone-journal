@@ -543,17 +543,20 @@ mod tests {
         // Case 1: outbound queued while initial connect is still gated survives
         // multiple outbound_interval ticks and flushes once Connected arrives.
         let root = tempfile::tempdir().expect("journal");
-        let socket = root.path().join("health/callosum.sock");
+        let socket = root.path().join("health").join("callosum.sock");
+        #[cfg(windows)]
+        let _namespace =
+            solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(&socket);
         let server = CallosumSocketServer::bind(&socket).await.expect("server");
         let mut peer = CallosumSocketConnection::new(&socket, Map::new());
         peer.start();
-        for _ in 0..50 {
-            if server.client_count() >= 1 {
-                break;
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while server.client_count() == 0 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
             }
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-        assert!(server.client_count() >= 1);
+        })
+        .await
+        .expect("peer must connect to Callosum server");
 
         let connect_gate = Arc::new(Notify::new());
         let connection = CallosumSocketConnection::with_retry_source(
