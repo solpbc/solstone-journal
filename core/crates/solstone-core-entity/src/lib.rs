@@ -105,9 +105,10 @@ pub use store::{
     DiscoveredMergeCandidate, record_discovered_merge_candidates, remove_open_merge_candidates_for,
 };
 pub use trust_lock::{
-    EntityTrustLock, EntityTrustLockError, FacetTrustLock, FacetTrustLockError,
+    EntityTrustLock, EntityTrustLockError, FacetTrustLock, FacetTrustLockError, TrustLockError,
     after_entity_trust_released, hold_entity_trust_lock, hold_entity_trust_lock_raw_for_test,
     hold_facet_trust_lock, hold_facet_trust_lock_raw_for_test, hold_facet_trust_lock_with_options,
+    try_hold_entity_trust_lock,
 };
 
 #[cfg(any(test, feature = "test-hooks"))]

@@ -10,6 +10,7 @@ use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 use std::sync::{Condvar, Mutex, MutexGuard, OnceLock};
 use std::thread::{self, ThreadId};
+use std::time::{Duration, Instant};
 
 use solstone_core_journal_io::{FileLock, LockError, LockOptions, contained_path, hold_lock};
 
@@ -56,6 +57,26 @@ impl From<LockError> for EntityTrustLockError {
         Self::Lock(error)
     }
 }
+
+/// Why a bounded attempt to hold the entity trust-operation lock failed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TrustLockError {
+    /// Another holder kept the lock past the caller's wait.
+    Busy,
+    /// The lock could not be acquired for another reason.
+    Failed(String),
+}
+
+impl fmt::Display for TrustLockError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Busy => formatter.write_str("entity trust lock is busy"),
+            Self::Failed(detail) => formatter.write_str(detail),
+        }
+    }
+}
+
+impl Error for TrustLockError {}
 
 /// Failure while acquiring the facet trust-operation lock.
 #[derive(Debug)]
@@ -146,6 +167,38 @@ pub(crate) fn hold_entity_trust_lock_with_options(
     journal_root: &Path,
     options: LockOptions,
 ) -> Result<EntityTrustLock, EntityTrustLockError> {
+    acquire_entity_trust_lock(journal_root, options, None)
+}
+
+/// Hold the entity trust-operation lock, giving up after `wait`.
+///
+/// Unlike [`hold_entity_trust_lock`], the wait bounds a holder on another
+/// thread of this process as well as one in another process; the file lock
+/// gets only what remains of it. A thread that already holds the lock
+/// re-enters immediately.
+pub fn try_hold_entity_trust_lock(
+    journal_root: &Path,
+    wait: Duration,
+) -> Result<EntityTrustLock, TrustLockError> {
+    acquire_entity_trust_lock(
+        journal_root,
+        LockOptions {
+            timeout: wait,
+            ..LockOptions::default()
+        },
+        Some(Instant::now() + wait),
+    )
+    .map_err(|error| match error {
+        EntityTrustLockError::Lock(LockError::Timeout(_)) => TrustLockError::Busy,
+        other => TrustLockError::Failed(other.to_string()),
+    })
+}
+
+fn acquire_entity_trust_lock(
+    journal_root: &Path,
+    mut options: LockOptions,
+    deadline: Option<Instant>,
+) -> Result<EntityTrustLock, EntityTrustLockError> {
     let lock_path = contained_path(journal_root, TRUST_LOCK_RELATIVE_PATH)?;
     let owner = thread::current().id();
     let coordinator = coordinator();
@@ -167,17 +220,18 @@ pub(crate) fn hold_entity_trust_lock_with_options(
                 unreachable!("an entity trust lock cannot reenter while acquiring")
             }
             Some(_) if options.timeout.is_zero() => {
-                return Err(
-                    LockError::Timeout(solstone_core_journal_io::errors::LockTimeout {
-                        path: lock_path,
-                        timeout: options.timeout,
-                    })
-                    .into(),
-                );
+                return Err(timeout(lock_path, options.timeout));
             }
-            Some(_) => {
-                state = wait_for_state(coordinator, state);
-            }
+            Some(_) => match deadline {
+                None => state = wait_for_state(coordinator, state),
+                Some(deadline) => {
+                    let remaining = deadline.saturating_duration_since(Instant::now());
+                    if remaining.is_zero() {
+                        return Err(timeout(lock_path, options.timeout));
+                    }
+                    state = wait_for_state_within(coordinator, state, remaining);
+                }
+            },
             None => {
                 state.insert(lock_path.clone(), TrustLockState::Acquiring { owner });
                 break;
@@ -186,6 +240,9 @@ pub(crate) fn hold_entity_trust_lock_with_options(
     }
     drop(state);
 
+    if let Some(deadline) = deadline {
+        options.timeout = deadline.saturating_duration_since(Instant::now());
+    }
     match hold_lock(&lock_path, options) {
         Ok(lock) => {
             let mut state = lock_state(coordinator);
@@ -465,6 +522,22 @@ fn lock_state(
         .state
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn timeout(path: PathBuf, timeout: Duration) -> EntityTrustLockError {
+    LockError::Timeout(solstone_core_journal_io::errors::LockTimeout { path, timeout }).into()
+}
+
+fn wait_for_state_within<'a>(
+    coordinator: &'a TrustLockCoordinator,
+    state: MutexGuard<'a, HashMap<PathBuf, TrustLockState>>,
+    wait: Duration,
+) -> MutexGuard<'a, HashMap<PathBuf, TrustLockState>> {
+    coordinator
+        .available
+        .wait_timeout(state, wait)
+        .map(|(state, _)| state)
+        .unwrap_or_else(|poisoned| poisoned.into_inner().0)
 }
 
 fn wait_for_state<'a>(

@@ -11,7 +11,9 @@
 //! 512 px evaluations, rejecting a sharp lookalike false positive at 0.5324).
 
 use std::collections::BTreeMap;
+use std::fmt;
 use std::path::Path;
+use std::time::Duration;
 
 use super::{Encoder, Result, cross, load_in_dir, panel, valid_embedding};
 
@@ -75,6 +77,35 @@ impl MeetingFaceIndex {
     }
 }
 
+/// Why a bounded attempt to load the meeting face index returned no index.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum IndexLoadError {
+    /// Another holder kept the entity trust lock past the caller's wait.
+    Busy,
+    /// The index could not be read.
+    Failed(String),
+}
+
+impl fmt::Display for IndexLoadError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Busy => formatter.write_str("entity trust lock is busy"),
+            Self::Failed(detail) => formatter.write_str(detail),
+        }
+    }
+}
+
+impl std::error::Error for IndexLoadError {}
+
+impl From<crate::TrustLockError> for IndexLoadError {
+    fn from(error: crate::TrustLockError) -> Self {
+        match error {
+            crate::TrustLockError::Busy => Self::Busy,
+            crate::TrustLockError::Failed(detail) => Self::Failed(detail),
+        }
+    }
+}
+
 /// Load all eligible meeting faceprint targets from the journal with zero
 /// side effects (never creates directories, files, or entity rows).
 ///
@@ -82,13 +113,42 @@ impl MeetingFaceIndex {
 /// Centroids are computed strictly from meeting evidence (`Source::Anchored`
 /// and `Source::Box`), never from `Source::Photo` rows.
 pub fn load_meeting_face_index(journal: &Path) -> Result<MeetingFaceIndex> {
+    load_with_trust(journal, || {
+        crate::hold_entity_trust_lock(journal).map_err(|e| IndexLoadError::Failed(e.to_string()))
+    })
+    .map_err(|e| e.to_string())
+}
+
+/// [`load_meeting_face_index`], waiting at most `wait` for the entity trust
+/// lock around the roster read, whether another thread of this process or
+/// another process holds it.
+pub fn try_load_meeting_face_index(
+    journal: &Path,
+    wait: Duration,
+) -> std::result::Result<MeetingFaceIndex, IndexLoadError> {
+    load_with_trust(journal, || {
+        crate::try_hold_entity_trust_lock(journal, wait).map_err(IndexLoadError::from)
+    })
+}
+
+fn load_with_trust(
+    journal: &Path,
+    trust: impl FnOnce() -> std::result::Result<crate::EntityTrustLock, IndexLoadError>,
+) -> std::result::Result<MeetingFaceIndex, IndexLoadError> {
     if !journal.join("entities").is_dir() {
         return Ok(MeetingFaceIndex::default());
     }
     let roster = {
-        let _trust = crate::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?;
-        crate::live_journal_entities(journal).map_err(|e| e.to_string())?
+        let _trust = trust()?;
+        crate::live_journal_entities(journal).map_err(|e| IndexLoadError::Failed(e.to_string()))?
     };
+    load_from_roster(journal, roster).map_err(IndexLoadError::Failed)
+}
+
+fn load_from_roster(
+    journal: &Path,
+    roster: Vec<(String, crate::JournalEntity)>,
+) -> Result<MeetingFaceIndex> {
     let derived = cross::load(journal)?;
     let mut pools = BTreeMap::new();
     let mut encoder: Option<Encoder> = None;

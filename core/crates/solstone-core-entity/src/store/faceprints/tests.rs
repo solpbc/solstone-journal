@@ -686,4 +686,109 @@ mod disk {
             serde_json::json!("sunny park")
         );
     }
+
+    #[test]
+    fn bounded_trust_tries_honour_their_wait_and_tell_busy_from_failed() {
+        use crate::TrustLockError;
+        use photo_match::{IndexLoadError, try_load_meeting_face_index};
+        use std::path::PathBuf;
+        use std::sync::mpsc;
+        use std::thread;
+        use std::time::{Duration, Instant};
+
+        // Hold trust on another thread, through the coordinator or through a
+        // separate file descriptor as another process would, for `hold`.
+        fn hold(root: &Path, raw: bool, hold: Duration) -> thread::JoinHandle<()> {
+            let root = PathBuf::from(root);
+            let (held, acquired) = mpsc::channel();
+            let holder = thread::spawn(move || {
+                if raw {
+                    let _lock = crate::hold_entity_trust_lock_raw_for_test(&root).unwrap();
+                    held.send(()).unwrap();
+                    thread::sleep(hold);
+                } else {
+                    let _trust = crate::hold_entity_trust_lock(&root).unwrap();
+                    held.send(()).unwrap();
+                    thread::sleep(hold);
+                }
+            });
+            acquired.recv().unwrap();
+            holder
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        entity(root, "a");
+        save(root, "a", pool(3));
+        let wait = Duration::from_millis(250);
+        let bound = wait + Duration::from_millis(100);
+
+        for raw in [false, true] {
+            let holder = hold(root, raw, Duration::from_secs(2));
+            let started = Instant::now();
+            assert!(matches!(
+                crate::try_hold_entity_trust_lock(root, wait),
+                Err(TrustLockError::Busy)
+            ));
+            assert!(
+                started.elapsed() <= bound,
+                "raw={raw}: {:?}",
+                started.elapsed()
+            );
+            let started = Instant::now();
+            assert_eq!(
+                try_load_meeting_face_index(root, wait),
+                Err(IndexLoadError::Busy)
+            );
+            assert!(
+                started.elapsed() <= bound,
+                "raw={raw}: {:?}",
+                started.elapsed()
+            );
+            holder.join().unwrap();
+
+            // A holder that lets go partway through the wait yields the lock.
+            let holder = hold(root, raw, Duration::from_millis(100));
+            assert!(
+                crate::try_hold_entity_trust_lock(root, wait).is_ok(),
+                "raw={raw}"
+            );
+            holder.join().unwrap();
+            let holder = hold(root, raw, Duration::from_millis(100));
+            assert!(try_load_meeting_face_index(root, wait).is_ok(), "raw={raw}");
+            holder.join().unwrap();
+        }
+
+        assert!(crate::try_hold_entity_trust_lock(root, Duration::ZERO).is_ok());
+        assert!(try_load_meeting_face_index(root, Duration::ZERO).is_ok());
+        let outer = crate::hold_entity_trust_lock(root).unwrap();
+        let started = Instant::now();
+        let inner = crate::try_hold_entity_trust_lock(root, wait).unwrap();
+        assert!(started.elapsed() < Duration::from_millis(50));
+        drop(inner);
+        drop(outer);
+
+        // A roster whose people disagree on the face encoder cannot be read.
+        entity(root, "b");
+        let mut other = encoder();
+        other.id = "other".into();
+        let dir = root.join("entities").join("b");
+        let binding = solstone_core_journal_io::JournalRoot::open(&dir).unwrap();
+        {
+            let _trust = crate::hold_entity_trust_lock(root).unwrap();
+            storage::save_archive(
+                &dir,
+                &binding,
+                &Archive {
+                    envelope: Archive::empty(other).envelope,
+                    faces: pool(3),
+                },
+            )
+            .unwrap();
+        }
+        assert!(matches!(
+            try_load_meeting_face_index(root, wait),
+            Err(IndexLoadError::Failed(_))
+        ));
+    }
 }
