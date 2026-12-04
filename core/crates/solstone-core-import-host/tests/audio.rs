@@ -403,8 +403,17 @@ async fn ac4_middle_slice_failure_is_partial_and_total_loss_aborts() {
     )
     .unwrap()
     .unwrap();
-    assert_eq!(destination_record.created_segments.len(), 1);
+    assert!(
+        destination_record.created_segments.is_empty(),
+        "mid-loop non-tolerated slice abort rolls back prior chunk 0"
+    );
     assert!(destination_record.dropped_chunks.is_empty());
+    let dest_parent = destination_request
+        .journal_root
+        .join("chronicle")
+        .join(&destination_request.day)
+        .join(&destination_request.stream);
+    assert!(!dest_parent.join("120000_300").exists());
     let destination_abort = destination_record.abort.as_ref().unwrap();
     assert_eq!(destination_abort.chunk_index, Some(1));
     assert_eq!(destination_abort.start_offset_seconds, Some(300.0));
@@ -418,6 +427,21 @@ async fn ac4_middle_slice_failure_is_partial_and_total_loss_aborts() {
             .to_string()
         )
     );
+    // Retrying the same file allocates the exact canonical timestamp keys without +1s duplicates.
+    let retry_outcome = fake_import(
+        request(&destination_temp, "destination-error-retry"),
+        601.0,
+        None,
+        Rc::new(RefCell::new(Vec::new())),
+    )
+    .await
+    .unwrap();
+    let retry_keys: Vec<&str> = created(&retry_outcome)
+        .segments
+        .iter()
+        .map(|s| s.segment.as_str())
+        .collect();
+    assert_eq!(retry_keys, vec!["120000_300", "120500_300", "121000_1"]);
 }
 
 #[tokio::test]
@@ -712,15 +736,27 @@ async fn ac6_allocation_is_exclusive_bounded_and_cleans_failed_leaves() {
         read_audio_import_record(&mid_loop_request.journal_root, &mid_loop_request.import_id)
             .unwrap()
             .unwrap();
-    assert_eq!(mid_loop_record.created_segments.len(), 1);
+    assert!(
+        mid_loop_record.created_segments.is_empty(),
+        "mid-loop collision abort rolls back chunk 0"
+    );
     let mid_loop_abort = mid_loop_record.abort.as_ref().unwrap();
     assert_eq!(mid_loop_abort.chunk_index, Some(1));
     assert_eq!(mid_loop_abort.start_offset_seconds, Some(300.0));
     assert_eq!(mid_loop_abort.duration_seconds, Some(300.0));
     assert!(mid_loop_abort.reason.contains("audio segment collision"));
     assert!(
-        mid_loop_record.created_segments[0].file_path.is_file(),
-        "the already-created audio remains recorded rather than being deleted"
+        !mid_loop_parent.join("120000_300").exists(),
+        "the already-created audio is rolled back so retries do not create +1s duplicates"
+    );
+    assert!(
+        !mid_loop_request
+            .journal_root
+            .join("chronicle")
+            .join(&mid_loop_request.day)
+            .join("health/stream.updated")
+            .exists(),
+        "clean rollback does not spuriously advance stream.updated"
     );
 
     let midnight = TempDir::new().unwrap();
@@ -1458,9 +1494,8 @@ async fn a_superseded_generation_touches_nothing_while_a_live_one_publishes() {
 
 /// An abort records a real failure and publishes nothing.
 ///
-/// Every abort path returns `Err` and so carries no created-segment list; segments made
-/// before the abort stay unpublished, which is a named residual of this part rather than
-/// an oversight. The control is the same shape as the superseded test's: "no publication
+/// Every mid-loop abort rolls back prior segments before returning `Err` and publishes no
+/// publication record. The control is the same shape as the superseded test's: "no publication
 /// record" is trivially true wherever audio never published.
 #[tokio::test]
 async fn an_aborted_import_reads_failed_and_publishes_nothing() {
@@ -2031,4 +2066,513 @@ fn an_unreadable_audio_file_is_refused_in_one_plain_sentence() {
         "{message}"
     );
     assert!(!message.contains('{'), "no internal dump: {message}");
+}
+
+#[test]
+fn mid_loop_work_stop_and_non_tolerated_slice_error_with_tolerated_drop_roll_back_and_retry_cleanly()
+ {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+
+    for abort_mode in ["work_stop", "non_tolerated_slice"] {
+        let temp = TempDir::new().unwrap();
+        let req = request(
+            &temp,
+            &format!("20260811_12000{}", usize::from(abort_mode == "work_stop")),
+        );
+        let parent = req
+            .journal_root
+            .join("chronicle")
+            .join(&req.day)
+            .join(&req.stream);
+
+        let stop = solstone_core_import::WorkStop::new();
+        let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+        let stop_for_slice = stop.clone();
+
+        // 1200 s = 4 chunks:
+        // - work_stop: chunk 0 OK, chunk 1 OK, chunk 2 tolerated drop + request stop -> chunk 3 hits top-of-loop `!work_continues()`.
+        // - non_tolerated_slice: chunk 0 OK, chunk 1 tolerated drop (non-contiguous index), chunk 2 OK -> chunk 3 fails EACCES.
+        let expected_dropped = if abort_mode == "work_stop" { 2 } else { 1 };
+        let err = rt
+            .block_on(import_audio_with_seams(
+                req.clone(),
+                AudioImportSeams {
+                    probe: |_: &Path| Ok(probed(1200.0)),
+                    slice: move |_: &Path, output: &Path, start: f64, _: f64| {
+                        let chunk = (start / 300.0) as u64;
+                        if chunk == expected_dropped {
+                            if abort_mode == "work_stop" {
+                                stop_for_slice.request();
+                            }
+                            return Err(AudioSliceError::Remux {
+                                error: ffmpeg_next::Error::InvalidData,
+                            });
+                        }
+                        match chunk {
+                            0..=2 => {
+                                fs::write(output, format!("chunk{chunk}")).unwrap();
+                                Ok(())
+                            }
+                            3 => Err(AudioSliceError::Remux {
+                                error: ffmpeg_next::Error::Other {
+                                    errno: ffmpeg_next::error::EACCES,
+                                },
+                            }),
+                            _ => unreachable!(),
+                        }
+                    },
+                    emit_observing: |_: &ObservingSegment| {},
+                    wait: native_processing_wait,
+                },
+            ))
+            .unwrap_err();
+        drop(_guard);
+
+        assert!(
+            matches!(err, ImportError::AudioSliceRejected { chunk_index: 3, .. }),
+            "{abort_mode}: unexpected {err:?}"
+        );
+        if abort_mode == "work_stop" {
+            assert!(err.to_string().contains("import stopped"), "{err}");
+        }
+
+        // Both prior chunks must be rolled back; only persistent *.lock files remain.
+        let remaining_dirs: Vec<String> = fs::read_dir(&parent)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(
+            remaining_dirs.is_empty(),
+            "{abort_mode}: leftover segment dirs {remaining_dirs:?}"
+        );
+        let remaining_locks: Vec<String> = fs::read_dir(&parent)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| {
+                e.file_name()
+                    .to_str()
+                    .is_some_and(|name| name.ends_with(".lock"))
+            })
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(
+            !remaining_locks.is_empty(),
+            "{abort_mode}: persistent *.lock files must remain intact"
+        );
+
+        let record = read_audio_import_record(&req.journal_root, &req.import_id)
+            .unwrap()
+            .expect("aborted audio-import.json must be persisted");
+        assert!(
+            record.created_segments.is_empty(),
+            "{abort_mode}: created_segments must be empty after clean rollback"
+        );
+        assert_eq!(record.dropped_chunks.len(), 1, "{abort_mode}");
+        assert_eq!(
+            record.dropped_chunks[0].index, expected_dropped,
+            "{abort_mode}"
+        );
+        assert_eq!(record.abort.as_ref().unwrap().chunk_index, Some(3));
+        assert!(
+            !req.journal_root
+                .join("chronicle")
+                .join(&req.day)
+                .join("health/stream.updated")
+                .exists(),
+            "{abort_mode}: clean rollback must not touch stream.updated"
+        );
+
+        // Retrying allocates exact canonical keys with zero +1s collision duplicates.
+        let retry = rt
+            .block_on(fake_import(
+                request(&temp, &format!("retry-{abort_mode}")),
+                1200.0,
+                None,
+                Rc::new(RefCell::new(Vec::new())),
+            ))
+            .unwrap();
+        let keys: Vec<&str> = created(&retry)
+            .segments
+            .iter()
+            .map(|s| s.segment.as_str())
+            .collect();
+        assert_eq!(
+            keys,
+            vec!["120000_300", "120500_300", "121000_300", "121500_300"],
+            "{abort_mode}: retry must reuse canonical keys without +1s bumps"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn mid_loop_custody_publish_failure_rolls_back_current_and_prior_chunks_on_unix() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let temp = TempDir::new().unwrap();
+    let req = request(&temp, "20260811_120100");
+    let parent = req
+        .journal_root
+        .join("chronicle")
+        .join(&req.day)
+        .join(&req.stream);
+
+    let stop = solstone_core_import::WorkStop::new();
+    let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+    let stop_for_slice = stop.clone();
+
+    let err = rt
+        .block_on(import_audio_with_seams(
+            req.clone(),
+            AudioImportSeams {
+                probe: |_: &Path| Ok(probed(600.0)),
+                slice: move |_: &Path, output: &Path, start: f64, _: f64| {
+                    fs::write(output, b"audio-bytes").unwrap();
+                    // Cancel right after chunk 1 writes its slice so audio_custody::publish fails.
+                    if start >= 300.0 {
+                        stop_for_slice.request();
+                    }
+                    Ok(())
+                },
+                emit_observing: |_: &ObservingSegment| {},
+                wait: native_processing_wait,
+            },
+        ))
+        .unwrap_err();
+    drop(_guard);
+
+    assert!(
+        matches!(err, ImportError::AudioSegmentDirectory { .. }),
+        "{err:?}"
+    );
+    assert!(
+        !parent.join("120000_300").exists(),
+        "chunk 0 must be rolled back"
+    );
+    assert!(
+        !parent.join("120500_300").exists(),
+        "chunk 1 must be rolled back"
+    );
+    let record = read_audio_import_record(&req.journal_root, &req.import_id)
+        .unwrap()
+        .unwrap();
+    assert!(record.created_segments.is_empty());
+    assert_eq!(record.abort.as_ref().unwrap().chunk_index, Some(1));
+
+    let retry = rt
+        .block_on(fake_import(
+            request(&temp, "20260811_120101"),
+            600.0,
+            None,
+            Rc::new(RefCell::new(Vec::new())),
+        ))
+        .unwrap();
+    let keys: Vec<&str> = created(&retry)
+        .segments
+        .iter()
+        .map(|s| s.segment.as_str())
+        .collect();
+    assert_eq!(keys, vec!["120000_300", "120500_300"]);
+}
+
+#[tokio::test]
+async fn mid_loop_rollback_preserves_replaced_and_owner_deleted_segments_and_excludes_from_import_trash()
+ {
+    for mutation in ["replaced", "owner_deleted"] {
+        let temp = TempDir::new().unwrap();
+        let req = request(&temp, "20260811_120200");
+        let parent = req
+            .journal_root
+            .join("chronicle")
+            .join(&req.day)
+            .join(&req.stream);
+        let chunk0 = parent.join("120000_300");
+        let chunk1 = parent.join("120500_300");
+
+        let chunk1_for_slice = chunk1.clone();
+        let backup = temp.path().join("moved-chunk1");
+        let err = import_audio_with_seams(
+            req.clone(),
+            AudioImportSeams {
+                probe: |_: &Path| Ok(probed(900.0)),
+                slice: move |_: &Path, output: &Path, start: f64, _: f64| {
+                    let idx = (start / 300.0) as u64;
+                    match idx {
+                        0 | 1 => {
+                            fs::write(output, b"audio").unwrap();
+                            Ok(())
+                        }
+                        2 => {
+                            // Mutate chunk 1 before chunk 2 aborts; chunk 0 stays untouched control.
+                            if mutation == "replaced" {
+                                fs::rename(&chunk1_for_slice, &backup).unwrap();
+                                fs::create_dir(&chunk1_for_slice).unwrap();
+                                fs::write(chunk1_for_slice.join("owner.txt"), b"keep").unwrap();
+                            } else {
+                                fs::write(chunk1_for_slice.join("tombstone.json"), b"{}").unwrap();
+                            }
+                            Err(AudioSliceError::Remux {
+                                error: ffmpeg_next::Error::Other {
+                                    errno: ffmpeg_next::error::EACCES,
+                                },
+                            })
+                        }
+                        _ => unreachable!(),
+                    }
+                },
+                emit_observing: |_: &ObservingSegment| {},
+                wait: native_processing_wait,
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(
+            err,
+            ImportError::AudioSliceRejected { chunk_index: 2, .. }
+        ));
+
+        // Control chunk 0 was rolled back cleanly; mutated chunk 1 stays intact on disk.
+        assert!(
+            !chunk0.exists(),
+            "{mutation}: untouched control chunk 0 must be rolled back"
+        );
+        assert!(
+            chunk1.is_dir(),
+            "{mutation}: mutated chunk 1 must stay intact"
+        );
+        if mutation == "replaced" {
+            assert_eq!(fs::read(chunk1.join("owner.txt")).unwrap(), b"keep");
+        } else {
+            assert!(chunk1.join("tombstone.json").is_file());
+        }
+
+        // audio-import.json must exclude mutated chunk 1 so import_trash never claims owner data.
+        let record = read_audio_import_record(&req.journal_root, &req.import_id)
+            .unwrap()
+            .unwrap();
+        assert!(
+            record.created_segments.is_empty(),
+            "{mutation}: not-ours chunk 1 must be excluded from created_segments"
+        );
+        let abort_reason = &record.abort.as_ref().unwrap().reason;
+        assert!(
+            abort_reason.contains("rollback skipped"),
+            "{mutation}: abort.reason should note skipped chunk 1: {abort_reason}"
+        );
+        let things =
+            solstone_core_import::import_trash::import_things(&req.journal_root, &req.import_id)
+                .unwrap();
+        assert!(
+            things.segments.is_empty(),
+            "{mutation}: import_trash must never claim owner-mutated chunk 1: {:?}",
+            things.segments
+        );
+        assert!(
+            !req.journal_root
+                .join("chronicle")
+                .join(&req.day)
+                .join("health/stream.updated")
+                .exists(),
+            "{mutation}: no surviving owned segments -> stream.updated untouched"
+        );
+    }
+}
+
+#[tokio::test]
+async fn mid_loop_rollback_still_ours_failure_keeps_surviving_segment_and_bumps_its_day_across_midnight()
+ {
+    let temp = TempDir::new().unwrap();
+    let mut req = request(&temp, "20260811_235500");
+    // Chunk 0: 2026-08-11 23:55 (day 20260811); Chunk 1: 2026-08-12 00:00 (day 20260812); Chunk 2 aborts.
+    req.base_timestamp = DateTime::strptime("%Y-%m-%dT%H:%M:%S", "2026-08-11T23:55:00").unwrap();
+    let day0_chunk = req
+        .journal_root
+        .join("chronicle/20260811/import.audio/235500_300");
+    let day1_chunk = req
+        .journal_root
+        .join("chronicle/20260812/import.audio/000000_300");
+    let held_lock = Rc::new(RefCell::new(None));
+    let held_lock_for_slice = Rc::clone(&held_lock);
+    let day1_for_slice = day1_chunk.clone();
+
+    let err = import_audio_with_seams(
+        req.clone(),
+        AudioImportSeams {
+            probe: |_: &Path| Ok(probed(900.0)),
+            slice: move |_: &Path, output: &Path, start: f64, _: f64| {
+                let idx = (start / 300.0) as u64;
+                match idx {
+                    0 | 1 => {
+                        fs::write(output, b"audio").unwrap();
+                        Ok(())
+                    }
+                    2 => {
+                        // Hold the segment lock on day1's chunk so its rollback times out (StillOursFailed).
+                        *held_lock_for_slice.borrow_mut() = Some(
+                            solstone_core_segment::output_attempt::SegmentMutation::acquire(
+                                &day1_for_slice,
+                                solstone_core_journal_io::LockOptions::default(),
+                            )
+                            .unwrap(),
+                        );
+                        Err(AudioSliceError::Remux {
+                            error: ffmpeg_next::Error::Other {
+                                errno: ffmpeg_next::error::EACCES,
+                            },
+                        })
+                    }
+                    _ => unreachable!(),
+                }
+            },
+            emit_observing: |_: &ObservingSegment| {},
+            wait: native_processing_wait,
+        },
+    )
+    .await
+    .unwrap_err();
+    held_lock.borrow_mut().take();
+
+    assert!(matches!(
+        err,
+        ImportError::AudioSliceRejected { chunk_index: 2, .. }
+    ));
+    assert!(!day0_chunk.exists(), "day 0 chunk rolled back cleanly");
+    assert!(day1_chunk.is_dir(), "locked day 1 chunk survived");
+
+    let record = read_audio_import_record(&req.journal_root, &req.import_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(record.created_segments.len(), 1);
+    assert_eq!(record.created_segments[0].day, "20260812");
+    assert_eq!(record.created_segments[0].key, "000000_300");
+    assert!(
+        record
+            .abort
+            .as_ref()
+            .unwrap()
+            .reason
+            .contains("rollback left"),
+        "abort.reason must note failed cleanup: {}",
+        record.abort.as_ref().unwrap().reason
+    );
+    assert!(
+        !req.journal_root
+            .join("chronicle/20260811/health/stream.updated")
+            .exists(),
+        "day 0 has no surviving segments"
+    );
+    assert!(
+        req.journal_root
+            .join("chronicle/20260812/health/stream.updated")
+            .is_file(),
+        "day 1 has a surviving segment and must have stream.updated bumped"
+    );
+}
+
+#[tokio::test]
+async fn mid_loop_abort_with_unwritable_imports_still_rolls_back_and_preserves_primary_error() {
+    let temp = TempDir::new().unwrap();
+    let req = request(&temp, "20260811_120300");
+    fs::create_dir_all(&req.journal_root).unwrap();
+    // Place a regular file at `imports` so write_aborted_audio_import_record fails.
+    fs::write(req.journal_root.join("imports"), b"blocker").unwrap();
+
+    let err = import_audio_with_seams(
+        req.clone(),
+        AudioImportSeams {
+            probe: |_: &Path| Ok(probed(600.0)),
+            slice: |_: &Path, output: &Path, start: f64, _: f64| {
+                if start == 0.0 {
+                    fs::write(output, b"audio").unwrap();
+                    Ok(())
+                } else {
+                    Err(AudioSliceError::Remux {
+                        error: ffmpeg_next::Error::Other {
+                            errno: ffmpeg_next::error::EACCES,
+                        },
+                    })
+                }
+            },
+            emit_observing: |_: &ObservingSegment| {},
+            wait: native_processing_wait,
+        },
+    )
+    .await
+    .unwrap_err();
+
+    assert!(
+        matches!(err, ImportError::AudioSliceRejected { chunk_index: 1, .. }),
+        "unwritable imports/ must not mask the primary AudioSliceRejected error: {err:?}"
+    );
+    assert!(
+        !req.journal_root
+            .join("chronicle/20260811/import.audio/120000_300")
+            .exists(),
+        "chunk 0 must still be rolled back when abort record persistence fails"
+    );
+}
+
+#[tokio::test]
+async fn mid_loop_rollback_of_reclaimed_folder_empties_contents_and_keeps_folder_standing() {
+    let temp = TempDir::new().unwrap();
+    let req = request(&temp, "20260811_120400");
+    let parent = req
+        .journal_root
+        .join("chronicle")
+        .join(&req.day)
+        .join(&req.stream);
+    let reclaimed_dir = parent.join("120000_300");
+    fs::create_dir_all(&reclaimed_dir).unwrap();
+    fs::write(reclaimed_dir.join("tombstone.json"), b"{}").unwrap();
+
+    let err = import_audio_with_seams(
+        req.clone(),
+        AudioImportSeams {
+            probe: |_: &Path| Ok(probed(600.0)),
+            slice: |_: &Path, output: &Path, start: f64, _: f64| {
+                if start == 0.0 {
+                    fs::write(output, b"audio").unwrap();
+                    Ok(())
+                } else {
+                    Err(AudioSliceError::Remux {
+                        error: ffmpeg_next::Error::Other {
+                            errno: ffmpeg_next::error::EACCES,
+                        },
+                    })
+                }
+            },
+            emit_observing: |_: &ObservingSegment| {},
+            wait: native_processing_wait,
+        },
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(
+        err,
+        ImportError::AudioSliceRejected { chunk_index: 1, .. }
+    ));
+
+    // Reclaimed folder stays standing, with audio and custody files removed.
+    assert!(reclaimed_dir.is_dir());
+    let non_lock_entries: Vec<String> = fs::read_dir(&reclaimed_dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|name| !name.ends_with(".lock"))
+        .collect();
+    assert!(
+        non_lock_entries.is_empty(),
+        "reclaimed folder must be emptied of audio/custody on rollback: {non_lock_entries:?}"
+    );
+    let record = read_audio_import_record(&req.journal_root, &req.import_id)
+        .unwrap()
+        .unwrap();
+    assert!(record.created_segments.is_empty());
 }
