@@ -1872,7 +1872,7 @@ fn request(
     timeout: Duration,
     auth_token: Option<&str>,
 ) -> Result<HttpResponse, String> {
-    let config = ureq::Agent::config_builder()
+    let config = solstone_core_https::agent_config()
         .http_status_as_error(false)
         .timeout_connect(Some(timeout))
         .timeout_recv_response(Some(timeout))

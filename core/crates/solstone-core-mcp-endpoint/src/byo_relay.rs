@@ -324,6 +324,20 @@ impl ByoRelayHandler {
 impl russh::client::Handler for ByoRelayHandler {
     type Error = russh::Error;
 
+    #[cfg(all(test, feature = "test-hooks"))]
+    async fn kex_done(
+        &mut self,
+        _shared_secret: Option<&[u8]>,
+        names: &russh::Names,
+        _session: &mut russh::client::Session,
+    ) -> Result<(), Self::Error> {
+        *crate::byo_dns::BYO_TEST_SEAM
+            .negotiated_ssh_kex
+            .lock()
+            .unwrap() = Some(names.kex);
+        Ok(())
+    }
+
     fn check_server_key(
         &mut self,
         server_public_key: &russh::keys::PublicKeyOrCertificate,

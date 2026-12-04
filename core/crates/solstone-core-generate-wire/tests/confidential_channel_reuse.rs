@@ -244,7 +244,7 @@ fn server_config_with_ticketer(
     shared_ticketer: Option<Arc<dyn rustls::server::ProducesTickets>>,
     resolver_count: Option<Arc<AtomicUsize>>,
 ) -> ServerConfig {
-    let provider = rustls::crypto::ring::default_provider();
+    let provider = rustls::crypto::aws_lc_rs::default_provider();
     let signing_key = provider
         .key_provider
         .load_private_key(private_key)

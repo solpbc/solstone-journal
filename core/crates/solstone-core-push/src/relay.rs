@@ -61,7 +61,7 @@ impl Default for UreqRelay {
 
 impl UreqRelay {
     pub(crate) fn new(relay_timeout: Duration, web_push_timeout: Duration) -> Self {
-        let relay_config = ureq::config::Config::builder()
+        let relay_config = solstone_core_https::agent_config()
             .timeout_global(Some(relay_timeout))
             .timeout_connect(Some(relay_timeout))
             .timeout_recv_response(Some(relay_timeout))
@@ -70,7 +70,7 @@ impl UreqRelay {
             .http_status_as_error(false)
             .build();
 
-        let web_push_config = ureq::config::Config::builder()
+        let web_push_config = solstone_core_https::agent_config()
             .timeout_global(Some(web_push_timeout))
             .max_redirects(0)
             .user_agent("")

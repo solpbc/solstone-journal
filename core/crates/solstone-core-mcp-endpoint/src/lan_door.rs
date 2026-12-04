@@ -615,14 +615,10 @@ fn classify_existing_leaf(
 
     let cert_typed = CertificateDer::from(cert_der.clone());
     let key_typed = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key_der));
-    let mut config =
-        match rustls::ServerConfig::builder_with_protocol_versions(&[&rustls::version::TLS13])
-            .with_no_client_auth()
-            .with_single_cert(vec![cert_typed], key_typed)
-        {
-            Ok(cfg) => cfg,
-            Err(_) => return LeafValidation::CorruptOrFailClosed,
-        };
+    let mut config = match lan_tls_config(cert_typed, key_typed) {
+        Ok(cfg) => cfg,
+        Err(_) => return LeafValidation::CorruptOrFailClosed,
+    };
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
 
     let leaf_fingerprint = compute_cert_fingerprint(&cert_der);
@@ -719,11 +715,7 @@ fn generate_and_save_leaf(
 
     let cert_typed = CertificateDer::from(leaf_cert_der.clone());
     let key_typed = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key_der));
-    let mut config =
-        rustls::ServerConfig::builder_with_protocol_versions(&[&rustls::version::TLS13])
-            .with_no_client_auth()
-            .with_single_cert(vec![cert_typed], key_typed)
-            .map_err(|_| McpServiceError::Runtime)?;
+    let mut config = lan_tls_config(cert_typed, key_typed).map_err(|_| McpServiceError::Runtime)?;
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
 
     let leaf_fingerprint = compute_cert_fingerprint(&leaf_cert_der);
@@ -733,6 +725,18 @@ fn generate_and_save_leaf(
         sans,
         leaf_fingerprint,
     }))
+}
+
+fn lan_tls_config(
+    cert: CertificateDer<'static>,
+    key: PrivateKeyDer<'static>,
+) -> Result<rustls::ServerConfig, rustls::Error> {
+    rustls::ServerConfig::builder_with_provider(Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_protocol_versions(&[&rustls::version::TLS13])?
+    .with_no_client_auth()
+    .with_single_cert(vec![cert], key)
 }
 
 fn generate_and_save_ca(journal_root: &Path) -> Result<ValidatedCa, McpServiceError> {
@@ -979,11 +983,7 @@ pub(crate) fn test_loopback_selected_identity(sans: &[IpAddr]) -> Arc<SelectedLa
 
     let cert_typed = CertificateDer::from(cert_der.clone());
     let key_typed = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key_der));
-    let mut config =
-        rustls::ServerConfig::builder_with_protocol_versions(&[&rustls::version::TLS13])
-            .with_no_client_auth()
-            .with_single_cert(vec![cert_typed], key_typed)
-            .unwrap();
+    let mut config = lan_tls_config(cert_typed, key_typed).unwrap();
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
 
     let leaf_fingerprint = compute_cert_fingerprint(&cert_der);
@@ -2434,9 +2434,12 @@ mod tests {
                 root_store
                     .add(CertificateDer::from(ca_entries[0].contents().to_vec()))
                     .unwrap();
-                let verifier = rustls::client::WebPkiServerVerifier::builder(Arc::new(root_store))
-                    .build()
-                    .unwrap();
+                let verifier = rustls::client::WebPkiServerVerifier::builder_with_provider(
+                    Arc::new(root_store),
+                    Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
+                )
+                .build()
+                .unwrap();
 
                 let leaf_bytes = std::fs::read(journal_root.join(LAN_LEAF_PEM_PATH)).unwrap();
                 let leaf_entries = pem::parse_many(String::from_utf8(leaf_bytes).unwrap()).unwrap();
@@ -2532,9 +2535,12 @@ mod tests {
         root_store
             .add(CertificateDer::from(ca_entries[0].contents().to_vec()))
             .unwrap();
-        let verifier = rustls::client::WebPkiServerVerifier::builder(Arc::new(root_store))
-            .build()
-            .unwrap();
+        let verifier = rustls::client::WebPkiServerVerifier::builder_with_provider(
+            Arc::new(root_store),
+            Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
+        )
+        .build()
+        .unwrap();
 
         let end_entity = CertificateDer::from(leaf_cert_entry.contents().to_vec());
 
@@ -2586,10 +2592,12 @@ mod tests {
         unrelated_root_store
             .add(CertificateDer::from(unrelated_ca.der().to_vec()))
             .unwrap();
-        let unrelated_verifier =
-            rustls::client::WebPkiServerVerifier::builder(Arc::new(unrelated_root_store))
-                .build()
-                .unwrap();
+        let unrelated_verifier = rustls::client::WebPkiServerVerifier::builder_with_provider(
+            Arc::new(unrelated_root_store),
+            Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
+        )
+        .build()
+        .unwrap();
 
         let server_name_v4 = rustls::pki_types::ServerName::try_from(ip_v4.to_string()).unwrap();
         let unrelated_res = unrelated_verifier.verify_server_cert(
@@ -3140,10 +3148,14 @@ mod full_tests {
         let tls_acceptor = TlsAcceptor::from(server_config);
 
         let client_config = Arc::new(
-            rustls::ClientConfig::builder()
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(NoVerify))
-                .with_no_client_auth(),
+            rustls::ClientConfig::builder_with_provider(Arc::new(
+                rustls::crypto::aws_lc_rs::default_provider(),
+            ))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(NoVerify))
+            .with_no_client_auth(),
         );
         let tls_connector = tokio_rustls::TlsConnector::from(client_config);
 
@@ -3357,10 +3369,14 @@ mod full_tests {
 
     async fn exchange_tls_http(port: u16, raw_request: &str) -> (u16, Vec<u8>, String) {
         let client_config = Arc::new(
-            rustls::ClientConfig::builder()
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(NoVerify))
-                .with_no_client_auth(),
+            rustls::ClientConfig::builder_with_provider(Arc::new(
+                rustls::crypto::aws_lc_rs::default_provider(),
+            ))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(NoVerify))
+            .with_no_client_auth(),
         );
         let tls_connector = tokio_rustls::TlsConnector::from(client_config);
         let tcp_stream = tokio::net::TcpStream::connect(("127.0.0.1", port))
@@ -3424,10 +3440,14 @@ mod full_tests {
 
     async fn exchange_tls_http_v6(port: u16, raw_request: &str) -> (u16, Vec<u8>, String) {
         let client_config = Arc::new(
-            rustls::ClientConfig::builder()
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(NoVerify))
-                .with_no_client_auth(),
+            rustls::ClientConfig::builder_with_provider(Arc::new(
+                rustls::crypto::aws_lc_rs::default_provider(),
+            ))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(NoVerify))
+            .with_no_client_auth(),
         );
         let tls_connector = tokio_rustls::TlsConnector::from(client_config);
         let tcp_stream = tokio::net::TcpStream::connect(("::1", port)).await.unwrap();
@@ -3544,10 +3564,14 @@ mod full_tests {
 
         // Connect over TLS
         let client_config = Arc::new(
-            rustls::ClientConfig::builder()
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(NoVerify))
-                .with_no_client_auth(),
+            rustls::ClientConfig::builder_with_provider(Arc::new(
+                rustls::crypto::aws_lc_rs::default_provider(),
+            ))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(NoVerify))
+            .with_no_client_auth(),
         );
         let tls_connector = tokio_rustls::TlsConnector::from(client_config);
         let tcp_stream = tokio::net::TcpStream::connect(("127.0.0.1", test_port))

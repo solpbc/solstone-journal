@@ -203,7 +203,7 @@ impl ConnectTransport for UreqConnectTransport {
             .filter(|d| !d.is_zero())
             .ok_or("local connect deadline exceeded")?;
         let timeout = TIMEOUT.min(remaining);
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(timeout))
             .timeout_recv_response(Some(timeout))

@@ -17,7 +17,7 @@ use futures_util::{
 use thiserror::Error;
 use tokio::net::TcpStream;
 use tokio_tungstenite::{
-    MaybeTlsStream, WebSocketStream, connect_async_with_config,
+    MaybeTlsStream, WebSocketStream, connect_async_tls_with_config,
     tungstenite::{
         Message,
         client::IntoClientRequest,
@@ -68,14 +68,20 @@ impl RelayWebSocket {
         let request = relay_request(full_url, token)?;
         // Disable Nagle: the tunnel carries interactive request/response
         // traffic, which must not wait on the relay's delayed acknowledgement.
-        let (stream, _) =
-            match connect_async_with_config(request, Some(unbounded_config()), true).await {
-                Ok(result) => result,
-                Err(tokio_tungstenite::tungstenite::Error::Http(response)) => {
-                    return Err(RelayWebSocketError::Status(response.status().as_u16()));
-                }
-                Err(_) => return Err(RelayWebSocketError::Connection),
-            };
+        let (stream, _) = match connect_async_tls_with_config(
+            request,
+            Some(unbounded_config()),
+            true,
+            Some(crate::relay_websocket::relay_tls_connector()),
+        )
+        .await
+        {
+            Ok(result) => result,
+            Err(tokio_tungstenite::tungstenite::Error::Http(response)) => {
+                return Err(RelayWebSocketError::Status(response.status().as_u16()));
+            }
+            Err(_) => return Err(RelayWebSocketError::Connection),
+        };
         let (writer, reader) = stream.split();
 
         Ok(Self {
@@ -174,6 +180,18 @@ fn relay_request(
         .map_err(|_| RelayWebSocketError::Request)?;
     request.headers_mut().insert(AUTHORIZATION, authorization);
     Ok(request)
+}
+
+pub(crate) fn relay_tls_connector() -> tokio_tungstenite::Connector {
+    let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    let config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .expect("provider supports the enabled TLS versions")
+    .with_root_certificates(roots)
+    .with_no_client_auth();
+    tokio_tungstenite::Connector::Rustls(std::sync::Arc::new(config))
 }
 
 fn unbounded_config() -> WebSocketConfig {

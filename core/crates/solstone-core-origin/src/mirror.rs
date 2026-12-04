@@ -570,7 +570,7 @@ fn request(
     policy: &UpstreamHostPolicy<'_>,
 ) -> Result<ureq::http::Response<ureq::Body>, MirrorError> {
     let mut current = validate_url(url, policy)?;
-    let agent = ureq::agent();
+    let agent = solstone_core_https::agent_config().build().new_agent();
     let mut followed = 0_u8;
     loop {
         let response = agent

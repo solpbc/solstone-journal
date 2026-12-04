@@ -44,7 +44,7 @@ impl ChatGptTransport for UreqTransport {
         form: &BTreeMap<String, String>,
         timeout: Duration,
     ) -> Result<HttpResponse, TransportError> {
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(timeout))
             .timeout_recv_response(Some(timeout))
@@ -94,7 +94,7 @@ impl ChatGptTransport for UreqTransport {
         bearer_token: &str,
         timeout: Duration,
     ) -> Result<HttpResponse, TransportError> {
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(timeout))
             .timeout_recv_response(Some(timeout))

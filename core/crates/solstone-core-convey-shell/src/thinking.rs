@@ -146,7 +146,7 @@ impl ConfidentialAccess for ProductionAccess {
     fn fetch(&self, portal_base: &str, credential: &str) -> AccessSnapshot {
         let portal_base = portal_base.trim_end_matches('/');
         let url = format!("{portal_base}/spp/access");
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(Duration::from_secs(10)))
             .timeout_recv_response(Some(Duration::from_secs(10)))
@@ -276,7 +276,7 @@ struct PortalPoll;
 impl ConfidentialPoll for PortalPoll {
     fn poll(&self, base_url: &str, nonce: &str) -> PollOutcome {
         let url = format!("{base_url}/handoff/{SERVICE_SPP}?nonce={nonce}");
-        let config = ureq::Agent::config_builder()
+        let config = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(Duration::from_secs(35)))
             .timeout_recv_response(Some(Duration::from_secs(35)))

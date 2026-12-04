@@ -10,6 +10,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+solstone-core-https.workspace = true
 axum = { workspace = true }
 base64 = "0.22.1"
 hkdf = "0.12.4"
@@ -28,7 +29,7 @@ solstone-core-sol-link = { workspace = true, features = ["host"] }
 solstone-core-time = { workspace = true }
 time = { version = "0.3.54", features = ["formatting", "parsing"] }
 tokio = { workspace = true, features = ["rt"] }
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [dev-dependencies]
 tempfile = "3.24.0"

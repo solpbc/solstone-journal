@@ -30,6 +30,7 @@ name = "apple_body_segments"
 workspace = true
 
 [dependencies]
+solstone-core-https.workspace = true
 solstone-core-location.workspace = true
 ffmpeg-next = { version = "9.0.0", default-features = false, features = ["format", "software-resampling", "build"] }
 ffmpeg-sys-next = { version = "9.0.0", default-features = false, features = ["build-portable"] }
@@ -63,7 +64,7 @@ solstone-core-system-health.workspace = true
 solstone-core-time.workspace = true
 tempfile = "3.24.0"
 tokio = { workspace = true, features = ["macros", "rt", "time", "net"] }
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [dev-dependencies]
 solstone-core-indexer-query.workspace = true

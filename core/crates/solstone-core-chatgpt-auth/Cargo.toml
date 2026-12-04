@@ -17,6 +17,7 @@ full-tests = []
 test-hooks = []
 
 [dependencies]
+solstone-core-https.workspace = true
 getrandom.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -25,7 +26,7 @@ solstone-core-auth-flow.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-sign-in-custody.workspace = true
 subtle.workspace = true
-ureq = { workspace = true, features = ["rustls"] }
+ureq.workspace = true
 
 [dev-dependencies]
 solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }

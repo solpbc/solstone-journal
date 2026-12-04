@@ -70,19 +70,20 @@ fn open_door(own: Journal, claimed_id: &str) -> Door {
         .expect("leaf params")
         .signed_by(&leaf_key, &own.cert, &own.key)
         .expect("leaf");
-    let config =
-        ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .expect("TLS versions")
-            .with_no_client_auth()
-            .with_single_cert(
-                vec![
-                    CertificateDer::from(leaf.der().to_vec()),
-                    CertificateDer::from(own.cert.der().to_vec()),
-                ],
-                PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key.serialize_der())),
-            )
-            .expect("TLS config");
+    let config = ServerConfig::builder_with_provider(Arc::new(
+        rustls::crypto::aws_lc_rs::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .expect("TLS versions")
+    .with_no_client_auth()
+    .with_single_cert(
+        vec![
+            CertificateDer::from(leaf.der().to_vec()),
+            CertificateDer::from(own.cert.der().to_vec()),
+        ],
+        PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key.serialize_der())),
+    )
+    .expect("TLS config");
     let acceptor = TlsAcceptor::from(Arc::new(config));
     let listener = runtime
         .block_on(TcpListener::bind(("127.0.0.1", 0)))

@@ -1586,10 +1586,10 @@ mod tests {
             .expect("fixture certificate");
         let certificate = CertificateDer::from(certificate.der().to_vec());
         let private_key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key_pair.serialize_der()));
-        let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+        let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut server = ServerConfig::builder_with_provider(std::sync::Arc::clone(&provider))
             .with_protocol_versions(&[&rustls::version::TLS13])
-            .expect("ring provider supports TLS 1.3")
+            .expect("provider supports TLS 1.3")
             .with_no_client_auth()
             .with_single_cert(vec![certificate.clone()], private_key)
             .expect("fixture server certificate");
@@ -1599,7 +1599,7 @@ mod tests {
         roots.add(certificate).expect("fixture root");
         let mut client = ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS13])
-            .expect("ring provider supports TLS 1.3")
+            .expect("provider supports TLS 1.3")
             .with_root_certificates(roots)
             .with_no_client_auth();
         client.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
@@ -1607,10 +1607,10 @@ mod tests {
     }
 
     fn untrusted_client_config() -> std::sync::Arc<ClientConfig> {
-        let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+        let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut client = ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS13])
-            .expect("ring provider supports TLS 1.3")
+            .expect("provider supports TLS 1.3")
             .with_root_certificates(RootCertStore::empty())
             .with_no_client_auth();
         client.alpn_protocols = vec![b"http/1.1".to_vec()];
@@ -1695,7 +1695,11 @@ mod tests {
         socket.write_all(bytes).await.expect("client sends bytes");
         socket.shutdown().await.expect("client closes write half");
         let mut response = [0_u8; 1];
-        assert_eq!(socket.read(&mut response).await.expect("client reads"), 0);
+        match socket.read(&mut response).await {
+            Ok(0) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::ConnectionReset => {}
+            result => panic!("expected the connection to close before TLS, got {result:?}"),
+        }
     }
 
     async fn post_json<S>(client: &mut TlsStream<S>, token: &str, request: Value) -> Value

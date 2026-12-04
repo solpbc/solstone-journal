@@ -195,12 +195,14 @@ fn self_signed_leaf() -> (CertificateDer<'static>, PrivateKeyDer<'static>) {
 fn invalid_trust_config() -> Arc<ServerConfig> {
     let (cert, key) = self_signed_leaf();
     Arc::new(
-        ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .expect("server protocol versions")
-            .with_no_client_auth()
-            .with_single_cert(vec![cert], key)
-            .expect("server config"),
+        ServerConfig::builder_with_provider(
+            Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
+        )
+        .with_safe_default_protocol_versions()
+        .expect("server protocol versions")
+        .with_no_client_auth()
+        .with_single_cert(vec![cert], key)
+        .expect("server config"),
     )
 }
 

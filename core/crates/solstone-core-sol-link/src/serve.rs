@@ -2186,12 +2186,14 @@ mod tests {
             cert: CertificateDer<'static>,
             key: PrivateKeyDer<'static>,
         ) -> ServerConfig {
-            ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-                .with_safe_default_protocol_versions()
-                .expect("server protocol versions")
-                .with_no_client_auth()
-                .with_single_cert(vec![cert], key)
-                .expect("server config")
+            ServerConfig::builder_with_provider(Arc::new(
+                rustls::crypto::aws_lc_rs::default_provider(),
+            ))
+            .with_safe_default_protocol_versions()
+            .expect("server protocol versions")
+            .with_no_client_auth()
+            .with_single_cert(vec![cert], key)
+            .expect("server config")
         }
 
         fn transport_credential_with_pin(pin: Vec<u8>, port: u16) -> Credential {

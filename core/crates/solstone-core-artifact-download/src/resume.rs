@@ -389,7 +389,7 @@ pub(super) fn download_verified_url_internal(
             IDLE_BOUND
         };
         ureq::Agent::with_parts(
-            ureq::config::Config::default(),
+            solstone_core_https::agent_config().build(),
             DefaultConnector::default().chain(IdleBound(bound)),
             ureq::unversioned::resolver::DefaultResolver::default(),
         )

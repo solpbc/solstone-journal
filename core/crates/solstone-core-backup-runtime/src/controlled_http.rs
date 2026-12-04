@@ -435,7 +435,7 @@ fn execute_with_policy(
         return Err(HttpError::Timeout);
     }
     let resolver_env_present = RESOLVER_ENV.map(|name| std::env::var_os(name).is_some());
-    let mut builder = ureq::config::Config::builder()
+    let mut builder = solstone_core_https::agent_config()
         .http_status_as_error(false)
         .max_idle_connections(0)
         .max_idle_connections_per_host(0)

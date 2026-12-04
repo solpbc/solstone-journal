@@ -9,6 +9,9 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+full-tests = []
+
 [dependencies]
 html2text.workspace = true
 html5ever.workspace = true
