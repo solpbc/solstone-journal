@@ -538,6 +538,7 @@ fn stream_content_description(
             "import.evernote" => return "an imported note from Evernote".to_owned(),
             "import.apple_notes" => return "an imported note from Apple Notes".to_owned(),
             "import.day_one" => return "an imported entry from Day One".to_owned(),
+            "import.daylio" => return "an imported entry from Daylio".to_owned(),
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
             "import.kindle" => return "imported Kindle reading highlights".to_owned(),

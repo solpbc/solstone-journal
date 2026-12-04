@@ -1,0 +1,17 @@
+{
+  "description": "Label for Daylio review page selection.",
+  "context": "Journal window, Daylio import. Label for page selection input.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f24aa4723c77e6eada243a198a21ca0639ebf6d1855e4be37021d61421907cb4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

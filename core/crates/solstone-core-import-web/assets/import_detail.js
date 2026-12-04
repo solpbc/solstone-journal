@@ -507,7 +507,11 @@
       ? `<p class="import-leads-notice" data-photo-date-source="upload_fallback">${escapeHtml(strings.photo_fallback_notice)}</p>`
       : '';
 
-    return `<section class="import-leads-card"><h2>${escapeHtml(strings.leads_title)}</h2><div class="import-leads-facts">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join('')}</div>${untimed}${photoFallback}${links}</section>`;
+    const receipt = derived.code === 'success' && typeof data?.finish === 'string' && data.finish.trim()
+      ? `<p class="import-leads-notice">${escapeHtml(data.finish)}</p>`
+      : '';
+
+    return `<section class="import-leads-card"><h2>${escapeHtml(strings.leads_title)}</h2><div class="import-leads-facts">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join('')}</div>${receipt}${untimed}${photoFallback}${links}</section>`;
   }
 
   function photoDateSource(importJson) {

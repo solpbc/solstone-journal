@@ -1,0 +1,2840 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+use solstone_core_import::RegistrySource;
+use solstone_core_import_sources::{NullDocumentModelClient, NullPdfWorker, NullWireClient};
+use tempfile::TempDir;
+
+use super::{IndexScan, SourceSeams, run_with_seams};
+use crate::cli_argv::{ImportFacet, RegistryDispatch};
+use crate::daylio_entries::{DaylioCrashSeam, load_daylio_ledger, set_daylio_crash_seam};
+
+fn test_journal() -> TempDir {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::create_dir_all(root.join("imports")).unwrap();
+    fs::create_dir_all(root.join("chronicle")).unwrap();
+    fs::write(root.join("config/journal.json"), r#"{"timezone":"UTC"}"#).unwrap();
+    dir
+}
+
+fn null_seams(journal: &Path) -> (IndexScan, SourceSeams<'static>) {
+    let scan = IndexScan {
+        journal: journal.to_path_buf(),
+    };
+    let pdf: &'static NullPdfWorker = Box::leak(Box::new(NullPdfWorker));
+    let model: &'static NullDocumentModelClient = Box::leak(Box::new(NullDocumentModelClient));
+    let image: &'static NullWireClient = Box::leak(Box::new(NullWireClient));
+    let reindex: &'static IndexScan = Box::leak(Box::new(IndexScan {
+        journal: journal.to_path_buf(),
+    }));
+    let seams = SourceSeams {
+        pdf,
+        model,
+        image,
+        reindex,
+    };
+    (scan, seams)
+}
+
+const MODERN_CSV: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work | coding,Morning standup,Discussed import roadmap
+2026-04-07,April 7,Tuesday,12:00,great,lunch,Noon lunch,Met with team
+";
+
+const MODERN_CSV_EXTRA: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note,custom_metric
+2026-04-07,April 7,Tuesday,09:15,good,work | coding,Morning standup,Discussed import roadmap,42
+";
+
+const LEGACY_CSV: &str = "\
+year,date,weekday,time,mood,activities,note
+2026,April 7,Tuesday,09:15,good,work | coding,Discussed import roadmap
+";
+
+const TWO_SAME_WINDOW_CSV: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,Morning Note,First note
+2026-04-07,April 7,Tuesday,09:18,rad,coding,Second Note,Second note
+";
+
+#[test]
+fn daylio_claims_ordered_sweep_and_near_miss_preserved() {
+    let journal = test_journal();
+    let p_mod = journal.path().join("modern.csv");
+    let p_extra = journal.path().join("extra.csv");
+    let p_leg = journal.path().join("legacy.csv");
+    let p_strava = journal.path().join("activities.csv");
+    let p_generic = journal.path().join("other.csv");
+
+    fs::write(&p_mod, MODERN_CSV).unwrap();
+    fs::write(&p_extra, MODERN_CSV_EXTRA).unwrap();
+    fs::write(&p_leg, LEGACY_CSV).unwrap();
+    fs::write(
+        &p_strava,
+        "Activity ID,Activity Date,Activity Name,Activity Type\n1,2026-04-07,Run,Run\n",
+    )
+    .unwrap();
+    fs::write(&p_generic, "foo,bar,baz\n1,2,3\n").unwrap();
+
+    // Ordered sweep claims
+    assert!(
+        solstone_core_import_sources::registry::claims(RegistrySource::Daylio, &p_mod).unwrap()
+    );
+    assert!(
+        solstone_core_import_sources::registry::claims(RegistrySource::Daylio, &p_extra).unwrap()
+    );
+    assert!(
+        solstone_core_import_sources::registry::claims(RegistrySource::Daylio, &p_leg).unwrap()
+    );
+
+    // Near-miss files
+    assert!(
+        !solstone_core_import_sources::registry::claims(RegistrySource::Daylio, &p_strava).unwrap()
+    );
+    assert!(
+        !solstone_core_import_sources::registry::claims(RegistrySource::Daylio, &p_generic)
+            .unwrap()
+    );
+}
+
+#[test]
+fn daylio_explicit_source_non_match_fails_and_writes_nothing() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let non_daylio = journal.path().join("bad.csv");
+    fs::write(&non_daylio, "unrecognized,header\n1,2\n").unwrap();
+
+    let (run, selected) = run_with_seams(
+        RegistryDispatch {
+            media: non_daylio,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run.exit_code, 0);
+    assert!(selected.is_some());
+    // Chronicle and ledger remain untouched
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert!(ledger.occurrences.is_empty());
+}
+
+#[test]
+fn daylio_staging_and_preview_leave_no_chronicle_or_ledger() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+
+    let (preview_run, preview_id) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_run.exit_code, 0, "stderr={}", preview_run.stderr);
+    assert!(preview_id.is_none());
+
+    let size: serde_json::Value = serde_json::from_str(&preview_run.stdout).unwrap();
+    assert_eq!(size["schema"], "solstone.import.size.v1");
+    assert_eq!(size["entries"], 2);
+    assert_eq!(size["days"], 1);
+    assert_eq!(size["ready"], true);
+    assert_eq!(size["estimated_thoughts"], 2); // 2 changed 5-minute segments
+    assert!(size["plan_digest"].as_str().is_some());
+
+    // Chronicle and ledger must be completely untouched
+    let chronicle_entries: Vec<_> = fs::read_dir(journal.path().join("chronicle"))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert!(chronicle_entries.is_empty());
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert!(ledger.occurrences.is_empty());
+}
+
+#[test]
+fn daylio_full_publication_and_metadata() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, TWO_SAME_WINDOW_CSV).unwrap();
+
+    // 1. Dry run preview
+    let (preview_run, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_run.exit_code, 0);
+
+    // 2. Full publication run
+    let (run, selected) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run.exit_code, 0, "stderr={}", run.stderr);
+    let import_id = selected.expect("import id");
+
+    // Both occurrences are in 091500_300 segment
+    let seg_dir = journal
+        .path()
+        .join("chronicle/20260407/import.daylio/091500_300");
+    assert!(seg_dir.is_dir());
+
+    let note_path = seg_dir.join("note_transcript.md");
+    assert!(note_path.is_file());
+    let display_path = solstone_core_format::stored_markdown::display_receipt_path(&note_path);
+    assert!(display_path.is_file());
+    let kind_path = seg_dir.join(solstone_core_format::content::IMPORT_KIND_FILENAME);
+    assert!(kind_path.is_file());
+
+    let note_text = fs::read_to_string(&note_path).unwrap();
+    // Both clocks are present as distinct substrings
+    assert!(note_text.contains("09:15"));
+    assert!(note_text.contains("09:18"));
+
+    // Ledger has 2 occurrences
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger.occurrences.len(), 2);
+
+    // finish.txt present
+    let finish_path = journal
+        .path()
+        .join("imports")
+        .join(&import_id)
+        .join("finish.txt");
+    assert!(finish_path.is_file());
+}
+
+#[test]
+fn daylio_second_date_range_same_file_adds_only_delta() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    let multi_day_csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,Day 1,First
+2026-04-08,April 8,Wednesday,09:15,great,work,Day 2,Second
+";
+    fs::write(&media, multi_day_csv).unwrap();
+
+    // Import range 1: only day 1
+    let mut sel1 = BTreeMap::new();
+    sel1.insert("from".to_owned(), "2026-04-07".to_owned());
+    sel1.insert("through".to_owned(), "2026-04-07".to_owned());
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel1,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0);
+    assert_eq!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .len(),
+        1
+    );
+
+    // Import range 2: only day 2
+    let mut sel2 = BTreeMap::new();
+    sel2.insert("from".to_owned(), "2026-04-08".to_owned());
+    sel2.insert("through".to_owned(), "2026-04-08".to_owned());
+    let (run2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260408_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel2,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run2.exit_code, 0);
+    assert_eq!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn daylio_crash_recovery_after_transcripts_and_after_ledger() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+
+    // 1. Crash after transcripts before ledger
+    set_daylio_crash_seam(Some(DaylioCrashSeam::AfterTranscriptsBeforeLedger));
+    let (run_fail, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run_fail.exit_code, 0);
+    set_daylio_crash_seam(None);
+
+    // Retry the attempt: completes without duplicating notes
+    let (run_retry, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_retry.exit_code, 0);
+    assert_eq!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .len(),
+        2
+    );
+
+    // 2. Crash after ledger before receipt on a second import
+    let media2 = journal.path().join("daylio2.csv");
+    fs::write(
+        &media2,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-09,April 9,Thursday,09:15,good,work,Day 3,Third
+",
+    )
+    .unwrap();
+
+    set_daylio_crash_seam(Some(DaylioCrashSeam::AfterLedgerBeforeReceipt));
+    let (run_fail2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260409_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run_fail2.exit_code, 0);
+    set_daylio_crash_seam(None);
+
+    // Retry writes receipt using confirmed counts, multiplicity unchanged
+    let (run_retry2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260409_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_retry2.exit_code, 0);
+    assert_eq!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .len(),
+        3
+    );
+}
+
+#[test]
+fn daylio_trash_and_recompose_shared_segment() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // Import 1: occurrence in 20260407/091500_300
+    let media1 = journal.path().join("import1.csv");
+    fs::write(
+        &media1,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,First Occ,First body
+",
+    )
+    .unwrap();
+
+    let (run1, sel1) = run_with_seams(
+        RegistryDispatch {
+            media: media1,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0);
+    let id1 = sel1.unwrap();
+
+    // Import 2: occurrence in same window 20260407/091500_300
+    let media2 = journal.path().join("import2.csv");
+    fs::write(
+        &media2,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:18,rad,coding,Second Occ,Second body
+",
+    )
+    .unwrap();
+
+    let (run2, sel2) = run_with_seams(
+        RegistryDispatch {
+            media: media2,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run2.exit_code, 0);
+    let _id2 = sel2.unwrap();
+
+    let seg_dir = journal
+        .path()
+        .join("chronicle/20260407/import.daylio/091500_300");
+    assert!(seg_dir.is_dir());
+    let note_before = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
+    assert!(note_before.contains("First Occ"));
+    assert!(note_before.contains("Second Occ"));
+
+    // Move import 1 to trash
+    let imports = solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    );
+    // A confirmed publisher may still be writing this ledger. Neither removal
+    // path may detach part of its state until it releases the source lock.
+    let root = journal.path();
+    std::thread::scope(|scope| {
+        let (acquired, held) = std::sync::mpsc::channel();
+        let (release, released) = std::sync::mpsc::channel::<()>();
+        scope.spawn(move || {
+            let _source = crate::daylio_entries::daylio_lock(root).unwrap();
+            acquired.send(()).unwrap();
+            let _ = released.recv();
+        });
+        held.recv().unwrap();
+        let removal = imports.trash(
+            root,
+            &id1,
+            solstone_core_removals::Action::ImportDelete,
+            solstone_core_removals::Surface::Cli,
+        );
+        assert!(matches!(
+            removal,
+            Err(solstone_core_trash::TrashError::Held(_))
+        ));
+        let target = solstone_core_retention::Target {
+            day: "20260407".to_owned(),
+            stream: "import.daylio".to_owned(),
+            dir: "091500_300".to_owned(),
+        };
+        let unit = solstone_core_removals::Unit::Segment {
+            day: target.day.clone(),
+            stream: target.stream.clone(),
+            segment: target.dir.clone(),
+        };
+        let recordings = solstone_core_retention::recording_trash::Recordings::new(
+            &solstone_core_retention::NoIndex,
+            &solstone_core_retention::made_from::NothingMade,
+        );
+        let removal = recordings.trash(
+            root,
+            &target,
+            unit,
+            solstone_core_removals::Action::SegmentDelete,
+            solstone_core_removals::Surface::Cli,
+        );
+        assert!(matches!(
+            removal,
+            Err(solstone_core_trash::TrashError::Held(_))
+        ));
+        drop(release);
+    });
+    assert_eq!(
+        fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap(),
+        note_before
+    );
+    let item1 = imports
+        .trash(
+            journal.path(),
+            &id1,
+            solstone_core_removals::Action::ImportDelete,
+            solstone_core_removals::Surface::Cli,
+        )
+        .unwrap();
+
+    // Segment directory remains live because import 2 has an occurrence in it!
+    assert!(seg_dir.is_dir());
+    let note_after = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
+    assert!(!note_after.contains("First Occ"));
+    assert!(note_after.contains("Second Occ"));
+
+    // Restore import 1 from trash
+    solstone_core_trash::attach(
+        journal.path(),
+        &[&imports],
+        &item1.id,
+        solstone_core_removals::Action::Recover,
+        solstone_core_removals::Surface::Cli,
+    )
+    .unwrap();
+
+    // Recomposed note has both occurrences again
+    let note_restored = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
+    assert!(note_restored.contains("First Occ"));
+    assert!(note_restored.contains("Second Occ"));
+}
+
+#[test]
+fn daylio_same_minute_candidates_roundtrip_production_review_controls() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // Initial import: two occurrences at 09:15 with different notes
+    let media1 = journal.path().join("existing.csv");
+    fs::write(
+        &media1,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,Morning Standup,Discussed backend architecture
+2026-04-07,April 7,Tuesday,09:15,rad,design,Design Review,Approved frontend layout
+",
+    )
+    .unwrap();
+
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media1,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0);
+
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger.occurrences.len(), 2);
+    let id_a = ledger.occurrences[0].id.clone();
+    let id_b = ledger.occurrences[1].id.clone();
+
+    // Incoming file has a note at 09:15 that conflicts
+    let media2 = journal.path().join("incoming.csv");
+    fs::write(
+        &media2,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,great,coding,Sprint Update,Shipped compiler fix
+",
+    )
+    .unwrap();
+
+    // 1. Dry run preview without choices -> conflicts on row.1
+    let (preview_run, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_110000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_run.exit_code, 0);
+    let size: serde_json::Value = serde_json::from_str(&preview_run.stdout).unwrap();
+    assert_eq!(size["ready"], false); // blocked by unresolved conflict
+
+    let bulk_choices = size["bulk_choices"].as_array().expect("bulk_choices array");
+    let row_choice = bulk_choices
+        .iter()
+        .find(|c| c["key"] == "row.1")
+        .expect("row.1 choice");
+    let options = row_choice["options"].as_array().expect("options array");
+
+    let keep_a = options
+        .iter()
+        .find(|o| o["value"] == format!("keep:{id_a}"))
+        .expect("keep A");
+    let keep_b = options
+        .iter()
+        .find(|o| o["value"] == format!("keep:{id_b}"))
+        .expect("keep B");
+    let edit_a = options
+        .iter()
+        .find(|o| o["value"] == format!("edit:{id_a}"))
+        .expect("edit A");
+    let edit_b = options
+        .iter()
+        .find(|o| o["value"] == format!("edit:{id_b}"))
+        .expect("edit B");
+
+    // Option samples use target.prior, so labels differ!
+    assert_ne!(keep_a["label"], keep_b["label"]);
+    assert_ne!(edit_a["label"], edit_b["label"]);
+
+    // 2. Select edit:id_a
+    let mut sel_a = BTreeMap::new();
+    sel_a.insert("row.1".to_owned(), format!("edit:{id_a}"));
+
+    let (preview_a, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_110000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_a.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_a.exit_code, 0);
+    let size_a: serde_json::Value = serde_json::from_str(&preview_a.stdout).unwrap();
+    assert_eq!(size_a["ready"], true);
+    assert_eq!(size_a["entries"], 0); // 0 new, 1 edit
+    assert_eq!(size_a["recordings"], 1);
+
+    // 3. Publish with that selection: target A updated, target B untouched
+    let (run_publish, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_a,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_publish.exit_code, 0);
+
+    let next_ledger = load_daylio_ledger(journal.path()).unwrap();
+    let occ_a = next_ledger
+        .occurrences
+        .iter()
+        .find(|o| o.id == id_a)
+        .expect("occ A");
+    let occ_b = next_ledger
+        .occurrences
+        .iter()
+        .find(|o| o.id == id_b)
+        .expect("occ B");
+
+    assert_eq!(occ_a.edit_lineage.len(), 1);
+    assert_eq!(occ_b.edit_lineage.len(), 0);
+
+    let note_text = fs::read_to_string(
+        journal
+            .path()
+            .join("chronicle/20260407/import.daylio/091500_300/note_transcript.md"),
+    )
+    .unwrap();
+    assert!(note_text.contains("Shipped compiler fix"));
+}
+
+#[test]
+fn daylio_negative_cases_and_refusals() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+
+    // 1. Invalid target choice returns selection error and writes nothing
+    let mut bad_sel = BTreeMap::new();
+    bad_sel.insert("row.1".to_owned(), "edit:nonexistent_id".to_owned());
+    let (bad_run, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: bad_sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(bad_run.exit_code, 0);
+    assert!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .is_empty()
+    );
+
+    // 2. Omit row.1: row.1 is not published
+    let mut omit_sel = BTreeMap::new();
+    omit_sel.insert("row.1".to_owned(), "omit".to_owned());
+    let (omit_run, _sel_id) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: omit_sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(omit_run.exit_code, 0);
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger.occurrences.len(), 1); // only row 2 was published
+
+    // 3. Stale token / window hash mismatch writes nothing
+    let bound_id = "20260410_120000";
+    let import_dir = journal.path().join("imports").join(bound_id);
+    fs::create_dir_all(&import_dir).unwrap();
+    let staged_media = import_dir.join("stale.csv");
+    fs::write(
+        &staged_media,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-10,April 10,Friday,09:15,good,work,Unique Standup,Different note
+",
+    )
+    .unwrap();
+
+    let digest = solstone_core_import::snapshot::fingerprint(&staged_media).unwrap();
+    let mut meta = serde_json::Map::new();
+    meta.insert("import_id".into(), serde_json::json!(bound_id));
+    meta.insert("source_hint".into(), serde_json::json!("daylio"));
+    meta.insert("confirmation_required".into(), serde_json::json!(true));
+    meta.insert(
+        "preview".into(),
+        serde_json::json!({
+            "token": "valid_token_123",
+            "relative": "stale.csv",
+            "digest": digest,
+            "size": {
+                "plan_digest": "stale_digest_1234567890abcdef"
+            }
+        }),
+    );
+    solstone_core_import::write_import_metadata(journal.path(), bound_id, &meta).unwrap();
+
+    let (stale_run, _) = run_with_seams(
+        RegistryDispatch {
+            media: staged_media,
+            source: RegistrySource::Daylio,
+            timestamp: bound_id.to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(stale_run.exit_code, 0);
+    assert!(
+        stale_run.stderr.contains("Review the import again")
+            || stale_run.stdout.contains("Review the import again")
+    );
+}
+
+#[test]
+fn daylio_keep_original_variations() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("external_daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+
+    // 1. External path remains after import
+    let (run1, sel1) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0);
+    assert!(media.exists(), "external media file must remain");
+
+    // 2. Unchecked keep in staged import removes staged file
+    let id1 = sel1.unwrap();
+    let leaf = "uploaded.csv";
+    let staged_file = journal.path().join("imports").join(&id1).join(leaf);
+    fs::write(&staged_file, MODERN_CSV).unwrap();
+
+    let relative = format!("imports/{id1}/{leaf}");
+    let staged_canonical =
+        solstone_core_journal_io::resolve_journal_path(journal.path(), &relative).unwrap();
+    let source_hash = solstone_core_import::hash_source(&staged_file).unwrap();
+
+    let mut meta = solstone_core_import::read_import_metadata(journal.path(), &id1).unwrap();
+    meta.insert("originals_policy_v1".into(), serde_json::json!(true));
+    meta.insert("keep_original_at_import".into(), serde_json::json!(false));
+    meta.insert(
+        "source_hash".into(),
+        serde_json::json!(source_hash.as_str()),
+    );
+    meta.insert("staged_original_v1".into(), serde_json::json!(leaf));
+    meta.insert(
+        "file_path".into(),
+        serde_json::json!(staged_canonical.to_str().unwrap()),
+    );
+    solstone_core_import::write_import_metadata(journal.path(), &id1, &meta).unwrap();
+
+    let facts = solstone_core_import::get_attempt_facts(&meta).unwrap();
+    solstone_core_import::originals::discard_finished_upload(
+        journal.path(),
+        &id1,
+        &staged_canonical,
+        facts.generation,
+        false,
+    )
+    .unwrap();
+    assert!(!staged_file.exists());
+}
+
+#[test]
+fn daylio_receipt_counts_and_catalog_matching() {
+    use crate::daylio_entries::{DaylioConfirmedCounts, render_daylio_receipt};
+    let locale = "en-US";
+
+    // All-new
+    let c_new = DaylioConfirmedCounts {
+        added: 3,
+        edited: 0,
+        moved: 0,
+        skipped: 0,
+        days: 2,
+    };
+    let r_new = render_daylio_receipt(locale, &c_new, false);
+    assert!(r_new.contains("3 entries added."));
+    assert!(r_new.contains("2 days."));
+    assert!(!r_new.contains("updated"));
+
+    // Edit-only
+    let c_edit = DaylioConfirmedCounts {
+        added: 0,
+        edited: 2,
+        moved: 0,
+        skipped: 0,
+        days: 1,
+    };
+    let r_edit = render_daylio_receipt(locale, &c_edit, false);
+    assert!(r_edit.contains("2 entries updated."));
+    assert!(!r_edit.contains("added"));
+
+    // Moved
+    let c_moved = DaylioConfirmedCounts {
+        added: 1,
+        edited: 0,
+        moved: 1,
+        skipped: 0,
+        days: 1,
+    };
+    let r_moved = render_daylio_receipt(locale, &c_moved, false);
+    assert!(r_moved.contains("1 entry added."));
+    assert!(r_moved.contains("1 entry moved."));
+
+    // Nothing-new
+    let c_none = DaylioConfirmedCounts {
+        added: 0,
+        edited: 0,
+        moved: 0,
+        skipped: 0,
+        days: 0,
+    };
+    let r_none = render_daylio_receipt(locale, &c_none, false);
+    let unchanged_text =
+        solstone_core_window_catalog::text(locale, "journal.window.import.daylio.unchanged");
+    assert!(r_none.contains(&unchanged_text));
+
+    // Omission and kept original
+    let c_omit = DaylioConfirmedCounts {
+        added: 1,
+        edited: 0,
+        moved: 0,
+        skipped: 2,
+        days: 1,
+    };
+    let r_omit = render_daylio_receipt(locale, &c_omit, true);
+    assert!(r_omit.contains("1 entry added."));
+    assert!(r_omit.contains("2 entries left out."));
+    let kept_text = solstone_core_window_catalog::text(locale, "journal.window.import.daylio.kept");
+    assert!(r_omit.contains(&kept_text));
+}
+
+#[test]
+fn daylio_published_note_matches_planned_file() {
+    let journal = test_journal();
+    let dir_path = journal.path();
+    let (_scan, seams) = null_seams(dir_path);
+    let media = dir_path.join("daylio_spotcheck.csv");
+    let csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,Morning Standup,Discussed import roadmap
+2026-04-07,April 7,Tuesday,09:18,great,coding,Midday Coding,Implemented Daylio confirmed import
+2026-04-08,April 8,Wednesday,12:00,rad,lunch,Team Lunch,Celebrated launch
+";
+    fs::write(&media, csv).unwrap();
+
+    let (run, sel) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        dir_path,
+        &seams,
+    );
+    assert_eq!(run.exit_code, 0);
+    let import_id = sel.unwrap();
+
+    let seg1_dir = dir_path.join("chronicle/20260407/import.daylio/091500_300");
+    let note1_path = seg1_dir.join("note_transcript.md");
+    let display1_path = solstone_core_format::stored_markdown::display_receipt_path(&note1_path);
+    let finish_path = dir_path.join("imports").join(&import_id).join("finish.txt");
+    let ledger_path = dir_path.join("config/daylio-imports/entries");
+
+    assert!(note1_path.is_file());
+    assert!(display1_path.is_file());
+    assert!(finish_path.is_file());
+
+    let note_content = fs::read_to_string(&note1_path).unwrap();
+    assert!(note_content.contains("09:15"));
+    assert!(note_content.contains("09:18"));
+    assert!(note_content.contains("## Morning Standup · 09:15"));
+    assert!(note_content.contains("## Midday Coding · 09:18"));
+
+    let diary =
+        solstone_core_import_sources::daylio::read_diary(fs::File::open(&media).unwrap()).unwrap();
+    let empty_ledger = solstone_core_import_sources::daylio::Ledger {
+        version: 1,
+        occurrences: Vec::new(),
+    };
+    let plan = solstone_core_import_sources::daylio::plan(
+        &diary,
+        &solstone_core_import_sources::daylio::PlanRequest {
+            source_zone: &jiff::tz::TimeZone::UTC,
+            source_zone_name: "UTC",
+            journal_zone: &jiff::tz::TimeZone::UTC,
+            journal_zone_name: "UTC",
+            date_range: None,
+            records: None,
+            omit: Default::default(),
+            fold_choices: Default::default(),
+            choices: Vec::new(),
+            ledger: &empty_ledger,
+        },
+    )
+    .unwrap();
+    let planned_file = plan
+        .files
+        .iter()
+        .find(|f| f.day == "20260407" && f.segment == "091500_300")
+        .unwrap();
+    assert_eq!(note_content, planned_file.contents);
+
+    let ledger_files: Vec<_> = fs::read_dir(&ledger_path)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    assert_eq!(ledger_files.len(), 3);
+    assert_eq!(
+        fs::read_to_string(&finish_path).unwrap(),
+        "3 entries added. 2 days."
+    );
+}
+
+#[test]
+fn daylio_unknown_timezone_fails_preview_and_commit() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+
+    let mut bad_zone_sel = BTreeMap::new();
+    bad_zone_sel.insert("zone".to_owned(), "Mars/Olympus_Mons".to_owned());
+
+    let (preview_run, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: bad_zone_sel.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(preview_run.exit_code, 0);
+    assert!(
+        preview_run.stderr.contains("Mars/Olympus_Mons")
+            || preview_run.stdout.contains("Mars/Olympus_Mons")
+    );
+
+    let (run, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: bad_zone_sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run.exit_code, 0);
+    assert!(run.stderr.contains("Mars/Olympus_Mons") || run.stdout.contains("Mars/Olympus_Mons"));
+    assert!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .is_empty()
+    );
+}
+
+#[test]
+fn daylio_staged_time_selection_can_be_corrected_after_reopening() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let staged = journal.path().join("imports/20260407_120000");
+    fs::create_dir_all(&staged).unwrap();
+    let media = staged.join("daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+
+    let mut digests = Vec::new();
+    for fields in [
+        vec![("zone", "America/Denve")],
+        vec![("from", "2026-04-09"), ("through", "2026-04-03")],
+    ] {
+        let selection: BTreeMap<String, String> = fields
+            .iter()
+            .map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect();
+        let (preview, _) = run_with_seams(
+            RegistryDispatch {
+                media: media.clone(),
+                source: RegistrySource::Daylio,
+                timestamp: "20260407_120000".to_owned(),
+                dry_run: true,
+                json: true,
+                force: false,
+                owner_timestamp: None,
+                fallback_timestamp: None,
+                facet: ImportFacet::Unattended,
+                listed_moves_shown: None,
+                bulk_selection: selection,
+            },
+            journal.path(),
+            &seams,
+        );
+        assert_eq!(preview.exit_code, 0, "{}", preview.stderr);
+        let result: serde_json::Value = serde_json::from_str(&preview.stdout).unwrap();
+        assert_eq!(result["ready"], false);
+        assert!(result["estimated_thoughts"].is_null());
+        assert_eq!(result["schema"], "solstone.import.size.v1");
+        assert_eq!(result["entries"], 0);
+        assert_eq!(result["days"], 0);
+        assert_eq!(result["recordings"], 0);
+        assert_eq!(result["skipped"], 0);
+        let digest = result["plan_digest"].as_str().unwrap().to_owned();
+        assert_eq!(digest.len(), 64);
+        digests.push(digest);
+
+        let controls = result["bulk_choices"].as_array().unwrap();
+        for (key, value) in &fields {
+            assert!(
+                controls
+                    .iter()
+                    .any(|c| c["key"] == *key && c["selected"] == *value),
+                "control for {key} must have selected {value}"
+            );
+        }
+
+        let review_lines = result["review_lines"].as_array().unwrap();
+        assert!(!review_lines.is_empty());
+        if fields.iter().any(|(k, _)| *k == "zone") {
+            assert!(
+                review_lines
+                    .iter()
+                    .any(|v| v.as_str().is_some_and(|s| s.contains("America/Denve")))
+            );
+        }
+    }
+
+    assert_ne!(digests[0], digests[1], "the two digests must differ");
+    assert!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .is_empty()
+    );
+    let chronicle_entries: Vec<_> = fs::read_dir(journal.path().join("chronicle"))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert!(
+        chronicle_entries.is_empty(),
+        "no chronicle note may be created"
+    );
+
+    // Dry-run again with zone=America/Denver: exit 0 and ready true
+    let mut sel_valid = BTreeMap::new();
+    sel_valid.insert("zone".to_owned(), "America/Denver".to_owned());
+    let (preview_valid, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_valid,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_valid.exit_code, 0, "{}", preview_valid.stderr);
+    let result_valid: serde_json::Value = serde_json::from_str(&preview_valid.stdout).unwrap();
+    assert_eq!(result_valid["ready"], true);
+    assert!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .is_empty()
+    );
+    let chronicle_entries: Vec<_> = fs::read_dir(journal.path().join("chronicle"))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert!(
+        chronicle_entries.is_empty(),
+        "no chronicle note may be created"
+    );
+
+    // dry_run: false with zone=America/Denve on staged file: exit nonzero, ledger empty, no chronicle note
+    let mut sel_bad = BTreeMap::new();
+    sel_bad.insert("zone".to_owned(), "America/Denve".to_owned());
+    let (run_bad, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_bad,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run_bad.exit_code, 0);
+    assert!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .is_empty()
+    );
+    let chronicle_entries: Vec<_> = fs::read_dir(journal.path().join("chronicle"))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert!(
+        chronicle_entries.is_empty(),
+        "no chronicle note may be created"
+    );
+
+    // Unstaged dry-run with inverted range: exit nonzero
+    let unstaged_media = journal.path().join("daylio.csv");
+    fs::write(&unstaged_media, MODERN_CSV).unwrap();
+    let mut sel_unstaged = BTreeMap::new();
+    sel_unstaged.insert("from".to_owned(), "2026-04-09".to_owned());
+    sel_unstaged.insert("through".to_owned(), "2026-04-03".to_owned());
+    let (run_unstaged, _) = run_with_seams(
+        RegistryDispatch {
+            media: unstaged_media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_130000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_unstaged,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run_unstaged.exit_code, 0);
+}
+
+#[test]
+fn daylio_recovery_marker_partial_ledger_and_edit_only() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, TWO_SAME_WINDOW_CSV).unwrap();
+
+    // 1. Initial run with crash seam AfterTranscriptsBeforeLedger
+    set_daylio_crash_seam(Some(DaylioCrashSeam::AfterTranscriptsBeforeLedger));
+    let (run_crash, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run_crash.exit_code, 0);
+    set_daylio_crash_seam(None);
+
+    assert!(
+        crate::daylio_entries::load_daylio_operation_marker(journal.path())
+            .unwrap()
+            .is_some()
+    );
+
+    // Simulate partial ledger write: write only 1 of the 2 occurrences
+    let marker = crate::daylio_entries::load_daylio_operation_marker(journal.path())
+        .unwrap()
+        .unwrap();
+    assert_eq!(marker.stored_occurrences.len(), 2);
+    let stem0 =
+        crate::daylio_entries::occurrence_file_stem(&marker.stored_occurrences[0].occurrence.id)
+            .unwrap();
+    let entries_dir = journal
+        .path()
+        .join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+    fs::create_dir_all(&entries_dir).unwrap();
+    fs::write(
+        entries_dir.join(format!("{stem0}.json")),
+        serde_json::to_vec(&marker.stored_occurrences[0]).unwrap(),
+    )
+    .unwrap();
+
+    // Retry: reconcile finishes from marker
+    let (run_retry, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_retry.exit_code, 0);
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger.occurrences.len(), 2);
+    assert!(
+        crate::daylio_entries::load_daylio_operation_marker(journal.path())
+            .unwrap()
+            .is_none()
+    );
+
+    // 2. Edit-only run: occurrences keep prior import_id, crash after ledger before receipt
+    let edit_media = journal.path().join("edit.csv");
+    fs::write(
+        &edit_media,
+        "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,Morning Note,Updated First Note
+",
+    )
+    .unwrap();
+
+    let current_ledger = load_daylio_ledger(journal.path()).unwrap();
+    let target_id = current_ledger
+        .occurrences
+        .iter()
+        .find(|o| o.source_civil_minute == "09:15")
+        .unwrap()
+        .id
+        .clone();
+    let mut edit_sel = BTreeMap::new();
+    edit_sel.insert("row.1".to_owned(), format!("edit:{target_id}"));
+
+    set_daylio_crash_seam(Some(DaylioCrashSeam::AfterLedgerBeforeReceipt));
+    let (run_edit_crash, _) = run_with_seams(
+        RegistryDispatch {
+            media: edit_media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_130000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: edit_sel.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run_edit_crash.exit_code, 0);
+    set_daylio_crash_seam(None);
+
+    let intermediate_ledger = load_daylio_ledger(journal.path()).unwrap();
+    let edited_occ = intermediate_ledger
+        .occurrences
+        .iter()
+        .find(|o| o.id == target_id)
+        .unwrap();
+    assert_eq!(edited_occ.edit_lineage.len(), 1);
+
+    let (run_edit_retry, _) = run_with_seams(
+        RegistryDispatch {
+            media: edit_media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_130000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: edit_sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_edit_retry.exit_code, 0);
+    let final_ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(final_ledger.occurrences.len(), 2);
+
+    let finish_path = journal.path().join("imports/20260407_130000/finish.txt");
+    assert!(finish_path.is_file());
+    assert!(
+        fs::read_to_string(&finish_path)
+            .unwrap()
+            .contains("1 entry updated.")
+    );
+}
+
+#[test]
+fn daylio_unreadable_recovery_record_holds_a_later_import() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+    let marker = journal
+        .path()
+        .join(crate::daylio_entries::DAYLIO_OPERATION_REL);
+    fs::create_dir_all(marker.parent().unwrap()).unwrap();
+    fs::write(&marker, b"{").unwrap();
+    let media = journal.path().join("daylio.csv");
+    fs::write(&media, MODERN_CSV).unwrap();
+    let (run, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260407_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_ne!(run.exit_code, 0);
+    assert_eq!(fs::read(marker).unwrap(), b"{");
+    assert!(
+        load_daylio_ledger(journal.path())
+            .unwrap()
+            .occurrences
+            .is_empty()
+    );
+}
+
+#[test]
+fn daylio_missing_planned_occurrence_fails_verification() {
+    let journal = test_journal();
+    let (_scan, _seams) = null_seams(journal.path());
+
+    let marker = crate::daylio_entries::DaylioOperationMarker {
+        version: 1,
+        import_id: "20260407_120000".to_owned(),
+        plan_digest: "test_digest".to_owned(),
+        counts: crate::daylio_entries::DaylioConfirmedCounts {
+            added: 2,
+            edited: 0,
+            moved: 0,
+            skipped: 0,
+            days: 1,
+        },
+        stored_occurrences: vec![crate::daylio_entries::StoredOccurrence {
+            day: "20260407".to_owned(),
+            segment: "091500_300".to_owned(),
+            import_id: "20260407_120000".to_owned(),
+            occurrence: solstone_core_import_sources::daylio::Occurrence {
+                id: "missing_occ_1".to_owned(),
+                fingerprint: "fp1".to_owned(),
+                ordinal: 0,
+                source_civil_date: "2026-04-07".to_owned(),
+                source_civil_minute: "09:15".to_owned(),
+                display_date: "April 7, 2026".to_owned(),
+                display_weekday: "Tuesday".to_owned(),
+                display_clock: "09:15".to_owned(),
+                source_zone_name: "UTC".to_owned(),
+                fold_side: None,
+                journal_zone_name: "UTC".to_owned(),
+                journal_day: "20260407".to_owned(),
+                segment_key: "091500_300".to_owned(),
+                window_start_epoch: 0,
+                mood: "good".to_owned(),
+                activities: "work".to_owned(),
+                title: "Note 1".to_owned(),
+                body: "Body 1".to_owned(),
+                extras: Vec::new(),
+                edit_lineage: Vec::new(),
+            },
+        }],
+        planned_files: vec![crate::daylio_entries::DaylioPlannedFile {
+            day: "20260407".to_owned(),
+            segment: "091500_300".to_owned(),
+            contents: "note content".to_owned(),
+            display_receipt: None,
+        }],
+        touched_occurrence_ids: vec!["missing_occ_1".to_owned()],
+    };
+
+    let verify_res = crate::daylio_entries::verify_marker_on_disk(journal.path(), &marker);
+    assert!(verify_res.is_err());
+}
+
+#[test]
+fn test_daylio_unchanged_windows_reverse_order_preview_and_run() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // First import: three notes on two dates, plus one note on an unrelated third date
+    let csv1 = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-01,April 1,Wednesday,09:00,good,work,Note 1,Body 1
+2026-04-01,April 1,Wednesday,12:00,great,lunch,Note 2,Body 2
+2026-04-02,April 2,Thursday,10:00,rad,code,Note 3,Body 3
+2026-04-15,April 15,Wednesday,15:00,tired,sleep,Note 4,Body 4
+";
+    let media1 = journal.path().join("first.csv");
+    fs::write(&media1, csv1).unwrap();
+
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media1,
+            source: RegistrySource::Daylio,
+            timestamp: "20260415_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0, "first import failed: {}", run1.stderr);
+
+    let path_d1_1 = journal
+        .path()
+        .join("chronicle/20260401/import.daylio/090000_300/note_transcript.md");
+    let path_d1_2 = journal
+        .path()
+        .join("chronicle/20260401/import.daylio/120000_300/note_transcript.md");
+    let path_d2 = journal
+        .path()
+        .join("chronicle/20260402/import.daylio/100000_300/note_transcript.md");
+    let path_unrelated = journal
+        .path()
+        .join("chronicle/20260415/import.daylio/150000_300/note_transcript.md");
+
+    let bytes_d1_1 = fs::read(&path_d1_1).unwrap();
+    let bytes_d1_2 = fs::read(&path_d1_2).unwrap();
+    let bytes_d2 = fs::read(&path_d2).unwrap();
+    let bytes_unrelated = fs::read(&path_unrelated).unwrap();
+
+    // Second import: those three notes in reverse order, plus one note on a new date
+    let csv2 = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-02,April 2,Thursday,10:00,rad,code,Note 3,Body 3
+2026-04-01,April 1,Wednesday,12:00,great,lunch,Note 2,Body 2
+2026-04-01,April 1,Wednesday,09:00,good,work,Note 1,Body 1
+2026-04-20,April 20,Monday,11:00,happy,coffee,Note 5,Body 5
+";
+    let media2 = journal.path().join("second.csv");
+    fs::write(&media2, csv2).unwrap();
+
+    // Preview second import
+    let (preview2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260420_100000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview2.exit_code, 0, "preview failed: {}", preview2.stderr);
+    let preview_val: serde_json::Value = serde_json::from_str(&preview2.stdout).unwrap();
+    assert_eq!(preview_val["entries"], 1, "preview entries must be 1");
+    assert_eq!(preview_val["days"], 1, "preview days must be 1");
+
+    // Run second import
+    let (run2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2,
+            source: RegistrySource::Daylio,
+            timestamp: "20260420_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run2.exit_code, 0, "run 2 failed: {}", run2.stderr);
+
+    // Unrelated date's note_transcript.md bytes are unchanged
+    assert_eq!(fs::read(&path_unrelated).unwrap(), bytes_unrelated);
+
+    // The two old dates' transcripts are unchanged
+    assert_eq!(fs::read(&path_d1_1).unwrap(), bytes_d1_1);
+    assert_eq!(fs::read(&path_d1_2).unwrap(), bytes_d1_2);
+    assert_eq!(fs::read(&path_d2).unwrap(), bytes_d2);
+
+    // New date written
+    let path_new = journal
+        .path()
+        .join("chronicle/20260420/import.daylio/110000_300/note_transcript.md");
+    assert!(path_new.is_file());
+
+    // Import 2 manifest and content isolation
+    let manifest2_str =
+        fs::read_to_string(journal.path().join("imports/20260420_100000/manifest.json")).unwrap();
+    let manifest2: serde_json::Value = serde_json::from_str(&manifest2_str).unwrap();
+    assert_eq!(manifest2["entry_count"], 1);
+    assert_eq!(manifest2["days_affected"], serde_json::json!(["20260420"]));
+
+    let cm2_str = fs::read_to_string(
+        journal
+            .path()
+            .join("imports/20260420_100000/content_manifest.jsonl"),
+    )
+    .unwrap();
+    let cm2_lines: Vec<&str> = cm2_str.lines().filter(|s| !s.is_empty()).collect();
+    assert_eq!(cm2_lines.len(), 1);
+    let cm2_row: serde_json::Value = serde_json::from_str(cm2_lines[0]).unwrap();
+    assert_eq!(cm2_row["title"], "Note 5");
+    assert_eq!(cm2_row["date"], "20260420");
+}
+
+#[test]
+fn test_daylio_move_vacating_window_and_move_leaving_sibling() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // Window 1: two siblings in 100000_300
+    // Window 2: sole occurrence in 140000_300
+    let csv1 = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-01,April 1,Wednesday,10:00,good,work,Note A,Body A
+2026-04-01,April 1,Wednesday,10:00,great,play,Note B,Body B
+2026-04-02,April 2,Thursday,14:00,meh,rest,Note C,Body C
+";
+    let media1 = journal.path().join("first.csv");
+    fs::write(&media1, csv1).unwrap();
+
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media1,
+            source: RegistrySource::Daylio,
+            timestamp: "20260402_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0, "run 1 failed: {}", run1.stderr);
+
+    let path_w1 = journal
+        .path()
+        .join("chronicle/20260401/import.daylio/100000_300/note_transcript.md");
+    let path_w2 = journal
+        .path()
+        .join("chronicle/20260402/import.daylio/140000_300/note_transcript.md");
+    let display_w2 = solstone_core_format::stored_markdown::display_receipt_path(&path_w2);
+    assert!(path_w1.is_file());
+    assert!(path_w2.is_file());
+    assert!(display_w2.is_file());
+
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    let occ_a = ledger
+        .occurrences
+        .iter()
+        .find(|o| o.title == "Note A")
+        .unwrap()
+        .clone();
+    let occ_c = ledger
+        .occurrences
+        .iter()
+        .find(|o| o.title == "Note C")
+        .unwrap()
+        .clone();
+
+    // Move Note A to 14:00 (EDT: 10:00 local EDT = 14:00 UTC) leaving Note B in 100000_300
+    // Move Note C to 18:00 (EDT: 14:00 local EDT = 18:00 UTC) vacating 140000_300
+    let csv2 = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-01,April 1,Wednesday,10:00,good,work,Note A,Body A
+2026-04-02,April 2,Thursday,14:00,meh,rest,Note C,Body C
+";
+    let media2 = journal.path().join("second.csv");
+    fs::write(&media2, csv2).unwrap();
+
+    let mut sel = BTreeMap::new();
+    sel.insert("zone".to_owned(), "America/New_York".to_owned());
+    sel.insert("row.1".to_owned(), format!("replace:{}", occ_a.id));
+    sel.insert("row.2".to_owned(), format!("replace:{}", occ_c.id));
+
+    let (run2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media2,
+            source: RegistrySource::Daylio,
+            timestamp: "20260402_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run2.exit_code, 0, "run 2 failed: {}", run2.stderr);
+
+    // Vacated window 2 (140000_300) removed
+    assert!(!path_w2.exists(), "vacated transcript must be removed");
+    assert!(
+        !display_w2.exists(),
+        "vacated display receipt must be removed"
+    );
+
+    // Sibling window 1 (100000_300) rewritten once: has Note B, does NOT have Note A
+    let w1_text = fs::read_to_string(&path_w1).unwrap();
+    assert!(w1_text.contains("Note B"), "retained sibling must exist");
+    assert!(
+        !w1_text.contains("Note A"),
+        "moved note must not be in original window"
+    );
+
+    // New windows exist
+    let path_a_new = journal
+        .path()
+        .join("chronicle/20260401/import.daylio/080000_300/note_transcript.md");
+    let path_c_new = journal
+        .path()
+        .join("chronicle/20260402/import.daylio/120000_300/note_transcript.md");
+    assert!(path_a_new.is_file(), "new window for Note A must exist");
+    assert!(path_c_new.is_file(), "new window for Note C must exist");
+
+    // Content manifest lists ONLY the moved occurrences (Note A and Note C), NOT sibling Note B
+    let cm_str = fs::read_to_string(
+        journal
+            .path()
+            .join("imports/20260402_120000/content_manifest.jsonl"),
+    )
+    .unwrap();
+    let cm_rows: Vec<serde_json::Value> = cm_str
+        .lines()
+        .filter(|s| !s.is_empty())
+        .map(|s| serde_json::from_str(s).unwrap())
+        .collect();
+    assert_eq!(
+        cm_rows.len(),
+        2,
+        "content manifest must list only moved occurrences"
+    );
+    let titles: Vec<&str> = cm_rows
+        .iter()
+        .map(|r| r["title"].as_str().unwrap())
+        .collect();
+    assert!(titles.contains(&"Note A"));
+    assert!(titles.contains(&"Note C"));
+    assert!(
+        !titles.contains(&"Note B"),
+        "untouched sibling must not be in content manifest"
+    );
+}
+
+#[test]
+fn test_daylio_noop_replay_writes_nothing() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    let csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-01,April 1,Wednesday,09:00,good,work,Note 1,Body 1
+2026-04-02,April 2,Thursday,10:00,rad,code,Note 2,Body 2
+";
+    let media = journal.path().join("notes.csv");
+    fs::write(&media, csv).unwrap();
+
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260402_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0, "run 1 failed: {}", run1.stderr);
+
+    let path1 = journal
+        .path()
+        .join("chronicle/20260401/import.daylio/090000_300/note_transcript.md");
+    let path2 = journal
+        .path()
+        .join("chronicle/20260402/import.daylio/100000_300/note_transcript.md");
+    let display1 = solstone_core_format::stored_markdown::display_receipt_path(&path1);
+    let display2 = solstone_core_format::stored_markdown::display_receipt_path(&path2);
+
+    let bytes1 = fs::read(&path1).unwrap();
+    let bytes2 = fs::read(&path2).unwrap();
+    let disp1 = fs::read(&display1).unwrap();
+    let disp2 = fs::read(&display2).unwrap();
+
+    // Replay exact same CSV
+    let (replay, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260402_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(replay.exit_code, 0, "replay failed: {}", replay.stderr);
+
+    // Every existing transcript and display receipt is byte-identical
+    assert_eq!(fs::read(&path1).unwrap(), bytes1);
+    assert_eq!(fs::read(&path2).unwrap(), bytes2);
+    assert_eq!(fs::read(&display1).unwrap(), disp1);
+    assert_eq!(fs::read(&display2).unwrap(), disp2);
+
+    // Replay manifest files_created is empty
+    let manifest_str =
+        fs::read_to_string(journal.path().join("imports/20260402_110000/manifest.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest_str).unwrap();
+    assert_eq!(manifest["entry_count"], 0);
+    assert_eq!(manifest["files_created"].as_array().unwrap().len(), 0);
+}
+
+#[test]
+fn test_write_daylio_entries_sole_writer_creates_updates_and_deletes_obsolete() {
+    let journal = test_journal();
+    let entries_dir = journal
+        .path()
+        .join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+
+    let occ1 = solstone_core_import_sources::daylio::Occurrence {
+        id: "a1b2c3d4:0".to_owned(),
+        fingerprint: "a1b2c3d4".to_owned(),
+        ordinal: 0,
+        source_civil_date: "2026-04-01".to_owned(),
+        source_civil_minute: "10:00".to_owned(),
+        display_date: "April 1, 2026".to_owned(),
+        display_weekday: "Wednesday".to_owned(),
+        display_clock: "10:00".to_owned(),
+        source_zone_name: "UTC".to_owned(),
+        fold_side: None,
+        journal_zone_name: "UTC".to_owned(),
+        journal_day: "20260401".to_owned(),
+        segment_key: "100000_300".to_owned(),
+        window_start_epoch: 0,
+        mood: "good".to_owned(),
+        activities: "work".to_owned(),
+        title: "Note 1".to_owned(),
+        body: "Body 1".to_owned(),
+        extras: Vec::new(),
+        edit_lineage: Vec::new(),
+    };
+    let occ2 = solstone_core_import_sources::daylio::Occurrence {
+        id: "e5f6a7b8:0".to_owned(),
+        fingerprint: "e5f6a7b8".to_owned(),
+        ordinal: 0,
+        source_civil_date: "2026-04-02".to_owned(),
+        source_civil_minute: "12:00".to_owned(),
+        display_date: "April 2, 2026".to_owned(),
+        display_weekday: "Thursday".to_owned(),
+        display_clock: "12:00".to_owned(),
+        source_zone_name: "UTC".to_owned(),
+        fold_side: None,
+        journal_zone_name: "UTC".to_owned(),
+        journal_day: "20260402".to_owned(),
+        segment_key: "120000_300".to_owned(),
+        window_start_epoch: 0,
+        mood: "great".to_owned(),
+        activities: "play".to_owned(),
+        title: "Note 2".to_owned(),
+        body: "Body 2".to_owned(),
+        extras: Vec::new(),
+        edit_lineage: Vec::new(),
+    };
+
+    let stored1 = crate::daylio_entries::StoredOccurrence {
+        day: "20260401".to_owned(),
+        segment: "100000_300".to_owned(),
+        import_id: "imp1".to_owned(),
+        occurrence: occ1.clone(),
+    };
+    let stored2 = crate::daylio_entries::StoredOccurrence {
+        day: "20260402".to_owned(),
+        segment: "120000_300".to_owned(),
+        import_id: "imp1".to_owned(),
+        occurrence: occ2.clone(),
+    };
+
+    // First write: both entries
+    crate::daylio_entries::write_daylio_entries(
+        journal.path(),
+        &[stored1.clone(), stored2.clone()],
+    )
+    .unwrap();
+
+    let entry1_path = entries_dir.join("a1b2c3d4_0.json");
+    let entry2_path = entries_dir.join("e5f6a7b8_0.json");
+    assert!(entry1_path.is_file());
+    assert!(entry2_path.is_file());
+
+    // Plant operation.json in entries dir to ensure it is never deleted
+    let dummy_op = entries_dir.join("operation.json");
+    fs::write(&dummy_op, b"{}").unwrap();
+
+    // Second write: only stored1 remains (stored2 left ledger)
+    crate::daylio_entries::write_daylio_entries(journal.path(), &[stored1]).unwrap();
+
+    assert!(entry1_path.is_file());
+    assert!(!entry2_path.exists(), "obsolete entry must be deleted");
+    assert!(dummy_op.is_file(), "operation.json must never be deleted");
+}
+
+#[test]
+fn test_daylio_row_failure_argument_types_and_omission_ready() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // Thirteen modern data rows. The 12th has an empty time.
+    let mut csv = String::from("full_date,date,weekday,time,mood,activities,note_title,note\n");
+    for i in 1..=13 {
+        let time = if i == 12 { "" } else { "10:00" };
+        csv.push_str(&format!(
+            "2026-04-{:02},April {},Wednesday,{},good,work,Note {},Body {}\n",
+            i, i, time, i, i
+        ));
+    }
+
+    let media = journal.path().join("thirteen.csv");
+    fs::write(&media, &csv).unwrap();
+
+    // With no omit: dry-run does not panic, ready is false, review_lines has digits 12
+    let (preview, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260412_100000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: BTreeMap::new(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview.exit_code, 0, "dry-run failed: {}", preview.stderr);
+    let preview_val: serde_json::Value = serde_json::from_str(&preview.stdout).unwrap();
+    assert_eq!(preview_val["ready"], false);
+    let review_lines = preview_val["review_lines"].as_array().unwrap();
+    assert!(!review_lines.is_empty());
+    assert!(
+        review_lines
+            .iter()
+            .any(|l| l.as_str().unwrap().contains("12")),
+        "review_lines must contain digits 12: {review_lines:?}"
+    );
+
+    // Render the field-count, date, and gap messages directly with string record without panicking
+    let locale = solstone_core_cli_copy::cli_locale();
+    let rec_str = "12";
+    let _ = solstone_core_window_catalog::render(
+        locale,
+        "journal.window.import.daylio.row.fields",
+        &[(
+            "record",
+            solstone_core_window_catalog::Value::String(rec_str),
+        )],
+    );
+    let _ = solstone_core_window_catalog::render(
+        locale,
+        "journal.window.import.daylio.row.date",
+        &[(
+            "record",
+            solstone_core_window_catalog::Value::String(rec_str),
+        )],
+    );
+    let _ = solstone_core_window_catalog::render(
+        locale,
+        "journal.window.import.daylio.row.gap",
+        &[(
+            "record",
+            solstone_core_window_catalog::Value::String(rec_str),
+        )],
+    );
+
+    // With page 1 and row.12 omit, the plan is ready and that row is not published
+    let mut sel = BTreeMap::new();
+    sel.insert("page".to_owned(), "1".to_owned());
+    sel.insert("row.12".to_owned(), "omit".to_owned());
+
+    let (preview_omit, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260412_110000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_omit.exit_code, 0);
+    let preview_omit_val: serde_json::Value = serde_json::from_str(&preview_omit.stdout).unwrap();
+    assert_eq!(preview_omit_val["ready"], true);
+
+    // Page 0 bulk_choices does not have to list row.12
+    let (run_omit, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260412_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_omit.exit_code, 0);
+
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger.occurrences.len(), 12);
+    assert!(!ledger.occurrences.iter().any(|o| o.title == "Note 12"));
+}
+
+#[test]
+fn test_daylio_unplaced_fold_single_selector_and_planner_key() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // One row, 2026-11-01 01:23, zone America/Denver
+    let csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-11-01,Nov 1,Sun,01:23,good,work,Fold Note,Fold Body
+";
+    let media = journal.path().join("fold.csv");
+    fs::write(&media, csv).unwrap();
+
+    // Dry-run with absent fold choice
+    let mut sel = BTreeMap::new();
+    sel.insert("zone".to_owned(), "America/Denver".to_owned());
+
+    let (preview_absent, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20261101_100000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_absent.exit_code, 0);
+    let val_absent: serde_json::Value = serde_json::from_str(&preview_absent.stdout).unwrap();
+    assert_eq!(
+        val_absent["ready"], false,
+        "absent fold choice must not be ready"
+    );
+
+    // bulk_choices has one fold key, fold.2026-11-01T01:23, and no key containing #earlier or #later
+    let choices = val_absent["bulk_choices"].as_array().unwrap();
+    let fold_keys: Vec<&str> = choices
+        .iter()
+        .filter_map(|c| c["key"].as_str())
+        .filter(|k| k.starts_with("fold."))
+        .collect();
+    assert_eq!(
+        fold_keys,
+        vec!["fold.2026-11-01T01:23"],
+        "bulk_choices must have exactly one fold key"
+    );
+    let fold_choice = choices
+        .iter()
+        .find(|c| c["key"] == "fold.2026-11-01T01:23")
+        .expect("fold choice must exist");
+    let locale = solstone_core_cli_copy::cli_locale();
+    let expected_fold_label = solstone_core_window_catalog::render(
+        locale,
+        "journal.window.import.daylio.fold.ask",
+        &[(
+            "when",
+            solstone_core_window_catalog::Value::String("2026-11-01 01:23"),
+        )],
+    );
+    assert_eq!(fold_choice["label"], expected_fold_label);
+    assert!(
+        !choices
+            .iter()
+            .any(|c| c["key"].as_str().unwrap().contains('#')),
+        "no key may contain #earlier or #later: {choices:?}"
+    );
+
+    // Dry-run with unset
+    let mut sel_unset = sel.clone();
+    sel_unset.insert("fold.2026-11-01T01:23".to_owned(), "unset".to_owned());
+    let (preview_unset, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20261101_100001".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_unset,
+        },
+        journal.path(),
+        &seams,
+    );
+    let val_unset: serde_json::Value = serde_json::from_str(&preview_unset.stdout).unwrap();
+    assert_eq!(
+        val_unset["ready"], false,
+        "unset fold choice must not be ready"
+    );
+
+    // Dry-run with earlier
+    let mut sel_earlier = sel.clone();
+    sel_earlier.insert("fold.2026-11-01T01:23".to_owned(), "earlier".to_owned());
+    let (preview_earlier, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20261101_100002".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_earlier,
+        },
+        journal.path(),
+        &seams,
+    );
+    let val_earlier: serde_json::Value = serde_json::from_str(&preview_earlier.stdout).unwrap();
+    assert_eq!(
+        val_earlier["ready"], true,
+        "earlier fold choice must be ready"
+    );
+    let digest_earlier = val_earlier["plan_digest"].as_str().unwrap().to_owned();
+
+    // Dry-run with later
+    let mut sel_later = sel.clone();
+    sel_later.insert("fold.2026-11-01T01:23".to_owned(), "later".to_owned());
+    let (preview_later, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20261101_100003".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_later,
+        },
+        journal.path(),
+        &seams,
+    );
+    let val_later: serde_json::Value = serde_json::from_str(&preview_later.stdout).unwrap();
+    assert_eq!(val_later["ready"], true, "later fold choice must be ready");
+    let digest_later = val_later["plan_digest"].as_str().unwrap().to_owned();
+
+    assert_ne!(
+        digest_earlier, digest_later,
+        "plan_digest values for earlier and later must differ"
+    );
+}
+
+#[test]
+fn test_daylio_exact_match_zone_shift_offers_move_and_plans_replace() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    // Configure journal zone America/Denver
+    fs::write(
+        journal.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+
+    // First import: 2026-06-17 00:11 America/Denver lands on 20260617
+    let csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-06-17,June 17,Wednesday,00:11,good,work,Denver Note,Body
+";
+    let media = journal.path().join("row.csv");
+    fs::write(&media, csv).unwrap();
+
+    let mut sel1 = BTreeMap::new();
+    sel1.insert("zone".to_owned(), "America/Denver".to_owned());
+
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel1,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0, "first import failed: {}", run1.stderr);
+
+    let path_june17 = journal
+        .path()
+        .join("chronicle/20260617/import.daylio/001100_300/note_transcript.md");
+    assert!(path_june17.is_file(), "June 17 transcript must exist");
+    let june17_bytes = fs::read(&path_june17).unwrap();
+
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    let occ = &ledger.occurrences[0];
+    assert_eq!(occ.journal_day, "20260617");
+    let occ_id = occ.id.clone();
+
+    // Second dry-run of that same row with zone Asia/Tokyo offers the select, defaults to keep,
+    // and with no replace choice reports 0 entries and 0 recordings and leaves the June 17 note bytes unchanged
+    let mut sel2 = BTreeMap::new();
+    sel2.insert("zone".to_owned(), "Asia/Tokyo".to_owned());
+
+    let (preview2, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_110000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel2.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(
+        preview2.exit_code, 0,
+        "second dry-run failed: {}",
+        preview2.stderr
+    );
+    let val2: serde_json::Value = serde_json::from_str(&preview2.stdout).unwrap();
+
+    // Offers the select and defaults to keep
+    let choices = val2["bulk_choices"].as_array().unwrap();
+    let row_choice = choices
+        .iter()
+        .find(|c| c["key"] == "row.1")
+        .expect("row.1 choice must exist");
+    assert_eq!(row_choice["type"], "select");
+    assert_eq!(row_choice["selected"], format!("keep:{occ_id}"));
+    let opts = row_choice["options"].as_array().unwrap();
+    assert!(opts.iter().any(|o| o["value"] == format!("keep:{occ_id}")));
+    assert!(
+        opts.iter()
+            .any(|o| o["value"] == format!("replace:{occ_id}"))
+    );
+    let locale = solstone_core_cli_copy::cli_locale();
+    let expected_keep_label = solstone_core_window_catalog::render(
+        locale,
+        "journal.window.import.daylio.choice.keep.on",
+        &[(
+            "when",
+            solstone_core_window_catalog::Value::String("2026-06-17 00:11"),
+        )],
+    );
+    let expected_move_label = solstone_core_window_catalog::render(
+        locale,
+        "journal.window.import.daylio.choice.move.to",
+        &[(
+            "when",
+            solstone_core_window_catalog::Value::String("2026-06-16 09:11"),
+        )],
+    );
+    assert_eq!(row_choice["label"], "Denver Note");
+    assert!(opts.iter().any(|o| o["label"] == expected_keep_label));
+    assert!(opts.iter().any(|o| o["label"] == expected_move_label));
+    assert!(opts.iter().any(|o| {
+        o["label"]
+            .as_str()
+            .is_some_and(|l| l.contains("2026-06-17"))
+    }));
+    assert!(opts.iter().any(|o| {
+        o["label"]
+            .as_str()
+            .is_some_and(|l| l.contains("2026-06-16"))
+    }));
+    assert!(!opts.iter().any(|o| {
+        o["label"]
+            .as_str()
+            .is_some_and(|l| l.contains("20260617") || l.contains("20260616"))
+    }));
+
+    // With no replace choice (default keep): reports 0 entries and 0 recordings
+    assert_eq!(val2["entries"], 0);
+    assert_eq!(val2["recordings"], 0);
+
+    // Run with no replace choice: leaves June 17 note bytes unchanged
+    let (run_keep, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel2.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_keep.exit_code, 0);
+    assert_eq!(
+        fs::read(&path_june17).unwrap(),
+        june17_bytes,
+        "June 17 note bytes must be unchanged"
+    );
+
+    // Choosing replace plans 20260616
+    let mut sel_replace = sel2;
+    sel_replace.insert("row.1".to_owned(), format!("replace:{occ_id}"));
+
+    let (preview_replace, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_120000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_replace.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview_replace.exit_code, 0);
+    let val_replace: serde_json::Value = serde_json::from_str(&preview_replace.stdout).unwrap();
+    assert_eq!(val_replace["ready"], true);
+
+    let (run_replace, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_120000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel_replace,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run_replace.exit_code, 0);
+
+    let path_june16 = journal
+        .path()
+        .join("chronicle/20260616/import.daylio/091100_300/note_transcript.md");
+    assert!(
+        path_june16.is_file(),
+        "June 16 transcript must be created upon replace"
+    );
+    assert!(
+        !path_june17.exists(),
+        "vacated June 17 transcript must be removed"
+    );
+
+    let ledger2 = load_daylio_ledger(journal.path()).unwrap();
+    let occ2 = &ledger2.occurrences[0];
+    assert_eq!(occ2.source_zone_name, "Asia/Tokyo");
+    assert_eq!(occ2.journal_zone_name, "America/Denver");
+    assert_eq!(occ2.journal_day, "20260616");
+    assert_eq!(occ2.fold_side, None);
+}
+
+#[test]
+fn test_daylio_explicit_replace_with_fold_choice_persists_zone_and_fold() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    fs::write(
+        journal.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+
+    let csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-11-01,Nov 1,Sun,01:23,good,work,Fold Note,Fold Body
+";
+    let media = journal.path().join("row.csv");
+    fs::write(&media, csv).unwrap();
+
+    let mut sel1 = BTreeMap::new();
+    sel1.insert("zone".to_owned(), "America/Denver".to_owned());
+    sel1.insert("fold.2026-11-01T01:23".to_owned(), "earlier".to_owned());
+
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20261101_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel1,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0, "first import failed: {}", run1.stderr);
+
+    let ledger1 = load_daylio_ledger(journal.path()).unwrap();
+    let occ1 = &ledger1.occurrences[0];
+    assert_eq!(occ1.fold_side, Some("Earlier".to_owned()));
+    let occ_id = occ1.id.clone();
+
+    let mut sel2 = BTreeMap::new();
+    sel2.insert("zone".to_owned(), "America/Denver".to_owned());
+    sel2.insert("fold.2026-11-01T01:23".to_owned(), "later".to_owned());
+    sel2.insert("row.1".to_owned(), format!("replace:{occ_id}"));
+
+    let (run2, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20261101_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel2,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run2.exit_code, 0, "second import failed: {}", run2.stderr);
+
+    let ledger2 = load_daylio_ledger(journal.path()).unwrap();
+    let occ2 = &ledger2.occurrences[0];
+    assert_eq!(occ2.fold_side, Some("Later".to_owned()));
+    assert_eq!(occ2.source_zone_name, "America/Denver");
+    assert_eq!(occ2.journal_zone_name, "America/Denver");
+
+    let note_path = journal.path().join(format!(
+        "chronicle/{}/import.daylio/{}/note_transcript.md",
+        occ2.journal_day, occ2.segment_key
+    ));
+    assert!(note_path.is_file(), "note path must exist");
+}
+
+#[test]
+fn test_daylio_unchanged_shared_window_offers_no_relocation_control() {
+    let journal = test_journal();
+    let (_scan, seams) = null_seams(journal.path());
+
+    fs::write(
+        journal.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+
+    let csv = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-06-17,June 17,Wednesday,00:11,good,work,Title A,Body A
+2026-06-17,June 17,Wednesday,00:13,good,work,Title B,Body B
+";
+    let media = journal.path().join("shared.csv");
+    fs::write(&media, csv).unwrap();
+
+    let mut sel = BTreeMap::new();
+    sel.insert("zone".to_owned(), "America/Denver".to_owned());
+
+    // Import with source zone America/Denver
+    let (run1, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_100000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run1.exit_code, 0, "first import failed: {}", run1.stderr);
+
+    // Both notes are in 001100_300
+    let note_path = journal
+        .path()
+        .join("chronicle/20260617/import.daylio/001100_300/note_transcript.md");
+    assert!(note_path.is_file(), "combined note must exist");
+    let initial_bytes = fs::read(&note_path).unwrap();
+    let initial_text = String::from_utf8_lossy(&initial_bytes);
+    assert!(initial_text.contains("Title A"));
+    assert!(initial_text.contains("Title B"));
+
+    let ledger = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger.occurrences.len(), 2);
+
+    // Dry-run the same bytes and the same zone
+    let (preview, _) = run_with_seams(
+        RegistryDispatch {
+            media: media.clone(),
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_110000".to_owned(),
+            dry_run: true,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel.clone(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(preview.exit_code, 0, "preview failed: {}", preview.stderr);
+    let val_preview: serde_json::Value = serde_json::from_str(&preview.stdout).unwrap();
+
+    // Assert entries is 0 and recordings is 0
+    assert_eq!(val_preview["entries"], 0);
+    assert_eq!(val_preview["recordings"], 0);
+
+    // Assert there is no bulk_choices select whose option values are keep: / replace:
+    let choices = val_preview["bulk_choices"].as_array().unwrap();
+    let has_relocation = choices.iter().any(|c| {
+        c["options"].as_array().is_some_and(|opts| {
+            opts.iter().any(|o| {
+                o["value"]
+                    .as_str()
+                    .is_some_and(|v| v.starts_with("keep:") || v.starts_with("replace:"))
+            })
+        })
+    });
+    assert!(
+        !has_relocation,
+        "must not offer keep/replace select on unchanged shared window"
+    );
+
+    // Apply that replay and assert the note bytes are unchanged
+    let (run_replay, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: "20260617_110000".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: sel,
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(
+        run_replay.exit_code, 0,
+        "replay failed: {}",
+        run_replay.stderr
+    );
+    assert_eq!(
+        fs::read(&note_path).unwrap(),
+        initial_bytes,
+        "note bytes must be unchanged after replay"
+    );
+
+    // Ledger still has two occurrences
+    let ledger_after = load_daylio_ledger(journal.path()).unwrap();
+    assert_eq!(ledger_after.occurrences.len(), 2);
+}
+
+#[test]
+fn test_load_daylio_ledger_absent_and_unreadable() {
+    let journal = test_journal();
+    let root = journal.path();
+
+    // 1. An absent entries directory is Ok and empty
+    let entries_path = root.join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+    assert!(!entries_path.exists());
+    let ledger_absent = crate::daylio_entries::load_daylio_ledger(root).unwrap();
+    assert!(ledger_absent.occurrences.is_empty());
+
+    // 2. A file at config/daylio-imports/entries (not a directory) is Err, not an empty ledger
+    fs::create_dir_all(entries_path.parent().unwrap()).unwrap();
+    fs::write(&entries_path, b"not a directory").unwrap();
+    assert!(crate::daylio_entries::load_daylio_ledger(root).is_err());
+    fs::remove_file(&entries_path).unwrap();
+
+    // 3. A directory owned by the test and mode 0o000 is Err; restore mode before temp dir drops
+    fs::create_dir_all(&entries_path).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&entries_path, fs::Permissions::from_mode(0o000)).unwrap();
+        let res = crate::daylio_entries::load_daylio_ledger(root);
+        fs::set_permissions(&entries_path, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(res.is_err());
+    }
+
+    // 4. A json file that is not valid JSON is Err
+    fs::write(entries_path.join("bad.json"), b"{").unwrap();
+    assert!(crate::daylio_entries::load_daylio_ledger(root).is_err());
+}

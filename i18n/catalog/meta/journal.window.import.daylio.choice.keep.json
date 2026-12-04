@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to keep existing entry.",
+  "context": "Journal window, Daylio import. Review choice option to keep existing entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sample",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ce43550c8d726d5b58483267faa1c3703ee6db9d0e69cb924a56c4901cb8a482",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

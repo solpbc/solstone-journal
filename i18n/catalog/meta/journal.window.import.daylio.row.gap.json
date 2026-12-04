@@ -1,0 +1,22 @@
+{
+  "description": "Daylio row failure for daylight saving gap.",
+  "context": "Journal window, Daylio import. Row failure notice for daylight-saving gap.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "record",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f0d2f027d747d666faccec4dedd44073f707efef4db30d085fec066041f5a357",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

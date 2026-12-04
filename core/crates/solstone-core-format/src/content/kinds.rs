@@ -516,6 +516,7 @@ impl DashboardImportItem {
             ("import.evernote", Kind::Notes, _) => "evernote",
             ("import.apple_notes", Kind::Notes, _) => "apple_notes",
             ("import.day_one", Kind::Notes, _) => "day_one",
+            ("import.daylio", Kind::Notes, _) => "daylio",
             ("import.apple_journal", Kind::Notes, _) => "apple_journal",
             // The document importer writes this row for PDF imports.
             ("import.document", Kind::Documents, _) => "pdf",
@@ -622,9 +623,8 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
     use AdmittedCategory as C;
     Some(match manifest["source_type"].as_str()? {
         "apple_health" | "oura" | "garmin" | "strava" => C::Body,
-        "obsidian" | "evernote" | "apple_notes" | "apple_journal" | "day_one" | "kindle" => {
-            C::Notes
-        }
+        "obsidian" | "evernote" | "apple_notes" | "apple_journal" | "day_one" | "daylio"
+        | "kindle" => C::Notes,
         "document" => C::Documents,
         "ics" => C::Calendar,
         "image" => C::Photos,

@@ -1,0 +1,26 @@
+{
+  "description": "Count of skipped Daylio entries in finish receipt.",
+  "context": "Journal window, Daylio import. Count of skipped entries in finish receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "ab57e3af915ede015c3fc46de1018fedf55876f4e4b053320a2ec456d2f24185",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

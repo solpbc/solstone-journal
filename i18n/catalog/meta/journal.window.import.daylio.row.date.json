@@ -1,0 +1,22 @@
+{
+  "description": "Daylio row failure for invalid date.",
+  "context": "Journal window, Daylio import. Row failure notice for invalid date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "record",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "eadea7109f93a965569ba513505fdc61b0bcaec2bef0835c11d12cf7b5f4b7ad",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

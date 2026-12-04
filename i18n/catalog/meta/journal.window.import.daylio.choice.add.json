@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to add as distinct entry.",
+  "context": "Journal window, Daylio import. Review choice option to add as distinct entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sample",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2b8ce2a25e24e38018d1dbbd00018f8a15b1d160ae3e843ed8790a7788d219f5",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

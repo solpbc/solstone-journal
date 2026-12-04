@@ -173457,6 +173457,1180 @@
       "call_contract": {
         "arguments": [
           {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.added\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.added",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries added.",
+      "message_id": "journal.window.import.daylio.added",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.added\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.add\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.add",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "add ⁨sample⁩ as its own entry",
+      "message_id": "journal.window.import.daylio.choice.add",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.add\", [[\"sample\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.edit\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.edit",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "update ⁨sample⁩ with this Daylio entry",
+      "message_id": "journal.window.import.daylio.choice.edit",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.edit\", [[\"sample\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.include\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.include",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "bring in ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.include",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.include\", [[\"sample\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.keep\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.keep",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "keep the entry already in your journal for ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.keep",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.keep\", [[\"sample\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "when",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.keep.on\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.keep.on",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "when": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "keep this entry on ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.keep.on",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.keep.on\", [[\"when\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "when",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.move.to\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.move.to",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "when": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "move this entry to ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.move.to",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.move.to\", [[\"when\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.omit\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.omit",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "leave out ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.omit",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.omit\", [[\"sample\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.replace\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.replace",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "move ⁨sample⁩ to the time shown in this preview.",
+      "message_id": "journal.window.import.daylio.choice.replace",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.replace\", [[\"sample\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.conflict\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.conflict",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "those days changed. nothing was written.",
+      "message_id": "journal.window.import.daylio.conflict",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.conflict\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.days\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.days",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ days.",
+      "message_id": "journal.window.import.daylio.days",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.days\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.edited\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.edited",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries updated.",
+      "message_id": "journal.window.import.daylio.edited",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.edited\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "when",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.fold.ask\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.fold.ask",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "when": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ happened twice. which one did you mean?",
+      "message_id": "journal.window.import.daylio.fold.ask",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.fold.ask\", [[\"when\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.fold.earlier\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.fold.earlier",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the earlier one",
+      "message_id": "journal.window.import.daylio.fold.earlier",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.fold.earlier\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.fold.later\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.fold.later",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the later one",
+      "message_id": "journal.window.import.daylio.fold.later",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.fold.later\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.interrupted\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.interrupted",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the import stopped before it finished. the file is still here to try again.",
+      "message_id": "journal.window.import.daylio.interrupted",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.interrupted\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.kept\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.kept",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the original file stays in your journal.",
+      "message_id": "journal.window.import.daylio.kept",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.kept\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.moved\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.moved",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries moved.",
+      "message_id": "journal.window.import.daylio.moved",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.moved\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.page\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.page",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "page",
+      "message_id": "journal.window.import.daylio.page",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.page\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.add\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.add",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to add.",
+      "message_id": "journal.window.import.daylio.review.add",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.add\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.move\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.move",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to move.",
+      "message_id": "journal.window.import.daylio.review.move",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.move\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.omit\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.omit",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to leave out.",
+      "message_id": "journal.window.import.daylio.review.omit",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.omit\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.update\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.update",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to update.",
+      "message_id": "journal.window.import.daylio.review.update",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.update\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.date\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.date",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the date in entry ⁨sample⁩ couldn’t be read.",
+      "message_id": "journal.window.import.daylio.row.date",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.date\", [[\"record\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.fields\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.fields",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "entry ⁨sample⁩ has a different number of columns than the CSV header.",
+      "message_id": "journal.window.import.daylio.row.fields",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.fields\", [[\"record\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.gap\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.gap",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the clocks skipped the time in entry ⁨sample⁩ in the selected time zone.",
+      "message_id": "journal.window.import.daylio.row.gap",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.gap\", [[\"record\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.time\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.time",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the time in entry ⁨sample⁩ couldn’t be read.",
+      "message_id": "journal.window.import.daylio.row.time",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.time\", [[\"record\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.selection\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.selection",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "one of your import choices is no longer available. review your choices and try again.",
+      "message_id": "journal.window.import.daylio.selection",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.selection\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.skipped\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.skipped",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries left out.",
+      "message_id": "journal.window.import.daylio.skipped",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.skipped\", [[\"count\", 0]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.stale\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.stale",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "this preview no longer matches your journal. review the import again.",
+      "message_id": "journal.window.import.daylio.stale",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.stale\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.unchanged\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.unchanged",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "no new entries were added.",
+      "message_id": "journal.window.import.daylio.unchanged",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.unchanged\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.zone\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.zone",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "time zone",
+      "message_id": "journal.window.import.daylio.zone",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.zone\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "zone",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.zone.unknown\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.zone.unknown",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "zone": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the time zone ⁨sample⁩ isn’t recognized.",
+      "message_id": "journal.window.import.daylio.zone.unknown",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.zone.unknown\", [[\"zone\", \"sample\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
             "name": "quantity",
             "type": "cardinal",
             "value": 0
@@ -176544,6 +177718,126 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.day.one.review\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.export\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.export",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "in Daylio, open More, then Export Entries, and choose CSV.",
+      "message_id": "journal.window.import.guide.daylio.export",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.export\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.media\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.media",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "photos and voice memos stay in Daylio. the CSV includes your entries as text.",
+      "message_id": "journal.window.import.guide.daylio.media",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.media\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.share\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.share",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "share the file with the solstone app or choose it here.",
+      "message_id": "journal.window.import.guide.daylio.share",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.share\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.title\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "get your Daylio export",
+      "message_id": "journal.window.import.guide.daylio.title",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.title\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65",
       "target": "classic"
     },
     {
@@ -190278,6 +191572,96 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.import.source.day.one.upload.prompt\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.source.daylio.choose\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.source.daylio.choose",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "choose your Daylio CSV file",
+      "message_id": "journal.window.import.source.daylio.choose",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.source.daylio.choose\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.source.daylio.description\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.source.daylio.description",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "bring in the moods, activities and notes you saved in Daylio",
+      "message_id": "journal.window.import.source.daylio.description",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.source.daylio.description\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.source.daylio.name\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.source.daylio.name",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "Daylio",
+      "message_id": "journal.window.import.source.daylio.name",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.source.daylio.name\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65",
       "target": "classic"
     },
     {
@@ -570795,6 +572179,1180 @@
       "call_contract": {
         "arguments": [
           {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.added\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.added",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries added.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries added.",
+      "message_id": "journal.window.import.daylio.added",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.added\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.add\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.add",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "add ⁨sample⁩ as its own entry",
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "add ⁨sample⁩ as its own entry",
+      "message_id": "journal.window.import.daylio.choice.add",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.add\", &[(\"sample\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.edit\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.edit",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "update ⁨sample⁩ with this Daylio entry",
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "update ⁨sample⁩ with this Daylio entry",
+      "message_id": "journal.window.import.daylio.choice.edit",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.edit\", &[(\"sample\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.include\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.include",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "bring in ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "bring in ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.include",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.include\", &[(\"sample\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.keep\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.keep",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "keep the entry already in your journal for ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "keep the entry already in your journal for ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.keep",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.keep\", &[(\"sample\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "when",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.keep.on\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.keep.on",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "keep this entry on ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "when": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "keep this entry on ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.keep.on",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.keep.on\", &[(\"when\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "when",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.move.to\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.move.to",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "move this entry to ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "when": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "move this entry to ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.move.to",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.move.to\", &[(\"when\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.omit\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.omit",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "leave out ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "leave out ⁨sample⁩",
+      "message_id": "journal.window.import.daylio.choice.omit",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.omit\", &[(\"sample\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "sample",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.choice.replace\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.choice.replace",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "move ⁨sample⁩ to the time shown in this preview.",
+      "folder": null,
+      "inputs": {
+        "sample": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "move ⁨sample⁩ to the time shown in this preview.",
+      "message_id": "journal.window.import.daylio.choice.replace",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.choice.replace\", &[(\"sample\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.conflict\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.conflict",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "those days changed. nothing was written.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "those days changed. nothing was written.",
+      "message_id": "journal.window.import.daylio.conflict",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.conflict\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.days\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.days",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ days.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ days.",
+      "message_id": "journal.window.import.daylio.days",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.days\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.edited\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.edited",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries updated.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries updated.",
+      "message_id": "journal.window.import.daylio.edited",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.edited\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "when",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.fold.ask\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.fold.ask",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨sample⁩ happened twice. which one did you mean?",
+      "folder": null,
+      "inputs": {
+        "when": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨sample⁩ happened twice. which one did you mean?",
+      "message_id": "journal.window.import.daylio.fold.ask",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.fold.ask\", &[(\"when\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.fold.earlier\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.fold.earlier",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the earlier one",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the earlier one",
+      "message_id": "journal.window.import.daylio.fold.earlier",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.fold.earlier\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.fold.later\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.fold.later",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the later one",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the later one",
+      "message_id": "journal.window.import.daylio.fold.later",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.fold.later\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.interrupted\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.interrupted",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the import stopped before it finished. the file is still here to try again.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the import stopped before it finished. the file is still here to try again.",
+      "message_id": "journal.window.import.daylio.interrupted",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.interrupted\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.kept\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.kept",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the original file stays in your journal.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "the original file stays in your journal.",
+      "message_id": "journal.window.import.daylio.kept",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.kept\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.moved\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.moved",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries moved.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries moved.",
+      "message_id": "journal.window.import.daylio.moved",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.moved\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.page\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.page",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "page",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "page",
+      "message_id": "journal.window.import.daylio.page",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.page\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.add\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.add",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries to add.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to add.",
+      "message_id": "journal.window.import.daylio.review.add",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.add\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.move\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.move",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries to move.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to move.",
+      "message_id": "journal.window.import.daylio.review.move",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.move\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.omit\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.omit",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries to leave out.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to leave out.",
+      "message_id": "journal.window.import.daylio.review.omit",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.omit\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.review.update\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.review.update",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries to update.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries to update.",
+      "message_id": "journal.window.import.daylio.review.update",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.review.update\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.date\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.date",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the date in entry ⁨sample⁩ couldn’t be read.",
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the date in entry ⁨sample⁩ couldn’t be read.",
+      "message_id": "journal.window.import.daylio.row.date",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.date\", &[(\"record\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.fields\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.fields",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "entry ⁨sample⁩ has a different number of columns than the CSV header.",
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "entry ⁨sample⁩ has a different number of columns than the CSV header.",
+      "message_id": "journal.window.import.daylio.row.fields",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.fields\", &[(\"record\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.gap\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.gap",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the clocks skipped the time in entry ⁨sample⁩ in the selected time zone.",
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the clocks skipped the time in entry ⁨sample⁩ in the selected time zone.",
+      "message_id": "journal.window.import.daylio.row.gap",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.gap\", &[(\"record\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "record",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.row.time\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.row.time",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the time in entry ⁨sample⁩ couldn’t be read.",
+      "folder": null,
+      "inputs": {
+        "record": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the time in entry ⁨sample⁩ couldn’t be read.",
+      "message_id": "journal.window.import.daylio.row.time",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.time\", &[(\"record\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.selection\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.selection",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "one of your import choices is no longer available. review your choices and try again.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "one of your import choices is no longer available. review your choices and try again.",
+      "message_id": "journal.window.import.daylio.selection",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.selection\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "count",
+            "type": "cardinal",
+            "value": 0
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.skipped\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564_plural",
+        "gettext_unsigned_quantity": 0,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.skipped",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564",
+        "signed_quantity": 0
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "⁨0⁩ entries left out.",
+      "folder": null,
+      "inputs": {
+        "count": 0
+      },
+      "locale": "en-US",
+      "logical_expected": "⁨0⁩ entries left out.",
+      "message_id": "journal.window.import.daylio.skipped",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.skipped\", &[(\"count\", Value::Cardinal(0))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.stale\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.stale",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "this preview no longer matches your journal. review the import again.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "this preview no longer matches your journal. review the import again.",
+      "message_id": "journal.window.import.daylio.stale",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.stale\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.unchanged\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.unchanged",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "no new entries were added.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "no new entries were added.",
+      "message_id": "journal.window.import.daylio.unchanged",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.unchanged\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.zone\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.zone",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "time zone",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "time zone",
+      "message_id": "journal.window.import.daylio.zone",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.zone\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "zone",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.daylio.zone.unknown\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.daylio.zone.unknown",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "the time zone ⁨sample⁩ isn’t recognized.",
+      "folder": null,
+      "inputs": {
+        "zone": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "the time zone ⁨sample⁩ isn’t recognized.",
+      "message_id": "journal.window.import.daylio.zone.unknown",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.zone.unknown\", &[(\"zone\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [
+          {
             "name": "quantity",
             "type": "cardinal",
             "value": 0
@@ -573882,6 +576440,126 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.day.one.review\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.export\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.export",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "in Daylio, open More, then Export Entries, and choose CSV.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "in Daylio, open More, then Export Entries, and choose CSV.",
+      "message_id": "journal.window.import.guide.daylio.export",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.export\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.media\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.media",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "photos and voice memos stay in Daylio. the CSV includes your entries as text.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "photos and voice memos stay in Daylio. the CSV includes your entries as text.",
+      "message_id": "journal.window.import.guide.daylio.media",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.media\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.share\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.share",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "share the file with the solstone app or choose it here.",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "share the file with the solstone app or choose it here.",
+      "message_id": "journal.window.import.guide.daylio.share",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.share\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.guide.daylio.title\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.guide.daylio.title",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "get your Daylio export",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "get your Daylio export",
+      "message_id": "journal.window.import.guide.daylio.title",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.guide.daylio.title\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65",
       "target": "rust"
     },
     {
@@ -587616,6 +590294,96 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.import.source.day.one.upload.prompt\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.source.daylio.choose\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.source.daylio.choose",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "choose your Daylio CSV file",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "choose your Daylio CSV file",
+      "message_id": "journal.window.import.source.daylio.choose",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.source.daylio.choose\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.source.daylio.description\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.source.daylio.description",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "bring in the moods, activities and notes you saved in Daylio",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "bring in the moods, activities and notes you saved in Daylio",
+      "message_id": "journal.window.import.source.daylio.description",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.source.daylio.description\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.import.source.daylio.name\u0004m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.import.source.daylio.name",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "Daylio",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "Daylio",
+      "message_id": "journal.window.import.source.daylio.name",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.import.source.daylio.name\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65",
       "target": "rust"
     },
     {

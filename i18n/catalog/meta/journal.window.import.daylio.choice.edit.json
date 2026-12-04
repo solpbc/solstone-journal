@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to edit existing entry.",
+  "context": "Journal window, Daylio import. Review choice option to edit existing entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sample",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6be5c575075ca83e0b9fbbbf2daf7ee1750b50c5e2f05d6df9561a11ea3e2f82",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

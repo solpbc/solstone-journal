@@ -171,6 +171,16 @@ const SOURCES: &[SourceMetadata] = &[
         accept: ".zip",
     },
     SourceMetadata {
+        name: "daylio",
+        display_name: "journal.window.import.source.daylio.name",
+        icon: "book-open",
+        description: "journal.window.import.source.daylio.description",
+        input_type: "file",
+        upload_prompt: "journal.window.import.source.daylio.choose",
+        has_guide: true,
+        accept: ".csv",
+    },
+    SourceMetadata {
         name: "day_one",
         display_name: "journal.window.import.source.day.one.name",
         icon: "book-open",
@@ -1069,6 +1079,11 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
         } else {
             body.insert("source_display".into(), json!(projection.source_display));
         }
+    }
+    if body["import_json"]["preview"]["size"]["plan_digest"].is_string()
+        && let Some(finish) = info.values.get("finish")
+    {
+        body.insert("finish".into(), finish.clone());
     }
     body.insert(
         "status".into(),

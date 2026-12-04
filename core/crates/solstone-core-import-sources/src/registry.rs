@@ -34,6 +34,22 @@ pub fn claims(source: RegistrySource, path: &Path) -> Result<bool, SourceError> 
         RegistrySource::Evernote => Ok(crate::evernote::claims_path(path)),
         RegistrySource::AppleNotes => Ok(crate::apple_notes::claims_path(path)),
         RegistrySource::DayOne => Ok(crate::day_one::claims_path(path)),
+        RegistrySource::Daylio => {
+            if !path.is_file() {
+                return Ok(false);
+            }
+            let mut file = match std::fs::File::open(path) {
+                Ok(f) => f,
+                Err(_) => return Ok(false),
+            };
+            use std::io::Read;
+            let mut buf = vec![0u8; crate::daylio::MAX_DETECT_BYTES];
+            let n = match file.read(&mut buf) {
+                Ok(n) => n,
+                Err(_) => return Ok(false),
+            };
+            Ok(crate::daylio::detects(&buf[..n]))
+        }
         RegistrySource::AppleJournal => Ok(crate::apple_journal::claims_path(path)),
         RegistrySource::Image => Ok(crate::image::detect(path)),
         RegistrySource::Document => Ok(crate::document::detect(path)),

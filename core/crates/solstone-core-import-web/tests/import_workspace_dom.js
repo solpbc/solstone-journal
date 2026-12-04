@@ -5028,6 +5028,49 @@ function runPhotoFallbackNoticeRendersOnLeadsCard() {
   cases += 1;
 }
 
+function runFinishReceiptRendersOnLeadsCard() {
+  const ImportDetail = loadImportDetailModule();
+  const base = {
+    status: 'success',
+    finish: '3 entries added. <kept>',
+    import_json: {
+      source: 'daylio',
+      original_filename: 'diary.csv',
+      file_size: 4096,
+      upload_datetime: '2026-11-19T13:30:00',
+      detected_timestamp: '20261119_133000',
+      user_timestamp: '20261119_133000',
+    },
+    imported_json: {
+      source_display: 'Daylio',
+      target_day: '20261119',
+      entries_written: 3,
+      total_files_created: 1,
+    },
+    finished_at: '2026-11-19T13:30:01',
+    duration_ms: 1000,
+  };
+  const html = ImportDetail.renderDetail(base);
+  assert.ok(
+    html.includes('&lt;kept&gt;'),
+    'finish receipt renders with escaped HTML'
+  );
+  assert.ok(
+    !html.includes('<kept>'),
+    'finish receipt does not render as a raw HTML tag'
+  );
+
+  const noFinishHtml = ImportDetail.renderDetail({
+    ...base,
+    finish: undefined,
+  });
+  assert.ok(
+    !noFinishHtml.includes('<p class="import-leads-notice"></p>'),
+    'a success detail with no finish does not add an empty notice'
+  );
+  cases += 1;
+}
+
 function runLeadsCardBrowseByKindLinkRules() {
   const ImportDetail = loadImportDetailModule();
 
@@ -5170,6 +5213,7 @@ Promise.resolve()
   .then(runAlreadyImportedCopyNamesOnlyALiveImport)
   .then(runAppleImportEndsInItsOwnWords)
   .then(runPhotoFallbackNoticeRendersOnLeadsCard)
+  .then(runFinishReceiptRendersOnLeadsCard)
   .then(runLeadsCardBrowseByKindLinkRules)
   .then(() => console.log(`DOM CASES: ${cases} passed`))
   .catch((error) => {

@@ -1,0 +1,17 @@
+{
+  "description": "Conflict notice for Daylio import.",
+  "context": "Journal window, Daylio import. Conflict notice when concurrent writes occurred on target days.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fcfb06a3f527eb43211171bcbf3ce1c8d6e1c489489fdb8f5ab00e0fbfe1d3b4",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

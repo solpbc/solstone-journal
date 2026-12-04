@@ -504,6 +504,7 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
     // Build next ledger occurrences
     let mut next_occurrences = Vec::new();
     let mut new_entries = 0;
+    let mut unchanged_entries = 0;
     let mut consumed_set: HashSet<String> = HashSet::new();
 
     for rrow in &resolved_rows {
@@ -511,7 +512,7 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
             continue;
         }
         match &rrow.disposition {
-            RowDisposition::Edit { target, .. } | RowDisposition::KeepExisting { target } => {
+            RowDisposition::Edit { target, .. } => {
                 consumed_set.insert(target.clone());
             }
             RowDisposition::Replace { stored } => {
@@ -596,10 +597,19 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
                 RowDisposition::Replace { stored } => {
                     let (day, seg, start_sec) = assigned_placements.get(&idx).cloned().unwrap();
                     let mut updated = (*stored).clone();
+                    updated.source_zone_name = request.source_zone_name.to_owned();
+                    updated.fold_side = rrow.fold_side.map(|f| match f {
+                        FoldSide::Earlier => "Earlier".to_owned(),
+                        FoldSide::Later => "Later".to_owned(),
+                    });
+                    updated.journal_zone_name = request.journal_zone_name.to_owned();
                     updated.journal_day = day;
                     updated.segment_key = seg;
                     updated.window_start_epoch = start_sec;
                     next_occurrences.push(updated);
+                }
+                RowDisposition::Matched { .. } | RowDisposition::KeepExisting { .. } => {
+                    unchanged_entries += 1;
                 }
                 _ => {}
             }
@@ -633,75 +643,15 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
         }
 
         for (day_seg, occ_list) in &occurrences_by_segment {
-            let mut sorted_occs = occ_list.clone();
-            sorted_occs.sort_by(|a, b| {
-                a.source_civil_date
-                    .cmp(&b.source_civil_date)
-                    .then_with(|| a.source_civil_minute.cmp(&b.source_civil_minute))
-                    .then_with(|| a.fingerprint.cmp(&b.fingerprint))
-                    .then_with(|| a.ordinal.cmp(&b.ordinal))
-            });
-
-            let mut note_entries = Vec::new();
-            for occ in &sorted_occs {
-                let title_stem = occ.title.replace(['\r', '\n'], " ");
-                let trimmed_stem = title_stem.trim();
-                let path = if trimmed_stem.is_empty() {
-                    format!(
-                        "{} {}.md",
-                        occ.source_civil_date,
-                        occ.source_civil_minute.replace(':', "")
-                    )
-                } else {
-                    // A title-only heading drops the clock. Several titled notes can
-                    // share one window, so the original clock stays on the heading.
-                    format!(
-                        "{} · {}.md",
-                        literal_markup(trimmed_stem),
-                        occ.display_clock.trim()
-                    )
-                };
-
-                let body_doc = render_occurrence_body(occ);
-
-                let status = if !occ.edit_lineage.is_empty() {
-                    // Check if old version was in prior ledger
-                    let prior_occ = request
-                        .ledger
-                        .occurrences
-                        .iter()
-                        .find(|prior| prior.id == occ.id);
-                    if let Some(prior) = prior_occ {
-                        let prior_doc = render_occurrence_body(prior);
-                        render_edit_document(&prior_doc.into_text(), &body_doc.clone().into_text())
-                    } else {
-                        None
-                    }
-                } else {
-                    None
-                };
-
-                note_entries.push(NoteEntry {
-                    path,
-                    status,
-                    body: body_doc,
-                });
-            }
-
-            let rendered_doc = render_transcript_document(&note_entries);
-            let display_receipt = rendered_doc.display_receipt_bytes().ok().flatten();
-            let text = rendered_doc.into_text();
-
-            total_plan_bytes = total_plan_bytes.saturating_add(text.len());
-            if total_plan_bytes > MAX_PLAN_BYTES {
-                return Err(FileError::Limit(Limit::Plan));
-            }
+            let mut sorted_occs: Vec<&Occurrence> = occ_list.clone();
+            sort_occurrences(&mut sorted_occs);
 
             // Check if document changed compared to prior
-            let prior_occs = prior_by_segment.get(day_seg);
+            let prior_occs = prior_by_segment.get_mut(day_seg);
             let is_changed = match prior_occs {
                 None => true,
                 Some(prior_list) => {
+                    sort_occurrences(prior_list);
                     if prior_list.len() != sorted_occs.len() {
                         true
                     } else {
@@ -714,24 +664,40 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
             };
 
             if is_changed {
-                changed_placements_set.insert(day_seg.clone());
-            }
+                let (text, units, display_receipt) =
+                    render_segment_notes(&sorted_occs, Some(request.ledger));
 
-            files.push(PlannedFile {
-                day: day_seg.0.clone(),
-                segment: day_seg.1.clone(),
-                contents: text,
-                units: note_entries.len(),
-                display_receipt,
-            });
+                total_plan_bytes = total_plan_bytes.saturating_add(text.len());
+                if total_plan_bytes > MAX_PLAN_BYTES {
+                    return Err(FileError::Limit(Limit::Plan));
+                }
+
+                changed_placements_set.insert(day_seg.clone());
+                files.push(PlannedFile {
+                    day: day_seg.0.clone(),
+                    segment: day_seg.1.clone(),
+                    contents: text,
+                    units,
+                    display_receipt,
+                });
+            }
         }
 
         // Also check if any prior segments are now vacated (e.g. moved or replaced)
         for prior_key in prior_by_segment.keys() {
             if !occurrences_by_segment.contains_key(prior_key) {
                 changed_placements_set.insert(prior_key.clone());
+                files.push(PlannedFile {
+                    day: prior_key.0.clone(),
+                    segment: prior_key.1.clone(),
+                    contents: String::new(),
+                    units: 0,
+                    display_receipt: None,
+                });
             }
         }
+
+        files.sort_by(|a, b| (&a.day, &a.segment).cmp(&(&b.day, &b.segment)));
     }
 
     // Compute confirmation fingerprint
@@ -858,12 +824,105 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
     Ok(Plan {
         confirmation,
         new_entries,
+        unchanged_entries,
         changed_placements: changed_placements_set.len(),
         files: if is_blocked { Vec::new() } else { files },
         size,
         next_ledger,
         blockers,
     })
+}
+
+fn sort_occurrences(occs: &mut [&Occurrence]) {
+    occs.sort_by(|a, b| {
+        a.source_civil_date
+            .cmp(&b.source_civil_date)
+            .then_with(|| a.source_civil_minute.cmp(&b.source_civil_minute))
+            .then_with(|| a.fingerprint.cmp(&b.fingerprint))
+            .then_with(|| a.ordinal.cmp(&b.ordinal))
+    });
+}
+
+fn render_segment_notes(
+    sorted_occs: &[&Occurrence],
+    prior_ledger: Option<&Ledger>,
+) -> (String, usize, Option<Vec<u8>>) {
+    let mut note_entries = Vec::new();
+    for occ in sorted_occs {
+        let title_stem = occ.title.replace(['\r', '\n'], " ");
+        let trimmed_stem = title_stem.trim();
+        let path = if trimmed_stem.is_empty() {
+            format!(
+                "{} {}.md",
+                occ.source_civil_date,
+                occ.source_civil_minute.replace(':', "")
+            )
+        } else {
+            // A title-only heading drops the clock. Several titled notes can
+            // share one window, so the original clock stays on the heading.
+            format!(
+                "{} · {}.md",
+                literal_markup(trimmed_stem),
+                occ.display_clock.trim()
+            )
+        };
+
+        let body_doc = render_occurrence_body(occ);
+
+        let status = if !occ.edit_lineage.is_empty() {
+            if let Some(ledger) = prior_ledger {
+                let prior_occ = ledger.occurrences.iter().find(|prior| prior.id == occ.id);
+                if let Some(prior) = prior_occ {
+                    let prior_doc = render_occurrence_body(prior);
+                    render_edit_document(&prior_doc.into_text(), &body_doc.clone().into_text())
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+
+        note_entries.push(NoteEntry {
+            path,
+            status,
+            body: body_doc,
+        });
+    }
+
+    let rendered_doc = render_transcript_document(&note_entries);
+    let display_receipt = rendered_doc.display_receipt_bytes().ok().flatten();
+    let text = rendered_doc.into_text();
+    (text, note_entries.len(), display_receipt)
+}
+
+/// Recompose journal chronicle files from placed occurrences.
+///
+/// Groups occurrences by `(journal_day, segment_key)`, sorts them by civil date/time
+/// and fingerprint/ordinal, and renders transcript documents matching planner output.
+pub fn render_placed(occurrences: &[Occurrence]) -> Vec<PlannedFile> {
+    let mut by_segment: BTreeMap<(String, String), Vec<&Occurrence>> = BTreeMap::new();
+    for occ in occurrences {
+        by_segment
+            .entry((occ.journal_day.clone(), occ.segment_key.clone()))
+            .or_default()
+            .push(occ);
+    }
+    let mut files = Vec::with_capacity(by_segment.len());
+    for ((day, segment), mut occ_list) in by_segment {
+        sort_occurrences(&mut occ_list);
+        let (contents, units, display_receipt) = render_segment_notes(&occ_list, None);
+        files.push(PlannedFile {
+            day,
+            segment,
+            contents,
+            units,
+            display_receipt,
+        });
+    }
+    files
 }
 
 fn render_occurrence_body(occ: &Occurrence) -> Document {
@@ -1119,33 +1178,19 @@ pub fn review_page(diary: &Diary, request: &PlanRequest<'_>, page_index: u32) ->
                 if candidates.is_empty() {
                     (ReviewKind::New, Vec::new())
                 } else {
-                    let user_choice = request.choices.iter().find(|c| match c {
-                        Choice::KeepExisting { incoming, .. }
-                        | Choice::AddDistinct { incoming }
-                        | Choice::RecordEdit { incoming, .. } => *incoming == rec,
-                        Choice::Replace { .. } => false,
-                    });
-                    match user_choice {
-                        Some(Choice::KeepExisting { .. }) => (ReviewKind::Matched, Vec::new()),
-                        Some(Choice::RecordEdit { .. }) => (ReviewKind::Edit, Vec::new()),
-                        Some(Choice::AddDistinct { .. }) => (ReviewKind::New, Vec::new()),
-                        Some(Choice::Replace { .. }) => (ReviewKind::Replace, Vec::new()),
-                        None => {
-                            let targets = candidates
-                                .iter()
-                                .map(|occ| super::ReviewTarget {
-                                    id: occ.id.clone(),
-                                    prior: Some(ReviewSample {
-                                        title: truncate_sample(&occ.title, 240),
-                                        mood: truncate_sample(&occ.mood, 240),
-                                        activities: truncate_sample(&occ.activities, 240),
-                                        body: truncate_sample(&occ.body, 240),
-                                    }),
-                                })
-                                .collect();
-                            (ReviewKind::Conflict, targets)
-                        }
-                    }
+                    let targets = candidates
+                        .iter()
+                        .map(|occ| super::ReviewTarget {
+                            id: occ.id.clone(),
+                            prior: Some(ReviewSample {
+                                title: truncate_sample(&occ.title, 240),
+                                mood: truncate_sample(&occ.mood, 240),
+                                activities: truncate_sample(&occ.activities, 240),
+                                body: truncate_sample(&occ.body, 240),
+                            }),
+                        })
+                        .collect();
+                    (ReviewKind::Conflict, targets)
                 }
             };
 

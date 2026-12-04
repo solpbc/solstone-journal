@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to keep entry on its original local date and time.",
+  "context": "Journal window, Daylio import. Review choice option to keep existing entry at its current journal-local placement.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "64db111007108768c340d0f74907fdd24b11950b67400f4b9900a4705140f0c2",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

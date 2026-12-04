@@ -6829,6 +6829,95 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn daylio_web_current_token_409_regression() {
+        let (root, mut request) = composition_fixture();
+        let id = request["import_id"].as_str().unwrap().to_owned();
+        let mut metadata = read_import_metadata(root.path(), &id).unwrap();
+        metadata.insert("confirmation_required".into(), json!(true));
+        metadata.insert("source_hint".into(), json!("daylio"));
+        write_import_metadata(root.path(), &id, &metadata).unwrap();
+
+        let plan_digest = "a".repeat(64);
+        let digest_clone = plan_digest.clone();
+        let planner = crate::preview::PreviewPlan::Stub(std::sync::Arc::new(move |_, _, _| {
+            let pd = digest_clone.clone();
+            Box::pin(async move {
+                Ok(json!({
+                    "schema": "solstone.import.size.v1",
+                    "entries": 2,
+                    "recordings": 1,
+                    "days": 1,
+                    "estimated_thoughts": 1,
+                    "ready": true,
+                    "plan_digest": pd,
+                    "review_lines": ["2 entries to add."],
+                    "window_snapshots": {
+                        "20260407/091500_300": "absent"
+                    }
+                }))
+            })
+        }));
+
+        let preview1 =
+            crate::preview::validate_start(root.path(), request.clone(), planner.clone())
+                .await
+                .unwrap();
+        let token1 = preview1["preview_token"].as_str().unwrap().to_owned();
+
+        let preview2 =
+            crate::preview::validate_start(root.path(), request.clone(), planner.clone())
+                .await
+                .unwrap();
+        let token2 = preview2["preview_token"].as_str().unwrap().to_owned();
+
+        assert_eq!(token1, token2);
+
+        request["preview_token"] = json!(token1);
+        let start_res = run_start(root.path(), request, planner, noop_send_seams()).await;
+        let status = start_res.status();
+        assert_ne!(status, StatusCode::CONFLICT);
+    }
+
+    #[tokio::test]
+    async fn daylio_web_staging_and_start_lifecycle() {
+        let (root, mut request) = composition_fixture();
+        let id = request["import_id"].as_str().unwrap().to_owned();
+        let mut metadata = read_import_metadata(root.path(), &id).unwrap();
+        metadata.insert("confirmation_required".into(), json!(true));
+        metadata.insert("source_hint".into(), json!("daylio"));
+        write_import_metadata(root.path(), &id, &metadata).unwrap();
+        let planner = |digit: char| {
+            crate::preview::PreviewPlan::Stub(std::sync::Arc::new(move |_, _, _| {
+                Box::pin(async move {
+                    Ok(
+                        json!({"schema":"solstone.import.size.v1","entries":2,"recordings":1,"days":1,"estimated_thoughts":1,"plan_digest":digit.to_string().repeat(64)}),
+                    )
+                })
+            }))
+        };
+        let result = run_start(
+            root.path(),
+            request.clone(),
+            planner('a'),
+            noop_send_seams(),
+        )
+        .await;
+        let (status, body) = response_json(result).await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(body["kind"], "confirmation_required");
+        assert_eq!(body["import_id"], id);
+
+        let mut reviewed =
+            crate::preview::validate_start(root.path(), request.clone(), planner('a'))
+                .await
+                .unwrap();
+        request["preview_token"] = reviewed["preview_token"].take();
+        let stale = run_start(root.path(), request, planner('b'), noop_send_seams()).await;
+        assert_eq!(stale.status(), StatusCode::CONFLICT);
+        assert!(!root.path().join("chronicle").exists());
+    }
+
+    #[tokio::test]
     async fn composition_second_queued_start_replays() {
         let (root, data) = composition_fixture();
         let planner_count = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));

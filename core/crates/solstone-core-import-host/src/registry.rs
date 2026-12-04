@@ -3,7 +3,7 @@
 
 //! Top-level dispatch for source bodies that depend on the import contract.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -97,6 +97,145 @@ pub(crate) fn run_with_seams(
             };
             return (cli, None);
         }
+        if dispatch.source == RegistrySource::Daylio {
+            let journal_zone = solstone_core_journal_config::owner_zone(journal);
+            let journal_zone_name = journal_zone.iana_name().unwrap_or("UTC");
+            let file = match std::fs::File::open(&dispatch.media) {
+                Ok(f) => f,
+                Err(e) => return (source_failed("daylio", &e.to_string()), None),
+            };
+            let diary = match solstone_core_import_sources::daylio::read_diary(file) {
+                Ok(d) => d,
+                Err(e) => return (source_failed("daylio", &e.to_string()), None),
+            };
+            let ledger = match crate::daylio_entries::load_daylio_ledger(journal) {
+                Ok(l) => l,
+                Err(e) => return (source_failed("daylio", &e), None),
+            };
+            let locale = solstone_core_cli_copy::cli_locale();
+            let parsed_selection = match crate::daylio_entries::parse_daylio_selection(
+                &dispatch.bulk_selection,
+                &diary,
+                &ledger,
+                locale,
+            ) {
+                Ok(s) => s,
+                Err(e) => {
+                    if dispatch.json
+                        && solstone_core_import::snapshot::staged_id(journal, &dispatch.media)
+                            .is_some()
+                        && let Some(held) = crate::daylio_entries::held_time_selection(
+                            &dispatch.bulk_selection,
+                            &diary,
+                            &ledger,
+                            locale,
+                            journal_zone_name,
+                        )
+                    {
+                        return (success(format!("{held}\n")), None);
+                    }
+                    return (source_failed("daylio", &e), None);
+                }
+            };
+            let source_zone = if !parsed_selection.source_zone_str.is_empty() {
+                match jiff::tz::TimeZone::get(&parsed_selection.source_zone_str) {
+                    Ok(z) => z,
+                    Err(_) => {
+                        let err = solstone_core_window_catalog::render(
+                            locale,
+                            "journal.window.import.daylio.zone.unknown",
+                            &[(
+                                "zone",
+                                solstone_core_window_catalog::Value::String(
+                                    &parsed_selection.source_zone_str,
+                                ),
+                            )],
+                        );
+                        return (source_failed("daylio", &err), None);
+                    }
+                }
+            } else {
+                journal_zone.clone()
+            };
+            let source_zone_name = source_zone.iana_name().unwrap_or("UTC");
+
+            let plan_request = solstone_core_import_sources::daylio::PlanRequest {
+                source_zone: &source_zone,
+                source_zone_name,
+                journal_zone: &journal_zone,
+                journal_zone_name,
+                date_range: parsed_selection.date_range,
+                records: None,
+                omit: parsed_selection.omit.clone(),
+                fold_choices: parsed_selection.fold_choices,
+                choices: parsed_selection.choices,
+                ledger: &ledger,
+            };
+
+            let plan = match solstone_core_import_sources::daylio::plan(&diary, &plan_request) {
+                Ok(p) => p,
+                Err(e) => return (source_failed("daylio", &e.to_string()), None),
+            };
+
+            let snapshots =
+                match crate::daylio_entries::snapshot_window_hashes(journal, &plan.files) {
+                    Ok(s) => s,
+                    Err(e) => return (source_failed("daylio", &e.to_string()), None),
+                };
+            let settings = match solstone_core_import::size::thinking_settings(journal) {
+                Ok(s) => s,
+                Err(e) => return (source_failed("daylio", &e), None),
+            };
+            let plan_digest = crate::daylio_entries::compute_daylio_plan_digest(
+                &plan,
+                &settings.digest,
+                &dispatch.bulk_selection,
+                &snapshots,
+            );
+
+            let keep_original = solstone_core_import::snapshot::staged_id(journal, &dispatch.media)
+                .as_deref()
+                .or_else(|| {
+                    if solstone_core_import::validate_timestamp(&dispatch.timestamp).is_ok() {
+                        Some(dispatch.timestamp.as_str())
+                    } else {
+                        None
+                    }
+                })
+                .and_then(|id| solstone_core_import::read_import_metadata(journal, id).ok())
+                .and_then(|m| {
+                    m.get("bulk_keep_original")
+                        .and_then(serde_json::Value::as_bool)
+                })
+                .unwrap_or(false);
+
+            let mut projection = crate::daylio_entries::project_daylio_size(
+                &diary,
+                &plan,
+                &plan_request,
+                &dispatch.bulk_selection,
+                keep_original,
+                &plan_digest,
+                locale,
+            );
+            projection["window_snapshots"] = serde_json::to_value(&snapshots).unwrap_or_default();
+
+            let cli = if dispatch.json {
+                success(format!("{}\n", projection))
+            } else {
+                let lines = projection["review_lines"]
+                    .as_array()
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|v| v.as_str())
+                            .collect::<Vec<_>>()
+                            .join("\n")
+                    })
+                    .unwrap_or_default();
+                success(format!("{}\n", lines))
+            };
+            return (cli, None);
+        }
         if dispatch.source == RegistrySource::Evernote {
             return (
                 match evernote_preview(&dispatch) {
@@ -141,6 +280,7 @@ pub(crate) fn run_with_seams(
         RegistrySource::AppleJournal | RegistrySource::DayOne => {
             run_entry_journal(dispatch, journal, &mut selected, seams)
         }
+        RegistrySource::Daylio => run_daylio(dispatch, journal, &mut selected, seams),
         RegistrySource::AppleHealth | RegistrySource::Oura => {
             unreachable!("resolver preempts body")
         }
@@ -1556,6 +1696,348 @@ fn run_entry_journal(
             files_created,
             errors: Vec::new(),
             summary: written.summary,
+            hard_failures: Vec::new(),
+            segments: None,
+            date_range: projection.date_range,
+            merge_summary: None,
+            principal_collision: None,
+            merge_log_path: None,
+            merge_staging_path: None,
+            raw_retention: None,
+        },
+    ))
+}
+
+fn run_daylio(
+    mut dispatch: RegistryDispatch,
+    journal: &Path,
+    selected: &mut Option<String>,
+    _seams: &SourceSeams<'_>,
+) -> CliRun {
+    use solstone_core_import_sources::daylio::StoredOccurrence;
+
+    crate::daylio_entries::ensure_daylio_recomposer_registered();
+
+    let source = dispatch.source;
+    let name = source.name();
+    let locale = solstone_core_cli_copy::cli_locale();
+
+    let _source_lock = match crate::daylio_entries::daylio_lock(journal) {
+        Ok(guard) => guard,
+        Err(e) => return source_failed(name, &e),
+    };
+
+    // Before a different import is admitted, reconcile an incomplete marker.
+    // If reconcile fails, the new import writes nothing.
+    let prior_operation = match crate::daylio_entries::load_daylio_operation_marker(journal) {
+        Ok(marker) => marker,
+        Err(error) => return source_failed(name, &error),
+    };
+    if let Some(existing_marker) = prior_operation {
+        let is_same_import = solstone_core_import::validate_timestamp(&dispatch.timestamp)
+            .ok()
+            .is_some_and(|ts| ts.as_str() == existing_marker.import_id.as_str());
+
+        match crate::daylio_entries::reconcile_daylio_operation_marker(
+            journal,
+            &existing_marker,
+            locale,
+        ) {
+            Ok(receipt_text) => {
+                if is_same_import {
+                    let projection = solstone_core_import::project_import_result(
+                        journal,
+                        &existing_marker.import_id,
+                    );
+                    *selected = Some(existing_marker.import_id.clone());
+                    return success(cli_render::source_import_complete(
+                        source,
+                        &ImportResult {
+                            entries_written: (existing_marker.counts.added
+                                + existing_marker.counts.edited
+                                + existing_marker.counts.moved)
+                                as u64,
+                            entities_seeded: 0,
+                            files_created: Vec::new(),
+                            errors: Vec::new(),
+                            summary: receipt_text,
+                            hard_failures: Vec::new(),
+                            segments: None,
+                            date_range: projection.date_range,
+                            merge_summary: None,
+                            principal_collision: None,
+                            merge_log_path: None,
+                            merge_staging_path: None,
+                            raw_retention: None,
+                        },
+                    ));
+                }
+            }
+            Err(e) => {
+                return source_failed(name, &format!("reconcile failed: {e}"));
+            }
+        }
+    }
+
+    if let Err(error) = claim_dispatch_id(journal, &mut dispatch, selected) {
+        return source_failed(name, &error);
+    }
+    if let Some(refused) = refuse_if_live_running(journal, &dispatch.timestamp, source) {
+        return refused;
+    }
+    let import_id = dispatch.timestamp.clone();
+
+    let generation = match solstone_core_import::admit_running_attempt(
+        journal,
+        &import_id,
+        now_ms(),
+        Some(name),
+    ) {
+        Ok(facts) => facts.generation,
+        Err(error) => return source_failed(name, &error),
+    };
+
+    let fail = |detail: String| {
+        let _ = finish_import_attempt(
+            journal,
+            &import_id,
+            generation,
+            name,
+            ImportTerminalInput::Failed(&[]),
+        );
+        failure(detail)
+    };
+
+    let source_hash = match solstone_core_import::hash_source(&dispatch.media) {
+        Ok(hash) => hash,
+        Err(error) => return fail(source_failed_text(name, &error)),
+    };
+
+    let ledger = match crate::daylio_entries::load_daylio_ledger(journal) {
+        Ok(l) => l,
+        Err(e) => return fail(source_failed_text(name, &e)),
+    };
+
+    let file = match std::fs::File::open(&dispatch.media) {
+        Ok(f) => f,
+        Err(e) => return fail(source_failed_text(name, &e.to_string())),
+    };
+    let diary = match solstone_core_import_sources::daylio::read_diary(file) {
+        Ok(d) => d,
+        Err(e) => return fail(source_failed_text(name, &e.to_string())),
+    };
+
+    let parsed_selection = match crate::daylio_entries::parse_daylio_selection(
+        &dispatch.bulk_selection,
+        &diary,
+        &ledger,
+        locale,
+    ) {
+        Ok(s) => s,
+        Err(e) => return fail(source_failed_text(name, &e)),
+    };
+
+    let journal_zone = solstone_core_journal_config::owner_zone(journal);
+    let journal_zone_name = journal_zone.iana_name().unwrap_or("UTC");
+    let source_zone = if !parsed_selection.source_zone_str.is_empty() {
+        match jiff::tz::TimeZone::get(&parsed_selection.source_zone_str) {
+            Ok(z) => z,
+            Err(_) => {
+                let err = solstone_core_window_catalog::render(
+                    locale,
+                    "journal.window.import.daylio.zone.unknown",
+                    &[(
+                        "zone",
+                        solstone_core_window_catalog::Value::String(
+                            &parsed_selection.source_zone_str,
+                        ),
+                    )],
+                );
+                return fail(source_failed_text(name, &err));
+            }
+        }
+    } else {
+        journal_zone.clone()
+    };
+    let source_zone_name = source_zone.iana_name().unwrap_or("UTC");
+
+    let plan_request = solstone_core_import_sources::daylio::PlanRequest {
+        source_zone: &source_zone,
+        source_zone_name,
+        journal_zone: &journal_zone,
+        journal_zone_name,
+        date_range: parsed_selection.date_range,
+        records: None,
+        omit: parsed_selection.omit.clone(),
+        fold_choices: parsed_selection.fold_choices,
+        choices: parsed_selection.choices,
+        ledger: &ledger,
+    };
+
+    let plan = match solstone_core_import_sources::daylio::plan(&diary, &plan_request) {
+        Ok(p) => p,
+        Err(e) => return fail(source_failed_text(name, &e.to_string())),
+    };
+
+    if !plan.blockers.is_empty() || plan.size.is_none() {
+        return fail(format!("{}\n", plan.blockers.join("\n")));
+    }
+
+    let current_snapshots =
+        match crate::daylio_entries::snapshot_window_hashes(journal, &plan.files) {
+            Ok(s) => s,
+            Err(e) => return fail(source_failed_text(name, &e.to_string())),
+        };
+    let settings = match solstone_core_import::size::thinking_settings(journal) {
+        Ok(s) => s,
+        Err(e) => return fail(source_failed_text(name, &e)),
+    };
+    let plan_digest_hex = crate::daylio_entries::compute_daylio_plan_digest(
+        &plan,
+        &settings.digest,
+        &dispatch.bulk_selection,
+        &current_snapshots,
+    );
+
+    let meta = match solstone_core_import::read_import_metadata(journal, &import_id) {
+        Ok(meta) => meta,
+        Err(error) => return fail(source_failed_text(name, &error.to_string())),
+    };
+    if meta
+        .get("confirmation_required")
+        .and_then(serde_json::Value::as_bool)
+        == Some(true)
+        && meta
+            .get("preview")
+            .and_then(|preview| preview.get("size"))
+            .and_then(|size| size.get("plan_digest"))
+            .and_then(serde_json::Value::as_str)
+            != Some(plan_digest_hex.as_str())
+    {
+        let message =
+            solstone_core_window_catalog::text(locale, "journal.window.import.daylio.stale");
+        return fail(source_failed_text(name, &message));
+    }
+
+    let confirmed_counts = crate::daylio_entries::compute_confirmed_counts(&plan, &plan_request);
+
+    if let Err(error) = solstone_core_import::originals::capture_choice(journal, &import_id, name) {
+        log::warn!("import originals setting {name}: {error}");
+        return fail(format!(
+            "{}\n",
+            solstone_core_cli_copy::text(
+                "journal.cli.importer.registry.originals.choice.unreadable"
+            )
+        ));
+    }
+
+    let root = journal.join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+    let mut existing_import_ids: BTreeMap<String, String> = BTreeMap::new();
+    if let Ok(listing) = std::fs::read_dir(&root) {
+        for entry in listing.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) == Some("json")
+                && let Ok(bytes) = std::fs::read(&path)
+                && let Ok(stored) = serde_json::from_slice::<StoredOccurrence>(&bytes)
+            {
+                existing_import_ids.insert(stored.occurrence.id.clone(), stored.import_id);
+            }
+        }
+    }
+    let prior_map: BTreeMap<&str, &solstone_core_import_sources::daylio::Occurrence> = ledger
+        .occurrences
+        .iter()
+        .map(|o| (o.id.as_str(), o))
+        .collect();
+
+    let mut touched_occurrence_ids: Vec<String> = Vec::new();
+    for occ in &plan.next_ledger.occurrences {
+        match prior_map.get(occ.id.as_str()) {
+            None => {
+                touched_occurrence_ids.push(occ.id.clone());
+            }
+            Some(prior) => {
+                let edited = occ.edit_lineage.len() > prior.edit_lineage.len()
+                    || occ.fingerprint != prior.fingerprint;
+                let moved =
+                    occ.journal_day != prior.journal_day || occ.segment_key != prior.segment_key;
+                if edited || moved {
+                    touched_occurrence_ids.push(occ.id.clone());
+                }
+            }
+        }
+    }
+
+    let marker_occurrences = crate::daylio_entries::build_marker_occurrences(
+        &existing_import_ids,
+        &import_id,
+        &plan.next_ledger,
+    );
+    let marker_planned_files: Vec<crate::daylio_entries::DaylioPlannedFile> = plan
+        .files
+        .iter()
+        .map(|f| crate::daylio_entries::DaylioPlannedFile {
+            day: f.day.clone(),
+            segment: f.segment.clone(),
+            contents: f.contents.clone(),
+            display_receipt: f.display_receipt.clone(),
+        })
+        .collect();
+
+    let marker = crate::daylio_entries::DaylioOperationMarker {
+        version: 1,
+        import_id: import_id.clone(),
+        plan_digest: plan_digest_hex.clone(),
+        counts: confirmed_counts,
+        stored_occurrences: marker_occurrences,
+        planned_files: marker_planned_files,
+        touched_occurrence_ids,
+    };
+
+    if let Err(e) = crate::daylio_entries::write_daylio_operation_marker(journal, &marker) {
+        return fail(source_failed_text(name, &e.to_string()));
+    }
+
+    if let Err(error) = solstone_core_import::originals::preserve_unstaged_choice(
+        journal,
+        &import_id,
+        &dispatch.media,
+        source_hash.as_str(),
+    ) {
+        log::warn!("import original copy {import_id}: {error}");
+        return fail(format!(
+            "{}\n",
+            solstone_core_cli_copy::text("journal.cli.importer.registry.originals.keep.failed")
+        ));
+    }
+
+    let receipt_text =
+        match crate::daylio_entries::reconcile_daylio_operation_marker(journal, &marker, locale) {
+            Ok(t) => t,
+            Err(e) => return fail(source_failed_text(name, &e)),
+        };
+
+    if let Err(error) = solstone_core_import::originals::discard_finished_upload(
+        journal,
+        &import_id,
+        &dispatch.media,
+        generation,
+        false,
+    ) {
+        log::warn!("import originals cleanup {name}: {error}");
+    }
+
+    let projection = solstone_core_import::project_import_result(journal, &import_id);
+    success(cli_render::source_import_complete(
+        source,
+        &ImportResult {
+            entries_written: (confirmed_counts.added
+                + confirmed_counts.edited
+                + confirmed_counts.moved) as u64,
+            entities_seeded: 0,
+            files_created: Vec::new(),
+            errors: Vec::new(),
+            summary: receipt_text,
             hard_failures: Vec::new(),
             segments: None,
             date_range: projection.date_range,
@@ -3636,6 +4118,10 @@ mod apple_notes_run_tests;
 #[cfg(test)]
 #[path = "apple_journal_run_tests.rs"]
 mod apple_journal_run_tests;
+
+#[cfg(test)]
+#[path = "daylio_run_tests.rs"]
+mod daylio_run_tests;
 
 #[cfg(test)]
 mod tests {

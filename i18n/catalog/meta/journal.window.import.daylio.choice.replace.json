@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to replace/move entry.",
+  "context": "Journal window, Daylio import. Review choice option to replace entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sample",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "159e9bb20df8f731e96a6009f7c511de5b40b2fa48acae39447dd81d49a9a5d6",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

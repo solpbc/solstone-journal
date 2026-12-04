@@ -6027,6 +6027,7 @@ dependencies = [
  "solstone-core-system-health",
  "solstone-core-time",
  "solstone-core-trash",
+ "solstone-core-window-catalog",
  "tempfile",
  "tokio",
  "tower",

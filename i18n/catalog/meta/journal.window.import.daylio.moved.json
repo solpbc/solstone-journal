@@ -1,0 +1,26 @@
+{
+  "description": "Count of moved Daylio entries in finish receipt.",
+  "context": "Journal window, Daylio import. Count of moved entries in finish receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f5844cedc654828762340c41a239cb309678f52db841d9e2a81c4d0db28c8164",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

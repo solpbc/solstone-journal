@@ -1,0 +1,26 @@
+{
+  "description": "Prospective review count of Daylio entries that will be added.",
+  "context": "Journal window, Daylio import review preview. Prospective count of new entries to add.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "409134333675c2a7cc1836ba5713910a229e7db4a97ffa49591c7cc70ad83e5d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

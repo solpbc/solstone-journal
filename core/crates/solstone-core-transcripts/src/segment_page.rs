@@ -1056,7 +1056,8 @@ fn source_channel(
             | Some("import.evernote")
             | Some("import.apple_notes")
             | Some("import.apple_journal")
-            | Some("import.day_one") => "Note",
+            | Some("import.day_one")
+            | Some("import.daylio") => "Note",
             Some("import.kindle") => "Highlights",
             Some("import.ics") => "Calendar Event",
             Some(stream) if solstone_core_format::obsidian::is_obsidian_stream_name(stream) => {

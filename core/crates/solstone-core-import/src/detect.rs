@@ -28,6 +28,7 @@ pub const ORDERED_FILE_IMPORTER_NAMES: &[&str] = &[
     "apple_notes",
     "apple_journal",
     "day_one",
+    "daylio",
 ];
 
 pub const OURA_SYNC_REMEDY: &str =
@@ -73,6 +74,7 @@ pub enum RegistrySource {
     AppleNotes,
     AppleJournal,
     DayOne,
+    Daylio,
 }
 
 impl RegistrySource {
@@ -93,6 +95,7 @@ impl RegistrySource {
             "apple_notes" => Self::AppleNotes,
             "apple_journal" => Self::AppleJournal,
             "day_one" => Self::DayOne,
+            "daylio" => Self::Daylio,
             _ => return None,
         })
     }
@@ -114,6 +117,7 @@ impl RegistrySource {
             Self::AppleNotes => "apple_notes",
             Self::AppleJournal => "apple_journal",
             Self::DayOne => "day_one",
+            Self::Daylio => "daylio",
         }
     }
 }
