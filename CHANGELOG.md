@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "couldn't finish processing" on the status page now opens that day's runs in the thinking app.
 - when two or more set-aside items can be tried again, the status page offers to try them all again, after you confirm.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
+- with an updated solstone app, photos from your Photos library now count on home the way screenshots do. if one can't come in, home marks that device until the next one does.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
 ### Fixed

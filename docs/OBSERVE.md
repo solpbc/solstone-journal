@@ -71,6 +71,14 @@ The solstone app on a device sends each screenshot the owner takes with `source=
 - **One memory.** A screenshot is the SHA-256 of its bytes. The source keeps its own record of what it received, one file per screenshot under `config/screenshots/received/`, written once the segment is durable. The same bytes from a second device, or sent again after a re-scan, a turn-back-on or a re-pair, answer `duplicate`. The record outlives a segment's delete, so a sync never brings back a screenshot the owner deleted; the Import page is a separate path and brings a file in as new data. A record that can't be read refuses the upload as retryable rather than reading as empty.
 - **Reading.** The journal reads a screenshot the way it reads a screen: sense sends it to describe, not depict, under the owner's processing choice. It stays in its segment as the only copy, so the segment's trash takes all of it. A screenshot from before today is history arriving: the daily catch-up takes it, it holds the import place on the priority ladder, and earlier days' briefings stay as they were.
 
+### Library photos
+
+The solstone app on an iphone or ipad sends each photo the journal chose from the owner's photo library with `source="photos"`, through the same protocol-v3 ingest path, one photo to an upload. It sends only to a journal whose `/api/system/status` lists `photos_library_ingest` in `capabilities`. The wire contract, every answer and the class of action a device takes on each, is the upload operation's `x-sources.photos` in the [client ingest contract](openapi/client-ingest-contract/projection.openapi.json), with one declared case per answer in [`fixtures/wire-behavior.json`](openapi/client-ingest-contract/fixtures/wire-behavior.json).
+
+- **File.** One `library_photo.jpg`: the reduced copy of the photo the device leased, sent unmodified. `meta.photo` carries `v` (`1`), the leased `asset_id` and `cloud_id` when the device knows one. A photos upload of any other shape, and `library_photo.jpg` under another source, is refused with `envelope_invalid`.
+- **Placement.** The upload's `day` and `segment` are ignored. The photos library's receipt, the same one `POST /app/devices/photos-library/copy` uses, places the photo at its capture second in the journal's `photos` stream, and the answer names that coordinate. A photo already received answers `duplicate` with its `existing_day` and `existing_segment`.
+- **Holding.** Until the owner's selection is settled, or while the source is turned off in config, a photo answers `503 photo_selection_pending` and the device holds it. A photo the journal no longer wants answers `409 photo_not_wanted`. Photos take no source lock: the photos library's own lock orders every receipt, and a wait on it past 15 seconds answers `503 journal_write_failed`. `gone` and `icloud_waiting` reports stay on the copy route.
+
 ## Commands
 
 | Command | Purpose |
