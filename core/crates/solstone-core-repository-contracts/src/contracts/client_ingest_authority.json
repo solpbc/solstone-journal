@@ -96,6 +96,12 @@
                     "bytes": {
                       "type": "integer"
                     },
+                    "day": {
+                      "type": "string"
+                    },
+                    "existing_day": {
+                      "type": "string"
+                    },
                     "existing_segment": {
                       "type": "string"
                     },
@@ -198,7 +204,7 @@
                 }
               }
             },
-            "description": "Held sidecar bytes conflict, the device's stream binding is refused, or a note window or screenshot is later than the journal's today (held on the device and sent again later).",
+            "description": "Held sidecar bytes conflict, the device's stream binding is refused, a note window or screenshot is later than the journal's today (held on the device and sent again later), the journal no longer wants a library photo (`photo_not_wanted`), or the whole journal is waiting on a restore (`journal_write_failed`, nothing written).",
             "x-reason-codes": [
               "content_conflict",
               "pairing_identity_unavailable",
@@ -206,7 +212,9 @@
               "malformed_evidence_row",
               "obsidian_note_ahead",
               "screenshot_ahead",
-              "folder_ahead"
+              "folder_ahead",
+              "photo_not_wanted",
+              "journal_write_failed"
             ]
           },
           "413": {
@@ -254,7 +262,13 @@
                 }
               }
             },
-            "description": "The journal can't take this upload right now (body `status: retryable`). Hold it and send it again later."
+            "description": "The journal can't take this upload right now (body `status: retryable`). Hold it and send it again later.",
+            "x-reason-codes": [
+              "photo_selection_pending",
+              "journal_write_failed",
+              "journal_read_failed",
+              "location_lock_unavailable"
+            ]
           }
         },
         "summary": "Upload one capture segment from a linked device",
@@ -438,6 +452,151 @@
                     ]
                   }
                 }
+              }
+            ]
+          },
+          "photos": {
+            "description": "A reduced copy of a photo the journal chose from the owner's photo library, sent by the solstone app on the device that holds the library. One upload carries one photo. The journal places it at its capture second in the journal's photos stream, from the capture time the device reported when it scanned the library, and reads it later.",
+            "source": "photos",
+            "capability": "photos_library_ingest",
+            "capability_rule": "Send only to a journal whose `GET /api/system/status` lists `photos_library_ingest` in `capabilities`. A journal that does not list it would take the upload as an ordinary segment and answer `ok` without receiving the photo, so never send `source: \"photos\"` to it. The capability stays listed while the photos library source is turned off in the journal's config, so a photo already staged is answered `photo_selection_pending` and held until it is turned back on.",
+            "files": "Exactly one file per upload, named `library_photo.jpg` (`image/jpeg`): the reduced copy's bytes, unmodified. No other file goes with it, and that name is refused under any other source with `envelope_invalid`. A part named by another source (`screenshot_screen.png`, for one) is refused with that source's own code.",
+            "coordinate": "The envelope's `day` and `segment` must be present and well formed for the envelope to be valid, and are ignored: the journal places the photo by the capture time it holds for the asset. An `ok` answer names the coordinate the journal chose.",
+            "meta_schema": {
+              "type": "object",
+              "required": [
+                "photo"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "screenshot"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "folder"
+                    ]
+                  }
+                ]
+              },
+              "properties": {
+                "photo": {
+                  "type": "object",
+                  "required": [
+                    "v",
+                    "asset_id"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "v": {
+                      "const": 1
+                    },
+                    "asset_id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "cloud_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "meta_rule": "`meta.photo` carries `v` (`1`), `asset_id` (the wanted item's asset id, verbatim; empty or only whitespace counts as missing) and `cloud_id` when the device knows one. `meta` carries no `screenshot` or `folder` key.",
+            "client_classes": {
+              "classification": "closed",
+              "unknown_value_behavior": "reject",
+              "values": {
+                "delivered": "The journal has the photo or has settled it. Mark it delivered and never send it again.",
+                "not_wanted": "The journal no longer wants this photo. Drop the staged copy without counting it as sent.",
+                "hold": "Keep the photo queued and send it again later, with backoff.",
+                "attention": "Don't send this upload again as it is. Show it as failed."
+              }
+            },
+            "pinned_fields": "Answers are pinned by HTTP status, `status`, `reason_code`, coordinate and descriptor fields, never by `error`, `detail`, `message` or `meta`.",
+            "deviations": [
+              "The answer never uses `collision`: the advisory coordinate is ignored.",
+              "`ok` and `duplicate` carry no `files`, `bytes`, `meta` or `message`.",
+              "`duplicate` names `existing_day` beside `existing_segment`.",
+              "A notice that fails after the photo is durably received is logged, and the answer stays as in `answers`. Other sources answer 500 there.",
+              "A malformed photos envelope is refused before the whole-journal restore guard, as screenshots and folder envelopes are, so it answers 400 even while a restore is pending.",
+              "Photos take no per-source write lock. The photos library's own lock, held across the whole receipt, orders them."
+            ],
+            "shared_answers": "A part name reserved by another source gets that source's 400 code, and pairing (403) and protocol (426) refusals are as for every source. These have no single photos answer; treat each as for every source (`attention`).",
+            "non_copy_reports": "`gone` and `icloud_waiting` reports stay on `POST /app/devices/photos-library/copy`.",
+            "answers": [
+              {
+                "id": "ok",
+                "http_status": 200,
+                "status": "ok",
+                "day": "20261119",
+                "segment": "180000_0",
+                "file_descriptors": [
+                  {
+                    "submitted": "library_photo.jpg",
+                    "written": "library_photo.jpg",
+                    "disposition": "written"
+                  }
+                ],
+                "client_class": "delivered",
+                "meaning": "Received now, at the coordinate the journal chose (`day`, `segment`). The one descriptor's `size` and `sha256` are the uploaded bytes'."
+              },
+              {
+                "id": "duplicate_existing",
+                "http_status": 200,
+                "status": "duplicate",
+                "existing_day": "20261119",
+                "existing_segment": "180000_0",
+                "file_descriptors": [],
+                "client_class": "delivered",
+                "meaning": "Already received, from this device or another, at `existing_day` and `existing_segment`, whether or not the journal has finished reading it."
+              },
+              {
+                "id": "duplicate_none",
+                "http_status": 200,
+                "status": "duplicate",
+                "file_descriptors": [],
+                "client_class": "delivered",
+                "meaning": "Already settled as left out, with no segment to name."
+              },
+              {
+                "id": "not_wanted",
+                "http_status": 409,
+                "reason_code": "photo_not_wanted",
+                "client_class": "not_wanted",
+                "meaning": "The journal no longer wants this photo: it is outside the chosen range or selection, or the source was turned off. Nothing is written."
+              },
+              {
+                "id": "selection_pending",
+                "http_status": 503,
+                "status": "retryable",
+                "reason_code": "photo_selection_pending",
+                "client_class": "hold",
+                "meaning": "The journal hasn't settled what it wants yet: a scan or range choice is pending, the source needs attention, or the photos library source is turned off in the journal's config. Nothing is written."
+              },
+              {
+                "id": "invalid",
+                "http_status": 400,
+                "reason_code": "envelope_invalid",
+                "client_class": "attention",
+                "meaning": "The upload breaks this contract, or the JPEG isn't an acceptable reduced copy. Nothing is written."
+              },
+              {
+                "id": "retry",
+                "http_status": 503,
+                "status": "retryable",
+                "reason_code": "journal_write_failed",
+                "client_class": "hold",
+                "meaning": "The journal couldn't save the photo now, including when the photos library stayed busy for 15 seconds."
+              },
+              {
+                "id": "restore_pending",
+                "http_status": 409,
+                "reason_code": "journal_write_failed",
+                "client_class": "hold",
+                "meaning": "The whole journal is waiting on a restore. Nothing is written."
               }
             ]
           },
@@ -1135,7 +1294,12 @@
               "screenshot_invalid",
               "folder_ahead",
               "folder_file_invalid",
-              "folder_invalid"
+              "folder_invalid",
+              "photo_not_wanted",
+              "photo_selection_pending",
+              "journal_write_failed",
+              "journal_read_failed",
+              "location_lock_unavailable"
             ],
             "type": "string"
           }

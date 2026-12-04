@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "15.5.0";
+const BUNDLE_SEMVER: &str = "15.6.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -99,6 +99,24 @@ const UPLOAD_REFUSALS: [(&str, &str); 6] = [
         "content_hash does not match file bytes",
     ),
 ];
+/// The photos source's answers are pointed to by this authority path.
+const PHOTOS_ANSWERS_POINTER: &str = "/paths/~1app~1devices~1ingest/post/x-sources/photos/answers";
+/// Fixture ids for the photos answers start with this.
+const PHOTOS_FIXTURE_PREFIX: &str = "declared.client.ingestUpload.photos.";
+/// The answer fields a photos fixture pins, copied from its authority row.
+const PHOTOS_PINNED_FIELDS: [&str; 7] = [
+    "status",
+    "reason_code",
+    "day",
+    "segment",
+    "existing_day",
+    "existing_segment",
+    "file_descriptors",
+];
+/// The reduced copy the journal's own tests upload. Its size and SHA-256 fill
+/// the `ok` answer's descriptor.
+const PHOTOS_TEST_JPEG: &[u8] =
+    include_bytes!("../../../solstone-core-ingest/tests/fixtures/library_photo.jpg");
 const INGEST_STATUSES: [&str; 5] = ["ok", "duplicate", "collision", "conflict", "failed"];
 const SEGMENT_FILE_STATUSES: [&str; 3] = ["present", "missing", "processed"];
 const FILE_DISPOSITIONS: [&str; 3] = ["written", "already_held", "received_not_written"];
@@ -419,7 +437,60 @@ fn duplicate_wire_key_listing_payload() -> Value {
     payload
 }
 
-fn wire_behavior() -> Value {
+/// The photos source's answer rows, in authority order.
+fn photos_answers(authority: &Value) -> &Vec<Value> {
+    authority
+        .pointer(PHOTOS_ANSWERS_POINTER)
+        .and_then(Value::as_array)
+        .expect("photos answers")
+}
+
+/// One declared fixture per photos answer row. The payload is the row's pinned
+/// fields; a refusal gets an example `error` and `detail`, and the `ok`
+/// descriptor gets the test JPEG's size and SHA-256.
+fn photos_fixtures(authority: &Value) -> Vec<Value> {
+    photos_answers(authority)
+        .iter()
+        .map(|row| {
+            let row = object(row, "photos answer");
+            let id = string(member(row, "id", "photos answer"), "photos answer id");
+            let mut payload = Map::new();
+            for field in PHOTOS_PINNED_FIELDS {
+                if let Some(value) = row.get(field) {
+                    payload.insert(field.to_owned(), value.clone());
+                }
+            }
+            if payload.contains_key("reason_code") {
+                payload.insert("error".to_owned(), json!("Ingest request failed"));
+                payload.insert("detail".to_owned(), member(row, "meaning", id).clone());
+            }
+            if let Some(Value::Array(descriptors)) = payload.get_mut("file_descriptors") {
+                for descriptor in descriptors {
+                    let descriptor = descriptor
+                        .as_object_mut()
+                        .unwrap_or_else(|| panic!("{id} descriptor must be an object"));
+                    descriptor.insert("size".to_owned(), json!(PHOTOS_TEST_JPEG.len()));
+                    descriptor.insert("sha256".to_owned(), json!(sha256(PHOTOS_TEST_JPEG)));
+                }
+            }
+            json!({
+                "id": format!("{PHOTOS_FIXTURE_PREFIX}{id}"),
+                "kind": "declared",
+                "payload": payload,
+                "provenance": {
+                    "http_status": member(row, "http_status", id),
+                    "source": "photos",
+                },
+                "consumer_decision": {
+                    "client_class": member(row, "client_class", id),
+                },
+                "schema_validation": {"valid": true},
+            })
+        })
+        .collect()
+}
+
+fn wire_behavior(authority: &Value) -> Value {
     let statuses = [
         ("ok", 200),
         ("duplicate", 200),
@@ -519,6 +590,7 @@ fn wire_behavior() -> Value {
         "consumer_decision":{"accepted":true},
         "schema_validation":{"valid":true}
     }));
+    fixtures.extend(photos_fixtures(authority));
     json!({"schema": "solstone.client-ingest-contract-fixtures.v2", "fixtures": fixtures})
 }
 
@@ -584,7 +656,10 @@ fn generate_bundle(authority: &Value, authority_bytes: &[u8]) -> ArtifactMap {
         render_json(&selected_projection(authority)),
     );
     artifacts.insert("vectors.json", render_json(&behavior_vectors()));
-    artifacts.insert("fixtures/wire-behavior.json", render_json(&wire_behavior()));
+    artifacts.insert(
+        "fixtures/wire-behavior.json",
+        render_json(&wire_behavior(authority)),
+    );
     artifacts.insert(
         "fixtures/screenshots-golden.jsonl",
         screenshots_golden(authority),
@@ -729,7 +804,7 @@ fn assert_refusal_enumerated(reason_code: &str) {
         "{reason_code} refusal vector must be present"
     );
 
-    let wire = wire_behavior();
+    let wire = wire_behavior(&authority);
     let fixtures_arr = wire["fixtures"].as_array().expect("fixtures array");
     assert!(
         fixtures_arr.iter().any(|f| {
@@ -738,4 +813,141 @@ fn assert_refusal_enumerated(reason_code: &str) {
         }),
         "{reason_code} wire fixture must be present"
     );
+}
+
+/// Every photos fixture comes from one authority row, and every code it names
+/// is enumerated for its status and in the error schema.
+#[test]
+fn photos_answers_are_enumerated_in_authority_and_bundle() {
+    let authority: Value =
+        serde_json::from_str(CLIENT_INGEST_AUTHORITY).expect("parse authority OpenAPI");
+    let rows = photos_answers(&authority);
+    let wire = wire_behavior(&authority);
+    let cases = wire["fixtures"]
+        .as_array()
+        .expect("fixtures array")
+        .iter()
+        .filter(|case| {
+            case["id"]
+                .as_str()
+                .is_some_and(|id| id.starts_with(PHOTOS_FIXTURE_PREFIX))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(cases.len(), 8, "one photos case per answer row");
+    assert_eq!(rows.len(), cases.len());
+    let classes = authority
+        .pointer("/paths/~1app~1devices~1ingest/post/x-sources/photos/client_classes/values")
+        .and_then(Value::as_object)
+        .expect("photos client classes");
+    let error_enum = authority
+        .pointer("/components/schemas/Error/properties/reason_code/enum")
+        .and_then(Value::as_array)
+        .expect("Error.reason_code enum");
+    for (row, case) in rows.iter().zip(&cases) {
+        let id = row["id"].as_str().expect("row id");
+        assert_eq!(case["id"], format!("{PHOTOS_FIXTURE_PREFIX}{id}"));
+        assert_eq!(
+            case["provenance"]["http_status"], row["http_status"],
+            "{id}"
+        );
+        let class = case["consumer_decision"]["client_class"]
+            .as_str()
+            .expect("client class");
+        assert!(
+            classes.contains_key(class),
+            "{id}: {class} is not a client class"
+        );
+        let Some(reason_code) = case["payload"]["reason_code"].as_str() else {
+            continue;
+        };
+        let status = case["provenance"]["http_status"].to_string();
+        let listed = authority
+            .pointer(&format!(
+                "/paths/~1app~1devices~1ingest/post/responses/{status}/x-reason-codes"
+            ))
+            .and_then(Value::as_array)
+            .unwrap_or_else(|| panic!("{status} x-reason-codes"));
+        assert!(
+            listed.iter().any(|code| code == reason_code),
+            "{reason_code} must be in {status} x-reason-codes"
+        );
+        assert!(
+            error_enum.iter().any(|code| code == reason_code),
+            "{reason_code} must be in Error reason_code enum"
+        );
+    }
+}
+
+/// The photos answers, written out by hand so a change to the authority that
+/// changes what a device does fails here too.
+#[test]
+fn photos_answers_match_their_literal_table() {
+    /// id, HTTP status, `status`, `reason_code`, client class.
+    type Row = (
+        &'static str,
+        u16,
+        Option<&'static str>,
+        Option<&'static str>,
+        &'static str,
+    );
+    const LITERAL: [Row; 8] = [
+        ("ok", 200, Some("ok"), None, "delivered"),
+        (
+            "duplicate_existing",
+            200,
+            Some("duplicate"),
+            None,
+            "delivered",
+        ),
+        ("duplicate_none", 200, Some("duplicate"), None, "delivered"),
+        (
+            "not_wanted",
+            409,
+            None,
+            Some("photo_not_wanted"),
+            "not_wanted",
+        ),
+        (
+            "selection_pending",
+            503,
+            Some("retryable"),
+            Some("photo_selection_pending"),
+            "hold",
+        ),
+        ("invalid", 400, None, Some("envelope_invalid"), "attention"),
+        (
+            "retry",
+            503,
+            Some("retryable"),
+            Some("journal_write_failed"),
+            "hold",
+        ),
+        (
+            "restore_pending",
+            409,
+            None,
+            Some("journal_write_failed"),
+            "hold",
+        ),
+    ];
+    let authority: Value =
+        serde_json::from_str(CLIENT_INGEST_AUTHORITY).expect("parse authority OpenAPI");
+    let generated = photos_fixtures(&authority);
+    assert_eq!(generated.len(), LITERAL.len());
+    for (case, (id, http_status, status, reason_code, client_class)) in
+        generated.iter().zip(LITERAL)
+    {
+        assert_eq!(case["id"], format!("{PHOTOS_FIXTURE_PREFIX}{id}"));
+        assert_eq!(case["provenance"]["http_status"], http_status, "{id}");
+        assert_eq!(case["payload"]["status"].as_str(), status, "{id}");
+        assert_eq!(case["payload"]["reason_code"].as_str(), reason_code, "{id}");
+        assert_eq!(
+            case["consumer_decision"]["client_class"], client_class,
+            "{id}"
+        );
+    }
+    let ok = &generated[0]["payload"]["file_descriptors"][0];
+    assert_eq!(ok["size"], PHOTOS_TEST_JPEG.len());
+    assert_eq!(ok["sha256"], sha256(PHOTOS_TEST_JPEG));
+    assert_eq!(ok["disposition"], "written");
 }

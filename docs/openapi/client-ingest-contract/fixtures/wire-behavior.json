@@ -298,6 +298,169 @@
       "schema_validation": {
         "valid": true
       }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "delivered"
+      },
+      "id": "declared.client.ingestUpload.photos.ok",
+      "kind": "declared",
+      "payload": {
+        "day": "20261119",
+        "file_descriptors": [
+          {
+            "disposition": "written",
+            "sha256": "b5e572976a749cc855c9ed06c41fad4ed1fc5584e196f74c955f9a60875ed6f6",
+            "size": 160,
+            "submitted": "library_photo.jpg",
+            "written": "library_photo.jpg"
+          }
+        ],
+        "segment": "180000_0",
+        "status": "ok"
+      },
+      "provenance": {
+        "http_status": 200,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "delivered"
+      },
+      "id": "declared.client.ingestUpload.photos.duplicate_existing",
+      "kind": "declared",
+      "payload": {
+        "existing_day": "20261119",
+        "existing_segment": "180000_0",
+        "file_descriptors": [],
+        "status": "duplicate"
+      },
+      "provenance": {
+        "http_status": 200,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "delivered"
+      },
+      "id": "declared.client.ingestUpload.photos.duplicate_none",
+      "kind": "declared",
+      "payload": {
+        "file_descriptors": [],
+        "status": "duplicate"
+      },
+      "provenance": {
+        "http_status": 200,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "not_wanted"
+      },
+      "id": "declared.client.ingestUpload.photos.not_wanted",
+      "kind": "declared",
+      "payload": {
+        "detail": "The journal no longer wants this photo: it is outside the chosen range or selection, or the source was turned off. Nothing is written.",
+        "error": "Ingest request failed",
+        "reason_code": "photo_not_wanted"
+      },
+      "provenance": {
+        "http_status": 409,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "hold"
+      },
+      "id": "declared.client.ingestUpload.photos.selection_pending",
+      "kind": "declared",
+      "payload": {
+        "detail": "The journal hasn't settled what it wants yet: a scan or range choice is pending, the source needs attention, or the photos library source is turned off in the journal's config. Nothing is written.",
+        "error": "Ingest request failed",
+        "reason_code": "photo_selection_pending",
+        "status": "retryable"
+      },
+      "provenance": {
+        "http_status": 503,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "attention"
+      },
+      "id": "declared.client.ingestUpload.photos.invalid",
+      "kind": "declared",
+      "payload": {
+        "detail": "The upload breaks this contract, or the JPEG isn't an acceptable reduced copy. Nothing is written.",
+        "error": "Ingest request failed",
+        "reason_code": "envelope_invalid"
+      },
+      "provenance": {
+        "http_status": 400,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "hold"
+      },
+      "id": "declared.client.ingestUpload.photos.retry",
+      "kind": "declared",
+      "payload": {
+        "detail": "The journal couldn't save the photo now, including when the photos library stayed busy for 15 seconds.",
+        "error": "Ingest request failed",
+        "reason_code": "journal_write_failed",
+        "status": "retryable"
+      },
+      "provenance": {
+        "http_status": 503,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
+    },
+    {
+      "consumer_decision": {
+        "client_class": "hold"
+      },
+      "id": "declared.client.ingestUpload.photos.restore_pending",
+      "kind": "declared",
+      "payload": {
+        "detail": "The whole journal is waiting on a restore. Nothing is written.",
+        "error": "Ingest request failed",
+        "reason_code": "journal_write_failed"
+      },
+      "provenance": {
+        "http_status": 409,
+        "source": "photos"
+      },
+      "schema_validation": {
+        "valid": true
+      }
     }
   ],
   "schema": "solstone.client-ingest-contract-fixtures.v2"
