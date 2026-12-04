@@ -609,6 +609,16 @@ dest = "share/provenance/mlx-helper/build.json"
 mode = 0o644
 targets = ["macos-arm64"]
 
+# Produce writes this file into its fresh checkout from the FFmpeg builds it
+# just linked; the path is ignored, so a produce that did not write it fails.
+[[entry]]
+kind = "copy"
+class = "notice"
+source = "target/ffmpeg-provenance/build.json"
+dest = "share/provenance/ffmpeg/build.json"
+mode = 0o644
+targets = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
+
 [[entry]]
 kind = "copy"
 class = "notice"

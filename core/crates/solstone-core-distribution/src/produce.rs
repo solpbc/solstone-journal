@@ -43,6 +43,7 @@ use crate::stage;
 
 pub mod build_features;
 pub mod ffmpeg_bindings;
+pub mod ffmpeg_provenance;
 pub mod target_cache;
 pub mod windows_archives;
 pub mod windows_build;
@@ -578,6 +579,20 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
             ]
         };
 
+        let home = env::var_os("HOME").map(PathBuf::from);
+        let mut remap_pairs: Vec<(&Path, &str)> = vec![
+            (checkout.as_path(), "/source"),
+            (target_dir.as_path(), "/target"),
+            (Path::new(&sysroot), "/rustc"),
+            (work.as_path(), "/work"),
+        ];
+        if let Some(home) = &home {
+            remap_pairs.push((home.as_path(), "~"));
+        }
+        let ffmpeg_remap = ffmpeg_provenance::Remap::new(&remap_pairs);
+        let mut ffmpeg_invocations = Vec::new();
+        let mut ffmpeg_lanes = Vec::new();
+
         let mut artifacts = BTreeMap::new();
         if target.is_macos() {
             let signer = RealArchiveMemberSigner {
@@ -619,8 +634,14 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                     ffmpeg_archive: &ffmpeg_archive,
                     ffmpeg_run_id: &ffmpeg_run_id,
                     generations: &mut generations,
+                    ffmpeg_invocations: &mut ffmpeg_invocations,
                 })?,
             );
+            ffmpeg_lanes.push(ffmpeg_provenance::lane_toolchain(
+                &target.triple_apple,
+                &apple_vars,
+                None,
+            )?);
             let helper = build_screen_ocr_helper(
                 &checkout,
                 &target_dir,
@@ -666,6 +687,11 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                 sealed_archives: Some(&sealed_archives),
                 prebuild_input: Some(&prebuild),
                 delivery_contract: Some(&delivery),
+                ffmpeg: FfmpegRun {
+                    invocations: &ffmpeg_invocations,
+                    lanes: &ffmpeg_lanes,
+                    remap: &ffmpeg_remap,
+                },
             });
         }
 
@@ -765,6 +791,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                 ffmpeg_archive: &ffmpeg_archive,
                 ffmpeg_run_id: &ffmpeg_run_id,
                 generations: &mut generations,
+                ffmpeg_invocations: &mut ffmpeg_invocations,
             })?,
         );
         merge_artifacts(
@@ -783,8 +810,21 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                 ffmpeg_archive: &ffmpeg_archive,
                 ffmpeg_run_id: &ffmpeg_run_id,
                 generations: &mut generations,
+                ffmpeg_invocations: &mut ffmpeg_invocations,
             })?,
         );
+
+        let zig = zig_dir.join("zig");
+        ffmpeg_lanes.push(ffmpeg_provenance::lane_toolchain(
+            &target.triple_musl,
+            &musl_env.vars,
+            Some(&zig),
+        )?);
+        ffmpeg_lanes.push(ffmpeg_provenance::lane_toolchain(
+            &target.triple_gnu,
+            &gnu_env.vars,
+            Some(&zig),
+        )?);
 
         let mut helper_vars = gnu_env.vars.clone();
         helper_vars.remove("ORT_LIB_PATH");
@@ -829,6 +869,11 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
             sealed_archives: None,
             prebuild_input: None,
             delivery_contract: None,
+            ffmpeg: FfmpegRun {
+                invocations: &ffmpeg_invocations,
+                lanes: &ffmpeg_lanes,
+                remap: &ffmpeg_remap,
+            },
         })
     })();
 
@@ -927,6 +972,15 @@ struct FinishProduce<'a> {
     sealed_archives: Option<&'a SealedArchiveSet>,
     prebuild_input: Option<&'a PrebuildInputIdentity>,
     delivery_contract: Option<&'a DeliveryContract>,
+    ffmpeg: FfmpegRun<'a>,
+}
+
+/// What the lanes recorded about their FFmpeg builds, for the provenance file.
+#[derive(Clone, Copy)]
+struct FfmpegRun<'a> {
+    invocations: &'a [ffmpeg_provenance::Invocation],
+    lanes: &'a [ffmpeg_provenance::LaneToolchain],
+    remap: &'a ffmpeg_provenance::Remap,
 }
 
 /// Selection, binary inspection, staging and atomic promotion. Linux inspects
@@ -953,6 +1007,7 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         sealed_archives,
         prebuild_input,
         delivery_contract,
+        ffmpeg,
     } = finish;
 
     select::refuse_wrong_triple(inventory, &args.target_id, artifacts)
@@ -997,6 +1052,15 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         }
     }
 
+    let ffmpeg_outputs = write_ffmpeg_provenance(
+        checkout,
+        &args.target_id,
+        commit,
+        expected_lock,
+        artifacts,
+        ffmpeg,
+    )?;
+
     let stage = work.join("stage");
     let _ = fs::remove_dir_all(&stage);
     fs::create_dir_all(&stage)?;
@@ -1026,6 +1090,10 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         .iter()
         .map(|(dest, bytes)| (dest.as_str(), bytes.as_slice()))
         .collect();
+    ffmpeg_provenance::require_named_outputs(
+        staged_files_borrowed.iter().copied(),
+        &ffmpeg_outputs,
+    )?;
     let staged_file_paths: Vec<&str> = staged_files_with_bytes
         .iter()
         .map(|(dest, _)| dest.as_str())
@@ -1434,6 +1502,7 @@ struct BuildLane<'a> {
     ffmpeg_archive: &'a Path,
     ffmpeg_run_id: &'a str,
     generations: &'a mut target_cache::Generations,
+    ffmpeg_invocations: &'a mut Vec<ffmpeg_provenance::Invocation>,
 }
 
 fn cargo_argv(triple: &str, bins: &[(String, String)]) -> Vec<String> {
@@ -1547,7 +1616,16 @@ fn build_lane(lane: BuildLane<'_>) -> Result<BTreeMap<ArtifactId, PathBuf>, Prod
                 cargo_rendered_errors(&String::from_utf8_lossy(&output.stdout))
             )));
         }
-        stdout.push_str(&String::from_utf8_lossy(&output.stdout));
+        let batch_stdout = String::from_utf8_lossy(&output.stdout);
+        lane.ffmpeg_invocations.push(ffmpeg_provenance::Invocation {
+            triple: lane.triple.to_owned(),
+            out_dirs: bind_ffmpeg_build_script_out_dirs(&batch_stdout),
+            artifacts: bind_cargo_json(&batch_stdout, lane.triple)
+                .map_err(|error| ProduceError::new(error.to_string()))?
+                .into_keys()
+                .collect(),
+        });
+        stdout.push_str(&batch_stdout);
         stdout.push('\n');
     }
     lane.generations.record(&stdout);
@@ -1623,6 +1701,41 @@ fn build_screen_ocr_helper(
         )));
     }
     Ok(artifact)
+}
+
+/// Writes `share/provenance/ffmpeg/build.json`'s source into the checkout and
+/// returns the shipped binaries it names as carrying FFmpeg.
+fn write_ffmpeg_provenance(
+    checkout: &Path,
+    target_id: &str,
+    commit: &str,
+    cargo_lock_sha256: &str,
+    artifacts: &BTreeMap<ArtifactId, PathBuf>,
+    ffmpeg: FfmpegRun<'_>,
+) -> Result<BTreeSet<String>, ProduceError> {
+    let pin = parse_ffmpeg_pin(&fs::read_to_string(
+        checkout.join("core/distribution/builder-inputs.toml"),
+    )?)
+    .map_err(ProduceError::new)?;
+    let provenance = ffmpeg_provenance::assemble(
+        &ffmpeg_provenance::Inputs {
+            target_id,
+            commit,
+            cargo_lock_sha256,
+            pin: &pin,
+            invocations: ffmpeg.invocations,
+            lanes: ffmpeg.lanes,
+            artifacts,
+            remap: ffmpeg.remap,
+        },
+        |out_dir, triple| ffmpeg_provenance::read_build(out_dir, triple, &pin),
+    )?;
+    let path = checkout.join(ffmpeg_provenance::SOURCE);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(&path, &provenance.document)?;
+    Ok(provenance.outputs)
 }
 
 fn require_single_ffmpeg_out_dir(
@@ -4070,6 +4183,8 @@ class = "notice"
                     ..
                 }
             ) && !matches!(entry, Entry::ScreenOcr { .. })
+                // Produce writes this one into its checkout; the committed tree has none.
+                && !matches!(entry, Entry::Copy { source, .. } if source == ffmpeg_provenance::SOURCE)
         });
         let artifacts_root = tempfile::Builder::new()
             .prefix("solstone-distribution-linux-stage-artifacts-")
