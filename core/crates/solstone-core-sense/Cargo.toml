@@ -38,7 +38,7 @@ test = false
 required-features = ["test-stubs"]
 
 [features]
-full-tests = []
+full-tests = ["solstone-core-callosum/test-fixtures"]
 test-stubs = []
 
 [dev-dependencies]
