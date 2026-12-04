@@ -109,7 +109,7 @@ pub fn edge_inputs(root: &Path, rel: &str) -> Option<String> {
         } else {
             root.join(parent)
         };
-        return SpeechInputs::segment(root, &dir).version();
+        return SpeechInputs::segment_version(root, &dir);
     }
     if !rel.starts_with("facets/") || !rel.contains("/activities/") || !rel.ends_with(".jsonl") {
         return None;

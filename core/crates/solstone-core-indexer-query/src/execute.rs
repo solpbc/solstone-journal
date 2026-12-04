@@ -1453,7 +1453,7 @@ fn visible_rows(clause: &str) -> String {
 
 // Short-circuit for other source families; the per-reader cache groups rows
 // from a facet/day file. An entry keyed by a different source is read afresh.
-const SPEECH_ROWS_CURRENT: &str = "(CASE WHEN path GLOB 'facets/*/activities/????????.jsonl' AND EXISTS (SELECT 1 FROM temp.speech_activity_paths candidates WHERE candidates.path=chunks.path) THEN solstone_speech_row_current(path,idx,content,(SELECT digest FROM temp.speech_activity_proof WHERE id=chunks.rowid)) ELSE 1 END)";
+const SPEECH_ROWS_CURRENT: &str = "(CASE WHEN path GLOB 'facets/*/activities/????????.jsonl' AND COALESCE((SELECT needs_speech_check FROM speech_activity_proof WHERE id=chunks.rowid), EXISTS(SELECT 1 FROM speech_activity_paths candidates WHERE candidates.path=chunks.path)) THEN solstone_speech_row_current(path,idx,content,(SELECT digest FROM speech_activity_proof WHERE id=chunks.rowid)) ELSE 1 END)";
 
 /// While the owner's hidden body days can't be read, no body window's,
 /// Strava workout's or body document's entry is returned: what is already in
@@ -1472,34 +1472,14 @@ pub(crate) fn register_body_data_open(
     // Existing indexes know the facet/day files and the days that have voice
     // sidecars. Keep unrelated searches on SQLite's indexed paths. On upgrade
     // the old day lookup covers the interval before a file has its new stamp.
-    let exists = |name: &str| {
-        connection.query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",
-            [name],
-            |r| r.get::<_, bool>(0),
-        )
-    };
-    let mut sources = vec!["SELECT NULL AS path WHERE 0"];
-    if exists("speaker_edge_inputs")? {
-        sources.push("SELECT path FROM main.speaker_edge_inputs");
+    // Writable index upgrades install these views once. Opening ordinary
+    // read-only searches then needs no temporary schema writes.
+    if !connection.query_row(
+        "SELECT count(*)=2 FROM main.sqlite_schema WHERE name IN ('speech_activity_paths','activity_provenance') AND type IN ('table','view')",
+        [], |r| r.get::<_, bool>(0),
+    )? {
+        register_legacy_speech_views(connection)?;
     }
-    if exists("edge_files")? && exists("files")? {
-        sources.push("SELECT f.path FROM main.files f WHERE f.path GLOB 'facets/*/activities/????????.jsonl' AND EXISTS(SELECT 1 FROM main.edge_files e WHERE e.path >= substr(f.path,-14,8)||'/' AND e.path < substr(f.path,-14,8)||'0' AND e.path LIKE '%/talents/speaker_labels.json')");
-    }
-    let proof = if exists("activity_provenance")? {
-        "SELECT rowid AS id,digest FROM main.activity_provenance"
-    } else {
-        "SELECT NULL AS id,NULL AS digest WHERE 0"
-    };
-    let only = connection.query_row("PRAGMA query_only", [], |r| r.get::<_, bool>(0))?;
-    if only {
-        connection.execute_batch("PRAGMA query_only=OFF")?;
-    }
-    let created = connection.execute_batch(&format!("CREATE TEMP VIEW IF NOT EXISTS speech_activity_proof AS {proof}; CREATE TEMP VIEW IF NOT EXISTS speech_activity_paths AS {}", sources.join(" UNION ALL ")));
-    if only {
-        connection.execute_batch("PRAGMA query_only=ON")?;
-    }
-    created?;
     let root = journal.map(Path::to_owned);
     let last = std::cell::RefCell::new(None::<(String, Option<Vec<u8>>, Option<Vec<String>>)>);
     connection.create_scalar_function(
@@ -1545,6 +1525,37 @@ pub(crate) fn register_body_data_open(
             | FunctionFlags::SQLITE_INNOCUOUS,
         move |_| Ok(open),
     )
+}
+
+fn register_legacy_speech_views(connection: &Connection) -> rusqlite::Result<()> {
+    let exists = |name: &str| {
+        connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",
+            [name],
+            |r| r.get::<_, bool>(0),
+        )
+    };
+    let mut sources = vec!["SELECT NULL AS path WHERE 0"];
+    if exists("speaker_edge_inputs")? {
+        sources.push("SELECT path FROM main.speaker_edge_inputs");
+    }
+    if exists("edge_files")? && exists("files")? {
+        sources.push("SELECT f.path FROM main.files f WHERE f.path GLOB 'facets/*/activities/????????.jsonl' AND EXISTS(SELECT 1 FROM main.edge_files e WHERE e.path >= substr(f.path,-14,8)||'/' AND e.path < substr(f.path,-14,8)||'0' AND e.path LIKE '%/talents/speaker_labels.json')");
+    }
+    let proof = if exists("activity_provenance")? {
+        "SELECT rowid AS id,digest,NULL AS needs_speech_check FROM main.activity_provenance"
+    } else {
+        "SELECT NULL AS id,NULL AS digest,NULL AS needs_speech_check WHERE 0"
+    };
+    let only = connection.query_row("PRAGMA query_only", [], |r| r.get::<_, bool>(0))?;
+    if only {
+        connection.execute_batch("PRAGMA query_only=OFF")?;
+    }
+    let created = connection.execute_batch(&format!("CREATE TEMP VIEW IF NOT EXISTS speech_activity_proof AS {proof}; CREATE TEMP VIEW IF NOT EXISTS speech_activity_paths AS {}", sources.join(" UNION ALL ")));
+    if only {
+        connection.execute_batch("PRAGMA query_only=ON")?;
+    }
+    created
 }
 
 /// Whether the owner's hidden body days can be read; a journal unknown to the

@@ -514,11 +514,14 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
     use solstone_core_indexer::edges::{EdgeValue, candidates::EdgeResolver, extract_file_edges};
     let root = journal.to_owned();
     let resolver = std::cell::RefCell::new(EdgeResolver::new(journal));
-    let last = std::cell::RefCell::new(None::<(String, std::collections::BTreeSet<String>)>);
+    let checked = std::cell::RefCell::new(std::collections::BTreeMap::<
+        (String, bool),
+        std::collections::BTreeSet<String>,
+    >::new());
     connection
         .create_scalar_function(
             "solstone_current_edge",
-            2,
+            3,
             rusqlite::functions::FunctionFlags::SQLITE_UTF8,
             move |ctx| {
                 let rel = ctx.get_raw(0).as_str()?;
@@ -529,8 +532,11 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
                 {
                     return Ok(false);
                 }
-                let mut held = last.borrow_mut();
-                if !held.as_ref().is_some_and(|(path, _)| path == rel) {
+                let pair_only = ctx.get_raw(2).as_str()? == "spoke-with"
+                    && rel.ends_with("/talents/speaker_labels.json");
+                let key = (rel.to_owned(), pair_only);
+                let mut held = checked.borrow_mut();
+                if !held.contains_key(&key) {
                     let source_path = if rel.starts_with("facets/") {
                         root.join(rel)
                     } else {
@@ -544,10 +550,19 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
                         EdgeValue::Int(v) => v.into(),
                         EdgeValue::Float(v) => v.into(),
                     };
-                    let rows = extract_file_edges(&root, rel, &source_path, &mut resolver)
-                        .ok()
+                    let current = if pair_only {
+                        solstone_core_indexer::edges::current_spoke_with_edges(
+                            &root,
+                            rel,
+                            &mut resolver,
+                        )
+                    } else {
+                        extract_file_edges(&root, rel, &source_path, &mut resolver)
+                            .map(|file| file.rows)
+                    };
+                    let rows = current
                         .into_iter()
-                        .flat_map(|file| file.rows)
+                        .flatten()
                         .map(|r| {
                             serde_json::json!([
                                 r.src,
@@ -568,13 +583,18 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
                             .to_string()
                         })
                         .collect();
-                    *held = Some((rel.to_owned(), rows));
+                    // Ranking and evidence revisit the same files in different
+                    // orders. Keep a bounded working set for this read only.
+                    if held.len() >= 128 {
+                        held.clear();
+                    }
+                    held.insert(key.clone(), rows);
                 }
-                Ok(held.as_ref().is_some_and(|(_, rows)| rows.contains(row)))
+                Ok(held.get(&key).is_some_and(|rows| rows.contains(row)))
             },
         )
         .map_err(|e| unavailable(path.clone(), e))?;
-    let current = "solstone_current_edge(e.path,json_array(e.src,e.dst,e.kind,e.directed,e.src_name,e.dst_name,e.day,e.facet,e.source,e.path,e.anchor,e.label,e.ts,e.weight))";
+    let current = "solstone_current_edge(e.path,json_array(e.src,e.dst,e.kind,e.directed,e.src_name,e.dst_name,e.day,e.facet,e.source,e.path,e.anchor,e.label,e.ts,e.weight),e.kind)";
     let before_upgrade = if has_files {
         "(NOT EXISTS (SELECT 1 FROM main.edge_files WHERE path='edges:speaker-tiers') OR EXISTS (SELECT 1 FROM main.edge_files f WHERE f.path=e.path AND f.mtime<=0)) AND EXISTS (SELECT 1 FROM main.edge_files f WHERE f.path >= e.day||'/' AND f.path < e.day||'0' AND f.path LIKE '%/talents/speaker_labels.json')"
     } else {

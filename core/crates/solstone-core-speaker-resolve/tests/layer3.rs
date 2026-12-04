@@ -720,7 +720,7 @@ fn voiceprint_confirmed_structural_labels_resolve_in_voice_names_with_discrete_b
         Some("structural_single_speaker")
     );
 
-    // Verify downstream VoiceNames accepts confirmed acoustic and gates unconfirmed structural.
+    // Only a policy-qualified high is an asserted voice downstream.
     let voices = VoiceNames {
         principal: "owner".to_owned(),
         owner_voice_confirmed: true,
@@ -741,13 +741,13 @@ fn voiceprint_confirmed_structural_labels_resolve_in_voice_names_with_discrete_b
         .unwrap()
         .clone()
     };
+    assert_eq!(voices.name_for(&row(&clear.labels[&1])), None);
+    assert_eq!(voices.name_for(&row(&clear_medium.labels[&1])), None);
+    let qualified =
+        json!({"speaker":"alpha","method":"acoustic","confidence":"high","attribution_policy":2});
     assert_eq!(
-        voices.name_for(&row(&clear.labels[&1])).as_deref(),
+        voices.name_for(qualified.as_object().unwrap()).as_deref(),
         Some("Alpha")
-    );
-    assert_eq!(
-        voices.name_for(&row(&clear_medium.labels[&1])).as_deref(),
-        Some("Gamma")
     );
     assert_eq!(voices.name_for(&row(&unconfirmed.labels[&1])), None);
 }

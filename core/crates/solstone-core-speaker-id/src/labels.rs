@@ -164,7 +164,7 @@ pub fn write_full_labels_checked(
     let _lock = hold_lock(&path, LockOptions::default()).map_err(LabelsError::Lock)?;
     admitted().map_err(LabelsError::PublicationRefused)?;
     let corrections = read_corrections(segment_dir).map_err(LabelsError::Corrections)?;
-    let current = read_patch_base(&path)?;
+    let current = read_existing_labels(&path, true)?;
     let result = build_repaired_label_payload(Some(&current), corrections, fresh_labels, metadata)?;
     write_labels_bound(&path, &parent, result, &admitted)
 }
@@ -720,6 +720,13 @@ fn read_current_labels(path: &Path) -> Option<Map<String, Value>> {
 }
 
 fn read_patch_base(path: &Path) -> Result<Map<String, Value>, LabelsError> {
+    read_existing_labels(path, false)
+}
+
+fn read_existing_labels(
+    path: &Path,
+    allow_metadata_only: bool,
+) -> Result<Map<String, Value>, LabelsError> {
     let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -738,6 +745,11 @@ fn read_patch_base(path: &Path) -> Result<Map<String, Value>, LabelsError> {
     let base = value
         .as_object()
         .ok_or_else(|| LabelsError::MalformedCurrentLabels("expected an object".to_owned()))?;
+    // The original full writer preserved extensions in a metadata-only
+    // sidecar. A present but malformed labels value is not that format.
+    if allow_metadata_only && !base.contains_key("labels") {
+        return Ok(base.clone());
+    }
     let labels = base
         .get("labels")
         .and_then(Value::as_array)

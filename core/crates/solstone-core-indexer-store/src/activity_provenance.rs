@@ -23,7 +23,8 @@ pub(crate) const CREATE_ACTIVITY_PROVENANCE: &str = "\
 CREATE TABLE IF NOT EXISTS activity_provenance(
 rowid INTEGER PRIMARY KEY,
 digest BLOB NOT NULL,
-hidden INTEGER NOT NULL CHECK (hidden IN (0, 1))
+hidden INTEGER NOT NULL CHECK (hidden IN (0, 1)),
+needs_speech_check INTEGER DEFAULT NULL CHECK (needs_speech_check IN (0, 1))
 )";
 
 pub(crate) const CREATE_ACTIVITY_MEMBERSHIP: &str = "\
@@ -90,11 +91,20 @@ pub(crate) fn record_activity_provenance(
     conn: &Connection,
     rowid: i64,
     digest: &[u8; 32],
-    hidden: bool,
+    source: Option<&JsonObject>,
 ) -> Result<(), StoreError> {
+    let needs_speech_check = source.is_none_or(|row| {
+        !solstone_core_format::content::is_body_record(row)
+            && !solstone_core_format::content::is_strava_reading(row)
+            && (row.contains_key("_speech_inputs")
+                || row
+                    .get("segments")
+                    .and_then(serde_json::Value::as_array)
+                    .is_some_and(|segments| !segments.is_empty()))
+    });
     conn.execute(
-        "INSERT INTO activity_provenance(rowid, digest, hidden) VALUES (?, ?, ?)",
-        params![rowid, digest.as_slice(), i64::from(hidden)],
+        "INSERT INTO activity_provenance(rowid, digest, hidden, needs_speech_check) VALUES (?, ?, ?, ?)",
+        params![rowid, digest.as_slice(), hidden_flag(source), needs_speech_check],
     )?;
     Ok(())
 }

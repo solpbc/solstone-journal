@@ -11,6 +11,7 @@ mod observation;
 pub mod registry;
 mod screen;
 mod speaker;
+pub use speaker::current_spoke_with_edges;
 
 use std::fmt;
 use std::fs;
@@ -1921,6 +1922,10 @@ mod tests {
         assert_eq!(row.source, "speaker");
         assert_eq!(row.directed, 0);
         assert_eq!(row.ts, EdgeValue::Int(1_777_550_400_000));
+        assert_eq!(
+            current_spoke_with_edges(&root, rel, &mut EdgeResolver::new(&root)).unwrap(),
+            extracted.rows
+        );
         fs::remove_dir_all(root).expect("cleanup speaker spoke root");
     }
 

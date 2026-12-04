@@ -181,7 +181,11 @@ pub(super) fn load_who_spoke_snapshot(
 }
 
 /// Content fingerprint for a generated artifact. Never embeds or re-scores audio.
-pub(super) fn derivation_version(journal: &Path, dir: &Path) -> Result<Option<(String, bool)>, ()> {
+pub(super) fn derivation_version(
+    journal: &Path,
+    dir: &Path,
+    assess_risk: bool,
+) -> Result<Option<(String, bool)>, ()> {
     use sha2::{Digest, Sha256};
     use std::io::ErrorKind;
     let relative = dir.strip_prefix(journal).map_err(|_| ())?;
@@ -268,13 +272,13 @@ pub(super) fn derivation_version(journal: &Path, dir: &Path) -> Result<Option<(S
         local.update(name.as_bytes());
         local.update([0]);
     }
-    type Cache = HashMap<std::path::PathBuf, ([u8; 32], Option<(String, bool)>)>;
+    type Cache = HashMap<std::path::PathBuf, ([u8; 32], bool, Option<(String, bool)>)>;
     static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
     let signature: [u8; 32] = local.finalize().into();
     if let Some(result) = CACHE.lock().ok().and_then(|c| {
         c.get(dir)
-            .filter(|(key, _)| *key == signature)
-            .map(|(_, result)| result.clone())
+            .filter(|(key, assessed, _)| *key == signature && (*assessed || !assess_risk))
+            .map(|(_, _, result)| result.clone())
     }) {
         return Ok(result);
     }
@@ -309,6 +313,9 @@ pub(super) fn derivation_version(journal: &Path, dir: &Path) -> Result<Option<(S
         hash.update([0]);
         let file_digest = Sha256::digest(&bytes);
         hash.update(file_digest);
+        if !assess_risk {
+            continue;
+        }
         if let Some(stem) = name.strip_suffix(".jsonl") {
             source_digests.insert(stem.to_string(), format!("{file_digest:x}"));
         }
@@ -384,7 +391,7 @@ pub(super) fn derivation_version(journal: &Path, dir: &Path) -> Result<Option<(S
         if cache.len() >= 2048 {
             cache.clear();
         }
-        cache.insert(dir.to_owned(), (signature, result.clone()));
+        cache.insert(dir.to_owned(), (signature, assess_risk, result.clone()));
     }
     Ok(result)
 }

@@ -1333,8 +1333,12 @@ pub(crate) mod tests {
             true,
         )
         .unwrap();
-        std::fs::write(segment.join("transcript.jsonl"), "{}\n").unwrap();
+        let transcript = b"{}\n{\"sentence_id\":7,\"start\":0,\"text\":\"First line\"}\n{\"sentence_id\":8,\"start\":1,\"text\":\"Next line\"}\n";
+        std::fs::write(segment.join("transcript.jsonl"), transcript).unwrap();
         let mut resolved = output(Vec::new());
+        resolved.metadata.source_sha256 = Some(
+            solstone_core_speaker_id::labels::compute_bytes_sha256(transcript),
+        );
         resolved.labels[0].speaker = Some("ada".to_owned());
         resolved.labels[0].confidence = Some("high".to_owned());
         resolved.labels[0].method = Some("acoustic".to_owned());
@@ -1354,6 +1358,11 @@ pub(crate) mod tests {
         // Derived from solstone/talent/speaker_attribution.py:73-79.
         let root = tempfile::tempdir().unwrap();
         let resolved = accumulation_fixture(root.path());
+        let segment = root.path().join("chronicle/20260101/main/090000_300");
+        solstone_core_speaker_resolve::backfill::write_resolved_backfill_labels(
+            &segment, &resolved,
+        )
+        .unwrap();
         accumulate_with_embeddings(
             root.path(),
             "20260101",
@@ -1374,21 +1383,33 @@ pub(crate) mod tests {
     fn post_path_accumulates_eligible_voiceprints() {
         // Derived from solstone/talent/speaker_attribution.py:204-210.
         let root = tempfile::tempdir().unwrap();
-        let resolved = accumulation_fixture(root.path());
-        accumulate_with_embeddings(
+        let mut resolved = accumulation_fixture(root.path());
+        let mut maybe = resolved.labels[0].clone();
+        maybe.sentence_id = 8;
+        maybe.candidate = maybe.speaker.take();
+        maybe.confidence = Some("medium".into());
+        resolved.labels.push(maybe);
+        let segment = root.path().join("chronicle/20260101/main/090000_300");
+        write_statement_embeddings(
+            &segment.join("transcript.npz"),
+            &[7, 8],
+            &[vector(0., 1.), vector(0., 1.)],
+        );
+        apply_result(
             root.path(),
+            r#"{"attributions":[]}"#,
             "20260101",
-            solstone_core_journal_io::SegmentLayout::Named,
             "090000_300",
             "main",
-            &resolved,
-            vec![AccumulationEmbedding {
-                sentence_id: 7,
-                values: vector(0.0, 1.0),
-            }],
+            SegmentLayout::Named,
+            &SpeakerAttributionState { resolved },
         )
         .unwrap();
-        assert!(solstone_core_entity::load_entity_voiceprints_file(root.path(), "ada").is_some());
+        let archive =
+            solstone_core_entity::load_entity_voiceprints_file(root.path(), "ada").unwrap();
+        assert_eq!(archive.rows, 1, "only the matched line may train the voice");
+        let saved: Value = serde_json::from_str(&archive.metadata[0]).unwrap();
+        assert_eq!(saved["sentence_id"], 7);
     }
 
     #[test]

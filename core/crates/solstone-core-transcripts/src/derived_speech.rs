@@ -22,13 +22,23 @@ pub struct SpeechInputs {
 }
 
 impl SpeechInputs {
+    /// Compare a saved source digest without decoding label decisions. A
+    /// digest match proves the complete source content is unchanged.
+    pub fn segment_version(root: &Path, dir: &Path) -> Option<String> {
+        Self::read_segment(root, dir, false).version()
+    }
+
     pub fn segment(root: &Path, dir: &Path) -> Self {
+        Self::read_segment(root, dir, true)
+    }
+
+    fn read_segment(root: &Path, dir: &Path, assess_risk: bool) -> Self {
         let mut result = Self::default();
         let Some(key) = dir.strip_prefix(root).ok().and_then(Path::to_str) else {
             result.unreadable = true;
             return result;
         };
-        match super::who_spoke::derivation_version(root, dir) {
+        match super::who_spoke::derivation_version(root, dir, assess_risk) {
             Ok(Some((hash, legacy_risk))) => {
                 result.legacy_risk = legacy_risk;
                 result.versions.insert(key.replace('\\', "/"), hash);

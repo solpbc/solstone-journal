@@ -36,8 +36,7 @@ use solstone_core_memory_original::{OriginalRead, read_original};
 use crate::StoreError;
 use crate::activity_provenance::{
     activity_membership_current, activity_source_current, delete_activity_provenance, digest_bytes,
-    hidden_flag, missing_activity_memberships, record_activity_membership,
-    record_activity_provenance,
+    missing_activity_memberships, record_activity_membership, record_activity_provenance,
 };
 use crate::calendar::{
     Identity, Relisted, forget_calendar_path, index_calendar_file, listing_zone, relist,
@@ -3383,13 +3382,14 @@ fn index_file(
             )
         })?;
         if let Some(digest) = activity_digest {
-            record_activity_provenance(conn, rowid, &digest, hidden_flag(chunk.source.as_ref()))
-                .map_err(|error| {
+            record_activity_provenance(conn, rowid, &digest, chunk.source.as_ref()).map_err(
+                |error| {
                     solstone_core_cli_copy::MessageDetail::message(
                         "journal.cli.journal.indexer.files.activity.provenance.insert",
                         [("rel", &(rel)), ("error", &(error))],
                     )
-                })?;
+                },
+            )?;
         }
         if let Some(offset_ms) = chunk.group_offset_ms {
             conn.execute(

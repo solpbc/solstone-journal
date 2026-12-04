@@ -390,6 +390,9 @@ pub(crate) fn rebuild_empty_index(journal: &Path) -> Result<(), StoreError> {
     )?;
     let tx = conn.transaction()?;
 
+    tx.execute("DROP VIEW IF EXISTS speech_activity_paths", [])?;
+    tx.execute("DROP VIEW IF EXISTS speech_activity_proof", [])?;
+    tx.execute("DROP TABLE IF EXISTS speaker_edge_inputs", [])?;
     tx.execute("DROP TRIGGER IF EXISTS chunk_sources_keys", [])?;
     if sqlite_table_exists(&tx, "chunks")? {
         tx.execute("DROP TABLE chunks", [])?;
@@ -835,6 +838,13 @@ pub(crate) fn migrate_chunk_classification_screen_text(
     Ok(())
 }
 
+/// Consulted only for rows indexed before per-row speech admission. The
+/// candidate's own facet/day and that day's edge paths are indexed lookups.
+const SPEECH_ACTIVITY_PATHS: &str = "SELECT path FROM speaker_edge_inputs UNION ALL \
+ SELECT f.path FROM files f WHERE f.path GLOB 'facets/*/activities/????????.jsonl' \
+ AND EXISTS(SELECT 1 FROM edge_files e WHERE e.path>=substr(f.path,-14,8)||'/' \
+ AND e.path<substr(f.path,-14,8)||'0' AND e.path LIKE '%/talents/speaker_labels.json')";
+
 fn create_schema(conn: &Connection) -> Result<(), StoreError> {
     conn.execute(CREATE_FILES, [])?;
     if !conn.query_row(
@@ -885,6 +895,17 @@ fn create_schema(conn: &Connection) -> Result<(), StoreError> {
     conn.execute(CREATE_CALENDAR_HITS_IDENTITY, [])?;
     conn.execute(crate::calendar_schedule::CREATE_CALENDAR_PEOPLE, [])?;
     conn.execute(CREATE_ACTIVITY_PROVENANCE, [])?;
+    if !conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('activity_provenance') WHERE name='needs_speech_check')",
+        [], |row| row.get::<_,bool>(0),
+    )? {
+        conn.execute("ALTER TABLE activity_provenance ADD COLUMN needs_speech_check INTEGER DEFAULT NULL CHECK(needs_speech_check IN (0,1))", [])?;
+    }
+    conn.execute(
+        &format!("CREATE VIEW IF NOT EXISTS speech_activity_paths AS {SPEECH_ACTIVITY_PATHS}"),
+        [],
+    )?;
+    conn.execute("CREATE VIEW IF NOT EXISTS speech_activity_proof AS SELECT rowid AS id,digest,needs_speech_check FROM activity_provenance", [])?;
     conn.execute(CREATE_ACTIVITY_MEMBERSHIP, [])?;
     conn.execute(
         "REPLACE INTO edge_files(path, mtime) VALUES (?, ?)",

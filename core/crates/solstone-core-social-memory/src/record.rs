@@ -113,7 +113,7 @@ pub fn build_record(
     created_at: Timestamp,
     now: Timestamp,
 ) -> Result<ActivityRecord, RecordError> {
-    let mut row = solstone_core_facets::get_activity_record(
+    let mut row = solstone_core_facets::get_stored_activity_record(
         journal,
         &activity.facet,
         &activity.day,
@@ -177,12 +177,10 @@ pub fn build_record(
         .map(str::trim)
         .filter(|text| !text.is_empty())
         .map(ToOwned::to_owned);
-    let title = text("title")
-        .or_else(|| text("description"))
-        .unwrap_or_default();
+    let stored_title = text("title").or_else(|| text("description"));
     let summary = story.or_else(|| text("description"));
     if (scope.legacy_risk() || had_activity_words || withheld_summary)
-        && title.is_empty()
+        && stored_title.is_none()
         && summary.is_none()
         && segments.iter().all(|s| s.summary.is_none())
     {
@@ -190,7 +188,7 @@ pub fn build_record(
     }
     Ok(ActivityRecord {
         record_type: ACTIVITY_COLLECTION.to_owned(),
-        title,
+        title: stored_title.unwrap_or_else(|| solstone_core_facets::activity_display_title(&row)),
         summary,
         started_at: first.started_at.clone(),
         ended_at: last.ended_at.clone(),
@@ -328,7 +326,7 @@ pub(crate) mod tests {
     #[test]
     fn losing_the_only_stamped_words_withholds_the_share_but_an_owner_title_survives() {
         use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
-        for summary_only in [false, true] {
+        for stamped_field in ["title", "description", "activity_summary"] {
             let (dir, activity) = activity_journal();
             let root = dir.path();
             let seg = root.join("chronicle/20261121/desk/090000_300");
@@ -344,30 +342,57 @@ pub(crate) mod tests {
             let path = root.join("facets/work/activities/20261121.jsonl");
             let mut row = serde_json::json!({"id": activity.id, "activity":"meeting", "stream":"desk","segments":["090000_300"]});
             let mut sense = serde_json::json!({});
-            if summary_only {
+            if stamped_field == "activity_summary" {
                 sense["activity_summary"] = statement;
                 sense[RECEIPT]["activity_summary"] = proof.into();
             } else {
-                row["title"] = statement;
-                row[RECEIPT]["title"] = proof.into();
+                row[stamped_field] = statement;
+                row[RECEIPT][stamped_field] = proof.into();
             }
             fs::write(seg.join("talents/sense.json"), sense.to_string()).unwrap();
             fs::write(&path, row.to_string()).unwrap();
             let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
-            assert!(build_record(root, &activity, now, now).is_ok());
+            let admitted = build_record(root, &activity, now, now).unwrap();
+            if stamped_field == "activity_summary" {
+                assert_eq!(
+                    admitted.segments[0].summary.as_deref(),
+                    Some("The guest agreed.")
+                );
+            } else {
+                assert_eq!(admitted.title, "The guest agreed.");
+            }
             fs::remove_file(labels).unwrap();
             assert_eq!(
                 build_record(root, &activity, now, now),
                 Err(RecordError::NoVerifiedContent)
             );
             row["source"] = "user".into();
-            row["title"] = "My own title".into();
+            row["title"] = "Meeting".into();
             fs::write(&path, row.to_string()).unwrap();
             assert_eq!(
                 build_record(root, &activity, now, now).unwrap().title,
-                "My own title"
+                "Meeting"
             );
         }
+    }
+
+    #[test]
+    fn a_metadata_only_activity_keeps_its_display_title() {
+        let (dir, activity) = activity_journal();
+        let root = dir.path();
+        let seg = root.join("chronicle/20261121/desk/090000_300");
+        fs::write(seg.join("talents/sense.json"), "{}").unwrap();
+        let row = serde_json::json!({"id":activity.id,"activity":"meeting","stream":"desk","segments":["090000_300"]});
+        fs::write(
+            root.join("facets/work/activities/20261121.jsonl"),
+            row.to_string(),
+        )
+        .unwrap();
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+        let record = build_record(root, &activity, now, now).unwrap();
+        assert_eq!(record.title, "Meeting");
+        assert!(record.summary.is_none());
+        assert!(record.segments[0].summary.is_none());
     }
 
     fn json_for_test(confidence: &str) -> String {
