@@ -22789,6 +22789,12 @@ journal.window.stored.evernote.url = url: { $url }
 
 journal.window.stored.evernote.task.due = { $title }, due { $due }
 
+journal.window.stored.daylio.mood = mood: { $mood }
+
+journal.window.stored.daylio.activities = activities: { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
 journal.window.import.content.fallback.note = Note
 
 journal.window.import.content.fallback.conversation.numbered = Conversation { $number }

@@ -23,6 +23,7 @@ pub mod chatgpt;
 pub mod claude;
 pub mod conversations;
 pub mod day_one;
+pub mod daylio;
 pub mod document;
 pub mod evernote;
 pub mod garmin;
