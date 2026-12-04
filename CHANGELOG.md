@@ -96,6 +96,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
 - home's needs-a-hand notice no longer shows an internal code.
 - in a browser, the dashboard lock card now shows your journal's mark instead of two images that didn't load, and settings → dashboard lock now says "PIN is on." to match "PIN is off."
+- catching up on an older day with hundreds of photos from your Photos library no longer holds up thinking on newer recordings or stops before finishing the day.
 
 ## [2.0.99] - 2026-12-03
 

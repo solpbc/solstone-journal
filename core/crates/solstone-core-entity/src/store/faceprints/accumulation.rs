@@ -152,6 +152,15 @@ pub fn reconcile_activity(
         return Ok(0);
     }
     let _trust = crate::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?;
+    if record.get("activity").and_then(Value::as_str) != Some("meeting") {
+        let activity = record
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or("activity id missing")?;
+        let coordinate =
+            serde_json::to_string(&[facet, day, activity]).map_err(|e| e.to_string())?;
+        return super::storage::remove_meeting_activity_coordinate(journal, &coordinate);
+    }
     let directories = crate::live_journal_entities(journal).map_err(|e| e.to_string())?;
     let holders = face_holders(journal, &directories)?;
     let relevant = relevant_entities(record, &directories, &holders);

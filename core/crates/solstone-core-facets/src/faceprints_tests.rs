@@ -549,3 +549,491 @@ fn unresolved_merge_recovery_refuses_recording_deletion_before_any_source_moves(
             .is_file()
     );
 }
+
+fn seed_photo_face_fixture(
+    root: &Path,
+    day: &str,
+    segments: &[&str],
+    initial_personal_coords: bool,
+) {
+    if !root.join("facets/work/facet.json").is_file() {
+        crate::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+    }
+    if !root.join("facets/personal/facet.json").is_file() {
+        crate::create_facet(root, "personal", "Personal", "", "", "", None).unwrap();
+    }
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        br#"{"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+    )
+    .unwrap();
+    for id in std::iter::once("a".to_owned()).chain((0..25).map(|i| format!("extra_{i:02}"))) {
+        let dir = root.join("entities").join(&id);
+        if !dir.join("entity.json").is_file() {
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("entity.json"),
+                serde_json::to_vec(
+                    &json!({"id": id, "name": format!("Person {id}"), "type": "Person"}),
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        }
+    }
+    let encoder = faceprints::Encoder {
+        id: "synthetic".into(),
+        sha256: "0".repeat(64),
+        width: faceprints::WIDTH,
+    };
+    let mut emb = vec![0.0_f32; faceprints::WIDTH];
+    emb[0] = 1.0;
+    for (idx, seg) in segments.iter().enumerate() {
+        fs::create_dir_all(root.join("chronicle").join(day).join("photos").join(seg)).unwrap();
+        let mut activities = std::collections::BTreeSet::new();
+        if initial_personal_coords {
+            activities
+                .insert(serde_json::to_string(&["personal", day, &format!("p_{idx}")]).unwrap());
+        }
+        let face = faceprints::Face {
+            embedding: emb.clone(),
+            metadata: faceprints::Metadata {
+                schema_version: 1,
+                key: faceprints::FaceKey {
+                    day: day.into(),
+                    stream: "photos".into(),
+                    stream_layout: "named".into(),
+                    segment_key: (*seg).into(),
+                    source_name: "original.jpg".into(),
+                    frame_id: 0,
+                    face_idx: idx,
+                },
+                activities,
+                source: faceprints::Source::Photo,
+                label_text: None,
+                quality: 0.9,
+                det_score: 0.95,
+                face_w: 64.0,
+                category: "photo".into(),
+                crop: None,
+                added_at: "2026-11-01T00:00:00Z".into(),
+                rejected: false,
+            },
+        };
+        let seg_rel = format!("chronicle/{day}/photos/{seg}");
+        faceprints::record_photo_faces(
+            root,
+            &seg_rel,
+            &encoder,
+            &std::collections::BTreeMap::from([("a".into(), vec![face])]),
+        )
+        .unwrap();
+    }
+}
+
+fn photo_face_coords(
+    root: &Path,
+    entity_id: &str,
+    day: &str,
+    seg: &str,
+) -> std::collections::BTreeSet<String> {
+    faceprints::load(root, entity_id)
+        .unwrap()
+        .0
+        .unwrap()
+        .faces
+        .into_iter()
+        .find(|f| f.metadata.key.day == day && f.metadata.key.segment_key == seg)
+        .unwrap()
+        .metadata
+        .activities
+}
+
+#[test]
+fn photo_activity_appends_and_deferred_batch_bound_entity_scans_and_sync_coordinates() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let segs: Vec<String> = (0..10).map(|i| format!("1200{i:02}_0")).collect();
+    let seg_refs: Vec<&str> = segs.iter().map(String::as_str).collect();
+    seed_photo_face_fixture(root, "20261101", &seg_refs, true);
+
+    // Immediate appends: 1 listing and 1 archive-holder identity read per append
+    // (never quadratic in N and never reading the 25 non-face entities).
+    counters::reset_test_counters();
+    for (idx, seg) in seg_refs.iter().enumerate() {
+        let _ = crate::append_activity_record(
+            root,
+            "work",
+            "20261101",
+            json!({
+                "id": format!("photo_{idx}"),
+                "activity": "photography",
+                "stream": "photos",
+                "segments": [seg],
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        )
+        .unwrap();
+    }
+    assert_eq!(counters::entities_dir_listing_count(), 10);
+    assert_eq!(counters::identity_read_count(), 10);
+    for (idx, seg) in seg_refs.iter().enumerate() {
+        let coords = photo_face_coords(root, "a", "20261101", seg);
+        assert!(coords.contains(
+            &serde_json::to_string(&["work", "20261101", &format!("photo_{idx}")]).unwrap()
+        ));
+        assert!(coords.contains(
+            &serde_json::to_string(&["personal", "20261101", &format!("p_{idx}")]).unwrap()
+        ));
+    }
+
+    // Deferred batch replay: 1 listing and 1 archive-holder identity read total across all 10 appends.
+    seed_photo_face_fixture(root, "20261102", &seg_refs, false);
+    counters::reset_test_counters();
+    let mut pending = crate::PendingPhotoFacetSync::default();
+    for (idx, seg) in seg_refs.iter().enumerate() {
+        let _ = crate::append_activity_record_checked_deferring_photo_sync(
+            root,
+            "work",
+            "20261102",
+            json!({
+                "id": format!("batch_{idx}"),
+                "activity": "photography",
+                "stream": "photos",
+                "segments": [seg],
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+            &mut pending,
+            || Ok(()),
+        )
+        .unwrap();
+    }
+    assert_eq!(counters::entities_dir_listing_count(), 0);
+    assert_eq!(counters::identity_read_count(), 0);
+    pending.flush(root);
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+    assert_eq!(counters::identity_read_count(), 1);
+    for (idx, seg) in seg_refs.iter().enumerate() {
+        let coords = photo_face_coords(root, "a", "20261102", seg);
+        assert_eq!(
+            coords,
+            std::collections::BTreeSet::from([serde_json::to_string(&[
+                "work",
+                "20261102",
+                &format!("batch_{idx}")
+            ])
+            .unwrap()])
+        );
+    }
+    // Second flush is drained and performs zero scans.
+    counters::reset_test_counters();
+    pending.flush(root);
+    assert_eq!(counters::entities_dir_listing_count(), 0);
+    assert_eq!(counters::identity_read_count(), 0);
+}
+
+#[test]
+fn non_photo_non_meeting_write_performs_zero_face_scans_even_with_photo_rows_in_day() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    seed_photo_face_fixture(root, "20261101", &["120000_0"], true);
+    let _ = crate::append_activity_record(
+        root,
+        "work",
+        "20261101",
+        json!({
+            "id": "photo_0",
+            "activity": "photography",
+            "stream": "photos",
+            "segments": ["120000_0"],
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+    )
+    .unwrap();
+
+    counters::reset_test_counters();
+    let _ = crate::append_activity_record(
+        root,
+        "work",
+        "20261101",
+        json!({
+            "id": "writing_0",
+            "activity": "writing",
+            "stream": "screen",
+            "segments": ["130000_300"],
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+    )
+    .unwrap();
+    assert_eq!(counters::entities_dir_listing_count(), 0);
+    assert_eq!(counters::identity_read_count(), 0);
+    assert!(
+        photo_face_coords(root, "a", "20261101", "120000_0")
+            .contains(&serde_json::to_string(&["work", "20261101", "photo_0"]).unwrap())
+    );
+}
+
+#[test]
+fn photo_facet_sync_tracks_hide_unhide_sibling_remove_edit_corrupt_absent_and_reconcile_repair() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    seed_photo_face_fixture(root, "20261101", &["120000_0"], true);
+
+    let p0 = serde_json::to_string(&["personal", "20261101", "p_0"]).unwrap();
+    let w1 = serde_json::to_string(&["work", "20261101", "w1"]).unwrap();
+    let w2 = serde_json::to_string(&["work", "20261101", "w2"]).unwrap();
+    for id in ["w1", "w2"] {
+        let _ = crate::append_activity_record(
+            root,
+            "work",
+            "20261101",
+            json!({
+                "id": id,
+                "activity": "photography",
+                "stream": "photos",
+                "segments": ["120000_0"],
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        photo_face_coords(root, "a", "20261101", "120000_0"),
+        std::collections::BTreeSet::from([p0.clone(), w1.clone(), w2.clone()])
+    );
+
+    // Hide w1 -> removes only w1, preserving w2 and personal.
+    crate::set_activity_hidden(
+        root,
+        "work",
+        "20261101",
+        "w1",
+        true,
+        "owner",
+        Some("hide"),
+        "t1",
+    )
+    .unwrap();
+    assert_eq!(
+        photo_face_coords(root, "a", "20261101", "120000_0"),
+        std::collections::BTreeSet::from([p0.clone(), w2.clone()])
+    );
+
+    // Unhide w1 -> restores w1.
+    crate::set_activity_hidden(
+        root,
+        "work",
+        "20261101",
+        "w1",
+        false,
+        "owner",
+        Some("unhide"),
+        "t2",
+    )
+    .unwrap();
+    assert_eq!(
+        photo_face_coords(root, "a", "20261101", "120000_0"),
+        std::collections::BTreeSet::from([p0.clone(), w1.clone(), w2.clone()])
+    );
+
+    // Remove w1 via remake_activity_day -> keeps w2 and personal.
+    crate::remake_activity_day(root, "work", "20261101", |rows| {
+        let kept: Vec<_> = rows
+            .iter()
+            .filter(|r| r.get("id").and_then(Value::as_str) != Some("w1"))
+            .cloned()
+            .collect();
+        (Some(kept), ())
+    })
+    .unwrap();
+    assert_eq!(
+        photo_face_coords(root, "a", "20261101", "120000_0"),
+        std::collections::BTreeSet::from([p0.clone(), w2.clone()])
+    );
+
+    // Edit w2's segments away -> clears work completely while keeping personal.
+    crate::update_activity_record(
+        root,
+        "work",
+        "20261101",
+        "w2",
+        &Map::from_iter([("segments".into(), json!(["129999_0"]))]),
+        "owner:update",
+        "move",
+        "t3",
+    )
+    .unwrap();
+    assert_eq!(
+        photo_face_coords(root, "a", "20261101", "120000_0"),
+        std::collections::BTreeSet::from([p0.clone()])
+    );
+
+    // Corrupt JSONL line (`kept` non-empty) must defer without wiping existing coordinates.
+    let _ = crate::append_activity_record(
+        root,
+        "work",
+        "20261101",
+        json!({
+            "id": "w1",
+            "activity": "photography",
+            "stream": "photos",
+            "segments": ["120000_0"],
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+    )
+    .unwrap();
+    let day_file = root.join("facets/work/activities/20261101.jsonl");
+    let mut raw = fs::read_to_string(&day_file).unwrap();
+    raw.push_str("{corrupt json line\n");
+    fs::write(&day_file, raw).unwrap();
+    let seg_set = std::collections::BTreeSet::from(["chronicle/20261101/photos/120000_0".into()]);
+    crate::sync_photo_segment_facets(root, "work", "20261101", &seg_set);
+    assert_eq!(
+        photo_face_coords(root, "a", "20261101", "120000_0"),
+        std::collections::BTreeSet::from([p0.clone(), w1.clone()])
+    );
+
+    // Absent/deleted facet clears its stale coordinates without resurrecting its directory.
+    let stale_deleted = serde_json::to_string(&["deleted_facet", "20261101", "d1"]).unwrap();
+    faceprints::sync_photo_face_activities(
+        root,
+        "deleted_facet",
+        "chronicle/20261101/photos/120000_0",
+        &std::collections::BTreeSet::from([stale_deleted.clone()]),
+    )
+    .unwrap();
+    assert!(photo_face_coords(root, "a", "20261101", "120000_0").contains(&stale_deleted));
+    crate::sync_photo_segment_facets(root, "deleted_facet", "20261101", &seg_set);
+    assert!(!photo_face_coords(root, "a", "20261101", "120000_0").contains(&stale_deleted));
+    assert!(!root.join("facets/deleted_facet").exists());
+
+    // Simulated SIGKILL before batch flush: `reconcile_faceprints` repairs missing photo coords.
+    // First remove the corrupt line so `reconcile_faceprints` can walk `work`.
+    let clean: String = fs::read_to_string(&day_file)
+        .unwrap()
+        .lines()
+        .filter(|line| serde_json::from_str::<Value>(line).is_ok())
+        .map(|line| format!("{line}\n"))
+        .collect();
+    fs::write(&day_file, clean).unwrap();
+
+    seed_photo_face_fixture(root, "20261103", &["150000_0"], false);
+    let mut dropped_pending = crate::PendingPhotoFacetSync::default();
+    let _ = crate::append_activity_record_checked_deferring_photo_sync(
+        root,
+        "work",
+        "20261103",
+        json!({
+            "id": "w_sigkill",
+            "activity": "photography",
+            "stream": "photos",
+            "segments": ["150000_0"],
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+        &mut dropped_pending,
+        || Ok(()),
+    )
+    .unwrap();
+    drop(dropped_pending); // never flushed, simulating hard process kill
+    assert!(photo_face_coords(root, "a", "20261103", "150000_0").is_empty());
+
+    crate::reconcile_faceprints(root).unwrap();
+    assert_eq!(
+        photo_face_coords(root, "a", "20261103", "150000_0"),
+        std::collections::BTreeSet::from([serde_json::to_string(&[
+            "work",
+            "20261103",
+            "w_sigkill"
+        ])
+        .unwrap()])
+    );
+}
+
+#[test]
+fn meeting_transitions_and_removal_still_reconcile_faces() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fixture(root);
+
+    // Start as a non-meeting -> no meeting faces accumulated.
+    let _ = crate::append_activity_record(
+        root,
+        "work",
+        "20261101",
+        json!({
+            "id": "row_1",
+            "activity": "writing",
+            "segments": ["090000_300"],
+            "stream": "screen",
+            "participation": [{"name": "Tile Alias", "entity_id": "a"}],
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+    )
+    .unwrap();
+    assert_eq!(rows(root, "a"), 0);
+
+    // Transition non-meeting -> meeting -> accumulates faces.
+    crate::update_activity_record(
+        root,
+        "work",
+        "20261101",
+        "row_1",
+        &Map::from_iter([("activity".into(), json!("meeting"))]),
+        "owner:update",
+        "was meeting",
+        "t1",
+    )
+    .unwrap();
+    assert_eq!(rows(root, "a"), 1);
+
+    // Transition meeting -> non-meeting -> removes meeting faces.
+    crate::update_activity_record(
+        root,
+        "work",
+        "20261101",
+        "row_1",
+        &Map::from_iter([("activity".into(), json!("writing"))]),
+        "owner:update",
+        "not meeting",
+        "t2",
+    )
+    .unwrap();
+    assert_eq!(rows(root, "a"), 0);
+
+    // Restore meeting, then delete via remake_activity_day -> removes meeting faces.
+    crate::update_activity_record(
+        root,
+        "work",
+        "20261101",
+        "row_1",
+        &Map::from_iter([("activity".into(), json!("meeting"))]),
+        "owner:update",
+        "meeting again",
+        "t3",
+    )
+    .unwrap();
+    assert_eq!(rows(root, "a"), 1);
+    crate::remake_activity_day(root, "work", "20261101", |_| (Some(Vec::new()), ())).unwrap();
+    assert_eq!(rows(root, "a"), 0);
+}
