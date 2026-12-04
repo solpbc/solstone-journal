@@ -9,6 +9,11 @@
 //! from a guess against every voiceprint, before journal #403's rule stopped
 //! that, stay on disk but no longer shape whom a voice is matched to.
 //!
+//! A row also stops counting while its line is named for someone else, the
+//! owner included: one line shapes at most the voice of the person it is
+//! named for now. A voice built from lines that were later named for other
+//! people would otherwise keep sounding like them.
+//!
 //! What each segment named is read from its `talents/speaker_labels.json` and
 //! kept in `awareness/voiceprint_evidence.json`, refreshed whenever that file
 //! changes. The index is derived: deleting it only costs a rebuild.
@@ -20,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_journal_io::{DEFAULT_STREAM, JsonWriteOptions, write_json};
 
-const INDEX_VERSION: u32 = 1;
+const INDEX_VERSION: u32 = 2;
 
 /// Journal-relative location of the evidence index.
 pub fn voiceprint_evidence_path(journal_root: &Path) -> PathBuf {
@@ -35,6 +40,8 @@ struct SegmentEvidence {
     named: BTreeSet<String>,
     /// Sentence id to the entity the owner labelled it as.
     owner: BTreeMap<i64, String>,
+    /// Sentence id to the entity the line is named for now, by any method.
+    named_lines: BTreeMap<i64, String>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -82,6 +89,19 @@ impl VoiceprintEvidence {
     pub fn labelled_by_owner(&mut self, entity_id: &str, metadata: &Value) -> bool {
         self.evidence_for(entity_id, metadata)
             .is_some_and(|(_, labelled)| labelled)
+    }
+
+    /// Whether the row's line is named for someone other than `entity_id` now.
+    pub fn named_for_someone_else(&mut self, entity_id: &str, metadata: &Value) -> bool {
+        let Some((segment, sentence_id)) = row_segment(metadata) else {
+            return false;
+        };
+        self.refresh(&segment);
+        let ids = self.ids_for(entity_id);
+        self.segments
+            .get(&segment)
+            .and_then(|evidence| evidence.named_lines.get(&sentence_id))
+            .is_some_and(|speaker| !ids.contains(speaker))
     }
 
     /// Whether the row's segment named the person, and whether the owner
@@ -148,6 +168,14 @@ impl VoiceprintEvidence {
         let labels = std::fs::read(&path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+        let label_rows = || {
+            labels
+                .as_ref()
+                .and_then(|labels| labels.get("labels"))
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+        };
         let evidence = SegmentEvidence {
             modified_ms,
             named: labels
@@ -159,12 +187,7 @@ impl VoiceprintEvidence {
                 .filter_map(|entry| entry.get("entity_id").and_then(Value::as_str))
                 .map(str::to_owned)
                 .collect(),
-            owner: labels
-                .as_ref()
-                .and_then(|labels| labels.get("labels"))
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
+            owner: label_rows()
                 .filter(|label| {
                     label
                         .get("method")
@@ -175,6 +198,18 @@ impl VoiceprintEvidence {
                     Some((
                         label.get("sentence_id")?.as_i64()?,
                         label.get("speaker")?.as_str()?.to_owned(),
+                    ))
+                })
+                .collect(),
+            named_lines: label_rows()
+                .filter_map(|label| {
+                    Some((
+                        label.get("sentence_id")?.as_i64()?,
+                        label
+                            .get("speaker")?
+                            .as_str()
+                            .filter(|speaker| !speaker.is_empty())?
+                            .to_owned(),
                     ))
                 })
                 .collect(),
@@ -268,6 +303,27 @@ mod tests {
         assert!(!evidence.supports("bob", &row(3)));
         assert!(!evidence.supports("cy", &row(1)));
         assert!(!evidence.supports("ada", &json!({"stream": "mic", "added_at": 0})));
+    }
+
+    #[test]
+    fn a_row_whose_line_is_named_for_someone_else_is_reported() {
+        let root = tempfile::TempDir::new().unwrap();
+        write_labels(
+            root.path(),
+            "20261029/mic/100000_300",
+            json!({"candidate_evidence": [{"entity_id": "ada", "sources": ["speakers"]}],
+                   "labels": [{"sentence_id": 1, "speaker": "ada", "method": "acoustic"},
+                              {"sentence_id": 2, "speaker": "bob", "method": "acoustic"},
+                              {"sentence_id": 3, "speaker": null, "method": null},
+                              {"sentence_id": 4, "speaker": "owner", "method": "owner_centroid"}]}),
+        );
+        let mut evidence = VoiceprintEvidence::load(root.path());
+        assert!(!evidence.named_for_someone_else("ada", &row(1)));
+        assert!(evidence.named_for_someone_else("ada", &row(2)));
+        // An unnamed line, or one the labels don't list, contradicts no one.
+        assert!(!evidence.named_for_someone_else("ada", &row(3)));
+        assert!(!evidence.named_for_someone_else("ada", &row(5)));
+        assert!(evidence.named_for_someone_else("ada", &row(4)));
     }
 
     #[test]

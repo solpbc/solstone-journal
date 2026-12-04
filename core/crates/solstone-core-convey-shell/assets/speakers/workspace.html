@@ -1096,6 +1096,10 @@
   gap: 12px;
 }
 
+.spk-detail-summary[hidden] {
+  display: none;
+}
+
 .spk-detail-summary span {
   display: flex;
   align-items: center;
@@ -3794,7 +3798,15 @@ function runDay(ctx, page) {
         reportSpeakersReady(segments.length ? 'content' : 'empty');
 	        if (ownHash() && ownHash() !== OWNER_TEACH_HASH) {
 	          const hashKey = ownHash();
-	          const found = selectSegmentByHash(hashKey);
+	          const open = segmentForHash(hashKey);
+	          // A refresh after a change on the open recording keeps its panel:
+	          // selecting it again would redraw the panel and drop its notices.
+	          const keptOpen = Boolean(open && sameSegment(selectedSegment, open));
+	          if (keptOpen) {
+	            selectedSegment = open;
+	            refreshOpenDetail(open);
+	          }
+	          const found = keptOpen || selectSegmentByHash(hashKey);
 	          if (!found && segments.length < segmentTotal) {
 	            loadUntilFound(hashKey, requestSeq);
 	          } else if (!found && segmentsComplete) {
@@ -4007,6 +4019,30 @@ function runDay(ctx, page) {
     renderDetail(seg);
   }
 
+  function detailSummaryHtml(seg) {
+    const summaryParts = [];
+    if (seg.speaker_count > 0) {
+      summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.speaker.count', [...speakerCountArgs('count', seg.speaker_count)])}</span>`);
+    }
+    if (seg.attribution_total > 0) {
+      const reviewed = seg.attribution_total - seg.attribution_needs_review;
+      summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.attributed.total', [...speakerCountArgs('attributed', reviewed), ...speakerCountArgs('total', seg.attribution_total)])}</span>`);
+    }
+    return summaryParts.join('');
+  }
+
+  // The open recording's counts and speakers after a change, leaving the
+  // lines and any notice on them in place.
+  function refreshOpenDetail(seg) {
+    const summary = document.getElementById('spkDetailSummary');
+    if (summary) {
+      const html = detailSummaryHtml(seg);
+      summary.innerHTML = html;
+      summary.hidden = !html;
+    }
+    loadSpeakers(seg);
+  }
+
   function renderDetail(seg) {
     if (!seg.sources.length) {
       detailPanel.innerHTML = window.SurfaceState.empty({
@@ -4017,20 +4053,12 @@ function runDay(ctx, page) {
       return;
     }
 
-    const summaryParts = [];
-    if (seg.speaker_count > 0) {
-      summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.speaker.count', [...speakerCountArgs('count', seg.speaker_count)])}</span>`);
-    }
-    if (seg.attribution_total > 0) {
-      const reviewed = seg.attribution_total - seg.attribution_needs_review;
-      summaryParts.push(`<span>${window.JournalI18n.renderHtml('journal.window.speakers.segment.attributed.total', [...speakerCountArgs('attributed', reviewed), ...speakerCountArgs('total', seg.attribution_total)])}</span>`);
-    }
-
+    const summary = detailSummaryHtml(seg);
     let html = `
       <div class="spk-detail-header">
         <h2 class="spk-detail-title">${seg.start} - ${seg.end}</h2>
       </div>
-      ${summaryParts.length ? `<div class="spk-detail-summary">${summaryParts.join('')}</div>` : ''}
+      <div class="spk-detail-summary" id="spkDetailSummary"${summary ? '' : ' hidden'}>${summary}</div>
     `;
 
     html += `<div class="spk-speakers" id="spkSpeakers"><div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading.speakers')}</div></div>`;
@@ -4636,7 +4664,10 @@ function runDay(ctx, page) {
 
     container.setAttribute('aria-live', 'polite');
     if (!offer || offer.available !== true) {
-      container.innerHTML = `<div class="spk-status spk-status-success">${escapeHtml(SPK_COPY.SPK_CORRECT_SCOPE || '')} ${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_NONE || '')}</div>`;
+      // Only a lookup that ran and found nothing says nothing else would
+      // change; a line in your voice teaches no one, so none is run for it.
+      const none = offer?.reason === 'no_changes' ? ` ${escapeHtml(SPK_COPY.SPK_CORRECT_PROPAGATE_NONE || '')}` : '';
+      container.innerHTML = `<div class="spk-status spk-status-success">${escapeHtml(SPK_COPY.SPK_CORRECT_SCOPE || '')}${none}</div>`;
       statusTimers[sentenceId] = setTimeout(() => {
         const current = document.getElementById(`status-${sentenceId}`);
         if (current) current.innerHTML = '';

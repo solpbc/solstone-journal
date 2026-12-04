@@ -442,6 +442,68 @@ async function ownerVoiceAndPropagationBehaviors(workspace, manifestDir) {
   check(Boolean(dismissBtn), 'propagation offer includes a secondary dismiss control');
   dismissBtn.emit('click');
   check(statusEl.innerHTML === '', 'dismissing the propagation offer clears the inline banner');
+
+  // A correction nothing was looked up for says only that the line is fixed.
+  const scope = copy.SPK_CORRECT_SCOPE;
+  const none = copy.SPK_CORRECT_PROPAGATE_NONE;
+  vm.runInContext(`showPropagationOffer(7, ${JSON.stringify({
+    available: false, reason: 'voice_not_taught', statement_count: 0, segment_count: 0,
+  })})`, propCtx);
+  check(statusEl.innerHTML.includes(scope) && !statusEl.innerHTML.includes(none),
+    'a correction no lookup ran for does not say nothing else would change');
+  vm.runInContext(`showPropagationOffer(7, ${JSON.stringify({
+    available: false, reason: 'no_changes', statement_count: 0, segment_count: 0,
+  })})`, propCtx);
+  check(statusEl.innerHTML.includes(scope) && statusEl.innerHTML.includes(none),
+    'a lookup that found nothing says nothing else would change');
+}
+
+// Refreshing the list after a change on the open recording keeps its panel,
+// so a notice shown on one of its lines stays up.
+async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
+  const open = { key: '120000_300', stream: 'mic', stream_layout: 'named', sources: ['audio'], attribution_total: 4, attribution_needs_review: 1 };
+  const run = async (selected, hash) => {
+    const selections = [];
+    const refreshed = [];
+    const ctx = {
+      day: '20261201',
+      segmentsRequestSeq: 0,
+      segments: [open],
+      speakerFilter: null,
+      selectedSegment: selected,
+      OWNER_TEACH_HASH: '#teach',
+      updateSpeakerFilterIndicator() {},
+      segmentsApiUrl: () => '/segments',
+      apiJson: async () => ({ segments: [{ ...open, attribution_needs_review: 0 }], total: 1 }),
+      setSegmentsStatus() {},
+      validatedSegments: (value) => value,
+      renderSegmentList() {},
+      updateLoadMore() {},
+      reportSpeakersReady() {},
+      document: { getElementById: () => null },
+      ownHash: () => hash,
+      selectSegmentByHash: (value) => { selections.push(value); return true; },
+      refreshOpenDetail: (seg) => { refreshed.push(seg); },
+      loadUntilFound() {},
+      window: {},
+    };
+    journalContext(ctx);
+    for (const name of ['decodeSegmentLayout', 'segmentLayout', 'segmentIdentity', 'sameSegment', 'segmentForHash', 'loadSegments']) {
+      vm.runInContext(functionSource(workspace, name), ctx);
+    }
+    const address = vm.runInContext('segmentIdentity', ctx)(open);
+    ctx.ownHash = () => (hash === undefined ? address : hash);
+    await vm.runInContext('loadSegments()', ctx);
+    return { selections, refreshed, ctx };
+  };
+  const kept = await run({ ...open });
+  check(kept.selections.length === 0 && kept.ctx.selectedSegment === kept.ctx.segments[0],
+    'a list refresh with the open recording in the address keeps its panel');
+  check(kept.refreshed.length === 1 && kept.refreshed[0].attribution_needs_review === 0,
+    'a kept panel takes the recording\'s fresh counts');
+  const first = await run(null);
+  check(first.selections.length === 1 && first.refreshed.length === 0,
+    'a list load with a recording in the address opens it');
 }
 
 // A voice sample with no setting is named by its stream's label, not its id.
@@ -707,6 +769,7 @@ async function main() {
   await overviewFailuresStayUnavailable(workspace);
   await voiceStreamsReadAsLabels(workspace);
   await ownerVoiceAndPropagationBehaviors(workspace, manifestDir);
+  await aListRefreshKeepsTheOpenRecordingsPanel(workspace);
   await statementHandoffResolvesFromThePageContext(workspace);
   sampleFallsBackToTheLabel();
   await selectLandingCases(manifestDir);

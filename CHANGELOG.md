@@ -32,6 +32,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a person's saved voice no longer counts samples from lines your journal now names for someone else, you included. lines your journal hasn't named still count.
+- on the speakers page, the notice after you correct, confirm or assign a line no longer disappears when the list of recordings refreshes.
+- correcting a line in your own voice no longer says "nothing else would change" when nothing was checked. the number of other lines a correction would change no longer includes lines you named yourself, which it leaves as they are.
 - while your journal works through a single day's repair or catch-up, it no longer picks up new recordings arriving at the same time and processes them a second time.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
 - a photo from an Apple Journal, Apple Notes or Evernote export, or a PDF from an Evernote export, could show up in your journal under a temporary file name like `.tmpc0DNYw`. photos and PDFs you import from now on keep the file name they had in the export.
