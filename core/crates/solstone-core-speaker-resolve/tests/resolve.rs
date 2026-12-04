@@ -700,6 +700,49 @@ fn a_person_whose_saved_voice_took_in_the_owners_speech_does_not_claim_the_owner
 }
 
 #[test]
+fn a_saved_voice_does_not_count_a_line_now_named_for_someone_else() {
+    // The rival's saved voice holds one row, close to the owner's voice but
+    // under its threshold, from a segment that named the rival. A line that
+    // sounds as much like one as the other declines the owner's claim while
+    // that row counts.
+    let resolve_with_row_named = |line_speaker: &str| {
+        let temporary = TempDir::new();
+        seed_owner_with_margin(temporary.path());
+        entity_typed(temporary.path(), "rival", "Rival", "Person", false);
+        entity_typed(temporary.path(), "ryan", "Ryan", "Person", false);
+        write_rival_row_in(temporary.path(), "rival", embedding(0.4, 0.9165), false);
+        let labels = temporary
+            .path()
+            .join("chronicle/20260807/mic/110000_300/talents/speaker_labels.json");
+        fs::write(
+            &labels,
+            json!({"labels": [{"sentence_id": 1, "speaker": line_speaker,
+                               "confidence": "high", "method": "acoustic"}],
+                   "candidate_evidence": [{"entity_id": "rival", "sources": ["speakers"]}]})
+            .to_string(),
+        )
+        .expect("rewrite earlier labels");
+        resolve_statement(temporary.path(), embedding(1.4, 0.9165))
+    };
+
+    let still_theirs = resolve_with_row_named("rival");
+    assert_eq!(still_theirs.labels[0].owner_margin_declined, Some(true));
+    assert_ne!(still_theirs.labels[0].speaker.as_deref(), Some("principal"));
+
+    // Once the journal names that line for another person, or for the owner,
+    // the row no longer shapes the rival's voice.
+    for someone_else in ["ryan", "principal"] {
+        let output = resolve_with_row_named(someone_else);
+        assert_eq!(
+            output.labels[0].speaker.as_deref(),
+            Some("principal"),
+            "a line named {someone_else} must not keep the rival close"
+        );
+        assert_eq!(output.labels[0].owner_margin_declined, None);
+    }
+}
+
+#[test]
 fn a_rival_row_from_a_segment_that_named_no_one_does_not_decline_the_owner() {
     let temporary = TempDir::new();
     seed_owner_with_margin(temporary.path());

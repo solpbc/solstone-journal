@@ -471,7 +471,13 @@ pub fn correct(ctx: CommandContext<'_>) -> CommandOutput {
                 ],
             ),
         );
-    } else {
+    } else if offer
+        .and_then(|item| item.get("reason"))
+        .and_then(Value::as_str)
+        == Some("no_changes")
+    {
+        // Only a preview that ran and found nothing can say so; a line in the
+        // owner's voice teaches no one, and nothing is looked up for it.
         emit(
             &mut out,
             render_for(

@@ -912,6 +912,11 @@ fn propagation_changes(
             let before = current.get(&sentence_id);
             let after = updated.get(&sentence_id);
             let (from_speaker, from_method, from_confidence) = label_fields(before.copied());
+            // A line the owner named by hand keeps that name when the change
+            // is written, so it is not a change.
+            if from_method.is_some_and(|method| method.starts_with("user_")) {
+                return None;
+            }
             let (to_speaker, to_method, to_confidence) = label_fields(after.copied());
             ((from_speaker, from_method, from_confidence) != (to_speaker, to_method, to_confidence))
                 .then(|| {

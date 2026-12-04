@@ -1308,6 +1308,13 @@ async fn correct_reports_a_real_nonzero_propagation_preview() {
     );
     journal.segment_at(
         "120100_1",
+        json!({"labels":[{"sentence_id":1,"speaker":"old","confidence":"high","method":"acoustic"}]}),
+        unit(0.0, 1.0),
+    );
+    // A line named by hand keeps its name when the change is written, so the
+    // preview does not count it.
+    journal.segment_at(
+        "120200_1",
         json!({"labels":[{"sentence_id":1,"speaker":"old","confidence":"high","method":"user_assigned"}]}),
         unit(0.0, 1.0),
     );
@@ -1322,11 +1329,8 @@ async fn correct_reports_a_real_nonzero_propagation_preview() {
     assert_eq!(status, StatusCode::OK, "{response}");
     let offer = &response["propagation_offer"];
     assert_eq!(offer["available"], true, "{offer}");
-    assert!(
-        offer["statement_count"].as_u64().unwrap_or(0) > 0,
-        "{offer}"
-    );
-    assert!(offer["segment_count"].as_u64().unwrap_or(0) > 0, "{offer}");
+    assert_eq!(offer["statement_count"], 1, "{offer}");
+    assert_eq!(offer["segment_count"], 1, "{offer}");
     assert_eq!(offer["route"], "/app/speakers/api/propagate-correction");
     assert_eq!(
         offer["request"],
@@ -1359,7 +1363,7 @@ async fn propagate_allows_legacy_old_speakers_but_requires_an_admitted_new_speak
         }
         journal.owner_centroid();
         journal.voiceprint("new", unit(0.0, 1.0));
-        journal.segment(json!({"labels":[{"sentence_id":1,"speaker":old_speaker,"confidence":"high","method":"user_assigned"}]}));
+        journal.segment(json!({"labels":[{"sentence_id":1,"speaker":old_speaker,"confidence":"high","method":"acoustic"}]}));
 
         let (status, response) = call(
             router(journal.0.clone()),

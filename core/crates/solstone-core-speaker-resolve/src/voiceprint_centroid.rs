@@ -45,7 +45,8 @@ pub struct VoiceprintCentroidCache {
     /// the journal; holding the map here keeps it to a single scan.
     directories: Option<HashMap<String, String>>,
     /// When set, a centroid is built only from rows the journal has evidence
-    /// for (see [`crate::voiceprint_evidence`]).
+    /// for, and none whose line is named for someone else now (see
+    /// [`crate::voiceprint_evidence`]).
     evidence: Option<crate::voiceprint_evidence::VoiceprintEvidence>,
     /// The saved owner voice: a row that sounds like it counts toward someone
     /// else only when the owner labelled that line as them by hand.
@@ -129,10 +130,15 @@ impl VoiceprintCentroidCache {
                     })
                     .collect::<Vec<_>>();
                 let embedding_count = rows.len();
+                // A row counts when its segment named the person, and not
+                // while its line is named for someone else.
                 let rows = match self.evidence.as_mut() {
                     Some(evidence) => rows
                         .into_iter()
-                        .filter(|(_, metadata)| evidence.supports(entity_id, metadata))
+                        .filter(|(_, metadata)| {
+                            evidence.supports(entity_id, metadata)
+                                && !evidence.named_for_someone_else(entity_id, metadata)
+                        })
                         .collect(),
                     None => rows,
                 };
