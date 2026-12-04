@@ -18,7 +18,7 @@ use solstone_core_sol_link::test_support::TestCa;
 use solstone_core_sol_link::{
     DeviceDoorAuthorization, build_device_door_server_config, refresh_once,
 };
-use tokio::io::{AsyncReadExt, DuplexStream};
+use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream};
 use tokio::sync::watch;
 use tokio_rustls::{TlsAcceptor, TlsConnector};
 
@@ -31,10 +31,31 @@ async fn authorized_fingerprint_completes_the_handshake() {
     let (sender, receiver) = authorization_channel(&mut ledger);
     let config = fixture.server_config(receiver);
 
-    let (server, client) = handshake(config, fixture.client_config()).await;
-
-    assert!(server.is_ok());
-    assert!(client.is_ok());
+    let mut classical = rustls::crypto::aws_lc_rs::default_provider();
+    classical.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+    for (client_config, expected) in [
+        (fixture.client_config(), rustls::NamedGroup::X25519MLKEM768),
+        (
+            fixture.client_with_provider(classical),
+            rustls::NamedGroup::X25519,
+        ),
+    ] {
+        let (server, client) = handshake(Arc::clone(&config), client_config).await;
+        let mut server = server.unwrap();
+        let mut client = client.unwrap();
+        let observed = server
+            .get_ref()
+            .1
+            .negotiated_key_exchange_group()
+            .unwrap()
+            .name();
+        assert_eq!(observed, expected);
+        client.write_all(b"ping").await.unwrap();
+        client.flush().await.unwrap();
+        let mut message = [0; 4];
+        server.read_exact(&mut message).await.unwrap();
+        assert_eq!(&message, b"ping");
+    }
     drop(sender);
 }
 
@@ -253,12 +274,16 @@ impl TlsFixture {
     }
 
     fn client_config(&self) -> Arc<ClientConfig> {
+        self.client_with_provider(rustls::crypto::aws_lc_rs::default_provider())
+    }
+
+    fn client_with_provider(&self, provider: rustls::crypto::CryptoProvider) -> Arc<ClientConfig> {
         let mut roots = RootCertStore::empty();
         roots
             .add(CertificateDer::from(self.ca.certificate().der().to_vec()))
             .unwrap();
         Arc::new(
-            ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            ClientConfig::builder_with_provider(Arc::new(provider))
                 .with_safe_default_protocol_versions()
                 .unwrap()
                 .with_root_certificates(roots)

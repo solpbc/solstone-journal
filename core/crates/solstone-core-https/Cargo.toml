@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-https"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+full-tests = []
+
+[dependencies]
+rustls.workspace = true
+ureq = { workspace = true, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+
+[dev-dependencies]
+rcgen.workspace = true
+
+[lints]
+workspace = true

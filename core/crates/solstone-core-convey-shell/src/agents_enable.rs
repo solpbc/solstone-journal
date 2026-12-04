@@ -66,7 +66,7 @@ fn handoff_url(base_url: &str, nonce: &str) -> String {
 
 impl SmePoll for PortalPoll {
     fn poll(&self, base_url: &str, nonce: &str) -> SmePollOutcome {
-        let agent = ureq::Agent::config_builder()
+        let agent = solstone_core_https::agent_config()
             .http_status_as_error(false)
             .timeout_connect(Some(Duration::from_secs(35)))
             .timeout_recv_response(Some(Duration::from_secs(35)))

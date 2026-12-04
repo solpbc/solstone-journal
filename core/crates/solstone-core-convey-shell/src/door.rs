@@ -954,7 +954,7 @@ async fn start_with_carriers(
             pairing_cap_refusals: None,
         };
     }
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let verifier = match rustls::server::WebPkiClientVerifier::builder_with_provider(
         Arc::new(roots),
         provider,

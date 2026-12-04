@@ -556,7 +556,7 @@ async fn test_outside_check() {
         let key = rustls::pki_types::PrivateKeyDer::Pkcs8(
             rustls::pki_types::PrivatePkcs8KeyDer::from(held_key_der.clone()),
         );
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         Arc::new(
             rustls::ServerConfig::builder_with_provider(provider)
                 .with_protocol_versions(&[&rustls::version::TLS13])
@@ -607,7 +607,7 @@ async fn test_outside_check() {
         let key = rustls::pki_types::PrivateKeyDer::Pkcs8(
             rustls::pki_types::PrivatePkcs8KeyDer::from(diff_keypair.serialize_der()),
         );
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         Arc::new(
             rustls::ServerConfig::builder_with_provider(provider)
                 .with_protocol_versions(&[&rustls::version::TLS13])
@@ -864,8 +864,13 @@ async fn test_host_key_pin() {
     *BYO_TEST_SEAM.relay_dial_addr_override.write().unwrap() = Some(addr1);
 
     // 1. First connect pins
+    BYO_TEST_SEAM.negotiated_ssh_kex.lock().unwrap().take();
     let res = execute_byo_relay_check(&root, relay_addr, port1).await;
     assert_eq!(res, Ok(()), "first connect should succeed and pin");
+    assert_eq!(
+        BYO_TEST_SEAM.negotiated_ssh_kex.lock().unwrap().take(),
+        Some(russh::kex::MLKEM768X25519_SHA256),
+    );
     let pin = read_known_host(&root, relay_addr, port1).unwrap();
     assert!(pin.is_some(), "known-host pin must be present");
     let pin = pin.unwrap();
@@ -1772,12 +1777,12 @@ impl rustls::client::danger::ServerCertVerifier for NoCertVerifier {
             message,
             cert,
             dss,
-            &rustls::crypto::ring::default_provider().signature_verification_algorithms,
+            &rustls::crypto::aws_lc_rs::default_provider().signature_verification_algorithms,
         )
     }
 
     fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-        rustls::crypto::ring::default_provider()
+        rustls::crypto::aws_lc_rs::default_provider()
             .signature_verification_algorithms
             .supported_schemes()
     }
@@ -1960,7 +1965,7 @@ async fn test_hostile_server() {
     // Step 2: Then one matching channel_open_forwarded_tcpip("0.0.0.0", 443, ...) is Ok.
     // Do not start the other 39 until this one is Ok.
     let client_cert_verifier = Arc::new(NoCertVerifier);
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let client_cfg = rustls::ClientConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])
         .unwrap()

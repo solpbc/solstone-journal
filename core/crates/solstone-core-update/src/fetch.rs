@@ -219,7 +219,7 @@ fn open_confined(initial_url: &str, expected_host: &str) -> std::io::Result<ureq
         ));
     }
 
-    let agent = ureq::Agent::config_builder()
+    let agent = solstone_core_https::agent_config()
         .timeout_connect(Some(Duration::from_secs(5)))
         .timeout_global(Some(Duration::from_secs(20)))
         .max_redirects(0)

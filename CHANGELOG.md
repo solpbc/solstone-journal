@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - turning off and deleting your encrypted backup on the backup page now uses "delete" instead of "erase", and asks you to type `delete` to confirm. permanently erasing items from your journal's trash still uses "erase".
+- when a device or service supports it, your journal adds protection against future quantum computers when setting up an encrypted connection. older devices can still connect.
 - on the status page, the link beside days that need a hand or are still catching up now opens the work that's waiting, instead of that day in transcripts. a day whose processing keeps failing names the step that failed and links to that run in the thinking app. a day waiting for permission to process older work offers "prioritize day" and "allow older work" side by side, and work that retrying can't help is listed last. thanks @dvanduzer for the report (#434).
 - the imports and older history bar now tells you when work is waiting for a retry or a day's write-up and links to settings when you need to act.
 - "couldn't finish processing" on the status page now opens that day's runs in the thinking app.

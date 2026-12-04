@@ -739,11 +739,11 @@ impl Drop for McpEndpointChallengeGuard {
 /// install or temporary ACME challenge affects only new handshakes, never an
 /// established TLS session or the listener configuration identity.
 pub fn mcp_endpoint_server_config(service: &McpEndpointTlsService) -> Arc<rustls::ServerConfig> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let resolver: Arc<dyn ResolvesServerCert> = service.resolver.clone();
     let mut config = rustls::ServerConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])
-        .expect("ring provider supports TLS 1.3")
+        .expect("provider supports TLS 1.3")
         .with_no_client_auth()
         .with_cert_resolver(resolver);
     config.alpn_protocols = vec![ACME_TLS_ALPN.to_vec(), HTTP11_ALPN.to_vec()];
@@ -1014,7 +1014,7 @@ fn activate_decoded_stored_state(
     } = state;
     let now = now_unix_seconds()?;
     let private_key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(private_key));
-    let signing_key = rustls::crypto::ring::sign::any_supported_type(&private_key_der)
+    let signing_key = rustls::crypto::aws_lc_rs::sign::any_supported_type(&private_key_der)
         .map_err(|_| McpEndpointTlsError::State)?;
     let certificate_chain = certificate_chain
         .into_iter()
@@ -1074,7 +1074,7 @@ fn build_acme_challenge_key(
         .self_signed(&key_pair)
         .map_err(|_| McpEndpointTlsError::State)?;
     let private_key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key_pair.serialize_der()));
-    let signing_key = rustls::crypto::ring::sign::any_supported_type(&private_key)
+    let signing_key = rustls::crypto::aws_lc_rs::sign::any_supported_type(&private_key)
         .map_err(|_| McpEndpointTlsError::State)?;
     Ok(Arc::new(CertifiedKey::new(
         vec![CertificateDer::from(certificate.der().to_vec())],
@@ -1171,10 +1171,10 @@ pub(crate) mod test_helpers {
     ) -> Arc<ClientConfig> {
         let mut roots = RootCertStore::empty();
         roots.add(certificate).expect("fixture root");
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut config = ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS13])
-            .expect("ring provider supports TLS 1.3")
+            .expect("provider supports TLS 1.3")
             .with_root_certificates(roots)
             .with_no_client_auth();
         config.alpn_protocols = alpn;
@@ -1217,17 +1217,17 @@ pub(crate) mod test_helpers {
         }
 
         fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-            rustls::crypto::ring::default_provider()
+            rustls::crypto::aws_lc_rs::default_provider()
                 .signature_verification_algorithms
                 .supported_schemes()
         }
     }
 
     pub(crate) fn acme_test_client_config(alpn: Vec<Vec<u8>>) -> Arc<ClientConfig> {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut config = ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS13])
-            .expect("ring provider supports TLS 1.3")
+            .expect("provider supports TLS 1.3")
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(AcmeTestVerifier))
             .with_no_client_auth();
@@ -1845,7 +1845,7 @@ mod tests {
             .expect("fixture certificate");
         let cert = CertificateDer::from(certificate.der().to_vec());
         let private_key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key_pair.serialize_der()));
-        let signing_key = rustls::crypto::ring::sign::any_supported_type(&private_key)
+        let signing_key = rustls::crypto::aws_lc_rs::sign::any_supported_type(&private_key)
             .expect("fixture signing key");
         (
             Arc::new(CertifiedKey::new(vec![cert.clone()], signing_key)),

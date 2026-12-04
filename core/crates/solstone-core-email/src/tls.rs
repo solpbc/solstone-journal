@@ -31,7 +31,7 @@ pub(crate) type UntrustedFingerprintSlot = Arc<Mutex<Option<String>>>;
 pub(crate) fn build_tls_config(
     cfg: &ImapConnectionConfig,
 ) -> Result<(Arc<ClientConfig>, UntrustedFingerprintSlot)> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let fp_slot: UntrustedFingerprintSlot = Arc::new(Mutex::new(None));
     let loopback = is_loopback_host(&cfg.host);
 
@@ -441,7 +441,7 @@ mod tests {
     #[test]
     fn loopback_untrusted_cert_records_sha256_and_maps_to_typed_error() {
         let (der, expected_fp, _pem) = make_self_signed_loopback_cert();
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let roots = RootCertStore {
             roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
         };
@@ -479,7 +479,7 @@ mod tests {
     #[test]
     fn loopback_pin_verifier_accepts_matching_sha256_and_rejects_mismatch() {
         let (der, fp, _pem) = make_self_signed_loopback_cert();
-        let provider = rustls::crypto::ring::default_provider();
+        let provider = rustls::crypto::aws_lc_rs::default_provider();
         let slot: UntrustedFingerprintSlot = Arc::new(Mutex::new(None));
         let expected = decode_sha256_hex(&fp).unwrap();
         let verifier = PinnedLoopbackCertVerifier {
