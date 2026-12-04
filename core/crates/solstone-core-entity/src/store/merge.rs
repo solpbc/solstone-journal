@@ -376,7 +376,11 @@ fn preview_related_counts(
     for day in day_dirs(journal).map_err(refused)?.into_values() {
         for segment in iter_segments(journal, PathOrDay::Directory(&day)).map_err(refused)? {
             for (file, list, fields) in [
-                ("speaker_labels.json", "labels", &["speaker"][..]),
+                (
+                    "speaker_labels.json",
+                    "labels",
+                    &["speaker", "candidate"][..],
+                ),
                 (
                     "speaker_corrections.json",
                     "corrections",
@@ -1273,7 +1277,7 @@ pub(crate) fn merge_segment_labels(
                 Ok(rewrite_ids(
                     value,
                     "labels",
-                    &["speaker"],
+                    &["speaker", "candidate"],
                     source_id,
                     target_id,
                 ))

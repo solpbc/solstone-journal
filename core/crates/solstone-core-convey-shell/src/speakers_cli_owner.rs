@@ -120,6 +120,8 @@ pub async fn tag(
         let labels = match std::fs::read(segment.join("talents/speaker_labels.json"))
             .ok()
             .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+            .filter(|value| solstone_core_transcripts::speaker_label_source(&segment).0.as_deref() == Some(source.as_str())
+                    && solstone_core_transcripts::label_source_matches(value, Some(&source), &segment))
             .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
         {
             Some(labels) => labels,

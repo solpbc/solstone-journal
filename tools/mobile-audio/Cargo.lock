@@ -2476,6 +2476,7 @@ dependencies = [
  "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-time",
+ "solstone-core-transcripts",
  "solstone-core-trash",
 ]
 
@@ -2543,6 +2544,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-speaker-id",
  "solstone-core-time",
+ "solstone-core-transcripts",
 ]
 
 [[package]]
@@ -2855,6 +2857,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "solstone-core-callosum",
  "solstone-core-cli-copy",
  "solstone-core-entity",
  "solstone-core-entity-matching",

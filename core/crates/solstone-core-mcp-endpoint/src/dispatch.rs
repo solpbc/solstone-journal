@@ -3566,6 +3566,9 @@ fn search(
                 value["possible_name"] = Value::Bool(true);
             }
             if let Some(speech) = &resolved_speech {
+                if let Some(candidate) = &speech.speaker_candidate {
+                    value["speaker_candidate"] = json!({"state":"maybe","name":candidate});
+                }
                 if let Some(time) = &speech.time {
                     value["time"] = Value::String(time.clone());
                 }
@@ -4973,6 +4976,9 @@ fn fetch(
                 }
             }
             if let Some(speech) = &resolved_speech {
+                if let Some(candidate) = &speech.speaker_candidate {
+                    value["speaker_candidate"] = json!({"state":"maybe","name":candidate});
+                }
                 if let Some(time) = &speech.time {
                     value["time"] = Value::String(time.clone());
                 }
@@ -8019,6 +8025,16 @@ fn read_segment_with_reference(
         "{}/{}/{}",
         reference.day, reference.stream, reference.segment
     );
+    let candidates: Vec<_> = page
+        .entries
+        .iter()
+        .enumerate()
+        .filter_map(|(entry, item)| {
+            item.speaker_candidate
+                .as_ref()
+                .map(|name| json!({"entry":entry, "state":"maybe","name":name}))
+        })
+        .collect();
     let parts = page
         .entries
         .iter()
@@ -8046,6 +8062,9 @@ fn read_segment_with_reference(
         "content_kinds": content_kinds,
         "next_cursor": next_cursor,
     });
+    if !candidates.is_empty() {
+        response_val["speaker_candidates"] = json!(candidates);
+    }
     if !parts.is_empty() {
         response_val["turn_parts"] = json!(parts);
     }

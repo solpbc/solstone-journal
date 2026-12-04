@@ -31,6 +31,34 @@ pub fn text(locale: &str, id: &str) -> String {
     render(locale, id, &[])
 }
 
+/// A tentative speaker in a text transcript. Where the translation begins with
+/// the name, retain a leading question mark even if the transcript is clipped.
+pub fn tentative_speaker(locale: &str, name: &str, is_owner: bool) -> String {
+    if is_owner {
+        return text(
+            locale,
+            "journal.window.transcripts.speaker.chip.maybe.owner",
+        );
+    }
+    let label = strings(
+        locale,
+        "journal.window.transcripts.speaker.chip.maybe.name",
+        [("speaker_name", name)],
+    );
+    retain_tentative_prefix(label, name)
+}
+
+fn retain_tentative_prefix(label: String, name: &str) -> String {
+    if label
+        .trim_start_matches([' ', '\u{2068}'])
+        .starts_with(name)
+    {
+        format!("? {label}")
+    } else {
+        label
+    }
+}
+
 pub fn screen_category_label(locale: &str, name: &str) -> Option<String> {
     let id = match name {
         "browsing" => "journal.window.settings.vision.category.label.browsing",
@@ -109,6 +137,16 @@ pub fn html(locale: &str, id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tentative_names_stay_tentative_in_clipped_terminal_text() {
+        assert_eq!(tentative_speaker(ENGLISH, "Mina", false), "maybe Mina?");
+        assert_eq!(tentative_speaker(ENGLISH, "Mina", true), "maybe you?");
+        // The production journal currently packages English only. Exercise
+        // the name-first form used by the draft Burmese catalog directly.
+        let name_first = "\u{2068}Mina\u{2069} ဖြစ်နိုင်သလား။";
+        assert!(retain_tentative_prefix(name_first.to_owned(), "Mina").starts_with("? "));
+    }
 
     #[test]
     fn the_packaged_catalog_renders_on_a_small_stack() {

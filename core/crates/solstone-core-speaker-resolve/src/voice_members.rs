@@ -219,12 +219,20 @@ pub fn voice_members(
             if claimed_by(day, stream, segment_key, source_name, sentence_id) != Some(voice_id) {
                 continue;
             }
-            let named = labels
-                .get(&sentence_id)
-                .and_then(|label| label.get("speaker"))
-                .and_then(Value::as_str)
-                .is_some_and(|speaker| admissible.contains(speaker));
-            if named {
+            let held = labels.get(&sentence_id).is_some_and(|label| {
+                let named = label
+                    .get("speaker")
+                    .and_then(Value::as_str)
+                    .is_some_and(|id| admissible.contains(id));
+                let tentative = label
+                    .get("candidate")
+                    .and_then(Value::as_str)
+                    .is_some_and(|id| admissible.contains(id));
+                // A candidate found by a stale anonymous cluster does not
+                // silently become a different person's training example.
+                named || tentative
+            });
+            if held {
                 continue;
             }
             let member = MemberProvenance {

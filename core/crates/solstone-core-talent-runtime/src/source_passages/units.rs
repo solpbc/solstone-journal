@@ -601,6 +601,7 @@ mod tests {
                 talents: solstone_core_transcripts::TalentSource::Disabled,
                 voices: None,
                 heard_owner: None,
+                candidate_labels: None,
                 strava_tiles: false,
             },
         );

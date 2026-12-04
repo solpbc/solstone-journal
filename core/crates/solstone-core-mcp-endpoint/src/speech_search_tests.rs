@@ -197,14 +197,16 @@ fn speech_search_and_fetch_match_get_transcript_speaker_display_clock_links_and_
             "{\"start\":\"16:37:14\",\"speaker\":\"nick_sorrell\",\"sentence_id\":1,\"text\":\"false beards for Fryer tonight\"}\n",
             "{\"start\":\"16:38:02\",\"speaker\":\"(the templar)\",\"sentence_id\":2,\"text\":\"benchers knew the verses by heart\"}\n",
             "{\"start\":\"16:39:05\",\"speaker\":1,\"sentence_id\":3,\"text\":\"cleared speaker fallback check\"}\n",
+            "{\"start\":\"16:39:06\",\"speaker\":2,\"sentence_id\":4,\"text\":\"polished fiddle string\"}\n",
         ),
     )
     .unwrap();
     fs::write(
         dir.join("talents/speaker_labels.json"),
         json!({"labels": [
-            {"sentence_id": 1, "speaker": "nick_sorrell", "method": "acoustic"},
-            {"sentence_id": 3, "speaker": "william_shakespeare", "method": "user_assigned"}
+            {"sentence_id": 1, "speaker": "nick_sorrell", "method": "acoustic", "confidence":"high","attribution_policy":2},
+            {"sentence_id": 3, "speaker": "william_shakespeare", "method": "user_assigned"},
+            {"sentence_id": 4, "speaker": null, "candidate":"nick_sorrell","method": "acoustic","confidence":"medium"}
         ]})
         .to_string(),
     )
@@ -315,6 +317,25 @@ fn speech_search_and_fetch_match_get_transcript_speaker_display_clock_links_and_
             .contains("Robert Southwell")
     );
 
+    let results = probe(
+        journal.path(),
+        "search",
+        json!({"query":"polished fiddle string"}),
+    )
+    .unwrap();
+    let maybe = &results["results"][0];
+    assert_eq!(
+        maybe["speaker_candidate"],
+        json!({"state":"maybe","name":"Nick Sorrell"})
+    );
+    assert_eq!(maybe["speaker"], "Speaker 2");
+    let fetched = probe(
+        journal.path(),
+        "fetch",
+        json!({"reference":maybe["reference"]}),
+    )
+    .unwrap();
+    assert_eq!(fetched["speaker_candidate"], maybe["speaker_candidate"]);
     // Unnamed parenthetical speaker preserved verbatim.
     let templar = probe(journal.path(), "search", json!({"query": "benchers"})).unwrap();
     let templar_hit = &templar["results"].as_array().unwrap()[0];

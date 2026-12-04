@@ -58,51 +58,61 @@ pub(crate) fn may_have_voice_labels(dir: &Path, stem: &str) -> bool {
     )
 }
 
-fn audio_sources(dir: &Path) -> Vec<String> {
-    let mut values = fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|entry| {
-            let name = entry.file_name().into_string().ok()?;
-            if !may_have_voice_labels(dir, name.trim_end_matches(".jsonl")) {
-                return None;
-            }
-            (name.ends_with("audio.jsonl")
-                || solstone_core_format::audio_archive::is_audio_archive_transcript_name(&name))
-            .then(|| name.trim_end_matches(".jsonl").into())
-        })
-        .collect::<Vec<String>>();
-    values.sort();
-    values
-}
-/// Select the source whose sentence ordinals the segment-local labels address.
+/// Choose a recorded source without attributing one microphone's line numbers to another.
+/// The usual single-source case only lists the directory once.
 pub fn speaker_label_source(dir: &Path) -> (Option<String>, bool) {
-    let audio = audio_sources(dir);
-    let mut npz = fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|entry| {
-            let name = entry.file_name().into_string().ok()?;
-            let stem = name.strip_suffix(".npz")?;
-            if !may_have_voice_labels(dir, stem) {
-                return None;
-            }
-            (stem == "audio"
+    let mut audio = Vec::new();
+    let mut embedded = Vec::new();
+    let Ok(entries) = fs::read_dir(dir) else {
+        return (None, false);
+    };
+    for entry in entries.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        let Some((stem, ext)) = name.rsplit_once('.') else {
+            continue;
+        };
+        if !matches!(ext, "jsonl" | "npz")
+            || !(stem == "audio"
                 || stem.ends_with("_audio")
                 || solstone_core_format::audio_archive::is_audio_archive_part_stem(stem))
-            .then(|| stem.into())
-        })
-        .collect::<Vec<String>>();
-    npz.sort();
-    if let Some(value) = npz.into_iter().next() {
-        (Some(value), false)
-    } else if audio.len() == 1 {
-        (Some(audio[0].clone()), false)
-    } else {
-        (None, audio.len() > 1)
+            || !may_have_voice_labels(dir, stem)
+        {
+            continue;
+        }
+        if ext == "jsonl" {
+            audio.push(stem.to_owned());
+        } else {
+            embedded.push(stem.to_owned());
+        }
     }
+    if embedded.len() == 1 {
+        return (embedded.pop(), false);
+    }
+    if embedded.is_empty() && audio.len() < 2 {
+        return (audio.pop(), false);
+    }
+    let binding = solstone_core_journal_io::JournalRoot::open(dir)
+        .ok()
+        .and_then(|root| {
+            solstone_core_journal_io::read_relative_file_bounded(
+                &root,
+                Path::new("talents/speaker_labels.json"),
+                4 * 1024 * 1024,
+            )
+            .ok()
+            .flatten()
+        })
+        .and_then(|observed| serde_json::from_slice::<Value>(&observed.bytes).ok())
+        .and_then(|v| v.get("source")?.as_str().map(str::to_owned));
+    if let Some(source) = binding
+        && audio.contains(&source)
+        && (embedded.is_empty() || embedded.contains(&source))
+    {
+        return (Some(source), false);
+    }
+    (None, true)
 }
 
 #[cfg(test)]

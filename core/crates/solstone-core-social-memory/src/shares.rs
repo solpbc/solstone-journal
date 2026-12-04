@@ -42,6 +42,8 @@ pub struct Share {
     updated_at: String,
     state: String,
     digest: Option<String>,
+    #[serde(default)]
+    put_pending: bool,
     remove: bool,
     #[serde(default)]
     omitted_photos: usize,
@@ -379,7 +381,10 @@ pub fn views(root: &Path, address: &Address) -> Result<Vec<Value>, Error> {
     if selected.is_empty() {
         return Ok(Vec::new());
     }
-    let hydrated = hydrate(root, address)?;
+    let mut hydrated = hydrate(root, address)?;
+    if let Some(h) = &mut hydrated {
+        solstone_core_facets::prepare_experience_share(root, h);
+    }
     let signed = crate::cli::DashboardAccount::new(root.to_owned()).status()?["signed_in"] == true;
     let composing = signed && pending_owner_compose(root, address)?;
     Ok(selected
@@ -518,6 +523,7 @@ fn put_with(
                 updated_at: now.to_string(),
                 state: "updating".into(),
                 digest: None,
+                put_pending: false,
                 remove: false,
                 omitted_photos: 0,
                 reviewed_revision: reviewed_revision.unwrap_or(h.experience.revision),
@@ -536,14 +542,17 @@ fn put_with(
     s.tier = policy.tier_token().into();
     s.mask = mask;
     s.approved = match effective_for_share(root, &h, s) {
-        EffectiveExperience::Ready(ref effective) => ApprovedWords::selected(&s.mask, effective),
-        EffectiveExperience::Hold => ApprovedWords::selected(&s.mask, &h),
+        EffectiveExperience::Ready(mut effective) => {
+            solstone_core_facets::prepare_experience_share(root, &mut effective);
+            ApprovedWords::selected(&s.mask, &effective)
+        }
+        EffectiveExperience::Hold => ApprovedWords::default(),
     };
     s.state = "updating".into();
     s.remove = false;
     save(root, &all)?;
     if let Err(err) = deliver(root, link, &mut all[idx]) {
-        if is_new && all[idx].digest.is_none() {
+        if is_new && all[idx].digest.is_none() && !all[idx].put_pending {
             all.remove(idx);
             let _ = save(root, &all);
         }
@@ -574,6 +583,13 @@ fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
         return Ok(());
     }
     if !hide && pending_owner_compose(root, &s.address)? {
+        if (s.digest.is_some() || s.put_pending)
+            && let Some(mut view) = h.clone()
+            && solstone_core_facets::prepare_experience_share(root, &mut view)
+        {
+            // A pending rewrite cannot keep discredited words live.
+            links::network(root, |_, session| delete_remote(root, session, link, s))?;
+        }
         s.state = "updating".into();
         return Ok(());
     }
@@ -611,9 +627,17 @@ fn push_with_session(
         404,
         "journal.window.facets.experiences.error.find.experience",
     ))?;
-    let effective = match effective_for_share(root, h, s) {
+    let mut effective = match effective_for_share(root, h, s) {
         EffectiveExperience::Ready(effective) => effective,
-        EffectiveExperience::Hold => return Ok(()),
+        EffectiveExperience::Hold => {
+            let mut current = h.clone();
+            if (s.digest.is_some() || s.put_pending)
+                && solstone_core_facets::prepare_experience_share(root, &mut current)
+            {
+                return delete_remote(root, session, link, s);
+            }
+            return Ok(());
+        }
     };
     if !effective
         .hydrated
@@ -625,7 +649,8 @@ fn push_with_session(
         // additions remain; retract the remote copy without publishing unreviewed items.
         return delete_remote(root, session, link, s);
     }
-    write_live(root, session, link, s, &effective)
+    let review = solstone_core_facets::prepare_experience_share(root, &mut effective);
+    write_live(root, session, link, s, &effective, review)
 }
 
 fn delete_remote(
@@ -645,6 +670,7 @@ fn delete_remote(
     }
     Uploads::load(root, &link.space, &s.rkey, session.did, session.pds)?.bind(root)?;
     s.digest = None;
+    s.put_pending = false;
     Ok(())
 }
 
@@ -662,12 +688,77 @@ impl From<Error> for ProjectError {
     }
 }
 
+/// Material that the reviewed share would publish before any blobs are sent.
+fn plan(
+    root: &Path,
+    h: &HydratedExperience,
+    s: &Share,
+    tier: ShareDetailPolicy,
+    created: Timestamp,
+) -> Result<Value, Error> {
+    project::<ProjectError>(root, h, tier, &s.mask, created, created, |m| {
+        Ok(Some(json!([m.media_ref, m.image_url, m.caption])))
+    })
+    .map_err(|e| e.0)?
+    .ok_or_else(changed)
+}
+
+fn changed() -> Error {
+    Error(
+        409,
+        "journal.window.facets.experiences.error.experience.changed.being.shared",
+    )
+}
+
+fn has_reportable_content(record: &Value) -> bool {
+    ["title", "summary", "locations", "people"]
+        .iter()
+        .any(|key| record.get(*key).is_some())
+        || ["activities", "moments"].iter().any(|key| {
+            record
+                .get(*key)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .any(|item| {
+                    ["title", "summary", "media"]
+                        .iter()
+                        .any(|key| item.get(*key).is_some())
+                        || item
+                            .get("segments")
+                            .and_then(Value::as_array)
+                            .into_iter()
+                            .flatten()
+                            .any(|s| s.get("summary").is_some())
+                })
+        })
+}
+
+fn check_plan(
+    root: &Path,
+    s: &Share,
+    tier: ShareDetailPolicy,
+    created: Timestamp,
+    expected: &Value,
+) -> Result<(), Error> {
+    let current = hydrate(root, &s.address)?.ok_or_else(changed)?;
+    let EffectiveExperience::Ready(mut effective) = effective_for_share(root, &current, s) else {
+        return Err(changed());
+    };
+    solstone_core_facets::prepare_experience_share(root, &mut effective);
+    if &plan(root, &effective, s, tier, created)? != expected {
+        return Err(changed());
+    }
+    Ok(())
+}
+
 fn write_live(
     root: &Path,
     session: &Session<'_>,
     link: &Link,
     s: &mut Share,
     h: &HydratedExperience,
+    review: bool,
 ) -> Result<(), Error> {
     s.approved.reconcile(&mut s.mask, h);
     let now = Timestamp::now();
@@ -681,11 +772,20 @@ fn write_live(
         500,
         "journal.window.facets.experiences.error.read.share.settings",
     ))?;
+    let expected = plan(root, h, s, tier, created)?;
+    if review && !has_reportable_content(&expected) {
+        if s.digest.is_some() || s.put_pending || s.state == "waiting" {
+            delete_remote(root, session, link, s)?;
+        }
+        return Ok(());
+    }
     let mut uploads = Uploads::load(root, &link.space, &s.rkey, session.did, session.pds)?;
     let mut omitted = std::collections::BTreeSet::new();
     let Some(mut record) =
         project::<ProjectError>(root, h, tier, &s.mask, created, created, |media| {
-            let image = uploads.photo(root, session, media)?;
+            let image = uploads.photo(root, session, media, || {
+                check_plan(root, s, tier, created, &expected)
+            })?;
             if image.is_none() {
                 omitted.insert(media.media_ref.clone());
             }
@@ -698,12 +798,31 @@ fn write_live(
             "journal.window.facets.experiences.error.experience.changed.being.shared",
         ));
     };
+    if review && !has_reportable_content(&record) {
+        if s.digest.is_some() || s.put_pending {
+            delete_remote(root, session, link, s)?;
+        }
+        return Ok(());
+    }
     let digest = crate::record::hex(&Sha256::digest(record.to_string().as_bytes()));
     s.omitted_photos = omitted.len();
-    if s.digest.as_ref() == Some(&digest) {
+    if !s.put_pending && s.digest.as_ref() == Some(&digest) {
         return Ok(());
     }
     record["updatedAt"] = now.to_string().into();
+    check_plan(root, s, tier, created, &expected)?;
+    if !s.put_pending {
+        // An accepted PUT can lose its acknowledgement. Persist the same record
+        // key before sending so a later correction can replace or withdraw it.
+        let mut saved = list(root)?;
+        let row = saved
+            .iter_mut()
+            .find(|item| item.link_id == s.link_id && item.rkey == s.rkey)
+            .ok_or_else(changed)?;
+        row.put_pending = true;
+        save(root, &saved)?;
+        s.put_pending = true;
+    }
     let written = put_record(
         session,
         &link.space,
@@ -726,6 +845,7 @@ fn write_live(
     uploads.bind(root)?;
     s.updated_at = now.to_string();
     s.digest = Some(digest);
+    s.put_pending = false;
     Ok(())
 }
 
@@ -785,6 +905,8 @@ pub fn sync(root: &Path) -> Result<(), Error> {
                     save(root, &all)?;
                 }
                 Err(err) => {
+                    all[i].state = "waiting".into();
+                    save(root, &all)?;
                     first_error.get_or_insert(err);
                 }
             }
@@ -809,6 +931,7 @@ mod tests {
     use std::sync::Mutex;
 
     struct MockSpaceServer {
+        lose_put_reply: std::sync::atomic::AtomicBool,
         writes: Mutex<Vec<(String, Value)>>,
         deletes: Mutex<Vec<String>>,
     }
@@ -816,6 +939,7 @@ mod tests {
     impl MockSpaceServer {
         fn new() -> Self {
             Self {
+                lose_put_reply: Default::default(),
                 writes: Mutex::new(Vec::new()),
                 deletes: Mutex::new(Vec::new()),
             }
@@ -842,6 +966,12 @@ mod tests {
                 let record = body["record"].clone();
                 let cid = crate::received::experience_cid(&record).unwrap();
                 self.writes.lock().unwrap().push((space.clone(), record));
+                if self
+                    .lose_put_reply
+                    .swap(false, std::sync::atomic::Ordering::Relaxed)
+                {
+                    return Err(SsrfFetchError::Connect);
+                }
                 let resp = json!({
                     "uri": format!("{space}/{repo}/{collection}/{rkey}"),
                     "cid": cid,
@@ -1050,6 +1180,7 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Morning coffee".into(),
                 summary: "Coffee at the cafe.".into(),
                 locations: vec!["Cafe".into()],
@@ -1128,6 +1259,7 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Coffee and Doctor Visit".into(),
                 summary: "Coffee followed by a doctor visit.".into(),
                 locations: vec!["Cafe".into(), "Clinic".into()],
@@ -1234,6 +1366,7 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Ignored because owner holds title".into(),
                 summary: "Coffee, doctor visit, and secret pharmacy stop.".into(),
                 locations: vec!["Cafe".into(), "Clinic".into(), "Pharmacy".into()],
@@ -1392,6 +1525,82 @@ mod tests {
     }
 
     #[test]
+    fn a_live_experience_drops_a_tentative_claim_but_keeps_the_owners_words_at_the_same_key() {
+        let (dir, link, _, act, _, _) = setup_journal();
+        let root = dir.path();
+        let server = MockSpaceServer::new();
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: &server,
+            did: "did:plc:owner",
+            pds: "https://owner.test",
+            access_token: "t",
+            dpop_key: &key,
+            now_unix: 100,
+            nonce: Default::default(),
+        };
+        let initial = upsert_detected_experience(
+            root,
+            "personal",
+            "20261120",
+            None,
+            "Quinn spoke",
+            None,
+            vec![act],
+            "2026-11-20T09:00:00",
+            "2026-11-20T09:30:00",
+            "2026-11-20T10:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        let address = Address {
+            facet: "personal".into(),
+            anchor_day: "20261120".into(),
+            exp_id: initial.id.clone(),
+        };
+        update_experience_direct(
+            root,
+            "personal",
+            "20261120",
+            &initial.id,
+            ExperienceDirectPatch {
+                summary: Some("My note".into()),
+                ..Default::default()
+            },
+            "owner:update",
+            "2026-11-20T10:02:00Z",
+        )
+        .unwrap();
+        server
+            .lose_put_reply
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        let first = put_with(
+            root,
+            address,
+            &link.id,
+            "full",
+            Mask::default(),
+            None,
+            deliver_for(&session),
+        );
+        assert!(first.is_err());
+        assert!(list(root).unwrap()[0].put_pending);
+        assert_eq!(server.take_writes().len(), 1);
+        let first_key = list(root).unwrap()[0].rkey.clone();
+        let dir = root.join("chronicle/20261120/watch/090000_1800/talents");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("speaker_labels.json"),r#"{"labels":[{"sentence_id":1,"speaker":"quinn","confidence":"medium","method":"acoustic"}]}"#).unwrap();
+        sync_all_with(root, &session);
+        let writes = server.take_writes();
+        assert_eq!(writes.len(), 1);
+        assert!(writes[0].1.get("title").is_none());
+        assert_eq!(writes[0].1["summary"], "My note");
+        assert_eq!(list(root).unwrap()[0].rkey, first_key);
+        sync_all_with(root, &session);
+        assert!(server.take_writes().is_empty());
+    }
+
+    #[test]
     fn ordinary_owner_edit_and_owner_recompose_flow_live_without_pending_review() {
         let (dir, link_a, _link_b, a1, a2, _a3) = setup_journal();
         let root = dir.path();
@@ -1478,6 +1687,7 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Morning coffee and appointment".into(),
                 summary: "Ignored because owner holds summary".into(),
                 locations: vec!["Cafe".into()],

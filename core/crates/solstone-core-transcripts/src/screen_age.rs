@@ -315,6 +315,7 @@ mod tests {
             talents: TalentSource::Disabled,
             voices: None,
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         };
         let span = ["100000_300", "100500_300"];
@@ -407,6 +408,7 @@ mod tests {
             talents: TalentSource::Disabled,
             voices: None,
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         };
         let (record, _) = cluster_period_for_screen_talent(

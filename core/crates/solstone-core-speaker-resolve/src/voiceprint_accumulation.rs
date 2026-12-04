@@ -27,12 +27,7 @@ use crate::voiceprint_metadata::{
     VoiceprintMetadata, owner_timezone, provenance_key, strict_metadata_key,
 };
 
-const METHODS: [&str; 4] = [
-    "structural_single_speaker",
-    "structural_setting",
-    "acoustic",
-    "acoustic_cluster",
-];
+const METHODS: [&str; 2] = ["acoustic", "acoustic_cluster"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct AccumulationRequest {
@@ -228,6 +223,7 @@ pub fn accumulate_voiceprints_checked(
     let mut pending = BTreeMap::<String, Vec<VoiceprintItem>>::new();
     let mut pending_keys = HashSet::<(String, VoiceprintKey)>::new();
 
+    let training = crate::training_labels::TrainingLabels::read(&segment_dir);
     for label in &request.labels {
         if label.confidence.as_deref() != Some("high") {
             increment(&mut skipped, AccumulationSkipReason::LowConfidence);
@@ -249,6 +245,10 @@ pub fn accumulate_voiceprints_checked(
             increment(&mut skipped, AccumulationSkipReason::UnknownEntity);
             continue;
         };
+        if !training.matches_saved_line(&request.source, label.sentence_id, speaker) {
+            increment(&mut skipped, AccumulationSkipReason::LowConfidence);
+            continue;
+        }
         if speaker == owner_id {
             increment(&mut skipped, AccumulationSkipReason::OwnerEntity);
             continue;
@@ -356,7 +356,13 @@ pub fn accumulate_voiceprints_checked(
             &entity_id,
             &items,
             &request.encoder,
-            checkpoint,
+            &|| {
+                checkpoint()?;
+                if crate::training_labels::TrainingLabels::read(&segment_dir) != training {
+                    return Err("speaker labels changed during voiceprint accumulation".into());
+                }
+                Ok(())
+            },
         ) {
             Ok(count) => {
                 report.written_rows = count;

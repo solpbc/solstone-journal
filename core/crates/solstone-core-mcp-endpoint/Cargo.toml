@@ -71,6 +71,7 @@ solstone-core-journal-config-write.workspace = true
 solstone-core-mcp-audit.workspace = true
 solstone-core-entity.workspace = true
 solstone-core-entity-matching.workspace = true
+solstone-core-speaker-id.workspace = true
 solstone-core-speaker-resolve.workspace = true
 solstone-core-retention.workspace = true
 solstone-core-segment.workspace = true

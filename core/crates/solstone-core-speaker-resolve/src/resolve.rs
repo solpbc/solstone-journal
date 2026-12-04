@@ -43,6 +43,7 @@ pub struct ResolveOutput {
 /// Optional diagnostics and sidecar versions emitted with successful attribution.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ResolveMetadata {
+    pub source_sha256: Option<String>,
     pub owner_centroid_last_refreshed_at: Option<String>,
     pub voiceprint_versions: HashMap<String, usize>,
     pub candidate_evidence: Vec<CandidateEvidence>,
@@ -172,7 +173,7 @@ pub fn resolve(
         OwnerAdmission::Admitted(id) => id,
         OwnerAdmission::Invalid => return Ok(ResolveOutcome::IdentityInvalid),
     };
-    let owner = match load_owner_centroid(journal_root, &owner_entity_id) {
+    let mut owner = match load_owner_centroid(journal_root, &owner_entity_id) {
         Ok(Some(owner)) => owner,
         Ok(None) => return Ok(ResolveOutcome::NoOwnerCentroid),
         Err(OwnerCentroidError::IdentityInvalid | OwnerCentroidError::TargetMismatch { .. }) => {
@@ -216,6 +217,17 @@ pub fn resolve(
     // owner did not label as that person.
     let mut cache = VoiceprintCentroidCache::with_evidence(journal_root)
         .excluding_owner_voice(&owner.centroid, owner.threshold);
+    // Respect stricter saved calibration. A permissive legacy voice cannot
+    // reserve a line below the measured suggestion floor away from other people.
+    owner.threshold = owner
+        .threshold
+        .max(solstone_core_speaker_id::calibration::OWNER_THRESHOLD);
+    owner.margin = Some(
+        owner
+            .margin
+            .unwrap_or(0.0)
+            .max(solstone_core_speaker_id::calibration::OWNER_MARGIN_MIN),
+    );
     let mut voiceprint_gaps = Vec::new();
     let layer1 = separate_owner_statements(
         &embeddings.statements,
@@ -263,12 +275,14 @@ pub fn resolve(
         },
     )?;
     let transcript = transcript_data(&segment_dir.join(format!("{source}.jsonl")))?;
-    let layer3 = apply_acoustic_matching(
+    let mut roster = layer2.candidate_entity_ids;
+    roster.remove(&owner_entity_id);
+    let mut layer3 = apply_acoustic_matching(
         Layer3Inputs {
             labels: layer2.labels,
             non_owner_sids: &layer1.non_owner_sids,
             margin_declined_sids: &layer1.margin_declined_sids,
-            candidate_entity_ids: &layer2.candidate_entity_ids,
+            candidate_entity_ids: &roster,
             entities: &entities,
             journal_root,
             stream,
@@ -279,6 +293,22 @@ pub fn resolve(
         &mut cache,
         &mut voiceprint_gaps,
     );
+    let profile = crate::attribution_policy::profile(
+        &segment_dir,
+        day,
+        stream,
+        segment_key,
+        transcript.raw.as_deref(),
+    );
+    for (id, label) in &mut layer3.labels {
+        crate::attribution_policy::classify(
+            label,
+            layer1.scores.get(id),
+            profile,
+            roster.is_empty(),
+            voiceprint_gaps.is_empty(),
+        );
+    }
     if !read_only {
         cache.save_evidence();
     }
@@ -290,7 +320,7 @@ pub fn resolve(
             layer3
                 .labels
                 .get(sentence_id)
-                .is_some_and(|label| label.speaker.is_none())
+                .is_some_and(|label| label.speaker.is_none() && label.candidate.is_none())
         })
         .collect::<Vec<_>>();
     let unmatched_texts = unmatched
@@ -314,6 +344,7 @@ pub fn resolve(
         source: Some(source),
         candidates: layer2.resolved_candidate_names,
         metadata: ResolveMetadata {
+            source_sha256: transcript.source_sha256,
             owner_centroid_last_refreshed_at: owner.last_refreshed_at,
             voiceprint_versions: layer3.voiceprint_versions,
             candidate_evidence: layer2.candidate_evidence,
@@ -355,6 +386,8 @@ pub(crate) fn embeddings_path(
 }
 
 struct TranscriptData {
+    raw: Option<String>,
+    source_sha256: Option<String>,
     integer_speakers: HashMap<i64, i64>,
     all_texts: HashMap<i64, String>,
 }
@@ -362,6 +395,8 @@ struct TranscriptData {
 fn transcript_data(path: &Path) -> Result<TranscriptData, ResolveError> {
     if !path.exists() {
         return Ok(TranscriptData {
+            raw: None,
+            source_sha256: None,
             integer_speakers: HashMap::new(),
             all_texts: HashMap::new(),
         });
@@ -370,6 +405,19 @@ fn transcript_data(path: &Path) -> Result<TranscriptData, ResolveError> {
         path: path.to_path_buf(),
         detail: error.to_string(),
     })?;
+    use sha2::{Digest, Sha256};
+    let source_sha256 = Some(format!("{:x}", Sha256::digest(&bytes)));
+    let raw = bytes
+        .split(|b| *b == b'\n' || *b == b'\r')
+        .next()
+        .and_then(|line| serde_json::from_slice::<serde_json::Value>(line).ok())
+        .filter(|header| header.get("start").is_none())
+        .and_then(|header| {
+            header
+                .get("raw")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned)
+        });
     let read = read_transcript_rows(&bytes)?;
     let mut integer_speakers = HashMap::new();
     let mut all_texts = HashMap::new();
@@ -387,6 +435,8 @@ fn transcript_data(path: &Path) -> Result<TranscriptData, ResolveError> {
         );
     }
     Ok(TranscriptData {
+        raw,
+        source_sha256,
         integer_speakers,
         all_texts,
     })

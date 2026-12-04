@@ -31,6 +31,8 @@ pub(crate) struct SpeakerLabelsState {
 }
 #[derive(Clone, Serialize)]
 pub(crate) struct SpeakerLabel {
+    #[serde(skip)]
+    pub(crate) candidate_row: Option<serde_json::Map<String, Value>>,
     pub(crate) name: String,
     pub(crate) entity_id: String,
     pub(crate) confidence: Value,
@@ -202,7 +204,10 @@ pub(crate) fn load(
         let Some(id) = row.get("sentence_id").and_then(Value::as_i64) else {
             continue;
         };
-        let Some(entity_id) = row.get("speaker").and_then(Value::as_str) else {
+        let candidate = solstone_core_speaker_id::attribution::candidate_fields(row);
+        let Some(entity_id) =
+            solstone_core_speaker_id::attribution::matched_fields(row).or(candidate)
+        else {
             continue;
         };
         if !admitted_entity_ids.contains(entity_id) {
@@ -223,6 +228,7 @@ pub(crate) fn load(
         labels.insert(
             id,
             SpeakerLabel {
+                candidate_row: candidate.map(|_| row.clone()),
                 name,
                 entity_id: entity_id.into(),
                 confidence,
@@ -420,8 +426,8 @@ mod tests {
         fs::write(
             segment.join("talents/speaker_labels.json"),
             json!({"labels":[
-                {"sentence_id":1,"speaker":"person","confidence":"high"},
-                {"sentence_id":2,"speaker":"tool","confidence":"high"}
+                {"sentence_id":1,"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2},
+                {"sentence_id":2,"speaker":"tool","confidence":"high","method":"acoustic","attribution_policy":2}
             ]})
             .to_string(),
         )
@@ -458,7 +464,7 @@ mod tests {
         fs::create_dir_all(segment.join("talents")).expect("talents directory");
         fs::write(
             segment.join("talents/speaker_labels.json"),
-            json!({"labels":[{"sentence_id":1,"speaker":"person","confidence":"high"}]})
+            json!({"labels":[{"sentence_id":1,"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2}]})
                 .to_string(),
         )
         .expect("labels");

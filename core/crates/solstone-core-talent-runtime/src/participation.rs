@@ -9,6 +9,7 @@ use std::fs;
 use serde_json::{Map, Value, json};
 use solstone_core_system_health::find_segment_dir;
 use solstone_core_time::Precision;
+use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
 
 use crate::contract::{CommitPlan, ParsedOutput, PrePostState};
 use crate::writers::WriteIntent;
@@ -16,6 +17,7 @@ use crate::{PreparedTalent, StageError, stage_error};
 
 /// Matched lines that show a voice was heard in an activity.
 const HEARD_LINES: usize = 2;
+pub(crate) const SPEECH_REVISION: &str = "_participation_speech_revision";
 
 pub fn parse(
     output: &str,
@@ -60,12 +62,16 @@ pub fn commit(
                 "activity destination identity is missing",
             )
         })?;
+    let mut activity = activity.clone();
+    if let Some(version) = prepared.config.get(SPEECH_REVISION) {
+        activity.insert(SPEECH_REVISION.to_owned(), version.clone());
+    }
     Ok(CommitPlan::Write(WriteIntent::Participation {
         destination_id: destination_id.to_owned(),
         output,
         facet: facet.to_owned(),
         day: day.to_owned(),
-        activity: activity.clone(),
+        activity,
     }))
 }
 
@@ -146,6 +152,7 @@ pub(crate) fn apply_result_cancellable(
     let mut resolved = Vec::new();
     for entry in entries.iter().filter_map(Value::as_object) {
         let mut entry = entry.clone();
+        entry.remove(RECEIPT);
         let name = entry
             .get("name")
             .and_then(Value::as_str)
@@ -551,7 +558,25 @@ pub(crate) fn apply_result_cancellable(
             }
         }
     }
-    let resolved = dedupe_participation(resolved);
+    let mut resolved = dedupe_participation(resolved);
+    if let Some(expected) = activity.get(SPEECH_REVISION) {
+        let current = SpeechInputs::for_activity(journal, day, &stored).version();
+        if current.is_none() || current.as_deref() != expected.as_str() {
+            return Ok(());
+        }
+        if let Some(version) = current {
+            for row in &mut resolved {
+                row.remove(RECEIPT);
+                if matches!(
+                    row.get("source").and_then(Value::as_str),
+                    Some("voice" | "speaker_label" | "audio" | "transcript")
+                ) {
+                    let proof = SpeechInputs::receipt(&version, &Value::Object(row.clone()));
+                    row.insert(RECEIPT.to_owned(), Value::String(proof));
+                }
+            }
+        }
+    }
     let mut patch = Map::from_iter([(
         "participation".to_owned(),
         Value::Array(resolved.into_iter().map(Value::Object).collect()),
@@ -924,11 +949,30 @@ pub fn judge_again(
         .and_then(Value::as_array)
         .map(Vec::as_slice)
         .or_else(|| logged.of(facet, day, record_id));
+    let speech_inputs =
+        std::cell::LazyCell::new(|| SpeechInputs::for_activity(journal, day, &stored));
     let mut judged = listed.clone();
     for entry in judged.iter_mut().filter(|entry| asked(entry)) {
         let Some(entry) = entry.as_object_mut() else {
             continue;
         };
+        // Identity words from an invalidated generation cannot corroborate a
+        // new link. A held owner answer and independent sources retain their roles.
+        let by_voice = matches!(
+            entry.get("source").and_then(Value::as_str),
+            Some("voice" | "speaker_label" | "audio" | "transcript")
+        );
+        let prior = by_voice.then(|| {
+            let mut words = entry.clone();
+            let proof = words.remove(RECEIPT);
+            (Value::Object(words), proof)
+        });
+        if prior
+            .as_ref()
+            .is_some_and(|(words, proof)| !speech_inputs.admits(words, proof.as_ref()))
+        {
+            continue;
+        }
         let listed_name = entry
             .get("name")
             .and_then(Value::as_str)
@@ -981,10 +1025,6 @@ pub fn judge_again(
                 &solstone_core_entity_matching::normalize_resolution_query(&listed_name),
             )
         });
-        let by_voice = matches!(
-            entry.get("source").and_then(Value::as_str),
-            Some("voice" | "speaker_label")
-        );
         // Taken off someone an answer named: what bore that person out says
         // nothing of who the name is now.
         let taken_back =
@@ -1030,6 +1070,20 @@ pub fn judge_again(
             );
         }
         entry.insert("role".to_owned(), Value::String(role));
+        if let Some((prior, proof)) = prior {
+            entry.remove(RECEIPT);
+            let updated = Value::Object(entry.clone());
+            if updated != prior {
+                if let Some(version) = speech_inputs.version() {
+                    entry.insert(
+                        RECEIPT.to_owned(),
+                        Value::String(SpeechInputs::receipt(&version, &updated)),
+                    );
+                }
+            } else if let Some(proof) = proof {
+                entry.insert(RECEIPT.to_owned(), proof);
+            }
+        }
     }
     if &judged == listed {
         return Ok(Rejudged::Same);
@@ -1155,7 +1209,9 @@ fn collect_numbered_lines(
     stream: Option<&str>,
     voices: Option<solstone_core_transcripts::VoiceNames>,
 ) -> Result<NumberedVoices, String> {
-    let principal = voices.as_ref().map(|v| v.principal.clone());
+    let owner = voices
+        .as_ref()
+        .map(|v| (v.principal.clone(), v.owner_voice_confirmed));
     let speech_sources = solstone_core_transcripts::speech_evidence_for_span(
         journal, day, segments, voices, stream,
     )?;
@@ -1178,10 +1234,16 @@ fn collect_numbered_lines(
                     None,
                 );
                 let mut owner_ids = BTreeSet::new();
-                if let Some(ref principal_id) = principal {
+                if let Some((principal_id, confirmed)) = &owner {
                     for label in &who.rows {
-                        if label.get("speaker").and_then(Value::as_str)
+                        if solstone_core_speaker_id::attribution::matched_fields(label)
                             == Some(principal_id.as_str())
+                            && label
+                                .get("method")
+                                .and_then(Value::as_str)
+                                .is_some_and(|m| {
+                                    m.starts_with("user_") || (m == "owner_centroid" && *confirmed)
+                                })
                             && let Some(sid) = label.get("sentence_id").and_then(Value::as_i64)
                         {
                             owner_ids.insert(sid);
@@ -1904,28 +1966,13 @@ fn same_person_as_written(roster_name: &str, candidate: &str) -> bool {
     false
 }
 
+use solstone_core_format::content::read_from_exchange;
 /// What the history fill-in writes as the context of a correspondent it read
 /// from an exchange's own record of who wrote to whom. A `corresponded` row
 /// carrying one of these is that reading, and no talent's judgement.
-pub const EXCHANGE_SENDER_CONTEXT: &str = "Corresponded in written exchange.";
-pub const EXCHANGE_RECIPIENT_CONTEXT: &str = "Corresponded in email.";
-pub const EXCHANGE_ANSWERED_CONTEXT: &str = "Corresponded in email reply.";
-
-fn read_from_exchange(row: &Map<String, Value>) -> bool {
-    row.get("role").and_then(Value::as_str) == Some("corresponded")
-        && row.get("source").and_then(Value::as_str) == Some("transcript")
-        && row
-            .get("context")
-            .and_then(Value::as_str)
-            .is_some_and(|context| {
-                [
-                    EXCHANGE_SENDER_CONTEXT,
-                    EXCHANGE_RECIPIENT_CONTEXT,
-                    EXCHANGE_ANSWERED_CONTEXT,
-                ]
-                .contains(&context)
-            })
-}
+pub use solstone_core_format::content::{
+    EXCHANGE_ANSWERED_CONTEXT, EXCHANGE_RECIPIENT_CONTEXT, EXCHANGE_SENDER_CONTEXT,
+};
 
 /// Whether a correspondent an exchange names and a name the talent gave are
 /// one person: the same name however it is written, or the short and long
@@ -2938,7 +2985,7 @@ mod tests {
             (json!([]), json!([]), "Hi, I'm Alex Stone from the lab."),
             // A voice bound to one of them.
             (
-                json!([{"speaker":"alex-stone","method":"acoustic"},{"speaker":"alex-stone","method":"acoustic"}]),
+                json!([{"speaker":"alex-stone","method":"acoustic","attribution_policy":2,"confidence":"high"},{"speaker":"alex-stone","method":"acoustic","attribution_policy":2,"confidence":"high"}]),
                 json!(["Alex"]),
                 "I am Alex.",
             ),
@@ -3058,7 +3105,7 @@ mod tests {
         let root = tempfile::tempdir().expect("temporary journal");
         write_participation_fixture(
             root.path(),
-            json!({"labels":[{"speaker":"tool","method":"acoustic"},{"speaker":"tool","method":"acoustic"}]}),
+            json!({"labels":[{"speaker":"tool","method":"acoustic","attribution_policy":2,"confidence":"high"},{"speaker":"tool","method":"acoustic","attribution_policy":2,"confidence":"high"}]}),
             json!([]),
         );
 
@@ -3090,7 +3137,7 @@ mod tests {
         let root = tempfile::tempdir().expect("temporary journal");
         write_participation_fixture(
             root.path(),
-            json!({"labels":[{"speaker":"person","method":"acoustic"},{"speaker":"person","method":"acoustic"}]}),
+            json!({"labels":[{"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"},{"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"}]}),
             json!([]),
         );
 
@@ -3132,10 +3179,10 @@ mod tests {
         write_heard_fixture(
             root.path(),
             json!([
-                {"speaker":"grace","method":"acoustic"},
-                {"speaker":"grace","method":"acoustic"},
-                {"speaker":"grace-brewster","method":"acoustic_cluster"},
-                {"speaker":"grace-brewster","method":"acoustic_cluster"},
+                {"speaker":"grace","method":"acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker":"grace","method":"acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker":"grace-brewster","method":"acoustic_cluster","attribution_policy":2,"confidence":"high"},
+                {"speaker":"grace-brewster","method":"acoustic_cluster","attribution_policy":2,"confidence":"high"},
             ]),
         );
         write_entity(root.path(), "grace-brewster", "Grace Brewster", "Person");
@@ -3172,8 +3219,8 @@ mod tests {
 
     fn grace_heard_twice() -> Value {
         json!([
-            {"speaker":"grace","method":"acoustic"},
-            {"speaker":"grace","method":"acoustic_cluster"},
+            {"speaker":"grace","method":"acoustic","attribution_policy":2,"confidence":"high"},
+            {"speaker":"grace","method":"acoustic_cluster","attribution_policy":2,"confidence":"high"},
         ])
     }
 
@@ -3184,8 +3231,8 @@ mod tests {
             write_heard_fixture(
                 root.path(),
                 json!([
-                    {"speaker":"grace","method":"acoustic"},
-                    {"speaker":"person","method":"acoustic"},
+                    {"speaker":"grace","method":"acoustic","attribution_policy":2,"confidence":"high"},
+                    {"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"},
                 ]),
             );
 
@@ -3433,9 +3480,9 @@ mod tests {
         write_json(
             &talents3.join("speaker_labels.json"),
             json!({"labels":[
-                {"sentence_id":1,"speaker":"ada","method":"acoustic"},
-                {"sentence_id":2,"speaker":"ada","method":"acoustic_cluster"},
-                {"sentence_id":3,"speaker":"ada","method":"acoustic"},
+                {"sentence_id":1,"speaker":"ada","method":"acoustic","attribution_policy":2,"confidence":"high"},
+                {"sentence_id":2,"speaker":"ada","method":"acoustic_cluster","attribution_policy":2,"confidence":"high"},
+                {"sentence_id":3,"speaker":"ada","method":"acoustic","attribution_policy":2,"confidence":"high"},
             ]}),
         );
         write_json(&talents3.join("speakers.json"), json!([]));
@@ -3471,7 +3518,11 @@ mod tests {
                 root.path(),
                 json!({"name":"Speaker 3","role":"attendee","source":"speaker_label"}),
             );
-            assert!(entry.is_null(), "failed for method {method}: {entry}");
+            assert_eq!(
+                entry.is_null(),
+                method == "user_assigned",
+                "method {method}: {entry}"
+            );
         }
     }
 
@@ -3482,9 +3533,9 @@ mod tests {
         write_participation_fixture(
             root.path(),
             json!({"labels":[
-                {"sentence_id":1,"speaker":"jordan","method":"contextual"},
-                {"sentence_id":2,"speaker":"jordan","method":"contextual"},
-                {"sentence_id":3,"speaker":"jordan","method":"contextual"},
+                {"sentence_id":1,"speaker":"jordan","method":"user_assigned"},
+                {"sentence_id":2,"speaker":"jordan","method":"user_assigned"},
+                {"sentence_id":3,"speaker":"jordan","method":"user_assigned"},
             ]}),
             json!([]),
         );
@@ -3690,8 +3741,8 @@ mod tests {
             write_participation_fixture(
                 root.path(),
                 json!({"labels":[
-                    {"sentence_id":1,"speaker":"speaker_3","method":"acoustic_cluster"},
-                    {"sentence_id":2,"speaker":"speaker_3","method":"acoustic_cluster"},
+                    {"sentence_id":1,"speaker":"speaker_3","method":"acoustic_cluster","attribution_policy":2,"confidence":"high"},
+                    {"sentence_id":2,"speaker":"speaker_3","method":"acoustic_cluster","attribution_policy":2,"confidence":"high"},
                 ]}),
                 json!([]),
             );
@@ -3757,7 +3808,7 @@ mod tests {
         );
         write_json(
             &talents2.join("speaker_labels.json"),
-            json!({"labels":[{"sentence_id":2,"speaker":"ada","method":"acoustic"}]}),
+            json!({"labels":[{"sentence_id":2,"speaker":"ada","method":"acoustic","attribution_policy":2,"confidence":"high"}]}),
         );
         write_json(&talents2.join("speakers.json"), json!([]));
 
@@ -3839,6 +3890,7 @@ mod tests {
             talents: solstone_core_transcripts::TalentSource::Disabled,
             voices: crate::transcript::voice_names(root.path()),
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         };
         let (screen_transcript, _counts, _memory) =
@@ -3919,9 +3971,9 @@ mod tests {
         write_json(
             &talents.join("speaker_labels.json"),
             json!({"labels":[
-                {"sentence_id":1,"speaker":"bob","method":"acoustic"},
-                {"sentence_id":2,"speaker":"bob","method":"acoustic"},
-                {"sentence_id":3,"speaker":"bob","method":"acoustic"},
+                {"sentence_id":1,"speaker":"bob","method":"acoustic","attribution_policy":2,"confidence":"high"},
+                {"sentence_id":2,"speaker":"bob","method":"acoustic","attribution_policy":2,"confidence":"high"},
+                {"sentence_id":3,"speaker":"bob","method":"acoustic","attribution_policy":2,"confidence":"high"},
             ]}),
         );
 
@@ -3965,8 +4017,8 @@ mod tests {
                 false,
                 Some("social"),
                 json!([
-                    {"speaker": "person", "method": "acoustic"},
-                    {"speaker": "person", "method": "acoustic_cluster"},
+                    {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                    {"speaker": "person", "method": "acoustic_cluster","attribution_policy":2,"confidence":"high"},
                 ]),
                 &["Good morning, how are things going?", "Working on roadmap."],
                 None,
@@ -4317,8 +4369,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic_cluster"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic_cluster","attribution_policy":2,"confidence":"high"},
             ]),
             &["Good morning, how are things going?", "Working on roadmap."],
             None,
@@ -4372,8 +4424,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic_cluster"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic_cluster","attribution_policy":2,"confidence":"high"},
             ]),
             &["Good morning, how are things going?", "Working on roadmap."],
             None,
@@ -4470,8 +4522,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "grace", "method": "acoustic"},
-                {"speaker": "grace", "method": "acoustic"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Hello.", "Good to hear from you."],
             None,
@@ -4510,8 +4562,8 @@ mod tests {
             false,
             Some("coding"),
             json!([
-                {"speaker": "grace", "method": "acoustic"},
-                {"speaker": "grace", "method": "acoustic"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Coding quietly."],
             None,
@@ -4541,10 +4593,10 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "grace", "method": "acoustic"},
-                {"speaker": "grace", "method": "acoustic"},
-                {"speaker": "grace-brewster", "method": "acoustic"},
-                {"speaker": "grace-brewster", "method": "acoustic"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace-brewster", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace-brewster", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Hello.", "Good to hear from you."],
             None,
@@ -4572,8 +4624,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Let us chat about the system.", "Sounds good."],
             None,
@@ -4645,7 +4697,7 @@ mod tests {
             SEGMENT,
             false,
             Some("social"),
-            json!([{"speaker": "person", "method": "acoustic"}]),
+            json!([{"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"}]),
             &["Chatting."],
             None,
         );
@@ -4664,7 +4716,7 @@ mod tests {
             SEGMENT,
             false,
             Some("social"),
-            json!([{"speaker": "person", "method": "acoustic"}]),
+            json!([{"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"}]),
             &["Convo line."],
             None,
         );
@@ -4673,7 +4725,7 @@ mod tests {
             "100000_60",
             false,
             Some("coding"),
-            json!([{"speaker": "person", "method": "acoustic"}]),
+            json!([{"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"}]),
             &["Coding line."],
             None,
         );
@@ -4696,8 +4748,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Speaking."],
             Some("screen.jsonl"),
@@ -4717,8 +4769,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Speaking."],
             Some("browser_pages.jsonl"),
@@ -4738,8 +4790,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &[],
             None,
@@ -4771,8 +4823,8 @@ mod tests {
             false,
             Some("coding"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Speaking in coding."],
             None,
@@ -4805,8 +4857,8 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Convo speech."],
             None,
@@ -4837,10 +4889,10 @@ mod tests {
             false,
             Some("social"),
             json!([
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "person", "method": "acoustic"},
-                {"speaker": "grace", "method": "acoustic"},
-                {"speaker": "grace", "method": "acoustic"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "person", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
+                {"speaker": "grace", "method": "acoustic","attribution_policy":2,"confidence":"high"},
             ]),
             &["Ada and Grace talking."],
             None,
@@ -4888,9 +4940,9 @@ mod tests {
             write_json(
                 &dir.join("talents/speaker_labels.json"),
                 json!({"labels": [
-                    {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high"},
-                    {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high"},
-                    {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high"}
+                    {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high","attribution_policy":2},
+                    {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high","attribution_policy":2},
+                    {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high","attribution_policy":2}
                 ]}),
             );
             dir
@@ -4958,7 +5010,7 @@ mod tests {
             let root = tempfile::tempdir().unwrap();
             let dir = attributed(root.path());
             let before = (
-                vec![line(2, true)],
+                vec![line(2, false)],
                 vec![("quinn".to_owned(), false), ("quinn".to_owned(), false)],
             );
             assert_eq!(readers(root.path()), before);
@@ -5022,7 +5074,7 @@ mod tests {
             assert_eq!(
                 readers(root.path()),
                 (
-                    vec![line(2, true)],
+                    vec![line(2, false)],
                     vec![("quinn".to_owned(), false), ("quinn".to_owned(), false)]
                 )
             );
@@ -5188,7 +5240,7 @@ mod tests {
         let root = tempfile::tempdir().expect("temporary journal");
         write_participation_fixture(
             root.path(),
-            json!({"labels":[{"speaker":"person","method":"acoustic"},{"speaker":"person","method":"acoustic"}]}),
+            json!({"labels":[{"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"},{"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"}]}),
             json!([]),
         );
         write_entity(root.path(), "alex_stone", "Alex Stone", "Person");
@@ -5312,7 +5364,7 @@ mod tests {
             let root = tempfile::tempdir().expect("temporary journal");
             write_participation_fixture(
                 root.path(),
-                json!({"labels":[{"speaker":"person","method":"acoustic"},{"speaker":"person","method":"acoustic"}]}),
+                json!({"labels":[{"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"},{"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"}]}),
                 json!([]),
             );
             rewrite_record(root.path(), |record| {

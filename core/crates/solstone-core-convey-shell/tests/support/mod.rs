@@ -302,7 +302,7 @@ fn write_full_segment(root: &Path, day: &str, stream: &str, key: &str) {
         &segment.join("talents/speaker_labels.json"),
         &json!({"labels": [
             {"sentence_id": 1, "speaker": "grace_hopper", "confidence": "high", "method": "user_assigned"},
-            {"sentence_id": 2, "speaker": "alan_turing", "confidence": "low", "method": "acoustic"},
+            {"sentence_id": 2, "speaker": null, "candidate": "alan_turing", "confidence": "medium", "method": "acoustic", "acoustic_margin_declined":true, "attribution_policy":2},
         ]}),
     );
     write_json(

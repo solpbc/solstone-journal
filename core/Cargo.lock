@@ -5328,6 +5328,7 @@ dependencies = [
  "solstone-core-thinking",
  "solstone-core-thinking-copy",
  "solstone-core-time",
+ "solstone-core-transcripts",
  "solstone-core-transcripts-web",
  "solstone-core-trash",
  "solstone-core-update",
@@ -5684,6 +5685,7 @@ dependencies = [
  "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-time",
+ "solstone-core-transcripts",
  "solstone-core-trash",
  "tempfile",
 ]
@@ -5898,6 +5900,7 @@ dependencies = [
  "solstone-core-system-health",
  "solstone-core-thinking",
  "solstone-core-time",
+ "solstone-core-transcripts",
  "solstone-core-window-catalog",
  "tempfile",
 ]
@@ -6142,6 +6145,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-speaker-id",
  "solstone-core-time",
+ "solstone-core-transcripts",
 ]
 
 [[package]]
@@ -6704,6 +6708,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-social-memory",
  "solstone-core-sol-link",
+ "solstone-core-speaker-id",
  "solstone-core-speaker-resolve",
  "solstone-core-system",
  "solstone-core-talent-runtime",
@@ -7313,6 +7318,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-system",
  "solstone-core-time",
+ "solstone-core-transcripts",
  "solstone-core-window-catalog",
  "tempfile",
 ]
@@ -7368,6 +7374,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-local-endpoint",
  "solstone-core-time",
+ "solstone-core-window-catalog",
  "spl-core",
  "ureq",
  "windows-sys 0.61.2",
@@ -7469,6 +7476,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "solstone-core-callosum",
  "solstone-core-cli-copy",
  "solstone-core-entity",
  "solstone-core-entity-matching",
@@ -8056,6 +8064,7 @@ dependencies = [
  "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-serving",
+ "solstone-core-speaker-id",
  "solstone-core-speaker-resolve",
  "solstone-core-system",
  "solstone-core-system-health",
@@ -8063,6 +8072,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-transcripts",
  "solstone-core-trash",
+ "solstone-core-window-catalog",
  "tempfile",
  "tokio",
  "tower",

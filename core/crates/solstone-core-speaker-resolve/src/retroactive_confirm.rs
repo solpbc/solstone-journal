@@ -140,7 +140,11 @@ pub fn plan_retroactive_confirm(
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
+        let training = crate::training_labels::TrainingLabels::read(&dir);
         for id in ids.iter().filter_map(Value::as_i64) {
+            if !training.allows(Some(kind), id, entity_id) {
+                continue;
+            }
             let Some((_, embedding)) = file.statements.iter().find(|(sid, _)| *sid == id) else {
                 continue;
             };
