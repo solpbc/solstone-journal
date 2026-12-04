@@ -245,8 +245,6 @@ pub use legacy_log_alias::{
 #[cfg(any(unix, windows))]
 pub use locking::hold_shared_lock;
 #[cfg(any(unix, windows))]
-pub use locking::lock_is_held;
-#[cfg(any(unix, windows))]
 pub use locking::{
     BoundParentLock, acquire_existing_parent_lock_bound,
     acquire_existing_parent_lock_bound_checked, hold_exclusive_parent_lock_bound_checked,
@@ -259,6 +257,8 @@ pub use locking::{
     hold_lock_checked, hold_or_reuse_lock, hold_or_reuse_lock_checked, read_only_locks_enabled,
     set_read_only_locks,
 };
+#[cfg(any(unix, windows))]
+pub use locking::{lock_is_held, lock_is_held_by_any};
 pub use media::publish_directory_noreplace;
 pub use name_admission::{
     ClaimName, ConflictEntry, ConflictKind, NameAdmissionError, NameAdmissionReason,

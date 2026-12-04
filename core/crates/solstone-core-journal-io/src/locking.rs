@@ -1404,6 +1404,15 @@ pub fn lock_is_held(path: impl AsRef<Path>) -> Result<bool, LockError> {
     }
 }
 
+/// Reports whether any holder, shared or exclusive, currently holds `path`'s
+/// sidecar lock, probing with a non-blocking exclusive try on every platform.
+/// This probe never creates the sidecar; a missing sidecar means no lock is held.
+/// Two overlapping probes can make one of them read the lock as held.
+#[cfg(unix)]
+pub fn lock_is_held_by_any(path: impl AsRef<Path>) -> Result<bool, LockError> {
+    lock_is_held(path)
+}
+
 /// Read-lock an existing authority sidecar without creating directories or files.
 /// A missing sidecar means that its first writer has not established the lock yet.
 #[cfg(unix)]
@@ -2465,9 +2474,24 @@ pub fn hold_exclusive_parent_lock_bound_checked(
     Ok(lock)
 }
 
+/// Reports whether another holder excludes a shared lock on `path`'s sidecar.
+/// A shared holder reads as absent; [`lock_is_held_by_any`] sees every holder.
 #[cfg(windows)]
 pub fn lock_is_held(path: impl AsRef<Path>) -> Result<bool, LockError> {
-    let path = path.as_ref();
+    probe_sidecar_windows(path.as_ref(), false)
+}
+
+/// Reports whether any holder, shared or exclusive, currently holds `path`'s
+/// sidecar lock, probing with a non-blocking exclusive try on every platform.
+/// This probe never creates the sidecar; a missing sidecar means no lock is held.
+/// Two overlapping probes can make one of them read the lock as held.
+#[cfg(windows)]
+pub fn lock_is_held_by_any(path: impl AsRef<Path>) -> Result<bool, LockError> {
+    probe_sidecar_windows(path.as_ref(), true)
+}
+
+#[cfg(windows)]
+fn probe_sidecar_windows(path: &Path, exclusive: bool) -> Result<bool, LockError> {
     let parent = parent_dir(path);
     let file_name = path.file_name().ok_or_else(|| {
         io_error(
@@ -2503,7 +2527,12 @@ pub fn lock_is_held(path: impl AsRef<Path>) -> Result<bool, LockError> {
             ),
         ));
     }
-    match try_lock_shared(file) {
+    let probe = if exclusive {
+        try_lock_exclusive(file)
+    } else {
+        try_lock_shared(file)
+    };
+    match probe {
         Ok(guard) => {
             drop(guard);
             Ok(false)
@@ -3577,5 +3606,43 @@ mod checked_lock_tests {
         guard
             .revalidate_bound(&parent, OsStr::new("brain.json.lock"))
             .unwrap();
+    }
+}
+
+#[cfg(all(test, any(unix, windows)))]
+mod any_holder_probe_tests {
+    use super::*;
+    use crate::test_support::TempDir;
+
+    const NOW: LockOptions = LockOptions {
+        timeout: Duration::ZERO,
+        poll_interval: DEFAULT_LOCK_POLL_INTERVAL,
+        mode: None,
+    };
+
+    #[test]
+    fn any_holder_probe_sees_shared_and_exclusive_holders_and_creates_nothing() {
+        let temporary = TempDir::new();
+        let path = temporary.path().join("health").join("model");
+        let sidecar = temporary.path().join("health").join("model.lock");
+        assert!(!lock_is_held_by_any(&path).unwrap());
+        assert!(!sidecar.exists());
+        assert!(!temporary.path().join("health").exists());
+
+        let shared = hold_shared_lock(&path, NOW).unwrap();
+        assert!(lock_is_held_by_any(&path).unwrap());
+        // A shared probe cannot see a shared holder on Windows; this is why
+        // the any-holder probe exists beside `lock_is_held`.
+        #[cfg(windows)]
+        assert!(!lock_is_held(&path).unwrap());
+        drop(shared);
+        assert!(!lock_is_held_by_any(&path).unwrap());
+
+        let exclusive = hold_lock(&path, NOW).unwrap();
+        assert!(lock_is_held_by_any(&path).unwrap());
+        drop(exclusive);
+        assert!(!lock_is_held_by_any(&path).unwrap());
+        // The probe leaves the lock free for the next holder.
+        assert!(hold_lock(&path, NOW).is_ok());
     }
 }
