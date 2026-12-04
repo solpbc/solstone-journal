@@ -851,18 +851,26 @@ fn verify_staged_bulk_start(
         .and_then(|meta| meta.get("source_hint"))
         .and_then(serde_json::Value::as_str);
     let selected = options.source.as_deref();
-    if !(size::is_bulk_review_source(stored)
-        || size::is_bulk_review_source(selected)
-        || (matches!(stored, None | Some("quick"))
-            && (provenance.is_none() || matches!(selected, None | Some("quick")))
-            && size::BULK_REVIEW_SOURCES
+    if !size::is_bulk_review_source(stored) && !size::is_bulk_review_source(selected) {
+        let claims =
+            |source| solstone_core_import_sources::registry::claims(source, media).unwrap_or(false);
+        let check_bytes = matches!(stored, None | Some("quick"))
+            && match selected {
+                None | Some("quick") => true,
+                // Before the first record, honor an explicit ordinary source that can read
+                // the file, including Calendar in a mixed Takeout archive.
+                Some(name) => {
+                    provenance.is_none() && !RegistrySource::from_name(name).is_some_and(claims)
+                }
+            };
+        if !check_bytes
+            || !size::BULK_REVIEW_SOURCES
                 .iter()
                 .filter_map(|s| RegistrySource::from_name(s))
-                .any(|s| {
-                    solstone_core_import_sources::registry::claims(s, media).unwrap_or(false)
-                })))
-    {
-        return Ok(None);
+                .any(claims)
+        {
+            return Ok(None);
+        }
     }
     let error = "review the saved import before starting it";
     let meta = provenance.as_ref().ok_or(error)?;
@@ -3122,6 +3130,52 @@ mod tests {
                 verify_staged_bulk_start(&options, root.path(), &archive).unwrap_err(),
                 "review the saved import before starting it"
             );
+        }
+    }
+
+    #[test]
+    fn missing_record_preserves_explicit_calendar_in_mixed_takeout() {
+        use std::io::Write;
+
+        let root = tempfile::tempdir().unwrap();
+        let id = "20261011_120000";
+        let dir = root.path().join("imports").join(id);
+        fs::create_dir_all(&dir).unwrap();
+        let archive = dir.join("takeout.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        let opts = zip::write::SimpleFileOptions::default();
+        zip.start_file("Takeout/Calendar/work.ics", opts).unwrap();
+        zip.write_all(b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:trip\r\nDTSTART:20260610T100000Z\r\nSUMMARY:Trip\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n").unwrap();
+        zip.start_file("Takeout/Keep/trip.json", opts).unwrap();
+        zip.write_all(
+            br#"{"title":"Trip","textContent":"By train","createdTimestampUsec":1500000000000000}"#,
+        )
+        .unwrap();
+        drop(zip.finish().unwrap());
+        let events =
+            solstone_core_import_sources::ics::parse_events(&archive, &jiff::tz::TimeZone::UTC)
+                .unwrap();
+        assert_eq!(events.len(), 1);
+
+        for source in ["ics", "google_takeout"] {
+            let args = [
+                archive.display().to_string(),
+                id.into(),
+                "--source".into(),
+                source.into(),
+            ];
+            let Ok(ParsedCommand::Import(options)) = parse_arguments(&args) else {
+                panic!("import")
+            };
+            let start = verify_staged_bulk_start(&options, root.path(), &archive);
+            if source == "ics" {
+                assert_eq!(start.unwrap(), None);
+            } else {
+                assert_eq!(
+                    start.unwrap_err(),
+                    "review the saved import before starting it"
+                );
+            }
         }
     }
 
