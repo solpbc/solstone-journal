@@ -117,6 +117,12 @@ pub const IMPORTERS: &[ImporterRow] = &[
         file_patterns: &["*.xml", "*.atom", "*.csv", "*.zip"],
         description: "bring posts and comments from an old blog into your journal",
     },
+    ImporterRow {
+        name: "daylio",
+        display_name: "Daylio",
+        file_patterns: &["*.csv"],
+        description: "moods, activities, and notes from a Daylio CSV export",
+    },
 ];
 
 const BACKENDS: &[&str] = &["plaud", "oura", "granola", "garmin", "email"];
@@ -332,6 +338,7 @@ fn importer_description_id(name: &str) -> Option<&'static str> {
         "day_one" => Some("journal.cli.importer.list.desc.day.one"),
         "google_takeout" => Some("journal.cli.importer.keep.description"),
         "old_blogs" => Some("journal.cli.importer.blog.description"),
+        "daylio" => Some("journal.cli.importer.list.desc.daylio"),
         "apple_journal" => Some("journal.cli.importer.list.desc.apple.journal"),
         _ => None,
     }

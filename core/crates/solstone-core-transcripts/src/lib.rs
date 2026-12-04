@@ -2808,7 +2808,8 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         | Some("import.apple_notes")
         | Some("import.apple_journal")
         | Some("import.day_one")
-        | Some("import.old_blogs") => "Note",
+        | Some("import.old_blogs")
+        | Some("import.daylio") => "Note",
         Some("import.kindle") => "Highlights",
         Some(stream) if solstone_core_format::obsidian::is_obsidian_stream_name(stream) => "Note",
         _ => "Transcript",

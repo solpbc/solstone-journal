@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can bring the moods, activities and notes from your Daylio CSV into your journal at the times you recorded them. before you start, you can choose a date range and see how many days in your journal will change and about how many thoughts the import will take.
 - you can bring a Day One JSON export into your journal. choose a date range to see how many days the import will change and about how many thoughts it will take.
 - you can bring old posts from WordPress, Blogger, Tumblr, LiveJournal and Dreamwidth into your journal on their original blog dates. if your export includes comments, you can choose whether to bring them along. before you import, you can see how many days it covers and about how many thoughts it adds. each blog name on the import card opens a guide to getting your export.
 - bring Google Keep notes and checklists into your journal from a Takeout ZIP. see how many days your notes span and about how many thoughts they’ll take.

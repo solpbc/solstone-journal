@@ -540,6 +540,10 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
                 "apple_notes" => "Apple Notes".to_owned(),
                 "day_one" => "Day One".to_owned(),
                 "google_keep" => "Google Keep".to_owned(),
+                "daylio" => solstone_core_window_catalog::text(
+                    solstone_core_window_catalog::ENGLISH,
+                    "journal.window.import.source.daylio.name",
+                ),
                 "apple_journal" => "Apple Journal".to_owned(),
                 "granola" => "Granola".to_owned(),
                 "email" => "Email".to_owned(),
@@ -708,6 +712,13 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             "apple_notes" => ("Apple Notes".to_owned(), true),
             "day_one" => ("Day One".to_owned(), true),
             "google_keep" => ("Google Keep".to_owned(), true),
+            "daylio" => (
+                solstone_core_window_catalog::text(
+                    solstone_core_window_catalog::ENGLISH,
+                    "journal.window.import.source.daylio.name",
+                ),
+                true,
+            ),
             "apple_journal" => ("Apple Journal".to_owned(), true),
             "document" => ("PDF".to_owned(), true),
             _ => (provenance_label(&row.part, parenthetical), false),

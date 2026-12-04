@@ -269,6 +269,9 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
             shared_days: body.shared_days,
         });
     }
+    if source == "daylio" {
+        return Some(daylio_things(journal, id, &record));
+    }
     let mine = listed_segments(journal, id, &source);
     // Every other import still in the journal, and what it lists.
     let mut others: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -320,7 +323,154 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
     Some(things)
 }
 
-/// The hidden selection records that belong to archive run `id`.
+pub type DaylioRecomposeFn = fn(&Path, &[String]) -> Result<(), String>;
+
+static DAYLIO_RECOMPOSE: std::sync::RwLock<Option<DaylioRecomposeFn>> =
+    std::sync::RwLock::new(None);
+
+pub fn set_daylio_recomposer(f: DaylioRecomposeFn) {
+    if let Ok(mut lock) = DAYLIO_RECOMPOSE.write() {
+        *lock = Some(f);
+    }
+}
+
+pub fn recompose_daylio(journal: &Path, segments: &[String]) -> Result<(), String> {
+    if segments.is_empty() {
+        return Ok(());
+    }
+    if let Ok(lock) = DAYLIO_RECOMPOSE.read()
+        && let Some(hook) = *lock
+    {
+        hook(journal, segments)
+    } else {
+        Err("daylio recomposition hook is not registered".to_owned())
+    }
+}
+
+fn daylio_things(journal: &Path, id: &str, record: &str) -> ImportThings {
+    let entries_dir = journal.join("config/daylio-imports/entries");
+    let listing = match std::fs::read_dir(&entries_dir) {
+        Ok(l) => l,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return ImportThings {
+                source: "daylio".to_owned(),
+                record: record.to_owned(),
+                ..ImportThings::default()
+            };
+        }
+        Err(_) => {
+            return ImportThings {
+                source: "daylio".to_owned(),
+                record: record.to_owned(),
+                unreadable: 1,
+                ..ImportThings::default()
+            };
+        }
+    };
+
+    let mut unreadable = 0;
+    struct EntryRecord {
+        file_name: String,
+        import_id: String,
+        placement: String,
+    }
+    let mut records = Vec::new();
+
+    for entry_res in listing {
+        let entry = match entry_res {
+            Ok(e) => e,
+            Err(_) => {
+                unreadable += 1;
+                continue;
+            }
+        };
+        let path = entry.path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        if path.file_stem().and_then(|s| s.to_str()) == Some("operation") {
+            continue;
+        }
+        let Some(file_name) = path.file_name().and_then(|s| s.to_str()).map(str::to_owned) else {
+            unreadable += 1;
+            continue;
+        };
+        let bytes = match std::fs::read(&path) {
+            Ok(b) => b,
+            Err(_) => {
+                unreadable += 1;
+                continue;
+            }
+        };
+        let val: serde_json::Value = match serde_json::from_slice(&bytes) {
+            Ok(v) => v,
+            Err(_) => {
+                unreadable += 1;
+                continue;
+            }
+        };
+        let (Some(imp_id), Some(day), Some(seg)) = (
+            val.get("import_id").and_then(|v| v.as_str()),
+            val.get("day").and_then(|v| v.as_str()),
+            val.get("segment").and_then(|v| v.as_str()),
+        ) else {
+            unreadable += 1;
+            continue;
+        };
+        records.push(EntryRecord {
+            file_name,
+            import_id: imp_id.to_owned(),
+            placement: format!("chronicle/{day}/import.daylio/{seg}"),
+        });
+    }
+
+    if unreadable > 0 {
+        return ImportThings {
+            source: "daylio".to_owned(),
+            record: record.to_owned(),
+            unreadable,
+            ..ImportThings::default()
+        };
+    }
+
+    let mut companions = Vec::new();
+    let mut my_segments = BTreeSet::new();
+    let mut others_segments = BTreeSet::new();
+
+    for r in records {
+        if r.import_id == id {
+            companions.push(format!("config/daylio-imports/entries/{}", r.file_name));
+            my_segments.insert(r.placement);
+        } else {
+            others_segments.insert(r.placement);
+        }
+    }
+    companions.sort();
+
+    let mut segments = Vec::new();
+    let mut shared = Vec::new();
+    for seg in my_segments {
+        if !live_segment(journal, &seg) {
+            continue;
+        }
+        if others_segments.contains(&seg) {
+            shared.push(seg);
+        } else {
+            segments.push(seg);
+        }
+    }
+    segments.sort();
+    shared.sort();
+
+    ImportThings {
+        source: "daylio".to_owned(),
+        record: record.to_owned(),
+        companions,
+        segments,
+        shared,
+        ..ImportThings::default()
+    }
+}
 fn archive_selections(journal: &Path, id: &str) -> Vec<String> {
     let Ok(listing) = std::fs::read_dir(journal.join(IMPORTS_DIR)) else {
         return Vec::new();
@@ -755,8 +905,7 @@ pub const WORKOUT_UNREADABLE: &str =
 
 /// Why a body import or a workout can't move: an import, or a delete, of its
 /// source is running now.
-pub const SOURCE_IMPORTING: &str =
-    "an import or a delete of this kind is running; try again when it's done";
+pub use solstone_core_retention::recording_trash::SOURCE_IMPORTING;
 
 /// The segment a path is, or that a file of it sits in.
 fn target_of_path(path: &str) -> Option<Target> {
@@ -891,10 +1040,13 @@ impl Kind for Imports<'_> {
             _ => return Err("this isn't an import".to_owned()),
         };
         // Before the segment holds: an import of the source takes its lock first.
-        let source = match body_source_of(&item.unit) {
-            Some(source) => crate::body_trash::hold_source_lock(journal, source)
-                .map_err(|_| SOURCE_IMPORTING.to_owned())?,
-            None => None,
+        let source = if matches!(&item.unit, Unit::Import { source, .. } if source == "daylio") {
+            Some(solstone_core_retention::recording_trash::hold_daylio_removal(journal, item)?)
+        } else if let Some(source) = body_source_of(&item.unit) {
+            crate::body_trash::hold_source_lock(journal, source)
+                .map_err(|_| SOURCE_IMPORTING.to_owned())?
+        } else {
+            None
         };
         let returning = (item.state != solstone_core_trash::State::Detaching)
             .then(|| (item.id.clone(), item.refs.clone()));
@@ -904,6 +1056,13 @@ impl Kind for Imports<'_> {
             && let Some(words) = crate::body_trash::source_trash_held(journal, source, &item.id)
         {
             return Err(words.to_owned());
+        }
+        if matches!(&item.unit, Unit::Import { source, .. } if source == "daylio")
+            && let Some(import_id) = id.as_deref()
+            && let Some(things) = import_things(journal, import_id)
+            && things.unreadable > 0
+        {
+            return Err(PART_UNREADABLE.to_owned());
         }
         let segments = SegmentHold::acquire_lease(journal, &targets_of(item))?;
         let entity = solstone_core_entity::faceprints::hold_source_removal(journal)?;
@@ -1012,6 +1171,15 @@ impl Kind for Imports<'_> {
                 if let Unit::Import { source, id } = &item.unit {
                     crate::body_trash::remove_run_folder(journal, id, source)?;
                 }
+                if let Unit::Import { source, .. } = &item.unit
+                    && source == "daylio"
+                    && !item.refs.is_empty()
+                {
+                    recompose_daylio(journal, &item.refs)?;
+                    for seg in &item.refs {
+                        changed.push(format!("{seg}/note_transcript.md"));
+                    }
+                }
                 // A workout's people and gear lines leave with it, kept with the
                 // item so a recover puts them back. Kept once, before they go, so
                 // a re-run after a stop keeps the first copy. The hold has
@@ -1053,6 +1221,22 @@ impl Kind for Imports<'_> {
                 }
                 restore_pending_tiles(journal, item)?;
                 put_back_strava_names(journal, &item.id)?;
+                if let Unit::Import { source, .. } = &item.unit
+                    && source == "daylio"
+                {
+                    let mut segs = item.refs.clone();
+                    for path in &item.paths {
+                        if parse_segment_rel(path).is_some() {
+                            segs.push(path.clone());
+                        }
+                    }
+                    if !segs.is_empty() {
+                        recompose_daylio(journal, &segs)?;
+                        for seg in &segs {
+                            changed.push(format!("{seg}/note_transcript.md"));
+                        }
+                    }
+                }
                 let returned: Vec<String> = files
                     .iter()
                     .filter(|file| crate::body_trash::split_of(file).is_none())
@@ -2089,5 +2273,241 @@ mod tests {
         // A next-free-key kind would copy what's live: its file stays imported.
         fs::write(&manifest, br#"{"source_type": "document"}"#).unwrap();
         assert!(!reimport_brings_back(root.path(), &manifest));
+    }
+
+    #[test]
+    fn test_moved_daylio_neighbor() {
+        let temp = journal();
+        let root = temp.path();
+        let id_del = "20260407_100000";
+        let id_neigh = "20260407_120000";
+
+        // Setup deleted import folder
+        write(
+            root,
+            &format!("imports/{id_del}/import.json"),
+            br#"{"source_hint":"daylio","original_filename":"daylio.csv"}"#,
+        );
+        write(
+            root,
+            &format!("imports/{id_del}/manifest.json"),
+            br#"{"source_type":"daylio","files_created":["chronicle/20260407/import.daylio/091500_300/note_transcript.md"]}"#,
+        );
+
+        // Setup neighbor import folder
+        write(
+            root,
+            &format!("imports/{id_neigh}/import.json"),
+            br#"{"source_hint":"daylio","original_filename":"daylio.csv"}"#,
+        );
+        write(
+            root,
+            &format!("imports/{id_neigh}/manifest.json"),
+            br#"{"source_type":"daylio","files_created":["chronicle/20260407/import.daylio/091500_300/note_transcript.md"]}"#,
+        );
+
+        // Setup entries
+        let occ_del = serde_json::json!({
+            "import_id": id_del,
+            "day": "20260407",
+            "segment": "101500_300",
+            "occurrence": {"id": "occ_del"}
+        });
+        write(
+            root,
+            "config/daylio-imports/entries/occ_del.json",
+            occ_del.to_string().as_bytes(),
+        );
+
+        let occ_neigh = serde_json::json!({
+            "import_id": id_neigh,
+            "day": "20260407",
+            "segment": "091500_300",
+            "occurrence": {"id": "occ_neigh"}
+        });
+        write(
+            root,
+            "config/daylio-imports/entries/occ_neigh.json",
+            occ_neigh.to_string().as_bytes(),
+        );
+
+        // Setup chronicle directories and notes
+        let seg_neigh_rel = "chronicle/20260407/import.daylio/091500_300";
+        let seg_del_rel = "chronicle/20260407/import.daylio/101500_300";
+        let neigh_note_bytes = b"## Neighbor Note\n\nneighbor text\n";
+        let del_note_bytes = b"## Deleted Note\n\ndeleted text\n";
+
+        write(
+            root,
+            &format!("{seg_neigh_rel}/note_transcript.md"),
+            neigh_note_bytes,
+        );
+        write(
+            root,
+            &format!("{seg_del_rel}/note_transcript.md"),
+            del_note_bytes,
+        );
+
+        let imports = Imports::new(&NoIndex, &solstone_core_retention::made_from::NothingMade);
+        let _trash_item = imports
+            .trash(root, id_del, Action::ImportDelete, surface())
+            .unwrap();
+
+        // Neighbor note bytes in 091500_300 are unchanged and that directory is still live
+        let current_neigh_note =
+            std::fs::read(root.join(format!("{seg_neigh_rel}/note_transcript.md"))).unwrap();
+        assert_eq!(current_neigh_note, neigh_note_bytes);
+        assert!(root.join(seg_neigh_rel).is_dir());
+
+        // 101500_300 has left the journal
+        assert!(!live_segment(root, seg_del_rel));
+        assert!(!root.join(seg_del_rel).join("note_transcript.md").exists());
+        assert!(root.join(seg_del_rel).join("tombstone.json").is_file());
+
+        // Neighbor occurrence file is still under config/daylio-imports/entries/
+        assert!(
+            root.join("config/daylio-imports/entries/occ_neigh.json")
+                .is_file()
+        );
+
+        // Moved import's occurrence file has left with the import
+        assert!(
+            !root
+                .join("config/daylio-imports/entries/occ_del.json")
+                .exists()
+        );
+    }
+
+    #[test]
+    fn test_unreadable_daylio_neighbor() {
+        let temp = journal();
+        let root = temp.path();
+        let id_del = "20260407_100000";
+        let id_neigh = "20260407_120000";
+
+        // Setup deleted import folder
+        write(
+            root,
+            &format!("imports/{id_del}/import.json"),
+            br#"{"source_hint":"daylio","original_filename":"daylio.csv"}"#,
+        );
+        write(
+            root,
+            &format!("imports/{id_del}/manifest.json"),
+            br#"{"source_type":"daylio","files_created":["chronicle/20260407/import.daylio/091500_300/note_transcript.md"]}"#,
+        );
+
+        // Setup neighbor import folder
+        write(
+            root,
+            &format!("imports/{id_neigh}/import.json"),
+            br#"{"source_hint":"daylio","original_filename":"daylio.csv"}"#,
+        );
+        write(
+            root,
+            &format!("imports/{id_neigh}/manifest.json"),
+            br#"{"source_type":"daylio","files_created":["chronicle/20260407/import.daylio/091500_300/note_transcript.md"]}"#,
+        );
+
+        // Setup entries
+        let occ_del = serde_json::json!({
+            "import_id": id_del,
+            "day": "20260407",
+            "segment": "101500_300",
+            "occurrence": {"id": "occ_del"}
+        });
+        write(
+            root,
+            "config/daylio-imports/entries/occ_del.json",
+            occ_del.to_string().as_bytes(),
+        );
+
+        let occ_neigh = serde_json::json!({
+            "import_id": id_neigh,
+            "day": "20260407",
+            "segment": "091500_300",
+            "occurrence": {"id": "occ_neigh"}
+        });
+        write(
+            root,
+            "config/daylio-imports/entries/occ_neigh.json",
+            occ_neigh.to_string().as_bytes(),
+        );
+
+        // One other json occurrence file is the bytes `{`
+        write(root, "config/daylio-imports/entries/bad.json", b"{");
+
+        // Setup chronicle directories and notes
+        let seg_neigh_rel = "chronicle/20260407/import.daylio/091500_300";
+        let seg_del_rel = "chronicle/20260407/import.daylio/101500_300";
+        let neigh_note_bytes = b"## Neighbor Note\n\nneighbor text\n";
+        let del_note_bytes = b"## Deleted Note\n\ndeleted text\n";
+
+        write(
+            root,
+            &format!("{seg_neigh_rel}/note_transcript.md"),
+            neigh_note_bytes,
+        );
+        write(
+            root,
+            &format!("{seg_del_rel}/note_transcript.md"),
+            del_note_bytes,
+        );
+
+        let things = import_things(root, id_del).unwrap();
+        assert!(things.unreadable > 0);
+
+        let imports = Imports::new(&NoIndex, &solstone_core_retention::made_from::NothingMade);
+        let trash_res = imports.trash(root, id_del, Action::ImportDelete, surface());
+        assert!(matches!(trash_res, Err(TrashError::Held(reason)) if reason == PART_UNREADABLE));
+
+        let item = Item {
+            schema: 1,
+            id: format!("imports/{id_del}"),
+            state: solstone_core_trash::State::Detaching,
+            unit: Unit::Import {
+                source: "daylio".to_owned(),
+                id: id_del.to_owned(),
+            },
+            action: Action::ImportDelete,
+            surface: surface(),
+            trashed_at: "2026-04-07T12:00:00Z".to_owned(),
+            settled_at: None,
+            erase_at: "2026-05-07T12:00:00Z".to_owned(),
+            paths: Vec::new(),
+            bytes: 0,
+            pending: None,
+            label: None,
+            refs: Vec::new(),
+            needs: Vec::new(),
+            operation: None,
+            linked: false,
+            stretch: None,
+        };
+        let hold_res = imports.hold(root, &item);
+        assert!(matches!(hold_res, Err(reason) if reason == PART_UNREADABLE));
+
+        // No segment directory and no occurrence file moves, and trash gains no item
+        assert!(root.join(seg_neigh_rel).is_dir());
+        assert!(root.join(seg_del_rel).is_dir());
+        assert!(
+            root.join("config/daylio-imports/entries/occ_del.json")
+                .is_file()
+        );
+        assert!(
+            root.join("config/daylio-imports/entries/occ_neigh.json")
+                .is_file()
+        );
+        assert!(
+            root.join("config/daylio-imports/entries/bad.json")
+                .is_file()
+        );
+        assert!(
+            !root.join(".trash").exists()
+                || std::fs::read_dir(root.join(".trash"))
+                    .unwrap()
+                    .next()
+                    .is_none()
+        );
     }
 }

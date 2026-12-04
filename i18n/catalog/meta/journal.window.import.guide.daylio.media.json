@@ -1,0 +1,28 @@
+{
+  "description": "Explain what the CSV can bring over.",
+  "context": "Journal window, Daylio CSV import. Explain what the CSV can bring over.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "669d20d343f2749a16bf5b7165f5f7540b2dbbd748316bbdb5a97dce4f578894",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Daylio"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "CSV"
+    }
+  ]
+}

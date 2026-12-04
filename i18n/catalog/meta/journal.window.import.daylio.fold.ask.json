@@ -1,0 +1,22 @@
+{
+  "description": "Daylio ambiguous time question for daylight saving fold.",
+  "context": "Journal window, Daylio import. Prompt asking the user to choose between earlier and later times when daylight saving caused a minute to happen twice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0d86f41d075ef6915625cfa5cf6a92a52ece27d469a24535e59d2813824e630b",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

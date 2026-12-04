@@ -1,0 +1,38 @@
+{
+  "description": "Daylio menu labels and format for exporting entries.",
+  "context": "Journal window, Daylio CSV import. Daylio menu labels and format for exporting entries.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d1899ee3c0f1a9db966d3403650737070dd8d2fccc0959666f6eaf083ba266e",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Daylio"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "More"
+    },
+    {
+      "name": "slot3",
+      "kind": "accepted-input",
+      "value": "Export Entries"
+    },
+    {
+      "name": "slot4",
+      "kind": "accepted-input",
+      "value": "CSV"
+    }
+  ]
+}

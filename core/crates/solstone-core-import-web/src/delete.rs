@@ -143,11 +143,20 @@ pub(crate) async fn preview(
     }
     let root = state.root.clone();
     match tokio::task::spawn_blocking(move || {
-        import_things(&root, &id).map(|things| preview_of(&root, &id, &things))
+        import_things(&root, &id).map(|things| {
+            if things.source == "daylio" && things.unreadable > 0 {
+                Err(TrashError::Held(
+                    solstone_core_import::import_trash::PART_UNREADABLE.to_owned(),
+                ))
+            } else {
+                Ok(preview_of(&root, &id, &things))
+            }
+        })
     })
     .await
     {
-        Ok(Some(preview)) => json_response(StatusCode::OK, preview),
+        Ok(Some(Ok(preview))) => json_response(StatusCode::OK, preview),
+        Ok(Some(Err(err))) => trash_error(&err),
         Ok(None) => import_not_found("Import not found"),
         Err(_) => failed("the delete preview stopped"),
     }
@@ -203,6 +212,7 @@ pub(crate) async fn delete(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
+    solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     if !is_import_id(&id) {
         return import_not_found("Import not found");
     }
@@ -290,6 +300,7 @@ pub(crate) async fn delete_set(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
+    solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     let locale = selected_locale.map_or(ENGLISH, |Extension(locale)| locale.0);
     let Ok(request) = serde_json::from_slice::<SetBody>(&body) else {
         return bad_body();
@@ -719,5 +730,271 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::CONFLICT, "{body}");
         assert_eq!(body["reason_code"], "import_delete_elsewhere");
+    }
+
+    #[tokio::test]
+    async fn test_daylio_trash_recomposes_shared_segment_and_restores() {
+        let root = TempDir::new().unwrap();
+        let path = root.path();
+        write(
+            path,
+            "config/journal.json",
+            br#"{"identity":{"timezone":"UTC"}}"#,
+        );
+
+        let id1 = "20260401_100000";
+        let id2 = "20260401_120000";
+        let seg_rel = "chronicle/20260401/import.daylio/100000_300";
+
+        let occ_a = solstone_core_import_sources::daylio::Occurrence {
+            id: "a1b2c3d4:0".to_owned(),
+            fingerprint: "a1b2c3d4".to_owned(),
+            ordinal: 0,
+            source_civil_date: "2026-04-01".to_owned(),
+            source_civil_minute: "10:00".to_owned(),
+            display_date: "April 1, 2026".to_owned(),
+            display_weekday: "Wednesday".to_owned(),
+            display_clock: "10:00".to_owned(),
+            source_zone_name: "UTC".to_owned(),
+            fold_side: None,
+            journal_zone_name: "UTC".to_owned(),
+            journal_day: "20260401".to_owned(),
+            segment_key: "100000_300".to_owned(),
+            window_start_epoch: 0,
+            mood: "good".to_owned(),
+            activities: "work".to_owned(),
+            title: "Note A".to_owned(),
+            body: "Body A".to_owned(),
+            extras: Vec::new(),
+            edit_lineage: Vec::new(),
+        };
+        let occ_b = solstone_core_import_sources::daylio::Occurrence {
+            id: "e5f6a7b8:0".to_owned(),
+            fingerprint: "e5f6a7b8".to_owned(),
+            ordinal: 0,
+            source_civil_date: "2026-04-01".to_owned(),
+            source_civil_minute: "10:00".to_owned(),
+            display_date: "April 1, 2026".to_owned(),
+            display_weekday: "Wednesday".to_owned(),
+            display_clock: "10:00".to_owned(),
+            source_zone_name: "UTC".to_owned(),
+            fold_side: None,
+            journal_zone_name: "UTC".to_owned(),
+            journal_day: "20260401".to_owned(),
+            segment_key: "100000_300".to_owned(),
+            window_start_epoch: 0,
+            mood: "great".to_owned(),
+            activities: "play".to_owned(),
+            title: "Note B".to_owned(),
+            body: "Body B".to_owned(),
+            extras: Vec::new(),
+            edit_lineage: Vec::new(),
+        };
+
+        let stored_a = solstone_core_import_sources::daylio::StoredOccurrence {
+            day: "20260401".to_owned(),
+            segment: "100000_300".to_owned(),
+            import_id: id1.to_owned(),
+            occurrence: occ_a.clone(),
+        };
+        let stored_b = solstone_core_import_sources::daylio::StoredOccurrence {
+            day: "20260401".to_owned(),
+            segment: "100000_300".to_owned(),
+            import_id: id2.to_owned(),
+            occurrence: occ_b.clone(),
+        };
+
+        // Write entries
+        write(
+            path,
+            "config/daylio-imports/entries/a1b2c3d4_0.json",
+            &serde_json::to_vec(&stored_a).unwrap(),
+        );
+        write(
+            path,
+            "config/daylio-imports/entries/e5f6a7b8_0.json",
+            &serde_json::to_vec(&stored_b).unwrap(),
+        );
+
+        // Write imports metadata
+        write(
+            path,
+            &format!("imports/{id1}/import.json"),
+            json!({"import_id": id1, "source": "daylio", "source_hint": "daylio"})
+                .to_string()
+                .as_bytes(),
+        );
+        write(
+            path,
+            &format!("imports/{id1}/manifest.json"),
+            json!({"source_type": "daylio", "entry_count": 1, "days_affected": ["20260401"], "files_created": [format!("{seg_rel}/note_transcript.md")]})
+                .to_string()
+                .as_bytes(),
+        );
+        write(
+            path,
+            &format!("imports/{id1}/content_manifest.jsonl"),
+            json!({"id": "a1b2c3d4:0", "title": "Note A", "date": "20260401", "type": "note", "preview": "Body A", "segments": [{"day": "20260401", "key": "100000_300", "stream": "import.daylio"}]})
+                .to_string()
+                .as_bytes(),
+        );
+
+        write(
+            path,
+            &format!("imports/{id2}/import.json"),
+            json!({"import_id": id2, "source": "daylio", "source_hint": "daylio"})
+                .to_string()
+                .as_bytes(),
+        );
+        write(
+            path,
+            &format!("imports/{id2}/manifest.json"),
+            json!({"source_type": "daylio", "entry_count": 1, "days_affected": ["20260401"], "files_created": [format!("{seg_rel}/note_transcript.md")]})
+                .to_string()
+                .as_bytes(),
+        );
+        write(
+            path,
+            &format!("imports/{id2}/content_manifest.jsonl"),
+            json!({"id": "e5f6a7b8:0", "title": "Note B", "date": "20260401", "type": "note", "preview": "Body B", "segments": [{"day": "20260401", "key": "100000_300", "stream": "import.daylio"}]})
+                .to_string()
+                .as_bytes(),
+        );
+
+        // Render combined note_transcript.md containing both
+        let placed_files =
+            solstone_core_import_sources::daylio::render_placed(&[occ_a.clone(), occ_b.clone()]);
+        let note_path = path.join(format!("{seg_rel}/note_transcript.md"));
+        write(
+            path,
+            &format!("{seg_rel}/note_transcript.md"),
+            placed_files[0].contents.as_bytes(),
+        );
+
+        let initial_text = fs::read_to_string(&note_path).unwrap();
+        assert!(initial_text.contains("Body A"));
+        assert!(initial_text.contains("Body B"));
+
+        // DELETE the first import through the web delete route
+        let (status, body) = call(
+            path,
+            Method::DELETE,
+            &format!("/app/import/api/imports/{id1}"),
+            json!({}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let trash_id = body["trash"]["id"].as_str().unwrap().to_owned();
+
+        // The live note contains the neighbor and not the deleted occurrence
+        let text_after_delete = fs::read_to_string(&note_path).unwrap();
+        assert!(
+            !text_after_delete.contains("Body A"),
+            "deleted occurrence must be removed from live note"
+        );
+        assert!(
+            text_after_delete.contains("Body B"),
+            "neighbor occurrence must remain in live note"
+        );
+
+        // indexer/todo has a hint for that note path (RetentionIndex enqueues it)
+        let todo_dir = path.join("indexer/todo");
+        assert!(todo_dir.is_dir());
+        let todo_entries = fs::read_dir(&todo_dir).unwrap();
+        let has_hint = todo_entries.flatten().any(|e| {
+            if let Ok(content) = fs::read_to_string(e.path())
+                && let Ok(entry) = serde_json::from_str::<serde_json::Value>(&content)
+            {
+                entry["key"]
+                    .as_str()
+                    .is_some_and(|k| k.contains("note_transcript.md"))
+            } else {
+                false
+            }
+        });
+        assert!(has_hint, "indexer/todo must have a hint for the note path");
+
+        // Restore the trashed import through the same process's recover path
+        solstone_core_import::trash_kinds::with_kinds(path, |kinds| {
+            solstone_core_trash::attach(
+                path,
+                kinds,
+                &trash_id,
+                solstone_core_removals::Action::Recover,
+                solstone_core_removals::Surface::Web {
+                    page: solstone_core_removals::Page::Import,
+                },
+            )
+        })
+        .unwrap();
+
+        // The note contains both again, and the neighbor's text is still there
+        let text_after_restore = fs::read_to_string(&note_path).unwrap();
+        assert!(
+            text_after_restore.contains("Body A"),
+            "restored occurrence must be back"
+        );
+        assert!(
+            text_after_restore.contains("Body B"),
+            "neighbor text must still be there"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_unreadable_daylio_preview() {
+        let root = TempDir::new().unwrap();
+        let path = root.path();
+        write(
+            path,
+            "config/journal.json",
+            br#"{"setup":{"completed_at":1700000000000}}"#,
+        );
+
+        let id = "20260407_120000";
+        write(
+            path,
+            &format!("imports/{id}/import.json"),
+            json!({"import_id": id, "source": "daylio", "source_hint": "daylio"})
+                .to_string()
+                .as_bytes(),
+        );
+        write(
+            path,
+            &format!("imports/{id}/manifest.json"),
+            json!({"source_type": "daylio", "entry_count": 1, "days_affected": ["20260407"]})
+                .to_string()
+                .as_bytes(),
+        );
+
+        write(
+            path,
+            "config/daylio-imports/entries/occ.json",
+            json!({"import_id": id, "day": "20260407", "segment": "101500_300"})
+                .to_string()
+                .as_bytes(),
+        );
+        write(path, "config/daylio-imports/entries/bad.json", b"{");
+
+        let note_path = path.join("chronicle/20260407/import.daylio/101500_300/note_transcript.md");
+        write(
+            path,
+            "chronicle/20260407/import.daylio/101500_300/note_transcript.md",
+            b"## Note\n\ncontent\n",
+        );
+
+        let (status, body) = call(
+            path,
+            Method::GET,
+            &format!("/app/import/api/imports/{id}/delete"),
+            Value::Null,
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert!(
+            body.to_string()
+                .contains(solstone_core_import::import_trash::PART_UNREADABLE)
+        );
+        assert!(note_path.is_file(), "notes must still be on disk");
     }
 }

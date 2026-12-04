@@ -66,7 +66,49 @@ impl Hold for SegmentHold {
     }
 }
 
+pub const DAYLIO_WRITE_LOCK: &str = "config/daylio-imports.lock";
+pub const DAYLIO_PENDING_WRITE: &str = "config/daylio-imports/operation.json";
+pub const SOURCE_IMPORTING: &str =
+    "an import or a delete of this kind is running; try again when it's done";
+
+/// Both whole-import and individual-recording removals can change the same Daylio ledger.
+pub fn daylio_trash_moving(journal: &Path, except: &str) -> Result<bool, String> {
+    let items = solstone_core_trash::moving(journal).map_err(|error| error.to_string())?;
+    Ok(items.iter().filter(|item| item.id != except).any(|item| {
+        matches!(&item.unit, Unit::Import { source, .. } if source == "daylio")
+            || item.paths.iter().any(|path| {
+                crate::layout::parse_segment_rel(path)
+                    .is_some_and(|(_, stream, _)| stream == "import.daylio")
+            })
+    }))
+}
+
+pub fn hold_daylio_removal(
+    journal: &Path,
+    item: &Item,
+) -> Result<solstone_core_journal_io::FileLock, String> {
+    use solstone_core_journal_io::{LockOptions, hold_lock};
+    let lock = hold_lock(
+        journal.join(DAYLIO_WRITE_LOCK),
+        LockOptions {
+            timeout: std::time::Duration::from_secs(2),
+            ..LockOptions::default()
+        },
+    )
+    .map_err(|_| SOURCE_IMPORTING.to_owned())?;
+    if journal
+        .join(DAYLIO_PENDING_WRITE)
+        .try_exists()
+        .map_err(|e| e.to_string())?
+        || daylio_trash_moving(journal, &item.id)?
+    {
+        return Err(SOURCE_IMPORTING.to_owned());
+    }
+    Ok(lock)
+}
+
 struct RecordingHold {
+    _daylio: Option<solstone_core_journal_io::FileLock>,
     segment: SegmentHold,
     _entity: solstone_core_entity::EntityTrustLock,
 }
@@ -84,9 +126,13 @@ impl Kind for Recordings<'_> {
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
         let target = target_of(item)
             .ok_or_else(|| "this isn't a recording your journal can place".to_owned())?;
+        let daylio = (target.stream == "import.daylio")
+            .then(|| hold_daylio_removal(journal, item))
+            .transpose()?;
         let segment = SegmentHold::acquire(journal, &target)?;
         let entity = solstone_core_entity::faceprints::hold_source_removal(journal)?;
         Ok(Box::new(RecordingHold {
+            _daylio: daylio,
             segment,
             _entity: entity,
         }))
@@ -96,6 +142,7 @@ impl Kind for Recordings<'_> {
         if path.starts_with("config/evernote-imports/")
             || path.starts_with("config/apple-notes-imports/")
             || path.starts_with("config/apple-journal-imports/")
+            || path.starts_with("config/daylio-imports/entries/")
         {
             return journal.join(path).is_file();
         }
@@ -304,6 +351,12 @@ pub fn apple_journal_companions(journal: &Path, paths: &[String]) -> Result<Vec<
         paths,
         "import.day_one",
         "day-one-imports",
+    )?);
+    files.extend(entry_journal_companions(
+        journal,
+        paths,
+        "import.daylio",
+        "daylio-imports",
     )?);
     Ok(files)
 }

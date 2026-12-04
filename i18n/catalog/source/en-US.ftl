@@ -28245,3 +28245,111 @@ journal.window.import.keep.guide = in Google Takeout, select Keep and export it 
 journal.window.import.source.blog.name = old blogs
 journal.window.import.source.blog.description = bring posts and comments from an old blog into your journal
 journal.window.import.source.blog.upload.prompt = choose your blog export
+
+
+journal.window.import.source.daylio.name = { $slot1 }
+
+journal.window.import.source.daylio.description = bring in the moods, activities and notes you saved in { $slot1 }
+
+journal.window.import.source.daylio.choose = choose your { $slot1 } { $slot2 } file
+
+journal.window.import.guide.daylio.title = get your { $slot1 } export
+
+journal.window.import.guide.daylio.export = in { $slot1 }, open { $slot2 }, then { $slot3 }, and choose { $slot4 }.
+
+journal.window.import.guide.daylio.share = share the file with the solstone app or choose it here.
+
+journal.window.import.guide.daylio.media = photos and voice memos stay in { $slot1 }. the { $slot2 } includes your entries as text.
+
+journal.window.import.daylio.stale = this preview no longer matches your journal. review the import again.
+
+journal.window.import.daylio.selection = one of your import choices is no longer available. review your choices and try again.
+
+journal.window.import.daylio.added = { $count ->
+    [one] { $count } entry added.
+   *[other] { $count } entries added.
+}
+
+journal.window.import.daylio.edited = { $count ->
+    [one] { $count } entry updated.
+   *[other] { $count } entries updated.
+}
+
+journal.window.import.daylio.skipped = { $count ->
+    [one] { $count } entry left out.
+   *[other] { $count } entries left out.
+}
+
+journal.window.import.daylio.days = { $count ->
+    [one] { $count } day.
+   *[other] { $count } days.
+}
+
+journal.window.import.daylio.kept = the original file stays in your journal.
+
+journal.window.import.daylio.unchanged = no new entries were added.
+
+journal.window.import.daylio.conflict = those days changed. nothing was written.
+
+journal.window.import.daylio.interrupted = the import stopped before it finished. the file is still here to try again.
+
+journal.window.import.daylio.row.fields = entry { $record } has a different number of columns than the CSV header.
+
+journal.window.import.daylio.row.date = the date in entry { $record } couldn’t be read.
+
+journal.window.import.daylio.row.time = the time in entry { $record } couldn’t be read.
+
+journal.window.import.daylio.row.gap = the clocks skipped the time in entry { $record } in the selected time zone.
+
+journal.window.import.daylio.fold.ask = { $when } happened twice. which one did you mean?
+
+journal.window.import.daylio.page = page
+
+journal.window.import.daylio.zone = time zone
+
+journal.window.import.daylio.choice.include = bring in { $sample }
+
+journal.window.import.daylio.choice.omit = leave out { $sample }
+
+journal.window.import.daylio.choice.add = add { $sample } as its own entry
+
+journal.window.import.daylio.choice.keep = keep the entry already in your journal for { $sample }
+
+journal.window.import.daylio.choice.keep.on = keep this entry on { $when }
+
+journal.window.import.daylio.choice.edit = update { $sample } with this Daylio entry
+
+journal.window.import.daylio.choice.replace = move { $sample } to the time shown in this preview.
+
+journal.window.import.daylio.choice.move.to = move this entry to { $when }
+
+journal.window.import.daylio.fold.earlier = the earlier one
+
+journal.window.import.daylio.fold.later = the later one
+
+journal.window.import.daylio.moved = { $count ->
+    [one] { $count } entry moved.
+   *[other] { $count } entries moved.
+}
+
+journal.window.import.daylio.zone.unknown = the time zone { $zone } isn’t recognized.
+
+journal.window.import.daylio.review.add = { $count ->
+    [one] { $count } entry to add.
+   *[other] { $count } entries to add.
+}
+
+journal.window.import.daylio.review.update = { $count ->
+    [one] { $count } entry to update.
+   *[other] { $count } entries to update.
+}
+
+journal.window.import.daylio.review.move = { $count ->
+    [one] { $count } entry to move.
+   *[other] { $count } entries to move.
+}
+
+journal.window.import.daylio.review.omit = { $count ->
+    [one] { $count } entry to leave out.
+   *[other] { $count } entries to leave out.
+}

@@ -1,0 +1,22 @@
+{
+  "description": "Daylio row failure for field count.",
+  "context": "Journal window, Daylio import. Row failure notice for unexpected field count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "record",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a2972f2197188d98242cdbd7a0e98e3b88a933b591522431368977fc5cf1dd06",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

@@ -1,0 +1,26 @@
+{
+  "description": "Count of added Daylio entries in finish receipt.",
+  "context": "Journal window, Daylio import. Count of added entries in finish receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "0b990eee2a54f455e4ed9d9f3444f5260083a495a6722aadf0090a385de913ea",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

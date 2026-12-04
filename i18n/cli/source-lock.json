@@ -147203,6 +147203,13 @@
       "locales": []
     },
     {
+      "id": "journal.cli.importer.list.desc.daylio",
+      "source": "b1a13aa51cd4814615e0a3134673154b70722d4c66e0c20ed44c7831705914cc",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "2e9b3c1a0569217fb109ae7eacb6364dce88c95175f62f096b9faa874ab39313",
+      "locales": []
+    },
+    {
       "id": "journal.cli.importer.list.desc.document",
       "source": "76773d5bc69d1db411b68fbb943dceb8b733f5ac63609932f3b8ce11c378a017",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

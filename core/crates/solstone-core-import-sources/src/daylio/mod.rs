@@ -62,7 +62,7 @@ pub mod read;
 #[cfg(test)]
 mod tests;
 
-pub use plan::plan;
+pub use plan::{plan, render_placed};
 pub use read::{detects, read_diary};
 
 pub const STREAM: &str = "import.daylio";
@@ -327,6 +327,7 @@ pub struct PlannedFile {
 pub struct Plan {
     pub confirmation: [u8; 32],
     pub new_entries: usize,
+    pub unchanged_entries: usize,
     pub changed_placements: usize,
     pub files: Vec<PlannedFile>,
     pub size: Option<solstone_core_import::size::ImportSize>,
@@ -393,4 +394,104 @@ pub struct ReviewPage {
 /// Generate a paged review of the diary records under the given request.
 pub fn review_page(diary: &Diary, request: &PlanRequest<'_>, page_index: u32) -> ReviewPage {
     plan::review_page(diary, request, page_index)
+}
+
+/// A stored occurrence record in `config/daylio-imports/entries/<fingerprint>_<ordinal>.json`.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct StoredOccurrence {
+    pub day: String,
+    pub segment: String,
+    pub import_id: String,
+    #[serde(flatten)]
+    pub occurrence: Occurrence,
+}
+
+/// Compute the filename stem for a Daylio occurrence ID.
+///
+/// Replaces the colon with an underscore to form a cross-platform safe file name.
+pub fn occurrence_file_stem(id: &str) -> Result<String, String> {
+    let parts: Vec<&str> = id.split(':').collect();
+    if parts.len() != 2 {
+        return Err(format!("invalid occurrence id format: '{id}'"));
+    }
+    let fingerprint = parts[0];
+    let ordinal = parts[1];
+    if fingerprint.is_empty()
+        || !fingerprint.chars().all(|c| c.is_ascii_hexdigit())
+        || ordinal.is_empty()
+        || !ordinal.chars().all(|c| c.is_ascii_digit())
+    {
+        return Err(format!("invalid occurrence id shape: '{id}'"));
+    }
+    Ok(format!("{fingerprint}_{ordinal}"))
+}
+
+/// Recompose journal chronicle files for Daylio segments from remaining occurrence files.
+pub fn recompose_daylio_segments(
+    journal: &std::path::Path,
+    segments: &[String],
+) -> Result<(), String> {
+    use std::fs;
+    let entries_dir = journal.join("config/daylio-imports/entries");
+    let mut occs_by_seg: BTreeMap<(String, String), Vec<Occurrence>> = BTreeMap::new();
+    if let Ok(listing) = fs::read_dir(&entries_dir) {
+        for entry in listing.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+                continue;
+            }
+            if let Ok(bytes) = fs::read(&path)
+                && let Ok(stored) = serde_json::from_slice::<StoredOccurrence>(&bytes)
+            {
+                occs_by_seg
+                    .entry((stored.day, stored.segment))
+                    .or_default()
+                    .push(stored.occurrence);
+            }
+        }
+    }
+
+    for segment_path in segments {
+        let parts: Vec<&str> = segment_path.split('/').collect();
+        let (day, stream, seg_key) = if parts.len() == 4 && parts[0] == "chronicle" {
+            (parts[1], parts[2], parts[3])
+        } else {
+            continue;
+        };
+        if stream != STREAM {
+            continue;
+        }
+        let seg_dir = journal
+            .join("chronicle")
+            .join(day)
+            .join(STREAM)
+            .join(seg_key);
+        let occurrences = occs_by_seg.get(&(day.to_owned(), seg_key.to_owned()));
+        match occurrences {
+            Some(list) if !list.is_empty() => {
+                let files = render_placed(list);
+                for file in files {
+                    let note_path = seg_dir.join("note_transcript.md");
+                    crate::save::write_segment_private(
+                        &note_path,
+                        file.contents.as_bytes(),
+                        file.display_receipt.as_deref(),
+                    )
+                    .map_err(|e| e.detail)?;
+                }
+            }
+            _ => {
+                let note_path = seg_dir.join("note_transcript.md");
+                let display_path = seg_dir.join("note_transcript.md.display");
+                let _ = fs::remove_file(note_path);
+                let _ = fs::remove_file(display_path);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Register the Daylio recomposition hook with the import trash engine.
+pub fn ensure_daylio_recomposer_registered() {
+    solstone_core_import::import_trash::set_daylio_recomposer(recompose_daylio_segments);
 }

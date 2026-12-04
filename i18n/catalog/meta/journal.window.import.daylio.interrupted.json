@@ -1,0 +1,17 @@
+{
+  "description": "Interrupted notice for Daylio import.",
+  "context": "Journal window, Daylio import. Notice when import process was interrupted before completing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a0bdafcb1e2e98eb612468c0051c66ad89dcbae1dae3ed00f2b051b01e0343a",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

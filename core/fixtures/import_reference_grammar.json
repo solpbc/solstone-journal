@@ -29,7 +29,8 @@
       "apple_notes",
       "apple_journal",
       "day_one",
-      "old_blogs"
+      "old_blogs",
+      "daylio"
     ],
     "why_it_matters": "six importers claim *.zip, so insertion order decides which one receives an owner's archive. A hash-ordered native registry routes zips nondeterministically.",
     "patterns_claimed_by_more_than_one": {
@@ -125,6 +126,7 @@
     ],
     [
       "old_blogs",
+      "daylio",
       "native"
     ]
   ],
@@ -264,6 +266,14 @@
         "*.zip"
       ],
       "description": "bring posts and comments from an old blog into your journal"
+    },
+    {
+      "name": "daylio",
+      "display_name": "Daylio",
+      "file_patterns": [
+        "*.csv"
+      ],
+      "description": "moods, activities, and notes from a Daylio CSV export"
     }
   ],
   "syncable_registry_ordered": [

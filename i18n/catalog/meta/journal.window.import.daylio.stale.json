@@ -1,0 +1,17 @@
+{
+  "description": "Stale preview notice for Daylio import.",
+  "context": "Journal window, Daylio import. Stale preview notice when review data no longer matches journal state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "54520f1480b722a3e7bf295c384f8d5db277220b26f3a84e288651f789c01242",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

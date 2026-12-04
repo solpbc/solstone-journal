@@ -268,12 +268,19 @@ module.exports = async function savedStartCases(crateDir) {
         focus() { document.activeElement = this; },
         contains(node) { return node === this || [...this.children.values()].some(c => c === node || c.contains?.(node)); },
         querySelector(sel) {
+          for (const [k, v] of this.children) if (k === sel || `[${k}]` === sel || k === `[${sel}]`) return v;
           for (const [k, v] of this.children) if (sel.includes(k)) return v;
           return null;
         },
         querySelectorAll(sel) {
           const out = [];
-          for (const [k, v] of this.children) if (sel.includes(k)) out.push(v);
+          for (const [k, v] of this.children) {
+            if (sel.includes('data-bulk-choice') && v.hasAttribute('data-bulk-choice')) {
+              if (!out.includes(v)) out.push(v);
+            } else if (sel.includes(k)) {
+              if (!out.includes(v)) out.push(v);
+            }
+          }
           return out;
         },
         get innerHTML() { return this._html; },
@@ -307,11 +314,17 @@ module.exports = async function savedStartCases(crateDir) {
           if (this._html.includes('data-review-facet-select')) {
             this.children.set('data-review-facet-select', makeEl('select'));
           }
-          if (this._html.includes('data-bulk-choice="journal"')) {
-            const input = makeEl('input');
-            input.dataset = { bulkChoice: 'journal' };
-            input.setAttribute('data-bulk-choice', 'journal');
-            this.children.set('data-bulk-choice', input);
+          for (const match of this._html.matchAll(/data-bulk-choice="([^"]+)"/g)) {
+            const key = match[1];
+            const isSelect = this._html.includes(`select data-bulk-choice="${key}"`);
+            const input = makeEl(isSelect ? 'select' : 'input');
+            input.dataset = { bulkChoice: key };
+            input.setAttribute('data-bulk-choice', key);
+            this.children.set(`data-bulk-choice="${key}"`, input);
+            this.children.set(`data-bulk-choice=${key}`, input);
+            if (!this.children.has('data-bulk-choice')) {
+              this.children.set('data-bulk-choice', input);
+            }
           }
           if (this._html.includes('data-review-context')) {
             this.children.set('data-review-context', makeEl('input'));
@@ -345,13 +358,12 @@ module.exports = async function savedStartCases(crateDir) {
       if (!s) return;
       const orig = s.querySelector.bind(s);
       s.querySelector = sel => {
-        const hit = orig(sel);
-        if (hit) return hit;
+        for (const [k, v] of s.children) if (k === sel || `[${k}]` === sel || k === `[${sel}]`) return v;
         for (const child of s.children.values()) {
           const nested = child.querySelector?.(sel);
           if (nested) return nested;
         }
-        return null;
+        return orig(sel);
       };
     }
     let refresh = async () => {};
@@ -390,6 +402,76 @@ module.exports = async function savedStartCases(crateDir) {
     assert.match(h.q('data-saved-start-preview').innerHTML, /0 thoughts/);
     await h.q('data-saved-start-action').onclick();
     assert.strictEqual(h.calls.find(c => c.url.endsWith('/start')).body.preview_token, 'revised');
+    cases += 1;
+  }
+
+  // Case: Daylio two-page review: page-1 choice preserved on page 2, token dropped, confirm uses new token + full selection.
+  {
+    const file = saved();
+    Object.assign(file.import_json, { source_hint: 'daylio', confirmation_required: true, bulk_selection: { page: '0' } });
+    const projectionP0 = {
+      schema: 'solstone.import.size.v1', ready: true, entries: 5, days: 2, recordings: 2,
+      plan_digest: 'digest_p0', review_lines: ['5 entries added.'], estimated_thoughts: 2,
+      bulk_choices: [
+        { key: 'page', label: 'Page', type: 'text', selected: '0' },
+        { key: 'row.1', label: 'Action for record 1', type: 'select', selected: 'include', options: [
+          { value: 'include', label: 'Bring in' }, { value: 'omit', label: 'Leave out' }
+        ] }
+      ],
+    };
+    const projectionP1 = {
+      schema: 'solstone.import.size.v1', ready: true, entries: 4, days: 2, recordings: 2,
+      plan_digest: 'digest_p1', review_lines: ['4 entries added.', '1 entry left out.'], estimated_thoughts: 2,
+      bulk_choices: [
+        { key: 'page', label: 'Page', type: 'text', selected: '1' },
+        { key: 'row.11', label: 'Action for record 11', type: 'select', selected: 'include', options: [
+          { value: 'include', label: 'Bring in' }, { value: 'omit', label: 'Leave out' }
+        ] }
+      ],
+    };
+    file.import_json.preview = { token: 'token-init', size: projectionP0 };
+
+    let currentToken = 'token-init';
+    const h = richHarness(async (url) => {
+      if (url.endsWith('/preview')) {
+        const sel = file.import_json.bulk_selection || {};
+        if (sel.page === '1') {
+          currentToken = 'token-page-1';
+          return { preview_token: currentToken, size: projectionP1 };
+        }
+        currentToken = 'token-page-0-omitted';
+        return { preview_token: currentToken, size: { ...projectionP0, entries: 4, review_lines: ['4 entries added.', '1 entry left out.'] } };
+      }
+      return { import_id: file.timestamp };
+    });
+
+    h.render(file);
+    assert.strictEqual(h.q('data-saved-start-action').getAttribute('aria-disabled'), 'false');
+
+    // Change row.1 choice on page 0
+    const rowChoice = h.q('data-bulk-choice="row.1"');
+    rowChoice.value = 'omit';
+    await rowChoice.onchange();
+
+    const metaCallsAfterRow = h.calls.filter(c => c.url.endsWith('/meta'));
+    const lastMetaSel = metaCallsAfterRow[metaCallsAfterRow.length - 1].body.bulk_selection;
+    assert.strictEqual(lastMetaSel['row.1'], 'omit');
+
+    // Change page to '1'
+    const pageChoice = h.q('data-bulk-choice="page"');
+    pageChoice.value = '1';
+    await pageChoice.onchange();
+
+    const metaCallsAfterPage = h.calls.filter(c => c.url.endsWith('/meta'));
+    const fullSelection = metaCallsAfterPage[metaCallsAfterPage.length - 1].body.bulk_selection;
+    assert.strictEqual(fullSelection['row.1'], 'omit', 'Page 1 choice must survive moving to page 2');
+    assert.strictEqual(fullSelection['page'], '1');
+
+    // Confirm uses new token and full selection
+    await h.q('data-saved-start-action').onclick();
+    const startCall = h.calls.find(c => c.url.endsWith('/start'));
+    assert.strictEqual(startCall.body.preview_token, 'token-page-1');
+    assert.notStrictEqual(startCall.body.preview_token, 'token-init');
     cases += 1;
   }
 

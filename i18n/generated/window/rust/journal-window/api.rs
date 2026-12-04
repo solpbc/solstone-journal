@@ -4991,6 +4991,39 @@ pub enum MessageId {
     m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e756e737570706f72746564,
     m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e766572696679,
     m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e76657273696f6e,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e,
     m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e617474656e64656573,
     m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e6475726174696f6e2e6d696e75746573,
     m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e686967686c6967687473,
@@ -5075,6 +5108,10 @@ pub enum MessageId {
     m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f7079,
     m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274,
     m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65,
     m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e6531,
     m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653130,
     m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653131,
@@ -5467,6 +5504,9 @@ pub enum MessageId {
     m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6465736372697074696f6e,
     m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6e616d65,
     m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e,
+    m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65,
     m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6465736372697074696f6e,
     m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6e616d65,
     m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e75706c6f61642e70726f6d7074,
@@ -16597,6 +16637,39 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.window.import.day.one.unsupported", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e756e737570706f72746564),
         ("journal.window.import.day.one.verify", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e766572696679),
         ("journal.window.import.day.one.version", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e76657273696f6e),
+        ("journal.window.import.daylio.added", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564),
+        ("journal.window.import.daylio.choice.add", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464),
+        ("journal.window.import.daylio.choice.edit", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974),
+        ("journal.window.import.daylio.choice.include", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465),
+        ("journal.window.import.daylio.choice.keep", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570),
+        ("journal.window.import.daylio.choice.keep.on", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e),
+        ("journal.window.import.daylio.choice.move.to", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f),
+        ("journal.window.import.daylio.choice.omit", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974),
+        ("journal.window.import.daylio.choice.replace", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365),
+        ("journal.window.import.daylio.conflict", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374),
+        ("journal.window.import.daylio.days", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973),
+        ("journal.window.import.daylio.edited", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564),
+        ("journal.window.import.daylio.fold.ask", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b),
+        ("journal.window.import.daylio.fold.earlier", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572),
+        ("journal.window.import.daylio.fold.later", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572),
+        ("journal.window.import.daylio.interrupted", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564),
+        ("journal.window.import.daylio.kept", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074),
+        ("journal.window.import.daylio.moved", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564),
+        ("journal.window.import.daylio.page", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765),
+        ("journal.window.import.daylio.review.add", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464),
+        ("journal.window.import.daylio.review.move", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665),
+        ("journal.window.import.daylio.review.omit", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974),
+        ("journal.window.import.daylio.review.update", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465),
+        ("journal.window.import.daylio.row.date", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465),
+        ("journal.window.import.daylio.row.fields", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473),
+        ("journal.window.import.daylio.row.gap", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170),
+        ("journal.window.import.daylio.row.time", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65),
+        ("journal.window.import.daylio.selection", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e),
+        ("journal.window.import.daylio.skipped", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564),
+        ("journal.window.import.daylio.stale", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65),
+        ("journal.window.import.daylio.unchanged", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564),
+        ("journal.window.import.daylio.zone", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65),
+        ("journal.window.import.daylio.zone.unknown", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e),
         ("journal.window.import.detail.content.attendees", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e617474656e64656573),
         ("journal.window.import.detail.content.duration.minutes", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e6475726174696f6e2e6d696e75746573),
         ("journal.window.import.detail.content.highlights", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e686967686c6967687473),
@@ -16681,6 +16754,10 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.window.import.guide.day.one.copy", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f7079),
         ("journal.window.import.guide.day.one.export", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274),
         ("journal.window.import.guide.day.one.review", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577),
+        ("journal.window.import.guide.daylio.export", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274),
+        ("journal.window.import.guide.daylio.media", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961),
+        ("journal.window.import.guide.daylio.share", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265),
+        ("journal.window.import.guide.daylio.title", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65),
         ("journal.window.import.guide.gemini.line1", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e6531),
         ("journal.window.import.guide.gemini.line10", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653130),
         ("journal.window.import.guide.gemini.line11", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653131),
@@ -17073,6 +17150,9 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.window.import.source.day.one.description", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6465736372697074696f6e),
         ("journal.window.import.source.day.one.name", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6e616d65),
         ("journal.window.import.source.day.one.upload.prompt", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074),
+        ("journal.window.import.source.daylio.choose", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365),
+        ("journal.window.import.source.daylio.description", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e),
+        ("journal.window.import.source.daylio.name", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65),
         ("journal.window.import.source.document.description", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6465736372697074696f6e),
         ("journal.window.import.source.document.name", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6e616d65),
         ("journal.window.import.source.document.upload.prompt", MessageId::m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e75706c6f61642e70726f6d7074),
@@ -28231,6 +28311,39 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e756e737570706f72746564", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e766572696679", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e76657273696f6e", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e617474656e64656573", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e617474656e64656573),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e6475726174696f6e2e6d696e75746573", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e6475726174696f6e2e6d696e75746573),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e686967686c6967687473", prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e686967686c6967687473),
@@ -28315,6 +28428,10 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f7079", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e6531", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653130", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e653131", no_arguments),
@@ -28707,6 +28824,9 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6465736372697074696f6e", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6e616d65", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e", no_arguments),
+    ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6465736372697074696f6e", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6e616d65", no_arguments),
     ("m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e75706c6f61642e70726f6d7074", no_arguments),
@@ -65942,6 +66062,438 @@ fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e636f6e74656e742e6d6f6e74
     if v3 < -2147483648_i64 || v3 > 2147483647_i64 { return Err(RenderError::OutOfRange("quantity".to_string())); }
     f_args.set("quantity", FluentValue::from(v3));
     f_args.set("i18nCategory", plural_category(_cardinal_rule, v3));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["sample"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "sample").ok_or_else(|| RenderError::MissingArgument("sample".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("sample".to_string())),
+    };
+    f_args.set("sample", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["sample"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "sample").ok_or_else(|| RenderError::MissingArgument("sample".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("sample".to_string())),
+    };
+    f_args.set("sample", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["sample"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "sample").ok_or_else(|| RenderError::MissingArgument("sample".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("sample".to_string())),
+    };
+    f_args.set("sample", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["sample"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "sample").ok_or_else(|| RenderError::MissingArgument("sample".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("sample".to_string())),
+    };
+    f_args.set("sample", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["when"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "when").ok_or_else(|| RenderError::MissingArgument("when".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("when".to_string())),
+    };
+    f_args.set("when", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["when"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "when").ok_or_else(|| RenderError::MissingArgument("when".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("when".to_string())),
+    };
+    f_args.set("when", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["sample"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "sample").ok_or_else(|| RenderError::MissingArgument("sample".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("sample".to_string())),
+    };
+    f_args.set("sample", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["sample"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "sample").ok_or_else(|| RenderError::MissingArgument("sample".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("sample".to_string())),
+    };
+    f_args.set("sample", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["when"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "when").ok_or_else(|| RenderError::MissingArgument("when".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("when".to_string())),
+    };
+    f_args.set("when", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["record"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "record").ok_or_else(|| RenderError::MissingArgument("record".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("record".to_string())),
+    };
+    f_args.set("record", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["record"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "record").ok_or_else(|| RenderError::MissingArgument("record".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("record".to_string())),
+    };
+    f_args.set("record", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["record"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "record").ok_or_else(|| RenderError::MissingArgument("record".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("record".to_string())),
+    };
+    f_args.set("record", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["record"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "record").ok_or_else(|| RenderError::MissingArgument("record".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("record".to_string())),
+    };
+    f_args.set("record", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["count"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "count").ok_or_else(|| RenderError::MissingArgument("count".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::Cardinal(c) => c,
+        _ => return Err(RenderError::InvalidArgumentType("count".to_string())),
+    };
+    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("count".to_string())); }
+    f_args.set("count", FluentValue::from(v0));
+    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["zone"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "zone").ok_or_else(|| RenderError::MissingArgument("zone".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("zone".to_string())),
+    };
+    f_args.set("zone", FluentValue::from(v0.clone()));
     Ok((_resource_key, f_args))
 }
 

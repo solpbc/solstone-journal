@@ -2136,7 +2136,7 @@ fn count_segment_items(
 
     if stream.starts_with("import.") {
         if let Some(kind) = classify_import_segment_kind(stream, seg_dir) {
-            let count = if stream == "import.day_one"
+            let count = if matches!(stream, "import.day_one" | "import.daylio")
                 && let Ok((raw, _)) =
                     read_bounded_string(&seg_dir.join(NOTE_TRANSCRIPT_FILE), MAX_SCAN_FILE_BYTES)
             {
@@ -2229,6 +2229,7 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
             | "import.old_blogs"
             | "import.apple_journal"
             | "import.day_one"
+            | "import.daylio"
             | "import.kindle"
             | "import.quick"
     ) {
@@ -2983,6 +2984,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
         "import.old_blogs" => "old blogs".to_owned(),
         "import.apple_journal" => "Apple Journal".to_owned(),
         "import.day_one" => "Day One".to_owned(),
+        "import.daylio" => "Daylio".to_owned(),
         "import.kindle" => "Kindle".to_owned(),
         "import.plaud" => "Plaud".to_owned(),
         "import.limitless" => "Limitless".to_owned(),
@@ -4031,6 +4033,54 @@ mod tests {
             assert_eq!(
                 detail["markdown"].as_str().unwrap().trim_end(),
                 format!("## {title}\nSource: {title}.md\n\n{body}")
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn daylio_notes_at_the_same_time_have_individual_items() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let now = "2026-12-02T12:00:00Z".parse().unwrap();
+        let segment = root.join("chronicle/20261201/import.daylio/110000_300");
+        fs::create_dir_all(&segment).unwrap();
+        let entries = [("Garden", "Picked herbs."), ("Kitchen", "Made soup.")];
+        let notes = entries.map(|(title, body)| NoteEntry {
+            path: format!("{title} · 11:00.md"),
+            status: None,
+            body: body.to_owned(),
+        });
+        fs::write(
+            segment.join(NOTE_TRANSCRIPT_FILE),
+            render_transcript(&notes),
+        )
+        .unwrap();
+
+        let (_, counts) = get_json(root, "/app/items/api/list?limit=0", None, Some(now)).await;
+        assert_eq!(counts["counts"]["notes"], 2);
+        let (_, list) = get_json(root, "/app/items/api/list?kind=notes", None, Some(now)).await;
+        let rows = list["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 2);
+        for (title, body) in entries {
+            let title = format!("{title} · 11:00");
+            let row = rows.iter().find(|row| row["title"] == title).unwrap();
+            assert_eq!(row["source_label"], "Daylio");
+            assert_eq!(row["sub"], "imported");
+            let id = percent_encode_query_value(row["id"].as_str().unwrap());
+            let (status, detail) = get_json(
+                root,
+                &format!("/app/items/api/item?id={id}"),
+                None,
+                Some(now),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            assert!(
+                detail["markdown"]
+                    .as_str()
+                    .unwrap()
+                    .trim_end()
+                    .ends_with(body)
             );
         }
     }

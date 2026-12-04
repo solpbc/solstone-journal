@@ -1,0 +1,26 @@
+{
+  "description": "Count of affected days in Daylio finish receipt.",
+  "context": "Journal window, Daylio import. Count of affected days in finish receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "54f245b132bc72bc4438a6304ef8ea3cb9d8e783d70f13af8dc5ab793a0d9563",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

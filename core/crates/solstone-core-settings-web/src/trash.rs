@@ -710,6 +710,7 @@ fn page_surface(page: Option<&str>) -> Surface {
 
 /// Put each selected item back where it was, all under one operation.
 pub async fn recover(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
+    solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     let Some(selection) = parse(&body) else {
         return unreadable_selection(locale);
     };
@@ -776,6 +777,7 @@ fn recover_order(journal_root: &Path, ids: Vec<String>) -> Vec<String> {
 
 /// Erase each selected item now, all under one operation.
 pub async fn erase(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
+    solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     let Some(selection) = parse(&body) else {
         return unreadable_selection(locale);
     };
@@ -795,6 +797,7 @@ fn erase_one(
     operation: &OperationId,
     backups: bool,
 ) -> Result<Vec<String>, TrashError> {
+    solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     solstone_core_import::trash_kinds::with_kinds(root, |kinds| match stretch_of(root, id) {
         Some(stretch) => {
             match solstone_core_trash::erase_stretch_with(

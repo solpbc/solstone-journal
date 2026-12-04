@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to omit an entry.",
+  "context": "Journal window, Daylio import. Review choice option to omit an entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sample",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7d54e174878895481831e2b40139c9b1d51577c76ed69b7b79598dea971fd101",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

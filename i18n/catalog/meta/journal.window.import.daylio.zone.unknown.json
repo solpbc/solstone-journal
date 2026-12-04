@@ -1,0 +1,22 @@
+{
+  "description": "Error message shown when a Daylio source time zone cannot be recognized.",
+  "context": "Journal window, Daylio import. Error when an entered source time zone string is invalid or unrecognized.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "zone",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4cbf500a35a55bdc006aa9bd5e3de1ec576b48579e6aa1690a39fd9941c12269",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

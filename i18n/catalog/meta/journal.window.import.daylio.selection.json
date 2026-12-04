@@ -1,0 +1,17 @@
+{
+  "description": "Selection validation error for Daylio import.",
+  "context": "Journal window, Daylio import. Selection validation error for invalid row or target choice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88f38d0ec270c9171c2b7cfde407eb1c2c9934a4257d261f1e3cfbf9a8d9b07d",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

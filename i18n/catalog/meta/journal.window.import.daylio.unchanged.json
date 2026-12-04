@@ -1,0 +1,17 @@
+{
+  "description": "Notice that Daylio import added nothing.",
+  "context": "Journal window, Daylio import. Receipt status when no entries were added or modified.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b6f291396defc9cb44ae356a95a6eff5ed34a3c97cbb925d1d875ec13b5db82",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

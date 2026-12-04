@@ -1,0 +1,28 @@
+{
+  "description": "Daylio import list description.",
+  "context": "The owner lists importers through the journal CLI.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b1a13aa51cd4814615e0a3134673154b70722d4c66e0c20ed44c7831705914cc",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Daylio"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "CSV"
+    }
+  ]
+}

@@ -346,6 +346,7 @@ pub(crate) mod tests {
             "evernote",
             "google_takeout",
             "apple_journal",
+            "daylio",
             "day_one",
             "old_blogs",
             "quick",
@@ -1874,6 +1875,68 @@ pub(crate) mod tests {
         assert_eq!(detail["merge_summary"]["segments_copied"], 3);
         assert!(detail["merge_artifact_paths"]["decisions"].is_string());
         assert_eq!(detail["entries_written"], 3);
+    }
+
+    #[tokio::test]
+    async fn detail_sends_the_finish_receipt_when_plan_digest_present() {
+        let temp = phase_root("empty");
+        let root = temp.path();
+        let id1 = "20260408_170000";
+        let import_dir1 = root.join("imports").join(id1);
+        fs::create_dir_all(&import_dir1).unwrap();
+        let receipt = "3 entries added. <kept>";
+        fs::write(import_dir1.join("finish.txt"), receipt).unwrap();
+        fs::write(
+            import_dir1.join("import.json"),
+            json!({
+                "source": "daylio",
+                "preview": {
+                    "size": {
+                        "plan_digest": "abcdef123456"
+                    }
+                },
+                "attempt": {
+                    "attempt_id": id1,
+                    "generation": 1,
+                    "state": "completed",
+                    "started_at_ms": 1_000,
+                    "finished_at_ms": 2_000,
+                    "duration_ms": 1_000
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let (status1, detail1) = json_request(root, "GET", &format!("/app/import/api/{id1}")).await;
+        assert_eq!(status1, StatusCode::OK);
+        assert_eq!(detail1["finish"], receipt);
+
+        // A second import with finish.txt but no plan_digest does not gain a finish field
+        let id2 = "20260408_180000";
+        let import_dir2 = root.join("imports").join(id2);
+        fs::create_dir_all(&import_dir2).unwrap();
+        fs::write(import_dir2.join("finish.txt"), "some other finish text").unwrap();
+        fs::write(
+            import_dir2.join("import.json"),
+            json!({
+                "source": "other",
+                "attempt": {
+                    "attempt_id": id2,
+                    "generation": 1,
+                    "state": "completed",
+                    "started_at_ms": 1_000,
+                    "finished_at_ms": 2_000,
+                    "duration_ms": 1_000
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let (status2, detail2) = json_request(root, "GET", &format!("/app/import/api/{id2}")).await;
+        assert_eq!(status2, StatusCode::OK);
+        assert!(detail2.get("finish").is_none());
     }
 
     #[tokio::test]

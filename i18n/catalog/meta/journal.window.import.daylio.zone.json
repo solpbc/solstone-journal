@@ -1,0 +1,17 @@
+{
+  "description": "Label for Daylio source time zone input.",
+  "context": "Journal window, Daylio import. Label for source time zone input.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da343feb8cd8d609ff9d1ce9ceff2627329743eeb2af7f3528aa3c962aa198d4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

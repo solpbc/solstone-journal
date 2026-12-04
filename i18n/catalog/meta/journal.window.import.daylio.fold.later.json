@@ -1,0 +1,17 @@
+{
+  "description": "Daylio fold choice later.",
+  "context": "Journal window, Daylio import. Option for daylight-saving fold.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "143385b0681b37663d2160badc4757bdfcff3334b61fc6823d078237e9c5277a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

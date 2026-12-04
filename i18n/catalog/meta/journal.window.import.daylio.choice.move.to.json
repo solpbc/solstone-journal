@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to move entry to a new local date and time.",
+  "context": "Journal window, Daylio import. Review choice option to move entry to the proposed candidate journal-local placement.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5942a355821d5dc17f7d9f4e12ea0638f02759b38168c712f965894b751359b5",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

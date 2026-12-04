@@ -13769,3 +13769,6 @@ journal.cli.importer.blog.current.music = music: { $value }
 journal.cli.importer.blog.current.mood = recorded mood: { $value }
 journal.cli.importer.blog.partial = continue without the items listed above?
 journal.cli.importer.blog.skipped = entries skipped: { $value }
+
+
+journal.cli.importer.list.desc.daylio = moods, activities, and notes from a { $slot1 } { $slot2 } export

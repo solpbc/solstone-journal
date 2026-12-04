@@ -828,6 +828,20 @@ fn test_case13_cross_date_replace() {
     assert_eq!(occ2.id, occ1.id);
     assert_eq!(occ2.journal_day, "20240101");
     assert_eq!(occ2.segment_key, "233000_300");
+
+    let recs = &p2_rep.size.as_ref().unwrap().recordings;
+    assert_eq!(recs.len(), 2);
+    assert!(
+        recs.iter()
+            .any(|r| r.day == "20240101" && r.segment == "233000_300")
+    );
+    assert!(
+        recs.iter()
+            .any(|r| r.day == occ1.journal_day && r.segment == occ1.segment_key)
+    );
+    assert!(p2_rep.files.iter().any(|f| f.day == occ1.journal_day
+        && f.segment == occ1.segment_key
+        && f.contents.is_empty()));
 }
 
 #[test]
@@ -1082,6 +1096,25 @@ fn test_conflict_two_candidates_targets_and_choices() {
     assert_eq!(t_beta.prior.as_ref().unwrap().body, "Beta Body");
     assert_ne!(t_beta.prior.as_ref().unwrap().body, "Alpha Body");
 
+    let keep_first = PlanRequest {
+        choices: vec![Choice::KeepExisting {
+            incoming: 1,
+            target: id_alpha.clone(),
+        }],
+        ..req_unresolved
+    };
+    let kept = plan(&diary_inc, &keep_first).expect("plan keeping existing entry");
+    assert!(kept.blockers.is_empty());
+    assert_eq!(kept.unchanged_entries, 1);
+    assert_eq!(kept.changed_placements, 0);
+    assert!(kept.files.is_empty());
+    assert_eq!(kept.next_ledger, plan_init.next_ledger);
+
+    // After that choice, review_page still returns the conflict's candidate targets
+    let rev_kept = review_page(&diary_inc, &keep_first, 0);
+    assert_eq!(rev_kept.rows[0].kind, super::ReviewKind::Conflict);
+    assert_eq!(rev_kept.rows[0].targets.len(), 2);
+
     // Passing one of those ids to RecordEdit proceeds
     let req_edit = PlanRequest {
         source_zone: &denver,
@@ -1169,4 +1202,84 @@ fn test_two_titled_entries_in_one_window_show_original_clocks() {
     assert_eq!(beta.display_clock, "2:02 PM");
     assert_eq!(beta.source_civil_date, "2026-06-01");
     assert_eq!(beta.source_civil_minute, "14:02");
+}
+
+#[test]
+fn test_source_regression_only_changed_windows_and_reversed_ledger() {
+    let denver = zone("America/Denver").unwrap();
+    let csv_3 = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-10-01,Oct 1,Thu,09:00,good,work,Morning,Desk work
+2026-10-02,Oct 2,Fri,12:00,great,lunch,Noon,Cafe
+2026-10-03,Oct 3,Sat,15:00,rad,hike,Trail,Mountain walk
+";
+    let diary_3 = read_diary(csv_3.as_bytes()).expect("read 3 rows");
+    let req_1 = PlanRequest {
+        source_zone: &denver,
+        source_zone_name: "America/Denver",
+        journal_zone: &denver,
+        journal_zone_name: "America/Denver",
+        date_range: None,
+        records: None,
+        omit: BTreeSet::new(),
+        fold_choices: BTreeMap::new(),
+        choices: Vec::new(),
+        ledger: &Ledger::default(),
+    };
+    let plan_1 = plan(&diary_3, &req_1).expect("plan 1");
+    assert_eq!(plan_1.new_entries, 3);
+    assert_eq!(plan_1.changed_placements, 3);
+    assert_eq!(plan_1.files.len(), 3);
+
+    // Reverse next_ledger.occurrences and plan the same three rows again
+    let mut reversed_ledger = plan_1.next_ledger.clone();
+    reversed_ledger.occurrences.reverse();
+
+    let req_2 = PlanRequest {
+        source_zone: &denver,
+        source_zone_name: "America/Denver",
+        journal_zone: &denver,
+        journal_zone_name: "America/Denver",
+        date_range: None,
+        records: None,
+        omit: BTreeSet::new(),
+        fold_choices: BTreeMap::new(),
+        choices: Vec::new(),
+        ledger: &reversed_ledger,
+    };
+    let plan_2 = plan(&diary_3, &req_2).expect("plan 2");
+    assert!(plan_2.files.is_empty());
+    assert_eq!(plan_2.changed_placements, 0);
+
+    // Plan those three rows in reverse order plus the fourth row (2026-10-06 porch)
+    let csv_4_rev = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-10-03,Oct 3,Sat,15:00,rad,hike,Trail,Mountain walk
+2026-10-02,Oct 2,Fri,12:00,great,lunch,Noon,Cafe
+2026-10-01,Oct 1,Thu,09:00,good,work,Morning,Desk work
+2026-10-06,Oct 6,Tue,18:00,peaceful,read,Porch,Sitting on porch
+";
+    let diary_4 = read_diary(csv_4_rev.as_bytes()).expect("read 4 rows");
+    let req_3 = PlanRequest {
+        source_zone: &denver,
+        source_zone_name: "America/Denver",
+        journal_zone: &denver,
+        journal_zone_name: "America/Denver",
+        date_range: None,
+        records: None,
+        omit: BTreeSet::new(),
+        fold_choices: BTreeMap::new(),
+        choices: Vec::new(),
+        ledger: &reversed_ledger,
+    };
+    let plan_3 = plan(&diary_4, &req_3).expect("plan 3");
+    assert_eq!(plan_3.new_entries, 1);
+    assert_eq!(plan_3.changed_placements, 1);
+    assert_eq!(plan_3.files.len(), 1);
+    assert_eq!(plan_3.files[0].day, "20261006");
+
+    let recs = &plan_3.size.as_ref().unwrap().recordings;
+    assert_eq!(recs.len(), 1);
+    let rec = recs.iter().next().unwrap();
+    assert_eq!(rec.day, "20261006");
 }

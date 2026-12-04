@@ -12057,6 +12057,99 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e766572696679 = your
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e76657273696f6e = your journal can read { "Day One" } { "JSON" } exports in format version 1.0.
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6164646564 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry added.
+   *[other] { NUMBER($count, useGrouping: 0) } entries added.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e616464 = add { $sample } as its own entry
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e65646974 = update { $sample } with this Daylio entry
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e696e636c756465 = bring in { $sample }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b656570 = keep the entry already in your journal for { $sample }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6b6565702e6f6e = keep this entry on { $when }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6d6f76652e746f = move this entry to { $when }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e6f6d6974 = leave out { $sample }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e63686f6963652e7265706c616365 = move { $sample } to the time shown in this preview.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e636f6e666c696374 = those days changed. nothing was written.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e64617973 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } day.
+   *[other] { NUMBER($count, useGrouping: 0) } days.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e656469746564 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry updated.
+   *[other] { NUMBER($count, useGrouping: 0) } entries updated.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e61736b = { $when } happened twice. which one did you mean?
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6561726c696572 = the earlier one
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e666f6c642e6c61746572 = the later one
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e696e746572727570746564 = the import stopped before it finished. the file is still here to try again.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6b657074 = the original file stays in your journal.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e6d6f766564 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry moved.
+   *[other] { NUMBER($count, useGrouping: 0) } entries moved.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e70616765 = page
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e616464 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry to add.
+   *[other] { NUMBER($count, useGrouping: 0) } entries to add.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6d6f7665 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry to move.
+   *[other] { NUMBER($count, useGrouping: 0) } entries to move.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e6f6d6974 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry to leave out.
+   *[other] { NUMBER($count, useGrouping: 0) } entries to leave out.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7265766965772e757064617465 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry to update.
+   *[other] { NUMBER($count, useGrouping: 0) } entries to update.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e64617465 = the date in entry { $record } couldn’t be read.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e6669656c6473 = entry { $record } has a different number of columns than the CSV header.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e676170 = the clocks skipped the time in entry { $record } in the selected time zone.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65 = the time in entry { $record } couldn’t be read.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e = one of your import choices is no longer available. review your choices and try again.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564 = { $i18nCategory ->
+    [one] { NUMBER($count, useGrouping: 0) } entry left out.
+   *[other] { NUMBER($count, useGrouping: 0) } entries left out.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65 = this preview no longer matches your journal. review the import again.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e756e6368616e676564 = no new entries were added.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e65 = time zone
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7a6f6e652e756e6b6e6f776e = the time zone { $zone } isn’t recognized.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6e74656e742e617474656e64656573 = { $i18nCategory ->
     [one] { $count } attendee
    *[other] { $count } attendees
@@ -12305,6 +12398,14 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f707
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274 = in { "Day One" }, export your journal as { "JSON" } and include the media you want to bring in. keep the export zipped.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577 = open the { "ZIP" } in the solstone app. once your journal has checked it, choose a date range to see how many days the import will change and about how many thoughts it will take.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6578706f7274 = in { "Daylio" }, open { "More" }, then { "Export Entries" }, and choose { "CSV" }.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e6d65646961 = photos and voice memos stay in { "Daylio" }. the { "CSV" } includes your entries as text.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7368617265 = share the file with the solstone app or choose it here.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461796c696f2e7469746c65 = get your { "Daylio" } export
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e67656d696e692e6c696e6531 = export your { "Gemini" } history
 
@@ -13368,6 +13469,12 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e64657
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6e616d65 = { "Day One" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074 = choose the { "ZIP" } from a { "Day One" } { "JSON" } export
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e63686f6f7365 = choose your { "Daylio" } { "CSV" } file
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6465736372697074696f6e = bring in the moods, activities and notes you saved in { "Daylio" }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461796c696f2e6e616d65 = { "Daylio" }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e646f63756d656e742e6465736372697074696f6e = import a { "PDF" } document
 

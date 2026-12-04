@@ -1,0 +1,22 @@
+{
+  "description": "Daylio choice to include an entry.",
+  "context": "Journal window, Daylio import. Review choice option to include an entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sample",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "acd4f22c8ac382be6483db24e9581c523b83d025f64aa84c4da395cc042fabb9",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

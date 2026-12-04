@@ -1,0 +1,17 @@
+{
+  "description": "Notice that original Daylio CSV is kept.",
+  "context": "Journal window, Daylio import. Notice that original CSV export is retained.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ee2805dc51f481c45a06871316c3a3128a36d2c9a53f0fa4b9acd197716524c",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": []
+}

@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "40b216fefa104525a3062a267ee9eb7e4e35bf3d62ceaadd79ebc9e7aca414fb",
+        "body_sha256": "3f557f390386024b7cc7c09dc1c776864f8891bb846b1a87fb6609ed50c03f8e",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1207,6 +1207,17 @@
               "upload_prompt": "upload AppleJournalEntries.zip from your iphone, ipad or mac"
             },
             {
+              "accept": ".csv",
+              "description": "bring in the moods, activities and notes you saved in Daylio",
+              "display_name": "Daylio",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "daylio",
+              "upload_prompt": "choose your Daylio CSV file"
+            },
+            {
               "accept": ".zip",
               "description": "entries and attachments from a Day One journal",
               "display_name": "Day One",
@@ -1240,7 +1251,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 17
+          "total": 18
         },
         "method": "GET",
         "normalized_fields": [],
@@ -1543,7 +1554,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "40b216fefa104525a3062a267ee9eb7e4e35bf3d62ceaadd79ebc9e7aca414fb",
+        "body_sha256": "3f557f390386024b7cc7c09dc1c776864f8891bb846b1a87fb6609ed50c03f8e",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2302,6 +2313,17 @@
               "upload_prompt": "upload AppleJournalEntries.zip from your iphone, ipad or mac"
             },
             {
+              "accept": ".csv",
+              "description": "bring in the moods, activities and notes you saved in Daylio",
+              "display_name": "Daylio",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "daylio",
+              "upload_prompt": "choose your Daylio CSV file"
+            },
+            {
               "accept": ".zip",
               "description": "entries and attachments from a Day One journal",
               "display_name": "Day One",
@@ -2335,7 +2357,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 17
+          "total": 18
         },
         "method": "GET",
         "normalized_fields": [],

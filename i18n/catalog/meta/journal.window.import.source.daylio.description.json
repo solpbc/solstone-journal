@@ -1,0 +1,23 @@
+{
+  "description": "Tile description for the Daylio diary importer.",
+  "context": "Journal window, Daylio CSV import. Tile description for the Daylio diary importer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "81fe5938084956c89135a52b4fdd98fa562c54a69f25d023f703de06de23d235",
+  "max_length": 110,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Daylio"
+    }
+  ]
+}
