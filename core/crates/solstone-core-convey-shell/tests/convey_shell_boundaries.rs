@@ -64,6 +64,19 @@ mod bounded_stop_sigterm {
             .route(
                 "/wedge-worker",
                 get(|| async {
+                    // Wedge the other worker with a task spawned from outside
+                    // the runtime. This worker took the request because it
+                    // was polling the I/O driver, and once it blocks nothing
+                    // polls the driver again, so a second request might never
+                    // be accepted. A spawn from outside wakes the idle worker.
+                    let handle = tokio::runtime::Handle::current();
+                    std::thread::spawn(move || {
+                        drop(handle.spawn(async {
+                            println!("ENTERED");
+                            let _ = std::io::stdout().flush();
+                            std::thread::sleep(Duration::from_secs(60));
+                        }));
+                    });
                     println!("ENTERED");
                     let _ = std::io::stdout().flush();
                     std::thread::sleep(Duration::from_secs(60));
@@ -98,7 +111,7 @@ mod bounded_stop_sigterm {
         .expect("bounded stop child exits cleanly");
     }
 
-    fn run_sigterm_wedge_case(mode: &str, path: &'static str, concurrent_requests: usize) {
+    fn run_sigterm_wedge_case(mode: &str, path: &'static str, wedges: usize) {
         let mut child = Command::new(std::env::current_exe().expect("test executable"))
             .args([
                 "--exact",
@@ -142,32 +155,23 @@ mod bounded_stop_sigterm {
         let request_bytes =
             format!("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
                 .into_bytes();
-        let clients: Vec<_> = (0..concurrent_requests)
-            .map(|_| {
-                let bytes = request_bytes.clone();
-                std::thread::spawn(move || {
-                    if let Ok(mut stream) = TcpStream::connect(addr) {
-                        let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
-                        let _ = stream.write_all(&bytes);
-                        let _ = stream.flush();
-                        let mut sink = [0u8; 16];
-                        let _ = stream.read(&mut sink);
-                    }
-                })
-            })
-            .collect();
+        let client = std::thread::spawn(move || {
+            if let Ok(mut stream) = TcpStream::connect(addr) {
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+                let _ = stream.write_all(&request_bytes);
+                let _ = stream.flush();
+                let mut sink = [0u8; 16];
+                let _ = stream.read(&mut sink);
+            }
+        });
 
         let enter_deadline = Instant::now() + Duration::from_secs(10);
         let mut entered = 0usize;
-        while entered < concurrent_requests {
+        while entered < wedges {
             let remaining = enter_deadline.saturating_duration_since(Instant::now());
-            assert!(
-                !remaining.is_zero(),
-                "timed out waiting for {concurrent_requests} ENTERED lines (saw {entered})"
-            );
-            let line = line_rx
-                .recv_timeout(remaining)
-                .expect("child stdout closed before handlers entered");
+            let line = line_rx.recv_timeout(remaining).unwrap_or_else(|err| {
+                panic!("waiting for {wedges} ENTERED lines (saw {entered}): {err:?}")
+            });
             if line.trim() == "ENTERED" {
                 entered += 1;
             }
@@ -190,9 +194,7 @@ mod bounded_stop_sigterm {
         };
         let elapsed = term_sent.elapsed();
 
-        for client in clients {
-            let _ = client.join();
-        }
+        let _ = client.join();
         let _ = reader.join();
 
         let remaining_lines: Vec<String> = line_rx.try_iter().collect();
