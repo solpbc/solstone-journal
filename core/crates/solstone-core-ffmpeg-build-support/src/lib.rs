@@ -1090,6 +1090,126 @@ fn validate_filename(filename: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// What FFmpeg's `config.h` names in place of the build's real install prefix.
+/// `configure` compiles the prefix into `FFMPEG_CONFIGURATION`,
+/// `FFMPEG_DATADIR` and `AVCONV_DATADIR`; the prefix is a path under the build
+/// script's `OUT_DIR`, so it would otherwise ship inside every binary that keeps
+/// those strings. `make install` reads the prefix from `ffbuild/config.mak`,
+/// not from `config.h`, so the rewrite does not move the installed files.
+pub const CONFIG_H_PREFIX_TOKEN: &str = "/ffmpeg";
+
+/// Rewrites every occurrence of `prefix` in an FFmpeg `config.h` to
+/// [`CONFIG_H_PREFIX_TOKEN`], and returns the rewritten text with the number of
+/// occurrences rewritten. An occurrence matches only where the prefix ends a
+/// path component. Fails if the prefix still appears afterwards.
+///
+/// The count means opposite things to the two callers: right after `configure`
+/// a count of zero must be refused (the prefix was written in a form this does
+/// not recognise), while for a `config.h` that may already have been rewritten,
+/// zero means it is clean. Windows is not handled: `configure` under MSYS may
+/// write the prefix in another form.
+pub fn scrub_config_h_prefix(config_h: &str, prefix: &str) -> Result<(String, usize), String> {
+    let prefix = prefix.trim_end_matches('/');
+    if prefix.len() <= 1 {
+        return Err(format!("FFmpeg prefix {prefix:?} is too short to rewrite"));
+    }
+    let (text, rewritten) = replace_path_prefix(config_h, prefix, CONFIG_H_PREFIX_TOKEN);
+    if text.contains(prefix) {
+        return Err(format!(
+            "FFmpeg config.h still names its build prefix after rewriting ({prefix})"
+        ));
+    }
+    Ok((text, rewritten))
+}
+
+fn replace_path_prefix(text: &str, prefix: &str, token: &str) -> (String, usize) {
+    let mut count = 0;
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(prefix) {
+        let after = &rest[at + prefix.len()..];
+        out.push_str(&rest[..at]);
+        let ends_component = after.chars().next().is_none_or(|next| {
+            !(next.is_ascii_alphanumeric() || matches!(next, '.' | '_' | '-' | '+' | '@'))
+        });
+        if ends_component {
+            out.push_str(token);
+            count += 1;
+        } else {
+            out.push_str(prefix);
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    (out, count)
+}
+
+#[cfg(test)]
+mod config_h_scrub_tests {
+    use super::*;
+
+    const UNIX_PREFIX: &str = "/var/tmp/w/target/release/build/ffmpeg-sys-next-1/out/dist";
+
+    fn unix_config_h() -> String {
+        format!(
+            "#define FFMPEG_CONFIG_H\n\
+             #define FFMPEG_CONFIGURATION \"--prefix={UNIX_PREFIX} --disable-everything --enable-pic\"\n\
+             #define FFMPEG_LICENSE \"LGPL version 2.1 or later\"\n\
+             #define FFMPEG_DATADIR \"{UNIX_PREFIX}/share/ffmpeg\"\n\
+             #define AVCONV_DATADIR \"{UNIX_PREFIX}/share/ffmpeg\"\n\
+             #define CC_IDENT \"clang version 21.1.0\"\n"
+        )
+    }
+
+    #[test]
+    fn every_unix_prefix_occurrence_becomes_the_token() {
+        let (scrubbed, count) = scrub_config_h_prefix(&unix_config_h(), UNIX_PREFIX).unwrap();
+        assert_eq!(count, 3);
+        assert!(!scrubbed.contains("/var/tmp"), "{scrubbed}");
+        assert!(scrubbed.contains("FFMPEG_CONFIGURATION \"--prefix=/ffmpeg --disable-everything"));
+        assert!(scrubbed.contains("FFMPEG_DATADIR \"/ffmpeg/share/ffmpeg\""));
+        assert!(scrubbed.contains("AVCONV_DATADIR \"/ffmpeg/share/ffmpeg\""));
+        let original = unix_config_h();
+        for (before, after) in original.lines().zip(scrubbed.lines()) {
+            if !before.contains(UNIX_PREFIX) {
+                assert_eq!(before, after);
+            }
+        }
+        assert_eq!(original.lines().count(), scrubbed.lines().count());
+    }
+
+    #[test]
+    fn a_trailing_separator_on_the_prefix_does_not_matter() {
+        let with_slash = format!("{UNIX_PREFIX}/");
+        assert_eq!(
+            scrub_config_h_prefix(&unix_config_h(), &with_slash).unwrap(),
+            scrub_config_h_prefix(&unix_config_h(), UNIX_PREFIX).unwrap()
+        );
+    }
+
+    #[test]
+    fn a_config_h_without_the_prefix_is_unchanged() {
+        let config_h = "#define FFMPEG_CONFIGURATION \"\"\n#define CC_IDENT \"clang\"\n";
+        assert_eq!(
+            scrub_config_h_prefix(config_h, UNIX_PREFIX).unwrap(),
+            (config_h.to_owned(), 0)
+        );
+    }
+
+    #[test]
+    fn a_longer_sibling_path_is_not_a_match_and_fails_closed() {
+        let config_h = format!("#define FFMPEG_DATADIR \"{UNIX_PREFIX}2/share\"\n");
+        let error = scrub_config_h_prefix(&config_h, UNIX_PREFIX).unwrap_err();
+        assert!(error.contains("still names its build prefix"), "{error}");
+    }
+
+    #[test]
+    fn a_root_or_empty_prefix_is_refused() {
+        assert!(scrub_config_h_prefix("x", "/").is_err());
+        assert!(scrub_config_h_prefix("x", "").is_err());
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FfmpegPin {
     pub commit: String,

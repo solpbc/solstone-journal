@@ -532,6 +532,7 @@ pub fn assemble(
             "configured_with is the compiler that configured these libraries; linked_with is the toolchain that linked this run, and a warm build cache can make them differ",
             "outputs are the binaries as selected for staging, before any platform signing",
             "host paths are rewritten: /source is the checkout, /target the cargo target directory, /rustc the Rust sysroot, /work the produce work directory, ~ the home directory",
+            "config.h had its --prefix rewritten to /ffmpeg before compiling, so the libraries' configuration string reads --prefix=/ffmpeg while configure.args keep the real prefix",
         ],
         "product": {"cargo_lock_sha256": inputs.cargo_lock_sha256, "commit": inputs.commit},
         "schema": SCHEMA,

@@ -44,6 +44,7 @@ use crate::stage;
 pub mod build_features;
 pub mod ffmpeg_bindings;
 pub mod ffmpeg_provenance;
+pub mod host_paths;
 pub mod target_cache;
 pub mod windows_archives;
 pub mod windows_build;
@@ -571,15 +572,21 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
         let (pdfium_spec, staged_pdfium) =
             stage_pdfium_input(repo, &args.target_id, env::var_os(OFFLINE).is_some())?;
 
-        let remap_for = |sysroot: &str| {
-            [
-                format!("--remap-path-prefix={}=/source", checkout.display()),
-                format!("--remap-path-prefix={}=/target", target_dir.display()),
-                format!("--remap-path-prefix={sysroot}=/rustc"),
-            ]
-        };
+        let cargo_home = host_paths::cargo_home()?;
+        let remap_for = |sysroot: &str| rustc_remap(&checkout, &target_dir, sysroot, &cargo_home);
 
         let home = env::var_os("HOME").map(PathBuf::from);
+        let mut host_path_pairs: Vec<(&str, &Path)> = vec![
+            ("work directory", work.as_path()),
+            ("checkout", checkout.as_path()),
+            ("target directory", target_dir.as_path()),
+            ("Rust sysroot", Path::new(&sysroot)),
+        ];
+        if let Some(home) = &home {
+            host_path_pairs.push(("home directory", home.as_path()));
+        }
+        host_path_pairs.push(("CARGO_HOME", cargo_home.as_path()));
+        let host_paths = host_paths::HostPaths::new(&host_path_pairs);
         let mut remap_pairs: Vec<(&Path, &str)> = vec![
             (checkout.as_path(), "/source"),
             (target_dir.as_path(), "/target"),
@@ -692,6 +699,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                     lanes: &ffmpeg_lanes,
                     remap: &ffmpeg_remap,
                 },
+                host_paths: &host_paths,
             });
         }
 
@@ -754,24 +762,19 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
         write_wrappers(&gnu_env).map_err(|error| ProduceError::new(error.to_string()))?;
 
         let remap = remap_for(&sysroot);
-        let musl_rustflags = [
-            remap[0].clone(),
-            remap[1].clone(),
-            remap[2].clone(),
-            "-C".to_owned(),
-            "link-arg=--build-id=none".to_owned(),
-            "-C".to_owned(),
-            format!("link-arg=-L{}", musl_stubs.display()),
-        ]
-        .join("\x1f");
-        let gnu_rustflags = [
-            remap[0].clone(),
-            remap[1].clone(),
-            remap[2].clone(),
-            "-C".to_owned(),
-            "link-arg=-Wl,--build-id=none".to_owned(),
-        ]
-        .join("\x1f");
+        let musl_rustflags = lane_rustflags(
+            &remap,
+            &[
+                "-C".to_owned(),
+                "link-arg=--build-id=none".to_owned(),
+                "-C".to_owned(),
+                format!("link-arg=-L{}", musl_stubs.display()),
+            ],
+        );
+        let gnu_rustflags = lane_rustflags(
+            &remap,
+            &["-C".to_owned(), "link-arg=-Wl,--build-id=none".to_owned()],
+        );
 
         let musl_bins = bins_for_resolved_lane(&inventory, target, "musl-static");
         let gnu_bins = bins_for_resolved_lane(&inventory, target, "zig-gnu-2.27");
@@ -874,6 +877,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                 lanes: &ffmpeg_lanes,
                 remap: &ffmpeg_remap,
             },
+            host_paths: &host_paths,
         })
     })();
 
@@ -973,6 +977,49 @@ struct FinishProduce<'a> {
     prebuild_input: Option<&'a PrebuildInputIdentity>,
     delivery_contract: Option<&'a DeliveryContract>,
     ffmpeg: FfmpegRun<'a>,
+    host_paths: &'a host_paths::HostPaths,
+}
+
+/// The `--remap-path-prefix` flags every lane compiles with: the checkout, the
+/// target directory, the Rust sysroot and `CARGO_HOME`, whose `registry/src`
+/// and `git/checkouts` hold every dependency crate's sources and so its panic
+/// locations. A path is remapped as given and, where it differs, canonicalized:
+/// on macOS `/var/tmp` is a symlink, and cargo run from the checkout reports
+/// sources under `/private/var/tmp`.
+fn rustc_remap(
+    checkout: &Path,
+    target_dir: &Path,
+    sysroot: &str,
+    cargo_home: &Path,
+) -> Vec<String> {
+    let mut remap = Vec::new();
+    for (path, token) in [
+        (checkout, "/source"),
+        (target_dir, "/target"),
+        (Path::new(sysroot), "/rustc"),
+        (cargo_home, "/cargo"),
+    ] {
+        remap.push(format!("--remap-path-prefix={}={token}", path.display()));
+        if let Ok(canonical) = path.canonicalize()
+            && canonical != path
+        {
+            remap.push(format!(
+                "--remap-path-prefix={}={token}",
+                canonical.display()
+            ));
+        }
+    }
+    remap
+}
+
+/// One lane's encoded rustflags: every remap flag, then the lane's own.
+fn lane_rustflags(remap: &[String], lane: &[String]) -> String {
+    remap
+        .iter()
+        .chain(lane)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("\x1f")
 }
 
 /// What the lanes recorded about their FFmpeg builds, for the provenance file.
@@ -1008,6 +1055,7 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         prebuild_input,
         delivery_contract,
         ffmpeg,
+        host_paths,
     } = finish;
 
     select::refuse_wrong_triple(inventory, &args.target_id, artifacts)
@@ -1093,6 +1141,12 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
     ffmpeg_provenance::require_named_outputs(
         staged_files_borrowed.iter().copied(),
         &ffmpeg_outputs,
+    )?;
+    host_paths.require_none(
+        staged_files_borrowed
+            .iter()
+            .copied()
+            .filter(|(dest, _)| !host_paths::NOT_YET_REMAPPED.contains(dest)),
     )?;
     let staged_file_paths: Vec<&str> = staged_files_with_bytes
         .iter()
@@ -2811,6 +2865,53 @@ fn command_stdout(bin: &Path, args: &[&str]) -> Result<String, ProduceError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_lane_remaps_cargo_home_with_the_rest() {
+        let remap = rustc_remap(
+            Path::new("/w-nonexistent/checkout"),
+            Path::new("/w-nonexistent/target"),
+            "/r-nonexistent/sysroot",
+            Path::new("/home-nonexistent/b/.cargo"),
+        );
+        assert_eq!(
+            remap,
+            [
+                "--remap-path-prefix=/w-nonexistent/checkout=/source",
+                "--remap-path-prefix=/w-nonexistent/target=/target",
+                "--remap-path-prefix=/r-nonexistent/sysroot=/rustc",
+                "--remap-path-prefix=/home-nonexistent/b/.cargo=/cargo",
+            ]
+        );
+        let flags = lane_rustflags(&remap, &["-C".to_owned(), "x".to_owned()]);
+        let parts: Vec<&str> = flags.split('\x1f').collect();
+        assert_eq!(&parts[..4], remap.as_slice());
+        assert_eq!(&parts[4..], ["-C", "x"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_checkout_is_remapped_in_both_forms() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real");
+        fs::create_dir(&real).unwrap();
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let canonical = real.canonicalize().unwrap();
+        let remap = rustc_remap(
+            &link,
+            Path::new("/t-nonexistent"),
+            "/s-nonexistent",
+            Path::new("/c-nonexistent"),
+        );
+        assert!(remap.contains(&format!("--remap-path-prefix={}=/source", link.display())));
+        assert!(remap.contains(&format!(
+            "--remap-path-prefix={}=/source",
+            canonical.display()
+        )));
+        assert_eq!(remap.len(), 5);
+    }
+
     use solstone_core_ffmpeg_build_support::{
         ConfigureReceipt, ConfigureRunRecord, controlled_component_args,
         controlled_component_inventory, write_configure_receipt, write_current_run_record,

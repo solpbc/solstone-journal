@@ -18,7 +18,8 @@ use solstone_core_ffmpeg_build_support::{
     WINDOWS_ARM64_TARGET, WindowsArm64Tools, configure_mode_args,
     controlled_component_args_for_audio_remux, msvc_crt_configure_arg, parse_build_profile,
     parse_component_inventory, parse_debug_env, parse_ffmpeg_pin, read_configure_receipt,
-    read_current_run_record, select_source_admission, validate_controlled_component_inventory,
+    read_current_run_record, scrub_config_h_prefix, select_source_admission,
+    validate_controlled_component_inventory,
     verify_sha256, windows_arm64_configure_args, write_configure_receipt, write_current_run_record,
 };
 use tar::Archive;
@@ -990,6 +991,42 @@ fn configure_log_tail() -> String {
     }
 }
 
+/// Windows builds keep `config.h` as configured: that lane is qualified
+/// separately and its prefix form under MSYS is not established here.
+fn scrubs_config_h() -> bool {
+    !env::var("TARGET").unwrap().contains("windows")
+}
+
+/// The configured `config.h` as `make` will compile it: with the install
+/// prefix (a path under `OUT_DIR`) rewritten, so no build-host path is
+/// compiled into the libraries. `configure` always records `--prefix`, so
+/// rewriting nothing means the prefix was written in an unrecognised form.
+fn scrub_config_h() -> io::Result<()> {
+    if !scrubs_config_h() {
+        return Ok(());
+    }
+    let path = source().join("config.h");
+    let text = fs::read_to_string(&path)?;
+    let (scrubbed, rewritten) =
+        scrub_config_h_prefix(&text, &search().to_string_lossy()).map_err(io::Error::other)?;
+    if rewritten == 0 {
+        return Err(io::Error::other(
+            "FFmpeg config.h does not name the configured --prefix; refusing to compile a build path",
+        ));
+    }
+    fs::write(&path, scrubbed)
+}
+
+/// Whether a previous build's `config.h` was already rewritten. Libraries built
+/// from an unrewritten one carry the build prefix and are not reused.
+fn config_h_is_scrubbed() -> bool {
+    !scrubs_config_h()
+        || fs::read_to_string(source().join("config.h")).is_ok_and(|text| {
+            scrub_config_h_prefix(&text, &search().to_string_lossy())
+                .is_ok_and(|(_, rewritten)| rewritten == 0)
+        })
+}
+
 fn build(mut configure: Command) -> io::Result<CapturedConfigure> {
     if !source().join("configure").is_file() {
         return Err(io::Error::other("missing required: FFmpeg configure"));
@@ -1020,6 +1057,8 @@ fn build(mut configure: Command) -> io::Result<CapturedConfigure> {
             String::from_utf8_lossy(&output.stderr)
         )));
     }
+
+    scrub_config_h()?;
 
     // run make
     if !Command::new("make")
@@ -1370,7 +1409,8 @@ fn main() {
                         let stored =
                             read_configure_receipt(&evidence_dir, &record.receipt_filename).ok()?;
                         let receipt = &stored.receipt;
-                        (stored.content_sha256 == record.receipt_sha256
+                        (config_h_is_scrubbed()
+                            && stored.content_sha256 == record.receipt_sha256
                             && record.target == receipt.target
                             && record.profile == receipt.profile
                             && record.source_sha256 == receipt.source_sha256
