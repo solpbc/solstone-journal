@@ -58,7 +58,9 @@ mod tests {
     };
     use solstone_core_import::publish::NativePublicationOperations;
     use solstone_core_import_sources::image::WireClient;
-    use solstone_core_import_sources::photo_faces::{DetectedPhotoFaces, PhotoFaceDetector};
+    use solstone_core_import_sources::photo_faces::{
+        DetectedPhotoFaces, PhotoFaceDetector, PhotoFaceError,
+    };
     use solstone_core_segment::photo_observation::{
         BelongingClass, PhotoObservationResolution, PhotoObservationState, read_photo_observation,
         resolve_photo_observation,
@@ -182,7 +184,7 @@ mod tests {
             _image_path: &Path,
             _journal: Option<&Path>,
             _with_crops: bool,
-        ) -> Result<DetectedPhotoFaces, String> {
+        ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
             Ok(DetectedPhotoFaces {
                 encoder: self.encoder.clone(),
                 width: 512,
@@ -203,7 +205,7 @@ mod tests {
             _: &Path,
             _: Option<&Path>,
             _: bool,
-        ) -> Result<DetectedPhotoFaces, String> {
+        ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
             panic!("a batched read loaded a single-photo helper");
         }
 
@@ -212,8 +214,10 @@ mod tests {
             paths: &[std::path::PathBuf],
             journal: Option<&Path>,
             crops: bool,
-        ) -> Result<Vec<solstone_core_import_sources::photo_faces::PhotoFaceBatchResult>, String>
-        {
+        ) -> Result<
+            Vec<solstone_core_import_sources::photo_faces::PhotoFaceBatchResult>,
+            PhotoFaceError,
+        > {
             self.groups.lock().unwrap().push(paths.len());
             Ok(paths
                 .iter()
@@ -2648,9 +2652,21 @@ mod tests {
                 _image_path: &Path,
                 _journal: Option<&Path>,
                 _with_crops: bool,
-            ) -> Result<DetectedPhotoFaces, String> {
+            ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
                 self.0.fetch_add(1, Ordering::SeqCst);
                 Err("face detector unavailable".into())
+            }
+        }
+        struct BusyDetector(AtomicUsize);
+        impl PhotoFaceDetector for BusyDetector {
+            fn detect_photo(
+                &self,
+                _image_path: &Path,
+                _journal: Option<&Path>,
+                _with_crops: bool,
+            ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                Err(PhotoFaceError::Busy)
             }
         }
         struct CountingWire<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> {
@@ -2728,6 +2744,8 @@ mod tests {
             ("retire-midflight", "2026-11-05T10:00:00Z"),
             ("retire-postlock", "2026-11-05T11:00:00Z"),
             ("recover-in-budget", "2026-11-06T10:00:00Z"),
+            ("busy-only", "2026-11-07T10:00:00Z"),
+            ("busy-with-transient", "2026-11-07T11:00:00Z"),
         ];
         let rows: Vec<_> = asset_specs
             .iter()
@@ -3169,5 +3187,154 @@ mod tests {
         let after6: serde_json::Value =
             serde_json::from_slice(&fs::read(dir6.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
         assert!(after6.get("retry_after").is_none());
+
+        // 7. A face model busy with live work spends no retry budget: repeated
+        //    busy-only repairs keep retry_count at 0 and stay due on the first
+        //    backoff step, with no vision call for an already ready reading.
+        let (_, dir7) = land_kept("busy-only", 12, ready("Picnic by the lake."));
+        assert_eq!(read_photo_observation(&dir7).unwrap().retry_count, 0);
+        for _ in 0..3 {
+            make_due(&dir7, None);
+            let busy = BusyDetector(AtomicUsize::new(0));
+            let before_ts = jiff::Timestamp::now().as_second();
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &dir7.join(LIBRARY_PHOTO_RAW),
+                    &NoWire,
+                    &busy,
+                    &|| false,
+                )
+                .unwrap()
+            );
+            let after_ts = jiff::Timestamp::now().as_second();
+            assert_eq!(busy.0.load(Ordering::SeqCst), 1);
+            let obs = read_photo_observation(&dir7).unwrap();
+            assert_eq!(obs.state, PhotoObservationState::Ready);
+            assert!(!obs.faces_checked);
+            assert_eq!(obs.retry_count, 0);
+            let res: serde_json::Value =
+                serde_json::from_slice(&fs::read(dir7.join(LIBRARY_PHOTO_RESULT)).unwrap())
+                    .unwrap();
+            assert_eq!(res["retry_faces"], true);
+            let next_at = res["retry_after"].as_i64().expect("busy stays due");
+            assert!((before_ts + 60..=after_ts + 60).contains(&next_at));
+        }
+
+        // 8. A transient vision failure in the same attempt still counts once.
+        let (_, dir8) = land_kept("busy-with-transient", 13, transient());
+        assert_eq!(read_photo_observation(&dir8).unwrap().retry_count, 0);
+        make_due(&dir8, None);
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir8.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![transient()]),
+                &BusyDetector(AtomicUsize::new(0)),
+                &|| false,
+            )
+            .unwrap()
+        );
+        let obs8 = read_photo_observation(&dir8).unwrap();
+        assert_eq!(obs8.state, PhotoObservationState::TransientFailure);
+        assert_eq!(obs8.retry_count, 1);
+    }
+
+    #[test]
+    fn a_conditional_photo_runs_its_face_helper_once_across_every_decision() {
+        use solstone_core_format::content::LIBRARY_PHOTO_RAW;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        struct CountingDetector {
+            inner: StubDetector,
+            calls: AtomicUsize,
+        }
+        impl PhotoFaceDetector for CountingDetector {
+            fn detect_photo(
+                &self,
+                image_path: &Path,
+                journal: Option<&Path>,
+                with_crops: bool,
+            ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                self.inner.detect_photo(image_path, journal, with_crops)
+            }
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let encoder = seed_meeting_person(journal, "ent-alice", "Alice", 3);
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"photos_library":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+        )
+        .unwrap();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            2,
+            std_catalog(),
+        )
+        .unwrap();
+        let own = make_row("own", "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        let others = make_row("others", "2026-11-19T18:30:00Z", &[SMART_RECENTLY_SAVED]);
+        scan_batch(journal, "phone", 0, vec![own, others], None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        let leased = lease_wanted(journal, "phone", 2, None).unwrap();
+        assert!(
+            leased
+                .wanted
+                .iter()
+                .any(|item| item.asset_id == "others" && item.reason_kind == "others_face_check")
+        );
+
+        let CopyIngestOutcome::Received {
+            day,
+            segment,
+            duplicate: false,
+            ..
+        } = receive_photo_copy(journal, "phone", "others", None, &distinct_jpeg(5), None).unwrap()
+        else {
+            panic!("missing receipt for the conditional photo");
+        };
+        let dir = journal
+            .join("chronicle")
+            .join(&day)
+            .join(PHOTOS_SOURCE)
+            .join(&segment);
+        let detector = CountingDetector {
+            inner: StubDetector {
+                encoder,
+                faces: vec![photo_match::PhotoFaceCandidate {
+                    face_idx: 0,
+                    bbox: [100.0, 90.0, 88.0, 88.0],
+                    det_score: 0.96,
+                    sharpness: 350.0,
+                    quality: 0.90,
+                    embedding: unit_vec(3),
+                    crop_jpeg: Some(distinct_jpeg(77)),
+                }],
+            },
+            calls: AtomicUsize::new(0),
+        };
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(Vec::new()),
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        let obs = read_photo_observation(&dir).unwrap();
+        assert!(obs.faces_checked);
+        assert_eq!(obs.faces.len(), 1);
+        assert_eq!(detector.calls.load(Ordering::SeqCst), 1);
     }
 }

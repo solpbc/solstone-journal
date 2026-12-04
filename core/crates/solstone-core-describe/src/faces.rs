@@ -921,6 +921,40 @@ fn run_photo_detection(
     })
 }
 
+/// Why a still-photo face query returned nothing.
+#[derive(Debug)]
+pub enum PhotoQueryError {
+    /// The live model lease timed out: backfill did not yield in time.
+    /// Nothing was checked; the query can simply run again later.
+    Busy(String),
+    Failed(String),
+}
+
+impl std::fmt::Display for PhotoQueryError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Busy(detail) | Self::Failed(detail) => f.write_str(detail),
+        }
+    }
+}
+
+impl std::error::Error for PhotoQueryError {}
+
+fn photo_query_lease(
+    journal: Option<&Path>,
+) -> Result<Option<solstone_core_segment::face_backfill::ModelLease>, PhotoQueryError> {
+    let Some(dir) = journal else {
+        return Ok(None);
+    };
+    match solstone_core_segment::face_backfill::live_lease(dir) {
+        Ok(lease) => Ok(Some(lease)),
+        Err(error @ solstone_core_journal_io::LockError::Timeout(_)) => {
+            Err(PhotoQueryError::Busy(error.to_string()))
+        }
+        Err(error) => Err(PhotoQueryError::Failed(error.to_string())),
+    }
+}
+
 /// Side-effect-free YuNet + SFace query on one still photo.
 ///
 /// Writes nothing to the journal or disk. When `journal` is supplied, acquires
@@ -929,15 +963,10 @@ pub fn query_photo_faces(
     image_path: &Path,
     journal: Option<&Path>,
     with_crops: bool,
-) -> PassResult<PhotoFacesQueryOutput> {
-    let _lease = match journal {
-        Some(dir) => {
-            Some(solstone_core_segment::face_backfill::live_lease(dir).map_err(|e| e.to_string())?)
-        }
-        None => None,
-    };
-    let mut models = open_models()?;
-    run_photo_detection(&mut *models, image_path, with_crops)
+) -> Result<PhotoFacesQueryOutput, PhotoQueryError> {
+    let _lease = photo_query_lease(journal)?;
+    let mut models = open_models().map_err(PhotoQueryError::Failed)?;
+    run_photo_detection(&mut *models, image_path, with_crops).map_err(PhotoQueryError::Failed)
 }
 
 /// Side-effect-free YuNet + SFace query over a batch of still photos, opening
@@ -946,14 +975,9 @@ pub fn query_photo_faces_batch(
     image_paths: &[PathBuf],
     journal: Option<&Path>,
     with_crops: bool,
-) -> PassResult<Vec<PhotoFacesBatchEntry>> {
-    let _lease = match journal {
-        Some(dir) => {
-            Some(solstone_core_segment::face_backfill::live_lease(dir).map_err(|e| e.to_string())?)
-        }
-        None => None,
-    };
-    let mut models = open_models()?;
+) -> Result<Vec<PhotoFacesBatchEntry>, PhotoQueryError> {
+    let _lease = photo_query_lease(journal)?;
+    let mut models = open_models().map_err(PhotoQueryError::Failed)?;
     let mut results = Vec::with_capacity(image_paths.len());
     for path in image_paths {
         let key = path.to_string_lossy().into_owned();
@@ -1582,6 +1606,37 @@ pub(crate) mod tests {
         assert!(probe.backfill_refused_in_frame);
         assert!(!health_lock_held(journal.path(), "face-inference"));
         assert!(solstone_core_segment::face_backfill::backfill_lease(journal.path()).is_ok());
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn photo_face_queries_report_busy_while_backfill_keeps_the_model() {
+        let journal = tempfile::tempdir().unwrap();
+        let held = solstone_core_journal_io::hold_lock(
+            journal.path().join("health").join("face-inference"),
+            solstone_core_journal_io::LockOptions {
+                timeout: std::time::Duration::ZERO,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        // Never read: the live lease is taken before the photo is opened.
+        let image = journal.path().join("photo.jpg");
+        let images = [image.clone()];
+        std::thread::scope(|scope| {
+            let single = scope.spawn(|| query_photo_faces(&image, Some(journal.path()), false));
+            let batch =
+                scope.spawn(|| query_photo_faces_batch(&images, Some(journal.path()), false));
+            assert!(matches!(
+                single.join().unwrap(),
+                Err(PhotoQueryError::Busy(_))
+            ));
+            assert!(matches!(
+                batch.join().unwrap(),
+                Err(PhotoQueryError::Busy(_))
+            ));
+        });
+        drop(held);
     }
 
     #[cfg(feature = "full-tests")]

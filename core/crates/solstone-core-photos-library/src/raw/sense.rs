@@ -30,7 +30,8 @@ use solstone_core_import_sources::image::{
     ImageImportError, SystemWireClient, WireClient, finish_library_photo, prepare_library_photo,
 };
 use solstone_core_import_sources::photo_faces::{
-    DetectedPhotoFaces, PhotoFaceDetector, SystemPhotoFaceDetector, match_detected_photo_faces,
+    DetectedPhotoFaces, PhotoFaceDetector, PhotoFaceError, SystemPhotoFaceDetector,
+    match_detected_photo_faces,
 };
 use solstone_core_journal_io::locking::{LockOptions, hold_lock};
 use solstone_core_journal_io::{contained_path, create_directory_with_mode, same_directory};
@@ -210,7 +211,7 @@ pub fn process_raw_photo_batch_with_admission(
 }
 
 struct BatchDetector<'a> {
-    results: HashMap<PathBuf, Result<DetectedPhotoFaces, String>>,
+    results: HashMap<PathBuf, Result<DetectedPhotoFaces, PhotoFaceError>>,
     revisions: HashMap<PathBuf, String>,
     inner: &'a dyn PhotoFaceDetector,
 }
@@ -220,7 +221,7 @@ impl PhotoFaceDetector for BatchDetector<'_> {
         path: &Path,
         journal: Option<&Path>,
         with_crops: bool,
-    ) -> Result<DetectedPhotoFaces, String> {
+    ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
         if let (Some(result), Some(revision)) = (self.results.get(path), self.revisions.get(path)) {
             let bytes = fs::read(path).map_err(|e| e.to_string())?;
             if *revision != format!("{:x}", Sha256::digest(bytes)) {
@@ -356,7 +357,7 @@ fn fallback_stamp(input: &Input) -> String {
 struct Detection<'a> {
     detector: &'a dyn PhotoFaceDetector,
     path: &'a Path,
-    result: OnceLock<Result<DetectedPhotoFaces, String>>,
+    result: OnceLock<Result<DetectedPhotoFaces, PhotoFaceError>>,
 }
 impl PhotoFaceDetector for Detection<'_> {
     fn detect_photo(
@@ -364,7 +365,7 @@ impl PhotoFaceDetector for Detection<'_> {
         _image: &Path,
         journal: Option<&Path>,
         _crops: bool,
-    ) -> Result<DetectedPhotoFaces, String> {
+    ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
         self.result
             .get_or_init(|| self.detector.detect_photo(self.path, journal, true))
             .clone()

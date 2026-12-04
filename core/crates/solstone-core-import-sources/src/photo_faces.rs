@@ -39,8 +39,52 @@ pub struct DetectedPhotoFaces {
     pub faces: Vec<PhotoFaceCandidate>,
 }
 
+/// Why a photo face detection produced nothing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PhotoFaceError {
+    /// Other face work kept the model past the live wait. Nothing was checked
+    /// and nothing failed; the photo can be checked again later.
+    Busy,
+    Failed(String),
+}
+
+impl PhotoFaceError {
+    pub fn is_busy(&self) -> bool {
+        matches!(self, Self::Busy)
+    }
+}
+
+impl std::fmt::Display for PhotoFaceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Busy => f.write_str("face model busy with other live face work"),
+            Self::Failed(detail) => f.write_str(detail),
+        }
+    }
+}
+
+impl std::error::Error for PhotoFaceError {}
+
+impl From<String> for PhotoFaceError {
+    fn from(detail: String) -> Self {
+        Self::Failed(detail)
+    }
+}
+
+impl From<&str> for PhotoFaceError {
+    fn from(detail: &str) -> Self {
+        Self::Failed(detail.to_owned())
+    }
+}
+
+impl From<PhotoFaceError> for String {
+    fn from(error: PhotoFaceError) -> Self {
+        error.to_string()
+    }
+}
+
 /// Per-photo detection result in a batch face query.
-pub type PhotoFaceBatchResult = (PathBuf, Result<DetectedPhotoFaces, String>);
+pub type PhotoFaceBatchResult = (PathBuf, Result<DetectedPhotoFaces, PhotoFaceError>);
 
 /// Boundary for still-photo face detection so tests can inject deterministic
 /// synthetic embeddings without requiring ONNX Runtime assets.
@@ -50,14 +94,14 @@ pub trait PhotoFaceDetector: Send + Sync {
         image_path: &Path,
         journal: Option<&Path>,
         with_crops: bool,
-    ) -> Result<DetectedPhotoFaces, String>;
+    ) -> Result<DetectedPhotoFaces, PhotoFaceError>;
 
     fn detect_photos_batch(
         &self,
         image_paths: &[PathBuf],
         journal: Option<&Path>,
         with_crops: bool,
-    ) -> Result<Vec<PhotoFaceBatchResult>, String> {
+    ) -> Result<Vec<PhotoFaceBatchResult>, PhotoFaceError> {
         Ok(image_paths
             .iter()
             .map(|p| (p.clone(), self.detect_photo(p, journal, with_crops)))
@@ -144,6 +188,21 @@ fn decode_wire_output(wire: WireQueryOutput) -> Result<DetectedPhotoFaces, Strin
     })
 }
 
+/// Classifies a failed helper run. The yield exit means other face work kept
+/// the model past the live wait: busy, not a failure.
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn helper_failure(query: &str, output: &std::process::Output) -> PhotoFaceError {
+    if output.status.code() == Some(solstone_core_segment::face_backfill::YIELDED) {
+        return PhotoFaceError::Busy;
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    PhotoFaceError::Failed(format!(
+        "{query} exited {}: {}",
+        output.status,
+        stderr.trim()
+    ))
+}
+
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
 fn describe_helper_binary() -> Result<PathBuf, String> {
     if let Some(explicit) = std::env::var_os("SOLSTONE_DESCRIBE_BIN")
@@ -181,32 +240,8 @@ impl PhotoFaceDetector for SystemPhotoFaceDetector {
         image_path: &Path,
         journal: Option<&Path>,
         with_crops: bool,
-    ) -> Result<DetectedPhotoFaces, String> {
-        use solstone_core_segment::face_backfill;
-        use std::process::Command;
-
-        let binary = describe_helper_binary()?;
-        let mut cmd = Command::new(&binary);
-        cmd.arg(face_backfill::PHOTO_QUERY_OPTION);
-        if with_crops {
-            cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
-        }
-        if let Some(j) = journal {
-            cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
-        }
-        cmd.arg(image_path);
-        let output = cmd.output().map_err(|e| e.to_string())?;
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!(
-                "photo face query exited {}: {}",
-                output.status,
-                stderr.trim()
-            ));
-        }
-        let parsed: WireQueryOutput =
-            serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
-        decode_wire_output(parsed)
+    ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+        detect_photo_with(&describe_helper_binary()?, image_path, journal, with_crops)
     }
 
     #[cfg(not(any(target_os = "ios", target_os = "android")))]
@@ -215,54 +250,11 @@ impl PhotoFaceDetector for SystemPhotoFaceDetector {
         image_paths: &[PathBuf],
         journal: Option<&Path>,
         with_crops: bool,
-    ) -> Result<Vec<PhotoFaceBatchResult>, String> {
-        use solstone_core_segment::face_backfill;
-        use std::io::Write;
-        use std::process::{Command, Stdio};
-
+    ) -> Result<Vec<PhotoFaceBatchResult>, PhotoFaceError> {
         if image_paths.is_empty() {
             return Ok(Vec::new());
         }
-        let binary = describe_helper_binary()?;
-        let mut cmd = Command::new(&binary);
-        cmd.arg(face_backfill::PHOTO_QUERY_BATCH_OPTION);
-        if with_crops {
-            cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
-        }
-        if let Some(j) = journal {
-            cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
-        }
-        cmd.stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
-        let mut child = cmd.spawn().map_err(|e| e.to_string())?;
-        if let Some(mut stdin) = child.stdin.take() {
-            for path in image_paths {
-                writeln!(stdin, "{}", path.display()).map_err(|e| e.to_string())?;
-            }
-        }
-        let output = child.wait_with_output().map_err(|e| e.to_string())?;
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            return Err(format!(
-                "photo face batch query exited {}: {}",
-                output.status,
-                stderr.trim()
-            ));
-        }
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let mut out = Vec::with_capacity(image_paths.len());
-        for line in stdout.lines().filter(|l| !l.trim().is_empty()) {
-            let entry: WireBatchEntry = serde_json::from_str(line).map_err(|e| e.to_string())?;
-            let path = PathBuf::from(&entry.path);
-            let res = match (entry.output, entry.error) {
-                (Some(wire), _) => decode_wire_output(wire),
-                (None, Some(err)) => Err(err),
-                (None, None) => Err("empty batch face query entry".to_owned()),
-            };
-            out.push((path, res));
-        }
-        Ok(out)
+        detect_photos_batch_with(&describe_helper_binary()?, image_paths, journal, with_crops)
     }
 
     #[cfg(any(target_os = "ios", target_os = "android"))]
@@ -271,9 +263,84 @@ impl PhotoFaceDetector for SystemPhotoFaceDetector {
         _image_path: &Path,
         _journal: Option<&Path>,
         _with_crops: bool,
-    ) -> Result<DetectedPhotoFaces, String> {
-        Err("photo face detection is desktop-only".to_owned())
+    ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+        Err("photo face detection is desktop-only".into())
     }
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn detect_photo_with(
+    binary: &Path,
+    image_path: &Path,
+    journal: Option<&Path>,
+    with_crops: bool,
+) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+    use solstone_core_segment::face_backfill;
+    use std::process::Command;
+
+    let mut cmd = Command::new(binary);
+    cmd.arg(face_backfill::PHOTO_QUERY_OPTION);
+    if with_crops {
+        cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
+    }
+    if let Some(j) = journal {
+        cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
+    }
+    cmd.arg(image_path);
+    let output = cmd.output().map_err(|e| e.to_string())?;
+    if !output.status.success() {
+        return Err(helper_failure("photo face query", &output));
+    }
+    let parsed: WireQueryOutput =
+        serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
+    Ok(decode_wire_output(parsed)?)
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn detect_photos_batch_with(
+    binary: &Path,
+    image_paths: &[PathBuf],
+    journal: Option<&Path>,
+    with_crops: bool,
+) -> Result<Vec<PhotoFaceBatchResult>, PhotoFaceError> {
+    use solstone_core_segment::face_backfill;
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let mut cmd = Command::new(binary);
+    cmd.arg(face_backfill::PHOTO_QUERY_BATCH_OPTION);
+    if with_crops {
+        cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
+    }
+    if let Some(j) = journal {
+        cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
+    }
+    cmd.stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = cmd.spawn().map_err(|e| e.to_string())?;
+    if let Some(mut stdin) = child.stdin.take() {
+        for path in image_paths {
+            writeln!(stdin, "{}", path.display()).map_err(|e| e.to_string())?;
+        }
+    }
+    let output = child.wait_with_output().map_err(|e| e.to_string())?;
+    if !output.status.success() {
+        return Err(helper_failure("photo face batch query", &output));
+    }
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let mut out = Vec::with_capacity(image_paths.len());
+    for line in stdout.lines().filter(|l| !l.trim().is_empty()) {
+        let entry: WireBatchEntry = serde_json::from_str(line).map_err(|e| e.to_string())?;
+        let path = PathBuf::from(&entry.path);
+        let res = match (entry.output, entry.error) {
+            (Some(wire), _) => decode_wire_output(wire).map_err(PhotoFaceError::from),
+            (None, Some(err)) => Err(PhotoFaceError::Failed(err)),
+            (None, None) => Err("empty batch face query entry".into()),
+        };
+        out.push((path, res));
+    }
+    Ok(out)
 }
 
 /// Side-effect-free face query for a staged photo copy (used by photo library
@@ -359,6 +426,8 @@ pub struct PhotoFacePassOutcome {
 ///
 /// Only matched faces write a private crop under `.faces-v1-<prefix>-crops/`
 /// and a `Source::Photo` row into the matched entity's `faceprints.npz`.
+///
+/// A busy detector is returned as [`PhotoFaceError::Busy`], unchanged.
 pub fn apply_photo_face_pass(
     journal: &Path,
     segment_dir: &Path,
@@ -367,7 +436,7 @@ pub fn apply_photo_face_pass(
     segment: &str,
     source_name: &str,
     detector: &dyn PhotoFaceDetector,
-) -> Result<PhotoFacePassOutcome, String> {
+) -> Result<PhotoFacePassOutcome, PhotoFaceError> {
     if cfg!(any(target_os = "ios", target_os = "android")) {
         return Ok(PhotoFacePassOutcome::default());
     }
@@ -479,4 +548,47 @@ pub fn apply_photo_face_pass(
         checked: true,
         links,
     })
+}
+
+#[cfg(all(test, unix, feature = "full-tests"))]
+mod helper_exit_tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    fn helper(root: &Path, name: &str, code: i32) -> PathBuf {
+        let path = root.join(name);
+        std::fs::write(&path, format!("#!/bin/sh\ncat >/dev/null\nexit {code}\n")).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_yielding_helper_reports_busy_for_every_candidate() {
+        let root = tempfile::tempdir().unwrap();
+        let yielding = helper(
+            root.path(),
+            "yielding",
+            solstone_core_segment::face_backfill::YIELDED,
+        );
+        let photos = [root.path().join("one.jpg"), root.path().join("two.jpg")];
+        assert_eq!(
+            detect_photo_with(&yielding, &photos[0], Some(root.path()), true).unwrap_err(),
+            PhotoFaceError::Busy
+        );
+        assert_eq!(
+            detect_photos_batch_with(&yielding, &photos, Some(root.path()), true).unwrap_err(),
+            PhotoFaceError::Busy
+        );
+
+        // Any other exit stays an ordinary failure.
+        let failing = helper(root.path(), "failing", 1);
+        assert!(matches!(
+            detect_photo_with(&failing, &photos[0], Some(root.path()), true),
+            Err(PhotoFaceError::Failed(_))
+        ));
+        assert!(matches!(
+            detect_photos_batch_with(&failing, &photos, Some(root.path()), true),
+            Err(PhotoFaceError::Failed(_))
+        ));
+    }
 }

@@ -2328,7 +2328,8 @@ pub struct PhotoRetryOutcome {
 /// observation in a retryable state (`Pending`, `TransientFailure`, or
 /// `ThinkingOff`) while the journal still holds the original pixels.
 ///
-/// Bumps `observation_revision` and `retry_count`, atomically updates
+/// Bumps `observation_revision` and `retry_count` (not for an attempt whose only
+/// shortfall was a busy face model), atomically updates
 /// `photo_observation.json` and `image_transcript.md` (with its `.display`
 /// receipt), and touches the day's stream health marker so `sense_static` and
 /// search re-index the updated observation.
@@ -2458,9 +2459,6 @@ pub fn retry_photo_observation_checked(
             .as_ref()
             .is_some_and(|outcome| outcome.state() == PhotoObservationState::ThinkingOff);
     obs.observation_revision = obs.observation_revision.saturating_add(1);
-    if !still_thinking_off || retry_faces {
-        obs.retry_count = obs.retry_count.saturating_add(1);
-    }
     obs.source.source_sha256 = Some(live_sha);
     obs.width = Some(image.width());
     obs.height = Some(image.height());
@@ -2475,9 +2473,9 @@ pub fn retry_photo_observation_checked(
         }
     }
     let mut faces_updated = false;
-    if !obs.faces_checked
-        && (retry_faces || !still_thinking_off)
-        && let Ok(face_outcome) = crate::photo_faces::apply_photo_face_pass(
+    let mut faces_busy = false;
+    if !obs.faces_checked && (retry_faces || !still_thinking_off) {
+        match crate::photo_faces::apply_photo_face_pass(
             journal_root,
             &seg_dir,
             day,
@@ -2485,12 +2483,21 @@ pub fn retry_photo_observation_checked(
             segment,
             &obs.source.artifact_selector,
             face_detector,
-        )
-        && face_outcome.checked
-    {
-        obs.faces = face_outcome.links;
-        obs.faces_checked = true;
-        faces_updated = true;
+        ) {
+            Ok(face_outcome) if face_outcome.checked => {
+                obs.faces = face_outcome.links;
+                obs.faces_checked = true;
+                faces_updated = true;
+            }
+            Ok(_) => {}
+            Err(error) => faces_busy = error.is_busy(),
+        }
+    }
+    // Busy face work is no failure: an attempt whose only shortfall was a busy
+    // face model keeps its budget and is simply due again after today's backoff.
+    let busy_only = faces_busy && obs.state != PhotoObservationState::TransientFailure;
+    if (!still_thinking_off || retry_faces) && !busy_only {
+        obs.retry_count = obs.retry_count.saturating_add(1);
     }
     obs.updated_at = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
 
@@ -4901,7 +4908,8 @@ mod tests {
             _image_path: &Path,
             _journal: Option<&Path>,
             with_crops: bool,
-        ) -> Result<crate::photo_faces::DetectedPhotoFaces, String> {
+        ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+        {
             let faces = self
                 .faces
                 .iter()
@@ -5543,7 +5551,8 @@ mod tests {
                 _image_path: &Path,
                 _journal: Option<&Path>,
                 _with_crops: bool,
-            ) -> Result<crate::photo_faces::DetectedPhotoFaces, String> {
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+            {
                 self.0.fetch_add(1, Ordering::SeqCst);
                 Err("face model unavailable".into())
             }
@@ -5558,7 +5567,8 @@ mod tests {
                 _image_path: &Path,
                 _journal: Option<&Path>,
                 _with_crops: bool,
-            ) -> Result<crate::photo_faces::DetectedPhotoFaces, String> {
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+            {
                 self.calls.fetch_add(1, Ordering::SeqCst);
                 Ok(crate::photo_faces::DetectedPhotoFaces {
                     encoder: self.encoder.clone(),
@@ -6058,7 +6068,8 @@ mod tests {
                 _image_path: &Path,
                 _journal: Option<&Path>,
                 _with_crops: bool,
-            ) -> Result<crate::photo_faces::DetectedPhotoFaces, String> {
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+            {
                 Err("face model unavailable".into())
             }
         }

@@ -282,6 +282,20 @@ fn run_face_backfill(args: &[OsString]) -> Result<(), CliError> {
     }
 }
 
+/// Busy exits with the backfill yield code so the caller retries without
+/// counting it as a failure; anything else stays an internal error.
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn photo_query_failure(error: solstone_core_describe::faces::PhotoQueryError) -> CliError {
+    use solstone_core_describe::faces::PhotoQueryError;
+    match error {
+        PhotoQueryError::Busy(detail) => {
+            eprintln!("{detail}");
+            CliError::FaceExit(solstone_core_segment::face_backfill::YIELDED as u8)
+        }
+        PhotoQueryError::Failed(detail) => CliError::Internal(detail),
+    }
+}
+
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
 fn run_photo_faces_query(args: &[OsString], batch: bool) -> Result<(), CliError> {
     use io::BufRead;
@@ -321,7 +335,7 @@ fn run_photo_faces_query(args: &[OsString], batch: bool) -> Result<(), CliError>
             }
         }
         let entries = faces::query_photo_faces_batch(&paths, journal.as_deref(), with_crops)
-            .map_err(CliError::Internal)?;
+            .map_err(photo_query_failure)?;
         let mut stdout = io::stdout().lock();
         for entry in entries {
             let encoded =
@@ -336,7 +350,7 @@ fn run_photo_faces_query(args: &[OsString], batch: bool) -> Result<(), CliError>
             ));
         };
         let output = faces::query_photo_faces(&path, journal.as_deref(), with_crops)
-            .map_err(CliError::Internal)?;
+            .map_err(photo_query_failure)?;
         let encoded =
             serde_json::to_string(&output).map_err(|e| CliError::Internal(e.to_string()))?;
         println!("{encoded}");
