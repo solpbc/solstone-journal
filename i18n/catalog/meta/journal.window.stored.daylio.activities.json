@@ -1,0 +1,21 @@
+{
+  "description": "Activities metadata line in an imported Daylio note transcript.",
+  "context": "Activities metadata line in an imported Daylio note transcript.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "activities",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a973ac900a2c7e7ddad66c8001ad1e4bac61c860e9c670eecc3f6cfc6283cfda",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -387,6 +387,18 @@ pub enum Copy<T = String> {
         title: T,
         due: T,
     },
+
+    // --- Daylio note transcript ---
+    DaylioMood {
+        mood: T,
+    },
+    DaylioActivities {
+        activities: T,
+    },
+    DaylioField {
+        name: T,
+        value: T,
+    },
 }
 
 impl<T> Copy<T> {
@@ -478,6 +490,14 @@ impl<T> Copy<T> {
             Self::EvernoteTaskDue { title, due } => Copy::EvernoteTaskDue {
                 title: f(title)?,
                 due: f(due)?,
+            },
+            Self::DaylioMood { mood } => Copy::DaylioMood { mood: f(mood)? },
+            Self::DaylioActivities { activities } => Copy::DaylioActivities {
+                activities: f(activities)?,
+            },
+            Self::DaylioField { name, value } => Copy::DaylioField {
+                name: f(name)?,
+                value: f(value)?,
             },
         })
     }
@@ -764,6 +784,21 @@ impl Copy {
                 locale,
                 "journal.window.stored.evernote.task.due",
                 [("title", title), ("due", due)],
+            ),
+            Self::DaylioMood { mood } => strings(
+                locale,
+                "journal.window.stored.daylio.mood",
+                [("mood", mood)],
+            ),
+            Self::DaylioActivities { activities } => strings(
+                locale,
+                "journal.window.stored.daylio.activities",
+                [("activities", activities)],
+            ),
+            Self::DaylioField { name, value } => strings(
+                locale,
+                "journal.window.stored.daylio.field",
+                [("name", name), ("value", value)],
             ),
         }
     }
