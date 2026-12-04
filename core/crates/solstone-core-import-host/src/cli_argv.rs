@@ -892,10 +892,7 @@ fn verify_staged_bulk_start(
         return Err(error.to_owned());
     }
     let relative = record["relative"].as_str().ok_or(error)?;
-    let reviewed =
-        solstone_core_journal_io::contained_path(&journal.join("imports").join(&id), relative)
-            .map_err(|e| e.to_string())?;
-    if reviewed != media {
+    if !snapshot::matches_reviewed_path(&journal.join("imports").join(&id), relative, media)? {
         return Err(error.to_owned());
     }
     Ok(Some(id))

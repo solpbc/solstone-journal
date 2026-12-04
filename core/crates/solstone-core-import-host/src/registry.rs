@@ -278,17 +278,18 @@ fn bind_dispatch(journal: &Path, dispatch: &RegistryDispatch) -> Result<BoundImp
             let relative = preview["relative"]
                 .as_str()
                 .ok_or("missing reviewed file")?;
-            let file = solstone_core_journal_io::contained_path(&imports.join(id), relative)
-                .map_err(|e| e.to_string())?;
-            if file != dispatch.media
-                || !preview["token"].is_string()
+            if !solstone_core_import::snapshot::matches_reviewed_path(
+                &imports.join(id),
+                relative,
+                &dispatch.media,
+            )? || !preview["token"].is_string()
                 || meta.get("source_hint").and_then(serde_json::Value::as_str)
                     != Some(dispatch.source.name())
             {
                 return Err("review the staged export again".into());
             }
             solstone_core_import::snapshot::verify(
-                &file,
+                &dispatch.media,
                 preview["digest"]
                     .as_str()
                     .ok_or("missing reviewed file digest")?,

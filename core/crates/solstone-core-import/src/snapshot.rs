@@ -279,6 +279,17 @@ fn preview_metadata(
     Ok((id.to_owned(), metadata, relative.to_path_buf()))
 }
 
+/// Match the recorded snapshot in either the staged or canonical path representation.
+/// Both names must still resolve to the file contained by this import.
+pub fn matches_reviewed_path(dir: &Path, relative: &str, source: &Path) -> Result<bool, String> {
+    let reviewed = solstone_core_journal_io::contained_path(dir, relative)
+        .map_err(|error| error.to_string())?;
+    if source != reviewed && source != dir.join(relative) {
+        return Ok(false);
+    }
+    Ok(source.canonicalize().map_err(|error| error.to_string())? == reviewed)
+}
+
 /// Find the actual allocated import directory containing an existing local file.
 pub fn staged_id(journal: &Path, source: &Path) -> Option<String> {
     let imports = journal.join("imports").canonicalize().ok()?;
