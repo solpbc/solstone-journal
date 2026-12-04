@@ -787,12 +787,12 @@ impl Copy {
             ),
             Self::DaylioMood { mood } => strings(
                 locale,
-                "journal.window.stored.daylio.mood",
+                "journal.window.stored.daylio.mood.line",
                 [("mood", mood)],
             ),
             Self::DaylioActivities { activities } => strings(
                 locale,
-                "journal.window.stored.daylio.activities",
+                "journal.window.stored.daylio.activities.line",
                 [("activities", activities)],
             ),
             Self::DaylioField { name, value } => strings(

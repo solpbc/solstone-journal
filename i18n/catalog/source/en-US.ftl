@@ -22789,9 +22789,9 @@ journal.window.stored.evernote.url = url: { $url }
 
 journal.window.stored.evernote.task.due = { $title }, due { $due }
 
-journal.window.stored.daylio.mood = mood: { $mood }
+journal.window.stored.daylio.mood.line = mood in { $daylio } · { $mood }
 
-journal.window.stored.daylio.activities = activities: { $activities }
+journal.window.stored.daylio.activities.line = activities in { $daylio } · { $activities }
 
 journal.window.stored.daylio.field = { $name }: { $value }
 
