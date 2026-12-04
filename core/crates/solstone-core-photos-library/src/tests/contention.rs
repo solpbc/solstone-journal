@@ -892,3 +892,83 @@ fn a_copy_arriving_between_save_and_publish_answers_the_first_receipt() {
     );
     assert_eq!(photo_segments(&journal).len(), 1);
 }
+
+#[test]
+fn turning_faces_off_withdraws_others_photos_a_batch_per_lease_and_offers_none() {
+    let temp = tempfile::tempdir().unwrap();
+    let journal = temp.path();
+    seed_meeting_person(journal, "alice", "Alice", 3);
+    let at = |i: usize| {
+        format!(
+            "2026-11-{:02}T{:02}:{:02}:00Z",
+            1 + i / 1440,
+            (i / 60) % 24,
+            i % 60
+        )
+    };
+    // More than five batches of received others' photos, and twenty never sent.
+    let batch = crate::holding::FACE_WITHDRAWALS_PER_LEASE;
+    let received = batch * 5 + 3;
+    // Ten minutes apart, so no two collapse as close shots, each within two
+    // hours of an hourly own moment, so each is staged for a face check.
+    let mut rows: Vec<_> = (0..received + 20)
+        .map(|i| make_row(&format!("saved-{i}"), &at(i * 10), &[SMART_RECENTLY_SAVED]))
+        .collect();
+    rows.extend((0..received / 6 + 5).map(|i| kept(&format!("own-{i}"), &at(i * 60 + 5))));
+    set_up(journal, rows, RangeSpec::Preset("all".into()));
+    let jpeg = distinct_jpeg(3);
+    for i in 0..received {
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", &format!("saved-{i}"), None, &jpeg, None),
+            Ok(CopyIngestOutcome::Received {
+                duplicate: false,
+                ..
+            })
+        ));
+    }
+    let pending = || {
+        crate::holding::load_wanted_state(journal)
+            .unwrap()
+            .assets
+            .values()
+            .filter(|s| {
+                matches!(
+                    s,
+                    crate::holding::WantedAssetStatus::Received {
+                        conditional: true,
+                        ..
+                    }
+                )
+            })
+            .count()
+    };
+    assert_eq!(pending(), received);
+    // Twenty others' photos were never sent: a leak in the filter would offer them.
+    fs::write(
+        journal.join("config/journal.json"),
+        r#"{"faces":{"photo_match_enabled":false}}"#,
+    )
+    .unwrap();
+
+    let mut calls = 0;
+    let mut left = pending();
+    while left > 0 {
+        let page = lease_wanted(journal, "phone", 20, None).unwrap();
+        assert!(
+            page.wanted
+                .iter()
+                .all(|w| w.reason_kind != "others_face_check")
+        );
+        let now = pending();
+        assert_eq!(left - now, batch.min(left));
+        left = now;
+        calls += 1;
+    }
+    assert_eq!(calls, received.div_ceil(batch));
+    let page = lease_wanted(journal, "phone", 20, None).unwrap();
+    assert!(
+        page.wanted
+            .iter()
+            .all(|w| w.reason_kind != "others_face_check")
+    );
+}

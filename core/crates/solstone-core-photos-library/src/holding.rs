@@ -54,6 +54,10 @@ pub const SCAN_BUSY: &str = "A full photo scan is in progress.";
 pub const SCAN_RESTART: &str = "Start a new full photo scan.";
 const MAX_BATCH_ROWS: usize = 5_000;
 const MAX_WANTED_LIMIT: usize = 100;
+/// Others' photos one lease withdraws after the face setting turns off. The
+/// rest wait for later leases, or for Sense, which withdraws any it reaches;
+/// none is offered meanwhile. Bounds the lease's holding-lock span.
+pub(crate) const FACE_WITHDRAWALS_PER_LEASE: usize = 16;
 const PHOTOS_PAGE_SIZE: usize = 60;
 const SQLITE_CACHE_SCHEMA_VERSION: &str = "2";
 const DECISIONS_CACHE_CAP: usize = 8;
@@ -2244,8 +2248,9 @@ pub fn lease_wanted(
             .unwrap_or(now),
     );
     // A backup can retain the reservation without the process-only pixels.
-    // Reconcile the bounded outstanding set once per lease, outside the upload hot path.
+    // Reconcile the outstanding set once per lease, outside the upload hot path.
     let mut reclaimed = false;
+    let mut withdrawn = 0usize;
     for asset in wanted_state.pending_assets.clone() {
         if !face_setting
             && let Some(WantedAssetStatus::Received {
@@ -2254,9 +2259,12 @@ pub fn lease_wanted(
                 ..
             }) = wanted_state.assets.get(&asset)
         {
-            crate::raw::cancel_revision(journal, &asset, receipt, "face_check_off")?;
-            crate::raw::record_face_withdrawal(&mut wanted_state, &asset);
-            reclaimed = true;
+            if withdrawn < FACE_WITHDRAWALS_PER_LEASE {
+                crate::raw::cancel_revision(journal, &asset, receipt, "face_check_off")?;
+                crate::raw::record_face_withdrawal(&mut wanted_state, &asset);
+                withdrawn += 1;
+                reclaimed = true;
+            }
             continue;
         }
         if let Some(WantedAssetStatus::Received { receipt, .. }) = wanted_state.assets.get(&asset)
@@ -2280,7 +2288,7 @@ pub fn lease_wanted(
         if !decision_in_window_ts(d.captured_ts, start_ts, end_ts) {
             continue;
         }
-        if d.decision == DecisionKind::StageOthersFaceCheck && !others_enabled {
+        if d.decision == DecisionKind::StageOthersFaceCheck && !(others_enabled && face_setting) {
             continue;
         }
         // Fail-closed durable suppression check (survives trash erase & turn-off).
