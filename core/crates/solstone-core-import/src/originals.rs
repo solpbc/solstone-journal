@@ -161,7 +161,11 @@ pub fn discard_finished_upload(
         .and_then(|record| record.get("relative"))
         .and_then(Value::as_str);
     let snapshot_path = snapshot.map(|rel| journal.join("imports").join(id).join(rel));
-    if input != Some(media) && snapshot_path.as_deref() != Some(media) {
+    if !input.is_some_and(|input| same_upload_path(journal, input, media))
+        && !snapshot_path
+            .as_deref()
+            .is_some_and(|snapshot| same_upload_path(journal, snapshot, media))
+    {
         return Ok(());
     }
     if !completed_generation(&metadata, generation)
@@ -182,11 +186,19 @@ pub fn discard_finished_upload(
         let relative = format!("imports/{id}/{leaf}");
         let staged = solstone_core_journal_io::resolve_journal_path(journal, &relative)
             .map_err(|error| error.to_string())?;
-        if input == Some(staged.as_path()) {
+        if input.is_some_and(|input| same_upload_path(journal, input, &staged)) {
             discard_file(journal, &relative, expected_hash(&metadata)?)?;
         }
     }
     Ok(())
+}
+
+// Windows may hand the runner a verbatim drive path for an ordinarily named upload.
+fn same_upload_path(journal: &Path, left: &Path, right: &Path) -> bool {
+    left == right
+        || crate::saved_start::owned_import_source_relative(journal, left).is_some_and(|relative| {
+            crate::saved_start::owned_import_source_relative(journal, right) == Some(relative)
+        })
 }
 
 fn expected_hash(metadata: &ImportMetadata) -> Result<&str, String> {
