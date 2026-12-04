@@ -1,0 +1,25 @@
+{
+  "description": "Custom field metadata line in an imported Daylio note transcript.",
+  "context": "Custom field metadata line in an imported Daylio note transcript.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cd9cb6b382434419dba7efdc0b23348b688769088c28c4ddc402bbab759bad52",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

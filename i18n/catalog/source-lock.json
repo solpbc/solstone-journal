@@ -598690,6 +598690,27 @@
       ]
     },
     {
+      "id": "journal.window.stored.daylio.activities",
+      "source": "a973ac900a2c7e7ddad66c8001ad1e4bac61c860e9c670eecc3f6cfc6283cfda",
+      "contract": "cbf376f3439de7aac89109eb32a514f0bcad14c2ad5e5d4f0740e9f8abb4fcc7",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.stored.daylio.field",
+      "source": "cd9cb6b382434419dba7efdc0b23348b688769088c28c4ddc402bbab759bad52",
+      "contract": "12e064001b793231c67ad921385a510b70abd7dcb92807eff3a37d9458c2379e",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.stored.daylio.mood",
+      "source": "f0dfa255cb1d6e0c8430a53bbf74e72f6144f208f9b7158ef352fbf1dd3dd78f",
+      "contract": "97aa7650608d7794a18c1f347a76142b0086d984dce0d2da5c9136b2e1781f79",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.stored.document.calls.count",
       "source": "9b83901cb1dcd3b0def0284e55d85733ea903db7a6bb500c133b54af1d3bebbc",
       "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
