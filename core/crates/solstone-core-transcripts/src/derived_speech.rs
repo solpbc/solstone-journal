@@ -34,11 +34,12 @@ impl SpeechInputs {
 
     fn read_segment(root: &Path, dir: &Path, assess_risk: bool) -> Self {
         let mut result = Self::default();
-        let Some(key) = dir.strip_prefix(root).ok().and_then(Path::to_str) else {
+        let Some(key) = super::who_spoke::relative_segment_path(root, dir).and_then(Path::to_str)
+        else {
             result.unreadable = true;
             return result;
         };
-        match super::who_spoke::derivation_version(root, dir, assess_risk) {
+        match super::who_spoke::derivation_version(dir, assess_risk) {
             Ok(Some((hash, legacy_risk))) => {
                 result.legacy_risk = legacy_risk;
                 result.versions.insert(key.replace('\\', "/"), hash);

@@ -150,6 +150,51 @@ fn apply_answers(
     rows
 }
 
+/// A segment resolver may return a verbatim Windows drive path while the
+/// caller holds the ordinary spelling. Match the drive and every directory
+/// component; the bounded reader still opens the result under its held root.
+pub(super) fn relative_segment_path<'a>(journal: &Path, dir: &'a Path) -> Option<&'a Path> {
+    use std::path::Component;
+    #[cfg(windows)]
+    fn drive_tail(path: &Path) -> Option<(u8, &Path)> {
+        let mut parts = path.components();
+        let Component::Prefix(prefix) = parts.next()? else {
+            return None;
+        };
+        let (std::path::Prefix::Disk(drive) | std::path::Prefix::VerbatimDisk(drive)) =
+            prefix.kind()
+        else {
+            return None;
+        };
+        (parts.next() == Some(Component::RootDir))
+            .then(|| (drive.to_ascii_uppercase(), parts.as_path()))
+    }
+    #[cfg(windows)]
+    let (journal, dir) = match (journal.components().next(), dir.components().next()) {
+        (Some(Component::Prefix(_)), Some(Component::Prefix(_))) => {
+            let (root_drive, root_path) = drive_tail(journal)?;
+            let (dir_drive, dir_path) = drive_tail(dir)?;
+            if root_drive != dir_drive
+                || !root_path
+                    .components()
+                    .all(|c| matches!(c, Component::Normal(_)))
+            {
+                return None;
+            }
+            (root_path, dir_path)
+        }
+        (Some(Component::Prefix(_) | Component::RootDir), _)
+        | (_, Some(Component::Prefix(_) | Component::RootDir)) => return None,
+        _ => (journal, dir),
+    };
+    let relative = dir.strip_prefix(journal).ok()?;
+    (!relative.as_os_str().is_empty()
+        && relative
+            .components()
+            .all(|c| matches!(c, Component::Normal(_))))
+    .then_some(relative)
+}
+
 /// Resolve labels and overrides using only the source bytes already admitted
 /// by a bounded journal reader. Missing files are normal; damaged files fail closed.
 pub(super) fn load_who_spoke_snapshot(
@@ -160,7 +205,7 @@ pub(super) fn load_who_spoke_snapshot(
 ) -> Option<(String, Vec<Map<String, Value>>)> {
     use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
     let root = JournalRoot::open(journal).ok()?;
-    let relative = dir.strip_prefix(journal).ok()?;
+    let relative = relative_segment_path(journal, dir)?;
     let read =
         |path: &Path| read_relative_file_bounded(&root, &relative.join(path), max_bytes).ok();
     let text = String::from_utf8(read(Path::new(&format!("{source}.jsonl")))??.bytes).ok()?;
@@ -182,20 +227,12 @@ pub(super) fn load_who_spoke_snapshot(
 
 /// Content fingerprint for a generated artifact. Never embeds or re-scores audio.
 pub(super) fn derivation_version(
-    journal: &Path,
     dir: &Path,
     assess_risk: bool,
 ) -> Result<Option<(String, bool)>, ()> {
     use sha2::{Digest, Sha256};
-    use std::io::ErrorKind;
-    let relative = dir.strip_prefix(journal).map_err(|_| ())?;
-    if !relative
-        .components()
-        .all(|c| matches!(c, std::path::Component::Normal(_)))
-    {
-        return Err(());
-    }
     use std::collections::HashMap;
+    use std::io::ErrorKind;
     use std::sync::{LazyLock, Mutex};
 
     // Filesystem identity only selects a process-local cache entry. The
@@ -1014,6 +1051,69 @@ mod tests {
         let answered = readers(root.path(), &dir);
         fs::remove_file(owner_line_labels_path(&dir)).unwrap();
         assert_eq!(answered, readers(root.path(), &dir));
+    }
+
+    #[test]
+    fn resolved_segment_preserves_manual_owner_quotes_and_refuses_tentative_or_missing_labels() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = attributed_segment(root.path());
+        let resolved =
+            solstone_core_segment::SegmentDir::resolve_live(root.path(), DAY, KEY, STREAM).unwrap();
+        let resolved = resolved.path();
+        let labels = dir.join("talents/speaker_labels.json");
+        let voices = VoiceNames {
+            owner_voice_confirmed: false,
+            ..voices()
+        };
+        let read = |journal: &Path, path: &Path| {
+            crate::bounded_owner_voice_sentences(journal, path, &voices, 65536)
+        };
+        fs::write(
+            &labels,
+            r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+        )
+        .unwrap();
+        let admitted = read(root.path(), resolved).unwrap();
+        assert_eq!(admitted.len(), 1);
+        assert_eq!(admitted[0].text, "Let us begin");
+        assert_eq!(
+            read(&root.path().canonicalize().unwrap(), &dir),
+            Some(admitted)
+        );
+        let evidence = |path| crate::derived_speech::SpeechInputs::segment(root.path(), path);
+        assert_eq!(evidence(&dir), evidence(resolved));
+        assert!(evidence(resolved).version().is_some());
+        assert!(!evidence(resolved).legacy_risk());
+        let outside = tempfile::tempdir().unwrap();
+        assert!(read(outside.path(), resolved).is_none());
+
+        fs::write(&labels, r#"{"labels":[{"sentence_id":1,"speaker":null,"candidate":"owner","confidence":"medium","attribution_policy":2,"method":"owner_centroid"}]}"#).unwrap();
+        assert!(read(root.path(), resolved).unwrap().is_empty());
+        fs::remove_file(labels).unwrap();
+        fs::remove_dir(dir.join("talents")).unwrap();
+        assert!(read(root.path(), resolved).unwrap().is_empty());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn only_equivalent_local_drive_spellings_share_a_segment() {
+        let journal = Path::new(r"C:\journal");
+        let relative = Path::new(r"chronicle\day\segment");
+        let canonical = Path::new(r"\\?\C:\journal\chronicle\day\segment");
+        assert_eq!(relative_segment_path(journal, canonical), Some(relative));
+        for outside in [
+            r"\\?\D:\journal\chronicle\day\segment",
+            r"\\?\C:\journal-other\chronicle\day\segment",
+            r"\\?\C:\journal\..\elsewhere",
+            r"\\.\C:\journal\chronicle\day\segment",
+            r"\\server\journal\chronicle\day\segment",
+            r"C:journal\chronicle\day\segment",
+        ] {
+            assert!(
+                relative_segment_path(journal, Path::new(outside)).is_none(),
+                "{outside}"
+            );
+        }
     }
 
     #[test]

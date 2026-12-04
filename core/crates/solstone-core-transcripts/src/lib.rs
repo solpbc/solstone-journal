@@ -2395,6 +2395,7 @@ pub fn bounded_owner_voice_sentences(
     voices: &VoiceNames,
     max_bytes: usize,
 ) -> Option<Vec<OwnerVoiceSentence>> {
+    who_spoke::relative_segment_path(journal, dir)?;
     let source = labelled_audio_source(dir)?;
     let name = format!("{source}.jsonl");
     let (text, rows) = who_spoke::load_who_spoke_snapshot(journal, dir, &source, max_bytes)?;
