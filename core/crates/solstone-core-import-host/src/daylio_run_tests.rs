@@ -19,7 +19,11 @@ fn test_journal() -> TempDir {
     fs::create_dir_all(root.join("config")).unwrap();
     fs::create_dir_all(root.join("imports")).unwrap();
     fs::create_dir_all(root.join("chronicle")).unwrap();
-    fs::write(root.join("config/journal.json"), r#"{"timezone":"UTC"}"#).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
     dir
 }
 
@@ -919,10 +923,11 @@ full_date,date,weekday,time,mood,activities,note_title,note
         &seams,
     );
     assert_ne!(stale_run.exit_code, 0);
-    assert!(
-        stale_run.stderr.contains("Review the import again")
-            || stale_run.stdout.contains("Review the import again")
+    let expected = solstone_core_window_catalog::text(
+        solstone_core_window_catalog::ENGLISH,
+        "journal.window.import.daylio.stale",
     );
+    assert!(stale_run.stderr.contains(&expected), "{}", stale_run.stderr);
 }
 
 #[test]
@@ -1904,10 +1909,10 @@ full_date,date,weekday,time,mood,activities,note_title,note
     // New windows exist
     let path_a_new = journal
         .path()
-        .join("chronicle/20260401/import.daylio/080000_300/note_transcript.md");
+        .join("chronicle/20260401/import.daylio/140000_300/note_transcript.md");
     let path_c_new = journal
         .path()
-        .join("chronicle/20260402/import.daylio/120000_300/note_transcript.md");
+        .join("chronicle/20260402/import.daylio/180000_300/note_transcript.md");
     assert!(path_a_new.is_file(), "new window for Note A must exist");
     assert!(path_c_new.is_file(), "new window for Note C must exist");
 
