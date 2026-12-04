@@ -31,6 +31,7 @@ mod listing;
 mod model;
 mod obsidian;
 mod obsidian_display;
+mod photos;
 mod read_routes;
 mod rejection_notice;
 mod router;

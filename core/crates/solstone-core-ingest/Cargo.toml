@@ -32,6 +32,7 @@ solstone-core-ingest-contract = { workspace = true }
 solstone-core-ingest-resolve = { workspace = true }
 solstone-core-journal-config.workspace = true
 solstone-core-journal-io = { workspace = true }
+solstone-core-photos-library.workspace = true
 solstone-core-segment = { workspace = true }
 solstone-core-sol-link = { workspace = true, features = ["host"] }
 solstone-core-time.workspace = true

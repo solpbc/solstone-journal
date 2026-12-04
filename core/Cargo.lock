@@ -6220,6 +6220,7 @@ dependencies = [
  "solstone-core-ingest-resolve",
  "solstone-core-journal-config",
  "solstone-core-journal-io",
+ "solstone-core-photos-library",
  "solstone-core-segment",
  "solstone-core-sol-link",
  "solstone-core-system",

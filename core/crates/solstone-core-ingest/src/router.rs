@@ -509,6 +509,8 @@ struct Envelope {
     screenshot: Option<crate::screenshots::CheckedScreenshot>,
     /// The checked folder activity and content parts of a folder upload.
     folder: Option<crate::folder::CheckedFolderUpload>,
+    /// The checked asset of a library photo upload.
+    photo: Option<crate::photos::CheckedPhoto>,
     /// How a calendar upload's answer names the files it did not write as
     /// sent.
     calendar: Option<crate::calendar::Receipt>,
@@ -655,6 +657,7 @@ fn parse_envelope_body(
             descriptor_extra: entry,
         });
     }
+    crate::photos::reserve_library_photo(&source, &files)?;
     for file in &files {
         if file.submitted.starts_with("browser_") && file.submitted.ends_with(".jsonl") {
             validate_browser_jsonl(&file.bytes)
@@ -666,6 +669,9 @@ fn parse_envelope_body(
     let screenshot =
         crate::screenshots::validate_screenshot_upload(&source, &day, &segment, &meta, &files)?;
     let folder = crate::folder::validate_folder_upload(&source, &day, &segment, &meta, &files)?;
+    // After every other source's reserved names, so a photos upload carrying
+    // one is refused with that source's own code.
+    let photo = crate::photos::validate_photos_upload(&source, &meta, &files)?;
     Ok(Envelope {
         day,
         segment,
@@ -675,6 +681,7 @@ fn parse_envelope_body(
         note_changes,
         screenshot,
         folder,
+        photo,
         calendar: None,
     })
 }
@@ -786,7 +793,7 @@ fn required_string(
 /// binding between the bind-time check and this call) surfaces as a `failed`
 /// outcome; it is self-healing the same way, since the content and its event
 /// are already durably written and idempotent by the time it can occur.
-fn write_envelope(state: &IngestState, cid: &str, envelope: Envelope) -> Response {
+fn write_envelope(state: &IngestState, cid: &str, mut envelope: Envelope) -> Response {
     let _restore_use = match solstone_core_journal_io::whole_journal_restore::begin_target_use(
         &state.journal_root,
     ) {
@@ -799,6 +806,15 @@ fn write_envelope(state: &IngestState, cid: &str, envelope: Envelope) -> Respons
             );
         }
     };
+    // A library photo takes no source lock: its receipt holds the photos
+    // holding lock across the whole receipt, which serializes every photo.
+    if let Some(photo) = envelope.photo.take() {
+        let jpeg = envelope
+            .files
+            .first()
+            .map_or(&[][..], |file| file.bytes.as_slice());
+        return crate::photos::write_photo(state, cid, &photo, jpeg);
+    }
     // Location uploads share the daily admission lock with place, accuracy,
     // removal, and publication writers. Other sources do not take it. It is
     // acquired before the source lock and is not taken again inside the write.
@@ -1805,7 +1821,7 @@ impl IngestCompletion {
         }
     }
 
-    fn with_source(mut self, source: Option<String>) -> Self {
+    pub(crate) fn with_source(mut self, source: Option<String>) -> Self {
         self.source = source;
         self
     }
@@ -1825,7 +1841,7 @@ fn refusal_with_activity(
     )
 }
 
-fn finish_ingest_completion(
+pub(crate) fn finish_ingest_completion(
     state: &IngestState,
     cid: &str,
     completion: IngestCompletion,
@@ -2196,6 +2212,7 @@ mod tests {
             note_changes: None,
             screenshot: None,
             folder: None,
+            photo: None,
             calendar: None,
         }
     }
