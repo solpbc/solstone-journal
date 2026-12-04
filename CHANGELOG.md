@@ -8,12 +8,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- you can bring the moods, activities and notes from your Daylio CSV into your journal at the times you recorded them. before you start, you can choose a date range and see how many days in your journal will change and about how many thoughts the import will take.
-- you can bring a Day One JSON export into your journal. choose a date range to see how many days the import will change and about how many thoughts it will take.
-- you can bring old posts from WordPress, Blogger, Tumblr, LiveJournal and Dreamwidth into your journal on their original blog dates. if your export includes comments, you can choose whether to bring them along. before you import, you can see how many days it covers and about how many thoughts it adds. each blog name on the import card opens a guide to getting your export.
-- bring Google Keep notes and checklists into your journal from a Takeout ZIP. see how many days your notes span and about how many thoughts they’ll take.
-
-- if thinking runs on your own endpoint, you can now set the sampling the journal sends it under `providers.local.sampling` in your journal's config: `top_p`, `top_k`, `min_p`, `presence_penalty` and `presence_context_size`. nothing changes until you set it, and the bundled model and confidential processing keep their own sampling. the provider docs list the values the bundled Qwen model uses, and the extra setting MLX servers may need.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
@@ -24,13 +18,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Granola, Plaud, and Garmin syncs now have their own pages under sources alongside email and photos, instead of living in a sync section under settings. visiting the old sync link in settings takes you to sources. sources also pins syncs that need attention, imports waiting for review, and uploads in progress at the top while any are active. paired devices now appear as cards showing only the sources each device has shared.
-- photos you import from Apple Journal exports now take their title from the entry they belong to instead of a temporary file name (photos from the new Day One import work the same way). when an entry has no title, your journal uses its opening line, or the source and date for an entry with no written text. when an entry has more than one photo, your journal numbers them. photos already in your journal keep their existing titles.
-- turning off and deleting your encrypted backup on the backup page now uses "delete" instead of "erase", and asks you to type `delete` to confirm. permanently erasing items from your journal's trash still uses "erase".
-- when a device or service supports it, your journal adds protection against future quantum computers when setting up an encrypted connection. older devices can still connect.
-- on the status page, the link beside days that need a hand or are still catching up now opens the work that's waiting, instead of that day in transcripts. a day whose processing keeps failing names the step that failed and links to that run in the thinking app. a day waiting for permission to process older work offers "prioritize day" and "allow older work" side by side, and work that retrying can't help is listed last. thanks @dvanduzer for the report (#434).
-- the imports and older history bar now tells you when work is waiting for a retry or a day's write-up and links to settings when you need to act.
-- "couldn't finish processing" on the status page now opens that day's runs in the thinking app.
-- when two or more set-aside items can be tried again, the status page offers to try them all again, after you confirm.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
 - the import page on android and iphone development journals no longer has a Plaud row.
@@ -38,18 +25,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
-- when a connected agent with access to every kind a topic can come from searched for transcripts, older topics made from photos, notes or screen text could appear in the results and counts. those older topics now appear only in searches without a kind filter, and search summaries report multi-kind and older unlabeled topics separately instead of folding them under a single kind or counting them as transcripts.
-- a person's saved voice no longer counts samples from lines your journal now names for someone else, you included. lines your journal hasn't named still count.
-- on the speakers page, the notice after you correct, confirm or assign a line no longer disappears when the list of recordings refreshes.
-- correcting a line in your own voice no longer says "nothing else would change" when nothing was checked. the number of other lines a correction would change no longer includes lines you named yourself, which it leaves as they are.
-- while your journal works through a single day's repair or catch-up, it no longer picks up new recordings arriving at the same time and processes them a second time.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
-- a photo from an Apple Journal, Apple Notes or Evernote export, or a PDF from an Evernote export, could show up in your journal under a temporary file name like `.tmpc0DNYw`. photos you import from Apple Notes exports, and photos and PDFs from Evernote exports, now keep the file name they had in the export, and Apple Journal photos take their title from the entry they belong to.
-- an experience your journal found just after midnight could take the id of the previous evening's experience without joining it. it now joins the evening before only when it includes that evening's activities, and otherwise stays its own experience on its own day.
-- when `solstone journal experiences detect` stops on a thinking error, the error now says whether it stopped on one facet, and which one, or on the step that compares facets.
-- when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
-- home's needs-a-hand notice no longer shows an internal code.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.
@@ -87,6 +64,41 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
+
+## [2.0.100] - 2026-12-04
+
+### Added
+
+- you can bring the moods, activities and notes from your Daylio CSV into your journal at the times you recorded them. before you start, you can choose a date range and see how many days in your journal will change and about how many thoughts the import will take.
+- you can bring a Day One JSON export into your journal. choose a date range to see how many days the import will change and about how many thoughts it will take.
+- you can bring old posts from WordPress, Blogger, Tumblr, LiveJournal and Dreamwidth into your journal on their original blog dates. if your export includes comments, you can choose whether to bring them along. before you import, you can see how many days in your journal will change and about how many thoughts the import will take. each blog name on the import card opens a guide to getting your export.
+- you can bring your Google Keep notes and checklists, with their attachments, into your journal from a Google Takeout ZIP. before you import, you can see how many days in your journal will change and about how many thoughts the import will take.
+- if thinking runs on your own endpoint, you can now set the sampling the journal sends it under `providers.local.sampling` in your journal's config: `top_p`, `top_k`, `min_p`, `presence_penalty` and `presence_context_size`. nothing changes until you set it, and the bundled model and confidential processing keep their own sampling. the provider docs list the values the bundled Qwen model uses, and the extra setting MLX servers may need.
+
+### Changed
+
+- photos you import from Apple Journal exports now take their title from the entry they belong to instead of a temporary file name (photos from the new Day One import work the same way). when an entry has no title, your journal uses its opening line, or the source and date for an entry with no written text. when an entry has more than one photo, your journal numbers them. photos already in your journal keep their existing titles.
+- turning off and deleting your encrypted backup on the backup page now uses "delete" instead of "erase", and asks you to type `delete` to confirm. permanently erasing items from your journal's trash still uses "erase".
+- when a device or service supports it, your journal adds protection against future quantum computers when setting up an encrypted connection. older devices can still connect.
+- on the status page, the link beside days that need a hand or are still catching up now opens the work that's waiting, instead of that day in transcripts. a day whose processing keeps failing names the step that failed and links to that run in the thinking app. a day waiting for permission to process older work offers "prioritize day" and "allow older work" side by side, and work that retrying can't help is listed last. thanks @dvanduzer for the report (#434).
+- under imports and older history on the status page, your journal now says what that work is waiting for, such as a retry, a day's write-up or off-hours, and links to thinking or your email source when you need to act.
+- "couldn't finish processing" on the status page now opens that day's runs in the thinking app.
+- when two or more set-aside items can be tried again, the status page offers to try them all again, after you confirm.
+
+### Fixed
+
+- when a connected agent searched for transcripts, older topics made from photos, notes or screen text could appear in the results and counts if the agent could see every kind. those older topics now appear only in searches without a kind filter, and search summaries report multi-kind and older unlabeled topics separately instead of folding them under a single kind or counting them as transcripts.
+- a person's saved voice no longer counts samples from lines your journal now names for someone else, you included. lines your journal hasn't named still count.
+- on the speakers page, the notice after you correct, confirm or assign a line no longer disappears when the list of recordings refreshes.
+- correcting a line in your own voice no longer says "nothing else would change" when nothing was checked. the number of other lines a correction would change no longer includes lines you named yourself, which it leaves as they are.
+- while your journal works through a single day's repair or catch-up, it no longer picks up new recordings arriving at the same time and processes them a second time.
+- a photo from an Apple Journal, Apple Notes or Evernote export, or a PDF from an Evernote export, could show up in your journal under a temporary file name like `.tmpc0DNYw`. photos you import from Apple Notes exports, and photos and PDFs from Evernote exports, now keep the file name they had in the export.
+- an experience your journal found just after midnight could be marked as continuing the previous evening's experience without joining it. it now joins the evening before only when it includes that evening's activities, and otherwise stays its own experience on its own day.
+- when `solstone journal experiences detect` stops on a thinking error, the error now says whether it stopped on one facet, and which one, or on the step that compares facets.
+- when your journal regroups a day and finds no experiences, it now removes the experiences it made there earlier that you haven't edited, hidden or shared, as it already did when it found some. a day your journal already regrouped and left with one long experience keeps that experience until you run `solstone journal experiences detect --day YYYYMMDD` for that day.
+- home's needs-a-hand notice no longer shows an internal code.
+- in a browser, the dashboard lock card now shows your journal's mark instead of two images that didn't load, and settings → dashboard lock now says "PIN is on." to match "PIN is off."
+- catching up on an older day with hundreds of photos from your Photos library no longer holds up thinking on newer recordings or stops before finishing the day.
 
 ## [2.0.99] - 2026-12-03
 
