@@ -2121,6 +2121,100 @@ fn optional_faces_fail_open_without_changing_screen_rows() {
     }
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn meeting_response(request: &GenerateRequest) -> SessionCompletion {
+    match request.context.as_str() {
+        "observe.describe.frame" => generated(request, category("meeting", "none", false)),
+        "observe.describe.meeting" => generated(
+            request,
+            json!({"participants":[{"name":"Synthetic Person","video":true,"box_2d":[0,0,1000,1000]}]})
+                .to_string(),
+        ),
+        _ => default_response(request),
+    }
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn describe_with_faces(
+    test: &TestRun,
+    plan: fn(&GenerateRequest) -> SessionCompletion,
+) -> Result<(), RunError> {
+    super::run_prepared(
+        test.options(true, Vec::new()),
+        &ScriptedFactory::new(plan),
+        &super::SpawnScreenDetector,
+        &mut LiteralOcr,
+        &|| false,
+        None,
+        super::DecodeStart::Ready(decoded(&[1, 2])),
+    )
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn hold_face_model(test: &TestRun) -> solstone_core_journal_io::FileLock {
+    solstone_core_journal_io::hold_lock(
+        test.journal.join("health").join("face-inference"),
+        solstone_core_journal_io::LockOptions {
+            timeout: Duration::ZERO,
+            ..Default::default()
+        },
+    )
+    .expect("hold the face model as backfill would")
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[test]
+fn live_describe_claims_the_face_model_when_a_meeting_frame_opens_it() {
+    let test = TestRun::new("faces-claim");
+    let (result, probe) = crate::faces::tests::with_probing_models(&test.journal, || {
+        describe_with_faces(&test, meeting_response)
+    });
+    result.unwrap();
+    assert!(artifact_body(&test.artifact()).contains("Synthetic Person"));
+    assert_eq!((probe.opened, probe.closed), (1, 1));
+    assert!(
+        probe.model_held_at_open,
+        "lease taken before the models open"
+    );
+    assert!(probe.live_held_at_open);
+    assert!(probe.backfill_refused_in_frame);
+    assert!(
+        probe.live_held_at_close,
+        "sessions close before the lease is released"
+    );
+    assert!(crate::faces::sidecar_path(&test.video).is_file());
+    assert!(solstone_core_segment::face_backfill::backfill_lease(&test.journal).is_ok());
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[test]
+fn describe_without_meetings_publishes_faces_while_backfill_holds_the_model() {
+    let test = TestRun::new("faces-no-meeting");
+    let held = hold_face_model(&test);
+    describe_with_faces(&test, default_response).unwrap();
+    drop(held);
+    let manifest = fs::read_to_string(crate::faces::sidecar_path(&test.video))
+        .expect("an empty face manifest is published");
+    assert_eq!(manifest.lines().count(), 1, "header only: no meeting faces");
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[test]
+fn meeting_describe_publishes_its_screen_without_faces_while_the_model_stays_busy() {
+    use crate::faces::tests::warnings;
+    let test = TestRun::new("faces-busy");
+    let held = hold_face_model(&test);
+    let (result, logged) = warnings(|| describe_with_faces(&test, meeting_response));
+    drop(held);
+    result.unwrap();
+    assert!(artifact_body(&test.artifact()).contains("Synthetic Person"));
+    assert!(!crate::faces::sidecar_path(&test.video).exists());
+    assert!(
+        logged.iter().any(|line| line.ends_with("model_lease")),
+        "{logged:?}"
+    );
+}
+
 /// Moves `test` to a segment of one stream on one day, recording the same screen.
 fn carry_segment(test: &mut TestRun, segment: &str) {
     let dir = test

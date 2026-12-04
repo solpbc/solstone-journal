@@ -101,16 +101,9 @@ impl std::fmt::Display for FaceError {
 pub(crate) struct Enrichment(Option<FacePass>);
 impl Enrichment {
     pub(crate) fn new(journal: &Path, video: &Path) -> Result<Self, crate::pipeline::RunError> {
-        let pass = if best_effort(enabled(journal).map_err(|e| FaceError::at("config", e)))?
-            .unwrap_or(false)
-        {
-            best_effort(
-                FacePass::try_new(journal, video).map_err(|e| FaceError::at("model_lease", e)),
-            )?
-        } else {
-            None
-        };
-        Ok(Self(pass))
+        let on =
+            best_effort(enabled(journal).map_err(|e| FaceError::at("config", e)))?.unwrap_or(false);
+        Ok(Self(on.then(|| FacePass::live(journal, video))))
     }
 
     pub(crate) fn apply(
@@ -340,6 +333,15 @@ fn open_models() -> PassResult<Box<dyn Inference>> {
     Ok(Box::new(FaceModels::open()?))
 }
 
+/// Permission to load a model pair: held from the start, or claimed as live
+/// work at the moment the pass first opens its models.
+enum ModelPermission {
+    OnOpen(PathBuf),
+    Held {
+        _lease: solstone_core_segment::face_backfill::ModelLease,
+    },
+}
+
 pub struct FacePass {
     models: Option<Box<dyn Inference>>,
     rows: Vec<FaceRow>,
@@ -349,17 +351,20 @@ pub struct FacePass {
     pub stats: PassStats,
     // Fields drop in declaration order: sessions must be gone before a new
     // producer can acquire permission to load its own model pair.
-    _model_lease: solstone_core_segment::face_backfill::ModelLease,
+    model_permission: ModelPermission,
 }
 impl FacePass {
-    pub fn try_new(journal: &Path, video: &Path) -> PassResult<Self> {
-        let lease =
-            solstone_core_segment::face_backfill::live_lease(journal).map_err(|e| e.to_string())?;
-        Ok(Self::new(video, lease))
+    /// A live pass claims the model only when its first meeting frame opens
+    /// it, so a recording without meetings never bars face backfill.
+    pub fn live(journal: &Path, video: &Path) -> Self {
+        Self::with_permission(video, ModelPermission::OnOpen(journal.to_owned()))
     }
     fn new(video: &Path, lease: solstone_core_segment::face_backfill::ModelLease) -> Self {
+        Self::with_permission(video, ModelPermission::Held { _lease: lease })
+    }
+    fn with_permission(video: &Path, model_permission: ModelPermission) -> Self {
         Self {
-            _model_lease: lease,
+            model_permission,
             models: None,
             rows: Vec::new(),
             embeddings: Vec::new(),
@@ -399,6 +404,11 @@ impl FacePass {
             .map_err(|e| FaceError::at("image_decode", e))?
             .to_rgb8();
         if self.models.is_none() {
+            if let ModelPermission::OnOpen(journal) = &self.model_permission {
+                let lease = solstone_core_segment::face_backfill::live_lease(journal)
+                    .map_err(|e| FaceError::at("model_lease", e))?;
+                self.model_permission = ModelPermission::Held { _lease: lease };
+            }
             self.models = Some(open_models().map_err(|e| FaceError::at("model_open", e))?);
         }
         let models = self.models.as_mut().expect("initialized");
@@ -738,7 +748,7 @@ fn run_segment_with_ocr_classified(
         .find(|s| s.source_name == video.file_name().unwrap_or_default().to_string_lossy());
     let mut pass = match lease {
         Some(lease) => FacePass::new(video, lease),
-        None => FacePass::try_new(journal, video)?,
+        None => FacePass::live(journal, video),
     };
     if !wanted.is_empty() {
         let config = crate::WinnowConfig {
@@ -1068,6 +1078,98 @@ pub(crate) mod tests {
         let _reset = Reset;
         work()
     }
+    /// Lock state observed by [`with_probing_models`] while a pass runs.
+    #[cfg(feature = "full-tests")]
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub(crate) struct ModelProbe {
+        /// `face-inference` had a holder when the pass opened its models.
+        pub(crate) model_held_at_open: bool,
+        /// `face-live` had a holder when the pass opened its models.
+        pub(crate) live_held_at_open: bool,
+        /// Backfill was refused while a frame was being read.
+        pub(crate) backfill_refused_in_frame: bool,
+        /// `face-live` still had a holder when the model sessions closed.
+        pub(crate) live_held_at_close: bool,
+        pub(crate) opened: usize,
+        pub(crate) closed: usize,
+    }
+    #[cfg(feature = "full-tests")]
+    thread_local! {
+        static PROBE_JOURNAL: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+        static PROBE: std::cell::Cell<ModelProbe> = std::cell::Cell::new(ModelProbe::default());
+    }
+    #[cfg(feature = "full-tests")]
+    fn health_lock_held(journal: &Path, name: &str) -> bool {
+        solstone_core_journal_io::lock_is_held_by_any(journal.join("health").join(name)).unwrap()
+    }
+    #[cfg(feature = "full-tests")]
+    fn probe(update: impl FnOnce(&mut ModelProbe)) {
+        PROBE.with(|cell| {
+            let mut value = cell.get();
+            update(&mut value);
+            cell.set(value);
+        });
+    }
+    /// Runs `work` with synthetic models that record the model locks seen at
+    /// open, during each frame, and when the sessions close.
+    #[cfg(feature = "full-tests")]
+    pub(crate) fn with_probing_models<T>(
+        journal: &Path,
+        work: impl FnOnce() -> T,
+    ) -> (T, ModelProbe) {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                MODEL_FACTORY.with(|f| f.replace(None));
+                PROBE_JOURNAL.with(|j| j.replace(None));
+            }
+        }
+        struct ProbingModels(PathBuf);
+        impl Inference for ProbingModels {
+            fn detect(&mut self, image: &RgbImage) -> PassResult<Vec<FaceDetection>> {
+                let refused =
+                    solstone_core_segment::face_backfill::backfill_lease(&self.0).is_err();
+                probe(|p| p.backfill_refused_in_frame |= refused);
+                SyntheticModels.detect(image)
+            }
+            fn embed(
+                &mut self,
+                image: &RgbImage,
+                face: &FaceDetection,
+            ) -> PassResult<([f32; 128], f32)> {
+                SyntheticModels.embed(image, face)
+            }
+        }
+        impl Drop for ProbingModels {
+            fn drop(&mut self) {
+                let live = health_lock_held(&self.0, "face-live");
+                probe(|p| {
+                    p.live_held_at_close = live;
+                    p.closed += 1;
+                });
+            }
+        }
+        fn probing() -> PassResult<Box<dyn Inference>> {
+            let journal = PROBE_JOURNAL
+                .with(|j| j.borrow().clone())
+                .expect("probe journal");
+            let model = health_lock_held(&journal, "face-inference");
+            let live = health_lock_held(&journal, "face-live");
+            probe(|p| {
+                p.model_held_at_open = model;
+                p.live_held_at_open = live;
+                p.opened += 1;
+            });
+            Ok(Box::new(ProbingModels(journal)))
+        }
+        PROBE.with(|cell| cell.set(ModelProbe::default()));
+        PROBE_JOURNAL.with(|j| j.replace(Some(journal.to_owned())));
+        MODEL_FACTORY.with(|f| f.replace(Some(probing)));
+        let reset = Reset;
+        let result = work();
+        drop(reset);
+        (result, PROBE.with(|cell| cell.get()))
+    }
     #[cfg(feature = "full-tests")]
     struct SyntheticModels;
     #[cfg(feature = "full-tests")]
@@ -1131,7 +1233,7 @@ pub(crate) mod tests {
         let segment = root.path().join("segment");
         fs::create_dir(&segment).unwrap();
         let raw = segment.join("screen.webm");
-        let mut pass = Enrichment(Some(FacePass::try_new(root.path(), &raw).unwrap()));
+        let mut pass = Enrichment(Some(FacePass::live(root.path(), &raw)));
         assert!(matches!(
             pass.apply(|_| Err(crate::pipeline::RunError::Cancelled.into())),
             Err(crate::pipeline::RunError::Cancelled)
@@ -1158,7 +1260,7 @@ pub(crate) mod tests {
         let input = InputObservation::capture_checked(&claims, &raw, &|| false).unwrap();
         let commit = input.commit_checked(&claims, &|| false).unwrap();
         let make_pass = |value, bytes: Vec<u8>| {
-            let mut pass = FacePass::try_new(root.path(), &raw).unwrap();
+            let mut pass = FacePass::live(root.path(), &raw);
             pass.embeddings.push([value; 128]);
             let name = crop_reference(&pass.prefix, 1, 0, &bytes);
             pass.crops.push((name, bytes));
@@ -1397,6 +1499,89 @@ pub(crate) mod tests {
             }),
             crate::decode::PullFailureKind::Transient
         );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn backfill_pass_holds_the_model_from_before_its_first_frame() {
+        struct NoText;
+        impl crate::OcrWorker for NoText {
+            fn recognize(&mut self, _: &[u8]) -> Result<Vec<RawOccurrence>, crate::OcrFailure> {
+                Ok(Vec::new())
+            }
+        }
+        impl OcrWorkerFactory for NoText {
+            fn recipe_id(&mut self) -> String {
+                "empty-test-ocr".into()
+            }
+            fn create(&mut self) -> Result<Option<Box<dyn crate::OcrWorker>>, crate::OcrFailure> {
+                Ok(Some(Box::new(NoText)))
+            }
+        }
+        let video = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/describe_corpus/scene_cuts_vp8_screen.webm");
+        let config = crate::WinnowConfig {
+            dhash_threshold: 0,
+            scene_cut_threshold: 0,
+            min_stride_seconds: 0.,
+            start_reference: None,
+        };
+        let mut pull = crate::decode::FramePull::open(&video, config, true).unwrap();
+        pull.select_native_frames((1..=100).collect());
+        let crate::decode::PullNext::Frame(frame) = pull.next(&|| false) else {
+            panic!("fixture has a first native frame");
+        };
+        drop(pull);
+        let journal = tempfile::tempdir().unwrap();
+        let raw = journal.path().join("screen.webm");
+        fs::copy(&video, &raw).unwrap();
+        let screen = raw.with_extension("jsonl");
+        fs::write(
+            &screen,
+            format!(
+                "{}\n{}\n",
+                json!({"raw": "screen.webm"}),
+                json!({
+                    "frame_id": frame.frame_id,
+                    "timestamp": frame.timestamp,
+                    "content": {"meeting": {"participants": [{
+                        "name": "synthetic", "box_2d": [0, 0, 1000, 1000]
+                    }]}},
+                })
+            ),
+        )
+        .unwrap();
+        let lease = solstone_core_segment::face_backfill::backfill_lease(journal.path()).unwrap();
+        let held_before_frames = std::cell::Cell::new(None);
+        let (result, probe) = with_probing_models(journal.path(), || {
+            run_segment_with_ocr_classified(
+                journal.path(),
+                &raw,
+                &screen,
+                &mut NoText,
+                &|| {
+                    if held_before_frames.get().is_none() {
+                        held_before_frames
+                            .set(Some(health_lock_held(journal.path(), "face-inference")));
+                    }
+                    false
+                },
+                solstone_core_journal_io::LockOptions {
+                    timeout: std::time::Duration::ZERO,
+                    ..Default::default()
+                },
+                Some(lease),
+            )
+        });
+        assert_eq!(result.unwrap().frames, 1);
+        assert_eq!(held_before_frames.get(), Some(true));
+        assert_eq!((probe.opened, probe.closed), (1, 1));
+        assert!(probe.model_held_at_open);
+        // History never announces live intent; it only holds the model.
+        assert!(!probe.live_held_at_open);
+        assert!(probe.backfill_refused_in_frame);
+        assert!(!health_lock_held(journal.path(), "face-inference"));
+        assert!(solstone_core_segment::face_backfill::backfill_lease(journal.path()).is_ok());
     }
 
     #[cfg(feature = "full-tests")]
