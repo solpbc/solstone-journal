@@ -476,6 +476,121 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
     }
     let connection = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|error| unavailable(path.clone(), error))?;
+    // Only read projections of the affected edge families. A temporary view
+    // leaves the index on disk untouched, including before its first upgrade.
+    let has_inputs: bool = connection.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='speaker_edge_inputs' AND type='table')", [], |r| r.get(0)).map_err(|e| unavailable(path.clone(),e))?;
+    let has_files: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='edge_files' AND type='table')",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(|e| unavailable(path.clone(), e))?;
+    let cached =
+        std::cell::RefCell::new(std::collections::BTreeMap::<String, Option<String>>::new());
+    let root = journal.to_owned();
+    connection
+        .create_scalar_function(
+            "solstone_edge_inputs",
+            1,
+            rusqlite::functions::FunctionFlags::SQLITE_UTF8,
+            move |ctx| {
+                let rel = ctx.get_raw(0).as_str()?;
+                let mut cached = cached.borrow_mut();
+                if cached.len() >= 128 && !cached.contains_key(rel) {
+                    cached.clear();
+                }
+                Ok(cached
+                    .entry(rel.to_owned())
+                    .or_insert_with(|| {
+                        solstone_core_indexer::activity_speech::edge_inputs(&root, rel)
+                    })
+                    .clone())
+            },
+        )
+        .map_err(|e| unavailable(path.clone(), e))?;
+    // A legacy/moved source may still prove some of its rows. Re-extract only
+    // the queried file on that slow path, and keep independently grounded rows.
+    use solstone_core_indexer::edges::{EdgeValue, candidates::EdgeResolver, extract_file_edges};
+    let root = journal.to_owned();
+    let resolver = std::cell::RefCell::new(EdgeResolver::new(journal));
+    let last = std::cell::RefCell::new(None::<(String, std::collections::BTreeSet<String>)>);
+    connection
+        .create_scalar_function(
+            "solstone_current_edge",
+            2,
+            rusqlite::functions::FunctionFlags::SQLITE_UTF8,
+            move |ctx| {
+                let rel = ctx.get_raw(0).as_str()?;
+                let row = ctx.get_raw(1).as_str()?;
+                if !Path::new(rel)
+                    .components()
+                    .all(|c| matches!(c, std::path::Component::Normal(_)))
+                {
+                    return Ok(false);
+                }
+                let mut held = last.borrow_mut();
+                if !held.as_ref().is_some_and(|(path, _)| path == rel) {
+                    let source_path = if rel.starts_with("facets/") {
+                        root.join(rel)
+                    } else {
+                        root.join("chronicle").join(rel)
+                    };
+                    let mut resolver = resolver.borrow_mut();
+                    resolver.begin_file();
+                    let field = |v: EdgeValue| match v {
+                        EdgeValue::Null => serde_json::Value::Null,
+                        EdgeValue::Text(v) => v.into(),
+                        EdgeValue::Int(v) => v.into(),
+                        EdgeValue::Float(v) => v.into(),
+                    };
+                    let rows = extract_file_edges(&root, rel, &source_path, &mut resolver)
+                        .ok()
+                        .into_iter()
+                        .flat_map(|file| file.rows)
+                        .map(|r| {
+                            serde_json::json!([
+                                r.src,
+                                r.dst,
+                                r.kind,
+                                r.directed,
+                                field(r.src_name),
+                                field(r.dst_name),
+                                r.day,
+                                r.facet,
+                                r.source,
+                                r.path,
+                                r.anchor,
+                                field(r.label),
+                                field(r.ts),
+                                r.weight
+                            ])
+                            .to_string()
+                        })
+                        .collect();
+                    *held = Some((rel.to_owned(), rows));
+                }
+                Ok(held.as_ref().is_some_and(|(_, rows)| rows.contains(row)))
+            },
+        )
+        .map_err(|e| unavailable(path.clone(), e))?;
+    let current = "solstone_current_edge(e.path,json_array(e.src,e.dst,e.kind,e.directed,e.src_name,e.dst_name,e.day,e.facet,e.source,e.path,e.anchor,e.label,e.ts,e.weight))";
+    let before_upgrade = if has_files {
+        "(NOT EXISTS (SELECT 1 FROM main.edge_files WHERE path='edges:speaker-tiers') OR EXISTS (SELECT 1 FROM main.edge_files f WHERE f.path=e.path AND f.mtime<=0)) AND EXISTS (SELECT 1 FROM main.edge_files f WHERE f.path >= e.day||'/' AND f.path < e.day||'0' AND f.path LIKE '%/talents/speaker_labels.json')"
+    } else {
+        "1"
+    };
+    let gated = format!(
+        "CASE WHEN e.path GLOB '*/talents/speaker_labels.json' OR (e.source IN ('relation','participation') AND ({before_upgrade})) THEN {current} ELSE 1 END"
+    );
+    let predicate = if has_inputs {
+        format!(
+            "CASE WHEN e.path NOT GLOB '*/talents/speaker_labels.json' AND e.source NOT IN ('relation','participation') THEN 1 WHEN EXISTS (SELECT 1 FROM main.speaker_edge_inputs i WHERE i.path=e.path) THEN (CASE WHEN (SELECT i.version=solstone_edge_inputs(e.path) FROM main.speaker_edge_inputs i WHERE i.path=e.path) THEN 1 ELSE {current} END) ELSE {gated} END"
+        )
+    } else {
+        gated
+    };
+    connection.execute_batch(&format!("CREATE TEMP VIEW edges AS SELECT e.rowid AS rowid, e.* FROM main.edges e WHERE {predicate}")).map_err(|e| unavailable(path.clone(),e))?;
     connection
         .execute_batch("PRAGMA query_only=ON;")
         .map_err(|error| unavailable(path.clone(), error))?;

@@ -217,7 +217,52 @@ async fn get(app: axum::Router, path: &str) -> (StatusCode, Value) {
 }
 
 fn request() -> Value {
-    json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1})
+    json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1,"teach_voice":true})
+}
+
+#[tokio::test]
+async fn reviewing_a_candidate_changes_one_line_without_training_or_reprocessing() {
+    let journal = Journal::new();
+    journal.entity("ada", false);
+    journal.entity("bea", false);
+    let row = json!({"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium"});
+    journal.segment(json!({"labels":[row]}));
+    let dir = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join(SEGMENT);
+    let labels = dir.join("talents/speaker_labels.json");
+    let before = fs::read(&labels).unwrap();
+    let fingerprint = solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(
+        json!({"start":"00:00:01","text":"test"})
+            .as_object()
+            .unwrap(),
+    );
+    let revision = solstone_core_speaker_id::attribution::review_revision(
+        row.as_object().unwrap(),
+        SOURCE,
+        &fingerprint,
+    );
+    let mut body = request();
+    body.as_object_mut().unwrap().remove("teach_voice");
+    body["expected_candidate"] = json!("ada");
+    body["expected_revision"] = json!("stale");
+    let endpoint = "/app/speakers/api/confirm-attribution";
+    let (status, stale) = call(router(journal.0.clone()), endpoint, body.clone()).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(stale["error"], "that speaker suggestion is out of date.");
+    body["expected_revision"] = json!(revision);
+    let (status, response) = call(router(journal.0.clone()), endpoint, body.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{response}");
+    assert_eq!(fs::read(&labels).unwrap(), before);
+    assert!(!dir.join("talents/speaker_corrections.json").exists());
+    assert!(solstone_core_entity::load_entity_voiceprints_file(&journal.0, "ada").is_none());
+    let (status, _) = call(router(journal.0.clone()), endpoint, body).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let who = solstone_core_transcripts::load_who_spoke(&dir, Some(SOURCE), None);
+    assert_eq!(who.owner_set[&1].speaker.as_deref(), Some("ada"));
 }
 
 #[tokio::test]

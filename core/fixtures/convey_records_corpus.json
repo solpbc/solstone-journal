@@ -4332,16 +4332,6 @@
                   "start": "13:30:01"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "high",
-                  "confidence_state": "high",
-                  "entity_id": "owner",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Owner",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "13:30:01",
                 "timestamp": 1785504601000,
@@ -4357,16 +4347,6 @@
                   "start": "13:30:03"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "medium",
-                  "confidence_state": "medium",
-                  "entity_id": "other",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Other",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "13:30:03",
                 "timestamp": 1785504603000,
@@ -4976,16 +4956,6 @@
                   "start": "00:00:01"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "high",
-                  "confidence_state": "high",
-                  "entity_id": "owner",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Owner",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:01",
                 "timestamp": 1000,
@@ -5001,16 +4971,6 @@
                   "start": "00:00:03"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "medium",
-                  "confidence_state": "medium",
-                  "entity_id": "other",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Other",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:03",
                 "timestamp": 3000,
@@ -5128,16 +5088,6 @@
                   "start": "00:00:01"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "high",
-                  "confidence_state": "high",
-                  "entity_id": "owner",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Owner",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:01",
                 "timestamp": 1000,
@@ -5153,16 +5103,6 @@
                   "start": "00:00:03"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "medium",
-                  "confidence_state": "medium",
-                  "entity_id": "other",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Other",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:03",
                 "timestamp": 3000,
@@ -5271,25 +5211,15 @@
             "capture_zone": null,
             "chunks": [
               {
-                "has_embedding": true,
+                "has_embedding": false,
                 "markdown": "First.",
-                "sentence_id": 1,
+                "sentence_id": null,
                 "source_ref": {
                   "source": null,
                   "speaker": null,
                   "start": "00:00:01"
                 },
-                "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "high",
-                  "confidence_state": "high",
-                  "entity_id": "owner",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Owner",
-                  "owner_margin_declined": false
-                },
+                "speaker_actionable": false,
                 "speaker_source": "mic_audio",
                 "time": "00:00:01",
                 "timestamp": 1000,
@@ -5305,16 +5235,6 @@
                   "start": "00:00:03"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "medium",
-                  "confidence_state": "medium",
-                  "entity_id": "other",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Other",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:03",
                 "timestamp": 3000,
@@ -5432,16 +5352,6 @@
                   "start": "00:00:01"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "high",
-                  "confidence_state": "high",
-                  "entity_id": "owner",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Owner",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:01",
                 "timestamp": 1000,
@@ -5457,16 +5367,6 @@
                   "start": "00:00:03"
                 },
                 "speaker_actionable": true,
-                "speaker_label": {
-                  "acoustic_margin_declined": false,
-                  "confidence": "medium",
-                  "confidence_state": "medium",
-                  "entity_id": "other",
-                  "is_owner": false,
-                  "method": "seed",
-                  "name": "Corpus Other",
-                  "owner_margin_declined": false
-                },
                 "speaker_source": "mic_audio",
                 "time": "00:00:03",
                 "timestamp": 3000,

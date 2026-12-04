@@ -288,6 +288,8 @@ fn count_segment_labels(path: &Path, entity_id: &str, counts: &mut EntityReferen
         {
             if label.get("speaker").and_then(Value::as_str) == Some(entity_id) {
                 counts.segment_label += 1;
+            } else if label.get("candidate").and_then(Value::as_str) == Some(entity_id) {
+                counts.speaker_candidate += 1;
             }
         }
     }

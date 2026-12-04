@@ -893,7 +893,7 @@ fn scan_journal_pass(
             && db_stamps
                 .get(rel.as_str())
                 .is_some_and(|stamp| stamp.matches(*mtime, *size))
-            && activity_source_current(&conn, rel, path, &hides.decide(journal, rel))?
+            && activity_source_current(&conn, journal, rel, path, &hides.decide(journal, rel))?
         {
             continue;
         }
@@ -1874,6 +1874,10 @@ fn reconcile_edges_handing_off(
     let files = discover_edge_files(journal)?;
 
     let db_mtimes = edge_file_mtimes(conn)?;
+    let inputs = conn
+        .prepare("SELECT path,version FROM speaker_edge_inputs")?
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+        .collect::<Result<std::collections::HashMap<_, _>, _>>()?;
     let mut to_index = Vec::new();
     let mut unreadable = Vec::new();
     for (rel, path) in &files {
@@ -1891,7 +1895,14 @@ fn reconcile_edges_handing_off(
         };
         // A stale file waits for the bounded refresh below; its bytes are unchanged.
         match db_mtimes.get(rel) {
-            Some(&stored) if stored == mtime || stored == STALE_EDGE_MTIME => {}
+            Some(&stored)
+                if stored == STALE_EDGE_MTIME
+                    || (stored == mtime
+                        && inputs.get(rel).is_none_or(|before| {
+                            solstone_core_indexer::activity_speech::edge_inputs(journal, rel)
+                                .as_ref()
+                                == Some(before)
+                        })) => {}
             _ => to_index.push((rel.clone(), path.clone(), mtime)),
         }
     }
@@ -2370,8 +2381,17 @@ pub(crate) fn replace_edge_file_edges(
     mtime: i64,
     resolver: &mut EdgeResolver,
 ) -> Result<EdgeProcessResult, StoreError> {
+    let generation = solstone_core_indexer::activity_speech::edge_inputs(journal, rel);
     let result = process_edge_file(conn, journal, rel, path, resolver)?;
     if !result.failed {
+        if let Some(version) = generation {
+            conn.execute(
+                "REPLACE INTO speaker_edge_inputs(path,version) VALUES (?,?)",
+                params![rel, version],
+            )?;
+        } else {
+            conn.execute("DELETE FROM speaker_edge_inputs WHERE path=?", [rel])?;
+        }
         replace_edge_file_mtime(conn, rel, mtime)?;
     }
     Ok(result)
@@ -2536,6 +2556,7 @@ fn edge_file_mtimes(conn: &Connection) -> Result<BTreeMap<String, i64>, StoreErr
 pub(crate) fn delete_edges_for_path(conn: &Connection, path: &str) -> Result<usize, StoreError> {
     let deleted = conn.execute("DELETE FROM edges WHERE path=?", [path])?;
     conn.execute("DELETE FROM edge_lookups WHERE path=?", [path])?;
+    conn.execute("DELETE FROM speaker_edge_inputs WHERE path=?", [path])?;
     if path != EDGES_SCHEMA_PATH {
         conn.execute("DELETE FROM edge_files WHERE path=?", [path])?;
     }
@@ -3181,7 +3202,7 @@ fn ensure_file_current(
         && stored_stamp.is_some_and(|stamp| stamp.matches(mtime, observed_size))
         && activity_membership_current(conn, rel)?
         && (family != Family::Activity
-            || activity_source_current(conn, rel, path, &hides.decide(journal, rel))?)
+            || activity_source_current(conn, journal, rel, path, &hides.decide(journal, rel))?)
         && (family != Family::AgentMemory
             || (memory_original.is_some() && memory_original_exists(conn, rel)?))
         && (family != Family::ScreenText || screen_text_file_current(conn, journal, rel)?)
@@ -3309,7 +3330,10 @@ fn index_file(
         })?
     };
     let activity_digest = (family == Family::Activity).then(|| digest_bytes(text.as_bytes()));
-    let produced = produce_chunks(family, rel, &text);
+    let projected = (family == Family::Activity)
+        .then(|| solstone_core_indexer::activity_speech::projected_activity(journal, rel, &text))
+        .flatten();
+    let produced = produce_chunks(family, rel, projected.as_deref().unwrap_or(&text));
     let metadata = extract_path_metadata(rel);
     let facet = metadata.facet.to_lowercase();
     let agent = produced
@@ -6423,9 +6447,10 @@ mod tests {
             ]
         );
         let conn = Connection::open(db_path(&root)).expect("open db after light scan");
-        // Retained edge rows keep the build out of Complete, as chunk rows do.
+        // A pre-tier voice edge cannot be served while its source is missing.
+        // Its tracked source still keeps the light build out of Complete.
         assert_eq!(read_index_build_state(&conn).expect("read state"), None);
-        assert_eq!(count(&conn, "SELECT count(*) FROM edges"), 1);
+        assert_eq!(count(&conn, "SELECT count(*) FROM edges"), 0);
         assert_eq!(
             count(
                 &conn,
@@ -7258,6 +7283,7 @@ mod tests {
                 "edges:__schema__".to_string(),
                 "edges:calendar-people".to_string(),
                 "edges:retired-plans".to_string(),
+                "edges:speaker-tiers".to_string(),
                 "facets/work/entities/123.jsonl".to_string(),
                 "facets/work/entities/20260304.jsonl".to_string(),
                 "facets/work/entities/99999999.jsonl".to_string(),

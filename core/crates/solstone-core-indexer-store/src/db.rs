@@ -858,6 +858,7 @@ fn create_schema(conn: &Connection) -> Result<(), StoreError> {
     conn.execute(CREATE_MEMORY_ORIGINALS, [])?;
     conn.execute(CREATE_MEMORY_ORIGINALS_SOURCE_DAY_PATH, [])?;
     conn.execute(CREATE_EDGE_FILES, [])?;
+    conn.execute("CREATE TABLE IF NOT EXISTS speaker_edge_inputs(path TEXT PRIMARY KEY, version TEXT NOT NULL)", [])?;
     conn.execute(CREATE_EDGES, [])?;
     conn.execute(CREATE_EDGES_PATH_INDEX, [])?;
     conn.execute(CREATE_EDGES_SOURCE_ANCHOR_INDEX, [])?;

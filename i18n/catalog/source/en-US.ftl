@@ -13703,7 +13703,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = that segment or stream couldn't be used.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = that speaker candidate is no longer current.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = that speaker suggestion is out of date.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = that speaker command couldn't run because your configured owner identity needs attention.
 
@@ -13975,7 +13975,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = this 
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = this segment doesn't have any sentences to work with yet
 
-journal.window.speakers.window.state.text.attribution.confirmed = Attribution confirmed
+journal.window.speakers.window.state.text.attribution.confirmed = speaker confirmed
 
 journal.window.speakers.window.state.text.context.match = context match
 

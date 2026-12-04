@@ -20,7 +20,7 @@ use solstone_core_journal_io::{
 };
 use thiserror::Error;
 
-use crate::backfill::{BackfillError, execute_backfill_member, plan_backfill_segments};
+use crate::backfill::{BackfillError, execute_backfill_member, plan_backfill_with_legacy_limit};
 use crate::backfill_operations::{
     BACKFILL_OPERATION_SCHEMA_VERSION, BackfillCheckpointOutcome, BackfillCheckpointResult,
     BackfillFailureStage, BackfillOperationError, BackfillOperationEvent, BackfillOperationPayload,
@@ -526,54 +526,35 @@ fn run_backfill_attempt(
         }
 
         // Plan if prepared row is missing
-        let (planned_segments, _total_scanned, _selected, _protected_skipped) =
-            if state.planned_segments.is_empty() {
-                match plan_backfill_segments(&journal_root, state.reattribute) {
-                    Ok(plan) => {
-                        let now = solstone_core_time::utc_rfc3339(Timestamp::now());
-                        let append_res = append_backfill_event(
-                            &ledger_path,
-                            &BackfillOperationEvent {
-                                schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                                event_id: format!("{operation_id}:attempt-{generation}:prep"),
-                                operation_id: operation_id.clone(),
-                                ts: now.clone(),
-                                payload: BackfillOperationPayload::Prepared {
-                                    started_at: now,
-                                    reattribute: state.reattribute,
-                                    total_count: plan.to_process.len(),
-                                    segments: plan.to_process.clone(),
-                                    total_scanned: plan.total_scanned,
-                                    selected: plan.selected,
-                                    protected_skipped: plan.protected_skipped,
-                                },
+        let (planned_segments, _total_scanned, _selected, _protected_skipped) = if state
+            .planned_segments
+            .is_empty()
+        {
+            let maintenance_day = (state.commit && !state.accumulation && !state.reattribute)
+                .then(|| Timestamp::now().as_second().max(0) as u64 / 86400);
+            match plan_backfill_with_legacy_limit(&journal_root, state.reattribute, maintenance_day)
+            {
+                Ok(plan) => {
+                    let now = solstone_core_time::utc_rfc3339(Timestamp::now());
+                    let append_res = append_backfill_event(
+                        &ledger_path,
+                        &BackfillOperationEvent {
+                            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
+                            event_id: format!("{operation_id}:attempt-{generation}:prep"),
+                            operation_id: operation_id.clone(),
+                            ts: now.clone(),
+                            payload: BackfillOperationPayload::Prepared {
+                                started_at: now,
+                                reattribute: state.reattribute,
+                                total_count: plan.to_process.len(),
+                                segments: plan.to_process.clone(),
+                                total_scanned: plan.total_scanned,
+                                selected: plan.selected,
+                                protected_skipped: plan.protected_skipped,
                             },
-                        );
-                        if let Err(err) = append_res {
-                            let _ = append_backfill_event(
-                                &ledger_path,
-                                &BackfillOperationEvent {
-                                    schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
-                                    event_id: format!("{operation_id}:fail-{generation}"),
-                                    operation_id: operation_id.clone(),
-                                    ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
-                                    payload: BackfillOperationPayload::AttemptFailed {
-                                        generation,
-                                        stage: BackfillFailureStage::Scan,
-                                        detail: err.to_string(),
-                                    },
-                                },
-                            );
-                            return;
-                        }
-                        (
-                            plan.to_process,
-                            plan.total_scanned,
-                            plan.selected,
-                            plan.protected_skipped,
-                        )
-                    }
-                    Err(err) => {
+                        },
+                    );
+                    if let Err(err) = append_res {
                         let _ = append_backfill_event(
                             &ledger_path,
                             &BackfillOperationEvent {
@@ -590,15 +571,39 @@ fn run_backfill_attempt(
                         );
                         return;
                     }
+                    (
+                        plan.to_process,
+                        plan.total_scanned,
+                        plan.selected,
+                        plan.protected_skipped,
+                    )
                 }
-            } else {
-                (
-                    state.planned_segments.clone(),
-                    state.total_scanned,
-                    state.selected_count,
-                    state.protected_skipped,
-                )
-            };
+                Err(err) => {
+                    let _ = append_backfill_event(
+                        &ledger_path,
+                        &BackfillOperationEvent {
+                            schema_version: BACKFILL_OPERATION_SCHEMA_VERSION,
+                            event_id: format!("{operation_id}:fail-{generation}"),
+                            operation_id: operation_id.clone(),
+                            ts: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                            payload: BackfillOperationPayload::AttemptFailed {
+                                generation,
+                                stage: BackfillFailureStage::Scan,
+                                detail: err.to_string(),
+                            },
+                        },
+                    );
+                    return;
+                }
+            }
+        } else {
+            (
+                state.planned_segments.clone(),
+                state.total_scanned,
+                state.selected_count,
+                state.protected_skipped,
+            )
+        };
 
         #[cfg(test)]
         let inject_executor = {

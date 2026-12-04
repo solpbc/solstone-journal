@@ -38,8 +38,9 @@ pub use body_facet::{
 pub use experiences::{
     ExperienceHydrationContext, HydratedActivity, HydratedExperience, HydratedMedia,
     HydratedPerson, HydratedRefs, HydratedSegmentEvidence, NearbyCandidateActivity,
-    ShareProjectedExperience, ShareProjectedMoment, extract_compact_image_caption,
-    hydrate_experience, hydrate_experience_with, hydrate_experiences, nearby_candidate_activities,
+    ShareProjectedExperience, ShareProjectedMoment, admitted_segment_summary,
+    extract_compact_image_caption, hydrate_experience, hydrate_experience_with,
+    hydrate_experiences, nearby_candidate_activities, prepare_experience_share,
     project_experience_for_share,
 };
 pub use link_heal::{FacetLinkHealError, FacetLinkHealReport, self_heal_facet_links};

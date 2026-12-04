@@ -25,8 +25,8 @@ use solstone_core_speaker_resolve::audio_sample::audio_info;
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
-    is_day, journal_principal_id, load_all_journal_entities, load_segment_speakers,
-    load_speaker_labels, parse_segment, speaker_sentence_needs_review, value_truthy,
+    effective_speaker_labels, is_day, journal_principal_id, load_all_journal_entities,
+    load_segment_speakers, parse_segment, speaker_sentence_needs_review, value_truthy,
 };
 use crate::speakers_npz::{SegmentEmbeddings, load_segment_embeddings};
 use crate::speakers_source::is_safe_source_component;
@@ -163,7 +163,7 @@ pub async fn review(
             .into_response();
         }
 
-        let labels_data = load_speaker_labels(&segment_dir);
+        let labels_data = effective_speaker_labels(&segment_dir, Some(&source));
         let label_map = sentence_map(labels_data.as_ref(), "labels");
         let corrections_data = load_speaker_corrections(&segment_dir);
         let correction_map = sentence_map(corrections_data.as_ref(), "corrections");
@@ -182,7 +182,8 @@ pub async fn review(
 
         let mut review_sentences = sentences
             .into_iter()
-            .filter(|sentence| sentence.get("has_embedding") == Some(&Value::Bool(true)))
+            .filter(|sentence| sentence.get("has_embedding") == Some(&Value::Bool(true))
+                || label_map.get(&sentence_id(sentence)).is_some_and(|row| solstone_core_speaker_id::attribution::candidate_speaker(row).is_some()))
             .collect::<Vec<_>>();
         let mut needs_review_count = 0;
         let mut corrections_count = 0;
@@ -196,7 +197,13 @@ pub async fn review(
                 json!(duration_map.get(&sentence_id).copied().unwrap_or(0.0)),
             );
 
-            let label = label_map.get(&sentence_id);
+            let record = sentence_object.remove("record").unwrap_or(Value::Null);
+            let label = label_map.get(&sentence_id).filter(|_| record.as_object().is_some_and(|row|
+                solstone_core_transcripts::line_coordinate(row, Some(i64::from(sentence_id))) == Some(i64::from(sentence_id))));
+            if let Some(candidate) = label.filter(|row| solstone_core_speaker_id::attribution::candidate_speaker(row).is_some_and(|id| admitted_speaker_ids.contains(id)))
+                && let (Some(row), Some(input)) = (candidate.as_object(), record.as_object()) {
+                sentence_object.insert("review_revision".into(), json!(solstone_core_speaker_id::attribution::review_revision(row, &source, &solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(input))));
+            }
             if let Some(label) = label {
                 add_label_fields(sentence_object, label, &entity_map, principal_id.as_deref());
             } else {
@@ -352,7 +359,14 @@ fn load_sentences(
     }
     let segment_start = segment_start_seconds(segment_key).unwrap_or(0);
     let mut sentences = Vec::new();
+    let mut ordinal = 0;
     for (index, line) in lines.into_iter().skip(1).enumerate() {
+        let Some(coordinate) =
+            solstone_core_transcripts::next_statement_ordinal(line, &mut ordinal)
+        else {
+            continue;
+        };
+        let id = (index + 1) as i64;
         let Ok(entry) = serde_json::from_str::<Value>(line) else {
             continue;
         };
@@ -365,7 +379,8 @@ fn load_sentences(
         };
         let text = entry.get("text").cloned().unwrap_or_else(|| json!(""));
         sentences.push(json!({
-            "id": index + 1,
+            "id": id,
+            "record": (coordinate == id).then_some(entry),
             "offset": absolute_start - segment_start,
             "text": text,
         }));
@@ -437,7 +452,20 @@ fn add_label_fields(
     entities: &BTreeMap<String, &Value>,
     principal_id: Option<&str>,
 ) {
-    let entity_id = label.get("speaker").and_then(Value::as_str);
+    let entity_id = solstone_core_speaker_id::attribution::matched_speaker(label);
+    if let Some(candidate) =
+        solstone_core_speaker_id::attribution::candidate_speaker(label).filter(|id| {
+            entities
+                .get(*id)
+                .is_some_and(|entity| is_admissible_speaker_entity(entity))
+        })
+    {
+        let (name, owner) = entity_display(candidate, entities, principal_id);
+        sentence.insert(
+            "candidate".into(),
+            json!({"entity_id":candidate,"name":name,"is_owner":owner}),
+        );
+    }
     if let Some(entity_id) = entity_id.filter(|entity_id| {
         !entity_id.is_empty()
             && entities
@@ -737,7 +765,7 @@ mod tests {
         let mut admitted = serde_json::Map::new();
         add_label_fields(
             &mut admitted,
-            &json!({"speaker":"person","confidence":"high"}),
+            &json!({"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2}),
             &entities,
             None,
         );

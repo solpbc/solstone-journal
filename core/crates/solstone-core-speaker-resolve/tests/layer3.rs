@@ -92,6 +92,7 @@ fn labels(sentence_ids: &[i64]) -> BTreeMap<i64, Label> {
                 *sentence_id,
                 Label {
                     sentence_id: *sentence_id,
+                    candidate: None,
                     speaker: None,
                     confidence: None,
                     method: None,

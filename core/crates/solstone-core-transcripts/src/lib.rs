@@ -14,15 +14,15 @@ use solstone_core_format::agent_memory::{Coordinate, Origin, SourceKey};
 use solstone_core_format::content::conversation::{self, ConversationMedium};
 use solstone_core_format::content::strava_body::STRAVA_STREAM;
 use solstone_core_format::content::{
-    AdmittedCategory, Family, RawPerceptFamily, iter_talent_text_projections,
-    parse_raw_percept_records, produce_browser_attended_chunks, produce_chunks,
-    produce_desktop_activity_for_talent, produce_raw_percept_chunks_by_shape,
-    produce_screen_talent_raw_screen_chunks,
+    AdmittedCategory, Family, RawPerceptFamily, parse_raw_percept_records,
+    produce_browser_attended_chunks, produce_chunks, produce_desktop_activity_for_talent,
+    produce_raw_percept_chunks_by_shape, produce_screen_talent_raw_screen_chunks,
 };
 use solstone_core_format::segment::segment_parse;
 use solstone_core_journal_io::paths::{PathOrDay, StreamLocation, iter_segments};
 use solstone_core_memory_original::{OriginalRead, read_original};
 
+pub mod derived_speech;
 mod percept_absence;
 mod possible_name_labels;
 mod screen_age;
@@ -41,7 +41,8 @@ pub use speaker_coordinates::{
     line_coordinate, next_line_coordinate, next_statement_ordinal, speaker_label_source,
 };
 pub use who_spoke::{
-    JournalLabels, OWNER_ANSWER_METHOD, OwnerAnswer, UnreadableAnswers, WhoSpoke, load_who_spoke,
+    JournalLabels, OWNER_ANSWER_METHOD, OwnerAnswer, UnreadableAnswers, WhoSpoke,
+    label_source_matches, load_who_spoke, retired_machine_source,
 };
 
 pub use segment_page::{
@@ -71,6 +72,8 @@ pub struct Sources {
     /// Speakers named by voice in rendered transcripts. `None` keeps every
     /// speaker as the anonymous diarization number.
     pub voices: Option<VoiceNames>,
+    /// Localized tentative display labels by admitted entity id for an owner's review.
+    pub candidate_labels: Option<BTreeMap<String, String>>,
     /// For a one-segment read made before the segment's speakers are labelled:
     /// the sentence ids of its audio heard as the owner's voice. Those lines
     /// read `You`; every other line keeps its diarization number. Used only
@@ -106,9 +109,19 @@ impl VoiceNames {
         self.owner_name.as_deref().unwrap_or(OWNER_VOICE)
     }
 
+    /// A displayable suggestion for an admitted person, never proof of who spoke.
+    pub fn candidate_for(&self, row: &Map<String, Value>) -> Option<&str> {
+        let id = solstone_core_speaker_id::attribution::candidate_fields(row)?;
+        if id == self.principal {
+            Some(self.owner_label())
+        } else {
+            self.people.get(id).map(String::as_str)
+        }
+    }
+
     /// The display name for one `speaker_labels.json` row, if its evidence names a speaker.
     pub fn name_for(&self, row: &Map<String, Value>) -> Option<String> {
-        let speaker = row.get("speaker").and_then(Value::as_str)?;
+        let speaker = solstone_core_speaker_id::attribution::matched_fields(row)?;
         let method = row
             .get("method")
             .and_then(Value::as_str)
@@ -801,6 +814,7 @@ pub fn speech_evidence_for_span(
         talents: TalentSource::Disabled,
         voices,
         heard_owner: None,
+        candidate_labels: None,
         strava_tiles: false,
     };
     let (entries, _) = span_entries(
@@ -1167,12 +1181,15 @@ fn process_segment(
         let voiced = sources
             .voices
             .as_ref()
-            .and_then(|voices| segment_voices(&segment.path, voices))
+            .and_then(|voices| {
+                segment_voices(&segment.path, voices, sources.candidate_labels.as_ref())
+            })
             .or_else(|| {
                 sources
                     .heard_owner
                     .as_ref()
                     .and_then(|heard| heard_owner_voices(&segment.path, heard))
+                    .map(|(source, names)| (source, names, BTreeSet::new()))
             });
         // An activity read keeps one number on one voice through a continuous
         // recording; segment talents keep the diarization numbers they label.
@@ -1191,7 +1208,7 @@ fn process_segment(
             let stem = path.file_stem().and_then(|stem| stem.to_str());
             let speakers = voiced
                 .as_ref()
-                .and_then(|(source, names)| (stem == Some(source.as_str())).then_some(names));
+                .and_then(|(source, names, _)| (stem == Some(source.as_str())).then_some(names));
             let mode = if projection == PerceptProjection::SpeechEvidence {
                 projection
             } else {
@@ -1280,6 +1297,13 @@ fn process_segment(
                     None,
                 );
                 transcript.source = content.source;
+                if let Some((source, _, tentative)) = &voiced
+                    && !tentative.is_empty()
+                    && stem == Some(source.as_str())
+                    && let Some(input) = &mut transcript.source
+                {
+                    input.voice_named.retain(|id| !tentative.contains(id));
+                }
                 transcript.speech_evidence = content.speech_evidence;
                 entries.push(transcript);
             } else if projection == PerceptProjection::SpeechEvidence {
@@ -1675,13 +1699,12 @@ fn process_segment(
         }
     }
     if !matches!(sources.talents, TalentSource::Disabled) {
-        let talents = segment.path.join("talents");
         let stem_filter = |stem: &str| match &sources.talents {
             TalentSource::Disabled => false,
             TalentSource::All => stem != "screen_text",
             TalentSource::Only(stems) => stems.contains(stem),
         };
-        match iter_talent_text_projections(&talents, "", Some(&stem_filter)) {
+        match segment_talent_text(root, &segment.path, Some(&stem_filter), "en-US") {
             Ok(projections) => {
                 for projection in projections {
                     if !projection.text.trim().is_empty() {
@@ -1711,6 +1734,51 @@ fn process_segment(
         }
     }
     entries
+}
+
+/// Project recorded talent outputs through the same speech evidence on the
+/// transcript page and on talent input. Independent visual sources need no
+/// voice lookup. The ordinary segment is inspected at most once per read.
+pub fn segment_talent_text(
+    root: &Path,
+    segment: &Path,
+    stems: Option<&dyn Fn(&str) -> bool>,
+    locale: &str,
+) -> std::io::Result<Vec<solstone_core_format::content::TalentTextProjection>> {
+    let inputs = std::cell::LazyCell::new(|| derived_speech::SpeechInputs::segment(root, segment));
+    solstone_core_format::content::project_talent_text(
+        &segment.join("talents"),
+        "",
+        stems,
+        locale,
+        |stem, family, records| match family {
+            Family::Sense => {
+                for row in records {
+                    if inputs.legacy_risk() || row.contains_key(derived_speech::RECEIPT) {
+                        let keys: Vec<_> = row
+                            .keys()
+                            .filter(|key| inputs.admits_field(row, key))
+                            .cloned()
+                            .collect();
+                        row.retain(|key, _| keys.contains(key) && key != derived_speech::RECEIPT);
+                    }
+                }
+                true
+            }
+            Family::Markdown
+                if !matches!(
+                    stem,
+                    "screen_text" | "image_transcript" | "screenshot_transcript"
+                ) =>
+            {
+                !inputs.legacy_risk()
+            }
+            Family::PossibleNames | Family::Activity | Family::MorningBriefing => {
+                !inputs.legacy_risk()
+            }
+            _ => true,
+        },
+    )
 }
 
 /// Maximum characters kept for each embedded `reply_to` or `forwarded` block
@@ -2212,14 +2280,30 @@ fn numeric_speech_evidence(
 /// Sentence id to speaker name for the segment's labelled audio source, and
 /// that source's file stem: who spoke, with the owner's own answers applied.
 /// `None` when no line has a named speaker.
-fn segment_voices(dir: &Path, voices: &VoiceNames) -> Option<(String, BTreeMap<i64, String>)> {
+fn segment_voices(
+    dir: &Path,
+    voices: &VoiceNames,
+    candidate_labels: Option<&BTreeMap<String, String>>,
+) -> Option<(String, BTreeMap<i64, String>, BTreeSet<i64>)> {
     let source = labelled_audio_source(dir)?;
-    let names = load_who_spoke(dir, Some(&source), None)
-        .rows
-        .iter()
-        .filter_map(|row| Some((row.get("sentence_id")?.as_i64()?, voices.name_for(row)?)))
-        .collect::<BTreeMap<_, _>>();
-    (!names.is_empty()).then_some((source, names))
+    let mut tentative = BTreeSet::new();
+    let mut names = BTreeMap::new();
+    for row in load_who_spoke(dir, Some(&source), None).rows {
+        let Some(id) = row.get("sentence_id").and_then(Value::as_i64) else {
+            continue;
+        };
+        if let Some(name) = voices.name_for(&row) {
+            names.insert(id, name);
+        } else if let Some(labels) = candidate_labels
+            && let Some(id_candidate) =
+                solstone_core_speaker_id::attribution::candidate_fields(&row)
+            && let Some(name) = labels.get(id_candidate)
+        {
+            tentative.insert(id);
+            names.insert(id, name.clone());
+        }
+    }
+    (!names.is_empty()).then_some((source, names, tentative))
 }
 
 /// The segment's audio source with the given sentences named `You`, for a read
@@ -2371,30 +2455,7 @@ pub fn owner_voice_lines(dir: &Path, voices: &VoiceNames) -> Vec<String> {
 /// The audio file the segment's labels refer to: the embedded source, else
 /// the only audio transcript. Ambiguous segments name no one.
 pub fn labelled_audio_source(dir: &Path) -> Option<String> {
-    let mut embedded = Vec::new();
-    let mut transcripts = Vec::new();
-    for entry in fs::read_dir(dir).ok()?.flatten() {
-        let Ok(name) = entry.file_name().into_string() else {
-            continue;
-        };
-        if let Some(stem) = name.strip_suffix(".npz")
-            && speaker_coordinates::may_have_voice_labels(dir, stem)
-            && (stem == "audio" || stem.ends_with("_audio"))
-        {
-            embedded.push(stem.to_owned());
-        } else if let Some(stem) = name.strip_suffix(".jsonl")
-            && stem.ends_with("audio")
-            && speaker_coordinates::may_have_voice_labels(dir, stem)
-        {
-            transcripts.push(stem.to_owned());
-        }
-    }
-    embedded.sort();
-    match (embedded.into_iter().next(), transcripts.len()) {
-        (Some(stem), _) => Some(stem),
-        (None, 1) => transcripts.pop(),
-        _ => None,
-    }
+    speaker_coordinates::speaker_label_source(dir).0
 }
 
 /// Run numbers for each embedded audio source among `files`, keyed by stem.
@@ -2835,6 +2896,7 @@ mod tests {
             talents,
             voices: None,
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         }
     }
@@ -4149,8 +4211,8 @@ mod tests {
         fs::write(
             segment.join("talents/speaker_labels.json"),
             json!({"labels": [
-                {"sentence_id": 1, "speaker": "owner", "method": "owner_centroid", "confidence": "high"},
-                {"sentence_id": 2, "speaker": "mina", "method": "acoustic", "confidence": "high"},
+                {"sentence_id": 1, "speaker": "owner", "method": "owner_centroid", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 2, "speaker": "mina", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
                 {"sentence_id": 3, "speaker": "mina", "method": "contextual", "confidence": "medium"},
                 {"sentence_id": 4, "speaker": "owner", "method": "owner_centroid", "owner_margin_declined": true}
             ]})

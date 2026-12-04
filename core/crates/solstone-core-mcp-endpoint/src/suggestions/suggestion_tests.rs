@@ -1374,7 +1374,7 @@ fn speaker_suggestion_status_uses_only_admitted_voice_evidence() {
     .into_iter()
     .enumerate()
     {
-        fs::write(&labels, json!({"labels":[{"sentence_id":1,"speaker":speaker,"method":method,"owner_margin_declined":true}]}).to_string()).unwrap();
+        fs::write(&labels, json!({"labels":[{"sentence_id":1,"speaker":speaker,"method":method,"confidence":"high","attribution_policy":2,"owner_margin_declined":method=="owner_centroid"}]}).to_string()).unwrap();
         let result = call(proposed, &format!("voice-{i}"));
         if result["status"] != expected {
             failures.push((method, proposed, result));
@@ -1447,7 +1447,7 @@ fn anonymous_speaker_label_shapes_do_not_validate_guesses() {
             .pop()
             .unwrap();
         fs::create_dir_all(segment.path().join("talents")).unwrap();
-        let mut row = json!({"sentence_id":1,"speaker":"ada","method":"acoustic"});
+        let mut row = json!({"sentence_id":1,"speaker":"ada","method":"acoustic","confidence":"high","attribution_policy":2});
         match shape {
             "null" => row["speaker"] = Value::Null,
             "contextual" => row["method"] = json!("contextual"),
@@ -2331,11 +2331,11 @@ async fn derived_speaker_change_stales_a_pending_line_without_changing_its_words
     fs::create_dir_all(directory.path().join("talents")).unwrap();
     fs::write(
         directory.path().join("talents/speaker_labels.json"),
-        json!({"labels":[{"sentence_id":1,"speaker":"ada"}]}).to_string(),
+        json!({"labels":[{"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium","attribution_policy":2,"evidence_revision":"r2"}]}).to_string(),
     )
     .unwrap();
     assert_eq!(
-        solstone_core_transcripts::load_who_spoke(directory.path(), Some("audio"), None).rows[0]["speaker"],
+        solstone_core_transcripts::load_who_spoke(directory.path(), Some("audio"), None).rows[0]["candidate"],
         "ada"
     );
     let (status, stale) = owner_call(
@@ -2599,7 +2599,7 @@ async fn line_card_uses_canonical_numbers_and_only_voice_or_owner_names() {
     assert_eq!(card()["now_lines"][0]["speaker"], "Speaker 2");
     fs::write(
         labels,
-        json!({"labels":[{"sentence_id":1,"speaker":"bob","method":"acoustic"}]}).to_string(),
+        json!({"labels":[{"sentence_id":1,"speaker":"bob","method":"acoustic","confidence":"high","attribution_policy":2}]}).to_string(),
     )
     .unwrap();
     assert_eq!(card()["now_lines"][0]["speaker"], "Bob");

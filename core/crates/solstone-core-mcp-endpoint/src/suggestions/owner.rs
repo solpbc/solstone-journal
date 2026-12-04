@@ -2218,8 +2218,23 @@ pub(crate) fn line_baseline(root: &Path, target: &Value, value: &Value) -> Optio
     if who.owner_unreadable.is_some() {
         return None;
     }
-    let speakers:Vec<Value>=ids.iter().map(|id|json!({"sentence_id":id,"speaker":who.rows.iter()
-        .find(|row|row.get("sentence_id").and_then(Value::as_i64)==Some(*id)).and_then(|row|row.get("speaker"))})).collect();
+    let speakers: Vec<Value> = ids
+        .iter()
+        .map(|id| {
+            let row = who
+                .rows
+                .iter()
+                .find(|row| row.get("sentence_id").and_then(Value::as_i64) == Some(*id));
+            json!({"sentence_id":id,
+            "speaker":row.and_then(solstone_core_speaker_id::attribution::matched_fields),
+            "candidate":row.and_then(solstone_core_speaker_id::attribution::candidate_fields),
+            "method":row.and_then(|row|row.get("method")),
+            "attribution_policy":row.and_then(|row|row.get("attribution_policy")),
+            "owner_margin_declined":row.and_then(|row|row.get("owner_margin_declined")),
+            "acoustic_margin_declined":row.and_then(|row|row.get("acoustic_margin_declined")),
+            "evidence_revision":row.and_then(|row|row.get("evidence_revision"))})
+        })
+        .collect();
     let owner_tokens: Vec<Value> = ids
         .iter()
         .filter_map(|id| {

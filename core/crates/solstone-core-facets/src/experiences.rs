@@ -398,6 +398,231 @@ pub fn hydrate_experience_with(
     }
 }
 
+/// Return only the words whose recorded speaker evidence still holds for
+/// this outgoing revision. The original, including the owner's edit history,
+/// stays untouched. Call on the effective prior as well as the current view.
+pub fn prepare_experience_share(root: &Path, h: &mut HydratedExperience) -> bool {
+    use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+    let mut all = SpeechInputs::default();
+    let mut withheld = false;
+    let mut activity_risk = BTreeMap::new();
+    let mut segment_risk = BTreeMap::new();
+    let mut independent = BTreeSet::new();
+    let mut days = BTreeMap::new();
+    for act in &mut h.hydrated.activities {
+        if act.missing {
+            all.missing();
+            continue;
+        }
+        let rows = days
+            .entry((act.facet.clone(), act.ref_item.day.clone()))
+            .or_insert_with(|| {
+                load_activity_records(root, &act.facet, &act.ref_item.day, true).unwrap_or_default()
+            });
+        let Some(row) = rows.iter().find(|r| {
+            r.get("id").and_then(Value::as_str) == Some(&act.ref_item.id)
+                && effective_activity_stream(root, &act.ref_item.day, r).unwrap_or("") == act.stream
+        }) else {
+            withheld |= !act.title.is_empty()
+                || !act.description.is_empty()
+                || act.has_story
+                || act.segment_evidence.iter().any(|e| e.summary.is_some());
+            act.title.clear();
+            act.description.clear();
+            act.has_story = false;
+            for ev in &mut act.segment_evidence {
+                ev.summary = None;
+            }
+            all.missing();
+            continue;
+        };
+        let mut scope = SpeechInputs::default();
+        for ev in &mut act.segment_evidence {
+            let Some(dir) = live_segment_dir(root, &ev.day, &ev.stream, &ev.segment) else {
+                scope.missing();
+                withheld |= ev.summary.is_some();
+                ev.summary = None;
+                continue;
+            };
+            let inputs = SpeechInputs::segment(root, &dir);
+            if ev.summary.is_some() {
+                ev.summary = admitted_segment_summary(&dir, &inputs).0;
+                withheld |= ev.summary.is_none();
+            }
+            segment_risk.insert(
+                format!("{}/{}/{}", ev.day, ev.stream, ev.segment),
+                inputs.legacy_risk(),
+            );
+            scope.extend(inputs);
+        }
+        let raw = row;
+        let mut row = raw.clone();
+        scope.project_activity(&mut row);
+        withheld |= ["title", "description", "story", "participation"]
+            .iter()
+            .any(|field| raw.get(*field) != row.get(*field));
+        activity_risk.insert(act.ref_item.clone(), scope.legacy_risk());
+        act.title = ["title", "description"]
+            .iter()
+            .find_map(|key| row.get(*key)?.as_str().filter(|s| !s.trim().is_empty()))
+            .unwrap_or("")
+            .trim()
+            .to_owned();
+        act.description = row
+            .get("description")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_owned();
+        act.has_story = row
+            .get("story")
+            .and_then(|s| s.get("body"))
+            .and_then(Value::as_str)
+            .is_some_and(|s| !s.is_empty());
+        for p in row
+            .get("participation")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if matches!(
+                p.get("role").and_then(Value::as_str),
+                Some("attendee" | "corresponded" | "heard")
+            ) && let Some(id) = p.get("entity_id").and_then(Value::as_str)
+            {
+                independent.insert(id.to_owned());
+            }
+        }
+        all.extend(scope);
+    }
+    let exp = &mut h.experience;
+    // The latest composer's receipt covers only the precise words it wrote.
+    // Editing membership, media or the time of a moment does not author its text.
+    let receipts = exp
+        .edits
+        .iter()
+        .rev()
+        .find(|e| e.get("actor").and_then(Value::as_str) == Some("experience_compose"))
+        .and_then(|e| e.get(RECEIPT));
+    let admits =
+        |field: &str, value: &Value| all.admits(value, receipts.and_then(|proof| proof.get(field)));
+    let authored = |field: &str, text: &str, moment: Option<&str>| {
+        exp.edits.iter().rev().any(|edit| {
+            let Some(actor) = edit.get("actor").and_then(Value::as_str) else {
+                return false;
+            };
+            if !(matches!(actor, "owner" | "cli")
+                || actor.starts_with("owner:")
+                || actor.starts_with("cli:"))
+            {
+                return false;
+            }
+            if let Some(id) = moment {
+                let word = |key: &str| {
+                    edit.get(key)?
+                        .get("moments")?
+                        .as_array()?
+                        .iter()
+                        .find(|item| item.get("id").and_then(Value::as_str) == Some(id))?
+                        .get("summary")?
+                        .as_str()
+                };
+                return word("set") == Some(text) && word("before") != Some(text);
+            }
+            if edit.get("note").and_then(Value::as_str) == Some("created")
+                && edit
+                    .get("fields")
+                    .and_then(Value::as_array)
+                    .is_some_and(|v| v.iter().any(|k| k.as_str() == Some(field)))
+            {
+                return true;
+            }
+            edit.get("set")
+                .and_then(|e| e.get(field))
+                .and_then(Value::as_str)
+                == Some(text)
+                && edit
+                    .get("before")
+                    .and_then(|e| e.get(field))
+                    .and_then(Value::as_str)
+                    != Some(text)
+        })
+    };
+    if !(admits("title", &Value::from(exp.title.as_str()))
+        || exp.owner_holds.title && authored("title", &exp.title, None))
+    {
+        withheld |= !exp.title.is_empty();
+        exp.title.clear();
+    }
+    if !(admits("summary", &Value::from(exp.summary.as_str()))
+        || exp.owner_holds.summary && authored("summary", &exp.summary, None))
+    {
+        withheld |= !exp.summary.is_empty();
+        exp.summary.clear();
+    }
+    if !admits("locations", &serde_json::json!(exp.locations))
+        && !exp.edits.iter().rev().any(|e| {
+            e.get("set").and_then(|s| s.get("locations")) == Some(&serde_json::json!(exp.locations))
+                && e.get("set").and_then(|s| s.get("locations"))
+                    != e.get("before").and_then(|s| s.get("locations"))
+        })
+    {
+        withheld |= !exp.locations.is_empty();
+        exp.locations.clear();
+    }
+    if !admits("entity_refs", &serde_json::json!(exp.entity_refs)) {
+        withheld |= exp.entity_refs.iter().any(|id| !independent.contains(id));
+        exp.entity_refs.retain(|id| independent.contains(id));
+        h.hydrated
+            .people
+            .retain(|p| independent.contains(&p.entity_id));
+    }
+    for moment in &mut exp.moments {
+        let key = format!("moment/{}", moment.id);
+        let scoped_legacy = receipts.is_none()
+            && (!moment.segment_refs.is_empty() || !moment.activity_refs.is_empty())
+            && moment
+                .segment_refs
+                .iter()
+                .all(|k| segment_risk.get(k) == Some(&false))
+            && moment
+                .activity_refs
+                .iter()
+                .all(|a| activity_risk.get(a) == Some(&false));
+        if !(scoped_legacy
+            || admits(&key, &Value::from(moment.summary.as_str()))
+            || exp.owner_holds.moment_ids.contains(&moment.id)
+                && authored("moments", &moment.summary, Some(&moment.id)))
+        {
+            withheld |= !moment.summary.is_empty();
+            moment.summary.clear();
+        }
+    }
+    withheld
+}
+
+/// The eligible Sense summary and whether a nonempty saved summary was withheld.
+/// An absent summary carries no speech claim.
+pub fn admitted_segment_summary(
+    dir: &Path,
+    inputs: &solstone_core_transcripts::derived_speech::SpeechInputs,
+) -> (Option<String>, bool) {
+    let row = std::fs::read(dir.join("talents/sense.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Map<String, Value>>(&bytes).ok());
+    let Some((row, text)) = row.as_ref().and_then(|row| {
+        let text = row.get("activity_summary")?.as_str()?.trim();
+        (!text.is_empty()).then_some((row, text))
+    }) else {
+        return (None, false);
+    };
+    if inputs.admits_field(row, "activity_summary") {
+        (Some(text.to_owned()), false)
+    } else {
+        (None, true)
+    }
+}
+
 /// Pure share-time projection over a hydrated Experience.
 #[must_use]
 pub fn project_experience_for_share(

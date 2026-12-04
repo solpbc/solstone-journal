@@ -124,6 +124,7 @@ pub(crate) fn delete_activity_provenance(
 /// failure.
 pub(crate) fn activity_source_current(
     conn: &Connection,
+    journal: &Path,
     rel: &str,
     path: &Path,
     hide: &FileHide,
@@ -136,6 +137,23 @@ pub(crate) fn activity_source_current(
         return Ok(false);
     }
     let digest = digest_bytes(text.as_bytes());
+    let projected = solstone_core_indexer::activity_speech::projected_activity(journal, rel, &text);
+    if projected.is_some() || text.contains("\"_speech_inputs\"") {
+        let wanted = produce_chunks(Family::Activity, rel, projected.as_deref().unwrap_or(&text))
+            .chunks
+            .into_iter()
+            .enumerate()
+            .filter(|(_, c)| hide.keeps(Family::Activity, c))
+            .map(|(idx, c)| (idx as i64, c.content.trim().to_owned()))
+            .collect::<Vec<_>>();
+        let mut statement = conn.prepare_cached("SELECT chunks.idx, chunks.content FROM chunk_sources s JOIN chunks ON chunks.rowid=s.rowid WHERE s.path=? ORDER BY chunks.idx")?;
+        let stored = statement
+            .query_map([rel], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+        if wanted != stored {
+            return Ok(false);
+        }
+    }
     let chunk_count: i64 = conn.query_row(CHUNK_COUNT_FOR_PATH, [rel], |row| row.get(0))?;
     if chunk_count == 0 {
         return Ok(!activity_file_has_chunk(rel, &text, hide));

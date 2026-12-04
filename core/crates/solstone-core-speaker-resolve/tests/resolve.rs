@@ -193,7 +193,7 @@ fn write_rival_row_in(root: &Path, entity_id: &str, voice: Vec<f32>, hand_labell
     let labels = if hand_labelled {
         json!([{"sentence_id": 1, "speaker": entity_id, "method": "user_assigned"}])
     } else {
-        json!([{"sentence_id": 1, "speaker": entity_id, "method": "acoustic"}])
+        json!([{"sentence_id": 1, "speaker": entity_id, "method": "acoustic", "confidence":"high", "attribution_policy":2}])
     };
     fs::write(
         earlier.join("speaker_labels.json"),
@@ -330,14 +330,14 @@ fn resolve_smoke_applies_owner_and_structural_layers() {
         panic!("expected resolved");
     };
     assert_eq!(output.source.as_deref(), Some("mic_audio"));
-    assert!(output.unmatched.is_empty());
+    assert_eq!(output.unmatched, [2]);
     assert_eq!(
         output
             .labels
             .iter()
             .map(|label| label.speaker.as_deref())
             .collect::<Vec<_>>(),
-        [Some("principal"), Some("alice")]
+        [Some("principal"), None]
     );
     assert_eq!(output.metadata.candidate_evidence_gaps, None);
 }
@@ -717,7 +717,7 @@ fn a_saved_voice_does_not_count_a_line_now_named_for_someone_else() {
         fs::write(
             &labels,
             json!({"labels": [{"sentence_id": 1, "speaker": line_speaker,
-                               "confidence": "high", "method": "acoustic"}],
+                               "confidence": "high", "method": "acoustic", "attribution_policy":2}],
                    "candidate_evidence": [{"entity_id": "rival", "sources": ["speakers"]}]})
             .to_string(),
         )
@@ -760,6 +760,10 @@ fn ac9_malformed_person_rival_still_loads_and_non_persons_do_not() {
     entity_typed(person.path(), "rival", "Rival", "Person", false);
     write_malformed_voiceprint(person.path(), "rival");
     let output = resolve_owner_statement(person.path());
+    assert!(
+        output.labels[0].speaker.is_none() && output.labels[0].candidate.is_none(),
+        "a known unreadable rival cannot supply a measured lead"
+    );
     let gaps = output
         .metadata
         .voiceprint_gaps

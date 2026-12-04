@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_journal_io::{DEFAULT_STREAM, JsonWriteOptions, write_json};
 
-const INDEX_VERSION: u32 = 2;
+const INDEX_VERSION: u32 = 3;
 
 /// Journal-relative location of the evidence index.
 pub fn voiceprint_evidence_path(journal_root: &Path) -> PathBuf {
@@ -34,10 +34,12 @@ pub fn voiceprint_evidence_path(journal_root: &Path) -> PathBuf {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 struct SegmentEvidence {
-    /// Modification time of the labels file in ms, or -1 when it is absent.
-    modified_ms: i64,
+    /// Modification time of the labels file in ns, or -1 when it is absent.
+    modified_ns: i64,
+    transcript_modified_ns: Option<i64>,
     /// Entity ids the segment's candidate evidence named.
     named: BTreeSet<String>,
+    training: crate::training_labels::TrainingLabels,
     /// Sentence id to the entity the owner labelled it as.
     owner: BTreeMap<i64, String>,
     /// Sentence id to the entity the line is named for now, by any method.
@@ -111,12 +113,20 @@ impl VoiceprintEvidence {
         self.refresh(&segment);
         let ids = self.ids_for(entity_id);
         let evidence = self.segments.get(&segment)?;
+        let approved = ids.iter().any(|id| {
+            evidence.training.allows(
+                metadata.get("source").and_then(Value::as_str),
+                sentence_id,
+                id,
+            )
+        });
         Some((
-            evidence.named.iter().any(|named| ids.contains(named)),
-            evidence
-                .owner
-                .get(&sentence_id)
-                .is_some_and(|owner| ids.contains(owner)),
+            approved && evidence.named.iter().any(|named| ids.contains(named)),
+            approved
+                && evidence
+                    .owner
+                    .get(&sentence_id)
+                    .is_some_and(|owner| ids.contains(owner)),
         ))
     }
 
@@ -153,16 +163,29 @@ impl VoiceprintEvidence {
             .join("chronicle")
             .join(segment)
             .join("talents/speaker_labels.json");
-        let modified_ms = std::fs::metadata(&path)
-            .and_then(|metadata| metadata.modified())
-            .ok()
-            .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
-            .map_or(-1, |duration| duration.as_millis() as i64);
-        if self
-            .segments
-            .get(segment)
-            .is_some_and(|evidence| evidence.modified_ms == modified_ms)
-        {
+        let dir = path
+            .parent()
+            .and_then(Path::parent)
+            .expect("segment-local labels");
+        let modified = |path: &Path| {
+            std::fs::metadata(path)
+                .and_then(|meta| meta.modified())
+                .ok()
+                .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                .map_or(-1, |duration| {
+                    i64::try_from(duration.as_nanos()).unwrap_or(i64::MAX)
+                })
+        };
+        let modified_ns = modified(&path);
+        let transcript_modified = |training: &crate::training_labels::TrainingLabels| {
+            training
+                .source()
+                .map(|s| modified(&dir.join(format!("{s}.jsonl"))))
+        };
+        if self.segments.get(segment).is_some_and(|evidence| {
+            evidence.modified_ns == modified_ns
+                && evidence.transcript_modified_ns == transcript_modified(&evidence.training)
+        }) {
             return;
         }
         let labels = std::fs::read(&path)
@@ -176,8 +199,14 @@ impl VoiceprintEvidence {
                 .into_iter()
                 .flatten()
         };
+        let training = labels
+            .as_ref()
+            .map(|payload| crate::training_labels::TrainingLabels::from_segment(dir, payload))
+            .unwrap_or_default();
         let evidence = SegmentEvidence {
-            modified_ms,
+            modified_ns,
+            transcript_modified_ns: transcript_modified(&training),
+            training,
             named: labels
                 .as_ref()
                 .and_then(|labels| labels.get("candidate_evidence"))

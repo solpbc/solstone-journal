@@ -498,6 +498,7 @@ mod tests {
             "20260304",
             &created.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Dinner at Riverside".to_owned(),
                 summary: "Alex had dinner with Maya at Riverside Cafe.".to_owned(),
                 locations: vec!["Riverside Cafe".to_owned()],
@@ -699,6 +700,7 @@ mod tests {
             day,
             &created.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: format!("Dinner {segment}"),
                 summary: "Alex had dinner.".to_owned(),
                 locations: Vec::new(),

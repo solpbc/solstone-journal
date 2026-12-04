@@ -640,7 +640,7 @@ fn fixture_journal() -> tempfile::TempDir {
         } else {
             (
                 2,
-                json!({"sentence_id": id, "speaker": "jane_doe", "method": "acoustic"}),
+                json!({"sentence_id": id, "speaker": "jane_doe", "method": "acoustic","confidence":"high","attribution_policy":2}),
             )
         };
         rows.push(json!({"start": "00:00:01", "speaker": speaker, "sentence_id": id, "text": format!("line {id}")}));

@@ -58,13 +58,35 @@ pub fn from_retired_model(path: &Path) -> bool {
     use std::sync::{Mutex, OnceLock};
     use std::time::SystemTime;
 
-    type Stamp = (Option<SystemTime>, u64);
+    type Stamp = (
+        Option<SystemTime>,
+        Option<SystemTime>,
+        u64,
+        (u64, u64, i64, i64),
+    );
     static SEEN: OnceLock<Mutex<HashMap<PathBuf, (Stamp, bool)>>> = OnceLock::new();
 
     let Ok(metadata) = std::fs::metadata(path) else {
         return false;
     };
-    let stamp = (metadata.modified().ok(), metadata.len());
+    #[cfg(unix)]
+    let identity = {
+        use std::os::unix::fs::MetadataExt;
+        (
+            metadata.dev(),
+            metadata.ino(),
+            metadata.ctime(),
+            metadata.ctime_nsec(),
+        )
+    };
+    #[cfg(not(unix))]
+    let identity = (0, 0, 0, 0);
+    let stamp = (
+        metadata.modified().ok(),
+        metadata.created().ok(),
+        metadata.len(),
+        identity,
+    );
     let seen = SEEN.get_or_init(|| Mutex::new(HashMap::new()));
     if let Some((known, retired)) = seen.lock().ok().and_then(|seen| seen.get(path).copied())
         && known == stamp

@@ -45,6 +45,9 @@ pub(crate) enum SpeakerFilter {
 
 impl SpeakerFilter {
     pub(crate) fn matches(&self, line: &ResolvedSpeechLine) -> bool {
+        if line.speaker_candidate.is_some() {
+            return false;
+        }
         match self {
             Self::Owner => line.is_owner,
             Self::Entity {
@@ -253,6 +256,7 @@ mod tests {
 
     fn line(speaker: Option<&str>, is_owner: bool, entity_id: Option<&str>) -> ResolvedSpeechLine {
         ResolvedSpeechLine {
+            speaker_candidate: None,
             text: format!("[10:00:00] {}: hi", speaker.unwrap_or("")),
             time: Some("10:00:00".to_owned()),
             speaker: speaker.map(str::to_owned),

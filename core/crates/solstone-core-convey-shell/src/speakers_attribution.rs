@@ -49,6 +49,69 @@ const OWNER_IDENTITY_INVALID: (&str, &str, StatusCode) = (
     StatusCode::CONFLICT,
 );
 
+/// An ordinary answer changes only this line. Enrollment and propagation
+/// remain opt-in operations.
+fn line_answer(
+    locale: &str,
+    root: &std::path::Path,
+    segment: std::path::PathBuf,
+    fields: &Fields,
+    body: &Value,
+    status: &str,
+) -> Response {
+    use solstone_core_speaker_resolve::owner_line_labels::{
+        LineSpeaker, OwnerLine, set_owner_line_labels, set_reviewed_line,
+    };
+    let expected = body.get("expected_candidate").and_then(Value::as_str);
+    let revision = body.get("expected_revision").and_then(Value::as_str);
+    let line = OwnerLine {
+        segment_dir: segment,
+        source: fields.source.clone(),
+        sentence_id: fields.sentence_id,
+    };
+    let review_required = status == "confirmed"
+        || expected.is_some()
+        || revision.is_some()
+        || crate::speakers_calendar::effective_speaker_labels(
+            &line.segment_dir,
+            Some(&line.source),
+        )
+        .as_ref()
+        .and_then(|value| value.get("labels")?.as_array())
+        .and_then(|rows| label(rows, fields.sentence_id))
+        .and_then(solstone_core_speaker_id::attribution::candidate_speaker)
+        .is_some();
+    let requested = if status == "confirmed" {
+        expected.unwrap_or_default()
+    } else {
+        fields.speaker.as_str()
+    };
+    let speaker = LineSpeaker::Person(requested.to_owned());
+    let result = if review_required {
+        let (Some(expected), Some(revision)) = (expected, revision) else {
+            return stale_line_response(locale);
+        };
+        set_reviewed_line(root, &line, &speaker, expected, revision)
+    } else {
+        set_owner_line_labels(root, std::slice::from_ref(&line), &speaker)
+    };
+    match result {
+        Ok(_) => Json(json!({"success":true,"status":status,"speaker":requested,"stream_layout":layout_name(fields.layout)})).into_response(),
+        Err(solstone_core_speaker_resolve::owner_line_labels::OwnerLineLabelError::ReviewChanged) => stale_line_response(locale),
+        Err(error) => err(locale,error.reason_code(),"journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied",&error.render_in(locale), StatusCode::CONFLICT),
+    }
+}
+
+fn stale_line_response(locale: &str) -> Response {
+    err(
+        locale,
+        "owner_line_review_changed",
+        "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
+        &window_catalog::text(locale, "journal.window.chrome.reload.hint"),
+        StatusCode::CONFLICT,
+    )
+}
+
 pub(crate) async fn assign(
     Extension(root): Extension<Arc<JournalRoot>>,
     locale: Option<axum::Extension<ResponseLocale>>,
@@ -68,6 +131,9 @@ pub(crate) async fn assign(
             Ok(path) => path,
             Err(response) => return response,
         };
+        if body.get("teach_voice") != Some(&Value::Bool(true)) {
+            return line_answer(locale, &root.0, segment, &fields, &body, "assigned");
+        }
         let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
             Ok(lock) => lock,
             Err(error) => return write_error(locale, error.to_string(), true),
@@ -196,11 +262,14 @@ pub(crate) async fn confirm(
             Ok(path) => path,
             Err(response) => return response,
         };
+        if body.get("teach_voice") != Some(&Value::Bool(true)) {
+            return line_answer(locale, &root.0, segment, &fields, &body, "confirmed");
+        }
         let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
             Ok(lock) => lock,
             Err(error) => return write_error(locale, error.to_string(), true),
         };
-        let labels = match labels(&segment) {
+        let labels = match labels(&segment, &fields.source) {
             Some(value) => value,
             None => return review_unavailable(locale),
         };
@@ -320,6 +389,9 @@ pub(crate) async fn correct(
             Ok(path) => path,
             Err(response) => return response,
         };
+        if body.get("teach_voice") != Some(&Value::Bool(true)) {
+            return line_answer(locale, &root.0, segment, &fields, &body, "corrected");
+        }
         let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
             Ok(lock) => lock,
             Err(error) => return write_error(locale, error.to_string(), true),
@@ -327,7 +399,7 @@ pub(crate) async fn correct(
         if let Err(response) = entity_allowed(locale, &root.0, &fields.speaker) {
             return response;
         };
-        let labels = match labels(&segment) {
+        let labels = match labels(&segment, &fields.source) {
             Some(value) => value,
             None => return review_unavailable(locale),
         };
@@ -731,9 +803,21 @@ fn propagate_speaker_correction(
                     labels_path.display()
                 ))
             })?;
+        let (source, _) = solstone_core_transcripts::speaker_label_source(&segment.path);
+        if !solstone_core_transcripts::label_source_matches(
+            &value,
+            source.as_deref(),
+            &segment.path,
+        ) {
+            continue;
+        }
+        // The selection can include a historical ID to repair. Displayed changes
+        // below carry a factual speaker and a tentative candidate independently.
         if !current.iter().any(|label| {
-            label.get("speaker").and_then(Value::as_str) == Some(old_speaker)
-                || label.get("speaker").and_then(Value::as_str) == Some(new_speaker)
+            ["speaker", "candidate"]
+                .iter()
+                .filter_map(|key| label.get(*key)?.as_str())
+                .any(|id| id == old_speaker || id == new_speaker)
         }) {
             continue;
         }
@@ -911,14 +995,14 @@ fn propagation_changes(
         .filter_map(|sentence_id| {
             let before = current.get(&sentence_id);
             let after = updated.get(&sentence_id);
-            let (from_speaker, from_method, from_confidence) = label_fields(before.copied());
+            let (from_speaker, from_candidate, from_method, from_confidence) = label_fields(before.copied());
             // A line the owner named by hand keeps that name when the change
             // is written, so it is not a change.
             if from_method.is_some_and(|method| method.starts_with("user_")) {
                 return None;
             }
-            let (to_speaker, to_method, to_confidence) = label_fields(after.copied());
-            ((from_speaker, from_method, from_confidence) != (to_speaker, to_method, to_confidence))
+            let (to_speaker, to_candidate, to_method, to_confidence) = label_fields(after.copied());
+            ((from_speaker, from_candidate, from_method, from_confidence) != (to_speaker, to_candidate, to_method, to_confidence))
                 .then(|| {
                     json!({
                         "day":day,
@@ -928,6 +1012,8 @@ fn propagation_changes(
                         "source":source,
                         "sentence_id":sentence_id,
                         "from_speaker":from_speaker,
+                        "from_candidate":from_candidate,
+                        "to_candidate":to_candidate,
                         "to_speaker":to_speaker,
                         "from_method":from_method,
                         "to_method":to_method,
@@ -951,10 +1037,11 @@ fn labels_by_sentence(labels: &[Value]) -> BTreeMap<i64, &Value> {
         .collect()
 }
 
-fn label_fields(label: Option<&Value>) -> (Option<&str>, Option<&str>, Option<&str>) {
-    label.map_or((None, None, None), |label| {
+fn label_fields(label: Option<&Value>) -> (Option<&str>, Option<&str>, Option<&str>, Option<&str>) {
+    label.map_or((None, None, None, None), |label| {
         (
-            label.get("speaker").and_then(Value::as_str),
+            solstone_core_speaker_id::attribution::matched_speaker(label),
+            solstone_core_speaker_id::attribution::candidate_speaker(label),
             label.get("method").and_then(Value::as_str),
             label.get("confidence").and_then(Value::as_str),
         )
@@ -1390,10 +1477,18 @@ pub(crate) fn entity_allowed(
         )),
     }
 }
-fn labels(segment: &std::path::Path) -> Option<Vec<Value>> {
+fn labels(segment: &std::path::Path, source: &str) -> Option<Vec<Value>> {
     fs::read(segment.join("talents/speaker_labels.json"))
         .ok()
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .filter(|value| {
+            solstone_core_transcripts::speaker_label_source(segment)
+                .0
+                .as_deref()
+                == Some(source)
+                && !solstone_core_transcripts::retired_machine_source(segment, Some(source))
+                && solstone_core_transcripts::label_source_matches(value, Some(source), segment)
+        })
         .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
 }
 fn label(rows: &[Value], sentence_id: i64) -> Option<&Value> {

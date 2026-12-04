@@ -153,6 +153,8 @@ pub struct SegmentTranscriptCursor {
 /// One projected transcript entry.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SegmentTranscriptEntry {
+    /// Tentative display name, scoped to an admitted speech source.
+    pub speaker_candidate: Option<String>,
     pub turn_part: Option<TurnPart>,
     pub text: String,
     /// Channel heading understood by source units. Speech stays `Transcript`.
@@ -423,6 +425,7 @@ pub fn read_segment_transcript_page_with_body_policy(
             if !passage.text.is_empty() {
                 entry_content_kinds.push(content_kind);
                 entries.push(SegmentTranscriptEntry {
+                    speaker_candidate: None,
                     channel: source_channel(&segment_origin, name, false, media.get(path).copied()),
                     text: passage.text,
                     turn_part: passage.part,
@@ -468,16 +471,16 @@ pub fn read_segment_transcript_page_with_body_policy(
         let mut stopped_in_window = false;
         for (line, line_end) in complete_lines(&window)? {
             let sentence_id = next_statement_ordinal(line, &mut statement_ordinal);
-            let named_line = names
-                .and_then(|names| {
-                    let speaker = &names.get(&sentence_id?)?.display;
-                    let mut value: Value = serde_json::from_str(line).ok()?;
-                    value
-                        .as_object_mut()?
-                        .insert("speaker".into(), Value::String(speaker.clone()));
-                    Some(value.to_string())
-                })
-                .or_else(|| numbers.and_then(|numbers| crate::renumber_line(line, numbers)));
+            let voice_label = names
+                .and_then(|names| names.get(&sentence_id?))
+                .filter(|_| {
+                    let Some(Value::Object(record)) = serde_json::from_str::<Value>(line).ok()
+                    else {
+                        return false;
+                    };
+                    crate::line_coordinate(&record, sentence_id) == sentence_id
+                });
+            let named_line = display_speech_line(line, voice_label, numbers);
             let named = named_line.as_deref().unwrap_or(line);
             let labelled_line = name_labels
                 .and_then(|labels| label_line(named, labels.statements.get(&sentence_id?)?));
@@ -496,6 +499,7 @@ pub fn read_segment_transcript_page_with_body_policy(
             if !text.trim().is_empty() {
                 entry_content_kinds.push(content_kind);
                 entries.push(SegmentTranscriptEntry {
+                    speaker_candidate: voice_label.and_then(|label| label.candidate.clone()),
                     turn_part: None,
                     channel: source_channel(
                         &segment_origin,
@@ -818,7 +822,9 @@ fn is_transcript_name(name: &str) -> bool {
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
 struct ResolvedSpeakerLabel {
-    display: String,
+    display: Option<String>,
+    candidate: Option<String>,
+    revision: Option<String>,
     is_owner: bool,
     entity_id: Option<String>,
 }
@@ -891,21 +897,44 @@ fn local_speaker_names(
         .iter()
         .filter_map(|row| {
             let id = row.get("sentence_id")?.as_i64()?;
-            let name = speakers.voices.name_for(row)?;
-            let entity_id = row
-                .get("speaker")
-                .and_then(Value::as_str)
-                .map(str::to_owned);
-            let is_owner = entity_id.as_deref() == Some(speakers.voices.principal.as_str());
-            let display = if is_owner {
-                speakers.owner.clone()
-            } else {
-                name
-            };
+            let matched = speakers.voices.name_for(row);
+            let entity = solstone_core_speaker_id::attribution::matched_fields(row);
+            let is_owner = matched.is_some() && entity == Some(speakers.voices.principal.as_str());
+            let display = matched.map(|name| {
+                if is_owner {
+                    speakers.owner.clone()
+                } else {
+                    name
+                }
+            });
+            let candidate = speakers.voices.candidate_for(row).map(|name| {
+                if solstone_core_speaker_id::attribution::candidate_fields(row)
+                    == Some(speakers.voices.principal.as_str())
+                {
+                    speakers.owner.clone()
+                } else {
+                    name.to_owned()
+                }
+            });
+            if display.is_none() && candidate.is_none() {
+                return None;
+            }
+            let entity_id = display.as_ref().and(entity).map(str::to_owned);
+            let revision = serde_json::to_string(&(
+                solstone_core_speaker_id::attribution::candidate_fields(row),
+                row.get("method"),
+                row.get("attribution_policy"),
+                row.get("owner_margin_declined"),
+                row.get("acoustic_margin_declined"),
+                row.get("evidence_revision"),
+            ))
+            .ok();
             Some((
                 id,
                 ResolvedSpeakerLabel {
                     display,
+                    candidate,
+                    revision,
                     is_owner,
                     entity_id,
                 },
@@ -1183,6 +1212,8 @@ const MAX_INDEXED_SPEECH_FILE_BYTES: usize = 32 * 1024 * 1024;
 /// speaker naming, run numbering, and possible-name labelling as `get_transcript`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedSpeechLine {
+    /// Reviewable voice suggestion, kept out of identity and speaker filters.
+    pub speaker_candidate: Option<String>,
     /// Full rendered line as `get_transcript` renders it (e.g. `[16:37:14] Nick Sorrell: ...`).
     pub text: String,
     /// Exact line wall clock from the JSONL record (e.g. `16:37:14`), omitted when untimed or absent.
@@ -1388,6 +1419,7 @@ pub fn read_spoken_segment_lines(
                     time,
                     speaker,
                     is_owner: false,
+                    speaker_candidate: None,
                     speaker_entity_id: None,
                     untimed,
                 });
@@ -1535,9 +1567,30 @@ fn resolve_granola_spoken_chunk(
         time,
         speaker,
         is_owner: false,
+        speaker_candidate: None,
         speaker_entity_id: None,
         untimed,
     })
+}
+
+fn display_speech_line(
+    line: &str,
+    label: Option<&ResolvedSpeakerLabel>,
+    numbers: Option<&BTreeMap<i64, i64>>,
+) -> Option<String> {
+    let numbered = numbers.and_then(|numbers| crate::renumber_line(line, numbers));
+    let label = match label {
+        Some(label) => label,
+        None => return numbered,
+    };
+    let mut record: Value = serde_json::from_str(numbered.as_deref().unwrap_or(line)).ok()?;
+    if let Some(display) = &label.display {
+        record["speaker"] = Value::String(display.clone());
+    } else if label.candidate.is_some() && record.get("speaker").is_some_and(Value::is_string) {
+        // A stale stored name must not fill the factual slot beside a suggestion.
+        record["speaker"] = Value::Null;
+    }
+    Some(record.to_string())
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1551,16 +1604,15 @@ fn render_speech_record(
     raw_line: &str,
     statement_ordinal: i64,
 ) -> Option<ResolvedSpeechLine> {
-    let voice_label = labels.and_then(|names| names.get(&statement_ordinal));
-    let named_line = voice_label
-        .and_then(|label| {
-            let mut value: Value = serde_json::from_str(raw_line).ok()?;
-            value
-                .as_object_mut()?
-                .insert("speaker".into(), Value::String(label.display.clone()));
-            Some(value.to_string())
-        })
-        .or_else(|| run_numbers.and_then(|numbers| crate::renumber_line(raw_line, numbers)));
+    let voice_label = labels
+        .and_then(|names| names.get(&statement_ordinal))
+        .filter(|_| {
+            let Some(Value::Object(record)) = serde_json::from_str::<Value>(raw_line).ok() else {
+                return false;
+            };
+            crate::line_coordinate(&record, Some(statement_ordinal)) == Some(statement_ordinal)
+        });
+    let named_line = display_speech_line(raw_line, voice_label, run_numbers);
     let named = named_line.as_deref().unwrap_or(raw_line);
     let labelled_line = possible_names
         .and_then(|labels| label_line(named, labels.statements.get(&statement_ordinal)?));
@@ -1608,6 +1660,7 @@ fn render_speech_record(
         time,
         speaker,
         is_owner: voice_label.is_some_and(|label| label.is_owner),
+        speaker_candidate: voice_label.and_then(|label| label.candidate.clone()),
         speaker_entity_id: voice_label.and_then(|label| label.entity_id.clone()),
         untimed,
     })
@@ -1779,6 +1832,7 @@ impl SpeechLineCache {
                     time,
                     speaker,
                     is_owner: false,
+                    speaker_candidate: None,
                     speaker_entity_id: None,
                     untimed: *untimed,
                 })
@@ -2231,7 +2285,7 @@ mod tests {
         let original = read();
         fs::write(
             dir.join("talents/speaker_labels.json"),
-            r#"{"labels":[{"sentence_id":1,"speaker":"person-a","method":"acoustic"}]}"#,
+            r#"{"labels":[{"sentence_id":1,"speaker":"person-a","method":"acoustic","confidence":"high","attribution_policy":2}]}"#,
         )
         .unwrap();
         assert_eq!(read(), original);
@@ -2332,6 +2386,7 @@ mod tests {
         assert_eq!(
             page.entries,
             vec![super::SegmentTranscriptEntry {
+                speaker_candidate: None,
                 turn_part: None,
                 text: "[14:00:00] Maya checked the orchard irrigation pump this morning."
                     .to_owned(),
@@ -2369,11 +2424,13 @@ mod tests {
             page.entries,
             vec![
                 super::SegmentTranscriptEntry {
+                    speaker_candidate: None,
                     turn_part: None,
                     text: "[00:00:01] what was said".to_owned(),
                     channel: "Transcript",
                 },
                 super::SegmentTranscriptEntry {
+                    speaker_candidate: None,
                     turn_part: None,
                     text: "approved transcript line".to_owned(),
                     channel: "Imported Conversation",
@@ -2580,6 +2637,7 @@ mod tests {
         assert_eq!(
             pages[0],
             vec![super::SegmentTranscriptEntry {
+                speaker_candidate: None,
                 turn_part: None,
                 text: "## Strava workout: Morning Run\nRun\n10.2 km".to_owned(),
                 channel: "Imported Text",
@@ -2714,14 +2772,52 @@ mod tests {
     }
 
     #[test]
+    fn tentative_agent_name_does_not_own_the_line_and_changes_the_continuation() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = named_segment(root.path());
+        let mut text = String::from("{\"raw\":\"audio.flac\"}\n");
+        for id in 1..=102 {
+            text.push_str(&serde_json::json!({"start":"00:00:01","sentence_id":id,"speaker":1,"text":"the same words"}).to_string());
+            text.push('\n');
+        }
+        fs::write(dir.join("audio.jsonl"), text).unwrap();
+        let write = |revision| {
+            fs::write(dir.join("talents/speaker_labels.json"), serde_json::json!({"labels":[
+            {"sentence_id":1,"speaker":null,"candidate":"person-b","confidence":"medium","method":"owner_centroid","evidence_revision":revision}
+        ]}).to_string()).unwrap()
+        };
+        write(1);
+        let segment = iter_segments(root.path(), PathOrDay::Day("20260914"))
+            .unwrap()
+            .pop()
+            .unwrap();
+        let page = read_segment_transcript_page(&segment, None, Some(&speakers()), None).unwrap();
+        assert_eq!(
+            page.entries[0].speaker_candidate.as_deref(),
+            Some("Bea (owner)")
+        );
+        assert!(!page.entries[0].text.contains("Bea"));
+        let spoken =
+            super::read_spoken_segment_lines(&segment, Some(&speakers()), None, None).unwrap();
+        assert!(!spoken.lines[0].is_owner);
+        assert!(spoken.lines[0].speaker_entity_id.is_none());
+        assert_eq!(spoken.lines[0].speaker.as_deref(), Some("Speaker 1"));
+        write(2);
+        assert!(
+            read_segment_transcript_page(&segment, page.next.as_ref(), Some(&speakers()), None)
+                .is_err()
+        );
+    }
+
+    #[test]
     fn local_names_follow_statement_ordinals_across_pages() {
         let root = tempfile::tempdir().unwrap();
         let dir = named_segment(root.path());
         let mut text = String::from("{\"raw\":\"audio.flac\"}\n\ninvalid\n");
         for id in 1..=102 {
-            // Explicit IDs deliberately disagree with the owner-view ordinals.
+            // The captured sentence IDs agree with the review coordinates.
             text.push_str(
-                &serde_json::json!({"start":"00:00:01", "sentence_id":9000+id,
+                &serde_json::json!({"start":"00:00:01", "sentence_id":id,
                 "source":"mic", "speaker":1, "text":format!("sentence {id}"),
                 "ignored": "x".repeat(1024)})
                 .to_string(),
@@ -2732,9 +2828,9 @@ mod tests {
         fs::write(
             dir.join("talents/speaker_labels.json"),
             serde_json::json!({"labels":[
-                {"sentence_id":1,"speaker":"person-b","method":"owner_centroid"},
-                {"sentence_id":100,"speaker":"person-a","method":"acoustic"},
-                {"sentence_id":101,"speaker":"person-b","method":"owner_centroid","owner_margin_declined":true},
+                {"sentence_id":1,"speaker":"person-b","method":"owner_centroid","confidence":"high","attribution_policy":2},
+                {"sentence_id":100,"speaker":"person-a","method":"acoustic","confidence":"high","attribution_policy":2},
+                {"sentence_id":101,"speaker":"person-b","method":"owner_centroid","confidence":"high","owner_margin_declined":true,"attribution_policy":2},
                 {"sentence_id":102,"speaker":"person-a","method":"contextual"}
             ]})
             .to_string(),
@@ -2771,7 +2867,7 @@ mod tests {
         fs::write(
             dir.join("talents/speaker_labels.json"),
             serde_json::json!({"labels":[
-                {"sentence_id":1,"speaker":"person-b","method":"owner_centroid"},
+                {"sentence_id":1,"speaker":"person-b","method":"owner_centroid","confidence":"high","attribution_policy":2},
                 {"sentence_id":100,"speaker":"person-a","method":"contextual"}
             ]})
             .to_string(),
@@ -2796,7 +2892,7 @@ mod tests {
         let rows = ["person-a", "tool", "blocked", "missing", "nameless"]
             .iter()
             .enumerate()
-            .map(|(i, id)| serde_json::json!({"sentence_id":i+1,"speaker":id,"method":"acoustic"}))
+            .map(|(i, id)| serde_json::json!({"sentence_id":i+1,"speaker":id,"method":"acoustic","confidence":"high","attribution_policy":2}))
             .collect::<Vec<_>>();
         let labels = serde_json::json!({"labels":rows}).to_string();
         fs::write(dir.join("talents/speaker_labels.json"), &labels).unwrap();
@@ -2942,7 +3038,7 @@ mod tests {
         .unwrap();
         fs::write(
             dir.join("talents/speaker_labels.json"),
-            "{\"labels\":[{\"sentence_id\":1,\"speaker\":\"person-a\",\"method\":\"acoustic\"}]}",
+            "{\"labels\":[{\"sentence_id\":1,\"speaker\":\"person-a\",\"method\":\"acoustic\",\"confidence\":\"high\",\"attribution_policy\":2}]}",
         )
         .unwrap();
         let segment = iter_segments(root.path(), PathOrDay::Day("20260914"))
@@ -3709,7 +3805,7 @@ mod tests {
             serde_json::json!({
                 "labels": [
                     {"sentence_id": 1, "speaker": "person_owner", "method": "user_assigned", "confidence": "high"},
-                    {"sentence_id": 2, "speaker": "person_owner", "method": "owner_centroid", "confidence": "high"},
+                    {"sentence_id": 2, "speaker": "person_owner", "method": "owner_centroid", "confidence": "high","attribution_policy":2},
                     {"sentence_id": 3, "speaker": "person_other", "method": "text_inferred", "confidence": "low"}
                 ]
             })

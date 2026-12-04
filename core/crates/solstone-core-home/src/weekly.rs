@@ -1020,6 +1020,106 @@ fn memory_activity(journal: &Path, memory: &TrustedMemory) -> Option<MemoryActiv
     })
 }
 
+impl TrustedSaid {
+    /// Proof shared by the local week page and the scoped agent projection.
+    pub fn supported_by(&self, lines: &[solstone_core_transcripts::OwnerVoiceSentence]) -> bool {
+        let matching = lines.iter().filter(|line| match &self.evidence {
+            SaidEvidence::Legacy => true,
+            SaidEvidence::Sentence { file, sentence_id } => {
+                line.file == *file && line.sentence_id == *sentence_id
+            }
+            SaidEvidence::Unreadable => false,
+        });
+        if matches!(self.evidence, SaidEvidence::Sentence { .. })
+            && matching.clone().take(2).count() != 1
+        {
+            return false;
+        }
+        solstone_core_transcripts::unique_owner_span(
+            &self.quote,
+            matching.map(|line| line.text.as_str()),
+        )
+        .is_some()
+    }
+}
+
+/// Only inspect activities cited by the displayed week. Never open a filename
+/// supplied by the saved quotation. Several quotes can cite the same recording.
+fn recheck_said(journal: &Path, said: &mut Said) {
+    let Said::Entries(entries) = said else {
+        return;
+    };
+    if entries.is_empty() {
+        return;
+    }
+    use solstone_core_speaker_resolve::owner_admission::{OwnerAdmission, admitted_owner_id};
+    let OwnerAdmission::Admitted(principal) = admitted_owner_id(journal) else {
+        entries.clear();
+        return;
+    };
+    let owner_voice_confirmed =
+        solstone_core_speaker_resolve::owner_centroid::load_centroid_of_admitted_owner(
+            journal, &principal,
+        )
+        .ok()
+        .flatten()
+        .is_some();
+    let voices = solstone_core_transcripts::VoiceNames {
+        principal,
+        owner_voice_confirmed,
+        ..Default::default()
+    };
+    let mut by_activity = std::collections::BTreeMap::new();
+    entries.retain(|entry| {
+        let Some((facet, day, id)) = activity_reference(&entry.uri) else {
+            return false;
+        };
+        let lines = by_activity.entry(entry.uri.clone()).or_insert_with(|| {
+            let mut lines = Vec::new();
+            let Ok(Some(activity)) =
+                solstone_core_facets::get_activity_record(journal, &facet, &day, &id)
+            else {
+                return lines;
+            };
+            let Some(stream) =
+                solstone_core_segment::effective_activity_stream(journal, &day, &activity)
+            else {
+                return lines;
+            };
+            for key in activity
+                .get("segments")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect::<BTreeSet<_>>()
+            {
+                let Ok(dir) =
+                    solstone_core_segment::SegmentDir::resolve_live(journal, &day, key, stream)
+                else {
+                    continue;
+                };
+                if !matches!(
+                    solstone_core_segment::owner_deletion_state(dir.path()),
+                    Ok(solstone_core_segment::OwnerDeletionState::Live)
+                ) {
+                    continue;
+                }
+                if let Some(mut matched) = solstone_core_transcripts::bounded_owner_voice_sentences(
+                    journal,
+                    dir.path(),
+                    &voices,
+                    4 * 1024 * 1024,
+                ) {
+                    lines.append(&mut matched);
+                }
+            }
+            lines
+        });
+        entry.supported_by(lines)
+    });
+}
+
 fn shown_quote_count(said: &Said, left_out_keys: &BTreeSet<String>) -> usize {
     match said {
         Said::Unreadable => 0,
@@ -1107,7 +1207,7 @@ pub fn page_model_in(
     is_moment: &dyn Fn(&str) -> bool,
     locale: &str,
 ) -> Result<Value, WeekJudgment> {
-    let trusted = match judge(journal, day) {
+    let mut trusted = match judge(journal, day) {
         WeekJudgment::Page(t) => t,
         WeekJudgment::Absent if has_factual_week_data(journal, day) => {
             return factual_page_model_in(journal, day, current_year, locale);
@@ -1115,6 +1215,7 @@ pub fn page_model_in(
         other => return Err(other),
     };
 
+    recheck_said(journal, &mut trusted.said);
     let start_date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
     let title = format_week_title(start_date, current_year, locale);
 
@@ -1878,7 +1979,8 @@ pub(crate) fn card_at(context: &HomeContext) -> Value {
     first_card(context)
 }
 
-fn week_card(context: &HomeContext, stem_date: Date, trusted: TrustedWeek) -> Value {
+fn week_card(context: &HomeContext, stem_date: Date, mut trusted: TrustedWeek) -> Value {
+    recheck_said(context.journal_root(), &mut trusted.said);
     let locale = context.locale();
     let title = format_week_title(stem_date, i32::from(context.local_date().year()), locale);
     let day = solstone_core_time::day_key(stem_date);
@@ -3101,6 +3203,48 @@ mod tests {
     #[test]
     fn said_section_order_intro_and_card() {
         let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "entities/owner/entity.json",
+            r#"{"id":"owner","type":"Person","name":"Ari","is_principal":true}"#,
+        );
+        for (day, records) in [
+            ("20260308", vec![("meeting_1", "090000_300", "q-sun")]),
+            (
+                "20260309",
+                vec![("meeting_1", "090000_300", "I'll get you the deck")],
+            ),
+            (
+                "20260310",
+                vec![
+                    ("meeting_1", "090000_300", "q-tue-a"),
+                    ("meeting_2", "100000_300", "q-tue-b"),
+                ],
+            ),
+            ("20260311", vec![("meeting_1", "090000_300", "q-wed")]),
+        ] {
+            let mut activities = Vec::new();
+            for (id, segment, quote) in records {
+                activities.push(json!({"id":id,"stream":"mic","segments":[segment]}).to_string());
+                let dir = format!("chronicle/{day}/mic/{segment}");
+                write(
+                    root.path(),
+                    &format!("{dir}/audio.jsonl"),
+                    &json!({"start":"00:00:01","sentence_id":1,"speaker":1,"text":quote})
+                        .to_string(),
+                );
+                write(
+                    root.path(),
+                    &format!("{dir}/talents/speaker_labels.json"),
+                    r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+                );
+            }
+            write(
+                root.path(),
+                &format!("facets/work/activities/{day}.jsonl"),
+                &activities.join("\n"),
+            );
+        }
         let said = format!(
             "[{},{},{},{}]",
             activity_said(
@@ -3240,6 +3384,19 @@ mod tests {
         assert!(card_quotes["memory"].is_null());
         assert!(card_quotes["empty"].is_null());
 
+        let day_labels = "chronicle/20260309/mic/090000_300/talents/speaker_labels.json";
+        write(
+            root.path(),
+            day_labels,
+            r#"{"labels":[{"sentence_id":1,"candidate":"owner","confidence":"medium","method":"owner_centroid"}]}"#,
+        );
+        assert_eq!(card(&ctx)["empty"], "nothing from this week is showing.");
+        assert!(page_model(root.path(), "20260308", 2026, &|_| false).unwrap()["said"].is_null());
+        write(
+            root.path(),
+            day_labels,
+            r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+        );
         let mut hidden = BTreeSet::new();
         hidden.insert("said-key".to_string());
         write(

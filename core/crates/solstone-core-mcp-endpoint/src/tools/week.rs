@@ -1089,23 +1089,7 @@ impl<'a> WeekSpeech<'a> {
             return false;
         };
         let lines = self.activity_speech(facet, day, id, voices);
-        let candidates = lines.iter().filter(|line| match &entry.evidence {
-            SaidEvidence::Legacy => true,
-            SaidEvidence::Sentence { file, sentence_id } => {
-                line.file == *file && line.sentence_id == *sentence_id
-            }
-            SaidEvidence::Unreadable => false,
-        });
-        if matches!(entry.evidence, SaidEvidence::Sentence { .. })
-            && candidates.clone().take(2).count() != 1
-        {
-            return false;
-        }
-        solstone_core_transcripts::unique_owner_span(
-            &entry.quote,
-            candidates.map(|l| l.text.as_str()),
-        )
-        .is_some()
+        entry.supported_by(&lines)
     }
     fn activity_speech(
         &self,
