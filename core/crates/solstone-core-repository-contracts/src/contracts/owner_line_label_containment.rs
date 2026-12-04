@@ -46,7 +46,7 @@ const LOADER_TOKENS: [&str; 1] = ["load_who_spoke"];
 
 /// Production sources allowed to call the who-spoke loader: the loader itself
 /// and the readers that show who spoke, relative to `core/crates`.
-const LOADER_ALLOWED: [&str; 10] = [
+const LOADER_ALLOWED: [&str; 11] = [
     "solstone-core-transcripts/src/who_spoke.rs",
     // The talent transcript view and the owner's own lines.
     "solstone-core-transcripts/src/lib.rs",
@@ -60,6 +60,8 @@ const LOADER_ALLOWED: [&str; 10] = [
     "solstone-core-talent-runtime/src/participation.rs",
     // Indexed speaker connections respect effective owner corrections.
     "solstone-core-indexer/src/edges/mod.rs",
+    // Recheck the same connection before the indexer refreshes its stored row.
+    "solstone-core-indexer/src/edges/speaker.rs",
     // Linked sharing.
     "solstone-core-linked-share/src/source.rs",
     // A who-said-it suggestion's review card and its staleness baseline.
