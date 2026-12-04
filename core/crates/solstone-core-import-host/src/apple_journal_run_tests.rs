@@ -374,9 +374,18 @@ fn apple_journal_preview_run_audio_image_and_trash_companions_round_trip() {
         .filter(|entry| entry.file_type().is_ok_and(|t| t.is_dir()))
         .collect();
     assert_eq!(image_segs.len(), 1);
-    // The photo is listed under its name from the export, not a temporary file's.
+    // The photo is titled after its entry, not its export asset ID, while preserving provenance.
     let photo_doc = fs::read_to_string(image_segs[0].path().join("image_transcript.md")).unwrap();
-    assert_eq!(photo_doc.lines().next(), Some("# PHOTO-42"), "{photo_doc}");
+    assert_eq!(
+        photo_doc.lines().next(),
+        Some("# Morning Walk"),
+        "{photo_doc}"
+    );
+    let photo_obs: serde_json::Value = serde_json::from_slice(
+        &fs::read(image_segs[0].path().join("photo_observation.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(photo_obs["source"]["original_filename"], "PHOTO-42.png");
 
     // Verify real FFmpeg remuxed .m4a segment created under import.audio.
     let audio_day = journal.path().join("chronicle/20261118/import.audio");
@@ -623,7 +632,22 @@ fn day_one_registry_publishes_notes_and_reports_what_was_missing() {
         .join(&image.day)
         .join(&image.stream)
         .join(&image.segment);
-    assert!(dir.join("image_source.json").is_file());
+    let image_source: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("image_source.json")).unwrap()).unwrap();
+    assert_eq!(
+        image_source["source_name"],
+        "bd454c7c241d392688d5ea42322030f2.png"
+    );
+    let image_transcript = fs::read_to_string(dir.join("image_transcript.md")).unwrap();
+    assert_eq!(
+        image_transcript.lines().next(),
+        Some("# one"),
+        "{image_transcript}"
+    );
+    assert!(
+        !image_transcript.contains("bd454c7c241d392688d5ea42322030f2"),
+        "{image_transcript}"
+    );
     assert!(fs::read_dir(dir).unwrap().all(|f| {
         !f.unwrap()
             .file_name()
@@ -636,8 +660,18 @@ fn day_one_registry_publishes_notes_and_reports_what_was_missing() {
                 .path()
                 .join(format!("config/day-one-imports/entries/{id:032x}.json"));
             let r: serde_json::Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
-            assert!(r["block"].as_str().unwrap().contains("/app/transcripts/"));
-            assert!(!r["block"].as_str().unwrap().contains("dayone-moment://"));
+            let block = r["block"].as_str().unwrap();
+            assert!(block.contains("/app/transcripts/"), "{block}");
+            assert!(!block.contains("dayone-moment://"), "{block}");
+            assert!(
+                !block.contains("bd454c7c241d392688d5ea42322030f2"),
+                "inline link must not leak MD5 hash: {block}"
+            );
+            let expected_label = if id == 1 { "[one](" } else { "[two](" };
+            assert!(
+                block.contains(expected_label),
+                "expected {expected_label} in {block}"
+            );
             r["assets"][0]["placements"].clone()
         })
         .collect::<Vec<_>>();
@@ -683,4 +717,646 @@ fn day_one_registry_publishes_notes_and_reports_what_was_missing() {
     let after: serde_json::Value = serde_json::from_str(&again.stdout).unwrap();
     assert_eq!(after["entries"], 0);
     assert_eq!(after["estimated_thoughts"], 0);
+}
+
+// Distinct 1x1 PNG fixtures with precomputed lowercase MD5 digests for Day One tests.
+const PNG_RED: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0x00,
+    0x00, 0x03, 0x01, 0x01, 0x00, 0xc9, 0xfe, 0x92, 0xef, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_RED_MD5: &str = "ee76702403cd15dbc71587365494cbe5";
+
+const PNG_GREEN: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x60, 0xf8, 0xcf, 0x00,
+    0x00, 0x02, 0x02, 0x01, 0x00, 0x7b, 0x09, 0x81, 0x78, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_GREEN_MD5: &str = "de8889485b29bf5b442f171df8fcbf4b";
+
+const PNG_BLUE: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x60, 0x60, 0xf8, 0x0f,
+    0x00, 0x01, 0x03, 0x01, 0x00, 0x08, 0x89, 0xc2, 0xec, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_BLUE_MD5: &str = "6c0cf0948e03090bd23e53d44953fbfe";
+
+const PNG_YELLOW: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xff, 0x9f, 0x01,
+    0x00, 0x04, 0xff, 0x01, 0xff, 0x5d, 0x7d, 0x02, 0x87, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_YELLOW_MD5: &str = "0e953773c6c6375155eb35896df50a2c";
+
+const PNG_MAGENTA: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xf0, 0x1f,
+    0x00, 0x04, 0x00, 0x01, 0xff, 0x22, 0x0a, 0x3a, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_MAGENTA_MD5: &str = "db0b7938988417a1cedbe4657b8fd968";
+
+const PNG_CYAN: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x60, 0xf8, 0xff, 0x1f,
+    0x00, 0x03, 0x01, 0x01, 0xff, 0xb6, 0x12, 0xa2, 0xd5, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_CYAN_MD5: &str = "6b232a2413b0aa05f057a586e412acba";
+
+const PNG_BROWN: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x68, 0x70, 0x50, 0x00,
+    0x00, 0x02, 0x24, 0x00, 0xe1, 0xab, 0x59, 0x62, 0x27, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_BROWN_MD5: &str = "aa7354d3d905767340b5a73b2debbb8b";
+
+const PNG_NAVY: &[u8] = &[
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x50, 0x70, 0x68, 0x00,
+    0x00, 0x01, 0x64, 0x00, 0xe1, 0xc7, 0x13, 0xc9, 0xf6, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+];
+const PNG_NAVY_MD5: &str = "6af5ad4d04e4ad25bff7708b74d74ade";
+
+fn image_headings_on_day(journal: &Path, day: &str) -> Vec<(std::path::PathBuf, String)> {
+    let day_dir = journal.join("chronicle").join(day).join("import.image");
+    let mut out = Vec::new();
+    let Ok(entries) = fs::read_dir(&day_dir) else {
+        return out;
+    };
+    let mut dirs: Vec<_> = entries
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    dirs.sort();
+    for dir in dirs {
+        let tx = fs::read_to_string(dir.join("image_transcript.md")).unwrap();
+        let heading = tx.lines().next().unwrap_or_default().to_owned();
+        out.push((dir, heading));
+    }
+    out
+}
+
+#[test]
+fn apple_journal_photo_titles_cover_titled_untitled_and_multi_photo_entries() {
+    let journal = tempfile::tempdir().unwrap();
+    let upload_dir = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+
+    // 1. Titled entry, single photo with UUID filename.
+    let titled_html = r#"<!DOCTYPE html><html><body><div class="pageContainer">
+  <div class="pageHeader">Wednesday, November 18, 2026</div>
+  <div class="title">Morning Walk</div>
+  <div class="bodyText"><p>Walked by the creek.</p>
+    <div class="gridItem assetType_photo"><img src="../Resources/E4A2F01B-1234-5678-90AB-CDEF12345678.png" /></div>
+  </div>
+</div></body></html>"#;
+
+    // 2. Untitled entry with prose and Apple's same-day space collision filename `2026-11-19 (1).html`.
+    let untitled_prose_html = r#"<!DOCTYPE html><html><body><div class="pageContainer">
+  <div class="pageHeader">Thursday, November 19, 2026</div>
+  <div class="bodyText"><p><strong>Sunday hike</strong> by the river</p>
+    <div class="gridItem assetType_photo"><img src="../Resources/9A8B7C6D-0001-0002-0003-000000000001.png" /></div>
+  </div>
+</div></body></html>"#;
+
+    // 3. Untitled photo-only entry (no title, no body text, only mood card + photo).
+    let untitled_photo_only_html = r#"<!DOCTYPE html><html><body><div class="pageContainer">
+  <div class="pageHeader">Friday, November 20, 2026</div>
+  <div class="assetGrid">
+    <div id="STATE-1" class="gridItem assetType_stateOfMind"><div>Calm</div></div>
+    <div id="IMG-ONLY" class="gridItem assetType_photo"><img src="../Resources/11223344-5566-7788-99AA-BBCCDDEEFF00.png" /></div>
+  </div>
+</div></body></html>"#;
+
+    // 4. Titled entry with 3 distinct photos plus a duplicate reference to photo 1's bytes.
+    let multi_html = r#"<!DOCTYPE html><html><body><div class="pageContainer">
+  <div class="pageHeader">Saturday, November 21, 2026</div>
+  <div class="title">Canyon Trip</div>
+  <div class="assetGrid">
+    <div id="M-1" class="gridItem assetType_photo"><img src="../Resources/AAAA0001.png" /></div>
+    <div id="M-2" class="gridItem assetType_photo"><img src="../Resources/AAAA0002.png" /></div>
+    <div id="M-3" class="gridItem assetType_photo"><img src="../Resources/AAAA0003.png" /></div>
+    <div id="M-DUP" class="gridItem assetType_photo"><img src="../Resources/AAAA0001-DUP.png" /></div>
+  </div>
+</div></body></html>"#;
+
+    // 5. Single-photo entry referencing identical bytes under two asset names must stay unnumbered.
+    let dup_single_html = r#"<!DOCTYPE html><html><body><div class="pageContainer">
+  <div class="pageHeader">Sunday, November 22, 2026</div>
+  <div class="title">Mirror Pond</div>
+  <div class="assetGrid">
+    <div id="D-1" class="gridItem assetType_photo"><img src="../Resources/BBBB0001.png" /></div>
+    <div id="D-2" class="gridItem assetType_photo"><img src="../Resources/BBBB0002.png" /></div>
+  </div>
+</div></body></html>"#;
+
+    let archive_path = upload_dir.path().join("AppleJournalEntries.zip");
+    fs::write(
+        &archive_path,
+        build_stored_zip(&[
+            (
+                "AppleJournalEntries/Entries/2026-11-18_Morning_Walk.html",
+                titled_html.as_bytes(),
+            ),
+            (
+                "AppleJournalEntries/Entries/2026-11-19 (1).html",
+                untitled_prose_html.as_bytes(),
+            ),
+            (
+                "AppleJournalEntries/Entries/2026-11-20.html",
+                untitled_photo_only_html.as_bytes(),
+            ),
+            (
+                "AppleJournalEntries/Entries/2026-11-21_Canyon_Trip.html",
+                multi_html.as_bytes(),
+            ),
+            (
+                "AppleJournalEntries/Entries/2026-11-22_Mirror_Pond.html",
+                dup_single_html.as_bytes(),
+            ),
+            (
+                "AppleJournalEntries/Resources/E4A2F01B-1234-5678-90AB-CDEF12345678.png",
+                PNG_RED,
+            ),
+            (
+                "AppleJournalEntries/Resources/9A8B7C6D-0001-0002-0003-000000000001.png",
+                PNG_GREEN,
+            ),
+            (
+                "AppleJournalEntries/Resources/11223344-5566-7788-99AA-BBCCDDEEFF00.png",
+                PNG_BLUE,
+            ),
+            ("AppleJournalEntries/Resources/AAAA0001.png", PNG_YELLOW),
+            ("AppleJournalEntries/Resources/AAAA0002.png", PNG_MAGENTA),
+            ("AppleJournalEntries/Resources/AAAA0003.png", PNG_CYAN),
+            ("AppleJournalEntries/Resources/AAAA0001-DUP.png", PNG_YELLOW),
+            ("AppleJournalEntries/Resources/BBBB0001.png", PNG_BROWN),
+            ("AppleJournalEntries/Resources/BBBB0002.png", PNG_BROWN),
+        ]),
+    )
+    .unwrap();
+
+    let pdf = NullPdfWorker;
+    let model = NullDocumentModelClient;
+    let image = DescribedImage;
+    let reindex = IndexScan {
+        journal: journal.path().to_path_buf(),
+    };
+    let seams = SourceSeams {
+        pdf: &pdf,
+        model: &model,
+        image: &image,
+        reindex: &reindex,
+    };
+
+    let (run, _) = run_with_seams(
+        RegistryDispatch {
+            media: archive_path.clone(),
+            source: RegistrySource::AppleJournal,
+            timestamp: "20261202_000100".to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(run.exit_code, 0, "stderr={}", run.stderr);
+
+    // Titled entry: heading is entry title, photo_observation.json keeps real UUID member filename.
+    let day18 = image_headings_on_day(journal.path(), "20261118");
+    assert_eq!(day18.len(), 1);
+    assert_eq!(day18[0].1, "# Morning Walk");
+    let obs18: serde_json::Value =
+        serde_json::from_slice(&fs::read(day18[0].0.join("photo_observation.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        obs18["source"]["original_filename"],
+        "E4A2F01B-1234-5678-90AB-CDEF12345678.png"
+    );
+
+    // Untitled with prose: cleaned first line, not "(1)" or "Journal Entry" or UUID.
+    let day19 = image_headings_on_day(journal.path(), "20261119");
+    assert_eq!(day19.len(), 1);
+    assert_eq!(day19[0].1, "# Sunday hike by the river");
+
+    // Untitled photo-only: deliberate source + date fallback, never "Journal Entry" / "Photo entry" / UUID.
+    let day20 = image_headings_on_day(journal.path(), "20261120");
+    assert_eq!(day20.len(), 1);
+    assert_eq!(day20[0].1, "# Apple Journal · 2026-11-20");
+
+    // Multi-photo entry: 3 distinct photos numbered 1..=3; duplicate bytes collapsed.
+    let day21 = image_headings_on_day(journal.path(), "20261121");
+    let day21_headings: Vec<&str> = day21.iter().map(|(_, h)| h.as_str()).collect();
+    assert_eq!(
+        day21_headings,
+        vec![
+            "# Canyon Trip (photo 1)",
+            "# Canyon Trip (photo 2)",
+            "# Canyon Trip (photo 3)",
+        ]
+    );
+
+    // Duplicate-byte single photo stays unnumbered.
+    let day22 = image_headings_on_day(journal.path(), "20261122");
+    assert_eq!(day22.len(), 1);
+    assert_eq!(day22[0].1, "# Mirror Pond");
+
+    // Re-import non-retitling check: mutate existing heading to a sentinel and force re-import.
+    let tx18 = day18[0].0.join("image_transcript.md");
+    let old_doc = fs::read_to_string(&tx18).unwrap();
+    let mutated = old_doc.replacen("# Morning Walk", "# LEGACY-UUID", 1);
+    fs::write(&tx18, mutated).unwrap();
+
+    let (repeat, _) = run_with_seams(
+        RegistryDispatch {
+            media: archive_path,
+            source: RegistrySource::AppleJournal,
+            timestamp: "20261202_000200".to_owned(),
+            dry_run: false,
+            json: true,
+            force: true,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal.path(),
+        &seams,
+    );
+    assert_eq!(repeat.exit_code, 0, "stderr={}", repeat.stderr);
+    assert_eq!(image_headings_on_day(journal.path(), "20261118").len(), 1);
+    assert_eq!(
+        fs::read_to_string(&tx18).unwrap().lines().next(),
+        Some("# LEGACY-UUID"),
+        "re-import must not retitle already-imported photos"
+    );
+}
+
+#[test]
+fn day_one_photo_titles_cover_titled_untitled_and_multi_photo_entries() {
+    let journal = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let archive = files.path().join("DayOneExport.zip");
+
+    let manifest = json!({
+        "metadata": {"version": "1.0"},
+        "entries": [
+            {
+                "uuid": "10000000000000000000000000000001",
+                "creationDate": "2025-01-01T12:00:00Z",
+                "isPinned": false,
+                "text": "# Morning Walk\n\nWalked by the creek.\n![](dayone-moment://p1)",
+                "photos": [{"identifier": "p1", "md5": PNG_RED_MD5, "date": "2025-01-01T12:00:00Z"}]
+            },
+            {
+                "uuid": "10000000000000000000000000000002",
+                "creationDate": "2025-01-02T12:00:00Z",
+                "isPinned": false,
+                "text": "![](dayone-moment:/audio/a1)\n---\nWalked by the creek\n![](dayone-moment://p2)",
+                "photos": [{"identifier": "p2", "md5": PNG_GREEN_MD5, "date": "2025-01-02T12:00:00Z"}]
+            },
+            {
+                "uuid": "10000000000000000000000000000003",
+                "creationDate": "2025-01-03T12:00:00Z",
+                "isPinned": false,
+                "text": "![](dayone-moment://p3)",
+                "photos": [{"identifier": "p3", "md5": PNG_BLUE_MD5, "date": "2025-01-03T12:00:00Z"}]
+            },
+            {
+                "uuid": "10000000000000000000000000000004",
+                "creationDate": "2025-01-04T12:00:00Z",
+                "isPinned": false,
+                "title": "Canyon Trip",
+                "text": "![](dayone-moment://m1)\n![](dayone-moment://m2)\n![](dayone-moment://m3)",
+                "photos": [
+                    {"identifier": "m1", "md5": PNG_YELLOW_MD5, "date": "2025-01-04T12:00:00Z"},
+                    {"identifier": "m2", "md5": PNG_MAGENTA_MD5, "date": "2025-01-04T12:01:00Z"},
+                    {"identifier": "m3", "md5": PNG_CYAN_MD5, "date": "2025-01-04T12:02:00Z"}
+                ]
+            },
+            {
+                "uuid": "10000000000000000000000000000005",
+                "creationDate": "2025-01-05T12:00:00Z",
+                "isPinned": false,
+                "text": "![](dayone-moment://c1)\n![](dayone-moment://c2)",
+                "photos": [
+                    {"identifier": "c1", "md5": PNG_BROWN_MD5, "date": "2025-01-05T12:00:00Z", "caption": "Dock at dawn"},
+                    {"identifier": "c2", "md5": PNG_NAVY_MD5, "date": "2025-01-05T12:01:00Z", "caption": "Campfire"}
+                ]
+            }
+        ]
+    });
+
+    let p_red = format!("photos/{PNG_RED_MD5}.png");
+    let p_green = format!("photos/{PNG_GREEN_MD5}.png");
+    let p_blue = format!("photos/{PNG_BLUE_MD5}.png");
+    let p_yellow = format!("photos/{PNG_YELLOW_MD5}.png");
+    let p_magenta = format!("photos/{PNG_MAGENTA_MD5}.png");
+    let p_cyan = format!("photos/{PNG_CYAN_MD5}.png");
+    let p_brown = format!("photos/{PNG_BROWN_MD5}.png");
+    let p_navy = format!("photos/{PNG_NAVY_MD5}.png");
+
+    fs::write(
+        &archive,
+        build_stored_zip(&[
+            ("Journal.json", manifest.to_string().as_bytes()),
+            (&p_red, PNG_RED),
+            (&p_green, PNG_GREEN),
+            (&p_blue, PNG_BLUE),
+            (&p_yellow, PNG_YELLOW),
+            (&p_magenta, PNG_MAGENTA),
+            (&p_cyan, PNG_CYAN),
+            (&p_brown, PNG_BROWN),
+            (&p_navy, PNG_NAVY),
+        ]),
+    )
+    .unwrap();
+
+    let reindex = IndexScan {
+        journal: journal.path().to_owned(),
+    };
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &reindex,
+    };
+    let dispatch = |dry: bool| RegistryDispatch {
+        source: RegistrySource::DayOne,
+        media: archive.clone(),
+        timestamp: "20261202_150000".into(),
+        dry_run: dry,
+        json: true,
+        force: false,
+        owner_timestamp: None,
+        fallback_timestamp: None,
+        facet: ImportFacet::Unattended,
+        listed_moves_shown: None,
+        bulk_selection: Default::default(),
+    };
+
+    let (review, _) = run_with_seams(dispatch(true), journal.path(), &seams);
+    assert_eq!(review.exit_code, 0, "{}", review.stderr);
+    let (run, _) = run_with_seams(dispatch(false), journal.path(), &seams);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+
+    // 1. Titled entry: heading + inline link + source_name provenance.
+    let day01 = image_headings_on_day(journal.path(), "20250101");
+    assert_eq!(day01.len(), 1);
+    assert_eq!(day01[0].1, "# Morning Walk");
+    let src01: serde_json::Value =
+        serde_json::from_slice(&fs::read(day01[0].0.join("image_source.json")).unwrap()).unwrap();
+    assert_eq!(src01["source_name"], format!("{PNG_RED_MD5}.png"));
+    let rec01: serde_json::Value = serde_json::from_slice(
+        &fs::read(
+            journal
+                .path()
+                .join("config/day-one-imports/entries/10000000000000000000000000000001.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let block01 = rec01["block"].as_str().unwrap();
+    assert!(
+        block01.contains("[Morning Walk](/app/transcripts/"),
+        "{block01}"
+    );
+    assert!(!block01.contains(PNG_RED_MD5), "{block01}");
+
+    // 2. Untitled entry with prose past audio embed & divider.
+    let day02 = image_headings_on_day(journal.path(), "20250102");
+    assert_eq!(day02.len(), 1);
+    assert_eq!(day02[0].1, "# Walked by the creek");
+
+    // 3. Untitled photo-only entry: never "Journal" (manifest stem) or MD5.
+    let day03 = image_headings_on_day(journal.path(), "20250103");
+    assert_eq!(day03.len(), 1);
+    assert_eq!(day03[0].1, "# Day One · 2025-01-03");
+    let rec03: serde_json::Value = serde_json::from_slice(
+        &fs::read(
+            journal
+                .path()
+                .join("config/day-one-imports/entries/10000000000000000000000000000003.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(
+        rec03["block"]
+            .as_str()
+            .unwrap()
+            .contains("[Day One · 2025-01-03](/app/transcripts/")
+    );
+
+    // 4. Multi-photo titled entry: numbered 1..=3 in image_transcript.md and inline links.
+    let day04 = image_headings_on_day(journal.path(), "20250104");
+    let day04_headings: Vec<&str> = day04.iter().map(|(_, h)| h.as_str()).collect();
+    assert_eq!(
+        day04_headings,
+        vec![
+            "# Canyon Trip (photo 1)",
+            "# Canyon Trip (photo 2)",
+            "# Canyon Trip (photo 3)",
+        ]
+    );
+    let rec04: serde_json::Value = serde_json::from_slice(
+        &fs::read(
+            journal
+                .path()
+                .join("config/day-one-imports/entries/10000000000000000000000000000004.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let block04 = rec04["block"].as_str().unwrap();
+    assert!(
+        block04.contains("[Canyon Trip (photo 1)](/app/transcripts/"),
+        "{block04}"
+    );
+    assert!(
+        block04.contains("[Canyon Trip (photo 2)](/app/transcripts/"),
+        "{block04}"
+    );
+    assert!(
+        block04.contains("[Canyon Trip (photo 3)](/app/transcripts/"),
+        "{block04}"
+    );
+
+    // 5. Textless entry with distinct per-photo captions stays unnumbered.
+    let day05 = image_headings_on_day(journal.path(), "20250105");
+    let day05_headings: Vec<&str> = day05.iter().map(|(_, h)| h.as_str()).collect();
+    assert_eq!(day05_headings, vec!["# Dock at dawn", "# Campfire"]);
+
+    // 6. Re-import non-retitling + legacy Asset compatibility (without "title" field):
+    //    mutate day 1 photo heading to sentinel and remove "title" from saved Asset record.
+    let tx01 = day01[0].0.join("image_transcript.md");
+    let old_doc = fs::read_to_string(&tx01).unwrap();
+    fs::write(&tx01, old_doc.replacen("# Morning Walk", "# LEGACY-MD5", 1)).unwrap();
+
+    let rec01_path = journal
+        .path()
+        .join("config/day-one-imports/entries/10000000000000000000000000000001.json");
+    let mut legacy_rec: serde_json::Value =
+        serde_json::from_slice(&fs::read(&rec01_path).unwrap()).unwrap();
+    if let Some(obj) = legacy_rec["assets"][0].as_object_mut() {
+        obj.remove("title");
+    }
+    fs::write(&rec01_path, serde_json::to_vec_pretty(&legacy_rec).unwrap()).unwrap();
+
+    // Same export reports 0 entries and leaves sentinel heading untouched.
+    let (again, _) = run_with_seams(dispatch(true), journal.path(), &seams);
+    assert_eq!(again.exit_code, 0, "{}", again.stderr);
+    let zero: serde_json::Value = serde_json::from_str(&again.stdout).unwrap();
+    assert_eq!(zero["entries"], 0);
+    assert_eq!(
+        fs::read_to_string(&tx01).unwrap().lines().next(),
+        Some("# LEGACY-MD5")
+    );
+
+    // A new Day One entry referencing the already-imported photo reuses its placement without retitling it.
+    let shared_manifest = json!({
+        "metadata": {"version": "1.0"},
+        "entries": [
+            {
+                "uuid": "10000000000000000000000000000006",
+                "creationDate": "2025-01-06T12:00:00Z",
+                "isPinned": false,
+                "title": "Throwback",
+                "text": "![](dayone-moment://p6)",
+                "photos": [{"identifier": "p6", "md5": PNG_RED_MD5, "date": "2025-01-01T12:00:00Z"}]
+            }
+        ]
+    });
+    fs::write(
+        &archive,
+        build_stored_zip(&[
+            ("Journal.json", shared_manifest.to_string().as_bytes()),
+            (&p_red, PNG_RED),
+        ]),
+    )
+    .unwrap();
+    let (shared_run, _) = run_with_seams(dispatch(false), journal.path(), &seams);
+    assert_eq!(shared_run.exit_code, 0, "{}", shared_run.stderr);
+    assert_eq!(
+        fs::read_to_string(&tx01).unwrap().lines().next(),
+        Some("# LEGACY-MD5"),
+        "shared photo already in journal must not be retitled"
+    );
+    let rec06: serde_json::Value = serde_json::from_slice(
+        &fs::read(
+            journal
+                .path()
+                .join("config/day-one-imports/entries/10000000000000000000000000000006.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let block06 = rec06["block"].as_str().unwrap();
+    assert!(
+        block06.contains("[Throwback](/app/transcripts/"),
+        "{block06}"
+    );
+    assert!(!block06.contains(PNG_RED_MD5), "{block06}");
+}
+
+#[test]
+fn install_journal_images_empty_title_falls_back_to_source_and_date_never_id() {
+    let journal = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let zone = jiff::tz::TimeZone::UTC;
+    let reindex = IndexScan {
+        journal: journal.path().to_owned(),
+    };
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &reindex,
+    };
+    let planned = [solstone_core_import_sources::apple_journal::PlannedImage {
+        file_name: format!("{PNG_RED_MD5}.png"),
+        title: "   \n\t  ".to_owned(),
+        bytes: PNG_RED.to_vec(),
+        owner_timestamp: "20250107_120000".to_owned(),
+    }];
+    let (segments, _) = super::install_journal_images(
+        journal.path(),
+        "imp-empty",
+        &zone,
+        &seams,
+        &planned,
+        solstone_core_import_sources::journal_photo_title::day_one_source_key(),
+        super::JournalPhotoStorage::Extract,
+    )
+    .unwrap();
+    assert_eq!(segments.len(), 1);
+    let tx = fs::read_to_string(
+        journal
+            .path()
+            .join("chronicle")
+            .join(&segments[0].day)
+            .join(&segments[0].stream)
+            .join(&segments[0].segment)
+            .join("image_transcript.md"),
+    )
+    .unwrap();
+    assert_eq!(tx.lines().next(), Some("# Day One · 2025-01-07"), "{tx}");
+    assert!(!tx.contains(PNG_RED_MD5), "{tx}");
+
+    // ExtractWithDescription mode also applies the entry title while keeping the real export filename in image_source.json.
+    let extracted = [solstone_core_import_sources::apple_journal::PlannedImage {
+        file_name: "E4A2F01B-1234-5678-90AB-CDEF12345678.png".to_owned(),
+        title: "Morning Walk".to_owned(),
+        bytes: PNG_GREEN.to_vec(),
+        owner_timestamp: "20250108_120000".to_owned(),
+    }];
+    let (ext_segs, _) = super::install_journal_images(
+        journal.path(),
+        "imp-extract-desc",
+        &zone,
+        &seams,
+        &extracted,
+        solstone_core_import_sources::journal_photo_title::apple_journal_source_key(),
+        super::JournalPhotoStorage::ExtractWithDescription,
+    )
+    .unwrap();
+    assert_eq!(ext_segs.len(), 1);
+    let ext_dir = journal
+        .path()
+        .join("chronicle")
+        .join(&ext_segs[0].day)
+        .join(&ext_segs[0].stream)
+        .join(&ext_segs[0].segment);
+    let ext_tx = fs::read_to_string(ext_dir.join("image_transcript.md")).unwrap();
+    assert_eq!(ext_tx.lines().next(), Some("# Morning Walk"), "{ext_tx}");
+    let ext_src: serde_json::Value =
+        serde_json::from_slice(&fs::read(ext_dir.join("image_source.json")).unwrap()).unwrap();
+    assert_eq!(
+        ext_src["source_name"],
+        "E4A2F01B-1234-5678-90AB-CDEF12345678.png"
+    );
 }

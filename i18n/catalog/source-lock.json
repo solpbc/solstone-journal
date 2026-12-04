@@ -603237,6 +603237,20 @@
       ]
     },
     {
+      "id": "journal.window.stored.image.entry.numbered",
+      "source": "99dbe9f77f1e8dd418d5739b08f54c8d5a063bddf0456f0a5345f5431a7cc5d0",
+      "contract": "7521c6bbe796386006c98faae0ff3390779a6bb6e4bae33114448b2c9df92aad",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.stored.image.entry.untitled",
+      "source": "4b7b76e5636ebef18f8089f8d06f3ccf3f567e9edc0735bb7606d2a102b9728c",
+      "contract": "c38872c2a0c75337398f11cee8921f23713f02d3f969d7b4099d050a33dc2dbd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.stored.image.format",
       "source": "afb2219a54d777b2a96b14826b8b47a5a0a551bc814a7acbd8bdc7b9ff43c5e3",
       "contract": "786be6fea2dc16d4dd480799233dfbde9db3e2f7d35755aa18c02c94d5f0fdf6",

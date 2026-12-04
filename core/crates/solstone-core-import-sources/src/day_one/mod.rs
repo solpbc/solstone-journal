@@ -35,6 +35,40 @@ fn rich(v: &Value) -> Value {
         v["richText"].clone()
     }
 }
+fn rich_text_lines(v: &Value) -> String {
+    let mut text = String::new();
+    let r = rich(v);
+    for b in r["contents"].as_array().into_iter().flatten() {
+        if let Some(s) = b["text"].as_str() {
+            text.push_str(s);
+            text.push('\n');
+        }
+    }
+    text
+}
+fn entry_photo_base_title(raw: &Value) -> Option<String> {
+    if let Some(title) = raw["title"]
+        .as_str()
+        .and_then(crate::journal_photo_title::clean_explicit_title)
+    {
+        return Some(title);
+    }
+    if let Some(text) = raw["text"].as_str()
+        && let Some(line) = crate::journal_photo_title::extract_prose_title(text, true)
+    {
+        return Some(line);
+    }
+    let rich_lines = rich_text_lines(raw);
+    crate::journal_photo_title::extract_prose_title(&rich_lines, true)
+}
+fn fallback_image_title_for_record(record: &Record) -> String {
+    entry_photo_base_title(&record.raw).unwrap_or_else(|| {
+        crate::journal_photo_title::untitled_photo_title(
+            crate::journal_photo_title::day_one_source_key(),
+            &crate::journal_photo_title::format_iso_day(&record.day),
+        )
+    })
+}
 fn body(v: &Value) -> String {
     let mut text = v["text"].as_str().unwrap_or("").to_owned();
     if text.trim().is_empty() {
@@ -333,6 +367,12 @@ pub fn plan(
                     continue;
                 }
             }
+            let entry_base_title = entry_photo_base_title(&raw);
+            let entry_iso_date = item
+                .stamp
+                .to_zoned_datetime(zone.clone())
+                .strftime("%Y-%m-%d")
+                .to_string();
             let verified = media::inspect(
                 &mut zip,
                 &paths,
@@ -340,6 +380,8 @@ pub fn plan(
                 &item.manifest,
                 &raw,
                 item.stamp,
+                entry_base_title.as_deref(),
+                &entry_iso_date,
             );
             counts.missing += verified.missing;
             counts.damaged += verified.damaged;
@@ -679,11 +721,22 @@ pub fn link_recordings(records: &mut [Record], files: &mut [PlannedFile]) {
                     "/app/transcripts/{}?stream={}#{}/transcript",
                     placement.day, placement.stream, placement.segment
                 );
-                let label = Path::new(&a.member)
-                    .file_name()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or(&a.kind)
-                    .replace(['[', ']', '\n', '\r'], " ");
+                let fallback_label;
+                let raw_label = if a.kind == "image" {
+                    if let Some(title) = a.title.as_deref().map(str::trim).filter(|s| !s.is_empty())
+                    {
+                        title
+                    } else {
+                        fallback_label = fallback_image_title_for_record(record);
+                        &fallback_label
+                    }
+                } else {
+                    Path::new(&a.member)
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or(&a.kind)
+                };
+                let label = raw_label.replace(['[', ']', '\n', '\r'], " ");
                 let markdown = format!("[{label}]({link})");
                 let inline = format!("![](dayone-moment://{})", a.id);
                 if record.block.contains(&inline) {
