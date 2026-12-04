@@ -6266,6 +6266,69 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn generic_zip_has_an_independent_review_after_an_explicit_calendar_delivery() {
+        let root = TempDir::new().unwrap();
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        {
+            let mut archive = zip::ZipWriter::new(&mut bytes);
+            for (name, contents) in [
+                (
+                    "Calendar.ics",
+                    "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR",
+                ),
+                (
+                    "Memories.json",
+                    r#"{"metadata":{"version":"1.0"},"entries":[{"uuid":"00000000000000000000000000000001","isPinned":true,"creationDate":"2025-01-02T12:00:00Z","text":"a note"}]}"#,
+                ),
+            ] {
+                archive
+                    .start_file(name, zip::write::SimpleFileOptions::default())
+                    .unwrap();
+                archive.write_all(contents.as_bytes()).unwrap();
+            }
+            archive.finish().unwrap();
+        }
+        let mut ids = Vec::new();
+        for (item, hint, expected) in [
+            ("calendar", Some("ics"), "ics"),
+            ("generic", None, "day_one"),
+            ("calendar-again", Some("ics"), "ics"),
+        ] {
+            let (boundary, upload) =
+                multipart_upload_bytes(item, "mixed.zip", "application/zip", bytes.get_ref());
+            let mut body = Vec::new();
+            if let Some(hint) = hint {
+                write!(&mut body,"--{boundary}\r\nContent-Disposition: form-data; name=\"source_hint\"\r\n\r\n{hint}\r\n").unwrap();
+            }
+            body.extend(upload);
+            let reply = crate::routes(root.path().into())
+                .oneshot(
+                    Request::post("/app/import/api/save")
+                        .header(
+                            "content-type",
+                            format!("multipart/form-data; boundary={boundary}"),
+                        )
+                        .body(Body::from(body))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            let (status, body) = response_json(reply).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert_eq!(body["metadata"]["source_hint"], expected, "{body}");
+            ids.push(body["timestamp"].clone());
+            if expected == "day_one" {
+                let stored =
+                    read_import_metadata(root.path(), body["timestamp"].as_str().unwrap()).unwrap();
+                assert_eq!(stored["confirmation_required"], true);
+                assert!(!root.path().join("chronicle").exists());
+            }
+        }
+        assert_ne!(ids[0], ids[1]);
+        assert_eq!(ids[0], ids[2]);
+    }
+
+    #[tokio::test]
     async fn save_door_strava_refusals_and_controls() {
         let root = TempDir::new().unwrap();
         let zip1 = make_zip_bytes("activities.csv", b"dummy");

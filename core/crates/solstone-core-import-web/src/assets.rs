@@ -74,6 +74,7 @@ pub(crate) async fn guide(
         "journal_archive" => Some(JOURNAL_ARCHIVE_GUIDE),
         "strava" => Some(STRAVA_GUIDE),
         "apple_health" => Some(APPLE_HEALTH_GUIDE),
+        "day_one" => Some(include_str!("../assets/guides/day_one.md")),
         "apple_journal" => Some(APPLE_JOURNAL_GUIDE),
         _ => None,
     }) else {

@@ -502,3 +502,185 @@ fn apple_journal_preview_run_audio_image_and_trash_companions_round_trip() {
     assert!(transcript_path.is_file());
     assert_eq!(fs::read_dir(&state_dir).unwrap().count(), 1);
 }
+
+#[test]
+fn day_one_registry_publishes_notes_and_reports_what_was_missing() {
+    let journal = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let archive = files.path().join("export.zip");
+    let manifest = json!({"metadata":{"version":"1.0"},"entries":[
+        {"uuid":"00000000000000000000000000000001","creationDate":"2025-01-01T12:00:00Z","modifiedDate":"2025-01-04T12:00:00Z","isPinned":true,"text":"one ![](dayone-moment://p)","photos":[{"identifier":"p","md5":"bd454c7c241d392688d5ea42322030f2","date":"2025-01-01T12:00:00Z"}]},
+        {"uuid":"00000000000000000000000000000002","creationDate":"2025-01-02T12:00:00Z","isPinned":false,"text":"two ![](dayone-moment://q)","photos":[{"identifier":"q","md5":"bd454c7c241d392688d5ea42322030f2","date":"2025-01-01T12:00:00Z"}]}
+    ]});
+    fs::write(
+        &archive,
+        build_stored_zip(&[("Memories.json", manifest.to_string().as_bytes())]),
+    )
+    .unwrap();
+    let reindex = IndexScan {
+        journal: journal.path().to_owned(),
+    };
+    struct CountImages(std::sync::atomic::AtomicUsize);
+    impl solstone_core_import_sources::image::WireClient for CountImages {
+        fn execute(
+            &self,
+            _request: &solstone_core_generate::GenerateRequest,
+        ) -> Result<solstone_core_generate::GenerateResponse, solstone_core_generate::ClientError>
+        {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            Err(solstone_core_generate::ClientError::Decode(
+                "offline".into(),
+            ))
+        }
+    }
+    let image = CountImages(Default::default());
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &image,
+        reindex: &reindex,
+    };
+    let command = |dry: bool, range: bool| RegistryDispatch {
+        source: RegistrySource::DayOne,
+        media: archive.clone(),
+        timestamp: "20261201_150000".into(),
+        dry_run: dry,
+        json: true,
+        force: false,
+        owner_timestamp: None,
+        fallback_timestamp: None,
+        facet: ImportFacet::Unattended,
+        listed_moves_shown: None,
+        bulk_selection: if range {
+            [("through".to_owned(), "2025-01-01".to_owned())].into()
+        } else {
+            Default::default()
+        },
+    };
+    let (review, _) = run_with_seams(command(true, true), journal.path(), &seams);
+    assert_eq!(review.exit_code, 0, "{}", review.stderr);
+    let size: serde_json::Value = serde_json::from_str(&review.stdout).unwrap();
+    assert_eq!(size["entries"], 1);
+    assert_eq!(size["estimated_thoughts"], 1);
+    assert!(
+        size["review_lines"][0]
+            .as_str()
+            .unwrap()
+            .contains("missing")
+    );
+    let (run, id) = run_with_seams(command(false, true), journal.path(), &seams);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let receipt = fs::read_to_string(
+        journal
+            .path()
+            .join("imports")
+            .join(id.unwrap())
+            .join("finish.txt"),
+    )
+    .unwrap();
+    assert!(receipt.contains("missing"), "{receipt}");
+    let (more, _) = run_with_seams(command(true, false), journal.path(), &seams);
+    assert_eq!(more.exit_code, 0, "{}", more.stderr);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&more.stdout).unwrap()["entries"],
+        1
+    );
+    assert!(!journal.path().join("chronicle/20250102").exists());
+    // The second export has the missing bytes and a second reference to the
+    // same photo. Both entries must link to the single published placement.
+    fs::write(
+        &archive,
+        build_stored_zip(&[
+            ("Memories.json", manifest.to_string().as_bytes()),
+            ("photos/bd454c7c241d392688d5ea42322030f2.png", TINY_PNG),
+        ]),
+    )
+    .unwrap();
+    let (next, _) = run_with_seams(command(true, false), journal.path(), &seams);
+    let projected: serde_json::Value = serde_json::from_str(&next.stdout).unwrap();
+    assert_eq!(projected["entries"], 2);
+    assert_eq!(projected["estimated_thoughts"], 3);
+    let (run, id) = run_with_seams(command(false, false), journal.path(), &seams);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    assert_eq!(image.0.load(std::sync::atomic::Ordering::Relaxed), 1);
+    let publication = solstone_core_import::read_publication_record(
+        &journal.path().join("imports").join(id.unwrap()),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(publication.segments.len(), 3);
+    // An offline description leaves the decoded photo facts and its source
+    // reference available without retaining a second copy of the photo.
+    let image = publication
+        .segments
+        .iter()
+        .find(|s| s.stream == "import.image")
+        .unwrap();
+    let dir = journal
+        .path()
+        .join("chronicle")
+        .join(&image.day)
+        .join(&image.stream)
+        .join(&image.segment);
+    assert!(dir.join("image_source.json").is_file());
+    assert!(fs::read_dir(dir).unwrap().all(|f| {
+        !f.unwrap()
+            .file_name()
+            .to_string_lossy()
+            .starts_with("original.")
+    }));
+    let records = (1..=2)
+        .map(|id| {
+            let file = journal
+                .path()
+                .join(format!("config/day-one-imports/entries/{id:032x}.json"));
+            let r: serde_json::Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+            assert!(r["block"].as_str().unwrap().contains("/app/transcripts/"));
+            assert!(!r["block"].as_str().unwrap().contains("dayone-moment://"));
+            r["assets"][0]["placements"].clone()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(records[0].as_array().unwrap().len(), 1);
+    assert_eq!(records[0], records[1]);
+    let (again, _) = run_with_seams(command(true, false), journal.path(), &seams);
+    let zero: serde_json::Value = serde_json::from_str(&again.stdout).unwrap();
+    assert_eq!(zero["entries"], 0);
+    assert_eq!(zero["estimated_thoughts"], 0);
+
+    let silent = include_bytes!("../../../fixtures/describe_corpus/single_frame_h264_screen.mov");
+    let entry = json!({"metadata":{"version":"1.0"},"entries":[{
+        "uuid":"00000000000000000000000000000003", "creationDate":"2025-01-03T12:00:00Z",
+        "isPinned":false, "videos":[{"identifier":"v","md5":"c7aab6ff1697ce2442af475f1c695241","caption":"quiet walk"}]
+    }]});
+    fs::write(
+        &archive,
+        build_stored_zip(&[
+            ("Notes.json", entry.to_string().as_bytes()),
+            ("videos/c7aab6ff1697ce2442af475f1c695241.mov", silent),
+        ]),
+    )
+    .unwrap();
+    let (run, id) = run_with_seams(command(false, false), journal.path(), &seams);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+    let receipt = fs::read_to_string(
+        journal
+            .path()
+            .join("imports")
+            .join(id.unwrap())
+            .join("finish.txt"),
+    )
+    .unwrap();
+    assert!(receipt.contains("no audio track"), "{receipt}");
+    let saved = fs::read_to_string(
+        journal
+            .path()
+            .join("config/day-one-imports/entries/00000000000000000000000000000003.json"),
+    )
+    .unwrap();
+    assert!(saved.contains("quiet walk"));
+    let (again, _) = run_with_seams(command(true, false), journal.path(), &seams);
+    let after: serde_json::Value = serde_json::from_str(&again.stdout).unwrap();
+    assert_eq!(after["entries"], 0);
+    assert_eq!(after["estimated_thoughts"], 0);
+}

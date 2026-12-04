@@ -28176,10 +28176,54 @@ journal.window.items.error.item = couldn't load that item.
 
 journal.window.items.retry = try again
 
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.description = entries and attachments from a { $slot1 } journal
+
+journal.window.import.source.day.one.upload.prompt = choose the { $slot3 } from a { $slot1 } { $slot2 } export
+
+journal.window.import.guide.day.one.export = in { $slot1 }, export your journal as { $slot2 } and include the media you want to bring in. keep the export zipped.
+
+journal.window.import.guide.day.one.review = open the { $slot1 } in the solstone app. once your journal has checked it, choose a date range to see how many days the import will change and about how many thoughts it will take.
+
+journal.window.import.guide.day.one.copy = keeping the original saves the whole { $slot1 }, including entries outside the dates you choose.
+
 journal.window.import.bulk.keep.zip = keep a copy of the whole { $slot1 }
 
 journal.window.import.bulk.keep.file = keep a copy of this file
 
 journal.window.import.bulk.thoughts.zero = 0 thoughts
 
+journal.window.import.day.one.missing = attachments missing from the export
+
+journal.window.import.day.one.damaged = attachments that could not be read
+
+journal.window.import.day.one.unsupported = attachments in a format your journal can't read
+
+journal.window.import.day.one.conflicts = entries with conflicting versions
+
+journal.window.import.day.one.identity = entries without a { $slot1 } ID
+
+journal.window.import.day.one.removed = entries you previously removed
+
+journal.window.import.day.one.unplaced = entries without a usable date
+
+journal.window.import.day.one.future = entries dated after today
+
+journal.window.import.day.one.matched = entries already in your journal
+
+journal.window.import.day.one.unlinked = files without a matching entry
+
 journal.window.import.bulk.paused = processing older days is paused. those days will wait until you resume it.
+
+journal.window.import.day.one.size = this export is too large to read. try a smaller { $slot1 } export.
+
+journal.window.import.day.one.files = your journal couldn't read the files in this { $slot2 }. try a fresh { $slot1 } export.
+
+journal.window.import.day.one.invalid = your journal couldn't read the entries in this export. try a fresh { $slot1 } export.
+
+journal.window.import.day.one.verify = your journal couldn't verify an attachment in this export.
+
+journal.window.import.day.one.saved = your journal couldn't tell where it had saved a { $slot1 } entry.
+
+journal.window.import.day.one.version = your journal can read { $slot1 } { $slot2 } exports in format version 1.0.

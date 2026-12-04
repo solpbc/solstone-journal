@@ -23,8 +23,8 @@ use solstone_core_import_sources::archive::{
     merge_journal_archive, validate_archive_preflight,
 };
 use solstone_core_import_sources::{
-    ImportSourcesError, MergeMutationState, apple_journal, apple_notes, document, evernote, image,
-    save, strava,
+    ImportSourcesError, MergeMutationState, apple_journal, apple_notes, day_one, document,
+    evernote, image, save, strava,
 };
 use solstone_core_journal_io::{DEFAULT_LOCK_TIMEOUT, LockOptions, hold_lock};
 
@@ -79,6 +79,24 @@ pub(crate) fn run_with_seams(
         );
     }
     if dispatch.dry_run {
+        if dispatch.source == RegistrySource::DayOne {
+            let zone = solstone_core_journal_config::owner_zone(journal);
+            let today = jiff::Timestamp::now()
+                .to_zoned_datetime(zone.clone())
+                .date();
+            let cli = match day_one::plan(
+                journal,
+                &dispatch.media,
+                &zone,
+                today,
+                &dispatch.bulk_selection,
+            ) {
+                Ok(plan) if dispatch.json => success(format!("{}\n", plan.projection)),
+                Ok(plan) => success(format!("{}\n", plan.review_text())),
+                Err(err) => source_failed("day_one", &err),
+            };
+            return (cli, None);
+        }
         if dispatch.source == RegistrySource::Evernote {
             return (
                 match evernote_preview(&dispatch) {
@@ -120,7 +138,9 @@ pub(crate) fn run_with_seams(
         RegistrySource::Strava => run_strava(dispatch, journal, &mut selected),
         RegistrySource::Evernote => run_evernote(dispatch, journal, &mut selected, seams),
         RegistrySource::AppleNotes => run_apple_notes(dispatch, journal, &mut selected, seams),
-        RegistrySource::AppleJournal => run_apple_journal(dispatch, journal, &mut selected, seams),
+        RegistrySource::AppleJournal | RegistrySource::DayOne => {
+            run_entry_journal(dispatch, journal, &mut selected, seams)
+        }
         RegistrySource::AppleHealth | RegistrySource::Oura => {
             unreachable!("resolver preempts body")
         }
@@ -1032,7 +1052,7 @@ fn install_apple_notes_images(
     Ok((segments, files))
 }
 
-fn run_apple_journal(
+fn run_entry_journal(
     mut dispatch: RegistryDispatch,
     journal: &Path,
     selected: &mut Option<String>,
@@ -1040,7 +1060,8 @@ fn run_apple_journal(
 ) -> CliRun {
     let source = dispatch.source;
     let name = source.name();
-    if !dispatch.force && already_saved(journal, &dispatch.media) {
+    let is_day_one = source == RegistrySource::DayOne;
+    if !is_day_one && !dispatch.force && already_saved(journal, &dispatch.media) {
         return success(cli_render::resolution_skipped(
             solstone_core_import::SkipReason::AlreadyImported,
         ));
@@ -1052,6 +1073,17 @@ fn run_apple_journal(
         return refused;
     }
     let import_id = dispatch.timestamp.clone();
+    let _source_lock = if is_day_one {
+        match hold_lock(
+            journal.join("config/day-one-imports.lock"),
+            LockOptions::default(),
+        ) {
+            Ok(guard) => Some(guard),
+            Err(e) => return source_failed(name, &e.to_string()),
+        }
+    } else {
+        None
+    };
     let generation = match solstone_core_import::admit_running_attempt(
         journal,
         &import_id,
@@ -1091,9 +1123,48 @@ fn run_apple_journal(
     let today = jiff::Timestamp::now()
         .to_zoned_datetime(zone.clone())
         .date();
-    let planned = match apple_journal::plan(journal, &dispatch.media, &zone, today) {
-        Ok(plan) => plan,
-        Err(error) => return fail(source_failed_text(name, &error)),
+    let (mut planned, mut day_one_records, attachments, counts, mut gaps) = if is_day_one {
+        let plan = match day_one::plan(
+            journal,
+            &dispatch.media,
+            &zone,
+            today,
+            &dispatch.bulk_selection,
+        ) {
+            Ok(p) => p,
+            Err(e) => return fail(source_failed_text(name, &e)),
+        };
+        match solstone_core_import::read_import_metadata(journal, &import_id) {
+            Ok(meta)
+                if meta
+                    .get("confirmation_required")
+                    .and_then(serde_json::Value::as_bool)
+                    == Some(true)
+                    && meta
+                        .get("preview")
+                        .and_then(|p| p["size"]["plan_digest"].as_str())
+                        != plan.projection["plan_digest"].as_str() =>
+            {
+                return fail(source_failed_text(
+                    name,
+                    &"the import changed. review the export again.",
+                ));
+            }
+            Err(e) => return fail(source_failed_text(name, &e.to_string())),
+            _ => {}
+        }
+        (
+            plan.notes,
+            plan.updates,
+            plan.attachments,
+            Some(plan.counts),
+            plan.gaps,
+        )
+    } else {
+        match apple_journal::plan(journal, &dispatch.media, &zone, today) {
+            Ok(plan) => (plan, Vec::new(), Vec::new(), None, Vec::new()),
+            Err(error) => return fail(source_failed_text(name, &error)),
+        }
     };
     if let Some(refusal) = planned.refusal {
         return fail(format!("{refusal}\n"));
@@ -1110,28 +1181,183 @@ fn run_apple_journal(
     }
 
     let container_policy = solstone_core_import::originals::captured_choice(journal, &import_id);
-    let (mut attachment_segments, mut attachment_files) = match install_apple_journal_images(
+    let (mut attachment_segments, mut attachment_files) = match install_journal_images(
         journal,
         &import_id,
         &zone,
         seams,
-        &planned,
-        container_policy.is_some(),
+        &planned.images,
+        if container_policy.is_some() {
+            JournalPhotoStorage::ExtractWithDescription
+        } else {
+            JournalPhotoStorage::Standalone
+        },
     ) {
-        Ok(installed) => installed,
-        Err(error) => return fail(source_failed_text(name, &error)),
+        Ok(success) => success,
+        Err(e) => return fail(source_failed_text(name, &e)),
     };
-
-    let (audio_segments, audio_files, audio_installs) =
-        install_apple_journal_audio(journal, &import_id, &dispatch, &planned);
-    let had_audio = !audio_segments.is_empty();
+    let JournalAudio {
+        segments: audio_segments,
+        files: audio_files,
+        installs: mut audio_installs,
+        ..
+    } = install_journal_audio(journal, &import_id, &dispatch, &planned.audio);
     attachment_segments.extend(audio_segments);
     attachment_files.extend(audio_files);
-
-    let rendered = apple_journal_rendered(&planned);
+    if let Some(mut counts) = counts {
+        let mut failed = std::collections::BTreeSet::new();
+        let mut silent_videos = std::collections::BTreeSet::new();
+        let mut installed = std::collections::BTreeMap::new();
+        let mut reader = match day_one::MediaReader::open(&dispatch.media) {
+            Ok(r) => r,
+            Err(e) => return fail(source_failed_text(name, &e)),
+        };
+        counts.attachments = 0;
+        for asset in &attachments {
+            let placement = asset.placement_key();
+            let placed = (|| -> Result<_, String> {
+                let bytes = reader.read(asset)?;
+                let file_name = Path::new(&asset.member)
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .ok_or("invalid attachment name")?
+                    .to_owned();
+                let when = asset.stamp.to_zoned_datetime(zone.clone());
+                let owner_timestamp = when.strftime("%Y%m%d_%H%M%S").to_string();
+                match asset.kind.as_str() {
+                    "image" => install_journal_images(
+                        journal,
+                        &import_id,
+                        &zone,
+                        seams,
+                        &[apple_journal::PlannedImage {
+                            file_name,
+                            bytes,
+                            owner_timestamp,
+                        }],
+                        JournalPhotoStorage::Extract,
+                    ),
+                    "pdf" => install_entry_pdfs(
+                        journal,
+                        &import_id,
+                        seams,
+                        &[evernote::PlannedBinary {
+                            file_name,
+                            bytes,
+                            owner_timestamp,
+                        }],
+                        &mut Vec::new(),
+                        container_policy.is_some(),
+                    ),
+                    _ => {
+                        let JournalAudio {
+                            segments,
+                            files,
+                            installs,
+                            no_track,
+                        } = install_journal_audio(
+                            journal,
+                            &import_id,
+                            &dispatch,
+                            &[apple_journal::PlannedAudio {
+                                file_name,
+                                bytes,
+                                owner_timestamp,
+                                source_instant: asset.stamp,
+                                day: when.strftime("%Y%m%d").to_string(),
+                            }],
+                        );
+                        if no_track && asset.kind == "video" {
+                            // The caption and reference belong to the note. There
+                            // is no audio to retry from these same verified bytes.
+                            silent_videos.insert(placement.clone());
+                            return Ok((segments, files));
+                        }
+                        if segments.is_empty() {
+                            return Err("the attachment has no readable audio".into());
+                        }
+                        audio_installs.extend(installs);
+                        Ok((segments, files))
+                    }
+                }
+            })();
+            match placed {
+                Ok((seg, files)) if !seg.is_empty() => {
+                    installed.insert(
+                        placement,
+                        seg.iter()
+                            .map(|s| solstone_core_import::size::Recording {
+                                day: s.day.clone(),
+                                stream: s.stream.clone(),
+                                segment: s.segment.clone(),
+                            })
+                            .collect::<Vec<_>>(),
+                    );
+                    attachment_segments.extend(seg);
+                    attachment_files.extend(files);
+                    counts.attachments += 1;
+                }
+                Ok(_) if silent_videos.contains(&placement) => {}
+                result => {
+                    if let Err(error) = result {
+                        log::warn!("day_one {} attachment ({import_id}): {error}", asset.kind);
+                    }
+                    failed.insert(placement);
+                }
+            }
+        }
+        for record in &mut day_one_records {
+            record.assets.retain_mut(|a| {
+                if let Some(placements) = installed.get(&a.placement_key()) {
+                    a.placements.clone_from(placements);
+                }
+                !failed.contains(&a.placement_key())
+            });
+        }
+        day_one::link_recordings(&mut day_one_records, &mut planned.files);
+        planned.summary = counts.render(solstone_core_cli_copy::cli_locale());
+        planned.finish_display = None;
+        if !silent_videos.is_empty() {
+            gaps.push(format!(
+                "{} · {}",
+                day_one::message(
+                    "journal.window.transcripts.state.failed.final.no.audio.stream.desc"
+                ),
+                silent_videos.len()
+            ));
+        }
+        if !failed.is_empty() {
+            gaps.push(format!(
+                "{} · {}",
+                day_one::message("journal.window.import.day.one.damaged"),
+                failed.len()
+            ));
+        }
+        for line in &gaps {
+            planned.summary.push(' ');
+            planned.summary.push_str(line);
+        }
+    }
+    let had_audio = !audio_installs.is_empty();
+    let mut rendered = entry_journal_rendered(source, &planned);
+    if is_day_one {
+        rendered.items = day_one_records
+            .iter()
+            .map(day_one::Record::content_item)
+            .collect();
+    }
     let written = save::write_rendered(journal, Some(&import_id), &rendered);
     if let Some(error) = written.error {
         return fail(source_failed_text(name, &error));
+    }
+
+    if is_day_one && !written.skipped_deleted.is_empty() {
+        // The owner removed a destination after review. Save source identities
+        // only for a publication that actually wrote every planned entry.
+        return fail(source_failed_text(
+            name,
+            &day_one::message("journal.window.import.day.one.removed"),
+        ));
     }
 
     if let Err(error) = solstone_core_import::originals::preserve_unstaged_choice(
@@ -1155,7 +1381,7 @@ fn run_apple_journal(
         segments.extend(extra_segments.iter().cloned());
         let mut files = input.files_created.to_vec();
         files.extend(extra_files.iter().cloned());
-        solstone_core_import::publish_with_operations(
+        let record = solstone_core_import::publish_with_operations(
             solstone_core_import::PublicationInput {
                 journal: input.journal,
                 import_dir: input.import_dir,
@@ -1168,7 +1394,12 @@ fn run_apple_journal(
                 may_write_record: input.may_write_record,
             },
             ops,
-        )
+        )?;
+        if is_day_one {
+            day_one::commit(journal, &day_one_records)
+                .map_err(solstone_core_import::PublishError::RecordWrite)?;
+        }
+        Ok(record)
     };
     let finished = finish_import_attempt_with(
         journal,
@@ -1200,8 +1431,12 @@ fn run_apple_journal(
     }
     if let Err(error) = solstone_core_segment::record_unbound_source(
         journal,
-        apple_journal::STREAM,
-        "apple_journal",
+        if is_day_one {
+            day_one::STREAM
+        } else {
+            apple_journal::STREAM
+        },
+        name,
     ) {
         return source_failed(name, &error);
     }
@@ -1242,7 +1477,7 @@ fn run_apple_journal(
         solstone_core_import::write_manifest(&solstone_core_import::ManifestWriteRequest {
             journal_root: journal,
             import_id: &import_id,
-            source_type: "apple_journal",
+            source_type: name,
             source_hash: &source_hash,
             entry_count: written.entries,
             days_affected: &days,
@@ -1281,7 +1516,7 @@ fn run_apple_journal(
             finish_display_path.display()
         );
     }
-    if let Err(error) = apple_journal::commit(journal, &planned.updates) {
+    if !is_day_one && let Err(error) = apple_journal::commit(journal, &planned.updates) {
         return source_failed(name, &error);
     }
     if let Err(error) = solstone_core_import::originals::discard_finished_upload(
@@ -1289,7 +1524,7 @@ fn run_apple_journal(
         &import_id,
         &dispatch.media,
         generation,
-        true,
+        !is_day_one,
     ) {
         log::warn!("import original cleanup {name}: {error}");
         return failure(format!(
@@ -1333,10 +1568,13 @@ fn run_apple_journal(
     ))
 }
 
-fn apple_journal_rendered(plan: &apple_journal::Plan) -> save::RenderedImport {
+fn entry_journal_rendered(
+    source: RegistrySource,
+    plan: &apple_journal::Plan,
+) -> save::RenderedImport {
     save::RenderedImport {
         skipped: plan.skipped,
-        source: RegistrySource::AppleJournal,
+        source,
         files: plan
             .files
             .iter()
@@ -1370,17 +1608,23 @@ fn apple_journal_rendered(plan: &apple_journal::Plan) -> save::RenderedImport {
     }
 }
 
-fn install_apple_journal_images(
+enum JournalPhotoStorage {
+    Standalone,
+    Extract,
+    ExtractWithDescription,
+}
+
+fn install_journal_images(
     journal: &Path,
     import_id: &str,
     zone: &jiff::tz::TimeZone,
     seams: &SourceSeams<'_>,
-    plan: &apple_journal::Plan,
-    container_authoritative: bool,
+    images: &[apple_journal::PlannedImage],
+    storage: JournalPhotoStorage,
 ) -> Result<(Vec<solstone_core_import::CreatedSegment>, Vec<PathBuf>), String> {
     let mut segments = Vec::new();
     let mut files = Vec::new();
-    for image_file in &plan.images {
+    for image_file in images {
         let mut held = Vec::with_capacity(1);
         let path = hold_bytes(&mut held, &image_file.file_name, &image_file.bytes)?;
         let prepared = image::prepare_image(
@@ -1392,7 +1636,7 @@ fn install_apple_journal_images(
         )
         .map_err(|error| error.to_string())?;
         let start = prepared.timestamp.datetime();
-        if container_authoritative
+        if matches!(storage, JournalPhotoStorage::ExtractWithDescription)
             && matches!(
                 prepared.description,
                 image::DescriptionOutcome::Unavailable { .. }
@@ -1400,8 +1644,8 @@ fn install_apple_journal_images(
         {
             return Err("couldn't describe an image from this Apple Journal export.".to_owned());
         }
-        let attachment =
-            container_authoritative.then_some((import_id, image_file.file_name.as_str()));
+        let attachment = (!matches!(storage, JournalPhotoStorage::Standalone))
+            .then_some((import_id, image_file.file_name.as_str()));
         let installed = image::install_image_at(
             &prepared,
             journal,
@@ -1416,24 +1660,26 @@ fn install_apple_journal_images(
     Ok((segments, files))
 }
 
-fn install_apple_journal_audio(
+#[derive(Default)]
+struct JournalAudio {
+    segments: Vec<solstone_core_import::CreatedSegment>,
+    files: Vec<PathBuf>,
+    installs: Vec<crate::audio::EmbeddedAudioInstall>,
+    no_track: bool,
+}
+
+fn install_journal_audio(
     journal: &Path,
     import_id: &str,
     dispatch: &RegistryDispatch,
-    plan: &apple_journal::Plan,
-) -> (
-    Vec<solstone_core_import::CreatedSegment>,
-    Vec<PathBuf>,
-    Vec<crate::audio::EmbeddedAudioInstall>,
-) {
-    let mut segments = Vec::new();
-    let mut files = Vec::new();
-    let mut installs = Vec::new();
+    audio: &[apple_journal::PlannedAudio],
+) -> JournalAudio {
+    let mut result = JournalAudio::default();
     let facet = match &dispatch.facet {
         crate::cli_argv::ImportFacet::Facet(name) => Some(name.clone()),
         _ => None,
     };
-    for clip in &plan.audio {
+    for clip in audio {
         let mut held = Vec::with_capacity(1);
         let path = match hold_bytes(&mut held, &clip.file_name, &clip.bytes) {
             Ok(path) => path,
@@ -1472,11 +1718,12 @@ fn install_apple_journal_audio(
             poll_interval: std::time::Duration::from_millis(250),
         };
         match crate::audio::import_embedded_audio_sync(request) {
-            Ok(install) => {
-                segments.extend(install.created.iter().cloned());
-                files.extend(install.files_created.iter().cloned());
-                installs.push(install);
+            Ok(Some(install)) => {
+                result.segments.extend(install.created.iter().cloned());
+                result.files.extend(install.files_created.iter().cloned());
+                result.installs.push(install);
             }
+            Ok(None) => result.no_track = true,
             Err(error) => {
                 log::warn!(
                     "apple_journal skipping unreadable audio clip '{}' ({import_id}): {error}",
@@ -1485,7 +1732,7 @@ fn install_apple_journal_audio(
             }
         }
     }
-    (segments, files, installs)
+    result
 }
 
 fn run_evernote(
@@ -1838,12 +2085,35 @@ fn install_evernote_attachments(
         files.extend(installed.files_created);
         segments.push(installed.created_segment);
     }
-    if plan.pdfs.is_empty() {
+    let (more, paths) = install_entry_pdfs(
+        journal,
+        import_id,
+        seams,
+        &plan.pdfs,
+        held,
+        container_authoritative,
+    )?;
+    segments.extend(more);
+    files.extend(paths);
+    Ok((segments, files))
+}
+
+fn install_entry_pdfs(
+    journal: &Path,
+    import_id: &str,
+    seams: &SourceSeams<'_>,
+    pdfs: &[evernote::PlannedBinary],
+    held: &mut Vec<tempfile::TempDir>,
+    container_authoritative: bool,
+) -> Result<(Vec<solstone_core_import::CreatedSegment>, Vec<PathBuf>), String> {
+    let mut segments = Vec::new();
+    let mut files = Vec::new();
+    if pdfs.is_empty() {
         return Ok((segments, files));
     }
     seams.pdf.prepare()?;
     let import_dir = journal.join("imports").join(import_id);
-    for pdf in &plan.pdfs {
+    for pdf in pdfs {
         let path = hold_bytes(held, &pdf.file_name, &pdf.bytes)?;
         let request = document::DocumentImportRequest {
             source: &path,
@@ -1872,7 +2142,7 @@ fn install_evernote_attachments(
             for item in &mut prepared.items {
                 if !item.prepared.extraction_complete() {
                     return Err(format!(
-                        "couldn't extract all pages of the Evernote attachment {}",
+                        "couldn't extract all pages of the attachment {}",
                         pdf.file_name
                     ));
                 }
