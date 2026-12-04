@@ -239,6 +239,9 @@ fn review(
                 keep::Media::Audio => speech_input(path).and_then(|prepared| {
                     let real = crate::audio::preview(&audio_request(d, journal, asset, &prepared))
                         .map_err(message)?;
+                    if real.recordings.is_empty() {
+                        return Err(keep_plan::detail("media_failed", &asset.file_name));
+                    }
                     for day in real.days() {
                         if seeded.insert((day.to_owned(), "import.audio")) {
                             seed_day(journal, &shadow, day, "import.audio")?;
@@ -798,7 +801,8 @@ fn prepare(
                     let install = crate::audio::import_embedded_audio_sync(audio_request(
                         d, stage, asset, path,
                     ))
-                    .map_err(|e| format!("{} {e}", keep_plan::detail("media_failed", &name)))?;
+                    .map_err(|e| format!("{} {e}", keep_plan::detail("media_failed", &name)))?
+                    .ok_or_else(|| keep_plan::detail("media_failed", &name))?;
                     if install.created.len() != projected.recordings.len() {
                         return Err(keep_plan::detail("media_failed", &name));
                     }
