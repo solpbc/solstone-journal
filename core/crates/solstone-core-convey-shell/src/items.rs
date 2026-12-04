@@ -1628,33 +1628,85 @@ fn split_note_markdown(raw: &str) -> Vec<SplitNote> {
         while end > start && lines[end - 1].trim().is_empty() {
             end -= 1;
         }
-        let title = lines[start]
-            .strip_prefix("## ")
-            .unwrap_or("")
-            .trim()
-            .to_owned();
-        let source_path = lines
-            .get(start + 1)
-            .and_then(|l| l.strip_prefix("Source: "))
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned);
-        let markdown = lines[start..end].join("\n");
-        out.push(SplitNote {
-            title: if title.is_empty() {
-                source_path
-                    .as_deref()
-                    .map(basename_of)
-                    .unwrap_or("note")
-                    .to_owned()
-            } else {
-                title
-            },
-            source_path,
-            markdown,
-        });
+        out.push(split_note_chunk(&lines[start..end]));
     }
     out
+}
+
+fn split_note_chunk(lines: &[&str]) -> SplitNote {
+    let title = lines[0].strip_prefix("## ").unwrap_or("").trim().to_owned();
+    let source_path = lines
+        .get(1)
+        .and_then(|l| l.strip_prefix("Source: "))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let markdown = lines.join("\n");
+    SplitNote {
+        title: if title.is_empty() {
+            source_path
+                .as_deref()
+                .map(basename_of)
+                .unwrap_or("note")
+                .to_owned()
+        } else {
+            title
+        },
+        source_path,
+        markdown,
+    }
+}
+
+// Day One wraps each entry so it can reconcile later edits. An owner's
+// Markdown inside the block can itself contain headings and source lines.
+fn split_import_notes(raw: &str, stream: &str) -> Vec<SplitNote> {
+    if stream != "import.day_one" {
+        return split_note_markdown(raw);
+    }
+    let mut notes = Vec::new();
+    let mut lines = Vec::new();
+    let mut entry_id = None;
+    for line in raw.lines() {
+        if entry_id.is_none()
+            && let Some(id) = line
+                .strip_prefix("<!-- Day One ")
+                .and_then(|s| s.strip_suffix(" -->"))
+            && id.len() == 32
+            && id.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            notes.extend(split_note_markdown(&lines.join("\n")));
+            lines.clear();
+            entry_id = Some(id);
+        } else if let Some(id) = entry_id
+            && let Some((close_id, digest)) = line
+                .strip_prefix("<!-- /Day One ")
+                .and_then(|s| s.strip_suffix(" -->"))
+                .and_then(|s| s.split_once(' '))
+            && close_id == id
+            && digest.len() == 64
+            && digest.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            push_day_one_entry(&mut notes, &lines);
+            lines.clear();
+            entry_id = None;
+        } else {
+            lines.push(line);
+        }
+    }
+    if entry_id.is_some() {
+        push_day_one_entry(&mut notes, &lines);
+    } else {
+        notes.extend(split_note_markdown(&lines.join("\n")));
+    }
+    notes
+}
+
+fn push_day_one_entry(notes: &mut Vec<SplitNote>, lines: &[&str]) {
+    if lines.first().is_some_and(|s| s.starts_with("## ")) {
+        notes.push(split_note_chunk(lines));
+    } else {
+        notes.extend(split_note_markdown(&lines.join("\n")));
+    }
 }
 
 fn count_split_docs_fast(path: &Path) -> usize {
@@ -2084,7 +2136,15 @@ fn count_segment_items(
 
     if stream.starts_with("import.") {
         if let Some(kind) = classify_import_segment_kind(stream, seg_dir) {
-            *counts.entry(kind).or_insert(0) += 1;
+            let count = if stream == "import.day_one"
+                && let Ok((raw, _)) =
+                    read_bounded_string(&seg_dir.join(NOTE_TRANSCRIPT_FILE), MAX_SCAN_FILE_BYTES)
+            {
+                split_import_notes(&raw, stream).len()
+            } else {
+                1
+            };
+            *counts.entry(kind).or_insert(0) += count;
         }
         return;
     }
@@ -2166,6 +2226,7 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
             | "import.evernote"
             | "import.apple_notes"
             | "import.apple_journal"
+            | "import.day_one"
             | "import.kindle"
             | "import.quick"
     ) {
@@ -2689,7 +2750,7 @@ fn extract_import_segment_items(
             if is_regular_file(&note_path)
                 && let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES)
             {
-                return split_note_markdown(&raw)
+                return split_import_notes(&raw, stream)
                     .into_iter()
                     .enumerate()
                     .map(|(idx, note)| {
@@ -2918,6 +2979,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
         "import.evernote" => "Evernote".to_owned(),
         "import.apple_notes" => "Apple Notes".to_owned(),
         "import.apple_journal" => "Apple Journal".to_owned(),
+        "import.day_one" => "Day One".to_owned(),
         "import.kindle" => "Kindle".to_owned(),
         "import.plaud" => "Plaud".to_owned(),
         "import.limitless" => "Limitless".to_owned(),
@@ -3409,7 +3471,7 @@ fn read_item_detail(
             if is_regular_file(&note_path) {
                 let (raw, trunc) = read_bounded_string(&note_path, MAX_DETAIL_BYTES).ok()?;
                 truncated = trunc;
-                let chunks = split_note_markdown(&raw);
+                let chunks = split_import_notes(&raw, &item_id.stream);
                 let note = chunks.get(*idx)?;
                 if chunks.len() == 1
                     && activity.as_ref().is_some_and(|a| {
@@ -3913,6 +3975,61 @@ mod tests {
         )
         .await;
         assert_eq!(st, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn day_one_entries_in_one_segment_have_individual_items_and_details() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let now = "2026-12-02T12:00:00Z".parse().unwrap();
+        let seg = root.join("chronicle/20261201/import.day_one/110000_300");
+        fs::create_dir_all(&seg).unwrap();
+        let entries = [
+            (
+                "a".repeat(32),
+                "Walk",
+                "Up the hill.\n## A clipping\nSource: my notebook",
+            ),
+            ("b".repeat(32), "Swim", "Into the lake."),
+        ];
+        let mut blocks = Vec::new();
+        for (id, title, body) in &entries {
+            let doc = render_transcript(&[NoteEntry {
+                path: format!("{title}.md"),
+                status: None,
+                body: body.to_string(),
+            }]);
+            blocks.push(format!(
+                "<!-- Day One {id} -->\n{doc}\n<!-- /Day One {id} {} -->",
+                "0".repeat(64)
+            ));
+        }
+        fs::write(seg.join(NOTE_TRANSCRIPT_FILE), blocks.join("\n\n")).unwrap();
+
+        let (status, count) = get_json(root, "/app/items/api/list?limit=0", None, Some(now)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(count["counts"]["notes"], 2);
+        let (status, list) =
+            get_json(root, "/app/items/api/list?kind=notes", None, Some(now)).await;
+        assert_eq!(status, StatusCode::OK);
+        let rows = list["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 2);
+        for (_, title, body) in entries {
+            let row = rows.iter().find(|row| row["title"] == title).unwrap();
+            assert_eq!(row["sub"], "imported");
+            assert_eq!(row["source_label"], "Day One");
+            assert!(!row["snippet"].as_str().unwrap().contains("<!--"));
+            let uri = format!(
+                "/app/items/api/item?id={}",
+                percent_encode_query_value(row["id"].as_str().unwrap())
+            );
+            let (status, detail) = get_json(root, &uri, None, Some(now)).await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(
+                detail["markdown"].as_str().unwrap().trim_end(),
+                format!("## {title}\nSource: {title}.md\n\n{body}")
+            );
+        }
     }
 
     #[tokio::test]
