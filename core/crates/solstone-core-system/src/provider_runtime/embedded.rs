@@ -696,18 +696,22 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let canonical = directory.path().canonicalize().unwrap();
         let journal = canonical.as_path();
-        let acquire = || {
+        let acquire = |bound| {
             acquire_local_slot(
                 &admission_dir(journal),
                 1,
-                Some(Duration::from_millis(100)),
+                Some(bound),
                 false,
                 WorkPriority::default(),
             )
         };
-        // The same bounded probe must acquire an unheld slot before it can
-        // establish exclusion while native startup or retirement holds it.
-        drop(acquire().unwrap());
+        // Admitting an unheld slot takes several file operations, which a
+        // loaded host can stretch past a short deadline, so those acquisitions
+        // get a generous one. A held slot is never admitted at any bound; the
+        // short probe only limits how long the test spends showing that.
+        let unheld = Duration::from_secs(10);
+        let held = Duration::from_millis(100);
+        drop(acquire(unheld).unwrap());
         let shared = LocalRuntimeShared::default();
         shared.retain_bound_root(Arc::new(
             solstone_core_journal_io::JournalRoot::open(journal).unwrap(),
@@ -730,13 +734,13 @@ mod tests {
         );
         assert_eq!(result.status, LaunchOutcomeStatus::WarmupTimeout);
         let mut authority = shared.take_child(&result.managed.unwrap().id).unwrap();
-        assert!(matches!(acquire(), Err(AdmissionError::Timeout)));
+        assert!(matches!(acquire(held), Err(AdmissionError::Timeout)));
         assert!(authority.terminate(Duration::ZERO).is_err());
         assert!(!finished.load(Ordering::Acquire));
-        assert!(matches!(acquire(), Err(AdmissionError::Timeout)));
+        assert!(matches!(acquire(held), Err(AdmissionError::Timeout)));
         authority.terminate(Duration::ZERO).unwrap();
         assert!(finished.load(Ordering::Acquire));
-        drop(acquire().unwrap());
+        drop(acquire(unheld).unwrap());
     }
 
     #[cfg(feature = "full-tests")]
