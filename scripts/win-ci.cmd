@@ -231,6 +231,7 @@ call :run_exact_library "solstone-core-journal-io" "lease::bound_lease_tests::ch
 call :run_exact_library "solstone-core-journal-io" "lease::bound_lease_tests::checked_bound_lease_root_replacement_after_check_receives_no_lease" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-io" "locking::any_holder_probe_tests::any_holder_probe_sees_shared_and_exclusive_holders_and_creates_nothing" || exit /b 1
 call :run_exact_library "solstone-core-segment" "face_backfill::tests::live_users_share_the_model_and_backfill_yields_to_each_of_them" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-entity" "store::faceprints::tests::disk::bounded_trust_tries_honour_their_wait_and_tell_busy_from_failed" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-config-write" "bound_commit::windows_tests::windows_publishes_unflushed_through_the_retained_parent_and_confirms_it" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-config-write" "bound_commit::windows_tests::windows_refuses_a_changed_fingerprint_without_writing" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-config-write" "bound_commit::credential_publication_tests::credential_transition_runs_once_under_both_existing_sidecars" "full-tests" || exit /b 1
