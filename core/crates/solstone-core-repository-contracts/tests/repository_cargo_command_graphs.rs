@@ -272,6 +272,8 @@ fn ac16_settings_adds_no_native_linkage() {
         })
         .collect::<BTreeSet<_>>();
     let expected = BTreeSet::from([
+        "aws-lc-rs".to_owned(),
+        "aws-lc-sys".to_owned(),
         "ffmpeg-sys-next".to_owned(),
         "libsqlite3-sys".to_owned(),
         "ring".to_owned(),
