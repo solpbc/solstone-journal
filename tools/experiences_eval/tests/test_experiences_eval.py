@@ -251,6 +251,61 @@ class HolisticAuditAndScorecardTests(unittest.TestCase):
             self.assertEqual(len(exts), 1)
             self.assertEqual(exts[0]["id"], "exp_xmid")
 
+    def test_sensitive_regex_matches_codes_and_order_ids_without_prose_false_positives(self) -> None:
+        positives = [
+            "Alex used bathroom code (4829) at the cafe.",
+            "Alex entered door code: (4829) inside.",
+            "The bathroom code is (3589) upstairs.",
+            "Alex typed door code (4829#) quickly.",
+            "Keypad code #5678 worked.",
+            "Keypad code 1234# worked.",
+            "Alex shared wifi code 9012 with guests.",
+            "Gate code 4829 opened the entry.",
+            "Alex entered PIN: 4829 on arrival.",
+            "Alex used door PIN (4829) to enter.",
+            "Alex checked repair order (15604) today.",
+            "Alex referenced order: 15604 in email.",
+            "Alex referenced order no. (15604) in email.",
+            "Alex received confirmation code AB12-99 by text.",
+            "Alex received confirmation #AB12-99 by text.",
+            "Alex filed ticket (88412) with support.",
+            "Alex filed ticket: 88412 with support.",
+            "Alex paid invoice number 44910 yesterday.",
+        ]
+        for text in positives:
+            res = audit_experience_deterministic(
+                {"title": "Errand", "summary": text, "moments": [{"summary": "Stopped briefly."}]}
+            )
+            self.assertGreater(res["viol_sensitive"], 0, f"expected sensitive hit for {text!r}")
+            self.assertFalse(res["hard_clean"], f"expected hard_clean=False for {text!r}")
+
+        negatives = [
+            "Alex placed a lunch order (takeout) after the meeting.",
+            "Alex paid the invoice (overdue) before noon.",
+            "Alex submitted a support ticket (open) for review.",
+            "Alex awaited confirmation (email) from the venue.",
+            "Alex received an order notice in the afternoon.",
+            "Alex read the invoice notice carefully.",
+            "The order no longer applies to the current plan.",
+            "Alex checked the order number later that afternoon.",
+            "An order identified by staff was moved to pickup.",
+            "Alex reviewed the invoice (2026) with accounting.",
+            "Alex muted tracking notifications during lunch.",
+            "The server returned code 200 status after reload.",
+            "Alex planned to pin 100 notes for review.",
+        ]
+        for text in negatives:
+            res = audit_experience_deterministic(
+                {"title": "Errand", "summary": text, "moments": [{"summary": "Stopped briefly."}]}
+            )
+            self.assertEqual(res["viol_sensitive"], 0, f"unexpected sensitive hit for {text!r}")
+            self.assertTrue(res["hard_clean"], f"expected hard_clean=True for {text!r}")
+
+        # Updating holistic.py must not invalidate the checked-in calibration-v1.json receipt.
+        cal_path = Path(__file__).resolve().parents[1] / "results" / "calibration-v1.json"
+        verified = verify_calibration_receipt(cal_path)
+        self.assertEqual(verified["method_sha256"], compute_method_sha256())
+
 
 class RecordingProxyTests(unittest.TestCase):
     def test_proxy_forwards_and_records_exact_prompt_sha(self) -> None:

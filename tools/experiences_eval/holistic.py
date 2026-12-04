@@ -20,12 +20,25 @@ RE_1P = re.compile(
 )
 RE_SPEAKER_N = re.compile(r"\bSpeaker\s+\d+\b", re.I)
 RE_RAW_STREAM = re.compile(r"\b(import\.image|ios_screenshots|ios_mobile|obsidian|tmux)\b", re.I)
+_SENSITIVE_ID5 = (
+    r"(?:\d[A-Z0-9-]{4,}|[A-Z-]\d[A-Z0-9-]{3,}|[A-Z-]{2}\d[A-Z0-9-]{2,}"
+    r"|[A-Z-]{3}\d[A-Z0-9-]+|[A-Z-]{4,}\d[A-Z0-9-]*)"
+)
+# Keep in lockstep with `re_credential_or_sensitive()` in
+# `core/crates/solstone-core-talent-runtime/src/experiences/compose.rs`.
 RE_SENSITIVE = re.compile(
-    r"(\b(?:gate\s*code|pin\s*code|passcode|password|access\s*code|door\s*code)\s*(?:is|:|#)?\s*[#*]?\d{3,8}\b"
-    r"|\border\s*(?:#|number|id|no\.?)\s*[:#]?\s*[A-Z0-9-]{5,}\b"
-    r"|\btracking\s*(?:#|number|id|no\.?)\s*[:#]?\s*[A-Z0-9-]{8,}\b"
+    r"("
+    r"\b(?:(?:gate|pin|pass|access|door|entry|keypad|restroom|bathroom|lock|wifi|wi-fi)\s*(?:code|pin)|passcode|password)\s*"
+    r"(?:(?:is|:|#)?\s*[#*]?\d{3,8}(?:[#*]|\b)|(?:is|:)?\s*\(\s*[#*]?\d{3,8}[#*]?\s*\))"
+    r"|\bpin\s*(?:(?:is|:|#)\s*[#*]?\d{3,8}(?:[#*]|\b)|\(\s*[#*]?\d{3,8}[#*]?\s*\)|[#*]?\d{4,8}(?:[#*]|\b))"
+    r"|\b(?:order|confirmation|ticket|invoice)\s*"
+    r"(?:(?:#|:|\b(?:number|id|code|no)\b|\bno\.)\s*[:#]?\s*" + _SENSITIVE_ID5 + r"\b"
+    r"|(?:(?:#|:|\b(?:number|id|code|no)\b|\bno\.)\s*)?\(\s*#?" + _SENSITIVE_ID5 + r"\s*\))"
+    r"|\btracking\s*(?:#|:|\b(?:number|id|no)\b|\bno\.)\s*[:#]?\s*[A-Z0-9-]{8,}\b"
+    r"|\b1Z[A-Z0-9]{10,}\b"
     r"|\bsk-[A-Za-z0-9_-]{16,}\b"
-    r"|\b\d{3,5}\s+(?:[NSEW]\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b)",
+    r"|\b\d{3,5}\s+(?:[NSEW]\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b"
+    r")",
     re.I,
 )
 

@@ -84,9 +84,26 @@ fn re_verbatim_dump() -> &'static Regex {
 fn re_credential_or_sensitive() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(
-            r"(?i)(\b(?:gate\s*code|pin\s*code|passcode|password|access\s*code|door\s*code)\s*(?:is|:|#)?\s*[#*]?\d{3,8}\b|\border\s*(?:#|number|id|no\.?)\s*[:#]?\s*[A-Z0-9-]{5,}\b|\btracking\s*(?:#|number|id|no\.?)\s*[:#]?\s*[A-Z0-9-]{8,}\b|\b1Z[A-Z0-9]{10,}\b|\bsk-[A-Za-z0-9_-]{16,}\b|\b\d{3,5}\s+(?:[NSEW]\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b)",
-        )
+        // Keep in lockstep with `RE_SENSITIVE` in `tools/experiences_eval/holistic.py`.
+        // Order/confirmation/ticket/invoice IDs require >= 5 chars with at least one digit
+        // so `(?i)` never matches ordinary lowercase prose (`order (takeout)`, `order notice`)
+        // or 4-digit years (`invoice (2026)`).
+        Regex::new(concat!(
+            r"(?i)(",
+            r"\b(?:(?:gate|pin|pass|access|door|entry|keypad|restroom|bathroom|lock|wifi|wi-fi)\s*(?:code|pin)|passcode|password)\s*",
+            r"(?:(?:is|:|#)?\s*[#*]?\d{3,8}(?:[#*]|\b)|(?:is|:)?\s*\(\s*[#*]?\d{3,8}[#*]?\s*\))",
+            r"|\bpin\s*(?:(?:is|:|#)\s*[#*]?\d{3,8}(?:[#*]|\b)|\(\s*[#*]?\d{3,8}[#*]?\s*\)|[#*]?\d{4,8}(?:[#*]|\b))",
+            r"|\b(?:order|confirmation|ticket|invoice)\s*",
+            r"(?:(?:#|:|\b(?:number|id|code|no)\b|\bno\.)\s*[:#]?\s*",
+            r"(?:\d[A-Z0-9-]{4,}|[A-Z-]\d[A-Z0-9-]{3,}|[A-Z-]{2}\d[A-Z0-9-]{2,}|[A-Z-]{3}\d[A-Z0-9-]+|[A-Z-]{4,}\d[A-Z0-9-]*)\b",
+            r"|(?:(?:#|:|\b(?:number|id|code|no)\b|\bno\.)\s*)?\(\s*#?",
+            r"(?:\d[A-Z0-9-]{4,}|[A-Z-]\d[A-Z0-9-]{3,}|[A-Z-]{2}\d[A-Z0-9-]{2,}|[A-Z-]{3}\d[A-Z0-9-]+|[A-Z-]{4,}\d[A-Z0-9-]*)\s*\))",
+            r"|\btracking\s*(?:#|:|\b(?:number|id|no)\b|\bno\.)\s*[:#]?\s*[A-Z0-9-]{8,}\b",
+            r"|\b1Z[A-Z0-9]{10,}\b",
+            r"|\bsk-[A-Za-z0-9_-]{16,}\b",
+            r"|\b\d{3,5}\s+(?:[NSEW]\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Way|Ct|Court|Pl|Place)\b",
+            r")",
+        ))
         .unwrap()
     })
 }
@@ -2326,5 +2343,247 @@ mod tests {
             composed.moments[1].media_refs,
             vec!["20260304/photos/124000_0"]
         );
+    }
+
+    #[test]
+    fn sensitive_code_guard_catches_codes_and_order_ids_with_balanced_redaction() {
+        let positives = [
+            (
+                "Alex used bathroom code (4829) at the cafe.",
+                "Alex used [redacted] at the cafe.",
+            ),
+            (
+                "Alex entered door code: (4829) inside.",
+                "Alex entered [redacted] inside.",
+            ),
+            (
+                "The bathroom code is (3589) upstairs.",
+                "The [redacted] upstairs.",
+            ),
+            (
+                "Alex typed door code (4829#) quickly.",
+                "Alex typed [redacted] quickly.",
+            ),
+            ("Keypad code #5678 worked.", "[redacted] worked."),
+            ("Keypad code 1234# worked.", "[redacted] worked."),
+            (
+                "Alex shared wifi code 9012 with guests.",
+                "Alex shared [redacted] with guests.",
+            ),
+            ("Gate code 4829 opened the entry.", "[redacted] opened the entry."),
+            (
+                "Alex entered PIN: 4829 on arrival.",
+                "Alex entered [redacted] on arrival.",
+            ),
+            (
+                "Alex used door PIN (4829) to enter.",
+                "Alex used [redacted] to enter.",
+            ),
+            (
+                "Alex checked repair order (15604) today.",
+                "Alex checked repair [redacted] today.",
+            ),
+            (
+                "Alex referenced order: 15604 in email.",
+                "Alex referenced [redacted] in email.",
+            ),
+            (
+                "Alex referenced order no. (15604) in email.",
+                "Alex referenced [redacted] in email.",
+            ),
+            (
+                "Alex referenced order no. 15604 in email.",
+                "Alex referenced [redacted] in email.",
+            ),
+            (
+                "Alex received confirmation code AB12-99 by text.",
+                "Alex received [redacted] by text.",
+            ),
+            (
+                "Alex received confirmation #AB12-99 by text.",
+                "Alex received [redacted] by text.",
+            ),
+            (
+                "Alex filed ticket (88412) with support.",
+                "Alex filed [redacted] with support.",
+            ),
+            (
+                "Alex filed ticket: 88412 with support.",
+                "Alex filed [redacted] with support.",
+            ),
+            (
+                "Alex paid invoice number 44910 yesterday.",
+                "Alex paid [redacted] yesterday.",
+            ),
+        ];
+
+        let owner = OwnerIdentity {
+            full_name: "Alex Rivera".to_owned(),
+            preferred: "Alex".to_owned(),
+            entity_id: "ent_owner".to_owned(),
+            aliases: vec!["alex".to_owned()],
+        };
+        let act1 = ComposerActivityEntry {
+            handle: "ACT1".to_owned(),
+            activity_ref: ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "watch".to_owned(),
+                id: "a1".to_owned(),
+                facet: None,
+            },
+            day: "20260304".to_owned(),
+            start_s: 12 * 3600,
+            end_s: 12 * 3600 + 1800,
+            start_hm: "12:00".to_owned(),
+            end_hm: "12:30".to_owned(),
+            duration_min: 30,
+            stream: "watch".to_owned(),
+            channel_label: "watch".to_owned(),
+            activity: "errand".to_owned(),
+            segments: vec!["20260304/watch/120000_1800".to_owned()],
+            description: "Errand stop.".to_owned(),
+            has_story: true,
+            secondary_screen_context: false,
+            story_or_fallback: "Alex stopped at the shop.".to_owned(),
+            locations: vec![],
+            topics: vec![],
+            segment_notes: vec![],
+            media_items: vec![],
+        };
+        let packet = ComposePacket {
+            experience_id: "exp_sens".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: "20260304".to_owned(),
+            owner,
+            act_entries: vec![act1.clone()],
+            valid_act_handles: BTreeMap::from([("ACT1".to_owned(), act1.activity_ref.clone())]),
+            valid_seg_refs: BTreeSet::from(["20260304/watch/120000_1800".to_owned()]),
+            valid_media_refs: BTreeSet::new(),
+            corroborated_people: vec![],
+            person_activity_handles: BTreeMap::new(),
+            grounding_corpus: positives
+                .iter()
+                .map(|(s, _)| *s)
+                .collect::<Vec<_>>()
+                .join("\n"),
+            prompt_text: String::new(),
+        };
+
+        for (input, expected) in positives {
+            // Verify postprocess_compose_output catches leaks in moments[].summary (and triggers retry)
+            let raw = json!({
+                "title": "Errand at the shop",
+                "summary": "Alex completed an errand at the shop.",
+                "moments": [{
+                    "id": "m1",
+                    "started_at": "2026-03-04 12:00",
+                    "ended_at": "2026-03-04 12:30",
+                    "summary": input,
+                    "activity_handles": ["ACT1"],
+                    "segment_refs": ["20260304/watch/120000_1800"],
+                    "media_refs": []
+                }],
+                "people_refs": [],
+                "locations": [input]
+            });
+            let (mut composed, audit) = postprocess_compose_output(&raw, &packet);
+            assert!(
+                !audit.violations.sensitive_leak.is_empty(),
+                "expected sensitive_leak for {input:?}"
+            );
+            assert!(audit.needs_retry, "expected needs_retry for {input:?}");
+            assert!(
+                composed.locations.is_empty(),
+                "sensitive location should be dropped for {input:?}"
+            );
+            assert!(
+                !is_location_grounded(input, &packet.grounding_corpus),
+                "is_location_grounded must reject {input:?}"
+            );
+
+            apply_deterministic_repair_for_owner(&mut composed, "Alex");
+            assert_eq!(
+                composed.moments[0].summary, expected,
+                "redaction mismatch for {input:?}"
+            );
+        }
+
+        // Also verify leaks in title and top-level summary trigger needs_retry.
+        let raw_title_sum = json!({
+            "title": "Repair order (15604) drop-off",
+            "summary": "Alex entered door PIN (4829) at the shop.",
+            "moments": [{
+                "id": "m1",
+                "started_at": "2026-03-04 12:00",
+                "ended_at": "2026-03-04 12:30",
+                "summary": "Alex dropped off the item.",
+                "activity_handles": ["ACT1"],
+                "segment_refs": ["20260304/watch/120000_1800"],
+                "media_refs": []
+            }],
+            "people_refs": [],
+            "locations": []
+        });
+        let (mut comp_ts, audit_ts) = postprocess_compose_output(&raw_title_sum, &packet);
+        assert!(audit_ts.needs_retry);
+        assert_eq!(audit_ts.violations.sensitive_leak.len(), 2);
+        apply_deterministic_repair_for_owner(&mut comp_ts, "Alex");
+        assert_eq!(comp_ts.title, "Repair [redacted] drop-off");
+        assert_eq!(comp_ts.summary, "Alex entered [redacted] at the shop.");
+    }
+
+    #[test]
+    fn sensitive_code_guard_leaves_ordinary_prose_untouched() {
+        let negatives = [
+            "Alex placed a lunch order (takeout) after the meeting.",
+            "Alex paid the invoice (overdue) before noon.",
+            "Alex submitted a support ticket (open) for review.",
+            "Alex awaited confirmation (email) from the venue.",
+            "Alex received an order notice in the afternoon.",
+            "Alex read the invoice notice carefully.",
+            "A confirmation notice arrived by evening.",
+            "The order no longer applies to the current plan.",
+            "Alex checked the order number later that afternoon.",
+            "Alex asked for the order number from the shop.",
+            "An order identified by staff was moved to pickup.",
+            "Alex reviewed the invoice (2026) with accounting.",
+            "Alex acted in order 2026 to plan the trip.",
+            "The contractor ordered 4500 bricks for the wall.",
+            "Alex discussed ticket prices for 2026 with friends.",
+            "Organizers confirmed 1200 attendees for the festival.",
+            "The server returned code 200 status after reload.",
+            "The lock worked at 14:30 without trouble.",
+            "Alex pinned 100 photos to the project board.",
+            "Alex planned to pin 100 notes for review.",
+            "Alex muted tracking notifications during lunch.",
+        ];
+        for text in negatives {
+            let violations = inspect_prose_violations(text);
+            assert!(
+                violations.sensitive_leak.is_empty(),
+                "false positive on {text:?}: {:?}",
+                violations.sensitive_leak
+            );
+            let mut comp = ComposedExperienceUpdate {
+                title: "Clean experience".to_owned(),
+                summary: text.to_owned(),
+                locations: vec![],
+                entity_refs: vec![],
+                moments: vec![ExperienceMoment {
+                    id: "m1".to_owned(),
+                    started_at: "2026-03-04 12:00".to_owned(),
+                    ended_at: "2026-03-04 12:30".to_owned(),
+                    summary: text.to_owned(),
+                    activity_refs: vec![],
+                    segment_refs: vec![],
+                    media_refs: vec![],
+                }],
+                started_at: None,
+                ended_at: None,
+            };
+            apply_deterministic_repair_for_owner(&mut comp, "Alex");
+            assert_eq!(comp.summary, text);
+            assert_eq!(comp.moments[0].summary, text);
+        }
     }
 }
