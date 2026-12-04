@@ -777,6 +777,28 @@ async fn device_activity_follows_each_answer() {
 }
 
 #[tokio::test]
+async fn a_switched_off_source_waits_without_running_the_receipt() {
+    // Set up, switched off, and its wanted state unreadable.
+    let broken = chosen();
+    broken.config(r#"{"photos_library":{"enabled":false}}"#);
+    let wanted = holding_root(&broken.root).join("wanted/state.json");
+    fs::create_dir_all(wanted.parent().unwrap()).unwrap();
+    fs::write(&wanted, b"{not json").unwrap();
+    assert_published("selection_pending", broken.send(photo("own")).await);
+    assert_eq!(broken.devices(), None, "nothing recorded");
+    assert_eq!(broken.reads_rejected(), (false, false));
+    assert!(!broken.root.join("chronicle").exists());
+
+    // Never set up, and switched off: no holding lock appears.
+    let fresh = phone();
+    fresh.config(r#"{"photos_library":{"enabled":false}}"#);
+    assert_published("selection_pending", fresh.send(photo("own")).await);
+    assert_eq!(fresh.devices(), None, "nothing recorded");
+    assert!(!fresh.root.join("config/.photos-library.lock").exists());
+    assert!(!holding_root(&fresh.root).exists());
+}
+
+#[tokio::test]
 async fn received_photos_are_announced_at_their_own_coordinate() {
     let journal = chosen();
     // The advisory coordinate differs from the one the receipt allocates.

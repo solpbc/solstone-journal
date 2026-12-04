@@ -28,7 +28,9 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::LIBRARY_PHOTO_RAW;
 use solstone_core_ingest_resolve::IngestNotice;
-use solstone_core_photos_library::{CopyIngestOutcome, PhotoCopyError, receive_photo_copy};
+use solstone_core_photos_library::{
+    CopyIngestOutcome, PhotoCopyError, photos_library_enabled, receive_photo_copy,
+};
 use solstone_core_segment::PHOTOS_SOURCE;
 use solstone_core_sol_link::ledger::AcceptedSegment;
 
@@ -251,14 +253,24 @@ pub(crate) fn write_photo(
     photo: &CheckedPhoto,
     jpeg: &[u8],
 ) -> Response {
-    let answer = photos_answer(receive_photo_copy(
-        &state.journal_root,
-        cid,
-        &photo.asset_id,
-        photo.cloud_id.as_deref(),
-        jpeg,
-        None,
-    ));
+    // A source switched off waits without running the receipt, as the copy
+    // route does: a fault in its holding area is not the phone's problem, and
+    // a journal that never set photos up gains no holding lock.
+    let result = if photos_library_enabled(&state.journal_root) {
+        receive_photo_copy(
+            &state.journal_root,
+            cid,
+            &photo.asset_id,
+            photo.cloud_id.as_deref(),
+            jpeg,
+            None,
+        )
+    } else {
+        Err(PhotoCopyError::SelectionPending(
+            "photos library source is not enabled".to_owned(),
+        ))
+    };
+    let answer = photos_answer(result);
     if answer.notify
         && let PhotosRow::Ok(at) | PhotosRow::DuplicateExisting(at) = &answer.row
     {
