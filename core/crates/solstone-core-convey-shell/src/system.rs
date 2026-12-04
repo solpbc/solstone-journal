@@ -18,6 +18,11 @@ const CAPABILITIES: &[&str] = &[
     "calendar_notes",
     "folder",
     "obsidian_notes",
+    // Library photos through the ordinary upload. Listed even while the photos
+    // library source is off, so a device keeps photos it already staged and
+    // the journal holds them as pending rather than the device reading the
+    // journal as one that can't take them.
+    "photos_library_ingest",
     "resumable_import_uploads",
     "screenshots",
     "shared_sources",
@@ -940,11 +945,19 @@ mod tests {
                 "attached_note_import",
                 "calendar_notes",
                 "obsidian_notes",
+                "photos_library_ingest",
                 "resumable_import_uploads",
                 "screenshots",
             ] {
                 assert!(capabilities.iter().any(|value| value == capability));
             }
+            assert!(
+                enabled_body["capabilities"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|value| value == "photos_library_ingest")
+            );
             assert_eq!(body["version"], version);
             assert_eq!(body["capture"], capture);
             assert_eq!(body["integrity"]["state"], "ok");

@@ -1241,4 +1241,275 @@ mod tests {
         assert_eq!(verdict["status"], "left_out");
         assert_eq!(verdict["reason"], "face_check_off");
     }
+
+    #[tokio::test]
+    async fn a_source_turned_off_in_config_answers_not_enabled_once_set_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        selected_source(&root);
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"photos_library":{"enabled":false}}"#,
+        )
+        .unwrap();
+        let owner = test_app(root.clone(), AccessBasis::Localhost);
+        let (st, body) = send_json(&owner, "GET", "/app/sources/photos/api/state", None).await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        assert_eq!(body["reason_code"], "photos_library_disabled");
+        let (st, body) = send_json(
+            &device_app(root.clone()),
+            "GET",
+            "/app/devices/photos-library/wanted",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        assert_eq!(body["reason_code"], "photos_library_disabled");
+    }
+
+    /// The reduced copy the ingest tests send, the same bytes as `TINY_JPEG`.
+    const LIBRARY_PHOTO: &[u8] =
+        include_bytes!("../../solstone-core-ingest/tests/fixtures/library_photo.jpg");
+
+    #[derive(Debug, PartialEq)]
+    enum Content {
+        Json(serde_json::Value),
+        Lines(Vec<serde_json::Value>),
+        Bytes(Vec<u8>),
+    }
+
+    /// The fields that name when or from which connection a receipt came in.
+    const MASKED: [&str; 5] = ["receipt_id", "received_at", "cid", "device", "ingest_cid"];
+
+    fn masked(mut value: serde_json::Value) -> serde_json::Value {
+        match &mut value {
+            serde_json::Value::Object(fields) => {
+                for (key, field) in fields.iter_mut() {
+                    *field = if MASKED.contains(&key.as_str()) {
+                        json!("masked")
+                    } else {
+                        masked(field.take())
+                    };
+                }
+            }
+            serde_json::Value::Array(items) => {
+                for item in items.iter_mut() {
+                    *item = masked(item.take());
+                }
+            }
+            _ => {}
+        }
+        value
+    }
+
+    fn content(bytes: Vec<u8>) -> Content {
+        if let Ok(value) = serde_json::from_slice(&bytes) {
+            return Content::Json(masked(value));
+        }
+        let lines = std::str::from_utf8(&bytes).ok().and_then(|text| {
+            text.lines()
+                .map(|line| serde_json::from_str(line).ok().map(masked))
+                .collect::<Option<Vec<_>>>()
+        });
+        match lines {
+            Some(lines) if !lines.is_empty() => Content::Lines(lines),
+            _ => Content::Bytes(bytes),
+        }
+    }
+
+    /// Every file under `root/rel`, by its path below `root`.
+    fn tree(root: &Path, rel: &str) -> std::collections::BTreeMap<String, Content> {
+        fn walk(root: &Path, dir: &Path, out: &mut std::collections::BTreeMap<String, Content>) {
+            let Ok(entries) = std::fs::read_dir(dir) else {
+                return;
+            };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    walk(root, &path, out);
+                } else {
+                    let name = path
+                        .strip_prefix(root)
+                        .unwrap()
+                        .components()
+                        .map(|part| part.as_os_str().to_string_lossy().into_owned())
+                        .collect::<Vec<_>>()
+                        .join("/");
+                    out.insert(name, content(std::fs::read(&path).unwrap()));
+                }
+            }
+        }
+        let mut out = std::collections::BTreeMap::new();
+        walk(root, &root.join(rel), &mut out);
+        out
+    }
+
+    fn copy_tree(from: &Path, to: &Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap().flatten() {
+            let target = to.join(entry.file_name());
+            if entry.path().is_dir() {
+                copy_tree(&entry.path(), &target);
+            } else {
+                std::fs::copy(entry.path(), target).unwrap();
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_photo_through_the_upload_lands_as_the_copy_route_lands_it() {
+        assert_eq!(decode_copy_jpeg_base64(TINY_JPEG).unwrap(), LIBRARY_PHOTO);
+        let cid = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+        // Two journals set up as one: the selection records a fingerprint of
+        // its own files, which a second set-up would not share.
+        let copied = tempfile::tempdir().unwrap();
+        selected_source(copied.path());
+        let uploaded = tempfile::tempdir().unwrap();
+        copy_tree(copied.path(), uploaded.path());
+
+        // The same asset through the copy route.
+        let (st, body) = send_json(
+            &device_app(copied.path().to_path_buf()),
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(
+                json!({"asset_id": "own", "jpeg_base64": TINY_JPEG, "receipt_mode": "raw_segment"}),
+            ),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+
+        // And through the ordinary upload.
+        let envelope = json!({
+            "source": "photos",
+            "day": "20200101",
+            "segment": "000000_1",
+            "files": [{"submitted": "library_photo.jpg"}],
+            "meta": {"photo": {"v": 1, "asset_id": "own"}},
+        });
+        let boundary = "photos-boundary";
+        let mut multipart = format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"envelope\"\r\n\r\n{envelope}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"library_photo.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n"
+        )
+        .into_bytes();
+        multipart.extend_from_slice(LIBRARY_PHOTO);
+        multipart.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let mut request = Request::builder()
+            .method("POST")
+            .uri("/app/devices/ingest")
+            .header(
+                "content-type",
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .header("X-Solstone-Protocol-Version", "3")
+            .body(Body::from(multipart))
+            .unwrap();
+        request.extensions_mut().insert(AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(cid).unwrap(),
+            leaf_spki: Vec::new(),
+        });
+        let response = solstone_core_ingest::api_router(uploaded.path())
+            .oneshot(request)
+            .await
+            .unwrap();
+        let st = response.status();
+        let answer: serde_json::Value =
+            serde_json::from_slice(&to_bytes(response.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        assert_eq!(st, StatusCode::OK, "{answer}");
+        assert_eq!(answer["status"], "ok");
+        assert_eq!(
+            (&answer["day"], &answer["segment"]),
+            (&body["day"], &body["segment"])
+        );
+
+        // Compared: the segment, the source's wanted and received state, and
+        // the stream registry. Not compared: `indexer/todo/`, which only the
+        // ordinary upload's notifier writes at once, and the device ledger
+        // `link/devices.json`, which only the ordinary upload records.
+        let segment = format!(
+            "chronicle/{}/photos/{}",
+            body["day"].as_str().unwrap(),
+            body["segment"].as_str().unwrap()
+        );
+        for rel in [
+            segment.as_str(),
+            "config/photos-library/wanted",
+            "config/photos/received",
+            "streams",
+        ] {
+            assert_eq!(
+                tree(uploaded.path(), rel),
+                tree(copied.path(), rel),
+                "{rel}"
+            );
+        }
+        assert!(!tree(uploaded.path(), &segment).is_empty());
+        assert!(!tree(uploaded.path(), "config/photos-library/wanted").is_empty());
+    }
+
+    #[tokio::test]
+    async fn refused_photos_through_the_upload_write_no_segment() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        selected_source(&root);
+        let cid = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let send = |asset: &str, bytes: &'static [u8], v: u64| {
+            let envelope = json!({
+                "source": "photos",
+                "day": "20200101",
+                "segment": "000000_1",
+                "files": [{"submitted": "library_photo.jpg"}],
+                "meta": {"photo": {"v": v, "asset_id": asset}},
+            });
+            let boundary = "photos-boundary";
+            let mut multipart = format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"envelope\"\r\n\r\n{envelope}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"library_photo.jpg\"\r\n\r\n"
+            )
+            .into_bytes();
+            multipart.extend_from_slice(bytes);
+            multipart.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+            let mut request = Request::builder()
+                .method("POST")
+                .uri("/app/devices/ingest")
+                .header(
+                    "content-type",
+                    format!("multipart/form-data; boundary={boundary}"),
+                )
+                .header("X-Solstone-Protocol-Version", "3")
+                .body(Body::from(multipart))
+                .unwrap();
+            request.extensions_mut().insert(AccessBasis::LinkedDevice {
+                carrier: Carrier::Direct,
+                cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                leaf_spki: Vec::new(),
+            });
+            solstone_core_ingest::api_router(&root).oneshot(request)
+        };
+        // Malformed, an unreadable copy, not wanted.
+        for (asset, bytes, v, status) in [
+            ("own", LIBRARY_PHOTO, 2, StatusCode::BAD_REQUEST),
+            ("own", &b"not a jpeg"[..], 1, StatusCode::BAD_REQUEST),
+            ("unknown", LIBRARY_PHOTO, 1, StatusCode::CONFLICT),
+        ] {
+            assert_eq!(
+                send(asset, bytes, v).await.unwrap().status(),
+                status,
+                "{asset}"
+            );
+        }
+        // Selection pending: the source is turned off in config.
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"photos_library":{"enabled":false}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            send("own", LIBRARY_PHOTO, 1).await.unwrap().status(),
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+        assert!(!root.join("chronicle").exists());
+    }
 }
