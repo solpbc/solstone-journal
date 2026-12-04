@@ -844,14 +844,17 @@ fn verify_staged_bulk_start(
     let Some(id) = snapshot::staged_id(journal, media) else {
         return Ok(None);
     };
-    let meta =
-        solstone_core_import::read_import_metadata(journal, &id).map_err(|e| e.to_string())?;
-    let stored = meta.get("source_hint").and_then(serde_json::Value::as_str);
+    let provenance =
+        solstone_core_import::read_provenance(journal, &id).map_err(|e| e.to_string())?;
+    let stored = provenance
+        .as_ref()
+        .and_then(|meta| meta.get("source_hint"))
+        .and_then(serde_json::Value::as_str);
     let selected = options.source.as_deref();
     if !(size::is_bulk_review_source(stored)
         || size::is_bulk_review_source(selected)
         || (matches!(stored, None | Some("quick"))
-            && matches!(selected, None | Some("quick"))
+            && (provenance.is_none() || matches!(selected, None | Some("quick")))
             && size::BULK_REVIEW_SOURCES
                 .iter()
                 .filter_map(|s| RegistrySource::from_name(s))
@@ -862,6 +865,7 @@ fn verify_staged_bulk_start(
         return Ok(None);
     }
     let error = "review the saved import before starting it";
+    let meta = provenance.as_ref().ok_or(error)?;
     let token = options
         .preview_token
         .as_deref()
@@ -3084,6 +3088,38 @@ mod tests {
         .unwrap_err();
         assert_eq!(refused.exit_code, 75);
         assert!(refused.stdout.is_empty() && refused.stderr.is_empty());
+    }
+
+    #[test]
+    fn missing_record_still_requires_review_for_a_recognized_bulk_export() {
+        use std::io::Write;
+
+        let root = tempfile::tempdir().unwrap();
+        let id = "20261011_120000";
+        let dir = root.path().join("imports").join(id);
+        fs::create_dir_all(&dir).unwrap();
+        let archive = dir.join("export.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        zip.start_file("journal.json", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(br#"{"metadata":{"version":"1.0"},"entries":[{"uuid":"post","creationDate":"2011-02-03","starred":false}]}"#).unwrap();
+        drop(zip.finish().unwrap());
+
+        for source in ["ics", "day_one"] {
+            let args = [
+                archive.display().to_string(),
+                id.into(),
+                "--source".into(),
+                source.into(),
+            ];
+            let Ok(ParsedCommand::Import(options)) = parse_arguments(&args) else {
+                panic!("import")
+            };
+            assert_eq!(
+                verify_staged_bulk_start(&options, root.path(), &archive).unwrap_err(),
+                "review the saved import before starting it"
+            );
+        }
     }
 
     #[test]
