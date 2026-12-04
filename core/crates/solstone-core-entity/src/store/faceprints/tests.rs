@@ -791,4 +791,161 @@ mod disk {
             Err(IndexLoadError::Failed(_))
         ));
     }
+
+    #[test]
+    fn archive_only_faceprint_ops_skip_non_holder_entity_reads() {
+        use crate::store::test_counters::test_instrumentation as counters;
+        use serde_json::json;
+        use std::collections::BTreeMap;
+
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            br#"{"faces":{"enabled":true}}"#,
+        )
+        .unwrap();
+
+        entity(root, "holder");
+        for i in 0..25 {
+            entity(root, &format!("extra_{i:02}"));
+        }
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(
+            root.join("entities/holder"),
+            root.join("entities/holder_symlink"),
+        )
+        .unwrap();
+
+        // Create live photo segment directories so `load` retains `Source::Photo` rows.
+        for seg in ["120000_0", "120001_0"] {
+            fs::create_dir_all(root.join("chronicle/20261101/photos").join(seg)).unwrap();
+        }
+        let photo_face = |seg: &str, idx: usize, extra_coord: &str| {
+            let mut f = face(idx);
+            f.metadata.source = Source::Photo;
+            f.metadata.key = FaceKey {
+                day: "20261101".into(),
+                stream: "photos".into(),
+                stream_layout: "named".into(),
+                segment_key: seg.into(),
+                source_name: "original.jpg".into(),
+                frame_id: 0,
+                face_idx: idx,
+            };
+            f.metadata.activities = BTreeSet::from([extra_coord.to_owned()]);
+            f
+        };
+        let personal_0 = serde_json::to_string(&["personal", "20261101", "p0"]).unwrap();
+        let personal_1 = serde_json::to_string(&["personal", "20261101", "p1"]).unwrap();
+        let meeting_coord = serde_json::to_string(&["work", "20261101", "m1"]).unwrap();
+        let mut meeting_face = face(0);
+        meeting_face.metadata.activities = BTreeSet::from([meeting_coord.clone()]);
+
+        save(
+            root,
+            "holder",
+            vec![
+                meeting_face,
+                photo_face("120000_0", 1, &personal_0),
+                photo_face("120001_0", 2, &personal_1),
+            ],
+        );
+
+        // Empty batch sync performs zero listings and zero reads.
+        counters::reset_test_counters();
+        assert_eq!(
+            sync_photo_face_activities_batch(root, "work", &BTreeMap::new()).unwrap(),
+            0
+        );
+        assert_eq!(counters::entities_dir_listing_count(), 0);
+        assert_eq!(counters::identity_read_count(), 0);
+
+        // Batch photo facet sync scans only the 1 archive holder (ignoring symlink and 25 non-holders).
+        let work_0 = serde_json::to_string(&["work", "20261101", "w0"]).unwrap();
+        let work_1 = serde_json::to_string(&["work", "20261101", "w1"]).unwrap();
+        let updates = BTreeMap::from([
+            (
+                "chronicle/20261101/photos/120000_0".to_owned(),
+                BTreeSet::from([work_0.clone()]),
+            ),
+            (
+                "chronicle/20261101/photos/120001_0".to_owned(),
+                BTreeSet::from([work_1.clone()]),
+            ),
+        ]);
+        counters::reset_test_counters();
+        assert_eq!(
+            sync_photo_face_activities_batch(root, "work", &updates).unwrap(),
+            2
+        );
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert_eq!(counters::identity_read_count(), 1);
+
+        let loaded = load(root, "holder").unwrap().0.unwrap();
+        let coords_for = |seg: &str| {
+            loaded
+                .faces
+                .iter()
+                .find(|f| f.metadata.key.segment_key == seg)
+                .unwrap()
+                .metadata
+                .activities
+                .clone()
+        };
+        assert_eq!(
+            coords_for("120000_0"),
+            BTreeSet::from([personal_0.clone(), work_0.clone()])
+        );
+        assert_eq!(
+            coords_for("120001_0"),
+            BTreeSet::from([personal_1.clone(), work_1.clone()])
+        );
+
+        // `activity_coordinates` reads only the 1 archive holder.
+        counters::reset_test_counters();
+        let coords = activity_coordinates(root).unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert_eq!(counters::identity_read_count(), 1);
+        assert!(coords.contains(&meeting_coord));
+        assert!(coords.contains(&work_0));
+        assert!(coords.contains(&personal_1));
+
+        // Non-meeting `reconcile_activity` removes stale meeting coordinates without reading non-holders.
+        counters::reset_test_counters();
+        let non_meeting = json!({"id": "m1", "activity": "writing"})
+            .as_object()
+            .unwrap()
+            .clone();
+        accumulation::reconcile_activity(root, "work", "20261101", &non_meeting).unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert_eq!(counters::identity_read_count(), 1);
+        let after_reconcile = load(root, "holder").unwrap().0.unwrap();
+        assert_eq!(after_reconcile.faces.len(), 2);
+        assert!(
+            after_reconcile
+                .faces
+                .iter()
+                .all(|f| f.metadata.source == Source::Photo)
+        );
+
+        // `remove_photo_rows` and `remove_segment_rows` each read only the 1 archive holder.
+        counters::reset_test_counters();
+        assert_eq!(
+            remove_photo_rows(root, "chronicle/20261101/photos/120000_0").unwrap(),
+            1
+        );
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert_eq!(counters::identity_read_count(), 1);
+
+        counters::reset_test_counters();
+        assert_eq!(
+            remove_segment_rows(root, "chronicle/20261101/photos/120001_0").unwrap(),
+            1
+        );
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert_eq!(counters::identity_read_count(), 1);
+        assert!(load(root, "holder").unwrap().0.unwrap().faces.is_empty());
+    }
 }

@@ -72,59 +72,126 @@ pub fn known_lines_for_active_facets(
     name: &str,
     facets: &[Map<String, Value>],
 ) -> Vec<String> {
-    let mut lines = Vec::new();
-    for row in facets {
-        let Some(facet) = row.get("facet").and_then(Value::as_str) else {
-            continue;
-        };
-        let Ok(scoped) =
-            solstone_core_facets::list_scoped_facet_entities(journal, facet, false, false)
-        else {
-            continue;
-        };
-        let candidates = scoped
+    let mut lookup = ActiveFacetLookup::load(journal, facets, None);
+    lookup.known_lines(journal, name, facets)
+}
+
+/// Preloaded per-facet entity candidates and lazily cached facet relationships
+/// shared across every candidate in [`build_packet`] so the journal entity
+/// store is scanned at most once per packet rather than once per
+/// `(candidate, facet)` pair.
+struct ActiveFacetLookup {
+    candidates_by_facet:
+        BTreeMap<String, Option<Vec<solstone_core_entity_matching::EntityNameCandidate>>>,
+    relationships_by_facet: BTreeMap<String, Option<BTreeMap<String, Value>>>,
+}
+
+impl ActiveFacetLookup {
+    fn load(
+        journal: &std::path::Path,
+        facets: &[Map<String, Value>],
+        preloaded_identities: Option<&solstone_core_entity::ResolvedEntityIdentities>,
+    ) -> Self {
+        let mut candidates_by_facet = BTreeMap::new();
+        let active_facets: BTreeSet<&str> = facets
             .iter()
-            .map(
-                |entity| solstone_core_entity_matching::EntityNameCandidate {
-                    id: Some(entity.entity_id.clone()),
-                    name: entity
-                        .identity
-                        .get("name")
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_owned(),
-                    aka: Vec::new(),
-                    emails: Vec::new(),
-                },
-            )
-            .collect::<Vec<_>>();
-        let Some(matched) =
-            solstone_core_entity_matching::find_matching_entity(name, &candidates, 90.0)
-        else {
-            continue;
+            .filter_map(|row| row.get("facet").and_then(Value::as_str))
+            .collect();
+        if active_facets.is_empty() {
+            return Self {
+                candidates_by_facet,
+                relationships_by_facet: BTreeMap::new(),
+            };
+        }
+        let owned_identities;
+        let resolved = match preloaded_identities {
+            Some(resolved) => Some(resolved),
+            None => {
+                owned_identities =
+                    solstone_core_entity::every_journal_entity_with_resolved_identities(journal)
+                        .ok()
+                        .map(|(_, resolved)| resolved);
+                owned_identities.as_ref()
+            }
         };
-        let entity_id = candidates[matched.candidate_index]
-            .id
-            .as_deref()
-            .unwrap_or_default();
-        let Ok(relationships) = solstone_core_facets::load_all_facet_relationships(journal, facet)
-        else {
-            continue;
-        };
-        let Some(description) = relationships
-            .get(entity_id)
-            .and_then(|value| value.get("description"))
-            .and_then(Value::as_str)
-            .filter(|value| !value.is_empty())
-        else {
-            continue;
-        };
-        lines.push(format!("- In {facet}: {description}"));
+        if let Some(resolved) = resolved {
+            for facet in active_facets {
+                let candidates = solstone_core_facets::list_scoped_facet_entities_with_identities(
+                    journal, facet, false, false, resolved,
+                )
+                .ok()
+                .map(|scoped| {
+                    scoped
+                        .iter()
+                        .map(
+                            |entity| solstone_core_entity_matching::EntityNameCandidate {
+                                id: Some(entity.entity_id.clone()),
+                                name: entity
+                                    .identity
+                                    .get("name")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_owned(),
+                                aka: Vec::new(),
+                                emails: Vec::new(),
+                            },
+                        )
+                        .collect::<Vec<_>>()
+                });
+                candidates_by_facet.insert(facet.to_owned(), candidates);
+            }
+        }
+        Self {
+            candidates_by_facet,
+            relationships_by_facet: BTreeMap::new(),
+        }
     }
-    if lines.is_empty() {
-        vec!["- No saved notes for the active facets.".to_owned()]
-    } else {
-        lines
+
+    fn known_lines(
+        &mut self,
+        journal: &std::path::Path,
+        name: &str,
+        facets: &[Map<String, Value>],
+    ) -> Vec<String> {
+        let mut lines = Vec::new();
+        for row in facets {
+            let Some(facet) = row.get("facet").and_then(Value::as_str) else {
+                continue;
+            };
+            let Some(Some(candidates)) = self.candidates_by_facet.get(facet) else {
+                continue;
+            };
+            let Some(matched) =
+                solstone_core_entity_matching::find_matching_entity(name, candidates, 90.0)
+            else {
+                continue;
+            };
+            let entity_id = candidates[matched.candidate_index]
+                .id
+                .as_deref()
+                .unwrap_or_default();
+            let relationships = self
+                .relationships_by_facet
+                .entry(facet.to_owned())
+                .or_insert_with(|| {
+                    solstone_core_facets::load_all_facet_relationships(journal, facet).ok()
+                });
+            let Some(description) = relationships
+                .as_ref()
+                .and_then(|rels| rels.get(entity_id))
+                .and_then(|value| value.get("description"))
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+            else {
+                continue;
+            };
+            lines.push(format!("- In {facet}: {description}"));
+        }
+        if lines.is_empty() {
+            vec!["- No saved notes for the active facets.".to_owned()]
+        } else {
+            lines
+        }
     }
 }
 pub fn daily_summary_lines(
@@ -180,6 +247,16 @@ pub fn build_packet(
     facets: &[Map<String, Value>],
     candidates: &[Map<String, Value>],
 ) -> String {
+    build_packet_with_resolved_identities(journal, day, facets, candidates, None)
+}
+
+fn build_packet_with_resolved_identities(
+    journal: &std::path::Path,
+    day: &str,
+    facets: &[Map<String, Value>],
+    candidates: &[Map<String, Value>],
+    preloaded_identities: Option<&solstone_core_entity::ResolvedEntityIdentities>,
+) -> String {
     let mut lines = vec![
         "This is a moment from today. You keep a running daily log of who and what mattered, organized by facet.".to_owned(),
         String::new(),
@@ -210,6 +287,21 @@ pub fn build_packet(
         ]);
     }
     lines.extend(["## People and things noticed".to_owned(), String::new()]);
+    let has_named_candidate = candidates.iter().any(|candidate| {
+        candidate
+            .get("name")
+            .and_then(Value::as_str)
+            .is_some_and(|name| !name.trim().is_empty())
+    });
+    let mut facet_lookup = if has_named_candidate {
+        Some(ActiveFacetLookup::load(
+            journal,
+            facets,
+            preloaded_identities,
+        ))
+    } else {
+        None
+    };
     for candidate in candidates {
         let name = candidate
             .get("name")
@@ -225,7 +317,9 @@ pub fn build_packet(
             .unwrap_or_default()
             .trim();
         lines.extend([format!("### {name}"), "What's known:".to_owned()]);
-        lines.extend(known_lines_for_active_facets(journal, name, facets));
+        if let Some(lookup) = facet_lookup.as_mut() {
+            lines.extend(lookup.known_lines(journal, name, facets));
+        }
         lines.extend(daily_summary_lines(journal, day, name, facets));
         lines.push(format!(
             "In this moment: {}",
@@ -478,8 +572,32 @@ pub fn build(
     })?;
     let value = read_sense(&path).unwrap_or(Value::Null);
     let facets = segment_facets(&value);
-    let owner = crate::JournalOwner::load(&context.journal).ok();
-    let candidates: Vec<Map<String, Value>> = candidate_rows(&value)
+    let raw_candidates = candidate_rows(&value);
+    let has_person = raw_candidates.iter().any(|row| {
+        row.get("type")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| kind.eq_ignore_ascii_case("person"))
+    });
+    let (resolved_identities, owner) = if has_person {
+        match solstone_core_entity::every_journal_entity_with_resolved_identities(&context.journal)
+        {
+            Ok((_, resolved)) => {
+                let live_entities: Vec<solstone_core_entity::JournalEntity> = resolved
+                    .iter()
+                    .map(|(id, (_, value))| solstone_core_entity::JournalEntity {
+                        id: id.clone(),
+                        value: value.clone(),
+                    })
+                    .collect();
+                let owner = crate::JournalOwner::from_entities(&context.journal, &live_entities);
+                (Some(resolved), Some(owner))
+            }
+            Err(_) => (None, None),
+        }
+    } else {
+        (None, None)
+    };
+    let candidates: Vec<Map<String, Value>> = raw_candidates
         .into_iter()
         .filter(|row| {
             let is_person = row
@@ -499,7 +617,7 @@ pub fn build(
     let packet = if inline_output.is_some() {
         String::new()
     } else {
-        build_packet(
+        build_packet_with_resolved_identities(
             &context.journal,
             prepared
                 .config
@@ -508,6 +626,7 @@ pub fn build(
                 .unwrap_or_default(),
             &facets,
             &candidates,
+            resolved_identities.as_ref(),
         )
     };
     Ok(PrePostState::EntityDetection(DetectionState {
@@ -701,7 +820,7 @@ fn apply_detections(
     };
     let mut kept_by_facet =
         BTreeMap::<String, Vec<solstone_core_facets::DetectedEntityInput>>::new();
-    let owner = crate::JournalOwner::load(journal).ok();
+    let mut owner: Option<Option<crate::JournalOwner>> = None;
     for row in rows {
         let Some(row) = row.as_object() else {
             counts.drop("malformed");
@@ -735,9 +854,12 @@ fn apply_detections(
             continue;
         };
         if entity_type.eq_ignore_ascii_case("person")
-            && owner.as_ref().is_some_and(|owner| {
-                owner.actor(name) == crate::NamedActor::Owner || owner.sounds_like(name)
-            })
+            && owner
+                .get_or_insert_with(|| crate::JournalOwner::load(journal).ok())
+                .as_ref()
+                .is_some_and(|owner| {
+                    owner.actor(name) == crate::NamedActor::Owner || owner.sounds_like(name)
+                })
         {
             counts.drop("owner");
             continue;
@@ -1216,5 +1338,217 @@ mod tests {
         assert_eq!(outcome["wrote"], 1);
         assert_eq!(outcome["dropped"], 3);
         assert_eq!(outcome["dropped_by"], serde_json::json!({"owner": 3}));
+    }
+
+    #[test]
+    fn detection_build_packet_and_apply_bound_entity_scans_while_filtering_owner() {
+        use solstone_core_entity::test_instrumentation as counters;
+
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(journal, "personal", "Personal", "", "", "", None)
+            .unwrap();
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"identity":{"name":"Will Sterling"}}"#,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            journal,
+            "owner",
+            &serde_json::json!({"id": "owner", "name": "Will Sterling", "type": "Person", "is_principal": true}),
+            None,
+        )
+        .unwrap();
+        for (id, name, desc) in [
+            ("ada", "Ada Lovelace", "Architecture partner."),
+            ("grace", "Grace Hopper", "Compiler reviewer."),
+        ] {
+            solstone_core_entity::save_entity_identity(
+                journal,
+                id,
+                &serde_json::json!({"id": id, "name": name, "type": "Person"}),
+                None,
+            )
+            .unwrap();
+            for facet in ["work", "personal"] {
+                solstone_core_facets::save_facet_entity_link(
+                    journal,
+                    facet,
+                    id,
+                    id,
+                    serde_json::json!({
+                        "description": format!("{facet}: {desc}"),
+                    })
+                    .as_object()
+                    .unwrap(),
+                )
+                .unwrap();
+            }
+        }
+        for i in 0..12 {
+            let id = format!("extra_{i:02}");
+            solstone_core_entity::save_entity_identity(
+                journal,
+                &id,
+                &serde_json::json!({"id": id, "name": format!("Extra {i}"), "type": "Organization"}),
+                None,
+            )
+            .unwrap();
+        }
+        let total_entities = 15;
+
+        let make_prepared = |seg_key: &str| {
+            PreparedTalent::new(
+                "entities:detection".to_owned(),
+                Map::from_iter([
+                    ("day".to_owned(), Value::String("20260101".to_owned())),
+                    ("segment".to_owned(), Value::String(seg_key.to_owned())),
+                ]),
+            )
+        };
+        let context = ExecutionContext {
+            journal: journal.to_path_buf(),
+        };
+
+        // 1. Inline non-Person segment -> 0 entity scans.
+        let seg_inline = journal.join("chronicle/20260101/090000_300/talents");
+        fs::create_dir_all(&seg_inline).unwrap();
+        fs::write(
+            seg_inline.join("sense.json"),
+            r#"{"facets":[{"facet":"work","activity":"coding","level":"high"}],"entities":[{"name":"Acme","type":"Organization","level":"high","facet":"work","context":"Reviewed docs."}]}"#,
+        )
+        .unwrap();
+        counters::reset_test_counters();
+        let state = build(&mut make_prepared("090000_300"), &context).unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 0);
+        assert_eq!(counters::identity_read_count(), 0);
+        assert!(matches!(
+            state,
+            PrePostState::EntityDetection(DetectionState {
+                inline_output: Some(_),
+                ..
+            })
+        ));
+
+        // 2. Non-inline non-Person segment -> 1 entity scan (for build_packet), not 2.
+        let seg_non_inline = journal.join("chronicle/20260101/090500_300/talents");
+        fs::create_dir_all(&seg_non_inline).unwrap();
+        fs::write(
+            seg_non_inline.join("sense.json"),
+            r#"{"facets":[{"facet":"work","activity":"coding","level":"high"},{"facet":"personal","activity":"reading","level":"medium"}],"entities":[{"name":"Acme","type":"Organization","level":"high","facet":null,"context":"Mentioned."}]}"#,
+        )
+        .unwrap();
+        counters::reset_test_counters();
+        let state = build(&mut make_prepared("090500_300"), &context).unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert!(counters::identity_read_count() <= total_entities);
+        assert!(matches!(
+            state,
+            PrePostState::EntityDetection(DetectionState {
+                inline_output: None,
+                ..
+            })
+        ));
+
+        // 3. Non-inline Person segment (including owner + sound-alike) -> 1 shared scan, owner excluded.
+        let seg_person = journal.join("chronicle/20260101/091000_300/talents");
+        fs::create_dir_all(&seg_person).unwrap();
+        fs::write(
+            seg_person.join("sense.json"),
+            r#"{"facets":[{"facet":"work","activity":"meeting","level":"high"},{"facet":"personal","activity":"chat","level":"medium"}],"entities":[{"name":"Will","type":"Person","level":"high","facet":null},{"name":"Willy","type":"Person","level":"high","facet":null},{"name":"Ada Lovelace","type":"Person","level":"high","facet":null}]}"#,
+        )
+        .unwrap();
+        counters::reset_test_counters();
+        let state = build(&mut make_prepared("091000_300"), &context).unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert!(counters::identity_read_count() <= total_entities);
+        let PrePostState::EntityDetection(DetectionState {
+            packet,
+            inline_output: None,
+        }) = state
+        else {
+            panic!("expected non-inline detection state");
+        };
+        assert!(packet.contains("### Ada Lovelace"));
+        assert!(packet.contains("- In work: work: Architecture partner."));
+        assert!(!packet.contains("### Will"));
+        assert!(!packet.contains("### Willy"));
+
+        // 4. `build_packet` with 5 candidates across 2 facets -> 1 listing total; whitespace-only -> 0.
+        let facets: Vec<Map<String, Value>> = vec![
+            serde_json::json!({"facet": "work", "activity": "meeting", "level": "high"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            serde_json::json!({"facet": "personal", "activity": "chat", "level": "medium"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ];
+        let five_candidates: Vec<Map<String, Value>> = [
+            "Ada Lovelace",
+            "Grace Hopper",
+            "Unknown One",
+            "Unknown Two",
+            "Unknown Three",
+        ]
+        .into_iter()
+        .map(|name| {
+            serde_json::json!({"name": name, "context": "Came up.", "level": "high"})
+                .as_object()
+                .unwrap()
+                .clone()
+        })
+        .collect();
+        counters::reset_test_counters();
+        let multi_packet = build_packet(journal, "20260101", &facets, &five_candidates);
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        assert!(counters::identity_read_count() <= total_entities);
+        assert!(multi_packet.contains("- In work: work: Architecture partner."));
+        assert!(multi_packet.contains("- In personal: personal: Compiler reviewer."));
+
+        let blank_candidates = vec![
+            serde_json::json!({"name": "   ", "context": ""})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ];
+        counters::reset_test_counters();
+        let _ = build_packet(journal, "20260101", &facets, &blank_candidates);
+        assert_eq!(counters::entities_dir_listing_count(), 0);
+        assert_eq!(counters::identity_read_count(), 0);
+
+        // 5. `apply_detections` skips owner scan on non-Person detections and filters owner on Person.
+        counters::reset_test_counters();
+        apply_result(
+            journal,
+            r#"{"detections":[{"name":"Acme","facet":"work","description":"Org note"}]}"#,
+            "20260101",
+            "090000_300",
+            None,
+        )
+        .unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 0);
+        assert_eq!(counters::identity_read_count(), 0);
+
+        counters::reset_test_counters();
+        apply_result(
+            journal,
+            r#"{"detections":[{"name":"Will","facet":"work","description":"Owner"},{"name":"Ada Lovelace","facet":"work","description":"Partner"}]}"#,
+            "20260101",
+            "091000_300",
+            None,
+        )
+        .unwrap();
+        assert_eq!(counters::entities_dir_listing_count(), 1);
+        let outcome: Value = serde_json::from_str(
+            &fs::read_to_string(seg_person.join("detection_outcome.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(outcome["wrote"], 1);
+        assert_eq!(outcome["dropped_by"], serde_json::json!({"owner": 1}));
     }
 }

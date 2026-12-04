@@ -152,9 +152,10 @@ pub use store::{
 };
 pub use store::{DetectedNameDays, detected_name_days};
 pub use store::{
-    FaceReconcileError, reconcile_faceprints, reconcile_faceprints_classified,
-    reconcile_faceprints_for_activity, reconcile_faceprints_for_segments,
-    reconcile_faceprints_for_segments_classified,
+    FaceReconcileError, PendingPhotoFacetSync, append_activity_record_checked_deferring_photo_sync,
+    reconcile_faceprints, reconcile_faceprints_classified, reconcile_faceprints_for_activity,
+    reconcile_faceprints_for_segments, reconcile_faceprints_for_segments_classified,
+    sync_photo_segment_facets,
 };
 pub use store::{
     HiddenNameWrite, HiddenNamesError, check_hidden_names_readable, hide_detected_name,

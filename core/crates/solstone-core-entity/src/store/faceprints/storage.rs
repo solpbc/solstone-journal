@@ -563,6 +563,70 @@ pub fn record_photo_faces(
     Ok(added)
 }
 
+/// Enumerate real entity subdirectories under `entities/` that hold
+/// `faceprints.npz` (`ARCHIVE`) without reading `entity.json` for the vast
+/// majority of entities that hold no faceprint archive.
+///
+/// Only real directories are visited (never symlinks). Folders missing a
+/// readable `entity.json` are skipped to match `live_journal_entities`.
+pub(super) fn archive_entity_folders(journal: &Path) -> Result<Vec<String>> {
+    let entities_dir = contained_path(journal, "entities").map_err(err)?;
+    #[cfg(any(test, feature = "test-hooks"))]
+    crate::store::test_counters::test_instrumentation::increment_entities_dir_listing();
+    let mut folders = Vec::new();
+    for entry in solstone_core_journal_io::list_dir_entries(&entities_dir).map_err(err)? {
+        if entry.kind != solstone_core_journal_io::DirEntryKind::Directory {
+            continue;
+        }
+        if !solstone_core_journal_io::path_lexists(&entry.path.join(ARCHIVE)).map_err(err)? {
+            continue;
+        }
+        let folder = entry.name.to_string_lossy().into_owned();
+        if matches!(
+            crate::store::identity::read_entity_identity(journal, &folder),
+            Ok(Some(_))
+        ) {
+            folders.push(folder);
+        }
+    }
+    folders.sort();
+    Ok(folders)
+}
+
+/// Remove one meeting activity coordinate from non-`Source::Photo` rows across
+/// archive-holding folders without scanning non-face `entity.json` files.
+/// Caller holds `entity_trust_lock`.
+pub(super) fn remove_meeting_activity_coordinate(
+    journal: &Path,
+    coordinate: &str,
+) -> Result<usize> {
+    for folder in archive_entity_folders(journal)? {
+        let dir = journal.join("entities").join(&folder);
+        if !solstone_core_journal_io::path_lexists(&dir.join(ARCHIVE)).map_err(err)? {
+            continue;
+        }
+        let (binding, _lock) = hold_directory(&dir)?;
+        let Some(before) = read_archive(&dir)? else {
+            continue;
+        };
+        let mut archive = before.clone();
+        let state = read_state(&dir)?;
+        apply_rejections(&mut archive, &state);
+        for f in &mut archive.faces {
+            if f.metadata.source != Source::Photo {
+                f.metadata.activities.remove(coordinate);
+            }
+        }
+        archive
+            .faces
+            .retain(|f| f.metadata.source == Source::Photo || !f.metadata.activities.is_empty());
+        if archive != before {
+            save_archive(&dir, &binding, &archive)?;
+        }
+    }
+    Ok(0)
+}
+
 /// Sync settled facet activity coordinates for `facet` onto `Source::Photo` rows
 /// for a photo segment so facet-scoped MCP photo queries respect every settled
 /// facet without clobbering other facets' coordinates.
@@ -572,9 +636,28 @@ pub fn sync_photo_face_activities(
     segment_relative_path: &str,
     facet_activities: &BTreeSet<String>,
 ) -> Result<usize> {
+    let updates = std::collections::BTreeMap::from([(
+        segment_relative_path.to_owned(),
+        facet_activities.clone(),
+    )]);
+    sync_photo_face_activities_batch(journal, facet, &updates)
+}
+
+/// Sync settled facet activity coordinates for `facet` across a batch of photo
+/// segments in a single pass over archive-holding entities, replacing `facet`'s
+/// coordinates for every segment key in `updates` (including clearing them when
+/// mapped to an empty set) while preserving other facets' coordinates.
+pub fn sync_photo_face_activities_batch(
+    journal: &Path,
+    facet: &str,
+    updates: &std::collections::BTreeMap<String, BTreeSet<String>>,
+) -> Result<usize> {
+    if updates.is_empty() {
+        return Ok(0);
+    }
     let _trust = crate::hold_entity_trust_lock(journal).map_err(err)?;
     let mut updated = 0;
-    for (folder, _) in crate::live_journal_entities(journal).map_err(err)? {
+    for folder in archive_entity_folders(journal)? {
         let dir = journal.join("entities").join(folder);
         if !solstone_core_journal_io::path_lexists(&dir.join(ARCHIVE)).map_err(err)? {
             continue;
@@ -583,25 +666,29 @@ pub fn sync_photo_face_activities(
         if let Some(mut archive) = read_archive(&dir)? {
             let mut changed = false;
             for face in &mut archive.faces {
-                if face.metadata.source == Source::Photo
-                    && segment_relative(&face.metadata.key).ok().as_deref()
-                        == Some(segment_relative_path)
-                {
-                    let mut next: BTreeSet<String> = face
-                        .metadata
-                        .activities
-                        .iter()
-                        .filter(|coord| {
-                            serde_json::from_str::<[String; 3]>(coord).is_ok_and(|c| c[0] != facet)
-                        })
-                        .cloned()
-                        .collect();
-                    next.extend(facet_activities.iter().cloned());
-                    if face.metadata.activities != next {
-                        face.metadata.activities = next;
-                        changed = true;
-                        updated += 1;
-                    }
+                if face.metadata.source != Source::Photo {
+                    continue;
+                }
+                let Some(facet_activities) = segment_relative(&face.metadata.key)
+                    .ok()
+                    .and_then(|rel| updates.get(&rel))
+                else {
+                    continue;
+                };
+                let mut next: BTreeSet<String> = face
+                    .metadata
+                    .activities
+                    .iter()
+                    .filter(|coord| {
+                        serde_json::from_str::<[String; 3]>(coord).is_ok_and(|c| c[0] != facet)
+                    })
+                    .cloned()
+                    .collect();
+                next.extend(facet_activities.iter().cloned());
+                if face.metadata.activities != next {
+                    face.metadata.activities = next;
+                    changed = true;
+                    updated += 1;
                 }
             }
             if changed {
@@ -610,6 +697,50 @@ pub fn sync_photo_face_activities(
         }
     }
     Ok(updated)
+}
+
+/// Photo segments present on `Source::Photo` rows across faceprint archives,
+/// grouped by day, plus any `(facet, day)` pairs currently referenced on those
+/// rows so maintenance can repair or clear stale facet coordinates.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PhotoArchiveTargets {
+    pub segments_by_day: std::collections::BTreeMap<String, BTreeSet<String>>,
+    pub referenced_facet_days: std::collections::BTreeMap<(String, String), BTreeSet<String>>,
+}
+
+/// Discover `Source::Photo` segments and referenced `(facet, day)` coordinates
+/// across archive-holding entities, one person at a time.
+pub fn photo_archive_targets(journal: &Path) -> Result<PhotoArchiveTargets> {
+    let mut targets = PhotoArchiveTargets::default();
+    let mut turn = ReconcileYield::default();
+    for folder in archive_entity_folders(journal)? {
+        if let Some(archive) = load_in_dir(journal, &folder)?.0 {
+            for face in archive.faces {
+                if face.metadata.source != Source::Photo {
+                    continue;
+                }
+                let Ok(seg_rel) = segment_relative(&face.metadata.key) else {
+                    continue;
+                };
+                targets
+                    .segments_by_day
+                    .entry(face.metadata.key.day.clone())
+                    .or_default()
+                    .insert(seg_rel.clone());
+                for coord in &face.metadata.activities {
+                    if let Ok([facet, coord_day, _]) = serde_json::from_str::<[String; 3]>(coord) {
+                        targets
+                            .referenced_facet_days
+                            .entry((facet, coord_day))
+                            .or_default()
+                            .insert(seg_rel.clone());
+                    }
+                }
+            }
+        }
+        turn.after_unit();
+    }
+    Ok(targets)
 }
 
 /// Lifecycle cleanup runs even when recognition is disabled. Confirmed state
@@ -644,7 +775,7 @@ fn remove_source_rows(journal: &Path, relative: &str, photo_only: bool) -> Resul
     )
     .map_err(err)?;
     let mut removed = 0;
-    for (folder, _) in crate::live_journal_entities(journal).map_err(err)? {
+    for folder in archive_entity_folders(journal)? {
         let dir = journal.join("entities").join(folder);
         if !solstone_core_journal_io::path_lexists(&dir.join(ARCHIVE)).map_err(err)? {
             continue;
@@ -704,7 +835,7 @@ pub fn prune_unavailable_segments(journal: &Path, entity: &str) -> Result<usize>
 pub fn activity_coordinates(journal: &Path) -> Result<BTreeSet<String>> {
     let mut coordinates = BTreeSet::new();
     let mut turn = ReconcileYield::default();
-    for (folder, _) in crate::live_journal_entities(journal).map_err(err)? {
+    for folder in archive_entity_folders(journal)? {
         if let Some(archive) = load_in_dir(journal, &folder)?.0 {
             for face in archive.faces {
                 coordinates.extend(face.metadata.activities);

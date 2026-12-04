@@ -16,8 +16,9 @@ use crate::run_log::RunLogWriter;
 use jiff::Timestamp;
 use serde_json::{Map, Value};
 use solstone_core_facets::{
-    ActivityRecordStoreError, AppendOutcome, DeclaredFacetInventory,
-    append_activity_record_checked, get_activity_record, observe_declared_facet_inventory,
+    ActivityRecordStoreError, AppendOutcome, DeclaredFacetInventory, PendingPhotoFacetSync,
+    append_activity_record_checked, append_activity_record_checked_deferring_photo_sync,
+    get_activity_record, observe_declared_facet_inventory,
 };
 use solstone_core_format::content::strava_body::STRAVA_STREAM;
 use solstone_core_journal_io::{
@@ -2214,6 +2215,10 @@ fn replay_activity_state_selected(
     let mut turns = Vec::new();
     let mut talents = Vec::new();
     let mut backfill_cache = BackfillDefaultsCache::default();
+    let mut photo_sync = (!hydrate_existing).then(|| FlushPhotoFacetSync {
+        journal: &context.journal,
+        pending: PendingPhotoFacetSync::default(),
+    });
     let inventory =
         observe_declared_facet_inventory(&context.journal).map_err(|error| error.to_string())?;
     for (segment, stream) in ordered {
@@ -2333,6 +2338,7 @@ fn replay_activity_state_selected(
                     skip_activity_prompts,
                     &mut talents,
                     &mut backfill_cache,
+                    photo_sync.as_mut().map(|guard| &mut guard.pending),
                 )
             };
         #[cfg(test)]
@@ -2369,9 +2375,16 @@ fn replay_activity_state_selected(
             skip_activity_prompts,
             &mut talents,
             &mut backfill_cache,
+            photo_sync.as_mut().map(|guard| &mut guard.pending),
         )
     {
         errors.push(error);
+    }
+    // Flush deferred photo-segment facet coordinate syncs once per (facet, day)
+    // before activity talents run. Dropping the guard on normal return is then
+    // a no-op; on early `?` returns, Drop flushes already-appended rows.
+    if let Some(guard) = photo_sync.as_mut() {
+        guard.pending.flush(&context.journal);
     }
     // Talents can run for minutes; no other writer waits on them.
     drop(turns);
@@ -2521,6 +2534,19 @@ pub(crate) fn valid_activity_sense(sense: &Value) -> bool {
         .all(|key| sense.get(key).is_some())
 }
 
+struct FlushPhotoFacetSync<'a> {
+    journal: &'a std::path::Path,
+    pending: PendingPhotoFacetSync,
+}
+
+impl Drop for FlushPhotoFacetSync<'_> {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            self.pending.flush(self.journal);
+        }
+    }
+}
+
 /// Close what a batch replay leaves open where nothing more will arrive: a
 /// finite import stream, or any stream of a finished day. The current day's
 /// ongoing streams stay open for live thinking and the idle flush.
@@ -2534,6 +2560,7 @@ fn flush_replay_machines(
     skip_activity_prompts: bool,
     talents: &mut Vec<EndedActivity>,
     backfill_cache: &mut BackfillDefaultsCache,
+    mut pending_photo_sync: Option<&mut PendingPhotoFacetSync>,
 ) -> Result<(), String> {
     let mut errors = Vec::new();
     // The owner's today, not UTC's: west of UTC, UTC's date turns over in the
@@ -2576,6 +2603,7 @@ fn flush_replay_machines(
                     skip_activity_prompts,
                     talents,
                     backfill_cache,
+                    pending_photo_sync.as_deref_mut(),
                 )
             };
         if let Err(error) = published {
@@ -2744,23 +2772,26 @@ fn read_email_owner_aliases(journal: &std::path::Path) -> Vec<String> {
 }
 
 /// Pass-scoped cache for [`populate_backfill_activity_defaults_with_cache`] so
-/// replaying many historical activities reads the journal entity identity map
-/// and each facet's entities at most once instead of per activity.
+/// replaying many historical activities reads the journal entity identities
+/// lazily on first person candidate and at most once per pass (never re-reading
+/// `entities/*/entity.json` per facet or on 0-person days).
 #[derive(Default)]
 struct BackfillDefaultsCache {
-    loaded_owner: bool,
+    loaded: bool,
+    #[cfg(test)]
+    entity_scan_count: usize,
     owner_names: BTreeSet<String>,
     owner_emails: BTreeSet<String>,
-    resolved_identities: Option<std::collections::HashMap<String, String>>,
+    resolved_identities: Option<solstone_core_entity::ResolvedEntityIdentities>,
     facet_candidates: BTreeMap<String, Vec<solstone_core_entity_matching::EntityNameCandidate>>,
 }
 
 impl BackfillDefaultsCache {
-    fn ensure_owner(&mut self, journal: &std::path::Path) {
-        if self.loaded_owner {
+    fn ensure_loaded(&mut self, journal: &std::path::Path) {
+        if self.loaded {
             return;
         }
-        self.loaded_owner = true;
+        self.loaded = true;
         for builtin in [
             "you",
             "me",
@@ -2785,20 +2816,46 @@ impl BackfillDefaultsCache {
         {
             self.owner_names.insert(name.to_lowercase());
         }
-        if let Ok(Some(principal)) = solstone_core_entity::read_journal_principal(journal) {
-            if let Some(name) = principal.get("name").and_then(Value::as_str) {
-                self.owner_names.insert(name.trim().to_lowercase());
-            }
-            if let Some(aka) = principal.get("aka").and_then(Value::as_array) {
-                for a in aka.iter().filter_map(Value::as_str) {
-                    self.owner_names.insert(a.trim().to_lowercase());
+        #[cfg(test)]
+        {
+            self.entity_scan_count += 1;
+        }
+        if let Ok((_, resolved)) =
+            solstone_core_entity::every_journal_entity_with_resolved_identities(journal)
+        {
+            // Derive the principal strictly from collision-winner entries via
+            // `principal_from_live_entities` for exact parity with
+            // `read_journal_principal`.
+            let live_winners: Vec<(String, solstone_core_entity::JournalEntity)> = resolved
+                .iter()
+                .map(|(id, (dir, value))| {
+                    (
+                        dir.clone(),
+                        solstone_core_entity::JournalEntity {
+                            id: id.clone(),
+                            value: value.clone(),
+                        },
+                    )
+                })
+                .collect();
+            if let Some((_, principal)) =
+                solstone_core_entity::principal_from_live_entities(&live_winners)
+            {
+                if let Some(name) = principal.value.get("name").and_then(Value::as_str) {
+                    self.owner_names.insert(name.trim().to_lowercase());
+                }
+                if let Some(aka) = principal.value.get("aka").and_then(Value::as_array) {
+                    for a in aka.iter().filter_map(Value::as_str) {
+                        self.owner_names.insert(a.trim().to_lowercase());
+                    }
+                }
+                if let Some(emails) = principal.value.get("emails").and_then(Value::as_array) {
+                    for e in emails.iter().filter_map(Value::as_str) {
+                        self.owner_emails.insert(e.trim().to_lowercase());
+                    }
                 }
             }
-            if let Some(emails) = principal.get("emails").and_then(Value::as_array) {
-                for e in emails.iter().filter_map(Value::as_str) {
-                    self.owner_emails.insert(e.trim().to_lowercase());
-                }
-            }
+            self.resolved_identities = Some(resolved);
         }
         for alias in read_email_owner_aliases(journal) {
             self.owner_names.insert(alias.clone());
@@ -2811,16 +2868,18 @@ impl BackfillDefaultsCache {
         journal: &std::path::Path,
         facet: &str,
     ) -> &[solstone_core_entity_matching::EntityNameCandidate] {
+        self.ensure_loaded(journal);
         if !self.facet_candidates.contains_key(facet) {
-            let resolved = self.resolved_identities.get_or_insert_with(|| {
-                solstone_core_entity::read_identity_map(journal)
-                    .map(|map| map.resolved)
-                    .unwrap_or_default()
-            });
-            let scoped = solstone_core_facets::list_scoped_facet_entities_with_resolved_ids(
-                journal, facet, true, true, resolved,
-            )
-            .unwrap_or_default();
+            let scoped = self
+                .resolved_identities
+                .as_ref()
+                .and_then(|resolved| {
+                    solstone_core_facets::list_scoped_facet_entities_with_identities(
+                        journal, facet, true, true, resolved,
+                    )
+                    .ok()
+                })
+                .unwrap_or_default();
             let candidates = scoped
                 .iter()
                 .map(|e| solstone_core_entity_matching::EntityNameCandidate {
@@ -2910,26 +2969,155 @@ fn populate_backfill_activity_defaults_with_cache(
         return;
     }
 
-    cache.ensure_owner(journal);
+    // Collect candidate people from the activity's segments before touching the
+    // journal entity store so 0-person backfill days perform zero entity scans.
+    let is_email_stream = holds_email(journal, stream);
+    // An assistant's side of an imported chat is not someone the owner met.
+    let is_assistant_chat = ["import.chatgpt", "import.claude", "import.gemini"]
+        .iter()
+        .any(|prefix| stream.starts_with(prefix));
+
+    struct RawParticipant {
+        display: String,
+        email: Option<String>,
+        role: &'static str,
+        src: &'static str,
+        conf: f64,
+        ctx: String,
+    }
+
+    let mut exchange_owner_emails = BTreeSet::new();
+    let mut raw_people: Vec<RawParticipant> = Vec::new();
+
+    for seg in &segments {
+        let Some(seg_dir) = find_segment_dir(journal, day, seg, Some(stream)) else {
+            continue;
+        };
+        let exchange_lines = written_exchange_lines(&seg_dir);
+        if let Some(account) = exchange_account(&exchange_lines) {
+            exchange_owner_emails.insert(account);
+        }
+        let has_image = seg_dir.join("image_transcript.md").is_file();
+        let has_screenshot = seg_dir.join("screenshot_transcript.md").is_file();
+        let is_real_photo = has_image && !has_screenshot;
+        let mut is_spoken = false;
+
+        // Who corresponded is read from an exchange's own record of who wrote
+        // to whom, never from the text of a note or a document: a line that
+        // looks like a mail header there is something the owner kept.
+        if !is_assistant_chat {
+            for line in &exchange_lines {
+                for (name, address, placed) in written_line_people(line, is_email_stream) {
+                    raw_people.push(RawParticipant {
+                        display: name,
+                        email: address,
+                        role: "corresponded",
+                        src: "transcript",
+                        conf: 1.0,
+                        ctx: placed.to_owned(),
+                    });
+                }
+            }
+        }
+
+        let mut speaker_counts: BTreeMap<String, usize> = BTreeMap::new();
+        for entry in std::fs::read_dir(&seg_dir).into_iter().flatten().flatten() {
+            let fname_os = entry.file_name();
+            let Some(fname) = fname_os.to_str().filter(|name| is_spoken_audio_file(name)) else {
+                continue;
+            };
+            is_spoken = true;
+            if !fname.ends_with(".jsonl") {
+                continue;
+            }
+            for line in std::fs::read_to_string(entry.path())
+                .unwrap_or_default()
+                .lines()
+            {
+                if let Ok(val) = serde_json::from_str::<Value>(line)
+                    && let Some(spk) = val
+                        .get("speaker")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                {
+                    *speaker_counts.entry(spk.to_owned()).or_default() += 1;
+                }
+            }
+        }
+        for (spk, count) in speaker_counts {
+            let role = if count >= 2 { "attendee" } else { "heard" };
+            let conf = if count >= 2 { 0.95 } else { 0.9 };
+            raw_people.push(RawParticipant {
+                display: spk,
+                email: None,
+                role,
+                src: "speaker_label",
+                conf,
+                ctx: "Spoke in recorded conversation.".to_owned(),
+            });
+        }
+
+        if let Ok(bytes) = std::fs::read(seg_dir.join("talents/sense.json"))
+            && let Ok(sense) = serde_json::from_slice::<Value>(&bytes)
+            && let Some(entities) = sense.get("entities").and_then(Value::as_array)
+        {
+            for ent in entities.iter().filter_map(Value::as_object) {
+                if ent.get("type").and_then(Value::as_str) != Some("Person") {
+                    continue;
+                }
+                let Some(name) = ent
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                else {
+                    continue;
+                };
+                let level = ent.get("level").and_then(Value::as_str).unwrap_or("medium");
+                let ctx = ent
+                    .get("context")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned();
+                if is_real_photo && level != "low" {
+                    raw_people.push(RawParticipant {
+                        display: name.to_owned(),
+                        email: None,
+                        role: "visible",
+                        src: "screen",
+                        conf: 0.9,
+                        ctx,
+                    });
+                } else if !is_spoken {
+                    let src = if has_screenshot || is_real_photo {
+                        "screen"
+                    } else {
+                        "transcript"
+                    };
+                    raw_people.push(RawParticipant {
+                        display: name.to_owned(),
+                        email: None,
+                        role: "mentioned",
+                        src,
+                        conf: 0.8,
+                        ctx,
+                    });
+                }
+            }
+        }
+    }
+
+    if raw_people.is_empty() {
+        return;
+    }
+
     let _ = cache.candidates_for_facet(journal, facet);
     let owner_names = &cache.owner_names;
     let mut owner_emails = cache.owner_emails.clone();
-
     // The mailbox an exchange was synced from is the owner's, whether or not
     // the journal has that address on the owner's entity yet.
-    let exchanges: BTreeMap<&str, (std::path::PathBuf, Vec<Value>)> = segments
-        .iter()
-        .filter_map(|seg| {
-            let dir = find_segment_dir(journal, day, seg, Some(stream))?;
-            let lines = written_exchange_lines(&dir);
-            Some((seg.as_str(), (dir, lines)))
-        })
-        .collect();
-    owner_emails.extend(
-        exchanges
-            .values()
-            .filter_map(|(_, lines)| exchange_account(lines)),
-    );
+    owner_emails.extend(exchange_owner_emails);
 
     let candidates = cache
         .facet_candidates
@@ -2974,37 +3162,31 @@ fn populate_backfill_activity_defaults_with_cache(
     }
 
     let mut participants: BTreeMap<String, ParticipantDraft> = BTreeMap::new();
-    let mut upsert = |display: String,
-                      email: Option<String>,
-                      role: &'static str,
-                      src: &'static str,
-                      conf: f64,
-                      ctx: String|
-     -> bool {
-        if is_owner(&display, email.as_deref()) {
-            return false;
+    for raw in raw_people {
+        if is_owner(&raw.display, raw.email.as_deref()) {
+            continue;
         }
-        let rank = match role {
+        let rank = match raw.role {
             "attendee" => 5,
             "heard" => 4,
             "corresponded" => 3,
             "visible" => 2,
             _ => 1,
         };
-        let key = display.trim().to_lowercase();
+        let key = raw.display.trim().to_lowercase();
         if key.is_empty() {
-            return false;
+            continue;
         }
-        let eid = resolve_id(&display, email.as_deref());
+        let eid = resolve_id(&raw.display, raw.email.as_deref());
         match participants.get_mut(&key) {
             Some(existing) => {
                 if rank > existing.rank {
                     *existing = ParticipantDraft {
-                        name: display,
-                        role,
-                        source: src,
-                        confidence: conf,
-                        context: ctx,
+                        name: raw.display,
+                        role: raw.role,
+                        source: raw.src,
+                        confidence: raw.conf,
+                        context: raw.ctx,
                         entity_id: eid.or_else(|| existing.entity_id.clone()),
                         rank,
                     };
@@ -3016,123 +3198,15 @@ fn populate_backfill_activity_defaults_with_cache(
                 participants.insert(
                     key,
                     ParticipantDraft {
-                        name: display,
-                        role,
-                        source: src,
-                        confidence: conf,
-                        context: ctx,
+                        name: raw.display,
+                        role: raw.role,
+                        source: raw.src,
+                        confidence: raw.conf,
+                        context: raw.ctx,
                         entity_id: eid,
                         rank,
                     },
                 );
-            }
-        }
-        true
-    };
-
-    let is_email_stream = holds_email(journal, stream);
-    // An assistant's side of an imported chat is not someone the owner met.
-    let is_assistant_chat = ["import.chatgpt", "import.claude", "import.gemini"]
-        .iter()
-        .any(|prefix| stream.starts_with(prefix));
-
-    for seg in &segments {
-        let Some((seg_dir, exchange_lines)) = exchanges.get(seg.as_str()) else {
-            continue;
-        };
-        let has_image = seg_dir.join("image_transcript.md").is_file();
-        let has_screenshot = seg_dir.join("screenshot_transcript.md").is_file();
-        let is_real_photo = has_image && !has_screenshot;
-        let mut is_spoken = false;
-
-        // Who corresponded is read from an exchange's own record of who wrote
-        // to whom, never from the text of a note or a document: a line that
-        // looks like a mail header there is something the owner kept.
-        if !is_assistant_chat {
-            for line in exchange_lines {
-                for (name, address, placed) in written_line_people(line, is_email_stream) {
-                    let _ = upsert(
-                        name,
-                        address,
-                        "corresponded",
-                        "transcript",
-                        1.0,
-                        placed.to_owned(),
-                    );
-                }
-            }
-        }
-
-        let mut speaker_counts: BTreeMap<String, usize> = BTreeMap::new();
-        for entry in std::fs::read_dir(seg_dir).into_iter().flatten().flatten() {
-            let fname_os = entry.file_name();
-            let Some(fname) = fname_os.to_str().filter(|name| is_spoken_audio_file(name)) else {
-                continue;
-            };
-            is_spoken = true;
-            if !fname.ends_with(".jsonl") {
-                continue;
-            }
-            for line in std::fs::read_to_string(entry.path())
-                .unwrap_or_default()
-                .lines()
-            {
-                if let Ok(val) = serde_json::from_str::<Value>(line)
-                    && let Some(spk) = val
-                        .get("speaker")
-                        .and_then(Value::as_str)
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                {
-                    *speaker_counts.entry(spk.to_owned()).or_default() += 1;
-                }
-            }
-        }
-        for (spk, count) in speaker_counts {
-            let role = if count >= 2 { "attendee" } else { "heard" };
-            let conf = if count >= 2 { 0.95 } else { 0.9 };
-            let _ = upsert(
-                spk,
-                None,
-                role,
-                "speaker_label",
-                conf,
-                "Spoke in recorded conversation.".to_owned(),
-            );
-        }
-
-        if let Ok(bytes) = std::fs::read(seg_dir.join("talents/sense.json"))
-            && let Ok(sense) = serde_json::from_slice::<Value>(&bytes)
-            && let Some(entities) = sense.get("entities").and_then(Value::as_array)
-        {
-            for ent in entities.iter().filter_map(Value::as_object) {
-                if ent.get("type").and_then(Value::as_str) != Some("Person") {
-                    continue;
-                }
-                let Some(name) = ent
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                else {
-                    continue;
-                };
-                let level = ent.get("level").and_then(Value::as_str).unwrap_or("medium");
-                let ctx = ent
-                    .get("context")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned();
-                if is_real_photo && level != "low" {
-                    let _ = upsert(name.to_owned(), None, "visible", "screen", 0.9, ctx);
-                } else if !is_spoken {
-                    let src = if has_screenshot || is_real_photo {
-                        "screen"
-                    } else {
-                        "transcript"
-                    };
-                    let _ = upsert(name.to_owned(), None, "mentioned", src, 0.8, ctx);
-                }
             }
         }
     }
@@ -4511,6 +4585,7 @@ pub(crate) fn close_idle_activities(
                 skip_activity_prompts,
                 &mut talents,
                 &mut backfill_cache,
+                None,
             )
         };
         if let Err(error) = published {
@@ -4684,6 +4759,7 @@ fn publish_ended_activities(
     skip_activity_prompts: bool,
     talents: &mut Vec<EndedActivity>,
     backfill_cache: &mut BackfillDefaultsCache,
+    mut pending_photo_sync: Option<&mut PendingPhotoFacetSync>,
 ) -> Result<(), String> {
     let mut failures = Vec::new();
     for change in changes {
@@ -4733,7 +4809,13 @@ fn publish_ended_activities(
                 );
             }
         }
-        let written = match append_own_activity(context, facet, routing_day, &mut record) {
+        let written = match append_own_activity_with_photo_sync(
+            context,
+            facet,
+            routing_day,
+            &mut record,
+            pending_photo_sync.as_deref_mut(),
+        ) {
             Ok(OwnAppend::Written) => true,
             Ok(OwnAppend::AlreadyExists) => false,
             // Nothing was written, so there is nothing to publish or run.
@@ -4931,6 +5013,16 @@ pub(crate) fn append_own_activity(
     day: &str,
     record: &mut Map<String, Value>,
 ) -> Result<OwnAppend, ActivityRecordStoreError> {
+    append_own_activity_with_photo_sync(context, facet, day, record, None)
+}
+
+fn append_own_activity_with_photo_sync(
+    context: &ThinkContext,
+    facet: &str,
+    day: &str,
+    record: &mut Map<String, Value>,
+    mut pending_photo_sync: Option<&mut PendingPhotoFacetSync>,
+) -> Result<OwnAppend, ActivityRecordStoreError> {
     if record.get("stream").and_then(Value::as_str) == Some(STRAVA_STREAM) {
         return Ok(OwnAppend::Skipped);
     }
@@ -4945,9 +5037,20 @@ pub(crate) fn append_own_activity(
             return Ok(OwnAppend::Skipped);
         }
     }
-    let outcome = append_activity_record_checked(journal, facet, day, record.clone(), || {
-        context.checkpoint()
-    })?;
+    let outcome = if let Some(pending) = pending_photo_sync.as_deref_mut() {
+        append_activity_record_checked_deferring_photo_sync(
+            journal,
+            facet,
+            day,
+            record.clone(),
+            pending,
+            || context.checkpoint(),
+        )?
+    } else {
+        append_activity_record_checked(journal, facet, day, record.clone(), || {
+            context.checkpoint()
+        })?
+    };
     let own = |outcome: AppendOutcome| match outcome {
         AppendOutcome::Written(_) => OwnAppend::Written,
         AppendOutcome::AlreadyExists => OwnAppend::AlreadyExists,
@@ -4989,8 +5092,19 @@ pub(crate) fn append_own_activity(
     }
     let own_id = format!("{activity}_{stream}_{since}");
     record.insert("id".to_owned(), Value::String(own_id));
-    append_activity_record_checked(journal, facet, day, record.clone(), || context.checkpoint())
-        .map(own)
+    let retry_outcome = if let Some(pending) = pending_photo_sync {
+        append_activity_record_checked_deferring_photo_sync(
+            journal,
+            facet,
+            day,
+            record.clone(),
+            pending,
+            || context.checkpoint(),
+        )
+    } else {
+        append_activity_record_checked(journal, facet, day, record.clone(), || context.checkpoint())
+    };
+    retry_outcome.map(own)
 }
 
 /// Run the talents of activities [`publish_ended_activities`] recorded. A run
@@ -6404,6 +6518,7 @@ mod activity_date_tests {
             true,
             &mut talents,
             &mut backfill_cache,
+            None,
         )
         .unwrap();
         assert!(talents.is_empty());
@@ -7719,4 +7834,395 @@ fn backfill_span_fingerprint_tracks_detected_entities_jsonl_and_consolidate_repo
         solstone_core_system::backfill_span_state::read_failure(journal),
         Ok(None)
     );
+}
+
+#[test]
+fn backfill_defaults_cache_is_lazy_single_scan_and_matches_principal_semantics() {
+    let root = tempfile::tempdir().unwrap();
+    let journal = root.path();
+    for facet in ["work", "personal"] {
+        solstone_core_facets::create_facet(journal, facet, facet, "", "", "", None).unwrap();
+    }
+    solstone_core_entity::save_entity_identity(
+        journal,
+        "owner",
+        &serde_json::json!({
+            "id": "owner",
+            "name": "Alex Owner",
+            "type": "Person",
+            "is_principal": true,
+            "emails": ["alex@example.com"],
+        }),
+        None,
+    )
+    .unwrap();
+    solstone_core_entity::save_entity_identity(
+        journal,
+        "sam",
+        &serde_json::json!({
+            "id": "sam",
+            "name": "Samira Patel",
+            "type": "Person",
+            "emails": ["sam@example.com"],
+        }),
+        None,
+    )
+    .unwrap();
+    for facet in ["work", "personal"] {
+        solstone_core_facets::save_facet_entity_link(journal, facet, "sam", "sam", &Map::new())
+            .unwrap();
+    }
+
+    let day = "20260501";
+    // 1. 0-person photo segment -> 0 scans.
+    let photo_seg = journal.join("chronicle").join(day).join("photos/100000_0");
+    std::fs::create_dir_all(photo_seg.join("talents")).unwrap();
+    std::fs::write(
+        photo_seg.join("image_transcript.md"),
+        "A sunset over hills.\n",
+    )
+    .unwrap();
+    std::fs::write(
+        photo_seg.join("talents/sense.json"),
+        r#"{"entities":[{"name":"Sunset","type":"Place","level":"high"}]}"#,
+    )
+    .unwrap();
+
+    // 2. Assistant chat exchange -> 0 scans (written exchange lines ignored for assistant chats).
+    let chat_seg = journal
+        .join("chronicle")
+        .join(day)
+        .join("import.chatgpt/100100_0");
+    std::fs::create_dir_all(&chat_seg).unwrap();
+    std::fs::write(
+        chat_seg.join("conversation_transcript.jsonl"),
+        "{\"header\":true}\n{\"sender\":\"Samira Patel\",\"text\":\"hi\"}\n",
+    )
+    .unwrap();
+
+    // 3. Spoken non-photo segment with `sense.json` Person and no audio speakers -> 0 scans.
+    let spoken_seg = journal
+        .join("chronicle")
+        .join(day)
+        .join("import.notes/100200_0");
+    std::fs::create_dir_all(spoken_seg.join("talents")).unwrap();
+    std::fs::write(spoken_seg.join("audio.jsonl"), "{}\n").unwrap();
+    std::fs::write(
+        spoken_seg.join("talents/sense.json"),
+        r#"{"entities":[{"name":"Samira Patel","type":"Person","level":"high"}]}"#,
+    )
+    .unwrap();
+
+    let mut cache = BackfillDefaultsCache::default();
+    for (stream, seg) in [
+        ("photos", "100000_0"),
+        ("import.chatgpt", "100100_0"),
+        ("import.notes", "100200_0"),
+    ] {
+        let mut rec = serde_json::json!({"segments": [seg], "description": "item"})
+            .as_object()
+            .unwrap()
+            .clone();
+        populate_backfill_activity_defaults_with_cache(
+            journal, day, "work", stream, &mut rec, &mut cache,
+        );
+        assert!(rec.get("participation").is_none(), "stream={stream}");
+    }
+    assert_eq!(cache.entity_scan_count, 0);
+
+    // 4. People-bearing segments across two facets -> exactly 1 entity scan total,
+    // excluding principal and resolving Samira's entity_id in both facets.
+    let photo_people = journal.join("chronicle").join(day).join("photos/100300_0");
+    std::fs::create_dir_all(photo_people.join("talents")).unwrap();
+    std::fs::write(photo_people.join("image_transcript.md"), "Two friends.\n").unwrap();
+    std::fs::write(
+        photo_people.join("talents/sense.json"),
+        r#"{"entities":[{"name":"Alex Owner","type":"Person","level":"high"},{"name":"Samira Patel","type":"Person","level":"high"}]}"#,
+    )
+    .unwrap();
+    for facet in ["work", "personal"] {
+        let mut rec = serde_json::json!({"segments": ["100300_0"], "description": "photo"})
+            .as_object()
+            .unwrap()
+            .clone();
+        populate_backfill_activity_defaults_with_cache(
+            journal, day, facet, "photos", &mut rec, &mut cache,
+        );
+        let parts = rec["participation"].as_array().unwrap();
+        assert_eq!(parts.len(), 1);
+        assert_eq!(parts[0]["name"], "Samira Patel");
+        assert_eq!(parts[0]["entity_id"], "sam");
+    }
+    assert_eq!(cache.entity_scan_count, 1);
+
+    // 5. Collision-loser folder with `is_principal: true` must not nullify the live winner principal.
+    let loser_dir = journal.join("entities/z_owner_loser");
+    std::fs::create_dir_all(&loser_dir).unwrap();
+    std::fs::write(
+        loser_dir.join("entity.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "id": "owner",
+            "name": "Loser Copy",
+            "type": "Person",
+            "is_principal": true,
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let mut rec_loser = serde_json::json!({"segments": ["100300_0"], "description": "photo"})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(journal, day, "work", "photos", &mut rec_loser);
+    let parts = rec_loser["participation"].as_array().unwrap();
+    assert_eq!(parts.len(), 1);
+    assert_eq!(parts[0]["name"], "Samira Patel");
+
+    // 6. Non-bool truthy `"blocked": 1` on principal disqualifies it (matches `read_journal_principal`).
+    std::fs::write(
+        journal.join("entities/owner/entity.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "id": "owner",
+            "name": "Alex Owner",
+            "type": "Person",
+            "is_principal": true,
+            "blocked": 1,
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let mut rec_blocked = serde_json::json!({"segments": ["100300_0"], "description": "photo"})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(journal, day, "work", "photos", &mut rec_blocked);
+    let names: Vec<&str> = rec_blocked["participation"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|p| p.get("name").and_then(Value::as_str))
+        .collect();
+    assert!(names.contains(&"Alex Owner"));
+
+    // 7. Two live unblocked principals -> neither is treated as owner.
+    std::fs::write(
+        journal.join("entities/owner/entity.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "id": "owner",
+            "name": "Alex Owner",
+            "type": "Person",
+            "is_principal": true,
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    solstone_core_entity::save_entity_identity(
+        journal,
+        "owner2",
+        &serde_json::json!({
+            "id": "owner2",
+            "name": "Second Owner",
+            "type": "Person",
+            "is_principal": true,
+        }),
+        None,
+    )
+    .unwrap();
+    let mut rec_two = serde_json::json!({"segments": ["100300_0"], "description": "photo"})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(journal, day, "work", "photos", &mut rec_two);
+    let names_two: Vec<&str> = rec_two["participation"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|p| p.get("name").and_then(Value::as_str))
+        .collect();
+    assert!(names_two.contains(&"Alex Owner"));
+}
+
+#[test]
+fn ensure_historical_day_activities_batches_photo_facet_sync_including_collision_and_cancel() {
+    let root = tempfile::tempdir().unwrap();
+    let journal = root.path();
+    let day = "20220423";
+    solstone_core_facets::create_facet(journal, "personal", "Personal", "", "", "", None).unwrap();
+    std::fs::create_dir_all(journal.join("config")).unwrap();
+    std::fs::write(
+        journal.join("config/journal.json"),
+        br#"{"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+    )
+    .unwrap();
+    // Register `photos` as a bound syncing backfill stream.
+    let streams_dir = journal.join("health/streams");
+    std::fs::create_dir_all(&streams_dir).unwrap();
+    std::fs::write(
+        streams_dir.join("photos.json"),
+        r#"{"source":"photos","created_at":1700000000}"#,
+    )
+    .unwrap();
+
+    // Seed one face-holding entity with `Source::Photo` rows for 4 photo segments.
+    solstone_core_entity::save_entity_identity(
+        journal,
+        "person_a",
+        &serde_json::json!({"id": "person_a", "name": "Person A", "type": "Person"}),
+        None,
+    )
+    .unwrap();
+    let encoder = solstone_core_entity::faceprints::Encoder {
+        id: "synthetic".into(),
+        sha256: "0".repeat(64),
+        width: solstone_core_entity::faceprints::WIDTH,
+    };
+    let mut emb = vec![0.0_f32; solstone_core_entity::faceprints::WIDTH];
+    emb[0] = 1.0;
+
+    let segs = ["120000_0", "120001_0", "120002_0", "120003_0"];
+    for (idx, seg) in segs.iter().enumerate() {
+        let seg_dir = journal.join("chronicle").join(day).join("photos").join(seg);
+        std::fs::create_dir_all(seg_dir.join("talents")).unwrap();
+        std::fs::write(seg_dir.join("image_transcript.md"), "A moment.\n").unwrap();
+        std::fs::write(
+            seg_dir.join("talents/sense.json"),
+            serde_json::json!({
+                "density": "active",
+                "content_type": "photo",
+                "activity": "photography",
+                "summary": format!("Photo {idx}"),
+                "facets": [{"facet": "personal", "activity": "photography", "level": "high"}],
+                "entities": [],
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let face = solstone_core_entity::faceprints::Face {
+            embedding: emb.clone(),
+            metadata: solstone_core_entity::faceprints::Metadata {
+                schema_version: 1,
+                key: solstone_core_entity::faceprints::FaceKey {
+                    day: day.into(),
+                    stream: "photos".into(),
+                    stream_layout: "named".into(),
+                    segment_key: (*seg).into(),
+                    source_name: "original.jpg".into(),
+                    frame_id: 0,
+                    face_idx: idx,
+                },
+                activities: BTreeSet::new(),
+                source: solstone_core_entity::faceprints::Source::Photo,
+                label_text: None,
+                quality: 0.9,
+                det_score: 0.95,
+                face_w: 64.0,
+                category: "photo".into(),
+                crop: None,
+                added_at: "2026-11-01T00:00:00Z".into(),
+                rejected: false,
+            },
+        };
+        solstone_core_entity::faceprints::record_photo_faces(
+            journal,
+            &format!("chronicle/{day}/photos/{seg}"),
+            &encoder,
+            &BTreeMap::from([("person_a".into(), vec![face])]),
+        )
+        .unwrap();
+    }
+
+    // Seed a different-stream activity with the same bare ID (`photo_120000_0`)
+    // so the first photo hits `append_own_activity`'s stream-ID collision retry path.
+    let _ = solstone_core_facets::append_activity_record(
+        journal,
+        "personal",
+        day,
+        serde_json::json!({
+            "id": "photo_120000_0",
+            "activity": "photo",
+            "stream": "screen",
+            "segments": ["120000_0"],
+        })
+        .as_object()
+        .unwrap()
+        .clone(),
+    )
+    .unwrap();
+
+    // Run with a cancellation checkpoint that fires once 2 photo rows have been
+    // written (3 lines total in the day file) so `FlushPhotoFacetSync::drop`
+    // flushes the already-appended photo rows on early cancellation.
+    let day_file = journal
+        .join("facets/personal/activities")
+        .join(format!("{day}.jsonl"));
+    let mut context = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        1788758400000,
+    )
+    .unwrap();
+    context.cancel_checkpoint = std::sync::Arc::new(move || {
+        std::fs::read_to_string(&day_file)
+            .map(|text| text.lines().filter(|l| !l.trim().is_empty()).count() >= 3)
+            .unwrap_or(false)
+    });
+    let mut log = RunLogWriter::open(journal, day, "segment");
+    let _ = ensure_historical_day_activities(&context, &mut log, 1, true);
+    log.finish().unwrap();
+
+    let after_partial = solstone_core_entity::faceprints::load(journal, "person_a")
+        .unwrap()
+        .0
+        .unwrap();
+    let coords_for = |archive: &solstone_core_entity::faceprints::Archive, seg: &str| {
+        archive
+            .faces
+            .iter()
+            .find(|f| f.metadata.key.segment_key == seg)
+            .unwrap()
+            .metadata
+            .activities
+            .clone()
+    };
+    assert_eq!(
+        coords_for(&after_partial, "120000_0"),
+        BTreeSet::from([
+            serde_json::to_string(&["personal", day, "photo_photos_120000_0"]).unwrap()
+        ])
+    );
+    assert_eq!(
+        coords_for(&after_partial, "120001_0"),
+        BTreeSet::from([serde_json::to_string(&["personal", day, "photo_120001_0"]).unwrap()])
+    );
+    assert!(coords_for(&after_partial, "120002_0").is_empty());
+
+    // Finish the remaining two photos cleanly without cancellation.
+    let context_full = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        1788758400000,
+    )
+    .unwrap();
+    let mut log2 = RunLogWriter::open(journal, day, "segment");
+    ensure_historical_day_activities(&context_full, &mut log2, 1, true).unwrap();
+    log2.finish().unwrap();
+
+    let after_full = solstone_core_entity::faceprints::load(journal, "person_a")
+        .unwrap()
+        .0
+        .unwrap();
+    for (seg, expected_id) in [
+        ("120000_0", "photo_photos_120000_0"),
+        ("120001_0", "photo_120001_0"),
+        ("120002_0", "photo_120002_0"),
+        ("120003_0", "photo_120003_0"),
+    ] {
+        assert_eq!(
+            coords_for(&after_full, seg),
+            BTreeSet::from([serde_json::to_string(&["personal", day, expected_id]).unwrap()]),
+            "seg={seg}"
+        );
+    }
 }
