@@ -375,6 +375,8 @@ try {
             Set-BuildEnvironment 'CC_aarch64_pc_windows_msvc' $armCl
             Set-BuildEnvironment 'CXX_aarch64_pc_windows_msvc' $armCl
             Set-BuildEnvironment 'AR_aarch64_pc_windows_msvc' $armLib
+            # aws-lc-sys assembles GNU .S sources, which cl.exe cannot; give it the pinned clang-cl.
+            Set-BuildEnvironment 'AWS_LC_SYS_TARGET_CC_aarch64_pc_windows_msvc' $clangCl
             Set-BuildEnvironment 'MSYS2_ARG_CONV_EXCL' '/O2;/MT'
             Set-BuildEnvironment 'SOLSTONE_FFMPEG_WINDOWS_ARM64_CLANG_CL' $clangCl
             Set-BuildEnvironment 'SOLSTONE_FFMPEG_WINDOWS_ARM64_AS' (Join-Path $proxyRoot 'arm-as.exe')
