@@ -176,7 +176,7 @@ impl PhotoFaceDetector for HookDetector {
         path: &Path,
         journal: Option<&Path>,
         crops: bool,
-    ) -> Result<DetectedPhotoFaces, String> {
+    ) -> Result<DetectedPhotoFaces, solstone_core_import_sources::photo_faces::PhotoFaceError> {
         run_once(&self.hook);
         self.inner.detect_photo(path, journal, crops)
     }
@@ -186,7 +186,10 @@ impl PhotoFaceDetector for HookDetector {
         paths: &[PathBuf],
         journal: Option<&Path>,
         crops: bool,
-    ) -> Result<Vec<solstone_core_import_sources::photo_faces::PhotoFaceBatchResult>, String> {
+    ) -> Result<
+        Vec<solstone_core_import_sources::photo_faces::PhotoFaceBatchResult>,
+        solstone_core_import_sources::photo_faces::PhotoFaceError,
+    > {
         run_once(&self.hook);
         Ok(paths
             .iter()
