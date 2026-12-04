@@ -257,16 +257,8 @@ fn receipt_accepts_any_selected_photo_and_types_each_refusal() {
 
     turn_off(journal).unwrap();
     not_wanted(journal, "after-off");
-    // A copy received before the source was turned off keeps its receipt.
-    assert!(matches!(
-        receive(journal, "phone", "expired"),
-        Ok(CopyIngestOutcome::AlreadyReceived { .. }
-            | CopyIngestOutcome::Received {
-                duplicate: true,
-                ..
-            })
-            | Err(PhotoCopyError::NotWanted(_))
-    ));
+    // Turning the source off withdrew the copy received before it; a resend is refused.
+    not_wanted(journal, "expired");
 
     let unset = tempfile::tempdir().unwrap();
     selection_pending(unset.path(), "own", "no holding area");

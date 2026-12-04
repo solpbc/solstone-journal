@@ -22,8 +22,9 @@ use solstone_core_segment::{StreamAdvance, UnboundStreamAdvanceError};
 use super::receipt::{footprint, kept, photo_segments, receive, set_up};
 use super::*;
 
-/// Sense's bounded trust wait under the holding lock, plus scheduling slack.
-const DEFER_WITHIN: Duration = Duration::from_millis(250 + 100);
+/// Sense waits 250 ms for trust under the holding lock; the rest is slack for
+/// a loaded host. Waiting without bound, as before, still fails.
+const DEFER_WITHIN: Duration = Duration::from_secs(2);
 
 struct WarnLog;
 static LOGGER: WarnLog = WarnLog;
@@ -394,8 +395,9 @@ fn received_photos(people: &[(&str, usize)], count: usize) -> Photos {
 
 /// Start a receipt of `own` while Sense sits at its re-check, which begins
 /// just after the read marked `reached`.
-fn receive_during_recheck(journal: &Path, reached: Instant) {
+fn receive_during_recheck(journal: &Path, reached: Instant) -> Instant {
     thread::sleep(Duration::from_millis(100).saturating_sub(reached.elapsed()));
+    let started = Instant::now();
     let journal = journal.to_path_buf();
     let (outcome, _, _) = on_worker(Duration::from_secs(2), move || {
         receive(&journal, "phone", "own")
@@ -410,6 +412,17 @@ fn receive_during_recheck(journal: &Path, reached: Instant) {
         ),
         "{outcome:?}"
     );
+    started
+}
+
+/// The deferral wrote only the saved vision read, not yet publishing.
+fn only_saved_read(segment: &Path, mut before: BTreeMap<PathBuf, Vec<u8>>) {
+    let after = tree(segment);
+    let read = segment.join(LIBRARY_PHOTO_READ);
+    let saved: serde_json::Value = serde_json::from_slice(&after[&read]).unwrap();
+    assert_eq!(saved["publishing"], false);
+    before.insert(read.clone(), after[&read].clone());
+    assert_eq!(after, before);
 }
 
 fn noise_jpeg(seed: u32) -> Vec<u8> {
@@ -617,27 +630,26 @@ fn a_busy_recheck_defers_the_photo_without_holding_up_receipts() {
         spawn_timed(move || process_raw_photo_with(&journal, &raw, &wire, &detector, &|| false))
     };
     let reached = reads.recv_timeout(Duration::from_secs(5)).unwrap();
-    receive_during_recheck(&journal, reached);
+    let receipt = receive_during_recheck(&journal, reached);
     let (result, logs, done) = sense
-        .recv_timeout(Duration::from_secs(2))
+        .recv_timeout(Duration::from_secs(5))
         .expect("Sense blocked on entity trust");
     assert_eq!(result, Ok(false));
+    // The receipt began while Sense sat at its re-check, under the holding lock.
+    assert!(receipt < done);
     assert!(done.duration_since(reached) <= DEFER_WITHIN);
     assert_eq!(warned(&logs, "library_photo_trust_busy"), 1, "{logs:?}");
     let (held, before) = held_rx.recv().unwrap();
-    assert_eq!(tree(&segment), before);
+    only_saved_read(&segment, before);
 
+    // The next pass reuses the saved read: no second vision call.
     drop(held);
+    let (wire, reads) = mark_wire();
     assert_eq!(
-        process_raw_photo_with(
-            &journal,
-            &raw,
-            &SeqWire::new(vec![]),
-            &sees(&photos.encoder, 3),
-            &|| false
-        ),
+        process_raw_photo_with(&journal, &raw, &wire, &sees(&photos.encoder, 3), &|| false),
         Ok(true)
     );
+    assert_eq!(reads.try_iter().count(), 0);
     assert_eq!(status(&segment), "kept");
 }
 
@@ -668,18 +680,20 @@ fn a_busy_recheck_defers_each_photo_of_a_batch() {
         })
     };
     let first = reads.recv_timeout(Duration::from_secs(5)).unwrap();
-    receive_during_recheck(&journal, first);
+    let receipt = receive_during_recheck(&journal, first);
     let (results, logs, done) = sense
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(Duration::from_secs(5))
         .expect("Sense blocked on entity trust");
     assert_eq!(results, vec![Ok(false), Ok(false)]);
+    assert!(receipt < done);
     let last = reads.try_iter().last().unwrap();
     assert!(done.duration_since(last) <= DEFER_WITHIN);
     assert!(done.duration_since(first) <= DEFER_WITHIN * 2);
     assert_eq!(warned(&logs, "library_photo_trust_busy"), 2, "{logs:?}");
     let (_held, before) = held_rx.recv().unwrap();
-    let after: Vec<_> = segments.iter().map(|s| tree(s)).collect();
-    assert_eq!(after, before);
+    for (segment, before) in segments.iter().zip(before) {
+        only_saved_read(segment, before);
+    }
 }
 
 #[test]

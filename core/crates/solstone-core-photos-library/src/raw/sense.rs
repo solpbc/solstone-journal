@@ -942,6 +942,17 @@ fn process_with_index(
             FaceDecision::Same => {}
             FaceDecision::Changed => return Ok(false),
             FaceDecision::TrustBusy => {
+                // Keep a paid vision read for the next pass, which reuses it.
+                if let Some(p) = prepared.as_ref() {
+                    write_json(
+                        dir,
+                        READING,
+                        &SavedRead {
+                            reading: p.vision.clone(),
+                            publishing: false,
+                        },
+                    )?;
+                }
                 drop(holding);
                 return defer_for_trust(&input, "re-check");
             }
@@ -1051,6 +1062,8 @@ fn process_with_index(
                 }
                 return Ok(false);
             }
+            // Unreachable while this thread holds trust (the load re-enters);
+            // kept so a change there cannot publish on a stale match.
             FaceDecision::TrustBusy => {
                 drop(_trust);
                 drop(_coordinate);
