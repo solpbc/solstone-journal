@@ -13707,6 +13707,8 @@ journal.cli.journal.lock.off = dashboard PIN is off.
 journal.cli.journal.lock.failed = couldn't clear the dashboard PIN. try again.
 
 journal.cli.journal.lock.argument = unexpected argument
+
+journal.cli.importer.list.desc.day.one = entries and attachments from a { $slot1 } { $slot2 } export
 journal.cli.importer.keep.description = bring in Google Keep notes from a Google Takeout ZIP
 journal.cli.importer.keep.product = include Google Keep
 journal.cli.importer.keep.archived = include archived notes

@@ -27,7 +27,8 @@
       "strava",
       "evernote",
       "apple_notes",
-      "apple_journal"
+      "apple_journal",
+      "day_one"
     ],
     "why_it_matters": "six importers claim *.zip, so insertion order decides which one receives an owner's archive. A hash-ordered native registry routes zips nondeterministically.",
     "patterns_claimed_by_more_than_one": {
@@ -115,6 +116,10 @@
     ],
     [
       "apple_journal",
+      "native"
+    ],
+    [
+      "day_one",
       "native"
     ]
   ],
@@ -235,6 +240,14 @@
         "*.zip"
       ],
       "description": "entries from an Apple Journal export"
+    },
+    {
+      "name": "day_one",
+      "display_name": "Day One",
+      "file_patterns": [
+        "*.zip"
+      ],
+      "description": "entries and attachments from a Day One JSON export"
     }
   ],
   "syncable_registry_ordered": [

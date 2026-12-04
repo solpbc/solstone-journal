@@ -1,0 +1,33 @@
+{
+  "description": "Day One import review text.",
+  "context": "The owner is reviewing a staged file import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6d016e749236519d7f057532115e754e8c3398e9a78bd5b926f1a6d9dc9b665f",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Day One"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "JSON"
+    },
+    {
+      "name": "slot3",
+      "kind": "accepted-input",
+      "value": "ZIP"
+    }
+  ]
+}

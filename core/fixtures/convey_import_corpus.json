@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "8e8f3d84379f8c8f7bf71f1fd5a088307729bb7a090d32e029eff0c026fd0d1f",
+        "body_sha256": "e90c35e7bfdc83f40db71dd54a65a86f9a31bb5b0f4d3e1704e097ce27d4d8c7",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1207,6 +1207,17 @@
               "upload_prompt": "upload AppleJournalEntries.zip from your iphone, ipad or mac"
             },
             {
+              "accept": ".zip",
+              "description": "entries and attachments from a Day One journal",
+              "display_name": "Day One",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "day_one",
+              "upload_prompt": "choose the ZIP from a Day One JSON export"
+            },
+            {
               "accept": "",
               "description": "paste text or drop any file for quick import",
               "display_name": "quick import",
@@ -1218,7 +1229,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 15
+          "total": 16
         },
         "method": "GET",
         "normalized_fields": [],
@@ -1521,7 +1532,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "8e8f3d84379f8c8f7bf71f1fd5a088307729bb7a090d32e029eff0c026fd0d1f",
+        "body_sha256": "e90c35e7bfdc83f40db71dd54a65a86f9a31bb5b0f4d3e1704e097ce27d4d8c7",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2280,6 +2291,17 @@
               "upload_prompt": "upload AppleJournalEntries.zip from your iphone, ipad or mac"
             },
             {
+              "accept": ".zip",
+              "description": "entries and attachments from a Day One journal",
+              "display_name": "Day One",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "day_one",
+              "upload_prompt": "choose the ZIP from a Day One JSON export"
+            },
+            {
               "accept": "",
               "description": "paste text or drop any file for quick import",
               "display_name": "quick import",
@@ -2291,7 +2313,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 15
+          "total": 16
         },
         "method": "GET",
         "normalized_fields": [],

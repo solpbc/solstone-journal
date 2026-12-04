@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can bring a Day One JSON export into your journal. choose a date range to see how many days the import will change and about how many thoughts it will take.
 - bring Google Keep notes and checklists into your journal from a Takeout ZIP. see how many days your notes span and about how many thoughts they’ll take.
 
 - if thinking runs on your own endpoint, you can now set the sampling the journal sends it under `providers.local.sampling` in your journal's config: `top_p`, `top_k`, `min_p`, `presence_penalty` and `presence_context_size`. nothing changes until you set it, and the bundled model and confidential processing keep their own sampling. the provider docs list the values the bundled Qwen model uses, and the extra setting MLX servers may need.

@@ -181,6 +181,16 @@ const SOURCES: &[SourceMetadata] = &[
         accept: ".zip",
     },
     SourceMetadata {
+        name: "day_one",
+        display_name: "journal.window.import.source.day.one.name",
+        icon: "book-open",
+        description: "journal.window.import.source.day.one.description",
+        input_type: "file",
+        upload_prompt: "journal.window.import.source.day.one.upload.prompt",
+        has_guide: true,
+        accept: ".zip",
+    },
+    SourceMetadata {
         name: "quick",
         display_name: "journal.window.import.source.quick.name",
         icon: "zap",

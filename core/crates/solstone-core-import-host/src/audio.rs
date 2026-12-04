@@ -319,9 +319,12 @@ pub(crate) fn finalize_embedded_audio(
 /// has finished durably to emit `observe.observing`.
 pub(crate) fn import_embedded_audio_sync(
     request: AudioImportRequest,
-) -> Result<EmbeddedAudioInstall, ImportError> {
+) -> Result<Option<EmbeddedAudioInstall>, ImportError> {
     let probe = native_source_probe(&request.source_media)
         .map_err(|error| probe_error(&request.source_media, error))?;
+    if probe.audio_codec.is_none() {
+        return Ok(None);
+    }
     let duration = probe.duration_seconds;
     if !duration.is_finite() || duration < 0.0 {
         return Err(ImportError::AudioDurationUnavailable {
@@ -461,12 +464,12 @@ pub(crate) fn import_embedded_audio_sync(
         });
     }
 
-    Ok(EmbeddedAudioInstall {
+    Ok(Some(EmbeddedAudioInstall {
         created,
         files_created,
         touched_days,
         observing,
-    })
+    }))
 }
 
 /// Import audio with named, generic probe, slice, and observing seams.

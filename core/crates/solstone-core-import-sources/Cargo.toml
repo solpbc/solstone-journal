@@ -31,6 +31,7 @@ path = "tests/source_planning_contracts.rs"
 unsafe_code = "deny"
 
 [dependencies]
+rusqlite.workspace = true
 pulldown-cmark.workspace = true
 percent-encoding = "2.3"
 unicode-normalization.workspace = true
@@ -58,6 +59,7 @@ solstone-core-journal-io.workspace = true
 # The one writer of the owner's hidden body days, which an archive merge adds to.
 solstone-core-location.workspace = true
 solstone-core-segment.workspace = true
+solstone-core-trash.workspace = true
 solstone-core-time.workspace = true
 solstone-core-window-catalog.workspace = true
 tempfile = "3.24.0"
@@ -80,7 +82,6 @@ solstone-core-journal-archive.workspace = true
 serde_json.workspace = true
 solstone-core-format.workspace = true
 solstone-core-indexer-store.workspace = true
-rusqlite.workspace = true
 
 [target.'cfg(unix)'.dev-dependencies]
 nix = { workspace = true, features = ["process", "signal"] }
