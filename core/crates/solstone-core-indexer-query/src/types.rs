@@ -113,9 +113,7 @@ impl ConnectionBoundary {
         document
             .required_kinds()
             .all(|kind| self.categories.contains(&kind))
-            && document
-                .selected_kinds()
-                .any(|kind| self.selects_kind(kind))
+            && document.matches_kind_filter(self.has_kind_filter(), |kind| self.selects_kind(kind))
     }
 
     /// Decide whether a freshly classified source remains inside this connection.

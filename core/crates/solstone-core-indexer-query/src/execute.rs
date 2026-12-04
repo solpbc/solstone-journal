@@ -856,7 +856,9 @@ pub(crate) fn plan_from_outcome_with_boundary(
         }
     }
     if let Some(boundary) = boundary {
-        append_connection_prefilter(&mut plan, boundary);
+        // Empty Photos and Notes queries browse the original items (including week previews).
+        let originals_only = boundary.has_kind_filter() && !plan.has_live_match_expression;
+        append_connection_prefilter(&mut plan, boundary, originals_only);
     }
     if let Some(filter) = calendar_filter {
         append_calendar_filter(&mut plan, filter);
@@ -929,7 +931,11 @@ fn append_filters(plan: &mut SqlPlan, predicate: &QueryPredicate) {
     }
 }
 
-fn append_connection_prefilter(plan: &mut SqlPlan, boundary: &ConnectionBoundary) {
+fn append_connection_prefilter(
+    plan: &mut SqlPlan,
+    boundary: &ConnectionBoundary,
+    originals_only: bool,
+) {
     if boundary.categories().is_empty()
         || matches!(boundary.scope(), ConnectionScope::ChosenFacets { ids } if ids.is_empty())
     {
@@ -968,16 +974,15 @@ fn append_connection_prefilter(plan: &mut SqlPlan, boundary: &ConnectionBoundary
     clause.push(')');
     push_keyed(plan, &format!(" AND {clause}"), &params);
     let grant = kind_mask(boundary.categories().iter().copied());
-    // Empty Photos and Notes queries browse the original items (including week previews).
-    let originals_only = boundary.has_kind_filter() && !plan.has_live_match_expression;
     let selection = kind_mask(boundary.categories().iter().copied().filter(|kind| {
         boundary.selects_kind(*kind)
             && !(originals_only
                 && matches!(kind, AdmittedCategory::Notes | AdmittedCategory::Photos))
     }));
+    let has_kind_filter = i64::from(boundary.has_kind_filter());
     plan.where_clause.push_str(&format!(
         " AND CASE WHEN solstone_is_topic(chunks.path)
-          THEN solstone_current_topic_chunk(chunks.path,chunks.idx,chunks.content,{grant},{selection})
+          THEN solstone_current_topic_chunk(chunks.path,chunks.idx,chunks.content,{grant},{selection},{has_kind_filter})
           ELSE 1 END"
     ));
     plan.where_clause.push_str(" AND (chunks.path NOT GLOB 'imports/*/summary.md' OR solstone_current_summary_chunk(chunks.path,chunks.idx,chunks.content))");
@@ -1059,7 +1064,7 @@ fn register_indexed_permissions(
     let last_topic = std::cell::RefCell::new(None::<(String, Option<TopicDocument>)>);
     connection.create_scalar_function(
         "solstone_current_topic_chunk",
-        5,
+        6,
         FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
         move |ctx| {
             let path = ctx.get_raw(0).as_str()?;
@@ -1067,6 +1072,7 @@ fn register_indexed_permissions(
             let text = ctx.get_raw(2).as_str()?;
             let grant = ctx.get_raw(3).as_i64()?;
             let selection = ctx.get_raw(4).as_i64()?;
+            let has_kind_filter = ctx.get_raw(5).as_i64()? != 0;
             let mut last = last_topic.borrow_mut();
             if !last.as_ref().is_some_and(|(old, _)| old == path) {
                 *last = Some((
@@ -1082,7 +1088,9 @@ fn register_indexed_permissions(
                 .is_some_and(|doc| {
                     let required = kind_mask(doc.required_kinds());
                     required & grant == required
-                        && kind_mask(doc.selected_kinds()) & selection != 0
+                        && doc.matches_kind_filter(has_kind_filter, |kind| {
+                            kind_mask([kind]) & selection != 0
+                        })
                         && doc.matches_chunk(path, index, text)
                 }))
         },
@@ -1990,7 +1998,7 @@ pub(crate) fn entry_row_predicate(
         key: None,
     };
     if let QueryBoundary::Connection(connection_boundary) = boundary {
-        append_connection_prefilter(&mut plan, connection_boundary);
+        append_connection_prefilter(&mut plan, connection_boundary, false);
     }
     let mut values = vec![Value::Text(path.to_string()), Value::Integer(idx)];
     values.extend(plan.params.into_iter().map(Value::Text));
@@ -2225,7 +2233,7 @@ pub fn read_activity_observation(
             has_live_match_expression: false,
             key: None,
         };
-        append_connection_prefilter(&mut plan, connection_boundary);
+        append_connection_prefilter(&mut plan, connection_boundary, false);
         clause = plan.where_clause;
         values.extend(plan.params.into_iter().map(Value::Text));
     }
@@ -2365,7 +2373,7 @@ pub fn read_indexed_path_entries(
         has_live_match_expression: false,
         key: None,
     };
-    append_connection_prefilter(&mut plan, boundary);
+    append_connection_prefilter(&mut plan, boundary, false);
     let mut values = vec![Value::Integer(
         i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
     )];
@@ -2500,7 +2508,7 @@ pub fn read_indexed_observation_entries(
         has_live_match_expression: false,
         key: None,
     };
-    append_connection_prefilter(&mut plan, boundary);
+    append_connection_prefilter(&mut plan, boundary, false);
     let mut values = vec![Value::Integer(
         i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
     )];
@@ -2588,7 +2596,7 @@ pub fn scan_indexed_observation_entries(
         has_live_match_expression: false,
         key: None,
     };
-    append_connection_prefilter(&mut plan, boundary);
+    append_connection_prefilter(&mut plan, boundary, false);
     let mut values = vec![Value::Integer(
         i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
     )];
@@ -2692,7 +2700,7 @@ pub fn indexed_observation_stats_by_path(
         has_live_match_expression: false,
         key: None,
     };
-    append_connection_prefilter(&mut plan, boundary);
+    append_connection_prefilter(&mut plan, boundary, false);
     values.extend(plan.params.into_iter().map(Value::Text));
     let mut statement = reader
         .connection
@@ -2778,7 +2786,7 @@ pub fn indexed_observation_summaries_by_path(
         has_live_match_expression: false,
         key: None,
     };
-    append_connection_prefilter(&mut plan, boundary);
+    append_connection_prefilter(&mut plan, boundary, false);
     let mut values = vec![Value::Integer(
         i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
     )];
@@ -2863,7 +2871,7 @@ pub fn indexed_path_has_later_chunk(
         has_live_match_expression: false,
         key: None,
     };
-    append_connection_prefilter(&mut plan, boundary);
+    append_connection_prefilter(&mut plan, boundary, false);
     values.extend(plan.params.into_iter().map(Value::Text));
     let found: Option<i64> = reader
         .connection

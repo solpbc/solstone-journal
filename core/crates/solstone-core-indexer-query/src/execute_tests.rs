@@ -17,12 +17,12 @@ use crate::execute::{
 };
 use crate::test_support::reserve_temp_path;
 use crate::{
-    ActivityObservation, ActivityObservationRead, CompileOutcome, ConnectionBoundary,
-    ConnectionCorpusRefusal, ConnectionScope, ConnectionSearchRequest, CoverageState,
-    IndexAccessError, IndexBuildCounts, IndexDegraded, Order, OwnerBoundary, QueryBoundary,
-    SearchRequest, compile_query, coverage as owner_coverage, hit_at as owner_hit_at,
-    indexed_entity_ids as owner_indexed_entity_ids, open_owner_index, read_activity_observation,
-    search as owner_search, search_counts as owner_search_counts,
+    ActivityObservation, ActivityObservationRead, AdmittedCategory, CompileOutcome,
+    ConnectionBoundary, ConnectionCorpusRefusal, ConnectionScope, ConnectionSearchRequest,
+    CoverageState, IndexAccessError, IndexBuildCounts, IndexDegraded, Order, OwnerBoundary,
+    QueryBoundary, SearchRequest, compile_query, coverage as owner_coverage,
+    hit_at as owner_hit_at, indexed_entity_ids as owner_indexed_entity_ids, open_owner_index,
+    read_activity_observation, search as owner_search, search_counts as owner_search_counts,
 };
 
 const REFERENCE_DATE: &str = "2026-01-07";
@@ -6167,6 +6167,274 @@ fn scan_and_summarize_indexed_observations_respect_boundary_and_day_to() {
             .cleaned_notes
             .contains("Shared dinner note (observed: 2025-05-02)")
     );
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn allows_topic_and_classification_reject_unprovenanced_topics_under_any_kind_filter() {
+    use solstone_core_format::content::topics::{
+        POSSIBLE_INPUTS, PROVENANCE_FILE, TopicDocument, provenance,
+    };
+    use solstone_core_indexer_store::db::ChunkClassification;
+
+    let root = temp_root("allows-topic-kind-filter");
+    let legacy_rel = "20250601/import.image/100000_0/talents/topics.md";
+    let corrupt_rel = "20250602/obsidian/110000_0/talents/topics.md";
+    let unknown_field_rel = "20250603/desk/120000_0/talents/topics.md";
+    let mismatch_rel = "20250604/talk/130000_300/talents/topics.md";
+    let mixed_rel = "20250605/talk/140000_300/talents/topics.md";
+
+    for (rel, text) in [
+        (legacy_rel, "## Topics\n\n- legacy photo\n"),
+        (corrupt_rel, "## Topics\n\n- corrupt note\n"),
+        (unknown_field_rel, "## Topics\n\n- unknown field screen\n"),
+        (mismatch_rel, "## Topics\n\n- mismatched talk\n"),
+        (mixed_rel, "## Topics\n\n- mixed talk screen\n"),
+    ] {
+        write_rel(&root, &format!("chronicle/{rel}"), text);
+    }
+    write_rel(
+        &root,
+        &format!("chronicle/20250602/obsidian/110000_0/talents/{PROVENANCE_FILE}"),
+        "{not valid json",
+    );
+    let mut extra_field = provenance(
+        "## Topics\n\n- unknown field screen\n",
+        Some(&BTreeSet::from([AdmittedCategory::ScreenText])),
+    );
+    extra_field["future_gate"] = serde_json::json!(true);
+    write_rel(
+        &root,
+        &format!("chronicle/20250603/desk/120000_0/talents/{PROVENANCE_FILE}"),
+        &extra_field.to_string(),
+    );
+    write_rel(
+        &root,
+        &format!("chronicle/20250604/talk/130000_300/talents/{PROVENANCE_FILE}"),
+        &provenance(
+            "## Topics\n\n- stale text\n",
+            Some(&BTreeSet::from([AdmittedCategory::Transcripts])),
+        )
+        .to_string(),
+    );
+    write_rel(
+        &root,
+        &format!("chronicle/20250605/talk/140000_300/talents/{PROVENANCE_FILE}"),
+        &provenance(
+            "## Topics\n\n- mixed talk screen\n",
+            Some(&BTreeSet::from([
+                AdmittedCategory::Transcripts,
+                AdmittedCategory::ScreenText,
+            ])),
+        )
+        .to_string(),
+    );
+
+    let all_eight_tokens: Vec<&str> = POSSIBLE_INPUTS.iter().map(|k| k.as_str()).collect();
+    let all_eight_set: BTreeSet<AdmittedCategory> = POSSIBLE_INPUTS.iter().copied().collect();
+    let unfiltered = connection_boundary(&all_eight_tokens, ConnectionScope::WholeJournal);
+    let filtered_tx = unfiltered
+        .clone()
+        .filtered_to(Some(AdmittedCategory::Transcripts));
+    let filtered_all_eight = unfiltered
+        .clone()
+        .with_kind_filter(Some(all_eight_set.clone()));
+    let filtered_screen = unfiltered
+        .clone()
+        .filtered_to(Some(AdmittedCategory::ScreenText));
+    let filtered_notes = unfiltered
+        .clone()
+        .filtered_to(Some(AdmittedCategory::Notes));
+
+    let make_cls = |rel: &str| ChunkClassification {
+        path: rel.to_owned(),
+        eligible: true,
+        unclassified: false,
+        category: Some("transcripts"),
+        basis: Some("segment_assigned"),
+        facet_ids: Vec::new(),
+    };
+
+    for rel in [legacy_rel, corrupt_rel, unknown_field_rel, mismatch_rel] {
+        let doc = TopicDocument::read(&root, rel).unwrap();
+        assert!(doc.kinds.is_none(), "{rel} should read as unprovenanced");
+        let cls = make_cls(rel);
+
+        assert!(unfiltered.allows_topic(&doc), "unfiltered {rel}");
+        assert!(
+            unfiltered.allows_classification(&root, &cls),
+            "unfiltered cls {rel}"
+        );
+        assert!(!filtered_tx.allows_topic(&doc), "filtered_tx {rel}");
+        assert!(
+            !filtered_tx.allows_classification(&root, &cls),
+            "filtered_tx cls {rel}"
+        );
+        // selection == grant (all 8 POSSIBLE_INPUTS granted AND selected in kind_filter)
+        assert!(
+            !filtered_all_eight.allows_topic(&doc),
+            "selection == grant filter must still reject unprovenanced {rel}"
+        );
+        assert!(
+            !filtered_all_eight.allows_classification(&root, &cls),
+            "selection == grant cls must still reject unprovenanced {rel}"
+        );
+    }
+
+    let mixed_doc = TopicDocument::read(&root, mixed_rel).unwrap();
+    let mixed_cls = make_cls(mixed_rel);
+    assert!(unfiltered.allows_topic(&mixed_doc));
+    assert!(filtered_tx.allows_topic(&mixed_doc));
+    assert!(filtered_screen.allows_topic(&mixed_doc));
+    assert!(filtered_all_eight.allows_topic(&mixed_doc));
+    assert!(!filtered_notes.allows_topic(&mixed_doc));
+    assert!(!filtered_notes.allows_classification(&root, &mixed_cls));
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn kind_filtered_pagination_excludes_unprovenanced_topics_and_falls_through_on_both_sql_plans() {
+    use solstone_core_format::content::topics::{POSSIBLE_INPUTS, PROVENANCE_FILE, provenance};
+
+    let root = temp_root("kind-filtered-topic-pagination");
+
+    // Four spoken segments whose unprovenanced topics.md (missing, corrupt JSON,
+    // unknown-field JSON, digest-mismatched) all score higher in BM25 than audio.jsonl.
+    let spoken = [
+        ("20250401", "090000_300", "missing"),
+        ("20250402", "090000_300", "corrupt"),
+        ("20250403", "090000_300", "unknown_field"),
+        ("20250404", "090000_300", "mismatch"),
+    ];
+    for (day, seg, mode) in spoken {
+        write_rel(
+            &root,
+            &format!("chronicle/{day}/talk/{seg}/audio.jsonl"),
+            &format!(
+                "{{\"raw\":\"audio.flac\"}}\n{{\"start\":\"09:00:10\",\"speaker\":\"owner\",\"text\":\"we baked a loaf on {day}\"}}\n"
+            ),
+        );
+        let topic_text =
+            "## Topics\n\n- loaf bakery loaf sourdough loaf\n\n## Quotes\n\n- loaf loaf\n";
+        write_rel(
+            &root,
+            &format!("chronicle/{day}/talk/{seg}/talents/topics.md"),
+            topic_text,
+        );
+        match mode {
+            "missing" => {}
+            "corrupt" => write_rel(
+                &root,
+                &format!("chronicle/{day}/talk/{seg}/talents/{PROVENANCE_FILE}"),
+                "{broken",
+            ),
+            "unknown_field" => {
+                let mut record = provenance(
+                    topic_text,
+                    Some(&BTreeSet::from([AdmittedCategory::Transcripts])),
+                );
+                record["extra"] = serde_json::json!(1);
+                write_rel(
+                    &root,
+                    &format!("chronicle/{day}/talk/{seg}/talents/{PROVENANCE_FILE}"),
+                    &record.to_string(),
+                );
+            }
+            "mismatch" => write_rel(
+                &root,
+                &format!("chronicle/{day}/talk/{seg}/talents/{PROVENANCE_FILE}"),
+                &provenance(
+                    "## Topics\n\n- other bytes\n",
+                    Some(&BTreeSet::from([AdmittedCategory::Transcripts])),
+                )
+                .to_string(),
+            ),
+            _ => unreachable!(),
+        }
+    }
+
+    // Non-transcript segments with unprovenanced topics.md that must never enter kind=["transcripts"]
+    // or an explicit all-8 kind filter.
+    for (day, stream, seg) in [
+        ("20250405", "import.image", "120000_0"),
+        ("20250406", "obsidian", "130000_0"),
+        ("20250407", "desk", "140000_300"),
+    ] {
+        write_rel(
+            &root,
+            &format!("chronicle/{day}/{stream}/{seg}/talents/topics.md"),
+            "## Topics\n\n- loaf loaf loaf\n",
+        );
+    }
+
+    scan_journal(&root, true).expect("scan");
+
+    let all_eight_tokens: Vec<&str> = POSSIBLE_INPUTS.iter().map(|k| k.as_str()).collect();
+    let all_eight_set: BTreeSet<AdmittedCategory> = POSSIBLE_INPUTS.iter().copied().collect();
+    let full_tx = connection_boundary(&all_eight_tokens, ConnectionScope::WholeJournal)
+        .filtered_to(Some(AdmittedCategory::Transcripts));
+    let full_all_eight = connection_boundary(&all_eight_tokens, ConnectionScope::WholeJournal)
+        .with_kind_filter(Some(all_eight_set));
+    let no_messages_tx = connection_boundary(&["transcripts"], ConnectionScope::WholeJournal)
+        .filtered_to(Some(AdmittedCategory::Transcripts));
+
+    let paginate_all = |boundary: &ConnectionBoundary| -> Vec<(String, i64)> {
+        let mut collected = Vec::new();
+        let mut cursor: Option<crate::types::ConnectionStartAfter> = None;
+        loop {
+            let page = crate::search_connection(
+                &root,
+                boundary,
+                &ConnectionSearchRequest {
+                    query: "loaf".to_owned(),
+                    limit: 1,
+                    start_after: cursor.clone(),
+                    relax: false,
+                    ..ConnectionSearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap();
+            if page.results.is_empty() {
+                break;
+            }
+            assert_eq!(page.results.len(), 1);
+            let hit = &page.results[0];
+            cursor = Some(crate::types::ConnectionStartAfter {
+                day: hit.metadata.day.clone(),
+                path: hit.metadata.path.clone(),
+                idx: hit.metadata.idx,
+                score_bits: Some(hit.score.to_bits()),
+            });
+            collected.push((hit.metadata.path.clone(), hit.metadata.idx));
+        }
+        collected
+    };
+
+    let expected_audio = paginate_all(&no_messages_tx);
+    assert_eq!(expected_audio.len(), 4, "{expected_audio:?}");
+    assert!(
+        expected_audio
+            .iter()
+            .all(|(path, _)| path.ends_with("/audio.jsonl")),
+        "{expected_audio:?}"
+    );
+
+    for ready in [1_i64, 0_i64] {
+        Connection::open(db_path(&root))
+            .unwrap()
+            .execute("UPDATE chunk_source_readiness SET ready = ?1", [ready])
+            .unwrap();
+        let got_tx = paginate_all(&full_tx);
+        assert_eq!(got_tx, expected_audio, "ready={ready} full_tx mismatch");
+        let got_all_eight = paginate_all(&full_all_eight);
+        assert_eq!(
+            got_all_eight, expected_audio,
+            "ready={ready} selection==grant mismatch"
+        );
+    }
 
     fs::remove_dir_all(root).unwrap();
 }

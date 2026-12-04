@@ -131,14 +131,20 @@ impl TopicDocument {
         )
     }
 
-    pub fn selected_kinds(&self) -> impl Iterator<Item = AdmittedCategory> + '_ {
-        // Keep an older topic findable under its historical search filter.
-        // The wire response omits the kind label since the sources are unknown.
-        self.kinds.iter().flatten().copied().chain(
-            self.kinds
-                .is_none()
-                .then_some(AdmittedCategory::Transcripts),
-        )
+    /// Whether this topic matches the active search kind selection.
+    /// A provenanced topic matches when any of its recorded input kinds is
+    /// selected. A topic without verified provenance has unknown source kinds,
+    /// so it matches only an unfiltered search and never an explicit kind or
+    /// category filter.
+    pub fn matches_kind_filter(
+        &self,
+        has_filter: bool,
+        mut selects_kind: impl FnMut(AdmittedCategory) -> bool,
+    ) -> bool {
+        match &self.kinds {
+            Some(kinds) => kinds.iter().copied().any(&mut selects_kind),
+            None => !has_filter,
+        }
     }
 
     pub fn matches_chunk(&self, path: &str, index: i64, text: &str) -> bool {
@@ -183,5 +189,35 @@ mod tests {
             read.required_kinds().collect::<Vec<_>>(),
             POSSIBLE_INPUTS.to_vec()
         );
+    }
+
+    #[test]
+    fn matches_kind_filter_keeps_unprovenanced_topics_out_of_filtered_queries() {
+        let legacy = TopicDocument {
+            text: "legacy topic".to_owned(),
+            kinds: None,
+        };
+        assert!(legacy.matches_kind_filter(false, |_| false));
+        assert!(legacy.matches_kind_filter(false, |_| true));
+        assert!(!legacy.matches_kind_filter(true, |_| true));
+        assert!(!legacy.matches_kind_filter(true, |kind| kind == AdmittedCategory::Transcripts));
+
+        let single = TopicDocument {
+            text: "photo topic".to_owned(),
+            kinds: Some(BTreeSet::from([AdmittedCategory::Photos])),
+        };
+        assert!(single.matches_kind_filter(false, |_| true));
+        assert!(single.matches_kind_filter(true, |kind| kind == AdmittedCategory::Photos));
+        assert!(!single.matches_kind_filter(true, |kind| kind == AdmittedCategory::Transcripts));
+
+        let mixed = TopicDocument {
+            text: "mixed topic".to_owned(),
+            kinds: Some(BTreeSet::from([
+                AdmittedCategory::Transcripts,
+                AdmittedCategory::ScreenText,
+            ])),
+        };
+        assert!(mixed.matches_kind_filter(true, |kind| kind == AdmittedCategory::ScreenText));
+        assert!(!mixed.matches_kind_filter(true, |kind| kind == AdmittedCategory::Notes));
     }
 }
