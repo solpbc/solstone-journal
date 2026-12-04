@@ -338,7 +338,7 @@ fn open_models() -> PassResult<Box<dyn Inference>> {
 enum ModelPermission {
     OnOpen(PathBuf),
     Held {
-        _lease: solstone_core_segment::face_backfill::ModelLease,
+        _lease: Box<solstone_core_segment::face_backfill::ModelLease>,
     },
 }
 
@@ -360,7 +360,7 @@ impl FacePass {
         Self::with_permission(video, ModelPermission::OnOpen(journal.to_owned()))
     }
     fn new(video: &Path, lease: solstone_core_segment::face_backfill::ModelLease) -> Self {
-        Self::with_permission(video, ModelPermission::Held { _lease: lease })
+        Self::with_permission(video, ModelPermission::Held { _lease: Box::new(lease) })
     }
     fn with_permission(video: &Path, model_permission: ModelPermission) -> Self {
         Self {
@@ -407,7 +407,7 @@ impl FacePass {
             if let ModelPermission::OnOpen(journal) = &self.model_permission {
                 let lease = solstone_core_segment::face_backfill::live_lease(journal)
                     .map_err(|e| FaceError::at("model_lease", e))?;
-                self.model_permission = ModelPermission::Held { _lease: lease };
+                self.model_permission = ModelPermission::Held { _lease: Box::new(lease) };
             }
             self.models = Some(open_models().map_err(|e| FaceError::at("model_open", e))?);
         }
