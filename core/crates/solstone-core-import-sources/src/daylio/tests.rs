@@ -997,9 +997,10 @@ fn test_source_values_survival_and_escaping() {
     let contents1 = &planned.files[0].contents;
     let contents2 = &planned.files[1].contents;
 
-    // Mood and activities survived
-    assert!(contents1.contains("mood: cheerful"));
-    assert!(contents1.contains("activities: work | read"));
+    // Mood and activities survived, named as Daylio's own labels.
+    assert!(contents1.contains("mood in Daylio · cheerful"));
+    assert!(contents1.contains("activities in Daylio · work | read"));
+    assert!(contents1.contains("## My Title · 10:00"));
     assert!(contents1.contains("Hello, world. Unicode: café."));
 
     // Untrusted markdown link should NOT appear as raw [link](http://x)
@@ -1118,4 +1119,54 @@ fn test_conflict_two_candidates_targets_and_choices() {
     };
     let plan_bad = plan(&diary_inc, &req_bad).expect("plan bad");
     assert!(plan_bad.size.is_none());
+}
+
+#[test]
+fn test_two_titled_entries_in_one_window_show_original_clocks() {
+    let denver = zone("America/Denver").unwrap();
+    // 14:00 and 14:02 share the 140000_300 window. Titles would hide the time.
+    let csv = "full_date,date,weekday,time,mood,activities,note_title,note\n\
+               2026-06-01,Jun 1,Mon,2:00 PM,good,work,Alpha,First\n\
+               2026-06-01,Jun 1,Mon,2:02 PM,rad,read,Beta,Second\n";
+    let diary = read_diary(csv.as_bytes()).expect("read two titled");
+    let req = PlanRequest {
+        source_zone: &denver,
+        source_zone_name: "America/Denver",
+        journal_zone: &denver,
+        journal_zone_name: "America/Denver",
+        date_range: None,
+        records: None,
+        omit: BTreeSet::new(),
+        fold_choices: BTreeMap::new(),
+        choices: Vec::new(),
+        ledger: &Ledger::default(),
+    };
+    let planned = plan(&diary, &req).expect("plan two titled");
+    assert_eq!(planned.files.len(), 1);
+    assert_eq!(planned.files[0].segment, "140000_300");
+    assert_eq!(planned.files[0].units, 2);
+    let text = &planned.files[0].contents;
+    assert!(text.contains("## Alpha · 2:00 PM"));
+    assert!(text.contains("## Beta · 2:02 PM"));
+    assert!(text.contains("mood in Daylio · good"));
+    assert!(text.contains("activities in Daylio · read"));
+
+    let alpha = planned
+        .next_ledger
+        .occurrences
+        .iter()
+        .find(|o| o.title == "Alpha")
+        .unwrap();
+    let beta = planned
+        .next_ledger
+        .occurrences
+        .iter()
+        .find(|o| o.title == "Beta")
+        .unwrap();
+    assert_eq!(alpha.display_clock, "2:00 PM");
+    assert_eq!(alpha.source_civil_date, "2026-06-01");
+    assert_eq!(alpha.source_civil_minute, "14:00");
+    assert_eq!(beta.display_clock, "2:02 PM");
+    assert_eq!(beta.source_civil_date, "2026-06-01");
+    assert_eq!(beta.source_civil_minute, "14:02");
 }

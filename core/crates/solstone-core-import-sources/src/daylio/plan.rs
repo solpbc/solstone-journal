@@ -653,7 +653,13 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
                         occ.source_civil_minute.replace(':', "")
                     )
                 } else {
-                    format!("{}.md", literal_markup(trimmed_stem))
+                    // A title-only heading drops the clock. Several titled notes can
+                    // share one window, so the original clock stays on the heading.
+                    format!(
+                        "{} · {}.md",
+                        literal_markup(trimmed_stem),
+                        occ.display_clock.trim()
+                    )
                 };
 
                 let body_doc = render_occurrence_body(occ);
