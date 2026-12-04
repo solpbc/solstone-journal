@@ -232,6 +232,12 @@ call :run_exact_library "solstone-core-journal-io" "lease::bound_lease_tests::ch
 call :run_exact_library "solstone-core-journal-io" "locking::any_holder_probe_tests::any_holder_probe_sees_shared_and_exclusive_holders_and_creates_nothing" || exit /b 1
 call :run_exact_library "solstone-core-segment" "face_backfill::tests::live_users_share_the_model_and_backfill_yields_to_each_of_them" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-entity" "store::faceprints::tests::disk::bounded_trust_tries_honour_their_wait_and_tell_busy_from_failed" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-ingest" "photos::tests::a_new_photo_and_each_duplicate_answer_as_published" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-ingest" "photos::tests::refusals_answer_as_published_and_write_nothing" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-ingest" "photos::tests::a_switched_off_source_waits_without_running_the_receipt" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-ingest" "photos::tests::a_photo_waiting_on_the_holding_lock_is_answered_retryable" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-convey-shell" "photos_library::tests::a_photo_through_the_upload_lands_as_the_copy_route_lands_it" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-convey-shell" "photos_library::tests::refused_photos_through_the_upload_write_no_segment" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-config-write" "bound_commit::windows_tests::windows_publishes_unflushed_through_the_retained_parent_and_confirms_it" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-config-write" "bound_commit::windows_tests::windows_refuses_a_changed_fingerprint_without_writing" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-config-write" "bound_commit::credential_publication_tests::credential_transition_runs_once_under_both_existing_sidecars" "full-tests" || exit /b 1
