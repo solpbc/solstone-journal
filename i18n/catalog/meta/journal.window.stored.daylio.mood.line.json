@@ -1,0 +1,28 @@
+{
+  "description": "Mood metadata line in an imported Daylio note transcript.",
+  "context": "Mood metadata line in an imported Daylio note transcript. Daylio is the source product name and stays untranslated.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "mood",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "74c55eada9a90126686c416b9a8d6094969e3fa1b46f8bd01257d3470644ace5",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "daylio",
+      "kind": "mark-word",
+      "value": "Daylio"
+    }
+  ]
+}
