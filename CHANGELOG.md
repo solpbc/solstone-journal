@@ -30,11 +30,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the imports and older history bar now tells you when work is waiting for a retry or a day's write-up and links to settings when you need to act.
 - "couldn't finish processing" on the status page now opens that day's runs in the thinking app.
 - when two or more set-aside items can be tried again, the status page offers to try them all again, after you confirm.
-- with your journal and the solstone app updated, your iphone or ipad can send more photos while your journal works through earlier copies.
+- your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
 ### Fixed
 
+- photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - when a connected agent with access to every kind a topic can come from searched for transcripts, older topics made from photos, notes or screen text could appear in the results and counts. those older topics now appear only in searches without a kind filter, and search summaries report multi-kind and older unlabeled topics separately instead of folding them under a single kind or counting them as transcripts.
 - a person's saved voice no longer counts samples from lines your journal now names for someone else, you included. lines your journal hasn't named still count.
 - on the speakers page, the notice after you correct, confirm or assign a line no longer disappears when the list of recordings refreshes.
