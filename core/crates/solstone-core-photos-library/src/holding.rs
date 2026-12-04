@@ -307,15 +307,26 @@ fn ensure_holding_dirs(journal: &Path) -> Result<PathBuf, String> {
     Ok(root)
 }
 
+#[cfg(test)]
+thread_local! {
+    /// How long this thread waits for the holding lock.
+    pub(crate) static HOLDING_LOCK_TIMEOUT: std::cell::Cell<Duration> =
+        const { std::cell::Cell::new(Duration::from_secs(15)) };
+}
+
 pub(crate) fn lock_holding(journal: &Path) -> Result<FileLock, String> {
     // The lock must survive removal of the holding area while copies are in flight.
     let config = journal.join("config");
     create_directory_with_mode(&config, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
     let lock_path = config.join(LOCK_NAME);
+    #[cfg(test)]
+    let timeout = HOLDING_LOCK_TIMEOUT.with(std::cell::Cell::get);
+    #[cfg(not(test))]
+    let timeout = Duration::from_secs(15);
     hold_lock(
         &lock_path,
         LockOptions {
-            timeout: Duration::from_secs(15),
+            timeout,
             ..LockOptions::default()
         },
     )
@@ -912,31 +923,72 @@ pub(crate) fn lookup_asset_for_copy(
     Ok(copy_lookup_from_rows(None, scan_row))
 }
 
-// Caller holds the stable holding-area lock. Reuse the wanted file for the final
-// write so the journal reads it only once when recording an outcome.
-pub(crate) fn copy_lease(
+/// Whether a receipt may take in this asset now, after a prior receipt was
+/// ruled out. Caller holds [`lock_holding`]. The first matching step decides.
+///
+/// A settled no is `NotWanted`. A source that has not settled what it wants is
+/// `SelectionPending`, and the asset lookup is not consulted until it has: an
+/// asset the scan has not reached yet is not unknown. Pause, leases and their
+/// holders do not matter here; the lease only coordinates which device sends.
+pub(crate) fn receipt_allowed(
     journal: &Path,
-    cid: &str,
-    asset_id: &str,
     lookup: Option<&CopyAssetLookup>,
-    wanted: &WantedStateFile,
 ) -> Result<(), crate::raw::PhotoCopyError> {
-    let state = load_holding_state(journal)?;
-    let Some(lookup) = lookup else {
-        return Err(crate::raw::PhotoCopyError::Invalid(
-            "photo is no longer selected".into(),
-        ));
-    };
-    if !copy_allowed(journal, &state, lookup) {
-        return Err(crate::raw::PhotoCopyError::Invalid(
-            "photo is no longer wanted".into(),
+    use crate::raw::PhotoCopyError::{NotWanted, SelectionPending};
+    if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+        return Err(NotWanted("photos library source is turned off".into()));
+    }
+    // A reversible flag or a configuration that cannot be read right now.
+    if !photos_library_enabled(journal) {
+        return Err(SelectionPending(
+            "photos library source is not enabled".into(),
         ));
     }
-    if !matches!(wanted.assets.get(asset_id), Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid)
-    {
-        return Err(crate::raw::PhotoCopyError::Invalid(
-            "photo is no longer leased to this device".into(),
+    if !holding_root(journal).is_dir() {
+        return Err(SelectionPending(
+            "photos library source is not set up yet".into(),
         ));
+    }
+    let state = load_holding_state(journal)?;
+    if state.scan_active || !state.scan_complete {
+        return Err(SelectionPending("a full photo scan is not complete".into()));
+    }
+    if state.chosen_range.is_none() {
+        return Err(SelectionPending("no photo range is chosen yet".into()));
+    }
+    if state.attention_reason.is_some() {
+        return Err(SelectionPending(
+            "the photos library source needs attention".into(),
+        ));
+    }
+    let Some(lookup) = lookup else {
+        return Err(NotWanted("photo is not in the scanned library".into()));
+    };
+    let conditional = match lookup.decision {
+        None => {
+            return Err(SelectionPending(
+                "photo has no selection decision yet".into(),
+            ));
+        }
+        Some(DecisionKind::LeftOut) => return Err(NotWanted("photo is not selected".into())),
+        Some(DecisionKind::Keep) => false,
+        Some(DecisionKind::StageOthersFaceCheck) => true,
+    };
+    if !decision_in_window_ts(
+        parse_utc_ts(lookup.captured_at.as_deref()),
+        state
+            .range_start_at
+            .as_deref()
+            .map(|at| parse_utc_ts(Some(at))),
+        state
+            .range_end_at
+            .as_deref()
+            .map(|at| parse_utc_ts(Some(at))),
+    ) {
+        return Err(NotWanted("photo is outside the chosen range".into()));
+    }
+    if conditional && !faceprints::photo_faces_active(journal)? {
+        return Err(NotWanted("photo face matching is off".into()));
     }
     Ok(())
 }
@@ -2084,6 +2136,25 @@ pub fn can_run_others_face_check(journal: &Path) -> bool {
         .unwrap_or(false)
 }
 
+/// [`can_run_others_face_check`] without waiting for the entity trust lock.
+/// A busy roster offers no conditional photos on this page; the next one asks again.
+fn others_face_check_ready_now(journal: &Path) -> bool {
+    use faceprints::photo_match::{IndexLoadError, try_load_meeting_face_index};
+    if !faceprints::photo_faces_active(journal).unwrap_or(false) {
+        return false;
+    }
+    match try_load_meeting_face_index(journal, Duration::ZERO) {
+        Ok(index) => !index.is_empty(),
+        Err(IndexLoadError::Busy) => {
+            log::warn!(
+                "photos_lease_trust_busy: entity trust is busy; this page offers no others' photos"
+            );
+            false
+        }
+        Err(IndexLoadError::Failed(_)) => false,
+    }
+}
+
 fn can_report_gone(devices: &DevicesFile, cid: &str) -> bool {
     let mut scanners = devices
         .devices
@@ -2116,12 +2187,12 @@ pub fn lease_wanted(
     lease_seconds: Option<i64>,
 ) -> Result<WantedResponse, String> {
     // Check meeting face availability outside `.photos-library.lock` so we never
-    // nest `.entity-trust.lock` inside `.photos-library.lock`.
+    // nest `.entity-trust.lock` inside `.photos-library.lock`, and never wait for it.
     let pre_state = load_holding_state(journal).ok();
     let others_enabled = if pre_state.as_ref().is_some_and(|s| {
         !s.paused && s.attention_reason.is_none() && s.scan_complete && s.chosen_range.is_some()
     }) {
-        can_run_others_face_check(journal)
+        others_face_check_ready_now(journal)
     } else {
         false
     };
@@ -2146,6 +2217,7 @@ pub fn lease_wanted(
         || range.is_none()
     {
         return Ok(WantedResponse {
+            // Phones that read this field keep it; the journal never backs off a receipt.
             backpressured: false,
             paused: state.paused,
             range,
@@ -2196,17 +2268,13 @@ pub fn lease_wanted(
             reclaimed = true;
         }
     }
-    let capacity = crate::raw::remaining_capacity(&wanted_state, 1, false);
-    let mut conditional_slots = crate::raw::remaining_capacity(&wanted_state, 1, true);
-    let take_n = limit.clamp(1, MAX_WANTED_LIMIT).min(capacity);
+    let take_n = limit.clamp(1, MAX_WANTED_LIMIT);
 
     // `cached.wanted_order` is already filtered to Keep/StageOthersFaceCheck and
     // sorted newest-first (deterministic tie-break by id).
     let mut total_candidates = 0usize;
     let mut leased = Vec::with_capacity(take_n);
     let mut retries = Vec::new();
-    let mut conditional_retries = Vec::new();
-    let mut capacity_blocked = false;
     for (rank, &idx) in cached.wanted_order.iter().enumerate() {
         let d = &cached.all[idx];
         if !decision_in_window_ts(d.captured_ts, start_ts, end_ts) {
@@ -2263,34 +2331,18 @@ pub fn lease_wanted(
             None => None,
         };
         total_candidates += 1;
-        let conditional = d.decision == DecisionKind::StageOthersFaceCheck;
-        if capacity == 0 || (conditional && conditional_slots == 0) {
-            capacity_blocked = true;
-            continue;
-        }
         if leased.len() == take_n {
             continue;
         }
         if let Some(at) = last_attempt {
-            if conditional {
-                conditional_retries.push((at, rank));
-            } else {
-                retries.push((at, rank));
-            }
+            retries.push((at, rank));
         } else {
             leased.push(d);
-            if conditional {
-                conditional_slots -= 1;
-            }
         }
     }
 
-    // Cap conditional retries before picking the oldest across both classes. An
-    // inadmissible retry must not use the place of an eligible ordinary photo.
     let retry_slots = take_n - leased.len();
     if retry_slots > 0 {
-        retain_oldest_retries(&mut conditional_retries, conditional_slots.min(retry_slots));
-        retries.append(&mut conditional_retries);
         retain_oldest_retries(&mut retries, retry_slots);
         retries.sort_unstable();
         leased.extend(
@@ -2328,7 +2380,8 @@ pub fn lease_wanted(
     }
 
     Ok(WantedResponse {
-        backpressured: capacity_blocked && out_items.is_empty(),
+        // Phones that read this field keep it; the journal never backs off a receipt.
+        backpressured: false,
         paused: false,
         range,
         remaining: total_candidates.saturating_sub(out_items.len()),

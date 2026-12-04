@@ -17,7 +17,6 @@
 
 use std::path::Path;
 use std::sync::Arc;
-use std::time::Duration;
 
 use axum::extract::{DefaultBodyLimit, Extension, Query};
 use axum::http::{HeaderMap, StatusCode, header::USER_AGENT};
@@ -34,11 +33,11 @@ use solstone_core_photos_library::keep::{
 };
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
 use solstone_core_photos_library::{
-    SCAN_BUSY, SCAN_RESTART, choose_range_with_live_seen, dashboard_state_with_live_seen,
-    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_library_enabled,
-    photos_library_visible, scan_batch_for_attempt, scan_changes, scan_finish_for_attempt,
-    scan_start_with_activation, set_paused_with_live_seen, turn_off_with_live_seen,
-    update_device_status, widen_range_with_live_seen,
+    PhotoCopyError, SCAN_BUSY, SCAN_RESTART, choose_range_with_live_seen,
+    dashboard_state_with_live_seen, lease_wanted, list_landed_photos, mark_wanted_non_copy,
+    photos_library_enabled, photos_library_visible, scan_batch_for_attempt, scan_changes,
+    scan_finish_for_attempt, scan_start_with_activation, set_paused_with_live_seen,
+    turn_off_with_live_seen, update_device_status, widen_range_with_live_seen,
 };
 
 use crate::JournalRoot;
@@ -481,16 +480,18 @@ async fn device_copy(
         Ok(Err(response)) => return *response,
         Err(_) => return internal_error("photo copy task failed"),
     };
-    let CopyIngestOutcome::Received {
-        day,
-        stream,
-        segment,
-        duplicate,
-        receipt_id,
-        settled,
-    } = outcome
-    else {
-        return Json(outcome).into_response();
+    let (day, stream, segment, duplicate, receipt_id, settled) = match outcome {
+        CopyIngestOutcome::Received {
+            day,
+            stream,
+            segment,
+            duplicate,
+            receipt_id,
+            settled,
+        } => (day, stream, segment, duplicate, receipt_id, settled),
+        outcome @ (CopyIngestOutcome::Landed { .. }
+        | CopyIngestOutcome::AlreadyReceived { .. }
+        | CopyIngestOutcome::LeftOut { .. }) => return Json(outcome).into_response(),
     };
     if settled.is_none() {
         // A missed or delayed notice is recoverable by ordinary Sense discovery.
@@ -521,38 +522,18 @@ async fn device_copy(
         }))
         .into_response();
     }
-
-    if let Some(final_result) = settled {
-        return Json(final_result).into_response();
+    // Earlier clients understand only a final disposition. A settled duplicate
+    // keeps its verdict; any other durable receipt answers `landed` at once,
+    // whatever Sense later decides. The journal's own counts stay exact.
+    match settled {
+        Some(final_result) => Json(*final_result).into_response(),
+        None => Json(CopyIngestOutcome::Landed {
+            day,
+            stream,
+            segment,
+        })
+        .into_response(),
     }
-
-    // Earlier clients understand only a final disposition. They wait on the same
-    // scheduled work and can safely retry the upload if this connection times out.
-    let wait = async {
-        loop {
-            let root = Arc::clone(&root);
-            let day = day.clone();
-            let segment = segment.clone();
-            let receipt_id = receipt_id.clone();
-            match tokio::task::spawn_blocking(move || {
-                solstone_core_photos_library::settled_photo_copy_for(
-                    &root.0,
-                    &day,
-                    &segment,
-                    &receipt_id,
-                )
-            })
-            .await
-            {
-                Ok(Ok(Some(result))) => return Json(result).into_response(),
-                Ok(Ok(None)) => tokio::time::sleep(Duration::from_millis(400)).await,
-                _ => return internal_error("could not read photo processing result"),
-            }
-        }
-    };
-    tokio::time::timeout(Duration::from_secs(20), wait)
-        .await
-        .unwrap_or_else(|_| copy_retry_response())
 }
 
 fn copy_retry_response() -> Response {
@@ -609,8 +590,11 @@ fn receive_device_copy(
     )
     .map_err(|error| {
         Box::new(match error {
-            solstone_core_photos_library::PhotoCopyError::Invalid(detail) => bad_request(detail),
-            solstone_core_photos_library::PhotoCopyError::Retry(detail) => {
+            PhotoCopyError::Invalid(detail) | PhotoCopyError::NotWanted(detail) => {
+                bad_request(detail)
+            }
+            PhotoCopyError::SelectionPending(_) => copy_retry_response(),
+            PhotoCopyError::Retry(detail) => {
                 log::warn!("Photos Library could not save a copy: {detail}");
                 copy_retry_response()
             }
@@ -1107,5 +1091,154 @@ mod tests {
         assert_eq!(st, StatusCode::OK);
         assert!(!root.join("config/photos-library").exists());
         assert!(off["state"] == "ready_to_set_up" || off["state"] == "off");
+    }
+    const TINY_JPEG: &str = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AP7//2Q==";
+
+    fn device_app(root: std::path::PathBuf) -> Router {
+        let cid = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        test_app(
+            root,
+            AccessBasis::LinkedDevice {
+                carrier: Carrier::Direct,
+                cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                leaf_spki: Vec::new(),
+            },
+        )
+    }
+
+    fn selected_source(root: &Path) {
+        use solstone_core_photos_library::types::{
+            AssetAlbumRef, SMART_CAPTURED_BY_ME, SMART_RECENTLY_SAVED,
+        };
+        let row = |id: &str, subtype: i64| ScanAssetRow {
+            id: id.to_owned(),
+            captured_at: Some("2026-11-19T18:00:00Z".to_owned()),
+            media_type: "photo".to_owned(),
+            favorite: subtype == SMART_CAPTURED_BY_ME,
+            albums: vec![AssetAlbumRef {
+                id: format!("sa-{subtype}"),
+                kind: "smart".to_owned(),
+                subtype,
+                title: None,
+            }],
+            ..ScanAssetRow::default()
+        };
+        let catalog = [SMART_CAPTURED_BY_ME, SMART_RECENTLY_SAVED]
+            .into_iter()
+            .map(|subtype| SmartAlbumCatalogEntry {
+                id: format!("sa-{subtype}"),
+                subtype,
+                title: None,
+                count: 1,
+            })
+            .collect();
+        solstone_core_photos_library::scan_start(
+            root,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            2,
+            catalog,
+        )
+        .unwrap();
+        solstone_core_photos_library::scan_batch(
+            root,
+            "phone",
+            0,
+            vec![
+                row("own", SMART_CAPTURED_BY_ME),
+                row("saved", SMART_RECENTLY_SAVED),
+            ],
+            Some(2),
+        )
+        .unwrap();
+        solstone_core_photos_library::scan_finish(root, "phone", Some(2), None, None, None)
+            .unwrap();
+        solstone_core_photos_library::choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+    }
+
+    #[tokio::test]
+    async fn copy_route_types_refusals_and_answers_earlier_clients_without_waiting() {
+        let copy = |asset: &str| json!({"asset_id": asset, "jpeg_base64": TINY_JPEG});
+
+        // Nothing is set up yet: the copy is asked for again later.
+        let fresh = tempfile::tempdir().unwrap();
+        let app = device_app(fresh.path().to_path_buf());
+        let (st, _) = send_json(
+            &app,
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(copy("own")),
+        )
+        .await;
+        assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE);
+        assert!(!fresh.path().join("chronicle").exists());
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        selected_source(&root);
+        let app = device_app(root.clone());
+
+        // A photo the selection does not hold is refused for good.
+        let (st, _) = send_json(
+            &app,
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(copy("unknown")),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert!(!root.join("chronicle").exists());
+
+        // An earlier client is answered `landed` at once, with Sense never run.
+        let (st, landed) = tokio::time::timeout(
+            std::time::Duration::from_secs(5),
+            send_json(
+                &app,
+                "POST",
+                "/app/devices/photos-library/copy",
+                Some(copy("own")),
+            ),
+        )
+        .await
+        .expect("an earlier client waited on Sense");
+        assert_eq!(st, StatusCode::OK, "{landed}");
+        assert_eq!(landed["status"], "landed");
+        let raw = |body: &serde_json::Value| {
+            root.join("chronicle")
+                .join(body["day"].as_str().unwrap())
+                .join(body["stream"].as_str().unwrap())
+                .join(body["segment"].as_str().unwrap())
+                .join(solstone_core_format::content::LIBRARY_PHOTO_RAW)
+        };
+        assert!(raw(&landed).is_file());
+
+        // A resend of a photo already settled as left out keeps that verdict.
+        let (st, saved) = send_json(
+            &app,
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(json!({"asset_id": "saved", "jpeg_base64": TINY_JPEG, "receipt_mode": "raw_segment"})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{saved}");
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"faces":{"photo_match_enabled":false}}"#,
+        )
+        .unwrap();
+        assert!(!solstone_core_photos_library::process_raw_photo(&root, &raw(&saved)).unwrap());
+        let (st, verdict) = send_json(
+            &app,
+            "POST",
+            "/app/devices/photos-library/copy",
+            Some(copy("saved")),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{verdict}");
+        assert_eq!(verdict["status"], "left_out");
+        assert_eq!(verdict["reason"], "face_check_off");
     }
 }

@@ -15,9 +15,12 @@ use crate::received::{id_hash, record_received};
 use crate::types::DecisionKind;
 use jiff::{Timestamp, tz::TimeZone};
 use sha2::{Digest, Sha256};
+use solstone_core_entity::TrustLockError;
 use solstone_core_entity::faceprints::{
     photo_faces_active,
-    photo_match::{MeetingFaceIndex, load_meeting_face_index},
+    photo_match::{
+        IndexLoadError, MeetingFaceIndex, load_meeting_face_index, try_load_meeting_face_index,
+    },
 };
 use solstone_core_format::content::{
     LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ as READING, LIBRARY_PHOTO_RESULT,
@@ -39,12 +42,16 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use std::time::Duration;
 
 /// Maximum automatic failure retries for a kept library photo before clearing
 /// `retry_after` (matches the 6-step exponential backoff 1m..32m = 63m span).
 const MAX_LIBRARY_PHOTO_RETRIES: u32 = 6;
 /// Calm poll interval (64 minutes) while a kept photo waits on `ThinkingOff`.
 const THINKING_OFF_RETRY_DELAY_SECS: i64 = 60 << 6;
+/// Longest wait for the entity trust lock while holding the Photos lock, which
+/// receipts and leases also take. A longer hold defers the photo to a later pass.
+const TRUST_WAIT_UNDER_HOLDING: Duration = Duration::from_millis(250);
 
 fn kept(
     observation: &solstone_core_segment::photo_observation::PhotoObservation,
@@ -770,17 +777,48 @@ fn current_face_index(journal: &Path) -> Result<Option<MeetingFaceIndex>, String
     Ok((!index.is_empty()).then_some(index))
 }
 
+enum FaceDecision {
+    Same,
+    Changed,
+    TrustBusy,
+}
+
 fn same_face_decision(
     journal: &Path,
     path: &Path,
     detector: &Detection,
     matched: bool,
-) -> Result<bool, String> {
-    let Some(index) = current_face_index(journal)? else {
-        return Ok(false);
+) -> Result<FaceDecision, String> {
+    if !photo_faces_active(journal)? {
+        return Ok(FaceDecision::Changed);
+    }
+    let index = match try_load_meeting_face_index(journal, TRUST_WAIT_UNDER_HOLDING) {
+        Ok(index) => index,
+        Err(IndexLoadError::Busy) => return Ok(FaceDecision::TrustBusy),
+        Err(IndexLoadError::Failed(detail)) => return Err(detail),
     };
+    if index.is_empty() {
+        return Ok(FaceDecision::Changed);
+    }
     let faces = detector.detect_photo(path, Some(journal), false)?;
-    Ok(matched != match_detected_photo_faces(&index, &faces)?.is_empty())
+    Ok(
+        if matched != match_detected_photo_faces(&index, &faces)?.is_empty() {
+            FaceDecision::Same
+        } else {
+            FaceDecision::Changed
+        },
+    )
+}
+
+// The photo stays pending and owes no retry; the next pass decides it.
+fn defer_for_trust(input: &Input, boundary: &str) -> Result<bool, String> {
+    log::warn!(
+        "library_photo_trust_busy: library photo deferred while entity trust is busy: asset={} day={} segment={} boundary={boundary}",
+        input.asset_id,
+        input.receipt.day,
+        input.receipt.segment
+    );
+    Ok(false)
 }
 
 fn process_with_index(
@@ -899,8 +937,15 @@ fn process_with_index(
         return Ok(false);
     }
     verify_revision(path, &input)?;
-    if conditional && !same_face_decision(journal, path, &detector, matched)? {
-        return Ok(false);
+    if conditional {
+        match same_face_decision(journal, path, &detector, matched)? {
+            FaceDecision::Same => {}
+            FaceDecision::Changed => return Ok(false),
+            FaceDecision::TrustBusy => {
+                drop(holding);
+                return defer_for_trust(&input, "re-check");
+            }
+        }
     }
     let result = match prepared {
         None => {
@@ -982,16 +1027,37 @@ fn process_with_index(
     verify_revision(path, &input)?;
     // Entity changes synchronize on this guard. A conditional photo cannot
     // cross the final publication boundary on an earlier meeting match.
+    // A busy trust lock leaves an installed photo private (its result is
+    // still pending) for the next pass to resume.
     let _trust = if conditional {
-        Some(solstone_core_entity::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?)
+        match solstone_core_entity::try_hold_entity_trust_lock(journal, TRUST_WAIT_UNDER_HOLDING) {
+            Ok(trust) => Some(trust),
+            Err(TrustLockError::Busy) => {
+                drop(_coordinate);
+                drop(_holding);
+                return defer_for_trust(&input, "publish");
+            }
+            Err(TrustLockError::Failed(detail)) => return Err(detail),
+        }
     } else {
         None
     };
-    if conditional && !same_face_decision(journal, path, &detector, matched)? {
-        if read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing) {
-            rollback_publication(journal, dir, &input.receipt)?;
+    if conditional {
+        match same_face_decision(journal, path, &detector, matched)? {
+            FaceDecision::Same => {}
+            FaceDecision::Changed => {
+                if read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing) {
+                    rollback_publication(journal, dir, &input.receipt)?;
+                }
+                return Ok(false);
+            }
+            FaceDecision::TrustBusy => {
+                drop(_trust);
+                drop(_coordinate);
+                drop(_holding);
+                return defer_for_trust(&input, "publish");
+            }
         }
-        return Ok(false);
     }
     if matches!(result, Disposition::LeftOut { .. })
         && read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing)

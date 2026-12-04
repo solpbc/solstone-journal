@@ -7,8 +7,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::holding::{
-    CopyAssetLookup, WantedAssetStatus, WantedStateFile, copy_lease, load_wanted_state,
-    lock_holding, lookup_asset_for_copy, save_wanted_state,
+    CopyAssetLookup, WantedAssetStatus, WantedStateFile, load_wanted_state, lock_holding,
+    lookup_asset_for_copy, receipt_allowed, save_wanted_state,
 };
 use crate::keep::{
     CopyIngestOutcome, CopyMetadataOverride, read_device_name, update_device_last_upload,
@@ -41,9 +41,6 @@ pub use sense::{
 };
 
 const FILE_MODE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
-// Bound both tiny JPEGs (per-item overhead) and large JPEGs (disk capacity).
-const MAX_PENDING_ITEMS: usize = 128;
-const MAX_PENDING_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_JPEG_BYTES: u64 = 2 * 1024 * 1024;
 
 #[derive(Serialize, Deserialize)]
@@ -52,15 +49,24 @@ struct SavedRead {
     publishing: bool,
 }
 
+/// Why a library photo copy was not taken in.
 #[derive(Debug)]
 pub enum PhotoCopyError {
+    /// The uploaded JPEG is not an acceptable reduced copy.
     Invalid(String),
+    /// The journal has settled that it does not want this photo.
+    NotWanted(String),
+    /// The journal has not settled what it wants yet; send the copy again later.
+    SelectionPending(String),
+    /// The copy could not be saved now (lock timeout or I/O); send it again later.
     Retry(String),
 }
 impl std::fmt::Display for PhotoCopyError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Invalid(s) | Self::Retry(s) => f.write_str(s),
+            Self::Invalid(s) | Self::NotWanted(s) | Self::SelectionPending(s) | Self::Retry(s) => {
+                f.write_str(s)
+            }
         }
     }
 }
@@ -421,43 +427,6 @@ pub(crate) fn removed_by_owner(journal: &Path, receipt: &PhotoReceipt) -> bool {
         )
     })
 }
-pub(crate) fn remaining_capacity(
-    wanted: &WantedStateFile,
-    additional_bytes: u64,
-    for_conditional: bool,
-) -> usize {
-    let mut items = 0usize;
-    let mut size = 0u64;
-    let mut conditional_items = 0usize;
-    let mut conditional_size = 0u64;
-    for asset in &wanted.pending_assets {
-        if let Some(WantedAssetStatus::Received {
-            bytes, conditional, ..
-        }) = wanted.assets.get(asset)
-        {
-            if *conditional {
-                conditional_items += 1;
-                conditional_size = conditional_size.saturating_add(*bytes);
-            }
-            items += 1;
-            size = size.saturating_add(*bytes);
-        }
-    }
-    if size.saturating_add(additional_bytes) > MAX_PENDING_BYTES
-        || (for_conditional
-            && conditional_size.saturating_add(additional_bytes) > MAX_PENDING_BYTES / 2)
-    {
-        0
-    } else {
-        let available = MAX_PENDING_ITEMS.saturating_sub(items);
-        if for_conditional {
-            available.min((MAX_PENDING_ITEMS / 2).saturating_sub(conditional_items))
-        } else {
-            available
-        }
-    }
-}
-
 fn stage_path(dir: &Path, asset: &str) -> PathBuf {
     dir.with_file_name(format!(".library-photo-{}", id_hash("asset", asset)))
 }
@@ -918,7 +887,7 @@ pub fn receive_photo_copy(
 ) -> Result<CopyIngestOutcome, PhotoCopyError> {
     let asset = asset_id.trim();
     let (w, h) = validate_jpeg(jpeg).map_err(PhotoCopyError::Invalid)?;
-    if asset.is_empty() || w.max(h) > 512 || jpeg.len() as u64 > MAX_JPEG_BYTES {
+    if w.max(h) > 512 || jpeg.len() as u64 > MAX_JPEG_BYTES {
         return Err(PhotoCopyError::Invalid("invalid reduced photo copy".into()));
     }
     if !solstone_core_import_sources::image::reduced_library_jpeg_is_raster_only(jpeg) {
@@ -928,6 +897,13 @@ pub fn receive_photo_copy(
     }
     image::load_from_memory_with_format(jpeg, image::ImageFormat::Jpeg)
         .map_err(|e| PhotoCopyError::Invalid(format!("invalid photo JPEG: {e}")))?;
+    if asset.is_empty() {
+        return Err(PhotoCopyError::NotWanted(
+            "an empty asset id names no photo".into(),
+        ));
+    }
+    // Held from the wanted-state save through publication, so a lease that
+    // finds a reservation without its published raw segment can reclaim it.
     let _holding = lock_holding(journal)?;
     let metadata = lookup_asset_for_copy(journal, asset)?;
     let cloud = metadata
@@ -937,19 +913,15 @@ pub fn receive_photo_copy(
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(str::to_owned);
+    // The receipt touches only its own asset. Selection changes reach other
+    // pending photos through the lease and through Sense before it decides.
     let mut wanted = load_wanted_state(journal)?;
-    crate::holding::reconcile_selection(journal, &mut wanted)?;
     if let Some(prior) = received_before(journal, asset, cloud.as_deref(), &wanted)? {
         return Ok(prior);
     }
-    copy_lease(journal, cid, asset, metadata.as_ref(), &wanted)?;
-    let conditional = metadata
-        .as_ref()
-        .is_some_and(|m| m.decision == Some(crate::types::DecisionKind::StageOthersFaceCheck));
-    if remaining_capacity(&wanted, jpeg.len() as u64, conditional) == 0 {
-        return Err("photo processing queue is full".into());
-    }
+    receipt_allowed(journal, metadata.as_ref())?;
     let metadata = metadata.ok_or("missing selected photo")?;
+    let conditional = metadata.decision == Some(crate::types::DecisionKind::StageOthersFaceCheck);
     let now = Timestamp::now();
     let zone = metadata
         .timezone
@@ -961,14 +933,15 @@ pub fn receive_photo_copy(
         .as_deref()
         .or(metadata.captured_at.as_deref())
         .or(overrides.and_then(|m| m.captured_at.as_deref()));
-    let start = match captured {
-        Some(s) => {
-            let m = solstone_core_import::parse_client_captured_at(s, &zone)
-                .ok_or_else(|| PhotoCopyError::Invalid("invalid photo capture time".into()))?;
-            DateTime::strptime("%Y%m%d_%H%M%S", m.stamp.as_str()).map_err(|e| e.to_string())?
-        }
-        None => now.to_zoned_datetime(zone).datetime(),
-    };
+    // A capture time the importer cannot place (a placeholder date or an
+    // unusual format) is placed at the receipt instant, as Sense places it.
+    let start =
+        match captured.and_then(|s| solstone_core_import::parse_client_captured_at(s, &zone)) {
+            Some(m) => {
+                DateTime::strptime("%Y%m%d_%H%M%S", m.stamp.as_str()).map_err(|e| e.to_string())?
+            }
+            None => now.to_zoned_datetime(zone).datetime(),
+        };
     let (mut receipt, dir) = allocate(journal, start, now, &wanted)?;
     let sha256 = format!("{:x}", Sha256::digest(jpeg));
     receipt.source_sha256 = Some(sha256.clone());
@@ -1008,6 +981,12 @@ pub fn receive_photo_copy(
         },
     );
     save_wanted_state(journal, &wanted)?;
+    #[cfg(test)]
+    AFTER_RECEIPT_SAVED.with(|hook| {
+        if let Some(hook) = hook.borrow_mut().as_mut() {
+            hook();
+        }
+    });
     create_directory_with_mode(&stage, 0o700).map_err(|e| e.to_string())?;
     write_json(&stage, LIBRARY_PHOTO_INPUT, &input)?;
     atomic_replace(
@@ -1034,13 +1013,11 @@ pub fn receive_photo_copy(
     Ok(received(&receipt, false, None))
 }
 
-pub fn settled_photo_copy_for(
-    journal: &Path,
-    day: &str,
-    segment: &str,
-    receipt_id: &str,
-) -> Result<Option<CopyIngestOutcome>, String> {
-    settled_result(journal, day, segment, Some(receipt_id))
+#[cfg(test)]
+thread_local! {
+    /// Runs on this thread after a receipt saves its reservation, before publication.
+    pub(crate) static AFTER_RECEIPT_SAVED: std::cell::RefCell<Option<Box<dyn FnMut()>>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 #[cfg(test)]
@@ -1049,36 +1026,20 @@ pub(crate) fn settled_photo_copy(
     day: &str,
     segment: &str,
 ) -> Result<Option<CopyIngestOutcome>, String> {
-    settled_result(journal, day, segment, None)
-}
-
-fn settled_result(
-    journal: &Path,
-    day: &str,
-    segment: &str,
-    expected: Option<&str>,
-) -> Result<Option<CopyIngestOutcome>, String> {
     let dir =
         SegmentDir::resolve(journal, day, segment, PHOTOS_SOURCE).map_err(|e| e.to_string())?;
     let Some(proof) = read_json::<serde_json::Value>(dir.path(), LIBRARY_PHOTO_RESULT)? else {
         return Ok(None);
     };
-    if proof["status"] != "pending"
-        && expected.is_some()
-        && proof["receipt_id"].as_str() != expected
-    {
-        return Ok(None);
-    }
-    let result = Some(serde_json::from_value::<Disposition>(proof).map_err(|e| e.to_string())?);
-    Ok(result.and_then(|r| {
-        Some(match r {
-            Disposition::Pending | Disposition::CopyUnavailable => return None,
-            Disposition::Kept { .. } => CopyIngestOutcome::Landed {
+    Ok(
+        match serde_json::from_value::<Disposition>(proof).map_err(|e| e.to_string())? {
+            Disposition::Pending | Disposition::CopyUnavailable => None,
+            Disposition::Kept { .. } => Some(CopyIngestOutcome::Landed {
                 day: day.to_owned(),
                 stream: PHOTOS_SOURCE.to_owned(),
                 segment: segment.to_owned(),
-            },
-            Disposition::LeftOut { reason } => CopyIngestOutcome::LeftOut { reason },
-        })
-    }))
+            }),
+            Disposition::LeftOut { reason } => Some(CopyIngestOutcome::LeftOut { reason }),
+        },
+    )
 }

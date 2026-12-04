@@ -132,26 +132,31 @@ pub fn ingest_photo_copy_with(
         metadata_override,
     )
     .map_err(|e| e.to_string())?;
-    if let CopyIngestOutcome::Received {
-        settled: Some(result),
-        ..
-    } = outcome
-    {
-        return Ok(*result);
-    }
-    let CopyIngestOutcome::Received { day, segment, .. } = &outcome else {
-        return Ok(outcome);
+    let (day, segment) = match outcome {
+        CopyIngestOutcome::Received {
+            settled: Some(result),
+            ..
+        } => return Ok(*result),
+        CopyIngestOutcome::Received {
+            day,
+            segment,
+            settled: None,
+            ..
+        } => (day, segment),
+        outcome @ (CopyIngestOutcome::Landed { .. }
+        | CopyIngestOutcome::AlreadyReceived { .. }
+        | CopyIngestOutcome::LeftOut { .. }) => return Ok(outcome),
     };
     let path = journal
         .join("chronicle")
-        .join(day)
+        .join(&day)
         .join(PHOTOS_SOURCE)
-        .join(segment)
+        .join(&segment)
         .join(solstone_core_format::content::LIBRARY_PHOTO_RAW);
     if !crate::raw::process_with(journal, &path, wire, face_detector, publication, &|| false)? {
         return Err("photo processing was interrupted".into());
     }
-    crate::raw::settled_photo_copy(journal, day, segment)?
+    crate::raw::settled_photo_copy(journal, &day, &segment)?
         .ok_or_else(|| "photo processing was interrupted".to_owned())
 }
 

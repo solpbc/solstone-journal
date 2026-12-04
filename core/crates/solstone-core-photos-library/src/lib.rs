@@ -12,7 +12,6 @@ mod raw;
 pub use raw::{
     PhotoCopyError, process_raw_photo, process_raw_photo_batch, process_raw_photo_batch_with,
     process_raw_photo_batch_with_admission, process_raw_photo_with, receive_photo_copy,
-    settled_photo_copy_for,
 };
 pub mod received;
 pub mod selection;
@@ -68,6 +67,10 @@ mod tests {
 
     use super::*;
     use crate::geo::GeoResolver;
+
+    #[cfg(feature = "full-tests")]
+    mod contention;
+    mod receipt;
     use crate::types::{
         ALBUM_CLOUD_SHARED, ALBUM_REGULAR, AssetAlbumRef, AssetExtended, AssetLocation,
         DecisionKind, OwnerCorrections, RangeSpec, SMART_CAPTURED_BY_ME, SMART_HIDDEN,
@@ -232,6 +235,18 @@ mod tests {
     }
 
     fn seed_meeting_person(journal: &Path, entity_id: &str, name: &str, dim: usize) -> Encoder {
+        seed_person(journal, entity_id, name, dim, 3, "test-sface-sha256")
+    }
+
+    /// A person with `faces` meeting faces on as many days, under the encoder `sha256`.
+    fn seed_person(
+        journal: &Path,
+        entity_id: &str,
+        name: &str,
+        dim: usize,
+        faces_count: usize,
+        sha256: &str,
+    ) -> Encoder {
         let ent_dir = journal.join("entities").join(entity_id);
         fs::create_dir_all(&ent_dir).unwrap();
         fs::write(
@@ -247,11 +262,11 @@ mod tests {
 
         let encoder = Encoder {
             id: "opencv-sface-2021dec".to_owned(),
-            sha256: "test-sface-sha256".to_owned(),
+            sha256: sha256.to_owned(),
             width: faceprints::WIDTH,
         };
         let mut faces = Vec::new();
-        for i in 0..3 {
+        for i in 0..faces_count {
             let mut emb = unit_vec(dim);
             emb[20 + i] = 0.42;
             let norm = emb.iter().map(|x| x * x).sum::<f32>().sqrt();
@@ -300,9 +315,10 @@ mod tests {
         }
         let mut desired = std::collections::BTreeMap::new();
         desired.insert(entity_id.to_owned(), faces);
+        // One activity per person, so seeding another person keeps this one's faces.
         faceprints::reconcile(
             journal,
-            "[\"work\",\"20261110\",\"act-0\"]",
+            &format!("[\"work\",\"20261110\",\"act-{entity_id}\"]"),
             &encoder,
             &desired,
         )
@@ -520,7 +536,6 @@ mod tests {
             )
         };
         let wire = SeqWire::new(vec![]);
-        assert!(attempt("garden", &wire).is_err());
         assert_eq!(
             lease_wanted(journal, "device", 1, None)
                 .unwrap()
@@ -1331,8 +1346,7 @@ mod tests {
     }
 
     #[test]
-    fn receipt_recovery_handles_capacity_restore_corruption_and_partial_cleanup() {
-        use crate::holding::{WantedAssetStatus, load_wanted_state, save_wanted_state};
+    fn receipt_recovery_handles_restore_corruption_and_partial_cleanup() {
         use solstone_core_format::content::{
             LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ, LIBRARY_PHOTO_RESULT,
         };
@@ -1375,38 +1389,11 @@ mod tests {
             .remove(0)
             .asset_id;
         let dir = get(&first);
-        let limit = 32 * 1024 * 1024;
-        let mut wanted = load_wanted_state(journal).unwrap();
-        let Some(WantedAssetStatus::Received { bytes, .. }) = wanted.assets.get_mut(&first) else {
-            panic!("missing receipt row")
-        };
-        *bytes = limit;
-        save_wanted_state(journal, &wanted).unwrap();
-        let blocked = lease_wanted(journal, "phone", 1, None).unwrap();
-        assert!(blocked.backpressured && blocked.wanted.is_empty() && blocked.remaining == 1);
-        let Some(WantedAssetStatus::Received { bytes, .. }) = wanted.assets.get_mut(&first) else {
-            panic!("missing receipt row")
-        };
-        *bytes = limit - 1;
-        save_wanted_state(journal, &wanted).unwrap();
         let second = lease_wanted(journal, "phone", 1, None)
             .unwrap()
             .wanted
             .remove(0)
             .asset_id;
-        assert!(matches!(
-            receive_photo_copy(journal, "phone", &second, None, &jpeg, None),
-            Err(PhotoCopyError::Retry(_))
-        ));
-        let Some(WantedAssetStatus::Received { bytes, .. }) = wanted.assets.get_mut(&first) else {
-            panic!("missing receipt row")
-        };
-        *bytes = jpeg.len() as u64;
-        let mut current = load_wanted_state(journal).unwrap();
-        current
-            .assets
-            .insert(first.clone(), wanted.assets.remove(&first).unwrap());
-        save_wanted_state(journal, &current).unwrap();
         // B already owns a lease when a restore drops A's segment. A's
         // reservation must not let B settle at A's temporarily vacant path.
         let missing = journal.join("temporarily-removed-A");
@@ -1923,10 +1910,12 @@ mod tests {
         assert_eq!(dashboard_state(journal).unwrap().state, "setting_up");
     }
 
-    // One source photo makes the 66 nearby saved photos conditional. The
-    // first response offers 64 conditional copies, leaving two untried.
+    // One source photo makes the 66 nearby saved photos conditional. The first
+    // page offers the newest `first_limit`; the phone sends `accept_conditional`
+    // of its conditional copies and leaves the rest to retry.
     fn setup_conditional_retries(
         journal: &Path,
+        first_limit: usize,
         accept_conditional: usize,
         retry_ordinary: bool,
     ) -> Vec<String> {
@@ -1965,8 +1954,9 @@ mod tests {
         )
         .unwrap();
         choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
-        let first = lease_wanted(journal, "phone", 100, None).unwrap();
-        assert_eq!(first.wanted.len(), 65);
+        let first = lease_wanted(journal, "phone", first_limit, None).unwrap();
+        assert_eq!(first.wanted.len(), first_limit);
+        assert!(!first.backpressured);
         let jpeg = distinct_jpeg(3);
         let mut conditional_received = 0;
         let mut retries = Vec::new();
@@ -1985,81 +1975,71 @@ mod tests {
             }
         }
         assert_eq!(conditional_received, accept_conditional);
-        assert_eq!(retries.len(), 64 - accept_conditional);
         retries
     }
 
     #[test]
-    fn conditional_retries_share_capacity_and_leave_ordinary_retries_eligible() {
+    fn conditional_and_ordinary_retries_are_offered_past_the_former_processing_cap() {
         for retry_ordinary in [false, true] {
             let temp = tempfile::tempdir().unwrap();
             let journal = temp.path();
-            let retries = setup_conditional_retries(journal, 61, retry_ordinary);
+            // 64 conditional copies are already waiting for Sense.
+            let retries = setup_conditional_retries(journal, 67, 64, retry_ordinary);
+            assert_eq!(retries.len(), 2);
             let jpeg = distinct_jpeg(3);
-            let next = lease_wanted(journal, "phone", 20, None).unwrap();
-            assert_eq!(next.wanted.len(), 2);
-            for item in next.wanted {
-                receive_photo_copy(journal, "phone", &item.asset_id, None, &jpeg, None).unwrap();
-            }
-
-            // The conditional retries were attempted before "own". With one
-            // slot left for them, an older blocked retry cannot crowd out "own".
-            let reply = lease_wanted(journal, "tablet", 2, None).unwrap();
-            let expected: Vec<_> = std::iter::once(retries[0].as_str())
-                .chain(retry_ordinary.then_some("own"))
-                .collect();
-            let ids: Vec<_> = reply.wanted.iter().map(|i| i.asset_id.as_str()).collect();
-            assert_eq!(ids, expected);
-            assert_eq!(reply.remaining, 2);
-            assert!(!reply.backpressured);
-
+            let reply = lease_wanted(journal, "tablet", 20, None).unwrap();
+            let mut ids: Vec<_> = reply.wanted.iter().map(|i| i.asset_id.clone()).collect();
+            ids.sort_unstable();
+            let mut expected = retries.clone();
             if retry_ordinary {
-                // Leave a peer lease outstanding as the first tablet's upload
-                // fills the last slot. The other remaining item is cooling on phone.
-                let peer = lease_wanted(journal, "second-tablet", 2, None).unwrap();
-                assert_eq!(peer.wanted.len(), 1);
-                assert_eq!(peer.wanted[0].asset_id, retries[1]);
+                expected.push("own".to_owned());
             }
+            expected.sort_unstable();
+            assert_eq!(ids, expected);
+            assert_eq!(reply.remaining, 0);
+            assert!(!reply.backpressured);
             for item in reply.wanted {
                 let result =
                     receive_photo_copy(journal, "tablet", &item.asset_id, None, &jpeg, None)
                         .unwrap();
-                assert!(matches!(result, CopyIngestOutcome::Received { .. }));
+                assert!(matches!(
+                    result,
+                    CopyIngestOutcome::Received {
+                        duplicate: false,
+                        ..
+                    }
+                ));
             }
-            let full = lease_wanted(journal, "tablet", 20, None).unwrap();
-            assert!(full.wanted.is_empty() && full.backpressured);
-            assert_eq!(full.remaining, 2);
-            let waiting = lease_wanted(journal, "phone", 20, None).unwrap();
-            assert!(waiting.wanted.is_empty() && !waiting.backpressured);
-            assert_eq!(waiting.remaining, 2);
+            assert_eq!(
+                dashboard_state(journal).unwrap().progress.pending_analysis,
+                67
+            );
+            let done = lease_wanted(journal, "tablet", 20, None).unwrap();
+            assert!(done.wanted.is_empty() && !done.backpressured);
+            assert_eq!(done.remaining, 0);
         }
     }
 
     #[test]
-    fn fresh_conditional_uses_last_slot_before_conditional_retries() {
+    fn fresh_photos_are_offered_before_retries_past_the_former_conditional_cap() {
         let temp = tempfile::tempdir().unwrap();
         let journal = temp.path();
-        let retries = setup_conditional_retries(journal, 62, true);
-        let jpeg = distinct_jpeg(3);
-        let next = lease_wanted(journal, "phone", 1, None).unwrap();
-        assert_eq!(next.wanted.len(), 1);
-        receive_photo_copy(
-            journal,
-            "phone",
-            &next.wanted[0].asset_id,
-            None,
-            &jpeg,
-            None,
-        )
-        .unwrap();
-
+        let retries = setup_conditional_retries(journal, 65, 64, false);
+        assert_eq!(retries.len(), 1);
         let reply = lease_wanted(journal, "tablet", 3, None).unwrap();
-        assert_eq!(reply.wanted.len(), 2);
+        let ids: Vec<_> = reply.wanted.iter().map(|i| i.asset_id.as_str()).collect();
+        assert_eq!(ids, ["other-00", "own", retries[0].as_str()]);
         assert_eq!(reply.wanted[0].reason_kind, "others_face_check");
-        assert!(!retries.contains(&reply.wanted[0].asset_id));
-        assert_eq!(reply.wanted[1].asset_id, "own");
-        assert_eq!(reply.remaining, 2);
         assert!(!reply.backpressured);
+        // The 65th pending conditional copy is taken in like any other.
+        assert!(matches!(
+            receive_photo_copy(journal, "tablet", "other-00", None, &distinct_jpeg(3), None)
+                .unwrap(),
+            CopyIngestOutcome::Received {
+                duplicate: false,
+                ..
+            }
+        ));
     }
 
     #[test]
