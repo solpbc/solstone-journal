@@ -1193,6 +1193,9 @@ fn required_field(value: Option<String>, key: &str) -> Result<String, String> {
 }
 
 #[cfg(test)]
+mod media_corpus_manifest_tests;
+
+#[cfg(test)]
 mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 

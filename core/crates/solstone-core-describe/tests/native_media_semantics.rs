@@ -329,3 +329,49 @@ fn winnow_config_overrides_change_qualified_frames() {
         [1, 6]
     );
 }
+
+/// `scene_cuts_vp9_screen.webm` is a lossless VP9 encode of the VP8 scene-cut
+/// fixture: every decoded frame is identical, so describe must select exactly
+/// what it selects from the VP8 file on the same host.
+#[test]
+fn vp9_scene_cuts_select_exactly_what_their_vp8_twin_selects() {
+    let vp8 = process_video_metadata(
+        &corpus_path("scene_cuts_vp8_screen.webm"),
+        WinnowConfig::default(),
+    );
+    let vp9 = process_video_metadata(
+        &corpus_path("scene_cuts_vp9_screen.webm"),
+        WinnowConfig::default(),
+    );
+    assert!(!vp8.decode_failed, "VP8 twin decodes");
+    assert!(vp8.qualified_count > 1, "the twin has scene cuts to select");
+    assert_eq!(vp9, vp8);
+}
+
+#[test]
+fn truncated_vp9_keeps_a_strict_prefix_of_the_full_selection() {
+    let full = process_video_metadata(
+        &corpus_path("scene_cuts_vp9_screen.webm"),
+        WinnowConfig::default(),
+    );
+    let truncated = process_video_metadata(
+        &corpus_path("truncated_55_vp9_screen.webm"),
+        WinnowConfig::default(),
+    );
+    assert!(
+        !truncated.decode_failed,
+        "a truncated recording keeps what it has"
+    );
+    assert!(truncated.qualified_count >= 1);
+    assert_eq!(truncated.qualified_count, truncated.qualified_frames.len());
+    let frames = |result: &solstone_core_describe::DescribeResult| {
+        result
+            .qualified_frames
+            .iter()
+            .map(|frame| (frame.frame_id, frame.timestamp.to_bits()))
+            .collect::<Vec<_>>()
+    };
+    let (full, truncated) = (frames(&full), frames(&truncated));
+    assert!(truncated.len() < full.len());
+    assert_eq!(truncated, full[..truncated.len()]);
+}

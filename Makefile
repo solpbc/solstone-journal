@@ -756,6 +756,15 @@ check-rust-ci-topology:
 	@$(REQUIRE_CARGO)
 	$(SOLSTONE_CI_RUNNER) validate
 
+# The long-remux media corpus against this host's release FFmpeg build, as the
+# Windows lane runs it: archive-pinned, offline, release profile.
+.PHONY: check-rust-media-corpus
+check-rust-media-corpus: export SOLSTONE_FFMPEG_SOURCE_ARCHIVE := $(FFMPEG_SOURCE_ARCHIVE)
+check-rust-media-corpus: export SOLSTONE_DISTRIBUTION_OFFLINE := 1
+check-rust-media-corpus: ci-prep-ffmpeg
+	@$(REQUIRE_CARGO)
+	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core-import-host --test import_host --features native-remux-corpus --release --locked --offline native_remux_ -- --test-threads=1
+
 .PHONY: check-rust-distribution check-rust-distribution-under-poison check-rust-distribution-cleanroom check-systemd-test
 check-rust-distribution: check-screen-ocr-rust-notices
 	$(call run-rust-gate-under-poison,check-rust-distribution-under-poison,$(DISTRIBUTION_FORBIDDEN_TOOLS))

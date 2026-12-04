@@ -1320,6 +1320,7 @@ fn remux_slice_to_stage(
     // about 20 ms from the start of every Opus recording.
     let first_chunk = start_seconds <= 0.0;
     let mut output_origin_timestamp = None;
+    let mut wrote_packet = false;
     for (stream, mut packet) in input.packets() {
         if stream.index() != input_index {
             continue;
@@ -1355,6 +1356,14 @@ fn remux_slice_to_stage(
         packet
             .write_interleaved(&mut output_context)
             .map_err(|error| AudioSliceError::Remux { error })?;
+        wrote_packet = true;
+    }
+    // A header can claim more audio than the file holds (a cut-off recording). A chunk past
+    // the last readable packet is dropped, never published as an empty file.
+    if !wrote_packet {
+        return Err(AudioSliceError::Remux {
+            error: ffmpeg::Error::InvalidData,
+        });
     }
     output_context
         .write_trailer()
@@ -1623,6 +1632,8 @@ pub mod native_long_audio_remux_corpus {
     use std::fs;
     use std::hash::{Hash, Hasher};
     use std::path::{Path, PathBuf};
+    use std::sync::mpsc;
+    use std::time::Duration;
 
     use super::*;
 
@@ -1630,6 +1641,12 @@ pub mod native_long_audio_remux_corpus {
     const MINIMUM_LONG_SOURCE_SECONDS: f64 = 600.0;
     const DURATION_TOLERANCE_SECONDS: f64 = 0.2;
     const MAX_PACKET_BYTES: usize = 64 * 1024;
+    /// A damaged-source case that runs longer than this fails as a hang.
+    const CASE_WALL_CLOCK: Duration = Duration::from_secs(60);
+    /// The truncated cases keep this share of each fixture's bytes.
+    const TRUNCATED_PERCENT: usize = 55;
+    /// Bytes zeroed in the middle of a source for the mid-file corruption cases.
+    const ZEROED_BLOCK_BYTES: usize = 64 * 1024;
 
     struct LongRemuxCase {
         name: &'static str,
@@ -1687,6 +1704,22 @@ pub mod native_long_audio_remux_corpus {
     }
 
     fn packets_in_slice(path: &Path, start_seconds: f64, duration_seconds: f64) -> PacketSummary {
+        let summary = packets_in_window(path, start_seconds, duration_seconds)
+            .expect("seek long remux fixture");
+        assert!(
+            summary.packet_count > 0,
+            "long remux slice carries audio packets"
+        );
+        summary
+    }
+
+    /// The audio packets a reader gets for one chunk window, with their PTS/DTS order checked.
+    /// `None` when the source cannot seek to the window's start; an empty window has no packets.
+    fn packets_in_window(
+        path: &Path,
+        start_seconds: f64,
+        duration_seconds: f64,
+    ) -> Option<PacketSummary> {
         ffmpeg::init().expect("initialize FFmpeg for long remux proof");
         let mut input = ffmpeg::format::input(path).expect("open long remux fixture");
         let stream = input
@@ -1697,9 +1730,7 @@ pub mod native_long_audio_remux_corpus {
         let input_time_base = stream.time_base();
         let codec = codec_configuration(&stream);
         let seek_timestamp = (start_seconds * f64::from(ffmpeg::ffi::AV_TIME_BASE)) as i64;
-        input
-            .seek(seek_timestamp, ..)
-            .expect("seek long remux fixture");
+        input.seek(seek_timestamp, ..).ok()?;
 
         let end_seconds = start_seconds + duration_seconds;
         let mut payload_hasher = DefaultHasher::new();
@@ -1743,14 +1774,13 @@ pub mod native_long_audio_remux_corpus {
             packet_bytes += payload.len() as u64;
             max_packet_bytes = max_packet_bytes.max(payload.len());
         }
-        assert!(packet_count > 0, "long remux slice carries audio packets");
-        PacketSummary {
+        Some(PacketSummary {
             codec,
             packet_count,
             packet_bytes,
             payload_hash: payload_hasher.finish(),
             max_packet_bytes,
-        }
+        })
     }
 
     pub fn run() {
@@ -1814,6 +1844,217 @@ pub mod native_long_audio_remux_corpus {
                     "remux duration {output_duration} differs from expected {expected_duration} for {}",
                     output.display()
                 );
+            }
+        }
+    }
+
+    /// What an opened decoder reads from a stream's parameters. Opening it parses the codec's
+    /// extradata (AAC takes rate and layout from its AudioSpecificConfig, Opus from its
+    /// OpusHead), so a remux that dropped or altered extradata changes this.
+    #[derive(Debug, PartialEq, Eq)]
+    struct DecoderConfiguration {
+        id: ffmpeg::codec::Id,
+        rate: u32,
+        channels: u16,
+        format: ffmpeg::format::Sample,
+        block_align: usize,
+    }
+
+    fn decoder_configuration(path: &Path) -> DecoderConfiguration {
+        ffmpeg::init().expect("initialize FFmpeg for long remux proof");
+        let input = ffmpeg::format::input(path).expect("open remux file");
+        let stream = input
+            .streams()
+            .best(ffmpeg::media::Type::Audio)
+            .expect("remux file has audio");
+        let decoder = ffmpeg::codec::context::Context::from_parameters(stream.parameters())
+            .expect("read stream parameters")
+            .decoder()
+            .audio()
+            .expect("open the stream's audio decoder");
+        DecoderConfiguration {
+            id: decoder.id(),
+            rate: decoder.rate(),
+            channels: decoder.channels(),
+            format: decoder.format(),
+            block_align: decoder.align(),
+        }
+    }
+
+    /// Runs one case off-thread so a hang fails here instead of at the leg timeout.
+    fn within_wall_clock<T: Send + 'static>(
+        label: String,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> T {
+        let (sender, receiver) = mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            let _ = sender.send(work());
+        });
+        match receiver.recv_timeout(CASE_WALL_CLOCK) {
+            Ok(value) => value,
+            Err(mpsc::RecvTimeoutError::Disconnected) => match worker.join() {
+                Err(panic) => std::panic::resume_unwind(panic),
+                Ok(()) => panic!("{label}: case ended without a result"),
+            },
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                panic!("{label}: still running after {CASE_WALL_CLOCK:?}")
+            }
+        }
+    }
+
+    fn source_extension(name: &str) -> &str {
+        name.rsplit_once('.').map_or("", |(_, extension)| extension)
+    }
+
+    /// The chunks the import cuts from a source whose container reports this duration.
+    fn chunk_windows(source_duration: f64) -> Vec<(usize, f64, f64)> {
+        (0_usize..)
+            .map(|index| (index, index as f64 * CHUNK_DURATION_SECONDS))
+            .take_while(|(index, start)| *index == 0 || *start < source_duration)
+            .map(|(index, start)| {
+                let duration = (source_duration - start).clamp(0.0, CHUNK_DURATION_SECONDS);
+                (index, start, duration)
+            })
+            .collect()
+    }
+
+    fn remux_chunk(
+        source: &Path,
+        output: &Path,
+        start_seconds: f64,
+        duration_seconds: f64,
+    ) -> Result<(), AudioSliceError> {
+        let (source, output) = (source.to_owned(), output.to_owned());
+        within_wall_clock(format!("remux {}", source.display()), move || {
+            native_remux_slice(&source, &output, start_seconds, duration_seconds)
+        })
+    }
+
+    /// Codec configuration survives the remux, outputs carry the container the import names
+    /// them with, and damaged sources fail or yield only what they hold, within a bound.
+    pub fn run_configuration_and_damage() {
+        for case in LONG_REMUX_CASES {
+            let source = fixture_path(case.name);
+            assert_eq!(
+                solstone_core_import::hash_source(&source)
+                    .expect("hash long remux fixture")
+                    .into_inner(),
+                case.sha256,
+                "fixture digest changed: {}",
+                source.display()
+            );
+            let extension = source_extension(case.name);
+            let source_codec = decoder_configuration(&source);
+            let output_extension = chunk_extension(extension, Some(source_codec.id))
+                .expect("the import names a container for this source");
+            let temporary = tempfile::tempdir().expect("create damaged remux temporary directory");
+
+            let source_duration =
+                native_duration_probe(&source).expect("read long remux source duration");
+            for (chunk_index, start_seconds, duration_seconds) in chunk_windows(source_duration) {
+                let output = temporary
+                    .path()
+                    .join(format!("config-{chunk_index}.{output_extension}"));
+                remux_chunk(&source, &output, start_seconds, duration_seconds)
+                    .expect("packet-preserving native remux succeeds");
+                assert_eq!(
+                    decoder_configuration(&output),
+                    source_codec,
+                    "codec configuration changes in {}",
+                    output.display()
+                );
+            }
+
+            let bytes = fs::read(&source).expect("read long remux fixture");
+            let truncated = temporary.path().join(format!("truncated.{extension}"));
+            fs::write(&truncated, &bytes[..bytes.len() * TRUNCATED_PERCENT / 100])
+                .expect("write truncated source");
+            check_truncated_source(case.name, &truncated, &temporary, &output_extension);
+
+            if matches!(extension, "mp3" | "opus") {
+                let mut damaged = bytes.clone();
+                let middle = damaged.len() / 2;
+                damaged[middle..middle + ZEROED_BLOCK_BYTES].fill(0);
+                let corrupt = temporary.path().join(format!("zeroed.{extension}"));
+                fs::write(&corrupt, damaged).expect("write mid-file corrupted source");
+                check_mid_file_corruption(&corrupt, &temporary, &output_extension);
+            }
+        }
+    }
+
+    /// A byte prefix: a container whose index sits past the cut is unreadable; otherwise every
+    /// chunk window with packets left is remuxed packet-identically, and a window the prefix no
+    /// longer reaches fails rather than publishing an empty chunk.
+    fn check_truncated_source(
+        name: &str,
+        truncated: &Path,
+        temporary: &tempfile::TempDir,
+        output_extension: &str,
+    ) {
+        let Ok(source_duration) = native_duration_probe(truncated) else {
+            let output = temporary
+                .path()
+                .join(format!("truncated-unreadable.{output_extension}"));
+            assert!(
+                matches!(
+                    remux_chunk(truncated, &output, 0.0, CHUNK_DURATION_SECONDS),
+                    Err(AudioSliceError::InputUnreadable { .. })
+                ),
+                "an unreadable truncated {name} is refused as unreadable"
+            );
+            return;
+        };
+        assert_ne!(
+            source_extension(name),
+            "m4a",
+            "a truncated m4a keeps its index at the tail and must be unreadable"
+        );
+        for (chunk_index, start_seconds, duration_seconds) in chunk_windows(source_duration) {
+            let expected = packets_in_window(truncated, start_seconds, duration_seconds)
+                .filter(|summary| summary.packet_count > 0);
+            let output = temporary
+                .path()
+                .join(format!("truncated-{chunk_index}.{output_extension}"));
+            let result = remux_chunk(truncated, &output, start_seconds, duration_seconds);
+            match expected {
+                Some(expected) => {
+                    result.unwrap_or_else(|error| {
+                        panic!(
+                            "truncated {name} chunk {chunk_index} has packets but failed: {}",
+                            error.detail()
+                        )
+                    });
+                    let actual = packets_in_slice(&output, 0.0, f64::INFINITY);
+                    assert_eq!(
+                        actual, expected,
+                        "truncated {name} chunk {chunk_index} changes packets"
+                    );
+                }
+                None => assert!(
+                    result.is_err(),
+                    "truncated {name} chunk {chunk_index} has no packets left but was published"
+                ),
+            }
+        }
+    }
+
+    /// A zeroed block mid-file: each chunk either fails or publishes a readable file whose
+    /// packets keep their order. No panic and no hang; how much audio a damaged chunk loses
+    /// is not pinned here.
+    fn check_mid_file_corruption(
+        corrupt: &Path,
+        temporary: &tempfile::TempDir,
+        output_extension: &str,
+    ) {
+        let source_duration =
+            native_duration_probe(corrupt).expect("a mid-file corruption keeps the header");
+        for (chunk_index, start_seconds, duration_seconds) in chunk_windows(source_duration) {
+            let output = temporary
+                .path()
+                .join(format!("zeroed-{chunk_index}.{output_extension}"));
+            if remux_chunk(corrupt, &output, start_seconds, duration_seconds).is_ok() {
+                packets_in_window(&output, 0.0, f64::INFINITY)
+                    .expect("a published damaged chunk is readable");
             }
         }
     }

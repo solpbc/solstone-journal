@@ -187,6 +187,17 @@ timeout = "extended"
 default_full = true
 
 [[legs]]
+id = "media-corpus"
+make_target = "check-rust-media-corpus"
+set = "native"
+areas = ["media", "import"]
+packages = ["solstone-core-import-host"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "extended"
+default_full = true
+
+[[legs]]
 id = "windows-crosscheck"
 make_target = "check-rust-windows"
 set = "platform"
@@ -5521,6 +5532,20 @@ runtime = "none"
 id = "solstone-core-observe-audio::audio_decode_corpus"
 package = "solstone-core-observe-audio"
 target = "audio_decode_corpus"
+set = "native"
+areas = ["observation"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+serial_group = "local-services"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
+id = "solstone-core-observe-audio::allowlist_codec_corpus"
+package = "solstone-core-observe-audio"
+target = "allowlist_codec_corpus"
 set = "native"
 areas = ["observation"]
 platforms = ["linux", "macos"]

@@ -1,0 +1,916 @@
+{
+  "schema": "solstone.media-corpus-manifest.v1",
+  "allowlist_sha256": "d7048ebd32c40a477a0f1d2126fe54298f01835067412214e1a63c717f375d03",
+  "proof_platforms": [
+    "linux",
+    "macos"
+  ],
+  "fixtures": [
+    {
+      "path": "core/fixtures/audio_decode_corpus/render.flac",
+      "bytes": 60119,
+      "sha256": "abb7ab070cac60e3ee7435010d2e53ea628035ea8265a695e72913f247403495",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_FLAC_DECODER",
+        "CONFIG_FLAC_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/render.mp3",
+      "bytes": 17720,
+      "sha256": "3a9d7906d01935a363717f4c2f43001d5b2426fbe966057ddedc97f6c8dcb10f",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MP3FLOAT_DECODER",
+        "CONFIG_MP3_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/render.ogg",
+      "bytes": 20044,
+      "sha256": "7d22bd62277292da615f7f8d805885524dd70be544dd5117b658997450cef8d3",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_OGG_DEMUXER",
+        "CONFIG_VORBIS_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/render.opus",
+      "bytes": 33874,
+      "sha256": "513617e91cb03f3455517b80d2ca6886026ca5da437e67c9622dde84cb69554c",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_OGG_DEMUXER",
+        "CONFIG_OPUS_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/render.wav",
+      "bytes": 181046,
+      "sha256": "e30c5a7805176f612e782349e6a69d2a625a606c49afeb915661e92ee139324c",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_FILE_PROTOCOL",
+        "CONFIG_PCM_S16LE_DECODER",
+        "CONFIG_WAV_DEMUXER",
+        "library=swresample"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/stereo-44100.flac",
+      "bytes": 80661,
+      "sha256": "8c4026781f27a95228800560c6aac82b480dadcd2727b4ff265cb1257cfc4d93",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_FLAC_DECODER",
+        "CONFIG_FLAC_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/stereo-44100.wav",
+      "bytes": 498874,
+      "sha256": "ceb0c1706e7c04028451f53827cd9ef0e440e2c7a56bdf3617872928d5c3833d",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_S16LE_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/stereo-48000.flac",
+      "bytes": 83596,
+      "sha256": "e51a9a2329bcac45eea3c53d555e5c7bce70c58a097b8300984b36634276718f",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_FLAC_DECODER",
+        "CONFIG_FLAC_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/stereo-48000.wav",
+      "bytes": 542982,
+      "sha256": "5d530a29a81f9030dafe68f5b65eaee35cd02a6a9a8609c74c2a96743a006d0a",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_S16LE_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/mono-8000.m4a",
+      "bytes": 4869,
+      "sha256": "81d3c950a2a9c554b3604521ff1367afed261a85be1b614868388876d63243d7",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AAC_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/audio_decode_corpus/mono-11025.m4a",
+      "bytes": 6148,
+      "sha256": "9f649ecbdd227e1ac4f45a63eb4862f247113d0d3204c8b6bc224fc76da54ccb",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AAC_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/audio_decode_corpus.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/long_audio_remux_corpus/long-remux.m4a",
+      "bytes": 1234166,
+      "sha256": "9fa32cc1abf18fd45df3baa262cfde34b19b3af06683fc94533ab96e54be7b03",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AAC_DECODER",
+        "CONFIG_IPOD_MUXER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-import-host native_long_audio_remux_corpus (feature native-remux-corpus)"
+      ]
+    },
+    {
+      "path": "core/fixtures/long_audio_remux_corpus/long-remux.mp3",
+      "bytes": 1210580,
+      "sha256": "ef3d1abba9574662379855f6ca712b3da9e897e5e263da18884c9960ea98c5a8",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MP3FLOAT_DECODER",
+        "CONFIG_MP3_DEMUXER",
+        "CONFIG_MP3_MUXER"
+      ],
+      "consumers": [
+        "solstone-core-import-host native_long_audio_remux_corpus (feature native-remux-corpus)"
+      ]
+    },
+    {
+      "path": "core/fixtures/long_audio_remux_corpus/long-remux.opus",
+      "bytes": 950390,
+      "sha256": "af5ee11e2dbe9e27a5e2e6a0cd93278efb107ca6b2b04f5d5f37e9d7f3ec7029",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_OGG_DEMUXER",
+        "CONFIG_OPUS_DECODER",
+        "CONFIG_OPUS_MUXER"
+      ],
+      "consumers": [
+        "solstone-core-import-host native_long_audio_remux_corpus (feature native-remux-corpus)"
+      ]
+    },
+    {
+      "path": "core/fixtures/long_audio_remux_corpus/long-remux.wav",
+      "bytes": 9680078,
+      "sha256": "344a3af761f706271f6d7b23105caa8758b089773762f36046c96b419636eef7",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_S16LE_DECODER",
+        "CONFIG_WAV_DEMUXER",
+        "CONFIG_WAV_MUXER"
+      ],
+      "consumers": [
+        "solstone-core-import-host native_long_audio_remux_corpus (feature native-remux-corpus)"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/mixed_h264_screen.mov",
+      "bytes": 7456,
+      "sha256": "558df6b8b383f45fed2ce7ddea3fb4ab3df5620aed0d54ec645497ea4f4453d6",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/scene_cuts_h264_screen.mov",
+      "bytes": 19995,
+      "sha256": "155efb5c889b0e0797d1e1d58fe3c829e1afce687f949bc76c50f6fee0b995b1",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/single_frame_h264_screen.mov",
+      "bytes": 2097,
+      "sha256": "f7a04a3435bbfc0788f6cfd4e9d909d0a5b0c6f09055685ba5431f5f5f185918",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/static_h264_screen.mov",
+      "bytes": 3095,
+      "sha256": "865f01910a547ad3dba74de2b3c9d4852fd54c9f5445327bbb3688c722d04fe7",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/stride_floor_h264_screen.mov",
+      "bytes": 4338,
+      "sha256": "4ab71445c63968518f297d02d27008d6ab2d79a3fff0cbda17b2dd0fe7afda00",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/mixed_vp8_screen.webm",
+      "bytes": 11446,
+      "sha256": "49aeb40909ab233feb79cf5a3ad8459d6cca22afc04495e8e219b9f3dfece16e",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/single_frame_vp8_screen.webm",
+      "bytes": 1853,
+      "sha256": "85d2cb165bb29c4ab5ff3cacd50163d553831cba22157b781ace6b2a4e59f25b",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/static_vp8_screen.webm",
+      "bytes": 2804,
+      "sha256": "18107734185ab0a7313e11792e0abe8c66f52d39352a6be9c6e36527da4e55cd",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/stride_floor_vp8_screen.webm",
+      "bytes": 6380,
+      "sha256": "84a420202a0e2d6c24679d975b5613ac1e314fdfea6bb0802475b7bb4dcb65a1",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/truncated_55_screen.webm",
+      "bytes": 4392,
+      "sha256": "00a239a7604216e9502296d5006f6d92b302fe742268a7205d937af44e98ebae",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/truncated_90_screen.webm",
+      "bytes": 7187,
+      "sha256": "1758a1507b3bff363d50596028fd40db5bf0e7726f67aa1d79449e1ee126671a",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/corrupted_mid_screen.webm",
+      "bytes": 7986,
+      "sha256": "48614131062168e5d150f0c10c034d02c138b2be12faafe8d944bc105c98b6a8",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/scene_cuts_vp8_screen.webm",
+      "bytes": 7986,
+      "sha256": "ac4e4534fa83432f3677cb091a748cf31e02760d517250be06297b7958ee3f6f",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP8_DECODER",
+        "library=swscale"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/scene_cuts_vp9_screen.webm",
+      "bytes": 14722,
+      "sha256": "b0d49601122eebb434f4cccb26030d1b788ac4ae87a9a6f365162268f824caa8",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP9_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -i core/fixtures/describe_corpus/scene_cuts_vp8_screen.webm -map 0:v -c:v libvpx-vp9 -lossless 1 -row-mt 0 -threads 1 -g 12 -fflags +bitexact -flags +bitexact -map_metadata -1; every decoded frame is identical to the VP8 source's"
+    },
+    {
+      "path": "core/fixtures/describe_corpus/truncated_55_vp9_screen.webm",
+      "bytes": 8097,
+      "sha256": "4f2b53baa2507dc94f8cd2c03cb291a330a72ccfafcc55591cfe78d1d30e402d",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_VP9_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ],
+      "receipt": "the first 55% of the bytes of scene_cuts_vp9_screen.webm"
+    },
+    {
+      "path": "core/fixtures/describe_corpus/audio_only_screen.mov",
+      "bytes": 1634,
+      "sha256": "73083e5408faa58395b46a839bcaab9bc793259664cd4a0c4cd4e69d56bf21ea",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AAC_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/describe_corpus/not_a_video_screen.webm",
+      "bytes": 1024,
+      "sha256": "b0d002e58931901e0e8ae6f1aa733dde75aec11fad555b46848d2334c17d3288",
+      "role": "negative",
+      "probe": false,
+      "proves": [],
+      "consumers": [
+        "solstone-core-describe tests/native_media_semantics.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/import_video_audio/clip-aac.mp4",
+      "bytes": 5209,
+      "sha256": "ee567938a99b31e89b20eb5461813e9f9f1396f5b58c1e0769c7c634fbc2c608",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AAC_DECODER",
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-import-host tests/audio.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/import_video_audio/clip-opus.webm",
+      "bytes": 11682,
+      "sha256": "5b493216d564211c3603c6ffe661789939b25223535d79f0de430f9e40b2c924",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MATROSKA_DEMUXER",
+        "CONFIG_OPUS_DECODER",
+        "CONFIG_VP8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-import-host tests/audio.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/import_video_audio/clip-pcm.mov",
+      "bytes": 18583,
+      "sha256": "10f99fa5ef2687a728c3bfea1704f344da9beb21be6822f93a0d7b50441e9e47",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_H264_DECODER",
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_S16LE_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-import-host tests/audio.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/keep_voice.3gp",
+      "bytes": 935,
+      "sha256": "e50b64f5510a698e342c2a5b83565b916c3964204113f19f238ae01a2c1865f0",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AMRNB_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-import-host src/bulk_product_tests.rs"
+      ]
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/ac3.mov",
+      "bytes": 8908,
+      "sha256": "ddd8171a497c941c8479f8406b0c091e2c7ec4db17f41de7951335cf13268c01",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AC3_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=48000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a ac3 -b:a 64k ac3.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/adpcm_ima_qt.mov",
+      "bytes": 4919,
+      "sha256": "70fb9cc64ce852a393bda96bfa7e7e781256ef5952ca672cc3584b6ba55fd10e",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_ADPCM_IMA_QT_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a adpcm_ima_qt adpcm_ima_qt.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/adpcm_ima_wav.wav",
+      "bytes": 4156,
+      "sha256": "8b2e7beb7fb0c64226bb3314dd303dd62022241274825aac6b46932fc6f70804",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_ADPCM_IMA_WAV_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a adpcm_ima_wav adpcm_ima_wav.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/adpcm_ms.wav",
+      "bytes": 4186,
+      "sha256": "b8ed61df53f22094afddcf170bcca43b860f067cd56deb22e31a922a92cc1efc",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_ADPCM_MS_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a adpcm_ms adpcm_ms.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/alac.m4a",
+      "bytes": 6780,
+      "sha256": "0e52c2e09325f5f1033c11424e3ca823c6ae609f0d0417c426d09a828337789b",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_ALAC_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a alac alac.m4a"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/amrnb.amr",
+      "bytes": 1638,
+      "sha256": "2b64a3e6c02651b8447e6b241508b306d2ef2e90bf3084637b0f62f5df9f1c0f",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_AMRNB_DECODER",
+        "CONFIG_AMR_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a libopencore_amrnb -b:a 12.2k amrnb.amr"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/eac3.mov",
+      "bytes": 8910,
+      "sha256": "2ff03d9f1a6946a2db28e3922a967fe50d520ac173f5d47deae3419fe41b9f63",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_EAC3_DECODER",
+        "CONFIG_MOV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=48000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a eac3 -b:a 64k eac3.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_alaw.wav",
+      "bytes": 8058,
+      "sha256": "229a183a6aee137262c533a9f2e62d16afe4a19cdd14509c17f6ec4fdceca809",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_ALAW_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_alaw pcm_alaw.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_f32be.mov",
+      "bytes": 32707,
+      "sha256": "9a15669cea25a4052e39b3ed9bbed35fb5c1a48548f1c00f1e53f1f7d3990c3c",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_F32BE_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_f32be pcm_f32be.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_f32le.wav",
+      "bytes": 32058,
+      "sha256": "450839d9df9706656e7fc301fd209d28466b6a1bb6b20e289fa53da8d7c4c1c1",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_F32LE_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_f32le pcm_f32le.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_f64be.mov",
+      "bytes": 64707,
+      "sha256": "edda16a6ca877416495377f923bd98a64fd91422dc416c7b4c3ed990c3f4b947",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_F64BE_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_f64be pcm_f64be.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_f64le.wav",
+      "bytes": 64058,
+      "sha256": "e78ba82a69b52c8d8913017830b30da5be71bc85b806472e4e1b0ffcf339da2a",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_F64LE_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_f64le pcm_f64le.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_mulaw.wav",
+      "bytes": 8058,
+      "sha256": "a721f6bd3bbb05bd744c6ce3afc13c614b111cb8167dd88fd3b5d6f3d896ece4",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_MULAW_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_mulaw pcm_mulaw.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_s16be.mov",
+      "bytes": 16653,
+      "sha256": "027c21ac6153a0a1d4d1a31a07a83c664f637f08bf21db32eb5f0209b80ce712",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_S16BE_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_s16be pcm_s16be.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_s24be.mov",
+      "bytes": 24707,
+      "sha256": "862a5d6b1d5de5faac89a375d22f5b93edc326bb153d420a038f0a4b90929d9f",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_S24BE_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_s24be pcm_s24be.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_s24le.wav",
+      "bytes": 24068,
+      "sha256": "5ba35119a336de9340af25c8f6d4845ced12e17ab4718abd44e634b6639b8ae9",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_S24LE_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_s24le pcm_s24le.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_s32be.mov",
+      "bytes": 32707,
+      "sha256": "fad412a77a3a487d9a4fa127cbc14874164b25bed9045b681afe6c34769423e3",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_S32BE_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_s32be pcm_s32be.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_s32le.wav",
+      "bytes": 32068,
+      "sha256": "708ded6820a98a7734e826d897a0ca59b9afe4b74ad351a114d4ed2ad54555f4",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_S32LE_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_s32le pcm_s32le.wav"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_s8.mov",
+      "bytes": 8653,
+      "sha256": "c8c644cf4d82d9847df51432a0206c7be11ff263a477f534ec04bdb8c970282e",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_MOV_DEMUXER",
+        "CONFIG_PCM_S8_DECODER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_s8 pcm_s8.mov"
+    },
+    {
+      "path": "core/fixtures/allowlist_codec_corpus/pcm_u8.wav",
+      "bytes": 8044,
+      "sha256": "47cf46ff8483ef566907d83392605231efbb0f84358946ea66d64f5a5d15e898",
+      "role": "proof",
+      "probe": true,
+      "proves": [
+        "CONFIG_PCM_U8_DECODER",
+        "CONFIG_WAV_DEMUXER"
+      ],
+      "consumers": [
+        "solstone-core-observe-audio tests/allowlist_codec_corpus.rs"
+      ],
+      "receipt": "ffmpeg n8.0.1-48-g0592be14ff-20260116: ffmpeg -f lavfi -i sine=frequency=440:sample_rate=8000:duration=1 -ac 1 -fflags +bitexact -flags +bitexact -map_metadata -1 -c:a pcm_u8 pcm_u8.wav"
+    }
+  ],
+  "indirect": [
+    {
+      "component": "CONFIG_AAC_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_AC3_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_FLAC_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_H264_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_MPEGAUDIO_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_OPUS_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_VORBIS_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_VP8_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_VP9_PARSER",
+      "reason": "linked for its codec; a demuxer engages it only when it requests parsing, and no fixture isolates it"
+    },
+    {
+      "component": "CONFIG_AAC_ADTSTOASC_BSF",
+      "reason": "dependency closure selected by configure for the MOV-family muxers"
+    },
+    {
+      "component": "CONFIG_VP9_SUPERFRAME_BSF",
+      "reason": "dependency closure selected by configure for the WebM muxer"
+    },
+    {
+      "component": "CONFIG_VP9_SUPERFRAME_SPLIT_BSF",
+      "reason": "dependency closure selected by configure for the VP9 decoder; decoding scene_cuts_vp9_screen.webm passes through it"
+    }
+  ],
+  "unproven": [
+    {
+      "component": "CONFIG_AMRWB_DECODER",
+      "reason": "no AMR-WB encoder on the host that generated this corpus; closable with a freely licensed encoder (libvo-amrwbenc, Apache-2.0); the Google Keep importer accepts raw AMR-WB, recognised by its #!AMR-WB magic bytes"
+    },
+    {
+      "component": "CONFIG_MP3_DECODER",
+      "reason": "never selected: the MP3 codec id resolves to the mp3float decoder"
+    },
+    {
+      "component": "CONFIG_OGG_MUXER",
+      "reason": "used: .ogg audio sources keep their container and a video source's Opus or Vorbis audio is copied into Ogg; no long-form remux case covers it"
+    },
+    {
+      "component": "CONFIG_FLAC_MUXER",
+      "reason": "used: .flac audio sources keep their container and a video source's FLAC audio is copied into FLAC; no long-form remux case covers it"
+    },
+    {
+      "component": "CONFIG_MOV_MUXER",
+      "reason": "linked; reached only when a .mov source has no audio stream, a path that fails before anything is written"
+    },
+    {
+      "component": "CONFIG_MP4_MUXER",
+      "reason": "linked; reached only when a .mp4 source has no audio stream, a path that fails before anything is written"
+    },
+    {
+      "component": "CONFIG_WEBM_MUXER",
+      "reason": "linked; reached only when a .webm source has no audio stream, a path that fails before anything is written"
+    }
+  ],
+  "verification": {
+    "demuxers and decoders": "solstone-core-observe-audio tests/allowlist_codec_corpus.rs opens every fixture with probe true through the product format whitelist and checks each stream's decoder",
+    "muxers": "solstone-core-import-host native_long_audio_remux_corpus remuxes each long source into the container the importer chooses for it",
+    "libraries and protocol": "the consumer tests named on the fixture that claims them"
+  },
+  "bounded_memory": "by construction: the remux copies one packet at a time from demuxer to muxer; the corpus bounds packet size (64 KiB), not buffering",
+  "extension_check": {
+    "result": "no input extension the product admits is one the allowlist cannot demux",
+    "import": "flac, m4a, mov, mp3, mp4, ogg, opus, wav and webm are admitted, and each is demuxed by an enabled demuxer",
+    "audio_archive_folder": "the folder scan collects opus, ogg, flac, wav, mp3, m4a and aac files, but only Ogg Opus members are admitted; every other member, aac included, is rejected as unsupported before FFmpeg opens it",
+    "aiff_caf": "admitted nowhere"
+  },
+  "known_gaps": []
+}

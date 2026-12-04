@@ -5723,6 +5723,7 @@ dependencies = [
 name = "solstone-core-ffmpeg-build-support"
 version = "2.0.99"
 dependencies = [
+ "serde_json",
  "sha2 0.10.9",
 ]
 
@@ -6775,6 +6776,7 @@ version = "2.0.99"
 dependencies = [
  "ffmpeg-next",
  "ffmpeg-sys-next",
+ "serde_json",
  "solstone-core-cli-copy",
  "thiserror 2.0.20",
 ]

@@ -1197,6 +1197,13 @@ fn native_remux_preserves_long_form_audio_packets_without_unbounded_buffers() {
     solstone_core_import_host::audio::native_long_audio_remux_corpus::run();
 }
 
+#[cfg(feature = "native-remux-corpus")]
+#[test]
+fn native_remux_keeps_codec_configuration_and_bounds_damaged_sources() {
+    solstone_core_import_host::audio::native_long_audio_remux_corpus::run_configuration_and_damage(
+    );
+}
+
 // --- Half A: the import row reports its true outcome -------------------------------
 //
 // Before this, a generic audio import wrote no attempt facts, so the web reader fell to

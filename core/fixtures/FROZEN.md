@@ -49,6 +49,12 @@ naming the exact upstream sources and tool versions used to construct it.
   versioned filename, committed before its consumer change lands. Prior versions
   remain intact; never overwrite an existing fixture.
 - `qwen35_admission_oracle.json` is the first fixture in this class.
+- The generated media fixtures are in this class: every file under
+  `allowlist_codec_corpus/`, plus `describe_corpus/scene_cuts_vp9_screen.webm`
+  and `describe_corpus/truncated_55_vp9_screen.webm`. A media file cannot embed
+  its receipt, so each one's receipt is its row in `media_corpus_manifest.json`,
+  which pins it by digest. The rest of `describe_corpus/` and
+  `audio_decode_corpus/` stay frozen regression pins.
 
 ### Hybrid product-wire/provider observations
 
