@@ -79,6 +79,7 @@ pub struct PlannedFile {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlannedImage {
     pub file_name: String,
+    pub title: String,
     pub bytes: Vec<u8>,
     pub owner_timestamp: String,
 }
@@ -226,6 +227,8 @@ enum Step {
     Unchanged {
         index: usize,
         memory: Timestamp,
+        photo_base_title: String,
+        image_slot_count: usize,
         images: Vec<HeldImage>,
         audio: Vec<HeldAudio>,
     },
@@ -236,6 +239,8 @@ enum Step {
         content_hash: String,
         memory: Timestamp,
         title: String,
+        photo_base_title: String,
+        image_slot_count: usize,
         asset_ids: Vec<String>,
         images: Vec<HeldImage>,
         audio: Vec<HeldAudio>,
@@ -244,6 +249,8 @@ enum Step {
         index: usize,
         memory: Timestamp,
         title: String,
+        photo_base_title: String,
+        image_slot_count: usize,
         body: Document,
         images: Vec<HeldImage>,
         audio: Vec<HeldAudio>,
@@ -291,6 +298,20 @@ fn decide(
         }
         let date_str = format_iso_date(local_day);
         let title = heading_title(&entry.title);
+        let photo_base_title = entry
+            .explicit_title
+            .as_deref()
+            .and_then(crate::journal_photo_title::clean_explicit_title)
+            .or_else(|| {
+                crate::journal_photo_title::extract_prose_title(&entry.body_markdown, false)
+            })
+            .unwrap_or_else(|| {
+                crate::journal_photo_title::untitled_photo_title(
+                    crate::journal_photo_title::apple_journal_source_key(),
+                    &date_str,
+                )
+            });
+        let image_slot_count = entry.image_slot_count;
         let rendered = normalize(&entry.rendered);
 
         let matched_index = find_matching_entry(
@@ -314,6 +335,8 @@ fn decide(
                 steps.push(Step::Unchanged {
                     index,
                     memory,
+                    photo_base_title,
+                    image_slot_count,
                     images: entry.images,
                     audio: entry.audio,
                 });
@@ -325,6 +348,8 @@ fn decide(
                 steps.push(Step::Unchanged {
                     index,
                     memory,
+                    photo_base_title,
+                    image_slot_count,
                     images: entry.images,
                     audio: entry.audio,
                 });
@@ -337,6 +362,8 @@ fn decide(
                 content_hash: entry.content_hash,
                 memory,
                 title,
+                photo_base_title,
+                image_slot_count,
                 asset_ids: entry.asset_ids,
                 images: entry.images,
                 audio: entry.audio,
@@ -364,6 +391,8 @@ fn decide(
                 index,
                 memory,
                 title,
+                photo_base_title,
+                image_slot_count,
                 body: entry.rendered_doc,
                 images: entry.images,
                 audio: entry.audio,
@@ -412,6 +441,8 @@ fn decide(
             Step::Unchanged {
                 index,
                 memory,
+                photo_base_title,
+                image_slot_count,
                 images: entry_images,
                 audio: entry_audio,
             } => {
@@ -419,6 +450,8 @@ fn decide(
                     &mut working[index],
                     memory,
                     zone,
+                    &photo_base_title,
+                    image_slot_count,
                     entry_images,
                     entry_audio,
                     &mut images,
@@ -432,6 +465,8 @@ fn decide(
                 content_hash,
                 memory,
                 title,
+                photo_base_title,
+                image_slot_count,
                 asset_ids,
                 images: entry_images,
                 audio: entry_audio,
@@ -447,6 +482,8 @@ fn decide(
                     &mut working[index],
                     memory,
                     zone,
+                    &photo_base_title,
+                    image_slot_count,
                     entry_images,
                     entry_audio,
                     &mut images,
@@ -469,6 +506,8 @@ fn decide(
                 index,
                 memory,
                 title,
+                photo_base_title,
+                image_slot_count,
                 body,
                 images: entry_images,
                 audio: entry_audio,
@@ -479,6 +518,8 @@ fn decide(
                     &mut working[index],
                     memory,
                     zone,
+                    &photo_base_title,
+                    image_slot_count,
                     entry_images,
                     entry_audio,
                     &mut images,
@@ -556,10 +597,13 @@ fn decide(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn collect_new_media(
     stored: &mut StoredEntry,
     entry_memory: Timestamp,
     zone: &TimeZone,
+    photo_base_title: &str,
+    image_slot_count: usize,
     entry_images: Vec<HeldImage>,
     entry_audio: Vec<HeldAudio>,
     out_images: &mut Vec<PlannedImage>,
@@ -575,8 +619,14 @@ fn collect_new_media(
             .to_zoned_datetime(zone.clone())
             .strftime("%Y%m%d_%H%M%S")
             .to_string();
+        let title = if image_slot_count > 1 {
+            crate::journal_photo_title::numbered_photo_title(photo_base_title, image.entry_index)
+        } else {
+            photo_base_title.to_owned()
+        };
         out_images.push(PlannedImage {
             file_name: image.file_name,
+            title,
             bytes: image.bytes,
             owner_timestamp,
         });

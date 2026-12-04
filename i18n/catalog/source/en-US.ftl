@@ -22626,6 +22626,10 @@ journal.window.stored.image.description.header = > [image description — model-
 
 journal.window.stored.image.description.unavailable = > unavailable — { $reason }
 
+journal.window.stored.image.entry.untitled = { $source } · { $date }
+
+journal.window.stored.image.entry.numbered = { $title } (photo { $index })
+
 journal.window.stored.event.all.day.single = **{ $date }** (all day)
 
 journal.window.stored.event.all.day.multi = { $quantity ->

@@ -1,0 +1,25 @@
+{
+  "description": "Fallback title for a photo imported from an untitled, textless journal entry.",
+  "context": "Line 1 heading of image_transcript.md and inline photo link label when an imported Apple Journal or Day One entry has no title or body text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4b7b76e5636ebef18f8089f8d06f3ccf3f567e9edc0735bb7606d2a102b9728c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

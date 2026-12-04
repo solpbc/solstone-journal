@@ -1,0 +1,25 @@
+{
+  "description": "Numbered photo title when an imported journal entry contains more than one photo.",
+  "context": "Line 1 heading of image_transcript.md and inline photo link label when an imported Apple Journal or Day One entry includes multiple photos sharing the same base title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "index",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "99dbe9f77f1e8dd418d5739b08f54c8d5a063bddf0456f0a5345f5431a7cc5d0",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
