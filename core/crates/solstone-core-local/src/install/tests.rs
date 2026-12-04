@@ -5,7 +5,6 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 #[cfg(unix)]
@@ -28,14 +27,11 @@ use crate::test_support::lock_released;
 const PARAKEET_TEST_KEY: &str = "x86_64-unknown-linux-gnu";
 
 fn temp(name: &str) -> PathBuf {
-    static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
-    let sequence = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-    let path = std::env::temp_dir().join(format!(
-        "solstone-local-{name}-{}-{sequence}",
-        std::process::id()
-    ));
-    fs::create_dir_all(&path).unwrap();
-    path
+    tempfile::Builder::new()
+        .prefix(&format!("solstone-local-{name}-"))
+        .tempdir()
+        .expect("create a fresh installer test directory")
+        .keep()
 }
 
 fn path_value(value: &Value) -> PathBuf {
