@@ -300,6 +300,10 @@ echo === cargo test --locked (ingest resolve: the write path paired apps upload 
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-ingest-resolve --lib || exit /b 1
 echo === cargo test --locked (import preview never inherits parent admission) ===
 call :run_exact_library solstone-core-import-web preview::tests::a_preview_child_does_not_receive_its_parents_launch_admission full-tests || exit /b 1
+echo === cargo test --locked (reviewed blog publication and original retention) ===
+call :run_exact_library solstone-core-import-host registry::old_blogs_run_tests::old_blogs_mixed_and_standalone_share_one_history_and_keep_separate_streams full-tests || exit /b 1
+call :run_exact_library solstone-core-import-host registry::old_blogs_run_tests::old_blogs_repeat_can_keep_the_export_once_at_zero_thoughts full-tests || exit /b 1
+call :run_exact_library solstone-core-import-host registry::old_blogs_run_tests::old_blogs_trashing_a_later_reply_preserves_the_original_post full-tests || exit /b 1
 echo === cargo test --locked (PDF import worker: signed-package resolution and argv) ===
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --lib document::windows_worker || exit /b 1
 echo === cargo test --locked (imported files keep their source time: documents and images) ===
