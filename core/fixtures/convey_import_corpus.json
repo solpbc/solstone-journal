@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "8e8f3d84379f8c8f7bf71f1fd5a088307729bb7a090d32e029eff0c026fd0d1f",
+        "body_sha256": "93933e0a5533114905dcd524fe4fff0a13d09db68b5c02147ac7298ca54b1a2f",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1532,7 +1532,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "8e8f3d84379f8c8f7bf71f1fd5a088307729bb7a090d32e029eff0c026fd0d1f",
+        "body_sha256": "93933e0a5533114905dcd524fe4fff0a13d09db68b5c02147ac7298ca54b1a2f",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
