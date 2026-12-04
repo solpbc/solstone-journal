@@ -239,9 +239,14 @@ mod tests {
             zip.finish().unwrap();
         };
         archive("encoder.npy");
+        let archive_len = std::fs::metadata(dir.join("audio.npz")).unwrap().len();
         let before = SpeechInputs::segment(root.path(), &dir);
         assert!(!before.legacy_risk());
         archive("retired.npy");
+        assert_eq!(
+            std::fs::metadata(dir.join("audio.npz")).unwrap().len(),
+            archive_len
+        );
         let after = SpeechInputs::segment(root.path(), &dir);
         assert!(after.legacy_risk());
         assert_ne!(before.version(), after.version());

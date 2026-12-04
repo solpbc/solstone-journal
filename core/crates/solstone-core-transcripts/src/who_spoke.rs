@@ -224,6 +224,8 @@ pub(super) fn derivation_version(
     paths.sort();
     audio_stems.sort();
     let mut local = Sha256::new();
+    #[cfg(windows)]
+    let mut native_versions = Some(Vec::new());
     let mut sources = Vec::new();
     for path in paths {
         let meta = match std::fs::symlink_metadata(&path) {
@@ -252,15 +254,13 @@ pub(super) fn derivation_version(
                 local.update(v.to_le_bytes());
             }
         }
-        #[cfg(not(unix))]
-        {
-            for time in [meta.modified(), meta.created()] {
-                let nanos = time
-                    .ok()
-                    .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
-                    .map(|elapsed| elapsed.as_nanos())
-                    .unwrap_or_default();
-                local.update(nanos.to_le_bytes());
+        #[cfg(windows)]
+        if let Some(versions) = &mut native_versions {
+            if let Some(version) = solstone_core_journal_io::media::cacheable_file_version(&path) {
+                local.update(serde_json::to_vec(&version).map_err(|_| ())?);
+                versions.push((path.clone(), version));
+            } else {
+                native_versions = None;
             }
         }
         sources.push((path, name));
@@ -275,11 +275,17 @@ pub(super) fn derivation_version(
     type Cache = HashMap<std::path::PathBuf, ([u8; 32], bool, Option<(String, bool)>)>;
     static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
     let signature: [u8; 32] = local.finalize().into();
-    if let Some(result) = CACHE.lock().ok().and_then(|c| {
-        c.get(dir)
-            .filter(|(key, assessed, _)| *key == signature && (*assessed || !assess_risk))
-            .map(|(_, _, result)| result.clone())
-    }) {
+    #[cfg(windows)]
+    let reusable = native_versions.is_some();
+    #[cfg(unix)]
+    let reusable = true;
+    if reusable
+        && let Some(result) = CACHE.lock().ok().and_then(|c| {
+            c.get(dir)
+                .filter(|(key, assessed, _)| *key == signature && (*assessed || !assess_risk))
+                .map(|(_, _, result)| result.clone())
+        })
+    {
         return Ok(result);
     }
 
@@ -387,7 +393,13 @@ pub(super) fn derivation_version(
         }
     }
     let result = seen.then(|| (format!("{:x}", hash.finalize()), risk));
-    if let Ok(mut cache) = CACHE.lock() {
+    #[cfg(windows)]
+    let reusable = native_versions.is_some_and(|versions| {
+        versions.into_iter().all(|(path, version)| {
+            solstone_core_journal_io::media::cacheable_file_version(&path) == Some(version)
+        })
+    });
+    if reusable && let Ok(mut cache) = CACHE.lock() {
         if cache.len() >= 2048 {
             cache.clear();
         }
@@ -461,7 +473,6 @@ fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
     use sha2::{Digest, Sha256};
     use std::collections::HashMap;
     use std::sync::{LazyLock, Mutex};
-    use std::time::SystemTime;
     if expected.len() != 64 || source.is_empty() || source.contains(['/', '\\']) {
         return false;
     }
@@ -473,27 +484,26 @@ fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
         return false;
     }
     #[cfg(unix)]
-    let identity = {
+    type Stamp = (u64, u64, i64, i64, u64);
+    #[cfg(windows)]
+    type Stamp = solstone_core_journal_io::media::FileReadVersion;
+    #[cfg(unix)]
+    let stamp = {
         use std::os::unix::fs::MetadataExt;
-        (meta.dev(), meta.ino(), meta.ctime(), meta.ctime_nsec())
+        Some((
+            meta.dev(),
+            meta.ino(),
+            meta.ctime(),
+            meta.ctime_nsec(),
+            meta.len(),
+        ))
     };
-    #[cfg(not(unix))]
-    let identity = (0, 0, 0, 0);
-    type Stamp = (
-        u64,
-        Option<SystemTime>,
-        Option<SystemTime>,
-        (u64, u64, i64, i64),
-    );
+    #[cfg(windows)]
+    let stamp = solstone_core_journal_io::media::cacheable_file_version(&path);
     type Cache = HashMap<PathBuf, (Stamp, String)>;
     static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
-    let stamp = (
-        meta.len(),
-        meta.modified().ok(),
-        meta.created().ok(),
-        identity,
-    );
-    if let Ok(cache) = CACHE.lock()
+    if let Some(stamp) = stamp
+        && let Ok(cache) = CACHE.lock()
         && let Some((prior, digest)) = cache.get(&path)
         && *prior == stamp
     {
@@ -505,7 +515,13 @@ fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
     };
     let digest = format!("{:x}", Sha256::digest(&bytes));
     let matches = digest == expected;
-    if let Ok(mut cache) = CACHE.lock() {
+    #[cfg(windows)]
+    let stamp = stamp.filter(|before| {
+        Some(*before) == solstone_core_journal_io::media::cacheable_file_version(&path)
+    });
+    if let Some(stamp) = stamp
+        && let Ok(mut cache) = CACHE.lock()
+    {
         if cache.len() >= 2048 {
             cache.clear();
         }
@@ -1017,8 +1033,10 @@ mod tests {
         };
         let rows = || load_who_spoke(&dir, Some("audio"), None).rows;
         assert_eq!(rows().iter().filter(|r| named(r)).count(), 3);
-        let mut changed = bytes.clone();
-        changed.extend_from_slice(b"\n");
+        let text = std::str::from_utf8(&bytes).unwrap();
+        let changed = text.replace("Let us begin", "Let us pause");
+        assert_eq!(changed.len(), bytes.len());
+        assert_ne!(changed.as_bytes(), bytes);
         fs::write(&audio, changed).unwrap();
         assert_eq!(rows().len(), 3);
         assert!(!rows().iter().any(named));

@@ -180,27 +180,25 @@ pub(crate) fn plan_backfill_with_legacy_limit(
                     (
                         classify_speaker_labels_payload(&payload),
                         automatic,
-                        automatic
-                            && maintenance_day.is_some()
-                            && match payload.get("attribution_policy") {
-                                None => true,
+                        if automatic && can_refresh {
+                            match payload.get("attribution_policy") {
+                                None => Some(Refresh::Ready),
                                 Some(version) if version.as_u64() == Some(2) => {
-                                    transcript_changed_since_labels(
-                                        &segment.path,
-                                        &labels_path,
-                                        &payload,
-                                    )
+                                    transcript_refresh(&segment.path, &labels_path, &payload)
                                 }
-                                _ => false,
-                            },
+                                _ => None,
+                            }
+                        } else {
+                            None
+                        },
                     )
                 }
-                Err(_) => (SpeakerLabelsClass::Gap, false, false),
+                Err(_) => (SpeakerLabelsClass::Gap, false, None),
             },
             Err(e) if e.kind() == std::io::ErrorKind::NotFound && !labels_path.is_symlink() => {
-                (SpeakerLabelsClass::Absent, false, false)
+                (SpeakerLabelsClass::Absent, false, None)
             }
-            Err(_) => (SpeakerLabelsClass::Gap, false, false),
+            Err(_) => (SpeakerLabelsClass::Gap, false, None),
         };
         if crate::retired_model::recording_from_retired_model(&segment.path) {
             match class {
@@ -244,13 +242,16 @@ pub(crate) fn plan_backfill_with_legacy_limit(
                         stream: segment.stream,
                         segment_key: segment.name,
                     });
-                } else if can_refresh && needs_refresh {
-                    legacy.push(BackfillSegmentKey {
-                        day: segment.day,
-                        stream_layout: segment.layout,
-                        stream: segment.stream,
-                        segment_key: segment.name,
-                    });
+                } else if let Some(refresh) = needs_refresh {
+                    legacy.push((
+                        BackfillSegmentKey {
+                            day: segment.day,
+                            stream_layout: segment.layout,
+                            stream: segment.stream,
+                            segment_key: segment.name,
+                        },
+                        refresh,
+                    ));
                 } else {
                     protected_skipped += 1;
                 }
@@ -264,7 +265,13 @@ pub(crate) fn plan_backfill_with_legacy_limit(
         let offset = (day.wrapping_mul(LEGACY_PER_PASS as u64) % legacy.len() as u64) as usize;
         legacy.rotate_left(offset);
         protected_skipped += legacy.len().saturating_sub(LEGACY_PER_PASS);
-        to_process.extend(legacy.into_iter().take(LEGACY_PER_PASS));
+        for (segment, refresh) in legacy.into_iter().take(LEGACY_PER_PASS) {
+            if refresh.required() {
+                to_process.push(segment);
+            } else {
+                protected_skipped += 1;
+            }
+        }
     }
     if let Some(path) = first_gap {
         log::warn!(
@@ -284,31 +291,79 @@ pub(crate) fn plan_backfill_with_legacy_limit(
     })
 }
 
-// Only a scheduling hint. Readers independently compare the content digest.
-// This scan already read each small labels file and never hashes a transcript.
-fn transcript_changed_since_labels(segment: &Path, labels: &Path, payload: &Value) -> bool {
-    let Some(source) = payload.get("source").and_then(Value::as_str) else {
-        return false;
-    };
+enum Refresh {
+    Ready,
+    VerifyTranscript {
+        segment: PathBuf,
+        source: String,
+        sha256: String,
+    },
+}
+impl Refresh {
+    fn required(self) -> bool {
+        match self {
+            Self::Ready => true,
+            Self::VerifyTranscript {
+                segment,
+                source,
+                sha256,
+            } => !solstone_core_transcripts::label_source_matches(
+                &serde_json::json!({"source":source,"source_sha256":sha256}),
+                Some(&source),
+                &segment,
+            ),
+        }
+    }
+}
+
+// Only a scheduling hint. Readers verify their own content binding. Defer exact
+// comparisons until the rotating eight-segment budget has been applied.
+fn transcript_refresh(segment: &Path, labels: &Path, payload: &Value) -> Option<Refresh> {
+    let source = payload.get("source")?.as_str()?;
     if Path::new(source).file_name().and_then(|s| s.to_str()) != Some(source) {
-        return false;
+        return None;
     }
     let raw = segment.join(format!("{source}.jsonl"));
-    let bound = payload
-        .get("source_sha256")
-        .and_then(Value::as_str)
-        .is_some();
-    match std::fs::symlink_metadata(raw) {
+    let digest = payload.get("source_sha256").and_then(Value::as_str);
+    match std::fs::symlink_metadata(&raw) {
         Ok(meta) if meta.is_file() => {
-            !bound
-                || meta
-                    .modified()
+            if digest.is_none() {
+                return Some(Refresh::Ready);
+            }
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::MetadataExt;
+                let version = solstone_core_journal_io::media::cacheable_file_version(&raw);
+                let saved = std::fs::metadata(labels).ok().map(|m| m.last_write_time());
+                if version
+                    .zip(saved)
+                    .is_some_and(|(v, t)| v.last_change_ticks() < t)
+                {
+                    return None;
+                }
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::MetadataExt;
+                let latest =
+                    (meta.ctime(), meta.ctime_nsec()).max((meta.mtime(), meta.mtime_nsec()));
+                if std::fs::metadata(labels)
                     .ok()
-                    .zip(std::fs::metadata(labels).and_then(|m| m.modified()).ok())
-                    .is_some_and(|(source, saved)| source > saved)
+                    .is_some_and(|saved| latest < (saved.mtime(), saved.mtime_nsec()))
+                {
+                    return None;
+                }
+            }
+            Some(Refresh::VerifyTranscript {
+                segment: segment.to_owned(),
+                source: source.to_owned(),
+                sha256: digest?.to_owned(),
+            })
         }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => bound,
-        _ => false,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound && digest.is_some() => {
+            Some(Refresh::Ready)
+        }
+        _ => None,
     }
 }
 
@@ -967,6 +1022,30 @@ mod tests {
             classify_speaker_labels_file(&stub_path),
             SpeakerLabelsClass::Stub
         );
+    }
+
+    #[test]
+    fn same_tick_bound_transcript_is_refreshed_only_when_its_content_changed() {
+        let root = Temp::new();
+        let segment = root.path();
+        let labels = segment.join("sidecar.json");
+        let source = segment.join("audio.jsonl");
+        let original = b"first line";
+        let corrected = b"other line";
+        let payload = serde_json::json!({"source":"audio","source_sha256":
+            solstone_core_speaker_id::labels::compute_bytes_sha256(original)});
+        fs::write(&labels, payload.to_string()).unwrap();
+        fs::write(&source, original).unwrap();
+        let tick = filetime::FileTime::from_last_modification_time(&fs::metadata(&labels).unwrap());
+        filetime::set_file_mtime(&source, tick).unwrap();
+        assert!(!transcript_refresh(segment, &labels, &payload).is_some_and(Refresh::required));
+        fs::write(&source, corrected).unwrap();
+        filetime::set_file_mtime(&source, tick).unwrap();
+        assert_eq!(
+            fs::metadata(&source).unwrap().modified().unwrap(),
+            fs::metadata(&labels).unwrap().modified().unwrap()
+        );
+        assert!(transcript_refresh(segment, &labels, &payload).is_some_and(Refresh::required));
     }
 
     #[test]
