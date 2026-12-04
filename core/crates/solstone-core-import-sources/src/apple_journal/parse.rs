@@ -77,6 +77,7 @@ pub struct HeldImage {
     pub sha256: String,
     pub bytes: Vec<u8>,
     pub recorded_at: Option<Timestamp>,
+    pub entry_index: usize,
 }
 
 /// An embedded audio recording carried alongside a journal entry.
@@ -93,6 +94,8 @@ pub struct HeldAudio {
 pub struct ParsedEntry {
     pub entry_file: String,
     pub title: String,
+    pub explicit_title: Option<String>,
+    pub body_markdown: String,
     pub entry_date: Option<Date>,
     pub memory_time: Option<Timestamp>,
     pub rendered: String,
@@ -100,6 +103,7 @@ pub struct ParsedEntry {
     pub content_hash: String,
     pub asset_ids: Vec<String>,
     pub images: Vec<HeldImage>,
+    pub image_slot_count: usize,
     pub audio: Vec<HeldAudio>,
     pub heic_skipped: u64,
 }
@@ -384,6 +388,7 @@ pub fn read_export_with_options(
         let mut audio = Vec::new();
         let mut seen_image_hashes = HashSet::new();
         let mut seen_audio_hashes = HashSet::new();
+        let mut image_slot_count = 0_usize;
         let mut entry_heic_skipped = 0_u64;
 
         // First collect sidecar timestamps for all referenced resources so entry date/time
@@ -443,16 +448,19 @@ pub fn read_export_with_options(
                     LoadedImage::Ready { file_name, bytes } => {
                         let sha256 = hex_sha256(&bytes);
                         if seen_image_hashes.insert(sha256.clone()) {
+                            image_slot_count += 1;
                             total_media_refs += 1;
                             images.push(HeldImage {
                                 file_name,
                                 sha256,
                                 bytes,
                                 recorded_at,
+                                entry_index: image_slot_count,
                             });
                         }
                     }
                     LoadedImage::HeicSkipped => {
+                        image_slot_count += 1;
                         entry_heic_skipped += 1;
                         total_heic_skipped += 1;
                     }
@@ -498,6 +506,11 @@ pub fn read_export_with_options(
             index_meta.and_then(|meta| meta.title.as_deref()),
             &file_name,
         );
+        let explicit_title = resolve_explicit_title(
+            extracted.title.as_deref(),
+            index_meta.and_then(|meta| meta.title.as_deref()),
+            &file_name,
+        );
 
         let rendered = compose_entry_markdown(
             &extracted,
@@ -512,6 +525,8 @@ pub fn read_export_with_options(
         parsed_entries.push(ParsedEntry {
             entry_file: file_name,
             title,
+            explicit_title,
+            body_markdown: extracted.body_markdown,
             entry_date,
             memory_time,
             rendered,
@@ -519,6 +534,7 @@ pub fn read_export_with_options(
             content_hash,
             asset_ids: asset_ids.into_iter().collect(),
             images,
+            image_slot_count,
             audio,
             heic_skipped: entry_heic_skipped,
         });
@@ -1111,6 +1127,66 @@ fn resolve_title(dom_title: Option<&str>, index_title: Option<&str>, entry_file:
     } else {
         cleaned
     }
+}
+
+/// Resolve an entry's explicit title for photo titling, returning `None` when
+/// the entry is untitled (including bare date filenames, same-day collision
+/// suffixes like `(1)`, or generic placeholders).
+fn resolve_explicit_title(
+    dom_title: Option<&str>,
+    index_title: Option<&str>,
+    entry_file: &str,
+) -> Option<String> {
+    if let Some(title) = dom_title.and_then(crate::journal_photo_title::clean_explicit_title) {
+        return Some(title);
+    }
+    if let Some(title) = index_title.and_then(crate::journal_photo_title::clean_explicit_title) {
+        return Some(title);
+    }
+    let stem = strip_html_extension(entry_file);
+    let after_date = if let (Some(date_prefix), Some(sep), Some(rest)) =
+        (stem.get(..10), stem.get(10..11), stem.get(11..))
+        && parse_iso_date(date_prefix).is_some()
+        && matches!(sep, "_" | " ")
+        && !rest.is_empty()
+    {
+        rest
+    } else if parse_iso_date(stem).is_some() {
+        ""
+    } else {
+        stem
+    };
+    let cleaned = after_date
+        .replace('_', " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    if cleaned.is_empty()
+        || is_untitled_collision_suffix(&cleaned)
+        || cleaned.eq_ignore_ascii_case("Journal Entry")
+        || cleaned.eq_ignore_ascii_case("Untitled")
+    {
+        None
+    } else {
+        Some(cleaned)
+    }
+}
+
+fn strip_html_extension(name: &str) -> &str {
+    if let Some((stem, ext)) = name.rsplit_once('.')
+        && (ext.eq_ignore_ascii_case("html") || ext.eq_ignore_ascii_case("htm"))
+    {
+        stem
+    } else {
+        name
+    }
+}
+
+fn is_untitled_collision_suffix(value: &str) -> bool {
+    value
+        .strip_prefix('(')
+        .and_then(|s| s.strip_suffix(')'))
+        .is_some_and(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
 }
 
 fn compose_entry_markdown(

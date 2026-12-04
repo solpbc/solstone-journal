@@ -234,6 +234,7 @@ fn unzipped_folder_with_converted_jpeg_and_media_only_upgrade_on_reimport() {
         "newly converted JPEG must come in on upgrade"
     );
     assert_eq!(second.images[0].file_name, "EC8BD3FA.jpg");
+    assert_eq!(second.images[0].title, "Solstone Export Probe");
     assert_eq!(second.images[0].owner_timestamp, "20261201_214916");
     assert_eq!(second.heic_skipped, 0);
     assert!(second.finish_display.is_some());
@@ -459,4 +460,58 @@ fn non_ascii_filenames_literal_lt_script_href_and_same_day_photo_entries_hold() 
         "all 4 entries (including Spanish, French, Korean, and flashback) must land on 20261201: {:?}",
         planned.files.iter().map(|f| &f.day).collect::<Vec<_>>()
     );
+}
+
+#[test]
+fn multi_photo_heic_upgrade_preserves_stable_slot_numbering_across_runs() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let journal = tmp.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+
+    let folder = tmp.path().join("AppleJournalEntries");
+    fs::create_dir_all(folder.join("Entries")).unwrap();
+    fs::create_dir_all(folder.join("Resources")).unwrap();
+
+    let html = r#"<!DOCTYPE html>
+<html><body>
+<div class="pageContainer">
+  <div class="pageHeader">Tuesday, December 1, 2026</div>
+  <div class="title">Trail Ridge</div>
+  <div class="assetGrid">
+    <div id="IMG-1" class="gridItem assetType_photo"><img src="../Resources/SLOT-1.png" /></div>
+    <div id="IMG-2" class="gridItem assetType_photo"><img src="../Resources/SLOT-2.heic" /></div>
+  </div>
+</div>
+</body></html>"#;
+    fs::write(folder.join("Entries/2026-12-01_Trail_Ridge.html"), html).unwrap();
+    fs::write(folder.join("Resources/SLOT-1.png"), tiny_png()).unwrap();
+    fs::write(folder.join("Resources/SLOT-2.heic"), fake_heic_bytes()).unwrap();
+
+    let utc = TimeZone::UTC;
+    let today = Date::new(2026, 12, 2).unwrap();
+
+    // Run 1: slot 1 PNG is ready, slot 2 HEIC is skipped -> slot 1 still gets "(photo 1)".
+    let first = plan(&journal, &folder, &utc, today).expect("first plan");
+    assert_eq!(first.heic_skipped, 1);
+    assert_eq!(first.images.len(), 1);
+    assert_eq!(first.images[0].title, "Trail Ridge (photo 1)");
+
+    let seg_dir = journal
+        .join("chronicle")
+        .join(&first.files[0].day)
+        .join(STREAM)
+        .join(&first.files[0].segment);
+    fs::create_dir_all(&seg_dir).unwrap();
+    fs::write(seg_dir.join("note_transcript.md"), &first.files[0].contents).unwrap();
+    commit(&journal, &first.updates).expect("commit first");
+
+    // Run 2: converted JPEG for slot 2 arrives -> slot 1 skipped, slot 2 gets "(photo 2)".
+    fs::remove_file(folder.join("Resources/SLOT-2.heic")).unwrap();
+    fs::write(folder.join("Resources/SLOT-2.jpg"), tiny_jpeg()).unwrap();
+
+    let second = plan(&journal, &folder, &utc, today).expect("second plan");
+    assert_eq!(second.heic_skipped, 0);
+    assert_eq!(second.images.len(), 1);
+    assert_eq!(second.images[0].file_name, "SLOT-2.jpg");
+    assert_eq!(second.images[0].title, "Trail Ridge (photo 2)");
 }

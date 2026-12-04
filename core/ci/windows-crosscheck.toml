@@ -72,8 +72,16 @@ target = "x86_64-pc-windows-msvc"
 # cfg(windows) TPM and DPAPI path over windows-sys; because it depends on ring,
 # the Linux cross-check leaves it to native Windows CI with ring's other
 # dependents.
-workspace_packages = 150
-library_packages = 143
+# Re-derived on 2026-12-03 with the same metadata join: solstone-core-https
+# adds one member and one library (150/143 -> 151/144). It is plain
+# cross-platform Rust over rustls and ureq with no cfg(target_os) gate; it
+# selects rustls's aws-lc-rs provider, so the Linux cross-check leaves it to
+# native Windows CI with aws-lc-sys's other dependents. Adding aws-lc-sys as an
+# exclusion root also moves solstone-core-origin, solstone-core-sol-client and
+# solstone-core-sol-client-cli, which reach it only through solstone-core-https,
+# from the Linux cross-check to native Windows CI (lib 61/82 -> 58/86 pass/excluded).
+workspace_packages = 151
+library_packages = 144
 
 [[exclusions]]
 package = "ring"
@@ -95,3 +103,10 @@ version = "9.0.0"
 class = "native-msvc-build-oracle"
 reason = "The vendored FFmpeg build requires a Windows-native toolchain and sysroot; the Linux cross-check cannot act as that oracle."
 expected_stderr = ["failed to run custom build command for `ffmpeg-sys-next v9.0.0", "Detected cross compilation but sysroot not provided"]
+
+[[exclusions]]
+package = "aws-lc-sys"
+version = "0.47.0"
+class = "native-msvc-build-oracle"
+reason = "The AWS-LC C build requires the MSVC compiler for this target; a Linux cross-check host only has a GNU compiler, so native Windows CI must compile this C root."
+expected_stderr = ["failed to run custom build command for `aws-lc-sys v0.47.0`", "GNU compiler is not supported for this target"]

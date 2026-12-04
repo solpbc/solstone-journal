@@ -33,6 +33,7 @@ mod ics_calendar;
 pub mod ics_notes;
 mod ics_recur;
 pub mod image;
+pub mod journal_photo_title;
 mod nofollow_open;
 pub mod oura;
 pub mod oura_run;

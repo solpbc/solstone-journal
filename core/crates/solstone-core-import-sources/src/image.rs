@@ -2503,12 +2503,21 @@ pub fn retry_photo_observation_checked(
                 PhotoObservationState::Ready | PhotoObservationState::AnalysisUnavailable
             );
         if should_write_transcript {
-            let title = obs
-                .source
-                .original_filename
-                .as_deref()
-                .and_then(|name| Path::new(name).file_stem().and_then(|s| s.to_str()))
-                .unwrap_or("photo");
+            let existing_title = fs::read_to_string(&transcript_path).ok().and_then(|raw| {
+                raw.lines()
+                    .next()
+                    .and_then(|line| line.strip_prefix("# "))
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(ToOwned::to_owned)
+            });
+            let title = existing_title.as_deref().unwrap_or_else(|| {
+                obs.source
+                    .original_filename
+                    .as_deref()
+                    .and_then(|name| Path::new(name).file_stem().and_then(|s| s.to_str()))
+                    .unwrap_or("photo")
+            });
             let transcript_date = if day.len() == 8 {
                 format!("{}-{}-{}", &day[0..4], &day[4..6], &day[6..8])
             } else {
@@ -6038,5 +6047,205 @@ mod tests {
         assert_eq!(fs::read(&tx7).unwrap(), tx7_before);
         assert_eq!(fs::read(&obs7_path).unwrap(), obs7_before);
         assert!(!marker_for(&obs7.source.day).exists());
+    }
+
+    #[test]
+    fn retry_photo_observation_preserves_existing_heading_and_falls_back_when_absent() {
+        struct NoopFaceDetector;
+        impl crate::photo_faces::PhotoFaceDetector for NoopFaceDetector {
+            fn detect_photo(
+                &self,
+                _image_path: &Path,
+                _journal: Option<&Path>,
+                _with_crops: bool,
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, String> {
+                Err("face model unavailable".into())
+            }
+        }
+        let transient_refusal = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::AttestationStale,
+                reason_code: None,
+                retryable: true,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "temporary refusal".to_owned(),
+            }))
+        };
+        let ready_response = |desc: &str| {
+            Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+                id: None,
+                text: serde_json::json!({
+                    "description": desc,
+                    "visible_text": serde_json::Value::Null,
+                    "belonging_class": "lived_moment"
+                })
+                .to_string(),
+                model: "test-vision".to_owned(),
+                usage: serde_json::json!({}),
+                finish_reason: "stop".to_owned(),
+                thinking: None,
+                schema_validation: None,
+                input_budget: None,
+                request_budget: None,
+                inference: None,
+                hints_applied: Vec::new(),
+            })))
+        };
+
+        let journal = tempfile::tempdir().unwrap();
+        let src_dir = tempfile::tempdir().unwrap();
+        let publication = TestPublication::new();
+
+        // 1. Existing entry-based heading survives a retry even when original_filename is a UUID.
+        let src1 = src_dir
+            .path()
+            .join("E4A2F01B-1234-5678-90AB-CDEF12345678.jpg");
+        fs::write(&src1, distinct_jpeg(11)).unwrap();
+        let off_wire1 = SequenceWire::new(vec![transient_refusal()]);
+        let mut prep1 = prepare_manual_image_with_options(
+            &src1,
+            &off_wire1,
+            &TimeZone::UTC,
+            None,
+            None,
+            ImageImportOptions {
+                client_captured_at: Some("2026-11-18T14:00:00Z".to_owned()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        prep1.title = "Morning Walk".to_owned();
+        let installed1 =
+            install_and_publish_image(&prep1, journal.path(), "imp-1", &publication, None).unwrap();
+        let obs1 = installed1.observation.unwrap();
+        let dir1 = journal
+            .path()
+            .join("chronicle")
+            .join(&obs1.source.day)
+            .join(&obs1.source.stream)
+            .join(&obs1.source.segment);
+        let tx1 = dir1.join(TRANSCRIPT_FILENAME);
+        assert_eq!(
+            fs::read_to_string(&tx1).unwrap().lines().next(),
+            Some("# Morning Walk")
+        );
+
+        let ready_wire1 =
+            SequenceWire::new(vec![ready_response("Morning light on a gravel path.")]);
+        let retried1 = retry_photo_observation_checked(
+            journal.path(),
+            &obs1.source.day,
+            &obs1.source.stream,
+            &obs1.source.segment,
+            &ready_wire1,
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(retried1.retried);
+        let after1 = fs::read_to_string(&tx1).unwrap();
+        assert_eq!(after1.lines().next(), Some("# Morning Walk"), "{after1}");
+        assert!(
+            after1.contains("Morning light on a gravel path"),
+            "{after1}"
+        );
+        assert!(!after1.contains("E4A2F01B"), "{after1}");
+
+        // 2a. Negative twin: when image_transcript.md is absent, retry falls back to original_filename stem.
+        let src2 = src_dir.path().join("IMG_4821.jpg");
+        fs::write(&src2, distinct_jpeg(12)).unwrap();
+        let off_wire2 = SequenceWire::new(vec![transient_refusal()]);
+        let prep2 = prepare_manual_image_with_options(
+            &src2,
+            &off_wire2,
+            &TimeZone::UTC,
+            None,
+            None,
+            ImageImportOptions {
+                client_captured_at: Some("2026-11-18T14:05:00Z".to_owned()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let installed2 =
+            install_and_publish_image(&prep2, journal.path(), "imp-2", &publication, None).unwrap();
+        let obs2 = installed2.observation.unwrap();
+        let dir2 = journal
+            .path()
+            .join("chronicle")
+            .join(&obs2.source.day)
+            .join(&obs2.source.stream)
+            .join(&obs2.source.segment);
+        let tx2 = dir2.join(TRANSCRIPT_FILENAME);
+        fs::remove_file(&tx2).unwrap();
+
+        let ready_wire2 = SequenceWire::new(vec![ready_response("A cup of coffee on oak wood.")]);
+        let retried2 = retry_photo_observation_checked(
+            journal.path(),
+            &obs2.source.day,
+            &obs2.source.stream,
+            &obs2.source.segment,
+            &ready_wire2,
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(retried2.retried);
+        let after2 = fs::read_to_string(&tx2).unwrap();
+        assert_eq!(after2.lines().next(), Some("# IMG_4821"), "{after2}");
+
+        // 2b. Negative twin: when line 1 has no `# ` heading and original_filename is absent, retry falls back to "photo".
+        let src3 = src_dir.path().join("IMG_9999.jpg");
+        fs::write(&src3, distinct_jpeg(13)).unwrap();
+        let off_wire3 = SequenceWire::new(vec![transient_refusal()]);
+        let prep3 = prepare_manual_image_with_options(
+            &src3,
+            &off_wire3,
+            &TimeZone::UTC,
+            None,
+            None,
+            ImageImportOptions {
+                client_captured_at: Some("2026-11-18T14:10:00Z".to_owned()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let installed3 =
+            install_and_publish_image(&prep3, journal.path(), "imp-3", &publication, None).unwrap();
+        let mut obs3 = installed3.observation.unwrap();
+        let dir3 = journal
+            .path()
+            .join("chronicle")
+            .join(&obs3.source.day)
+            .join(&obs3.source.stream)
+            .join(&obs3.source.segment);
+        let tx3 = dir3.join(TRANSCRIPT_FILENAME);
+        fs::write(&tx3, "not a heading line\n").unwrap();
+        obs3.source.original_filename = None;
+        write_photo_observation(&dir3, &obs3).unwrap();
+
+        let ready_wire3 = SequenceWire::new(vec![ready_response("Evening clouds over the ridge.")]);
+        let retried3 = retry_photo_observation_checked(
+            journal.path(),
+            &obs3.source.day,
+            &obs3.source.stream,
+            &obs3.source.segment,
+            &ready_wire3,
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(retried3.retried);
+        let after3 = fs::read_to_string(&tx3).unwrap();
+        assert_eq!(after3.lines().next(), Some("# photo"), "{after3}");
     }
 }

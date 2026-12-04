@@ -1195,6 +1195,7 @@ fn run_entry_journal(
         &zone,
         seams,
         &planned.images,
+        solstone_core_import_sources::journal_photo_title::apple_journal_source_key(),
         if container_policy.is_some() {
             JournalPhotoStorage::ExtractWithDescription
         } else {
@@ -1240,9 +1241,11 @@ fn run_entry_journal(
                         seams,
                         &[apple_journal::PlannedImage {
                             file_name,
+                            title: asset.title.clone().unwrap_or_default(),
                             bytes,
                             owner_timestamp,
                         }],
+                        solstone_core_import_sources::journal_photo_title::day_one_source_key(),
                         JournalPhotoStorage::Extract,
                     ),
                     "pdf" => install_entry_pdfs(
@@ -1628,6 +1631,7 @@ fn install_journal_images(
     zone: &jiff::tz::TimeZone,
     seams: &SourceSeams<'_>,
     images: &[apple_journal::PlannedImage],
+    source_key: &str,
     storage: JournalPhotoStorage,
 ) -> Result<(Vec<solstone_core_import::CreatedSegment>, Vec<PathBuf>), String> {
     let mut segments = Vec::new();
@@ -1635,7 +1639,7 @@ fn install_journal_images(
     for image_file in images {
         let mut held = Vec::with_capacity(1);
         let path = hold_bytes(&mut held, &image_file.file_name, &image_file.bytes)?;
-        let prepared = image::prepare_image(
+        let mut prepared = image::prepare_image(
             &path,
             seams.image,
             zone,
@@ -1643,6 +1647,17 @@ fn install_journal_images(
             None,
         )
         .map_err(|error| error.to_string())?;
+        let cleaned_title = solstone_core_import_sources::journal_photo_title::sanitize_single_line(
+            &image_file.title,
+        );
+        prepared.title = if cleaned_title.is_empty() {
+            solstone_core_import_sources::journal_photo_title::untitled_photo_title(
+                source_key,
+                &solstone_core_import_sources::journal_photo_title::format_iso_day(&prepared.day),
+            )
+        } else {
+            cleaned_title
+        };
         let start = prepared.timestamp.datetime();
         if matches!(storage, JournalPhotoStorage::ExtractWithDescription)
             && matches!(
